@@ -135,13 +135,7 @@ jobs:
           python3 tools/ci_check.py launcher --target linux
           python3 tools/package.py --launcher --target linux
       - name: Tests
-        run: ctest --test-dir build/port --output-on-failure -j "$(nproc)" ${{ runner.environment == 'self-hosted' && '-E "^mp4port_audio_test$"' || '' }}
-      - name: Sound test, only a warning on this PC
-        # it counts gaps in real time, and WSL is late at times although nothing is wrong with the code
-        if: ${{ !cancelled() && runner.environment == 'self-hosted' }}
-        run: |
-          ctest --test-dir build/port --output-on-failure -R '^mp4port_audio_test$' ||
-            echo "::warning title=mp4port_audio_test failed::Real-time test, unreliable on this PC. If the change touches port/src/audio, read the output of this step."
+        run: ctest --test-dir build/port --output-on-failure -j "$(nproc)"
       - name: Build for Windows
         if: ${{ !cancelled() }}
         run: |

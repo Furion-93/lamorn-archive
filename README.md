@@ -18,7 +18,7 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
 | PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley has only had a short look. Not tested yet: Ice Belt, Flare Pool, Great Mine and the other bosses |
 | Graphics | OpenGL is the default. Vulkan can be chosen and has run on a real graphics card (RTX 4080 SUPER), but is not fully checked there yet |
-| Downloads | none yet. You build the PC version yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
+| Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): first test version for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
 Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
 
@@ -89,9 +89,9 @@ python -m venv .venv
 The first `check.py` compiles all of the source and compares it with the original, which takes a while. With the name of a
 function it checks only that one.
 
-**Playing:** build the program and the package as in
-[docs/spielen.md](docs/spielen.md) (German, the commands stand on their own),
-extract it into a folder of its own, start the launcher and choose your dump. If something goes wrong, "Error report" in the
+**Playing:** download the package from the [releases](https://github.com/Furion-93/lamorn-archive/releases), or build it as in
+[docs/spielen.md](docs/spielen.md) (German, the commands stand on their own). Put it into a folder of its own, start the
+launcher and choose your dump. If something goes wrong, "Error report" in the
 launcher saves the log and system data without files of the game.
 
 ## Where to go on

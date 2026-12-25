@@ -19,7 +19,7 @@ Linux** mit eigenem Launcher.
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
 | PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley ist nur kurz angesehen. Noch nicht getestet: Ice Belt, Flare Pool, Great Mine und die übrigen Bosse |
 | Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
-| Fertige Downloads | Gibt es noch nicht. Die PC-Version baust du selbst, siehe [docs/spielen.md](docs/spielen.md) |
+| Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): erste Testversion für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 
 Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
 
@@ -91,9 +91,9 @@ python -m venv .venv
 `check.py` übersetzt beim ersten Mal den ganzen Quellcode und vergleicht ihn mit dem Original; das dauert. Mit dem Namen
 einer Funktion prüft es nur diese.
 
-**Spielen:** Bau das Programm und das Paket nach
-[docs/spielen.md](docs/spielen.md), entpack es in einen eigenen Ordner, starte den
-Launcher und wähle deinen Dump. Dort stehen auch Tastenbelegung und Einstellungen. Geht etwas schief, speichert der Knopf
+**Spielen:** Lade das Paket bei den [Releases](https://github.com/Furion-93/lamorn-archive/releases) herunter oder bau es nach
+[docs/spielen.md](docs/spielen.md). Leg es in einen eigenen Ordner, starte den Launcher und wähle deinen Dump.
+Tastenbelegung und Einstellungen stehen in [docs/spielen.md](docs/spielen.md). Geht etwas schief, speichert der Knopf
 „Fehlerbericht“ im Launcher Log und Systemdaten ohne Spieldateien.
 
 ## Anleitungen

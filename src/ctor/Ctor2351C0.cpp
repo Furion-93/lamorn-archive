@@ -271,7 +271,7 @@ u64 Fn_71002351C0(Obj2351C0* self, u8* a1, u64 a2, f32 f0) {
                                     goto tail10;
                                 }
                                 f32 t56 = m17 * m17;
-                                f32 t57 = __builtin_elementwise_fma(m16, m16, t56);
+                                [[gnu::nodebug]] f32 t57 = __builtin_elementwise_fma(m16, m16, t56);
                                 f32 v35 = G_71013BE960;
                                 f32 m24;
                                 f32 m25;
@@ -316,7 +316,7 @@ u64 Fn_71002351C0(Obj2351C0* self, u8* a1, u64 a2, f32 f0) {
                                 m30 = 0.0f;
                             }
                             tail11:;
-                            f32 t73 = m17 * t53;
+                            [[gnu::nodebug]] f32 t73 = m17 * t53;
                             f32 t74 = __builtin_elementwise_fma(m16, t51, t73);
                             u64 v39 = self->mUnk00;
                             At<f32>(loc28, 0x0) = m29;

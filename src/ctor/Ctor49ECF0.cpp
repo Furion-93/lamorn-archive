@@ -428,7 +428,7 @@ Floats2f Fn_710049ECF0(Obj49ECF0* self, u8* a1) {
                                                                         f32 t35 = v37 - v63;
                                                                         f32 t36 = v39 - v62;
                                                                         f32 t37 = t34 * t34;
-                                                                        f32 t38 = __builtin_elementwise_fma(t35, t35, t37);
+                                                                        [[gnu::nodebug]] f32 t38 = __builtin_elementwise_fma(t35, t35, t37);
                                                                         f32 t39 = __builtin_elementwise_fma(t36, t36, t38);
                                                                         f32 m128;
                                                                         u64 m129;

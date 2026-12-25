@@ -100,7 +100,7 @@ RetE4C1FC InitE4C1FC(ObjE4C1FC* self) {
     f32 t26 = -(r0.f2 * r1.f0);
     f32 t27 = __builtin_elementwise_fma(r1.f2, r0.f0, t26);
     f32 t28 = -(r0.f0 * r1.f1);
-    f32 t29 = __builtin_elementwise_fma(r1.f0, r0.f1, t28);
+    [[gnu::nodebug]] f32 t29 = __builtin_elementwise_fma(r1.f0, r0.f1, t28);
     At<f32>(loc4, 0x0) = t25;
     At<f32>(loc4, 0x4) = t27;
     At<f32>(loc4, 0x8) = t29;

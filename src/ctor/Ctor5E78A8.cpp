@@ -63,17 +63,7 @@ u64 Init5E78A8(Obj5E78A8* self, u64 a1, u64 a2, f32 f0, f32 f1) {
             At<u64>(loc8, 0x8) = r4;
             At<f32>((void*)r4, 0x18) = v6;
             u64 v7 = (u64)Got_7101822E08;
-            for (;;) {
-                u32 t0 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t1 = (u32)(t0 + 0x1u);
-                u32 t2 = t0;
-                u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t3 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 r5 = Fn_SendStateArgs(self, (u64)v5, a1, (loc8 + 0x0));
             u64 v8 = At<u64>(loc8, 0x8);
             u32 m3;

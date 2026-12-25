@@ -312,7 +312,7 @@ u32 Fn_7100A5A844(ObjA5A844* self, u8* a1, u64 a2, u64 a3, u8* a4, u64 a5, u8* a
             f32 t49 = __builtin_elementwise_fma(v67, v83, t48);
             f32 t50 = v75 * v86;
             f32 t51 = __builtin_elementwise_fma(v74, v83, t50);
-            f32 t52 = v77 * v86;
+            [[gnu::nodebug]] f32 t52 = v77 * v86;
             f32 t53 = __builtin_elementwise_fma(v76, v83, t52);
             f32 t54 = v68 * v85;
             f32 t55 = __builtin_elementwise_fma(v67, v82, t54);

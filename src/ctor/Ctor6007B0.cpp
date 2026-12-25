@@ -169,7 +169,7 @@ Floats3f Init6007B0(Obj6007B0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32
                                 m20 = f2;
                                 m25 = 0x0;
                             } else {
-                                f32 t11 = r5.f1 * r5.f1;
+                                [[gnu::nodebug]] f32 t11 = r5.f1 * r5.f1;
                                 f32 t12 = __builtin_elementwise_fma(r5.f0, r5.f0, t11);
                                 f32 t13 = __builtin_elementwise_fma(r5.f2, r5.f2, t12);
                                 f32 m12;

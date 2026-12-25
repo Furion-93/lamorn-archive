@@ -819,7 +819,7 @@ Ret126AA08 Init126AA08(Obj126AA08* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5)
    f32 t212 = t211 * 3.725290298461914e-09f;
    f32 t213 = __builtin_elementwise_fma(t212, 360.0f, 0.0f);
    f32 v59 = G_71013BEF24;
-   f32 t214 = t213 * v59;
+   [[gnu::nodebug]] f32 t214 = t213 * v59;
    f32 t215 = t214 * 0.5f;
    f32 r5 = Fn_cosf(t215);
    f32 r6 = Fn_sinf(t215);

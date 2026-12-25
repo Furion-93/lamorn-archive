@@ -96,17 +96,7 @@ u64 Fn_710018F130(Obj18F130* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                                 u32 v8 = G_71018BC204;  // warm 1
                                 At<u64>(frame, 0x0) = 0x0;  // warm 1
                                 At<u64>(frame, 0x8) = v0;  // warm 1
-                                for (;;) {  // warm 1
-                                    u32 t4 = __atomic_load_n((u32*)((u8*)v0 + 0x8), __ATOMIC_ACQUIRE);  // warm 1
-                                    u32 t5 = (u32)(t4 + 0x1u);  // warm 1
-                                    u32 t6 = t4;  // warm 1
-                                    u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v0 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm 1
-                                    if (t7 != 0) {  // warm 1
-                                        continue;  // warm 1
-                                    } else {
-                                        break;  // warm 1
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // warm 1
                                 Pair2 p1 = Fn_EventPoster_Post(v3, (u64)v8, (frame + 0x0));  // warm 1
                                 u64 r1 = p1.x;  // warm 1
                                 u64 y1 = p1.y;  // warm 1

@@ -335,17 +335,7 @@ u64 Fn_7100C449E4(ObjC449E4* self, u64 a1) {
                 At<f32>(loc38, 0x30) = m14;
                 At<u64>(loc38, 0x38) = 0x0;
                 At<void*>(loc38, 0x40) = G_7101825338;
-                for (;;) {
-                    u32 t109 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t110 = (u32)(t109 + 0x1u);
-                    u32 t111 = t109;
-                    u32 t112 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t111, t110, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t112 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v101 = self->mUnk10;
                 u64 v102 = (u64)(s32)At<u32>((void*)v101, 0x30);
                 if (!((u32)v102 == 0)) {

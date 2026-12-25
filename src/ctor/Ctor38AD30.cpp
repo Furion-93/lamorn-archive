@@ -197,17 +197,7 @@ u64 Fn_710038AD30(Obj38AD30* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a
                     u32 v15 = At<u32>((void*)v14, 0x18);
                     At<u8>(loc8, 0x44) = 0x0;
                     At<u32>(loc8, 0x10) = v15;
-                    for (;;) {
-                        u32 t10 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t11 = (u32)(t10 + 0x1u);
-                        u32 t12 = t10;
-                        u32 t13 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t12, t11, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t13 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     Pair2 p1 = Fn_FireConnection(a1, self, l21, (loc8 + 0x0), (loc8 + 0x10));
                     u64 r1 = p1.x;
                     u64 y1 = p1.y;

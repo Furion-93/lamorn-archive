@@ -93,7 +93,7 @@ u64 Fn_7101337FC0(Obj1337FC0* self, u8* a1) {
                     f32 v15 = At<f32>((void*)v3, 0x44);
                     f32 t7 = v13 - v10;
                     f32 v16 = At<f32>((void*)v12, 0x44);
-                    f32 t8 = t6 * t6;
+                    [[gnu::nodebug]] f32 t8 = t6 * t6;
                     f32 t9 = v16 - v15;
                     f32 t10 = __builtin_elementwise_fma(t7, t7, t8);
                     f32 t11 = __builtin_elementwise_fma(t9, t9, t10);
@@ -184,7 +184,7 @@ u64 Fn_7101337FC0(Obj1337FC0* self, u8* a1) {
                                                 f32 t13 = v31 - v36;
                                                 f32 t14 = v30 - v35;
                                                 f32 t15 = v32 - v37;
-                                                f32 t16 = t13 * t13;
+                                                [[gnu::nodebug]] f32 t16 = t13 * t13;
                                                 f32 t17 = __builtin_elementwise_fma(t14, t14, t16);
                                                 f32 t18 = __builtin_elementwise_fma(t15, t15, t17);
                                                 f32 v38 = At<f32>((void*)v33, 0x3C);
@@ -193,7 +193,7 @@ u64 Fn_7101337FC0(Obj1337FC0* self, u8* a1) {
                                                 f32 t20 = v39 - v36;
                                                 f32 v40 = At<f32>((void*)v33, 0x44);
                                                 f32 t21 = v40 - v37;
-                                                f32 t22 = t20 * t20;
+                                                [[gnu::nodebug]] f32 t22 = t20 * t20;
                                                 f32 t23 = __builtin_elementwise_fma(t19, t19, t22);
                                                 f32 t24 = __builtin_elementwise_fma(t21, t21, t23);
                                                 if (!((!(t24 < t18)) ? t24 < 9.0f : 1)) {
@@ -297,7 +297,7 @@ u64 Fn_7101337FC0(Obj1337FC0* self, u8* a1) {
                                                     f32 t27 = v54 - v59;
                                                     f32 t28 = v53 - v58;
                                                     f32 t29 = v55 - v60;
-                                                    f32 t30 = t27 * t27;
+                                                    [[gnu::nodebug]] f32 t30 = t27 * t27;
                                                     f32 t31 = __builtin_elementwise_fma(t28, t28, t30);
                                                     f32 t32 = __builtin_elementwise_fma(t29, t29, t31);
                                                     f32 v61 = At<f32>((void*)v56, 0x3C);
@@ -306,7 +306,7 @@ u64 Fn_7101337FC0(Obj1337FC0* self, u8* a1) {
                                                     f32 t34 = v62 - v59;
                                                     f32 v63 = At<f32>((void*)v56, 0x44);
                                                     f32 t35 = v63 - v60;
-                                                    f32 t36 = t34 * t34;
+                                                    [[gnu::nodebug]] f32 t36 = t34 * t34;
                                                     f32 t37 = __builtin_elementwise_fma(t33, t33, t36);
                                                     f32 t38 = __builtin_elementwise_fma(t35, t35, t37);
                                                     if (!((!(t38 < t32)) ? t38 < 9.0f : 1)) {

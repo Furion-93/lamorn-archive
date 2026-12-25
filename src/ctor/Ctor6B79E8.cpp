@@ -1365,18 +1365,18 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                 } else {
                                                     v4f t128 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t119, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t115, vdupq_n_f32(0), 0), 1);
                                                     f64 t129 = __builtin_bit_cast(f64, (u64)t124);
-                                                    v4f t130 = vcombine_f32(vget_low_f32(vmulq_f32(t128, t128)), vdup_n_f32(0));
+                                                    v4f t130 = vcombine_f32(vmul_f32(vget_low_f32(t128), vget_low_f32(t128)), vdup_n_f32(0));
                                                     v4f t131 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t129, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t128), 1));
-                                                    v4f t132 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t129, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t129, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                                                    v4f t132 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t129, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t129, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                                                     v4f t133 = vcombine_f32(vget_low_f32(vaddq_f32(t132, t130)), vdup_n_f32(0));
                                                     v4f t134 = vcombine_f32(vpadd_f32(vget_low_f32(t133), vget_low_f32(t133)), vdup_n_f32(0));
-                                                    v4f t135 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t134)), vdup_n_f32(0));
-                                                    v4f t136 = vcombine_f32(vget_low_f32(vmulq_f32(t135, t135)), vdup_n_f32(0));
-                                                    v4f t137 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t134, t136)), vdup_n_f32(0));
-                                                    v4f t138 = vcombine_f32(vget_low_f32(vmulq_f32(t135, t137)), vdup_n_f32(0));
-                                                    v4f t139 = vcombine_f32(vget_low_f32(vmulq_f32(t138, t138)), vdup_n_f32(0));
-                                                    v4f t140 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t134, t139)), vdup_n_f32(0));
-                                                    v4f t141 = vcombine_f32(vget_low_f32(vmulq_f32(t138, t140)), vdup_n_f32(0));
+                                                    v4f t135 = vcombine_f32(vrsqrte_f32(vget_low_f32(t134)), vdup_n_f32(0));
+                                                    v4f t136 = vcombine_f32(vmul_f32(vget_low_f32(t135), vget_low_f32(t135)), vdup_n_f32(0));
+                                                    v4f t137 = vcombine_f32(vrsqrts_f32(vget_low_f32(t134), vget_low_f32(t136)), vdup_n_f32(0));
+                                                    v4f t138 = vcombine_f32(vmul_f32(vget_low_f32(t135), vget_low_f32(t137)), vdup_n_f32(0));
+                                                    v4f t139 = vcombine_f32(vmul_f32(vget_low_f32(t138), vget_low_f32(t138)), vdup_n_f32(0));
+                                                    v4f t140 = vcombine_f32(vrsqrts_f32(vget_low_f32(t134), vget_low_f32(t139)), vdup_n_f32(0));
+                                                    v4f t141 = vcombine_f32(vmul_f32(vget_low_f32(t138), vget_low_f32(t140)), vdup_n_f32(0));
                                                     v4f t142 = vmulxq_laneq_f32(t131, t141, 0);
                                                     f32 t143 = vgetq_lane_f32(t142, 2);
                                                     f32 t144 = vgetq_lane_f32(t142, 1);
@@ -1523,32 +1523,32 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                             f32 t157 = r32.f1 * v182;  // warm 1
                                                             f32 v183 = At<f32>(loc28, 0x70);  // warm 1
                                                             f32 v184 = At<f32>(loc28, 0x74);  // warm 1
-                                                            f32 t158 = r32.f1 * v184;  // warm 1
+                                                            [[gnu::nodebug]] f32 t158 = r32.f1 * v184;  // warm 1
                                                             u64 v185 = At<u64>(loc0, 0x0);  // warm 1
-                                                            f32 t159 = r32.f0 * v179;  // warm 1
-                                                            f32 t160 = r32.f0 * v181;  // warm 1
-                                                            f32 t161 = r32.f0 * v183;  // warm 1
+                                                            [[gnu::nodebug]] f32 t159 = r32.f0 * v179;  // warm 1
+                                                            [[gnu::nodebug]] f32 t160 = r32.f0 * v181;  // warm 1
+                                                            [[gnu::nodebug]] f32 t161 = r32.f0 * v183;  // warm 1
                                                             f32 v186 = At<f32>(loc28, 0xD8);  // warm 1
                                                             f32 t162 = t156 - t159;  // warm 1
                                                             f32 t163 = t157 - t160;  // warm 1
                                                             f32 v187 = At<f32>(loc28, 0xE0);  // warm 1
                                                             f32 t164 = t158 - t161;  // warm 1
                                                             f32 v188 = At<f32>(loc28, 0xC8);  // warm 1
-                                                            f32 t165 = t163 * v187;  // warm 1
+                                                            [[gnu::nodebug]] f32 t165 = t163 * v187;  // warm 1
                                                             f32 v189 = At<f32>(loc28, 0xD0);  // warm 1
                                                             f32 v190 = At<f32>(loc28, 0xF0);  // warm 1
-                                                            f32 t166 = __builtin_elementwise_fma(t162, v189, t165);  // warm 1
+                                                            [[gnu::nodebug]] f32 t166 = __builtin_elementwise_fma(t162, v189, t165);  // warm 1
                                                             f32 v191 = At<f32>(loc28, 0xE8);  // warm 1
-                                                            f32 t167 = __builtin_elementwise_fma(t164, v190, t166);  // warm 1
+                                                            [[gnu::nodebug]] f32 t167 = __builtin_elementwise_fma(t164, v190, t166);  // warm 1
                                                             u32 t168 = (u32)((!(t167 >= 0.0f)) ? 1 : 0);  // warm 1
                                                             self->mUnk178 = t168;  // warm 1
                                                             u64 v192 = At<u64>((void*)v185, 0x38);  // warm 1
                                                             f32 v193 = At<f32>((void*)v192, 0x0);  // warm 1
                                                             f32 v194 = At<f32>((void*)v192, 0x10);  // warm 1
                                                             f32 v195 = At<f32>((void*)v192, 0x20);  // warm 1
-                                                            f32 t169 = v194 * v186;  // warm 1
-                                                            f32 t170 = __builtin_elementwise_fma(v193, v188, t169);  // warm 1
-                                                            f32 t171 = __builtin_elementwise_fma(v195, v191, t170);  // warm 1
+                                                            [[gnu::nodebug]] f32 t169 = v194 * v186;  // warm 1
+                                                            [[gnu::nodebug]] f32 t170 = __builtin_elementwise_fma(v193, v188, t169);  // warm 1
+                                                            [[gnu::nodebug]] f32 t171 = __builtin_elementwise_fma(v195, v191, t170);  // warm 1
                                                             u32 t172 = (u32)((!(t171 >= 0.0f)) ? 1 : 0);  // warm 1
                                                             self->mUnk17C = t172;  // warm 1
                                                             if (!(v175 == t168)) {  // warm 1
@@ -1582,14 +1582,14 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                             }
                                             tail30:;
                                             {
-                                                f32 m569;
+                                                [[gnu::nodebug]] f32 m569;
                                                 u64 m629;
                                                 if (t154 < t153) {
                                                     u64 v197 = At<u64>(loc0, 0x10);
                                                     u64 v198 = At<u64>(loc0, 0x18);
-                                                    f32 t174 = v147 * m498;
-                                                    f32 t175 = __builtin_elementwise_fma(v146, __builtin_bit_cast(f32, (u32)v197), t174);
-                                                    f32 t176 = __builtin_elementwise_fma(v148, m502, t175);
+                                                    [[gnu::nodebug]] f32 t174 = v147 * m498;
+                                                    [[gnu::nodebug]] f32 t175 = __builtin_elementwise_fma(v146, __builtin_bit_cast(f32, (u32)v197), t174);
+                                                    [[gnu::nodebug]] f32 t176 = __builtin_elementwise_fma(v148, m502, t175);
                                                     if (!(t176 > 0.0f)) {
                                                         goto tail16;
                                                     } else {
@@ -1602,9 +1602,9 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                     } else {
                                                         u64 v199 = At<u64>(loc0, 0x10);
                                                         u64 v200 = At<u64>(loc0, 0x18);
-                                                        f32 t177 = v147 * m498;
-                                                        f32 t178 = __builtin_elementwise_fma(v146, __builtin_bit_cast(f32, (u32)v199), t177);
-                                                        f32 t179 = __builtin_elementwise_fma(v148, m502, t178);
+                                                        [[gnu::nodebug]] f32 t177 = v147 * m498;
+                                                        [[gnu::nodebug]] f32 t178 = __builtin_elementwise_fma(v146, __builtin_bit_cast(f32, (u32)v199), t177);
+                                                        [[gnu::nodebug]] f32 t179 = __builtin_elementwise_fma(v148, m502, t178);
                                                         if (t179 < 0.0f) {
                                                             m569 = t179;
                                                             goto tail38;
@@ -1616,7 +1616,7 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                 tail38:;
                                                 {
                                                     u32 v201 = At<u32>(loc28, 0x4);
-                                                    f32 m602;
+                                                    [[gnu::nodebug]] f32 m602;
                                                     u64 m614;
                                                     u64 m597;
                                                     if ((u32)((u32)m447 + 0x1u) != 0) {
@@ -1650,38 +1650,38 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                             new ((loc28 + 0x50)) Result(Fn_7100667178(self, a1, (loc28 + 0x20)));  // warm 1
                                                             f32 v210 = At<f32>(loc28, 0x50);  // warm 1
                                                             f32 v211 = At<f32>(loc28, 0x54);  // warm 1
-                                                            f32 t180 = r37.f1 * v211;  // warm 1
+                                                            [[gnu::nodebug]] f32 t180 = r37.f1 * v211;  // warm 1
                                                             f32 v212 = At<f32>(loc28, 0x60);  // warm 1
                                                             f32 v213 = At<f32>(loc28, 0x64);  // warm 1
-                                                            f32 t181 = r37.f1 * v213;  // warm 1
+                                                            [[gnu::nodebug]] f32 t181 = r37.f1 * v213;  // warm 1
                                                             f32 v214 = At<f32>(loc28, 0x70);  // warm 1
                                                             f32 v215 = At<f32>(loc28, 0x74);  // warm 1
-                                                            f32 t182 = r37.f1 * v215;  // warm 1
+                                                            [[gnu::nodebug]] f32 t182 = r37.f1 * v215;  // warm 1
                                                             u64 v216 = At<u64>(loc0, 0x0);  // warm 1
-                                                            f32 t183 = r37.f0 * v210;  // warm 1
-                                                            f32 t184 = r37.f0 * v212;  // warm 1
-                                                            f32 t185 = r37.f0 * v214;  // warm 1
+                                                            [[gnu::nodebug]] f32 t183 = r37.f0 * v210;  // warm 1
+                                                            [[gnu::nodebug]] f32 t184 = r37.f0 * v212;  // warm 1
+                                                            [[gnu::nodebug]] f32 t185 = r37.f0 * v214;  // warm 1
                                                             f32 v217 = At<f32>(loc28, 0xD8);  // warm 1
                                                             f32 t186 = t180 - t183;  // warm 1
                                                             f32 t187 = t181 - t184;  // warm 1
                                                             f32 v218 = At<f32>(loc28, 0xE0);  // warm 1
                                                             f32 t188 = t182 - t185;  // warm 1
                                                             f32 v219 = At<f32>(loc28, 0xC8);  // warm 1
-                                                            f32 t189 = t187 * v218;  // warm 1
+                                                            [[gnu::nodebug]] f32 t189 = t187 * v218;  // warm 1
                                                             f32 v220 = At<f32>(loc28, 0xD0);  // warm 1
                                                             f32 v221 = At<f32>(loc28, 0xF0);  // warm 1
-                                                            f32 t190 = __builtin_elementwise_fma(t186, v220, t189);  // warm 1
+                                                            [[gnu::nodebug]] f32 t190 = __builtin_elementwise_fma(t186, v220, t189);  // warm 1
                                                             f32 v222 = At<f32>(loc28, 0xE8);  // warm 1
-                                                            f32 t191 = __builtin_elementwise_fma(t188, v221, t190);  // warm 1
+                                                            [[gnu::nodebug]] f32 t191 = __builtin_elementwise_fma(t188, v221, t190);  // warm 1
                                                             u32 t192 = (u32)((!(t191 >= 0.0f)) ? 1 : 0);  // warm 1
                                                             self->mUnk178 = t192;  // warm 1
                                                             u64 v223 = At<u64>((void*)v216, 0x38);  // warm 1
                                                             f32 v224 = At<f32>((void*)v223, 0x0);  // warm 1
                                                             f32 v225 = At<f32>((void*)v223, 0x10);  // warm 1
                                                             f32 v226 = At<f32>((void*)v223, 0x20);  // warm 1
-                                                            f32 t193 = v225 * v217;  // warm 1
-                                                            f32 t194 = __builtin_elementwise_fma(v224, v219, t193);  // warm 1
-                                                            f32 t195 = __builtin_elementwise_fma(v226, v222, t194);  // warm 1
+                                                            [[gnu::nodebug]] f32 t193 = v225 * v217;  // warm 1
+                                                            [[gnu::nodebug]] f32 t194 = __builtin_elementwise_fma(v224, v219, t193);  // warm 1
+                                                            [[gnu::nodebug]] f32 t195 = __builtin_elementwise_fma(v226, v222, t194);  // warm 1
                                                             u32 t196 = (u32)((!(t195 >= 0.0f)) ? 1 : 0);  // warm 1
                                                             self->mUnk17C = t196;  // warm 1
                                                             if (!(v206 == t192)) {  // warm 1
@@ -1785,9 +1785,9 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                                             f32 v240 = At<f32>(loc28, 0x54);
                                                                             f32 v241 = At<f32>(loc28, 0x58);
                                                                             f32 v242 = At<f32>((void*)v238, 0xDA8);
-                                                                            f32 t202 = v242 * v239;
-                                                                            f32 t203 = v242 * v240;
-                                                                            f32 t204 = v242 * v241;
+                                                                            [[gnu::nodebug]] f32 t202 = v242 * v239;
+                                                                            [[gnu::nodebug]] f32 t203 = v242 * v240;
+                                                                            [[gnu::nodebug]] f32 t204 = v242 * v241;
                                                                             f32 v243 = At<f32>(loc28, 0x8);
                                                                             f32 v244 = At<f32>(loc28, 0xC);
                                                                             f32 t205 = v243 - t202;
@@ -1800,10 +1800,10 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                                             f32 t209 = v246 - t205;
                                                                             f32 v248 = At<f32>(loc28, 0xD0);
                                                                             f32 t210 = v248 - t207;
-                                                                            f32 t211 = t209 * t209;
-                                                                            f32 t212 = __builtin_elementwise_fma(t208, t208, t211);
-                                                                            f32 t213 = __builtin_elementwise_fma(t210, t210, t212);
-                                                                            f32 m676;
+                                                                            [[gnu::nodebug]] f32 t211 = t209 * t209;
+                                                                            [[gnu::nodebug]] f32 t212 = __builtin_elementwise_fma(t208, t208, t211);
+                                                                            [[gnu::nodebug]] f32 t213 = __builtin_elementwise_fma(t210, t210, t212);
+                                                                            [[gnu::nodebug]] f32 m676;
                                                                             if (!(t213 > 0.0f)) {
                                                                                 m676 = 0.0f;
                                                                             } else {
@@ -1811,14 +1811,14 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                                                 f64 v249 = At<f64>(G_71013BF2E0, 0);
                                                                                 v4f t215 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t213, vdupq_n_f32(0), 0), 0), t214, 0);
                                                                                 v4f t216 = vcombine_f32(vget_low_f32(vmaxq_f32(t215, vreinterpretq_f32_f64(vsetq_lane_f64(v249, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                v4f t217 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t216)), vdup_n_f32(0));
-                                                                                v4f t218 = vcombine_f32(vget_low_f32(vmulq_f32(t217, t217)), vdup_n_f32(0));
-                                                                                v4f t219 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t216, t218)), vdup_n_f32(0));
-                                                                                v4f t220 = vcombine_f32(vget_low_f32(vmulq_f32(t217, t219)), vdup_n_f32(0));
-                                                                                v4f t221 = vcombine_f32(vget_low_f32(vmulq_f32(t220, t220)), vdup_n_f32(0));
-                                                                                v4f t222 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t216, t221)), vdup_n_f32(0));
-                                                                                v4f t223 = vcombine_f32(vget_low_f32(vmulq_f32(t220, t222)), vdup_n_f32(0));
-                                                                                f32 t224 = t213 * vgetq_lane_f32(t223, 0);
+                                                                                v4f t217 = vcombine_f32(vrsqrte_f32(vget_low_f32(t216)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t218 = vcombine_f32(vmul_f32(vget_low_f32(t217), vget_low_f32(t217)), vdup_n_f32(0));
+                                                                                v4f t219 = vcombine_f32(vrsqrts_f32(vget_low_f32(t216), vget_low_f32(t218)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t220 = vcombine_f32(vmul_f32(vget_low_f32(t217), vget_low_f32(t219)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t221 = vcombine_f32(vmul_f32(vget_low_f32(t220), vget_low_f32(t220)), vdup_n_f32(0));
+                                                                                v4f t222 = vcombine_f32(vrsqrts_f32(vget_low_f32(t216), vget_low_f32(t221)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t223 = vcombine_f32(vmul_f32(vget_low_f32(t220), vget_low_f32(t222)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] f32 t224 = t213 * vgetq_lane_f32(t223, 0);
                                                                                 m676 = t224;
                                                                             }
                                                                             f32 v250 = At<f32>((void*)v234, 0xEC);
@@ -1871,38 +1871,38 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                         new ((loc28 + 0x50)) Result(Fn_7100667178(self, a1, (loc28 + 0x20)));
                                                         f32 v257 = At<f32>(loc28, 0x50);
                                                         f32 v258 = At<f32>(loc28, 0x54);
-                                                        f32 t225 = r46.f1 * v258;
+                                                        [[gnu::nodebug]] f32 t225 = r46.f1 * v258;
                                                         f32 v259 = At<f32>(loc28, 0x60);
                                                         f32 v260 = At<f32>(loc28, 0x64);
-                                                        f32 t226 = r46.f1 * v260;
+                                                        [[gnu::nodebug]] f32 t226 = r46.f1 * v260;
                                                         f32 v261 = At<f32>(loc28, 0x70);
                                                         f32 v262 = At<f32>(loc28, 0x74);
-                                                        f32 t227 = r46.f1 * v262;
+                                                        [[gnu::nodebug]] f32 t227 = r46.f1 * v262;
                                                         u64 v263 = At<u64>(loc0, 0x0);
-                                                        f32 t228 = r46.f0 * v257;
-                                                        f32 t229 = r46.f0 * v259;
-                                                        f32 t230 = r46.f0 * v261;
+                                                        [[gnu::nodebug]] f32 t228 = r46.f0 * v257;
+                                                        [[gnu::nodebug]] f32 t229 = r46.f0 * v259;
+                                                        [[gnu::nodebug]] f32 t230 = r46.f0 * v261;
                                                         f32 v264 = At<f32>(loc28, 0xD8);
                                                         f32 t231 = t225 - t228;
                                                         f32 t232 = t226 - t229;
                                                         f32 v265 = At<f32>(loc28, 0xE0);
                                                         f32 t233 = t227 - t230;
                                                         f32 v266 = At<f32>(loc28, 0xC8);
-                                                        f32 t234 = t232 * v265;
+                                                        [[gnu::nodebug]] f32 t234 = t232 * v265;
                                                         f32 v267 = At<f32>(loc28, 0xD0);
                                                         f32 v268 = At<f32>(loc28, 0xF0);
-                                                        f32 t235 = __builtin_elementwise_fma(t231, v267, t234);
+                                                        [[gnu::nodebug]] f32 t235 = __builtin_elementwise_fma(t231, v267, t234);
                                                         f32 v269 = At<f32>(loc28, 0xE8);
-                                                        f32 t236 = __builtin_elementwise_fma(t233, v268, t235);
+                                                        [[gnu::nodebug]] f32 t236 = __builtin_elementwise_fma(t233, v268, t235);
                                                         u32 t237 = (u32)((!(t236 >= 0.0f)) ? 1 : 0);
                                                         self->mUnk178 = t237;
                                                         u64 v270 = At<u64>((void*)v263, 0x38);
                                                         f32 v271 = At<f32>((void*)v270, 0x0);
                                                         f32 v272 = At<f32>((void*)v270, 0x10);
                                                         f32 v273 = At<f32>((void*)v270, 0x20);
-                                                        f32 t238 = v272 * v264;
-                                                        f32 t239 = __builtin_elementwise_fma(v271, v266, t238);
-                                                        f32 t240 = __builtin_elementwise_fma(v273, v269, t239);
+                                                        [[gnu::nodebug]] f32 t238 = v272 * v264;
+                                                        [[gnu::nodebug]] f32 t239 = __builtin_elementwise_fma(v271, v266, t238);
+                                                        [[gnu::nodebug]] f32 t240 = __builtin_elementwise_fma(v273, v269, t239);
                                                         u32 t241 = (u32)((!(t240 >= 0.0f)) ? 1 : 0);
                                                         self->mUnk17C = t241;
                                                         if (!(v253 == t237)) {
@@ -1919,12 +1919,12 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                             }
                                             tail48:;
                                             {
-                                                f32 m780;
-                                                f32 m781;
+                                                [[gnu::nodebug]] f32 m780;
+                                                [[gnu::nodebug]] f32 m781;
                                                 u64 m792;
                                                 u64 m775;
                                                 if ((u32)((u32)m447 + 0x1u) != 0) {
-                                                    f32 m750;  // warm 1
+                                                    [[gnu::nodebug]] f32 m750;  // warm 1
                                                     if ((u32)(m745 + 0x1u) == 0) {  // warm 1
                                                         m750 = 0.0f;  // warm 1
                                                         goto tail54;  // warm 1
@@ -1958,38 +1958,38 @@ void Fn_71006B79E8(Obj6B79E8* self, u8* a1) {
                                                         new ((loc28 + 0x50)) Result(Fn_7100667178(self, a1, (loc28 + 0x20)));  // warm 1
                                                         f32 v283 = At<f32>(loc28, 0x50);  // warm 1
                                                         f32 v284 = At<f32>(loc28, 0x54);  // warm 1
-                                                        f32 t243 = r50.f1 * v284;  // warm 1
+                                                        [[gnu::nodebug]] f32 t243 = r50.f1 * v284;  // warm 1
                                                         f32 v285 = At<f32>(loc28, 0x60);  // warm 1
                                                         f32 v286 = At<f32>(loc28, 0x64);  // warm 1
-                                                        f32 t244 = r50.f1 * v286;  // warm 1
+                                                        [[gnu::nodebug]] f32 t244 = r50.f1 * v286;  // warm 1
                                                         f32 v287 = At<f32>(loc28, 0x70);  // warm 1
                                                         f32 v288 = At<f32>(loc28, 0x74);  // warm 1
-                                                        f32 t245 = r50.f1 * v288;  // warm 1
+                                                        [[gnu::nodebug]] f32 t245 = r50.f1 * v288;  // warm 1
                                                         u64 v289 = At<u64>(loc0, 0x0);  // warm 1
-                                                        f32 t246 = r50.f0 * v283;  // warm 1
-                                                        f32 t247 = r50.f0 * v285;  // warm 1
-                                                        f32 t248 = r50.f0 * v287;  // warm 1
+                                                        [[gnu::nodebug]] f32 t246 = r50.f0 * v283;  // warm 1
+                                                        [[gnu::nodebug]] f32 t247 = r50.f0 * v285;  // warm 1
+                                                        [[gnu::nodebug]] f32 t248 = r50.f0 * v287;  // warm 1
                                                         f32 v290 = At<f32>(loc28, 0xD8);  // warm 1
                                                         f32 t249 = t243 - t246;  // warm 1
                                                         f32 t250 = t244 - t247;  // warm 1
                                                         f32 v291 = At<f32>(loc28, 0xE0);  // warm 1
                                                         f32 t251 = t245 - t248;  // warm 1
                                                         f32 v292 = At<f32>(loc28, 0xC8);  // warm 1
-                                                        f32 t252 = t250 * v291;  // warm 1
+                                                        [[gnu::nodebug]] f32 t252 = t250 * v291;  // warm 1
                                                         f32 v293 = At<f32>(loc28, 0xD0);  // warm 1
                                                         f32 v294 = At<f32>(loc28, 0xF0);  // warm 1
-                                                        f32 t253 = __builtin_elementwise_fma(t249, v293, t252);  // warm 1
+                                                        [[gnu::nodebug]] f32 t253 = __builtin_elementwise_fma(t249, v293, t252);  // warm 1
                                                         f32 v295 = At<f32>(loc28, 0xE8);  // warm 1
-                                                        f32 t254 = __builtin_elementwise_fma(t251, v294, t253);  // warm 1
+                                                        [[gnu::nodebug]] f32 t254 = __builtin_elementwise_fma(t251, v294, t253);  // warm 1
                                                         u32 t255 = (u32)((!(t254 >= 0.0f)) ? 1 : 0);  // warm 1
                                                         self->mUnk178 = t255;  // warm 1
                                                         u64 v296 = At<u64>((void*)v289, 0x38);  // warm 1
                                                         f32 v297 = At<f32>((void*)v296, 0x0);  // warm 1
                                                         f32 v298 = At<f32>((void*)v296, 0x10);  // warm 1
                                                         f32 v299 = At<f32>((void*)v296, 0x20);  // warm 1
-                                                        f32 t256 = v298 * v290;  // warm 1
-                                                        f32 t257 = __builtin_elementwise_fma(v297, v292, t256);  // warm 1
-                                                        f32 t258 = __builtin_elementwise_fma(v299, v295, t257);  // warm 1
+                                                        [[gnu::nodebug]] f32 t256 = v298 * v290;  // warm 1
+                                                        [[gnu::nodebug]] f32 t257 = __builtin_elementwise_fma(v297, v292, t256);  // warm 1
+                                                        [[gnu::nodebug]] f32 t258 = __builtin_elementwise_fma(v299, v295, t257);  // warm 1
                                                         u32 t259 = (u32)((!(t258 >= 0.0f)) ? 1 : 0);  // warm 1
                                                         self->mUnk17C = t259;  // warm 1
                                                         if (!(v279 == t255)) {  // warm 1

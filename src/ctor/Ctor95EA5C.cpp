@@ -135,8 +135,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m21;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m17);
-                m21 = t4;
+                u32 t4 = (u32)((u32)(m17) >> 24 | ((u32)(m17) >> 8 & 0xFF00) | ((u32)(m17) << 8 & 0xFF0000) | (u32)(m17) << 24);  // cold
+                m21 = t4;  // cold
             } else {
                 m21 = m17;
             }
@@ -535,8 +535,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                     At<void*>(a1, 0x30) = (u8*)v40 + 0x4;
                                     u32 m84;
                                     if (m37 == 0) {
-                                        u32 t19 = (u32)__builtin_bswap32(v39);
-                                        m84 = t19;
+                                        u32 t19 = (u32)((u32)(v39) >> 24 | ((u32)(v39) >> 8 & 0xFF00) | ((u32)(v39) << 8 & 0xFF0000) | (u32)(v39) << 24);  // cold
+                                        m84 = t19;  // cold
                                     } else {
                                         m84 = v39;
                                     }
@@ -656,8 +656,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                 At<void*>(a1, 0x30) = (u8*)v47 + 0x4;
                                 u32 m130;
                                 if (m37 == 0) {
-                                    u32 t22 = (u32)__builtin_bswap32(v46);
-                                    m130 = t22;
+                                    u32 t22 = (u32)((u32)(v46) >> 24 | ((u32)(v46) >> 8 & 0xFF00) | ((u32)(v46) << 8 & 0xFF0000) | (u32)(v46) << 24);  // cold
+                                    m130 = t22;  // cold
                                 } else {
                                     m130 = v46;
                                 }
@@ -893,8 +893,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                     At<void*>(a1, 0x30) = (u8*)v61 + 0x4;
                                     u32 m177;
                                     if (m37 == 0) {
-                                        u32 t32 = (u32)__builtin_bswap32(v60);
-                                        m177 = t32;
+                                        u32 t32 = (u32)((u32)(v60) >> 24 | ((u32)(v60) >> 8 & 0xFF00) | ((u32)(v60) << 8 & 0xFF0000) | (u32)(v60) << 24);  // cold
+                                        m177 = t32;  // cold
                                     } else {
                                         m177 = v60;
                                     }
@@ -1370,8 +1370,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                 At<void*>(a1, 0x30) = (u8*)v87 + 0x4;
                                 u32 m324;
                                 if (m37 == 0) {
-                                    u32 t46 = (u32)__builtin_bswap32(v86);
-                                    m324 = t46;
+                                    u32 t46 = (u32)((u32)(v86) >> 24 | ((u32)(v86) >> 8 & 0xFF00) | ((u32)(v86) << 8 & 0xFF0000) | (u32)(v86) << 24);  // cold
+                                    m324 = t46;  // cold
                                 } else {
                                     m324 = v86;
                                 }
@@ -1607,8 +1607,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                     At<void*>(a1, 0x30) = (u8*)v101 + 0x4;
                                     u32 m371;
                                     if (m37 == 0) {
-                                        u32 t56 = (u32)__builtin_bswap32(v100);
-                                        m371 = t56;
+                                        u32 t56 = (u32)((u32)(v100) >> 24 | ((u32)(v100) >> 8 & 0xFF00) | ((u32)(v100) << 8 & 0xFF0000) | (u32)(v100) << 24);  // cold
+                                        m371 = t56;  // cold
                                     } else {
                                         m371 = v100;
                                     }
@@ -1780,8 +1780,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                 At<void*>(a1, 0x30) = (u8*)v108 + 0x4;
                                 u32 m445;
                                 if (m37 == 0) {
-                                    u32 t59 = (u32)__builtin_bswap32(v107);
-                                    m445 = t59;
+                                    u32 t59 = (u32)((u32)(v107) >> 24 | ((u32)(v107) >> 8 & 0xFF00) | ((u32)(v107) << 8 & 0xFF0000) | (u32)(v107) << 24);  // cold
+                                    m445 = t59;  // cold
                                 } else {
                                     m445 = v107;
                                 }
@@ -2124,8 +2124,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                 At<void*>(a1, 0x30) = (u8*)v128 + 0x4;
                                 u32 m535;
                                 if (m37 == 0) {
-                                    u32 t71 = (u32)__builtin_bswap32(v127);
-                                    m535 = t71;
+                                    u32 t71 = (u32)((u32)(v127) >> 24 | ((u32)(v127) >> 8 & 0xFF00) | ((u32)(v127) << 8 & 0xFF0000) | (u32)(v127) << 24);  // cold
+                                    m535 = t71;  // cold
                                 } else {
                                     m535 = v127;
                                 }
@@ -2717,8 +2717,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                     At<void*>(a1, 0x30) = (u8*)v186 + 0x4;
                                     u32 m712;
                                     if (m37 == 0) {
-                                        u32 t100 = (u32)__builtin_bswap32(v185);
-                                        m712 = t100;
+                                        u32 t100 = (u32)((u32)(v185) >> 24 | ((u32)(v185) >> 8 & 0xFF00) | ((u32)(v185) << 8 & 0xFF0000) | (u32)(v185) << 24);  // cold
+                                        m712 = t100;  // cold
                                     } else {
                                         m712 = v185;
                                     }
@@ -2838,8 +2838,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                 At<void*>(a1, 0x30) = (u8*)v193 + 0x4;
                                 u32 m758;
                                 if (m37 == 0) {
-                                    u32 t103 = (u32)__builtin_bswap32(v192);
-                                    m758 = t103;
+                                    u32 t103 = (u32)((u32)(v192) >> 24 | ((u32)(v192) >> 8 & 0xFF00) | ((u32)(v192) << 8 & 0xFF0000) | (u32)(v192) << 24);  // cold
+                                    m758 = t103;  // cold
                                 } else {
                                     m758 = v192;
                                 }
@@ -2933,8 +2933,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                     At<void*>(a1, 0x30) = (u8*)v200 + 0x4;
                                     u32 m776;
                                     if (m37 == 0) {
-                                        u32 t106 = (u32)__builtin_bswap32(v199);
-                                        m776 = t106;
+                                        u32 t106 = (u32)((u32)(v199) >> 24 | ((u32)(v199) >> 8 & 0xFF00) | ((u32)(v199) << 8 & 0xFF0000) | (u32)(v199) << 24);  // cold
+                                        m776 = t106;  // cold
                                     } else {
                                         m776 = v199;
                                     }
@@ -3170,8 +3170,8 @@ void Fn_710095EA5C(Obj95EA5C* self, u8* a1) {
                                         At<void*>(a1, 0x30) = (u8*)v214 + 0x4;
                                         u32 m823;
                                         if (m37 == 0) {
-                                            u32 t116 = (u32)__builtin_bswap32(v213);
-                                            m823 = t116;
+                                            u32 t116 = (u32)((u32)(v213) >> 24 | ((u32)(v213) >> 8 & 0xFF00) | ((u32)(v213) << 8 & 0xFF0000) | (u32)(v213) << 24);  // cold
+                                            m823 = t116;  // cold
                                         } else {
                                             m823 = v213;
                                         }

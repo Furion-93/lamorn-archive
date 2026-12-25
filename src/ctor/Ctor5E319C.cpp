@@ -275,7 +275,7 @@ Ret5E319C Init5E319C(Obj5E319C* self, u8* a1, u32 a2) {
         f32 v73 = At<f32>((void*)m97, 0x170);
         f32 t33 = __builtin_elementwise_fma(m83, v71, t32);
         f32 t34 = m87 * v72;
-        f32 t35 = __builtin_elementwise_fma(m85, v71, t34);
+        [[gnu::nodebug]] f32 t35 = __builtin_elementwise_fma(m85, v71, t34);
         f32 t36 = m92 * v72;
         f32 t37 = __builtin_elementwise_fma(m88, v71, t36);
         f32 t38 = __builtin_elementwise_fma(m93, v73, t33);

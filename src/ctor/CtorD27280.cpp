@@ -211,47 +211,27 @@ void InitD27280(ObjD27280* self, u8* a1, f32 f0) {
                         if (!((u32)v49 == 0)) {  // cold
                             u64 v50 = At<u64>((void*)v47, 0x30);  // cold
                             u64 t19 = (u64)(v49 << 3);  // cold
-                            u64 l14 = v50;  // cold
-                            u64 l15 = t19;  // cold
-                            for (;;) {  // cold
+                            u64* l14 = (u64*)(v50);  // cold
+                            u64* e14 = l14 + v49;  // cold
+                            for (; l14 != e14; ++l14) {  // cold
                                 u64 v51 = At<u64>((void*)l14, 0x0);  // cold
                                 u64 v52 = At<u64>((void*)v51, 0x0);  // cold
                                 u8 t20 = __atomic_load_n((u8*)((u8*)v52 + 0x178), __ATOMIC_ACQUIRE);  // cold
                                 if ((((u32)t20 >> 0) & 1) != 0) {  // cold
                                     Fn_710022F6C0(v52);  // cold
                                 }
-                                u64 t21 = (u64)(l15 - 0x8ull);  // cold
-                                if (l15 != 0x8ull) {  // cold
-                                    u64 nl14 = (u64)((u64)l14 + 0x8);  // cold
-                                    u64 nl15 = t21;  // cold
-                                    l14 = nl14;  // cold
-                                    l15 = nl15;  // cold
-                                    continue;
-                                } else {
-                                    break;
-                                }
                             }
                             u64 v53 = (u64)(s32)At<u32>((void*)v47, 0x28);  // cold
                             if (!((u32)v53 == 0)) {  // cold
                                 u64 v54 = At<u64>((void*)v47, 0x30);  // cold
                                 u64 t22 = (u64)(v53 << 3);  // cold
-                                u64 l17 = v54;  // cold
-                                u64 l18 = t22;  // cold
-                                for (;;) {  // cold
+                                u64* l17 = (u64*)(v54);  // cold
+                                u64* e17 = l17 + v53;  // cold
+                                for (; l17 != e17; ++l17) {  // cold
                                     u64 v55 = At<u64>((void*)l17, 0x0);  // cold
                                     if (!(v55 == 0)) {
                                         u32 t23 = (u32)((r2.f0 < 1.0f) ? 1 : 0);  // cold
                                         Fn_7100586274(v55, (u64)t23);  // cold
-                                    }
-                                    u64 t24 = (u64)(l18 - 0x8ull);  // cold
-                                    if (l18 != 0x8ull) {  // cold
-                                        u64 nl17 = (u64)((u64)l17 + 0x8);  // cold
-                                        u64 nl18 = t24;  // cold
-                                        l17 = nl17;  // cold
-                                        l18 = nl18;  // cold
-                                        continue;
-                                    } else {
-                                        break;
                                     }
                                 }
                             }

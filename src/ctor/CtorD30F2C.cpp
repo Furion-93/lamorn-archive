@@ -238,26 +238,16 @@ u64 InitD30F2C(ObjD30F2C* self, u8* a1, u8* a2, u8* a3, u8* a4, u64 a5) {
                             u64 v48 = At<u64>(a4, 0x118);
                             u64 t23 = (u64)(v47 + (v47 << 1));
                             u64 t24 = (u64)(t23 << 4);
-                            u64 l2 = t24;
-                            u64 l3 = v48;
+                            u8 (*l3)[0x30] = (u8 (*)[0x30])(v48);
                             u64 l4 = v48;
-                            for (;;) {
+                            u8 (*e3)[0x30] = (u8 (*)[0x30])((u8*)l3 + (t24));
+                            for (; l3 != e3; ++l3) {
                                 u64 v49 = At<u64>((void*)l3, 0x0);
                                 u64 v50 = At<u64>((void*)v49, 0x0);
                                 u64 v51 = At<u64>((void*)v50, 0x68);
                                 ((void (*)(u64, void*, void*, void*, u64))v51)(v49, a2, a3, a4, l4);
-                                u64 t25 = (u64)(l2 - 0x30ull);
-                                if (l2 != 0x30ull) {
-                                    u64 nl2 = t25;
-                                    u64 nl3 = (u64)((u64)l3 + 0x30);
-                                    u64 nl4 = (u64)((u64)l3 + 0x30);
-                                    l2 = nl2;
-                                    l3 = nl3;
-                                    l4 = nl4;
-                                    continue;
-                                } else {
-                                    break;
-                                }
+                                u64 nl4 = (u64)((u64)((u64)l3) + 0x30);
+                                l4 = nl4;
                             }
                         }
                         At<u32>(a4, 0x3B4) = v45;

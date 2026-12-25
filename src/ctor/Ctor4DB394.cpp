@@ -54,10 +54,10 @@ u32 Fn_71004DB394(Obj4DB394* self, u8* a1) {
     f32 r3 = Fn_71000F0E7C((u8*)a1 + 0x6F0310, (u8*)v0 + 0x1C, (u8*)a1 + 0x6F0480, 0x0);
     f32 t1 = r2 - r3;
     u64 v1 = self->mUnk30;
-    f32 t2 = t1 * t1;
+    [[gnu::nodebug]] f32 t2 = t1 * t1;
     f32 t3 = __builtin_elementwise_fma(t0, t0, t2);
     f32 v2 = At<f32>((void*)v1, 0x64);
-    f32 t4 = v2 * v2;
+    [[gnu::nodebug]] f32 t4 = v2 * v2;
     f32 t5 = t3 + -1.0f;
     f32 t6 = (t5 >= 0.0f) ? 1.0f : t3;
     u32 m43;
@@ -279,7 +279,7 @@ u32 Fn_71004DB394(Obj4DB394* self, u8* a1) {
             }
             f32 v37 = At<f32>((void*)v1, 0x6C);
             f32 t109 = v37 * v5;
-            f32 t110 = t109 * 0.5f;
+            [[gnu::nodebug]] f32 t110 = t109 * 0.5f;
             u32 t111 = (u32)((m28 <= t110) ? 1 : 0);
             m37 = t111;
             m32 = t109;

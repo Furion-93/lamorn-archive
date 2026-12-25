@@ -55,17 +55,7 @@ Pair2 Fn_7100B71EE8(ObjB71EE8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64
             u64 v3 = At<u64>((void*)l11, 0x10);
             u64 v4 = At<u64>((void*)l11, 0x18);
             u64 t1 = (u64)(v3 + 0x3ECFull);
-            for (;;) {
-                u32 t2 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t3 = (u32)(t2 + 0x1u);
-                u32 t4 = t2;
-                u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t5 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u32 v5 = (u32)At<u8>((void*)t1, 0x0);
             f32 m66;
             f32 m67;

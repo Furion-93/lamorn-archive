@@ -121,12 +121,12 @@ f32 Fn_7100D36FBC(ObjD36FBC* self, u8* a1, u8* a2, u8* a3) {
                 if ((u32)(0x7F800000u & (u32)~t17) == 0) {
                     goto tail0;
                 }
-                f32 t18 = t13 * t13;
-                f32 t19 = __builtin_elementwise_fma(t11, t11, t18);
+                [[gnu::nodebug]] f32 t18 = t13 * t13;
+                [[gnu::nodebug]] f32 t19 = __builtin_elementwise_fma(t11, t11, t18);
                 f32 v21 = G_71013BE960;
-                f32 t20 = __builtin_elementwise_fma(t16, t16, t19);
-                f32 m1;
-                f32 m2;
+                [[gnu::nodebug]] f32 t20 = __builtin_elementwise_fma(t16, t16, t19);
+                [[gnu::nodebug]] f32 m1;
+                [[gnu::nodebug]] f32 m2;
                 v4f m0;
                 if (!(t20 >= v21)) {
                     m1 = 0.0f;

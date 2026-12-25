@@ -55,30 +55,10 @@ Ret11C9940 Init11C9940(Obj11C9940* self) {
     At<u8>((void*)r0, 0x2C) = (u8)v6;
     u32 v7 = (u32)self->mUnk1D;
     At<u8>((void*)r0, 0x2D) = (u8)v7;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)r0 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r0 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)r0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
-    for (;;) {
-        u32 t4 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t5 = (u32)(t4 + 0x1u);
-        u32 t6 = t4;
-        u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t7 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u32 m5;
     for (;;) {
         u32 t8 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);

@@ -124,17 +124,7 @@ u64 Init58C2E8(Obj58C2E8* self, u8* a1, u8* a2) {
             u32 v14 = self->mUnk18;
             u64 v15 = (u64)Got_7101822E08;
             At<u64>(frame, 0x90) = v15;
-            for (;;) {
-                u32 t6 = __atomic_load_n((u32*)((u8*)v15 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t7 = (u32)(t6 + 0x1u);
-                u32 t8 = t6;
-                u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v15 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t9 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v15 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             Fn_710058CA40((frame + 0xC8), (u64)v14, (frame + 0x7DC), (frame + 0x9E0), (frame + 0xA14), (frame + 0x88), 0xFF);
             u64 v16 = At<u64>(frame, 0x90);
             u32 m10;

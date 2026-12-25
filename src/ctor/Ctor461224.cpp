@@ -85,17 +85,7 @@ u64 Init461224(Obj461224* self) {
             G_710182E540 = v11;
             At<u64>(loc10, 0x0) = 0x0;
             At<u64>(loc10, 0x8) = v12;
-            for (;;) {
-                u32 t5 = __atomic_load_n((u32*)((u8*)v12 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t6 = (u32)(t5 + 0x1u);
-                u32 t7 = t5;
-                u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v12 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t8 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         }
         u64 v13 = At<u64>(loc10, 0x8);
         u32 m13;

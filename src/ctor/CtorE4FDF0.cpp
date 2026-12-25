@@ -36,9 +36,9 @@ Floats4f Fn_7100E4FDF0(ObjE4FDF0* self, u8* a1, u8* a2, f32 f0) {
     f32 v4 = At<f32>(a2, 0x8);
     f32 v5 = At<f32>(a2, 0xC);
     f32 t4 = v4 * f0;
-    f32 t5 = t3 * t3;
+    [[gnu::nodebug]] f32 t5 = t3 * t3;
     f32 t6 = v5 * f0;
-    f32 t7 = __builtin_elementwise_fma(t2, t2, t5);
+    [[gnu::nodebug]] f32 t7 = __builtin_elementwise_fma(t2, t2, t5);
     f32 t8 = __builtin_elementwise_fma(t4, t4, t7);
     f32 t9 = __builtin_elementwise_fma(t6, t6, t8);
     v4f t10 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t9, vdupq_n_f32(0), 0), 0), t0, 0);

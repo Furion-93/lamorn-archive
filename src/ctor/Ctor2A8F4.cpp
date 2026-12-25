@@ -453,17 +453,7 @@ void Fn_710002A8F4(Obj2A8F4* self, u8* a1, f32 f0) {
              At<u64>((void*)t45, 0x28) = v66;
              At<u64>((void*)l25, 0x20) = 0x0;
              At<u64>((void*)l25, 0x28) = v67;
-             for (;;) {
-              u32 t46 = __atomic_load_n((u32*)((u8*)v67 + 0x8), __ATOMIC_ACQUIRE);
-              u32 t47 = (u32)(t46 + 0x1u);
-              u32 t48 = t46;
-              u32 t49 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v67 + 0x8), &t48, t47, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-              if (t49 != 0) {
-               continue;
-              } else {
-               break;
-              }
-             }
+             __atomic_add_fetch((u32*)((u8*)v67 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
              u64 v68 = At<u64>((void*)l25, 0x30);
              u64 t50 = (u64)((u64)((u64)m56 + 0x10) + l24 * 0x38ull);
              At<u64>((void*)t50, 0x30) = v68;

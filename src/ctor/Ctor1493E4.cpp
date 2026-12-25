@@ -22,17 +22,7 @@ u32 Init1493E4(Obj1493E4* self, u64 a1) {
     alignas(8) u8 loc18[0x8];
     u64 v0 = self->mUnk10;
     u64 v1 = self->mUnk18;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v1 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v1 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u32 m2;
     for (;;) {
         u32 t4 = __atomic_load_n((u32*)((u8*)v1 + 0x8), __ATOMIC_ACQUIRE);

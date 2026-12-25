@@ -44,7 +44,7 @@ u32 Fn_71012510F4(Obj12510F4* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 t2 = v5 - v8;
         f32 v12 = At<f32>((void*)v3, 0x44);
         f32 t3 = t1 * v7;
-        f32 t4 = t1 * t1;
+        [[gnu::nodebug]] f32 t4 = t1 * t1;
         f32 t5 = v12 - v11;
         f32 v13 = At<f32>((void*)v4, 0x8);
         f32 t6 = __builtin_elementwise_fma(t2, v13, t3);

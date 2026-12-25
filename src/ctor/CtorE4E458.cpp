@@ -29,7 +29,10 @@ void Fn_7100E4E458(ObjE4E458* self, u8* a1, u8* a2) {
         u32 v2 = At<u32>(a2, 0x30);
         u32 v3 = (u32)(s16)At<u16>((void*)v1, 0x14);
         u32 t1 = (u32)__builtin_bswap32(v3);
-        u32 t2 = (u32)((v2 != 0x0u) ? v3 : t1);
+    u32 t2 = (u32)(v3);
+    if (!((v2 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(v3) >> 24 | ((u32)(v3) >> 8 & 0xFF00) | ((u32)(v3) << 8 & 0xFF0000) | (u32)(v3) << 24)));  // cold
+    }
         At<u32>(frame, 0x0) = t2;
         Fn_COutputStream_Write(a2, (frame + 0x0), 0x4);
         u64 r1 = Fn_7100E4E860(a1);
@@ -44,7 +47,10 @@ void Fn_7100E4E458(ObjE4E458* self, u8* a1, u8* a2) {
         }
         u32 v6 = At<u32>(a2, 0x30);
         u32 t3 = (u32)__builtin_bswap32((u32)m0);
-        u32 t4 = (u32)((v6 != 0x0u) ? (u32)m0 : t3);
+    u32 t4 = (u32)((u32)m0);
+    if (!((v6 != 0x0u))) {
+        t4 = (u32)(((u32)((u32)((u32)m0) >> 24 | ((u32)((u32)m0) >> 8 & 0xFF00) | ((u32)((u32)m0) << 8 & 0xFF0000) | (u32)((u32)m0) << 24)));  // cold
+    }
         At<u32>(frame, 0x0) = t4;
         u64 r3 = Fn_COutputStream_Write(a2, (frame + 0x0), 0x4);
         m49 = r3;
@@ -90,8 +96,8 @@ void Fn_7100E4E458(ObjE4E458* self, u8* a1, u8* a2) {
                 u32 v14 = At<u32>(a2, 0x30);
                 u32 m10;
                 if (v14 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(v7);
-                    m10 = t8;
+                    u32 t8 = (u32)((u32)(v7) >> 24 | ((u32)(v7) >> 8 & 0xFF00) | ((u32)(v7) << 8 & 0xFF0000) | (u32)(v7) << 24);  // cold
+                    m10 = t8;  // cold
                 } else {
                     m10 = v7;
                 }

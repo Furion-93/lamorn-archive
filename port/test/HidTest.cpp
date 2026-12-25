@@ -27,6 +27,8 @@ int main(int, char**) {
     config.video = config.audio = false;
     CHECK(port::Initialize(config));
 
+    port::settings::SetPosition(port::settings::QuickButton, 0);  // it holds "-" back until it is let go (PcMenuTest)
+
     // the calls of InputDevices' constructor
     uint32_t ids[] = {NpadId::Handheld, 0, 1, 2, 3, 4, 5, 6, 7};
     InitializeNpad();
@@ -145,6 +147,7 @@ int main(int, char**) {
         }
         config.keysPath = keys;
         CHECK(port::Initialize(config));
+        port::settings::SetPosition(port::settings::QuickButton, 0);
         // SDL's default swaps A / B and X / Y of real Nintendo controllers
         CHECK(!SDL_GetHintBoolean(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, SDL_TRUE));
         InitializeNpad();

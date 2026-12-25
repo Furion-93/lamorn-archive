@@ -90,7 +90,7 @@ u32 Fn_7100959DD8(Obj959DD8* self, u8* a1, u8* a2) {
         f32 t25 = v16 * v29;
         f32 t26 = __builtin_elementwise_fma(v13, v27, t25);
         f32 t27 = v17 * v29;
-        f32 t28 = __builtin_elementwise_fma(v14, v27, t27);
+        [[gnu::nodebug]] f32 t28 = __builtin_elementwise_fma(v14, v27, t27);
         f32 t29 = __builtin_elementwise_fma(v18, v28, t22);
         f32 t30 = __builtin_elementwise_fma(v18, v24, t24);
         f32 t31 = v16 * v21;

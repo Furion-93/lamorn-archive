@@ -73,22 +73,12 @@ u64 Init3E29D8(Obj3E29D8* self, u64 a1) {
                 u64 t3 = (u64)(v10 + (v10 << 1));
                 u64 t4 = (u64)(t3 << 4);
                 u64 l2 = v1;
-                u64 l3 = v9;
-                u64 l4 = t4;
-                for (;;) {
-                    u64 r1 = Fn_b5_Dtor3E27C8(l3);
-                    u64 t5 = (u64)(l4 - 0x30ull);
-                    if (l4 != 0x30ull) {
-                        u64 nl2 = r1;
-                        u64 nl3 = (u64)(u64)(u8*)l3 + 0x30;
-                        u64 nl4 = t5;
-                        l2 = nl2;
-                        l3 = nl3;
-                        l4 = nl4;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l3)[0x30] = (u8 (*)[0x30])(v9);
+                u8 (*e3)[0x30] = (u8 (*)[0x30])((u8*)l3 + (t4));
+                for (; l3 != e3; ++l3) {
+                    u64 r1 = Fn_b5_Dtor3E27C8(((u64)l3));
+                    u64 nl2 = r1;
+                    l2 = nl2;
                 }
                 u64 v11 = self->mUnk08;
                 m3 = v11;

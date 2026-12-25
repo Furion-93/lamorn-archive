@@ -242,7 +242,7 @@ u64 Init79A5DC(Obj79A5DC* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 f32 v25 = G_71013BEF24;
                                 f32 t7 = v23 * v25;
                                 f32 v26 = G_71013BE4D4;
-                                f32 t8 = t7 * v26;
+                                [[gnu::nodebug]] f32 t8 = t7 * v26;
                                 At<f32>((void*)v24, 0x24) = t8;
                                 m255 = (u64)(u64)self;
                                 goto tail0;
@@ -359,7 +359,7 @@ u64 Init79A5DC(Obj79A5DC* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 f32 v44 = G_71013BEF24;
                 f32 t11 = v42 * v44;
                 f32 v45 = G_71013BE4D4;
-                f32 t12 = t11 * v45;
+                [[gnu::nodebug]] f32 t12 = t11 * v45;
                 At<f32>((void*)v43, 0x24) = t12;
                 m255 = (u64)(u64)self;
                 goto tail0;

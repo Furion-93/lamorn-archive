@@ -22,7 +22,8 @@ struct ClockCE8A0 {
 static inline f32 QuantizeCE8A0(f32 t) {
     f64 ticks = (f64)t * 60000.0;
     ticks = __builtin_floor(ticks + 0.5);
-    return (f32)(ticks * (1.0 / 60000.0));
+    f64 prod1 = ticks * (1.0 / 60000.0);
+    return (f32)(prod1);
 }
 
 u32 StepClockCE8A0(ClockCE8A0* c, f32 dt);  // 0x71000CE8A0

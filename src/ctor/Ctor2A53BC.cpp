@@ -213,7 +213,7 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
                 f32 t79 = t78 - v38;
                 f32 v42 = At<f32>(loc10, 0x38);
                 f32 t80 = v39 - t79;
-                f32 t81 = v42 * t80;
+                [[gnu::nodebug]] f32 t81 = v42 * t80;
                 f32 t82 = v41 * t80;
                 f32 v43 = At<f32>(loc4, 0x4);
                 f32 t83 = v40 * t80;

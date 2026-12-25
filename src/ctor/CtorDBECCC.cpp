@@ -286,7 +286,7 @@ u64 InitDBECCC(ObjDBECCC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                             f32 t31 = v44 - v42;
                             f32 v46 = At<f32>((void*)v30, 0x168);
                             f32 t32 = __builtin_elementwise_fma(v46, t29, t30);
-                            f32 t33 = __builtin_elementwise_fma(v45, t31, t32);
+                            [[gnu::nodebug]] f32 t33 = __builtin_elementwise_fma(v45, t31, t32);
                             f32 t34 = __builtin_fabsf(t33);
                             f32 t35 = t34 - t27;
                             u64 m197;
@@ -658,7 +658,7 @@ u64 InitDBECCC(ObjDBECCC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                     f32 v96 = At<f32>((void*)v84, 0x150);
                     f32 t78 = __builtin_elementwise_fma(v95, t71, t77);
                     f32 v97 = At<f32>((void*)v84, 0x144);
-                    f32 t79 = __builtin_elementwise_fma(v96, t73, t78);
+                    [[gnu::nodebug]] f32 t79 = __builtin_elementwise_fma(v96, t73, t78);
                     f32 v98 = At<f32>((void*)v84, 0x134);
                     f32 t80 = t72 * v97;
                     f32 v99 = At<f32>((void*)v84, 0x154);

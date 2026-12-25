@@ -57,7 +57,9 @@ u32 Get10944EC(Obj10944EC* self, u8* a1) {
                         u64 l4 = (u64)((u64)v4 + 0x10);
                         u64 l5 = v5;
                         for (;;) {
-                            u64 t3 = (u64)((l5 != 0x0ull) ? (u64)((u64)l5 + 0x2B0) : l4);
+                            u64 t3 = (u64)((u64)((u64)l5 + 0x2B0));
+                            if (!((l5 != 0x0ull)))  // cold
+                                t3 = (u64)(l4);  // cold
                             u64 v6 = At<u64>((void*)t3, 0x0);
                             u32 m13;
                             u64 m10;

@@ -38,13 +38,17 @@ u64 InitBCCD08(ObjBCCD08* self, u8* a1) {
         u32 t0 = (u32)(((u32)(v1 & 0x20u) == 0) ? 1 : 0);
         u32 v3 = (u32)At<u8>((void*)v2, 0x1C);
         u32 t1 = (u32)(v3 & 0xF8u);
-        u32 t2 = (u32)((t1 != 0xD8u) ? 0x0u : t0);
+        u32 t2 = (u32)(t0);
+        if ((t1 != 0xD8u))  // cold
+            t2 = (u32)(0x0u);  // cold
         m0 = t2;
     }
     u64 v4 = At<u64>((void*)v0, 0x0);
     u64 v5 = At<u64>((void*)v4, 0x90);
     u64 r0 = ((u64 (*)(u64))v5)(v0);
-    u32 t3 = (u32)((r0 != 0x0ull) ? 0x0u : m0);
+    u32 t3 = (u32)(m0);
+    if ((r0 != 0x0ull))  // cold
+        t3 = (u32)(0x0u);  // cold
     u32 m3;
     if ((r0 != 0x0ull) ? m0 == 0x0u : 1) {
         m3 = t3;

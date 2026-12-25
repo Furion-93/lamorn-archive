@@ -27,12 +27,12 @@ struct ViewParams {
 
 f32 NearPlaneCornerDistance(const ViewWorld* world, const ViewParams* view);  // 0x71004AFAA0
 
-// m: s1/s2 swapped for the squared width
 // 0x71004AFAA0
 [[gnu::cold]] f32 NearPlaneCornerDistance(const ViewWorld* world, const ViewParams* view) {
     f32 nearDist = view->mNear;
     f32 halfHeight = nearDist * tanf(view->mFovY * 0.5f);
     f32 halfWidth = halfHeight * world->mViewport->mInfo->mAspect;
-    f32 dist = FastSqrt(halfHeight * halfHeight + halfWidth * halfWidth + nearDist * nearDist);
+    f32 prod1 = halfWidth * halfWidth;
+    f32 dist = FastSqrt(halfHeight * halfHeight + prod1 + nearDist * nearDist);
     return 0.3f - dist >= 0.0f ? 0.3f : dist;
 }

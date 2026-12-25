@@ -360,7 +360,9 @@ void Fn_71006BE558(Obj6BE558* self, u8* a1) {
                                                                 m84 = v19;
                                                             } else {
                                                                 u64 r15 = Fn_71006BE9FC(self, a1, (loc4 + 0x0));
-                                                                u32 t52 = (u32)(((u32)((u32)r15 & 0x1u) != 0) ? v19 : 0x0u);
+                                                                u32 t52 = (u32)(v19);
+                                                                if (!(((u32)((u32)r15 & 0x1u) != 0)))  // cold
+                                                                    t52 = (u32)(0x0u);  // cold
                                                                 m84 = t52;
                                                             }
                                                             m87 = m84;

@@ -34,7 +34,7 @@ void Fn_7100E96A4C(ObjE96A4C* self, u64 a1, u8* a2, u8* a3) {
     f32 t0 = v5 - v0;
     f32 v8 = At<f32>(a3, 0x8);
     f32 t1 = v4 - v2;
-    f32 t2 = v7 * t0;
+    [[gnu::nodebug]] f32 t2 = v7 * t0;
     f32 v9 = At<f32>(a2, 0x70);
     f32 v10 = At<f32>(a2, 0x74);
     f32 t3 = v8 - v10;
@@ -54,8 +54,8 @@ void Fn_7100E96A4C(ObjE96A4C* self, u64 a1, u8* a2, u8* a3) {
     f32 t8 = t7 + t7;
     f32 t9 = t6 * t8;
     f32 t10 = v11 * t9;
-    f32 t11 = v3 * t9;
-    f32 t12 = v1 * t9;
+    [[gnu::nodebug]] f32 t11 = v3 * t9;
+    [[gnu::nodebug]] f32 t12 = v1 * t9;
     f32 t13 = v15 + t10;
     f32 v18 = At<f32>(a2, 0x54);
     f32 t14 = v16 + t11;

@@ -4,8 +4,10 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <thread>
 
@@ -14,8 +16,12 @@
 #include "../src/pcmenu/Pages.h"
 #include "Check.h"
 #include "nn/hid.h"
+#include "port/Message.h"
 #include "port/PcMenu.h"
+#include "port/Photo.h"
 #include "port/Port.h"
+#include "port/Profiles.h"
+#include "port/Quick.h"
 #include "port/Settings.h"
 
 using namespace nn::hid;
@@ -278,6 +284,212 @@ int main(int, char**) {
         std::ofstream(path) << "";
         Load();
     }
+    {  // profiles
+        const std::string file = (std::filesystem::temp_directory_path() / "pc_profiles.ini").string();
+        std::filesystem::remove(file);
+        profiles::Start();
+        CHECK(!profiles::Used(0) && !profiles::Used(profiles::kOwn) && profiles::Current() == profiles::kOwn);
+        CHECK(profiles::Next(profiles::kOwn, 1) == profiles::kOwn);  // nothing to change to
+        const int volume = Position(Volume), overlay = Position(Overlay), language = Position(Language);
+        SetPosition(Volume, 3), SetPosition(Overlay, 1);
+        profiles::Save(0, "  TV\n ");
+        CHECK(profiles::Used(0) && profiles::Name(0) == "TV" && profiles::Current() == 0);
+        SetPosition(Volume, 5);
+        CHECK(profiles::Current() == profiles::kOwn);
+        profiles::Save(2, "äöüäöüäöüäöüäöüäöü");  // cut after 16 signs, not inside one
+        CHECK(profiles::Name(2) == "äöüäöüäöüäöüäöüä");
+        SetPosition(Volume, 6), SetPosition(Overlay, 0);
+        CHECK(profiles::Next(profiles::kOwn, 1) == 0 && profiles::Next(0, 1) == 2 && profiles::Next(2, 1) == 2);
+        profiles::Load(0);
+        CHECK(Position(Volume) == 3 && Position(Overlay) == 1 && profiles::Current() == 0);
+        CHECK(profiles::Used(profiles::kOwn) && profiles::Next(0, -1) == profiles::kOwn);
+        profiles::Load(2);
+        CHECK(Position(Volume) == 5 && profiles::Current() == 2);
+        profiles::Load(profiles::kOwn);  // what was set before the first one
+        CHECK(Position(Volume) == 6 && Position(Overlay) == 0 && profiles::Current() == profiles::kOwn);
+        CHECK(File(file).find("Language") == std::string::npos && File(file).find("[own]") != std::string::npos);
+        profiles::Start();  // from the file
+        CHECK(profiles::Used(0) && !profiles::Used(1) && profiles::Name(2) == "äöüäöüäöüäöüäöüä");
+        SetPosition(Language, (language + 1) % (LastPosition(Language) + 1));
+        const int other = Position(Language);
+        profiles::Load(0);
+        CHECK(Position(Volume) == 3 && Position(Language) == other);  // the language belongs to none
+        profiles::Rename(0, "Couch"), profiles::Rename(1, "none"), profiles::Rename(2, "  ");
+        CHECK(profiles::Name(0) == "Couch" && !profiles::Used(1) && profiles::Name(2) == "äöüäöüäöüäöüäöüä");
+        profiles::Delete(0);
+        CHECK(!profiles::Used(0) && Position(Volume) == 3);
+        std::ofstream(file) << "[1]\r\nName = Old\r\nVolume = 9999\r\nNoSuchKey = 1\r\n[9]\r\nVolume = 0\r\n[2]\r\n";
+        profiles::Start();
+        CHECK(profiles::Name(0) == "Old" && profiles::Name(1) == "2" && !profiles::Used(2));
+        profiles::Load(0);
+        CHECK(Position(Volume) == LastPosition(Volume));
+        std::filesystem::remove(file);
+        profiles::Start();
+        SetPosition(Volume, volume), SetPosition(Overlay, overlay), SetPosition(Language, language);
+    }
+    {  // the name of one
+        const auto key = [](int k) { Key(k, true), Key(k, false); };
+        const auto type = [](const char* text) {
+            SDL_Event e = {};
+            e.type = SDL_TEXTINPUT;
+            SDL_strlcpy(e.text.text, text, sizeof e.text.text);
+            SDL_PushEvent(&e);
+            PumpEvents();
+        };
+        std::string name;
+        CHECK(!pcmenu::Editing() && pcmenu::EditedName().empty() && !pcmenu::NameDone(&name));
+        pcmenu::EditName("Old");
+        CHECK(pcmenu::Editing() && pcmenu::EditedName() == "[O]ld" && pcmenu::EditedSeed().empty());
+        type("N"), type("ew");
+        CHECK(pcmenu::EditedName() == "Ne[w]");
+        key(SDL_SCANCODE_BACKSPACE), type("x");
+        CHECK(pcmenu::EditedName() == "Ne[x]" && !pcmenu::NameDone(&name));
+        key(SDL_SCANCODE_RETURN);
+        CHECK(pcmenu::NameDone(&name) && name == "Nex" && !pcmenu::Editing() && !pcmenu::NameDone(&name));
+        Settle();
+        pcmenu::EditName("");  // the controller: a letter with up and down, then the next place
+        const auto pad = [](int b) { Press(Bit(b)), Buttons(), Press(0), Buttons(); };
+        pad(NpadButton_Up), pad(NpadButton_Up), pad(NpadButton_Right), pad(NpadButton_Up);
+        CHECK(pcmenu::EditedName() == "B[a]");
+        pad(NpadButton_B);
+        CHECK(!pcmenu::Editing() && !pcmenu::NameDone(&name));
+        Settle();
+        pcmenu::EditName("");
+        for (int i = 0; i < 20; i++) type("m");
+        CHECK(pcmenu::EditedName() == std::string(15, 'm') + "[m]");
+        key(SDL_SCANCODE_ESCAPE);
+        CHECK(!pcmenu::NameDone(&name));
+        Settle();
+    }
+    {  // the photo mode
+        const auto hold = [](uint64_t buttons, int lx, int ms) {
+            uint64_t seen = 0;
+            Press(buttons, lx);
+            for (int t = 0; t < ms; t += 10) Wait(5), seen |= Buttons();
+            return seen;
+        };
+        CHECK(!photo::On() && !photo::Wanted());
+        photo::Ask();
+        CHECK(photo::Wanted() && !photo::On());
+        photo::Started(true);  // the game's part
+        photo::Look(0.5f);
+        CHECK(photo::On() && !photo::Wanted() && photo::HelpShows() && photo::Now().right == 0);
+        hold(0, 0, 40);
+        CHECK(hold(0, 32767, 200) == 0 && photo::Now().right > 0.1f && std::fabs(photo::Now().forward) < 0.01f);
+        const float right = photo::Now().right;
+        CHECK(hold(Bit(NpadButton_ZR), 0, 100) == 0 && photo::Now().up > 0.02f && std::fabs(photo::Now().right - right) < 0.05f);
+        hold(Bit(NpadButton_L), 0, 100);
+        CHECK(photo::Now().zoom > 1);
+        hold(Bit(PadButton(NpadButton_X)), 0, 40), hold(0, 0, 40);
+        CHECK(!photo::HelpShows() && photo::On());
+        hold(Bit(PadButton(NpadButton_A)), 0, 40), hold(0, 0, 40);
+        CHECK(photo::Now().right == 0 && photo::Now().zoom == 1 && photo::On());
+        CHECK(hold(Bit(PadButton(NpadButton_B)), 0, 40) == 0 && !photo::On());
+        hold(0, 0, 60);
+    }
+    {  // the pictures of the quick menu and of the photo mode's line
+        pcmenu::Font font;
+        for (char16_t c = 32; c < 127; c++) font.signs[c] = {0, 30, 20, 30, 0, 0, 1, 1, 24};
+        font.width = font.height = 4, font.picture.assign(16, 255);
+        pcmenu::UseFont(font);
+        const message::Picture* picture = nullptr;
+        float alpha = 0;
+        const auto shows = [&](int w, int h) {
+            for (int i = 0; i < 25; i++) message::Next(w, h, &picture, &alpha), Wait(20);
+            return message::Next(w, h, &picture, &alpha) && alpha == 1;
+        };
+        quick::Toggle();
+        CHECK(shows(1280, 720) && picture->left && !picture->middle && picture->width < 640 && picture->height < 720);
+        CHECK(picture->pixels.size() == (size_t)picture->width * picture->height);
+        const uint32_t number = picture->number;
+        CHECK(shows(1280, 720) && picture->number == number);  // drawn once
+        const int volume = Position(Volume);
+        SetPosition(Volume, volume ? volume - 1 : 1);
+        CHECK(shows(1280, 720) && picture->number != number);
+        SetPosition(Volume, volume);
+        CHECK(shows(160, 90) && picture->width <= 160 && picture->height <= 90);
+        quick::Toggle();
+        CHECK(!message::Next(1280, 720, &picture, &alpha));
+        photo::Started(true);
+        CHECK(shows(1280, 720) && picture->low && picture->width <= 1280);
+        quick::Toggle();
+        CHECK(!quick::Open());  // not in the photo mode
+        photo::Started(false);
+        CHECK(!message::Next(1280, 720, &picture, &alpha));
+
+        // messages: the game's own display takes them while it is seen and has settled, else they are drawn
+        float seconds = 0;
+        std::u16string text;
+        const auto seen = [&](int ms, bool ask) {  // images with the helmet's displays; ask: a world runs
+            const char* key = nullptr;
+            for (int t = 0; t < ms && !key; t += 20) message::GameShows(), Wait(20), key = ask ? message::ForGame(&seconds) : nullptr;
+            return std::string(key ? key : "");
+        };
+        CHECK(message::With("R_MsgPad", "A") == "Controller connected: \1A\2");
+        message::GameShows();
+        message::Show("R_MsgPad", "A");
+        CHECK(!message::ForGame(&seconds) && !message::Next(1280, 720, &picture, &alpha));  // the displays come up
+        CHECK(seen(2200, true) == "Port_Memo0" && seconds > 3 && !message::ForGame(&seconds));  // once
+        const std::u16string on = {0xE, 0, 3, 4, 0xC5FF, 0xFF29}, off = {0xE, 0, 3, 4, 0, 0xFF00};
+        CHECK(message::GameText("Port_Memo0", &text) && text == u"Controller connected: " + on + u"A" + off);
+        CHECK(!message::GameText("Port_Memo4", &text) && !message::GameText("Port_Log0", &text) && !message::GameText("Port_Memo00", &text));
+        message::ShowText("One\nTwo\nThree");
+        CHECK(seen(60, true) == "Port_Memo1" && message::GameText("Port_Memo1", &text));
+        CHECK(text == u"One\n" + std::u16string({0xE, 0, 2, 2, 85}) + u"Two\nThree" + std::u16string({0xE, 0, 2, 2, 100}));
+        SetPosition(MessageSize, 4);
+        CHECK(message::GameText("Port_Memo0", &text) && !text.compare(0, 5, std::u16string({0xE, 0, 2, 2, 200})));
+        Reset(MessageSize);
+        CHECK(message::GameText("Port_Memo0", &text) && !text.compare(0, 10, u"Controller"));  // an older one is still there
+        message::Show("R_MsgTv");
+        CHECK(seen(1200, false).empty() && !message::Next(1280, 720, &picture, &alpha));
+        CHECK(seen(500, false).empty() && shows(1280, 720) && !picture->corner && !message::ForGame(&seconds));  // no world took it: drawn
+        SetPosition(Messages, 0), message::GameShows(), message::Show("R_MsgTv");
+        CHECK(seen(60, true).empty());
+        SetPosition(Messages, 1);
+        // drawn without a panel: what matters in its own colour, a dark edge around, nothing at the corners
+        Wait(600);
+        for (int i = 0; i < 4; i++) message::Next(1280, 720, &picture, &alpha);
+        message::ShowText("aa \1bb\2");
+        CHECK(shows(1280, 720));
+        const auto has = [&](uint32_t colour) { return std::count(picture->pixels.begin(), picture->pixels.end(), colour); };
+        CHECK(has(0xFFFFE8A0) > 50 && has(0xFF6EE6FF) > 50 && picture->pixels.front() == 0 && picture->pixels.back() == 0);
+    }
+    {  // the quick menu
+        constexpr uint64_t kMinus = 1ull << NpadButton_Minus;
+        const auto hold = [](uint64_t buttons, int ms) {
+            uint64_t seen = 0;
+            Press(buttons);
+            for (int t = 0; t < ms; t += 10) Wait(5), seen |= Buttons();
+            return seen;
+        };
+        const int volume = Position(Volume);
+        SetPosition(QuickButton, 1), SetPosition(Volume, 5);
+        CHECK(!quick::Open() && hold(kMinus, 60) == 0);  // held back until it is known what it is
+        CHECK(hold(0, 40) == kMinus);                    // let go early: the game gets it now
+        CHECK(hold(0, 200) >= 0 && Buttons() == 0 && !quick::Open());
+        CHECK(hold(kMinus, 600) == 0 && quick::Open());
+        CHECK(hold(0, 60) == 0 && quick::Open() && quick::Now().at == 0 && quick::Now().rows.size() == 8);
+        CHECK(hold(Bit(NpadButton_Right), 60) == 0 && Position(Volume) == 6);
+        CHECK(hold(Bit(NpadButton_Right), 700) == 0 && Position(Volume) > 7);  // goes on while held
+        hold(0, 40), hold(Bit(NpadButton_Left), 60), hold(0, 40);
+        const int at = Position(Volume);
+        hold(Bit(NpadButton_Down), 60), hold(0, 40);
+        CHECK(quick::Now().at == 1 && Position(Volume) == at);
+        hold(Bit(NpadButton_Up), 60), hold(0, 40), hold(Bit(NpadButton_Up), 60), hold(0, 40);
+        CHECK(quick::Now().at == 7);  // from the first to the last
+        for (const quick::Row& r : quick::Now().rows) CHECK(!r.name.empty());
+        CHECK(!quick::Now().help.empty());
+        CHECK(hold(Bit(PadButton(NpadButton_B)), 60) == 0 && !quick::Open());
+        hold(0, 60);
+        Key(SDL_SCANCODE_F2, true), Key(SDL_SCANCODE_F2, false);
+        CHECK(quick::Open());
+        Key(SDL_SCANCODE_F2, true), Key(SDL_SCANCODE_F2, false);
+        CHECK(!quick::Open());
+        SetPosition(QuickButton, 0);
+        CHECK(hold(kMinus, 600) == kMinus && !quick::Open());  // as before
+        hold(0, 60);
+        SetPosition(QuickButton, 1), SetPosition(Volume, volume);
+    }
 
     // ---- B on a page that has one before it is ours; on the others it is the game's
     pcmenu::ListRuns(), pcmenu::PageRuns(true);
@@ -370,7 +582,18 @@ int main(int, char**) {
     for (const auto& page : pcmenu::Pages())
         for (const auto& e : page)
             for (int l = 0; l < pcmenu::kLangs; l++)
-                if (e.label.compare(0, 5, "Bind_")) CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) != nullptr);
+                if (e.label.compare(0, 5, "Bind_") && !(e.row == pcmenu::Row::Action && e.n >= pcmenu::kLogRow))
+                    CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) != nullptr);
+    // the rows of the radio log get theirs while the game runs: a place for each in the game's table
+    for (int l = 0; l < pcmenu::kLangs; l++) {
+        std::set<std::string> keys;
+        pcmenu::AddMenuTexts((pcmenu::Lang)l, [&](const std::string& key, const std::string&, const char*) { keys.insert(key); });
+        for (int row = 0; row < pcmenu::kLogRows; row++) {
+            const std::string name = pcmenu::LogKey(row);
+            CHECK(keys.count(pcmenu::LabelKey(name)) && keys.count(pcmenu::TipKey(name, false)) &&
+                  keys.count(pcmenu::ValueKey(pcmenu::Row::Action, pcmenu::kLogRow + row)));
+        }
+    }
     // the quality: sets its settings, follows them, keeps the player's own values, and is not in the file
     for (int level = 0; level < kCustomQuality; level++) {
         SetPosition(Quality, level);

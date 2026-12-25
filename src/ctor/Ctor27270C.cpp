@@ -58,7 +58,9 @@ u64 Init27270C(Obj27270C* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a6, 
         u64 l15 = a7;
         for (;;) {
             u32 v2 = At<u32>((void*)l9, 0x34);
-            u64 t2 = (u64)((v2 != (u32)a2) ? l9 : (u64)((u64)l9 + 0x48));
+            u64 t2 = (u64)(l9);
+            if (!((v2 != (u32)a2)))  // cold
+                t2 = (u64)((u64)((u64)l9 + 0x48));  // cold
             u64 v3 = At<u64>(a1, 0x6F02B8);
             u64 m4;
             u64 m5;

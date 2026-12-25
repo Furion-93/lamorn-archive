@@ -155,17 +155,7 @@ void Init96C130(Obj96C130* self, u8* a1) {
         u64 v27 = At<u64>(frame, 0x18);  // warm 10
         self->mUnk60 = v26;  // warm 10
         self->mUnk68 = v27;  // warm 10
-        for (;;) {
-            u32 t4 = __atomic_load_n((u32*)((u8*)v27 + 0x8), __ATOMIC_ACQUIRE);  // warm 10
-            u32 t5 = (u32)(t4 + 0x1u);  // warm 10
-            u32 t6 = t4;  // warm 10
-            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v27 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm 10
-            if (t7 != 0) {
-                continue;  // warm 10
-            } else {
-                break;  // warm 10
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v27 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     }
     u64 v28 = self->mUnk70;
     u64 v29 = At<u64>(frame, 0x0);
@@ -194,17 +184,7 @@ void Init96C130(Obj96C130* self, u8* a1) {
         u64 v35 = At<u64>(frame, 0x8);  // warm 10
         self->mUnk70 = v34;  // warm 10
         self->mUnk78 = v35;  // warm 10
-        for (;;) {
-            u32 t12 = __atomic_load_n((u32*)((u8*)v35 + 0x8), __ATOMIC_ACQUIRE);  // warm 10
-            u32 t13 = (u32)(t12 + 0x1u);  // warm 10
-            u32 t14 = t12;  // warm 10
-            u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v35 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm 10
-            if (t15 != 0) {
-                continue;  // warm 10
-            } else {
-                break;  // warm 10
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v35 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     }
     u64 v36 = At<u64>(a1, 0x6F0288);
     u64 v37 = self->mUnk20;

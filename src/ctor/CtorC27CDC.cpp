@@ -91,11 +91,11 @@ void InitC27CDC(ObjC27CDC* self, u8* a1, f32 f0) {
     self->mUnk80 = (u32)r1;
     f32 v7 = At<f32>((void*)v6, 0x2C);
     v4f t2 = vsetq_lane_f32(v7, t1, 0);
-    v4f t3 = vcombine_f32(vget_low_f32(vrecpeq_f32(t2)), vdup_n_f32(0));
-    v4f t4 = vcombine_f32(vget_low_f32(vrecpsq_f32(t3, t2)), vdup_n_f32(0));
-    v4f t5 = vcombine_f32(vget_low_f32(vmulq_f32(t3, t4)), vdup_n_f32(0));
-    v4f t6 = vcombine_f32(vget_low_f32(vrecpsq_f32(t5, t2)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vget_low_f32(vmulq_f32(t5, t6)), vdup_n_f32(0));
+    v4f t3 = vcombine_f32(vrecpe_f32(vget_low_f32(t2)), vdup_n_f32(0));
+    v4f t4 = vcombine_f32(vrecps_f32(vget_low_f32(t3), vget_low_f32(t2)), vdup_n_f32(0));
+    v4f t5 = vcombine_f32(vmul_f32(vget_low_f32(t3), vget_low_f32(t4)), vdup_n_f32(0));
+    v4f t6 = vcombine_f32(vrecps_f32(vget_low_f32(t5), vget_low_f32(t2)), vdup_n_f32(0));
+    v4f t7 = vcombine_f32(vmul_f32(vget_low_f32(t5), vget_low_f32(t6)), vdup_n_f32(0));
     self->mUnk88 = vgetq_lane_f32(t7, 0);
     u32 v8 = (u32)At<u8>((void*)v6, 0x34);
     void* m12;

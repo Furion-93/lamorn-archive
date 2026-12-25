@@ -173,7 +173,7 @@ void Fn_71009A9D54(Obj9A9D54* self, u64 a1, u64 a2, u64 a3, u8* a4) {
                             f32 t45 = t40 + r16.f0;
                             f32 t46 = t41 + r16.f1;
                             f32 t47 = t42 + r16.f2;
-                            f32 t48 = v8 * 9.0f;
+                            [[gnu::nodebug]] f32 t48 = v8 * 9.0f;
                             f32 t49 = t48 / 10.0f;
                             Floats3f r17 = ((Floats3f (*)(void*, f32))Fn_710009BEF8)((u8*)r6 + 0xC0, t49);
                             f32 t50 = t45 + r17.f0;

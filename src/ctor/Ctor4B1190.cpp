@@ -184,17 +184,7 @@ void Init4B1190(Obj4B1190* self, u8* a1, u64 a2) {
                     u64 v38 = At<u64>(frame, 0x38);  // warm 1
                     self->mUnk00 = v37;  // warm 1
                     self->mUnk08 = v38;  // warm 1
-                    for (;;) {  // warm 1
-                        u32 t21 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);  // warm 1
-                        u32 t22 = (u32)(t21 + 0x1u);  // warm 1
-                        u32 t23 = t21;  // warm 1
-                        u32 t24 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t23, t22, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm 1
-                        if (t24 != 0) {  // warm 1
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // warm 1
                     m37 = v7;  // warm 1
                 } else {
                     m37 = v31;

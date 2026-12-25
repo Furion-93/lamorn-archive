@@ -79,7 +79,9 @@ u32 Fn_7100483DE8(Obj483DE8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                     u64 l20 = a6;
                     u64 l21 = a7;
                     for (;;) {
-                        u64 t5 = (u64)((l16 != 0x0ull) ? (u64)(u64)((u8*)l16 + 0x40) : l15);
+                        u64 t5 = (u64)((u64)(u64)((u8*)l16 + 0x40));
+                        if (!((l16 != 0x0ull)))  // cold
+                            t5 = (u64)(l15);  // cold
                         u64 v7 = At<u64>((void*)t5, 0x0);
                         u32 m7;
                         u64 m5;

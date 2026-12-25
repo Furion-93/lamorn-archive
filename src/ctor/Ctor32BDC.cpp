@@ -54,8 +54,8 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
     f32 t13 = __builtin_elementwise_fma(t1, t4, t12);
     f32 t14 = v11 - v5;
     f32 v12 = At<f32>(G_71013BEEAC, 0);
-    f32 t15 = t9 * t11;
-    f32 t16 = __builtin_elementwise_fma(t7, t10, t15);
+    [[gnu::nodebug]] f32 t15 = t9 * t11;
+    [[gnu::nodebug]] f32 t16 = __builtin_elementwise_fma(t7, t10, t15);
     f32 t17 = __builtin_elementwise_fma(t13, t14, t16);
     f32 t18 = __builtin_fabsf(t17);
     if (t18 < v12) {
@@ -71,9 +71,9 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
         f32 t23 = -(t19 * t9);
         f32 t24 = -(t19 * t13);
         f32 t25 = v15 - v5;
-        f32 t26 = t20 * t23;
-        f32 t27 = __builtin_elementwise_fma(t22, t21, t26);
-        f32 t28 = __builtin_elementwise_fma(t24, t25, t27);
+        [[gnu::nodebug]] f32 t26 = t20 * t23;
+        [[gnu::nodebug]] f32 t27 = __builtin_elementwise_fma(t22, t21, t26);
+        [[gnu::nodebug]] f32 t28 = __builtin_elementwise_fma(t24, t25, t27);
         if (t28 > 0.0f) {
             u64 v16 = (u64)(s32)self->mUnk40;  // cold
             self->mUnk40 = (u32)(u64)((u64)v16 - 0x1);  // cold
@@ -99,7 +99,7 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
             f32 t40 = -(t39 * t31);
             f32 t41 = -(t39 * t33);
             f32 t42 = -(t39 * t35);
-            f32 t43 = t20 * t41;
+            [[gnu::nodebug]] f32 t43 = t20 * t41;
             f32 t44 = __builtin_elementwise_fma(t40, t21, t43);
             f32 t45 = __builtin_elementwise_fma(t42, t25, t44);
             if (t45 > 0.0f) {
@@ -116,7 +116,7 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
             } else {
                 f32 t47 = -(t0 * t14);
                 f32 t48 = __builtin_elementwise_fma(t11, t2, t47);
-                f32 t49 = -(t2 * t10);
+                [[gnu::nodebug]] f32 t49 = -(t2 * t10);
                 f32 t50 = __builtin_elementwise_fma(t14, t1, t49);
                 f32 t51 = -(t1 * t11);
                 f32 t52 = __builtin_elementwise_fma(t10, t0, t51);
@@ -155,7 +155,7 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
                         f32 t72 = __builtin_elementwise_fma(t66, t70, t71);
                         f32 t73 = -(t70 * t65);
                         f32 t74 = __builtin_elementwise_fma(t67, t68, t73);
-                        f32 t75 = -(t68 * t66);
+                        [[gnu::nodebug]] f32 t75 = -(t68 * t66);
                         f32 t76 = __builtin_elementwise_fma(t65, t69, t75);
                         f32 t77 = t0 * t74;
                         f32 t78 = __builtin_elementwise_fma(t1, t72, t77);
@@ -255,7 +255,7 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
                             f32 t124 = __builtin_elementwise_fma(t118, t122, t123);
                             f32 t125 = -(t122 * t117);
                             f32 t126 = __builtin_elementwise_fma(t119, t120, t125);
-                            f32 t127 = -(t120 * t118);
+                            [[gnu::nodebug]] f32 t127 = -(t120 * t118);
                             f32 t128 = __builtin_elementwise_fma(t117, t121, t127);
                             f32 t129 = t0 * t126;
                             f32 t130 = __builtin_elementwise_fma(t1, t124, t129);
@@ -357,7 +357,7 @@ u64 Init32BDC(Obj32BDC* self, u64 a1) {
                                 f32 t176 = __builtin_elementwise_fma(t170, t174, t175);
                                 f32 t177 = -(t174 * t169);
                                 f32 t178 = __builtin_elementwise_fma(t171, t172, t177);
-                                f32 t179 = -(t172 * t170);
+                                [[gnu::nodebug]] f32 t179 = -(t172 * t170);
                                 f32 t180 = __builtin_elementwise_fma(t169, t173, t179);
                                 f32 t181 = t0 * t178;
                                 f32 t182 = __builtin_elementwise_fma(t1, t176, t181);

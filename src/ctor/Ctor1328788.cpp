@@ -156,7 +156,7 @@ u64 Fn_7101328788(Obj1328788* self, u64 a1, u8* a2) {
     }
     f32 v25 = At<f32>(a2, 0x14);
     f32 v26 = G_71013BEE04;
-    f32 t6 = v25 * v26;
+    [[gnu::nodebug]] f32 t6 = v25 * v26;
     f32 t7 = t6 * 360.0f;
     f32 r4 = Fn_EvaluateCurveAt((u8*)m44 + 0x158, 0x0, t7, 360.0f, JUNK_S(2));
     f32 t8 = r1 + m34;

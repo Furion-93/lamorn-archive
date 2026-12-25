@@ -409,17 +409,7 @@ u64 GetDDBFF8(ObjDDBFF8* self, u8* a1, u8* a2) {
                                     At<u64>((void*)r2, 0x70) = v67;
                                     u64 v68 = self->mUnk220;
                                     At<u64>((void*)r2, 0x78) = v68;
-                                    for (;;) {
-                                        u32 t154 = __atomic_load_n((u32*)((u8*)v68 + 0x8), __ATOMIC_ACQUIRE);
-                                        u32 t155 = (u32)(t154 + 0x1u);
-                                        u32 t156 = t154;
-                                        u32 t157 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v68 + 0x8), &t156, t155, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t157 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)v68 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 }
                                 m30 = a2;
                             }

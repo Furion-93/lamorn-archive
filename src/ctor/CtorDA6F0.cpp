@@ -358,8 +358,8 @@ void InitDA6F0(ObjDA6F0* self, CtxDA6F0* ctx, ViewDA6F0* view, SceneDA6F0* scene
                 u32 bias = scene->mLodBias;
                 u32 minLod = self->mMinLod;
                 f32 cx = (self->mBox.min[0] + self->mBox.max[0]) * 0.5f;
-                f32 cy = (self->mBox.min[1] + self->mBox.max[1]) * 0.5f;
-                f32 cz = (self->mBox.min[2] + self->mBox.max[2]) * 0.5f;
+                [[gnu::nodebug]] f32 cy = (self->mBox.min[1] + self->mBox.max[1]) * 0.5f;
+                [[gnu::nodebug]] f32 cz = (self->mBox.min[2] + self->mBox.max[2]) * 0.5f;
                 f32 ls = scene->mLodScale;
                 bool smooth = !(lflags & 2) && (st[3] & 1);
                 if (smooth && st[2] != 0)

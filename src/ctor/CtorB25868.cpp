@@ -358,17 +358,7 @@ u64 InitB25868(ObjB25868* self, u8* a1, u32 a2, u8* a3) {
                         u64 v46 = At<u64>(a1, 0x6F0260);
                         u64 v47 = At<u64>((void*)v46, 0x0);
                         u64 v48 = At<u64>((void*)v46, 0x8);
-                        for (;;) {
-                            u32 t30 = __atomic_load_n((u32*)((u8*)v48 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t31 = (u32)(t30 + 0x1u);
-                            u32 t32 = t30;
-                            u32 t33 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v48 + 0x8), &t32, t31, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t33 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v48 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u32 m85;
                         for (;;) {
                             u32 t34 = __atomic_load_n((u32*)((u8*)v48 + 0x8), __ATOMIC_ACQUIRE);
@@ -424,7 +414,7 @@ u64 InitB25868(ObjB25868* self, u8* a1, u32 a2, u8* a3) {
                         u32 t43 = (u32)(t42 & 0xFFFFFFFu);
                         f32 t44 = (f32)(u32)t43;
                         f32 t45 = t44 * 3.725290298461914e-09f;
-                        f32 t46 = __builtin_elementwise_fma(t45, m106, 0.0f);
+                        [[gnu::nodebug]] f32 t46 = __builtin_elementwise_fma(t45, m106, 0.0f);
                         At<f32>(frame, 0x14) = t46;
                         u64 r10 = Fn_7100293274(v17, (frame + 0x4));
                         if (!(v0 != 0)) {

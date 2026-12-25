@@ -81,8 +81,8 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
     tail1:;
     {
         f32 t4 = r0.f1 * r0.f1;
-        f32 t5 = __builtin_elementwise_fma(r0.f0, r0.f0, t4);
-        f32 t6 = m2 * m2;
+        [[gnu::nodebug]] f32 t5 = __builtin_elementwise_fma(r0.f0, r0.f0, t4);
+        [[gnu::nodebug]] f32 t6 = m2 * m2;
         f32 t7 = __builtin_elementwise_fma(r0.f2, r0.f2, t5);
         if (t7 < t6) {
             goto tail4;

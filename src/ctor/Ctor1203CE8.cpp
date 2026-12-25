@@ -191,17 +191,7 @@ u64 Init1203CE8(Obj1203CE8* self, u8* a1) {
                         u64 v22 = At<u64>((void*)v20, 0x88);
                         u64 v23 = At<u64>((void*)v21, 0x8);
                         if (!(v22 == 0)) {
-                            for (;;) {
-                                u32 t12 = __atomic_load_n((u32*)((u8*)v22 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t13 = (u32)(t12 + 0x1u);
-                                u32 t14 = t12;
-                                u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v22 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t15 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v22 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         }
                         u32 v24 = At<u32>((void*)v20, 0x90);
                         u32 m29;
@@ -272,17 +262,7 @@ u64 Init1203CE8(Obj1203CE8* self, u8* a1) {
                         u64 v34 = self->mUnk30;
                         u64 v35 = At<u64>((void*)v34, 0xA0);
                         if (!(v35 == 0)) {
-                            for (;;) {
-                                u32 t28 = __atomic_load_n((u32*)((u8*)v35 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t29 = (u32)(t28 + 0x1u);
-                                u32 t30 = t28;
-                                u32 t31 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v35 + 0x8), &t30, t29, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t31 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v35 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         }
                         u32 v36 = At<u32>((void*)v34, 0xA8);
                         u32 m46;

@@ -114,7 +114,7 @@ u32 Fn_710094F658(Obj94F658* self, u8* a1, u64 a2) {
                             f32 v13 = At<f32>((void*)t4, 0x8);
                             f32 t7 = r2.f0 - v11;
                             f32 t8 = r2.f2 - v13;
-                            f32 t9 = t6 * t6;
+                            [[gnu::nodebug]] f32 t9 = t6 * t6;
                             f32 t10 = __builtin_elementwise_fma(t7, t7, t9);
                             f32 t11 = __builtin_elementwise_fma(t8, t8, t10);
                             if (!(t11 > 0.25f)) {

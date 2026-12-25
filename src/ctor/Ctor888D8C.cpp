@@ -85,7 +85,7 @@ u32 Init888D8C(Obj888D8C* self, u64 a1, u32 a2, f32 f0, f32 f1) {
             f32 v19 = At<f32>((void*)v8, 0x44);
             f32 t14 = t12 * t12;
             f32 t15 = v19 - v18;
-            f32 t16 = __builtin_elementwise_fma(t13, t13, t14);
+            [[gnu::nodebug]] f32 t16 = __builtin_elementwise_fma(t13, t13, t14);
             f32 t17 = __builtin_elementwise_fma(t15, t15, t16);
             m4 = t17;
         }
@@ -113,7 +113,7 @@ u32 Init888D8C(Obj888D8C* self, u64 a1, u32 a2, f32 f0, f32 f1) {
                 f32 v25 = At<f32>(loc10, 0x8);
                 f32 t24 = v21 - v23;
                 f32 v26 = At<f32>((void*)v8, 0x44);
-                f32 t25 = t23 * t23;
+                [[gnu::nodebug]] f32 t25 = t23 * t23;
                 f32 t26 = v26 - v25;
                 f32 t27 = __builtin_elementwise_fma(t24, t24, t25);
                 f32 t28 = __builtin_elementwise_fma(t26, t26, t27);

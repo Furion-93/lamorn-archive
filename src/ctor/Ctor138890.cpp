@@ -168,11 +168,11 @@ void Init138890(Obj138890* self, u8* a1, u8* a2, u8* a3, u8* a4) {
     f32 t17 = (v30 < v32) ? v32 : v30;
     v4f t18 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     v4f t19 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t17, vdupq_n_f32(0), 0), 0), t18, 0);
-    v4f t20 = vcombine_f32(vget_low_f32(vrecpeq_f32(t19)), vdup_n_f32(0));
-    v4f t21 = vcombine_f32(vget_low_f32(vrecpsq_f32(t20, t19)), vdup_n_f32(0));
-    v4f t22 = vcombine_f32(vget_low_f32(vmulq_f32(t20, t21)), vdup_n_f32(0));
-    v4f t23 = vcombine_f32(vget_low_f32(vrecpsq_f32(t22, t19)), vdup_n_f32(0));
-    v4f t24 = vcombine_f32(vget_low_f32(vmulq_f32(t22, t23)), vdup_n_f32(0));
+    v4f t20 = vcombine_f32(vrecpe_f32(vget_low_f32(t19)), vdup_n_f32(0));
+    v4f t21 = vcombine_f32(vrecps_f32(vget_low_f32(t20), vget_low_f32(t19)), vdup_n_f32(0));
+    v4f t22 = vcombine_f32(vmul_f32(vget_low_f32(t20), vget_low_f32(t21)), vdup_n_f32(0));
+    v4f t23 = vcombine_f32(vrecps_f32(vget_low_f32(t22), vget_low_f32(t19)), vdup_n_f32(0));
+    v4f t24 = vcombine_f32(vmul_f32(vget_low_f32(t22), vget_low_f32(t23)), vdup_n_f32(0));
     At<u64>(loc0, 0x0) = vgetq_lane_u64(vreinterpretq_u64_f32(t24), 0);
     At<u64>(loc0, 0x8) = vgetq_lane_u64(vreinterpretq_u64_f32(t24), 1);
     new ((loc28 + 0x0)) Result(((Result (*)(void*, u64, f32, f32, f32, f32))v36)(a3, 0x0, v35, vgetq_lane_f32(t24, 0), vgetq_lane_f32(t23, 0), vgetq_lane_f32(t21, 0)));

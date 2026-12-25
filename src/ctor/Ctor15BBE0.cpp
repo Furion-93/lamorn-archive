@@ -93,12 +93,16 @@ u64 Init15BBE0(Obj15BBE0* self, u8* a1, u64 a2, u64 a3, u8* a4, u64 a5, u64 a6, 
     u32 t6 = (u32)(t5 & (v2 >> 14));
     At<u16>(frame, 0x100) = 0x0;
     At<u32>(frame, 0x10C) = 0x0;
-    f32 t7 = ((u32)(t5 & (v2 >> 14)) != 0) ? v4 : 0.0f;
+    f32 t7 = v4;
+    if (!(((u32)(t5 & (v2 >> 14)) != 0)))  // cold
+        t7 = 0.0f;  // cold
     At<u32>(frame, 0x94) = t6;
     At<u64>(frame, 0xA8) = v5;
     At<u64>(frame, 0xB0) = 0x7F7FFFFF7F7FFFFF;
     u64 t8 = (u64)(((u32)(t5 & (v2 >> 14)) != 0) ? (u64)((u64)a1 + 0xCC) : (u64)(u64)G_71013BFA7C);
-    u64 t9 = (u64)(((u32)(t5 & (v2 >> 14)) != 0) ? (u64)((u64)a1 + 0xA0) : (u64)((u64)a1 + 0x60));
+    u64 t9 = (u64)((u64)((u64)a1 + 0xA0));
+    if (!(((u32)(t5 & (v2 >> 14)) != 0)))  // cold
+        t9 = (u64)((u64)((u64)a1 + 0x60));  // cold
     f32 v7 = At<f32>((void*)t8, 0x4);
     f32 v8 = At<f32>((void*)t8, 0x8);
     f32 v9 = At<f32>((void*)t8, 0x0);

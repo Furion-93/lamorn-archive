@@ -63,7 +63,7 @@ u32 InitC6CF48(ObjC6CF48* self, u64 a1, u8* a2, u8* a3, u8* a4) {
                     f32 t4 = r2.f0 - r0.f0;  // warm 10
                     f32 t5 = r2.f1 - r0.f1;  // warm 10
                     f32 t6 = r2.f2 - r0.f2;  // warm 10
-                    f32 t7 = t5 * t5;  // warm 10
+                    [[gnu::nodebug]] f32 t7 = t5 * t5;  // warm 10
                     f32 t8 = __builtin_elementwise_fma(t4, t4, t7);  // warm 10
                     f32 t9 = __builtin_elementwise_fma(t6, t6, t8);  // warm 10
                     void* m0;  // warm 10

@@ -141,7 +141,7 @@ u64 Fn_710124AECC(Obj124AECC* self, u64 a1, f32 f0) {
                             m15 = 0.0f;
                         } else {
                             f64 v12 = G_71013BF418;
-                            v4f t8 = vcombine_f32(vget_low_f32(vrecpeq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v12, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                            v4f t8 = vcombine_f32(vrecpe_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v12, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                             f32 t9 = v11 * vgetq_lane_f32(t8, 0);
                             m15 = t9;
                         }
@@ -150,7 +150,7 @@ u64 Fn_710124AECC(Obj124AECC* self, u64 a1, f32 f0) {
                             m17 = 0.0f;
                         } else {
                             f64 v13 = G_71013BF418;
-                            v4f t10 = vcombine_f32(vget_low_f32(vrecpeq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v13, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                            v4f t10 = vcombine_f32(vrecpe_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v13, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                             f32 t11 = v1 * vgetq_lane_f32(t10, 0);
                             m17 = t11;
                         }
@@ -164,17 +164,7 @@ u64 Fn_710124AECC(Obj124AECC* self, u64 a1, f32 f0) {
                         At<void*>(loc28, 0x48) = (u8*)r3 + 0x10;
                         At<u64>(loc28, 0x50) = r3;
                         At<f32>((void*)r3, 0x18) = v14;
-                        for (;;) {
-                            u32 t12 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                            u32 t13 = (u32)(t12 + 0x1u);
-                            u32 t14 = t12;
-                            u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t15 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                         u32 m21;
                         for (;;) {
                             u32 t16 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);

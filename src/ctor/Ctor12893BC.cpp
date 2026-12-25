@@ -140,11 +140,11 @@ Floats3f Fn_71012893BC(Obj12893BC* self, u8* a1, u64 a2, f32 f0, f32 f1) {
         f32 v20 = At<f32>(a1, 0x0);
         f32 v21 = At<f32>(a1, 0x4);
         f32 v22 = At<f32>(a1, 0x8);
-        f32 t27 = -(r1.f1 * v22);
+        [[gnu::nodebug]] f32 t27 = -(r1.f1 * v22);
         f32 t28 = __builtin_elementwise_fma(v21, r1.f2, t27);
-        f32 t29 = -(r1.f2 * v20);
-        f32 t30 = __builtin_elementwise_fma(v22, r1.f0, t29);
-        f32 t31 = -(r1.f0 * v21);
+        [[gnu::nodebug]] f32 t29 = -(r1.f2 * v20);
+        [[gnu::nodebug]] f32 t30 = __builtin_elementwise_fma(v22, r1.f0, t29);
+        [[gnu::nodebug]] f32 t31 = -(r1.f0 * v21);
         f32 t32 = __builtin_elementwise_fma(v20, r1.f1, t31);
         At<f32>(frame, 0xC) = t28;
         At<f32>(frame, 0x10) = t30;
@@ -216,7 +216,7 @@ Floats3f Fn_71012893BC(Obj12893BC* self, u8* a1, u64 a2, f32 f0, f32 f1) {
             m35 = m23;
         } else {
             f32 r5 = Fn_AngleBetween((frame + 0x24), (frame + 0x18));
-            f32 t60 = f0 * m22;
+            [[gnu::nodebug]] f32 t60 = f0 * m22;
             f32 v28 = G_71013BEF24;
             f32 t61 = t60 * v28;
             f32 t62 = r5 - t61;

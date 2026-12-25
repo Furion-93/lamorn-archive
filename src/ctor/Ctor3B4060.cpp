@@ -42,7 +42,9 @@ void Init3B4060(Obj3B4060* self, u64 a1, u8* a2, u8* a3, u64 a4) {
         for (;;) {
             u32 v7 = At<u32>(a2, 0x0);
             u32 v8 = At<u32>((void*)l0, 0x30);
-            u64 t2 = (u64)((v8 != v7) ? l0 : (u64)(u64)((u8*)l0 + 0x48));
+            u64 t2 = (u64)(l0);
+            if (!((v8 != v7)))  // warm 100
+                t2 = (u64)((u64)(u64)((u8*)l0 + 0x48));  // warm 100
             u32 v9 = At<u32>((void*)t2, 0x28);
             if ((u32)(v9 & v4) == 0) {
                 u32 v10 = At<u32>((void*)t2, 0x2C);

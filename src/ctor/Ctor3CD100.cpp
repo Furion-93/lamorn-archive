@@ -30,7 +30,7 @@ u32 Fn_71003CD100(Obj3CD100* self, u8* a1, u8* a2, u8* a3, f32 f0) {
     f32 v5 = self->mUnk08;
     f32 t1 = v0 - v3;
     f32 v6 = At<f32>(a1, 0x8);
-    f32 t2 = t0 * t0;
+    [[gnu::nodebug]] f32 t2 = t0 * t0;
     f32 t3 = v6 - v5;
     f32 v7 = At<f32>(a2, 0x0);
     f32 v8 = At<f32>(a2, 0x4);
@@ -160,13 +160,13 @@ u32 Fn_71003CD100(Obj3CD100* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                 f64 v10 = G_71013BF2E0;
                 v4f t36 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t34, vdupq_n_f32(0), 0), 0), t35, 0);
                 v4f t37 = vcombine_f32(vget_low_f32(vmaxq_f32(t36, vreinterpretq_f32_f64(vsetq_lane_f64(v10, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                v4f t38 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t37)), vdup_n_f32(0));
-                v4f t39 = vcombine_f32(vget_low_f32(vmulq_f32(t38, t38)), vdup_n_f32(0));
-                v4f t40 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t37, t39)), vdup_n_f32(0));
-                v4f t41 = vcombine_f32(vget_low_f32(vmulq_f32(t38, t40)), vdup_n_f32(0));
-                v4f t42 = vcombine_f32(vget_low_f32(vmulq_f32(t41, t41)), vdup_n_f32(0));
-                v4f t43 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t37, t42)), vdup_n_f32(0));
-                v4f t44 = vcombine_f32(vget_low_f32(vmulq_f32(t41, t43)), vdup_n_f32(0));
+                v4f t38 = vcombine_f32(vrsqrte_f32(vget_low_f32(t37)), vdup_n_f32(0));
+                v4f t39 = vcombine_f32(vmul_f32(vget_low_f32(t38), vget_low_f32(t38)), vdup_n_f32(0));
+                v4f t40 = vcombine_f32(vrsqrts_f32(vget_low_f32(t37), vget_low_f32(t39)), vdup_n_f32(0));
+                v4f t41 = vcombine_f32(vmul_f32(vget_low_f32(t38), vget_low_f32(t40)), vdup_n_f32(0));
+                v4f t42 = vcombine_f32(vmul_f32(vget_low_f32(t41), vget_low_f32(t41)), vdup_n_f32(0));
+                v4f t43 = vcombine_f32(vrsqrts_f32(vget_low_f32(t37), vget_low_f32(t42)), vdup_n_f32(0));
+                v4f t44 = vcombine_f32(vmul_f32(vget_low_f32(t41), vget_low_f32(t43)), vdup_n_f32(0));
                 f32 t45 = t34 * vgetq_lane_f32(t44, 0);
                 m23 = t45;
             }

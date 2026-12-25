@@ -279,11 +279,12 @@ void Fn_7100B66000(ObjB66000* self, u8* a1, f32 f0) {
                             f32 v52 = self->mUnk5C8;
                             f32 t35 = v51 - v50;
                             f32 t36 = __builtin_elementwise_fma(t33, t33, t34);
-                            f32 t37 = v52 + f0;
                             f32 t38 = __builtin_elementwise_fma(t35, t35, t36);
                             f32 v53 = At<f32>(G_71013BE600, 0);
                             u32 v54 = self->mUnkE4;
-                            f32 t39 = (!(t38 <= v53)) ? 0.0f : t37;
+                            f32 t39 = 0.0f;
+                            if (!((!(t38 <= v53))))  // warm 100
+                                t39 = (f32)(v52 + f0);  // warm 100
                             self->mUnk5C8 = t39;
                             u64 m28;
                             if ((u32)(v54 + 0x1u) == 0) {

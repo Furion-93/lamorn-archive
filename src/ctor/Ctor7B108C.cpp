@@ -34,20 +34,10 @@ void Fn_71007B108C(Obj7B108C* self, f32 f0) {
     if ((u32)v1 != 0) {
         u64 t0 = (u64)(v1 + (v1 << 1));  // cold
         u64 t1 = (u64)(t0 << 3);  // cold
-        u64 l2 = v0;  // cold
-        u64 l3 = t1;  // cold
-        for (;;) {  // cold
-            Fn_71007B11A0(l2);
-            u64 t2 = (u64)(l3 - 0x18ull);
-            if (l3 != 0x18ull) {
-                u64 nl2 = (u64)((u64)l2 + 0x18);
-                u64 nl3 = t2;
-                l2 = nl2;
-                l3 = nl3;
-                continue;
-            } else {
-                break;
-            }
+        u8 (*l2)[0x18] = (u8 (*)[0x18])(v0);  // cold
+        u8 (*e2)[0x18] = (u8 (*)[0x18])((u8*)l2 + (t1));  // cold
+        for (; l2 != e2; ++l2) {  // cold
+            Fn_71007B11A0(((u64)l2));
         }
         u64 v2 = self->mUnkB8;  // cold
         m13 = v2;  // cold

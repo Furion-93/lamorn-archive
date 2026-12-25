@@ -314,9 +314,9 @@ void InitE00480(ObjE00480* self, u8* a1, u64 a2, u8* a3, u8* a4) {
             u64 v24 = self->mUnk68;
             u64 t11 = (u64)(v23 << 2);
             u64 l17 = m64;
-            u64 l18 = v24;
-            u64 l19 = t11;
-            for (;;) {
+            u32* l18 = (u32*)(v24);
+            u32* e18 = l18 + v23;
+            for (; l18 != e18; ++l18) {
                 u32 v25 = At<u32>((void*)l18, 0x0);
                 u64 t12 = (u64)((u64)v25 & 0xFFFFFFull);
                 u32 v26 = At<u32>((void*)m66, 0x10);
@@ -348,18 +348,8 @@ void InitE00480(ObjE00480* self, u8* a1, u64 a2, u8* a3, u8* a4) {
                     }
                     m73 = m72;
                 }
-                u64 t15 = (u64)(l19 - 0x4ull);
-                if (l19 != 0x4ull) {
-                    u64 nl17 = m73;
-                    u64 nl18 = (u64)((u64)l18 + 0x4);
-                    u64 nl19 = t15;
-                    l17 = nl17;
-                    l18 = nl18;
-                    l19 = nl19;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl17 = m73;
+                l17 = nl17;
             }
         }
         u32 v32 = (u32)self->mUnk42;

@@ -327,7 +327,9 @@ ProbeResultCB81DC ProbeGroundCB81DC(OwnerCB81DC* self, WorldCB81DC* world, const
         out.mWalkable = false;
         f32 best = -__FLT_MAX__;
         for (HitCB81DC* h = r.mHits.mData; h != r.mHits.mData + r.mHits.mCount; ++h) {
-            HitInfoCB81DC* info = h->mFirst.mId != 0xFFFFFFFF ? &h->mFirst : &h->mSecond;  // count 10000
+            HitInfoCB81DC* info = &h->mFirst;  // count 10000
+            if (!(h->mFirst.mId != 0xFFFFFFFF))  // cold
+                info = &h->mSecond;  // cold
             const Vec3CB81DC& point = r.mPoints.mData[info->mPoint];  // count 10000
             if (point.y > best) {  // count 10000
                 out.mPoint = point;
@@ -341,7 +343,7 @@ ProbeResultCB81DC ProbeGroundCB81DC(OwnerCB81DC* self, WorldCB81DC* world, const
                     (type != gTypeNeverACB81DC && type != gTypeNeverBCB81DC && up->y > kMinUpCB81DC)) {
                     const Vec3CB81DC& n = info->mNormal;
                     f32 d = n.x * 0.0f + n.y + n.z * 0.0f;
-                    f32 sq = d * d;
+                    [[gnu::nodebug]] f32 sq = d * d;
                     if (d < 0.0f)
                         sq = -sq;
                     if (sq > (n.x * n.x + n.y * n.y + n.z * n.z) * kSteepCB81DC)

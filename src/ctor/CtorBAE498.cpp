@@ -58,8 +58,9 @@ u32 Fn_7100BAE498(ObjBAE498* self, u8* a1) {
         for (;;) {
             u64 v5 = At<u64>((void*)l0, 0x10);
             u64 v6 = At<u64>((void*)v5, 0x78);
-            u64 t2 = (u64)(v5 + 0x3CD0ull);
-            u64 t3 = (u64)((v6 != 0x0ull) ? (u64)((u64)v6 + 0xC8) : t2);
+            u64 t3 = (u64)((u64)((u64)v6 + 0xC8));
+            if (!((v6 != 0x0ull)))  // cold
+                t3 = (u64)((u64)((u64)(v5 + 0x3CD0ull)));  // cold
             u64 v7 = At<u64>((void*)t3, 0x0);
             if (v7 == v4) {
                 u64 v8 = At<u64>(a1, 0x10);
@@ -103,8 +104,9 @@ u32 Fn_7100BAE498(ObjBAE498* self, u8* a1) {
                 for (;;) {
                     u64 v14 = At<u64>((void*)l1, 0x10);
                     u64 v15 = At<u64>((void*)v14, 0x78);
-                    u64 t4 = (u64)(v14 + 0x3CD0ull);
-                    u64 t5 = (u64)((v15 != 0x0ull) ? (u64)((u64)v15 + 0xC8) : t4);
+                    u64 t5 = (u64)((u64)((u64)v15 + 0xC8));
+                    if (!((v15 != 0x0ull)))  // cold
+                        t5 = (u64)((u64)((u64)(v14 + 0x3CD0ull)));  // cold
                     u64 v16 = At<u64>((void*)t5, 0x0);
                     if (v16 == v13) {
                         u64 v17 = At<u64>(a1, 0x10);

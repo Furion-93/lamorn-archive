@@ -28,9 +28,9 @@ void Fn_710058C690(Obj58C690* self, u8* a1, u64 a2, u8* a3) {
     if (!((u32)v0 == 0)) {
         u32 v1 = At<u32>(loc1C, 0x0);
         u64 t0 = (u64)((u64)(s64)(s32)(u32)v0 * (u64)(s64)(s32)0x34u);
-        u64 l0 = t0;
-        u64 l1 = (u64)(u64)(u8*)self + 0x1E1B0;
-        for (;;) {
+        u8 (*l1)[0x34] = (u8 (*)[0x34])((u64)(u64)(u8*)self + 0x1E1B0);
+        u8 (*e1)[0x34] = (u8 (*)[0x34])((u8*)l1 + (t0));
+        for (; l1 != e1; ++l1) {
             u32 v2 = At<u32>((void*)l1, -0x1C);
             if (!(v2 == v1)) {
                 u32 v3 = At<u32>((void*)l1, 0x0);
@@ -63,16 +63,6 @@ void Fn_710058C690(Obj58C690* self, u8* a1, u64 a2, u8* a3) {
                         At<u32>(a3, 0x0) = t14;
                     }
                 }
-            }
-            u64 t15 = (u64)(l0 - 0x34ull);
-            if (l0 != 0x34ull) {
-                u64 nl0 = t15;
-                u64 nl1 = (u64)(u64)(u8*)l1 + 0x34;
-                l0 = nl0;
-                l1 = nl1;
-                continue;
-            } else {
-                break;
             }
         }
     }

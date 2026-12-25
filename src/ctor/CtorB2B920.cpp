@@ -537,7 +537,7 @@ void Fn_7100B2B920(ObjB2B920* self, u64 a1, u64 a2, u64 a3) {
                                                                                 f32 v83 = At<f32>((void*)v76, 0x44);
                                                                                 f32 t32 = v81 - v79;
                                                                                 f32 v84 = At<f32>((void*)v78, 0x44);
-                                                                                f32 t33 = t31 * t31;
+                                                                                [[gnu::nodebug]] f32 t33 = t31 * t31;
                                                                                 f32 t34 = v84 - v83;
                                                                                 f32 t35 = __builtin_elementwise_fma(t32, t32, t33);
                                                                                 f32 t36 = __builtin_elementwise_fma(t34, t34, t35);
@@ -549,13 +549,13 @@ void Fn_7100B2B920(ObjB2B920* self, u64 a1, u64 a2, u64 a3) {
                                                                                     u64 v86 = At<u64>(frame, 0x8);
                                                                                     v4f t37 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t36, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v85), vcreate_u64(v86))), 0);
                                                                                     v4f t38 = vcombine_f32(vget_low_f32(vmaxq_f32(t37, vreinterpretq_f32_f64(vsetq_lane_f64(v43, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                    v4f t39 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t38)), vdup_n_f32(0));
-                                                                                    v4f t40 = vcombine_f32(vget_low_f32(vmulq_f32(t39, t39)), vdup_n_f32(0));
-                                                                                    v4f t41 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t38, t40)), vdup_n_f32(0));
-                                                                                    v4f t42 = vcombine_f32(vget_low_f32(vmulq_f32(t39, t41)), vdup_n_f32(0));
-                                                                                    v4f t43 = vcombine_f32(vget_low_f32(vmulq_f32(t42, t42)), vdup_n_f32(0));
-                                                                                    v4f t44 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t38, t43)), vdup_n_f32(0));
-                                                                                    v4f t45 = vcombine_f32(vget_low_f32(vmulq_f32(t42, t44)), vdup_n_f32(0));
+                                                                                    v4f t39 = vcombine_f32(vrsqrte_f32(vget_low_f32(t38)), vdup_n_f32(0));
+                                                                                    v4f t40 = vcombine_f32(vmul_f32(vget_low_f32(t39), vget_low_f32(t39)), vdup_n_f32(0));
+                                                                                    v4f t41 = vcombine_f32(vrsqrts_f32(vget_low_f32(t38), vget_low_f32(t40)), vdup_n_f32(0));
+                                                                                    v4f t42 = vcombine_f32(vmul_f32(vget_low_f32(t39), vget_low_f32(t41)), vdup_n_f32(0));
+                                                                                    v4f t43 = vcombine_f32(vmul_f32(vget_low_f32(t42), vget_low_f32(t42)), vdup_n_f32(0));
+                                                                                    v4f t44 = vcombine_f32(vrsqrts_f32(vget_low_f32(t38), vget_low_f32(t43)), vdup_n_f32(0));
+                                                                                    v4f t45 = vcombine_f32(vmul_f32(vget_low_f32(t42), vget_low_f32(t44)), vdup_n_f32(0));
                                                                                     f32 t46 = t36 * vgetq_lane_f32(t45, 0);
                                                                                     m59 = t46;
                                                                                 }

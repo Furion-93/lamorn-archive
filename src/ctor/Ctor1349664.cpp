@@ -67,7 +67,7 @@ u64 Fn_7101349664(Obj1349664* self, u8* a1, f32 f0) {
             f32 v8 = At<f32>((void*)v2, 0x3C);
             f32 v9 = At<f32>((void*)v2, 0x40);
             f32 t9 = v9 - v8;
-            f32 t10 = __builtin_elementwise_fma(t9, t7, v8);
+            [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t9, t7, v8);
             self->mUnkA8 = t10;
             m1 = self;
             m0 = t8;
@@ -125,7 +125,7 @@ u64 Fn_7101349664(Obj1349664* self, u8* a1, f32 f0) {
             At<f32>(loc4, 0x0) = v25;
             At<f32>(loc4, 0x8) = v26;
             Floats3f r6 = Fn_SafeNormalized((loc10 + 0x0));
-            f32 t26 = -(v23 * r6.f1);
+            [[gnu::nodebug]] f32 t26 = -(v23 * r6.f1);
             f32 t27 = __builtin_elementwise_fma(-(r6.f0), v22, t26);
             u64 v27 = At<u64>((void*)m1, 0x30);
             f32 t28 = __builtin_elementwise_fma(-(r6.f2), v24, t27);
@@ -147,7 +147,7 @@ u64 Fn_7101349664(Obj1349664* self, u8* a1, f32 f0) {
             f32 v33 = At<f32>((void*)v31, 0x44);
             f32 t37 = r7 * v33;
             f32 t38 = (t28 >= 0.0f) ? -1.0f : 1.0f;
-            f32 t39 = t37 * f0;
+            [[gnu::nodebug]] f32 t39 = t37 * f0;
             f32 t40 = __builtin_elementwise_fma(t39, t38, v32);
             At<f32>((void*)m1, 0x90) = t40;
             f32 m7;

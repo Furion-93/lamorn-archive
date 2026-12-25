@@ -89,41 +89,41 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
             f32 v4 = At<f32>(a2, 0x8);
             f32 v5 = At<f32>(a2, 0xC);
             u64 v6 = At<u64>((void*)v0, 0x200);
-            f32 t0 = v5 * -0.0f;
-            f32 t1 = __builtin_elementwise_fma(v3, 0.0f, t0);
-            f32 t2 = __builtin_elementwise_fma(v2, 0.0f, -(v3));
-            f32 t3 = v2 * -0.0f;
+            [[gnu::nodebug]] f32 t0 = v5 * -0.0f;
+            [[gnu::nodebug]] f32 t1 = __builtin_elementwise_fma(v3, 0.0f, t0);
+            [[gnu::nodebug]] f32 t2 = __builtin_elementwise_fma(v2, 0.0f, -(v3));
+            [[gnu::nodebug]] f32 t3 = v2 * -0.0f;
             f32 t4 = v5 + t3;
             u32 t5 = __builtin_bit_cast(u32, t1);
-            f32 t6 = t1 * t1;
+            [[gnu::nodebug]] f32 t6 = t1 * t1;
             u32 t7 = __builtin_bit_cast(u32, t2);
-            f32 t8 = __builtin_elementwise_fma(t2, t2, t6);
+            [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(t2, t2, t6);
             v4f t9 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t1, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t2, vdupq_n_f32(0), 0), 1);
             f32 v7 = At<f32>(a2, 0x0);
             f32 v8 = At<f32>(a2, 0x4);
-            f32 t10 = __builtin_elementwise_fma(t4, t4, t8);
+            [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t4, t4, t8);
             u64 v9 = self->mUnk08;
             u32 t11 = (u32)(((u32)(0x7F800000u & (u32)~t7) == 0) ? 1 : 0);
             u32 t12 = __builtin_bit_cast(u32, t4);
             u32 t13 = (u32)(((u32)(0x7F800000u & (u32)~t5) != 0) ? t11 : 0x0u + 1);
-            v4f t14 = vcombine_f32(vget_low_f32(vmulq_f32(t9, t9)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t9)), vdup_n_f32(0));
             f64 t15 = __builtin_bit_cast(f64, (u64)t12);
             u32 t16 = (u32)(((u32)(0x7F800000u & (u32)~t12) != 0) ? t13 : 0x0u + 1);
             f32 v10 = At<f32>(G_71013BE960, 0);
             u32 t17 = (u32)(-v1);
-            v4f t18 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t15, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t15, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t18 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t15, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t15, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
             v4f t19 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t15, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t9), 1));
             u32 t20 = (u32)((t10 >= v10) ? t16 : 0x0u + 1);
             v4f t21 = vcombine_f32(vget_low_f32(vaddq_f32(t18, t14)), vdup_n_f32(0));
             v4f t22 = vcombine_f32(vpadd_f32(vget_low_f32(t21), vget_low_f32(t21)), vdup_n_f32(0));
-            v4f t23 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t22)), vdup_n_f32(0));
-            v4f t24 = vcombine_f32(vget_low_f32(vmulq_f32(t23, t23)), vdup_n_f32(0));
-            v4f t25 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t22, t24)), vdup_n_f32(0));
-            v4f t26 = vcombine_f32(vget_low_f32(vmulq_f32(t23, t25)), vdup_n_f32(0));
-            v4f t27 = vcombine_f32(vget_low_f32(vmulq_f32(t26, t26)), vdup_n_f32(0));
-            v4f t28 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t22, t27)), vdup_n_f32(0));
-            v4f t29 = vcombine_f32(vget_low_f32(vmulq_f32(t26, t28)), vdup_n_f32(0));
-            v4f t30 = vmulxq_laneq_f32(t19, t29, 0);
+            v4f t23 = vcombine_f32(vrsqrte_f32(vget_low_f32(t22)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t24 = vcombine_f32(vmul_f32(vget_low_f32(t23), vget_low_f32(t23)), vdup_n_f32(0));
+            v4f t25 = vcombine_f32(vrsqrts_f32(vget_low_f32(t22), vget_low_f32(t24)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t26 = vcombine_f32(vmul_f32(vget_low_f32(t23), vget_low_f32(t25)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t27 = vcombine_f32(vmul_f32(vget_low_f32(t26), vget_low_f32(t26)), vdup_n_f32(0));
+            v4f t28 = vcombine_f32(vrsqrts_f32(vget_low_f32(t22), vget_low_f32(t27)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t29 = vcombine_f32(vmul_f32(vget_low_f32(t26), vget_low_f32(t28)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t30 = vmulxq_laneq_f32(t19, t29, 0);
             f32 t31 = vgetq_lane_f32(t30, 2);
             f32 t32 = vgetq_lane_f32(t30, 1);
             u32 m479;
@@ -152,9 +152,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                     m1 = t35;
                 }
                 tail6:;
-                f32 m3;
-                f32 m4;
-                f32 m5;
+                [[gnu::nodebug]] f32 m3;
+                [[gnu::nodebug]] f32 m4;
+                [[gnu::nodebug]] f32 m5;
                 if (((t20 >> 0) & 1) != 0) {
                     m3 = 0.0f;
                     m4 = 0.0f;
@@ -166,32 +166,32 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                 }
                 f32 v13 = At<f32>((void*)l0, 0x0);
                 f32 v14 = At<f32>((void*)l0, 0x4);
-                f32 t36 = m3 * v8;
+                [[gnu::nodebug]] f32 t36 = m3 * v8;
                 f32 v15 = At<f32>((void*)l0, 0x8);
-                f32 t37 = __builtin_elementwise_fma(v7, m4, t36);
-                f32 t38 = m3 * v14;
-                f32 t39 = __builtin_elementwise_fma(v4, m5, t37);
-                f32 t40 = __builtin_elementwise_fma(m4, v13, t38);
-                f32 t41 = __builtin_elementwise_fma(m5, v15, t40);
+                [[gnu::nodebug]] f32 t37 = __builtin_elementwise_fma(v7, m4, t36);
+                [[gnu::nodebug]] f32 t38 = m3 * v14;
+                [[gnu::nodebug]] f32 t39 = __builtin_elementwise_fma(v4, m5, t37);
+                [[gnu::nodebug]] f32 t40 = __builtin_elementwise_fma(m4, v13, t38);
+                [[gnu::nodebug]] f32 t41 = __builtin_elementwise_fma(m5, v15, t40);
                 if (t41 >= t39) {
                     goto tail7;
                 } else {
                     f32 v16 = At<f32>((void*)m1, 0x0);
                     f32 v17 = At<f32>((void*)m1, 0x4);
-                    f32 t42 = m3 * v17;
-                    f32 t43 = __builtin_elementwise_fma(m4, v16, t42);
+                    [[gnu::nodebug]] f32 t42 = m3 * v17;
+                    [[gnu::nodebug]] f32 t43 = __builtin_elementwise_fma(m4, v16, t42);
                     f32 v18 = At<f32>((void*)m1, 0x8);
-                    f32 t44 = __builtin_elementwise_fma(m5, v18, t43);
+                    [[gnu::nodebug]] f32 t44 = __builtin_elementwise_fma(m5, v18, t43);
                     if (t44 >= t39) {
                         f32 t45 = v16 - v13;
                         f32 t46 = v17 - v14;
                         f32 t47 = v18 - v15;
                         f32 v19 = At<f32>(G_71013BEA08, 0);
-                        f32 t48 = m3 * t46;
-                        f32 t49 = __builtin_elementwise_fma(t45, m4, t48);
-                        f32 t50 = __builtin_elementwise_fma(t47, m5, t49);
+                        [[gnu::nodebug]] f32 t48 = m3 * t46;
+                        [[gnu::nodebug]] f32 t49 = __builtin_elementwise_fma(t45, m4, t48);
+                        [[gnu::nodebug]] f32 t50 = __builtin_elementwise_fma(t47, m5, t49);
                         f32 t51 = __builtin_fabsf(t50);
-                        f32 m6;
+                        [[gnu::nodebug]] f32 m6;
                         if (t51 < v19) {
                             m6 = 1.0f;
                         } else {
@@ -205,14 +205,14 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                             m6 = t58;
                         }
                         f32 t59 = 1.0f - m6;
-                        f32 t60 = v16 * m6;
-                        f32 t61 = v18 * m6;
-                        f32 t62 = __builtin_elementwise_fma(v13, t59, t60);
-                        f32 t63 = __builtin_elementwise_fma(v15, t59, t61);
+                        [[gnu::nodebug]] f32 t60 = v16 * m6;
+                        [[gnu::nodebug]] f32 t61 = v18 * m6;
+                        [[gnu::nodebug]] f32 t62 = __builtin_elementwise_fma(v13, t59, t60);
+                        [[gnu::nodebug]] f32 t63 = __builtin_elementwise_fma(v15, t59, t61);
                         f32 t64 = t62 - v7;
                         f32 t65 = t63 - v4;
-                        f32 t66 = v3 * t65;
-                        f32 t67 = __builtin_elementwise_fma(v5, t64, t66);
+                        [[gnu::nodebug]] f32 t66 = v3 * t65;
+                        [[gnu::nodebug]] f32 t67 = __builtin_elementwise_fma(v5, t64, t66);
                         if (t67 <= 0.0f) {
                             goto tail8;
                         } else {
@@ -230,9 +230,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                             }
                             tail9:;
                             {
-                                f32 t70 = v17 * m6;
+                                [[gnu::nodebug]] f32 t70 = v17 * m6;
                                 u32 t71 = (u32)((u32)l2 - 0x1u);
-                                f32 t72 = __builtin_elementwise_fma(v14, t59, t70);
+                                [[gnu::nodebug]] f32 t72 = __builtin_elementwise_fma(v14, t59, t70);
                                 new ((loc20 + 0x38)) Result(Fn_Init4D9A38(a1, self, t70, v5, t65, t64, m6, t59, t60, t61));
                                 new ((loc20 + 0x28)) Result(Fn_Init4D9A38(a1, self, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
                                 u64 v21 = At<u64>(self, 0x20);
@@ -294,14 +294,14 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                     m14 = v31;
                                 }
                                 tail14:;
-                                f32 m362;
-                                f32 m392;
-                                f32 m363;
-                                f32 m393;
-                                f32 m364;
-                                f32 m394;
-                                f32 m365;
-                                f32 m395;
+                                [[gnu::nodebug]] f32 m362;
+                                [[gnu::nodebug]] f32 m392;
+                                [[gnu::nodebug]] f32 m363;
+                                [[gnu::nodebug]] f32 m393;
+                                [[gnu::nodebug]] f32 m364;
+                                [[gnu::nodebug]] f32 m394;
+                                [[gnu::nodebug]] f32 m365;
+                                [[gnu::nodebug]] f32 m395;
                                 u32 m402;
                                 if ((s32)m14 < (s32)0x1u) {
                                     m362 = 0.0f;
@@ -343,34 +343,34 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                         f32 v36 = At<f32>(a2, 0x10);
                                         f32 v37 = At<f32>(a2, 0x14);
                                         u64 t77 = (u64)(m16 + (u64)(s64)(s32)t76 * (u64)(s64)(s32)(u32)l4);
-                                        f32 t78 = __builtin_elementwise_fma(-(v36), 0.0f, v37);
+                                        [[gnu::nodebug]] f32 t78 = __builtin_elementwise_fma(-(v36), 0.0f, v37);
                                         u32 t79 = __builtin_bit_cast(u32, t78);
-                                        f32 m30;
-                                        v4f m31;
-                                        f32 m34;
+                                        [[gnu::nodebug]] f32 m30;
+                                        [[gnu::nodebug]] v4f m31;
+                                        [[gnu::nodebug]] f32 m34;
                                         if ((u32)(0x7F800000u & (u32)~t79) == 0) {
                                             goto tail18;
                                         }
                                         {
                                             f32 v38 = At<f32>(a2, 0xC);
-                                            f32 t80 = v38 * 0.0f;
-                                            f32 t81 = __builtin_elementwise_fma(-(v37), 0.0f, t80);
+                                            [[gnu::nodebug]] f32 t80 = v38 * 0.0f;
+                                            [[gnu::nodebug]] f32 t81 = __builtin_elementwise_fma(-(v37), 0.0f, t80);
                                             u32 t82 = __builtin_bit_cast(u32, t81);
                                             if ((u32)(0x7F800000u & (u32)~t82) == 0) {
                                                 goto tail18;
                                             }
-                                            f32 t83 = v36 * 0.0f;
+                                            [[gnu::nodebug]] f32 t83 = v36 * 0.0f;
                                             f32 t84 = t83 - v38;
                                             u32 t85 = __builtin_bit_cast(u32, t84);
                                             if ((u32)(0x7F800000u & (u32)~t85) == 0) {
                                                 goto tail18;
                                             }
-                                            f32 t86 = t81 * t81;
-                                            f32 t87 = __builtin_elementwise_fma(t78, t78, t86);
-                                            f32 t88 = __builtin_elementwise_fma(t84, t84, t87);
-                                            f32 m20;
-                                            v4f m21;
-                                            f32 m22;
+                                            [[gnu::nodebug]] f32 t86 = t81 * t81;
+                                            [[gnu::nodebug]] f32 t87 = __builtin_elementwise_fma(t78, t78, t86);
+                                            [[gnu::nodebug]] f32 t88 = __builtin_elementwise_fma(t84, t84, t87);
+                                            [[gnu::nodebug]] f32 m20;
+                                            [[gnu::nodebug]] v4f m21;
+                                            [[gnu::nodebug]] f32 m22;
                                             if (!(t88 >= v10)) {
                                                 m20 = 0.0f;
                                                 m21 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
@@ -378,19 +378,19 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                             } else {
                                                 v4f t89 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t81, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t78, vdupq_n_f32(0), 0), 1);
                                                 f64 t90 = __builtin_bit_cast(f64, (u64)t85);
-                                                v4f t91 = vcombine_f32(vget_low_f32(vmulq_f32(t89, t89)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t91 = vcombine_f32(vmul_f32(vget_low_f32(t89), vget_low_f32(t89)), vdup_n_f32(0));
                                                 v4f t92 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t90, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t89), 1));
-                                                v4f t93 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t90, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t90, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t93 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t90, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t90, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                                                 v4f t94 = vcombine_f32(vget_low_f32(vaddq_f32(t93, t91)), vdup_n_f32(0));
                                                 v4f t95 = vcombine_f32(vpadd_f32(vget_low_f32(t94), vget_low_f32(t94)), vdup_n_f32(0));
-                                                v4f t96 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t95)), vdup_n_f32(0));
-                                                v4f t97 = vcombine_f32(vget_low_f32(vmulq_f32(t96, t96)), vdup_n_f32(0));
-                                                v4f t98 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t95, t97)), vdup_n_f32(0));
-                                                v4f t99 = vcombine_f32(vget_low_f32(vmulq_f32(t96, t98)), vdup_n_f32(0));
-                                                v4f t100 = vcombine_f32(vget_low_f32(vmulq_f32(t99, t99)), vdup_n_f32(0));
-                                                v4f t101 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t95, t100)), vdup_n_f32(0));
-                                                v4f t102 = vcombine_f32(vget_low_f32(vmulq_f32(t99, t101)), vdup_n_f32(0));
-                                                v4f t103 = vmulxq_laneq_f32(t92, t102, 0);
+                                                v4f t96 = vcombine_f32(vrsqrte_f32(vget_low_f32(t95)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t97 = vcombine_f32(vmul_f32(vget_low_f32(t96), vget_low_f32(t96)), vdup_n_f32(0));
+                                                v4f t98 = vcombine_f32(vrsqrts_f32(vget_low_f32(t95), vget_low_f32(t97)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t99 = vcombine_f32(vmul_f32(vget_low_f32(t96), vget_low_f32(t98)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t100 = vcombine_f32(vmul_f32(vget_low_f32(t99), vget_low_f32(t99)), vdup_n_f32(0));
+                                                v4f t101 = vcombine_f32(vrsqrts_f32(vget_low_f32(t95), vget_low_f32(t100)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t102 = vcombine_f32(vmul_f32(vget_low_f32(t99), vget_low_f32(t101)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t103 = vmulxq_laneq_f32(t92, t102, 0);
                                                 f32 t104 = vgetq_lane_f32(t103, 2);
                                                 f32 t105 = vgetq_lane_f32(t103, 1);
                                                 m20 = t105;
@@ -411,36 +411,36 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                         tail20:;
                                         f32 v39 = At<f32>(a2, 0x0);
                                         f32 v40 = At<f32>(a2, 0x4);
-                                        f32 t106 = m30 * v40;
+                                        [[gnu::nodebug]] f32 t106 = m30 * v40;
                                         f32 v41 = At<f32>((void*)l5, 0x0);
                                         f32 v42 = At<f32>((void*)l5, 0x4);
                                         f32 v43 = At<f32>((void*)l5, 0x8);
-                                        f32 t107 = v42 * m30;
-                                        f32 t108 = __builtin_elementwise_fma(v39, vgetq_lane_f32(m31, 0), t106);
+                                        [[gnu::nodebug]] f32 t107 = v42 * m30;
+                                        [[gnu::nodebug]] f32 t108 = __builtin_elementwise_fma(v39, vgetq_lane_f32(m31, 0), t106);
                                         f32 v44 = At<f32>(a2, 0x8);
-                                        f32 t109 = __builtin_elementwise_fma(vgetq_lane_f32(m31, 0), v41, t107);
-                                        f32 t110 = __builtin_elementwise_fma(m34, v43, t109);
-                                        f32 t111 = __builtin_elementwise_fma(v44, m34, t108);
-                                        f32 m324;
+                                        [[gnu::nodebug]] f32 t109 = __builtin_elementwise_fma(vgetq_lane_f32(m31, 0), v41, t107);
+                                        [[gnu::nodebug]] f32 t110 = __builtin_elementwise_fma(m34, v43, t109);
+                                        [[gnu::nodebug]] f32 t111 = __builtin_elementwise_fma(v44, m34, t108);
+                                        [[gnu::nodebug]] f32 m324;
                                         if (t110 >= t111) {
                                             m324 = v44;
                                             goto tail21;
                                         } else {
                                             f32 v45 = At<f32>((void*)t77, 0x0);
                                             f32 v46 = At<f32>((void*)t77, 0x4);
-                                            f32 t112 = v46 * m30;
+                                            [[gnu::nodebug]] f32 t112 = v46 * m30;
                                             f32 v47 = At<f32>((void*)t77, 0x8);
-                                            f32 t113 = __builtin_elementwise_fma(vgetq_lane_f32(m31, 0), v45, t112);
-                                            f32 t114 = __builtin_elementwise_fma(m34, v47, t113);
+                                            [[gnu::nodebug]] f32 t113 = __builtin_elementwise_fma(vgetq_lane_f32(m31, 0), v45, t112);
+                                            [[gnu::nodebug]] f32 t114 = __builtin_elementwise_fma(m34, v47, t113);
                                             if (t114 >= t111) {
                                                 f32 t115 = v45 - v41;
                                                 f32 t116 = v46 - v42;
                                                 f32 t117 = v47 - v43;
-                                                f32 t118 = t116 * m30;
-                                                f32 t119 = __builtin_elementwise_fma(t115, vgetq_lane_f32(m31, 0), t118);
-                                                f32 t120 = __builtin_elementwise_fma(t117, m34, t119);
+                                                [[gnu::nodebug]] f32 t118 = t116 * m30;
+                                                [[gnu::nodebug]] f32 t119 = __builtin_elementwise_fma(t115, vgetq_lane_f32(m31, 0), t118);
+                                                [[gnu::nodebug]] f32 t120 = __builtin_elementwise_fma(t117, m34, t119);
                                                 f32 t121 = __builtin_fabsf(t120);
-                                                f32 m37;
+                                                [[gnu::nodebug]] f32 m37;
                                                 if (t121 < v19) {
                                                     m37 = 1.0f;
                                                 } else {
@@ -454,13 +454,13 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                     m37 = t128;
                                                 }
                                                 f32 t129 = 1.0f - m37;
-                                                f32 t130 = v45 * m37;
+                                                [[gnu::nodebug]] f32 t130 = v45 * m37;
                                                 u64 v48 = At<u64>(loc20, 0x58);
-                                                f32 t131 = v47 * m37;
-                                                f32 t132 = __builtin_elementwise_fma(v41, t129, t130);
-                                                f32 t133 = __builtin_elementwise_fma(v43, t129, t131);
+                                                [[gnu::nodebug]] f32 t131 = v47 * m37;
+                                                [[gnu::nodebug]] f32 t132 = __builtin_elementwise_fma(v41, t129, t130);
+                                                [[gnu::nodebug]] f32 t133 = __builtin_elementwise_fma(v43, t129, t131);
                                                 f32 t134 = __builtin_fabsf(t132 - v41);
-                                                f32 m39;
+                                                [[gnu::nodebug]] f32 m39;
                                                 if (!(t134 < v20)) {
                                                     m39 = v43;
                                                     goto tail22;
@@ -481,9 +481,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                 {
                                                     u64 v49 = At<u64>((void*)v25, 0x20);
                                                     u32 v50 = At<u32>((void*)v49, 0x0);
-                                                    f32 m40;
-                                                    f32 m41;
-                                                    f32 m42;
+                                                    [[gnu::nodebug]] f32 m40;
+                                                    [[gnu::nodebug]] f32 m41;
+                                                    [[gnu::nodebug]] f32 m42;
                                                     if (v50 == 0) {
                                                         m40 = m39;
                                                         m41 = t134;
@@ -513,8 +513,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                 m365 = v45;
                                                                 goto tail15;
                                                             } else {
-                                                                f32 t142 = __builtin_elementwise_fma(t138, t138, 0.0f);
-                                                                f32 t143 = __builtin_elementwise_fma(t140, t140, t142);
+                                                                [[gnu::nodebug]] f32 t142 = __builtin_elementwise_fma(t138, t138, 0.0f);
+                                                                [[gnu::nodebug]] f32 t143 = __builtin_elementwise_fma(t140, t140, t142);
                                                                 if (t143 >= v10) {
                                                                     if ((s32)v50 < (s32)0x2u) {
                                                                         m40 = t143;
@@ -542,8 +542,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 m365 = v45;
                                                                                 goto tail15;
                                                                             } else {
-                                                                                f32 t148 = __builtin_elementwise_fma(t144, t144, 0.0f);
-                                                                                f32 t149 = __builtin_elementwise_fma(t146, t146, t148);
+                                                                                [[gnu::nodebug]] f32 t148 = __builtin_elementwise_fma(t144, t144, 0.0f);
+                                                                                [[gnu::nodebug]] f32 t149 = __builtin_elementwise_fma(t146, t146, t148);
                                                                                 if (!(t149 >= v10)) {
                                                                                     m362 = t149;
                                                                                     m363 = t146;
@@ -573,9 +573,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                     {
                                                         u64 v56 = At<u64>((void*)v48, 0x20);
                                                         u32 v57 = At<u32>((void*)v56, 0x0);
-                                                        f32 m48;
-                                                        f32 m49;
-                                                        f32 m50;
+                                                        [[gnu::nodebug]] f32 m48;
+                                                        [[gnu::nodebug]] f32 m49;
+                                                        [[gnu::nodebug]] f32 m50;
                                                         if (v57 == 0) {
                                                             m48 = m40;
                                                             m49 = m41;
@@ -605,8 +605,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     m365 = v45;
                                                                     goto tail15;
                                                                 } else {
-                                                                    f32 t156 = __builtin_elementwise_fma(t152, t152, 0.0f);
-                                                                    f32 t157 = __builtin_elementwise_fma(t154, t154, t156);
+                                                                    [[gnu::nodebug]] f32 t156 = __builtin_elementwise_fma(t152, t152, 0.0f);
+                                                                    [[gnu::nodebug]] f32 t157 = __builtin_elementwise_fma(t154, t154, t156);
                                                                     if (!(t157 >= v10)) {
                                                                         m362 = t157;
                                                                         m363 = t154;
@@ -640,8 +640,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                     m365 = v45;
                                                                                     goto tail15;
                                                                                 } else {
-                                                                                    f32 t162 = __builtin_elementwise_fma(t158, t158, 0.0f);
-                                                                                    f32 t163 = __builtin_elementwise_fma(t160, t160, t162);
+                                                                                    [[gnu::nodebug]] f32 t162 = __builtin_elementwise_fma(t158, t158, 0.0f);
+                                                                                    [[gnu::nodebug]] f32 t163 = __builtin_elementwise_fma(t160, t160, t162);
                                                                                     if (!(t163 >= v10)) {
                                                                                         m362 = t163;
                                                                                         m363 = t160;
@@ -663,8 +663,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                         }
                                                         tail27:;
                                                         {
-                                                            f32 t164 = v46 * m37;
-                                                            f32 t165 = __builtin_elementwise_fma(v42, t129, t164);
+                                                            [[gnu::nodebug]] f32 t164 = v46 * m37;
+                                                            [[gnu::nodebug]] f32 t165 = __builtin_elementwise_fma(v42, t129, t164);
                                                             At<u64>(loc20, 0xC) = 0x0;
                                                             At<f32>(loc20, 0x0) = t132;
                                                             At<u64>(loc20, 0x14) = 0xFFFFFFFF00000000;
@@ -757,7 +757,7 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                 if (!(v75 == 0)) {
                                                                     u32 v77 = At<u32>((void*)v75, 0x0);
                                                                     u32 m101;
-                                                                    v4f m96;
+                                                                    [[gnu::nodebug]] v4f m96;
                                                                     if ((s32)v77 <= (s32)0x0u) {
                                                                         f64 v78 = At<f64>((void*)v25, 0x78);
                                                                         u32 v79 = At<u32>((void*)v25, 0x80);
@@ -766,10 +766,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     } else {
                                                                         f32 v80 = At<f32>((void*)v25, 0x44);
                                                                         u32 v81 = At<u32>((void*)v25, 0x80);
-                                                                        f32 t175 = v80 * 0.0f;
+                                                                        [[gnu::nodebug]] f32 t175 = v80 * 0.0f;
                                                                         f64 v82 = At<f64>((void*)v25, 0x78);
                                                                         u32 m94;
-                                                                        v4f m88;
+                                                                        [[gnu::nodebug]] v4f m88;
                                                                         f64 l10 = v82;
                                                                         u64 l11 = 0x0;
                                                                         u64 l12 = (u64)v81;
@@ -842,9 +842,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     f32 v97 = At<f32>((void*)v25, 0x64);
                                                                     f32 v98 = At<f32>((void*)v25, 0x50);
                                                                     f32 v99 = At<f32>((void*)v25, 0x54);
-                                                                    f32 t199 = v94 * v95;
-                                                                    f32 t200 = v94 * v98;
-                                                                    f32 t201 = v94 * v99;
+                                                                    [[gnu::nodebug]] f32 t199 = v94 * v95;
+                                                                    [[gnu::nodebug]] f32 t200 = v94 * v98;
+                                                                    [[gnu::nodebug]] f32 t201 = v94 * v99;
                                                                     f64 t202 = __builtin_bit_cast(f64, (u64)m101);
                                                                     f32 t203 = v96 - t199;
                                                                     f32 t204 = v97 - t200;
@@ -866,10 +866,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     At<f32>((void*)v25, 0x80) = vgetq_lane_f32(t213, 2);
                                                                     u32 v103 = At<u32>((void*)v75, 0x0);
                                                                     u64 m135;
-                                                                    v4f m125;
-                                                                    v4f m126;
-                                                                    v4f m127;
-                                                                    v4f m128;
+                                                                    [[gnu::nodebug]] v4f m125;
+                                                                    [[gnu::nodebug]] v4f m126;
+                                                                    [[gnu::nodebug]] v4f m127;
+                                                                    [[gnu::nodebug]] v4f m128;
                                                                     if ((s32)v103 < (s32)0x1u) {
                                                                         m135 = v75;
                                                                         m125 = t208;
@@ -878,10 +878,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                         m128 = t211;
                                                                     } else {
                                                                         u64 m122;
-                                                                        v4f m114;
-                                                                        v4f m115;
-                                                                        v4f m116;
-                                                                        v4f m117;
+                                                                        [[gnu::nodebug]] v4f m114;
+                                                                        [[gnu::nodebug]] v4f m115;
+                                                                        [[gnu::nodebug]] v4f m116;
+                                                                        [[gnu::nodebug]] v4f m117;
                                                                         v4f l14 = t211;
                                                                         v4f l15 = t205;
                                                                         u64 l16 = 0x0;
@@ -904,62 +904,62 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                             u32 t221 = (u32)(0x7F800000u & ~ t219);
                                                                             u32 t222 = __builtin_bit_cast(u32, t220);
                                                                             u32 t223 = (u32)(0x7F800000u & ~ t222);
-                                                                            v4f m109;
-                                                                            v4f m110;
-                                                                            v4f m106;
-                                                                            v4f m107;
-                                                                            f32 m105;
-                                                                            v4f m108;
+                                                                            [[gnu::nodebug]] v4f m109;
+                                                                            [[gnu::nodebug]] v4f m110;
+                                                                            [[gnu::nodebug]] v4f m106;
+                                                                            [[gnu::nodebug]] v4f m107;
+                                                                            [[gnu::nodebug]] f32 m105;
+                                                                            [[gnu::nodebug]] v4f m108;
                                                                             if ((t221 != 0x0u) ? t223 == 0x0u : 1) {
                                                                                 m105 = v106;
                                                                                 goto tail32;
                                                                             }
                                                                             {
-                                                                                f32 t224 = __builtin_elementwise_fma(t218, t218, 0.0f);
-                                                                                f32 t225 = __builtin_elementwise_fma(t220, t220, t224);
+                                                                                [[gnu::nodebug]] f32 t224 = __builtin_elementwise_fma(t218, t218, 0.0f);
+                                                                                [[gnu::nodebug]] f32 t225 = __builtin_elementwise_fma(t220, t220, t224);
                                                                                 if (!(t225 >= v10)) {
                                                                                     m105 = t225;
                                                                                     goto tail32;
                                                                                 }
                                                                                 v4f t226 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t218, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t227 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t220, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
-                                                                                v4f t228 = vcombine_f32(vget_low_f32(vmulq_f32(t226, t226)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t228 = vcombine_f32(vmul_f32(vget_low_f32(t226), vget_low_f32(t226)), vdup_n_f32(0));
                                                                                 v4f t229 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t227), 0), vreinterpretq_u64_f32(t226), 1));
-                                                                                v4f t230 = vcombine_f32(vget_low_f32(vmulq_f32(t227, t227)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t230 = vcombine_f32(vmul_f32(vget_low_f32(t227), vget_low_f32(t227)), vdup_n_f32(0));
                                                                                 v4f t231 = vcombine_f32(vget_low_f32(vaddq_f32(t230, t228)), vdup_n_f32(0));
                                                                                 v4f t232 = vcombine_f32(vpadd_f32(vget_low_f32(t231), vget_low_f32(t231)), vdup_n_f32(0));
-                                                                                v4f t233 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t232)), vdup_n_f32(0));
-                                                                                v4f t234 = vcombine_f32(vget_low_f32(vmulq_f32(t233, t233)), vdup_n_f32(0));
-                                                                                v4f t235 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t232, t234)), vdup_n_f32(0));
-                                                                                v4f t236 = vcombine_f32(vget_low_f32(vmulq_f32(t233, t235)), vdup_n_f32(0));
-                                                                                v4f t237 = vcombine_f32(vget_low_f32(vmulq_f32(t236, t236)), vdup_n_f32(0));
-                                                                                v4f t238 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t232, t237)), vdup_n_f32(0));
-                                                                                v4f t239 = vcombine_f32(vget_low_f32(vmulq_f32(t236, t238)), vdup_n_f32(0));
-                                                                                v4f t240 = vmulxq_laneq_f32(t229, t239, 0);
-                                                                                f32 t241 = -0.0f * vgetq_lane_f32(t240, 0);
+                                                                                v4f t233 = vcombine_f32(vrsqrte_f32(vget_low_f32(t232)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t234 = vcombine_f32(vmul_f32(vget_low_f32(t233), vget_low_f32(t233)), vdup_n_f32(0));
+                                                                                v4f t235 = vcombine_f32(vrsqrts_f32(vget_low_f32(t232), vget_low_f32(t234)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t236 = vcombine_f32(vmul_f32(vget_low_f32(t233), vget_low_f32(t235)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t237 = vcombine_f32(vmul_f32(vget_low_f32(t236), vget_low_f32(t236)), vdup_n_f32(0));
+                                                                                v4f t238 = vcombine_f32(vrsqrts_f32(vget_low_f32(t232), vget_low_f32(t237)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t239 = vcombine_f32(vmul_f32(vget_low_f32(t236), vget_low_f32(t238)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t240 = vmulxq_laneq_f32(t229, t239, 0);
+                                                                                [[gnu::nodebug]] f32 t241 = -0.0f * vgetq_lane_f32(t240, 0);
                                                                                 f32 t242 = vgetq_lane_f32(t240, 2);
-                                                                                f32 t243 = -0.0f * vgetq_lane_f32(t240, 1);
-                                                                                f32 t244 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t240, 2), t241);
+                                                                                [[gnu::nodebug]] f32 t243 = -0.0f * vgetq_lane_f32(t240, 1);
+                                                                                [[gnu::nodebug]] f32 t244 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t240, 2), t241);
                                                                                 f32 t245 = -(t242);
-                                                                                f32 t246 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t240, 1), t245);
+                                                                                [[gnu::nodebug]] f32 t246 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t240, 1), t245);
                                                                                 f32 t247 = vgetq_lane_f32(t240, 0) + t243;
                                                                                 v4f t248 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t247, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t249 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t246, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t250 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t244, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t246, vdupq_n_f32(0), 0), 1);
-                                                                                v4f t251 = vcombine_f32(vget_low_f32(vmulq_f32(t250, t250)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t251 = vcombine_f32(vmul_f32(vget_low_f32(t250), vget_low_f32(t250)), vdup_n_f32(0));
                                                                                 v4f t252 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t244, vdupq_n_f32(0), 0), 0), t249, 1);
                                                                                 v4f t253 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t247, vdupq_n_f32(0), 0), 0), t252, 2);
-                                                                                v4f t254 = vcombine_f32(vget_low_f32(vmulq_f32(t248, t248)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t254 = vcombine_f32(vmul_f32(vget_low_f32(t248), vget_low_f32(t248)), vdup_n_f32(0));
                                                                                 v4f t255 = vcombine_f32(vget_low_f32(vaddq_f32(t254, t251)), vdup_n_f32(0));
                                                                                 v4f t256 = vcombine_f32(vpadd_f32(vget_low_f32(t255), vget_low_f32(t255)), vdup_n_f32(0));
-                                                                                v4f t257 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t256)), vdup_n_f32(0));
-                                                                                v4f t258 = vcombine_f32(vget_low_f32(vmulq_f32(t257, t257)), vdup_n_f32(0));
-                                                                                v4f t259 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t256, t258)), vdup_n_f32(0));
-                                                                                v4f t260 = vcombine_f32(vget_low_f32(vmulq_f32(t257, t259)), vdup_n_f32(0));
-                                                                                v4f t261 = vcombine_f32(vget_low_f32(vmulq_f32(t260, t260)), vdup_n_f32(0));
-                                                                                v4f t262 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t256, t261)), vdup_n_f32(0));
-                                                                                v4f t263 = vcombine_f32(vget_low_f32(vmulq_f32(t260, t262)), vdup_n_f32(0));
-                                                                                v4f t264 = vmulxq_laneq_f32(t253, t263, 0);
+                                                                                v4f t257 = vcombine_f32(vrsqrte_f32(vget_low_f32(t256)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t258 = vcombine_f32(vmul_f32(vget_low_f32(t257), vget_low_f32(t257)), vdup_n_f32(0));
+                                                                                v4f t259 = vcombine_f32(vrsqrts_f32(vget_low_f32(t256), vget_low_f32(t258)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t260 = vcombine_f32(vmul_f32(vget_low_f32(t257), vget_low_f32(t259)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t261 = vcombine_f32(vmul_f32(vget_low_f32(t260), vget_low_f32(t260)), vdup_n_f32(0));
+                                                                                v4f t262 = vcombine_f32(vrsqrts_f32(vget_low_f32(t256), vget_low_f32(t261)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t263 = vcombine_f32(vmul_f32(vget_low_f32(t260), vget_low_f32(t262)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t264 = vmulxq_laneq_f32(t253, t263, 0);
                                                                                 At<f64>((void*)t215, 0xC) = vgetq_lane_f64(vreinterpretq_f64_f32(t264), 0);
                                                                                 u64 t265 = (u64)(t215 + 0x14ull);
                                                                                 At<f32>((void*)t265, 0x0) = vgetq_lane_f32(t264, 2);
@@ -1030,10 +1030,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                             u32 v116 = At<u32>((void*)t266, 0x10);
                                                                             u32 t267 = (u32)(v116 - 0x1u);
                                                                             u64 m149;
-                                                                            v4f m141;
-                                                                            v4f m142;
-                                                                            v4f m143;
-                                                                            v4f m144;
+                                                                            [[gnu::nodebug]] v4f m141;
+                                                                            [[gnu::nodebug]] v4f m142;
+                                                                            [[gnu::nodebug]] v4f m143;
+                                                                            [[gnu::nodebug]] v4f m144;
                                                                             if (t267 < 0x2u) {
                                                                                 m149 = l25;
                                                                                 m141 = l20;
@@ -1056,11 +1056,11 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 f32 t274 = v122 - v120;
                                                                                 f32 v123 = At<f32>((void*)t273, 0x8);
                                                                                 f32 t275 = v123 - v121;
-                                                                                f32 t276 = t274 * t274;
-                                                                                f32 t277 = __builtin_elementwise_fma(t275, t275, t276);
-                                                                                f32 m137;
-                                                                                v4f m139;
-                                                                                v4f m140;
+                                                                                [[gnu::nodebug]] f32 t276 = t274 * t274;
+                                                                                [[gnu::nodebug]] f32 t277 = __builtin_elementwise_fma(t275, t275, t276);
+                                                                                [[gnu::nodebug]] f32 m137;
+                                                                                [[gnu::nodebug]] v4f m139;
+                                                                                [[gnu::nodebug]] v4f m140;
                                                                                 if (!(t277 > 0.0f)) {
                                                                                     m137 = 0.0f;
                                                                                     m139 = vsetq_lane_f32(v121, vdupq_n_f32(0), 0);
@@ -1068,14 +1068,14 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 } else {
                                                                                     v4f t278 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t277, vdupq_n_f32(0), 0), 0), t174, 0);
                                                                                     v4f t279 = vcombine_f32(vget_low_f32(vmaxq_f32(t278, vreinterpretq_f32_f64(vsetq_lane_f64(v114, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                    v4f t280 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t279)), vdup_n_f32(0));
-                                                                                    v4f t281 = vcombine_f32(vget_low_f32(vmulq_f32(t280, t280)), vdup_n_f32(0));
-                                                                                    v4f t282 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t279, t281)), vdup_n_f32(0));
-                                                                                    v4f t283 = vcombine_f32(vget_low_f32(vmulq_f32(t280, t282)), vdup_n_f32(0));
-                                                                                    v4f t284 = vcombine_f32(vget_low_f32(vmulq_f32(t283, t283)), vdup_n_f32(0));
-                                                                                    v4f t285 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t279, t284)), vdup_n_f32(0));
-                                                                                    v4f t286 = vcombine_f32(vget_low_f32(vmulq_f32(t283, t285)), vdup_n_f32(0));
-                                                                                    f32 t287 = t277 * vgetq_lane_f32(t286, 0);
+                                                                                    v4f t280 = vcombine_f32(vrsqrte_f32(vget_low_f32(t279)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t281 = vcombine_f32(vmul_f32(vget_low_f32(t280), vget_low_f32(t280)), vdup_n_f32(0));
+                                                                                    v4f t282 = vcombine_f32(vrsqrts_f32(vget_low_f32(t279), vget_low_f32(t281)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t283 = vcombine_f32(vmul_f32(vget_low_f32(t280), vget_low_f32(t282)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t284 = vcombine_f32(vmul_f32(vget_low_f32(t283), vget_low_f32(t283)), vdup_n_f32(0));
+                                                                                    v4f t285 = vcombine_f32(vrsqrts_f32(vget_low_f32(t279), vget_low_f32(t284)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t286 = vcombine_f32(vmul_f32(vget_low_f32(t283), vget_low_f32(t285)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] f32 t287 = t277 * vgetq_lane_f32(t286, 0);
                                                                                     m137 = t287;
                                                                                     m139 = t283;
                                                                                     m140 = t284;
@@ -1123,7 +1123,7 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                 if (!(v128 == 0)) {
                                                                     u32 v129 = At<u32>((void*)v128, 0x0);
                                                                     u32 m199;
-                                                                    v4f m194;
+                                                                    [[gnu::nodebug]] v4f m194;
                                                                     if ((s32)v129 <= (s32)0x0u) {
                                                                         f64 v130 = At<f64>((void*)v72, 0x78);
                                                                         u32 v131 = At<u32>((void*)v72, 0x80);
@@ -1132,10 +1132,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     } else {
                                                                         f32 v132 = At<f32>((void*)v72, 0x44);
                                                                         u32 v133 = At<u32>((void*)v72, 0x80);
-                                                                        f32 t290 = v132 * 0.0f;
+                                                                        [[gnu::nodebug]] f32 t290 = v132 * 0.0f;
                                                                         f64 v134 = At<f64>((void*)v72, 0x78);
                                                                         u32 m192;
-                                                                        v4f m186;
+                                                                        [[gnu::nodebug]] v4f m186;
                                                                         f64 l27 = v134;
                                                                         u64 l28 = 0x0;
                                                                         u64 l29 = (u64)v133;
@@ -1208,9 +1208,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     f32 v149 = At<f32>((void*)v72, 0x64);
                                                                     f32 v150 = At<f32>((void*)v72, 0x50);
                                                                     f32 v151 = At<f32>((void*)v72, 0x54);
-                                                                    f32 t314 = v146 * v147;
-                                                                    f32 t315 = v146 * v150;
-                                                                    f32 t316 = v146 * v151;
+                                                                    [[gnu::nodebug]] f32 t314 = v146 * v147;
+                                                                    [[gnu::nodebug]] f32 t315 = v146 * v150;
+                                                                    [[gnu::nodebug]] f32 t316 = v146 * v151;
                                                                     f64 t317 = __builtin_bit_cast(f64, (u64)m199);
                                                                     f32 t318 = v148 - t314;
                                                                     f32 t319 = v149 - t315;
@@ -1260,50 +1260,50 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 goto tail34;
                                                                             }
                                                                             {
-                                                                                f32 t339 = __builtin_elementwise_fma(t333, t333, 0.0f);
-                                                                                f32 t340 = __builtin_elementwise_fma(t335, t335, t339);
+                                                                                [[gnu::nodebug]] f32 t339 = __builtin_elementwise_fma(t333, t333, 0.0f);
+                                                                                [[gnu::nodebug]] f32 t340 = __builtin_elementwise_fma(t335, t335, t339);
                                                                                 if (!(t340 >= v10)) {
                                                                                     goto tail34;
                                                                                 }
                                                                                 v4f t341 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t333, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t342 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t335, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
-                                                                                v4f t343 = vcombine_f32(vget_low_f32(vmulq_f32(t341, t341)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t343 = vcombine_f32(vmul_f32(vget_low_f32(t341), vget_low_f32(t341)), vdup_n_f32(0));
                                                                                 v4f t344 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t342), 0), vreinterpretq_u64_f32(t341), 1));
-                                                                                v4f t345 = vcombine_f32(vget_low_f32(vmulq_f32(t342, t342)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t345 = vcombine_f32(vmul_f32(vget_low_f32(t342), vget_low_f32(t342)), vdup_n_f32(0));
                                                                                 v4f t346 = vcombine_f32(vget_low_f32(vaddq_f32(t345, t343)), vdup_n_f32(0));
                                                                                 v4f t347 = vcombine_f32(vpadd_f32(vget_low_f32(t346), vget_low_f32(t346)), vdup_n_f32(0));
-                                                                                v4f t348 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t347)), vdup_n_f32(0));
-                                                                                v4f t349 = vcombine_f32(vget_low_f32(vmulq_f32(t348, t348)), vdup_n_f32(0));
-                                                                                v4f t350 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t347, t349)), vdup_n_f32(0));
-                                                                                v4f t351 = vcombine_f32(vget_low_f32(vmulq_f32(t348, t350)), vdup_n_f32(0));
-                                                                                v4f t352 = vcombine_f32(vget_low_f32(vmulq_f32(t351, t351)), vdup_n_f32(0));
-                                                                                v4f t353 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t347, t352)), vdup_n_f32(0));
-                                                                                v4f t354 = vcombine_f32(vget_low_f32(vmulq_f32(t351, t353)), vdup_n_f32(0));
-                                                                                v4f t355 = vmulxq_laneq_f32(t344, t354, 0);
-                                                                                f32 t356 = -0.0f * vgetq_lane_f32(t355, 0);
+                                                                                v4f t348 = vcombine_f32(vrsqrte_f32(vget_low_f32(t347)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t349 = vcombine_f32(vmul_f32(vget_low_f32(t348), vget_low_f32(t348)), vdup_n_f32(0));
+                                                                                v4f t350 = vcombine_f32(vrsqrts_f32(vget_low_f32(t347), vget_low_f32(t349)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t351 = vcombine_f32(vmul_f32(vget_low_f32(t348), vget_low_f32(t350)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t352 = vcombine_f32(vmul_f32(vget_low_f32(t351), vget_low_f32(t351)), vdup_n_f32(0));
+                                                                                v4f t353 = vcombine_f32(vrsqrts_f32(vget_low_f32(t347), vget_low_f32(t352)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t354 = vcombine_f32(vmul_f32(vget_low_f32(t351), vget_low_f32(t353)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t355 = vmulxq_laneq_f32(t344, t354, 0);
+                                                                                [[gnu::nodebug]] f32 t356 = -0.0f * vgetq_lane_f32(t355, 0);
                                                                                 f32 t357 = vgetq_lane_f32(t355, 2);
-                                                                                f32 t358 = -0.0f * vgetq_lane_f32(t355, 1);
-                                                                                f32 t359 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t355, 2), t356);
+                                                                                [[gnu::nodebug]] f32 t358 = -0.0f * vgetq_lane_f32(t355, 1);
+                                                                                [[gnu::nodebug]] f32 t359 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t355, 2), t356);
                                                                                 f32 t360 = -(t357);
-                                                                                f32 t361 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t355, 1), t360);
+                                                                                [[gnu::nodebug]] f32 t361 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t355, 1), t360);
                                                                                 f32 t362 = vgetq_lane_f32(t355, 0) + t358;
                                                                                 v4f t363 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t362, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t364 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t361, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t365 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t359, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t361, vdupq_n_f32(0), 0), 1);
-                                                                                v4f t366 = vcombine_f32(vget_low_f32(vmulq_f32(t365, t365)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t366 = vcombine_f32(vmul_f32(vget_low_f32(t365), vget_low_f32(t365)), vdup_n_f32(0));
                                                                                 v4f t367 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t359, vdupq_n_f32(0), 0), 0), t364, 1);
                                                                                 v4f t368 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t362, vdupq_n_f32(0), 0), 0), t367, 2);
-                                                                                v4f t369 = vcombine_f32(vget_low_f32(vmulq_f32(t363, t363)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t369 = vcombine_f32(vmul_f32(vget_low_f32(t363), vget_low_f32(t363)), vdup_n_f32(0));
                                                                                 v4f t370 = vcombine_f32(vget_low_f32(vaddq_f32(t369, t366)), vdup_n_f32(0));
                                                                                 v4f t371 = vcombine_f32(vpadd_f32(vget_low_f32(t370), vget_low_f32(t370)), vdup_n_f32(0));
-                                                                                v4f t372 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t371)), vdup_n_f32(0));
-                                                                                v4f t373 = vcombine_f32(vget_low_f32(vmulq_f32(t372, t372)), vdup_n_f32(0));
-                                                                                v4f t374 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t371, t373)), vdup_n_f32(0));
-                                                                                v4f t375 = vcombine_f32(vget_low_f32(vmulq_f32(t372, t374)), vdup_n_f32(0));
-                                                                                v4f t376 = vcombine_f32(vget_low_f32(vmulq_f32(t375, t375)), vdup_n_f32(0));
-                                                                                v4f t377 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t371, t376)), vdup_n_f32(0));
-                                                                                v4f t378 = vcombine_f32(vget_low_f32(vmulq_f32(t375, t377)), vdup_n_f32(0));
-                                                                                v4f t379 = vmulxq_laneq_f32(t368, t378, 0);
+                                                                                v4f t372 = vcombine_f32(vrsqrte_f32(vget_low_f32(t371)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t373 = vcombine_f32(vmul_f32(vget_low_f32(t372), vget_low_f32(t372)), vdup_n_f32(0));
+                                                                                v4f t374 = vcombine_f32(vrsqrts_f32(vget_low_f32(t371), vget_low_f32(t373)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t375 = vcombine_f32(vmul_f32(vget_low_f32(t372), vget_low_f32(t374)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t376 = vcombine_f32(vmul_f32(vget_low_f32(t375), vget_low_f32(t375)), vdup_n_f32(0));
+                                                                                v4f t377 = vcombine_f32(vrsqrts_f32(vget_low_f32(t371), vget_low_f32(t376)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t378 = vcombine_f32(vmul_f32(vget_low_f32(t375), vget_low_f32(t377)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t379 = vmulxq_laneq_f32(t368, t378, 0);
                                                                                 At<f64>((void*)t330, 0xC) = vgetq_lane_f64(vreinterpretq_f64_f32(t379), 0);
                                                                                 u64 t380 = (u64)(t330 + 0x14ull);
                                                                                 At<f32>((void*)t380, 0x0) = vgetq_lane_f32(t379, 2);
@@ -1366,22 +1366,22 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 f32 t389 = v174 - v172;
                                                                                 f32 v175 = At<f32>((void*)t388, 0x8);
                                                                                 f32 t390 = v175 - v173;
-                                                                                f32 t391 = t389 * t389;
-                                                                                f32 t392 = __builtin_elementwise_fma(t390, t390, t391);
-                                                                                f32 m229;
+                                                                                [[gnu::nodebug]] f32 t391 = t389 * t389;
+                                                                                [[gnu::nodebug]] f32 t392 = __builtin_elementwise_fma(t390, t390, t391);
+                                                                                [[gnu::nodebug]] f32 m229;
                                                                                 if (!(t392 > 0.0f)) {
                                                                                     m229 = 0.0f;
                                                                                 } else {
                                                                                     v4f t393 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t392, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v126), vcreate_u64(v127))), 0);
                                                                                     v4f t394 = vcombine_f32(vget_low_f32(vmaxq_f32(t393, vreinterpretq_f32_f64(vsetq_lane_f64(v166, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                    v4f t395 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t394)), vdup_n_f32(0));
-                                                                                    v4f t396 = vcombine_f32(vget_low_f32(vmulq_f32(t395, t395)), vdup_n_f32(0));
-                                                                                    v4f t397 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t394, t396)), vdup_n_f32(0));
-                                                                                    v4f t398 = vcombine_f32(vget_low_f32(vmulq_f32(t395, t397)), vdup_n_f32(0));
-                                                                                    v4f t399 = vcombine_f32(vget_low_f32(vmulq_f32(t398, t398)), vdup_n_f32(0));
-                                                                                    v4f t400 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t394, t399)), vdup_n_f32(0));
-                                                                                    v4f t401 = vcombine_f32(vget_low_f32(vmulq_f32(t398, t400)), vdup_n_f32(0));
-                                                                                    f32 t402 = t392 * vgetq_lane_f32(t401, 0);
+                                                                                    v4f t395 = vcombine_f32(vrsqrte_f32(vget_low_f32(t394)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t396 = vcombine_f32(vmul_f32(vget_low_f32(t395), vget_low_f32(t395)), vdup_n_f32(0));
+                                                                                    v4f t397 = vcombine_f32(vrsqrts_f32(vget_low_f32(t394), vget_low_f32(t396)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t398 = vcombine_f32(vmul_f32(vget_low_f32(t395), vget_low_f32(t397)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t399 = vcombine_f32(vmul_f32(vget_low_f32(t398), vget_low_f32(t398)), vdup_n_f32(0));
+                                                                                    v4f t400 = vcombine_f32(vrsqrts_f32(vget_low_f32(t394), vget_low_f32(t399)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t401 = vcombine_f32(vmul_f32(vget_low_f32(t398), vget_low_f32(t400)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] f32 t402 = t392 * vgetq_lane_f32(t401, 0);
                                                                                     m229 = t402;
                                                                                 }
                                                                                 f32 t403 = (m229 > 0.0f) ? m229 : 1.0f;
@@ -1533,8 +1533,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                         {
                                             u64 v197 = At<u64>((void*)v25, 0x20);
                                             u64 r17 = Fn_71004D95FC(v197, t77);
-                                            f32 m329;
-                                            f32 m330;
+                                            [[gnu::nodebug]] f32 m329;
+                                            [[gnu::nodebug]] f32 m330;
                                             if ((((u32)r17 >> 0) & 1) == 0) {
                                                 m329 = m34;
                                                 m330 = m324;
@@ -1591,10 +1591,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                 u32 m414;
                                 u32 t431 = __atomic_sub_fetch((u32*)((u8*)v200 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 m414 = t431;
-                                f32 m425;
-                                f32 m426;
-                                f32 m427;
-                                f32 m428;
+                                [[gnu::nodebug]] f32 m425;
+                                [[gnu::nodebug]] f32 m426;
+                                [[gnu::nodebug]] f32 m427;
+                                [[gnu::nodebug]] f32 m428;
                                 if ((s32)m414 <= (s32)0x0u) {
                                     u64 v201 = At<u64>(loc20, 0x30);
                                     u64 v202 = At<u64>((void*)v201, 0x0);
@@ -1673,41 +1673,41 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
             f32 v211 = At<f32>(a2, 0x8);
             f32 v212 = At<f32>(a2, 0xC);
             u64 v213 = self->mUnk08;
-            f32 t440 = v212 * -0.0f;
-            f32 t441 = __builtin_elementwise_fma(v210, 0.0f, t440);
-            f32 t442 = __builtin_elementwise_fma(v209, 0.0f, -(v210));
-            f32 t443 = v209 * -0.0f;
+            [[gnu::nodebug]] f32 t440 = v212 * -0.0f;
+            [[gnu::nodebug]] f32 t441 = __builtin_elementwise_fma(v210, 0.0f, t440);
+            [[gnu::nodebug]] f32 t442 = __builtin_elementwise_fma(v209, 0.0f, -(v210));
+            [[gnu::nodebug]] f32 t443 = v209 * -0.0f;
             f32 t444 = v212 + t443;
             u32 t445 = __builtin_bit_cast(u32, t441);
-            f32 t446 = t441 * t441;
+            [[gnu::nodebug]] f32 t446 = t441 * t441;
             u32 t447 = __builtin_bit_cast(u32, t442);
-            f32 t448 = __builtin_elementwise_fma(t442, t442, t446);
+            [[gnu::nodebug]] f32 t448 = __builtin_elementwise_fma(t442, t442, t446);
             v4f t449 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t441, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t442, vdupq_n_f32(0), 0), 1);
             f32 v214 = At<f32>(a2, 0x0);
             f32 v215 = At<f32>(a2, 0x4);
-            f32 t450 = __builtin_elementwise_fma(t444, t444, t448);
+            [[gnu::nodebug]] f32 t450 = __builtin_elementwise_fma(t444, t444, t448);
             u64 v216 = self->mUnk08;
             u32 t451 = (u32)(((u32)(0x7F800000u & (u32)~t447) == 0) ? 1 : 0);
             u32 t452 = __builtin_bit_cast(u32, t444);
             u32 t453 = (u32)(((u32)(0x7F800000u & (u32)~t445) != 0) ? t451 : 0x0u + 1);
-            v4f t454 = vcombine_f32(vget_low_f32(vmulq_f32(t449, t449)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t454 = vcombine_f32(vmul_f32(vget_low_f32(t449), vget_low_f32(t449)), vdup_n_f32(0));
             f64 t455 = __builtin_bit_cast(f64, (u64)t452);
             u32 t456 = (u32)(((u32)(0x7F800000u & (u32)~t452) != 0) ? t453 : 0x0u + 1);
             f32 v217 = At<f32>(G_71013BE960, 0);
             u32 t457 = (u32)(-v208);
-            v4f t458 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t455, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t455, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t458 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t455, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t455, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
             v4f t459 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t455, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t449), 1));
             u32 t460 = (u32)((t450 >= v217) ? t456 : 0x0u + 1);
             v4f t461 = vcombine_f32(vget_low_f32(vaddq_f32(t458, t454)), vdup_n_f32(0));
             v4f t462 = vcombine_f32(vpadd_f32(vget_low_f32(t461), vget_low_f32(t461)), vdup_n_f32(0));
-            v4f t463 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t462)), vdup_n_f32(0));
-            v4f t464 = vcombine_f32(vget_low_f32(vmulq_f32(t463, t463)), vdup_n_f32(0));
-            v4f t465 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t462, t464)), vdup_n_f32(0));
-            v4f t466 = vcombine_f32(vget_low_f32(vmulq_f32(t463, t465)), vdup_n_f32(0));
-            v4f t467 = vcombine_f32(vget_low_f32(vmulq_f32(t466, t466)), vdup_n_f32(0));
-            v4f t468 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t462, t467)), vdup_n_f32(0));
-            v4f t469 = vcombine_f32(vget_low_f32(vmulq_f32(t466, t468)), vdup_n_f32(0));
-            v4f t470 = vmulxq_laneq_f32(t459, t469, 0);
+            v4f t463 = vcombine_f32(vrsqrte_f32(vget_low_f32(t462)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t464 = vcombine_f32(vmul_f32(vget_low_f32(t463), vget_low_f32(t463)), vdup_n_f32(0));
+            v4f t465 = vcombine_f32(vrsqrts_f32(vget_low_f32(t462), vget_low_f32(t464)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t466 = vcombine_f32(vmul_f32(vget_low_f32(t463), vget_low_f32(t465)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t467 = vcombine_f32(vmul_f32(vget_low_f32(t466), vget_low_f32(t466)), vdup_n_f32(0));
+            v4f t468 = vcombine_f32(vrsqrts_f32(vget_low_f32(t462), vget_low_f32(t467)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t469 = vcombine_f32(vmul_f32(vget_low_f32(t466), vget_low_f32(t468)), vdup_n_f32(0));
+            [[gnu::nodebug]] v4f t470 = vmulxq_laneq_f32(t459, t469, 0);
             f32 t471 = vgetq_lane_f32(t470, 2);
             f32 t472 = vgetq_lane_f32(t470, 1);
             u32 m1018;
@@ -1736,9 +1736,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                     m552 = t475;
                 }
                 tail43:;
-                f32 m554;
-                f32 m555;
-                f32 m556;
+                [[gnu::nodebug]] f32 m554;
+                [[gnu::nodebug]] f32 m555;
+                [[gnu::nodebug]] f32 m556;
                 if (((t460 >> 0) & 1) != 0) {
                     m554 = 0.0f;
                     m555 = 0.0f;
@@ -1750,32 +1750,32 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                 }
                 f32 v220 = At<f32>((void*)l38, 0x0);
                 f32 v221 = At<f32>((void*)l38, 0x4);
-                f32 t476 = m554 * v215;
+                [[gnu::nodebug]] f32 t476 = m554 * v215;
                 f32 v222 = At<f32>((void*)l38, 0x8);
-                f32 t477 = __builtin_elementwise_fma(v214, m555, t476);
-                f32 t478 = m554 * v221;
-                f32 t479 = __builtin_elementwise_fma(v211, m556, t477);
-                f32 t480 = __builtin_elementwise_fma(m555, v220, t478);
-                f32 t481 = __builtin_elementwise_fma(m556, v222, t480);
+                [[gnu::nodebug]] f32 t477 = __builtin_elementwise_fma(v214, m555, t476);
+                [[gnu::nodebug]] f32 t478 = m554 * v221;
+                [[gnu::nodebug]] f32 t479 = __builtin_elementwise_fma(v211, m556, t477);
+                [[gnu::nodebug]] f32 t480 = __builtin_elementwise_fma(m555, v220, t478);
+                [[gnu::nodebug]] f32 t481 = __builtin_elementwise_fma(m556, v222, t480);
                 if (t481 >= t479) {
                     goto tail44;
                 } else {
                     f32 v223 = At<f32>((void*)m552, 0x0);
                     f32 v224 = At<f32>((void*)m552, 0x4);
-                    f32 t482 = m554 * v224;
-                    f32 t483 = __builtin_elementwise_fma(m555, v223, t482);
+                    [[gnu::nodebug]] f32 t482 = m554 * v224;
+                    [[gnu::nodebug]] f32 t483 = __builtin_elementwise_fma(m555, v223, t482);
                     f32 v225 = At<f32>((void*)m552, 0x8);
-                    f32 t484 = __builtin_elementwise_fma(m556, v225, t483);
+                    [[gnu::nodebug]] f32 t484 = __builtin_elementwise_fma(m556, v225, t483);
                     if (t484 >= t479) {
                         f32 t485 = v223 - v220;
                         f32 t486 = v224 - v221;
                         f32 t487 = v225 - v222;
                         f32 v226 = At<f32>(G_71013BEA08, 0);
-                        f32 t488 = m554 * t486;
-                        f32 t489 = __builtin_elementwise_fma(t485, m555, t488);
-                        f32 t490 = __builtin_elementwise_fma(t487, m556, t489);
+                        [[gnu::nodebug]] f32 t488 = m554 * t486;
+                        [[gnu::nodebug]] f32 t489 = __builtin_elementwise_fma(t485, m555, t488);
+                        [[gnu::nodebug]] f32 t490 = __builtin_elementwise_fma(t487, m556, t489);
                         f32 t491 = __builtin_fabsf(t490);
-                        f32 m557;
+                        [[gnu::nodebug]] f32 m557;
                         if (t491 < v226) {
                             m557 = 1.0f;
                         } else {
@@ -1789,14 +1789,14 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                             m557 = t498;
                         }
                         f32 t499 = 1.0f - m557;
-                        f32 t500 = v223 * m557;
-                        f32 t501 = v225 * m557;
-                        f32 t502 = __builtin_elementwise_fma(v220, t499, t500);
-                        f32 t503 = __builtin_elementwise_fma(v222, t499, t501);
+                        [[gnu::nodebug]] f32 t500 = v223 * m557;
+                        [[gnu::nodebug]] f32 t501 = v225 * m557;
+                        [[gnu::nodebug]] f32 t502 = __builtin_elementwise_fma(v220, t499, t500);
+                        [[gnu::nodebug]] f32 t503 = __builtin_elementwise_fma(v222, t499, t501);
                         f32 t504 = t502 - v214;
                         f32 t505 = t503 - v211;
-                        f32 t506 = v210 * t505;
-                        f32 t507 = __builtin_elementwise_fma(v212, t504, t506);
+                        [[gnu::nodebug]] f32 t506 = v210 * t505;
+                        [[gnu::nodebug]] f32 t507 = __builtin_elementwise_fma(v212, t504, t506);
                         if (t507 <= 0.0f) {
                             goto tail41;
                         } else {
@@ -1814,9 +1814,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                             }
                             tail45:;
                             {
-                                f32 t510 = v224 * m557;
+                                [[gnu::nodebug]] f32 t510 = v224 * m557;
                                 u32 t511 = (u32)((u32)l40 - 0x1u);
-                                f32 t512 = __builtin_elementwise_fma(v221, t499, t510);
+                                [[gnu::nodebug]] f32 t512 = __builtin_elementwise_fma(v221, t499, t510);
                                 new ((loc20 + 0x38)) Result(Fn_Init4D9A38(a1, self, t510, v212, t505, t504, m557, t499, t500, t501));
                                 new ((loc20 + 0x28)) Result(Fn_Init4D9A38(a1, self, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
                                 u64 v228 = At<u64>(self, 0x20);
@@ -1878,14 +1878,14 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                     m565 = v238;
                                 }
                                 tail50:;
-                                f32 m913;
-                                f32 m943;
-                                f32 m914;
-                                f32 m944;
-                                f32 m915;
-                                f32 m945;
-                                f32 m916;
-                                f32 m946;
+                                [[gnu::nodebug]] f32 m913;
+                                [[gnu::nodebug]] f32 m943;
+                                [[gnu::nodebug]] f32 m914;
+                                [[gnu::nodebug]] f32 m944;
+                                [[gnu::nodebug]] f32 m915;
+                                [[gnu::nodebug]] f32 m945;
+                                [[gnu::nodebug]] f32 m916;
+                                [[gnu::nodebug]] f32 m946;
                                 u32 m953;
                                 if ((s32)m565 < (s32)0x1u) {
                                     m913 = 0.0f;
@@ -1927,34 +1927,34 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                         f32 v243 = At<f32>(a2, 0x10);
                                         f32 v244 = At<f32>(a2, 0x14);
                                         u64 t517 = (u64)(m567 + (u64)(s64)(s32)t516 * (u64)(s64)(s32)(u32)l42);
-                                        f32 t518 = __builtin_elementwise_fma(-(v243), 0.0f, v244);
+                                        [[gnu::nodebug]] f32 t518 = __builtin_elementwise_fma(-(v243), 0.0f, v244);
                                         u32 t519 = __builtin_bit_cast(u32, t518);
-                                        f32 m581;
-                                        v4f m582;
-                                        f32 m585;
+                                        [[gnu::nodebug]] f32 m581;
+                                        [[gnu::nodebug]] v4f m582;
+                                        [[gnu::nodebug]] f32 m585;
                                         if ((u32)(0x7F800000u & (u32)~t519) == 0) {
                                             goto tail54;
                                         }
                                         {
                                             f32 v245 = At<f32>(a2, 0xC);
-                                            f32 t520 = v245 * 0.0f;
-                                            f32 t521 = __builtin_elementwise_fma(-(v244), 0.0f, t520);
+                                            [[gnu::nodebug]] f32 t520 = v245 * 0.0f;
+                                            [[gnu::nodebug]] f32 t521 = __builtin_elementwise_fma(-(v244), 0.0f, t520);
                                             u32 t522 = __builtin_bit_cast(u32, t521);
                                             if ((u32)(0x7F800000u & (u32)~t522) == 0) {
                                                 goto tail54;
                                             }
-                                            f32 t523 = v243 * 0.0f;
+                                            [[gnu::nodebug]] f32 t523 = v243 * 0.0f;
                                             f32 t524 = t523 - v245;
                                             u32 t525 = __builtin_bit_cast(u32, t524);
                                             if ((u32)(0x7F800000u & (u32)~t525) == 0) {
                                                 goto tail54;
                                             }
-                                            f32 t526 = t521 * t521;
-                                            f32 t527 = __builtin_elementwise_fma(t518, t518, t526);
-                                            f32 t528 = __builtin_elementwise_fma(t524, t524, t527);
-                                            f32 m571;
-                                            v4f m572;
-                                            f32 m573;
+                                            [[gnu::nodebug]] f32 t526 = t521 * t521;
+                                            [[gnu::nodebug]] f32 t527 = __builtin_elementwise_fma(t518, t518, t526);
+                                            [[gnu::nodebug]] f32 t528 = __builtin_elementwise_fma(t524, t524, t527);
+                                            [[gnu::nodebug]] f32 m571;
+                                            [[gnu::nodebug]] v4f m572;
+                                            [[gnu::nodebug]] f32 m573;
                                             if (!(t528 >= v217)) {
                                                 m571 = 0.0f;
                                                 m572 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
@@ -1962,19 +1962,19 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                             } else {
                                                 v4f t529 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t521, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t518, vdupq_n_f32(0), 0), 1);
                                                 f64 t530 = __builtin_bit_cast(f64, (u64)t525);
-                                                v4f t531 = vcombine_f32(vget_low_f32(vmulq_f32(t529, t529)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t531 = vcombine_f32(vmul_f32(vget_low_f32(t529), vget_low_f32(t529)), vdup_n_f32(0));
                                                 v4f t532 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t530, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t529), 1));
-                                                v4f t533 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t530, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t530, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t533 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t530, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t530, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                                                 v4f t534 = vcombine_f32(vget_low_f32(vaddq_f32(t533, t531)), vdup_n_f32(0));
                                                 v4f t535 = vcombine_f32(vpadd_f32(vget_low_f32(t534), vget_low_f32(t534)), vdup_n_f32(0));
-                                                v4f t536 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t535)), vdup_n_f32(0));
-                                                v4f t537 = vcombine_f32(vget_low_f32(vmulq_f32(t536, t536)), vdup_n_f32(0));
-                                                v4f t538 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t535, t537)), vdup_n_f32(0));
-                                                v4f t539 = vcombine_f32(vget_low_f32(vmulq_f32(t536, t538)), vdup_n_f32(0));
-                                                v4f t540 = vcombine_f32(vget_low_f32(vmulq_f32(t539, t539)), vdup_n_f32(0));
-                                                v4f t541 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t535, t540)), vdup_n_f32(0));
-                                                v4f t542 = vcombine_f32(vget_low_f32(vmulq_f32(t539, t541)), vdup_n_f32(0));
-                                                v4f t543 = vmulxq_laneq_f32(t532, t542, 0);
+                                                v4f t536 = vcombine_f32(vrsqrte_f32(vget_low_f32(t535)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t537 = vcombine_f32(vmul_f32(vget_low_f32(t536), vget_low_f32(t536)), vdup_n_f32(0));
+                                                v4f t538 = vcombine_f32(vrsqrts_f32(vget_low_f32(t535), vget_low_f32(t537)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t539 = vcombine_f32(vmul_f32(vget_low_f32(t536), vget_low_f32(t538)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t540 = vcombine_f32(vmul_f32(vget_low_f32(t539), vget_low_f32(t539)), vdup_n_f32(0));
+                                                v4f t541 = vcombine_f32(vrsqrts_f32(vget_low_f32(t535), vget_low_f32(t540)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t542 = vcombine_f32(vmul_f32(vget_low_f32(t539), vget_low_f32(t541)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t543 = vmulxq_laneq_f32(t532, t542, 0);
                                                 f32 t544 = vgetq_lane_f32(t543, 2);
                                                 f32 t545 = vgetq_lane_f32(t543, 1);
                                                 m571 = t545;
@@ -1995,36 +1995,36 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                         tail56:;
                                         f32 v246 = At<f32>(a2, 0x0);
                                         f32 v247 = At<f32>(a2, 0x4);
-                                        f32 t546 = m581 * v247;
+                                        [[gnu::nodebug]] f32 t546 = m581 * v247;
                                         f32 v248 = At<f32>((void*)l43, 0x0);
                                         f32 v249 = At<f32>((void*)l43, 0x4);
                                         f32 v250 = At<f32>((void*)l43, 0x8);
-                                        f32 t547 = v249 * m581;
-                                        f32 t548 = __builtin_elementwise_fma(v246, vgetq_lane_f32(m582, 0), t546);
+                                        [[gnu::nodebug]] f32 t547 = v249 * m581;
+                                        [[gnu::nodebug]] f32 t548 = __builtin_elementwise_fma(v246, vgetq_lane_f32(m582, 0), t546);
                                         f32 v251 = At<f32>(a2, 0x8);
-                                        f32 t549 = __builtin_elementwise_fma(vgetq_lane_f32(m582, 0), v248, t547);
-                                        f32 t550 = __builtin_elementwise_fma(m585, v250, t549);
-                                        f32 t551 = __builtin_elementwise_fma(v251, m585, t548);
-                                        f32 m875;
+                                        [[gnu::nodebug]] f32 t549 = __builtin_elementwise_fma(vgetq_lane_f32(m582, 0), v248, t547);
+                                        [[gnu::nodebug]] f32 t550 = __builtin_elementwise_fma(m585, v250, t549);
+                                        [[gnu::nodebug]] f32 t551 = __builtin_elementwise_fma(v251, m585, t548);
+                                        [[gnu::nodebug]] f32 m875;
                                         if (t550 >= t551) {
                                             m875 = v251;
                                             goto tail57;
                                         } else {
                                             f32 v252 = At<f32>((void*)t517, 0x0);
                                             f32 v253 = At<f32>((void*)t517, 0x4);
-                                            f32 t552 = v253 * m581;
+                                            [[gnu::nodebug]] f32 t552 = v253 * m581;
                                             f32 v254 = At<f32>((void*)t517, 0x8);
-                                            f32 t553 = __builtin_elementwise_fma(vgetq_lane_f32(m582, 0), v252, t552);
-                                            f32 t554 = __builtin_elementwise_fma(m585, v254, t553);
+                                            [[gnu::nodebug]] f32 t553 = __builtin_elementwise_fma(vgetq_lane_f32(m582, 0), v252, t552);
+                                            [[gnu::nodebug]] f32 t554 = __builtin_elementwise_fma(m585, v254, t553);
                                             if (t554 >= t551) {
                                                 f32 t555 = v252 - v248;
                                                 f32 t556 = v253 - v249;
                                                 f32 t557 = v254 - v250;
-                                                f32 t558 = t556 * m581;
-                                                f32 t559 = __builtin_elementwise_fma(t555, vgetq_lane_f32(m582, 0), t558);
-                                                f32 t560 = __builtin_elementwise_fma(t557, m585, t559);
+                                                [[gnu::nodebug]] f32 t558 = t556 * m581;
+                                                [[gnu::nodebug]] f32 t559 = __builtin_elementwise_fma(t555, vgetq_lane_f32(m582, 0), t558);
+                                                [[gnu::nodebug]] f32 t560 = __builtin_elementwise_fma(t557, m585, t559);
                                                 f32 t561 = __builtin_fabsf(t560);
-                                                f32 m588;
+                                                [[gnu::nodebug]] f32 m588;
                                                 if (t561 < v226) {
                                                     m588 = 1.0f;
                                                 } else {
@@ -2038,13 +2038,13 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                     m588 = t568;
                                                 }
                                                 f32 t569 = 1.0f - m588;
-                                                f32 t570 = v252 * m588;
+                                                [[gnu::nodebug]] f32 t570 = v252 * m588;
                                                 u64 v255 = At<u64>(loc20, 0x58);
-                                                f32 t571 = v254 * m588;
-                                                f32 t572 = __builtin_elementwise_fma(v248, t569, t570);
-                                                f32 t573 = __builtin_elementwise_fma(v250, t569, t571);
+                                                [[gnu::nodebug]] f32 t571 = v254 * m588;
+                                                [[gnu::nodebug]] f32 t572 = __builtin_elementwise_fma(v248, t569, t570);
+                                                [[gnu::nodebug]] f32 t573 = __builtin_elementwise_fma(v250, t569, t571);
                                                 f32 t574 = __builtin_fabsf(t572 - v248);
-                                                f32 m590;
+                                                [[gnu::nodebug]] f32 m590;
                                                 if (!(t574 < v227)) {
                                                     m590 = v250;
                                                     goto tail58;
@@ -2065,9 +2065,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                 {
                                                     u64 v256 = At<u64>((void*)v232, 0x20);
                                                     u32 v257 = At<u32>((void*)v256, 0x0);
-                                                    f32 m591;
-                                                    f32 m592;
-                                                    f32 m593;
+                                                    [[gnu::nodebug]] f32 m591;
+                                                    [[gnu::nodebug]] f32 m592;
+                                                    [[gnu::nodebug]] f32 m593;
                                                     if (v257 == 0) {
                                                         m591 = m590;
                                                         m592 = t574;
@@ -2097,8 +2097,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                 m916 = v252;
                                                                 goto tail51;
                                                             } else {
-                                                                f32 t582 = __builtin_elementwise_fma(t578, t578, 0.0f);
-                                                                f32 t583 = __builtin_elementwise_fma(t580, t580, t582);
+                                                                [[gnu::nodebug]] f32 t582 = __builtin_elementwise_fma(t578, t578, 0.0f);
+                                                                [[gnu::nodebug]] f32 t583 = __builtin_elementwise_fma(t580, t580, t582);
                                                                 if (t583 >= v217) {
                                                                     if ((s32)v257 < (s32)0x2u) {
                                                                         m591 = t583;
@@ -2126,8 +2126,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 m916 = v252;
                                                                                 goto tail51;
                                                                             } else {
-                                                                                f32 t588 = __builtin_elementwise_fma(t584, t584, 0.0f);
-                                                                                f32 t589 = __builtin_elementwise_fma(t586, t586, t588);
+                                                                                [[gnu::nodebug]] f32 t588 = __builtin_elementwise_fma(t584, t584, 0.0f);
+                                                                                [[gnu::nodebug]] f32 t589 = __builtin_elementwise_fma(t586, t586, t588);
                                                                                 if (!(t589 >= v217)) {
                                                                                     m913 = t589;
                                                                                     m914 = t586;
@@ -2157,9 +2157,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                     {
                                                         u64 v263 = At<u64>((void*)v255, 0x20);
                                                         u32 v264 = At<u32>((void*)v263, 0x0);
-                                                        f32 m599;
-                                                        f32 m600;
-                                                        f32 m601;
+                                                        [[gnu::nodebug]] f32 m599;
+                                                        [[gnu::nodebug]] f32 m600;
+                                                        [[gnu::nodebug]] f32 m601;
                                                         if (v264 == 0) {
                                                             m599 = m591;
                                                             m600 = m592;
@@ -2189,8 +2189,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     m916 = v252;
                                                                     goto tail51;
                                                                 } else {
-                                                                    f32 t596 = __builtin_elementwise_fma(t592, t592, 0.0f);
-                                                                    f32 t597 = __builtin_elementwise_fma(t594, t594, t596);
+                                                                    [[gnu::nodebug]] f32 t596 = __builtin_elementwise_fma(t592, t592, 0.0f);
+                                                                    [[gnu::nodebug]] f32 t597 = __builtin_elementwise_fma(t594, t594, t596);
                                                                     if (!(t597 >= v217)) {
                                                                         m913 = t597;
                                                                         m914 = t594;
@@ -2224,8 +2224,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                     m916 = v252;
                                                                                     goto tail51;
                                                                                 } else {
-                                                                                    f32 t602 = __builtin_elementwise_fma(t598, t598, 0.0f);
-                                                                                    f32 t603 = __builtin_elementwise_fma(t600, t600, t602);
+                                                                                    [[gnu::nodebug]] f32 t602 = __builtin_elementwise_fma(t598, t598, 0.0f);
+                                                                                    [[gnu::nodebug]] f32 t603 = __builtin_elementwise_fma(t600, t600, t602);
                                                                                     if (!(t603 >= v217)) {
                                                                                         m913 = t603;
                                                                                         m914 = t600;
@@ -2247,8 +2247,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                         }
                                                         tail63:;
                                                         {
-                                                            f32 t604 = v253 * m588;
-                                                            f32 t605 = __builtin_elementwise_fma(v249, t569, t604);
+                                                            [[gnu::nodebug]] f32 t604 = v253 * m588;
+                                                            [[gnu::nodebug]] f32 t605 = __builtin_elementwise_fma(v249, t569, t604);
                                                             At<u64>(loc20, 0xC) = 0x0;
                                                             At<f32>(loc20, 0x0) = t572;
                                                             At<u64>(loc20, 0x14) = 0xFFFFFFFF00000000;
@@ -2341,7 +2341,7 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                 if (!(v282 == 0)) {
                                                                     u32 v284 = At<u32>((void*)v282, 0x0);
                                                                     u32 m652;
-                                                                    v4f m647;
+                                                                    [[gnu::nodebug]] v4f m647;
                                                                     if ((s32)v284 <= (s32)0x0u) {
                                                                         f64 v285 = At<f64>((void*)v232, 0x78);
                                                                         u32 v286 = At<u32>((void*)v232, 0x80);
@@ -2350,10 +2350,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     } else {
                                                                         f32 v287 = At<f32>((void*)v232, 0x44);
                                                                         u32 v288 = At<u32>((void*)v232, 0x80);
-                                                                        f32 t615 = v287 * 0.0f;
+                                                                        [[gnu::nodebug]] f32 t615 = v287 * 0.0f;
                                                                         f64 v289 = At<f64>((void*)v232, 0x78);
                                                                         u32 m645;
-                                                                        v4f m639;
+                                                                        [[gnu::nodebug]] v4f m639;
                                                                         f64 l48 = v289;
                                                                         u64 l49 = 0x0;
                                                                         u64 l50 = (u64)v288;
@@ -2426,9 +2426,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     f32 v304 = At<f32>((void*)v232, 0x64);
                                                                     f32 v305 = At<f32>((void*)v232, 0x50);
                                                                     f32 v306 = At<f32>((void*)v232, 0x54);
-                                                                    f32 t639 = v301 * v302;
-                                                                    f32 t640 = v301 * v305;
-                                                                    f32 t641 = v301 * v306;
+                                                                    [[gnu::nodebug]] f32 t639 = v301 * v302;
+                                                                    [[gnu::nodebug]] f32 t640 = v301 * v305;
+                                                                    [[gnu::nodebug]] f32 t641 = v301 * v306;
                                                                     f64 t642 = __builtin_bit_cast(f64, (u64)m652);
                                                                     f32 t643 = v303 - t639;
                                                                     f32 t644 = v304 - t640;
@@ -2450,10 +2450,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     At<f32>((void*)v232, 0x80) = vgetq_lane_f32(t653, 2);
                                                                     u32 v310 = At<u32>((void*)v282, 0x0);
                                                                     u64 m686;
-                                                                    v4f m676;
-                                                                    v4f m677;
-                                                                    v4f m678;
-                                                                    v4f m679;
+                                                                    [[gnu::nodebug]] v4f m676;
+                                                                    [[gnu::nodebug]] v4f m677;
+                                                                    [[gnu::nodebug]] v4f m678;
+                                                                    [[gnu::nodebug]] v4f m679;
                                                                     if ((s32)v310 < (s32)0x1u) {
                                                                         m686 = v282;
                                                                         m676 = t648;
@@ -2462,10 +2462,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                         m679 = t651;
                                                                     } else {
                                                                         u64 m673;
-                                                                        v4f m665;
-                                                                        v4f m666;
-                                                                        v4f m667;
-                                                                        v4f m668;
+                                                                        [[gnu::nodebug]] v4f m665;
+                                                                        [[gnu::nodebug]] v4f m666;
+                                                                        [[gnu::nodebug]] v4f m667;
+                                                                        [[gnu::nodebug]] v4f m668;
                                                                         v4f l52 = t651;
                                                                         v4f l53 = t645;
                                                                         u64 l54 = 0x0;
@@ -2488,62 +2488,62 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                             u32 t661 = (u32)(0x7F800000u & ~ t659);
                                                                             u32 t662 = __builtin_bit_cast(u32, t660);
                                                                             u32 t663 = (u32)(0x7F800000u & ~ t662);
-                                                                            v4f m660;
-                                                                            v4f m661;
-                                                                            v4f m657;
-                                                                            v4f m658;
-                                                                            f32 m656;
-                                                                            v4f m659;
+                                                                            [[gnu::nodebug]] v4f m660;
+                                                                            [[gnu::nodebug]] v4f m661;
+                                                                            [[gnu::nodebug]] v4f m657;
+                                                                            [[gnu::nodebug]] v4f m658;
+                                                                            [[gnu::nodebug]] f32 m656;
+                                                                            [[gnu::nodebug]] v4f m659;
                                                                             if ((t661 != 0x0u) ? t663 == 0x0u : 1) {
                                                                                 m656 = v313;
                                                                                 goto tail68;
                                                                             }
                                                                             {
-                                                                                f32 t664 = __builtin_elementwise_fma(t658, t658, 0.0f);
-                                                                                f32 t665 = __builtin_elementwise_fma(t660, t660, t664);
+                                                                                [[gnu::nodebug]] f32 t664 = __builtin_elementwise_fma(t658, t658, 0.0f);
+                                                                                [[gnu::nodebug]] f32 t665 = __builtin_elementwise_fma(t660, t660, t664);
                                                                                 if (!(t665 >= v217)) {
                                                                                     m656 = t665;
                                                                                     goto tail68;
                                                                                 }
                                                                                 v4f t666 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t658, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t667 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t660, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
-                                                                                v4f t668 = vcombine_f32(vget_low_f32(vmulq_f32(t666, t666)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t668 = vcombine_f32(vmul_f32(vget_low_f32(t666), vget_low_f32(t666)), vdup_n_f32(0));
                                                                                 v4f t669 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t667), 0), vreinterpretq_u64_f32(t666), 1));
-                                                                                v4f t670 = vcombine_f32(vget_low_f32(vmulq_f32(t667, t667)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t670 = vcombine_f32(vmul_f32(vget_low_f32(t667), vget_low_f32(t667)), vdup_n_f32(0));
                                                                                 v4f t671 = vcombine_f32(vget_low_f32(vaddq_f32(t670, t668)), vdup_n_f32(0));
                                                                                 v4f t672 = vcombine_f32(vpadd_f32(vget_low_f32(t671), vget_low_f32(t671)), vdup_n_f32(0));
-                                                                                v4f t673 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t672)), vdup_n_f32(0));
-                                                                                v4f t674 = vcombine_f32(vget_low_f32(vmulq_f32(t673, t673)), vdup_n_f32(0));
-                                                                                v4f t675 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t672, t674)), vdup_n_f32(0));
-                                                                                v4f t676 = vcombine_f32(vget_low_f32(vmulq_f32(t673, t675)), vdup_n_f32(0));
-                                                                                v4f t677 = vcombine_f32(vget_low_f32(vmulq_f32(t676, t676)), vdup_n_f32(0));
-                                                                                v4f t678 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t672, t677)), vdup_n_f32(0));
-                                                                                v4f t679 = vcombine_f32(vget_low_f32(vmulq_f32(t676, t678)), vdup_n_f32(0));
-                                                                                v4f t680 = vmulxq_laneq_f32(t669, t679, 0);
-                                                                                f32 t681 = -0.0f * vgetq_lane_f32(t680, 0);
+                                                                                v4f t673 = vcombine_f32(vrsqrte_f32(vget_low_f32(t672)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t674 = vcombine_f32(vmul_f32(vget_low_f32(t673), vget_low_f32(t673)), vdup_n_f32(0));
+                                                                                v4f t675 = vcombine_f32(vrsqrts_f32(vget_low_f32(t672), vget_low_f32(t674)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t676 = vcombine_f32(vmul_f32(vget_low_f32(t673), vget_low_f32(t675)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t677 = vcombine_f32(vmul_f32(vget_low_f32(t676), vget_low_f32(t676)), vdup_n_f32(0));
+                                                                                v4f t678 = vcombine_f32(vrsqrts_f32(vget_low_f32(t672), vget_low_f32(t677)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t679 = vcombine_f32(vmul_f32(vget_low_f32(t676), vget_low_f32(t678)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t680 = vmulxq_laneq_f32(t669, t679, 0);
+                                                                                [[gnu::nodebug]] f32 t681 = -0.0f * vgetq_lane_f32(t680, 0);
                                                                                 f32 t682 = vgetq_lane_f32(t680, 2);
-                                                                                f32 t683 = -0.0f * vgetq_lane_f32(t680, 1);
-                                                                                f32 t684 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t680, 2), t681);
+                                                                                [[gnu::nodebug]] f32 t683 = -0.0f * vgetq_lane_f32(t680, 1);
+                                                                                [[gnu::nodebug]] f32 t684 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t680, 2), t681);
                                                                                 f32 t685 = -(t682);
-                                                                                f32 t686 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t680, 1), t685);
+                                                                                [[gnu::nodebug]] f32 t686 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t680, 1), t685);
                                                                                 f32 t687 = vgetq_lane_f32(t680, 0) + t683;
                                                                                 v4f t688 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t687, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t689 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t686, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t690 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t684, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t686, vdupq_n_f32(0), 0), 1);
-                                                                                v4f t691 = vcombine_f32(vget_low_f32(vmulq_f32(t690, t690)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t691 = vcombine_f32(vmul_f32(vget_low_f32(t690), vget_low_f32(t690)), vdup_n_f32(0));
                                                                                 v4f t692 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t684, vdupq_n_f32(0), 0), 0), t689, 1);
                                                                                 v4f t693 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t687, vdupq_n_f32(0), 0), 0), t692, 2);
-                                                                                v4f t694 = vcombine_f32(vget_low_f32(vmulq_f32(t688, t688)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t694 = vcombine_f32(vmul_f32(vget_low_f32(t688), vget_low_f32(t688)), vdup_n_f32(0));
                                                                                 v4f t695 = vcombine_f32(vget_low_f32(vaddq_f32(t694, t691)), vdup_n_f32(0));
                                                                                 v4f t696 = vcombine_f32(vpadd_f32(vget_low_f32(t695), vget_low_f32(t695)), vdup_n_f32(0));
-                                                                                v4f t697 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t696)), vdup_n_f32(0));
-                                                                                v4f t698 = vcombine_f32(vget_low_f32(vmulq_f32(t697, t697)), vdup_n_f32(0));
-                                                                                v4f t699 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t696, t698)), vdup_n_f32(0));
-                                                                                v4f t700 = vcombine_f32(vget_low_f32(vmulq_f32(t697, t699)), vdup_n_f32(0));
-                                                                                v4f t701 = vcombine_f32(vget_low_f32(vmulq_f32(t700, t700)), vdup_n_f32(0));
-                                                                                v4f t702 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t696, t701)), vdup_n_f32(0));
-                                                                                v4f t703 = vcombine_f32(vget_low_f32(vmulq_f32(t700, t702)), vdup_n_f32(0));
-                                                                                v4f t704 = vmulxq_laneq_f32(t693, t703, 0);
+                                                                                v4f t697 = vcombine_f32(vrsqrte_f32(vget_low_f32(t696)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t698 = vcombine_f32(vmul_f32(vget_low_f32(t697), vget_low_f32(t697)), vdup_n_f32(0));
+                                                                                v4f t699 = vcombine_f32(vrsqrts_f32(vget_low_f32(t696), vget_low_f32(t698)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t700 = vcombine_f32(vmul_f32(vget_low_f32(t697), vget_low_f32(t699)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t701 = vcombine_f32(vmul_f32(vget_low_f32(t700), vget_low_f32(t700)), vdup_n_f32(0));
+                                                                                v4f t702 = vcombine_f32(vrsqrts_f32(vget_low_f32(t696), vget_low_f32(t701)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t703 = vcombine_f32(vmul_f32(vget_low_f32(t700), vget_low_f32(t702)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t704 = vmulxq_laneq_f32(t693, t703, 0);
                                                                                 At<f64>((void*)t655, 0xC) = vgetq_lane_f64(vreinterpretq_f64_f32(t704), 0);
                                                                                 u64 t705 = (u64)(t655 + 0x14ull);
                                                                                 At<f32>((void*)t705, 0x0) = vgetq_lane_f32(t704, 2);
@@ -2614,10 +2614,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                             u32 v323 = At<u32>((void*)t706, 0x10);
                                                                             u32 t707 = (u32)(v323 - 0x1u);
                                                                             u64 m700;
-                                                                            v4f m692;
-                                                                            v4f m693;
-                                                                            v4f m694;
-                                                                            v4f m695;
+                                                                            [[gnu::nodebug]] v4f m692;
+                                                                            [[gnu::nodebug]] v4f m693;
+                                                                            [[gnu::nodebug]] v4f m694;
+                                                                            [[gnu::nodebug]] v4f m695;
                                                                             if (t707 < 0x2u) {
                                                                                 m700 = l63;
                                                                                 m692 = l58;
@@ -2640,11 +2640,11 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 f32 t714 = v329 - v327;
                                                                                 f32 v330 = At<f32>((void*)t713, 0x8);
                                                                                 f32 t715 = v330 - v328;
-                                                                                f32 t716 = t714 * t714;
-                                                                                f32 t717 = __builtin_elementwise_fma(t715, t715, t716);
-                                                                                f32 m688;
-                                                                                v4f m690;
-                                                                                v4f m691;
+                                                                                [[gnu::nodebug]] f32 t716 = t714 * t714;
+                                                                                [[gnu::nodebug]] f32 t717 = __builtin_elementwise_fma(t715, t715, t716);
+                                                                                [[gnu::nodebug]] f32 m688;
+                                                                                [[gnu::nodebug]] v4f m690;
+                                                                                [[gnu::nodebug]] v4f m691;
                                                                                 if (!(t717 > 0.0f)) {
                                                                                     m688 = 0.0f;
                                                                                     m690 = vsetq_lane_f32(v328, vdupq_n_f32(0), 0);
@@ -2652,14 +2652,14 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 } else {
                                                                                     v4f t718 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t717, vdupq_n_f32(0), 0), 0), t614, 0);
                                                                                     v4f t719 = vcombine_f32(vget_low_f32(vmaxq_f32(t718, vreinterpretq_f32_f64(vsetq_lane_f64(v321, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                    v4f t720 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t719)), vdup_n_f32(0));
-                                                                                    v4f t721 = vcombine_f32(vget_low_f32(vmulq_f32(t720, t720)), vdup_n_f32(0));
-                                                                                    v4f t722 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t719, t721)), vdup_n_f32(0));
-                                                                                    v4f t723 = vcombine_f32(vget_low_f32(vmulq_f32(t720, t722)), vdup_n_f32(0));
-                                                                                    v4f t724 = vcombine_f32(vget_low_f32(vmulq_f32(t723, t723)), vdup_n_f32(0));
-                                                                                    v4f t725 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t719, t724)), vdup_n_f32(0));
-                                                                                    v4f t726 = vcombine_f32(vget_low_f32(vmulq_f32(t723, t725)), vdup_n_f32(0));
-                                                                                    f32 t727 = t717 * vgetq_lane_f32(t726, 0);
+                                                                                    v4f t720 = vcombine_f32(vrsqrte_f32(vget_low_f32(t719)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t721 = vcombine_f32(vmul_f32(vget_low_f32(t720), vget_low_f32(t720)), vdup_n_f32(0));
+                                                                                    v4f t722 = vcombine_f32(vrsqrts_f32(vget_low_f32(t719), vget_low_f32(t721)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t723 = vcombine_f32(vmul_f32(vget_low_f32(t720), vget_low_f32(t722)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t724 = vcombine_f32(vmul_f32(vget_low_f32(t723), vget_low_f32(t723)), vdup_n_f32(0));
+                                                                                    v4f t725 = vcombine_f32(vrsqrts_f32(vget_low_f32(t719), vget_low_f32(t724)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t726 = vcombine_f32(vmul_f32(vget_low_f32(t723), vget_low_f32(t725)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] f32 t727 = t717 * vgetq_lane_f32(t726, 0);
                                                                                     m688 = t727;
                                                                                     m690 = t723;
                                                                                     m691 = t724;
@@ -2707,7 +2707,7 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                 if (!(v335 == 0)) {
                                                                     u32 v336 = At<u32>((void*)v335, 0x0);
                                                                     u32 m750;
-                                                                    v4f m745;
+                                                                    [[gnu::nodebug]] v4f m745;
                                                                     if ((s32)v336 <= (s32)0x0u) {
                                                                         f64 v337 = At<f64>((void*)v279, 0x78);
                                                                         u32 v338 = At<u32>((void*)v279, 0x80);
@@ -2716,10 +2716,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     } else {
                                                                         f32 v339 = At<f32>((void*)v279, 0x44);
                                                                         u32 v340 = At<u32>((void*)v279, 0x80);
-                                                                        f32 t730 = v339 * 0.0f;
+                                                                        [[gnu::nodebug]] f32 t730 = v339 * 0.0f;
                                                                         f64 v341 = At<f64>((void*)v279, 0x78);
                                                                         u32 m743;
-                                                                        v4f m737;
+                                                                        [[gnu::nodebug]] v4f m737;
                                                                         f64 l65 = v341;
                                                                         u64 l66 = 0x0;
                                                                         u64 l67 = (u64)v340;
@@ -2792,9 +2792,9 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                     f32 v356 = At<f32>((void*)v279, 0x64);
                                                                     f32 v357 = At<f32>((void*)v279, 0x50);
                                                                     f32 v358 = At<f32>((void*)v279, 0x54);
-                                                                    f32 t754 = v353 * v354;
-                                                                    f32 t755 = v353 * v357;
-                                                                    f32 t756 = v353 * v358;
+                                                                    [[gnu::nodebug]] f32 t754 = v353 * v354;
+                                                                    [[gnu::nodebug]] f32 t755 = v353 * v357;
+                                                                    [[gnu::nodebug]] f32 t756 = v353 * v358;
                                                                     f64 t757 = __builtin_bit_cast(f64, (u64)m750);
                                                                     f32 t758 = v355 - t754;
                                                                     f32 t759 = v356 - t755;
@@ -2844,50 +2844,50 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 goto tail70;
                                                                             }
                                                                             {
-                                                                                f32 t779 = __builtin_elementwise_fma(t773, t773, 0.0f);
-                                                                                f32 t780 = __builtin_elementwise_fma(t775, t775, t779);
+                                                                                [[gnu::nodebug]] f32 t779 = __builtin_elementwise_fma(t773, t773, 0.0f);
+                                                                                [[gnu::nodebug]] f32 t780 = __builtin_elementwise_fma(t775, t775, t779);
                                                                                 if (!(t780 >= v217)) {
                                                                                     goto tail70;
                                                                                 }
                                                                                 v4f t781 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t773, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t782 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t775, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
-                                                                                v4f t783 = vcombine_f32(vget_low_f32(vmulq_f32(t781, t781)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t783 = vcombine_f32(vmul_f32(vget_low_f32(t781), vget_low_f32(t781)), vdup_n_f32(0));
                                                                                 v4f t784 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t782), 0), vreinterpretq_u64_f32(t781), 1));
-                                                                                v4f t785 = vcombine_f32(vget_low_f32(vmulq_f32(t782, t782)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t785 = vcombine_f32(vmul_f32(vget_low_f32(t782), vget_low_f32(t782)), vdup_n_f32(0));
                                                                                 v4f t786 = vcombine_f32(vget_low_f32(vaddq_f32(t785, t783)), vdup_n_f32(0));
                                                                                 v4f t787 = vcombine_f32(vpadd_f32(vget_low_f32(t786), vget_low_f32(t786)), vdup_n_f32(0));
-                                                                                v4f t788 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t787)), vdup_n_f32(0));
-                                                                                v4f t789 = vcombine_f32(vget_low_f32(vmulq_f32(t788, t788)), vdup_n_f32(0));
-                                                                                v4f t790 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t787, t789)), vdup_n_f32(0));
-                                                                                v4f t791 = vcombine_f32(vget_low_f32(vmulq_f32(t788, t790)), vdup_n_f32(0));
-                                                                                v4f t792 = vcombine_f32(vget_low_f32(vmulq_f32(t791, t791)), vdup_n_f32(0));
-                                                                                v4f t793 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t787, t792)), vdup_n_f32(0));
-                                                                                v4f t794 = vcombine_f32(vget_low_f32(vmulq_f32(t791, t793)), vdup_n_f32(0));
-                                                                                v4f t795 = vmulxq_laneq_f32(t784, t794, 0);
-                                                                                f32 t796 = -0.0f * vgetq_lane_f32(t795, 0);
+                                                                                v4f t788 = vcombine_f32(vrsqrte_f32(vget_low_f32(t787)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t789 = vcombine_f32(vmul_f32(vget_low_f32(t788), vget_low_f32(t788)), vdup_n_f32(0));
+                                                                                v4f t790 = vcombine_f32(vrsqrts_f32(vget_low_f32(t787), vget_low_f32(t789)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t791 = vcombine_f32(vmul_f32(vget_low_f32(t788), vget_low_f32(t790)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t792 = vcombine_f32(vmul_f32(vget_low_f32(t791), vget_low_f32(t791)), vdup_n_f32(0));
+                                                                                v4f t793 = vcombine_f32(vrsqrts_f32(vget_low_f32(t787), vget_low_f32(t792)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t794 = vcombine_f32(vmul_f32(vget_low_f32(t791), vget_low_f32(t793)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t795 = vmulxq_laneq_f32(t784, t794, 0);
+                                                                                [[gnu::nodebug]] f32 t796 = -0.0f * vgetq_lane_f32(t795, 0);
                                                                                 f32 t797 = vgetq_lane_f32(t795, 2);
-                                                                                f32 t798 = -0.0f * vgetq_lane_f32(t795, 1);
-                                                                                f32 t799 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t795, 2), t796);
+                                                                                [[gnu::nodebug]] f32 t798 = -0.0f * vgetq_lane_f32(t795, 1);
+                                                                                [[gnu::nodebug]] f32 t799 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t795, 2), t796);
                                                                                 f32 t800 = -(t797);
-                                                                                f32 t801 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t795, 1), t800);
+                                                                                [[gnu::nodebug]] f32 t801 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t795, 1), t800);
                                                                                 f32 t802 = vgetq_lane_f32(t795, 0) + t798;
                                                                                 v4f t803 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t802, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t804 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t801, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                                                                                 v4f t805 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t799, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t801, vdupq_n_f32(0), 0), 1);
-                                                                                v4f t806 = vcombine_f32(vget_low_f32(vmulq_f32(t805, t805)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t806 = vcombine_f32(vmul_f32(vget_low_f32(t805), vget_low_f32(t805)), vdup_n_f32(0));
                                                                                 v4f t807 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t799, vdupq_n_f32(0), 0), 0), t804, 1);
                                                                                 v4f t808 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t802, vdupq_n_f32(0), 0), 0), t807, 2);
-                                                                                v4f t809 = vcombine_f32(vget_low_f32(vmulq_f32(t803, t803)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t809 = vcombine_f32(vmul_f32(vget_low_f32(t803), vget_low_f32(t803)), vdup_n_f32(0));
                                                                                 v4f t810 = vcombine_f32(vget_low_f32(vaddq_f32(t809, t806)), vdup_n_f32(0));
                                                                                 v4f t811 = vcombine_f32(vpadd_f32(vget_low_f32(t810), vget_low_f32(t810)), vdup_n_f32(0));
-                                                                                v4f t812 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t811)), vdup_n_f32(0));
-                                                                                v4f t813 = vcombine_f32(vget_low_f32(vmulq_f32(t812, t812)), vdup_n_f32(0));
-                                                                                v4f t814 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t811, t813)), vdup_n_f32(0));
-                                                                                v4f t815 = vcombine_f32(vget_low_f32(vmulq_f32(t812, t814)), vdup_n_f32(0));
-                                                                                v4f t816 = vcombine_f32(vget_low_f32(vmulq_f32(t815, t815)), vdup_n_f32(0));
-                                                                                v4f t817 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t811, t816)), vdup_n_f32(0));
-                                                                                v4f t818 = vcombine_f32(vget_low_f32(vmulq_f32(t815, t817)), vdup_n_f32(0));
-                                                                                v4f t819 = vmulxq_laneq_f32(t808, t818, 0);
+                                                                                v4f t812 = vcombine_f32(vrsqrte_f32(vget_low_f32(t811)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t813 = vcombine_f32(vmul_f32(vget_low_f32(t812), vget_low_f32(t812)), vdup_n_f32(0));
+                                                                                v4f t814 = vcombine_f32(vrsqrts_f32(vget_low_f32(t811), vget_low_f32(t813)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t815 = vcombine_f32(vmul_f32(vget_low_f32(t812), vget_low_f32(t814)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t816 = vcombine_f32(vmul_f32(vget_low_f32(t815), vget_low_f32(t815)), vdup_n_f32(0));
+                                                                                v4f t817 = vcombine_f32(vrsqrts_f32(vget_low_f32(t811), vget_low_f32(t816)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t818 = vcombine_f32(vmul_f32(vget_low_f32(t815), vget_low_f32(t817)), vdup_n_f32(0));
+                                                                                [[gnu::nodebug]] v4f t819 = vmulxq_laneq_f32(t808, t818, 0);
                                                                                 At<f64>((void*)t770, 0xC) = vgetq_lane_f64(vreinterpretq_f64_f32(t819), 0);
                                                                                 u64 t820 = (u64)(t770 + 0x14ull);
                                                                                 At<f32>((void*)t820, 0x0) = vgetq_lane_f32(t819, 2);
@@ -2950,22 +2950,22 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                                                                 f32 t829 = v381 - v379;
                                                                                 f32 v382 = At<f32>((void*)t828, 0x8);
                                                                                 f32 t830 = v382 - v380;
-                                                                                f32 t831 = t829 * t829;
-                                                                                f32 t832 = __builtin_elementwise_fma(t830, t830, t831);
-                                                                                f32 m780;
+                                                                                [[gnu::nodebug]] f32 t831 = t829 * t829;
+                                                                                [[gnu::nodebug]] f32 t832 = __builtin_elementwise_fma(t830, t830, t831);
+                                                                                [[gnu::nodebug]] f32 m780;
                                                                                 if (!(t832 > 0.0f)) {
                                                                                     m780 = 0.0f;
                                                                                 } else {
                                                                                     v4f t833 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t832, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v333), vcreate_u64(v334))), 0);
                                                                                     v4f t834 = vcombine_f32(vget_low_f32(vmaxq_f32(t833, vreinterpretq_f32_f64(vsetq_lane_f64(v373, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                    v4f t835 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t834)), vdup_n_f32(0));
-                                                                                    v4f t836 = vcombine_f32(vget_low_f32(vmulq_f32(t835, t835)), vdup_n_f32(0));
-                                                                                    v4f t837 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t834, t836)), vdup_n_f32(0));
-                                                                                    v4f t838 = vcombine_f32(vget_low_f32(vmulq_f32(t835, t837)), vdup_n_f32(0));
-                                                                                    v4f t839 = vcombine_f32(vget_low_f32(vmulq_f32(t838, t838)), vdup_n_f32(0));
-                                                                                    v4f t840 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t834, t839)), vdup_n_f32(0));
-                                                                                    v4f t841 = vcombine_f32(vget_low_f32(vmulq_f32(t838, t840)), vdup_n_f32(0));
-                                                                                    f32 t842 = t832 * vgetq_lane_f32(t841, 0);
+                                                                                    v4f t835 = vcombine_f32(vrsqrte_f32(vget_low_f32(t834)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t836 = vcombine_f32(vmul_f32(vget_low_f32(t835), vget_low_f32(t835)), vdup_n_f32(0));
+                                                                                    v4f t837 = vcombine_f32(vrsqrts_f32(vget_low_f32(t834), vget_low_f32(t836)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t838 = vcombine_f32(vmul_f32(vget_low_f32(t835), vget_low_f32(t837)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t839 = vcombine_f32(vmul_f32(vget_low_f32(t838), vget_low_f32(t838)), vdup_n_f32(0));
+                                                                                    v4f t840 = vcombine_f32(vrsqrts_f32(vget_low_f32(t834), vget_low_f32(t839)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] v4f t841 = vcombine_f32(vmul_f32(vget_low_f32(t838), vget_low_f32(t840)), vdup_n_f32(0));
+                                                                                    [[gnu::nodebug]] f32 t842 = t832 * vgetq_lane_f32(t841, 0);
                                                                                     m780 = t842;
                                                                                 }
                                                                                 f32 t843 = (m780 > 0.0f) ? m780 : 1.0f;
@@ -3117,8 +3117,8 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                         {
                                             u64 v404 = At<u64>((void*)v232, 0x20);
                                             u64 r38 = Fn_71004D95FC(v404, t517);
-                                            f32 m880;
-                                            f32 m881;
+                                            [[gnu::nodebug]] f32 m880;
+                                            [[gnu::nodebug]] f32 m881;
                                             if ((((u32)r38 >> 0) & 1) == 0) {
                                                 m880 = m585;
                                                 m881 = m875;
@@ -3175,10 +3175,10 @@ u32 Get4D83AC(Obj4D83AC* self, u64 a1, u8* a2) {
                                 u32 m965;
                                 u32 t871 = __atomic_sub_fetch((u32*)((u8*)v407 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 m965 = t871;
-                                f32 m976;
-                                f32 m977;
-                                f32 m978;
-                                f32 m979;
+                                [[gnu::nodebug]] f32 m976;
+                                [[gnu::nodebug]] f32 m977;
+                                [[gnu::nodebug]] f32 m978;
+                                [[gnu::nodebug]] f32 m979;
                                 if ((s32)m965 <= (s32)0x0u) {
                                     u64 v408 = At<u64>(loc20, 0x30);
                                     u64 v409 = At<u64>((void*)v408, 0x0);

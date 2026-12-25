@@ -132,14 +132,14 @@ u32 Init586B24(Obj586B24* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
     f32 t4 = v15 - t3;
     f32 t5 = (t4 >= 0.0f) ? v15 : t3;
     f32 v16 = self->mUnk234;
-    f32 t6 = v16 * v12;
+    [[gnu::nodebug]] f32 t6 = v16 * v12;
     f32 v17 = self->mUnk21C;
-    f32 t7 = t6 * v13;
+    [[gnu::nodebug]] f32 t7 = t6 * v13;
     f32 v18 = self->mUnk218;
     f32 t8 = v18 * t7;
     f32 t9 = v18 - v17;
-    f32 t10 = t8 * 0.5f;
-    f32 t11 = t9 * 0.5f;
+    [[gnu::nodebug]] f32 t10 = t8 * 0.5f;
+    [[gnu::nodebug]] f32 t11 = t9 * 0.5f;
     Floats3f r3 = Fn_7100587A74(self, 0x0, t9, v18, t4, t7);
     u32 v19 = self->mUnk1F0;
     At<void*>(frame, 0x88) = (u8*)self + 0x1F0;
@@ -166,7 +166,7 @@ u32 Init586B24(Obj586B24* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
             f32 v24 = At<f32>(G_71013BEF24, 0);  // warm 1
             self->mUnk234 = t14;  // warm 1
             f32 t15 = t14 * 0.5f;  // warm 1
-            f32 t16 = t15 * v24;  // warm 1
+            [[gnu::nodebug]] f32 t16 = t15 * v24;  // warm 1
             At<f32>(frame, 0xDC) = t16;  // warm 1
             Floats4f r4 = Fn_QuatRotationY((frame + 0xDC));  // warm 1
             At<f32>(frame, 0x114) = r4.f1;  // warm 1
@@ -243,7 +243,7 @@ u32 Init586B24(Obj586B24* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
     u32 v41 = At<u32>(self, 0x208);
     At<u32>(frame, 0x858) = v41;
     u64 v42 = self->mUnk20;
-    f32 t30 = __builtin_elementwise_fma(t29, 0.5f, t28);
+    [[gnu::nodebug]] f32 t30 = __builtin_elementwise_fma(t29, 0.5f, t28);
     u64 v43 = At<u64>((void*)v42, 0x38);
     At<f32>(frame, 0x84C) = t30;
     Floats3f r8 = Fn_RotateVector(v43, (frame + 0x850));
@@ -752,8 +752,8 @@ u32 Init586B24(Obj586B24* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                                             f32 v140 = At<f32>((void*)t35, 0x0);  // warm 5
                                             f32 v141 = At<f32>((void*)t35, 0x4);  // warm 5
                                             f32 v142 = At<f32>(frame, 0x368);  // warm 5
-                                            f32 t98 = v141 * v142;  // warm 5
-                                            f32 t99 = __builtin_elementwise_fma(v140, v139, t98);  // warm 5
+                                            [[gnu::nodebug]] f32 t98 = v141 * v142;  // warm 5
+                                            [[gnu::nodebug]] f32 t99 = __builtin_elementwise_fma(v140, v139, t98);  // warm 5
                                             f32 v143 = At<f32>((void*)t35, 0x8);  // warm 5
                                             f32 v144 = At<f32>(frame, 0x36C);  // warm 5
                                             f32 t100 = __builtin_elementwise_fma(v143, v144, t99);  // warm 5

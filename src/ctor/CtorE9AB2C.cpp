@@ -173,17 +173,7 @@ u32 Fn_7100E9AB2C(ObjE9AB2C* self, u8* a1, u8* a2, u8* a3) {
                         } else {
                             u64 v25 = At<u64>((void*)r5, 0x90);
                             u64 v26 = At<u64>((void*)r5, 0x98);
-                            for (;;) {
-                                u32 t7 = __atomic_load_n((u32*)((u8*)v26 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t8 = (u32)(t7 + 0x1u);
-                                u32 t9 = t7;
-                                u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v26 + 0x8), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t10 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v26 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 m30;
                             f32 m25;
                             f32 m26;
@@ -276,7 +266,7 @@ u32 Fn_7100E9AB2C(ObjE9AB2C* self, u8* a1, u8* a2, u8* a3) {
                                             f32 v45 = At<f32>(loc30, 0x2D4);
                                             f32 t19 = r11.f0 - v43;
                                             f32 t20 = r11.f2 - v45;
-                                            f32 t21 = t18 * t18;
+                                            [[gnu::nodebug]] f32 t21 = t18 * t18;
                                             f32 t22 = __builtin_elementwise_fma(t19, t19, t21);
                                             f32 t23 = __builtin_elementwise_fma(t20, t20, t22);
                                             f32 m2;

@@ -49,9 +49,9 @@ void Fn_7100E332FC(ObjE332FC* self, u8* a1, u8* a2) {
         if (!(v5 == 0)) {
             u64 v6 = At<u64>((void*)t2, 0x0);
             u64 t3 = (u64)(v5 << 1);
-            u64 l0 = v6;
-            u64 l1 = t3;
-            for (;;) {
+            u16* l0 = (u16*)(v6);
+            u16* e0 = l0 + v5;
+            for (; l0 != e0; ++l0) {
                 u32 v7 = (u32)At<u16>((void*)l0, 0x0);
                 u64 v8 = self->mUnk68;
                 u32 r3 = Fn_7100DC22CC(v8, (u64)v7);
@@ -66,16 +66,6 @@ void Fn_7100E332FC(ObjE332FC* self, u8* a1, u8* a2) {
                     u64 t5 = (u64)(v11 + ((u64)v7 << 4));
                     Fn_7100E33430(a1, a2, v1, t5, (frame + 0x28));
                     Fn_710011E180((frame + 0x28), (u64)r5);
-                }
-                u64 t6 = (u64)(l1 - 0x2ull);
-                if (l1 != 0x2ull) {
-                    u64 nl0 = (u64)((u64)l0 + 0x2);
-                    u64 nl1 = t6;
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                } else {
-                    break;
                 }
             }
         }

@@ -429,10 +429,11 @@ u64 Fn_71002546EC(Obj2546EC* self, u8* a1) {
                             for (;;) {
                                 u64 t42 = (u64)(l9 >> 1);
                                 u64 t43 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l9 >> 1));
-                                u64 t44 = (u64)(l9 + t43);
                                 u64 t45 = (u64)(l8 + t42 * 0x14ull);
                                 u32 v62 = At<u32>((void*)t45, 0x0);
-                                u64 t46 = (u64)((v62 < v61) ? t44 : t42);
+                                u64 t46 = (u64)(t42);
+                                if ((v62 < v61))  // cold
+                                    t46 = (u64)((u64)((u64)(l9 + t43)));  // cold
                                 u64 t47 = (u64)((v62 < v61) ? (u64)(u64)((u8*)t45 + 0x14) : l8);
                                 if ((s64)t46 > (s64)0x0ull) {
                                     u64 nl8 = t47;

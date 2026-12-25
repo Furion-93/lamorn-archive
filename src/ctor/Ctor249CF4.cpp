@@ -49,23 +49,13 @@ void* Fn_7100249CF4(Obj249CF4* self, u8* a1, f32 f0) {
                 if ((u32)v10 != 0) {
                     u64 t8 = (u64)(v10 + (v10 << 1));
                     u64 t9 = (u64)(t8 << 5);
-                    u64 l0 = r1;
+                    u8 (*l0)[0x60] = (u8 (*)[0x60])(r1);
                     u64 l1 = v9;
-                    u64 l2 = t9;
-                    for (;;) {
-                        Fn_Variant44612C_C2ERKS_(l0, l1);
-                        u64 t10 = (u64)(l2 - 0x60ull);
-                        if (l2 != 0x60ull) {
-                            u64 nl0 = (u64)(u64)(u8*)l0 + 0x60;
-                            u64 nl1 = (u64)(u64)(u8*)l1 + 0x60;
-                            u64 nl2 = t10;
-                            l0 = nl0;
-                            l1 = nl1;
-                            l2 = nl2;
-                            continue;
-                        } else {
-                            break;
-                        }
+                    u8 (*e0)[0x60] = (u8 (*)[0x60])((u8*)l0 + (t9));
+                    for (; l0 != e0; ++l0) {
+                        Fn_Variant44612C_C2ERKS_(((u64)l0), l1);
+                        u64 nl1 = (u64)(u64)(u8*)l1 + 0x60;
+                        l1 = nl1;
                     }
                     u64 v11 = self->mUnk08;
                     m24 = v11;

@@ -90,7 +90,7 @@ Pair2 Init5683EC(Obj5683EC* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -181,7 +181,7 @@ Pair2 Init5683EC(Obj5683EC* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                                 }
                                 u32 m17;
                                 if (m16 == 0) {
-                                    u32 t8 = (u32)__builtin_bswap32(m15);  // cold
+                                    u32 t8 = (u32)((u32)(m15) >> 24 | ((u32)(m15) >> 8 & 0xFF00) | ((u32)(m15) << 8 & 0xFF0000) | (u32)(m15) << 24);  // cold
                                     m17 = t8;  // cold
                                 } else {
                                     m17 = m15;
@@ -438,7 +438,7 @@ Pair2 Init5683EC(Obj5683EC* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
             {
                 u32 m51;
                 if (m50 == 0) {
-                    u32 t29 = (u32)__builtin_bswap32(m49);  // cold
+                    u32 t29 = (u32)((u32)(m49) >> 24 | ((u32)(m49) >> 8 & 0xFF00) | ((u32)(m49) << 8 & 0xFF0000) | (u32)(m49) << 24);  // cold
                     m51 = t29;  // cold
                 } else {
                     m51 = m49;

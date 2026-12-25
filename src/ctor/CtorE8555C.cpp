@@ -148,8 +148,9 @@ u32 Fn_7100E8555C(ObjE8555C* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                             goto brk0;
                         } else {
                             u64 v22 = At<u64>((void*)l2, 0x78);
-                            u64 t16 = (u64)(l2 + 0x3CD0ull);
-                            u64 t17 = (u64)((v22 != 0x0ull) ? (u64)(u64)((u8*)v22 + 0xC8) : t16);
+                            u64 t17 = (u64)((u64)(u64)((u8*)v22 + 0xC8));
+                            if (!((v22 != 0x0ull)))  // warm 100
+                                t17 = (u64)((u64)((u64)(l2 + 0x3CD0ull)));  // warm 100
                             new ((frame + 0x0)) Result(Fn_Owner50B840_Find(v1, t17));
                             u64 v23 = At<u64>(frame, 0x0);
                             u64 v24 = At<u64>(frame, 0x8);

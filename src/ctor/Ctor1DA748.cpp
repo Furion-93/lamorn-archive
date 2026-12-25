@@ -132,10 +132,10 @@ Floats2f Init1DA748(Obj1DA748* self, u8* a1, u8* a2) {
     f32 t43 = -(v5 * v0);
     f32 t44 = __builtin_elementwise_fma(-(t41), t23, t36);
     f32 t45 = t24 * v3;
-    f32 t46 = -(v2 * t8);
-    f32 t47 = __builtin_elementwise_fma(-(v0), t15, t46);
-    f32 t48 = __builtin_elementwise_fma(-(v6), t21, t47);
-    f32 t49 = v5 * v6;
+    [[gnu::nodebug]] f32 t46 = -(v2 * t8);
+    [[gnu::nodebug]] f32 t47 = __builtin_elementwise_fma(-(v0), t15, t46);
+    [[gnu::nodebug]] f32 t48 = __builtin_elementwise_fma(-(v6), t21, t47);
+    [[gnu::nodebug]] f32 t49 = v5 * v6;
     f32 t50 = __builtin_elementwise_fma(-(t45), v8, t38);
     f32 t51 = __builtin_elementwise_fma(-(t42), v8, t40);
     f32 t52 = __builtin_elementwise_fma(t42, v5, t44);
@@ -167,7 +167,7 @@ Floats2f Init1DA748(Obj1DA748* self, u8* a1, u8* a2) {
     f32 t78 = t67 * t66;
     self->mUnk25C = t69;
     f32 t79 = t63 * t67;
-    f32 t80 = t67 * t65;
+    [[gnu::nodebug]] f32 t80 = t67 * t65;
     self->mUnk260 = t70;
     self->mUnk264 = t71;
     self->mUnk26C = t72;

@@ -69,10 +69,11 @@ u32 Fn_7101287CAC(Obj1287CAC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5) {
             for (;;) {
                 u64 t6 = (u64)(l1 >> 1);
                 u64 t7 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));
-                u64 t8 = (u64)(l1 + t7);
                 u64 t9 = (u64)(l0 + t6 * 0x14ull);
                 u32 v7 = At<u32>((void*)t9, 0x0);
-                u64 t10 = (u64)((v7 < v3) ? t8 : t6);
+                u64 t10 = (u64)(t6);
+                if ((v7 < v3))  // warm 100
+                    t10 = (u64)((u64)((u64)(l1 + t7)));  // warm 100
                 u64 t11 = (u64)((v7 < v3) ? (u64)(u64)((u8*)t9 + 0x14) : l0);
                 if ((s64)t10 > (s64)0x0ull) {
                     u64 nl0 = t11;

@@ -26,9 +26,9 @@ void Fn_71006D5774(Obj6D5774* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
     } else {
         u64 t0 = (u64)(v1 + (v1 << 5));
         u64 t1 = (u64)(t0 << 3);
-        u64 l10 = t1;
-        u64 l11 = (u64)(u64)(u8*)v0 + 0x98;
-        for (;;) {
+        u8 (*l11)[0x108] = (u8 (*)[0x108])((u64)(u64)(u8*)v0 + 0x98);
+        u8 (*e11)[0x108] = (u8 (*)[0x108])((u8*)l11 + (t1));
+        for (; l11 != e11; ++l11) {
             u64 v2 = At<u64>((void*)l11, 0x48);
             if (v2 != 0) {
                 HeapFree((void*)v2);
@@ -36,16 +36,6 @@ void Fn_71006D5774(Obj6D5774* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
             u64 v9 = At<u64>((void*)l11, 0x0);
             if (v9 != 0) {
                 HeapFree((void*)v9);
-            }
-            u64 t12 = (u64)(l10 - 0x108ull);
-            if (l10 != 0x108ull) {
-                u64 nl10 = t12;
-                u64 nl11 = (u64)(u64)(u8*)l11 + 0x108;
-                l10 = nl10;
-                l11 = nl11;
-                continue;
-            } else {
-                break;
             }
         }
         u64 v16 = self->mUnk08;

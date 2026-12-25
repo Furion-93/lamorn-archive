@@ -95,11 +95,11 @@ u64 InitE4F22C(ObjE4F22C* self, u64 a1) {
                 v4f t16 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t14, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v16), vcreate_u64(v17))), 0);
                 At<u64>(frame, 0x20) = (u64)__builtin_bit_cast(u32, t14);
                 At<u64>(frame, 0x28) = 0x0;
-                v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t16)), vdup_n_f32(0));
-                v4f t18 = vcombine_f32(vget_low_f32(vrecpsq_f32(t17, t16)), vdup_n_f32(0));
-                v4f t19 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t18)), vdup_n_f32(0));
-                v4f t20 = vcombine_f32(vget_low_f32(vrecpsq_f32(t19, t16)), vdup_n_f32(0));
-                v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t19, t20)), vdup_n_f32(0));
+                v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t16)), vdup_n_f32(0));
+                v4f t18 = vcombine_f32(vrecps_f32(vget_low_f32(t17), vget_low_f32(t16)), vdup_n_f32(0));
+                v4f t19 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t18)), vdup_n_f32(0));
+                v4f t20 = vcombine_f32(vrecps_f32(vget_low_f32(t19), vget_low_f32(t16)), vdup_n_f32(0));
+                v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t20)), vdup_n_f32(0));
                 f32 t22 = v19 * vgetq_lane_f32(t21, 0);
                 f32 l8 = v19;
                 v4f l9 = t21;

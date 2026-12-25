@@ -47,7 +47,10 @@ void Init46B240(Obj46B240* self, u8* a1) {
     }
     u32 v6 = At<u32>(a1, 0x38);
     u32 t1 = (u32)__builtin_bswap32(m6);
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(m6) >> 24 | ((u32)(m6) >> 8 & 0xFF00) | ((u32)(m6) << 8 & 0xFF0000) | (u32)(m6) << 24)));  // cold
+    }
     u32 v7 = self->mUnk00;
     u32 v8 = self->mUnk04;
     u32 t3 = (u32)(v7 + t2);
@@ -112,7 +115,7 @@ void Init46B240(Obj46B240* self, u8* a1) {
             u32 v26 = At<u32>(a1, 0x38);
             u32 m21;
             if (v26 == 0) {
-                u32 t13 = (u32)__builtin_bswap32(m20);  // cold
+                u32 t13 = (u32)((u32)(m20) >> 24 | ((u32)(m20) >> 8 & 0xFF00) | ((u32)(m20) << 8 & 0xFF0000) | (u32)(m20) << 24);  // cold
                 m21 = t13;  // cold
             } else {
                 m21 = m20;
@@ -141,7 +144,7 @@ void Init46B240(Obj46B240* self, u8* a1) {
             }
             u32 m26;
             if (m25 == 0) {
-                u32 t15 = (u32)__builtin_bswap32(m24);  // cold
+                u32 t15 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
                 m26 = t15;  // cold
             } else {
                 m26 = m24;
@@ -170,7 +173,7 @@ void Init46B240(Obj46B240* self, u8* a1) {
             }
             u32 m31;
             if (m30 == 0) {
-                u32 t17 = (u32)__builtin_bswap32(m29);  // cold
+                u32 t17 = (u32)((u32)(m29) >> 24 | ((u32)(m29) >> 8 & 0xFF00) | ((u32)(m29) << 8 & 0xFF0000) | (u32)(m29) << 24);  // cold
                 m31 = t17;  // cold
             } else {
                 m31 = m29;

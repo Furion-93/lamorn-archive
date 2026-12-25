@@ -322,7 +322,7 @@ u64 Get115D604(Obj115D604* self, u8* a1, u8* a2) {
                         f32 v51 = At<f32>((void*)v46, 0x44);
                         f32 t25 = v47 - v49;
                         f32 v52 = At<f32>((void*)v45, 0x44);
-                        f32 t26 = t24 * t24;
+                        [[gnu::nodebug]] f32 t26 = t24 * t24;
                         f32 t27 = v52 - v51;
                         f32 t28 = __builtin_elementwise_fma(t25, t25, t26);
                         f32 t29 = __builtin_elementwise_fma(t27, t27, t28);

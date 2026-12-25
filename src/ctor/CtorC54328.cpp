@@ -41,8 +41,9 @@ u64 InitC54328(ObjC54328* self, u8* a1) {
         m1 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m1 >> 8) & 0x00FF00FF) | ((m1 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m1 : t1);
+    u32 t2 = (u32)(m1);
+    if (!((v6 != 0x0u)))  // warm 100
+        t2 = (u32)((u32)((u32)(u32)(((m1 >> 8) & 0x00FF00FF) | ((m1 & 0x00FF00FF) << 8))));  // warm 100
     u64 m14;
     if (t2 == 0) {
         m14 = (u64)(u64)self;
@@ -71,8 +72,8 @@ u64 InitC54328(ObjC54328* self, u8* a1) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m4;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m3);
-                m4 = t4;
+                u32 t4 = (u32)((u32)(m3) >> 24 | ((u32)(m3) >> 8 & 0xFF00) | ((u32)(m3) << 8 & 0xFF0000) | (u32)(m3) << 24);  // cold
+                m4 = t4;  // cold
             } else {
                 m4 = m3;
             }
@@ -102,8 +103,9 @@ u64 InitC54328(ObjC54328* self, u8* a1) {
                 m8 = v13;
                 m7 = m4;
             }
-            u32 t6 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-            u32 t7 = (u32)((m8 != 0x0u) ? m6 : t6);
+            u32 t7 = (u32)(m6);
+            if (!((m8 != 0x0u)))  // warm 100
+                t7 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // warm 100
             u64 m9;
             if (m7 != 0xA6A2321Cu) {
                 u64 r3 = Fn_CInputStream_Skip(a1, (u64)t7);

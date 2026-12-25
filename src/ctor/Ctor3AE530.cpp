@@ -95,33 +95,13 @@ void Fn_71003AE530(Obj3AE530* self, u64 a1, u64 a2, u8* a3, u8* a4) {
     alignas(8) u8 loc8[0x18];
     u64 v0 = At<u64>(a4, 0x0);
     u64 v1 = At<u64>(a4, 0x8);
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v1 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v1 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     self->mUnk20 = v1;
     self->mUnk10 = 0x0;
     self->mUnk18 = v0;
     self->mUnk00 = (G_7101785000 + 0x10);
     self->mUnk08 = 0x0;
-    for (;;) {
-        u32 t4 = __atomic_load_n((u32*)((u8*)v1 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t5 = (u32)(t4 + 0x1u);
-        u32 t6 = t4;
-        u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v1 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t7 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u32 v2 = (u32)self->mUnk35;
     self->mUnk28 = (u32)a2;
     At<u64>(self, 0x2C) = 0xFFFFFFFFFFFFFFFF;
@@ -187,17 +167,7 @@ void Fn_71003AE530(Obj3AE530* self, u64 a1, u64 a2, u8* a3, u8* a4) {
     self->mUnk248 = v12;
     At<u64>(self, 0x224) = v13;
     At<u64>(self, 0x22C) = v14;
-    for (;;) {
-        u32 t13 = __atomic_load_n((u32*)((u8*)v12 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t14 = (u32)(t13 + 0x1u);
-        u32 t15 = t13;
-        u32 t16 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v12 + 0x8), &t15, t14, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t16 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     f32 v15 = At<f32>(a3, 0x84);
     self->mUnk274 = 0x0;
     At<u64>(self, 0x254) = 0x0;
@@ -263,17 +233,7 @@ void Fn_71003AE530(Obj3AE530* self, u64 a1, u64 a2, u8* a3, u8* a4) {
     u32 t31 = (u32)(t30 & 0x20u);
     u32 t32 = (u32)(t29 | t31);
     self->mUnk313 = (u8)t32;
-    for (;;) {
-        u32 t33 = __atomic_load_n((u32*)((u8*)v12 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t34 = (u32)(t33 + 0x1u);
-        u32 t35 = t33;
-        u32 t36 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v12 + 0x8), &t35, t34, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t36 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     self->mUnk328 = 0x0;
     u32 v32 = (u32)At<u16>(a3, 0x80);
     u32 t37 = (u32)(v32 >> 1);

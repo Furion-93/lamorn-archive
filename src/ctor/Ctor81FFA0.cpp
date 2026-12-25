@@ -50,7 +50,7 @@ u64 Get81FFA0(Obj81FFA0* self, u8* a1, u8* a2, u8* a3, u64 a4, f32 f0) {
                 f32 v11 = At<f32>((void*)v4, 0x44);  // cold
                 f32 t4 = v9 - v7;  // cold
                 f32 v12 = At<f32>((void*)v6, 0x44);  // cold
-                f32 t5 = t3 * t3;  // cold
+                [[gnu::nodebug]] f32 t5 = t3 * t3;  // cold
                 f32 t6 = v12 - v11;  // cold
                 f32 t7 = __builtin_elementwise_fma(t4, t4, t5);  // cold
                 f32 t8 = __builtin_elementwise_fma(t6, t6, t7);  // cold

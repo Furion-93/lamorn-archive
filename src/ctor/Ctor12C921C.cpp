@@ -99,9 +99,9 @@ u64 Init12C921C(Obj12C921C* self, u64 a1) {
                         f32 v17 = At<f32>((void*)r8, 0x88);
                         f32 v18 = At<f32>(loc14, 0x0);
                         f32 v19 = At<f32>(loc14, 0x4);
-                        f32 t4 = v17 * v19;
+                        [[gnu::nodebug]] f32 t4 = v17 * v19;
                         f32 v20 = At<f32>((void*)r8, 0x8C);
-                        f32 t5 = __builtin_elementwise_fma(v18, v16, t4);
+                        [[gnu::nodebug]] f32 t5 = __builtin_elementwise_fma(v18, v16, t4);
                         f32 v21 = At<f32>(loc14, 0x8);
                         f32 t6 = __builtin_elementwise_fma(v21, v20, t5);
                         u64 m1;

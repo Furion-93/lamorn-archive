@@ -879,13 +879,13 @@ void Init2A33A8(Obj2A33A8* self, u8* a1, f32 f0) {
          f64 v88 = G_71013BF2E0;
          v4f t70 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t68, vdupq_n_f32(0), 0), 0), t69, 0);
          v4f t71 = vcombine_f32(vget_low_f32(vmaxq_f32(t70, vreinterpretq_f32_f64(vsetq_lane_f64(v88, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-         v4f t72 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t71)), vdup_n_f32(0));
-         v4f t73 = vcombine_f32(vget_low_f32(vmulq_f32(t72, t72)), vdup_n_f32(0));
-         v4f t74 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t71, t73)), vdup_n_f32(0));
-         v4f t75 = vcombine_f32(vget_low_f32(vmulq_f32(t72, t74)), vdup_n_f32(0));
-         v4f t76 = vcombine_f32(vget_low_f32(vmulq_f32(t75, t75)), vdup_n_f32(0));
-         v4f t77 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t71, t76)), vdup_n_f32(0));
-         v4f t78 = vcombine_f32(vget_low_f32(vmulq_f32(t75, t77)), vdup_n_f32(0));
+         v4f t72 = vcombine_f32(vrsqrte_f32(vget_low_f32(t71)), vdup_n_f32(0));
+         v4f t73 = vcombine_f32(vmul_f32(vget_low_f32(t72), vget_low_f32(t72)), vdup_n_f32(0));
+         v4f t74 = vcombine_f32(vrsqrts_f32(vget_low_f32(t71), vget_low_f32(t73)), vdup_n_f32(0));
+         v4f t75 = vcombine_f32(vmul_f32(vget_low_f32(t72), vget_low_f32(t74)), vdup_n_f32(0));
+         v4f t76 = vcombine_f32(vmul_f32(vget_low_f32(t75), vget_low_f32(t75)), vdup_n_f32(0));
+         v4f t77 = vcombine_f32(vrsqrts_f32(vget_low_f32(t71), vget_low_f32(t76)), vdup_n_f32(0));
+         v4f t78 = vcombine_f32(vmul_f32(vget_low_f32(t75), vget_low_f32(t77)), vdup_n_f32(0));
          f32 t79 = t68 * vgetq_lane_f32(t78, 0);
          m312 = t79;
         }
@@ -1330,7 +1330,9 @@ void Init2A33A8(Obj2A33A8* self, u8* a1, f32 f0) {
         f32 v155 = self->mUnk378;
         f32 t134 = __builtin_elementwise_fma(v154, v154, t133);
         f32 t135 = __builtin_elementwise_fma(v155, v155, t134);
-        f32 t136 = (m599 != 0x0u) ? 256.0f : 4.0f;
+        f32 t136 = 256.0f;
+        if (!((m599 != 0x0u)))  // cold
+            t136 = 4.0f;  // cold
         f32 m647;
         f32 m651;
         if (!(t135 < t136)) {

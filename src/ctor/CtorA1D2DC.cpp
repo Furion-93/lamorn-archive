@@ -41,25 +41,15 @@ u64 Fn_7100A1D2DC(ObjA1D2DC* self, u64 a1) {
         if ((u32)v2 != 0) {
             u64 t1 = (u64)((u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x790u);  // cold
             u64 l0 = m0;  // cold
-            u64 l1 = v1;  // cold
+            u8 (*l1)[0x790] = (u8 (*)[0x790])(v1);  // cold
             u64 l2 = m2;  // cold
-            u64 l3 = t1;  // cold
-            for (;;) {  // cold
-                u64 r1 = Fn_7100A2298C(l2, l1);  // cold
-                u64 t2 = (u64)(l3 - 0x790ull);  // cold
-                if (l3 != 0x790ull) {  // cold
-                    u64 nl0 = r1;  // cold
-                    u64 nl1 = (u64)((u64)l1 + 0x790);  // cold
-                    u64 nl2 = (u64)((u64)l2 + 0x790);  // cold
-                    u64 nl3 = t2;  // cold
-                    l0 = nl0;  // cold
-                    l1 = nl1;  // cold
-                    l2 = nl2;  // cold
-                    l3 = nl3;  // cold
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e1)[0x790] = (u8 (*)[0x790])((u8*)l1 + (t1));  // cold
+            for (; l1 != e1; ++l1) {  // cold
+                u64 r1 = Fn_7100A2298C(l2, ((u64)l1));  // cold
+                u64 nl0 = r1;  // cold
+                u64 nl2 = (u64)((u64)l2 + 0x790);  // cold
+                l0 = nl0;  // cold
+                l2 = nl2;  // cold
             }
             u64 v3 = self->mUnk08;  // cold
             u64 v4 = (u64)(s32)self->mUnk00;  // cold

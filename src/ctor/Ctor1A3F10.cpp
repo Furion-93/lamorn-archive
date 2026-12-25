@@ -73,7 +73,7 @@ Floats4f Fn_71001A3F10(Obj1A3F10* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2, 
                     f32 v8 = At<f32>((void*)v1, 0x4C);
                     f32 v9 = At<f32>((void*)v1, 0x50);
                     f32 t5 = v6 - v7;
-                    f32 t6 = t3 * v9;
+                    [[gnu::nodebug]] f32 t6 = t3 * v9;
                     f32 v10 = At<f32>((void*)v1, 0x54);
                     f32 t7 = __builtin_elementwise_fma(t4, v8, t6);
                     f32 t8 = __builtin_elementwise_fma(t5, v10, t7);
@@ -90,7 +90,7 @@ Floats4f Fn_71001A3F10(Obj1A3F10* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2, 
                         f32 t9 = v3 - v13;
                         f32 t10 = v2 - v12;
                         f32 t11 = v6 - v14;
-                        f32 t12 = t9 * v16;
+                        [[gnu::nodebug]] f32 t12 = t9 * v16;
                         f32 v17 = At<f32>((void*)v11, 0x54);
                         f32 t13 = __builtin_elementwise_fma(t10, v15, t12);
                         f32 t14 = __builtin_elementwise_fma(t11, v17, t13);

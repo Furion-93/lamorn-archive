@@ -64,6 +64,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `equiv.py` | Does a decompiled function that does not match byte for byte behave like the original? |
 | `bufcheck.py` | Drafts that hand a callee a stack buffer smaller than what it uses (split frame buffers; equiv.py cannot see it) |
 | `framecut.py` | Cuts the frame buffer of a draft into its objects where that is proven safe (`--write`); without arguments it proves every cut again |
+| `fpnames.py` | Finds which float values had a name in the original source (built with `-g`, so names change `fmul` registers): marks the others `[[gnu::nodebug]]`, takes products into a variable (`--list <file>`, `--write`) |
 | `objspan.py` | How far a function reaches through its pointer arguments, proven on the original code (used by `framecut.py`) |
 | `equivwrites.py` | Where do the original and the compiled code first write different memory? |
 | `realin.py` | Real inputs for equiv.py |
@@ -89,6 +90,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `lift.py` | Generic fallback of gen_trivial.py: translate a small function instruction by instruction into C++ (registers become variables, branches become gotos), compile it with several return types and keep the first version that matches the original byte for byte |
 | `lift_equal.py` | Keep lifts that do not match byte for byte but behave like the original (status M) |
 | `liftstale.py` | Finds lifted functions that lose part of a call's result |
+| `draftforms.py` | rewrites three artefacts of `gen_ctor.py` drafts (128 bit vector halves, compare-exchange loops, byte-counting loops) where that brings `src/ctor` closer to the original |
 | `liftorder.py` | Finds the statement order (and the place of float parameters) with which a src/lifted function matches; `--counts`: the PGO counts for its block order; `--switch`: compare chains as a `switch`; `--forms`: other ways to write single statements; `--dir ctor --near 12`: another folder of src/, every function that close; `--write` keeps matches only |
 | `lifttrunc.py` | Finds calls in lifted functions that cut a pointer to 32 bits (`--write` corrects them) |
 | `liftframe.py` | Finds accesses in lifted functions that leave their stack object and mean its neighbour (`--write` corrects them) |

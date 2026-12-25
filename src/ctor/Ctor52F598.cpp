@@ -170,17 +170,7 @@ u64 Fn_710052F598(Obj52F598* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a
                                             At<u64>((void*)v9, 0x198) = v17;
                                             u64 v18 = At<u64>(a3, 0x8);
                                             At<u64>((void*)v9, 0x1A0) = v18;
-                                            for (;;) {
-                                                u32 t9 = __atomic_load_n((u32*)((u8*)v18 + 0x8), __ATOMIC_ACQUIRE);
-                                                u32 t10 = (u32)(t9 + 0x1u);
-                                                u32 t11 = t9;
-                                                u32 t12 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v18 + 0x8), &t11, t10, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                if (t12 != 0) {
-                                                    continue;
-                                                } else {
-                                                    break;
-                                                }
-                                            }
+                                            __atomic_add_fetch((u32*)((u8*)v18 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                             m14 = m9;
                                             m15 = m10;
                                             m16 = m11;
@@ -267,8 +257,9 @@ u64 Fn_710052F598(Obj52F598* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a
                 u64 v22 = At<u64>((void*)t19, 0x0);
                 u64 t20 = (u64)((u8*)v22) + 0x1598ull;
                 u32 v23 = (u32)At<u8>((void*)t20, 0x0);
+                u64 rt0 = t19 + 0x8;
                 u64 t21 = (u64)((v23 < t0) ? t18 : t16);
-                u64 t22 = (u64)((v23 < t0) ? (u64)(u64)((u8*)t19 + 0x8) : l22);
+                u64 t22 = (u64)((v23 < t0) ? rt0 : l22);
                 if ((s64)t21 > (s64)0x0ull) {
                     u64 nl22 = t22;
                     u64 nl23 = t21;
@@ -433,17 +424,7 @@ u64 Fn_710052F598(Obj52F598* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a
                                                 At<u64>((void*)v34, 0x198) = v42;
                                                 u64 v43 = At<u64>(a3, 0x8);
                                                 At<u64>((void*)v34, 0x1A0) = v43;
-                                                for (;;) {
-                                                    u32 t35 = __atomic_load_n((u32*)((u8*)v43 + 0x8), __ATOMIC_ACQUIRE);
-                                                    u32 t36 = (u32)(t35 + 0x1u);
-                                                    u32 t37 = t35;
-                                                    u32 t38 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v43 + 0x8), &t37, t36, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                    if (t38 != 0) {
-                                                        continue;
-                                                    } else {
-                                                        break;
-                                                    }
-                                                }
+                                                __atomic_add_fetch((u32*)((u8*)v43 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                                 m82 = m77;
                                                 m83 = m78;
                                                 m84 = m79;

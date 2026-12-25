@@ -126,8 +126,9 @@ void Init46DB6C(Obj46DB6C* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 f3,
         m8 = (u64)(u64)self;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m16 : t1);
+    u32 t2 = (u32)(m16);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8))));  // cold
     u64 m1188;
     if (t2 == 0) {
         m1188 = m8;

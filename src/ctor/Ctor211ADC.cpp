@@ -302,17 +302,7 @@ u64 Fn_7100211ADC(Obj211ADC* self, u8* a1, u8* a2) {
         m51 = m45;
         m50 = m44;
     }
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)m52), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m52), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)m52), 0x1u, __ATOMIC_ACQ_REL);
     u32 v54 = (u32)At<u8>(a2, 0x1C);
     u64 v55 = At<u64>((void*)m48, 0x30);
     u32 t4 = (u32)(v54 & 0xF8u);

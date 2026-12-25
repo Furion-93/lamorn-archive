@@ -90,7 +90,7 @@ Floats4f Fn_710087EBF8(Obj87EBF8* self, u64 a1, u32 a2, u32 a3) {
         At<f32>(loc10, 0x0) = r3;
         At<f32>(loc10, 0x4) = t9;
         f32 v4 = G_71013BEF24;
-        f32 t10 = v3 * v4;
+        [[gnu::nodebug]] f32 t10 = v3 * v4;
         f32 t11 = t10 * 0.5f;
         f32 r5 = Fn_cosf(t11);
         f32 r6 = Fn_sinf(t11);

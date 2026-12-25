@@ -107,7 +107,8 @@ QuatW QuatFromEuler(const EulerAngles& e) {
     f32 hx = x * 0.5f;  // cold
     f32 cx = cosf(hx);  // cold
     f32 sx = sinf(hx);  // cold
-    QuatW qx = {cx, sx, sx * 0.0f, sx * 0.0f};  // cold
+    f32 prod1 = sx * 0.0f;  // cold
+    QuatW qx = {cx, sx, prod1, sx * 0.0f};  // cold
     return QuatMul(zy, qx);  // cold
 }
 

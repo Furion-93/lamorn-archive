@@ -850,9 +850,9 @@ u64 Init871F4C(Obj871F4C* self, u8* a1, u8* a2) {
         u64 r41 = Fn_HandleOwnerData4D3818(v194, m156);
         f32 v195 = At<f32>((void*)r41, 0x0);
         f32 v196 = At<f32>((void*)r41, 0x10);
-        f32 t88 = -(v196 * v192);
+        [[gnu::nodebug]] f32 t88 = -(v196 * v192);
         f32 v197 = At<f32>((void*)r41, 0x20);
-        f32 t89 = __builtin_elementwise_fma(-(v191), v195, t88);
+        [[gnu::nodebug]] f32 t89 = __builtin_elementwise_fma(-(v191), v195, t88);
         f32 t90 = __builtin_elementwise_fma(-(v193), v197, t89);
         f32 m158;
         if (!(t90 < 0.0f)) {
@@ -881,7 +881,7 @@ u64 Init871F4C(Obj871F4C* self, u8* a1, u8* a2) {
         At<u32>((void*)v200, 0x0) = t93;
         f32 t95 = (f32)(u32)t94;
         u64 v204 = self->mUnk08;
-        f32 t96 = t95 * 3.725290298461914e-09f;
+        [[gnu::nodebug]] f32 t96 = t95 * 3.725290298461914e-09f;
         f32 t97 = __builtin_elementwise_fma(t96, t92, v201);
         f32 t98 = m159 * t97;
         f32 t99 = m151 * t97;

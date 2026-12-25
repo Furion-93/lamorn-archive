@@ -1133,7 +1133,7 @@ direkt aus dem Original (`--write src/script/Init_*.cpp`). 89 von 159 sind jetzt
   sucht solche Reihenfolgen.
 - **In der eigenen Quelldatei direkt:** Etwa 20 Funktionen sprechen ein Symbol mit GOT-Platz trotzdem ohne
   Ladung an, vermutlich weil es in ihrer Quelldatei definiert ist. `lift.py` versucht beide Formen (Stil-Bit 16).
-- **Kleine Schreibweisen in gehobenem Code** (`liftorder.py --forms`, 740 Treffer): ein `mov` zu viel vor einem Aufruf
+- **Kleine Schreibweisen in gehobenem Code** (`liftorder.py --forms`, 862 Treffer): ein `mov` zu viel vor einem Aufruf
   ist ein Argument, das der Aufgerufene nicht nimmt; vertauschte Operanden von `add` kommen von Zeiger- statt
   Ganzzahl-Addition; die Reihenfolge der deklarierten Variablen bestimmt die der Schleifenvariablen.
 - **Ausrichtung lokaler Puffer** (25.12.2026): `lift.py` leitet sie aus dem Platz im Stack ab. Zwei Variablen, die beide
@@ -1554,3 +1554,57 @@ Test: `MP4_PGO_ALL=1` (tools/pgo.py) gibt jeder Funktion mit Adresskommentar ein
 (49 035 Einträge). Ergebnis: 18 Funktionen passen neu, 132 passen nicht mehr (vor allem src/unk, util, audio).
 Als Standard taugt der Schalter also nicht; der Trait hat überwiegend andere Ursachen (bei src/lifted meist die
 Schreibweise). Die 18 Gewinner haben stattdessen einzeln `// hot` bekommen.
+
+## Debug-Informationen: das Original wurde mit `-g` gebaut (25.12.2026)
+
+LLVM hat für den Cortex-A57 einen Durchlauf, der Multiplikationen auf gerade und ungerade Register verteilt
+(`aarch64-a57-fp-load-balancing`). Er benennt dafür das Zielregister ganzer `fmul`/`fmadd`-Ketten um. Bei vielen
+Funktionen hatten wir solche Umbenennungen, das Original aber nicht (`fmul s3, s0, s1` gegen `fmul s0, s0, s1`); mit
+`-balance-fp-ops` passten 32 Funktionen neu, 99 passende brachen. Beides kam sogar in derselben Funktion vor.
+
+Der Grund steht nicht im Schalter, sondern im Quelltext: Mit `-g` hinterlässt eine **benannte Variable** im Register
+eine Marke (`DBG_VALUE`). Der Durchlauf hält sie für eine Benutzung ohne Ende der Lebensdauer, bricht die Kette dort ab
+und lässt ihr Register stehen:
+
+| Quelltext | Code mit `-g` |
+|---|---|
+| `return a * b * c;` | `fmul s3, s0, s1` … `fmul s0, s3, s2` |
+| `f32 ab = a * b; return ab * c;` | `fmul s0, s0, s1` … `fmul s0, s0, s2` |
+
+Die Register des Originals zeigen also, **welche Zwischenergebnisse im Quelltext einen Namen hatten**.
+
+- build.py übersetzt seitdem mit `-g` statt `-gline-tables-only`. Außer diesem Durchlauf ändert das an unserem Code
+  nichts: Von rund 2 100 Funktionen mit anderem Code hatte nur eine keine solche Multiplikation.
+- 56 passende Funktionen brachen dabei, weil unser Quelltext dort einen Namen hatte, den das Original nicht hatte.
+  Alle 56 passen wieder, sobald genau diese Variablen `[[gnu::nodebug]]` tragen (keine Debug-Information, sonst
+  derselbe Code). In handgeschriebenem Code ist es schöner, den Ausdruck ohne die Variable zu schreiben, wenn die
+  Reihenfolge der Befehle das erlaubt.
+- `tools/fpnames.py` sucht die Namen: Es markiert überzählige Variablen und zieht Produkte aus längeren Ausdrücken in
+  eine eigene Variable (`prod1`), wo das Original eine hatte.
+  Nur Kommazahlen: Eine Adresse oder Anzahl in einem `f32` verliert ihre unteren Stellen, kann dem Original im Vergleich
+  aber trotzdem näher kommen (42 solche Stellen, Absturz beim Start, #1669). Das Werkzeug lässt deshalb vor jeder
+  Übernahme den Compiler den Typ des Produkts prüfen (`float_product`).
+  Ein Produkt, das addiert oder abgezogen wird, bleibt im Ausdruck, solange die Funktion nicht bytegleich wird
+  (`added`): clang verschmilzt nur innerhalb eines Ausdrucks zu `fmadd`. `b - a * c` rundet einmal,
+  `prod1 = a * c; b - prod1` zweimal. Rund 25 Funktionen im Stand M rechneten dadurch anders als das Original.
+
+## Gespiegeltes `csel`: der seltene Zweig (25.12.2026)
+
+In über 1 300 Funktionen des Originals steht beim Lesen und Schreiben von Zahlen `csel w8, w8, w10, ne`, bei uns stand
+`csel w8, w10, w8, eq`. Beides rechnet dasselbe, kommt aber aus verschiedenem Quelltext: Unseres war ein `?:`, das
+Original ein **seltenes `if`**, das erst im Backend (early-ifcvt) zu einem `csel` wird.
+
+```cpp
+u32 v = value;
+if (mNativeOrder == 0)
+    v = v >> 24 | (v >> 8 & 0xFF00) | (v << 8 & 0xFF0000) | v << 24;  // cold
+```
+
+- Der Tausch muss **im** Block stehen. Vorher berechnet bleibt es ein `?:`.
+- Der Tausch muss **ausgeschrieben** sein, sobald es auf den Zähler ankommt: Ein Block, der nur aus
+  `__builtin_bswap32` besteht, bekommt vom Profil keinen, und clang macht schon früh ein `select` daraus.
+- Bekommt eine Funktion so ihre erste Marke, hat sie ein Profil. Schleifen brauchen dann `// count 100000` in jeder
+  Zeile ihres Rumpfs, sonst ordnet clang sie als selten an.
+- Suche in `std::map` (`find`, `lower_bound`): Die Adresse des rechten Kindes steht vor dem Vergleich als Ganzzahl
+  (`u64 right = (u64)n + 8;`), danach zwei `?:`, erst das Ergebnis, dann der nächste Knoten
+  (src/util/RBTreeFindInt.cpp).

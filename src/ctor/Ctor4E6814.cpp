@@ -1468,14 +1468,14 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                                     m368 = 0.0f;
                                                 } else {
                                                     f32 t160 = t156 * t156;
-                                                    f32 t161 = __builtin_elementwise_fma(t154, t154, t160);
+                                                    [[gnu::nodebug]] f32 t161 = __builtin_elementwise_fma(t154, t154, t160);
                                                     f32 t162 = __builtin_elementwise_fma(t158, t158, t161);
                                                     f32 v117 = At<f32>(G_71013BE960, 0);
-                                                    f32 m350;
-                                                    f32 m352;
-                                                    f32 m353;
-                                                    f32 m354;
-                                                    f32 m355;
+                                                    [[gnu::nodebug]] f32 m350;
+                                                    [[gnu::nodebug]] f32 m352;
+                                                    [[gnu::nodebug]] f32 m353;
+                                                    [[gnu::nodebug]] f32 m354;
+                                                    [[gnu::nodebug]] f32 m355;
                                                     if (!(t162 >= v117)) {
                                                         m350 = t154;
                                                         m352 = v115;
@@ -1485,12 +1485,12 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                                     } else {
                                                         f32 v118 = At<f32>((void*)v78, 0x8);
                                                         f32 v119 = At<f32>((void*)v78, 0x18);
-                                                        f32 t163 = t156 * v119;
+                                                        [[gnu::nodebug]] f32 t163 = t156 * v119;
                                                         f32 v120 = At<f32>((void*)v78, 0x28);
-                                                        f32 t164 = __builtin_elementwise_fma(t154, v118, t163);
-                                                        f32 t165 = __builtin_elementwise_fma(t158, v120, t164);
-                                                        f32 t166 = v118 * t165;
-                                                        f32 t167 = v119 * t165;
+                                                        [[gnu::nodebug]] f32 t164 = __builtin_elementwise_fma(t154, v118, t163);
+                                                        [[gnu::nodebug]] f32 t165 = __builtin_elementwise_fma(t158, v120, t164);
+                                                        [[gnu::nodebug]] f32 t166 = v118 * t165;
+                                                        [[gnu::nodebug]] f32 t167 = v119 * t165;
                                                         f32 t168 = v120 * t165;
                                                         f32 t169 = v111 + t166;
                                                         f32 t170 = v113 + t167;
@@ -1507,13 +1507,13 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                                         u32 t178 = (u32)(0x7F800000u & ~ t176);
                                                         u32 t179 = __builtin_bit_cast(u32, t174);
                                                         u32 t180 = (u32)(t179 & 0x7F800000u);
-                                                        f32 m345;
+                                                        [[gnu::nodebug]] f32 m345;
                                                         if (((t177 != 0x0u) ? t178 != 0x0u : 0) ? t180 == 0x7F800000u : 1) {
                                                             m345 = v115;
                                                         } else {
-                                                            f32 t181 = t173 * t173;
-                                                            f32 t182 = __builtin_elementwise_fma(t172, t172, t181);
-                                                            f32 t183 = __builtin_elementwise_fma(t174, t174, t182);
+                                                            [[gnu::nodebug]] f32 t181 = t173 * t173;
+                                                            [[gnu::nodebug]] f32 t182 = __builtin_elementwise_fma(t172, t172, t181);
+                                                            [[gnu::nodebug]] f32 t183 = __builtin_elementwise_fma(t174, t174, t182);
                                                             if (!(!(t183 >= v117))) {
                                                                 new ((loc30 + 0x0)) Result(Fn_MatrixAngles1F3140(v78));
                                                                 Floats4f r39 = Fn_NormalizedSafe((loc68 + 0x0), (loc30 + 0x10));
@@ -1614,11 +1614,11 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                     At<f32>(loc30, 0x14) = t184;
                                     At<f32>(loc30, 0x18) = t187;
                                     u64 m455;
-                                    f32 m449;
-                                    f32 m450;
-                                    f32 m451;
-                                    f32 m452;
-                                    f32 m453;
+                                    [[gnu::nodebug]] f32 m449;
+                                    [[gnu::nodebug]] f32 m450;
+                                    [[gnu::nodebug]] f32 m451;
+                                    [[gnu::nodebug]] f32 m452;
+                                    [[gnu::nodebug]] f32 m453;
                                     u64 m454;
                                     if ((u32)(0x7F800000u & (u32)~t186) == 0) {
                                         m455 = xj43_1;
@@ -1631,11 +1631,11 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                     } else {
                                         u32 t188 = __builtin_bit_cast(u32, t184);
                                         u64 m444;
-                                        f32 m438;
-                                        f32 m439;
-                                        f32 m440;
-                                        f32 m441;
-                                        f32 m442;
+                                        [[gnu::nodebug]] f32 m438;
+                                        [[gnu::nodebug]] f32 m439;
+                                        [[gnu::nodebug]] f32 m440;
+                                        [[gnu::nodebug]] f32 m441;
+                                        [[gnu::nodebug]] f32 m442;
                                         u64 m443;
                                         if ((u32)(0x7F800000u & (u32)~t188) == 0) {
                                             m444 = xj43_1;
@@ -1649,11 +1649,11 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                             u32 t189 = __builtin_bit_cast(u32, t187);
                                             u32 t190 = (u32)(t189 & 0x7F800000u);
                                             u64 m433;
-                                            f32 m427;
-                                            f32 m428;
-                                            f32 m429;
-                                            f32 m430;
-                                            f32 m431;
+                                            [[gnu::nodebug]] f32 m427;
+                                            [[gnu::nodebug]] f32 m428;
+                                            [[gnu::nodebug]] f32 m429;
+                                            [[gnu::nodebug]] f32 m430;
+                                            [[gnu::nodebug]] f32 m431;
                                             u64 m432;
                                             if (t190 == 0x7F800000u) {
                                                 m433 = xj43_1;
@@ -1664,16 +1664,16 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                                 m431 = m303;
                                                 m432 = xj43_0;
                                             } else {
-                                                f32 t191 = t184 * t184;
-                                                f32 t192 = __builtin_elementwise_fma(t185, t185, t191);
+                                                [[gnu::nodebug]] f32 t191 = t184 * t184;
+                                                [[gnu::nodebug]] f32 t192 = __builtin_elementwise_fma(t185, t185, t191);
                                                 f32 v129 = At<f32>(G_71013BE960, 0);
-                                                f32 t193 = __builtin_elementwise_fma(t187, t187, t192);
+                                                [[gnu::nodebug]] f32 t193 = __builtin_elementwise_fma(t187, t187, t192);
                                                 u64 m422;
-                                                f32 m416;
-                                                f32 m417;
-                                                f32 m418;
-                                                f32 m419;
-                                                f32 m420;
+                                                [[gnu::nodebug]] f32 m416;
+                                                [[gnu::nodebug]] f32 m417;
+                                                [[gnu::nodebug]] f32 m418;
+                                                [[gnu::nodebug]] f32 m419;
+                                                [[gnu::nodebug]] f32 m420;
                                                 u64 m421;
                                                 if (!(t193 >= v129)) {
                                                     m422 = xj43_1;
@@ -1753,8 +1753,8 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                     f32 t194 = __builtin_fabsf(v135 - v134);
                                     f32 t195 = (v135 < v134) ? -1.0f : 1.0f;
                                     f32 v136 = At<f32>(G_71013BED30, 0);
-                                    f32 m459;
-                                    f32 m460;
+                                    [[gnu::nodebug]] f32 m459;
+                                    [[gnu::nodebug]] f32 m460;
                                     if (t194 > v136) {
                                         f32 t196 = -(t195);
                                         f32 v137 = At<f32>(G_71013BE478, 0);
@@ -1765,34 +1765,34 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                         m459 = t195;
                                         m460 = t194;
                                     }
-                                    f32 t198 = m459 * m460;
+                                    [[gnu::nodebug]] f32 t198 = m459 * m460;
                                     f32 v138 = At<f32>(G_71013BEE04, 0);
                                     f32 v139 = At<f32>(G_71013BE4D4, 0);
                                     f32 v140 = At<f32>(loc30, 0x34);
-                                    f32 t199 = r49.f0 * t198;
+                                    [[gnu::nodebug]] f32 t199 = r49.f0 * t198;
                                     f32 t200 = v134 + t199;
                                     f32 v141 = At<f32>(loc30, 0x20);
-                                    f32 t201 = t200 * v138;
-                                    f32 t202 = v141 * v139;
+                                    [[gnu::nodebug]] f32 t201 = t200 * v138;
+                                    [[gnu::nodebug]] f32 t202 = v141 * v139;
                                     f32 v142 = At<f32>(loc30, 0x28);
                                     f32 v143 = At<f32>(loc30, 0x2C);
-                                    f32 t203 = v143 * v139;
+                                    [[gnu::nodebug]] f32 t203 = v143 * v139;
                                     f32 t204 = __builtin_bit_cast(f32, (u32)(t201 != t201 ? 0 : t201 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t201 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t201));
                                     f32 t205 = t202 - t203;
-                                    f32 t206 = __builtin_elementwise_fma(t205, r49.f0, t203);
+                                    [[gnu::nodebug]] f32 t206 = __builtin_elementwise_fma(t205, r49.f0, t203);
                                     f32 t207 = (f32)__builtin_bit_cast(s32, t204);
                                     f32 v144 = At<f32>(G_71013BE478, 0);
                                     f32 v145 = At<f32>(G_71013BEF24, 0);
-                                    f32 t208 = __builtin_elementwise_fma(-(t207), v144, t200);
+                                    [[gnu::nodebug]] f32 t208 = __builtin_elementwise_fma(-(t207), v144, t200);
                                     f32 t209 = t208 + v144;
                                     f32 t210 = (t208 < 0.0f) ? t209 : t208;
-                                    f32 t211 = t206 * v145;
-                                    f32 t212 = v140 * v139;
+                                    [[gnu::nodebug]] f32 t211 = t206 * v145;
+                                    [[gnu::nodebug]] f32 t212 = v140 * v139;
                                     At<f32>(loc68, 0x84) = t211;
-                                    f32 t213 = v142 * v139;
+                                    [[gnu::nodebug]] f32 t213 = v142 * v139;
                                     f32 t214 = t213 - t212;
-                                    f32 t215 = __builtin_elementwise_fma(t214, r49.f0, t212);
-                                    f32 t216 = t215 * v145;
+                                    [[gnu::nodebug]] f32 t215 = __builtin_elementwise_fma(t214, r49.f0, t212);
+                                    [[gnu::nodebug]] f32 t216 = t215 * v145;
                                     At<f32>(loc68, 0x80) = t216;
                                     Floats4f r52 = Fn_QuatFromAxisAngle(G_71013BFD50, (loc68 + 0x80));
                                     At<f32>(loc68, 0x30) = r52.f0;
@@ -1802,10 +1802,10 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                     Floats4f r53 = Fn_QuatFromAxisAngle((G_71013BFA88 + 0x18), (loc68 + 0x84));
                                     At<f32>(loc68, 0x0) = r53.f0;
                                     At<f32>(loc68, 0x4) = r53.f1;
-                                    f32 t217 = t210 * v139;
+                                    [[gnu::nodebug]] f32 t217 = t210 * v139;
                                     At<f32>(loc68, 0x8) = r53.f2;
                                     At<f32>(loc68, 0xC) = r53.f3;
-                                    f32 t218 = t217 * v145;
+                                    [[gnu::nodebug]] f32 t218 = t217 * v145;
                                     At<f32>(loc30, 0x0) = t218;
                                     Floats4f r54 = Fn_QuatFromAxisAngle(G_71013BFA88, (loc30 + 0x0));
                                     At<f32>(loc30, 0x10) = r54.f0;
@@ -1892,9 +1892,9 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                                     u32 v152 = (u32)At<u8>((void*)m309, 0x350);
                                     At<u8>(loc68, 0x3C) = (u8)v152;
                                     u64 m469;
-                                    f32 m465;
-                                    f32 m466;
-                                    f32 m467;
+                                    [[gnu::nodebug]] f32 m465;
+                                    [[gnu::nodebug]] f32 m466;
+                                    [[gnu::nodebug]] f32 m467;
                                     u64 m468;
                                     if (v152 == 0) {
                                         goto tail13;
@@ -1999,15 +1999,15 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                     tail15:;
                     f32 v158 = At<f32>((void*)v1, 0x394);
                     u32 v159 = self->mUnkE0;
-                    f32 m578;
-                    f32 m579;
+                    [[gnu::nodebug]] f32 m578;
+                    [[gnu::nodebug]] f32 m579;
                     u64 m592;
                     u64 m594;
                     u64 m595;
-                    f32 m586;
-                    f32 m587;
-                    f32 m588;
-                    f32 m589;
+                    [[gnu::nodebug]] f32 m586;
+                    [[gnu::nodebug]] f32 m587;
+                    [[gnu::nodebug]] f32 m588;
+                    [[gnu::nodebug]] f32 m589;
                     u64 m591;
                     if (!(v159 != 0x1u)) {
                         f32 v161 = self->mUnk164;
@@ -2038,7 +2038,7 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                         u64 xj68_0 = JUNK_X(0);
                         u64 xj68_1 = JUNK_X(1);
                         f32 t223 = 1.0f - r68;
-                        f32 t224 = __builtin_elementwise_fma(t222, t223, v158);
+                        [[gnu::nodebug]] f32 t224 = __builtin_elementwise_fma(t222, t223, v158);
                         m579 = t224;
                         m592 = xj68_1;
                         m594 = 0x0;
@@ -2051,11 +2051,11 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                     }
                     tail17:;
                     f32 v162 = At<f32>(G_71013BEE04, 0);
-                    f32 t225 = m579 * v162;
+                    [[gnu::nodebug]] f32 t225 = m579 * v162;
                     f32 v163 = At<f32>(G_71013BE478, 0);
                     f32 t226 = __builtin_bit_cast(f32, (u32)(t225 != t225 ? 0 : t225 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t225 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t225));
                     f32 t227 = (f32)__builtin_bit_cast(s32, t226);
-                    f32 t228 = __builtin_elementwise_fma(-(t227), v163, m579);
+                    [[gnu::nodebug]] f32 t228 = __builtin_elementwise_fma(-(t227), v163, m579);
                     f32 t229 = t228 + v163;
                     f32 t230 = (t228 < 0.0f) ? t229 : t228;
                     At<f32>(a3, 0x78) = t230;
@@ -2065,19 +2065,19 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                     u64 m638;
                     u64 m640;
                     u64 m641;
-                    f32 m625;
-                    f32 m626;
-                    f32 m632;
-                    f32 m633;
-                    f32 m634;
-                    f32 m635;
+                    [[gnu::nodebug]] f32 m625;
+                    [[gnu::nodebug]] f32 m626;
+                    [[gnu::nodebug]] f32 m632;
+                    [[gnu::nodebug]] f32 m633;
+                    [[gnu::nodebug]] f32 m634;
+                    [[gnu::nodebug]] f32 m635;
                     u64 m637;
                     u64 m735;
-                    f32 m723;
-                    f32 m724;
+                    [[gnu::nodebug]] f32 m723;
+                    [[gnu::nodebug]] f32 m724;
                     u64 m614;
-                    f32 m602;
-                    f32 m603;
+                    [[gnu::nodebug]] f32 m602;
+                    [[gnu::nodebug]] f32 m603;
                     if (v165 == 0x8u) {
                         u64 v166 = self->mUnk68;
                         u64 v167 = At<u64>((void*)v166, 0x0);
@@ -2164,13 +2164,13 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                         u32 t232 = (u32)(v176 - 0x7u);
                         u64 m683;
                         u64 m712;
-                        f32 m671;
-                        f32 m700;
-                        f32 m672;
-                        f32 m701;
+                        [[gnu::nodebug]] f32 m671;
+                        [[gnu::nodebug]] f32 m700;
+                        [[gnu::nodebug]] f32 m672;
+                        [[gnu::nodebug]] f32 m701;
                         u64 m660;
-                        f32 m648;
-                        f32 m649;
+                        [[gnu::nodebug]] f32 m648;
+                        [[gnu::nodebug]] f32 m649;
                         if (t232 < 0x2u) {
                             u64 v177 = self->mUnkD0;
                             u64 v178 = At<u64>((void*)v177, 0x0);
@@ -2225,9 +2225,9 @@ void Init4E6814(Obj4E6814* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
                         tail22:;
                         {
                             u32 v187 = self->mUnkE0;
-                            f32 m694;
-                            f32 m697;
-                            f32 m695;
+                            [[gnu::nodebug]] f32 m694;
+                            [[gnu::nodebug]] f32 m697;
+                            [[gnu::nodebug]] f32 m695;
                             f32 m698;
                             if (v187 == 0) {
                                 m694 = m671;

@@ -39,12 +39,12 @@ f32 InitE97894(ObjE97894* self, u64 a1, u8* a2, u8* a3, f32 f0) {
     f32 v1 = At<f32>(a2, 0x2E0);
     f32 v2 = At<f32>(a2, 0x2F0);
     f32 v3 = At<f32>(a2, 0x300);
-    v4f t3 = vcombine_f32(vget_low_f32(vrecpeq_f32(t2)), vdup_n_f32(0));
-    v4f t4 = vcombine_f32(vget_low_f32(vrecpsq_f32(t3, t2)), vdup_n_f32(0));
-    v4f t5 = vcombine_f32(vget_low_f32(vmulq_f32(t3, t4)), vdup_n_f32(0));
+    v4f t3 = vcombine_f32(vrecpe_f32(vget_low_f32(t2)), vdup_n_f32(0));
+    v4f t4 = vcombine_f32(vrecps_f32(vget_low_f32(t3), vget_low_f32(t2)), vdup_n_f32(0));
+    v4f t5 = vcombine_f32(vmul_f32(vget_low_f32(t3), vget_low_f32(t4)), vdup_n_f32(0));
     f32 v4 = At<f32>(a2, 0x390);
-    v4f t6 = vcombine_f32(vget_low_f32(vrecpsq_f32(t5, t2)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vget_low_f32(vmulq_f32(t5, t6)), vdup_n_f32(0));
+    v4f t6 = vcombine_f32(vrecps_f32(vget_low_f32(t5), vget_low_f32(t2)), vdup_n_f32(0));
+    v4f t7 = vcombine_f32(vmul_f32(vget_low_f32(t5), vget_low_f32(t6)), vdup_n_f32(0));
     f32 v5 = At<f32>(a2, 0x380);
     f32 t8 = v5 - v2;
     At<u64>(loc0, 0x0) = vgetq_lane_u64(vreinterpretq_u64_f32(t7), 0);

@@ -45,17 +45,7 @@ void Init66D044(Obj66D044* self, u64 a1) {
                 At<u64>((void*)l1, 0x48) = v5;  // cold
                 u64 v6 = At<u64>((void*)l0, 0x50);  // cold
                 At<u64>((void*)l1, 0x50) = v6;  // cold
-                for (;;) {  // cold
-                    u32 t2 = __atomic_load_n((u32*)((u8*)v6 + 0x8), __ATOMIC_ACQUIRE);  // cold
-                    u32 t3 = (u32)(t2 + 0x1u);  // cold
-                    u32 t4 = t2;  // cold
-                    u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v6 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // cold
-                    if (t5 != 0) {  // cold
-                        continue;  // cold
-                    } else {  // cold
-                        break;  // cold
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v6 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
                 u64 v7 = At<u64>((void*)l0, 0x58);  // cold
                 u64 v8 = At<u64>((void*)l0, 0x5D);  // cold
                 At<u64>((void*)l1, 0x5D) = v8;  // cold
@@ -77,20 +67,10 @@ void Init66D044(Obj66D044* self, u64 a1) {
                 m12 = v9;  // cold
             } else {  // cold
                 u64 t6 = (u64)((u64)(s64)(s32)(u32)v10 * (u64)(s64)(s32)0x68u);  // cold
-                u64 l3 = v9;  // cold
-                u64 l4 = t6;  // cold
-                for (;;) {  // cold
-                    Fn_710066D1B0(l3);  // cold
-                    u64 t7 = (u64)(l4 - 0x68ull);  // cold
-                    if (l4 != 0x68ull) {  // cold
-                        u64 nl3 = (u64)(u64)(u8*)l3 + 0x68;  // cold
-                        u64 nl4 = t7;  // cold
-                        l3 = nl3;  // cold
-                        l4 = nl4;  // cold
-                        continue;  // cold
-                    } else {  // cold
-                        break;  // cold
-                    }
+                u8 (*l3)[0x68] = (u8 (*)[0x68])(v9);  // cold
+                u8 (*e3)[0x68] = (u8 (*)[0x68])((u8*)l3 + (t6));  // cold
+                for (; l3 != e3; ++l3) {  // cold
+                    Fn_710066D1B0(((u64)l3));  // cold
                 }
                 u64 v11 = self->mUnk08;  // cold
                 m12 = v11;  // cold

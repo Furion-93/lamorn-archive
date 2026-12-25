@@ -36,7 +36,7 @@ struct Projector193FDC {
     }
     f32 rx = x * m->m[0][0] + y * m->m[0][1] + z * m->m[0][2] + m->m[0][3];
     f32 ry = x * m->m[1][0] + y * m->m[1][1] + z * m->m[1][2] + m->m[1][3];
-    f32 t = x * m->m[2][0] + y * m->m[2][1];
+    [[gnu::nodebug]] f32 t = x * m->m[2][0] + y * m->m[2][1];
     f32 rz = t + z * m->m[2][2] + m->m[2][3];
     f32 inv = 1.0f / __builtin_fabsf(w);
     r.y = inv * ry;

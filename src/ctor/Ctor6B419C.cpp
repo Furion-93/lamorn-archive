@@ -86,8 +86,8 @@ u64 Fn_71006B419C(Obj6B419C* self, u64 a1, u8* a2) {
                             f32 t5 = v16 - v17;
                             f32 v19 = At<f32>((void*)v5, 0x220);
                             f32 t6 = v18 - v19;
-                            f32 t7 = t5 * t5;
-                            f32 t8 = __builtin_elementwise_fma(t4, t4, t7);
+                            [[gnu::nodebug]] f32 t7 = t5 * t5;
+                            [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(t4, t4, t7);
                             f32 v20 = G_71013BEBF0;
                             f32 t9 = __builtin_elementwise_fma(t6, t6, t8);
                             if (t9 > v20) {

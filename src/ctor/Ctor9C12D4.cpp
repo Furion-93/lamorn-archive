@@ -102,8 +102,8 @@ void Init9C12D4(Obj9C12D4* self, u8* a1, u64 a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m9;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // warm 2
-                m9 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }
@@ -284,8 +284,8 @@ void Init9C12D4(Obj9C12D4* self, u8* a1, u64 a2) {
                         }
                         u32 m53;
                         if (m52 == 0) {
-                            u32 t10 = (u32)__builtin_bswap32(m51);  // warm 15
-                            m53 = t10;  // warm 15
+                            u32 t10 = (u32)((u32)(m51) >> 24 | ((u32)(m51) >> 8 & 0xFF00) | ((u32)(m51) << 8 & 0xFF0000) | (u32)(m51) << 24);  // cold
+                            m53 = t10;  // cold
                         } else {
                             m53 = m51;
                         }

@@ -74,17 +74,7 @@ void Fn_7100DD3810(ObjDD3810* self) {
         }
         self->mUnk70 = 0x0;
         At<void*>(self, 0x78) = G_7101825338;
-        for (;;) {
-            u32 t4 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t5 = (u32)(t4 + 0x1u);
-            u32 t6 = t4;
-            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t7 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     }
     u64 v13 = self->mUnk20;
     u64 m29;

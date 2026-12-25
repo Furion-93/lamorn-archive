@@ -52,9 +52,9 @@ Ret1338AF4 Fn_7101338AF4(Obj1338AF4* self, u64 a1, u8* a2) {
             f32 v8 = At<f32>((void*)v3, 0x44);
             f32 t1 = v4 - v6;
             f32 v9 = At<f32>((void*)v2, 0x44);
-            f32 t2 = t0 * t0;
+            [[gnu::nodebug]] f32 t2 = t0 * t0;
             f32 t3 = v9 - v8;
-            f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
+            [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
             f32 t5 = __builtin_elementwise_fma(t3, t3, t4);
             u32 t6 = (u32)((!(t5 <= 6.25f)) ? 0x2u : 0x0u + 1);
             m4 = t6;

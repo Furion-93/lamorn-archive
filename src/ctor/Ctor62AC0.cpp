@@ -433,7 +433,7 @@ f32 Fn_7100062AC0(Obj62AC0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2
                                     f32 t24 = t21 * v47;
                                     At<f32>((void*)v38, 0x9C) = t23;
                                     At<f32>((void*)v38, 0xA0) = t22;
-                                    f32 t25 = v43 * v48;
+                                    [[gnu::nodebug]] f32 t25 = v43 * v48;
                                     At<f32>((void*)v38, 0xA4) = t24;
                                     At<f32>((void*)v38, 0xA8) = t25;
                                     m148 = v43;

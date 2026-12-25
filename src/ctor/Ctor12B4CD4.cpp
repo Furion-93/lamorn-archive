@@ -130,8 +130,8 @@ u32 Init12B4CD4(Obj12B4CD4* self, u8* a1, u8* a2, u64 a3) {
         f32 t17 = v25 * r2.f1;  // cold
         f32 t18 = __builtin_elementwise_fma(v24, r2.f0, t17);  // cold
         f32 t19 = v25 * v25;  // cold
-        f32 t20 = __builtin_elementwise_fma(v24, v24, t19);  // cold
-        f32 t21 = __builtin_elementwise_fma(v26, r2.f2, t18);  // cold
+        [[gnu::nodebug]] f32 t20 = __builtin_elementwise_fma(v24, v24, t19);  // cold
+        [[gnu::nodebug]] f32 t21 = __builtin_elementwise_fma(v26, r2.f2, t18);  // cold
         f32 t22 = __builtin_elementwise_fma(v26, v26, t20);  // cold
         u32 m25;  // cold
         f32 m20;  // cold
@@ -145,10 +145,10 @@ u32 Init12B4CD4(Obj12B4CD4* self, u8* a1, u8* a2, u64 a3) {
             u64 v31 = At<u64>((void*)m19, 0x8);  // cold
             u64 t24 = (u64)((t23 == 0x2u) ? 0x4Cull : 0x44ull);  // cold
             u64 t25 = (u64)((t23 == 0x2u) ? 0x48ull : 0x40ull);  // cold
-            f32 t26 = v29 * v29;  // cold
+            [[gnu::nodebug]] f32 t26 = v29 * v29;  // cold
             u64 t27 = (u64)(v31 + t25);  // cold
             u64 t28 = (u64)(v31 + t24);  // cold
-            f32 t29 = __builtin_elementwise_fma(v28, v28, t26);  // cold
+            [[gnu::nodebug]] f32 t29 = __builtin_elementwise_fma(v28, v28, t26);  // cold
             f32 t30 = __builtin_elementwise_fma(v30, v30, t29);  // cold
             u64 t31 = (u64)((t22 >= t30) ? t27 : t28);  // cold
             f32 v32 = At<f32>((void*)t31, 0x0);  // cold
@@ -183,7 +183,7 @@ u32 Init12B4CD4(Obj12B4CD4* self, u8* a1, u8* a2, u64 a3) {
         u64 v36 = At<u64>((void*)m19, 0x8);
         u64 t39 = (u64)((t38 == 0x2u) ? 0x4Cull : 0x44ull);
         u64 t40 = (u64)((t38 == 0x2u) ? 0x48ull : 0x40ull);
-        f32 t41 = v34 * v34;
+        [[gnu::nodebug]] f32 t41 = v34 * v34;
         u64 t42 = (u64)(v36 + t40);
         u64 t43 = (u64)(v36 + t39);
         f32 t44 = __builtin_elementwise_fma(v33, v33, t41);

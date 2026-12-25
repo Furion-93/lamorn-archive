@@ -134,7 +134,8 @@ V3_0EA2A4 LinkedEndPoint0EA2A4(Self0EA2A4* self, World0EA2A4* world, bool flip) 
                         f32 w = t->mRot[0], x = t->mRot[1], y = t->mRot[2], z = t->mRot[3];
                         f32 x2 = x + x, y2 = y + y, z2 = z + z;
                         f32 xx = x * x2, yy = y * y2, zz = z * z2, xy = x2 * y, xz = x2 * z, yz = y2 * z;
-                        f32 wx = w * x2, wy = w * y2, wz = w * z2;
+                        f32 prod1 = w * z2;
+                        f32 wx = w * x2, wy = w * y2, wz = prod1;
                         f32 m00 = 1.0f - yy - zz, m10 = xy + wz, m20 = xz - wy;
                         f32 m01 = xy - wz, m11 = 1.0f - xx - zz, m21 = wx + yz;
                         f32 m02 = xz + wy, m12 = yz - wx, m22 = 1.0f - xx - yy;

@@ -69,17 +69,7 @@ u64 InitD59090(ObjD59090* self, u8* a1) {
                 At<u64>((void*)v2, 0x8) = v10;
                 At<u64>((void*)t2, 0x0) = 0x0;
                 At<u64>((void*)t2, 0x8) = v11;
-                for (;;) {
-                    u32 t7 = __atomic_load_n((u32*)((u8*)v11 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t8 = (u32)(t7 + 0x1u);
-                    u32 t9 = t7;
-                    u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v11 + 0x8), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t10 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v11 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v12 = self->mUnk08;
                 u64 v13 = (u64)(s32)self->mUnk00;
                 m10 = v12;

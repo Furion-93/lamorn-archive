@@ -33,7 +33,8 @@ bool NextShuffledBool(f32 p, bool* history, u32* seed) {
     else
         index = 0;  // cold
     *seed = *seed * 0x41C64E6D + 0x3039;
-    bool value = (f32)(*seed & 0xFFFFFFF) * (1.0f / 268435456.0f) <= p;
+    f32 prod1 = (f32)(*seed & 0xFFFFFFF) * (1.0f / 268435456.0f);
+    bool value = prod1 <= p;
     history[19] = value;
 
     s32 changes = 0;

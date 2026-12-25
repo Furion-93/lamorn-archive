@@ -62,26 +62,16 @@ u64 Init6A1884(Obj6A1884* self, u8* a1) {
                 u64 v6 = At<u64>(a1, 0x18);  // warm 2
                 u64 t1 = (u64)(s32)m2;  // warm 2
                 u64 l0 = m0;  // warm 2
-                u64 l1 = t1;  // warm 2
-                u64 l2 = v6;  // warm 2
-                for (;;) {  // warm 2
+                u8 (*l2)[0x10] = (u8 (*)[0x10])(v6);  // warm 2
+                u8 (*e2)[0x10] = l2 + (t1);  // warm 2
+                for (; l2 != e2; ++l2) {  // warm 2
                     u64 v7 = At<u64>((void*)l2, 0x0);  // warm 2
                     At<u64>((void*)l0, 0x0) = v7;  // warm 2
                     u64 v8 = At<u64>((void*)l2, 0x8);  // warm 2
                     At<u64>((void*)l0, 0x8) = v8;  // warm 2
                     __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // warm 2
-                    u64 t6 = (u64)(l1 - 0x1ull);  // warm 2
-                    if (l1 != 0x1ull) {  // warm 2
-                        u64 nl0 = (u64)((u64)l0 + 0x10);  // warm 2
-                        u64 nl1 = t6;  // warm 2
-                        u64 nl2 = (u64)((u64)l2 + 0x10);  // warm 2
-                        l0 = nl0;  // warm 2
-                        l1 = nl1;  // warm 2
-                        l2 = nl2;  // warm 2
-                        continue;
-                    } else {
-                        break;
-                    }
+                    u64 nl0 = (u64)((u64)l0 + 0x10);  // warm 2
+                    l0 = nl0;  // warm 2
                 }
             }
         }
@@ -103,26 +93,16 @@ u64 Init6A1884(Obj6A1884* self, u8* a1) {
             u64 v10 = At<u64>(a1, 0x18);
             u64 t8 = (u64)(s32)m16;
             u64 l3 = m14;
-            u64 l4 = t8;
-            u64 l5 = v10;
-            for (;;) {
+            u8 (*l5)[0x10] = (u8 (*)[0x10])(v10);
+            u8 (*e5)[0x10] = l5 + (t8);
+            for (; l5 != e5; ++l5) {
                 u64 v11 = At<u64>((void*)l5, 0x0);
                 At<u64>((void*)l3, 0x0) = v11;
                 u64 v12 = At<u64>((void*)l5, 0x8);
                 At<u64>((void*)l3, 0x8) = v12;
                 __atomic_add_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-                u64 t13 = (u64)(l4 - 0x1ull);
-                if (l4 != 0x1ull) {
-                    u64 nl3 = (u64)((u64)l3 + 0x10);
-                    u64 nl4 = t13;
-                    u64 nl5 = (u64)((u64)l5 + 0x10);
-                    l3 = nl3;
-                    l4 = nl4;
-                    l5 = nl5;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl3 = (u64)((u64)l3 + 0x10);
+                l3 = nl3;
             }
         }
     }

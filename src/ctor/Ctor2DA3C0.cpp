@@ -105,7 +105,7 @@ Floats3f Init2DA3C0(Obj2DA3C0* self, u8* a1) {
                 f32 t14 = (f32)t7;
                 f32 t15 = t9 - t10;
                 f32 t16 = t13 - t14;
-                v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t12)), vdup_n_f32(0));
+                v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t12)), vdup_n_f32(0));
                 f32 t18 = t15 * vgetq_lane_f32(t17, 0);
                 f32 t19 = t11 * vgetq_lane_f32(t17, 0);
                 At<f32>(loc0, 0x0) = t18;

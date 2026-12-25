@@ -98,7 +98,7 @@ u32 Init6CE338(Obj6CE338* self, u8* a1, u8* a2, u8* a3) {
             f32 t6 = v13 - r6.f1;
             f32 t7 = v12 - r6.f0;
             f32 v14 = At<f32>((void*)v11, 0x44);
-            f32 t8 = t6 * t6;
+            [[gnu::nodebug]] f32 t8 = t6 * t6;
             f32 t9 = v14 - r6.f2;
             f32 t10 = __builtin_elementwise_fma(t7, t7, t8);
             f32 t11 = __builtin_elementwise_fma(t9, t9, t10);

@@ -85,8 +85,8 @@ u64 InitC8C210(ObjC8C210* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, 
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // warm 3
-                m9 = t4;  // warm 3
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }
@@ -155,8 +155,8 @@ u64 InitC8C210(ObjC8C210* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, 
                 u32 v27 = At<u32>((void*)m17, 0x0);
                 u32 m19;
                 if (m18 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(v27);  // warm 7
-                    m19 = t8;  // warm 7
+                    u32 t8 = (u32)((u32)(v27) >> 24 | ((u32)(v27) >> 8 & 0xFF00) | ((u32)(v27) << 8 & 0xFF0000) | (u32)(v27) << 24);  // cold
+                    m19 = t8;  // cold
                 } else {
                     m19 = v27;
                 }

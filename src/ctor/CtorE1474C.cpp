@@ -175,7 +175,7 @@ u32 InitE1474C(ObjE1474C* self, u8* a1, u64 a2, u8* a3) {
     f32 t64 = m5 * v35;
     f32 t65 = m2 * v35;
     f32 t66 = m0 * v35;
-    f32 t67 = m6 * t64;
+    [[gnu::nodebug]] f32 t67 = m6 * t64;
     f32 t68 = m8 * v35;
     f32 t69 = __builtin_fabsf(m2);
     f32 t70 = __builtin_elementwise_fma(m5, v36, t67);

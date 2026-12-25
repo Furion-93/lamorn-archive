@@ -110,7 +110,7 @@ Floats3f Fn_7100A112B0(ObjA112B0* self, u8* a1, f32 f0) {
                 f32 r3 = Fn_7100686CB0();
                 v4f t15 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
                 v4f t16 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(r3, vdupq_n_f32(0), 0), 0), t15, 0);
-                v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t16)), vdup_n_f32(0));
+                v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t16)), vdup_n_f32(0));
                 f32 t18 = t13 * vgetq_lane_f32(t17, 0);
                 f32 t19 = t10 * vgetq_lane_f32(t17, 0);
                 f32 t20 = t14 * vgetq_lane_f32(t17, 0);

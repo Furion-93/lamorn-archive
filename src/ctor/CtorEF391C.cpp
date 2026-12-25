@@ -63,7 +63,7 @@ u32 Fn_7100EF391C(ObjEF391C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
             f32 v10 = At<f32>(a2, 0x8);
             f32 t6 = v8 - r0.f0;
             f32 t7 = v10 - r0.f2;
-            f32 t8 = t5 * t5;
+            [[gnu::nodebug]] f32 t8 = t5 * t5;
             f32 t9 = __builtin_elementwise_fma(t6, t6, t8);
             f32 t10 = __builtin_elementwise_fma(t7, t7, t9);
             if (t10 <= t0) {
@@ -185,7 +185,7 @@ u32 Fn_7100EF391C(ObjEF391C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                 f32 v28 = At<f32>((void*)m24, 0x8);
                 f32 t20 = v26 - r2.f0;
                 f32 t21 = v28 - r2.f2;
-                f32 t22 = t19 * t19;
+                [[gnu::nodebug]] f32 t22 = t19 * t19;
                 f32 t23 = __builtin_elementwise_fma(t20, t20, t22);
                 f32 t24 = __builtin_elementwise_fma(t21, t21, t23);
                 if (t24 <= t0) {

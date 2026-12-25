@@ -415,7 +415,8 @@ u64 Fn_7100EF77A0(ObjEF77A0* self, u64 a1, u8* a2, u64 a3, u8* a4, u64 a5) {
             u64 v72 = (u64)(s32)At<u32>((void*)t77, 0x4);
             At<u32>(frame, 0x50) = (u32)v72;
             if (!((u32)v72 == 0)) {
-                u64 t78 = (u64)(m55 + t76 * 0xD8ull);
+                u64 prod1 = t76 * 0xD8ull;
+                u64 t78 = (u64)(m55 + prod1);
                 u64 t79 = (u64)(t78 + 0x8ull);
                 u64 l11 = t79;
                 u64 l12 = (u64)(u64)(frame + 0x54);
@@ -439,11 +440,13 @@ u64 Fn_7100EF77A0(ObjEF77A0* self, u64 a1, u8* a2, u64 a3, u8* a4, u64 a5) {
                     }
                 }
             }
-            u64 t81 = (u64)(m55 + t76 * 0xD8ull);
+            u64 prod2 = t76 * 0xD8ull;
+            u64 t81 = (u64)(m55 + prod2);
             u64 v75 = (u64)(s32)At<u32>((void*)t81, 0x68);
             At<u32>(frame, 0xB4) = (u32)v75;
             if (!((u32)v75 == 0)) {
-                u64 t82 = (u64)(m55 + t76 * 0xD8ull);
+                u64 prod3 = t76 * 0xD8ull;
+                u64 t82 = (u64)(m55 + prod3);
                 u64 t83 = (u64)(t82 + 0x6Cull);
                 u64 l14 = t83;
                 u64 l15 = (u64)(u64)(frame + 0xB8);

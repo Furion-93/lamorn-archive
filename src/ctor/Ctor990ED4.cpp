@@ -64,7 +64,7 @@ u32 Init990ED4(Obj990ED4* self, u8* a1, u64 a2, u64 a3, u8* a4) {
             f32 v13 = At<f32>((void*)v11, 0x144);
             f32 t3 = v13 * v12;
             f32 v14 = G_71013BE478;
-            f32 t4 = t3 * v14;
+            [[gnu::nodebug]] f32 t4 = t3 * v14;
             u32 m0;
             if (!(r2 <= t4)) {
                 m0 = 0x0;
@@ -74,7 +74,7 @@ u32 Init990ED4(Obj990ED4* self, u8* a1, u64 a2, u64 a3, u8* a4) {
                 f32 v17 = At<f32>(a4, 0x0);
                 f32 v18 = At<f32>(a4, 0x4);
                 u32 v19 = self->mUnk18;
-                f32 t5 = v16 * v18;
+                [[gnu::nodebug]] f32 t5 = v16 * v18;
                 f32 v20 = At<f32>(loc4, 0x10);
                 f32 t6 = __builtin_elementwise_fma(v15, v17, t5);
                 f32 v21 = At<f32>(a4, 0x8);

@@ -228,17 +228,7 @@ void Init126A1D0(Obj126A1D0* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                     u64 v46 = At<u64>(a1, 0x6F0260);
                     u64 v47 = At<u64>((void*)v46, 0x0);
                     u64 v48 = At<u64>((void*)v46, 0x8);
-                    for (;;) {
-                        u32 t27 = __atomic_load_n((u32*)((u8*)v48 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t28 = (u32)(t27 + 0x1u);
-                        u32 t29 = t27;
-                        u32 t30 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v48 + 0x8), &t29, t28, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t30 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v48 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     bool m74;
                     if (v47 == 0) {
                         m74 = 0x1;
@@ -311,7 +301,8 @@ void Init126A1D0(Obj126A1D0* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                 }
                 u64 v64 = At<u64>((void*)m106, 0xB0);
                 if (!(v64 == 0)) {
-                    u64 t43 = (u64)(v64 + (u64)(u64)(u32)v62 * (u64)(u64)(u32)0x28u);
+                    u64 prod1 = v64 + (u64)(u64)(u32)v62 * (u64)(u64)(u32)0x28u;
+                    u64 t43 = (u64)(prod1);
                     u32 v65 = At<u32>((void*)t43, 0x8);
                     EntityBase* ent2 = FindTypedEntityOnce((EntityWorld*)a1, v65, 0x83CC17AAu);
                     if (ent2) {

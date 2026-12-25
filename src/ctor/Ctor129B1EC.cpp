@@ -134,7 +134,7 @@ Floats3f Init129B1EC(Obj129B1EC* self, u8* a1, f32 f0) {
             f32 v18 = At<f32>(G_71013BEF24, 0);
             f32 t19 = v17 * v18;
             f32 r4 = Fn_Vec3Length((u8*)self + 0xC8);
-            f32 t20 = t19 * r4;
+            [[gnu::nodebug]] f32 t20 = t19 * r4;
             f32 v19 = self->mUnk7C;
             f32 t21 = t20 / v19;
             m20 = t21;
@@ -159,7 +159,7 @@ Floats3f Init129B1EC(Obj129B1EC* self, u8* a1, f32 f0) {
                     f32 v25 = At<f32>(self, 0xF0);
                     f32 t23 = __builtin_elementwise_fma(v25, 0.0f, t22);
                     f32 r5 = Fn_71006D9AA0(t23, 0.0f);
-                    f32 t24 = m17 * r5;
+                    [[gnu::nodebug]] f32 t24 = m17 * r5;
                     At<f32>(loc4, 0x0) = t24;
                     Floats3f r6 = Fn_RotateToward26FD54((u8*)self + 0xE8, G_71013BFA88, (loc4 + 0x0));
                     At<f32>(self, 0xE8) = r6.f0;
@@ -197,7 +197,7 @@ Floats3f Init129B1EC(Obj129B1EC* self, u8* a1, f32 f0) {
                     f32 v38 = At<f32>(self, 0xF0);
                     f32 t29 = __builtin_elementwise_fma(v38, v37, t28);
                     f32 r8 = Fn_71006D9AA0(t29, v37);
-                    f32 t30 = m17 * r8;
+                    [[gnu::nodebug]] f32 t30 = m17 * r8;
                     At<f32>(loc4, 0x0) = t30;
                     Floats3f r9 = Fn_RotateToward26FD54((u8*)self + 0xE8, (loc4 + 0xC), (loc4 + 0x0));
                     At<f32>(self, 0xE8) = r9.f0;

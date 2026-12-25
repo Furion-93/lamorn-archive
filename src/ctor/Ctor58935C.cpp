@@ -199,17 +199,7 @@ u64 Fn_710058935C(Obj58935C* self, u8* a1, u8* a2, u8* a3, u64 a4, f32 f0, f32 f
         u64 v27 = At<u64>(a1, 0x6F0260);
         u64 v28 = At<u64>((void*)v27, 0x0);
         u64 v29 = At<u64>((void*)v27, 0x8);
-        for (;;) {
-            u32 t22 = __atomic_load_n((u32*)((u8*)v29 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t23 = (u32)(t22 + 0x1u);
-            u32 t24 = t22;
-            u32 t25 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v29 + 0x8), &t24, t23, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t25 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v29 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u32 v30 = At<u32>((void*)v28, 0x0);
         u32 t26 = (u32)(0x3039u + v30 * 0x41C64E6Du);
         At<u32>((void*)v28, 0x0) = t26;

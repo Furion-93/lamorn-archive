@@ -104,9 +104,9 @@ void Fn_7100024C54(Obj24C54* self, u8* a1, f32 f0) {
                             u64 v25 = At<u64>((void*)v4, 0x3C70);
                             u64 t12 = (u64)(v4 + 0x1AE8ull);
                             u64 t13 = (u64)(v24 << 4);
-                            u64 l9 = t13;
-                            u64 l10 = (u64)((u64)v25 + 0x9);
-                            for (;;) {
+                            u8 (*l10)[0x10] = (u8 (*)[0x10])((u64)((u64)v25 + 0x9));
+                            u8 (*e10)[0x10] = l10 + v24;
+                            for (; l10 != e10; ++l10) {
                                 u64 v26 = At<u64>((void*)l10, -0x9);
                                 if (v26 == 0) {
                                     u32 v27 = (u32)At<u8>((void*)l10, -0x1);
@@ -129,16 +129,6 @@ void Fn_7100024C54(Obj24C54* self, u8* a1, f32 f0) {
                                         }
                                         At<u8>((void*)l10, 0x0) = 0x1;
                                     }
-                                }
-                                u64 t14 = (u64)(l9 - 0x10ull);
-                                if (l9 != 0x10ull) {
-                                    u64 nl9 = t14;
-                                    u64 nl10 = (u64)((u64)l10 + 0x10);
-                                    l9 = nl9;
-                                    l10 = nl10;
-                                    continue;
-                                } else {
-                                    break;
                                 }
                             }
                         }

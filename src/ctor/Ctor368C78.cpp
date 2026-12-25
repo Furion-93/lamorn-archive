@@ -45,17 +45,7 @@ u32 Init368C78(Obj368C78* self, u64 a1) {
     self->mUnk2D8 = (u16)t0;
     At<u64>(frame, 0x40) = 0x0;
     At<u64>(frame, 0x48) = v2;
-    for (;;) {
-        u32 t1 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t2 = (u32)(t1 + 0x1u);
-        u32 t3 = t1;
-        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t4 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v5 = self->mUnk10;
     u64 v6 = (u64)(s32)At<u32>((void*)v5, 0x30);
     if (!((u32)v6 == 0)) {

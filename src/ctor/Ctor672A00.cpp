@@ -66,9 +66,9 @@ u32 Fn_7100672A00(Obj672A00* self, u8* a1) {
                     f32 v10 = At<f32>((void*)r8, 0x8);
                     f32 t1 = v6 - v8;
                     f32 v11 = At<f32>((void*)r7, 0x8);
-                    f32 t2 = t0 * t0;
+                    [[gnu::nodebug]] f32 t2 = t0 * t0;
                     f32 t3 = v11 - v10;
-                    f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
+                    [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
                     f32 t5 = __builtin_elementwise_fma(t3, t3, t4);
                     u32 t6 = (u32)((t5 >= 1.0f) ? 1 : 0);
                     m6 = t6;

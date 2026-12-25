@@ -67,17 +67,7 @@ u32 Init3CA14(Obj3CA14* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5) {
             u64 v5 = (u64)Got_7101822E08;
             At<u64>(loc20, 0x0) = 0x0;
             At<u64>(loc20, 0x8) = v5;
-            for (;;) {
-                u32 t4 = __atomic_load_n((u32*)((u8*)v5 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t5 = (u32)(t4 + 0x1u);
-                u32 t6 = t4;
-                u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v5 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t7 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v5 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             Pair2 p1 = Fn_7100ECA220(self, a1, (u8*)a3 + 0x10, (u8*)a3 + 0x10, a4, (u8*)a2 + 0x38, (loc20 + 0x10), (loc20 + 0x0));
             u64 r1 = p1.x;
             u64 y1 = p1.y;

@@ -74,7 +74,7 @@ u32 Get11AC268(Obj11AC268* self, u8* a1, u8* a2, u8* a3) {
                 f32 t19 = vgetq_lane_f32(t14, 0) - v17;
                 f32 t20 = t16 - v18;
                 f32 t21 = t15 - v19;
-                f32 t22 = t20 * t20;
+                [[gnu::nodebug]] f32 t22 = t20 * t20;
                 f32 t23 = __builtin_elementwise_fma(t19, t19, t22);
                 f32 t24 = __builtin_elementwise_fma(t21, t21, t23);
                 f32 t25 = (t24 < l0) ? t24 : l0;

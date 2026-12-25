@@ -31,7 +31,7 @@ u32 Get2BDF60(Obj2BDF60* self, u8* a1, u8* a2, u8* a3) {
     f32 v1 = At<f32>(a3, 0x4);
     f32 v2 = At<f32>(a2, 0x0);
     f32 v3 = At<f32>(a2, 0x4);
-    f32 t0 = v1 * v3;
+    [[gnu::nodebug]] f32 t0 = v1 * v3;
     f32 v4 = At<f32>(a3, 0x8);
     f32 t1 = __builtin_elementwise_fma(v0, v2, t0);
     f32 v5 = At<f32>(a2, 0x8);
@@ -387,7 +387,7 @@ u32 Get2BDF60(Obj2BDF60* self, u8* a1, u8* a2, u8* a3) {
                                                             f32 t101 = vgetq_lane_f32(t78, 1);
                                                             f32 t102 = vgetq_lane_f32(t78, 2);
                                                             f32 t103 = t101 * t92;
-                                                            f32 t104 = __builtin_elementwise_fma(t95, vgetq_lane_f32(t78, 0), t103);
+                                                            [[gnu::nodebug]] f32 t104 = __builtin_elementwise_fma(t95, vgetq_lane_f32(t78, 0), t103);
                                                             f32 t105 = __builtin_elementwise_fma(t76, t102, t104);
                                                             f32 m125;
                                                             f32 m122;

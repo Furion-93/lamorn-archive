@@ -87,8 +87,9 @@ RetF46070 InitF46070(ObjF46070* self, u8* a1, u64 a2, u64 a3) {
                         u64 t10 = (u64)(l6 + t9);
                         u64 t11 = (u64)(l5 + t8 * 0x14ull);
                         u32 v7 = At<u32>((void*)t11, 0x0);
+                        u64 rt0 = t11 + 0x14;
                         u64 t12 = (u64)((v7 < v3) ? t10 : t8);
-                        u64 t13 = (u64)((v7 < v3) ? (u64)(u64)((u8*)t11 + 0x14) : l5);
+                        u64 t13 = (u64)((v7 < v3) ? rt0 : l5);
                         if ((s64)t12 > (s64)0x0ull) {
                             u64 nl5 = t13;
                             u64 nl6 = t12;
@@ -189,16 +190,6 @@ RetF46070 InitF46070(ObjF46070* self, u8* a1, u64 a2, u64 a3) {
         m16 = m9;
     }
     ret.mUnk08 = m20;
-    for (;;) {
-        u32 t19 = __atomic_load_n((u32*)((u8*)m20 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t20 = (u32)(t19 + 0x1u);
-        u32 t21 = t19;
-        u32 t22 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m20 + 0x8), &t21, t20, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t22 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)m20 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     return ret;
 }

@@ -80,8 +80,8 @@ void InitAB4644(ObjAB4644* self, u64 a1) {
             f32 v17 = At<f32>((void*)v11, 0x28);
             At<f32>(loc8, 0x8) = v17;
             Floats3f r4 = Fn_SafeNormalized((loc8 + 0x0));
-            f32 t5 = r3.f1 * r4.f1;
-            f32 t6 = __builtin_elementwise_fma(r3.f0, r4.f0, t5);
+            [[gnu::nodebug]] f32 t5 = r3.f1 * r4.f1;
+            [[gnu::nodebug]] f32 t6 = __builtin_elementwise_fma(r3.f0, r4.f0, t5);
             f32 t7 = __builtin_elementwise_fma(r3.f2, r4.f2, t6);
             if (t7 >= 0.0f) {
                 At<u32>(loc8, 0xA4) = 0x40490FDB;

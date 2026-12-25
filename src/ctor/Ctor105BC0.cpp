@@ -104,7 +104,7 @@ u32 Init105BC0(Obj105BC0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                     f32 v15 = At<f32>(a2, 0x8);
                                     f32 t6 = v13 - v10;
                                     f32 v16 = At<f32>((void*)v12, 0x44);
-                                    f32 t7 = t5 * t5;
+                                    [[gnu::nodebug]] f32 t7 = t5 * t5;
                                     f32 t8 = v16 - v15;
                                     f32 t9 = __builtin_elementwise_fma(t6, t6, t7);
                                     f32 t10 = __builtin_elementwise_fma(t8, t8, t9);
@@ -218,7 +218,7 @@ u32 Init105BC0(Obj105BC0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                     At<u64>(loc18, 0x38) = 0x0;
                                     At<u64>(loc18, 0x40) = 0x0;
                                     At<u32>(loc18, 0x48) = 0xFFFFFFFF;
-                                    f32 t19 = t17 * t17;
+                                    [[gnu::nodebug]] f32 t19 = t17 * t17;
                                     f32 t20 = v30 - v32;
                                     f32 t21 = __builtin_elementwise_fma(t18, t18, t19);
                                     At<void*>(loc18, 0x50) = (u8*)a1 + 0x38;

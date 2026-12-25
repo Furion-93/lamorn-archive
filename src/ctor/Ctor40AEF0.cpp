@@ -169,10 +169,11 @@ void Init40AEF0(Obj40AEF0* self, u8* a1, u64 a2, u8* a3, u8* a4) {
    for (;;) {
     u64 t9 = (u64)(l2 >> 1);
     u64 t10 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l2 >> 1));
-    u64 t11 = (u64)(l2 + t10);
     u64 t12 = (u64)(l1 + t9 * 0x14ull);
     u32 v17 = At<u32>((void*)t12, 0x0);
-    u64 t13 = (u64)((v17 < v16) ? t11 : t9);
+    u64 t13 = (u64)(t9);
+    if ((v17 < v16))  // cold
+        t13 = (u64)((u64)((u64)(l2 + t10)));  // cold
     u64 t14 = (u64)((v17 < v16) ? (u64)((u64)t12 + 0x14) : l1);
     if ((s64)t13 > (s64)0x0ull) {
      u64 nl0 = t10;

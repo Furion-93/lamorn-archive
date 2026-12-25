@@ -86,7 +86,7 @@ Floats4f Fn_7100D4C8F0(ObjD4C8F0* self, u8* a1, u8* a2) {
     At<f32>(a1, 0x4) = t36;
     f32 v13 = self->mUnk10;
     v4f t37 = vcombine_f32(vget_low_f32(vmulq_f32(t31, t35)), vdup_n_f32(0));
-    f32 t38 = v13 * vgetq_lane_f32(t34, 0);
+    [[gnu::nodebug]] f32 t38 = v13 * vgetq_lane_f32(t34, 0);
     v4f t39 = vcombine_f32(vget_low_f32(vmulq_f32(t37, t37)), vdup_n_f32(0));
     At<f32>(a1, 0x10) = t38;
     v4f t40 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t26, t39)), vdup_n_f32(0));

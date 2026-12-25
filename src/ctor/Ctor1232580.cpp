@@ -187,13 +187,13 @@ void Fn_7101232580(Obj1232580* self, u8* a1) {
                     f64 v34 = G_71013BF2E0;
                     v4f t29 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t27, vdupq_n_f32(0), 0), 0), t28, 0);
                     v4f t30 = vcombine_f32(vget_low_f32(vmaxq_f32(t29, vreinterpretq_f32_f64(vsetq_lane_f64(v34, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                    v4f t31 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t30)), vdup_n_f32(0));
-                    v4f t32 = vcombine_f32(vget_low_f32(vmulq_f32(t31, t31)), vdup_n_f32(0));
-                    v4f t33 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t30, t32)), vdup_n_f32(0));
-                    v4f t34 = vcombine_f32(vget_low_f32(vmulq_f32(t31, t33)), vdup_n_f32(0));
-                    v4f t35 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t34)), vdup_n_f32(0));
-                    v4f t36 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t30, t35)), vdup_n_f32(0));
-                    v4f t37 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t36)), vdup_n_f32(0));
+                    v4f t31 = vcombine_f32(vrsqrte_f32(vget_low_f32(t30)), vdup_n_f32(0));
+                    v4f t32 = vcombine_f32(vmul_f32(vget_low_f32(t31), vget_low_f32(t31)), vdup_n_f32(0));
+                    v4f t33 = vcombine_f32(vrsqrts_f32(vget_low_f32(t30), vget_low_f32(t32)), vdup_n_f32(0));
+                    v4f t34 = vcombine_f32(vmul_f32(vget_low_f32(t31), vget_low_f32(t33)), vdup_n_f32(0));
+                    v4f t35 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t34)), vdup_n_f32(0));
+                    v4f t36 = vcombine_f32(vrsqrts_f32(vget_low_f32(t30), vget_low_f32(t35)), vdup_n_f32(0));
+                    v4f t37 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t36)), vdup_n_f32(0));
                     f32 t38 = t27 * vgetq_lane_f32(t37, 0);
                     m64 = t38;
                 }
@@ -222,15 +222,15 @@ void Fn_7101232580(Obj1232580* self, u8* a1) {
                     f32 t44 = __builtin_elementwise_fma(m57, v43, 0.0f);
                     f32 t45 = __builtin_elementwise_fma(m56, v44, t44);
                     f32 t46 = t45 * t45;
-                    f32 t47 = -(t45 * t45);
+                    [[gnu::nodebug]] f32 t47 = -(t45 * t45);
                     f32 t48 = (t45 >= 0.0f) ? t46 : t47;
-                    f32 t49 = __builtin_elementwise_fma(m57, m57, 0.0f);
+                    [[gnu::nodebug]] f32 t49 = __builtin_elementwise_fma(m57, m57, 0.0f);
                     f32 v45 = G_71013BEC78;
                     f32 t50 = __builtin_elementwise_fma(m56, m56, t49);
                     f32 t51 = t50 * v45;
                     f32 t52 = __builtin_elementwise_fma(v43, v43, 0.0f);
                     f32 t53 = __builtin_elementwise_fma(v44, v44, t52);
-                    f32 t54 = t51 * t53;
+                    [[gnu::nodebug]] f32 t54 = t51 * t53;
                     u32 m67;
                     if (!(t48 > t54)) {
                         m67 = 0x1;
@@ -250,15 +250,15 @@ void Fn_7101232580(Obj1232580* self, u8* a1) {
                         f32 t56 = __builtin_elementwise_fma(m57, v47, 0.0f);
                         f32 t57 = __builtin_elementwise_fma(m56, v48, t56);
                         f32 t58 = t57 * t57;
-                        f32 t59 = -(t57 * t57);
+                        [[gnu::nodebug]] f32 t59 = -(t57 * t57);
                         f32 t60 = (t57 >= 0.0f) ? t58 : t59;
-                        f32 t61 = __builtin_elementwise_fma(m57, m57, 0.0f);
+                        [[gnu::nodebug]] f32 t61 = __builtin_elementwise_fma(m57, m57, 0.0f);
                         f32 v49 = G_71013BEC78;
                         f32 t62 = __builtin_elementwise_fma(m56, m56, t61);
                         f32 t63 = t62 * v49;
                         f32 t64 = __builtin_elementwise_fma(v47, v47, 0.0f);
                         f32 t65 = __builtin_elementwise_fma(v48, v48, t64);
-                        f32 t66 = t63 * t65;
+                        [[gnu::nodebug]] f32 t66 = t63 * t65;
                         u32 m68;
                         if (!(t60 > t66)) {
                             m68 = 0x1;

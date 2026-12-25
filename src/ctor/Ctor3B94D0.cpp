@@ -332,7 +332,7 @@ void Fn_71003B94D0(Obj3B94D0* self, u8* a1, f32 f0) {
            f32 v44 = At<f32>(l3, 0x0);
            f32 t33 = v37 - v42;
            f32 t34 = v39 - v44;
-           f32 t35 = t32 * t32;
+           [[gnu::nodebug]] f32 t35 = t32 * t32;
            f32 t36 = __builtin_elementwise_fma(t33, t33, t35);
            f32 t37 = __builtin_elementwise_fma(t34, t34, t36);
            if (t37 <= v27) {

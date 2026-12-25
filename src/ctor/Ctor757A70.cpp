@@ -57,11 +57,11 @@ f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f
                     f32 t17 = t11 - t8;  // warm 2
                     f32 t18 = t4 - t11;  // warm 2
                     f32 t19 = 1.0f - t11;  // warm 2
-                    f32 t20 = t17 * f5;  // warm 2
+                    [[gnu::nodebug]] f32 t20 = t17 * f5;  // warm 2
                     f32 t21 = t18 / t19;  // warm 2
-                    f32 t22 = __builtin_elementwise_fma(t16, 0.5f, t20);  // warm 2
-                    f32 t23 = t21 * f5;  // warm 2
-                    f32 t24 = __builtin_elementwise_fma(t23, -0.5f, f5);  // warm 2
+                    [[gnu::nodebug]] f32 t22 = __builtin_elementwise_fma(t16, 0.5f, t20);  // warm 2
+                    [[gnu::nodebug]] f32 t23 = t21 * f5;  // warm 2
+                    [[gnu::nodebug]] f32 t24 = __builtin_elementwise_fma(t23, -0.5f, f5);  // warm 2
                     f32 t25 = __builtin_elementwise_fma(t24, t18, t22);  // warm 2
                     m0 = t25;  // warm 2
                 } else {

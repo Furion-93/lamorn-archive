@@ -100,7 +100,7 @@ u32 Init233C50(Obj233C50* self, u8* a1, u8* a2, u8* a3) {
                     } else {
                         f32 t21 = (v12 >= 0.0f) ? v4 : v1;
                         f32 t22 = (v13 >= 0.0f) ? v5 : v2;
-                        f32 t23 = v13 * t22;
+                        [[gnu::nodebug]] f32 t23 = v13 * t22;
                         f32 t24 = __builtin_elementwise_fma(v12, t21, t23);
                         f32 t25 = (v14 >= 0.0f) ? v6 : v3;
                         f32 t26 = __builtin_elementwise_fma(v14, t25, t24);

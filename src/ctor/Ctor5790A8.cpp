@@ -74,17 +74,7 @@ void Init5790A8(Obj5790A8* self, u64 a1) {
         At<u64>((void*)r4, 0x0) = v11;
         u64 v12 = At<u64>((void*)r0, 0x8);
         At<u64>((void*)r4, 0x8) = v12;
-        for (;;) {
-            u32 t4 = __atomic_load_n((u32*)((u8*)v12 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t5 = (u32)(t4 + 0x1u);
-            u32 t6 = t4;
-            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v12 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t7 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         m8 = m4;
     }
     u32 t8 = (__atomic_store_n((u8*)((u8*)self + 0x30), 0x1, __ATOMIC_RELEASE), 0u);

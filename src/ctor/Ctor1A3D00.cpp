@@ -96,7 +96,7 @@ u32 Fn_71001A3D00(Obj1A3D00* self, u8* a1) {
                                             f32 v20 = At<f32>((void*)l1, 0x4);
                                             f32 v21 = At<f32>((void*)l1, 0x8);
                                             f32 t8 = v10 - v18;
-                                            f32 t9 = v20 * t6;
+                                            [[gnu::nodebug]] f32 t9 = v20 * t6;
                                             f32 t10 = __builtin_elementwise_fma(t7, v19, t9);
                                             f32 t11 = __builtin_elementwise_fma(t8, v21, t10);
                                             if (!(t11 < 0.0f)) {
@@ -248,7 +248,7 @@ u32 Fn_71001A3D00(Obj1A3D00* self, u8* a1) {
                                         f32 v35 = At<f32>((void*)l5, 0x4);
                                         f32 t21 = v1 - v31;
                                         f32 t22 = v10 - v33;
-                                        f32 t23 = t20 * v35;
+                                        [[gnu::nodebug]] f32 t23 = t20 * v35;
                                         f32 v36 = At<f32>((void*)l5, 0x8);
                                         f32 t24 = __builtin_elementwise_fma(t21, v34, t23);
                                         f32 t25 = __builtin_elementwise_fma(t22, v36, t24);

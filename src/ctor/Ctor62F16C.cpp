@@ -118,7 +118,7 @@ void Fn_710062F16C(Obj62F16C* self, u64 a1) {
     self->mUnk33C = t8;
     u64 v15 = At<u64>((void*)m31, 0x30);
     f32 v16 = At<f32>((void*)v15, 0x8C);
-    f32 t9 = v16 * v14;
+    [[gnu::nodebug]] f32 t9 = v16 * v14;
     self->mUnk338 = t9;
     u64 v17 = At<u64>((void*)m31, 0x30);
     f32 v18 = At<f32>((void*)v17, 0x90);

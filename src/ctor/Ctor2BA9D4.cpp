@@ -89,13 +89,13 @@ f32 Fn_71002BA9D4(Obj2BA9D4* self, u8* a1, u8* a2, u32 a3, u32 a4, f32 f0) {
                     f64 v2 = At<f64>(G_71013BF2E0, 0);
                     v4f t21 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t19, vdupq_n_f32(0), 0), 0), t20, 0);
                     v4f t22 = vcombine_f32(vget_low_f32(vmaxq_f32(t21, vreinterpretq_f32_f64(vsetq_lane_f64(v2, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                    v4f t23 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t22)), vdup_n_f32(0));
-                    v4f t24 = vcombine_f32(vget_low_f32(vmulq_f32(t23, t23)), vdup_n_f32(0));
-                    v4f t25 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t22, t24)), vdup_n_f32(0));
-                    v4f t26 = vcombine_f32(vget_low_f32(vmulq_f32(t23, t25)), vdup_n_f32(0));
-                    v4f t27 = vcombine_f32(vget_low_f32(vmulq_f32(t26, t26)), vdup_n_f32(0));
-                    v4f t28 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t22, t27)), vdup_n_f32(0));
-                    v4f t29 = vcombine_f32(vget_low_f32(vmulq_f32(t26, t28)), vdup_n_f32(0));
+                    v4f t23 = vcombine_f32(vrsqrte_f32(vget_low_f32(t22)), vdup_n_f32(0));
+                    v4f t24 = vcombine_f32(vmul_f32(vget_low_f32(t23), vget_low_f32(t23)), vdup_n_f32(0));
+                    v4f t25 = vcombine_f32(vrsqrts_f32(vget_low_f32(t22), vget_low_f32(t24)), vdup_n_f32(0));
+                    v4f t26 = vcombine_f32(vmul_f32(vget_low_f32(t23), vget_low_f32(t25)), vdup_n_f32(0));
+                    v4f t27 = vcombine_f32(vmul_f32(vget_low_f32(t26), vget_low_f32(t26)), vdup_n_f32(0));
+                    v4f t28 = vcombine_f32(vrsqrts_f32(vget_low_f32(t22), vget_low_f32(t27)), vdup_n_f32(0));
+                    v4f t29 = vcombine_f32(vmul_f32(vget_low_f32(t26), vget_low_f32(t28)), vdup_n_f32(0));
                     f32 t30 = t19 * vgetq_lane_f32(t29, 0);
                     m0 = t30;
                 }
@@ -244,9 +244,9 @@ f32 Fn_71002BA9D4(Obj2BA9D4* self, u8* a1, u8* a2, u32 a3, u32 a4, f32 f0) {
                                             f32 t67 = t64 - r8.f0;
                                             f32 t68 = t65 - r8.f1;
                                             f32 t69 = t66 - r8.f2;
-                                            f32 t70 = t68 * t54;
-                                            f32 t71 = __builtin_elementwise_fma(t67, t52, t70);
-                                            f32 t72 = __builtin_elementwise_fma(t69, t56, t71);
+                                            [[gnu::nodebug]] f32 t70 = t68 * t54;
+                                            [[gnu::nodebug]] f32 t71 = __builtin_elementwise_fma(t67, t52, t70);
+                                            [[gnu::nodebug]] f32 t72 = __builtin_elementwise_fma(t69, t56, t71);
                                             f32 t73 = t72 / t60;
                                             f32 t74 = 0.0f - t73;
                                             f32 t75 = (t74 >= 0.0f) ? 0.0f : t73;

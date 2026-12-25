@@ -42,7 +42,7 @@ Floats4f Init1378C90(Obj1378C90* self, u8* a1, u8* a2, u64 a3) {
         } else {
             f32 v2 = G_71013BE4D4;
             f32 t1 = v0 * v2;
-            f32 t2 = __builtin_elementwise_fma(t1, 0.5f, -0.5f);
+            [[gnu::nodebug]] f32 t2 = __builtin_elementwise_fma(t1, 0.5f, -0.5f);
             f32 v3 = G_71013BEDB4;
             f32 t3 = t2 + v3;
             f32 t4 = 0.5f - t3;

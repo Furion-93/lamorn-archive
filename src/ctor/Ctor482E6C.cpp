@@ -180,7 +180,7 @@ void Init482E6C(Obj482E6C* self, u64 a1, u8* a2, u8* a3, f32 f0) {
             Floats3f r8 = Fn_SafeNormalized((u8*)self + 0x18);
             At<f32>(locC, 0x0) = r8.f0;
             At<f32>(locC, 0x4) = r8.f1;
-            f32 t36 = r8.f1 * r8.f1;
+            [[gnu::nodebug]] f32 t36 = r8.f1 * r8.f1;
             f32 t37 = __builtin_elementwise_fma(r8.f0, r8.f0, t36);
             At<f32>(locC, 0x8) = r8.f2;
             f32 t38 = __builtin_elementwise_fma(r8.f2, r8.f2, t37);

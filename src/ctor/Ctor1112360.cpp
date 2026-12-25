@@ -98,7 +98,7 @@ void Init1112360(Obj1112360* self, u8* a1, u8* a2, f32 f0) {
     Floats3f r3 = Fn_710040FE90(m17, v3, f0);
     f32 v4 = At<f32>((void*)m18, 0x30CC);
     f32 v5 = At<f32>((void*)m18, 0x30D0);
-    f32 t1 = v5 * r3.f1;
+    [[gnu::nodebug]] f32 t1 = v5 * r3.f1;
     f32 v6 = At<f32>((void*)m18, 0x30D4);
     f32 t2 = __builtin_elementwise_fma(v4, r3.f0, t1);
     u32 v7 = At<u32>((void*)m18, 0x3134);
@@ -437,7 +437,7 @@ void Init1112360(Obj1112360* self, u8* a1, u8* a2, f32 f0) {
                     if (!(t29 < v58)) {
                         f32 v59 = At<f32>(loc40, 0xC);
                         f32 v60 = At<f32>(loc40, 0x1C);
-                        f32 t30 = m117 * v60;
+                        [[gnu::nodebug]] f32 t30 = m117 * v60;
                         f32 v61 = At<f32>(loc40, 0x2C);
                         f32 t31 = __builtin_elementwise_fma(m118, v59, t30);
                         f32 t32 = __builtin_elementwise_fma(m116, v61, t31);

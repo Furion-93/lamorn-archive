@@ -4411,8 +4411,8 @@ void F_71011EEC80(u64 x0, u64 x1) {  // hot
 }
 
 // 0x71011EF3D0 pgo
-void F_71011EF3D0(u8* p0, f32 s0) __asm__("Fn_71011EF3D0");
-void F_71011EF3D0(u8* p0, f32 s0) {  // hot
+f32 F_71011EF3D0(u8* p0, f32 s0) __asm__("Fn_71011EF3D0");
+f32 F_71011EF3D0(u8* p0, f32 s0) {  // hot
     u64 x8, x19, t0;
     f32 s8, s1, s2, t1, t2, t3, t4, t5, t6, s3, t7, t8, t9, t10;
     u64 x0 = (u64)p0;
@@ -4430,7 +4430,7 @@ void F_71011EF3D0(u8* p0, f32 s0) {  // hot
     s0 = *(f32*)((u8*)x19 + 16);
     L_3C:;
     *(f32*)((u8*)x19 + 12) = (f32)s0;
-    return;
+    return s0;
     L_50:;  // cold
     t3 = *(f32*)((u8*)x19 + 12);  // cold
     t4 = *(f32*)((u8*)x19 + 16);  // cold

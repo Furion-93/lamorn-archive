@@ -51,7 +51,9 @@ u64 Init567AFC(Obj567AFC* self, u64 a1, u8* a2, u8* a3) {
             u64 l1 = v4;
             for (;;) {
                 u32 v7 = At<u32>((void*)l1, 0x30);
-                u64 t2 = (u64)((v7 != v3) ? l1 : (u64)(u64)((u8*)l1 + 0x48));
+                u64 t2 = (u64)(l1);
+                if (!((v7 != v3)))  // cold
+                    t2 = (u64)((u64)(u64)((u8*)l1 + 0x48));  // cold
                 u32 v8 = At<u32>((void*)t2, 0x1C);
                 if (v8 == v5) {
                     self->mUnk49C = 0x1;

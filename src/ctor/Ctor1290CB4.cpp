@@ -123,7 +123,7 @@ Ret1290CB4 Fn_7101290CB4(Obj1290CB4* self, u64 a1, u64 a2) {
                     f32 t5 = v12 - v11;
                     At<f32>(frame, 0x10) = t5;
                     Floats3f r6 = Fn_SafeNormalized((frame + 0x8));
-                    f32 t6 = r6.f1 * 0.0f;
+                    [[gnu::nodebug]] f32 t6 = r6.f1 * 0.0f;
                     f32 t7 = __builtin_elementwise_fma(t2, r6.f0, t6);
                     f32 t8 = __builtin_elementwise_fma(t4, r6.f2, t7);
                     f32 m7;
@@ -219,7 +219,7 @@ Ret1290CB4 Fn_7101290CB4(Obj1290CB4* self, u64 a1, u64 a2) {
                             f32 t17 = v30 - v29;
                             At<f32>(frame, 0x10) = t17;
                             Floats3f r18 = Fn_SafeNormalized((frame + 0x8));
-                            f32 t18 = r18.f1 * 0.0f;
+                            [[gnu::nodebug]] f32 t18 = r18.f1 * 0.0f;
                             f32 t19 = __builtin_elementwise_fma(t14, r18.f0, t18);
                             f32 t20 = __builtin_elementwise_fma(t16, r18.f2, t19);
                             f32 m20;

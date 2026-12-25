@@ -121,7 +121,7 @@ u32 InitBAA400(ObjBAA400* self, u8* a1) {
         f32 t53 = v24 * v25;
         At<f32>(a1, 0x40) = t53;
         f32 v27 = At<f32>((void*)v23, 0x30);
-        f32 t54 = v27 * v26;
+        [[gnu::nodebug]] f32 t54 = v27 * v26;
         At<f32>(a1, 0x44) = t54;
         f32 v28 = At<f32>(a1, 0x48);
         f32 v29 = At<f32>((void*)v23, 0x30);
@@ -130,7 +130,7 @@ u32 InitBAA400(ObjBAA400* self, u8* a1) {
         f32 v30 = At<f32>(a1, 0x50);
         f32 v31 = At<f32>(a1, 0x54);
         f32 v32 = At<f32>((void*)v23, 0x34);
-        f32 t56 = v32 * v30;
+        [[gnu::nodebug]] f32 t56 = v32 * v30;
         f32 v33 = At<f32>(a1, 0x58);
         At<f32>(a1, 0x50) = t56;
         f32 v34 = At<f32>((void*)v23, 0x34);
@@ -158,7 +158,7 @@ u32 InitBAA400(ObjBAA400* self, u8* a1) {
     At<f32>(a1, 0x4C) = t62;
     f32 v44 = At<f32>(a1, 0x5C);
     f32 v45 = At<f32>((void*)v23, 0x34);
-    f32 t63 = v45 * v44;
+    [[gnu::nodebug]] f32 t63 = v45 * v44;
     f32 v46 = At<f32>(a1, 0x6C);
     At<f32>(a1, 0x5C) = t63;
     f32 v47 = At<f32>((void*)v23, 0x38);

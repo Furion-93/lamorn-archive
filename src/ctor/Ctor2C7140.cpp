@@ -140,7 +140,7 @@ f32 Fn_71002C7140(Obj2C7140* self, u8* a1) {
                 m195 = 0.0f;
                 m205 = (u64)(u64)self;
             } else {
-                f32 t39 = t34 * t34;
+                [[gnu::nodebug]] f32 t39 = t34 * t34;
                 f32 t40 = __builtin_elementwise_fma(t31, t31, t39);
                 f32 v9 = G_71013BE960;
                 f32 t41 = __builtin_elementwise_fma(t37, t37, t40);
@@ -268,7 +268,7 @@ f32 Fn_71002C7140(Obj2C7140* self, u8* a1) {
                                     }
                                     f32 v15 = At<f32>((void*)v1, 0x0);
                                     f32 v16 = At<f32>((void*)v1, 0x10);
-                                    f32 t94 = t34 * v16;
+                                    [[gnu::nodebug]] f32 t94 = t34 * v16;
                                     f32 v17 = At<f32>((void*)v1, 0x20);
                                     f32 t95 = __builtin_elementwise_fma(v15, t31, t94);
                                     f32 t96 = -(m65);

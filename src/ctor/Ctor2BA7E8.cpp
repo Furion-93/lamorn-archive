@@ -115,7 +115,7 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                             f32 t30 = t5 - t24;
                             f32 t31 = t9 - t25;
                             f32 t32 = t6 - t26;
-                            f32 t33 = t28 * t30;
+                            [[gnu::nodebug]] f32 t33 = t28 * t30;
                             f32 t34 = __builtin_elementwise_fma(t27, t29, t33);
                             f32 t35 = __builtin_elementwise_fma(t31, t32, t34);
                             m0 = t35;
@@ -168,7 +168,7 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
             f32 t45 = v15 - r5.f1;
             f32 t46 = v14 - r5.f0;
             f32 v16 = At<f32>(a2, 0x8);
-            f32 t47 = t43 * t45;
+            [[gnu::nodebug]] f32 t47 = t43 * t45;
             f32 t48 = v16 - r5.f2;
             f32 t49 = __builtin_elementwise_fma(t46, t42, t47);
             f32 t50 = __builtin_elementwise_fma(t48, t44, t49);

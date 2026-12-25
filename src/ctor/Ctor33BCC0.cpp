@@ -779,23 +779,13 @@ u64 Init33BCC0(Obj33BCC0* self, u8* a1) {
             m206 = v116;
         } else {
             u64 t69 = (u64)(v117 << 6);
-            u64 l24 = v116;
+            u8 (*l24)[0x40] = (u8 (*)[0x40])(v116);
             u64 l25 = r36;
-            u64 l26 = t69;
-            for (;;) {
-                Fn_memcpy(l25, l24, 0x40);
-                u64 t70 = (u64)(l26 - 0x40ull);
-                if (l26 != 0x40ull) {
-                    u64 nl24 = (u64)((u64)l24 + 0x40);
-                    u64 nl25 = (u64)((u64)l25 + 0x40);
-                    u64 nl26 = t70;
-                    l24 = nl24;
-                    l25 = nl25;
-                    l26 = nl26;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e24)[0x40] = l24 + v117;
+            for (; l24 != e24; ++l24) {
+                Fn_memcpy(l25, ((u64)l24), 0x40);
+                u64 nl25 = (u64)((u64)l25 + 0x40);
+                l25 = nl25;
             }
             u64 v118 = At<u64>((void*)m40, 0x50);
             m206 = v118;

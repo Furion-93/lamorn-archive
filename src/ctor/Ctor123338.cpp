@@ -469,17 +469,7 @@ u64 Get123338(Obj123338* self, u8* a1, f32 f0) {
         }
         At<u64>((void*)m88, 0xF0) = v75;
         if (!(v75 == 0)) {
-         for (;;) {
-          u32 t29 = __atomic_load_n((u32*)((u8*)v75 + 0x30), __ATOMIC_ACQUIRE);
-          u32 t30 = (u32)(t29 + 0x1u);
-          u32 t31 = t29;
-          u32 t32 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v75 + 0x30), &t31, t30, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-          if (t32 != 0) {
-           continue;
-          } else {
-           break;
-          }
-         }
+         __atomic_add_fetch((u32*)((u8*)v75 + 0x30), 0x1u, __ATOMIC_ACQ_REL);
         }
        }
       }

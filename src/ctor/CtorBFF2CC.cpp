@@ -134,7 +134,7 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                             u64 v17 = At<u64>((void*)v16, 0x38);
                             f32 v18 = At<f32>((void*)v17, 0x0);
                             f32 v19 = At<f32>((void*)v17, 0x20);
-                            f32 t14 = -(v19 * r2.f2);
+                            [[gnu::nodebug]] f32 t14 = -(v19 * r2.f2);
                             f32 t15 = __builtin_elementwise_fma(-(r2.f0), v18, t14);
                             f32 t16 = (t15 >= 0.0f) ? 1.0f : -1.0f;
                             f32 t17 = r3 * t16;

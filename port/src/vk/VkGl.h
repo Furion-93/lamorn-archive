@@ -15,6 +15,9 @@ void* GetProc(const char* name);  // "glDrawArrays..."; null: not implemented
 bool PipelineReady(unsigned mode);
 // A draw was left out because this program (glCreateProgram) is not linked yet: its link goes before those nothing has asked for
 void HurryProgram(unsigned program, bool effect);
+// A draw with this linked program comes soon: its shaders are compiled before what can wait. raster: what the vertex shader is
+// compiled for: depth 0..1 (else -1..1) | depth clamp << 1 | polygon mode (0 points, 1 lines, 2 filled) << 2
+void PrepareProgram(unsigned program, unsigned raster);
 void DrawableSize(int* w, int* h);  // of the window; the picture framebuffer 0 holds follows it
 void Swap(int interval);            // shows framebuffer 0; interval as SDL_GL_SetSwapInterval
 void Stop();                        // waits for the GPU and stores the pipeline cache

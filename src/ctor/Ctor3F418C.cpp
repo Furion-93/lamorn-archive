@@ -87,8 +87,9 @@ void Fn_71003F418C(Obj3F418C* self, u8* a1, u8* a2) {
         m6 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
     if (!(t2 == 0)) {
         At<void*>(frame, 0x10) = (u8*)self + 0xC8;
         At<void*>(frame, 0x18) = (u8*)self + 0xD8;

@@ -100,14 +100,14 @@ Floats4f Fn_71001B3760(Obj1B3760* self, u8* a1, f32 f0) {
     m38 = m32;
     f32 t12 = m38 * f0;
     f32 v18 = At<f32>(G_71013BEF24, 0);
-    f32 t13 = t12 * v18;
+    [[gnu::nodebug]] f32 t13 = t12 * v18;
     f32 t14 = t13 * 0.5f;
     f32 r2 = Fn_cosf(t14);
     f32 r3 = Fn_sinf(t14);
     f32 t15 = r3 * 0.0f;
     f32 t16 = v7 * r3;
-    f32 t17 = v8 * r3;
-    f32 t18 = __builtin_elementwise_fma(r2, v6, t17);
+    [[gnu::nodebug]] f32 t17 = v8 * r3;
+    [[gnu::nodebug]] f32 t18 = __builtin_elementwise_fma(r2, v6, t17);
     f32 t19 = __builtin_elementwise_fma(t15, v6, t16);
     f32 t20 = __builtin_elementwise_fma(-(v7), t15, t18);
     f32 t21 = v6 * t15;

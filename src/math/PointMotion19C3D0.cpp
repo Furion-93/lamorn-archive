@@ -177,13 +177,13 @@ Vec3f19C3D0 PointMotion19C3D0(BodyTable19C3D0* table, Object19C3D0* obj) {
             Matrix34 mb = bp.GetMatrix();
             if (CollideShapes19C3D0(shape, &ma, other, &mb, obj->mContactParams, &c) && c.mCount >= 1) {
                 f32 ex = ox - px, ey = oy - py, ez = oz - pz;
-                f32 best = ey * ey;
+                [[gnu::nodebug]] f32 best = ey * ey;
                 best = ex * ex + best;
                 best = ez * ez + best;
                 Vec3f19C3D0* p = c.mPoints;
                 for (s32 n = c.mCount; n != 0; n--, p++) {
                     f32 qx = p->x - px, qy = p->y - py, qz = p->z - pz;
-                    f32 d = qy * qy;
+                    [[gnu::nodebug]] f32 d = qy * qy;
                     d = qx * qx + d;
                     d = qz * qz + d;
                     if (d > best) {

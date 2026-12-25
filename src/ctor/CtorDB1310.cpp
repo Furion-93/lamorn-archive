@@ -48,8 +48,9 @@ Floats2f GetDB1310(ObjDB1310* self, u8* a1) {
             m2 = t6;
         }
         u32 t7 = (u32)(m1 | m2);
-        u32 t8 = (u32)((l1 < 0xDull) ? 0x6u : 0x3u);
-        u32 t9 = (u32)((t7 != 0x0u) ? t8 : 0x0u);
+        u32 t9 = (u32)(0x0u);
+        if ((t7 != 0x0u))  // warm 100
+            t9 = (u32)((u32)((u32)((l1 < 0xDull) ? 0x6u : 0x3u)));  // warm 100
         u32 t10 = (u32)(t9 + (u32)l0);
         if ((u64)(u64)((u8*)l1 + 0x1) != 0x13ull) {
             u64 nl0 = (u64)t10;

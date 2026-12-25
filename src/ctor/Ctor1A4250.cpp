@@ -70,7 +70,7 @@ void* Init1A4250(Obj1A4250* self, u8* a1, u8* a2, u8* a3) {
         f32 v25 = At<f32>((void*)v3, 0x54);
         f32 t13 = v17 - v20;
         f32 t14 = v19 - v22;
-        f32 t15 = t12 * v24;
+        [[gnu::nodebug]] f32 t15 = t12 * v24;
         f32 t16 = __builtin_elementwise_fma(t13, v23, t15);
         f32 t17 = __builtin_elementwise_fma(t14, v25, t16);
         m1 = v18;
@@ -88,7 +88,7 @@ void* Init1A4250(Obj1A4250* self, u8* a1, u8* a2, u8* a3) {
     f32 t20 = m3 - v29;
     f32 v30 = At<f32>((void*)v26, 0x4C);
     f32 v31 = At<f32>((void*)v26, 0x50);
-    f32 t21 = t18 * v31;
+    [[gnu::nodebug]] f32 t21 = t18 * v31;
     f32 v32 = At<f32>((void*)v26, 0x54);
     f32 t22 = __builtin_elementwise_fma(t19, v30, t21);
     f32 t23 = __builtin_elementwise_fma(t20, v32, t22);
@@ -117,7 +117,7 @@ void* Init1A4250(Obj1A4250* self, u8* a1, u8* a2, u8* a3) {
         f32 v41 = At<f32>((void*)v26, 0x50);
         f32 t25 = v33 - v35;
         f32 t26 = v37 - v38;
-        f32 t27 = t24 * v41;
+        [[gnu::nodebug]] f32 t27 = t24 * v41;
         f32 v42 = At<f32>((void*)v26, 0x54);
         f32 t28 = __builtin_elementwise_fma(t25, v40, t27);
         f32 t29 = __builtin_elementwise_fma(t26, v42, t28);
@@ -129,10 +129,10 @@ void* Init1A4250(Obj1A4250* self, u8* a1, u8* a2, u8* a3) {
         f32 t32 = v37 - v45;
         f32 v46 = At<f32>((void*)v39, 0x4C);
         f32 v47 = At<f32>((void*)v39, 0x50);
-        f32 t33 = t30 * v47;
-        f32 t34 = __builtin_elementwise_fma(t31, v46, t33);
+        [[gnu::nodebug]] f32 t33 = t30 * v47;
+        [[gnu::nodebug]] f32 t34 = __builtin_elementwise_fma(t31, v46, t33);
         f32 v48 = At<f32>((void*)v39, 0x54);
-        f32 t35 = __builtin_elementwise_fma(t32, v48, t34);
+        [[gnu::nodebug]] f32 t35 = __builtin_elementwise_fma(t32, v48, t34);
         void* m10;
         if (!(t29 < t35)) {
             m10 = a1;

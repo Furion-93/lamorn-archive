@@ -747,7 +747,7 @@ void Init6686B8(Obj6686B8* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                                                     m234 = t139;
                                                     goto tail26;
                                                 }
-                                                f32 t141 = r11.f3 * t127;
+                                                [[gnu::nodebug]] f32 t141 = r11.f3 * t127;
                                                 f32 t142 = __builtin_elementwise_fma(t130, r11.f0, t141);
                                                 f32 t143 = __builtin_elementwise_fma(-(t128), r11.f2, t142);
                                                 f32 t144 = __builtin_elementwise_fma(r11.f1, t129, t143);

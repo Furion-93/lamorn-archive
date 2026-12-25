@@ -232,17 +232,7 @@ Ret17CBB0 Init17CBB0(Obj17CBB0* self, u8* a1) {
                     ret.mUnk00 = G_7101776380;
                     ret.mUnk08 = v18;
                     ret.mUnk10 = v19;
-                    for (;;) {
-                        u32 t24 = __atomic_load_n((u32*)((u8*)v19 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t25 = (u32)(t24 + 0x1u);
-                        u32 t26 = t24;
-                        u32 t27 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v19 + 0x8), &t26, t25, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t27 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v19 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 v20 = At<u64>((void*)t22, 0x18);
                     u32 v21 = At<u32>((void*)t22, 0x20);
                     ret.mUnk00 = G_71017763C0;

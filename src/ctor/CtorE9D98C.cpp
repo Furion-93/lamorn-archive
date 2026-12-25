@@ -93,7 +93,7 @@ Floats4f Fn_7100E9D98C(ObjE9D98C* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0, 
             } else {
                 f32 t0 = __builtin_bit_cast(f32, v8);
                 f32 t1 = __builtin_bit_cast(f32, v12);
-                f32 t2 = t1 * t1;
+                [[gnu::nodebug]] f32 t2 = t1 * t1;
                 f32 t3 = __builtin_bit_cast(f32, v16);
                 f32 t4 = __builtin_elementwise_fma(t0, t0, t2);
                 f32 v20 = At<f32>(G_71013BE960, 0);
@@ -134,7 +134,7 @@ Floats4f Fn_7100E9D98C(ObjE9D98C* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0, 
     f32 t12 = t9 * v25;
     f32 v26 = At<f32>(a4, 0x8);
     f32 t13 = __builtin_elementwise_fma(t10, v24, t12);
-    f32 t14 = __builtin_elementwise_fma(t11, v26, t13);
+    [[gnu::nodebug]] f32 t14 = __builtin_elementwise_fma(t11, v26, t13);
     f32 t15 = t14 + f0;
     f32 v27 = At<f32>(loc10, 0x0);
     v4f t16 = vsetq_lane_f32(v27, vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);

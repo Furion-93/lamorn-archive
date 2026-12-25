@@ -159,7 +159,7 @@ u64 Fn_71013676B8(Obj13676B8* self, u8* a1) {
                                         f32 t11 = v20 - v8;
                                         f32 t12 = v19 - v7;
                                         f32 t13 = v21 - v9;
-                                        f32 t14 = t11 * t11;
+                                        [[gnu::nodebug]] f32 t14 = t11 * t11;
                                         f32 t15 = __builtin_elementwise_fma(t12, t12, t14);
                                         f32 t16 = __builtin_elementwise_fma(t13, t13, t15);
                                         f32 m8;

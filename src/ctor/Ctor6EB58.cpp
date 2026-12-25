@@ -78,7 +78,7 @@ u32 Init6EB58(Obj6EB58* self, u8* a1, u32 a2, u8* a3) {
     f32 t15 = __builtin_elementwise_fma(v18, v15, t11);
     f32 t16 = __builtin_elementwise_fma(v17, v13, -(t12));
     f32 t17 = __builtin_elementwise_fma(-(v15), v20, t13);
-    f32 t18 = __builtin_elementwise_fma(-(v16), v18, t14);
+    [[gnu::nodebug]] f32 t18 = __builtin_elementwise_fma(-(v16), v18, t14);
     f32 t19 = __builtin_elementwise_fma(-(v14), v19, t15);
     f32 v21 = At<f32>((void*)m14, 0x5C);
     At<f32>(loc10, 0xC) = t19;

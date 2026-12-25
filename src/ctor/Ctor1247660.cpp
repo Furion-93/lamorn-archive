@@ -381,7 +381,7 @@ u64 Init1247660(Obj1247660* self, u8* a1, f32 f0) {
                                     f32 t53 = r5.f1 * t50;
                                     f32 t54 = __builtin_elementwise_fma(v30, t51, t52);
                                     f32 t55 = __builtin_elementwise_fma(v31, t51, t53);
-                                    f32 t56 = r5.f2 * t50;
+                                    [[gnu::nodebug]] f32 t56 = r5.f2 * t50;
                                     f32 t57 = __builtin_elementwise_fma(v32, t51, t56);
                                     u64 r9 = Fn_710008307C(self, (u8*)a1 + 0x38, (u64)v57, (loc10 + 0x0));
                                     if ((u32)((u32)r9 + 0x1u) == 0) {

@@ -264,17 +264,7 @@ void Fn_7100ACCBB4(ObjACCBB4* self, u8* a1, u8* a2) {
                         u64 v48 = At<u64>(loc8, 0x10);
                         self->mUnk30 = v48;
                         if (!(m42 == 0)) {
-                            for (;;) {
-                                u32 t24 = __atomic_load_n((u32*)((u8*)m42 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t25 = (u32)(t24 + 0x1u);
-                                u32 t26 = t24;
-                                u32 t27 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m42 + 0x8), &t26, t25, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t27 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)m42 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v49 = At<u64>(loc8, 0x8);
                             if (!(v49 == 0)) {
                                 u32 m84;
@@ -389,17 +379,7 @@ void Fn_7100ACCBB4(ObjACCBB4* self, u8* a1, u8* a2) {
                             u64 v70 = At<u64>(loc8, 0x10);
                             self->mUnk18 = v70;
                             if (!(m65 == 0)) {
-                                for (;;) {
-                                    u32 t47 = __atomic_load_n((u32*)((u8*)m65 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t48 = (u32)(t47 + 0x1u);
-                                    u32 t49 = t47;
-                                    u32 t50 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m65 + 0x8), &t49, t48, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t50 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)((u8*)m65 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u64 v71 = At<u64>(loc8, 0x8);
                                 if (!(v71 == 0)) {
                                     u32 m86;

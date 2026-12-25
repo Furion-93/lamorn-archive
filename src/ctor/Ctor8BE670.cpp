@@ -134,9 +134,9 @@ void Init8BE670(Obj8BE670* self, u8* a1, f32 f0) {
                             f32 t18 = v21 * t16;
                             f32 t19 = v30 * t16;
                             f32 t20 = __builtin_elementwise_fma(v27, t17, t19);
-                            f32 t21 = v25 * t16;
+                            [[gnu::nodebug]] f32 t21 = v25 * t16;
                             f32 t22 = __builtin_elementwise_fma(v28, t17, t18);
-                            f32 t23 = __builtin_elementwise_fma(v29, t17, t21);
+                            [[gnu::nodebug]] f32 t23 = __builtin_elementwise_fma(v29, t17, t21);
                             At<f32>(frame, 0x28) = r4.f0;
                             At<f32>(frame, 0x2C) = t20;
                             f32 v31 = At<f32>(frame, 0x1C);
@@ -230,9 +230,9 @@ void Init8BE670(Obj8BE670* self, u8* a1, f32 f0) {
                                 f32 t36 = v52 * t34;
                                 f32 t37 = v61 * t34;
                                 f32 t38 = __builtin_elementwise_fma(v58, t35, t37);
-                                f32 t39 = v56 * t34;
+                                [[gnu::nodebug]] f32 t39 = v56 * t34;
                                 f32 t40 = __builtin_elementwise_fma(v59, t35, t36);
-                                f32 t41 = __builtin_elementwise_fma(v60, t35, t39);
+                                [[gnu::nodebug]] f32 t41 = __builtin_elementwise_fma(v60, t35, t39);
                                 At<f32>(frame, 0x28) = r13.f0;
                                 At<f32>(frame, 0x2C) = t38;
                                 f32 v62 = At<f32>(frame, 0x1C);

@@ -76,7 +76,7 @@ void InitC5C3B0(ObjC5C3B0* self, u8* a1, u64 a2) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -140,7 +140,7 @@ void InitC5C3B0(ObjC5C3B0* self, u8* a1, u64 a2) {
                 }
                 u32 m17;
                 if (m15 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(m16);  // cold
+                    u32 t8 = (u32)((u32)(m16) >> 24 | ((u32)(m16) >> 8 & 0xFF00) | ((u32)(m16) << 8 & 0xFF0000) | (u32)(m16) << 24);  // cold
                     m17 = t8;  // cold
                 } else {
                     m17 = m16;

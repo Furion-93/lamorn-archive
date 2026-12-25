@@ -64,17 +64,7 @@ u32 Init7D74D4(Obj7D74D4* self, u64 a1) {
     At<u64>(loc0, 0x8) = v3;
     At<u64>(loc30, 0x0) = 0x0;
     At<u64>(loc30, 0x8) = v4;
-    for (;;) {
-        u32 t1 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t2 = (u32)(t1 + 0x1u);
-        u32 t3 = t1;
-        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t4 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     Fn_7100379748((loc40 + 0x0), (loc0 + 0x0));
     u64 v5 = At<u64>(loc0, 0x8);
     u32 m3;

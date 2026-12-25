@@ -161,17 +161,7 @@ u32 Fn_71003B70E8(Obj3B70E8* self, u64 a1, u64 a2) {
                             for (;;) {
                                 u32 v22 = At<u32>((void*)l7, 0x20);
                                 if (v22 == m26) {
-                                    for (;;) {
-                                        u32 t18 = __atomic_load_n((u32*)((u8*)l7 + 0x28), __ATOMIC_ACQUIRE);
-                                        u32 t19 = (u32)(t18 + 0x1u);
-                                        u32 t20 = t18;
-                                        u32 t21 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)l7 + 0x28), &t20, t19, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t21 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)l7 + 0x28), 0x1u, __ATOMIC_ACQ_REL);
                                     u32 v23 = self->mUnk12D4;
                                     At<u8>((void*)l7, 0x72) = 0x1;
                                     u32 v24 = (u32)At<u8>((void*)l7, 0x71);

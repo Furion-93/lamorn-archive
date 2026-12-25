@@ -103,7 +103,7 @@ u32 InitFD0C34(ObjFD0C34* self, u8* a1, u8* a2, u8* a3, u64 a4) {
     At<u32>(frame, 0x16C8) = 0x0;
     At<u64>(frame, 0x1910) = 0x0;
     At<u64>(frame, 0x1918) = 0x0;
-    v4f t14 = vcombine_f32(vget_low_f32(vrecpeq_f32(t13)), vdup_n_f32(0));
+    v4f t14 = vcombine_f32(vrecpe_f32(vget_low_f32(t13)), vdup_n_f32(0));
     At<u32>(frame, 0x170) = 0x0;
     At<u8>(frame, 0x174) = 0x0;
     At<u32>(frame, 0x178) = 0x0;

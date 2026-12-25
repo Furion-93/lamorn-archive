@@ -70,17 +70,7 @@ void InitB9A390(ObjB9A390* self, u64 a1) {
                 At<u64>((void*)l1, 0x8) = v6;
                 At<u64>((void*)l0, 0x0) = 0x0;
                 At<u64>((void*)l0, 0x8) = v4;
-                for (;;) {
-                    u32 t6 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t7 = (u32)(t6 + 0x1u);
-                    u32 t8 = t6;
-                    u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t9 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 if ((u64)(u64)((u8*)l0 + 0x10) != t5) {
                     u64 nl0 = (u64)(u64)(u8*)l0 + 0x10;
                     u64 nl1 = (u64)(u64)(u8*)l1 + 0x10;

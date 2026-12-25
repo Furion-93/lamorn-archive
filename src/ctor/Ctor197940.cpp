@@ -604,17 +604,7 @@ u64 Fn_7100197940(Obj197940* self, u8* a1, u64 a2) {
             self->mUnk1AA = 0x1;
             At<u64>(frame, 0x10) = 0x0;
             At<u64>(frame, 0x18) = v80;
-            for (;;) {
-                u32 t34 = __atomic_load_n((u32*)((u8*)v80 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t35 = (u32)(t34 + 0x1u);
-                u32 t36 = t34;
-                u32 t37 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v80 + 0x8), &t36, t35, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t37 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v80 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 v81 = self->mUnk10;
             u64 v82 = (u64)(s32)At<u32>((void*)v81, 0x30);
             if (!((u32)v82 == 0)) {

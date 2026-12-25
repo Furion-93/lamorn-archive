@@ -90,7 +90,7 @@ u64 Fn_7100F51960(ObjF51960* self, u8* a1) {
             u32 t1 = (u32)(v6 == 0 ? 0 : ((s32)v2 == (u32)1 << 31 && (s32)v6 == -1) ? (s32)v2 : (s32)v2 / (s32)v6);
             f32 t2 = (f32)(s32)v6;
             v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t2, vdupq_n_f32(0), 0), 0), t0, 0);
-            v4f t4 = vcombine_f32(vget_low_f32(vrecpeq_f32(t3)), vdup_n_f32(0));
+            v4f t4 = vcombine_f32(vrecpe_f32(vget_low_f32(t3)), vdup_n_f32(0));
             u32 t5 = (u32)(v2 - t1 * v6);
             u64 t6 = (u64)(((u32)(t1 & 0x1u) == 0) ? 0x3Cull : 0x40ull);
             u64 t7 = (u64)((u8*)v5) + t6;
@@ -110,7 +110,7 @@ u64 Fn_7100F51960(ObjF51960* self, u8* a1) {
             f32 v10 = At<f32>((void*)v5, 0x30);
             f32 t18 = (f32)__builtin_bit_cast(s32, v9);
             v4f t19 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t18, vdupq_n_f32(0), 0), 0), t0, 0);
-            v4f t20 = vcombine_f32(vget_low_f32(vrecpeq_f32(t19)), vdup_n_f32(0));
+            v4f t20 = vcombine_f32(vrecpe_f32(vget_low_f32(t19)), vdup_n_f32(0));
             f32 t21 = t17 * vgetq_lane_f32(t20, 0);
             f32 t22 = __builtin_elementwise_fma(t21, 2.0f, -1.0f);
             f32 r0 = Fn_RandomRangeF(v4, 0.0f, v10);

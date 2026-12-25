@@ -266,7 +266,7 @@ void PlaceStep988948(Self988948* self, LinkWorldFL* world) {
     } else {
         spacing = cfg->mSpacing;
     }
-    f32 jitter = Random988948(random) * 2.0f + -1.0f;
+    [[gnu::nodebug]] f32 jitter = Random988948(random) * 2.0f + -1.0f;
     cfg = self->mConfig;
     f32 along = cfg->mJitter * jitter + ((f32)self->mStep * spacing + cfg->mOffset);
     f32 t = cfg->mSteps.Evaluate(__builtin_fabsf(length) < kEps988948 ? 0.0f : along / length, nullptr);

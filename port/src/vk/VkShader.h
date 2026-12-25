@@ -84,6 +84,7 @@ void StartLink(std::shared_ptr<LinkJob> job);
 void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect);
 void StartWork(std::function<void()> work);  // on the same threads, before every link that waits
 void StartLater(std::function<void()> work);  // after everything else
+std::string WorkOpen();  // what waits in the queues, for the log
 void StopLinks();  // work that has not begun by then never does
 Linked Link(const std::vector<ShaderSource>& sources, const std::vector<std::string>& feedback);
 

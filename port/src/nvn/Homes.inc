@@ -133,10 +133,23 @@ void CheckHome(Home& h) {
     const uint8_t* memory = reinterpret_cast<const uint8_t*>((uintptr_t)h.host);
     readback::Shadow& s = *h.shadow;
     uint8_t* shadow = s.bytes.data();
-    constexpr size_t kBlock = 4096;
+    static constexpr size_t kBlock = 4096, kPart = 64 * kBlock;
+    struct Look {
+        const uint8_t *memory, *shadow;
+        size_t size;
+        std::vector<uint8_t> differs;  // by block
+    };
+    static Look look;  // gMutex held
+    look.memory = memory, look.shadow = shadow, look.size = h.size, look.differs.assign((h.size + kBlock - 1) / kBlock, 0);
+    copies::Split((int)((h.size + kPart - 1) / kPart), [](int part, void* with) {
+        Look& l = *static_cast<Look*>(with);
+        const size_t last = std::min(((size_t)part + 1) * kPart, l.size);
+        for (size_t at = (size_t)part * kPart; at < last; at += kBlock)
+            l.differs[at / kBlock] = Differs(l.memory + at, l.shadow + at, std::min(kBlock, last - at));
+    }, &look);
     for (size_t at = 0; at < h.size; at += kBlock) {
         const size_t end = std::min(at + kBlock, h.size);
-        if (!Differs(memory + at, shadow + at, end - at)) continue;
+        if (!look.differs[at / kBlock]) continue;
         std::lock_guard<std::mutex> lock(s.mutex);
         const bool newer = h.dirty || !readback::IsDone(h.job);  // the GPU has newer content than the shadow
         for (size_t i = at; i < end;) {

@@ -30,8 +30,9 @@ u32 Init946DC0(Obj946DC0* self, u8* a1, u8* a2, u8* a3, u8* a4) {
     alignas(16) u8 frame[0x40];
     u64 v0 = At<u64>(a2, 0x968);
     u32 v1 = At<u32>(a1, 0x0);
+    u64 rt1 = v0 + 0x48;
     u32 v2 = At<u32>((void*)v0, 0x30);
-    u64 t0 = (u64)((v2 != v1) ? v0 : (u64)(u64)((u8*)v0 + 0x48));
+    u64 t0 = (u64)((v2 != v1) ? v0 : rt1);
     u32 v3 = At<u32>(a3, 0x0);
     u32 m30;
     if (v3 == 0x1u) {
@@ -84,8 +85,9 @@ u32 Init946DC0(Obj946DC0* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             u64 l0 = t4;
             u64 l1 = v0;
             for (;;) {
+                u64 rt0 = l1 + 0x48;
                 u32 v18 = At<u32>((void*)l1, 0x30);
-                u64 t5 = (u64)((v18 != v1) ? l1 : (u64)(u64)((u8*)l1 + 0x48));
+                u64 t5 = (u64)((v18 != v1) ? l1 : rt0);
                 f32 v19 = At<f32>((void*)t5, 0x14);
                 f32 t6 = __builtin_fabsf(v19);
                 if (!(t6 < v17)) {

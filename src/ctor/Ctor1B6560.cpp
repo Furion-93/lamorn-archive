@@ -452,7 +452,9 @@ void Init1B6560(Obj1B6560* self, u8* a1, f32 f0) {
                                                 for (;;) {
                                                     u32 v94 = At<u32>((void*)v61, 0x0);
                                                     u32 v95 = At<u32>((void*)l7, 0x30);
-                                                    u64 t44 = (u64)((v95 != v94) ? l7 : (u64)((u64)l7 + 0x48));
+                                                    u64 t44 = (u64)(l7);
+                                                    if (!((v95 != v94)))  // cold
+                                                        t44 = (u64)((u64)((u64)l7 + 0x48));  // cold
                                                     u32 v96 = At<u32>((void*)t44, 0x34);
                                                     self->mUnk66C = v96;
                                                     u32 v97 = At<u32>((void*)t44, 0x1C);

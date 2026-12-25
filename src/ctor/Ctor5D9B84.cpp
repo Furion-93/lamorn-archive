@@ -51,8 +51,9 @@ void Init5D9B84(Obj5D9B84* self, u8* a1, u8* a2) {
         m6 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
     if (!(t2 == 0)) {
         u64 l1 = 0x0;
         for (;;) {
@@ -102,8 +103,9 @@ void Init5D9B84(Obj5D9B84* self, u8* a1, u8* a2) {
                 m12 = v19;
                 m11 = v13;
             }
-            u32 t6 = (u32)(u32)(((m12 >> 8) & 0x00FF00FF) | ((m12 & 0x00FF00FF) << 8));
-            u32 t7 = (u32)((m11 != 0x0u) ? m12 : t6);
+            u32 t7 = (u32)(m12);
+            if (!((m11 != 0x0u)))  // cold
+                t7 = (u32)((u32)((u32)(u32)(((m12 >> 8) & 0x00FF00FF) | ((m12 & 0x00FF00FF) << 8))));  // cold
             if (m9 == 0x7BDB4C36u) {
                 u64 r3 = Fn_71005D9F20(a1);
                 self->mUnk20 = (u32)r3;

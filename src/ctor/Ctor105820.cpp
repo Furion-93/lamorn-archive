@@ -165,7 +165,7 @@ void Init105820(Obj105820* self, u8* a1, u64 a2) {
                                                         f32 v30 = At<f32>(loc3C, 0x108);
                                                         f32 t16 = v28 - v25;
                                                         f32 v31 = At<f32>((void*)v27, 0x44);
-                                                        f32 t17 = t15 * t15;
+                                                        [[gnu::nodebug]] f32 t17 = t15 * t15;
                                                         f32 t18 = v31 - v30;
                                                         f32 t19 = __builtin_elementwise_fma(t16, t16, t17);
                                                         f32 t20 = __builtin_elementwise_fma(t18, t18, t19);

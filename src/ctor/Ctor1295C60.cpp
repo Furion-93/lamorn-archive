@@ -84,8 +84,8 @@ u64 Fn_7101295C60(Obj1295C60* self, u8* a1, f32 f0) {
                             u64 v7 = At<u64>(loc0, 0x0);  // warm
                             u64 v8 = At<u64>(loc0, 0x8);  // warm
                             v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v6, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v7), vcreate_u64(v8))), 0);  // warm
-                            v4f t4 = vcombine_f32(vget_low_f32(vrecpeq_f32(t3)), vdup_n_f32(0));  // warm
-                            f32 t5 = r2 * vgetq_lane_f32(t4, 0);  // warm
+                            v4f t4 = vcombine_f32(vrecpe_f32(vget_low_f32(t3)), vdup_n_f32(0));  // warm
+                            [[gnu::nodebug]] f32 t5 = r2 * vgetq_lane_f32(t4, 0);  // warm
                             f32 t6 = t5 * f0;  // warm
                             m0 = t6;  // warm
                         }

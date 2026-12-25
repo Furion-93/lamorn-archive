@@ -72,7 +72,8 @@ u64 Init1CDB60(Obj1CDB60* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                     u64 l15 = a7;
                     for (;;) {
                         u64 v5 = At<u64>(loc8, 0x8);
-                        u64 t4 = (u64)((l10 != 0x0ull) ? (u64)(u64)((u8*)l10 + 0x40) : v5);
+                        u64 rt1 = l10 + 0x40;
+                        u64 t4 = (u64)((l10 != 0x0ull) ? rt1 : v5);
                         u64 v6 = At<u64>((void*)t4, 0x0);
                         u32 m4;
                         u64 m3;
@@ -117,7 +118,8 @@ u64 Init1CDB60(Obj1CDB60* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                             m5 = v6;
                         }
                         u64 v9 = At<u64>((void*)l10, 0x20);
-                        u64 t5 = (u64)((v9 == 0x0ull) ? (u64)(u64)G_71013CE3C0 : (u64)(u64)((u8*)v9 + 0x18));
+                        u64 rt0 = v9 + 0x18;
+                        u64 t5 = (u64)((v9 == 0x0ull) ? (u64)(u64)G_71013CE3C0 : rt0);
                         u32 v10 = At<u32>((void*)t5, 0x0);
                         u64 m70;
                         u64 m71;

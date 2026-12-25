@@ -65,7 +65,7 @@ u64 Fn_7100D236B8(ObjD236B8* self, u64 a1) {
                 f32 t0 = -r4.f2;
                 At<u32>(loc10, 0x18) = 0xBF800000;
                 f32 t1 = r4.f1 * -0.0f;
-                f32 t2 = __builtin_elementwise_fma(-r4.f1, 0.0f, -t0);
+                [[gnu::nodebug]] f32 t2 = __builtin_elementwise_fma(-r4.f1, 0.0f, -t0);
                 f32 t3 = r4.f0 * -0.0f;
                 f32 v5 = At<f32>((void*)v4, 0x2E0);
                 f32 t4 = __builtin_elementwise_fma(-r4.f2, 0.0f, -t3);

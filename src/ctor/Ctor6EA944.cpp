@@ -145,17 +145,7 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
                 Floats4f r2 = Fn_memcpy((loc8 + 0x4), v14, 0x30);
                 At<u64>(loc8, 0x38) = 0x0;
                 At<void*>(loc8, 0x40) = G_7101825338;
-                for (;;) {
-                    u32 t9 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                    u32 t10 = (u32)(t9 + 0x1u);
-                    u32 t11 = t9;
-                    u32 t12 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t11, t10, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t12 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v15 = self->mUnk10;
                 u64 v16 = (u64)(s32)At<u32>((void*)v15, 0x30);
                 if (!((u32)v16 == 0)) {
@@ -166,31 +156,21 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
                     f32 l4 = r2.f2;
                     f32 l5 = r2.f3;
                     u64 l6 = 0x0;
-                    u64 l7 = v17;
-                    u64 l8 = t13;
-                    for (;;) {
+                    u8 (*l7)[0x40] = (u8 (*)[0x40])(v17);
+                    u8 (*e7)[0x40] = l7 + v16;
+                    for (; l7 != e7; ++l7) {
                         u32 v18 = At<u32>((void*)l7, 0x0);
                         u64 m47;
                         if (v18 == v12) {
-                            Pair2 p3 = Fn_FireConnection(self, a1, l7, (loc8 + 0x38), (loc8 + 0x0));
+                            Pair2 p3 = Fn_FireConnection(self, a1, ((u64)l7), (loc8 + 0x38), (loc8 + 0x0));
                             u64 r3 = p3.x;
                             u64 y3 = p3.y;
                             m47 = y3;
                         } else {
                             m47 = l6;
                         }
-                        u64 t14 = (u64)(l8 - 0x40ull);
-                        if (l8 != 0x40ull) {
-                            u64 nl6 = m47;
-                            u64 nl7 = (u64)(u64)(u8*)l7 + 0x40;
-                            u64 nl8 = t14;
-                            l6 = nl6;
-                            l7 = nl7;
-                            l8 = nl8;
-                            continue;
-                        } else {
-                            break;
-                        }
+                        u64 nl6 = m47;
+                        l6 = nl6;
                     }
                 }
                 u64 v19 = At<u64>(loc8, 0x40);
@@ -232,17 +212,7 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
                     Floats4f r6 = Fn_memcpy((loc8 + 0x4), v30, 0x30);
                     At<u64>(loc8, 0x38) = 0x0;
                     At<void*>(loc8, 0x40) = G_7101825338;
-                    for (;;) {
-                        u32 t19 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                        u32 t20 = (u32)(t19 + 0x1u);
-                        u32 t21 = t19;
-                        u32 t22 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t21, t20, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t22 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                     u64 v31 = self->mUnk10;
                     u64 v32 = (u64)(s32)At<u32>((void*)v31, 0x30);
                     if (!((u32)v32 == 0)) {
@@ -253,31 +223,21 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
                         f32 l11 = r6.f2;
                         f32 l12 = r6.f3;
                         u64 l13 = 0x0;
-                        u64 l14 = v33;
-                        u64 l15 = t23;
-                        for (;;) {
+                        u8 (*l14)[0x40] = (u8 (*)[0x40])(v33);
+                        u8 (*e14)[0x40] = l14 + v32;
+                        for (; l14 != e14; ++l14) {
                             u32 v34 = At<u32>((void*)l14, 0x0);
                             u64 m78;
                             if (v34 == v28) {
-                                Pair2 p7 = Fn_FireConnection(self, a1, l14, (loc8 + 0x38), (loc8 + 0x0));
+                                Pair2 p7 = Fn_FireConnection(self, a1, ((u64)l14), (loc8 + 0x38), (loc8 + 0x0));
                                 u64 r7 = p7.x;
                                 u64 y7 = p7.y;
                                 m78 = y7;
                             } else {
                                 m78 = l13;
                             }
-                            u64 t24 = (u64)(l15 - 0x40ull);
-                            if (l15 != 0x40ull) {
-                                u64 nl13 = m78;
-                                u64 nl14 = (u64)(u64)(u8*)l14 + 0x40;
-                                u64 nl15 = t24;
-                                l13 = nl13;
-                                l14 = nl14;
-                                l15 = nl15;
-                                continue;
-                            } else {
-                                break;
-                            }
+                            u64 nl13 = m78;
+                            l13 = nl13;
                         }
                     }
                     u64 v35 = At<u64>(loc8, 0x40);

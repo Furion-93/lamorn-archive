@@ -169,10 +169,10 @@ u64 Init75210(Obj75210* self) {
                     f32 t62 = -(t59 * t24);
                     f32 t63 = __builtin_elementwise_fma(t23, t57, t62);
                     f32 t64 = -(t57 * t22);
-                    f32 t65 = __builtin_elementwise_fma(t24, t58, t64);
-                    f32 t66 = t31 * t63;
-                    f32 t67 = __builtin_elementwise_fma(t61, t29, t66);
-                    f32 t68 = __builtin_elementwise_fma(t65, t33, t67);
+                    [[gnu::nodebug]] f32 t65 = __builtin_elementwise_fma(t24, t58, t64);
+                    [[gnu::nodebug]] f32 t66 = t31 * t63;
+                    [[gnu::nodebug]] f32 t67 = __builtin_elementwise_fma(t61, t29, t66);
+                    [[gnu::nodebug]] f32 t68 = __builtin_elementwise_fma(t65, t33, t67);
                     if (t68 < 0.0f) {
                         goto tail3;
                     } else {
@@ -182,15 +182,15 @@ u64 Init75210(Obj75210* self) {
                         f32 t72 = v14 - v22;
                         f32 t73 = v15 - v23;
                         f32 t74 = v16 - v24;
-                        f32 t75 = -(t73 * t71);
-                        f32 t76 = __builtin_elementwise_fma(t70, t74, t75);
-                        f32 t77 = -(t74 * t69);
-                        f32 t78 = __builtin_elementwise_fma(t71, t72, t77);
-                        f32 t79 = -(t72 * t70);
-                        f32 t80 = __builtin_elementwise_fma(t69, t73, t79);
-                        f32 t81 = t31 * t78;
-                        f32 t82 = __builtin_elementwise_fma(t76, t29, t81);
-                        f32 t83 = __builtin_elementwise_fma(t80, t33, t82);
+                        [[gnu::nodebug]] f32 t75 = -(t73 * t71);
+                        [[gnu::nodebug]] f32 t76 = __builtin_elementwise_fma(t70, t74, t75);
+                        [[gnu::nodebug]] f32 t77 = -(t74 * t69);
+                        [[gnu::nodebug]] f32 t78 = __builtin_elementwise_fma(t71, t72, t77);
+                        [[gnu::nodebug]] f32 t79 = -(t72 * t70);
+                        [[gnu::nodebug]] f32 t80 = __builtin_elementwise_fma(t69, t73, t79);
+                        [[gnu::nodebug]] f32 t81 = t31 * t78;
+                        [[gnu::nodebug]] f32 t82 = __builtin_elementwise_fma(t76, t29, t81);
+                        [[gnu::nodebug]] f32 t83 = __builtin_elementwise_fma(t80, t33, t82);
                         if (t83 < 0.0f) {
                             goto tail3;
                         } else {
@@ -205,15 +205,15 @@ u64 Init75210(Obj75210* self) {
                             f32 t88 = v30 - v26;
                             f32 t89 = v14 - v27;
                             f32 t90 = v16 - v26;
-                            f32 t91 = -(t86 * t88);
-                            f32 t92 = __builtin_elementwise_fma(t85, t90, t91);
-                            f32 t93 = -(t90 * t87);
-                            f32 t94 = __builtin_elementwise_fma(t88, t89, t93);
-                            f32 t95 = -(t89 * t85);
-                            f32 t96 = __builtin_elementwise_fma(t87, t86, t95);
-                            f32 t97 = t31 * t94;
-                            f32 t98 = __builtin_elementwise_fma(t92, t29, t97);
-                            f32 t99 = __builtin_elementwise_fma(t96, t33, t98);
+                            [[gnu::nodebug]] f32 t91 = -(t86 * t88);
+                            [[gnu::nodebug]] f32 t92 = __builtin_elementwise_fma(t85, t90, t91);
+                            [[gnu::nodebug]] f32 t93 = -(t90 * t87);
+                            [[gnu::nodebug]] f32 t94 = __builtin_elementwise_fma(t88, t89, t93);
+                            [[gnu::nodebug]] f32 t95 = -(t89 * t85);
+                            [[gnu::nodebug]] f32 t96 = __builtin_elementwise_fma(t87, t86, t95);
+                            [[gnu::nodebug]] f32 t97 = t31 * t94;
+                            [[gnu::nodebug]] f32 t98 = __builtin_elementwise_fma(t92, t29, t97);
+                            [[gnu::nodebug]] f32 t99 = __builtin_elementwise_fma(t96, t33, t98);
                             if (!(t99 < 0.0f)) {
                                 m36 = (u32)l1;
                                 break;
@@ -257,20 +257,20 @@ u64 Init75210(Obj75210* self) {
             At<f32>(frame, 0x18) = v10;
             At<f32>(frame, 0x1C) = v12;
             f32 t109 = v9 - v5;
-            f32 t110 = t107 * t107;
+            [[gnu::nodebug]] f32 t110 = t107 * t107;
             At<f32>(frame, 0x44) = v5;
             At<f32>(frame, 0x48) = v4;
-            f32 t111 = t101 * t101;
-            f32 t112 = __builtin_elementwise_fma(t100, t100, t111);
-            f32 t113 = __builtin_elementwise_fma(t103, t103, t110);
+            [[gnu::nodebug]] f32 t111 = t101 * t101;
+            [[gnu::nodebug]] f32 t112 = __builtin_elementwise_fma(t100, t100, t111);
+            [[gnu::nodebug]] f32 t113 = __builtin_elementwise_fma(t103, t103, t110);
             f32 t114 = v9 - v11;
             At<f32>(frame, 0xC) = v6;
             f32 t115 = v7 - v6;
             At<f32>(frame, 0x60) = t104;
             At<f32>(frame, 0x64) = t102;
-            f32 t116 = __builtin_elementwise_fma(t102, t102, t112);
-            f32 t117 = __builtin_elementwise_fma(t104, t104, t113);
-            f32 t118 = t0 * t0;
+            [[gnu::nodebug]] f32 t116 = __builtin_elementwise_fma(t102, t102, t112);
+            [[gnu::nodebug]] f32 t117 = __builtin_elementwise_fma(t104, t104, t113);
+            [[gnu::nodebug]] f32 t118 = t0 * t0;
             f32 t119 = __builtin_elementwise_fma(t1, t1, t118);
             f32 t120 = t114 * t114;
             f32 t121 = __builtin_elementwise_fma(t106, t106, t120);

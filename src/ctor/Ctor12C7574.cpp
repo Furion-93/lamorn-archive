@@ -141,7 +141,7 @@ void Fn_71012C7574(Obj12C7574* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                         Floats3f r4 = Fn_Mtx34_598838_MultiplyTransposed(v13, (loc24 + 0x0));
                         At<f32>(loc18, 0x0) = r4.f0;
                         At<f32>(loc18, 0x4) = r4.f1;
-                        f32 t4 = v9 * r4.f1;
+                        [[gnu::nodebug]] f32 t4 = v9 * r4.f1;
                         f32 t5 = __builtin_elementwise_fma(r4.f0, v8, t4);
                         f32 v14 = G_71013BE6A4;
                         At<f32>(loc18, 0x8) = r4.f2;

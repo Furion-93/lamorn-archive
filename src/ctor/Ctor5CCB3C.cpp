@@ -899,7 +899,7 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
                                             f32 t163 = t161 * t161;
                                             f32 t164 = -(t161 * t161);
                                             f32 t165 = (t161 >= 0.0f) ? t163 : t164;
-                                            f32 t166 = v94 * v94;
+                                            [[gnu::nodebug]] f32 t166 = v94 * v94;
                                             f32 t167 = -(v94 * v94);
                                             f32 t168 = (v94 >= 0.0f) ? t166 : t167;
                                             f32 t169 = t157 * vgetq_lane_f32(m251, 2);

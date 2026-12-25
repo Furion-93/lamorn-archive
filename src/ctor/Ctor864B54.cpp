@@ -222,10 +222,10 @@ u32 Init864B54(Obj864B54* self, u8* a1, u8* a2, u8* a3) {
                                         f32 v38 = At<f32>((void*)t54, 0x8);
                                         f32 t57 = v36 - t51;
                                         f32 t58 = v38 - t53;
-                                        f32 t59 = t56 * t56;
+                                        [[gnu::nodebug]] f32 t59 = t56 * t56;
                                         At<f32>(loc14, 0x0) = t57;
                                         At<f32>(loc14, 0x4) = t56;
-                                        f32 t60 = __builtin_elementwise_fma(t57, t57, t59);
+                                        [[gnu::nodebug]] f32 t60 = __builtin_elementwise_fma(t57, t57, t59);
                                         At<f32>(loc14, 0x8) = t58;
                                         f32 t61 = __builtin_elementwise_fma(t58, t58, t60);
                                         u64 m55;
@@ -243,7 +243,7 @@ u32 Init864B54(Obj864B54* self, u8* a1, u8* a2, u8* a3) {
                                                 Floats3f r3 = Fn_SafeNormalized((loc14 + 0x0), 0x0, 0x0);
                                                 u64 v41 = At<u64>(loc0, 0x0);
                                                 u64 v42 = At<u64>(loc0, 0x8);
-                                                f32 t62 = m31 * r3.f1;
+                                                [[gnu::nodebug]] f32 t62 = m31 * r3.f1;
                                                 f32 t63 = __builtin_elementwise_fma(r3.f0, __builtin_bit_cast(f32, (u32)v41), t62);
                                                 f32 v43 = At<f32>(a2, 0x1C);
                                                 f32 t64 = __builtin_elementwise_fma(r3.f2, m32, t63);
@@ -296,7 +296,7 @@ u32 Init864B54(Obj864B54* self, u8* a1, u8* a2, u8* a3) {
                                             Floats3f r8 = Fn_SafeNormalized((loc14 + 0x0), l5, (u64)v33);
                                             u64 v51 = At<u64>(loc0, 0x0);
                                             u64 v52 = At<u64>(loc0, 0x8);
-                                            f32 t71 = m31 * r8.f1;
+                                            [[gnu::nodebug]] f32 t71 = m31 * r8.f1;
                                             f32 t72 = __builtin_elementwise_fma(r8.f0, __builtin_bit_cast(f32, (u32)v51), t71);
                                             f32 v53 = At<f32>(a2, 0x1C);
                                             f32 t73 = __builtin_elementwise_fma(r8.f2, m32, t72);

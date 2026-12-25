@@ -93,17 +93,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                         goto tail3;
                     } else {
                         u64 v17 = At<u64>((void*)l0, 0x18);
-                        for (;;) {
-                            u32 t4 = __atomic_load_n((u32*)((u8*)v17 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t5 = (u32)(t4 + 0x1u);
-                            u32 t6 = t4;
-                            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v17 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t7 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v17 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v18 = At<u64>(a1, 0x6F0260);
                         u64 v19 = At<u64>(self, 0x8C);
                         u64 v20 = G_71018CE5F8;
@@ -278,17 +268,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                             m112 = 0x1;
                         }
                         tail7:;
-                        for (;;) {
-                            u32 t12 = __atomic_load_n((u32*)((u8*)m113), __ATOMIC_ACQUIRE);
-                            u32 t13 = (u32)(t12 + 0x1u);
-                            u32 t14 = t12;
-                            u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m113), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t15 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)m113), 0x1u, __ATOMIC_ACQ_REL);
                         u32 m116;
                         for (;;) {
                             u32 t16 = __atomic_load_n((u32*)((u8*)m107 + 0x8), __ATOMIC_ACQUIRE);
@@ -356,17 +336,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
         }
         tail2:;
         {
-            for (;;) {
-                u32 t22 = __atomic_load_n((u32*)((u8*)v11 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t23 = (u32)(t22 + 0x1u);
-                u32 t24 = t22;
-                u32 t25 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v11 + 0x8), &t24, t23, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t25 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v11 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 v51 = At<u64>((void*)v8, 0x570);
             u64 v52 = At<u64>((void*)v8, 0x568);
             u64 m190;
@@ -404,17 +374,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                             goto tail10;
                         } else {
                             u64 v58 = At<u64>((void*)l2, 0x18);
-                            for (;;) {
-                                u32 t26 = __atomic_load_n((u32*)((u8*)v58 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t27 = (u32)(t26 + 0x1u);
-                                u32 t28 = t26;
-                                u32 t29 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v58 + 0x8), &t28, t27, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t29 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v58 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u32 m162;
                             for (;;) {
                                 u32 t30 = __atomic_load_n((u32*)((u8*)v11 + 0x8), __ATOMIC_ACQUIRE);
@@ -494,17 +454,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                 m195 = m180;
                 m185 = m170;
             }
-            for (;;) {
-                u32 t34 = __atomic_load_n((u32*)((u8*)m190), __ATOMIC_ACQUIRE);
-                u32 t35 = (u32)(t34 + 0x1u);
-                u32 t36 = t34;
-                u32 t37 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m190), &t36, t35, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t37 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)m190), 0x1u, __ATOMIC_ACQ_REL);
             u32 m198;
             for (;;) {
                 u32 t38 = __atomic_load_n((u32*)((u8*)m194 + 0x8), __ATOMIC_ACQUIRE);
@@ -608,17 +558,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                                 goto tail14;
                             } else {
                                 u64 v86 = At<u64>((void*)l3, 0x18);
-                                for (;;) {
-                                    u32 t42 = __atomic_load_n((u32*)((u8*)v86 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t43 = (u32)(t42 + 0x1u);
-                                    u32 t44 = t42;
-                                    u32 t45 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v86 + 0x8), &t44, t43, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t45 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)((u8*)v86 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u32 m217;
                                 for (;;) {
                                     u32 t46 = __atomic_load_n((u32*)((u8*)m209), __ATOMIC_ACQUIRE);
@@ -703,17 +643,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                     m264 = m204;
                 }
                 tail16:;
-                for (;;) {
-                    u32 t50 = __atomic_load_n((u32*)((u8*)m269), __ATOMIC_ACQUIRE);
-                    u32 t51 = (u32)(t50 + 0x1u);
-                    u32 t52 = t50;
-                    u32 t53 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m269), &t52, t51, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t53 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)m269), 0x1u, __ATOMIC_ACQ_REL);
                 u32 m279;
                 for (;;) {
                     u32 t54 = __atomic_load_n((u32*)((u8*)m276 + 0x8), __ATOMIC_ACQUIRE);
@@ -963,17 +893,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                     m437 = 0x1;
                 }
                 tail21:;
-                for (;;) {
-                    u32 t62 = __atomic_load_n((u32*)((u8*)m438), __ATOMIC_ACQUIRE);
-                    u32 t63 = (u32)(t62 + 0x1u);
-                    u32 t64 = t62;
-                    u32 t65 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m438), &t64, t63, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t65 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)m438), 0x1u, __ATOMIC_ACQ_REL);
                 u32 m441;
                 for (;;) {
                     u32 t66 = __atomic_load_n((u32*)((u8*)m432 + 0x8), __ATOMIC_ACQUIRE);

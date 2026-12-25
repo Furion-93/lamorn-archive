@@ -49,6 +49,7 @@ GAME u64 __wrap__ZN24CVariableReaderComponent12AddToMaximumEP12StateContextP12Me
 GAME u64 __real__ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message(u8* component, u8* world, u8* message, float a, float b);  // every message to the inventory
 GAME u64 __wrap__ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message(u8* component, u8* world, u8* message, float a, float b);
 GAME bool mp4x_more_crystals(u8* component, u8* world, u8* message);  // FreeGame.cpp
+GAME bool mp4x_first_ammo(u8* component, u8* world, const u8* message);
 GAME void __real_Fn_71006F4600(u8* pickup, u8* world, u64 by, u64 how);
 GAME void __wrap_Fn_71006F4600(u8* pickup, u8* world, u64 by, u64 how);
 GAME void __real__Z13AddToVariableP17GameVariableTablePhRK15GameVariableRef10ShowChangePvf(u8* inventory, u8* world, const u8* key, u64 notice, u8* place, float amount);
@@ -590,6 +591,7 @@ void mp4x_start_randomizer() {
 }
 
 u64 __wrap__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(u8* component, u8* world, const u8* message) {
+    if (mp4x_first_ammo(component, world, message)) return 0;
     alignas(8) u8 changed[kMessageSize];
     return __real__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(component, world, Swap(component, world, message, changed, true));
 }

@@ -152,13 +152,13 @@ Ret22B778 Fn_710022B778(Obj22B778* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5,
                                 f64 v32 = G_71013BF2E0;
                                 v4f t32 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t29, vdupq_n_f32(0), 0), 0), t31, 0);
                                 v4f t33 = vcombine_f32(vget_low_f32(vmaxq_f32(t32, vreinterpretq_f32_f64(vsetq_lane_f64(v32, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                v4f t34 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t33)), vdup_n_f32(0));
-                                v4f t35 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t34)), vdup_n_f32(0));
-                                v4f t36 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t33, t35)), vdup_n_f32(0));
-                                v4f t37 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t36)), vdup_n_f32(0));
-                                v4f t38 = vcombine_f32(vget_low_f32(vmulq_f32(t37, t37)), vdup_n_f32(0));
-                                v4f t39 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t33, t38)), vdup_n_f32(0));
-                                v4f t40 = vcombine_f32(vget_low_f32(vmulq_f32(t37, t39)), vdup_n_f32(0));
+                                v4f t34 = vcombine_f32(vrsqrte_f32(vget_low_f32(t33)), vdup_n_f32(0));
+                                v4f t35 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t34)), vdup_n_f32(0));
+                                v4f t36 = vcombine_f32(vrsqrts_f32(vget_low_f32(t33), vget_low_f32(t35)), vdup_n_f32(0));
+                                v4f t37 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t36)), vdup_n_f32(0));
+                                v4f t38 = vcombine_f32(vmul_f32(vget_low_f32(t37), vget_low_f32(t37)), vdup_n_f32(0));
+                                v4f t39 = vcombine_f32(vrsqrts_f32(vget_low_f32(t33), vget_low_f32(t38)), vdup_n_f32(0));
+                                v4f t40 = vcombine_f32(vmul_f32(vget_low_f32(t37), vget_low_f32(t39)), vdup_n_f32(0));
                                 f32 t41 = t29 * vgetq_lane_f32(t40, 0);
                                 m0 = t41;
                             }
@@ -176,7 +176,7 @@ Ret22B778 Fn_710022B778(Obj22B778* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5,
                             f32 v36 = At<f32>(a1, 0x4C);
                             f32 v37 = At<f32>(a1, 0x50);
                             f32 t48 = t46 * v37;
-                            f32 t49 = __builtin_elementwise_fma(t45, v36, t48);
+                            [[gnu::nodebug]] f32 t49 = __builtin_elementwise_fma(t45, v36, t48);
                             f32 v38 = At<f32>(a1, 0x54);
                             f32 t50 = __builtin_elementwise_fma(t47, v38, t49);
                             f32 t51 = t30 - t50;

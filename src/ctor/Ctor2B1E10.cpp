@@ -84,17 +84,7 @@ u64 Fn_71002B1E10(Obj2B1E10* self) {
     u64 v6 = At<u64>(G_710182A784, 0x1C);
     At<u64>((void*)r0, 0x78) = v6;
     if (v5 != 0) {
-        for (;;) {
-            u32 t11 = __atomic_load_n((u32*)((u8*)v5 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t12 = (u32)(t11 + 0x1u);
-            u32 t13 = t11;
-            u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v5 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t14 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v5 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     }
     u64 v7 = At<u64>((void*)r0, 0x0);
     u64 v8 = At<u64>((void*)v7, 0x18);

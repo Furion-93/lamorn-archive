@@ -260,17 +260,7 @@ u64 Get738A70(Obj738A70* self, u64 a1, u8* a2) {
                         }
                         At<u64>((void*)v13, 0x968) = r2;
                         At<void*>((void*)v13, 0x960) = (u8*)r2 + 0x10;
-                        for (;;) {
-                            u32 t24 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                            u32 t25 = (u32)(t24 + 0x1u);
-                            u32 t26 = t24;
-                            u32 t27 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t26, t25, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t27 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                         m47 = (u64)(u64)G_7101825338;
                         m45 = m37;
                     }

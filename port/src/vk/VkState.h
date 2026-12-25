@@ -211,10 +211,12 @@ struct Parts {
     std::mutex mutex;
     std::vector<std::pair<uint32_t, std::shared_ptr<Line>>> front;  // up to the rasterizer, by FrontKey
     std::shared_ptr<Line> Front(uint32_t key);
+    std::atomic<int64_t> hurried{0};  // when HurryParts was called, for the log
     ~Parts();
 };
 std::shared_ptr<Parts> MakeParts(const Linked& p);  // null: other stages than vertex and pixel, no such driver, an error
 void CompileParts(const std::shared_ptr<Parts>& parts);
+void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key);  // each on a thread, before every link that waits
 struct Program {
     std::vector<std::shared_ptr<Shader>> shaders;
     std::vector<std::string> feedback;

@@ -62,10 +62,11 @@ u64 Fn_71000CE4FC(ObjCE4FC* self, u8* a1) {
         for (;;) {
             u64 t10 = (u64)(l2 >> 1);
             u64 t11 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l2 >> 1));
-            u64 t12 = (u64)(l2 + t11);
             u64 t13 = (u64)(l1 + t10 * 0x14ull);
             u32 v8 = At<u32>((void*)t13, 0x0);
-            u64 t14 = (u64)((v8 < v7) ? t12 : t10);
+            u64 t14 = (u64)(t10);
+            if ((v8 < v7))  // warm 100
+                t14 = (u64)((u64)((u64)(l2 + t11)));  // warm 100
             u64 t15 = (u64)((v8 < v7) ? (u64)((u64)t13 + 0x14) : l1);
             if ((s64)t14 > (s64)0x0ull) {
                 u64 nl0 = (u64)v8;

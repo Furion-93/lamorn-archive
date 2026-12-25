@@ -31,7 +31,8 @@ Floats3f Fn_7100341FAC(Obj341FAC* self, u64 a1) {
     alignas(4) u8 locC[0x34];
     u32 v0 = self->mUnk30;
     u32 t0 = (u32)(v0 - 0x1u);
-    f32 m83, m83b, m83c;
+    f32 m83b, m83c;
+    [[gnu::nodebug]] f32 m83;
     u64 m84;
     if (v0 == 0x1u) {
         u64 v1 = self->mUnk38;

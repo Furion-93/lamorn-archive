@@ -161,8 +161,8 @@ u32 Init57328C(Obj57328C* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1) {
                     f32 v38 = At<f32>((void*)t6, 0x580);
                     f32 t14 = v37 - v12;
                     f32 t15 = v38 - v13;
-                    f32 t16 = t14 * t14;
-                    f32 t17 = __builtin_elementwise_fma(t13, t13, t16);
+                    [[gnu::nodebug]] f32 t16 = t14 * t14;
+                    [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(t13, t13, t16);
                     f32 t18 = __builtin_elementwise_fma(t15, t15, t17);
                     if (!(t18 <= t3)) {
                         if (t5 != (u64)(u64)((u8*)l0 + 0x24)) {
@@ -211,7 +211,7 @@ u32 Init57328C(Obj57328C* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1) {
                         f32 t23 = v51 - v50;
                         f32 v53 = At<f32>((void*)t6, 0x58C);
                         f32 t24 = v53 - v52;
-                        f32 t25 = t23 * t23;
+                        [[gnu::nodebug]] f32 t25 = t23 * t23;
                         f32 t26 = __builtin_elementwise_fma(t22, t22, t25);
                         f32 t27 = __builtin_elementwise_fma(t24, t24, t26);
                         if (t27 <= t3) {

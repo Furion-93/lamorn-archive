@@ -56,7 +56,18 @@ GAME u64 __real_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id);  /
 GAME u64 __wrap_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id);
 GAME u8* Fn_71003F60D8(u8* radio, u64 id);  // the line
 GAME u64 Fn_71009B9730(u8* change, u8* world, u8* request);  // starts a change of rooms, as a door does
+bool mp4x_scene_runs();                                       // SkipScenes.cpp
+GAME void mp4x_memo(u8* world);                               // Memo.cpp
 GAME u32 Fn_7100F3F4C4();                                    // type of a room door
+GAME u32 _ZNK22CEnumSelectorComponent7GetTypeEv();
+GAME bool _ZN22CEnumSelectorComponent8SetIndexEP12StateContextib(u8* self, u8* world, int index, bool fire);  // ui/EnumSelectorComponent.h
+GAME u32 _ZNK15CRelayComponent7GetTypeEv(const u8*);
+GAME u32 _ZNK22CSoundEmitterComponent7GetTypeEv(const u8*);
+GAME void _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u8* world);  // everything linked to that state gets its message
+GAME void Fn_710074DB30(u8* component, u8* world, const u8* message);  // a message for the player, as the scenes of finds send it
+extern const u8 kNoRef[20] __asm__("g_71013CB294");
+GAME void mp4x_bike_radio(u8* world, long long ms);  // BikeRadio.cpp
+GAME bool mp4x_first_ammo(u8* component, u8* world, const u8* message);  // the same
 GAME bool mp4x_more_crystals(u8* component, u8* world, u8* message);  // called by Randomizer.cpp, which has the inventory's messages
 // the window of terrain tiles around the camera, two classes with three lookups each
 GAME u64 __wrap_Fn_7100DB2FC8(u8* window, u8* tile);
@@ -65,6 +76,8 @@ GAME u64 __wrap_Fn_7100DB30C0(u8* window, u8* tile);
 GAME u64 __wrap_Fn_7100DB318C(u8* window, u8* tile);
 GAME u64 __wrap_Fn_7100DB3204(u8* window, u8* tile);
 GAME u64 __wrap_Fn_7100DB3280(u8* window, u8* tile, u32* a, u32* b);
+GAME void __real_fn_7101328E8C(u8* map, u8* world, float seconds);  // a frame of the map in the pause menu
+GAME void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds);
 // steps of a door's arrival
 GAME u64 __real_Fn_7100698A74(u8* door, u8* world, u64 c, u64 d, float e);
 GAME u64 __wrap_Fn_7100698A74(u8* door, u8* world, u64 c, u64 d, float e);
@@ -231,25 +244,119 @@ bool Quiet() { return Ms() - gTold > 9000; }
     gTold = Ms();
     port::message::ShowText(text);
 }
-[[gnu::noinline]] std::string With(const char* key, const std::string& value) {
-    std::string s = InGameLanguage(key);
-    if (const size_t at = s.find('%'); at != s.npos) s.replace(at, 1, value);
-    return s;
-}
+[[gnu::noinline]] std::string With(const char* key, const std::string& value) { return port::message::With(key, value); }
 // Functions that call the game's are GAME themselves, or GCC 13 for MinGW stops (choose_baseaddr); those have no objects that clean up: texts are made here
-[[gnu::noinline]] void TellItem(const char* key, u32 item) { Tell(With(key, NameOf(item))); }
-[[gnu::noinline]] std::string Sticks() {  // the two, as this device names them
+[[gnu::noinline]] std::string ButtonName(int action) {  // as this device names it
     using namespace port::pcmenu;
     namespace settings = port::settings;
     const int lang = GameLanguageNumber();
-    std::string out;
-    for (int action : {4, 5}) {  // StickL, StickR
-        std::string name;
-        if (const Device device = ShownDevice(); device >= kXbox) name = NameOfButton(settings::PadButton(action), device, lang);
-        else if (const auto keys = settings::Keys(action); !keys.empty()) name = NameOfKey(keys[0], lang);
-        out += (out.empty() ? "" : " + ") + name;
+    if (const Device device = ShownDevice(); device >= kXbox) {
+        const int place = settings::PadButton(action);
+        const std::string name = NameOfButton(place, device, lang);
+        return name.empty() ? std::string(1, (char)LetterOfButton(place, device)) : name;
     }
-    return out;
+    const auto keys = settings::Keys(action);
+    return keys.empty() ? "" : NameOfKey(keys[0], lang);
+}
+[[gnu::noinline]] std::string Sticks() { return ButtonName(4) + " + " + ButtonName(5); }  // StickL, StickR
+
+// ---- the game's own window for a find
+// Its scenes do two things: a relay plays the melody, turns the music down and wakes the one that undoes this when the window is
+// closed (the same four links at every find; the fourth drives a curve that is switched off at most of them); then they send the message with the key of the text. Both work from here, with
+// the relay of a find in the rooms around; without one there is only the window
+struct News {
+    const char *key, *plain;  // plain: the game's own text, when ours are not in this run
+    bool small;               // as an expansion, not as an ability
+};
+constexpr News kNewShots[3] = {{"Port_FoundShot0", "Acquire_FireShot", false}, {"Port_FoundShot1", "Acquire_IceShot", false}, {"Port_FoundShot2", "Acquire_ThunderShot", false}};
+constexpr News kNewByChip[3] = {{"Port_FoundChip0", "Acquire_FireShot", false}, {"Port_FoundChip1", "Acquire_IceShot", false}, {"Port_FoundChip2", "Acquire_ThunderShot", false}};
+constexpr News kNewAmmo = {"Port_FoundAmmo", nullptr, true}, kNewGrapple = {"Port_FoundGrapple", "Acquire_GrappleChain", false},
+               kNewLasso = {"Acquire_GrappleLasso", "Acquire_GrappleLasso", false}, kNewBoost = {"Port_FoundBoost", "Acquire_BoostBall", false},
+               kNewMissiles = {"Acquire_MissileExpansion", "Acquire_MissileExpansion", true}, kNewShotAmmo = {"Acquire_ShotExpansion", "Acquire_ShotExpansion", true};
+// at abilities, at expansions, at other small finds (chips, keys)
+constexpr Guid kMelody("2952cf10a139d944ab4880201095f9ec"), kSmallMelody("565dbedf207f914794cd43181297dea1"), kOtherMelody("9a354ec8497809488b86fa77b1c0355c");
+constexpr int kNewsMost = 8;
+const News* gNews[kNewsMost];
+int gNewsCount = 0;
+u32 gUndo = ~0u;    // the component that waits for the window to close
+i64 gShown = -100000;
+
+u8* Alive(const u8* world, u32 handle) {
+    u8* c = handle != ~0u && (handle & 0x1FFFF) < kComponentCount ? At<u8*>(world, kComponents + 16 * (size_t)(handle & 0x1FFFF)) : nullptr;
+    return c && At<u32>(c, kHandle) == handle ? c : nullptr;
+}
+bool Awake(const u8* component) { return component && (At<u8>(component, kState) & 0xF8) == 0xD8; }
+bool Plays(const u8* emitter, const Guid& sound) {
+    const u8* p = Awake(emitter) && At<u64>(At<u8*>(emitter, 0), 16) == (u64)&_ZNK22CSoundEmitterComponent7GetTypeEv ? At<u8*>(emitter, kProperties) : nullptr;
+    for (size_t at = 0; p && at < 0x100; at += 4)
+        if (sound.Is(p + at)) return true;
+    return false;
+}
+// Expansions have their undoing awake all the time: the one that turns the music up again
+bool Undone(const u8* world, u32 music) {
+    for (size_t i = 0; i < kComponentCount; i++) {
+        const u8* o = At<u8*>(world, kComponents + 16 * i);
+        if (!o || (At<u32>(o, kHandle) & 0x1FFFF) != i || !Awake(o)) continue;
+        const u8* def = At<u8*>(o, 0x10);
+        const u8* link = def ? At<u8*>(def, 0x38) : nullptr;
+        for (int n = link ? At<int>(def, 0x30) : 0; n > 0; n--, link += 0x40)
+            if (At<u32>(link, 4) == 0x664B24B8 && At<u32>(link, 0x18) == music && At<u64>(At<u8*>(o, 0), 16) != (u64)&_ZNK15CRelayComponent7GetTypeEv) return true;
+    }
+    return false;
+}
+// The relay of a find: those links and no others, and all of them can be followed. undo: the one that it wakes
+u8* RelayOfFinds(const u8* world, const Guid& melody, u32* undo) {
+    constexpr u32 kLinks[4] = {0xB0E30FD5, 0x3F2D8097, 0x73263FA4, 0x41435456};  // music down, curve, melody, wake
+    for (size_t i = 0; i < kComponentCount; i++) {
+        u8* o = At<u8*>(world, kComponents + 16 * i);
+        if (!o || (At<u32>(o, kHandle) & 0x1FFFF) != i || !Awake(o) || At<u64>(At<u8*>(o, 0), 16) != (u64)&_ZNK15CRelayComponent7GetTypeEv) continue;
+        const u8* def = At<u8*>(o, 0x10);
+        const int n = def ? At<int>(def, 0x30) : 0;
+        const u8* link = n == 4 ? At<u8*>(def, 0x38) : nullptr;
+        if (!link) continue;
+        int found = 0;
+        u32 target[4] = {~0u, ~0u, ~0u, ~0u};
+        for (int k = 0; k < 4; k++, link += 0x40) {
+            const u8* to = Alive(world, At<u32>(link, 0x18));
+            const int w = (int)(std::find(kLinks, kLinks + 4, At<u32>(link, 4)) - kLinks);
+            if (At<u32>(link, 0) != 0xB4A0C8C1 || !to || w == 4) break;
+            target[w] = At<u32>(link, 0x18);
+            if (w == 3 ? !Awake(to) : w == 2 ? Plays(to, melody) : w == 1 || Awake(to)) found |= 1 << w;
+        }
+        if (found != 15 && (found != 7 || target[3] != ~0u || !Undone(world, target[0]))) continue;
+        *undo = target[3];
+        return o;
+    }
+    return nullptr;
+}
+void GAME Tell(u8* world, const char* key, bool small) {
+    static constexpr const Guid *kSmall[3] = {&kSmallMelody, &kOtherMelody, &kMelody}, *kBig[3] = {&kMelody, &kOtherMelody, &kSmallMelody};
+    u8* relay = nullptr;
+    gUndo = ~0u;
+    for (int i = 0; i < 3 && !relay; i++) relay = RelayOfFinds(world, *(small ? kSmall : kBig)[i], &gUndo);
+    if (relay) _ZN16CEntityComponent9SendStateEjP12StateContext(relay, 0xB4A0C8C1, world);
+    alignas(16) u8 message[0x78] = {};
+    At<const char*>(message, 8) = key;
+    std::memcpy(message + 0x50, kNoRef, sizeof kNoRef);
+    At<u32>(message, 0x64) = small ? 17 : 16;  // HudMessage::Channel
+    Fn_710074DB30(nullptr, world, message);
+    port::Log("free roam: window %s, %s", key, relay ? "with its melody" : "no melody in the rooms around");
+}
+void Got(const News& news) {
+    if (gNewsCount < kNewsMost) gNews[gNewsCount++] = &news;
+    gTold = Ms();
+}
+[[gnu::noinline]] void TellAmmo() { Tell(With("R_MsgRandoItem", InGameLanguage("R_ShotAmmo"))); }
+void GAME ShowNews(u8* world) {  // one after the other
+    if (Awake(Alive(world, gUndo))) gShown = Ms();
+    if (!gNewsCount && Ms() - gShown > 1500) return;
+    gTold = Ms();  // the port's messages wait
+    if (!gNewsCount || Ms() - gShown < 1500 || PauseOpen(world) || !Room(world) || mp4x_scene_runs()) return;
+    const News& news = *gNews[0];
+    std::copy(gNews + 1, gNews + gNewsCount--, gNews);
+    gShown = Ms();
+    if (const char* key = port::pcmenu::HasFoundTexts() ? news.key : news.plain) Tell(world, key, news.small);
+    else TellAmmo();
 }
 
 constexpr Guid kCamp("c5623a5931097b4c95859399cd031957");  // fg_3040_baseCamp
@@ -257,33 +364,65 @@ constexpr int kSettled = 4;                                // half seconds in a 
 
 // ============================================================================ Base Camp
 
-int gOffer = -2;  // -2: no offer; -1: made; 0..2: this shot is chosen
-i64 gChosen = 0;
+// The first ammo for the shots: in the game only the scene that builds in the Fire Chip gives it, and it sets the maximum to 30, whatever
+// expansions made of it. Here it comes with the first shot, once, on top of them. Remembered in kHunts' last bit
+constexpr Guid kHunts("5c43f9f0947f41469472001214e8eb7a");  // in every save, and nothing in the game asks for it: a bit for each bounty collected
+constexpr int kFirstAmmo = 30, kAmmoBit = 1 << 30;
+bool GAME FirstAmmo(u8* world) {  // true: it was given now
+    int* done = Variable(world, kHunts);
+    const Stock s = Find(InventoryOf(world), kShotAmmo);
+    if (!done || !s.key || *done & kAmmoBit) return false;
+    // a save where the scene has given it already
+    const bool had = Read(world, kChips[0]) == 2 && s.capacity > (float)kFirstAmmo - 0.5f;
+    if (!had && !Raise(world, kShotAmmo, kFirstAmmo)) return false;
+    *done |= kAmmoBit;
+    if (!had) port::Log("free roam: the first %d shot ammo given", kFirstAmmo);
+    return !had;
+}
+void GAME AmmoForShots(u8* world) {  // for a shot that came without: from a save station, or in a save of an older version
+    bool shot = false;
+    for (u32 item : kShots) shot = shot || Has(world, item) == 1;
+    if (shot && Room(world) && !PauseOpen(world) && Quiet() && FirstAmmo(world)) Got(kNewAmmo);
+}
+
+int gOffer = -2;  // -2: no offer; -1: put off, both sticks bring it back; 0: the window is open
 
 [[gnu::noinline]] void TellOffer() { Tell(With("R_ShotOffer", Sticks())); }
+[[gnu::noinline]] void OpenOffer() {
+    static const char* const kWhat[3] = {"R_ShotGot0", "R_ShotGot1", "R_ShotGot2"};
+    std::vector<port::message::Row> rows;
+    for (int i = 0; i < 3; i++) {
+        const std::string got = InGameLanguage(kWhat[i]);  // "Received: ..." and, in the next line, what it changes
+        rows.push_back({NameOf(kShots[i]), got.substr(got.find('\n') + 1)});
+    }
+    port::message::Choose(InGameLanguage("R_ShotTitle"), rows, {{ButtonName(1), InGameLanguage("R_ChoiceLater")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
+}
+[[gnu::noinline]] void CloseOffer() { port::message::Choose("", {}, {}); }
 void GAME ShotOfChoice(u8* world, bool sticks) {
     static int settled = 0;
     bool open = In(world, kCamp) && Read(world, kVoltKey) == 1;
     for (int i = 0; i < 3; i++) open = open && Has(world, kShots[i]) == 0 && Read(world, kChips[i]) == 0;
-    if (!open) return gOffer = -2, settled = 0, (void)0;
-    if (PauseOpen(world)) return gChosen = Ms(), (void)0;
+    if (!open) {
+        if (gOffer == 0) CloseOffer();
+        return gOffer = -2, settled = 0, (void)0;
+    }
+    if (PauseOpen(world)) return;
+    if (mp4x_scene_runs() && gOffer != 0) return settled = 0, (void)0;  // the camp has scenes of its own on her way in
     if (settled < kSettled) return settled++, (void)0;
-    if (gOffer == -2) {
-        gOffer = -1;
+    if (gOffer == -2 || (gOffer == -1 && sticks)) {
+        gOffer = 0;
         port::Log("free roam: a shot of choice");
-        return TellOffer();
+        return OpenOffer();
     }
-    if (sticks) {
-        gOffer = (gOffer + 1) % 3, gChosen = Ms();
-        return TellItem("R_ShotPick", kShots[gOffer]);
-    }
-    if (gOffer < 0 || Ms() - gChosen < 8000) return;
-    const int shot = gOffer;
+    if (gOffer < 0) return;
+    const int shot = port::message::Answer();
+    if (shot == port::message::kLater) return gOffer = -1, TellOffer();
+    if (shot < 0 || shot > 2) return;
     gOffer = -2, settled = 0;
     if (!GiveItem(world, kShots[shot])) return port::Log("free roam: the shot %08x could not be given", kShots[shot]);
     port::Log("free roam: shot %08x given", kShots[shot]);
-    static const char* const kWhat[3] = {"R_ShotGot0", "R_ShotGot1", "R_ShotGot2"};
-    TellItem(kWhat[shot], kShots[shot]);
+    Got(kNewShots[shot]);
+    if (FirstAmmo(world)) Got(kNewAmmo);
 }
 
 void GAME EarlyGrapple(u8* world) {
@@ -307,12 +446,11 @@ void GAME EarlyGrapple(u8* world) {
     bool given = grapple || GiveItem(world, kGrapple);
     given = (psychic || GiveItem(world, kPsychicGrapple)) && given;
     port::Log("free roam: grapple beam %s", given ? "given" : "could not be given");
-    if (given) TellItem("R_GrappleGot", kGrapple);
+    if (given) Got(kNewGrapple);
 }
 
 // The Psychic Lasso and the Boost Ball, in the game finds of the Ice Belt, come with the Volt Forge's key: after the shot of choice, so that
 // each has its moment. No room asks for them before it loads, and the finds themselves do not mind that she has them already.
-[[gnu::noinline]] void TellBoost() { Tell(With("R_BoostGot", NameOf(kLasso) + ", " + NameOf(kBoost))); }
 void GAME EarlyBoost(u8* world) {
     static int settled = 0;
     static constexpr u32 kItems[3] = {kLasso, kBoost, kPsychicBoost};
@@ -329,7 +467,38 @@ void GAME EarlyBoost(u8* world) {
     bool given = true;
     for (u32 item : kItems) given = (Has(world, item) == 1 || GiveItem(world, item)) && given;
     port::Log("free roam: lasso and boost ball %s", given ? "given" : "could not be given");
-    if (given) TellBoost();
+    if (given) Got(kNewLasso), Got(kNewBoost);
+}
+
+// The Flare Pool of a player who has the Vi-O-La's ice suit before the first visit. In the game that comes much later.
+//  - The scrapyard hides the Fire Chip when it is entered for the first time, and shows it at the end of a scene that is only in the
+//    room's early version. The late one just notes that the chip can be taken (FreeGame.inc), so it was there from the second visit on.
+//  - The raised pieces of the lava lake's bridge load by kBridgeDone in place of the suit: needed until the bridge's scene is over.
+constexpr Guid kFlareZone("571647550c2ce349953c27ad881ebe6f"), kBridgeSeen("9f69e46add2531478606565005cfb9b1");
+constexpr Guid kBridgeDone("5d316ce3597d424bafa1e4ffed009d7d");  // in every save, and nothing in the game asks for it
+constexpr Guid kScrapyard("534f89e69b0d224680f0e84ff8fc063f"), kChipState("a71e0166f1d8dc45ba81f894ac982f52");  // 1: to be taken, 2: taken
+constexpr Guid kChipThere("3636eb39fca97a08ad0b92b7bb97bfbc"), kShowChip("fa34112a7c9efa4bb17235b15ce951d6");   // what takes it; the relay that shows it
+u8* ComponentNamed(const u8* world, const Guid& guid) {
+    for (size_t i = 0; i < kComponentCount; i++) {
+        u8* o = At<u8*>(world, kComponents + 16 * i);
+        if (!o || (At<u32>(o, kHandle) & 0x1FFFF) != i) continue;
+        if (const u8* def = At<u8*>(o, 0x10); def && guid.Is(def + 0x10)) return o;
+    }
+    return nullptr;
+}
+void GAME FlareWithSuit(u8* world) {
+    const bool suit = Read(world, kViolaChip) >= 1;
+    if (int* done = Variable(world, kBridgeDone)) {
+        const int* seen = Variable(world, kBridgeSeen, kFlareZone);
+        *done = suit && seen && *seen >= 1;
+    }
+    const int* chip = suit && Read(world, kChips[0]) == 0 ? Variable(world, kChipState, kScrapyard) : nullptr;
+    if (!chip || *chip != 1 || !In(world, kScrapyard)) return;
+    const u8* there = ComponentNamed(world, kChipThere);
+    u8* show = there && !Awake(there) ? ComponentNamed(world, kShowChip) : nullptr;
+    if (!Awake(show) || At<u64>(At<u8*>(show, 0), 16) != (u64)&_ZNK15CRelayComponent7GetTypeEv) return;
+    _ZN16CEntityComponent9SendStateEjP12StateContext(show, 0xB4A0C8C1, world);
+    port::Log("free roam: the Fire Chip is there on the first visit");
 }
 
 // ============================================================================ enemies that grow with her
@@ -477,41 +646,34 @@ u32 OpenGoals(const u8* world, int* parts) {  // bits of Goal; 0: no story runs,
 
 // ============================================================================ save stations and fast travel
 
-constexpr struct {
-    Guid station;
-    int zone;   // freegame::Zone, -1: Sol Valley
-    bool near;  // to the zone's entrance. From the others only with the zone's key: a zone left in the middle may not go on from its entrance
-} kStations[] = {
-    {"c4c0d64eb31e9546b426db697d777f93", freegame::kFury, true},    // fg_3042
-    {"f24db812fbc57745a9488f3c93720ee5", freegame::kVolt, true},    // vf_1125
-    {"1e6e4c1097c5fe4bae8c82516f2cc2b7", freegame::kVolt, false},   // vf_2105
-    {"ed0c0940d5438745bfb5157c9236c565", freegame::kVolt, false},   // vf_3505
-    {"43573bd373d7d94b9444f2765eb350dc", freegame::kFlare, true},   // fp_1025
-    {"046e20be2b797f42a160e17cfc3f4c4f", freegame::kFlare, false},  // fp_3025
-    {"d510c03be3073b4fb2ef35b70a3244ef", freegame::kFlare, false},  // fp_3180
-    {"de1089956d031c4abb7c2e66c6a64421", freegame::kIce, true},     // ib_1015
-    {"eb21d7b97d1e1645a667e20cc12bbd31", freegame::kIce, false},    // ib_3012
-    {"9e364d448361584f83c5f544b8063ed4", freegame::kIce, false},    // ib_4045
-    {"7dfcaeb0f3a4f548806ef1541d21e6f3", freegame::kIce, false},    // ib_5015
-    {"e281037aee61954cabe75928c0b0845c", freegame::kMine, false},   // gm_1035: the mission in the mines has begun by then
-    {"3f0835bad04ed0479ee759f9cc488786", freegame::kMine, false},   // gm_2065
-    {"3f540e810e70e34bad6647e6d34443c4", freegame::kMine, false},   // gm_3085
-    {"e5bccb3abca3e743b77dc01d354b633a", -1, true},                 // sv_6011
+constexpr Guid kStations[] = {
+    "c4c0d64eb31e9546b426db697d777f93",  // fg_3042
+    "f24db812fbc57745a9488f3c93720ee5",  // vf_1125
+    "1e6e4c1097c5fe4bae8c82516f2cc2b7",  // vf_2105
+    "ed0c0940d5438745bfb5157c9236c565",  // vf_3505
+    "43573bd373d7d94b9444f2765eb350dc",  // fp_1025
+    "046e20be2b797f42a160e17cfc3f4c4f",  // fp_3025
+    "d510c03be3073b4fb2ef35b70a3244ef",  // fp_3180
+    "de1089956d031c4abb7c2e66c6a64421",  // ib_1015
+    "eb21d7b97d1e1645a667e20cc12bbd31",  // ib_3012
+    "9e364d448361584f83c5f544b8063ed4",  // ib_4045
+    "7dfcaeb0f3a4f548806ef1541d21e6f3",  // ib_5015
+    "e281037aee61954cabe75928c0b0845c",  // gm_1035
+    "3f0835bad04ed0479ee759f9cc488786",  // gm_2065
+    "3f540e810e70e34bad6647e6d34443c4",  // gm_3085
+    "e5bccb3abca3e743b77dc01d354b633a",  // sv_6011
 };
-// Every zone is reached through a room of its own between it and Sol Valley, with a door on either side
-constexpr u32 kToValley = 0x8A16F7E5, kToZone = 0x5A00517C;
+constexpr u32 kToZone = 0x5A00517C;  // the door of the places in front of the zones
 constexpr struct {
-    Guid zone, between;
-    u32 in, out;       // its doors: arriving there leads into the zone, or out into the valley
-    Guid front;        // the place in Sol Valley
+    Guid zone, front;  // the place in Sol Valley
     const Guid* key;   // the variable of the zone's key
 } kZones[freegame::kZones] = {
-    {"73319e4730a368418c01c468d4440797", "8985b209699234408fcebf3cd438c4b1", kToValley, kToZone, "271fb7a8b6273d4d8887564a8d0b4135", nullptr},
-    {"da6bd916a8d10e45a50e0c040b28a6d4", "04f85af55815d24186ef5e26292544e9", 0x8392F148, kToValley, "c6d01128297c8a4fbb20d353dde35266", &kFuryKey},
-    {"7093f512efe1f646b3949b6eeb0de68d", "363134b0930d21488f3148f9735d8410", kToZone, kToValley, "bbdaa2c566c42c41898be9a09d9cdd7b", &kVoltKey},
-    {"571647550c2ce349953c27ad881ebe6f", "9dc5d8c9116c264baf05f121d0654696", kToZone, kToValley, "49d36739c31bce4fa07a0230b97ee161", &kFlareKey},
-    {"261c8ffe69b7d84a977b36b7ba351026", "96f51c451d97ce41a50f0c7756fae8db", kToZone, kToValley, "62eb451ef15a394eaf6c9a305ecc035d", &kIceKey},
-    {"b3e90919e0e7e748a326bdfe04a41bcd", "c52696cf48f7b74299274cc7c2682f03", kToZone, 0xB0684B65, "157157c2d160a04b9222cdccbce07cbb", &kMineKey},
+    {"73319e4730a368418c01c468d4440797", "271fb7a8b6273d4d8887564a8d0b4135", nullptr},
+    {"da6bd916a8d10e45a50e0c040b28a6d4", "c6d01128297c8a4fbb20d353dde35266", &kFuryKey},
+    {"7093f512efe1f646b3949b6eeb0de68d", "bbdaa2c566c42c41898be9a09d9cdd7b", &kVoltKey},
+    {"571647550c2ce349953c27ad881ebe6f", "49d36739c31bce4fa07a0230b97ee161", &kFlareKey},
+    {"261c8ffe69b7d84a977b36b7ba351026", "62eb451ef15a394eaf6c9a305ecc035d", &kIceKey},
+    {"b3e90919e0e7e748a326bdfe04a41bcd", "157157c2d160a04b9222cdccbce07cbb", &kMineKey},
 };
 constexpr Guid kValley("1946abd6ef907f4db53bbf78739e35bc");
 // in one of these the next change comes by itself, a second one would get stuck
@@ -524,22 +686,20 @@ constexpr Guid kPassages[] = {
 int StationOf(const u8* world) {  // -1: she is in none
     if (const u8* room = Room(world))
         for (int i = 0; i < (int)std::size(kStations); i++)
-            if (kStations[i].station.Is(room + kRoomGuid)) return i;
+            if (kStations[i].Is(room + kRoomGuid)) return i;
     return -1;
 }
-bool TravelFrom(const u8* world, int station) {
-    return Read(world, kVoltKey) == 1 && (kStations[station].near || Read(world, *kZones[kStations[station].zone].key) == 1);
-}
+bool CanTravel(const u8* world) { return Has(world, kBoost) == 1 && Has(world, kLasso) == 1; }
 // why a journey is not possible, null: it is
-const char* Refusal(const u8* world, int row) {
-    const int zone = row % freegame::kZones, station = StationOf(world);
-    const bool front = row >= freegame::kFront;
-    if (station < 0) return "R_TravelStation";
-    if (Read(world, kVoltKey) != 1) return "R_TravelVolt";
-    if (!TravelFrom(world, station)) return "R_TravelKey";
-    if (!RoomRecord(world, front ? kZones[zone].front : kZones[zone].zone)) return "R_TravelNew";
-    if (!front && Used(world, kZones[zone].zone)) return "R_TravelSame";
+const char* Refusal(const u8* world, int zone) {
+    if (!CanTravel(world)) return "R_TravelItems";
+    if (!RoomRecord(world, kZones[zone].zone)) return "R_TravelNew";
     return nullptr;
+}
+// She is in a zone without its key yet: on her way she may have come through places that do not let her in from the entrance again
+bool Unfinished(const u8* world) {
+    const int zone = Read(world, kZoneNow) - 1;
+    return zone >= 0 && zone < freegame::kZones && kZones[zone].key && Read(world, *kZones[zone].key) != 1;
 }
 
 [[gnu::noinline]] void KeepSaves() noexcept {  // before a journey, beside the copies of src/fs/Fs.cpp
@@ -579,8 +739,8 @@ bool GAME StartChange(u8* world, const Guid& room, u32 door) {
     return At<int>(change, kChangeStep) != 0;
 }
 
-// The desert doors of the Chrono Tower and the Great Mines do not fade in, the story never comes that way: from another zone the
-// journey goes to the place in front of the Volt Forge first, and on from there once her ride in is over
+// From another zone the picture comes back only in front of Fury Green (the others wait for a scene or for rooms that are not there):
+// the journey goes there first and on from there. Inside of Sol Valley every place works
 int gVia = -1;
 i64 gViaSince = 0;
 
@@ -589,15 +749,15 @@ void GAME Travel(u8* world) {
     if (gVia >= 0) {
         if (Ms() - gViaSince > 120000) return gVia = -1, settled = 0, (void)0;  // another save was loaded, say
         if (PauseOpen(world)) return;
-        if (!In(world, kZones[freegame::kVolt].front)) return settled = 0, (void)0;
-        if (++settled < 26) return;
+        if (!In(world, kZones[freegame::kFury].front)) return settled = 0, (void)0;
+        if (++settled < 6) return;
         const int zone = gVia;
         gVia = -1, settled = 0;
         StartChange(world, kZones[zone].front, kToZone);
         return;
     }
-    const int row = freegame::Waiting();
-    if (row < 0) return;
+    const int zone = freegame::Waiting();
+    if (zone < 0) return;
     if (PauseOpen(world)) return closed = tries = 0, (void)0;
     if (++closed < 3) return;
     const u8* room = Room(world);
@@ -609,31 +769,14 @@ void GAME Travel(u8* world) {
     }
     freegame::SetWaiting(-1);
     closed = tries = 0;
-    if (const char* why = Refusal(world, row)) return Say(why);
-    const int zone = row % freegame::kZones;
-    const auto& z = kZones[zone];
+    if (const char* why = Refusal(world, zone)) return Say(why);
     KeepSaves();
-    bool started;
-    if (row < freegame::kFront) {
-        started = StartChange(world, z.between, z.in);
-    } else if (Used(world, kValley)) {  // all of its zone stays
-        started = StartChange(world, z.front, kToZone);
-    } else if (zone == freegame::kTower || zone == freegame::kMine) {
-        const auto& volt = kZones[freegame::kVolt];
-        started = StartChange(world, volt.between, volt.out);
-        if (started) gVia = zone, gViaSince = Ms(), settled = 0;
-    } else {
-        started = StartChange(world, z.between, z.out);
-    }
+    const int first = Used(world, kValley) ? zone : freegame::kFury;
+    const bool started = StartChange(world, kZones[first].front, kToZone);
+    if (started && first != zone) gVia = zone, gViaSince = Ms(), settled = 0;
     if (!started) Say("R_TravelNow");
 }
 
-[[gnu::noinline]] void TellShots(u32 given) {
-    std::string names;
-    for (int i = 0; i < 3; i++)
-        if (given >> i & 1) names += (names.empty() ? "" : ", ") + NameOf(kShots[i]);
-    Tell(With("R_StationShot", names));
-}
 [[gnu::noinline]] void TellTravel() { Tell(InGameLanguage("R_TravelHere")); }
 void GAME SaveStation(u8* world) {
     static int settled = 0;
@@ -642,29 +785,107 @@ void GAME SaveStation(u8* world) {
     if (station < 0) return settled = 0, (void)0;
     if (PauseOpen(world) || settled++ < kSettled) return;
     settled = kSettled;
-    u32 given = 0;
+    bool given = false;
     for (int i = 0; i < 3; i++) {
         if (Read(world, kChips[i]) != 1 || Has(world, kShots[i]) != 0) continue;
         if (!GiveItem(world, kShots[i])) continue;
         port::Log("free roam: shot %08x given for its chip", kShots[i]);
-        given |= 1u << i;
+        Got(kNewByChip[i]);
+        given = true;
     }
-    if (given) return TellShots(given);
-    if (told || !Quiet() || !TravelFrom(world, station)) return;
+    if (given) return;
+    if (told || !Quiet() || !CanTravel(world)) return;
     told = true;
     TellTravel();
 }
 
-// what was chosen on the page "Travel"
-void Menu(const u8* world) {
-    const int row = freegame::Asked();
-    if (row < 0) return;
-    if (row == freegame::kGoals) return ShowGoals(world, true);
-    if (const char* why = Refusal(world, row)) {
-        freegame::SetWaiting(-1);
-        return Say(why);
+// ---- the choice on the world map: the cursor on the symbol of a zone, the right stick pressed, and a question
+enum : size_t {  // of the map's component
+    kMapGlobal = 0x6FA4,                       // 1: it shows the world map
+    kMapPoint = 0x6FF4,                        // where the cursor is: three floats
+    kMapMarks = 0x268, kMapMark = 0x270, kMarkSize = 0x90,  // what the cursor can be on
+    kMarkMap = 0, kMarkKind = 4, kMarkPlace = 8, kMarkGuid = 0x78, kMarkOn = 0x8C,
+};
+constexpr int kMarkZone = 13;
+constexpr float kMarkNear = 250;  // the hexagons are 443 wide
+
+int ZoneAt(const u8* map) {  // freegame::Zone, -1: none. Never the Chrono Tower: the story leads there again only for its finale
+    if (At<int>(map, kMapGlobal) != 1) return -1;
+    const float x = At<float>(map, kMapPoint), y = At<float>(map, kMapPoint + 8);
+    const int count = At<int>(map, kMapMarks);
+    for (int i = 0; i < count && i < 192; i++) {  // the table's place for more is not known
+        const u8* mark = map + kMapMark + kMarkSize * (size_t)i;
+        if (!At<u8>(mark, kMarkOn) || At<int>(mark, kMarkMap) != 1 || At<int>(mark, kMarkKind) != kMarkZone) continue;
+        const float dx = At<float>(mark, kMarkPlace) - x, dy = At<float>(mark, kMarkPlace + 8) - y;
+        if (dx * dx + dy * dy > kMarkNear * kMarkNear) continue;
+        for (int zone = freegame::kFury; zone < freegame::kZones; zone++)
+            if (kZones[zone].zone.Is(mark + kMarkGuid)) return zone;
     }
-    freegame::SetWaiting(row);
+    return -1;
+}
+
+std::string ZoneName(int zone) { return InGameLanguage(("Zone_" + std::to_string(zone)).c_str()); }
+
+// The second line of buttons of the map (pcmenu/Build.cpp): which of its texts shows
+enum { kButtonNone, kButtonTravel, kButtonGrey };
+u8* GAME ButtonPlace(u8* world) {
+    static size_t at = 0;
+    static i64 looked = -1000;
+    const auto is = [&](size_t i) -> u8* {
+        u8* o = At<u8*>(world, kComponents + 16 * i);
+        if (!o || (At<u32>(o, kHandle) & 0x1FFFF) != i || !Awake(o) || At<u64>(At<u8*>(o, 0), 16) != (u64)&_ZNK22CEnumSelectorComponent7GetTypeEv) return nullptr;
+        const u8* p = At<u8*>(o, kProperties);
+        if (!p || At<int>(p, 0x18) != 3) return nullptr;
+        const char* name = At<const char*>(At<u8*>(p, 0x20), 0x20 * kButtonTravel);
+        return name && !std::strcmp(name, "Port_MapTravel") ? o : nullptr;
+    };
+    if (u8* o = is(at)) return o;
+    if (Ms() - looked < 300) return nullptr;
+    looked = Ms();
+    for (size_t i = 0; i < kComponentCount; i++)
+        if (u8* o = is(i)) return at = i, o;
+    return nullptr;
+}
+void GAME ShowButton(u8* place, u8* world, int wanted) {
+    if (At<int>(place, 0x58) != wanted) _ZN22CEnumSelectorComponent8SetIndexEP12StateContextib(place, world, wanted, true);
+}
+[[gnu::noinline]] void AskTravel(int zone, bool unfinished) {
+    port::message::Choose(With("R_TravelAsk", ZoneName(zone)),
+                          {{InGameLanguage("R_Yes"), InGameLanguage(unfinished ? "R_TravelOpen" : "R_TravelYes")}, {InGameLanguage("R_No"), InGameLanguage("R_TravelNo")}},
+                          {{ButtonName(1), InGameLanguage("R_No")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
+}
+[[gnu::noinline]] void DropQuestion() { port::message::Choose("", {}, {}); }
+
+// each frame of an open map; `world` is the menu's, with the same way to the running game
+void GAME OnMap(const u8* map, u8* world) {
+    if (!PauseOpen(world)) return;  // the small map of the visor is one of these too
+    static int asked = -1;  // the zone of the question that shows
+    static i64 last = 0;
+    if (Ms() - last > 2000 && asked >= 0) asked = -1, DropQuestion();  // the map was gone meanwhile
+    last = Ms();
+    const bool pressed = port::pcmenu::TakePress();
+    if (asked >= 0) {
+        const int answer = port::message::Answer(), zone = asked;
+        if (answer == port::message::kNoAnswer) return;
+        asked = -1;
+        if (answer != 0) return;
+        port::Log("free roam: journey to the entrance of zone %d", zone);
+        freegame::SetWaiting(zone);
+        port::pcmenu::CloseMap();
+        return;
+    }
+    if (freegame::Waiting() >= 0) return;
+    u8* place = ButtonPlace(world);
+    if (!place) return;  // the window for a mark is open
+    if (At<int>(map, kMapGlobal) != 1 || Read(world, kVoltKey) < 0 || !CanTravel(world)) return ShowButton(place, world, kButtonNone);
+    port::pcmenu::OfferPress();
+    const int zone = ZoneAt(map);
+    const char* why = zone < 0 ? nullptr : Refusal(world, zone);
+    ShowButton(place, world, zone >= 0 && !why ? kButtonTravel : kButtonGrey);
+    if (!pressed || zone < 0) return;
+    if (why) return Say(why);
+    asked = zone;
+    AskTravel(zone, Unfinished(world));
 }
 
 // ============================================================================ Sol Valley
@@ -692,7 +913,6 @@ u32 Stages(int i) {
 }
 // Bounties: six places in the valley, one after the other as the story goes on, marked on the map with the game's own skull. Near one the
 // director gets no choice: that encounter comes, and its strongest enemy is the target, with more health than usual. Once each.
-constexpr Guid kHunts("5c43f9f0947f41469472001214e8eb7a");  // in every save, and nothing in the game asks for it: a bit for each one collected
 constexpr struct {
     float at[3];
     int encounter, after;  // steps done before it is there
@@ -788,9 +1008,7 @@ int Pay(int encounter, int fallen) {
     return std::min(kPayMost, each * std::min(fallen, kPayMost));
 }
 [[gnu::noinline]] void TellPay(int amount) { Tell(With("R_FightPay", std::to_string(amount))); }
-[[gnu::noinline]] void TellBounty(int amount, bool missiles) {
-    Tell(With("R_HuntPay", std::to_string(amount)) + "\n" + InGameLanguage(missiles ? "R_Item_k0" : "R_Item_k2"));
-}
+[[gnu::noinline]] void TellBounty(int amount) { Tell(With("R_HuntPay", std::to_string(amount))); }
 bool GAME PayBounty(u8* world, int i, int amount) {  // amount: for the fight itself
     int* collected = Variable(world, kHunts);
     u8* inventory = InventoryOf(world);
@@ -801,7 +1019,8 @@ bool GAME PayBounty(u8* world, int i, int amount) {  // amount: for the fight it
     *collected |= 1 << i;
     AddAmount(inventory, key, (float)(kBountyPay + amount));
     port::Log("free roam: bounty %d collected", i);
-    TellBounty(kBountyPay + amount, missiles);
+    TellBounty(kBountyPay + amount);
+    Got(missiles ? kNewMissiles : kNewShotAmmo);
     return true;
 }
 // the strongest enemy of the bounty's fight
@@ -993,15 +1212,17 @@ void GAME Run(u8* world) {
     last = Ms();
     sticks = port::pcmenu::TakeSticks();
     if (Read(world, kVoltKey) < 0) return;
+    ShowNews(world);
     const bool offer = gOffer != -2;
     ShotOfChoice(world, sticks);
+    AmmoForShots(world);
     EarlyBoost(world);
     EarlyGrapple(world);
+    FlareWithSuit(world);
     Grow(world);
     Hunts(world);
     SaveStation(world);
-    Menu(world);
-    ShowGoals(world, sticks && !offer && gOffer == -2);
+    ShowGoals(world, freegame::TakeGoals() || (sticks && !offer && gOffer == -2));
     Travel(world);
     if (In(world, kValley) || Used(world, kValley)) FasterBike(world);
 }
@@ -1030,9 +1251,18 @@ bool Gone(const u8* door, const u8* world, const char* step) {
 // ============================================================================ the game's functions
 
 u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
+    if (Shared(world) && Position(world)) mp4x_bike_radio(world, Ms());
     if (freegame::Active()) Run(world);
-    if (freegame::On() && Shared(world) && Position(world)) Greet();
+    if (Shared(world) && Position(world)) {
+        if (freegame::On()) Greet();
+        mp4x_memo(world);
+    }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
+}
+
+void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
+    __real_fn_7101328E8C(map, world, seconds);
+    if (freegame::Active() && Shared(world)) OnMap(map, world);
 }
 
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
@@ -1066,6 +1296,14 @@ u64 __wrap_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id) {
         if (line && SaidBefore(line, *id)) return 2;
     }
     return __real_Fn_71003F5DC0(radio, world, from, id);
+}
+
+// The Fire Chip's scene gives the first ammo: ours, which adds; and nothing when it came before
+bool mp4x_first_ammo(u8* component, u8* world, const u8* message) {
+    if (!freegame::Active() || At<u32>(message, 8) != kShotAmmo || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
+    if (!Variable(world, kHunts) || !Find(InventoryOf(world), kShotAmmo).key) return false;
+    FirstAmmo(world);
+    return true;
 }
 
 // The message's value is shared by thousands of crystals and stays: the inventory gets the higher amount

@@ -296,7 +296,7 @@ u32 Fn_71002B6A50(Obj2B6A50* self, u8* a1) {
                                                 f32 t141 = __builtin_elementwise_fma(v10, t60, t140);
                                                 f32 t142 = t36 * v21;
                                                 f32 t143 = __builtin_elementwise_fma(v20, t37, t142);
-                                                f32 t144 = v31 * t134;
+                                                [[gnu::nodebug]] f32 t144 = v31 * t134;
                                                 f32 t145 = __builtin_elementwise_fma(t5, t56, t144);
                                                 f32 t146 = t143 + t141;
                                                 f32 t147 = __builtin_fabsf(t145);
@@ -328,8 +328,8 @@ u32 Fn_71002B6A50(Obj2B6A50* self, u8* a1) {
                                                     } else {
                                                         f32 t158 = t17 * v25;
                                                         f32 t159 = __builtin_elementwise_fma(v10, t37, t158);
-                                                        f32 t160 = t58 * v11;
-                                                        f32 t161 = __builtin_elementwise_fma(v20, t60, t160);
+                                                        [[gnu::nodebug]] f32 t160 = t58 * v11;
+                                                        [[gnu::nodebug]] f32 t161 = __builtin_elementwise_fma(v20, t60, t160);
                                                         f32 t162 = -(t5);
                                                         f32 t163 = t33 * t162;
                                                         f32 t164 = __builtin_elementwise_fma(t35, v30, t163);

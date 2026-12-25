@@ -260,7 +260,9 @@ void InitEA0E18(ObjEA0E18* self, u8* a1, u8* a2, u8* a3) {
                                         u64 r14 = Fn_7100765DB4(l9, (frame + 0x58), (u64)(u32)l17);
                                         u32 v39 = At<u32>((void*)r14, 0x34);
                                         u32 v40 = At<u32>(a2, 0x18);
-                                        u64 t8 = (u64)((v39 != v40) ? r14 : (u64)((u64)r14 + 0x48));
+                                        u64 t8 = (u64)(r14);
+                                        if (!((v39 != v40)))  // cold
+                                            t8 = (u64)((u64)((u64)r14 + 0x48));  // cold
                                         f32 v41 = At<f32>((void*)t8, 0x14);
                                         f32 m21;
                                         f32 m22;
@@ -558,7 +560,9 @@ void InitEA0E18(ObjEA0E18* self, u8* a1, u8* a2, u8* a3) {
                             u64 r24 = Fn_7100765DB4(l23, (frame + 0xC88), (u64)(u32)l30);
                             u32 v88 = At<u32>((void*)r24, 0x34);
                             u32 v89 = At<u32>(a2, 0x18);
-                            u64 t54 = (u64)((v88 != v89) ? r24 : (u64)((u64)r24 + 0x48));
+                            u64 t54 = (u64)(r24);
+                            if (!((v88 != v89)))  // cold
+                                t54 = (u64)((u64)((u64)r24 + 0x48));  // cold
                             f32 v90 = At<f32>((void*)t54, 0x14);
                             if (v90 <= 0.0f) {
                                 m74 = l26;

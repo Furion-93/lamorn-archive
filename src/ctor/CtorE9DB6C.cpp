@@ -211,7 +211,7 @@ void InitE9DB6C(ObjE9DB6C* self, u64 a1, u8* a2, u64 a3, u8* a4) {
             f32 t26 = v49 * t23;
             f32 v51 = At<f32>(loc10, 0x8);
             f32 t27 = __builtin_elementwise_fma(t24, v48, t26);
-            f32 t28 = __builtin_elementwise_fma(t24, 0.0f, t23);
+            [[gnu::nodebug]] f32 t28 = __builtin_elementwise_fma(t24, 0.0f, t23);
             f32 v52 = At<f32>((void*)v47, 0x190);
             f32 v53 = At<f32>((void*)v47, 0x19C);
             f32 t29 = __builtin_elementwise_fma(t25, v51, t27);

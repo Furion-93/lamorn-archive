@@ -153,7 +153,7 @@ s32 Fn_71000ED28C(OwnerED28C* self, void* unused, ArrayED28C<Vec3ED28C>* verts, 
     const f32* origin = (const f32*)(info->mGrid + 0x28);
     s32 i0 = (s32)(scale * (xmin + RowShiftED28C(scale * ymin, cell) - origin[0]));
     s32 j0 = (s32)(scale * (ymin - origin[1]));
-    f32 shift1 = RowShiftED28C(scale * ymax, cell);
+    [[gnu::nodebug]] f32 shift1 = RowShiftED28C(scale * ymax, cell);
     s32 j1 = (s32)(scale * (ymax - origin[1]));
     s32 rows = j1 - j0;
     s32 i1 = (s32)(scale * (xmax + shift1 - origin[0]));

@@ -128,7 +128,8 @@ void Fn_710050F4D4(Obj50F4D4* self, u64 a1, u8* a2) {
             if (!((s32)m17 >= (s32)t4)) {
                 u64 v19 = At<u64>(a2, 0x30);
                 f32 v20 = At<f32>((void*)v19, 0x78);
-                u64 t5 = (u64)((u64)((u64)v1 + 0x20) + (u64)(s64)(s32)m16 * (u64)(s64)(s32)0x58u);
+                u64 prod1 = (u64)((u64)v1 + 0x20) + (u64)(s64)(s32)m16 * (u64)(s64)(s32)0x58u;
+                u64 t5 = (u64)(prod1);
                 u64 t6 = (u64)(t5 + 0x40ull);
                 f32 t7 = v20 * v20;
                 f32 l0 = v20;
@@ -146,8 +147,8 @@ void Fn_710050F4D4(Obj50F4D4* self, u64 a1, u8* a2) {
                         f32 v27 = self->mUnkA4;
                         f32 t11 = v26 - v23;
                         f32 t12 = v27 - v24;
-                        f32 t13 = t11 * t11;
-                        f32 t14 = __builtin_elementwise_fma(t10, t10, t13);
+                        [[gnu::nodebug]] f32 t13 = t11 * t11;
+                        [[gnu::nodebug]] f32 t14 = __builtin_elementwise_fma(t10, t10, t13);
                         f32 t15 = __builtin_elementwise_fma(t12, t12, t14);
                         if (t15 < t7) {
                             Fn_Init2BADB0(self, a2);  // cold
@@ -186,7 +187,7 @@ void Fn_710050F4D4(Obj50F4D4* self, u64 a1, u8* a2) {
                             f32 v36 = self->mUnkA4;
                             f32 t23 = v35 - v32;
                             f32 t24 = v36 - v33;
-                            f32 t25 = t23 * t23;
+                            [[gnu::nodebug]] f32 t25 = t23 * t23;
                             f32 t26 = __builtin_elementwise_fma(t22, t22, t25);
                             f32 t27 = __builtin_elementwise_fma(t24, t24, t26);
                             if (t27 < t7) {

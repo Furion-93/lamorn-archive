@@ -75,6 +75,7 @@ struct Device {
     bool nullDescriptor = false, customBorder = false, clipControl = false, indexUint8 = false, listRestart = false;
     bool feedback = false, primitivesGenerated = false, memoryBudget = false, pointSizeInTessGeom = false;
     bool cacheControl = false, provokingLast = false, preserveNan = false, library = false, depthClampZeroOne = false, lavapipe = false;
+    int slowCompile = 0;  // ms per shader (MP4_VKSLOWCOMPILE)
     bool sparse3D = false;  // volumes with memory only where it is bound, the rest reads 0
 };
 extern Device gDev;

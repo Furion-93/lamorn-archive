@@ -307,7 +307,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                 f32 v76 = At<f32>(a4, 0x8);
                 f32 t46 = t44 - v76;
                 f32 t47 = t45 * t45;
-                f32 t48 = __builtin_elementwise_fma(t43, t43, t47);
+                [[gnu::nodebug]] f32 t48 = __builtin_elementwise_fma(t43, t43, t47);
                 f32 t49 = __builtin_elementwise_fma(t46, t46, t48);
                 f32 m101;
                 v4f m102;

@@ -164,17 +164,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
         At<u8>((void*)v6, 0x70) = 0x1;
         u64 v7 = self->mUnk1D0;
         u64 v8 = self->mUnk1D8;
-        for (;;) {
-            u32 t34 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t35 = (u32)(t34 + 0x1u);
-            u32 t36 = t34;
-            u32 t37 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t36, t35, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t37 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v9 = (u64)(s32)At<u32>(loc78, 0x0);
         Fn_710011B5A4((loc78 + 0x0), (u8*)v9 + 0x1);
         u32 v10 = (u32)At<u8>(loc78, 0x4);
@@ -203,17 +193,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
             u64 t42 = (u64)(v15 + ((u64)(s32)m23 << 4));
             At<u64>((void*)t42, 0x0) = v7;
             At<u64>((void*)t42, 0x8) = v8;
-            for (;;) {
-                u32 t43 = __atomic_load_n((u32*)((u8*)m21 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t44 = (u32)(t43 + 0x1u);
-                u32 t45 = t43;
-                u32 t46 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m21 + 0x8), &t45, t44, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t46 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)m21 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 v16 = At<u64>(loc78, 0x28);
             At<u64>(loc78, 0x30) = v16;
             m32 = m21;
@@ -222,17 +202,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
             u64 t47 = (u64)((u64)(u64)((loc78 + 0x10)) + (v17 << 4));
             At<u64>((void*)t47, 0x0) = v7;
             At<u64>((void*)t47, 0x8) = v8;
-            for (;;) {
-                u32 t48 = __atomic_load_n((u32*)((u8*)v11 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t49 = (u32)(t48 + 0x1u);
-                u32 t50 = t48;
-                u32 t51 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v11 + 0x8), &t50, t49, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t51 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v11 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u32 v18 = At<u32>(loc78, 0x8);
             u32 t52 = (u32)(v18 + 0x1u);
             At<u32>(loc78, 0x8) = t52;
@@ -372,17 +342,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
                             u64 v40 = self->mUnk1E8;
                             At<u64>(loc8, 0x0) = v39;
                             At<u64>(loc8, 0x8) = v40;
-                            for (;;) {
-                                u32 t68 = __atomic_load_n((u32*)((u8*)v40 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t69 = (u32)(t68 + 0x1u);
-                                u32 t70 = t68;
-                                u32 t71 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v40 + 0x8), &t70, t69, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t71 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v40 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             Fn_7100379748((loc78 + 0x0), (loc8 + 0x0));
                             u64 v41 = At<u64>(loc8, 0x8);
                             u32 m90;
@@ -408,7 +368,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
                         u64 r11 = Fn_7100379510(v31, (loc78 + 0x0));
                         f32 v45 = self->mUnk238;
                         f32 t76 = v45 * f0;
-                        f32 t77 = t76 * 10.0f;
+                        [[gnu::nodebug]] f32 t77 = t76 * 10.0f;
                         self->mUnk23C = t77;
                         m101 = r11;
                     }

@@ -80,7 +80,7 @@ void InitC934B8(ObjC934B8* self, u8* a1, u64 a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m9;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -141,7 +141,7 @@ void InitC934B8(ObjC934B8* self, u8* a1, u64 a2) {
                     }
                     u32 m18;
                     if (m17 == 0) {
-                        u32 t9 = (u32)__builtin_bswap32(m16);  // cold
+                        u32 t9 = (u32)((u32)(m16) >> 24 | ((u32)(m16) >> 8 & 0xFF00) | ((u32)(m16) << 8 & 0xFF0000) | (u32)(m16) << 24);  // cold
                         m18 = t9;  // cold
                     } else {
                         m18 = m16;

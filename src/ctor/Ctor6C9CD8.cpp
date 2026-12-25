@@ -156,7 +156,7 @@ void Init6C9CD8(Obj6C9CD8* self, u8* a1, f32 f0) {
                                     f32 t6 = v14 - v15;  // warm
                                     f32 v17 = self->mUnk68;  // warm
                                     f32 t7 = v17 - v16;  // warm
-                                    f32 t8 = __builtin_elementwise_fma(t6, t6, 0.0f);  // warm
+                                    [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(t6, t6, 0.0f);  // warm
                                     f32 t9 = __builtin_elementwise_fma(t7, t7, t8);  // warm
                                     f32 m8;  // warm
                                     u64 m9;  // warm

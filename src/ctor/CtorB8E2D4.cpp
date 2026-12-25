@@ -45,23 +45,13 @@ u32 InitB8E2D4(ObjB8E2D4* self, u32 a1, u32 a2, u32 a3, u32 a4) {
             u64 t5 = (u64)(v3 + (v3 << 2));  // cold
             At<u64>(frame, 0x8) = r0;  // cold
             u64 t6 = (u64)(t5 << 3);  // cold
-            u64 l0 = v2;  // cold
-            u64 l1 = t6;  // cold
+            u8 (*l0)[0x28] = (u8 (*)[0x28])(v2);  // cold
             u64 l2 = r0;  // cold
-            for (;;) {  // cold
-                Fn_memcpy(l2, l0, 0x28);  // cold
-                u64 t7 = (u64)(l1 - 0x28ull);  // cold
-                if (l1 != 0x28ull) {  // cold
-                    u64 nl0 = (u64)((u64)l0 + 0x28);  // cold
-                    u64 nl1 = t7;  // cold
-                    u64 nl2 = (u64)((u64)l2 + 0x28);  // cold
-                    l0 = nl0;  // cold
-                    l1 = nl1;  // cold
-                    l2 = nl2;  // cold
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e0)[0x28] = (u8 (*)[0x28])((u8*)l0 + (t6));  // cold
+            for (; l0 != e0; ++l0) {  // cold
+                Fn_memcpy(l2, ((u64)l0), 0x28);  // cold
+                u64 nl2 = (u64)((u64)l2 + 0x28);  // cold
+                l2 = nl2;  // cold
             }
             u64 v4 = self->mUnk18;  // cold
             u64 v5 = At<u64>(frame, 0x8);  // cold

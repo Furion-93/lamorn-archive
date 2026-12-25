@@ -65,7 +65,7 @@ u64 Fn_7101337324(Obj1337324* self, u8* a1, f32 f0) {
         if (!(f0 > 0.0f)) {
             m5 = r4;
         } else {
-            f32 t3 = t2 * t2;
+            [[gnu::nodebug]] f32 t3 = t2 * t2;
             f32 t4 = __builtin_elementwise_fma(t1, t1, t3);
             u64 m3;
             if (!(t4 <= 2.25f)) {

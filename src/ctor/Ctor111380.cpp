@@ -73,17 +73,7 @@ void Init111380(Obj111380* self, u8* a1, u8* a2) {
                     At<u64>(frame, 0x0) = v8;
                     u64 v9 = At<u64>((void*)l0, 0x0);
                     At<u64>(frame, 0x8) = v9;
-                    for (;;) {
-                        u32 t1 = __atomic_load_n((u32*)((u8*)v9 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t2 = (u32)(t1 + 0x1u);
-                        u32 t3 = t1;
-                        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v9 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t4 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     m4 = a1;
                     break;
                 } else {

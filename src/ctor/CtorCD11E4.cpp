@@ -31,7 +31,8 @@ void InitCD11E4(ObjCD11E4* self, u64 a1, f32 f0) {
         u64 l1 = v0;
         for (;;) {
             u32 v1 = At<u32>((void*)l1, 0x1C);
-            u64 t0 = (u64)((v1 < (u32)a1) ? (u64)(u64)((u8*)l1 + 0x8) : l1);
+            u64 rt1 = l1 + 0x8;
+            u64 t0 = (u64)((v1 < (u32)a1) ? rt1 : l1);
             u64 t1 = (u64)((v1 < (u32)a1) ? l0 : l1);
             u64 v2 = At<u64>((void*)t0, 0x0);
             if (v2 != 0) {
@@ -50,7 +51,8 @@ void InitCD11E4(ObjCD11E4* self, u64 a1, f32 f0) {
         u64 l3 = v0;
         for (;;) {
             u32 v3 = At<u32>((void*)l3, 0x1C);
-            u64 t2 = (u64)((v3 > (u32)a1) ? l3 : (u64)(u64)((u8*)l3 + 0x8));
+            u64 rt0 = l3 + 0x8;
+            u64 t2 = (u64)((v3 > (u32)a1) ? l3 : rt0);
             u64 t3 = (u64)((v3 > (u32)a1) ? l3 : l2);
             u64 v4 = At<u64>((void*)t2, 0x0);
             if (v4 != 0) {

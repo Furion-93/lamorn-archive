@@ -79,7 +79,7 @@ RetBE1A4 InitBE1A4(ObjBE1A4* self) {
             } else {
                 f32 t0 = __builtin_bit_cast(f32, v0);
                 f32 t1 = __builtin_bit_cast(f32, v1);
-                f32 t2 = t1 * t1;
+                [[gnu::nodebug]] f32 t2 = t1 * t1;
                 f32 t3 = __builtin_bit_cast(f32, v2);
                 f32 t4 = __builtin_elementwise_fma(t0, t0, t2);
                 f32 v3 = At<f32>(G_71013BE960, 0);
@@ -203,7 +203,7 @@ RetBE1A4 InitBE1A4(ObjBE1A4* self) {
                         v4f t54 = vcombine_f32(vget_low_f32(vmulq_f32(t53, t53)), vdup_n_f32(0));
                         v4f t55 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t49, t54)), vdup_n_f32(0));
                         v4f t56 = vcombine_f32(vget_low_f32(vmulq_f32(t53, t55)), vdup_n_f32(0));
-                        f32 t57 = t46 * vgetq_lane_f32(t56, 0);
+                        [[gnu::nodebug]] f32 t57 = t46 * vgetq_lane_f32(t56, 0);
                         f32 t58 = t57 * 0.5f;
                         m35 = t58;
                     }

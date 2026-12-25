@@ -203,10 +203,10 @@ Ret1259868 Init1259868(Obj1259868* self, u64 a1, u8* a2, u8* a3) {
                 f32 t25 = __builtin_elementwise_fma(r7.f1, r8.f2, t24);
                 f32 t26 = -(r8.f2 * r7.f0);
                 f32 t27 = __builtin_elementwise_fma(r7.f2, r8.f0, t26);
-                f32 t28 = -(r8.f0 * r7.f1);
+                [[gnu::nodebug]] f32 t28 = -(r8.f0 * r7.f1);
                 At<f32>(loc10, 0x0) = t25;
                 At<f32>(loc10, 0x4) = t27;
-                f32 t29 = __builtin_elementwise_fma(r7.f0, r8.f1, t28);
+                [[gnu::nodebug]] f32 t29 = __builtin_elementwise_fma(r7.f0, r8.f1, t28);
                 At<f32>(loc10, 0x8) = t29;
                 Floats3f r9 = Fn_SafeNormalized((loc10 + 0x0));
                 ret.mUnk00 = r8.f0;

@@ -59,8 +59,8 @@ void Init1345BA8(Obj1345BA8* self, u64 a1, u8* a2, u8* a3) {
         At<f32>(loc18, 0x8) = t9;
         At<f32>(loc18, 0xC) = t4;
         Floats3f r1 = Fn_SafeNormalized((loc18 + 0x0));
-        f32 t10 = v15 * r1.f1;
-        f32 t11 = __builtin_elementwise_fma(v13, r1.f0, t10);
+        [[gnu::nodebug]] f32 t10 = v15 * r1.f1;
+        [[gnu::nodebug]] f32 t11 = __builtin_elementwise_fma(v13, r1.f0, t10);
         f32 v19 = G_7101AACFBC;
         f32 t12 = __builtin_elementwise_fma(v17, r1.f2, t11);
         if (!(t12 < v19)) {

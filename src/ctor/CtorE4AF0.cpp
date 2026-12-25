@@ -121,8 +121,12 @@ void Fn_71000E4AF0(ObjE4AF0* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f
                         f32 t45 = v19 - t38;
                         f32 t46 = (t42 >= 0.0f) ? 0.0f : t39;
                         f32 t47 = (t45 >= 0.0f) ? t38 : v19;
-                        f32 t48 = (!(t8 < 0.0f)) ? t44 : t47;
-                        f32 t49 = (!(t8 < 0.0f)) ? t43 : t46;
+                        f32 t48 = t47;
+                        if ((!(t8 < 0.0f)))  // cold
+                            t48 = t44;  // cold
+                        f32 t49 = t46;
+                        if ((!(t8 < 0.0f)))  // cold
+                            t49 = t43;  // cold
                         m2 = t49;
                         m1 = t48;
                         goto tail0;

@@ -202,7 +202,9 @@ bool ReachableF6B2A0(ObjF6B2A0* self, EntityWorld* world) {
 
     if (SweepF6B2A0(rt, shape.mPtr, &at, rec->mFilterA, rec->mFilterB, rec->mHandle, &dir, &length, &hits)) {
         for (ContactF6B2A0 *c = hits.mContacts.mItems, *ce = c + hits.mContacts.mCount; c != ce; ++c) {
-            HalfF6B2A0* h = c->mHalf[0].mId != shape.mPtr->mId ? &c->mHalf[0] : &c->mHalf[1];
+            HalfF6B2A0* h = &c->mHalf[0];
+            if (!(c->mHalf[0].mId != shape.mPtr->mId))  // warm 100
+                h = &c->mHalf[1];  // warm 100
             const f32* v = h->mUseB ? h->mB : h->mA;
             u32 m = h->mMaterial;
             if (!(m == gMaterialBF6B2A0 || m == gMaterialCF6B2A0 ||

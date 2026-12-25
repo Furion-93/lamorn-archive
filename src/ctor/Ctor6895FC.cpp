@@ -83,32 +83,12 @@ u64 Init6895FC(Obj6895FC* self, u8* a1) {
                 u64 v15 = At<u64>(frame, 0x78);
                 At<u64>(frame, 0x8) = v14;
                 At<u64>(frame, 0x10) = v15;
-                for (;;) {
-                    u32 t0 = __atomic_load_n((u32*)((u8*)v15 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t1 = (u32)(t0 + 0x1u);
-                    u32 t2 = t0;
-                    u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v15 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t3 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v15 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v16 = At<u64>(frame, 0x80);
                 u64 v17 = At<u64>(frame, 0x88);
                 At<u64>(frame, 0x18) = v16;
                 At<u64>(frame, 0x20) = v17;
-                for (;;) {
-                    u32 t4 = __atomic_load_n((u32*)((u8*)v17 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t5 = (u32)(t4 + 0x1u);
-                    u32 t6 = t4;
-                    u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v17 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t7 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v17 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u32 v18 = (u32)At<u8>(frame, 0x90);
                 At<u8>(frame, 0x28) = (u8)v18;
             }

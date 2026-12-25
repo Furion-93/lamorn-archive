@@ -126,7 +126,7 @@ u64 InitEA08F0(ObjEA08F0* self, u8* a1, f32 f0, u8* a2, u8* a3) {
             f32 r8 = Fn_EvaluateCurveAt((u8*)v11 + 0x8, 0x0, m20);
             f32 t6 = r8 * m16;
             f32 v12 = G_71013BEB4C;
-            f32 t7 = t6 * f0;
+            [[gnu::nodebug]] f32 t7 = t6 * f0;
             f32 t8 = t7 * v12;
             f32 v13 = self->mUnk40;
             f32 t9 = v13 + t8;

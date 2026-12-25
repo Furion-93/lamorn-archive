@@ -33,7 +33,9 @@ Floats4f Fn_71003AC85C(Obj3AC85C* self, u8* a1, u32 a2) {
     u64 v0 = At<u64>(a1, 0x0);
     u64 v1 = At<u64>((void*)v0, 0xC8);
     u64 r0 = ((u64 (*)(void*))v1)(a1);
-    u64 t0 = (u64)(((u32)a2 != 0x1u) ? (u64)((u64)r0 + 0x100) : (u64)((u64)r0 + 0xFC));
+    u64 t0 = (u64)((u64)((u64)r0 + 0x100));
+    if (!(((u32)a2 != 0x1u)))  // cold
+        t0 = (u64)((u64)((u64)r0 + 0xFC));  // cold
     f32 v2 = At<f32>((void*)t0, 0x0);
     u64 v3 = self->mUnk10;
     Floats3f r1 = Fn_71003ACA30((u8*)v3 + 0x8, v2, JUNK_S(1), JUNK_S(2));
@@ -63,9 +65,9 @@ Floats4f Fn_71003AC85C(Obj3AC85C* self, u8* a1, u32 a2) {
         f32 t5 = __builtin_elementwise_fma(v10, 0.0f, t2);
         f32 t6 = r1.f1 * 0.0f;
         f32 t7 = v8 + t3;
-        f32 t8 = __builtin_elementwise_fma(-(t4), r1.f0, t6);
+        [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(-(t4), r1.f0, t6);
         f32 t9 = __builtin_elementwise_fma(-(t5), r1.f0, r1.f1);
-        f32 t10 = __builtin_elementwise_fma(-(t7), r1.f0, t6);
+        [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(-(t7), r1.f0, t6);
         f32 t11 = __builtin_elementwise_fma(v8, r1.f2, t8);
         f32 t12 = __builtin_elementwise_fma(v9, r1.f2, t9);
         f32 t13 = __builtin_elementwise_fma(v10, r1.f2, t10);
@@ -74,7 +76,9 @@ Floats4f Fn_71003AC85C(Obj3AC85C* self, u8* a1, u32 a2) {
         m6 = t12;
         m5 = t13;
     }
-    u64 t14 = (u64)(((u32)a2 != 0x1u) ? (u64)((u64)r0 + 0x110) : (u64)((u64)r0 + 0x108));
+    u64 t14 = (u64)((u64)((u64)r0 + 0x110));
+    if (!(((u32)a2 != 0x1u)))  // cold
+        t14 = (u64)((u64)((u64)r0 + 0x108));  // cold
     f32 v12 = At<f32>((void*)t14, 0x0);
     f32 t15 = __builtin_fabsf(v12);
     f32 r3 = Fn_EvaluateCurveRaw((u8*)m9 + 0x98, 0x0, t15, JUNK_S(1), JUNK_S(2));

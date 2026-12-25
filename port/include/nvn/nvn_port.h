@@ -90,6 +90,10 @@ void SetNanCheck(bool on);
 // Storage buffer write-back after draws / dispatches that write global memory: bytes read back from GL (slots
 // bound to a writing stage) and bytes copied into host memory (the words the draw changed)
 void GmemWriteBackBytes(uint64_t* read, uint64_t* written);
+// Draws and dispatches so far whose storage buffers were all copied to the GPU (the others leave the large ones there: Homes.inc)
+uint64_t GmemWholeCopies();
+// Textures made again over memory that had not changed: what the GPU drew into them stayed there, nothing was uploaded
+uint64_t TexturesKept();
 // Tests: called after the draw / dispatch, before the write-back reads GL (a CPU thread writing in between)
 void SetBeforeGmemWriteBack(std::function<void()> hook);
 std::string LastNanReport();
@@ -226,6 +230,7 @@ void SetBackgroundLinks(bool on);  // tests: switch them (programs queued while 
 void SetAsyncDraws(int mode);
 void HoldLinks(bool on);  // tests: no link counts as done until a draw waits for it
 std::vector<int> QueuedLinks();  // tests: 0 effects, 1 objects left out, 2 the rest, in the order the link thread takes them; {-1} without it
+void AnnouncedPrograms(uint64_t* programs, uint64_t* missed);  // Vulkan, Announce: new programs, and those drawn another way after all
 uint64_t DrawsLeftOut();
 uint64_t DepthDrawsLeftOut();  // depth draws left out because the colors of their mesh were (MP4_GL_ASYNC=2)
 // A second context that shares the backend's objects, for the thread that writes the program cache: called on that

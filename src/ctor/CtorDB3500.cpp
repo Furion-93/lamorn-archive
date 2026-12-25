@@ -52,17 +52,7 @@ u64 InitDB3500(ObjDB3500* self, u64 a1, u64 a2, u64 a3, u32 a4, u32 a5) {
     f32 v13 = At<f32>(frame, 0x2C);
     u64 v14 = At<u64>((void*)v3, 0x14D8);
     u64 v15 = At<u64>((void*)v3, 0x14D0);
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v14 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v14 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v14 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v16 = At<u64>((void*)v15, 0x0);
     u64 v17 = At<u64>((void*)v16, 0x50);
     u64 r2 = ((u64 (*)(u64, u64, f32, f32))v17)(v15, 0x53, v11, v8);

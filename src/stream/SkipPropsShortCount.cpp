@@ -26,7 +26,9 @@ LoadResult SkipPropsShortCount(CInputStream& in) {
             in.Read(&size, 2, 0);  // cold
             native = in.mNativeOrder != 0;  // cold
         }
-        u64 n = native ? size : __builtin_bswap16(size);
+        u64 n = size;
+        if (!(native))  // cold
+            n = __builtin_bswap16(size);  // cold
         u64 pos = in.mPos;
         for (u64 left = n; left != 0;) {
             u64 avail = in.mSize - pos;  // cold

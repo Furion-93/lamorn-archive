@@ -131,8 +131,8 @@ u64 Fn_7100F8C61C(ObjF8C61C* self, u8* a1) {
                         f32 t12 = v23 - v24;
                         f32 v26 = At<f32>((void*)m31, 0x220);
                         f32 t13 = v25 - v26;
-                        f32 t14 = t12 * t12;
-                        f32 t15 = __builtin_elementwise_fma(t11, t11, t14);
+                        [[gnu::nodebug]] f32 t14 = t12 * t12;
+                        [[gnu::nodebug]] f32 t15 = __builtin_elementwise_fma(t11, t11, t14);
                         f32 v27 = At<f32>(G_71013BEBF0, 0);
                         f32 t16 = __builtin_elementwise_fma(t13, t13, t15);
                         if (t16 > v27) {

@@ -219,3 +219,11 @@
 {kPatch, 620445, 0, 5},  // vf_1425_collapsedCatwalk META: part that comes with the thunder chip: flare pool key == 1 -> >= 0, comparison
 {kPatch, 620467, 1, 0},  // vf_1425_collapsedCatwalk META: part that comes with the thunder chip: flare pool key == 1 -> >= 0, value
 {kPatch, 32298781, 8, 13},  // fp_1030_scrapYard: late version leaves the fire chip to be taken: a71e0166 = 2 -> 1
+{kPatch, 68860137, 0x54FCA8E7, 0xE36C315D},  // fp_1010_volcanoFloor ROOM: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 68860141, 0x4E3CA608, 0x4B427D59},  // fp_1010_volcanoFloor ROOM: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 68860145, 0x4F32BEA6, 0xFFE4A1AF},  // fp_1010_volcanoFloor ROOM: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 68860149, 0xE8BCACAF, 0x7D9D00ED},  // fp_1010_volcanoFloor ROOM: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 722325, 0x54FCA8E7, 0xE36C315D},  // fp_1010_volcanoFloor META: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 722329, 0x4E3CA608, 0x4B427D59},  // fp_1010_volcanoFloor META: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 722333, 0x4F32BEA6, 0xFFE4A1AF},  // fp_1010_volcanoFloor META: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0
+{kPatch, 722337, 0xE8BCACAF, 0x7D9D00ED},  // fp_1010_volcanoFloor META: raised pieces of the bridge: ice suit == 0 -> bridge done (FreeGame.cpp) == 0

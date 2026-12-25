@@ -43,7 +43,9 @@ f32 Get6BEB8C(Obj6BEB8C* self, u64 a1, u32 a2, f32 f0) {
     u64 v4 = At<u64>((void*)v3, 0x188);
     u64 r0 = ((u64 (*)(u64))v4)(v2);
     u64 v5 = self->mUnkF8;
-    u64 t2 = (u64)(((u32)a2 != 0x1u) ? (u64)((u64)r0 + 0x54) : (u64)((u64)r0 + 0x58));
+    u64 t2 = (u64)((u64)((u64)r0 + 0x54));
+    if (!(((u32)a2 != 0x1u)))  // cold
+        t2 = (u64)((u64)((u64)r0 + 0x58));  // cold
     u64 v6 = (u64)(s32)self->mUnk100;
     f32 v7 = At<f32>((void*)t2, 0x0);
     u64 t4 = (u64)&((Elem10*)((u8*)v5))[v6];
@@ -83,13 +85,13 @@ f32 Get6BEB8C(Obj6BEB8C* self, u64 a1, u32 a2, f32 f0) {
             f32 t16 = __builtin_elementwise_fma(t14, f0, t15);
             v4f t17 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
             v4f t18 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t16, vdupq_n_f32(0), 0), 0), t17, 0);
-            v4f t19 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t18)), vdup_n_f32(0));
+            v4f t19 = vcombine_f32(vrsqrte_f32(vget_low_f32(t18)), vdup_n_f32(0));
             v4f t20 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t18, vdupq_n_f32(0)))), vdup_n_f32(0));
-            v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t19, t19)), vdup_n_f32(0));
-            v4f t22 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t18, t21)), vdup_n_f32(0));
-            v4f t23 = vcombine_f32(vget_low_f32(vmulq_f32(t19, t22)), vdup_n_f32(0));
+            v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t19)), vdup_n_f32(0));
+            v4f t22 = vcombine_f32(vrsqrts_f32(vget_low_f32(t18), vget_low_f32(t21)), vdup_n_f32(0));
+            v4f t23 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t22)), vdup_n_f32(0));
             v4f t24 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t23), vreinterpretq_u32_f32(t20)))), vdup_n_f32(0));
-            f32 t25 = t16 * vgetq_lane_f32(t24, 0);
+            [[gnu::nodebug]] f32 t25 = t16 * vgetq_lane_f32(t24, 0);
             f32 t26 = t25 - v17;
             f32 t27 = t26 / v7;
             m0 = t27;

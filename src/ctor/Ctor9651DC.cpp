@@ -78,9 +78,10 @@ u64 Fn_71009651DC(Obj9651DC* self, u64 a1, u8* a2, f32 f0) {
             m33 = m16;
         }
         u64 v7 = self->mUnk08;
+        u64 rt0 = v7 + 0x1;
         u64 v8 = (u64)(s32)self->mUnk18;
         u64 t17 = (u64)((u64)(u64)((u8*)v7 + 0x1) - v8);
-        u64 t18 = (u64)(((u64)(u64)((u8*)v7 + 0x1) >= v8) ? t17 : v7 + 1);
+        u64 t18 = (u64)((rt0 >= v8) ? t17 : v7 + 1);
         self->mUnk08 = t18;
         m114 = m33;
     } else {

@@ -18,12 +18,15 @@
 #include <vector>
 
 #include "../src/pcmenu/Pages.h"
+#include "Radio.h"
 #include "SaveSlots.h"
 #include "nn/oe.h"
 #include "nn/settings.h"
 #include "nvn/nvn_port.h"
+#include "port/Message.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/Profiles.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -235,8 +238,12 @@ bool OurOption(u8* message) {
             EditSeed();
         } else if (n == kNewSeedRow) {
             settings::NewSeed();
-        } else if (n >= kTravelRow) {
-            port::freegame::Ask(n - kTravelRow);
+        } else if (n >= kLogRow) {
+            return true;  // nothing to press: its description is the message
+        } else if (n >= kProfileRow && n < kGoalsRow) {
+            port::profiles::OpenMenu(n - kProfileRow);
+        } else if (n == kGoalsRow) {
+            port::freegame::AskGoals();
         } else if (Ms() - gAsked[n] >= 4000) {
             gAsked[n] = Ms();
         } else if (n == kResetAllRow) {
@@ -293,7 +300,9 @@ std::u16string Value(Row row, int n) {
             return Fitted(s, lang);
         }
         if (n == kNewSeedRow) return u"";
-        if (n >= kTravelRow) return Fitted(port::freegame::Waiting() == n - kTravelRow ? Text("R_CloseMenu", lang) : "", lang);
+        if (n >= kLogRow) return u"";  // LogText
+        if (n == kGoalsRow) return u"";
+        if (n >= kProfileRow) return Fitted(port::profiles::RowText(n - kProfileRow), lang);
         if (n == kMeasureRow) return Fitted(port::nvn::gl::FindingQuality() ? Text("R_Measuring", lang) : "", lang);
         return Fitted(now - gAsked[n] < 4000 ? Text("R_Confirm", lang) : n == kResetAllRow && now - gResetDone < 3000 ? Text("R_Done", lang) : "", lang);
     }
@@ -424,18 +433,66 @@ void Prompt(std::u16string* o, u8* world, int code, Device device, size_t* leftE
     *o += u"[" + all + u"]";
 }
 
+// ---- the radio log: a row shows the beginning of a message and who said it, its description the whole message
+enum class LogPart { None, Label, Speaker, Whole };
+LogPart LogRow(const std::string& key, int* row) {
+    for (int n = 0; n < kLogRows; n++) {
+        *row = n;
+        if (key == ValueKey(Row::Action, kLogRow + n)) return LogPart::Speaker;
+        if (key == LabelKey(LogKey(n))) return LogPart::Label;
+        if (key == TipKey(LogKey(n), false)) return LogPart::Whole;
+    }
+    return LogPart::None;
+}
+std::string LogSource(const std::string& key) {  // the key of the game's text that belongs there
+    int row;
+    const LogPart part = key.compare(0, 5, "Port_") ? LogPart::None : LogRow(key, &row);
+    if (part == LogPart::None) return "";
+    const port::radio::Said said = port::radio::Line(row);
+    return part == LogPart::Speaker ? said.speaker : said.text;
+}
+std::u16string Plain(const std::u16string& in) {  // without tags, on one line
+    std::u16string o;
+    for (size_t i = 0; i < in.size(); i++) {
+        if (in[i] == 0xE && i + 3 < in.size()) i += 3 + in[i + 3] / 2;
+        else if (in[i] == 0xF) i += 2;
+        else if (in[i] != u'\n' && in[i] != u' ') o += in[i];
+        else if (!o.empty() && o.back() != u' ') o += u' ';
+    }
+    while (!o.empty() && o.back() == u' ') o.pop_back();
+    return o;
+}
+std::string Utf8(const std::u16string& in) {  // the game's texts stay in the first plane
+    std::string o;
+    for (char16_t c : in) {
+        if (c < 0x80) o += (char)c;
+        else if (c < 0x800) o += {(char)(0xC0 | c >> 6), (char)(0x80 | (c & 63))};
+        else o += {(char)(0xE0 | c >> 12), (char)(0x80 | (c >> 6 & 63)), (char)(0x80 | (c & 63))};
+    }
+    return o;
+}
+std::u16string LogText(LogPart part, int row, const std::u16string& in) {
+    const Lang lang = Language();
+    if (port::radio::Line(row).text.empty()) return part == LogPart::Label && !row ? Fitted(Text("R_LogEmpty", lang), lang) : u"";
+    const std::u16string s = Plain(in);
+    if (part == LogPart::Whole) return Utf16(Wrap(Utf8(s), lang));
+    const size_t most = part == LogPart::Speaker ? 40 : lang >= kJa ? 16 : 30;
+    if (s.size() <= most) return s;
+    size_t cut = lang >= kJa ? s.npos : s.rfind(u' ', most);
+    if (cut == s.npos || cut < most / 2) cut = most;
+    return s.substr(0, cut) + u"...";
+}
+
 // changes the text the game looked up for a component; true: it depends on our state
 bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std::u16string* out) {
     Row row;
     int n;
-    if (ValueOf(key, &row, &n)) {
-        *out = Value(row, n);
+    if (const LogPart part = LogRow(key, &n); part != LogPart::None) {
+        *out = LogText(part, n, in);
         return true;
     }
-    if (key == kFreeGameText) {
-        *out = Fitted(std::string(Text("FreeGame", Language())) + ": " + Text(port::freegame::On() ? "V_On" : "V_Off", Language()), Language());
-        for (char16_t& c : *out)  // capitals like the game's own entries
-            if ((c >= u'a' && c <= u'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7)) c -= 0x20;
+    if (ValueOf(key, &row, &n)) {
+        *out = Value(row, n);
         return true;
     }
     if (key.size() == 12 && !key.compare(0, 11, "Port_SlotNo") && key[11] >= '0' && key[11] < '3') {
@@ -487,6 +544,7 @@ void UpdateTexts(u8* world) {
     if (Ms() - std::max({gAsked[kResetAllRow], gAsked[kRestartRow], gResetDone + 1000}) < 4200)
         if (Ms() - again > 250) again = Ms(), settings::Touch();  // these words go away by themselves
     for (int n = 0; n < settings::kKeyActions; n++) InUse(n);
+    port::profiles::Follow();
     const u32 g = settings::Generation();
     if (done == g) return;
     std::vector<u8*> build;
@@ -764,10 +822,6 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
         port::Quit(false);
         return 0;
     }
-    if (id == kFreeGame) {
-        port::freegame::Press();
-        return 0;
-    }
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
     for (PageSet* s : {&gTitle, &gPause})
         if (id >= s->list && id < s->list + kPages + 1) {
@@ -817,8 +871,10 @@ __wrap__Z10Init18B9B4P9Obj18B9B4Ph:
     if (!name || !length || length > 200 || size > 4000 || (size && !text)) return r;
     const std::u16string in(text ? text : u"", (size_t)size);
     std::u16string changed;
-    if (!ChangeText(std::string(name, (size_t)length), in, tWorld, &changed)) return r;
-    {
+    const std::string key(name, (size_t)length);
+    const bool memo = port::message::GameText(key, &changed);  // writes itself letter by letter: not made again when a setting changes
+    if (!memo && !ChangeText(key, in, tWorld, &changed)) return r;
+    if (!memo) {
         std::lock_guard lock(gShownLock);
         const u32 g = settings::Generation();
         Shown* s = nullptr;
@@ -835,9 +891,22 @@ __wrap__Z10Init18B9B4P9Obj18B9B4Ph:
     At<u64>(out, 16) = changed.size();
     return r;
 }
+[[gnu::noinline]] static bool LogKeyOf(u8* self, char* key, size_t size) {  // a row of the radio log: the key of its message; one of ours (port/Message.h)
+    const char* name = At<const char*>(self, 0xD0);
+    const u64 length = At<u64>(self, 0xE0);
+    if (!name || length < 8 || length > 20) return false;
+    const std::string wanted(name, (size_t)length);
+    std::u16string memo;
+    const std::string source = port::message::GameText(wanted, &memo) ? "AutosaveNotice" : LogSource(wanted);  // any text of the game: ours takes its place
+    if (source.empty() || source.size() >= size) return false;
+    std::memcpy(key, source.c_str(), source.size() + 1);
+    return true;
+}
 GAME u32 __wrap_Fn_710018BDA8(u8* table, u64 key, u8* args, u64 a3, u8* out) {
-    const u32 r = __real_Fn_710018BDA8(table, key, args, a3, out);
     u8* self = tText;
+    char other[128];
+    const bool logged = self && Installed() && LogKeyOf(self, other, sizeof(other));
+    const u32 r = __real_Fn_710018BDA8(table, logged ? (u64)other : key, args, a3, out);
     if (!self || !Installed()) return r;
     tText = nullptr;  // only the text itself, not what its building looks up
     return NewText(r, self, out);

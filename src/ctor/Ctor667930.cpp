@@ -69,7 +69,7 @@ Floats4f Get667930(Obj667930* self, u8* a1, u8* a2, u8* a3, u64 a4) {
         f32 t22 = v5 * t16;
         f32 t23 = t17 + t19;
         f32 t24 = t18 + t20;
-        f32 t25 = t11 * 3.0f;
+        [[gnu::nodebug]] f32 t25 = t11 * 3.0f;
         f32 t26 = t21 + t22;
         f32 t27 = t10 * t25;
         f32 t28 = v6 * t27;
@@ -96,13 +96,13 @@ Floats4f Get667930(Obj667930* self, u8* a1, u8* a2, u8* a3, u64 a4) {
         } else {
             v4f t46 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t45, vdupq_n_f32(0), 0), 0), t2, 0);
             v4f t47 = vcombine_f32(vget_low_f32(vmaxq_f32(t46, vreinterpretq_f32_f64(vsetq_lane_f64(v12, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-            v4f t48 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t47)), vdup_n_f32(0));
-            v4f t49 = vcombine_f32(vget_low_f32(vmulq_f32(t48, t48)), vdup_n_f32(0));
-            v4f t50 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t47, t49)), vdup_n_f32(0));
-            v4f t51 = vcombine_f32(vget_low_f32(vmulq_f32(t48, t50)), vdup_n_f32(0));
-            v4f t52 = vcombine_f32(vget_low_f32(vmulq_f32(t51, t51)), vdup_n_f32(0));
-            v4f t53 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t47, t52)), vdup_n_f32(0));
-            v4f t54 = vcombine_f32(vget_low_f32(vmulq_f32(t51, t53)), vdup_n_f32(0));
+            v4f t48 = vcombine_f32(vrsqrte_f32(vget_low_f32(t47)), vdup_n_f32(0));
+            v4f t49 = vcombine_f32(vmul_f32(vget_low_f32(t48), vget_low_f32(t48)), vdup_n_f32(0));
+            v4f t50 = vcombine_f32(vrsqrts_f32(vget_low_f32(t47), vget_low_f32(t49)), vdup_n_f32(0));
+            v4f t51 = vcombine_f32(vmul_f32(vget_low_f32(t48), vget_low_f32(t50)), vdup_n_f32(0));
+            v4f t52 = vcombine_f32(vmul_f32(vget_low_f32(t51), vget_low_f32(t51)), vdup_n_f32(0));
+            v4f t53 = vcombine_f32(vrsqrts_f32(vget_low_f32(t47), vget_low_f32(t52)), vdup_n_f32(0));
+            v4f t54 = vcombine_f32(vmul_f32(vget_low_f32(t51), vget_low_f32(t53)), vdup_n_f32(0));
             f32 t55 = t45 * vgetq_lane_f32(t54, 0);
             m1 = t55;
         }

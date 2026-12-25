@@ -179,30 +179,10 @@ u64 Fn_710087E180(Obj87E180* self, u64 a1) {
             if (v18 != m2) {
                 m41 = l3;
             } else {
-                for (;;) {
-                    u32 t12 = __atomic_load_n((u32*)((u8*)v16 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t13 = (u32)(t12 + 0x1u);
-                    u32 t14 = t12;
-                    u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v16 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t15 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v16 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 At<u64>(frame, 0x18) = 0x0;
                 At<u64>(frame, 0x20) = v16;
-                for (;;) {
-                    u32 t16 = __atomic_load_n((u32*)((u8*)v16 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t17 = (u32)(t16 + 0x1u);
-                    u32 t18 = t16;
-                    u32 t19 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v16 + 0x8), &t18, t17, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t19 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v16 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v19 = At<u64>(frame, 0x10);
                 u64 r2 = Fn_FireConnection(self, v19, l4, (frame + 0x18), (frame + 0x28));
                 u64 v20 = At<u64>(frame, 0x20);

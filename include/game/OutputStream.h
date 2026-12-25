@@ -108,7 +108,10 @@ public:
     void WriteU8(const u8* value);  // 0x71002CEB38
 
     [[gnu::always_inline]] void WriteLong(u32 value) {
-        u32 v = mNativeOrder != 0 ? value : __builtin_bswap32(value);
+        // written out: a block with only llvm.bswap gets no count from the sample profile
+        if (mNativeOrder == 0)
+            value = value >> 24 | (value >> 8 & 0xFF00) | (value << 8 & 0xFF0000) | value << 24;  // cold
+        u32 v = value;
         mTotalWritten += 4;
         WriteRaw(&v, 4);
     }

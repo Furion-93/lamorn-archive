@@ -64,9 +64,9 @@ u64 Init1CD5C0(Obj1CD5C0* self, u8* a1, u64 a2, u8* a3, f32 f0) {
                                 f32 v12 = At<f32>(a3, 0x8);  // warm
                                 f32 t4 = v10 - v7;  // warm
                                 f32 v13 = At<f32>((void*)v9, 0x44);  // warm
-                                f32 t5 = t3 * t3;  // warm
+                                [[gnu::nodebug]] f32 t5 = t3 * t3;  // warm
                                 f32 t6 = v13 - v12;  // warm
-                                f32 t7 = __builtin_elementwise_fma(t4, t4, t5);  // warm
+                                [[gnu::nodebug]] f32 t7 = __builtin_elementwise_fma(t4, t4, t5);  // warm
                                 f32 t8 = __builtin_elementwise_fma(t6, t6, t7);  // warm
                                 u64 m2;  // warm
                                 if (t8 > f0) {  // warm

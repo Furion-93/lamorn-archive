@@ -67,22 +67,12 @@ u64 Fn_71004CEF68(Obj4CEF68* self, u64 a1) {
             } else {
                 u64 t2 = (u64)(v6 << 4);  // warm 1
                 u64 l2 = v1;  // warm 1
-                u64 l3 = v5;  // warm 1
-                u64 l4 = t2;  // warm 1
-                for (;;) {  // warm 1
-                    u64 r1 = Fn_7100019F00(l3);  // warm 1
-                    u64 t3 = (u64)(l4 - 0x10ull);  // warm 1
-                    if (l4 != 0x10ull) {  // warm 1
-                        u64 nl2 = r1;  // warm 1
-                        u64 nl3 = (u64)((u64)l3 + 0x10);  // warm 1
-                        u64 nl4 = t3;  // warm 1
-                        l2 = nl2;  // warm 1
-                        l3 = nl3;  // warm 1
-                        l4 = nl4;  // warm 1
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l3)[0x10] = (u8 (*)[0x10])(v5);  // warm 1
+                u8 (*e3)[0x10] = l3 + v6;  // warm 1
+                for (; l3 != e3; ++l3) {  // warm 1
+                    u64 r1 = Fn_7100019F00(((u64)l3));  // warm 1
+                    u64 nl2 = r1;  // warm 1
+                    l2 = nl2;  // warm 1
                 }
                 u64 v7 = self->mUnk08;  // warm 1
                 m10 = v7;  // warm 1

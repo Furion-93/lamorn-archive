@@ -93,7 +93,7 @@ Pair2 Fn_7100CA13B4(ObjCA13B4* self) {
             u32 v13 = self->mUnk38;
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m26);  // cold
+                u32 t4 = (u32)((u32)(m26) >> 24 | ((u32)(m26) >> 8 & 0xFF00) | ((u32)(m26) << 8 & 0xFF0000) | (u32)(m26) << 24);  // cold
                 m27 = t4;  // cold
             } else {
                 m27 = m26;
@@ -159,7 +159,7 @@ Pair2 Fn_7100CA13B4(ObjCA13B4* self) {
                 }
                 u32 m48;
                 if (m46 == 0) {
-                    u32 t9 = (u32)__builtin_bswap32(m47);  // cold
+                    u32 t9 = (u32)((u32)(m47) >> 24 | ((u32)(m47) >> 8 & 0xFF00) | ((u32)(m47) << 8 & 0xFF0000) | (u32)(m47) << 24);  // cold
                     m48 = t9;  // cold
                 } else {
                     m48 = m47;
@@ -255,7 +255,7 @@ Pair2 Fn_7100CA13B4(ObjCA13B4* self) {
                     }
                     u32 m78;
                     if (m76 == 0) {
-                        u32 t23 = (u32)__builtin_bswap32(m77);  // cold
+                        u32 t23 = (u32)((u32)(m77) >> 24 | ((u32)(m77) >> 8 & 0xFF00) | ((u32)(m77) << 8 & 0xFF0000) | (u32)(m77) << 24);  // cold
                         m78 = t23;  // cold
                     } else {
                         m78 = m77;

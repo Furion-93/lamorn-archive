@@ -46,7 +46,7 @@ void Init2E2D5C(Obj2E2D5C* self, u64 a1, u64 a2, f32 f0) {
             from += 0x30;
             t5++;
             to += 0x30;
-        } while ((u8*)items != (u8*)from + (s64)(s32)self->mUnk08 * 0x30);
+        } while (from != items + (s64)(s32)self->mUnk08 * 0x30);
     }
     self->mUnk08 = (u32)t5;
 }

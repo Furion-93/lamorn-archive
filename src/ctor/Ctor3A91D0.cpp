@@ -165,7 +165,7 @@ void Fn_71003A91D0(Obj3A91D0* self, u64 a1, u8* a2, u64 a3) {
             u32 v25 = self->mUnk38;
             u32 m31;
             if (v25 == 0) {
-                u32 t5 = (u32)__builtin_bswap32(m30);  // cold
+                u32 t5 = (u32)((u32)(m30) >> 24 | ((u32)(m30) >> 8 & 0xFF00) | ((u32)(m30) << 8 & 0xFF0000) | (u32)(m30) << 24);  // cold
                 m31 = t5;  // cold
             } else {
                 m31 = m30;

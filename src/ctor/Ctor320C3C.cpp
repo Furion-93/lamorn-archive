@@ -167,17 +167,7 @@ void Init320C3C(Obj320C3C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                             Floats4f r2 = Fn_memcpy((loc8 + 0x4), v32, 0x30);
                             At<u64>(loc8, 0x38) = 0x0;
                             At<void*>(loc8, 0x40) = G_7101825338;
-                            for (;;) {
-                                u32 t24 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t25 = (u32)(t24 + 0x1u);
-                                u32 t26 = t24;
-                                u32 t27 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t26, t25, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t27 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v33 = self->mUnk10;
                             u64 v34 = (u64)(s32)At<u32>((void*)v33, 0x30);
                             if (!((u32)v34 == 0)) {

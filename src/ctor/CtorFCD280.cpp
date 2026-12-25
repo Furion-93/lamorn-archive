@@ -119,7 +119,9 @@ void InitFCD280(ObjFCD280* self, u64 a1, f32 f0) {
             }
             m30 = m24;
         } else {
-            f32 t10 = (v0 != 0x2u) ? 0.0f : 1.0f;
+            f32 t10 = 0.0f;
+            if (!((v0 != 0x2u)))  // warm 100
+                t10 = 1.0f;  // warm 100
             m30 = t10;
         }
         m36 = m30;

@@ -69,10 +69,11 @@ u64 Fn_710087E7A4(Obj87E7A4* self, u8* a1) {
                 for (;;) {
                     u64 t9 = (u64)(l1 >> 1);
                     u64 t10 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));
-                    u64 t11 = (u64)(l1 + t10);
                     u64 t12 = (u64)(l0 + t9 * 0x14ull);
                     u32 v9 = At<u32>((void*)t12, 0x0);
-                    u64 t13 = (u64)((v9 < v8) ? t11 : t9);
+                    u64 t13 = (u64)(t9);
+                    if ((v9 < v8))  // warm 100
+                        t13 = (u64)((u64)((u64)(l1 + t10)));  // warm 100
                     u64 t14 = (u64)((v9 < v8) ? (u64)((u64)t12 + 0x14) : l0);
                     if ((s64)t13 > (s64)0x0ull) {
                         u64 nl0 = t14;

@@ -315,26 +315,16 @@ void Init933530(Obj933530* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5, u8* a6,
                         u64 t40 = (u64)(m86 + (u64)(u64)(u32)t20 * (u64)(u64)(u32)0xA8u);
                         u64 t41 = (u64)(t40 + 0x8ull);
                         u64 l6 = (u64)(u64)(loc1C + 0x6C);
-                        u64 l7 = t41;
-                        u64 l8 = v52;
-                        for (;;) {
+                        u8 (*l7)[0x10] = (u8 (*)[0x10])(t41);
+                        u8 (*e7)[0x10] = l7 + (v52);
+                        for (; l7 != e7; ++l7) {
                             u64 v53 = At<u64>((void*)l7, 0x0);
                             At<u64>((void*)l6, 0x0) = v53;
                             u64 v54 = At<u64>((void*)l7, 0x8);
                             At<u64>((void*)l6, 0x8) = v54;
                             __atomic_add_fetch((u32*)((u8*)v54 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-                            u64 t46 = (u64)(l8 - 0x1ull);
-                            if (l8 != 0x1ull) {
-                                u64 nl6 = (u64)((u64)l6 + 0x10);
-                                u64 nl7 = (u64)((u64)l7 + 0x10);
-                                u64 nl8 = t46;
-                                l6 = nl6;
-                                l7 = nl7;
-                                l8 = nl8;
-                                continue;
-                            } else {
-                                break;
-                            }
+                            u64 nl6 = (u64)((u64)l6 + 0x10);
+                            l6 = nl6;
                         }
                         u32 v55 = At<u32>(loc1C, 0x5C);
                         u32 t47 = (u32)(v55 + 0x1u);
@@ -361,26 +351,16 @@ void Init933530(Obj933530* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5, u8* a6,
                         u64 t57 = (u64)(t55 + 0x8ull);
                         u64 t58 = (u64)(t56 + 0x8ull);
                         u64 l9 = t57;
-                        u64 l10 = t58;
-                        u64 l11 = v57;
-                        for (;;) {
+                        u8 (*l10)[0x10] = (u8 (*)[0x10])(t58);
+                        u8 (*e10)[0x10] = l10 + (v57);
+                        for (; l10 != e10; ++l10) {
                             u64 v58 = At<u64>((void*)l10, 0x0);
                             At<u64>((void*)l9, 0x0) = v58;
                             u64 v59 = At<u64>((void*)l10, 0x8);
                             At<u64>((void*)l9, 0x8) = v59;
                             __atomic_add_fetch((u32*)((u8*)v59 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-                            u64 t63 = (u64)(l11 - 0x1ull);
-                            if (l11 != 0x1ull) {
-                                u64 nl9 = (u64)((u64)l9 + 0x10);
-                                u64 nl10 = (u64)((u64)l10 + 0x10);
-                                u64 nl11 = t63;
-                                l9 = nl9;
-                                l10 = nl10;
-                                l11 = nl11;
-                                continue;
-                            } else {
-                                break;
-                            }
+                            u64 nl9 = (u64)((u64)l9 + 0x10);
+                            l9 = nl9;
                         }
                         u32 v60 = At<u32>(loc1C, 0x5C);
                         m106 = v60;

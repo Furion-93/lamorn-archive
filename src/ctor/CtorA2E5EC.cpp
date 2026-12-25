@@ -65,17 +65,7 @@ u64 Fn_7100A2E5EC(ObjA2E5EC* self, u64 a1) {
                 At<u64>((void*)l0, 0x10) = v5;
                 At<u64>((void*)l1, 0x8) = 0x0;
                 At<void*>((void*)l1, 0x10) = G_7101825338;
-                for (;;) {
-                    u32 t3 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t4 = (u32)(t3 + 0x1u);
-                    u32 t5 = t3;
-                    u32 t6 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t5, t4, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t6 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 if ((u8*)((u8*)l1 + 0x18) != (u8*)t2) {
                     u64 nl0 = (u64)(u64)(u8*)l0 + 0x18;
                     u64 nl1 = (u64)(u64)(u8*)l1 + 0x18;

@@ -313,7 +313,7 @@ void Fn_71002DC95C(Obj2DC95C* self, u8* a1, u8* a2) {
                                                                             f32 v51 = At<f32>(a2, 0x0);
                                                                             f32 t46 = v34 * v34;
                                                                             f32 v52 = At<f32>(a2, 0x10);
-                                                                            f32 t47 = t40 * v52;
+                                                                            [[gnu::nodebug]] f32 t47 = t40 * v52;
                                                                             f32 v53 = At<f32>(a2, 0x20);
                                                                             f32 t48 = __builtin_elementwise_fma(v51, t39, t47);
                                                                             f32 v54 = At<f32>(a2, 0x8);
@@ -323,7 +323,7 @@ void Fn_71002DC95C(Obj2DC95C* self, u8* a1, u8* a2) {
                                                                             f32 t50 = __builtin_elementwise_fma(v53, t41, t48);
                                                                             f32 t51 = __builtin_elementwise_fma(v54, t39, t49);
                                                                             f32 t52 = __builtin_elementwise_fma(v56, t41, t51);
-                                                                            f32 t53 = __builtin_elementwise_fma(t50, t50, 0.0f);
+                                                                            [[gnu::nodebug]] f32 t53 = __builtin_elementwise_fma(t50, t50, 0.0f);
                                                                             f32 t54 = __builtin_elementwise_fma(t52, t52, t53);
                                                                             if (!(t54 <= t46)) {
                                                                                 goto tail11;

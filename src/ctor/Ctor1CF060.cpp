@@ -72,7 +72,9 @@ u64 Init1CF060(Obj1CF060* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                     u64 l19 = a6;
                     u64 l20 = a7;
                     for (;;) {
-                        u64 t4 = (u64)((l15 != 0x0ull) ? (u64)(u64)((u8*)l15 + 0x40) : l14);
+                        u64 t4 = (u64)((u64)(u64)((u8*)l15 + 0x40));
+                        if (!((l15 != 0x0ull)))  // cold
+                            t4 = (u64)(l14);  // cold
                         u64 v5 = At<u64>((void*)t4, 0x0);
                         u32 m7;
                         u64 m4;
@@ -150,9 +152,9 @@ u64 Init1CF060(Obj1CF060* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 f32 v17 = At<f32>(a2, 0x8);
                                 f32 t7 = v15 - v12;
                                 f32 v18 = At<f32>((void*)v14, 0x44);
-                                f32 t8 = t6 * t6;
+                                [[gnu::nodebug]] f32 t8 = t6 * t6;
                                 f32 t9 = v18 - v17;
-                                f32 t10 = __builtin_elementwise_fma(t7, t7, t8);
+                                [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t7, t7, t8);
                                 f32 t11 = __builtin_elementwise_fma(t9, t9, t10);
                                 u64 m10;
                                 u64 m11;

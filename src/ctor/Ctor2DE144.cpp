@@ -385,17 +385,7 @@ void Init2DE144(Obj2DE144* self, u64 a1, u64 a2, u64 a3, u8* a4, u64 a5, u64 a6)
                             u32 v79 = At<u32>((void*)t29, 0x0);
                             At<u64>(frame, 0x48) = 0x0;
                             At<u64>(frame, 0x50) = v72;
-                            for (;;) {
-                                u32 t30 = __atomic_load_n((u32*)((u8*)v72 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t31 = (u32)(t30 + 0x1u);
-                                u32 t32 = t30;
-                                u32 t33 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v72 + 0x8), &t32, t31, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t33 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v72 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v80 = At<u64>((void*)v77, 0x10);
                             u64 v81 = (u64)(s32)At<u32>((void*)v80, 0x30);
                             if (!((u32)v81 == 0)) {

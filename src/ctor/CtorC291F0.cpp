@@ -52,8 +52,9 @@ u32 InitC291F0(ObjC291F0* self, u8* a1, u8* a2, u64 a3) {
         m6 = a3;
     }
     u32 v7 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)__builtin_bswap32(m7);
-    u32 t2 = (u32)((v7 != 0x0u) ? m7 : t1);
+    u32 t2 = (u32)(m7);
+    if (!((v7 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)__builtin_bswap32(m7)));  // cold
     if (!(t2 == (u32)m6)) {
         u64 v8 = At<u64>(a2, 0x0);
         At<u64>(frame, 0x20) = 0x0;

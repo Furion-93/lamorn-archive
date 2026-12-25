@@ -247,7 +247,7 @@ void InitFC98F4(ObjFC98F4* self, u8* a1, f64 f0) {
   v4f t10 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
   At<f32>(locC, 0x0) = m16;
   v4f t11 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v30), vcreate_u64(v31))), 0), t10, 0);
-  v4f t12 = vcombine_f32(vget_low_f32(vrecpeq_f32(t11)), vdup_n_f32(0));
+  v4f t12 = vcombine_f32(vrecpe_f32(vget_low_f32(t11)), vdup_n_f32(0));
   At<u64>(locC, 0x14) = vgetq_lane_u64(vreinterpretq_u64_f32(t12), 0);
   At<u64>(locC, 0x1C) = vgetq_lane_u64(vreinterpretq_u64_f32(t12), 1);
   f32 v32 = At<f32>(self, 0x88);

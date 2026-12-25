@@ -28,22 +28,12 @@ void Get52AA40(Obj52AA40* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     } else {
         u64 t0 = (u64)(v1 + (v1 << 1));
         u64 t1 = (u64)(t0 << 3);
-        u64 l10 = (u64)(u64)(u8*)v0 + 0x10;
-        u64 l11 = t1;
-        for (;;) {
+        u8 (*l10)[0x18] = (u8 (*)[0x18])((u64)(u64)(u8*)v0 + 0x10);
+        u8 (*e10)[0x18] = (u8 (*)[0x18])((u8*)l10 + (t1));
+        for (; l10 != e10; ++l10) {
             u64 v2 = At<u64>((void*)l10, 0x0);
             if (v2 != 0) {
                 HeapFree((void*)v2);
-            }
-            u64 t7 = (u64)(l11 - 0x18ull);
-            if (l11 != 0x18ull) {
-                u64 nl10 = (u64)(u64)(u8*)l10 + 0x18;
-                u64 nl11 = t7;
-                l10 = nl10;
-                l11 = nl11;
-                continue;
-            } else {
-                break;
             }
         }
         u64 v9 = self->mUnk18;

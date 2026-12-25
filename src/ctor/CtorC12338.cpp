@@ -241,17 +241,7 @@ void InitC12338(ObjC12338* self, u8* a1, u8* a2) {
                                                                 if (v46 == v45) {
                                                                     At<u64>(loc60, 0x38) = 0x0;
                                                                     At<u64>(loc60, 0x40) = v43;
-                                                                    for (;;) {
-                                                                        u32 t76 = __atomic_load_n((u32*)((u8*)v43 + 0x8), __ATOMIC_ACQUIRE);
-                                                                        u32 t77 = (u32)(t76 + 0x1u);
-                                                                        u32 t78 = t76;
-                                                                        u32 t79 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v43 + 0x8), &t78, t77, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                                        if (t79 != 0) {
-                                                                            continue;
-                                                                        } else {
-                                                                            break;
-                                                                        }
-                                                                    }
+                                                                    __atomic_add_fetch((u32*)((u8*)v43 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                                                     u32 v47 = self->mUnk18;
                                                                     At<u8>(loc60, 0x34) = 0x1;
                                                                     At<u32>(loc60, 0x0) = v47;

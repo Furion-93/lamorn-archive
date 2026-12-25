@@ -89,9 +89,9 @@ void Init12FB130(Obj12FB130* self, u8* a1, u8* a2, u8* a3) {
         u64 t3 = (u64)(v3 + (v3 << 3));
         At<u64>(loc8, 0x0) = t1;
         u64 t4 = (u64)(t3 << 2);
-        u64 l0 = (u64)((u64)v4 + 0xC);
-        u64 l1 = t4;
-        for (;;) {
+        u8 (*l0)[0x24] = (u8 (*)[0x24])((u64)((u64)v4 + 0xC));
+        u8 (*e0)[0x24] = (u8 (*)[0x24])((u8*)l0 + (t4));
+        for (; l0 != e0; ++l0) {
             u32 v5 = At<u32>((void*)l0, 0x0);
             u64 r4 = Fn_FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v5);
             u64 r5 = Fn_7100775544(r4);
@@ -107,16 +107,6 @@ void Init12FB130(Obj12FB130* self, u8* a1, u8* a2, u8* a3) {
                         Fn_7100837840((u8*)self + 0x18, (u64)v8);
                     }
                 }
-            }
-            u64 t5 = (u64)(l1 - 0x24ull);
-            if (l1 != 0x24ull) {
-                u64 nl0 = (u64)((u64)l0 + 0x24);
-                u64 nl1 = t5;
-                l0 = nl0;
-                l1 = nl1;
-                continue;
-            } else {
-                break;
             }
         }
         u32 v9 = self->mUnk280;

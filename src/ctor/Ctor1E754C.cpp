@@ -83,22 +83,12 @@ u64 Init1E754C(Obj1E754C* self, u64 a1, u64 a2, u8* a3, u32 a4) {
         if (!((u32)v10 == 0)) {
             u64 v11 = At<u64>(frame, 0x8);
             u64 l3 = (u64)(u64)(u8*)self + 0x98;
-            u64 l4 = (u64)(u64)(u8*)v11 + 0x88;
-            u64 l5 = v10;
-            for (;;) {
-                Fn_memcpy(l3, l4, 0x30);
-                u64 t1 = (u64)(l5 - 0x1ull);
-                if (l5 != 0x1ull) {
-                    u64 nl3 = (u64)(u64)(u8*)l3 + 0x30;
-                    u64 nl4 = (u64)(u64)(u8*)l4 + 0x30;
-                    u64 nl5 = t1;
-                    l3 = nl3;
-                    l4 = nl4;
-                    l5 = nl5;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*l4)[0x30] = (u8 (*)[0x30])((u64)(u64)(u8*)v11 + 0x88);
+            u8 (*e4)[0x30] = l4 + (v10);
+            for (; l4 != e4; ++l4) {
+                Fn_memcpy(l3, ((u64)l4), 0x30);
+                u64 nl3 = (u64)(u64)(u8*)l3 + 0x30;
+                l3 = nl3;
             }
         }
         u64 v12 = At<u64>(frame, 0x8);

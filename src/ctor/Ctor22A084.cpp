@@ -107,8 +107,8 @@ Ret22A084 Init22A084(Obj22A084* self, u8* a1, u8* a2) {
                     f32 t14 = l2 - l5;
                     f32 t15 = l0 - l4;
                     f32 t16 = l1 - l3;
-                    f32 t17 = t15 * v10;
-                    f32 t18 = __builtin_elementwise_fma(t14, v9, t17);
+                    [[gnu::nodebug]] f32 t17 = t15 * v10;
+                    [[gnu::nodebug]] f32 t18 = __builtin_elementwise_fma(t14, v9, t17);
                     f32 t19 = __builtin_elementwise_fma(t16, v11, t18);
                     f32 t20 = __builtin_fabsf(t19);
                     f32 m1;
@@ -172,8 +172,8 @@ Ret22A084 Init22A084(Obj22A084* self, u8* a1, u8* a2) {
                             f32 t37 = l5 - l2;
                             f32 t38 = l4 - l0;
                             f32 t39 = l3 - l1;
-                            f32 t40 = t38 * v10;
-                            f32 t41 = __builtin_elementwise_fma(t37, v9, t40);
+                            [[gnu::nodebug]] f32 t40 = t38 * v10;
+                            [[gnu::nodebug]] f32 t41 = __builtin_elementwise_fma(t37, v9, t40);
                             f32 t42 = __builtin_elementwise_fma(t39, v11, t41);
                             f32 t43 = __builtin_fabsf(t42);
                             f32 m3;

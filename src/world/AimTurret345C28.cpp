@@ -275,7 +275,7 @@ void AimTurret345C28(Self345C28* self, const AudioVec3* target, const AudioVec3*
         float32x2_t e = vrecpe_f32(ten);
         e = vmul_f32(e, vrecps_f32(e, ten));
         e = vmul_f32(e, vrecps_f32(e, ten));
-        f32 k = dt * vget_lane_f32(e, 0) * 1.5707964f;
+        [[gnu::nodebug]] f32 k = dt * vget_lane_f32(e, 0) * 1.5707964f;
         f32 tilt = Min345C28(Max345C28(-100.0f, -f2), 100.0f);
         f32 tk = tilt * k;
         f32 dy = turn + tk;

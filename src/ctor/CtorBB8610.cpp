@@ -129,7 +129,7 @@ u64 InitBB8610(ObjBB8610* self, u8* a1) {
             u32 v21 = self->mUnk38;
             u32 m14;
             if (v21 == 0) {
-                u32 t11 = (u32)__builtin_bswap32(m13);  // cold
+                u32 t11 = (u32)((u32)(m13) >> 24 | ((u32)(m13) >> 8 & 0xFF00) | ((u32)(m13) << 8 & 0xFF0000) | (u32)(m13) << 24);  // cold
                 m14 = t11;  // cold
             } else {
                 m14 = m13;

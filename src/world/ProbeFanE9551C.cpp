@@ -188,7 +188,9 @@ void ProbeFanE9551C(SelfE9551C* self, WorldE9551C* world, u64 unused, const Sour
         if (!valid)  // count 10000
             e.mValid = true;  // count 10000
         angle = stepAngle + angle;  // count 10000
-        f32 dist = hit.mT <= 0.0f ? seg.mLength : hit.mT;  // count 10000
+        f32 dist = seg.mLength;  // count 10000
+        if (!(hit.mT <= 0.0f))  // cold
+            dist = hit.mT;  // cold
         f32 dx = seg.mDir.x * dist;  // count 10000
         f32 dz = dist * seg.mDir.z;  // count 10000
         Vec2E9551C& pt = self->mPoints[i];  // count 10000

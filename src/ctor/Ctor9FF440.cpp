@@ -58,8 +58,9 @@ void Init9FF440(Obj9FF440* self, u8* a1, u64 a2, u8* a3, f32 f0) {
                 u64 t10 = (u64)(l2 + t9);
                 u64 t11 = (u64)(l1 + t8 * 0x14ull);
                 u32 v7 = At<u32>((void*)t11, 0x0);
+                u64 rt1 = t11 + 0x14;
                 u64 t12 = (u64)((v7 < v6) ? t10 : t8);
-                u64 t13 = (u64)((v7 < v6) ? (u64)(u64)((u8*)t11 + 0x14) : l1);
+                u64 t13 = (u64)((v7 < v6) ? rt1 : l1);
                 if ((s64)t12 > (s64)0x0ull) {
                     u64 nl1 = t13;
                     u64 nl2 = t12;
@@ -336,8 +337,9 @@ void Init9FF440(Obj9FF440* self, u8* a1, u64 a2, u8* a3, f32 f0) {
                 u64 t71 = (u64)(l12 + t70);
                 u64 t72 = (u64)(l11 + t69 * 0x14ull);
                 u32 v55 = At<u32>((void*)t72, 0x0);
+                u64 rt0 = t72 + 0x14;
                 u64 t73 = (u64)((v55 < v54) ? t71 : t69);
-                u64 t74 = (u64)((v55 < v54) ? (u64)(u64)((u8*)t72 + 0x14) : l11);
+                u64 t74 = (u64)((v55 < v54) ? rt0 : l11);
                 if ((s64)t73 > (s64)0x0ull) {
                     u64 nl11 = t74;
                     u64 nl12 = t73;

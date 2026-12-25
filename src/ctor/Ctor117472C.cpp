@@ -127,8 +127,8 @@ u32 Init117472C(Obj117472C* self, u8* a1, u8* a2) {
                             if (v26 == 0) {
                                 f32 v27 = At<f32>((void*)v22, 0x40);
                                 f32 t8 = v27 - v6;
-                                f32 t9 = t8 * t8;
-                                f32 t10 = __builtin_elementwise_fma(t6, t6, t9);
+                                [[gnu::nodebug]] f32 t9 = t8 * t8;
+                                [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t6, t6, t9);
                                 f32 t11 = __builtin_elementwise_fma(t7, t7, t10);
                                 m1 = t11;
                             } else {

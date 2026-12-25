@@ -25,7 +25,9 @@ u64 Init14008C(Obj14008C* self, u8* a1) {
     self->mUnk00 = v0;
     self->mUnk08 = 0x0;
     u64 v1 = At<u64>(a1, 0x8);
-    u64 t0 = (u64)((v1 != 0x0ull) ? (u64)(u64)self : 0x0ull);
+    u64 t0 = (u64)(0x0ull);
+    if ((v1 != 0x0ull))  // warm 100
+        t0 = (u64)((u64)(u64)self);  // warm 100
     self->mUnk08 = t0;
     u32 v2 = At<u32>(a1, 0x10);
     self->mUnk10 = v2;

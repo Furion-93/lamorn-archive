@@ -332,9 +332,9 @@ void Fn_7100175E0C(Obj175E0C* self, u8* a1) {
             u64 t29 = (u64)(v66 + (v66 << 3));
             u64 t30 = (u64)(t29 << 3);
             u64 l9 = v67;
-            u64 l10 = t30;
-            u64 l11 = (u64)((u64)v67 + 0x30);
-            for (;;) {
+            u8 (*l11)[0x48] = (u8 (*)[0x48])((u64)((u64)v67 + 0x30));
+            u8 (*e11)[0x48] = (u8 (*)[0x48])((u8*)l11 + (t30));
+            for (; l11 != e11; ++l11) {
                 u64 v68 = At<u64>((void*)l11, 0x0);
                 if (!(v68 == 0)) {
                     At<u64>((void*)l11, 0x0) = 0x0;
@@ -346,18 +346,8 @@ void Fn_7100175E0C(Obj175E0C* self, u8* a1) {
                 u64 v71 = At<u64>((void*)l11, -0x18);
                 Pair2 p18 = Fn_Free(v71);
                 u64 y18 = p18.y;
-                u64 t31 = (u64)(l10 - 0x48ull);
-                if (l10 != 0x48ull) {
-                    u64 nl9 = y18;
-                    u64 nl10 = t31;
-                    u64 nl11 = (u64)((u64)l11 + 0x48);
-                    l9 = nl9;
-                    l10 = nl10;
-                    l11 = nl11;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl9 = y18;
+                l9 = nl9;
             }
             u64 v72 = self->mUnk08;
             m156 = v72;

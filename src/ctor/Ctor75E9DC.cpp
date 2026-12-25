@@ -38,7 +38,7 @@ u64 Get75E9DC(Obj75E9DC* self, u64 a1) {
     f32 v7 = self->mUnk11C;
     f32 t2 = t0 * t0;
     f32 t3 = v7 - v3;
-    f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
+    [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
     f32 t5 = __builtin_elementwise_fma(t3, t3, t4);
     f32 m0;
     if (!(t5 > 0.0f)) {

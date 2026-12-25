@@ -168,7 +168,7 @@ Floats3f Init364E4C(Obj364E4C* self, u64 a1, f32 f0, f32 f1, f32 f2) {
                                     f32 v35 = At<f32>(locC, 0x50);  // warm 10
                                     f32 t15 = r1.f0 - v33;  // warm 10
                                     f32 t16 = r1.f2 - v35;  // warm 10
-                                    f32 t17 = t14 * t14;  // warm 10
+                                    [[gnu::nodebug]] f32 t17 = t14 * t14;  // warm 10
                                     f32 t18 = __builtin_elementwise_fma(t15, t15, t17);  // warm 10
                                     f32 t19 = __builtin_elementwise_fma(t16, t16, t18);  // warm 10
                                     f32 m0;  // warm 10

@@ -38,8 +38,8 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
     f64 v3 = self->mUnk20;
     f64 v4 = self->mUnk30;
     f64 v5 = self->mUnk38;
-    f64 t0 = v3 * v3;
-    f64 t1 = __builtin_elementwise_fma(v1, v1, t0);
+    [[gnu::nodebug]] f64 t0 = v3 * v3;
+    [[gnu::nodebug]] f64 t1 = __builtin_elementwise_fma(v1, v1, t0);
     f64 t2 = __builtin_elementwise_fma(v5, v5, t1);
     v4f t3 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     f64 m0;
@@ -49,7 +49,7 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
         f32 t4 = (f32)t2;
         f64 t5 = t2 * 0.5;
         v4f t6 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t4, vdupq_n_f32(0), 0), 0), t3, 0);
-        v4f t7 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t6)), vdup_n_f32(0));
+        v4f t7 = vcombine_f32(vrsqrte_f32(vget_low_f32(t6)), vdup_n_f32(0));
         f64 t8 = (f64)vgetq_lane_f32(t7, 0);
         f64 t9 = -(t8 * t8);
         f64 t10 = __builtin_elementwise_fma(t9, t5, 1.5);
@@ -58,7 +58,7 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
         f64 t13 = __builtin_elementwise_fma(t12, t5, 1.5);
         f64 t14 = t11 * t13;
         f64 t15 = -(t14 * t14);
-        f64 t16 = __builtin_elementwise_fma(t15, t5, 1.5);
+        [[gnu::nodebug]] f64 t16 = __builtin_elementwise_fma(t15, t5, 1.5);
         f64 t17 = t14 * t16;
         f64 t18 = -(t17 * t17);
         f64 t19 = __builtin_elementwise_fma(t18, t5, 1.5);
@@ -72,7 +72,7 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
     f64 t25 = __builtin_elementwise_fma(v2, t23, t24);
     f64 t26 = -(t23 * v0);
     f64 t27 = __builtin_elementwise_fma(v4, t21, t26);
-    f64 t28 = -(t21 * v2);
+    [[gnu::nodebug]] f64 t28 = -(t21 * v2);
     f64 t29 = __builtin_elementwise_fma(v0, t22, t28);
     f64 t30 = t27 * t27;
     f64 t31 = __builtin_elementwise_fma(t25, t25, t30);
@@ -84,7 +84,7 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
         f32 t33 = (f32)t32;
         v4f t34 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t33, vdupq_n_f32(0), 0), 0), t3, 0);
         f64 t35 = t32 * 0.5;
-        v4f t36 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t34)), vdup_n_f32(0));
+        v4f t36 = vcombine_f32(vrsqrte_f32(vget_low_f32(t34)), vdup_n_f32(0));
         f64 t37 = (f64)vgetq_lane_f32(t36, 0);
         f64 t38 = -(t37 * t37);
         f64 t39 = __builtin_elementwise_fma(t38, t35, 1.5);
@@ -105,7 +105,8 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
     f64 t52 = t29 * m4;
     f64 t53 = -(t51 * t23);
     f64 t54 = __builtin_elementwise_fma(t22, t52, t53);
-    f64 t55 = -(t52 * t21);
+    f64 prod1 = t52 * t21;
+    f64 t55 = -(prod1);
     f64 t56 = __builtin_elementwise_fma(t23, t50, t55);
     f64 t57 = -(t50 * t22);
     f64 t58 = __builtin_elementwise_fma(t21, t51, t57);
@@ -119,7 +120,7 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
         f32 t62 = (f32)t61;
         f64 t63 = t61 * 0.5;
         v4f t64 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t62, vdupq_n_f32(0), 0), 0), t3, 0);
-        v4f t65 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t64)), vdup_n_f32(0));
+        v4f t65 = vcombine_f32(vrsqrte_f32(vget_low_f32(t64)), vdup_n_f32(0));
         f64 t66 = (f64)vgetq_lane_f32(t65, 0);
         f64 t67 = -(t66 * t66);
         f64 t68 = __builtin_elementwise_fma(t67, t63, 1.5);

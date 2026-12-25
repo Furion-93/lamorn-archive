@@ -66,8 +66,9 @@ u32 Init893A00(Obj893A00* self, u64 a1, f32 f0) {
                     u64 l4 = l0;
                     u64 l5 = v4;
                     for (;;) {
-                        u64 v5 = At<u64>(loc0, 0x0);
-                        u64 t4 = (u64)((l5 != 0x0ull) ? (u64)(u64)((u8*)l5 + 0x40) : v5);
+                        u64 t4 = (u64)((u64)(u64)((u8*)l5 + 0x40));
+                        if (!((l5 != 0x0ull)))  // cold
+                            t4 = (u64)((u64)(At<u64>(loc0, 0x0)));  // cold
                         u64 v6 = At<u64>((void*)t4, 0x0);
                         u32 m5;
                         u64 m3;

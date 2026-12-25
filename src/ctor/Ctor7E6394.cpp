@@ -80,7 +80,9 @@ f32 Fn_71007E6394(Obj7E6394* self, u8* a1) {
                 }
             case 2:
                 {
-                    u64 t3 = (u64)(((u32)(r0 & 0x1u) != 0) ? 0x10ull : 0xCull);
+                    u64 t3 = (u64)(0x10ull);
+                    if (!(((u32)(r0 & 0x1u) != 0)))  // cold
+                        t3 = (u64)(0xCull);  // cold
                     u64 t4 = (u64)((u8*)t2) + t3;
                     f32 v16 = At<f32>((void*)t4, 0x0);
                     u64 t5 = (u64)(((u32)(r0 & 0x1u) != 0) ? 0x44ull : 0x40ull);
@@ -93,7 +95,9 @@ f32 Fn_71007E6394(Obj7E6394* self, u8* a1) {
                 }
             case 3:
                 {
-                    u64 t9 = (u64)(((u32)(r0 & 0x1u) != 0) ? 0x10ull : 0xCull);
+                    u64 t9 = (u64)(0x10ull);
+                    if (!(((u32)(r0 & 0x1u) != 0)))  // cold
+                        t9 = (u64)(0xCull);  // cold
                     u64 t10 = (u64)((u8*)t2) + t9;
                     f32 v19 = At<f32>((void*)t10, 0x0);
                     u64 t11 = (u64)(((u32)(r0 & 0x1u) != 0) ? 0x4Cull : 0x48ull);

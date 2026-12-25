@@ -346,6 +346,11 @@ PORT = {
         ('                Fn_71000A2CA0((u64)(u64)self, v79, m96);\n',
          '                const void* const source = At<void*>(At<void*>(frame, 0x30), 0); mp4x_copy_of_picture(self, source, true); '
          'Fn_71000A2CA0((u64)(u64)self, v79, m96); mp4x_copy_of_picture(self, source, false);\n')],
+    # the arm cannon left behind by the photo mode's camera (port/launcher/Photo.cpp)
+    'include/world/Culling.h': [
+        ('struct CullPlane {\n', 'extern "C" u8 mp4x_photo; extern "C" bool mp4x_photo_hides(const f32* box); struct CullPlane {\n'),
+        ('    bool ignoreZones = (obj->flags & 8) != 0;\n',
+         '    if (mp4x_photo && mp4x_photo_hides(box.min)) return false; bool ignoreZones = (obj->flags & 8) != 0;\n')],
     # the visible objects always in the same order (port/launcher/DrawOrder.cpp)
     'src/ctor/Ctor149A5C.cpp': [
         ('u64 Fn_7100149D1C(u64, u64, u64) __asm__("Fn_7100149D1C");\n',

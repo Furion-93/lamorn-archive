@@ -67,26 +67,30 @@ Ret52F448 Fn_710052F448(Obj52F448* self, u8* a1) {
     f32 t14 = __builtin_elementwise_fma(r4, t0, t7);
     f32 t15 = __builtin_elementwise_fma(r4, t1, t8);
     ret.mUnk1C = v5;
-    f32 t16 = __builtin_elementwise_fma(-r0, t4, t0);
-    f32 t17 = __builtin_elementwise_fma(r1, t4, t1);
     ret.mUnk10 = t13;
     f32 t18 = r1 * r2;
     f32 t19 = r0 * r2;
     f32 t20 = __builtin_elementwise_fma(r0, t6, t18);
-    f32 t21 = __builtin_elementwise_fma(-r1, t6, t19);
     f32 t22 = (v3 != 0x0u) ? t3 : t10;
     f32 t23 = (v3 != 0x0u) ? t12 : t11;
-    f32 t24 = (v3 != 0x0u) ? t16 : t14;
-    f32 t25 = (v3 != 0x0u) ? t17 : t15;
-    f32 t26 = (v3 != 0x0u) ? t21 : t19;
+    f32 t24 = t14;
+    if ((v3 != 0x0u))  // cold
+        t24 = (f32)(__builtin_elementwise_fma(-r0, t4, t0));  // cold
+    f32 t25 = t15;
+    if ((v3 != 0x0u))  // cold
+        t25 = (f32)(__builtin_elementwise_fma(r1, t4, t1));  // cold
+    f32 t26 = t19;
+    if ((v3 != 0x0u))  // cold
+        t26 = (f32)(__builtin_elementwise_fma(-r1, t6, t19));  // cold
     ret.mUnk14 = t22;
     f32 t27 = r3 * t2;
     ret.mUnk18 = t23;
-    f32 t28 = -r3;
     ret.mUnk04 = t24;
     ret.mUnk08 = t25;
     ret.mUnk28 = t26;
-    f32 t29 = (v3 != 0x0u) ? t27 : t28;
+    f32 t29 = t27;
+    if (!((v3 != 0x0u)))  // warm 100
+        t29 = (f32)(-r3);  // warm 100
     f32 t30 = (v3 != 0x0u) ? t20 : t18;
     ret.mUnk20 = t29;
     f32 v6 = At<f32>(a1, 0x8);

@@ -60,17 +60,7 @@ void InitCDA2B4(ObjCDA2B4* self, u8* a1, u8* a2) {
             u64 v12 = self->mUnk120;  // cold
             At<u64>(frame, 0x0) = v11;  // cold
             At<u64>(frame, 0x8) = v12;  // cold
-            for (;;) {  // cold
-                u32 t9 = __atomic_load_n((u32*)((u8*)v12 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t10 = (u32)(t9 + 0x1u);
-                u32 t11 = t9;
-                u32 t12 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v12 + 0x8), &t11, t10, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t12 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
             u64 r3 = Fn_71002A567C(v8, a1, (frame + 0x0));  // cold
             u64 v13 = At<u64>(frame, 0x8);  // cold
             u32 m3;  // cold

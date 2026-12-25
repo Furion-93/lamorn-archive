@@ -61,7 +61,7 @@ u32 Get5ADC08(Obj5ADC08* self, u64 a1, u8* a2) {
         f32 v14 = At<f32>(a2, 0x8);
         u32 v15 = self->mUnk540;
         f32 t5 = v14 - v13;
-        f32 t6 = t4 * t4;
+        [[gnu::nodebug]] f32 t6 = t4 * t4;
         f32 t7 = __builtin_elementwise_fma(t3, t3, t6);
         f32 t8 = __builtin_elementwise_fma(t5, t5, t7);
         f32 t9 = (!(t8 < 3.4028234663852886e+38f)) ? 3.4028234663852886e+38f : t8;
@@ -77,7 +77,7 @@ u32 Get5ADC08(Obj5ADC08* self, u64 a1, u8* a2) {
         f32 v21 = At<f32>(a2, 0x8);
         u32 v22 = self->mUnk5A8;
         f32 t13 = v21 - v20;
-        f32 t14 = t12 * t12;
+        [[gnu::nodebug]] f32 t14 = t12 * t12;
         f32 t15 = __builtin_elementwise_fma(t11, t11, t14);
         f32 t16 = __builtin_elementwise_fma(t13, t13, t15);
         f32 t17 = (t16 < t9) ? t16 : t9;
@@ -92,7 +92,7 @@ u32 Get5ADC08(Obj5ADC08* self, u64 a1, u8* a2) {
         f32 v28 = At<f32>(a2, 0x8);
         f32 t20 = v26 - v24;
         f32 t21 = v28 - v27;
-        f32 t22 = t20 * t20;
+        [[gnu::nodebug]] f32 t22 = t20 * t20;
         f32 t23 = __builtin_elementwise_fma(t19, t19, t22);
         f32 t24 = __builtin_elementwise_fma(t21, t21, t23);
         u32 t25 = (u32)((t24 < t17) ? 0x2u : t18);

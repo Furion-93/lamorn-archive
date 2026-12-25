@@ -87,7 +87,9 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
   }
   u64 v6 = At<u64>(a2, 0xD0);
   u64 v7 = (u64)(s32)At<u32>(a2, 0xC8);
-  u64 t2 = (u64)(v1 + (u64)(s64)(s32)(u32)t0 * (u64)(s64)(s32)0x1D8u);
+  u64 prod2 = (u64)(s64)(s32)(u32)t0 * (u64)(s64)(s32)0x1D8u;
+  u64 prod1 = v1 + prod2;
+  u64 t2 = (u64)(prod1);
   u64 m3;
   u64 m10;
   if ((u32)v7 == 0) {

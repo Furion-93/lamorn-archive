@@ -161,11 +161,11 @@ void Init66AEB0(Obj66AEB0* self, u64 a1) {
                         f32 t14 = __builtin_fabsf(t13);  // cold
                         f32 t15 = (!(t14 >= v22)) ? 0.0f : 1.0f;  // cold
                         f32 t16 = (!(t14 >= v22)) ? 1.0f : 0.0f;  // cold
-                        f32 t17 = v19 * -0.0f;  // cold
-                        f32 t18 = -(t16 * v21);  // cold
-                        f32 t19 = __builtin_elementwise_fma(v20, 0.0f, t18);  // cold
-                        f32 t20 = __builtin_elementwise_fma(v21, t15, t17);  // cold
-                        f32 t21 = -(t15 * v20);  // cold
+                        [[gnu::nodebug]] f32 t17 = v19 * -0.0f;  // cold
+                        [[gnu::nodebug]] f32 t18 = -(t16 * v21);  // cold
+                        [[gnu::nodebug]] f32 t19 = __builtin_elementwise_fma(v20, 0.0f, t18);  // cold
+                        [[gnu::nodebug]] f32 t20 = __builtin_elementwise_fma(v21, t15, t17);  // cold
+                        [[gnu::nodebug]] f32 t21 = -(t15 * v20);  // cold
                         f32 t22 = __builtin_elementwise_fma(v19, t16, t21);  // cold
                         At<f32>(loc10, 0xC) = t19;  // cold
                         At<f32>(loc10, 0x10) = t20;  // cold

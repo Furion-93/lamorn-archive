@@ -197,17 +197,7 @@ void Fn_710023F930(Obj23F930* self, u8* a1, u64 a2, u8* a3) {
                                                 u64 v31 = At<u64>(loc8, 0x10);
                                                 u64 m40;
                                                 if (v30 != 0) {
-                                                    for (;;) {
-                                                        u32 t36 = __atomic_load_n((u32*)((u8*)v30 + 0x8), __ATOMIC_ACQUIRE);
-                                                        u32 t37 = (u32)(t36 + 0x1u);
-                                                        u32 t38 = t36;
-                                                        u32 t39 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v30 + 0x8), &t38, t37, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                        if (t39 != 0) {
-                                                            continue;
-                                                        } else {
-                                                            break;
-                                                        }
-                                                    }
+                                                    __atomic_add_fetch((u32*)((u8*)v30 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                                     u64 v32 = At<u64>(loc8, 0x8);
                                                     m40 = v32;
                                                 } else {

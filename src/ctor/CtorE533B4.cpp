@@ -67,21 +67,23 @@ RetE533B4 Fn_7100E533B4(ObjE533B4* self, u32 a1) {
         m2 = (u32)t8;
         m1 = t4;
     }
-    u64 t9 = (u64)((u64)(u64)self + (u64)(u64)(u32)(u32)m3 * (u64)(u64)(u32)0x18u);
+    u64 prod1 = (u64)(u64)self + (u64)(u64)(u32)(u32)m3 * (u64)(u64)(u32)0x18u;
+    u64 t9 = (u64)(prod1);
     u64 t10 = (u64)((u64)(u64)self + (u64)(u64)(u32)(u32)m5 * (u64)(u64)(u32)0x18u);
     u64 t11 = (u64)&((u64*)(t9))[m3];
     u64 t12 = (u64)&((u64*)(t10))[m3];
     f64 v1 = At<f64>((void*)t11, 0x0);
     f64 v2 = At<f64>((void*)t12, 0x0);
-    f64 t13 = v2 * v2;
-    f64 t14 = __builtin_elementwise_fma(v1, v1, t13);
+    [[gnu::nodebug]] f64 t13 = v2 * v2;
+    [[gnu::nodebug]] f64 t14 = __builtin_elementwise_fma(v1, v1, t13);
     f64 r0 = Fn_SqrtRefined(t14);
     f64 m13;
     f64 m12;
     f64 m8;
     u64 m14;
     if (!(r0 > 1.4210854715202004e-14)) {
-        u64 t15 = (u64)((u64)(u64)self + (u64)(u64)(u32)(u32)m5 * (u64)(u64)(u32)0x18u);
+        u64 prod2 = (u64)(u64)self + (u64)(u64)(u32)(u32)m5 * (u64)(u64)(u32)0x18u;
+        u64 t15 = (u64)(prod2);
         u64 t16 = (u64)&((u64*)(t15))[m4];
         f64 v3 = At<f64>((void*)t16, 0x0);
         u64 t17 = (u64)&((u64*)(t15))[m5];

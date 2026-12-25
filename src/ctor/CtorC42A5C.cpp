@@ -169,17 +169,7 @@ u64 InitC42A5C(ObjC42A5C* self, u64 a1, u8* a2) {
             } else {
                 At<u64>(loc8, 0x0) = 0x0;
                 At<u64>(loc8, 0x8) = v15;
-                for (;;) {
-                    u32 t12 = __atomic_load_n((u32*)((u8*)v15 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t13 = (u32)(t12 + 0x1u);
-                    u32 t14 = t12;
-                    u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v15 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t15 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v15 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 r2 = Fn_FireConnection(self, a1, l4, (loc8 + 0x0), (loc8 + 0x10));
                 u64 v19 = At<u64>(loc8, 0x8);
                 u32 m21;

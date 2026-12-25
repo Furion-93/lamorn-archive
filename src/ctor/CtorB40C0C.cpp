@@ -50,17 +50,7 @@ void Fn_7100B40C0C(ObjB40C0C* self, u64 a1) {
                 At<u64>((void*)l1, 0x20) = v9;
                 At<u64>((void*)l0, 0x18) = 0x0;
                 At<u64>((void*)l0, 0x20) = v4;
-                for (;;) {
-                    u32 t3 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t4 = (u32)(t3 + 0x1u);
-                    u32 t5 = t3;
-                    u32 t6 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t5, t4, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t6 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 if ((u8*)((u8*)l0 + 0x28) != (u8*)t2) {
                     u64 nl0 = (u64)(u64)(u8*)l0 + 0x28;
                     u64 nl1 = (u64)(u64)(u8*)l1 + 0x28;
@@ -79,20 +69,10 @@ void Fn_7100B40C0C(ObjB40C0C* self, u64 a1) {
             } else {
                 u64 t7 = (u64)(v11 + (v11 << 2));
                 u64 t8 = (u64)(t7 << 3);
-                u64 l2 = v10;
-                u64 l3 = t8;
-                for (;;) {
-                    Fn_7100AB0A6C(l2);
-                    u64 t9 = (u64)(l3 - 0x28ull);
-                    if (l3 != 0x28ull) {
-                        u64 nl2 = (u64)(u64)(u8*)l2 + 0x28;
-                        u64 nl3 = t9;
-                        l2 = nl2;
-                        l3 = nl3;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l2)[0x28] = (u8 (*)[0x28])(v10);
+                u8 (*e2)[0x28] = (u8 (*)[0x28])((u8*)l2 + (t8));
+                for (; l2 != e2; ++l2) {
+                    Fn_7100AB0A6C(((u64)l2));
                 }
                 u64 v12 = self->mUnk18;
                 m9 = v12;

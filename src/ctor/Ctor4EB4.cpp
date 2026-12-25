@@ -35,17 +35,7 @@ u64 Init4EB4(Obj4EB4* self, u32 a1, u32 a2) {
     At<void*>((void*)r2, 0x8) = G_71017CE208;
     At<void*>((void*)r2, 0x10) = (u8*)r0 + 0x10;
     At<u64>((void*)r2, 0x18) = r0;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)r0 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r0 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)r0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u64>(frame, 0x8) = r2;
     At<u8>(frame, 0x0) = 0x1;
     u64 r3 = Fn_AllocGameMemory(0x78, 0x1, 0x6, 0x0);

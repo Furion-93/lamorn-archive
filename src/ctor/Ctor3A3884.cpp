@@ -131,12 +131,12 @@ u64 Init3A3884(Obj3A3884* self, u8* a1, u8* a2, u64 a3, u8* a4) {
     }
     f32 t23 = -(m13 * m11);
     f32 t24 = __builtin_elementwise_fma(m9, m14, t23);
-    f32 t25 = -(m14 * m8);
-    f32 t26 = __builtin_elementwise_fma(m11, m12, t25);
+    [[gnu::nodebug]] f32 t25 = -(m14 * m8);
+    [[gnu::nodebug]] f32 t26 = __builtin_elementwise_fma(m11, m12, t25);
     self->mUnk28 = m12;
     self->mUnk2C = m13;
-    f32 t27 = -(m12 * m9);
-    f32 t28 = __builtin_elementwise_fma(m8, m13, t27);
+    [[gnu::nodebug]] f32 t27 = -(m12 * m9);
+    [[gnu::nodebug]] f32 t28 = __builtin_elementwise_fma(m8, m13, t27);
     self->mUnk30 = m14;
     self->mUnk34 = t24;
     self->mUnk38 = t26;

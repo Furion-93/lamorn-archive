@@ -78,8 +78,8 @@ void InitC531A0(ObjC531A0* self, u8* a1, u8* a2) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);
-                m9 = t4;
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }

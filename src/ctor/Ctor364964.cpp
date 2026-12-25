@@ -548,7 +548,7 @@ u64 Get364964(Obj364964* self, u8* a1, u64 a2, u64 a3) {
                                 f32 t36 = r3.f1 - v61;
                                 f32 t37 = r3.f0 - v60;
                                 f32 v62 = At<f32>((void*)v59, 0x44);
-                                f32 t38 = t36 * t36;
+                                [[gnu::nodebug]] f32 t38 = t36 * t36;
                                 f32 t39 = r3.f2 - v62;
                                 f32 t40 = __builtin_elementwise_fma(t37, t37, t38);
                                 f32 t41 = __builtin_elementwise_fma(t39, t39, t40);

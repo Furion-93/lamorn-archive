@@ -137,7 +137,7 @@ u32 InitE633BC(ObjE633BC* self, u8* a1) {
             f32 t28 = t27 * 1024.0f;
             f32 t29 = t28 + 0.5f;
             f32 t30 = __builtin_floorf(t29);
-            f32 t31 = t30 * 0.0009765625f;
+            [[gnu::nodebug]] f32 t31 = t30 * 0.0009765625f;
             At<f32>((void*)t26, 0xF) = t31;
             if ((u64)v17 != (u64)((u64)l4 + 0x1)) {
                 l4 = (u64)((u64)l4 + 0x1);

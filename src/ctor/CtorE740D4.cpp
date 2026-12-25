@@ -272,7 +272,7 @@ u32 InitE740D4(ObjE740D4* self, u8* a1, u8* a2, u8* a3) {
                                 }
                                 f32 t76 = t59 - v42;  // cold
                                 f32 t77 = t60 - v43;  // cold
-                                f32 t78 = t77 * t77;  // cold
+                                [[gnu::nodebug]] f32 t78 = t77 * t77;  // cold
                                 f32 t79 = __builtin_elementwise_fma(t76, t76, t78);  // cold
                                 f32 m70;  // cold
                                 if ((t79 > v30) ? !(t79 < l3) : 1) {  // cold
@@ -375,14 +375,14 @@ u32 InitE740D4(ObjE740D4* self, u8* a1, u8* a2, u8* a3) {
                         m144 = l6;
                     } else {
                         f32 t98 = v63 * t97;
-                        f32 t99 = v64 * t97;
+                        [[gnu::nodebug]] f32 t99 = v64 * t97;
                         f32 t100 = v67 + t98;
                         f32 t101 = v68 + t99;
                         f32 t102 = t100 - v61;
                         f32 t103 = t101 - v62;
                         f32 t104 = t100 - v65;
                         f32 t105 = t101 - v66;
-                        f32 t106 = t103 * t105;
+                        [[gnu::nodebug]] f32 t106 = t103 * t105;
                         f32 t107 = __builtin_elementwise_fma(t102, t104, t106);
                         f32 m134;
                         if (!(t107 <= v53)) {

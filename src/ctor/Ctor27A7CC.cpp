@@ -81,7 +81,8 @@ u64 Fn_710027A7CC(Obj27A7CC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             u64 t12 = (u64)&((f32*)(l2))[t9];
             u32 v5 = At<u32>((void*)t12, 0x0);
             u64 t13 = (u64)((v5 < v4) ? t11 : t9);
-            u64 t14 = (u64)((v5 < v4) ? (u64)(u64)((u8*)t12 + 0x4) : l2);
+            u64 rt1 = t12 + 0x4;
+            u64 t14 = (u64)((v5 < v4) ? rt1 : l2);
             if ((s64)t13 > (s64)0x0ull) {
                 u64 nl1 = t13;
                 u64 nl2 = t14;
@@ -718,7 +719,8 @@ u64 Fn_710027A7CC(Obj27A7CC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                         f32 t174 = t172 * t172;
                         f32 t175 = __builtin_elementwise_fma(t171, t171, t174);
                         f32 t176 = __builtin_elementwise_fma(t173, t173, t175);
-                        u64 t177 = (u64)((t164 < t176) ? (u64)(u64)((u8*)l8 + 0x20) : (u64)(u64)((u8*)l8 + 0x28));
+                        u64 rt0 = l8 + 0x20;
+                        u64 t177 = (u64)((t164 < t176) ? rt0 : (u64)(u64)((u8*)l8 + 0x28));
                         u64 v161 = At<u64>((void*)t177, 0x0);
                         if (v161 != 0) {
                             l8 = v161;

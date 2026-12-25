@@ -217,17 +217,7 @@ u64 Init99B820(Obj99B820* self, u32 a1) {
           u64 t30 = (u64)((u64)(u64)G_710182D6A0 + (u64)(u64)(u32)(u32)t27 * (u64)(u64)(u32)0x68u);
           u64 v31 = At<u64>((void*)t30, 0x8);
           u64 v32 = At<u64>((void*)t30, 0x10);
-          for (;;) {
-           u32 t31 = __atomic_load_n((u32*)((u8*)v32 + 0x8), __ATOMIC_ACQUIRE);
-           u32 t32 = (u32)(t31 + 0x1u);
-           u32 t33 = t31;
-           u32 t34 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v32 + 0x8), &t33, t32, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-           if (t34 != 0) {
-            continue;
-           } else {
-            break;
-           }
-          }
+          __atomic_add_fetch((u32*)((u8*)v32 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
           u32 m14;
           for (;;) {
            u32 t35 = __atomic_load_n((u32*)((u8*)v32 + 0x8), __ATOMIC_ACQUIRE);
@@ -335,7 +325,9 @@ u64 Init99B820(Obj99B820* self, u32 a1) {
        u32 t58 = (u32)(t57 | 0x22Cu);
        u32 t59 = (u32)((t56 <= t54) ? t53 : t57);
        u64 t60 = (u64)(v38 + l2 * 0x68ull);
-       u32 t61 = (u32)((t56 <= t54) ? t56 : t58);
+       u32 t61 = (u32)(t56);
+       if (!((t56 <= t54)))  // cold
+           t61 = (u32)(t58);  // cold
        u32 v41 = At<u32>((void*)t60, 0x48);
        u32 t62 = (u32)(v41 + (0x200u << 12));
        if (t61 <= t62) {
@@ -1118,17 +1110,7 @@ u64 Init99B820(Obj99B820* self, u32 a1) {
          u64 t72 = (u64)(v38 + (u64)(u64)(u32)(u32)t70 * (u64)(u64)(u32)0x68u);
          u64 v412 = At<u64>((void*)t72, 0x8);
          u64 v413 = At<u64>((void*)t72, 0x10);
-         for (;;) {
-          u32 t73 = __atomic_load_n((u32*)((u8*)v413 + 0x8), __ATOMIC_ACQUIRE);
-          u32 t74 = (u32)(t73 + 0x1u);
-          u32 t75 = t73;
-          u32 t76 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v413 + 0x8), &t75, t74, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-          if (t76 != 0) {
-           continue;
-          } else {
-           break;
-          }
-         }
+         __atomic_add_fetch((u32*)((u8*)v413 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
          u32 m50;
          for (;;) {
           u32 t77 = __atomic_load_n((u32*)((u8*)v413 + 0x8), __ATOMIC_ACQUIRE);

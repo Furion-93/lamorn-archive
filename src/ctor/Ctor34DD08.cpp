@@ -46,7 +46,7 @@ u64 Init34DD08(Obj34DD08* self) {
     u32 v6 = self->mUnk38;
     u32 m7;
     if (v6 == 0) {
-        u32 t1 = (u32)__builtin_bswap32(m6);  // cold
+        u32 t1 = (u32)((u32)(m6) >> 24 | ((u32)(m6) >> 8 & 0xFF00) | ((u32)(m6) << 8 & 0xFF0000) | (u32)(m6) << 24);  // cold
         m7 = t1;  // cold
     } else {
         m7 = m6;
@@ -97,7 +97,7 @@ u64 Init34DD08(Obj34DD08* self) {
     }
     u32 m24;
     if (m23 == 0) {
-        u32 t6 = (u32)__builtin_bswap32(m22);  // cold
+        u32 t6 = (u32)((u32)(m22) >> 24 | ((u32)(m22) >> 8 & 0xFF00) | ((u32)(m22) << 8 & 0xFF0000) | (u32)(m22) << 24);  // cold
         m24 = t6;  // cold
     } else {
         m24 = m22;

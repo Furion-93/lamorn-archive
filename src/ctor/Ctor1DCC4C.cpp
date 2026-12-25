@@ -140,17 +140,7 @@ void Init1DCC4C(Obj1DCC4C* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                     u64 r9 = Fn_memcpy((loc8 + 0x14), v15, 0x30);
                     At<u64>(loc8, 0x48) = 0x0;
                     At<void*>(loc8, 0x50) = G_7101825338;
-                    for (;;) {
-                        u32 t1 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t2 = (u32)(t1 + 0x1u);
-                        u32 t3 = t1;
-                        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t4 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 v16 = self->mUnk10;
                     u64 v17 = (u64)(s32)At<u32>((void*)v16, 0x30);
                     u64 m43;

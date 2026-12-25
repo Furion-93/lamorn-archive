@@ -232,7 +232,7 @@ u32 Fn_71000F710C(ObjF710C* self, u8* a1, u32 a2, f32 f0) {
                             f32 t35 = v39 - v42;
                             f32 t36 = v40 - v43;
                             f32 t37 = v41 - v44;
-                            f32 t38 = t36 * t36;
+                            [[gnu::nodebug]] f32 t38 = t36 * t36;
                             f32 t39 = __builtin_elementwise_fma(t35, t35, t38);
                             f32 v45 = At<f32>(G_71013BEC88, 0);
                             f32 t40 = __builtin_elementwise_fma(t37, t37, t39);

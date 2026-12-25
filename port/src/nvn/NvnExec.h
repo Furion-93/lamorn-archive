@@ -153,6 +153,16 @@ struct HudCmd {
 namespace gl {
 bool Active();
 void BeginSubmit();
+// The programs the commands of a submit draw with, before the first is executed: their compilers begin with all of them at once
+struct ComingProgram {
+    ProgramImpl* program;
+    uint64_t variant, intTextures;  // what the draw asks for (ProgramFor)
+    uint32_t raster;                // vk::PrepareProgram
+    bool needed;                    // the draw cannot be left out for a moment, and would wait
+};
+bool WantsPrograms();
+bool Coming(GpuState& g, const DrawCmd* d, ComingProgram* c);  // d null: a dispatch. False: nothing to prepare
+void Announce(std::vector<ComingProgram> programs);
 void EndSubmit();  // hands the started read-backs to their thread
 void FinishReads(const void* data, size_t size);  // before a command touches the game's memory on the CPU (ReadBack.h)
 void FinishReads();

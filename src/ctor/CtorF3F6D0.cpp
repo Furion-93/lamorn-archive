@@ -40,8 +40,9 @@ u64 GetF3F6D0(ObjF3F6D0* self, u8* a1) {  // hot 100000
         } else {
             u64 t2 = (u64)(self) + 0x6F0260ull;
             u64 v2 = At<u64>((void*)t2, 0x0);
-            u64 t3 = (u64)((u64)(u64)a1 + 0x3CD0ull);
-            u64 t4 = (u64)((v0 != 0x0ull) ? (u64)(u64)((u8*)v0 + 0xC8) : t3);
+            u64 t4 = (u64)((u64)(u64)((u8*)v0 + 0xC8));
+            if (!((v0 != 0x0ull)))  // cold
+                t4 = (u64)((u64)((u64)((u64)(u64)a1 + 0x3CD0ull)));  // cold
             new ((frame + 0x0)) Result(Fn_ResourceRegistry_Find(v2, t4));
             u64 v3 = At<u64>(frame, 0x0);
             u64 r1 = Fn_7100F3F6D0(self, v3);

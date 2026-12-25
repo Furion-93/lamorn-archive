@@ -32,23 +32,13 @@ void Fn_71006E45FC(Obj6E45FC* self, u64 a1) {
         u64 m12;
         if ((u32)v2 != 0) {
             u64 t1 = (u64)((u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x58u);
-            u64 l0 = v1;
+            u8 (*l0)[0x58] = (u8 (*)[0x58])(v1);
             u64 l1 = r0;
-            u64 l2 = t1;
-            for (;;) {  // warm 10
-                Fn_7100B541B4(l1, l0);  // warm 10
-                u64 t2 = (u64)(l2 - 0x58ull);  // warm 10
-                if (l2 != 0x58ull) {  // warm 10
-                    u64 nl0 = (u64)(u64)(u8*)l0 + 0x58;  // cold
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x58;  // cold
-                    u64 nl2 = t2;  // cold
-                    l0 = nl0;  // cold
-                    l1 = nl1;  // cold
-                    l2 = nl2;  // cold
-                    continue;  // cold
-                } else {
-                    break;  // warm 10
-                }
+            u8 (*e0)[0x58] = (u8 (*)[0x58])((u8*)l0 + (t1));  // warm 10
+            for (; l0 != e0; ++l0) {  // warm 10
+                Fn_7100B541B4(l1, ((u64)l0));  // warm 10
+                u64 nl1 = (u64)(u64)(u8*)l1 + 0x58;  // cold
+                l1 = nl1;  // cold
             }
             u64 v3 = self->mUnk08;
             u64 v4 = (u64)(s32)self->mUnk00;
@@ -57,20 +47,10 @@ void Fn_71006E45FC(Obj6E45FC* self, u64 a1) {
                 m8 = v3;
             } else {
                 u64 t3 = (u64)((u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x58u);
-                u64 l4 = (u64)(u64)(u8*)v3 + 0x8;
-                u64 l5 = t3;
-                for (;;) {
-                    Fn_710029F348(l4);
-                    u64 t4 = (u64)(l5 - 0x58ull);
-                    if (l5 != 0x58ull) {
-                        u64 nl4 = (u64)(u64)(u8*)l4 + 0x58;
-                        u64 nl5 = t4;
-                        l4 = nl4;
-                        l5 = nl5;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l4)[0x58] = (u8 (*)[0x58])((u64)(u64)(u8*)v3 + 0x8);
+                u8 (*e4)[0x58] = (u8 (*)[0x58])((u8*)l4 + (t3));
+                for (; l4 != e4; ++l4) {
+                    Fn_710029F348(((u64)l4));
                 }
                 u64 v5 = self->mUnk08;
                 m8 = v5;

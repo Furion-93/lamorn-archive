@@ -63,17 +63,7 @@ u64 Init94B79C(Obj94B79C* self, u64 a1, u32 a2, u32 a3) {
                 u32 v9 = At<u32>((void*)v8, 0x18);
                 At<u8>(loc8, 0x44) = 0x0;
                 At<u32>(loc8, 0x10) = v9;
-                for (;;) {
-                    u32 t3 = __atomic_load_n((u32*)((u8*)v5 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t4 = (u32)(t3 + 0x1u);
-                    u32 t5 = t3;
-                    u32 t6 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v5 + 0x8), &t5, t4, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t6 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v5 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 Fn_FireConnection(self, a1, l0, (loc8 + 0x0), (loc8 + 0x10));
                 u64 v10 = At<u64>(loc8, 0x8);
                 u32 m3;

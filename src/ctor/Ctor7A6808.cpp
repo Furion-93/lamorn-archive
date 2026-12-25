@@ -142,22 +142,12 @@ void Fn_71007A6808(Obj7A6808* self, u64 a1, u64 a2) {
                             if (!((u32)v29 == 0)) {
                                 u64 v30 = At<u64>((void*)v28, 0x80);
                                 u64 t10 = (u64)(v29 << 4);
-                                u64 l5 = v30;
-                                u64 l6 = t10;
-                                for (;;) {
-                                    u64 r6 = Fn_KeySlots818094_Find(v25, l5);
+                                u8 (*l5)[0x10] = (u8 (*)[0x10])(v30);
+                                u8 (*e5)[0x10] = l5 + v29;
+                                for (; l5 != e5; ++l5) {
+                                    u64 r6 = Fn_KeySlots818094_Find(v25, ((u64)l5));
                                     At<u16>(loc1C, 0x0) = (u16)(u32)r6;
                                     Fn_71007A6AA8((u8*)self + 0x90, (loc1C + 0x0));
-                                    u64 t11 = (u64)(l6 - 0x10ull);
-                                    if (l6 != 0x10ull) {
-                                        u64 nl5 = (u64)(u64)(u8*)l5 + 0x10;
-                                        u64 nl6 = t11;
-                                        l5 = nl5;
-                                        l6 = nl6;
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
                                 }
                             }
                         }

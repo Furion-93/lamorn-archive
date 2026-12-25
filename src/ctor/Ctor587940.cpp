@@ -55,7 +55,7 @@ u32 Get587940(Obj587940* self, u8* a1, u8* a2) {
     f32 t23 = __builtin_elementwise_fma(t15, t14, t22);
     f32 t24 = v7 * t21;
     f32 t25 = __builtin_elementwise_fma(v6, t19, t24);
-    f32 t26 = __builtin_elementwise_fma(v8, t23, t25);
+    [[gnu::nodebug]] f32 t26 = __builtin_elementwise_fma(v8, t23, t25);
     if (t26 < 0.0f) {
         return 0x0;  // cold
     } else {
@@ -90,9 +90,9 @@ u32 Get587940(Obj587940* self, u8* a1, u8* a2) {
             f32 t49 = __builtin_elementwise_fma(t46, t44, t48);
             f32 t50 = -(t44 * t45);
             f32 t51 = __builtin_elementwise_fma(t47, t42, t50);
-            f32 t52 = -(t42 * t46);
+            [[gnu::nodebug]] f32 t52 = -(t42 * t46);
             f32 t53 = __builtin_elementwise_fma(t45, t43, t52);
-            f32 t54 = v7 * t51;
+            [[gnu::nodebug]] f32 t54 = v7 * t51;
             f32 t55 = __builtin_elementwise_fma(v6, t49, t54);
             f32 t56 = __builtin_elementwise_fma(v8, t53, t55);
             if (t56 < 0.0f) {

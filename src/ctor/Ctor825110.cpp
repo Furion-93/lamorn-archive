@@ -62,17 +62,7 @@ void Fn_7100825110(Obj825110* self, u64 a1, u8* a2) {
             u64 v8 = At<u64>(loc8, 0x10);
             At<u64>((void*)t4, 0x10) = v8;
             if (!(v7 == 0)) {
-                for (;;) {
-                    u32 t5 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t6 = (u32)(t5 + 0x1u);
-                    u32 t7 = t5;
-                    u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t8 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             }
             u64 v9 = At<u64>(loc8, 0x8);
             if (v9 != 0) {

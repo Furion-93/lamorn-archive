@@ -139,11 +139,11 @@ void InitF74C84(ObjF74C84* self) {
                 break;
             }
         }
-        u64 l12 = (u64)(u64)(u8*)self + 0x548;
+        u8* l12 = (u8*)((u64)(u64)(u8*)self + 0x548);
         u64 l13 = (u64)(u64)(u8*)self + 0x18;
-        u64 l14 = (u64)v0;
         u64 l15 = m17;
-        for (;;) {
+        u8* e12 = l12 + ((u64)v0);
+        for (; l12 != e12; ++l12) {
             u32 v7 = At<u32>((void*)l13, 0x0);
             u64 m20;
             if (v7 != 0) {
@@ -160,20 +160,10 @@ void InitF74C84(ObjF74C84* self) {
             } else {
                 m20 = l15;
             }
-            u64 t9 = (u64)(l14 - 0x1ull);
-            if (l14 != 0x1ull) {
-                u64 nl12 = (u64)(u64)(u8*)l12 + 0x1;
-                u64 nl13 = (u64)(u64)(u8*)l13 + 0x14;
-                u64 nl14 = t9;
-                u64 nl15 = m20;
-                l12 = nl12;
-                l13 = nl13;
-                l14 = nl14;
-                l15 = nl15;
-                continue;
-            } else {
-                break;
-            }
+            u64 nl13 = (u64)(u64)(u8*)l13 + 0x14;
+            u64 nl15 = m20;
+            l13 = nl13;
+            l15 = nl15;
         }
     }
     Fn_memset((frame + 0x400), 0x0, 0x3F0);
@@ -184,11 +174,11 @@ void InitF74C84(ObjF74C84* self) {
     u64 r2 = ((u64 (*)(u64, u64))v11)(v9, 0x6C);
     u32 v12 = self->mUnk04;
     if (!((s32)v12 < (s32)0x1u)) {
-        u64 l16 = (u64)(u64)(u8*)self + 0x548;
+        u8* l16 = (u8*)((u64)(u64)(u8*)self + 0x548);
         u64 l17 = (u64)(u64)(u8*)self + 0x18;
         u64 l18 = r2;
-        u64 l19 = (u64)v12;
-        for (;;) {
+        u8* e16 = l16 + ((u64)v12);
+        for (; l16 != e16; ++l16) {
             u32 v13 = At<u32>((void*)l17, 0x0);
             if (v13 != 0) {
                 u32 v14 = (u32)At<u8>((void*)l16, 0x0);
@@ -203,20 +193,10 @@ void InitF74C84(ObjF74C84* self) {
                 At<u64>((void*)t11, 0x0) = v17;
                 At<u64>((void*)t11, 0x8) = v18;
             }
-            u64 t12 = (u64)(l19 - 0x1ull);
-            if (l19 != 0x1ull) {
-                u64 nl16 = (u64)(u64)(u8*)l16 + 0x1;
-                u64 nl17 = (u64)(u64)(u8*)l17 + 0x14;
-                u64 nl18 = (u64)(u64)(u8*)l18 + 0x10;
-                u64 nl19 = t12;
-                l16 = nl16;
-                l17 = nl17;
-                l18 = nl18;
-                l19 = nl19;
-                continue;
-            } else {
-                break;
-            }
+            u64 nl17 = (u64)(u64)(u8*)l17 + 0x14;
+            u64 nl18 = (u64)(u64)(u8*)l18 + 0x10;
+            l17 = nl17;
+            l18 = nl18;
         }
     }
     Fn_memcpy((u8*)r2 + 0x10, (frame + 0xC), 0x3F0);

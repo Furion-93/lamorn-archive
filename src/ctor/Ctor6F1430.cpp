@@ -49,10 +49,11 @@ u32 Fn_71006F1430(Obj6F1430* self, u8* a1, u64 a2, u64 a3) {
                 for (;;) {
                     u64 t8 = (u64)(l2 >> 1);
                     u64 t9 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l2 >> 1));
-                    u64 t10 = (u64)(l2 + t9);
                     u64 t11 = (u64)(l1 + t8 * 0x14ull);
                     u32 v7 = At<u32>((void*)t11, 0x0);
-                    u64 t12 = (u64)((v7 < v6) ? t10 : t8);
+                    u64 t12 = (u64)(t8);
+                    if ((v7 < v6))  // cold
+                        t12 = (u64)((u64)((u64)(l2 + t9)));  // cold
                     u64 t13 = (u64)((v7 < v6) ? (u64)(u64)((u8*)t11 + 0x14) : l1);
                     if ((s64)t12 > (s64)0x0ull) {
                         u64 nl0 = (u64)(u64)(u8*)t11 + 0x14;

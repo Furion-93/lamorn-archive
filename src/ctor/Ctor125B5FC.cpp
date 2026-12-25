@@ -29,17 +29,7 @@ u64 Init125B5FC(Obj125B5FC* self, u8* a1) {
     u64 v1 = At<u64>((void*)v0, 0x90);
     u64 v2 = At<u64>((void*)v1, 0x4038);
     u64 v3 = At<u64>((void*)v1, 0x4030);
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v4 = At<u64>((void*)v3, 0x8);
     u64 v5 = At<u64>((void*)v4, 0x88);
     u64 v6 = At<u64>((void*)v5, 0x38);

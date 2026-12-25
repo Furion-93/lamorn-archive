@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "port/Profiles.h"
 #include "Texts.h"
 #include "port/FreeGame.h"
 #include "port/Settings.h"
@@ -23,10 +24,10 @@ enum : uint32_t {
     kActionRow = 0x50434100,  // + one of the numbers below: A was pressed on it
     kSlotRow = 0x50435500,    // + row of the page with the save slots: it got the focus, to its list
     kQuitGame = 0x50435100,   // "Quit Game" in the main menu, to its list
-    kFreeGame,                // "Free Roam" there
 };
-enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kTravelRow, kActions = kTravelRow + freegame::kTravelRows };
-constexpr int kPages = 10;  // the list of categories, then the categories
+constexpr int kLogRows = 12;  // of the page "RadioLog": the newest lines
+enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kActions = kLogRow + kLogRows };
+constexpr int kPages = 12;  // the list of categories, then the categories
 
 enum class Row { Head, Setting, Bind, Action, Go };
 struct Entry {
@@ -40,12 +41,12 @@ struct Category {
     std::vector<Entry> entries;
 };
 const std::vector<Category>& Categories();
-std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "Travel", which is the last one
-constexpr const char* kFreeGameText = "Port_FreeGame";  // key of the entry in the main menu, its text says whether it is on
+std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "RadioLog" and "Travel", which are the last ones
 constexpr int kBinds = settings::kKeyActions + settings::kPadActions;
 
 inline std::string LabelKey(const std::string& s) { return "Port_" + s; }
 inline std::string TipKey(const std::string& s, bool title) { return "Port_" + s + (title ? "_TipT" : "_TipP"); }
+std::string LogKey(int row);  // Entry::label and tip of a row of "RadioLog"
 std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar
 bool ValueOf(const std::string& key, Row* row, int* n);
 bool Greyable(int id);
@@ -54,8 +55,11 @@ const char* Text(const char* key, Lang lang);  // of Strings.inc; null: unknown
 Lang GameLanguage();
 int FontSet(Lang lang);                        // which of the five sets of signs of the game's fonts
 uint32_t Fit(uint32_t sign, Lang lang);        // the sign itself or one that looks like it; 0: this language's font has none
+std::string Wrap(const std::string& utf8, Lang lang);  // line ends for the pause menu's descriptions
 std::u16string Fitted(const std::string& utf8, Lang lang);
 void AddMenuTexts(Lang lang, const PutText& put);
+constexpr char kTravelKey[] = "Port_MapTravel", kTravelOffKey[] = "Port_MapTravel_Disabled", kTravelLineKey[] = "Port_MapTravelLine";  // the map's second line of buttons
+std::vector<Variant> FoundTexts();
 
 // The game's two menus with our pages; throws SceneError if they are not the ones this was made for
 struct Built {

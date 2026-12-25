@@ -85,7 +85,7 @@ Ret128AEAC Fn_710128AEAC(Obj128AEAC* self, u8* a1, f32 f0) {
                 f32 v12 = At<f32>(a1, 0x8);  // warm
                 f32 t3 = r2.f0 - v10;  // warm
                 f32 t4 = r2.f2 - v12;  // warm
-                f32 t5 = t2 * t2;  // warm
+                [[gnu::nodebug]] f32 t5 = t2 * t2;  // warm
                 f32 t6 = __builtin_elementwise_fma(t3, t3, t5);  // warm
                 f32 t7 = __builtin_elementwise_fma(t4, t4, t6);  // warm
                 f32 m0;  // warm

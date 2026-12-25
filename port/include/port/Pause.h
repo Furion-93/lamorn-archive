@@ -16,6 +16,8 @@ void Never();   // test runs
 void PadGone();  // the one the player used
 bool PadBack();  // or a key was pressed instead. true: the game stood still for it
 
+void SoundToo(bool on);  // any thread: silence for another reason, the photo mode
+
 void HoldTicks(bool on);  // os/Os.cpp
 
 // A clock that stands still meanwhile, never runs backwards, on any thread. `raw` reads the one below it

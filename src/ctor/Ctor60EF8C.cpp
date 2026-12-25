@@ -117,22 +117,12 @@ u64 Init60EF8C(Obj60EF8C* self, u8* a1) {
     self->mUnk254 = (u32)v16;
     if (!((u32)v16 == 0)) {
         u64 l4 = (u64)(u64)(u8*)self + 0x258;
-        u64 l5 = (u64)(u64)(u8*)a1 + 0x258;
-        u64 l6 = v16;
-        for (;;) {
-            Fn_memcpy(l4, l5, 0x30);
-            u64 t12 = (u64)(l6 - 0x1ull);
-            if (l6 != 0x1ull) {
-                u64 nl4 = (u64)(u64)(u8*)l4 + 0x30;
-                u64 nl5 = (u64)(u64)(u8*)l5 + 0x30;
-                u64 nl6 = t12;
-                l4 = nl4;
-                l5 = nl5;
-                l6 = nl6;
-                continue;
-            } else {
-                break;
-            }
+        u8 (*l5)[0x30] = (u8 (*)[0x30])((u64)(u64)(u8*)a1 + 0x258);
+        u8 (*e5)[0x30] = l5 + (v16);
+        for (; l5 != e5; ++l5) {
+            Fn_memcpy(l4, ((u64)l5), 0x30);
+            u64 nl4 = (u64)(u64)(u8*)l4 + 0x30;
+            l4 = nl4;
         }
     }
     u32 v17 = (u32)At<u16>(a1, 0x2B8);

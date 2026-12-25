@@ -57,7 +57,10 @@ Pair2 Init144420(Obj144420* self, u64 a1, u8* a2) {
     }
     u32 v6 = self->mUnk38;
     u32 t1 = (u32)__builtin_bswap32(m6);
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(m6) >> 24 | ((u32)(m6) >> 8 & 0xFF00) | ((u32)(m6) << 8 & 0xFF0000) | (u32)(m6) << 24)));  // cold
+    }
     u32 v7 = (u32)At<u8>(G_7101895BD0, 0);
     u64 m11;
     if (((v7 >> 0) & 1) == 0) {
@@ -74,10 +77,11 @@ Pair2 Init144420(Obj144420* self, u64 a1, u8* a2) {
     for (;;) {
         u64 t4 = (u64)(l0 >> 1);
         u64 t5 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l0 >> 1));
-        u64 t6 = (u64)(l0 + t5);
         u64 t7 = (u64)(l1 + t4 * 0x28ull);
         u32 v8 = At<u32>((void*)t7, 0x0);
-        u64 t8 = (u64)((v8 < t2) ? t6 : t4);
+        u64 t8 = (u64)(t4);
+        if ((v8 < t2))  // warm 100
+            t8 = (u64)((u64)((u64)(l0 + t5)));  // warm 100
         u64 t9 = (u64)((v8 < t2) ? (u64)(u64)((u8*)t7 + 0x28) : l1);
         if ((s64)t8 > (s64)0x0ull) {
             u64 nl0 = t8;

@@ -38,7 +38,7 @@ u32 Fn_7101125C80(Obj1125C80* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1) {
     Floats3f r0 = Fn_SafeNormalized((loc14 + 0x0));
     f32 v4 = At<f32>(a1, 0x0);
     f32 v5 = At<f32>(a1, 0x4);
-    f32 t2 = r0.f1 * v5;
+    [[gnu::nodebug]] f32 t2 = r0.f1 * v5;
     f32 v6 = At<f32>(a1, 0x8);
     f32 t3 = __builtin_elementwise_fma(r0.f0, v4, t2);
     f32 t4 = __builtin_elementwise_fma(r0.f2, v6, t3);
@@ -78,7 +78,7 @@ u32 Fn_7101125C80(Obj1125C80* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1) {
             Floats3f r3 = Fn_SafeNormalized((loc8 + 0x0));
             f32 v10 = At<f32>(a1, 0x0);
             f32 v11 = At<f32>(a1, 0x4);
-            f32 t17 = r3.f1 * v11;
+            [[gnu::nodebug]] f32 t17 = r3.f1 * v11;
             f32 v12 = At<f32>(a1, 0x8);
             f32 t18 = __builtin_elementwise_fma(r3.f0, v10, t17);
             f32 t19 = __builtin_elementwise_fma(r3.f2, v12, t18);

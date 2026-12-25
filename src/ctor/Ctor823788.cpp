@@ -162,30 +162,10 @@ u64 Fn_7100823788(Obj823788* self, u64 a1, u8* a2, f32 f0) {
                                 u64 v27 = At<u64>((void*)l6, 0x20);
                                 u32 v28 = At<u32>((void*)v27, 0x8);
                                 if (!(v26 != v28)) {
-                                    for (;;) {
-                                        u32 t6 = __atomic_load_n((u32*)((u8*)v25 + 0x8), __ATOMIC_ACQUIRE);
-                                        u32 t7 = (u32)(t6 + 0x1u);
-                                        u32 t8 = t6;
-                                        u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v25 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t9 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)v25 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                     At<u64>(frame, 0x8) = 0x0;
                                     At<u64>(frame, 0x10) = v25;
-                                    for (;;) {
-                                        u32 t10 = __atomic_load_n((u32*)((u8*)v25 + 0x8), __ATOMIC_ACQUIRE);
-                                        u32 t11 = (u32)(t10 + 0x1u);
-                                        u32 t12 = t10;
-                                        u32 t13 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v25 + 0x8), &t12, t11, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t13 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)v25 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                     Fn_FireConnection(self, a1, l6, (frame + 0x8), (frame + 0x38));
                                     u64 v29 = At<u64>(frame, 0x10);
                                     u32 m15;

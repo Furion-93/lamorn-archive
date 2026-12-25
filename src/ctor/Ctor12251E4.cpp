@@ -262,7 +262,7 @@ Ret12251E4 Init12251E4(Obj12251E4* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1)
                 f32 t68 = __builtin_elementwise_fma(t50, t58, t67);
                 f32 t69 = t8 * t65;
                 f32 t70 = __builtin_elementwise_fma(t62, t7, t69);
-                f32 t71 = __builtin_elementwise_fma(t68, t9, t70);
+                [[gnu::nodebug]] f32 t71 = __builtin_elementwise_fma(t68, t9, t70);
                 u64 t72 = (u64)((t71 > 0.0f) ? (u64)((u64)v40 + 0x30) : (u64)((u64)v40 + 0x24));
                 u64 v55 = At<u64>((void*)t72, 0x0);
                 u32 v56 = At<u32>((void*)t72, 0x8);

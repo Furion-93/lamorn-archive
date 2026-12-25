@@ -304,17 +304,7 @@ u64 Fn_7100CB5224(ObjCB5224* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                                 Floats4f r6 = Fn_memcpy((loc8 + 0x4), v45, 0x30);
                                 At<u64>(loc8, 0x38) = 0x0;
                                 At<void*>(loc8, 0x40) = G_7101825338;
-                                for (;;) {
-                                    u32 t39 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t40 = (u32)(t39 + 0x1u);
-                                    u32 t41 = t39;
-                                    u32 t42 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t41, t40, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t42 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u64 v46 = self->mUnk10;
                                 u64 v47 = (u64)(s32)At<u32>((void*)v46, 0x30);
                                 if (!((u32)v47 == 0)) {

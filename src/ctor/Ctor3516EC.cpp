@@ -165,7 +165,7 @@ u64 Fn_71003516EC(Obj3516EC* self, u8* a1, u32 a2, f32 f0) {
                                                             } else {
                                                                 f32 v24 = At<f32>((void*)v16, 0xF0);
                                                                 f32 v25 = At<f32>((void*)v16, 0xF4);
-                                                                f32 t14 = v20 * v25;
+                                                                [[gnu::nodebug]] f32 t14 = v20 * v25;
                                                                 f32 v26 = At<f32>((void*)v16, 0xF8);
                                                                 f32 t15 = __builtin_elementwise_fma(v24, v19, t14);
                                                                 f32 t16 = __builtin_elementwise_fma(v26, v21, t15);
@@ -200,7 +200,7 @@ u64 Fn_71003516EC(Obj3516EC* self, u8* a1, u32 a2, f32 f0) {
                                                                 u64 v33 = self->mUnk20;
                                                                 Floats3f r2 = Fn_710040FE90(a1, v33, f0);
                                                                 u64 xj2_0 = JUNK_X(0);
-                                                                f32 t23 = v20 * r2.f1;
+                                                                [[gnu::nodebug]] f32 t23 = v20 * r2.f1;
                                                                 f32 t24 = __builtin_elementwise_fma(r2.f0, v19, t23);
                                                                 f32 t25 = __builtin_elementwise_fma(r2.f2, v21, t24);
                                                                 if (!(t25 > 0.0f)) {

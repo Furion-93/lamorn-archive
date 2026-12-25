@@ -344,7 +344,7 @@ void Fn_7100B5FBEC(ObjB5FBEC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
             u32 v69 = At<u32>(a1, 0x38);
             u32 m74;
             if (v69 == 0) {
-                u32 t37 = (u32)__builtin_bswap32(m73);  // cold
+                u32 t37 = (u32)((u32)(m73) >> 24 | ((u32)(m73) >> 8 & 0xFF00) | ((u32)(m73) << 8 & 0xFF0000) | (u32)(m73) << 24);  // cold
                 m74 = t37;  // cold
             } else {
                 m74 = m73;
@@ -492,7 +492,7 @@ void Fn_7100B5FBEC(ObjB5FBEC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
             u32 v92 = At<u32>(a1, 0x38);
             u32 m108;
             if (v92 == 0) {
-                u32 t49 = (u32)__builtin_bswap32(m106);  // cold
+                u32 t49 = (u32)((u32)(m106) >> 24 | ((u32)(m106) >> 8 & 0xFF00) | ((u32)(m106) << 8 & 0xFF0000) | (u32)(m106) << 24);  // cold
                 m108 = t49;  // cold
             } else {
                 m108 = m106;

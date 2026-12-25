@@ -124,7 +124,7 @@ u64 Fn_71012E1364(Obj12E1364* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5, u64 
             f32 v16 = At<f32>((void*)v10, 0x44);
             f32 t6 = v12 - v14;
             f32 v17 = At<f32>((void*)v11, 0x44);
-            f32 t7 = t5 * t5;
+            [[gnu::nodebug]] f32 t7 = t5 * t5;
             f32 t8 = v17 - v16;
             f32 t9 = __builtin_elementwise_fma(t6, t6, t7);
             f32 t10 = __builtin_elementwise_fma(t8, t8, t9);

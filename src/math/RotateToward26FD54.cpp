@@ -7,7 +7,6 @@ extern "C" f32 sinf(f32);
 
 AudioVec3 RotateToward26FD54(const AudioVec3* a, const AudioVec3* b, const f32* angle);  // 0x710026FD54
 
-// M: one product uses fmadd where the original has an indexed fmla (same value), other float registers
 // 0x710026FD54
 AudioVec3 RotateToward26FD54(const AudioVec3* a, const AudioVec3* b, const f32* angle) {  // hot
     AudioVec3 va = *a;

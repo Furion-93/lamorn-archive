@@ -298,10 +298,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                             {
                                 u32 v31 = At<u32>((void*)t12, 0x0);
                                 u32 m94;
-                                f32 m74;
-                                f32 m75;
-                                f32 m80;
-                                f32 m83;
+                                [[gnu::nodebug]] f32 m74;
+                                [[gnu::nodebug]] f32 m75;
+                                [[gnu::nodebug]] f32 m80;
+                                [[gnu::nodebug]] f32 m83;
                                 if (v31 == 0) {
                                     m94 = v31;
                                     m74 = m18;
@@ -334,10 +334,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                             f32 v42 = At<f32>((void*)t26, 0xC);
                                             f32 t27 = (v39 >= 0.0f) ? v32 : v35;
                                             f32 t28 = (v40 >= 0.0f) ? v33 : v36;
-                                            f32 t29 = v40 * t28;
-                                            f32 t30 = __builtin_elementwise_fma(v39, t27, t29);
+                                            [[gnu::nodebug]] f32 t29 = v40 * t28;
+                                            [[gnu::nodebug]] f32 t30 = __builtin_elementwise_fma(v39, t27, t29);
                                             f32 t31 = (v41 >= 0.0f) ? v34 : v37;
-                                            f32 t32 = __builtin_elementwise_fma(v41, t31, t30);
+                                            [[gnu::nodebug]] f32 t32 = __builtin_elementwise_fma(v41, t31, t30);
                                             if (t32 >= v42) {
                                                 m95 = v32;
                                                 m96 = v33;
@@ -362,10 +362,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                                 } else {
                                                     f32 t33 = (v39 >= 0.0f) ? v35 : v32;
                                                     f32 t34 = (v40 >= 0.0f) ? v36 : v33;
-                                                    f32 t35 = v40 * t34;
-                                                    f32 t36 = __builtin_elementwise_fma(v39, t33, t35);
+                                                    [[gnu::nodebug]] f32 t35 = v40 * t34;
+                                                    [[gnu::nodebug]] f32 t36 = __builtin_elementwise_fma(v39, t33, t35);
                                                     f32 t37 = (v41 >= 0.0f) ? v37 : v34;
-                                                    f32 t38 = __builtin_elementwise_fma(v41, t37, t36);
+                                                    [[gnu::nodebug]] f32 t38 = __builtin_elementwise_fma(v41, t37, t36);
                                                     u32 t39 = (u32)((t38 >= v42) ? 0x2u : 0x0u + 1);
                                                     m62 = (u64)t39;
                                                     goto tail17;
@@ -564,13 +564,13 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                     u64 t55 = (u64)(v58 + (u64)(u64)(u32)v43 * (u64)(u64)(u32)0xCCu);
                                     u32 v59 = At<u32>((void*)t55, 0x0);
                                     f32 m205;
-                                    f32 m225;
-                                    f32 m206;
-                                    f32 m226;
-                                    f32 m211;
-                                    f32 m231;
-                                    f32 m214;
-                                    f32 m234;
+                                    [[gnu::nodebug]] f32 m225;
+                                    [[gnu::nodebug]] f32 m206;
+                                    [[gnu::nodebug]] f32 m226;
+                                    [[gnu::nodebug]] f32 m211;
+                                    [[gnu::nodebug]] f32 m231;
+                                    [[gnu::nodebug]] f32 m214;
+                                    [[gnu::nodebug]] f32 m234;
                                     if (v59 == 0) {
                                         m205 = m137;
                                         m206 = m138;
@@ -603,10 +603,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                                 f32 v70 = At<f32>((void*)t59, 0xC);
                                                 f32 t60 = (v67 >= 0.0f) ? v60 : v63;
                                                 f32 t61 = (v68 >= 0.0f) ? v61 : v64;
-                                                f32 t62 = v68 * t61;
-                                                f32 t63 = __builtin_elementwise_fma(v67, t60, t62);
+                                                [[gnu::nodebug]] f32 t62 = v68 * t61;
+                                                [[gnu::nodebug]] f32 t63 = __builtin_elementwise_fma(v67, t60, t62);
                                                 f32 t64 = (v69 >= 0.0f) ? v62 : v65;
-                                                f32 t65 = __builtin_elementwise_fma(v69, t64, t63);
+                                                [[gnu::nodebug]] f32 t65 = __builtin_elementwise_fma(v69, t64, t63);
                                                 if (t65 >= v70) {
                                                     m266 = m157;
                                                     m245 = v60;
@@ -633,10 +633,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                                     } else {
                                                         f32 t66 = (v67 >= 0.0f) ? v63 : v60;
                                                         f32 t67 = (v68 >= 0.0f) ? v64 : v61;
-                                                        f32 t68 = v68 * t67;
-                                                        f32 t69 = __builtin_elementwise_fma(v67, t66, t68);
+                                                        [[gnu::nodebug]] f32 t68 = v68 * t67;
+                                                        [[gnu::nodebug]] f32 t69 = __builtin_elementwise_fma(v67, t66, t68);
                                                         f32 t70 = (v69 >= 0.0f) ? v65 : v62;
-                                                        f32 t71 = __builtin_elementwise_fma(v69, t70, t69);
+                                                        [[gnu::nodebug]] f32 t71 = __builtin_elementwise_fma(v69, t70, t69);
                                                         u32 t72 = (u32)((t71 >= v70) ? 0x2u : 0x0u + 1);
                                                         m203 = (u64)t72;
                                                         goto tail30;
@@ -687,10 +687,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                 tail23:;
                                 {
                                     u64 m566;
-                                    f32 m544;
-                                    f32 m545;
-                                    f32 m550;
-                                    f32 m553;
+                                    [[gnu::nodebug]] f32 m544;
+                                    [[gnu::nodebug]] f32 m545;
+                                    [[gnu::nodebug]] f32 m550;
+                                    [[gnu::nodebug]] f32 m553;
                                     if ((u32)(0xFF0000u & (u32)~(u32)a2) == 0) {
                                         m566 = m266;
                                         m544 = m245;
@@ -703,9 +703,9 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                         u32 v71 = (u32)At<u8>((void*)t74, 0x0);
                                         u64 m375;
                                         u64 m542;
-                                        f32 m354;
-                                        f32 m520;
-                                        f32 m355;
+                                        [[gnu::nodebug]] f32 m354;
+                                        [[gnu::nodebug]] f32 m520;
+                                        [[gnu::nodebug]] f32 m355;
                                         f32 m521;
                                         f32 m360;
                                         f32 m526;
@@ -1103,9 +1103,9 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                                                     f32 t126 = (v123 >= 0.0f) ? v116 : v119;
                                                                     f32 t127 = (v124 >= 0.0f) ? v117 : v120;
                                                                     f32 t128 = v124 * t127;
-                                                                    f32 t129 = __builtin_elementwise_fma(v123, t126, t128);
+                                                                    [[gnu::nodebug]] f32 t129 = __builtin_elementwise_fma(v123, t126, t128);
                                                                     f32 t130 = (v125 >= 0.0f) ? v118 : v121;
-                                                                    f32 t131 = __builtin_elementwise_fma(v125, t130, t129);
+                                                                    [[gnu::nodebug]] f32 t131 = __builtin_elementwise_fma(v125, t130, t129);
                                                                     if (t131 >= v126) {
                                                                         break;
                                                                     } else {
@@ -1122,10 +1122,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                                                                         } else {
                                                                             f32 t132 = (v123 >= 0.0f) ? v119 : v116;
                                                                             f32 t133 = (v124 >= 0.0f) ? v120 : v117;
-                                                                            f32 t134 = v124 * t133;
-                                                                            f32 t135 = __builtin_elementwise_fma(v123, t132, t134);
+                                                                            [[gnu::nodebug]] f32 t134 = v124 * t133;
+                                                                            [[gnu::nodebug]] f32 t135 = __builtin_elementwise_fma(v123, t132, t134);
                                                                             f32 t136 = (v125 >= 0.0f) ? v121 : v118;
-                                                                            f32 t137 = __builtin_elementwise_fma(v125, t136, t135);
+                                                                            [[gnu::nodebug]] f32 t137 = __builtin_elementwise_fma(v125, t136, t135);
                                                                             u32 t138 = (u32)((t137 >= v126) ? 0x2u : 0x0u + 1);
                                                                             m400 = (u64)t138;
                                                                             goto tail49;
@@ -1267,10 +1267,10 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
     {
         u32 v127 = At<u32>(a3, 0x0);
         u64 m804;
-        f32 m787;
-        f32 m788;
-        f32 m793;
-        f32 m795;
+        [[gnu::nodebug]] f32 m787;
+        [[gnu::nodebug]] f32 m788;
+        [[gnu::nodebug]] f32 m793;
+        [[gnu::nodebug]] f32 m795;
         if (v127 == 0) {
             m804 = 0x1;
             m787 = f0;
@@ -1299,7 +1299,7 @@ u32 Fn_7100DAB4D0(ObjDAB4D0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f
                     f32 v137 = At<f32>((void*)l29, -0x4);
                     f32 t139 = (v135 >= 0.0f) ? v128 : v131;
                     f32 t140 = (v136 >= 0.0f) ? v129 : v132;
-                    f32 t141 = v136 * t140;
+                    [[gnu::nodebug]] f32 t141 = v136 * t140;
                     f32 t142 = __builtin_elementwise_fma(v135, t139, t141);
                     f32 t143 = (v137 >= 0.0f) ? v130 : v133;
                     f32 v138 = At<f32>((void*)l29, 0x0);

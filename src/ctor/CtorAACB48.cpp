@@ -137,7 +137,7 @@ void Fn_7100AACB48(f32 f0, ObjAACB48* self, u8* a1, u8* a2, u8* a3) {
             f32 r13 = Fn_EvaluateCurveAt((u8*)v21 + 0x88, 0x0, m7);  // cold
             f32 t5 = v5 * r13;  // cold
             f32 v22 = At<f32>(a3, 0x0);  // cold
-            f32 t6 = __builtin_elementwise_fma(t5, f0, v22);  // cold
+            [[gnu::nodebug]] f32 t6 = __builtin_elementwise_fma(t5, f0, v22);  // cold
             At<f32>(a3, 0x0) = t6;  // cold
             self->mUnk124 = 0x0;  // cold
             self->mUnk12C = 0x0;  // cold

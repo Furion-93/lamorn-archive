@@ -458,7 +458,7 @@ u32 Fn_7100030FB0(Obj30FB0* self, u8* a1, u8* a2, u64 a3, u8* a4) {
                 f32 t173 = t137 - t170;
                 f32 t174 = t138 - t171;
                 f32 t175 = t173 * t62;
-                f32 t176 = __builtin_elementwise_fma(t172, t61, t175);
+                [[gnu::nodebug]] f32 t176 = __builtin_elementwise_fma(t172, t61, t175);
                 f32 t177 = __builtin_elementwise_fma(t174, t59, t176);
                 if (t177 < 0.0f) {
                     m59 = 0x0;

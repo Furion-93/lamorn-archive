@@ -30,12 +30,15 @@ bool WithinAngle(const Dir3& a, const Dir3& b, const f32& angle);  // 0x71006FB3
     s = p * 0.041620344f + s;
     p = x2 * p;
     s = p * -0.0013636103f + s;
-    f32 c = x2 * p * 2.0169435e-05f + s;
+    f32 prod2 = x2 * p;
+    f32 c = prod2 * 2.0169435e-05f + s;
     f32 dd = d * d;
     f32 d2 = d >= 0.0f ? dd : -dd;
     f32 cc = c * c;
     f32 c2 = c >= 0.0f ? cc : -cc;
-    return d2 > (b.x * b.x + b.y * b.y + b.z * b.z) * ((a.x * a.x + a.y * a.y + a.z * a.z) * c2);
+    [[gnu::nodebug]] f32 prod4 = (a.x * a.x + a.y * a.y + a.z * a.z) * c2;
+    f32 prod3 = (b.x * b.x + b.y * b.y + b.z * b.z) * (prod4);
+    return d2 > prod3;
 }
 
 struct Dir2 {

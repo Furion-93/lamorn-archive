@@ -43,17 +43,7 @@ u64 Fn_710094C824(Obj94C824* self, u64 a1, u64 a2, u64 a3, f32 f0) {
                         u64 v2 = At<u64>((void*)l2, -0x10);
                         At<u64>((void*)t3, -0x10) = v2;
                         At<u64>((void*)t3, -0x8) = v1;
-                        for (;;) {
-                            u32 t4 = __atomic_load_n((u32*)((u8*)v1 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t5 = (u32)(t4 + 0x1u);
-                            u32 t6 = t4;
-                            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v1 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t7 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v3 = At<u64>((void*)l2, -0x8);
                         u32 m2;
                         for (;;) {
@@ -102,17 +92,7 @@ u64 Fn_710094C824(Obj94C824* self, u64 a1, u64 a2, u64 a3, f32 f0) {
                         At<u64>((void*)t12, 0x0) = v7;
                         u64 v8 = At<u64>((void*)l3, 0x8);
                         At<u64>((void*)t12, 0x8) = v8;
-                        for (;;) {
-                            u32 t13 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t14 = (u32)(t13 + 0x1u);
-                            u32 t15 = t13;
-                            u32 t16 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t15, t14, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t16 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         if ((u64)((u64)l3 + 0x10) != (u64)a3) {
                             u64 nl3 = (u64)((u64)l3 + 0x10);
                             u64 nl4 = (u64)((u64)l4 + 0x1);

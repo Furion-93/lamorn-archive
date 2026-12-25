@@ -110,7 +110,8 @@ f32 BlendSpeedB6EBAC(ObjB6EBAC* self, ObjectTable* world, u64 handle, float32x4_
         f32 down = self->mParams->mHighDown;
         high = down > 0.0f ? down : high;
     }
-    f32 t = Vec3Length(&vel) * FastRecip(vgetq_lane_f32(dir, 0)) * FastRecip(self->mParams->mRefSpeed);
+    f32 prod1 = Vec3Length(&vel) * FastRecip(vgetq_lane_f32(dir, 0));
+    f32 t = prod1 * FastRecip(self->mParams->mRefSpeed);
     t = 0.0f - t >= 0.0f ? 0.0f : t;
     t = t - 1.0f >= 0.0f ? 1.0f : t;
     f32 low = self->mParams->mLow;

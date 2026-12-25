@@ -24,7 +24,8 @@ Read this before touching src/auto/, src/lifted/, src/shapes/ or a property load
   `--forms --near 10` rewrites single statements (call arguments, copied registers, operand order, declarations): 516 of
   about 3000, 2.5 h; 11 to 16 instructions away 69 of 1764, 2 h; most matches need fewer than 100 tries, so `--seconds 14` is enough.
   The closest versions stay in build/liftorder/near, a second run goes on from there (2026-12-25: 155 of about 650 near
-  ones and of all 4411 with a local buffer, once the alignment of locals, 32 bit values and the markers of `--counts` were tried too). Then build.py and check.py --write.
+  ones and of all 4411 with a local buffer, once the alignment of locals, 32 bit values and the markers of `--counts` were tried too;
+  then 122 of the other 3524 up to 16 instructions away, 2.6 h: this search is used up, new matches need new forms). Then build.py and check.py --write.
 - tools/lostargs.py (12 s): calls whose source passes 0 (or JUNK_X) where the original has something else in the register.
   `--few` (1 min): calls that pass fewer arguments than the callee reads. The bytes and equiv.py agree, because the register
   still holds the argument on the Switch; x86 loses it. intarg.py --write covers those that hand on the function's own
@@ -153,6 +154,15 @@ Read this before touching src/auto/, src/lifted/, src/shapes/ or a property load
 
 ### More forms that kept gen_ctor drafts from matching
 
+- Measured over all 9,613 open drafts (2026-12-25): the median draft is 65+ instructions away and has 8 different kinds of
+  differences, only 1,476 are within 16. Three generator artefacts, rewritten by `tools/draftforms.py --write`
+  (1,320 drafts closer, about 17,000 instructions in all, 7 match by that alone; run it after a gen_ctor.py round):
+  - `vcombine_f32(vget_low_f32(vrsqrteq_f32(x)), ...)`: the original works on 64 bits (`vrsqrte_f32(vget_low_f32(x))`, also
+    vrsqrts, vmul, vrecpe, vrecps).
+  - a compare-exchange loop that only adds or subtracts (`clrex` in our code, none in the original): `__atomic_add_fetch`.
+  - a loop that counts its bytes down (`l6 != 0x4ull`): `T* p = ..., *e = p + n; for (; p != e; ++p)` with the element type,
+    not u64 addresses (0x710093A91C: 10 -> 0). The block order often has to be searched again afterwards.
+  `liftorder.py --dir ctor --forms` on 200 random drafts within 32 instructions: 1 match, so that search does not pay here.
 - `ldr w10; ldr w11; orr w10, w10, w11; cbz`: two separate tests that were joined late, not `(a | b) == 0`. Write
   `if (!o.mCount)  // count 1000` / `if (!o.mCapacity)  // count 1000` / `return;`. A test of 16 zero bytes is
   `__builtin_memcmp(id, "\0...", 16) == 0`.
@@ -240,4 +250,6 @@ Read this before touching src/auto/, src/lifted/, src/shapes/ or a property load
   - 16-byte copies (`At<Copy8<16>>`) may not move a store over a load of the other object: swaps break.
   - `(u8*)self + 0x1E4` keeps its cast when it becomes an array base; `self + 0x1E4` counts whole objects.
   - A computation is moved out of a loop only if its inputs do not change there.
+  - Sides of a comparison are swapped as a whole: `a != b + n` is `b + n != a`, not `b != a + n`. The wrong one left a
+    loop without an end (`Init2E2D5C`, a crash in the game). `equiv.py` shows it: DIFFERENT, "does not return".
   - A typed constant needs an address that is a multiple of its size, else the linker refuses the folded load.

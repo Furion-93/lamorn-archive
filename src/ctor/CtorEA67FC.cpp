@@ -62,7 +62,7 @@ u32 InitEA67FC(ObjEA67FC* self, u8* a1, u64 a2) {
                 u64 t11 = (u64)(r2 - r0);
                 f32 v7 = At<f32>(G_710182A050, 0);
                 f32 t12 = (f32)(s64)t11;
-                f32 t13 = v7 * t12;
+                [[gnu::nodebug]] f32 t13 = v7 * t12;
                 if (!(!(t13 < t10))) {
                     f32 l0 = t12;
                     for (;;) {

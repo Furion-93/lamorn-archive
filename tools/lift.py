@@ -78,6 +78,9 @@ STYLES += [((*s, 0, 0, 0, 0)[:7] + ((*s, 0, 0, 0, 0)[7] | 16,)) for s in STYLES]
 VEC = 'typedef u8 V16 __attribute__((vector_size(16), aligned(1)));'
 ARGS8 = ', '.join('u64 a%d' % i for i in range(8))
 RETS = ('void', 'u64', 'u32', 'f32', 'f64')
+# Results the bytes do not tell: `void` matches as well, but callers through a vtable read s0 (lost on x86).
+# The three updates of the smoothed values (slot 4, siblings of Init11EECA8 and SmoothStepEEF00) return the new value.
+KNOWN_RETS = {0x71011EF1CC: 'f32', 0x71011EF354: 'f32', 0x71011EF3D0: 'f32'}
 
 LOADS = {'ldr': None, 'ldur': None, 'ldrb': 'u8', 'ldurb': 'u8', 'ldrh': 'u16', 'ldurh': 'u16', 'ldrsb': 's8',
          'ldursb': 's8', 'ldrsh': 's16', 'ldursh': 's16', 'ldrsw': 's32', 'ldursw': 's32'}
@@ -1539,6 +1542,8 @@ class Lift:
         """return types worth trying"""
         if self.sret:
             return ['Big']
+        if self.fn.addr in KNOWN_RETS:
+            return [KNOWN_RETS[self.fn.addr]]
         have = [r for r in RETS if r in ('void', 'u64', 'u32')]
         for r, v in (('f32', 's0'), ('f64', 'd0')):
             if v in self.ever or v in self.floats:

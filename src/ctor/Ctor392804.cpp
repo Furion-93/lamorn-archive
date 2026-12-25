@@ -228,23 +228,13 @@ u64 Init392804(Obj392804* self, u8* a1) {
                         if (m75 != 0) {  // cold
                             u64 t23 = (u64)(m76 + (m76 << 3));  // cold
                             u64 t24 = (u64)(t23 << 2);  // cold
-                            u64 l18 = t24;  // cold
-                            u64 l19 = v21;  // cold
+                            u8 (*l19)[0x24] = (u8 (*)[0x24])(v21);  // cold
                             u64 l20 = m74;  // cold
-                            for (;;) {  // cold
-                                ((u64 (*)(u64, u64, u64))Fn_memcpy)(l20, l19, 0x24);  // cold
-                                u64 t25 = (u64)(l18 - 0x24ull);  // cold
-                                if (l18 != 0x24ull) {  // cold
-                                    u64 nl18 = t25;  // cold
-                                    u64 nl19 = (u64)((u64)l19 + 0x24);  // cold
-                                    u64 nl20 = (u64)((u64)l20 + 0x24);  // cold
-                                    l18 = nl18;  // cold
-                                    l19 = nl19;  // cold
-                                    l20 = nl20;  // cold
-                                    continue;  // cold
-                                } else {
-                                    break;  // cold
-                                }
+                            u8 (*e19)[0x24] = (u8 (*)[0x24])((u8*)l19 + (t24));  // cold
+                            for (; l19 != e19; ++l19) {  // cold
+                                ((u64 (*)(u64, u64, u64))Fn_memcpy)(l20, ((u64)l19), 0x24);  // cold
+                                u64 nl20 = (u64)((u64)l20 + 0x24);  // cold
+                                l20 = nl20;  // cold
                             }
                             u64 v22 = self->mUnk08;  // cold
                             m95 = v22;  // cold

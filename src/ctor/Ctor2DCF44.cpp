@@ -72,8 +72,8 @@ u32 Fn_71002DCF44(Obj2DCF44* self, u64 a1, u8* a2, f32 f0) {
         f32 v11 = At<f32>(a2, 0x8);
         f32 t6 = v7 - v9;
         f32 v12 = At<f32>(frame, 0x8);
-        f32 t7 = t5 * t5;
-        f32 t8 = f0 * f0;
+        [[gnu::nodebug]] f32 t7 = t5 * t5;
+        [[gnu::nodebug]] f32 t8 = f0 * f0;
         f32 t9 = v12 - v11;
         f32 t10 = __builtin_elementwise_fma(t6, t6, t7);
         f32 t11 = __builtin_elementwise_fma(t9, t9, t10);

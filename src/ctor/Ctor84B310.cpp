@@ -74,7 +74,7 @@ void Init84B310(Obj84B310* self, u64 a1) {
     f32 r1 = Fn_710084B570(0x1);
     f32 t7 = 1.0f / r1;
     f32 t8 = t6 + t6;
-    f32 t9 = r1 * 0.5f;
+    [[gnu::nodebug]] f32 t9 = r1 * 0.5f;
     self->mUnkE8 = t9;
     self->mUnkEC = t6;
     self->mUnkE0 = r1;
@@ -176,6 +176,6 @@ void Init84B310(Obj84B310* self, u64 a1) {
     self->mUnk180 = r11;
     self->mUnk18C = t56;
     self->mUnk184 = t57;
-    f32 t58 = r11 * 0.5f;
+    [[gnu::nodebug]] f32 t58 = r11 * 0.5f;
     self->mUnk188 = t58;
 }

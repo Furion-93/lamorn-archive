@@ -504,7 +504,8 @@ f32 InitC0104(ObjC0104* self, f32 f0) {
             u64 l7 = m188;
             u64 l8 = 0x0;
             for (;;) {
-                u64 t182 = (u64)(l8 * 0xCull);
+                u64 prod1 = l8 * 0xCull;
+                u64 t182 = (u64)(prod1);
                 u64 t183 = (u64)((u8*)t179) + t182;
                 u64 v81 = (u64)(s32)At<u32>((void*)t183, 0x0);
                 u64 t184 = (u64)((u8*)t180) + (v81 << 1);

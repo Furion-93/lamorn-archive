@@ -42,17 +42,7 @@ u64 Init904290(Obj904290* self, u64 a1, u32 a2, u32 a3) {
     At<u64>((void*)r4, 0x18) = r0;
     At<void*>((void*)r4, 0x0) = G_7101809FB0;
     At<void*>((void*)r4, 0x8) = (u8*)v0 + 0x10;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)r0 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r0 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)r0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u64>(frame, 0x8) = r4;
     At<u8>(frame, 0x0) = 0x1;
     u64 r5 = Fn_AllocGameMemory(0xC8, 0x1, 0x6, 0x0);

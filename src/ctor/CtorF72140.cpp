@@ -1521,11 +1521,11 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                         f32 v302 = At<f32>(G_71013BEC3C, 0);
                         f32 v303 = At<f32>(G_71013BEF7C, 0);
                         f32 t191 = m373 * t190;
-                        f32 t192 = m373 * v302;
-                        f32 t193 = __builtin_elementwise_fma(t191, v303, t192);
+                        [[gnu::nodebug]] f32 t192 = m373 * v302;
+                        [[gnu::nodebug]] f32 t193 = __builtin_elementwise_fma(t191, v303, t192);
                         f32 t194 = t190 * t191;
                         f32 v304 = At<f32>(G_71013BE8FC, 0);
-                        f32 t195 = __builtin_elementwise_fma(t194, v304, t193);
+                        [[gnu::nodebug]] f32 t195 = __builtin_elementwise_fma(t194, v304, t193);
                         f32 t196 = t190 * t194;
                         f32 v305 = At<f32>(G_71013BE9B4, 0);
                         f32 t197 = __builtin_elementwise_fma(t196, v305, t195);

@@ -53,7 +53,7 @@ Floats4f Get2D73F0(Obj2D73F0* self, u8* a1) {
     f32 t13 = t1 * vgetq_lane_f32(m0, 0);
     f32 t14 = t0 * vgetq_lane_f32(m0, 0);
     f32 t15 = t2 * vgetq_lane_f32(m0, 0);
-    f32 t16 = v3 * t14;
+    [[gnu::nodebug]] f32 t16 = v3 * t14;
     f32 t17 = __builtin_elementwise_fma(v2, t13, t16);
     f32 t18 = __builtin_elementwise_fma(v5, t15, t17);
     return {t13, t14, t15, t18};

@@ -130,8 +130,8 @@ void Fn_7100A4EA08(ObjA4EA08* self, u8* a1, u64 a2) {
    u32 v13 = At<u32>(a1, 0x38);
    u32 m27;
    if (v13 == 0) {
-    u32 t4 = (u32)__builtin_bswap32(m24);
-    m27 = t4;
+    u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+    m27 = t4;  // cold
    } else {
     m27 = m24;
    }

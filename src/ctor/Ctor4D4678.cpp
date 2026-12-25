@@ -460,7 +460,7 @@ void Init4D4678(Obj4D4678* self, u8* a1, f32 f0) {
                             f32 t39 = v4 - v142;
                             f32 t40 = v5 - v143;
                             f32 v144 = At<f32>(G_71013BE964, 0);
-                            f32 t41 = t39 * t39;
+                            [[gnu::nodebug]] f32 t41 = t39 * t39;
                             f32 t42 = __builtin_elementwise_fma(t38, t38, t41);
                             f32 v145 = At<f32>((void*)v139, 0x58);
                             f32 t43 = __builtin_elementwise_fma(t40, t40, t42);

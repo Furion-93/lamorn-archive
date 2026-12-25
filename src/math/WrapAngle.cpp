@@ -19,7 +19,6 @@ f32 WrapAngleAA2550(f32 a) {  // hot 10000
 
 f32 FastSin6FEC20(f32 a);  // 0x71006FEC20
 
-// m: the last product lands in s3 instead of s0
 // 0x71006FEC20
 f32 FastSin6FEC20(f32 a) {
     f32 x = a;
@@ -38,12 +37,12 @@ f32 FastSin6FEC20(f32 a) {
     s = p * -0.16621658f + s;
     p = x2 * p;
     s = p * 0.008087108f + s;
-    return x2 * p * -0.000152977f + s;
+    f32 prod1 = x2 * p;
+    return prod1 * -0.000152977f + s;
 }
 
 f32 FastCos66BB40(f32 a);  // 0x710066BB40
 
-// m: register choice of the accumulator (s4 instead of s1)
 // 0x710066BB40
 f32 FastCos66BB40(f32 a) {
     f32 x = a;
@@ -62,7 +61,8 @@ f32 FastCos66BB40(f32 a) {
     c = p * 0.0416203439f + c;
     p = x2 * p;
     c = p * -0.00136361027f + c;
-    return x2 * p * 2.01694347e-05f + c;
+    f32 prod1 = x2 * p;
+    return prod1 * 2.01694347e-05f + c;
 }
 
 struct PhaseOwner22F684 {

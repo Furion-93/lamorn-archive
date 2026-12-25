@@ -116,11 +116,11 @@ void InitE5BED0(ObjE5BED0* self, u64 a1, u64 a2) {
             f32 t5 = v14 * v17;
             f32 t6 = v17 * v15;
             f32 t7 = v17 * v16;
-            f32 t8 = r2 * t5;
+            [[gnu::nodebug]] f32 t8 = r2 * t5;
             f32 t9 = __builtin_elementwise_fma(v14, t3, t8);
             f32 t10 = r2 * t6;
             f32 t11 = __builtin_elementwise_fma(v15, t3, t10);
-            f32 t12 = r2 * t7;
+            [[gnu::nodebug]] f32 t12 = r2 * t7;
             At<f32>((void*)l0, 0x10) = t9;
             f32 t13 = __builtin_elementwise_fma(v16, t3, t12);
             At<f32>((void*)l0, 0x14) = t11;

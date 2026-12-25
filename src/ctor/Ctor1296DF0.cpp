@@ -123,9 +123,9 @@ u64 Fn_7101296DF0(Obj1296DF0* self, u8* a1) {
         u64 t2 = (u64)(v6 << 3);
         u64 l4 = m11;
         u64 l5 = m12;
-        u64 l6 = v7;
-        u64 l7 = t2;
-        for (;;) {
+        u64* l6 = (u64*)(v7);
+        u64* e6 = l6 + v6;
+        for (; l6 != e6; ++l6) {
             u64 v8 = At<u64>((void*)l6, 0x0);
             u64 m13;
             u64 m14;
@@ -142,20 +142,10 @@ u64 Fn_7101296DF0(Obj1296DF0* self, u8* a1) {
                 m13 = v8;
                 m14 = l5;
             }
-            u64 t3 = (u64)(l7 - 0x8ull);
-            if (l7 != 0x8ull) {
-                u64 nl4 = m13;
-                u64 nl5 = m14;
-                u64 nl6 = (u64)(u64)(u8*)l6 + 0x8;
-                u64 nl7 = t3;
-                l4 = nl4;
-                l5 = nl5;
-                l6 = nl6;
-                l7 = nl7;
-                continue;
-            } else {
-                break;
-            }
+            u64 nl4 = m13;
+            u64 nl5 = m14;
+            l4 = nl4;
+            l5 = nl5;
         }
     }
     u64 v11 = self->mUnk30;

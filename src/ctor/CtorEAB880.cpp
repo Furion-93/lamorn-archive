@@ -444,7 +444,7 @@ u64 InitEAB880(ObjEAB880* self, u64 a1, u64 a2, u64 a3, u64 a4, u8* a5, u8* a6, 
                 f32 v61 = At<f32>(frame, 0xE0);
                 f32 v62 = At<f32>(frame, 0xE4);
                 f32 t63 = v60 * v61;
-                f32 t64 = v60 * v62;
+                [[gnu::nodebug]] f32 t64 = v60 * v62;
                 At<f32>(frame, 0xBC) = t63;
                 At<f32>(frame, 0xC0) = t64;
                 f32 v63 = At<f32>(frame, 0xE8);

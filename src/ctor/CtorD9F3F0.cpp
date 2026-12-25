@@ -131,24 +131,14 @@ void InitD9F3F0(ObjD9F3F0* self, u64 a1, u64 a2, u64 a3, u8* a4, u64 a5, u64 a6,
             u64 v14 = At<u64>(loc0, 0x8);
             u64 t2 = (u64)(v12 << 3);
             u64 l2 = m30;
-            u64 l3 = v11;
-            u64 l4 = t2;
-            for (;;) {
+            u64* l3 = (u64*)(v11);
+            u64* e3 = l3 + v12;
+            for (; l3 != e3; ++l3) {
                 u64 v15 = At<u64>((void*)l3, 0x0);
                 Fn_PointerListSet_RemoveFromABD(v13, v15);
                 u64 r12 = Fn_Init169740(v14, v15);
-                u64 t3 = (u64)(l4 - 0x8ull);
-                if (l4 != 0x8ull) {
-                    u64 nl2 = r12;
-                    u64 nl3 = (u64)(u64)(u8*)l3 + 0x8;
-                    u64 nl4 = t3;
-                    l2 = nl2;
-                    l3 = nl3;
-                    l4 = nl4;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl2 = r12;
+                l2 = nl2;
             }
             u64 v16 = At<u64>(loc20, 0x38);
             m49 = v16;

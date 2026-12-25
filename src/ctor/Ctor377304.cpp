@@ -179,7 +179,7 @@ u64 Fn_7100377304(Obj377304* self, u8* a1, u8* a2) {
                                         f32 t24 = v31 - v35;
                                         f32 t25 = v32 - v36;
                                         f32 t26 = v33 - v37;
-                                        f32 t27 = t25 * t25;
+                                        [[gnu::nodebug]] f32 t27 = t25 * t25;
                                         f32 t28 = __builtin_elementwise_fma(t24, t24, t27);
                                         f32 t29 = v26 * v26;
                                         f32 t30 = __builtin_elementwise_fma(t26, t26, t28);

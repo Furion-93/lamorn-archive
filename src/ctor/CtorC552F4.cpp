@@ -72,8 +72,8 @@ u64 InitC552F4(ObjC552F4* self, u8* a1) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m8;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m7);  // warm 2
-                m8 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m7) >> 24 | ((u32)(m7) >> 8 & 0xFF00) | ((u32)(m7) << 8 & 0xFF0000) | (u32)(m7) << 24);  // cold
+                m8 = t4;  // cold
             } else {
                 m8 = m7;
             }

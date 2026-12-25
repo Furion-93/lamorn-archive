@@ -98,8 +98,8 @@ f32 Fn_71012CB49C(Obj12CB49C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
                     u64 xj8_0 = JUNK_X(0);
                     f32 v12 = At<f32>(G_71013BEE04, 0);
                     f32 t9 = r8 * v12;
-                    f32 t10 = t9 * 360.0f;
-                    f32 t11 = -(t9 * 360.0f);
+                    [[gnu::nodebug]] f32 t10 = t9 * 360.0f;
+                    [[gnu::nodebug]] f32 t11 = -(t9 * 360.0f);
                     f32 t12 = (t8 >= 0.0f) ? t10 : t11;
                     m5 = t12;
                     m6 = xj8_0;

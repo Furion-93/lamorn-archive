@@ -57,7 +57,7 @@ void InitE9C6C0(ObjE9C6C0* self, u64 a1, u64 a2, u8* a3, f32 f0) {
     At<u32>(loc10, 0x88) = v9;
     Fn_RotateX75EF6C((loc10 + 0x60), (loc10 + 0x30));
     f32 v10 = At<f32>(self, 0x24);
-    f32 t1 = v10 * f0;
+    [[gnu::nodebug]] f32 t1 = v10 * f0;
     At<f32>(locC, 0x0) = t1;
     new ((loc10 + 0x0)) Result(Fn_71001EC44C((locC + 0x0)));
     new ((loc10 + 0x30)) Result(Fn_Mtx34Mul5712F8((loc10 + 0x0), (loc10 + 0x60)));

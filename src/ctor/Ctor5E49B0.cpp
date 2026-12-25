@@ -59,7 +59,9 @@ u32 Get5E49B0(Obj5E49B0* self, u8* a1, u8* a2) {
                     u64 l4 = l0;  // warm 1
                     u64 l5 = (u64)(u64)(u8*)v5 + 0x10;  // warm 1
                     for (;;) {  // warm 1
-                        u64 t3 = (u64)((l2 != 0x0ull) ? (u64)(u64)((u8*)l2 + 0x40) : l5);  // warm 1
+                        u64 t3 = (u64)((u64)(u64)((u8*)l2 + 0x40));  // warm 1
+                        if (!((l2 != 0x0ull)))  // warm 100
+                            t3 = (u64)(l5);  // warm 100
                         u64 v7 = At<u64>((void*)t3, 0x0);  // warm 1
                         u64 m6;  // warm 1
                         u32 m7;  // warm 1

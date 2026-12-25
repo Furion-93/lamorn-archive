@@ -117,7 +117,7 @@ Floats4f Init4A7568(Obj4A7568* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8*
     f32 t48 = t2 * v35;
     f32 t49 = t9 * v30;
     f32 t50 = t9 * v32;
-    f32 t51 = t9 * v34;
+    [[gnu::nodebug]] f32 t51 = t9 * v34;
     f32 t52 = t6 - t49;
     f32 t53 = t7 - t50;
     f32 t54 = t8 - t51;

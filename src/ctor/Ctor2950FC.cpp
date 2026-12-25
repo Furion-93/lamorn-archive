@@ -228,17 +228,7 @@ u64 Init2950FC(Obj2950FC* self, u8* a1, f32 f0) {
             if (!(v46 == 0)) {
                 At<u64>(frame, 0x0) = 0x0;
                 At<u64>(frame, 0x8) = v43;
-                for (;;) {
-                    u32 t25 = __atomic_load_n((u32*)((u8*)v43 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t26 = (u32)(t25 + 0x1u);
-                    u32 t27 = t25;
-                    u32 t28 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v43 + 0x8), &t27, t26, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t28 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v43 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 Fn_FireConnection(self, a1, l2, (frame + 0x0), (frame + 0x34));
                 u64 v47 = At<u64>(frame, 0x8);
                 u32 m57;

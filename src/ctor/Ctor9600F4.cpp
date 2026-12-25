@@ -48,13 +48,13 @@ u64 Fn_71009600F4(Obj9600F4* self, u8* a1, f32 f0) {
             f32 v6 = self->mUnkDC;  // warm 300
             u64 v7 = At<u64>((void*)r1, 0x20);  // warm 300
             f32 t1 = 1.0f - f0;  // warm 300
-            f32 t2 = v6 * f0;  // warm 300
+            [[gnu::nodebug]] f32 t2 = v6 * f0;  // warm 300
             f32 t3 = __builtin_elementwise_fma(v3, t1, t2);  // warm 300
             f32 v8 = self->mUnkE0;  // warm 300
             f32 v9 = self->mUnkE4;  // warm 300
-            f32 t4 = v8 * f0;  // warm 300
+            [[gnu::nodebug]] f32 t4 = v8 * f0;  // warm 300
             f32 t5 = __builtin_elementwise_fma(v4, t1, t4);  // warm 300
-            f32 t6 = v9 * f0;  // warm 300
+            [[gnu::nodebug]] f32 t6 = v9 * f0;  // warm 300
             f32 t7 = __builtin_elementwise_fma(v5, t1, t6);  // warm 300
             At<f32>(loc4, 0x0) = t3;  // warm 300
             At<f32>(loc4, 0x4) = t5;  // warm 300

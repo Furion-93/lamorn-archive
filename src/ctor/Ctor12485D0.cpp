@@ -62,17 +62,7 @@ u64 Init12485D0(Obj12485D0* self, u64 a1, u64 a2) {
                 u32 v5 = At<u32>((void*)v4, 0x18);
                 At<u8>(loc8, 0x44) = 0x0;
                 At<u32>(loc8, 0x10) = v5;
-                for (;;) {
-                    u32 t1 = __atomic_load_n((u32*)((u8*)v0 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t2 = (u32)(t1 + 0x1u);
-                    u32 t3 = t1;
-                    u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v0 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t4 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 Fn_FireConnection(self, a1, v1, (loc8 + 0x0), (loc8 + 0x10));
                 u64 v6 = At<u64>(loc8, 0x8);
                 u32 m3;

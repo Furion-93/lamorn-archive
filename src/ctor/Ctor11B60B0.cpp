@@ -239,7 +239,7 @@ Floats4f Get11B60B0(Obj11B60B0* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0, f3
                             f32 t49 = t46 * t46;
                             f32 t50 = -(t46 * t46);
                             f32 t51 = (t46 >= 0.0f) ? t49 : t50;
-                            f32 t52 = t22 * t22;
+                            [[gnu::nodebug]] f32 t52 = t22 * t22;
                             f32 t53 = __builtin_elementwise_fma(t21, t21, t52);
                             f32 t54 = t53 * t51;
                             f32 t55 = t38 * t54;

@@ -73,8 +73,8 @@ u64 InitF0CFE0(ObjF0CFE0* self, u8* a1) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m26);
-                m27 = t4;
+                u32 t4 = (u32)((u32)(m26) >> 24 | ((u32)(m26) >> 8 & 0xFF00) | ((u32)(m26) << 8 & 0xFF0000) | (u32)(m26) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m26;
             }

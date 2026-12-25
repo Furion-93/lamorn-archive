@@ -191,7 +191,7 @@ f32 GetE0A5B8(ObjE0A5B8* self, u8* a1, f32 f0, f32 f1) {
                 f32 v16 = At<f32>((void*)t39, 0x8);
                 f32 t41 = v12 - v14;
                 f32 v17 = At<f32>(a1, 0x8);
-                f32 t42 = t40 * t40;
+                [[gnu::nodebug]] f32 t42 = t40 * t40;
                 f32 t43 = v17 - v16;
                 f32 t44 = __builtin_elementwise_fma(t41, t41, t42);
                 f32 t45 = __builtin_elementwise_fma(t43, t43, t44);
@@ -222,7 +222,7 @@ f32 GetE0A5B8(ObjE0A5B8* self, u8* a1, f32 f0, f32 f1) {
                 f32 v22 = At<f32>((void*)t4, 0x10);
                 f32 t61 = t50 * vgetq_lane_f32(t60, 0);
                 f32 t62 = r10.f0 * t61;
-                f32 t63 = r10.f1 * t61;
+                [[gnu::nodebug]] f32 t63 = r10.f1 * t61;
                 f32 t64 = r10.f2 * t61;
                 f32 t65 = t51 + t62;
                 f32 t66 = t52 + t63;
@@ -355,7 +355,7 @@ f32 GetE0A5B8(ObjE0A5B8* self, u8* a1, f32 f0, f32 f1) {
                 f32 v43 = At<f32>((void*)t106, 0x8);
                 f32 t108 = v39 - v41;
                 f32 v44 = At<f32>((void*)m40, 0x8);
-                f32 t109 = t107 * t107;
+                [[gnu::nodebug]] f32 t109 = t107 * t107;
                 f32 t110 = v44 - v43;
                 f32 t111 = __builtin_elementwise_fma(t108, t108, t109);
                 f32 t112 = __builtin_elementwise_fma(t110, t110, t111);

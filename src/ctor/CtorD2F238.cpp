@@ -347,7 +347,7 @@ u64 InitD2F238(ObjD2F238* self, u64 a1, f32 f0) {
                                             f32 t17 = v61 - v63;
                                             f32 v64 = At<f32>((void*)m1, 0x0);
                                             f32 t18 = t16 * v56;
-                                            f32 t19 = t16 * v59;
+                                            [[gnu::nodebug]] f32 t19 = t16 * v59;
                                             f32 t20 = __builtin_elementwise_fma(v64, t15, t18);
                                             f32 v65 = At<f32>((void*)m1, 0x20);
                                             f32 t21 = __builtin_elementwise_fma(v57, t15, t19);

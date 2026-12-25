@@ -209,17 +209,7 @@ void Fn_7100544F50(Obj544F50* self, u8* a1, u64 a2) {
                                         u64 v38 = self->mUnk58;
                                         At<u64>(frame, 0x18) = v37;
                                         At<u64>(frame, 0x20) = v38;
-                                        for (;;) {
-                                            u32 t11 = __atomic_load_n((u32*)((u8*)v38 + 0x8), __ATOMIC_ACQUIRE);
-                                            u32 t12 = (u32)(t11 + 0x1u);
-                                            u32 t13 = t11;
-                                            u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v38 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                            if (t14 != 0) {
-                                                continue;
-                                            } else {
-                                                break;
-                                            }
-                                        }
+                                        __atomic_add_fetch((u32*)((u8*)v38 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                         u64 r9 = Fn_7100545554(v36, a1, (frame + 0x18), (frame + 0xA0));
                                         u64 v39 = At<u64>(frame, 0x20);
                                         u32 m33;
@@ -291,17 +281,7 @@ void Fn_7100544F50(Obj544F50* self, u8* a1, u64 a2) {
                                 Floats4f r14 = Fn_memcpy((frame + 0xA4), t25, 0x30);
                                 At<u64>(frame, 0x28) = 0x0;
                                 At<void*>(frame, 0x30) = G_7101825338;
-                                for (;;) {
-                                    u32 t26 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t27 = (u32)(t26 + 0x1u);
-                                    u32 t28 = t26;
-                                    u32 t29 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t28, t27, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t29 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u64 v55 = self->mUnk10;
                                 u64 v56 = (u64)(s32)At<u32>((void*)v55, 0x30);
                                 if (!((u32)v56 == 0)) {

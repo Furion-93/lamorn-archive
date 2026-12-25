@@ -54,7 +54,9 @@ u64 Init972D28(Obj972D28* self, u8* a1, f32 f0) {
         for (;;) {
             u64 r0 = Fn_71001103A4((u8*)a1 + 0x6F0310, l3, (u8*)a1 + 0x6F0480, 0x1);
             f32 t2 = l1 + 1.0f;
-            f32 t3 = ((u32)((u32)r0 & 0x1u) != 0) ? t2 : l1;
+            f32 t3 = t2;
+            if (!(((u32)((u32)r0 & 0x1u) != 0)))  // cold
+                t3 = l1;  // cold
             u64 t4 = (u64)(l4 - 0x14ull);
             if (l4 != 0x14ull) {
                 f32 nl0 = t2;

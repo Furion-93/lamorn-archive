@@ -87,10 +87,16 @@ static inline void ResizeOutputs(VoiceOutputs* out, u32 n) {
 void PanStereo(const void* format, const f32* pan, VoiceOutputs* out) {
     f32 lr = Clamp1(pan[0]);
     f32 fb = Clamp1(pan[1]);
-    f32 left = lr > 0.0f ? 1.0f - lr : 1.0f;
-    f32 right = lr < 0.0f ? lr + 1.0f : 1.0f;
+    f32 left = 1.0f - lr;
+    if (!(lr > 0.0f))
+        left = 1.0f;
+    f32 right = lr + 1.0f;
+    if (!(lr < 0.0f))
+        right = 1.0f;
     f32 front = fb <= 0.0f ? 1.0f : 1.0f - fb;
-    f32 back = fb < 0.0f ? fb + 1.0f : 1.0f;
+    f32 back = fb + 1.0f;
+    if (!(fb < 0.0f))
+        back = 1.0f;
     f32 t = fb * 0.5f + 0.5f;
     f32 near = 1.0f;
     f32 far = 0.0f;

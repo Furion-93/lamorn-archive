@@ -98,8 +98,8 @@ u64 Fn_710034D60C(Obj34D60C* self, u8* a1) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m10;
             if (v14 == 0) {
-                u32 t5 = (u32)__builtin_bswap32(m9);  // warm 2
-                m10 = t5;  // warm 2
+                u32 t5 = (u32)((u32)(m9) >> 24 | ((u32)(m9) >> 8 & 0xFF00) | ((u32)(m9) << 8 & 0xFF0000) | (u32)(m9) << 24);  // cold
+                m10 = t5;  // cold
             } else {
                 m10 = m9;
             }

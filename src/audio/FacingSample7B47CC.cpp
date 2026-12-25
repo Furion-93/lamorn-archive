@@ -40,7 +40,6 @@ struct FacingSampler7B47CC : Located7B47CC {
     void Sample(const Located7B47CC* other, f32 scale);  // 0x71007B47CC
 };
 
-// m: the original folds the sample block address into a pre-indexed load; load scheduling differs
 // 0x71007B47CC
 void FacingSampler7B47CC::Sample(const Located7B47CC* other, f32 scale) {
     if (!mActive)
@@ -48,8 +47,10 @@ void FacingSampler7B47CC::Sample(const Located7B47CC* other, f32 scale) {
     const AudioVec3& a = other->mBody->mPlacement->mPos;
     const AudioVec3& b = mBody->mPlacement->mPos;
     AudioVec3 n;
-    AudioVec3 d = {a.x - b.x, a.y - b.y, a.z - b.z};
+    f32 dz = a.z - b.z;
+    AudioVec3 d = {a.x - b.x, a.y - b.y, dz};
     NormalizedSafe(&n, &d);
     f32 down = n.x * 0.0f + n.y * -1.0f + n.z * 0.0f;
-    mSamples.Push((down + 1.0f) * 0.5f * scale);
+    f32 prod1 = (down + 1.0f) * 0.5f;
+    mSamples.Push(prod1 * scale);
 }

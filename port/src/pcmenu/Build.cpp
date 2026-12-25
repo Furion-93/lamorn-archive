@@ -221,13 +221,13 @@ struct TitleRow {
     int group, item, sub;
 };
 
-// Two entries after the game's own three in the main menu, copies of "Settings": "Free Roam" with a text of ours, and "Quit Game" with
-// the text the pause menu has for it. A fourth entry of the game's own, an offer that is hidden here, moves down by as many places.
+// An entry after the game's own three in the main menu, a copy of "Settings": "Quit Game", with the text the pause menu has for it.
+// A fourth entry of the game's own, an offer that is hidden here, moves down by as many places as there are new ones.
 void AddMainEntries(Scene& s) {
     constexpr int kSettings = 21062, kSettingsItem = 20648, kSettingsItemc = 3844, kGallery = 20672, kOffer = 21065, kOfferItem = 20684;
     constexpr int kList = 2203, kLayoutOfMenu = 3338, kMenuStates = 4485;
     constexpr float kStep = 0.6f;
-    const std::pair<const char*, uint32_t> kNew[] = {{kFreeGameText, kFreeGame}, {"Menu_QuitGameTitle", kQuitGame}};
+    const std::pair<const char*, uint32_t> kNew[] = {{"Menu_QuitGameTitle", kQuitGame}};
     const int count = s.Count(), added = (int)std::size(kNew);
     std::vector<Map> copies;  // all of them first, while the original still has its own messages
     for (int n = 0; n < added; n++) copies.push_back(s.Clone(kSettings, s.Parent(kSettings)));
@@ -696,6 +696,40 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
     Is(s.Disconnect(kStates, 0x655F8CBC, s.Guid(kEnable)), 1, "state of the page");
     through(0xC635E473, kEnable, again);
     through(0x78545D68, kReset, reset);
+    // Fast travel: a second line of buttons above the one of the map, a copy of it. The game's line is a text with four places, each filled from
+    // a list of texts; the copy has one place, whose list is chosen from by launcher/FreeGame.cpp: nothing, the button, the button in grey
+    constexpr int kLine = 13534, kLineText = 3178, kRotateEntity = 13532, kRotate = 4232, kLineOn = 7290, kLineOff = 4620, kLineBuild = 4619;
+    constexpr uint32_t kSelector = 0x5445F685, pValues = 0x077B209E, pName = 0x02D82635, pIndex = 0x9D57D098, pValue = 0xF3046B43;
+    constexpr uint32_t mBuild = 0xA1F829A3, sChanged = 0xABFA7BB8;
+    const Bytes lFirst("\xfe\x7d\x26\xad", 4);
+    constexpr size_t kFirstEnd = 32;  // of the list's first text, the empty one
+    Bytes choices = s.Data(kRotate);
+    Require(s.Type(kLineText) == kMenuText && s.Type(kRotate) == kSelector && Get<uint32_t>(choices, 6) == pValues && Get<uint32_t>(choices, 12) == 2 &&
+                choices.size() == 12u + Get<uint16_t>(choices, 10) && Get<uint16_t>(choices, 16) == 1 && Get<uint32_t>(choices, 18) == pName && Get<uint16_t>(choices, 30 + 2) == 3,
+            "buttons of the map");
+    choices.resize(kFirstEnd);
+    int number = 1;
+    for (const char* key : {kTravelKey, kTravelOffKey}) {
+        const Bytes ref = s.TextRef(key);
+        choices += Pack((uint16_t)3) + Pack(pName, (uint16_t)ref.size()) + ref + Pack(pIndex, (uint16_t)4, number) + Pack(pValue, (uint16_t)4, number);
+        number++;
+    }
+    Set(choices, 12, 3u), Set(choices, 10, (uint16_t)(choices.size() - 12));
+    const Map line = s.Clone(kLine, -1), place = s.Clone(kRotateEntity, -1);
+    const int lineText = line.at(kLineText), selector = place.at(kRotate);
+    s.SetData(selector, choices);
+    s.SetProp(lineText, pTextKey, s.TextRef(kTravelLineKey));
+    s.ReplaceGuid(lineText, s.Guid(kRotateEntity), s.Guid(place.at(kRotateEntity)));
+    Require(lFirst == s.Links(lineText).front().kind, "places of the map's buttons");
+    Is(s.Retarget(selector, sChanged, s.Guid(kLineText), s.Guid(lineText)), 1, "buttons of the map");
+    for (int entity : {line.at(kLine), place.at(kRotateEntity)}) {  // the window for a mark takes their place
+        s.Connect(kLineOn, sYes, mActivate, entity);
+        s.Connect(kLineOff, sRelay, mDeactivate, entity);
+    }
+    s.Connect(kLineBuild, sRelay, mBuild, lineText);
+    Vec3 above = s.Position(kLine);
+    above.y += 0.42f;
+    s.SetPosition(line.at(kLine), above);
     s.Connect(kStates, 0xBF96760A, kResetAll, options);
     s.Connect(kStates, 0x2F9A3A50, mRelay, host[kDisable]);
     for (uint32_t state : {0x721277CBu, 0x3DF3FC1Cu}) s.Connect(kStates, state, mRelay, host[kHide]);

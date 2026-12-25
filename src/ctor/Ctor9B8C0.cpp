@@ -266,7 +266,7 @@ Ret9B8C0 Fn_710009B8C0(Obj9B8C0* self, u8* a1, u8* a2) {
             f32 t47 = r4.f0 - r1.f0;
             f32 t48 = r4.f1 - r1.f1;
             f32 t49 = r4.f2 - r1.f2;
-            f32 t50 = t48 * t48;
+            [[gnu::nodebug]] f32 t50 = t48 * t48;
             f32 t51 = __builtin_elementwise_fma(t47, t47, t50);
             f32 v40 = self->mUnkEC;
             f32 t52 = __builtin_elementwise_fma(t49, t49, t51);
@@ -358,7 +358,7 @@ Ret9B8C0 Fn_710009B8C0(Obj9B8C0* self, u8* a1, u8* a2) {
                 f32 t63 = r5.f0 - r1.f0;
                 f32 t64 = r5.f1 - r1.f1;
                 f32 t65 = r5.f2 - r1.f2;
-                f32 t66 = t64 * t64;
+                [[gnu::nodebug]] f32 t66 = t64 * t64;
                 f32 t67 = __builtin_elementwise_fma(t63, t63, t66);
                 f32 v43 = self->mUnkEC;
                 f32 t68 = __builtin_elementwise_fma(t65, t65, t67);
@@ -449,7 +449,7 @@ Ret9B8C0 Fn_710009B8C0(Obj9B8C0* self, u8* a1, u8* a2) {
                     f32 t78 = r6.f0 - r1.f0;
                     f32 t79 = r6.f1 - r1.f1;
                     f32 t80 = r6.f2 - r1.f2;
-                    f32 t81 = t79 * t79;
+                    [[gnu::nodebug]] f32 t81 = t79 * t79;
                     f32 t82 = __builtin_elementwise_fma(t78, t78, t81);
                     f32 v46 = self->mUnkEC;
                     f32 t83 = __builtin_elementwise_fma(t80, t80, t82);
@@ -540,7 +540,7 @@ Ret9B8C0 Fn_710009B8C0(Obj9B8C0* self, u8* a1, u8* a2) {
                         f32 t93 = r7.f0 - r1.f0;
                         f32 t94 = r7.f1 - r1.f1;
                         f32 t95 = r7.f2 - r1.f2;
-                        f32 t96 = t94 * t94;
+                        [[gnu::nodebug]] f32 t96 = t94 * t94;
                         f32 t97 = __builtin_elementwise_fma(t93, t93, t96);
                         f32 v49 = self->mUnkEC;
                         f32 t98 = __builtin_elementwise_fma(t95, t95, t97);

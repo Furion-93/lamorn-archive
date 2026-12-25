@@ -217,7 +217,7 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                     At<f32>(loc10, 0x4) = t75;
                     Floats2f r9 = Fn_7100D4CA50((loc10 + 0x0), (u8*)self + 0x24, t75, t74);
                     u32 t76 = __builtin_bit_cast(u32, r8.f0);
-                    f32 t77 = r8.f1 * r9.f1;
+                    [[gnu::nodebug]] f32 t77 = r8.f1 * r9.f1;
                     f32 t78 = __builtin_elementwise_fma(r9.f0, r8.f0, t77);
                     u32 t79 = __builtin_bit_cast(u32, r8.f1);
                     m33 = t76;

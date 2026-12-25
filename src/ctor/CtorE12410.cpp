@@ -500,7 +500,8 @@ void DrawBoxesE12410(ContextE12410* self, ObjE12410* obj, const BoxE12410* boxes
     }
 
     {
-        u32 bytes = (u32)count * 3 * sizeof(float32x4_t);
+        u32 prod1 = (u32)count * 3;
+        u32 bytes = prod1 * sizeof(float32x4_t);
         StreamE12410* s0 = &obj->mStreams.mValue.mStreams[0];
         if (s0->mSize / s0->mStride < (u32)count && obj->mStreams.mValue.mCount != 0)
             ResizeStream5296B4(s0, bytes, 2, 1);

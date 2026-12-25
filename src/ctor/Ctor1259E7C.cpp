@@ -129,7 +129,7 @@ Ret1259E7C Fn_7101259E7C(Obj1259E7C* self, u64 a1, u8* a2) {
                     f32 t14 = r14 * v25;
                     f32 v26 = At<f32>(loc28, 0x28);
                     f32 v27 = At<f32>(loc28, 0x38);
-                    f32 t15 = r14 * v26;
+                    [[gnu::nodebug]] f32 t15 = r14 * v26;
                     f32 t16 = r14 * v27;
                     f32 t17 = __builtin_elementwise_fma(v22, t13, t14);
                     f32 t18 = __builtin_elementwise_fma(v23, t13, t15);

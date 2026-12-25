@@ -53,8 +53,9 @@ Pair2 Fn_71003A4D58(Obj3A4D58* self) {
         m16 = v5;
     }
     u32 v7 = At<u32>((void*)m8, 0x38);
-    u32 t1 = (u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v7 != 0x0u) ? m16 : t1);
+    u32 t2 = (u32)(m16);
+    if (!((v7 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8))));  // cold
     if (t2 != 0) {
         u64 l0 = m8;  // cold
         u64 l1 = (u64)t2;  // cold

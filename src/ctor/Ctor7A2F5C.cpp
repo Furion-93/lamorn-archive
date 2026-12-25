@@ -102,17 +102,7 @@ u64 Fn_71007A2F5C(Obj7A2F5C* self, u8* a1) {
         u64 v13 = At<u64>((void*)v12, 0x820);
         At<u64>(frame, 0x38) = v13;
         if (v13 != 0) {
-            for (;;) {
-                u32 t7 = __atomic_load_n((u32*)((u8*)v13 + 0x30), __ATOMIC_ACQUIRE);
-                u32 t8 = (u32)(t7 + 0x1u);
-                u32 t9 = t7;
-                u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v13 + 0x30), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t10 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v13 + 0x30), 0x1u, __ATOMIC_ACQ_REL);
         }
         u64 v14 = self->mUnk98;
         if (!(v14 == 0)) {

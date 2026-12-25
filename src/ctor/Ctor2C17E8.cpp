@@ -79,9 +79,9 @@ u32 Fn_71002C17E8(Obj2C17E8* self, u32 a1, u8* a2, f32 f0) {
                     f32 t5 = r1.f1 - v9;
                     f32 t6 = r1.f0 - v8;
                     f32 v10 = At<f32>(a2, 0x8);
-                    f32 t7 = t5 * t5;
+                    [[gnu::nodebug]] f32 t7 = t5 * t5;
                     f32 t8 = r1.f2 - v10;
-                    f32 t9 = __builtin_elementwise_fma(t6, t6, t7);
+                    [[gnu::nodebug]] f32 t9 = __builtin_elementwise_fma(t6, t6, t7);
                     f32 t10 = __builtin_elementwise_fma(t8, t8, t9);
                     u32 m4;
                     if (t10 < 1.0f) {

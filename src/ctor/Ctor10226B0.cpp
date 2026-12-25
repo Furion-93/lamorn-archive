@@ -254,12 +254,12 @@ f32 Fn_71010226B0(Obj10226B0* self, u8* a1) {
                                 f32 t20 = -(v47);
                                 f32 v48 = At<f32>(loc60, 0x70);
                                 f32 v49 = At<f32>(loc60, 0x74);
-                                v4f t21 = vcombine_f32(vget_low_f32(vrecpeq_f32(t18)), vdup_n_f32(0));
+                                v4f t21 = vcombine_f32(vrecpe_f32(vget_low_f32(t18)), vdup_n_f32(0));
                                 f32 t22 = -(v49);
-                                v4f t23 = vcombine_f32(vget_low_f32(vrecpsq_f32(t21, t18)), vdup_n_f32(0));
-                                v4f t24 = vcombine_f32(vget_low_f32(vmulq_f32(t21, t23)), vdup_n_f32(0));
-                                v4f t25 = vcombine_f32(vget_low_f32(vrecpsq_f32(t24, t18)), vdup_n_f32(0));
-                                v4f t26 = vcombine_f32(vget_low_f32(vmulq_f32(t24, t25)), vdup_n_f32(0));
+                                v4f t23 = vcombine_f32(vrecps_f32(vget_low_f32(t21), vget_low_f32(t18)), vdup_n_f32(0));
+                                v4f t24 = vcombine_f32(vmul_f32(vget_low_f32(t21), vget_low_f32(t23)), vdup_n_f32(0));
+                                v4f t25 = vcombine_f32(vrecps_f32(vget_low_f32(t24), vget_low_f32(t18)), vdup_n_f32(0));
+                                v4f t26 = vcombine_f32(vmul_f32(vget_low_f32(t24), vget_low_f32(t25)), vdup_n_f32(0));
                                 At<u64>(loc0, 0x0) = vgetq_lane_u64(vreinterpretq_u64_f32(t26), 0);
                                 At<u64>(loc0, 0x8) = vgetq_lane_u64(vreinterpretq_u64_f32(t26), 1);
                                 f32 m50;
@@ -291,7 +291,7 @@ f32 Fn_71010226B0(Obj10226B0* self, u8* a1) {
                                             f32 t27 = v54 - v48;
                                             f32 t28 = v53 - v46;
                                             f32 t29 = v55 - v45;
-                                            f32 t30 = t27 * t20;
+                                            [[gnu::nodebug]] f32 t30 = t27 * t20;
                                             u64 v56 = At<u64>(loc0, 0x0);
                                             u64 v57 = At<u64>(loc0, 0x8);
                                             f32 t31 = __builtin_elementwise_fma(t19, t28, t30);

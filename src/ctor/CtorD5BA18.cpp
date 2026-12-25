@@ -47,7 +47,7 @@ u32 InitD5BA18(ObjD5BA18* self, u8* a1, u8* a2) {
         f32 t4 = t1 * v1;
         f32 v8 = self->mUnk08;
         f32 v9 = self->mUnk0C;
-        f32 t5 = -(v5 * t4);
+        [[gnu::nodebug]] f32 t5 = -(v5 * t4);
         f32 v10 = At<f32>(a1, 0x8);
         f32 v11 = At<f32>(a1, 0xC);
         f32 t6 = __builtin_elementwise_fma(t3, v10, t5);
@@ -60,7 +60,7 @@ u32 InitD5BA18(ObjD5BA18* self, u8* a1, u8* a2) {
         f32 t13 = -(t3 * v8);
         f32 t14 = __builtin_elementwise_fma(v7, t4, t13);
         f32 t15 = -(t2 * v7);
-        f32 t16 = __builtin_elementwise_fma(v6, t3, t15);
+        [[gnu::nodebug]] f32 t16 = __builtin_elementwise_fma(v6, t3, t15);
         At<f32>(a2, 0x10) = t3;
         At<f32>(a2, 0x14) = t4;
         f32 t17 = t6 * v9;

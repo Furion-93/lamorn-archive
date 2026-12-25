@@ -153,8 +153,8 @@ u32 InitE4BB50(ObjE4BB50* self, u64 a1, u8* a2) {
         f32 t28 = __builtin_elementwise_fma(r8.f2, r9.f0, t27);
         At<f32>(frame, 0x4) = t26;
         At<f32>(frame, 0x8) = t28;
-        f32 t29 = -(r9.f0 * r8.f1);
-        f32 t30 = __builtin_elementwise_fma(r8.f0, r9.f1, t29);
+        [[gnu::nodebug]] f32 t29 = -(r9.f0 * r8.f1);
+        [[gnu::nodebug]] f32 t30 = __builtin_elementwise_fma(r8.f0, r9.f1, t29);
         At<f32>(frame, 0xC) = t30;
         Floats3f r10 = Fn_Normalized((frame + 0x4));
         At<f32>(frame, 0x28) = r10.f0;
@@ -164,8 +164,8 @@ u32 InitE4BB50(ObjE4BB50* self, u64 a1, u8* a2) {
         At<f32>(frame, 0x30) = r10.f2;
         f32 t33 = -(r8.f2 * r10.f0);
         f32 t34 = __builtin_elementwise_fma(r10.f2, r8.f0, t33);
-        f32 t35 = -(r8.f0 * r10.f1);
-        f32 t36 = __builtin_elementwise_fma(r10.f0, r8.f1, t35);
+        [[gnu::nodebug]] f32 t35 = -(r8.f0 * r10.f1);
+        [[gnu::nodebug]] f32 t36 = __builtin_elementwise_fma(r10.f0, r8.f1, t35);
         At<f32>(frame, 0x4) = t32;
         At<f32>(frame, 0x8) = t34;
         At<f32>(frame, 0xC) = t36;
@@ -198,7 +198,7 @@ u32 InitE4BB50(ObjE4BB50* self, u64 a1, u8* a2) {
         f32 t40 = v35 * r15.f0;
         At<f32>(frame, 0x4) = t40;
         At<f32>(frame, 0x8) = t39;
-        f32 t41 = r15.f2 * v37;
+        [[gnu::nodebug]] f32 t41 = r15.f2 * v37;
         At<f32>(frame, 0xC) = t41;
         Floats3f r16 = Fn_Normalized((frame + 0x4));
         At<f32>(frame, 0x4C) = r16.f0;

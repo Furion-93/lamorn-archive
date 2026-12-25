@@ -69,25 +69,15 @@ u64 Fn_7100567720(Obj567720* self, u8* a1) {
             At<u32>(frame, 0x48) = t2;
             u64 t8 = (u64)(t7 << 4);
             u64 l0 = v9;
-            u64 l1 = r1;
+            u8 (*l1)[0x30] = (u8 (*)[0x30])(r1);
             u64 l2 = v9;
-            u64 l3 = t8;
-            for (;;) {
-                u64 r2 = Fn_memcpy(l1, l2, 0x30);
-                u64 t9 = (u64)(l3 - 0x30ull);
-                if (l3 != 0x30ull) {
-                    u64 nl0 = r2;
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x30;
-                    u64 nl2 = (u64)(u64)(u8*)l2 + 0x30;
-                    u64 nl3 = t9;
-                    l0 = nl0;
-                    l1 = nl1;
-                    l2 = nl2;
-                    l3 = nl3;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e1)[0x30] = (u8 (*)[0x30])((u8*)l1 + (t8));
+            for (; l1 != e1; ++l1) {
+                u64 r2 = Fn_memcpy(((u64)l1), l2, 0x30);
+                u64 nl0 = r2;
+                u64 nl2 = (u64)(u64)(u8*)l2 + 0x30;
+                l0 = nl0;
+                l2 = nl2;
             }
             u64 v11 = self->mUnk08;
             u32 v12 = At<u32>(frame, 0x48);

@@ -85,7 +85,7 @@ u32 InitDF45A4(ObjDF45A4* self, u8* a1) {
                                 u32 t2 = (u32)((u32)l2 + 0x1u);  // warm
                                 f32 v20 = At<f32>(loc4, 0x4);  // warm
                                 f32 v21 = At<f32>(loc4, 0x8);  // warm
-                                f32 t3 = __builtin_elementwise_fma(r5, l1, v19);  // warm
+                                [[gnu::nodebug]] f32 t3 = __builtin_elementwise_fma(r5, l1, v19);  // warm
                                 f32 t4 = v21 + v21;  // warm
                                 f32 t5 = l1 * v20;  // warm
                                 u32 v22 = At<u32>(loc4, 0x0);  // warm

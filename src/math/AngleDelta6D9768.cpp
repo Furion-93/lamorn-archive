@@ -39,7 +39,8 @@ void ScaleAngles(AngleVec6D9768* v, f32 t);  // 0x71006D97D8
     f32 deg = v->y * 57.2957764f;
     if (deg > 180.0f)
         deg = -(360.0f - deg);
-    f32 a = Wrap2Pi6D9768(deg * t * 0.0174532924f);
+    f32 prod1 = deg * t;
+    f32 a = Wrap2Pi6D9768(prod1 * 0.0174532924f);
     f32 z = v->z;
     v->x = x;
     v->y = a;

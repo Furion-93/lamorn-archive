@@ -7,6 +7,7 @@
 // clears, copies, uniform updates, counters and fences take effect; draws and dispatches are counted
 // and skipped (the game's shaders are Maxwell GPU binaries).
 #include "Capture.h"
+#include "CopyThreads.h"
 #include "Hitch.h"
 #include "NvnExec.h"
 #include "ReadBack.h"
@@ -566,14 +567,92 @@ bool RenderAllowed(const GpuState& g) {
     return g.renderCondition == 0 ? a == b : a != b;
 }
 
-void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
+// Does a draw or dispatch in there use a program gl::Announce has not seen? Nearly always not, so this looks at nothing else
+bool NewPrograms(const uint8_t* p, int depth, const ProgramImpl** bound) {
+    if (!p || depth > 16) return false;
+    for (;;) {
+        Header h;
+        std::memcpy(&h, p, sizeof(h));
+        const uint8_t* payload = p + sizeof(h);
+        uint64_t t;
+        switch (h.op) {
+        case OpEnd: return false;
+        case OpJump:
+            std::memcpy(&t, payload, 8);
+            p = reinterpret_cast<const uint8_t*>((uintptr_t)t);
+            continue;
+        case OpCall:
+            std::memcpy(&t, payload, 8);
+            if (NewPrograms(reinterpret_cast<const uint8_t*>((uintptr_t)t), depth + 1, bound)) return true;
+            break;
+        case OpBindProgram: {
+            const NVNprogram* object;
+            std::memcpy(&object, payload, sizeof(object));
+            *bound = object ? HeapPtr<ProgramImpl>(object) : nullptr;
+            break;
+        }
+        case OpDrawRecorded:
+        case OpDrawIndirect:
+        case OpDispatch:
+        case OpDispatchIndirect:
+            if (*bound && (*bound)->announced != (*bound)->generation + 1) return true;
+            break;
+        default: break;
+        }
+        if (!h.size) return false;  // no command: Execute says so
+        p += h.size;
+    }
+}
+// Execute for a look ahead: only the state that decides how a program is compiled changes (in a copy), and draws are listed
+struct LookAhead {
+    std::vector<gl::ComingProgram> programs;
+    void Add(GpuState& g, const DrawCmd* d) {
+        if (!g.program || g.program->announced == g.program->generation + 1) return;
+        gl::ComingProgram c;
+        if (!gl::Coming(g, d, &c)) return;
+        for (auto& o : programs)
+            if (o.program == c.program && o.variant == c.variant && o.intTextures == c.intTextures && o.raster == c.raster) {
+                o.needed |= c.needed;
+                return;
+            }
+        programs.push_back(c);
+    }
+    bool Takes(uint32_t op, const uint8_t* payload, GpuState& g) {  // true: Execute goes on with it
+        switch (op) {
+        case OpEnd: case OpJump: case OpCall: case OpSetRenderTargets: case OpBindProgram: case OpBindVertexAttribs: case OpBindUniformBuffers:
+        case OpBindTextures: case OpBindSeparateTextures: case OpBindSeparateSamplers: case OpBindBlend: case OpBindColor: case OpBindPolygon:
+        case OpBindDepthStencil: case OpSetTexturePool: case OpSetSamplerPool: case OpSetDepthClamp: return true;
+        case OpDrawRecorded: {
+            DrawCmd d;
+            std::memcpy(&d, payload, sizeof(d));
+            Add(g, &d);
+            return false;
+        }
+        case OpDrawIndirect: {
+            DrawCmd d{};
+            d.count = 7;  // not known yet: like any mesh
+            Add(g, &d);
+            return false;
+        }
+        case OpDispatch:
+        case OpDispatchIndirect: Add(g, nullptr); return false;
+        default: return false;
+        }
+    }
+};
+
+void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookAhead* ahead = nullptr) {
     if (!p || depth > 16) return;
     for (;;) {
         Header h;
         std::memcpy(&h, p, sizeof(h));
         const uint8_t* payload = p + sizeof(h);
+        if (ahead && !ahead->Takes(h.op, payload, g)) {
+            p += h.size;
+            continue;
+        }
         (*commands)++;
-        if (gl::Tracing() && h.op < std::size(kOpNames)) gl::TraceCommand(kOpNames[h.op]);
+        if (!ahead && gl::Tracing() && h.op < std::size(kOpNames)) gl::TraceCommand(kOpNames[h.op]);
         switch (h.op) {
         case OpEnd:
             return;
@@ -586,7 +665,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
         case OpCall: {
             uint64_t t;
             std::memcpy(&t, payload, 8);
-            Execute(g, reinterpret_cast<const uint8_t*>((uintptr_t)t), depth + 1, commands);
+            Execute(g, reinterpret_cast<const uint8_t*>((uintptr_t)t), depth + 1, commands, ahead);
             break;
         }
         case OpSetRenderTargets:
@@ -620,6 +699,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
             }
             gl::FinishReads(reinterpret_cast<const void*>((uintptr_t)c.src), (size_t)c.size);
             gl::FinishReads(reinterpret_cast<const void*>((uintptr_t)c.dst), (size_t)c.size);
+            copies::Finish(reinterpret_cast<const void*>((uintptr_t)c.dst), (size_t)c.size);
             if (c.src && c.dst)
                 std::memmove(reinterpret_cast<void*>((uintptr_t)c.dst), reinterpret_cast<const void*>((uintptr_t)c.src),
                              (size_t)c.size);
@@ -650,8 +730,9 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
             }
             gl::FinishReads(reinterpret_cast<const void*>((uintptr_t)c.buffer), BufferBytes(c));
             if (tex) gl::FinishReads(tex, TextureOf(c.texture.texture)->storageSize);
+            copies::Finish();
             CopyBufferTexture(c, h.op == OpCopyBufferToTexture);
-            if (h.op == OpCopyBufferToTexture) GlCpuWrote(tex, tex ? TextureOf(c.texture.texture)->storageSize : 0);
+            if (h.op == OpCopyBufferToTexture) GlCpuWrote(tex, tex ? TextureOf(c.texture.texture)->storageSize : 0, "buffer to texture");
             if (gl::Tracing() && c.texture.texture && c.buffer) {
                 const TextureState* ts = TextureOf(c.texture.texture);
                 const float* f = reinterpret_cast<const float*>((uintptr_t)c.buffer);
@@ -682,8 +763,9 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
                              c.srcRegion.width, c.srcRegion.height, (void*)TextureOf(c.dst.texture)->data,
                              TextureOf(c.dst.texture)->desc.width, TextureOf(c.dst.texture)->desc.height,
                              TextureOf(c.dst.texture)->desc.format, c.dstRegion.xoffset, c.dstRegion.yoffset);
+            copies::Finish();
             CopyTextureTexture(c);
-            if (c.dst.texture) GlCpuWrote(TextureOf(c.dst.texture)->data);
+            if (c.dst.texture) GlCpuWrote(TextureOf(c.dst.texture)->data, 0, "texture copy on the CPU");
             gCopies++;
             break;
         }
@@ -692,6 +774,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
             std::memcpy(&c, payload, sizeof(c));
             uint32_t* dst = reinterpret_cast<uint32_t*>((uintptr_t)c.address);
             gl::FinishReads(dst, (size_t)c.size);
+            copies::Finish(dst, (size_t)c.size);
             for (uint64_t i = 0; dst && i < c.size / 4; i++) dst[i] = c.value;
             gClears++;
             break;
@@ -704,8 +787,9 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
             if (c.texture.texture && gl::Watched(TextureOf(c.texture.texture)))
                 gl::WatchLog("clear texture %p region %d,%d %dx%d", (void*)TextureOf(c.texture.texture)->data, c.region.xoffset,
                              c.region.yoffset, c.region.width, c.region.height);
+            copies::Finish();
             ClearTextureRegion(c);
-            if (c.texture.texture) GlCpuWrote(TextureOf(c.texture.texture)->data);
+            if (c.texture.texture) GlCpuWrote(TextureOf(c.texture.texture)->data, 0, "texture clear on the CPU");
             gClears++;
             break;
         }
@@ -713,12 +797,14 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
             UniformCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (c.buffer) gl::FinishReads(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, (size_t)c.size);
+            if (c.buffer) copies::Finish(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, (size_t)c.size);
             if (c.buffer) std::memcpy(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, payload + sizeof(c), (size_t)c.size);
             break;
         }
         case OpFenceSync: {
             uint64_t sync;
             std::memcpy(&sync, payload, 8);
+            copies::Finish();  // the game may write its memory again
             SignalSync(reinterpret_cast<SyncState*>((uintptr_t)sync));
             break;
         }
@@ -726,6 +812,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
             ReportCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (!c.address) break;
+            copies::Finish();  // as OpFenceSync
             // NVNcounterData {counter, timestamp}; 0 = TIMESTAMP, statistics from GL queries
             const uint64_t now = NowNs(), time[2] = {now, now};
             if (c.counter < 0) gl::Report(c.address, &c.value, 4);
@@ -986,6 +1073,19 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands) {
         }
         p += h.size;
     }
+}
+
+void AnnouncePrograms(const GpuState& g, int count, const uint64_t* handles) {
+    if (!gl::WantsPrograms()) return;
+    const ProgramImpl* bound = g.program;
+    bool any = false;
+    for (int i = 0; i < count && !any; i++) any = NewPrograms(reinterpret_cast<const uint8_t*>((uintptr_t)handles[i]), 0, &bound);
+    if (!any) return;
+    const auto copy = std::make_unique<GpuState>(g);
+    LookAhead ahead;
+    uint64_t commands = 0;
+    for (int i = 0; i < count; i++) Execute(*copy, reinterpret_cast<const uint8_t*>((uintptr_t)handles[i]), 0, &commands, &ahead);
+    gl::Announce(std::move(ahead.programs));
 }
 
 // ============================================================================ command buffer API
@@ -1519,6 +1619,8 @@ void nvnQueueSubmitCommands(NVNqueue* queue, int num, const NVNcommandHandle* ha
     if (capture::Active()) gl::FinishReads();
     if (capture::Active()) capture::OnSubmit(queue, *q->gpu, num, handles);
     gl::BeginSubmit();
+    static_assert(sizeof(*handles) == sizeof(uint64_t));
+    AnnouncePrograms(*q->gpu, num, reinterpret_cast<const uint64_t*>(handles));
     uint64_t commands = 0;
     for (int i = 0; i < num; i++) Execute(*q->gpu, reinterpret_cast<const uint8_t*>((uintptr_t)handles[i]), 0, &commands);
     gl::EndSubmit();
@@ -1873,6 +1975,7 @@ void EachQueue(const std::function<void(NVNqueue*, GpuState*)>& f) {
 
 void ReplaySubmit(GpuState& g, int count, const uint64_t* handles) {
     gl::BeginSubmit();
+    AnnouncePrograms(g, count, handles);
     uint64_t commands = 0;
     for (int i = 0; i < count; i++) Execute(g, reinterpret_cast<const uint8_t*>((uintptr_t)handles[i]), 0, &commands);
     gl::EndSubmit();

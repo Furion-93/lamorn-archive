@@ -429,7 +429,7 @@ u64 Get445730(Obj445730* self, u8* a1, u8* a2) {
                             f32 v61 = At<f32>(loc8, 0x44);
                             f32 t67 = -(v61 * v59);
                             f32 v62 = At<f32>(loc8, 0x48);
-                            f32 t68 = __builtin_elementwise_fma(v58, v62, t67);
+                            [[gnu::nodebug]] f32 t68 = __builtin_elementwise_fma(v58, v62, t67);
                             f32 t69 = -(v62 * v57);
                             f32 t70 = __builtin_elementwise_fma(v59, v60, t69);
                             f32 t71 = -(v60 * v58);

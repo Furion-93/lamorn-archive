@@ -226,7 +226,7 @@ Floats3f Get121D794(Obj121D794* self, f32 f0, f32 f1, f32 f2) {
                                     f32 t36 = (t35 >= 0.0f) ? 1.0f : t34;
                                     Floats3f r0 = Fn_acosf(t36);
                                     f32 v21 = G_71013BE4D4;
-                                    f32 t37 = r0.f0 * v21;
+                                    [[gnu::nodebug]] f32 t37 = r0.f0 * v21;
                                     f32 m14;
                                     f32 m13;
                                     if (!(t37 > 90.0f)) {

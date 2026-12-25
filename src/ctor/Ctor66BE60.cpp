@@ -96,7 +96,10 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
     }
     u32 v6 = At<u32>(a1, 0x38);
     u32 t2 = (u32)__builtin_bswap32(m6);
-    u32 t3 = (u32)((v6 != 0x0u) ? m6 : t2);
+    u32 t3 = (u32)(m6);
+    if (!((v6 != 0x0u))) {
+        t3 = (u32)(((u32)((u32)(m6) >> 24 | ((u32)(m6) >> 8 & 0xFF00) | ((u32)(m6) << 8 & 0xFF0000) | (u32)(m6) << 24)));  // cold
+    }
     u64 t4 = (u64)(s32)t3;
     Floats4f r5 = Fn_Init66D044(r3, t4);
     u64 xj5_1 = JUNK_X(1);
@@ -205,7 +208,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v26 = At<u32>(a1, 0x38);
             u32 m28;
             if (v26 == 0) {
-                u32 t18 = (u32)__builtin_bswap32(m26);  // cold
+                u32 t18 = (u32)((u32)(m26) >> 24 | ((u32)(m26) >> 8 & 0xFF00) | ((u32)(m26) << 8 & 0xFF0000) | (u32)(m26) << 24);  // cold
                 m28 = t18;  // cold
             } else {
                 m28 = m26;
@@ -244,7 +247,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v33 = At<u32>(a1, 0x38);
             u32 m39;
             if (v33 == 0) {
-                u32 t21 = (u32)__builtin_bswap32(m37);  // cold
+                u32 t21 = (u32)((u32)(m37) >> 24 | ((u32)(m37) >> 8 & 0xFF00) | ((u32)(m37) << 8 & 0xFF0000) | (u32)(m37) << 24);  // cold
                 m39 = t21;  // cold
             } else {
                 m39 = m37;
@@ -283,7 +286,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v40 = At<u32>(a1, 0x38);
             u32 m50;
             if (v40 == 0) {
-                u32 t24 = (u32)__builtin_bswap32(m48);  // cold
+                u32 t24 = (u32)((u32)(m48) >> 24 | ((u32)(m48) >> 8 & 0xFF00) | ((u32)(m48) << 8 & 0xFF0000) | (u32)(m48) << 24);  // cold
                 m50 = t24;  // cold
             } else {
                 m50 = m48;
@@ -324,7 +327,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v47 = At<u32>(a1, 0x38);
             u32 m61;
             if (v47 == 0) {
-                u32 t27 = (u32)__builtin_bswap32(m59);  // cold
+                u32 t27 = (u32)((u32)(m59) >> 24 | ((u32)(m59) >> 8 & 0xFF00) | ((u32)(m59) << 8 & 0xFF0000) | (u32)(m59) << 24);  // cold
                 m61 = t27;  // cold
             } else {
                 m61 = m59;
@@ -493,7 +496,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v78 = At<u32>(a1, 0x38);
             u32 m112;
             if (v78 == 0) {
-                u32 t42 = (u32)__builtin_bswap32(m110);  // cold
+                u32 t42 = (u32)((u32)(m110) >> 24 | ((u32)(m110) >> 8 & 0xFF00) | ((u32)(m110) << 8 & 0xFF0000) | (u32)(m110) << 24);  // cold
                 m112 = t42;  // cold
             } else {
                 m112 = m110;
@@ -532,7 +535,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v85 = At<u32>(a1, 0x38);
             u32 m123;
             if (v85 == 0) {
-                u32 t45 = (u32)__builtin_bswap32(m121);  // cold
+                u32 t45 = (u32)((u32)(m121) >> 24 | ((u32)(m121) >> 8 & 0xFF00) | ((u32)(m121) << 8 & 0xFF0000) | (u32)(m121) << 24);  // cold
                 m123 = t45;  // cold
             } else {
                 m123 = m121;
@@ -752,7 +755,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
             u32 v118 = At<u32>(a1, 0x38);
             u32 m215;
             if (v118 == 0) {
-                u32 t78 = (u32)__builtin_bswap32(m212);  // cold
+                u32 t78 = (u32)((u32)(m212) >> 24 | ((u32)(m212) >> 8 & 0xFF00) | ((u32)(m212) << 8 & 0xFF0000) | (u32)(m212) << 24);  // cold
                 m215 = t78;  // cold
             } else {
                 m215 = m212;
@@ -897,7 +900,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v141 = At<u32>(a1, 0x38);
                     u32 m238;
                     if (v141 == 0) {
-                        u32 t91 = (u32)__builtin_bswap32(m235);  // cold
+                        u32 t91 = (u32)((u32)(m235) >> 24 | ((u32)(m235) >> 8 & 0xFF00) | ((u32)(m235) << 8 & 0xFF0000) | (u32)(m235) << 24);  // cold
                         m238 = t91;  // cold
                     } else {
                         m238 = m235;
@@ -985,7 +988,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v156 = At<u32>(a1, 0x38);
                     u32 m268;
                     if (v156 == 0) {
-                        u32 t96 = (u32)__builtin_bswap32(m266);  // cold
+                        u32 t96 = (u32)((u32)(m266) >> 24 | ((u32)(m266) >> 8 & 0xFF00) | ((u32)(m266) << 8 & 0xFF0000) | (u32)(m266) << 24);  // cold
                         m268 = t96;  // cold
                     } else {
                         m268 = m266;
@@ -1032,7 +1035,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v165 = At<u32>(a1, 0x38);
                     u32 m283;
                     if (v165 == 0) {
-                        u32 t98 = (u32)__builtin_bswap32(m281);  // cold
+                        u32 t98 = (u32)((u32)(m281) >> 24 | ((u32)(m281) >> 8 & 0xFF00) | ((u32)(m281) << 8 & 0xFF0000) | (u32)(m281) << 24);  // cold
                         m283 = t98;  // cold
                     } else {
                         m283 = m281;
@@ -1083,7 +1086,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v174 = At<u32>(a1, 0x38);
                     u32 m298;
                     if (v174 == 0) {
-                        u32 t102 = (u32)__builtin_bswap32(m296);  // cold
+                        u32 t102 = (u32)((u32)(m296) >> 24 | ((u32)(m296) >> 8 & 0xFF00) | ((u32)(m296) << 8 & 0xFF0000) | (u32)(m296) << 24);  // cold
                         m298 = t102;  // cold
                     } else {
                         m298 = m296;
@@ -1129,7 +1132,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v182 = At<u32>(a1, 0x38);
                     u32 m312;
                     if (v182 == 0) {
-                        u32 t105 = (u32)__builtin_bswap32(m310);  // cold
+                        u32 t105 = (u32)((u32)(m310) >> 24 | ((u32)(m310) >> 8 & 0xFF00) | ((u32)(m310) << 8 & 0xFF0000) | (u32)(m310) << 24);  // cold
                         m312 = t105;  // cold
                     } else {
                         m312 = m310;
@@ -1213,7 +1216,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v198 = At<u32>(a1, 0x38);
                     u32 m329;
                     if (v198 == 0) {
-                        u32 t109 = (u32)__builtin_bswap32(m327);  // cold
+                        u32 t109 = (u32)((u32)(m327) >> 24 | ((u32)(m327) >> 8 & 0xFF00) | ((u32)(m327) << 8 & 0xFF0000) | (u32)(m327) << 24);  // cold
                         m329 = t109;  // cold
                     } else {
                         m329 = m327;
@@ -1256,7 +1259,7 @@ Ret66BE60 Init66BE60(Obj66BE60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                     u32 v205 = At<u32>(a1, 0x38);
                     u32 m338;
                     if (v205 == 0) {
-                        u32 t112 = (u32)__builtin_bswap32(m336);  // cold
+                        u32 t112 = (u32)((u32)(m336) >> 24 | ((u32)(m336) >> 8 & 0xFF00) | ((u32)(m336) << 8 & 0xFF0000) | (u32)(m336) << 24);  // cold
                         m338 = t112;  // cold
                     } else {
                         m338 = m336;

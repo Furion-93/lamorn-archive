@@ -99,7 +99,7 @@ f32 Fn_71011172E0(Obj11172E0* self, u64 a1, u8* a2, u8* a3) {
                 f32 t18 = __builtin_elementwise_fma(v22, v25, t17);
                 f32 t19 = v23 * t18;
                 f32 t20 = v24 * t18;
-                f32 t21 = v25 * t18;
+                [[gnu::nodebug]] f32 t21 = v25 * t18;
                 f32 t22 = v20 - t19;
                 f32 t23 = v21 - t20;
                 At<f32>(locC, 0x0) = t22;

@@ -39,6 +39,9 @@ void main() {
     glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
     port::Rect at{to.x + (to.w - p->width) / 2, to.y + to.h - to.h * 15 / 100 - p->height, p->width, p->height};  // below the energy bar
     // the game writes its hints below the energy bar, subtitles and scans at the bottom in the middle, "saving" at the lower left
+    if (p->middle) at.y = to.y + (to.h - p->height) / 2;
+    if (p->left) at.x = to.x + to.w / 40, at.y = to.y + (to.h - p->height) / 2;
+    if (p->low) at.y = to.y + to.h / 40;
     if (p->corner) at.x = to.x + to.w - p->width - to.w / 60, at.y = to.y + to.h / 40;
     PassDraw(program, texture, at);
     glf.Disable(GL_BLEND);

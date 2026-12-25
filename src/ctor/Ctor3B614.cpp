@@ -75,11 +75,11 @@ u64 Fn_710003B614(Obj3B614* self, u64 a1, u8* a2, u8* a3, u8* a4) {
             u64 v8 = At<u64>(loc0, 0x0);
             u64 v9 = At<u64>(loc0, 0x8);
             v4f t10 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v7, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v8), vcreate_u64(v9))), 0);
-            v4f t11 = vcombine_f32(vget_low_f32(vrecpeq_f32(t10)), vdup_n_f32(0));
-            v4f t12 = vcombine_f32(vget_low_f32(vrecpsq_f32(t11, t10)), vdup_n_f32(0));
-            v4f t13 = vcombine_f32(vget_low_f32(vmulq_f32(t11, t12)), vdup_n_f32(0));
-            v4f t14 = vcombine_f32(vget_low_f32(vrecpsq_f32(t13, t10)), vdup_n_f32(0));
-            v4f t15 = vcombine_f32(vget_low_f32(vmulq_f32(t13, t14)), vdup_n_f32(0));
+            v4f t11 = vcombine_f32(vrecpe_f32(vget_low_f32(t10)), vdup_n_f32(0));
+            v4f t12 = vcombine_f32(vrecps_f32(vget_low_f32(t11), vget_low_f32(t10)), vdup_n_f32(0));
+            v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t12)), vdup_n_f32(0));
+            v4f t14 = vcombine_f32(vrecps_f32(vget_low_f32(t13), vget_low_f32(t10)), vdup_n_f32(0));
+            v4f t15 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t14)), vdup_n_f32(0));
             f32 t16 = t9 * vgetq_lane_f32(t15, 0);
             Floats4f r0 = Fn_CurveVec4_Evaluate(m1, t16);
             At<f32>(loc0, 0x10) = r0.f1;

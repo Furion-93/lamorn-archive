@@ -1492,31 +1492,21 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
                                     f32 l22 = l17;
                                     f32 l23 = l18;
                                     f32 l24 = l19;
-                                    u64 l25 = v217;
-                                    u64 l26 = t194;
-                                    for (;;) {
+                                    u64* l25 = (u64*)(v217);
+                                    u64* e25 = l25 + v216;
+                                    for (; l25 != e25; ++l25) {
                                         u64 v218 = At<u64>(frame, 0x8);
                                         u64 v219 = At<u64>((void*)l25, 0x0);
                                         u64 v220 = At<u64>((void*)v218, 0x10);
                                         Floats4f r35 = ((Floats4f (*)(void*, void*, u64, f32, f32, f32))v220)((frame + 0x8), a1, v219, l21, l22, l23);
-                                        u64 t195 = (u64)(l26 - 0x8ull);
-                                        if (l26 != 0x8ull) {
-                                            f32 nl21 = r35.f0;
-                                            f32 nl22 = r35.f1;
-                                            f32 nl23 = r35.f2;
-                                            f32 nl24 = r35.f3;
-                                            u64 nl25 = (u64)((u64)l25 + 0x8);
-                                            u64 nl26 = t195;
-                                            l21 = nl21;
-                                            l22 = nl22;
-                                            l23 = nl23;
-                                            l24 = nl24;
-                                            l25 = nl25;
-                                            l26 = nl26;
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
+                                        f32 nl21 = r35.f0;
+                                        f32 nl22 = r35.f1;
+                                        f32 nl23 = r35.f2;
+                                        f32 nl24 = r35.f3;
+                                        l21 = nl21;
+                                        l22 = nl22;
+                                        l23 = nl23;
+                                        l24 = nl24;
                                     }
                                 }
                             }
@@ -1579,29 +1569,19 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
                                     f32 l31 = l27;
                                     f32 l32 = l28;
                                     f32 l33 = l29;
-                                    u64 l34 = v234;
-                                    u64 l35 = t203;
-                                    for (;;) {
+                                    u64* l34 = (u64*)(v234);
+                                    u64* e34 = l34 + v233;
+                                    for (; l34 != e34; ++l34) {
                                         u64 v235 = At<u64>(frame, 0x8);
                                         u64 v236 = At<u64>((void*)l34, 0x0);
                                         u64 v237 = At<u64>((void*)v235, 0x10);
                                         Floats3f r36 = ((Floats3f (*)(void*, void*, u64, f32, f32, f32))v237)((frame + 0x8), m542, v236, l31, l32, l33);
-                                        u64 t204 = (u64)(l35 - 0x8ull);
-                                        if (l35 != 0x8ull) {
-                                            f32 nl31 = r36.f0;
-                                            f32 nl32 = r36.f1;
-                                            f32 nl33 = r36.f2;
-                                            u64 nl34 = (u64)((u64)l34 + 0x8);
-                                            u64 nl35 = t204;
-                                            l31 = nl31;
-                                            l32 = nl32;
-                                            l33 = nl33;
-                                            l34 = nl34;
-                                            l35 = nl35;
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
+                                        f32 nl31 = r36.f0;
+                                        f32 nl32 = r36.f1;
+                                        f32 nl33 = r36.f2;
+                                        l31 = nl31;
+                                        l32 = nl32;
+                                        l33 = nl33;
                                     }
                                 }
                             }

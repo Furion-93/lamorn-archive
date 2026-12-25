@@ -100,7 +100,7 @@ u32 Fn_71012C730C(Obj12C730C* self, u8* a1) {
                             f32 t2 = v10 * v10;
                             f32 v12 = At<f32>((void*)r10, 0x18);
                             u64 t3 = (u64)((u64)((u64)v5 + 0x18) + (u64)(s64)(s32)(u32)v11 * (u64)(s64)(s32)0x58u);
-                            f32 t4 = __builtin_elementwise_fma(v9, v9, t2);
+                            [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(v9, v9, t2);
                             u64 t5 = (u64)(t3 - 0x50ull);
                             f32 t6 = __builtin_elementwise_fma(v12, v12, t4);
                             Floats3f r11 = Fn_LocalPoint2BAD3C_WorldPoint(t5);
@@ -112,7 +112,7 @@ u32 Fn_71012C730C(Obj12C730C* self, u8* a1) {
                             f32 t7 = r11.f1 - v15;
                             f32 t8 = r11.f0 - v14;
                             f32 t9 = r11.f2 - v16;
-                            f32 t10 = t7 * t7;
+                            [[gnu::nodebug]] f32 t10 = t7 * t7;
                             f32 t11 = __builtin_elementwise_fma(t8, t8, t10);
                             f32 t12 = __builtin_elementwise_fma(t9, t9, t11);
                             u32 m0;

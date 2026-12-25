@@ -164,17 +164,7 @@ u64 InitBEC864(ObjBEC864* self, u64 a1) {
     f32 r7 = Fn_memcpy((frame + 0xC), v27, 0x30);
     At<u64>(frame, 0x40) = 0x0;
     At<void*>(frame, 0x48) = G_7101825338;
-    for (;;) {
-        u32 t17 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t18 = (u32)(t17 + 0x1u);
-        u32 t19 = t17;
-        u32 t20 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t19, t18, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t20 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v28 = self->mUnk10;
     u64 v29 = (u64)(s32)At<u32>((void*)v28, 0x30);
     if (!((u32)v29 == 0)) {

@@ -144,7 +144,7 @@ u32 InitDE0ADC(ObjDE0ADC* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2) 
                     u64 v23 = self->mUnk20;
                     f32 v24 = At<f32>((void*)l3, 0x0);
                     u64 t22 = (u64)&((f32*)(v23))[(u64)(s32)(u32)l1];
-                    f32 t23 = t21 * v24;
+                    [[gnu::nodebug]] f32 t23 = t21 * v24;
                     f32 v25 = At<f32>((void*)t22, 0x0);
                     f32 v26 = At<f32>((void*)t22, 0x4);
                     f32 t24 = v26 - v25;
@@ -187,7 +187,7 @@ u32 InitDE0ADC(ObjDE0ADC* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2) 
                     u64 v32 = self->mUnk20;
                     f32 v33 = At<f32>((void*)t29, 0x0);
                     u64 t31 = (u64)&((f32*)(v32))[(u64)(s32)t27];
-                    f32 t32 = t30 * v33;
+                    [[gnu::nodebug]] f32 t32 = t30 * v33;
                     f32 v34 = At<f32>((void*)t31, 0x0);
                     f32 v35 = At<f32>((void*)t31, 0x4);
                     f32 t33 = v35 - v34;
@@ -213,7 +213,7 @@ u32 InitDE0ADC(ObjDE0ADC* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2) 
                 u64 v40 = self->mUnk20;
                 f32 v41 = At<f32>((void*)t26, 0x0);
                 u64 t37 = (u64)&((f32*)(v40))[(u64)(s32)v9];
-                f32 t38 = t36 * v41;
+                [[gnu::nodebug]] f32 t38 = t36 * v41;
                 f32 v42 = At<f32>((void*)t37, 0x0);
                 f32 v43 = At<f32>((void*)t37, 0x4);
                 f32 t39 = v43 - v42;

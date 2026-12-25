@@ -212,7 +212,7 @@ u64 Fn_71005DB760(Obj5DB760* self, u8* a1, u64 a2, f32 f0) {
                                                                                         } else {
                                                                                             f32 v32 = self->mUnk1B4;
                                                                                             f32 v33 = self->mUnk1B8;
-                                                                                            f32 t20 = v33 * v33;
+                                                                                            [[gnu::nodebug]] f32 t20 = v33 * v33;
                                                                                             f32 t21 = __builtin_elementwise_fma(v32, v32, t20);
                                                                                             f32 v34 = At<f32>(G_71013BE600, 0);
                                                                                             u32 m20;

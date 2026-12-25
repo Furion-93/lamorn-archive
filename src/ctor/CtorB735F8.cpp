@@ -180,17 +180,7 @@ void Fn_7100B735F8(ObjB735F8* self, u8* a1) {
             } else {
                 u64 v35 = At<u64>((void*)r24, 0x168);
                 u64 v36 = At<u64>((void*)r24, 0x170);
-                for (;;) {
-                    u32 t4 = __atomic_load_n((u32*)((u8*)v36 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t5 = (u32)(t4 + 0x1u);
-                    u32 t6 = t4;
-                    u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v36 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t7 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v36 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 m21;
                 u32 m22;
                 if (v35 == 0) {

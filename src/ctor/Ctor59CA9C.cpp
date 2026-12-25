@@ -70,7 +70,9 @@ Ret59CA9C Init59CA9C(Obj59CA9C* self, u64 a1, u8* a2, u64 a3) {
                         u64 m1;
                         if (((t3 >> 0) & 1) == 0) {
                             u64 r2 = Fn_IsStateActionActive(self, a1);
-                            u32 t5 = (u32)(((u32)((u32)r2 & 0x1u) != 0) ? 0xAu : 0x4u);
+                            u32 t5 = (u32)(0xAu);
+                            if (!(((u32)((u32)r2 & 0x1u) != 0)))  // cold
+                                t5 = (u32)(0x4u);  // cold
                             m3 = t5;
                             m1 = r2;
                         } else {

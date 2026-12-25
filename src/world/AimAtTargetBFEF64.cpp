@@ -99,7 +99,8 @@ void AimerBFEF64::Update(EntityWorld* world) {  // hot
         n = SafeNormalized(&d);  // cold
     }
     f32 sign = m == 2 ? 1.0f : -1.0f;  // cold
-    Dir2 fwd = {sign * t->mFwdX, sign * t->mFwdZ};  // cold
+    f32 prod1 = sign * t->mFwdZ;  // cold
+    Dir2 fwd = {sign * t->mFwdX, prod1};  // cold
     if (!(__atomic_load_n((u8*)&g_71018F0BF0, __ATOMIC_ACQUIRE) & 1)) {  // cold
         if (__cxa_guard_acquire(&g_71018F0BF0)) {  // cold
             g_71018F0BE8 = QuarterBFEF64(3.14159265f);  // cold

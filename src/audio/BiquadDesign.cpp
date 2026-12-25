@@ -176,7 +176,8 @@ static inline f32 ShelfGain(f32 db) {
         f32 s = k * FastSqrt(g + g);
         f32 k2 = k * k;
         f32 r = k * 1.4142135f;
-        f32 b0, b1, b2, a0, a1, a2;
+        f32 b1, b2, a1, a2;
+        [[gnu::nodebug]] f32 b0, a0;
         if (db >= 0.0f) {
             b0 = g + s + k2;
             b1 = 2.0f * (k2 - g);

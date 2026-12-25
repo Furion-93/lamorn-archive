@@ -98,17 +98,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
                             At<u64>((void*)l2, 0x8) = v8;
                             At<u64>((void*)l1, 0x0) = 0x0;
                             At<u64>((void*)l1, 0x8) = v6;
-                            for (;;) {
-                                u32 t8 = __atomic_load_n((u32*)((u8*)v6 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t9 = (u32)(t8 + 0x1u);
-                                u32 t10 = t8;
-                                u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v6 + 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t11 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v6 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             if ((u64)((u64)l1 + 0x10) != t7) {
                                 u64 nl1 = (u64)((u64)l1 + 0x10);
                                 u64 nl2 = (u64)((u64)l2 + 0x10);
@@ -285,17 +275,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
                         At<u64>((void*)t27, 0x8) = v33;
                         At<u64>((void*)m32, 0x0) = 0x0;
                         At<u64>((void*)m32, 0x8) = m30;
-                        for (;;) {
-                            u32 t28 = __atomic_load_n((u32*)((u8*)m30 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t29 = (u32)(t28 + 0x1u);
-                            u32 t30 = t28;
-                            u32 t31 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m30 + 0x8), &t30, t29, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t31 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)m30 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         if ((u64)((u64)m32 + 0x10) != m33) {
                             u64 nl6 = m28;
                             u64 nl7 = m29;
@@ -366,17 +346,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
                         At<u64>((void*)l12, 0x8) = v42;
                         At<u64>((void*)l11, 0x0) = 0x0;
                         At<u64>((void*)l11, 0x8) = v40;
-                        for (;;) {
-                            u32 t34 = __atomic_load_n((u32*)((u8*)v40 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t35 = (u32)(t34 + 0x1u);
-                            u32 t36 = t34;
-                            u32 t37 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v40 + 0x8), &t36, t35, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t37 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v40 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         if ((u64)((u64)l11 + 0x10) != t33) {
                             u64 nl11 = (u64)((u64)l11 + 0x10);
                             u64 nl12 = (u64)((u64)l12 + 0x10);
@@ -532,17 +502,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
                         At<u64>((void*)l16, 0x8) = v66;
                         At<u64>((void*)l17, 0x0) = 0x0;
                         At<u64>((void*)l17, 0x8) = v64;
-                        for (;;) {
-                            u32 t52 = __atomic_load_n((u32*)((u8*)v64 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t53 = (u32)(t52 + 0x1u);
-                            u32 t54 = t52;
-                            u32 t55 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v64 + 0x8), &t54, t53, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t55 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v64 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         if ((u64)((u64)l17 + 0x10) != t51) {
                             u64 nl16 = (u64)((u64)l16 + 0x10);
                             u64 nl17 = (u64)((u64)l17 + 0x10);
@@ -689,17 +649,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
                     At<u64>((void*)t71, 0x8) = v87;
                     At<u64>((void*)l22, 0x0) = 0x0;
                     At<u64>((void*)l22, 0x8) = m111;
-                    for (;;) {
-                        u32 t72 = __atomic_load_n((u32*)((u8*)m111 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t73 = (u32)(t72 + 0x1u);
-                        u32 t74 = t72;
-                        u32 t75 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m111 + 0x8), &t74, t73, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t75 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)m111 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     if ((u64)((u64)l22 + 0x10) != t66) {
                         u64 nl21 = m110;
                         u64 nl22 = (u64)((u64)l22 + 0x10);
@@ -732,17 +682,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
             At<u64>((void*)t76, 0x8) = v91;
             u64 v92 = At<u64>(a2, 0x40);
             At<u64>((void*)t76, 0x10) = v92;
-            for (;;) {
-                u32 t77 = __atomic_load_n((u32*)((u8*)v92 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t78 = (u32)(t77 + 0x1u);
-                u32 t79 = t77;
-                u32 t80 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v92 + 0x8), &t79, t78, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t80 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v92 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u32 v93 = At<u32>((void*)m88, 0x8);
             u32 t81 = (u32)(v93 + 0x1u);
             At<u32>((void*)m88, 0x8) = t81;
@@ -772,17 +712,7 @@ void InitBEBE80(ObjBEBE80* self, u64 a1, u8* a2) {
         At<u64>((void*)t86, 0x0) = v98;
         u64 v99 = At<u64>(a2, 0x40);
         At<u64>((void*)t86, 0x8) = v99;
-        for (;;) {
-            u32 t87 = __atomic_load_n((u32*)((u8*)v99 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t88 = (u32)(t87 + 0x1u);
-            u32 t89 = t87;
-            u32 t90 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v99 + 0x8), &t89, t88, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t90 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v99 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v100 = At<u64>((void*)m88, 0x28);
         At<u64>((void*)m88, 0x30) = v100;
     }

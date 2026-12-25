@@ -210,7 +210,7 @@ u64 InitCBFA28(ObjCBFA28* self, u8* a1, u64 a2, f32 f0) {
                                                     }
                                                     m17 = m16;
                                                 } else {
-                                                    f32 t25 = r5.f0 * r5.f0;
+                                                    [[gnu::nodebug]] f32 t25 = r5.f0 * r5.f0;
                                                     f32 t26 = __builtin_elementwise_fma(r5.f1, r5.f1, t25);
                                                     m17 = t26;
                                                 }
@@ -225,13 +225,13 @@ u64 InitCBFA28(ObjCBFA28* self, u8* a1, u64 a2, f32 f0) {
                                                 f64 v29 = G_71013BF2E0;
                                                 v4f t29 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t27, vdupq_n_f32(0), 0), 0), t28, 0);
                                                 v4f t30 = vcombine_f32(vget_low_f32(vmaxq_f32(t29, vreinterpretq_f32_f64(vsetq_lane_f64(v29, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                v4f t31 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t30)), vdup_n_f32(0));
-                                                v4f t32 = vcombine_f32(vget_low_f32(vmulq_f32(t31, t31)), vdup_n_f32(0));
-                                                v4f t33 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t30, t32)), vdup_n_f32(0));
-                                                v4f t34 = vcombine_f32(vget_low_f32(vmulq_f32(t31, t33)), vdup_n_f32(0));
-                                                v4f t35 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t34)), vdup_n_f32(0));
-                                                v4f t36 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t30, t35)), vdup_n_f32(0));
-                                                v4f t37 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t36)), vdup_n_f32(0));
+                                                v4f t31 = vcombine_f32(vrsqrte_f32(vget_low_f32(t30)), vdup_n_f32(0));
+                                                v4f t32 = vcombine_f32(vmul_f32(vget_low_f32(t31), vget_low_f32(t31)), vdup_n_f32(0));
+                                                v4f t33 = vcombine_f32(vrsqrts_f32(vget_low_f32(t30), vget_low_f32(t32)), vdup_n_f32(0));
+                                                v4f t34 = vcombine_f32(vmul_f32(vget_low_f32(t31), vget_low_f32(t33)), vdup_n_f32(0));
+                                                v4f t35 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t34)), vdup_n_f32(0));
+                                                v4f t36 = vcombine_f32(vrsqrts_f32(vget_low_f32(t30), vget_low_f32(t35)), vdup_n_f32(0));
+                                                v4f t37 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t36)), vdup_n_f32(0));
                                                 f32 t38 = t27 * vgetq_lane_f32(t37, 0);
                                                 m20 = t38;
                                             }
@@ -256,7 +256,7 @@ u64 InitCBFA28(ObjCBFA28* self, u8* a1, u64 a2, f32 f0) {
                                                 u64 v36 = At<u64>((void*)v32, 0x38);
                                                 f32 v37 = At<f32>((void*)v36, 0x10);
                                                 f32 v38 = At<f32>((void*)v36, 0x0);
-                                                f32 t43 = v34 * v37;
+                                                [[gnu::nodebug]] f32 t43 = v34 * v37;
                                                 f32 v39 = At<f32>((void*)v36, 0x20);
                                                 f32 t44 = __builtin_elementwise_fma(v38, v33, t43);
                                                 f32 t45 = __builtin_elementwise_fma(v39, v35, t44);
@@ -265,7 +265,7 @@ u64 InitCBFA28(ObjCBFA28* self, u8* a1, u64 a2, f32 f0) {
                                                 f32 t46 = t45 / v40;
                                                 f32 v42 = At<f32>((void*)v30, 0xC8);
                                                 f32 t47 = v42 * v41;
-                                                f32 t48 = t46 * t47;
+                                                [[gnu::nodebug]] f32 t48 = t46 * t47;
                                                 f32 t49 = -(v42 * v41);
                                                 f32 t50 = t48 / v31;
                                                 f32 t51 = t49 - t50;

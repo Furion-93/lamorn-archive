@@ -71,7 +71,7 @@ f32 Get1ED7A4(Obj1ED7A4* self, u32 a1, f32 f0) {
                     }
                     f32 t2 = m2 * m3;
                     f32 v10 = self->mUnk90;
-                    f32 t3 = v1 * t2;
+                    [[gnu::nodebug]] f32 t3 = v1 * t2;
                     f32 t4 = (v10 > 0.0f) ? v10 : t3;
                     f32 t5 = t4 - t1;
                     f32 t6 = (t5 >= 0.0f) ? t4 : t1;

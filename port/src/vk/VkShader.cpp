@@ -558,7 +558,7 @@ void RunLinks() {
 static void StartThreads() {  // gQueueMutex held
     if (!gThreads.empty()) return;
     // in a new room hundreds of links wait, and effects and objects are missing until theirs are done
-    const int n = std::clamp((int)std::thread::hardware_concurrency() * 3 / 4, 1, 12);
+    const int n = gDev.slowCompile ? 12 : std::clamp((int)std::thread::hardware_concurrency() * 3 / 4, 1, 12);  // those only sleep
     std::atexit(StopLinks);  // for programs that end without Stop
     for (int i = 0; i < n; i++) gThreads.emplace_back(RunLinks);
 }
@@ -586,6 +586,12 @@ static void Enqueue(std::deque<std::function<void()>>& queue, std::function<void
 }
 void StartWork(std::function<void()> work) { Enqueue(gWork, std::move(work)); }
 void StartLater(std::function<void()> work) { Enqueue(gLater, std::move(work)); }
+
+std::string WorkOpen() {
+    std::lock_guard<std::mutex> lock(gQueueMutex);
+    return std::to_string(gWork.size()) + "+" + std::to_string(gLinkQueue[2].size() + gLinkQueue[1].size() + gLinkQueue[0].size()) + "+" +
+           std::to_string(gLater.size());
+}
 
 void StopLinks() {
     {

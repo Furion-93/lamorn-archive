@@ -91,7 +91,8 @@ Floats3f Init12B2D24(Obj12B2D24* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                 f32 r1 = Fn_Vec3Length((loc24 + 0x0));
                 f32 v14 = self->mUnk24;
                 f32 r2 = Fn_Spring12B2EA4_Frequency(a1, r1);
-                u64 t21 = (u64)((v14 < r2) ? (u64)(u64)((u8*)v13 + 0xB0) : (u64)(u64)((u8*)v13 + 0xAC));
+                u64 rt0 = v13 + 0xB0;
+                u64 t21 = (u64)((v14 < r2) ? rt0 : (u64)(u64)((u8*)v13 + 0xAC));
                 m1 = t21;
             }
             m3 = m1;

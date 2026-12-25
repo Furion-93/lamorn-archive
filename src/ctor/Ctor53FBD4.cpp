@@ -89,7 +89,7 @@ Pair2 Fn_710053FBD4(Obj53FBD4* self) {
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -160,7 +160,7 @@ Pair2 Fn_710053FBD4(Obj53FBD4* self) {
                 }
                 u32 m18;
                 if (m17 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(m16);  // cold
+                    u32 t8 = (u32)((u32)(m16) >> 24 | ((u32)(m16) >> 8 & 0xFF00) | ((u32)(m16) << 8 & 0xFF0000) | (u32)(m16) << 24);  // cold
                     m18 = t8;  // cold
                 } else {
                     m18 = m16;
@@ -230,7 +230,7 @@ Pair2 Fn_710053FBD4(Obj53FBD4* self) {
                     }
                     u32 m28;
                     if (m27 == 0) {
-                        u32 t17 = (u32)__builtin_bswap32(m26);  // cold
+                        u32 t17 = (u32)((u32)(m26) >> 24 | ((u32)(m26) >> 8 & 0xFF00) | ((u32)(m26) << 8 & 0xFF0000) | (u32)(m26) << 24);  // cold
                         m28 = t17;  // cold
                     } else {
                         m28 = m26;
@@ -300,7 +300,7 @@ Pair2 Fn_710053FBD4(Obj53FBD4* self) {
                         }
                         u32 m38;
                         if (m37 == 0) {
-                            u32 t26 = (u32)__builtin_bswap32(m36);  // cold
+                            u32 t26 = (u32)((u32)(m36) >> 24 | ((u32)(m36) >> 8 & 0xFF00) | ((u32)(m36) << 8 & 0xFF0000) | (u32)(m36) << 24);  // cold
                             m38 = t26;  // cold
                         } else {
                             m38 = m36;

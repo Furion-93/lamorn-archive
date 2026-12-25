@@ -128,17 +128,7 @@ void Fn_7100E8ED04(ObjE8ED04* self, u8* a1, u8* a2, u64 a3, u8* a4) {
                     u64 v12 = At<u64>((void*)r3, 0x90);
                     u64 v13 = At<u64>((void*)r3, 0x98);
                     At<u64>(loc0, 0x18) = v13;
-                    for (;;) {
-                        u32 t2 = __atomic_load_n((u32*)((u8*)v13 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t3 = (u32)(t2 + 0x1u);
-                        u32 t4 = t2;
-                        u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v13 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t5 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v13 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 m32;
                     f32 m30;
                     f32 m31;
@@ -216,7 +206,7 @@ void Fn_7100E8ED04(ObjE8ED04* self, u8* a1, u8* a2, u64 a3, u8* a4) {
                                     f32 t13 = r9.f1 - v31;
                                     f32 t14 = r9.f0 - v30;
                                     f32 t15 = r9.f2 - v32;
-                                    f32 t16 = t13 * t13;
+                                    [[gnu::nodebug]] f32 t16 = t13 * t13;
                                     f32 t17 = __builtin_elementwise_fma(t14, t14, t16);
                                     f32 t18 = __builtin_elementwise_fma(t15, t15, t17);
                                     f32 v33 = self->mUnk00;

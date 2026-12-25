@@ -55,7 +55,7 @@ u32 InitBF2858(ObjBF2858* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) 
                 f32 v10 = At<f32>((void*)v5, 0x44);
                 f32 t1 = v6 - v8;
                 f32 v11 = At<f32>((void*)v4, 0x44);
-                f32 t2 = t0 * t0;
+                [[gnu::nodebug]] f32 t2 = t0 * t0;
                 f32 t3 = v11 - v10;
                 f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
                 f32 t5 = __builtin_elementwise_fma(t3, t3, t4);
@@ -74,9 +74,9 @@ u32 InitBF2858(ObjBF2858* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) 
         f32 v19 = At<f32>((void*)v14, 0x44);
         f32 t7 = v15 - v17;
         f32 v20 = At<f32>((void*)v13, 0x44);
-        f32 t8 = t6 * t6;
+        [[gnu::nodebug]] f32 t8 = t6 * t6;
         f32 t9 = v20 - v19;
-        f32 t10 = __builtin_elementwise_fma(t7, t7, t8);
+        [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t7, t7, t8);
         f32 t11 = __builtin_elementwise_fma(t9, t9, t10);
         u32 m4;
         if (m2 < t11) {

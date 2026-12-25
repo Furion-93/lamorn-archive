@@ -54,8 +54,9 @@ Pair2 Fn_7100773CDC(Obj773CDC* self) {
         m8 = (u64)(u64)self;
     }
     u32 v6 = self->mUnk38;
-    u32 t1 = (u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m16 : t1);
+    u32 t2 = (u32)(m16);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8))));  // cold
     if (t2 == 0) {
         At<u64>(loc0, 0x0) = 0x0;
         At<u64>(loc0, 0x8) = 0x1;

@@ -49,8 +49,9 @@ Pair2 InitC6E090(ObjC6E090* self) {
         m6 = v5;
     }
     u32 v7 = At<u32>((void*)m4, 0x38);
-    u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v7 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v7 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
     if (t2 != 0) {
         u64 l0 = m4;  // cold
         u64 l1 = (u64)t2;  // cold

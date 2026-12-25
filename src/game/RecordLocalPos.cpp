@@ -71,7 +71,6 @@ static_assert(offsetof(EntityRecord22DA8C, mOrigin) == 0x120);
 
 void AddRecordMotion22DA8C(EntityBase* e, EntityWorld* world, const RecPos3* p);  // 0x710022DA8C
 
-// m: one fcvt is scheduled later and z uses another register
 // 0x710022DA8C
 void AddRecordMotion22DA8C(EntityBase* e, EntityWorld* world, const RecPos3* p) {
     RecordTable* table = world->mRecords;
@@ -83,9 +82,8 @@ void AddRecordMotion22DA8C(EntityBase* e, EntityWorld* world, const RecPos3* p) 
     EntityRecord22DA8C* rec = (EntityRecord22DA8C*)table->mRecords[link & 0x7FF];
     if (!rec || rec->mHandle != link)
         return;
-    f32 ox = (f32)(rec->mPos[0] - rec->mOrigin[0]);
-    f32 oy = (f32)(rec->mPos[1] - rec->mOrigin[1]);
-    f32 oz = (f32)(rec->mPos[2] - rec->mOrigin[2]);
+    f64 qx = rec->mPos[0] - rec->mOrigin[0], qy = rec->mPos[1] - rec->mOrigin[1], qz = rec->mPos[2] - rec->mOrigin[2];
+    f32 ox = (f32)qx, oy = (f32)qy, oz = (f32)qz;
     f32 dx = p->x - ox;
     f32 dy = p->y - oy;
     f32 dz = p->z - oz;

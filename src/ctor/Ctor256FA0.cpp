@@ -26,7 +26,8 @@ f32 Get256FA0(Obj256FA0* self, f32 f0, f32 f1, f32 f2) {
     u32 v1 = (u32)At<u8>((void*)t0, 0x0);
     u32 v2 = self->mUnk11DC;
     f32 v3 = self->mUnk11C4;
-    u64 t1 = (u64)((v1 == 0x0u) ? (u64)(u64)((u8*)v0 + 0x38) : (u64)(u64)((u8*)v0 + 0x58));
+    u64 rt0 = v0 + 0x38;
+    u64 t1 = (u64)((v1 == 0x0u) ? rt0 : (u64)(u64)((u8*)v0 + 0x58));
     u64 v4 = At<u64>((void*)t1, 0x0);
     u64 t2 = (u64)(v4 + (u64)(u64)(u32)v2 * (u64)(u64)(u32)0x78u);
     f32 r0 = Fn_EvaluateCurveRaw(t2, 0x0, v3, f1, f2);

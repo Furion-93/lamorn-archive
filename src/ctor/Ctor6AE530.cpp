@@ -192,10 +192,10 @@ Floats2f Fn_71006AE530(Obj6AE530* self, u8* a1, u8* a2, u8* a3) {
     f32 r5 = Fn_71006AE7E0(self, (loc4 + 0x0));
     f32 v31 = At<f32>(G_71013BE4D4, 0);
     f32 v32 = At<f32>(G_71013BEF24, 0);
-    f32 t14 = r5 * v31;
+    [[gnu::nodebug]] f32 t14 = r5 * v31;
     f32 t15 = t14 * v32;
     f32 r6 = Fn_71006AE7E0(self, (loc10 + 0x0));
-    f32 t16 = r6 * v31;
+    [[gnu::nodebug]] f32 t16 = r6 * v31;
     u64 t17 = (u64)(a1) + 0x6F0298ull;
     u64 v33 = At<u64>((void*)t17, 0x0);
     f32 t18 = t15 * v31;

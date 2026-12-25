@@ -77,8 +77,8 @@ void Fn_71008962C8(Obj8962C8* self, u8* a1, u64 a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m9;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);
-                m9 = t4;
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }
@@ -131,8 +131,8 @@ void Fn_71008962C8(Obj8962C8* self, u8* a1, u64 a2) {
                 }
                 u32 m16;
                 if (m15 == 0) {
-                    u32 t9 = (u32)__builtin_bswap32(m14);
-                    m16 = t9;
+                    u32 t9 = (u32)((u32)(m14) >> 24 | ((u32)(m14) >> 8 & 0xFF00) | ((u32)(m14) << 8 & 0xFF0000) | (u32)(m14) << 24);  // cold
+                    m16 = t9;  // cold
                 } else {
                     m16 = m14;
                 }

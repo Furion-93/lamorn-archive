@@ -106,7 +106,7 @@ u64 Init3A3D38(Obj3A3D38* self, u8* a1, u64 a2, f32 f0) {
         f32 t12 = v16 - t1;  // cold
         f32 t13 = v16 - v18;  // cold
         f32 v21 = self->mUnk5C;  // cold
-        f32 t14 = t10 * t11;  // cold
+        [[gnu::nodebug]] f32 t14 = t10 * t11;  // cold
         f32 t15 = v21 - m7;  // cold
         f32 t16 = v21 - v20;  // cold
         f32 t17 = __builtin_elementwise_fma(t12, t13, t14);  // cold

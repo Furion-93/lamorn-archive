@@ -32,7 +32,8 @@ u64 Init135CA58(Obj135CA58* self, u64 a1, u8* a2) {
     alignas(4) u8 locC[0x44];
     u64 v0 = self->mUnk30;
     u32 v1 = self->mUnk114;
-    u64 t0 = (u64)((v1 == 0x2u) ? (u64)(u64)((u8*)v0 + 0xF8) : (u64)(u64)((u8*)v0 + 0xE8));
+    u64 rt0 = v0 + 0xF8;
+    u64 t0 = (u64)((v1 == 0x2u) ? rt0 : (u64)(u64)((u8*)v0 + 0xE8));
     u64 v2 = At<u64>((void*)t0, 0x0);
     u64 v3 = At<u64>((void*)t0, 0x8);
     u64 t1 = (u64)((v1 == 0x2u) ? 0x16Cull : 0x168ull);

@@ -33,8 +33,9 @@ u32 Init325FF0(Obj325FF0* self, u8* a1) {
             Fn_CInputStream_Read(a1, (loc1C + 0x0), 0x4, 0x0);
             u32 v2 = At<u32>(a1, 0x38);
             u32 v3 = At<u32>(loc1C, 0x0);
-            u32 t1 = (u32)__builtin_bswap32(v3);
-            u32 t2 = (u32)((v2 != 0x0u) ? v3 : t1);
+            u32 t2 = (u32)(v3);
+            if (!((v2 != 0x0u)))  // cold
+                t2 = (u32)((u32)((u32)__builtin_bswap32(v3)));  // cold
             m4 = t2;
         } else {
             u64 v4 = At<u64>(a1, 0x20);

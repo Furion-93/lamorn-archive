@@ -156,7 +156,7 @@ void Fn_71005F0E7C(Obj5F0E7C* self, u64 a1, u8* a2, u8* a3, f32 f0) {
             f32 r0 = Fn_acosf(t36);
             u64 xj0_0 = JUNK_X(0);
             f32 v19 = G_71013BEE04;
-            f32 t37 = r0 * v19;
+            [[gnu::nodebug]] f32 t37 = r0 * v19;
             f32 t38 = t37 * 360.0f;
             m4 = t38;
         }

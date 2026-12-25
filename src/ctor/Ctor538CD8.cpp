@@ -322,17 +322,7 @@ void Init538CD8(Obj538CD8* self, u8* a1, u64 a2) {
                         At<u64>((void*)t19, 0xC0) = v67;
                         At<u64>((void*)t19, 0xD0) = 0x0;
                         At<u64>((void*)t19, 0xD8) = v7;
-                        for (;;) {
-                            u32 t21 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t22 = (u32)(t21 + 0x1u);
-                            u32 t23 = t21;
-                            u32 t24 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t23, t22, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t24 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         At<u8>((void*)t19, 0xE0) = 0x1;
                         u64 v68 = At<u64>(G_71013CB294, 0);
                         u64 v69 = At<u64>(G_71013CB294, 0x8);
@@ -342,17 +332,7 @@ void Init538CD8(Obj538CD8* self, u8* a1, u64 a2) {
                         At<u32>((void*)t19, 0xF8) = v70;
                         At<u64>((void*)t19, 0xE8) = v68;
                         At<u64>((void*)t19, 0xF0) = v69;
-                        for (;;) {
-                            u32 t25 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t26 = (u32)(t25 + 0x1u);
-                            u32 t27 = t25;
-                            u32 t28 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t27, t26, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t28 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         At<u8>((void*)t19, 0x110) = 0x1;
                         u64 t29 = (u64)(t19 + 0x13Cull);
                         u64 t30 = (u64)(t19 + 0x158ull);

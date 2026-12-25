@@ -71,7 +71,7 @@ u32 Fn_7101102240(Obj1102240* self, u8* a1) {
         f32 t8 = __builtin_elementwise_fma(v13, t5, t7);
         f32 v15 = self->mUnk28;
         f32 v16 = self->mUnk2C;
-        f32 t9 = t3 * v15;
+        [[gnu::nodebug]] f32 t9 = t3 * v15;
         f32 t10 = __builtin_elementwise_fma(v14, t4, t9);
         v4f t11 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
         f32 t12 = __builtin_elementwise_fma(v16, t5, t10);

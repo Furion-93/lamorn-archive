@@ -79,9 +79,10 @@ u64 Fn_710050B8B4(Obj50B8B4* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, f32 f
         u64 l5 = v9;
         for (;;) {
             u64 v10 = At<u64>((void*)l4, 0x10);
-            u64 t3 = (u64)(v10 + 0x3CD0ull);
             u64 v11 = At<u64>((void*)v10, 0x78);
-            u64 t4 = (u64)((v11 != 0x0ull) ? (u64)((u64)v11 + 0xC8) : t3);
+            u64 t4 = (u64)((u64)((u64)v11 + 0xC8));
+            if (!((v11 != 0x0ull)))  // cold
+                t4 = (u64)((u64)((u64)(v10 + 0x3CD0ull)));  // cold
             u64 v12 = self->mUnk10;
             u64 v13 = At<u64>((void*)t4, 0x0);
             u64 m19;

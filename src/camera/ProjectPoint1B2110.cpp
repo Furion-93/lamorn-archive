@@ -85,7 +85,8 @@ Vec3f1B2110 ProjectPoint1B2110(View1B2110* view, void* unused, const Vec3f1B2110
         f32 rl = 1.0f / (cam->mRight - cam->mLeft);
         f32 tb = 1.0f / (cam->mTop - cam->mBottom);
         f32 nf = 1.0f / (cam->mNear - cam->mFar);
-        P[0][0] = rl + rl; P[0][1] = 0; P[0][2] = 0; P[0][3] = (cam->mRight + cam->mLeft) * rl;
+        f32 prod2 = (cam->mRight + cam->mLeft) * rl;
+        P[0][0] = rl + rl; P[0][1] = 0; P[0][2] = 0; P[0][3] = prod2;
         P[1][0] = 0; P[1][1] = tb + tb; P[1][2] = 0; P[1][3] = -((cam->mTop + cam->mBottom) * tb);
         P[2][0] = 0; P[2][1] = 0; P[2][2] = nf; P[2][3] = cam->mNear * nf;
         P[3][0] = 0; P[3][1] = 0; P[3][2] = 0; P[3][3] = 1.0f;

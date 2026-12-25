@@ -487,7 +487,7 @@ u64 Init363E64(Obj363E64* self, u8* a1, f32 f0) {
                 f32 t62 = 1.0f - t61;
                 f32 t63 = v60 * t61;
                 f32 t64 = t61 * v61;
-                f32 t65 = t61 * v63;
+                [[gnu::nodebug]] f32 t65 = t61 * v63;
                 f32 t66 = t61 * v64;
                 f32 v66 = At<f32>((void*)v65, 0x94);
                 u64 v67 = self->mUnk00;

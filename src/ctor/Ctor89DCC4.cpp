@@ -137,12 +137,12 @@ u64 Init89DCC4(Obj89DCC4* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                         u64 v20 = At<u64>((void*)v19, 0x8);  // cold
                         v4f t6 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v17, vdupq_n_f32(0), 0), 0), t5, 0);  // cold
                         f32 v21 = At<f32>((void*)v20, 0x12C);  // cold
-                        v4f t7 = vcombine_f32(vget_low_f32(vrecpeq_f32(t6)), vdup_n_f32(0));  // cold
-                        v4f t8 = vcombine_f32(vget_low_f32(vrecpsq_f32(t7, t6)), vdup_n_f32(0));  // cold
-                        v4f t9 = vcombine_f32(vget_low_f32(vmulq_f32(t7, t8)), vdup_n_f32(0));  // cold
+                        v4f t7 = vcombine_f32(vrecpe_f32(vget_low_f32(t6)), vdup_n_f32(0));  // cold
+                        v4f t8 = vcombine_f32(vrecps_f32(vget_low_f32(t7), vget_low_f32(t6)), vdup_n_f32(0));  // cold
+                        v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t7), vget_low_f32(t8)), vdup_n_f32(0));  // cold
                         f32 v22 = At<f32>((void*)v20, 0x128);  // cold
-                        v4f t10 = vcombine_f32(vget_low_f32(vrecpsq_f32(t9, t6)), vdup_n_f32(0));  // cold
-                        v4f t11 = vcombine_f32(vget_low_f32(vmulq_f32(t9, t10)), vdup_n_f32(0));  // cold
+                        v4f t10 = vcombine_f32(vrecps_f32(vget_low_f32(t9), vget_low_f32(t6)), vdup_n_f32(0));  // cold
+                        v4f t11 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t10)), vdup_n_f32(0));  // cold
                         f32 v23 = At<f32>((void*)v20, 0x124);  // cold
                         f32 t12 = v23 * vgetq_lane_f32(t11, 0);  // cold
                         f32 t13 = v22 * vgetq_lane_f32(t11, 0);  // cold

@@ -86,7 +86,7 @@ Floats3f Fn_7100F67CE0(ObjF67CE0* self, u8* a1) {
                 f32 t3 = v12 - v3;
                 f32 t4 = v11 - v5;
                 f32 t5 = t2 * t2;
-                f32 t6 = __builtin_elementwise_fma(t3, t3, t5);
+                [[gnu::nodebug]] f32 t6 = __builtin_elementwise_fma(t3, t3, t5);
                 f32 t7 = __builtin_elementwise_fma(t4, t4, t6);
                 if (!(t7 > t1)) {
                     m112 = a1;
@@ -323,7 +323,7 @@ Floats3f Fn_7100F67CE0(ObjF67CE0* self, u8* a1) {
                                 f32 t24 = v47 - v4;  // warm 1
                                 f32 t25 = v46 - v3;  // warm 1
                                 f32 t26 = v48 - v5;  // warm 1
-                                f32 t27 = t24 * t24;  // warm 1
+                                [[gnu::nodebug]] f32 t27 = t24 * t24;  // warm 1
                                 f32 t28 = __builtin_elementwise_fma(t25, t25, t27);  // warm 1
                                 f32 t29 = __builtin_elementwise_fma(t26, t26, t28);  // warm 1
                                 f32 t30 = (t29 < l2) ? t29 : l2;  // warm 1

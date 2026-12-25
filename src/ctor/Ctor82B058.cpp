@@ -64,17 +64,7 @@ Ret82B058 Fn_710082B058(Obj82B058* self, u8* a1) {
                     ret.mUnk08 = v7;
                     ret.mUnk10 = v8;
                     if (v7 != 0) {
-                        for (;;) {  // cold
-                            u32 t3 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);  // cold
-                            u32 t4 = (u32)(t3 + 0x1u);  // cold
-                            u32 t5 = t3;  // cold
-                            u32 t6 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t5, t4, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // cold
-                            if (t6 != 0) {  // cold
-                                continue;  // cold
-                            } else {  // cold
-                                break;  // cold
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
                         break;  // cold
                     } else {
                         break;  // cold

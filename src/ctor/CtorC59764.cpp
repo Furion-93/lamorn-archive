@@ -86,7 +86,7 @@ void InitC59764(ObjC59764* self, u8* a1, u64 a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m9;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -146,7 +146,7 @@ void InitC59764(ObjC59764* self, u8* a1, u64 a2) {
                         u32 v30 = At<u32>(a1, 0x38);
                         u32 m15;
                         if (v30 == 0) {
-                            u32 t8 = (u32)__builtin_bswap32(m14);  // cold
+                            u32 t8 = (u32)((u32)(m14) >> 24 | ((u32)(m14) >> 8 & 0xFF00) | ((u32)(m14) << 8 & 0xFF0000) | (u32)(m14) << 24);  // cold
                             m15 = t8;  // cold
                         } else {
                             m15 = m14;
@@ -234,7 +234,7 @@ void InitC59764(ObjC59764* self, u8* a1, u64 a2) {
                     }
                     u32 m34;
                     if (m33 == 0) {
-                        u32 t36 = (u32)__builtin_bswap32(m32);  // cold
+                        u32 t36 = (u32)((u32)(m32) >> 24 | ((u32)(m32) >> 8 & 0xFF00) | ((u32)(m32) << 8 & 0xFF0000) | (u32)(m32) << 24);  // cold
                         m34 = t36;  // cold
                     } else {
                         m34 = m32;

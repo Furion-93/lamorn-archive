@@ -33,8 +33,9 @@ Pair2 Fn_7100A0E5A0(ObjA0E5A0* self, u8* a1) {
 #pragma nounroll
         do {  // warm
             u32 v2 = At<u32>((void*)l0, 0x1C);  // warm
+            u64 rt0 = l0 + 0x8;  // warm
             u64 t0 = (u64)((v2 < v1) ? l1 : l0);  // warm
-            u64 t1 = (u64)((v2 < v1) ? (u64)(u64)((u8*)l0 + 0x8) : l0);  // warm
+            u64 t1 = (u64)((v2 < v1) ? rt0 : l0);  // warm
             u64 v3 = At<u64>((void*)t1, 0x0);  // warm
             again = v3 != 0;  // warm
             m2 = t0;  // warm

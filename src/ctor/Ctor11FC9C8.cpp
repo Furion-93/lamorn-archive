@@ -161,7 +161,9 @@ void Init11FC9C8(Obj11FC9C8* self, u64 a1, u8* a2) {
                         u64 l11 = (u64)(u64)(u8*)v13 + 0x10;
                         u64 l12 = v14;
                         for (;;) {
-                            u64 t17 = (u64)((l12 != 0x0ull) ? (u64)(u64)((u8*)l12 + 0x40) : l11);
+                            u64 t17 = (u64)((u64)(u64)((u8*)l12 + 0x40));
+                            if (!((l12 != 0x0ull)))  // cold
+                                t17 = (u64)(l11);  // cold
                             u64 v15 = At<u64>((void*)t17, 0x0);
                             u64 m25;
                             u32 m26;

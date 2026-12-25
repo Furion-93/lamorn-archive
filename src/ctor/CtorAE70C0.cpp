@@ -48,17 +48,7 @@ u64 InitAE70C0(ObjAE70C0* self, u8* a1, u64 a2, u32 a3) {
     Fn_7100AE726C((u8*)r3 + 0x8, a1);
     At<u64>((void*)r3, 0xA8) = r0;
     At<u64>((void*)r3, 0xB0) = r2;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)r2 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r2 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)r2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u64>(frame, 0x8) = r3;
     At<u8>(frame, 0x0) = 0x1;
     u64 r5 = Fn_AllocGameMemory(0xB0, 0x1, 0x6, 0x0);

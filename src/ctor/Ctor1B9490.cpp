@@ -702,7 +702,7 @@ V3 Fn_71001B9490(Obj1B9490* self, u8* a1) {
                                 f32 t76 = (f32)t69;
                                 f32 t77 = t71 - t72;
                                 f32 t78 = t75 - t76;
-                                v4f t79 = vcombine_f32(vget_low_f32(vrecpeq_f32(t73)), vdup_n_f32(0));
+                                v4f t79 = vcombine_f32(vrecpe_f32(vget_low_f32(t73)), vdup_n_f32(0));
                                 f32 t80 = t77 * vgetq_lane_f32(t79, 0);
                                 f32 t81 = t74 * vgetq_lane_f32(t79, 0);
                                 At<f32>(frame, 0x0) = t80;

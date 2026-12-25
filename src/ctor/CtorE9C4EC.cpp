@@ -46,7 +46,7 @@ void InitE9C4EC(ObjE9C4EC* self, u64 a1, u64 a2, u8* a3) {
     At<f32>((void*)t7, 0x0) = t5;
     u64 v5 = self->mUnk10;
     f32 r4 = Fn_71000F0E7C(t2, (u8*)v5 + 0x1C, a2, 0x0);
-    f32 t8 = v4 * r4;
+    [[gnu::nodebug]] f32 t8 = v4 * r4;
     u64 v6 = self->mUnk10;
     f32 v7 = At<f32>(G_71013BEF24, 0);
     At<f32>(self, 0x18) = t8;
@@ -59,7 +59,7 @@ void InitE9C4EC(ObjE9C4EC* self, u64 a1, u64 a2, u8* a3) {
     f32 v10 = At<f32>((void*)v9, 0x8C);
     f32 t11 = v10 * v7;
     f32 r6 = Fn_71000F0E7C(t2, (u8*)v9 + 0x44, a2, 0x0);
-    f32 t12 = t11 * r6;
+    [[gnu::nodebug]] f32 t12 = t11 * r6;
     At<f32>(self, 0x28) = t12;
     u64 v11 = At<u64>(a3, 0x38);
     f32 v12 = At<f32>((void*)v11, 0x8);

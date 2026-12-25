@@ -38,7 +38,7 @@ u32 Init35B86C(Obj35B86C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
     f32 t7 = v3 - t5;
     f32 t8 = t6 - v2;
     f32 t9 = t7 - v3;
-    f32 t10 = t9 * t9;
+    [[gnu::nodebug]] f32 t10 = t9 * t9;
     f32 t11 = __builtin_elementwise_fma(t8, t8, t10);
     f32 v5 = At<f32>(G_71013BEEAC, 0);
     f32 t12 = __builtin_fabsf(t11 - t0);

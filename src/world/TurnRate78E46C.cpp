@@ -163,7 +163,8 @@ void TurnRate78E46C(Self78E46C* self, EntityWorld* world, Driven78E46C* obj, boo
             } else {
                 Config78E46C* cfg = self->mConfig;
                 f32 r = cfg->mAccel.Evaluate(self->mTime, nullptr);
-                rate = self->mRate + Product(sign * r * dt, kGraphDegToRad);
+                f32 prod1 = sign * r * dt;
+                rate = self->mRate + Product(prod1, kGraphDegToRad);
                 self->mRate = rate;
             }
             f32 max = self->mConfig->mMaxTurn * kInv360_78E46C * kGraphTwoPi;

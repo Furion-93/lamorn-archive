@@ -71,7 +71,7 @@ void InitE94AC0(ObjE94AC0* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2,
     Fn_7100E95230((loc4 + 0x0), a2, a3);
     f32 v11 = At<f32>(a1, 0x0);
     f32 v12 = At<f32>(a1, 0x10);
-    f32 t20 = t1 * v11;
+    [[gnu::nodebug]] f32 t20 = t1 * v11;
     f32 v13 = At<f32>(a1, 0x20);
     f32 t21 = t1 * v12;
     f32 t22 = t1 * v13;
@@ -98,7 +98,7 @@ void InitE94AC0(ObjE94AC0* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2,
     Fn_7100E95230((loc4 + 0x0), a2, a3);
     f32 v17 = At<f32>(a1, 0x8);
     f32 v18 = At<f32>(a1, 0x18);
-    f32 t32 = t1 * v17;
+    [[gnu::nodebug]] f32 t32 = t1 * v17;
     f32 v19 = At<f32>(a1, 0x28);
     f32 t33 = t1 * v18;
     f32 t34 = t1 * v19;
@@ -124,7 +124,7 @@ void InitE94AC0(ObjE94AC0* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2,
     Fn_7100E95230((loc4 + 0x0), a2, a3);
     f32 v23 = At<f32>(a1, 0x0);
     f32 v24 = At<f32>(a1, 0x10);
-    f32 t44 = t1 * v23;
+    [[gnu::nodebug]] f32 t44 = t1 * v23;
     f32 v25 = At<f32>(a1, 0x20);
     f32 t45 = t1 * v24;
     f32 t46 = t1 * v25;

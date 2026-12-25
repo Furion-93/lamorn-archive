@@ -70,7 +70,7 @@ f32 Init9FE104(Obj9FE104* self, u64 a1, u64 a2, u64 a3) {
             f32 v9 = G_71013BE9E4;
             f32 t3 = r3 * v9;
             u64 v10 = self->mUnk08;
-            f32 t4 = t3 * 360.0f;
+            [[gnu::nodebug]] f32 t4 = t3 * 360.0f;
             f32 v11 = At<f32>((void*)v10, 0x64);
             f32 t5 = t4 / v11;
             f32 t6 = t5 + 1.0f;

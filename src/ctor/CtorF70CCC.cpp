@@ -303,7 +303,9 @@ u64 InitF70CCC(ObjF70CCC* self, u8* a1, u8* a2) {
                         break;
                     }
                 } else {
-                    u64 t26 = (u64)((v37 != v9) ? (u64)(u64)((u8*)l6 - 0x48) : (u64)(u64)((u8*)l7 + 0x48));
+                    u64 t26 = (u64)((u64)(u64)((u8*)l6 - 0x48));
+                    if (!((v37 != v9)))  // cold
+                        t26 = (u64)((u64)(u64)((u8*)l7 + 0x48));  // cold
                     u32 v39 = At<u32>((void*)t26, 0x0);
                     if (v39 != 0) {
                         f32 v40 = At<f32>((void*)t26, 0xC);

@@ -137,13 +137,13 @@ void Fn_710087FF48(Obj87FF48* self, u64 a1) {
                     f64 v16 = G_71013BF2E0;
                     v4f t30 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t28, vdupq_n_f32(0), 0), 0), t29, 0);
                     v4f t31 = vcombine_f32(vget_low_f32(vmaxq_f32(t30, vreinterpretq_f32_f64(vsetq_lane_f64(v16, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                    v4f t32 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t31)), vdup_n_f32(0));
-                    v4f t33 = vcombine_f32(vget_low_f32(vmulq_f32(t32, t32)), vdup_n_f32(0));
-                    v4f t34 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t31, t33)), vdup_n_f32(0));
-                    v4f t35 = vcombine_f32(vget_low_f32(vmulq_f32(t32, t34)), vdup_n_f32(0));
-                    v4f t36 = vcombine_f32(vget_low_f32(vmulq_f32(t35, t35)), vdup_n_f32(0));
-                    v4f t37 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t31, t36)), vdup_n_f32(0));
-                    v4f t38 = vcombine_f32(vget_low_f32(vmulq_f32(t35, t37)), vdup_n_f32(0));
+                    v4f t32 = vcombine_f32(vrsqrte_f32(vget_low_f32(t31)), vdup_n_f32(0));
+                    v4f t33 = vcombine_f32(vmul_f32(vget_low_f32(t32), vget_low_f32(t32)), vdup_n_f32(0));
+                    v4f t34 = vcombine_f32(vrsqrts_f32(vget_low_f32(t31), vget_low_f32(t33)), vdup_n_f32(0));
+                    v4f t35 = vcombine_f32(vmul_f32(vget_low_f32(t32), vget_low_f32(t34)), vdup_n_f32(0));
+                    v4f t36 = vcombine_f32(vmul_f32(vget_low_f32(t35), vget_low_f32(t35)), vdup_n_f32(0));
+                    v4f t37 = vcombine_f32(vrsqrts_f32(vget_low_f32(t31), vget_low_f32(t36)), vdup_n_f32(0));
+                    v4f t38 = vcombine_f32(vmul_f32(vget_low_f32(t35), vget_low_f32(t37)), vdup_n_f32(0));
                     f32 t39 = t28 * vgetq_lane_f32(t38, 0);
                     m12 = t39;
                 }
@@ -158,7 +158,9 @@ void Fn_710087FF48(Obj87FF48* self, u64 a1) {
                 f32 t42 = -(t41);
                 At<u64>(frame, 0xA0) = (u64)__builtin_bit_cast(u32, v19);
                 At<u64>(frame, 0xA8) = 0x0;
-                f32 t43 = (!(t40 < v20)) ? t17 : t19;
+                f32 t43 = t17;
+                if (!((!(t40 < v20))))
+                    t43 = t19;
                 f32 t44 = (!(t40 < v20)) ? t23 : 0.0f;
                 f32 t45 = (!(t40 < v20)) ? t25 : 1.0f;
                 f32 t46 = (!(t40 < v20)) ? t24 : t42;
@@ -335,7 +337,7 @@ void Fn_710087FF48(Obj87FF48* self, u64 a1) {
                                         u64 t97 = (u64)((u8*)v50) + (0x0ull << 2);
                                         f32 v51 = At<f32>((void*)t97, 0x0);
                                         f32 v52 = G_71013BED94;
-                                        f32 t98 = v51 * v52;
+                                        [[gnu::nodebug]] f32 t98 = v51 * v52;
                                         f32 v53 = G_71013BE478;
                                         f32 t99 = t98 * v53;
                                         m20 = t99;
@@ -372,7 +374,7 @@ void Fn_710087FF48(Obj87FF48* self, u64 a1) {
                                                 u64 t103 = (u64)((u8*)v57) + ((u64)t101 << 2);
                                                 f32 v58 = At<f32>((void*)t103, 0x0);
                                                 f32 v59 = G_71013BED94;
-                                                f32 t104 = v58 * v59;
+                                                [[gnu::nodebug]] f32 t104 = v58 * v59;
                                                 f32 v60 = G_71013BE478;
                                                 f32 t105 = t104 * v60;
                                                 m30 = t105;

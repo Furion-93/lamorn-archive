@@ -199,7 +199,9 @@ u32 Fn_710020CAC8(Obj20CAC8* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                         u64 r6 = Fn_memcpy((frame + 0x140), (u64)(u64)(frame + 0xB8), 0x30);
                         At<u8>(frame, 0x1E8) = 0x0;
                         At<u8>(frame, 0x170) = 0x1;
-                        u64 t3 = (u64)(((r3 < (u64)(u64)((frame + 0xA0))) ? r3 >= (u64)(u64)((frame + 0x80)) : 0) ? (u64)(u64)((frame + 0x130)) : r3);
+                        u64 t3 = (u64)((u64)(u64)((frame + 0x130)));
+                        if (!(((r3 < (u64)(u64)((frame + 0xA0))) ? r3 >= (u64)(u64)((frame + 0x80)) : 0)))  // cold
+                            t3 = (u64)(r3);  // cold
                         At<u32>(frame, 0x1A0) = 0x0;
                         At<u64>(frame, 0x108) = t3;
                         u64 v31 = At<u64>(frame, 0x74);
@@ -217,7 +219,9 @@ u32 Fn_710020CAC8(Obj20CAC8* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                             m24 = r7;
                         }
                         if (!(m18 == 0)) {
-                            u64 t4 = (u64)(((m18 < (u64)(u64)((frame + 0x28))) ? m18 >= (u64)(u64)((frame + 0x8)) : 0) ? (u64)(u64)((frame + 0x1A8)) : m18);
+                            u64 t4 = (u64)((u64)(u64)((frame + 0x1A8)));
+                            if (!(((m18 < (u64)(u64)((frame + 0x28))) ? m18 >= (u64)(u64)((frame + 0x8)) : 0)))  // cold
+                                t4 = (u64)(m18);  // cold
                             At<u64>(frame, 0x180) = t4;
                         }
                         u64 v32 = (u64)(s32)self->mUnk38;

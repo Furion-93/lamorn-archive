@@ -185,7 +185,7 @@ void Fn_7100783AB4(Obj783AB4* self, u8* a1) {
     f32 t3 = v17 + 0.25f;
     self->mUnk220 = 0x0;
     self->mUnk228 = 0x0;
-    f32 t4 = t3 * t3;
+    [[gnu::nodebug]] f32 t4 = t3 * t3;
     self->mUnk21C = t4;
     u32 v18 = (u32)At<u8>((void*)m1, 0x66);
     void* m2;

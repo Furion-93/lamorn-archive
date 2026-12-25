@@ -4,6 +4,7 @@
 // All that look at the marks: Fn_710003A208 takes the button, Fn_7100602134 shows the prompt, Init147764 counts how long the scene
 // runs (the button works after 2 seconds) and Fn_710003D7A8 starts that count again at a cut, unless the scene is marked.
 // The camera has the mark "always" only while they run: nothing gets into the save.
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 
@@ -26,6 +27,7 @@ GAME u64 __real__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float second
 GAME u64 __wrap__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float seconds);
 GAME u64 __real_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
 GAME u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
+bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
 }
 
 namespace {
@@ -44,6 +46,8 @@ u8* Camera(u8* player) {
     u8* shot = At<u8*>(player, kPlayerShot);
     return shot ? At<u8*>(shot, kPlayerCamera) : nullptr;
 }
+
+std::chrono::steady_clock::time_point gScene{};
 
 bool On() { return port::settings::Value(port::settings::SkipScenes) != 0; }
 
@@ -74,13 +78,15 @@ bool Asked(u8* player) { return At<u32>(player, kPlayerSkipTo) != ~0u || At<u8>(
 
 }  // namespace
 
+bool mp4x_scene_runs() { return std::chrono::steady_clock::now() - gScene < std::chrono::milliseconds(700); }
+
 u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u8* const camera = Camera(player);
     static const bool log = std::getenv("MP4X_SCENES") != nullptr;  // for tests: names the mark of each scene that starts
     static u8* last = nullptr;
     if (log && camera != last) port::Log("cutscene: %p, skip: %s", (void*)camera, Marks(camera));
     last = camera;
-    if (camera) port::nvn::gl::SceneRuns();
+    if (camera) port::nvn::gl::SceneRuns(), gScene = std::chrono::steady_clock::now();
     const bool before = Asked(player);
     u64 result;
     {

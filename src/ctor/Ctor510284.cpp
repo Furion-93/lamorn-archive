@@ -202,7 +202,7 @@ u64 Fn_7100510284(Obj510284* self, u64 a1, u8* a2, f32 f0) {
     m41 = m24;
    } else {
     f32 v19 = At<f32>((void*)v14, 0xA0);
-    f32 t11 = v19 * v19;
+    [[gnu::nodebug]] f32 t11 = v19 * v19;
     u64 m35;
     f32 l7 = v19;
     u64 l8 = m24;
@@ -237,10 +237,10 @@ u64 Fn_7100510284(Obj510284* self, u64 a1, u8* a2, f32 f0) {
         f32 t13 = r3.f1 - v26;
         f32 t14 = r3.f0 - v25;
         f32 v27 = At<f32>((void*)v24, 0x44);
-        f32 t15 = t13 * t13;
+        [[gnu::nodebug]] f32 t15 = t13 * t13;
         f32 t16 = r3.f2 - v27;
-        f32 t17 = __builtin_elementwise_fma(t14, t14, t15);
-        f32 t18 = __builtin_elementwise_fma(t16, t16, t17);
+        [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(t14, t14, t15);
+        [[gnu::nodebug]] f32 t18 = __builtin_elementwise_fma(t16, t16, t17);
         bool t19 = (t18 <= t11);
         bool t20 = t19 | l10;
         if (!t20) {
@@ -393,7 +393,7 @@ u64 Fn_7100510284(Obj510284* self, u64 a1, u8* a2, f32 f0) {
    } else {
     f32 v48 = At<f32>((void*)m55, 0xA4);
     At<void*>(frame, 0x0) = (u8*)m26 + 0xC;
-    f32 t28 = v48 * v48;
+    [[gnu::nodebug]] f32 t28 = v48 * v48;
     u64 m83;
     f32 l13 = v48;
     u64 l14 = m51;
@@ -418,10 +418,10 @@ u64 Fn_7100510284(Obj510284* self, u64 a1, u8* a2, f32 f0) {
        f32 t30 = r6.f1 - v54;
        f32 t31 = r6.f0 - v53;
        f32 v55 = At<f32>((void*)v52, 0x44);
-       f32 t32 = t30 * t30;
+       [[gnu::nodebug]] f32 t32 = t30 * t30;
        f32 t33 = r6.f2 - v55;
-       f32 t34 = __builtin_elementwise_fma(t31, t31, t32);
-       f32 t35 = __builtin_elementwise_fma(t33, t33, t34);
+       [[gnu::nodebug]] f32 t34 = __builtin_elementwise_fma(t31, t31, t32);
+       [[gnu::nodebug]] f32 t35 = __builtin_elementwise_fma(t33, t33, t34);
        if (!(t35 <= t28)) {
         m83 = xj6_0;
         break;
@@ -545,7 +545,7 @@ u64 Fn_7100510284(Obj510284* self, u64 a1, u8* a2, f32 f0) {
   } else {
    u64 v75 = At<u64>(a2, 0x30);
    f32 v76 = At<f32>((void*)v75, 0xA8);
-   f32 t43 = v76 * v76;
+   [[gnu::nodebug]] f32 t43 = v76 * v76;
    u64 m335;
    f32 l18 = v76;
    u64 l19 = m98;
@@ -561,7 +561,7 @@ u64 Fn_7100510284(Obj510284* self, u64 a1, u8* a2, f32 f0) {
     f32 t45 = r9.f1 - v80;
     f32 t46 = r9.f0 - v79;
     f32 v81 = At<f32>((void*)v78, 0x44);
-    f32 t47 = t45 * t45;
+    [[gnu::nodebug]] f32 t47 = t45 * t45;
     f32 t48 = r9.f2 - v81;
     f32 t49 = __builtin_elementwise_fma(t46, t46, t47);
     f32 t50 = __builtin_elementwise_fma(t48, t48, t49);

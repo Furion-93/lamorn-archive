@@ -34,9 +34,10 @@ u64 GetE85698(ObjE85698* self, u8* a1, u64 a2, u64 a3) {
         u64 l1 = v2;
         for (;;) {
             u64 v3 = At<u64>((void*)l0, 0x10);
-            u64 t2 = (u64)(v3 + 0x3CD0ull);
             u64 v4 = At<u64>((void*)v3, 0x78);
-            u64 t3 = (u64)((v4 != 0x0ull) ? (u64)(u64)((u8*)v4 + 0xC8) : t2);
+            u64 t3 = (u64)((u64)(u64)((u8*)v4 + 0xC8));
+            if (!((v4 != 0x0ull)))  // cold
+                t3 = (u64)((u64)((u64)(v3 + 0x3CD0ull)));  // cold
             u64 v5 = self->mUnk10;
             u64 v6 = At<u64>((void*)t3, 0x0);
             u64 m3;

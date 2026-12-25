@@ -11,6 +11,7 @@ bool Running() { return false; }
 void* GetProc(const char*) { return nullptr; }
 bool PipelineReady(unsigned) { return true; }
 void HurryProgram(unsigned, bool) {}
+void PrepareProgram(unsigned, unsigned) {}
 void DrawableSize(int* w, int* h) { *w = *h = 0; }
 void Swap(int) {}
 void Stop() {}

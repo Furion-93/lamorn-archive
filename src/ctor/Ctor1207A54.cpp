@@ -106,7 +106,7 @@ void Init1207A54(Obj1207A54* self, u64 a1, f32 f0, f32 f1) {
     f32 t12 = t10 - t9;
     u64 t13 = (u64)&((f32*)(G_71013BF400))[(u64)(u32)t11];
     f32 v18 = At<f32>((void*)t13, 0x0);
-    f32 t14 = t12 * v15;
+    [[gnu::nodebug]] f32 t14 = t12 * v15;
     f32 t15 = t14 / v18;
     f32 t16 = r6 * v16;
     f32 v19 = self->mUnk35C;

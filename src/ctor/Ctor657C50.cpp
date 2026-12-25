@@ -124,17 +124,7 @@ void Fn_7100657C50(Obj657C50* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
         }
         self->mUnk90 = 0x0;
         At<void*>(self, 0x98) = G_7101825338;
-        for (;;) {
-            u32 t15 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t16 = (u32)(t15 + 0x1u);
-            u32 t17 = t15;
-            u32 t18 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t17, t16, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t18 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v18 = self->mUnk3E38;
         u64 l9 = v18;
         for (;;) {

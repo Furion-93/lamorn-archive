@@ -122,7 +122,7 @@ void Fn_7100CDDF60(ObjCDDF60* self, u8* a1, f32 f0) {
                 At<f32>(loc8, 0x54) = v24;
                 f32 v25 = G_71013BEF24;
                 f32 t9 = f0 * 90.0f;
-                f32 t10 = t9 * v25;
+                [[gnu::nodebug]] f32 t10 = t9 * v25;
                 At<f32>(loc8, 0x10) = t10;
                 Floats4f r4 = Fn_71001EDDCC((loc8 + 0x50), (loc8 + 0x5C), (loc8 + 0x10), t9);
                 new ((loc8 + 0x10)) Result(Fn_Pose1B7C1C_GetMatrix(r2));
@@ -135,7 +135,7 @@ void Fn_7100CDDF60(ObjCDDF60* self, u8* a1, f32 f0) {
                 f32 v30 = At<f32>(loc8, 0x38);
                 f32 v31 = At<f32>(loc8, 0x24);
                 f32 v32 = At<f32>(loc8, 0x28);
-                f32 t13 = r4.f2 * v31;
+                [[gnu::nodebug]] f32 t13 = r4.f2 * v31;
                 f32 t14 = r4.f2 * v32;
                 f32 t15 = __builtin_elementwise_fma(v29, r4.f1, t14);
                 f32 t16 = __builtin_elementwise_fma(v27, r4.f1, t13);

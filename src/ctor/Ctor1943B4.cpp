@@ -182,12 +182,12 @@ u64 Fn_71001943B4(Obj1943B4* self, u64 a1, u64 a2, f32 f0) {
                         f32 l8 = 0.0f;
                         f32 l9 = v23;
                         u64 l10 = (u64)v18;
-                        u64 l11 = r1;
-                        u64 l12 = t15;
-                        for (;;) {
+                        u64* l11 = (u64*)(r1);
+                        u64* e11 = l11 + y1;
+                        for (; l11 != e11; ++l11) {
                             u32 v24 = At<u32>((void*)l11, 0x0);
                             u32 t16 = (u32)(v24 & 0xFFFFFFu);
-                            Pair2 p3 = Fn_7100194858((u64)t16, l11, l8);
+                            Pair2 p3 = Fn_7100194858((u64)t16, ((u64)l11), l8);
                             u64 r3 = p3.x;
                             u64 y3 = p3.y;
                             u64 v25 = At<u64>((void*)l6, 0x0);
@@ -240,22 +240,12 @@ u64 Fn_71001943B4(Obj1943B4* self, u64 a1, u64 a2, f32 f0) {
                                 m77 = m68;
                                 m80 = (u64)m71;
                             }
-                            u64 t25 = (u64)(l12 - 0x8ull);
-                            if (l12 != 0x8ull) {
-                                f32 nl8 = m76;
-                                f32 nl9 = m77;
-                                u64 nl10 = m80;
-                                u64 nl11 = (u64)((u64)l11 + 0x8);
-                                u64 nl12 = t25;
-                                l8 = nl8;
-                                l9 = nl9;
-                                l10 = nl10;
-                                l11 = nl11;
-                                l12 = nl12;
-                                continue;
-                            } else {
-                                break;
-                            }
+                            f32 nl8 = m76;
+                            f32 nl9 = m77;
+                            u64 nl10 = m80;
+                            l8 = nl8;
+                            l9 = nl9;
+                            l10 = nl10;
                         }
                     }
                     f32 v36 = At<f32>(loc10, 0x3C);

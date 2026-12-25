@@ -63,7 +63,7 @@ u64 Init47D508(Obj47D508* self, u8* a1, f32 f0) {
  At<u64>(loc0, 0x58) = 0x0;
  u32 v0 = self->mUnkD0;
  v4f t1 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(f0, vdupq_n_f32(0), 0), 0), t0, 0);
- v4f t2 = vcombine_f32(vget_low_f32(vrecpeq_f32(t1)), vdup_n_f32(0));
+ v4f t2 = vcombine_f32(vrecpe_f32(vget_low_f32(t1)), vdup_n_f32(0));
  At<u64>(loc0, 0x30) = vgetq_lane_u64(vreinterpretq_u64_f32(t0), 0);
  At<u64>(loc0, 0x38) = vgetq_lane_u64(vreinterpretq_u64_f32(t0), 1);
  At<u64>(loc0, 0x40) = vgetq_lane_u64(vreinterpretq_u64_f32(t2), 0);
@@ -394,20 +394,20 @@ u64 Init47D508(Obj47D508* self, u8* a1, f32 f0) {
   } else {
    v4f t46 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t39, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t37, vdupq_n_f32(0), 0), 1);
    f64 t47 = __builtin_bit_cast(f64, (u64)t42);
-   v4f t48 = vcombine_f32(vget_low_f32(vmulq_f32(t46, t46)), vdup_n_f32(0));
+   v4f t48 = vcombine_f32(vmul_f32(vget_low_f32(t46), vget_low_f32(t46)), vdup_n_f32(0));
    v4f t49 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t47, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t46), 1));
-   v4f t50 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t47, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t47, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+   v4f t50 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t47, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t47, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
    v4f t51 = vcombine_f32(vget_low_f32(vaddq_f32(t50, t48)), vdup_n_f32(0));
    v4f t52 = vcombine_f32(vpadd_f32(vget_low_f32(t51), vget_low_f32(t51)), vdup_n_f32(0));
-   v4f t53 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t52)), vdup_n_f32(0));
-   v4f t54 = vcombine_f32(vget_low_f32(vmulq_f32(t53, t53)), vdup_n_f32(0));
-   v4f t55 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t52, t54)), vdup_n_f32(0));
-   v4f t56 = vcombine_f32(vget_low_f32(vmulq_f32(t53, t55)), vdup_n_f32(0));
-   v4f t57 = vcombine_f32(vget_low_f32(vmulq_f32(t56, t56)), vdup_n_f32(0));
-   v4f t58 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t52, t57)), vdup_n_f32(0));
-   v4f t59 = vcombine_f32(vget_low_f32(vmulq_f32(t56, t58)), vdup_n_f32(0));
+   v4f t53 = vcombine_f32(vrsqrte_f32(vget_low_f32(t52)), vdup_n_f32(0));
+   v4f t54 = vcombine_f32(vmul_f32(vget_low_f32(t53), vget_low_f32(t53)), vdup_n_f32(0));
+   v4f t55 = vcombine_f32(vrsqrts_f32(vget_low_f32(t52), vget_low_f32(t54)), vdup_n_f32(0));
+   v4f t56 = vcombine_f32(vmul_f32(vget_low_f32(t53), vget_low_f32(t55)), vdup_n_f32(0));
+   v4f t57 = vcombine_f32(vmul_f32(vget_low_f32(t56), vget_low_f32(t56)), vdup_n_f32(0));
+   v4f t58 = vcombine_f32(vrsqrts_f32(vget_low_f32(t52), vget_low_f32(t57)), vdup_n_f32(0));
+   v4f t59 = vcombine_f32(vmul_f32(vget_low_f32(t56), vget_low_f32(t58)), vdup_n_f32(0));
    v4f t60 = vmulxq_laneq_f32(t49, t59, 0);
-   v4f t61 = vcombine_f32(vget_low_f32(vmulq_f32(t52, t59)), vdup_n_f32(0));
+   v4f t61 = vcombine_f32(vmul_f32(vget_low_f32(t52), vget_low_f32(t59)), vdup_n_f32(0));
    f32 t62 = vgetq_lane_f32(t60, 2);
    m82 = t60;
    m81 = t61;
@@ -518,7 +518,7 @@ u64 Init47D508(Obj47D508* self, u8* a1, f32 f0) {
    u64 v96 = At<u64>(loc0, 0x50);
    u64 v97 = At<u64>(loc0, 0x58);
    v4f t67 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v88, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v94), vcreate_u64(v95))), 0);
-   v4f t68 = vcombine_f32(vget_low_f32(vrecpeq_f32(t67)), vdup_n_f32(0));
+   v4f t68 = vcombine_f32(vrecpe_f32(vget_low_f32(t67)), vdup_n_f32(0));
    f32 t69 = v79 * vgetq_lane_f32(t68, 0);
    f32 t70 = __builtin_bit_cast(f32, (u32)v96) * vgetq_lane_f32(t68, 0);
    u64 v98 = At<u64>(loc0, 0x10);
@@ -600,7 +600,7 @@ u64 Init47D508(Obj47D508* self, u8* a1, f32 f0) {
     f32 t88 = vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v116), vcreate_u64(v117))), 1);
     f32 v118 = At<f32>(self, 0x88);
     v4f t89 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(length, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v114), vcreate_u64(v115))), 0);
-    v4f t90 = vcombine_f32(vget_low_f32(vrecpeq_f32(t89)), vdup_n_f32(0));
+    v4f t90 = vcombine_f32(vrecpe_f32(vget_low_f32(t89)), vdup_n_f32(0));
     f32 v119 = At<f32>(self, 0x80);
     f32 v120 = At<f32>(self, 0x84);
     f32 t91 = v119 * vgetq_lane_f32(t90, 0);
@@ -646,7 +646,7 @@ u64 Init47D508(Obj47D508* self, u8* a1, f32 f0) {
       m131 = r10;
      } else {
       v4f t103 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(m118, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v114), vcreate_u64(v115))), 0);
-      v4f t104 = vcombine_f32(vget_low_f32(vrecpeq_f32(t103)), vdup_n_f32(0));
+      v4f t104 = vcombine_f32(vrecpe_f32(vget_low_f32(t103)), vdup_n_f32(0));
       u64 v127 = At<u64>(loc0, 0x20);
       u64 v128 = At<u64>(loc0, 0x28);
       f32 t105 = __builtin_bit_cast(f32, (u32)v127) + __builtin_bit_cast(f32, (u32)v127);

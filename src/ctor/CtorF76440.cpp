@@ -31,8 +31,9 @@ u64 InitF76440(ObjF76440* self, u32 a1) {
     u64 t3 = (u64)((frame + 0x0)) + t2;
     u64 v3 = At<u64>((void*)t3, 0x0);
     u64 t4 = (u64)(v3 >> (t0 & 63));
+    u64 rt0 = (u64)((u8*)self + 0x20);
     u32 t5 = (u32)(((u32)a1 == 0x18u) ? 1 : 0);
-    u64 t6 = (u64)((v2 == 0x0u) ? 0x0ull : (u64)(u64)((u8*)self + 0x20));
+    u64 t6 = (u64)((v2 == 0x0u) ? 0x0ull : rt0);
     u64 t7 = (u64)(((u32)(t5 & (u32)t4) != 0) ? t6 : 0x0ull);
     return t7;
 }

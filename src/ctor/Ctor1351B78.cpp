@@ -296,17 +296,7 @@ u64 Init1351B78(Obj1351B78* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6
                                                 At<u32>(loc14, 0x0) = (u32)l5;
                                                 At<u64>(frame, 0x20) = 0x0;
                                                 At<u64>(frame, 0x28) = v26;
-                                                for (;;) {
-                                                    u32 t13 = __atomic_load_n((u32*)((u8*)v26 + 0x8), __ATOMIC_ACQUIRE);
-                                                    u32 t14 = (u32)(t13 + 0x1u);
-                                                    u32 t15 = t13;
-                                                    u32 t16 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v26 + 0x8), &t15, t14, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                    if (t16 != 0) {
-                                                        continue;
-                                                    } else {
-                                                        break;
-                                                    }
-                                                }
+                                                __atomic_add_fetch((u32*)((u8*)v26 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                                 Pair2 p8 = Fn_FireConnection(self, a1, l6, (frame + 0x20), l7);
                                                 u64 r8 = p8.x;
                                                 u64 y8 = p8.y;

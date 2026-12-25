@@ -37,17 +37,7 @@ RetE7F670 InitE7F670(ObjE7F670* self) {
     if ((u32)v0 == 0) {
         ret.mUnk00 = 0x0;
         ret.mUnk08 = G_7101825338;
-        for (;;) {
-            u32 t0 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t1 = (u32)(t0 + 0x1u);
-            u32 t2 = t0;
-            u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t3 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         return ret;
     } else {
         u64 v1 = At<u64>(G_7101877130, 0);
@@ -64,17 +54,7 @@ RetE7F670 InitE7F670(ObjE7F670* self) {
                 if (v3 == 0) {  // cold
                     ret.mUnk00 = 0x0;  // cold
                     ret.mUnk08 = G_7101825338;  // cold
-                    for (;;) {  // cold
-                        u32 t6 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);  // cold
-                        u32 t7 = (u32)(t6 + 0x1u);  // cold
-                        u32 t8 = t6;  // cold
-                        u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // cold
-                        if (t9 != 0) {  // cold
-                            continue;  // cold
-                        } else {
-                            break;  // cold
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
                     return ret;  // cold
                 } else {
                     new (&ret) Result(((Result (*)(u64))v3)(v3));  // cold

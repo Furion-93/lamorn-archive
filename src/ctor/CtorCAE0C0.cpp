@@ -46,7 +46,7 @@ u64 InitCAE0C0(ObjCAE0C0* self, u8* a1, u8* a2, u8* a3, f32 f0) {
         f32 r3 = Fn_71000F0E7C((u8*)self + 0x6F0310, r2, (u8*)self + 0x6F0480, 0x1);
         f32 t1 = (r3 == 0.0f) ? 1.25f : r3;
         f32 v3 = At<f32>(a1, 0x0);
-        f32 t2 = t1 * f0;
+        [[gnu::nodebug]] f32 t2 = t1 * f0;
         f32 v4 = At<f32>(a3, 0x0);
         f32 t3 = v4 - v3;
         f32 v5 = G_71013BEBC8;

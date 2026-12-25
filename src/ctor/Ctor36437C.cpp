@@ -101,8 +101,8 @@ void Fn_710036437C(Obj36437C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 t10 = v23 - v24;
         f32 v26 = At<f32>((void*)m31, 0x220);
         f32 t11 = v25 - v26;
-        f32 t12 = t10 * t10;
-        f32 t13 = __builtin_elementwise_fma(t9, t9, t12);
+        [[gnu::nodebug]] f32 t12 = t10 * t10;
+        [[gnu::nodebug]] f32 t13 = __builtin_elementwise_fma(t9, t9, t12);
         f32 v27 = At<f32>(G_71013BEBF0, 0);
         f32 t14 = __builtin_elementwise_fma(t11, t11, t13);
         if (t14 > v27) {

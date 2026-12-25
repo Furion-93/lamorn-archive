@@ -70,17 +70,7 @@ u32 Fn_7101260470(Obj1260470* self, u64 a1) {
                             u64 t4 = (u64)(v7 + ((u64)v6 << 4));
                             u64 v8 = At<u64>((void*)t4, 0x0);
                             u64 v9 = At<u64>((void*)t4, 0x8);
-                            for (;;) {
-                                u32 t5 = __atomic_load_n((u32*)((u8*)v9 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t6 = (u32)(t5 + 0x1u);
-                                u32 t7 = t5;
-                                u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v9 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t8 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u32 m10;
                             u64 m9;
                             if (v8 == 0) {
@@ -98,17 +88,7 @@ u32 Fn_7101260470(Obj1260470* self, u64 a1) {
                             m23 = m10;
                             m22 = m9;
                         } else {
-                            for (;;) {
-                                u32 t9 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                                u32 t10 = (u32)(t9 + 0x1u);
-                                u32 t11 = t9;
-                                u32 t12 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t11, t10, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t12 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                             m19 = (u64)(u64)G_7101825338;
                             m23 = 0x0;
                             m22 = a1;

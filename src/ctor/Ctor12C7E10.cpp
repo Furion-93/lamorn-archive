@@ -52,7 +52,9 @@ f32 Fn_71012C7E10(Obj12C7E10* self, u8* a1) {
             } else {
                 u32 v7 = At<u32>((void*)r1, 0x398);
                 u64 v8 = self->mUnk08;
-                u64 t3 = (u64)((v7 != 0x0u) ? (u64)((u64)v8 + 0x58) : (u64)((u64)v8 + 0x54));
+                u64 t3 = (u64)((u64)((u64)v8 + 0x58));
+                if (!((v7 != 0x0u)))  // cold
+                    t3 = (u64)((u64)((u64)v8 + 0x54));  // cold
                 f32 v9 = At<f32>((void*)t3, 0x0);
                 m0 = v9;
             }

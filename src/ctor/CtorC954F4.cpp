@@ -78,8 +78,9 @@ void InitC954F4(ObjC954F4* self, u8* a1, u64 a2) {
         m16 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m16 : t1);
+    u32 t2 = (u32)(m16);
+    if (!((v6 != 0x0u)))
+        t2 = (u32)((u32)((u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8))));
     if (!(t2 == 0)) {
         At<void*>(frame, 0x8) = (u8*)self + 0x58;
         At<void*>(loc10, 0x0) = (u8*)self + 0x38;

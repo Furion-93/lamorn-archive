@@ -168,13 +168,13 @@ void Fn_71006FB45C(Obj6FB45C* self, u64 a1, u32 a2, u64 a3, f32 f0, f32 f1, f32 
                 f64 v7 = At<f64>(G_71013BF2E0, 0);
                 v4f t8 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t6, vdupq_n_f32(0), 0), 0), t7, 0);
                 v4f t9 = vcombine_f32(vget_low_f32(vmaxq_f32(t8, vreinterpretq_f32_f64(vsetq_lane_f64(v7, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                v4f t10 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t9)), vdup_n_f32(0));
-                v4f t11 = vcombine_f32(vget_low_f32(vmulq_f32(t10, t10)), vdup_n_f32(0));
-                v4f t12 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t9, t11)), vdup_n_f32(0));
-                v4f t13 = vcombine_f32(vget_low_f32(vmulq_f32(t10, t12)), vdup_n_f32(0));
-                v4f t14 = vcombine_f32(vget_low_f32(vmulq_f32(t13, t13)), vdup_n_f32(0));
-                v4f t15 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t9, t14)), vdup_n_f32(0));
-                v4f t16 = vcombine_f32(vget_low_f32(vmulq_f32(t13, t15)), vdup_n_f32(0));
+                v4f t10 = vcombine_f32(vrsqrte_f32(vget_low_f32(t9)), vdup_n_f32(0));
+                v4f t11 = vcombine_f32(vmul_f32(vget_low_f32(t10), vget_low_f32(t10)), vdup_n_f32(0));
+                v4f t12 = vcombine_f32(vrsqrts_f32(vget_low_f32(t9), vget_low_f32(t11)), vdup_n_f32(0));
+                v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t10), vget_low_f32(t12)), vdup_n_f32(0));
+                v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t13)), vdup_n_f32(0));
+                v4f t15 = vcombine_f32(vrsqrts_f32(vget_low_f32(t9), vget_low_f32(t14)), vdup_n_f32(0));
+                v4f t16 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t15)), vdup_n_f32(0));
                 f32 t17 = t6 * vgetq_lane_f32(t16, 0);
                 m32 = t17;
             }
@@ -274,7 +274,7 @@ void Fn_71006FB45C(Obj6FB45C* self, u64 a1, u32 a2, u64 a3, f32 f0, f32 f1, f32 
                     f32 t26 = t25 * 360.0f;
                     At<f32>(loc28, 0x24) = v33;
                     Floats3f r12 = Fn_SafeNormalized((loc28 + 0x1C));
-                    f32 t27 = r9.f1 * r12.f1;
+                    [[gnu::nodebug]] f32 t27 = r9.f1 * r12.f1;
                     f32 t28 = __builtin_elementwise_fma(r9.f0, r12.f0, t27);
                     u32 v34 = self->mUnk148;
                     f32 t29 = -(t25 * 360.0f);

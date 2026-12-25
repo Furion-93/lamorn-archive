@@ -45,10 +45,11 @@ u64 Fn_71002106E4(Obj2106E4* self, u8* a1, f32 f0) {
             for (;;) {
                 u64 t5 = (u64)(l1 >> 1);
                 u64 t6 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));
-                u64 t7 = (u64)(l1 + t6);
                 u64 t8 = (u64)(l0 + t5 * 0x14ull);
                 u32 v4 = At<u32>((void*)t8, 0x0);
-                u64 t9 = (u64)((v4 < v3) ? t7 : t5);
+                u64 t9 = (u64)(t5);
+                if ((v4 < v3))  // cold
+                    t9 = (u64)((u64)((u64)(l1 + t6)));  // cold
                 u64 t10 = (u64)((v4 < v3) ? (u64)(u64)((u8*)t8 + 0x14) : l0);
                 if ((s64)t9 > (s64)0x0ull) {
                     u64 nl0 = t10;

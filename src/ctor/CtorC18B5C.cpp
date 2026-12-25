@@ -34,7 +34,7 @@ f32 GetC18B5C(ObjC18B5C* self, u64 a1, u8* a2, f32 f0) {  // hot
             f32 v8 = At<f32>((void*)v5, 0x44);  // cold
             f32 t2 = v3 - v6;  // cold
             f32 v9 = At<f32>(a2, 0x8);  // cold
-            f32 t3 = t1 * t1;  // cold
+            [[gnu::nodebug]] f32 t3 = t1 * t1;  // cold
             f32 t4 = v9 - v8;  // cold
             f32 t5 = __builtin_elementwise_fma(t2, t2, t3);  // cold
             f32 t6 = __builtin_elementwise_fma(t4, t4, t5);  // cold

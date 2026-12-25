@@ -112,8 +112,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
             u32 v13 = self->mUnk38;
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);
-                m27 = t4;
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m24;
             }
@@ -201,8 +201,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                         u32 v25 = At<u32>((void*)m46, 0x0);
                         u32 m49;
                         if (m47 == 0) {
-                            u32 t8 = (u32)__builtin_bswap32(v25);
-                            m49 = t8;
+                            u32 t8 = (u32)((u32)(v25) >> 24 | ((u32)(v25) >> 8 & 0xFF00) | ((u32)(v25) << 8 & 0xFF0000) | (u32)(v25) << 24);  // cold
+                            m49 = t8;  // cold
                         } else {
                             m49 = v25;
                         }
@@ -285,8 +285,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                         u32 v34 = At<u32>((void*)m68, 0x0);
                         u32 m71;
                         if (m69 == 0) {
-                            u32 t18 = (u32)__builtin_bswap32(v34);
-                            m71 = t18;
+                            u32 t18 = (u32)((u32)(v34) >> 24 | ((u32)(v34) >> 8 & 0xFF00) | ((u32)(v34) << 8 & 0xFF0000) | (u32)(v34) << 24);  // cold
+                            m71 = t18;  // cold
                         } else {
                             m71 = v34;
                         }
@@ -395,8 +395,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                         u32 v46 = At<u32>((void*)m124, 0x0);
                         u32 m127;
                         if (m125 == 0) {
-                            u32 t29 = (u32)__builtin_bswap32(v46);
-                            m127 = t29;
+                            u32 t29 = (u32)((u32)(v46) >> 24 | ((u32)(v46) >> 8 & 0xFF00) | ((u32)(v46) << 8 & 0xFF0000) | (u32)(v46) << 24);  // cold
+                            m127 = t29;  // cold
                         } else {
                             m127 = v46;
                         }
@@ -619,8 +619,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                         u32 v64 = At<u32>((void*)m241, 0x0);
                         u32 m244;
                         if (m242 == 0) {
-                            u32 t51 = (u32)__builtin_bswap32(v64);
-                            m244 = t51;
+                            u32 t51 = (u32)((u32)(v64) >> 24 | ((u32)(v64) >> 8 & 0xFF00) | ((u32)(v64) << 8 & 0xFF0000) | (u32)(v64) << 24);  // cold
+                            m244 = t51;  // cold
                         } else {
                             m244 = v64;
                         }
@@ -703,8 +703,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                         u32 v73 = At<u32>((void*)m263, 0x0);
                         u32 m266;
                         if (m264 == 0) {
-                            u32 t61 = (u32)__builtin_bswap32(v73);
-                            m266 = t61;
+                            u32 t61 = (u32)((u32)(v73) >> 24 | ((u32)(v73) >> 8 & 0xFF00) | ((u32)(v73) << 8 & 0xFF0000) | (u32)(v73) << 24);  // cold
+                            m266 = t61;  // cold
                         } else {
                             m266 = v73;
                         }
@@ -851,8 +851,8 @@ Pair2 Init7B7340(Obj7B7340* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
                             u32 v85 = At<u32>((void*)m319, 0x0);
                             u32 m322;
                             if (m320 == 0) {
-                                u32 t72 = (u32)__builtin_bswap32(v85);
-                                m322 = t72;
+                                u32 t72 = (u32)((u32)(v85) >> 24 | ((u32)(v85) >> 8 & 0xFF00) | ((u32)(v85) << 8 & 0xFF0000) | (u32)(v85) << 24);  // cold
+                                m322 = t72;  // cold
                             } else {
                                 m322 = v85;
                             }

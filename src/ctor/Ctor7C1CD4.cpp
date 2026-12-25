@@ -175,10 +175,11 @@ void Fn_71007C1CD4(Obj7C1CD4* self, u8* a1, u8* a2, u32 a3) {
                         for (;;) {
                             u64 t13 = (u64)(l8 >> 1);
                             u64 t14 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l8 >> 1));
-                            u64 t15 = (u64)(l8 + t14);
                             u64 t16 = (u64)(l7 + t13 * 0x14ull);
                             u32 v30 = At<u32>((void*)t16, 0x0);
-                            u64 t17 = (u64)((v30 < v29) ? t15 : t13);
+                            u64 t17 = (u64)(t13);
+                            if ((v30 < v29))  // cold
+                                t17 = (u64)((u64)((u64)(l8 + t14)));  // cold
                             u64 t18 = (u64)((v30 < v29) ? (u64)((u64)t16 + 0x14) : l7);
                             if ((s64)t17 > (s64)0x0ull) {
                                 u64 nl7 = t18;

@@ -116,7 +116,7 @@ u64 Fn_710038D0D4(Obj38D0D4* self, u8* a1, f32 f0) {
                                 f32 t7 = r5.f1 - v16;  // warm
                                 f32 t8 = r5.f0 - v15;  // warm
                                 f32 v17 = At<f32>(a1, 0x8);  // warm
-                                f32 t9 = t7 * t7;  // warm
+                                [[gnu::nodebug]] f32 t9 = t7 * t7;  // warm
                                 f32 t10 = r5.f2 - v17;  // warm
                                 f32 t11 = __builtin_elementwise_fma(t8, t8, t9);  // warm
                                 f32 t12 = __builtin_elementwise_fma(t10, t10, t11);  // warm

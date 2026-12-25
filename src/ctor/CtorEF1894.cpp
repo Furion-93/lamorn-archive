@@ -39,7 +39,7 @@ u32 GetEF1894(ObjEF1894* self, u8* a1, u8* a2, f32 f0) {
         f32 v1 = At<f32>(a1, 0x14);
         f32 v2 = At<f32>(a1, 0x24);
         Floats3f r1 = Fn_Normalized(a2);
-        f32 t0 = v1 * r1.f1;
+        [[gnu::nodebug]] f32 t0 = v1 * r1.f1;
         f32 t1 = __builtin_elementwise_fma(v0, r1.f0, t0);
         f32 t2 = __builtin_elementwise_fma(v2, r1.f2, t1);
         f32 t3 = __builtin_fabsf(t2);

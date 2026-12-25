@@ -266,18 +266,18 @@ void Fn_71001A601C(Obj1A601C* self, u8* a1) {
         u64 v45 = self->mUnkF0;
         self->mUnkE8 = t24;
         v4f t26 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t24, vdupq_n_f32(0), 0), 0), t25, 0);
-        v4f t27 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t26)), vdup_n_f32(0));
+        v4f t27 = vcombine_f32(vrsqrte_f32(vget_low_f32(t26)), vdup_n_f32(0));
         v4f t28 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t26, vdupq_n_f32(0)))), vdup_n_f32(0));
-        v4f t29 = vcombine_f32(vget_low_f32(vmulq_f32(t27, t27)), vdup_n_f32(0));
-        v4f t30 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t26, t29)), vdup_n_f32(0));
-        v4f t31 = vcombine_f32(vget_low_f32(vmulq_f32(t27, t30)), vdup_n_f32(0));
+        v4f t29 = vcombine_f32(vmul_f32(vget_low_f32(t27), vget_low_f32(t27)), vdup_n_f32(0));
+        v4f t30 = vcombine_f32(vrsqrts_f32(vget_low_f32(t26), vget_low_f32(t29)), vdup_n_f32(0));
+        v4f t31 = vcombine_f32(vmul_f32(vget_low_f32(t27), vget_low_f32(t30)), vdup_n_f32(0));
         v4f t32 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v44, vdupq_n_f32(0), 0), 0), t25, 0);
         v4f t33 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t31), vreinterpretq_u32_f32(t28)))), vdup_n_f32(0));
-        v4f t34 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t32)), vdup_n_f32(0));
+        v4f t34 = vcombine_f32(vrsqrte_f32(vget_low_f32(t32)), vdup_n_f32(0));
         v4f t35 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t32, vdupq_n_f32(0)))), vdup_n_f32(0));
-        v4f t36 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t34)), vdup_n_f32(0));
-        v4f t37 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t32, t36)), vdup_n_f32(0));
-        v4f t38 = vcombine_f32(vget_low_f32(vmulq_f32(t34, t37)), vdup_n_f32(0));
+        v4f t36 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t34)), vdup_n_f32(0));
+        v4f t37 = vcombine_f32(vrsqrts_f32(vget_low_f32(t32), vget_low_f32(t36)), vdup_n_f32(0));
+        v4f t38 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t37)), vdup_n_f32(0));
         v4f t39 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t38), vreinterpretq_u32_f32(t35)))), vdup_n_f32(0));
         v4f m48;
         v4f m54;
@@ -329,15 +329,15 @@ void Fn_71001A601C(Obj1A601C* self, u8* a1) {
             At<u64>(loc0, 0x28) = vgetq_lane_u64(vreinterpretq_u64_f32(m54), 1);  // warm 18
             f32 v57 = self->mUnkE8;  // warm 18
             v4f t40 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v57, vdupq_n_f32(0), 0), 0), m55, 0);  // warm 18
-            v4f t41 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t40)), vdup_n_f32(0));  // warm 18
+            v4f t41 = vcombine_f32(vrsqrte_f32(vget_low_f32(t40)), vdup_n_f32(0));  // warm 18
             v4f t42 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t40, vdupq_n_f32(0)))), vdup_n_f32(0));  // warm 18
-            v4f t43 = vcombine_f32(vget_low_f32(vmulq_f32(t41, t41)), vdup_n_f32(0));  // warm 18
-            v4f t44 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t40, t43)), vdup_n_f32(0));  // warm 18
+            v4f t43 = vcombine_f32(vmul_f32(vget_low_f32(t41), vget_low_f32(t41)), vdup_n_f32(0));  // warm 18
+            v4f t44 = vcombine_f32(vrsqrts_f32(vget_low_f32(t40), vget_low_f32(t43)), vdup_n_f32(0));  // warm 18
             At<u64>(loc0, 0x30) = (u64)__builtin_bit_cast(u32, m53);  // warm 18
             At<u64>(loc0, 0x38) = 0x0;  // warm 18
             At<u64>(loc0, 0x40) = (u64)__builtin_bit_cast(u32, m52);  // warm 18
             At<u64>(loc0, 0x48) = 0x0;  // warm 18
-            v4f t45 = vcombine_f32(vget_low_f32(vmulq_f32(t41, t44)), vdup_n_f32(0));  // warm 18
+            v4f t45 = vcombine_f32(vmul_f32(vget_low_f32(t41), vget_low_f32(t44)), vdup_n_f32(0));  // warm 18
             v4f t46 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t45), vreinterpretq_u32_f32(t42)))), vdup_n_f32(0));  // warm 18
             f32 t47 = v57 * vgetq_lane_f32(t46, 0);  // warm 18
             Fn_71001D5F80(v56, m22, (u8*)self + 0x80, t47);  // warm 18

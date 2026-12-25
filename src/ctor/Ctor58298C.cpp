@@ -120,17 +120,7 @@ u64 Init58298C(Obj58298C* self, u8* a1) {
         self->mUnk10 = v20;
         u64 v21 = At<u64>((void*)m6, 0x980);
         self->mUnk18 = v21;
-        for (;;) {
-            u32 t8 = __atomic_load_n((u32*)((u8*)v21 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t9 = (u32)(t8 + 0x1u);
-            u32 t10 = t8;
-            u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v21 + 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t11 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v21 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         m14 = m10;
     } else {
         m14 = r12;

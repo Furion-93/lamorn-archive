@@ -1425,13 +1425,13 @@ u64 Fn_7100034C08(Obj34C08* self, u8* a1, u64 a2, f32 f0) {
                                         f64 v168 = At<f64>(frame, 0x8);
                                         v4f t101 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t100, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v166), vcreate_u64(v167))), 0);
                                         v4f t102 = vcombine_f32(vget_low_f32(vmaxq_f32(t101, vreinterpretq_f32_f64(vsetq_lane_f64(v168, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                        v4f t103 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t102)), vdup_n_f32(0));
-                                        v4f t104 = vcombine_f32(vget_low_f32(vmulq_f32(t103, t103)), vdup_n_f32(0));
-                                        v4f t105 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t102, t104)), vdup_n_f32(0));
-                                        v4f t106 = vcombine_f32(vget_low_f32(vmulq_f32(t103, t105)), vdup_n_f32(0));
-                                        v4f t107 = vcombine_f32(vget_low_f32(vmulq_f32(t106, t106)), vdup_n_f32(0));
-                                        v4f t108 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t102, t107)), vdup_n_f32(0));
-                                        v4f t109 = vcombine_f32(vget_low_f32(vmulq_f32(t106, t108)), vdup_n_f32(0));
+                                        v4f t103 = vcombine_f32(vrsqrte_f32(vget_low_f32(t102)), vdup_n_f32(0));
+                                        v4f t104 = vcombine_f32(vmul_f32(vget_low_f32(t103), vget_low_f32(t103)), vdup_n_f32(0));
+                                        v4f t105 = vcombine_f32(vrsqrts_f32(vget_low_f32(t102), vget_low_f32(t104)), vdup_n_f32(0));
+                                        v4f t106 = vcombine_f32(vmul_f32(vget_low_f32(t103), vget_low_f32(t105)), vdup_n_f32(0));
+                                        v4f t107 = vcombine_f32(vmul_f32(vget_low_f32(t106), vget_low_f32(t106)), vdup_n_f32(0));
+                                        v4f t108 = vcombine_f32(vrsqrts_f32(vget_low_f32(t102), vget_low_f32(t107)), vdup_n_f32(0));
+                                        v4f t109 = vcombine_f32(vmul_f32(vget_low_f32(t106), vget_low_f32(t108)), vdup_n_f32(0));
                                         f32 t110 = t100 * vgetq_lane_f32(t109, 0);
                                         m483 = t110;
                                     }

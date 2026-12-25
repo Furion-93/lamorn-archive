@@ -82,8 +82,9 @@ void Fn_7100B1AEF0(ObjB1AEF0* self, u8* a1, u8* a2) {
   m8 = (u64)(u64)self;
  }
  u32 v6 = At<u32>(a1, 0x38);
- u32 t1 = (u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
- u32 t2 = (u32)((v6 != 0x0u) ? m16 : t1);
+ u32 t2 = (u32)(m16);
+ if (!((v6 != 0x0u)))  // cold
+     t2 = (u32)((u32)((u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8))));  // cold
  if (!(t2 == 0)) {
   At<void*>(loc0, 0x48) = (u8*)self + 0x144;
   At<void*>(loc0, 0x50) = (u8*)self + 0x168;

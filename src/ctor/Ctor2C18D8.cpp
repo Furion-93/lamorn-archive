@@ -244,7 +244,7 @@ u32 Fn_71002C18D8(Obj2C18D8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                                 f32 t32 = r5.f0 - f1;
                                 f32 t33 = r5.f1 - v9;
                                 f32 t34 = r5.f2 - v10;
-                                f32 t35 = t33 * t33;
+                                [[gnu::nodebug]] f32 t35 = t33 * t33;
                                 f32 t36 = __builtin_elementwise_fma(t32, t32, t35);
                                 f32 t37 = __builtin_elementwise_fma(t34, t34, t36);
                                 if (!(t37 < t26)) {
@@ -294,7 +294,7 @@ u32 Fn_71002C18D8(Obj2C18D8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 f32 t38 = r10.f0 - f1;
                 f32 t39 = r10.f1 - f2;
                 f32 t40 = r10.f2 - f3;
-                f32 t41 = t39 * t39;
+                [[gnu::nodebug]] f32 t41 = t39 * t39;
                 f32 t42 = __builtin_elementwise_fma(t38, t38, t41);
                 f32 t43 = f0 * f0;
                 f32 t44 = __builtin_elementwise_fma(t40, t40, t42);

@@ -67,7 +67,7 @@ void Fn_7100CF4A6C(ObjCF4A6C* self, u64 a1) {
             if (!(!(t16 > t19))) {
                 f32 v16 = At<f32>((void*)v6, 0x0);
                 f32 v17 = At<f32>((void*)v6, 0x10);
-                f32 t20 = v17 * 0.0f;
+                [[gnu::nodebug]] f32 t20 = v17 * 0.0f;
                 f32 v18 = At<f32>((void*)v6, 0x20);
                 f32 t21 = __builtin_elementwise_fma(v16, t3, t20);
                 f32 t22 = __builtin_elementwise_fma(v18, t4, t21);

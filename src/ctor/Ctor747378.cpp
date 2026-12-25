@@ -93,8 +93,8 @@ Pair2 Fn_7100747378(Obj747378* self) {
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);
-                m9 = t4;
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }
@@ -192,8 +192,8 @@ Pair2 Fn_7100747378(Obj747378* self) {
                     }
                     u32 m20;
                     if (m19 == 0) {
-                        u32 t14 = (u32)__builtin_bswap32(m18);
-                        m20 = t14;
+                        u32 t14 = (u32)((u32)(m18) >> 24 | ((u32)(m18) >> 8 & 0xFF00) | ((u32)(m18) << 8 & 0xFF0000) | (u32)(m18) << 24);  // cold
+                        m20 = t14;  // cold
                     } else {
                         m20 = m18;
                     }

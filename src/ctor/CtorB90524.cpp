@@ -257,33 +257,13 @@ u32 Fn_7100B90524(ObjB90524* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
             }
             u64 v26 = self->mUnk10;
             if (v26 != 0) {
-                for (;;) {
-                    u32 t7 = __atomic_load_n((u32*)(G_71018520BC), __ATOMIC_ACQUIRE);
-                    u32 t8 = (u32)(t7 - 0x1u);
-                    u32 t9 = t7;
-                    u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)(G_71018520BC), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t10 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_sub_fetch((u32*)(G_71018520BC), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v27 = At<u64>((void*)v26, 0x20);
                 Fn_71000FBF14(v27);
                 Fn_71000FBF14(v26);
             }
         } else {
-            for (;;) {
-                u32 t11 = __atomic_load_n((u32*)(G_71018520BC), __ATOMIC_ACQUIRE);
-                u32 t12 = (u32)(t11 - 0x1u);
-                u32 t13 = t11;
-                u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)(G_71018520BC), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t14 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_sub_fetch((u32*)(G_71018520BC), 0x1u, __ATOMIC_ACQ_REL);
             u64 v28 = At<u64>((void*)v19, 0x20);
             Fn_71000FBF14(v28);
             Fn_71000FBF14(v19);

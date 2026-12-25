@@ -130,17 +130,7 @@ u64 Init1366C38(Obj1366C38* self, u64 a1, f32 f0) {
         for (;;) {
             u32 v26 = At<u32>((void*)l0, 0x20);
             if (v26 == 0x38A91670u) {
-                for (;;) {
-                    u32 t35 = __atomic_load_n((u32*)((u8*)l0 + 0x28), __ATOMIC_ACQUIRE);
-                    u32 t36 = (u32)(t35 + 0x1u);
-                    u32 t37 = t35;
-                    u32 t38 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)l0 + 0x28), &t37, t36, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t38 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)l0 + 0x28), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v27 = At<u64>((void*)l0, 0x78);
                 if (v27 == 0) {
                     m10 = 15.0f;

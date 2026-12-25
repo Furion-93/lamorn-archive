@@ -131,8 +131,8 @@ u64 Fn_7100822128(Obj822128* self, u8* a1) {
                                     if (!(v16 != 0)) {
                                         self->mUnk290 = 0x1;
                                     }
-                                    f32 t12 = r3.f1 * r3.f1;
-                                    f32 t13 = __builtin_elementwise_fma(r3.f0, r3.f0, t12);
+                                    [[gnu::nodebug]] f32 t12 = r3.f1 * r3.f1;
+                                    [[gnu::nodebug]] f32 t13 = __builtin_elementwise_fma(r3.f0, r3.f0, t12);
                                     f32 t14 = __builtin_elementwise_fma(r3.f2, r3.f2, t13);
                                     f32 m5;
                                     f32 m6;

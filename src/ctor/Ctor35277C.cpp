@@ -86,8 +86,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                 f32 t9 = __builtin_elementwise_fma(v16, r1.f2, t8);
                 f32 v18 = At<f32>(loc34, 0x2C);
                 f32 v19 = At<f32>(loc34, 0x30);
-                f32 t10 = r1.f1 * v19;
-                f32 t11 = __builtin_elementwise_fma(v18, r1.f0, t10);
+                [[gnu::nodebug]] f32 t10 = r1.f1 * v19;
+                [[gnu::nodebug]] f32 t11 = __builtin_elementwise_fma(v18, r1.f0, t10);
                 f32 v20 = At<f32>(loc34, 0x34);
                 f32 v21 = At<f32>(loc34, 0x38);
                 At<f32>(loc34, 0x8) = v21;
@@ -169,8 +169,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                     f32 t26 = __builtin_elementwise_fma(v40, r7.f2, t25);
                     f32 v42 = At<f32>(loc34, 0x2C);
                     f32 v43 = At<f32>(loc34, 0x30);
-                    f32 t27 = r7.f1 * v43;
-                    f32 t28 = __builtin_elementwise_fma(v42, r7.f0, t27);
+                    [[gnu::nodebug]] f32 t27 = r7.f1 * v43;
+                    [[gnu::nodebug]] f32 t28 = __builtin_elementwise_fma(v42, r7.f0, t27);
                     f32 v44 = At<f32>(loc34, 0x34);
                     f32 v45 = At<f32>(loc34, 0x38);
                     At<f32>(loc34, 0x8) = v45;
@@ -250,8 +250,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                         f32 t40 = __builtin_elementwise_fma(v64, r13.f2, t39);
                         f32 v66 = At<f32>(loc34, 0x2C);
                         f32 v67 = At<f32>(loc34, 0x30);
-                        f32 t41 = r13.f1 * v67;
-                        f32 t42 = __builtin_elementwise_fma(v66, r13.f0, t41);
+                        [[gnu::nodebug]] f32 t41 = r13.f1 * v67;
+                        [[gnu::nodebug]] f32 t42 = __builtin_elementwise_fma(v66, r13.f0, t41);
                         f32 v68 = At<f32>(loc34, 0x34);
                         f32 v69 = At<f32>(loc34, 0x38);
                         At<f32>(loc34, 0x8) = v69;
@@ -332,8 +332,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                             f32 t55 = __builtin_elementwise_fma(v88, r19.f2, t54);
                             f32 v90 = At<f32>(loc34, 0x2C);
                             f32 v91 = At<f32>(loc34, 0x30);
-                            f32 t56 = r19.f1 * v91;
-                            f32 t57 = __builtin_elementwise_fma(v90, r19.f0, t56);
+                            [[gnu::nodebug]] f32 t56 = r19.f1 * v91;
+                            [[gnu::nodebug]] f32 t57 = __builtin_elementwise_fma(v90, r19.f0, t56);
                             f32 v92 = At<f32>(loc34, 0x34);
                             f32 v93 = At<f32>(loc34, 0x38);
                             At<f32>(loc34, 0x8) = v93;
@@ -413,8 +413,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                                 f32 t69 = __builtin_elementwise_fma(v112, r25.f2, t68);
                                 f32 v114 = At<f32>(loc34, 0x2C);
                                 f32 v115 = At<f32>(loc34, 0x30);
-                                f32 t70 = r25.f1 * v115;
-                                f32 t71 = __builtin_elementwise_fma(v114, r25.f0, t70);
+                                [[gnu::nodebug]] f32 t70 = r25.f1 * v115;
+                                [[gnu::nodebug]] f32 t71 = __builtin_elementwise_fma(v114, r25.f0, t70);
                                 f32 v116 = At<f32>(loc34, 0x34);
                                 f32 v117 = At<f32>(loc34, 0x38);
                                 At<f32>(loc34, 0x8) = v117;
@@ -495,8 +495,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                                     f32 t84 = __builtin_elementwise_fma(v136, r31.f2, t83);
                                     f32 v138 = At<f32>(loc34, 0x2C);
                                     f32 v139 = At<f32>(loc34, 0x30);
-                                    f32 t85 = r31.f1 * v139;
-                                    f32 t86 = __builtin_elementwise_fma(v138, r31.f0, t85);
+                                    [[gnu::nodebug]] f32 t85 = r31.f1 * v139;
+                                    [[gnu::nodebug]] f32 t86 = __builtin_elementwise_fma(v138, r31.f0, t85);
                                     f32 v140 = At<f32>(loc34, 0x34);
                                     f32 v141 = At<f32>(loc34, 0x38);
                                     At<f32>(loc34, 0x8) = v141;
@@ -568,8 +568,8 @@ u32 Fn_710035277C(Obj35277C* self, u8* a1, u8* a2) {
                                 f32 t97 = __builtin_elementwise_fma(v157, r37.f2, t96);
                                 f32 v159 = At<f32>(loc34, 0x2C);
                                 f32 v160 = At<f32>(loc34, 0x30);
-                                f32 t98 = r37.f1 * v160;
-                                f32 t99 = __builtin_elementwise_fma(v159, r37.f0, t98);
+                                [[gnu::nodebug]] f32 t98 = r37.f1 * v160;
+                                [[gnu::nodebug]] f32 t99 = __builtin_elementwise_fma(v159, r37.f0, t98);
                                 f32 v161 = At<f32>(loc34, 0x34);
                                 f32 v162 = At<f32>(loc34, 0x38);
                                 At<f32>(loc34, 0x8) = v162;

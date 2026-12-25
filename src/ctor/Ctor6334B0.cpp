@@ -86,7 +86,7 @@ Floats4f Init6334B0(Obj6334B0* self) {
     f32 t18 = t15 / t16;
     f32 v12 = At<f32>(G_71013BEB4C, 0);
     f32 t19 = t18 * v12;
-    f32 t20 = t19 * t17;
+    [[gnu::nodebug]] f32 t20 = t19 * t17;
     At<f32>(loc24, 0x0) = t20;
     new ((loc0 + 0x0)) Result(Fn_RotationY633694((loc24 + 0x0)));
     f32 t21 = -(t0);

@@ -70,22 +70,12 @@ void Fn_7100A8B8CC(ObjA8B8CC* self, u64 a1, u64 a2) {
                         u64 v8 = At<u64>(loc4, 0x2A4);
                         u64 t1 = (u64)(v7 + (v7 << 2));
                         u64 t2 = (u64)(t1 << 2);
-                        u64 l0 = v8;
-                        u64 l1 = t2;
-                        for (;;) {
+                        u8 (*l0)[0x14] = (u8 (*)[0x14])(v8);
+                        u8 (*e0)[0x14] = (u8 (*)[0x14])((u8*)l0 + (t2));
+                        for (; l0 != e0; ++l0) {
                             u32 v9 = At<u32>((void*)l0, 0x0);
                             At<u32>(loc4, 0x0) = v9;
                             Fn_7100A8BA40(r7, (loc4 + 0x0));
-                            u64 t3 = (u64)(l1 - 0x14ull);
-                            if (l1 != 0x14ull) {
-                                u64 nl0 = (u64)(u64)(u8*)l0 + 0x14;
-                                u64 nl1 = t3;
-                                l0 = nl0;
-                                l1 = nl1;
-                                continue;
-                            } else {
-                                break;
-                            }
                         }
                     }
                 }

@@ -8,7 +8,6 @@ struct Weights72ED8C {
     f32 Apply(const f32* values) const;  // 0x710072ED8C
 };
 
-// m: the original loads the fifth weight earlier (scheduling only).
 // 0x710072ED8C
 f32 Weights72ED8C::Apply(const f32* values) const {
     f32 sum = 0.0f;

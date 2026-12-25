@@ -88,9 +88,9 @@ void Fn_7100FEA4B0(ObjFEA4B0* self, u8* a1) {
             u64 t4 = (u64)(s32)m26;
             u64 t5 = (u64)(t4 << 2);
             u64 l2 = m23;
-            u64 l3 = v7;
-            u64 l4 = t5;
-            for (;;) {
+            u32* l3 = (u32*)(v7);
+            u32* e3 = l3 + t4;
+            for (; l3 != e3; ++l3) {
                 u32 v8 = At<u32>((void*)l3, 0x0);
                 u64 r4 = Fn_710033F0D8((u8*)m25 + 0x38, (u64)v8);
                 u64 m31;
@@ -100,18 +100,8 @@ void Fn_7100FEA4B0(ObjFEA4B0* self, u8* a1) {
                     u64 r5 = Fn_7100FE3B14(r4, m25);
                     m31 = r5;
                 }
-                u64 t6 = (u64)(l4 - 0x4ull);
-                if (l4 != 0x4ull) {
-                    u64 nl2 = m31;
-                    u64 nl3 = (u64)(u64)(u8*)l3 + 0x4;
-                    u64 nl4 = t6;
-                    l2 = nl2;
-                    l3 = nl3;
-                    l4 = nl4;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl2 = m31;
+                l2 = nl2;
             }
         }
         Fn_InitFEA80C((u8*)self + 0xC8, (loc8 + 0x450));

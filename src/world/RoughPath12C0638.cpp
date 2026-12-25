@@ -218,7 +218,9 @@ bool RoughPath12C0638(Self12C0638* self, World12C0638* world, Path12C0638* path,
             f32 len = Vec3Length(&d);
             if (!(len < twoMin)) {
                 f32 k = 1.0f / len;
-                AudioVec3 dir = {k * d.x, k * d.y, k * d.z};
+                f32 prod1 = k * d.y;
+                f32 prod2 = k * d.z;
+                AudioVec3 dir = {k * d.x, prod1, prod2};
                 AudioVec3 r = rng->NextVec3();
                 r.x = r.x + r.x + -1.0f;
                 r.y = r.y + r.y + -1.0f;

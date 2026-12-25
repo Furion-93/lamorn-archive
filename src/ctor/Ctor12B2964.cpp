@@ -77,7 +77,7 @@ u32 Init12B2964(Obj12B2964* self, u8* a1, u64 a2, u32 a3) {
             f32 v16 = At<f32>(a1, 0x78);
             f32 v17 = At<f32>(a1, 0x7C);
             f32 v18 = At<f32>(a1, 0x80);
-            f32 t12 = v17 * v17;
+            [[gnu::nodebug]] f32 t12 = v17 * v17;
             u64 v19 = self->mUnk08;
             f32 t13 = __builtin_elementwise_fma(v16, v16, t12);
             f32 t14 = __builtin_elementwise_fma(v18, v18, t13);
@@ -105,9 +105,9 @@ u32 Init12B2964(Obj12B2964* self, u8* a1, u64 a2, u32 a3) {
             Floats3f r8 = Fn_SafeNormalized((u64)(u64)(loc4 + 0x4));
             f32 v24 = At<f32>(a1, 0x84);
             f32 v25 = At<f32>(a1, 0x88);
-            f32 t20 = v25 * r8.f1;
+            [[gnu::nodebug]] f32 t20 = v25 * r8.f1;
             f32 t21 = v25 * v25;
-            f32 t22 = __builtin_elementwise_fma(v24, r8.f0, t20);
+            [[gnu::nodebug]] f32 t22 = __builtin_elementwise_fma(v24, r8.f0, t20);
             f32 v26 = At<f32>(a1, 0x8C);
             f32 t23 = __builtin_elementwise_fma(v24, v24, t21);
             f32 t24 = __builtin_elementwise_fma(v26, r8.f2, t22);

@@ -78,10 +78,11 @@ u64 InitCC4260(ObjCC4260* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                         for (;;) {
                             u64 t6 = (u64)(l1 >> 1);
                             u64 t7 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));
-                            u64 t8 = (u64)(l1 + t7);
                             u64 t9 = (u64)(l0 + t6 * 0x14ull);
                             u32 v10 = At<u32>((void*)t9, 0x0);
-                            u64 t10 = (u64)((v10 < v3) ? t8 : t6);
+                            u64 t10 = (u64)(t6);
+                            if ((v10 < v3))  // cold
+                                t10 = (u64)((u64)((u64)(l1 + t7)));  // cold
                             u64 t11 = (u64)((v10 < v3) ? (u64)(u64)((u8*)t9 + 0x14) : l0);
                             if ((s64)t10 > (s64)0x0ull) {
                                 u64 nl0 = t11;

@@ -217,7 +217,9 @@ AudioVec3 CameraSweep4AB4DC(Self4AB4DC* self, World4AB4DC* world, const AudioVec
             AudioVec3 sum = {0.0f, 0.0f, 0.0f};
             s32 n = 0;
             for (Hit4AB4DC *hit = r.mHits.mData, *end = hit + r.mHits.mCount; hit != end; ++hit) {
-                HitInfo4AB4DC* info = hit->mFirst.mId != 0xFFFFFFFF ? &hit->mFirst : &hit->mSecond;
+                HitInfo4AB4DC* info = &hit->mFirst;
+                if (!(hit->mFirst.mId != 0xFFFFFFFF))  // cold
+                    info = &hit->mSecond;  // cold
                 sum.x += info->mNormal.x;
                 sum.y += info->mNormal.y;
                 sum.z += info->mNormal.z;
@@ -244,7 +246,9 @@ AudioVec3 CameraSweep4AB4DC(Self4AB4DC* self, World4AB4DC* world, const AudioVec
                 s32 planes = 3;
                 AudioVec3 n1, n2;
                 for (Hit4AB4DC *hit = r.mHits.mData, *last = hit + r.mHits.mCount; hit != last; ++hit) {
-                    HitInfo4AB4DC* info = hit->mFirst.mId != 0xFFFFFFFF ? &hit->mFirst : &hit->mSecond;
+                    HitInfo4AB4DC* info = &hit->mFirst;
+                    if (!(hit->mFirst.mId != 0xFFFFFFFF))  // cold
+                        info = &hit->mSecond;  // cold
                     if (planes == 3) {
                         n1 = info->mNormal;
                         planes = 1;

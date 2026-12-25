@@ -53,17 +53,7 @@ u64 Init3AC114(Obj3AC114* self, u64 a1) {
                 At<u64>((void*)l1, 0x8) = v3;  // cold
                 u64 v4 = At<u64>((void*)l0, 0x10);  // cold
                 At<u64>((void*)l1, 0x10) = v4;  // cold
-                for (;;) {  // cold
-                    u32 t3 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);  // cold
-                    u32 t4 = (u32)(t3 + 0x1u);  // cold
-                    u32 t5 = t3;  // cold
-                    u32 t6 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t5, t4, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // cold
-                    if (t6 != 0) {  // cold
-                        continue;  // cold
-                    } else {  // cold
-                        break;  // cold
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
                 u64 v5 = At<u64>((void*)l0, 0x18);  // cold
                 At<void*>((void*)l1, 0x0) = G_71017763C0;  // cold
                 At<u64>((void*)l1, 0x18) = v5;  // cold

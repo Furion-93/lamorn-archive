@@ -211,7 +211,7 @@ void Fn_71006C1FE4(Obj6C1FE4* self, u8* a1, u8* a2) {
                                                                     f32 t23 = r1.f2 - v26;
                                                                     f32 t24 = t21 * t21;
                                                                     f32 v30 = At<f32>((void*)v29, 0x54);
-                                                                    f32 t25 = __builtin_elementwise_fma(t22, t22, t24);
+                                                                    [[gnu::nodebug]] f32 t25 = __builtin_elementwise_fma(t22, t22, t24);
                                                                     f32 t26 = __builtin_elementwise_fma(t23, t23, t25);
                                                                     f32 t27 = v30 * v30;
                                                                     if (t26 <= t27) {

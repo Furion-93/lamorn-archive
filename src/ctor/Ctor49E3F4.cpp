@@ -147,21 +147,11 @@ u64 Fn_710049E3F4(Obj49E3F4* self, u64 a1, u8* a2) {
                                                 u64 v23 = (u64)(s32)At<u32>(loc0, 0x0);
                                                 if (!((u32)v23 == 0)) {
                                                     u64 t6 = (u64)(v23 << 3);
-                                                    u64 l0 = t6;
-                                                    u64 l1 = v22;
-                                                    for (;;) {
+                                                    u64* l1 = (u64*)(v22);
+                                                    u64* e1 = l1 + v23;
+                                                    for (; l1 != e1; ++l1) {
                                                         u64 v24 = At<u64>((void*)l1, 0x0);
                                                         Fn_Init6DC1C0(self, a1, v24, (loc14 + 0x0));
-                                                        u64 t7 = (u64)(l0 - 0x8ull);
-                                                        if (l0 != 0x8ull) {
-                                                            u64 nl0 = t7;
-                                                            u64 nl1 = (u64)(u64)(u8*)l1 + 0x8;
-                                                            l0 = nl0;
-                                                            l1 = nl1;
-                                                            continue;
-                                                        } else {
-                                                            break;
-                                                        }
                                                     }
                                                 }
                                                 u64 r11 = Fn_Free(v22);

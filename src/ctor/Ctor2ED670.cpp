@@ -99,8 +99,8 @@ void Init2ED670(Obj2ED670* self, u8* a1, u64 a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m27;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);  // warm 2
-                m27 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m24;
             }
@@ -184,8 +184,8 @@ void Init2ED670(Obj2ED670* self, u8* a1, u64 a2) {
                                 u32 v36 = At<u32>(a1, 0x38);
                                 u32 m54;
                                 if (v36 == 0) {
-                                    u32 t10 = (u32)__builtin_bswap32(m51);  // warm 7
-                                    m54 = t10;  // warm 7
+                                    u32 t10 = (u32)((u32)(m51) >> 24 | ((u32)(m51) >> 8 & 0xFF00) | ((u32)(m51) << 8 & 0xFF0000) | (u32)(m51) << 24);  // cold
+                                    m54 = t10;  // cold
                                 } else {
                                     m54 = m51;
                                 }

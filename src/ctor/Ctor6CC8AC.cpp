@@ -172,17 +172,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
      Fn_memcpy((frame + 0x4), v15, 0x30);
      At<u64>(frame, 0x48) = 0x0;
      At<u64>(frame, 0x50) = v3;
-     for (;;) {
-      u32 t1 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-      u32 t2 = (u32)(t1 + 0x1u);
-      u32 t3 = t1;
-      u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-      if (t4 != 0) {
-       continue;
-      } else {
-       break;
-      }
-     }
+     __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
      u64 v16 = self->mUnk10;
      u64 v17 = (u64)(s32)At<u32>((void*)v16, 0x30);
      if (!((u32)v17 == 0)) {
@@ -237,17 +227,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
     Fn_memcpy((frame + 0x4), v26, 0x30);
     At<u64>(frame, 0x48) = 0x0;
     At<u64>(frame, 0x50) = v3;
-    for (;;) {
-     u32 t11 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-     u32 t12 = (u32)(t11 + 0x1u);
-     u32 t13 = t11;
-     u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-     if (t14 != 0) {
-      continue;
-     } else {
-      break;
-     }
-    }
+    __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v27 = self->mUnk10;
     u64 v28 = (u64)(s32)At<u32>((void*)v27, 0x30);
     if (!((u32)v28 == 0)) {
@@ -344,17 +324,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
         Fn_memcpy((frame + 0x4), v40, 0x30);
         At<u64>(frame, 0x48) = 0x0;
         At<u64>(frame, 0x50) = v3;
-        for (;;) {
-         u32 t21 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-         u32 t22 = (u32)(t21 + 0x1u);
-         u32 t23 = t21;
-         u32 t24 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t23, t22, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-         if (t24 != 0) {
-          continue;
-         } else {
-          break;
-         }
-        }
+        __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v41 = self->mUnk10;
         u64 v42 = (u64)(s32)At<u32>((void*)v41, 0x30);
         if (!((u32)v42 == 0)) {
@@ -985,17 +955,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
       Fn_memcpy((frame + 0x4), v127, 0x30);
       At<u64>(frame, 0x48) = 0x0;
       At<u64>(frame, 0x50) = v3;
-      for (;;) {
-       u32 t76 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-       u32 t77 = (u32)(t76 + 0x1u);
-       u32 t78 = t76;
-       u32 t79 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t78, t77, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-       if (t79 != 0) {
-        continue;
-       } else {
-        break;
-       }
-      }
+      __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
       u64 v128 = self->mUnk10;
       u64 v129 = (u64)(s32)At<u32>((void*)v128, 0x30);
       if (!((u32)v129 == 0)) {
@@ -1050,17 +1010,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
      Fn_memcpy((frame + 0x4), v138, 0x30);
      At<u64>(frame, 0x48) = 0x0;
      At<u64>(frame, 0x50) = v3;
-     for (;;) {
-      u32 t86 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-      u32 t87 = (u32)(t86 + 0x1u);
-      u32 t88 = t86;
-      u32 t89 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t88, t87, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-      if (t89 != 0) {
-       continue;
-      } else {
-       break;
-      }
-     }
+     __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
      u64 v139 = self->mUnk10;
      u64 v140 = (u64)(s32)At<u32>((void*)v139, 0x30);
      if (!((u32)v140 == 0)) {
@@ -1157,17 +1107,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
      Fn_memcpy((frame + 0x4), v153, 0x30);
      At<u64>(frame, 0x48) = 0x0;
      At<u64>(frame, 0x50) = v3;
-     for (;;) {
-      u32 t96 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-      u32 t97 = (u32)(t96 + 0x1u);
-      u32 t98 = t96;
-      u32 t99 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t98, t97, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-      if (t99 != 0) {
-       continue;
-      } else {
-       break;
-      }
-     }
+     __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
      u64 v154 = self->mUnk10;
      u64 v155 = (u64)(s32)At<u32>((void*)v154, 0x30);
      if (!((u32)v155 == 0)) {
@@ -1222,17 +1162,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
     Fn_memcpy((frame + 0x4), v164, 0x30);
     At<u64>(frame, 0x48) = 0x0;
     At<u64>(frame, 0x50) = v3;
-    for (;;) {
-     u32 t106 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-     u32 t107 = (u32)(t106 + 0x1u);
-     u32 t108 = t106;
-     u32 t109 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t108, t107, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-     if (t109 != 0) {
-      continue;
-     } else {
-      break;
-     }
-    }
+    __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v165 = self->mUnk10;
     u64 v166 = (u64)(s32)At<u32>((void*)v165, 0x30);
     if (!((u32)v166 == 0)) {

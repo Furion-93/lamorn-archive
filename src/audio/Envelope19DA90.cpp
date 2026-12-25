@@ -130,7 +130,8 @@ void InitEnvelope19DA90(Envelope19DA90* self, f32 a, f32 b, f32 c, OptHandle19DA
     self->mDecay = decay * CurveRecip(time);
     for (u32 i = 0; i < 64; i++) {
         f32 t = (f32)i * (1.0f / 63.0f);
-        self->mTable[i] = curve->Evaluate(t * t * time, nullptr);
+        f32 prod1 = t * t;
+        self->mTable[i] = curve->Evaluate(prod1 * time, nullptr);
     }
     if (ramp) {
         f32 range = hi - lo;

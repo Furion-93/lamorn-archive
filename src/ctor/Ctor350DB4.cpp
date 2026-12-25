@@ -374,33 +374,23 @@ void Fn_7100350DB4(Obj350DB4* self, u8* a1, u8* a2) {
     if (!((u32)v81 == 0)) {
         u64 v82 = self->mUnk30;
         u64 t63 = (u64)(v81 << 3);
-        u64 l15 = v82;
-        u64 l16 = t63;
-        for (;;) {
+        u64* l15 = (u64*)(v82);
+        u64* e15 = l15 + v81;
+        for (; l15 != e15; ++l15) {
             u64 v83 = At<u64>((void*)l15, 0x0);
             u64 v84 = At<u64>((void*)v83, 0x0);
             u8 t64 = __atomic_load_n((u8*)((u8*)v84 + 0x178), __ATOMIC_ACQUIRE);
             if ((((u32)t64 >> 0) & 1) != 0) {
                 Fn_710022F6C0(v84);
             }
-            u64 t65 = (u64)(l16 - 0x8ull);
-            if (l16 != 0x8ull) {
-                u64 nl15 = (u64)(u64)(u8*)l15 + 0x8;
-                u64 nl16 = t65;
-                l15 = nl15;
-                l16 = nl16;
-                continue;
-            } else {
-                break;
-            }
         }
         u64 v85 = (u64)(s32)self->mUnk28;
         if (!((u32)v85 == 0)) {
             u64 v86 = self->mUnk30;
             u64 t66 = (u64)(v85 << 3);
-            u64 l17 = v86;
-            u64 l18 = t66;
-            for (;;) {
+            u64* l17 = (u64*)(v86);
+            u64* e17 = l17 + v85;
+            for (; l17 != e17; ++l17) {
                 u64 v87 = At<u64>((void*)l17, 0x0);
                 if (!(v87 == 0)) {
                     u64 v88 = At<u64>((void*)v87, 0x0);
@@ -420,16 +410,6 @@ void Fn_7100350DB4(Obj350DB4* self, u8* a1, u8* a2) {
                             At<u64>((void*)t69, 0x0) = v95;
                         }
                     }
-                }
-                u64 t70 = (u64)(l18 - 0x8ull);
-                if (l18 != 0x8ull) {
-                    u64 nl17 = (u64)(u64)(u8*)l17 + 0x8;
-                    u64 nl18 = t70;
-                    l17 = nl17;
-                    l18 = nl18;
-                    continue;
-                } else {
-                    break;
                 }
             }
         }

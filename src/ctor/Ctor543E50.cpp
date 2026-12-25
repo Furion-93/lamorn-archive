@@ -82,7 +82,7 @@ Floats4f Fn_7100543E50(Obj543E50* self, u8* a1) {
     f32 v11 = At<f32>((void*)v2, 0x10);
     u32 v12 = (u32)At<u8>((void*)v2, 0x28);
     self->mUnk18 = G_71017B4960;
-    f32 t7 = v8 * 0.0f;
+    [[gnu::nodebug]] f32 t7 = v8 * 0.0f;
     f32 t8 = t7 * 0.5f;
     f32 t9 = v8 * 0.5f;
     f32 t10 = v8 * -0.5f;

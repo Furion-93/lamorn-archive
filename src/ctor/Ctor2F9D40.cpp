@@ -548,7 +548,7 @@ void Init2F9D40(Obj2F9D40* self, u8* a1, f32 f0) {
   f32 t97 = t91 * t95;
   f32 v77 = G_71013BE9B4;
   f32 t98 = __builtin_elementwise_fma(t97, v77, t96);
-  f32 t99 = __builtin_elementwise_fma(t98, 0.5f, 0.5f);
+  [[gnu::nodebug]] f32 t99 = __builtin_elementwise_fma(t98, 0.5f, 0.5f);
   m141 = t99;
   m142 = 0.5f;
   m143 = t96;
@@ -845,12 +845,12 @@ void Init2F9D40(Obj2F9D40* self, u8* a1, f32 f0) {
                        f32 t131 = v130 - v135;
                        f32 t132 = v129 - v136;
                        f32 t133 = t130 * t130;
-                       f32 t134 = __builtin_elementwise_fma(t131, t131, t133);
+                       [[gnu::nodebug]] f32 t134 = __builtin_elementwise_fma(t131, t131, t133);
                        f32 v138 = At<f32>((void*)v137, 0x110);
-                       f32 t135 = __builtin_elementwise_fma(t132, t132, t134);
+                       [[gnu::nodebug]] f32 t135 = __builtin_elementwise_fma(t132, t132, t134);
                        f32 v139 = G_71013BE988;
-                       f32 t136 = v138 * v139;
-                       f32 t137 = t136 * t136;
+                       [[gnu::nodebug]] f32 t136 = v138 * v139;
+                       [[gnu::nodebug]] f32 t137 = t136 * t136;
                        if (!(!(t135 <= t137))) {
                         u32 v140 = At<u32>((void*)v122, 0x18);
                         u64 v141 = self->mUnk20;
@@ -972,13 +972,13 @@ void Init2F9D40(Obj2F9D40* self, u8* a1, f32 f0) {
                        f32 t158 = v169 - v172;
                        f32 t159 = v168 - v173;
                        f32 t160 = v167 - v174;
-                       f32 t161 = t158 * t158;
-                       f32 t162 = __builtin_elementwise_fma(t159, t159, t161);
+                       [[gnu::nodebug]] f32 t161 = t158 * t158;
+                       [[gnu::nodebug]] f32 t162 = __builtin_elementwise_fma(t159, t159, t161);
                        f32 v176 = At<f32>((void*)v175, 0x110);
-                       f32 t163 = __builtin_elementwise_fma(t160, t160, t162);
+                       [[gnu::nodebug]] f32 t163 = __builtin_elementwise_fma(t160, t160, t162);
                        f32 v177 = G_71013BE988;
-                       f32 t164 = v176 * v177;
-                       f32 t165 = t164 * t164;
+                       [[gnu::nodebug]] f32 t164 = v176 * v177;
+                       [[gnu::nodebug]] f32 t165 = t164 * t164;
                        if (!(!(t163 <= t165))) {
                         u32 v178 = At<u32>((void*)v160, 0x18);
                         u64 v179 = self->mUnk20;
@@ -1435,20 +1435,20 @@ void Init2F9D40(Obj2F9D40* self, u8* a1, f32 f0) {
        u64 t226 = (u64)((v267 == 0x0u) ? (u64)(u64)G_71013BF3B8 : (u64)((u64)self + 0x44C));
        f32 v270 = At<f32>((void*)t226, 0x0);
        f32 v271 = At<f32>((void*)t226, 0x4);
-       f32 t227 = v270 * v268;
+       [[gnu::nodebug]] f32 t227 = v270 * v268;
        f32 v272 = self->mUnk46C;
-       f32 t228 = v271 * v272;
-       f32 t229 = t228 * t228;
-       f32 t230 = __builtin_elementwise_fma(t227, t227, t229);
+       [[gnu::nodebug]] f32 t228 = v271 * v272;
+       [[gnu::nodebug]] f32 t229 = t228 * t228;
+       [[gnu::nodebug]] f32 t230 = __builtin_elementwise_fma(t227, t227, t229);
        u32 t231 = (u32)((t230 >= 0.25f) ? 1 : 0);
        u64 t232 = (u64)((v269 == 0x0u) ? (u64)(u64)G_71013BF3B8 : (u64)((u64)self + 0x458));
        f32 v273 = At<f32>((void*)t232, 0x0);
        f32 v274 = At<f32>((void*)t232, 0x4);
        u64 v275 = self->mUnk30;
-       f32 t233 = v274 * v274;
-       f32 t234 = __builtin_elementwise_fma(v273, v273, t233);
+       [[gnu::nodebug]] f32 t233 = v274 * v274;
+       [[gnu::nodebug]] f32 t234 = __builtin_elementwise_fma(v273, v273, t233);
        f32 v276 = At<f32>((void*)v275, 0x114);
-       f32 t235 = v276 * v276;
+       [[gnu::nodebug]] f32 t235 = v276 * v276;
        u32 t236 = (u32)((!(t234 >= t235)) ? t231 : 0x0u + 1);
        u64 r32 = Fn_710027E390(v241, m126);
        if ((((u32)r32 >> 0) & 1) == 0) {
@@ -1693,10 +1693,10 @@ void Init2F9D40(Obj2F9D40* self, u8* a1, f32 f0) {
            f32 t279 = v332 - v329;
            f32 v333 = At<f32>(self, 0x5E0);
            f32 t280 = v333 - v330;
-           f32 t281 = t279 * t279;
+           [[gnu::nodebug]] f32 t281 = t279 * t279;
            f32 v334 = At<f32>((void*)v331, 0x110);
-           f32 t282 = __builtin_elementwise_fma(t280, t280, t281);
-           f32 t283 = v334 * v334;
+           [[gnu::nodebug]] f32 t282 = __builtin_elementwise_fma(t280, t280, t281);
+           [[gnu::nodebug]] f32 t283 = v334 * v334;
            f32 t284 = __builtin_elementwise_fma(t278, t278, t282);
            if (!(!(t284 > t283))) {
             goto tail60;

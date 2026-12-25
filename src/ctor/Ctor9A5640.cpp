@@ -75,22 +75,12 @@ u64 Fn_71009A5640(Obj9A5640* self, u64 a1) {
             } else {
                 u64 t6 = (u64)(v8 << 5);
                 u64 l2 = m0;
-                u64 l3 = v7;
-                u64 l4 = t6;
-                for (;;) {
-                    u64 r1 = Fn_710041D920(l3);
-                    u64 t7 = (u64)(l4 - 0x20ull);
-                    if (l4 != 0x20ull) {
-                        u64 nl2 = r1;
-                        u64 nl3 = (u64)((u64)l3 + 0x20);
-                        u64 nl4 = t7;
-                        l2 = nl2;
-                        l3 = nl3;
-                        l4 = nl4;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l3)[0x20] = (u8 (*)[0x20])(v7);
+                u8 (*e3)[0x20] = l3 + v8;
+                for (; l3 != e3; ++l3) {
+                    u64 r1 = Fn_710041D920(((u64)l3));
+                    u64 nl2 = r1;
+                    l2 = nl2;
                 }
                 u64 v9 = self->mUnk08;
                 m18 = v9;

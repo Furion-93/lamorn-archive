@@ -100,30 +100,10 @@ void Fn_7100993960(Obj993960* self, u64 a1) {
     self->mUnk180 = 0x0;
     self->mUnk168 = 0x0;
     self->mUnk170 = v4;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     self->mUnk178 = 0x0;
     self->mUnk180 = v4;
-    for (;;) {
-        u32 t4 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t5 = (u32)(t4 + 0x1u);
-        u32 t6 = t4;
-        u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t7 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v5 = self->mUnk08;
     self->mUnk194 = 0x0;
     u64 r3 = Fn_QueryOrDefault((u8*)v5 + 0x20);

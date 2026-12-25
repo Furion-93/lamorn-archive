@@ -203,17 +203,7 @@ u32 Get2F3440(Obj2F3440* self, u8* a1) {
                     u64 v26 = At<u64>((void*)t11, 0x0);
                     u64 v27 = At<u64>((void*)t11, 0x8);
                     At<u64>(loc4, 0x14) = v27;
-                    for (;;) {
-                        u32 t12 = __atomic_load_n((u32*)((u8*)v27 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t13 = (u32)(t12 + 0x1u);
-                        u32 t14 = t12;
-                        u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v27 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t15 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v27 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 m103;
                     u32 m100;
                     u64 m102;
@@ -229,17 +219,7 @@ u32 Get2F3440(Obj2F3440* self, u8* a1) {
                         u64 t16 = (u64)&((Stride<16>*)(v29))[(u64)v28];
                         u64 v30 = At<u64>((void*)t16, 0x0);
                         u64 v31 = At<u64>((void*)t16, 0x8);
-                        for (;;) {
-                            u32 t17 = __atomic_load_n((u32*)((u8*)v31 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t18 = (u32)(t17 + 0x1u);
-                            u32 t19 = t17;
-                            u32 t20 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v31 + 0x8), &t19, t18, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t20 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v31 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v32 = At<u64>((void*)v30, 0x0);
                         u64 v33 = At<u64>((void*)v32, 0x38);
                         u64 r3 = ((u64 (*)(u64))v33)(v30);
@@ -277,17 +257,7 @@ u32 Get2F3440(Obj2F3440* self, u8* a1) {
                     m130 = m102;
                     m129 = m101;
                 } else {
-                    for (;;) {
-                        u32 t25 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                        u32 t26 = (u32)(t25 + 0x1u);
-                        u32 t27 = t25;
-                        u32 t28 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t27, t26, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t28 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                     m123 = (u64)(u64)G_7101825338;
                     m131 = 0x0;
                     m128 = 0x0;

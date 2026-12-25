@@ -92,7 +92,7 @@ void Init10D1C80(Obj10D1C80* self, u8* a1, u64 a2, f32 f0) {
                         f32 v10 = At<f32>((void*)v9, 0xB8);
                         f32 v11 = At<f32>(G_71013BEF24, 0);
                         f32 t0 = v10 * f0;
-                        f32 t1 = t0 * v11;
+                        [[gnu::nodebug]] f32 t1 = t0 * v11;
                         At<f32>(locC, 0x60) = t1;
                         Floats3f r7 = Fn_Normalized((u64)(u64)(locC + 0x28));
                         At<f32>(loc0, 0x0) = r7.f0;
@@ -139,7 +139,7 @@ void Init10D1C80(Obj10D1C80* self, u8* a1, u64 a2, f32 f0) {
             f32 v25 = At<f32>((void*)v12, 0x4);
             f32 v26 = At<f32>((void*)v12, 0x14);
             f32 t7 = v26 * v24;
-            f32 t8 = __builtin_elementwise_fma(v25, v23, t7);
+            [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(v25, v23, t7);
             f32 v27 = At<f32>(locC, 0x24);
             f32 t9 = __builtin_elementwise_fma(v22, v27, t8);
             f32 r13 = Fn_AngleBetween((locC + 0x0), (locC + 0x1C));

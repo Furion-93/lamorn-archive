@@ -389,7 +389,9 @@ Floats3f Fn_71006668E8(Obj6668E8* self, u8* a1, u8* a2, u8* a3, u8* a4, u64 a5, 
                                         f32 t137 = -(m0 * v55);  // cold
                                         f32 t138 = m0 * t130;  // cold
                                         f32 t139 = -(m0 * t130);  // cold
-                                        f32 t140 = ((u32)((u32)a5 & 0x1u) != 0) ? v52 : t131;  // cold
+                                        f32 t140 = v52;  // cold
+                                        if (!(((u32)((u32)a5 & 0x1u) != 0)))
+                                            t140 = t131;
                                         f32 v56 = At<f32>(a2, 0x0);  // cold
                                         f32 v57 = At<f32>(a2, 0x4);  // cold
                                         f32 t141 = ((u32)((u32)a5 & 0x1u) != 0) ? v54 : t132;  // cold

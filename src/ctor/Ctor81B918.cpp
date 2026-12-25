@@ -71,11 +71,11 @@ Floats3f Fn_710081B918(Obj81B918* self, u64 a1, u8* a2, u8* a3, f32 f0) {
             f32 t18 = t17 - t16;
             v4f t19 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
             v4f t20 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t18, vdupq_n_f32(0), 0), 0), t19, 0);
-            v4f t21 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t20)), vdup_n_f32(0));
+            v4f t21 = vcombine_f32(vrsqrte_f32(vget_low_f32(t20)), vdup_n_f32(0));
             v4f t22 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t20, vdupq_n_f32(0)))), vdup_n_f32(0));
-            v4f t23 = vcombine_f32(vget_low_f32(vmulq_f32(t21, t21)), vdup_n_f32(0));
-            v4f t24 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t20, t23)), vdup_n_f32(0));
-            v4f t25 = vcombine_f32(vget_low_f32(vmulq_f32(t21, t24)), vdup_n_f32(0));
+            v4f t23 = vcombine_f32(vmul_f32(vget_low_f32(t21), vget_low_f32(t21)), vdup_n_f32(0));
+            v4f t24 = vcombine_f32(vrsqrts_f32(vget_low_f32(t20), vget_low_f32(t23)), vdup_n_f32(0));
+            v4f t25 = vcombine_f32(vmul_f32(vget_low_f32(t21), vget_low_f32(t24)), vdup_n_f32(0));
             v4f t26 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t25), vreinterpretq_u32_f32(t22)))), vdup_n_f32(0));
             f32 t27 = t18 * vgetq_lane_f32(t26, 0);
             m5 = t27;

@@ -57,7 +57,9 @@ RetA70ACC InitA70ACC(ObjA70ACC* self, u8* a1, u8* a2) {
                     u64 l4 = l0;
                     u64 l5 = (u64)(u64)(u8*)v2 + 0x10;
                     for (;;) {
-                        u64 t3 = (u64)((l3 != 0x0ull) ? (u64)(u64)((u8*)l3 + 0xB0) : l5);
+                        u64 t3 = (u64)((u64)(u64)((u8*)l3 + 0xB0));
+                        if (!((l3 != 0x0ull)))  // cold
+                            t3 = (u64)(l5);  // cold
                         u64 v4 = At<u64>((void*)t3, 0x0);
                         u64 m6;
                         u32 m7;

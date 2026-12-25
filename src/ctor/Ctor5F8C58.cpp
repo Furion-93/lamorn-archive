@@ -62,12 +62,12 @@ u64 Fn_71005F8C58(Obj5F8C58* self, u8* a1, u64 a2) {
         f32 v11 = At<f32>(loc20, 0x18);
         f32 t2 = r2.f2 * v10;
         f32 t3 = r2.f2 * v11;
-        f32 t4 = __builtin_elementwise_fma(v8, r2.f1, t3);
+        [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(v8, r2.f1, t3);
         f32 t5 = __builtin_elementwise_fma(v6, r2.f1, t2);
         f32 v12 = At<f32>(loc20, 0x20);
         f32 v13 = At<f32>(loc20, 0x24);
         f32 t6 = __builtin_elementwise_fma(v13, r2.f3, t5);
-        f32 t7 = __builtin_elementwise_fma(v12, r2.f3, t1);
+        [[gnu::nodebug]] f32 t7 = __builtin_elementwise_fma(v12, r2.f3, t1);
         At<f32>(loc10, 0x0) = r2.f0;
         At<f32>(loc10, 0x4) = t7;
         f32 t8 = __builtin_elementwise_fma(v9, r2.f3, t4);

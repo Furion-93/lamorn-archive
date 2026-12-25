@@ -6,7 +6,6 @@
 
 f64 SqrtRefined(f64 x);  // 0x710048E0B0
 
-// m: scheduling and register choice
 // 0x710048E0B0
 f64 SqrtRefined(f64 x) {
     if (x > 0.0) {

@@ -176,17 +176,7 @@ u64 Get1253A24(Obj1253A24* self, u8* a1, u8* a2) {
                     } else {
                         u32 v27 = G_7101A18BD8;
                         u64 v28 = (u64)Got_7101822E08;
-                        for (;;) {
-                            u32 t13 = __atomic_load_n((u32*)((u8*)v28 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t14 = (u32)(t13 + 0x1u);
-                            u32 t15 = t13;
-                            u32 t16 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v28 + 0x8), &t15, t14, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t16 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v28 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v29 = self->mUnk20;
                         u32 v30 = self->mUnk18;
                         At<u32>(loc8, 0x0) = v30;
@@ -200,17 +190,7 @@ u64 Get1253A24(Obj1253A24* self, u8* a1, u8* a2) {
                         u64 v33 = At<u64>((void*)v29, 0x90);
                         At<u32>(loc8, 0x40) = v27;
                         At<u32>(loc8, 0x44) = v32;
-                        for (;;) {
-                            u32 t17 = __atomic_load_n((u32*)((u8*)v28 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t18 = (u32)(t17 + 0x1u);
-                            u32 t19 = t17;
-                            u32 t20 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v28 + 0x8), &t19, t18, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t20 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v28 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v34 = At<u64>((void*)v33, 0x3FF0);
                         u64 v35 = At<u64>((void*)v33, 0x3FF8);
                         u64 v36 = At<u64>((void*)v33, 0x4000);

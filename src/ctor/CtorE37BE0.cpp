@@ -36,16 +36,16 @@ Floats4f Fn_7100E37BE0(ObjE37BE0* self) {
     u64 v3 = At<u64>(frame, 0x8);
     f32 t2 = (f32)(u32)(u32)r1;
     v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), 0), t1, 0);
-    v4f t4 = vcombine_f32(vget_low_f32(vrecpeq_f32(t3)), vdup_n_f32(0));
+    v4f t4 = vcombine_f32(vrecpe_f32(vget_low_f32(t3)), vdup_n_f32(0));
     v4f t5 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t2, vdupq_n_f32(0), 0), 0), t1, 0);
-    v4f t6 = vcombine_f32(vget_low_f32(vrecpeq_f32(t5)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vget_low_f32(vrecpsq_f32(t4, t3)), vdup_n_f32(0));
-    v4f t8 = vcombine_f32(vget_low_f32(vmulq_f32(t4, t7)), vdup_n_f32(0));
-    v4f t9 = vcombine_f32(vget_low_f32(vrecpsq_f32(t8, t3)), vdup_n_f32(0));
-    v4f t10 = vcombine_f32(vget_low_f32(vmulq_f32(t8, t9)), vdup_n_f32(0));
-    v4f t11 = vcombine_f32(vget_low_f32(vrecpsq_f32(t6, t5)), vdup_n_f32(0));
-    v4f t12 = vcombine_f32(vget_low_f32(vmulq_f32(t6, t11)), vdup_n_f32(0));
-    v4f t13 = vcombine_f32(vget_low_f32(vrecpsq_f32(t12, t5)), vdup_n_f32(0));
-    v4f t14 = vcombine_f32(vget_low_f32(vmulq_f32(t12, t13)), vdup_n_f32(0));
+    v4f t6 = vcombine_f32(vrecpe_f32(vget_low_f32(t5)), vdup_n_f32(0));
+    v4f t7 = vcombine_f32(vrecps_f32(vget_low_f32(t4), vget_low_f32(t3)), vdup_n_f32(0));
+    v4f t8 = vcombine_f32(vmul_f32(vget_low_f32(t4), vget_low_f32(t7)), vdup_n_f32(0));
+    v4f t9 = vcombine_f32(vrecps_f32(vget_low_f32(t8), vget_low_f32(t3)), vdup_n_f32(0));
+    v4f t10 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t9)), vdup_n_f32(0));
+    v4f t11 = vcombine_f32(vrecps_f32(vget_low_f32(t6), vget_low_f32(t5)), vdup_n_f32(0));
+    v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t11)), vdup_n_f32(0));
+    v4f t13 = vcombine_f32(vrecps_f32(vget_low_f32(t12), vget_low_f32(t5)), vdup_n_f32(0));
+    v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t13)), vdup_n_f32(0));
     return {vgetq_lane_f32(t10, 0), vgetq_lane_f32(t14, 0), vgetq_lane_f32(t10, 0), vgetq_lane_f32(t14, 0)};
 }

@@ -331,7 +331,7 @@ Ret1375A44 Init1375A44(Obj1375A44* self, u8* a1, f32 f0, f32 f1, u64 a2, u64 a3,
     f32 t26 = r16.f2 + t23;
     At<f32>(loc24, 0x0) = t26;
     At<f32>(loc24, 0x4) = t25;
-    f32 t27 = __builtin_elementwise_fma(r16.f1, 0.0f, -(r16.f0));
+    [[gnu::nodebug]] f32 t27 = __builtin_elementwise_fma(r16.f1, 0.0f, -(r16.f0));
     At<f32>(loc24, 0x8) = t27;
     Floats3f r17 = Fn_SafeNormalized((loc24 + 0x0));
     f32 v37 = self->mUnk848;
@@ -389,15 +389,15 @@ Ret1375A44 Init1375A44(Obj1375A44* self, u8* a1, f32 f0, f32 f1, u64 a2, u64 a3,
             f32 t57 = r22.f0 * t56;  // cold
             f32 v41 = self->mUnk2B0;  // cold
             f32 t58 = r22.f1 * t56;  // cold
-            f32 t59 = r22.f2 * t56;  // cold
+            [[gnu::nodebug]] f32 t59 = r22.f2 * t56;  // cold
             f32 t60 = v41 + -0.5f;  // cold
             f32 r23 = Fn_InverseLerpClamped60A850(0.0f, t60, 0.5f);  // cold
             u32 v42 = self->mUnk860;  // cold
             f32 t61 = 1.0f - r23;  // cold
             f32 v43 = At<f32>(G_71013BEF24, 0);  // cold
             f32 t62 = (v42 == 0x1u) ? t61 : r23;  // cold
-            f32 t63 = t53 * 6.0f;  // cold
-            f32 t64 = t63 * v43;  // cold
+            [[gnu::nodebug]] f32 t63 = t53 * 6.0f;  // cold
+            [[gnu::nodebug]] f32 t64 = t63 * v43;  // cold
             f32 t65 = (v42 == 0x1u) ? 0.0f : t64;  // cold
             f32 r24 = Fn_710060ADB0(0.0f, t62, 1.0f);  // cold
             f32 t66 = t57 * r24;  // cold

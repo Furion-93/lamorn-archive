@@ -281,7 +281,7 @@ void Fn_71005C8B30(Obj5C8B30* self, u8* a1, u8* a2, f32 f0) {
     f32 t92 = -(t90 * t90);
     f32 t93 = (t90 >= 0.0f) ? t91 : t92;
     f32 t94 = t85 * t85;
-    f32 t95 = __builtin_elementwise_fma(t86, t86, t94);
+    [[gnu::nodebug]] f32 t95 = __builtin_elementwise_fma(t86, t86, t94);
     f32 v46 = G_71013BE4DC;
     f32 t96 = __builtin_elementwise_fma(t87, t87, t95);
     f32 t97 = t96 * v46;

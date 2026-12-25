@@ -441,7 +441,8 @@ NVNboolean nvnTextureInitialize(NVNtexture* texture, const NVNtextureBuilder* b)
         // Packaged (pre-tiled) data: block linear like the port's texture memory, copied as is
         std::memcpy(s->data, bs->packagedData, s->storageSize);
     }
-    GlCpuWrote(s->data, bs->packagedData ? s->storageSize : 0);  // a new texture over this memory: GL mirrors reload
+    if (bs->packagedData) GlCpuWrote(s->data, s->storageSize, "packaged data");  // a new texture over this memory: GL mirrors reload
+    else GlTextureOver(s);
     GlTextureInitialized(s);
     return 1;
 }

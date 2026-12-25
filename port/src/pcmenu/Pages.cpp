@@ -37,26 +37,19 @@ std::vector<Category> Make() {
                       Head("Picture"), Set(FieldOfView), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening),
                       Set(Smoothing), Set(Shadows), Set(ObjectDetail)}},
         {"Performance", {Head("FrameRate"), Set(FrameRate), Set(LoadRate), Set(Overlay), Head("Loading"), Set(Shaders), Set(Ahead)}},
-        {"Audio", {Set(Volume), Set(Background), Set(Speakers), kRestart}},
+        {"Audio", {Set(Volume), Set(Background), Set(BikeRadio), Set(Radio), Set(SubtitleSize), Set(Speakers), kRestart}},
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
-                      Head("Controller"), Set(ButtonSymbols), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
+                      Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
         {"Keys", {}},
-        {"RandoPage", {Set(Randomizer), {Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), kRestart}},
+        {"GameMode", {Set(FreeGame), Set(Randomizer), {Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), kRestart}},
+        {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
+                      {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
         {"System", {Head("General"), Set(PauseAway), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
-    if (freegame::On()) {
-        std::vector<Entry> t;
-        auto row = [&](int n) {
-            const std::string key = n == freegame::kGoals ? "Goals" : "Zone_" + std::to_string(n % freegame::kZones);
-            t.push_back({Row::Action, kTravelRow + n, key, n == freegame::kGoals ? "Goals" : "Travel"});
-        };
-        row(freegame::kGoals);
-        t.push_back(Head("Zones"));
-        for (int z = freegame::kFury; z < freegame::kZones; z++) row(freegame::kInto + z);
-        t.push_back(Head("Valley"));
-        for (int z = 0; z < freegame::kZones; z++) row(freegame::kFront + z);
-        c.push_back({"Travel", t});
-    }
+    std::vector<Entry> log;
+    for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
+    c.push_back({"RadioLog", log});
+    if (freegame::On()) c.push_back({"Travel", {{Row::Action, kGoalsRow, "Goals", "Goals"}}});
     std::vector<Entry>& k = c[5].entries;
     k.push_back(Head("KeyButtons"));
     Binds(&k, 0, {0, 1, 2, 3, 6, 7, 8, 9, 4, 5, 10, 11});
@@ -85,6 +78,8 @@ const std::unordered_map<std::string, Strings>& Table() {
     return table;
 }
 
+}  // namespace
+
 // Line ends for the pause menu, whose box breaks lines only where the text says so: at spaces, or after any sign in Chinese and Japanese
 std::string Wrap(const std::string& s, Lang lang) {
     const bool wide = lang == kJa || lang == kZhs || lang == kZht;
@@ -112,8 +107,6 @@ std::string Wrap(const std::string& s, Lang lang) {
     return out;
 }
 
-}  // namespace
-
 const std::vector<Category>& Categories() {
     static const std::vector<Category> c = Make();
     return c;
@@ -122,13 +115,14 @@ const std::vector<Category>& Categories() {
 std::vector<std::vector<Entry>> Pages(bool title) {
     std::vector<std::vector<Entry>> out(1);
     for (const Category& c : Categories()) {
-        if (title && c.key == "Travel") continue;
+        if (title && (c.key == "Travel" || c.key == "RadioLog")) continue;
         out[0].push_back({Row::Go, (int)out[0].size(), c.key, c.key});
         out.push_back(c.entries);
     }
     return out;
 }
 
+std::string LogKey(int row) { return "Log" + std::to_string(row); }
 std::string ValueKey(Row row, int n) {
     char s[24];
     std::snprintf(s, sizeof(s), "Port_Val_%c%02d", row == Row::Setting ? 'S' : row == Row::Bind ? 'K' : 'R', n);
@@ -218,11 +212,38 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     for (int a = 0; a < kKeyActions; a++)
         if (kActionLabels[a][0] == '=') put(LabelKey("Bind_" + std::to_string(a)), fitted(kActionLabels[a] + 1), kLabel);
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
+    for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
+    // the map's second line of buttons: picture 0x89 is the right stick pressed; the colour of what is not possible now, as the game writes it
+    const std::string name = Text("R_TravelButton", lang), picture("\x0E\x01\0\x02\uCD89", 7), grey("\x0E\0\x03\x04\u8080\u4080", 10), normal("\x0E\0\x03\x04\0\uFF00", 8);
+    put(kTravelLineKey, "{0}", "Menu_MapControls");
+    put(kTravelKey, picture + " " + fitted(name), "Menu_MapControls_EnterZone");
+    put(kTravelOffKey, grey + picture + " " + fitted(name) + normal, "Menu_MapControls_EnterZone");
     std::set<std::string> values;  // a row can be on several pages
     for (const Category& c : Categories())
         for (const Entry& e : c.entries)
             if ((e.row == Row::Setting && Of((Id)e.n).kind == Kind::Named) || e.row == Row::Bind || e.row == Row::Action)
                 if (values.insert(ValueKey(e.row, e.n)).second) put(ValueKey(e.row, e.n), "-", kValue);
+}
+
+// "Free Roam": what she gets is told in the game's own window, with the game's text; ours adds what it changes
+std::vector<Variant> FoundTexts() {
+    auto note = [](const char* key) {
+        return [key](Lang lang) {
+            const std::string s = Text(key, lang);
+            return Fitted(s.substr(s.find('\n') + 1), lang);
+        };
+    };
+    std::vector<Variant> out;
+    static const char* const kShots[3] = {"Acquire_FireShot", "Acquire_IceShot", "Acquire_ThunderShot"};
+    static const char* const kChanges[3] = {"R_ShotGot0", "R_ShotGot1", "R_ShotGot2"};
+    for (int i = 0; i < 3; i++) {
+        out.push_back({"Port_FoundShot" + std::to_string(i), kShots[i], {}, {}, note(kChanges[i])});
+        out.push_back({"Port_FoundChip" + std::to_string(i), kShots[i], {}, {}, note("R_StationShot")});
+    }
+    out.push_back({"Port_FoundAmmo", "Acquire_ShotExpansion_Small", u"10", u"30", nullptr});
+    out.push_back({"Port_FoundGrapple", "Acquire_GrappleChain", {}, {}, note("R_GrappleGot")});
+    out.push_back({"Port_FoundBoost", "Acquire_BoostBall", {}, {}, note("R_BoostGot")});
+    return out;
 }
 
 }  // namespace port::pcmenu

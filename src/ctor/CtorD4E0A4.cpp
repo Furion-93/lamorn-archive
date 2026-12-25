@@ -71,7 +71,7 @@ RetD4E0A4 Fn_7100D4E0A4(ObjD4E0A4* self) {
         ret.mUnk2C = 0x0;
         f32 t15 = 1.0f / t8;
         f32 t16 = -(v8 * v1);
-        f32 t17 = __builtin_elementwise_fma(v6, v0, t16);
+        [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(v6, v0, t16);
         f32 t18 = __builtin_elementwise_fma(v7, v1, t12);
         f32 t19 = -(v7 * v0);
         f32 t20 = __builtin_elementwise_fma(v8, v4, t19);
@@ -88,7 +88,7 @@ RetD4E0A4 Fn_7100D4E0A4(ObjD4E0A4* self) {
         ret.mUnk08 = t25;
         f32 t29 = t11 * t15;
         f32 t30 = t18 * t15;
-        f32 t31 = t14 * t15;
+        [[gnu::nodebug]] f32 t31 = t14 * t15;
         ret.mUnk18 = t27;
         ret.mUnk28 = t28;
         ret.mUnk10 = t26;

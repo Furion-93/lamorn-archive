@@ -352,23 +352,13 @@ void Fn_710025CC1C(Obj25CC1C* self) {
         u64 v57 = At<u64>(frame, 0x148);
         u64 t24 = (u64)(v56 + (v56 << 1));
         u64 t25 = (u64)(t24 << 3);
-        u64 l12 = v57;
-        u64 l13 = t25;
-        for (;;) {
+        u8 (*l12)[0x18] = (u8 (*)[0x18])(v57);
+        u8 (*e12)[0x18] = (u8 (*)[0x18])((u8*)l12 + (t25));
+        for (; l12 != e12; ++l12) {
             u64 v58 = G_7101874DF0;
-            u64 r37 = Fn_710030CEF0(v58, l12, 0x3);
+            u64 r37 = Fn_710030CEF0(v58, ((u64)l12), 0x3);
             At<u64>(frame, 0x0) = r37;
             Fn_710025DD7C((u8*)m117 + 0x20, (frame + 0x0));
-            u64 t26 = (u64)(l13 - 0x18ull);
-            if (l13 != 0x18ull) {
-                u64 nl12 = (u64)(u64)(u8*)l12 + 0x18;
-                u64 nl13 = t26;
-                l12 = nl12;
-                l13 = nl13;
-                continue;
-            } else {
-                break;
-            }
         }
     }
     At<u32>((void*)m117, 0x5C) = 0x4;

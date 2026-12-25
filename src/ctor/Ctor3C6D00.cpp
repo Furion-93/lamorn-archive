@@ -325,8 +325,8 @@ Ret3C6D00 Init3C6D00(Obj3C6D00* self, u8* a1, u8* a2, u32 a3, u8* a4, f32 f0, f3
                                     m40 = 0.0f;  // cold
                                     m41 = vsetq_lane_f32(t18, vdupq_n_f32(0), 0);  // cold
                                 } else {
-                                    f32 t28 = t22 * t22;
-                                    f32 t29 = __builtin_elementwise_fma(t18, t18, t28);
+                                    [[gnu::nodebug]] f32 t28 = t22 * t22;
+                                    [[gnu::nodebug]] f32 t29 = __builtin_elementwise_fma(t18, t18, t28);
                                     f32 v36 = At<f32>(G_71013BE960, 0);
                                     f32 t30 = __builtin_elementwise_fma(t26, t26, t29);
                                     v4f m35;

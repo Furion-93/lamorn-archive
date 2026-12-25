@@ -250,7 +250,8 @@ void Fn_7100D03C9C(ObjD03C9C* self, EntityWorld* world, f32 dt) {
     s32 n = At<s32>(group, 0x4B8);
     if (n == 0)
         return;
-    AudioVec3 shift = {side2.x * off, side2.y * off, side2.z * off};
+    f32 prod1 = side2.z * off;
+    AudioVec3 shift = {side2.x * off, side2.y * off, prod1};
     AudioVec3 target;
     target.x = pos.x + shift.x;
     target.y = pos.y + shift.y;

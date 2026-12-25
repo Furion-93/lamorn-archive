@@ -101,25 +101,15 @@ void Fn_7100D9F240(ObjD9F240* self, u8* a1, u64 a2, u64 a3, f32 f0) {
         } else {
             u64 t2 = (u64)(v9 << 3);
             u64 l4 = m22;
-            u64 l5 = v8;
-            u64 l6 = t2;
-            for (;;) {
+            u64* l5 = (u64*)(v8);
+            u64* e5 = l5 + v9;
+            for (; l5 != e5; ++l5) {
                 u64 v10 = At<u64>((void*)l5, 0x0);
                 Fn_7100160830((u8*)a1 + 0xC8, v10);
                 Fn_7100160830((u8*)a1 + 0x128, v10);
                 u64 r8 = Fn_7100DC31C8(a1, v10);
-                u64 t3 = (u64)(l6 - 0x8ull);
-                if (l6 != 0x8ull) {
-                    u64 nl4 = r8;
-                    u64 nl5 = (u64)(u64)(u8*)l5 + 0x8;
-                    u64 nl6 = t3;
-                    l4 = nl4;
-                    l5 = nl5;
-                    l6 = nl6;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl4 = r8;
+                l4 = nl4;
             }
             u64 v11 = At<u64>(loc10, 0x8);
             m40 = v11;

@@ -41,7 +41,7 @@ void Fn_710124AA3C(Obj124AA3C* self, u64 a1) {
             m1 = 0.0f;
         } else {
             f64 v2 = G_71013BF418;
-            v4f t1 = vcombine_f32(vget_low_f32(vrecpeq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v2, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+            v4f t1 = vcombine_f32(vrecpe_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v2, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
             f32 t2 = v1 * vgetq_lane_f32(t1, 0);
             m1 = t2;
         }

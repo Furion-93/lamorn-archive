@@ -68,8 +68,9 @@ Pair2 Init4C91B4(Obj4C91B4* self, u8* a1, u8* a2) {
         m9 = (u64)(u64)a1;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m16 : t1);
+    u32 t2 = (u32)(m16);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8))));  // cold
     u64 m305;
     u64 m306;
     if (t2 == 0) {
@@ -502,17 +503,7 @@ Pair2 Init4C91B4(Obj4C91B4* self, u8* a1, u8* a2) {
                             u64 m211;
                             u64 m212;
                             if (m183 != 0) {
-                                for (;;) {
-                                    u32 t19 = __atomic_load_n((u32*)((u8*)m183 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t20 = (u32)(t19 + 0x1u);
-                                    u32 t21 = t19;
-                                    u32 t22 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m183 + 0x8), &t21, t20, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t22 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)((u8*)m183 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u64 v43 = At<u64>(loc8, 0x8);
                                 u64 m202;
                                 u64 m203;

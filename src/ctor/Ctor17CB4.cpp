@@ -585,7 +585,7 @@ u64 Fn_7100017CB4(Obj17CB4* self, u8* a1, f32 f0) {
  f32 m1803;
  u32 m1811;
  u32 m1813;
- f32 m1804;
+ [[gnu::nodebug]] f32 m1804;
  u64 m344;
  u64 m1089;
  u64 m1259;
@@ -617,23 +617,23 @@ u64 Fn_7100017CB4(Obj17CB4* self, u8* a1, f32 f0) {
  u64 m1814;
  u64 m1840;
  u64 m1859;
- f32 m1826;
- f32 m1845;
- f32 m1827;
- f32 m1846;
- f32 m1831;
- f32 m1850;
- f32 m1832;
- f32 m1851;
- f32 m1833;
- f32 m1852;
+ [[gnu::nodebug]] f32 m1826;
+ [[gnu::nodebug]] f32 m1845;
+ [[gnu::nodebug]] f32 m1827;
+ [[gnu::nodebug]] f32 m1846;
+ [[gnu::nodebug]] f32 m1831;
+ [[gnu::nodebug]] f32 m1850;
+ [[gnu::nodebug]] f32 m1832;
+ [[gnu::nodebug]] f32 m1851;
+ [[gnu::nodebug]] f32 m1833;
+ [[gnu::nodebug]] f32 m1852;
  u64 m1835;
  u64 m1854;
  u64 m1873;
- f32 m1864;
- f32 m1865;
- f32 m1869;
- f32 m1870;
+ [[gnu::nodebug]] f32 m1864;
+ [[gnu::nodebug]] f32 m1865;
+ [[gnu::nodebug]] f32 m1869;
+ [[gnu::nodebug]] f32 m1870;
  if (v12 == 0) {
   u64 v13 = (u64)(s32)At<u32>((void*)m32, 0x398);
   u64 t7 = (u64)((frame + 0x38)) + (v13 << 2);
@@ -798,10 +798,10 @@ u64 Fn_7100017CB4(Obj17CB4* self, u8* a1, f32 f0) {
   u64 v39 = At<u64>(a1, 0x6F0298);
   u32 v40 = At<u32>((void*)v39, 0x18);
   u64 m178;
-  f32 m171;
-  f32 m172;
-  f32 m173;
-  f32 m174;
+  [[gnu::nodebug]] f32 m171;
+  [[gnu::nodebug]] f32 m172;
+  [[gnu::nodebug]] f32 m173;
+  [[gnu::nodebug]] f32 m174;
   if (v40 == 0) {
    m178 = 0x1;
    m171 = JUNK_S(4);
@@ -854,10 +854,10 @@ u64 Fn_7100017CB4(Obj17CB4* self, u8* a1, f32 f0) {
      f32 t35 = v50 + t33;
      f32 t36 = (v55 >= 0.0f) ? v44 : v47;
      f32 t37 = v51 + t36;
-     f32 t38 = v54 * t35;
-     f32 t39 = __builtin_elementwise_fma(v53, t34, t38);
+     [[gnu::nodebug]] f32 t38 = v54 * t35;
+     [[gnu::nodebug]] f32 t39 = __builtin_elementwise_fma(v53, t34, t38);
      f32 v56 = At<f32>((void*)l0, 0x0);
-     f32 t40 = __builtin_elementwise_fma(v55, t37, t39);
+     [[gnu::nodebug]] f32 t40 = __builtin_elementwise_fma(v55, t37, t39);
      if (t40 >= v56) {
       break;
      } else {
@@ -921,8 +921,8 @@ u64 Fn_7100017CB4(Obj17CB4* self, u8* a1, f32 f0) {
      f32 t46 = m181 + t44;
      f32 t47 = (v59 >= 0.0f) ? m193 : m182;
      f32 t48 = m186 + t47;
-     f32 t49 = v58 * t46;
-     f32 t50 = __builtin_elementwise_fma(v57, t45, t49);
+     [[gnu::nodebug]] f32 t49 = v58 * t46;
+     [[gnu::nodebug]] f32 t50 = __builtin_elementwise_fma(v57, t45, t49);
      f32 v60 = At<f32>((void*)l4, 0x0);
      f32 t51 = __builtin_elementwise_fma(v59, t48, t50);
      if (t51 >= v60) {

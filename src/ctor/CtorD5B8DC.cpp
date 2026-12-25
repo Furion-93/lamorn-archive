@@ -43,8 +43,8 @@ Floats4f GetD5B8DC(ObjD5B8DC* self, u8* a1, u8* a2) {
     if (t6 < v5) {
         return Floats4f{1.0f, v3, v6, v7};  // cold
     } else {
-        f32 t7 = v3 * v8;
-        f32 t8 = __builtin_elementwise_fma(v7, v2, t7);
+        [[gnu::nodebug]] f32 t7 = v3 * v8;
+        [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(v7, v2, t7);
         f32 v10 = self->mUnk0C;
         f32 t9 = __builtin_elementwise_fma(v9, v6, t8);
         f32 t10 = t9 - v10;

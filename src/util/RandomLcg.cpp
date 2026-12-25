@@ -13,7 +13,8 @@ s32 RandomRangeI(u32* seed, s32 lo, s32 hi);  // 0x710049BE7C
 
 // 0x71005D1974
 f32 RandomRangeF(u32* seed, f32 lo, f32 hi) {
-    return (f32)(NextRandom(seed) & 0xFFFFFFF) * 3.7252903e-09f * (hi - lo) + lo;
+    f32 r = (f32)(NextRandom(seed) & 0xFFFFFFF) * 3.7252903e-09f;
+    return r * (hi - lo) + lo;
 }
 
 // [lo, hi] from the high 16 bits

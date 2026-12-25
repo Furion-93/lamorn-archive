@@ -159,7 +159,7 @@ void Fn_71001C6390(Obj1C6390* self, u8* a1, u8* a2, u8* a3, f32 f0) {
          f32 v31 = At<f32>((void*)l7, 0x8);
          f32 t19 = l6 - v29;
          f32 t20 = l4 - v31;
-         f32 t21 = t18 * t18;
+         [[gnu::nodebug]] f32 t21 = t18 * t18;
          f32 t22 = __builtin_elementwise_fma(t19, t19, t21);
          f32 t23 = __builtin_elementwise_fma(t20, t20, t22);
          u64 m22;

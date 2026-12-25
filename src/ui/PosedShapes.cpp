@@ -374,7 +374,8 @@ void SetCylinder(u32 args, PosedShape* shape, AnimatedCharacter* character) {
     Point to = Scale(GetPoint(data, arg[2]), scale);
     f32 radius = data[arg[3].mIndex].mNumber;
     SetAxis(&cylinder->mData, from, to);
-    cylinder->mData.mRadius = scale.x * radius;
+    f32 prod1 = scale.x * radius;
+    cylinder->mData.mRadius = prod1;
 }
 
 // --- the steps for a matrix: joint, position from it (for a capsule negative: none), rotation from it

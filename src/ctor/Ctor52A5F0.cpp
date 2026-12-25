@@ -66,20 +66,10 @@ void Init52A5F0(Obj52A5F0* self, u64 a1) {
                 m6 = v9;
             } else {
                 u64 t2 = (u64)(v10 << 5);
-                u64 l2 = v9;
-                u64 l3 = t2;
-                for (;;) {
-                    Fn_710052AA40(l2);
-                    u64 t3 = (u64)(l3 - 0x20ull);
-                    if (l3 != 0x20ull) {
-                        u64 nl2 = (u64)(u64)(u8*)l2 + 0x20;
-                        u64 nl3 = t3;
-                        l2 = nl2;
-                        l3 = nl3;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l2)[0x20] = (u8 (*)[0x20])(v9);
+                u8 (*e2)[0x20] = l2 + v10;
+                for (; l2 != e2; ++l2) {
+                    Fn_710052AA40(((u64)l2));
                 }
                 u64 v11 = self->mUnk08;
                 m6 = v11;

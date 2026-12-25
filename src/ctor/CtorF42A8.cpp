@@ -43,7 +43,7 @@ Floats4f GetF42A8(ObjF42A8* self, u8* a1) {
     f32 v7 = At<f32>(a1, 0x4);
     f32 t0 = v6 - v0;
     f32 t1 = v7 - v3;
-    f32 t2 = v1 * t1;
+    [[gnu::nodebug]] f32 t2 = v1 * t1;
     f32 t3 = __builtin_elementwise_fma(v2, t0, t2);
     f32 v8 = self->mUnk2C;
     f32 v9 = self->mUnk30;

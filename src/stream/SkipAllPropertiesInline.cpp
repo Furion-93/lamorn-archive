@@ -84,7 +84,9 @@ void SkipAllProperties(CInputStream& in) {
             in.Read(&size, 2, 0);  // cold
             native = in.mNativeOrder != 0;  // cold
         }
-        u64 count = native ? size : __builtin_bswap16(size);
+        u64 count = size;
+        if (!(native))  // cold
+            count = __builtin_bswap16(size);  // cold
         u64 pos = in.mPos;
         for (u64 left = count; left != 0;) {  // cold
             u64 avail = in.mSize - pos;  // cold

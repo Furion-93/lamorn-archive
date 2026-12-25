@@ -132,7 +132,7 @@ u64 Init18A6B4(Obj18A6B4* self, u8* a1, f32 f0) {
                                     f32 v27 = At<f32>((void*)v26, 0x3C);
                                     f32 v28 = At<f32>((void*)v26, 0x44);
                                     f32 t17 = t16 / v25;
-                                    f32 t18 = __builtin_elementwise_fma(t17, 2.0f, -1.0f);
+                                    [[gnu::nodebug]] f32 t18 = __builtin_elementwise_fma(t17, 2.0f, -1.0f);
                                     f32 t19 = v4 * t18;
                                     f32 t20 = __builtin_fabsf(v27 - v27);
                                     if (!(t20 < 1.1920928955078125e-07f)) {

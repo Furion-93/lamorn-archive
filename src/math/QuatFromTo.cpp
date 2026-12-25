@@ -40,7 +40,7 @@ bool QuatFromToB447E0(QuatB447E0* out, const VecB447E0* from, const VecB447E0* t
         q.y = (from->z * to->x - to->z * from->x) * inv;
         q.z = (from->x * to->y - to->x * from->y) * inv;
         if (!(d > kNearOppB447E0)) {
-            f64 len2 = (f64)q.w * q.w + (f64)q.x * q.x + (f64)q.y * q.y + (f64)q.z * q.z;  // cold
+            [[gnu::nodebug]] f64 len2 = (f64)q.w * q.w + (f64)q.x * q.x + (f64)q.y * q.y + (f64)q.z * q.z;  // cold
             f32 r = (f32)InvSqrtRefinedB44950(len2);  // cold
             q.w *= r;  // cold
             q.x *= r;  // cold

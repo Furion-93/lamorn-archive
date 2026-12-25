@@ -188,7 +188,9 @@ u64 Init9BBEC0(Obj9BBEC0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
        u64 l11 = v21;
        u64 l12 = m30;
        for (;;) {
-        u64 t8 = (u64)((l11 != 0x0ull) ? (u64)((u64)l11 + 0xD0) : l7);
+        u64 t8 = (u64)((u64)((u64)l11 + 0xD0));
+        if (!((l11 != 0x0ull)))  // cold
+            t8 = (u64)(l7);  // cold
         u64 v23 = At<u64>((void*)t8, 0x0);
         u64 m43;
         u64 m44;

@@ -34,17 +34,7 @@ u32 Fn_710125D94C(Obj125D94C* self, u64 a1) {
     u64 v1 = At<u64>(loc8, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x4038);
     u64 v3 = At<u64>((void*)v1, 0x4030);
-    for (;;) {
-        u32 t1 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t2 = (u32)(t1 + 0x1u);
-        u32 t3 = t1;
-        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t4 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 r1 = Fn_GetSlot900490(v3, 0x8);
     u32 m7;
     if (r1 == 0) {

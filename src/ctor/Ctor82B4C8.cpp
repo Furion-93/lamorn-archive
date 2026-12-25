@@ -41,7 +41,7 @@ Ret82B4C8 Fn_710082B4C8(Obj82B4C8* self, u64 a1) {
     alignas(4) u8 loc4[0xC];
     Ret82B4C8 ret;
     Floats3f r0 = Fn_SafeNormalized(a1);
-    f32 t0 = __builtin_elementwise_fma(r0.f1, 0.0f, -r0.f2);
+    [[gnu::nodebug]] f32 t0 = __builtin_elementwise_fma(r0.f1, 0.0f, -r0.f2);
     f32 t1 = r0.f0 * -0.0f;
     f32 t2 = r0.f1 * -0.0f;
     f32 t3 = __builtin_elementwise_fma(r0.f2, 0.0f, t1);

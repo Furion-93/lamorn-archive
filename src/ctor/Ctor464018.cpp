@@ -1517,7 +1517,7 @@ void Init464018(Obj464018* self, u8* a1) {
   f32 t128 = m264 - m259;
   u64 v248 = self->mUnk08;
   f32 t129 = m260 - m262;
-  f32 t130 = t128 * t128;
+  [[gnu::nodebug]] f32 t130 = t128 * t128;
   f32 t131 = __builtin_elementwise_fma(t127, t127, t130);
   f32 v249 = At<f32>((void*)v248, 0xC8);
   f32 t132 = __builtin_elementwise_fma(t129, t129, t131);

@@ -127,7 +127,7 @@ Ret1DA530 Init1DA530(Obj1DA530* self) {
     f32 t66 = t43 + t56;
     f32 t67 = __builtin_elementwise_fma(t43, 0.0f, t56);
     f32 t68 = __builtin_elementwise_fma(t47, 0.0f, t59);
-    f32 t69 = __builtin_elementwise_fma(t40, t2, t61);
+    [[gnu::nodebug]] f32 t69 = __builtin_elementwise_fma(t40, t2, t61);
     f32 t70 = __builtin_elementwise_fma(t40, t37, t61);
     f32 t71 = __builtin_elementwise_fma(t41, t2, t63);
     f32 t72 = __builtin_elementwise_fma(t41, t37, t63);

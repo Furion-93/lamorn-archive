@@ -67,17 +67,7 @@ u32 InitE5F4A0(ObjE5F4A0* self, u8* a1) {
         m3 = v8;
     } else {
         At<u64>(loc8, 0x80) = v10;
-        for (;;) {
-            u32 t2 = __atomic_load_n((u32*)((u8*)v10 + 0x30), __ATOMIC_ACQUIRE);
-            u32 t3 = (u32)(t2 + 0x1u);
-            u32 t4 = t2;
-            u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v10 + 0x30), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t5 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v10 + 0x30), 0x1u, __ATOMIC_ACQ_REL);
         u64 v11 = At<u64>(a1, 0x18);
         m3 = v11;
     }

@@ -57,7 +57,9 @@ void Init1112F58(Obj1112F58* self, u64 a1, u64 a2, u8* a3, u64 a4, u8* a5) {
             for (;;) {
                 u32 v9 = At<u32>((void*)l1, 0x30);
                 u32 v10 = At<u32>(a3, 0x0);
-                u64 t5 = (u64)((v9 != v10) ? l1 : (u64)((u64)l1 + 0x48));
+                u64 t5 = (u64)(l1);
+                if (!((v9 != v10)))  // cold
+                    t5 = (u64)((u64)((u64)l1 + 0x48));  // cold
                 u64 r1 = Fn_71005CA3C0(t5, a5);
                 f32 v11 = At<f32>((void*)r1, 0x0);
                 f32 v12 = At<f32>((void*)r1, 0x4);

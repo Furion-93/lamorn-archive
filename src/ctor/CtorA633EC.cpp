@@ -528,8 +528,8 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
                         f32 t42 = -(v54 * v55);
                         f32 v56 = At<f32>((void*)v50, 0x93C);
                         f32 t43 = __builtin_elementwise_fma(v53, v56, t42);
-                        f32 t44 = v54 * v56;
-                        f32 t45 = __builtin_elementwise_fma(v53, v55, t44);
+                        [[gnu::nodebug]] f32 t44 = v54 * v56;
+                        [[gnu::nodebug]] f32 t45 = __builtin_elementwise_fma(v53, v55, t44);
                         f32 r1 = Fn_atan2f(t43, t45);
                         u64 xj1_0 = JUNK_X(0);
                         f32 m38;

@@ -167,7 +167,7 @@ u32 InitF1376C(ObjF1376C* self, u8* a1, f32 f0) {
             u64 t22 = (u64)((u64)v25 & 0x1FFFFull);
             v4f t23 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v22), vcreate_u64(v23))), 0), t21, 0);
             f32 v26 = self->mUnkD8;
-            v4f t25 = vcombine_f32(vget_low_f32(vrecpeq_f32(t23)), vdup_n_f32(0));
+            v4f t25 = vcombine_f32(vrecpe_f32(vget_low_f32(t23)), vdup_n_f32(0));
             u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
             u64 v27 = At<u64>((void*)t26, 0x0);
             f32 t27 = t4 * vgetq_lane_f32(t25, 0);

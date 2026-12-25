@@ -255,10 +255,10 @@ u64 Init60A254(f32 f0, Obj60A254* self, u8* a1, u8* a2, u8* a3) {
                             f32 v36 = self->mUnk20;  // cold
                             f32 v37 = self->mUnk24;  // cold
                             f32 t38 = r22 * v37;  // cold
-                            f32 t39 = v37 * 0.5f;  // cold
+                            [[gnu::nodebug]] f32 t39 = v37 * 0.5f;  // cold
                             f32 t40 = t5 - r22;  // cold
-                            f32 t41 = t40 * t39;  // cold
-                            f32 t42 = t35 * t41;  // cold
+                            [[gnu::nodebug]] f32 t41 = t40 * t39;  // cold
+                            [[gnu::nodebug]] f32 t42 = t35 * t41;  // cold
                             f32 t43 = __builtin_elementwise_fma(t38, t35, t42);  // cold
                             f32 t44 = v36 + t43;  // cold
                             self->mUnk20 = t44;  // cold

@@ -109,8 +109,9 @@ u64 Fn_710057F6F8(Obj57F6F8* self, u8* a1, u64 a2) {
             m23 = (u64)(u64)self;
         }
         u32 v6 = At<u32>(a1, 0x38);
-        u32 t5 = (u32)__builtin_bswap32(m25);
-        u32 t6 = (u32)((v6 != 0x0u) ? m25 : t5);
+        u32 t6 = (u32)(m25);
+        if (!((v6 != 0x0u)))  // cold
+            t6 = (u32)((u32)((u32)__builtin_bswap32(m25)));  // cold
         u64 m30;
         if ((s32)t6 >= (s32)0x1u) {
             u32 t7 = (u32)(t6 + 0x1u);

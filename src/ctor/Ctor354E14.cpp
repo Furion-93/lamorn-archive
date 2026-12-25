@@ -47,7 +47,9 @@ Floats3f Fn_7100354E14(Obj354E14* self, u8* a1) {
         f32 m80;
         if (v7 == 0) {
             u32 v8 = At<u32>((void*)v1, 0x398);  // cold
-            u64 t3 = (u64)((v8 == 0x0u) ? (u64)((u64)v6 + 0x54) : (u64)((u64)v6 + 0x58));  // cold
+            u64 t3 = (u64)((u64)((u64)v6 + 0x54));  // cold
+            if (!((v8 == 0x0u)))  // warm 100
+                t3 = (u64)((u64)((u64)v6 + 0x58));  // warm 100
             f32 v9 = At<f32>((void*)t3, 0x0);  // cold
             m80 = v9;  // cold
         } else {

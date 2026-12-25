@@ -9,6 +9,7 @@
 // equations, compare and stencil functions, primitives, min filters, wrap modes, faces, texture targets
 // and the formats it uses. Index types, shader stages and the swizzle are assumed.
 #include "Capture.h"
+#include "CopyThreads.h"
 #include "Hitch.h"
 #include "NvnExec.h"
 #include "ReadBack.h"
@@ -1138,6 +1139,7 @@ struct GlTexture {
     GlFormat format{};
     bool cpuDirty = true;   // pool memory newer than GL
     bool gpuNewer = false;  // GL newer than pool memory
+    uint64_t known = 0;     // a target of the GPU: SampleHash of the pool memory when it was last like GL or older than it; 0: not known
     uint64_t wrote = 0;     // when the GPU last wrote it (GpuWrote): of several mirrors of one memory the last one counts
     bool uploaded = false;  // Upload ran before: earlier draws may still sample it
     const uint8_t* key = nullptr;  // TextureState::data it mirrors (data is cleared for unsupported formats)
@@ -1153,6 +1155,10 @@ struct GlTexture {
     bool retired = false;                          // finalized, or another texture was made over its memory (CollectTextures)
     bool ahead = false;                            // uploaded ahead of its first draw, which has not come yet
     uint64_t aheadHash = 0;                        // SampleHash of the memory it was made from
+    const char* staleBy = "new";                   // who made it cpuDirty last (LogAgain)
+    const uint8_t* staleAt = nullptr;
+    size_t staleSize = 0;
+    int again = 0;                                 // uploads after the first since the last line of LogAgain
 };
 constexpr uint8_t kPageDirty = 1, kPageCommitted = 2;
 
@@ -1160,6 +1166,7 @@ std::map<std::tuple<const uint8_t*, std::string>, GlTexture*> gTextures;
 std::multimap<const uint8_t*, GlTexture*> gTexturesByData;
 
 uint64_t gPresents = 0;  // gl::Present calls, the clock of GlTexture::lastUse
+uint64_t gTexturesKept = 0;  // made again over memory that did not change
 uint64_t gTexturesMade = 0, gTexturesFreed = 0, gTextureInits = 0, gTextureFinalizes = 0, gPoolFinalizes = 0;
 
 // What the GL storage of a mirror takes, without the driver's own alignment
@@ -1634,7 +1641,31 @@ void NextGpuFrame() {  // at a present, before the swap: waiting for the display
     f.number = gPresents + 1;
 }
 
+// Textures uploaded again and again: at most every 5 s a line with those that came most often and who wrote their memory
+void LogAgain(GlTexture& t) {
+    static std::map<std::string, std::pair<int, size_t>> list;
+    static uint64_t since = 0;
+    static auto last = std::chrono::steady_clock::now();
+    if (!since) since = gPresents;
+    char text[260];
+    std::snprintf(text, sizeof(text), "%dx%dx%d format %X, %d levels, target %X, %zu KiB, %s: +%llx %zu of %zu bytes", t.desc.width, t.desc.height, t.desc.depth,
+                  (unsigned)t.desc.format, t.desc.levels, (unsigned)t.target, t.bytes >> 10, t.staleBy,
+                  (long long)(t.staleAt - t.data), t.staleSize, t.size);
+    auto& e = list[text];
+    e.first++, e.second += t.bytes;
+    const auto now = std::chrono::steady_clock::now();
+    if (now - last < std::chrono::seconds(30)) return;
+    const uint64_t images = std::max<uint64_t>(1, gPresents - since);
+    std::vector<std::pair<std::string, std::pair<int, size_t>>> all(list.begin(), list.end());
+    std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.second.second > b.second.second; });
+    for (size_t i = 0; i < all.size() && i < 3 && all[i].second.second / images >= 2u << 20; i++)
+        port::Log("gl: uploaded again %.2f times per image (%.1f MiB): %s", (double)all[i].second.first / (double)images,
+                  (double)all[i].second.second / 1048576 / (double)images, all[i].first.c_str());
+    list.clear(), since = gPresents, last = now;
+}
+
 void Upload(GlTexture& t) {
+    if (t.uploaded) LogAgain(t);
     MarkGpu("upload", 0, t.desc.width, t.desc.height, (int64_t)t.bytes);
     t.cpuDirty = false;
     if (!t.data || !t.format.internal) return;
@@ -1701,6 +1732,7 @@ void GpuWrote(GlTexture& t) {
     t.gpuNewer = true;
     t.cpuDirty = false;
     t.wrote = ++clock;
+    if (!t.known && t.data) t.known = SampleHash(t.data, t.size);
 }
 
 // Which textures are read back, one line each (MP4_HITCHLOG)
@@ -1745,6 +1777,7 @@ void Download(GlTexture& t) {
         else glf.GetTextureImage(t.id, lv, t.format.format, t.format.type, (GLsizei)bytes, gStaging.data());
         CopyLevel(l, gStaging.data(), true);
     }
+    t.known = SampleHash(t.data, t.size);
 }
 
 // Formats that hold blue in the low bits (GL stores them as RGB: only the upload differs)
@@ -2402,6 +2435,7 @@ void EnterSegment(int s) {  // fences the current segment, waits until `s` is no
 }
 
 void CreateRing(size_t size) {
+    copies::Finish();
     gRingSize = size;
     gRingPos = 0;
     gRingMap = nullptr;
@@ -2530,7 +2564,8 @@ size_t Stream(uint64_t address, size_t size, size_t align, StreamKind kind, bool
     };
     const uint8_t* memory = reinterpret_cast<const uint8_t*>((uintptr_t)address);
     if (gRingMap) {
-        fromMemory([&](size_t at, size_t n) { std::memcpy(gRingMap + off + at, memory + at, n); });
+        // (scratch data is used again at once)
+        fromMemory([&](size_t at, size_t n) { dedupe && gVulkan ? copies::Add(gRingMap + off + at, memory + at, n) : void(std::memcpy(gRingMap + off + at, memory + at, n)); });
     } else {
         fromMemory([&](size_t at, size_t n) { glf.NamedBufferSubData(gRing, (GLintptr)(off + at), (GLsizeiptr)n, memory + at); });
     }
@@ -2603,7 +2638,8 @@ size_t StreamVertices(uint64_t address, size_t size, size_t from, size_t to) {
         HitchTimer hitch(kHitchCopy, 1, n);
         const uint8_t* source = reinterpret_cast<const uint8_t*>((uintptr_t)c->start) + at;
         const auto t0 = gProfiling ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point();
-        std::memcpy(gRingMap + c->offset + at, source, n);
+        if (gVulkan) copies::Add(gRingMap + c->offset + at, source, n);
+        else std::memcpy(gRingMap + c->offset + at, source, n);
         gStreamedBytes += n;
         if (!gProfiling) continue;
         const auto t1 = std::chrono::steady_clock::now();
@@ -2620,6 +2656,7 @@ size_t StreamVertices(uint64_t address, size_t size, size_t from, size_t to) {
 }  // namespace
 
 void MarkWritten(const uint8_t* a, size_t size);  // gMutex held
+const char* gStaleBy = "?";
 
 // One GL program for several program objects: gShared
 struct SharedProgram {
@@ -2642,6 +2679,7 @@ struct LinkJob {
     bool allNames = false;
     std::atomic<bool> wanted{false}, effect{false};  // HurryLink
     std::atomic<bool> urgent{false};                 // a draw waits
+    std::atomic<uint32_t> raster{2 << 2};            // vk::PrepareProgram
     std::atomic<bool> done{false};
 };
 
@@ -2867,6 +2905,7 @@ std::string PatchDualSource(std::string src) {
 GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool background);
 GlProgram* FinishLink(ProgramImpl* impl, GlProgram* p);
 bool LinkReady(const GlProgram* p);
+void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect);
 size_t LinksOpen();
 void CollectLinks(bool present);
 bool StoreThenDelete(GLuint id);
@@ -2915,6 +2954,7 @@ GlProgram* VariantsOf(ProgramImpl* impl) {
 // The integer vertex inputs last drawn with a vertex shader, by its hash. The mesh format decides them, not the
 // program, so a new program with a known vertex shader most likely needs the same: Prewarm links that variant.
 std::unordered_map<uint64_t, uint32_t> gInputsOf;
+uint64_t gAnnounced = 0, gAnnounceMissed = 0;  // tests
 uint64_t VertexShaderHash(const ProgramImpl* impl) {
     for (size_t i = 0; i < impl->stages.size() && i < impl->hashes.size(); i++)
         if (impl->stages[i].stage == port::shader::Stage::Vertex) return impl->hashes[i];
@@ -2962,6 +3002,7 @@ GlProgram* ProgramFor(ProgramImpl* impl, uint64_t variant = 0, uint64_t intTextu
     const auto now = std::chrono::steady_clock::now();
     double early = -1;
     if (!p) {
+        if (impl->announced == impl->generation + 1) gAnnounceMissed++;
         gInputsOf[VertexShaderHash(impl)] = (uint32_t)variant;
         p = Link(impl, variant, intTextures, !wait);
     } else {
@@ -4489,6 +4530,7 @@ struct GmemSlot {
     std::shared_ptr<const std::vector<uint8_t>> uploaded;  // the game's memory at the upload
     size_t before = SIZE_MAX;  // place in gReadBuffer of what was uploaded, if that is not `uploaded`
     Home* home = nullptr;      // gGmemHomes: a large one
+    int inside = -1;           // gGmemHomes: a part of this slot, which is a large one; both are only read
 };
 bool gGmemLater = false;  // the write-back of this draw does not wait for the GPU
 GLuint gGmem = 0;
@@ -4501,30 +4543,55 @@ uint64_t gGmemBytesRead = 0, gGmemBytesWritten = 0;  // gl::GmemWriteBackBytes
 std::function<void()> gBeforeGmemWriteBack;            // gl::SetBeforeGmemWriteBack (tests)
 uint32_t gGmemAddress[kStages][kStorageSlots];  // window address per binding (0: none)
 
+const char* gWhyWhole = "";  // why BuildGmemHomes refused the last draw (LogWhole)
+
 // A draw with large slots: the shader uses them in their homes, small slots are put beside them. False: not possible, the old way
 bool BuildGmemHomes(GlProgram* p, size_t total) {
     bool wanted = total > kReadRing / 16;
     size_t small = 0;
+    // The game takes small buffers out of a large one that the draw binds as well (Volt Forge, spider droids: 17 draws per image,
+    // 2 MiB each): the same bytes, so the shader finds them in the large one's home
+    for (auto& s : gGmemSlots)
+        for (size_t i = 0; i < gGmemSlots.size() && !s.writable && s.inside < 0; i++) {
+            const GmemSlot& o = gGmemSlots[i];
+            if (&o != &s && !o.writable && o.inside < 0 && o.size >= kHomeSize && o.size > s.size && s.host >= o.host &&
+                s.host + s.size <= o.host + o.size)
+                s.inside = (int)i;
+        }
+    // a part of a part: straight to the whole
+    for (auto& s : gGmemSlots)
+        while (s.inside >= 0 && gGmemSlots[(size_t)s.inside].inside >= 0) s.inside = gGmemSlots[(size_t)s.inside].inside;
     for (const auto& s : gGmemSlots) {
+        if (s.inside >= 0) continue;
         if (s.size < kHomeSize) small += (size_t)s.size + 256;
         for (const auto& h : gHomes) wanted |= s.size >= kHomeSize && h->host == s.host && h->size == s.size;
     }
-    if (!wanted || small > kReadRing / 16 || !ReadsLater()) return false;
+    const auto no = [](const char* why) { return gWhyWhole = why, false; };
+    if (!wanted) return no("2 MiB or less, no home yet");
+    if (small > kReadRing / 16) return no("many small buffers");
+    if (!ReadsLater()) return no("read-backs wait");
     for (const auto& s : gGmemSlots) {
-        if (s.writable && PoolMemoryMapped(reinterpret_cast<const void*>((uintptr_t)s.host), (size_t)s.size)) return false;
+        if (s.inside >= 0) continue;
+        if (s.writable && PoolMemoryMapped(reinterpret_cast<const void*>((uintptr_t)s.host), (size_t)s.size)) return no("written pool memory is mapped");
         for (const auto& o : gGmemSlots)
-            if (&o != &s && s.size >= kHomeSize && o.host < s.host + s.size && s.host < o.host + o.size) return false;
+            if (&o != &s && o.inside < 0 && s.size >= kHomeSize && o.host < s.host + s.size && s.host < o.host + o.size) return no("buffers overlap");
     }
     for (auto& s : gGmemSlots)
-        if (s.size >= kHomeSize && !(s.home = HomeFor(s.host, (size_t)s.size))) {
+        if (s.inside < 0 && s.size >= kHomeSize && !(s.home = HomeFor(s.host, (size_t)s.size))) {
             for (auto& o : gGmemSlots) o.home = nullptr;
-            return false;
+            return no("no place for a home");
         }
     static std::vector<ReadPatch> patches;
     std::vector<std::pair<uint32_t, uint32_t>> moved;  // where BuildGmem put the slot, where it is in gArena
     bool marks = false;
     for (auto& s : gGmemSlots) {
         const uint32_t was = s.offset;
+        if (s.inside >= 0) {
+            const GmemSlot& whole = gGmemSlots[(size_t)s.inside];
+            s.offset = (uint32_t)(whole.home->at - kGmemHeader + (s.host - whole.host));
+            moved.push_back({was, s.offset});
+            continue;
+        }
         if (s.home) {
             s.offset = (uint32_t)(s.home->at - kGmemHeader);
             moved.push_back({was, s.offset});
@@ -4565,6 +4632,39 @@ bool BuildGmemHomes(GlProgram* p, size_t total) {
     return true;
 }
 
+// Copies of large storage buffers cost the frame rate (Volt Forge, spider droids: up to 53 MiB per image): the log says at most
+// every 10 s, for the images since then, how many there were for each reason, and what the last of them looked like
+void LogWhole(const GlProgram* p, size_t total) {
+    if (total < kHomeSize) return;
+    static std::map<std::string_view, std::pair<uint64_t, uint64_t>> reasons;  // draws, bytes
+    static uint64_t bytes = 0, first = gPresents;
+    static auto last = std::chrono::steady_clock::now();
+    auto& reason = reasons[gWhyWhole];
+    reason.first++, reason.second += total, bytes += total;
+    const auto now = std::chrono::steady_clock::now();
+    if (now - last < std::chrono::seconds(10)) return;
+    const double images = (double)std::max<uint64_t>(gPresents - first, 1);
+    if ((double)bytes / images >= 4 << 20) {
+        std::string text;
+        char part[160];
+        for (const auto& [why, n] : reasons) {
+            std::snprintf(part, sizeof(part), "%s%.*s: %.1f draws, %.1f MiB", text.empty() ? "" : "; ", (int)why.size(), why.data(),
+                          (double)n.first / images, (double)n.second / 1048576 / images);
+            text += part;
+        }
+        text += ". The last one (";
+        text += gWhyWhole, text += p->writesGmem ? ", writes):" : ", only reads):";
+        for (size_t i = 0; i < gGmemSlots.size() && i < 16; i++) {
+            const GmemSlot& s = gGmemSlots[i];
+            std::snprintf(part, sizeof(part), " %llx+%llx%s", (unsigned long long)s.host, (unsigned long long)s.size, s.writable ? "w" : "");
+            text += part;
+        }
+        port::Log("gl: large storage buffers copied, per image: %s", text.c_str());
+    }
+    reasons.clear();
+    bytes = 0, first = gPresents, last = now;
+}
+
 void BuildGmem(GpuState& g, GlProgram* p) {
     gGmemSlots.clear();
     gGmemHomes = false;
@@ -4602,6 +4702,7 @@ void BuildGmem(GpuState& g, GlProgram* p) {
     }
     hitch.Add(1, total);
     gGmemWhole++, gGmemWholeBytes += total;
+    LogWhole(p, total);
     // one copy of host memory, uploaded and kept: what the CPU writes later does not count as the draw's
     gGmemUploaded.assign(total, 0);
     gGmemLater = p->writesGmem && total <= kReadRing / 16 && ReadsLater();
@@ -4655,6 +4756,7 @@ void WriteBackGmemLater() {
             if (!h->dirty) gDirtyHomes++;
             h->dirty = h->fresh = true;
             const uint64_t checked = h->checked;
+            gStaleBy = "shader (home)";
             MarkWritten(reinterpret_cast<const uint8_t*>((uintptr_t)s.host), (size_t)s.size);
             h->checked = checked;
             continue;
@@ -4675,6 +4777,7 @@ void WriteBackGmemLater() {
         job.keep = s.uploaded;
         job.before = s.before == SIZE_MAX ? s.uploaded->data() : gReadMap + s.before;
         AddRead(std::move(job), size, s.uploaded);
+        gStaleBy = "shader";
         MarkWritten(static_cast<const uint8_t*>(to), size);  // a mirror of this memory is old; its upload waits for the read
     }
     gReadStats.storage++;
@@ -5336,6 +5439,7 @@ void Setup() {
     mallopt(M_MMAP_THRESHOLD, 32 << 20);
     mallopt(M_TRIM_THRESHOLD, 128 << 20);
 #endif
+    copies::Start();
     CreateRing((size_t)std::max(256, EnvInt("MP4_GLRING_KB", 64 << 10)) << 10);
     glf.CreateVertexArrays(1, &gVao);
     glf.GetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &gUniformAlign);
@@ -5491,11 +5595,30 @@ void CollectTextures() {  // GL thread, once per present
 
 // ============================================================================ hooks
 
-static void WroteTexture(const uint8_t* data, size_t filled) {  // gMutex held
-    NoteFilled(data, filled);
+// made: a texture object was made over the memory. The game does that with its render targets in every frame. It changes no memory: a
+// mirror the GPU has drawn into stays as it is, unless the CPU has written there. Else 7 to 21 MiB went to the card per image, each time after
+// a wait for the reads that lie there (before the Volt Forge in Sol Valley: 33 instead of 76 images per second).
+static bool DrawnOverLater(const GlTexture& t) {  // gMutex held: the GPU wrote another mirror of (a part of) its memory after it
+    for (const auto& [start, o] : gTexturesByData) {
+        if (start >= t.data + t.size) break;
+        if (o != &t && o->wrote > t.wrote && start + o->size > t.data) return true;
+    }
+    return false;
+}
+
+static void WroteTexture(const uint8_t* data, size_t filled, const TextureDesc* made = nullptr) {  // gMutex held
+    if (filled) NoteFilled(data, filled);
     auto range = gTexturesByData.equal_range(data);
     for (auto it = range.first; it != range.second; ++it) {
+        GlTexture& t = *it->second;
+        if (made && t.wrote && t.known && !t.cpuDirty && t.pages.empty() && std::memcmp(&t.desc, made, sizeof(TextureDesc)) == 0 &&
+            t.known == SampleHash(t.data, t.size) && !DrawnOverLater(t)) {
+            gTexturesKept++;
+            continue;
+        }
+        t.known = 0;
         it->second->cpuDirty = true;
+        it->second->staleBy = gStaleBy, it->second->staleAt = data, it->second->staleSize = filled;
         it->second->gpuNewer = false;
         for (uint8_t& page : it->second->pages) page |= kPageDirty;
         Rewritten(*it->second);
@@ -5506,10 +5629,11 @@ static void WroteTexture(const uint8_t* data, size_t filled) {  // gMutex held
 // thousands of times per level and must not wait for a frame's draws. Applied in order, before the next submit's
 // commands (what a submit reads was written before it was queued) and before anything else that looks at the marks.
 struct Written {
-    enum Kind { kRange, kTexture, kInitialized } kind;
+    enum Kind { kRange, kTexture, kMade, kInitialized } kind;
     const uint8_t* data;
     size_t size;         // kTexture: the bytes at its start that are filled
-    TextureState state;  // kInitialized
+    TextureState state;  // kMade, kInitialized
+    const char* who = "?";
 };
 std::mutex gWrittenMutex;
 std::vector<Written> gWritten;
@@ -5520,8 +5644,11 @@ void MarkWritten(const uint8_t* a, size_t size) {  // gMutex held
     HomesWritten((uintptr_t)a, (uintptr_t)a + size, false);
     for (auto& [start, t] : gTexturesByData) {
         if (start >= a + size) break;
-        if (t->gpuNewer || start + t->size <= a) continue;
+        if (start + t->size <= a) continue;
+        t->known = 0;
+        if (t->gpuNewer) continue;
         t->cpuDirty = true;
+        t->staleBy = gStaleBy, t->staleAt = a, t->staleSize = size;
         Rewritten(*t);
         if (t->pages.empty()) continue;
         const size_t first = a > start ? (size_t)(a - start) / kSparsePage : 0;
@@ -5542,8 +5669,9 @@ static void TextureInitialized(const TextureState* ts) {  // gMutex held
 
 static void ApplyWrite(const Written& w) {  // gMutex held
     switch (w.kind) {
-    case Written::kRange: MarkWritten(w.data, w.size); break;
-    case Written::kTexture: WroteTexture(w.data, w.size); break;
+    case Written::kRange: gStaleBy = "CPU range"; MarkWritten(w.data, w.size); break;
+    case Written::kTexture: gStaleBy = w.who; WroteTexture(w.data, w.size); break;
+    case Written::kMade: gStaleBy = "made again"; WroteTexture(w.data, 0, &w.state.desc); break;
     case Written::kInitialized: TextureInitialized(&w.state); break;
     }
 }
@@ -5569,9 +5697,18 @@ static bool Defer(const Written& w) {
     return true;
 }
 
-void GlCpuWrote(const void* data, size_t filled) {
+void GlCpuWrote(const void* data, size_t filled, const char* who) {
     if (gMode == Mode::Off || !data) return;
-    const Written w{Written::kTexture, static_cast<const uint8_t*>(data), filled, {}};
+    const Written w{Written::kTexture, static_cast<const uint8_t*>(data), filled, {}, who};
+    if (Defer(w)) return;
+    std::lock_guard<std::recursive_mutex> lock(gMutex, std::adopt_lock);
+    ApplyWritten();
+    ApplyWrite(w);
+}
+
+void GlTextureOver(const TextureState* ts) {
+    if (gMode == Mode::Off || !ts->data) return;
+    const Written w{Written::kMade, ts->data, 0, *ts};
     if (Defer(w)) return;
     std::lock_guard<std::recursive_mutex> lock(gMutex, std::adopt_lock);
     ApplyWritten();
@@ -5584,6 +5721,7 @@ void GlCpuWroteRange(const void* data, size_t size) {
     if (Defer({Written::kRange, a, size, {}})) return;
     std::lock_guard<std::recursive_mutex> lock(gMutex, std::adopt_lock);
     ApplyWritten();
+    gStaleBy = "CPU";
     MarkWritten(a, size);
     gUploaded.clear();
 }
@@ -5608,7 +5746,7 @@ static GlTexture* RegionTexture(const TextureState* ts, int level, const CopyReg
 
 // A copy the GPU does not do: the texture goes to memory, and perhaps back. One line each in the player's log, with everything that
 // lies over the same memory
-void LogThroughMemory(const char* what, const TextureState* ts, int level, const CopyRegion& r, const char* why, const TextureDesc* other) {
+void LogThroughMemory(const char* what, const TextureState* ts, int level, const CopyRegion& r, const char* why, const TextureState* other) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     auto range = gTexturesByData.equal_range(ts->data);
     if (std::none_of(range.first, range.second, [](const auto& m) { return m.second->gpuNewer; })) return;  // it is there already
@@ -5618,14 +5756,22 @@ void LogThroughMemory(const char* what, const TextureState* ts, int level, const
         std::snprintf(text, sizeof(text), " %dx%dx%d format %X, %d levels", d.width, d.height, d.depth, (unsigned)d.format, d.levels);
         line += text;
     };
+    // what lies over a texture's memory, the one written last first
+    auto over = [&](const TextureState& t) {
+        auto all = gTexturesByData.equal_range(t.data);
+        std::vector<const GlTexture*> list;
+        for (auto it = all.first; it != all.second; ++it) list.push_back(it->second);
+        std::sort(list.begin(), list.end(), [](const GlTexture* a, const GlTexture* b) {
+            return a->gpuNewer != b->gpuNewer ? a->gpuNewer : a->wrote > b->wrote;
+        });
+        for (const GlTexture* m : list) line += m->gpuNewer ? "; newer on the GPU:" : "; as well:", add(m->desc);
+    };
     add(ts->desc);
-    char text[96];
-    std::snprintf(text, sizeof(text), ", level %d at %d,%d,%d, %dx%dx%d", level, r.xoffset, r.yoffset, r.zoffset, r.width, r.height, r.depth);
-    line += text;
-    for (auto it = range.first; it != range.second; ++it)
-        line += it->second->gpuNewer ? "; newer on the GPU:" : "; as well:", add(it->second->desc);
-    if (other) line += "; other side:", add(*other);
-    port::LogOnce(line.c_str(), "gl: through memory (%s): %s", why, line.c_str());
+    over(*ts);
+    if (other) line += "; other side:", add(other->desc), over(*other);
+    // once per kind, not per region: one that follows something on the screen wrote a line in every frame
+    port::LogOnce(line.c_str(), "gl: through memory (%s): %s; level %d at %d,%d,%d, %dx%dx%d", why, line.c_str(), level, r.xoffset, r.yoffset,
+                  r.zoffset, r.width, r.height, r.depth);
 }
 
 // CopyTextureToBuffer: reads back only the region it copies. The game copies from a mipmapped texture in every frame;
@@ -5706,6 +5852,7 @@ bool GlCopyLater(const void* from, void* to, size_t size) {
         glf.CopyNamedBufferSubData(patches[i].buffer, gReadBuffer, (GLintptr)patches[i].from, (GLintptr)(offset + patches[i].to),
                                    (GLsizeiptr)patches[i].size);
     AddRead(std::move(job), size);
+    gStaleBy = "copy";
     MarkWritten(static_cast<const uint8_t*>(to), size);
     gReadStats.copies++;
     return true;
@@ -5863,6 +6010,7 @@ void EndSubmit() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (gDirtyHomes && Ensure()) FlushHomes();
     if (readback::Unpublished() && Ensure()) PublishReads();
+    copies::Finish();  // the game may write its memory again
 }
 
 void FinishReads(const void* data, size_t size) {
@@ -5909,6 +6057,66 @@ bool LeaveOut(const GpuState& g, const DrawCmd& d) {
     for (const auto& t : g.program->stages)
         if (t.writesGlobalMemory || !t.images.empty()) return false;
     return true;
+}
+
+uint64_t VariantOf(const GpuState& g, bool feedback, bool* dualSource) {
+    // dual-source blending draws to target 0 only, and integer targets do not blend
+    uint64_t intOutputs = IntegerOutputs(g);
+    *dualSource = DualSource(g) && !(intOutputs & 3);
+    if (*dualSource) intOutputs = 0;
+    return IntegerInputs(g) | (feedback ? kFeedbackVariant : 0) | intOutputs << kIntegerOutputShift | (*dualSource ? kDualSourceVariant : 0);
+}
+
+// Vulkan: a draw used to give its program to the compilers when it was its turn and to wait, then the next one did: with a driver
+// that has to compile, the first image of a level waited for one program after the other. OpenGL's drivers compile with the link.
+bool WantsPrograms() {
+    static const bool on = EnvInt("MP4_VKANNOUNCE", 1) != 0;
+    return on && gVulkan && gPrewarmOn > 0 && gParallelCompile;
+}
+bool Coming(GpuState& g, const DrawCmd* d, ComingProgram* c) {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    if (d && ScreenSkipped(g)) return false;
+    bool dualSource;
+    c->program = g.program;
+    c->variant = d ? VariantOf(g, false, &dualSource) : 0;
+    c->intTextures = IntegerTextures(g, VariantsOf(g.program));
+    c->raster = (uint32_t)(DeviceDepthMode() == 1) | (uint32_t)g.depthClamp << 1 | (g.polygon.polygonMode < 2u ? g.polygon.polygonMode : 2u) << 2;
+    c->needed = !d || !LeaveOut(g, *d);
+    return true;
+}
+void Announce(std::vector<ComingProgram> programs) {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    HitchTimer hitch(kHitchLink, 0);
+    std::stable_partition(programs.begin(), programs.end(), [](const ComingProgram& c) { return c.needed; });
+    int fresh = 0, linking = 0;
+    for (const ComingProgram& c : programs) {
+        ProgramImpl* const impl = c.program;
+        impl->announced = impl->generation + 1;
+        gAnnounced++;
+        GlProgram*& p = VariantsOf(impl)->variants[{c.variant, c.intTextures}];
+        if (!p) {  // Prewarm's turn has not come, or it took another variant
+            {
+                std::lock_guard<std::mutex> queue(gPrewarmMutex);
+                gPrewarm.erase(std::remove(gPrewarm.begin(), gPrewarm.end(), impl), gPrewarm.end());
+            }
+            gInputsOf[VertexShaderHash(impl)] = (uint32_t)c.variant;
+            p = Link(impl, c.variant, c.intTextures, true);
+            gPrewarmed++;
+            fresh++;
+        }
+        linking += p->pending;
+        if (p->pending && p->job && p->job->done && !gHoldLinks) FinishLink(impl, p);  // also so that DropIdlePrograms leaves it
+        if (p->pending && p->job) {
+            p->job->raster = c.raster;
+            HurryLink(p->job, c.needed);
+        } else if (p->pending) {
+            vk::HurryProgram(p->id, c.needed);
+        } else if (p->ok) {
+            vk::PrepareProgram(p->id, c.raster);
+        }
+    }
+    if (gHitchDetails.load(std::memory_order_relaxed) && programs.size() > 1)
+        port::Log("hitch: a submit has %zu new programs: %d not begun, %d not linked", programs.size(), fresh, linking);
 }
 
 // The game draws the depth of an opaque mesh first and its colors later, only where they match that depth. When only
@@ -6402,13 +6610,8 @@ void Draw(GpuState& g, const DrawCmd& d) {
     // MP4_GL_ASYNC: draws whose program still links in the background are left out (no stall, missing for a
     // frame or a few) instead of waited for; never draws that capture vertices
     const bool wait = feedback || !gParallelCompile || !AsyncDraws() || (AsyncDraws() != 1 && !LeaveOut(g, d));
-    // dual-source blending draws to target 0 only, and integer targets do not blend
-    uint64_t intOutputs = IntegerOutputs(g);
-    const bool dualSource = DualSource(g) && !(intOutputs & 3);
-    if (dualSource) intOutputs = 0;
-    const uint64_t variant =
-        IntegerInputs(g) | (feedback ? kFeedbackVariant : 0) | intOutputs << kIntegerOutputShift |
-        (dualSource ? kDualSourceVariant : 0);
+    bool dualSource;
+    const uint64_t variant = VariantOf(g, feedback, &dualSource);
     GlProgram* p = g.program ? ProgramFor(g.program, variant, IntegerTextures(g, VariantsOf(g.program)), wait) : nullptr;
     if (p && p->pending) {
         PhaseTo(-1);
@@ -6594,8 +6797,8 @@ bool CopyTexture(const ViewRef& src, const CopyRegion& sr, const ViewRef& dst, c
     };
     if ((!newer(a) && !newer(b)) || !Ensure()) return false;
     auto no = [&](const char* why) {
-        LogThroughMemory("copy from", a, 0, sr, why, &b->desc);
-        LogThroughMemory("copy to", b, 0, dr, why, &a->desc);
+        LogThroughMemory("copy from", a, 0, sr, why, b);
+        LogThroughMemory("copy to", b, 0, dr, why, a);
         return false;
     };
     if (sr.width != dr.width || sr.height != dr.height || dr.width <= 0 || dr.height <= 0) return no("sizes");
@@ -6632,6 +6835,12 @@ bool CopyTexture(const ViewRef& src, const CopyRegion& sr, const ViewRef& dst, c
     static std::vector<GlTexture*> twins;
     twins.clear();
     const auto over = gTexturesByData.equal_range(b->data);
+    // a part of the picture keeps the rest of it, so nothing of another size may be newer there. With dynamic resolution two sizes share the
+    // memory all the time; the lava of the Flare Pool copies four such parts in every frame
+    const GlTexture* newest = nullptr;
+    for (auto it = over.first; it != over.second; ++it)
+        if (it->second->gpuNewer && (!newest || it->second->wrote > newest->wrote)) newest = it->second;
+    const bool otherSize = newest && (newest->desc.width != b->desc.width || newest->desc.height != b->desc.height);
     for (auto it = over.first; it != over.second; ++it) {
         const TextureDesc& d = it->second->desc;
         if (std::memcmp(&d, &b->desc, sizeof(TextureDesc)) == 0) continue;
@@ -6647,10 +6856,11 @@ bool CopyTexture(const ViewRef& src, const CopyRegion& sr, const ViewRef& dst, c
             twins.push_back(it->second);
             continue;
         }
-        if (!whole) return no("the target's memory has another description");
+        if (!whole && otherSize) return no("the target's memory is newer in another size");
     }
     GlTexture* from = TextureFor(a);
     GlTexture* to = TextureFor(b, !whole);  // a partial copy keeps the rest
+    if (!whole && !newest && to && gTexturesByData.count(b->data) > 1) to->cpuDirty = true, Upload(*to);  // which is in memory: another one was read back
     if (!from || !to || !from->pages.empty() || !to->pages.empty()) return no("no texture");
     const int layers = LayerCount(b->desc, 0), height = LevelHeight(b->desc, 0);
     if (!whole && !twins.empty()) {  // the rest comes from the newest of them
@@ -6848,6 +7058,14 @@ void SetNanCheck(bool on) { gForceNan = on; }
 void SetBeforeGmemWriteBack(std::function<void()> hook) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     gBeforeGmemWriteBack = std::move(hook);
+}
+uint64_t TexturesKept() {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    return gTexturesKept;
+}
+uint64_t GmemWholeCopies() {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    return gGmemWhole;
 }
 void GmemWriteBackBytes(uint64_t* read, uint64_t* written) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
@@ -7086,6 +7304,10 @@ void HoldLinks(bool on) {
     std::lock_guard<std::mutex> links(gLinker.mutex);
     gLinker.held = on;
     gLinker.wake.notify_all();
+}
+void AnnouncedPrograms(uint64_t* programs, uint64_t* missed) {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    *programs = gAnnounced, *missed = gAnnounceMissed;
 }
 std::vector<int> QueuedLinks() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);

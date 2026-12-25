@@ -58,7 +58,10 @@ u64 Fn_710039CFD4(Obj39CFD4* self, u8* a1) {
     }
     u32 v6 = At<u32>(a1, 0x38);
     u32 t1 = (u32)__builtin_bswap32(m6);
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(m6) >> 24 | ((u32)(m6) >> 8 & 0xFF00) | ((u32)(m6) << 8 & 0xFF0000) | (u32)(m6) << 24)));  // cold
+    }
     u32 v7 = self->mUnk00;
     u32 v8 = self->mUnk04;
     u32 t3 = (u32)(v7 + t2);

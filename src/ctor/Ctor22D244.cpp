@@ -379,14 +379,14 @@ u32 Init22D244(Obj22D244* self, u8* a1, u8* a2, u32 a3, u8* a4, u8* a5) {
                         m170 = l6;
                     } else {
                         f32 t100 = v63 * t99;
-                        f32 t101 = v64 * t99;
+                        [[gnu::nodebug]] f32 t101 = v64 * t99;
                         f32 t102 = v67 + t100;
                         f32 t103 = v68 + t101;
                         f32 t104 = t102 - v61;
                         f32 t105 = t103 - v62;
                         f32 t106 = t102 - v65;
                         f32 t107 = t103 - v66;
-                        f32 t108 = t105 * t107;
+                        [[gnu::nodebug]] f32 t108 = t105 * t107;
                         f32 t109 = __builtin_elementwise_fma(t104, t106, t108);
                         f32 m157;
                         if (!(t109 <= v53)) {
@@ -416,7 +416,7 @@ u32 Init22D244(Obj22D244* self, u8* a1, u8* a2, u32 a3, u8* a4, u8* a5) {
                             }
                             f32 t119 = t102 - v67;
                             f32 t120 = t103 - v68;
-                            f32 t121 = t120 * t120;
+                            [[gnu::nodebug]] f32 t121 = t120 * t120;
                             f32 t122 = __builtin_elementwise_fma(t119, t119, t121);
                             f32 m150;
                             if (((!(t122 > v55)) ? (u32)a3 != 0x1u : 1) ? !(t122 < l6) : 1) {

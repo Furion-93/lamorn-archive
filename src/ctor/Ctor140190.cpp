@@ -418,7 +418,7 @@ Pair2 Fn_7100140190(Obj140190* self, u8* a1) {
             }
             f32 v64 = At<f32>((void*)v26, 0x598);
             f32 v65 = At<f32>((void*)v26, 0x59C);
-            f32 t41 = v65 * v65;
+            [[gnu::nodebug]] f32 t41 = v65 * v65;
             f32 v66 = At<f32>((void*)v26, 0x5A0);
             f32 t42 = __builtin_elementwise_fma(v64, v64, t41);
             u64 v67 = At<u64>((void*)v62, 0x20);

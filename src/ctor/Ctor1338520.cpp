@@ -98,7 +98,7 @@ u64 Fn_7101338520(Obj1338520* self, u8* a1) {
             f32 v13 = At<f32>(G_7101AA5978, 0);
             f32 v14 = G_71013BEF24;
             f32 t1 = v13 * 0.0f;
-            f32 t2 = t1 * v14;
+            [[gnu::nodebug]] f32 t2 = t1 * v14;
             At<f32>(loc40, 0x0) = t2;
             new ((loc10 + 0x0)) Result(Fn_71001EC44C((loc40 + 0x0)));
             Floats3f r7 = Fn_Mtx34MulPoint((loc10 + 0x0), (loc44 + 0x0));

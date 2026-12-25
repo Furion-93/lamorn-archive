@@ -99,7 +99,8 @@ u32 Init17FD60(Obj17FD60* self, u8* a1) {
                     At<u64>(self, 0x10) = v23;
                     __atomic_add_fetch((u32*)((u8*)v23 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 }
-                u32 t32 = (u32)(v15 * v13);
+                u32 prod1 = v15 * v13;
+                u32 t32 = (u32)(prod1);
                 u32 t33 = (u32)(v14 * v13);
                 At<u32>(self, 0x18) = t33;
                 At<u32>(self, 0x1C) = t32;

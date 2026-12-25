@@ -105,17 +105,7 @@ u64 Fn_710099B018(Obj99B018* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                 At<u64>((void*)t7, 0x8) = v7;  // cold
                 At<u64>((void*)l19, 0x0) = 0x0;  // cold
                 At<void*>((void*)l19, 0x8) = G_7101825338;  // cold
-                for (;;) {  // cold
-                    u32 t8 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);  // cold
-                    u32 t9 = (u32)(t8 + 0x1u);  // cold
-                    u32 t10 = t8;  // cold
-                    u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // cold
-                    if (t11 != 0) {  // cold
-                        continue;  // cold
-                    } else {
-                        break;  // cold
-                    }
-                }
+                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
                 u64 v8 = At<u64>((void*)l19, 0x8);  // cold
                 u32 m17;  // cold
                 for (;;) {  // cold

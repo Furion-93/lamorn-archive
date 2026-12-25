@@ -66,7 +66,7 @@ u64 Fn_7100D11EA8(ObjD11EA8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
         f32 t5 = t3 - v11;
         f32 v12 = At<f32>((void*)r1, 0x8);
         f32 t6 = t4 - v12;
-        f32 t7 = t6 * t6;
+        [[gnu::nodebug]] f32 t7 = t6 * t6;
         f32 t8 = __builtin_elementwise_fma(t5, t5, t7);
         if (!(t8 < t0)) {
             goto tail0;

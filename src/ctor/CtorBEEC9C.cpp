@@ -254,17 +254,7 @@ void InitBEEC9C(ObjBEEC9C* self, u64 a1, f32 f0) {
             Floats4f r3 = ((Floats4f (*)(void*, u64, u64))Fn_memcpy)((frame + 0xC), (u64)(u64)(frame + 0x40), 0x30);
             At<u64>(frame, 0x70) = 0x0;
             At<u64>(frame, 0x78) = v3;
-            for (;;) {
-                u32 t31 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t32 = (u32)(t31 + 0x1u);
-                u32 t33 = t31;
-                u32 t34 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t33, t32, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t34 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 v31 = self->mUnk10;
             u64 v32 = (u64)(s32)At<u32>((void*)v31, 0x30);
             if (!((u32)v32 == 0)) {

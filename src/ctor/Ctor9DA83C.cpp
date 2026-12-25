@@ -76,17 +76,7 @@ void Fn_71009DA83C(Obj9DA83C* self, u64 a1, f32 f0) {
                 At<u64>((void*)t7, 0x8) = v7;
                 At<u64>((void*)l4, 0x0) = 0x0;
                 At<void*>((void*)l4, 0x8) = G_7101825338;
-                for (;;) {
-                    u32 t8 = __atomic_load_n((u32*)((G_7101825338 + 0x8)), __ATOMIC_ACQUIRE);
-                    u32 t9 = (u32)(t8 + 0x1u);
-                    u32 t10 = t8;
-                    u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)((G_7101825338 + 0x8)), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t11 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((G_7101825338 + 0x8)), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v8 = At<u64>((void*)l4, 0x8);
                 u32 m9;
                 for (;;) {

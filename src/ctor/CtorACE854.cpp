@@ -95,7 +95,7 @@ u64 InitACE854(ObjACE854* self, u8* a1, u8* a2, u8* a3, u8* a4, u64 a5, u64 a6, 
                     u32 v14 = At<u32>(a4, 0x0);  // warm 10
                     f32 v15 = At<f32>(a1, 0x0);  // warm 10
                     f32 v16 = At<f32>(a1, 0x4);  // warm 10
-                    f32 t5 = v13 * v16;  // warm 10
+                    [[gnu::nodebug]] f32 t5 = v13 * v16;  // warm 10
                     f32 v17 = At<f32>(loc14, 0x8);  // warm 10
                     f32 t6 = __builtin_elementwise_fma(v12, v15, t5);  // warm 10
                     f32 v18 = At<f32>(a1, 0x8);  // warm 10

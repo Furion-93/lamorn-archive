@@ -249,33 +249,13 @@ void InitC44FD0(ObjC44FD0* self, u8* a1, u64 a2) {
                         if (m57 == 0) {
                             At<u64>(frame, 0x0) = 0x0;
                             At<u64>(frame, 0x8) = v7;
-                            for (;;) {
-                                u32 t13 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t14 = (u32)(t13 + 0x1u);
-                                u32 t15 = t13;
-                                u32 t16 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t15, t14, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t16 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         } else {
                             new ((frame + 0x0)) Result(Fn_71002EDCB0(a1, (u64)m57, a2));
                         }
                         u64 v41 = At<u64>(frame, 0x0);
                         u64 v42 = At<u64>(frame, 0x8);
-                        for (;;) {
-                            u32 t17 = __atomic_load_n((u32*)((u8*)v42 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t18 = (u32)(t17 + 0x1u);
-                            u32 t19 = t17;
-                            u32 t20 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v42 + 0x8), &t19, t18, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t20 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v42 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v43 = self->mUnk08;
                         u64 m67;
                         if ((u8*)v43 == (u8*)v41) {
@@ -303,17 +283,7 @@ void InitC44FD0(ObjC44FD0* self, u8* a1, u64 a2) {
                             }
                             self->mUnk08 = v41;
                             self->mUnk10 = v42;
-                            for (;;) {
-                                u32 t25 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t26 = (u32)(t25 + 0x1u);
-                                u32 t27 = t25;
-                                u32 t28 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t27, t26, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t28 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             m67 = v7;
                         }
                         u32 m71;

@@ -76,13 +76,13 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
             f64 v8 = G_71013BF2E0;
             v4f t24 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t22, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v6), vcreate_u64(v7))), 0);
             v4f t25 = vcombine_f32(vget_low_f32(vmaxq_f32(t24, vreinterpretq_f32_f64(vsetq_lane_f64(v8, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-            v4f t26 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t25)), vdup_n_f32(0));
-            v4f t27 = vcombine_f32(vget_low_f32(vmulq_f32(t26, t26)), vdup_n_f32(0));
-            v4f t28 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t25, t27)), vdup_n_f32(0));
-            v4f t29 = vcombine_f32(vget_low_f32(vmulq_f32(t26, t28)), vdup_n_f32(0));
-            v4f t30 = vcombine_f32(vget_low_f32(vmulq_f32(t29, t29)), vdup_n_f32(0));
-            v4f t31 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t25, t30)), vdup_n_f32(0));
-            v4f t32 = vcombine_f32(vget_low_f32(vmulq_f32(t29, t31)), vdup_n_f32(0));
+            v4f t26 = vcombine_f32(vrsqrte_f32(vget_low_f32(t25)), vdup_n_f32(0));
+            v4f t27 = vcombine_f32(vmul_f32(vget_low_f32(t26), vget_low_f32(t26)), vdup_n_f32(0));
+            v4f t28 = vcombine_f32(vrsqrts_f32(vget_low_f32(t25), vget_low_f32(t27)), vdup_n_f32(0));
+            v4f t29 = vcombine_f32(vmul_f32(vget_low_f32(t26), vget_low_f32(t28)), vdup_n_f32(0));
+            v4f t30 = vcombine_f32(vmul_f32(vget_low_f32(t29), vget_low_f32(t29)), vdup_n_f32(0));
+            v4f t31 = vcombine_f32(vrsqrts_f32(vget_low_f32(t25), vget_low_f32(t30)), vdup_n_f32(0));
+            v4f t32 = vcombine_f32(vmul_f32(vget_low_f32(t29), vget_low_f32(t31)), vdup_n_f32(0));
             f32 t33 = t22 * vgetq_lane_f32(t32, 0);
             m2 = t33;
         }
@@ -91,10 +91,11 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
         f32 v9 = G_71013BEEAC;
         f32 t36 = v5 * t7;
         f32 t37 = v4 * t6;
-        f32 t38 = -(t35);
         f32 t39 = t36 - t37;
         f32 t40 = (!(t34 < v9)) ? t9 : t11;
-        f32 t41 = (!(t34 < v9)) ? t18 : t38;
+        f32 t41 = t18;
+        if (!((!(t34 < v9))))
+            t41 = (f32)(-(t35));
         f32 t42 = (!(t34 < v9)) ? t17 : 0.0f;
         f32 t43 = (!(t34 < v9)) ? t19 : 1.0f;
         f32 t44 = -(t39);
@@ -146,13 +147,13 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
             f64 v17 = G_71013BF2E0;
             v4f t74 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t73, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v15), vcreate_u64(v16))), 0);
             v4f t75 = vcombine_f32(vget_low_f32(vmaxq_f32(t74, vreinterpretq_f32_f64(vsetq_lane_f64(v17, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-            v4f t76 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t75)), vdup_n_f32(0));
-            v4f t77 = vcombine_f32(vget_low_f32(vmulq_f32(t76, t76)), vdup_n_f32(0));
-            v4f t78 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t75, t77)), vdup_n_f32(0));
-            v4f t79 = vcombine_f32(vget_low_f32(vmulq_f32(t76, t78)), vdup_n_f32(0));
-            v4f t80 = vcombine_f32(vget_low_f32(vmulq_f32(t79, t79)), vdup_n_f32(0));
-            v4f t81 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t75, t80)), vdup_n_f32(0));
-            v4f t82 = vcombine_f32(vget_low_f32(vmulq_f32(t79, t81)), vdup_n_f32(0));
+            v4f t76 = vcombine_f32(vrsqrte_f32(vget_low_f32(t75)), vdup_n_f32(0));
+            v4f t77 = vcombine_f32(vmul_f32(vget_low_f32(t76), vget_low_f32(t76)), vdup_n_f32(0));
+            v4f t78 = vcombine_f32(vrsqrts_f32(vget_low_f32(t75), vget_low_f32(t77)), vdup_n_f32(0));
+            v4f t79 = vcombine_f32(vmul_f32(vget_low_f32(t76), vget_low_f32(t78)), vdup_n_f32(0));
+            v4f t80 = vcombine_f32(vmul_f32(vget_low_f32(t79), vget_low_f32(t79)), vdup_n_f32(0));
+            v4f t81 = vcombine_f32(vrsqrts_f32(vget_low_f32(t75), vget_low_f32(t80)), vdup_n_f32(0));
+            v4f t82 = vcombine_f32(vmul_f32(vget_low_f32(t79), vget_low_f32(t81)), vdup_n_f32(0));
             f32 t83 = t73 * vgetq_lane_f32(t82, 0);
             m5 = t83;
         }
@@ -160,12 +161,13 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
         f32 t85 = t61 - t65;
         f32 t86 = v14 * t58;
         f32 t87 = v13 * t57;
-        f32 t88 = -(t85);
         f32 t89 = t86 - t87;
         f32 t90 = (!(t84 < v9)) ? t60 : t62;
         f32 t91 = (!(t84 < v9)) ? t68 : 0.0f;
         f32 t92 = (!(t84 < v9)) ? t70 : 1.0f;
-        f32 t93 = (!(t84 < v9)) ? t69 : t88;
+        f32 t93 = t69;
+        if (!((!(t84 < v9))))
+            t93 = (f32)(-(t85));
         f32 t94 = t66 + t90;
         f32 t95 = -(t89);
         f32 t96 = 1.0f - t94;

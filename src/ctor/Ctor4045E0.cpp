@@ -69,20 +69,10 @@ void Init4045E0(Obj4045E0* self, u64 a1) {
             } else {
                 u64 t3 = (u64)(v8 + (v8 << 1));
                 u64 t4 = (u64)(t3 << 3);
-                u64 l3 = v7;
-                u64 l4 = t4;
-                for (;;) {
-                    Fn_OptItemArray404EA0_Free(l3);
-                    u64 t5 = (u64)(l4 - 0x18ull);
-                    if (l4 != 0x18ull) {
-                        u64 nl3 = (u64)(u64)(u8*)l3 + 0x18;
-                        u64 nl4 = t5;
-                        l3 = nl3;
-                        l4 = nl4;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l3)[0x18] = (u8 (*)[0x18])(v7);
+                u8 (*e3)[0x18] = (u8 (*)[0x18])((u8*)l3 + (t4));
+                for (; l3 != e3; ++l3) {
+                    Fn_OptItemArray404EA0_Free(((u64)l3));
                 }
                 u64 v9 = self->mUnk08;
                 m7 = v9;

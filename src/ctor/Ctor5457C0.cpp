@@ -50,10 +50,11 @@ u64 Fn_71005457C0(Obj5457C0* self, u64 a1, u64 a2, u64 a3, u8* a4, u64 a5, u64 a
         for (;;) {
             u64 t5 = (u64)(l1 >> 1);
             u64 t6 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));
-            u64 t7 = (u64)(l1 + t6);
             u64 t8 = (u64)(l0 + t5 * 0x14ull);
             u32 v3 = At<u32>((void*)t8, 0x0);
-            u64 t9 = (u64)((v3 < v2) ? t7 : t5);
+            u64 t9 = (u64)(t5);
+            if ((v3 < v2))  // warm 100
+                t9 = (u64)((u64)((u64)(l1 + t6)));  // warm 100
             u64 t10 = (u64)((v3 < v2) ? (u64)(u64)((u8*)t8 + 0x14) : l0);
             if ((s64)t9 > (s64)0x0ull) {
                 u64 nl0 = t10;
@@ -125,10 +126,11 @@ u64 Fn_71005457C0(Obj5457C0* self, u64 a1, u64 a2, u64 a3, u8* a4, u64 a5, u64 a
                         for (;;) {
                             u64 t22 = (u64)(l3 >> 1);
                             u64 t23 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-                            u64 t24 = (u64)(l3 + t23);
                             u64 t25 = (u64)(l2 + t22 * 0x14ull);
                             u32 v16 = At<u32>((void*)t25, 0x0);
-                            u64 t26 = (u64)((v16 < v15) ? t24 : t22);
+                            u64 t26 = (u64)(t22);
+                            if ((v16 < v15))  // warm 100
+                                t26 = (u64)((u64)((u64)(l3 + t23)));  // warm 100
                             u64 t27 = (u64)((v16 < v15) ? (u64)(u64)((u8*)t25 + 0x14) : l2);
                             if ((s64)t26 > (s64)0x0ull) {
                                 u64 nl2 = t27;

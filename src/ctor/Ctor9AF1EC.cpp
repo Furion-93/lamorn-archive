@@ -244,7 +244,9 @@ void Fn_71009AF1EC(Obj9AF1EC* self, u8* a1) {
                             for (;;) {
                                 u32 v30 = At<u32>((void*)v16, 0x0);
                                 u32 v31 = At<u32>((void*)l3, 0x30);
-                                u64 t31 = (u64)((v31 != v30) ? l3 : (u64)((u64)l3 + 0x48));
+                                u64 t31 = (u64)(l3);
+                                if (!((v31 != v30)))  // cold
+                                    t31 = (u64)((u64)((u64)l3 + 0x48));  // cold
                                 f32 v32 = At<f32>((void*)t31, 0x10);
                                 f32 v33 = At<f32>((void*)t31, 0x8);
                                 f32 v34 = At<f32>((void*)t31, 0xC);
@@ -331,7 +333,7 @@ void Fn_71009AF1EC(Obj9AF1EC* self, u8* a1) {
                             f32 v39 = At<f32>((void*)v36, 0x28);
                             At<f32>(frame, 0x17C) = v39;
                         } else {
-                            f32 t47 = m39 * m39;
+                            [[gnu::nodebug]] f32 t47 = m39 * m39;
                             f32 t48 = __builtin_elementwise_fma(m38, m38, t47);
                             f32 v40 = At<f32>(G_71013BE960, 0);
                             f32 t49 = __builtin_elementwise_fma(m40, m40, t48);

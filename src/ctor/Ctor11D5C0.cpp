@@ -366,24 +366,14 @@ void Fn_710011D5C0(Obj11D5C0* self, u8* a1, f32 f0) {
     if ((u32)v77 != 0) {
         u64 v78 = self->mUnk30;
         u64 t58 = (u64)(v77 << 3);
-        u64 l15 = v78;
-        u64 l16 = t58;
-        for (;;) {
+        u64* l15 = (u64*)(v78);
+        u64* e15 = l15 + v77;
+        for (; l15 != e15; ++l15) {
             u64 v79 = At<u64>((void*)l15, 0x0);
             u64 v80 = At<u64>((void*)v79, 0x0);
             u8 t59 = __atomic_load_n((u8*)((u8*)v80 + 0x178), __ATOMIC_ACQUIRE);
             if ((((u32)t59 >> 0) & 1) != 0) {
                 Fn_710022F6C0(v80);
-            }
-            u64 t60 = (u64)(l16 - 0x8ull);
-            if (l16 != 0x8ull) {
-                u64 nl15 = (u64)((u64)l15 + 0x8);
-                u64 nl16 = t60;
-                l15 = nl15;
-                l16 = nl16;
-                continue;
-            } else {
-                break;
             }
         }
         u64 v81 = (u64)(s32)self->mUnk28;

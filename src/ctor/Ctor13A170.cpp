@@ -355,10 +355,10 @@ u32 Init13A170(Obj13A170* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, f32 f0) 
                  f32 t44 = v60 - v59;
                  f32 t45 = v31 * t42;
                  f32 t46 = v31 * t44;
-                 f32 t47 = t45 * t45;
-                 f32 t48 = __builtin_elementwise_fma(t43, t43, t47);
+                 [[gnu::nodebug]] f32 t47 = t45 * t45;
+                 [[gnu::nodebug]] f32 t48 = __builtin_elementwise_fma(t43, t43, t47);
                  f32 v61 = At<f32>((void*)v44, 0xC);
-                 f32 t49 = __builtin_elementwise_fma(t46, t46, t48);
+                 [[gnu::nodebug]] f32 t49 = __builtin_elementwise_fma(t46, t46, t48);
                  f32 t50 = v52 * t49;
                  u64 m49;
                  if (v61 <= t50) {
@@ -509,7 +509,7 @@ u32 Init13A170(Obj13A170* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, f32 f0) 
                 f32 t72 = t70 * t70;
                 f32 t73 = __builtin_elementwise_fma(t68, t68, t72);
                 f32 v77 = At<f32>((void*)v44, 0xC);
-                f32 t74 = __builtin_elementwise_fma(t71, t71, t73);
+                [[gnu::nodebug]] f32 t74 = __builtin_elementwise_fma(t71, t71, t73);
                 f32 t75 = v52 * t74;
                 u64 m104;
                 u64 m105;

@@ -70,18 +70,20 @@ Ret69F740 Init69F740(Obj69F740* self, u8* a1) {
         f64 v6 = G_71013BF2E0;
         v4f t7 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t5, vdupq_n_f32(0), 0), 0), t6, 0);
         v4f t8 = vcombine_f32(vget_low_f32(vmaxq_f32(t7, vreinterpretq_f32_f64(vsetq_lane_f64(v6, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-        v4f t9 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t8)), vdup_n_f32(0));
-        v4f t10 = vcombine_f32(vget_low_f32(vmulq_f32(t9, t9)), vdup_n_f32(0));
-        v4f t11 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t8, t10)), vdup_n_f32(0));
-        v4f t12 = vcombine_f32(vget_low_f32(vmulq_f32(t9, t11)), vdup_n_f32(0));
-        v4f t13 = vcombine_f32(vget_low_f32(vmulq_f32(t12, t12)), vdup_n_f32(0));
-        v4f t14 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t8, t13)), vdup_n_f32(0));
-        v4f t15 = vcombine_f32(vget_low_f32(vmulq_f32(t12, t14)), vdup_n_f32(0));
+        v4f t9 = vcombine_f32(vrsqrte_f32(vget_low_f32(t8)), vdup_n_f32(0));
+        v4f t10 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t9)), vdup_n_f32(0));
+        v4f t11 = vcombine_f32(vrsqrts_f32(vget_low_f32(t8), vget_low_f32(t10)), vdup_n_f32(0));
+        v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t11)), vdup_n_f32(0));
+        v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t12)), vdup_n_f32(0));
+        v4f t14 = vcombine_f32(vrsqrts_f32(vget_low_f32(t8), vget_low_f32(t13)), vdup_n_f32(0));
+        v4f t15 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t14)), vdup_n_f32(0));
         f32 t16 = t5 * vgetq_lane_f32(t15, 0);
         m1 = t16;
     }
     u64 r0 = Fn_CanNormalizeVec((u8*)self + 0xC0);
-    u64 t17 = (u64)(((u32)((u32)r0 & 0x1u) != 0) ? (u64)(u64)((u8*)self + 0xC0) : (u64)(u64)((frame + 0x2C)));
+    u64 t17 = (u64)((u64)(u64)((u8*)self + 0xC0));
+    if (!(((u32)((u32)r0 & 0x1u) != 0)))  // cold
+        t17 = (u64)((u64)(u64)((frame + 0x2C)));  // cold
     Floats3f r1 = Fn_SafeNormalized(t17);
     f32 t18 = m1 / 3.0f;
     f32 t19 = t18 * r1.f0;

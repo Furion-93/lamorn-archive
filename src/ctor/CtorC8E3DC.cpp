@@ -45,8 +45,9 @@ u64 InitC8E3DC(ObjC8E3DC* self, u8* a1) {
         m0 = (u64)(u64)self;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(u32)(((m2 >> 8) & 0x00FF00FF) | ((m2 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m2 : t1);
+    u32 t2 = (u32)(m2);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m2 >> 8) & 0x00FF00FF) | ((m2 & 0x00FF00FF) << 8))));  // cold
     u64 m25;
     if (t2 == 0) {
         m25 = m0;
@@ -112,8 +113,9 @@ u64 InitC8E3DC(ObjC8E3DC* self, u8* a1) {
                 m8 = m5;
                 m6 = m3;
             }
-            u32 t6 = (u32)(u32)(((m7 >> 8) & 0x00FF00FF) | ((m7 & 0x00FF00FF) << 8));
-            u32 t7 = (u32)((m9 != 0x0u) ? m7 : t6);
+            u32 t7 = (u32)(m7);
+            if (!((m9 != 0x0u)))  // cold
+                t7 = (u32)((u32)((u32)(u32)(((m7 >> 8) & 0x00FF00FF) | ((m7 & 0x00FF00FF) << 8))));  // cold
             u64 m18;
             if (m8 != 0xD30B1ED9u) {
                 u64 m10;

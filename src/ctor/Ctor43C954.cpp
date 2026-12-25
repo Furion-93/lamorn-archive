@@ -153,10 +153,10 @@ u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) {
                 f32 t43 = t40 * t40;
                 f32 t44 = -(t40 * t40);
                 f32 t45 = (t40 >= 0.0f) ? t43 : t44;
-                f32 t46 = t5 * t5;
-                f32 t47 = __builtin_elementwise_fma(t4, t4, t46);
-                f32 t48 = v24 * v24;
-                f32 t49 = __builtin_elementwise_fma(v23, v23, t48);
+                [[gnu::nodebug]] f32 t46 = t5 * t5;
+                [[gnu::nodebug]] f32 t47 = __builtin_elementwise_fma(t4, t4, t46);
+                [[gnu::nodebug]] f32 t48 = v24 * v24;
+                [[gnu::nodebug]] f32 t49 = __builtin_elementwise_fma(v23, v23, t48);
                 f32 t50 = t47 * t45;
                 f32 t51 = t49 * t50;
                 u32 m12;

@@ -290,7 +290,9 @@ void Probe121EED0(Self121EED0* self, EntityWorld* world, Owner121EED0* owner) {
         Contact121EED0* c = (Contact121EED0*)hits.mContacts.mItems;
 #pragma nounroll
         for (Contact121EED0* ce = c + hits.mContacts.mCount; c != ce; ++c) {
-            Half121EED0* half = c->mHalf[0].Id() != rec->mHandle ? &c->mHalf[0] : &c->mHalf[1];
+            Half121EED0* half = &c->mHalf[0];
+            if (!(c->mHalf[0].Id() != rec->mHandle))
+                half = &c->mHalf[1];
             if (!Counts121EED0(records->mInfo, half))
                 continue;
             self->mAny = 1;

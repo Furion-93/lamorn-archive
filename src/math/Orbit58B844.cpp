@@ -65,7 +65,6 @@ struct Orbit58B844 {
     Mtx34 mLocal;            // 0x20
 };
 
-// M: the phase product in s5 instead of s0
 // 0x710058B844
 void Orbit58B844(Orbit58B844* self, f32 dt, Owner58B844* owner, EntityWorld* world) {  // hot
     self->mTime = self->mTime + dt;

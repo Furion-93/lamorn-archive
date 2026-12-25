@@ -62,7 +62,9 @@ void Init123EA7C(Obj123EA7C* self, World123EA7C* world, Body123EA7C* body, Data1
     f32 hi = g_71013BE978;
     f32 lo = g_71013BE8B0;
     for (Pair123EA7C *it = data->mPairs, *end = it + n; it != end; ++it) {
-        Side123EA7C* side = it->mA.mOwnerId != id ? &it->mA : &it->mB;
+        Side123EA7C* side = &it->mB;
+        if (it->mA.mOwnerId != id)
+            side = &it->mA;
         u32 type = side->mType;
         f32 v = ValueOf(side);
         if (!(type == g_71019C3464 || (type != g_71019C343C && ((v <= hi && v >= lo) || ValueOf(side) < lo)) ||

@@ -96,7 +96,7 @@ u64 InitBA6210(ObjBA6210* self, u64 a1, u64 a2) {
                     f32 t14 = t13 + 0.5f;
                     At<u32>((void*)r2, 0x34) = 0x1;
                     f32 t15 = __builtin_floorf(t14);
-                    f32 t16 = t15 * 0.0009765625f;
+                    [[gnu::nodebug]] f32 t16 = t15 * 0.0009765625f;
                     At<f32>((void*)r2, 0x30) = t16;
                     m10 = r2;
                 }

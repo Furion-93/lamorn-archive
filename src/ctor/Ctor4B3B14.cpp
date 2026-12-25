@@ -51,17 +51,7 @@ void Fn_71004B3B14(Obj4B3B14* self, u64 a1, u64 a2, u8* a3) {
     u32 v0 = G_710185203C;
     u32 t0 = (u32)(v0 + 0x1u);
     G_710185203C = t0;
-    for (;;) {
-        u32 t1 = __atomic_load_n((u32*)(G_71018520C0), __ATOMIC_ACQUIRE);
-        u32 t2 = (u32)(t1 + 0x1u);
-        u32 t3 = t1;
-        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)(G_71018520C0), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t4 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)(G_71018520C0), 0x1u, __ATOMIC_ACQ_REL);
     self->mUnk00 = G_7101787FB8;
     self->mUnk30 = 0x0;
     At<u32>(self, 0x38) = 0x0;

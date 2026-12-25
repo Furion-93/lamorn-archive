@@ -79,7 +79,7 @@ u32 Fn_710024AD7C(f32 f0, Obj24AD7C* self, u64 a1, u64 a2, u8* a3) {
                 f32 t20 = __builtin_elementwise_fma(t16, v13, t19);
                 f32 t21 = v11 * t20;
                 f32 t22 = v12 * t20;
-                f32 t23 = v13 * t20;
+                [[gnu::nodebug]] f32 t23 = v13 * t20;
                 f32 t24 = v8 - t21;
                 f32 t25 = v9 - t22;
                 f32 t26 = v10 - t23;
@@ -97,8 +97,8 @@ u32 Fn_710024AD7C(f32 f0, Obj24AD7C* self, u64 a1, u64 a2, u8* a3) {
                 f32 t36 = -(t17 * t30);
                 f32 t37 = __builtin_elementwise_fma(t27, t28, t36);
                 f32 t38 = v12 * t35;
-                f32 t39 = __builtin_elementwise_fma(v11, t33, t38);
-                f32 t40 = __builtin_elementwise_fma(v13, t37, t39);
+                [[gnu::nodebug]] f32 t39 = __builtin_elementwise_fma(v11, t33, t38);
+                [[gnu::nodebug]] f32 t40 = __builtin_elementwise_fma(v13, t37, t39);
                 f32 m30;
                 u64 m34;
                 u64 m36;
@@ -124,7 +124,7 @@ u32 Fn_710024AD7C(f32 f0, Obj24AD7C* self, u64 a1, u64 a2, u8* a3) {
                     f32 t52 = __builtin_elementwise_fma(t44, t41, t51);
                     f32 t53 = v12 * t50;
                     f32 t54 = __builtin_elementwise_fma(v11, t48, t53);
-                    f32 t55 = __builtin_elementwise_fma(v13, t52, t54);
+                    [[gnu::nodebug]] f32 t55 = __builtin_elementwise_fma(v13, t52, t54);
                     f32 m11;
                     u64 m14;
                     u64 m16;
@@ -143,9 +143,9 @@ u32 Fn_710024AD7C(f32 f0, Obj24AD7C* self, u64 a1, u64 a2, u8* a3) {
                         f32 t63 = __builtin_elementwise_fma(t60, t58, t62);
                         f32 t64 = -(t58 * t59);
                         f32 t65 = __builtin_elementwise_fma(t61, t56, t64);
-                        f32 t66 = -(t56 * t60);
+                        [[gnu::nodebug]] f32 t66 = -(t56 * t60);
                         f32 t67 = __builtin_elementwise_fma(t59, t57, t66);
-                        f32 t68 = v12 * t65;
+                        [[gnu::nodebug]] f32 t68 = v12 * t65;
                         f32 t69 = __builtin_elementwise_fma(v11, t63, t68);
                         f32 t70 = __builtin_elementwise_fma(v13, t67, t69);
                         f32 m0;

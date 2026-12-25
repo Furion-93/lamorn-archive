@@ -280,6 +280,22 @@ static std::vector<uint8_t> ComputeShaderHandles() {
     return p.Build();
 }
 
+// Pixel shader: color = (float 0 and the one at 0x1FFF00 of storage buffer 0, float 1 of storage buffer 1, 1) as r, b, g, a
+static std::vector<uint8_t> PixelShaderStorage() {
+    using namespace enc;
+    SphBuilder ps(2, 5);
+    ps.Set(576, 0xF, 4);
+    Program p;
+    p.Add(MovC(4, 0, 0x510));
+    p.Add(MovC(5, 0, 0x520));
+    p.Add(Ld(0, 4, 0));
+    p.Add(Ld(1, 5, 4));
+    p.Add(Ld(2, 4, 0x1FFF00));
+    p.Add(Mov32I(3, 0x3F800000));
+    p.Add(Exit());
+    return p.Build(ps.w);
+}
+
 // Pixel shader for the uniform benchmark: color = (sum of c[3..11][0], 0, 0, 1)
 static std::vector<uint8_t> PixelShaderNineBanks() {
     using namespace enc;
@@ -840,6 +856,57 @@ static void Run() {
     nvnTextureWriteTexels(&rt, nullptr, &one, &magenta);
     nvnTextureReadTexels(&rt, nullptr, &full, px.data());
     CHECK(at(10, 53) == magenta && at(4, 4) == 0xFF0000FFu);  // memory row 10 = image row 53
+
+    // The game makes its render targets again in every frame. What the GPU drew stays; what the CPU wrote since, told or not, shows.
+    {
+        const auto again = [&](int format) {
+            const size_t offset = texOffset;
+            texOffset = 0;
+            texture(&rt, 64, 64, format);
+            texOffset = offset;
+        };
+        const auto clearCorner = [&](const float* c, bool whole) {  // 8x8 texels, or all
+            nvnCommandBufferBeginRecording(&cb);
+            if (whole) nvnCommandBufferClearColor(&cb, 0, c, 0xF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 8, 8);
+            nvnCommandBufferClearColor(&cb, 0, white, 0xF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+        };
+        const auto check = [&](const char* what, uint32_t corner, uint32_t rest, uint64_t kept, uint64_t before) {
+            nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+            const uint64_t n = port::nvn::gl::TexturesKept() - before;
+            std::printf("made again, %s: %08X %08X, kept %llu\n", what, at(4, 60), at(32, 20), (unsigned long long)n);
+            CHECK(at(4, 60) == corner && at(32, 20) == rest);
+            CHECK(n == kept);
+        };
+        uint64_t before = port::nvn::gl::TexturesKept();
+        clearCorner(blue, true);
+        again(0x25);  // not read back yet: the GPU has the only copy
+        clearCorner(blue, false);
+        check("drawn", 0xFFFFFFFFu, 0xFFFF0000u, 1, before);
+
+        before = port::nvn::gl::TexturesKept();
+        again(0x25);  // read back: memory and GPU are the same
+        clearCorner(blue, false);
+        check("read back", 0xFFFFFFFFu, 0xFFFF0000u, 1, before);
+
+        before = port::nvn::gl::TexturesKept();
+        std::memset(texMem.data(), 0x40, 64 * 64 * 4);  // nobody is told
+        again(0x25);
+        clearCorner(blue, false);
+        check("written by the CPU", 0xFFFFFFFFu, 0x40404040u, 0, before);
+
+        before = port::nvn::gl::TexturesKept();
+        again(0x25);
+        nvnTextureWriteTexels(&rt, nullptr, &one, &magenta);  // told, one texel that no sample need hit
+        again(0x25);
+        clearCorner(blue, false);
+        nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+        CHECK(at(10, 53) == magenta && at(32, 20) == 0x40404040u);
+        CHECK(port::nvn::gl::TexturesKept() - before == 1);
+    }
 
     // ASTC 8x8, 16x16 texels = 2x2 blocks, as packaged (pre-tiled) data: in a block linear GOB the
     // 16-byte rows of block (x, y) sit at x * 32 + y * 16. Void extent blocks: left red, right green.
@@ -2241,6 +2308,40 @@ static void Run() {
                     nvnTextureReadTexels(&target, nullptr, &part, texels);
                     CHECK(std::all_of(texels, texels + 64, [&](uint32_t c) { return c == (newest ? want : last); }));
                 }
+                // Only a part: the rest stays. The target is the newest in its memory, or the memory is (read back), and both
+                // times it goes on the GPU; or the larger one is, then through memory
+                const CopyRegion corner{4, 4, 0, 4, 8, 1};
+                for (int kind = 0; kind < 6; kind++) {
+                    std::memset(copied, 0xEE, 8 * 8 * 4);
+                    void* mine[1] = {&target};
+                    const uint64_t copies = port::nvn::gl::TextureCopies();
+                    if (kind % 3 == 1) {  // the larger one first, then the target from the CPU
+                        std::vector<uint32_t> blue(32 * 32, 0xFFFF0000u);
+                        nvnTextureWriteTexels(&target, nullptr, &whole, blue.data());
+                    }
+                    nvnCommandBufferBeginRecording(&cb);
+                    const float blueColor[4] = {0, 0, 1, 1};
+                    if (kind % 3 != 1) {
+                        nvnCommandBufferSetRenderTargets(&cb, 1, kind % 3 ? mine : others, nullptr, nullptr, nullptr);
+                        nvnCommandBufferClearColor(&cb, 0, blueColor, 0xF);
+                        nvnCommandBufferSetRenderTargets(&cb, 1, kind % 3 ? others : mine, nullptr, nullptr, nullptr);
+                        nvnCommandBufferClearColor(&cb, 0, blueColor, 0xF);
+                    }
+                    nvnCommandBufferSetRenderTargets(&cb, 1, smalls, nullptr, nullptr, nullptr);
+                    nvnCommandBufferClearColor(&cb, 0, green, 0xF);
+                    nvnCommandBufferCopyTextureToTexture(&cb, &small, nullptr, &corner, &target, nullptr, &corner, 0);
+                    nvnCommandBufferCopyTextureToBuffer(&cb, &target, nullptr, &part, base + 0x40000, 0);
+                    cmds = nvnCommandBufferEndRecording(&cb);
+                    nvnQueueSubmitCommands(&queue, 1, &cmds);
+                    nvnQueueFenceSync(&queue, sync, 0, 0);
+                    nvnSyncWait(sync, ~0ull);
+                    CHECK(port::nvn::gl::TextureCopies() - copies == (kind % 3 == 2 ? 0u : 1u));
+                    bool right = true;
+                    for (int i = 0; i < 64; i++) right &= copied[i] == (i % 8 < 4 ? want : 0xFFFF0000u);
+                    CHECK(right);
+                    nvnTextureReadTexels(&target, nullptr, &part, texels);
+                    CHECK(!std::memcmp(texels, copied, sizeof texels));
+                }
             }
         }
         // Storage written by shaders, too: b = a + 100, c = b + 100 in one submit (the GPU hands b on), then the CPU
@@ -2304,6 +2405,66 @@ static void Run() {
                         (unsigned long long)(to.handedOn - from.handedOn), (unsigned long long)(to.waits - from.waits), (unsigned long long)(to.homes - from.homes));
             CHECK(to.storage - from.storage == 160 && to.copies - from.copies == 40);
             CHECK(large ? to.homes > from.homes : to.homes == from.homes && to.waits - from.waits <= 40);
+        }
+        // A draw that reads a large buffer and, as a second one, a part of it (the game's heap for one image): both from the large
+        // one's home, nothing is copied whole. Written by the CPU between submits and by a dispatch before the draw.
+        {
+            static Obj storageProg, copyProg;
+            const std::vector<uint8_t> sps = PixelShaderStorage(), ccs = ComputeShaderCopy();
+            std::memcpy(bufMem.data() + 0x66000, sps.data(), sps.size());
+            std::memcpy(bufMem.data() + 0x61000, ccs.data(), ccs.size());
+            ShaderData stages[2] = {{base + 0x1000, nullptr}, {base + 0x66000, nullptr}}, copyStage[1] = {{base + 0x61000, nullptr}};
+            CHECK(nvnProgramInitialize(&storageProg, &device) && nvnProgramSetShaders(&storageProg, 2, stages));
+            CHECK(nvnProgramInitialize(&copyProg, &device) && nvnProgramSetShaders(&copyProg, 1, copyStage));
+            const uint64_t whole = nvnMemoryPoolGetBufferAddress(&largePool), part = whole + 0x3010;
+            const uint32_t one[3] = {2, 1, 1};
+            std::memcpy(bufMem.data() + 0x9200, one, sizeof(one));
+            const auto put = [&](size_t offset, float v) { std::memcpy(largeMem.data() + offset, &v, 4); };
+            const uint64_t copies = port::nvn::gl::GmemWholeCopies();
+            uint64_t dispatches = 0;
+            bool same = true;
+            for (int round = 0; round < 24; ++round) {
+                const int r = 10 * round, g = 255 - r, b = 5 * round;
+                const bool gpu = round % 3 == 2;  // the part comes from a dispatch
+                put(0, (float)r / 255.0f), put(0x1FFF00, (float)b / 255.0f), put(0x3014, gpu ? -1.0f : (float)g / 255.0f);
+                nvnCommandBufferBeginRecording(&cb);
+                if (gpu) {  // adds 100 to each word
+                    uint32_t bits;
+                    const float v = (float)g / 255.0f;
+                    std::memcpy(&bits, &v, 4);
+                    bits -= 100;
+                    std::memcpy(bufMem.data() + 0x67004, &bits, 4);
+                    nvnCommandBufferBindProgram(&cb, &copyProg, 0x20 /*compute*/);
+                    nvnCommandBufferBindStorageBuffer(&cb, 5, 0, part, 64);
+                    nvnCommandBufferBindStorageBuffer(&cb, 5, 1, base + 0x67000, 64);
+                    nvnCommandBufferDispatchComputeIndirect(&cb, base + 0x9200);
+                    dispatches++;
+                }
+                nvnCommandBufferSetRenderTargets(&cb, 1, colors, nullptr, &depth, nullptr);
+                nvnCommandBufferClearColor(&cb, 0, blue, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferBindProgram(&cb, &storageProg, 3);
+                nvnCommandBufferBindStorageBuffer(&cb, 1, 0, whole, 0x1FFFE0);
+                nvnCommandBufferBindStorageBuffer(&cb, 1, 1, part, 0x420);
+                nvnCommandBufferDrawElements(&cb, 4, 1, 6, base + 0x100);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+                const uint32_t want = 0xFF000000u | (uint32_t)b << 16 | (uint32_t)g << 8 | (uint32_t)r;
+                if (at(4, 4) != want) std::printf("part of a large storage buffer: round %d is %08X, not %08X\n", round, at(4, 4), want);
+                same &= at(4, 4) == want;
+            }
+            nvnCommandBufferBeginRecording(&cb);  // the program of the other checks again
+            nvnCommandBufferBindProgram(&cb, &program, 0x1F);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            nvnQueueFenceSync(&queue, sync, 0, 0);
+            nvnSyncWait(sync, ~0ull);
+            const uint64_t after = port::nvn::gl::GmemWholeCopies() - copies;
+            std::printf("part of a large storage buffer: %llu whole copies, %llu of them dispatches\n", (unsigned long long)after,
+                        (unsigned long long)dispatches);
+            CHECK(same);
+            CHECK(after == dispatches);
         }
         const uint64_t waitsBefore = port::nvn::gl::ReadBacks().waits;
         // how long the submitting thread is busy with 200 occlusion tests: waiting for each, and not
@@ -2961,8 +3122,8 @@ static void Run() {
         for (int y = 20; y < 27; y++)
             for (int x = 0; x < StatusBox::kWidth; x++) wrong += details[(size_t)(bh - 1 - y) * bw + left + x] != want.pixels[(size_t)y * StatusBox::kWidth + x];
         CHECK(wrong == 0);
-        // a message: a panel in the middle near the top, with the letters, half there while it fades in, gone after a while.
-        // The font is one sign for all letters: the left half of its box is inside
+        // a message: letters with a dark edge in the middle near the top, half there while it fades in, gone after a while.
+        // The font is one sign for all letters: the left half of its box is inside, so a text ends some pixels early
         {
             port::pcmenu::Font font;
             font.width = 32, font.height = 32, font.picture.resize(32 * 32);
@@ -2975,7 +3136,7 @@ static void Run() {
                 for (int y = 0; y < bh; y++)
                     for (int x = 0; x < bw; x++)
                         if (p[(size_t)y * bw + x] != plain[(size_t)y * bw + x]) n++, x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
-                *place = n && std::abs(x0 + x1 - bw) < 4 && y1 < bh * 86 / 100 && y0 > bh * 3 / 4 && n > (x1 - x0) * (y1 - y0) * 9 / 10;
+                *place = n && std::abs(x0 + x1 - bw) < 20 && y1 < bh * 86 / 100 && y0 > bh * 3 / 4 && n > (x1 - x0) * (y1 - y0) / 4;
                 return n;
             };
             bool place = false;
@@ -2987,7 +3148,7 @@ static void Run() {
             const std::vector<uint32_t> there = shown(0);
             CHECK(count(there, &place) > 0 && place);
             CHECK(fading != there);
-            const auto light = [](const std::vector<uint32_t>& p) { return std::count(p.begin(), p.end(), 0xFFFFF2D6u); };  // full ink
+            const auto light = [](const std::vector<uint32_t>& p) { return std::count(p.begin(), p.end(), 0xFFFFE8A0u); };  // full ink
             CHECK(light(fading) == 0 && light(there) > 100);
             port::settings::SetPosition(port::settings::MessageSize, 4);  // twice as large, at once
             const std::vector<uint32_t> large = shown(0);
@@ -3010,7 +3171,7 @@ static void Run() {
                 CHECK(count(bar, &place) > 0 && place && bright(bar) > before);
                 before = bright(bar);
             }
-            const auto wide = [&](const std::string& value, int percent) {  // the panel grows with a value longer than "100 %"
+            const auto wide = [&](const std::string& value, int percent) {  // the text grows with a value longer than "100 %"
                 port::message::Progress("R_MsgShaders", value, percent);
                 std::this_thread::sleep_for(std::chrono::milliseconds(280));
                 return count(shown(0), &place);
@@ -4064,6 +4225,15 @@ static void Run() {
                     if (!ran) std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 }
                 CHECK(ran == 1);
+                // Vulkan: a submit tells the compilers its new programs before it runs, as its draws will ask for them
+                uint64_t told0, missed0, told, missed;
+                AnnouncedPrograms(&told0, &missed0);
+                shader(5, 0.3125f);
+                CHECK(drawOn(&screen, &screenDepth, 5, 6) == 1 && reds(&screen, 640, 360) > 0);
+                AnnouncedPrograms(&told, &missed);
+                std::printf("programs told ahead: %d, drawn another way: %d\n", (int)(told - told0), (int)(missed - missed0));
+                FinishStores(30);  // the check of the store thread below counts
+                CHECK(told - told0 == (std::string(std::getenv("MP4_TEST_GPU") ? std::getenv("MP4_TEST_GPU") : "") == "vulkan" ? 1u : 0u) && missed == missed0);
                 nvnDepthStencilStateSetDepthWriteEnable(&tds, 1), nvnColorStateSetBlendEnable(&tcolor, 0, 0);
                 SetBackgroundLinks(false), SetSharedPrograms(false);
                 HoldLinks(true);

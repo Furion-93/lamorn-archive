@@ -50,11 +50,11 @@ RetC33070 InitC33070(ObjC33070* self, u64 a1, u64 a2) {
     v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     f32 t3 = (f32)(u32)t1;
     v4f t4 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t3, vdupq_n_f32(0), 0), 0), t2, 0);
-    v4f t5 = vcombine_f32(vget_low_f32(vrecpeq_f32(t4)), vdup_n_f32(0));
-    v4f t6 = vcombine_f32(vget_low_f32(vrecpsq_f32(t5, t4)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vget_low_f32(vmulq_f32(t5, t6)), vdup_n_f32(0));
-    v4f t8 = vcombine_f32(vget_low_f32(vrecpsq_f32(t7, t4)), vdup_n_f32(0));
-    v4f t9 = vcombine_f32(vget_low_f32(vmulq_f32(t7, t8)), vdup_n_f32(0));
+    v4f t5 = vcombine_f32(vrecpe_f32(vget_low_f32(t4)), vdup_n_f32(0));
+    v4f t6 = vcombine_f32(vrecps_f32(vget_low_f32(t5), vget_low_f32(t4)), vdup_n_f32(0));
+    v4f t7 = vcombine_f32(vmul_f32(vget_low_f32(t5), vget_low_f32(t6)), vdup_n_f32(0));
+    v4f t8 = vcombine_f32(vrecps_f32(vget_low_f32(t7), vget_low_f32(t4)), vdup_n_f32(0));
+    v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t7), vget_low_f32(t8)), vdup_n_f32(0));
     f32 t10 = r0 * vgetq_lane_f32(t9, 0);
     u64 r1 = Fn__ZnamPKcPv((u64)t0, G_71013B3A56, 0x0);
     u32 t11 = (u32)((r1 != 0x0ull) ? 1 : 0);

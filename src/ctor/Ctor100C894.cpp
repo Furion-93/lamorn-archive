@@ -148,17 +148,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                     Floats4f r6 = Fn_memcpy((loc18 + 0x4), v24, 0x30);
                     At<u64>(loc18, 0x38) = 0x0;
                     At<void*>(loc18, 0x40) = G_7101825338;
-                    for (;;) {
-                        u32 t8 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t9 = (u32)(t8 + 0x1u);
-                        u32 t10 = t8;
-                        u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t11 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 v25 = self->mUnk10;
                     u64 v26 = (u64)(s32)At<u32>((void*)v25, 0x30);
                     if (!((u32)v26 == 0)) {
@@ -169,31 +159,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                         f32 l2 = r6.f2;
                         f32 l3 = r6.f3;
                         u64 l4 = 0x0;
-                        u64 l5 = v27;
-                        u64 l6 = t12;
-                        for (;;) {
+                        u8 (*l5)[0x40] = (u8 (*)[0x40])(v27);
+                        u8 (*e5)[0x40] = l5 + v26;
+                        for (; l5 != e5; ++l5) {
                             u32 v28 = At<u32>((void*)l5, 0x0);
                             u64 m13;
                             if (v28 != v22) {
                                 m13 = l4;
                             } else {
-                                Pair2 p7 = Fn_FireConnection(self, a1, l5, (loc18 + 0x38), (loc18 + 0x0));
+                                Pair2 p7 = Fn_FireConnection(self, a1, ((u64)l5), (loc18 + 0x38), (loc18 + 0x0));
                                 u64 r7 = p7.x;
                                 u64 y7 = p7.y;
                                 m13 = y7;
                             }
-                            u64 t13 = (u64)(l6 - 0x40ull);
-                            if (l6 != 0x40ull) {
-                                u64 nl4 = m13;
-                                u64 nl5 = (u64)(u64)(u8*)l5 + 0x40;
-                                u64 nl6 = t13;
-                                l4 = nl4;
-                                l5 = nl5;
-                                l6 = nl6;
-                                continue;
-                            } else {
-                                break;
-                            }
+                            u64 nl4 = m13;
+                            l4 = nl4;
                         }
                     }
                     u64 v29 = At<u64>(loc18, 0x40);
@@ -255,17 +235,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                         Floats4f r10 = Fn_memcpy((loc18 + 0x4), v42, 0x30);
                         At<u64>(loc18, 0x38) = 0x0;
                         At<void*>(loc18, 0x40) = G_7101825338;
-                        for (;;) {
-                            u32 t18 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t19 = (u32)(t18 + 0x1u);
-                            u32 t20 = t18;
-                            u32 t21 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t20, t19, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t21 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v43 = self->mUnk10;
                         u64 v44 = (u64)(s32)At<u32>((void*)v43, 0x30);
                         if (!((u32)v44 == 0)) {
@@ -276,31 +246,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                             f32 l9 = r10.f2;
                             f32 l10 = r10.f3;
                             u64 l11 = 0x0;
-                            u64 l12 = v45;
-                            u64 l13 = t22;
-                            for (;;) {
+                            u8 (*l12)[0x40] = (u8 (*)[0x40])(v45);
+                            u8 (*e12)[0x40] = l12 + v44;
+                            for (; l12 != e12; ++l12) {
                                 u32 v46 = At<u32>((void*)l12, 0x0);
                                 u64 m44;
                                 if (v46 != v40) {
                                     m44 = l11;
                                 } else {
-                                    Pair2 p11 = Fn_FireConnection(self, a1, l12, (loc18 + 0x38), (loc18 + 0x0));
+                                    Pair2 p11 = Fn_FireConnection(self, a1, ((u64)l12), (loc18 + 0x38), (loc18 + 0x0));
                                     u64 r11 = p11.x;
                                     u64 y11 = p11.y;
                                     m44 = y11;
                                 }
-                                u64 t23 = (u64)(l13 - 0x40ull);
-                                if (l13 != 0x40ull) {
-                                    u64 nl11 = m44;
-                                    u64 nl12 = (u64)(u64)(u8*)l12 + 0x40;
-                                    u64 nl13 = t23;
-                                    l11 = nl11;
-                                    l12 = nl12;
-                                    l13 = nl13;
-                                    continue;
-                                } else {
-                                    break;
-                                }
+                                u64 nl11 = m44;
+                                l11 = nl11;
                             }
                         }
                         u64 v47 = At<u64>(loc18, 0x40);
@@ -340,17 +300,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                         Floats4f r13 = Fn_memcpy((loc18 + 0x4), v55, 0x30);
                         At<u64>(loc18, 0x38) = 0x0;
                         At<void*>(loc18, 0x40) = G_7101825338;
-                        for (;;) {
-                            u32 t28 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t29 = (u32)(t28 + 0x1u);
-                            u32 t30 = t28;
-                            u32 t31 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t30, t29, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t31 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v56 = self->mUnk10;
                         u64 v57 = (u64)(s32)At<u32>((void*)v56, 0x30);
                         if (!((u32)v57 == 0)) {
@@ -361,31 +311,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                             f32 l16 = r13.f2;
                             f32 l17 = r13.f3;
                             u64 l18 = 0x0;
-                            u64 l19 = v58;
-                            u64 l20 = t32;
-                            for (;;) {
+                            u8 (*l19)[0x40] = (u8 (*)[0x40])(v58);
+                            u8 (*e19)[0x40] = l19 + v57;
+                            for (; l19 != e19; ++l19) {
                                 u32 v59 = At<u32>((void*)l19, 0x0);
                                 u64 m70;
                                 if (v59 != v53) {
                                     m70 = l18;
                                 } else {
-                                    Pair2 p14 = Fn_FireConnection(self, a1, l19, (loc18 + 0x38), (loc18 + 0x0));
+                                    Pair2 p14 = Fn_FireConnection(self, a1, ((u64)l19), (loc18 + 0x38), (loc18 + 0x0));
                                     u64 r14 = p14.x;
                                     u64 y14 = p14.y;
                                     m70 = y14;
                                 }
-                                u64 t33 = (u64)(l20 - 0x40ull);
-                                if (l20 != 0x40ull) {
-                                    u64 nl18 = m70;
-                                    u64 nl19 = (u64)(u64)(u8*)l19 + 0x40;
-                                    u64 nl20 = t33;
-                                    l18 = nl18;
-                                    l19 = nl19;
-                                    l20 = nl20;
-                                    continue;
-                                } else {
-                                    break;
-                                }
+                                u64 nl18 = m70;
+                                l18 = nl18;
                             }
                         }
                         u64 v60 = At<u64>(loc18, 0x40);
@@ -493,17 +433,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                         m114 = 0x0;
                     }
                     tail14:;
-                    for (;;) {
-                        u32 t39 = __atomic_load_n((u32*)((u8*)m112), __ATOMIC_ACQUIRE);
-                        u32 t40 = (u32)(t39 + 0x1u);
-                        u32 t41 = t39;
-                        u32 t42 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m112), &t41, t40, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t42 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)m112), 0x1u, __ATOMIC_ACQ_REL);
                     u32 m117;
                     for (;;) {
                         u32 t43 = __atomic_load_n((u32*)((u8*)m111 + 0x8), __ATOMIC_ACQUIRE);
@@ -542,17 +472,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                             Floats4f r17 = Fn_memcpy((loc18 + 0x4), v82, 0x30);
                             At<u64>(loc18, 0x38) = 0x0;
                             At<void*>(loc18, 0x40) = G_7101825338;
-                            for (;;) {
-                                u32 t47 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t48 = (u32)(t47 + 0x1u);
-                                u32 t49 = t47;
-                                u32 t50 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t49, t48, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t50 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v83 = self->mUnk10;
                             u64 v84 = (u64)(s32)At<u32>((void*)v83, 0x30);
                             if (!((u32)v84 == 0)) {
@@ -563,31 +483,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                 f32 l24 = r17.f2;
                                 f32 l25 = r17.f3;
                                 u64 l26 = 0x0;
-                                u64 l27 = v85;
-                                u64 l28 = t51;
-                                for (;;) {
+                                u8 (*l27)[0x40] = (u8 (*)[0x40])(v85);
+                                u8 (*e27)[0x40] = l27 + v84;
+                                for (; l27 != e27; ++l27) {
                                     u32 v86 = At<u32>((void*)l27, 0x0);
                                     u64 m125;
                                     if (v86 != v80) {
                                         m125 = l26;
                                     } else {
-                                        Pair2 p18 = Fn_FireConnection(self, a1, l27, (loc18 + 0x38), (loc18 + 0x0));
+                                        Pair2 p18 = Fn_FireConnection(self, a1, ((u64)l27), (loc18 + 0x38), (loc18 + 0x0));
                                         u64 r18 = p18.x;
                                         u64 y18 = p18.y;
                                         m125 = y18;
                                     }
-                                    u64 t52 = (u64)(l28 - 0x40ull);
-                                    if (l28 != 0x40ull) {
-                                        u64 nl26 = m125;
-                                        u64 nl27 = (u64)(u64)(u8*)l27 + 0x40;
-                                        u64 nl28 = t52;
-                                        l26 = nl26;
-                                        l27 = nl27;
-                                        l28 = nl28;
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
+                                    u64 nl26 = m125;
+                                    l26 = nl26;
                                 }
                             }
                             u64 v87 = At<u64>(loc18, 0x40);
@@ -631,17 +541,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                             Floats4f r20 = Fn_memcpy((loc18 + 0x4), v94, 0x30);
                             At<u64>(loc18, 0x38) = 0x0;
                             At<void*>(loc18, 0x40) = G_7101825338;
-                            for (;;) {
-                                u32 t57 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t58 = (u32)(t57 + 0x1u);
-                                u32 t59 = t57;
-                                u32 t60 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t59, t58, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t60 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v95 = self->mUnk10;
                             u64 v96 = (u64)(s32)At<u32>((void*)v95, 0x30);
                             if (!((u32)v96 == 0)) {
@@ -652,31 +552,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                 f32 l31 = r20.f2;
                                 f32 l32 = r20.f3;
                                 u64 l33 = 0x0;
-                                u64 l34 = v97;
-                                u64 l35 = t61;
-                                for (;;) {
+                                u8 (*l34)[0x40] = (u8 (*)[0x40])(v97);
+                                u8 (*e34)[0x40] = l34 + v96;
+                                for (; l34 != e34; ++l34) {
                                     u32 v98 = At<u32>((void*)l34, 0x0);
                                     u64 m160;
                                     if (v98 != v92) {
                                         m160 = l33;
                                     } else {
-                                        Pair2 p21 = Fn_FireConnection(self, a1, l34, (loc18 + 0x38), (loc18 + 0x0));
+                                        Pair2 p21 = Fn_FireConnection(self, a1, ((u64)l34), (loc18 + 0x38), (loc18 + 0x0));
                                         u64 r21 = p21.x;
                                         u64 y21 = p21.y;
                                         m160 = y21;
                                     }
-                                    u64 t62 = (u64)(l35 - 0x40ull);
-                                    if (l35 != 0x40ull) {
-                                        u64 nl33 = m160;
-                                        u64 nl34 = (u64)(u64)(u8*)l34 + 0x40;
-                                        u64 nl35 = t62;
-                                        l33 = nl33;
-                                        l34 = nl34;
-                                        l35 = nl35;
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
+                                    u64 nl33 = m160;
+                                    l33 = nl33;
                                 }
                             }
                             u64 v99 = At<u64>(loc18, 0x40);
@@ -790,17 +680,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                         m209 = 0x0;
                                     }
                                     tail26:;
-                                    for (;;) {
-                                        u32 t68 = __atomic_load_n((u32*)((u8*)m207), __ATOMIC_ACQUIRE);
-                                        u32 t69 = (u32)(t68 + 0x1u);
-                                        u32 t70 = t68;
-                                        u32 t71 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m207), &t70, t69, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t71 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)m207), 0x1u, __ATOMIC_ACQ_REL);
                                     u32 m212;
                                     for (;;) {
                                         u32 t72 = __atomic_load_n((u32*)((u8*)m206 + 0x8), __ATOMIC_ACQUIRE);
@@ -841,17 +721,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                             Floats4f r24 = Fn_memcpy((loc18 + 0x4), v123, 0x30);
                                             At<u64>(loc18, 0x38) = 0x0;
                                             At<void*>(loc18, 0x40) = G_7101825338;
-                                            for (;;) {
-                                                u32 t76 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                                u32 t77 = (u32)(t76 + 0x1u);
-                                                u32 t78 = t76;
-                                                u32 t79 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t78, t77, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                if (t79 != 0) {
-                                                    continue;
-                                                } else {
-                                                    break;
-                                                }
-                                            }
+                                            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                             u64 v124 = self->mUnk10;
                                             u64 v125 = (u64)(s32)At<u32>((void*)v124, 0x30);
                                             if (!((u32)v125 == 0)) {
@@ -862,31 +732,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                                 f32 l43 = r24.f2;
                                                 f32 l44 = r24.f3;
                                                 u64 l45 = 0x0;
-                                                u64 l46 = v126;
-                                                u64 l47 = t80;
-                                                for (;;) {
+                                                u8 (*l46)[0x40] = (u8 (*)[0x40])(v126);
+                                                u8 (*e46)[0x40] = l46 + v125;
+                                                for (; l46 != e46; ++l46) {
                                                     u32 v127 = At<u32>((void*)l46, 0x0);
                                                     u64 m220;
                                                     if (v127 != v121) {
                                                         m220 = l45;
                                                     } else {
-                                                        Pair2 p25 = Fn_FireConnection(self, a1, l46, (loc18 + 0x38), (loc18 + 0x0));
+                                                        Pair2 p25 = Fn_FireConnection(self, a1, ((u64)l46), (loc18 + 0x38), (loc18 + 0x0));
                                                         u64 r25 = p25.x;
                                                         u64 y25 = p25.y;
                                                         m220 = y25;
                                                     }
-                                                    u64 t81 = (u64)(l47 - 0x40ull);
-                                                    if (l47 != 0x40ull) {
-                                                        u64 nl45 = m220;
-                                                        u64 nl46 = (u64)(u64)(u8*)l46 + 0x40;
-                                                        u64 nl47 = t81;
-                                                        l45 = nl45;
-                                                        l46 = nl46;
-                                                        l47 = nl47;
-                                                        continue;
-                                                    } else {
-                                                        break;
-                                                    }
+                                                    u64 nl45 = m220;
+                                                    l45 = nl45;
                                                 }
                                             }
                                             u64 v128 = At<u64>(loc18, 0x40);
@@ -931,17 +791,7 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                             Floats4f r27 = Fn_memcpy((loc18 + 0x4), v135, 0x30);
                                             At<u64>(loc18, 0x38) = 0x0;
                                             At<void*>(loc18, 0x40) = G_7101825338;
-                                            for (;;) {
-                                                u32 t86 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                                u32 t87 = (u32)(t86 + 0x1u);
-                                                u32 t88 = t86;
-                                                u32 t89 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t88, t87, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                if (t89 != 0) {
-                                                    continue;
-                                                } else {
-                                                    break;
-                                                }
-                                            }
+                                            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                             u64 v136 = self->mUnk10;
                                             u64 v137 = (u64)(s32)At<u32>((void*)v136, 0x30);
                                             if (!((u32)v137 == 0)) {
@@ -952,31 +802,21 @@ void Init100C894(Obj100C894* self, u8* a1) {
                                                 f32 l50 = r27.f2;
                                                 f32 l51 = r27.f3;
                                                 u64 l52 = 0x0;
-                                                u64 l53 = v138;
-                                                u64 l54 = t90;
-                                                for (;;) {
+                                                u8 (*l53)[0x40] = (u8 (*)[0x40])(v138);
+                                                u8 (*e53)[0x40] = l53 + v137;
+                                                for (; l53 != e53; ++l53) {
                                                     u32 v139 = At<u32>((void*)l53, 0x0);
                                                     u64 m242;
                                                     if (v139 != v133) {
                                                         m242 = l52;
                                                     } else {
-                                                        Pair2 p28 = Fn_FireConnection(self, a1, l53, (loc18 + 0x38), (loc18 + 0x0));
+                                                        Pair2 p28 = Fn_FireConnection(self, a1, ((u64)l53), (loc18 + 0x38), (loc18 + 0x0));
                                                         u64 r28 = p28.x;
                                                         u64 y28 = p28.y;
                                                         m242 = y28;
                                                     }
-                                                    u64 t91 = (u64)(l54 - 0x40ull);
-                                                    if (l54 != 0x40ull) {
-                                                        u64 nl52 = m242;
-                                                        u64 nl53 = (u64)(u64)(u8*)l53 + 0x40;
-                                                        u64 nl54 = t91;
-                                                        l52 = nl52;
-                                                        l53 = nl53;
-                                                        l54 = nl54;
-                                                        continue;
-                                                    } else {
-                                                        break;
-                                                    }
+                                                    u64 nl52 = m242;
+                                                    l52 = nl52;
                                                 }
                                             }
                                             u64 v140 = At<u64>(loc18, 0x40);

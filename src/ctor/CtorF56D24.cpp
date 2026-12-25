@@ -55,7 +55,7 @@ u32 InitF56D24(ObjF56D24* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) 
                 f32 v10 = At<f32>((void*)v5, 0x44);  // warm 1
                 f32 t1 = v6 - v8;  // warm 1
                 f32 v11 = At<f32>((void*)v4, 0x44);  // warm 1
-                f32 t2 = t0 * t0;  // warm 1
+                [[gnu::nodebug]] f32 t2 = t0 * t0;  // warm 1
                 f32 t3 = v11 - v10;  // warm 1
                 f32 t4 = __builtin_elementwise_fma(t1, t1, t2);  // warm 1
                 f32 t5 = __builtin_elementwise_fma(t3, t3, t4);  // warm 1
@@ -74,9 +74,9 @@ u32 InitF56D24(ObjF56D24* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) 
         f32 v19 = At<f32>((void*)v14, 0x44);  // warm 1
         f32 t7 = v15 - v17;  // warm 1
         f32 v20 = At<f32>((void*)v13, 0x44);  // warm 1
-        f32 t8 = t6 * t6;  // warm 1
+        [[gnu::nodebug]] f32 t8 = t6 * t6;  // warm 1
         f32 t9 = v20 - v19;  // warm 1
-        f32 t10 = __builtin_elementwise_fma(t7, t7, t8);  // warm 1
+        [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t7, t7, t8);  // warm 1
         f32 t11 = __builtin_elementwise_fma(t9, t9, t10);  // warm 1
         u32 m10;  // warm 1
         if (m5 < t11) {  // warm 1

@@ -62,7 +62,7 @@ void Init13578D8(Obj13578D8* self, u8* a1, f32 f0) {
     f32 t2 = v9 - v10;
     f32 v13 = At<f32>((void*)v1, 0x2C);
     f32 t3 = v13 - v11;
-    f32 t4 = t2 * t2;
+    [[gnu::nodebug]] f32 t4 = t2 * t2;
     f32 t5 = __builtin_elementwise_fma(t1, t1, t4);
     f32 v14 = self->mUnk100;
     f32 t6 = __builtin_elementwise_fma(t3, t3, t5);
@@ -77,17 +77,7 @@ void Init13578D8(Obj13578D8* self, u8* a1, f32 f0) {
             Floats4f r1 = Fn_memcpy((loc8 + 0x4), v18, 0x30);
             At<u64>(loc8, 0x38) = 0x0;
             At<void*>(loc8, 0x40) = G_7101825338;
-            for (;;) {
-                u32 t7 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t8 = (u32)(t7 + 0x1u);
-                u32 t9 = t7;
-                u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t10 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 v19 = self->mUnk10;
             u64 v20 = (u64)(s32)At<u32>((void*)v19, 0x30);
             if (!((u32)v20 == 0)) {
@@ -158,17 +148,7 @@ void Init13578D8(Obj13578D8* self, u8* a1, f32 f0) {
             Floats4f r4 = Fn_memcpy((loc8 + 0x4), v30, 0x30);
             At<u64>(loc8, 0x38) = 0x0;
             At<void*>(loc8, 0x40) = G_7101825338;
-            for (;;) {
-                u32 t17 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t18 = (u32)(t17 + 0x1u);
-                u32 t19 = t17;
-                u32 t20 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t19, t18, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t20 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 v31 = self->mUnk10;
             u64 v32 = (u64)(s32)At<u32>((void*)v31, 0x30);
             if (!((u32)v32 == 0)) {

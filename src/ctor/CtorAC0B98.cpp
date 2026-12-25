@@ -34,8 +34,9 @@ Floats3f Fn_7100AC0B98(ObjAC0B98* self, u32 a1, f32 f0, f32 f1, f32 f2) {
     f32 t1 = ((u32)((u32)a1 & 0x1u) != 0) ? 0.0f : v1;
     f32 t2 = ((u32)((u32)a1 & 0x1u) != 0) ? v1 : 0.0f;
     f32 t3 = __builtin_elementwise_fma(-(v1), 0.015625f, v1);
-    f32 t4 = v1 * 0.015625f;
-    f32 t5 = ((u32)((u32)a1 & 0x1u) != 0) ? t4 : t3;
+    f32 t5 = t3;
+    if (((u32)((u32)a1 & 0x1u) != 0))
+        t5 = (f32)(v1 * 0.015625f);
     Floats3f r0 = Fn_710020AA48(v0, t5, t3, f2);
     At<f32>(loc8, 0x0) = r0.f0;
     At<f32>(loc8, 0x4) = r0.f1;
@@ -88,8 +89,9 @@ Floats3f Fn_7100AC0B98(ObjAC0B98* self, u32 a1, f32 f0, f32 f1, f32 f2) {
         u64 v7 = self->mUnk00;
         u64 t13 = (u64)(((u32)((u32)a1 & 0x1u) != 0) ? (u64)(u64)((u8*)self + 0x8) : (u64)(u64)((u8*)self + 0x10));
         f32 t14 = __builtin_elementwise_fma(t12, 0.03125f, v1);
-        f32 t15 = v1 * 0.03125f;
-        f32 t16 = ((u32)((u32)a1 & 0x1u) != 0) ? t15 : t14;
+        f32 t16 = t14;
+        if (((u32)((u32)a1 & 0x1u) != 0))
+            t16 = (f32)(v1 * 0.03125f);
         Floats3f r3 = Fn_710020AA48(v7, t16, t14, m2);
         At<f32>(loc8, 0x0) = r3.f0;
         At<f32>(loc8, 0x4) = r3.f1;
@@ -137,10 +139,11 @@ Floats3f Fn_7100AC0B98(ObjAC0B98* self, u32 a1, f32 f0, f32 f1, f32 f2) {
         }
         {
             f32 t23 = __builtin_elementwise_fma(t12, 0.0625f, v1);
-            f32 t24 = v1 * 0.0625f;
             u64 v11 = self->mUnk00;
             u64 t25 = (u64)(((u32)((u32)a1 & 0x1u) != 0) ? (u64)(u64)((u8*)self + 0x8) : (u64)(u64)((u8*)self + 0x10));
-            f32 t26 = ((u32)((u32)a1 & 0x1u) != 0) ? t24 : t23;
+            f32 t26 = t23;
+            if (((u32)((u32)a1 & 0x1u) != 0))
+                t26 = (f32)(v1 * 0.0625f);
             Floats3f r6 = Fn_710020AA48(v11, t26, t23, m5);
             At<f32>(loc8, 0x0) = r6.f0;
             At<f32>(loc8, 0x4) = r6.f1;
@@ -189,8 +192,9 @@ Floats3f Fn_7100AC0B98(ObjAC0B98* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                 u64 v15 = self->mUnk00;
                 u64 t33 = (u64)(((u32)((u32)a1 & 0x1u) != 0) ? (u64)(u64)((u8*)self + 0x8) : (u64)(u64)((u8*)self + 0x10));
                 f32 t34 = __builtin_elementwise_fma(t12, 0.125f, v1);
-                f32 t35 = v1 * 0.125f;
-                f32 t36 = ((u32)((u32)a1 & 0x1u) != 0) ? t35 : t34;
+                f32 t36 = t34;
+                if (((u32)((u32)a1 & 0x1u) != 0))
+                    t36 = (f32)(v1 * 0.125f);
                 Floats3f r9 = Fn_710020AA48(v15, t36, t34, m9);
                 At<f32>(loc8, 0x0) = r9.f0;
                 At<f32>(loc8, 0x4) = r9.f1;
@@ -229,8 +233,9 @@ Floats3f Fn_7100AC0B98(ObjAC0B98* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                 u64 v19 = self->mUnk00;
                 u64 t43 = (u64)(((u32)((u32)a1 & 0x1u) != 0) ? (u64)(u64)((u8*)self + 0x8) : (u64)(u64)((u8*)self + 0x10));
                 f32 t44 = __builtin_elementwise_fma(t12, 0.25f, v1);
-                f32 t45 = v1 * 0.25f;
-                f32 t46 = ((u32)((u32)a1 & 0x1u) != 0) ? t45 : t44;
+                f32 t46 = t44;
+                if (((u32)((u32)a1 & 0x1u) != 0))
+                    t46 = (f32)(v1 * 0.25f);
                 Floats3f r12 = Fn_710020AA48(v19, t46, t44, m13);
                 At<f32>(loc8, 0x0) = r12.f0;
                 At<f32>(loc8, 0x4) = r12.f1;
@@ -269,8 +274,9 @@ Floats3f Fn_7100AC0B98(ObjAC0B98* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                 u64 v23 = self->mUnk00;
                 u64 t53 = (u64)(((u32)((u32)a1 & 0x1u) != 0) ? (u64)(u64)((u8*)self + 0x8) : (u64)(u64)((u8*)self + 0x10));
                 f32 t54 = __builtin_elementwise_fma(t12, 0.5f, v1);
-                f32 t55 = v1 * 0.5f;
-                f32 t56 = ((u32)((u32)a1 & 0x1u) != 0) ? t55 : t54;
+                f32 t56 = t54;
+                if (((u32)((u32)a1 & 0x1u) != 0))
+                    t56 = (f32)(v1 * 0.5f);
                 Floats3f r15 = Fn_710020AA48(v23, t56, t54, m17);
                 At<f32>(loc8, 0x0) = r15.f0;
                 At<f32>(loc8, 0x4) = r15.f1;

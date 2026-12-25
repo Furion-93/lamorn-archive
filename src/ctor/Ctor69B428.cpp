@@ -242,15 +242,15 @@ u64 Init69B428(Obj69B428* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 u64 v28 = At<u64>((void*)v26, 0x1B0);  // cold
                 u64 t9 = (u64)((u64)(s64)(s32)(u32)v27 * (u64)(s64)(s32)0x34u);  // cold
                 u64 l20 = m33;  // cold
-                u64 l21 = (u64)((u64)v28 + 0x20);  // cold
-                u64 l22 = t9;  // cold
-                for (;;) {  // cold
+                u8 (*l21)[0x34] = (u8 (*)[0x34])((u64)((u64)v28 + 0x20));  // cold
+                u8 (*e21)[0x34] = (u8 (*)[0x34])((u8*)l21 + (t9));  // cold
+                for (; l21 != e21; ++l21) {  // cold
                     u64 v29 = self->mUnk1F8;  // cold
                     u64 m67;  // cold
                     if (v29 == 0) {  // cold
                         m67 = v29;  // cold
                     } else {
-                        u64 r6 = Fn_71007129FC(v29, (u8*)l21 - 0x20);  // cold
+                        u64 r6 = Fn_71007129FC(v29, (u8*)((u64)l21) - 0x20);  // cold
                         u64 m65;  // cold
                         if ((u32)r6 > 0x3u) {  // cold
                             m65 = r6;  // cold
@@ -259,7 +259,7 @@ u64 Init69B428(Obj69B428* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                             switch ((u32)r6) {  // cold
                             case 0:
                                 {
-                                    u64 r7 = Fn_7100F180EC(self, (u8*)l21 - 0x20);  // cold
+                                    u64 r7 = Fn_7100F180EC(self, (u8*)((u64)l21) - 0x20);  // cold
                                     At<u16>(frame, 0x0) = (u16)(u32)r7;  // cold
                                     u64 v30 = self->mUnk1F8;  // cold
                                     u64 m39;  // cold
@@ -275,7 +275,7 @@ u64 Init69B428(Obj69B428* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 break;
                             case 1:
                                 {
-                                    u64 r9 = Fn_7100F18098(self, (u8*)l21 - 0x20);  // cold
+                                    u64 r9 = Fn_7100F18098(self, (u8*)((u64)l21) - 0x20);  // cold
                                     At<u16>(frame, 0x0) = (u16)(u32)r9;  // cold
                                     u64 v32 = self->mUnk1F8;  // cold
                                     u64 m45;  // cold
@@ -291,14 +291,14 @@ u64 Init69B428(Obj69B428* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 break;
                             case 2:
                                 {
-                                    u64 r11 = Fn_7100F18144(self, (u8*)l21 - 0x20);  // cold
+                                    u64 r11 = Fn_7100F18144(self, (u8*)((u64)l21) - 0x20);  // cold
                                     At<u16>(frame, 0x0) = (u16)(u32)r11;  // cold
                                     u64 v34 = self->mUnk1F8;  // cold
                                     u64 m51;  // cold
                                     if (v34 == 0) {  // cold
                                         m51 = v34;  // cold
                                     } else {
-                                        u64 r12 = Fn_71004182F8(v34, (frame + 0x0), (u8*)l21 - 0x10);  // cold
+                                        u64 r12 = Fn_71004182F8(v34, (frame + 0x0), (u8*)((u64)l21) - 0x10);  // cold
                                         m51 = r12;  // cold
                                     }
                                     m63 = m51;  // cold
@@ -306,14 +306,14 @@ u64 Init69B428(Obj69B428* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 break;
                             case 3:
                                 {
-                                    u64 r13 = Fn_7100F1819C(self, (u8*)l21 - 0x20);  // cold
+                                    u64 r13 = Fn_7100F1819C(self, (u8*)((u64)l21) - 0x20);  // cold
                                     At<u16>(frame, 0x0) = (u16)(u32)r13;  // cold
                                     u64 v35 = self->mUnk1F8;  // cold
                                     u64 m57;  // cold
                                     if (v35 == 0) {  // cold
                                         m57 = v35;  // cold
                                     } else {
-                                        u64 r14 = Fn_7100350DB4(v35, (frame + 0x0), l21);  // cold
+                                        u64 r14 = Fn_7100350DB4(v35, (frame + 0x0), ((u64)l21));  // cold
                                         m57 = r14;  // cold
                                     }
                                     m63 = m57;  // cold
@@ -324,18 +324,8 @@ u64 Init69B428(Obj69B428* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                         }
                         m67 = m65;  // cold
                     }
-                    u64 t10 = (u64)(l22 - 0x34ull);  // cold
-                    if (l22 != 0x34ull) {  // cold
-                        u64 nl20 = m67;  // cold
-                        u64 nl21 = (u64)((u64)l21 + 0x34);  // cold
-                        u64 nl22 = t10;  // cold
-                        l20 = nl20;  // cold
-                        l21 = nl21;  // cold
-                        l22 = nl22;  // cold
-                        continue;
-                    } else {
-                        break;
-                    }
+                    u64 nl20 = m67;  // cold
+                    l20 = nl20;  // cold
                 }
                 u64 v36 = self->mUnk1F8;  // cold
                 m70 = v36;  // cold

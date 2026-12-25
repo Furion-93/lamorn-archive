@@ -112,33 +112,23 @@ u32 Init1C1310(Obj1C1310* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, 
             v4f l8 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0), vcreate_u64(0x0)));
             v4f l9 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0), vcreate_u64(0x0)));
             u64 l10 = 0x0;
-            u64 l11 = (u64)(u64)(G_710182E3A8 + 0x8);
-            u64 l12 = t9;
+            u8 (*l11)[0x68] = (u8 (*)[0x68])((u64)(u64)(G_710182E3A8 + 0x8));
             u64 l13 = 0x0;
             u64 l14 = 0x0;
             u64 l15 = 0x0;
             u64 l16 = 0x0;
             u64 l17 = 0x0;
-            for (;;) {
-                Floats4f r2 = Fn_Init1C1FC0(v0, l11, l10, l13, l14, l15, l16, l17);
-                u64 t10 = (u64)(l12 - 0x68ull);
-                if (l12 != 0x68ull) {
-                    f32 nl2 = r2.f0;
-                    f32 nl3 = r2.f1;
-                    f32 nl4 = r2.f2;
-                    f32 nl5 = r2.f3;
-                    u64 nl11 = (u64)((u64)l11 + 0x68);
-                    u64 nl12 = t10;
-                    l2 = nl2;
-                    l3 = nl3;
-                    l4 = nl4;
-                    l5 = nl5;
-                    l11 = nl11;
-                    l12 = nl12;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e11)[0x68] = (u8 (*)[0x68])((u8*)l11 + (t9));
+            for (; l11 != e11; ++l11) {
+                Floats4f r2 = Fn_Init1C1FC0(v0, ((u64)l11), l10, l13, l14, l15, l16, l17);
+                f32 nl2 = r2.f0;
+                f32 nl3 = r2.f1;
+                f32 nl4 = r2.f2;
+                f32 nl5 = r2.f3;
+                l2 = nl2;
+                l3 = nl3;
+                l4 = nl4;
+                l5 = nl5;
             }
             u64 v3 = At<u64>(frame, 0x18);
             u64 v4 = (u64)(s32)At<u32>((void*)v3, 0x0);
@@ -217,28 +207,18 @@ u32 Init1C1310(Obj1C1310* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, 
                 u64 v9 = (u64)(s32)At<u32>(G_710182E3A8, 0);
                 if (!((u32)v9 == 0)) {
                     u64 t23 = (u64)((u64)(s64)(s32)(u32)v9 * (u64)(s64)(s32)0x68u);
-                    u64 l20 = t23;
-                    u64 l21 = (u64)(u64)G_710182E3F4;
-                    for (;;) {
-                        u32 t24 = __atomic_load_n((u32*)((u8*)l21 - 0x34), __ATOMIC_ACQUIRE);
+                    u8 (*l21)[0x68] = (u8 (*)[0x68])((u64)(u64)G_710182E3F4);
+                    u8 (*e21)[0x68] = (u8 (*)[0x68])((u8*)l21 + (t23));
+                    for (; l21 != e21; ++l21) {
+                        u32 t24 = __atomic_load_n((u32*)((u8*)((u64)l21) - 0x34), __ATOMIC_ACQUIRE);
                         if (!(t24 != 0)) {
                             u32 v10 = At<u32>((void*)l21, -0x4);
                             u32 v11 = At<u32>((void*)l21, 0x0);
                             if (!(v10 == v11)) {
                                 u32 t25 = (u32)(v10 + (0x200u << 12));
                                 At<u32>((void*)l21, 0x0) = t25;
-                                u32 t26 = (__atomic_store_n((u32*)((u8*)l21 - 0x34), 0x2, __ATOMIC_RELEASE), 0u);
+                                u32 t26 = (__atomic_store_n((u32*)((u8*)((u64)l21) - 0x34), 0x2, __ATOMIC_RELEASE), 0u);
                             }
-                        }
-                        u64 t27 = (u64)(l20 - 0x68ull);
-                        if (l20 != 0x68ull) {
-                            u64 nl20 = t27;
-                            u64 nl21 = (u64)((u64)l21 + 0x68);
-                            l20 = nl20;
-                            l21 = nl21;
-                            continue;
-                        } else {
-                            break;
                         }
                     }
                 }

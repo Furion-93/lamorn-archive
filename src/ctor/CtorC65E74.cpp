@@ -117,7 +117,7 @@ u32 InitC65E74(ObjC65E74* self, u8* a1, u64 a2, u64 a3) {
                 u64 v23 = self->mUnk08;
                 f32 v24 = At<f32>((void*)v23, 0xC);
                 f32 t11 = r1 + v24;
-                f32 t12 = t11 * t11;
+                [[gnu::nodebug]] f32 t12 = t11 * t11;
                 u32 m29;
                 if (t10 > t12) {
                     goto tail5;  // cold

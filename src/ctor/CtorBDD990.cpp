@@ -80,7 +80,9 @@ u32 InitBDD990(ObjBDD990* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                     u64 l19 = v5;
                     for (;;) {
                     cont1:;
-                        u64 t4 = (u64)((l19 != 0x0ull) ? (u64)((u64)l19 + 0x58) : l13);
+                        u64 t4 = (u64)((u64)((u64)l19 + 0x58));
+                        if (!((l19 != 0x0ull)))  // cold
+                            t4 = (u64)(l13);  // cold
                         u64 v6 = At<u64>((void*)t4, 0x0);
                         u64 m6;
                         u32 m7;

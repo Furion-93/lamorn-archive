@@ -12,11 +12,11 @@ enum Id {
     Fullscreen, WindowSize, PictureFormat, Resolution, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
     Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Shadows, ObjectDetail, FieldOfView,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
-    Volume, Background, Speakers,
-    MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, Layout, Vibration, DeadZone, LightBar, Triggers,
+    Volume, Background, BikeRadio, Radio, SubtitleSize, Speakers,
+    MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
     PauseAway, Language, SkipScenes, Switch2,
     Randomizer, RandoSeed, RandoLogic, RandoFree,
-    FreeGame,  // has no row: the entry "Free Roam" of the title's main menu (port/FreeGame.h)
+    FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     kIds
 };
 enum class Kind { Switch, Named, Slider, Number /* 0..last, 0: none yet; set by a row of its own */ };
@@ -43,6 +43,7 @@ constexpr int kSeedDigits = 7;          // RandoSeed: what the menu sets, 1..999
 uint32_t Seed();                        // RandoSeed as it is; 0: none
 void NewSeed();                         // a random one
 int QualityValue(Id id, int level);     // the value of a setting at a level; -1000: does not belong to it
+int AtStart(Id id);                     // the value this run started with, for those that need a restart
 bool Pending(Id id);                    // changed, but the running game still uses the old value
 void Reset(Id id);
 

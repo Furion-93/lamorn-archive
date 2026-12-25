@@ -197,9 +197,9 @@ u64 Init478BEC(Obj478BEC* self, u64 a1) {
                         if (!((u32)v37 == 0)) {
                             u64 v38 = At<u64>((void*)m13, 0x1C8);
                             u64 t19 = (u64)(v37 << 1);
-                            u64 l4 = v38;
-                            u64 l5 = t19;
-                            for (;;) {
+                            u16* l4 = (u16*)(v38);
+                            u16* e4 = l4 + v37;
+                            for (; l4 != e4; ++l4) {
                                 u32 v39 = (u32)At<u16>((void*)l4, 0x0);
                                 u64 v40 = self->mUnk78;
                                 u64 t20 = (u64)((u8*)v40) + (u64)v39;
@@ -374,16 +374,6 @@ u64 Init478BEC(Obj478BEC* self, u64 a1) {
                                             tail17:;
                                         }
                                     }
-                                }
-                                u64 t133 = (u64)(l5 - 0x2ull);
-                                if (l5 != 0x2ull) {
-                                    u64 nl4 = (u64)(u64)(u8*)l4 + 0x2;
-                                    u64 nl5 = t133;
-                                    l4 = nl4;
-                                    l5 = nl5;
-                                    continue;
-                                } else {
-                                    break;
                                 }
                             }
                         }

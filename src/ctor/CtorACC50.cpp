@@ -177,13 +177,13 @@ RetACC50 Fn_71000ACC50(ObjACC50* self, u64 a1, u8* a2, u32 a3, u8* a4, u8* a5, u
                         u64 t6 = (u64)(((u32)a6 == 0x1u) ? (u64)(u64)((frame + 0x0)) : v23);
                         f32 v24 = At<f32>((void*)t6, 0x0);
                         f32 v25 = At<f32>((void*)t6, 0x4);
-                        f32 t7 = v18 * v25;
+                        [[gnu::nodebug]] f32 t7 = v18 * v25;
                         f32 v26 = At<f32>((void*)t6, 0x8);
                         f32 t8 = __builtin_elementwise_fma(v24, v17, t7);
                         f32 t9 = __builtin_elementwise_fma(v26, v22, t8);
                         f32 v27 = At<f32>((void*)t6, 0x10);
                         f32 v28 = At<f32>((void*)t6, 0x14);
-                        f32 t10 = v18 * v28;
+                        [[gnu::nodebug]] f32 t10 = v18 * v28;
                         f32 v29 = At<f32>((void*)t6, 0x18);
                         f32 t11 = __builtin_elementwise_fma(v27, v17, t10);
                         f32 t12 = __builtin_elementwise_fma(v29, v22, t11);

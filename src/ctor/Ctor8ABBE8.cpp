@@ -98,7 +98,7 @@ u32 Fn_71008ABBE8(Obj8ABBE8* self, u8* a1) {
                                     f32 v26 = At<f32>((void*)v13, 0x44);
                                     f32 t11 = v24 - v21;
                                     f32 v27 = At<f32>((void*)v23, 0x44);
-                                    f32 t12 = t10 * t10;
+                                    [[gnu::nodebug]] f32 t12 = t10 * t10;
                                     f32 t13 = v27 - v26;
                                     f32 t14 = __builtin_elementwise_fma(t11, t11, t12);
                                     f32 t15 = __builtin_elementwise_fma(t13, t13, t14);

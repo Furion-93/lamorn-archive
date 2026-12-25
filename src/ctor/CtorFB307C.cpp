@@ -58,30 +58,10 @@ void InitFB307C(ObjFB307C* self, u64 a1, u8* a2) {
             At<u8>(frame, 0x1E) = 0x2;
             At<u64>(frame, 0x20) = 0x0;
             At<u64>(frame, 0x28) = v8;
-            for (;;) {
-                u32 t2 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t3 = (u32)(t2 + 0x1u);
-                u32 t4 = t2;
-                u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t5 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             At<u64>(frame, 0x30) = 0x0;
             At<u64>(frame, 0x38) = v8;
-            for (;;) {
-                u32 t6 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t7 = (u32)(t6 + 0x1u);
-                u32 t8 = t6;
-                u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t9 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             Fn_7100C274C0(r1, (frame + 0x0));
             Fn_7100FB2FF4((frame + 0x0));
             Fn_7100FB37B8(self, a1);

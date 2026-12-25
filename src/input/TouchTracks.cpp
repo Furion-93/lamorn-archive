@@ -48,6 +48,6 @@ void UpdateTouches(TouchTracker* tracker, const nn::hid::TouchScreenState16* sta
 // 0x7100D37890
 f32 NormalizeTouch(s32 value, s32 size) {
     f32 half = (f32)size * 0.5f;
-    f32 scaled = (f32)value * FastRecip(half);
+    [[gnu::nodebug]] f32 scaled = (f32)value * FastRecip(half);
     return scaled + -1.0f;
 }

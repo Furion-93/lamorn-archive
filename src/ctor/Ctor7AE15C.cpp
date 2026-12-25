@@ -150,7 +150,7 @@ u64 Fn_71007AE15C(Obj7AE15C* self, u8* a1) {
             u32 v24 = At<u32>(a1, 0x38);
             u32 m30;
             if (v24 == 0) {
-                u32 t16 = (u32)__builtin_bswap32(m29);  // cold
+                u32 t16 = (u32)((u32)(m29) >> 24 | ((u32)(m29) >> 8 & 0xFF00) | ((u32)(m29) << 8 & 0xFF0000) | (u32)(m29) << 24);  // cold
                 m30 = t16;  // cold
             } else {
                 m30 = m29;
@@ -179,7 +179,7 @@ u64 Fn_71007AE15C(Obj7AE15C* self, u8* a1) {
             }
             u32 m39;
             if (m37 == 0) {
-                u32 t18 = (u32)__builtin_bswap32(m38);  // cold
+                u32 t18 = (u32)((u32)(m38) >> 24 | ((u32)(m38) >> 8 & 0xFF00) | ((u32)(m38) << 8 & 0xFF0000) | (u32)(m38) << 24);  // cold
                 m39 = t18;  // cold
             } else {
                 m39 = m38;
@@ -208,7 +208,7 @@ u64 Fn_71007AE15C(Obj7AE15C* self, u8* a1) {
             }
             u32 m48;
             if (m46 == 0) {
-                u32 t20 = (u32)__builtin_bswap32(m47);  // cold
+                u32 t20 = (u32)((u32)(m47) >> 24 | ((u32)(m47) >> 8 & 0xFF00) | ((u32)(m47) << 8 & 0xFF0000) | (u32)(m47) << 24);  // cold
                 m48 = t20;  // cold
             } else {
                 m48 = m47;
@@ -237,7 +237,7 @@ u64 Fn_71007AE15C(Obj7AE15C* self, u8* a1) {
             }
             u32 m57;
             if (m55 == 0) {
-                u32 t22 = (u32)__builtin_bswap32(m56);  // cold
+                u32 t22 = (u32)((u32)(m56) >> 24 | ((u32)(m56) >> 8 & 0xFF00) | ((u32)(m56) << 8 & 0xFF0000) | (u32)(m56) << 24);  // cold
                 m57 = t22;  // cold
             } else {
                 m57 = m56;

@@ -159,8 +159,8 @@ void Init5BF98(Obj5BF98* self, u8* a1, u8* a2, f32 f0) {
                     f32 t8 = v28 * v30;
                     f32 t9 = __builtin_elementwise_fma(v31, v26, t8);
                     f32 t10 = v26 * v32;
-                    f32 t11 = __builtin_elementwise_fma(v31, v27, t10);
-                    f32 t12 = __builtin_elementwise_fma(v31, v28, t5);
+                    [[gnu::nodebug]] f32 t11 = __builtin_elementwise_fma(v31, v27, t10);
+                    [[gnu::nodebug]] f32 t12 = __builtin_elementwise_fma(v31, v28, t5);
                     f32 t13 = __builtin_elementwise_fma(v32, v28, t7);
                     f32 t14 = __builtin_elementwise_fma(-(v27), v32, t9);
                     f32 t15 = __builtin_elementwise_fma(-(v28), v29, t11);
@@ -176,9 +176,9 @@ void Init5BF98(Obj5BF98* self, u8* a1, u8* a2, f32 f0) {
                     f32 t22 = __builtin_elementwise_fma(-(t16), v29, t20);
                     f32 t23 = __builtin_elementwise_fma(v30, t16, t21);
                     f32 t24 = v32 * t13;
-                    f32 t25 = __builtin_elementwise_fma(t16, v31, t24);
+                    [[gnu::nodebug]] f32 t25 = __builtin_elementwise_fma(t16, v31, t24);
                     f32 t26 = __builtin_elementwise_fma(v32, t14, t22);
-                    f32 t27 = __builtin_elementwise_fma(-(t14), v30, t25);
+                    [[gnu::nodebug]] f32 t27 = __builtin_elementwise_fma(-(t14), v30, t25);
                     f32 t28 = __builtin_elementwise_fma(v29, t15, t27);
                     u64 r5 = ((u64 (*)(void*, u64, f32, f32, f32, f32, f32, f32, f32, f32))v35)((loc8 + 0x0), (u64)v34, t16, t24, t22, v29, v30, v32, v31, t13);
                     u64 v36 = At<u64>((void*)v23, 0x38);
@@ -326,9 +326,9 @@ void Init5BF98(Obj5BF98* self, u8* a1, u8* a2, f32 f0) {
     if (!((u32)v69 == 0)) {
         u64 v70 = self->mUnk170;
         u64 t46 = (u64)(v69 << 2);
-        u64 l3 = v70;
-        u64 l4 = t46;
-        for (;;) {
+        u32* l3 = (u32*)(v70);
+        u32* e3 = l3 + v69;
+        for (; l3 != e3; ++l3) {
             u32 v71 = At<u32>((void*)l3, 0x0);
             EntityBase* ent1 = FindTypedEntityOnce((EntityWorld*)m35, v71, 0x1462D431u);
             if (ent1) {
@@ -381,40 +381,20 @@ void Init5BF98(Obj5BF98* self, u8* a1, u8* a2, f32 f0) {
                     }
                 }
             }
-            u64 t55 = (u64)(l4 - 0x4ull);
-            if (l4 != 0x4ull) {
-                u64 nl3 = (u64)((u64)l3 + 0x4);
-                u64 nl4 = t55;
-                l3 = nl3;
-                l4 = nl4;
-                continue;
-            } else {
-                break;
-            }
         }
     }
     u64 v91 = (u64)(s32)self->mUnk178;
     if (!((u32)v91 == 0)) {
         u64 v92 = self->mUnk180;
         u64 t56 = (u64)(v91 << 2);
-        u64 l5 = v92;
-        u64 l6 = t56;
-        for (;;) {
+        u32* l5 = (u32*)(v92);
+        u32* e5 = l5 + v91;
+        for (; l5 != e5; ++l5) {
             u32 v93 = At<u32>((void*)l5, 0x0);
             EntityBase* ent2 = FindTypedEntityOnce((EntityWorld*)m35, v93, 0x92A6037Eu);
             if (ent2) {
                 u64 v94 = (u64)ent2;
                 Fn_710005C5E4(v94, m35, (loc8 + 0x0));
-            }
-            u64 t61 = (u64)(l6 - 0x4ull);
-            if (l6 != 0x4ull) {
-                u64 nl5 = (u64)((u64)l5 + 0x4);
-                u64 nl6 = t61;
-                l5 = nl5;
-                l6 = nl6;
-                continue;
-            } else {
-                break;
             }
         }
     }
@@ -465,24 +445,14 @@ void Init5BF98(Obj5BF98* self, u8* a1, u8* a2, f32 f0) {
     if (!((u32)v105 == 0)) {
         u64 v106 = self->mUnk1A0;
         u64 t68 = (u64)(v105 << 2);
-        u64 l9 = v106;
-        u64 l10 = t68;
-        for (;;) {
+        u32* l9 = (u32*)(v106);
+        u32* e9 = l9 + v105;
+        for (; l9 != e9; ++l9) {
             u32 v107 = At<u32>((void*)l9, 0x0);
             EntityBase* ent4 = FindTypedEntityOnce((EntityWorld*)m35, v107, 0xF40803Au);
             if (ent4) {
                 u64 v108 = (u64)ent4;
                 Fn_Init5C8F4(v108, m35, (loc8 + 0x0));
-            }
-            u64 t73 = (u64)(l10 - 0x4ull);
-            if (l10 != 0x4ull) {
-                u64 nl9 = (u64)((u64)l9 + 0x4);
-                u64 nl10 = t73;
-                l9 = nl9;
-                l10 = nl10;
-                continue;
-            } else {
-                break;
             }
         }
     }

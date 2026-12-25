@@ -174,7 +174,7 @@ Floats3f Fn_710085D280(f32 f0, Obj85D280* self, u64 a1, u8* a2, u8* a3, u8* a4) 
         f32 t33 = t17 * t28;
         f32 v29 = At<f32>(a2, 0x2C);
         f32 t34 = t22 * t30;
-        f32 t35 = t20 * t30;
+        [[gnu::nodebug]] f32 t35 = t20 * t30;
         f32 t36 = t21 * t30;
         f32 t37 = t31 + t34;
         f32 t38 = t32 + t35;
@@ -299,11 +299,11 @@ Floats3f Fn_710085D280(f32 f0, Obj85D280* self, u64 a1, u8* a2, u8* a3, u8* a4) 
         f32 v40 = At<f32>(locC, 0x28);
         At<f32>(locC, 0x18) = t67;
         At<f32>(locC, 0x1C) = t68;
-        f32 t70 = t68 * v40;
-        f32 t71 = __builtin_elementwise_fma(t67, v39, t70);
+        [[gnu::nodebug]] f32 t70 = t68 * v40;
+        [[gnu::nodebug]] f32 t71 = __builtin_elementwise_fma(t67, v39, t70);
         f32 v41 = At<f32>(locC, 0x2C);
         At<f32>(locC, 0x20) = t69;
-        f32 t72 = __builtin_elementwise_fma(t69, v41, t71);
+        [[gnu::nodebug]] f32 t72 = __builtin_elementwise_fma(t69, v41, t71);
         void* m33;
         f32 m32;
         if (!(t72 >= 0.0f)) {

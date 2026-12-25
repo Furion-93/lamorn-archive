@@ -105,17 +105,7 @@ u64 InitBA9870(ObjBA9870* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 m5 = m3;
                             }
                             At<u64>((void*)t3, 0x8) = l17;
-                            for (;;) {
-                                u32 t8 = __atomic_load_n((u32*)((u8*)l17 + 0x28), __ATOMIC_ACQUIRE);
-                                u32 t9 = (u32)(t8 + 0x1u);
-                                u32 t10 = t8;
-                                u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)l17 + 0x28), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t11 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)l17 + 0x28), 0x1u, __ATOMIC_ACQ_REL);
                             m9 = m5;
                         }
                         u64 v12 = At<u64>((void*)l17, 0x48);

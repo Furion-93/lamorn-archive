@@ -28,7 +28,8 @@ u64 InitF0502C(ObjF0502C* self, u64 a1) {
     u64 t3 = (u64)((frame + 0x0)) + t2;
     u64 v2 = At<u64>((void*)t3, 0x0);
     u64 t4 = (u64)(v2 >> (t0 & 63));
+    u64 rt0 = (u64)((u8*)self + 0x50);
     u32 t5 = (u32)(((u32)a1 == 0x46u) ? 1 : 0);
-    u64 t6 = (u64)(((u32)(t5 & (u32)t4) != 0) ? (u64)(u64)((u8*)self + 0x50) : 0x0ull);
+    u64 t6 = (u64)(((u32)(t5 & (u32)t4) != 0) ? rt0 : 0x0ull);
     return t6;
 }

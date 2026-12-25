@@ -250,7 +250,7 @@ void Fn_7101374B54(Obj1374B54* self, u64 a1, u8* a2) {
             f32 v27 = self->mUnk2A8;
             At<f32>(loc74, 0x8) = v27;
             Floats3f r23 = Fn_SafeNormalized((loc74 + 0x0));
-            f32 t24 = r22.f1 * r23.f1;
+            [[gnu::nodebug]] f32 t24 = r22.f1 * r23.f1;
             f32 t25 = __builtin_elementwise_fma(r22.f0, r23.f0, t24);
             u64 v28 = self->mUnk10;
             f32 t26 = __builtin_elementwise_fma(r22.f2, r23.f2, t25);

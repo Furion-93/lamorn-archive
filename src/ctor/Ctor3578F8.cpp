@@ -150,7 +150,7 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
                             f32 v35 = At<f32>(loc14, 0x4);
                             f32 t25 = v33 * v35;
                             f32 v36 = At<f32>((void*)r8, 0x8C);
-                            f32 t26 = __builtin_elementwise_fma(v34, v32, t25);
+                            [[gnu::nodebug]] f32 t26 = __builtin_elementwise_fma(v34, v32, t25);
                             f32 v37 = At<f32>(loc14, 0x8);
                             f32 t27 = __builtin_elementwise_fma(v37, v36, t26);
                             u64 m4;

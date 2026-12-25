@@ -227,7 +227,9 @@ void DrawPartsDBBE28(SelfDBBE28* self, u64 unused, ContextDBBE28* ctx, PassDBBE2
         }
         PassEntryDBBE28& e = entries[i];
         u64 variant = pass->mPass == 2 ? 4 : (pass->mSubPass == 1 ? 3 : 1);
-        u64 sel = (e.mB != 0xFF && e.mA != 0xFF) ? e.mB : 0;
+        u64 sel = e.mB;
+        if (!((e.mB != 0xFF && e.mA != 0xFF)))
+            sel = 0;
         ListDBBE28& list = mesh->mSets[sel].mLists[variant];
         if (list.mCount) {
             for (u16 *p = list.mData, *end = list.mData + list.mCount; p != end; ++p) {

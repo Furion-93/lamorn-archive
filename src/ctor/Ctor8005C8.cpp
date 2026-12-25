@@ -79,7 +79,7 @@ u64 Fn_71008005C8(Obj8005C8* self, u64 a1) {
     f32 v20 = At<f32>(G_71013BEF24, 0);
     f32 t1 = v18 * v20;
     f32 v21 = At<f32>(G_71013BE4D4, 0);
-    f32 t2 = t1 * v21;
+    [[gnu::nodebug]] f32 t2 = t1 * v21;
     At<f32>((void*)v19, 0x24) = t2;
     self->mUnk418 = 0x0;
     self->mUnk410 = 0x0;

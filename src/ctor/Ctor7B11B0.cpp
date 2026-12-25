@@ -21,7 +21,7 @@ void Init7B11B0(Obj7B11B0* self, f32 f0, f32 f1, f32 f2, f32 f3) {
     alignas(16) u8 frame[0x60];
     f32 t0 = f1 - f0;
     f32 t1 = t0 * f2;
-    f32 t2 = t1 * 0.5f;
+    [[gnu::nodebug]] f32 t2 = t1 * 0.5f;
     f32 t3 = __builtin_elementwise_fma(f0, f2, t2);
     f32 t4 = f3 + f3;
     f32 t5 = f0 - f1;

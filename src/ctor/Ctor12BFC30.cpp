@@ -415,7 +415,7 @@ u64 Fn_71012BFC30(Obj12BFC30* self, u64 a1) {
                     f32 t70 = r38.f0 - r37.f0;
                     f32 t71 = r38.f1 - r37.f1;
                     f32 t72 = r38.f2 - r37.f2;
-                    f32 t73 = t71 * t71;
+                    [[gnu::nodebug]] f32 t73 = t71 * t71;
                     f32 t74 = __builtin_elementwise_fma(t70, t70, t73);
                     f32 t75 = __builtin_elementwise_fma(t72, t72, t74);
                     u64 m100;

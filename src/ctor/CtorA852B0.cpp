@@ -190,7 +190,7 @@ RetA852B0 Fn_7100A852B0(ObjA852B0* self, u8* a1, u8* a2) {
                                                     if (!(t20 < v23)) {
                                                         f32 v24 = At<f32>((void*)v15, 0x0);
                                                         f32 v25 = At<f32>((void*)v15, 0x10);
-                                                        f32 t21 = v17 * v25;
+                                                        [[gnu::nodebug]] f32 t21 = v17 * v25;
                                                         f32 v26 = At<f32>((void*)v15, 0x20);
                                                         f32 t22 = __builtin_elementwise_fma(v16, v24, t21);
                                                         f32 t23 = __builtin_elementwise_fma(v21, v26, t22);

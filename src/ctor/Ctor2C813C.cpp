@@ -393,10 +393,11 @@ Floats2f Fn_71002C813C(Obj2C813C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, 
               for (;;) {
                u64 t21 = (u64)(l3 >> 1);
                u64 t22 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-               u64 t23 = (u64)(l3 + t22);
                u64 t24 = (u64)(l2 + t21 * 0x14ull);
                u32 v39 = At<u32>((void*)t24, 0x0);
-               u64 t25 = (u64)((v39 < v38) ? t23 : t21);
+               u64 t25 = (u64)(t21);
+               if ((v39 < v38))  // warm 100
+                   t25 = (u64)((u64)((u64)(l3 + t22)));  // warm 100
                u64 t26 = (u64)((v39 < v38) ? (u64)((u64)t24 + 0x14) : l2);
                if ((s64)t25 > (s64)0x0ull) {
                 u64 nl2 = t26;
@@ -476,10 +477,11 @@ Floats2f Fn_71002C813C(Obj2C813C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, 
                for (;;) {
                 u64 t36 = (u64)(l7 >> 1);
                 u64 t37 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l7 >> 1));
-                u64 t38 = (u64)(l7 + t37);
                 u64 t39 = (u64)(l6 + t36 * 0x14ull);
                 u32 v47 = At<u32>((void*)t39, 0x0);
-                u64 t40 = (u64)((v47 < v46) ? t38 : t36);
+                u64 t40 = (u64)(t36);
+                if ((v47 < v46))  // warm 100
+                    t40 = (u64)((u64)((u64)(l7 + t37)));  // warm 100
                 u64 t41 = (u64)((v47 < v46) ? (u64)((u64)t39 + 0x14) : l6);
                 if ((s64)t40 > (s64)0x0ull) {
                  u64 nl5 = (u64)((u64)t39 + 0x14);
@@ -514,7 +516,8 @@ Floats2f Fn_71002C813C(Obj2C813C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, 
                }
                u64 t42 = (u64)(m50 - v44);
                u64 t43 = (u64)((s64)t42 >> 2);
-               u64 t44 = (u64)(t43 * 0xCCCCCCCCCCCCCCCDull);
+               u64 prod1 = t43 * 0xCCCCCCCCCCCCCCCDull;
+               u64 t44 = (u64)(prod1);
                u64 t46 = (u64)&((Elem8*)((u8*)v50))[t44];
                u64 v51 = (u64)(s32)At<u32>((void*)t46, 0x0);
                u64 t47 = (u64)&((Stride<16>*)(v35))[v51];

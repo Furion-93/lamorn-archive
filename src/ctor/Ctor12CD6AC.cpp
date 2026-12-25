@@ -76,13 +76,13 @@ void Fn_71012CD6AC(Obj12CD6AC* self, u8* a1) {
         At<f32>(loc30, 0x30) = r0.f2;
         f32 t5 = __builtin_elementwise_fma(v8, r0.f2, t4);
         if (!(t5 < 0.0f)) {
-            f32 t6 = v11 * r0.f1;
-            f32 t7 = __builtin_elementwise_fma(v13, r0.f0, t6);
+            [[gnu::nodebug]] f32 t6 = v11 * r0.f1;
+            [[gnu::nodebug]] f32 t7 = __builtin_elementwise_fma(v13, r0.f0, t6);
             At<void*>(loc30, 0x0) = self;
             At<void*>(loc30, 0x8) = (loc30 + 0x88);
             At<void*>(loc30, 0x10) = (u8*)v2 + 0x3C;
             At<void*>(loc30, 0x18) = (loc30 + 0x28);
-            f32 t8 = __builtin_elementwise_fma(v12, r0.f2, t7);
+            [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(v12, r0.f2, t7);
             At<void*>(loc30, 0x20) = (loc30 + 0x34);
             f32 r1 = Fn_71012CE7D0((loc30 + 0x0));
             f32 t9 = -(r1);

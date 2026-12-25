@@ -906,10 +906,10 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
                     u64 v161 = At<u64>(G_71019E7C80, 0x8);  // warm 1
                     u64 t98 = (u64)(v160 << 4);  // warm 1
                     u64 v162 = At<u64>((void*)v0, 0x120);  // warm 1
-                    u64 l8 = (u64)((u64)v161 + 0xC);  // warm 1
+                    u8 (*l8)[0x10] = (u8 (*)[0x10])((u64)((u64)v161 + 0xC));  // warm 1
                     u64 l9 = v162;  // warm 1
-                    u64 l10 = t98;  // warm 1
-                    for (;;) {  // warm 1
+                    u8 (*e8)[0x10] = l8 + v160;  // warm 1
+                    for (; l8 != e8; ++l8) {  // warm 1
                         u32 v163 = (u32)At<u8>((void*)l8, 0x0);  // warm 1
                         At<u8>((void*)l9, 0xC) = (u8)v163;  // warm 1
                         u32 v164 = (u32)At<u8>((void*)l8, 0x0);  // warm 1
@@ -919,18 +919,8 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
                             At<u32>((void*)l9, 0x8) = v166;  // warm 1
                             At<u64>((void*)l9, 0x0) = v165;  // warm 1
                         }
-                        u64 t99 = (u64)(l10 - 0x10ull);  // warm 1
-                        if (l10 != 0x10ull) {  // warm 1
-                            u64 nl8 = (u64)((u64)l8 + 0x10);  // warm 1
-                            u64 nl9 = (u64)((u64)l9 + 0x10);  // warm 1
-                            u64 nl10 = t99;  // warm 1
-                            l8 = nl8;  // warm 1
-                            l9 = nl9;  // warm 1
-                            l10 = nl10;  // warm 1
-                            continue;
-                        } else {
-                            break;
-                        }
+                        u64 nl9 = (u64)((u64)l9 + 0x10);  // warm 1
+                        l9 = nl9;  // warm 1
                     }
                     u32 v167 = At<u32>(G_71019E7C80, 0);  // warm 1
                     m244 = v167;  // warm 1

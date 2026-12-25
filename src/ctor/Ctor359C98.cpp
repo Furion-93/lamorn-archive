@@ -62,7 +62,7 @@ Floats3f Fn_7100359C98(Obj359C98* self, u8* a1, f32 f0) {
         f32 v6 = self->mUnk68;
         f32 v7 = self->mUnk70;
         f32 v8 = self->mUnk74;
-        f32 t0 = v5 * v7;
+        [[gnu::nodebug]] f32 t0 = v5 * v7;
         f32 v9 = self->mUnk6C;
         f32 v10 = At<f32>(G_71013BEE60, 0);
         f32 t1 = __builtin_elementwise_fma(v4, v9, t0);

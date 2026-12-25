@@ -96,7 +96,7 @@ void Init7E80F8(Obj7E80F8* self, u8* a1, u64 a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m9;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -261,7 +261,7 @@ void Init7E80F8(Obj7E80F8* self, u8* a1, u64 a2) {
                             }
                             u32 m59;
                             if (m58 == 0) {
-                                u32 t8 = (u32)__builtin_bswap32(m57);  // cold
+                                u32 t8 = (u32)((u32)(m57) >> 24 | ((u32)(m57) >> 8 & 0xFF00) | ((u32)(m57) << 8 & 0xFF0000) | (u32)(m57) << 24);  // cold
                                 m59 = t8;  // cold
                             } else {
                                 m59 = m57;

@@ -74,9 +74,9 @@ void Init35E514(Obj35E514* self, u64 a1) {
                 u64 t3 = (u64)(v11 + (v11 << 2));
                 u64 t4 = (u64)(t3 << 3);
                 u64 l2 = v10;
-                u64 l3 = t4;
-                u64 l4 = (u64)((u64)v10 + 0x20);
-                for (;;) {
+                u8 (*l4)[0x28] = (u8 (*)[0x28])((u64)((u64)v10 + 0x20));
+                u8 (*e4)[0x28] = (u8 (*)[0x28])((u8*)l4 + (t4));
+                for (; l4 != e4; ++l4) {
                     u64 v12 = At<u64>((void*)l4, 0x0);
                     if (v12 != 0) {
                         At<u64>((void*)l4, 0x0) = 0x0;
@@ -85,20 +85,10 @@ void Init35E514(Obj35E514* self, u64 a1) {
                         Pair2 p1 = ((Pair2 (*)(u64, u64))v14)(v12, l2);
                         u64 y1 = p1.y;
                     }
-                    Pair2 p2 = Fn_OwnedBufferRecordArray_D2Ev((u8*)l4 - 0x18);
+                    Pair2 p2 = Fn_OwnedBufferRecordArray_D2Ev((u8*)((u64)l4) - 0x18);
                     u64 y2 = p2.y;
-                    u64 t5 = (u64)(l3 - 0x28ull);
-                    if (l3 != 0x28ull) {
-                        u64 nl2 = y2;
-                        u64 nl3 = t5;
-                        u64 nl4 = (u64)((u64)l4 + 0x28);
-                        l2 = nl2;
-                        l3 = nl3;
-                        l4 = nl4;
-                        continue;
-                    } else {
-                        break;
-                    }
+                    u64 nl2 = y2;
+                    l2 = nl2;
                 }
                 u64 v15 = self->mUnk08;
                 m12 = v15;

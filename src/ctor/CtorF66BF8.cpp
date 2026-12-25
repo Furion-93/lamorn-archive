@@ -718,17 +718,7 @@ u64 Fn_7100F66BF8(ObjF66BF8* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         Fn_memcpy((loc10 + 0x4), v134, 0x30);
         At<u64>(loc10, 0x240) = 0x0;
         At<void*>(loc10, 0x248) = G_7101825338;
-        for (;;) {
-            u32 t84 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t85 = (u32)(t84 + 0x1u);
-            u32 t86 = t84;
-            u32 t87 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t86, t85, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t87 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v135 = self->mUnk10;
         u64 v136 = (u64)(s32)At<u32>((void*)v135, 0x30);
         if (!((u32)v136 == 0)) {

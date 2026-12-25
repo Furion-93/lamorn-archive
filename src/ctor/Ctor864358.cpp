@@ -349,7 +349,8 @@ void Init864358(Obj864358* self, u8* a1) {
                     u64 r12 = Fn_7100864B10(v79, (u64)v80);
                     u64 t48 = (u64)((u8*)r12) + 0x23690ull;
                     u64 v81 = At<u64>((void*)t48, 0x0);
-                    u64 t49 = (u64)(v81 + (u64)(s64)(s32)(u32)v78 * (u64)(s64)(s32)0x38u);
+                    u64 prod1 = (u64)(s64)(s32)(u32)v78 * (u64)(s64)(s32)0x38u;
+                    u64 t49 = (u64)(v81 + prod1);
                     Floats3f r13 = Fn_FrameRef83DE30_ToWorld(v57, t49);
                     u32 v82 = (u32)self->mUnkA4;
                     self->mUnk98 = r13.f0;

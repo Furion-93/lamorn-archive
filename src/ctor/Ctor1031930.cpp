@@ -60,8 +60,8 @@ Floats3f Fn_7101031930(Obj1031930* self, u64 a1, u64 a2) {
         f32 t6 = r0.f0 - v1;
         f32 t7 = r0.f1 - v3;
         f32 t8 = r0.f2 - v5;
-        f32 t9 = v2 * t7;
-        f32 t10 = __builtin_elementwise_fma(t6, v0, t9);
+        [[gnu::nodebug]] f32 t9 = v2 * t7;
+        [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(t6, v0, t9);
         f32 t11 = __builtin_elementwise_fma(t8, v4, t10);
         f32 t12 = t11 / t2;
         f32 t13 = v0 * t12;
@@ -105,8 +105,8 @@ Floats3f Fn_7101031930(Obj1031930* self, u64 a1, u64 a2) {
             f32 t20 = r3.f0 - v6;
             f32 t21 = r3.f1 - v7;
             f32 t22 = r3.f2 - v8;
-            f32 t23 = v2 * t21;
-            f32 t24 = __builtin_elementwise_fma(t20, v0, t23);
+            [[gnu::nodebug]] f32 t23 = v2 * t21;
+            [[gnu::nodebug]] f32 t24 = __builtin_elementwise_fma(t20, v0, t23);
             f32 t25 = __builtin_elementwise_fma(t22, v4, t24);
             f32 t26 = t25 / t2;
             f32 t27 = v0 * t26;

@@ -56,8 +56,9 @@ u64 InitBA833C(ObjBA833C* self) {
         m8 = (u64)(u64)self;
     }
     u32 v6 = self->mUnk38;
-    u32 t1 = (u32)(u32)(((m18 >> 8) & 0x00FF00FF) | ((m18 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m18 : t1);
+    u32 t2 = (u32)(m18);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m18 >> 8) & 0x00FF00FF) | ((m18 & 0x00FF00FF) << 8))));  // cold
     u32 t3 = (u32)(t2 << 2);
     u32 t4 = (u32)(t3 + 0xFu);
     u64 t5 = (u64)((u64)t4 & 0x7FFF0ull);
@@ -95,8 +96,9 @@ u64 InitBA833C(ObjBA833C* self) {
                 m26 = l3;
                 m23 = l0;
             }
-            u32 t7 = (u32)__builtin_bswap32(m27);
-            u32 t8 = (u32)(((u32)m26 != 0x0u) ? m27 : t7);
+            u32 t8 = (u32)(m27);
+            if (!(((u32)m26 != 0x0u)))  // cold
+                t8 = (u32)((u32)((u32)__builtin_bswap32(m27)));  // cold
             u64 t9 = (u64)(l2 - 0x1ull);
             At<u32>((void*)l1, 0x0) = t8;
             if (l2 != 0x1ull) {
@@ -198,8 +200,9 @@ u64 InitBA833C(ObjBA833C* self) {
         m79 = r2;
     }
     u32 v22 = self->mUnk38;
-    u32 t22 = (u32)(u32)(((m83 >> 8) & 0x00FF00FF) | ((m83 & 0x00FF00FF) << 8));
-    u32 t23 = (u32)((v22 != 0x0u) ? m83 : t22);
+    u32 t23 = (u32)(m83);
+    if (!((v22 != 0x0u)))  // cold
+        t23 = (u32)((u32)((u32)(u32)(((m83 >> 8) & 0x00FF00FF) | ((m83 & 0x00FF00FF) << 8))));  // cold
     At<u16>((void*)r2, 0x2) = (u16)t23;
     u32 v23 = (u32)At<u16>((void*)r2, 0x0);
     if (!(v23 == 0)) {

@@ -77,8 +77,8 @@ u64 InitC512A8(ObjC512A8* self, u8* a1) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m5;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m4);
-                m5 = t4;
+                u32 t4 = (u32)((u32)(m4) >> 24 | ((u32)(m4) >> 8 & 0xFF00) | ((u32)(m4) << 8 & 0xFF0000) | (u32)(m4) << 24);  // cold
+                m5 = t4;  // cold
             } else {
                 m5 = m4;
             }
@@ -146,8 +146,8 @@ u64 InitC512A8(ObjC512A8* self, u8* a1) {
                     }
                     u32 m14;
                     if (m12 == 0) {
-                        u32 t9 = (u32)__builtin_bswap32(m13);
-                        m14 = t9;
+                        u32 t9 = (u32)((u32)(m13) >> 24 | ((u32)(m13) >> 8 & 0xFF00) | ((u32)(m13) << 8 & 0xFF0000) | (u32)(m13) << 24);  // cold
+                        m14 = t9;  // cold
                     } else {
                         m14 = m13;
                     }

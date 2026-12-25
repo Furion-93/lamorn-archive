@@ -84,9 +84,10 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
                         m11 = m4;
                     }
                     u32 v12 = At<u32>(a1, 0x38);
-                    u32 t4 = (u32)__builtin_bswap32(m13);
                     At<u32>(locC, 0x0) = 0x0;
-                    u32 t5 = (u32)((v12 != 0x0u) ? m13 : t4);
+                    u32 t5 = (u32)(m13);
+                    if (!((v12 != 0x0u)))  // cold
+                        t5 = (u32)((u32)((u32)__builtin_bswap32(m13)));  // cold
                     f32 t6 = (f32)(u32)t5;
                     At<f32>(self, 0x4) = t6;
                     u32 v13 = (u32)At<u8>(a1, 0x29);
@@ -111,8 +112,8 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
                     u32 v19 = At<u32>(a1, 0x38);
                     u32 m21;
                     if (v19 == 0) {
-                        u32 t8 = (u32)__builtin_bswap32(m20);
-                        m21 = t8;
+                        u32 t8 = (u32)((u32)(m20) >> 24 | ((u32)(m20) >> 8 & 0xFF00) | ((u32)(m20) << 8 & 0xFF0000) | (u32)(m20) << 24);  // cold
+                        m21 = t8;  // cold
                     } else {
                         m21 = m20;
                     }
@@ -144,9 +145,10 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
                         m26 = m4;
                     }
                     u32 v26 = At<u32>(a1, 0x38);
-                    u32 t10 = (u32)__builtin_bswap32(m28);
                     At<u32>(locC, 0x0) = 0x0;
-                    u32 t11 = (u32)((v26 != 0x0u) ? m28 : t10);
+                    u32 t11 = (u32)(m28);
+                    if (!((v26 != 0x0u)))  // cold
+                        t11 = (u32)((u32)((u32)__builtin_bswap32(m28)));  // cold
                     f32 t12 = (f32)(u32)t11;
                     At<f32>(self, 0x4) = t12;
                     u32 v27 = (u32)At<u8>(a1, 0x29);
@@ -171,8 +173,8 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
                     u32 v33 = At<u32>(a1, 0x38);
                     u32 m36;
                     if (v33 == 0) {
-                        u32 t14 = (u32)__builtin_bswap32(m35);
-                        m36 = t14;
+                        u32 t14 = (u32)((u32)(m35) >> 24 | ((u32)(m35) >> 8 & 0xFF00) | ((u32)(m35) << 8 & 0xFF0000) | (u32)(m35) << 24);  // cold
+                        m36 = t14;  // cold
                     } else {
                         m36 = m35;
                     }

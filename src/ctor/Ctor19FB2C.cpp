@@ -75,7 +75,7 @@ Pair2 Fn_710019FB2C(Obj19FB2C* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u64
     f32 t4 = v0 - v11;
     f32 v14 = At<f32>(a1, 0x23600);
     f32 v15 = At<f32>(a1, 0x23604);
-    f32 t5 = t2 * v15;
+    [[gnu::nodebug]] f32 t5 = t2 * v15;
     f32 t6 = __builtin_elementwise_fma(v8, t1, t5);
     f32 t7 = t2 * v5;
     f32 t8 = t2 * v14;

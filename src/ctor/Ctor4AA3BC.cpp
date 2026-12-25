@@ -146,10 +146,11 @@ u32 Get4AA3BC(Obj4AA3BC* self, u64 a1) {
                                 for (;;) {
                                     u64 t14 = (u64)(l3 >> 1);
                                     u64 t15 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-                                    u64 t16 = (u64)(l3 + t15);
                                     u64 t17 = (u64)(l2 + (t14 << 2));
                                     u32 v18 = At<u32>((void*)t17, 0x0);
-                                    u64 t18 = (u64)((v18 < v16) ? t16 : t14);
+                                    u64 t18 = (u64)(t14);
+                                    if ((v18 < v16))  // cold
+                                        t18 = (u64)((u64)((u64)(l3 + t15)));  // cold
                                     u64 t19 = (u64)((v18 < v16) ? (u64)(u64)((u8*)t17 + 0x4) : l2);
                                     if ((s64)t18 > (s64)0x0ull) {
                                         u64 nl2 = t19;

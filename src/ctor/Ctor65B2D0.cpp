@@ -63,8 +63,9 @@ u64 Fn_710065B2D0(Obj65B2D0* self, u8* a1, u8* a2) {
                         u64 l2 = l0;
                         u64 l3 = v7;
                         for (;;) {
-                            u64 v8 = At<u64>(frame, 0x8);
-                            u64 t3 = (u64)((l3 != 0x0ull) ? (u64)(u64)((u8*)l3 + 0x40) : v8);
+                            u64 t3 = (u64)((u64)(u64)((u8*)l3 + 0x40));
+                            if (!((l3 != 0x0ull)))  // cold
+                                t3 = (u64)((u64)(At<u64>(frame, 0x8)));  // cold
                             u64 v9 = At<u64>((void*)t3, 0x0);
                             u32 m4;
                             u64 m3;

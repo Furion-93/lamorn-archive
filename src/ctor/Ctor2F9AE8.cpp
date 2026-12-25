@@ -205,17 +205,7 @@ u64 Init2F9AE8(Obj2F9AE8* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 if (v13 == v14) {
                     At<u64>(loc10, 0x0) = 0x0;
                     At<u64>(loc10, 0x8) = v11;
-                    for (;;) {
-                        u32 t11 = __atomic_load_n((u32*)((u8*)v11 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t12 = (u32)(t11 + 0x1u);
-                        u32 t13 = t11;
-                        u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v11 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t14 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v11 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     Pair2 p1 = Fn_FireConnection(self, a1, l22, (loc10 + 0x0), l21);
                     u64 r1 = p1.x;
                     u64 y1 = p1.y;

@@ -59,8 +59,9 @@ u64 Get3ECC40(Obj3ECC40* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5) {
             u32 v6 = At<u32>(a1, 0x0);
             u64 t1 = (u64)(v5 + (u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x90u);
             u32 v7 = At<u32>((void*)t0, 0x30);
-            u64 t2 = (u64)(t1 + 0x48ull);
-            u64 t3 = (u64)((v7 != v6) ? t0 : t2);
+            u64 t3 = (u64)(t0);
+            if (!((v7 != v6)))  // cold
+                t3 = (u64)((u64)((u64)(t1 + 0x48ull)));  // cold
             u64 v8 = self->mUnk5F8;
             u64 v9 = At<u64>((void*)v8, 0x2C8);
             u64 m75;

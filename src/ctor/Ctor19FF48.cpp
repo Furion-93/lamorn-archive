@@ -110,8 +110,9 @@ u32 Fn_710019FF48(Obj19FF48* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                 f32 v15 = At<f32>((void*)l0, 0x1C);
                 f32 v16 = At<f32>((void*)l0, 0x24);
                 u32 t6 = (u32)((v0 > v15) ? 1 : 0);
-                u32 t7 = (u32)(t6 | 0x2u);
-                u32 t8 = (u32)((!(v9 > v16)) ? t6 : t7);
+                u32 t8 = (u32)(t6);
+                if (!((!(v9 > v16))))  // cold
+                    t8 = (u32)((u32)((u32)(t6 | 0x2u)));  // cold
                 m9 = t8;
                 goto tail4;
             }
@@ -182,9 +183,9 @@ u32 Fn_710019FF48(Obj19FF48* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                                             f32 t19 = v29 - v28;
                                             f32 v30 = At<f32>((void*)v20, 0x4C);
                                             f32 v31 = At<f32>((void*)v20, 0x50);
-                                            f32 t20 = t17 * v31;
+                                            [[gnu::nodebug]] f32 t20 = t17 * v31;
                                             f32 v32 = At<f32>((void*)v20, 0x54);
-                                            f32 t21 = __builtin_elementwise_fma(t18, v30, t20);
+                                            [[gnu::nodebug]] f32 t21 = __builtin_elementwise_fma(t18, v30, t20);
                                             f32 t22 = __builtin_elementwise_fma(t19, v32, t21);
                                             if (t22 < 30.0f) {
                                                 goto tail6;

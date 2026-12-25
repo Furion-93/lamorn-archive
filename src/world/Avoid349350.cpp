@@ -118,5 +118,6 @@ Floats3f Avoid349350(Self349350* self, EntityWorld* world, EntityBase* other, co
         t = 1.0f;
     f32 w = 1.0f - t;
     f32 inv = 1.0f / len;
-    return {vx * inv * w, 0.0f, vz * inv * w};
+    f32 prod1 = vz * inv;
+    return {vx * inv * w, 0.0f, prod1 * w};
 }

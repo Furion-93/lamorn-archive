@@ -113,11 +113,11 @@ u64 Fn_7100B3740C(ObjB3740C* self, u64 a1) {
                         u64 v20 = At<u64>(frame, 0x10);
                         u64 v21 = At<u64>(frame, 0x18);
                         v4f t9 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v17), vcreate_u64(v18))), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v20), vcreate_u64(v21))), 0);
-                        v4f t10 = vcombine_f32(vget_low_f32(vrecpeq_f32(t9)), vdup_n_f32(0));
-                        v4f t11 = vcombine_f32(vget_low_f32(vrecpsq_f32(t10, t9)), vdup_n_f32(0));
-                        v4f t12 = vcombine_f32(vget_low_f32(vmulq_f32(t10, t11)), vdup_n_f32(0));
-                        v4f t13 = vcombine_f32(vget_low_f32(vrecpsq_f32(t12, t9)), vdup_n_f32(0));
-                        v4f t14 = vcombine_f32(vget_low_f32(vmulq_f32(t12, t13)), vdup_n_f32(0));
+                        v4f t10 = vcombine_f32(vrecpe_f32(vget_low_f32(t9)), vdup_n_f32(0));
+                        v4f t11 = vcombine_f32(vrecps_f32(vget_low_f32(t10), vget_low_f32(t9)), vdup_n_f32(0));
+                        v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t10), vget_low_f32(t11)), vdup_n_f32(0));
+                        v4f t13 = vcombine_f32(vrecps_f32(vget_low_f32(t12), vget_low_f32(t9)), vdup_n_f32(0));
+                        v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t13)), vdup_n_f32(0));
                         f32 t15 = r6 * vgetq_lane_f32(t14, 0);
                         m8 = t15;
                     }
@@ -267,11 +267,11 @@ u64 Fn_7100B3740C(ObjB3740C* self, u64 a1) {
                 u64 v52 = At<u64>(frame, 0x10);
                 u64 v53 = At<u64>(frame, 0x18);
                 v4f t16 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(r21, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v52), vcreate_u64(v53))), 0);
-                v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t16)), vdup_n_f32(0));
-                v4f t18 = vcombine_f32(vget_low_f32(vrecpsq_f32(t17, t16)), vdup_n_f32(0));
-                v4f t19 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t18)), vdup_n_f32(0));
-                v4f t20 = vcombine_f32(vget_low_f32(vrecpsq_f32(t19, t16)), vdup_n_f32(0));
-                v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t19, t20)), vdup_n_f32(0));
+                v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t16)), vdup_n_f32(0));
+                v4f t18 = vcombine_f32(vrecps_f32(vget_low_f32(t17), vget_low_f32(t16)), vdup_n_f32(0));
+                v4f t19 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t18)), vdup_n_f32(0));
+                v4f t20 = vcombine_f32(vrecps_f32(vget_low_f32(t19), vget_low_f32(t16)), vdup_n_f32(0));
+                v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t20)), vdup_n_f32(0));
                 f32 t22 = r19.f0 * vgetq_lane_f32(t21, 0);
                 f32 t23 = r19.f1 * vgetq_lane_f32(t21, 0);
                 f32 t24 = r19.f2 * vgetq_lane_f32(t21, 0);

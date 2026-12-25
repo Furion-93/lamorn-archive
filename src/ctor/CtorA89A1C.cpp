@@ -37,9 +37,9 @@ void Fn_7100A89A1C(ObjA89A1C* self, u8* a1) {
         m15 = v1;
     } else {
         u64 t0 = (u64)(v2 << 2);
-        u64 l0 = v1;
-        u64 l1 = t0;
-        for (;;) {
+        u32* l0 = (u32*)(v1);
+        u32* e0 = l0 + v2;
+        for (; l0 != e0; ++l0) {
             u32 v3 = At<u32>((void*)l0, 0x0);
             u64 m6;
             if ((u32)(v3 + 0x1u) == 0) {
@@ -75,16 +75,6 @@ void Fn_7100A89A1C(ObjA89A1C* self, u8* a1) {
             if (!(r1 == 0)) {
                 Fn_71002E1558(r1, a1);
                 Fn_71006BAB18((u8*)a1 + 0x38, r1, 0x0);
-            }
-            u64 t5 = (u64)(l1 - 0x4ull);
-            if (l1 != 0x4ull) {
-                u64 nl0 = (u64)((u64)l0 + 0x4);
-                u64 nl1 = t5;
-                l0 = nl0;
-                l1 = nl1;
-                continue;
-            } else {
-                break;
             }
         }
         u64 v7 = At<u64>(frame, 0x8);

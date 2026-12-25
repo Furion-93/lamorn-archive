@@ -25,17 +25,7 @@ u32 Init260DD0(Obj260DD0* self, u64 a1, u8* a2, u8* a3) {
         u64 v0 = At<u64>((void*)t0, 0x0);
         u64 v1 = At<u64>((void*)v0, 0x0);
         u64 v2 = At<u64>((void*)v0, 0x8);
-        for (;;) {
-            u32 t1 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t2 = (u32)(t1 + 0x1u);
-            u32 t3 = t1;
-            u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t4 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u32 m13;
         if (v1 == 0) {
             m13 = 0x0;

@@ -895,17 +895,7 @@ void Init20CDB8(Obj20CDB8* self, u8* a1, f32 f0) {
     u64 v123 = At<u64>((void*)v122, 0x820);
     At<u64>(locC, 0x6C) = v123;
     if (v123 != 0) {
-     for (;;) {
-      u32 t106 = __atomic_load_n((u32*)((u8*)v123 + 0x30), __ATOMIC_ACQUIRE);
-      u32 t107 = (u32)(t106 + 0x1u);
-      u32 t108 = t106;
-      u32 t109 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v123 + 0x30), &t108, t107, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-      if (t109 != 0) {
-       continue;
-      } else {
-       break;
-      }
-     }
+     __atomic_add_fetch((u32*)((u8*)v123 + 0x30), 0x1u, __ATOMIC_ACQ_REL);
     }
     u64 v124 = At<u64>((void*)t104, 0x20);
     u64 v125 = self->mUnk20;
@@ -959,17 +949,7 @@ void Init20CDB8(Obj20CDB8* self, u8* a1, f32 f0) {
     u64 v135 = At<u64>((void*)v134, 0x820);
     At<u64>(locC, 0x6C) = v135;
     if (v135 != 0) {
-     for (;;) {
-      u32 t118 = __atomic_load_n((u32*)((u8*)v135 + 0x30), __ATOMIC_ACQUIRE);
-      u32 t119 = (u32)(t118 + 0x1u);
-      u32 t120 = t118;
-      u32 t121 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v135 + 0x30), &t120, t119, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-      if (t121 != 0) {
-       continue;
-      } else {
-       break;
-      }
-     }
+     __atomic_add_fetch((u32*)((u8*)v135 + 0x30), 0x1u, __ATOMIC_ACQ_REL);
     }
     u64 v136 = At<u64>((void*)t116, 0x20);
     u64 v137 = self->mUnk20;

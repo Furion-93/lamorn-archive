@@ -47,6 +47,10 @@ Read this before changing anything under port/.
   apart, in the frame it ends in. New slow paths get a HitchTimer; none may be open at HitchEndFrame.
   Read-backs: "texture" (whole, GlCpuReads), "region" (CopyTextureToBuffer), "storage" (global memory a draw wrote,
   WriteBackGmem); "wait before read-back" is the GPU's part of all three. One line per texture read back names it.
+  Work beside the drawing thread (CopyThreads.h/.cpp, up to 3 threads, MP4_COPYTHREADS=<n>, 0 off): with Vulkan copies from 8 KiB on
+  into the ring (vertices, indices), made by vkQueueSubmit2; with both renderers CheckHome's comparison. Code of the drawing
+  thread that writes the game's memory for a command calls copies::Finish(range) first, as FinishReads; EndSubmit, fences and
+  reports wait for all. Sol Valley, desert: 18.6 -> 13.5 ms of the thread's CPU time per image (replay, 4 cores, no rasterizing).
   Read-backs behind the GPU (ReadBack.h/.cpp, MP4_GL_READ_THREAD=0 off): CopyTextureToBuffer and ReportCounter used to wait
   for the GPU on the spot, ResetCounter too (for a result it dropped). Now they write into a persistently mapped buffer
   (pixel pack / GL_QUERY_BUFFER), one fence per submit, and a thread with a third context stores the results in the
@@ -73,11 +77,16 @@ Read this before changing anything under port/.
   Vulkan: a query result or converted pixels come into the read-back ring by the CPU once the batch is done
   (BufferObject::hostWrites, by range). A copy out of the ring waits for the GPU only if it touches such a range; one flag
   for the whole ring made nearly every particle draw wait for the whole GPU (17 to 47 times per image in Volt Forge).
-  CopyTexture: a copy onto memory with a second mirror of the same picture (another format) fills both on the GPU. A depth target
+  A texture made again (nvnTextureInitialize; the game does it with its render targets in every frame) changes no memory: WroteTexture keeps a mirror
+  the GPU drew into if desc and memory (SampleHash) are the same and no other mirror was drawn there later. The log's "gl: uploaded again" names what is not kept.
+  CopyTexture: a copy onto memory with a second mirror of the same picture (another format) fills both on the GPU. A partial
+  copy stays on the GPU too when the target shares its memory, unless the newest picture there has another size (lava under the bike). A depth target
   counts as written only by draws that write depth or stencil (TargetsWritten). What still
-  goes through memory is logged once per kind: "gl: through memory (<why>): ..." (LogThroughMemory).
+  goes through memory is logged once per kind, not per region: "gl: through memory (<why>): ..." (LogThroughMemory), with everything
+  that lies over the memory of both sides, written last first.
   Video memory (NVX_gpu_memory_info, Vulkan's budget): below 1/8 free (512 MiB to 2 GiB, MP4_GL_KEEP_MB) textures unused for
   600 images are given back and none is loaded ahead (FreeIdleTextures). MP4_GPUMEM_MAX=<MiB> plays a small card (Vulkan).
+  Mem::Upload (stream ring, staging) lies in the PC's memory, MP4_VK_UPLOAD=video puts it into the card's: slow to write while the card saves power.
   hitch summary: "large buffers kept on the GPU".
   Not covered: other transform feedback, whole textures. Captures and traces wait as before; an embedder's context (UseCurrentContext) too,
   unless gl::SetReadBackContext. How the game asks: a read-back keeps its command buffer's number (+0x348, DC5328) and is
@@ -737,6 +746,31 @@ Read this before changing anything under port/.
 - "Skip Cutscenes" (launcher/SkipScenes.cpp): four game functions read a scene's marks (camera + 1772 always, + 1773 once seen);
   missing one of them leaves the 2 s count of the 173 "never" scenes at 0 and the button dead. MP4X_SCENES=1 logs marks and skips.
   A wrapped function whose src/ signature hides a float (WorldUpdateTaskA: the time step in xmm0) has to pass it on.
+- "Vi-O-La Radio" (launcher/BikeRadio.cpp): the game's own radio, all in the room universeRoom (4cc32d0a). Bool switches (05dd288e, value at +0x38) hold what is
+  unlocked: E9823 the radio (option 9a054dc9, set by an amiibo), E9850 the item 0x6F454085 (sv_1040 gives it), E9831-9833 (amiibo), E9845/9846 (game
+  finished); E9847/9848 are two places with sound but without a title ("<ERROR>") that nothing unlocks, left out. The port sets them in memory, never the save's options. They are checked four times a second: the option component E9824 sends its values
+  again whenever Samus gets on the bike.
+- "Radio Messages" (launcher/Radio.cpp): a talk is an asset DLOG (lines with speaker, sounds and text key); Fn_7100769BDC starts its next line: the
+  sound goes to the speaker's voices (components 0x229CEAE; Init5E4B60 only loads it, Init525498 starts it), the text to the screen (Fn_710074DB30).
+  A voice for the radio stands alone and has property 0x1B34551D set (names "Comms_..."), a person's stands with the person. Off, the messages of a line with
+  such a voice are dropped in the queue (Fn_7100241B50), off or "text only" its sound gets volume 0 (Fn_710034AC44, command 2 of the audio thread; "SetSlotMuted" only keeps a voice from being
+  dropped). Lines keep their time. A line whose speaker has no voice in the loaded rooms is only text and stays.
+  The guided map after the first tower's talk in Volt Forge (room UI_PauseMenu, the only talk outside a DLOG) stays as well: it ends in a question.
+- Messages (port/Message.h): the HUD room has a display for short notes ("MEMO", component 0x78ADD45F without a channel = channel 0; the game's own texts there are called
+  *_Memo). launcher/Memo.cpp sends a HudMessage with key Port_Memo0..3, PcMenu.cpp gives the text (GameText: yellow = the marks \1 \2 around what matters, later
+  lines 85 %). What is sent while the display is not seen is lost, so Hud.cpp reports each image that draws the energy bar in the pass of the displays; it must have been
+  there for 1.5 s, and what no world took after 1.5 s and three images more (or HUD Opacity 0, menus, cutscenes) Messages.cpp draws in the same look (Make).
+- "Radio Log" (Radio.cpp, Radio.h; page RadioLog in Pages.cpp, only in the pause menu): keeps text keys, not texts (channel 7: name, 5: line). The rows
+  have keys of our own (Port_Log0...); PcMenu.cpp looks up the message's key in their place (Fn_710018BDA8 takes the key as a C string).
+- Quick menu (src/pcmenu/Quick.cpp, port/Quick.h): Hid.cpp hands it player 1's pad before the menus' filter; Messages.cpp draws it (MakePanel).
+- Profiles (src/pcmenu/Profiles.cpp): values, not positions, are in the file; a setting that is not in it stays. The rows of the page are actions, their window
+  is message::Choose, a typed name uses Input.cpp's capture like the seed.
+- Photo mode (launcher/Photo.cpp): Fn_7100BB4900 runs a world's step (world + 8: 1 level, 2 displays, 3 menus). In its place only Fn_7100024228 runs for the
+  level (the camera and what it sees); right after its Fn_7100146E60 set the camera, the wrapper moves
+  that object's matrix until the next step and has the view and its planes worked out again (its virtual function + 0x10) (columns right, up, back, place; y is up). Nothing else in the game reads the devices then, so the
+  wrapper does it itself. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
+  around the game's camera, in first person only. MP4X_PHOTO=1 logs these boxes.
+- "Subtitle Size" (Hud.cpp): everything low in the middle belongs to the subtitle while a text was drawn there in the last 0.2 s.
 - Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
   passes a copy of the message with another item's key. Expansions need randomizer_places.txt: pickups (Fn_71006F4600 with its calls of
   GameVariableTable::SetMaximum and AddToVariable) and tanks (Fn_7100370E78). A component's GUID is at *(component + 0x10) + 0x10 (the key
@@ -762,14 +796,31 @@ Read this before changing anything under port/.
   The round of each save slot is a tail of save.bin (struct Tail): added after _Z10Init92C2A0 has written the buffer, read before
   Fn_710071E520. Not behind a slot: the reader (Fn_710071E88C) parses slot after slot from one stream and writes each anew. Set by saving
   (_Z10Init8F7564), copying (Fn_7100EC8F90) and deleting (Fn_7100EC8F4C), compared when a slot is loaded (Fn_7100978FEC).
-- Free Roam (settings::FreeGame, MP4_FREEGAME; the entry is made by AddMainEntries in Build.cpp, its text by ChangeText from kFreeGameText): two halves.
+- Free Roam (settings::FreeGame, MP4_FREEGAME; page "Game Mode"; freegame::On() is the value at the start, settings::AtStart): two halves.
   src/pcmenu/FreeGame.cpp gives Overlay.cpp the numbers of FreeGame.inc (package, offset, from, to), all of a package or none; six places are changed twice, in
   the order of the file. They are the switches open_ice_chip and open_early_mech of mp4-recomp (runtime/): change both together. The table of the patch
   package has a copy of every load condition and the loader decides with that one. Never together with Looks: it can move that table.
   launcher/FreeGame.cpp is the running side, twice a second at the start of a world's update, and does nothing unless freegame::Active(): GUIDs of rooms and
-  story variables, a change of rooms as a door asks for it (Fn_71009B9730, 0x70 bytes). Journeys go through the room between a zone and Sol Valley; the doors
-  of the Chrono Tower and the Great Mines do not fade in from another zone, so these go by way of the Volt Forge's. The page "Travel" is the last category and only in
-  the pause menu (Pages(title)); a row only asks, the journey starts when the menu is closed.
+  story variables, a change of rooms as a door asks for it (Fn_71009B9730, 0x70 bytes). A journey goes to the place in Sol Valley in
+  front of a zone (door 0x5A00517C); from another zone only the one of Fury Green fades in (tried with Flare Pool, Tower, Mines: the picture stays away), so it is always the first stop. The page "Travel" (goals) is the last category and only in
+  the pause menu (Pages(title)). A journey is chosen on the world map: fn_7101328E8C is a frame of the map's component (hash 4a284a1d), OnMap runs after it. +0x6FA4 is 1 for the
+  world map, +0x6FF4 the cursor's place, +0x268/+0x270 the marks the cursor can be on (0x90 bytes: map, kind, sphere at +8, GUID at +0x78, on at +0x8C; kind 13 is a zone with its GUID).
+  The button "Fast travel" stands in a second line above the map's line of buttons, a copy of it (Build.cpp): that text,
+  Menu_MapControls, has four places, each a CEnumSelectorComponent with a list of text keys; a fifth button in it would be cut off at the edges. ShowButton chooses from
+  the copy's list: nothing, normal, grey. Picture 0x89 is the right stick pressed. Filter keeps that press from the game (OfferPress, TakePress), Choose asks, CloseMap presses "-", and the journey starts when the menu is closed.
+  Its conditions: Boost Ball and Psychic Lasso, and a record of the zone's own room. The Chrono Tower is left out until the story leads there for the finale.
+  Shot ammo: only the Fire Chip's scene gives it, and that SETS the maximum to 30. FirstAmmo gives it once with the first shot (bit 30 of kHunts), and
+  mp4x_first_ammo, asked by the Randomizer's wrapper of SetMaximum, takes the scene's place, so expansions are neither lost nor doubled.
+  The choice of the shot is a window (port/Message.h Choose / Answer): Messages.cpp draws it (MakeChoice: the look of
+  the options page, measured at 993 lines; the game has no list to choose from outside its menus), Input.cpp Filter feeds it and keeps the input from the game. Not over a cutscene (mp4x_scene_runs).
+  What she gets is told by the game's own window (launcher/FreeGame.cpp, News). Every find in the rooms does two things, and so do we: a relay's state B4A0C8C1
+  (music down, melody, wake the component that undoes it when the window closes) and Fn_710074DB30, a HudMessage with a text key on channel 16 (abilities) or
+  17 (expansions, chips, keys); the dialog queues them. RelayOfFinds looks for such a relay among the loaded rooms, awake and with one of the three melodies;
+  the Base Camp has three. Without one the window comes silently. Texts: Pages.cpp FoundTexts makes Port_Found* out of the game's Acquire_* in the MSBT
+  c9004d85 (read once at start), with a page of ours behind it.
+  The Flare Pool with the Vi-O-La's ice suit before the first visit (FlareWithSuit): its rooms take the suit for "the zone is long done". The scrapyard's late
+  version never shows the Fire Chip on the first visit, so we send the relay that does; the raised pieces of the lava lake's bridge load by a story variable of
+  ours (5d316ce3..., set once the bridge's scene is over) instead of by the suit (FreeGame.inc).
   Sol Valley: the encounter director (Init1266C0) names encounters by their place in its list; what falls is counted where its health is set
   (HealthHolder::SetHealth; creatures have no CHealthComponent) and paid some seconds after the last one, not at the end: a rider who got
   stuck keeps the director's slot open. The radio (Fn_71003F5DC0) answers 2, "not now", for a hint that was said before; nobody waits for it.
@@ -984,6 +1035,15 @@ Read this before changing anything under port/.
   - Parts (VK_EXT_graphics_pipeline_library, VkState.h): the vertex and pixel shaders of a program are compiled as soon as it is
     linked, a draw only adds formats and blending (FromParts); a thread makes the whole pipeline afterwards, the next draw takes that.
     Only vertex and pixel shaders. Off on software renderers (memory) but with MP4_VKLIBRARY=1 (tests); MP4_VKNOLIBRARY=1: off.
+  - Look ahead (AnnouncePrograms in NvnCommands.cpp, gl::Announce): before a submit runs, a scan of its commands looks for programs
+    never seen; only if there are some, Execute runs once more on a copy of the state (LookAhead) and lists each new program with the
+    variant, integer textures and raster state its draws will ask for. All go to the threads at once, those whose draws cannot be
+    left out first. A state that decides about the variant or FrontKey has to be in LookAhead::Takes. MP4_VKANNOUNCE=0: off.
+    With MP4_HITCHLOG and details the log has `a submit has N new programs` and `drawing waited N ms for ...`, with what was missing, how
+    long ago it was hurried (-1: never) and the open work of the threads (now + links + later).
+  - MP4_VKSLOWCOMPILE=<ms>: each shader takes that much longer to compile (with MP4_VKLIBRARY=1): a driver without its cache, on
+    lavapipe. There 30 ms, 12 threads, entering a world: 27 waits, 1196 ms, the longest 134 ms before; 11, 327 ms, 61 ms with the look ahead.
+    The pipeline time on lavapipe itself says little: vkCreateGraphicsPipelines waits there for the picture before.
   - Exact(): the SPIR-V gets NoContraction and an invariant position (the game draws colors on EQUAL depth of another program; a
     driver that fuses products in one of them leaves holes) and keeps NaN and infinity. OpenGL on NVIDIA behaves so by itself.
   - New images are filled with zeros before the first use that does not write all of them (Wipe): a new VkImage holds leftover

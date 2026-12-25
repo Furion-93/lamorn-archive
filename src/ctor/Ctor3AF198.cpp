@@ -108,7 +108,9 @@ u32 Fn_71003AF198(Obj3AF198* self, u8* a1) {
         if ((u32)l5 == 0) {
             return 0x0;
         } else {
-            u64 t5 = (u64)((l3 != 0x0ull) ? (u64)((u64)l3 + 0x40) : l4);
+            u64 t5 = (u64)((u64)((u64)l3 + 0x40));
+            if (!((l3 != 0x0ull)))  // cold
+                t5 = (u64)(l4);  // cold
             u64 v9 = At<u64>((void*)t5, 0x0);
             u64 m12;
             u64 m16;

@@ -93,8 +93,8 @@ void Init1296610(Obj1296610* self, u8* a1, f32 f0) {
                                 } else {
                                     v4f t5 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));  // cold
                                     v4f t6 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v16, vdupq_n_f32(0), 0), 0), t5, 0);  // cold
-                                    v4f t7 = vcombine_f32(vget_low_f32(vrecpeq_f32(t6)), vdup_n_f32(0));  // cold
-                                    f32 t8 = r7 * vgetq_lane_f32(t7, 0);  // cold
+                                    v4f t7 = vcombine_f32(vrecpe_f32(vget_low_f32(t6)), vdup_n_f32(0));  // cold
+                                    [[gnu::nodebug]] f32 t8 = r7 * vgetq_lane_f32(t7, 0);  // cold
                                     f32 t9 = t8 * f0;  // cold
                                     m0 = t9;  // cold
                                 }

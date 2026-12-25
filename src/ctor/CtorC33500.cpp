@@ -76,17 +76,7 @@ void InitC33500(ObjC33500* self, u64 a1, u64 a2) {
         Floats4f r2 = Fn_memcpy((loc8 + 0x4), v3, 0x30);
         At<u64>(loc8, 0x38) = 0x0;
         At<void*>(loc8, 0x40) = G_7101825338;
-        for (;;) {
-            u32 t3 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t4 = (u32)(t3 + 0x1u);
-            u32 t5 = t3;
-            u32 t6 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t5, t4, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t6 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v5 = self->mUnk10;
         u64 v6 = (u64)(s32)At<u32>((void*)v5, 0x30);
         if (!((u32)v6 == 0)) {

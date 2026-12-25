@@ -37,7 +37,6 @@ Matrix34 TranslationMatrix(const Vec3f& t) {
 Vec3f RejectFromAxis(const Vec3f* axis, const Vec3f* v);  // 0x7100347B9C
 
 // v minus its projection on axis (axis of unit length)
-// m: the products reuse the axis registers in the original
 // 0x7100347B9C
 Vec3f RejectFromAxis(const Vec3f* axis, const Vec3f* v) {
     f32 d = v->x * axis->x + v->y * axis->y + v->z * axis->z;

@@ -78,22 +78,22 @@ u32 Fn_71000324B0(Obj324B0* self, u8* a1) {
         f32 v13 = At<f32>(a1, 0x0);
         f32 t10 = v1 - v11;
         v4f t11 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t4, vdupq_n_f32(0), 0), 0), t6, 1);
-        v4f t12 = vcombine_f32(vget_low_f32(vmulq_f32(t9, t9)), vdup_n_f32(0));
-        v4f t13 = vcombine_f32(vget_low_f32(vmulq_f32(t7, t7)), vdup_n_f32(0));
+        v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t9)), vdup_n_f32(0));
+        v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t7), vget_low_f32(t7)), vdup_n_f32(0));
         v4f t14 = vcombine_f32(vget_low_f32(vaddq_f32(t12, t13)), vdup_n_f32(0));
         v4f t15 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t5, vdupq_n_f32(0), 0), 0), t11, 2);
         v4f t16 = vcombine_f32(vpadd_f32(vget_low_f32(t14), vget_low_f32(t14)), vdup_n_f32(0));
-        v4f t17 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t16)), vdup_n_f32(0));
-        v4f t18 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t17)), vdup_n_f32(0));
-        v4f t19 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t16, t18)), vdup_n_f32(0));
-        v4f t20 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t19)), vdup_n_f32(0));
-        v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t20, t20)), vdup_n_f32(0));
-        v4f t22 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t16, t21)), vdup_n_f32(0));
-        v4f t23 = vcombine_f32(vget_low_f32(vmulq_f32(t20, t22)), vdup_n_f32(0));
+        v4f t17 = vcombine_f32(vrsqrte_f32(vget_low_f32(t16)), vdup_n_f32(0));
+        v4f t18 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t17)), vdup_n_f32(0));
+        v4f t19 = vcombine_f32(vrsqrts_f32(vget_low_f32(t16), vget_low_f32(t18)), vdup_n_f32(0));
+        v4f t20 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t19)), vdup_n_f32(0));
+        v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t20), vget_low_f32(t20)), vdup_n_f32(0));
+        v4f t22 = vcombine_f32(vrsqrts_f32(vget_low_f32(t16), vget_low_f32(t21)), vdup_n_f32(0));
+        v4f t23 = vcombine_f32(vmul_f32(vget_low_f32(t20), vget_low_f32(t22)), vdup_n_f32(0));
         v4f t24 = vmulxq_laneq_f32(t15, t23, 0);
         f32 v14 = At<f32>(a1, 0xC);
         f32 v15 = At<f32>(a1, 0x10);
-        v4f t25 = vcombine_f32(vget_low_f32(vmulq_f32(t16, t23)), vdup_n_f32(0));
+        v4f t25 = vcombine_f32(vmul_f32(vget_low_f32(t16), vget_low_f32(t23)), vdup_n_f32(0));
         f32 v16 = At<f32>(a1, 0x2C);
         f32 v17 = At<f32>(a1, 0x30);
         f32 t26 = v15 * vgetq_lane_f32(t24, 1);
@@ -142,9 +142,13 @@ u32 Fn_71000324B0(Obj324B0* self, u8* a1) {
             f32 t53 = 0.0f - t50;
             f32 t54 = vgetq_lane_f32(t25, 0) - t51;
             f32 t55 = (t53 >= 0.0f) ? 0.0f : t50;
-            f32 t56 = (t54 >= 0.0f) ? t51 : vgetq_lane_f32(t25, 0);
+            f32 t56 = t51;
+            if (!((t54 >= 0.0f)))  // cold
+                t56 = vgetq_lane_f32(t25, 0);  // cold
             f32 t57 = vgetq_lane_f32(t25, 0) - t52;
-            f32 t58 = (t57 >= 0.0f) ? t52 : vgetq_lane_f32(t25, 0);
+            f32 t58 = t52;
+            if (!((t57 >= 0.0f)))  // cold
+                t58 = vgetq_lane_f32(t25, 0);  // cold
             m11 = t55;
             m12 = t56;
             m16 = vsetq_lane_f32(t58, vdupq_n_f32(0), 0);
@@ -248,7 +252,7 @@ u32 Fn_71000324B0(Obj324B0* self, u8* a1) {
                 f32 v24 = At<f32>(a1, 0x28);
                 f32 t91 = __builtin_elementwise_fma(v22, vgetq_lane_f32(t24, 0), t90);
                 f32 t92 = t10 * v23;
-                f32 t93 = __builtin_elementwise_fma(v22, t28, t92);
+                [[gnu::nodebug]] f32 t93 = __builtin_elementwise_fma(v22, t28, t92);
                 f32 v25 = At<f32>(a1, 0x38);
                 f32 t94 = __builtin_elementwise_fma(v24, t61, t91);
                 f32 t95 = __builtin_elementwise_fma(v24, t30, t93);
@@ -290,7 +294,9 @@ u32 Fn_71000324B0(Obj324B0* self, u8* a1) {
                     f32 t115 = (t113 >= 0.0f) ? m22 : t110;
                     f32 t116 = vgetq_lane_f32(m24, 0) - t112;
                     f32 t117 = (t114 >= 0.0f) ? t111 : m23;
-                    f32 t118 = (t116 >= 0.0f) ? t112 : vgetq_lane_f32(m24, 0);
+                    f32 t118 = t112;
+                    if (!((t116 >= 0.0f)))  // cold
+                        t118 = vgetq_lane_f32(m24, 0);  // cold
                     m31 = t117;
                     m37 = vsetq_lane_f32(t118, vdupq_n_f32(0), 0);
                     m30 = t115;

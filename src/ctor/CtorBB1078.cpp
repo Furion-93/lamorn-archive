@@ -235,7 +235,7 @@ void InitBB1078(ObjBB1078* self, u8* a1, u8* a2, u8* a3) {
                             f32 v47 = At<f32>((void*)v44, 0x8);
                             f32 v48 = At<f32>((void*)v44, 0xC);
                             f32 v49 = At<f32>((void*)v44, 0x10);
-                            f32 t12 = v48 * v46;
+                            [[gnu::nodebug]] f32 t12 = v48 * v46;
                             f32 v50 = At<f32>((void*)r12, 0x8);
                             f32 t13 = __builtin_elementwise_fma(v45, v47, t12);
                             f32 t14 = __builtin_elementwise_fma(v50, v49, t13);

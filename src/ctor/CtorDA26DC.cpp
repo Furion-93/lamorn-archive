@@ -55,17 +55,7 @@ void InitDA26DC(ObjDA26DC* self, u8* a1, u8* a2, u8* a3) {
             self->mUnk10 = v6;
             u64 v7 = At<u64>(a2, 0x8);
             self->mUnk18 = v7;
-            for (;;) {
-                u32 t4 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t5 = (u32)(t4 + 0x1u);
-                u32 t6 = t4;
-                u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t7 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             m14 = m6;
         }
         m24 = self;
@@ -109,17 +99,7 @@ void InitDA26DC(ObjDA26DC* self, u8* a1, u8* a2, u8* a3) {
             At<u64>((void*)m24, 0x48) = v14;
             u64 v15 = At<u64>(a3, 0x8);
             At<u64>((void*)m24, 0x50) = v15;
-            for (;;) {
-                u32 t12 = __atomic_load_n((u32*)((u8*)v15 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t13 = (u32)(t12 + 0x1u);
-                u32 t14 = t12;
-                u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v15 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t15 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v15 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             m40 = m32;
         }
         m48 = m40;

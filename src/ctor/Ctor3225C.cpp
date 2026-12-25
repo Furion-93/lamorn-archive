@@ -86,7 +86,7 @@ u32 Fn_710003225C(Obj3225C* self, u8* a1) {
             f32 t27 = __builtin_elementwise_fma(t24, t11, t26);
             f32 t28 = -(t11 * t25);
             f32 t29 = __builtin_elementwise_fma(t23, t7, t28);
-            f32 t30 = -(t7 * t24);
+            [[gnu::nodebug]] f32 t30 = -(t7 * t24);
             f32 t31 = __builtin_elementwise_fma(t25, t9, t30);
             f32 v16 = self->mUnk44;
             f32 v17 = self->mUnk48;
@@ -94,7 +94,7 @@ u32 Fn_710003225C(Obj3225C* self, u8* a1) {
             f32 t32 = v17 - v4;
             f32 t33 = v16 - v3;
             f32 t34 = v18 - v0;
-            f32 t35 = t29 * t32;
+            [[gnu::nodebug]] f32 t35 = t29 * t32;
             f32 t36 = __builtin_elementwise_fma(t27, t33, t35);
             f32 t37 = __builtin_elementwise_fma(t31, t34, t36);
             if (t37 > 0.0f) {

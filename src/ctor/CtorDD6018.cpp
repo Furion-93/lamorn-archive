@@ -61,17 +61,7 @@ u32 Fn_7100DD6018(ObjDD6018* self, f32 f0, f32 f1, f32 f2) {
                 }
             } else {
                 u64 v7 = At<u64>((void*)l4, 0x8);
-                for (;;) {
-                    u32 t1 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t2 = (u32)(t1 + 0x1u);
-                    u32 t3 = t1;
-                    u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t4 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u32 v8 = (u32)At<u8>((void*)v3, 0x8);
                 if (!(v8 != 0)) {
                     Fn_StateOwnerDD7098_StopChild(v3);
@@ -135,17 +125,7 @@ u32 Fn_7100DD6018(ObjDD6018* self, f32 f0, f32 f1, f32 f2) {
                         u64 v22 = At<u64>((void*)v21, 0x8);
                         ((void (*)(u64))v22)(v7);
                     }
-                    for (;;) {
-                        u32 t13 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t14 = (u32)(t13 + 0x1u);
-                        u32 t15 = t13;
-                        u32 t16 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t15, t14, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t16 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 r8 = Fn_TSharedArray_I5VoiceE((u8*)self + 0x10, l4);
                     u64 v23 = self->mUnk18;
                     u32 m37;

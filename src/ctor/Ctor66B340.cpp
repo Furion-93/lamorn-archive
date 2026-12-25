@@ -260,12 +260,12 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
                         new ((loc20 + 0x24)) Result(Fn_71000316D0(v34, a2));
                         f32 v35 = At<f32>(loc20, 0x3C);
                         f32 v36 = G_71013BE870;
-                        f32 t47 = v35 * v36;
+                        [[gnu::nodebug]] f32 t47 = v35 * v36;
                         f32 t48 = v35 * t47;
                         f32 v37 = G_71013BED30;
                         u32 v38 = self->mUnk00;
                         u32 t49 = (u32)(0x3039u + v38 * 0x41C64E6Du);
-                        f32 t50 = v35 * t48;
+                        [[gnu::nodebug]] f32 t50 = v35 * t48;
                         self->mUnk00 = t49;
                         u32 t51 = (u32)(t49 & 0xFFFFFFFu);
                         f32 t52 = t50 * v37;
@@ -294,7 +294,7 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
                                 f32 t61 = __builtin_elementwise_fma(t59, 2.0f, t58);
                                 f32 v41 = At<f32>(loc20, 0x68);
                                 f32 t62 = __builtin_elementwise_fma(t60, 2.0f, t58);
-                                f32 t63 = v35 * v41;
+                                [[gnu::nodebug]] f32 t63 = v35 * v41;
                                 f32 t64 = __builtin_elementwise_fma(t63, 2.0f, t58);
                                 f32 t65 = t61 * t61;
                                 f32 t66 = __builtin_elementwise_fma(t62, t62, t65);
@@ -387,8 +387,8 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
                             f32 t89 = -(t87 * v56);
                             f32 t90 = __builtin_elementwise_fma(v55, 0.0f, t89);
                             f32 t91 = __builtin_elementwise_fma(v56, t86, t88);
-                            f32 t92 = -(t86 * v55);
-                            f32 t93 = __builtin_elementwise_fma(v54, t87, t92);
+                            [[gnu::nodebug]] f32 t92 = -(t86 * v55);
+                            [[gnu::nodebug]] f32 t93 = __builtin_elementwise_fma(v54, t87, t92);
                             At<f32>(loc20, 0xC) = t90;
                             At<f32>(loc20, 0x10) = t91;
                             At<f32>(loc20, 0x14) = t93;
@@ -420,13 +420,13 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
                                 f64 v62 = G_71013BF2E0;
                                 v4f t106 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t104, vdupq_n_f32(0), 0), 0), t105, 0);
                                 v4f t107 = vcombine_f32(vget_low_f32(vmaxq_f32(t106, vreinterpretq_f32_f64(vsetq_lane_f64(v62, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                v4f t108 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t107)), vdup_n_f32(0));
-                                v4f t109 = vcombine_f32(vget_low_f32(vmulq_f32(t108, t108)), vdup_n_f32(0));
-                                v4f t110 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t107, t109)), vdup_n_f32(0));
-                                v4f t111 = vcombine_f32(vget_low_f32(vmulq_f32(t108, t110)), vdup_n_f32(0));
-                                v4f t112 = vcombine_f32(vget_low_f32(vmulq_f32(t111, t111)), vdup_n_f32(0));
-                                v4f t113 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t107, t112)), vdup_n_f32(0));
-                                v4f t114 = vcombine_f32(vget_low_f32(vmulq_f32(t111, t113)), vdup_n_f32(0));
+                                v4f t108 = vcombine_f32(vrsqrte_f32(vget_low_f32(t107)), vdup_n_f32(0));
+                                v4f t109 = vcombine_f32(vmul_f32(vget_low_f32(t108), vget_low_f32(t108)), vdup_n_f32(0));
+                                v4f t110 = vcombine_f32(vrsqrts_f32(vget_low_f32(t107), vget_low_f32(t109)), vdup_n_f32(0));
+                                v4f t111 = vcombine_f32(vmul_f32(vget_low_f32(t108), vget_low_f32(t110)), vdup_n_f32(0));
+                                v4f t112 = vcombine_f32(vmul_f32(vget_low_f32(t111), vget_low_f32(t111)), vdup_n_f32(0));
+                                v4f t113 = vcombine_f32(vrsqrts_f32(vget_low_f32(t107), vget_low_f32(t112)), vdup_n_f32(0));
+                                v4f t114 = vcombine_f32(vmul_f32(vget_low_f32(t111), vget_low_f32(t113)), vdup_n_f32(0));
                                 f32 t115 = t104 * vgetq_lane_f32(t114, 0);
                                 m52 = t115;
                             }
@@ -460,9 +460,9 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
                             f32 t134 = t127 + t131;
                             f32 v68 = At<f32>(loc4, 0xC);
                             f32 t135 = t129 + t132;
-                            f32 t136 = t117 * t133;
+                            [[gnu::nodebug]] f32 t136 = t117 * t133;
                             f32 t137 = t117 * t134;
-                            f32 t138 = t117 * t135;
+                            [[gnu::nodebug]] f32 t138 = t117 * t135;
                             f32 t139 = v68 + t137;
                             f32 v69 = At<f32>(loc4, 0x8);
                             f32 t140 = v69 + t136;
@@ -517,8 +517,8 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
             f32 t154 = -(t152 * v77);
             f32 t155 = __builtin_elementwise_fma(v76, 0.0f, t154);
             f32 t156 = __builtin_elementwise_fma(v77, t151, t153);
-            f32 t157 = -(t151 * v76);
-            f32 t158 = __builtin_elementwise_fma(v75, t152, t157);
+            [[gnu::nodebug]] f32 t157 = -(t151 * v76);
+            [[gnu::nodebug]] f32 t158 = __builtin_elementwise_fma(v75, t152, t157);
             At<f32>(loc20, 0x18) = t155;
             At<f32>(loc20, 0x1C) = t156;
             At<f32>(loc20, 0x20) = t158;
@@ -553,13 +553,13 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
                 f64 v84 = G_71013BF2E0;
                 v4f t171 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t169, vdupq_n_f32(0), 0), 0), t170, 0);
                 v4f t172 = vcombine_f32(vget_low_f32(vmaxq_f32(t171, vreinterpretq_f32_f64(vsetq_lane_f64(v84, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                v4f t173 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t172)), vdup_n_f32(0));
-                v4f t174 = vcombine_f32(vget_low_f32(vmulq_f32(t173, t173)), vdup_n_f32(0));
-                v4f t175 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t172, t174)), vdup_n_f32(0));
-                v4f t176 = vcombine_f32(vget_low_f32(vmulq_f32(t173, t175)), vdup_n_f32(0));
-                v4f t177 = vcombine_f32(vget_low_f32(vmulq_f32(t176, t176)), vdup_n_f32(0));
-                v4f t178 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t172, t177)), vdup_n_f32(0));
-                v4f t179 = vcombine_f32(vget_low_f32(vmulq_f32(t176, t178)), vdup_n_f32(0));
+                v4f t173 = vcombine_f32(vrsqrte_f32(vget_low_f32(t172)), vdup_n_f32(0));
+                v4f t174 = vcombine_f32(vmul_f32(vget_low_f32(t173), vget_low_f32(t173)), vdup_n_f32(0));
+                v4f t175 = vcombine_f32(vrsqrts_f32(vget_low_f32(t172), vget_low_f32(t174)), vdup_n_f32(0));
+                v4f t176 = vcombine_f32(vmul_f32(vget_low_f32(t173), vget_low_f32(t175)), vdup_n_f32(0));
+                v4f t177 = vcombine_f32(vmul_f32(vget_low_f32(t176), vget_low_f32(t176)), vdup_n_f32(0));
+                v4f t178 = vcombine_f32(vrsqrts_f32(vget_low_f32(t172), vget_low_f32(t177)), vdup_n_f32(0));
+                v4f t179 = vcombine_f32(vmul_f32(vget_low_f32(t176), vget_low_f32(t178)), vdup_n_f32(0));
                 f32 t180 = t169 * vgetq_lane_f32(t179, 0);
                 m158 = t180;
             }
@@ -606,7 +606,7 @@ Floats3f Fn_710066B340(Obj66B340* self, u8* a1, u64 a2, f32 f0) {
             f32 v97 = At<f32>(loc20, 0x24);
             f32 v98 = At<f32>(loc20, 0x28);
             f32 t205 = t182 * t199;
-            f32 t206 = t182 * t200;
+            [[gnu::nodebug]] f32 t206 = t182 * t200;
             f32 t207 = t182 * t201;
             f32 t208 = v98 - t202;
             f32 t209 = v97 - t203;

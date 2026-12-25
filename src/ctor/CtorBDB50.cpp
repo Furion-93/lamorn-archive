@@ -96,9 +96,9 @@ RetBDB50 InitBDB50(ObjBDB50* self, u32 a1, u32 a2, u8* a3, u8* a4, u8* a5, f32 f
                     } else {
                         f32 t2 = __builtin_bit_cast(f32, v0);
                         f32 t3 = __builtin_bit_cast(f32, v1);
-                        f32 t4 = t3 * t3;
+                        [[gnu::nodebug]] f32 t4 = t3 * t3;
                         f32 t5 = __builtin_bit_cast(f32, v2);
-                        f32 t6 = __builtin_elementwise_fma(t2, t2, t4);
+                        [[gnu::nodebug]] f32 t6 = __builtin_elementwise_fma(t2, t2, t4);
                         f32 v3 = G_71013BE960;
                         f32 t7 = __builtin_elementwise_fma(t5, t5, t6);
                         f32 m38;

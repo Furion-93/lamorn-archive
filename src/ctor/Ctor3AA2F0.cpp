@@ -385,23 +385,13 @@ void Fn_71003AA2F0(Obj3AA2F0* self, u8* a1) {
                 if ((u32)v84 != 0) {
                     u64 t61 = (u64)(v84 + (v84 << 1));
                     u64 t62 = (u64)(t61 << 5);
-                    u64 l9 = r18;
+                    u8 (*l9)[0x60] = (u8 (*)[0x60])(r18);
                     u64 l10 = v85;
-                    u64 l11 = t62;
-                    for (;;) {
-                        Fn_memcpy(l9, l10, 0x60);
-                        u64 t63 = (u64)(l11 - 0x60ull);
-                        if (l11 != 0x60ull) {
-                            u64 nl9 = (u64)(u64)(u8*)l9 + 0x60;
-                            u64 nl10 = (u64)(u64)(u8*)l10 + 0x60;
-                            u64 nl11 = t63;
-                            l9 = nl9;
-                            l10 = nl10;
-                            l11 = nl11;
-                            continue;
-                        } else {
-                            break;
-                        }
+                    u8 (*e9)[0x60] = (u8 (*)[0x60])((u8*)l9 + (t62));
+                    for (; l9 != e9; ++l9) {
+                        Fn_memcpy(((u64)l9), l10, 0x60);
+                        u64 nl10 = (u64)(u64)(u8*)l10 + 0x60;
+                        l10 = nl10;
                     }
                     u64 v86 = self->mUnk28;
                     if (!(v86 == 0)) {
@@ -447,20 +437,10 @@ void Fn_71003AA2F0(Obj3AA2F0* self, u8* a1) {
             u64 t74 = (u64)((u64)m170 - m215);
             if (!((s64)t74 < (s64)0x1ull)) {
                 u64 t75 = (u64)(m214 + (u64)(s64)(s32)(u32)m215 * (u64)(s64)(s32)0x60u);
-                u64 l13 = t75;
-                u64 l14 = t74;
-                for (;;) {
-                    Fn_memcpy(l13, (u64)(u64)(frame + 0x0), 0x60);
-                    u64 t76 = (u64)(l14 - 0x1ull);
-                    if (l14 != 0x1ull) {
-                        u64 nl13 = (u64)(u64)(u8*)l13 + 0x60;
-                        u64 nl14 = t76;
-                        l13 = nl13;
-                        l14 = nl14;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l13)[0x60] = (u8 (*)[0x60])(t75);
+                u8 (*e13)[0x60] = l13 + (t74);
+                for (; l13 != e13; ++l13) {
+                    Fn_memcpy(((u64)l13), (u64)(u64)(frame + 0x0), 0x60);
                 }
             }
         }

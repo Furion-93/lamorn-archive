@@ -44,10 +44,14 @@ HexCell0A5C10 FindHexCell0A5C10(const HexGrid0A5C10* grid, u32 level, const f32*
     f32 left = u + 1.0f + t;
     f32 right = t - (u - 1.0f);
     s32 rowL = iy + (v > 0.0f ? left <= 0.0f : 0);
-    s32 colL = left <= 0.0f ? even : odd;
+    s32 colL = even;
+    if (!(left <= 0.0f))  // warm 100
+        colL = odd;  // warm 100
     s32 rowUp = v > 0.0f ? iy + 1 : iy;
     s32 rowR = right > 0.0f ? iy : rowUp;
-    s32 colR = right > 0.0f ? odd : even + 2;
+    s32 colR = odd;
+    if (!(right > 0.0f))  // warm 100
+        colR = even + 2;  // warm 100
     HexCell0A5C10 cell;
     cell.mLevel = level;
     cell.mColumn = !(u > 0.0f) ? colL : colR;

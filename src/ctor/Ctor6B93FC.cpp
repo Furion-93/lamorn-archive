@@ -160,7 +160,7 @@ u64 Fn_71006B93FC(Obj6B93FC* self, u64 a1, u64 a2) {
                                 Floats3f r7 = Fn_SafeNormalized((loc4 + 0x24));
                                 f32 v30 = At<f32>((void*)r1, 0x84);
                                 f32 v31 = At<f32>((void*)r1, 0x88);
-                                f32 t31 = v31 * r7.f1;
+                                [[gnu::nodebug]] f32 t31 = v31 * r7.f1;
                                 f32 v32 = At<f32>((void*)r1, 0x8C);
                                 f32 t32 = __builtin_elementwise_fma(v30, r7.f0, t31);
                                 f32 t33 = __builtin_elementwise_fma(v32, r7.f2, t32);

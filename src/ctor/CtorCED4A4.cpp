@@ -127,7 +127,7 @@ void InitCED4A4(ObjCED4A4* self, u8* a1) {
                                             f32 v22 = At<f32>((void*)v19, 0x44);  // cold
                                             f32 t8 = v17 - v20;  // cold
                                             f32 v23 = At<f32>((void*)v6, 0x44);  // cold
-                                            f32 t9 = t7 * t7;  // cold
+                                            [[gnu::nodebug]] f32 t9 = t7 * t7;  // cold
                                             f32 t10 = v23 - v22;  // cold
                                             f32 t11 = __builtin_elementwise_fma(t8, t8, t9);  // cold
                                             f32 t12 = __builtin_elementwise_fma(t10, t10, t11);  // cold

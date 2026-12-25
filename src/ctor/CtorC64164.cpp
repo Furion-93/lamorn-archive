@@ -107,8 +107,8 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m10;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m9);
-                m10 = t4;
+                u32 t4 = (u32)((u32)(m9) >> 24 | ((u32)(m9) >> 8 & 0xFF00) | ((u32)(m9) << 8 & 0xFF0000) | (u32)(m9) << 24);  // cold
+                m10 = t4;  // cold
             } else {
                 m10 = m9;
             }
@@ -195,8 +195,8 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                                 }
                                 u32 m20;
                                 if (m18 == 0) {
-                                    u32 t8 = (u32)__builtin_bswap32(m19);
-                                    m20 = t8;
+                                    u32 t8 = (u32)((u32)(m19) >> 24 | ((u32)(m19) >> 8 & 0xFF00) | ((u32)(m19) << 8 & 0xFF0000) | (u32)(m19) << 24);  // cold
+                                    m20 = t8;  // cold
                                 } else {
                                     m20 = m19;
                                 }
@@ -233,8 +233,8 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                             }
                             u32 m27;
                             if (m26 == 0) {
-                                u32 t10 = (u32)__builtin_bswap32(m24);
-                                m27 = t10;
+                                u32 t10 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                                m27 = t10;  // cold
                             } else {
                                 m27 = m24;
                             }
@@ -242,17 +242,7 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                             if (m27 == 0) {
                                 At<u64>(frame, 0x0) = 0x0;
                                 At<void*>(frame, 0x8) = G_7101825338;
-                                for (;;) {
-                                    u32 t11 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t12 = (u32)(t11 + 0x1u);
-                                    u32 t13 = t11;
-                                    u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t14 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 m30 = m25;
                             } else {
                                 new ((frame + 0x0)) Result(Fn_71002EDCB0(a1, (u64)m27, a2));
@@ -260,17 +250,7 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                             }
                             u64 v35 = At<u64>(frame, 0x0);
                             u64 v36 = At<u64>(frame, 0x8);
-                            for (;;) {
-                                u32 t15 = __atomic_load_n((u32*)((u8*)v36 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t16 = (u32)(t15 + 0x1u);
-                                u32 t17 = t15;
-                                u32 t18 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v36 + 0x8), &t17, t16, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t18 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v36 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v37 = self->mUnk28;
                             u64 m40;
                             u64 m39;
@@ -304,17 +284,7 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                                 }
                                 self->mUnk28 = v35;
                                 self->mUnk30 = v36;
-                                for (;;) {
-                                    u32 t23 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t24 = (u32)(t23 + 0x1u);
-                                    u32 t25 = t23;
-                                    u32 t26 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t25, t24, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t26 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 m40 = (u64)(u64)G_7101825338;
                                 m39 = m35;
                             }
@@ -475,8 +445,8 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                             }
                             u32 m82;
                             if (m80 == 0) {
-                                u32 t38 = (u32)__builtin_bswap32(m81);
-                                m82 = t38;
+                                u32 t38 = (u32)((u32)(m81) >> 24 | ((u32)(m81) >> 8 & 0xFF00) | ((u32)(m81) << 8 & 0xFF0000) | (u32)(m81) << 24);  // cold
+                                m82 = t38;  // cold
                             } else {
                                 m82 = m81;
                             }
@@ -584,8 +554,8 @@ void InitC64164(ObjC64164* self, u8* a1, u64 a2) {
                             }
                             u32 m105;
                             if (m103 == 0) {
-                                u32 t48 = (u32)__builtin_bswap32(m104);
-                                m105 = t48;
+                                u32 t48 = (u32)((u32)(m104) >> 24 | ((u32)(m104) >> 8 & 0xFF00) | ((u32)(m104) << 8 & 0xFF0000) | (u32)(m104) << 24);  // cold
+                                m105 = t48;  // cold
                             } else {
                                 m105 = m104;
                             }

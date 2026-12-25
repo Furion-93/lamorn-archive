@@ -124,8 +124,8 @@ u32 Fn_71002F3DC4(Obj2F3DC4* self, u8* a1, u8* a2, u8* a3) {
                 f32 v14 = At<f32>(a3, 0x8);
                 f32 t13 = r5.f0 - v13;
                 f32 t14 = r5.f2 - v14;
-                f32 t15 = t14 * t14;
-                f32 t16 = __builtin_elementwise_fma(t13, t13, t15);
+                [[gnu::nodebug]] f32 t15 = t14 * t14;
+                [[gnu::nodebug]] f32 t16 = __builtin_elementwise_fma(t13, t13, t15);
                 if (t16 < 400.0f) {
                     m12 = 0x1;
                     break;
@@ -158,7 +158,7 @@ u32 Fn_71002F3DC4(Obj2F3DC4* self, u8* a1, u8* a2, u8* a3) {
                         f32 t21 = v18 - r4.f2;
                         f32 t22 = v19 - r5.f0;
                         f32 t23 = v20 - r5.f2;
-                        f32 t24 = t21 * t23;
+                        [[gnu::nodebug]] f32 t24 = t21 * t23;
                         f32 t25 = __builtin_elementwise_fma(t20, t22, t24);
                         if (t25 < 0.0f) {
                             m12 = 0x1;

@@ -231,8 +231,8 @@ u32 Init3918D0(Obj3918D0* self, u64 a1, u8* a2, u8* a3, u8* a4, u64 a5) {
                     }
                     u32 m67;
                     if (m65 == 0) {
-                        u32 t23 = (u32)__builtin_bswap32(m66);  // warm 1
-                        m67 = t23;  // warm 1
+                        u32 t23 = (u32)((u32)(m66) >> 24 | ((u32)(m66) >> 8 & 0xFF00) | ((u32)(m66) << 8 & 0xFF0000) | (u32)(m66) << 24);  // cold
+                        m67 = t23;  // cold
                     } else {
                         m67 = m66;
                     }

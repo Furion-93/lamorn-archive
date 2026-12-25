@@ -111,17 +111,7 @@ Pair2 InitB5DA84(ObjB5DA84* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6
             At<u64>((void*)t8, 0x18) = v3;
             At<u64>((void*)t8, 0x40) = v8;
             u64 t9 = (u64)(t7 + 0x1ull);
-            for (;;) {
-                u32 t10 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t11 = (u32)(t10 + 0x1u);
-                u32 t12 = t10;
-                u32 t13 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t12, t11, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t13 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 t14 = (u64)(t7 + (t7 << 2));
             u64 t15 = (u64)(v4 + t9 * 0x28ull);
             u64 t16 = (u64)(v4 + (t14 << 3));
@@ -284,17 +274,7 @@ Pair2 InitB5DA84(ObjB5DA84* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6
     At<u64>((void*)t23, 0x18) = v20;
     At<u64>(a2, 0x10) = 0x0;
     At<u64>(a2, 0x18) = v21;
-    for (;;) {
-        u32 t24 = __atomic_load_n((u32*)((u8*)v21 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t25 = (u32)(t24 + 0x1u);
-        u32 t26 = t24;
-        u32 t27 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v21 + 0x8), &t26, t25, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t27 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v21 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 t28 = (u64)(v16 + t2 * 0x28ull);
     u32 v22 = At<u32>(a2, 0x20);
     At<u32>((void*)t28, 0x20) = v22;

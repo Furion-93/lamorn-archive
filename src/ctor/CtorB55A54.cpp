@@ -118,8 +118,8 @@ Pair2 Fn_7100B55A54(ObjB55A54* self) {
             u32 v13 = self->mUnk38;
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);
-                m27 = t4;
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m24;
             }

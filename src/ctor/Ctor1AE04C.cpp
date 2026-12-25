@@ -422,24 +422,14 @@ u32 Init1AE04C(Obj1AE04C* self, u8* a1) {
     if (!((u32)v74 == 0)) {
         u64 v75 = self->mUnk1F0;
         u64 t5 = (u64)(v74 << 3);
-        u64 l1 = v75;
-        u64 l2 = t5;
-        for (;;) {
+        u64* l1 = (u64*)(v75);
+        u64* e1 = l1 + v74;
+        for (; l1 != e1; ++l1) {
             u64 v76 = At<u64>((void*)l1, 0x0);
             Fn_71001AE890(v76, 0x0);
             u64 v77 = At<u64>((void*)v76, 0x0);
             u64 v78 = At<u64>((void*)v77, 0x148);
             ((void (*)(u64, void*))v78)(v76, a1);
-            u64 t6 = (u64)(l2 - 0x8ull);
-            if (l2 != 0x8ull) {
-                u64 nl1 = (u64)((u64)l1 + 0x8);
-                u64 nl2 = t6;
-                l1 = nl1;
-                l2 = nl2;
-                continue;
-            } else {
-                break;
-            }
         }
     }
     u64 v79 = (u64)(s32)self->mUnk1D8;
@@ -692,25 +682,15 @@ u32 Init1AE04C(Obj1AE04C* self, u8* a1) {
         u64 v166 = self->mUnk1F0;
         u64 t9 = (u64)(v165 << 3);
         u64 l5 = m121;
-        u64 l6 = v166;
-        u64 l7 = t9;
-        for (;;) {
+        u64* l6 = (u64*)(v166);
+        u64* e6 = l6 + v165;
+        for (; l6 != e6; ++l6) {
             u64 v167 = At<u64>((void*)l6, 0x0);
             u64 v168 = At<u64>((void*)v167, 0x0);
             u64 v169 = At<u64>((void*)v168, 0x130);
             u64 r53 = ((u64 (*)(u64))v169)(v167);
-            u64 t10 = (u64)(l7 - 0x8ull);
-            if (l7 != 0x8ull) {
-                u64 nl5 = r53;
-                u64 nl6 = (u64)((u64)l6 + 0x8);
-                u64 nl7 = t10;
-                l5 = nl5;
-                l6 = nl6;
-                l7 = nl7;
-                continue;
-            } else {
-                break;
-            }
+            u64 nl5 = r53;
+            l5 = nl5;
         }
     }
     u64 v170 = self->mUnk10;

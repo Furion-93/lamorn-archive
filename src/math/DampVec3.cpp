@@ -12,5 +12,6 @@ DampVec3 DampVector(const DampVec3* v, f32 dt, f32 factor);  // 0x710085D230
 DampVec3 DampVector(const DampVec3* v, f32 dt, f32 factor) {
     DampVec3 c = *v;
     f32 k = __builtin_powf(factor, dt * 60.0f);
-    return {c.x * k, c.y * k, c.z * k};
+    f32 prod1 = c.x * k;
+    return {prod1, c.y * k, c.z * k};
 }

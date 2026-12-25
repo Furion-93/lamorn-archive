@@ -37,7 +37,8 @@ void ReadUvWords(u32 argument, const UvGraph* graph, void* out) {
 // 0x7100E2DA58
 void ReadUvMatrix(u32 argument, const UvGraph* graph, void* out) {
     const UvMatrixNodes* nodes = graph->GetWords<UvMatrixNodes>(argument & UvNode::kWordMask);
-    f32 moveU, moveV, scaleU, scaleV, angle;
+    f32 moveV, scaleU, angle;
+    [[gnu::nodebug]] f32 moveU, scaleV;
     nodes->mMoveU.Read(graph, &moveU);
     nodes->mMoveV.Read(graph, &moveV);
     nodes->mScaleU.Read(graph, &scaleU);
@@ -91,7 +92,8 @@ void ReadUvMoveU(u32 argument, const UvGraph* graph, void* out) {
 
 [[gnu::always_inline]] static inline f64 Round(f64 value, f64 steps) {
 #pragma clang fp contract(off)
-    return __builtin_floor(value * steps + 0.5) * (1.0 / steps);
+    f64 scaled = value * steps;
+    return __builtin_floor(scaled + 0.5) * (1.0 / steps);
 }
 
 // 0x7100E2DC0C
@@ -123,7 +125,8 @@ void StepUvAll(u32 argument, UvGraph* graph, f64 time) {
 // 0x7100E2DCE0
 void StepUvLoop(u32 argument, UvGraph* graph, f64 time) {
     UvLoop* loop = graph->GetWords<UvLoop>(argument & UvNode::kWordMask);
-    SetLoopTime(loop, loop->mTime + Round(loop->mRate * time, 65536.0));
+    f64 prod1 = loop->mRate * time;
+    SetLoopTime(loop, loop->mTime + Round(prod1, 65536.0));
 }
 
 // 0x7100E2DD44

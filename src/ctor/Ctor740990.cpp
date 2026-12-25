@@ -216,17 +216,7 @@ void Fn_7100740990(Obj740990* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5) {
                         At<u64>((void*)t21, 0x8) = v22;
                         At<u64>(frame, 0x20) = 0x0;
                         At<u64>(frame, 0x28) = v23;
-                        for (;;) {
-                            u32 t26 = __atomic_load_n((u32*)((u8*)v23 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t27 = (u32)(t26 + 0x1u);
-                            u32 t28 = t26;
-                            u32 t29 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v23 + 0x8), &t28, t27, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t29 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v23 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     }
                     u64 v24 = At<u64>(frame, 0x28);
                     u32 m44;
@@ -491,17 +481,7 @@ void Fn_7100740990(Obj740990* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5) {
                                         At<u64>((void*)t51, 0x0) = v56;
                                         u64 v57 = At<u64>((void*)t21, 0x8);
                                         At<u64>((void*)m89, 0x0) = v57;
-                                        for (;;) {
-                                            u32 t58 = __atomic_load_n((u32*)((u8*)v57 + 0x8), __ATOMIC_ACQUIRE);
-                                            u32 t59 = (u32)(t58 + 0x1u);
-                                            u32 t60 = t58;
-                                            u32 t61 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v57 + 0x8), &t60, t59, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                            if (t61 != 0) {
-                                                continue;
-                                            } else {
-                                                break;
-                                            }
-                                        }
+                                        __atomic_add_fetch((u32*)((u8*)v57 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                         m99 = m90;
                                         m100 = m91;
                                         m94 = m87;

@@ -294,13 +294,13 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
                                                                                     f64 v43 = G_71013BF2E0;
                                                                                     v4f t38 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t36, vdupq_n_f32(0), 0), 0), t37, 0);
                                                                                     v4f t39 = vcombine_f32(vget_low_f32(vmaxq_f32(t38, vreinterpretq_f32_f64(vsetq_lane_f64(v43, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                                                                                    v4f t40 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t39)), vdup_n_f32(0));
-                                                                                    v4f t41 = vcombine_f32(vget_low_f32(vmulq_f32(t40, t40)), vdup_n_f32(0));
-                                                                                    v4f t42 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t39, t41)), vdup_n_f32(0));
-                                                                                    v4f t43 = vcombine_f32(vget_low_f32(vmulq_f32(t40, t42)), vdup_n_f32(0));
-                                                                                    v4f t44 = vcombine_f32(vget_low_f32(vmulq_f32(t43, t43)), vdup_n_f32(0));
-                                                                                    v4f t45 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t39, t44)), vdup_n_f32(0));
-                                                                                    v4f t46 = vcombine_f32(vget_low_f32(vmulq_f32(t43, t45)), vdup_n_f32(0));
+                                                                                    v4f t40 = vcombine_f32(vrsqrte_f32(vget_low_f32(t39)), vdup_n_f32(0));
+                                                                                    v4f t41 = vcombine_f32(vmul_f32(vget_low_f32(t40), vget_low_f32(t40)), vdup_n_f32(0));
+                                                                                    v4f t42 = vcombine_f32(vrsqrts_f32(vget_low_f32(t39), vget_low_f32(t41)), vdup_n_f32(0));
+                                                                                    v4f t43 = vcombine_f32(vmul_f32(vget_low_f32(t40), vget_low_f32(t42)), vdup_n_f32(0));
+                                                                                    v4f t44 = vcombine_f32(vmul_f32(vget_low_f32(t43), vget_low_f32(t43)), vdup_n_f32(0));
+                                                                                    v4f t45 = vcombine_f32(vrsqrts_f32(vget_low_f32(t39), vget_low_f32(t44)), vdup_n_f32(0));
+                                                                                    v4f t46 = vcombine_f32(vmul_f32(vget_low_f32(t43), vget_low_f32(t45)), vdup_n_f32(0));
                                                                                     f32 t47 = t36 * vgetq_lane_f32(t46, 0);
                                                                                     m59 = t47;
                                                                                 }
@@ -331,8 +331,8 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
                                                                                     f32 t56 = __builtin_elementwise_fma(v56, v47, t55);
                                                                                     f32 t57 = __builtin_elementwise_fma(v58, v48, t56);
                                                                                     f32 t58 = t54 * v41;
-                                                                                    f32 t59 = __builtin_elementwise_fma(v40, t51, t58);
-                                                                                    f32 t60 = __builtin_elementwise_fma(v42, t57, t59);
+                                                                                    [[gnu::nodebug]] f32 t59 = __builtin_elementwise_fma(v40, t51, t58);
+                                                                                    [[gnu::nodebug]] f32 t60 = __builtin_elementwise_fma(v42, t57, t59);
                                                                                     if (!(t60 > 0.0f)) {
                                                                                         f32 v59 = At<f32>((void*)m57, 0x90);
                                                                                         if (v59 > 0.0f) {
@@ -346,8 +346,8 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
                                                                                         f32 v61 = At<f32>((void*)v60, 0x68);
                                                                                         v4f t62 = vsetq_lane_f32(v61, t61, 0);
                                                                                         f32 v62 = G_71019FDA88;
-                                                                                        v4f t63 = vcombine_f32(vget_low_f32(vrecpeq_f32(t62)), vdup_n_f32(0));
-                                                                                        f32 t64 = v62 * vgetq_lane_f32(t63, 0);
+                                                                                        v4f t63 = vcombine_f32(vrecpe_f32(vget_low_f32(t62)), vdup_n_f32(0));
+                                                                                        [[gnu::nodebug]] f32 t64 = v62 * vgetq_lane_f32(t63, 0);
                                                                                         f32 t65 = m59 * t64;
                                                                                         At<f32>((void*)m57, 0x90) = t65;
                                                                                         return m55;

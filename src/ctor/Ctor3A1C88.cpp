@@ -47,7 +47,10 @@ u32 Init3A1C88(Obj3A1C88* self, u64 a1, u8* a2, u32 a3) {
     }
     u32 v7 = At<u32>(a2, 0x38);
     u32 t1 = (u32)__builtin_bswap32(m16);
-    u32 t2 = (u32)((v7 != 0x0u) ? m16 : t1);
+    u32 t2 = (u32)(m16);
+    if (!((v7 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(m16) >> 24 | ((u32)(m16) >> 8 & 0xFF00) | ((u32)(m16) << 8 & 0xFF0000) | (u32)(m16) << 24)));  // cold
+    }
     At<u32>(loc14, 0x4) = t2;
     u64 r1 = Fn_710042C27C(m8, (loc14 + 0x4), a2);
     At<u32>(loc14, 0x0) = (u32)a3;
@@ -77,17 +80,7 @@ u32 Init3A1C88(Obj3A1C88* self, u64 a1, u8* a2, u32 a3) {
             At<u64>((void*)r2, 0x10) = 0x0;  // cold
             At<u64>((void*)r2, 0x18) = 0x0;  // cold
             At<u64>((void*)r2, 0x20) = 0x0;  // cold
-            for (;;) {  // cold
-                u32 t7 = __atomic_load_n((u32*)(G_71018520BC), __ATOMIC_ACQUIRE);
-                u32 t8 = (u32)(t7 + 0x1u);
-                u32 t9 = t7;
-                u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)(G_71018520BC), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t10 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)(G_71018520BC), 0x1u, __ATOMIC_ACQ_REL);  // cold
             u64 v9 = At<u64>((void*)r1, 0x0);  // cold
             At<u64>((void*)r1, 0x10) = r2;  // cold
             u64 v10 = At<u64>((void*)v9, 0x118);  // cold

@@ -458,7 +458,6 @@ struct Vec3_12374BC {
 
 Vec3_12374BC Reflect12374BC(const Vec3_12374BC* v, const Vec3_12374BC* n);  // 0x71012374BC
 
-// m: register choice (s17 vs s2)
 // 0x71012374BC
 Vec3_12374BC Reflect12374BC(const Vec3_12374BC* v, const Vec3_12374BC* n) {
     f32 nx = n->x + n->x;

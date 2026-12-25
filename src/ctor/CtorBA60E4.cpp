@@ -70,7 +70,7 @@ u64 InitBA60E4(ObjBA60E4* self) {
                 self->mUnk08 = t14;
                 At<u32>((void*)r1, 0x34) = 0x2;
                 At<u64>((void*)r1, 0x28) = 0x3F800000;
-                f32 t15 = t13 * 0.0009765625f;
+                [[gnu::nodebug]] f32 t15 = t13 * 0.0009765625f;
                 At<f32>((void*)r1, 0x30) = t15;
                 m9 = r1;
             } else {

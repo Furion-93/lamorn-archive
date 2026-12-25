@@ -167,20 +167,10 @@ void Fn_71006C10A0(Obj6C10A0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                     if (!((u32)v17 == 0)) {  // warm 1
                         u64 v18 = At<u64>((void*)l31, 0x10);  // warm 1
                         u64 t7 = (u64)(v17 << 4);  // warm 1
-                        u64 l32 = v18;  // warm 1
-                        u64 l33 = t7;  // warm 1
-                        for (;;) {  // warm 1
-                            Fn_71006C1208((u8*)self + 0xF0, l32);  // warm 1
-                            u64 t8 = (u64)(l33 - 0x10ull);  // warm 1
-                            if (l33 != 0x10ull) {  // warm 1
-                                u64 nl32 = (u64)((u64)l32 + 0x10);  // warm 1
-                                u64 nl33 = t8;  // warm 1
-                                l32 = nl32;  // warm 1
-                                l33 = nl33;  // warm 1
-                                continue;
-                            } else {
-                                break;
-                            }
+                        u8 (*l32)[0x10] = (u8 (*)[0x10])(v18);  // warm 1
+                        u8 (*e32)[0x10] = l32 + v17;  // warm 1
+                        for (; l32 != e32; ++l32) {  // warm 1
+                            Fn_71006C1208((u8*)self + 0xF0, ((u64)l32));  // warm 1
                         }
                     }
                     if ((u64)((u64)l31 + 0x30) != t6) {  // warm 1

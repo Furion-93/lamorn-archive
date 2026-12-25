@@ -32,7 +32,8 @@ Floats4f InitE27428(ObjE27428* self, u8* a1) {
         m0 = v5;
     } else {
         u64 v6 = At<u64>(a1, 0x120);
-        u64 t0 = (u64)(v3 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x58u);
+        u64 prod3 = (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x58u;
+        u64 t0 = (u64)(v3 + prod3);
         u32 v7 = At<u32>((void*)t0, 0x54);
         u64 t1 = (u64)(v6 + (u64)(u64)(u32)v7 * (u64)(u64)(u32)0xF8u);
         m0 = t1;
@@ -64,7 +65,9 @@ Floats4f InitE27428(ObjE27428* self, u8* a1) {
         m1 = 1.0f;
     }
     f32 t8 = v11 * m1;
-    u64 t9 = (u64)(v3 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x58u);
+    u64 prod2 = (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x58u;
+    u64 prod1 = v3 + prod2;
+    u64 t9 = (u64)(prod1);
     f32 v20 = At<f32>((void*)t9, 0xC);
     f32 v21 = At<f32>((void*)t9, 0x10);
     f32 t10 = t8 * v21;

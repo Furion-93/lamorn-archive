@@ -77,9 +77,9 @@ u64 Fn_710072368C(Obj72368C* self, u64 a1) {
                 u64 t4 = (u64)(t3 << 4);
                 u64 l2 = m0;
                 u64 l3 = m1;
-                u64 l4 = v6;
-                u64 l5 = t4;
-                for (;;) {
+                u8 (*l4)[0x50] = (u8 (*)[0x50])(v6);
+                u8 (*e4)[0x50] = (u8 (*)[0x50])((u8*)l4 + (t4));
+                for (; l4 != e4; ++l4) {
                     u64 v8 = At<u64>((void*)l4, 0x0);
                     u64 m2;
                     u64 m3;
@@ -96,20 +96,10 @@ u64 Fn_710072368C(Obj72368C* self, u64 a1) {
                         m2 = v8;
                         m3 = l3;
                     }
-                    u64 t5 = (u64)(l5 - 0x50ull);
-                    if (l5 != 0x50ull) {
-                        u64 nl2 = m2;
-                        u64 nl3 = m3;
-                        u64 nl4 = (u64)(u64)(u8*)l4 + 0x50;
-                        u64 nl5 = t5;
-                        l2 = nl2;
-                        l3 = nl3;
-                        l4 = nl4;
-                        l5 = nl5;
-                        continue;
-                    } else {
-                        break;
-                    }
+                    u64 nl2 = m2;
+                    u64 nl3 = m3;
+                    l2 = nl2;
+                    l3 = nl3;
                 }
                 u64 v11 = self->mUnk08;
                 m9 = v11;

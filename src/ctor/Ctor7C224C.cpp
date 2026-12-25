@@ -75,7 +75,7 @@ u32 Init7C224C(Obj7C224C* self, u64 a1, u64 a2, u8* a3) {
                                     f32 v12 = At<f32>((void*)v8, 0x8);  // cold
                                     f32 v13 = At<f32>((void*)v8, 0x18);  // cold
                                     f32 v14 = At<f32>((void*)v8, 0x28);  // cold
-                                    f32 t4 = v10 * v13;  // cold
+                                    [[gnu::nodebug]] f32 t4 = v10 * v13;  // cold
                                     f32 t5 = __builtin_elementwise_fma(v12, v9, t4);  // cold
                                     At<f32>(loc14, 0x0) = v12;  // cold
                                     At<f32>(loc14, 0x4) = v13;  // cold
@@ -161,7 +161,7 @@ u32 Init7C224C(Obj7C224C* self, u64 a1, u64 a2, u8* a3) {
                                 f32 v34 = At<f32>((void*)v30, 0x8);
                                 f32 v35 = At<f32>((void*)v30, 0x18);
                                 f32 v36 = At<f32>((void*)v30, 0x28);
-                                f32 t15 = v32 * v35;
+                                [[gnu::nodebug]] f32 t15 = v32 * v35;
                                 f32 t16 = __builtin_elementwise_fma(v34, v31, t15);
                                 At<f32>(loc14, 0x0) = v34;
                                 At<f32>(loc14, 0x4) = v35;

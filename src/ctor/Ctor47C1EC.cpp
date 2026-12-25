@@ -51,7 +51,9 @@ u64 Init47C1EC(Obj47C1EC* self, u64 a1, f32 f0) {
     } else {
         u32 v7 = (u32)self->mUnk1C;
         u32 t1 = (u32)(v7 & 0xF8u);
-        u32 t2 = (u32)((t1 != 0xD8u) ? 0x0u : (u32)m3);
+        u32 t2 = (u32)(0x0u);
+        if (!((t1 != 0xD8u)))  // cold
+            t2 = (u32)((u32)m3);  // cold
         u64 v8 = At<u64>((void*)v6, 0x0);
         u64 v9 = At<u64>((void*)v8, 0x10);
         return ((u64 (*)(u64, void*, u32, u64))v9)(v6, (u8*)self + 0x40, (u64)t2, v9);

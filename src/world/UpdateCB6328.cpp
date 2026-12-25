@@ -127,7 +127,8 @@ void UpdateCB6328(ObjCB6328* self, EntityWorld* world, f32 step) {  // hot
             }
         }
     }
-    f32 v = self->mRate + rate * self->mData->mRateSpeed * step;
+    [[gnu::nodebug]] f32 prod1 = rate * self->mData->mRateSpeed;
+    f32 v = self->mRate + prod1 * step;
     v = -1.0f - v >= 0.0f ? -1.0f : v;
     v = v - 1.0f >= 0.0f ? 1.0f : v;
     self->mRate = v;
@@ -140,6 +141,6 @@ void UpdateCB6328(ObjCB6328* self, EntityWorld* world, f32 step) {  // hot
     t = 0.0f - t >= 0.0f ? 0.0f : t;
     t = t - 1.0f >= 0.0f ? 1.0f : t;
     f32 scale = self->mData->mScaleCurve.Evaluate(t, nullptr);  // inline Evaluate
-    f32 change = step * (scale * self->mRate * kScaleCB6328);
+    [[gnu::nodebug]] f32 change = step * (scale * self->mRate * kScaleCB6328);
     self->mValue = self->mValue + change;
 }

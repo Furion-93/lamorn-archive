@@ -49,9 +49,10 @@ Pair2 Fn_71007EEDE0(Obj7EEDE0* self, u8* a1, u64 a2) {
         m11 = a2;
     }
     u32 v6 = At<u32>((void*)m18, 0x0);
-    u32 t1 = (u32)__builtin_bswap32(v6);
     u32 v7 = At<u32>((void*)m17, 0x38);
-    u32 t2 = (u32)((v7 != 0x0u) ? v6 : t1);
+    u32 t2 = (u32)(v6);
+    if (!((v7 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)__builtin_bswap32(v6)));  // cold
     u64 v8 = At<u64>((void*)m8, 0x0);
     u64 m21;
     u64 m19;

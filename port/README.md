@@ -117,12 +117,16 @@ Konsole auch tut), `MP4_GL_AHEAD=<ms>`
 
 ## Freies Spiel
 
-Ein Schalter im Hauptmenü des Titelbilds, über „Spiel beenden“: **Freies Spiel: Aus / Ein** (`FreeGame` in `pc_settings.ini`). Er schaltet
-alles zusammen um und startet das Programm sofort neu, denn das Spiel liest die geänderten Bedingungen nur einmal. Bis zur Volt-Schmiede bleibt
+Ein Schalter in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh), Seite „Spielmodus“: **Freies Spiel** (`FreeGame` in `pc_settings.ini`). Er schaltet
+alles zusammen um und gilt ab dem nächsten Start (**Jetzt neu starten** auf derselben Seite), denn das Spiel liest die geänderten Bedingungen nur einmal. Bis zur Volt-Schmiede bleibt
 die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
 
-- **Basislager, Schuss nach Wahl:** Nach der Volt-Schmiede gibt es einmal Feuer-, Eis- oder Donner-Schuss. Beide Sticks zusammen drücken wählt, 8 Sekunden
-  warten nimmt. Die Chips bleiben an ihren Orten.
+- **Basislager, Schuss nach Wahl:** Nach der Volt-Schmiede gibt es einmal Feuer-, Eis- oder Donner-Schuss. Ein Fenster im Stil der Spielmenüs zeigt alle drei: Stick, Steuerkreuz oder
+  Mausrad wählt, A nimmt, B schiebt auf (beide Sticks drücken öffnet es wieder). Die Chips bleiben an ihren Orten.
+- **Schuss-Munition:** Der erste Schuss bringt 30 Munition mit, egal welcher es ist. Im Original gibt sie nur die Szene des Feuer-Schusses. Ältere
+  Spielstände, denen sie fehlt, bekommen sie beim Laden.
+- **Fund-Meldungen wie im Original:** Was der Modus gibt (Schüsse, Munition, Greifstrahl, Psycho-Lasso, Boost-Ball, Belohnungen der Kopfgelder), meldet das
+  Fenster des Spiels mit seinem Text und der Melodie eines Fundes. Dazu kommt eine Seite, was sich damit ändert.
 - **Greifstrahl früher:** Er und der Psycho-Greifstrahl kommen im Basislager nach dem Eisgürtel, nicht erst am Ende der Flammenbucht.
 - **Boost-Ball und Psycho-Lasso früher:** Beide (und der psychische Boost-Ball) kommen im Basislager gleich nach dem Schuss nach Wahl. Wege und Verstecke, die sie
   brauchen, gehen so schon beim ersten Besuch auf. Ihre Szenen im Eisgürtel bleiben.
@@ -130,17 +134,19 @@ die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
   Ausdauer und 10 % mehr Schaden, höchstens vier Schritte. In der Reihenfolge des Originals ändert sich nichts.
 - **Eisgürtel, Mech und Lagerszenen** hängen nicht mehr an der festen Reihenfolge der Gebiete.
 - **Speicherstationen:** Ein gefundener Chip gibt seinen Schuss sofort. Myles' Szene folgt beim nächsten Besuch.
-- **Schnellreise:** Pausemenü, PC-Einstellungen, Seite „Reise“. Sie geht nach der Volt-Schmiede in einer Speicherstation, zu Gebieten und Orten, an denen
-  man schon war. Ort wählen, Menü schließen. Aus den hinteren Stationen eines Gebiets erst mit dessen Schlüssel. Vorher legt der Port datierte Kopien
-  der Spielstände in `<Save-Ordner>_backup`.
-- **Offene Ziele:** Beide Sticks drücken zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
+- **Schnellreise:** Auf der globalen Karte (Pausemenü, Karte, Plus). Den Cursor auf ein Gebiet setzen, den rechten Stick drücken und die Frage mit „Ja“ beantworten
+  (die Karte zeigt den Knopf über ihrer Tastenzeile: blau, wenn es geht, sonst grau):
+  Die Karte schließt sich, und Samus steht im Sol-Tal vor dem Eingang. Das geht von überall, sobald man Boost-Ball und Psycho-Lasso hat, und nur zu Gebieten, in denen
+  man schon einmal war. Der Chrono-Turm ist kein Ziel: Dorthin führt die Geschichte erst zum Finale wieder. Ist das Gebiet, in dem man gerade ist, noch nicht fertig, sagt die Frage dazu, dass man den Weg vielleicht noch einmal gehen muss. Vorher legt der
+  Port datierte Kopien der Spielstände in `<Save-Ordner>_backup`.
+- **Offene Ziele:** Beide Sticks drücken (oder PC-Einstellungen, Seite „Ziele“) zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
 - **Sol-Tal:** Kristalle zählen doppelt, und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
   schwere mehr. Der Boost der Vi-O-La ist schneller und hält länger, und Myles wiederholt einen Hinweis nur noch, wenn man ihn ruft.
 - **Kopfgelder:** Sechs starke Gegner im Sol-Tal, die mit der Geschichte nach und nach dazukommen. Ein Totenkopf auf der Karte des Tals zeigt den Ort; dort kommt der
   Kampf, und der stärkste Gegner darin ist das Ziel. Dafür gibt es einmal 150 grüne Kristalle und eine Erweiterung für Raketen (+5) oder Schuss-Munition (+20).
 - **Schwer** ist für ein neues Spiel sofort wählbar.
 
-Zusammen mit dem Randomizer geht es nicht: Ist der an, sagt der Schalter das und ändert nichts. Passt eine Spieldatei nicht zur erwarteten Fassung, bleibt alles
+Zusammen mit dem Randomizer geht es nicht: Wer das eine einschaltet, schaltet das andere aus. Passt eine Spieldatei nicht zur erwarteten Fassung, bleibt alles
 wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spielstände; was man bekommen hat, bleibt auch nach dem Ausschalten.
 `src/pcmenu/FreeGame.cpp`, `src/pcmenu/FreeGame.inc` (nur Stellen und Zahlen), `launcher/FreeGame.cpp`, geprüft von `test/FreeGameTest.cpp`
 (mit einem Ordner als Argument auch gegen die echten Pakete).
@@ -148,7 +154,7 @@ wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spi
 ## Randomizer
 
 Eingeschaltet wird er in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh) des Spiels,
-Seite „Randomizer“. Er vertauscht die 28 Einzel-Gegenstände (Anzüge, Strahlen, Fähigkeiten) untereinander. Liegt eine `randomizer_places.txt` neben dem Save-Ordner, kommen die Erweiterungen dazu (Raketen, Munition, Power Bombs,
+Seite „Spielmodus“. Er vertauscht die 28 Einzel-Gegenstände (Anzüge, Strahlen, Fähigkeiten) untereinander. Liegt eine `randomizer_places.txt` neben dem Save-Ordner, kommen die Erweiterungen dazu (Raketen, Munition, Power Bombs,
 Boost- und Energietanks) und die 92 großen grünen Kristalle im Sol Valley: Dort kann dann auch eine Fähigkeit liegen, mit Logik nur eine, die man zum Weiterkommen nicht braucht (außer mit [freier Reihenfolge](#freie-reihenfolge)).
 Die 907 kleinen Kristallstücke (je 6) und die Splitter bleiben, wie sie sind. `launcher/Randomizer.cpp`.
 
@@ -275,7 +281,7 @@ Original eine Erweiterung liegt, und auch später als im Original. Jede Runde wi
 ### PC-Einstellungen im Spielmenü (`port/PcMenu.h`, `port/Settings.h`)
 
 In den Einstellungen des Spiels, im Titelbildschirm und im Pausemenü, steht ein Eintrag „PC-Einstellungen“ mit den Seiten Anzeige,
-Grafik, Leistung, Ton, Steuerung, Tasten und Knöpfe, Randomizer und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
+Grafik, Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
 Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 
 - **Keine Spieldaten im Repository.** Öffnet das Spiel sein Patch-Paket (`Z_198_NXPatch.pak.patch`), liest das Port daraus die beiden
@@ -298,12 +304,25 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Szenen überspringen** (Seite System, ab Werk an): Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal: zweimal A, wie im
   Original frühestens nach zwei Sekunden und nicht, solange das Spiel noch lädt. Aus gilt die Regel des Spiels: nur gesehene Szenen, 173 von 531
   nie. `launcher/SkipScenes.cpp`; der Spielstand bleibt, wie er ist. `MP4X_SCENES=1` schreibt zu jeder Szene ins Log, wie das Spiel sie einstuft.
+- **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal, mit allen fünf Titeln von Anfang an. Im Original braucht es ein
+  amiibo, zwei Titel den Abschluss des Spiels. Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus, links und
+  rechts wechseln den Titel. `launcher/BikeRadio.cpp`; im Spielstand wird nichts freigeschaltet.
+- **Funksprüche** (Seite Ton): An, Nur Text oder Aus, für Personen, die nicht in der Nähe sind. Wer vor Samus steht, spricht weiter, und Szenen
+  bleiben, wie sie sind. Jede Zeile dauert so lange wie sonst, die Handlung läuft also gleich weiter; ganz aus entgehen einem Hinweise, wohin es
+  geht. Ausnahme: die Kartenführung in der Volt-Schmiede, sie endet mit einer Rückfrage. `launcher/Radio.cpp`, `MP4X_RADIO=1` schreibt jede
+  Zeile ins Log.
+- **Funkprotokoll** (Pausemenü, letzte Seite der PC-Einstellungen): die letzten zwölf Funksprüche seit dem Start, die neuesten oben, auch die
+  abgeschalteten. Der ganze Wortlaut steht in der Beschreibung der gewählten Zeile.
+- **Größe der Untertitel** (Seite Ton, 75 bis 150 %): was Personen im Spiel sagen, samt Funkfenster (`launcher/Hud.cpp`). Untertitel an/aus, ihr
+  dunkler Hintergrund und die Lautstärke von Musik, Effekten und Sprache stehen in den Optionen des Spiels.
 - **Leistungsanzeige** (Seite Leistung, oder **F3**): oben zwischen Radar und Energie die Bilder pro Sekunde und die mittlere
   Bildzeit, mit „Details“ auch das längste Bild der letzten halben Sekunde, Renderer, Bildgröße und ein Balken je Bild
   (volle Höhe 50 ms, die Linie liegt bei 16,7 ms). Gezeichnet aus eigenen Buchstaben (`nvn/StatusBox.h`), gleich mit OpenGL und Vulkan.
 - **Meldungen** (`port/Message.h`, abschaltbar auf der Seite Anzeige): kurzer Hinweis oben in der Mitte, wenn ein Controller kommt oder
   geht, bei F11 (TV/Handheld), F1 (Maus) und wenn Vulkan nicht ging und OpenGL läuft. Die Schrift ist die der Spielmenüs: `src/pcmenu/Font.cpp`
   liest sie im Hintergrund aus dem Patch-Paket der eigenen Spielkopie. Neue Meldung: Text in `Strings.inc`, dann `message::Show("Schlüssel", Wert)`.
+  Solange das HUD zu sehen ist, zeigt das Spiel sie selbst: in seinem Feld für kurze Hinweise unter der Energie, mit seiner Schrift und Einblendung
+  (`launcher/Memo.cpp`). Sonst (Menüs, Zwischensequenzen, HUD ausgeblendet) zeichnet der Port sie im selben Aussehen über das Bild.
   „Shader werden übersetzt: 45 %“ steht mit einem Balken da, solange der Treiber Programme übersetzt, die in keinem Cache liegen (erster Start,
   neuer Treiber). Das Spiel bringt sie nach und nach und sagt nie, wie viele es werden: Bis zum Titelbild sind es immer dieselben, daraus
   wird der Anteil; in Leveln steht statt des Anteils
@@ -333,7 +352,14 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Ton, Vibration und die Uhr des Spiels (`port/Pause.h`). Es geht weiter, sobald das Fenster wieder vorn ist. Ebenso, wenn der zuletzt benutzte Controller
   die Verbindung verliert, bis er wieder da ist oder eine Taste gedrückt wird. Laden und Speichern laufen vorher zu Ende.
 - **F12** speichert das Bild als PNG in `screenshots` neben dem Save-Ordner, ohne Meldungen und Leistungsanzeige.
-- **Jetzt neu starten** steht auf den Seiten Grafik, Ton, Randomizer und System (zweimal bestätigen). Fortschritt seit dem letzten Speichern geht verloren.
+- **Schnellmenü**: F2 oder die gehaltene Minus-Taste öffnet links eine kleine Leiste, während das Spiel weiterläuft: Lautstärke, Qualität, Bildrate,
+  Funksprüche, Anzeigen, Leistungsanzeige, Profil und Fotomodus. Eine kurz gedrückte Minus-Taste öffnet wie immer die Karte, nur erst beim Loslassen;
+  „Taste für Schnellmenü“ (Seite Steuerung) schaltet das ab. `src/pcmenu/Quick.cpp`.
+- **Fotomodus**: F10 oder das Schnellmenü hält das Level an, blendet die Anzeigen aus und löst die Kamera (bis 25 m weit); die Tasten stehen am unteren
+  Rand, X blendet sie aus. Räume, die von Samus aus nicht zu sehen sind, können fehlen. `src/core/Photo.cpp`, `launcher/Photo.cpp`.
+- **Profile** (eigene Seite): bis zu vier Sätze Einstellungen unter einem Namen, etwa „Fernseher“ und „Laptop“, in `pc_profiles.ini` neben
+  `pc_settings.ini`. Sprache, Spielmodus und Tasten gehören zu keinem. Was vorher ohne Profil eingestellt war, bleibt als „Eigene“ im Schnellmenü.
+- **Jetzt neu starten** steht auf den Seiten Grafik, Ton, Spielmodus und System (zweimal bestätigen). Fortschritt seit dem letzten Speichern geht verloren.
   Unter Linux ersetzt sich das Programm selbst (`execv`), unter Windows startet der Launcher es neu (Endcode 86), ohne Launcher es sich selbst.
 - **Spiel beenden** steht als letzter Eintrag im Hauptmenü des Titelbilds, mit Text und Aussehen des Spiels (`AddMainEntries` in `src/pcmenu/Build.cpp`).
   Es fragt nicht nach: Dort geht kein Fortschritt verloren.

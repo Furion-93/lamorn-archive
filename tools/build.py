@@ -113,7 +113,9 @@ def profile_flags(profile):
     """the flags that apply a sample profile (build/pgo.prof, or a trial's copy in tools/coldsearch.py)"""
     # The hot and cold thresholds come from all counts of the profile together: enough new markers moved the
     # cold one from 2 to 1 and changed functions in files nobody had touched. So both are fixed.
-    return ['-gline-tables-only', '-fdebug-info-for-profiling',
+    # The original was built with -g: a named float variable then ends a chain of the cortex-a57 register
+    # balancing (docs/compiler.md, "Debug-Informationen"), and no line-tables-only build can show that.
+    return ['-g', '-fdebug-info-for-profiling',
             '-mllvm', '-profile-summary-large-working-set-size-threshold=4000000000',
             '-mllvm', '-profile-summary-huge-working-set-size-threshold=4000000000',
             '-mllvm', '-profile-summary-hot-count=1000', '-mllvm', '-profile-summary-cold-count=2',

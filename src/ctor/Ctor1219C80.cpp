@@ -1416,7 +1416,7 @@ u64 Init1219C80(Obj1219C80* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3
         f32 v154 = At<f32>((void*)v153, 0x8);
         f32 v155 = At<f32>((void*)v153, 0x18);
         f32 v156 = At<f32>((void*)v153, 0x28);
-        f32 t111 = m398 * v155;
+        [[gnu::nodebug]] f32 t111 = m398 * v155;
         f32 t112 = __builtin_elementwise_fma(m396, v154, t111);
         f32 t113 = __builtin_elementwise_fma(m397, v156, t112);
         f32 t114 = __builtin_fabsf(t113);

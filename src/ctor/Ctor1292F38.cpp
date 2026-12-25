@@ -119,7 +119,7 @@ void Init1292F38(Obj1292F38* self, u8* a1) {
                                         f32 v21 = At<f32>((void*)v18, 0x44);
                                         f32 t8 = v16 - v19;
                                         f32 v22 = At<f32>((void*)v6, 0x44);
-                                        f32 t9 = t7 * t7;
+                                        [[gnu::nodebug]] f32 t9 = t7 * t7;
                                         f32 t10 = v22 - v21;
                                         f32 t11 = __builtin_elementwise_fma(t8, t8, t9);
                                         f32 t12 = __builtin_elementwise_fma(t10, t10, t11);

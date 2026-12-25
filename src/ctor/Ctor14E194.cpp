@@ -58,7 +58,7 @@ u64 Init14E194(Obj14E194* self, u8* a1, u64 a2, u32 a3, f32 f0, f32 f1) {
         f32 t22 = t15 * 3.725290298461914e-09f;
         f32 t23 = __builtin_elementwise_fma(-t11, 0.5f, t21);
         f32 t24 = __builtin_elementwise_fma(f1, t22, t23);
-        f32 t25 = __builtin_elementwise_fma(t0, 0.5f, t24);
+        [[gnu::nodebug]] f32 t25 = __builtin_elementwise_fma(t0, 0.5f, t24);
         u64 t26 = (u64)&((f32*)(v8))[(u64)(s32)t19];
         At<f32>((void*)t26, 0x0) = t25;
         u32 t27 = (u32)(t17 & 0x80000001u);

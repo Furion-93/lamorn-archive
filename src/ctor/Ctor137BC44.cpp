@@ -193,10 +193,10 @@ void Fn_710137BC44(Obj137BC44* self, u8* a1, u32 a2, u64 a3, u8* a4, u8* a5, u8*
     u64 v76 = At<u64>((void*)v75, 0x18);
     f32 t65 = (f32)__builtin_bit_cast(u32, v73);
     v4f t66 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t65, vdupq_n_f32(0), 0), 0), t64, 0);
-    v4f t67 = vcombine_f32(vget_low_f32(vrecpeq_f32(t66)), vdup_n_f32(0));
+    v4f t67 = vcombine_f32(vrecpe_f32(vget_low_f32(t66)), vdup_n_f32(0));
     f32 t68 = (f32)__builtin_bit_cast(u32, v74);
     v4f t69 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t68, vdupq_n_f32(0), 0), 0), t64, 0);
-    v4f t70 = vcombine_f32(vget_low_f32(vrecpeq_f32(t69)), vdup_n_f32(0));
+    v4f t70 = vcombine_f32(vrecpe_f32(vget_low_f32(t69)), vdup_n_f32(0));
     At<u64>(frame, 0x20) = vgetq_lane_u64(vreinterpretq_u64_f32(t67), 0);
     At<u64>(frame, 0x28) = vgetq_lane_u64(vreinterpretq_u64_f32(t67), 1);
     At<u64>(frame, 0x30) = vgetq_lane_u64(vreinterpretq_u64_f32(t70), 0);

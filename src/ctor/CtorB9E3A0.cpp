@@ -107,8 +107,8 @@ u32 InitB9E3A0(ObjB9E3A0* self, u8* a1, u64 a2, u8* a3, u8* a4) {
         m5 = t18;
         m6 = t16;
     } else {
-        f32 t24 = t16 * t16;
-        f32 t25 = __builtin_elementwise_fma(t15, t15, t24);
+        [[gnu::nodebug]] f32 t24 = t16 * t16;
+        [[gnu::nodebug]] f32 t25 = __builtin_elementwise_fma(t15, t15, t24);
         f32 v19 = G_71013BE960;
         f32 t26 = __builtin_elementwise_fma(t18, t18, t25);
         f32 m0;

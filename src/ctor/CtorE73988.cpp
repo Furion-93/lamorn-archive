@@ -71,7 +71,7 @@ Floats4f GetE73988(ObjE73988* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 
         } else {
             f32 t20 = 1.0f / t17;
             f32 t21 = t16 * v4;
-            f32 t22 = __builtin_elementwise_fma(t6, v7, t21);
+            [[gnu::nodebug]] f32 t22 = __builtin_elementwise_fma(t6, v7, t21);
             f32 t23 = t22 * t20;
             m0 = t23;
         }

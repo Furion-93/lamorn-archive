@@ -51,8 +51,9 @@ u32 InitB65D68(ObjB65D68* self, u8* a1, u8* a2) {
         m6 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)__builtin_bswap32(m6);
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)__builtin_bswap32(m6)));  // cold
     u32 m29;
     if (t2 == 0) {
         m29 = 0x0;

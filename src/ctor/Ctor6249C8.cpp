@@ -874,17 +874,7 @@ u64 Fn_71006249C8(Obj6249C8* self, u64 a1, u8* a2, u64 a3) {
                         if (v115 == v114) {
                             At<u64>(frame, 0x8) = 0x0;
                             At<void*>(frame, 0x10) = G_7101825338;
-                            for (;;) {
-                                u32 t73 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t74 = (u32)(t73 + 0x1u);
-                                u32 t75 = t73;
-                                u32 t76 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t75, t74, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t76 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             Fn_FireConnection(self, a1, l14, (frame + 0x8), (frame + 0x38));
                             u64 v116 = At<u64>(frame, 0x10);
                             u32 m248;

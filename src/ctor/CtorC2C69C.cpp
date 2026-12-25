@@ -183,17 +183,7 @@ void InitC2C69C(ObjC2C69C* self, u8* a1, u8* a2) {
                     self->mUnk18 = v28;
                     u64 m100;
                     if (m72 != 0) {
-                        for (;;) {
-                            u32 t11 = __atomic_load_n((u32*)((u8*)m72 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t12 = (u32)(t11 + 0x1u);
-                            u32 t13 = t11;
-                            u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m72 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t14 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)m72 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v29 = At<u64>(loc8, 0x8);
                         u64 m91;
                         if (v29 == 0) {
@@ -295,17 +285,7 @@ void InitC2C69C(ObjC2C69C* self, u8* a1, u8* a2) {
                         self->mUnk18 = v37;
                         u64 m165;
                         if (m137 != 0) {
-                            for (;;) {
-                                u32 t27 = __atomic_load_n((u32*)((u8*)m137 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t28 = (u32)(t27 + 0x1u);
-                                u32 t29 = t27;
-                                u32 t30 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m137 + 0x8), &t29, t28, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t30 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)m137 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v38 = At<u64>(loc8, 0x8);
                             u64 m156;
                             if (v38 == 0) {

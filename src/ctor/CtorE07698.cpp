@@ -78,9 +78,9 @@ void* InitE07698(ObjE07698* self, u8* a1) {
             u64 v21 = At<u64>((void*)v0, 0x1B0);
             u64 t11 = (u64)(v20 << 7);
             u64 t12 = (u64)(t11 - (v20 << 4));
-            u64 l0 = t12;
-            u64 l1 = (u64)(u64)(u8*)v21 + 0x2C;
-            for (;;) {
+            u8 (*l1)[0x70] = (u8 (*)[0x70])((u64)(u64)(u8*)v21 + 0x2C);
+            u8 (*e1)[0x70] = (u8 (*)[0x70])((u8*)l1 + (t12));
+            for (; l1 != e1; ++l1) {
                 u32 v22 = (u32)At<u8>((void*)l1, -0x2C);
                 if (!(v22 == 0)) {
                     f32 v23 = At<f32>((void*)l1, -0x20);
@@ -109,16 +109,6 @@ void* InitE07698(ObjE07698* self, u8* a1) {
                     v4f t24 = vmaxq_f32(t21, t22);
                     At<f32>(self, 0x30) = vgetq_lane_f32(t23, 2);
                     At<f32>(self, 0x3C) = vgetq_lane_f32(t24, 2);
-                }
-                u64 t25 = (u64)(l0 - 0x70ull);
-                if (l0 != 0x70ull) {
-                    u64 nl0 = t25;
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x70;
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                } else {
-                    break;
                 }
             }
         }

@@ -125,7 +125,9 @@ u64 Init207198(Obj207198* self, u64 a1, u8* a2) {
         u64 m14;
         if (v12 != t6) {
             self->mUnkA8 = (u8)t6;
-            u64 t7 = (u64)((t6 != 0x0u) ? 0x736787B9ull : 0xB853A759ull);
+            u64 t7 = (u64)(0x736787B9ull);
+            if (!((t6 != 0x0u)))  // cold
+                t7 = (u64)(0xB853A759ull);  // cold
             u64 r3 = Fn_CEntityComponent_SendState(self, t7, a1);
             m14 = r3;
         } else {

@@ -283,17 +283,7 @@ u64 Fn_71006DB310(Obj6DB310* self, u8* a1, u8* a2, u64 a3) {
                     u64 m56;
                     u64 m57;
                     if (v47 != 0) {
-                        for (;;) {
-                            u32 t26 = __atomic_load_n((u32*)((u8*)v47 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t27 = (u32)(t26 + 0x1u);
-                            u32 t28 = t26;
-                            u32 t29 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v47 + 0x8), &t28, t27, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t29 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v47 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v49 = At<u64>(frame, 0x0);
                         u64 v50 = At<u64>(frame, 0x10);
                         m56 = v49;

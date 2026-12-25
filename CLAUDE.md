@@ -16,6 +16,8 @@ tool output stay English, README is German (README.en.md is its short English fo
 - Compiler: LLVM 17 (snapshot 17-init-17284) in toolchains/ (tools/fetch_llvm.py), picked by build.py.
   Until 04.12.2026 it was 19.1.7: old source tricks (asm barriers, odd orders) may only work around LLVM 19;
   try the plain code first. tools/flagsweep.py / compare_compilers.py measure versions and options.
+- The original was built with `-g`, and so is src/: a named float variable changes `fmul`/`fmadd` registers (docs/compiler.md,
+  "Debug-Informationen"). `[[gnu::nodebug]]` = the original had no variable there; tools/fpnames.py finds them.
 - The user's dump lies beside the repository: ..\MP4\Metroid Prime 4 Beyond_data. The PC port project
   (..\Switch2Recomp\games\MetroidPrime4) is separate; don't change it from here.
 - No absolute paths of a machine, names, e-mail addresses or tokens in tracked files; tools find neighbours with common.beside().

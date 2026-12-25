@@ -714,17 +714,7 @@ void Fn_710027E758(Obj27E758* self, u8* a1, u32 a2) {
                         Fn_memcpy((frame + 0xC), v99, 0x30);
                         At<u64>(frame, 0x40) = 0x0;
                         At<void*>(frame, 0x48) = G_7101825338;
-                        for (;;) {
-                            u32 t59 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t60 = (u32)(t59 + 0x1u);
-                            u32 t61 = t59;
-                            u32 t62 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t61, t60, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t62 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v100 = self->mUnk10;
                         u64 v101 = (u64)(s32)At<u32>((void*)v100, 0x30);
                         if (!((u32)v101 == 0)) {

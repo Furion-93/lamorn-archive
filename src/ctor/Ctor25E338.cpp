@@ -156,8 +156,8 @@ void Fn_710025E338(Obj25E338* self, u8* a1, u8* a2) {
             f32 v36 = At<f32>(a2, 0x14);
             f32 t28 = v7 - v34;
             f32 v37 = At<f32>(a2, 0x24);
-            f32 t29 = t27 * v36;
-            f32 t30 = __builtin_elementwise_fma(v35, t26, t29);
+            [[gnu::nodebug]] f32 t29 = t27 * v36;
+            [[gnu::nodebug]] f32 t30 = __builtin_elementwise_fma(v35, t26, t29);
             f32 v38 = self->mUnk14;
             f32 t31 = __builtin_elementwise_fma(v37, t28, t30);
             f32 t32 = t31 - v38;

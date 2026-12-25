@@ -45,7 +45,7 @@ u32 Fn_710058D02C(Obj58D02C* self) {
         f32 t7 = v6 - v7;
         f32 v8 = self->mUnk18;
         f32 t8 = v8 - v7;
-        f32 t9 = -(t2 * t7);
+        [[gnu::nodebug]] f32 t9 = -(t2 * t7);
         f32 t10 = __builtin_elementwise_fma(t0, t8, t9);
         u32 t11 = __builtin_bit_cast(u32, t10);
         if ((u32)(0x7F800000u & (u32)~t11) == 0) {

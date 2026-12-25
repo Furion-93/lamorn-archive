@@ -121,7 +121,9 @@ u64 Init215340(Obj215340* self, u64 a1, f32 f0) {
                             u32 r2 = Fn_7100120820(v6, a1, (frame + 0x0));
                             f32 v17 = At<f32>(frame, 0x4);
                             f32 t9 = v17 - v16;
-                            f32 t10 = ((u32)(r2 & 0x1u) != 0) ? t9 : 0.0f;
+                            f32 t10 = t9;
+                            if (!(((u32)(r2 & 0x1u) != 0)))  // cold
+                                t10 = 0.0f;  // cold
                             u64 r3 = Fn_ChannelUser_FindLinkedChannel(self, a1);
                             f32 m16;
                             if (r3 != 0) {
@@ -209,7 +211,9 @@ u64 Init215340(Obj215340* self, u64 a1, f32 f0) {
                                                 } else {
                                                     u64 v26 = self->mUnk20;
                                                     u64 r7 = Fn_71002159C0(a1, v26);
-                                                    u64 t15 = (u64)(((u32)((u32)r7 & 0x1u) != 0) ? 0x60ull : 0x5Cull);
+                                                    u64 t15 = (u64)(0x60ull);
+                                                    if (!(((u32)((u32)r7 & 0x1u) != 0)))  // cold
+                                                        t15 = (u64)(0x5Cull);  // cold
                                                     u64 t16 = (u64)((u8*)r3) + t15;
                                                     f32 v27 = At<f32>((void*)t16, 0x0);
                                                     if (!(v27 <= t10)) {

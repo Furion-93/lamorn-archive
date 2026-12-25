@@ -275,9 +275,9 @@ u64 Init1276F50(Obj1276F50* self, u64 a1, u8* a2) {
                                         m28 = l9;
                                     } else {
                                         f32 v41 = At<f32>(frame, 0x8);
-                                        f32 t35 = v41 * v39;
+                                        [[gnu::nodebug]] f32 t35 = v41 * v39;
                                         f32 v42 = At<f32>(frame, 0x10);
-                                        f32 t36 = __builtin_elementwise_fma(v42, v38, t35);
+                                        [[gnu::nodebug]] f32 t36 = __builtin_elementwise_fma(v42, v38, t35);
                                         f32 v43 = At<f32>(frame, 0xC);
                                         f32 t37 = __builtin_elementwise_fma(v43, v40, t36);
                                         u32 t38 = (u32)((t37 < 0.0f) ? 1 : 0);
@@ -345,8 +345,9 @@ u64 Init1276F50(Obj1276F50* self, u64 a1, u8* a2) {
                         u32 t47 = (u32)(v9 == 0 ? 0 : ((s32)t46 == (u32)1 << 31 && (s32)v9 == -1) ? (s32)t46 : (s32)t46 / (s32)v9);
                         u32 t48 = (u32)(t46 - t47 * v9);
                         u32 t49 = (u32)(((u64)(l14 & 0x1ull) == 0) ? t48 : t45);
-                        u32 t50 = (u32)(((u64)(l14 & 0x1ull) == 0) ? t45 : t48);
-                        u32 t51 = (u32)((m51 != 0x0u) ? t49 : t50);
+                        u32 t51 = (u32)(t49);
+                        if (!((m51 != 0x0u)))  // cold
+                            t51 = (u32)((u32)((u32)(((u64)(l14 & 0x1ull) == 0) ? t45 : t48)));  // cold
                         f32 t52 = (f32)(s32)t51;
                         u32 t53 = (u32)(v9 - t51);
                         u32 t54 = (u32)(v9 == 0 ? 0 : ((s32)t53 == (u32)1 << 31 && (s32)v9 == -1) ? (s32)t53 : (s32)t53 / (s32)v9);

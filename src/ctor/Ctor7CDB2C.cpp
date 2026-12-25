@@ -3173,9 +3173,9 @@ u32 Fn_71007CDB2C(Obj7CDB2C* self, u8* a1) {
                 u64 v576 = At<u64>(a1, 0xF8);
                 u64 t351 = (u64)(v575 << 3);
                 u64 l6 = m726;
-                u64 l7 = v576;
-                u64 l8 = t351;
-                for (;;) {
+                u64* l7 = (u64*)(v576);
+                u64* e7 = l7 + v575;
+                for (; l7 != e7; ++l7) {
                     u64 v577 = At<u64>((void*)l7, 0x0);
                     u32 v578 = At<u32>((void*)v577, 0x18);
                     u32 t352 = (u32)(v578 & 0x1FF800u);
@@ -3194,18 +3194,8 @@ u32 Fn_71007CDB2C(Obj7CDB2C* self, u8* a1) {
                     } else {
                         m730 = l6;
                     }
-                    u64 t355 = (u64)(l8 - 0x8ull);
-                    if (l8 != 0x8ull) {
-                        u64 nl6 = m730;
-                        u64 nl7 = (u64)((u64)l7 + 0x8);
-                        u64 nl8 = t355;
-                        l6 = nl6;
-                        l7 = nl7;
-                        l8 = nl8;
-                        continue;
-                    } else {
-                        break;
-                    }
+                    u64 nl6 = m730;
+                    l6 = nl6;
                 }
             }
         }

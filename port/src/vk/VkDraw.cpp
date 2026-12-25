@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <limits>
 #include <mutex>
+#include <thread>
 
 #include "Hitch.h"
 #include "port/Port.h"
@@ -531,6 +532,25 @@ VkFormat VertexFormat(VkFormat f) {
     return f;
 }
 
+// MP4_VKSLOWCOMPILE=<ms>: every shader takes the driver so long (tests: lavapipe compiles while it draws, so what a real driver
+// makes a draw wait for does not show). A whole pipeline takes twice that; the cache on disk is not asked (VkDevice.cpp).
+void SlowCompile(int shaders) {
+    if (gDev.slowCompile > 0) std::this_thread::sleep_for(std::chrono::milliseconds(gDev.slowCompile * shaders));
+}
+
+// The drawing thread waits for a compiler: counted as pipelines, and with MP4_HITCHLOG=<ms> a line for each
+struct DrawWaits {
+    explicit DrawWaits(const char* w) : what(w), hitch(nvn::gl::kHitchPipeline, 0), start(std::chrono::steady_clock::now()) {}
+    ~DrawWaits() {
+        if (!nvn::gHitchDetails.load(std::memory_order_relaxed)) return;
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+        if (ms >= 2) port::Log("hitch: drawing waited %.1f ms for %s", ms, what);
+    }
+    const char* what;
+    nvn::HitchTimer hitch;
+    std::chrono::steady_clock::time_point start;
+};
+
 // quick: only when the driver need not compile for it (it is in the cache); *compile: it would have to
 // part: 0 all, else the library of that part
 constexpr uint32_t kInputPart = VK_GRAPHICS_PIPELINE_LIBRARY_VERTEX_INPUT_INTERFACE_BIT_EXT, kFrontPart = VK_GRAPHICS_PIPELINE_LIBRARY_PRE_RASTERIZATION_SHADERS_BIT_EXT,
@@ -628,6 +648,7 @@ VkPipeline Create(const Stages& from, const PipelineKey& k, uint32_t part, bool 
     if (quick) ci.flags |= VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT;
     nvn::HitchTimer hitch(nvn::gl::kHitchPipeline);
     VkPipeline line = VK_NULL_HANDLE;
+    SlowCompile(part == 0 ? 2 : part == kFrontPart || part == kPixelPart ? 1 : 0);
     const VkResult r = vk.CreateGraphicsPipelines(gDev.device, gDev.cache, 1, &ci, nullptr, &line);
     if (compile) *compile = r == VK_PIPELINE_COMPILE_REQUIRED;
     Ok(r, "vkCreateGraphicsPipelines");
@@ -644,7 +665,7 @@ VkPipeline MakePipeline(const Program& prog, const PipelineKey& k, bool quick = 
 
 // what of a draw's state the shaders before the rasterizer are compiled for
 uint32_t FrontKey(const PipelineKey& k) { return (uint32_t)k.zeroToOne | (uint32_t)k.depthClamp << 1 | (uint32_t)k.polygon << 2; }
-std::atomic<uint32_t> gLastFront{1 | 2 << 2};
+std::atomic<uint32_t> gLastFront{2 << 2};  // of the game's draws
 
 bool RunPart(const Parts& p, Line& l, bool pixel, uint32_t front) {  // false: another thread has begun with it
     int waits = Line::kWaits;
@@ -688,14 +709,22 @@ VkPipeline FromParts(Program& prog, const PipelineKey& k, bool wait) {
     const uint32_t key = FrontKey(k);
     const std::shared_ptr<Line> front = prog.parts->Front(key);
     Line& pixel = prog.parts->pixel;
-    if (pixel.state != Line::kDone || front->state != Line::kDone) {
+    const int began = front->state;
+    if (pixel.state != Line::kDone || began != Line::kDone) {
         if (prog.askedFront != key) {
             prog.askedFront = key;
             StartWork([parts = prog.parts, key] { RunPart(*parts, *parts->Front(key), false, key); });
             if (!wait) StartWork([parts = prog.parts, key] { RunPart(*parts, parts->pixel, true, key); });
         }
         if (!wait) return VK_NULL_HANDLE;
-        nvn::HitchTimer hitch(nvn::gl::kHitchPipeline, 0);
+        static const char* const kLate[3][3] = {{"shaders (vertex not begun, pixel not begun)", "shaders (vertex not begun, pixel runs)", "shaders (vertex not begun)"},
+                                                {"shaders (vertex runs, pixel not begun)", "shaders (vertex runs, pixel runs)", "shaders (vertex runs)"},
+                                                {"shaders (pixel not begun)", "shaders (pixel runs)", "shaders"}};
+        static thread_local char what[200];
+        const int64_t asked = prog.parts->hurried;
+        const int64_t now = std::chrono::steady_clock::now().time_since_epoch().count();
+        std::snprintf(what, sizeof(what), "%s, hurried %.1f ms ago, open %s", kLate[began][pixel.state.load()], asked ? (now - asked) / 1e6 : -1.0, WorkOpen().c_str());
+        DrawWaits waits(what);
         if (!RunPart(*prog.parts, pixel, true, key)) pixel.state.wait(Line::kRuns);
         if (!RunPart(*prog.parts, *front, false, key)) front->state.wait(Line::kRuns);
     }
@@ -771,7 +800,7 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
             k.attribOffset[i] = kind ? 16 : 0, k.attribBinding[i] = 16;
         }
     }
-    gLastFront.store(FrontKey(k), std::memory_order_relaxed);
+    if (!gQueriesOff) gLastFront.store(FrontKey(k), std::memory_order_relaxed);  // no OwnDraw
     auto it = prog.pipelines.find(k);
     const bool fresh = it == prog.pipelines.end();
     if (fresh) it = prog.pipelines.emplace(k, std::make_shared<Line>()).first;
@@ -822,7 +851,7 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
     }
     if (ready) *ready = false;
     if (!wait) return VK_NULL_HANDLE;
-    nvn::HitchTimer hitch(nvn::gl::kHitchPipeline, 0);  // also for a thread
+    DrawWaits drawWaits("a whole pipeline");  // also for a thread
     int waits = Line::kWaits;
     if (l.state.compare_exchange_strong(waits, Line::kRuns)) {  // no thread has begun with it
         l.line = MakePipeline(prog, k);
@@ -1013,6 +1042,11 @@ void CompileParts(const std::shared_ptr<Parts>& parts) {
     const uint32_t front = gLastFront.load(std::memory_order_relaxed);  // most likely the next draw's
     if (RunPart(*parts, *parts->Front(front), false, front) | RunPart(*parts, parts->pixel, true, front)) StoreNowAndThen();
 }
+void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key) {
+    parts->hurried = std::chrono::steady_clock::now().time_since_epoch().count();
+    if (parts->pixel.state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, parts->pixel, true, key); });
+    if (parts->Front(key)->state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, *parts->Front(key), false, key); });
+}
 
 // ============================================================================ outside of passes
 
@@ -1200,6 +1234,7 @@ static bool MakeCompute(Line& l, VkShaderModule module, VkPipelineLayout layout)
     ci.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT, ci.stage.module = module, ci.stage.pName = "main";
     ci.layout = layout;
     nvn::HitchTimer hitch(nvn::gl::kHitchPipeline);
+    SlowCompile(1);
     Ok(vk.CreateComputePipelines(gDev.device, gDev.cache, 1, &ci, nullptr, &l.line), "vkCreateComputePipelines");
     l.state = Line::kDone;
     l.state.notify_all();
@@ -1222,7 +1257,10 @@ void Dispatch(GLuint x, GLuint y, GLuint z) {
     if (!x || !y || !z) return;
     Program& prog = *g.program;
     if (!prog.compute) return SetError(GL_INVALID_OPERATION);
-    if (!MakeCompute(*prog.compute, prog.modules[0], prog.layout->layout)) prog.compute->state.wait(Line::kRuns);
+    if (prog.compute->state != Line::kDone) {
+        DrawWaits waits("a compute pipeline");
+        if (!MakeCompute(*prog.compute, prog.modules[0], prog.layout->layout)) prog.compute->state.wait(Line::kRuns);
+    }
     const VkPipeline line = prog.compute->line;
     if (!line) return;
     Collect(prog.p);

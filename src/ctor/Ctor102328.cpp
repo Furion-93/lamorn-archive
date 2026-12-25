@@ -34,23 +34,13 @@ void Init102328(Obj102328* self, u64 a1) {
         if ((u32)v2 != 0) {
             u64 t2 = (u64)(v2 + (v2 << 4));
             u64 t3 = (u64)(t2 << 3);
-            u64 l0 = r0;
+            u8 (*l0)[0x88] = (u8 (*)[0x88])(r0);
             u64 l1 = v1;
-            u64 l2 = t3;
-            for (;;) {
-                Fn_Record88_C1EOS_(l0, l1);
-                u64 t4 = (u64)(l2 - 0x88ull);
-                if (l2 != 0x88ull) {
-                    u64 nl0 = (u64)(u64)(u8*)l0 + 0x88;
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x88;
-                    u64 nl2 = t4;
-                    l0 = nl0;
-                    l1 = nl1;
-                    l2 = nl2;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e0)[0x88] = (u8 (*)[0x88])((u8*)l0 + (t3));
+            for (; l0 != e0; ++l0) {
+                Fn_Record88_C1EOS_(((u64)l0), l1);
+                u64 nl1 = (u64)(u64)(u8*)l1 + 0x88;
+                l1 = nl1;
             }
             u64 v3 = self->mUnk08;
             u64 v4 = (u64)(s32)self->mUnk00;

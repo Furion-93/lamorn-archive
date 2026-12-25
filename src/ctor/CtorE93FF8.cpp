@@ -203,7 +203,7 @@ u64 Fn_7100E93FF8(f32 f0, ObjE93FF8* self, u8* a1, u8* a2, u8* a3) {
         u64 v36 = At<u64>((void*)m7, 0x10);
         u32 v37 = At<u32>(a3, 0x0);
         f32 t39 = t37 * r8;
-        f32 t40 = t38 * r11;
+        [[gnu::nodebug]] f32 t40 = t38 * r11;
         f32 v38 = At<f32>((void*)v36, 0x1C8);
         f32 t41 = t18 / t39;
         f32 t42 = t19 / t40;

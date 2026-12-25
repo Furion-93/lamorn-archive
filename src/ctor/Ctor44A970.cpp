@@ -482,8 +482,9 @@ u32 Fn_710044A970(Obj44A970* self, u64 a1, u64 a2) {
                         __atomic_add_fetch((u32*)((u8*)v90 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         u64 v91 = At<u64>((void*)m57, 0x0);
                         u64 v92 = At<u64>((void*)v88, 0x78);
-                        u64 t52 = (u64)(v88 + 0x3CD0ull);
-                        u64 t53 = (u64)((v92 != 0x0ull) ? (u64)((u64)v92 + 0xC8) : t52);
+                        u64 t53 = (u64)((u64)((u64)v92 + 0xC8));
+                        if (!((v92 != 0x0ull)))  // cold
+                            t53 = (u64)((u64)((u64)(v88 + 0x3CD0ull)));  // cold
                         u64 v93 = At<u64>((void*)v91, 0x30);
                         u64 v94 = At<u64>((void*)v91, 0x38);
                         u64 m233;

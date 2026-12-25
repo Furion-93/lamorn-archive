@@ -109,7 +109,8 @@ void FrameE963B4(SelfE963B4* self, EntityWorld* world, void* ctx, CameraE963B4* 
             p.z = oz + p.z;
         } else if (e1 > 0.0f) {
             f32 k = e1 + e2 >= 0.0f ? (e1 - e2) * 0.5f : e1;
-            f32 ox = xx * k, oy = xy * k, oz = xz * k;
+            f32 prod1 = xy * k;
+            f32 ox = xx * k, oy = prod1, oz = xz * k;
             p.x = p.x - ox;
             p.y = p.y - oy;
             p.z = p.z - oz;
@@ -124,7 +125,7 @@ void FrameE963B4(SelfE963B4* self, EntityWorld* world, void* ctx, CameraE963B4* 
         if (AnimE963B4* a = FindAnimE963B4(ctx, world, 2)) {
             Vec3_598838 q = ClosestE963B4(a->mPath, &p, &nx);
             f32 dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z;
-            f32 w = inv * (tanHalf * __builtin_fabsf(Dot(dx, dy, dz, m.m[0][2], m.m[1][2], m.m[2][2])));
+            [[gnu::nodebug]] f32 w = inv * (tanHalf * __builtin_fabsf(Dot(dx, dy, dz, m.m[0][2], m.m[1][2], m.m[2][2])));
             f32 s = w - Dot(dx, dy, dz, up.x, up.y, up.z);
             if (s > 0.0f) {
                 f32 ox = up.x * s, oy = up.y * s, oz = up.z * s;

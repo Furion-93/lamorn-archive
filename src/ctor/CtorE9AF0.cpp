@@ -377,17 +377,7 @@ u64 InitE9AF0(ObjE9AF0* self, u64 a1) {
                     u32 v52 = At<u32>((void*)v51, 0x18);
                     At<u8>(loc8, 0x44) = 0x0;
                     At<u32>(loc8, 0x10) = v52;
-                    for (;;) {
-                        u32 t27 = __atomic_load_n((u32*)((u8*)v47 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t28 = (u32)(t27 + 0x1u);
-                        u32 t29 = t27;
-                        u32 t30 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v47 + 0x8), &t29, t28, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t30 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v47 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 r5 = Fn_FireConnection(self, a1, l7, (loc8 + 0x0), (loc8 + 0x10));
                     u64 v53 = At<u64>(loc8, 0x8);
                     u32 m63;

@@ -65,7 +65,7 @@ u64 Fn_7100463520(Obj463520* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 v20 = At<f32>((void*)v7, 0x2C);
         f32 t7 = __builtin_elementwise_fma(-(v17), v20, t5);
         v4f t8 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v17, vdupq_n_f32(0), 0), 0), t6, 2);
-        f32 t9 = -(v12 * v16);
+        [[gnu::nodebug]] f32 t9 = -(v12 * v16);
         v4f t10 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t7, vdupq_n_f32(0), 0), 0), t8, 3);
         f32 t11 = __builtin_elementwise_fma(-(v10), v14, t9);
         v4f t12 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v12, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(v10, vdupq_n_f32(0), 0), 1);

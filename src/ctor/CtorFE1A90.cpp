@@ -130,7 +130,9 @@ f32 Fn_7100FE1A90(ObjFE1A90* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                     }
                     u64 v24 = self->mUnk30;
                     f32 v25 = At<f32>((void*)v24, 0x60);
-                    u64 t23 = (u64)((!(v25 <= m12)) ? (u64)a5 : (u64)a4);
+                    u64 t23 = (u64)((u64)a5);
+                    if (!((!(v25 <= m12))))  // cold
+                        t23 = (u64)((u64)a4);  // cold
                     u64 t24 = (u64)(t23 & 0xFFFFFFFFull);
                     Fn_CEntityComponent_SendState(self, t24, a1, 0x0, 0x0, 0x0, 0x0);
                     u64 t25 = (u64)((u64)a3 & 0xFFFFFFFFull);

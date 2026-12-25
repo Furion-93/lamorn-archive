@@ -52,7 +52,9 @@ void Init12E9F2C(Obj12E9F2C* self, u8* a1, u64 a2) {
                         u64 l3 = (u64)(u64)(u8*)v3 + 0x10;
                         u64 l4 = v4;
                         for (;;) {
-                            u64 t4 = (u64)((l4 != 0x0ull) ? (u64)(u64)((u8*)l4 + 0x40) : l3);
+                            u64 t4 = (u64)((u64)(u64)((u8*)l4 + 0x40));
+                            if (!((l4 != 0x0ull)))  // cold
+                                t4 = (u64)(l3);  // cold
                             u64 v5 = At<u64>((void*)t4, 0x0);
                             u32 m7;
                             u64 m4;

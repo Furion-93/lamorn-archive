@@ -808,7 +808,8 @@ Ret310390 Fn_7100310390(Obj310390* self, u64 a1) {
                 } else {
                     m167 = m166;
                 }
-                u64 t84 = (u64)(v143 + l7 * 0x60ull);
+                u64 prod1 = v143 + l7 * 0x60ull;
+                u64 t84 = (u64)(prod1);
                 u32 v151 = At<u32>((void*)t84, 0x4C);
                 u64 m178;
                 u64 m181;

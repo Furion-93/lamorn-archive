@@ -41,7 +41,7 @@ u32 InitDF2894(ObjDF2894* self, u8* a1, u64 a2, u8* a3) {
         u32 t3 = (u32)(t2 & 0xFFFFFFFu);
         f32 t4 = (f32)(u32)t3;
         f32 t5 = t4 * 3.725290298461914e-09f;
-        f32 t6 = __builtin_elementwise_fma(t5, t1, v8);
+        [[gnu::nodebug]] f32 t6 = __builtin_elementwise_fma(t5, t1, v8);
         At<f32>(a3, 0x0) = t6;
     }
     return t0;

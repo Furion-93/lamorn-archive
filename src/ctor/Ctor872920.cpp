@@ -44,12 +44,12 @@ Floats4f Fn_7100872920(Obj872920* self, u8* a1, f32 f0, f32 f1) {
     At<u32>((void*)v0, 0x0) = t2;
     f32 t5 = t3 * 3.725290298461914e-09f;
     f32 t6 = t5 + -0.5f;
-    f32 t7 = t6 * f0;
+    [[gnu::nodebug]] f32 t7 = t6 * f0;
     f32 t8 = (f32)(u32)t4;
     f32 t9 = t7 * v2;
     f32 t10 = t8 * 3.725290298461914e-09f;
     f32 t11 = t10 + -0.5f;
-    f32 t12 = t11 * f1;
+    [[gnu::nodebug]] f32 t12 = t11 * f1;
     f32 v3 = At<f32>(G_71013BED30, 0);
     f32 t13 = t12 * v2;
     f32 t14 = __builtin_fabsf(t9);

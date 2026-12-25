@@ -50,7 +50,7 @@ u32 Fn_71012A669C(Obj12A669C* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         f32 t2 = __builtin_elementwise_fma(t0, t0, 0.0f);
         f32 t3 = __builtin_elementwise_fma(t1, t1, t2);
         f32 v6 = At<f32>((void*)v3, 0x50);
-        f32 t4 = v6 * v6;
+        [[gnu::nodebug]] f32 t4 = v6 * v6;
         u32 m24;
         if (t3 < t4) {
             m24 = 0x0;

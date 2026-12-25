@@ -154,7 +154,7 @@ f32 InitB3A11C(ObjB3A11C* self, u8* a1) {
                         At<f32>(frame, 0x8) = m12;
                         f32 r6 = Fn_AngleBetween((frame + 0xC), (frame + 0x0));
                         f32 v29 = At<f32>(G_71013BEE04, 0);
-                        f32 t25 = r6 * v29;
+                        [[gnu::nodebug]] f32 t25 = r6 * v29;
                         f32 t26 = t25 * 360.0f;
                         m13 = t26;
                         m14 = 0x0;

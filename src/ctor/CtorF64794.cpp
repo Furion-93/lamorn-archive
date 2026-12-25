@@ -60,12 +60,12 @@ u32 Fn_7100F64794(ObjF64794* self, u64 a1) {
                 f32 t6 = v14 - v12;
                 f32 v15 = At<f32>((void*)v11, 0x44);
                 f32 t7 = v15 - v13;
-                f32 t8 = __builtin_elementwise_fma(t6, t6, 0.0f);
+                [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(t6, t6, 0.0f);
                 f32 t9 = __builtin_elementwise_fma(t7, t7, t8);
                 f32 r3 = Fn_ParamSize2A1930(a1, r1, 0x0, t6, t7);
                 f32 t10 = r2 + r3;
                 f32 t11 = t10 + 1.1920928955078125e-07f;
-                f32 t12 = t11 * t11;
+                [[gnu::nodebug]] f32 t12 = t11 * t11;
                 u32 m3;
                 if (!(t9 <= t12)) {
                     m3 = 0x0;

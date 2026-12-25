@@ -207,7 +207,7 @@ void Get6B3B4C(Obj6B3B4C* self, EntityWorld* world, Ids6B3B4C* ids, f32 dt) {
                     f32 dx = tp.x - pos.x;
                     f32 dy = tp.y - pos.y;
                     f32 dz = tp.z - pos.z;
-                    f32 d2 = dx * dx + dy * dy + dz * dz;
+                    [[gnu::nodebug]] f32 d2 = dx * dx + dy * dy + dz * dz;
                     o = (Owner6B3B4C*)Slot6B3B4C(world, target->mOwner);
                     ((Ent6B3B4C*)o)->GetTypeId();
                     f32 r = o->mUseB ? o->mRangeB : o->mRangeA;

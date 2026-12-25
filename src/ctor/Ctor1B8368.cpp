@@ -198,8 +198,8 @@ Ret1B8368 Init1B8368(Obj1B8368* self, u8* a1, u32 a2) {
         f32 t107 = t106 * v37;
         f32 t108 = t107 * 0.5f;
         f32 r0 = Fn_tanf(t108);
-        f32 t109 = v27 * v36;
-        f32 t110 = t109 * v37;
+        [[gnu::nodebug]] f32 t109 = v27 * v36;
+        [[gnu::nodebug]] f32 t110 = t109 * v37;
         f32 t111 = t110 * 0.5f;
         f32 r1 = Fn_tanf(t111);
         f32 t112 = r0 / r1;

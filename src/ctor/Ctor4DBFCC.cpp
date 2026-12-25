@@ -202,13 +202,16 @@ u64 Init4DBFCC(Obj4DBFCC* self, u8* a1) {
                     f32 t127 = v9 + t123;  // cold
                     f32 t128 = v4 - t125;  // cold
                     f32 t129 = v5 - t126;  // cold
-                    f32 t130 = t125 - v4;  // cold
-                    f32 t131 = t126 - v5;  // cold
                     f32 t132 = v8 - t127;  // cold
-                    f32 t133 = t127 - v8;  // cold
-                    f32 t134 = (!(t17 > 0.0f)) ? t128 : t130;  // cold
-                    f32 t135 = (!(t17 > 0.0f)) ? t129 : t131;  // cold
-                    f32 t136 = (!(t17 > 0.0f)) ? t132 : t133;  // cold
+                    f32 t134 = t128;  // cold
+                    if (!((!(t17 > 0.0f))))  // warm 100
+                        t134 = (f32)(t125 - v4);  // warm 100
+                    f32 t135 = t129;  // cold
+                    if (!((!(t17 > 0.0f))))  // warm 100
+                        t135 = (f32)(t126 - v5);  // warm 100
+                    f32 t136 = t132;  // cold
+                    if (!((!(t17 > 0.0f))))  // warm 100
+                        t136 = (f32)(t127 - v8);  // warm 100
                     At<f32>(loc8, 0x0) = t134;  // cold
                     At<f32>(loc8, 0x4) = t135;  // cold
                     f32 t137 = t134 * t134;  // cold

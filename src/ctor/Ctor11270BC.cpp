@@ -243,9 +243,9 @@ Ret11270BC Fn_71011270BC(Obj11270BC* self, u8* a1, u8* a2, u8* a3) {
             u64 v19 = At<u64>(a2, 0x58);
             u64 t8 = (u64)(v18 << 2);
             u64 l7 = m22;
-            u64 l8 = v19;
-            u64 l9 = t8;
-            for (;;) {
+            u32* l8 = (u32*)(v19);
+            u32* e8 = l8 + v18;
+            for (; l8 != e8; ++l8) {
                 u32 v20 = At<u32>((void*)l8, 0x0);
                 u64 m28;
                 if ((u32)(v20 + 0x1u) == 0) {
@@ -278,18 +278,8 @@ Ret11270BC Fn_71011270BC(Obj11270BC* self, u8* a1, u8* a2, u8* a3) {
                     }
                     m28 = m27;
                 }
-                u64 t13 = (u64)(l9 - 0x4ull);
-                if (l9 != 0x4ull) {
-                    u64 nl7 = m28;
-                    u64 nl8 = (u64)((u64)l8 + 0x4);
-                    u64 nl9 = t13;
-                    l7 = nl7;
-                    l8 = nl8;
-                    l9 = nl9;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl7 = m28;
+                l7 = nl7;
             }
         }
     }
@@ -330,7 +320,7 @@ Ret11270BC Fn_71011270BC(Obj11270BC* self, u8* a1, u8* a2, u8* a3) {
             f32 v38 = At<f32>((void*)v37, 0x34);
             f32 t24 = v38 * t23;
             f32 v39 = At<f32>(G_71013BEF24, 0);
-            f32 t25 = t24 * v39;
+            [[gnu::nodebug]] f32 t25 = t24 * v39;
             At<f32>(frame, 0x14) = t25;
             new ((frame + 0x18)) Result(Fn_71001EC44C((frame + 0x14)));
             Floats3f r10 = Fn_RotateVector((frame + 0x18), (u8*)a3 + 0xC);

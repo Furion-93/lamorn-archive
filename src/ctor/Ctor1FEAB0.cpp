@@ -126,7 +126,7 @@ Ret1FEAB0 Init1FEAB0(Obj1FEAB0* self) {
     f32 t62 = __builtin_elementwise_fma(v12, t37, t61);
     f32 t63 = __builtin_elementwise_fma(v13, t40, t57);
     f32 t64 = -(v14 * t42);
-    f32 t65 = __builtin_elementwise_fma(v12, t40, t64);
+    [[gnu::nodebug]] f32 t65 = __builtin_elementwise_fma(v12, t40, t64);
     f32 t66 = -(v14 * t46);
     f32 t67 = __builtin_elementwise_fma(v12, t33, t66);
     f32 t68 = -(v13 * t42);

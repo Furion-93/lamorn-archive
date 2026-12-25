@@ -35,8 +35,9 @@ u32 Fn_7100284920(Obj284920* self, u8* a1) {
         for (;;) {
             u64 v3 = At<u64>((void*)l0, 0x10);
             u64 v4 = At<u64>((void*)v3, 0x78);
-            u64 t0 = (u64)(v3 + 0x3CD0ull);
-            u64 t1 = (u64)((v4 != 0x0ull) ? (u64)((u64)v4 + 0xC8) : t0);
+            u64 t1 = (u64)((u64)((u64)v4 + 0xC8));
+            if (!((v4 != 0x0ull)))  // cold
+                t1 = (u64)((u64)((u64)(v3 + 0x3CD0ull)));  // cold
             u64 v5 = At<u64>((void*)t1, 0x0);
             if ((u8*)v5 == (u8*)v2) {
                 u64 v6 = At<u64>((void*)t1, 0x8);
@@ -74,8 +75,9 @@ u32 Fn_7100284920(Obj284920* self, u8* a1) {
             for (;;) {
                 u64 v12 = At<u64>((void*)l1, 0x10);
                 u64 v13 = At<u64>((void*)v12, 0x78);
-                u64 t2 = (u64)(v12 + 0x3CD0ull);
-                u64 t3 = (u64)((v13 != 0x0ull) ? (u64)((u64)v13 + 0xC8) : t2);
+                u64 t3 = (u64)((u64)((u64)v13 + 0xC8));
+                if (!((v13 != 0x0ull)))  // cold
+                    t3 = (u64)((u64)((u64)(v12 + 0x3CD0ull)));  // cold
                 u64 v14 = At<u64>((void*)t3, 0x0);
                 if ((u8*)v14 == (u8*)v11) {
                     u64 v15 = At<u64>((void*)t3, 0x8);
@@ -112,8 +114,9 @@ u32 Fn_7100284920(Obj284920* self, u8* a1) {
                 for (;;) {
                     u64 v21 = At<u64>((void*)l2, 0x10);
                     u64 v22 = At<u64>((void*)v21, 0x78);
-                    u64 t4 = (u64)(v21 + 0x3CD0ull);
-                    u64 t5 = (u64)((v22 != 0x0ull) ? (u64)((u64)v22 + 0xC8) : t4);
+                    u64 t5 = (u64)((u64)((u64)v22 + 0xC8));
+                    if (!((v22 != 0x0ull)))  // cold
+                        t5 = (u64)((u64)((u64)(v21 + 0x3CD0ull)));  // cold
                     u64 v23 = At<u64>((void*)t5, 0x0);
                     if ((u8*)v23 == (u8*)v20) {
                         u64 v24 = At<u64>((void*)t5, 0x8);

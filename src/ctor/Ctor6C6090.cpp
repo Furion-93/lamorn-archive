@@ -125,14 +125,15 @@ u32 Get6C6090(Obj6C6090* self, u64 a1, u8* a2, u8* a3) {
                     u64 l5 = v15;
                     for (;;) {
                         u32 v17 = (u32)At<u16>((void*)l5, 0x0);
-                        u64 t13 = (u64)(v16 + (u64)(u64)(u32)v17 * (u64)(u64)(u32)0x30u);
+                        u64 prod1 = v16 + (u64)(u64)(u32)v17 * (u64)(u64)(u32)0x30u;
+                        u64 t13 = (u64)(prod1);
                         f32 v18 = At<f32>((void*)t13, 0xC);
                         f32 v19 = At<f32>((void*)t13, 0x1C);
                         f32 v20 = At<f32>((void*)t13, 0x2C);
                         f32 t14 = v12 - v18;
                         f32 t15 = v13 - v19;
                         f32 t16 = v14 - v20;
-                        f32 t17 = t15 * t15;
+                        [[gnu::nodebug]] f32 t17 = t15 * t15;
                         f32 t18 = __builtin_elementwise_fma(t14, t14, t17);
                         f32 t19 = __builtin_elementwise_fma(t16, t16, t18);
                         f32 t20 = (t19 < l2) ? t19 : l2;

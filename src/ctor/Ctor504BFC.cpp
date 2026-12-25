@@ -577,7 +577,7 @@ u64 Fn_7100504BFC(Obj504BFC* self, u8* a1) {
     if (t16 > 1.1920928955078125e-07f) {
         v4f t17 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));  // cold
         v4f t18 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t16, vdupq_n_f32(0), 0), 0), t17, 0);  // cold
-        v4f t19 = vcombine_f32(vget_low_f32(vrecpeq_f32(t18)), vdup_n_f32(0));  // cold
+        v4f t19 = vcombine_f32(vrecpe_f32(vget_low_f32(t18)), vdup_n_f32(0));  // cold
         m86 = t19;  // cold
     } else {
         m86 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));

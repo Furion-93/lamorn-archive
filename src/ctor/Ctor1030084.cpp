@@ -73,7 +73,7 @@ u32 Get1030084(Obj1030084* self, u64 a1, u64 a2) {
                                 f32 v16 = self->mUnk14;
                                 f32 t6 = v14 - v11;
                                 f32 v17 = At<f32>((void*)v13, 0x44);
-                                f32 t7 = t5 * t5;
+                                [[gnu::nodebug]] f32 t7 = t5 * t5;
                                 f32 t8 = v17 - v16;
                                 f32 t9 = __builtin_elementwise_fma(t6, t6, t7);
                                 f32 t10 = __builtin_elementwise_fma(t8, t8, t9);
@@ -95,7 +95,7 @@ u32 Get1030084(Obj1030084* self, u64 a1, u64 a2) {
                                     f32 v24 = self->mUnk14;
                                     f32 t16 = v22 - v19;
                                     f32 v25 = At<f32>((void*)v21, 0x44);
-                                    f32 t17 = t15 * t15;
+                                    [[gnu::nodebug]] f32 t17 = t15 * t15;
                                     f32 t18 = v25 - v24;
                                     f32 t19 = __builtin_elementwise_fma(t16, t16, t17);
                                     f32 t20 = __builtin_elementwise_fma(t18, t18, t19);

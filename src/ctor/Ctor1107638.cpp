@@ -101,7 +101,9 @@ u32 Init1107638(Obj1107638* self, u64 a1, u8* a2) {
                             Fn_memcpy((loc8 + 0xC0), (u64)(u64)(loc8 + 0x138), 0x30);
                             At<u8>(loc8, 0xF0) = 0x1;
                             u64 v13 = At<u64>(loc0, 0x0);
-                            u64 t5 = (u64)(((v5 < (u64)(u64)((loc8 + 0x120))) ? v5 >= (u64)(u64)((loc8 + 0x100)) : 0) ? (u64)(u64)((loc8 + 0xB0)) : v5);
+                            u64 t5 = (u64)((u64)(u64)((loc8 + 0xB0)));
+                            if (!(((v5 < (u64)(u64)((loc8 + 0x120))) ? v5 >= (u64)(u64)((loc8 + 0x100)) : 0)))  // cold
+                                t5 = (u64)(v5);  // cold
                             At<u64>(loc8, 0x88) = t5;
                             u64 v14 = At<u64>((void*)v0, 0x0);
                             u64 v15 = At<u64>((void*)v14, 0x20);

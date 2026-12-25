@@ -22,6 +22,7 @@ int64_t OverlaySize(const Overlay& o);
 // changes what was read from the file at `offset`: `have` bytes came from it, `size` were asked for; returns the bytes there are
 size_t OverlayRead(const Overlay& o, int64_t offset, void* buffer, size_t have, size_t size);
 bool Installed();  // the pages are in the menus of this run
+bool HasFoundTexts();  // the game's texts about finds, with ours of "Free Roam" (Pages.cpp, FoundTexts)
 bool HasSymbols();  // and our signs for the buttons of other controllers in the game's font (Symbols.cpp)
 
 // ---- input: from hid/Hid.cpp
@@ -35,6 +36,7 @@ bool KeyPressed(int key);                   // true: it belongs to a running cap
 uint64_t MapPad(uint64_t buttons, bool first);  // buttons by place -> the game's buttons; first: player 1, whose press can be captured
 void Gave(uint64_t buttons, int32_t leftY);  // what the game got of player 1 in the end
 uint64_t Filter(uint64_t buttons, bool* blocked);  // what the game gets of player 1; blocked: nothing at all, sticks too
+void HoldBack();                            // what is held now stays away from the game until all of it is let go
 void PointerMoved(float x, float y);        // 0..1 in the picture
 bool PointerPressed(int button, bool down);  // SDL button; true: used in a menu
 void PointerWheel(int steps);
@@ -47,15 +49,24 @@ Device Current();
 Device ShownDevice();  // whose buttons the game shows: the one used last, or the setting "Button Symbols"
 Device PadDevice();           // kind of the controller, also while the keyboard is in use
 int UpDown();                 // what the game has of player 1 now: 1 down, -1 up
+bool Editing();               // any capture runs
 bool Capturing(int bind);     // this row waits for a key
 void StartCapture(int bind);
 void EditSeed();              // the seed of the randomizer takes digits, from the keyboard or with the controller
 std::string EditedSeed();     // its digits, the chosen one in brackets; empty: not being changed
+void EditName(const std::string& name);  // a line of text, from the keyboard or with the controller, up to 16 signs
+std::string EditedName();     // as EditedSeed
+bool NameDone(std::string* name);  // once, when it was confirmed
+void TextTyped(const char* utf8);  // SDL_TEXTINPUT
 bool InUse(int bind);         // the key was in use and could not be swapped: says so for a moment
 void ListRuns();              // a list that takes input was updated
 void PageRuns(bool hasParent);  // it was the one of our page; hasParent: B leads to the page before
 bool TakeBack();              // B was pressed there
 bool TakeSticks();            // both sticks were pressed down, menu or not
+void OfferPress();            // for a moment the presses of the right stick are ours, the game does not see them
+bool TakePress();             // there was one
+void CloseMap();              // presses "-" for the game, which closes the map
+void Lean(int upDown);        // before Filter: a stick is up (1) or down (-1), for the window of port/Message.h
 struct Pointer {
     float x, y;  // in the menu's units: 16 x 9, the middle is 0, 0
     uint32_t moves;

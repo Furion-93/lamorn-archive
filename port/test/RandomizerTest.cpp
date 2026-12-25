@@ -62,6 +62,7 @@ void Set(u8* inventory, const u8* key, size_t field, int value) {
 }
 }  // namespace
 bool mp4x_more_crystals(u8*, u8*, u8*) { return false; }
+bool mp4x_first_ammo(u8*, u8*, const u8*) { return false; }
 u64 __real__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(u8*, u8* world, const u8* message) {
     Note(0, message);
     if (At<u8*>(world, kGame) && At<int>(InventoryOf(world), kCount)) Set(InventoryOf(world), message + kKey, kCapacity, At<int>(message, kValue));

@@ -296,11 +296,11 @@ u64 Fn_71000DC4A0(ObjDC4A0* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2
         f32 v42 = At<f32>((void*)r3, 0x20);
         f32 v43 = At<f32>((void*)r3, 0x14);
         f32 v44 = At<f32>((void*)r3, 0x18);
-        f32 t34 = -(v44 * v40);
+        [[gnu::nodebug]] f32 t34 = -(v44 * v40);
         f32 v45 = At<f32>((void*)r3, 0x10);
-        f32 t35 = __builtin_elementwise_fma(v43, v41, t34);
-        f32 t36 = -(v45 * v41);
-        f32 t37 = __builtin_elementwise_fma(v44, v42, t36);
+        [[gnu::nodebug]] f32 t35 = __builtin_elementwise_fma(v43, v41, t34);
+        [[gnu::nodebug]] f32 t36 = -(v45 * v41);
+        [[gnu::nodebug]] f32 t37 = __builtin_elementwise_fma(v44, v42, t36);
         f32 v46 = At<f32>((void*)r3, 0x0);
         f32 v47 = At<f32>((void*)r3, 0x4);
         f32 t38 = -(v43 * v42);

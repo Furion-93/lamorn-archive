@@ -95,17 +95,7 @@ void Fn_71003F5B08(Obj3F5B08* self, u8* a1, u64 a2, u8* a3) {
                                 if (!((u8*)v12 != (u8*)v13)) {
                                     At<u64>(loc8, 0x0) = 0x0;
                                     At<u64>(loc8, 0x8) = v8;
-                                    for (;;) {
-                                        u32 t6 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-                                        u32 t7 = (u32)(t6 + 0x1u);
-                                        u32 t8 = t6;
-                                        u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t9 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                     Fn_FireConnection(self, a1, l0, (loc8 + 0x0), (loc8 + 0x30));
                                     u64 v14 = At<u64>(loc8, 0x8);
                                     u32 m11;

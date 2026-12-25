@@ -159,17 +159,7 @@ void Fn_71011FB484(Obj11FB484* self, u64 a1, u64 a2, f32 f0) {
                                         Floats4f r0 = Fn_memcpy(v19, v20, 0x30);
                                         At<u64>(loc18, 0x38) = 0x0;
                                         At<u64>(loc18, 0x40) = v9;
-                                        for (;;) {
-                                            u32 t9 = __atomic_load_n((u32*)((u8*)v9 + 0x8), __ATOMIC_ACQUIRE);
-                                            u32 t10 = (u32)(t9 + 0x1u);
-                                            u32 t11 = t9;
-                                            u32 t12 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v9 + 0x8), &t11, t10, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                            if (t12 != 0) {
-                                                continue;
-                                            } else {
-                                                break;
-                                            }
-                                        }
+                                        __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                         u64 v21 = At<u64>((void*)l6, 0x10);
                                         u64 v22 = (u64)(s32)At<u32>((void*)v21, 0x30);
                                         if (!((u32)v22 == 0)) {

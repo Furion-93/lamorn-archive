@@ -104,7 +104,8 @@ u32 Fn_71001CC4C8(Obj1CC4C8* self, u8* a1, u8* a2) {
             m22 = 0x0;
         }
         tail4:;
-        u64 t10 = (u64)((m22 == 0x0ull) ? (u64)(u64)G_71013D20FC : (u64)(u64)((u8*)m22 + 0x38));
+        u64 rt0 = m22 + 0x38;
+        u64 t10 = (u64)((m22 == 0x0ull) ? (u64)(u64)G_71013D20FC : rt0);
         u32 v12 = self->mUnk5D0;
         u32 v13 = At<u32>((void*)t10, 0x0);
         void* m43;

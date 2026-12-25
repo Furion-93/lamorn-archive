@@ -99,20 +99,10 @@ void Fn_710005F6D4(Obj5F6D4* self, u8* a1) {
                 u64 v12 = (u64)(s32)self->mUnk70;  // cold
                 if (!((u32)v12 == 0)) {  // cold
                     u64 t0 = (u64)(v12 << 2);  // cold
-                    u64 l0 = (u64)((u64)self + 0x74);  // cold
-                    u64 l1 = t0;  // cold
-                    for (;;) {  // cold
-                        Fn_PushMovedHandle((u8*)self + 0x90, l0);  // cold
-                        u64 t1 = (u64)(l1 - 0x4ull);  // cold
-                        if (l1 != 0x4ull) {  // cold
-                            u64 nl0 = (u64)((u64)l0 + 0x4);  // cold
-                            u64 nl1 = t1;  // cold
-                            l0 = nl0;  // cold
-                            l1 = nl1;  // cold
-                            continue;
-                        } else {
-                            break;
-                        }
+                    u32* l0 = (u32*)((u64)((u64)self + 0x74));  // cold
+                    u32* e0 = l0 + v12;  // cold
+                    for (; l0 != e0; ++l0) {  // cold
+                        Fn_PushMovedHandle((u8*)self + 0x90, ((u64)l0));  // cold
                     }
                 }
                 u64 v13 = self->mUnk98;  // cold
@@ -147,20 +137,10 @@ void Fn_710005F6D4(Obj5F6D4* self, u8* a1) {
                 u64 v19 = (u64)(s32)self->mUnk70;  // cold
                 if (!((u32)v19 == 0)) {  // cold
                     u64 t2 = (u64)(v19 << 2);  // cold
-                    u64 l2 = (u64)((u64)self + 0x74);  // cold
-                    u64 l3 = t2;  // cold
-                    for (;;) {  // cold
-                        Fn_PushMovedHandle((u8*)self + 0x90, l2);  // cold
-                        u64 t3 = (u64)(l3 - 0x4ull);  // cold
-                        if (l3 != 0x4ull) {  // cold
-                            u64 nl2 = (u64)((u64)l2 + 0x4);  // cold
-                            u64 nl3 = t3;  // cold
-                            l2 = nl2;  // cold
-                            l3 = nl3;  // cold
-                            continue;
-                        } else {
-                            break;
-                        }
+                    u32* l2 = (u32*)((u64)((u64)self + 0x74));  // cold
+                    u32* e2 = l2 + v19;  // cold
+                    for (; l2 != e2; ++l2) {  // cold
+                        Fn_PushMovedHandle((u8*)self + 0x90, ((u64)l2));  // cold
                     }
                 }
                 u64 v20 = self->mUnk98;  // cold

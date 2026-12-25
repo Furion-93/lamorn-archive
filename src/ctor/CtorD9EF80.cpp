@@ -103,24 +103,14 @@ void Fn_7100D9EF80(ObjD9EF80* self, u64 a1, u8* a2, u64 a3, u64 a4) {
         } else {
             u64 t2 = (u64)(v7 << 3);
             u64 l2 = m24;
-            u64 l3 = v6;
-            u64 l4 = t2;
-            for (;;) {
+            u64* l3 = (u64*)(v6);
+            u64* e3 = l3 + v7;
+            for (; l3 != e3; ++l3) {
                 u64 v8 = At<u64>((void*)l3, 0x0);
                 Fn_PointerListSet_RemoveFromABD((u8*)a2 + 0xB0, v8);
                 u64 r8 = Fn_Init169740(a2, v8);
-                u64 t3 = (u64)(l4 - 0x8ull);
-                if (l4 != 0x8ull) {
-                    u64 nl2 = r8;
-                    u64 nl3 = (u64)(u64)(u8*)l3 + 0x8;
-                    u64 nl4 = t3;
-                    l2 = nl2;
-                    l3 = nl3;
-                    l4 = nl4;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl2 = r8;
+                l2 = nl2;
             }
             u64 v9 = At<u64>(loc10, 0x8);
             m43 = v9;

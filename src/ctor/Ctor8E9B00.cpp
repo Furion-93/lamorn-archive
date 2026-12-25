@@ -50,17 +50,7 @@ void Init8E9B00(Obj8E9B00* self, u64 a1, u8* a2, u8* a3) {
                 At<u64>(loc8, 0x10) = v3;
                 u64 v4 = At<u64>((void*)t3, 0x10);
                 At<u64>(loc8, 0x18) = v4;
-                for (;;) {
-                    u32 t6 = __atomic_load_n((u32*)((u8*)v4 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t7 = (u32)(t6 + 0x1u);
-                    u32 t8 = t6;
-                    u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v4 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t9 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v5 = At<u64>((void*)t3, 0x18);
                 At<void*>(loc8, 0x8) = G_71017763C0;
                 At<u64>(loc8, 0x20) = v5;

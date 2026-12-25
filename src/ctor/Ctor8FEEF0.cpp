@@ -264,17 +264,7 @@ u64 Init8FEEF0(Obj8FEEF0* self) {
             }
             At<u64>((void*)r5, 0x40) = r10;
             if (!(r10 == 0)) {
-                for (;;) {
-                    u32 t38 = __atomic_load_n((u32*)((u8*)r10 + 0x24), __ATOMIC_ACQUIRE);
-                    u32 t39 = (u32)(t38 + 0x1u);
-                    u32 t40 = t38;
-                    u32 t41 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r10 + 0x24), &t40, t39, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t41 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)r10 + 0x24), 0x1u, __ATOMIC_ACQ_REL);
             }
         }
     }

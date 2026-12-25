@@ -258,8 +258,8 @@ void Init490DC(Obj490DC* self, u8* a1, u8* a2) {
     }
     f32 v42 = At<f32>(a1, 0x0);
     f32 v43 = At<f32>(a1, 0x4);
-    f32 t106 = v43 * v43;
-    f32 t107 = __builtin_elementwise_fma(v42, v42, t106);
+    [[gnu::nodebug]] f32 t106 = v43 * v43;
+    [[gnu::nodebug]] f32 t107 = __builtin_elementwise_fma(v42, v42, t106);
     f32 v44 = At<f32>(a1, 0x8);
     f32 t108 = __builtin_elementwise_fma(v44, v44, t107);
     f32 t109 = t108 + -1.0f;

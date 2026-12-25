@@ -20,9 +20,11 @@
 #include "Battery.h"
 #include "port/Message.h"
 #include "port/Pause.h"
+#include "port/Photo.h"
 #include "port/Screenshot.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/Quick.h"
 #include "port/Settings.h"
 
 namespace port {
@@ -474,8 +476,11 @@ void Poll() {  // gLock held
             if (first) {
                 ReadKeyboard(&s, p, seconds);
                 s.buttons |= pcmenu::PointerButtons();
-                bool blocked;
-                s.buttons = pcmenu::Filter(s.buttons, &blocked);
+                constexpr int kLean = AnalogStickMax / 2;
+                pcmenu::Lean(s.leftY > kLean || s.rightY > kLean ? 1 : s.leftY < -kLean || s.rightY < -kLean ? -1 : 0);
+                bool blocked = photo::Input(s, seconds) || quick::Input(&s, !pcmenu::MenuOpen() && !pcmenu::Editing() && !message::Choosing());
+                if (blocked) s.buttons = 0, pcmenu::HoldBack();
+                else s.buttons = pcmenu::Filter(s.buttons, &blocked);
                 if (blocked) s.leftX = s.leftY = s.rightX = s.rightY = 0;
                 pcmenu::Gave(s.buttons, s.leftY);
             }
@@ -611,6 +616,8 @@ void HidHandleEvent(const SDL_Event& event) {
         return;
     }
     if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.scancode == SDL_SCANCODE_F12) return screenshot::Ask();
+    if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.scancode == SDL_SCANCODE_F10) return photo::Ask();
+    if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.scancode == SDL_SCANCODE_F2) return quick::Toggle();
     if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.scancode == SDL_SCANCODE_F3) {
         settings::SetPosition(settings::Overlay, (settings::Position(settings::Overlay) + 1) % (settings::LastPosition(settings::Overlay) + 1));
         return;
@@ -648,6 +655,9 @@ void HidHandleEvent(const SDL_Event& event) {
         break;
     case SDL_KEYUP:
         if (event.key.keysym.scancode < SDL_NUM_SCANCODES) gDown[event.key.keysym.scancode] = false;
+        break;
+    case SDL_TEXTINPUT:
+        pcmenu::TextTyped(event.text.text);
         break;
     case SDL_KEYMAPCHANGED:
         pcmenu::ReadKeyNames();

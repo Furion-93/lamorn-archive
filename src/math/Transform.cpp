@@ -63,7 +63,7 @@ DecomposedTransform DecomposeTransform(const Matrix34* src) {
 
     f32 inv[3];
     for (int c = 0; c < 3; c++) {
-        inv[c] = FastRsqrt(r[c] * r[c] + r[c + 3] * r[c + 3] + r[c + 6] * r[c + 6]);
+        inv[c] = FastRsqrt(r[c] * r[c] + r[c + 3] * r[c + 3] + (r[c + 6] * r[c + 6]));
         r[c] *= inv[c];
         r[c + 3] *= inv[c];
         r[c + 6] *= inv[c];
@@ -148,7 +148,8 @@ Matrix34 InvertMatrix34(const Matrix34& src) {
     o[0] = c0 * inv;
     o[1] = (j * c - b * k) * inv;
     o[2] = (b * g - f * c) * inv;
-    o[3] = inv * (-(b * g * l) + b * h * k + c * f * l - d * f * k - c * j * h + d * j * g);
+    f32 prod5 = -(b * g * l) + b * h * k + c * f * l - d * f * k - c * j * h + d * j * g;
+    o[3] = inv * (prod5);
     o[10] = (a * f - b * e) * inv;
     o[11] = inv * (-(a * f * l) + a * h * j + b * e * l - d * e * j - b * i * h + d * i * f);
     o[6] = (c * e - a * g) * inv;

@@ -54,7 +54,7 @@ u32 InitE15ACC(ObjE15ACC* self, u8* a1, u64 a2, u8* a3) {
     f32 t13 = __builtin_elementwise_fma(v16, t6, t12);
     f32 t14 = -(v15 * t6);
     f32 t15 = __builtin_elementwise_fma(v16, t5, t14);
-    f32 t16 = __builtin_elementwise_fma(v16, t7, t10);
+    [[gnu::nodebug]] f32 t16 = __builtin_elementwise_fma(v16, t7, t10);
     v4f t17 = vcombine_f32(vrecps_f32(vget_low_f32(t8), vget_low_f32(t0)), vdup_n_f32(0));
     f32 t18 = __builtin_elementwise_fma(t5, v15, t13);
     f32 t19 = __builtin_elementwise_fma(v15, t7, t11);
@@ -62,13 +62,13 @@ u32 InitE15ACC(ObjE15ACC* self, u8* a1, u64 a2, u8* a3) {
     f32 t21 = __builtin_elementwise_fma(t6, v14, t16);
     v4f t22 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t17)), vdup_n_f32(0));
     f32 t23 = v17 * t19;
-    f32 t24 = __builtin_elementwise_fma(t18, v16, t23);
+    [[gnu::nodebug]] f32 t24 = __builtin_elementwise_fma(t18, v16, t23);
     f32 t25 = v14 * t19;
     f32 t26 = __builtin_elementwise_fma(t20, v16, t25);
     f32 t27 = v15 * t19;
     f32 t28 = __builtin_elementwise_fma(t21, v16, t27);
     v4f t29 = vcombine_f32(vrecps_f32(vget_low_f32(t22), vget_low_f32(t0)), vdup_n_f32(0));
-    f32 t30 = __builtin_elementwise_fma(t20, v15, t24);
+    [[gnu::nodebug]] f32 t30 = __builtin_elementwise_fma(t20, v15, t24);
     f32 t31 = __builtin_elementwise_fma(t21, v17, t26);
     f32 t32 = __builtin_elementwise_fma(t18, v14, t28);
     f32 t33 = __builtin_elementwise_fma(-(v14), t21, t30);

@@ -241,7 +241,7 @@ f32 Fn_7100E981C0(ObjE981C0* self, u8* a1, u8* a2) {
                                             f32 v53 = At<f32>((void*)r22, 0x2C);
                                             f32 t28 = v48 - v52;
                                             f32 t29 = v49 - v53;
-                                            f32 t30 = t28 * t28;
+                                            [[gnu::nodebug]] f32 t30 = t28 * t28;
                                             f32 t31 = __builtin_elementwise_fma(t27, t27, t30);
                                             f32 t32 = __builtin_elementwise_fma(t29, t29, t31);
                                             if (t32 <= t24) {

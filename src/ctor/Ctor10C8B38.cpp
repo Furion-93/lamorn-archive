@@ -166,7 +166,7 @@ u32 Get10C8B38(Obj10C8B38* self, u8* a1) {
                                                     f32 v34 = At<f32>((void*)v32, 0x44);
                                                     f32 t19 = v11 - v33;
                                                     f32 t20 = v12 - v34;
-                                                    f32 t21 = t20 * t20;
+                                                    [[gnu::nodebug]] f32 t21 = t20 * t20;
                                                     f32 t22 = __builtin_elementwise_fma(t19, t19, t21);
                                                     u32 t23 = (u32)((t22 <= t3) ? (u32)l3 + 1 : (u32)l3);
                                                     if (((s32)t23 <= (s32)v24) ? (u8*)((u64)l2 + 0x4) == (u8*)t14 : 1) {

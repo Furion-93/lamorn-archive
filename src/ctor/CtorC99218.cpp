@@ -82,7 +82,7 @@ u32 GetC99218(ObjC99218* self, u64 a1, u8* a2, u8* a3, u8* a4) {
         u64 t4 = (u64)((v16 == v17) ? (u64)(u64)((u8*)self + 0x1C) : (u64)(u64)((u8*)self + 0x18));
         f32 v18 = At<f32>((void*)t4, 0x0);
         f32 t5 = t1 * t1;
-        f32 t6 = __builtin_elementwise_fma(t2, t2, t5);
+        [[gnu::nodebug]] f32 t6 = __builtin_elementwise_fma(t2, t2, t5);
         f32 t7 = __builtin_elementwise_fma(t3, t3, t6);
         u32 t8 = (u32)((t7 <= v18) ? 1 : 0);
         return t8;

@@ -744,7 +744,7 @@ void Fn_71005BFD60(Obj5BFD60* self, u8* a1, u64 a2, f32 f0) {
                     f32 t205 = (t204 >= 0.0f) ? 1.0f : t203;
                     f32 v85 = At<f32>((void*)m250, 0x40);
                     f32 v86 = At<f32>((void*)m250, 0x44);
-                    f32 t206 = __builtin_bit_cast(f32, (u32)v81) * v86;
+                    [[gnu::nodebug]] f32 t206 = __builtin_bit_cast(f32, (u32)v81) * v86;
                     u64 v87 = At<u64>(loc0, 0x40);
                     u64 v88 = At<u64>(loc0, 0x48);
                     u64 v89 = At<u64>(loc0, 0x50);

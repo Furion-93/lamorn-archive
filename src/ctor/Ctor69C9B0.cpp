@@ -254,7 +254,7 @@ u64 Init69C9B0(Obj69C9B0* self, u8* a1, u8* a2, f32 f0) {
                         f32 v38 = G_71013BEEAC;
                         u64 m41;
                         if (!(t40 < v38)) {
-                            f32 t41 = v37 * f0;
+                            [[gnu::nodebug]] f32 t41 = v37 * f0;
                             f32 t42 = t41 * 0.5f;
                             f32 r7 = Fn_cosf(t42);
                             f32 r8 = Fn_sinf(t42);

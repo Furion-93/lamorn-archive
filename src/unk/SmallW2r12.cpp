@@ -133,7 +133,8 @@ f32 RandRange728FC4(u32* seed, f32 lo, f32 range) {
     f32 scale = 0x1p-28f;
     f32 r = (f32)bits;
     asm("" : "+w"(r));
-    return lo + r * scale * range;
+    f32 prod1 = r * scale;
+    return lo + prod1 * range;
 }
 
 // --- 0x710058A168: writes a value into the slot a key maps to
@@ -784,7 +785,6 @@ struct Vec3_8ECE60 {
 
 Vec3_8ECE60 QuatAxis8ECE60(const Quat8ECE60* q);  // 0x71008ECE60
 
-// m: one product lands in s7 instead of s4.
 // 0x71008ECE60
 Vec3_8ECE60 QuatAxis8ECE60(const Quat8ECE60* q) {
     f32 x = q->x, y = q->y;

@@ -34,7 +34,6 @@ f32 Fn_71006A22B8(Obj6A22B8* self, u64 a1, u64 a2, u64 a3, u64 a4, f32 f0, f32 f
 // 0x71006A22B8
 f32 Fn_71006A22B8(Obj6A22B8* self, u64 a1, u64 a2, u64 a3, u64 a4, f32 f0, f32 f1) {
     alignas(16) u8 frame[0x20];
-    f32 t0 = f0 * f0;
     At<u64>(self, 0xC) = 0xFFFFFFFFFFFFFFFF;
     self->mUnk14 = (u32)a3;
     self->mUnk104 = 0xFFFFFFFF;
@@ -42,7 +41,9 @@ f32 Fn_71006A22B8(Obj6A22B8* self, u64 a1, u64 a2, u64 a3, u64 a4, f32 f0, f32 f
     self->mUnk08 = (u32)a3;
     self->mUnk126 = (u8)t1;
     self->mUnk00 = (u32)a2;
-    f32 t2 = (!(f0 >= 1.8446742974197924e+19f)) ? t0 : 3.4028234663852886e+38f;
+    f32 t2 = 3.4028234663852886e+38f;
+    if ((!(f0 >= 1.8446742974197924e+19f)))  // warm 100
+        t2 = (f32)(f0 * f0);  // warm 100
     self->mUnkF4 = t2;
     f32 m0;
     if (!(f1 >= 1.8446742974197924e+19f)) {

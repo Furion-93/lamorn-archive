@@ -50,9 +50,10 @@ void Fn_7100AA60B8(ObjAA60B8* self, u64 a1, u8* a2) {
             }
         }
         u64 v5 = self->mUnk08;
+        u64 rt0 = v5 + 0x1;
         u64 v6 = (u64)(s32)self->mUnk18;
         u64 t12 = (u64)((u64)(u64)((u8*)v5 + 0x1) - v6);
-        u64 t13 = (u64)(((u64)(u64)((u8*)v5 + 0x1) >= v6) ? t12 : v5 + 1);
+        u64 t13 = (u64)((rt0 >= v6) ? t12 : v5 + 1);
         self->mUnk08 = t13;
     } else {
         if (v0 != (u64)(u64)((u8*)a2 + 0x1)) {

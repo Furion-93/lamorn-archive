@@ -250,7 +250,7 @@ u64 Fn_71003A866C(Obj3A866C* self, u64 a1, u8* a2) {
             u32 v38 = self->mUnk38;
             u32 m42;
             if (v38 == 0) {
-                u32 t22 = (u32)__builtin_bswap32(m41);  // cold
+                u32 t22 = (u32)((u32)(m41) >> 24 | ((u32)(m41) >> 8 & 0xFF00) | ((u32)(m41) << 8 & 0xFF0000) | (u32)(m41) << 24);  // cold
                 m42 = t22;  // cold
             } else {
                 m42 = m41;

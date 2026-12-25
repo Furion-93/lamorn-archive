@@ -132,7 +132,7 @@ u32 Fn_71012B7E44(Obj12B7E44* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u64 
                     f32 v29 = At<f32>(loc34, 0x8);
                     f32 t17 = r3.f1 * 0.0f;
                     f32 t18 = __builtin_elementwise_fma(v28, r3.f0, t17);
-                    f32 t19 = __builtin_elementwise_fma(v29, r3.f2, t18);
+                    [[gnu::nodebug]] f32 t19 = __builtin_elementwise_fma(v29, r3.f2, t18);
                     u32 m22;
                     if (t19 <= 0.0f) {
                         m22 = 0x0;

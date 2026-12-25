@@ -52,7 +52,8 @@ void Fn_71006F8C30(Obj6F8C30* self, u64 a1, u8* a2) {
             u32 t3 = (u32)(m1 + 0x1u);
             self->mUnk00 = t3;
             u32 v4 = (u32)At<u8>(a2, 0x10);
-            u64 t4 = (u64)(v3 + (u64)(s64)(s32)m1 * (u64)(s64)(s32)0x14u);
+            u64 prod1 = v3 + (u64)(s64)(s32)m1 * (u64)(s64)(s32)0x14u;
+            u64 t4 = (u64)(prod1);
             At<u8>((void*)t4, 0x10) = (u8)v4;
             u32 v5 = (u32)At<u8>(a2, 0x10);
             if (!(v5 == 0)) {

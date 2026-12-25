@@ -217,7 +217,7 @@ Floats3f Fn_710040FE90(Obj40FE90* self, u8* a1, f32 f0) {
                 u64 v26 = At<u64>(frame, 0x0);
                 u64 v27 = At<u64>(frame, 0x8);
                 v4f t30 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v26), vcreate_u64(v27))), 0), t25, 0);
-                v4f t31 = vcombine_f32(vget_low_f32(vrecpeq_f32(t30)), vdup_n_f32(0));
+                v4f t31 = vcombine_f32(vrecpe_f32(vget_low_f32(t30)), vdup_n_f32(0));
                 f32 t32 = t28 * vgetq_lane_f32(t31, 0);
                 f32 t33 = t24 * vgetq_lane_f32(t31, 0);
                 f32 t34 = t29 * vgetq_lane_f32(t31, 0);

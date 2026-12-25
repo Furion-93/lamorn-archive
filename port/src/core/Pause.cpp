@@ -16,10 +16,13 @@ namespace {
 std::atomic<bool> gHeld{false}, gNever{false}, gPadGone{false};
 std::atomic<double> gSeconds{0};
 
+std::atomic<bool> gSilent{false};
+void Sound() { audio_out::Pause(gHeld || gSilent); }
+
 void Hold(bool on) {
     gHeld = on;
     HoldTicks(on);
-    audio_out::Pause(on);
+    Sound();
 }
 
 // The text of the message, null: the game shall run
@@ -36,6 +39,10 @@ const char* Wanted() {
 }
 }  // namespace
 
+void SoundToo(bool on) {
+    gSilent = on;
+    Sound();
+}
 bool Held() { return gHeld; }
 void Never() { gNever = true; }
 void PadGone() { gPadGone = true; }

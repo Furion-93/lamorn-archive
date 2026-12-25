@@ -71,17 +71,7 @@ u64 Fn_7100B2DFDC(ObjB2DFDC* self, u64 a1) {
         Floats4f r1 = ((Floats4f (*)(void*, u64, u64))Fn_memcpy)((loc38 + 0x177C), v1, 0x30);
         At<u64>(loc38, 0xBC0) = 0x0;
         At<void*>(loc38, 0xBC8) = G_7101825338;
-        for (;;) {
-            u32 t1 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-            u32 t2 = (u32)(t1 + 0x1u);
-            u32 t3 = t1;
-            u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t4 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
         u64 v6 = self->mUnk10;
         u64 v7 = (u64)(s32)At<u32>((void*)v6, 0x30);
         if (!((u32)v7 == 0)) {

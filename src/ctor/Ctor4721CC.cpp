@@ -63,21 +63,11 @@ void Init4721CC(Obj4721CC* self, u64 a1) {
             } else {  // cold
                 u64 t3 = (u64)(v8 + (v8 << 1));
                 u64 t4 = (u64)(t3 << 3);
-                u64 l2 = t4;
-                u64 l3 = (u64)(u64)(u8*)v7 + 0x10;
-                for (;;) {
+                u8 (*l3)[0x18] = (u8 (*)[0x18])((u64)(u64)(u8*)v7 + 0x10);
+                u8 (*e3)[0x18] = (u8 (*)[0x18])((u8*)l3 + (t4));
+                for (; l3 != e3; ++l3) {
                     u64 v9 = At<u64>((void*)l3, 0x0);
                     Fn_Free(v9);
-                    u64 t5 = (u64)(l2 - 0x18ull);
-                    if (l2 != 0x18ull) {
-                        u64 nl2 = t5;
-                        u64 nl3 = (u64)(u64)(u8*)l3 + 0x18;
-                        l2 = nl2;
-                        l3 = nl3;
-                        continue;
-                    } else {
-                        break;
-                    }
                 }
                 u64 v10 = self->mUnk08;
                 m5 = v10;

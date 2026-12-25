@@ -195,17 +195,7 @@ void InitC6FFA0(ObjC6FFA0* self, u8* a1, u8* a2) {
                         if (m64 == 0) {
                             m92 = m60;
                         } else {
-                            for (;;) {
-                                u32 t11 = __atomic_load_n((u32*)((u8*)m64 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t12 = (u32)(t11 + 0x1u);
-                                u32 t13 = t11;
-                                u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m64 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t14 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)m64 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v32 = At<u64>(frame, 0x10);
                             u64 m83;
                             if (v32 == 0) {
@@ -307,17 +297,7 @@ void InitC6FFA0(ObjC6FFA0* self, u8* a1, u8* a2) {
                             if (m129 == 0) {
                                 m157 = m125;
                             } else {
-                                for (;;) {
-                                    u32 t27 = __atomic_load_n((u32*)((u8*)m129 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t28 = (u32)(t27 + 0x1u);
-                                    u32 t29 = t27;
-                                    u32 t30 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m129 + 0x8), &t29, t28, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t30 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)((u8*)m129 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u64 v41 = At<u64>(frame, 0x10);
                                 u64 m148;
                                 if (v41 == 0) {

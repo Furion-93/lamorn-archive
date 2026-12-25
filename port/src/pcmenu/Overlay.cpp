@@ -24,7 +24,7 @@ struct Overlay {
 
 namespace {
 
-std::atomic<bool> gInstalled{false}, gSymbols{false};
+std::atomic<bool> gInstalled{false}, gSymbols{false}, gFound{false};
 
 Bytes Hex(const char* s) {
     Bytes out;
@@ -117,6 +117,17 @@ void AddMenus(std::ifstream& f, const Bytes& toc, Overlay* o, uint64_t* at) {
     data[1] = std::move(menus.pause);
     data[2] = AddTexts(data[2], [](Lang lang, const PutText& put) { AddMenuTexts(lang, put); });
     for (int i = 0; i < 3; i++) Append(o, at, entries[i], std::move(data[i]));
+    try {
+        const Bytes guid = Hex("c9004d85ad64e14ab59d17a64ecacad9");  // what the game says about finds
+        for (const Asset& a : Assets(toc)) {
+            if (a.type != "MSBT" || a.guid != guid) continue;
+            Require(a.size == a.stored && !Get<uint64_t>(toc, a.entry + 52) && a.size < (64u << 20), "the texts are stored compressed");
+            Append(o, at, a.entry, AddVariants(ReadPart(f, a.offset, a.size), FoundTexts()));
+            gFound = true;
+        }
+    } catch (const std::exception& e) {
+        Log("pcmenu: finds of Free Roam without their second text: %s", e.what());
+    }
     try {
         AddFonts(f, toc, o, at);
         gSymbols = true;
@@ -314,5 +325,6 @@ size_t OverlayRead(const Overlay& o, int64_t offset, void* buffer, size_t have, 
 }
 bool Installed() { return gInstalled; }
 bool HasSymbols() { return gSymbols; }
+bool HasFoundTexts() { return gFound; }
 
 }  // namespace port::pcmenu

@@ -89,8 +89,8 @@ Pair2 InitC9CE20(ObjC9CE20* self) {
             u32 v13 = self->mUnk38;
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);  // warm 2
-                m27 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m24;
             }
@@ -254,8 +254,8 @@ Pair2 InitC9CE20(ObjC9CE20* self) {
                         u32 v27 = At<u32>((void*)m69, 0x0);
                         u32 m72;
                         if (m70 == 0) {
-                            u32 t20 = (u32)__builtin_bswap32(v27);  // warm 6
-                            m72 = t20;  // warm 6
+                            u32 t20 = (u32)((u32)(v27) >> 24 | ((u32)(v27) >> 8 & 0xFF00) | ((u32)(v27) << 8 & 0xFF0000) | (u32)(v27) << 24);  // cold
+                            m72 = t20;  // cold
                         } else {
                             m72 = v27;
                         }

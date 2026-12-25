@@ -179,7 +179,7 @@ Ret12911D4 Fn_71012911D4(Obj12911D4* self, u64 a1, f32 f0, f32 f1) {
                                 v4f t8 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(r5, vdupq_n_f32(0), 0), 0), t7, 0);
                                 f32 v21 = At<f32>(frame, 0x14);
                                 f32 v22 = At<f32>(frame, 0x18);
-                                v4f t9 = vcombine_f32(vget_low_f32(vrecpeq_f32(t8)), vdup_n_f32(0));
+                                v4f t9 = vcombine_f32(vrecpe_f32(vget_low_f32(t8)), vdup_n_f32(0));
                                 f32 t10 = v21 * vgetq_lane_f32(t9, 0);
                                 f32 t11 = v22 * vgetq_lane_f32(t9, 0);
                                 f32 t12 = v20 * vgetq_lane_f32(t9, 0);

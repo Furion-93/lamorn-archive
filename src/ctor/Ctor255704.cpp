@@ -71,7 +71,7 @@ Ret255704 Init255704(Obj255704* self, u64 a1, u8* a2, u8* a3) {
         At<f32>(loc8, 0x18) = v4;
         Floats3f r1 = Fn_SafeNormalized((loc8 + 0x10));
         f32 v6 = At<f32>(loc8, 0xC4);
-        f32 t3 = r0.f1 * r1.f1;
+        [[gnu::nodebug]] f32 t3 = r0.f1 * r1.f1;
         ret.mUnk2C = 0x0;
         f32 t4 = __builtin_elementwise_fma(v6, r1.f0, t3);
         f32 t5 = __builtin_elementwise_fma(r0.f2, r1.f2, t4);
@@ -108,17 +108,7 @@ Ret255704 Init255704(Obj255704* self, u64 a1, u8* a2, u8* a3) {
                         u32 v12 = At<u32>((void*)v11, 0x18);
                         At<u8>(loc8, 0x44) = 0x0;
                         At<u32>(loc8, 0x10) = v12;
-                        for (;;) {
-                            u32 t7 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-                            u32 t8 = (u32)(t7 + 0x1u);
-                            u32 t9 = t7;
-                            u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                            if (t10 != 0) {
-                                continue;
-                            } else {
-                                break;
-                            }
-                        }
+                        __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                         Fn_FireConnection(self, a1, l0, (loc8 + 0x0), (loc8 + 0x10));
                         u64 v13 = At<u64>(loc8, 0x8);
                         u32 m3;
@@ -167,7 +157,7 @@ Ret255704 Init255704(Obj255704* self, u64 a1, u8* a2, u8* a3) {
             At<u32>(loc8, 0x14) = 0x0;
             At<f32>(loc8, 0x18) = t21;
             Floats3f r9 = Fn_SafeNormalized((loc8 + 0x10));
-            f32 t22 = r8.f1 * r9.f1;
+            [[gnu::nodebug]] f32 t22 = r8.f1 * r9.f1;
             f32 t23 = __builtin_elementwise_fma(r8.f0, r9.f0, t22);
             f32 t24 = __builtin_elementwise_fma(r8.f2, r9.f2, t23);
             f32 t25 = -1.0f - t24;

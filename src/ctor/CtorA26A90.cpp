@@ -48,7 +48,10 @@ void Fn_7100A26A90(ObjA26A90* self, u8* a1, u64 a2) {  // hot 100000
     u32 v6 = At<u32>(a1, 0x38);
     u32 t1 = (u32)__builtin_bswap32(m6);
     u64 v7 = (u64)Got_7101822E08;
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(m6) >> 24 | ((u32)(m6) >> 8 & 0xFF00) | ((u32)(m6) << 8 & 0xFF0000) | (u32)(m6) << 24)));  // cold
+    }
     if (t2 == 0) {
         At<u64>(frame, 0x0) = 0x0;  // warm 300
         At<u64>(frame, 0x8) = v7;  // warm 300

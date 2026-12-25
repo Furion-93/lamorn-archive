@@ -645,13 +645,13 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                         f64 v152 = G_71013BF2E0;
                         v4f t105 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t103, vdupq_n_f32(0), 0), 0), t104, 0);
                         v4f t106 = vcombine_f32(vget_low_f32(vmaxq_f32(t105, vreinterpretq_f32_f64(vsetq_lane_f64(v152, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                        v4f t107 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t106)), vdup_n_f32(0));
-                        v4f t108 = vcombine_f32(vget_low_f32(vmulq_f32(t107, t107)), vdup_n_f32(0));
-                        v4f t109 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t106, t108)), vdup_n_f32(0));
-                        v4f t110 = vcombine_f32(vget_low_f32(vmulq_f32(t107, t109)), vdup_n_f32(0));
-                        v4f t111 = vcombine_f32(vget_low_f32(vmulq_f32(t110, t110)), vdup_n_f32(0));
-                        v4f t112 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t106, t111)), vdup_n_f32(0));
-                        v4f t113 = vcombine_f32(vget_low_f32(vmulq_f32(t110, t112)), vdup_n_f32(0));
+                        v4f t107 = vcombine_f32(vrsqrte_f32(vget_low_f32(t106)), vdup_n_f32(0));
+                        v4f t108 = vcombine_f32(vmul_f32(vget_low_f32(t107), vget_low_f32(t107)), vdup_n_f32(0));
+                        v4f t109 = vcombine_f32(vrsqrts_f32(vget_low_f32(t106), vget_low_f32(t108)), vdup_n_f32(0));
+                        v4f t110 = vcombine_f32(vmul_f32(vget_low_f32(t107), vget_low_f32(t109)), vdup_n_f32(0));
+                        v4f t111 = vcombine_f32(vmul_f32(vget_low_f32(t110), vget_low_f32(t110)), vdup_n_f32(0));
+                        v4f t112 = vcombine_f32(vrsqrts_f32(vget_low_f32(t106), vget_low_f32(t111)), vdup_n_f32(0));
+                        v4f t113 = vcombine_f32(vmul_f32(vget_low_f32(t110), vget_low_f32(t112)), vdup_n_f32(0));
                         f32 t114 = t103 * vgetq_lane_f32(t113, 0);
                         m56 = t114;
                     }
@@ -712,8 +712,8 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                 f32 t124 = __builtin_elementwise_fma(m71, 0.0f, t123);
                 f32 t125 = v127 * 0.0f;
                 f32 t126 = __builtin_elementwise_fma(m73, 0.0f, t125);
-                f32 t127 = v131 * 0.0f;
-                f32 t128 = __builtin_elementwise_fma(v130, 0.0f, t127);
+                [[gnu::nodebug]] f32 t127 = v131 * 0.0f;
+                [[gnu::nodebug]] f32 t128 = __builtin_elementwise_fma(v130, 0.0f, t127);
                 f32 t129 = __builtin_elementwise_fma(v124, 0.0f, t124);
                 f32 t130 = __builtin_elementwise_fma(v128, 0.0f, t126);
                 f32 t131 = __builtin_elementwise_fma(v132, 0.0f, t128);

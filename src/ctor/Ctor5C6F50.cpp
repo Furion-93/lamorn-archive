@@ -43,7 +43,9 @@ u32 Get5C6F50(Obj5C6F50* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
         for (;;) {
             u32 v3 = At<u32>((void*)l1, 0x1C);
             u64 t2 = (u64)((v3 < v0) ? l0 : l1);
-            u64 t3 = (u64)((v3 < v0) ? (u64)(u64)((u8*)l1 + 0x8) : l1);
+            u64 t3 = (u64)((u64)(u64)((u8*)l1 + 0x8));
+            if (!((v3 < v0)))  // cold
+                t3 = (u64)(l1);  // cold
             u64 v4 = At<u64>((void*)t3, 0x0);
             if (v4 != 0) {
                 u64 nl0 = t2;
@@ -256,17 +258,7 @@ u32 Get5C6F50(Obj5C6F50* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                             }
                         }
                     }
-                    for (;;) {
-                        u32 t15 = __atomic_load_n((u32*)((u8*)m76), __ATOMIC_ACQUIRE);
-                        u32 t16 = (u32)(t15 + 0x1u);
-                        u32 t17 = t15;
-                        u32 t18 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m76), &t17, t16, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t18 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)m76), 0x1u, __ATOMIC_ACQ_REL);
                     u32 m80;
                     for (;;) {
                         u32 t19 = __atomic_load_n((u32*)((u8*)m72 + 0x8), __ATOMIC_ACQUIRE);
@@ -411,17 +403,7 @@ u32 Get5C6F50(Obj5C6F50* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                                             }
                                         }
                                     }
-                                    for (;;) {
-                                        u32 t27 = __atomic_load_n((u32*)((u8*)m104), __ATOMIC_ACQUIRE);
-                                        u32 t28 = (u32)(t27 + 0x1u);
-                                        u32 t29 = t27;
-                                        u32 t30 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m104), &t29, t28, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                        if (t30 != 0) {
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
-                                    }
+                                    __atomic_add_fetch((u32*)((u8*)m104), 0x1u, __ATOMIC_ACQ_REL);
                                     u32 m108;
                                     for (;;) {
                                         u32 t31 = __atomic_load_n((u32*)((u8*)m101 + 0x8), __ATOMIC_ACQUIRE);

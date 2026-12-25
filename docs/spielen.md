@@ -63,8 +63,10 @@ Steuerung mit Tastatur und Maus (eigene Belegung über `MP4_KEYS`, siehe `port/R
 | Escape | + |
 | Tab | − |
 | F1 | Maus fangen: sie steuert den rechten Stick, linke Taste ZR, rechte Taste ZL |
+| F2 | Schnellmenü (auch: − gedrückt halten) |
 | F3 | Leistungsanzeige: aus, Bilder pro Sekunde, Details |
 | F4 | Vergleich: Originalbild ↔ eigene Bildeinstellungen |
+| F10 | Fotomodus an/aus |
 | F11 | Docked ↔ Handheld |
 | F12 | Bildschirmfoto (PNG im Ordner `screenshots` neben den Spielständen) |
 | Alt+Enter | Vollbild an/aus |
@@ -76,11 +78,11 @@ Controller funktionieren über SDL, die Tasten liegen an den Positionen wie bei 
 
 Unter „PC-Einstellungen“, Anzeige, stehen auch das Bildformat (16:9, 21:9 oder wie das Fenster) sowie Größe und Deckkraft des HUDs.
 
-Auf der Seite „Randomizer“ lassen sich die Gegenstände des Spiels vertauschen: einschalten, Seed würfeln oder eingeben, neu starten, neues Spiel
+Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertauschen: einschalten, Seed würfeln oder eingeben, neu starten, neues Spiel
 beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
 
-Im Hauptmenü des Titelbilds schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein. Das Spiel startet dabei
-neu. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
+Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
+Es geht nur eins von beiden: Freies Spiel schaltet den Randomizer aus und umgekehrt. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
 ## Paket mit Launcher (Windows und Linux)

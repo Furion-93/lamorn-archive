@@ -45,7 +45,7 @@ Floats4f InitDC4680(ObjDC4680* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) {
             f32 v3 = At<f32>((void*)l2, 0x0);
             f32 t1 = v3 - r0.f2;
             f32 t2 = v1 - r0.f0;
-            f32 t3 = t0 * t0;
+            [[gnu::nodebug]] f32 t3 = t0 * t0;
             f32 t4 = __builtin_elementwise_fma(t2, t2, t3);
             f32 t5 = __builtin_elementwise_fma(t1, t1, t4);
             f32 t6 = l0 - t5;
@@ -68,11 +68,11 @@ Floats4f InitDC4680(ObjDC4680* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) {
     }
     v4f t9 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     v4f t10 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(m6, vdupq_n_f32(0), 0), 0), t9, 0);
-    v4f t11 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t10)), vdup_n_f32(0));
+    v4f t11 = vcombine_f32(vrsqrte_f32(vget_low_f32(t10)), vdup_n_f32(0));
     v4f t12 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t10, vdupq_n_f32(0)))), vdup_n_f32(0));
-    v4f t13 = vcombine_f32(vget_low_f32(vmulq_f32(t11, t11)), vdup_n_f32(0));
-    v4f t14 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t10, t13)), vdup_n_f32(0));
-    v4f t15 = vcombine_f32(vget_low_f32(vmulq_f32(t11, t14)), vdup_n_f32(0));
+    v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t11)), vdup_n_f32(0));
+    v4f t14 = vcombine_f32(vrsqrts_f32(vget_low_f32(t10), vget_low_f32(t13)), vdup_n_f32(0));
+    v4f t15 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t14)), vdup_n_f32(0));
     v4f t16 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t15), vreinterpretq_u32_f32(t12)))), vdup_n_f32(0));
     f32 t17 = m6 * vgetq_lane_f32(t16, 0);
     f32 v4 = G_71013BEA10;

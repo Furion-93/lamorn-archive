@@ -26,7 +26,7 @@
 //                   changed before each submit (changed words marked *), "constant over the capture" if none.
 //                   Repeatable. --against <b.cap>: also the same range in another capture at its frame 0 start,
 //                   differing words marked; exit code 3 when it differs.
-//   --repeat n      afterwards the captured frames n more times with the memory they left: the drawing thread's CPU time per
+//   --repeat n      afterwards the last captured frame n more times with the memory it left: the drawing thread's CPU time per
 //                   round (median, least) and the time with its waiting for the GPU and other threads. With LP_NO_RAST=1 Mesa's software renderers draw nothing: what is left is the
 //                   backend and the driver's front. MP4_GLPROFILE splits it by phase.
 // When an address the capture needs is already in use here (a library or the stack, by address randomization),
@@ -495,5 +495,6 @@ int main(int argc, char** argv) {
         if (differing < 0) return 1;
         if (differing > 0) return 3;
     }
-    return 0;
+    std::fflush(stdout), std::fflush(stderr);
+    std::_Exit(0);  // threads that still compile must not meet main's destructors
 }

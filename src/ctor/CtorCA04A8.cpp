@@ -86,8 +86,8 @@ void Fn_7100CA04A8(ObjCA04A8* self, u8* a1, u8* a2) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);
-                m9 = t4;
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }
@@ -156,17 +156,7 @@ void Fn_7100CA04A8(ObjCA04A8* self, u8* a1, u8* a2) {
                         u64 v27 = At<u64>(loc8, 0x10);
                         self->mUnk28 = v27;
                         if (!(m17 == 0)) {
-                            for (;;) {
-                                u32 t11 = __atomic_load_n((u32*)((u8*)m17 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t12 = (u32)(t11 + 0x1u);
-                                u32 t13 = t11;
-                                u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m17 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t14 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)m17 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             u64 v28 = At<u64>(loc8, 0x8);
                             if (!(v28 == 0)) {
                                 u32 m22;
@@ -242,17 +232,7 @@ void Fn_7100CA04A8(ObjCA04A8* self, u8* a1, u8* a2) {
                             u64 v36 = At<u64>(loc8, 0x10);
                             self->mUnk28 = v36;
                             if (!(m29 == 0)) {
-                                for (;;) {
-                                    u32 t27 = __atomic_load_n((u32*)((u8*)m29 + 0x8), __ATOMIC_ACQUIRE);
-                                    u32 t28 = (u32)(t27 + 0x1u);
-                                    u32 t29 = t27;
-                                    u32 t30 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m29 + 0x8), &t29, t28, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                    if (t30 != 0) {
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
-                                }
+                                __atomic_add_fetch((u32*)((u8*)m29 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                 u64 v37 = At<u64>(loc8, 0x8);
                                 if (!(v37 == 0)) {
                                     u32 m34;
@@ -307,8 +287,8 @@ void Fn_7100CA04A8(ObjCA04A8* self, u8* a1, u8* a2) {
                         }
                         u32 m44;
                         if (m42 == 0) {
-                            u32 t36 = (u32)__builtin_bswap32(m43);
-                            m44 = t36;
+                            u32 t36 = (u32)((u32)(m43) >> 24 | ((u32)(m43) >> 8 & 0xFF00) | ((u32)(m43) << 8 & 0xFF0000) | (u32)(m43) << 24);  // cold
+                            m44 = t36;  // cold
                         } else {
                             m44 = m43;
                         }

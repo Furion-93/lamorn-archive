@@ -65,25 +65,15 @@ u64 Fn_710024A120(Obj24A120* self, u8* a1, u8* a2) {
             u64 t6 = (u64)(v7 + (v7 << 1));
             u64 t7 = (u64)(t6 << 5);
             u64 l0 = v6;
-            u64 l1 = r1;
+            u8 (*l1)[0x60] = (u8 (*)[0x60])(r1);
             u64 l2 = v6;
-            u64 l3 = t7;
-            for (;;) {
-                u64 r2 = Fn_Variant44612C_C2ERKS_(l1, l2);
-                u64 t8 = (u64)(l3 - 0x60ull);
-                if (l3 != 0x60ull) {
-                    u64 nl0 = r2;
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x60;
-                    u64 nl2 = (u64)(u64)(u8*)l2 + 0x60;
-                    u64 nl3 = t8;
-                    l0 = nl0;
-                    l1 = nl1;
-                    l2 = nl2;
-                    l3 = nl3;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e1)[0x60] = (u8 (*)[0x60])((u8*)l1 + (t7));
+            for (; l1 != e1; ++l1) {
+                u64 r2 = Fn_Variant44612C_C2ERKS_(((u64)l1), l2);
+                u64 nl0 = r2;
+                u64 nl2 = (u64)(u64)(u8*)l2 + 0x60;
+                l0 = nl0;
+                l2 = nl2;
             }
             u64 v8 = self->mUnk08;
             m11 = v8;

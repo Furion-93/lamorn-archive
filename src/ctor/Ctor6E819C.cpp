@@ -90,8 +90,8 @@ Pair2 Fn_71006E819C(Obj6E819C* self) {
             u32 v13 = self->mUnk38;
             u32 m26;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);  // warm 2
-                m26 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m26 = t4;  // cold
             } else {
                 m26 = m24;
             }
@@ -166,8 +166,8 @@ Pair2 Fn_71006E819C(Obj6E819C* self) {
                 }
                 u32 m48;
                 if (m47 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(m43);  // warm 6
-                    m48 = t8;  // warm 6
+                    u32 t8 = (u32)((u32)(m43) >> 24 | ((u32)(m43) >> 8 & 0xFF00) | ((u32)(m43) << 8 & 0xFF0000) | (u32)(m43) << 24);  // cold
+                    m48 = t8;  // cold
                 } else {
                     m48 = m43;
                 }

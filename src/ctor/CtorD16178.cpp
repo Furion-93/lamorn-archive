@@ -102,8 +102,8 @@ void InitD16178(ObjD16178* self, u8* a1, u8* a2) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m28;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m25);  // warm 2
-                m28 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m25) >> 24 | ((u32)(m25) >> 8 & 0xFF00) | ((u32)(m25) << 8 & 0xFF0000) | (u32)(m25) << 24);  // cold
+                m28 = t4;  // cold
             } else {
                 m28 = m25;
             }
@@ -198,8 +198,8 @@ void InitD16178(ObjD16178* self, u8* a1, u8* a2) {
                     }
                     u32 m57;
                     if (m55 == 0) {
-                        u32 t8 = (u32)__builtin_bswap32(m56);  // warm 8
-                        m57 = t8;  // warm 8
+                        u32 t8 = (u32)((u32)(m56) >> 24 | ((u32)(m56) >> 8 & 0xFF00) | ((u32)(m56) << 8 & 0xFF0000) | (u32)(m56) << 24);  // cold
+                        m57 = t8;  // cold
                     } else {
                         m57 = m56;
                     }
@@ -397,8 +397,8 @@ void InitD16178(ObjD16178* self, u8* a1, u8* a2) {
                     }
                     u32 m185;
                     if (m183 == 0) {
-                        u32 t32 = (u32)__builtin_bswap32(m184);  // warm 18
-                        m185 = t32;  // warm 18
+                        u32 t32 = (u32)((u32)(m184) >> 24 | ((u32)(m184) >> 8 & 0xFF00) | ((u32)(m184) << 8 & 0xFF0000) | (u32)(m184) << 24);  // cold
+                        m185 = t32;  // cold
                     } else {
                         m185 = m184;
                     }

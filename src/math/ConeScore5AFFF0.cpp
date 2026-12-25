@@ -68,7 +68,8 @@ f32 ConeScore5AFFF0(Self5AFFF0* self, Body5AFFF0* target) __asm__("Fn_71005AFFF0
     s = p * 0.041620344f + s;
     p = x2 * p;
     s = p * -0.0013636103f + s;
-    f32 c = x2 * p * 2.0169435e-05f + s;
+    f32 prod1 = x2 * p;
+    f32 c = prod1 * 2.0169435e-05f + s;
     f32 dd = d * d;
     f32 d2 = d >= 0.0f ? dd : -dd;
     f32 cc = c * c;

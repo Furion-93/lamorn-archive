@@ -111,7 +111,7 @@ u32 Fn_7100CFF9F0(ObjCFF9F0* self, u64 a1) {
                     } else {
                         Floats3f r1 = Fn_71001B9490(a1, v10);
                         u64 v11 = self->mUnk08;
-                        f32 t8 = r1.f1 * r1.f1;
+                        [[gnu::nodebug]] f32 t8 = r1.f1 * r1.f1;
                         f32 t9 = __builtin_elementwise_fma(r1.f0, r1.f0, t8);
                         f32 v12 = At<f32>((void*)v11, 0x58);
                         f32 t10 = __builtin_elementwise_fma(r1.f2, r1.f2, t9);
@@ -183,7 +183,7 @@ u32 Fn_7100CFF9F0(ObjCFF9F0* self, u64 a1) {
                                     } else {
                                         Floats3f r3 = Fn_71001B9490(a1, v24);  // cold
                                         u64 v25 = self->mUnk08;  // cold
-                                        f32 t20 = r3.f1 * r3.f1;  // cold
+                                        [[gnu::nodebug]] f32 t20 = r3.f1 * r3.f1;  // cold
                                         f32 t21 = __builtin_elementwise_fma(r3.f0, r3.f0, t20);  // cold
                                         f32 v26 = At<f32>((void*)v25, 0x58);  // cold
                                         f32 t22 = __builtin_elementwise_fma(r3.f2, r3.f2, t21);  // cold
@@ -244,7 +244,7 @@ u32 Fn_7100CFF9F0(ObjCFF9F0* self, u64 a1) {
                                     } else {
                                         Floats3f r5 = Fn_71001B9490(a1, v35);  // cold
                                         u64 v36 = self->mUnk08;  // cold
-                                        f32 t30 = r5.f1 * r5.f1;  // cold
+                                        [[gnu::nodebug]] f32 t30 = r5.f1 * r5.f1;  // cold
                                         f32 t31 = __builtin_elementwise_fma(r5.f0, r5.f0, t30);  // cold
                                         f32 v37 = At<f32>((void*)v36, 0x58);  // cold
                                         f32 t32 = __builtin_elementwise_fma(r5.f2, r5.f2, t31);  // cold
@@ -312,7 +312,7 @@ u32 Fn_7100CFF9F0(ObjCFF9F0* self, u64 a1) {
                             } else {
                                 Floats3f r7 = Fn_71001B9490(a1, v46);
                                 u64 v47 = self->mUnk08;
-                                f32 t41 = r7.f1 * r7.f1;
+                                [[gnu::nodebug]] f32 t41 = r7.f1 * r7.f1;
                                 f32 t42 = __builtin_elementwise_fma(r7.f0, r7.f0, t41);
                                 f32 v48 = At<f32>((void*)v47, 0x58);
                                 f32 t43 = __builtin_elementwise_fma(r7.f2, r7.f2, t42);

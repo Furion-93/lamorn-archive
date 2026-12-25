@@ -60,25 +60,15 @@ u64 Fn_710084D2DC(Obj84D2DC* self, u64 a1, u64 a2, f32 f0) {
         } else {
             u64 t10 = (u64)(((s64)t9 > (s64)0x1ull) ? t9 : 0x0ull + 1);
             u64 l1 = m9;
-            u64 l2 = 0x0;
-            u64 l3 = t10;
-            for (;;) {
+            u8 (*l2)[0x28] = (u8 (*)[0x28])(0x0);
+            u8 (*e2)[0x28] = l2 + (t10);
+            for (; l2 != e2; ++l2) {
                 u64 v4 = self->mUnk08;
-                u64 t11 = (u64)(m13 + l2);
-                u64 t12 = (u64)(v4 + l2);
+                u64 t11 = (u64)(m13 + ((u64)l2));
+                u64 t12 = (u64)(v4 + ((u64)l2));
                 u64 r1 = Fn_memcpy(t11, t12, 0x28);
-                u64 t13 = (u64)(l3 - 0x1ull);
-                if (l3 != 0x1ull) {
-                    u64 nl1 = r1;
-                    u64 nl2 = (u64)(u64)(u8*)l2 + 0x28;
-                    u64 nl3 = t13;
-                    l1 = nl1;
-                    l2 = nl2;
-                    l3 = nl3;
-                    continue;
-                } else {
-                    break;
-                }
+                u64 nl1 = r1;
+                l1 = nl1;
             }
             m42 = t10;
         }

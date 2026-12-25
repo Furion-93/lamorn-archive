@@ -64,9 +64,9 @@ u32 InitC97A10(ObjC97A10* self, u8* a1) {
         f32 v8 = At<f32>((void*)v0, 0x14);
         f32 v9 = G_71013BED94;
         f32 v10 = G_71013BE478;
-        f32 t4 = v2 * v9;
+        [[gnu::nodebug]] f32 t4 = v2 * v9;
         f32 v11 = G_71013BEC34;
-        f32 t5 = v3 * v9;
+        [[gnu::nodebug]] f32 t5 = v3 * v9;
         f32 t6 = (f32)__builtin_bit_cast(s32, v8);
         f32 t7 = t4 * v10;
         f32 t8 = t5 * v10;

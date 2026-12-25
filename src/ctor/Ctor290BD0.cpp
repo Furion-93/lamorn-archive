@@ -202,7 +202,9 @@ u64 Init290BD0(Obj290BD0* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5, f32 f0, 
                     u64 l9 = v31;
                     u64 l10 = (u64)l3;
                     for (;;) {
-                        u64 t11 = (u64)((l9 != 0x0ull) ? (u64)((u64)l9 + 0x2B0) : l8);
+                        u64 t11 = (u64)((u64)((u64)l9 + 0x2B0));
+                        if (!((l9 != 0x0ull)))  // cold
+                            t11 = (u64)(l8);  // cold
                         u64 v32 = At<u64>((void*)t11, 0x0);
                         u32 m47;
                         u64 m45;

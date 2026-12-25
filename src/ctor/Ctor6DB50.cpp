@@ -60,17 +60,7 @@ Ret6DB50 Init6DB50(Obj6DB50* self, u64 a1) {
     At<u32>(loc8, 0x438) = 0x0;
     At<u64>(loc8, 0x440) = v0;
     At<u64>(loc8, 0x448) = v1;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v1 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v1 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u8>(loc8, 0x470) = 0x0;
     At<u8>(loc8, 0x490) = 0x0;
     Fn_7100186000((loc8 + 0x0), 0x1A, (loc8 + 0x440));

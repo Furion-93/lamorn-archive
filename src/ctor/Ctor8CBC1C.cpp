@@ -127,17 +127,7 @@ Ret8CBC1C Init8CBC1C(Obj8CBC1C* self, u8* a1) {
                         m9 = 0x0;
                     }
                     tail5:;
-                    for (;;) {
-                        u32 t7 = __atomic_load_n((u32*)((u8*)m11 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t8 = (u32)(t7 + 0x1u);
-                        u32 t9 = t7;
-                        u32 t10 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)m11 + 0x8), &t9, t8, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t10 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)m11 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u32 m14;
                     for (;;) {
                         u32 t11 = __atomic_load_n((u32*)((u8*)m11 + 0x8), __ATOMIC_ACQUIRE);

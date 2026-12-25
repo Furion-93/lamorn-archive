@@ -59,8 +59,9 @@ u64 Init1B3D48(Obj1B3D48* self, u64 a1, f32 f0) {
                         f32 t7 = t5 - v7;  // count 400
                         f32 t8 = t6 - v7;  // count 400
                         f32 t9 = (t7 >= 0.0f) ? t5 : v7;  // count 400
-                        f32 t10 = (t8 >= 0.0f) ? v7 : t6;  // count 400
-                        f32 t11 = (!(v7 > v6)) ? t9 : t10;  // count 400
+                        f32 t11 = t9;  // count 400
+                        if (!((!(v7 > v6))))  // cold
+                            t11 = (f32)((t8 >= 0.0f) ? v7 : t6);  // cold
                         self->mUnkB4 = t11;  // count 400
                         Fn_71001B3E64(v1, a1, t11, v7, v6);  // count 400
                         u64 v8 = self->mUnk48;  // count 400

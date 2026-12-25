@@ -62,7 +62,7 @@ u64 Init554F50(Obj554F50* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2) 
                 At<f32>(frame, 0x10) = r2.f1;
                 f32 t3 = r1.f1 * r1.f1;
                 f32 t4 = __builtin_elementwise_fma(r1.f0, r1.f0, t3);
-                f32 t5 = r2.f1 * r2.f1;
+                [[gnu::nodebug]] f32 t5 = r2.f1 * r2.f1;
                 f32 t6 = __builtin_elementwise_fma(r2.f0, r2.f0, t5);
                 At<f32>(frame, 0x14) = r2.f2;
                 f32 t7 = __builtin_elementwise_fma(r1.f2, r1.f2, t4);

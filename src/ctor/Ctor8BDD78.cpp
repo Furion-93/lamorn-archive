@@ -74,17 +74,7 @@ void Init8BDD78(Obj8BDD78* self, u8* a1, f32 f0) {
   for (;;) {
    u32 v3 = At<u32>((void*)l0, 0x20);
    if (v3 == 0xC47B4B55u) {
-    for (;;) {
-     u32 t2 = __atomic_load_n((u32*)((u8*)l0 + 0x28), __ATOMIC_ACQUIRE);
-     u32 t3 = (u32)(t2 + 0x1u);
-     u32 t4 = t2;
-     u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)l0 + 0x28), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-     if (t5 != 0) {
-      continue;
-     } else {
-      break;
-     }
-    }
+    __atomic_add_fetch((u32*)((u8*)l0 + 0x28), 0x1u, __ATOMIC_ACQ_REL);
     Fn_710041D920((loc60 + 0x30));
     u32 v4 = self->mUnk50;
     if (!((s32)v4 < (s32)0x1u)) {

@@ -241,8 +241,8 @@ u32 InitB9DEA0(ObjB9DEA0* self, u8* a1, u64 a2, u8* a3, u8* a4) {
     f32 v54 = At<f32>(G_71013BEDBC, 0);
     f32 v55 = At<f32>(G_71013BEA84, 0);
     f32 t73 = m28 * v54;
-    f32 t74 = m23 * v54;
-    f32 t75 = m29 * t73;
+    [[gnu::nodebug]] f32 t74 = m23 * v54;
+    [[gnu::nodebug]] f32 t75 = m29 * t73;
     f32 t76 = __builtin_fabsf(m23);
     f32 t77 = __builtin_elementwise_fma(m28, v55, t75);
     f32 t78 = t74 * t76;

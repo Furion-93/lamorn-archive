@@ -46,8 +46,9 @@ Pair2 Fn_710081DE00(Obj81DE00* self, u8* a1) {
         m18 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)__builtin_bswap32(m18);
-    u32 t2 = (u32)((v6 != 0x0u) ? m18 : t1);
+    u32 t2 = (u32)(m18);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)__builtin_bswap32(m18)));  // cold
     u64 v7 = self->mUnk00;
     u64 m44;
     u64 m32;

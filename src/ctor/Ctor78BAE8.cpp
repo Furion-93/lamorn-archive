@@ -46,17 +46,7 @@ u64 Init78BAE8(Obj78BAE8* self, u8* a1, u32 a2) {
     Fn_Array78BC88_C2ERKS_((u8*)r2 + 0x80, (u8*)a1 + 0x78);
     At<void*>((void*)r2, 0x90) = (u8*)r0 + 0x10;
     At<u64>((void*)r2, 0x98) = r0;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)r0 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r0 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)r0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u64>(frame, 0x8) = r2;
     At<u8>(frame, 0x0) = 0x1;
     u64 r6 = Fn_AllocGameMemory(0xF8, 0x1, 0x6, 0x0);

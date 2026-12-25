@@ -106,7 +106,7 @@ u64 Init12C284(Obj12C284* self, u8* a1, u8* a2) {
         f32 v16 = At<f32>((void*)t6, 0x4);
         f32 t9 = v10 * v12;
         f32 v17 = At<f32>((void*)t5, 0x8);
-        f32 t10 = t8 * v16;
+        [[gnu::nodebug]] f32 t10 = t8 * v16;
         f32 t11 = v17 * v14;
         f32 v18 = At<f32>((void*)t6, 0x8);
         f32 v19 = At<f32>((void*)t6, 0xC);
@@ -114,9 +114,9 @@ u64 Init12C284(Obj12C284* self, u8* a1, u8* a2) {
         f32 t13 = __builtin_elementwise_fma(v15, t8, t12);
         f32 t14 = t8 * v18;
         f32 t15 = __builtin_elementwise_fma(v16, t9, t14);
-        f32 t16 = t11 * v18;
-        f32 t17 = __builtin_elementwise_fma(v15, t9, t16);
-        f32 t18 = __builtin_elementwise_fma(v15, t11, t10);
+        [[gnu::nodebug]] f32 t16 = t11 * v18;
+        [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(v15, t9, t16);
+        [[gnu::nodebug]] f32 t18 = __builtin_elementwise_fma(v15, t11, t10);
         f32 t19 = __builtin_elementwise_fma(-(t11), v16, t13);
         f32 t20 = __builtin_elementwise_fma(v19, t11, t15);
         f32 t21 = __builtin_elementwise_fma(-(t8), v19, t17);
@@ -328,7 +328,9 @@ u64 Init12C284(Obj12C284* self, u8* a1, u8* a2) {
     f32 t51 = m104 + v74;
     f32 v77 = At<f32>((void*)t49, 0x4);
     f32 v78 = At<f32>((void*)t49, 0x8);
-    f32 t52 = (!(m104 >= m105)) ? m105 : t51;
+    f32 t52 = m105;
+    if (!((!(m104 >= m105))))  // cold
+        t52 = t51;  // cold
     f32 v79 = At<f32>((void*)t49, 0xC);
     f32 v80 = At<f32>((void*)t49, 0x10);
     At<f32>((void*)v66, 0xB4) = v77;

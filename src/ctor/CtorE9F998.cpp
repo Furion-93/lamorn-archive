@@ -121,13 +121,13 @@ Vec3 InitE9F998(ObjE9F998* self, u8* a1, f32 f0) {
     f32 t14 = -(t13);
     f32 t15 = (m16 >= 0.0f) ? t13 : t14;
     v4f t16 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t12, vdupq_n_f32(0), 0), 0), t10, 0);
-    v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t16)), vdup_n_f32(0));
-    v4f t18 = vcombine_f32(vget_low_f32(vrecpsq_f32(t17, t16)), vdup_n_f32(0));
-    v4f t19 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t18)), vdup_n_f32(0));
-    v4f t20 = vcombine_f32(vget_low_f32(vrecpsq_f32(t19, t16)), vdup_n_f32(0));
+    v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t16)), vdup_n_f32(0));
+    v4f t18 = vcombine_f32(vrecps_f32(vget_low_f32(t17), vget_low_f32(t16)), vdup_n_f32(0));
+    v4f t19 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t18)), vdup_n_f32(0));
+    v4f t20 = vcombine_f32(vrecps_f32(vget_low_f32(t19), vget_low_f32(t16)), vdup_n_f32(0));
     f32 v13 = At<f32>(G_71013BEA00, 0);
     u64 v14 = self->mUnk10;
-    v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t19, t20)), vdup_n_f32(0));
+    v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t20)), vdup_n_f32(0));
     f32 t22 = t15 * vgetq_lane_f32(t21, 0);
     f32 t23 = m23 * vgetq_lane_f32(t21, 0);
     f32 t24 = __builtin_fabsf(t22);

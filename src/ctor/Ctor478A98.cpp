@@ -48,7 +48,10 @@ void Init478A98(Obj478A98* self) {  // hot 100000
     u32 v7 = At<u32>((void*)m0, 0x38);
     u32 t1 = (u32)__builtin_bswap32(m2);
     At<u32>(locC, 0x0) = 0x0;
-    u32 t2 = (u32)((v7 != 0x0u) ? m2 : t1);
+    u32 t2 = (u32)(m2);
+    if (!((v7 != 0x0u))) {
+        t2 = (u32)(((u32)((u32)(m2) >> 24 | ((u32)(m2) >> 8 & 0xFF00) | ((u32)(m2) << 8 & 0xFF0000) | (u32)(m2) << 24)));  // cold
+    }
     u32 v8 = (u32)At<u8>((void*)m0, 0x29);
     u32 m7;
     u32 m6;
@@ -74,7 +77,10 @@ void Init478A98(Obj478A98* self) {  // hot 100000
         m5 = t2;
     }
     u32 t4 = (u32)__builtin_bswap32(m7);
-    u32 t5 = (u32)((m6 != 0x0u) ? m7 : t4);
+    u32 t5 = (u32)(m7);
+    if (!((m6 != 0x0u))) {
+        t5 = (u32)(((u32)((u32)(m7) >> 24 | ((u32)(m7) >> 8 & 0xFF00) | ((u32)(m7) << 8 & 0xFF0000) | (u32)(m7) << 24)));  // cold
+    }
     u64 r2 = Fn__ZnwmPKcPv(0x18, G_71013B3A56, 0x0);
     At<u32>((void*)r2, 0xC) = m5;
     At<u32>((void*)r2, 0x10) = t5;

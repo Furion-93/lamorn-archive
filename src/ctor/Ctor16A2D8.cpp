@@ -268,9 +268,10 @@ Ret16A2D8 Fn_710016A2D8(Obj16A2D8* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5,
     f32 t29 = v19 - v18;
     f32 t30 = v19 - v13;
     f32 v21 = At<f32>(a5, 0xD4);
-    f32 t31 = t29 * t29;
     f32 t32 = t30 * t30;
-    f32 t33 = (!(v19 > v18)) ? 0.0f : t31;
+    f32 t33 = 0.0f;
+    if (!((!(v19 > v18))))  // cold
+        t33 = (f32)(t29 * t29);  // cold
     f32 t34 = (!(v19 < v13)) ? t33 : t32;
     f32 t35 = v20 - v15;
     f32 t36 = v20 - v14;
@@ -397,7 +398,7 @@ Ret16A2D8 Fn_710016A2D8(Obj16A2D8* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5,
   At<f32>((void*)t49, 0xF4) = t59;
   f32 r21 = Fn_tanf(t60);
   f32 t61 = v38 * r21;
-  f32 t62 = -(v38 * r21);
+  [[gnu::nodebug]] f32 t62 = -(v38 * r21);
   f32 t63 = v37 * t61;
   f32 t64 = -(v37 * t61);
   At<f32>(loc154, 0x880) = t61;

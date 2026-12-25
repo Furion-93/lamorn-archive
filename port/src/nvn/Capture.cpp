@@ -1091,8 +1091,12 @@ bool ReplayRun(const std::function<void(const ReplayPresent&)>& before, const st
     return false;
 }
 
+// The last frame only: the game writes a frame's commands over those of an earlier one
 void ReplayAgain(const std::function<void(const ReplayPresent&)>& before) {
-    for (Step& s : gSteps) {
+    size_t from = gSteps.empty() ? 0 : gSteps.size() - 1;
+    while (from > 0 && gSteps[from - 1].queue) from--;
+    for (size_t i = from; i < gSteps.size(); i++) {
+        Step& s = gSteps[i];
         if (s.queue) {
             ReplaySubmit(*s.queue, (int)s.handles.size(), s.handles.data());
             continue;

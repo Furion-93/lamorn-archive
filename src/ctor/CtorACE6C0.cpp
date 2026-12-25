@@ -47,9 +47,9 @@ void Fn_7100ACE6C0(ObjACE6C0* self, u64 a1, u64 a2) {  // hot
                     } else {
                         f32 t0 = __builtin_bit_cast(f32, v2);
                         f32 t1 = __builtin_bit_cast(f32, v3);
-                        f32 t2 = t1 * t1;
+                        [[gnu::nodebug]] f32 t2 = t1 * t1;
                         f32 t3 = __builtin_bit_cast(f32, v4);
-                        f32 t4 = __builtin_elementwise_fma(t0, t0, t2);
+                        [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(t0, t0, t2);
                         f32 v5 = G_71013BE960;
                         f32 t5 = __builtin_elementwise_fma(t3, t3, t4);
                         if (!(t5 >= v5)) {

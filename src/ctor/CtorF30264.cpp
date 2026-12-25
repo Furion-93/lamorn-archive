@@ -121,7 +121,7 @@ u64 Fn_7100F30264(ObjF30264* self, u8* a1) {
             f32 t15 = t12 * v25;
             f32 t16 = t13 * v25;
             At<f32>(loc8, 0x4) = t16;
-            v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t10)), vdup_n_f32(0));
+            v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t10)), vdup_n_f32(0));
             At<f32>(loc8, 0x2C) = t15;
             At<u64>(loc8, 0x18) = vgetq_lane_u64(vreinterpretq_u64_f32(t17), 0);
             At<u64>(loc8, 0x20) = vgetq_lane_u64(vreinterpretq_u64_f32(t17), 1);

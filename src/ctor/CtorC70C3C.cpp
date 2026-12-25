@@ -92,8 +92,8 @@ u64 InitC70C3C(ObjC70C3C* self, u8* a1, u8* a2) {
             u32 v13 = At<u32>(a1, 0x38);
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);  // warm 1
-                m27 = t4;  // warm 1
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m24;
             }
@@ -268,8 +268,8 @@ u64 InitC70C3C(ObjC70C3C* self, u8* a1, u8* a2) {
                         }
                         u32 m132;
                         if (m130 == 0) {
-                            u32 t24 = (u32)__builtin_bswap32(m131);  // warm 1
-                            m132 = t24;  // warm 1
+                            u32 t24 = (u32)((u32)(m131) >> 24 | ((u32)(m131) >> 8 & 0xFF00) | ((u32)(m131) << 8 & 0xFF0000) | (u32)(m131) << 24);  // cold
+                            m132 = t24;  // cold
                         } else {
                             m132 = m131;
                         }

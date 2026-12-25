@@ -87,9 +87,9 @@ u32 Init172B34(Obj172B34* self, u8* a1, u64 a2) {
             f32 t10 = r0.f0 + t7;
             f32 t11 = r0.f1 + t8;
             f32 t12 = r0.f2 + t9;
-            f32 t13 = v11 * t11;
-            f32 t14 = __builtin_elementwise_fma(t10, v10, t13);
-            f32 t15 = __builtin_elementwise_fma(t12, v12, t14);
+            [[gnu::nodebug]] f32 t13 = v11 * t11;
+            [[gnu::nodebug]] f32 t14 = __builtin_elementwise_fma(t10, v10, t13);
+            [[gnu::nodebug]] f32 t15 = __builtin_elementwise_fma(t12, v12, t14);
             self->mUnk260 = t15;
         }
         m3 = r1;

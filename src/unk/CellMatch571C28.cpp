@@ -34,7 +34,8 @@ bool Cell571C28::Contains(World571C28* world, const f32* pos) { // hot
     Map571C28* map = world->mMap;
     f32 scale = kCellScale571C28[mLevel];
     s32 x = (s32)(scale * (pos[0] - map->mOriginX));
-    s32 y = (s32)(scale * (pos[1] - map->mOriginY));
+    f32 prod1 = scale * (pos[1] - map->mOriginY);
+    s32 y = (s32)(prod1);
     s32 diff = (x - mX) | (y - mY);
     asm("" : "+r"(diff));
     return diff == 0;

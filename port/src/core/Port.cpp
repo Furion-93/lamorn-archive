@@ -2,6 +2,7 @@
 #include "port/Pause.h"
 #include "port/Screenshot.h"
 #include "port/Port.h"
+#include "port/Profiles.h"
 #include "port/Settings.h"
 #include "nvn/nvn_port.h"
 #include "../vk/VkGl.h"
@@ -327,6 +328,7 @@ bool Initialize(const Config& config) {
     gConfig = config;
     HidReadKeyFile();
     settings::Load();
+    profiles::Start();
     if (settings::Stored(settings::Language)) gConfig.language = settings::LanguageCode();
     gConfig.switch2 = settings::Value(settings::Switch2) != 0;
     gConfig.handheld = settings::Value(settings::Mode) != 0;

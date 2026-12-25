@@ -22,11 +22,12 @@ u64 Fn_71003753DC(Obj3753DC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     u32 v0 = At<u32>(a1, 0x30);
     u64 v1 = At<u64>(a1, 0x28);
     u32 v2 = self->mUnk00;
-    u32 t0 = (u32)__builtin_bswap32(v2);
     At<void*>(a1, 0x28) = (u8*)v1 + 0x4;
     u64 v3 = At<u64>(a1, 0x8);
     u64 v4 = At<u64>(a1, 0x10);
-    u32 t1 = (u32)((v0 != 0x0u) ? v2 : t0);
+    u32 t1 = (u32)(v2);
+    if (!((v0 != 0x0u)))  // cold
+        t1 = (u32)((u32)((u32)__builtin_bswap32(v2)));  // cold
     At<u32>(frame, 0xC) = t1;
     u64 m30;
     u64 m29;
@@ -136,8 +137,8 @@ u64 Fn_71003753DC(Obj3753DC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     u32 v18 = At<u32>(a1, 0x30);
     u32 m32;
     if (v18 == 0) {
-        u32 t12 = (u32)__builtin_bswap32(v17);
-        m32 = t12;
+        u32 t12 = (u32)((u32)(v17) >> 24 | ((u32)(v17) >> 8 & 0xFF00) | ((u32)(v17) << 8 & 0xFF0000) | (u32)(v17) << 24);  // cold
+        m32 = t12;  // cold
     } else {
         m32 = v17;
     }
@@ -240,8 +241,8 @@ u64 Fn_71003753DC(Obj3753DC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     u32 v34 = At<u32>(a1, 0x30);
     u32 m49;
     if (v34 == 0) {
-        u32 t23 = (u32)__builtin_bswap32(v33);
-        m49 = t23;
+        u32 t23 = (u32)((u32)(v33) >> 24 | ((u32)(v33) >> 8 & 0xFF00) | ((u32)(v33) << 8 & 0xFF0000) | (u32)(v33) << 24);  // cold
+        m49 = t23;  // cold
     } else {
         m49 = v33;
     }

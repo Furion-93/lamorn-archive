@@ -76,10 +76,11 @@ u64 InitBCE564(ObjBCE564* self, u64 a1, u8* a2) {
                     for (;;) {
                         u64 t4 = (u64)(l2 >> 1);
                         u64 t5 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l2 >> 1));
-                        u64 t6 = (u64)(l2 + t5);
                         u64 t7 = (u64)(l1 + (t4 << 3));
                         u32 v11 = At<u32>((void*)t7, 0x0);
-                        u64 t8 = (u64)((v11 < v10) ? t6 : t4);
+                        u64 t8 = (u64)(t4);
+                        if ((v11 < v10))  // cold
+                            t8 = (u64)((u64)((u64)(l2 + t5)));  // cold
                         u64 t9 = (u64)((v11 < v10) ? (u64)(u64)((u8*)t7 + 0x8) : l1);
                         if ((s64)t8 > (s64)0x0ull) {
                             u64 nl0 = t5;
@@ -115,10 +116,11 @@ u64 InitBCE564(ObjBCE564* self, u64 a1, u8* a2) {
                             for (;;) {
                                 u64 t11 = (u64)(l3 >> 1);
                                 u64 t12 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-                                u64 t13 = (u64)(l3 + t12);
                                 u64 t14 = (u64)(l4 + (t11 << 3));
                                 u32 v14 = At<u32>((void*)t14, 0x0);
-                                u64 t15 = (u64)((v14 < v13) ? t13 : t11);
+                                u64 t15 = (u64)(t11);
+                                if ((v14 < v13))  // cold
+                                    t15 = (u64)((u64)((u64)(l3 + t12)));  // cold
                                 u64 t16 = (u64)((v14 < v13) ? (u64)(u64)((u8*)t14 + 0x8) : l4);
                                 if ((s64)t15 > (s64)0x0ull) {
                                     u64 nl3 = t15;
@@ -165,10 +167,11 @@ u64 InitBCE564(ObjBCE564* self, u64 a1, u8* a2) {
                 for (;;) {
                     u64 t19 = (u64)(l5 >> 1);
                     u64 t20 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l5 >> 1));
-                    u64 t21 = (u64)(l5 + t20);
                     u64 t22 = (u64)(l6 + (t19 << 3));
                     u32 v22 = At<u32>((void*)t22, 0x0);
-                    u64 t23 = (u64)((v22 < v21) ? t21 : t19);
+                    u64 t23 = (u64)(t19);
+                    if ((v22 < v21))  // cold
+                        t23 = (u64)((u64)((u64)(l5 + t20)));  // cold
                     u64 t24 = (u64)((v22 < v21) ? (u64)(u64)((u8*)t22 + 0x8) : l6);
                     if ((s64)t23 > (s64)0x0ull) {
                         u64 nl5 = t23;

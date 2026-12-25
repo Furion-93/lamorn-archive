@@ -80,17 +80,7 @@ u64 Fn_7100FB728C(ObjFB728C* self, u8* a1) {
             At<u64>(frame, 0x10) = v10;
             u64 m21;
             if (v9 != 0) {
-                for (;;) {
-                    u32 t0 = __atomic_load_n((u32*)((u8*)v9 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t1 = (u32)(t0 + 0x1u);
-                    u32 t2 = t0;
-                    u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v9 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t3 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u64 v11 = At<u64>((void*)v7, 0x28);
                 m21 = v11;
             } else {

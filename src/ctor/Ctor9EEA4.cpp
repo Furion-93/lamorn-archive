@@ -235,8 +235,8 @@ V3_9EEA4 Get9EEA4(Obj9EEA4* self, u8* a1, f32 f0) {
                 f32 t108 = t107 * v0;
                 f32 t109 = t107 * v1;
                 f32 t110 = t107 * v2;
-                f32 t111 = t104 * -2.5f;
-                f32 t112 = __builtin_elementwise_fma(t105, 1.5f, t111);
+                [[gnu::nodebug]] f32 t111 = t104 * -2.5f;
+                [[gnu::nodebug]] f32 t112 = __builtin_elementwise_fma(t105, 1.5f, t111);
                 f32 v47 = At<f32>(a1, 0x10);
                 f32 v48 = At<f32>(a1, 0x14);
                 f32 t113 = t112 + 1.0f;

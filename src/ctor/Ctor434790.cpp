@@ -228,17 +228,7 @@ Ret434790 Fn_7100434790(Obj434790* self, u8* a1, f32 f0, f32 f1, f32 f2) {
     u64 v18 = self->mUnk40;
     ret.mUnk38 = v18;
     if (v17 != 0) {
-        for (;;) {
-            u32 t20 = __atomic_load_n((u32*)((u8*)v17 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t21 = (u32)(t20 + 0x1u);
-            u32 t22 = t20;
-            u32 t23 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v17 + 0x8), &t22, t21, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t23 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v17 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     }
     ret.mUnk50 = (u8)m32;
     if (m31 != 0) {

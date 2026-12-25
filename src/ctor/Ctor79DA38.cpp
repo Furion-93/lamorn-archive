@@ -59,17 +59,7 @@ u64 Init79DA38(Obj79DA38* self, u64 a1, u64 a2, u8* a3, u64 a4) {
                 if (((t1 >> 0) & 1) != 0) {
                     At<u64>(frame, 0x0) = 0x0;
                     At<u64>(frame, 0x8) = v0;
-                    for (;;) {
-                        u32 t2 = __atomic_load_n((u32*)((u8*)v0 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t3 = (u32)(t2 + 0x1u);
-                        u32 t4 = t2;
-                        u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v0 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t5 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     Fn_FireConnection(self, a1, v1, (frame + 0x0), a4);
                     u64 v6 = At<u64>(frame, 0x8);
                     u32 m3;
@@ -97,17 +87,7 @@ u64 Init79DA38(Obj79DA38* self, u64 a1, u64 a2, u8* a3, u64 a4) {
                 if (!(v2 != (u32)(u16)t10)) {
                     At<u64>(frame, 0x0) = 0x0;
                     At<u64>(frame, 0x8) = v0;
-                    for (;;) {
-                        u32 t11 = __atomic_load_n((u32*)((u8*)v0 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t12 = (u32)(t11 + 0x1u);
-                        u32 t13 = t11;
-                        u32 t14 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v0 + 0x8), &t13, t12, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t14 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     Fn_FireConnection(self, a1, v1, (frame + 0x0), a4);
                     u64 v10 = At<u64>(frame, 0x8);
                     u32 m9;

@@ -84,13 +84,13 @@ u64 Init3C2A30(Obj3C2A30* self, u64 a1, u8* a2, u32 a3, f32 f0) {
                     f64 v8 = G_71013BF2E0;
                     v4f t15 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t13, vdupq_n_f32(0), 0), 0), t14, 0);
                     v4f t16 = vcombine_f32(vget_low_f32(vmaxq_f32(t15, vreinterpretq_f32_f64(vsetq_lane_f64(v8, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                    v4f t17 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t16)), vdup_n_f32(0));
-                    v4f t18 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t17)), vdup_n_f32(0));
-                    v4f t19 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t16, t18)), vdup_n_f32(0));
-                    v4f t20 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t19)), vdup_n_f32(0));
-                    v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t20, t20)), vdup_n_f32(0));
-                    v4f t22 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t16, t21)), vdup_n_f32(0));
-                    v4f t23 = vcombine_f32(vget_low_f32(vmulq_f32(t20, t22)), vdup_n_f32(0));
+                    v4f t17 = vcombine_f32(vrsqrte_f32(vget_low_f32(t16)), vdup_n_f32(0));
+                    v4f t18 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t17)), vdup_n_f32(0));
+                    v4f t19 = vcombine_f32(vrsqrts_f32(vget_low_f32(t16), vget_low_f32(t18)), vdup_n_f32(0));
+                    v4f t20 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t19)), vdup_n_f32(0));
+                    v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t20), vget_low_f32(t20)), vdup_n_f32(0));
+                    v4f t22 = vcombine_f32(vrsqrts_f32(vget_low_f32(t16), vget_low_f32(t21)), vdup_n_f32(0));
+                    v4f t23 = vcombine_f32(vmul_f32(vget_low_f32(t20), vget_low_f32(t22)), vdup_n_f32(0));
                     f32 t24 = t13 * vgetq_lane_f32(t23, 0);
                     m0 = t24;
                 }
@@ -110,7 +110,9 @@ u64 Init3C2A30(Obj3C2A30* self, u64 a1, u8* a2, u32 a3, f32 f0) {
         u32 v12 = (u32)self->mUnk2CC;
         u32 t27 = (u32)(v12 & 0x4u);
         u32 t28 = (u32)(v12 & 0xFFFFFFFBu);
-        u32 t29 = (u32)(((u32)((u32)r1 & 0x1u) != 0) ? 0x4u : t27);
+        u32 t29 = (u32)(t27);
+        if (((u32)((u32)r1 & 0x1u) != 0))  // cold
+            t29 = (u32)(0x4u);  // cold
         u32 t30 = (u32)(t29 | t28);
         self->mUnk2CC = (u8)t30;
         m19 = r1;

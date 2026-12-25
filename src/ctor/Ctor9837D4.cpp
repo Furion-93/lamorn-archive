@@ -116,11 +116,12 @@ u64 Fn_71009837D4(Obj9837D4* self, u8* a1) {
             At<u32>(frame, 0x1C) = 0x3F333333;
             u64 r1 = Fn_71001E1AB0(m5, (frame + 0x10), v19, v20, G_71013BFA88, (frame + 0xC2C));
             f32 v21 = At<f32>(frame, 0xC2C);
-            f32 t6 = v21 + 0.75f;
             u32 v22 = At<u32>((void*)v0, 0x150);
             u64 t7 = (u64)((u64)v22 + ((u64)v22 << 2));
             u64 t8 = (u64)(t7 << 2);
-            f32 t9 = ((u32)((u32)r1 & 0x1u) != 0) ? t6 : v4;
+            f32 t9 = v4;
+            if (((u32)((u32)r1 & 0x1u) != 0))  // cold
+                t9 = (f32)(v21 + 0.75f);  // cold
             u64 l0 = t8;
             u64 l1 = (u64)v22;
             for (;;) {

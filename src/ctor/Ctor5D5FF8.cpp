@@ -655,17 +655,7 @@ u64 Fn_71005D5FF8(Obj5D5FF8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         u32 v50 = At<u32>((void*)m234, 0x0);
         At<u64>(frame, 0x40) = 0x0;
         At<void*>(frame, 0x48) = G_7101825338;
-        for (;;) {
-            u32 t97 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t98 = (u32)(t97 + 0x1u);
-            u32 t99 = t97;
-            u32 t100 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t99, t98, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t100 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 v51 = self->mUnk10;
         u64 v52 = (u64)(s32)At<u32>((void*)v51, 0x30);
         u64 m256;

@@ -89,8 +89,9 @@ Floats3f Init349008(Obj349008* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                         u64 l5 = l0;
                         u64 l6 = v6;
                         for (;;) {
-                            u64 v7 = At<u64>(frame, 0x10);
-                            u64 t3 = (u64)((l6 != 0x0ull) ? (u64)(u64)((u8*)l6 + 0x40) : v7);
+                            u64 t3 = (u64)((u64)(u64)((u8*)l6 + 0x40));
+                            if (!((l6 != 0x0ull)))  // cold
+                                t3 = (u64)((u64)(At<u64>(frame, 0x10)));  // cold
                             u64 v8 = At<u64>((void*)t3, 0x0);
                             u64 m4;
                             u32 m3;

@@ -478,7 +478,7 @@ void Init9E7728(Obj9E7728* self, u8* a1, u8* a2, u64 a3) {
                         f32 v96 = At<f32>((void*)l7, 0x0);
                         f32 t81 = v94 - v88;
                         f32 t82 = v96 - v90;
-                        f32 t83 = t80 * t80;
+                        [[gnu::nodebug]] f32 t83 = t80 * t80;
                         f32 t84 = __builtin_elementwise_fma(t81, t81, t83);
                         f32 t85 = __builtin_elementwise_fma(t82, t82, t84);
                         f32 m101;
@@ -608,7 +608,7 @@ void Init9E7728(Obj9E7728* self, u8* a1, u8* a2, u64 a3) {
                         f32 v114 = At<f32>((void*)l16, -0x8);
                         f32 t105 = v112 - v108;
                         f32 t106 = v114 - v110;
-                        f32 t107 = t104 * t104;
+                        [[gnu::nodebug]] f32 t107 = t104 * t104;
                         f32 t108 = __builtin_elementwise_fma(t105, t105, t107);
                         f32 t109 = __builtin_elementwise_fma(t106, t106, t108);
                         f32 m153;

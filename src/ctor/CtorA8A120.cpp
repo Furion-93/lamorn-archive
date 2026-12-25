@@ -521,7 +521,8 @@ u64 GetA8A120(ObjA8A120* self, u8* a1, u8* a2) {
                         for (;;) {
                             u32 v75 = At<u32>((void*)l3, 0x30);
                             u32 v76 = At<u32>((void*)v5, 0x140);
-                            u64 t33 = (u64)((v75 != v76) ? l3 : (u64)(u64)((u8*)l3 + 0x48));
+                            u64 rt1 = l3 + 0x48;
+                            u64 t33 = (u64)((v75 != v76) ? l3 : rt1);
                             u32 v77 = (u32)At<u8>((void*)t33, 0x44);
                             u64 t34 = (u64)(t33 + 0x1Cull);
                             u64 t35 = (u64)(t33 + 0x38ull);
@@ -650,7 +651,8 @@ u64 GetA8A120(ObjA8A120* self, u8* a1, u8* a2) {
                         for (;;) {
                             u32 v98 = At<u32>((void*)l6, 0x30);
                             u32 v99 = At<u32>((void*)v5, 0x140);
-                            u64 t50 = (u64)((v98 != v99) ? l6 : (u64)(u64)((u8*)l6 + 0x48));
+                            u64 rt0 = l6 + 0x48;
+                            u64 t50 = (u64)((v98 != v99) ? l6 : rt0);
                             u32 v100 = (u32)At<u8>((void*)t50, 0x44);
                             u64 t51 = (u64)(t50 + 0x1Cull);
                             u64 t52 = (u64)(t50 + 0x38ull);

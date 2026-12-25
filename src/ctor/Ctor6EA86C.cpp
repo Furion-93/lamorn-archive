@@ -42,8 +42,9 @@ u64 Fn_71006EA86C(Obj6EA86C* self, u8* a1) {
             u64 t7 = (u64)(l1 + t6);
             u64 t8 = (u64)(l0 + t5 * 0x14ull);
             u32 v3 = At<u32>((void*)t8, 0x0);
+            u64 rt0 = t8 + 0x14;
             u64 t9 = (u64)((v3 < v2) ? t7 : t5);
-            u64 t10 = (u64)((v3 < v2) ? (u64)(u64)((u8*)t8 + 0x14) : l0);
+            u64 t10 = (u64)((v3 < v2) ? rt0 : l0);
             if ((s64)t9 > (s64)0x0ull) {
                 u64 nl0 = t10;
                 u64 nl1 = t9;

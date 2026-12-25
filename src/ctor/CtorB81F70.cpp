@@ -78,17 +78,7 @@ RetB81F70 InitB81F70(ObjB81F70* self) {
     u64 v6 = self->mUnk08;
     At<u64>(frame, 0x448) = v5;
     At<u64>(frame, 0x450) = v6;
-    for (;;) {
-        u32 t2 = __atomic_load_n((u32*)((u8*)v6 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t3 = (u32)(t2 + 0x1u);
-        u32 t4 = t2;
-        u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v6 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t5 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v6 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u8>(frame, 0x478) = 0x0;
     At<u8>(frame, 0x498) = 0x0;
     Fn_7100186000((frame + 0x8), 0x18, (frame + 0x448));

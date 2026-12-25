@@ -58,7 +58,7 @@ void Fn_7101346AA0(Obj1346AA0* self, u8* a1) {
     f32 v2 = At<f32>((void*)v0, 0x314);
     u64 v3 = At<u64>((void*)v1, 0x38);
     f32 v4 = G_71013BED94;
-    f32 t0 = v2 * v4;
+    [[gnu::nodebug]] f32 t0 = v2 * v4;
     f32 v5 = G_71013BE478;
     f32 t1 = t0 * v5;
     f32 r0 = Fn_FastCos66BB40(t1);

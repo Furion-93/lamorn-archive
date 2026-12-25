@@ -1310,6 +1310,17 @@ void HurryProgram(unsigned program, bool effect) {
     if (p && p->job) HurryLink(p->job, effect);
 }
 
+void PrepareProgram(unsigned program, unsigned raster) {
+    std::shared_ptr<Parts> parts;
+    {
+        std::lock_guard<std::recursive_mutex> lock(gLock);
+        const auto p = ProgramOf(program, false);
+        if (!p || (p->job && !p->job->Done())) return;  // the thread that links compiles the shaders, too
+        parts = p->job ? p->job->parts : p->parts;
+    }
+    if (parts) HurryParts(parts, raster);
+}
+
 void Stop() {
     if (!gRunning) return;
     WaitForGpu();

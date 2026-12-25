@@ -54,8 +54,9 @@ Pair2 Init738020(Obj738020* self) {
         m4 = (u64)(u64)self;
     }
     u32 v6 = self->mUnk38;
-    u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
     u64 m38;
     u64 m39;
     if (t2 == 0) {

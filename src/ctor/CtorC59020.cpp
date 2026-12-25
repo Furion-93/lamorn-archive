@@ -90,7 +90,7 @@ Pair2 InitC59020(ObjC59020* self) {
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -161,7 +161,7 @@ Pair2 InitC59020(ObjC59020* self) {
                 }
                 u32 m18;
                 if (m16 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(m17);  // cold
+                    u32 t8 = (u32)((u32)(m17) >> 24 | ((u32)(m17) >> 8 & 0xFF00) | ((u32)(m17) << 8 & 0xFF0000) | (u32)(m17) << 24);  // cold
                     m18 = t8;  // cold
                 } else {
                     m18 = m17;
@@ -252,7 +252,7 @@ Pair2 InitC59020(ObjC59020* self) {
                     }
                     u32 m34;
                     if (m33 == 0) {
-                        u32 t22 = (u32)__builtin_bswap32(m32);  // cold
+                        u32 t22 = (u32)((u32)(m32) >> 24 | ((u32)(m32) >> 8 & 0xFF00) | ((u32)(m32) << 8 & 0xFF0000) | (u32)(m32) << 24);  // cold
                         m34 = t22;  // cold
                     } else {
                         m34 = m32;

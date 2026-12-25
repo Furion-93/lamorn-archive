@@ -116,8 +116,8 @@ Pair2 Fn_71007C27D4(Obj7C27D4* self) {
             u32 v13 = self->mUnk38;
             u32 m27;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m24);  // warm 1
-                m27 = t4;  // warm 1
+                u32 t4 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                m27 = t4;  // cold
             } else {
                 m27 = m24;
             }
@@ -269,8 +269,8 @@ Pair2 Fn_71007C27D4(Obj7C27D4* self) {
                         }
                         u32 m49;
                         if (m47 == 0) {
-                            u32 t8 = (u32)__builtin_bswap32(m45);  // warm 1
-                            m49 = t8;  // warm 1
+                            u32 t8 = (u32)((u32)(m45) >> 24 | ((u32)(m45) >> 8 & 0xFF00) | ((u32)(m45) << 8 & 0xFF0000) | (u32)(m45) << 24);  // cold
+                            m49 = t8;  // cold
                         } else {
                             m49 = m45;
                         }

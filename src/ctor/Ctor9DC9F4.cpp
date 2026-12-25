@@ -59,25 +59,15 @@ u64 Fn_71009DC9F4(Obj9DC9F4* self, u8* a1) {
         if (!((u32)v6 == 0)) {
             u64 v7 = self->mUnkD0;
             u64 t2 = (u64)(v6 << 4);
-            u64 l0 = v7;
-            u64 l1 = t2;
-            for (;;) {
+            u8 (*l0)[0x10] = (u8 (*)[0x10])(v7);
+            u8 (*e0)[0x10] = l0 + v6;
+            for (; l0 != e0; ++l0) {
                 u32 v8 = self->mUnk18;
                 u64 r2 = Fn_710057828C(v4);
                 u64 v9 = At<u64>((void*)v4, 0x38);
-                new ((loc8 + 0x0)) Result(Fn_71001A574C(v2, l0, (u64)v8, (u64)(u32)r2, t1, v9, (u8*)v9 + 0x30));
+                new ((loc8 + 0x0)) Result(Fn_71001A574C(v2, ((u64)l0), (u64)v8, (u64)(u32)r2, t1, v9, (u8*)v9 + 0x30));
                 Fn_71009DCCB4((u8*)self + 0xD8, (loc8 + 0x0));
                 Fn_ReleaseSlotEntryRef((loc8 + 0x0));
-                u64 t3 = (u64)(l1 - 0x10ull);
-                if (l1 != 0x10ull) {
-                    u64 nl0 = (u64)(u64)(u8*)l0 + 0x10;
-                    u64 nl1 = t3;
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                } else {
-                    break;
-                }
             }
         }
     }

@@ -10,7 +10,6 @@ struct Vec3_129ADEC {
 
 Vec3_129ADEC SinBlend129ADEC(const Vec3_129ADEC* a, const Vec3_129ADEC* b, f32 angle);  // 0x710129ADEC
 
-// m: callee-saved float registers assigned differently (d13/d10 for d10/d9)
 // 0x710129ADEC
 Vec3_129ADEC SinBlend129ADEC(const Vec3_129ADEC* a, const Vec3_129ADEC* b, f32 angle) {
     Vec3_129ADEC sum = {a->x + b->x, a->y + b->y, a->z + b->z};

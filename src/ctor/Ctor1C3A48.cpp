@@ -705,7 +705,7 @@ u64 Fn_71001C3A48(Obj1C3A48* self, u8* a1, u64 a2, f32 f0) {
                     f32 v185 = At<f32>((void*)m134, 0x8);
                     f32 t97 = v183 - v180;
                     f32 v186 = At<f32>((void*)v182, 0x44);
-                    f32 t98 = t96 * t96;
+                    [[gnu::nodebug]] f32 t98 = t96 * t96;
                     f32 t99 = v186 - v185;
                     f32 t100 = __builtin_elementwise_fma(t97, t97, t98);
                     f32 t101 = __builtin_elementwise_fma(t99, t99, t100);
@@ -1031,7 +1031,7 @@ u64 Fn_71001C3A48(Obj1C3A48* self, u8* a1, u64 a2, f32 f0) {
                              f32 v250 = At<f32>((void*)v247, 0x44);
                              f32 t139 = v250 - v236;
                              f32 t140 = t137 * t137;
-                             f32 t141 = __builtin_elementwise_fma(t138, t138, t140);
+                             [[gnu::nodebug]] f32 t141 = __builtin_elementwise_fma(t138, t138, t140);
                              f32 t142 = __builtin_elementwise_fma(t139, t139, t141);
                              if (!(t142 < t132)) {
                               goto tail44;

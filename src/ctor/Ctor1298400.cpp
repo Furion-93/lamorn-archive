@@ -478,7 +478,7 @@ u64 Init1298400(Obj1298400* self, u8* a1) {
                                 if (m185 <= vgetq_lane_f32(m184, 0)) {
                                     v4f t35 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));  // cold
                                     v4f t36 = vsetq_lane_f32(vgetq_lane_f32(m184, 0), t35, 0);  // cold
-                                    v4f t37 = vcombine_f32(vget_low_f32(vrecpeq_f32(t36)), vdup_n_f32(0));  // cold
+                                    v4f t37 = vcombine_f32(vrecpe_f32(vget_low_f32(t36)), vdup_n_f32(0));  // cold
                                     f32 t38 = __builtin_elementwise_fma(-m185, vgetq_lane_f32(t37, 0), 1.0f);  // cold
                                     m203 = t38;  // cold
                                 } else {

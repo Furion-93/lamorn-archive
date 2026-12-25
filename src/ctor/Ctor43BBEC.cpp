@@ -101,20 +101,10 @@ void Fn_710043BBEC(Obj43BBEC* self, u8* a1, u32 a2) {
                         u64 v13 = At<u64>(loc4, 0x4);
                         u64 t3 = (u64)(v12 + (v12 << 2));
                         u64 t4 = (u64)(t3 << 3);
-                        u64 l1 = t4;
-                        u64 l2 = v13;
-                        for (;;) {
-                            Fn_7100658700(t0, l2);
-                            u64 t5 = (u64)(l1 - 0x28ull);
-                            if (l1 != 0x28ull) {
-                                u64 nl1 = t5;
-                                u64 nl2 = (u64)(u64)(u8*)l2 + 0x28;
-                                l1 = nl1;
-                                l2 = nl2;
-                                continue;
-                            } else {
-                                break;
-                            }
+                        u8 (*l2)[0x28] = (u8 (*)[0x28])(v13);
+                        u8 (*e2)[0x28] = (u8 (*)[0x28])((u8*)l2 + (t4));
+                        for (; l2 != e2; ++l2) {
+                            Fn_7100658700(t0, ((u64)l2));
                         }
                     }
                     u64 v14 = self->mUnk47F8;
@@ -161,23 +151,13 @@ void Fn_710043BBEC(Obj43BBEC* self, u8* a1, u32 a2) {
                     if (!(m45 == 0)) {
                         u64 v24 = At<u64>(loc10, 0x25C8);
                         u64 t11 = (u64)(s32)m45;
-                        u64 l4 = t11;
+                        u8 (*l6)[0x24] = (u8 (*)[0x24])(v24);
                         u64 l5 = m44;
-                        u64 l6 = v24;
-                        for (;;) {
-                            Fn_memcpy(l5, l6, 0x24);
-                            u64 t12 = (u64)(l4 - 0x1ull);
-                            if (l4 != 0x1ull) {
-                                u64 nl4 = t12;
-                                u64 nl5 = (u64)(u64)(u8*)l5 + 0x24;
-                                u64 nl6 = (u64)(u64)(u8*)l6 + 0x24;
-                                l4 = nl4;
-                                l5 = nl5;
-                                l6 = nl6;
-                                continue;
-                            } else {
-                                break;
-                            }
+                        u8 (*e6)[0x24] = l6 + (t11);
+                        for (; l6 != e6; ++l6) {
+                            Fn_memcpy(l5, ((u64)l6), 0x24);
+                            u64 nl5 = (u64)(u64)(u8*)l5 + 0x24;
+                            l5 = nl5;
                         }
                     }
                 }
@@ -234,23 +214,13 @@ void Fn_710043BBEC(Obj43BBEC* self, u8* a1, u32 a2) {
                     if (!(m85 == 0)) {
                         u64 v38 = At<u64>(loc10, 0x25C8);
                         u64 t22 = (u64)(s32)m85;
-                        u64 l8 = t22;
+                        u8 (*l10)[0x24] = (u8 (*)[0x24])(v38);
                         u64 l9 = m84;
-                        u64 l10 = v38;
-                        for (;;) {
-                            Fn_memcpy(l9, l10, 0x24);
-                            u64 t23 = (u64)(l8 - 0x1ull);
-                            if (l8 != 0x1ull) {
-                                u64 nl8 = t23;
-                                u64 nl9 = (u64)(u64)(u8*)l9 + 0x24;
-                                u64 nl10 = (u64)(u64)(u8*)l10 + 0x24;
-                                l8 = nl8;
-                                l9 = nl9;
-                                l10 = nl10;
-                                continue;
-                            } else {
-                                break;
-                            }
+                        u8 (*e10)[0x24] = l10 + (t22);
+                        for (; l10 != e10; ++l10) {
+                            Fn_memcpy(l9, ((u64)l10), 0x24);
+                            u64 nl9 = (u64)(u64)(u8*)l9 + 0x24;
+                            l9 = nl9;
                         }
                     }
                 }

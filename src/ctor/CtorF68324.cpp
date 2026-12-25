@@ -200,7 +200,9 @@ u32 Fn_7100F68324(ObjF68324* self, u8* a1, u8* a2, f32 f0) {
                                 u64 r4 = Fn_CastEntity673A64(m35);
                                 u64 r5 = Fn_71003D9C68(r4, a1, r1);
                                 u32 t16 = (u32)((u32)r5 | (u32)l4);
-                                f32 t17 = ((u32)((u32)r5 & 0x1u) != 0) ? m34 : l3;
+                                f32 t17 = m34;
+                                if (!(((u32)((u32)r5 & 0x1u) != 0)))  // cold
+                                    t17 = l3;  // cold
                                 m43 = t17;
                                 m50 = (u64)t16;
                                 goto tail6;

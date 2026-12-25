@@ -88,7 +88,9 @@ u32 InitCF7038(ObjCF7038* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                                     for (;;) {
                                         u32 v13 = At<u32>((void*)v5, 0x0);
                                         u32 v14 = At<u32>((void*)l0, 0x30);
-                                        u64 t7 = (u64)((v14 != v13) ? l0 : (u64)((u64)l0 + 0x48));
+                                        u64 t7 = (u64)(l0);
+                                        if (!((v14 != v13)))  // cold
+                                            t7 = (u64)((u64)((u64)l0 + 0x48));  // cold
                                         u64 v15 = At<u64>(a2, 0x0);
                                         u64 v16 = At<u64>((void*)v15, 0xD8);
                                         u64 r2 = ((u64 (*)(void*))v16)(a2);

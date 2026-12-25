@@ -1,6 +1,8 @@
 // Vulkan device, memory and submission. See VkDevice.h.
 #include "VkDevice.h"
 
+#include "CopyThreads.h"
+
 #include <SDL.h>
 #include <SDL_vulkan.h>
 
@@ -299,7 +301,8 @@ bool CreateDevice(SDL_Window* window) {
     gDev.listRestart = restart.primitiveTopologyListRestart;
     gDev.pointSizeInTessGeom = f.features.shaderTessellationAndGeometryPointSize;
     // MP4_VKNOCACHECONTROL=1: every pipeline a draw may do without for a moment goes to a thread (lavapipe has all at once)
-    gDev.cacheControl = f13.pipelineCreationCacheControl && !EnvOn("MP4_VKNOCACHECONTROL");
+    if (const char* slow = std::getenv("MP4_VKSLOWCOMPILE")) gDev.slowCompile = std::atoi(slow);
+    gDev.cacheControl = f13.pipelineCreationCacheControl && !EnvOn("MP4_VKNOCACHECONTROL") && !gDev.slowCompile;
     gDev.provokingLast = provoking.provokingVertexLast;
     {
         VkPhysicalDeviceVulkan12Properties p12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_PROPERTIES};
@@ -415,11 +418,14 @@ static bool Find(const VkMemoryRequirements& need, Mem kind, bool image, Allocat
     constexpr VkMemoryPropertyFlags kLocal = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, kCached = VK_MEMORY_PROPERTY_HOST_CACHED_BIT,
                                     kHost = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
     const bool host = kind != Mem::Device;
+    // What the CPU writes for the GPU lies in the PC's memory. In the card's (MP4_VK_UPLOAD=video) every write goes over the bus, and that is
+    // slow while the card saves power: 4 ms instead of 0.6 ms per image in Sol Valley, 76 instead of 90 images per second.
+    static const bool system = [] { const char* v = std::getenv("MP4_VK_UPLOAD"); return !v || std::strcmp(v, "video"); }();
     uint32_t bits = need.memoryTypeBits;
     const VkDeviceSize size = std::max<VkDeviceSize>(need.size, 1);
     for (int attempt = 0; attempt < 4; attempt++) {  // a full heap: the next type
         const int type = kind == Mem::Device     ? MemoryType(bits, attempt ? 0 : kLocal, kLocal, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT)
-                         : kind == Mem::Upload   ? MemoryType(bits, kHost, kLocal, 0)
+                         : kind == Mem::Upload   ? MemoryType(bits, kHost, system ? 0 : kLocal, system ? kLocal : 0)
                                                  : MemoryType(bits, kHost, kCached, kLocal);
         if (type < 0) break;
         if (size >= kBlock / 2) {
@@ -698,6 +704,7 @@ static void SubmitPages(uint64_t number) {  // gLock held
 void Submit(VkSemaphore wait, VkSemaphore signal) {
     Batch& b = Now();
     if (b.begun[1] && gEnd) gEnd();
+    nvn::copies::Finish();  // the commands read them
     std::lock_guard<std::recursive_mutex> lock(gLock);
     VkCommandBufferSubmitInfo cmds[2];
     uint32_t n = 0;

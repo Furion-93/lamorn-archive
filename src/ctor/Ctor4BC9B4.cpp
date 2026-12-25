@@ -124,8 +124,8 @@ void Fn_71004BC9B4(Obj4BC9B4* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
    u32 v14 = At<u32>(a1, 0x38);
    u32 m9;
    if (v14 == 0) {
-    u32 t4 = (u32)__builtin_bswap32(m8);
-    m9 = t4;
+    u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+    m9 = t4;  // cold
    } else {
     m9 = m8;
    }
@@ -374,9 +374,9 @@ void Fn_71004BC9B4(Obj4BC9B4* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
           }
           u32 v68 = At<u32>(a1, 0x38);
           if (v68 == 0) {
-           u32 t20 = (u32)__builtin_bswap32(m53);
-           if (!(t20 != 0)) {
-            goto tail10;
+           u32 t20 = (u32)((u32)(m53) >> 24 | ((u32)(m53) >> 8 & 0xFF00) | ((u32)(m53) << 8 & 0xFF0000) | (u32)(m53) << 24);  // cold
+           if (!(t20 != 0)) {  // cold
+            goto tail10;  // cold
            }
            new ((loc28 + 0x0)) Result(Fn_71002EDCB0(a1, (u64)t20, a2));
           } else {
@@ -585,9 +585,9 @@ void Fn_71004BC9B4(Obj4BC9B4* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
          }
          u32 v116 = At<u32>(a1, 0x38);
          if (v116 == 0) {
-          u32 t54 = (u32)__builtin_bswap32(m91);
-          if (!(t54 != 0)) {
-           goto tail16;
+          u32 t54 = (u32)((u32)(m91) >> 24 | ((u32)(m91) >> 8 & 0xFF00) | ((u32)(m91) << 8 & 0xFF0000) | (u32)(m91) << 24);  // cold
+          if (!(t54 != 0)) {  // cold
+           goto tail16;  // cold
           }
           new ((loc28 + 0x0)) Result(Fn_71002EDCB0(a1, (u64)t54, a2));
          } else {
@@ -788,9 +788,9 @@ void Fn_71004BC9B4(Obj4BC9B4* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
          }
          u32 v158 = At<u32>(a1, 0x38);
          if (v158 == 0) {
-          u32 t88 = (u32)__builtin_bswap32(m135);
-          if (!(t88 != 0)) {
-           goto tail23;
+          u32 t88 = (u32)((u32)(m135) >> 24 | ((u32)(m135) >> 8 & 0xFF00) | ((u32)(m135) << 8 & 0xFF0000) | (u32)(m135) << 24);  // cold
+          if (!(t88 != 0)) {  // cold
+           goto tail23;  // cold
           }
           new ((loc28 + 0x0)) Result(Fn_71002EDCB0(a1, (u64)t88, a2));
          } else {
@@ -885,9 +885,9 @@ void Fn_71004BC9B4(Obj4BC9B4* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
           }
           u32 v180 = At<u32>(a1, 0x38);
           if (v180 == 0) {
-           u32 t116 = (u32)__builtin_bswap32(m152);
-           if (!(t116 != 0)) {
-            goto tail25;
+           u32 t116 = (u32)((u32)(m152) >> 24 | ((u32)(m152) >> 8 & 0xFF00) | ((u32)(m152) << 8 & 0xFF0000) | (u32)(m152) << 24);  // cold
+           if (!(t116 != 0)) {  // cold
+            goto tail25;  // cold
            }
            new ((loc28 + 0x0)) Result(Fn_71002EDCB0(a1, (u64)t116, a2));
           } else {

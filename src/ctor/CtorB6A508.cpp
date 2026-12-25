@@ -97,7 +97,7 @@ void Fn_7100B6A508(ObjB6A508* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
     u32 v6 = At<u32>(a1, 0x38);
     u32 m19;
     if (v6 == 0) {
-        u32 t1 = (u32)__builtin_bswap32(m11);  // cold
+        u32 t1 = (u32)((u32)(m11) >> 24 | ((u32)(m11) >> 8 & 0xFF00) | ((u32)(m11) << 8 & 0xFF0000) | (u32)(m11) << 24);  // cold
         m19 = t1;  // cold
     } else {
         m19 = m11;
@@ -334,7 +334,7 @@ void Fn_7100B6A508(ObjB6A508* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
             u32 v30 = At<u32>(a1, 0x38);
             u32 m116;
             if (v30 == 0) {
-                u32 t16 = (u32)__builtin_bswap32(m112);  // cold
+                u32 t16 = (u32)((u32)(m112) >> 24 | ((u32)(m112) >> 8 & 0xFF00) | ((u32)(m112) << 8 & 0xFF0000) | (u32)(m112) << 24);  // cold
                 m116 = t16;  // cold
             } else {
                 m116 = m112;
@@ -450,7 +450,7 @@ void Fn_7100B6A508(ObjB6A508* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
     u32 v42 = At<u32>(a1, 0x38);
     u32 m191;
     if (v42 == 0) {
-        u32 t24 = (u32)__builtin_bswap32(m183);  // cold
+        u32 t24 = (u32)((u32)(m183) >> 24 | ((u32)(m183) >> 8 & 0xFF00) | ((u32)(m183) << 8 & 0xFF0000) | (u32)(m183) << 24);  // cold
         m191 = t24;  // cold
     } else {
         m191 = m183;

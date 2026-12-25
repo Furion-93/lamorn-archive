@@ -149,17 +149,7 @@ u64 Fn_71007D2B68(Obj7D2B68* self, u8* a1) {
         u64 v15 = self->mUnk38;
         At<u64>(loc0, 0x0) = v13;
         At<u64>(loc0, 0x8) = v14;
-        for (;;) {
-            u32 t8 = __atomic_load_n((u32*)((u8*)v14 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t9 = (u32)(t8 + 0x1u);
-            u32 t10 = t8;
-            u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v14 + 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t11 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v14 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         new ((loc10 + 0x0)) Result(Fn_71003D9A80(v15, a1, (loc0 + 0x0), (loc68 + 0x0)));
         u64 v16 = At<u64>(loc0, 0x8);
         u32 m39;

@@ -49,7 +49,8 @@ f32 GetF0860(ObjF0860* self, u64 a1, u64 a2, u8* a3, u8* a4) {
     u64 r8 = Fn_GetHashVal43BB0(0x50);
     Fn_71000592D0((u8*)self + 0x6F0310, r8, (u8*)self + 0x6F0480, 0x1);
     u32 v2 = At<u32>(a3, 0x0);
-    f32 t4 = t3 + r7;
-    f32 t5 = (v2 != 0x1u) ? t3 : t4;
+    f32 t5 = t3;
+    if (!((v2 != 0x1u)))  // cold
+        t5 = (f32)(t3 + r7);  // cold
     return t5;
 }

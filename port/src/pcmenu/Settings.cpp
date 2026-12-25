@@ -57,12 +57,16 @@ const Info kInfo[kIds] = {
     {"Ahead", Kind::Switch, 1},
     {"Volume", Kind::Slider, 100, 0, 5, 20},
     {"Background", Kind::Switch, 1},
+    {"BikeRadio", Kind::Switch, 0},
+    {"Radio", Kind::Named, 1, 0, 0, 0, {1, 2, 0}, {"V_On", "V_TextOnly", "V_Off"}},
+    {"SubtitleSize", Kind::Named, 100, 0, 0, 0, {75, 100, 125, 150}, {"=75 %", "=100 %", "=125 %", "=150 %"}},
     {"Speakers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Auto", "V_Stereo"}, true},
     {"MouseLook", Kind::Switch, 0},
     {"MouseSteers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Stick", "V_Motion"}},
     {"MouseSpeed", Kind::Slider, 100, 10, 10, 29},
     {"MouseInvert", Kind::Switch, 0},
     {"ButtonSymbols", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4}, {"V_Auto", "V_Switch", "=Xbox", "=PlayStation", "V_Keyboard"}},
+    {"QuickButton", Kind::Switch, 1},
     {"Layout", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Switch", "V_Label"}},
     {"Vibration", Kind::Slider, 100, 0, 10, 10},
     {"DeadZone", Kind::Slider, 12, 4, 4, 9},
@@ -258,6 +262,7 @@ void SetPosition(Id id, int position) {
     Apply(id);
     Changed();
     if (id == Randomizer && v && !Seed()) NewSeed();  // switched on for the first time
+    if (v && (id == Randomizer || id == FreeGame)) SetPosition(id == Randomizer ? FreeGame : Randomizer, 0);  // one of them at a time
 }
 
 uint32_t Seed() { return (uint32_t)Own(RandoSeed); }
@@ -311,6 +316,7 @@ int QualityValue(Id id, int level) {
         if (l.id == id) return l.value[level];
     return -1000;
 }
+int AtStart(Id id) { return gStart[id]; }
 bool Pending(Id id) { return kInfo[id].restart && Value(id) != gStart[id]; }
 
 bool Compare() {
@@ -494,6 +500,7 @@ void Load() {
     if (gStored[Shaders]) Apply(Shaders);
     if (gStored[Ahead]) Apply(Ahead);
     if (Value(Randomizer) && !Seed()) Log("settings: the randomizer is on but has no seed, it stays off");
+    if (Value(Randomizer)) gValue[FreeGame] = 0;  // not both, whatever the file or the variables say
     for (int i = 0; i < kIds; i++) gStart[i] = gValue[i];
 }
 

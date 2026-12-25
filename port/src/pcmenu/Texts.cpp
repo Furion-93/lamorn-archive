@@ -113,20 +113,46 @@ struct Table {
     }
 };
 
-}  // namespace
-
-Bytes AddTexts(const Bytes& file, const std::function<void(Lang, const PutText&)>& add) {
+Bytes Changed(const Bytes& file, const std::function<void(Lang, Table&)>& change) {
     auto root = Chunk::Parse(file, 0);
     Require(root->id == "MSBT" && !root->kids.empty(), "no text file");
     for (auto& block : root->kids) {
         if (block->data.compare(0, 8, "MsgStdBn")) continue;
         Table t(block->data);
-        add(LangOf(block->id), [&](const std::string& key, const std::string& text, const char* like) { t.Add(key, Utf16(text), like); });
+        change(LangOf(block->id), t);
         block->data = t.Write();
     }
     Bytes out;
     root->Write(&out);
     return out + file.substr(32 + Get<uint64_t>(file, 4));
+}
+
+}  // namespace
+
+Bytes AddTexts(const Bytes& file, const std::function<void(Lang, const PutText&)>& add) {
+    return Changed(file, [&](Lang lang, Table& t) {
+        add(lang, [&](const std::string& key, const std::string& text, const char* like) { t.Add(key, Utf16(text), like); });
+    });
+}
+
+Bytes AddVariants(const Bytes& file, const std::vector<Variant>& variants) {
+    return Changed(file, [&](Lang lang, Table& t) {
+        for (const Variant& v : variants) {
+            const int from = t.Find(v.of);
+            Require(from >= 0, "a text to go by");
+            const Bytes& bytes = t.texts[from];
+            Require(bytes.size() >= 2 && bytes.size() % 2 == 0, "length of a text");
+            std::u16string text(bytes.size() / 2 - 1, u'\0');  // without the end sign
+            std::memcpy(text.data(), bytes.data(), 2 * text.size());
+            if (!v.number.empty()) {
+                const size_t at = text.find(v.number);
+                Require(at != text.npos && text.find(v.number, at + 1) == text.npos, "the number in a text");
+                text.replace(at, v.number.size(), v.instead);
+            }
+            if (v.page) text += std::u16string{0x0E, 0, 4, 0} + v.page(lang);  // the sign for a new page
+            t.Add(v.key, text, v.of.c_str());
+        }
+    });
 }
 
 }  // namespace port::pcmenu

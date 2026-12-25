@@ -50,7 +50,9 @@ Floats4f Fn_7100E9E820(ObjE9E820* self, u8* a1, u64 a2) {
     u64 v2 = At<u64>(a1, 0x0);
     u64 v3 = At<u64>((void*)v2, 0xC8);
     u64 r0 = ((u64 (*)(void*))v3)(a1);
-    u64 t0 = (u64)(((u32)a2 != 0x1u) ? (u64)((u64)r0 + 0x100) : (u64)((u64)r0 + 0xFC));
+    u64 t0 = (u64)((u64)((u64)r0 + 0xFC));
+    if (((u32)a2 != 0x1u))  // cold
+        t0 = (u64)((u64)((u64)r0 + 0x100));  // cold
     f32 v4 = At<f32>((void*)t0, 0x0);
     Floats3f r1 = Fn_71003ACA30((u8*)v1 + 0x8, v4, JUNK_S(1), JUNK_S(2));
     u32 v5 = (u32)At<u8>((void*)v1, 0x12C);
@@ -97,7 +99,9 @@ Floats4f Fn_7100E9E820(ObjE9E820* self, u8* a1, u64 a2) {
         m2 = r4.f1;
         m3 = r4.f2;
     }
-    u64 t8 = (u64)(((u32)a2 != 0x1u) ? (u64)((u64)r0 + 0x110) : (u64)((u64)r0 + 0x108));
+    u64 t8 = (u64)((u64)((u64)r0 + 0x108));
+    if (((u32)a2 != 0x1u))  // cold
+        t8 = (u64)((u64)((u64)r0 + 0x110));  // cold
     f32 v13 = At<f32>((void*)t8, 0x0);
     f32 t9 = __builtin_fabsf(v13);
     f32 r5 = Fn_EvaluateCurveAt((u8*)v1 + 0x98, 0x0, t9, m2, m3);

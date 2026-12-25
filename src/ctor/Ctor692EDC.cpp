@@ -46,8 +46,9 @@ u64 Fn_7100692EDC(Obj692EDC* self) {
         m6 = v4;
     }
     u32 v6 = self->mUnk38;
-    u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-    u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
+    u32 t2 = (u32)(m6);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
     u64 t3 = (u64)(((u64)t2 & 0xFFFFFFFF) << 2);
     u64 t4 = (u64)(t3 + 0x10ull);
     u64 r1 = Fn_AllocTagged(t4, 0x0, 0x1, 0x8, G_71013B3A56, G_710139F555);
@@ -95,9 +96,10 @@ u64 Fn_7100692EDC(Obj692EDC* self) {
         m13 = r1;
     }
     u32 v19 = self->mUnk38;
-    u32 t6 = (u32)(u32)(((m15 >> 8) & 0x00FF00FF) | ((m15 & 0x00FF00FF) << 8));
     u32 v20 = (u32)At<u16>((void*)v12, 0x6);
-    u32 t7 = (u32)((v19 != 0x0u) ? m15 : t6);
+    u32 t7 = (u32)(m15);
+    if (!((v19 != 0x0u)))  // cold
+        t7 = (u32)((u32)((u32)(u32)(((m15 >> 8) & 0x00FF00FF) | ((m15 & 0x00FF00FF) << 8))));  // cold
     u64 m16;
     if (v20 <= t7) {
         m16 = 0x0;

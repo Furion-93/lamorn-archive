@@ -136,9 +136,9 @@ void Fn_7100566E54(Obj566E54* self, u64 a1) {
             } else {
                 u64 t11 = (u64)(v18 + (v18 << 2));
                 u64 t12 = (u64)(t11 << 4);
-                u64 l8 = v17;
-                u64 l9 = t12;
-                for (;;) {
+                u8 (*l8)[0x50] = (u8 (*)[0x50])(v17);
+                u8 (*e8)[0x50] = (u8 (*)[0x50])((u8*)l8 + (t12));
+                for (; l8 != e8; ++l8) {
                     u64 v19 = At<u64>((void*)l8, 0x0);
                     if (v19 != 0) {
                         At<u64>((void*)l8, 0x0) = 0x0;
@@ -146,16 +146,6 @@ void Fn_7100566E54(Obj566E54* self, u64 a1) {
                         u64 v21 = At<u64>((void*)v20, 0x8);
                         Pair2 p4 = ((Pair2 (*)(u64))v21)(v19);
                         u64 y4 = p4.y;
-                    }
-                    u64 t13 = (u64)(l9 - 0x50ull);
-                    if (l9 != 0x50ull) {
-                        u64 nl8 = (u64)(u64)(u8*)l8 + 0x50;
-                        u64 nl9 = t13;
-                        l8 = nl8;
-                        l9 = nl9;
-                        continue;
-                    } else {
-                        break;
                     }
                 }
                 u64 v22 = self->mUnk18;

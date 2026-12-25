@@ -43,7 +43,7 @@ u32 Init1302B84(Obj1302B84* self, u8* a1, u8* a2, u8* a3, u64 a4) {
     f32 v5 = At<f32>(a2, 0x8);
     f32 t1 = v0 - v2;
     f32 v6 = self->mUnk08;
-    f32 t2 = t0 * t0;
+    [[gnu::nodebug]] f32 t2 = t0 * t0;
     f32 t3 = v6 - v5;
     f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
     f32 t5 = __builtin_elementwise_fma(t3, t3, t4);

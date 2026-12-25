@@ -44,12 +44,12 @@ u32 GetE5D00(ObjE5D00* self, u8* a1) {
         if (!(t9 < 0.0f)) {
             f32 t10 = -(v8 * t3);
             f32 t11 = __builtin_elementwise_fma(t0, v9, t10);
-            f32 t12 = -(v9 * t1);
+            [[gnu::nodebug]] f32 t12 = -(v9 * t1);
             f32 t13 = __builtin_elementwise_fma(t3, v7, t12);
             f32 t14 = -(v7 * t0);
             f32 t15 = __builtin_elementwise_fma(t1, v8, t14);
-            f32 t16 = t13 * t13;
-            f32 t17 = __builtin_elementwise_fma(t11, t11, t16);
+            [[gnu::nodebug]] f32 t16 = t13 * t13;
+            [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(t11, t11, t16);
             f32 t18 = __builtin_elementwise_fma(t15, t15, t17);
             u32 t19 = (u32)((t18 < t5) ? 1 : 0);
             u32 t20 = (u32)(t19 << 1);

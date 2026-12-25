@@ -114,7 +114,8 @@ void BoxBlend0C39B0Update(BoxBlend0C39B0* self, World0C39B0* world) {
     f32 t = (b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) / self->mHalf[2] * 0.5f + 0.5f;
     BoxSettings0C39B0* s = self->mSettings;
     f32 old = self->mValue;
-    f32 lo, hi, v;
+    f32 hi, v;
+    [[gnu::nodebug]] f32 lo;
     if (s->mShaping == 0) {
         v = s->mCurve.Evaluate(t, nullptr);
         self->mValue = v;

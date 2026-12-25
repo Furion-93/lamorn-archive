@@ -28,8 +28,8 @@ u32 Fn_7100D4E1D8(ObjD4E1D8* self) __asm__("Fn_7100D4E1D8");
 u32 Fn_7100D4E1D8(ObjD4E1D8* self) {
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
-    f32 t0 = v1 * v1;
-    f32 t1 = __builtin_elementwise_fma(v0, v0, t0);
+    [[gnu::nodebug]] f32 t0 = v1 * v1;
+    [[gnu::nodebug]] f32 t1 = __builtin_elementwise_fma(v0, v0, t0);
     f32 v2 = self->mUnk08;
     f32 t2 = __builtin_elementwise_fma(v2, v2, t1);
     f32 t3 = t2 + -1.0f;
@@ -40,7 +40,7 @@ u32 Fn_7100D4E1D8(ObjD4E1D8* self) {
     } else {
         f32 v4 = self->mUnk10;
         f32 v5 = self->mUnk14;
-        f32 t5 = v5 * v5;
+        [[gnu::nodebug]] f32 t5 = v5 * v5;
         f32 t6 = __builtin_elementwise_fma(v4, v4, t5);
         f32 v6 = self->mUnk18;
         f32 t7 = __builtin_elementwise_fma(v6, v6, t6);
@@ -51,7 +51,7 @@ u32 Fn_7100D4E1D8(ObjD4E1D8* self) {
         } else {
             f32 v7 = self->mUnk20;
             f32 v8 = self->mUnk24;
-            f32 t10 = v8 * v8;
+            [[gnu::nodebug]] f32 t10 = v8 * v8;
             f32 t11 = __builtin_elementwise_fma(v7, v7, t10);
             f32 v9 = self->mUnk28;
             f32 t12 = __builtin_elementwise_fma(v9, v9, t11);

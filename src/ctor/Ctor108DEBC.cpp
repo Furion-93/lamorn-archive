@@ -78,7 +78,7 @@ u64 Init108DEBC(Obj108DEBC* self, u8* a1, u8* a2, u64 a3) {
                     f32 t7 = t2 - t1;
                     u64 v18 = self->mUnk08;
                     f32 t8 = v17 - v8;
-                    f32 t9 = t7 * r5.f1;
+                    [[gnu::nodebug]] f32 t9 = t7 * r5.f1;
                     f32 t10 = __builtin_elementwise_fma(t6, r5.f0, t9);
                     f32 v19 = At<f32>((void*)v18, 0x8);
                     f32 t11 = __builtin_elementwise_fma(t8, r5.f2, t10);
@@ -106,7 +106,7 @@ u64 Init108DEBC(Obj108DEBC* self, u8* a1, u8* a2, u64 a3) {
                         f32 t20 = t2 - t1;
                         u64 v23 = self->mUnk08;
                         f32 t21 = v22 - v8;
-                        f32 t22 = t20 * r5.f1;
+                        [[gnu::nodebug]] f32 t22 = t20 * r5.f1;
                         f32 t23 = __builtin_elementwise_fma(t19, r5.f0, t22);
                         f32 v24 = At<f32>((void*)v23, 0x8);
                         f32 t24 = __builtin_elementwise_fma(t21, r5.f2, t23);
@@ -136,7 +136,7 @@ u64 Init108DEBC(Obj108DEBC* self, u8* a1, u8* a2, u64 a3) {
                             f32 t33 = t2 - t1;
                             u64 v28 = self->mUnk08;
                             f32 t34 = v27 - v8;
-                            f32 t35 = t33 * r5.f1;
+                            [[gnu::nodebug]] f32 t35 = t33 * r5.f1;
                             f32 t36 = __builtin_elementwise_fma(t32, r5.f0, t35);
                             f32 v29 = At<f32>((void*)v28, 0x8);
                             f32 t37 = __builtin_elementwise_fma(t34, r5.f2, t36);

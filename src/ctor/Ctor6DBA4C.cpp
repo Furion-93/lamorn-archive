@@ -253,17 +253,7 @@ void Fn_71006DBA4C(Obj6DBA4C* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5, u64 
             {
                 At<u64>(frame, 0x40) = 0x0;
                 At<u64>(frame, 0x48) = v26;
-                for (;;) {
-                    u32 t19 = __atomic_load_n((u32*)((u8*)v26 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t20 = (u32)(t19 + 0x1u);
-                    u32 t21 = t19;
-                    u32 t22 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v26 + 0x8), &t21, t20, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t22 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v26 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u32 v29 = self->mUnk18;
                 At<u8>(frame, 0x3C) = 0x1;
                 At<u32>(frame, 0x8) = v29;

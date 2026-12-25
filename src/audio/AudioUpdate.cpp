@@ -502,7 +502,8 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
     for (AudioSlot *slot = gAudioSlots, *end = gAudioSlots + gAudioSlotCount; slot != end; slot++) {
         if (slot->mId == -1 || !slot->mActive)
             continue;
-        f32 a, b;
+        f32 b;
+        [[gnu::nodebug]] f32 a;
         if (!(slot->mFlags & 0x80)) {
             UpdateSlotSounds(slot, AudioFrame{gAudioUnk50DF0->mFrame}, gAudioUnk50DF0, (u8*)gAudioChannels + 0x150,
                              gAudioUnk33080, dt);

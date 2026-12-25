@@ -84,7 +84,7 @@ u64 Init3600EC(Obj3600EC* self) {
                 At<f32>((void*)r2, 0x0) = t2;
                 At<f32>((void*)r2, 0x4) = t1;
                 f32 t3 = v17 * v20;
-                f32 t4 = v16 * v19;
+                [[gnu::nodebug]] f32 t4 = v16 * v19;
                 At<f32>((void*)r2, 0x8) = t4;
                 At<f32>((void*)r2, 0xC) = t3;
             }

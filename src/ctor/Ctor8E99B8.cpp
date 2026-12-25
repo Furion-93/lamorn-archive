@@ -74,17 +74,7 @@ u64 Init8E99B8(Obj8E99B8* self, u64 a1, u64 a2, f32 f0) {
                     At<u64>((void*)t5, 0x8) = v7;
                     u64 v8 = At<u64>((void*)l4, 0x10);
                     At<u64>((void*)t5, 0x10) = v8;
-                    for (;;) {
-                        u32 t6 = __atomic_load_n((u32*)((u8*)v8 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t7 = (u32)(t6 + 0x1u);
-                        u32 t8 = t6;
-                        u32 t9 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v8 + 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t9 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 v9 = At<u64>((void*)l4, 0x18);
                     At<void*>((void*)t5, 0x0) = G_71017763C0;
                     At<u64>((void*)t5, 0x18) = v9;

@@ -71,17 +71,7 @@ void Init12E58B4(Obj12E58B4* self, u8* a1) {
                 At<u64>(loc10, 0x8) = v6;
                 At<u64>(loc0, 0x0) = 0x0;
                 At<u64>(loc0, 0x8) = v7;
-                for (;;) {
-                    u32 t0 = __atomic_load_n((u32*)((u8*)v7 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t1 = (u32)(t0 + 0x1u);
-                    u32 t2 = t0;
-                    u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v7 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t3 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 Fn_7100379748((u8*)self + 0x38, (loc10 + 0x0));
                 u64 v8 = At<u64>(loc10, 0x8);
                 u32 m3;

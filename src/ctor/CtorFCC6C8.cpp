@@ -231,7 +231,7 @@ void InitFCC6C8(ObjFCC6C8* self, u8* a1, f64 f0) {
                 f32 v67 = At<f32>(self, 0x98);
                 f32 v68 = At<f32>(self, 0x9C);
                 At<f32>(self, 0xBC) = t56;
-                v4f t59 = vcombine_f32(vget_low_f32(vrecpeq_f32(t57)), vdup_n_f32(0));
+                v4f t59 = vcombine_f32(vrecpe_f32(vget_low_f32(t57)), vdup_n_f32(0));
                 f32 t60 = v68 - v54;
                 f32 t61 = v67 - v53;
                 f32 t62 = t60 * vgetq_lane_f32(t59, 0);

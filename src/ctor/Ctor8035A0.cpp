@@ -68,7 +68,7 @@ u64 Init8035A0(Obj8035A0* self, u64 a1) {
             u32 v10 = self->mUnk38;
             u32 m1;
             if (v10 == 0) {
-                u32 t2 = (u32)__builtin_bswap32(m0);  // cold
+                u32 t2 = (u32)((u32)(m0) >> 24 | ((u32)(m0) >> 8 & 0xFF00) | ((u32)(m0) << 8 & 0xFF0000) | (u32)(m0) << 24);  // cold
                 m1 = t2;  // cold
             } else {
                 m1 = m0;

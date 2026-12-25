@@ -395,7 +395,7 @@ Ret1126B7C Init1126B7C(Obj1126B7C* self, u8* a1, u64 a2) {
                 if (t82 == 0x7F800000u) {
                     goto tail2;
                 }
-                f32 t83 = m76 * m76;
+                [[gnu::nodebug]] f32 t83 = m76 * m76;
                 f32 t84 = __builtin_elementwise_fma(vgetq_lane_f32(m72, 0), vgetq_lane_f32(m72, 0), t83);
                 f32 t85 = __builtin_elementwise_fma(m73, m73, t84);
                 f32 v41 = G_71013BE960;

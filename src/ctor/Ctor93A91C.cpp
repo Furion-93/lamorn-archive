@@ -51,9 +51,9 @@ void Fn_710093A91C(Obj93A91C* self, u8* a1) {
         if (!((u32)v2 == 0)) {  // cold
             u64 v3 = self->mUnk140;
             u64 t0 = (u64)(v2 << 2);
-            u64 l5 = v3;
-            u64 l6 = t0;
-            for (;;) {
+            u32* l5 = (u32*)(v3);
+            u32* e5 = l5 + v2;
+            for (; l5 != e5; ++l5) {
                 u32 v4 = At<u32>((void*)l5, 0x0);
                 if (!((u32)(v4 + 0x1u) == 0)) {
                     u64 t1 = (u64)((u64)v4 & 0x1FFFFull);
@@ -77,16 +77,6 @@ void Fn_710093A91C(Obj93A91C* self, u8* a1) {
                             }
                         }
                     }
-                }
-                u64 t5 = (u64)(l6 - 0x4ull);
-                if (l6 != 0x4ull) {
-                    u64 nl5 = (u64)(u64)(u8*)l5 + 0x4;
-                    u64 nl6 = t5;
-                    l5 = nl5;
-                    l6 = nl6;
-                    continue;
-                } else {
-                    break;
                 }
             }
         }

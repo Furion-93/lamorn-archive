@@ -43,7 +43,7 @@ u64 InitE9E370(ObjE9E370* self, u8* a1, u8* a2, u8* a3, u8* a4, u64 a5, u64 a6, 
     f32 v2 = At<f32>(a1, 0x0);
     f32 v3 = At<f32>(a1, 0x4);
     u64 v4 = At<u64>(a2, 0x0);
-    f32 t0 = v3 * v0;
+    [[gnu::nodebug]] f32 t0 = v3 * v0;
     f32 v5 = At<f32>(a2, 0x0);
     u32 v6 = At<u32>(a2, 0x8);
     f32 t1 = __builtin_elementwise_fma(v2, v5, t0);
@@ -76,7 +76,9 @@ u64 InitE9E370(ObjE9E370* self, u8* a1, u8* a2, u8* a3, u8* a4, u64 a5, u64 a6, 
         Floats3f r5 = Fn_EvaluateCurveAt((u8*)v19 + 0x128, 0x0, t5, r4.f1, r4.f2);
         u64 v20 = self->mUnk10;
         f32 t6 = r4.f0 * r5.f0;
-        u64 t7 = (u64)(((u32)a5 != 0x1u) ? (u64)((u64)r1 + 0x110) : (u64)((u64)r1 + 0x108));
+        u64 t7 = (u64)((u64)((u64)r1 + 0x108));
+        if (((u32)a5 != 0x1u))  // cold
+            t7 = (u64)((u64)((u64)r1 + 0x110));  // cold
         f32 v21 = At<f32>((void*)t7, 0x0);
         f32 t8 = __builtin_fabsf(v21);
         f32 r6 = ((f32 (*)(void*, u64, f32, f32, f32))Fn_EvaluateCurveAt)((u8*)v20 + 0x158, 0x0, t8, r5.f1, r5.f2);

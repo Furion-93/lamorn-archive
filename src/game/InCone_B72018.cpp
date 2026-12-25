@@ -112,7 +112,7 @@ bool InConeB72018(SelfB72018* self, CtxB72018* ctx, ViewerB72018* viewer, Target
     f32 x4 = x * x3;
     f32 c = 1.0f + x * kCos1B72018 + x2 * kCos2B72018 + x3 * kCos3B72018 + x4 * kCos4B72018;
     f32 sd = dot >= 0.0f ? dot * dot : -(dot * dot);
-    f32 sc = c >= 0.0f ? c * c : -(c * c);
+    [[gnu::nodebug]] f32 sc = c >= 0.0f ? c * c : -(c * c);
     f32 lv = v.x * v.x + v.y * v.y + v.z * v.z;
     f32 ld = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
     return sd > ld * (lv * sc);

@@ -81,20 +81,10 @@ void Init35E3CC(Obj35E3CC* self, u64 a1) {
             } else {
                 u64 t3 = (u64)(v9 + (v9 << 1));
                 u64 t4 = (u64)(t3 << 3);
-                u64 l4 = v8;
-                u64 l5 = t4;
-                for (;;) {
-                    Fn_710035E680(l4);
-                    u64 t5 = (u64)(l5 - 0x18ull);
-                    if (l5 != 0x18ull) {
-                        u64 nl4 = (u64)(u64)(u8*)l4 + 0x18;
-                        u64 nl5 = t5;
-                        l4 = nl4;
-                        l5 = nl5;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l4)[0x18] = (u8 (*)[0x18])(v8);
+                u8 (*e4)[0x18] = (u8 (*)[0x18])((u8*)l4 + (t4));
+                for (; l4 != e4; ++l4) {
+                    Fn_710035E680(((u64)l4));
                 }
                 u64 v10 = self->mUnk08;
                 m11 = v10;

@@ -197,8 +197,9 @@ void Steer12C8C94(Self12C8C94* self, World12C8C94* world, AudioVec3* outVel, f32
         if (mode == 1) {
             if (CanNormalizeVec(&dir) && CanNormalizeVec(&cur)) {
                 AudioVec3 n = Normalized(&cur);
-                f32 angle = AngleBetween(*(const Vec3f*)&dir, *(const Vec3f*)&n) * kAngleScale12C8C94;
-                maxSpeed = maxSpeed * EvaluateCurveAt(self->mConfig->mCurve, angle * 360.0f, nullptr);
+                [[gnu::nodebug]] f32 angle = AngleBetween(*(const Vec3f*)&dir, *(const Vec3f*)&n) * kAngleScale12C8C94;
+                f32 prod1 = angle * 360.0f;
+                maxSpeed = maxSpeed * EvaluateCurveAt(self->mConfig->mCurve, prod1, nullptr);
                 f32 rate = TurnRate12C8C94(curSpeed, dt);
                 dir = RotateToward26FD54(&n, &dir, &rate);
             }

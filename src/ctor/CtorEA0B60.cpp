@@ -48,11 +48,12 @@ u64 InitEA0B60(ObjEA0B60* self, u8* a1, u8* a2, u8* a3) {
             At<f32>(loc14, 0x4) = t3;
             At<f32>(loc14, 0x8) = t5;
             u64 r0 = ((u64 (*)(void*, f32, f32, f32, f32, f32))v7)(a2, t4, t3, t5, v5, t1);
-            u64 t6 = (u64)((v8 == 0x0u) ? (u64)(u64)((u8*)r0 + 0xA0) : (u64)(u64)((u8*)r0 + 0x94));
+            u64 rt0 = r0 + 0xA0;
+            u64 t6 = (u64)((v8 == 0x0u) ? rt0 : (u64)(u64)((u8*)r0 + 0x94));
             u64 v9 = self->mUnk10;
             f32 v10 = At<f32>((void*)v9, 0x98);
             f32 v11 = At<f32>(G_71013BEF24, 0);
-            f32 t7 = v10 * v11;
+            [[gnu::nodebug]] f32 t7 = v10 * v11;
             At<f32>(loc3C, 0x0) = t7;
             u64 r1 = Fn_WithinAngle((loc14 + 0x0), t6, (loc3C + 0x0));
             u64 m2;

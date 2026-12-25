@@ -94,10 +94,32 @@ SIZE = {'u8': 1, 's8': 1, 'bool': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f3
 NAME = re.compile(r'\b(?:[xst]\d+|r)\b')
 
 
+# the names and accesses of gen_ctor.py's code (src/ctor)
+DRAFT = re.compile(r'\bAt<|\bself\b|\b(?:Fn_|G_|Got_)\w+|__atomic|^\s*(?:[us]\d+|[fv]\d+f?|bool|void\*|u8\*) \w+ = |^\s*[lm]\d+ = |\bloc\w+|\bret\.')
+ACCESS = re.compile(r'\bAt<(\w+\*?)>\(((?:\(\w+\*?\))*)&?(\w+), (-?\w+)\)|\b(\w+)(?:->|\.)(m\w+)')
+
+
+def _draft_effects(line):
+    m = re.match(r'^\s*(?:[\w:]+[*&]? )?(\w+) = (.*)$', line)
+    writes, body = ({m.group(1)}, m.group(2)) if m else (set(), line)
+    memory = []
+    for q in ACCESS.finditer(line):
+        store = not m and q.start() == len(line) - len(line.lstrip())
+        off, size = None, 8
+        if q.group(1) and re.match(r'-?(?:0x[0-9A-Fa-f]+|\d+)$', q.group(4)):
+            off, size = int(q.group(4), 0), SIZE.get(q.group(1), 8)
+        memory.append((store, q.group(3) or q.group(5), off, size))
+    rest = ACCESS.sub('', line)
+    call = bool(re.search(r'\bFn_\w+\(|\(\*\)\(|__atomic|__asm__|\bnew\b|\b[A-Z]\w+\(|\*\(|\*\w+ = ', rest))
+    return writes, set(re.findall(r'\b[A-Za-z_]\w*\b', body)), memory, call
+
+
 @functools.lru_cache(maxsize=1 << 16)
 def _effects(line):
     """(variables written, variables read, [(is a store, base, offset or None, size)], is a call)"""
     line = line.split('//')[0]
+    if DRAFT.search(line):
+        return _draft_effects(line)
     m = re.match(r'^\s*(\w+) = (.*)$', line)
     call = bool(CALL.search(line)) or '(*)(' in line and ')((' in line or 'new (' in line
     writes, body = ({m.group(1)}, m.group(2)) if m else (set(), line)
@@ -126,7 +148,7 @@ def independent(a, b):
             if base_a == base_b:
                 if oa is None or ob is None or oa < ob + nb and ob < oa + na:
                     return False
-            elif not base_a.startswith('L_') and not base_b.startswith('L_'):
+            elif not base_a.startswith(('L_', 'loc')) and not base_b.startswith(('L_', 'loc')):
                 return False
     return True
 
@@ -283,6 +305,13 @@ def switch_forms(lines):
     return [v for _n, v in sorted(forms, key=lambda f: f[0])]
 
 
+def _without(name):
+    if 'profile' not in _W:
+        with open(pgo.PROFILE, encoding='utf-8') as f:
+            _W['profile'] = f.read()
+    return re.sub(r'(?m)^%s:.*\n(?: .*\n)*' % re.escape(name), '', _W['profile'])
+
+
 class Lift:
     def __init__(self, path, addr):
         with open(path, encoding='utf-8') as f:
@@ -311,9 +340,13 @@ class Lift:
             f.write(self.head + '\n'.join(lines) + self.tail)
         flags = self.flags
         body = pgo.body_counts(lines, next((i for i, x in enumerate(lines) if x.endswith('{') or HOT.search(x)), 0))
-        if body and body[1]:
+        marked = bool(body and body[1])
+        if marked or any(MARK.search(x) for x in self.old.split('\n')):
             with open(self.base + '.prof', 'w', encoding='utf-8', newline='\n') as f:
-                f.write(pgo._entry(pgo.body_name(self.fn.name), body[0])[1] + '\n')
+                if marked:
+                    f.write(pgo._entry(pgo.body_name(self.fn.name), body[0])[1] + '\n')
+                else:  # no marker left: the project's profile without this function, as the next build has it
+                    f.write(_without(pgo.body_name(self.fn.name)))
             flags = [
                 x if not x.startswith('-fprofile-sample-use=') else '-fprofile-sample-use=' + self.base + '.prof'
                 for x in flags]

@@ -56,7 +56,7 @@ RetF77134 InitF77134(ObjF77134* self) {
         f32 t0 = v3 - v6;
         f32 v7 = At<f32>((void*)v5, 0x44);
         f32 t1 = v4 - v7;
-        f32 t2 = t1 * t1;
+        [[gnu::nodebug]] f32 t2 = t1 * t1;
         f32 t3 = __builtin_elementwise_fma(t0, t0, t2);
         u64 m5;
         if (!(t3 > 1.0f)) {

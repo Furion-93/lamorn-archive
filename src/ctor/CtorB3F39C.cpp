@@ -461,10 +461,11 @@ u64 InitB3F39C(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, ObjB3F39C* self, u8* a1) 
                                             for (;;) {
                                                 u64 t48 = (u64)(l6 >> 1);
                                                 u64 t49 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l6 >> 1));
-                                                u64 t50 = (u64)(l6 + t49);
                                                 u64 t51 = (u64)(l5 + t48 * 0x14ull);
                                                 u32 v80 = At<u32>((void*)t51, 0x0);
-                                                u64 t52 = (u64)((v80 < v79) ? t50 : t48);
+                                                u64 t52 = (u64)(t48);
+                                                if ((v80 < v79))  // cold
+                                                    t52 = (u64)((u64)((u64)(l6 + t49)));  // cold
                                                 u64 t53 = (u64)((v80 < v79) ? (u64)((u64)t51 + 0x14) : l5);
                                                 if ((s64)t52 > (s64)0x0ull) {
                                                     u64 nl5 = t53;

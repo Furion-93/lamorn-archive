@@ -105,8 +105,8 @@ u64 Fn_71005BC5B4(Obj5BC5B4* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
             u32 v13 = At<u32>(a1, 0x38);
             u32 m10;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m9);  // warm 1
-                m10 = t4;  // warm 1
+                u32 t4 = (u32)((u32)(m9) >> 24 | ((u32)(m9) >> 8 & 0xFF00) | ((u32)(m9) << 8 & 0xFF0000) | (u32)(m9) << 24);  // cold
+                m10 = t4;  // cold
             } else {
                 m10 = m9;
             }
@@ -237,8 +237,8 @@ u64 Fn_71005BC5B4(Obj5BC5B4* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
                     }
                     u32 m26;
                     if (m25 == 0) {
-                        u32 t8 = (u32)__builtin_bswap32(m24);  // warm 1
-                        m26 = t8;  // warm 1
+                        u32 t8 = (u32)((u32)(m24) >> 24 | ((u32)(m24) >> 8 & 0xFF00) | ((u32)(m24) << 8 & 0xFF0000) | (u32)(m24) << 24);  // cold
+                        m26 = t8;  // cold
                     } else {
                         m26 = m24;
                     }

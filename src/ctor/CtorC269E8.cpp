@@ -174,17 +174,7 @@ u64 InitC269E8(ObjC269E8* self, u8* a1) {
                 if (v20 == v21) {
                     At<u64>(loc8, 0x0) = 0x0;
                     At<u64>(loc8, 0x8) = v18;
-                    for (;;) {
-                        u32 t12 = __atomic_load_n((u32*)((u8*)v18 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t13 = (u32)(t12 + 0x1u);
-                        u32 t14 = t12;
-                        u32 t15 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v18 + 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t15 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)((u8*)v18 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 r2 = Fn_FireConnection(self, v3, l4, (loc8 + 0x0), (loc8 + 0x10));
                     u64 v22 = At<u64>(loc8, 0x8);
                     u32 m21;

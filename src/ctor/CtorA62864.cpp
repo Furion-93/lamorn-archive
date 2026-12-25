@@ -66,7 +66,8 @@ u64 InitA62864(ObjA62864* self, u64 a1) {
         if (!((s32)(u32)r1 < (s32)0x1u)) {
             f32 v6 = At<f32>((void*)m3, 0x0);
             f32 v7 = At<f32>((void*)m5, 0x0);
-            u64 t3 = (u64)((u64)(u64)(u32)(u32)r1 * (u64)(u64)(u32)0xCu);
+            u64 prod1 = (u64)(u64)(u32)(u32)r1 * (u64)(u64)(u32)0xCu;
+            u64 t3 = (u64)(prod1);
             f32 v8 = At<f32>((void*)m4, 0x0);
             u64 l0 = 0x0;
             u64 l1 = v1;

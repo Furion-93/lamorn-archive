@@ -37,7 +37,7 @@ u64 GetC62EE8(ObjC62EE8* self, u64 a1, u64 a2, u64 a3) {
         if (v3 > 0x5u) {
             m4 = 0x0;  // cold
         } else {
-            f32 t0 = r1.f1 * r1.f1;
+            [[gnu::nodebug]] f32 t0 = r1.f1 * r1.f1;
             f32 v4 = At<f32>((void*)v2, 0xC);
             f32 t1 = __builtin_elementwise_fma(r1.f0, r1.f0, t0);
             f32 t2 = __builtin_elementwise_fma(r1.f2, r1.f2, t1);

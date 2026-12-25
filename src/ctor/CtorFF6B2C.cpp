@@ -1251,7 +1251,7 @@ u64 InitFF6B2C(ObjFF6B2C* self, u8* a1, f64 f0) {
             f32 t286 = v184 - t285;
             if (!(!(t286 < 0.0f))) {
              f32 v185 = At<f32>((void*)v30, 0x24);
-             f32 t287 = -(t286 * v185);
+             [[gnu::nodebug]] f32 t287 = -(t286 * v185);
              u64 v186 = At<u64>(frame, 0x10);
              u64 v187 = At<u64>(frame, 0x18);
              f32 v188 = At<f32>(G_71013BEE0C, 0);

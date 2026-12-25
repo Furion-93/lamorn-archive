@@ -92,7 +92,7 @@ u32 InitE23E14(ObjE23E14* self, u64 a1, u8* a2, u8* a3, u8* a4) {
     f32 t32 = v26 * t28;
     f32 t33 = v26 * t29;
     f32 t34 = v22 * t30;
-    f32 t35 = v23 * t30;
+    [[gnu::nodebug]] f32 t35 = v23 * t30;
     f32 t36 = v24 * t30;
     f32 t37 = t34 + t31;
     f32 t38 = t35 + t32;

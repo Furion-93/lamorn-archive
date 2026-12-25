@@ -78,8 +78,8 @@ void Fn_71009AA158(Obj9AA158* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                 At<f32>(frame, 0x14) = v10;  // cold
                 m6 = (frame + 0xC);  // cold
             } else {
-                f32 t6 = r2.f1 * r2.f1;
-                f32 t7 = __builtin_elementwise_fma(r2.f0, r2.f0, t6);
+                [[gnu::nodebug]] f32 t6 = r2.f1 * r2.f1;
+                [[gnu::nodebug]] f32 t7 = __builtin_elementwise_fma(r2.f0, r2.f0, t6);
                 f32 v11 = G_71013BE960;
                 f32 t8 = __builtin_elementwise_fma(r2.f2, r2.f2, t7);
                 void* m2;

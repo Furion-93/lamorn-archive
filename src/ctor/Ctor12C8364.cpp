@@ -68,8 +68,8 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
                         f32 v12 = At<f32>((void*)r1, 0x3B8);
                         f32 t4 = v11 - v4;
                         f32 t5 = v12 - v5;
-                        f32 t6 = t4 * t4;
-                        f32 t7 = __builtin_elementwise_fma(t3, t3, t6);
+                        [[gnu::nodebug]] f32 t6 = t4 * t4;
+                        [[gnu::nodebug]] f32 t7 = __builtin_elementwise_fma(t3, t3, t6);
                         f32 v13 = At<f32>((void*)r1, 0x37C);
                         f32 t8 = __builtin_elementwise_fma(t5, t5, t7);
                         u32 m0;
@@ -90,7 +90,7 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
                 f32 t11 = r6.f0 - v3;
                 f32 t12 = r6.f1 - v4;
                 f32 t13 = r6.f2 - v5;
-                f32 t14 = t12 * t12;
+                [[gnu::nodebug]] f32 t14 = t12 * t12;
                 f32 t15 = __builtin_elementwise_fma(t11, t11, t14);
                 f32 v14 = At<f32>((void*)r1, 0x384);
                 f32 t16 = __builtin_elementwise_fma(t13, t13, t15);
@@ -112,8 +112,8 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
                             f32 v19 = At<f32>((void*)r1, 0x3B8);
                             f32 t18 = v18 - v4;
                             f32 t19 = v19 - v5;
-                            f32 t20 = t18 * t18;
-                            f32 t21 = __builtin_elementwise_fma(t17, t17, t20);
+                            [[gnu::nodebug]] f32 t20 = t18 * t18;
+                            [[gnu::nodebug]] f32 t21 = __builtin_elementwise_fma(t17, t17, t20);
                             f32 v20 = At<f32>((void*)r1, 0x37C);
                             f32 t22 = __builtin_elementwise_fma(t19, t19, t21);
                             u32 m4;
@@ -150,7 +150,7 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
                     f32 v25 = At<f32>((void*)r1, 0x3B8);
                     f32 t24 = v24 - v4;
                     f32 t25 = v25 - v5;
-                    f32 t26 = t24 * t24;
+                    [[gnu::nodebug]] f32 t26 = t24 * t24;
                     f32 t27 = __builtin_elementwise_fma(t23, t23, t26);
                     f32 v26 = At<f32>((void*)r1, 0x37C);
                     f32 t28 = __builtin_elementwise_fma(t25, t25, t27);
@@ -191,8 +191,8 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
                     f32 v32 = At<f32>((void*)r1, 0x3B8);
                     f32 t33 = v31 - v4;
                     f32 t34 = v32 - v5;
-                    f32 t35 = t33 * t33;
-                    f32 t36 = __builtin_elementwise_fma(t32, t32, t35);
+                    [[gnu::nodebug]] f32 t35 = t33 * t33;
+                    [[gnu::nodebug]] f32 t36 = __builtin_elementwise_fma(t32, t32, t35);
                     f32 v33 = At<f32>((void*)r1, 0x37C);
                     f32 t37 = __builtin_elementwise_fma(t34, t34, t36);
                     u32 m29;
@@ -213,7 +213,7 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
             f32 t40 = r8.f0 - v3;
             f32 t41 = r8.f1 - v4;
             f32 t42 = r8.f2 - v5;
-            f32 t43 = t41 * t41;
+            [[gnu::nodebug]] f32 t43 = t41 * t41;
             f32 t44 = __builtin_elementwise_fma(t40, t40, t43);
             f32 v34 = At<f32>((void*)r1, 0x384);
             f32 t45 = __builtin_elementwise_fma(t42, t42, t44);
@@ -235,7 +235,7 @@ u32 Get12C8364(Obj12C8364* self, u8* a1) {
                         f32 v39 = At<f32>((void*)r1, 0x3B8);
                         f32 t47 = v38 - v4;
                         f32 t48 = v39 - v5;
-                        f32 t49 = t47 * t47;
+                        [[gnu::nodebug]] f32 t49 = t47 * t47;
                         f32 t50 = __builtin_elementwise_fma(t46, t46, t49);
                         f32 v40 = At<f32>((void*)r1, 0x37C);
                         f32 t51 = __builtin_elementwise_fma(t48, t48, t50);

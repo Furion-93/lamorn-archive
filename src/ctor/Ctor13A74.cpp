@@ -174,8 +174,8 @@ Floats2f Fn_7100013A74(Obj13A74* self, f32 f0, f32 f1) {
         f32 t33 = __builtin_elementwise_fma(v11, v8, t32);
         f32 t34 = v3 * v13;
         f32 t35 = __builtin_elementwise_fma(v11, v9, t34);
-        f32 t36 = v4 * v13;
-        f32 t37 = __builtin_elementwise_fma(v11, v7, t36);
+        [[gnu::nodebug]] f32 t36 = v4 * v13;
+        [[gnu::nodebug]] f32 t37 = __builtin_elementwise_fma(v11, v7, t36);
         f32 t38 = v12 * v13;
         f32 t39 = __builtin_elementwise_fma(v11, v10, t38);
         f32 t40 = v6 * v15;

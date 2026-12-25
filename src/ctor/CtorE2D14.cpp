@@ -34,7 +34,8 @@ void Fn_71000E2D14(ObjE2D14* self, u8* a1, u8* a2, f32 f0) {
     u64 t1 = (u64)(t0 + 0x160ull);
     Fn_memcpy((u8*)self + 0x8, t1, 0x40);
     u64 v1 = (u64)(s8)At<u8>(a1, 0xC);
-    u64 t2 = (u64)((u64)(u64)((u8*)a1 + 0x10) + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x2CCu);
+    u64 prod1 = (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x2CCu;
+    u64 t2 = (u64)((u64)(u64)((u8*)a1 + 0x10) + prod1);
     f32 v2 = At<f32>((void*)t2, 0x234);
     f32 v3 = At<f32>((void*)t2, 0x244);
     f32 v4 = At<f32>((void*)t2, 0x254);
@@ -50,7 +51,7 @@ void Fn_71000E2D14(ObjE2D14* self, u8* a1, u8* a2, f32 f0) {
     f32 v10 = At<f32>((void*)t5, 0x0);
     f32 t7 = v9 - v6;
     f32 t8 = v10 - v7;
-    f32 t9 = v3 * t7;
+    [[gnu::nodebug]] f32 t9 = v3 * t7;
     f32 t10 = __builtin_elementwise_fma(t6, v2, t9);
     f32 v11 = At<f32>((void*)t2, 0x18C);
     f32 v12 = At<f32>((void*)t2, 0x19C);

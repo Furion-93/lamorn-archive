@@ -390,7 +390,7 @@ void Init7EB2C8(Obj7EB2C8* self, u8* a1, u8* a2, f32 f0) {
                                         f32 v75 = self->mUnk15C;
                                         f32 t46 = v71 - v73;
                                         f32 t47 = v74 - v75;
-                                        f32 t48 = t46 * t46;
+                                        [[gnu::nodebug]] f32 t48 = t46 * t46;
                                         u64 v76 = self->mUnk08;
                                         f32 t49 = __builtin_elementwise_fma(t45, t45, t48);
                                         f32 v77 = At<f32>((void*)v76, 0x310);

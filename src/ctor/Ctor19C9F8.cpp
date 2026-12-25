@@ -60,7 +60,7 @@ Ret19C9F8 Init19C9F8(Obj19C9F8* self) {
             v4f t8 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
             v4f t9 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t7, vdupq_n_f32(0), 0), 0), t8, 0);
             f64 t10 = t5 * 0.5;
-            v4f t11 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t9)), vdup_n_f32(0));
+            v4f t11 = vcombine_f32(vrsqrte_f32(vget_low_f32(t9)), vdup_n_f32(0));
             f64 t12 = (f64)vgetq_lane_f32(t11, 0);
             f64 t13 = -(t12 * t12);
             f64 t14 = __builtin_elementwise_fma(t13, t10, 1.5);

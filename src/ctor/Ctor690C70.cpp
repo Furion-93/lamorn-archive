@@ -45,7 +45,7 @@ u32 Fn_7100690C70(Obj690C70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 f32 v2 = self->mUnk1C;
                 f32 t1 = v1 * f0;
                 f32 v3 = self->mUnk0C;
-                f32 t2 = __builtin_elementwise_fma(t1, v3, v2);
+                [[gnu::nodebug]] f32 t2 = __builtin_elementwise_fma(t1, v3, v2);
                 self->mUnk1C = t2;
                 m0 = t1;
                 m1 = v3;

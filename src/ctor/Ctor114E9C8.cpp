@@ -29,20 +29,10 @@ void Init114E9C8(Obj114E9C8* self, f32 f0) {
     u64 v1 = (u64)(s32)self->mUnk88;
     if ((u32)v1 != 0) {
         u64 t0 = (u64)(v1 << 5);  // warm 1
-        u64 l2 = v0;  // warm 1
-        u64 l3 = t0;  // warm 1
-        for (;;) {  // warm 1
-            Fn_7100713AFC(l2);
-            u64 t1 = (u64)(l3 - 0x20ull);
-            if (l3 != 0x20ull) {
-                u64 nl2 = (u64)((u64)l2 + 0x20);
-                u64 nl3 = t1;
-                l2 = nl2;
-                l3 = nl3;
-                continue;
-            } else {
-                break;
-            }
+        u8 (*l2)[0x20] = (u8 (*)[0x20])(v0);  // warm 1
+        u8 (*e2)[0x20] = l2 + v1;  // warm 1
+        for (; l2 != e2; ++l2) {  // warm 1
+            Fn_7100713AFC(((u64)l2));
         }
     } else {
     }

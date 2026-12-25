@@ -49,17 +49,7 @@ void Fn_71008D911C(Obj8D911C* self, u64 a1) {
                 At<u64>((void*)l1, 0x10) = v6;
                 At<u64>((void*)l0, 0x8) = 0x0;
                 At<u64>((void*)l0, 0x10) = v3;
-                for (;;) {
-                    u32 t2 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-                    u32 t3 = (u32)(t2 + 0x1u);
-                    u32 t4 = t2;
-                    u32 t5 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                    if (t5 != 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
+                __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                 u32 v7 = At<u32>((void*)l0, 0x18);
                 At<u32>((void*)l1, 0x18) = v7;
                 if ((u64)((u64)l0 + 0x20) != t1) {

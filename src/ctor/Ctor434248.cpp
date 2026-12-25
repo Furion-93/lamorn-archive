@@ -183,11 +183,11 @@ u64 Init434248(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, O
             f32 v26 = At<f32>((void*)v0, 0xBC);
             v4f t15 = vsetq_lane_f32(v26, t14, 0);
             u64 t16 = (u64)((u64)(u64)self + 0x1258ull);
-            v4f t17 = vcombine_f32(vget_low_f32(vrecpeq_f32(t15)), vdup_n_f32(0));
-            v4f t18 = vcombine_f32(vget_low_f32(vrecpsq_f32(t17, t15)), vdup_n_f32(0));
-            v4f t19 = vcombine_f32(vget_low_f32(vmulq_f32(t17, t18)), vdup_n_f32(0));
-            v4f t20 = vcombine_f32(vget_low_f32(vrecpsq_f32(t19, t15)), vdup_n_f32(0));
-            v4f t21 = vcombine_f32(vget_low_f32(vmulq_f32(t19, t20)), vdup_n_f32(0));
+            v4f t17 = vcombine_f32(vrecpe_f32(vget_low_f32(t15)), vdup_n_f32(0));
+            v4f t18 = vcombine_f32(vrecps_f32(vget_low_f32(t17), vget_low_f32(t15)), vdup_n_f32(0));
+            v4f t19 = vcombine_f32(vmul_f32(vget_low_f32(t17), vget_low_f32(t18)), vdup_n_f32(0));
+            v4f t20 = vcombine_f32(vrecps_f32(vget_low_f32(t19), vget_low_f32(t15)), vdup_n_f32(0));
+            v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t20)), vdup_n_f32(0));
             f32 t22 = v25 * vgetq_lane_f32(t21, 0);
             new ((loc8 + 0x0)) Result(Fn_7100434790(v0, t16, t22));
             Pair2 p7 = Fn_7100434960(m2, self, (loc8 + 0x0));

@@ -37,23 +37,13 @@ void Init876F00(Obj876F00* self, u64 a1, u64 a2) {
                 u64 m9;
                 if ((u32)v2 != 0) {
                     u64 t1 = (u64)((u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x58u);  // cold
-                    u64 l0 = v3;  // cold
+                    u8 (*l0)[0x58] = (u8 (*)[0x58])(v3);  // cold
                     u64 l1 = r0;  // cold
-                    u64 l2 = t1;  // cold
-                    for (;;) {  // cold
-                        Fn_memcpy(l1, l0, 0x58);  // cold
-                        u64 t2 = (u64)(l2 - 0x58ull);  // cold
-                        if (l2 != 0x58ull) {  // cold
-                            u64 nl0 = (u64)((u64)l0 + 0x58);  // cold
-                            u64 nl1 = (u64)((u64)l1 + 0x58);  // cold
-                            u64 nl2 = t2;  // cold
-                            l0 = nl0;  // cold
-                            l1 = nl1;  // cold
-                            l2 = nl2;  // cold
-                            continue;
-                        } else {
-                            break;
-                        }
+                    u8 (*e0)[0x58] = (u8 (*)[0x58])((u8*)l0 + (t1));  // cold
+                    for (; l0 != e0; ++l0) {  // cold
+                        Fn_memcpy(l1, ((u64)l0), 0x58);  // cold
+                        u64 nl1 = (u64)((u64)l1 + 0x58);  // cold
+                        l1 = nl1;  // cold
                     }
                     u64 v4 = self->mUnk08;  // cold
                     m9 = v4;  // cold

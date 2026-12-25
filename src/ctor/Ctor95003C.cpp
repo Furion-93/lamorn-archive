@@ -71,11 +71,11 @@ Floats4f Get95003C(Obj95003C* self, u64 a1, u8* a2) {
     f32 t11 = __builtin_elementwise_fma(t7, t7, t8);
     f32 t12 = __builtin_elementwise_fma(t10, t10, t11);
     v4f t13 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t12, vdupq_n_f32(0), 0), 0), t9, 0);
-    v4f t14 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t13)), vdup_n_f32(0));
+    v4f t14 = vcombine_f32(vrsqrte_f32(vget_low_f32(t13)), vdup_n_f32(0));
     v4f t15 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vcleq_f32(t13, vdupq_n_f32(0)))), vdup_n_f32(0));
-    v4f t16 = vcombine_f32(vget_low_f32(vmulq_f32(t14, t14)), vdup_n_f32(0));
-    v4f t17 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t13, t16)), vdup_n_f32(0));
-    v4f t18 = vcombine_f32(vget_low_f32(vmulq_f32(t14, t17)), vdup_n_f32(0));
+    v4f t16 = vcombine_f32(vmul_f32(vget_low_f32(t14), vget_low_f32(t14)), vdup_n_f32(0));
+    v4f t17 = vcombine_f32(vrsqrts_f32(vget_low_f32(t13), vget_low_f32(t16)), vdup_n_f32(0));
+    v4f t18 = vcombine_f32(vmul_f32(vget_low_f32(t14), vget_low_f32(t17)), vdup_n_f32(0));
     v4f t19 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(t18), vreinterpretq_u32_f32(t15)))), vdup_n_f32(0));
     f32 t20 = t12 * vgetq_lane_f32(t19, 0);
     return {t20, vgetq_lane_f32(t19, 0), vgetq_lane_f32(t15, 0), vgetq_lane_f32(t14, 0)};

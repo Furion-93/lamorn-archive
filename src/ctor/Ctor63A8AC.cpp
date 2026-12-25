@@ -702,17 +702,7 @@ u64 Init63A8AC(Obj63A8AC* self, u8* a1, f32 f0) {
                                                 if (v123 == m168) {
                                                     At<u64>(frame, 0x40) = 0x0;
                                                     At<void*>(frame, 0x48) = G_7101825338;
-                                                    for (;;) {
-                                                        u32 t51 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                                                        u32 t52 = (u32)(t51 + 0x1u);
-                                                        u32 t53 = t51;
-                                                        u32 t54 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t53, t52, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                        if (t54 != 0) {
-                                                            continue;
-                                                        } else {
-                                                            break;
-                                                        }
-                                                    }
+                                                    __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                                                     u64 v124 = self->mUnk20;
                                                     u32 v125 = self->mUnk18;
                                                     At<u8>(frame, 0x3C) = 0x1;

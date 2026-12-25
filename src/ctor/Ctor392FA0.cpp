@@ -77,7 +77,7 @@ Pair2 Init392FA0(Obj392FA0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, f32 f0
             u32 v6 = At<u32>(a3, 0x38);
             u32 m12;
             if (v6 == 0) {
-                u32 t1 = (u32)__builtin_bswap32(m9);  // cold
+                u32 t1 = (u32)((u32)(m9) >> 24 | ((u32)(m9) >> 8 & 0xFF00) | ((u32)(m9) << 8 & 0xFF0000) | (u32)(m9) << 24);  // cold
                 m12 = t1;  // cold
             } else {
                 m12 = m9;
@@ -114,8 +114,8 @@ Pair2 Init392FA0(Obj392FA0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, f32 f0
             }
             u32 m25;
             if (m23 == 0) {
-                u32 t3 = (u32)__builtin_bswap32(m22);  // warm 1
-                m25 = t3;  // warm 1
+                u32 t3 = (u32)((u32)(m22) >> 24 | ((u32)(m22) >> 8 & 0xFF00) | ((u32)(m22) << 8 & 0xFF0000) | (u32)(m22) << 24);  // cold
+                m25 = t3;  // cold
             } else {
                 m25 = m22;
             }
@@ -151,8 +151,8 @@ Pair2 Init392FA0(Obj392FA0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, f32 f0
             }
             u32 m38;
             if (m36 == 0) {
-                u32 t5 = (u32)__builtin_bswap32(m37);  // warm 1
-                m38 = t5;  // warm 1
+                u32 t5 = (u32)((u32)(m37) >> 24 | ((u32)(m37) >> 8 & 0xFF00) | ((u32)(m37) << 8 & 0xFF0000) | (u32)(m37) << 24);  // cold
+                m38 = t5;  // cold
             } else {
                 m38 = m37;
             }
@@ -238,10 +238,11 @@ Pair2 Init392FA0(Obj392FA0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, f32 f0
                             for (;;) {
                                 u64 t9 = (u64)(l8 >> 1);
                                 u64 t10 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l8 >> 1));
-                                u64 t11 = (u64)(l8 + t10);
                                 u64 t12 = (u64)(l7 + t9 * 0x28ull);
                                 u32 v28 = At<u32>((void*)t12, 0x0);
-                                u64 t13 = (u64)((v28 < m12) ? t11 : t9);
+                                u64 t13 = (u64)(t9);
+                                if ((v28 < m12))  // cold
+                                    t13 = (u64)((u64)((u64)(l8 + t10)));  // cold
                                 u64 t14 = (u64)((v28 < m12) ? (u64)((u64)t12 + 0x28) : l7);
                                 if ((s64)t13 > (s64)0x0ull) {
                                     u64 nl7 = t14;

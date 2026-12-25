@@ -76,24 +76,14 @@ u64 Init30E7B0(Obj30E7B0* self, u8* a1) {
             u64 t11 = (u64)(s32)m7;
             u64 l0 = m4;
             u64 l1 = m6;
-            u64 l2 = v9;
-            u64 l3 = t11;
-            for (;;) {
-                u64 r2 = Fn_memcpy(l1, l2, 0x24);
-                u64 t12 = (u64)(l3 - 0x1ull);
-                if (l3 != 0x1ull) {
-                    u64 nl0 = r2;
-                    u64 nl1 = (u64)((u64)l1 + 0x24);
-                    u64 nl2 = (u64)((u64)l2 + 0x24);
-                    u64 nl3 = t12;
-                    l0 = nl0;
-                    l1 = nl1;
-                    l2 = nl2;
-                    l3 = nl3;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*l2)[0x24] = (u8 (*)[0x24])(v9);
+            u8 (*e2)[0x24] = l2 + (t11);
+            for (; l2 != e2; ++l2) {
+                u64 r2 = Fn_memcpy(l1, ((u64)l2), 0x24);
+                u64 nl0 = r2;
+                u64 nl1 = (u64)((u64)l1 + 0x24);
+                l0 = nl0;
+                l1 = nl1;
             }
         }
     }

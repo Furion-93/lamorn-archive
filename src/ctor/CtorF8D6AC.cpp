@@ -70,8 +70,9 @@ u32 Fn_7100F8D6AC(ObjF8D6AC* self, u64 a1) {
             if (v17 == 0) {
                 m12 = 0x0;
             } else {
+                u64 rt0 = v17 + 0x28;
                 u32 v18 = (u32)At<u8>((void*)v17, 0x38);
-                u64 t6 = (u64)((v18 == 0x0u) ? v17 : (u64)(u64)((u8*)v17 + 0x28));
+                u64 t6 = (u64)((v18 == 0x0u) ? v17 : rt0);
                 u32 v19 = (u32)At<u8>((void*)t6, 0x10);
                 At<u8>(loc20, 0x10) = (u8)v19;
                 u32 v20 = (u32)At<u8>((void*)t6, 0x10);

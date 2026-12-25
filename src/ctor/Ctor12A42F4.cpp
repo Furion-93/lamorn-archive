@@ -82,16 +82,16 @@ u32 Fn_71012A42F4(Obj12A42F4* self, u8* a1) {
                                 f32 v18 = At<f32>((void*)v1, 0x18);  // cold
                                 f32 t12 = v18 * 0.0f;  // cold
                                 f32 v19 = At<f32>((void*)v1, 0x28);  // cold
-                                f32 t13 = __builtin_elementwise_fma(v17, t8, t12);  // cold
+                                [[gnu::nodebug]] f32 t13 = __builtin_elementwise_fma(v17, t8, t12);  // cold
                                 f32 v20 = G_71013BEB1C;  // cold
                                 f32 t14 = __builtin_elementwise_fma(v19, t9, t13);  // cold
                                 f32 t15 = t14 * t14;  // cold
-                                f32 t16 = -(t14 * t14);  // cold
+                                [[gnu::nodebug]] f32 t16 = -(t14 * t14);  // cold
                                 f32 t17 = (t14 >= 0.0f) ? t15 : t16;  // cold
                                 f32 t18 = v18 * v18;  // cold
                                 f32 t19 = __builtin_elementwise_fma(v17, v17, t18);  // cold
                                 f32 t20 = __builtin_elementwise_fma(v19, v19, t19);  // cold
-                                f32 t21 = t20 * v20;  // cold
+                                [[gnu::nodebug]] f32 t21 = t20 * v20;  // cold
                                 f32 t22 = t11 * t21;  // cold
                                 u32 t23 = (u32)((t17 > t22) ? 1 : 0);  // cold
                                 m5 = t23;  // cold

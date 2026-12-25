@@ -135,7 +135,7 @@ void Fn_7100E9B8E8(ObjE9B8E8* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 
         f32 t27 = (v15 == 0x0u) ? 1.0f : v16;
         f32 v18 = At<f32>((void*)m3, 0x6C);
         f32 t28 = (v15 == 0x0u) ? 0.0f : v17;
-        f32 t29 = t0 * t27;
+        [[gnu::nodebug]] f32 t29 = t0 * t27;
         f32 t30 = __builtin_elementwise_fma(t1, t28, t29);
         f32 t31 = (v15 == 0x0u) ? 0.0f : v18;
         f32 t32 = __builtin_elementwise_fma(t2, t31, t30);

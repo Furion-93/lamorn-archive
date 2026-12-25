@@ -39,17 +39,7 @@ Ret6029DC Init6029DC(Obj6029DC* self, u8* a1) {
     if ((u32)((u32)r1 & 0xFFu) != 0) {
         At<u64>(&ret, 0x0) = 0x0;
         At<void*>(&ret, 0x8) = G_7101825338;
-        for (;;) {
-            u32 t0 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t1 = (u32)(t0 + 0x1u);
-            u32 t2 = t0;
-            u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t3 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         m16 = r1;
     } else {
         Fn_AllocFlagsScope_C1Et((locE + 0x0), 0x100);
@@ -69,17 +59,7 @@ Ret6029DC Init6029DC(Obj6029DC* self, u8* a1) {
         At<u64>((void*)r3, 0x18) = r4;
         At<void*>(&ret, 0x0) = (u8*)r3 + 0x10;
         At<u64>(&ret, 0x8) = r3;
-        for (;;) {
-            u32 t4 = __atomic_load_n((u32*)((u8*)r3 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t5 = (u32)(t4 + 0x1u);
-            u32 t6 = t4;
-            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r3 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t7 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)r3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u32 m4;
         for (;;) {
             u32 t8 = __atomic_load_n((u32*)((u8*)r3 + 0x8), __ATOMIC_ACQUIRE);

@@ -6,7 +6,6 @@
 #include <cstring>
 #include <map>
 
-#include "port/Message.h"
 #include "port/Port.h"
 #include "port/Settings.h"
 
@@ -25,18 +24,13 @@ constexpr Change kChanges[] = {
 };
 
 std::atomic<bool> gActive{false};
-std::atomic<int> gAsked{-1}, gWaiting{-1};
+std::atomic<int> gWaiting{-1};
+std::atomic<bool> gGoals{false};
 
 }  // namespace
 
-bool On() { return settings::Value(settings::FreeGame) && !settings::Value(settings::Randomizer); }
+bool On() { return settings::AtStart(settings::FreeGame); }
 bool Active() { return gActive; }
-
-void Press() {
-    if (settings::Value(settings::Randomizer)) return message::Show("R_FreeNoRandomizer");
-    settings::SetPosition(settings::FreeGame, !settings::Value(settings::FreeGame));
-    Quit(true);
-}
 
 bool Changes(const std::string& name) {
     for (const char* n : kNames)
@@ -66,11 +60,9 @@ Parts Changes(const std::string& name, std::ifstream& file) {
     return out;
 }
 
-void Ask(int row) { gAsked = row; }
-int Asked() { return gAsked.exchange(-1); }
+void AskGoals() { gGoals = true; }
+bool TakeGoals() { return gGoals.exchange(false); }
 int Waiting() { return gWaiting; }
-void SetWaiting(int row) {
-    if (gWaiting.exchange(row) != row) settings::Touch();
-}
+void SetWaiting(int zone) { gWaiting = zone; }
 
 }  // namespace port::freegame

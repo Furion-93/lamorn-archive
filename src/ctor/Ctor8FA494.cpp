@@ -48,17 +48,7 @@ Ret8FA494 Init8FA494(Obj8FA494* self) {
     At<u64>((void*)r1, 0x18) = r2;
     ret.mUnk00 = (u8*)r1 + 0x10;
     ret.mUnk08 = r1;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)r1 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)r1 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)r1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u32 m2;
     for (;;) {
         u32 t4 = __atomic_load_n((u32*)((u8*)r1 + 0x8), __ATOMIC_ACQUIRE);

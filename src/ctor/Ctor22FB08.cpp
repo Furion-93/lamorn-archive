@@ -32,18 +32,9 @@ u64 Get22FB08(Obj22FB08* self) {
     u64 v5 = self->mUnk08;
     u64 v6 = At<u64>(G_7101852310, 0);
     u32 v7 = (u32)At<u8>((void*)v5, 0x179);
-    u64 t0 = (u64)((v7 == 0x0u) ? (u64)(u64)((u8*)v6 + 0x2C) : (u64)(u64)((u8*)v6 + 0x30));
-    for (;;) {
-        u32 t1 = __atomic_load_n((u32*)((u8*)t0), __ATOMIC_ACQUIRE);
-        u32 t2 = (u32)(t1 - 0x1u);
-        u32 t3 = t1;
-        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)t0), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t4 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    u64 rt0 = v6 + 0x2C;
+    u64 t0 = (u64)((v7 == 0x0u) ? rt0 : (u64)(u64)((u8*)v6 + 0x30));
+    __atomic_sub_fetch((u32*)((u8*)t0), 0x1u, __ATOMIC_ACQ_REL);
     u64 v8 = self->mUnk18;
     u64 v9 = self->mUnk20;
     u64 v10 = self->mUnk28;

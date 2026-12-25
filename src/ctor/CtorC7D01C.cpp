@@ -170,17 +170,7 @@ RetC7D01C InitC7D01C(ObjC7D01C* self, u8* a1) {
     u64 v24 = (u64)Got_7101822E08;
     ret.mUnk00 = (u8*)r1 + 0x10;
     ret.mUnk08 = r1;
-    for (;;) {
-        u32 t75 = __atomic_load_n((u32*)((u8*)v24 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t76 = (u32)(t75 + 0x1u);
-        u32 t77 = t75;
-        u32 t78 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v24 + 0x8), &t77, t76, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t78 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v24 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u32 m3;
     for (;;) {
         u32 t79 = __atomic_load_n((u32*)((u8*)v24 + 0x8), __ATOMIC_ACQUIRE);

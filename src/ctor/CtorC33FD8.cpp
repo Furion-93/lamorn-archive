@@ -124,17 +124,7 @@ void InitC33FD8(ObjC33FD8* self, u8* a1, f32 f0) {
             self->mUnk100 = v18;
             At<u64>(frame, 0x0) = 0x0;
             At<u64>(frame, 0x8) = v19;
-            for (;;) {
-                u32 t5 = __atomic_load_n((u32*)((u8*)v19 + 0x8), __ATOMIC_ACQUIRE);
-                u32 t6 = (u32)(t5 + 0x1u);
-                u32 t7 = t5;
-                u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v19 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t8 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)((u8*)v19 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         }
         u64 v20 = At<u64>(frame, 0x8);
         u32 m24;

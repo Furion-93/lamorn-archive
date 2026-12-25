@@ -43,7 +43,7 @@ Floats3f Init75EE34(Obj75EE34* self, u64 a1, f32 f0) {
     f32 t2 = r1 * t1;
     f32 v3 = self->mUnk124;
     f32 v4 = self->mUnk120;
-    f32 t3 = t2 * f0;
+    [[gnu::nodebug]] f32 t3 = t2 * f0;
     f32 t4 = v3 - t3;
     f32 t5 = t4 * f0;
     self->mUnk124 = t4;

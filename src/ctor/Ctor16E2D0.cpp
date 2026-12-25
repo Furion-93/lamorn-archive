@@ -262,13 +262,13 @@ void Fn_710016E2D0(Obj16E2D0* self, u64 a1, u8* a2, u8* a3, f32 f0, u64 a4) {
                     f64 v48 = At<f64>(G_71013BF2E0, 0);
                     v4f t63 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t61, vdupq_n_f32(0), 0), 0), t62, 0);
                     v4f t64 = vcombine_f32(vget_low_f32(vmaxq_f32(t63, vreinterpretq_f32_f64(vsetq_lane_f64(v48, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                    v4f t65 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t64)), vdup_n_f32(0));
-                    v4f t66 = vcombine_f32(vget_low_f32(vmulq_f32(t65, t65)), vdup_n_f32(0));
-                    v4f t67 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t64, t66)), vdup_n_f32(0));
-                    v4f t68 = vcombine_f32(vget_low_f32(vmulq_f32(t65, t67)), vdup_n_f32(0));
-                    v4f t69 = vcombine_f32(vget_low_f32(vmulq_f32(t68, t68)), vdup_n_f32(0));
-                    v4f t70 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t64, t69)), vdup_n_f32(0));
-                    v4f t71 = vcombine_f32(vget_low_f32(vmulq_f32(t68, t70)), vdup_n_f32(0));
+                    v4f t65 = vcombine_f32(vrsqrte_f32(vget_low_f32(t64)), vdup_n_f32(0));
+                    v4f t66 = vcombine_f32(vmul_f32(vget_low_f32(t65), vget_low_f32(t65)), vdup_n_f32(0));
+                    v4f t67 = vcombine_f32(vrsqrts_f32(vget_low_f32(t64), vget_low_f32(t66)), vdup_n_f32(0));
+                    v4f t68 = vcombine_f32(vmul_f32(vget_low_f32(t65), vget_low_f32(t67)), vdup_n_f32(0));
+                    v4f t69 = vcombine_f32(vmul_f32(vget_low_f32(t68), vget_low_f32(t68)), vdup_n_f32(0));
+                    v4f t70 = vcombine_f32(vrsqrts_f32(vget_low_f32(t64), vget_low_f32(t69)), vdup_n_f32(0));
+                    v4f t71 = vcombine_f32(vmul_f32(vget_low_f32(t68), vget_low_f32(t70)), vdup_n_f32(0));
                     f32 t72 = t61 * vgetq_lane_f32(t71, 0);
                     f32 t73 = t72 * 0.5f;
                     m48 = t73;
@@ -398,8 +398,9 @@ void Fn_710016E2D0(Obj16E2D0* self, u64 a1, u8* a2, u8* a3, f32 f0, u64 a4) {
         f32 t99 = v83 - t98;
         f32 t100 = v83 + t98;
         f32 t101 = (m69 < t99) ? t99 : m69;
-        f32 t102 = (t100 < m69) ? t100 : m69;
-        f32 t103 = (!(v83 < m69)) ? t101 : t102;
+        f32 t103 = t101;
+        if (!((!(v83 < m69))))  // cold
+            t103 = (f32)((t100 < m69) ? t100 : m69);  // cold
         self->mUnk13C = t103;
         if (v84 != 0) {
             f32 l0 = t103;  // warm 16

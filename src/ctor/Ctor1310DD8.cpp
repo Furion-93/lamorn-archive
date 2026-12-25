@@ -32,7 +32,8 @@ void* Init1310DD8(Obj1310DD8* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2) {
         u64 v1 = self->mUnk30;
         u64 t2 = (u64)((u8*)v0) + t0;
         u32 v2 = (u32)At<u8>((void*)t2, 0x0);
-        u64 t3 = (u64)((v2 == 0x0u) ? (u64)(u64)((u8*)v1 + 0x3C0) : (u64)(u64)((u8*)v1 + 0x420));
+        u64 rt0 = v1 + 0x3C0;
+        u64 t3 = (u64)((v2 == 0x0u) ? rt0 : (u64)(u64)((u8*)v1 + 0x420));
         u32 v3 = At<u32>((void*)t3, 0x10);
         f32 m0;
         if (v3 == 0) {

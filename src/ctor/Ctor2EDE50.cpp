@@ -117,10 +117,11 @@ u64 Fn_71002EDE50(Obj2EDE50* self) {
         for (;;) {
             u64 t10 = (u64)(l3 >> 1);
             u64 t11 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-            u64 t12 = (u64)(l3 + t11);
             u64 t13 = (u64)(l2 + t10 * 0x18ull);
             u32 v11 = At<u32>((void*)t13, 0x0);
-            u64 t14 = (u64)((v11 < (u32)m27) ? t12 : t10);
+            u64 t14 = (u64)(t10);
+            if ((v11 < (u32)m27))  // cold
+                t14 = (u64)((u64)((u64)(l3 + t11)));  // cold
             u64 t15 = (u64)((v11 < (u32)m27) ? (u64)(u64)((u8*)t13 + 0x18) : l2);
             if ((s64)t14 > (s64)0x0ull) {
                 u64 nl2 = t15;

@@ -248,7 +248,7 @@ Ret3C2B88 Fn_71003C2B88(Obj3C2B88* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3)
         f32 t61 = v43 * r6.f1;
         u64 v44 = (u64)(s32)ret.mUnk00;
         u64 t62 = (u64)((u64)(u64)((u8*)&ret + 0x4) + (v44 << 4));
-        f32 t63 = __builtin_elementwise_fma(v42, r6.f0, t61);
+        [[gnu::nodebug]] f32 t63 = __builtin_elementwise_fma(v42, r6.f0, t61);
         f32 v45 = ret.mUnkB8;
         At<f32>((void*)t62, 0x0) = r6.f0;
         At<f32>((void*)t62, 0x4) = r6.f1;

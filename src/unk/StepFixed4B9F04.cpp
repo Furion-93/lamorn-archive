@@ -81,14 +81,12 @@ public:
 
 bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) __asm__("fn_71004B9F04");
 
-// M: register choice only (s3 for the scaled time). equiv on 12 hand-made states
-// (tools/synth/StepFixed4B9F04.py, --real --no-step-in --max-insns 200000): no difference at 100 % / 100 %;
-// a wrong flag test, owned-buffer test or handler index is caught.
 // 0x71004B9F04
 bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) {  // hot
     s32 cap = gPtrArrayLastCapacity4B9F04;
     PtrArray4B9F04 arr((void**)__builtin_alloca((s64)cap * 8), cap);
-    f32 left = self->mRate * dt * 1024.0f;
+    f32 prod1 = self->mRate * dt;
+    f32 left = prod1 * 1024.0f;
     left = __builtin_floorf(left + 0.5f) * (1.0f / 1024.0f);
     StepState4B9F04* st = (StepState4B9F04*)((u8*)ctx + ctx->mStateOffset);
     u32 flags = st->mFlags;

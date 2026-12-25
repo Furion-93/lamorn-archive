@@ -363,17 +363,7 @@ void Init2F9500(Obj2F9500* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6,
                                                     At<u64>(frame, 0x8) = l46;
                                                     At<u64>(frame, 0x20) = 0x0;
                                                     At<u64>(frame, 0x28) = l49;
-                                                    for (;;) {
-                                                        u32 t14 = __atomic_load_n((u32*)((u8*)l49 + 0x8), __ATOMIC_ACQUIRE);
-                                                        u32 t15 = (u32)(t14 + 0x1u);
-                                                        u32 t16 = t14;
-                                                        u32 t17 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)l49 + 0x8), &t16, t15, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                        if (t17 != 0) {
-                                                            continue;
-                                                        } else {
-                                                            break;
-                                                        }
-                                                    }
+                                                    __atomic_add_fetch((u32*)((u8*)l49 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                                     u64 v28 = At<u64>(frame, 0x18);
                                                     Pair2 p6 = Fn_FireConnection(l17, v28, l50, (frame + 0x20), l47);
                                                     u64 r6 = p6.x;

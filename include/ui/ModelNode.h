@@ -376,8 +376,8 @@ struct LoadedModel {
 const Aabb* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey);  // 0x7100A11F80
 
 [[gnu::always_inline]] static inline Aabb Scaled(const Aabb& box, const f32* scale) {
-    f32 minX = box.mMin[0] * scale[0], minY = box.mMin[1] * scale[1], minZ = box.mMin[2] * scale[2];
-    f32 maxX = box.mMax[0] * scale[0], maxY = box.mMax[1] * scale[1], maxZ = box.mMax[2] * scale[2];
+    [[gnu::nodebug]] f32 minX = box.mMin[0] * scale[0], minY = box.mMin[1] * scale[1], minZ = box.mMin[2] * scale[2];
+    [[gnu::nodebug]] f32 maxX = box.mMax[0] * scale[0], maxY = box.mMax[1] * scale[1], maxZ = box.mMax[2] * scale[2];
     return {{minX, minY, minZ}, {maxX, maxY, maxZ}};
 }
 Aabb ScaleBounds(const Aabb& box, const f32* scale);  // 0x7100A11F3C

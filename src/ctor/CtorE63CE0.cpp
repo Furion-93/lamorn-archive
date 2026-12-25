@@ -105,7 +105,9 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
                     goto tail2;
                 }
                 f32 v9 = At<f32>(frame, 0x1C);
-                u64 t2 = (u64)((!(v9 <= t1)) ? (u64)(u64)(&ret) : (u64)(u64)((frame + 0x18)));
+                u64 t2 = (u64)((u64)(u64)(&ret));
+                if (!((!(v9 <= t1))))  // warm 100
+                    t2 = (u64)((u64)(u64)((frame + 0x18)));  // warm 100
                 m8 = t2;
                 m6 = t1;
                 m7 = v9;

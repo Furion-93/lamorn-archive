@@ -3,12 +3,16 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <iterator>
 #include <mutex>
+#include <utility>
 
 #include "Pages.h"
 #include "nn/hid.h"
+#include "port/Message.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/Quick.h"
 
 namespace port::pcmenu {
 using namespace nn::hid;
@@ -88,6 +92,69 @@ void EditKey(int key) {
     if (std::find(confirm.begin(), confirm.end(), key) != confirm.end()) EditButton(NpadButton_A);
 }
 
+// ---- the name of a profile, the same way
+constexpr int kEditName = kBinds + 1, kSigns = 16;
+const char16_t kLetters[] = u" ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-";
+std::u16string gName;    // gEditLock; at least one sign
+size_t gSign = 0;        // the chosen one
+bool gNameTyped = false, gNameDone = false;
+
+std::string Utf8Of(const std::u16string& s) {
+    std::string o;
+    for (char16_t c : s) {
+        if (c < 0x80) o += (char)c;
+        else if (c < 0x800) o += {(char)(0xC0 | c >> 6), (char)(0x80 | (c & 63))};
+        else o += {(char)(0xE0 | c >> 12), (char)(0x80 | (c >> 6 & 63)), (char)(0x80 | (c & 63))};
+    }
+    return o;
+}
+void NameButton(int button) {
+    if (button == NpadButton_B) return EndCapture("cancelled");
+    if (button == NpadButton_A) {
+        const bool any = [] {
+            std::lock_guard lock(gEditLock);
+            return gNameDone = gName.find_first_not_of(u' ') != gName.npos;
+        }();
+        return EndCapture(any ? "set" : "no name");
+    }
+    {
+        std::lock_guard lock(gEditLock);
+        gNameTyped = true;
+        if (button == NpadButton_Left && gSign) gSign--;
+        if (button == NpadButton_Right && gSign + 1 < (size_t)kSigns && ++gSign == gName.size()) gName += u' ';
+        if (button == NpadButton_Up || button == NpadButton_Down) {
+            constexpr size_t kCount = std::size(kLetters) - 1;
+            const char16_t* const at = std::find(kLetters, kLetters + kCount, gName[gSign]);
+            const size_t n = at == kLetters + kCount ? 0 : (size_t)(at - kLetters);
+            // after another letter the small ones come first
+            const bool small = gName[gSign] == u' ' && gSign && gName[gSign - 1] != u' ';
+            gName[gSign] = small ? (button == NpadButton_Up ? u'a' : u'z') : kLetters[(n + (button == NpadButton_Up ? 1 : kCount - 1)) % kCount];
+        }
+    }
+    gCaptureStart = Ms();
+    settings::Touch();
+}
+void NameKey(int key) {  // the signs themselves come through TextTyped
+    switch (key) {
+    case SDL_SCANCODE_LEFT: return NameButton(NpadButton_Left);
+    case SDL_SCANCODE_RIGHT: return NameButton(NpadButton_Right);
+    case SDL_SCANCODE_UP: return NameButton(NpadButton_Up);
+    case SDL_SCANCODE_DOWN: return NameButton(NpadButton_Down);
+    case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: return NameButton(NpadButton_A);
+    case SDL_SCANCODE_ESCAPE: return NameButton(NpadButton_B);
+    case SDL_SCANCODE_BACKSPACE: break;
+    default: return;
+    }
+    {
+        std::lock_guard lock(gEditLock);
+        if (!gNameTyped) gName = u" ", gSign = 0, gNameTyped = true;
+        else if (gName.size() > 1) gName.pop_back(), gSign = std::min(gSign, gName.size() - 1);
+        else gName = u" ";
+    }
+    gCaptureStart = Ms();
+    settings::Touch();
+}
+
 bool Usable(int key) {
     return key >= settings::kMouse1 || (key > 0 && key != SDL_SCANCODE_ESCAPE && !(key >= SDL_SCANCODE_F1 && key <= SDL_SCANCODE_F12) &&
                                         key != SDL_SCANCODE_LGUI && key != SDL_SCANCODE_RGUI && key != SDL_SCANCODE_PRINTSCREEN);
@@ -145,6 +212,7 @@ bool MenuOpen() { return Ms() - gListAt < 200; }
 
 // ---------------------------------------------------------------------------- capture
 
+bool Editing() { return gCapture >= 0; }
 bool Capturing(int bind) { return gCapture == bind; }
 void StartCapture(int bind) {
     int none = -1;
@@ -177,6 +245,46 @@ std::string EditedSeed() {
     }
     return s;
 }
+void EditName(const std::string& name) {
+    int none = -1;
+    {
+        std::lock_guard lock(gEditLock);
+        if (gCapture >= 0) return;
+        gName = Utf16(name).substr(0, kSigns);
+        if (gName.empty()) gName = u" ";
+        gSign = 0, gNameTyped = gNameDone = false;
+    }
+    gCaptureStart = Ms();
+    if (!gCapture.compare_exchange_strong(none, kEditName)) return;
+    Log("pcmenu: a name waits for letters");
+    settings::Touch();
+}
+std::string EditedName() {
+    if (gCapture != kEditName) return "";
+    std::lock_guard lock(gEditLock);
+    const std::u16string sign = gName[gSign] == u' ' ? u"_" : gName.substr(gSign, 1);
+    return Utf8Of(gName.substr(0, gSign) + u"[" + sign + u"]" + gName.substr(gSign + 1));
+}
+bool NameDone(std::string* name) {
+    std::lock_guard lock(gEditLock);
+    if (gNameDone) *name = Utf8Of(gName);
+    return std::exchange(gNameDone, false);
+}
+void TextTyped(const char* utf8) {
+    if (gCapture != kEditName) return;
+    const std::u16string typed = Fitted(utf8, GameLanguage());  // what the game's font has
+    {
+        std::lock_guard lock(gEditLock);
+        for (char16_t c : typed) {
+            if (c < u' ') continue;
+            if (!gNameTyped || gName == u" ") gName.clear(), gNameTyped = true;  // the first sign starts a new name
+            if (gName.size() < (size_t)kSigns) gName += c;
+            gSign = gName.size() - 1;
+        }
+    }
+    gCaptureStart = Ms();
+    settings::Touch();
+}
 bool InUse(int bind) {
     if (gRefused == bind && Ms() - gRefusedAt > 1800) gRefused = -1, settings::Touch();
     return gRefused == bind;
@@ -186,6 +294,7 @@ bool KeyPressed(int key) {
     const int bind = gCapture;
     if (bind < 0) return false;
     if (bind == kEdit) return EditKey(key), true;
+    if (bind == kEditName) return NameKey(key), true;
     if (key == SDL_SCANCODE_ESCAPE) {
         EndCapture("cancelled");
     } else if (bind < settings::kKeyActions && Usable(key)) {
@@ -222,8 +331,8 @@ uint64_t MapPad(uint64_t raw, bool first) {
         static uint64_t before = 0;
         const uint64_t pressed = out & ~before & kEditButtons;
         before = out;
-        for (int b = 0; b < settings::kPadActions && gCapture == kEdit; b++)
-            if (pressed & Bit(b)) EditButton(b);
+        for (int b = 0; b < settings::kPadActions && gCapture >= kEdit; b++)
+            if (pressed & Bit(b)) gCapture == kEdit ? EditButton(b) : NameButton(b);
     }
     return out;
 }
@@ -242,6 +351,13 @@ void PageRuns(bool hasParent) {
 bool TakeBack() { return gBack.exchange(false); }
 bool TakeSticks() { return gSticks.exchange(false); }
 
+static std::atomic<bool> gStickPress{false};
+static std::atomic<int64_t> gOffered{-1000};
+static std::atomic<int64_t> gCloseAt{0};
+void OfferPress() { gOffered = Ms(); }
+bool TakePress() { return gStickPress.exchange(false); }
+void CloseMap() { gCloseAt = Ms(); }
+
 static std::atomic<int> gUpDown{0};
 void Gave(uint64_t buttons, int32_t leftY) {
     const bool down = buttons & Bit(NpadButton_Down) || leftY < -AnalogStickMax / 2, up = buttons & Bit(NpadButton_Up) || leftY > AnalogStickMax / 2;
@@ -249,27 +365,50 @@ void Gave(uint64_t buttons, int32_t leftY) {
 }
 int UpDown() { return gUpDown; }
 
+void HoldBack() { gRelease = true; }
+
+static int gLean = 0;
+void Lean(int upDown) { gLean = upDown; }
+
 uint64_t Filter(uint64_t buttons, bool* blocked) {
     static uint64_t before = 0, hold = 0;
     const int64_t now = Ms();
     *blocked = false;
-    if (gCapture >= 0 && now - gCaptureStart > (gCapture == kEdit ? kEditMs : kCaptureMs)) EndCapture("no key came");
+    if (gCapture >= 0 && now - gCaptureStart > (gCapture >= kEdit ? kEditMs : kCaptureMs)) EndCapture("no key came");
     const uint64_t pressed = buttons & ~before;
     before = buttons;
+    // before the wait for a release: it would swallow every press while the window shows
+    if (gCapture < 0 &&
+        message::ChoiceInput(gLean > 0 || (buttons & Bit(NpadButton_Up)), gLean < 0 || (buttons & Bit(NpadButton_Down)), pressed & Bit(NpadButton_A), pressed & Bit(NpadButton_B))) {
+        gRelease = true, *blocked = true;  // the press that ends it is not for the game either
+        return 0;
+    }
     if (gCapture >= 0 || gRelease) {
         if (gCapture < 0 && !buttons) gRelease = false;
         *blocked = gCapture >= 0 || gRelease;
         if (*blocked) return 0;
     }
+    // after the window's last press was let go, and until then nothing: "-" goes down once, long enough for a slow image
+    if (const int64_t at = gCloseAt; at) {
+        static int64_t down = 0;
+        if (down < at) down = now;
+        if (now - down < 300) return Bit(NpadButton_Minus);
+        gCloseAt = 0;
+        return 0;
+    }
+    static bool ours = false;  // the right stick's press was for OfferPress: the game sees nothing of it until it is let go
+    if (now - gOffered < 400 && (pressed & Bit(NpadButton_StickR))) ours = gStickPress = true;
+    ours = ours && (buttons & Bit(NpadButton_StickR));
+    if (ours) buttons &= ~Bit(NpadButton_StickR);
     constexpr uint64_t kSticks = Bit(NpadButton_StickL) | Bit(NpadButton_StickR);
     if ((buttons & kSticks) == kSticks && (pressed & kSticks)) gSticks = true;
     // B belongs to a page of ours that has one before it, until it is let go. A page is open while its list is updated; if no list
     // is updated at all the game stalls, and the page is still the one on the screen
     const int64_t age = now - gPageAt;
-    const bool ours = gPageParent && gPageAt && (age < 150 || (age < 600 && gListRuns - gPageRun < 3));
-    const uint64_t hide = ours ? Bit(NpadButton_B) : 0;
+    const bool page = gPageParent && gPageAt && (age < 150 || (age < 600 && gListRuns - gPageRun < 3));
+    const uint64_t hide = page ? Bit(NpadButton_B) : 0;
     if (pressed & hide) gBack = true;
-    if (!ours && age > 1000) gBack = false;
+    if (!page && age > 1000) gBack = false;
     hold = (hold | (buttons & hide)) & buttons;
     return buttons & ~(hide | hold);
 }
@@ -290,6 +429,7 @@ void SetHit(Hit hit, uint32_t moves) {
 }
 bool PointerPressed(int button, bool down) {
     if (button < 1 || button > 7) return false;
+    const bool quick = quick::Open();
     std::lock_guard lock(gPointerLock);
     if (!down) {
         const bool ours = gHeld[button] != 0;
@@ -297,13 +437,13 @@ bool PointerPressed(int button, bool down) {
         return ours;
     }
     const bool before = !gListAt && Installed();  // no menu was there yet: the first screen
-    if (!before && !MenuOpen()) return false;
+    if (!before && !quick && !MenuOpen()) return false;
     uint64_t press = 0;
     if (button == SDL_BUTTON_RIGHT) {
         press = Bit(NpadButton_B);
     } else if (button == SDL_BUTTON_LEFT) {
         const bool fresh = Ms() - gHitAt < 250 && gHitMoves == gPointer.moves;
-        if (before) press = Bit(NpadButton_A);
+        if (before || quick) press = Bit(NpadButton_A);
         else if (fresh) press = gHit == Hit::Press ? Bit(NpadButton_A) : gHit == Hit::Left ? Bit(NpadButton_Left) : gHit == Hit::Right ? Bit(NpadButton_Right) : gHit == Hit::Back ? Bit(NpadButton_B) : 0;
         if (press == Bit(NpadButton_B)) gPointer.moves++;  // the list that gets the input looks at the pointer afresh
     }
@@ -312,7 +452,7 @@ bool PointerPressed(int button, bool down) {
     return true;
 }
 void PointerWheel(int steps) {
-    if (!MenuOpen()) return;
+    if (!MenuOpen() && !message::ChoiceShows() && !quick::Open()) return;
     std::lock_guard lock(gPointerLock);
     gWheel = std::clamp(gWheel + steps, -12, 12);
 }
@@ -322,7 +462,7 @@ uint64_t PointerButtons() {
     uint64_t out = 0;
     for (uint64_t h : gHeld) out |= h;
     if (now < gTapUntil) out |= gTap;
-    if (!MenuOpen()) gWheel = 0;
+    if (!MenuOpen() && !message::ChoiceShows() && !quick::Open()) gWheel = 0;
     if (gWheel && now - gWheelAt >= 90) gWheelAt = now;  // one step: 45 ms down, 45 ms up
     if (gWheel && now - gWheelAt < 45) out |= Bit(gWheel > 0 ? NpadButton_Up : NpadButton_Down);
     static bool down = false;

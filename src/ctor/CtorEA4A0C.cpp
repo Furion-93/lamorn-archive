@@ -126,7 +126,7 @@ void Fn_7100EA4A0C(ObjEA4A0C* self, u8* a1, u8* a2, u32 a3, f32 f0, f32 f1, f32 
                 u64 r4 = Fn_HandleSource120764_Resolve(v16, a1);
                 f32 v17 = At<f32>((void*)r4, 0x364);
                 f32 v18 = At<f32>((void*)r4, 0x374);
-                f32 t16 = r3.f1 * v18;
+                [[gnu::nodebug]] f32 t16 = r3.f1 * v18;
                 f32 v19 = At<f32>((void*)r4, 0x384);
                 f32 t17 = __builtin_elementwise_fma(v17, r3.f0, t16);
                 f32 t18 = __builtin_elementwise_fma(v19, r3.f2, t17);
@@ -134,7 +134,7 @@ void Fn_7100EA4A0C(ObjEA4A0C* self, u8* a1, u8* a2, u32 a3, f32 f0, f32 f1, f32 
                 f32 v20 = At<f32>((void*)r4, 0x368);
                 f32 v21 = At<f32>((void*)r4, 0x378);
                 f32 v22 = At<f32>((void*)r4, 0x388);
-                f32 t19 = r3.f1 * v21;
+                [[gnu::nodebug]] f32 t19 = r3.f1 * v21;
                 f32 t20 = __builtin_elementwise_fma(v20, r3.f0, t19);
                 f32 t21 = __builtin_elementwise_fma(v22, r3.f2, t20);
                 self->mUnk1FA4 = t21;
@@ -145,7 +145,7 @@ void Fn_7100EA4A0C(ObjEA4A0C* self, u8* a1, u8* a2, u32 a3, f32 f0, f32 f1, f32 
                 At<u32>(self, 0x1F8C) = 0x0;
                 self->mUnk1F90 = f1;
                 self->mUnk1F94 = f0;
-                f32 t22 = r3.f1 * v24;
+                [[gnu::nodebug]] f32 t22 = r3.f1 * v24;
                 f32 t23 = __builtin_elementwise_fma(v23, r3.f0, t22);
                 f32 t24 = __builtin_elementwise_fma(v25, r3.f2, t23);
                 self->mUnk1FA8 = t24;

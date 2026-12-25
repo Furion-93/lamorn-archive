@@ -578,7 +578,7 @@ u32 Fn_7100854788(Obj854788* self, u8* a1, u8* a2, u8* a3) {
                 f32 t142 = __builtin_elementwise_fma(t135, t132, t141);
                 f32 t143 = -(t132 * t131);
                 f32 t144 = __builtin_elementwise_fma(t130, t133, t143);
-                f32 t145 = t142 * t138;
+                [[gnu::nodebug]] f32 t145 = t142 * t138;
                 f32 t146 = __builtin_elementwise_fma(t140, t134, t145);
                 f32 t147 = __builtin_elementwise_fma(t144, t137, t146);
                 if (t147 >= 0.0f) {
@@ -617,7 +617,7 @@ u32 Fn_7100854788(Obj854788* self, u8* a1, u8* a2, u8* a3) {
                 f32 t161 = -(t149 * t151);
                 f32 t162 = __builtin_elementwise_fma(t148, t154, t161);
                 f32 t163 = t160 * t155;
-                f32 t164 = __builtin_elementwise_fma(t158, t150, t163);
+                [[gnu::nodebug]] f32 t164 = __builtin_elementwise_fma(t158, t150, t163);
                 f32 t165 = __builtin_elementwise_fma(t162, t153, t164);
                 u32 m160;
                 if (t165 >= 0.0f) {
@@ -650,15 +650,15 @@ u32 Fn_7100854788(Obj854788* self, u8* a1, u8* a2, u8* a3) {
                 f32 t172 = v122 - v116;
                 f32 t173 = v125 - v116;
                 f32 t174 = v124 - v115;
-                f32 t175 = -(t169 * t171);
-                f32 t176 = __builtin_elementwise_fma(t167, t172, t175);
+                [[gnu::nodebug]] f32 t175 = -(t169 * t171);
+                [[gnu::nodebug]] f32 t176 = __builtin_elementwise_fma(t167, t172, t175);
                 f32 t177 = -(t172 * t166);
                 f32 t178 = __builtin_elementwise_fma(t171, t168, t177);
                 f32 t179 = -(t168 * t167);
                 f32 t180 = __builtin_elementwise_fma(t166, t169, t179);
-                f32 t181 = t178 * t174;
-                f32 t182 = __builtin_elementwise_fma(t176, t170, t181);
-                f32 t183 = __builtin_elementwise_fma(t180, t173, t182);
+                [[gnu::nodebug]] f32 t181 = t178 * t174;
+                [[gnu::nodebug]] f32 t182 = __builtin_elementwise_fma(t176, t170, t181);
+                [[gnu::nodebug]] f32 t183 = __builtin_elementwise_fma(t180, t173, t182);
                 if (t183 >= 0.0f) {
                     At<u32>(frame, 0x2C) = 0x0;
                     At<u64>(frame, 0x24) = 0x300000002;

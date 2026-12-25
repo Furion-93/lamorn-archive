@@ -36,30 +36,10 @@ void InitA61C74(ObjA61C74* self, u64 a1, u8* a2) {
         Fn_memcpy((loc8 + 0x14), v3, 0x30);
         u32 v4 = G_7101A39970;
         u64 v5 = G_7101822E08;
-        for (;;) {
-            u32 t0 = __atomic_load_n((u32*)((u8*)v5 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t1 = (u32)(t0 + 0x1u);
-            u32 t2 = t0;
-            u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v5 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t3 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v5 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         At<u64>(loc8, 0x0) = 0x0;
         At<u64>(loc8, 0x8) = v5;
-        for (;;) {
-            u32 t4 = __atomic_load_n((u32*)((u8*)v5 + 0x8), __ATOMIC_ACQUIRE);
-            u32 t5 = (u32)(t4 + 0x1u);
-            u32 t6 = t4;
-            u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v5 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t7 != 0) {
-                continue;
-            } else {
-                break;
-            }
-        }
+        __atomic_add_fetch((u32*)((u8*)v5 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
         u64 r1 = Fn_7100A61D9C(self, a1, (u64)v4, a2, (loc8 + 0x0), (loc8 + 0x10));
         u64 v6 = At<u64>(loc8, 0x8);
         u32 m5;

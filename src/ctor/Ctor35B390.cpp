@@ -30,7 +30,7 @@ f32 Get35B390(Obj35B390* self, u8* a1) {
             f32 v2 = self->mUnk04;  // warm 300
             f32 v3 = At<f32>(a1, 0x0);  // warm 300
             f32 v4 = At<f32>(a1, 0x4);  // warm 300
-            f32 t0 = v2 * v4;  // warm 300
+            [[gnu::nodebug]] f32 t0 = v2 * v4;  // warm 300
             f32 v5 = self->mUnk08;  // warm 300
             f32 t1 = __builtin_elementwise_fma(v1, v3, t0);  // warm 300
             f32 t2 = t1 - v5;  // warm 300
@@ -43,7 +43,7 @@ f32 Get35B390(Obj35B390* self, u8* a1) {
         f32 v8 = self->mUnk04;
         f32 v9 = At<f32>(a1, 0x0);
         f32 v10 = At<f32>(a1, 0x4);
-        f32 t4 = v8 * v10;
+        [[gnu::nodebug]] f32 t4 = v8 * v10;
         f32 v11 = self->mUnk08;
         f32 t5 = __builtin_elementwise_fma(v7, v9, t4);
         f32 t6 = t5 - v11;

@@ -115,20 +115,10 @@ u32 Fn_7100FB11D0(ObjFB11D0* self, u64 a1, f32 f0) {
                 u64 v6 = self->mUnkB8;
                 u64 t0 = (u64)(v5 << 6);
                 u64 t1 = (u64)(t0 - (v5 << 3));
-                u64 l0 = v6;
-                u64 l1 = t1;
-                for (;;) {
-                    Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, l0);
-                    u64 t2 = (u64)(l1 - 0x38ull);
-                    if (l1 != 0x38ull) {
-                        u64 nl0 = (u64)(u64)(u8*)l0 + 0x38;
-                        u64 nl1 = t2;
-                        l0 = nl0;
-                        l1 = nl1;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l0)[0x38] = (u8 (*)[0x38])(v6);
+                u8 (*e0)[0x38] = (u8 (*)[0x38])((u8*)l0 + (t1));
+                for (; l0 != e0; ++l0) {
+                    Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, ((u64)l0));
                 }
             }
         } else {
@@ -151,20 +141,10 @@ u32 Fn_7100FB11D0(ObjFB11D0* self, u64 a1, f32 f0) {
                     u64 v12 = self->mUnkB8;
                     u64 t3 = (u64)(v11 << 6);
                     u64 t4 = (u64)(t3 - (v11 << 3));
-                    u64 l2 = v12;
-                    u64 l3 = t4;
-                    for (;;) {
-                        Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, l2);
-                        u64 t5 = (u64)(l3 - 0x38ull);
-                        if (l3 != 0x38ull) {
-                            u64 nl2 = (u64)(u64)(u8*)l2 + 0x38;
-                            u64 nl3 = t5;
-                            l2 = nl2;
-                            l3 = nl3;
-                            continue;
-                        } else {
-                            break;
-                        }
+                    u8 (*l2)[0x38] = (u8 (*)[0x38])(v12);
+                    u8 (*e2)[0x38] = (u8 (*)[0x38])((u8*)l2 + (t4));
+                    for (; l2 != e2; ++l2) {
+                        Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, ((u64)l2));
                     }
                 }
             } else {
@@ -188,22 +168,12 @@ u32 Fn_7100FB11D0(ObjFB11D0* self, u64 a1, f32 f0) {
                         u64 t6 = (u64)(v17 << 6);
                         u64 t7 = (u64)(t6 - (v17 << 3));
                         f32 l4 = v13;
-                        u64 l5 = v18;
-                        u64 l6 = t7;
-                        for (;;) {
-                            f32 r4 = Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, l5);
-                            u64 t8 = (u64)(l6 - 0x38ull);
-                            if (l6 != 0x38ull) {
-                                f32 nl4 = r4;
-                                u64 nl5 = (u64)(u64)(u8*)l5 + 0x38;
-                                u64 nl6 = t8;
-                                l4 = nl4;
-                                l5 = nl5;
-                                l6 = nl6;
-                                continue;
-                            } else {
-                                break;
-                            }
+                        u8 (*l5)[0x38] = (u8 (*)[0x38])(v18);
+                        u8 (*e5)[0x38] = (u8 (*)[0x38])((u8*)l5 + (t7));
+                        for (; l5 != e5; ++l5) {
+                            f32 r4 = Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, ((u64)l5));
+                            f32 nl4 = r4;
+                            l4 = nl4;
                         }
                     }
                 } else {
@@ -227,22 +197,12 @@ u32 Fn_7100FB11D0(ObjFB11D0* self, u64 a1, f32 f0) {
                             u64 t9 = (u64)(v23 << 6);
                             u64 t10 = (u64)(t9 - (v23 << 3));
                             f32 l7 = v19;
-                            u64 l8 = v24;
-                            u64 l9 = t10;
-                            for (;;) {
-                                f32 r5 = Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, l8);
-                                u64 t11 = (u64)(l9 - 0x38ull);
-                                if (l9 != 0x38ull) {
-                                    f32 nl7 = r5;
-                                    u64 nl8 = (u64)(u64)(u8*)l8 + 0x38;
-                                    u64 nl9 = t11;
-                                    l7 = nl7;
-                                    l8 = nl8;
-                                    l9 = nl9;
-                                    continue;
-                                } else {
-                                    break;
-                                }
+                            u8 (*l8)[0x38] = (u8 (*)[0x38])(v24);
+                            u8 (*e8)[0x38] = (u8 (*)[0x38])((u8*)l8 + (t10));
+                            for (; l8 != e8; ++l8) {
+                                f32 r5 = Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, ((u64)l8));
+                                f32 nl7 = r5;
+                                l7 = nl7;
                             }
                         }
                     } else {
@@ -271,20 +231,10 @@ u32 Fn_7100FB11D0(ObjFB11D0* self, u64 a1, f32 f0) {
                                     u64 v31 = self->mUnkB8;
                                     u64 t12 = (u64)(v30 << 6);
                                     u64 t13 = (u64)(t12 - (v30 << 3));
-                                    u64 l10 = v31;
-                                    u64 l11 = t13;
-                                    for (;;) {
-                                        Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, l10);
-                                        u64 t14 = (u64)(l11 - 0x38ull);
-                                        if (l11 != 0x38ull) {
-                                            u64 nl10 = (u64)(u64)(u8*)l10 + 0x38;
-                                            u64 nl11 = t14;
-                                            l10 = nl10;
-                                            l11 = nl11;
-                                            continue;
-                                        } else {
-                                            break;
-                                        }
+                                    u8 (*l10)[0x38] = (u8 (*)[0x38])(v31);
+                                    u8 (*e10)[0x38] = (u8 (*)[0x38])((u8*)l10 + (t13));
+                                    for (; l10 != e10; ++l10) {
+                                        Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, ((u64)l10));
                                     }
                                 }
                             } else {
@@ -313,22 +263,12 @@ u32 Fn_7100FB11D0(ObjFB11D0* self, u64 a1, f32 f0) {
                                 u64 t15 = (u64)(v36 << 6);
                                 u64 t16 = (u64)(t15 - (v36 << 3));
                                 f32 l12 = v25;
-                                u64 l13 = v37;
-                                u64 l14 = t16;
-                                for (;;) {
-                                    f32 r9 = Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, l13);
-                                    u64 t17 = (u64)(l14 - 0x38ull);
-                                    if (l14 != 0x38ull) {
-                                        f32 nl12 = r9;
-                                        u64 nl13 = (u64)(u64)(u8*)l13 + 0x38;
-                                        u64 nl14 = t17;
-                                        l12 = nl12;
-                                        l13 = nl13;
-                                        l14 = nl14;
-                                        continue;
-                                    } else {
-                                        break;
-                                    }
+                                u8 (*l13)[0x38] = (u8 (*)[0x38])(v37);
+                                u8 (*e13)[0x38] = (u8 (*)[0x38])((u8*)l13 + (t16));
+                                for (; l13 != e13; ++l13) {
+                                    f32 r9 = Fn_SlotOwnerFB3730_ReleaseSlot(self, a1, ((u64)l13));
+                                    f32 nl12 = r9;
+                                    l12 = nl12;
                                 }
                             }
                         }

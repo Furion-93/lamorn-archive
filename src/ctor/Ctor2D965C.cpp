@@ -457,7 +457,8 @@ void Fn_71002D965C(Obj2D965C* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
                                         m149 = m125;
                                         break;
                                     } else {
-                                        u64 t55 = (u64)((u64)(u64)G_71018F28EC + l0 * 0xCull);
+                                        u64 prod1 = l0 * 0xCull;
+                                        u64 t55 = (u64)((u64)(u64)G_71018F28EC + prod1);
                                         u64 v84 = At<u64>(frame, 0x10);
                                         Floats3f r18 = Fn_RotateVector(v84, t55);
                                         f32 v85 = At<f32>(frame, 0xBC);

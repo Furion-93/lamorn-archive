@@ -157,8 +157,9 @@ Pair2 Fn_710039EA5C(Obj39EA5C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32
   m9 = (u64)(u64)a1;
  }
  u32 v6 = At<u32>(a1, 0x38);
- u32 t1 = (u32)__builtin_bswap32(m18);
- u32 t2 = (u32)((v6 != 0x0u) ? m18 : t1);
+ u32 t2 = (u32)(m18);
+ if (!((v6 != 0x0u)))  // cold
+     t2 = (u32)((u32)((u32)__builtin_bswap32(m18)));  // cold
  At<u32>(frame, 0x2C) = t2;
  u32 m777;
  u64 m766;

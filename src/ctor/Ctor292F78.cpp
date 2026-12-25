@@ -210,7 +210,7 @@ u64 Init292F78(Obj292F78* self, u8* a1) {
                                                 f32 v33 = At<f32>((void*)v32, 0x8);
                                                 f32 v34 = At<f32>((void*)v32, 0x18);
                                                 f32 v35 = At<f32>((void*)v32, 0x28);
-                                                f32 t24 = v30 * v34;
+                                                [[gnu::nodebug]] f32 t24 = v30 * v34;
                                                 f32 t25 = __builtin_elementwise_fma(v29, v33, t24);
                                                 f32 t26 = __builtin_elementwise_fma(v31, v35, t25);
                                                 f32 t27 = t26 / 30.0f;

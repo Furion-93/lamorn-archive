@@ -39,17 +39,7 @@ void Init858090(Obj858090* self, u64 a1) {
     At<u64>((void*)r2, 0x8) = 0x0;
     At<u64>((void*)r2, 0x10) = 0x0;
     At<u64>((void*)r2, 0x18) = v0;
-    for (;;) {
-        u32 t0 = __atomic_load_n((u32*)((u8*)v0 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t1 = (u32)(t0 + 0x1u);
-        u32 t2 = t0;
-        u32 t3 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v0 + 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t3 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     At<u32>((void*)r2, 0x0) = 0x0;
     u64 v1 = At<u64>(loc8, 0x2B8);
     u64 v2 = At<u64>(loc8, 0x2C0);

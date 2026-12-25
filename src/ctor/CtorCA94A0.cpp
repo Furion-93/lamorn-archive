@@ -232,9 +232,9 @@ u64 InitCA94A0(ObjCA94A0* self, u8* a1) {
         u64 v24 = At<u64>(loc8, 0xA0);
         u64 t21 = (u64)(v23 << 2);
         u64 l12 = m92;
-        u64 l13 = v24;
-        u64 l14 = t21;
-        for (;;) {
+        u32* l13 = (u32*)(v24);
+        u32* e13 = l13 + v23;
+        for (; l13 != e13; ++l13) {
             u32 v25 = At<u32>((void*)l13, 0x0);
             u64 m96;
             if ((u32)(v25 + 0x1u) == 0) {
@@ -276,18 +276,8 @@ u64 InitCA94A0(ObjCA94A0* self, u8* a1) {
                 }
                 m96 = m95;
             }
-            u64 t27 = (u64)(l14 - 0x4ull);
-            if (l14 != 0x4ull) {
-                u64 nl12 = m96;
-                u64 nl13 = (u64)(u64)(u8*)l13 + 0x4;
-                u64 nl14 = t27;
-                l12 = nl12;
-                l13 = nl13;
-                l14 = nl14;
-                continue;
-            } else {
-                break;
-            }
+            u64 nl12 = m96;
+            l12 = nl12;
         }
     }
     u64 v32 = At<u64>(loc8, 0x98);

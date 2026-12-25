@@ -57,10 +57,11 @@ u32 Fn_7101279CC4(Obj1279CC4* self, u64 a1, u8* a2) {
                             for (;;) {
                                 u64 t2 = (u64)(l0 >> 1);
                                 u64 t3 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l0 >> 1));
-                                u64 t4 = (u64)(l0 + t3);
                                 u64 t5 = (u64)(l1 + (t2 << 3));
                                 u32 v9 = At<u32>((void*)t5, 0x0);
-                                u64 t6 = (u64)((v9 < v8) ? t4 : t2);
+                                u64 t6 = (u64)(t2);
+                                if ((v9 < v8))  // cold
+                                    t6 = (u64)((u64)((u64)(l0 + t3)));  // cold
                                 u64 t7 = (u64)((v9 < v8) ? (u64)(u64)((u8*)t5 + 0x8) : l1);
                                 if ((s64)t6 > (s64)0x0ull) {
                                     u64 nl0 = t6;

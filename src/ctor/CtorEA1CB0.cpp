@@ -94,7 +94,7 @@ void InitEA1CB0(ObjEA1CB0* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2,
             m6 = m0;
             m10 = m4;
         }
-        f32 t1 = m7 * m7;
+        [[gnu::nodebug]] f32 t1 = m7 * m7;
         f32 t2 = __builtin_elementwise_fma(m6, m6, t1);
         f32 v3 = At<f32>(G_71013BEEAC, 0);
         f32 t3 = __builtin_fabsf(t2);

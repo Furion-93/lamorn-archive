@@ -97,8 +97,8 @@ void Fn_71008AD4CC(Obj8AD4CC* self, u64 a1, u64 a2) {
             u32 v8 = At<u32>((void*)r0, 0x38);
             u32 m7;
             if (v8 == 0) {
-                u32 t1 = (u32)__builtin_bswap32(m5);  // warm 1
-                m7 = t1;  // warm 1
+                u32 t1 = (u32)((u32)(m5) >> 24 | ((u32)(m5) >> 8 & 0xFF00) | ((u32)(m5) << 8 & 0xFF0000) | (u32)(m5) << 24);  // cold
+                m7 = t1;  // cold
             } else {
                 m7 = m5;
             }
@@ -145,8 +145,8 @@ void Fn_71008AD4CC(Obj8AD4CC* self, u64 a1, u64 a2) {
             }
             u32 m16;
             if (m15 == 0) {
-                u32 t3 = (u32)__builtin_bswap32(m13);  // warm 3
-                m16 = t3;  // warm 3
+                u32 t3 = (u32)((u32)(m13) >> 24 | ((u32)(m13) >> 8 & 0xFF00) | ((u32)(m13) << 8 & 0xFF0000) | (u32)(m13) << 24);  // cold
+                m16 = t3;  // cold
             } else {
                 m16 = m13;
             }
@@ -193,8 +193,8 @@ void Fn_71008AD4CC(Obj8AD4CC* self, u64 a1, u64 a2) {
             }
             u32 m25;
             if (m24 == 0) {
-                u32 t5 = (u32)__builtin_bswap32(m22);  // warm 5
-                m25 = t5;  // warm 5
+                u32 t5 = (u32)((u32)(m22) >> 24 | ((u32)(m22) >> 8 & 0xFF00) | ((u32)(m22) << 8 & 0xFF0000) | (u32)(m22) << 24);  // cold
+                m25 = t5;  // cold
             } else {
                 m25 = m22;
             }
@@ -258,8 +258,8 @@ void Fn_71008AD4CC(Obj8AD4CC* self, u64 a1, u64 a2) {
                 }
                 u32 m34;
                 if (m32 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(m33);  // warm 8
-                    m34 = t8;  // warm 8
+                    u32 t8 = (u32)((u32)(m33) >> 24 | ((u32)(m33) >> 8 & 0xFF00) | ((u32)(m33) << 8 & 0xFF0000) | (u32)(m33) << 24);  // cold
+                    m34 = t8;  // cold
                 } else {
                     m34 = m33;
                 }

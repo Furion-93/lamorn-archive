@@ -32,7 +32,7 @@ f32 Fn_7100A8D208(ObjA8D208* self) {
     f32 v5 = self->mUnk14;
     f32 t1 = v4 - v1;
     f32 t2 = v5 - v2;
-    f32 t3 = t1 * t1;
+    [[gnu::nodebug]] f32 t3 = t1 * t1;
     f32 t4 = __builtin_elementwise_fma(t0, t0, t3);
     f32 t5 = __builtin_elementwise_fma(t2, t2, t4);
     f32 t6 = t5 * 0.25f;

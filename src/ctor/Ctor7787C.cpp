@@ -94,9 +94,9 @@ u32 Fn_710007787C(Obj7787C* self, u8* a1, u8* a2) {
         f32 t13 = t5 - v20;
         f32 t14 = t6 - v19;
         f32 t15 = t7 - v18;
-        f32 t16 = t13 * v17;
+        [[gnu::nodebug]] f32 t16 = t13 * v17;
         f32 v21 = At<f32>((void*)t11, 0xC);
-        f32 t17 = __builtin_elementwise_fma(v16, t14, t16);
+        [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(v16, t14, t16);
         f32 t18 = __builtin_elementwise_fma(v21, t15, t17);
         f32 v22 = G_71013BEEAC;
         f32 t19 = __builtin_fabsf(t18);

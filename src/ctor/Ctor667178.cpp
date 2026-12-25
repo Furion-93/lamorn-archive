@@ -63,7 +63,7 @@ Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
     if (!(t3 > 0.25f)) {
         f32 v6 = At<f32>(frame, 0x0);
         f32 v7 = At<f32>(frame, 0x10);
-        f32 t4 = v3 * v7;
+        [[gnu::nodebug]] f32 t4 = v3 * v7;
         f32 v8 = At<f32>(frame, 0x20);
         f32 t5 = __builtin_elementwise_fma(v2, v6, t4);
         f32 t6 = __builtin_elementwise_fma(v5, v8, t5);
@@ -104,7 +104,7 @@ Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
                 f32 v20 = At<f32>(frame, 0x18);
                 f32 t13 = v17 * v20;
                 f32 t14 = __builtin_elementwise_fma(v19, v16, t13);
-                f32 t15 = __builtin_elementwise_fma(v4, v18, t12);
+                [[gnu::nodebug]] f32 t15 = __builtin_elementwise_fma(v4, v18, t12);
                 f32 v21 = At<f32>(frame, 0x28);
                 f32 t16 = __builtin_elementwise_fma(v21, v18, t14);
                 if (t15 > t16) {

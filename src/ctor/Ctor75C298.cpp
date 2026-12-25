@@ -79,20 +79,10 @@ void Fn_710075C298(Obj75C298* self, u64 a1) {
             } else {  // cold
                 u64 t3 = (u64)(v13 + (v13 << 3));  // cold
                 u64 t4 = (u64)(t3 << 3);  // cold
-                u64 l3 = v12;  // cold
-                u64 l4 = t4;  // cold
-                for (;;) {  // cold
-                    Fn_OwnedTriple7654A0_Release(l3);  // cold
-                    u64 t5 = (u64)(l4 - 0x48ull);  // cold
-                    if (l4 != 0x48ull) {  // cold
-                        u64 nl3 = (u64)(u64)(u8*)l3 + 0x48;  // cold
-                        u64 nl4 = t5;  // cold
-                        l3 = nl3;  // cold
-                        l4 = nl4;  // cold
-                        continue;  // cold
-                    } else {  // cold
-                        break;  // cold
-                    }
+                u8 (*l3)[0x48] = (u8 (*)[0x48])(v12);  // cold
+                u8 (*e3)[0x48] = (u8 (*)[0x48])((u8*)l3 + (t4));  // cold
+                for (; l3 != e3; ++l3) {  // cold
+                    Fn_OwnedTriple7654A0_Release(((u64)l3));  // cold
                 }
                 u64 v14 = self->mUnk08;  // cold
                 m12 = v14;  // cold

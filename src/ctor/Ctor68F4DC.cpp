@@ -175,7 +175,7 @@ void Fn_710068F4DC(Obj68F4DC* self, u8* a1) {
                                         f32 v29 = At<f32>((void*)v23, 0x44);
                                         f32 t10 = v27 - v25;
                                         f32 v30 = At<f32>((void*)v24, 0x44);
-                                        f32 t11 = t9 * t9;
+                                        [[gnu::nodebug]] f32 t11 = t9 * t9;
                                         f32 t12 = v30 - v29;
                                         f32 t13 = __builtin_elementwise_fma(t10, t10, t11);
                                         f32 t14 = __builtin_elementwise_fma(t12, t12, t13);
@@ -224,7 +224,7 @@ void Fn_710068F4DC(Obj68F4DC* self, u8* a1) {
                                                     f32 v44 = At<f32>((void*)v38, 0x44);
                                                     f32 t19 = v42 - v40;
                                                     f32 v45 = At<f32>((void*)v39, 0x44);
-                                                    f32 t20 = t18 * t18;
+                                                    [[gnu::nodebug]] f32 t20 = t18 * t18;
                                                     f32 t21 = v45 - v44;
                                                     f32 t22 = __builtin_elementwise_fma(t19, t19, t20);
                                                     f32 t23 = __builtin_elementwise_fma(t21, t21, t22);
@@ -306,9 +306,9 @@ void Fn_710068F4DC(Obj68F4DC* self, u8* a1) {
                     u64 v51 = self->mUnk70;
                     u64 t26 = (u64)(s32)(u32)l15;
                     u64 t27 = (u64)(t26 << 4);
-                    u64 l21 = v51;
-                    u64 l22 = t27;
-                    for (;;) {
+                    u8 (*l21)[0x10] = (u8 (*)[0x10])(v51);
+                    u8 (*e21)[0x10] = l21 + t26;
+                    for (; l21 != e21; ++l21) {
                         u64 v52 = At<u64>((void*)l21, 0x0);
                         if (!(v52 == 0)) {
                             u32 v53 = At<u32>((void*)l14, 0x0);
@@ -330,16 +330,6 @@ void Fn_710068F4DC(Obj68F4DC* self, u8* a1) {
                                     At<f32>((void*)l14, 0x4) = t32;
                                 }
                             }
-                        }
-                        u64 t33 = (u64)(l22 - 0x10ull);
-                        if (l22 != 0x10ull) {
-                            u64 nl21 = (u64)((u64)l21 + 0x10);
-                            u64 nl22 = t33;
-                            l21 = nl21;
-                            l22 = nl22;
-                            continue;
-                        } else {
-                            break;
                         }
                     }
                 }

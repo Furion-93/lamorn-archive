@@ -308,6 +308,7 @@ struct ProgramImpl {
     std::vector<uint64_t> hashes;                   // per stage: file name in MP4_SHADER_DUMP
     uint64_t generation = 0;                        // bumped by nvnProgramSetShaders
     GlProgram* gl = nullptr;                        // linked GL program (GL backend)
+    uint64_t announced = 0;                         // generation + 1 that gl::Announce has seen
     FeedbackLayout feedback;                        // of the last stage before the rasterizer
     std::string feedbackNote;                       // what its control section holds, for the log
     std::vector<ShaderSource> sources;              // nvnProgramSetShaders' stages (frame capture)
@@ -404,11 +405,12 @@ std::vector<uint32_t> AstcShaderTables();
 // GL texture mirrors: the CPU wrote / is about to read texture memory (NvnGl.cpp; no-ops while
 // the GL backend is inactive)
 // `filled`: that many bytes from `data` on now hold what the game wrote (0: only that they changed)
-void GlCpuWrote(const void* data, size_t filled = 0);
+void GlCpuWrote(const void* data, size_t filled = 0, const char* who = "?");
+void GlTextureOver(const TextureState* ts);  // a texture was made over memory that nobody filled for it
 void GlCpuReads(const void* data);
 struct CopyRegion;
 bool GlCpuReadsRegion(const TextureState* texture, int level, const CopyRegion& region);
-void LogThroughMemory(const char* what, const TextureState* ts, int level, const CopyRegion& r, const char* why, const TextureDesc* other = nullptr);
+void LogThroughMemory(const char* what, const TextureState* ts, int level, const CopyRegion& r, const char* why, const TextureState* other = nullptr);
 // nvnCommandBufferCopyBufferToBuffer from memory that only the GPU has so far: stored behind it. False: nothing done
 bool GlCopyLater(const void* from, void* to, size_t size);
 bool GlReadRegionLater(const TextureState* texture, int level, const CopyRegion& region, void* to, size_t blockBytes);

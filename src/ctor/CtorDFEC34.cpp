@@ -55,11 +55,11 @@ u32 InitDFEC34(ObjDFEC34* self, u64 a1, u64 a2, u8* a3) {
     f32 v13 = G_710187459C;
     v4f t9 = vsetq_lane_f32(v13, t7, 0);
     f32 t10 = t5 - t4;
-    v4f t11 = vcombine_f32(vget_low_f32(vrecpeq_f32(t9)), vdup_n_f32(0));
-    v4f t12 = vcombine_f32(vget_low_f32(vrecpsq_f32(t11, t9)), vdup_n_f32(0));
-    v4f t13 = vcombine_f32(vget_low_f32(vmulq_f32(t11, t12)), vdup_n_f32(0));
-    v4f t14 = vcombine_f32(vget_low_f32(vrecpsq_f32(t13, t9)), vdup_n_f32(0));
-    v4f t15 = vcombine_f32(vget_low_f32(vmulq_f32(t13, t14)), vdup_n_f32(0));
+    v4f t11 = vcombine_f32(vrecpe_f32(vget_low_f32(t9)), vdup_n_f32(0));
+    v4f t12 = vcombine_f32(vrecps_f32(vget_low_f32(t11), vget_low_f32(t9)), vdup_n_f32(0));
+    v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t12)), vdup_n_f32(0));
+    v4f t14 = vcombine_f32(vrecps_f32(vget_low_f32(t13), vget_low_f32(t9)), vdup_n_f32(0));
+    v4f t15 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t14)), vdup_n_f32(0));
     f32 t16 = t10 * vgetq_lane_f32(t15, 0);
     f32 t17 = __builtin_elementwise_fma(t8, t16, t4);
     u32 t18 = (u32)(t17 != t17 ? 0 : t17 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t17 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t17);

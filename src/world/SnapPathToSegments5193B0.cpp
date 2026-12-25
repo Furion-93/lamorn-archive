@@ -113,7 +113,9 @@ void SnapPathToSegments5193B0(SegmentSet5193B0* self, Path5193B0* path) {
             if (__builtin_fabsf(cr) < kMinFrameTime) {
                 Vec3f p0 = seg.mStart.WorldPointCall();
                 Vec3f p1 = seg.mEnd.WorldPointCall();
-                p = {(p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f, (p0.z + p1.z) * 0.5f};
+                f32 prod1 = (p0.y + p1.y) * 0.5f;
+                f32 prod2 = (p0.z + p1.z) * 0.5f;
+                p = {(p0.x + p1.x) * 0.5f, prod1, prod2};
             } else {
                 f32 t = -((sz * a.x - a.z * sx) - (c.x * sz - c.z * sx)) / cr;
                 f32 ix = a.x + Product(lx, t);

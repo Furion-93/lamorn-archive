@@ -88,8 +88,8 @@ Pair2 Init66DE60(Obj66DE60* self) {
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // warm 1
-                m9 = t4;  // warm 1
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
+                m9 = t4;  // cold
             } else {
                 m9 = m8;
             }
@@ -414,8 +414,8 @@ Pair2 Init66DE60(Obj66DE60* self) {
                             }
                             u32 m47;
                             if (m46 == 0) {
-                                u32 t52 = (u32)__builtin_bswap32(m45);  // warm 1
-                                m47 = t52;  // warm 1
+                                u32 t52 = (u32)((u32)(m45) >> 24 | ((u32)(m45) >> 8 & 0xFF00) | ((u32)(m45) << 8 & 0xFF0000) | (u32)(m45) << 24);  // cold
+                                m47 = t52;  // cold
                             } else {
                                 m47 = m45;
                             }

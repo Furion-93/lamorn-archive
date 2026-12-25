@@ -77,7 +77,7 @@ Ret9893EC Fn_71009893EC(Obj9893EC* self) {
             m11 = 0.0f;
             m13 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
         } else {
-            f32 t14 = -(v5 * v1);
+            [[gnu::nodebug]] f32 t14 = -(v5 * v1);
             f32 t15 = __builtin_elementwise_fma(v0, v3, t14);
             u32 t16 = __builtin_bit_cast(u32, t15);
             f32 m8;

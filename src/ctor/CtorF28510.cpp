@@ -58,9 +58,9 @@ u64 Fn_7100F28510(ObjF28510* self, u8* a1, u64 a2, u64 a3) {
                 } else {
                     u64 t0 = (u64)((u64)a2 & 0xFFFFFFFFull);
                     u64 t1 = (u64)(v2 << 2);
-                    u64 l0 = v1;
-                    u64 l1 = t1;
-                    for (;;) {
+                    u32* l0 = (u32*)(v1);
+                    u32* e0 = l0 + v2;
+                    for (; l0 != e0; ++l0) {
                         u32 v3 = At<u32>((void*)l0, 0x0);
                         u64 m6;
                         if ((u32)(v3 + 0x1u) == 0) {
@@ -98,16 +98,6 @@ u64 Fn_7100F28510(ObjF28510* self, u8* a1, u64 a2, u64 a3) {
                             if (!(r6 == 0)) {
                                 Fn_SendStateFrom(r6, t0, a1, a3);
                             }
-                        }
-                        u64 t6 = (u64)(l1 - 0x4ull);
-                        if (l1 != 0x4ull) {
-                            u64 nl0 = (u64)(u64)(u8*)l0 + 0x4;
-                            u64 nl1 = t6;
-                            l0 = nl0;
-                            l1 = nl1;
-                            continue;
-                        } else {
-                            break;
                         }
                     }
                     u64 v7 = At<u64>(frame, 0x8);

@@ -285,38 +285,38 @@ u32 InitB97230(ObjB97230* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
                                 f32 t140 = -(t113 * t132);  // warm 1
                                 f32 t141 = __builtin_elementwise_fma(t131, vgetq_lane_f32(t111, 0), t140);  // warm 1
                                 f32 t142 = -(vgetq_lane_f32(t111, 0) * t133);  // warm 1
-                                f32 t143 = __builtin_elementwise_fma(t132, t112, t142);  // warm 1
-                                f32 t144 = v16 * t141;  // warm 1
-                                f32 t145 = __builtin_elementwise_fma(t139, v15, t144);  // warm 1
-                                f32 t146 = __builtin_elementwise_fma(t143, v20, t145);  // warm 1
-                                f32 t147 = t146 * t130;  // warm 1
+                                [[gnu::nodebug]] f32 t143 = __builtin_elementwise_fma(t132, t112, t142);  // warm 1
+                                [[gnu::nodebug]] f32 t144 = v16 * t141;  // warm 1
+                                [[gnu::nodebug]] f32 t145 = __builtin_elementwise_fma(t139, v15, t144);  // warm 1
+                                [[gnu::nodebug]] f32 t146 = __builtin_elementwise_fma(t143, v20, t145);  // warm 1
+                                [[gnu::nodebug]] f32 t147 = t146 * t130;  // warm 1
                                 f32 t148 = t137 + t147;  // warm 1
                                 if (!((!(t147 < 0.0f)) ? t148 > 1.0f : 1)) {  // warm 1
-                                    f32 t149 = t141 * t117;  // warm 1
-                                    f32 t150 = __builtin_elementwise_fma(t139, vgetq_lane_f32(t115, 0), t149);  // warm 1
+                                    [[gnu::nodebug]] f32 t149 = t141 * t117;  // warm 1
+                                    [[gnu::nodebug]] f32 t150 = __builtin_elementwise_fma(t139, vgetq_lane_f32(t115, 0), t149);  // warm 1
                                     f32 v56 = At<f32>(loc0, 0x24);  // warm 1
-                                    f32 t151 = __builtin_elementwise_fma(t143, t119, t150);  // warm 1
-                                    f32 t152 = t151 * t130;  // warm 1
+                                    [[gnu::nodebug]] f32 t151 = __builtin_elementwise_fma(t143, t119, t150);  // warm 1
+                                    [[gnu::nodebug]] f32 t152 = t151 * t130;  // warm 1
                                     if (!((!(t152 < 0.0f)) ? t152 > v56 : 1)) {  // warm 1
                                         u64 v57 = At<u64>(loc0, 0x38);  // warm 1
-                                        f32 t153 = t113 * t118;  // warm 1
+                                        [[gnu::nodebug]] f32 t153 = t113 * t118;  // warm 1
                                         At<f32>((void*)v57, 0x0) = t152;  // warm 1
-                                        f32 t154 = __builtin_elementwise_fma(t112, t119, t153);  // warm 1
+                                        [[gnu::nodebug]] f32 t154 = __builtin_elementwise_fma(t112, t119, t153);  // warm 1
                                         u32 t155 = __builtin_bit_cast(u32, t154);  // warm 1
-                                        f32 m13;  // warm 1
-                                        v4f m19;  // warm 1
-                                        f32 m11;  // warm 1
+                                        [[gnu::nodebug]] f32 m13;  // warm 1
+                                        [[gnu::nodebug]] v4f m19;  // warm 1
+                                        [[gnu::nodebug]] f32 m11;  // warm 1
                                         if ((u32)(0x7F800000u & (u32)~t155) == 0) {  // warm 1
                                             goto tail1;  // warm 1
                                         }
                                         {
-                                            f32 t156 = vgetq_lane_f32(t111, 0) * t120;  // warm 1
-                                            f32 t157 = __builtin_elementwise_fma(t113, vgetq_lane_f32(t115, 0), t156);  // warm 1
+                                            [[gnu::nodebug]] f32 t156 = vgetq_lane_f32(t111, 0) * t120;  // warm 1
+                                            [[gnu::nodebug]] f32 t157 = __builtin_elementwise_fma(t113, vgetq_lane_f32(t115, 0), t156);  // warm 1
                                             u32 t158 = __builtin_bit_cast(u32, t157);  // warm 1
                                             if ((u32)(0x7F800000u & (u32)~t158) == 0) {  // warm 1
                                                 goto tail1;  // warm 1
                                             }
-                                            f32 t159 = t112 * t116;  // warm 1
+                                            [[gnu::nodebug]] f32 t159 = t112 * t116;  // warm 1
                                             f32 t160 = __builtin_elementwise_fma(vgetq_lane_f32(t111, 0), t117, t159);  // warm 1
                                             u32 t161 = __builtin_bit_cast(u32, t160);  // warm 1
                                             if ((u32)(0x7F800000u & (u32)~t161) == 0) {  // warm 1
@@ -336,18 +336,18 @@ u32 InitB97230(ObjB97230* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
                                             } else {
                                                 v4f t165 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t157, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t154, vdupq_n_f32(0), 0), 1);  // warm 1
                                                 f64 t166 = __builtin_bit_cast(f64, (u64)t161);  // warm 1
-                                                v4f t167 = vcombine_f32(vget_low_f32(vmulq_f32(t165, t165)), vdup_n_f32(0));  // warm 1
+                                                v4f t167 = vcombine_f32(vmul_f32(vget_low_f32(t165), vget_low_f32(t165)), vdup_n_f32(0));  // warm 1
                                                 v4f t168 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t166, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t165), 1));  // warm 1
-                                                v4f t169 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t166, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t166, vdupq_n_f64(0), 0)))), vdup_n_f32(0));  // warm 1
+                                                v4f t169 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t166, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t166, vdupq_n_f64(0), 0)))), vdup_n_f32(0));  // warm 1
                                                 v4f t170 = vcombine_f32(vget_low_f32(vaddq_f32(t169, t167)), vdup_n_f32(0));  // warm 1
                                                 v4f t171 = vcombine_f32(vpadd_f32(vget_low_f32(t170), vget_low_f32(t170)), vdup_n_f32(0));  // warm 1
-                                                v4f t172 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t171)), vdup_n_f32(0));  // warm 1
-                                                v4f t173 = vcombine_f32(vget_low_f32(vmulq_f32(t172, t172)), vdup_n_f32(0));  // warm 1
-                                                v4f t174 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t171, t173)), vdup_n_f32(0));  // warm 1
-                                                v4f t175 = vcombine_f32(vget_low_f32(vmulq_f32(t172, t174)), vdup_n_f32(0));  // warm 1
-                                                v4f t176 = vcombine_f32(vget_low_f32(vmulq_f32(t175, t175)), vdup_n_f32(0));  // warm 1
-                                                v4f t177 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t171, t176)), vdup_n_f32(0));  // warm 1
-                                                v4f t178 = vcombine_f32(vget_low_f32(vmulq_f32(t175, t177)), vdup_n_f32(0));  // warm 1
+                                                v4f t172 = vcombine_f32(vrsqrte_f32(vget_low_f32(t171)), vdup_n_f32(0));  // warm 1
+                                                v4f t173 = vcombine_f32(vmul_f32(vget_low_f32(t172), vget_low_f32(t172)), vdup_n_f32(0));  // warm 1
+                                                v4f t174 = vcombine_f32(vrsqrts_f32(vget_low_f32(t171), vget_low_f32(t173)), vdup_n_f32(0));  // warm 1
+                                                v4f t175 = vcombine_f32(vmul_f32(vget_low_f32(t172), vget_low_f32(t174)), vdup_n_f32(0));  // warm 1
+                                                v4f t176 = vcombine_f32(vmul_f32(vget_low_f32(t175), vget_low_f32(t175)), vdup_n_f32(0));  // warm 1
+                                                v4f t177 = vcombine_f32(vrsqrts_f32(vget_low_f32(t171), vget_low_f32(t176)), vdup_n_f32(0));  // warm 1
+                                                v4f t178 = vcombine_f32(vmul_f32(vget_low_f32(t175), vget_low_f32(t177)), vdup_n_f32(0));  // warm 1
                                                 v4f t179 = vmulxq_laneq_f32(t168, t178, 0);  // warm 1
                                                 f32 t180 = vgetq_lane_f32(t179, 2);  // warm 1
                                                 f32 t181 = vgetq_lane_f32(t179, 1);  // warm 1
@@ -419,53 +419,53 @@ u32 InitB97230(ObjB97230* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
                             if (!((!(t202 < 0.0f)) ? t202 > t196 : 1)) {
                                 f32 t203 = -(t112 * t200);
                                 f32 t204 = __builtin_elementwise_fma(t197, t113, t203);
-                                f32 t205 = -(t113 * t198);
-                                f32 t206 = __builtin_elementwise_fma(t200, vgetq_lane_f32(t111, 0), t205);
-                                f32 t207 = -(vgetq_lane_f32(t111, 0) * t197);
-                                f32 t208 = __builtin_elementwise_fma(t198, t112, t207);
-                                f32 t209 = v60 * t206;
-                                f32 t210 = __builtin_elementwise_fma(t204, v59, t209);
-                                f32 t211 = __builtin_elementwise_fma(t208, v61, t210);
+                                [[gnu::nodebug]] f32 t205 = -(t113 * t198);
+                                [[gnu::nodebug]] f32 t206 = __builtin_elementwise_fma(t200, vgetq_lane_f32(t111, 0), t205);
+                                [[gnu::nodebug]] f32 t207 = -(vgetq_lane_f32(t111, 0) * t197);
+                                [[gnu::nodebug]] f32 t208 = __builtin_elementwise_fma(t198, t112, t207);
+                                [[gnu::nodebug]] f32 t209 = v60 * t206;
+                                [[gnu::nodebug]] f32 t210 = __builtin_elementwise_fma(t204, v59, t209);
+                                [[gnu::nodebug]] f32 t211 = __builtin_elementwise_fma(t208, v61, t210);
                                 f32 t212 = t202 + t211;
                                 if (!((!(t211 < 0.0f)) ? t212 > t196 : 1)) {
                                     f32 t213 = 1.0f / t196;
-                                    f32 t214 = t117 * t206;
-                                    f32 t215 = __builtin_elementwise_fma(t204, vgetq_lane_f32(t115, 0), t214);
-                                    f32 t216 = __builtin_elementwise_fma(t208, t119, t215);
+                                    [[gnu::nodebug]] f32 t214 = t117 * t206;
+                                    [[gnu::nodebug]] f32 t215 = __builtin_elementwise_fma(t204, vgetq_lane_f32(t115, 0), t214);
+                                    [[gnu::nodebug]] f32 t216 = __builtin_elementwise_fma(t208, t119, t215);
                                     f32 v65 = At<f32>(a2, 0x30);
-                                    f32 t217 = t213 * t216;
+                                    [[gnu::nodebug]] f32 t217 = t213 * t216;
                                     if (!((!(t217 < 0.0f)) ? t217 > v65 : 1)) {
                                         u64 v66 = At<u64>(loc0, 0x38);
-                                        f32 t218 = t113 * t118;
+                                        [[gnu::nodebug]] f32 t218 = t113 * t118;
                                         At<f32>((void*)v66, 0x0) = t217;
-                                        f32 t219 = __builtin_elementwise_fma(t112, t119, t218);
+                                        [[gnu::nodebug]] f32 t219 = __builtin_elementwise_fma(t112, t119, t218);
                                         u32 t220 = __builtin_bit_cast(u32, t219);
-                                        v4f m61;
-                                        f32 m55;
-                                        f32 m53;
+                                        [[gnu::nodebug]] v4f m61;
+                                        [[gnu::nodebug]] f32 m55;
+                                        [[gnu::nodebug]] f32 m53;
                                         if ((u32)(0x7F800000u & (u32)~t220) == 0) {
                                             goto tail4;  // warm 1
                                         }
                                         {
-                                            f32 t221 = vgetq_lane_f32(t111, 0) * t120;
-                                            f32 t222 = __builtin_elementwise_fma(t113, vgetq_lane_f32(t115, 0), t221);
+                                            [[gnu::nodebug]] f32 t221 = vgetq_lane_f32(t111, 0) * t120;
+                                            [[gnu::nodebug]] f32 t222 = __builtin_elementwise_fma(t113, vgetq_lane_f32(t115, 0), t221);
                                             u32 t223 = __builtin_bit_cast(u32, t222);
                                             if ((u32)(0x7F800000u & (u32)~t223) == 0) {
                                                 goto tail4;  // warm 1
                                             }
-                                            f32 t224 = t112 * t116;
-                                            f32 t225 = __builtin_elementwise_fma(vgetq_lane_f32(t111, 0), t117, t224);
+                                            [[gnu::nodebug]] f32 t224 = t112 * t116;
+                                            [[gnu::nodebug]] f32 t225 = __builtin_elementwise_fma(vgetq_lane_f32(t111, 0), t117, t224);
                                             u32 t226 = __builtin_bit_cast(u32, t225);
                                             if ((u32)(0x7F800000u & (u32)~t226) == 0) {
                                                 goto tail4;  // warm 1
                                             }
-                                            f32 t227 = t222 * t222;
-                                            f32 t228 = __builtin_elementwise_fma(t219, t219, t227);
+                                            [[gnu::nodebug]] f32 t227 = t222 * t222;
+                                            [[gnu::nodebug]] f32 t228 = __builtin_elementwise_fma(t219, t219, t227);
                                             f32 v67 = At<f32>(G_71013BE960, 0);
-                                            f32 t229 = __builtin_elementwise_fma(t225, t225, t228);
-                                            v4f m48;
-                                            f32 m44;
-                                            f32 m42;
+                                            [[gnu::nodebug]] f32 t229 = __builtin_elementwise_fma(t225, t225, t228);
+                                            [[gnu::nodebug]] v4f m48;
+                                            [[gnu::nodebug]] f32 m44;
+                                            [[gnu::nodebug]] f32 m42;
                                             if (!(t229 >= v67)) {
                                                 m48 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
                                                 m44 = 0.0f;
@@ -473,19 +473,19 @@ u32 InitB97230(ObjB97230* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
                                             } else {
                                                 v4f t230 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t222, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t219, vdupq_n_f32(0), 0), 1);
                                                 f64 t231 = __builtin_bit_cast(f64, (u64)t226);
-                                                v4f t232 = vcombine_f32(vget_low_f32(vmulq_f32(t230, t230)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t232 = vcombine_f32(vmul_f32(vget_low_f32(t230), vget_low_f32(t230)), vdup_n_f32(0));
                                                 v4f t233 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t231, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(t230), 1));
-                                                v4f t234 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t231, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(t231, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t234 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t231, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t231, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                                                 v4f t235 = vcombine_f32(vget_low_f32(vaddq_f32(t234, t232)), vdup_n_f32(0));
                                                 v4f t236 = vcombine_f32(vpadd_f32(vget_low_f32(t235), vget_low_f32(t235)), vdup_n_f32(0));
-                                                v4f t237 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t236)), vdup_n_f32(0));
-                                                v4f t238 = vcombine_f32(vget_low_f32(vmulq_f32(t237, t237)), vdup_n_f32(0));
-                                                v4f t239 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t236, t238)), vdup_n_f32(0));
-                                                v4f t240 = vcombine_f32(vget_low_f32(vmulq_f32(t237, t239)), vdup_n_f32(0));
-                                                v4f t241 = vcombine_f32(vget_low_f32(vmulq_f32(t240, t240)), vdup_n_f32(0));
-                                                v4f t242 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t236, t241)), vdup_n_f32(0));
-                                                v4f t243 = vcombine_f32(vget_low_f32(vmulq_f32(t240, t242)), vdup_n_f32(0));
-                                                v4f t244 = vmulxq_laneq_f32(t233, t243, 0);
+                                                v4f t237 = vcombine_f32(vrsqrte_f32(vget_low_f32(t236)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t238 = vcombine_f32(vmul_f32(vget_low_f32(t237), vget_low_f32(t237)), vdup_n_f32(0));
+                                                v4f t239 = vcombine_f32(vrsqrts_f32(vget_low_f32(t236), vget_low_f32(t238)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t240 = vcombine_f32(vmul_f32(vget_low_f32(t237), vget_low_f32(t239)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t241 = vcombine_f32(vmul_f32(vget_low_f32(t240), vget_low_f32(t240)), vdup_n_f32(0));
+                                                v4f t242 = vcombine_f32(vrsqrts_f32(vget_low_f32(t236), vget_low_f32(t241)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t243 = vcombine_f32(vmul_f32(vget_low_f32(t240), vget_low_f32(t242)), vdup_n_f32(0));
+                                                [[gnu::nodebug]] v4f t244 = vmulxq_laneq_f32(t233, t243, 0);
                                                 f32 t245 = vgetq_lane_f32(t244, 2);
                                                 f32 t246 = vgetq_lane_f32(t244, 1);
                                                 m48 = t244;
@@ -570,7 +570,7 @@ u32 InitB97230(ObjB97230* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
                 m211 = v80;
                 break;
             } else {
-                f32 m205;
+                [[gnu::nodebug]] f32 m205;
                 f32 m206;
                 u32 m207;
                 if (!(l2 < l1)) {

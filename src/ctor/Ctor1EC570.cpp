@@ -39,7 +39,7 @@ Floats4f Fn_71001EC570(Obj1EC570* self, u8* a1, u8* a2, u8* a3) {
         f32 v2 = At<f32>(a1, 0x0);
         v4f t2 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v0, vdupq_n_f32(0), 0), 0), t1, 0);
         v4f t3 = vcombine_f32(vrecpe_f32(vget_low_f32(t2)), vdup_n_f32(0));
-        f32 t4 = v2 * vgetq_lane_f32(t3, 0);
+        [[gnu::nodebug]] f32 t4 = v2 * vgetq_lane_f32(t3, 0);
         f32 v3 = At<f32>(a3, 0x0);
         f32 t5 = v3 * t4;
         f32 t6 = __builtin_fabsf(t5);
@@ -67,7 +67,7 @@ Floats4f Fn_71001EC570(Obj1EC570* self, u8* a1, u8* a2, u8* a3) {
         f32 v6 = At<f32>((void*)m7, 0x8);
         v4f t11 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v5, vdupq_n_f32(0), 0), 0), t1, 0);
         v4f t12 = vcombine_f32(vrecpe_f32(vget_low_f32(t11)), vdup_n_f32(0));
-        f32 t13 = v6 * vgetq_lane_f32(t12, 0);
+        [[gnu::nodebug]] f32 t13 = v6 * vgetq_lane_f32(t12, 0);
         f32 v7 = At<f32>((void*)m8, 0x8);
         f32 t14 = v7 * t13;
         At<f32>((void*)m8, 0x8) = t14;

@@ -208,12 +208,12 @@ u64 InitB8F160(ObjB8F160* self, u8* a1, u64 a2, f64 f0) {
                         f32 t30 = __builtin_elementwise_fma(t23, v29, t29);
                         f32 t31 = v36 * t24;
                         f32 t32 = __builtin_elementwise_fma(t26, v29, t31);
-                        f32 t33 = __builtin_elementwise_fma(-(t23), v36, t28);
-                        f32 t34 = __builtin_elementwise_fma(-(t26), v30, t30);
-                        f32 t35 = __builtin_elementwise_fma(-(t25), v35, t32);
+                        [[gnu::nodebug]] f32 t33 = __builtin_elementwise_fma(-(t23), v36, t28);
+                        [[gnu::nodebug]] f32 t34 = __builtin_elementwise_fma(-(t26), v30, t30);
+                        [[gnu::nodebug]] f32 t35 = __builtin_elementwise_fma(-(t25), v35, t32);
                         f32 t36 = __builtin_elementwise_fma(v35, t26, t33);
                         f32 t37 = __builtin_elementwise_fma(v36, t25, t34);
-                        f32 t38 = __builtin_elementwise_fma(v30, t23, t35);
+                        [[gnu::nodebug]] f32 t38 = __builtin_elementwise_fma(v30, t23, t35);
                         f32 v37 = At<f32>((void*)t5, 0x0);
                         f32 v38 = At<f32>((void*)t5, 0x4);
                         f32 t39 = v37 + t36;

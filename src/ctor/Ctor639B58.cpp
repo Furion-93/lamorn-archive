@@ -39,23 +39,13 @@ void Fn_7100639B58(Obj639B58* self, u64 a1) {
         if ((u32)v2 != 0) {
             u64 t2 = (u64)(v2 + (v2 << 5));
             u64 t3 = (u64)(t2 << 3);
-            u64 l1 = v1;
+            u8 (*l1)[0x108] = (u8 (*)[0x108])(v1);
             u64 l2 = m2;
-            u64 l3 = t3;
-            for (;;) {
-                Fn_SmallArrayPair90BB78_C1ERS_(l2, l1);
-                u64 t4 = (u64)(l3 - 0x108ull);
-                if (l3 != 0x108ull) {
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x108;
-                    u64 nl2 = (u64)(u64)(u8*)l2 + 0x108;
-                    u64 nl3 = t4;
-                    l1 = nl1;
-                    l2 = nl2;
-                    l3 = nl3;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e1)[0x108] = (u8 (*)[0x108])((u8*)l1 + (t3));
+            for (; l1 != e1; ++l1) {
+                Fn_SmallArrayPair90BB78_C1ERS_(l2, ((u64)l1));
+                u64 nl2 = (u64)(u64)(u8*)l2 + 0x108;
+                l2 = nl2;
             }
             u64 v3 = self->mUnk08;
             u64 v4 = (u64)(s32)self->mUnk00;
@@ -65,20 +55,10 @@ void Fn_7100639B58(Obj639B58* self, u64 a1) {
             } else {
                 u64 t5 = (u64)(v4 + (v4 << 5));
                 u64 t6 = (u64)(t5 << 3);
-                u64 l5 = v3;
-                u64 l6 = t6;
-                for (;;) {
-                    Fn_7100881670(l5);
-                    u64 t7 = (u64)(l6 - 0x108ull);
-                    if (l6 != 0x108ull) {
-                        u64 nl5 = (u64)(u64)(u8*)l5 + 0x108;
-                        u64 nl6 = t7;
-                        l5 = nl5;
-                        l6 = nl6;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l5)[0x108] = (u8 (*)[0x108])(v3);
+                u8 (*e5)[0x108] = (u8 (*)[0x108])((u8*)l5 + (t6));
+                for (; l5 != e5; ++l5) {
+                    Fn_7100881670(((u64)l5));
                 }
                 u64 v5 = self->mUnk08;
                 m11 = v5;

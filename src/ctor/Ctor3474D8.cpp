@@ -63,7 +63,7 @@ Floats3f Fn_71003474D8(Obj3474D8* self, u64 a1, u64 a2, f32 f0) {  // hot 100000
     f32 v4 = At<f32>((void*)t6, 0x0);
     f32 t7 = (t5 >= 0.0f) ? t4 : 1.0f;
     f32 t8 = 1.0f - t7;
-    f32 t9 = v4 * t8;
+    [[gnu::nodebug]] f32 t9 = v4 * t8;
     f32 t10 = __builtin_elementwise_fma(t7, m5, t9);
     return {t10, t8, v4};
 }

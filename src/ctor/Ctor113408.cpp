@@ -398,21 +398,23 @@ Ret113408 Fn_7100113408(Obj113408* self, u64 a1, f32 f0, f32 f1, f32 f2) {
                 v4f t23 = vcombine_f32(vget_low_f32(vmulq_f32(t21, t22)), vdup_n_f32(0));
                 f32 t24 = r4.f1 * r5.f1;
                 f32 t25 = __builtin_elementwise_fma(r4.f0, r5.f0, t24);
-                f32 t26 = __builtin_elementwise_fma(r4.f2, r5.f2, t25);
+                [[gnu::nodebug]] f32 t26 = __builtin_elementwise_fma(r4.f2, r5.f2, t25);
                 v4f t27 = vcombine_f32(vget_low_f32(vrecpsq_f32(t23, t20)), vdup_n_f32(0));
                 f32 t28 = __builtin_elementwise_fma(r4.f3, r5.f3, t26);
                 v4f t29 = vcombine_f32(vget_low_f32(vmulq_f32(t23, t27)), vdup_n_f32(0));
                 f32 t30 = -(r5.f2);
-                f32 t31 = -(r5.f1);
                 f32 t32 = t19 * vgetq_lane_f32(t29, 0);
-                f32 t33 = (!(t28 < 0.0f)) ? r5.f1 : t31;
+                f32 t33 = r5.f1;
+                if (!((!(t28 < 0.0f))))  // warm 100
+                    t33 = (f32)(-(r5.f1));  // warm 100
                 f32 t34 = (!(t28 < 0.0f)) ? r5.f0 : t18;
                 f32 t35 = (!(t28 < 0.0f)) ? r5.f2 : t30;
-                f32 t36 = -(r5.f3);
                 f32 t37 = t34 - r4.f0;
                 f32 t38 = t33 - r4.f1;
                 f32 t39 = t35 - r4.f2;
-                f32 t40 = (!(t28 < 0.0f)) ? r5.f3 : t36;
+                f32 t40 = r5.f3;
+                if (!((!(t28 < 0.0f))))  // warm 100
+                    t40 = (f32)(-(r5.f3));  // warm 100
                 f32 t41 = t40 - r4.f3;
                 f32 t42 = __builtin_elementwise_fma(t32, t37, r4.f0);
                 f32 t43 = __builtin_elementwise_fma(t32, t38, r4.f1);

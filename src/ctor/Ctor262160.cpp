@@ -142,11 +142,19 @@ u32 Init262160(Obj262160* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             f32 t54 = __builtin_elementwise_fma(t48, vgetq_lane_f32(t41, 0), t53);
             f32 t55 = -(vgetq_lane_f32(t41, 0));
             f32 t56 = __builtin_elementwise_fma(t52, t49, t54);
-            f32 t57 = (!(t51 > t50)) ? t50 : t51;
-            f32 t58 = (!(t51 > t50)) ? v18 : v19;
-            f32 t59 = (!(t51 > t50)) ? v20 : v7;
+            f32 t57 = t50;
+            if (!((!(t51 > t50))))  // cold
+                t57 = t51;  // cold
+            f32 t58 = v18;
+            if (!((!(t51 > t50))))  // cold
+                t58 = v19;  // cold
+            f32 t59 = v20;
+            if (!((!(t51 > t50))))  // cold
+                t59 = v7;  // cold
             f32 v25 = At<f32>(a1, 0xC);
-            f32 t60 = (!(t51 > t50)) ? v2 : v17;
+            f32 t60 = v2;
+            if (!((!(t51 > t50))))  // cold
+                t60 = v17;  // cold
             f32 t61 = -(t43);
             f32 t62 = (t56 > t57) ? v8 : t60;
             f32 t63 = -(t49);
@@ -251,7 +259,7 @@ u32 Init262160(Obj262160* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                     f32 v39 = At<f32>(frame, 0x20);
                     f32 t80 = __builtin_elementwise_fma(v37, v37, t79);
                     f32 v40 = At<f32>(frame, 0xC0);
-                    f32 t81 = __builtin_elementwise_fma(v40, v40, t80);
+                    [[gnu::nodebug]] f32 t81 = __builtin_elementwise_fma(v40, v40, t80);
                     if (t81 <= v39) {
                         f32 v41 = At<f32>(frame, 0x0);
                         At<f32>(a4, 0x0) = v41;
@@ -317,10 +325,18 @@ u32 Init262160(Obj262160* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                         f32 t122 = t111 * t110;
                         f32 t123 = __builtin_elementwise_fma(t109, vgetq_lane_f32(t103, 0), t122);
                         f32 t124 = __builtin_elementwise_fma(t119, t113, t123);
-                        f32 t125 = (!(t121 > t120)) ? t120 : t121;
-                        f32 t126 = (!(t121 > t120)) ? v42 : v47;
-                        f32 t127 = (!(t121 > t120)) ? v43 : v44;
-                        f32 t128 = (!(t121 > t120)) ? v46 : v45;
+                        f32 t125 = t120;
+                        if (!((!(t121 > t120))))  // cold
+                            t125 = t121;  // cold
+                        f32 t126 = v42;
+                        if (!((!(t121 > t120))))  // cold
+                            t126 = v47;  // cold
+                        f32 t127 = v43;
+                        if (!((!(t121 > t120))))  // cold
+                            t127 = v44;  // cold
+                        f32 t128 = v46;
+                        if (!((!(t121 > t120))))  // cold
+                            t128 = v45;  // cold
                         f32 t129 = -(vgetq_lane_f32(t103, 0));
                         f32 t130 = -(t111);
                         f32 t131 = (t124 > t125) ? v53 : t126;

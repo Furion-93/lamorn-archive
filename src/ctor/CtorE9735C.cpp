@@ -44,7 +44,8 @@ void Fn_7100E9735C(ObjE9735C* self, u64 a1, u8* a2, u64 a3) {
         self->mUnk20 = (u8)v2;
         u64 v3 = self->mUnk10;
         u32 v4 = (u32)At<u8>((void*)v3, 0x40);
-        u64 t1 = (u64)((v4 == 0x0u) ? (u64)(u64)((u8*)r1 + 0x4) : (u64)(u64)((u8*)r1 + 0x70));
+        u64 rt0 = r1 + 0x4;
+        u64 t1 = (u64)((v4 == 0x0u) ? rt0 : (u64)(u64)((u8*)r1 + 0x70));
         f32 v5 = At<f32>((void*)t1, 0x0);
         self->mUnk1C = v5;
         f32 v6 = At<f32>(a2, 0x4C);

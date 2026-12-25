@@ -51,8 +51,9 @@ u32 Fn_7100495500(Obj495500* self, u8* a1, u8* a2, u64 a3) {
         m4 = (u64)(u64)self;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)__builtin_bswap32(m7);
-    u32 t2 = (u32)((v6 != 0x0u) ? m7 : t1);
+    u32 t2 = (u32)(m7);
+    if (!((v6 != 0x0u)))  // cold
+        t2 = (u32)((u32)((u32)__builtin_bswap32(m7)));  // cold
     if (!(t2 == (u32)m6)) {
         u64 v7 = At<u64>(a2, 0x0);
         u64 v8 = self->mUnk18;

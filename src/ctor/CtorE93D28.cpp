@@ -225,7 +225,7 @@ Floats3f Fn_7100E93D28(ObjE93D28* self, u8* a1, u8* a2, u8* a3, u32 a4) {
             }
             tail7:;
             {
-                f32 t9 = r13.f1 * r14.f1;
+                [[gnu::nodebug]] f32 t9 = r13.f1 * r14.f1;
                 f32 t10 = __builtin_elementwise_fma(r13.f0, r14.f0, t9);
                 f32 t11 = __builtin_elementwise_fma(r13.f2, r14.f2, t10);
                 f32 r15 = Fn_71006D9AA0(t11, r14.f1);

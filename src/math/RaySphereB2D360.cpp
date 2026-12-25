@@ -32,7 +32,7 @@ bool RaySphereB2D360(const Vec3B2D360& start, const Vec3B2D360& dir, const Vec3B
     dz = center.z - pz;
     f32 dist2 = dx * dx + dy * dy + dz * dz;
     f32 t = dx * dir.x + dy * dir.y + dz * dir.z;
-    f32 tt = t * t;
+    [[gnu::nodebug]] f32 tt = t * t;
     f32 disc = dist2 - tt;
     if (disc < r2) {
         f32 h = FastSqrt(r2 - disc);

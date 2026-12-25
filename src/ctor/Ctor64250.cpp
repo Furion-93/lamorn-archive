@@ -696,17 +696,7 @@ u64 Init64250(Obj64250* self, u8* a1, f32 f0) {
           Fn_memcpy((frame + 0xC), v93, 0x30);
           At<u64>(frame, 0x40) = 0x0;
           At<void*>(frame, 0x48) = G_7101825338;
-          for (;;) {
-           u32 t52 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-           u32 t53 = (u32)(t52 + 0x1u);
-           u32 t54 = t52;
-           u32 t55 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t54, t53, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-           if (t55 != 0) {
-            continue;
-           } else {
-            break;
-           }
-          }
+          __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
           u64 v94 = self->mUnk10;
           u64 v95 = (u64)(s32)At<u32>((void*)v94, 0x30);
           if (!((u32)v95 == 0)) {

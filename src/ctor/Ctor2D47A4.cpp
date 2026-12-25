@@ -46,10 +46,11 @@ u64 Get2D47A4(Obj2D47A4* self, u64 a1, u8* a2, u64 a3) {
         for (;;) {
             u64 t2 = (u64)(l0 >> 1);
             u64 t3 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l0 >> 1));
-            u64 t4 = (u64)(l0 + t3);
             u64 t5 = (u64)(l1 + (t2 << 2));
             u32 v3 = At<u32>((void*)t5, 0x0);
-            u64 t6 = (u64)((v3 < (u32)a1) ? t4 : t2);
+            u64 t6 = (u64)(t2);
+            if ((v3 < (u32)a1))  // warm 100
+                t6 = (u64)((u64)((u64)(l0 + t3)));  // warm 100
             u64 t7 = (u64)((v3 < (u32)a1) ? (u64)((u64)t5 + 0x4) : l1);
             if ((s64)t6 > (s64)0x0ull) {
                 u64 nl0 = t6;

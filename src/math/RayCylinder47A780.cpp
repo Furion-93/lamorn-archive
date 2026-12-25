@@ -76,7 +76,8 @@ s32 RayCylinder47A780(const Ray47A780* ray, const Cylinder47A780* cyl, f32* t) {
     const f32* dir = ray->dir;
     const f32* p = ray->origin;
     f32 h = cyl->halfHeight;
-    f32 ah[3] = {axis[0] * h, axis[1] * h, axis[2] * h};
+    f32 prod1 = axis[1] * h;
+    f32 ah[3] = {axis[0] * h, prod1, axis[2] * h};
     f32 bottom[3] = {cyl->center[0] - ah[0], cyl->center[1] - ah[1], cyl->center[2] - ah[2]};
     f32 top[3] = {ah[0] + cyl->center[0], ah[1] + cyl->center[1], ah[2] + cyl->center[2]};
     f32 along = Dot47A780(axis, dir);

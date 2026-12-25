@@ -587,7 +587,7 @@ Floats4f Fn_7100D121DC(ObjD121DC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, 
     f32 t145 = m168 - v77;
     f32 v78 = At<f32>((void*)m160, 0x220);
     f32 t146 = m171 - v78;
-    f32 t147 = t145 * t145;
+    [[gnu::nodebug]] f32 t147 = t145 * t145;
     f32 t148 = __builtin_elementwise_fma(t144, t144, t147);
     f32 t149 = __builtin_elementwise_fma(t146, t146, t148);
     f32 v79 = At<f32>(G_71013BEBF0, 0);

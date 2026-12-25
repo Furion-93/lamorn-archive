@@ -70,7 +70,7 @@ u32 Fn_71003775A8(Obj3775A8* self, u64 a1, f32 f0) {
                             f32 t4 = v8 - v12;
                             f32 t5 = v9 - v13;
                             f32 t6 = v10 - v14;
-                            f32 t7 = t5 * t5;
+                            [[gnu::nodebug]] f32 t7 = t5 * t5;
                             f32 t8 = __builtin_elementwise_fma(t4, t4, t7);
                             f32 t9 = f0 * f0;
                             f32 t10 = __builtin_elementwise_fma(t6, t6, t8);

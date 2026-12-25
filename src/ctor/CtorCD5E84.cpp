@@ -103,7 +103,7 @@ f32 InitCD5E84(ObjCD5E84* self, u8* a1, u8* a2, f32 f0) {
         f32 t40 = (t38 >= 0.0f) ? 1.0f : t39;
         f32 t41 = t35 * t40;
         f32 v9 = G_71013BE8EC;
-        f32 t42 = t41 * v9;
+        [[gnu::nodebug]] f32 t42 = t41 * v9;
         f32 v10 = G_71013BEF24;
         f32 t43 = t42 * v10;
         m16 = t43;

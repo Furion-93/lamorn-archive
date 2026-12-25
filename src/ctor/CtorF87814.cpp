@@ -152,7 +152,7 @@ u32 Fn_7100F87814(ObjF87814* self, u8* a1) {
                 f32 t20 = v30 - v31;
                 f32 v33 = At<f32>((void*)v28, 0x44);
                 f32 t21 = v33 - v32;
-                f32 t22 = t21 * t21;
+                [[gnu::nodebug]] f32 t22 = t21 * t21;
                 f32 t23 = __builtin_elementwise_fma(t20, t20, t22);
                 m6 = t23;
                 goto tail5;

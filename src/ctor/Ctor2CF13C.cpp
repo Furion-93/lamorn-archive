@@ -168,7 +168,7 @@ Floats4f Fn_71002CF13C(Obj2CF13C* self) {
                 v4f t54 = vcombine_f32(vget_low_f32(vmulq_f32(t53, t53)), vdup_n_f32(0));
                 v4f t55 = vcombine_f32(vget_low_f32(vrsqrtsq_f32(t49, t54)), vdup_n_f32(0));
                 v4f t56 = vcombine_f32(vget_low_f32(vmulq_f32(t53, t55)), vdup_n_f32(0));
-                f32 t57 = t46 * vgetq_lane_f32(t56, 0);
+                [[gnu::nodebug]] f32 t57 = t46 * vgetq_lane_f32(t56, 0);
                 f32 t58 = t57 * 0.5f;
                 m35 = t58;
             }

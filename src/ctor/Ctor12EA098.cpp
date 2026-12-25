@@ -182,30 +182,10 @@ void Init12EA098(Obj12EA098* self, u64 a1, u8* a2, u8* a3) {
                             At<u64>(frame, 0x580) = 0x3F800000;
                             At<u64>(frame, 0x588) = 0x100000000;
                             At<u64>(frame, 0x590) = 0xFFFFFFFFFFFFFFFF;
-                            for (;;) {
-                                u32 t4 = __atomic_load_n((u32*)((u8*)v9 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t5 = (u32)(t4 + 0x1u);
-                                u32 t6 = t4;
-                                u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v9 + 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t7 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             At<u64>(frame, 0x5E8) = 0x0;
                             At<u64>(frame, 0x5F0) = v9;
-                            for (;;) {
-                                u32 t8 = __atomic_load_n((u32*)((u8*)v9 + 0x8), __ATOMIC_ACQUIRE);
-                                u32 t9 = (u32)(t8 + 0x1u);
-                                u32 t10 = t8;
-                                u32 t11 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v9 + 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                if (t11 != 0) {
-                                    continue;
-                                } else {
-                                    break;
-                                }
-                            }
+                            __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                             f32 v43 = At<f32>(frame, 0x574);
                             At<u8>(frame, 0x5F8) = 0x1;
                             u64 v44 = At<u64>(frame, 0x8);

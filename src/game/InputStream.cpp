@@ -42,7 +42,6 @@ u32 CInputStream::ReadLong() {  // hot 10000
     return value;
 }
 
-// m: the csel tests eq with swapped operands
 // 0x71008F616C
 u64 CInputStream::ReadLongLong() {  // hot 100000
     u64 value = 0;
@@ -53,7 +52,9 @@ u64 CInputStream::ReadLongLong() {  // hot 100000
     } else {
         Read(&value, 8, false);  // cold
     }
-    return mNativeOrder != 0 ? value : __builtin_bswap64(value);
+    if (mNativeOrder == 0)
+        value = __builtin_bswap64(value);
+    return value;
 }
 
 // 0x7100241444
@@ -80,7 +81,6 @@ bool CMemoryInStream::SkipUnbuffered(u64 count) {
     return mTotalRead + count <= mCapacity;
 }
 
-// m: the csel tests eq with swapped operands (as ReadLongLong)
 // 0x71009548E8
 f32 CInputStream::ReadFloat() {  // hot 100000
     u32 value = 0;
@@ -91,5 +91,9 @@ f32 CInputStream::ReadFloat() {  // hot 100000
     } else {
         Read(&value, 4, false);  // cold
     }
-    return __builtin_bit_cast(f32, mNativeOrder != 0 ? value : __builtin_bswap32(value));
+    u32 v = value;
+    s32 order = mNativeOrder;
+    if (order == 0)
+        v = v >> 24 | (v >> 8 & 0xFF00) | (v << 8 & 0xFF0000) | v << 24;  // cold
+    return __builtin_bit_cast(f32, v);
 }

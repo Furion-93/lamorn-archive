@@ -81,22 +81,12 @@ u64 Fn_71008E39F4(Obj8E39F4* self, u64 a1) {
                 u64 t3 = (u64)(v7 << 6);
                 u64 t4 = (u64)(t3 - (v7 << 3));
                 u64 l3 = m3;
-                u64 l4 = v6;
-                u64 l5 = t4;
-                for (;;) {
-                    u64 r2 = Fn_DestroySoundBufferPairs(l4);
-                    u64 t5 = (u64)(l5 - 0x38ull);
-                    if (l5 != 0x38ull) {
-                        u64 nl3 = r2;
-                        u64 nl4 = (u64)(u64)(u8*)l4 + 0x38;
-                        u64 nl5 = t5;
-                        l3 = nl3;
-                        l4 = nl4;
-                        l5 = nl5;
-                        continue;
-                    } else {
-                        break;
-                    }
+                u8 (*l4)[0x38] = (u8 (*)[0x38])(v6);
+                u8 (*e4)[0x38] = (u8 (*)[0x38])((u8*)l4 + (t4));
+                for (; l4 != e4; ++l4) {
+                    u64 r2 = Fn_DestroySoundBufferPairs(((u64)l4));
+                    u64 nl3 = r2;
+                    l3 = nl3;
                 }
                 u64 v8 = self->mUnk08;
                 m11 = v8;

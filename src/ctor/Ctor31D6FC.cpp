@@ -641,8 +641,8 @@ void Init31D6FC(Obj31D6FC* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, f32 f0)
         v4f t78 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
         u64 v78 = At<u64>((void*)v77, 0x18);
         u64 v79 = At<u64>((void*)v77, 0x38);
-        v4f t79 = vcombine_f32(vget_low_f32(vrecpeq_f32(t78)), vdup_n_f32(0));
-        v4f t80 = vcombine_f32(vget_low_f32(vrecpsq_f32(t79, t78)), vdup_n_f32(0));
+        v4f t79 = vcombine_f32(vrecpe_f32(vget_low_f32(t78)), vdup_n_f32(0));
+        v4f t80 = vcombine_f32(vrecps_f32(vget_low_f32(t79), vget_low_f32(t78)), vdup_n_f32(0));
         u32 v80 = At<u32>((void*)v78, 0xB8);
         u32 v81 = At<u32>((void*)v78, 0xBC);
         u64 t81 = (u64)((u64)v81 & 0x7FFull);
@@ -652,10 +652,10 @@ void Init31D6FC(Obj31D6FC* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, f32 f0)
         At<u64>(loc30, 0x30) = t83;
         At<void*>(loc30, 0x38) = G_71013CB16C;
         At<u64>(loc30, 0x40) = t84;
-        v4f t85 = vcombine_f32(vget_low_f32(vmulq_f32(t79, t80)), vdup_n_f32(0));
+        v4f t85 = vcombine_f32(vmul_f32(vget_low_f32(t79), vget_low_f32(t80)), vdup_n_f32(0));
         f32 v82 = At<f32>((void*)t77, 0x1C);
-        v4f t86 = vcombine_f32(vget_low_f32(vrecpsq_f32(t85, t78)), vdup_n_f32(0));
-        v4f t87 = vcombine_f32(vget_low_f32(vmulq_f32(t85, t86)), vdup_n_f32(0));
+        v4f t86 = vcombine_f32(vrecps_f32(vget_low_f32(t85), vget_low_f32(t78)), vdup_n_f32(0));
+        v4f t87 = vcombine_f32(vmul_f32(vget_low_f32(t85), vget_low_f32(t86)), vdup_n_f32(0));
         f32 v83 = At<f32>((void*)t77, 0xC);
         At<f32>(loc30, 0x50) = vgetq_lane_f32(t87, 0);
         v4f t88 = vcombine_f32(vget_low_f32(vdupq_laneq_f32(t87, 0)), vdup_n_f32(0));
@@ -748,7 +748,7 @@ void Init31D6FC(Obj31D6FC* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, f32 f0)
                     f32 v99 = At<f32>((void*)t97, 0x4);
                     f32 v100 = At<f32>(loc8, 0xC);
                     f32 t98 = v99 / v100;
-                    f32 t99 = t98 * 16.0f;
+                    [[gnu::nodebug]] f32 t99 = t98 * 16.0f;
                     u64 t100 = (u64)&((f32*)(v86))[l3];
                     f32 v101 = At<f32>((void*)t100, 0x0);
                     f32 t101 = v101 * t99;

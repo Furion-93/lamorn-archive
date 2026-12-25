@@ -6,19 +6,55 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <thread>
+#include <utility>
+#include <chrono>
 #include <vector>
 
 #include "port/Message.h"
+#include "port/PcMenu.h"
 namespace port::message {
 static std::vector<std::string> sTold;
-static void Tell(const std::string& text) { sTold.push_back(text); }
+static void Tell(std::string text) {  // without the marks of what matters
+    std::erase_if(text, [](char c) { return c == 1 || c == 2; });
+    sTold.push_back(text);
+}
 static void Tell2(const char* key) { sTold.push_back(InGameLanguage(key)); }
+static std::vector<std::string> sChoice;
+static int sAnswer = kNoAnswer;
+static void Choose2(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts) {
+    sChoice.clear();
+    for (const Row& r : rows) sChoice.push_back(r.name);
+    Choose(title, rows, prompts);
+}
+static int Answer2() { return sAnswer != kNoAnswer ? std::exchange(sAnswer, kNoAnswer) : Answer(); }
 }  // namespace port::message
+namespace port::pcmenu {
+bool HasThem();
+static bool sPress, sOffered;
+static int sClosed;
+static bool TakePress2() { return std::exchange(sPress, false); }
+static void OfferPress2() { sOffered = true; }
+static void CloseMap2() { sClosed++; }
+}  // namespace port::pcmenu
+#define Choose Choose2
+#define Answer Answer2
+#define TakePress TakePress2
+#define OfferPress OfferPress2
+#define CloseMap CloseMap2
 #define ShowText Tell
 #define Show Tell2
+#define HasFoundTexts HasThem
 #include "../launcher/FreeGame.cpp"
+#undef Choose
+#undef Answer
+#undef TakePress
+#undef OfferPress
+#undef CloseMap
 #undef ShowText
 #undef Show
+#undef HasFoundTexts
+#include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Pages.h"
 #include "Check.h"
 
@@ -29,6 +65,7 @@ float sAdded;
 }  // namespace
 
 // the game's functions
+void __real_fn_7101328E8C(u8*, u8*, float) {}
 u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8*, float seconds) { return sUpdates++, (u64)(seconds * 100); }
 void __real__Z11Init1266C0CP10Obj1266C0CPhf(u8*, u8*, float) {}
 static float* ValueOf(u8* inventory, const u8* key) { return &At<float>(At<u8*>(inventory, 0x60) + (key - At<u8*>(inventory, 0x50)) / 20 * 24, 0); }
@@ -46,11 +83,33 @@ void __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8*, u
 u64 __real_Fn_71003F5DC0(u8*, u8*, u64, const u32*) { return sLines++, 0; }
 u8* Fn_71003F60D8(u8*, u64) { return sLine; }
 u32 Fn_7100F3F4C4() { return 0x7FAE7590; }
+u32 _ZNK22CEnumSelectorComponent7GetTypeEv() { return 0x5445F685; }
+bool _ZN22CEnumSelectorComponent8SetIndexEP12StateContextib(u8* self, u8*, int index, bool) { return At<int>(self, 0x58) = index, true; }
 u64 __real_Fn_7100698A74(u8*, u8*, u64, u64, float) { return sSteps++, 7; }
 u64 __real_Fn_7100C45A14(u8*, u8*, u64, u64, float) { return sSteps++, 7; }
 u64 __real_Fn_710069D868(u8*, u8*, u64, u64, float) { return sSteps++, 7; }
 bool __real__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(u8*, u8*, const u8*, const u8*) { return true; }
 float __real__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(u8*, const u8*, const u8*) { return 2; }
+// the switches of the bike's radio
+extern "C" GAME u64 __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8*, u8* message, float) {
+    const u32 id = At<u32>(message, 0x40);
+    if (id == 0x9C2A6BBE || id == 0x48F65003) At<u8>(self, 0x38) = id == 0x9C2A6BBE;
+    return 0;
+}
+static u32 GAME SwitchType(u8*) { return 0x05DD288E; }
+// the game's window for finds: what its message says, and what a relay of a find sets off
+namespace {
+struct { std::string key; int channel = 0, count = 0, relays = 0; } sWindow;
+}  // namespace
+const u8 kNoRef[20] = {1, 2, 3};
+u32 _ZNK15CRelayComponent7GetTypeEv(const u8*) { return 0x8FE0BFC9; }
+u32 _ZNK22CSoundEmitterComponent7GetTypeEv(const u8*) { return 0xFDD83489; }
+void _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { sWindow.relays += state == 0xB4A0C8C1; }
+void Fn_710074DB30(u8*, u8*, const u8* m) { sWindow.key = At<const char*>(m, 8), sWindow.channel = At<int>(m, 0x64), sWindow.count += !std::memcmp(m + 0x50, kNoRef, 20); }
+static bool sScene;
+bool mp4x_scene_runs() { return sScene; }
+void mp4x_memo(u8*) {}
+bool port::pcmenu::HasThem() { return true; }
 // the map of Sol Valley: marks by hexagon
 static u8 sMaps[0x10], sMap[0xF8];
 static std::map<std::string, Mark> sMarks;
@@ -134,6 +193,20 @@ bool Told(const std::string& part) {
     return false;
 }
 std::string Line(const char* key) { return port::message::InGameLanguage(key); }
+// the finds that wait, each in its window; every window is closed after a while
+std::string Windows(u8* w) {
+    std::string all;
+    while (gNewsCount) {
+        const int before = sWindow.count;
+        gShown -= 20000;
+        ShowNews(w);
+        CHECK(sWindow.count == before + 1);
+        all += sWindow.key + ":" + std::to_string(sWindow.channel) + " ";
+        ShowNews(w);
+        CHECK(sWindow.count == before + 1);  // the next one waits
+    }
+    return all;
+}
 
 }  // namespace
 
@@ -143,13 +216,9 @@ int main(int argc, char** argv) {
     const fs::path dir = fs::temp_directory_path() / "mp4port_freegame_test";
     fs::remove_all(dir);
     fs::create_directories(dir / "save" / "slot");
-#ifdef _WIN32
-    _putenv_s("MP4_SETTINGS", (dir / "settings.ini").string().c_str());
-#else
-    setenv("MP4_SETTINGS", (dir / "settings.ini").string().c_str(), 1);
-#endif
     port::Config config;
     config.savePath = (dir / "save").string();
+    config.settingsPath = (dir / "settings.ini").string();
     port::Initialize(config);
 
     // ---- the packages
@@ -182,10 +251,19 @@ int main(int argc, char** argv) {
         auto f = package(kPatch, false);
         CHECK(freegame::Changes("z_198_nxpatch.pak.patch", f).empty() && !freegame::Active());  // off
     }
-    SetPosition(FreeGame, 1), SetPosition(Randomizer, 1);
-    CHECK(!freegame::On());
-    SetPosition(Randomizer, 0);
-    CHECK(freegame::On() && !freegame::Active());
+    // one of the two switches at a time; this run keeps what it started with
+    SetPosition(Randomizer, 1), SetPosition(FreeGame, 1);
+    CHECK(Value(FreeGame) && !Value(Randomizer) && Pending(FreeGame) && !freegame::On());
+    SetPosition(Randomizer, 1);
+    CHECK(!Value(FreeGame) && Value(Randomizer));
+    std::ofstream(dir / "settings.ini") << "Randomizer = 1\nRandoSeed = 7\nFreeGame = 1\n";
+    Load();
+    CHECK(Value(Randomizer) && !Value(FreeGame) && !freegame::On());
+    SetPosition(FreeGame, 1), Flush(), Load();
+    CHECK(freegame::On() && !freegame::Active() && !Pending(FreeGame) && !Value(Randomizer));
+    SetPosition(FreeGame, 0);
+    CHECK(freegame::On() && Pending(FreeGame));
+    SetPosition(FreeGame, 1);
     for (int p : {kPatch, kJungle}) {
         const char* name = p == kPatch ? "z_198_nxpatch.pak.patch" : "zone_furygreen.pak";
         auto bad = package(p, true);
@@ -216,13 +294,13 @@ int main(int argc, char** argv) {
     {
         using namespace port::pcmenu;
         const auto pages = Pages();
-        CHECK(pages.size() == (size_t)kPages && Pages(true).size() + 1 == pages.size() && pages.back().size() == freegame::kTravelRows - 1 + 2);
+        CHECK(pages.size() == (size_t)kPages && Pages(true).size() + 2 == pages.size() && pages[pages.size() - 2].size() == (size_t)kLogRows && pages.back().size() == 1);
         for (const auto& e : pages.back()) {
-            if (e.row == Row::Action) CHECK(e.n >= kTravelRow && e.n < kActions && e.n != kTravelRow + freegame::kTower);
+            if (e.row == Row::Action) CHECK(e.n == kGoalsRow);
             for (int l = 0; l < kLangs; l++) CHECK(Text(e.label.c_str(), (Lang)l));
         }
         for (const auto& page : Pages(true))
-            for (const auto& e : page) CHECK(e.row != Row::Action || e.n < kTravelRow);
+            for (const auto& e : page) CHECK(e.row != Row::Action || e.n < kGoalsRow);
     }
 
     // ---- the running side
@@ -242,22 +320,79 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 20; i++) ShotOfChoice(w, true);
     CHECK(gOffer == -2 && !Has(w, kFire));
     g.Var(kVoltKey) = 1;
+    // the window: seen, put off, back with both sticks, the second row taken
+    {
+    namespace message = port::message;
+    port::pcmenu::Font font;
+    for (char16_t c = 32; c < 127; c++) font.signs[c] = {0, 30, 20, 30, 0, 0, 1, 1, 24};
+    font.width = font.height = 4, font.picture.assign(16, 255);
+    port::pcmenu::UseFont(font);
+    const message::Picture* picture = nullptr;
+    float alpha = 0;
+    const auto shows = [&] {  // faded in, and long enough there to take a press
+        for (int i = 0; i < 40; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        return message::Next(1280, 720, &picture, &alpha) && alpha == 1;
+    };
+    const auto press = [&](bool up, bool down, bool a, bool b) {
+        bool taken, after;  // the way of a controller: Hid.cpp calls the two, some images with the button and some without
+        port::pcmenu::Lean((int)up - (int)down);
+        for (int i = 0; i < 3; i++) CHECK(port::pcmenu::Filter((a ? 1 : 0) | (b ? 2 : 0), &taken) == 0);
+        port::pcmenu::Lean(0);
+        for (int i = 0; i < 3; i++) port::pcmenu::Filter(0, &after);
+        return taken;
+    };
+    sScene = true;
+    for (int i = 0; i < 9; i++) ShotOfChoice(w, false);
+    CHECK(gOffer == -2 && !message::Choosing());  // not over a cutscene
+    sScene = false;
     for (int i = 0; i < 5; i++) ShotOfChoice(w, false);
-    CHECK(gOffer == -1);
-    ShotOfChoice(w, true), ShotOfChoice(w, true);
-    CHECK(gOffer == 1 && Told("Ice Shot"));
+    CHECK(gOffer == 0 && message::Choosing() && !message::ChoiceInput(false, true, false, false));  // the game keeps its input until it is seen
+    CHECK(shows() && picture->width < 1280 && picture->height < 720 && picture->middle);
+    CHECK(press(false, false, true, false) && message::Choosing());  // held since before
+    CHECK(press(false, false, false, true) && !message::Choosing());
     ShotOfChoice(w, false);
-    CHECK(Has(w, kIce) == 0);
-    gChosen -= 9000;
+    CHECK(gOffer == -1 && Has(w, kIce) == 0 && !message::ChoiceInput(false, false, true, false));
+    for (int i = 0; i < 9; i++) ShotOfChoice(w, false);
+    CHECK(gOffer == -1);
+    ShotOfChoice(w, true);
+    CHECK(gOffer == 0 && shows() && press(false, false, false, false));
+    const uint32_t earlier = picture->number;
+    CHECK(press(true, false, false, false) && press(false, true, false, false) && press(false, true, false, false));  // the last, the first, the second
+    CHECK(shows() && picture->number != earlier);
+    CHECK(press(false, false, true, false));
+    g.Item(kShotAmmo, 10);  // an expansion found before
+    g.Var(kHunts) = (1 << kBountyCount) - 1;  // the bounties are no goals here
+    port::message::sTold.clear();
     ShotOfChoice(w, false);
     CHECK(Has(w, kIce) == 1 && Has(w, kFire) == 0 && Has(w, kThunder) == 0 && gOffer == -2);
+    CHECK(Windows(w) == "Port_FoundShot1:16 Port_FoundAmmo:17 " && port::message::sTold.empty() && Find(InventoryOf(w), kShotAmmo).capacity == 40);
+    }
+    // the first ammo comes once: not again with the Fire Chip's scene, which would set it to 30
+    {
+        std::vector<u8> component(0x40), payload(0x30);
+        At<u8>(component.data(), kState) = 0xD8;
+        At<u32>(payload.data(), 8) = kShotAmmo, At<int>(payload.data(), 28) = 30;
+        gTold -= 20000;
+        AmmoForShots(w);
+        CHECK(mp4x_first_ammo(component.data(), w, payload.data()) && Find(InventoryOf(w), kShotAmmo).capacity == 40);
+        g.Var(kHunts) &= ~kAmmoBit;  // a save of an older version: a shot without ammo
+        AmmoForShots(w);
+        CHECK(Find(InventoryOf(w), kShotAmmo).capacity == 70 && Windows(w) == "Port_FoundAmmo:17 ");
+        g.Var(kHunts) &= ~kAmmoBit, g.Var(kChips[0]) = 2, gTold -= 20000;  // one that had the scene
+        AmmoForShots(w);
+        CHECK(Find(InventoryOf(w), kShotAmmo).capacity == 70 && g.Var(kHunts) & kAmmoBit);
+        g.Var(kChips[0]) = 0;
+        At<u32>(payload.data(), 8) = kFire;
+        CHECK(!mp4x_first_ammo(component.data(), w, payload.data()));
+        port::message::sTold.clear();
+    }
     for (int i = 0; i < 20; i++) ShotOfChoice(w, true);
     CHECK(gOffer == -2);  // only one
 
     // the grapple beam after the Ice Belt, and the Ice Belt's second visit with it
     g.Var(kIceKey) = 1;
     for (int i = 0; i < 6; i++) EarlyGrapple(w);
-    CHECK(Has(w, kGrapple) == 1 && Has(w, kPsychicGrapple) == 1 && g.Var(kSecondVisit) == 0);
+    CHECK(Has(w, kGrapple) == 1 && Has(w, kPsychicGrapple) == 1 && g.Var(kSecondVisit) == 0 && Windows(w) == "Port_FoundGrapple:16 ");
     g.Item(kThunder, 1);
     EarlyGrapple(w);
     CHECK(g.Var(kSecondVisit) == 2);
@@ -272,7 +407,7 @@ int main(int argc, char** argv) {
     CHECK(!Has(w, kLasso) && !Has(w, kBoost));  // a message is on the screen
     gTold -= 20000;
     for (int i = 0; i < 9; i++) EarlyBoost(w);
-    CHECK(Has(w, kLasso) == 1 && Has(w, kBoost) == 1 && Has(w, kPsychicBoost) == 1 && Told("Boost Ball"));
+    CHECK(Has(w, kLasso) == 1 && Has(w, kBoost) == 1 && Has(w, kPsychicBoost) == 1 && Windows(w) == "Acquire_GrappleLasso:16 Port_FoundBoost:16 ");
     CHECK(OpenGoals(w, &parts) == (1u << kGoFire | 1u << kGoIceChip | 1u << kGoViola | 1u << kGoThunder | 1u << kGoMine));
     g.Var(kMechParts[0]) = 1, g.Var(kPatches) = 2;
     CHECK(OpenGoals(w, &parts) & 1u << kGoParts && parts == 1);
@@ -280,31 +415,174 @@ int main(int argc, char** argv) {
     ShowGoals(w, true);
     CHECK(Told(Line("R_Goal9")) && port::message::sTold[0].find('\n') != std::string::npos && !Told("%"));
 
+    // the relay of a find: its four links lead to the music, a curve that is switched off, the melody and the one that undoes them
+    {
+        std::vector<u8> parts[5], def(0x40), links(4 * 0x40), sound(0x110);
+        u64 relayType[8] = {}, soundType[8] = {}, otherType[8] = {};
+        relayType[2] = (u64)&_ZNK15CRelayComponent7GetTypeEv, soundType[2] = (u64)&_ZNK22CSoundEmitterComponent7GetTypeEv;
+        const u32 messages[4] = {0xB0E30FD5, 0x3F2D8097, 0x73263FA4, 0x41435456};
+        for (u32 i = 0; i < 5; i++) {
+            parts[i].assign(0x40, 0);
+            At<u64*>(parts[i].data(), 0) = i == 4 ? relayType : i == 2 ? soundType : otherType;
+            At<u32>(parts[i].data(), kHandle) = 0x20000 + 500 + i, At<u8>(parts[i].data(), kState) = i == 3 ? 0x18 : i == 1 ? 0xCB : 0xD8;
+            At<u8*>(w, kComponents + 16 * (size_t)(500 + i)) = parts[i].data();
+            if (i < 4) At<u32>(links.data(), 0x40 * i) = 0xB4A0C8C1, At<u32>(links.data(), 0x40 * i + 4) = messages[i], At<u32>(links.data(), 0x40 * i + 0x18) = 0x20000 + 500 + i;
+        }
+        At<u8*>(parts[4].data(), 0x10) = def.data(), At<int>(def.data(), 0x30) = 4, At<u8*>(def.data(), 0x38) = links.data();
+        At<u8*>(parts[2].data(), kProperties) = sound.data();
+        u32 undo = ~0u;
+        CHECK(!RelayOfFinds(w, kMelody, &undo));
+        std::memcpy(sound.data() + 0x40, kMelody.bytes, 16);
+        CHECK(RelayOfFinds(w, kMelody, &undo) == parts[4].data() && undo == 0x20000 + 503 && !RelayOfFinds(w, kSmallMelody, &undo));
+        sWindow.relays = 0, gShown -= 20000;
+        Got(kNewLasso), Got(kNewMissiles), ShowNews(w);
+        CHECK(sWindow.relays == 1 && sWindow.key == "Acquire_GrappleLasso");
+        At<u8>(parts[3].data(), kState) = 0xD8;  // the window is open, however long
+        gShown -= 20000, ShowNews(w);
+        gShown -= 1000, ShowNews(w);
+        CHECK(sWindow.relays == 1 && !Quiet());
+        At<u8>(parts[3].data(), kState) = 0x18;
+        CHECK(Windows(w) == "Acquire_MissileExpansion:17 " && sWindow.relays == 2);
+        gShown -= 20000, gTold -= 20000;
+        for (int i = 0; i < 5; i++) At<u8*>(w, kComponents + 16 * (size_t)(500 + i)) = nullptr;
+    }
+
+    // the bike's radio: its switches are set in memory while the setting is on, and only those that were off go back
+    {
+        const Guid radio("22999a5848c08941b23dd99ab0aa9167"), music("7cae2598fc46fa46a9babeea25068253"), another("e02e44bb76c3bc4682302140584d7527");
+        std::vector<std::vector<u8>> parts(3, std::vector<u8>(0x60)), defs(3, std::vector<u8>(0x40));
+        u64 type[3] = {0, 0, (u64)&SwitchType};
+        for (u32 i = 0; i < 3; i++) {
+            std::memcpy(defs[i].data() + 0x10, (i == 0 ? radio : i == 1 ? music : another).bytes, 16);
+            At<u64*>(parts[i].data(), 0) = type, At<u8*>(parts[i].data(), 0x10) = defs[i].data();
+            At<u32>(parts[i].data(), kHandle) = 0x20000 + 600 + i, At<u8>(parts[i].data(), kState) = 0xD8;
+            At<u8*>(w, kComponents + 16 * (size_t)(600 + i)) = parts[i].data();
+        }
+        auto on = [&](int i) { return parts[(size_t)i][0x38] != 0; };
+        long long ms = Ms();
+        auto run = [&] { mp4x_bike_radio(w, ms += 3000); };
+        run();
+        CHECK(!on(0) && !on(1));  // off as delivered
+        SetPosition(BikeRadio, 1), parts[1][0x38] = 1, run();
+        CHECK(on(0) && on(1) && !on(2));
+        parts[0][0x38] = 0, run();  // the game reads its options again
+        CHECK(on(0));
+        SetPosition(BikeRadio, 0), run();
+        CHECK(!on(0) && on(1));
+        SetPosition(BikeRadio, 1), At<u8*>(w, kComponents + 16 * (size_t)600) = nullptr, run();  // gone
+        CHECK(!on(0));
+        SetPosition(BikeRadio, 0), run();
+        for (size_t i = 0; i < 3; i++) At<u8*>(w, kComponents + 16 * (600 + i)) = nullptr;
+    }
+
     // a save station: the shot of a chip that was found, then a word about journeys
-    g.Enter(kStations[1].station);  // Volt Forge
+    g.Enter(kStations[1]);  // Volt Forge
     g.Var(kChips[0]) = 1;
     port::message::sTold.clear();
     for (int i = 0; i < 6; i++) SaveStation(w);
-    CHECK(Has(w, kFire) == 1 && Told("Fire Shot"));
+    CHECK(Has(w, kFire) == 1 && Windows(w) == "Port_FoundChip0:16 ");
     gTold -= 20000;
     SaveStation(w), SaveStation(w);
-    CHECK(Told(Line("R_TravelHere")) && port::message::sTold.size() == 2);
+    CHECK(Told(Line("R_TravelHere")) && port::message::sTold.size() == 1);
 
     // journeys
-    const int ice = freegame::kInto + freegame::kIce;
+    const int ice = freegame::kIce;
+    g.Var(kZoneNow) = freegame::kFury + 1;
+    g.Item(kBoost, 0), g.Item(kLasso, 0);
+    CHECK(!CanTravel(w) && std::string(Refusal(w, ice)) == "R_TravelItems");
+    g.Item(kBoost, 1);
+    CHECK(std::string(Refusal(w, ice)) == "R_TravelItems");
+    g.Item(kLasso, 1);
+    CHECK(std::string(Refusal(w, ice)) == "R_TravelNew");
+    g.Visit(kZones[ice].front);  // to be in front of it is not enough
     CHECK(std::string(Refusal(w, ice)) == "R_TravelNew");
     for (const auto& z : kZones) g.Visit(z.zone), g.Visit(z.front);
-    CHECK(!Refusal(w, ice));
-    g.Enter(kStations[5].station);  // the Flare Pool's second one, without its key
-    g.Var(kFlareKey) = 0;
-    CHECK(std::string(Refusal(w, ice)) == "R_TravelKey");
-    g.Var(kFlareKey) = 1;
     g.Enter(kCamp);
-    CHECK(std::string(Refusal(w, ice)) == "R_TravelStation");
-    freegame::Ask(ice);
-    Menu(w);
-    CHECK(freegame::Waiting() == -1);
-    g.Enter(kStations[1].station);
+    CHECK(!Refusal(w, ice));  // from anywhere
+    g.Var(kZoneNow) = freegame::kFlare + 1;
+    g.Var(kFlareKey) = 0;
+    CHECK(Unfinished(w));
+    g.Var(kFlareKey) = 1;
+    CHECK(!Unfinished(w));
+    g.Var(kZoneNow) = 7;
+    CHECK(!Unfinished(w));
+
+    // the world map: the cursor on a symbol, the press, the question
+    std::vector<u8> map(0x7400);
+    const auto mark = [&](int i, int kind, int which, const Guid& zone, float x, float y) {
+        u8* m = map.data() + kMapMark + kMarkSize * (size_t)i;
+        At<int>(m, kMarkMap) = which, At<int>(m, kMarkKind) = kind, At<u8>(m, kMarkOn) = 1;
+        At<float>(m, kMarkPlace) = x, At<float>(m, kMarkPlace + 8) = y;
+        std::memcpy(m + kMarkGuid, zone.bytes, 16);
+        At<int>(map.data(), kMapMarks) = std::max(At<int>(map.data(), kMapMarks), i + 1);
+    };
+    mark(0, 15, 1, kZones[ice].zone, 100, 100);
+    mark(1, kMarkZone, 0, kZones[ice].zone, 100, 100);
+    mark(2, kMarkZone, 1, kZones[freegame::kMine].zone, 900, 100);
+    mark(3, kMarkZone, 1, kZones[ice].zone, 100, 900);
+    const auto point = [&](float x, float y) { At<float>(map.data(), kMapPoint) = x, At<float>(map.data(), kMapPoint + 8) = y; };
+    point(100, 100);
+    At<int>(map.data(), kMapGlobal) = 1;
+    CHECK(ZoneAt(map.data()) == -1);
+    point(200, 1000);
+    CHECK(ZoneAt(map.data()) == ice);
+    mark(4, kMarkZone, 1, kZones[freegame::kTower].zone, 2000, 0);
+    point(2000, 0);
+    CHECK(ZoneAt(map.data()) == -1);  // not before the finale
+    point(200, 1000);
+    At<int>(map.data(), kMapGlobal) = 0;
+    CHECK(ZoneAt(map.data()) == -1);
+    At<int>(map.data(), kMapGlobal) = 1;
+    g.Pause(true);
+    port::message::sChoice.clear();
+    std::vector<u8> place(0x60), choices(0x30), texts(0x80);  // the place in the line of buttons
+    u64 selector[3] = {0, 0, (u64)&_ZNK22CEnumSelectorComponent7GetTypeEv};
+    At<u64*>(place.data(), 0) = selector, At<u32>(place.data(), kHandle) = 6, At<u8>(place.data(), kState) = 0xD8, At<u8*>(place.data(), kProperties) = choices.data();
+    At<int>(choices.data(), 0x18) = 3, At<u8*>(choices.data(), 0x20) = texts.data(), At<const char*>(texts.data(), 0x20) = "Port_MapTravel";
+    At<u8*>(w, kComponents + 16 * 6) = place.data();
+    const int& button = At<int>(place.data(), 0x58);
+    OnMap(map.data(), w);
+    CHECK(button == kButtonTravel && port::pcmenu::sOffered && port::message::sChoice.empty());
+    point(500, 3000);
+    port::pcmenu::sPress = true;
+    OnMap(map.data(), w);
+    CHECK(button == kButtonGrey && port::message::sChoice.empty());  // on no symbol
+    point(900, 100);
+    u8 *mine = RoomRecord(w, kZones[freegame::kMine].zone), hidden = (u8)~mine[0];
+    std::swap(mine[0], hidden);
+    port::pcmenu::sPress = true;
+    OnMap(map.data(), w);
+    CHECK(button == kButtonGrey && port::message::sChoice.empty());  // not visited yet
+    std::swap(mine[0], hidden);
+    point(200, 1000);
+    g.Item(kLasso, 0);
+    port::pcmenu::sOffered = false;
+    OnMap(map.data(), w);
+    CHECK(button == kButtonNone && !port::pcmenu::sOffered);
+    g.Item(kLasso, 1);
+    At<u8>(place.data(), kState) = 0;  // the window for a mark
+    port::pcmenu::sOffered = false, port::pcmenu::sPress = true;
+    OnMap(map.data(), w);
+    CHECK(!port::pcmenu::sOffered && port::message::sChoice.empty());
+    At<u8>(place.data(), kState) = 0xD8;
+    g.Pause(false);
+    OnMap(map.data(), w);
+    CHECK(button == kButtonNone && !port::pcmenu::sOffered);  // the small map of the visor
+    g.Pause(true);
+    port::pcmenu::sPress = true;
+    OnMap(map.data(), w);
+    CHECK(port::message::sChoice.size() == 2 && port::message::sChoice[0] == Line("R_Yes"));
+    port::message::sAnswer = 1;  // no
+    OnMap(map.data(), w);
+    CHECK(freegame::Waiting() == -1 && !port::pcmenu::sClosed);
+    port::pcmenu::sPress = true;
+    OnMap(map.data(), w);
+    port::message::sAnswer = 0;  // yes
+    OnMap(map.data(), w);
+    CHECK(freegame::Waiting() == ice && port::pcmenu::sClosed == 1);
+    port::message::Choose("", {}, {});
+    At<u8*>(w, kComponents + 16 * 6) = nullptr;
+    g.Enter(kStations[1]);
     std::ofstream(dir / "save" / "save.bin") << "a save";
     std::vector<u8> door(0x40), properties(0x70);  // a door to take the times from
     u64 vtable[3] = {0, 0, (u64)&Fn_7100F3F4C4};
@@ -312,26 +590,29 @@ int main(int argc, char** argv) {
     At<u8*>(w, kComponents + 16 * 5) = door.data();
     properties[0x50] = 77, properties[0x5B] = 1;
     g.Pause(true);
-    freegame::Ask(ice);
-    Menu(w);
     for (int i = 0; i < 9; i++) Travel(w);
     CHECK(freegame::Waiting() == ice && !sRequest.count);  // not with the menu open
     g.Pause(false);
     for (int i = 0; i < 3; i++) Travel(w);
     CHECK(freegame::Waiting() == -1 && sRequest.count == 1);
-    CHECK(kZones[freegame::kIce].between.Is(sRequest.bytes + 0x14) && kStations[1].station.Is(sRequest.bytes + 4) && At<u32>(sRequest.bytes, 0x38) == kToZone);
+    // first in front of Fury Green
+    CHECK(kZones[freegame::kFury].front.Is(sRequest.bytes + 0x14) && kStations[1].Is(sRequest.bytes + 4) && At<u32>(sRequest.bytes, 0x38) == kToZone && gVia == ice);
     CHECK(sRequest.bytes[0x5C] == 77 && sRequest.bytes[0x65] == 1);
     CHECK(fs::exists(dir / "save_backup") && !fs::is_empty(dir / "save_backup"));
-    // in front of the Great Mines: by way of the Volt Forge
     At<int>(g.change.data(), kChangeStep) = 0;
-    freegame::SetWaiting(freegame::kFront + freegame::kMine);
-    for (int i = 0; i < 3; i++) Travel(w);
-    CHECK(sRequest.count == 2 && kZones[freegame::kVolt].between.Is(sRequest.bytes + 0x14) && At<u32>(sRequest.bytes, 0x38) == kToValley && gVia == freegame::kMine);
-    g.Enter(kZones[freegame::kVolt].front);
-    for (int i = 0; i < 25; i++) Travel(w);
-    CHECK(sRequest.count == 2);
+    for (int i = 0; i < 9; i++) Travel(w);
+    CHECK(sRequest.count == 1);  // not there yet
+    g.Enter(kZones[freegame::kFury].front);
+    for (int i = 0; i < 5; i++) Travel(w);
+    CHECK(sRequest.count == 1);
     Travel(w);
-    CHECK(sRequest.count == 3 && kZones[freegame::kMine].front.Is(sRequest.bytes + 0x14) && gVia == -1);
+    CHECK(sRequest.count == 2 && kZones[ice].front.Is(sRequest.bytes + 0x14) && gVia == -1);
+    // Fury Green itself: one change
+    At<int>(g.change.data(), kChangeStep) = 0;
+    g.Enter(kStations[1]);
+    freegame::SetWaiting(freegame::kFury);
+    for (int i = 0; i < 3; i++) Travel(w);
+    CHECK(sRequest.count == 3 && kZones[freegame::kFury].front.Is(sRequest.bytes + 0x14) && gVia == -1);
     // a change that never ends: given up
     freegame::SetWaiting(ice);
     port::message::sTold.clear();
@@ -560,7 +841,7 @@ int main(int argc, char** argv) {
         CHECK(sAdded == 30 && !g.Var(kHunts) && Told("30"));
         Fallen(strong.Health(), w);
         gFights[0].at -= 4000, tick();
-        CHECK(sAdded == 30 + 30 + kBountyPay && g.Var(kHunts) == 1 && Find(InventoryOf(w), kMissiles).capacity == 25 && Told(Line("R_Item_k0")) && gFights[0].bounty == -1);
+        CHECK(sAdded == 30 + 30 + kBountyPay && g.Var(kHunts) == 1 && Find(InventoryOf(w), kMissiles).capacity == 25 && Windows(w) == "Acquire_MissileExpansion:17 " && gFights[0].bounty == -1);
         tick();
         CHECK(gTarget == ~0u && sAdded == 60 + kBountyPay);
         CHECK(OpenHunts(w) == 2);

@@ -99,7 +99,7 @@ Pair2 Fn_710061A914(Obj61A914* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32
             u32 v13 = self->mUnk38;
             u32 m9;
             if (v13 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m8);  // cold
+                u32 t4 = (u32)((u32)(m8) >> 24 | ((u32)(m8) >> 8 & 0xFF00) | ((u32)(m8) << 8 & 0xFF0000) | (u32)(m8) << 24);  // cold
                 m9 = t4;  // cold
             } else {
                 m9 = m8;
@@ -200,7 +200,7 @@ Pair2 Fn_710061A914(Obj61A914* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32
                             }
                             u32 m17;
                             if (m16 == 0) {
-                                u32 t8 = (u32)__builtin_bswap32(m15);  // cold
+                                u32 t8 = (u32)((u32)(m15) >> 24 | ((u32)(m15) >> 8 & 0xFF00) | ((u32)(m15) << 8 & 0xFF0000) | (u32)(m15) << 24);  // cold
                                 m17 = t8;  // cold
                             } else {
                                 m17 = m15;
@@ -395,7 +395,7 @@ Pair2 Fn_710061A914(Obj61A914* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32
                     }
                     u32 m37;
                     if (m36 == 0) {
-                        u32 t22 = (u32)__builtin_bswap32(m35);  // cold
+                        u32 t22 = (u32)((u32)(m35) >> 24 | ((u32)(m35) >> 8 & 0xFF00) | ((u32)(m35) << 8 & 0xFF0000) | (u32)(m35) << 24);  // cold
                         m37 = t22;  // cold
                     } else {
                         m37 = m35;

@@ -93,9 +93,9 @@ void Fn_71004C6670(Obj4C6670* self, u8* a1) {
     u32 t5 = (u32)((v13 != 0x0u) ? m12 : t4);
     if (!(t5 == 0)) {
         u64 l0 = m10;
-        u64 l1 = (u64)((u64)self + 0x8);
-        u64 l2 = (u64)t5;
-        for (;;) {
+        u64* l1 = (u64*)((u64)((u64)self + 0x8));
+        u64* e1 = l1 + ((u64)t5);
+        for (; l1 != e1; ++l1) {
             u32 v14 = (u32)At<u8>(a1, 0x29);
             At<u32>(frame, 0x8) = 0x0;
             u32 m14;
@@ -116,7 +116,7 @@ void Fn_71004C6670(Obj4C6670* self, u8* a1) {
             u32 v20 = At<u32>(a1, 0x38);
             u32 m15;
             if (v20 == 0) {
-                u32 t7 = (u32)__builtin_bswap32(m14);  // cold
+                u32 t7 = (u32)((u32)(m14) >> 24 | ((u32)(m14) >> 8 & 0xFF00) | ((u32)(m14) << 8 & 0xFF0000) | (u32)(m14) << 24);  // cold
                 m15 = t7;  // cold
             } else {
                 m15 = m14;
@@ -153,7 +153,7 @@ void Fn_71004C6670(Obj4C6670* self, u8* a1) {
                             }
                             u32 m19;
                             if (m17 == 0) {
-                                u32 t10 = (u32)__builtin_bswap32(m18);  // cold
+                                u32 t10 = (u32)((u32)(m18) >> 24 | ((u32)(m18) >> 8 & 0xFF00) | ((u32)(m18) << 8 & 0xFF0000) | (u32)(m18) << 24);  // cold
                                 m19 = t10;  // cold
                             } else {
                                 m19 = m18;
@@ -251,16 +251,6 @@ void Fn_71004C6670(Obj4C6670* self, u8* a1) {
                 u32 t19 = (u32)((m26 != 0x0u) ? m27 : t18);
                 u64 t20 = (u64)((u64)t19 | 0x400000000ull);
                 At<u64>((void*)l1, 0x0) = t20;
-            }
-            u64 t21 = (u64)(l2 - 0x1ull);
-            if (l2 != 0x1ull) {
-                u64 nl1 = (u64)((u64)l1 + 0x8);
-                u64 nl2 = t21;
-                l1 = nl1;
-                l2 = nl2;
-                continue;
-            } else {
-                break;
             }
         }
     }

@@ -243,34 +243,14 @@ u64 Fn_71001A0910(Obj1A0910* self, u8* a1, f32 f0) {
                                         u64 t19 = (u64)&((Stride<16>*)(v38))[(u64)v37];
                                         u64 v39 = At<u64>((void*)t19, 0x0);
                                         u64 v40 = At<u64>((void*)t19, 0x8);
-                                        for (;;) {
-                                            u32 t20 = __atomic_load_n((u32*)((u8*)v40 + 0x8), __ATOMIC_ACQUIRE);
-                                            u32 t21 = (u32)(t20 + 0x1u);
-                                            u32 t22 = t20;
-                                            u32 t23 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v40 + 0x8), &t22, t21, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                            if (t23 != 0) {
-                                                continue;
-                                            } else {
-                                                break;
-                                            }
-                                        }
+                                        __atomic_add_fetch((u32*)((u8*)v40 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                         if (!(v39 == 0)) {
                                             u32 v41 = At<u32>((void*)v30, 0xCC);
                                             u64 v42 = At<u64>((void*)v30, 0xA8);
                                             u64 t24 = (u64)&((Stride<16>*)(v42))[(u64)v41];
                                             u64 v43 = At<u64>((void*)t24, 0x0);
                                             u64 v44 = At<u64>((void*)t24, 0x8);
-                                            for (;;) {
-                                                u32 t25 = __atomic_load_n((u32*)((u8*)v44 + 0x8), __ATOMIC_ACQUIRE);
-                                                u32 t26 = (u32)(t25 + 0x1u);
-                                                u32 t27 = t25;
-                                                u32 t28 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v44 + 0x8), &t27, t26, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                if (t28 != 0) {
-                                                    continue;
-                                                } else {
-                                                    break;
-                                                }
-                                            }
+                                            __atomic_add_fetch((u32*)((u8*)v44 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                                             u64 v45 = At<u64>((void*)v43, 0x0);
                                             u64 v46 = At<u64>((void*)v45, 0x38);
                                             ((void (*)(u64))v46)(v43);
@@ -295,17 +275,7 @@ u64 Fn_71001A0910(Obj1A0910* self, u8* a1, f32 f0) {
                                         }
                                         m76 = v40;
                                     } else {
-                                        for (;;) {
-                                            u32 t33 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                                            u32 t34 = (u32)(t33 + 0x1u);
-                                            u32 t35 = t33;
-                                            u32 t36 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t35, t34, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                            if (t36 != 0) {
-                                                continue;
-                                            } else {
-                                                break;
-                                            }
-                                        }
+                                        __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
                                         m76 = (u64)(u64)G_7101825338;
                                     }
                                     u32 m80;
@@ -507,7 +477,7 @@ u64 Fn_71001A0910(Obj1A0910* self, u8* a1, f32 f0) {
                                     m135 = 0.0f;
                                 }
                                 tail18:;
-                                f32 t76 = t54 * m136;
+                                [[gnu::nodebug]] f32 t76 = t54 * m136;
                                 f32 t77 = __builtin_elementwise_fma(m135, t53, t76);
                                 At<u32>(self, 0x108) = 0x0;
                                 At<f32>(self, 0x104) = t77;

@@ -61,17 +61,7 @@ u32 Init86E180(Obj86E180* self, u8* a1) {
                 if (v6 == v5) {
                     At<u64>(loc8, 0x38) = 0x0;
                     At<void*>(loc8, 0x40) = G_7101825338;
-                    for (;;) {
-                        u32 t1 = __atomic_load_n((u32*)(G_7101825338 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t2 = (u32)(t1 + 0x1u);
-                        u32 t3 = t1;
-                        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825338 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                        if (t4 != 0) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
+                    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
                     u64 v7 = self->mUnk20;
                     u32 v8 = self->mUnk18;
                     At<u32>(loc8, 0x0) = v8;

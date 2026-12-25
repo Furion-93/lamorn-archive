@@ -92,7 +92,7 @@ Ret43CBA4 Init43CBA4(Obj43CBA4* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
         } else {
             f32 v20 = At<f32>((void*)v3, 0x8);
             f32 v21 = At<f32>((void*)v3, 0x28);
-            f32 t14 = t7 * v21;
+            [[gnu::nodebug]] f32 t14 = t7 * v21;
             f32 t15 = __builtin_elementwise_fma(t4, v20, t14);
             v4f m11;
             v4f m12;

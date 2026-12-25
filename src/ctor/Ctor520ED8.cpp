@@ -40,8 +40,9 @@ u32 Get520ED8(Obj520ED8* self, u8* a1) {
     u64 t0 = (u64)(a1) + 0x6F0260ull;
     u64 v0 = At<u64>((void*)t0, 0x0);
     u64 v1 = self->mUnk78;
-    u64 t1 = (u64)((u64)(u64)self + 0x3CD0ull);
-    u64 t2 = (u64)((v1 != 0x0ull) ? (u64)(u64)((u8*)v1 + 0xC8) : t1);
+    u64 t2 = (u64)((u64)(u64)((u8*)v1 + 0xC8));
+    if (!((v1 != 0x0ull)))  // cold
+        t2 = (u64)((u64)((u64)((u64)(u64)self + 0x3CD0ull)));  // cold
     new ((loc10 + 0x0)) Result(Fn_SharedList43BB00_Find(v0, t2));
     u64 v2 = At<u64>(loc10, 0x0);
     Pair2 p1 = Fn_71002AD0E0(a1, (u8*)self + 0x10, v2);

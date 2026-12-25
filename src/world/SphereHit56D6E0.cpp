@@ -158,7 +158,9 @@ bool SphereHit56D6E0(Owner56D6E0* owner, World56D6E0* world, f32 param) { // hot
 
     bool hit = false;
     for (Hit56D6E0* h = r.mHits.mData; h != r.mHits.mData + r.mHits.mCount; ++h) {
-        HitInfo56D6E0* info = h->mFirst.mId != 0xFFFFFFFF ? &h->mFirst : &h->mSecond;
+        HitInfo56D6E0* info = &h->mFirst;
+        if (!(h->mFirst.mId != 0xFFFFFFFF))  // cold
+            info = &h->mSecond;  // cold
         if (Passes56D6E0(&info->mType, &info->mValue) || AboveThreshold56D9D0(&info->mValue)) {
             hit = true;
             break;

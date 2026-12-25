@@ -291,7 +291,7 @@ void Init12FB7CC(Obj12FB7CC* self, u8* a1, u8* a2, u64 a3, f32 f0) {
                         f32 v45 = At<f32>((void*)l10, 0x8);
                         f32 t48 = v43 - v36;
                         f32 t49 = v45 - v38;
-                        f32 t50 = t47 * t47;
+                        [[gnu::nodebug]] f32 t50 = t47 * t47;
                         f32 t51 = __builtin_elementwise_fma(t48, t48, t50);
                         f32 t52 = __builtin_elementwise_fma(t49, t49, t51);
                         f32 m47;
@@ -456,7 +456,7 @@ void Init12FB7CC(Obj12FB7CC* self, u8* a1, u8* a2, u64 a3, f32 f0) {
                         f32 v63 = At<f32>((void*)l22, -0x8);
                         f32 t72 = v61 - v59;
                         f32 t73 = v63 - v58;
-                        f32 t74 = t71 * t71;
+                        [[gnu::nodebug]] f32 t74 = t71 * t71;
                         f32 t75 = __builtin_elementwise_fma(t72, t72, t74);
                         f32 t76 = __builtin_elementwise_fma(t73, t73, t75);
                         f32 m101;

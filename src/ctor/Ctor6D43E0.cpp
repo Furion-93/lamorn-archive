@@ -106,8 +106,8 @@ void Init6D43E0(Obj6D43E0* self, u8* a1, u8* a2) {
             u32 v14 = At<u32>(a1, 0x38);
             u32 m10;
             if (v14 == 0) {
-                u32 t4 = (u32)__builtin_bswap32(m9);  // warm 2
-                m10 = t4;  // warm 2
+                u32 t4 = (u32)((u32)(m9) >> 24 | ((u32)(m9) >> 8 & 0xFF00) | ((u32)(m9) << 8 & 0xFF0000) | (u32)(m9) << 24);  // cold
+                m10 = t4;  // cold
             } else {
                 m10 = m9;
             }
@@ -180,8 +180,8 @@ void Init6D43E0(Obj6D43E0* self, u8* a1, u8* a2) {
                 }
                 u32 m20;
                 if (m19 == 0) {
-                    u32 t8 = (u32)__builtin_bswap32(m18);  // warm 6
-                    m20 = t8;  // warm 6
+                    u32 t8 = (u32)((u32)(m18) >> 24 | ((u32)(m18) >> 8 & 0xFF00) | ((u32)(m18) << 8 & 0xFF0000) | (u32)(m18) << 24);  // cold
+                    m20 = t8;  // cold
                 } else {
                     m20 = m18;
                 }
@@ -376,8 +376,8 @@ void Init6D43E0(Obj6D43E0* self, u8* a1, u8* a2) {
                         u32 v58 = At<u32>(a1, 0x38);
                         u32 m53;
                         if (v58 == 0) {
-                            u32 t21 = (u32)__builtin_bswap32(m52);  // warm 11
-                            m53 = t21;  // warm 11
+                            u32 t21 = (u32)((u32)(m52) >> 24 | ((u32)(m52) >> 8 & 0xFF00) | ((u32)(m52) << 8 & 0xFF0000) | (u32)(m52) << 24);  // cold
+                            m53 = t21;  // cold
                         } else {
                             m53 = m52;
                         }

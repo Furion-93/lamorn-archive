@@ -32,17 +32,7 @@ u32 GetD7EA0(ObjD7EA0* self, u8* a1, u64 a2) {
     u64 t0 = (u64)(v1 + (v0 << 4));
     u64 v2 = At<u64>((void*)t0, 0x0);
     u64 v3 = At<u64>((void*)t0, 0x8);
-    for (;;) {
-        u32 t1 = __atomic_load_n((u32*)((u8*)v3 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t2 = (u32)(t1 + 0x1u);
-        u32 t3 = t1;
-        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v3 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t4 != 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
+    __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     if (!(v2 == 0)) {
         Fn_71000D8360(v2, a2);
         Fn_71000D7FD8(v2);

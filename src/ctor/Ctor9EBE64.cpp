@@ -96,17 +96,7 @@ void Init9EBE64(Obj9EBE64* self, u8* a1) {
             }
             At<void*>(self, 0x38) = (u8*)r1 + 0x10;
             self->mUnk40 = r1;
-            for (;;) {
-                u32 t4 = __atomic_load_n((u32*)(G_7101825340), __ATOMIC_ACQUIRE);
-                u32 t5 = (u32)(t4 + 0x1u);
-                u32 t6 = t4;
-                u32 t7 = (u32)!__atomic_compare_exchange_n((u32*)(G_7101825340), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                if (t7 != 0) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
+            __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
             m16 = (u64)(u64)G_7101825338;
         }
         u32 m20;

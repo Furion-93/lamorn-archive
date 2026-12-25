@@ -66,23 +66,13 @@ u64 Init5F9C38(Obj5F9C38* self, u64 a1) {
         if (m4 != 0) {
             u64 t10 = (u64)(m5 + (m5 << 4));
             u64 t11 = (u64)(t10 << 3);
-            u64 l2 = v3;
+            u8 (*l2)[0x88] = (u8 (*)[0x88])(v3);
             u64 l3 = m3;
-            u64 l4 = t11;
-            for (;;) {
-                Fn_memcpy(l3, l2, 0x88);
-                u64 t12 = (u64)(l4 - 0x88ull);
-                if (l4 != 0x88ull) {
-                    u64 nl2 = (u64)(u64)(u8*)l2 + 0x88;
-                    u64 nl3 = (u64)(u64)(u8*)l3 + 0x88;
-                    u64 nl4 = t12;
-                    l2 = nl2;
-                    l3 = nl3;
-                    l4 = nl4;
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*e2)[0x88] = (u8 (*)[0x88])((u8*)l2 + (t11));
+            for (; l2 != e2; ++l2) {
+                Fn_memcpy(l3, ((u64)l2), 0x88);
+                u64 nl3 = (u64)(u64)(u8*)l3 + 0x88;
+                l3 = nl3;
             }
             u64 v4 = self->mUnk23638;
             m11 = v4;

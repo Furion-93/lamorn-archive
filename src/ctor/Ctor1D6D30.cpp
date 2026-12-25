@@ -37,20 +37,10 @@ u64 Init1D6D30(Obj1D6D30* self, u64 a1) {
             u64 v3 = At<u64>(frame, 0x28);  // cold
             u64 t0 = (u64)(v2 + (v2 << 1));  // cold
             u64 t1 = (u64)(t0 << 3);  // cold
-            u64 l0 = (u64)((u64)v3 + 0x10);  // cold
-            u64 l1 = t1;  // cold
-            for (;;) {  // cold
-                Fn_PushSharedValue((u8*)self + 0x58, l0);  // cold
-                u64 t2 = (u64)(l1 - 0x18ull);  // cold
-                if (l1 != 0x18ull) {  // cold
-                    u64 nl0 = (u64)((u64)l0 + 0x18);  // cold
-                    u64 nl1 = t2;  // cold
-                    l0 = nl0;  // cold
-                    l1 = nl1;  // cold
-                    continue;
-                } else {
-                    break;
-                }
+            u8 (*l0)[0x18] = (u8 (*)[0x18])((u64)((u64)v3 + 0x10));  // cold
+            u8 (*e0)[0x18] = (u8 (*)[0x18])((u8*)l0 + (t1));  // cold
+            for (; l0 != e0; ++l0) {  // cold
+                Fn_PushSharedValue((u8*)self + 0x58, ((u64)l0));  // cold
             }
         }
         u64 v4 = At<u64>(frame, 0x28);  // cold

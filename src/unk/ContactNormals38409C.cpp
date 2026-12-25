@@ -117,7 +117,9 @@ bool FlattestContact38409C(void* unused, const Body38409C* body, const Manifold3
     bool any = false;
     for (Contact38409C *c = m->mContacts, *end = c + n; c != end; c++) {
         bool mine = c->mSide[0].mBody != body->mId;
-        const ContactSide38409C* s = mine ? &c->mSide[0] : &c->mSide[1];
+        ContactSide38409C* s = &c->mSide[1];
+        if (mine)  // cold
+            s = &c->mSide[0];  // cold
         const ContactSide38409C* o = mine ? &c->mSide[1] : &c->mSide[0];
         f32 a = __builtin_fabsf(s->mNormal.y);
         if (!(any && !(a < best))) {
@@ -138,7 +140,7 @@ bool FlattestContact38409C(void* unused, const Body38409C* body, const Manifold3
             f32 nx = s->mNormal.x, nz = s->mNormal.z;
             f32 cx = v[i].y * nz + v[i].z * -y;
             f32 cy = v[i].z * nx + v[i].x * -nz;
-            f32 cz = v[i].x * y + v[i].y * -nx;
+            [[gnu::nodebug]] f32 cz = v[i].x * y + v[i].y * -nx;
             if (!(__builtin_fabsf(cx * cx + cy * cy + cz * cz) < 0.1f)) {
                 parallel = false;
                 break;

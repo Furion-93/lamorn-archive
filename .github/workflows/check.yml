@@ -1,5 +1,8 @@
 # Checks a pull request without the game: tools/ci_check.py, and the build and tests of port/. A private repository pays
 # for every started minute, so each part only runs when the change can touch it, and a new push stops the run before it.
+# Where it runs is the repository variable CHECK_RUNNER: ["self-hosted","mp4"] is the owner's PC (free), without the
+# variable it is GitHub's own runner. On the PC the packages are installed once, and toolchains/ and ccache stay in the
+# home folder. Never register that runner for a public repository: a stranger's pull request would run on the PC.
 name: Check
 
 on:
@@ -11,6 +14,11 @@ on:
       - tools/fetch_vulkan.py
       - .github/workflows/check.yml
   workflow_dispatch:    # everything
+    inputs:
+      own_pc:
+        description: On the owner's PC, whatever CHECK_RUNNER says
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,7 +30,7 @@ concurrency:
 jobs:
   code:
     name: Repository and src
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(inputs.own_pc && '["self-hosted","mp4"]' || vars.CHECK_RUNNER || '"ubuntu-24.04"') }}
     timeout-minutes: 25
     outputs:
       port: ${{ steps.plan.outputs.port }}
@@ -37,8 +45,13 @@ jobs:
         id: plan
         if: ${{ !cancelled() }}
         run: python3 tools/ci_check.py plan ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }} | tee -a "$GITHUB_OUTPUT"
+      - name: Toolchains of this PC
+        if: ${{ !cancelled() && runner.environment == 'self-hosted' }}
+        run: |
+          mkdir -p "$HOME/toolchains/llvm-${{ hashFiles('tools/fetch_llvm.py') }}"
+          ln -sfn "$HOME/toolchains/llvm-${{ hashFiles('tools/fetch_llvm.py') }}" toolchains
       - uses: actions/cache@v5
-        if: ${{ !cancelled() && (steps.plan.outputs.code == 'true' || steps.plan.outputs.equiv == 'true') }}
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && (steps.plan.outputs.code == 'true' || steps.plan.outputs.equiv == 'true') }}
         with:
           path: toolchains
           key: llvm-${{ hashFiles('tools/fetch_llvm.py') }}
@@ -59,7 +72,7 @@ jobs:
     name: PC version
     needs: code
     if: ${{ !cancelled() && needs.code.outputs.port == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(inputs.own_pc && '["self-hosted","mp4"]' || vars.CHECK_RUNNER || '"ubuntu-24.04"') }}
     timeout-minutes: 30
     env:
       SDL2_VERSION: 2.32.10
@@ -69,11 +82,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/cache@v5
+        if: runner.environment == 'github-hosted'
         with:
           path: ~/debs
           key: debs-${{ hashFiles('.github/workflows/check.yml') }}
           restore-keys: debs-
       - name: Packages
+        if: runner.environment == 'github-hosted'
         run: |
           # the runners' own mirror was at times slower than 100 KB/s; what is in ~/debs is not fetched again
           echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
@@ -86,13 +101,24 @@ jobs:
             libavutil-dev libswscale-dev libgtk-3-dev clang-18 g++-mingw-w64-x86-64-posix
           sudo rm -rf ~/debs/partial ~/debs/lock
           sudo chown -R "$USER" ~/debs
+      - name: Toolchains of this PC
+        id: local
+        if: runner.environment == 'self-hosted'
+        run: |
+          dir="$HOME/toolchains/port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}"
+          mkdir -p "$dir"
+          ln -sfn "$dir" toolchains
+          if [ -e toolchains/.complete ]; then echo "complete=true" >> "$GITHUB_OUTPUT"; fi
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - uses: actions/cache@v5
         id: toolchains
+        if: runner.environment == 'github-hosted'
         with:
           path: toolchains
           key: port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}
       - name: Vulkan headers, glslang, SDL2 for Windows
-        if: steps.toolchains.outputs.cache-hit != 'true'
+        if: steps.toolchains.outputs.cache-hit != 'true' && steps.local.outputs.complete != 'true'
         run: |
           python3 tools/fetch_vulkan.py
           python3 tools/fetch_vulkan.py --target windows
@@ -101,6 +127,7 @@ jobs:
             "https://github.com/libsdl-org/SDL/releases/download/release-$SDL2_VERSION/SDL2-devel-$SDL2_VERSION-mingw.tar.gz"
           echo "$SDL2_SHA256  $RUNNER_TEMP/sdl2.tar.gz" | sha256sum -c
           mkdir -p toolchains/sdl2 && tar -xzf "$RUNNER_TEMP/sdl2.tar.gz" -C toolchains/sdl2
+          touch toolchains/.complete
       - name: Build for Linux
         run: |
           cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release

@@ -1,4 +1,4 @@
-# MP4-decomp
+# lamorn-archive
 
 ![Fortschritt der Dekompilierung](/../progress/progress.svg)
 

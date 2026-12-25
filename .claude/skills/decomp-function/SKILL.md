@@ -3,7 +3,7 @@ name: decomp-function
 description: Decompile one or more Metroid Prime 4 main functions to matching C++ with this repo's tools (next.py, ctx.py, check.py, refit/coldsearch, equiv.py). Use when asked to decompile, match or fix a function or an address 0x71xxxxxxxx, to pick the next functions to work on, to turn an m/M function into O, or to run a decomp round ("mach weiter", "nächste Funktionen", "dekompiliere 0x71...").
 ---
 
-# Decompiling a function in MP4-decomp
+# Decompiling a function in lamorn-archive
 
 CLAUDE.md rules apply throughout. The most important ones:
 

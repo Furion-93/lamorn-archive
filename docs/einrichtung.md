@@ -4,7 +4,7 @@ Du brauchst Python 3 und deinen eigenen, entpackten Dump (`exefs` und `romfs`). 
 `.venv/bin/python`, und Pfade haben `/` statt `\`.
 
 ```powershell
-cd MP4-Decomp
+cd lamorn-archive
 ```
 
 ```powershell

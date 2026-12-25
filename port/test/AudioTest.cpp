@@ -4,6 +4,7 @@
 #include "nn/audio.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <memory>
@@ -40,6 +41,9 @@ static void Record() {  // from now on, from the start
         c.clear();
     gRecord = true;
 }
+// when the mixer began and ended to hand over each frame since Record()
+using Clock = std::chrono::steady_clock;
+static std::vector<std::pair<Clock::time_point, Clock::time_point>> gTapped;
 static float Peak(const std::vector<float>& v, size_t from = 0, size_t to = ~0ull) {
     float p = 0;
     for (size_t i = from; i < std::min(to, v.size()); ++i)
@@ -712,7 +716,8 @@ int main(int, char**) {
         CHECK(last < out.size() && last > 0 && std::fabs(out[last - 1]) < 0.001f);  // no step to the silence
     }
 
-    // a program that needs 1.5 ms for its aux, and a device that asks for several frames at once: no gap
+    // A program that needs 1.5 ms for its aux, and a device that asks for several frames at once: no gap as long as the
+    // program is in time. On a busy computer it is not, and after 3 ms the mixer has to go on without it.
     {
         const std::vector<float> flat(480, 0.25f);
         WaveBuffer dc = {};
@@ -733,12 +738,15 @@ int main(int, char**) {
         SetAuxInputOutput(&late, channel, channel, 1);
         SetAuxEnabled(&late, true);
         port::SetAudioTap([](const float* const ch[6], int n) {
+            const auto begin = Clock::now();
             static int count = 0;
             if (++count % 8 == 0)  // the mixer is behind now and makes the next frames without a pause
                 std::this_thread::sleep_for(std::chrono::milliseconds(16));
             Tap(ch, n);
+            gTapped.emplace_back(begin, Clock::now());
         });
         Record();
+        std::vector<Clock::time_point> returned;
         RequestUpdateAudioRenderer(renderer, &config);
         CHECK(StartAudioRenderer(renderer).IsSuccess());
         std::vector<int> block(240);
@@ -750,17 +758,26 @@ int main(int, char**) {
                     while (std::chrono::steady_clock::now() < until) {}
                 }
                 WriteAuxReturnBuffer(&late, block.data(), 240);
+                returned.push_back(Clock::now());
             }
         }
         StopAudioRenderer(renderer);
         port::SetAudioTap(Tap);
         const std::vector<float> out = Out(3);
-        size_t first = 0, end = out.size(), silent = 0;
-        while (first < end && out[first] == 0) ++first;
-        end -= std::min<size_t>(end - first, 720);  // the program has stopped answering
-        for (size_t i = first; i < end; ++i) silent += out[i] == 0;
-        std::printf("aux with a slow program: %zu of %zu samples silent\n", silent, end - first);
-        CHECK(end - first > 240 * 60 && silent == 0);
+        size_t first = 0, tooLate = 0, gaps = 0;
+        while (first < out.size() && out[first] == 0) ++first;
+        const size_t begin = first / 240, end = out.size() / 240;
+        CHECK(gTapped.size() == end && out.size() % 240 == 0);
+        for (size_t f = begin + 1; f < std::min(end, gTapped.size()); ++f) {
+            if (std::count(out.begin() + f * 240, out.begin() + (f + 1) * 240, 0.0f) == 0) continue;
+            // the program's fault only if the mixer waited its 3 ms for it, and nothing came
+            const auto from = gTapped[f - 1].second, to = from + std::chrono::microseconds(2900);
+            const bool waited = gTapped[f].first >= to;
+            const bool came = std::any_of(returned.begin(), returned.end(), [&](auto t) { return t > from && t < to; });
+            ++(waited && !came ? tooLate : gaps);
+        }
+        std::printf("aux with a slow program: %zu frames, %zu gaps, %zu where the program was late\n", end - begin, gaps, tooLate);
+        CHECK(end - begin > 60 && gaps == 0);
         SetAuxEnabled(&late, false);
         SetVoicePlayState(&v, VoiceType::PlayState_Stopped);
         ReleaseVoiceSlot(&config, &v);

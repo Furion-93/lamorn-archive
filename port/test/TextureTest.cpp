@@ -1,6 +1,6 @@
 // Texture layout and ASTC tests.
 //  - storage sizes of block linear surfaces against tegra_swizzle's expected values (taken from
-//    Smash Ultimate nutexb footers and its own tests)
+//    Smash Ultimate nutexb footers and its own tests; MIT: licenses/tegra_swizzle-MIT.txt)
 //  - sizes, level offsets, layer strides and texel addresses against a port of Ryujinx's
 //    SizeCalculator / BlockLinearLayout
 //  - texel writes / reads through the block linear layout against a byte-wise reference
@@ -374,7 +374,8 @@ void AstcShaderAgainstCpu() {
 
 // ---------------------------------------------------------------------------- Ryujinx reference
 // Ryujinx.Graphics.Texture SizeCalculator.GetBlockLinearTextureSize and BlockLinearLayout.GetOffset
-// (MIT), ported line by line. gobBlocksInY / Z are what the texture header holds; Ryujinx reads them
+// (MIT: licenses/Ryujinx-MIT.txt), ported line by line.
+// gobBlocksInY / Z are what the texture header holds; Ryujinx reads them
 // from the TIC, so the level 0 choice (tegra_swizzle's rules) is not checked by this.
 // zRuleWhile: Ryujinx halves the per-level block depth at most once per level (`if`); tegra_swizzle,
 // deko3d (adjustTileSize), Mesa's nouveau (nv50_tex_choose_tile_dims_helper) and NIL (Tiling::clamp)

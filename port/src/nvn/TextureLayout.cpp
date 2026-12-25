@@ -3,8 +3,9 @@
 //
 // Block linear: a GOB is 64 bytes x 8 rows (512 bytes); GOBs form blocks `gobsHigh` GOBs high and
 // `gobsDeep` deep, one GOB wide; blocks are laid out row by row. The block height of level 0 and how
-// it shrinks for smaller levels, the layer alignment and the GOB swizzle follow tegra_swizzle
-// (MIT, ScanMountGoat), which matches the console's BNTX/NVN textures.
+// it shrinks for smaller levels, the layer alignment and the GOB swizzle are taken from tegra_swizzle
+// (Copyright (c) 2021 SMG, MIT: licenses/tegra_swizzle-MIT.txt), which ported them from Ryujinx (MIT:
+// licenses/Ryujinx-MIT.txt) and matches the console's BNTX/NVN textures.
 #include "NvnInternal.h"
 
 #include <algorithm>

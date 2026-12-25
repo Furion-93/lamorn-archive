@@ -6,6 +6,9 @@ on:
   # Four times a day (UTC), not on every push: each run is billed as a full minute.
   schedule:
     - cron: '23 4,10,16,22 * * *'
+  push:     # only when this file changes: the first picture of a new repository
+    branches: [master]
+    paths: ['.github/workflows/progress.yml']
   workflow_dispatch:
 
 permissions:

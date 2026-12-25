@@ -130,15 +130,21 @@ static_assert(GpuStateFieldsCover(), "MP4_GPUSTATE_FIELDS (NvnExec.h) must list 
 __attribute__((no_sanitize_thread))
 #endif
 uint64_t HashPage(const uint8_t* p) {
-    const uint64_t* w = reinterpret_cast<const uint64_t*>(p);
-    uint64_t h0 = 0x9E3779B97F4A7C15ull, h1 = 0xC2B2AE3D27D4EB4Full, h2 = 0x165667B19E3779F9ull, h3 = 0x27D4EB2F165667C5ull;
-    for (size_t i = 0; i < kPage / 8; i += 4) {
-        h0 = (h0 ^ w[i]) * 0x100000001B3ull;
-        h1 = (h1 ^ w[i + 1]) * 0x100000001B3ull;
-        h2 = (h2 ^ w[i + 2]) * 0x100000001B3ull;
-        h3 = (h3 ^ w[i + 3]) * 0x100000001B3ull;
+    const auto mix = [](uint64_t& h, uint64_t w) {
+        h = (h ^ w) * 0x9E3779B97F4A7C15ull;  // 2^64 / golden ratio
+        h ^= h >> 29;                         // the upper bits count for the lower ones, too
+    };
+    const uint64_t* word = reinterpret_cast<const uint64_t*>(p);
+    uint64_t a = 1, b = 2, c = 3, d = 4;  // side by side, so that not every word waits for the one before it
+    for (const uint64_t* const end = word + kPage / 8; word != end; word += 4) {
+        mix(a, word[0]);
+        mix(b, word[1]);
+        mix(c, word[2]);
+        mix(d, word[3]);
     }
-    return h0 ^ (h1 << 1) ^ (h2 << 2) ^ (h3 << 3) ^ (h1 >> 63) ^ (h2 >> 62) ^ (h3 >> 61);
+    uint64_t hash = 0;
+    for (const uint64_t lane : {a, b, c, d}) mix(hash, lane);
+    return hash;
 }
 const uint64_t kZeroHash = [] {
     static const uint8_t zero[kPage] = {};

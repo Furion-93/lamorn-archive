@@ -22,6 +22,12 @@ R_AARCH64_RELATIVE = 1027
 DT = dict(NULL=0, PLTRELSZ=2, HASH=4, STRTAB=5, SYMTAB=6, RELA=7, RELASZ=8, STRSZ=10, INIT=12, FINI=13,
           JMPREL=23, GNU_HASH=0x6FFFFEF5, RELACOUNT=0x6FFFFFF9)
 
+U32, S32, U64, S64 = (struct.Struct('<' + c) for c in 'IiQq')
+# DWARF pointer encodings (DW_EH_PE_*, Linux Standard Base): the low half is the format, the high half what it is relative to
+POINTERS = {0x0: U64, 0x3: U32, 0x4: U64, 0xB: S32, 0xC: S64}
+PC_RELATIVE = 0x10
+EH_HDR = bytes((1, 0x1B, 0x03, 0x3B))  # version 1; .eh_frame pc-relative s32, count u32, table s32 relative to the header
+
 
 def lz4_block(src, size):
     if _lz4:
@@ -70,10 +76,13 @@ class Nso:
         self._parse_eh()
 
     # --- helpers -------------------------------------------------------------------------------
-    def u8(self, o): return self.image[o]
-    def u32(self, o): return struct.unpack_from('<I', self.image, o)[0]
-    def s32(self, o): return struct.unpack_from('<i', self.image, o)[0]
-    def u64(self, o): return struct.unpack_from('<Q', self.image, o)[0]
+    def _value(self, kind, at):
+        return kind.unpack_from(self.image, at)[0]
+
+    def u8(self, at): return self.image[at]
+    def u32(self, at): return self._value(U32, at)
+    def s32(self, at): return self._value(S32, at)
+    def u64(self, at): return self._value(U64, at)
 
     def cstr(self, o):
         e = self.image.index(b'\0', o)
@@ -94,15 +103,12 @@ class Nso:
         self.size = (max(self.bss_end, len(self.image)) + 0xFFF) & ~0xFFF
 
     def _parse_dynamic(self):
-        d = {}
-        o = self.dynamic
-        while True:
-            tag, val = struct.unpack_from('<qQ', self.image, o)
-            o += 16
-            if tag == 0:
+        d = self.dyn = {}  # the first value of each tag, up to DT_NULL
+        for tag, val in struct.iter_unpack('<qQ', self.image[self.dynamic:self.dynamic + (len(self.image) - self.dynamic & ~15)]):
+            if tag == DT['NULL']:
                 break
-            d.setdefault(tag, val)
-        self.dyn = d
+            if tag not in d:
+                d[tag] = val
         strtab, symtab = d.get(DT['STRTAB'], 0), d.get(DT['SYMTAB'], 0)
         nsym = (strtab - symtab) // 24 if strtab > symtab else 0
         self.symbols = []  # (name, value, size, info, shndx)
@@ -161,90 +167,47 @@ class Nso:
         return sorted({n for n, v, s, i, sh in self.symbols if n and sh == 0})
 
     # --- .eh_frame ------------------------------------------------------------------------------
-    def uleb(self, o):
-        r = sh = 0
-        while True:
-            b = self.image[o]; o += 1
-            r |= (b & 0x7F) << sh; sh += 7
-            if not b & 0x80:
-                return r, o
-
-    def sleb(self, o):
-        r = sh = 0
-        while True:
-            b = self.image[o]; o += 1
-            r |= (b & 0x7F) << sh; sh += 7
-            if not b & 0x80:
-                if b & 0x40:
-                    r -= 1 << sh
-                return r, o
-
-    def read_enc(self, o, enc, datarel=0):
-        if enc == 0xFF:
-            return None, o
-        fmt = enc & 0x0F
-        if fmt == 0x00 or fmt == 0x04: v, n = self.u64(o), 8
-        elif fmt == 0x0C: v, n = struct.unpack_from('<q', self.image, o)[0], 8
-        elif fmt == 0x03: v, n = self.u32(o), 4
-        elif fmt == 0x0B: v, n = self.s32(o), 4
-        elif fmt == 0x02: v, n = struct.unpack_from('<H', self.image, o)[0], 2
-        elif fmt == 0x0A: v, n = struct.unpack_from('<h', self.image, o)[0], 2
-        elif fmt == 0x01:
-            v, o2 = self.uleb(o); n = o2 - o
-        elif fmt == 0x09:
-            v, o2 = self.sleb(o); n = o2 - o
-        else:
-            raise ValueError('pointer encoding %#x' % enc)
-        app = enc & 0x70
-        if app == 0x10: v += o
-        elif app == 0x30: v += datarel
-        return v, o + n
-
-    def _cie(self, o, cache={}):
-        if o in cache:
-            return cache[o]
-        length = self.u32(o)
-        p = o + 4 + 4  # skip length + CIE id
-        p += 1  # version
-        e = self.image.index(b'\0', p)
-        aug = self.image[p:e].decode(); p = e + 1
-        _, p = self.uleb(p)
-        _, p = self.sleb(p)
-        _, p = self.uleb(p)
-        fde_enc = 0
-        if aug.startswith('z'):
-            _, p = self.uleb(p)
-            for c in aug[1:]:
-                if c == 'R':
-                    fde_enc = self.u8(p); p += 1
-                elif c == 'L':
-                    p += 1
-                elif c == 'P':
-                    penc = self.u8(p); p += 1
-                    _, p = self.read_enc(p, penc)
-                elif c in 'SB':
-                    pass
-        cache[o] = fde_enc
-        return fde_enc
+    def _fde_pointer(self, cie):
+        """struct of the addresses in the FDEs of the CIE at `cie`: what the letter R of its augmentation says"""
+        text = cie + 9  # after length, id and version
+        end = self.image.index(0, text)
+        letters = self.image[text:end].decode('ascii')
+        if not letters.startswith('z'):
+            raise SystemExit('CIE %#x: augmentation %r is not supported' % (cie, letters))
+        at = end + 1
+        for _ in range(4):  # code and data alignment, return register, size of the augmentation data: LEB128, not needed
+            while self.image[at] >= 0x80:
+                at += 1
+            at += 1
+        for letter in letters[1:]:
+            if letter == 'R':
+                encoding = self.image[at]
+                if encoding & 0xF0 != PC_RELATIVE or encoding & 0x0F not in POINTERS:
+                    raise SystemExit('CIE %#x: pointer encoding %#x is not supported' % (cie, encoding))
+                return POINTERS[encoding & 0x0F]
+            if letter == 'L':
+                at += 1
+            elif letter == 'P':  # its encoding, then the address of the personality function
+                at += 1 + POINTERS[self.image[at] & 0x0F].size
+        raise SystemExit('CIE %#x: no pointer encoding in %r' % (cie, letters))
 
     def _parse_eh(self):
-        """function (start, size) pairs from .eh_frame_hdr's binary search table"""
-        h = self.eh_hdr
-        ver, ptr_enc, cnt_enc, tab_enc = self.image[h:h + 4]
-        if ver != 1:
-            raise SystemExit('.eh_frame_hdr version %d' % ver)
-        _, o = self.read_enc(h + 4, ptr_enc, h)
-        count, o = self.read_enc(o, cnt_enc, h)
-        funcs = {}
-        for _ in range(count):
-            loc, o = self.read_enc(o, tab_enc, h)
-            fde, o = self.read_enc(o, tab_enc, h)
-            cie = fde + 4 - self.u32(fde + 4)
-            enc = self._cie(cie)
-            start, p = self.read_enc(fde + 8, enc)
-            rng, _ = self.read_enc(p, enc & 0x0F)
-            funcs[loc] = rng
-        self.fdes = sorted(funcs.items())
+        """fdes: sorted (start, size) of the functions, from the search table that the linker puts into .eh_frame_hdr"""
+        head = self.eh_hdr
+        if bytes(self.image[head:head + 4]) != EH_HDR:
+            raise SystemExit('.eh_frame_hdr starts with %s, expected %s' % (self.image[head:head + 4].hex(), EH_HDR.hex()))
+        table = head + 12
+        rows = struct.iter_unpack('<ii', self.image[table:table + 8 * self.u32(head + 8)])
+        pointers = {}  # by CIE
+        sizes = {}
+        for start, fde in rows:  # both relative to the header
+            back = head + fde + 4
+            cie = back - self.u32(back)
+            if cie not in pointers:
+                pointers[cie] = self._fde_pointer(cie)
+            pointer = pointers[cie]
+            sizes[head + start] = self._value(pointer, back + 4 + pointer.size) & (1 << 8 * pointer.size) - 1
+        self.fdes = sorted(sizes.items())
 
 
 def find_functions(nso):

@@ -5,7 +5,7 @@ building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, gl
 
 | Where | Source | License |
 |---|---|---|
-| `src/zstd/`, `include/zstd/` | [zstd](https://github.com/facebook/zstd) v1.5.6, Copyright (c) Meta Platforms, Inc. and affiliates; written by `tools/gen_zstd.py` | BSD: [text](licenses/zstd-BSD.txt) (zstd offers BSD or GPLv2) |
+| `src/zstd/`, `include/zstd/`, `tools/gen_zstd.py` | [zstd](https://github.com/facebook/zstd) v1.5.6, Copyright (c) Meta Platforms, Inc. and affiliates; the tool writes the other two and holds parts of zstd's headers itself | BSD: [text](licenses/zstd-BSD.txt) (zstd offers BSD or GPLv2) |
 | `port/src/audio/AudioDsp.*`, `Audio.cpp`, `AudioOut.h` | effects, resampler and tables after [Ryujinx](https://git.ryujinx.app) | MIT: [text](licenses/Ryujinx-MIT.txt) |
 | `port/src/shader/`, `port/include/port/MaxwellShader.h`, `port/test/MaxwellAsm.h` | instruction encodings, fields and behaviour after [Mesa](https://gitlab.freedesktop.org/mesa/mesa) (`nv50_ir_emit_gm107.cpp`, NAK's `sm50.rs` and `sph.rs`) | MIT: [text](licenses/Mesa-MIT.txt) |
 | `port/src/shader/` | instruction table, fields and behaviour after [Ryujinx](https://git.ryujinx.app) (`InstTable.cs`, `InstDecoders.cs`, `Instructions/`) | MIT: [text](licenses/Ryujinx-MIT.txt) |
@@ -17,3 +17,9 @@ building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, gl
 
 The files name the source at each place. `tools/package.py`, `appimage.py` and `flatpak.py` put every text of `licenses/` into the
 packages: a new one there needs nothing else.
+
+## Own code that is also in another project
+
+`tools/assets/`, `port/launcher/rando_core.inc` and parts of the game menus (`port/launcher/PcMenu.cpp`, `port/src/pcmenu/Pages.cpp`)
+are also in mp4-recomp, a project of the same author that builds on SwitchRecomp by MZ Labs (AGPL v3). These parts were written for
+Metroid Prime 4 and are not from SwitchRecomp; here they are under the MIT license of `tools/` and `port/`.

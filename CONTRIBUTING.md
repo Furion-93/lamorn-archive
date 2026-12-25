@@ -12,7 +12,7 @@ Code, comments and tool output are English. Issues and pull requests may be Engl
 
 ## Working on a function
 
-1. Set the project up ([docs/einrichtung.md](docs/einrichtung.md), German; the short form is in [README.en.md](README.en.md)).
+1. Set the project up ([docs/einrichtung.md](docs/einrichtung.md), German; the short form is in [README.md](README.md)).
 2. `tools/progress.py` counts the functions per status, `data/functions.csv` lists them. `M` and `m` do not match yet.
 3. `tools/ctx.py <name|address>` shows everything about a function, `tools/check.py <name> --brief` what differs.
 4. `tools/equiv.py <name|address>` tests whether a function that does not match behaves like the original.

@@ -1,0 +1,143 @@
+# lamorn-archive
+
+![Fortschritt der Dekompilierung](/../progress/progress.de.svg)
+
+[English](README.md) | Deutsch
+
+Dekompilierung von **Metroid Prime 4: Beyond** (Switch 1): C++-Quellcode, der zu Code kompiliert, der dem Original
+entspricht, am besten Byte für Byte (matching). Aus demselben Quellcode entsteht auch eine **PC-Version für Windows und
+Linux** mit eigenem Launcher.
+
+> **Hier sind keine Spieldaten.** Du brauchst deinen eigenen Dump des Spiels, zum Dekompilieren und zum Spielen.
+> Fragen nach Dumps, Schlüsseln oder Downloads des Spiels werden nicht beantwortet. Das Projekt ist inoffiziell und hat
+> nichts mit Nintendo oder Retro Studios zu tun.
+
+## Stand
+
+| | |
+|---|---|
+| Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
+| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley ist nur kurz angesehen. Noch nicht getestet: Ice Belt, Flare Pool, Great Mine und die übrigen Bosse |
+| Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
+| Fertige Downloads | Gibt es noch nicht. Die PC-Version baust du selbst, siehe [docs/spielen.md](docs/spielen.md) |
+
+Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
+
+## Was die PC-Version mitbringt
+
+Das Spiel bekommt einen eigenen Bereich „PC-Einstellungen“ in seinen Menüs, in allen Sprachen des Spiels. Ab Werk läuft es
+weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
+
+**Bild**
+- Interne Auflösung bis 3840 × 2160, dazu Supersampling bis 200 %
+- Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
+- Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
+- Sichtfeld von 70 bis 120 Grad
+- Schärfere Schatten und Texturen, mehr Details in der Ferne, Kantenglättung und Nachschärfen
+- Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
+
+**Steuerung**
+- Maus und Tastatur, auch in den Menüs; Tasten und Controller-Knöpfe frei belegbar
+- Switch-, Xbox- und PlayStation-Controller mit den passenden Symbolen in Texten und Menüs
+- Zielen mit Bewegungssensor, wenn der Controller einen hat; Widerstand der Trigger beim DualSense
+- Einstellbar: Mausgeschwindigkeit, Vibration, tote Zone der Sticks
+
+**Komfort**
+- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal
+- Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
+- Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
+- Fotomodus mit freier Kamera und Bildschirmfotos als PNG
+- Laden ohne Bildratengrenze; Pause, wenn du das Fenster wechselst oder der Controller ausfällt
+- Funksprüche hören, nur lesen oder abschalten, mit Protokoll zum Nachlesen
+- Vi-O-La-Radio mit allen Titeln von Anfang an, ohne amiibo
+
+**Barrierefreiheit**
+- Filter für drei Arten von Farbenblindheit, Gamma, Kontrast und Farbstärke
+- Größe von Untertiteln, Meldungen und HUD, dazu die Deckkraft des HUDs
+
+**Neue Spielweisen** (freiwillig, immer nur eine von beiden)
+- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
+  globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
+- **Randomizer:** vertauscht Anzüge, Strahlen und Fähigkeiten nach einem Seed. Mit Logik kommt nichts Nötiges später als im
+  Original
+
+**Launcher**
+- Prüft deinen Dump, richtet das Spiel ein und startet es
+- Stellt Bildqualität und Renderer ein, holt frühere Spielstände zurück und erstellt Fehlerberichte ohne Spieldateien
+
+Die PC-Version ist noch eine Testversion, nicht jede Funktion ist in jedem Gebiet erprobt. Einzelheiten:
+[docs/spielen.md](docs/spielen.md) und [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
+
+## Was du brauchst
+
+| | |
+|---|---|
+| Dump | Title ID `010019A01E2F2000`, entpackt als `exefs` und `romfs`, Spiel und Update zusammengeführt. Nur eine Version passt: `main` mit der Build-ID `8275fbe1ec5191c279f3a943ad8524f4bab087a3`. `setup.py` und der Launcher prüfen das |
+| Dekompilieren | Windows oder Linux (x86-64) mit Python 3; den Compiler lädt `tools/fetch_llvm.py` |
+| Spielen | Prozessor mit AVX2 und FMA (x86-64-v3), OpenGL 4.5, etwa 27 GB Platz, falls der Launcher den Dump kopieren muss |
+
+## Loslegen
+
+**Dekompilieren** (Windows; unter Linux `.venv/bin/python` und `/` in Pfaden):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python tools\setup.py --dump "<Ordner deines Dumps>"
+.venv\Scripts\python tools\fetch_llvm.py
+.venv\Scripts\python tools\check.py
+```
+
+`check.py` übersetzt beim ersten Mal den ganzen Quellcode und vergleicht ihn mit dem Original; das dauert. Mit dem Namen
+einer Funktion prüft es nur diese.
+
+**Spielen:** Bau das Programm und das Paket nach
+[docs/spielen.md](docs/spielen.md), entpack es in einen eigenen Ordner, starte den
+Launcher und wähle deinen Dump. Dort stehen auch Tastenbelegung und Einstellungen. Geht etwas schief, speichert der Knopf
+„Fehlerbericht“ im Launcher Log und Systemdaten ohne Spieldateien.
+
+## Anleitungen
+
+| Ich möchte … | |
+|---|---|
+| alles im Detail einrichten | [docs/einrichtung.md](docs/einrichtung.md) |
+| eine Funktion dekompilieren oder verbessern | [docs/arbeitsablauf.md](docs/arbeitsablauf.md) |
+| etwas beitragen | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| die PC-Version bauen, starten oder verpacken | [docs/spielen.md](docs/spielen.md) |
+| dekompilierten Code auf der Konsole oder im Emulator testen | [docs/hybrid-build.md](docs/hybrid-build.md) |
+| wissen, was ein Werkzeug macht | [tools/README.md](tools/README.md) |
+| Compiler, Dateiformate oder den Plattform-Ersatz nachschlagen | [docs/README.md](docs/README.md) |
+
+## Struktur
+
+| Ordner | Inhalt |
+|---|---|
+| `src/`, `include/` | dekompilierter Code und Header |
+| `src/auto/`, `src/shapes/gen_*` | generiert (`gen_trivial.py`, `gen_shapes.py`), nicht von Hand ändern |
+| `src/ctor/`, `src/props/`, `src/lifted/` | überwiegend mit Werkzeugen erzeugter Code, noch wenig lesbar |
+| `src/unk/` | Funktionen, deren Zugehörigkeit noch unklar ist |
+| `port/` | Plattform-Ersatz für die PC-Version (Grafik, Ton, Eingabe, Dateien) und der Launcher |
+| `data/` | Liste aller Funktionen (`functions.csv`), Duplikate, Laufzeit-Zählungen |
+| `config/` | erwartete Version des Dumps, Compiler-Optionen |
+| `tools/`, `ghidra_scripts/` | Werkzeuge, Austausch von Namen mit Ghidra |
+| `docs/` | Anleitungen und Nachschlagewerk |
+| `orig/`, `build/`, `toolchains/` | nur lokal, nicht im Git |
+
+## Was im Binary steckt
+
+| | |
+|---|---|
+| SDK | NintendoSDK 19.3.15 (clang, aarch64) |
+| Code | 20 MB `.text`, rund 98 700 Funktionen (Grenzen aus `.eh_frame`) |
+| Symbole | gestrippt: nur 30 Exporte (`nnMain`, `malloc`, …) und 449 SDK-Importe |
+| RTTI | keins (`-fno-rtti`), Klassennamen also nur aus Strings |
+| Adressen | `main` liegt in allen Tools bei `0x7100000000` |
+
+`sdk` und `subsdk0` (NintendoSDK, NVN, Movie) gehören nicht dazu. Für die PC-Version ersetzt sie `port/`.
+
+## Hinweise
+
+- Ein großer Teil des Codes ist mit Claude Code entstanden. `CLAUDE.md`, `.claude/` und `docs/claude/` sind dessen Regeln und Notizen.
+- Lizenz: `port/` und `tools/` stehen unter MIT. Für den dekompilierten Code in `src/` und `include/` gibt es keine Lizenz, denn
+  er ist vom Spiel abgeleitet. Genaues steht in [LICENSE.md](LICENSE.md).
+- Code und Vorlagen von anderen stehen mit ihren Lizenzen in [THIRD_PARTY.md](THIRD_PARTY.md).

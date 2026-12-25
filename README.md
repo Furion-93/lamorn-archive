@@ -1,143 +1,112 @@
 # lamorn-archive
 
-![Fortschritt der Dekompilierung](/../progress/progress.svg)
+![Decompilation progress](/../progress/progress.svg)
 
-[English](README.en.md)
+English | [Deutsch](README.de.md)
 
-Dekompilierung von **Metroid Prime 4: Beyond** (Switch 1): C++-Quellcode, der zu Code kompiliert, der dem Original
-entspricht, am besten Byte für Byte (matching). Aus demselben Quellcode entsteht auch eine **PC-Version für Windows und
-Linux** mit eigenem Launcher.
+Decompilation of **Metroid Prime 4: Beyond** (Switch 1): C++ source that compiles to the code of the original, ideally byte
+for byte (matching). The same source also builds a **PC version for Windows and Linux** with its own launcher.
 
-> **Hier sind keine Spieldaten.** Du brauchst deinen eigenen Dump des Spiels, zum Dekompilieren und zum Spielen.
-> Fragen nach Dumps, Schlüsseln oder Downloads des Spiels werden nicht beantwortet. Das Projekt ist inoffiziell und hat
-> nichts mit Nintendo oder Retro Studios zu tun.
+> **There is no game data here.** You need your own dump of the game, for decompiling and for playing. Questions about
+> dumps, keys or downloads of the game are not answered. The project is unofficial and not connected to Nintendo or Retro
+> Studios.
 
-## Stand
+## State
 
 | | |
 |---|---|
-| Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
-| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley ist nur kurz angesehen. Noch nicht getestet: Ice Belt, Flare Pool, Great Mine und die übrigen Bosse |
-| Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
-| Fertige Downloads | Gibt es noch nicht. Die PC-Version baust du selbst, siehe [docs/spielen.md](docs/spielen.md) |
+| Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
+| PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley has only had a short look. Not tested yet: Ice Belt, Flare Pool, Great Mine and the other bosses |
+| Graphics | OpenGL is the default. Vulkan can be chosen and has run on a real graphics card (RTX 4080 SUPER), but is not fully checked there yet |
+| Downloads | none yet. You build the PC version yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
-Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
+Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
 
-## Was die PC-Version mitbringt
+## What the PC version adds
 
-Das Spiel bekommt einen eigenen Bereich „PC-Einstellungen“ in seinen Menüs, in allen Sprachen des Spiels. Ab Werk läuft es
-weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
+The game gets a "PC Settings" section in its own menus, in all languages of the game. Out of the box it runs much like on the
+console; what changes is up to you.
 
-**Bild**
-- Interne Auflösung bis 3840 × 2160, dazu Supersampling bis 200 %
-- Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
-- Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
-- Sichtfeld von 70 bis 120 Grad
-- Schärfere Schatten und Texturen, mehr Details in der Ferne, Kantenglättung und Nachschärfen
-- Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
+**Picture**
+- Internal resolution up to 3840 × 2160, plus supersampling up to 200 %
+- Frame rate 60, 90, 120, 144 or unlimited, the game speed stays the same
+- Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
+- Field of view from 70 to 120 degrees
+- Sharper shadows and textures, more detail in the distance, anti-aliasing and sharpening
+- Four quality levels and a search for the best one on your PC; F4 compares with the original picture
 
-**Steuerung**
-- Maus und Tastatur, auch in den Menüs; Tasten und Controller-Knöpfe frei belegbar
-- Switch-, Xbox- und PlayStation-Controller mit den passenden Symbolen in Texten und Menüs
-- Zielen mit Bewegungssensor, wenn der Controller einen hat; Widerstand der Trigger beim DualSense
-- Einstellbar: Mausgeschwindigkeit, Vibration, tote Zone der Sticks
+**Controls**
+- Mouse and keyboard, in the menus too; keys and controller buttons can be reassigned
+- Switch, Xbox and PlayStation controllers with matching symbols in texts and menus
+- Aiming by motion sensor if the controller has one; trigger resistance on the DualSense
+- Adjustable: mouse speed, vibration, dead zone of the sticks
 
-**Komfort**
-- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal
-- Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
-- Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
-- Fotomodus mit freier Kamera und Bildschirmfotos als PNG
-- Laden ohne Bildratengrenze; Pause, wenn du das Fenster wechselst oder der Controller ausfällt
-- Funksprüche hören, nur lesen oder abschalten, mit Protokoll zum Nachlesen
-- Vi-O-La-Radio mit allen Titeln von Anfang an, ohne amiibo
+**Quality of life**
+- Every cutscene can be skipped, even the first time
+- Ten save slots instead of three, plus automatic backups that the launcher can restore
+- Quick menu over the running game and up to four settings profiles, for example for TV and laptop
+- Photo mode with a free camera, and screenshots as PNG
+- Loading without a frame rate limit; the game pauses when you switch windows or the controller drops out
+- Radio messages: listen, only read or turn off, with a log to read them again
+- Vi-O-La radio with all tracks from the start, without amiibo
 
-**Barrierefreiheit**
-- Filter für drei Arten von Farbenblindheit, Gamma, Kontrast und Farbstärke
-- Größe von Untertiteln, Meldungen und HUD, dazu die Deckkraft des HUDs
+**Accessibility**
+- Filters for three kinds of color blindness, gamma, contrast and saturation
+- Size of subtitles, messages and HUD, and the opacity of the HUD
 
-**Neue Spielweisen** (freiwillig, immer nur eine von beiden)
-- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
-  globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
-- **Randomizer:** vertauscht Anzüge, Strahlen und Fähigkeiten nach einem Seed. Mit Logik kommt nichts Nötiges später als im
-  Original
+**New ways to play** (optional, one of the two at a time)
+- **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
+  open goals, a shot of your choice and bounties in Sol Valley
+- **Randomizer:** swaps suits, beams and abilities by a seed. With logic on, nothing you need comes later than in the original
 
 **Launcher**
-- Prüft deinen Dump, richtet das Spiel ein und startet es
-- Stellt Bildqualität und Renderer ein, holt frühere Spielstände zurück und erstellt Fehlerberichte ohne Spieldateien
+- Checks your dump, sets the game up and starts it
+- Sets picture quality and renderer, restores earlier saves and writes error reports without game files
 
-Die PC-Version ist noch eine Testversion, nicht jede Funktion ist in jedem Gebiet erprobt. Einzelheiten:
-[docs/spielen.md](docs/spielen.md) und [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
+The PC version is still a test version, and not every feature has been tried in every area. Details (German):
+[docs/spielen.md](docs/spielen.md) and [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
 
-## Was du brauchst
+## What you need
 
 | | |
 |---|---|
-| Dump | Title ID `010019A01E2F2000`, entpackt als `exefs` und `romfs`, Spiel und Update zusammengeführt. Nur eine Version passt: `main` mit der Build-ID `8275fbe1ec5191c279f3a943ad8524f4bab087a3`. `setup.py` und der Launcher prüfen das |
-| Dekompilieren | Windows oder Linux (x86-64) mit Python 3; den Compiler lädt `tools/fetch_llvm.py` |
-| Spielen | Prozessor mit AVX2 und FMA (x86-64-v3), OpenGL 4.5, etwa 27 GB Platz, falls der Launcher den Dump kopieren muss |
+| Dump | title ID `010019A01E2F2000`, extracted as `exefs` and `romfs`, game and update merged. Only one version fits: `main` with the build ID `8275fbe1ec5191c279f3a943ad8524f4bab087a3`. `setup.py` and the launcher check it |
+| Decompiling | Windows or Linux (x86-64) with Python 3; `tools/fetch_llvm.py` downloads the compiler |
+| Playing | a processor with AVX2 and FMA (x86-64-v3), OpenGL 4.5, about 27 GB of space if the launcher has to copy the dump |
 
-## Loslegen
+## Getting started
 
-**Dekompilieren** (Windows; unter Linux `.venv/bin/python` und `/` in Pfaden):
+**Decompiling** (Windows; on Linux `.venv/bin/python` and `/` in paths):
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python tools\setup.py --dump "<Ordner deines Dumps>"
+.venv\Scripts\python tools\setup.py --dump "<folder of your dump>"
 .venv\Scripts\python tools\fetch_llvm.py
 .venv\Scripts\python tools\check.py
 ```
 
-`check.py` übersetzt beim ersten Mal den ganzen Quellcode und vergleicht ihn mit dem Original; das dauert. Mit dem Namen
-einer Funktion prüft es nur diese.
+The first `check.py` compiles all of the source and compares it with the original, which takes a while. With the name of a
+function it checks only that one.
 
-**Spielen:** Bau das Programm und das Paket nach
-[docs/spielen.md](docs/spielen.md), entpack es in einen eigenen Ordner, starte den
-Launcher und wähle deinen Dump. Dort stehen auch Tastenbelegung und Einstellungen. Geht etwas schief, speichert der Knopf
-„Fehlerbericht“ im Launcher Log und Systemdaten ohne Spieldateien.
+**Playing:** build the program and the package as in
+[docs/spielen.md](docs/spielen.md) (German, the commands stand on their own),
+extract it into a folder of its own, start the launcher and choose your dump. If something goes wrong, "Error report" in the
+launcher saves the log and system data without files of the game.
 
-## Anleitungen
-
-| Ich möchte … | |
-|---|---|
-| alles im Detail einrichten | [docs/einrichtung.md](docs/einrichtung.md) |
-| eine Funktion dekompilieren oder verbessern | [docs/arbeitsablauf.md](docs/arbeitsablauf.md) |
-| etwas beitragen | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| die PC-Version bauen, starten oder verpacken | [docs/spielen.md](docs/spielen.md) |
-| dekompilierten Code auf der Konsole oder im Emulator testen | [docs/hybrid-build.md](docs/hybrid-build.md) |
-| wissen, was ein Werkzeug macht | [tools/README.md](tools/README.md) |
-| Compiler, Dateiformate oder den Plattform-Ersatz nachschlagen | [docs/README.md](docs/README.md) |
-
-## Struktur
-
-| Ordner | Inhalt |
-|---|---|
-| `src/`, `include/` | dekompilierter Code und Header |
-| `src/auto/`, `src/shapes/gen_*` | generiert (`gen_trivial.py`, `gen_shapes.py`), nicht von Hand ändern |
-| `src/ctor/`, `src/props/`, `src/lifted/` | überwiegend mit Werkzeugen erzeugter Code, noch wenig lesbar |
-| `src/unk/` | Funktionen, deren Zugehörigkeit noch unklar ist |
-| `port/` | Plattform-Ersatz für die PC-Version (Grafik, Ton, Eingabe, Dateien) und der Launcher |
-| `data/` | Liste aller Funktionen (`functions.csv`), Duplikate, Laufzeit-Zählungen |
-| `config/` | erwartete Version des Dumps, Compiler-Optionen |
-| `tools/`, `ghidra_scripts/` | Werkzeuge, Austausch von Namen mit Ghidra |
-| `docs/` | Anleitungen und Nachschlagewerk |
-| `orig/`, `build/`, `toolchains/` | nur lokal, nicht im Git |
-
-## Was im Binary steckt
+## Where to go on
 
 | | |
 |---|---|
-| SDK | NintendoSDK 19.3.15 (clang, aarch64) |
-| Code | 20 MB `.text`, rund 98 700 Funktionen (Grenzen aus `.eh_frame`) |
-| Symbole | gestrippt: nur 30 Exporte (`nnMain`, `malloc`, …) und 449 SDK-Importe |
-| RTTI | keins (`-fno-rtti`), Klassennamen also nur aus Strings |
-| Adressen | `main` liegt in allen Tools bei `0x7100000000` |
+| contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| what each tool does | [tools/README.md](tools/README.md) |
+| notes on matching, checking and the PC version | [docs/claude/](docs/claude) |
+| all documents (instructions are German) | [docs/README.md](docs/README.md) |
+| code by others and its licenses | [THIRD_PARTY.md](THIRD_PARTY.md) |
 
-`sdk` und `subsdk0` (NintendoSDK, NVN, Movie) gehören nicht dazu. Für die PC-Version ersetzt sie `port/`.
+`src/` and `include/` hold the decompiled code, `port/` the replacement for the console's system and the launcher. Much of
+`src/ctor`, `src/props` and `src/lifted` was written by tools and is not very readable yet. A large part of the code was
+written with Claude Code; `CLAUDE.md` holds its rules.
 
-## Hinweise
-
-- Ein großer Teil des Codes ist mit Claude Code entstanden. `CLAUDE.md`, `.claude/` und `docs/claude/` sind dessen Regeln und Notizen.
-- Lizenz: `port/` und `tools/` stehen unter MIT. Für den dekompilierten Code in `src/` und `include/` gibt es keine Lizenz, denn
-  er ist vom Spiel abgeleitet. Genaues steht in [LICENSE.md](LICENSE.md).
-- Code und Vorlagen von anderen stehen mit ihren Lizenzen in [THIRD_PARTY.md](THIRD_PARTY.md).
+License: `port/` and `tools/` are under the MIT license. For the decompiled code in `src/` and `include/` none is granted, since it
+is derived from the game. See [LICENSE.md](LICENSE.md).

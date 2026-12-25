@@ -1,7 +1,7 @@
 # lamorn-archive
 
 Decompilation of Metroid Prime 4: Beyond (Switch 1) `main`. The user writes German; code, comments and
-tool output stay English, README is German (README.en.md is its short English form: keep both in step).
+tool output stay English, README is English, README.de.md is its longer German form: keep both in step.
 
 ## Rules
 - Never commit or copy game data into tracked files: orig/ and build/ are ignored. Addresses, sizes,

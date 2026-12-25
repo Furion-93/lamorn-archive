@@ -23,6 +23,51 @@ Linux** mit eigenem Launcher.
 
 Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
 
+## Was die PC-Version mitbringt
+
+Das Spiel bekommt einen eigenen Bereich „PC-Einstellungen“ in seinen Menüs, in allen Sprachen des Spiels. Ab Werk läuft es
+weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
+
+**Bild**
+- Interne Auflösung bis 3840 × 2160, dazu Supersampling bis 200 %
+- Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
+- Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
+- Sichtfeld von 70 bis 120 Grad
+- Schärfere Schatten und Texturen, mehr Details in der Ferne, Kantenglättung und Nachschärfen
+- Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
+
+**Steuerung**
+- Maus und Tastatur, auch in den Menüs; Tasten und Controller-Knöpfe frei belegbar
+- Switch-, Xbox- und PlayStation-Controller mit den passenden Symbolen in Texten und Menüs
+- Zielen mit Bewegungssensor, wenn der Controller einen hat; Widerstand der Trigger beim DualSense
+- Einstellbar: Mausgeschwindigkeit, Vibration, tote Zone der Sticks
+
+**Komfort**
+- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal
+- Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
+- Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
+- Fotomodus mit freier Kamera und Bildschirmfotos als PNG
+- Laden ohne Bildratengrenze; Pause, wenn du das Fenster wechselst oder der Controller ausfällt
+- Funksprüche hören, nur lesen oder abschalten, mit Protokoll zum Nachlesen
+- Vi-O-La-Radio mit allen Titeln von Anfang an, ohne amiibo
+
+**Barrierefreiheit**
+- Filter für drei Arten von Farbenblindheit, Gamma, Kontrast und Farbstärke
+- Größe von Untertiteln, Meldungen und HUD, dazu die Deckkraft des HUDs
+
+**Neue Spielweisen** (freiwillig, immer nur eine von beiden)
+- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
+  globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
+- **Randomizer:** vertauscht Anzüge, Strahlen und Fähigkeiten nach einem Seed. Mit Logik kommt nichts Nötiges später als im
+  Original
+
+**Launcher**
+- Prüft deinen Dump, richtet das Spiel ein und startet es
+- Stellt Bildqualität und Renderer ein, holt frühere Spielstände zurück und erstellt Fehlerberichte ohne Spieldateien
+
+Die PC-Version ist noch eine Testversion, nicht jede Funktion ist in jedem Gebiet erprobt. Einzelheiten:
+[docs/spielen.md](docs/spielen.md) und [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
+
 ## Was du brauchst
 
 | | |

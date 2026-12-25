@@ -22,6 +22,50 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 
 Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
 
+## What the PC version adds
+
+The game gets a "PC Settings" section in its own menus, in all languages of the game. Out of the box it runs much like on the
+console; what changes is up to you.
+
+**Picture**
+- Internal resolution up to 3840 × 2160, plus supersampling up to 200 %
+- Frame rate 60, 90, 120, 144 or unlimited, the game speed stays the same
+- Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
+- Field of view from 70 to 120 degrees
+- Sharper shadows and textures, more detail in the distance, anti-aliasing and sharpening
+- Four quality levels and a search for the best one on your PC; F4 compares with the original picture
+
+**Controls**
+- Mouse and keyboard, in the menus too; keys and controller buttons can be reassigned
+- Switch, Xbox and PlayStation controllers with matching symbols in texts and menus
+- Aiming by motion sensor if the controller has one; trigger resistance on the DualSense
+- Adjustable: mouse speed, vibration, dead zone of the sticks
+
+**Quality of life**
+- Every cutscene can be skipped, even the first time
+- Ten save slots instead of three, plus automatic backups that the launcher can restore
+- Quick menu over the running game and up to four settings profiles, for example for TV and laptop
+- Photo mode with a free camera, and screenshots as PNG
+- Loading without a frame rate limit; the game pauses when you switch windows or the controller drops out
+- Radio messages: listen, only read or turn off, with a log to read them again
+- Vi-O-La radio with all tracks from the start, without amiibo
+
+**Accessibility**
+- Filters for three kinds of color blindness, gamma, contrast and saturation
+- Size of subtitles, messages and HUD, and the opacity of the HUD
+
+**New ways to play** (optional, one of the two at a time)
+- **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
+  open goals, a shot of your choice and bounties in Sol Valley
+- **Randomizer:** swaps suits, beams and abilities by a seed. With logic on, nothing you need comes later than in the original
+
+**Launcher**
+- Checks your dump, sets the game up and starts it
+- Sets picture quality and renderer, restores earlier saves and writes error reports without game files
+
+The PC version is still a test version, and not every feature has been tried in every area. Details (German):
+[docs/spielen.md](docs/spielen.md) and [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
+
 ## What you need
 
 | | |

@@ -1,0 +1,119 @@
+# Checks a pull request without the game: tools/ci_check.py, and the build and tests of port/. A private repository pays
+# for every started minute, so each part only runs when the change can touch it, and a new push stops the run before it.
+name: Check
+
+on:
+  pull_request:
+  push:     # fills the toolchain cache, which pull requests can only read from master
+    branches: [master]
+    paths:
+      - tools/fetch_llvm.py
+      - tools/fetch_vulkan.py
+      - .github/workflows/check.yml
+  workflow_dispatch:    # everything
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Repository and src
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      port: ${{ steps.plan.outputs.port }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2    # of a pull request: the merge with master, and master as its first parent
+          persist-credentials: false
+      - name: Repository
+        run: python3 tools/ci_check.py repo
+      - name: What the change needs
+        id: plan
+        if: ${{ !cancelled() }}
+        run: python3 tools/ci_check.py plan ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }} | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        if: ${{ !cancelled() && (steps.plan.outputs.code == 'true' || steps.plan.outputs.equiv == 'true') }}
+        with:
+          path: toolchains
+          key: llvm-${{ hashFiles('tools/fetch_llvm.py') }}
+      - name: Compile src
+        if: ${{ !cancelled() && steps.plan.outputs.code == 'true' }}
+        run: |
+          python3 tools/fetch_llvm.py
+          python3 tools/ci_check.py code ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }}
+      - name: Tests of equiv.py
+        if: ${{ !cancelled() && steps.plan.outputs.equiv == 'true' }}
+        run: |
+          python3 tools/fetch_llvm.py
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" tools/equivtest/run.py
+
+  port:
+    name: PC version
+    needs: code
+    if: ${{ !cancelled() && needs.code.outputs.port == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SDL2_VERSION: 2.32.10
+      SDL2_SHA256: 83a5d74012311edc3c0d40ea6faecbe57ad692aa033fa5dc273cc937e3938ff2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v5
+        with:
+          path: ~/debs
+          key: debs-${{ hashFiles('.github/workflows/check.yml') }}
+          restore-keys: debs-
+      - name: Packages
+        run: |
+          # the runners' own mirror was at times slower than 100 KB/s; what is in ~/debs is not fetched again
+          echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
+          sudo rm -f /var/lib/man-db/auto-update   # saves the slow index of the manual pages
+          mkdir -p ~/debs/partial
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends -o Dir::Cache::Archives="$HOME/debs" -o APT::Keep-Downloaded-Packages=true \
+            ninja-build pkg-config libsdl2-dev libgl-dev libegl-dev \
+            libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers vulkan-validationlayers ffmpeg libavformat-dev libavcodec-dev \
+            libavutil-dev libswscale-dev libgtk-3-dev clang-18 g++-mingw-w64-x86-64-posix
+          sudo rm -rf ~/debs/partial ~/debs/lock
+          sudo chown -R "$USER" ~/debs
+      - uses: actions/cache@v5
+        id: toolchains
+        with:
+          path: toolchains
+          key: port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}
+      - name: Vulkan headers, glslang, SDL2 for Windows
+        if: steps.toolchains.outputs.cache-hit != 'true'
+        run: |
+          python3 tools/fetch_vulkan.py
+          python3 tools/fetch_vulkan.py --target windows
+          rm -rf toolchains/vulkan/build-*
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdl2.tar.gz" \
+            "https://github.com/libsdl-org/SDL/releases/download/release-$SDL2_VERSION/SDL2-devel-$SDL2_VERSION-mingw.tar.gz"
+          echo "$SDL2_SHA256  $RUNNER_TEMP/sdl2.tar.gz" | sha256sum -c
+          mkdir -p toolchains/sdl2 && tar -xzf "$RUNNER_TEMP/sdl2.tar.gz" -C toolchains/sdl2
+      - name: Build for Linux
+        run: |
+          cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/port
+          python3 tools/ci_check.py launcher --target linux
+          python3 tools/package.py --launcher --target linux
+      - name: Tests
+        run: ctest --test-dir build/port --output-on-failure -j "$(nproc)"
+      - name: Build for Windows
+        if: ${{ !cancelled() }}
+        run: |
+          cmake -S port -B build/port-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DMP4PORT_GAME_ABI=ON -DMP4PORT_FFMPEG=OFF \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/mingw-w64.cmake" -DMP4_MINGW_CLANG=clang++-18
+          cmake --build build/port-win
+          python3 tools/ci_check.py launcher --target windows
+          python3 tools/package.py --launcher

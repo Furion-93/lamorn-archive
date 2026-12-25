@@ -1,0 +1,39 @@
+// Initializer of a record (vtable 0x71017838D8, kind 5) with three identity blocks. Names are guesses.
+#include "types.h"
+
+extern u8 G_71017838D8[] __asm__("g_71017838D8");
+
+struct IdentityBlock401110 {
+    f32 v[8];  // 1 0 0 0 0 1 0 0
+};
+
+struct Record401110 {
+    void* mVtbl;
+    s32 mId;      // 0x08
+    s32 mKind;    // 0x0C, 5
+    u16 mSlot;    // 0x10
+    u16 mFlags;   // 0x12
+    IdentityBlock401110 mBlocks[3];  // 0x14
+};
+
+void InitRecord401110(Record401110* self, s32 id, u16 slot);  // 0x7100401110
+
+// 0x7100401110
+void InitRecord401110(Record401110* self, s32 id, u16 slot) {
+    self->mId = id;
+    self->mKind = 5;
+    self->mSlot = slot;
+    self->mVtbl = G_71017838D8;
+    self->mFlags = 0;
+    for (int i = 0; i < 3; i++) {
+        IdentityBlock401110& b = self->mBlocks[i];
+        b.v[0] = 1.0f;
+        b.v[1] = 0.0f;
+        b.v[2] = 0.0f;
+        b.v[3] = 0.0f;
+        b.v[4] = 0.0f;
+        b.v[5] = 1.0f;
+        b.v[6] = 0.0f;
+        b.v[7] = 0.0f;
+    }
+}

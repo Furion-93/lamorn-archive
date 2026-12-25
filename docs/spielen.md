@@ -1,0 +1,138 @@
+# PC-Version bauen, starten und verpacken
+
+## Bauen und starten unter Linux
+
+Der dekompilierte Code (`src/`) wird für x86-64 übersetzt und mit `port/` zu einem Linux-Programm gelinkt.
+Was noch nicht dekompiliert ist, wird zu einem Stub, der seine Adresse einmal ins Log schreibt. Die Daten
+des Spiels (`.rodata`/`.data` aus `main`, RomFS) stehen nicht im Programm: Es liest sie bei jedem Start aus deinem Dump. Wie weit das Spiel damit kommt, steht in [`docs/claude/port.md`](claude/port.md).
+
+Pakete (Ubuntu 24.04):
+
+```bash
+sudo apt install g++ cmake ninja-build pkg-config clang-17 llvm-17 libsdl2-dev libgl-dev libegl-dev \
+    libavformat-dev libavcodec-dev libavutil-dev libswscale-dev python3-lz4
+```
+
+Bauen (nach der [Einrichtung](einrichtung.md), die `orig/main.nso` und `data/functions.csv` anlegt):
+
+```bash
+cmake -S port -B build/port-game-linux -DCMAKE_BUILD_TYPE=Release -DMP4PORT_GAME_ABI=ON
+cmake --build build/port-game-linux -j
+MP4_CLANG=/usr/lib/llvm-17/bin/clang .venv/bin/python tools/x86check.py --target linux --obj
+.venv/bin/python tools/x86link.py --target linux
+```
+
+`x86check.py --obj` legt die Objekte in `build/x86obj/linux` ab, `x86link.py` schreibt das Programm
+`build/x86link/linux/mp4` und in `build/x86link/report.txt`, welche Funktionen Stubs sind. Ändert sich nur
+`port/`, genügt nach dem `cmake --build` ein `x86link.py --target linux --relink`.
+
+Starten:
+
+```bash
+MP4_ROMFS=/pfad/zum/dump/romfs MP4_SAVE=~/mp4/save MP4_CACHE=~/mp4/cache build/x86link/linux/mp4
+```
+
+| Variable | Bedeutung | Standard |
+|---|---|---|
+| `MP4_ROMFS` | entpacktes RomFS des Dumps (`rom:`) | `romfs` |
+| `MP4_MAIN` | `exefs/main` des Dumps (Datei oder Ordner), muss zur Version passen, mit der gebaut wurde | `main.nso` oder `exefs/main` neben dem Programm, `exefs/main` neben dem RomFS-Ordner, `orig/main.nso` des Repos |
+| `MP4_SAVE` | Ordner für Spielstände (`save:`) | `save` |
+| `MP4_CACHE` | Cache-Speicher des Spiels | `cache` |
+| `MP4_SHADERCACHE` | Shader-Caches des Ports (übersetztes GLSL, gelinkte Programme) | `<MP4_CACHE>/../shadercache`, ohne `MP4_CACHE` neben `MP4_SAVE` |
+| `MP4_WIDTH`, `MP4_HEIGHT` | Fenstergröße beim Start | 1920 × 1080 |
+| `MP4_FULLSCREEN` | im Vollbild starten | aus |
+
+Weitere Variablen (Ton, Sprache, Handheld, Switch 2, Diagnose) stehen in [`port/README.md`](../port/README.md).
+Relative Pfade gelten vom Arbeitsordner aus.
+
+Steuerung mit Tastatur und Maus (eigene Belegung über `MP4_KEYS`, siehe `port/README.md`):
+
+| Taste | Switch |
+|---|---|
+| WASD | linker Stick |
+| Pfeiltasten | rechter Stick |
+| Enter | A |
+| Backspace | B |
+| X | X |
+| Y oder Z | Y |
+| Q / E | L / R |
+| linke Umschalttaste | ZL |
+| Leertaste | ZR |
+| Strg links / rechts | Klick linker / rechter Stick |
+| I / J / K / L | Steuerkreuz oben / links / unten / rechts |
+| Escape | + |
+| Tab | − |
+| F1 | Maus fangen: sie steuert den rechten Stick, linke Taste ZR, rechte Taste ZL |
+| F3 | Leistungsanzeige: aus, Bilder pro Sekunde, Details |
+| F4 | Vergleich: Originalbild ↔ eigene Bildeinstellungen |
+| F11 | Docked ↔ Handheld |
+| F12 | Bildschirmfoto (PNG im Ordner `screenshots` neben den Spielständen) |
+| Alt+Enter | Vollbild an/aus |
+
+Liegt ein anderes Fenster vorn oder verliert der Controller die Verbindung, macht das Spiel Pause (abschaltbar: PC-Einstellungen, System).
+
+Controller funktionieren über SDL, die Tasten liegen an den Positionen wie bei Nintendo. Texte und Menüs zeigen die Symbole des Controllers
+(Switch, Xbox, PlayStation).
+
+Unter „PC-Einstellungen“, Anzeige, stehen auch das Bildformat (16:9, 21:9 oder wie das Fenster) sowie Größe und Deckkraft des HUDs.
+
+Auf der Seite „Randomizer“ lassen sich die Gegenstände des Spiels vertauschen: einschalten, Seed würfeln oder eingeben, neu starten, neues Spiel
+beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
+
+Im Hauptmenü des Titelbilds schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein. Das Spiel startet dabei
+neu. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
+gespeichert wurde.
+
+## Paket mit Launcher (Windows und Linux)
+
+`tools/package.py` baut aus `build/x86link/mp4.exe` ein Paket für Spieler: `build/package/MP4.zip` mit dem Launcher
+(`port/setup`), dem Programm und seinen DLLs. Im Paket steckt nichts vom Spiel; ein Programm, das noch Originaldaten
+enthält, lehnt das Skript ab.
+
+```powershell
+.venv\Scripts\python tools\x86link.py       # einmal ganz, nicht --relink
+.venv\Scripts\python tools\package.py
+```
+
+Der Spieler entpackt das Paket in einen eigenen Ordner, startet `Launcher.exe` und wählt seinen entpackten Dump (`exefs` und
+`romfs`, Spiel und Update zusammengeführt). Der Launcher prüft die Version, übernimmt die Dateien (feste Links auf demselben
+NTFS-Laufwerk, sonst eine Kopie, etwa 27 GB) und startet danach das Spiel.
+
+Im Launcher lässt sich die Bildqualität in Stufen wählen (Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
+und V-Sync. Der Renderer (OpenGL oder Vulkan) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
+stehen auch „Dateien prüfen“ und „Neu installieren“. „Spielstände“ holt einen früheren Stand zurück: Das Spiel kopiert ihn vor der ersten
+Änderung jedes Starts nach `save_backup`, die letzten zehn und der älteste bleiben. „Bildschirmfotos“ öffnet den Ordner der F12-Bilder. „Fehlerbericht“ speichert Log, Einstellungen und
+Systemdaten als `MP4-report-<Zeit>.zip` im Spielordner: ohne Spieldateien, Benutzername und Benutzerordner sind ersetzt.
+
+Für Linux (auf Linux oder in WSL, braucht `libgtk-3-dev`):
+
+```bash
+python3 tools/x86link.py --target linux
+python3 tools/package.py --target linux     # build/package/MP4-linux.tar.gz
+```
+
+SDL2, OpenGL, GTK 3 und FFmpeg kommen dort aus dem System des Spielers. Das Paket läuft deshalb nur auf Distributionen mit derselben
+FFmpeg-Hauptversion und einer mindestens so neuen glibc wie beim Bauen; die nötigen Pakete stehen in seiner `README.txt`.
+
+Als eine einzige Datei, die SDL2 und FFmpeg mitbringt:
+
+```bash
+python3 tools/appimage.py                   # build/package/MP4-x86_64.AppImage
+```
+
+Beim ersten Mal baut das Skript beide Bibliotheken aus dem Quelltext (einige Minuten); die nötigen apt-Pakete stehen oben im Skript. Das
+Spiel wird in den Ordner `MP4` neben dem AppImage installiert, dort liegen auch Spielstände und Log. Vom System kommen glibc (mindestens so
+neu wie beim Bauen, unter Ubuntu 24.04 also 2.38 oder neuer), OpenGL und GTK 3. Ohne FUSE: `APPIMAGE_EXTRACT_AND_RUN=1 ./MP4-x86_64.AppImage`.
+
+Als Flatpak, unabhängig von Distribution und glibc des Spielers:
+
+```bash
+python3 tools/flatpak.py                    # build/package/MP4.flatpak
+flatpak install --user build/package/MP4.flatpak
+flatpak run io.github.mp4port.Launcher
+```
+
+GTK 3 und OpenGL kommen aus der Laufzeitumgebung `org.gnome.Platform`, die flatpak beim Installieren von Flathub holt (gut 1 GB, einmalig).
+Das Spiel liegt in `~/.var/app/io.github.mp4port.Launcher/data/MP4`. Es darf den Dump nur lesen und hat kein Netzwerk. Der Dump wird immer
+kopiert, es braucht also noch einmal so viel Platz; danach wird er nicht mehr gebraucht. `flatpak uninstall --delete-data` löscht auch
+Spiel und Spielstände.

@@ -1,0 +1,67 @@
+# message/state hashes, session s3 (static: connections + HandleMessage constants, out/type_vtables.tsv)
+877ed630	timer.start	Starts the Timer 0x9e8a4940	hm F_83F5D50 handles it; sent on entity ACTV (58) and MenuItem activate 1bd14ac2 (57)
+8b072938	timer.elapsed	State of the Timer: fired 651d6dfd seconds after start	only Timer 0x9e8a4940 fires it (to entities, conditions, switches)
+909dfdc5	float.set	Sets the FloatValue 0xd855b36e (payload SDAP 2bfd7e9c float)	senders BoolToFloat ca4e7ce0, SliderSetting 00670640, FloatCurveRemap c024bf06, EnumToFloat 02399032; hm F_8491D30
+eb6bba23	float.changed	State of FloatValue 0xd855b36e: forwards its value	targets ControlParamSetter 860b7761 (26), other FloatValues
+860b7761	param.set	Writes the float into the controller tuning parameter of ControlParamSetter 0x40f9629d	senders BoolToFloat, FloatValue, FloatCurveRemap, EnumToFloat; hm F_8BE3FA8 handles only it
+ca4e7ce0	booltofloat.out	State of BoolToFloat 0xde3024e9: converted value ready	outs to 909dfdc5 / 860b7761 only
+c024bf06	curve.out	State of FloatCurveRemap 0xecffb88f: remapped value ready	outs to 909dfdc5 / 860b7761 only
+02399032	enumtofloat.out	State of EnumToFloat 0x69504acb: mapped value ready	outs to 909dfdc5 / 860b7761 only
+7a19246c	booltofloat.in	OptionSetting read-back (on d344495a) into BoolToFloat 0xde3024e9	71/71 from a190eaa2 d344495a; hm F_8BDCD5C handles 7a19246c
+a5147ef6	curve.in	OptionSetting float read-back (on 070e0edb) into FloatCurveRemap 0xecffb88f	56/56 from a190eaa2 070e0edb; hm F_8BECA18
+07f0f9fd	enumtofloat.in	OptionSetting enum read-back (on c6cbc9ac) into EnumToFloat 0x69504acb	19/19 from a190eaa2 c6cbc9ac; hm F_886D8DC
+d509f1d3	random.trigger	Makes RandomTrigger 0x65e2349b fire one random 180aa7b3 connection	hm F_84AA388 (LCG 41c64e6d) handles d509f1d3
+180aa7b3	random.out	State of RandomTrigger: the randomly chosen output	11 connections -> 73263fa4 sound play
+1b82e133	selector.set_index	Sets the EnumSelector 0x5445f685 value index (SDAP c2add041{e845edf4: index})	BoolStore/BoolSwitch send it with index 0/1; hm F_89264A0
+f3cd3d8d	sound.finished	State of SoundPlayer 0xfdd83489: sound ended	hm F_83DBBD0 contains it; outs to Timer 877ed630 / entities
+73263fa4	sound.play	Starts the SoundPlayer 0xfdd83489	hm F_83DBBD0 handles 73263fa4 and a6396ef1; sent by relays, switches, SliderBar steps
+a6396ef1	sound.stop	Stops the SoundPlayer 0xfdd83489	entity ICTV sends it (72) - stop on deactivation; SliderBar release d1f40a9b sends it
+7396f550	texture.set_index	Selects the texture of TextureSwitcher 0xd8726471 (SDAP c2add041{e845edf4: index})	hm F_8127108 handles 7396f550; sent by BoolStore on 54d8e12e/80ed9147 (140 each) and BoolSwitch true/false
+b8fe9fd9	counter.set	Sets the IntCounter 0xa7db53c1 (value in payload)	Difficulty items send it on focus; OptionSetting enum read-back b70db311 sends it (142)
+3c8ee46a	counter.changed	State of IntCounter: value changed; each connection filtered by SDEC f0e34255{4aeb1e08 = value}	SDEC values 0..3 on one counter's connections (C7158)
+b8665fff	rumble.play	Starts the RumblePlayer 0x224f782c (pattern from 8de8268c)	580/580 to 224f782c; hm F_843ACCC: time +212 = 0, active +216 = 1, registers update; type code reaches nn::hid::VibrationPlayer::Play
+75ec7c2d	rumble.stop	Stops the RumblePlayer 0x224f782c	hm F_843ACCC: active +216 = 0, unregisters update, F_843B904(.., 1)
+f064a088	timer.stop_reset	Stops the Timer and reloads its time from the duration (F_83F63F4 mode 5)	hm F_83F5D50; 136 uses, mostly from relays
+c8af8072	timer.pause	Pauses the Timer: running flag +200 = 0, remaining time kept	hm F_83F5D50 branch c8af8072; also sent to OptionSetting (4, no branch there)
+69ad60b1	timer.resume	Resumes the Timer with its remaining time (running = time > 0)	hm F_83F5D50 branch 69ad60b1 reads +128, no reload
+1bb7c110	timeline.play	TimelinePlayer 0xcc8f9ff2: start playing (flag +156 |= 64)	hm F_8774D10; same scheme as anim.play of the UiAnimator
+453abc2a	timeline.dir_forward	TimelinePlayer: direction forward (+156 = (f&192)|1)	hm F_8774D10; cf. anim.dir_forward
+8e364fc3	timeline.dir_backward	TimelinePlayer: direction backward (+156 &= 192)	hm F_8774D10; cf. anim.dir_backward
+84507813	anim.reached_end	State of UiAnimator 0xb85d6790: time crossed the end mark (+200) moving forward; playing stops (mode byte +212 back to 1)	F_844A888: fires the literal at 0x93c4fc4 on old<+200<=new and clears flag 64; other refs F_82533A4/F_80D46A8; data: focus-in animations end here
+6832bfc0	anim.reached_start	State of UiAnimator 0xb85d6790: time crossed the start mark (+196) moving backward	F_844A888: fires the literal at 0x93c4704 on old>+196>=new; data: 197x -> ICTV (deactivate the faded-out highlight)
+1542a1a0	counter.changed	State of IntCounter 0xa7db53c1: value changed (after clamping to 0..max)	F_81231C8: new value (clamped to [0, +84 max]) stored at +80, fires only if old != new
+14f6ecb8	counter.zero	State of IntCounter: value changed and is now 0	F_81231C8: new == 0 -> 14f6ecb8 else 646cf055
+646cf055	counter.nonzero	State of IntCounter: value changed and is now > 0	F_81231C8 (see counter.zero)
+e5d0b94a	counter.at_max	State of IntCounter: value changed and equals the maximum ce73c1a7	F_81231C8: new == +84 -> e5d0b94a else 2d2ca054
+2d2ca054	counter.below_max	State of IntCounter: value changed and is below the maximum	F_81231C8 (see counter.at_max)
+05e88ece	list.hide_items	ListController 0x07edf6b2: hides its items (flag +192 = 0) and fires 799adc8b (if it changed)	hm F_85F2098 -> F_85F3AA4(this, sender, 0)
+2dc8d16a	list.show_items	ListController: shows its items (flag +192 = 1) and fires b0d14d16 (if it changed)	hm F_85F2098 -> F_85F3AA4(this, sender, 1)
+799adc8b	list.items_hidden	State of ListController: the items were hidden (flag +192 became 0)	F_85F3AA4; 34 connections to relays
+b0d14d16	list.items_shown	State of ListController: the items were shown (flag +192 became 1)	F_85F3AA4; 30 connections to relays
+f129a80f	list.set_option_flag	ListController: stores the bool of a setting read-back payload (SDAP 3346656e, byte +8) at +260; true also loads data float +32 into +256	hm F_85F2098 -> F_85F21CC; 154/154 with SDAP 3346656e from relays
+47321e8b	layout.update	LayoutList 0x2c4f2d31: re-runs its layout (F_84496BC(this, sender, 0, 0))	hm F_84480B8 branch; sent on entity ACTV (147) and by relays
+14ff879a	scene.ready	State fired by SceneReadyTrigger 0x00c80ddc when engine event 17 arrives: once at the end of a world load	F_8C53F4C (event id 0x11 only); hook log out/hooklog_tp7.log: 60 calls with event 0x11 at 47.71/48.27 s, loading screen ends at 48.61 s
+33f000c2	anim.seek	UiAnimator 0xb85d6790: jumps to the time in the payload (SDAP 2bfd7e9c float); crossing the start/end mark fires anim.reached_start/reached_end	hm F_844A1E0 -> F_844AA08 -> F_844A888(payload+8 = new time) + F_844AAF4; 84/84 with float SDAP 2bfd7e9c, mostly from MenuItems
+fa78a041	layout.flag_on	LayoutList 0x2c4f2d31: sets its flag +390 (if not set) and fires its a5e1e779 connections	hm F_84480B8 branch fa78a041 (WR8 +390 = 1); sent by MenuItem ee94561d (67) and relays
+318cde1e	layout.flag_on_b	LayoutList: same effect as fa78a041 (flag +390 = 1, fires a5e1e779) through a second branch	hm F_84480B8 branch 318cde1e
+be5307e2	layout.flag_off	LayoutList: clears flag +390 and fires its a5e1e779 connections	hm F_84480B8 (WR8 +390 = 0); sent by MenuItem 4f0cff8b (103) and relays
+bc74c1bd	pausemenu.set_open	to HintSystem 91666769 (from the menu state machine 8832ea4d): marks the pause menu as open, manager ctx+0x7F5D0 field +360 = 1 (payload 0) or 2 (payload 1). Counterpart 73f0b177 sets 0. > 0: the window "Pause Menu" is drawn. 2: it is also the lowest drawn window, so the windows below it (the game view) are not drawn	HandleMessage F_9342E94 L_9344044. Readers: the menu layer the code itself names "Pause Menu" (constructor F_89F2D28, vtable 0x9810838): slot +32 F_91F8EE4 = field > 0, slot +24 F_91F8F0C = field is 2. ROOM: 6x from C4354 (FSMC be57df1e), SDAP 3346656e, payload 1 four times, 0 twice. Round 139. Window class "Pause Menu" (F_89F2D28, vtable 0x9810838): slot 3 F_91F8F0C = field == 2, slot 4 F_91F8EE4 = field > 0. F_8E7B950 walks the window stack: slot 4 = draw this window, slot 3 = start drawing here. Round 141
+9cb09606	selector.set_index_float	to the EnumSelector 5445f685: selects the value whose index is the float in the payload, rounded	HandleMessage 0x71009204A0 -> SetIndex 0x7100920748
+068b2aa3	selector.next	to the EnumSelector 5445f685: selects the value with the next higher index, after the last the first	HandleMessage 0x71009204A0 -> SelectNext 0x7100920AE4
+667fe4e4	selector.previous	to the EnumSelector 5445f685: selects the value with the next lower index, before the first the last	HandleMessage 0x71009204A0 -> SelectPrevious 0x7100920C0C
+cf5497e4	selector.lowest	to the EnumSelector 5445f685: selects the value with the lowest index	HandleMessage 0x71009204A0 -> SelectLowest 0x7100920CA8
+bb04344b	enumsel.replace_value	to the EnumSelector 5445f685: name and number of the value with the payload's index (+24) are replaced by the payload's	HandleMessage 0x71009204A0 -> ReplaceValue 0x7100920B78
+b3521a39	enumsel.remove_value	to the EnumSelector 5445f685: removes the value with the index in the payload	HandleMessage 0x71009204A0 -> RemoveValue 0x7100920AA0
+5e633f7d	enumsel.selected_next	output of the EnumSelector 5445f685: a step to the next value has changed the index	SelectNext 0x7100920AE4
+00b928bc	enumsel.selected_previous	output of the EnumSelector 5445f685: a step to the previous value has changed the index	SelectPrevious 0x7100920C0C
+fc7aaf70	enumsel.index_left	output of the EnumSelector 5445f685: the old index before a change (or on deactivation, 18ea6854), to connections with SDEC 0ceae520 = index	FireIndexLeft 0x7100920954, called by SetIndex 0x7100920748 and OnStateChange 0x7100C4DC48
+79f739e3	image.next	to an ImageWidget with a list of images: the next one	HandleMessage 0x710081A468 -> StepImage 0x710081AFC0 with 1
+9f13023f	image.previous	to an ImageWidget with a list of images: the previous one	HandleMessage 0x710081A468 -> StepImage 0x710081AFC0 with -1
+f901ea7f	image.show_part	to an ImageWidget with an animated model: shows the part with the index in the payload	HandleMessage 0x710081A468 -> SetPartVisible 0x710081AC84
+f474660f	image.hide_part	to an ImageWidget with an animated model: hides the part with the index in the payload	HandleMessage 0x710081A468 -> SetPartVisible 0x710081AC84
+cd5ec842	image.show_part_if_active	image.show_part f901ea7f, but only while the ImageWidget is active	HandleMessage 0x710081A468 -> 0x7101007788
+00072f5e	image.hide_part_if_active	image.hide_part f474660f, but only while the ImageWidget is active	HandleMessage 0x710081A468 -> 0x7101007788
+10bba480	image.play_default	to an ImageWidget with a sprite: plays its default animation (name is a guess)	HandleMessage 0x710081A468 -> 0x71003295FC
+cbe75bde	image.play	to an ImageWidget with a sprite: plays the animation described by the payload; 79892c8f and 1b950c93 are two more forms of it, their differences are not known	HandleMessage 0x710081A468 -> Play 0x710081B09C (0x710081B0EC, 0x710081B13C)
+ef9af5db	image.stop	to an ImageWidget with a sprite: stops the animation; if one was playing the state 58095737 follows	HandleMessage 0x710081A468 -> StopAnimation 0x710081B190
+58095737	image.animation_ended	output of the ImageWidget df31ec16: event 0 of the sprite's animations, also after image.stop ef9af5db (name is a guess)	OnSpriteEvent 0x7100669A1C, StopAnimation 0x710081B190

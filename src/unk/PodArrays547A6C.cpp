@@ -1,0 +1,27 @@
+// Resizes the three float arrays of an object for a grid of a given width and height. Names are
+// guesses.
+#include "unk/PodArrayReserve547A6C.h"
+
+struct Grid547A6C {
+    u8 _00[0x80];
+    PodArray547A6C<f32> mInner;   // 0x80, (width - 2) entries
+    PodArray547A6C<f32> mInner2;  // 0x90, (width - 2) entries
+    PodArray547A6C<f32> mCells;   // 0xA0, width * height entries
+
+    void Resize(s32 width, s32 height);  // 0x7100547A6C
+};
+
+// 0x7100547A6C
+[[gnu::cold]] void Grid547A6C::Resize(s32 width, s32 height) {  // hot 10000
+    u64 inner = (u64)(u32)((width > 2 ? width : 2) - 2);
+    if ((u64)(s64)mInner.mCapacity < inner)
+        GrowPodArray547A6C(&mInner, inner);  // cold
+    mInner.mCount = (s32)inner;
+    if ((u64)(s64)mInner2.mCapacity < inner)
+        GrowPodArray547A6C(&mInner2, inner);  // cold
+    mInner2.mCount = (s32)inner;
+    s32 cells = height * width;
+    if ((u32)mCells.mCapacity < (u32)cells)
+        GrowPodArray547A6C(&mCells, (u64)(s64)cells);  // cold
+    mCells.mCount = cells;
+}

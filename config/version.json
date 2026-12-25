@@ -1,0 +1,9 @@
+{
+  "game": "Metroid Prime 4: Beyond (Switch 1)",
+  "title_id": "010019A01E2F2000",
+  "module": "main",
+  "build_id": "8275fbe1ec5191c279f3a943ad8524f4bab087a3",
+  "nso_sha256": "c161fc96a95dc2dbe57f802909929c681535ec240077dde2f0f6dae8f8128cf4",
+  "sdk": "NintendoSdk_nnSdk-19_3_15-Release",
+  "base": "0x7100000000"
+}

@@ -1,0 +1,48 @@
+// Measuring pass over a property block (u16 count, then id, size, value; unknown ids are skipped):
+// {alignment, size} of what the block holds. Written by tools/gen_props.py. Names are guesses.
+#include "game/PropertySize.h"
+#include "stream/ReadHot.h"
+
+AllocSize Fn_71006597B0(CInputStream& in) __asm__("Fn_71006597B0");
+AllocSize Fn_7100659964(CInputStream& in) __asm__("Fn_7100659964");
+AllocSize Fn_7100662AF0(CInputStream& in) __asm__("Fn_7100662AF0");
+
+AllocSize Fn_7100842BB4(CInputStream& in) __asm__("Fn_7100842BB4");
+
+// 0x7100842BB4
+AllocSize Fn_7100842BB4(CInputStream& in) {
+    AllocSize acc = {1, 0};
+    AllocSize r;
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+        u32 id = in.ReadLong();
+        u16 size = in.ReadShort();
+        switch (id) {
+        case 0x2F2013C2:
+            r = Fn_71006597B0(in);
+            if (r.mSize != 0) {
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+            }
+            break;
+        case 0xD46F3F27:
+            r = Fn_7100659964(in);
+            if (r.mSize != 0) {
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            }
+            break;
+        case 0xF70F28FD:
+            r = Fn_7100662AF0(in);
+            if (r.mSize != 0) {
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+            }
+            break;
+        default:
+            in.Skip(size);
+            break;
+        }
+    }
+    return acc;
+}

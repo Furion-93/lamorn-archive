@@ -1,0 +1,121 @@
+// Static initializer: constant tables and ids of one translation unit.
+// Layout and order follow the original (tools/gen_init.py).
+#include "types.h"
+#include "util/Guid.h"
+
+typedef u64 u64a4 [[gnu::aligned(4)]];
+
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71019FF6F4 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71019FF718 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71019FF72C {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71019FF740 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+
+extern u64a4 g_71019FF6EC;  // 0x71019FF6EC
+extern Obj_71019FF6F4 g_71019FF6F4;  // 0x71019FF6F4
+extern Guid g_71019FF708;  // 0x71019FF708
+extern Obj_71019FF718 g_71019FF718;  // 0x71019FF718
+extern Obj_71019FF72C g_71019FF72C;  // 0x71019FF72C
+extern Obj_71019FF740 g_71019FF740;  // 0x71019FF740
+extern u32 g_71019FDA8C;  // 0x71019FDA8C
+extern u32 g_71019FF6B0;  // 0x71019FF6B0
+extern u32 g_71019FF6B4;  // 0x71019FF6B4
+extern u32 g_71019FF6B8;  // 0x71019FF6B8
+extern u32 g_71019FF6BC;  // 0x71019FF6BC
+extern u32 g_71019FF6C0;  // 0x71019FF6C0
+extern u32 g_71019FF6C4;  // 0x71019FF6C4
+extern u32 g_71019FF6C8;  // 0x71019FF6C8
+extern u32 g_71019FF6CC;  // 0x71019FF6CC
+extern u32 g_71019FF6D0;  // 0x71019FF6D0
+extern u32 g_71019FF6D4;  // 0x71019FF6D4
+extern u32 g_71019FF6D8;  // 0x71019FF6D8
+extern u32 g_71019FF6DC;  // 0x71019FF6DC
+extern u32 g_71019FF6E0;  // 0x71019FF6E0
+extern u32 g_71019FF6E4;  // 0x71019FF6E4
+extern u32 g_71019FF6E8;  // 0x71019FF6E8
+extern u32 g_71019FF754;  // 0x71019FF754
+extern u32 g_71019FF758;  // 0x71019FF758
+extern u32 g_71019FF75C;  // 0x71019FF75C
+extern u32 g_71019FF760;  // 0x71019FF760
+extern u32 g_71019FF764;  // 0x71019FF764
+extern u32 g_71019FF768;  // 0x71019FF768
+extern u32 g_71019FF76C;  // 0x71019FF76C
+extern u32 g_71019FF770;  // 0x71019FF770
+extern u32 g_71019FF774;  // 0x71019FF774
+extern f32 g_71019FF778;  // 0x71019FF778
+extern u32 g_71019FF77C;  // 0x71019FF77C
+extern u32 g_71019FF780;  // 0x71019FF780
+extern u32 g_71019FF784;  // 0x71019FF784
+extern f32 g_71019FF788;  // 0x71019FF788
+extern u32 g_71019FF78C;  // 0x71019FF78C
+extern f32 g_71019FF790;  // 0x71019FF790
+extern u32 g_71019FF794;  // 0x71019FF794
+extern u32 g_71019FF798;  // 0x71019FF798
+extern u32 g_71019FF79C;  // 0x71019FF79C
+
+void Init_01238F60() {  // 0x7101238F60
+    g_71019FDA8C = 0;
+    g_71019FF6B0 = 0;
+    g_71019FF6B4 = 0x54484B41;
+    g_71019FF6B8 = 0x434F4D50;
+    g_71019FF6BC = 0x54454D50;
+    g_71019FF6C0 = 0;
+    g_71019FF6C4 = 0x41435456;
+    g_71019FF6C8 = 0x49435456;
+    g_71019FF6CC = 0;
+    g_71019FF6D0 = 0x41435456;
+    g_71019FF6D4 = 0x49435456;
+    g_71019FF6D8 = 0x5844454C;
+    g_71019FF6DC = 0x4C414354;
+    g_71019FF6E0 = 0x54414354;
+    g_71019FF6E4 = 0x41434D50;
+    g_71019FF6E8 = 0x49434D50;
+    g_71019FF6EC = 0xFFFFFFFFFFFFFFFF;
+    g_71019FF6F4.f_C = 0;
+    g_71019FF6F4.f_0 = 0x69D08E75;
+    g_71019FF6F4.f_4 = 0;
+    g_71019FF708 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_71019FF718.f_0 = 0xF1735348;
+    g_71019FF718.f_4 = 0;
+    g_71019FF718.f_C = 0;
+    g_71019FF72C.f_0 = 0x8E3F9FA5;
+    g_71019FF72C.f_4 = 0;
+    g_71019FF72C.f_C = 0;
+    g_71019FF740.f_0 = 0x12D934F4;
+    g_71019FF740.f_4 = 0;
+    g_71019FF740.f_C = 0;
+    g_71019FF754 = 0x8324C070;
+    g_71019FF758 = 0xFF818435;
+    g_71019FF75C = 0xA06CF15B;
+    g_71019FF760 = 0x4E74A278;
+    g_71019FF764 = 0xA9BE79A7;
+    g_71019FF768 = 0xDEAA424E;
+    g_71019FF76C = 0xE53FCD7C;
+    g_71019FF770 = 0x4C22B07A;
+    g_71019FF774 = 0x7D85986D;
+    g_71019FF778 = -20868336.0f;
+    g_71019FF77C = 0x6AA0D25B;
+    g_71019FF780 = 0xCCFA0D45;
+    g_71019FF784 = 0x64D0CF50;
+    g_71019FF788 = 7.070222807215032e-08f;
+    g_71019FF78C = 0x6DD09180;
+    g_71019FF790 = -0.16824913024902344f;
+    g_71019FF794 = 0xCEBAD5D;
+    g_71019FF798 = 0xA222E9D;
+    g_71019FF79C = 0xDD6D5A8E;
+}

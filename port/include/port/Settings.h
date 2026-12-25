@@ -1,0 +1,78 @@
+#pragma once
+// The settings of the PC version: what the pages "PC Settings" of the game's own menus show (src/pcmenu). They start with the
+// environment variables (Port.h: Config) and the key file; what the player changes in the menu wins over both and is kept in
+// pc_settings.ini next to the save folder (MP4_SETTINGS=<file>; "-": keep nothing). The game's save and options are never touched.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace port::settings {
+
+enum Id {
+    Fullscreen, WindowSize, PictureFormat, Resolution, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
+    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Shadows, ObjectDetail, FieldOfView,
+    FrameRate, LoadRate, Overlay, Shaders, Ahead,
+    Volume, Background, Speakers,
+    MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, Layout, Vibration, DeadZone, LightBar, Triggers,
+    PauseAway, Language, SkipScenes, Switch2,
+    Randomizer, RandoSeed, RandoLogic, RandoFree,
+    FreeGame,  // has no row: the entry "Free Roam" of the title's main menu (port/FreeGame.h)
+    kIds
+};
+enum class Kind { Switch, Named, Slider, Number /* 0..last, 0: none yet; set by a row of its own */ };
+
+struct Info {
+    const char* key;  // in the file; the texts of src/pcmenu/Strings.inc have the same name
+    Kind kind;
+    int standard;                    // value "restore defaults" sets
+    int low, step, last;             // Slider: value = low + position * step, positions 0..last
+    std::vector<int> values;         // Named: value of each position
+    std::vector<const char*> names;  // Named: text of each position; "=...": shown as it is
+    bool restart = false;            // only read when the game starts
+};
+const Info& Of(Id id);
+
+int Value(Id id);     // what is in effect; any thread
+int Position(Id id);  // the player's choice, also while Compare or TryQuality shows another
+int LastPosition(Id id);
+void SetPosition(Id id, int position);  // applies it at once where that is possible, and saves it
+bool Enabled(Id id);                    // false: has no effect now, shown grey
+bool Stored(Id id);                     // from the player's file, not from the start options
+constexpr int kCustomQuality = 4;       // Quality: 0 low, 1 original, 2 high, 3 ultra: the values of a few other settings, never in the file
+constexpr int kSeedDigits = 7;          // RandoSeed: what the menu sets, 1..9999999 as in mp4-recomp; MP4_RANDOMIZER may give any 32 bits
+uint32_t Seed();                        // RandoSeed as it is; 0: none
+void NewSeed();                         // a random one
+int QualityValue(Id id, int level);     // the value of a setting at a level; -1000: does not belong to it
+bool Pending(Id id);                    // changed, but the running game still uses the old value
+void Reset(Id id);
+
+// Values in place of the player's for the settings of the picture. Neither is saved; changing one of those settings ends it.
+bool Compare();              // F4: all as in the original, or back. false: they are, there is nothing to compare
+bool Comparing();
+void TryQuality(int level);  // those of Quality at this level; -1: over
+int TriedQuality();
+
+void StartValue(Id id, int value);  // of the key file, before Load
+void Load();      // before the window opens
+void Poll();      // main thread: window changes, writing the file
+void Flush();     // at the end: writes what is still waiting
+void Corrected(Id id, int value);  // at the start: the chosen value did not work, this one runs
+void Observed(Id id, int value);  // changed from outside the menu (Alt+Enter, F11): keeps it too
+
+std::string LanguageCode();  // of the setting; empty: as the PC
+
+// ---- keys and buttons. Actions: the bits of nn::hid::NpadButton 0..15, then left / right stick: left, up, right, down
+constexpr int kKeyActions = 24, kPadActions = 16;
+constexpr int kMouse1 = 512;  // SDL_NUM_SCANCODES: numbers from here on are mouse buttons
+std::vector<int> Keys(int action);  // SDL scancodes, kMouse1 + n; any thread
+int PadButton(int action);          // the button of the controller, by its place on a Switch controller
+void DefaultKeys(const std::vector<int> (&keys)[kKeyActions]);  // of the key file, before Load
+// The new key trades places with the one it replaces. A key and a mouse button can serve one action together.
+// false: the key is in use and there is none to give for it
+bool Bind(int action, int key);
+void BindPad(int action, int button);
+void ResetKeys();
+uint32_t Generation();  // counts changes of settings, keys and the device: texts that show them are made again
+void Touch();
+
+}  // namespace port::settings

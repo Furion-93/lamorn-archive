@@ -1,0 +1,131 @@
+// Static initializer: constant tables and ids of one translation unit.
+// Layout and order follow the original (tools/gen_init.py).
+#include "types.h"
+#include "util/Guid.h"
+
+typedef u64 u64a4 [[gnu::aligned(4)]];
+
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71018BA4EC {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71018BA500 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71018BA514 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_71018BA528 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+
+extern Obj_71018BA4EC g_71018BA4EC;  // 0x71018BA4EC
+extern Obj_71018BA500 g_71018BA500;  // 0x71018BA500
+extern Obj_71018BA514 g_71018BA514;  // 0x71018BA514
+extern Obj_71018BA528 g_71018BA528;  // 0x71018BA528
+extern u64a4 g_71018BA53C;  // 0x71018BA53C
+extern u64a4 g_71018BA544;  // 0x71018BA544
+extern Guid g_71018BA550;  // 0x71018BA550
+extern u32 g_71018BA4B0;  // 0x71018BA4B0
+extern u32 g_71018BA4B4;  // 0x71018BA4B4
+extern u32 g_71018BA4B8;  // 0x71018BA4B8
+extern u32 g_71018BA4BC;  // 0x71018BA4BC
+extern u32 g_71018BA4C0;  // 0x71018BA4C0
+extern u32 g_71018BA4C4;  // 0x71018BA4C4
+extern u32 g_71018BA4C8;  // 0x71018BA4C8
+extern u32 g_71018BA4CC;  // 0x71018BA4CC
+extern u32 g_71018BA4D0;  // 0x71018BA4D0
+extern u32 g_71018BA4D4;  // 0x71018BA4D4
+extern u32 g_71018BA4D8;  // 0x71018BA4D8
+extern u32 g_71018BA4DC;  // 0x71018BA4DC
+extern u32 g_71018BA4E0;  // 0x71018BA4E0
+extern u32 g_71018BA4E4;  // 0x71018BA4E4
+extern u32 g_71018BA4E8;  // 0x71018BA4E8
+extern u32 g_71018BA560;  // 0x71018BA560
+extern u32 g_71018BC184;  // 0x71018BC184
+extern u32 g_71018BC188;  // 0x71018BC188
+extern u32 g_71018BC18C;  // 0x71018BC18C
+extern u32 g_71018BC190;  // 0x71018BC190
+extern f32 g_71018BC194;  // 0x71018BC194
+extern u32 g_71018BC198;  // 0x71018BC198
+extern u32 g_71018BC19C;  // 0x71018BC19C
+extern u32 g_71018BC1A0;  // 0x71018BC1A0
+extern u32 g_71018BC1A4;  // 0x71018BC1A4
+extern u32 g_71018BC1A8;  // 0x71018BC1A8
+extern f32 g_71018BC1AC;  // 0x71018BC1AC
+extern u32 g_71018BC1B0;  // 0x71018BC1B0
+extern u32 g_71018BC1B4;  // 0x71018BC1B4
+extern u32 g_71018BC1B8;  // 0x71018BC1B8
+extern u32 g_71018BC1BC;  // 0x71018BC1BC
+extern u32 g_71018BC1C0;  // 0x71018BC1C0
+extern u32 g_71018BC1C4;  // 0x71018BC1C4
+extern u32 g_71018BC1C8;  // 0x71018BC1C8
+extern u32 g_71018BC1CC;  // 0x71018BC1CC
+extern f32 g_71018BC1D0;  // 0x71018BC1D0
+extern f32 g_71018BC1D4;  // 0x71018BC1D4
+extern u32 g_71018BC1D8;  // 0x71018BC1D8
+extern u32 g_71018BC1DC;  // 0x71018BC1DC
+
+void Init_00F255C0() {  // 0x7100F255C0
+    g_71018BA4B0 = 0;
+    g_71018BA4B4 = 0x54484B41;
+    g_71018BA4B8 = 0x434F4D50;
+    g_71018BA4BC = 0x54454D50;
+    g_71018BA4C0 = 0;
+    g_71018BA4C4 = 0x41435456;
+    g_71018BA4C8 = 0x49435456;
+    g_71018BA4CC = 0;
+    g_71018BA4D0 = 0x41435456;
+    g_71018BA4D4 = 0x49435456;
+    g_71018BA4D8 = 0x5844454C;
+    g_71018BA4DC = 0x4C414354;
+    g_71018BA4E0 = 0x54414354;
+    g_71018BA4E4 = 0x41434D50;
+    g_71018BA4E8 = 0x49434D50;
+    g_71018BA4EC.f_0 = 0x69D08E75;
+    g_71018BA4EC.f_4 = 0;
+    g_71018BA4EC.f_C = 0;
+    g_71018BA500.f_0 = 0xF1735348;
+    g_71018BA500.f_4 = 0;
+    g_71018BA500.f_C = 0;
+    g_71018BA514.f_0 = 0x8E3F9FA5;
+    g_71018BA514.f_4 = 0;
+    g_71018BA514.f_C = 0;
+    g_71018BA528.f_0 = 0x12D934F4;
+    g_71018BA528.f_4 = 0;
+    g_71018BA528.f_C = 0;
+    g_71018BA53C = 0xFFFFFFFFFFFFFFFF;
+    g_71018BA544 = 0xFFFFFFFFFFFFFFFF;
+    g_71018BA550 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_71018BA560 = 0;
+    g_71018BC184 = 0xFBF52C3F;
+    g_71018BC188 = 0x565B8BE0;
+    g_71018BC18C = 0x13E67BA2;
+    g_71018BC190 = 0xD7504652;
+    g_71018BC194 = -484790.375f;
+    g_71018BC198 = 0x65A62BE6;
+    g_71018BC19C = 0xB60D7F5;
+    g_71018BC1A0 = 0x20F50760;
+    g_71018BC1A4 = 0xCFDE82AA;
+    g_71018BC1A8 = 0xDF1E1EB8;
+    g_71018BC1AC = -393.71868896484375f;
+    g_71018BC1B0 = 0x1792C00;
+    g_71018BC1B4 = 0x15E44038;
+    g_71018BC1B8 = 0xA592F768;
+    g_71018BC1BC = 0x7BDB5402;
+    g_71018BC1C0 = 0xFC03A6E1;
+    g_71018BC1C4 = 0xABBC0CAC;
+    g_71018BC1C8 = 0x2B6F6421;
+    g_71018BC1CC = 0x18D595D6;
+    g_71018BC1D0 = -8.365925054931722e-07f;
+    g_71018BC1D4 = -1.1991486549377441f;
+    g_71018BC1D8 = 0xC090D53;
+    g_71018BC1DC = 0xDE990AC4;
+}

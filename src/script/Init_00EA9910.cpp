@@ -1,0 +1,51 @@
+// Generated-by-hand initializer (see tools): stores a constant block into globals at fixed addresses.
+#include "types.h"
+#include "util/Guid.h"
+
+static inline u64 GuidWord(const Guid& g, int i) {
+    u64 w[2];
+    __builtin_memcpy(w, &g, 16);
+    return w[i];
+}
+
+extern u32 g_71018825F4;  // 0x71018825F4
+extern u32 g_71018825F8;  // 0x71018825F8
+extern u32 g_71018825FC;  // 0x71018825FC
+extern u32 g_7101882600;  // 0x7101882600
+extern u32 g_7101882604;  // 0x7101882604
+extern u32 g_7101882608;  // 0x7101882608
+extern u32 g_710188260C;  // 0x710188260C
+extern u32 g_7101882610;  // 0x7101882610
+extern u32 g_7101882614;  // 0x7101882614
+extern u32 g_7101882618;  // 0x7101882618
+extern u32 g_710188261C;  // 0x710188261C
+extern u32 g_7101882620;  // 0x7101882620
+extern u32 g_7101882624;  // 0x7101882624
+extern u32 g_7101882628;  // 0x7101882628
+extern u32 g_710188262C;  // 0x710188262C
+extern u32 g_7101882630;  // 0x7101882630
+extern u32 g_7101882634;  // 0x7101882634
+extern u64 g_7101882638;  // 0x7101882638
+extern u64 g_7101882640;  // 0x7101882640
+
+void Init_00EA9910() {  // 0x7100EA9910
+    g_71018825F4 = 0x3e32b8c2;
+    g_71018825F8 = 0x3db2b8c2;
+    g_71018825FC = 0;
+    g_7101882600 = 0x54484b41;
+    g_7101882604 = 0x434f4d50;
+    g_7101882608 = 0x54454d50;
+    g_710188260C = 0;
+    g_7101882610 = 0x41435456;
+    g_7101882614 = 0x49435456;
+    g_7101882618 = 0;
+    g_710188261C = 0x41435456;
+    g_7101882620 = 0x49435456;
+    g_7101882624 = 0x5844454c;
+    g_7101882628 = 0x4c414354;
+    g_710188262C = 0x54414354;
+    g_7101882630 = 0x41434d50;
+    g_7101882634 = 0x49434d50;
+    g_7101882638 = 0x3ecccccd3f800000;
+    g_7101882640 = 0x3f80000000000000;
+}

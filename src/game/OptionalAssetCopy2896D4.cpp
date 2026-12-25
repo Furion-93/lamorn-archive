@@ -1,0 +1,41 @@
+// Copy assignment of an optional {AssetRef, u64} (engaged flag at +0x18). Names are guesses.
+#include "game/AssetRef.h"
+
+inline void* operator new(size_t, void* ptr) noexcept {
+    return ptr;
+}
+
+struct AssetValue2896D4 {
+    AssetRef mRef;  // 0x00
+    u64 mUnk10;     // 0x10
+};
+
+struct OptAssetValue2896D4 {
+    union {
+        AssetValue2896D4 mValue;
+    };
+    u8 mEngaged;  // 0x18
+
+    OptAssetValue2896D4& operator=(const OptAssetValue2896D4& other);  // 0x71002896D4
+};
+
+// 0x71002896D4
+[[gnu::cold]] OptAssetValue2896D4& OptAssetValue2896D4::operator=(const OptAssetValue2896D4& other) {  // hot
+    if (this != &other) {
+        if (other.mEngaged) {
+            if (mEngaged) {  // warm 500
+                mValue.mRef = other.mValue.mRef;  // warm 500
+                mValue.mUnk10 = other.mValue.mUnk10;  // warm 500
+            } else {
+                new (&mValue.mRef) AssetRef(other.mValue.mRef);  // warm 400
+                mValue.mUnk10 = other.mValue.mUnk10;  // warm 400
+                mEngaged = 1;  // warm 400
+            }
+        } else {
+            if (mEngaged)
+                mValue.mRef.~AssetRef();  // warm 1
+            mEngaged = 0;
+        }
+    }
+    return *this;
+}

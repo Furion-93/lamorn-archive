@@ -1,0 +1,10 @@
+# messages, main session (s1): curated; only roles with evidence (code address)
+94b33af7	LoopTimer.Start	start from the start time (props +0x18), running, remember the sender, register the ticker	code: CLoopTimer HandleMessage 0x710087BA44
+84b4f938	LoopTimer.Stop	running = 0, time = start time	code: CLoopTimer HandleMessage 0x710087BA44
+fdd4ec9c	LoopTimer.Pause	running = 0, time kept	code: CLoopTimer HandleMessage 0x710087BA44
+7f236f59	LoopTimer.Resume	running = 1 (0x710087BE48)	code: CLoopTimer HandleMessage 0x710087BA44
+37cfca40	LoopTimer.Rewind	time = start time	code: CLoopTimer HandleMessage 0x710087BA44
+4527bb62	LoopTimer.SetTime	time = fmod(value, loop length +0x1C)	code: CLoopTimer HandleMessage 0x710087BA44
+b7724353	LoopTimer.StartAt	time = fmod(value, loop length), running (0x710087BF8C)	code: CLoopTimer HandleMessage 0x710087BA44
+24d2fd4b	LoopTimer.SetRate	rate (+0xDC) = value	code: CLoopTimer HandleMessage 0x710087BA44
+927e8920	LoopTimer.ResetRate	rate (+0xDC) = default rate (props +0x24)	code: CLoopTimer HandleMessage 0x710087BA44

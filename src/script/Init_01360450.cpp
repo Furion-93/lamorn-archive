@@ -1,0 +1,150 @@
+// Static initializer: constant tables and ids of one translation unit.
+// Layout and order follow the original (tools/gen_init.py).
+#include "types.h"
+#include "util/Guid.h"
+
+typedef u64 u64a4 [[gnu::aligned(4)]];
+
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101ABF024 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101ABF038 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101ABF04C {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101AC0C9C {
+    u64 f_0;
+    u64 f_8;
+    u32 f_10;
+    u32 f_14;
+};
+
+extern u64a4 g_7101ABF01C;  // 0x7101ABF01C
+extern Obj_7101ABF024 g_7101ABF024;  // 0x7101ABF024
+extern Obj_7101ABF038 g_7101ABF038;  // 0x7101ABF038
+extern Obj_7101ABF04C g_7101ABF04C;  // 0x7101ABF04C
+extern u64a4 g_7101ABF060;  // 0x7101ABF060
+extern Guid g_7101ABF068;  // 0x7101ABF068
+extern Obj_7101AC0C9C g_7101AC0C9C;  // 0x7101AC0C9C
+extern u32 g_7101ABEFE0;  // 0x7101ABEFE0
+extern u32 g_7101ABEFE4;  // 0x7101ABEFE4
+extern u32 g_7101ABEFE8;  // 0x7101ABEFE8
+extern u32 g_7101ABEFEC;  // 0x7101ABEFEC
+extern u32 g_7101ABEFF0;  // 0x7101ABEFF0
+extern u32 g_7101ABEFF4;  // 0x7101ABEFF4
+extern u32 g_7101ABEFF8;  // 0x7101ABEFF8
+extern u32 g_7101ABEFFC;  // 0x7101ABEFFC
+extern u32 g_7101ABF000;  // 0x7101ABF000
+extern u32 g_7101ABF004;  // 0x7101ABF004
+extern u32 g_7101ABF008;  // 0x7101ABF008
+extern u32 g_7101ABF00C;  // 0x7101ABF00C
+extern u32 g_7101ABF010;  // 0x7101ABF010
+extern u32 g_7101ABF014;  // 0x7101ABF014
+extern u32 g_7101ABF018;  // 0x7101ABF018
+extern u32 g_7101ABF078;  // 0x7101ABF078
+extern u32 g_7101AC0CB4;  // 0x7101AC0CB4
+extern u32 g_7101AC0CB8;  // 0x7101AC0CB8
+extern u32 g_7101AC0CBC;  // 0x7101AC0CBC
+extern u32 g_7101AC0CC0;  // 0x7101AC0CC0
+extern u32 g_7101AC0CC4;  // 0x7101AC0CC4
+extern u32 g_7101AC0CC8;  // 0x7101AC0CC8
+extern u32 g_7101AC0CCC;  // 0x7101AC0CCC
+extern u32 g_7101AC0CD0;  // 0x7101AC0CD0
+extern f32 g_7101AC0CD4;  // 0x7101AC0CD4
+extern f32 g_7101AC0CD8;  // 0x7101AC0CD8
+extern f32 g_7101AC0CDC;  // 0x7101AC0CDC
+extern f32 g_7101AC0CE0;  // 0x7101AC0CE0
+extern u32 g_7101AC0CE4;  // 0x7101AC0CE4
+extern u32 g_7101AC0CE8;  // 0x7101AC0CE8
+extern u32 g_7101AC0CEC;  // 0x7101AC0CEC
+extern u32 g_7101AC0CF0;  // 0x7101AC0CF0
+extern u32 g_7101AC0CF4;  // 0x7101AC0CF4
+extern u32 g_7101AC0CF8;  // 0x7101AC0CF8
+extern u32 g_7101AC0CFC;  // 0x7101AC0CFC
+extern u32 g_7101AC0D00;  // 0x7101AC0D00
+extern u32 g_7101AC0D04;  // 0x7101AC0D04
+extern f32 g_7101AC0D08;  // 0x7101AC0D08
+extern u32 g_7101AC0D0C;  // 0x7101AC0D0C
+extern u32 g_7101AC0D10;  // 0x7101AC0D10
+extern f32 g_7101AC0D14;  // 0x7101AC0D14
+extern u32 g_7101AC0D18;  // 0x7101AC0D18
+extern f32 g_7101AC0D1C;  // 0x7101AC0D1C
+extern u32 g_7101AC0D20;  // 0x7101AC0D20
+extern u32 g_7101AC0D24;  // 0x7101AC0D24
+s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
+const void* F_71001CFE90() __asm__("Fn_71001CFE90");
+ENGINE_API void F_71009FC994(void*) __asm__("Fn_71009FC994");
+extern u8 g_71017725E0;  // 0x71017725E0
+
+void Init_01360450() {  // 0x7101360450
+    g_7101ABEFE0 = 0;
+    g_7101ABEFE4 = 0x54484B41;
+    g_7101ABEFE8 = 0x434F4D50;
+    g_7101ABEFEC = 0x54454D50;
+    g_7101ABEFF0 = 0;
+    g_7101ABEFF4 = 0x41435456;
+    g_7101ABEFF8 = 0x49435456;
+    g_7101ABEFFC = 0;
+    g_7101ABF000 = 0x41435456;
+    g_7101ABF004 = 0x49435456;
+    g_7101ABF008 = 0x5844454C;
+    g_7101ABF00C = 0x4C414354;
+    g_7101ABF010 = 0x54414354;
+    g_7101ABF014 = 0x41434D50;
+    g_7101ABF018 = 0x49434D50;
+    g_7101ABF01C = 0xFFFFFFFFFFFFFFFF;
+    g_7101ABF024.f_0 = 0xF1735348;
+    g_7101ABF024.f_4 = 0;
+    g_7101ABF024.f_C = 0;
+    g_7101ABF038.f_0 = 0x8E3F9FA5;
+    g_7101ABF038.f_4 = 0;
+    g_7101ABF038.f_C = 0;
+    g_7101ABF04C.f_0 = 0x12D934F4;
+    g_7101ABF04C.f_4 = 0;
+    g_7101ABF04C.f_C = 0;
+    g_7101ABF060 = 0xFFFFFFFFFFFFFFFF;
+    g_7101ABF068 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_7101ABF078 = 0;
+    const u8* r_71001CFE90 = (const u8*)F_71001CFE90();
+    __builtin_memcpy(&g_7101AC0C9C, r_71001CFE90, 20);
+    g_7101AC0C9C.f_14 = 0;
+    RegisterExitHandler(F_71009FC994, &g_7101AC0C9C, &g_71017725E0);
+    g_7101AC0CB4 = 0x92EF4FBE;
+    g_7101AC0CB8 = 0x12D4F0C3;
+    g_7101AC0CBC = 0x310C5931;
+    g_7101AC0CC0 = 0xF9D1500D;
+    g_7101AC0CC4 = 0xDCF6F62D;
+    g_7101AC0CC8 = 0x96381E9C;
+    g_7101AC0CCC = 0x11D92D38;
+    g_7101AC0CD0 = 0x61C0F8D;
+    g_7101AC0CD4 = -8.034326697270444e-07f;
+    g_7101AC0CD8 = 106.41529846191406f;
+    g_7101AC0CDC = -8.404388609051239e-06f;
+    g_7101AC0CE0 = 0.017658447846770287f;
+    g_7101AC0CE4 = 0xFD7FB993;
+    g_7101AC0CE8 = 0x108B14C6;
+    g_7101AC0CEC = 0x72A0199F;
+    g_7101AC0CF0 = 0x68A7F41;
+    g_7101AC0CF4 = 0x704436D5;
+    g_7101AC0CF8 = 0x2AD326E9;
+    g_7101AC0CFC = 0xE6CDD26B;
+    g_7101AC0D00 = 0x412D776D;
+    g_7101AC0D04 = 0x16FC0F7E;
+    g_7101AC0D08 = -4.015217882624711e-07f;
+    g_7101AC0D0C = 0x884B2C9A;
+    g_7101AC0D10 = 0xE08C2B75;
+    g_7101AC0D14 = 8.58696637351386e-07f;
+    g_7101AC0D18 = 0xF7D6A9AF;
+    g_7101AC0D1C = 0.6610869765281677f;
+    g_7101AC0D20 = 0xF576A7A3;
+    g_7101AC0D24 = 0x8E28F5FB;
+}
+

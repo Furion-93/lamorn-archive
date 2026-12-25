@@ -1,0 +1,60 @@
+// Static initializer: constant tables and ids of one translation unit.
+// Layout and order follow the original (tools/gen_init.py).
+#include "types.h"
+#include "util/Guid.h"
+
+typedef u64 u64a4 [[gnu::aligned(4)]];
+
+extern u64a4 g_7101AB6090;  // 0x7101AB6090
+extern Guid g_7101AB7CC0;  // 0x7101AB7CC0
+extern u32 g_7101AB6054;  // 0x7101AB6054
+extern u32 g_7101AB6058;  // 0x7101AB6058
+extern u32 g_7101AB605C;  // 0x7101AB605C
+extern u32 g_7101AB6060;  // 0x7101AB6060
+extern u32 g_7101AB6064;  // 0x7101AB6064
+extern u32 g_7101AB6068;  // 0x7101AB6068
+extern u32 g_7101AB606C;  // 0x7101AB606C
+extern u32 g_7101AB6070;  // 0x7101AB6070
+extern u32 g_7101AB6074;  // 0x7101AB6074
+extern u32 g_7101AB6078;  // 0x7101AB6078
+extern u32 g_7101AB607C;  // 0x7101AB607C
+extern u32 g_7101AB6080;  // 0x7101AB6080
+extern u32 g_7101AB6084;  // 0x7101AB6084
+extern u32 g_7101AB6088;  // 0x7101AB6088
+extern u32 g_7101AB608C;  // 0x7101AB608C
+extern u32 g_7101AB6098;  // 0x7101AB6098
+extern u32 g_7101AB7CD0;  // 0x7101AB7CD0
+extern u32 g_7101AB7CD4;  // 0x7101AB7CD4
+extern u32 g_7101AB7CD8;  // 0x7101AB7CD8
+extern u32 g_7101AB7CDC;  // 0x7101AB7CDC
+extern u32 g_7101AB7CE0;  // 0x7101AB7CE0
+extern u32 g_7101AB7CE4;  // 0x7101AB7CE4
+extern f32 g_7101AB7CE8;  // 0x7101AB7CE8
+
+void Init_01358E30() {  // 0x7101358E30
+    g_7101AB6054 = 0;
+    g_7101AB6058 = 0x54484B41;
+    g_7101AB605C = 0x434F4D50;
+    g_7101AB6060 = 0x54454D50;
+    g_7101AB6064 = 0;
+    g_7101AB6068 = 0x41435456;
+    g_7101AB606C = 0x49435456;
+    g_7101AB6070 = 0;
+    g_7101AB6074 = 0x41435456;
+    g_7101AB6078 = 0x49435456;
+    g_7101AB607C = 0x5844454C;
+    g_7101AB6080 = 0x4C414354;
+    g_7101AB6084 = 0x54414354;
+    g_7101AB6088 = 0x41434D50;
+    g_7101AB608C = 0x49434D50;
+    g_7101AB6090 = 0xFFFFFFFFFFFFFFFF;
+    g_7101AB6098 = 0;
+    g_7101AB7CC0 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
+    g_7101AB7CD0 = 0x93567048;
+    g_7101AB7CD4 = 0x95583365;
+    g_7101AB7CD8 = 0xE5BC87B8;
+    g_7101AB7CDC = 0x89AB7C19;
+    g_7101AB7CE0 = 0xDE17555B;
+    g_7101AB7CE4 = 0x6B8F72BC;
+    g_7101AB7CE8 = -573345.5625f;
+}

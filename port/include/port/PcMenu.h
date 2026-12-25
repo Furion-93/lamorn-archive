@@ -1,0 +1,72 @@
+#pragma once
+// "PC Settings" inside the game's own Options menus, title screen and pause menu.
+//   - src/pcmenu/Overlay.cpp: when the game opens its patch package, the three assets of the menus are read from the player's own
+//     RomFS, get our pages and rows (copies of the game's own ones: Scene, Build) and texts, and the game reads the result in
+//     place of the originals. Only in memory: no file is written, and none of the game's data is part of the port.
+//   - launcher/PcMenu.cpp: our rows send messages with numbers the game does not know, so nothing of them reaches its options or
+//     its save; the launcher picks them up around the game's message handlers.
+//   - src/pcmenu/Input.cpp: what the game gets of the controller while our pages are open, capture of a new key, the mouse in menus,
+//     and the names of keys and buttons for the prompts.
+// MP4_PCMENU=0 leaves the menus as they are.
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
+
+namespace port::pcmenu {
+
+// ---- files (fs/Fs.cpp). null: the file is served as it is
+struct Overlay;
+std::shared_ptr<const Overlay> OverlayFor(const std::string& gamePath, const std::string& hostPath);
+int64_t OverlaySize(const Overlay& o);
+// changes what was read from the file at `offset`: `have` bytes came from it, `size` were asked for; returns the bytes there are
+size_t OverlayRead(const Overlay& o, int64_t offset, void* buffer, size_t have, size_t size);
+bool Installed();  // the pages are in the menus of this run
+bool HasSymbols();  // and our signs for the buttons of other controllers in the game's font (Symbols.cpp)
+
+// ---- input: from hid/Hid.cpp
+enum Device { kKeyboard, kMouse, kXbox, kPlayStation, kNintendo };
+void Used(Device device);  // the player used it last
+enum : int { kAnyPad = 1, kOtherPad = 2 /* not Nintendo's: has a choice of the layout */, kLightBar = 4, kTriggers = 8 };
+void SetControllers(int kinds, Device kind);  // of player 1
+int Controllers();
+void ReadKeyNames();                        // main thread: the names of the keys in the player's layout
+bool KeyPressed(int key);                   // true: it belongs to a running capture and nobody else gets it
+uint64_t MapPad(uint64_t buttons, bool first);  // buttons by place -> the game's buttons; first: player 1, whose press can be captured
+void Gave(uint64_t buttons, int32_t leftY);  // what the game got of player 1 in the end
+uint64_t Filter(uint64_t buttons, bool* blocked);  // what the game gets of player 1; blocked: nothing at all, sticks too
+void PointerMoved(float x, float y);        // 0..1 in the picture
+bool PointerPressed(int button, bool down);  // SDL button; true: used in a menu
+void PointerWheel(int steps);
+uint64_t PointerButtons();                  // what the mouse presses in a menu
+bool MenuOpen();                            // a menu of the game takes input
+bool MenuSeen();                            // one did since the start
+
+// ---- for the launcher
+Device Current();
+Device ShownDevice();  // whose buttons the game shows: the one used last, or the setting "Button Symbols"
+Device PadDevice();           // kind of the controller, also while the keyboard is in use
+int UpDown();                 // what the game has of player 1 now: 1 down, -1 up
+bool Capturing(int bind);     // this row waits for a key
+void StartCapture(int bind);
+void EditSeed();              // the seed of the randomizer takes digits, from the keyboard or with the controller
+std::string EditedSeed();     // its digits, the chosen one in brackets; empty: not being changed
+bool InUse(int bind);         // the key was in use and could not be swapped: says so for a moment
+void ListRuns();              // a list that takes input was updated
+void PageRuns(bool hasParent);  // it was the one of our page; hasParent: B leads to the page before
+bool TakeBack();              // B was pressed there
+bool TakeSticks();            // both sticks were pressed down, menu or not
+struct Pointer {
+    float x, y;  // in the menu's units: 16 x 9, the middle is 0, 0
+    uint32_t moves;
+};
+Pointer Where();
+enum class Hit { None, Press, Left, Right, Back };
+void SetHit(Hit hit, uint32_t moves);
+int GameLanguageNumber();                       // the game's language as lang: Texts.h
+std::string NameOfKey(int key, int lang);        // UTF-8; lang: Texts.h
+std::string NameOfButton(int place, Device device, int lang);  // empty: the letter has a picture, LetterOfButton
+int LetterOfButton(int place, Device device);    // 'A', 'B', 'X', 'Y' or 0
+char16_t SymbolOfButton(int place, Device device);  // our own sign, or 0
+
+}  // namespace port::pcmenu

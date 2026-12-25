@@ -1,0 +1,41 @@
+// Tuning values looked up by name hash in a parameter set (0x71007F5C74 fills the one at +0x280 of its
+// owner). Names are guesses.
+#include "unk/ParamSet.h"
+
+struct TunedValues {
+    u32 mValues[0x1D];  // f32 and u32 values
+    void Load(const ParamSet& params);  // 0x71007F5C84
+};
+
+// 0x71007F5C84
+void TunedValues::Load(const ParamSet& params) {  // hot
+    mValues[1] = params.mUnk18;
+    mValues[0] = params.Lookup(0xC0AF4F1D);
+    mValues[17] = params.Lookup(0x87CF06DF);
+    mValues[23] = params.Lookup(0xA60A6693);
+    mValues[24] = params.Lookup(0x4A8D8E14);
+    mValues[24] = params.Lookup(0x4A8D8E14);
+    mValues[7] = params.Lookup(0x01B1EBDD);
+    mValues[20] = params.Lookup(0x91E6BDC4);
+    mValues[21] = params.Lookup(0x81519976);
+    mValues[22] = params.Lookup(0xE7C5BA34);
+    mValues[6] = params.Lookup(0xC062FD1A);
+    mValues[11] = params.Lookup(0xCF272BD6);
+    mValues[13] = params.Lookup(0x0ABE969D);
+    mValues[14] = params.Lookup(0x51422A18);
+    mValues[15] = params.Lookup(0xC1C02476);
+    mValues[9] = params.Lookup(0x2E8A5117);
+    mValues[5] = params.Lookup(0x949E5BBE);
+    mValues[2] = params.Lookup(0xBCA078F7);
+    mValues[12] = params.Lookup(0x228A335D);
+    mValues[3] = params.Lookup(0x97422C3F);
+    mValues[4] = params.Lookup(0x81718106);
+    mValues[8] = params.Lookup(0x874AA246);
+    mValues[10] = params.Lookup(0xCDB24FAD);
+    mValues[16] = params.Lookup(0x378AD04B);
+    mValues[25] = params.Lookup(0x1F969D66);
+    mValues[18] = params.Lookup(0x9E73EB5D);
+    mValues[26] = params.Lookup(0x5453C979);
+    mValues[27] = params.Lookup(0x8BB84EB1);
+    mValues[28] = params.Lookup(0xAE80928B);
+}

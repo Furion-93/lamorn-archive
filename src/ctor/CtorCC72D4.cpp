@@ -1,0 +1,184 @@
+// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "types.h"
+
+template <class T>
+[[gnu::always_inline]] inline T& At(void* p, s64 off) {
+    return *(T*)((u8*)p + off);
+}
+
+extern u8 G_7101236A94[] __asm__("g_7101236A94");
+extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
+u64 Fn_71001EC92C(u64, u64, u64, u64, f32) __asm__("Fn_71001EC92C");
+u64 Fn_71004EA2D4(u64, void*) __asm__("Fn_71004EA2D4");
+u64 Fn_FindEntity4EA1F0(u64, u64) __asm__("_Z16FindEntity4EA1F0RK8ParamSetP11EntityWorld");
+u64 Fn_PendingCounters_Finish(u64, void*) __asm__("_ZN15PendingCounters6FinishEv");
+
+struct ObjCC72D4 {
+    u8 mPad0[0x20];
+    u64 mUnk20;  // 0x20
+    u8 mPad28[0xCC0];
+    f32 mUnkCE8;  // 0xCE8
+    u8 mPadCEC[0x4];
+    f32 mUnkCF0;  // 0xCF0
+};
+
+u64 Fn_7100CC72D4(ObjCC72D4* self, u64 a1, u32 a2, u64 a3, f32 f0) __asm__("Fn_7100CC72D4");
+
+// 0x7100CC72D4
+u64 Fn_7100CC72D4(ObjCC72D4* self, u64 a1, u32 a2, u64 a3, f32 f0) {
+    alignas(16) u8 frame[0x20];
+    void* m12;
+    u64 m10;
+    if ((u32)a2 != 0x1u) {
+        void* m9;
+        u64 m7;
+        if ((u32)a2 == 0x2u) {
+            u64 v0 = self->mUnk20;
+            u64 r0 = Fn_FindEntity4EA1F0(v0, a1);
+            u64 m0;
+            if (r0 == 0) {
+                m0 = r0;
+            } else {
+                At<void*>(frame, 0x0) = self;
+                At<void*>(frame, 0x8) = G_7101236A94;
+                At<u64>(frame, 0x10) = 0x0;
+                At<u64>(frame, 0x18) = 0x0;
+                u64 r1 = Fn_PendingCounters_Finish(r0, (frame + 0x0));
+                m0 = r1;
+            }
+            m9 = self;
+            m7 = m0;
+        } else {
+            void* m6;
+            u64 m4;
+            if ((u32)a2 != 0) {
+                m6 = self;
+                m4 = (u64)(u64)self;
+            } else {
+                u64 v1 = self->mUnk20;
+                u64 r2 = Fn_FindEntity4EA1F0(v1, a1);
+                u64 m2;
+                if (r2 == 0) {
+                    m2 = r2;
+                } else {
+                    At<void*>(frame, 0x0) = self;
+                    At<void*>(frame, 0x8) = G_7101236A94;
+                    At<u64>(frame, 0x10) = 0x0;
+                    At<u64>(frame, 0x18) = 0x0;
+                    u64 r3 = Fn_71004EA2D4(r2, (frame + 0x0));
+                    m2 = r3;
+                }
+                m6 = self;
+                m4 = m2;
+            }
+            m9 = m6;
+            m7 = m4;
+        }
+        m12 = m9;
+        m10 = m7;
+    } else {
+        f32 v2 = self->mUnkCE8;
+        f32 t0 = v2 - f0;
+        self->mUnkCE8 = t0;
+        f32 v3 = self->mUnkCF0;
+        f32 t1 = v3 - f0;
+        self->mUnkCF0 = t1;
+        m12 = self;
+        m10 = (u64)(u64)self;
+    }
+    u64 v4 = At<u64>((void*)m12, 0x20);
+    u64 v5 = At<u64>((void*)v4, 0xF0);
+    u64 v6 = (u64)(s32)At<u32>((void*)v4, 0xE8);
+    u64 m24;
+    if ((u32)v6 == 0) {
+        u64 t2 = (u64)(v5 + (v6 << 2));
+        u64 m13;
+        if (v5 == t2) {
+            m13 = (u64)(u64)G_71013CE3C0;  // cold
+        } else {
+            u64 v7 = At<u64>((void*)v4, 0xB0);
+            u64 t3 = (u64)(v5 - v5);
+            u64 t4 = (u64)(v7 + t3);
+            m13 = t4;
+        }
+        m24 = m13;
+    } else {
+        u64 t5 = (u64)(v6 << 2);
+        u64 m17;
+        u64 l0 = v5;
+        u64 l1 = t5;
+        for (;;) {
+            u32 v8 = At<u32>((void*)l0, 0x0);
+            if (v8 == 0xE7D5ED8Bu) {
+                u64 t6 = (u64)&((f32*)(v5))[v6];
+                if (l0 == t6) {
+                    m17 = (u64)(u64)G_71013CE3C0;  // cold
+                    break;
+                } else {
+                    u64 v9 = At<u64>((void*)v4, 0xB0);
+                    u64 t7 = (u64)(l0 - v5);
+                    u64 t8 = (u64)(v9 + t7);
+                    m17 = t8;
+                    break;
+                }
+            } else {
+                u64 t9 = (u64)(l1 - 0x4ull);
+                if (l1 != 0x4ull) {
+                    u64 nl0 = (u64)((u64)l0 + 0x4);
+                    u64 nl1 = t9;
+                    l0 = nl0;
+                    l1 = nl1;
+                    continue;
+                } else {
+                    m17 = (u64)(u64)G_71013CE3C0;
+                    break;
+                }
+            }
+        }
+        m24 = m17;
+    }
+    u32 v10 = At<u32>((void*)m24, 0x0);
+    u64 m36;
+    if ((u32)(v10 + 0x1u) == 0) {
+        m36 = m10;
+    } else {
+        u64 t10 = (u64)((u64)v10 & 0x1FFFFull);
+        u64 t11 = (u64)((Stride<16>*)(u64)a1 + t10);
+        u64 t12 = (u64)((u8*)t11) + 0x570160ull;
+        u64 v11 = At<u64>((void*)t12, 0x0);
+        u64 m34;
+        if (v11 == 0) {
+            m34 = m10;
+        } else {
+            u32 v12 = At<u32>((void*)v11, 0x18);
+            u64 m32;
+            if (v12 != v10) {
+                m32 = m10;
+            } else {
+                u32 v13 = (u32)At<u8>((void*)v11, 0x1C);
+                u32 t13 = (u32)(v13 & 0x6u);
+                u64 m30;
+                if (t13 != 0x2u) {
+                    m30 = m10;
+                } else {
+                    u64 v14 = At<u64>((void*)v11, 0x0);
+                    u64 v15 = At<u64>((void*)v14, 0x10);
+                    u64 r4 = ((u64 (*)(u64))v15)(v11);
+                    u64 m28;
+                    if ((u32)r4 != 0xE7D5ED8Bu) {
+                        m28 = r4;
+                    } else {
+                        u64 v16 = At<u64>((void*)v11, 0x208);
+                        u64 r5 = Fn_71001EC92C(v16, a1, (u64)(u32)a2, a3, f0);
+                        m28 = r5;
+                    }
+                    m30 = m28;
+                }
+                m32 = m30;
+            }
+            m34 = m32;
+        }
+        m36 = m34;
+    }
+    return m36;
+}

@@ -1,0 +1,87 @@
+#pragma once
+// Shared by the UI component sources: how a component fires the connections of one state.
+// Layouts from CEntityComponent::SendState (0x71000C3DB0) and CSystemStateWatcher; names are guesses.
+#include "util/RefCounted.h"
+
+extern "C" void* memcpy(void* dst, const void* src, size_t n);
+
+struct StateContext;
+
+// the same object, addressed directly (lld relaxed this GOT load in the original)
+extern RefCounted gNullResourceDirect __asm__("gNullResource");
+
+// what a fired connection carries: the sender id and its 0x30-byte entity reference
+struct SenderInfo {
+    u32 sender;      // 0x00
+    u8 ref[0x30];    // 0x04
+    bool valid;      // 0x34
+};
+
+// filled in by the receivers of a connection; starts empty
+struct ConnectionArgs {
+    void* target;                // 0x00
+    TRef<RefCounted> owner;      // 0x08
+    ConnectionArgs() : target(nullptr), owner(&gNullResource) {}
+    struct Direct {};
+    ConnectionArgs(Direct) : target(nullptr), owner(&gNullResourceDirect) {}
+    explicit ConnectionArgs(RefCounted* empty) : target(nullptr), owner(empty) {}
+    ConnectionArgs(void* value, TRef<RefCounted>&& block) : target(value), owner(static_cast<TRef<RefCounted>&&>(block)) {}
+};
+
+// one outgoing connection of a component: 0x40 bytes, keyed by the state it reacts to
+struct Connection {
+    u32 state;            // 0x00
+    u32 message;          // 0x04
+    u64 key[2];           // 0x08, the receivers registered under this key (when target is -1)
+    u32 target;           // 0x18, handle of the receiving component, -1: look them up by key
+    u8 _1C[2];
+    u8 flags;             // 0x1E, bit 1: deliver (else the receivers get nothing)
+    u8 _1F;
+    void* filter;         // 0x20, the value object the state is filtered by
+    u8 _28[8];
+    ConnectionArgs args;  // 0x30
+};
+
+struct ComponentDef {
+    u8 _00[0x30];
+    s32 numConnections;        // 0x30
+    Connection* connections;   // 0x38
+};
+
+struct SceneCalls;
+
+struct EntityInfo {
+    u8 _00[0x18];
+    u32 id;            // 0x18, handle
+    u8 _1C[4];
+    EntityInfo* self;  // 0x20, where a component has its entity
+    u8 _28[0x38 - 0x28];
+    const u8* ref;     // 0x38, 0x30 bytes
+    u8 _40[0x8C - 0x40];
+    u16 flags8C;       // 0x8C, 0x80: it may still get a script component
+    u8 _8E[2];
+    SceneCalls* calls;  // 0x90, the scene's queue of deferred calls
+    u8 _98[0x1A8 - 0x98];
+    u64 scope[2];      // 0x1A8, entities with the same scope see each other
+    u32 parent;        // 0x1B8, handle of the parent's component, -1 for none
+    u16 layer;         // 0x1BC
+};
+
+class CEntityComponent {
+public:
+    void FireConnections(StateContext* ctx, u32 msg, const u32* param, ConnectionArgs* args,
+                         void* sender);  // 0x71007AF650
+    void SendState(u32 state, StateContext* ctx);  // 0x71000C3DB0
+
+    u8 _00[0x10];
+    ComponentDef* mDef;    // 0x10
+    u32 mId;               // 0x18
+    u8 mFlags;             // 0x1C, 0xd8 in the top five bits: enabled and active
+    u8 _1D[3];
+    EntityInfo* mEntity;   // 0x20
+};
+
+// 0x71000E9EE0 (src/ui/FireConnection.cpp)
+void FireConnection(CEntityComponent* self, StateContext* ctx, Connection* conn, ConnectionArgs* args, SenderInfo* sender);
+void ActivateComponent(CEntityComponent* self, StateContext* ctx) __asm__("fn_7100406FE8");
+

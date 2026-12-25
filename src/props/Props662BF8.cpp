@@ -1,0 +1,37 @@
+// Measuring pass over a property block (u16 count, then id, size, value; unknown ids are skipped):
+// {alignment, size} of what the block holds. Written by tools/gen_props.py. Names are guesses.
+#include "game/PropertySize.h"
+#include "stream/ReadHot.h"
+
+AllocSize Fn_71006597B0(CInputStream& in) __asm__("Fn_71006597B0");
+
+AllocSize Fn_7100662BF8(CInputStream& in) __asm__("Fn_7100662BF8");
+
+// 0x7100662BF8
+AllocSize Fn_7100662BF8(CInputStream& in) {  // hot 100000
+    AllocSize acc = {1, 0};
+    AllocSize r;
+    AllocSize sum;
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
+        u32 id = in.ReadLong();  // count 1000
+        u16 size = in.ReadShort();  // count 1000
+        switch (id) {  // count 1000
+        case 0x60DF7D9D:
+            r = Fn_71006597B0(in);  // count 1000
+            sum.mAlign = acc.mAlign;  // count 1000
+            if (r.mSize != 0) {  // count 1000
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {  // count 1000
+                sum.mSize = acc.mSize;  // count 1000
+            }
+            acc = sum;  // count 1000
+            break;  // count 1000
+        default:
+            in.Skip(size);  // count 1000
+            break;  // count 1000
+        }
+    }
+    return acc;
+}

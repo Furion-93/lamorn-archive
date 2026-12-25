@@ -1,0 +1,715 @@
+// Puts "PC Settings" into the two menus of the game. All of it is copies of what the scenes already have: pages, lists, rows,
+// switches, sliders, headers. The numbers below are components of the scenes as the game ships them; a scene that differs
+// throws and stays as it is. How the menus work: port/README.md, "PC Settings".
+#include <algorithm>
+#include <cmath>
+
+#include "Pages.h"
+
+namespace port::pcmenu {
+namespace {
+using namespace settings;
+
+// messages, states (outputs) and properties of the game's menu components
+enum : uint32_t {
+    mRelay = 0xD432447E, mTrue = 0x9C2A6BBE, mFalse = 0x48F65003, mEval = 0x03B88408, mAgain = 0xBA7CE752,
+    mSet = 0xF54DE4BC, mRead = 0xA76343E5, mSliderSet = 0xE1062648, mNumber = 0x909DFDC5, mSliderRead = 0x34A6AB03,
+    mHide = 0xC145ACA5, mShow = 0xDC296185, mActivate = 0x41435456, mDeactivate = 0x49435456,
+    mListOn = 0x2DC8D16A, mListOff = 0x05E88ECE, mListInput = 0xF129A80F, mFocus = 0xB93294E5,
+    mColor = 0xC8C524B0, mItemState = 0x6054E76D, mPrompt = 0x9E91CD67,
+    sFocus = 0x4F3FF594, sBlur = 0xA9FAD299, sPress = 0x1BD14AC2, sRelay = 0xB4A0C8C1, sYes = 0x5C895041, sNo = 0x8F34387F,
+    sTrue = 0xA12A38A8, sFalse = 0x2A88DB57, sHidden = 0x4F0CFF8B, sShown = 0xEE94561D, sPosition = 0x00670640,
+    pTextKey = 0xD643E3F9, pSteps = 0x7E36F95B, pMin = 0x0FD866B6, pMax = 0x88B2069A, pVisible = 0x321284A5, pNoWait = 0x39AB90D5, pScroll = 0x1113AFBD,
+    kSwitch = 0x05DD288E, kMenuItem = 0x3CFFFC01, kBar = 0xDF31EC16, kLayout = 0x2C4F2D31, kMenuText = 0x38ACAAF1,
+    kTooltip = 0x4F0CD05E, kColorParams = 0xC33CCAAE, kItemState = 0x781CF6A7, pItemState = 0x6668E057, kNormal = 0xEC25DB43,
+};
+const Bytes lItem("\x9e\x75\xad\x96", 4), lLayout("\x6e\x7f\x51\x68", 4), lPicture("\xab\x27\x7c\x2f", 4), lNumber("\xfe\x7d\x26\xad", 4),
+    lScroll("\xe2\xe6\x07\xa1", 4);
+constexpr float kRowHeight = 0.62f;
+
+void Is(int n, int expected, const char* what) { Require(n == expected, what); }
+
+// The parts of a row in one of the two scenes
+struct Parts {
+    int group, item, itemc, sub, subc, value;  // the whole row; its label half (entity, menu item); its value half; the switch or slider
+    int texts[2];
+    int number;  // text next to a slider
+    int tip;     // the parameters its description is shown with
+};
+
+class Builder {
+public:
+    Builder(Scene& s, const Parts& slider, const Parts& toggle, int picture, int plainSwitch, uint32_t tooltipText, bool title)
+        : s(s), slider(slider), toggle(toggle), picture(picture), plainSwitch(plainSwitch), tooltipText(tooltipText), title(title) {}
+
+    static int EntityOf(Scene& s, const Map& m, int comp) {
+        for (const auto& [from, to] : m) {
+            if (s.Type(to) != kEntity) continue;
+            const std::vector<int> all = s.Components(to);
+            if (std::find(all.begin(), all.end(), comp) != all.end()) return to;
+        }
+        throw SceneError("component outside its copy");
+    }
+    int NewSwitch(int parent) {
+        const Map m = s.Clone(plainSwitch, parent);
+        for (const auto& [from, to] : m)
+            if (s.Type(to) == kSwitch) {
+                s.ClearConns(to);
+                return to;
+            }
+        throw SceneError("no switch");
+    }
+    void SetTexts(const Map& m, const Parts& p, const std::string& label) {
+        const Bytes ref = s.TextRef(LabelKey(label));
+        for (int t : p.texts) s.SetProp(m.at(t), pTextKey, ref);
+    }
+    void SetTip(const Map& m, const Parts& p, const std::string& tip) {
+        const int params = s.AddParams("SDAP", kTooltip, {{tooltipText, s.TextRef(TipKey(tip, title))}});
+        Is(s.SetConnParams(m.at(p.itemc), p.tip, params), title ? 2 : 1, "description of a row");
+    }
+
+    // a switch row without its value: the drawn parts shrink to nothing, and nothing of it may reach the game's options
+    void NoValue(const Map& m) {
+        for (int e : s.Children(ValueGroup(m, toggle))) s.Shrink(e, 1e-4f);
+        for (const auto& [from, to] : m)
+            if (s.Type(to) == kSwitch) DropSets(to);
+        DropPress(m.at(toggle.subc));
+    }
+    // a switch row as a section header: never focused, its own colour, a little smaller; hiding and showing still work
+    void MakeHead(const Map& m) {
+        NoValue(m);
+        const int item = m.at(toggle.itemc);
+        for (const Conn& c : s.Conns(item))
+            if (c.state != sHidden && c.state != sShown) s.Disconnect(item, c.state, c.target);
+        for (const auto& [from, to] : m) {
+            if (s.Type(to) != kEntity) continue;
+            for (int c : s.Components(to))
+                if (s.Type(c) == kBar) {
+                    s.Shrink(to, 1e-4f);
+                    break;
+                }
+        }
+        const int color = s.AddParams("SDAP", kColorParams, {{0xB4FA4AC1, Bytes(1, 1)}, {0x7A77A3DA, Pack(0.0667f, 0.93f, 1.0f, 1.0f)}, {0x58DB20E0, Bytes(1, 1)}});
+        for (int t : toggle.texts) {
+            s.Shrink(EntityOf(s, m, m.at(t)), 0.86f);
+            s.Connect(item, sShown, mColor, m.at(t), -1, color);
+        }
+    }
+    // a slider row shows a name (put in while the game runs) where the bar began
+    void ShowName(const Map& m, const std::string& valueKey) {
+        const int number = m.at(slider.number), text = EntityOf(s, m, number), group = s.Parent(text);
+        s.SetProp(number, pTextKey, s.TextRef(valueKey));
+        for (const Link& l : s.Links(number)) {
+            Require(l.kind == lNumber, "source of a number");
+            s.DropLink(number, l.kind, l.target);
+        }
+        float left = 1e9f;
+        int bars = 0;
+        for (int e : s.Children(group)) {
+            if (e == text) continue;
+            bool bar = false;
+            for (int c : s.Components(e)) bar |= s.Type(c) == kBar;
+            if (!bar) continue;
+            bars++;
+            left = std::min(left, s.Position(e).x);
+            HideBar(e);
+        }
+        Is(bars, 3, "bars of a slider");
+        Vec3 p = s.Position(text);
+        p.x = left;
+        s.SetPosition(text, p);
+    }
+    // a slider row that only takes A: `msg` goes to `target`
+    void MakePress(const Map& m, uint32_t msg, int target) {
+        const int item = m.at(slider.itemc), sub = m.at(slider.subc), value = m.at(slider.value);
+        for (const Conn& c : s.Conns(value)) s.Disconnect(value, c.state, c.target);
+        for (int i : {item, sub})
+            for (const Conn& c : s.Conns(i))
+                if (c.target == s.Guid(value)) s.Disconnect(i, c.state, c.target);
+        for (const Conn& c : s.Conns(toggle.subc)) {  // the prompts of a switch row: select, not change
+            if (c.msg != mPrompt) continue;
+            Is(s.Disconnect(item, c.state, c.target) + s.Disconnect(sub, c.state, c.target), 1, "prompt of a slider");
+            s.Connect(item, c.state, c.msg, c.target, c.sdec, c.sdap);
+        }
+        s.ShareData(sub, toggle.subc);  // takes A, with its sound, instead of left and right
+        s.Connect(sub, sPress, msg, target);
+    }
+    // the slider of a setting: positions 0..last are the numbers 1.0, 1.1, ... (a slider can send a plain 0 before it has a value)
+    void MakeSlider(const Map& m, Id id) {
+        const int value = m.at(slider.value);
+        s.SetProp(value, pMin, Pack(1.0f));
+        s.SetProp(value, pMax, Pack(1.0f + 0.1f * LastPosition(id)));
+        s.AddProp(value, pSteps, Pack((float)LastPosition(id)));
+        Is(s.SetConnMsg(value, mSliderSet, kRow + (uint32_t)id), 1, "value of a slider");
+        Is(s.SetConnMsg(value, mNumber, kRow + (uint32_t)id), 1, "number of a slider");
+        if (Of(id).kind == Kind::Named) {
+            for (const Conn& c : s.Conns(value))
+                if (c.state == sPosition) s.Disconnect(value, c.state, c.target);
+            ShowName(m, ValueKey(Row::Setting, id));
+        } else {
+            s.SetProp(m.at(slider.number), pTextKey, s.TextRef("HUD_SingleParam_Percentage"));
+        }
+    }
+    void NoPicture(const Map& m) { Is(s.DropLink(m.at(slider.itemc), lPicture, s.Guid(picture)), 1, "test picture of the brightness"); }
+
+    static bool IsSlider(const Entry& e) {
+        return e.row == Row::Bind || e.row == Row::Action || (e.row == Row::Setting && Of((Id)e.n).kind != Kind::Switch);
+    }
+    // everything of a row but its place and its read-back
+    void MakeRow(const Map& m, const Entry& e, uint32_t go, int options) {
+        const Parts& p = IsSlider(e) ? slider : toggle;
+        SetTexts(m, p, e.label);
+        if (e.row != Row::Head) SetTip(m, p, e.tip);
+        if (IsSlider(e)) NoPicture(m);
+        switch (e.row) {
+        case Row::Head: MakeHead(m); break;
+        case Row::Go:
+            NoValue(m);
+            s.Connect(m.at(toggle.subc), sPress, go + e.n, options);
+            break;
+        case Row::Bind: case Row::Action:
+            ShowName(m, ValueKey(e.row, e.n));
+            MakePress(m, e.row == Row::Bind ? kBind + e.n : kActionRow + e.n, options);
+            break;
+        case Row::Setting:
+            if (IsSlider(e)) MakeSlider(m, (Id)e.n);
+            else Is(s.SetConnMsg(m.at(toggle.value), mSet, kRow + e.n), 2, "value of a switch");
+            break;
+        }
+    }
+    // a switch that says whether the row is usable; the runtime answers kGrey + id with on or off
+    int GreySwitch(int id, int itemc, int parent) {
+        const int sw = NewSwitch(parent);
+        if (grey < 0) {
+            grey = s.AddParams("SDAP", kItemState, {});
+            normal = s.AddParams("SDAP", kItemState, {{pItemState, Pack((uint32_t)kNormal)}});
+        }
+        s.Connect(sw, sFalse, mItemState, itemc, -1, grey);
+        s.Connect(sw, sTrue, mItemState, itemc, -1, normal);
+        (void)id;
+        return sw;
+    }
+
+    Scene& s;
+    const Parts slider, toggle;
+    const int picture, plainSwitch;
+    const uint32_t tooltipText;
+    const bool title;
+    int grey = -1, normal = -1;
+
+private:
+    int ValueGroup(const Map& m, const Parts& p) { return s.Parent(m.at(p.sub)); }
+    void DropSets(int sw) {
+        for (const Conn& c : s.Conns(sw))
+            if (c.msg == mSet) s.Disconnect(sw, c.state, c.target);
+        for (const Conn& c : s.Conns(sw)) Require(c.msg != mSet, "a switch still writes to the game");
+    }
+    void DropPress(int item) {
+        for (const Conn& c : s.Conns(item))
+            if (c.state == sPress) s.Disconnect(item, c.state, c.target);
+    }
+    void HideBar(int e) {
+        Bytes d = s.Data(e);
+        for (int i = 0; i < 3; i++) Set(d, 47 + 4 * i, 1e-4f);
+        s.SetData(e, d);
+    }
+};
+
+// ============================================================================ title screen > Options
+
+struct TitleRow {
+    int group, item, sub;
+};
+
+// Two entries after the game's own three in the main menu, copies of "Settings": "Free Roam" with a text of ours, and "Quit Game" with
+// the text the pause menu has for it. A fourth entry of the game's own, an offer that is hidden here, moves down by as many places.
+void AddMainEntries(Scene& s) {
+    constexpr int kSettings = 21062, kSettingsItem = 20648, kSettingsItemc = 3844, kGallery = 20672, kOffer = 21065, kOfferItem = 20684;
+    constexpr int kList = 2203, kLayoutOfMenu = 3338, kMenuStates = 4485;
+    constexpr float kStep = 0.6f;
+    const std::pair<const char*, uint32_t> kNew[] = {{kFreeGameText, kFreeGame}, {"Menu_QuitGameTitle", kQuitGame}};
+    const int count = s.Count(), added = (int)std::size(kNew);
+    std::vector<Map> copies;  // all of them first, while the original still has its own messages
+    for (int n = 0; n < added; n++) copies.push_back(s.Clone(kSettings, s.Parent(kSettings)));
+    // what the menu tells the entry when it closes goes to the copies too
+    struct Told {
+        int from;
+        Conn conn;
+        int to;  // of the original
+    };
+    std::vector<Told> told;
+    for (int i = 0; i < count; i++) {
+        if (copies[0].count(i)) continue;
+        for (const Conn& c : s.Conns(i))
+            if (const int to = s.Find(c.target); copies[0].count(to)) told.push_back({i, c, to});
+    }
+    Is((int)told.size(), 9, "messages to a main menu entry");
+    for (int n = 0; n < added; n++) {
+        const Map& m = copies[(size_t)n];
+        int texts = 0;
+        const Bytes ref = s.TextRef(kNew[n].first);
+        for (const auto& [from, to] : m) {
+            if (s.Type(to) == kEntity) s.Move(to, -(float)(2 + n) * kStep);
+            if (s.Type(to) == kMenuText) s.SetProp(to, pTextKey, ref), texts++;
+        }
+        Is(texts, 5, "texts of a main menu entry");
+        for (const Told& t : told) s.Connect(t.from, t.conn.state, t.conn.msg, m.at(t.to), t.conn.sdec, t.conn.sdap);
+        const int item = m.at(kSettingsItemc);
+        Is(s.Disconnect(item, sPress, s.Guid(kMenuStates)), 1, "press of a main menu entry");
+        s.Connect(item, sPress, kNew[n].second, kList);
+        s.AddLink(kLayoutOfMenu, lLayout, s.Guid(m.at(kSettingsItem)));
+    }
+    for (int e : s.Subtree(kOffer)) s.Move(e, -(float)added * kStep);
+    Is(s.DropLink(kList, lItem, s.Guid(kOfferItem)), 1, "main menu");
+    int before = kGallery;
+    for (int n = 0; n < added; n++) s.AddListEntry(kList, copies[(size_t)n].at(kSettingsItem), 3 + n, before), before = copies[(size_t)n].at(kSettingsItem);
+    s.AddListEntry(kList, kOfferItem, 3 + added);
+}
+
+// "Hard" for a new game: the switch of its card starts on, and the empty gate behind it, which would turn it off again, lets go of it.
+// There are two such pages.
+void UnlockHard(Scene& s) {
+    const Bytes kOutput("\x23\x42\xd3\xa6", 4);
+    for (const auto& [card, gate] : {std::pair{2044, 7355}, std::pair{2089, 7368}}) {
+        Is(s.Type(card) == 0x05DD288E && s.Data(card).size() == 6, 1, "switch of the difficulty Hard");
+        s.AddProp(card, 0xFEB45495, Bytes(1, '\1'));
+        Is(s.DropLink(gate, kOutput, s.Guid(card)), 1, "gate of the difficulty Hard");
+    }
+}
+
+// The page with the save slots: its three rows show any three of ten (launcher/SaveSlots.cpp).
+void AddSaveSlots(Scene& s) {
+    struct SlotRow {
+        int item, itemc, entry, shows;  // menu item; it and its save; the condition that shows the details when the page opens
+        int text, textc;                // "items found"
+        int number;                     // the picture of the slot's number: there are only three
+    };
+    constexpr SlotRow kRows[] = {{18470, 3810, 4578, 8486, 18493, 3519, 18497}, {18436, 3809, 4577, 8482, 18459, 3514, 18463}, {18504, 3811, 4579, 8490, 18527, 3524, 18531}};
+    constexpr int kList = 2194;
+    constexpr uint32_t kEntryType = 0x8B306E38, kCondition = 0xABBCFC6A, sEmpty = 0xBC03C1CE, sUsed[] = {0x21B56D45, 0x5C3C32C0, 0x9B8D3E51};
+    std::set<Bytes> detail;
+    for (const char* key : {"FE_Slot_PlayTime", "FE_Slot_Items", "FE_Slot_Scans", "FE_Slot_Medium"}) detail.insert(s.TextRef(key));
+    auto hasKey = [&](int entity, const Bytes& key) {
+        for (int c : s.Components(entity))
+            if (s.Type(c) == kMenuText && s.Data(c).find(key) != Bytes::npos) return true;
+        return false;
+    };
+    auto hasText = [&](int entity, const char* key) { return hasKey(entity, s.TextRef(key)); };
+    auto isDetail = [&](int entity) { return std::any_of(detail.begin(), detail.end(), [&](const Bytes& key) { return hasKey(entity, key); }); };
+    for (int n = 0; n < 3; n++) {
+        const SlotRow& r = kRows[n];
+        Require(s.Type(r.itemc) == kMenuItem && s.Type(r.entry) == kEntryType && s.Type(r.shows) == kCondition && s.Type(r.textc) == kMenuText, "row of a save slot");
+        Require(s.ComponentOf(r.item, kMenuItem) == r.itemc && s.ComponentOf(r.text, kMenuText) == r.textc, "row of a save slot");
+        s.ComponentOf(r.number, kBar);
+        // a row changes between empty and used while the page is open: what it holds now shows and hides the details
+        int shown = 0, hidden = 0;
+        for (const Conn& c : s.Conns(r.shows)) {
+            if (c.msg != mActivate) continue;
+            shown++;
+            for (uint32_t state : sUsed) s.Connect(r.entry, state, mActivate, c.target);
+            if (isDetail(s.Find(c.target))) s.Connect(r.entry, sEmpty, mDeactivate, c.target), hidden++;
+        }
+        Is(shown, 7, "parts of a save slot");
+        Is(hidden, 4, "details of a save slot");
+        // a copy of a text, with the same colours; PcMenu.cpp gives it its words
+        auto add = [&](const char* key) {
+            const Map m = s.Clone(r.text, s.Parent(r.text));
+            const int text = m.at(r.text), textc = m.at(r.textc);
+            s.SetProp(textc, pTextKey, s.TextRef(key + std::to_string(n)));
+            for (const Link& l : s.Links(textc)) {
+                Require(l.kind == lNumber, "source of a number");
+                s.DropLink(textc, l.kind, l.target);
+            }
+            for (const Conn& c : s.Conns(r.itemc))
+                if (c.target == s.Guid(r.textc)) s.Connect(r.itemc, c.state, c.msg, textc, c.sdec, c.sdap);
+            int follows = 0;  // hidden and shown with its row, whatever that holds
+            for (const Conn& c : s.Conns(r.item)) {
+                if (c.target != s.Guid(r.text) || c.state != mDeactivate || c.msg != mDeactivate) continue;
+                s.Connect(r.item, mDeactivate, mDeactivate, text);
+                s.Connect(r.item, mActivate, mActivate, text);
+                follows++;
+            }
+            Is(follows, 1, "text of a save slot");
+            return text;
+        };
+        const int text = add("Port_SlotNo");
+        Vec3 p = s.Position(r.number);
+        p.x -= 0.1f, p.y -= 0.65f, p.z = s.Position(r.text).z;
+        s.SetPosition(text, p);
+        s.Shrink(text, 1.4f);
+        s.Shrink(r.number, 1e-4f);
+        // how it was saved (randomizer, Free Roam): as high as the name of the area, right of the longest ones
+        Vec3 time{}, difficulty{};
+        for (const Conn& c : s.Conns(r.shows)) {
+            if (c.msg != mActivate) continue;
+            const int e = s.Find(c.target);
+            if (hasText(e, "FE_Slot_PlayTime")) time = s.Position(e);
+            if (hasText(e, "FE_Slot_Medium")) difficulty = s.Position(e);
+        }
+        Require(time.y > difficulty.y && std::abs(time.x - difficulty.x) < 0.1f, "details of a save slot");
+        s.SetPosition(add("Port_SlotMark"), {time.x + 0.8f * (time.x - s.Position(r.text).x), time.y + 2 * (time.y - difficulty.y), time.z});
+        s.Connect(r.itemc, sFocus, kSlotRow + (uint32_t)n, kList);
+    }
+}
+
+Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout) {
+    Scene s(file);
+    AddMainEntries(s);
+    if (freegame::On()) UnlockHard(s);
+    AddSaveSlots(s);
+    constexpr int kPage = 20945, kListEntity = 18820, kList = 2199, kOptions = 7622;
+    constexpr int kOpen = 6191, kClose = 6199, kReset = 6195, kResetEntity = 18821, kHidePage = 6192, kPageLayout = 3329, kPlain = 18835;
+    constexpr int kInputOn = 6193, kInputOff = 6194, kHiddenItem = 19188, kTestPicture = 18830;
+    constexpr int kSubtitle = 18831, kSubtitleCentred = 18834, kSubtitleText = 3574, kOwnSubtitle = 2106;
+    constexpr float kFirstY = 2.319999933242798f;
+    constexpr int kVisible = 9;
+    const Parts slider{20962, 19079, 3832, 19091, 3833, 4151, {3590, 3591}, 3592, 90};
+    const Parts toggle{20966, 19150, 3835, 19138, 3834, 2157, {3593, 3594}, -1, 96};
+    const TitleRow kOwn[] = {{20962, 19079, 19091}, {20966, 19150, 19138}, {20969, 19176, 19164}, {20946, 18843, 18855},
+                             {20958, 19020, 19032}, {20954, 18961, 18973}, {20950, 18902, 18914}};
+    Builder b(s, slider, toggle, kTestPicture, kPlain, 0xA50F25C3, true);
+
+    auto place = [&](const TitleRow& r, int slot) {
+        const float dy = kFirstY - kRowHeight * (float)slot - s.Position(r.item).y;
+        for (int x : s.Subtree(r.group)) s.Move(x, dy);
+    };
+    auto itemOf = [&](int entity) { return s.ComponentOf(entity, kMenuItem); };
+    auto readBack = [&](int value, uint32_t msg) {
+        std::vector<Conn> hit;
+        for (const Conn& c : s.Conns(kOptions))
+            if (c.msg == msg && c.target == s.Guid(value)) hit.push_back(c);
+        Is((int)hit.size(), 1, "read-back of a value");
+        return hit[0];
+    };
+    const Conn readSlider = readBack(slider.value, mSliderRead), readSwitch = readBack(toggle.value, mRead);
+
+    // --- the rows, copied while the originals are untouched. Page 0 is the game's own with one more row
+    std::vector<std::vector<Entry>> spec = Pages(true);
+    std::vector<std::vector<TitleRow>> pages(1 + spec.size());
+    std::vector<std::vector<int>> heads(pages.size());
+    std::vector<std::vector<std::pair<int, int>>> greys(pages.size());  // setting, its switch
+    auto add = [&](size_t page, const Entry& e, uint32_t go) {
+        const Parts& p = Builder::IsSlider(e) ? slider : toggle;
+        const Map m = s.Clone(p.group, kPage);
+        b.MakeRow(m, e, go, kOptions);
+        if (e.row == Row::Setting) {
+            const Conn& r = Builder::IsSlider(e) ? readSlider : readSwitch;
+            s.Connect(kOptions, r.state, kRow + e.n, m.at(p.value), r.sdec, r.sdap);
+            if (Greyable(e.n)) greys[page].emplace_back(e.n, b.GreySwitch(e.n, m.at(p.itemc), kPage));
+        }
+        pages[page].push_back({m.at(p.group), m.at(p.item), m.at(p.sub)});
+        if (e.row == Row::Head) heads[page].push_back(m.at(p.item));
+    };
+    for (const TitleRow& r : kOwn) pages[0].push_back(r);
+    add(0, {Row::Go, 0, "PcSettings", "PcSettings"}, kGoTitle + 1);
+    for (size_t k = 0; k < spec.size(); k++)
+        for (const Entry& e : spec[k]) add(k + 1, e, kGoTitle + 2);
+
+    // --- a list per page: the game's own, and copies of it (with the same outputs: the prompts at the bottom)
+    for (const TitleRow& r : kOwn)
+        for (int e : {r.item, r.sub}) Is(s.DropLink(kList, lItem, s.Guid(e)), 1, "row of the list");
+    Is(s.DropLink(kList, lItem, s.Guid(kHiddenItem)), 1, "hidden row of the list");
+    Is((int)s.Links(kList).size(), 0, "rows left in the list");
+    struct List {
+        int entity, comp;
+    };
+    std::vector<List> lists{{kListEntity, kList}};
+    for (size_t k = 1; k < pages.size(); k++) {
+        const Map m = s.Clone(kListEntity, kPage);
+        lists.push_back({m.at(kListEntity), m.at(kList)});
+        s.SetProp(lists.back().comp, pNoWait, Bytes(1, 1));
+    }
+    std::vector<std::vector<int>> windows(pages.size());
+    for (size_t k = 0; k < pages.size(); k++) {
+        const int list = lists[k].comp;
+        const bool scrolls = pages[k].size() > (size_t)kVisible;
+        if (scrolls) {
+            const int layout = s.AddComponent(lists[k].entity, scrollingLayout, Bytes(4, '\0'));
+            s.AddLink(list, lScroll, s.Guid(layout));
+            s.AddProp(list, pScroll, Bytes(1, 1));
+        }
+        for (size_t n = 0; n < pages[k].size(); n++) {
+            s.AddListEntry(list, pages[k][n].item, (int)n);
+            place(pages[k][n], (int)n);
+        }
+        for (const TitleRow& r : pages[k]) s.AddListEntry(list, r.sub, -1);
+        s.SetProp(list, pVisible, Pack(kVisible));
+        for (const TitleRow& r : pages[k]) {
+            const int label = itemOf(r.item), value = itemOf(r.sub);
+            for (const auto& [state, msg] : {std::pair{sHidden, mHide}, std::pair{sShown, mShow}}) {  // a hidden row hides its value too
+                bool there = false;
+                for (const Conn& c : s.Conns(label)) there |= c.state == state && c.msg == msg && c.target == s.Guid(value);
+                if (!there) s.Connect(label, state, msg, value);
+            }
+            if (!scrolls) continue;
+            // a list that comes on shows the values of all its rows: a switch per row knows whether the row is in view
+            const int sw = b.NewSwitch(kPage);
+            windows[k].push_back(sw);
+            s.Connect(label, sShown, mTrue, sw);
+            s.Connect(label, sHidden, mFalse, sw);
+            s.Connect(sw, sFalse, mHide, value);
+        }
+    }
+    auto params = [&](int relay, uint32_t msg) {
+        int found = -1, n = 0;
+        for (const Conn& c : s.Conns(relay))
+            if (c.msg == msg) found = c.sdap, n++;
+        Is(n, 1, "parameters of a relay");
+        return found;
+    };
+    const int inputOff = params(kOpen, mListInput), inputOn = params(kInputOn, mListInput);
+    // what the page tells its list goes to the copies too, but for "on", which the page's switch does
+    for (int relay : {kOpen, kClose, kInputOff, 6311, 6312})
+        for (const Conn& c : s.Conns(relay))
+            if (c.target == s.Guid(kList) && c.msg != mListOn)
+                for (size_t k = 1; k < lists.size(); k++) s.Connect(relay, c.state, c.msg, lists[k].comp, c.sdec, c.sdap);
+    for (size_t k = 1; k < lists.size(); k++) s.Connect(kHidePage, sRelay, mDeactivate, lists[k].entity);
+    // the page closed the gap of a row it never shows; the rows have fixed places now
+    int gaps = 0;
+    for (const Link& l : s.Links(kPageLayout))
+        if (l.kind == lLayout) gaps += s.DropLink(kPageLayout, lLayout, l.target);
+    Is(gaps, 6, "layout of the page");
+
+    // --- the line under the title: the game's own on its page, the name of the page on ours
+    std::vector<int> subtitles(pages.size(), -1);
+    for (size_t k = 1; k < pages.size(); k++) {
+        const Map m = s.Clone(kSubtitle, kPage);
+        subtitles[k] = m.at(kSubtitle);
+        s.SetProp(m.at(kSubtitleText), pTextKey, s.TextRef(LabelKey(k == 1 ? "PcSettings" : Categories()[k - 2].key)));
+        s.Connect(kHidePage, sRelay, mDeactivate, subtitles[k]);
+    }
+    std::vector<Conn> own;
+    for (const Conn& c : s.Conns(kOpen))
+        if (c.target == s.Guid(kOwnSubtitle)) own.push_back(c);
+    Is((int)own.size(), 1, "subtitle of the page");
+    Is(s.Disconnect(kOpen, sRelay, s.Guid(kOwnSubtitle)), 1, "subtitle of the page");
+
+    // --- a switch per page: on = this page shows and has the input
+    const int greyHead = s.AddParams("SDAP", kItemState, {});
+    for (size_t k = 0; k < pages.size(); k++) {
+        const int sw = b.NewSwitch(kPage), list = lists[k].comp;
+        for (const TitleRow& r : pages[k])
+            for (int e : {r.item, r.sub}) s.Connect(sw, sFalse, mHide, itemOf(e));
+        s.Connect(sw, sFalse, mListInput, list, -1, inputOff);
+        s.Connect(sw, sFalse, mListOff, list);
+        if (k) {
+            s.Connect(sw, sFalse, mDeactivate, subtitles[k]);
+        } else {
+            for (int e : {kSubtitle, kSubtitleCentred}) s.Connect(sw, sFalse, mDeactivate, e);
+            for (const Conn& c : s.Conns(kClose))  // the test picture of the brightness goes away as when the page closes
+                if (c.target == s.Guid(kTestPicture)) s.Connect(sw, sFalse, c.msg, c.target, c.sdec, c.sdap);
+        }
+        s.Connect(sw, sTrue, mActivate, lists[k].entity);
+        s.Connect(sw, sTrue, mListInput, list, -1, inputOn);
+        s.Connect(sw, sTrue, mListOn, list);
+        if (windows[k].empty())
+            for (const TitleRow& r : pages[k])
+                for (int e : {r.item, r.sub}) s.Connect(sw, sTrue, mShow, itemOf(e));
+        for (int w : windows[k]) s.Connect(sw, sTrue, mAgain, w);
+        for (const TitleRow& r : pages[k])
+            if (std::find(heads[k].begin(), heads[k].end(), r.item) != heads[k].end())
+                for (int e : {r.item, r.sub}) s.Connect(sw, sTrue, mItemState, itemOf(e), -1, greyHead);
+        s.Connect(sw, sTrue, mFocus, list);
+        s.Connect(sw, sTrue, kListTitle + (uint32_t)k, list);
+        if (k) s.Connect(sw, sTrue, mActivate, subtitles[k]);
+        else s.Connect(sw, sTrue, own[0].msg, own[0].target, own[0].sdec, own[0].sdap);
+        for (const auto& [id, grey] : greys[k]) s.Connect(sw, sTrue, kGrey + id, grey);
+        s.Connect(kOpen, sRelay, kShowTitle + (uint32_t)k, sw);
+        s.Connect(kInputOn, sRelay, mAgain, sw);  // after a popup: only the list of the current page
+    }
+
+    // --- X, restore defaults: on the game's page what it always did, on ours the runtime sets the page back
+    const int ownReset = s.Clone(kResetEntity, kPage).at(kReset);
+    s.ClearConns(kReset);
+    const int ask = b.NewSwitch(kPage);
+    s.Connect(kReset, sRelay, kResetAsk, ask);
+    s.Connect(ask, sTrue, mRelay, ownReset);
+    s.Connect(ask, sFalse, kResetPage, kOptions);
+    return s.Write();
+}
+
+// ============================================================================ pause menu > Options
+
+Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
+    Scene s(file);
+    {
+        constexpr int kScrolling = 2846;
+        Require(s.Type(kScrolling) == kLayout && s.Links(kScrolling).empty() && s.Conns(kScrolling).empty(), "scrolling layout");
+        *scrollingLayout = s.Data(kScrolling);
+    }
+    constexpr int kPage = 21152, kOptions = 7111, kList = 1518, kStates = 4352;
+    constexpr int kShow = 5171, kHide = 5172, kEnable = 5173, kDisable = 5174, kReset = 5175, kShowEntity = 15807;
+    const std::set<int> kPageParts = {15806, 15807, 15808, 15809, 15810, 15811};  // of the page itself: no rows
+    constexpr float kFirstY = 2.508863925933838f;
+    constexpr int kLeftList = 1509, kLeftLast = 14665, kTabGroup = 21037, kTabItem = 14560, kTabItemc = 3878;
+    constexpr int kTabSwitch = 14568, kTabCondition = 14569, kTabConditionc = 7330;
+    constexpr int kSection = 21045, kSectionShow = 4820, kSectionHide = 4821, kLeftShow = 4798, kLeftHide = 4799;
+    constexpr float kTabY = 1.604994297027588f, kSectionY = 2.3045570850372314f, kLastTabY = -1.395005702972412f;
+    constexpr int kPromptSwitch = 304;  // the prompts at the bottom: on = change, off = select
+    const Parts slider{21159, 15870, 3939, 15882, 3940, 4255, {3394, 3395}, 3396, 213};
+    const Parts toggle{21170, 16005, 3947, 15993, 3946, 747, {3403, 3404}, -1, 218};
+    const auto [kind, body] = s.Params("SDAP", toggle.tip);
+    Require(kind == Pack((uint32_t)kTooltip), "description of a row");
+    Builder b(s, slider, toggle, 12873, kTabSwitch, Get<uint32_t>(body, 2), false);
+
+
+    // --- pages: copies of "Video" with one switch and one slider row, from which the others are copied
+    auto makePage = [&](const std::vector<Entry>& entries) {
+        const bool sliders = std::any_of(entries.begin(), entries.end(), Builder::IsSlider);
+        const bool switches = !std::all_of(entries.begin(), entries.end(), Builder::IsSlider);
+        std::set<int> drop;
+        for (int e : s.Children(kPage))
+            if (!kPageParts.count(e) && !(sliders && e == slider.group) && !(switches && e == toggle.group)) drop.insert(e);
+        const Map page = s.Clone(kPage, s.Parent(kPage), drop);
+        const int options = page.at(kOptions), list = page.at(kList);
+        std::set<Bytes> gone;
+        for (int e : drop)
+            for (int x : s.Subtree(e)) {
+                gone.insert(s.Guid(x));
+                for (int c : s.Components(x)) gone.insert(s.Guid(c));
+            }
+        for (const auto& [from, to] : page) s.DropRefs(to, gone);
+        s.SetProp(list, pNoWait, Bytes(1, 1));
+
+        Map first[2];
+        Conn read[2] = {};
+        float y0[2] = {};
+        for (int k = 0; k < 2; k++) {
+            if (!(k ? sliders : switches)) continue;
+            const Parts& p = k ? slider : toggle;
+            for (int e : s.Subtree(p.group)) {
+                first[k][e] = page.at(e);
+                for (int c : s.Components(e)) first[k][c] = page.at(c);
+            }
+            int n = 0;
+            for (const Conn& c : s.Conns(options))
+                if (c.msg == (k ? mSliderRead : mRead)) read[k] = c, n++;
+            Require(n == 1 && read[k].target == s.Guid(page.at(p.value)), "read-back of a value");
+            Is(s.Disconnect(options, read[k].state, read[k].target), 1, "read-back of a value");
+            y0[k] = s.Position(page.at(p.item)).y;
+            for (int e : {p.item, p.sub}) Is(s.DropLink(list, lItem, s.Guid(page.at(e))), 1, "row of the list");
+        }
+        for (const Link& l : s.Links(list)) Require(l.kind != lItem, "rows left in the list");
+        // all copies first, while the first row of each kind still has its original messages
+        std::vector<Map> rows;
+        bool used[2] = {};
+        for (const Entry& e : entries) {
+            const int k = Builder::IsSlider(e);
+            if (used[k]) {
+                const Map c = s.Clone(first[k].at((k ? slider : toggle).group), page.at(kPage));
+                Map m;
+                for (const auto& [from, to] : first[k]) m[from] = c.at(to);
+                rows.push_back(m);
+            } else {
+                used[k] = true;
+                rows.push_back(first[k]);
+            }
+        }
+        for (size_t n = 0; n < rows.size(); n++) s.AddListEntry(list, rows[n].at(Builder::IsSlider(entries[n]) ? slider.item : toggle.item), (int)n);
+        for (size_t n = 0; n < rows.size(); n++) s.AddListEntry(list, rows[n].at(Builder::IsSlider(entries[n]) ? slider.sub : toggle.sub), -1);
+        const int greyHead = s.AddParams("SDAP", kItemState, {});
+        for (size_t n = 0; n < rows.size(); n++) {
+            const Entry& e = entries[n];
+            const Map& m = rows[n];
+            const int k = Builder::IsSlider(e);
+            const Parts& p = k ? slider : toggle;
+            b.MakeRow(m, e, kGoPause + 1, options);
+            if (e.row == Row::Setting) s.Connect(options, read[k].state, kRow + e.n, m.at(p.value), read[k].sdec, read[k].sdap);
+            if (e.row == Row::Bind || e.row == Row::Action)
+                Is(s.SetConnMsgTo(m.at(p.itemc), sFocus, s.Guid(kPromptSwitch), mFalse), 1, "prompts of a row");
+            const float dy = kFirstY - kRowHeight * (float)n - y0[k];
+            for (const auto& [from, to] : m)
+                if (s.Type(to) == kEntity) s.Move(to, dy);
+            if (e.row == Row::Head)
+                for (int i : {m.at(p.itemc), m.at(p.subc)}) s.Connect(page.at(kShow), sRelay, mItemState, i, -1, greyHead);
+            if (e.row == Row::Setting && Greyable(e.n))
+                s.Connect(page.at(kShow), sRelay, kGrey + e.n, b.GreySwitch(e.n, m.at(p.itemc), page.at(kPage)));
+        }
+        return page;
+    };
+    std::vector<Map> pages;
+    for (const auto& entries : Pages()) pages.push_back(makePage(entries));
+
+    // --- the entry "PC Settings" stands for all of them: relays like the four of one page
+    const int parent = s.Parent(kPage);
+    std::map<int, int> host;
+    for (int r : {kShow, kHide, kEnable, kDisable}) {
+        host[r] = s.Clone(kShowEntity, parent).at(kShow);
+        s.ClearConns(host[r]);
+    }
+    for (size_t k = 0; k < pages.size(); k++) {
+        const Map& p = pages[k];
+        for (const auto& [on, off, msg] : {std::tuple{kShow, kHide, (uint32_t)kShowPause}, std::tuple{kEnable, kDisable, (uint32_t)kInputPause}}) {
+            const int sw = b.NewSwitch(parent);
+            s.Connect(host[on], sRelay, msg + (uint32_t)k, sw);
+            s.Connect(sw, sTrue, mRelay, p.at(on));
+            s.Connect(sw, sFalse, mRelay, p.at(off));
+        }
+        for (int r : {kHide, kDisable}) s.Connect(host[r], sRelay, mRelay, p.at(r));
+        s.Connect(p.at(kEnable), sRelay, mFocus, p.at(kList));  // the first row may be a header: the next one gets the focus
+        s.Connect(p.at(kShow), sRelay, kListPause + (uint32_t)k, p.at(kList));
+    }
+
+    // --- the list on the left: a section header and the entry
+    const int left = s.Parent(kTabGroup);
+    const float sectionY = kLastTabY - 0.55f;
+    auto shift = [&](const Map& m, float dy) {
+        for (const auto& [from, to] : m)
+            if (s.Type(to) == kEntity) s.Move(to, dy);
+    };
+    const Map section = s.Clone(kSection, left);
+    shift(section, sectionY - kSectionY);
+    for (int t : {3297, 3298}) s.SetProp(section.at(t), pTextKey, s.TextRef(LabelKey("Section")));
+    s.Connect(kLeftShow, sRelay, mRelay, section.at(kSectionShow));
+    s.Connect(kLeftHide, sRelay, mRelay, section.at(kSectionHide));
+    const Map tab = s.Clone(kTabGroup, left);
+    shift(tab, sectionY - 0.35f - kTabY);
+    for (int t : {3281, 3282}) s.SetProp(tab.at(t), pTextKey, s.TextRef(LabelKey("PcSettings")));
+    s.AddListEntry(kLeftList, tab.at(kTabItem), 9, kLeftLast);
+    Is(s.Retarget(tab.at(kTabItemc), sFocus, s.Guid(kShow), s.Guid(host[kShow])), 1, "focus of the entry");
+    Is(s.Retarget(tab.at(kTabItemc), sBlur, s.Guid(kHide), s.Guid(host[kHide])), 1, "focus of the entry");
+
+    // --- the menu's state machine has one state per page and gets no new one: ours shares the state of "Video". A switch
+    // remembers which of the two entries had the focus, conditions on it lead to the relays of the right page
+    const Map which = s.Clone(kTabSwitch, tab.at(kTabGroup));
+    const int ours = s.ComponentOf(which.at(kTabSwitch), kSwitch);
+    s.Connect(tab.at(kTabItemc), sFocus, mTrue, ours);
+    s.Connect(kTabItemc, sFocus, mFalse, ours);
+    using Targets = std::vector<std::pair<uint32_t, int>>;
+    auto choose = [&](const Targets& yes, const Targets& no) {
+        const int c = s.Clone(kTabCondition, tab.at(kTabGroup)).at(kTabConditionc);
+        s.ClearConns(c);
+        s.ReplaceGuid(c, s.Guid(kTabSwitch), s.Guid(which.at(kTabSwitch)));
+        for (const auto& [msg, target] : yes) s.Connect(c, sYes, msg, target);
+        for (const auto& [msg, target] : no) s.Connect(c, sNo, msg, target);
+        return c;
+    };
+    const int enter = choose({{mRelay, host[kShow]}, {mRelay, host[kEnable]}}, {{mRelay, kShow}, {mRelay, kEnable}});
+    const int again = choose({{mRelay, host[kEnable]}}, {{mRelay, kEnable}});
+    const int options = pages[0].at(kOptions);
+    const int reset = choose({{kResetPage, options}}, {{mRelay, kReset}});
+    auto through = [&](uint32_t state, int relay, int condition) {
+        Is(s.Retarget(kStates, state, s.Guid(relay), s.Guid(condition)), 1, "state of the page");
+        Is(s.SetConnMsgTo(kStates, state, s.Guid(condition), mEval), 1, "state of the page");
+    };
+    through(0x655F8CBC, kShow, enter);
+    Is(s.Disconnect(kStates, 0x655F8CBC, s.Guid(kEnable)), 1, "state of the page");
+    through(0xC635E473, kEnable, again);
+    through(0x78545D68, kReset, reset);
+    s.Connect(kStates, 0xBF96760A, kResetAll, options);
+    s.Connect(kStates, 0x2F9A3A50, mRelay, host[kDisable]);
+    for (uint32_t state : {0x721277CBu, 0x3DF3FC1Cu}) s.Connect(kStates, state, mRelay, host[kHide]);
+    return s.Write();
+}
+
+}  // namespace
+
+Built BuildMenus(const Bytes& title, const Bytes& pause) {
+    Built out;
+    Bytes scrolling;
+    out.pause = BuildPause(pause, &scrolling);
+    out.title = BuildTitle(title, scrolling);
+    return out;
+}
+
+}  // namespace port::pcmenu

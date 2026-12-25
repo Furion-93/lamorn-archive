@@ -1,0 +1,10 @@
+# props proven unused (user decision 2026-12-01: a property whose value no code ever reads counts as decoded, role "unused").
+# Only hashes with a full negative proof: no reader constant anywhere in the code, or the stored field is provably never read.
+# Props whose consumer was merely not found (e.g. Text 89f3caeb, c83ca1a8) stay open.
+# hash	name	meaning	evidence
+40d9686c	Unused.24f47757	never read: hash is no code immediate and no literal-pool constant	out/props_noreader.txt (const index over all code_*.c + .rodata scan)
+099d4033	Unused.24f47757	never read: hash is no code immediate and no literal-pool constant	out/props_noreader.txt
+2efcb883	Unused.24f47757	never read: hash is no code immediate and no literal-pool constant	out/props_noreader.txt
+b3e004de	Unused.24f47757	never read: hash is no code immediate and no literal-pool constant	out/props_noreader.txt
+371ff98c	Unused.ef2184e8	never read: hash is no code immediate and no literal-pool constant	out/props_noreader.txt
+b5ae8377	Unused.Text	one byte of the per-language flag block (data+557) that no code reads	deserializer F_867BF18 stores data+557; the language filter F_9025D80 (registry size callback of Text, x3 = data) reads +547..+556 and +558..+560 and has no case for +557; all RD8(x+557) in the code checked 2026-12-02: F_878A8E8 / F_8CB325C read data of type 21c57d2b, F_85614D8 of 244019eb (vtable 0x97DA940), F_82B4048 / F_8771C8C / F_A34DBB4 are objects of their own, none a Text data block

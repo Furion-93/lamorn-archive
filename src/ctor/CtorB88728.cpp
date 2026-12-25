@@ -1,0 +1,60 @@
+// Adapted from CtorB8883C.cpp (written by tools/gen_ctor.py) from the original (loops and branches). Names are guesses.
+#include "types.h"
+#include "util/InlineRelease.h"
+
+// a result built where the caller says (x8); its size does not matter
+struct Result {
+    u8 mData[0x18];
+};
+inline void* operator new(size_t, void* p) noexcept {
+    return p;
+}
+
+template <class T>
+[[gnu::always_inline]] inline T& At(void* p, s64 off) {
+    return *(T*)((u8*)p + off);
+}
+
+extern u8 G_71013C3420[] __asm__("g_71013C3420");
+extern u8 G_710182E4C8[] __asm__("g_710182E4C8");
+Result Fn_7100165454(u32, u32, u32, u32, u32, u32, void*) __asm__("Fn_7100165454");
+Result Fn_7100167A50(u32, u64, u64, void*, u64, u64, void*, u64, u64) __asm__("Fn_7100167A50");
+
+struct ObjB88728 {
+    u8 mData[1];
+};
+
+struct RetB88728 {
+    u8 mUnk00;  // 0x00
+    u8 mPad1[0x7];
+    u64 mUnk08;  // 0x08
+    u8 mPad10[0x8];
+};
+
+RetB88728 InitB88728(ObjB88728* self, u64 a1, u64 a2, u64 a3, u64 a4, u8* a5, u64 a6, u64 a7);
+
+// 0x7100B88728
+RetB88728 InitB88728(ObjB88728* self, u64 a1, u64 a2, u64 a3, u64 a4, u8* a5, u64 a6, u64 a7) {
+    alignas(16) u8 loc10[0x60];
+    alignas(1) u8 locF[0x1];
+    alignas(8) u8 loc0[0xF];
+    RetB88728 ret;
+    u64 v0 = (u64)(s8)At<u8>(a5, 0x0);
+    u64 t0 = (u64)(G_71013C3420) + (v0 << 2);
+    u32 v1 = At<u32>((void*)t0, 0x0);
+    u32 v2 = (u32)At<u8>(G_710182E4C8, 0);
+    u32 t1 = (u32)(v1 >> 1);
+    u32 t2 = (u32)((t1 > 0x1u) ? t1 : 0x0u + 1);
+    u32 t3 = (u32)((v2 == 0x0u) ? t2 : v1);
+    new ((loc10 + 0x0)) Result(Fn_7100165454((u64)t3, (u64)t3, 0x11, 0x1, 0x0, (u32)-1, (locF + 0x0)));
+    u64 v3 = At<u64>(loc10, 0x0);
+    if (v3 == 0) {
+        ret.mUnk00 = 0x0;  // cold
+        ret.mUnk08 = 0x0;  // cold
+    } else {
+        At<u64>(loc0, 0x0) = a7;
+        new (&ret) Result(Fn_7100167A50(0x0, a1, a2, (loc10 + 0x0), a3, a4, a5, a6, (u64)At<u64>(loc0, 0x0)));
+    }
+    ReleaseRefAtWarm1((u8*)loc10 + 0x8);
+    return ret;
+}

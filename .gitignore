@@ -1,0 +1,25 @@
+# Original game files and everything built from them: never commit
+orig/
+build/
+*.nso
+*.elf
+*.o
+
+# local tools / settings
+.venv/
+__pycache__/
+config/toolchain.txt
+*.gpr
+*.rep/
+
+# compilers for version tests
+toolchains/
+
+# extracted game assets (ROOMs etc.) for tools/assets
+tools/assets/out/
+
+# trial copies of tools/coldsearch.py while it runs
+.*.cs*.tmp
+
+# the port's shader caches (MP4_SHADERCACHE default when run from here)
+shadercache/

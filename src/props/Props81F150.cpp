@@ -1,0 +1,53 @@
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
+// guesses.
+#include "game/InputStream.h"
+
+struct LooseDataScope;
+void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+struct StreamVec3 {
+    u32 x, y, z;
+};
+void ReadVector3(StreamVec3* out, CInputStream* in);  // 0x710011F49C
+
+struct Props81F150 {
+    u8 _00[0x8];
+    StreamVec3 mUnk08;  // 0x08
+    StreamVec3 mUnk14;  // 0x14
+    f32 mUnk20;  // 0x20
+    f32 mUnk24;  // 0x24
+
+    void Load(CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710081F150");  // 0x710081F150
+};
+
+// 0x710081F150
+void Props81F150::Load(CInputStream& in, const LooseDataScope& scope) {
+    for (u32 count = in.ReadShort(); count != 0; count--) {
+        u32 id = in.ReadLongInline();  // inline ReadLongInline
+        u16 size = in.ReadShortInline();  // inline ReadShortInline
+        switch (id) {
+        case 0x84D89995:
+            ReadProperty(&mUnk24, in, scope);
+            break;
+        case 0xC0F9B93D:
+            {
+                StreamVec3 value;
+                ReadVector3(&value, &in);
+                mUnk08 = value;
+            }
+            break;
+        case 0x128C69B2:
+            ReadProperty(&mUnk20, in, scope);
+            break;
+        case 0xFCE6102F:
+            {
+                StreamVec3 value;
+                ReadVector3(&value, &in);
+                mUnk14 = value;
+            }
+            break;
+        default:
+            in.Skip(size);
+            break;
+        }
+    }
+}

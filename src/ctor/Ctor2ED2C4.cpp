@@ -1,0 +1,152 @@
+// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "types.h"
+#include "util/Heap.h"
+
+template <class T>
+[[gnu::always_inline]] inline T& At(void* p, s64 off) {
+    return *(T*)((u8*)p + off);
+}
+
+extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
+u64 Fn__ZnamPKcPv(u64, void*, u64) __asm__("_ZnamPKcPv");
+
+struct Obj2ED2C4 {
+    u32 mUnk00;  // 0x00
+    u32 mUnk04;  // 0x04
+    u64 mUnk08;  // 0x08
+};
+
+void Init2ED2C4(Obj2ED2C4* self, u64 a1);
+
+// 0x71002ED2C4
+void Init2ED2C4(Obj2ED2C4* self, u64 a1) {
+    u64 v0 = (u64)(s32)self->mUnk04;
+    if (!(v0 >= (u64)a1)) {
+        u64 t0 = (u64)((u64)a1 + ((u64)a1 << 2));
+        u64 t1 = (u64)(t0 << 4);
+        u64 m2;
+        if (t1 == 0) {
+            m2 = 0x0;
+        } else {
+            u64 r0 = Fn__ZnamPKcPv(t1, G_71013B3A56, 0x0);
+            m2 = r0;
+        }
+        u64 v1 = self->mUnk08;
+        u64 v2 = (u64)(s32)self->mUnk00;
+        u64 m21;
+        if ((u32)v2 == 0) {
+            m21 = v1;
+        } else {
+            u64 t2 = (u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x50u);
+            u64 l0 = v1;
+            u64 l1 = m2;
+            for (;;) {
+                u32 v3 = At<u32>((void*)l0, 0x0);
+                At<u32>((void*)l1, 0x0) = v3;
+                u32 v4 = At<u32>((void*)l0, 0x8);
+                At<u32>((void*)l1, 0x8) = v4;
+                u32 v5 = (u32)At<u8>((void*)l0, 0xC);
+                At<u8>((void*)l1, 0xC) = (u8)v5;
+                At<u32>((void*)l0, 0x8) = 0x0;
+                At<u8>((void*)l0, 0xC) = 0x0;
+                u64 v6 = (u64)(s32)At<u32>((void*)l0, 0x10);
+                At<u32>((void*)l1, 0x10) = (u32)v6;
+                if (!((s32)(u32)v6 < (s32)0x1u)) {
+                    u64 l2 = v6;
+                    u64 l3 = 0x0;
+                    for (;;) {
+                        u64 t3 = (u64)(l1 + l3);
+                        u64 t4 = (u64)(l0 + l3);
+                        At<u64>((void*)t3, 0x18) = 0x0;
+                        At<u64>((void*)t3, 0x28) = 0x0;
+                        At<u64>((void*)t3, 0x30) = 0x0;
+                        At<u64>((void*)t3, 0x20) = 0x0;
+                        u64 v7 = At<u64>((void*)t4, 0x18);
+                        At<u64>((void*)t3, 0x18) = v7;
+                        u64 v8 = At<u64>((void*)t4, 0x20);
+                        u64 v9 = At<u64>((void*)t4, 0x28);
+                        At<u64>((void*)t3, 0x20) = v8;
+                        At<u64>((void*)t3, 0x28) = v9;
+                        u64 v10 = At<u64>((void*)t4, 0x30);
+                        At<u64>((void*)t3, 0x30) = v10;
+                        if (v10 != 0) {
+                            At<void*>((void*)t3, 0x18) = (u8*)t3 + 0x18;
+                        }
+                        u64 t5 = (u64)(l2 - 0x1ull);
+                        if (l2 != 0x1ull) {
+                            u64 nl2 = t5;
+                            u64 nl3 = (u64)(u64)(u8*)l3 + 0x20;
+                            l2 = nl2;
+                            l3 = nl3;
+                            continue;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                u32 v11 = At<u32>((void*)l0, 0x38);
+                At<u32>((void*)l0, 0x10) = 0x0;
+                At<u32>((void*)l1, 0x38) = v11;
+                u32 v12 = At<u32>((void*)l0, 0x3C);
+                At<u32>((void*)l1, 0x3C) = v12;
+                u64 v13 = At<u64>((void*)l0, 0x40);
+                At<u64>((void*)l1, 0x40) = v13;
+                At<u64>((void*)l0, 0x38) = 0x0;
+                At<u64>((void*)l0, 0x40) = 0x0;
+                u32 v14 = (u32)At<u8>((void*)l1, 0xC);
+                u64 m9;
+                if (v14 != 0) {
+                    u64 v15 = At<u64>((void*)l1, 0x40);
+                    m9 = v15;
+                } else {
+                    m9 = (u64)(u64)(u8*)l1 + 0x18;
+                }
+                At<u64>((void*)l1, 0x48) = m9;
+                if ((u8*)((u8*)l0 + 0x50) != (u8*)t2) {
+                    u64 nl0 = (u64)(u64)(u8*)l0 + 0x50;
+                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x50;
+                    l0 = nl0;
+                    l1 = nl1;
+                    continue;
+                } else {
+                    break;
+                }
+            }
+            u64 v16 = self->mUnk08;
+            u64 v17 = (u64)(s32)self->mUnk00;
+            u64 m19;
+            if ((u32)v17 == 0) {
+                m19 = v16;
+            } else {
+                u64 t6 = (u64)(v17 + (v17 << 2));
+                u64 t7 = (u64)(t6 << 4);
+                u64 l5 = t7;
+                u64 l6 = (u64)(u64)(u8*)v16 + 0x40;
+                for (;;) {
+                    u64 v18 = At<u64>((void*)l6, 0x0);
+                    if (v18 != 0) {
+                        HeapFree((void*)v18);
+                    }
+                    u64 t13 = (u64)(l5 - 0x50ull);
+                    if (l5 != 0x50ull) {
+                        u64 nl5 = t13;
+                        u64 nl6 = (u64)(u64)(u8*)l6 + 0x50;
+                        l5 = nl5;
+                        l6 = nl6;
+                        continue;
+                    } else {
+                        break;
+                    }
+                }
+                u64 v25 = self->mUnk08;
+                m19 = v25;
+            }
+            m21 = m19;
+        }
+        if (m21 != 0) {
+            HeapFree((void*)m21);
+        }
+        self->mUnk08 = m2;
+        self->mUnk04 = (u32)a1;
+    }
+}

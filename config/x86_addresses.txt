@@ -1,0 +1,75 @@
+# Original addresses of vtables and globals that src/ uses by name without giving an address, for
+# tools/x86link.py and tools/equiv.py. Only those that no exact match shows (--learn). A vtable that src/ defines is replaced by
+# the original's, which has all slots.
+# Vtables: start of the group = address point - 0x10. Third column: the original function that uses it.
+# Read in its code, not just aligned: a constructor also stores the vtables of its bases.
+# `x86link.py --vtables <AArch64 objects>` suggests entries.
+# <address>+<size>,...: put together from pieces, where src/ declares fewer slots than the original has.
+_ZTV6Loader               0x71017B24A0  Loader::Loader 0x7100A8DB9C
+_ZTV12LoaderEvents        0x71017B2580  Loader::Loader
+_ZTV17LoaderEventsOwner   0x71017B25A0  Loader::Loader
+_ZTV13ObjectControl       0x71017B2250  SharedHandle(void*) 0x7100BA5840 (0x7101775098 before it is the base)
+_ZTV12RenderObject        0x71017754A8  InputSystem::InputSystem 0x710087468C
+_ZTV13RenderCommand       0x71017754E8  SendFrameBegin 0x7100E2815C
+_ZTV16RenderSetupOwner    0x7101775418  InitRenderTarget 0x710099F844
+_ZTV13UpdateMessage       0x710180AA88+0x30,0x710180AAC8+0x18  MainLoop::Run 0x710097FE58 (all 4 slots of the first vtable; 3 and 4 stand where src/ has the unused header of the second)
+_ZTV15FrameNumberData     0x71017B7048  InitGameSystem 0x710096E624
+_ZTV8StepData             0x71017B70C8  InitGameSystem
+_ZTV12StepDoneData        0x71017B7088  InitGameSystem
+_ZTV13FrameTimeData       0x71017B7068  InitGameSystem
+_ZTV12InputDevices        0x7101772630  InputDevices::InputDevices 0x710096FB28
+_ZTV12TouchTracker        0x7101772968  TouchTracker::TouchTracker 0x710096F92C
+_ZTV8FsThread             0x7101773610  FsThread::FsThread 0x710097FA30
+_ZTV13HandleListJob       0x71017751B8  HandleListJob::HandleListJob 0x710010A280
+_ZTV16SpinControl91568    0x7101775098  JobControl91568::JobControl91568 0x7100091568
+_ZTV15JobControl91568     0x7101783240  JobControl91568::JobControl91568
+_ZTV14InlineJob91568      0x71017831F0  JobControl91568::JobControl91568
+_ZTV9Job8AC2D0            0x7101807358  Job8AC2D0::Job8AC2D0 0x71008AC2D0
+_ZTV9AssetTask            0x71017779F8  AssetTask::AssetTask 0x710032648C (GOT)
+_ZTV12DrawPassArgs        0x7101819490  DrawPassItems 0x71000541C8 (GOT)
+_ZTV17DrawPassArgsPlain   0x7101819360  DrawPassItems (GOT)
+_ZTV16DrawPassArgsFull    0x7101819390  DrawPassItems (GOT)
+_ZTV12SampleSource        0x7101787348  GetPlayerSource 0x71000B8618
+_ZTV14StreamedSource      0x7101787240  GetPlayerSource
+_ZTV19AudioPoolBufferBase 0x7101774B50  DestroyDeviceUnk18 0x7100679C0C
+_ZTV13Trailer2F8028       0x71017B14E8  TrailedAllocator2F8028::Alloc 0x71002F8028
+_ZTV11FreeChannel         0x7101773CD0  FreeChannelArray::~FreeChannelArray 0x7100E76150
+_ZTV15TableOwnerUnkE8     0x71017BA568  TableOwner::~TableOwner 0x710064549C
+_ZTV10Task4158E0          0x7101791F80  StateTasks4158E0::SetState 0x71004158E0
+_ZTV11LazyObject0         0x710178EC88  LazyObjectOwner::Get 0x71001AE970 (kind 0)
+_ZTV11LazyObject2         0x710178EC20  LazyObjectOwner::Get (kind 2)
+_ZTV11LazyObject4         0x710178ED58  LazyObjectOwner::Get (kind 4)
+_ZTV11GameHandler         0x71017B9FE8  GameHandler::GameHandler 0x710096EAAC
+_ZTV13GameFlowState       0x71017727A0  GameFlowState::GameFlowState 0x710096F760
+_ZTV15GameFlowMessage     0x71017B70A8  GameFlowMessage::GameFlowMessage 0x710096F2F0
+_ZTV7JobBase              0x7101775168  JobBase::JobBase 0x71002B18D0
+_ZTV13FsCallRequest       0x7101773698  FsThread::~FsThread 0x7100D3DE44 (slots: ~FsCallRequest, Process, Describe)
+_ZTV15AudioPoolBuffer     0x7101786950  DestroyDeviceUnk18 0x7100679C0C (second vtable +0xB0)
+_ZTV16FocusCommandBase    0x71017756C8  FocusCommandBase::FocusCommandBase 0x71009622CC
+_ZTV12ProxyCommand        0x71017754C8  NewCreateCommand 0x71008747C8
+_ZTV13TargetCommand       0x7101775508  SendTargetBegin 0x710099FDC8
+_ZTV18TargetFlagsCommand  0x7101775528  SendTargetFlags 0x710099FB8C
+_ZTV17ClockRatesCommand   0x7101775548  SendClockRates 0x7100D52CD8
+_ZTV18DisplayModeCommand  0x7101775568  SendDisplayMode 0x7100D52E7C
+_ZTV20AcquireBufferCommand 0x71017AFED0  AcquireFrameBuffer 0x7100E28434
+_ZTV12ColorMessage        0x71017757A8  InputSystem::Notify 0x7100B7D290
+_ZTV7TSharedI12ColorMessageE 0x7101775778  InputSystem::Notify
+_ZTV7TSharedI12RenderObjectE 0x7101775478  InputSystem::InputSystem 0x710087468C
+_ZTV17FrameTimesMessage   0x71017B73C8  SubmitDebugStats 0x7100BADDF4
+_ZTV7TSharedI17FrameTimesMessageE 0x71017B7398  SubmitDebugStats
+_ZTV7TSharedI10FrameTimesE 0x71017B7310  SubmitDebugStats
+_ZTV4TBoxI15FrameNumberDataE 0x71017B21F0  InitGameSystem 0x710096E624
+_ZTV4TBoxI8StepDataE      0x71017B2130  InitGameSystem
+_ZTV4TBoxI12StepDoneDataE 0x71017B2160  InitGameSystem
+_ZTV4TBoxI13FrameTimeDataE 0x71017B21C0  InitGameSystem
+_ZTV12TSharedBlockI12SampleSourceE 0x7101786FD8  GetPlayerSource 0x71000B8618
+_ZTV12TSharedBlockI14StreamedSourceE 0x7101786FA8  GetPlayerSource
+_ZTV15GameUnloaderBox     0x71017BAC58  GameLoader::HandleEvent 0x71002C965C
+_ZTV12GameUnloader        0x71017BAF78  GameLoader::HandleEvent 0x71002C965C
+_ZTV12GameEventBox        0x71017B8480  GameLoader::HandleEvent 0x71002C965C
+_ZTV12RoomTableBox        0x71017BABA0  GameLoader::Load 0x71002CAFE4
+_ZTV10GameLoader         0x71017BAB40  GameLoader::GameLoader 0x7100AC8CC0
+_ZTV17AddHandlerCommand  0x71017B71A8  AddHandlerCommand::AddHandlerCommand 0x71002CD310
+_ZTV4TBoxI17AddHandlerCommandE  0x71017B70E8  BoxAddHandlerCommand 0x71002CD290
+gGameSystem               0x710182C9D0  MainLoop::MainLoop 0x710097D0B4
+gGameSystemUsers          0x710182C9CC  MainLoop::MainLoop

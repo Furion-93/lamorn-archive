@@ -1,0 +1,49 @@
+// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "types.h"
+
+template <class T>
+[[gnu::always_inline]] inline T& At(void* p, s64 off) {
+    return *(T*)((u8*)p + off);
+}
+
+void Fn_CopyRotation92DB64(void*, void*) __asm__("_Z18CopyRotation92DB64P10Rows92DB64PKS_");
+void Fn_memcpy(void*, u64, u64) __asm__("memcpy");
+
+struct ObjF3802C {
+    u8 mPad0[0x20];
+    u64 mUnk20;  // 0x20
+    u8 mPad28[0x58];
+    f32 mUnk80;  // 0x80
+    u8 mPad84[0x3C];
+    u8 mUnkC0;  // 0xC0
+};
+
+struct RetF3802C {
+    u8 mPad0[0x1C];
+    f32 mUnk1C;  // 0x1C
+};
+
+RetF3802C Fn_7100F3802C(ObjF3802C* self) __asm__("Fn_7100F3802C");
+
+// 0x7100F3802C
+RetF3802C Fn_7100F3802C(ObjF3802C* self) {
+    RetF3802C ret;
+    u64 v0 = self->mUnk20;
+    f32 v1 = self->mUnk80;
+    u32 v2 = (u32)self->mUnkC0;
+    u64 v3 = At<u64>((void*)v0, 0x38);
+    Fn_memcpy(&ret, v3, 0x30);
+    if ((v1 == 0.0f) ? v2 == 0x0u : 0) {
+        return ret;
+    } else {
+        f32 v4 = ret.mUnk1C;
+        f32 t0 = v1 + v4;
+        ret.mUnk1C = t0;
+        if (v2 == 0) {
+            return ret;
+        } else {
+            Fn_CopyRotation92DB64(&ret, (u8*)self + 0x90);
+            return ret;
+        }
+    }
+}

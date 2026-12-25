@@ -1,0 +1,23 @@
+// True when one of six required flags is missing (and neither of the two given ids is the object's
+// own id). Names are guesses.
+#include "types.h"
+
+struct Requirements1A0474 {
+    u8 unk000[0x84];
+    s8 mRequired[6];  // 0x84
+    u8 unk08A[0x148 - 0x8A];
+    u32 mId;          // 0x148
+
+    bool IsMissing(const u8* flags, const u32* ids) const;  // 0x71001A0474
+};
+
+// M: the id checks are not merged with ccmp and the return blocks sit elsewhere.
+// 0x71001A0474
+[[gnu::cold]] bool Requirements1A0474::IsMissing(const u8* flags, const u32* ids) const {
+    u8 bits = *flags;
+    if (mId != 0xFFFFFFFF && (ids[0] == mId || ids[1] == mId))
+        return false;
+    return (mRequired[0] > 0 && !(bits & 1)) || (mRequired[1] > 0 && !(bits & 2)) ||
+           (mRequired[2] > 0 && !(bits & 4)) || (mRequired[3] > 0 && !(bits & 8)) ||
+           (mRequired[4] > 0 && !(bits & 0x10)) || (mRequired[5] > 0 && !(bits & 0x20));
+}

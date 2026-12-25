@@ -1,0 +1,39 @@
+// Advances a frame cursor: a wrapping tick counter, then the frame either clamps at the end or, in
+// mode bit 0, runs to a limit and restarts with bit 2 set. Names are guesses.
+#include "types.h"
+
+struct FrameCursor3C7CC0 {
+    u8 unk00[0x44];
+    s32 mLast;       // 0x44
+    u8 unk48[0xC];
+    s32 mRestart;    // 0x54
+    u8 unk58[4];
+    s32 mLimit;      // 0x5C
+    u8 unk60[0x14];
+    u32 mFlags;      // 0x74
+    s32 mFrame;      // 0x78
+    s32 mTick;       // 0x7C
+    u8 unk80[8];
+    s32 mPeriod;     // 0x88
+};
+
+void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c);  // 0x71003C7CC0
+
+// M: clang merges the restart path into the shared frame store; the original keeps it separate (stp)
+// 0x71003C7CC0
+void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c) {
+    s32 tick = c->mTick + 1;
+    c->mTick = tick >= c->mPeriod ? 0 : tick;
+    s32 frame = c->mFrame;
+    s32 next = frame + 1;
+    if (c->mFlags & 1) {
+        if (c->mLimit <= frame) {
+            c->mFlags |= 4;
+            c->mFrame = c->mRestart;
+            return;
+        }
+    } else if (c->mLast <= frame) {
+        next = c->mLast;
+    }
+    c->mFrame = next;
+}

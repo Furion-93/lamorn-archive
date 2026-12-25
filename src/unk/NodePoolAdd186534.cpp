@@ -1,0 +1,37 @@
+// NodePool::Add of a node holding a type and 16 bytes (node vtable 0x7101777908). Names are guesses.
+#include "unk/NodePool.h"
+
+extern u8 g_7101777908[] __asm__("g_7101777908");  // vtable of the value node
+
+struct Value186534 {
+    u32 mWords[4];
+};
+
+struct ValueNode186534 {
+    void* mVtable;  // 0x00
+    u32 mType;      // 0x08
+    u16 mWords;     // 0x0C
+    u16 mNext;      // 0x0E
+    u16 mFlags;     // 0x10
+    Value186534 mValue;  // 0x14
+};
+
+struct NodePool186534 : NodePool {
+    NodePool186534& Add(u32 type, const Value186534& value);  // 0x7100186534
+};
+
+// 0x7100186534
+NodePool186534& NodePool186534::Add(u32 type, const Value186534& value) {  // hot 100000
+    u64 end = (u64)(s64)mBuffer.mSize + 7;
+    u64 offset = end & ~7ULL;
+    Grow(offset + sizeof(ValueNode186534));  // inline Grow
+    ValueNode186534* node = (ValueNode186534*)(mBuffer.mData + offset);
+    node->mType = type;
+    node->mWords = 3;
+    node->mNext = 0xFFFF;
+    node->mFlags = 0;
+    node->mVtable = g_7101777908;
+    node->mValue = value;
+    Link(offset, end);  // inline Link
+    return *this;
+}

@@ -1,0 +1,254 @@
+// Input with an injected controller, the vibration graph of the engine, a BNVIB file, and nn::oe.
+#include "nn/hid.h"
+
+#define SDL_MAIN_HANDLED  // the test has its own main
+#include <algorithm>
+#include <SDL.h>
+
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <thread>
+#include <vector>
+
+#include "Check.h"
+#include "../src/pcmenu/Font.h"
+#include "nn/oe.h"
+#include "nn/os.h"
+#include "nvn/nvn_port.h"
+#include "port/Pause.h"
+#include "port/Settings.h"
+#include "port/Port.h"
+
+using namespace nn::hid;
+
+int main(int, char**) {
+    port::Config config;
+    config.video = config.audio = false;
+    CHECK(port::Initialize(config));
+
+    // the calls of InputDevices' constructor
+    uint32_t ids[] = {NpadId::Handheld, 0, 1, 2, 3, 4, 5, 6, 7};
+    InitializeNpad();
+    SetSupportedNpadIdType(ids, 9);
+    SetSupportedNpadStyleSet({{7}});
+    SetNpadJoyHoldType(NpadJoyHoldType_Horizontal);
+
+    port::PadState p;
+    port::InjectPad(1, &p);
+    p.connected = true;
+    p.buttons = 1ull << NpadButton_A | 1ull << NpadButton_ZR;
+    p.leftX = -32767;
+    p.gyro[2] = 0.25f;
+    port::InjectPad(0, &p);
+    uint32_t one = 0, two = 1, handheld = NpadId::Handheld;
+    CHECK(GetNpadStyleSet(one).storage[0] == NpadStyleFullKey);
+    CHECK(GetNpadStyleSet(two).storage[0] == 0 && GetNpadStyleSet(handheld).storage[0] == 0);
+    NpadFullKeyState s;
+    GetNpadState(&s, one);
+    CHECK(s.buttons.bits == (1ull << NpadButton_A | 1ull << NpadButton_ZR | 1ull << NpadButton_StickLLeft));
+    CHECK(s.analogStickL.x == -32767 && (s.attributes.bits & 0x15) == 0x15);
+    NpadJoyDualState j;
+    GetNpadState(&j, one);
+    CHECK(j.buttons.bits == 0 && j.attributes.bits == 0);  // another style than the controller has
+
+    // motion
+    SixAxisSensorHandle six;
+    CHECK(GetSixAxisSensorHandles(&six, 2, one, {{NpadStyleFullKey}}) == 1);
+    SixAxisSensorState m;
+    StartSixAxisSensor(six);
+    GetSixAxisSensorState(&m, six);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    GetSixAxisSensorState(&m, six);
+    CHECK_NEAR(m.angularVelocity[2], 0.25, 1e-6);
+    CHECK(m.angle[2] > 0.01f && m.attributes == 1 && !IsSixAxisSensorAtRest(six));
+    CHECK_NEAR(m.acceleration[2], -1, 1e-4);  // turning around the vertical axis does not tilt
+
+    // handheld mode
+    nn::oe::SetOperationModeChangedNotificationEnabled(true);
+    nn::oe::SetPerformanceModeChangedNotificationEnabled(true);
+    nn::os::SystemEvent changed;
+    nn::oe::GetDefaultDisplayResolutionChangeEvent(&changed);
+    CHECK(!nn::os::TryWaitSystemEvent(changed.GetBase()));
+    nn::oe::SetHostOperationMode(nn::oe::OperationMode_Handheld);
+    CHECK(nn::os::TryWaitSystemEvent(changed.GetBase()) && !nn::os::TryWaitSystemEvent(changed.GetBase()));
+    uint32_t msg = 0;
+    CHECK(nn::oe::TryPopNotificationMessage(&msg) && msg == 30);
+    CHECK(nn::oe::TryPopNotificationMessage(&msg) && msg == 31);
+    CHECK(!nn::oe::TryPopNotificationMessage(&msg));
+    int w, h;
+    nn::oe::GetDefaultDisplayResolution(&w, &h);
+    CHECK(w == 1280 && h == 720);
+    CHECK(GetNpadStyleSet(one).storage[0] == 0 && GetNpadStyleSet(handheld).storage[0] == NpadStyleHandheld);
+    NpadHandheldState hs;
+    GetNpadState(&hs, handheld);
+    CHECK(hs.buttons.bits & 1ull << NpadButton_A);
+    TouchScreenState<16> touch;
+    CHECK(GetTouchScreenStates(&touch, 16) == 1 && touch.count == 0);
+    nn::oe::SetHostOperationMode(nn::oe::OperationMode_Console);
+
+    // rumble: writer -> mixer -> target, and a player on the mixer
+    VibrationDeviceHandle dev[2];
+    CHECK(GetVibrationDeviceHandles(dev, 2, one, {{NpadStyleJoyDual}}) == 2);
+    VibrationTarget target;
+    VibrationWriter writer;
+    VibrationMixer mixer;
+    VibrationNodeConnection a, b, c;
+    target.SetVibrationDeviceHandle(dev[0]);
+    CHECK(a.Connect(&writer, &mixer) && b.Connect(&mixer, &target) && a.IsConnected());
+    writer.Write({0.5f, 160, 0.25f, 320});
+    VibrationNode::Update();
+    float low, high;
+    port::PadRumble(0, &low, &high);
+    CHECK_NEAR(low, 0.5, 1e-6);
+    CHECK_NEAR(high, 0.25, 1e-6);
+    {
+        uint8_t file[] = {4, 0, 0, 0, 3, 0, 200, 0, 8, 0, 0, 0, 255, 128, 0, 160, 0, 128, 255, 160};
+        VibrationPlayer player;
+        CHECK(player.Load(file, sizeof(file) - 1).IsFailure());
+        CHECK(player.Load(file, sizeof(file)).IsSuccess());
+        CHECK(player.GetFileInfo().samplingRate == 200 && player.GetFileInfo().sampleLength == 2);
+        CHECK(c.Connect(&player, &mixer));
+        c.SetModulation({0.8f, 1, 1, 1});
+        player.Play();
+        VibrationNode::Update();
+        port::PadRumble(0, &low, &high);
+        CHECK_NEAR(low, 0.8, 1e-6);
+        CHECK_NEAR(high, 0.25, 1e-6);
+        VibrationNode::Update();
+        port::PadRumble(0, &low, &high);
+        CHECK_NEAR(low, 0.5, 1e-6);
+        CHECK_NEAR(high, 1, 1e-6);
+        CHECK(player.IsPlaying() && player.GetCurrentPosition() == 2);
+        VibrationNode::Update();
+        CHECK(!player.IsPlaying());
+        player.SetLoop(true);
+        player.Play();
+        for (int i = 0; i < 5; ++i)
+            VibrationNode::Update();
+        CHECK(player.IsPlaying() && player.GetCurrentPosition() == 1);
+        c.Disconnect();
+    }
+    b.Disconnect();
+    port::InjectPad(0, nullptr);
+    port::InjectPad(1, nullptr);
+    port::Shutdown();
+
+    // a (virtual) SDL game controller, every button on its own: a DualSense's by position by default (Circle = A,
+    // Cross = B, Triangle = X, Square = Y), by label with Buttons=playstation; a Switch Pro Controller's by position always
+    enum { kDefault, kLabels, kNintendoLabels, kCases };
+    for (int test = 0; test < kCases; test++) {
+        const char* keys = "hid_test_keys.txt";
+        if (FILE* f = std::fopen(keys, "w")) {
+            std::fputs(test == kDefault ? "# defaults\n" : "Buttons=playstation\n", f);
+            std::fclose(f);
+        }
+        config.keysPath = keys;
+        CHECK(port::Initialize(config));
+        // SDL's default swaps A / B and X / Y of real Nintendo controllers
+        CHECK(!SDL_GetHintBoolean(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, SDL_TRUE));
+        InitializeNpad();
+        SetSupportedNpadIdType(ids, 9);
+        SetSupportedNpadStyleSet({{7}});
+        SDL_VirtualJoystickDesc desc = {};
+        desc.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
+        desc.type = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
+        desc.naxes = SDL_CONTROLLER_AXIS_MAX;
+        desc.nbuttons = SDL_CONTROLLER_BUTTON_MAX;
+        desc.button_mask = (1u << SDL_CONTROLLER_BUTTON_MAX) - 1;  // the touchpad too
+        desc.axis_mask = (1u << SDL_CONTROLLER_AXIS_MAX) - 1;
+        desc.vendor_id = test == kNintendoLabels ? 0x057E : 0x054C;
+        desc.product_id = test == kNintendoLabels ? 0x2009 : 0x0CE6;
+        desc.name = test == kNintendoLabels ? "Switch Pro test" : "DualSense test";
+        int index = SDL_JoystickAttachVirtualEx(&desc);
+        CHECK(index >= 0);
+        SDL_Joystick* js = SDL_JoystickOpen(index);
+        port::PumpEvents();
+        SDL_GameController* gc = SDL_GameControllerFromInstanceID(SDL_JoystickInstanceID(js));
+        CHECK(gc && SDL_GameControllerGetVendor(gc) == desc.vendor_id);  // the type: SDL 3 has none for virtual ones
+        const bool labels = test == kLabels;
+        const struct {
+            int button, axis;  // one of them is -1
+            int npad;
+        } map[] = {
+            {SDL_CONTROLLER_BUTTON_B, -1, labels ? NpadButton_B : NpadButton_A},  // east, Circle
+            {SDL_CONTROLLER_BUTTON_A, -1, labels ? NpadButton_A : NpadButton_B},  // south, Cross
+            {SDL_CONTROLLER_BUTTON_Y, -1, labels ? NpadButton_Y : NpadButton_X},  // north, Triangle
+            {SDL_CONTROLLER_BUTTON_X, -1, labels ? NpadButton_X : NpadButton_Y},  // west, Square
+            {SDL_CONTROLLER_BUTTON_LEFTSHOULDER, -1, NpadButton_L},
+            {SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, -1, NpadButton_R},
+            {-1, SDL_CONTROLLER_AXIS_TRIGGERLEFT, NpadButton_ZL},
+            {-1, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, NpadButton_ZR},
+            {SDL_CONTROLLER_BUTTON_LEFTSTICK, -1, NpadButton_StickL},
+            {SDL_CONTROLLER_BUTTON_RIGHTSTICK, -1, NpadButton_StickR},
+            {SDL_CONTROLLER_BUTTON_START, -1, NpadButton_Plus},   // Options
+            {SDL_CONTROLLER_BUTTON_BACK, -1, NpadButton_Minus},   // Create
+            {SDL_CONTROLLER_BUTTON_TOUCHPAD, -1, NpadButton_Minus},
+            {SDL_CONTROLLER_BUTTON_DPAD_LEFT, -1, NpadButton_Left},
+            {SDL_CONTROLLER_BUTTON_DPAD_UP, -1, NpadButton_Up},
+            {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, -1, NpadButton_Right},
+            {SDL_CONTROLLER_BUTTON_DPAD_DOWN, -1, NpadButton_Down},
+        };
+        for (const auto& m : map) {
+            // SDL maps the virtual controller's touchpad only in some versions
+            if (m.button == SDL_CONTROLLER_BUTTON_TOUCHPAD && !(gc && SDL_GameControllerHasButton(gc, SDL_CONTROLLER_BUTTON_TOUCHPAD)))
+                continue;
+            for (int down = 1; down >= 0; down--) {
+                if (m.button >= 0) SDL_JoystickSetVirtualButton(js, m.button, (Uint8)down);
+                else SDL_JoystickSetVirtualAxis(js, m.axis, down ? 32767 : -32768);
+                port::PumpEvents();
+                std::this_thread::sleep_for(std::chrono::milliseconds(3));  // Poll reads at most every 2 ms
+                NpadFullKeyState v;
+                // a real controller plugged into this computer is player 1, the virtual one comes after it
+                GetNpadState(&v, (uint32_t)std::min(index, 7));
+                uint64_t want = down ? 1ull << m.npad : 0;
+                if (v.buttons.bits != want)
+                    printf("case %d button %d axis %d: buttons %llx, want %llx\n", test, m.button, m.axis,
+                           (unsigned long long)v.buttons.bits, (unsigned long long)want);
+                CHECK(v.buttons.bits == want);
+            }
+        }
+        SDL_JoystickClose(js);
+        SDL_JoystickDetachVirtual(index);
+        // the controller the player used is gone: the game stands still, its clock too, until a key is pressed (or it is back)
+        if (index == 0) {
+            const auto present = reinterpret_cast<void (*)(void*, void*, int)>(nvnDeviceGetProcAddress(nullptr, "nvnQueuePresentTexture"));
+            const auto image = [&] {
+                alignas(16) static uint8_t none[0x180] = {};
+                present(none, none, 0);  // no window of the game: only counted, and reads the events
+                std::this_thread::sleep_for(std::chrono::milliseconds(3));
+            };
+            const double before = port::pause::Seconds();
+            port::pcmenu::UseFont({});  // its message can show
+            port::settings::SetPosition(port::settings::PauseAway, 0);
+            for (int i = 0; i < 8; i++) image();
+            CHECK(port::pause::Seconds() == before);  // turned off
+            port::settings::SetPosition(port::settings::PauseAway, 1);
+            port::pause::PadGone();
+            int64_t ticks[2] = {};
+            bool held = false;
+            std::thread other([&] {
+                for (int i = 0; i < 3000 && !port::pause::Held(); i++) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                held = port::pause::Held();
+                ticks[0] = nn::os::GetSystemTick().value;
+                std::this_thread::sleep_for(std::chrono::milliseconds(150));
+                ticks[1] = nn::os::GetSystemTick().value;
+                SDL_Event e = {};
+                e.type = SDL_KEYDOWN;
+                e.key.keysym.scancode = SDL_SCANCODE_SPACE;
+                SDL_PushEvent(&e);
+            });
+            for (int i = 0; i < 8; i++) image();
+            other.join();
+            CHECK(held && ticks[0] == ticks[1] && !port::pause::Held());
+            const double seconds = port::pause::Seconds() - before;
+            CHECK(seconds > 0.1 && seconds < 2);
+            NpadFullKeyState v;
+            GetNpadState(&v, 0);
+            CHECK(v.buttons.bits == 0);  // that key was no input for the game
+        }
+        port::Shutdown();
+        std::remove(keys);
+    }
+    return Done();
+}

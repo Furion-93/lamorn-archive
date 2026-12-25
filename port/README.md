@@ -1,0 +1,944 @@
+# Plattform-Ersatz (`port/`)
+
+Host-Ersatz für die Teile des Switch-SDK, die das Spiel für **Grafik (NVN)**, **Ton (nn::audio)**,
+**Eingabe (nn::hid)**, **Dateizugriff (nn::fs)** und **Threads/Synchronisation (nn::os)** benutzt. Grundlage ist SDL2. Die Bibliothek ist
+vom matching-Build (`tools/build.py`) getrennt und ändert nichts an `src/`.
+
+Die Signaturen und Strukturgrößen folgen dem, was der dekompilierte Code schon deklariert
+(`include/audio/AudioEngine.h`, `include/game/GameFlowInput.h`, `src/nvn/NvnLoadCProcs.cpp`, …).
+Wo der Code nichts vorgibt, folgen sie der öffentlichen SDK-Form. Sie sind also linkbar gegen
+dekompilierten Code, der für den Host übersetzt wird.
+
+## Bauen und testen
+
+```powershell
+cmake -S port -B build\port -DCMAKE_PREFIX_PATH=<SDL2-Pfad>
+cmake --build build\port --config Release
+ctest --test-dir build\port -C Release
+```
+
+Unter Linux reicht `libsdl2-dev` (für die GL-Tests dazu `libegl-dev` und `libgl-dev`; für Videos
+`libavformat-dev`, `libavcodec-dev`, `libswscale-dev` und `pkg-config`, siehe „Videos“). Unter Windows geht
+auch MinGW-w64 mit dem SDL2-Paket `SDL2-devel-…-mingw`:
+
+```powershell
+cmake -G Ninja -S port -B build\port -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=<g++.exe> -DCMAKE_PREFIX_PATH=<SDL2>\x86_64-w64-mingw32
+```
+
+`SDL2.dll` und die Laufzeit-DLLs von MinGW müssen dann im `PATH` liegen.
+
+| Test | prüft |
+|---|---|
+| `mp4port_test` | alle Teile kurz, ohne Fenster und ohne Tonausgabe |
+| `mp4port_os_test` | Threads und Synchronisation |
+| `mp4port_audio_test` | Renderer, Effekte, Biquad, ADPCM; `MP4_PLAY=0.1` macht ihn hörbar |
+| `mp4port_hid_test` | Eingabe, Tastenbelegung, Vibrationsgraph, BNVIB |
+| `mp4port_fs_test` | Dateien; liest mit `MP4_ROMFS=<Ordner>` zusätzlich das ganze entpackte RomFS |
+| `mp4port_module_test`, `mp4port_install_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien macht |
+| `mp4port_mem_test` | `nn::mem::StandardAllocator`: Ausrichtung, Reallocate, Zusammenführen freier Blöcke, mehrere Threads |
+| `mp4port_shader_test`, `mp4port_gl_test`, `mp4port_texture_test` | Shader-Übersetzer, NVN über OpenGL, Texturspeicher |
+
+Die letzten drei brauchen OpenGL 4.5: unter Linux Mesas llvmpipe über EGL (keine GPU nötig), unter Windows
+den Grafiktreiber des PCs mit einem unsichtbaren Fenster (`test/GlContext.h`). Der bitgenaue ASTC-Vergleich
+läuft nur, wenn der Treiber ASTC kann (Mesa).
+
+## Abgleich mit den Importen des Spiels
+
+`tools/port_imports.py` vergleicht, welche SDK-Funktionen das Spiel braucht, mit dem, was `port/`
+bereitstellt. Verglichen werden die *mangled* Namen; weil darin die Parametertypen stehen, fällt
+auch eine falsche Signatur auf („signature differs“).
+
+```powershell
+.venv\Scripts\python tools\port_imports.py                 # Übersicht pro Namespace (Importe aus orig\main.nso)
+.venv\Scripts\python tools\port_imports.py oe account      # fehlende Funktionen dieser Namespaces
+.venv\Scripts\python tools\port_imports.py --all --report build\port_imports.md
+.venv\Scripts\python tools\port_imports.py --from-decomp   # nur was der dekompilierte Code aufruft
+```
+
+- Ohne Option liest das Skript die Importe aus `orig/main.nso` (wie `setup.py`, braucht `lz4`).
+  libc, libc++ und Compiler-Runtime zählen als „host“ und fehlen nicht.
+- `--from-decomp` kompiliert die Quelldateien mit SDK-Aufrufen zu LLVM-IR und sammelt deren
+  nn::/NVN-Deklarationen. Das braucht keine Spieldaten und läuft auch in der Cloud.
+- Was der Port definiert, steht in `port/symbols.txt`. Nach Änderungen an `port/` neu erzeugen
+  (braucht `nm`/`llvm-nm` und einen Build ohne Optimierung, also ohne `CMAKE_BUILD_TYPE`; Namen aus einem
+  MinGW-Build rechnet das Skript um, weil `long` unter Windows 32 Bit hat):
+  `tools/port_imports.py --update-symbols build/port/libmp4port.a`. Der Test
+  `mp4port_symbols_current` schlägt fehl, wenn die Datei nicht mehr zur Bibliothek passt. Inline-Funktionen
+  (schwache Symbole, `nm`-Typ W/V) stehen mit dem Zusatz `weak` in der Datei; ein optimierter Build darf
+  sie weglassen, deshalb ist der Test in Debug- und Release-Builds grün. Starke Symbole müssen in beide
+  Richtungen übereinstimmen.
+
+Stand: alle 401 SDK-Importe des Spiels sind mit passender Signatur vorhanden (`nn::`, `nv::`, NVN und
+`movie::` aus `subsdk0`). Die Hilfsklassen des Ports in `movie::` (`DecoderImpl`, `ExtractorImpl`,
+`NnMediaData`, `movie::host`) zählt das Skript nicht mit, damit `symbols.txt` nicht vom Backend abhängt.
+
+## Einbinden
+
+```cpp
+#include "port/Port.h"
+
+port::Config config = port::ConfigFromEnvironment();
+config.romPath = "C:/mp4/romfs";   // entpacktes RomFS des eigenen Dumps
+port::Initialize(config);
+// ... Spiel ...
+port::Shutdown();
+```
+
+Umgebungsvariablen: `MP4_GPU` (`gl` Standard, `vulkan`, `cpu`), `MP4_ROMFS`, `MP4_SAVE`, `MP4_CACHE`, `MP4_SHADERCACHE`
+(Shader-Caches des Ports, getrennt vom Cache-Speicher des Spiels; Standard `<MP4_CACHE>/../shadercache`,
+ohne `MP4_CACHE` `shadercache` neben dem Save-Ordner), `MP4_WIDTH`, `MP4_HEIGHT` (Fenstergröße beim Start;
+ungültige Werte werden ignoriert und geloggt), `MP4_RESOLUTION` (Auflösung, in der das Spiel zeichnet: `0` Standard, wie das
+Fenster, auch wenn es sich im Spiel ändert; sonst die Höhe, 360 bis 2160, z. B. `1440`), `MP4_SUPERSAMPLING` (Prozent dieser
+Auflösung, `100` bis `400`, z. B. `150`: größer gezeichnet, verkleinert gezeigt, höchstens 3840 x 2160), `MP4_FULLSCALE` (`1`
+Standard: die 3D-Szene in voller Auflösung; `0`: kleiner, wie auf der Switch, je Seite etwa 89 %),
+`MP4_FOV` (Sichtfeld beim Spielen, Grad von links nach rechts bei 16:9, `60` bis `130`; Standard `86` wie im Spiel; Filmszenen
+bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `2`, `4`: so viel mehr Pixel je Seite für die Schatten beweglicher Dinge),
+`MP4_DETAIL` (`1` Standard, `2`, `4`: so viel weiter weg wechselt das Spiel zu gröberen Modellen),
+`MP4_FULLSCREEN`, `MP4_VSYNC` (`0` aus, `1` an; sonst wie das Spiel es verlangt),
+`MP4_FPS` (`60` Standard; `90`, `120` wie auf der Switch 2, `144`; `0` ohne Grenze), `MP4_LOAD_FPS` (Grenze in Ladebildschirmen: `240` Standard, `120`, `0` wie `MP4_FPS`), `MP4_NOAUDIO`, `MP4_VOLUME` (0…1), `MP4_NOVIDEO`, `MP4_KEYS` (Datei mit der Tastenbelegung), `MP4_ASTC` (`gpu` erzwingt den Decoder auf der Grafikkarte, Standard ohne eigene ASTC-Unterstützung; `decode` den CPU-Decoder, `native`
+den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
+Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HANDHELD` (Handheld-Modus),
+`MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0` und `MP4_RANDOMIZER_FREE=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)),
+`MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
+`MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
+(jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
+`glNamedBufferSubData` statt gemappt), `MP4_GLSHADOW=0` (GL-Zustand bei jedem Draw komplett setzen),
+`MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
+Programm noch im Hintergrund linkt: Standard `2` lässt nur Objekte im Bild aus, sie erscheinen dann einen Moment später,
+statt dass das Bild ruckelt; `0` wartet immer, `1` lässt alle aus), `MP4_GL_COMPILE_THREADS=<n>` (Threads,
+die der Treiber zum Übersetzen nimmt, Standard ein Viertel der Kerne, nach einem Bild über 0,8 s alle; `-1` immer alle), `MP4_GL_SHARE=0` (gleiche Programme nicht
+gemeinsam benutzen), `MP4_GL_LINK_THREAD=0` (Programme beim Zeichnen statt in einem eigenen Thread linken und laden),
+`MP4_GL_LINK_MS=<ms>` (so lange arbeitet dieser Thread pro Bild, Standard `3`, `0` ohne Grenze), `MP4_GL_STORE_THREAD=0` (Programm-Cache beim
+Zeichnen statt in einem eigenen Thread schreiben), `MP4_GL_READ_THREAD=0` (bei jeder Kopie von der Grafikkarte in den
+Speicher des Spiels und jeder Verdeckungsabfrage sofort auf die Karte warten, statt erst dort, wo das Spiel es auf der
+Konsole auch tut), `MP4_GL_AHEAD=<ms>`
+(so lange pro Bild Texturen schon vor ihrem ersten Draw hochladen, Standard `2`, `0` aus), `MP4_GL_AHEAD_MB`
+(Grafikspeicher für vorab geladene, noch nie gezeichnete Texturen, Standard ein Viertel des Speichers der Karte, `1024` bis `4096`).
+
+## Freies Spiel
+
+Ein Schalter im Hauptmenü des Titelbilds, über „Spiel beenden“: **Freies Spiel: Aus / Ein** (`FreeGame` in `pc_settings.ini`). Er schaltet
+alles zusammen um und startet das Programm sofort neu, denn das Spiel liest die geänderten Bedingungen nur einmal. Bis zur Volt-Schmiede bleibt
+die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
+
+- **Basislager, Schuss nach Wahl:** Nach der Volt-Schmiede gibt es einmal Feuer-, Eis- oder Donner-Schuss. Beide Sticks zusammen drücken wählt, 8 Sekunden
+  warten nimmt. Die Chips bleiben an ihren Orten.
+- **Greifstrahl früher:** Er und der Psycho-Greifstrahl kommen im Basislager nach dem Eisgürtel, nicht erst am Ende der Flammenbucht.
+- **Boost-Ball und Psycho-Lasso früher:** Beide (und der psychische Boost-Ball) kommen im Basislager gleich nach dem Schuss nach Wahl. Wege und Verstecke, die sie
+  brauchen, gehen so schon beim ersten Besuch auf. Ihre Szenen im Eisgürtel bleiben.
+- **Mitwachsende Gegner:** Wer ein Gebiet später besucht als im Original, trifft dort auf stärkere Gegner: je übersprungenem Schritt der Geschichte 15 % mehr
+  Ausdauer und 10 % mehr Schaden, höchstens vier Schritte. In der Reihenfolge des Originals ändert sich nichts.
+- **Eisgürtel, Mech und Lagerszenen** hängen nicht mehr an der festen Reihenfolge der Gebiete.
+- **Speicherstationen:** Ein gefundener Chip gibt seinen Schuss sofort. Myles' Szene folgt beim nächsten Besuch.
+- **Schnellreise:** Pausemenü, PC-Einstellungen, Seite „Reise“. Sie geht nach der Volt-Schmiede in einer Speicherstation, zu Gebieten und Orten, an denen
+  man schon war. Ort wählen, Menü schließen. Aus den hinteren Stationen eines Gebiets erst mit dessen Schlüssel. Vorher legt der Port datierte Kopien
+  der Spielstände in `<Save-Ordner>_backup`.
+- **Offene Ziele:** Beide Sticks drücken zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
+- **Sol-Tal:** Kristalle zählen doppelt, und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
+  schwere mehr. Der Boost der Vi-O-La ist schneller und hält länger, und Myles wiederholt einen Hinweis nur noch, wenn man ihn ruft.
+- **Kopfgelder:** Sechs starke Gegner im Sol-Tal, die mit der Geschichte nach und nach dazukommen. Ein Totenkopf auf der Karte des Tals zeigt den Ort; dort kommt der
+  Kampf, und der stärkste Gegner darin ist das Ziel. Dafür gibt es einmal 150 grüne Kristalle und eine Erweiterung für Raketen (+5) oder Schuss-Munition (+20).
+- **Schwer** ist für ein neues Spiel sofort wählbar.
+
+Zusammen mit dem Randomizer geht es nicht: Ist der an, sagt der Schalter das und ändert nichts. Passt eine Spieldatei nicht zur erwarteten Fassung, bleibt alles
+wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spielstände; was man bekommen hat, bleibt auch nach dem Ausschalten.
+`src/pcmenu/FreeGame.cpp`, `src/pcmenu/FreeGame.inc` (nur Stellen und Zahlen), `launcher/FreeGame.cpp`, geprüft von `test/FreeGameTest.cpp`
+(mit einem Ordner als Argument auch gegen die echten Pakete).
+
+## Randomizer
+
+Eingeschaltet wird er in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh) des Spiels,
+Seite „Randomizer“. Er vertauscht die 28 Einzel-Gegenstände (Anzüge, Strahlen, Fähigkeiten) untereinander. Liegt eine `randomizer_places.txt` neben dem Save-Ordner, kommen die Erweiterungen dazu (Raketen, Munition, Power Bombs,
+Boost- und Energietanks) und die 92 großen grünen Kristalle im Sol Valley: Dort kann dann auch eine Fähigkeit liegen, mit Logik nur eine, die man zum Weiterkommen nicht braucht (außer mit [freier Reihenfolge](#freie-reihenfolge)).
+Die 907 kleinen Kristallstücke (je 6) und die Splitter bleiben, wie sie sind. `launcher/Randomizer.cpp`.
+
+- **Im Menü:** an/aus, Seed, „Neuer Seed“ (würfelt einen), Logik und freie Reihenfolge. Alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite).
+  Beim ersten Einschalten kommt von selbst ein Seed. Einen bestimmten gibt man in der Zeile „Seed“ ein: bestätigen, Ziffern tippen oder mit dem
+  Steuerkreuz einstellen (links/rechts wählt die Stelle, hoch/runter die Ziffer), noch mal bestätigen; B oder Esc bricht ab. Möglich ist 1 bis 9999999,
+  wie in mp4-recomp. Zurücksetzen schaltet den Randomizer aus, der Seed bleibt stehen.
+- `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0` und `MP4_RANDOMIZER_FREE=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
+  steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`) und geht vor.
+- `randomizer_places.txt` erzeugt `tools/mp4ui/rando_places.py` aus mp4-recomp aus dem eigenen Dump
+  (`rando_places.py <Patch-Pak> <Ziel>`). Sie gehört nicht ins Git. Mit und ohne Datei ergibt derselbe Seed verschiedene Runden:
+  innerhalb eines Durchgangs nichts daran ändern (der Prüfcode zeigt es).
+- Mit Logik (ab Werk) kommt nichts, was man zum Weiterkommen braucht, später als im Original. Ohne Logik wird alles frei gemischt;
+  dann kann ein Durchgang unlösbar sein.
+- Neben dem Save-Ordner entstehen `randomizer_spoiler.txt` (wo was liegt) und `randomizer_seed.txt` (Seed und Prüfcode ohne Spoiler).
+  Eine eigene `randomizer.txt` dort hat Vorrang vor dem Seed: je Zeile `Space Jump = Boost Ball`, ohne Logik.
+  Wer den Randomizer im Menü ausschaltet, schaltet auch sie aus.
+- Am Boden liegt das Aussehen dessen, was man bekommt (Raketen, Munition, Power Bombs, Energietank), auch das Aufblitzen beim Nehmen passt dazu.
+  Alle Einzel-Gegenstände teilen sich das Aussehen einer Power-Bomb-Erweiterung, man sieht ihnen also nicht an, welcher es ist. Das Aussehen des
+  Originals behalten: Orte mit Boosttank oder Kristallen als Inhalt, die Kristalle im Sol Valley und die Orte der Einzel-Gegenstände. Dafür ändert
+  der Port die Räume beim Laden im Speicher (`src/pcmenu/Looks.cpp`), geschrieben wird nichts. Passt ein Raum nicht, bleibt er, wie er ist, und das
+  Log nennt den Grund (Zeilen mit `looks:`). Nötig sind die `V`-Zeilen in `randomizer_places.txt`; fehlen sie, die Datei neu erzeugen.
+- Versuch, ab Werk aus: `MP4_RANDOMIZER_MODELS=1` zeigt den echten Morphball, wo Boost Ball, psychischer Boost Ball oder Spider Ball liegt
+  (mit klassischer Logik kommt das nicht vor, nur ohne Logik oder mit freier Reihenfolge);
+  `=all` zeigt ihn an allen Fundorten, deren Aussehen sich ändern lässt (zum schnellen Ausprobieren, der Inhalt bleibt derselbe). Der Port legt dafür im
+  Speicher eine Kopie des Power-Bomb-Effekts mit dem anderen Modell ins Patch-Paket, zusammen mit den Modelldateien aus `Worlds/Suits/universeRoom.pak`.
+  Ob das Spiel das Modell so zeichnet, ist noch nicht im Spiel geprüft. Im Log steht `looks: 1 effects with a model of their own`.
+- Die Meldung des Spiels nennt noch den ursprünglichen Gegenstand. Was man wirklich bekommt, nennt eine Meldung
+  des Ports („Du bekommst: Boost Ball“, wenn Meldungen eingeschaltet sind) und immer das Log. Liegt dort das Original, kommt keine.
+- Ein großer Kristall gibt einen Gegenstand oder eine Erweiterung einmal, mit Meldung, statt seiner Kristalle. Wächst er nach, gibt er seine
+  eigenen Kristalle. Lädt man einen Stand von davor (Speicherplatz oder Kontrollpunkt), hat er seinen Inhalt wieder.
+- Wer schon mit einer `randomizer_places.txt` spielt: Seit die Kristalle dabei sind, ergibt derselbe Seed eine andere Verteilung und einen
+  anderen Prüfcode (beim Laden kommt die Warnung). Einen laufenden Durchgang besser mit der alten Version zu Ende spielen.
+- `save.bin` merkt sich für jeden Speicherplatz Seed, Logik, freie Reihenfolge und Prüfcode. Lädt man einen Platz mit einer anderen Runde, mit ausgeschaltetem
+  Randomizer oder einen ohne Seed, erscheint eine Meldung, und im Log steht beides. Es bleibt bei der Warnung: Die Runde bestimmen immer
+  die Einstellungen, und beim nächsten Speichern gehört der Platz zu ihr. Spielstände von vor dieser Änderung haben noch keinen Seed.
+  Die Angaben (112 Bytes, dazu 8 je Kristall, der eine Erweiterung gegeben hat, und 16 als Abschluss) stehen hinter dem letzten Speicherplatz, von der Prüfsumme des Spiels mit abgedeckt; ohne Randomizer und ohne
+  „Freies Spiel“ bleibt die Datei, wie das Spiel sie schreibt. `tools/saveinfo.py` zeigt sie.
+- `launcher/rando_core.inc` ist eine unveränderte Kopie von `runtime/rando_core.inc` aus mp4-recomp. Immer beide ändern; die
+  Prüfcodes in `test/RandomizerTest.cpp` und dort in `tests/rando/run.py` müssen gleich bleiben.
+
+### Freie Reihenfolge
+
+Ab Werk aus, wirkt nur mit Logik. Was man zum Weiterkommen braucht, kann dann an jedem Ort liegen, den man bis dahin erreicht, auch dort, wo im
+Original eine Erweiterung liegt, und auch später als im Original. Jede Runde wird vor dem Start durchgerechnet und ist nach diesen Regeln lösbar.
+
+- Nötig ist `randomizer_places.txt` mit den `Q`-Zeilen (was man für jeden Ort braucht). Fehlen sie oder die Datei, gilt die normale Logik;
+  das Log sagt es (`free order is not possible`), und in `randomizer_seed.txt` steht dann die klassische Runde.
+- Die Angaben zu den Orten stammen aus Online-Lösungen (`rando_reqs.txt` in mp4-recomp), im Zweifel vorsichtig. Ein Fehler darin kann einen Durchgang
+  aufhalten; `randomizer_spoiler.txt` zeigt dann, wo das Fehlende liegt.
+- In den großen Kristallen liegt nie etwas Nötiges. Folgt im Original auf einen Gegenstand gleich eine Szene, die ihn braucht, ist sein Ort erst
+  offen, wenn man ihn hat; der Psy-Handschuh bleibt deshalb meist an seinem Platz.
+- Derselbe Seed ergibt mit und ohne freie Reihenfolge verschiedene Runden. Für einen laufenden Durchgang nicht umschalten.
+
+## Was die einzelnen Teile tun
+
+### Dateizugriff (`nn/fs.h`)
+
+- `MountRom` hängt `Config::romPath` schreibgeschützt ein, `MountSaveData*` den Spielstand-Ordner,
+  `MountCacheStorage` den Cache-Ordner. Pfade wie `rom:/Some/File.bin` werden auf Host-Dateien
+  abgebildet; `..` wird abgelehnt, damit nichts aus dem Mount herausführt.
+- Dateien (64-Bit-Offsets, RomFS-Archive über 2 GB gehen), Verzeichnisse, Anlegen/Löschen/Umbenennen,
+  `SetFileSize`, Speicherplatzabfragen, `GetSaveDataSize`. Eine Datei kann nur einmal zum Schreiben offen sein.
+- Spielstände werden direkt geschrieben: `Commit`/`CommitSaveData` tun nichts, und das Journal der Konsole
+  (nicht übernommene Änderungen verwerfen) ist nicht nachgebaut.
+- Vor der ersten Änderung eines Laufs wird die Spielstand-Datei in `<Save-Ordner>_backup` gesichert: `.first` ist der
+  älteste Stand und wird nie ersetzt, `.last` der Stand vor dem letzten Lauf, der gespeichert hat. Dazu kommen bis zu zehn Kopien mit
+  Datum (`save.bin.2026-12-22_19-15-31`, `port/SaveCopies.h`); der Launcher zeigt sie auf der Seite „Spielstände“ und holt sie zurück. Diese Spielversion
+  kennt nur 6 Slots; Spielstände einer neueren Version mit 10 Slots kürzt sie beim ersten Speichern.
+- Ergebniscodes wie auf der Konsole: `ReadFile` ohne Längenausgabe schlägt hinter dem Dateiende fehl,
+  Schreiben hinter das Ende nur mit `OpenMode_AllowAppend`.
+
+### Eingabe (`nn/hid.h`)
+
+- Bis zu vier Controller (`No1`–`No4`). Spieler 1 ist wie auf der Konsole entweder `No1` (TV-Modus) oder
+  `Handheld` (Handheld-Modus) und bekommt zusätzlich Tastatur und Maus. **F11** wechselt den Modus,
+  **Alt+Enter** schaltet Vollbild ein und aus (`MP4_FULLSCREEN` startet im Vollbild).
+  `NpadFullKeyState` usw. haben das SDK-Layout (0x28 Bytes), Stick-Bereich ±0x7FFF.
+- Tastatur: WASD linker Stick, Pfeiltasten rechter Stick, Enter A, Backspace B, X X, Y/Z Y, Q L,
+  E R, linke Umschalttaste ZL, Leertaste ZR, Escape Plus, Tab Minus, Strg links/rechts Stick-Klick,
+  I/J/K/L Steuerkreuz.
+- Controller: Tasten nach ihrer Position wie auf dem Switch- / Switch-2-Controller:
+
+  | Switch | A | B | X | Y | L / R | ZL / ZR | Plus | Minus | Stick-Klick |
+  |---|---|---|---|---|---|---|---|---|---|
+  | PS5 / PS4 | Kreis | Kreuz | Dreieck | Quadrat | L1 / R1 | L2 / R2 | Options | Create / Share, Touchpad | L3 / R3 |
+  | Xbox | B | A | Y | X | LB / RB | LT / RT | Menü | Ansicht | LS / RS |
+
+  Mit `Buttons=playstation` (oder `xbox`) zählen stattdessen die Beschriftungen: Kreuz = A, Kreis = B,
+  Quadrat = X, Dreieck = Y. Controller von Nintendo behalten immer ihre eigene Belegung. Home, Capture und die
+  neuen Tasten der Switch 2 (C, GL, GR) kennt das Spiel (Switch-1-Fassung) nicht.
+  Echte Switch-2-Controller erkennt SDL2 nicht. Für Windows baut `tools/fetch_sdl3.py` drei DLLs, die das per USB-Kabel
+  können sollen (nicht Bluetooth): `SDL2.dll`, `SDL3.dll` und `libusb-1.0.dll` aus `toolchains/sdl3/windows` neben die
+  `mp4.exe` kopieren oder mit `tools/package.py --sdl3` packen. Mit einem echten Controller ist das noch nicht probiert.
+- **PS5 DualSense / PS4 DualShock 4** (USB oder Bluetooth, über SDLs HIDAPI-Treiber): Optionen = Plus, Create /
+  Share = Minus, Touchpad-Klick ebenfalls Minus, Bewegungssensor für das Zielen per Gyro, Vibration. Das Port
+  schaltet den erweiterten Bluetooth-Modus ein (sonst fehlen dort Vibration, Lichtleiste und Sensoren). Die
+  Lichtleiste zeigt die Spielerfarbe (1 orange, 2 blau, 3 grün, 4 lila); beim DualSense geben die adaptiven
+  Trigger Widerstand (ZR stärker als ZL) und werden beim Beenden zurückgesetzt. Steam Input sollte für den
+  Controller aus sein, sonst sieht das Spiel einen Xbox-Controller ohne Sensoren.
+- **F1** fängt die Maus: Sie steuert dann den rechten Stick (mit `Mouse=gyro` den Bewegungssensor), die linke
+  Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
+- Bewegungssensor: `GetSixAxisSensorState` liefert Beschleunigung, Drehrate, Winkel und Lage aus dem Sensor des
+  Controllers (sofern SDL ihn kennt) oder aus der Maus.
+- Eigene Belegung: Datei in `MP4_KEYS` / `Config::keysPath`, eine Zeile pro Taste, SDL-Tastennamen, mehrere mit
+  Komma. Genannte Tasten ersetzen die Vorgabe.
+- `MP4_HIDLOG=1` protokolliert jeden Wechsel der gedrückten Tasten.
+
+  ```
+  A=Space, F          # A B X Y StickL StickR L R ZL ZR Plus Minus Left Up Right Down
+  LUp=W               # LLeft LUp LRight LDown RLeft RUp RRight RDown
+  ZR=Mouse1           # Mouse1 .. Mouse5, nur bei gefangener Maus
+  Mouse=gyro          # Vorgabe: stick
+  MouseSpeed=1
+  Buttons=playstation # nintendo (Vorgabe), xbox, playstation
+  LightBar=FF5000     # player (Vorgabe), off, RRGGBB
+  Triggers=off        # DualSense-Trigger-Widerstand, Vorgabe on
+  ```
+- Vibration: `VibrationWriter`/`Player` (BNVIB)/`Mixer`/`Target`/`NodeConnection` mit den Größen aus
+  `GameFlowInput.h`, Mischarten und Modulation; `VibrationNode::Update()` rechnet den Graphen durch,
+  Targets steuern die Rumble-Motoren des Controllers.
+- Tests und Aufzeichnungen können mit `port::InjectPad` einen Controller vorgeben.
+
+### PC-Einstellungen im Spielmenü (`port/PcMenu.h`, `port/Settings.h`)
+
+In den Einstellungen des Spiels, im Titelbildschirm und im Pausemenü, steht ein Eintrag „PC-Einstellungen“ mit den Seiten Anzeige,
+Grafik, Leistung, Ton, Steuerung, Tasten und Knöpfe, Randomizer und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
+Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
+
+- **Keine Spieldaten im Repository.** Öffnet das Spiel sein Patch-Paket (`Z_198_NXPatch.pak.patch`), liest das Port daraus die beiden
+  Menü-Szenen und die Texte, ergänzt sie im Speicher und liefert dem Spiel das Ergebnis (`src/pcmenu/Overlay.cpp`). Auf die Platte
+  kommt nichts. Passt eine Szene nicht (andere Fassung des Spiels), bleibt das Menü, wie es ist, und das Log sagt warum.
+- **So ist ein Menü aufgebaut.** Eine Szene (`ROOM`) besteht aus Objekten mit Komponenten; „wenn Zustand X, schicke Nachricht N an
+  Komponente K“ verbindet sie. Eine Zeile hat einen Menüpunkt, einen Text, die Parameter ihrer Beschreibung und einen Schalter oder
+  Regler. Dessen Nachricht geht an die Options-Komponente, die an der Nummer erkennt, welche Option des Spiels gemeint ist.
+- **Unsere Zeilen schicken Nummern, die das Spiel nicht kennt** (`src/pcmenu/Pages.h`). `launcher/PcMenu.cpp` fängt sie vor den
+  Funktionen des Spiels ab (`--wrap`, `tools/x86link.py`). Damit kommt nichts davon in die Optionen oder den Spielstand.
+- Gespeichert wird in `pc_settings.ini` neben dem Save-Ordner (`MP4_SETTINGS=<Datei>`, `-` speichert nichts), nur was im Menü
+  geändert wurde. Das gilt dann vor den Umgebungsvariablen und der Datei in `MP4_KEYS`, die sonst die Anfangswerte liefern.
+- Änderungen gelten sofort. Ausnahmen: Renderer, Sprache, Lautsprecher, Switch-2-Modus und Randomizer; dort steht „(nach Neustart)“ neben dem Wert.
+- Neue Taste: Zeile bestätigen, Taste drücken. Esc bricht ab, nach 8 Sekunden ohne Taste ist auch Schluss. Bis alles losgelassen ist,
+  sieht das Spiel keinen Druck, der Cursor bewegt sich also nicht. War die Taste schon vergeben, tauschen die beiden Aktionen.
+- Maus in Menüs: Zeigen wählt, links bestätigt oder verstellt einen Regler, rechts geht zurück, das Rad blättert. Die Hinweise auf dem
+  Bildschirm nennen Tasten, Maus oder die Knöpfe des Controllers, je nachdem, was zuletzt benutzt wurde.
+- Neue Einstellung: `Id` und Tabelle in `Settings`, Texte in `Strings.inc` (zehn Sprachen), Zeile in `Pages.cpp`; wer sie braucht, fragt
+  `settings::Value`. Danach `tools/pcmenu_fonts.py <romfs>`: Es prüft jedes Zeichen gegen die Schriften des Spiels.
+- **Szenen überspringen** (Seite System, ab Werk an): Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal: zweimal A, wie im
+  Original frühestens nach zwei Sekunden und nicht, solange das Spiel noch lädt. Aus gilt die Regel des Spiels: nur gesehene Szenen, 173 von 531
+  nie. `launcher/SkipScenes.cpp`; der Spielstand bleibt, wie er ist. `MP4X_SCENES=1` schreibt zu jeder Szene ins Log, wie das Spiel sie einstuft.
+- **Leistungsanzeige** (Seite Leistung, oder **F3**): oben zwischen Radar und Energie die Bilder pro Sekunde und die mittlere
+  Bildzeit, mit „Details“ auch das längste Bild der letzten halben Sekunde, Renderer, Bildgröße und ein Balken je Bild
+  (volle Höhe 50 ms, die Linie liegt bei 16,7 ms). Gezeichnet aus eigenen Buchstaben (`nvn/StatusBox.h`), gleich mit OpenGL und Vulkan.
+- **Meldungen** (`port/Message.h`, abschaltbar auf der Seite Anzeige): kurzer Hinweis oben in der Mitte, wenn ein Controller kommt oder
+  geht, bei F11 (TV/Handheld), F1 (Maus) und wenn Vulkan nicht ging und OpenGL läuft. Die Schrift ist die der Spielmenüs: `src/pcmenu/Font.cpp`
+  liest sie im Hintergrund aus dem Patch-Paket der eigenen Spielkopie. Neue Meldung: Text in `Strings.inc`, dann `message::Show("Schlüssel", Wert)`.
+  „Shader werden übersetzt: 45 %“ steht mit einem Balken da, solange der Treiber Programme übersetzt, die in keinem Cache liegen (erster Start,
+  neuer Treiber). Das Spiel bringt sie nach und nach und sagt nie, wie viele es werden: Bis zum Titelbild sind es immer dieselben, daraus
+  wird der Anteil; in Leveln steht statt des Anteils
+  die Zahl der fertigen Programme da, klein und unten rechts, weil das Spiel seine Hinweise oben in die Mitte schreibt. Ist der Akku eines Controllers schwach oder fast leer, kommt das je
+  einmal, sofern der Controller den Stand meldet.
+- **Bildqualität** (Seite Grafik): Niedrig, Original, Hoch, Ultra stellen Auflösung, Supersampling, volle 3D-Auflösung, Texturfilter und
+  Texturdetails zusammen ein, mit denselben Werten wie im Launcher. Weicht ein Wert ab, steht dort „Eigene“; die eigenen Werte kommen mit
+  dieser Stufe zurück. Die Stufe selbst steht nicht in der Einstellungsdatei.
+- **Beste Qualität suchen** (Seite Grafik): zeigt die Stufen von unten an je drei Sekunden ohne Bildratenlimit und V-Sync und stellt die höchste ein,
+  deren Bilder mit einem Fünftel Reserve zur gewählten Bildrate passen (`nvn/QualityTest.h`). Kostet eine Stufe kaum mehr als „Niedrig“, bremst
+  der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
+- **Objektdetails** (Seite Grafik): Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
+  erst in der doppelten, bei Ultra in der vierfachen Entfernung (`launcher/Detail.cpp`). Gilt sofort. Gehört nicht zur Bildqualität.
+- **F4** vergleicht: Das Bild erscheint mit den Werten des Originals, noch einmal F4 bringt die eigenen zurück (Auflösung bis Schatten, Farben, Filter,
+  Sichtfeld). Gespeichert wird dabei nichts; wer eine dieser Einstellungen ändert, beendet den Vergleich.
+- **Filter für Farbenblinde** (Seite Anzeige; Protanopie, Deuteranopie, Tritanopie, dazu die Stärke): Was das Auge nicht unterscheidet, wandert in Farben,
+  die es unterscheidet; Grau bleibt Grau. Der Filter liegt über dem ganzen Bild, auch über den Menüs, und ist auf Bildschirmfotos zu sehen.
+- **Bildformat** (Seite Anzeige): 16:9, 21:9 oder wie das Fenster (16:9 bis 32:9). Breiter heißt mehr Bild links und rechts, nicht gestreckt.
+  Radar, Energie, Waffen und Menüs bleiben in der Mitte an ihren Plätzen wie in 16:9, Helm und Level füllen die ganze Breite.
+- **Größe der Anzeigen** (70 bis 150 %) und **Deckkraft der Anzeigen** (0 bis 100 %, Seite Anzeige): Radar, Waffen, Munition und Karte wachsen aus ihrer Ecke, die
+  Energie aus der Mitte des oberen Randes; Fadenkreuz und Zielmarken behalten ihre Größe, Untertitel ihre Deckkraft (`launcher/Hud.cpp`).
+- **Tastensymbole** (Seite Steuerung): automatisch die des zuletzt benutzten Geräts, oder fest Switch, Xbox, PlayStation, Tastatur. Die Zeichen
+  für Xbox und PlayStation sind eigene, aus Strichen und Kreisen gerechnet (`src/pcmenu/Symbols.cpp`), und kommen beim Laden in die Schrift des
+  Spiels; geht das nicht, stehen die Namen in Klammern da.
+- **Größe der Meldungen** (Seite Anzeige, 75 bis 200 %) gilt auch für die Leistungsanzeige.
+- **Pause im Hintergrund** (Seite System, an): Liegt ein anderes Fenster vorn, steht das Spiel still wie nach der HOME-Taste der Konsole: Bild,
+  Ton, Vibration und die Uhr des Spiels (`port/Pause.h`). Es geht weiter, sobald das Fenster wieder vorn ist. Ebenso, wenn der zuletzt benutzte Controller
+  die Verbindung verliert, bis er wieder da ist oder eine Taste gedrückt wird. Laden und Speichern laufen vorher zu Ende.
+- **F12** speichert das Bild als PNG in `screenshots` neben dem Save-Ordner, ohne Meldungen und Leistungsanzeige.
+- **Jetzt neu starten** steht auf den Seiten Grafik, Ton, Randomizer und System (zweimal bestätigen). Fortschritt seit dem letzten Speichern geht verloren.
+  Unter Linux ersetzt sich das Programm selbst (`execv`), unter Windows startet der Launcher es neu (Endcode 86), ohne Launcher es sich selbst.
+- **Spiel beenden** steht als letzter Eintrag im Hauptmenü des Titelbilds, mit Text und Aussehen des Spiels (`AddMainEntries` in `src/pcmenu/Build.cpp`).
+  Es fragt nicht nach: Dort geht kein Fortschritt verloren.
+- **Fenster schließen** beendet das Spiel. Wird gerade gespeichert, wartet es darauf (höchstens 5 Sekunden).
+- `MP4_PCMENU=0` lässt die Menüs, wie sie sind.
+
+### Zehn Speicherplätze (`launcher/SaveSlots.cpp`)
+
+Das Spiel kennt drei Speicherplätze, der PC-Bau zeigt zehn. Die Liste im Titelmenü behält ihre drei Zeilen und
+rollt: nach unten auf der dritten, nach oben auf der ersten Zeile. Jeder Platz hat wie bisher einen eigenen und einen
+automatischen Stand. Kopieren und Löschen gehen im Spielmenü mit allen zehn Plätzen; das Spiel kopiert nur auf leere
+Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
+
+- Oben rechts in der Zeile steht „Randomizer“ oder „Freies Spiel“, wenn der Stand zuletzt damit gespeichert wurde (beides zugleich
+  gibt es nicht). Stände aus „Freies Spiel“ von vor dieser Anzeige bekommen sie beim nächsten Speichern.
+- `save.bin` enthält immer die Plätze 1–3 im Format des Spiels. Ein älterer Bau liest sie unverändert.
+- Die Plätze 4–10 stehen in `slots_4_to_10.bin` daneben (Kennung, Version, Prüfsumme). Die Datei entsteht erst, wenn
+  einer dieser Plätze benutzt wird, und wird erst vollständig neu geschrieben und dann umbenannt. Lässt sie sich nicht
+  lesen, bleibt sie als `slots_4_to_10.bin.damaged` erhalten.
+- Das Spiel arbeitet weiter mit seiner Tabelle aus sechs Einträgen; welche Plätze gerade darin stehen, wechselt beim
+  Rollen. `mp4port_saveslots_test` prüft das mit einem nachgebauten Spiel (alle 90 Kopien, Neustart, beschädigte Datei).
+
+### Ton (`nn/audio.h`)
+
+Software-Nachbau des Audio-Renderers: 48 kHz, 240 Samples pro Frame (5 ms) wie auf der Konsole.
+
+- Voices: PCM16 und andere PCM-Formate, **DSP-ADPCM** (mit Kontext für Schleifen), mehrere Kanäle, Pitch mit
+  Interpolation nach `SetVoiceSrcQuality` (Low: linear, Default: 4-Punkt-Hermite, High: 8-Tap-Lanczos;
+  Fehler bei 6 kHz in 24 kHz: 0,21 / 0,082 / 0,005; wird eine Voice schneller gelesen als ausgegeben, wie auf der Konsole
+  mit Tiefpass, sonst kämen hohe Töne als falsche Töne zurück), Lautstärke-Rampe pro Frame (nach Pause oder Stopp ab 0,
+  sonst knackt der Wiedereinstieg mitten in der Welle), zwei Biquad-Filter,
+  4 Wave-Buffer pro Voice, Loop; `GetReleasedWaveBuffer` und `GetVoicePlayedSampleCount` werden wie
+  im SDK erst bei `RequestUpdateAudioRenderer` sichtbar.
+- Sub-Mixes (in Tiefenreihenfolge), Final Mix, Splitter, Mix-Matrizen, Performance-Werte, Device Sink. Ausgabe mit
+  5.1, wenn das Gerät es hat, sonst auf Stereo heruntergemischt (Koeffizienten der Konsole: Front 1, Center und
+  hinten 0,707, LFE 0,251; erst nach der Summe begrenzt). `Config::volume` / `MP4_VOLUME` regelt sie.
+- Effekte: Aux, Delay, Reverb, I3DL2-Reverb, Biquad, Limiter und Kompressor, also alle, die das Spiel importiert
+  (einen Buffer Mixer importiert es nicht). Biquad-Koeffizienten kommen wie im Spiel als `{b0, b1, b2, -a1, -a2}`
+  (`src/audio/BiquadDesign.cpp`); `mp4port_audio_test` prüft Impuls- und Sprungantwort.
+- Reverb (mit Early-/Late-Modi und ihren Tabellen), I3DL2-Reverb, Delay (Feedback-Matrix nach Channel Spread,
+  LFE nur auf sich selbst) und Kompressor (RMS, weiches Knie, Make-up −3 dB) folgen den Algorithmen aus
+  Ryujinx (`Ryujinx.Audio/Renderer/Dsp`, MIT). `ReverbParameterSet` hat das Layout,
+  das das Spiel füllt (Pre-Delay in ms, Decay in s, 0x2C Bytes; bis 21.12.2026 falsch mit TimeSpans).
+  Ausgeschaltete Effekte kopieren den Eingang auf den Ausgang, ein ausgeschaltetes Aux leert seine Puffer; Depop
+  klingt mit 0,962189 pro Sample (48 kHz) ab. Der Light Limiter bleibt ein eigener Look-ahead-Limiter.
+- Der Circular Buffer Sink ist leer (das Spiel fragt nur seine Größe ab und legt nie einen an), Voices fallen
+  bei Überlast nie weg.
+- Memory Pools mit den Zuständen, die `AudioPools.cpp` erwartet (0 Attach angefragt, 1 attached,
+  2 Detach angefragt, 3 detached).
+- Das System-Event aus `OpenAudioRenderer` wird pro Frame signalisiert, wie es der Audio-Thread des
+  Spiels erwartet. Ohne Ausgabegerät läuft der Renderer in einem eigenen Takt-Thread weiter.
+  Zwischen Renderer und Gerät liegt ein Ring (`src/audio/OutputRing.h`) mit anfangs 20 ms Vorlauf. Läuft er leer, klingt
+  der Ton aus und wieder ein statt zu knacken, und der Vorlauf wächst je Lücke um 5 ms (höchstens 40 ms). Das Log nennt
+  die Lücken (`audio: the renderer was late, ...`), `MP4_AUDIOLOG=1` zählt sie.
+
+### Threads und Synchronisation (`nn/os.h`)
+
+- Die Objekte haben die Größen, die die Dekompilierung deklariert (MutexType 0x20, LightEventType 0xC,
+  EventType 0x28, ReaderWriterLockType 0x30, TimerEventType 0x48, MultiWait 0x30/0x40,
+  ThreadType 0x1C0). Host-Mutexe passen da nicht hinein; der Zustand liegt deshalb als Wörter im
+  Objekt und wird atomar benutzt. Gewartet wird über eine Warteschlange pro Adresse (Parking Lot).
+  Kein Objekt legt Heap-Speicher an, nullinitialisierte Objekte funktionieren wie frisch
+  initialisierte.
+- Mutex (auch rekursiv), BusyMutex, ConditionVariable (auch mit Timeout), ReaderWriterLock (der
+  Schreiber darf erneut sperren und lesen, wartende Schreiber haben Vorrang), LightEvent, Event,
+  SystemEvent, TimerEvent (einmalig/periodisch, ohne Timer-Thread), Semaphore, MultiWait über
+  Events, Timer, Semaphoren und Threads (wie im SDK löscht WaitAny Auto-Clear-Events nicht).
+- Threads laufen als `std::thread`; Priorität und Kern werden gespeichert, aber nicht an den
+  Host-Scheduler weitergegeben. `GetCurrentThread()` funktioniert auch im Haupt-Thread. TLS mit 64
+  Slots und Destruktoren beim Thread-Ende.
+- Ticks mit 19,2 MHz wie auf der Konsole, Speicherblöcke in 2-MiB-Einheiten
+  (`SetMemoryHeapSize`/`AllocateMemoryBlock`), `GetHostArgc/Argv` (Host-`main` ruft
+  `nn::os::SetHostArgs`), Zufallsbytes.
+- Rückgabetypen wie in den Deklarationen der Dekompilierung (`CreateThread` liefert `int`,
+  `ChangeThreadPriority` nichts), weil MSVC Rückgabetypen in Symbolnamen kodiert.
+- Test `mp4port_os_test` mit echter Nebenläufigkeit (Mutex unter Last, Produzent/Konsument,
+  Events, MultiWait, Timer mit Zeitgrenzen, Semaphore, Reader/Writer, TLS-Destruktoren); geprüft
+  auch 50-mal hintereinander und unter ThreadSanitizer.
+- Alle Tests laufen auch unter AddressSanitizer/UBSan und ThreadSanitizer (`-DMP4PORT_SANITIZE=address` bzw.
+  `thread`, eigener Build-Ordner; Aufruf in `docs/claude/port.md`, Abschnitt „Sanitizers“). `mp4port_thread_test` legt
+  Texturen und Programme in drei Threads an und gibt sie frei, während ein vierter zeichnet.
+
+### System-Dienste (`nn/oe.h`, `nn/account.h`, `nn/settings.h`, `nn/time.h`, `nn/misc.h`, `nn/nfp.h`, `nn/mem.h`, `nv/graphics.h`)
+
+- **nn::oe:** Betriebsmodus (gedockt = Boost, Handheld = Normal; `nn::oe::SetHostOperationMode`
+  wechselt), Leistungskonfiguration pro Modus, CPU-Boost (nur gespeichert), Benachrichtigungen:
+  Moduswechsel erzeugen die Nachrichten 30/31, aber nur wenn das Spiel sie freigeschaltet hat.
+  `GetDesiredLanguage` nimmt `MP4_LANGUAGE` oder die Systemsprache (SDL, sonst `LANG`) und bildet
+  sie auf die Sprachcodes der Konsole ab (`de_DE` → `de`, `es_MX` → `es-419`, `zh_TW` → `zh-Hant` …).
+  Display-Auflösung 1080p gedockt, 720p im Handheld-Modus.
+- **nn::account:** ein lokaler, vorausgewählter Benutzer; die Benutzerauswahl antwortet ohne
+  Dialog. `ListOpenUsers` meldet ihn, solange ein Handle offen ist (das Spiel erwartet genau einen).
+  Der Spielstand liegt in `MP4_SAVE`.
+- **nn::settings:** die 18 Sprachcodes der Konsole.
+- **nn::time:** Uhrzeit des Hosts (`StandardUserSystemClock::GetCurrentTime`) und `ToCalendarTime` in
+  seiner lokalen Zeitzone (Wochentag, Tag im Jahr, Name, Sommerzeit, UTC-Abstand). Auf der Konsole gilt
+  die Zeitzone aus den Systemeinstellungen.
+- **nn::mem::StandardAllocator:** `malloc`/`free`/`realloc` des Spiels laufen darauf (0x710088D950 übergibt
+  den Block). Allocator mit Grenzmarken, einer Freiliste und First Fit im übergebenen Block,
+  Verwaltungsdaten am Blockanfang, Objekt 0x38 Byte wie im SDK. Eine Sperre für alle Threads
+  (`enableThreadCache` wird angenommen, aber nicht genutzt). `Reallocate` wächst und schrumpft an Ort
+  und Stelle, wenn der Nachbarblock frei ist. Test auch unter AddressSanitizer und ThreadSanitizer.
+- **nn::nfp (amiibo):** kein NFC-Leser. `Initialize` und das Verfügbarkeits-Event gehen,
+  `ListDevices` und alle Geräteaufrufe liefern `ResultNfcDeviceNotFound` (0x8073, Code 2115-0064) wie eine
+  Konsole ohne NFC-Controller. Der amiibo-Thread des Spiels (0x7100D33E10) wartet dann weiter.
+- **nn::err / nn::ec:** Fehler-Applet als Logzeile und, wenn ein Fenster offen ist, als Meldungsfenster
+  mit dem Fehlercode (`2115-0064`; `port::FormatErrorCode`). Der eShop (Upgrade-Edition) existiert
+  nicht, der Aufruf wird protokolliert.
+- **nn::result::detail::OnUnhandledResult** protokolliert und bricht ab, **nn::ro::ProtectRelro** tut nichts.
+- **nv::** (`SetGraphicsAllocator`, `InitializeGraphics` …): der Host-Treiber braucht weder Allocator
+  noch Speicherblock, beides wird nur gespeichert (`port::GetGraphicsSetup`).
+- **nn::pl::IsRunningOnOunce** (`MP4_SWITCH2`), **nn::util::TSNPrintf**.
+
+### Videos (`movie/Movie.h`)
+
+Auf der Konsole liegt `movie::` in `subsdk0` (ein Wrapper um Androids NuMediaExtractor/MediaCodec). Größen,
+vtable-Reihenfolge, Status-Codes und das Verhalten stammen aus `subsdk0` und aus den Aufrufen in `main`:
+
+- `Buffer` (0x40 Byte), `MediaData` (Pimpl, 8 Byte; `Find*` liefern `bool`), `Extractor` und `Decoder`
+  (vptr + Impl, 0x10 Byte) mit den virtuellen Methoden in der Reihenfolge der SDK-vtables.
+- `Extractor`: Container-Typ 1..4 legt einen Extractor an, andere keinen (dann liefert jeder Aufruf
+  `Status_UnknownError` wie im SDK). Quellen: Speicher (nicht kopiert), `nn::fs`-Pfad oder
+  `ClientStreamReader`. Spuren liefern `mime`, `durationUs`, `width`, `height`, `frame-rate`, `bitrate`,
+  `channel-count`, `sample-rate`, `max-input-size` und `csd-0` (Codec-Setup des Containers).
+  `Read`/`Advance`/`GetSampleTime` gehen über die ausgewählten Spuren in Zeitreihenfolge.
+- `Decoder`: 8 Eingabe- und 8 Ausgabepuffer, ein Decoder-Thread, die vier Client-Events (Eingabe frei,
+  Ausgabe bereit, Format geändert, Fehler). Ausgabe wie im SDK: NV12 ohne Padding (`w*h + 2*(w/2)*(h/2)`),
+  ARGB mit der Umrechnung aus `ConvertToArgb` (Luma ohne Offset), PCM16 verschränkt in Stücken bis
+  2048 Frames (`channel-count << 12` Byte, wie `GetOutputBufferSize`). Im Textur-Modus (Modus 2, Format 3)
+  ist `Buffer::Base()` die NVN-Textur: das Bild wird über `nvnTextureWriteTexels` als RGBA/BGRA
+  hineingeschrieben und der Ausgabeindex freigegeben. Dabei wird der Wertebereich 16..235 auf 0..255 gestreckt,
+  mit der Matrix, die der Film angibt (ohne Angabe BT.709). Am Ende kommt ein leerer Puffer mit Flag 4.
+- Decodiert wird mit FFmpeg (`src/movie/Ffmpeg.cpp`: libavformat über einen eigenen AVIOContext, libavcodec
+  für H.264, VP8, VP9, AAC und Vorbis). CMake sucht es über `pkg-config` oder nimmt den
+  Ordner eines fertigen Pakets mit DLLs (`-DMP4PORT_FFMPEG_DIR=<Ordner>`, darin `include`, `lib`, `bin`; geprüft mit 8.1.4, LGPL, win64); ohne FFmpeg (oder mit
+  `-DMP4PORT_FFMPEG=OFF`) ist jede Datei ein Film aus einem einzigen schwarzen Bild ohne Ton
+  (`src/movie/NoBackend.cpp`), der sofort zu Ende ist. `Status_NotSupported` ginge nicht: der Player des
+  Spiels benutzt den Spurindex der nächsten Probe ungeprüft.
+- `mp4port_movie_test` prüft `Buffer`/`MediaData` und spielt, wenn das Programm `ffmpeg` da ist, zwei
+  selbst erzeugte Clips (VP8 + Vorbis in WebM aus dem Speicher, H.264 + AAC in MP4 über einen
+  `ClientStreamReader`) wie das Spiel ab.
+
+### Grafik (`nvn/nvn_port.h`, `nn/vi.h`)
+
+`nvnBootstrapLoader` und `nvnDeviceGetProcAddress` beantworten **jeden Namen, den das Spiel in
+`nvnLoadCProcs` lädt** (Liste: `src/nvn/ProcNames.inc`, erzeugt von `port/tools/gen_nvn_procs.py`).
+Dahinter steht ein CPU-Backend:
+
+- Gerät, Memory Pools (GPU-Adressen sind Host-Zeiger), Buffer, Texturen (alle Ziele, Mip-Level,
+  Layer, BCn- und ASTC-Größen; Speicherlayout siehe unten), Texture Views, Texture-/Sampler-Pools, Sampler, Syncs,
+  Fenster (`nn::vi`-Layer = SDL-Fenster), Queues.
+- Command Buffer schreiben ihre Befehle wie auf der Konsole in den Command-Speicher, den das Spiel
+  liefert; läuft ein Block voll, wird der Memory-Callback des Spiels gerufen und mit einem
+  Sprungbefehl verkettet.
+- Beim Submit führt die CPU aus: Render Targets, Scissor, Clear (Farbe/Tiefe/Stencil, Kanalmaske,
+  sRGB), Kopien Buffer↔Buffer↔Textur, Textur→Textur (auch skaliert), Clear Buffer/Texture,
+  Uniform-Updates, Counter/Report-Werte, Fences.
+- `nvnQueuePresentTexture` zeigt das Fensterbild (RGBA8, sRGB, RGB10A2, RGBA16F) über
+  `SDL_Renderer` an, mit Balken bei abweichendem Seitenverhältnis.
+- **Draws** führt das OpenGL-Backend aus (nächster Abschnitt). Mit `MP4_GPU=cpu` oder ohne
+  OpenGL-Fenster bleibt es beim CPU-Backend: Clears und Kopien laufen, Draws werden nur gezählt.
+- Gepackte Texturen (`SetPackagedTextureData`) werden byteweise übernommen: Sie liegen schon im
+  Block-Linear-Layout, das der Port selbst benutzt.
+- Stand: 440 von 535 Einstiegspunkten, darunter alle 205, die das Spiel aufruft, haben eine Implementierung oder
+  ein bewusstes No-op, der Rest sind Stubs, die einmal ihren Namen protokollieren und 0 liefern (`port::nvn::LogStubs()` listet
+  sie, `GetCoverage()` zählt sie).
+- `nvnDeviceGetInteger`: Das Spiel verlangt beim Start API-Version **55 mit Minor ≥ 15** (fn_7100A20DAC) und
+  bekommt 55.15. Die Bedeutung der übrigen Werte, die es abfragt, ist aus ihrer Verwendung im Spiel
+  erschlossen; unbekannte Abfragen liefern 256 und werden protokolliert. `nvnDeviceRegisterFastClearColor/Depth`
+  melden Erfolg, sonst bricht das Spiel ab.
+- **Virtuelle Pools** (`NVN_MEMORY_POOL_FLAGS_VIRTUAL`, Seiten zu 64 KB): `nvnMemoryPoolMapVirtual` kopiert die
+  physische Seite in den Speicher des virtuellen Pools. Spätere Änderungen an physischem Speicher folgen bei
+  `nvnMemoryPoolFlushMappedRange` und bei Buffer-Kopien; was über die virtuelle Adresse geschrieben wird, kommt
+  **nicht** in die physische Seite zurück.
+
+### Texturspeicher (`src/nvn/TextureLayout.cpp`, `src/nvn/Astc.cpp`)
+
+Texturen liegen im Speicher wie auf der Konsole, damit vorgekachelte Daten des Spiels und die
+Größen, die es mit `GetStorageSize` abfragt, stimmen:
+
+- **Block Linear** (Standard): GOBs zu 64 Bytes × 8 Zeilen, Blöcke aus 1–16 GOBs Höhe (pro
+  Mip-Level kleiner werdend) und bei 3D-Texturen 1–16 GOBs Tiefe; jede Layer enthält ihre ganze
+  Mip-Kette, Layer sind auf Blockgröße ausgerichtet. Regeln und GOB-Swizzle wie in tegra_swizzle
+  (MIT), das zu BNTX/NVN-Texturen der Konsole passt.
+- **Linear** (`NVN_TEXTURE_FLAGS_LINEAR`, 0x10): Zeilen im Abstand `stride`, wie bisher.
+- Alle CPU-Pfade (`Write/ReadTexels`, Kopien, Clears, Present) und der GL-Upload/-Download lesen
+  und schreiben über diese Adressierung.
+- **ASTC** (alle 14 Blockgrößen, linear und sRGB): Hat der GL-Treiber
+  `GL_KHR_texture_compression_astc_ldr` (Intel, Mesa), geht ASTC direkt an die GPU; sonst (NVIDIA-
+  und AMD-Desktop) dekodiert `Astc.cpp` beim Hochladen nach RGBA8. Der Decoder folgt der Khronos-
+  Spezifikation (LDR-Profil: HDR-Endpunkte und ungültige Blöcke ergeben Magenta).
+- Formatnummern: Die Tabelle des Spiels von Engine- zu NVN-Formaten (0x71013C1AF8, gelesen von fn_71001EAFE0)
+  bestätigt die Tiefen-, gepackten und BCn-Formate und legt **ASTC auf 0x79–0x86, ASTC sRGB auf 0x87–0x94** fest.
+  RGBX (0x51–0x5C) und BGR(A) (ab 0x95) stehen nicht darin und sind angenommen.
+- **Sparse-Texturen** (Flag 0x20): Level, die 64-KB-Seiten füllen, liegen in Seiten zu 512 Bytes × 128 Zeilen, die
+  kleineren folgen wie bei normalen Texturen; `nvnTextureBuilderGetSparseTileLayout` meldet das. Die Kachelform
+  ist angenommen.
+
+Test `mp4port_texture_test`: Speichergrößen von 28 Oberflächen (Cubemaps, Mip-Ketten, BC1/BC7/RGBA)
+gegen die erwarteten Werte aus tegra_swizzle, die aus Smash-Ultimate-Texturen stammen;
+zeilenweises Kopieren gegen eine byteweise Referenzadressierung (auch 12-Byte-Formate, ASTC,
+Teilzeilen); dazu 26.000 zufällige ASTC-Blöcke aller Größen, linear und sRGB, bitgenau gegen Mesas
+Decoder (HDR-Blöcke ausgenommen, die Mesa dekodiert). Lokal zusätzlich gegen die 18
+Kachel-/Linear-Datenpaare aus tegra_swizzle geprüft (alle gleich). `mp4port_gl_test` zeichnet eine
+vorgekachelte ASTC-8×8-Textur, einmal über Mesas ASTC und einmal (`mp4port_gl_test_astc_decode`)
+über den CPU-Decoder.
+
+Offen: Multisample-Layout (Größe stimmt grob, Samples werden nicht einzeln adressiert), Blockhöhe von 3D-Texturen (wie tegra_swizzle 1 GOB; für NVN ungeprüft), ASTC-HDR
+und 3D-ASTC.
+
+### OpenGL-Backend (`src/nvn/NvnGl.cpp`)
+
+**Vulkan:** Mit der PC-Einstellung „Renderer“ (Seite Grafik, gilt nach einem Neustart) oder `MP4_GPU=vulkan` zeichnet
+derselbe Renderer über Vulkan 1.3 statt über OpenGL (`src/vk`). Wer im Menü gewählt hat, bekommt das; `MP4_GPU` gilt sonst.
+Geht Vulkan auf dem PC nicht, nimmt das Programm OpenGL und stellt die Einstellung zurück. Das gilt auch, wenn der letzte
+Start mit Vulkan vor dem 300. Bild abbrach (`pc_settings.ini.vulkan` blieb liegen). Ist nur das Bild falsch, hilft es,
+die Zeile `Renderer` in `pc_settings.ini` zu löschen. Zum Bauen einmal `tools/fetch_vulkan.py` ausführen (holt die
+Vulkan-Header und baut glslang nach `toolchains/vulkan/`), ohne das entsteht das Programm wie bisher nur mit OpenGL.
+Schalter: `MP4_VKDEVICE=<Teil des Namens>` (Grafikkarte wählen), `MP4_VKVALIDATE=1` (Validierungsschicht, wenn installiert, zum Testen),
+`MP4_VKSHADERS=<Ordner>` (die umgeformten Shader ablegen), `MP4_GPUMEM=<s>` (alle s Sekunden ins Log, was den Grafikspeicher belegt,
+mit den zwölf größten Texturen), `MP4_VKNOSPARSE=1` (Lichtvolumen ganz statt nur seitenweise belegen: etwa 3 GB mehr). Geprüft bisher nur mit Mesas Software-Treiber lavapipe.
+
+Standard ist `MP4_GPU=gl`: Das SDL-Fenster bekommt einen OpenGL-4.5-Core-Kontext, und die
+Command Buffer werden damit ausgeführt.
+
+- **Aufzeichnung:** Command Buffer zeichnen jetzt auch Programm, Vertex-Attribute/-Streams,
+  Vertex-, Uniform- und Index-Buffer, Texturen (Handles), Texture-/Sampler-Pool, Viewport, Scissor,
+  Depth Range, Blend/Color/ChannelMask/DepthStencil/Polygon-Zustand, Blend-Farbe, Stencil-Werte,
+  Primitive Restart, Linien-/Punktgröße und alle direkten Draw-Varianten (Arrays/Elements, Base
+  Vertex, Instanced) sowie Compute-Dispatches auf. Die Zustandsobjekte (`NVNblendState` usw.) sind
+  echte Objekte mit Settern und Gettern (`src/nvn/NvnState.cpp`).
+- **Programm-Cache:** Gelinkte GL-Programme landen als `glGetProgramBinary`-Blob in
+  `<MP4_SHADERCACHE>/glprogram/<Schlüssel>.bin`. Der Schlüssel ist ein Hash aus Treiber (`GL_VENDOR`,
+  `GL_RENDERER`, `GL_VERSION`), Programmvariante und dem GLSL-Text aller Stufen; ein neuer Treiber
+  oder geänderter Übersetzer ergibt also neue Dateien. Beim nächsten Start lädt `glProgramBinary` das
+  Programm ohne Kompilieren und Linken; lehnt der Treiber einen Blob ab, wird normal gelinkt und neu
+  gespeichert. Treiber ohne Binärformate und `MP4_GLCACHE=0` schalten den Cache ab.
+- **Linken im Hintergrund:** Mit `GL_KHR_parallel_shader_compile` (NVIDIA, AMD, Mesa) startet der nächste
+  Draw nach `nvnProgramSetShaders` das Kompilieren und Linken, ohne darauf zu warten; die Compiler-Threads
+  des Treibers arbeiten, während das Spiel weiter lädt, und der erste Draw mit dem Programm findet es meist
+  fertig vor. `MP4_GL_PREWARM=0` schaltet das ab. Ist es noch nicht fertig, fehlen Objekte im
+  Bild so lange, statt dass das Spiel wartet (ab dem zweiten Bild auch ihre Tiefe, sonst bliebe ein Umriss mit dem
+  vorigen Bild darin stehen); Schatten, Nachbearbeitung und 2D warten immer (`MP4_GL_ASYNC`).
+- **Speichern im Hintergrund:** Den Programm-Cache schreibt ein eigener Thread mit einem zweiten OpenGL-Kontext, denn
+  das Auslesen eines Programms dauert bei NVIDIA etwa 40 ms. Er startet erst, wenn es etwas zu speichern gibt.
+- **Übersetzungs-Cache:** Auch die Übersetzung Maxwell → GLSL wird gespeichert, im Speicher und in
+  `<MP4_SHADERCACHE>/glsl/<Hash>.bin`. Wie lang ein Programm ist, weiß der Übersetzer erst hinterher; deshalb
+  findet der Hash der ersten 128 Bytes (Header und Code-Anfang) die Kandidaten, und jeder Eintrag prüft
+  Länge und Hash genau der Bytes, die die Übersetzung gelesen hat. Die Datei hängt an der Build-Kennung
+  des Übersetzers (Übersetzungszeit von `Translate.cpp` und `Decoder.cpp`) und an den Optionen; eine
+  Prüfsumme verwirft beschädigte Dateien. `MP4_GLSLCACHE=0` schaltet ihn ab.
+- **Daten:** Speicherpools bleiben CPU-Speicher. Jede Textur bekommt einen GL-Spiegel, der weiß, ob
+  CPU oder GPU die neuere Version hat; hochgeladen bzw. zurückgelesen wird nur, wenn die andere
+  Seite sie braucht (z. B. `ReadTexels`, CPU-Kopien, gepackte Texturdaten). Vertex-, Index- und
+  Uniform-Daten wandern pro Draw in einen Ringpuffer (64 MiB, pro Submit dedupliziert). Von einem
+  Uniform Buffer wird nur kopiert und gebunden, was der Block des Shaders deklariert
+  (`Translation::constantBufferSizes`); der Benchmark in `mp4port_gl_test` (1000 Draws mit je 9 Buffern
+  à 64 KiB) braucht unter llvmpipe so 120 statt 395 µs pro Draw und kopiert 0,1 statt 576 KiB.
+  Der Ringpuffer ist dauerhaft gemappt (`glNamedBufferStorage`, persistent + coherent): kopiert wird mit
+  `memcpy`, der Ring ist in 8 Segmente geteilt, jedes bekommt beim Weiterziehen eine Fence, und vor der
+  Wiederverwendung wird nur auf diese gewartet. Vorher synchronisierte der Treiber bei jedem
+  `glNamedBufferSubData`.
+- **CPU-Profil:** `MP4_GLPROFILE` misst pro Draw die Phasen (Programm, Render Targets, Zustand, Vertex-Input,
+  Uniform Buffer, Texturen, Draw-Aufruf …). Der Level-Frame in `mp4port_gl_test` (2000 Draws, je 9 Uniform
+  Buffer an neuen Adressen, 8 Texturen, 4 Vertex-Attribute) gibt die Tabelle aus. Unter llvmpipe:
+
+  | Schritt | CPU pro Draw | Frame |
+  |---|---|---|
+  | vorher (`glNamedBufferSubData`: 86 % der Zeit) | 126 µs | 255 ms |
+  | gemappter Ring | 11–13 µs | 48 ms |
+  | + Schatten-Zustand, TextureFor ohne String-Schlüssel, Env-Variablen nur einmal gelesen | ~10 µs | ~50 ms |
+
+  Danach entfallen ~60 % auf den Draw-Aufruf selbst (Treiber), ~18 % auf die Uniform Buffer. Der
+  Schatten-Zustand setzt Viewport/Scissor, den Fixed-Function-Zustand, Vertex-Formate und Textur/Sampler-
+  Einheiten nur, wenn sie sich ändern (Clears, Blits, Present und jeder Submit verwerfen ihn). Unter
+  llvmpipe ist sein Gewinn im Rauschen, weil Mesa doppelte Aufrufe selbst filtert; auf anderen Treibern
+  nicht gemessen.
+- **Ruckler-Log:** `MP4_HITCHLOG=<ms>` schreibt jedes Bild, das länger als die Grenze braucht, mit der Zeit je
+  Ursache ins Log (die größte zuerst, in Klammern Anzahl und MiB): Shader übersetzen, Programme linken oder aus
+  dem Cache laden, Texturen hochladen, ASTC dekodieren, Zurücklesen (ganze Texturen, Ausschnitte,
+  Shader-Speicher, dazu getrennt das Warten auf die GPU davor), Pufferkopien, Warten auf die GPU, Draws,
+  Warten auf die Anzeige (VSync) und als Rest der Spielcode samt Warten auf andere Threads. Arbeit anderer
+  Threads läuft daneben und steht getrennt in dem Bild, in dem sie endet. Alle 10 s folgt eine Zusammenfassung
+  mit Bildrate, Zahl der langsamen Bilder und dem Durchschnittsbild. Ohne die Variable kostet eine Messstelle nur
+  eine Abfrage. Das Spiel selbst schreibt auch ohne sie knapp mit: alle 30 s Spielzeit eine Zeile `fps:` (Bilder pro Sekunde, Zahl
+  der Bilder über 25 ms, das längste, der Durchschnitt nach Ursachen) und dazwischen höchstens fünf Zeilen `hitch:`,
+  beides ohne die Ladebilder (Zeile `load:`).
+  Dabei fehlt nur, was selbst Zeit kostet (getrenntes Warten vor dem Zurücklesen). `MP4_HITCHLOG=0` schaltet es ab.
+  Zum Messen ohne die Grenze des Monitors: `MP4_HITCHLOG=12 MP4_VSYNC=0 MP4_FPS=0`.
+  Mit einer Grenze zählt das Log nur die Arbeit an einem Bild, nicht das Warten.
+- **Bildrate und Spielgeschwindigkeit:** Das Spiel rechnet pro Bild einen festen Schritt von 1/60 s. Mehr Bilder
+  machen es also schneller statt flüssiger. Der Port zeigt deshalb höchstens 60 Bilder pro Sekunde, unabhängig von
+  Monitor, VSync und Treiber (`FrameLimit.cpp`). Bei 120, 180 und 240 Hz steht mit VSync jedes Bild gleich lang (2, 3 oder
+  4 Bildwechsel), bei anderen Raten wie 144 Hz stimmt der Durchschnitt. Schafft der PC keine 60 Bilder, läuft das
+  Spiel wie auf der Switch langsamer. Mit `MP4_FPS=90`, `120` oder `144` (im Spiel: PC-Einstellungen, Leistung, Bildrate) rechnet das Spiel
+  entsprechend kürzere Schritte: Die x86-Fassung von
+  `src/` ersetzt dafür die Stellen, die fest 1/60 s annehmen (`port/tools/frame_step.py`). Reicht der PC dafür nicht, folgt die
+  Schrittlänge der echten Bildrate, die Geschwindigkeit bleibt bis hinunter zu 60 Bildern richtig. Ohne Grenze (`0`)
+  gilt das bis 1000 Bilder, mehr zeigt der Port nicht.
+- **Ladebildschirme:** Das Spiel fragt beim Laden einmal pro Bild, ob eine Datei gelesen oder ein Paket entpackt ist. Bei
+  60 Bildern pro Sekunde wartet es dabei oft nur auf das nächste Bild. Solange fast nichts gezeichnet, aber viel gelesen
+  wird, zeigt der Port deshalb bis zu 240 Bilder pro Sekunde (`MP4_LOAD_FPS`), mit passend kürzerem Schritt und ohne
+  VSync. Das Log nennt danach die Dauer: `load: ... s behind an almost empty picture`. Im Spiel noch nicht getestet.
+- **GL-Zustands-Cache:** Jeder GL-Aufruf des Backends geht durch `glf`. Die Zustandsaufrufe (Enable/Disable,
+  Blend, Depth/Stencil, Viewport/Scissor/Depth Range, Color Mask, Programm, VAO und dessen Formate/Puffer,
+  Framebuffer, Uniform-/Storage-/Feedback-Buffer-Bindungen, Textur-, Sampler- und Image-Einheiten,
+  Programm-Uniforms) merken sich den zuletzt gesetzten Wert pro Bindungspunkt/Einheit/Index und lassen
+  Aufrufe mit demselben Wert weg. Löschen gebundener Objekte, `glNamedBufferData` und neues Linken vergessen
+  die betroffenen Einträge; mit einem fremden Kontext (`UseCurrentContext`) wird der Cache bei jedem Submit
+  und Present verworfen. `MP4_GLSHADOW=0` schaltet ihn zusammen mit dem Schatten-Zustand ab. Das Profil
+  (`MP4_GLPROFILE`) zählt abgesetzte und übersprungene GL-Aufrufe (pro Draw und pro Frame). In
+  `mp4port_gl_test`: Level-Frame 17,1 → 10,1 GL-Aufrufe pro Draw, Zustands-Szene (13 Draws, ein Clear
+  dazwischen) 593 → 136; das Bild ist mit und ohne Cache gleich. Die CPU-Zeit des Level-Frames ändert sich
+  unter llvmpipe nicht messbar.
+- **Programme:** Die GLSL-Übersetzungen aller Stufen werden zu einem GL-Programm gelinkt. Uniform-
+  Blöcke und Sampler der Stufen haben eigene Präfixe (`vs_CB0`, `fs_tex8`), ihre Bindungen werden
+  nach dem Linken vergeben.
+- **Koordinaten:** NVNs Standard-Ursprung „unten links“: Speicherzeile 0 ist der obere Bildrand,
+  Viewport und Scissor zählen von unten. Das Backend bildet das über `glClipControl` und
+  umgerechnete Viewport/Scissor ab. `nvnDeviceSetDepthMode` (Tiefe 0..1) wird übernommen.
+- **Viewport-Arrays:** `SetViewports`/`SetScissors`/`SetDepthRanges` gelten ab jedem `first` für bis zu 16
+  Viewports. Ab Index > 0 setzt das Backend sie einzeln (`glViewportIndexedf`, `glScissorIndexed`,
+  `glDepthRangeIndexed`), sonst wie bisher über die einfachen Aufrufe. Shader, die den Viewport-Index schreiben
+  (Attribut 0x68), wählen ihn mit `gl_ViewportIndex` (im Vertex-Shader über
+  `GL_ARB_shader_viewport_layer_array`). `SetDepthBounds` nutzt `GL_EXT_depth_bounds_test`, falls vorhanden,
+  sonst gibt es einen Log-Eintrag.
+- **Sampler:** Reduktionsfilter MIN/MAX über `GL_ARB_texture_filter_minmax`, ganzzahlige Randfarben
+  (`SetBorderColori/ui`) über `glSamplerParameterIiv/Iuiv`. GlTest prüft die NVN→GL-Zuordnung aller
+  Vergleichs-, Stencil-, Blend-, Logik-, Cull-, Front-Face-, Polygonmodus-, Filter-, Wrap- und
+  Compare-Werte am zurückgelesenen GL-Zustand. `MIRROR_CLAMP` (Wrap-Tabelle des Spiels 0x71013C2770 nutzt
+  ihn) wird mit `GL_EXT_texture_mirror_clamp` exakt abgebildet, sonst als `MIRROR_CLAMP_TO_EDGE`.
+- **Getrennte Texturen/Sampler:** `BindSeparateTexture(s)`/`BindSeparateSampler(s)` speichern die Handles
+  je Stufe und Slot. Liest ein bindless `TEX.B` ein Wort der Treiber-Konstantenbank, sucht das Backend es in
+  den gebundenen Texturen (ab `texBase`), dann in den getrennten Texturen (`MP4_SEP_TEX_BASE`, Standard 0x120)
+  und Samplern (`MP4_SEP_SMP_BASE`, Standard 0x220), je 8 Byte pro Slot. Die beiden Standard-Offsets sind
+  noch nicht an Spiel-Shadern geprüft. Ein Wort ohne Bindung erzeugt einen Log-Eintrag.
+- **Felder von Handles:** Die Lichtschleifen lesen je Licht ein Handle aus einem Uniform-Puffer (Schattenkarten,
+  Projektortexturen). Der Übersetzer erkennt das Feld (`XMAD`/`SHL` als Index) und gibt den ersten vier Elementen
+  eigene Bindungen (`TextureBinding::arrayElement`); der Shader vergleicht sein Handle mit diesen Wörtern. Weitere
+  Elemente nehmen die Textur des ersten gültigen. Hinter dem letzten Licht stehen Reste anderer Daten: Elemente
+  ohne passende Textur und passenden Sampler gelten als leer.
+- **Weitere Zustände:** `SetSampleMask` → `glSampleMaski` (nur bei Multisample-Zielen wirksam);
+  `SetPatchSize`/`SetInner/OuterTessellationLevels` → `glPatchParameteri/fv`;
+  `SetConservativeRasterEnable/Dilate` über `GL_NV_conservative_raster`, sonst Log-Eintrag;
+  `SetRenderEnable`/`SetRenderEnableConditional` lassen Draws und Dispatches aus. Die bedingte Form liest
+  bei der Ausführung zwei 64-Bit-Zähler (Adresse und Adresse+16) und vergleicht sie (Modus 0: gleich,
+  Modus 1: ungleich).
+- **Ignorierte Aufrufe:** Jede noch leere NVN-Funktion schreibt beim ersten Aufruf einmal
+  `nvn: <Name> called, ignored` ins Log.
+- **Present:** Kopie des Fensterbilds ins SDL-Fenster (Seitenverhältnis bleibt auch nach dem Ändern der
+  Fenstergröße, schwarze Balken per `port::FitRect`; Ausschnitt per `SetCrop`), VSync nach `presentInterval`.
+  Mit eigenem GL-Kontext (`gl::UseCurrentContext`) blittet `gl::SetPresentTarget(fbo, w, h)` das Bild in ein
+  Framebuffer des Einbettenden; `mp4port_gl_test` prüft so ein 101x37-Ziel.
+- **Quads und Quad-Strips** (GL-Core kennt sie nicht) werden pro Draw in Dreieckslisten
+  umgerechnet, Polygone als Triangle Fan gezeichnet.
+- **Indirekte Draws** (`DrawArrays/ElementsIndirect`, `MultiDraw…IndirectCount`,
+  `DispatchComputeIndirect`): Die Parameter liest das Backend beim Ausführen aus dem
+  Speicherpool, wie die GPU es tut; Layout wie in GL.
+- **Storage Buffer** (`BindStorageBuffer(s)`): NVNs Shader-Compiler macht aus Storage Buffern
+  globale Lade-/Speicherbefehle über Deskriptoren {Adresse low, high, Größe} im
+  Treiber-Constant-Buffer (c[0] ab 0x110, 16 Bytes je Binding). Das Backend kopiert die gebundenen
+  Buffer pro Draw/Dispatch in einen GL-Buffer (das `gmem`-Fenster des Übersetzers), schreibt
+  Deskriptoren mit Fensteradressen und kopiert nach dem Draw/Dispatch zurück in den Speicherpool,
+  wenn der Shader schreibt (auch per Atomic). Die übersetzten Shader merken sich im Kopf des
+  Fensters den Bereich der geschriebenen Wörter; zurückgelesen wird nur dieser Bereich.
+- **Multisampling:** Texturen mit Ziel 2D-Multisample und `samples > 1` werden GL-Multisample-
+  Texturen; `NVNmultisampleState` ist ein echtes Objekt (Aktivierung, Alpha-to-Coverage werden
+  angewendet), `Downsample`/`TiledDownsample` (auch mit Views) lösen per Blit auf. Multisample-
+  Texturen haben keine CPU-Kopie (nicht hoch- oder zurückgeladen).
+- **Zähler:** `ResetCounter`/`ReportCounter` für Samples passed, erzeugte Primitive und die
+  Pipeline-Statistiken laufen über GL-Queries, die zwischen zwei Reports offen bleiben; der Report
+  schreibt {Wert, Zeitstempel} wie `NVNcounterData`. Ohne GL bleibt der Wert 0.
+- **Integer-Vertex-Attribute** (z. B. RGBA8UI): Das Programm bekommt eine Variante, in der diese
+  Eingänge `uvec4`/`ivec4` sind, und GL liefert die Bits unverändert.
+- **Fensterursprung:** Beide NVN-Modi zeichnen wie GL (Fenster-y 0, NDC −1 und `gl_FragCoord.y` 0 =
+  Speicherzeile 0); nur die Ausgabe unterscheidet sich (unten links: Zeile 0 unten im Bild).
+- **Texture Views beim Sampeln:** anderes Format derselben Größenklasse, Level-/Layer-Ausschnitt,
+  anderes Ziel, Swizzle und Depth/Stencil-Modus werden zu GL-Texture-Views; der Swizzle einer
+  Textur selbst wird ebenfalls angewendet.
+- **Programmierbare Sample-Positionen** über `GL_ARB_sample_locations`, sonst gelten die Standardpositionen.
+- **Raster-Zustände:** Rasterizer Discard, Depth Clamp, Polygon Offset (mit Clamp) und Logic Op werden angewendet.
+- **Transform Feedback** (`Begin/EndTransformFeedback`, vier Buffer): Das Backend fängt die Ausgaben in einem
+  GL-Buffer auf und verteilt sie nach jedem Draw in den Speicherpool; Zähler 14 zählt die Primitive. Bei **einem**
+  Buffer sind es alle generischen Ausgaben der letzten Stufe, je als `vec4`, nach Nummer sortiert. Bei **mehreren**
+  (im Spiel `Fn_71003CB404`) sucht der Port die Aufteilung in NVNs Control-Section (`FeedbackLayout.cpp`). Deren Form
+  ist angenommen und am Spiel noch nicht geprüft; wird nichts Passendes gefunden, speichert der Draw nichts. Das Log
+  nennt jeden Shader, der so aufzeichnet (`gl: transform feedback by shader ...`). Offen ist auch der Inhalt des
+  Zählerspeichers (geschriebene Bytes je Buffer als `uint32`).
+- **Fallbacks:** Gibt es kein OpenGL-Fenster, läuft das CPU-Backend.
+
+Getestet mit `mp4port_gl_test`: Er fährt NVN wie das Spiel über die Proc-Tabelle (Gerät, Pools,
+Render Target + Tiefe, Textur- und Sampler-Pool, Vertex/Index/Uniform-Buffer, ein Programm aus zwei
+Maxwell-Shadern) und prüft per `ReadTexels` Clear, Scissor-Clear, einen
+indizierten Draw mit Texturzugriff und Uniform-Farbe, die Bildausrichtung, additives Blending in
+einem zweiten Submit, CPU-Schreibzugriffe nach GPU-Rendering, indirekte Draws (auch mit
+Zählpuffer 0), eine View mit vertauschten Kanälen, zwei Quads in einem Draw mit RGBA8UI-Farben
+und `gl_FragCoord.y`. Jeder dieser neuen Checks schlägt fehl, wenn man das jeweilige Verhalten
+zurückdreht. Der Fensterpfad (eigener Kontext,
+Present) wurde zusätzlich unter Xvfb geprüft.
+
+**Ungeprüfte Annahmen** (an echten Spieldaten zu prüfen, alle an einer Stelle in `NvnGl.cpp`):
+
+- die NVN-Enum-Werte für Index-Typen, Shader-Stufen und Textur-Swizzle. Blend-Faktoren und -Gleichungen,
+  Vergleichs- und Stencil-Funktionen, Primitive, Min-Filter, Wrap-Modi, Flächen, Textur-Ziele und die benutzten
+  Formate stimmen mit den Tabellen im Spiel überein;
+- die Lage des Bildes im Speicher beim Ursprung „unten links“ (Zeile 0 = oberer Bildrand);
+- die Signaturen der indirekten Draw-Funktionen (wie in NVNs öffentlicher API angenommen:
+  Adressen statt Buffer-Objekten, Parameter-Layout wie GL);
+- die Nummern der NVN-Zählertypen (0 Zeitstempel, 1 Samples passed, 2–12 Pipeline-Statistiken,
+  13 erzeugte Primitive, 14 Transform Feedback; `CounterTarget`) und die Signaturen von
+  `Downsample…`;
+- Lage der Storage-Buffer-Deskriptoren (c[0] ab 0x110, wie Emulatoren sie für NVN-Spiele
+  annehmen). `MP4_DRIVER_CBUF_BANK` wählt die Bank (Standard 0, `-1` aus).
+
+Belegt durch die Shader des Spiels (395 Programme) ist dagegen die Zuordnung der Constant Buffer:
+Bank 0 gehört dem Treiber, Bank 1 enthält die Konstanten, die der Compiler in den Shader gelegt hat
+(Control-Abschnitt: Größe bei 0x6FC, Lage im Programm bei 0x700), Bank 2 die Textur-Handles, und der
+Uniform-Buffer-Slot n des Spiels ist Bank 3+n. Ein Textur-Handle hat 64 Bit, der Index im
+Texturbefehl (in Wörtern) ist also 8 + 2·Slot. `MP4_UBO_BANK_BASE` (3) und `MP4_TEX_INDEX_BASE` (8)
+ändern die beiden Startwerte zum Ausprobieren.
+
+Bindless-Texturen (TEX.B, in 253 Shadern, z. B. Lichtprojektoren): Der Übersetzer verfolgt das
+Handle-Register zurück bis zum LDC/MOV aus einem Constant Buffer (auch zwei ODER-verknüpfte Hälften und
+Arrays: LDC mit Indexregister, Schrittweite aus dem XMAD davor). Beim Draw liest das Backend das Handle an
+dieser Stelle aus dem gebundenen Uniform Buffer; bei einem Array das erste Element, das eine Textur nennt
+(dasselbe Verfahren wie im mp4-recomp-Projekt).
+
+Getestet außerdem: ein Dreieck in ein 4×-Multisample-Ziel, aufgelöst mit `Downsample` (gemischte
+Kantenpixel), und Zähler (2048 Samples für 64×32 Pixel, nach dem zweiten Draw 4096, nach Reset 0,
+2 Primitive). Ein Compute-Shader liest die Adressen zweier Storage Buffer aus c[0][0x110]/[0x120],
+schreibt pro Workgroup einen Wert und zählt per ATOM.ADD, gestartet über
+`DispatchComputeIndirect`; die Ergebnisse stehen danach im Speicherpool. Dazu: vier Samples in der Pixelmitte
+(keine gemischten Kanten), Transform Feedback über zwei Draws mit abgeschaltetem Rasterizer, Polygon Offset und
+eine Sparse-Textur, deren Seite eingehängt, vom CPU geändert und wieder ausgehängt wird.
+
+**Noch nicht:** Multisample-Texturen im Shader lesen (TLD mit Sample-Index), Images jenseits von SULD.P/SUST.P mit Float-Formaten (Integer-Formate,
+`.D`-Rohzugriffe, Buffer-Images; Koordinateneinheit auf Maxwell erst an echten Shadern klären), globaler Speicher außerhalb gebundener Storage Buffer (z. B.
+Adressen, die das Spiel selbst in Uniform Buffer schreibt), Primitive Restart bei Quads; Ableitungen in y (DDY/FSWZADD) haben beim Ursprung
+„unten links“ noch das GL-Vorzeichen; Views in eine andere Größenklasse (GL erlaubt das nicht,
+es wird dann die Textur selbst gesampelt).
+
+### Shader-Übersetzer (`port/MaxwellShader.h`)
+
+Die Shader des Spiels sind Maxwell-Maschinencode (SM 5.3, Tegra X1). `port::shader::Translate()`
+macht daraus GLSL 4.50:
+
+- Der Shader-Programm-Header (SPH, 0x50 Bytes) bestimmt die Stufe (Vertex, Tessellation, Geometry,
+  Pixel) und die Ein-/Ausgänge. Programme ohne Header gelten als Compute-Shader. Ein Header am
+  Anfang oder nach 0x30 Bytes wird automatisch gefunden.
+- Kontrollfluss: Ohne indirekte Sprünge und Unterprogramme erzeugt der Übersetzer strukturiertes GLSL (if/else und
+  Schleifen statt einer `switch (pc)`-Schleife); das kompiliert unter llvmpipe etwa 17 % schneller und läuft im
+  Testprogramm etwa 7-mal schneller. `MP4_SHADER_SWITCH=1` schaltet auf die alte Schleife zurück.
+- Der Decoder erkennt etwa 230 Befehlsformen: Fließkomma (FADD/FMUL/FFMA/MUFU/FSET(P)/FMNMX/FCMP),
+  64-Bit-Float (DADD/DMUL/DFMA/DMNMX/DSET/DSETP, Registerpaare),
+  Half-Float-Paare (HADD2/HMUL2/HFMA2/HSET2/HSETP2 mit allen Swizzles und Ausgabeformaten),
+  Ganzzahl (IADD mit Übertrag, IADD3, ISCADD, XMAD, IMAD, IMUL, LEA/LEA.HI, ISETP, LOP/LOP3, Shifts,
+  BFE/BFI, POPC, FLO, PRMT, SEL), Konvertierungen, Prädikate (auch P2R/R2P mit Registermaske,
+  CSET/CSETP auf Condition Codes; alle .CC-Schreiber setzen die Flags auch mit Ziel RZ), Speicher (Constant Buffer, Global, Local, Shared,
+  Attribute, IPA mit Sample-Modus Centroid/Offset über interpolateAtCentroid/interpolateAtOffset), Atomics (ATOM/ATOM.CAS auf globalem, ATOMS/ATOMS.CAS auf Shared Memory, RED:
+  add/min/max signed und unsigned, inc/dec, and/or/xor, exch, CAS, Float-Add; was GLSL nicht
+  direkt kann, läuft als Compare-and-Swap-Schleife; 64-Bit-Atomics fehlen), Texturen (TEX/TEXS/TLD/TLDS/TLD4/TLD4S/TXQ/TMML) und Sprünge
+  (BRA/SSY/SYNC/PBK/BRK/PCNT/CONT/CAL/RET/EXIT/KIL).
+- Die Bitlayouts stammen aus Mesas quelloffenem Maxwell-Encoder (`nv50_ir_emit_gm107.cpp`),
+  NVIDIAs offenem SPH-Header (`cla097sph.h`) und Ryujinx' Befehlstabelle (`InstTable.cs`/
+  `InstDecoders.cs`, MIT). Jeder Decoder-Eintrag wurde per Skript gegen Ryujinx' Tabelle geprüft
+  (zufällige Befehlswörter jedes Eintrags ergeben dort denselben Befehl). Formen, die kein Encoder
+  bestätigt (Half-Float, LEA, CSET, IADD3, LOP3, LDG/STG, P2R/R2P, ISCADD32I, VMNMX), wurden zusätzlich
+  mit yuzus Decoder abgeglichen (nur Opcodes und Feldlagen, kein Code übernommen) und gelten damit als geprüft. Nur IMAD32I
+  bleibt „unverified“ (yuzu legt es auf 0x8000, mitten in Mesas LD-Kodierung) und erzeugt eine Warnung.
+- Semantik-Abgleich mit Ryujinx, yuzu, Mesa und der PTX-Spezifikation (Stellen, an denen der Übersetzer eine
+  Hardware-Eigenheit „geglättet“ hatte), jetzt nachgebildet:
+  - FMNMX mit NaN gibt den anderen Operanden; FMUL/FFMA `.FMZ`: 0 · x = 0 auch bei inf/NaN;
+    MUFU RCP64H/RSQ64H.
+  - F2I sättigt auf die Typgrenzen (0x7FFFFFFF statt 0x7FFFFF80), liest bei F16 die obere Hälfte (.H1) und
+    nimmt F64-Quellen an.
+  - SHR `.BREV`; SHF mit Immediate liest nur 6 Bit Schiebeweite (vorher gingen die Typ-Bits 37–38 mit
+    ein, jedes SHF.U64 mit Immediate ergab 0); SHF.R `.HI`; 32-Bit-SHF klemmt auf 32.
+  - IADD3 mit Halbwort-Auswahl und Shift (inkl. 33. Bit bei `.RS`); XMAD `.CSFU`.
+  - LOP-Prädikat F/T, LOP3 mit Ziel-Prädikat; P2R/R2P im Condition-Code-Modus.
+  - TEXS 1D immer mit LOD 0; TLDS 2D-Array: Ra = Ebene, Rb = x, y; Tiefenvergleich liefert (r, r, r, 1).
+  - SHFL.UP vergleicht mit der Clamp-Grenze (PTX/yuzu).
+- Der Abgleich hat drei Fehler gefunden, jetzt behoben: Die Condition Codes 16–23 waren falsch
+  herum (z. B. 17 „LO“ ist *kein* Carry); TEX/TLD/TLD4/TXD mit Prädikat-Ziel (Sparse-Abfrage)
+  wurden nicht erkannt (das Prädikat gilt jetzt immer als „resident“); der Constant-Buffer-Offset
+  las zwei Bits der Bank mit. Bei IMAD lesen Mesa und Ryujinx die Negationsbits verschieden; der
+  Übersetzer folgt Mesa (Bit 52 negiert C, Bit 51 das Produkt), weil Mesas Code auf Hardware läuft.
+- Geometry-Shader: `OUT` (EMIT/CUT) wird zu `EmitVertex()`/`EndPrimitive()`, die Ausgabe-
+  Topologie und die maximale Vertexzahl kommen aus dem SPH.
+- Attribute mit Registeradresse (AL2P, ALD/AST mit Ra, ISBERD) laufen über erzeugte
+  `attr_load`/`attr_store`-Funktionen mit einem `switch` über die im SPH deklarierten Attribute.
+- TXD nimmt die Gradienten aus Rb (Layout nach Mesa: dPdx.x, dPdy.x, dPdx.y, dPdy.y; Ryujinx liest
+  erst alle x, dann alle y – Mesa folgt, weil sein Code auf Hardware läuft), Array-Index/Offsets aus
+  dem Wort nach den Koordinaten.
+- VOTE (ALL/ANY/EQ mit Ballot) und die Lane-Register (Lane-ID, Lane-Masken) nutzen
+  `GL_ARB_shader_ballot`/`GL_ARB_shader_group_vote`, wenn der Treiber sie hat; sonst ist jede
+  Invocation ihr eigener Warp. Die Subgroup-Größe des Hosts gilt (Maxwell: 32).
+- Kontrollfluss: Das Programm läuft als `for (;;) switch (pc)` mit einem `case` pro Sprungziel, der
+  SSY/PBK/PCNT/CAL-Stack ist ein Array. Das bildet jede Sprungstruktur pro Invocation exakt nach.
+- Constant Buffer werden zu `uniform CB<n>` (Binding n). Ein Block deklariert nur die Vektoren bis zum
+  höchsten Wort, das der Shader an fester Adresse liest; liest er an einer Registeradresse (`LDC` mit
+  Register), bleibt er 64 KiB groß. Texturen zu einem Sampler pro Handle-Index
+  (`Translation::textures` sagt, welcher Index auf welchem Binding liegt), globaler Speicher geht
+  über ein SSBO-Fenster (`gmem_words`, Binding 15, Basisadresse `gmem_base`).
+- `MP4_SHADER_DUMP=<Ordner>` schreibt für jeden Shader, den das Spiel setzt, `<hash>.bin` (das
+  Programm), `.control` (Control-Abschnitt), `.glsl` und `.txt` (Disassembly + Warnungen). Das sind Spieldaten: nur lokal ablegen.
+- `MP4_GLTRACE=<n>` protokolliert jedes n-te Bild: Löschbefehle, Draws, Dispatches und das gezeigte
+  Bild mit hellstem Farbwert und Anteil heller Pixel, dazu alle NVN-Befehle des Bildes nach Art
+  gezählt. Damit ist zu sehen, ob das Spiel nichts zeichnet oder ob das Gezeichnete verloren geht.
+  `MP4_GLTRACE_VALUES=1` ergänzt je Draw die Shader (Dateiname wie bei `MP4_SHADER_DUMP`), den Anfang
+  aller Puffer (als Kommazahlen), die Texturen und die Vertex-Attributformate.
+  `MP4_GLTRACE_AT=<s>` protokolliert genau ein Bild, s Sekunden nach dem ersten gezeigten Bild.
+  `MP4_GLTRACE_DIR=<Ordner>` schreibt dabei nach jedem Draw Ziel 0 als `d<nr>.ppm` und jede
+  gelesene Textur einmal als `t<id>.ppm` (Spieldaten: nur lokal). Ziele und Texturen werden im Mip-Level
+  gelesen, das ihre View anbindet (Protokoll „level N (BxH)“, Datei `t<id>_l<N>.ppm`). Für den Tiefenpuffer stehen
+  kleinster und größter Wert und der Anteil bei 1,0 im Protokoll, dazu je Draw Tiefenbereich, Winding
+  und die Blend-Faktoren von Ziel 0.
+- `MP4_GLTRACE_CLEAR=1` löscht im protokollierten Bild jedes Farbziel vor dem ersten Draw magenta, so
+  dass sich „schreibt nichts“ von „schreibt schwarz“ unterscheiden lässt. Kleine Ziele (≤ 8 Texel)
+  stehen Texel für Texel im Protokoll, Kopien Textur↔Puffer mit den ersten Pufferwörtern.
+- `MP4_GLWATCH=<B>x<H>` protokolliert über den ganzen Lauf jeden Draw, jede Löschung und jede Kopie,
+  die eine Textur dieser Größe schreibt (`glwatch:`), etwa für eine Shadow Map.
+- `MP4_GLDBG=<Shader-Hash>:nodepth,nocull,nozwrite` schaltet für die Draws, deren Programm diesen
+  Shader enthält, Tiefentest, Culling oder Tiefenschreiben ab. So lässt sich prüfen, ob ein Draw
+  ohne Pixel am Tiefentest scheitert.
+- `MP4_CAPTURE=<Datei> MP4_CAPTURE_AT=<s>` (nur Linux/POSIX) nimmt s Sekunden nach dem ersten gezeigten
+  Bild ein Bild auf: den Spielspeicher, den Grafikzustand und die Befehle bis zum nächsten Present
+  (`MP4_CAPTURE_FRAMES=<n>` für mehrere). `build/port/mp4port_replay <Datei> [--out <Ordner>]` spielt
+  es ohne das Spiel ab und schreibt `frame<n>.ppm`. Das geht in Sekunden und mit allen Schaltern
+  dieser Liste. Gebaut werden muss es vom selben Stand von port/ wie das Spiel. Zur Fehlersuche:
+  - `--draws` schreibt Ziel 0 nach jedem Draw und jeder Farblöschung von Bild 0 als
+    `<Ordner>/draws/d<nr>.ppm`, mit denselben Nummern wie die `gltrace:`-Zeilen.
+  - `--compare <Ref-Ordner>` vergleicht diese Bilder mit `d<nr>.ppm` eines früheren Laufs (dessen
+    `draws/`) oder eines Spiel-Traces (`MP4_GLTRACE_DIR`). Es meldet PSNR, die größte Abweichung und
+    die Zahl der abweichenden Pixel und nennt den ersten abweichenden Draw. Abweichungen bis
+    `--tolerance <n>` zählen nicht; der Rückgabewert ist 3, wenn ein Draw abweicht.
+  - `--skip-draw 5,7-9` lässt diese Draws und Farblöschungen aus, `--only-draws 0-120` führt nur
+    diese aus, in jedem Bild.
+  - `--override-texture <Pool-ID>=<r,g,b,a>` lässt jedes Texel dieses Texturpool-Eintrags den Wert
+    lesen; bei Ganzzahltexturen als Ganzzahl. Größe und Mip-Stufen bleiben, die Pool-ID steht in
+    `MP4_GLTRACE_VALUES=1`. Mehrfach angebbar.
+  - `--probe <Draw> <x>,<y>` gibt nach diesem Draw (im ersten Bild, das ihn erreicht) den rohen Wert
+    des Texels x,y von Farbziel 0 aus: Floats ungeklemmt mit ihren Bits (die `d<nr>.ppm` klemmen HDR auf
+    0..1), Ganzzahlziele als Ganzzahlen. x,y zählen von links oben wie im ppm, in voller Zielgröße.
+    Mehrfach angebbar.
+  - Referenzbilder aus Ryujinx: Dieselbe Szene in Ryujinx mit RenderDoc aufnehmen (Auflösung 1x;
+    andere Skalen werden erkannt, sind aber ungenauer). Dann in RenderDoc unter Window > Python Shell >
+    Run Scripts `tools/renderdoc_export.py` laden. Es schreibt `<Aufnahme>_ref/` mit `manifest.json`
+    und einem Bild je Draw. `tools/refmatch.py --port <Replay-Ordner>/draws --ref <Aufnahme>_ref
+    --out <Ref-Ordner>` ordnet die Ryujinx-Draws den Draw-Nummern des Ports zu. Es schreibt `d<nr>.ppm`
+    und `match.txt` (welcher Draw zu welchem RenderDoc-Event gehört). Eigene Draws des Emulators,
+    etwa Kopien, bleiben ohne Partner. Danach vergleicht `mp4port_replay <Datei> --compare
+    <Ref-Ordner>` mit Ryujinx. Draws ohne Referenzbild werden gezählt, aber nicht verglichen. Damit
+    die Bilder vergleichbar sind, sollte die Ryujinx-Aufnahme dasselbe Bild zeigen wie der Capture:
+    dieselbe Stelle, dieselbe Blickrichtung, am besten ein Standbild oder Menü.
+
+  Aufnahmen und Bilder enthalten Spieldaten und bleiben lokal.
+- `MP4_FSLOG=1` protokolliert jede Datei und jeden Film, den das Spiel öffnet.
+
+Werkzeug `mp4port_shaderdiff`: vergleicht den Shader-Übersetzer mit dem von Ryujinx
+(Ryujinx.Graphics.Shader). Für jeden Befehl aus `test/MaxwellAsm.h` entsteht ein Pixel-Shader, der seine
+Operanden aus Constant Buffer 1 liest und das Ergebnis in ein RGBA32F-Ziel schreibt. Beide
+Übersetzungen laufen mit denselben Grenzwerten (Nullen, Denormale, Unendlich, NaN, Extremwerte), und
+die Bits werden verglichen. `--sweep` kippt zusätzlich jedes Bit 28–55 des getesteten Befehls
+(Modifikatoren). Ryujinx gehört nicht zum Repo: Den Quellcode von https://git.ryujinx.app/projects/Ryubing
+klonen und `tools/shaderdiff/ryujinx` mit .NET 10 bauen (`dotnet build -c Release
+-p:RyujinxSrc=<Klon>/src -o <Ordner>`). Dann `build/port/mp4port_shaderdiff --ryujinx "dotnet
+<Ordner>/RyuShader.dll" [--op <Name>] [--sweep]`. Ein Unterschied ist ein Hinweis, kein Urteil: Keine
+der beiden Seiten ist die echte GPU.
+
+Test `mp4port_shader_test`: Ein kleiner Assembler im Test erzeugt Maxwell-Programme. Der Test
+übersetzt sie und führt das GLSL aus. Geprüft werden Fließkomma- und Ganzzahlbefehle (auch die übliche
+32-Bit-Multiplikation aus drei XMADs und 64-Bit-Addition mit Übertrag), Schleifen mit PBK/BRK und
+SSY/SYNC, Shared Memory mit Barriere, Atomics (jede Operation mit vier Invocations), Half-Float-
+Paare, Doubles, VOTE mit Ballot und Lane-ID, TXD mit Gradienten (Mip-Auswahl), AL2P + ALD/AST mit
+Registeradresse in einer Vertex+Pixel-Pipeline, LEA/LEA.HI als 64-Bit-Adressrechnung mit Übertrag, IMAD (low/high, signed/unsigned,
+Negation), CSET mit Carry/Zero, P2R mit Registermaske, ein Geometry-Shader mit OUT, Texturzugriffe und eine Vertex+Pixel-Pipeline mit SPH.
+
+SHFL (IDX/UP/DOWN/BFLY mit Clamp und Segmentmaske wie auf Maxwell) läuft über die Subgroup des Treibers:
+`GL_KHR_shader_subgroup_shuffle`, sonst `GL_NV_shader_thread_shuffle`, sonst `GL_ARB_shader_ballot`
+(`readInvocationARB` braucht eine einheitliche Lane, also werden alle Lanes gelesen; so auch unter
+llvmpipe). Ohne diese Erweiterungen ist jede Invocation ihr eigener Warp und bekommt ihren eigenen Wert.
+Im Pixel-Shader gehen SHFL.BFLY 1–3 und FSWZADD, die Ableitungen der Spiel-Shader, weiter über
+`dFdxFine`/`dFdyFine` und die Quad-Lane aus `gl_FragCoord`. `mp4port_shader_test_no_subgroup` prüft den
+Weg ohne Erweiterungen (Mesa: `MESA_EXTENSION_OVERRIDE`).
+
+Images: `SUST.P` wird zu `imageStore`, `SULD.P` zu `imageLoad` (die gewählten Komponenten in Rd…; das
+Residenz-Prädikat ist immer wahr). Gelesene Images brauchen `GL_EXT_shader_image_load_formatted`, weil das
+Format erst beim Binden feststeht; ohne die Erweiterung liefern Loads 0 (`#ifdef` im GLSL). Das Backend
+bindet sie `GL_READ_ONLY` bzw. `GL_READ_WRITE` (`ImageBinding::read/written`).
+
+Geometry-Shader-Streams: `OUT` gibt nur für Stream 0 aus, denn nur er wird gerastert, und das Transform
+Feedback zeichnet nur ihn auf. Ein fester Stream 1–3 (Immediate) verwirft den Vertex mit einer Warnung. Ein
+Stream aus Register oder Constant Buffer gibt zur Laufzeit nur bei 0 aus (`if (… == 0u)`).
+
+Noch nicht übersetzt: Transform Feedback für Streams außer 0, Images mit Integer-Formaten und `.D`,
+die NVN-Control-Section (z. B. Compute-Workgroup-Größe) und die Zuordnung NVN-Uniform-Binding →
+Constant-Buffer-Nummer. Ob die Feldpositionen stimmen, zeigt sich erst an echten Spiel-Shadern
+(Dump mit `MP4_SHADER_DUMP`).
+
+## Offene Punkte
+
+- NVN: die Punkte unter „OpenGL-Backend → Ungeprüfte Annahmen / Noch nicht“ und „Texturspeicher → Offen“.
+- Audio: Effekte gegen die Konsole vergleichen (Light Limiter ist eigen; die Umrechnung der SDK-Zeiten in die
+  Koeffizienten von Kompressor/Limiter und der Wet-Gain des Delays sind nicht bekannt).
+- nn::os: Prioritäten und Kernzuordnung werden nicht an den Host weitergegeben; Message Queues,
+  Fibers und Barriers fehlen noch (die Dekompilierung benutzt sie bisher nicht).
+- `movie::`: an echten Spielvideos prüfen (Container-Typ, welche Codecs das Spiel wirklich nutzt,
+  Farbraum der Texturausgabe); `SetCoreMask`/`SetThreadPriority` gehen nicht an den Host.

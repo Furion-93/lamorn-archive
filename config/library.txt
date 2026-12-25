@@ -1,0 +1,17 @@
+# Rules for tools/libmark.py: functions that match are library code (status L, not decompiled here).
+# One rule per line: `str <regex>` matches the strings a function references (adrp+add/ldr),
+# `name <regex>` matches names already in functions.csv. Check with a dry run before --write.
+#
+# Careful with strings that inlined library code brings into game functions: libc++'s length_error
+# texts ("vector", "basic_string") and _LIBCPP_ASSERT file names show up in every caller that inlined
+# push_back or an assertion, so they are no rule here. Prefer strings only the library itself uses.
+
+# libc++ (the out-of-line abort helper and libc++abi)
+str ^%s:%d: assertion %s failed: %s
+str ^libc\+\+abi
+str ^(collate_byname|ctype_byname|moneypunct_byname|numpunct_byname|codecvt_byname)
+# NintendoSDK (nn:: wrappers and diagnostics compiled into main)
+str ^SDK Assertion Failure|^Precondition not met|^Unexpected Default
+str NintendoSdk|Nintendo/sdk|nnSdk
+name ^_ZN2nn
+name ^_ZNSt3__1

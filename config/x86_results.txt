@@ -1,0 +1,19 @@
+# Struct results whose hidden address does not travel the way src/ declares it (port/tools/x86_ir.py).
+# Found by comparing src/'s signatures with the original: is x8 live at the entry of the function?
+# Also void functions whose result the original's callers use (`arg`).
+# <kind> <symbol>   # where
+#
+# x0: the original takes the address as first argument (x0) although src/ declares a struct result, which
+#     clang passes in x8. It stays the first argument; otherwise the result is written to whatever the
+#     register held.
+x0 Fn_7100BB3FDC   # src/main/BootStepEA6A04.cpp: handle for the InputSystem
+x0 Fn_7100A76CAC   # src/main/BootStepEA6A04.cpp: event, flag in x1
+#
+# x8: a function without a struct result in src/ that hands its caller's x8 on to the function it calls.
+#     Most jump functions keep r10 by themselves; in these the compiler used it as a scratch register.
+x8 Fn_710022B660   # src/auto/lift_00.cpp -> Fn_710022B66C
+x8 Fn_7100BAD5F0   # src/auto/lift_09.cpp -> Fn_710022B66C
+x8 Fn_7100BAD600   # src/auto/lift_09.cpp -> Fn_710022B66C
+#
+# arg: `void` in src/, returns its first argument in the original although it calls other functions in between.
+#     tools/x86_returns.py finds these (config/x86_returns_arg.txt); entries here are for what it misses.

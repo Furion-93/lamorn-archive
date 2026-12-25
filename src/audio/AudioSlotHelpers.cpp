@@ -1,0 +1,134 @@
+// Small helpers of the slot update: voice and sound lookups, containers, shape tests. Names are
+// guesses.
+#include "audio/SlotVoice.h"
+#include "audio/SoundShape.h"
+
+// 0x7100DC965C
+VoiceSlot* GetVoiceSlot(AudioEngine* engine, s32 index) {  // hot
+    return index < engine->mVoiceSlots.mCount && index > -1 ? &engine->mVoiceSlots.mData[(u32)index] : nullptr;
+}
+
+// 0x7100DCBB2C
+f32 GetVoiceSlotLevel(VoiceSlot* slot) {  // hot
+    s8 state = slot->mState;
+    bool playing = state < VoiceSlot::Stopping && (VoiceSlot::State)state != VoiceSlot::Free;
+    return playing ? slot->unk0C : 0.0f;
+}
+
+static inline Sound* SoundOfVoice(SlotVoice* voice) {
+    AudioEngine* engine = gAudioEngine;
+    if (!engine || voice->mSound == 0xFFFFFFFF)
+        return nullptr;
+    return engine->FindSound(voice->mSound);
+}
+
+// 0x7100664DF0
+f32 GetVoicePlayTime(SlotVoice* voice) {
+    if (Sound* sound = SoundOfVoice(voice))
+        return sound->mPlayTime;
+    return 0.0f;
+}
+
+// 0x71000B6204
+void SlotVoiceData::SetUnk(bool unk) {
+    if (Sound* sound = SoundOfVoice(this))
+        sound->mFlags = (sound->mFlags & ~0x40u) | (unk ? 0x40 : 0);
+}
+
+// m: the memcpy size is computed before the source address
+// 0x71000B6260
+void SlotVoiceData::SetParams(f32 a, f32 level, f32 c) {
+    CurvePoints points;
+    if ((c >= -1.0f) & (a < level) & (c <= 1.0f))
+        MakeCurve(&points, level - a, a, c);  // hot
+    mPoints = points;
+}
+
+// 0x71000B9650
+void ReserveVoices(SlotVoiceVector* voices, s64 capacity) {
+    MoveVoicesToHeap(voices, capacity);
+    if (voices->mOnHeap) {
+        ReserveVoiceHeap(&voices->mHeap, capacity);
+        voices->mBegin = voices->mHeap.mData;
+    }
+}
+
+// 0x71000BAA70
+void EnsureCapacity(PendingEvents* events, s64 capacity) {
+    s32 cap = events->mOnHeap ? events->mHeap.mCapacity : 64;
+    if ((u64)(s64)cap >= (u64)capacity)
+        return;
+    u32 n = cap * 2;
+    s64 grow = (s32)(n > 1 ? n : 1);
+    while ((u64)grow < (u64)capacity)
+        grow <<= 1;
+    ReservePending(events, grow);
+}
+
+// 0x71000BAABC
+void PushPending(PendingEvents* events, const SlotEvent* event) {
+    GrowPending(events, (s64)events->mSize + 1);
+    if (events->mOnHeap) {
+        PushPendingHeap(&events->mHeap, event);
+        events->mBegin = events->mHeap.mData;
+    } else {
+        events->mInline.PushBack(*event);  // cold
+    }
+    events->mSize++;
+}
+
+// 0x71001FAE58
+bool AabbContains(const void* box, const AudioVec3* p) {
+    const auto* b = (const decltype(SoundShape::mAabb)*)box;
+    if (!(p->x >= b->mMin[0] && p->x <= b->mMax[0]))
+        return false;
+    if (!(p->y >= b->mMin[1] && p->y <= b->mMax[1]))
+        return false;
+    return p->z >= b->mMin[2] && p->z <= b->mMax[2];
+}
+
+// 0x7100482E10
+f32 Vec3Length(const AudioVec3* v) {
+    f32 d = v->x * v->x;
+    d += v->y * v->y;
+    d += v->z * v->z;
+    return FastSqrt(d);
+}
+
+s32 CurveIsSet(const void* curve) __asm__("Fn_7100664BB0");  // 0x7100664BB0, the number of points
+f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
+
+// 0x71002D894C: the curve at the input selected by the mode (first byte)
+f32 EvaluateCurve(const s8* curve, const CurveInput* input) {
+    const void* c = curve + 8;
+    if (!CurveIsSet(c))
+        return 1.0f;
+    f32 x;
+    switch ((u8)*curve) {
+    case 0:
+        x = input->mScale;
+        break;
+    case 1:
+        x = -input->mScale;
+        break;
+    case 2:
+        x = input->mValue;
+        break;
+    case 3:
+        x = -input->mValue;
+        break;
+    default:
+        return 0.0f;
+    }
+    return EvaluateCurveAt(c, x, nullptr);
+}
+
+// m: the memcpy size is computed before the source address
+// 0x7100B8AE88
+void SlotVoiceData::SetRange(f32 a, f32 level) {
+    f32 c = mOwner->mParamC;
+    CurvePoints points;
+    if ((c >= -1.0f) & (a < level) & (c <= 1.0f))
+        MakeCurve(&points, level - a, a, c);  // hot
+    mPoints = points;
+}

@@ -1,0 +1,4 @@
+lz4
+capstone>=5,<6
+pyelftools
+unicorn>=2.1,<3

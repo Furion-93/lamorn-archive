@@ -1,0 +1,39 @@
+// Puts an entity and its linked entities into state 3 (unless it is in state 4). Names are guesses.
+#include "game/EntityWorld.h"
+
+struct StatefulEntity42E30 {
+    void* mVtbl;
+    u8 mUnk08[0x10];
+    u32 mHandle;       // 0x18
+    u8 mState : 3;     // 0x1C
+    u8 mStateHigh : 5;
+    u8 mUnk1D[0xA8 - 0x1D];
+    s32 mLinkCount;    // 0xA8
+    u8 mUnkAC[4];
+    u32* mLinks;       // 0xB0
+    u8 mUnkB8[0x1BE - 0xB8];
+    u16 mUnk1BE;       // 0x1BE
+
+    void Activate(EntityWorld* world);  // 0x7100042E30
+};
+
+// 0x7100042E30
+void StatefulEntity42E30::Activate(EntityWorld* world) { // hot
+    mUnk1BE = 0;
+    if (mState == 3) {
+    } else if (mState == 4) {
+        return;  // warm 500
+    } else {
+        mState = 3;  // warm 500
+    }
+#pragma nounroll
+    for (u32 *it = mLinks, *end = it + mLinkCount; it != end; ++it) {
+        u32 handle = *it;
+        if (handle == 0xFFFFFFFF)
+            continue;
+        StatefulEntity42E30* e = (StatefulEntity42E30*)world->mEntries[handle & 0x1FFFF].mEntity;
+        if (!e || e->mHandle != handle || e->mState == 3)
+            continue;
+        e->mState = 3;
+    }
+}

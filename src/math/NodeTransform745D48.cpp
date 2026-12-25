@@ -1,0 +1,21 @@
+// The cached transform of a node (include/math/Transform.h). Names are guesses.
+#include "math/NodeTransform745D48.h"
+
+#include "main/Module.h"
+
+// 0x7100745D48
+[[gnu::cold]] void BuildNodeTransform745D48(OptionalNodeTransform745D48* out, NodeSource745D48* source, const TransformNode* node) {  // hot
+    if (node->mMode == 0) {
+        out->mValid = 0;
+    } else if (node->mMode == 1) {
+        NodeTransform745D48 t = source->GetTransform(node);
+        if (out->mValid) {
+            out->mValue = t;
+        } else {
+            CopyBytes(&out->mValue, &t, sizeof(t));  // warm 500
+            out->mValid = 1;  // warm 500
+        }
+    } else {
+        out->mValid = 0;
+    }
+}

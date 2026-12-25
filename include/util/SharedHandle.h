@@ -1,0 +1,138 @@
+#pragma once
+// Shared handle with a separate control block that a spin lock protects: {control, object}. The control
+// block counts strong and weak references; the last strong reference destroys the object, the last
+// weak one the control block. Empty handles share the static control block at 0x710182C840.
+// Layout from the default constructor (0x7100E44FB0, called LockToken before) and the destructor
+// (0x710001A5B0); names are guesses.
+#include "types.h"
+
+namespace nn {
+struct TimeSpan {
+    s64 nanoseconds;
+};
+namespace os {
+void YieldThread();
+void SleepThread(TimeSpan time);
+}  // namespace os
+}  // namespace nn
+
+// spin lock with an adaptive back-off: spin, then `yield`, then YieldThread, then sleep 1 ms
+struct SpinLock {
+    bool TryLock() {
+        s32 expected = 0;
+        return __atomic_compare_exchange_n(&mLocked, &expected, 1, true, __ATOMIC_SEQ_CST,
+                                           __ATOMIC_SEQ_CST);
+    }
+
+    void Backoff(s32 i) {
+        s32 n = mSpinCount;
+        if (n == 0) {
+            if (i >= 10000)  // cold
+                nn::os::YieldThread();  // cold
+        } else if (i < (n >> 2)) {
+        } else if (i < (n >> 1)) {  // warm 100
+            asm volatile("yield");  // warm 100 (an intrinsic would get no count)
+        } else if (n > i) {  // warm 30
+            nn::os::YieldThread();  // warm 30
+        } else {
+            nn::os::SleepThread({1000000});  // cold
+        }
+    }
+
+    void Lock() {
+        for (s32 i = 0; !TryLock(); i++)  // inline TryLock
+            Backoff(i);  // inline Backoff
+    }
+
+    void Unlock() { __atomic_store_n(&mLocked, 0, __ATOMIC_RELEASE); }
+
+    s32 mSpinCount;  // 0x00, 0 = spin 10000 times before yielding
+    s32 mLocked;     // 0x04
+};
+
+class SharedControl {
+public:
+    SharedControl() : mWeakCount(0), mStrongCount(0) { mLock.mSpinCount = 0; mLock.mLocked = 0; }
+    virtual ~SharedControl();
+    virtual void DestroyObject();  // +0x10, the last strong reference is gone
+
+    // take a strong and a weak reference
+    void AddRef() {
+        mLock.Lock();  // inline Lock
+        mStrongCount++;
+        mWeakCount++;
+        mLock.Unlock();
+    }
+    SharedControl* Ref();  // 0x71001092E0, AddRef out of line
+    SharedControl* WeakRef();  // 0x71008D0610, a weak reference only
+    void Lock();           // 0x7100109440, mLock.Lock() out of line
+
+    SpinLock mLock;    // 0x08
+    s32 mWeakCount;    // 0x10
+    s32 mStrongCount;  // 0x14
+};
+
+extern SharedControl gNullSharedControl;  // 0x710182C840
+
+class SharedHandle {
+public:
+    SharedHandle();   // 0x7100E44FB0
+    explicit SharedHandle(void* object);  // 0x7100BA5840, a new control block for object
+    // copy: takes a strong and a weak reference
+    SharedHandle(const SharedHandle& other) : mControl(other.mControl) {
+        mControl->AddRef();
+        mObject = other.mObject;
+    }
+    ~SharedHandle();  // 0x710001A5B0
+    SharedHandle& operator=(SharedHandle&& other);  // 0x7100E450A8
+
+    void Release();      // 0x7100E45378, drops both references (out-of-line variant of the destructor)
+    void ReleaseWeak();  // 0x7100E453E4
+
+    SharedControl* mControl;  // 0x00
+    void* mObject;            // 0x08
+
+    SharedHandle(SharedControl* control, void* object) : mControl(control), mObject(object) {}
+};
+SIZE_ASSERT(SharedHandle, 0x10);
+
+// the weak half of a SharedHandle: keeps only the control block alive. The destructor's out-of-line
+// copy is 0x710014D814 (reached through a src/auto thunk).
+class WeakHandle {
+public:
+    WeakHandle(const WeakHandle& other) {
+        SharedControl* control = other.mControl;
+        control->mLock.Lock();
+        control->mWeakCount++;
+        control->mLock.Unlock();
+        mControl = control;
+        mObject = other.mObject;
+    }
+    ~WeakHandle() {
+        mControl->mLock.Lock();
+        if (--mControl->mWeakCount == 0) {
+            delete mControl;
+            mControl = nullptr;
+        } else {
+            mControl->mLock.Unlock();
+        }
+    }
+
+    // a strong handle to the object, an empty one when the object is gone
+    SharedHandle Lock() const {
+        SharedControl* control = mControl;
+        control->mLock.Lock();
+        if (control->mStrongCount >= 1) {
+            control->mWeakCount++;
+            control->mStrongCount++;
+            control->mLock.Unlock();
+            return SharedHandle(control, mObject);
+        }
+        control->mLock.Unlock();
+        return SharedHandle(gNullSharedControl.Ref(), nullptr);
+    }
+
+    SharedControl* mControl;  // 0x00
+    void* mObject;            // 0x08
+};
+SIZE_ASSERT(WeakHandle, 0x10);

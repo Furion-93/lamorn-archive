@@ -1,0 +1,79 @@
+// What the launchers of both systems (Launcher.cpp, LauncherGtk.cpp) do the same way: check a dump, install it, check the
+// installed files, and the texts about it (UTF-8, German or English).
+#pragma once
+#include <functional>
+#include <string>
+
+#include "Install.h"
+
+namespace setup {
+
+extern bool gGerman;
+const char* T(const char* de, const char* en);
+std::string Replace(std::string text, const std::string& value);  // puts value in place of the first %
+std::string Gigabytes(uint64_t bytes);
+std::string Text(const sfs::path& path);
+
+struct Result {
+    bool ok = false;
+    std::string text;
+};
+
+// What the systems do differently
+struct Host {
+    // Runs the game's program with MP4_MAIN=main and MP4X_CHECK=1 -> its exit code; a text when it could not even start
+    std::function<int(const sfs::path& main, std::string* problem)> check;
+    std::function<std::string(std::error_code)> errorText;
+};
+Result LookAt(const sfs::path& folder, const sfs::path& game);  // quick, for the choice of the folder
+Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress);
+Result VerifyFiles(const Host& host, const sfs::path& game);
+
+// Copies of save/save.bin that the game (port/src/fs/Fs.cpp) and RestoreSave made in save_backup, newest first, each state once
+struct SavedState {
+    sfs::path file;
+    std::string text;   // "22.12.2026, 19:15, 2 slots used"
+};
+std::vector<SavedState> SavedStates(const sfs::path& game);
+std::string PresentSave(const sfs::path& game);     // the same text of the file the game reads
+Result RestoreSave(const Host& host, const sfs::path& game, const SavedState& state);   // copies the present one first
+sfs::path ScreenshotFolder(const sfs::path& game);  // of F12 (port/src/core/Screenshot.cpp), next to the save folder
+
+// Settings of the game's own menu "PC Settings" (port/src/pcmenu/Settings.cpp) that the launchers show
+constexpr int kSizes[] = {720, 900, 1080, 1440, 2160};
+constexpr const char* kSizeNames[] = {"1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "3840 x 2160"};
+constexpr const char* kRenderers[] = {"OpenGL", "Vulkan"};  // the place is the value
+struct Shown {
+    bool fullscreen = false;
+    int window = 2;     // place in kSizes
+    int picture = 0;    // 0: like the window, else place in kSizes + 1
+    int renderer = 0;   // place in kRenderers
+};
+Shown ReadShown(const sfs::path& file);
+const char* RendererTip();
+
+// Page "Advanced". Keys, values and standards must be those of Settings.cpp (test/PcMenuTest.cpp compares them)
+struct Choice {
+    int value;
+    const char *de, *en;
+};
+struct Option {
+    const char *key, *de, *en;
+    const char *tipDe, *tipEn;
+    int standard;
+    std::vector<Choice> choices;
+};
+extern const std::vector<Option> kOptions;
+typedef std::map<std::string, std::string> Values;
+int PlaceOf(const Option& option, const Values& values);    // the choice nearest to the value in the file
+
+// Levels of picture quality: each sets the same few keys
+constexpr const char* kQualityDe[] = {"Niedrig", "Original", "Hoch", "Ultra", "Eigene"};
+constexpr const char* kQualityEn[] = {"Low", "Original", "High", "Ultra", "Custom"};
+constexpr int kCustom = 4;
+int QualityOf(const Values& values);    // kCustom: none of them
+Values QualityValues(int level);        // level < kCustom
+const char* QualityTip(int level);
+Values StandardValues();                // of all kOptions
+
+}  // namespace setup

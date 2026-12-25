@@ -1,0 +1,273 @@
+#include "Session.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+
+#include "../include/port/SaveCopies.h"
+#include "../launcher/Module.h"
+
+namespace setup {
+
+bool gGerman = false;
+const char* T(const char* de, const char* en) { return gGerman ? de : en; }
+
+std::string Replace(std::string text, const std::string& value) {
+    const size_t at = text.find('%');
+    return at == std::string::npos ? text : text.replace(at, 1, value);
+}
+
+std::string Gigabytes(uint64_t bytes) {     // by hand: the decimal point of printf follows the program's locale
+    const uint64_t tenths = (bytes * 10 + (1 << 29)) >> 30;
+    return std::to_string(tenths / 10) + (gGerman ? "," : ".") + std::to_string(tenths % 10) + " GB";
+}
+
+std::string Text(const sfs::path& path) {
+    const std::u8string s = sfs::path(path).make_preferred().u8string();
+    return std::string(s.begin(), s.end());
+}
+
+static std::string CheckMain(const Host& host, const sfs::path& main) {
+    std::string problem;
+    const int code = host.check(main, &problem);
+    if (!problem.empty() || code == 0) return problem;
+    using launcher::Fit;
+    switch ((Fit)(code - launcher::kCheckExit)) {
+        case Fit::NotMain:
+            return T("exefs/main ist keine NSO-Datei. Bitte das ExeFS neu entpacken.", "exefs/main is no NSO file. Please extract the ExeFS again.");
+        case Fit::OtherVersion:
+            return T("Diese Spielversion passt nicht zu diesem Programm. Gebraucht wird das Spiel mit dem passenden Update, beim "
+                     "Entpacken zusammengeführt.",
+                     "This version of the game does not fit this program. It needs the game merged with the matching update when it is extracted.");
+        case Fit::Damaged:
+            return T("exefs/main ist beschädigt oder unvollständig.", "exefs/main is damaged or incomplete.");
+        case Fit::Unreadable:
+            return T("exefs/main kann nicht gelesen werden.", "exefs/main cannot be read.");
+        default: break;
+    }
+    char text[16];
+    std::snprintf(text, sizeof(text), (unsigned)code > 0xFFFF ? "0x%X" : "%u", (unsigned)code);
+    return Replace(T("Das Spielprogramm konnte die Spieldatei nicht prüfen (Code %).", "The game's program could not check the game's file (code %)."), text);
+}
+
+Result LookAt(const sfs::path& folder, const sfs::path& game) {
+    const auto dump = FindDump(folder);
+    if (!dump) return {false, T("Hier wurden exefs/main und romfs nicht gefunden.", "exefs/main and romfs were not found here.")};
+    if (SameDrive(*dump, game))
+        return {true, T("Spielkopie gefunden. Sie liegt auf demselben Laufwerk: kein zusätzlicher Platz nötig.",
+                        "Copy of the game found. It is on the same drive: no extra space needed.")};
+    return {true, T("Spielkopie gefunden. Sie wird kopiert, dafür sind etwa 27 GB nötig.",
+                    "Copy of the game found. It will be copied, which takes about 27 GB.")};
+}
+
+Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress) {
+    const auto dump = FindDump(folder);
+    if (!dump)
+        return {false, T("In diesem Ordner liegt keine entpackte Spielkopie. Gebraucht werden exefs (mit der Datei main) und romfs "
+                         "nebeneinander. NSP- und XCI-Dateien müssen vorher entpackt werden.",
+                         "This folder holds no extracted copy of the game. It needs exefs (with the file main) and romfs side by side. "
+                         "NSP and XCI files have to be extracted first.")};
+    if (const std::string problem = CheckMain(host, dump->main); !problem.empty()) return {false, problem};
+    if (!HasUpdate(*dump))
+        return {false, T("Im romfs fehlen die Dateien des Updates (Patch/Z_198_NXPatch.pak.patch). Bitte Spiel und Update beim Entpacken zusammenführen.",
+                         "The romfs lacks the update's files (Patch/Z_198_NXPatch.pak.patch). Please merge game and update when extracting.")};
+    const Outcome o = TakeFiles(*dump, game, progress);
+    switch (o.kind) {
+        case Outcome::Done:
+            return {true, o.copied > 1 ? T("Fertig. Die Dateien wurden kopiert, der Dump wird zum Spielen nicht mehr gebraucht.",
+                                           "Done. The files were copied; the dump is no longer needed to play.")
+                                       : T("Fertig. Die Dateien liegen auf demselben Laufwerk und brauchen keinen zusätzlichen Platz.",
+                                           "Done. The files are on the same drive and take no extra space.")};
+        case Outcome::Cancelled:
+            return {false, T("Abgebrochen. Ein neuer Versuch macht dort weiter.", "Cancelled. Another try goes on from there.")};
+        case Outcome::NoSpace:
+            return {false, Replace(T("Auf diesem Laufwerk fehlen %. Liegt der Launcher auf demselben Laufwerk wie der Dump, wird meist kein Platz gebraucht.",
+                                     "This drive lacks %. With the launcher on the same drive as the dump, usually no space is needed."), Gigabytes(o.missing))};
+        default:
+            return {false, Replace(T("Fehler bei der Datei %: ", "Error with the file %: "), Text(o.file)) + host.errorText(o.error)};
+    }
+}
+
+Result VerifyFiles(const Host& host, const sfs::path& game) {
+    const auto bad = Verify(game);
+    if (!bad.empty())
+        return {false, Replace(T("% Datei(en) fehlen oder sind unvollständig, z. B. ", "% file(s) are missing or incomplete, e.g. "), std::to_string(bad.size())) +
+                           Text(bad[0]) +
+                           T(". Bitte den Dump noch einmal auswählen, nur diese werden ersetzt.", ". Please choose the dump again; only these are replaced.")};
+    if (const std::string problem = CheckMain(host, game / "exefs" / "main"); !problem.empty()) return {false, problem};
+    return {true, T("Alle Spieldateien sind da und haben die richtige Größe, die Version passt.",
+                    "All of the game's files are there with the right size, and the version fits.")};
+}
+
+static const char* const kSave = "save.bin";
+static sfs::path SaveFile(const sfs::path& game) { return game / "save" / kSave; }
+
+static std::string Bytes(const sfs::path& file) {
+    std::ifstream in(file, std::ios::binary);
+    return {std::istreambuf_iterator<char>(in), {}};
+}
+// Empty: no whole save of this game. The header: tools/saveinfo.py
+static std::string TextOf(const sfs::path& file, const std::string& bytes) {
+    const auto number = [&](size_t at) {
+        uint32_t v = 0;
+        if (at + 4 <= bytes.size()) std::memcpy(&v, bytes.data() + at, 4);
+        return v;
+    };
+    const uint32_t slots = number(20);
+    std::error_code ec;
+    const auto written = sfs::last_write_time(file, ec);
+    if (ec || bytes.size() < 24 || number(12) != 0x55534534 /*USE4*/ || slots > 0x100 || 8 + (uint64_t)number(4) > bytes.size() || 24 + (uint64_t)slots > bytes.size()) return {};
+    int used = 0;
+    for (uint32_t i = 0; i < slots; i++) used += bytes[24 + i] != 0;
+    const std::tm t = port::saves::Local(port::saves::Seconds(written));
+    char date[40];
+    std::strftime(date, sizeof(date), gGerman ? "%d.%m.%Y, %H:%M" : "%Y-%m-%d, %H:%M", &t);
+    return std::string(date) + (used == 0 ? T(", leer", ", empty") : used == 1 ? T(", 1 Speicherplatz belegt", ", 1 slot used")
+                                                   : Replace(T(", % Speicherplätze belegt", ", % slots used"), std::to_string(used)));
+}
+
+std::string PresentSave(const sfs::path& game) { return TextOf(SaveFile(game), Bytes(SaveFile(game))); }
+
+std::vector<SavedState> SavedStates(const sfs::path& game) {
+    const sfs::path folder = game / "save_backup";
+    std::vector<sfs::path> files = port::saves::Dated(folder, kSave);
+    for (const char* end : {".last", ".first"}) files.push_back(folder / (std::string(kSave) + end));
+    std::vector<std::string> seen = {Bytes(SaveFile(game))};    // the present one needs no way back
+    std::vector<std::pair<sfs::file_time_type, SavedState>> found;
+    for (const sfs::path& file : files) {   // dated ones first: the others are copies of them, or older than this list
+        const std::string bytes = Bytes(file), text = TextOf(file, bytes);
+        if (text.empty() || std::find(seen.begin(), seen.end(), bytes) != seen.end()) continue;
+        seen.push_back(bytes);
+        std::error_code ec;
+        found.push_back({sfs::last_write_time(file, ec), {file, text}});
+    }
+    std::stable_sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::vector<SavedState> out;
+    for (auto& f : found) out.push_back(std::move(f.second));
+    return out;
+}
+
+Result RestoreSave(const Host& host, const sfs::path& game, const SavedState& state) {
+    const sfs::path save = SaveFile(game);
+    sfs::path part = save;
+    part += ".part";
+    std::error_code ec;
+    sfs::create_directories(save.parent_path(), ec);
+    const bool before = sfs::exists(save, ec);
+    if (!ec) sfs::copy_file(state.file, part, sfs::copy_options::overwrite_existing, ec);  // first: the next step may take an old copy away
+    if (!ec) sfs::last_write_time(part, sfs::last_write_time(state.file, ec), ec);
+    if (!ec && before) port::saves::KeepDated(save, game / "save_backup", ec);
+    if (!ec) sfs::rename(part, save, ec);
+    if (ec) {
+        std::error_code ignored;
+        sfs::remove(part, ignored);
+        return {false, T("Der Spielstand konnte nicht wiederhergestellt werden: ", "The save could not be restored: ") + host.errorText(ec)};
+    }
+    return {true, Replace(before ? T("Wiederhergestellt: %. Der bisherige Stand steht jetzt auch in der Liste.", "Restored: %. The save from before is now in the list too.")
+                                 : T("Wiederhergestellt: %.", "Restored: %."), state.text)};
+}
+
+sfs::path ScreenshotFolder(const sfs::path& game) { return game / "screenshots"; }
+
+Shown ReadShown(const sfs::path& file) {
+    const auto values = ReadSettings(file);
+    const auto number = [&](const char* key, int standard) {
+        const auto it = values.find(key);
+        return it == values.end() ? standard : std::atoi(it->second.c_str());
+    };
+    Shown s;
+    s.fullscreen = number("Fullscreen", 0) != 0;
+    for (int i = 0; i < (int)std::size(kSizes); i++) {
+        if (kSizes[i] == number("WindowSize", 1080)) s.window = i;
+        if (kSizes[i] == number("Resolution", 0)) s.picture = i + 1;
+    }
+    s.renderer = number("Renderer", 0) == 1;
+    return s;
+}
+
+const std::vector<Option> kOptions = {
+    {"FieldOfView", "Sichtfeld", "Field of view", "Wie viel von links bis rechts zu sehen ist, in Grad. Filmszenen behalten ihre Sicht.",
+     "How much you see from left to right, in degrees. Cutscenes keep their view.", 86,
+     {{70, "70", "70"}, {75, "75", "75"}, {80, "80", "80"}, {86, "wie das Spiel", "like the game"}, {90, "90", "90"}, {95, "95", "95"}, {100, "100", "100"},
+      {105, "105", "105"}, {110, "110", "110"}, {115, "115", "115"}, {120, "120", "120"}}},
+    {"Supersampling", "Supersampling", "Supersampling", "Zeichnet größer und zeigt es kleiner: ruhige Kanten. Braucht eine schnelle Grafikkarte.",
+     "Draws larger and shows it smaller: calm edges. Needs a fast graphics card.", 100, {{100, "aus", "off"}, {125, "125 %", "125 %"}, {150, "150 %", "150 %"}, {200, "200 %", "200 %"}}},
+    {"FullScale", "Volle 3D-Auflösung", "Full 3D resolution", "Aus: Die 3D-Szene wird kleiner gezeichnet, wie auf der Switch. Schneller, aber weicher.",
+     "Off: the 3D scene is drawn smaller, as on the Switch. Faster, but softer.", 1, {{0, "aus", "off"}, {1, "an", "on"}}},
+    {"Anisotropy", "Texturfilter", "Texture filter", "Hält Böden und Wände auch in der Ferne scharf.", "Keeps floors and walls sharp at a distance.", 0,
+     {{0, "wie das Spiel", "like the game"}, {2, "2x", "2x"}, {4, "4x", "4x"}, {8, "8x", "8x"}, {16, "16x", "16x"}}},
+    {"TextureDetail", "Texturdetails", "Texture detail", "Scharf zeigt mehr Details, kann aber in Bewegung flimmern.", "Sharp shows more detail, but can flicker while moving.", 0,
+     {{5, "weich", "soft"}, {0, "wie das Spiel", "like the game"}, {-5, "scharf", "sharp"}}},
+    {"Smoothing", "Kantenglättung", "Edge smoothing", "Glättet Treppenkanten im fertigen Bild.", "Smooths jagged edges in the finished picture.", 0, {{0, "aus", "off"}, {1, "an", "on"}}},
+    {"Sharpening", "Nachschärfen", "Sharpening", "Schärft das fertige Bild nach.", "Makes the finished picture sharper.", 0,
+     {{0, "aus", "off"}, {20, "20 %", "20 %"}, {40, "40 %", "40 %"}, {60, "60 %", "60 %"}, {80, "80 %", "80 %"}, {100, "100 %", "100 %"}}},
+    {"Shadows", "Schattenauflösung", "Shadow resolution", "Feinere Schatten von beweglichen Dingen. Braucht mehr Speicher auf der Grafikkarte.",
+     "Finer shadows of moving things. Needs more memory on the graphics card.", 1, {{1, "wie das Spiel", "like the game"}, {2, "2x", "2x"}, {4, "4x", "4x"}}},
+    {"ObjectDetail", "Objektdetails", "Object detail", "Ferne Dinge und Figuren bleiben länger genau. Braucht eine schnellere Grafikkarte.",
+     "Distant things and characters stay detailed for longer. Needs a faster graphics card.", 1, {{1, "wie das Spiel", "like the game"}, {2, "hoch", "high"}, {4, "ultra", "ultra"}}},
+    {"FrameRate", "Bildrate", "Frame rate", "Höchstens so viele Bilder pro Sekunde. Das Spieltempo bleibt normal.", "Images per second at most. The game keeps its normal speed.", 60,
+     {{60, "60", "60"}, {90, "90", "90"}, {120, "120", "120"}, {144, "144", "144"}, {0, "unbegrenzt", "unlimited"}}},
+    {"VSync", "V-Sync", "V-Sync", "Zeigt jedes Bild im Takt des Bildschirms, ohne Risse im Bild.", "Shows each image together with the display, without torn images.", -1,
+     {{-1, "wie das Spiel", "like the game"}, {0, "aus", "off"}, {1, "an", "on"}}},
+};
+
+const char* RendererTip() {
+    return T("Vulkan ist neu und evtl. schneller. Bei Problemen hier zurück zu OpenGL wechseln.", "Vulkan is new and may be faster. If there are problems, go back to OpenGL here.");
+}
+
+static int NumberOf(const Values& values, const char* key, int standard) {
+    const auto it = values.find(key);
+    return it == values.end() ? standard : std::atoi(it->second.c_str());
+}
+
+int PlaceOf(const Option& option, const Values& values) {
+    const int value = NumberOf(values, option.key, option.standard);
+    int best = 0;
+    for (int i = 0; i < (int)option.choices.size(); i++)
+        if (std::abs(option.choices[i].value - value) < std::abs(option.choices[best].value - value)) best = i;
+    return best;
+}
+
+static const struct {
+    const char* key;
+    int standard, level[kCustom];
+} kLevels[] = {
+    {"Resolution", 0, {720, 0, 0, 0}},
+    {"Supersampling", 100, {100, 100, 125, 200}},
+    {"FullScale", 1, {0, 1, 1, 1}},
+    {"Anisotropy", 0, {2, 0, 8, 16}},
+    {"TextureDetail", 0, {5, 0, 0, -5}},
+};
+
+int QualityOf(const Values& values) {
+    for (int i = 0; i < kCustom; i++) {
+        bool same = true;
+        for (const auto& l : kLevels) same &= NumberOf(values, l.key, l.standard) == l.level[i];
+        if (same) return i;
+    }
+    return kCustom;
+}
+Values QualityValues(int level) {
+    Values out;
+    for (const auto& l : kLevels) out[l.key] = std::to_string(l.level[level]);
+    return out;
+}
+const char* QualityTip(int level) {
+    switch (level) {
+        case 0: return T("Für schwache Grafikkarten: 1280 x 720, weichere 3D-Szene.", "For slow graphics cards: 1280 x 720, softer 3D scene.");
+        case 1: return T("Filter und Texturen wie im Spiel, Auflösung wie das Fenster.", "Filters and textures like the game, resolution like the window.");
+        case 2: return T("Ruhigere Kanten und schärfere Böden und Wände.", "Calmer edges, sharper floors and walls.");
+        case 3: return T("Doppelte Auflösung und schärfste Texturen. Braucht eine sehr schnelle Grafikkarte.",
+                         "Twice the resolution and the sharpest textures. Needs a very fast graphics card.");
+        default: return "";
+    }
+}
+Values StandardValues() {
+    Values out;
+    for (const Option& o : kOptions) out[o.key] = std::to_string(o.standard);
+    return out;
+}
+
+}  // namespace setup

@@ -1,0 +1,1556 @@
+# Compiler
+
+Das Original verhält sich wie **LLVM 17 (Stand Juli 2023)**, siehe „Versions- und Options-Sweep“ am Ende. Die
+Einträge davor entstanden mit LLVM 23 und ab dem 30.11.2026 mit 19.1.7.
+
+## Was bisher matcht
+
+| Funktion | Adresse | LLVM | Flags |
+|---|---|---|---|
+| `InitGraphicsMemory` | 0x710097C740 | 23.1.6 (winget) | config/compile_flags.txt, Stand 30.11.2026 |
+| `InitGraphics` | 0x710097C7B0 | 23.1.6 (winget) | dito |
+
+## Erkenntnisse
+
+- Ohne `#pragma GCC visibility push(hidden)` (include/prefix.h, per `-include` in jede Datei) holt clang
+  die Adressen nur deklarierter Funktionen und Globals über die GOT (`adrp`+`ldr`). Das Original
+  adressiert alles direkt (`adrp`+`add`), und die GOT-Loads ändern zusätzlich die Reihenfolge der
+  Instruktionen. `-fvisibility=hidden` allein wirkt nur auf Definitionen.
+- `-O2` oder `-O3` ist noch nicht geklärt; beide Funktionen sind dafür zu klein.
+
+## Stand 30.11.2026, nach der nnMain-Runde
+
+- 21 Funktionen rund um `nnMain` matchen (`src/main/`), darunter `nnMain`, `App::App` und `App::~App`.
+- `-falign-loops=1`: clang 23 füllt mit `-mcpu=cortex-a57` Schleifen mit `nop`s bis auf 16 Byte auf,
+  das Original nicht. `-mcpu=generic` hätte denselben Effekt, ändert aber auch das Scheduling.
+- `UpdatePerformanceState` (0x710097CAB8) bleibt `m`: Der Code ist gleich, aber clang 23 dupliziert den
+  Epilog am Ende (Tail Duplication) und legt den Fall „Konsole“ anders an. Mit `__builtin_expect`
+  passt der erste Teil, das stand aber kaum so im Original. Das ist ein Hinweis auf eine ältere
+  LLVM-Version, die sich zum Vergleich lohnt.
+- Bei Flags, die das Original mit `cmp wN, #1` prüft, war der Typ `u8` und der Vergleich `== 1`;
+  `bool` erzeugt `cmp wN, #0`.
+- Der deleting destructor `App::~App` (D0, 0x7100D33CB8) enthält einen inline expandierten
+  `operator delete` (Heap-Suche per Adresse >> 17, Fallback auf den globalen Allokator
+  0x710182C368). Er ist erst nachbaubar, wenn dieser Allokator dekompiliert ist.
+
+## RunMain (0x710097CB78), Status `m`
+
+- Der Stack-Rahmen passt (0xF0) erst, wenn `AddStartupRef` seine Strings als `const String&` bekommt.
+  Bei Übergabe per Wert legt clang 23 die Temporaries ohne Stack-Coloring ab (0x110).
+- Das Original legt den Freigabe-Pfad von `~String` (Refcount-Dekrement + `Free`) ans Funktionsende.
+  Mit `if (mBuffer) [[unlikely]]` oder `__builtin_expect(mBuffer != nullptr, 0)` passt das; übrig
+  bleiben dann 3 Zeilen, in denen clang 23 andere Felder per `stp` paart. Die Annotation steht nicht
+  im Code (Begründung wie bei `UpdatePerformanceState`).
+- Muster in beiden `m`-Funktionen: Das Original behandelt seltene Pfade „pessimistischer“ als clang 23.
+  Eine ältere LLVM-Version (z. B. 17 oder 18) sollte als Nächstes zum Vergleich getestet werden.
+
+## Versionstest LLVM 18.1.8 vs. 23.1.6 (30.11.2026)
+
+Alle 23 Funktionen mit beiden Compilern und `-O3/-O2/-Os/-Oz/-O1` kompiliert
+(LLVM 18 liegt lokal in `toolchains/llvm-18.1.8`, Auswahl über `MP4_CLANG`):
+
+| | LLVM 23 | LLVM 18 |
+|---|---|---|
+| -O3 | 21 matchen | 20 (`EnsureEarlyInit` weicht ab) |
+| -O2 / -Os / -O1 | 21 | 20 |
+| -Oz | 21, `RunMain` 8 / `UpdatePerformanceState` 24 Abweichungen | 20 |
+
+- LLVM 18 ist nicht näher am Original als 23. Die Blockanordnung in den beiden `m`-Funktionen ist
+  bei beiden Versionen gleich falsch.
+- `-Oz` sieht erst besser aus, inlined aber `~String` nicht mehr, was das Original tut. Also nicht `-Oz`.
+- Ohne Wirkung waren: `-tail-dup-placement=false`, `-disable-tail-duplicate`,
+  `-disable-early-taildup`, `-tail-dup-size=0`, `-enable-ext-tsp-block-placement`.
+- Arbeitshypothese: Die Abweichung kommt von der Form des Quellcodes (z. B. wie `~String` und der
+  Cache-Wert geschrieben sind) oder von Nintendos eigenem clang-Fork, nicht von der LLVM-Hauptversion.
+  LLVM 15–17 gibt es für Windows nur als Installer (bräuchte 7-Zip zum Entpacken) und ist noch
+  ungetestet.
+
+## MainLoop-Konstruktor/-Destruktor und die PGO-Hypothese (30.11.2026)
+
+`MainLoop::MainLoop` (0x710097D0B4) und `~MainLoop` (0x710097CEB4) sind inhaltlich fertig (`m`):
+Layout, Aufrufe und Werte stimmen. Strukturelle Erkenntnisse auf dem Weg:
+
+- Refcount-Freigabe: Der Zeiger wird nach dem atomaren Dekrement **neu geladen**, und es gibt keinen
+  Null-Check vor dem virtuellen Aufruf. Die Logik steht also im Smart-Pointer (`TRef::~TRef`), und
+  Slot 1 der vtable ist eine normale virtuelle Methode (`Destroy`), kein `delete`.
+- `FrameClock` bekommt den Zeitstempel als Konstruktor-Argument; das Original ruft `GetTimestamp()`
+  vor dem Nullen der Felder auf.
+
+Übrig sind in allen vier `m`-Funktionen dieselben zwei Arten von Abweichungen:
+
+1. **Blockanordnung:** Seltene Pfade (letzte Freigabe eines Refcounts, vorhandener String-Puffer,
+   Handheld-Modus, Ersetzen des GameSystem-Zeigers) liegen im Original als kalte Blöcke am Ende.
+   Mit `__builtin_expect` lässt sich das größtenteils nachbilden; weder LLVM 18 noch irgendein Flag
+   tut das.
+2. **Store-Paarung:** welche benachbarten Felder per `stp`/`str q` zusammengefasst werden.
+
+Hypothese: **Das Spiel wurde mit Profile-Guided Optimization (PGO) gebaut.** Das erklärt genau dieses
+Bild: Pfade, die im Trainingslauf (gedockt, ohne Speicherdruck) nie liefen, gelten als kalt. Ohne
+die Profildaten lässt sich die Anordnung nur über `__builtin_expect`/`[[unlikely]]` nachbilden. Bisher
+steht keine solche Annotation im Code; das ist eine Grundsatzentscheidung für das Projekt.
+
+## MainLoop::Run (0x710097FE58), Status `M`
+
+Funktional dekompiliert (`src/main/MainLoopRun.cpp`). `check.py --calls` zeigt: Alle 72 Aufrufe des
+Originals kommen gleich oft vor. Der einzige Zusatz ist `Free`, das das Original beim Löschen von
+`InputSystem` inline expandiert. Die Abweichungen in der Reihenfolge kommen von der Blockanordnung
+(siehe PGO-Hypothese).
+
+- `Run` greift auf `gNullResource` über einen GOT-Eintrag zu (0x7101822E08 → 0x7101825338), der
+  Konstruktor direkt mit `adrp`+`add`. lld wandelt GOT-Zugriffe nur dann in direkte Adressen um,
+  wenn `adrp` und `ldr` direkt aufeinanderfolgen. Das Spiel ist also wahrscheinlich doch mit normaler
+  Sichtbarkeit gebaut. Dass `include/prefix.h` (alles `hidden`) bisher passt, kann daran liegen, dass
+  der Original-Compiler `adrp`/`ldr`-Paare zusammenhält (Fusion) und lld sie dann umwandelt. Mit
+  clang 23 ohne `hidden` werden die Paare auseinandergezogen. Offen.
+
+## InitMemoryDebug (0x710097EDD0) und die String-Helfer
+
+Die frühere Annahme „InitSystems“ war falsch: Die Funktion liest die Speicher-Debug-Schalter
+(`-disableAllMemoryDebugOptions`, `-excludeMemoryDebugOptions <maske>`, …) und installiert danach den
+Allokator (`InstallAllocator`, 0x710097F1B0, matcht).
+
+- **Inlining:** Das Original ruft `String::Compare` (0x710097F0EC) und `~String` (0x710097F080) als
+  eigene Funktionen auf; in `RunMain` ist `~String` dagegen inline. clang 23 inlined beide überall.
+  `-mllvm -inline-threshold=50` trifft `InitMemoryDebug`, lagert dann aber `PollAppletMessages` in
+  `Run` aus, was das Original inline hat. Deshalb kein globales Flag; eher wieder ein PGO-Effekt
+  (einmalige Startup-Pfade gelten als kalt). `src/util/String.cpp` erzwingt die ausgelagerten Kopien,
+  damit sie geprüft werden können (`__decomp_keep_*`, von `check.py` ignoriert).
+- **`Free` ist in manchen Dateien inline:** Der ausgelagerte `~String` enthält die Heap-Suche
+  (`include/util/Heap.h`), der in `RunMain` inline expandierte ruft `Free` (0x7100002A38) auf.
+- **`strlen`:** clang ersetzt die Zählschleife in `Compare` durch `strlen`, das Original nicht.
+  `-fno-builtin` hilft dort (50 → 42 Abweichungen), verschlechtert aber `RunMain`. Offen.
+- **Hinweis auf die Compiler-Version:** Den Heap-Index `((p - base) >> 20) * 8` erzeugt das Original
+  als `lsr #17` + `and #0x7ffffffffff8`, genau wie LLVM 18. clang 23 macht daraus `lsr #20` mit
+  skaliertem Load. Mit LLVM 18 weicht aber `EnsureEarlyInit` ab. Der Original-Compiler liegt also
+  vermutlich zwischen LLVM 18 und 23. LLVM 19 (für Windows als `.tar.xz` verfügbar) wäre der
+  nächste Test.
+
+## Versionstest LLVM 19.1.7 (30.11.2026)
+
+Abweichende Instruktionen pro Funktion (alle anderen matchen mit jeder Version):
+
+| Funktion | LLVM 18.1.8 | LLVM 19.1.7 | LLVM 23.1.6 |
+|---|---|---|---|
+| `EnsureEarlyInit` | 9 | **0** | **0** |
+| `String::Compare` | 34 | **34** | 50 |
+| `~String` (out of line) | 26 | 26 | 26 |
+| `InitMemoryDebug` | 166 | 166 | 159 |
+| `MainLoop::Run` | 892 | 890 | 887 |
+| übrige `m`-Funktionen | gleich | gleich | gleich |
+| **matchend** | 21 | **22** | **22** |
+
+- In `~String` erzeugt LLVM 19 genau die Instruktionen des Originals (Heap-Index als `lsr`+`and`).
+  Der einzige Unterschied ist, wo der Null-Check liegt; clang 23 weicht zusätzlich beim Index ab.
+- In `String::Compare` lässt LLVM 19 die Zählschleife stehen wie das Original; clang 23 macht daraus
+  einen `strlen`-Aufruf.
+- Damit ist LLVM 19 bisher der beste Kandidat: so gut wie 23 bei allen matchenden Funktionen und näher
+  dran bei den Compiler-Details. Das Fenster ist jetzt **LLVM 19 bis 22**. Archive für 20.1.8,
+  21.1.8 und 22.1.0 gibt es (je etwa 0,9 GB).
+- Lokal liegt LLVM 19 in `toolchains/llvm-19.1.7`. Als Projekt-Compiler einstellen: den Pfad zu
+  `clang.exe` in `config/toolchain.txt` eintragen.
+
+## Ergebnis: LLVM 19 ist der Projekt-Compiler (30.11.2026, überholt seit 04.12.2026)
+
+Drei Compiler-Merkmale des Originals, getestet mit `tools/compare_compilers.py`:
+
+| Merkmal im Original | 18.1.8 | **19.1.7** | 20.1.8 | 21.1.8 | 22.1.0 | 23.1.6 |
+|---|---|---|---|---|---|---|
+| `EnsureEarlyInit` matcht | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Heap-Index in `~String` als `lsr #17` + `and` | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Zählschleife in `String::Compare` bleibt (kein `strlen`) | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
+
+Nur LLVM 19 erfüllt alle drei. Das passt zu NintendoSDK 19, dessen clang offenbar auf LLVM 19 beruht.
+Die Patch-Version (19.1.0 bis 19.1.7) und Nintendos eigene Änderungen sind unbekannt.
+
+- `tools/build.py` nimmt jetzt automatisch `toolchains/llvm-19.1.7` (geholt mit `tools/fetch_llvm.py`).
+- Die übrigen Abweichungen (kalte Blöcke, Inline-Entscheidungen, Store-Paarung) sind bei allen
+  Versionen gleich. Sie kommen also nicht von der LLVM-Version, sondern stützen die PGO-Hypothese.
+
+## InitWorkDir (0x710097D820, früher „InitPlatform“), Status `M`
+
+Liest `-nxWorkDir <pfad>` und übergibt das Verzeichnis an `AddStartupRef`. Erkenntnisse:
+
+- `String::Compare` wird im Original **nie** inline expandiert, weder hier noch in `InitMemoryDebug`.
+  `~String` dagegen ist hier und in `RunMain` inline, nur in `InitMemoryDebug` nicht. `Compare` ist
+  deshalb `[[gnu::noinline]]`. Bei `~String` hängt die Entscheidung am Aufrufer (PGO?).
+- `MakeString` (0x71002A9A60) liefert einen `String` per Wert, der auf den C-String zeigt (269
+  Aufrufer). `String::operator=` liegt bei 0x7100588AD0.
+- Das Original lädt `argv[i]` vor dem Aufruf von `MakeString`. Der Quellcode liest das Argument also
+  zuerst in eine lokale Variable.
+- Diese beiden Bibliotheksfunktionen haben `nop`s vor ihren Schleifen: Sie wurden **mit**
+  Schleifen-Ausrichtung gebaut, der Startup-Code ohne. Die Engine-Bibliothek hatte demnach andere
+  Flags (z. B. `-falign-loops` nicht gesetzt oder ein anderes `-mcpu`).
+- Rest: Schleifenrotation, kalte Freigabe-Pfade und das Hochziehen der Konstanten `-1`.
+
+## AddStartupRef / InitStartup: Gegenprobe zur PGO-Hypothese
+
+`AddStartupRef` (0x710097CD20) und `InitStartup` (0x710097CE10) sind inhaltlich fertig (`m`). Beim
+ersten Start laufen in beiden genau die Pfade, die das Original als „heiß“ anordnet: Zähler war 0,
+Kontextobjekt fehlt noch. Mit einem `__builtin_expect` an diesen beiden Stellen (Experiment, nicht im
+Code):
+
+- `AddStartupRef` matcht exakt.
+- In `InitStartup` bleibt nur die Reihenfolge, in der vier Argument-Register gesetzt werden.
+
+Ohne Hinweis legt clang 19 genau diese Pfade als selten an. Das ist der bisher deutlichste Beleg dafür,
+dass die Blockanordnung aus einem Laufzeitprofil stammt. `flags` ist übrigens 64 Bit breit (das
+Original kopiert `x1`, nicht `w1`).
+
+Nächster Schritt, wenn das Projekt die Anordnung nachbilden will: clang kann ein selbst geschriebenes
+Profil einlesen (`-fprofile-sample-use` mit Textformat). Damit ließen sich „heiße“ Pfade pro Funktion
+außerhalb des Quellcodes angeben, statt `__builtin_expect` in den Code zu schreiben.
+
+## Run-Callees, Runde 1: kleine Funktionen (30.11.2026)
+
+22 der 52 Funktionen, die `MainLoop::Run` aufruft, sind dekompiliert (`src/main/RunHelpers.cpp`,
+`include/util/UniquePtr.h`): 6 matchen, der Rest unterscheidet sich nur in der Blockanordnung (`m`).
+
+- **`TUniquePtr<T>`**: Die drei bisherigen „Owner“-Klassen sind dieselbe Vorlage (Destruktor,
+  `Reset(T*)`, `Clear()`, `= nullptr`, Move-Zuweisung). Im Original wird keine dieser Methoden inline
+  expandiert, deshalb `[[gnu::noinline]]`. `delete` geht über `HeapObject::operator delete` mit der
+  inline Heap-Suche (`HeapFree`).
+- **Inline `Free` nur, wo das Original es hat:** `include/util/InlineFree.h` macht `Free` inline
+  (nur `InitMemoryDebug` und `src/util/String.cpp`). Wird es über `MainLoop.h` überall sichtbar,
+  weicht `RunMain` ab, weil dort `~String` die ausgelagerte `Free` aufruft.
+- **Fehler in `Run` korrigiert:** 0x7100E440F0 ist `GameSystem::RequestQuit()` (Beenden-Flag,
+  Quit-Ereignis, Handler laufen lassen), nicht „StartWorkers“ ohne Argument. `App::mUnk10` ist
+  `mExitRequested`.
+- `SetResource` war `ResHandle::operator=`, und 0x7100063BB0 ist eine Methode
+  (`UnkB0Target::SetData`): Das Original lädt das Objekt vor dem temporären Argument.
+- **Sichtbarkeit pro Symbol:** `gNullResource` wird über die GOT adressiert (Adresse einmal laden, dann
+  `+8`), andere Globals direkt. `ENGINE_API` (`include/prefix.h`) setzt für einzelne Symbole wieder
+  Default-Sichtbarkeit. Damit sinkt `DrawDebugStats` von 27 auf 2 Abweichungen und der
+  `MainLoop`-Konstruktor von 60 auf 42. Ohne `hidden` für alles matchen nur 18 statt 28 Funktionen,
+  also stammt dieses Symbol aus einem anderen Teil (vermutlich die Engine-Bibliothek mit eigenem
+  Export-Makro).
+
+## PGO nachgebildet: `// cold` und `tools/pgo.py` (30.11.2026)
+
+Ein clang-Sample-Profil (`-fprofile-sample-use`, Zeilen relativ zum Funktionsanfang) erzeugt die
+Blockanordnung des Originals, ohne den Quellcode zu verändern. `tools/pgo.py` baut es aus Kommentaren:
+Jede Zeile einer markierten Funktion gilt als 1000-mal ausgeführt, `// cold`-Zeilen als nie.
+Funktionen ohne Marker stehen nicht im Profil und werden kompiliert wie vorher. `-gline-tables-only`
+(nötig für das Profil) ändert den Code nachweislich nicht: alle bisherigen Treffer bleiben.
+
+- `AddStartupRef`: matcht jetzt (`return;  // cold`).
+- `InitStartup`: nur noch die Reihenfolge von vier Argument-Registern weicht ab (`// hot`).
+- `UpdatePerformanceState`: 34 → 12 Abweichungen. Der Rest liegt in der inline expandierten Vorlage
+  `UpdateCached`; dafür bräuchte das Profil verschachtelte Inline-Einträge (siehe „Inline-Einträge im PGO-Profil“).
+
+## `-mno-implicit-float` (01.12.2026)
+
+LLVM 19 fasst benachbarte Integer-Stores in SIMD/FP-Register zusammen: Nullen werden zu
+`movi v0.2d, #0` + `stp q0, q0`, Konstanten zu einem `ldr d0` aus dem Literal-Pool + `str d0`. Das
+Original tut das nie, es nimmt `stp xzr, xzr` bzw. `mov x8, #imm` + `stp`. `-mno-implicit-float`
+(jetzt in `config/compile_flags.txt`) verbietet clang diese impliziten FP/SIMD-Register.
+
+- Ganzes Projekt mit und ohne Flag verglichen: keine Funktion, die vorher gematcht hat, weicht ab.
+- `PumpLoader` (0x710027AF4C) matcht damit; `ShutdownStepA`, `InitWorkDir`, `RunMain` und
+  `MainLoop::MainLoop` haben weniger Abweichungen. `MainLoop::Run` hat ein paar mehr (913 → 926),
+  dort verschiebt sich nur die Blockanordnung.
+- `-fno-slp-vectorize` behebt nur den Konstanten-Fall (`PumpLoader`), nicht die Null-Stores.
+
+## `ResHandle::Reset`: zuerst die Referenz freigeben (01.12.2026)
+
+`ReleaseAppResources` (0x7100E44BB4) setzt einen `ResHandle` in dieser Reihenfolge zurück: atomares
+Dekrement der alten Referenz (letzte Freigabe ruft `Destroy`), danach `{nullptr, &gNullResource}` mit
+einem einzigen `stp xzr, x8` und das AddRef auf `gNullResource`. Die frühere Fassung in
+`include/main/MainLoop.h` setzte `mData = nullptr` vor der Freigabe; weil der Store dann vor dem
+möglichen `Destroy`-Aufruf liegt, darf clang ihn nicht mit dem neuen `mObj` paaren.
+
+- `ResHandle::Reset` gibt jetzt zuerst frei, dann folgen `mData` und `mObj`.
+- `ReleaseAppResources` nutzt `Reset()`: 51 → 42 Abweichungen, weiter `m`. Übrig sind die
+  Blockanordnung (der `Destroy`-Pfad liegt nicht kalt am Ende, weil `// cold` im Header nicht greift)
+  und die Schleifenform.
+- Einziger anderer Nutzer ist `MainLoop::Run` (`mUnk50.Reset()`): 926 → 927, weiter `M`. Keine
+  vorher passende Funktion ändert sich.
+
+## `// cold` in Headern (01.12.2026)
+
+`tools/pgo.py` nimmt jetzt auch Marker in Inline-Funktionen aus Headern. Die Funktion bekommt einen
+eigenen Eintrag unter ihrem mangled Namen; den Namen und die Startzeile liefert das Frontend-IR
+(`-gline-tables-only -emit-llvm -disable-llvm-passes`) der Quelldateien, die den Header einbinden
+(Cache in `build/pgo_ir/`). clang wendet das Profil auf die Funktion an, bevor sie inlined wird, und
+die Sprunggewichte bleiben beim Inlinen erhalten.
+
+- Wirkt: In `CommandRing::Alloc` (include/input/RenderCommand.h) liegt der Umbruch-Pfad danach wie im
+  Original am Funktionsende, in allen Aufrufern.
+- Den Aufrufer nicht zusätzlich mit `// hot` markieren: Sein eigenes Profil hat keine Einträge für die
+  inlined Zeilen und überschreibt die Gewichte (getestet mit `NewCreateCommand`, wurde schlechter).
+- Noch anders als im Original: Die kalte Warteschleife wird bei uns rotiert (Bedingung dupliziert),
+  im Original nicht; und das Original sichert x0/x1 um die kalten Aufrufe auf den Stack, statt
+  callee-saved Register zu nehmen. Vermutlich galt Retros Profil pro inlined Instanz
+  (Instrumentierung), unsere Gewichte greifen dagegen schon vor der Vereinfachung des Callees. Der
+  nächste Schritt wären Inline-Einträge im Profil des Aufrufers (braucht `-fdebug-info-for-profiling`
+  für Linkage-Namen und Diskriminatoren).
+- Test mit `// cold` an den `Destroy()`-Aufrufen in `include/util/RefCounted.h` (nicht eingecheckt,
+  geteilter Header): `GameSystem::RequestQuit` matcht dann, `~MainLoop` fällt von 47 auf 16
+  Abweichungen; `InputSystem::InputSystem` steigt von 45 auf 68, `MainLoop::Run` von 913 auf 926.
+- Mit `-mno-implicit-float` (master) fallen in meinem Branch drei Behelfe weg: `RenderCommand` hat
+  wieder zwei 32-Bit-Felder statt eines `u64`, `DebugStats` setzt die -1-Werte direkt statt aus einer
+  `alignas(8)`-Konstante, und `Notify` kopiert die Farbe wie das Original mit `ldp x8, x9`. Übrig
+  sind in allen Command-Funktionen nur noch Blockanordnung und Registerwahl (kalte `Destroy`-Pfade).
+
+## Automatische Inline-Einträge pro Aufrufer (01.12.2026, verworfen)
+
+Auf dem Branch `decomp-input` gab jeder Aufrufer einer markierten Header-Funktion automatisch
+Inline-Einträge, und `Destroy()` in `RefCounted.h` war überall `// cold` (12.776 → 12.780 auf
+188d99e). Beim Zusammenführen hat das Projekt stattdessen die expliziten `// inline`-Marker
+(nächster Abschnitt) behalten: Kalt ist eine Freigabe nur an den Aufrufstellen, an denen sie es im
+Original ist (`~GameSystem`). Die vier dort gewonnenen Funktionen sind mit `// inline ~TRef`
+nachgezogen (`DrawDebugStats`, `DebugStats::DebugStats`, `GameSystem::RequestQuit`,
+`~InputSystem`; 12.779 → 12.783).
+
+Dabei aufgefallen: Profileinträge für Konstruktoren und Destruktoren griffen nie. In der CSV stehen
+die C1/D1-Namen, clang erzeugt den Rumpf aber als C2/D2 (C1/D1 sind nur Aliase). `pgo.py` schreibt
+die Einträge jetzt unter C2/D2 (`body_name`).
+
+## Inline-Einträge im PGO-Profil (01.12.2026)
+
+Das Original entscheidet heiß/kalt **pro inline expandierter Kopie**: In `~GameSystem` liegen die
+Freigaben von drei der sieben Handles als kalte Blöcke am Ende, die anderen vier nicht. Ein Eintrag
+pro Funktion reicht dafür nicht. `tools/pgo.py` schreibt jetzt verschachtelte Inline-Einträge:
+
+    IFrameHandler* h = THandle<IFrameHandler>(node->Handle()).mData;  // inline ~THandle
+    }  // inline ~THandle<FrameNumberData> ~THandle<StepDoneData>
+
+- Für die Aufrufe in dieser Zeile entsteht ein eigener Eintrag. Die Zeilen der aufgerufenen Funktion
+  gelten als ausgeführt, ihre `// cold`-Zeilen (auch in Headern) als nie ausgeführt. Eigene
+  `// inline`-Marker der aufgerufenen Funktion werden verschachtelt (z. B. `ShutdownGameSystem` →
+  `~GameSystem` → `~THandle<…>`). `// inline hot X` ignoriert die `// cold`-Zeilen von X.
+- Ohne Eintrag gilt für die inlined Kopie, was der Callee selbst hat: sein Header-Eintrag (`// cold`,
+  siehe vorheriger Abschnitt) oder clangs statische Heuristik.
+- Die Aufrufe findet `pgo.py` im Frontend-IR der Datei (derselbe Cache `build/pgo_ir/` wie für die
+  Header-Einträge).
+- `tools/build.py` setzt `-fdebug-info-for-profiling`: Sonst stehen in den Debug-Infos nur Kurznamen wie
+  `~THandle`, das Profil braucht den mangled Namen. Das Flag ändert an keinem Ergebnis etwas.
+- Diskriminatoren: clang hängt sie vor dem Lesen des Profils an (ein Aufruf liegt z. B. bei `7.4` statt
+  `7`), im Frontend-IR fehlen sie. `pgo.py` schreibt den Aufrufkopf eines Inline-Eintrags deshalb für
+  `7`, `7.1` … `7.7`. Der erste Ansatz `-mllvm -no-discriminators` funktionierte auch, verschlechterte
+  nach dem Merge mit master aber Funktionen, deren Marker mit Diskriminatoren abgestimmt sind
+  (`UpdateAudio` matchte nicht mehr, `NewCreateCommand`, `InputSystem::Post`, `UnkB0Target::SetData`).
+- Ergebnis: `DispatchFrame` 126 → 103, `InitGameSystem` 114 → 108; `ShutdownGameSystem` hat jetzt die
+  Blockstruktur des Originals (98 → 101, weil die kalten Blöcke am Ende in anderer Reihenfolge liegen).
+- **`// inline-cold`**: kalt nur in Inline-Einträgen. Damit ist `include/util/RefCounted.h` markiert
+  (alle `Destroy()`-Aufrufe in `Release`, `~TRef`, `ReleaseRef`, `Reset`), ebenso `~THandle` und
+  `EventQueue::PopFront` in `include/main/GameSystem.h`. Ein globales `// cold` dort hätte jeden
+  Aufrufer verändert (gemessen auf dem input-Branch: `InputSystem::InputSystem` 45 → 68,
+  `MainLoop::Run` 913 → 926). `// cold` in einem Header gilt weiterhin global und zusätzlich in
+  Inline-Einträgen.
+- Implizite Funktionen (`~Event`, `~ResHandle`) haben keinen Quelltext: `// inline ~TRef` folgt ihnen
+  automatisch bis zum `~TRef` darin.
+- `Update` 360 → 325. `Process` 302 → 308: die Blockstruktur stimmt jetzt (auch das Entfernen am
+  Kopf der Queue), die Zahl dominieren aber die Event-Kopie per `memcpy` (q-Register statt zwei
+  x-Registern; das Original kopiert Feld für Feld, `Event.h`) und der größere Stack-Rahmen.
+
+### Markerregeln aus `FireConnection` (0x71000E9EE0, 04.12.2026)
+
+964 Bytes mit fünf inline expandierten Hilfsfunktionen, matcht. Was dafür nötig war:
+
+- **Jede Zeile einer Inline-Kopie zählt**, auch `do {`, schließende Klammern und die letzte `}` (dort liegt der
+  Rückgabewert). Eine vergessene Zeile hat 1000 und zieht den ganzen Zweig in den heißen Pfad (160 → 213 von 241
+  Befehlen, als die letzten drei markiert waren).
+- **Zweiter Vergleich ausgelagert** (`b.eq später`, danach der andere Zweig): `if (a0 == b0) {  // warm 20`,
+  darin `if (a1 == b1) {  // cold`, dahinter die Fortsetzung `// warm 20`. `a0 == b0 && a1 == b1` auf einer Zeile
+  bleibt am Stück.
+- **`// inline warm <n> X`** gibt den `// inline-cold`-Zeilen von X die Zahl n: selten, aber vor den kalten
+  Blöcken (hier die Freigabe am Ende, n = 30).
+- **`mov w23, #-1` vor der Schleife, `mov w8, w23` darin**: Die Konstante kommt aus `Opaque(kNone)` am
+  Schleifenanfang. Für Vergleiche muss daneben die echte Konstante bleiben, sonst fallen die Sprünge nicht weg.
+- **`mov x22, x10` nach einer Schleife `while (p != e)`**: GVN ersetzt gleiche Zeiger nicht immer. `p = e;` nach
+  der Schleife ausschreiben.
+- **`orr x10, x8, x9`** (statt `x9, x8`) beim Test auf einen leeren 128-Bit-Schlüssel: `memcmp(key, kZero, 16) == 0`.
+
+## Render-Befehle (src/render/, 01.12.2026)
+
+Die Frame-Funktionen aus `MainLoop::Run` schicken Befehle an den Render-Thread
+(`include/render/RenderQueue.h`): Ringpuffer `gRenderRing` + FIFO `gRenderThread->mFifo`. 4 Hilfsfunktionen
+matchen, die 11 Sender sind `m`. Der input-Zweig hat dieselbe Queue unabhängig nachgebaut
+(`include/input/RenderCommand.h`: `gCommandRing`, `gCommandQueue`); die beiden Header sollten zusammengeführt
+werden.
+
+- **Inline-Hilfsfunktionen im Profil:** Markierte Inline-Funktionen in Headern findet `tools/pgo.py` selbst
+  (`RenderRing::Reserve`, `CommandFifo::Push`). Für Hilfsfunktionen ohne Adresse in einer `.cpp`-Datei
+  (lokale Klassen, `static inline`) nennt `// profile: <mangled name>` vor der Definition den Profileintrag.
+- **Übrige Abweichung = Registerwahl:** Das Original sichert keine x19–x22, sondern spillt nur in den kalten
+  Blöcken. AArch64 nimmt ein Callee-saved-Register, solange kalte Blöcke häufiger als
+  `CSRFirstUseCost` (5) / 2^14 ≈ 3·10⁻⁴ sind; mit `HOT = 1000` sind sie 1/1001. `HOT = 100000` kommt näher,
+  aber nicht ganz hin; `HOT` bleibt vorerst 1000.
+- **Typ-ID als Bitfeld:** Zwei 32-Bit-Konstanten nebeneinander speichert clang ohne `-mno-implicit-float` als
+  v2i32 (`ldr d0`), das Original mit `mov x8, #imm`. `u64 mType : 32; s64 mUnk0C : 32;` umgeht das; mit dem
+  Flag (siehe oben) wäre es nicht mehr nötig.
+- **vtable über die GOT:** `add x8, #lo; add x8, #0x10` (Offset nicht gefaltet) heißt, dass die vtable
+  Default-Sichtbarkeit hat (`class ENGINE_API RenderCommand`).
+- **`[[clang::noescape]]`:** Das Original behandelt Zeiger-Parameter mancher Aufrufe als `nocapture`
+  (vermutlich LTO): danach noch Tail-Calls, lokale Objekte bleiben in Registern. Das Attribut an der
+  Deklaration bildet das nach (`SendTargetFlags`, `BeginFrame`).
+- **Tail-Call nach einem Iterator mit Zeiger auf die Abfrage:** Speichert der Code die Adresse eines lokalen
+  Objekts in den Speicher (`it.mQuery = &q`), markiert TailCallElim spätere Aufrufe nie als `tail`. Das
+  Original springt trotzdem (Inlining nach dem Markieren, vermutlich LTO). `TAILCALL` an der Deklaration
+  des Ziels (include/prefix.h, build.py über IR) bildet das nach (FirstLinked130DF60). Für einen
+  einzelnen (auch virtuellen) Aufruf steht `TAIL_NEXT();` direkt davor (ActivateLinkedC4F304).
+
+## Audio (src/audio/, 01.12.2026)
+
+Die Audio-Funktionen aus `ShutdownStepB` und `UpdateUnk50DF8` sind dekompiliert: `Unk50DF8` heißt jetzt
+`AudioEngine` (nn::audio-Renderer mit Voice-Pool, Sub-Mixes und Sounds), `Unk33078` heißt
+`AudioPlayerList`, das Objekt bei 0x7101833070 ist die `VoiceList`. 3 Funktionen matchen
+(`OnFadedOut`, `Fade::ClearGroups`, `AudioEngine::StopVoiceSlot`), 11 sind `m`, 6 große `M`.
+
+- **`-fdenormal-fp-math=preserve-sign`** (neu in `config/compile_flags.txt`): Das Original rechnet
+  `Min(1.0f, x)` als `fsub` + `fcmp #0` + `fcsel`. LLVM 19 faltet `1 - x >= 0` bei IEEE-Denormals in
+  InstCombine zu `x <= 1` und erzeugt `fminnm`; LLVM 18 tut das nicht. Mit Flush-to-Zero
+  (`preserve-sign`, `positive-zero` oder `dynamic`) ist die Faltung nicht erlaubt, und der Code sieht aus
+  wie im Original. Ganzes Projekt mit und ohne Flag verglichen: keine andere Funktion ändert sich.
+  Das passt dazu, dass Spiele-SDKs mit Flush-to-Zero bauen.
+- **Inlining pro Aufrufstelle:** Die Voice-Slot-Zustandsmaschine steckt in `UpdateVoiceSlots`
+  (0x7100DC9BFC) und inline in `UpdateVoices` (0x71007932A8). Im ersten sind `StopVoiceSlot` und
+  `Sound::Stop` inline, im zweiten Aufrufe (bis auf eine Stelle). `include/audio/VoiceSlots.h` bildet
+  das mit `template <bool kInline>` und `[[clang::noinline]]` / `[[clang::always_inline]]` an den
+  Aufrufen nach; damit stimmen die Aufrufzahlen (22 und 20). Out-of-line-Kopien von Inline-Funktionen
+  erzwingen `__decomp_keep_*`-Helfer.
+- **`[[clang::noinline]]` gilt für alle Aufrufe der Anweisung**, auch für `operator->`: Dann entsteht
+  eine eigene Kopie von `TSharedPtr::operator->`. Bei solchen Aufrufen `.mPtr` statt `->` nehmen.
+- **`~TSharedPtr`**: Die Freigabe (`Destroy`) ist jetzt `// cold` (`include/util/SharedPtr.h`, wohin
+  `TSharedPtr` aus `res/Fence.h` umgezogen ist). Keine andere Funktion ändert sich, `PumpLoader` matcht
+  weiter; in `TSharedArray::erase` liegen die Freigaben danach wie im Original am Ende.
+- **Schleifen-Ausrichtung:** Mehrere Audio-Funktionen haben `nop`s vor Schleifen (Engine-Bibliothek,
+  siehe `InitWorkDir`). Mit `-falign-loops=16` für die Datei sinkt `AudioUnkDDA5B0` von 34 auf 28
+  Abweichungen, der Rest ist Registerwahl; per-Datei-Flags gibt es in `tools/build.py` noch nicht.
+- Konstanten wie `1e-5` lädt das Original aus `.rodata` (0x71013BEEAC) statt `mov`+`movk`: als
+  `extern const f32` deklariert, wie `kTimerBudgetScale`.
+- `tools/pgo.py`: Nach `git mv` einer Quelldatei war der IR-Cache in `build/pgo_ir/` veraltet (die
+  `.d`-Datei listet die alten Header); `build/pgo_ir/<ordner>` löschen hilft.
+
+### Audio, Runde 2 (01.12.2026)
+
+Weitere 60 Funktionen (Callees der ersten Runde): Memory-Pool-Queues (`AttachPools`/`DetachPools`),
+`CloseRenderer` mit `AudioGroupSet`, `BiquadFilter`, `AudioDevice`, die Delete-Funktionen der
+Audio-Globals aus `ShutdownStepB`, `~AudioEngine`, `~VoiceList`, `AudioSlot::Stop/StopNow` u. a.
+
+- **`~AudioEngine` aus Member-Destruktoren:** Der Destruktor des Originals ist nichts als die
+  Member-Destruktoren in umgekehrter Reihenfolge. Mit Wrappern (`EngineMutex`, `EngineRwLock`,
+  `EngineSystemEvent`, `TFreePtr`, `TArray`, `HeapBuffer`) sind es nur noch 6 Abweichungen. Puffer, die
+  im Trainingslauf nie belegt waren, geben ihre Freigabe in kalten Blöcken frei (`OptionalHeapBuffer`).
+- **Rematerialisierung:** Das Original hält billige Werte (`this+0x298`, `fmov s8, #1.0`) über Aufrufe
+  in Callee-saved-Registern, clang 19 (auch 18 und 20) berechnet sie neu. Kein Flag ändert das
+  (`-regalloc-csr-first-time-cost`, `-mcpu`, `custom-cheap-as-move` getestet, projektweit ohne Wirkung).
+  Viele `m` in src/audio kommen nur daher.
+- **`Sound::Update` (0x7100DCD014)** teilt mit `frecpe`/`frecps` (vektorisierte Reziprokschätzung mit
+  zwei Newton-Schritten). clang erzeugt das nur mit Fast-Math-artigen Flags; die Funktion bleibt offen.
+- **Destruktoren mit `[[gnu::noinline]]`** werden als D2 aufgerufen; die CSV braucht dann den D2-Namen
+  (`sync_names.py --force` schreibt D1 zurück, danach korrigieren).
+- **Benannte Ziele von src/auto-Thunks:** Bekommt eine Funktion einen echten Namen, die ein Thunk in
+  src/auto aufruft (`~TSharedArray<AudioGroup>`, 0x7100699778), verwirft `gen_trivial.py` den Thunk.
+  Solche Adressen bleiben unbenannt.
+
+### Haupt-Audio-Update (0x7100236D78, `UpdateAudioSystem`), Status `M`
+
+4 416 Byte, `src/audio/AudioUpdate.cpp`: Callback-Liste (Zeiger auf Member-Funktionen), doppelt
+gepufferte Kommandos, vier Fader, der Listener-Durchlauf über die Audio-Slots (Emitter-Map mit
+sortierten Schlüsseln, Verdeckung, Abschwächung, Panning als 4-Float-Struktur in s0–s3), Fade auf den
+Ausgabemodus, dann Voices, Player, Sounds, Slots und Voice-Slots der Engine. Alle 27 Aufrufe sind da,
+25 in der Reihenfolge des Originals.
+
+- clang 19 schält ohne Hinweis die erste Iteration zweier Schleifen ab (Kommandos, Slots); das
+  Original nicht. `#pragma nounroll` verhindert das (Unroll-Metadaten schalten auch das Peeling ab).
+- Der Abstand Slot–Emitter wird im Original wie in `Sound::Update` mit Schätzbefehlen berechnet
+  (`frsqrte`/`frsqrts`, Fast-Math); hier `sqrtf`. Der Rest der Abweichung (0x1360 statt 0x1140 Byte)
+  ist Blockanordnung und Duplizierung.
+## GameFlow, EventDispatcher, Timer (src/game/, 01.12.2026)
+
+`GameFlow` (Konstruktor, Destruktor, `Update`, Nachrichten-Array), die Handler-Listen des `EventDispatcher`
+(`Add`, `Remove`, `Find`, `Clear`), der Speicher der `EventQueue` (`Grow`, Destruktor), `UpdateTimers`,
+`PumpJobs` und `FocusQuery::Run`. 8 Funktionen matchen, 3 sind `m`, 15 `M`.
+
+- **Kalte Funktionen:** Das Profil kennt nur kalte *Zeilen*. Funktionen, die im Trainingslauf nie liefen,
+  behandelt LLVM als Ganzes kalt (Größenoptimierung: keine Schleifen-Ausrichtung, andere
+  Registerwahl). Ein Profileintrag mit 0 Kopf-Samples macht eine Funktion nicht kalt (getestet).
+  `[[gnu::cold]]` an der Definition bildet es nach: `~GameFlowMessages` und `~GameFlow` matchen erst damit.
+  Nur dort gesetzt, wo es nachweislich hilft (bei `MoveEvents`/`DestroyEvents` schadet es).
+- **Schleifen-Ausrichtung pro Datei:** `tools/build.py` liest `// build-flags: <flags>` in den ersten 10
+  Zeilen einer Quelldatei. `GameFlow.cpp` und `Timers.cpp` laufen mit `-falign-loops=16` (das Original hat
+  dort `nop`s vor heißen Schleifen); `UpdateTimers` 70 → 3. In `EventDispatcher.cpp` schadet es.
+- **C2/D2 in der CSV:** Wird ein Konstruktor/Destruktor nur über den C2/D2-Rumpf aufgerufen (Basis- oder
+  Member-Objekt), steht in der CSV der C2/D2-Name (`~EventQueue`, `~GameFlowMessages`, `Delegate`), sonst
+  vergleicht `check.py` den Aufruf als falsches Ziel.
+- **`GameFlow::Update` (M):** Das Original enthält den Rumpf „Nachricht neu füllen" zweimal (Status 5 bzw.
+  kein Eingang gegen den Rest); clang führt die zwei gleichen Zweige zusammen (0x828 statt 0xF20 Bytes).
+  `EventQueue::PushBack` ist hier inline, im Pfad ohne Zustand nicht; `InputState` wird beim Füllen per
+  Schleife (nicht `memcpy`) zugewiesen. Vermutlich LTO-/PGO-Entscheidungen.
+
+## Profil-Zusammenfassung: „large working set" (01.12.2026)
+
+`FinishAppResources` matchte nach dem Merge zweier Zweige nicht mehr, obwohl sein Profileintrag gleich
+blieb. Ursache: LLVM schaltet die Profil-Zusammenfassung in den Modus „large working set", sobald mehr
+als 12 500 Zählwerte heiß sind (`ProfileSummaryInfo::hasLargeWorkingSetSize`). Damit greifen
+profilgesteuerte Größenoptimierungen, und die Blockanordnung ändert sich auch in Funktionen, deren
+Einträge gleich bleiben. Bei unseren flachen 0/1000-Profilen hängt diese Zahl nur davon ab, wie viele
+Funktionen markiert sind (master ≈ 6 900, mit dem gameflow-Zweig ≈ 13 100, zusätzlich mit AppRes ≈ 21 900).
+`tools/build.py` setzt deshalb `-profile-summary-large-working-set-size-threshold` und
+`-profile-summary-huge-working-set-size-threshold` auf 4 000 000 000: Neue Profileinträge ändern so nichts
+mehr an anderen Funktionen.
+
+Dasselbe gilt für die Schwellen für heiß und kalt (23.12.2026): LLVM leitet sie aus allen Zählwerten des
+Profils zusammen ab. Rund 500 neue Marker verschoben die Kalt-Schwelle von 2 auf 1, und sieben passende
+Funktionen passten nicht mehr, fünf davon in unveränderten Dateien. `build.profile_flags()` gibt sie deshalb
+fest vor (`-profile-summary-hot-count=1000`, `-profile-summary-cold-count=2`). Nach vielen Marker-Änderungen
+trotzdem alle O-Funktionen vergleichen, nicht nur die der geänderten Dateien.
+
+## Ressourcen- und Shutdown-Funktionen (src/res/, src/shutdown/, 01.12.2026)
+
+31 Funktionen aus `ReleaseAppResources`/`FinishAppResources`, `BindAppResources` und `ShutdownStepC`:
+13 matchen, 16 `m`, 2 `M` (`TaskGroup::Wait`, `ResourceRegistry::AddFactory`). Neue Typen:
+`SharedHandle`/`SharedControl`/`SpinLock` (`include/util/SharedHandle.h`, früher `LockToken` und
+`AppResUnk08`), `HeapSet` und `HeapFreeQueues` (früher `AppResUnk70`/`AppResUnk68`), `TaskGroup`
+(früher `AppResUnk78`), `ResourceRegistry` (`include/res/ResourceRegistry.h`), die Zustandstabelle
+`AppStateTable` (`LeaveStateA/B`, früher `ShutdownUnkE7F8D0/E7FA00`).
+
+- **Flags pro Datei:** `tools/build.py` liest `// build-flags: ...` aus den ersten 10 Zeilen einer
+  Quelldatei. `~SharedHandle` (0x710001A5B0) hat im Original 16-Byte-ausgerichtete Schleifen
+  (`-falign-loops=16`), der Konstruktor nicht.
+- **`nop; adr`:** lld entspannt ein *benachbartes* GOT-Paar `adrp`+`ldr` zu `nop`+`adr`
+  (`RegisterModels`: `CreateTerr`/`CreateTecm`). `tools/check.py` akzeptiert das jetzt wie den
+  bekannten Fall `adrp`+`add`.
+- **GlobalMerge:** Funktionslokale `static`-Objekte mit Guard (`GetShntType` usw.) legt clang zu
+  `.L_MergedGlobals` zusammen; das Original adressiert Objekt und Guard einzeln. `[[gnu::used]]` am
+  Objekt verhindert das Zusammenlegen.
+- **IPSCCP:** Kleine Helfer im selben TU wie ihre Aufrufer (konstante Rückgabe, unbenutzte Argumente)
+  werden von clang spezialisiert (`.specialized`-Klone, Rückgabewert in den Aufrufer propagiert). Die
+  Helfer stehen deshalb in einer eigenen Datei (`src/res/ResourceTypeHelpers.cpp`).
+- **Offene Muster:** In allen `AddFactory`-Aufrufern materialisiert das Original die FourCC vor dem
+  Aufbau der `FactoryFunc` und hält gleiche Konstanten in Callee-saved-Registern (`'TECM'` und
+  `'TERR' = 'TECM' + 0xF05`), wie es ConstantHoisting für Instruktions-Operanden tut, nicht für
+  Aufrufargumente. Der Spinlock-Backoff hat im Original abgestufte Häufigkeiten (Spin heiß,
+  `yield`/`YieldThread` mittel, Schlafen kalt), die das 0/1000-Profil nicht ausdrücken kann.
+
+### Zweite Runde Ressourcen/Shutdown (01.12.2026)
+
+55 weitere Callees (Node-Listen von `ShutdownStepB`, Tabellen von `ShutdownUnk9D8230`,
+`NamedEntryArray`, `FreeChannel`/`HeapFreeQueues`, `SharedHandle::Release`, `Fence`, `TaskGroup`-Helfer,
+`LoadAppResources`, `BlockTracker`). Gelernt:
+
+- **`// hot` verhindert Shrink-Wrapping.** Mit einem Profil, in dem alle Zeilen gleich oft laufen, legt
+  clang den Prolog an den Funktionsanfang wie das Original (`NamedEntryArray::operator=` matcht erst damit).
+- **Kalter Code wird auf Größe optimiert:** In kalten Blöcken ruft clang `memcpy` auf, statt es zu
+  expandieren (`TaskGroup::RemoveTask`). Kalte Aufrufstellen werden aber auch kaum noch inlined
+  (`HeapFree`, implizite Zuweisungsoperatoren); das Original inlined dort trotzdem. Notbehelf:
+  `[[gnu::always_inline]]` an den betroffenen Inline-Funktionen.
+- **D1 oder D2:** Steht der Destruktor eines Members/einer Basis im selben TU, ruft clang den
+  Basis-Destruktor `D2` auf, sonst `D1`. Das Original ruft `D1` (für Basisklassen `D2`). Destruktoren, die
+  der Aufrufer als `D1` braucht, stehen deshalb in eigenen Dateien.
+- **Spezialisierte Kopien:** Das Original enthält viele Kopien kleiner Funktionen, in die die Adresse eines
+  Globals eingesetzt ist (`gNodesA = move(x)` → `StealIntoNodesA`, `SetTableAArray1`, `ClearNodesC`). Sie
+  sind als freie Funktionen auf dem Global nachgebaut.
+- **Auto-Thunks:** Eine Adresse, die ein `src/auto`-Thunk per `Fn_`-Namen anspringt, darf keinen Namen
+  bekommen (0x710014D814, 0x7100019F00, 0x710027B020), sonst matcht der Thunk nicht mehr.
+
+### AudioSlot-Update (01.12.2026)
+
+`UpdateSlotChannels`, `UpdateSlotSounds`, `GetSoundLevel`, `UpdateSlotSoundsFixed`, `UpdateSlotPan`,
+`AudioSlot::Reset`/`ResetState`, `UpdateAudioSlots` und kleinere Callees (`src/audio/AudioSlot*.cpp`).
+Alle Aufrufe der großen Funktionen sind da; übrig sind Blockanordnung, Spills und Registerwahl.
+
+- **`frsqrte`/`frsqrts` sind NEON-Intrinsics, kein Fast-Math:** Das Original setzt `x` in Lane 0 eines
+  `{x, 1.0}`-Vektors, nimmt `vmax_f32` mit der Konstante `{1e-35, 0}` (0x71013BF2E0), dann
+  `vrsqrte_f32` und zwei `vrsqrts_f32`-Schritte. `include/util/FastMath.h` (`FastRsqrt`, `FastSqrt`)
+  erzeugt genau diese Befehle (`Vec3Length`, 0x7100482E10, bis auf die Registerwahl). Das gilt
+  vermutlich auch für `Sound::Update` und den Emitter-Abstand in `UpdateAudioSystem`.
+- **10-Byte-Kopie einer 12-Byte-Struktur:** `ldr x` + `ldrh` beim Kopieren von `{f32, f32, u8, u8}`
+  entsteht, wenn die Struktur kein POD ist (hier ein leerer Konstruktor): clang kopiert dann bei der
+  Zuweisung nur die Datengröße ohne Tail-Padding.
+- **PGO-Marker und `&&`:** Der bedingte Sprung von `if (a && b)` gehört zur Zeile von `a`. Soll nur
+  der Teil ab `b` kalt sein, muss er in ein eigenes (verschachteltes) `if` auf einer eigenen Zeile.
+- **Inline in einem Aufrufer, ausgelagert im anderen:** `GetSoundLevel` ist die ausgelagerte Kopie der
+  Form-Logik (Box, Kugel, Kapsel mit Fades), `UpdateSlotSounds` hat sie inline; die Länge bei der
+  Kugel ruft im ersten `Vec3Length` auf, im zweiten ist sie inline (`template <bool kInline>` in
+  `include/audio/SoundShape.h`).
+- Ein `switch` über den Formtyp wird im Original mit Sprungtabelle plus vorgezogenem häufigstem Fall
+  (Box) übersetzt (Switch-Peeling durch PGO); clang 19 ohne echtes Profil erzeugt Vergleichsketten.
+
+### Audio, Runde 3: Engine-Funktionen (01.12.2026)
+
+`Sound::Play`/`Update`, `AudioCommand::Execute`, die Sound-States (`AudioUnk50DF0::Update`, Destruktor),
+`CompactAudioEmitters`, `UpdateAudioStreams`, `UpdateAudioChannels`, `GetOutputMode`, `AudioList`,
+`AudioThread::Join`, die Arrays der Fade-/Bank-/Gruppen-Tabellen und Callees (27 Funktionen, 6 matchen).
+
+- **PGO-Marker in Template-Definitionen:** `tools/pgo.py` zählt die Zeilen ab der Zeile nach dem
+  Adresskommentar. Steht `template <...>` auf einer eigenen Zeile, sind alle Marker um eine Zeile
+  verschoben (nur `// hot` wirkt dann richtig). `template <typename T> void X<T>::f() {` auf eine Zeile
+  schreiben; damit matcht `TSharedArray<Voice>::Reserve` sofort.
+- **`frecpe`/`frecps` in `Sound::Update`:** Das ist keine Fast-Math-Division, sondern eine
+  NEON-Reziprokschätzung wie `FastRsqrt` (audioslots-Zweig): `vset_lane_f32(x, vdup_n_f32(1.0f), 0)`,
+  `vrecpe_f32` und zwei Newton-Schritte mit `vrecps_f32`. Damit ist die Sequenz instruktionsgleich.
+- **`AudioCommand`-Switch:** Das Original adressiert `gAudioSlotCount` und `gAudioSlots` als ein Objekt
+  (`ldr w11, [x19, #8]!` ab 0x7101833118); eine lokale `AudioSlotTable {count; slots[128]}` mit
+  `__asm__("gAudioSlotCount")` bildet das nach.
+- **Leere Komparatoren:** Wird ein leerer Funktor per Wert übergeben, lädt das Original trotzdem ein
+  Byte vom Stack und reicht es weiter (`MergeEmitters`); ein `u8`-Feld im Komparator bildet das nach.
+- **Zwei gleiche Konstanten:** `SetVoiceMix` kopiert die „nicht gesetzt“-Lautstärken aus zwei
+  verschiedenen, inhaltsgleichen `.rodata`-Objekten (0x71013CE020/38). clang 19 führt sie zusammen und
+  legt die beiden Pfade per Tail-Merging zusammen; offen.
+
+### Sound-Shapes und Slot-Events (01.12.2026)
+
+`src/audio/SoundShapes.cpp`, `SoundShapeLocal.cpp`, `SlotEvents.cpp`: Punkt-Tests und Abstände der
+Formen (`ShapeContains`, `ShapeContainsAny`, `ShapeDistance`, `GetListenerLevel`, `OtherShapeContains`),
+der Ringpuffer der Slot-Events (`InsertEvent`) und die Pending-Events.
+
+- **Sprungtabellen ab 4 Fällen:** LLVM 19 baut auf AArch64 erst ab 13 Fällen eine Sprungtabelle
+  (`-aarch64-min-jump-table-entries`, Vorgabe 13). Das Original hat sie schon für die 5 Formtypen. Mit
+  `-mllvm -aarch64-min-jump-table-entries=4` (jetzt in `config/compile_flags.txt`) entstehen sie wie im
+  Original. Ganzes Projekt verglichen: keine passende Funktion ändert sich, `EventDispatcher::Process`
+  280 → 248, `UpdateSlotSounds`, `GetSoundLevel`, `EvaluateCurve` werden besser; `UpdateVoices` und
+  `UpdateVoiceSlots` haben jetzt wie das Original eine Sprungtabelle (+5 bzw. +1 Abweichung).
+- **`ShapeContainsAny(shape, p, margin)`:** Das erste Argument ist ein Abstand in `s0`, kein `int`
+  (Aufrufer übergeben `0.0f`). **`ShapeDistance`** liefert drei Werte in `s0`–`s2` (Fade pro Achse), die
+  der Aufrufer direkt als `CurveInput` an `EvaluateCurve` gibt.
+- **Vektor-Operatoren als eigene Ausdrücke:** In `CapsuleContains` werden `start + dir * t` nicht zu
+  `fmadd` verschmolzen: Multiplikation und Addition stehen in getrennten Funktionen (`Scale`, `Add`),
+  `-ffp-contract=on` fasst nur innerhalb eines Ausdrucks zusammen. Ein vorab negierter Vektor
+  (`ba = -ab`) erzeugt die einzelnen `fneg` in `OtherShapeContains`.
+- **Opake Callees:** `ShapeDistance` lädt die Fade-Breite nach dem Aufruf von `ToLocal` neu. Steht
+  `ToLocal` in derselben Datei, weiß clang, dass sie keinen Speicher schreibt, und hält den Wert in
+  einem Register; deshalb liegt sie in `SoundShapeLocal.cpp`.
+- Offen: Das Original verzweigt bei `return a <= b` am Ende von `BoxContains`/`CapsuleContains` mit
+  getrennten `mov w0, #1` / `mov w0, wzr`-Blöcken statt `cset` (auch mit `// cold` an den
+  `return false` nicht nachgebildet), und es spart bei `ShapeContainsAny` das Shrink-Wrapping aus.
+- **`memcpy`-Aufrufe:** Das Original ruft `memcpy` auch für kleine feste Größen auf (60 Byte in
+  `RefreshSoundState`, 48 in `StartAudioStream`, 96 in `UpdateTimedFades`); clang 19 expandiert sie
+  inline. `// build-flags: -fno-builtin-memcpy` in diesen Dateien erzeugt den Aufruf. Ob das Original
+  generell so gebaut ist, ist offen (die String-Helfer deuten in dieselbe Richtung).
+- **Wenig gelaufene Funktionen:** Viele kleine Container-Funktionen (`Reserve`, Kopierschleifen) haben
+  im Original die Schleife außerhalb des Hauptpfads und kalte Null-Prüfungen am Ende; mit `// warm` /
+  `// cold` gelingt das nur teilweise (`ReservePendingHeap`, `ReserveEventQueue` passen, `SlotParams::Reserve`
+  und `ReserveListenerRefs` nicht).
+### Slot-Voices (01.12.2026)
+
+Callees von `UpdateSlotChannels` in `src/audio/SlotVoice*.cpp`: Voice- und Timer-Speicher, Kurven,
+`SlotVoiceData`-Konstruktor und `Stop`, `StartSoundOf`, `StartEngineSound`, `Sound(source, handle)`,
+`PlaySlotLayer`, `UpdateMixerChannel`, `MixerStates::GetFilters`, `BlendFilter` (25 Funktionen, 3 matchen).
+`SlotVoiceData::Update` (0x71000B1E54, 17 KB) ist analysiert, aber noch nicht geschrieben.
+
+- **`SlotVoice::Owner` ist 0x278 Byte groß**, nicht 0xA0: Die Items eines Layers liegen in diesem
+  Abstand (`UpdateSlotChannels` lief vorher mit falscher Schrittweite). Die Kurven (6 × `SoundCurve`,
+  0x30 Byte) und Kurvenpunkte des Sounds sind jetzt benannt (`include/audio/Curve.h`).
+- **Tail Padding:** `SlotVoiceData::mSampleRate` liegt bei 0x24 im Tail Padding der Basis `SlotVoice`
+  (nicht-POD wegen des Destruktors); der Basis-Konstruktor setzt 0x00–0x1C, dann folgen die Member in
+  Deklarationsreihenfolge, genau wie im Original.
+- **`ucvtf` mit Festkomma:** `(f32)(r & 0xFFFFFFF) * 2^-28` faltet jede LLVM-Version von 18 bis 22 zu
+  `ucvtf s, w, #28`; das Original behält `ucvtf` + `fmul`. Unvermeidbare Abweichung im Konstruktor.
+- **Mixer-Datei mit `-falign-loops=16`:** `UpdateMixerChannel` hat `nop`s vor Schleifen.
+- `CombineRules` (Mix-Regeln nach Priorität, Modi max/min/Produkt/Mittelwert) und der Filter-Merge
+  (Tiefpass: niedrigste Frequenz gewinnt, Hochpass: höchste, Shelves: stärkerer Gain) kommen in
+  `UpdateMixerChannel`, `GetFilters` und `Update` mehrfach inline vor.
+
+**Nachtrag Slot-Voices:** `SlotVoiceData::Update` ist jetzt geschrieben (`src/audio/SlotVoiceUpdate.cpp`,
+Status `M`, 0x41F4 statt 0x43B0 Byte). Die Aufrufe stimmen bis auf Inlining-Unterschiede überein
+(Filter-Merges, `powf`-Duplikate). `SpreadRotation` (0x710025C0D0) gibt eine 3×3-Matrix per sret
+zurück. Offene große Callees: `RouteVoice` (0x71002D76C0), `SetSoundSends` (0x7100DCC380),
+`GetPlayerSource`, `PanTransform`, `SetSoundVolumePitch`, `EvaluateCurveRaw`, `PanSpeaker`,
+`PanListener` (mit `0x710025A830`), `PanSurround`.
+
+### Voice-Panning, Routing und Sound-Ausgaben (01.12.2026)
+
+Die offenen Callees von `SlotVoiceData::Update` und `SetSoundOutputs`: Panner (`src/audio/VoicePan*.cpp`,
+`include/audio/VoicePan.h`), `RouteVoice` (`VoiceRoute.cpp`), `SetSoundSends`/`SetSoundVolumePitch`/
+`SetVoiceSpeakerGains` (`SoundOutputs.cpp`), `EvaluateCurveRaw` mit Pre/Post-Infinity und
+`ComputeTangents` (`CurveEvaluate.cpp`, `CurveTangents.cpp`), `ComputeBiquad` (`BiquadDesign.cpp`).
+18 Funktionen, `DcBlocker` matcht, der Rest ist `M`/`m` mit allen Aufrufen.
+
+- **f32-Konstanten aus `.rodata` = kalte Funktion:** LLVM 19 erzeugt Konstanten, die zwei Befehle
+  brauchen, mit `mov`+`movk`; nur bei Optimierung auf Größe (`isFPImmLegal`, Limit 1) lädt es sie aus
+  dem Konstantenpool. Im PGO-Build gilt das für Blöcke/Funktionen, die im Training nie liefen (PGSO).
+  Die Panner und der Biquad-Entwurf laden alle Konstanten (π, √2, Fourier-Koeffizienten) aus `.rodata`:
+  `[[gnu::cold]]` (setzt `optsize`) bildet das mit Literalen nach und war besser als je ein
+  `extern const f32` (die clang in Schleifen vor die Schleife zieht). Ein Profil mit nur kalten Zeilen
+  ist keine Alternative: dann inlinet clang nichts mehr.
+- **Sprecher-Modus ist `u8`, nicht `bool`:** `PanSpeaker`/`PanTransform`/`PanListener` vergleichen mit 1
+  und 0 und tun sonst nichts (`and w8, w0, #0xff; cmp w8, #1`). Die CSV-Namen haben jetzt `h` statt `b`.
+- **Inline pro Aufrufstelle:** `PanSurround` ist in `PanSpeaker` einmal inline (mit `Normalize2`) und
+  einmal Aufruf; `PanSpeaker` ist in `PanSource` (0x710025A830, die ausgelagerte Kopie von `Update`s
+  `PanPositioned`) für Ausgabetyp 8 inline; `EvaluateCurveOutside` ist in `EvaluateCurveRaw` für Post-
+  Infinity inline, für Pre-Infinity ein Aufruf. `template <bool kInline>` bzw. Statement-Attribute
+  `[[clang::always_inline]]`/`[[clang::noinline]]` an der Aufrufstelle.
+- `SetSoundSends` hat `SetVoiceMix` und `SetVoiceSpeakerGains` inline (Kopien in `SoundOutputs.cpp`);
+  `RouteVoice` die Formtests ohne Rand (wie `ShapeContainsAny(…, 0)`).
+
+## Generierte Gruppen (gen_shapes.py)
+
+- **sret einer externen Funktion:** Gibt ein Aufruf ein Objekt per sret (x8) in eine lokale Variable
+  zurück, gilt die Variable für clang als entkommen (`nocapture` fehlt an der Deklaration); danach
+  wird kein Destroy mehr als Tail-Call (`br`) gerufen und Felder werden nach weiteren Aufrufen neu
+  geladen. Im Original stand der Callee in derselben Übersetzungseinheit (FunctionAttrs leitet
+  `nocapture` ab). Betroffen: Gruppen 0x710050D1D0 (665 Funktionen) und 0x7101035110/0x7100728C74
+  (252). `__attribute__((noescape))` geht für den versteckten sret-Zeiger nicht. **Lösung:** `NOCAPTURE`
+  an der Deklaration (include/prefix.h, ein `section`-Attribut als Markierung); build.py übersetzt
+  solche Dateien über IR (`-emit-llvm -disable-llvm-passes`), setzt `nocapture` an alle Zeiger-
+  parameter der markierten Deklarationen und übersetzt das IR mit denselben Flags. Ohne Markierung
+  ist das Objekt gleich (voller Build über IR: dieselben 23317 passenden Funktionen). Alle drei
+  Gruppen passen damit (`MakeRefByKey.h`, `CheckedKeyedRef.h`, `CheckedKeyedRefWarm.h`, 917
+  Funktionen). Weitere Punkte dort: Der Move eines `TRef` lädt `gNullResource` vor dem Kopieren und
+  zählt über `other.mPtr` hoch; eine Kopie nimmt ihre Referenz, bevor sie gespeichert wird.
+- **0x71010333D4 (837 identische Kopien):** clang lud Wert und Zeiger des Slots bei +0x10 mit einem
+  `ldp`, das Original lädt den Zeiger erst nach dem Speichern der lokalen Kopie. Ein volatile-Load
+  des Zeigers bildet das nach (`MovedSlotDelete.h`, die übrigen 836 sind D).
+- `HeapFree` mit bekannt nicht-nullem Zeiger: als Referenzparameter (`HeapObject& self`) fällt der
+  Null-Test weg. Soll der Fall "kein Allokator" der kälteste sein, braucht es eine eigene Kopie mit
+  `// cold` und `owner = owner ? owner : gDefaultAllocator` (sonst wird aus dem `csel` ein Sprung).
+- **Familien:** Viele Gruppen unterscheiden sich nur in Konstanten (Objektgröße, Offset, Typ-ID);
+  `gen_shapes.py --family` findet sie. Bei Konstanten aus `mov`/`movk` (Typ-IDs, FourCCs) liefert
+  `--family` beide Hälften, der Wert muss zusammengesetzt werden.
+- **Kommutative Operanden:** Die Reihenfolge in `add xA, xB, xC` hängt an der Schreibweise. `(u8*)a + b`
+  (GEP) legt `a` nach vorn; für `LayoutAppend` mit Header 8 und mit anderen Headern brauchte es je eine
+  andere Schreibweise.
+- **Shrink-Wrapping:** Ein `// cold`-Heap-Pfad lässt clang den Prolog in diesen Pfad schieben; das
+  Original baut den Rahmen am Anfang (Familie 0x710061FCA4, ArenaBuffer mit kaltem Heap-Pfad). Mit
+  `-mllvm -enable-shrink-wrap=false` fast gleich, aber nicht ganz. **Gelöst** mit `[[gnu::cold]]`
+  (siehe "Nie gelaufene Funktionen").
+- **Nie gelaufene Funktionen (`// attrs: cold`):** Funktionen, die im Trainingslauf nie liefen, hatten
+  im Original Eintrittszähler 0: kalte Funktion, für Größe optimiert. Erkennbar daran, dass das
+  Original den Rahmen am Anfang baut und ein Argument die ganze Funktion über in einem Callee-saved-
+  Register hält (keine Aufteilung der Lebensdauer um den kalten Aufruf), und kalte Blöcke zum
+  gemeinsamen Epilog zurückspringen statt ihn zu duplizieren. `// attrs: cold` im Muster-Header gibt
+  jedem generierten Mitglied `[[gnu::cold]]` (clang setzt dazu `optsize`); `// cold`-Marker in den
+  Inline-Hilfsfunktionen wirken weiter für das Layout. Damit passen ArenaBufferCold (460 Funktionen),
+  ArenaBufferSized (145), ComponentDtor (51, ein heißes Profil teilt `self` um den Delete-Aufruf).
+  Gegenprobe: In heißen Funktionen mit Spills um kalte Aufrufe (Property-Leser 0x71003C1B74) hilft
+  es nicht.
+- **`// warm <n>`:** tools/pgo.py nimmt eine Zahl nach `warm` als Zeilenzähler (Standard 100, heiß
+  1000). Damit lassen sich seltene Blöcke untereinander ordnen (DeletingComponent: `+0x28`-Objekt
+  `warm 50` nach dem `+0x08`-Objekt `warm`), und ein Pfad, der im Original nicht als kalt galt, bleibt
+  ohne Aufteilung der Lebensdauern (`warm 650` und mehr; darunter teilt der Registerallokator).
+- **Offen:** `csel` statt Null-Block bei Typ-ID-Casts (`return ok ? obj : nullptr`, Familie
+  0x7100257228, 178 Gruppen; das Profil greift, ändert aber nichts), Schleifenzähler auf dem Stack
+  (0x71007476A0), nicht herausgezogene `self + 8` in Property-Schleifen (0x71005F2FFC),
+  Property-Layouts. 0x7100EC9AE0 ist gelöst (DeletingComponent, `warm 50`).
+- **Registerwahl einer Konstante:** 0x7100C574E0 (92) setzt `ok = 1` mit `mov w10, #1` nach dem
+  Vtable-Store, clang nahm `w8` (im Original war der Objektzeiger x8 dort vor dem Scheduling noch
+  belegt). `u8 one = Opaque<u8>(1)` direkt nach dem Store und `r.ok = one` danach ergibt `w10` an
+  derselben Stelle (`NewWithSharedInline.h`). Allgemein: Weicht nur das Register einer Konstante ab,
+  `Opaque` an die Stelle setzen, wo das Original sie erzeugt.
+- **`// hot <n>` (Spills statt Callee-saved-Register, pgo.py):** Branch-Gewichte aus dem Sample-Profil
+  sind Zähler + 1; bei 1000 für ausgeführte Zeilen hat ein `// cold`-Pfad noch 1/1000 der
+  Eintrittsfrequenz. Der Greedy-Registerallokator nimmt ein Callee-saved-Register beim ersten Mal nur,
+  wenn Spill/Split teurer wäre als 5/16384 des Eintritts (AArch64 `getCSRFirstUseCost`); 1/1000 ist
+  teurer, also landen über kalte Aufrufe lebende Werte für die ganze Funktion in x19... Das Original
+  (echtes Profil mit großen Zählern) spillt sie nur in den kalten Blöcken (`stp x9, x1, [sp]` um den
+  Aufruf) und hat keinen Callee-saved-Rahmen. `// hot 100000` an einer Zeile einer Funktion (auch einer
+  Header-Hilfsfunktion) setzt ihre ausgeführten Zeilen und den Eintritt auf diesen Zähler; `warm 1`,
+  `warm 2` ordnen dann seltene Blöcke, ohne dass sie ein Callee-saved-Register bekommen (`warm 100`
+  wäre wieder zu häufig). Ab etwa 10^5 (getestet 100/300/1000-fach). Die Profil-Zusammenfassung ändert
+  sich dadurch (obere Cutoffs 100000, kälteste Schwelle 2 statt 50); der volle Check danach zeigte
+  keine Änderung bei bestehenden Funktionen. `DeletingTwoLists.h` (0x7100E888D8, 41 Funktionen).
+  Frequenz allein erklärt 0x71003C1B74 nicht: dort bleibt es auch mit 10^6:1 bei x19-x23 (IR-Versuch
+  mit gesetzten Gewichten, LLVM 18-22 gleich; `cold`/`minsize`, `-regalloc-csr-first-time-cost`,
+  `-split-spill-mode` ändern nichts).
+- **Byte-Swap als `csel …, ne`:** Alle 230 Stellen im Original (`rev16`/`rev`, `cmp wN, #0`,
+  `csel value, swapped, ne`) haben die `ne`-Form; ein `native ? value : swap(value)` wird bei clang
+  immer `csel swapped, value, eq` (InstCombine kanonisiert auf `icmp eq`). Im Original war das ein
+  vorhersagbarer Sprung (Daten in nativer Reihenfolge): SimplifyCFG faltet ihn mit Profil nicht zum
+  `select`, erst die Early-If-Conversion im Backend macht daraus das `csel` mit `ne`. Quelle:
+  `if (mNativeOrder == 0) value = bswap(value);  // cold`. In `CInputStream::ReadShortInline` /
+  `ReadLongInline` steht das jetzt mit `// inline-cold` (wirkt über `// inline`-Marker);
+  `SkipPropertiesRareInline.h` (0x71003A5260, 30) passt damit.
+- **`// hot <n>` systematisch finden (02.12.2026):** `-regalloc-csr-first-time-cost` taugt als
+  Detektor: Funktionen, die mit dem Flag (18–100) matchen, ohne es aber nicht, weichen nur in der
+  Registerwahl ab. Global ist das Flag unbrauchbar (18: +18/−6, 50: −800; `HOT` global ×10: −800, weil
+  selten gelaufene Funktionen des Originals sehr wohl x19 nehmen). Pro Funktion löst `// hot 10000` es:
+  `coldsearch.py <name> --hot` probiert 10^4/10^5/10^6 am Funktionskopf (danach optional die
+  `// cold`-Suche), `--all-m --status mM --hot --no-markers --write` für alle. Von 23 Kandidaten aus
+  dem Flag-Sweep matchen damit 8 (`PushOwnedBlock`, `ReserveEventQueue`, `SetHandle`,
+  `~RenderFences`, `DeleteOwnedFive/Nested`, `DestroySharedPairArray`, `GetFrameTime`); 11 sind die
+  Shape-Gruppe `ComponentCreate40B` (der kalte Pfad steckt in einer Header-Hilfsfunktion, `// hot`
+  an der Vorlage reicht nicht). Ein Lauf über die ersten 24 `m`-Funktionen ohne Detektor brachte
+  nichts: Dort ist mehr als die Registerwahl anders. Exakte Null-Gewichte im IR (statt Zähler + 1 wie
+  beim Sample-Profil) ändern bei 0x71003C1B74 nichts.
+  Mit LLVM 17 neu gemessen (12.12.2026, voller Build mit `MP4_OBJ_DIR=build/obj_csr<N>
+  MP4_EXTRA_FLAGS="-mllvm -regalloc-csr-first-time-cost=<N>"`): 18 bringt 0 und verliert 100, 50 bringt
+  15 und verliert 1880. Von den 15 sind 11 wieder `ComponentCreate40B`; `// profile: hot`, `hot 100000`,
+  `hot 1000000` und `hot 100000 // inline ComponentCreate40B` im Header ändern nichts. Die übrigen 4
+  (0x7100BBE120, 0x7100BBFC90, 0x7100BC8B60, 0x7100D4E698) passen auch mit `coldsearch --hot` nicht.
+  Die 1581 Funktionen, deren einziges Merkmal „callee-saved: original saves fewer“ ist
+  (`--trait "only:callee-saved"`), weichen also meist im Quelltext ab (z. B. 0x7100A1C1B8: das
+  Original hält `&this->f` in x19, nicht `this`), nicht nur in der Registerwahl.
+- **Kniffe aus den Shape-Runden (02.12.2026):**
+  - *Ende in kalte Blöcke kopiert:* Springt das Original aus einem kalten Block zum gemeinsamen Ende
+    zurück, clang kopiert das Ende (Tail-Duplication) aber in den kalten Block, hilft `// profile: hot`
+    im Shape-Header (SharedCtorArenaMove, InlineVecMoveClear, ArenaBufferHeap, OwnerListDtor,
+    DeletingListedNode). `warm`/keine Marker helfen nicht.
+  - *Load vor den kalten Block gezogen:* Lädt clang einen Wert, den ein kalter Block und der Weg danach
+    beide brauchen, schon vorher (GVN-Load-PRE, oft als `ldp`), das Original aber zweimal, dann im
+    kalten Block `__atomic_load_n(&p->f, __ATOMIC_RELAXED)` (normales `ldr`, wird nicht verschoben).
+  - *Store-Reihenfolge:* Ein relaxed-atomarer Store bleibt hinter den vorherigen Stores
+    (ListedNodeDtor: `stp prev/next`, dann `str list`).
+  - *Gefaltete Lade-Offsets:* `gen_shapes.py` deklariert Daten als `u8[]` (Ausrichtung 1); ein 8-Byte-
+    `ldr x0, [x8, :lo12:g]` braucht ein ausgerichtetes Symbol: `// param G: data8`.
+  - *`attrs: cold` mitnehmen:* Beim Verallgemeinern eines Shapes (Größe als Argument) die `attrs`- und
+    `profile`-Zeilen der Vorlage übernehmen, sonst Shrink-Wrapping statt Rahmen am Anfang.
+  - *Offen:* LayoutAfter58 (330 Funktionen, M): das Original wählt beim abschließenden `csel` die
+    Größe vor der Ausrichtung. Wird das Ergebnis des inneren Aufrufs selbst geändert
+    (`r = Inner(); r.size = …; r.align = …`), stimmt die `csel`-Reihenfolge, aber dann rechnet clang das
+    Maximum nach der Addition (Register vertauscht). Dasselbe bei den 118 Funktionen `Inner();
+    return {8, 0x48}`: das Original setzt `w1` vor `w0`, clang 19 und 20 immer `w0` zuerst (keine
+    Quelltextform gefunden). gen_trivial.py lässt diese Funktionen deshalb fallen (`call-pair`).
+- **Spills um kalte Aufrufe (offen):** Die inline gelesenen Property-Leser (0x71003C1B74, 78 Kopien;
+  0x71003A4410, 36; 0x710057EA48, 25) halten im Original Stream, Zähler und Länge in Caller-saved-
+  Registern und sichern sie nur in den kalten `Read`-Blöcken auf den Stack; clang 19 nimmt x19–x23.
+  Weder `HOT` bis 10^7, `-fprofile-sample-accurate` noch `-regalloc-csr-first-time-cost` ändern das;
+  clang 22 kommt mit 10^4-fachem Profil nahe heran (nur noch x19). Entwurf:
+  docs/notes/shape-drafts/SkipPropertiesInline.h.
+- **Gleich häufige Zweige:** 0x7100F05844 (`DeletingSmallBuffer.h`, 49): Der gleich-Block fällt durch,
+  springt aber mit `b` über den Null-Test des anderen Zweigs zum gemeinsamen Ende. Das ergibt sich bei
+  exakt gleichen Gewichten (`warm 500` an beiden Zweigen): Die Blockplatzierung behält dann die
+  Quellreihenfolge, und das gemeinsame Ende kommt nicht nach dem gleich-Block, weil die andere Kante
+  hinein genauso heiß ist (MBP: Konflikt ab einem Viertel der Kandidatenkante). 520/480 reicht schon
+  nicht mehr.
+- **Weitere Entwürfe (docs/notes/shape-drafts/):** `LoadSharedCount` (0x71006B39B0: Registerwahl und
+  Lage des Null-Pfads), `NewSharedTemp` (0x710107BF20, 26 + 0x7101033814: mit `attrs: cold` passt
+  alles bis auf ein `adrp`, das vor statt nach dem Speichern des Ergebnisses steht), `TypeIdCast`
+  (Familie 0x7100257228: mit `attrs: cold` und ohne Marker entsteht der Null-Block statt `csel`, liegt
+  aber vor statt nach dem Epilog; mit `// cold`/`// warm` an `return nullptr` wieder `csel` und
+  Shrink-Wrapping).
+- **Switch-Peeling:** Testet das Original einen Fall vor dem eigentlichen Switch (`'LEXD'` in
+  `PlatformDispatch`), ist das der heiße Fall: mit Profil zieht die Switch-Lowering-Stufe einen
+  dominanten Fall heraus. `// cold` an den anderen Fällen (und `profile: hot`) bildet das nach; ein
+  getrenntes `if` davor fasst clang dagegen wieder zum Switch zusammen.
+- **Switch-Peeling, Reihenfolge der übrigen Fälle:** Liegt der Default-Fall im Original zuletzt
+  (`PlatformDispatchB.h`, `DispatchByTag` in src/unk/ComponentDispatch.cpp, zusammen über 120
+  Funktionen), liefen die anderen Plattform-Fälle selten (`// warm 1`) und der Default nie (`// cold`).
+  Ein `if` vor dem `switch` ist unnötig: der `case` mit vollem Zähler wird herausgezogen. Ohne Profil
+  (Funktion nie gelaufen) ergibt der einfache `switch` die Vergleichskette ohne Peeling
+  (`DispatchByTagPlain.h`, `PlatformDispatchPlain.h`).
+- **Reihenfolge der Stack-Slots:** Liegt eine Kopie eines Arguments im Original unter dem sret-Ziel
+  (`str x0, [sp, #8]`, Ergebnis bei `x29 + 0x18`), war sie ein Temporary im Aufruf
+  (`Get(SelfRef{self})`), keine benannte lokale Variable (`GetThenApply.h`).
+- **Neu geladene Felder nach einem Store:** `TList::Remove` (0x710055811C) lädt `mNext` nach dem
+  Umhängen des Vorgängers neu; clang nimmt den Wert, den es eben gespeichert hat. Ein volatile-Load
+  an der Prüfung bildet das nach (`ListRemove.h`).
+- **Weit entfernte Adressen:** Gruppen, die sich nur durch die Linker-Relaxierung unterscheiden
+  (`adrp`+`add` statt `nop`+`adr`, Ziel weiter als 1 MB), sind für dupes.py eigene Formen; ein weiteres
+  `// shape:` im bestehenden Muster reicht (StaticDescInit + 0x71004CE510).
+- **Mitglieder, die einander aufrufen:** Steht ein aufgerufenes Mitglied in derselben generierten
+  Datei, inlined clang es (dieselbe Asm-Label-Funktion). Generierte Definitionen sind deshalb
+  `[[gnu::noinline]]`.
+- **`// hot` an einer Template-Zeile** verhindert Shrink-Wrapping, wo `profile: hot` allein nicht reicht
+  (`DetachThenBase.h`); beim kalten Heap-Pfad von ArenaBuffer (0x710061FCA4) hilft es nicht.
+
+### Statische Initialisierer mit GUIDs (`src/script/Init_*.cpp`, 01.12.2026)
+
+`tools/gen_init.py` schreibt Initialisierer, die nur Konstanten und `ParseGuid`-Ergebnisse speichern,
+direkt aus dem Original (`--write src/script/Init_*.cpp`). 89 von 159 sind jetzt `O` (vorher alle `M`).
+- **Objektgrenzen aus der Adressierung:** `adrp` + `str [x, #:lo12:]` = eigene Variable;
+  `adrp` + `add` + Stores über dieses Register = ein Objekt ab dieser Adresse. Eine GUID ist ein
+  16-Byte-`Guid` (ein `stp x0, x1`), nicht zwei `u64`; aufeinanderfolgende GUIDs über dasselbe
+  Basisregister sind ein `Guid[N]`. Ein 8-Byte-Store über `add` liegt in einem Objekt mit Ausrichtung 4
+  (`typedef u64 u64a4 [[gnu::aligned(4)]]`), sonst faltet clang den Offset.
+- **Konstante in x19 über alle Aufrufe:** Das Original hält die Länge `0x24` in `x19`
+  (`mov w19, #0x24` … `mov x1, x19`), clang rematerialisiert sie. `Opaque<size_t>(0x24)`
+  (`include/util/Opaque.h`, leeres `asm` mit `"+r"`) bildet das ohne Zusatzbefehl nach. Das ist ein
+  Notbehelf für die bekannte Rematerialisierungs-Abweichung (siehe oben) und könnte auch anderswo
+  helfen, wo das Original einen billigen Wert in einem Callee-saved-Register hält.
+- **f32 statt u32:** Ganzzahlige Konstanten leitet clang voneinander ab (`add w10, w9, #0x800, lsl #12`
+  für 0x3E32B8C2 aus 0x3DB2B8C2); als `f32` nicht. Werte, die wie Floats aussehen (keine FourCC),
+  schreibt der Generator deshalb als `f32`.
+- **`{id, 0, 0}`-Objekte (20 Byte):** Als ganzes Aggregat zugewiesen (`g = Obj{id, 0, 0}`) kommt die
+  Store-Reihenfolge des Originals (`stur xzr, [x, #0xc]` vor `#4`) meist heraus, Einzelzuweisungen nie.
+  Die übrigen 70 (`M`) haben genau dort noch die andere Reihenfolge; Felder als `u32[4]` oder `memset`
+  ändern nichts.
+- Die `stp x0, x1` einer GUID steht oft erst nach dem nächsten Store; der Generator setzt die
+  Zuweisung an die Stelle des Aufrufs.
+- **Weitere Initialisierer (gen_init):** Der Generator kann jetzt auch gespeicherte Adressen (Strings
+  als Literal, Funktionen, Daten), `RegisterExitHandler` (0x7100015B50, auch als Tail-Call und mit
+  Destruktor aus dem GOT), Konstanten und Adressen in Callee-saved-Registern (`Opaque` an der ersten
+  Verwendung) und Kopien aus einem konstanten Objekt oder einem Getter (`Fn_71001CFE90`): Die Kopie
+  als `__builtin_memcpy` behält die Ladereihenfolge des Originals (`ldr w9, [x0, #0x10]` vor dem
+  `ldp`), Feldzuweisungen nicht. Damit 99 weitere Funktionen, 70 davon `O`. Die übrigen `M` haben
+  nur andere Reihenfolgen (Adressen von Destruktor/DSO werden bei uns früh, im Original direkt vor
+  dem Aufruf berechnet). Nicht unterstützt: atomare Zähler (0x7101282540, 16 KB) und andere Aufrufe.
+- **`adrp` vor dem Ergebnis-Store (Post-RA-Scheduler):** `NewSharedTemp` (0x710107BF20) und
+  `SharedCopyThen` (0x7101035D3C, 24; Entwurf docs/notes/shape-drafts/SharedCopyThen.h; ebenso 0x7100C6EE38,
+  20, und vermutlich 0x7101033814) haben nur noch die
+  Reihenfolge `stp` (Ergebnis) / `adrp x0` (Null-Owner) vertauscht. Der Post-RA-Scheduler (top-down)
+  zieht das `adrp` wegen der Latenzkette `adrp`/`add`/`add` vor; mit `-enable-post-misched=false`
+  stimmt die Stelle, dafür Prolog und Epilog nicht mehr. `-misched-postra-direction`,
+  `-misched-cluster=false`, Opaque am Zeiger helfen nicht.
+- LoadSharedCount (0x71006B39B0) mit `// hot 100000` und eigener Kopie: über 100 Unterschiede, weiter
+  offen.
+- **Nicht gelöst:** `NewSharedTemp` (0x710107BF20, 26):
+  das Original hält Block und Block+8 in zwei Callee-saved-Registern.
+
+## Marker-Rezepte aus den Duplikat-Gruppen (02.12.2026)
+
+- **x19 vom Start an gesichert, seltener Block hinter dem `ret`:** `// hot` an der Funktion und `// warm 500`
+  auf dem seltenen Block (z. B. Detach-Aufrufe in `DetachTwoC167CC`). Mit `// cold` wird der Prolog
+  geshrink-wrapt, ohne Marker bleibt der Block inline.
+- **Werte nur im kalten Block um einen Aufruf gespillt:** Die Bedingung muss mit in den kalten Block,
+  nicht nur der Aufruf. Bei `if (a && b) f(); // cold` zählt die Prüfung von `b` noch als heiß. Besser:
+  `if (a) { if (b) /* cold */ f(); /* cold */ }`, dazu `// hot 100000` (`MoveAssignOwned34513C`).
+- **Reihenfolge zweier kalter Blöcke in einem Template:** Die Destruktoren aus Headern tragen alle
+  `// cold`. Wo das Original sie anders ordnet, gibt man ein Objekt von Hand frei (Union-Slot ohne
+  Destruktor) und gibt diesem Release `// warm 1` (`SharedCreateInit.h`).
+- **Marker im Template-Rumpf** wirken bei `gen_shapes.py` erst zusammen mit `// profile: hot`.
+- **`// inline Name` für Funktions-Templates:** tools/pgo.py findet jetzt auch `Name<...>` über den Namen
+  allein.
+- **Nicht erreichbar mit LLVM 19:**
+  - `node->next` wird über den Store `prev->next` weitergeleitet (bei `prev == node` derselbe Wert) und
+    die zwei Link-Loads gepaart; das Original lädt neu (Listen-erase/unlink, Status m).
+  - Tote Stores eines nie benutzten Stack-Objekts bleiben im Original stehen (`ReadCountReset`).
+  - `ret` nach einem `mov x0, xzr`-Block wird von clang zusammengelegt (`FindAliveEntity31DF70`).
+- **`gen_shapes.py --family`:** Die beiden Hälften eines 32-Bit-Immediates stehen nicht in Code-Reihenfolge.
+  Für `args:` den Wert aus `mov`/`movk` im Disassembly lesen.
+- **Globals mit gefaltetem 4-Byte-Offset** (`str w9, [x8, #0x110]`): `// param X: data4`.
+
+### Reserve/Destroy-Rezepte (02.12.2026, work3)
+
+- **PodElem-Reserve mit `new[]` und Null-Prüfung:** `data = bytes ? new[](...) : nullptr;  // hot` in einer Zeile
+  verhindert, dass clang Kapazitäts- und Größenprüfung per `ccmp` zusammenlegt (`ReservePodElemsAD82E8`,
+  `F1EF90`). Die Kopierschleife als `for (; src != end; ++src) *dst++ = *src;` statt Byte-Zähler, wo das
+  Original `subs` auf einen positiven Zähler zeigt (`ReservePodElems1030DD4`); vorhandene M-Instanzen des
+  Templates könnten damit O werden.
+- **Kopie per echtem memcpy im Reserve:** `CopyBytes` + `Opaque<u64>(size)` und die Inkremente als eigene
+  Anweisungen nach dem Aufruf (`ReservePodElemsF105BC`).
+- **Atomare Inkremente mit `nop` davor:** `-falign-loops=16` (`// build-flags:`) richtet die ldaxr-Schleifen
+  aus (`ObjD66260` Move-Konstruktor).
+- **Implizite Member-Destruktoren mit Markern:** `}  // inline ~String ~String` an der schließenden Klammer
+  (`b5::Dtor11CB8A8`); Member-Destruktor über das D1-Symbol: Member als POD-Struktur, Aufruf über
+  `__asm__("_ZN...D1Ev")` im Rumpf (`QueueBOwner`).
+- **sret-Rückgabe eines 8-Byte-Werts:** eigener Kopierkonstruktor macht den Typ nicht trivial kopierbar
+  (`GetValueF16A58`, dort auch `// warm 400`).
+- `sync_names.py` erkennt `operator=` nicht und keine über zwei Zeilen umbrochene Deklaration: Name von Hand
+  eintragen bzw. Deklaration einzeilig halten.
+
+### Runde 2 der Agenten (02.12.2026, work2)
+
+- **Float-Konstanten aus dem Literal-Pool** (`adrp`+`ldr s`, statt `mov`/`movk`+`fmov`): die Funktion lief
+  im Trainingslauf nie. `[[gnu::cold]]` an der Definition erzeugt die Pool-Loads (`WithinAngle`,
+  `CopyAngle6F6DF0`).
+- **`select(c, d*d, -(d*d))`** faltet InstCombine zu `d * select(c, d, -d)`, wenn die Negation als
+  `-d * d` geschrieben ist. `f32 dd = d * d; d >= 0 ? dd : -dd` behält `fmul`/`fnmul`/`fcsel`.
+- **Polynom-Reihenfolge der `fmadd`:** die Potenzen schrittweise in einer Variablen weiterführen
+  (`p = x * x2; s = p * c3 + s; p = x2 * p; ...`), dann stimmt die Planung (`FastSin6FEC20`).
+- **`Reserve` mit Größenprüfung (`size ? new[] : nullptr`):** Sobald der Null-Zweig kalt markiert ist,
+  legt clang Früh-Return und Null-Zweig per `ccmp` zusammen; ohne Marker bleibt der Prolog vor dem
+  Vergleich. Das Original (früher `ret`, Null-Zweig am Ende) ist mit LLVM 19 nicht erreicht (Status M).
+- **Echter `memset`-Aufruf:** `FillBytes(...) __asm__("memset")` (main/Module.h), analog zu `CopyBytes`.
+- **`// inline ~String`** an expliziten `s.~String()`-Aufrufen übernimmt die `inline-cold`-Marker des
+  Headers (StringPairDtor.cpp).
+
+### Runde 3 der Agenten (02.12.2026, work3)
+
+- **`[[gnu::cold]]` gegen Shrink-Wrapping und Tail-Duplication:** Wo das Original x19 schon vor der
+  Null-Prüfung sichert und das Null-Ergebnis in x19 hält (`CastKind1_1100AC8`, `CastEntity1C89CC`, vorher M),
+  oder einen kleinen `mov w0, #1; ret`-Block nicht in jeden Vorgänger kopiert (`AnyBelowDBB7BC`), passt
+  `[[gnu::cold]]` an der Definition (optsize). Auch die Reihenfolge der Blöcke folgt dann eher dem Quelltext
+  (`InsertD9B688`).
+- **zstd liegt um 0x7101380000** (`HUF_DecompressFastArgs_init` 0x71013873A0, `ZSTD_safecopy`
+  0x710138CD50, src/zstd/). Es ist v1.5.6, nicht 1.5.5: die decompressSequences-Funktionen haben kein
+  `frame`-Argument mehr, und `ZSTD_DCtx` hat `isFrameDecompression` (0x75E0); das ganze Upstream-Struct passt
+  (static_asserts in src/zstd/DecompressBlock.cpp). Gebaut mit -O2; tools/gen_zstd.py schreibt die Decoder
+  (HUF, FSE, Sequenzen) wörtlich aus einem 1.5.6-Checkout. `ZSTD_copy8`/`ZSTD_copy16` sind NEON (`vld1_u8`/`vld1q_u8`), die Datei braucht
+  `// build-flags: -fno-vectorize`; `8 - ZSTD_highbit32(b)` kompiliert dort zu `(clz ^ ~31) + 9`.
+  `ZSTD_decompressContinue` (0x7101381230) und `ZSTD_decompress_usingDDict` (0x7101380960, mit MultiFrame,
+  decompressFrame und decompressBegin* inline; src/zstd/Decompress.cpp, auch von gen_zstd.py) zeigen, dass das
+  Spiel als eine Einheit (LTO) gebaut ist: `ZSTD_getcBlockSize` und die DDict-Getter sind inline, `XXH64_digest`
+  gilt als nur lesend (Felder bleiben über den Aufruf in Registern, im Quelltext `__attribute__((pure))`), und
+  `ZSTD_DCtx_trace_end` gibt es als Klon für streaming == 1 (0x7101381950), den nur das Frame-Ende aufruft.
+- **Blöcke mit 4-Byte-Versatz in gepackten Knoten** (`stp` relativ zu `node+0x2c`): den Unterzeiger über
+  `Opaque()` holen, sonst leitet clang die 4-Byte-Ausrichtung ab und schreibt `stur` einzeln.
+
+### Runde 4 der Agenten (02.12.2026, work1)
+
+- **`std::sort`-Dreiernetz (`__sort3`)**: Das Original schreibt es als Einfügen, nicht als libc++-`__sort3`:
+  `if (b<a) swap(a,b); if (c<b) { t=*c; *c=*b; if (t<*a) { *b=*a; *a=t; } else *b=t; }`, dazu
+  `[[gnu::cold]]` an der Definition (gemeinsamer Store über `mov x0, x1`, kein Tail-Dup). Fünf Varianten
+  (Zeiger/Floats/Records) in src/util/Sort3Desc241790.cpp, alle O. Bei Floats die Vergleichsrichtung
+  (`a > t` statt `t < a`) an den fcmp-Operanden ablesen.
+- **`[[gnu::cold]]` zusammen mit Markern**: Profil (`// hot`, `// warm N`) und optsize lassen sich
+  kombinieren. Optionale Kopierzuweisung mit x19 ab Start und seltenen Blöcken hinter dem `ret`
+  (`OptAssetValue2896D4`): erst mit `[[gnu::cold]]` + `// hot` + Warm-Stufen O.
+- **`std::optional`-artiges Reset mit Ereignis** (`Slot27CE1C::Close`): `if (engaged) { ...; if (engaged)
+  dtor; } engaged = false;` statt Früh-Returns, `// warm 300` auf dem Listener-Aufruf.
+- **Float-Registernummern** folgen der Reihenfolge der Loads im Quelltext: Locals in anderer Reihenfolge
+  laden (`ChargeUpdate20DCF8`, `Normalize2D2C0158`), bis s0..sN passen.
+- **Rückgabe `{node, list}` in x0/x1**: ein totes `mov x1, x8` am Ende eines erase heißt, dass ein
+  Iterator-Paar zurückgegeben wird (`List40A624::Erase`).
+- **`(char*)p - (char*)base) / sizeof(T)`** statt `p - base`, wo das Original `smulh` (nicht exakte
+  Division) zeigt; die Konstante kommt mit LLVM 19 als `eor` statt zweitem `movk` (m).
+
+### Shape-Varianten per Präfix und Marker-Kombinationen (02.12.2026, Shape-Session)
+- **Varianten finden:** offene Funktionen, deren erste 30–60 % der Instruktionen (Adressen maskiert) einer
+  Shape-Vorlage gleichen, sind oft dieselbe Vorlage mit anderer Elementgröße, anderem Elementtyp oder
+  anderem Block-Layout (PushBack*, InlineVec*, HolderMakeShared*). Die Template-Argumente lassen sich pro
+  Kandidat durchprobieren. Vorher per `gen_shapes.py --refs` die Kandidaten mit falscher Referenzanzahl
+  aussortieren, denn die Fehlermeldung nennt den Gruppenkopf, nicht die Shape-Zeile.
+- **Layout-Varianten:** Alle Kombinationen von `// cold` an den bedingten Blöcken als eigene Header zu
+  bauen, findet die Gruppen, die sich nur im Layout unterscheiden (ListedNodeDtor*Cold).
+- **Schleifen im heißen Pfad:** Ohne `#pragma clang loop unroll(disable)` schält PGO die erste Iteration
+  ab (Trip-Count 1 im Profil, InlineVecMoveSizedD/InlineVecDtorSizedD).
+- **Seltene Blöcke in Quelltext-Reihenfolge:** Bei gleichen Gewichten setzt LLVM die Blöcke in
+  umgekehrter Reihenfolge. `warm 2` / `warm 1` ergibt die Reihenfolge des Originals
+  (DeletingDeferRelease).
+- **Gelöst (04.12.2026, siehe „Shrink-Wrapping und Schleifenzähler“): kein Aufteilen bei kaltem Wachstumspfad.** Das Original sichert self (bzw. die Argumente)
+  schon vor der Größenprüfung in x19, auch wenn der heiße Pfad keinen Aufruf hat. clang wendet dort
+  Shrink-Wrapping an (`// cold`) oder legt den Block in die Fallthrough-Position (`warm` ≥ 400). Kein
+  Wert dazwischen trifft beides, `// hot 10000` erzeugt Spills. Diese Fälle sind M
+  (ArenaEmplaceBack; ebenso push_back mit Wachstum hinter dem `ret`).
+- **Rückgabe in x0/x1:** Das Original setzt x1 vor x0, clang immer umgekehrt (InitThenLayout, M).
+
+### Runde 7 der Agenten (02.12.2026, work1)
+
+- **Kopierzuweisung über 6 Bytes** (`ldr w` + `ldrh`, Schlüssel nach dem Vergleich neu geladen):
+  `operator=` mit `__builtin_memcpy(this, &o, 6)` (Größe ohne Tail-Padding), Kopierkonstruktor default
+  (`Sort3Rec139E50`).
+- **Byte-Zähler der Kopierschleife:** `a->mCount * (s32)Size` gibt `lsl`/`subs` wie das Original,
+  `a->mCount * Size` (u64) dagegen `neg`/`adds` (`ReserveTaggedPodElems` in PodElemReserve.cpp).
+- **`MoveAssignKeyRef` (vorher M) und `KeyRefRecord28AC3C::operator=`:** `[[gnu::cold]]` + `// hot` +
+  `// warm 300` auf dem Destroy-Aufruf. Ohne `[[gnu::cold]]` und mit `// hot` allein kommt der Code von
+  0x710044BAE4 heraus (Destroy inline).
+- **Delegatenliste mit Prolog vor dem Test und rotierter Schleife:** `// hot` an der Funktion,
+  `#pragma nounroll`, alle Schleifenzeilen `// warm 400` (`DelegateTable4CFD98::Invoke`).
+- **Zwei identische `Opaque()`-asm in if/else** werden zu einem asm über einem select zusammengelegt;
+  die Blockreihenfolge folgt dann nicht mehr dem Profil (`HandleOwner357538::GetValue`, M).
+- **`fcsel ge` mit `o, m`** für `d >= 0 ? o : m` war mit keiner Schreibweise zu erreichen (clang gibt
+  `fcsel m, o, lt`; `Modifier12D940::Combine`, m).
+- Mangled Namen von Hand: Länge des Bezeichners genau zählen (`TaggedPolicy` = 12), sonst meldet check.py
+  "not defined in any object".
+
+### Runde 9 der Agenten (02.12.2026, work3)
+
+- **Range-Destroy mit frühem `ret` vor dem Prolog und `b.eq`/`b`-Schleifenende** (`DestroyRefItemsB37130`,
+  `E29E40`, `E66C50`): `if (first == last) return;` + `do { ... } while (++first != last);`, dazu
+  `[[gnu::cold]]` + `// hot` + `// warm 300` auf Release und Free.
+- **`[[gnu::cold]]` gegen Shrink-Wrapping:** Pool-Free mit seltenem Destroy-Block (`NodePool12509C0::Free`):
+  `[[gnu::cold]]` + `// hot` + `// cold` auf dem seltenen Block, ohne optsize wird der Prolog in den Block
+  geschoben oder der Block bleibt inline.
+- **Ungepaarte, geordnete Stores** (kein `stp`, Loads zwischen den Stores): `volatile`-Felder
+  (`Mat44D5BC50::Set`, `TargetDD7C60`).
+- **8-Byte-Konstante an 4-Byte-Versatz als `stur`:** `typedef u64 U64Align4 __attribute__((aligned(4)));`
+  (MakeShared1130E60, 10A7460).
+- **Store-Reihenfolge in make_shared-Konstruktoren:** Permutationen der Zuweisungen durchprobieren
+  (Skript, ~120 Builds bei 5 Zeilen) fand `MakeShared1157DC0`.
+- **Kalte Warteschleife `while (!TryPush) RunOneJob(...)`:** `u64 one = Opaque<u64>(1);` + `#pragma nounroll`
+  + alle Schleifenzeilen `// warm 1` (nicht `// cold`) dreht den Rücksprung wie im Original (`JobQueue::Push`,
+  `PumpJobs` dadurch O).
+- **Rückgabe des gespeicherten Werts, zweites Feld über das Ergebnis von `operator=` geschrieben**
+  (`TOptional<AssetTargetEC36E0>::Set`): beide Zweige liefern einen Zeiger, das gemeinsame Feld wird nach
+  dem if gespeichert.
+- **Offen:** separates `sxtw` vor `ldr [x, x, lsl #2]` bei Tabellenindex aus dem unteren Wort eines 64-Bit-
+  Loads (`DD7C60`, `DD97EC`, M); Reihenfolge Refcount vor vtable (`ScrambleSourceHolder1055300`, m).
+
+### Runde 10 der Agenten (02.12.2026, work3)
+
+- **Float-Registernummern = Load-Reihenfolge der Locals:** Alle Komponenten zuerst in Locals laden, in der
+  Reihenfolge, in der das Original die Register `s0..sN` vergibt (z. B. `vx, vy, vz, qy, qz, qx, qw`).
+  Damit wurden `QuatRotate` (vorher m) und `QuatRotateInvDDADF4` sowie `QuatMulPositiveA94BB0` O.
+  Bei `a + b` mit FMA-Kontraktion wird der *zweite* Summand zum `fmul`, der erste zum `fmadd`.
+- **Literal-Pool-Konstante nur im seltenen Block:** `// hot` an der Funktion + `// cold` auf dem Block
+  (statt `// warm`) lädt die Konstante per `adrp+ldr` (`WrapDegreesDF25A0`).
+- **`[[gnu::cold]]` (optsize) für Switch-Lowering:** Jump-Table-Dichte 40 % statt 10 %; ein Switch auf
+  1,2,4,8,0x10,0x20 bekommt dann Tabelle für 1..8 und Vergleiche für den Rest (`FlagLevelF01F00`).
+  Auch gegen Loop-Unswitching (`RingFindDB8F00`) und Tail-Duplication kleiner Rücksprünge (`DEA5D8`).
+- **`scvtf` statt `ucvtf` bei nicht-negativem Schleifenzähler:** `for (s64 i = 0; i != N; i++)` +
+  `asm("" : "+r"(i));` im Rumpf + `(f32)(s32)i` (`InitTable11A9910`).
+- **Zwei parallele Zeiger in Kopierschleifen:** Deklarationsreihenfolge `src` vor `dst` bestimmt die
+  Register (`MoveArraysEF8CD0`).
+- **make_shared-Fabriken (`operator new(size, "NA(0)")`, Block-vtable, Refcount 1, Objekt an +0x10):**
+  Skript scratchpad `perm2.py` (eine Zeile verschieben, dann Zufallspermutationen) trifft meist im ersten
+  Versuch (Refcount vor Block-vtable).
+
+### Runde 8 der Agenten (02.12.2026, work2)
+
+- **Nullprüfung der Größe als echter Zweig:** `if (bytes) data = new[](...); else { data = nullptr;
+  __asm__ volatile(""); }` mit `// warm 3` auf dem else-Zweig. Das leere asm verhindert select und
+  ccmp-Verschmelzung mit dem Kapazitätstest; dazu `[[gnu::cold]]` + `// hot`, Kopierschleife `// warm 2`,
+  HeapFree-Block `// warm 300` (ReserveHeapPodElems654C1C / 70C604 / 71F37C, vorher M).
+- **Dasselbe für `ok = false` in Folgetests:** `{ ok = false; __asm__ volatile(""); }  // cold` hält die
+  Zweige, die clang sonst zu ccmn/cset faltet (ReadValues7A73C4, m).
+- **Kopierschleife mit Endzeiger statt Byte-Zähler:** Element als `struct { struct {u32 v[4];} head; u32
+  tail; }` feldweise kopieren und `do { } while (src != end)` (ReserveHeapPodElems70C604, O).
+- **Freigabeschleife mit Stack-Spills** (`str x9, [x29, #0x18]` je Durchlauf): `// hot 100000` an der
+  Funktion, alle Zeilen der seltenen Schleifen gleich `// warm 10`, auch der Delete-Aufruf
+  (ReserveMaybeOwned88F0D4).
+- **Zwei HeapFree-Blöcke hinter dem ret in Quellreihenfolge:** erster `// warm 300`, zweiter `// warm 250`
+  (Closable8FCF2C::Close).
+- **Arena-Reserve (ArenaPodReserve.cpp):** `[[gnu::cold]]` + `// hot`, new[] `// warm 3`, null `// warm 1`,
+  Kopie `// warm 2`, Free `// warm 300`; übrig bleibt nur ein Register (ReserveArenaPod32 M -> m).
+- **Unverändert M:** ParamSet-Suche + Objekt-Lookup (FindParamLinked*), Property-Loader aus gen_props.py.
+- **M nur mit Prüfung:** `keep: mismatch` übernimmt jedes kompilierte Mitglied, auch mit falschem
+  Template-Argument. Vor dem Commit prüfen, dass Offsets und Konstanten mit dem Original übereinstimmen
+  und sich die Instruktionen (Register normalisiert) höchstens in ein paar `mov` und Stack-Sicherungen
+  unterscheiden. Ein falscher zweiter Offset in TwoRefsBaseDtor fiel erst so auf.
+- **Zweiter Arbeitsbaum taugt nicht:** In einem `git worktree` mit eigenem Build kommen andere
+  PGO-Ergebnisse heraus als im Haupt-Baum (InlineVecMoveSizedD matcht dort nicht). Die Shape-Suche
+  läuft deshalb nur im Haupt-Checkout.
+
+### Runde 11 der Agenten (02.12.2026, work2)
+
+- **Destruktoren mit x19 ab dem Prolog und allen Freigaben hinter dem `ret`:** `[[gnu::cold]]` an der
+  Definition + `// hot`, Member-Typen mit eigenen Destruktoren und `}  // inline ~A ~B ...` am Rumpfende
+  (Dtor7217B4, b5::Dtor56ED34/7094C0, O). HeapFree-Blöcke, die hinter den LocalArray-Freigaben liegen:
+  `// warm 100` (warm 200 ist zu warm).
+- **Seltene Schleifen mit Release darin:** Schleifenzeilen `// warm 2`, nur die Destroy-Zeile `// cold`
+  (ReserveTaggedShared9F9380, O). `// warm 1` auf Destroy reicht nicht.
+- **Früher `ret` vor dem Rumpf (`b.lo body; ret`):** `return;  // warm 5000`; übrig bleibt nur das
+  bekannte `b ret` am Ende (m).
+- **Switch mit vorgezogenem Fall (`cmp w2,#3; b.ne` vor der Sprungtabelle):** den Fall hot lassen und die
+  übrigen Zweige `// warm 10`; clang schält ihn dann vor die Tabelle (LookupSlot638BA0).
+- **Basis-Konstruktor im selben .cpp:** `// inline Basis` auf der Initialisiererzeile gibt seinen Markern
+  Wirkung (HashTableOwner693C70).
+- **Argument-Reihenfolge `add x8, x1, #0x38` vor `ldr w1, [...]`:** Tabellenadresse per `Opaque()` zuerst.
+- **Feld-Adressen per csel (`add x9/x10` vor dem Test):** Zähler zuerst in ein Local laden, dann
+  `Opaque(&field)` für beide Adressen (CountDown5A43F8, O).
+- **Optional-Reset `if (has) ~T(); has = 0;`:** Store außerhalb des if (beide Pfade schreiben).
+
+### Shape-Familien und „tote“ Stores (04.12.2026)
+
+- **Stores, die LLVM 19 scheinbar zu Unrecht entfernt**: Speichert das Original in ein Stack-Objekt, das
+  niemand liest (z. B. `stp x8, x9, [sp]` mit `x9 = sp`), ist das meist ein Objekt, dessen Adresse in
+  sich selbst steht (`{allocator, this}`). Damit gilt es als „captured“, und LLVM lässt die Stores stehen.
+  Im Quelltext nachbauen (`ResetAllocRef` in `src/shapes/ReadCountReset.h`); die Reihenfolge der
+  Deklarationen bestimmt die Stack-Anordnung, die Reihenfolge der Zuweisungen die der Stores.
+- **`mov w1, w19` vor `mov x0, x20`** vor einem Aufruf: Der Parameter ist breiter als das Argument
+  (`u64` für einen `u32`); der Zero-Extend wird vor den Kopien eingeplant.
+- **`// profile: hot`** ist in Shape-Headern nötig, damit Marker in Template-Rümpfen wirken; ohne
+  Profil-Eintrag wird die Funktion als kalt behandelt und anders geplant (MakeThenInitPlain,
+  ReadCountResetInline).
+- **`gen_shapes.py --family <addr>`** nach jedem Treffer: Gruppen, die sich nur in einer Konstante
+  unterscheiden (Objektgröße, Feld-Offset), kommen als `// shape: <addr> args: <wert>` dazu
+  (NewOwnedPush 68, DeletingTwoListsRemove 33, ReadCountResetInlineHot 6 Formen).
+- Offen: Spill eines Listenzeigers *in* der Schleife mit Reload nach dem Aufruf (EraseAllList10,
+  TwoListsRemoveDtor).
+- **`adrp` + `add` ist oft eine GOT-Ladung** (24.12.2026): lld macht aus einem benachbarten Paar `adrp x8, :got:s` /
+  `ldr x8, [x8, :got_lo12:s]` ein `adrp` + `add`. Im Binary sieht das Symbol dann lokal aus, der Compiler hat
+  aber eine *Ladung* eingeplant: Sie bleibt hinter Stores stehen, trennt Stores, die sonst zu `stp` würden, und
+  ein Offset wird nicht hineingefaltet (`add x8, x8, #0x10` hinter der Adresse). Jedes Symbol mit einem Platz in
+  der GOT (0x7101822DA8 bis 0x7101823F58, 563 Ziele) braucht deshalb `ENGINE_API`, in Shapes
+  `// param X: got`; `lift.got_targets()` liefert die Liste. Das wichtigste ist das Null-Objekt 0x7101825338. Das löste
+  MakeTypedEmpty (235) und 24 einzelne Funktionen.
+- **Vtables mit GOT-Platz:** Steht hinter der Adresse ein `add #0x10`, ist das Symbol der Anfang der Vtable:
+  `G_7101784EC8 + 0x10` mit `ENGINE_API`, nicht `G_7101784ED8`.
+- **Der Konstruktor setzt den Vtable-Zeiger zuerst**, auch wenn sein `str` im Original hinter den Feldern steht (die
+  Adresse wird später fertig). Erst `self->mVtbl = ...`, dann die Felder. `liftorder.py --dir ctor --near <n>`
+  sucht solche Reihenfolgen.
+- **In der eigenen Quelldatei direkt:** Etwa 20 Funktionen sprechen ein Symbol mit GOT-Platz trotzdem ohne
+  Ladung an, vermutlich weil es in ihrer Quelldatei definiert ist. `lift.py` versucht beide Formen (Stil-Bit 16).
+- **Kleine Schreibweisen in gehobenem Code** (`liftorder.py --forms`, 740 Treffer): ein `mov` zu viel vor einem Aufruf
+  ist ein Argument, das der Aufgerufene nicht nimmt; vertauschte Operanden von `add` kommen von Zeiger- statt
+  Ganzzahl-Addition; die Reihenfolge der deklarierten Variablen bestimmt die der Schleifenvariablen.
+- **Ausrichtung lokaler Puffer** (25.12.2026): `lift.py` leitet sie aus dem Platz im Stack ab. Zwei Variablen, die beide
+  `alignas(4)` brauchen, lagen mit `alignas(8)` vertauscht; Zeichen dafür sind Speicherbefehle auf den Stack in falscher
+  Reihenfolge. Allein diese Änderung löste 36 Funktionen.
+- **`lsr x9, x1` statt `lsr w9, w1`** (25.12.2026): Der Wert hat 32 Bit, die Variable oder der Parameter ist aber als `u64`
+  oder `u8*` deklariert.
+- **Rücksprung einer seltenen Schleife am Funktionsende** (23.12.2026): Das Original schreibt
+  `b.eq raus; b schleife`, mit `// cold` auf allen Zeilen entsteht `b.ne schleife; b raus`. Die Schleife
+  läuft dort etwa so oft, wie sie betreten wird: `// warm` auf alle Schleifenzeilen und die Zeilen davor,
+  dazu `#pragma nounroll` (sonst schält LLVM den ersten Durchlauf ab) und `do { } while` statt
+  `for (;;)` mit `continue` (das verliert das Pragma). Das löste ReadCountResetInline (94),
+  ReadCountResetShared (4) und fünf einzelne Funktionen. `coldsearch.py <name> --loops` probiert es durch.
+  Kein Allheilmittel: ReserveSharedAlloc hat denselben Unterschied, dort hilft es nicht.
+- **Vertauschte Blöcke am Ende** (23.12.2026): Zwei seltene Ausgänge liegen in der Reihenfolge ihrer
+  Zähler. Genaue `// count`-Werte statt `// cold` lösten ParamCastEntity (28) und ArenaVecAssign (10);
+  die Werte standen teils schon bei handgeschriebenen Funktionen mit gleichem Code.
+
+- **`fmov s8, s0` und `mov x19, x2` am Anfang vertauscht** (23.12.2026): Die Argumente werden in der
+  Reihenfolge der Signatur gesichert. Steht der Float-Parameter an der falschen Stelle zwischen den
+  anderen, bleiben die Register gleich, nur die Reihenfolge stimmt nicht: Parameter verschieben.
+  Auch die PC-Fassung zählt x- und v-Register getrennt, das Verhalten ändert sich nicht.
+- **Frühe Rückkehr mit eigener Konstante** (24.12.2026): `if (h == -1) return 0;` steht im Original vor den
+  anderen `return 0`. Der Ausgang wird zusammengelegt, bevor das Profil gelesen wird, sein eigener Zähler
+  geht also verloren. Es zählt der Teil **danach**: `// hot` an der Funktion und `// count 600` auf den
+  Zeilen hinter der Abfrage (600 von 1000 gehen weiter). `liftorder.py --counts` sucht das für
+  `src/lifted` und löste 84 Funktionen.
+- **Suchbaum statt `switch`** (24.12.2026): `cmp; b.gt; cmp; b.eq; cmp; b.ne` über Konstanten (oft
+  Typ-Kennungen) ist ein `switch`. Als einzelne `if` geschrieben liegen die Hälften des Baums anders.
+  `liftorder.py --switch` wandelt um und sucht die Zähler der Fälle dazu (128 Funktionen).
+  Muster des Originals: Ein Fall ist so häufig (`// hot`, über 2/3), dass LLVM ihn vor dem Baum abfragt; die
+  übrigen sind gleich häufig (`// count 5` oder `// count 50`), `default` etwas häufiger (dann liegt sein
+  Block vor den angesprungenen Fällen) oder seltener (dann am Ende).
+- **`return` aus einem Block mit eigenen Variablen (24.12.2026):** clang führt so einen `return` über eine
+  Hilfsvariable (`cleanup.dest`, weil dort die Lebenszeit der Variablen endet). Das Profil legt seine Gewichte
+  dann auf die Abfrage dieser Hilfsvariable, die eigenen Verzweigungen bekommen keine, und kein Marker hilft.
+  Abhilfe: die Variable oben in der Funktion deklarieren (`u32* rec;`, später `rec = ...`; auch bei
+  `for (T* n = ...)` und `if (T* p = ...)`). Beispiel: `FindRecordEC9A58`. Ohne Lifetime-Marker übersetzt
+  (`-disable-lifetime-markers`) verliert der Vergleich 7 von 366 Funktionen und gewinnt eine: Das Original
+  hatte sie also, es liegt an der Quellform. `a && b` in einer Zeile teilt sich einen Zähler: auf Zeilen
+  aufteilen. `coldsearch.py <name> --counts` macht beides und sucht die Zähler dazu (29 M->O).
+- **MakeThenInit** (23.12.2026): Zwei Freigaben desselben Typs mit vertauschten kalten Blöcken brauchen
+  verschiedene Zähler; ein eigener Typ mit `// warm 1` im Destruktor (`LikelyReleasePtr`) löste 10.
+
+### Reserve/Resize-Muster (04.12.2026, Nachtrag)
+
+- **x19/x20 vertauscht in Reserve-Funktionen** (`n` und Vektor): Im Original steht der Store des neuen
+  Datenzeigers *vor* dem der Kapazität (`v->mData = buf; v->mCapacity = n;`). Damit lebt `n` länger,
+  bekommt x19 und der Vektor x20 (InlineVecReserve24 17, ReserveCopy8Dtor 6, ReserveCopyDtorCold 5).
+- **Inline-Puffer:** `if (link == data) link = self; else Free(data);` – der Link wird nur auf dem
+  Inline-Pfad gesetzt. Steht der Store unbedingt da, lädt LLVM den neuen Puffer vor statt nach ihm.
+- **Kopierschleifen nicht entrollt:** `#pragma nounroll` statt `[[gnu::cold]]` (das ändert auch die
+  Registerwahl). Eine Schleife ohne `// count` wird mit Profil einmal geschält: Rumpf `// count 10000`.
+- **Rücksprung-Polarität einer warmen Schleife** (`b.ne` zurück + `b` hinaus statt `b.eq` hinaus +
+  `b` zurück): Der Schleifenrumpf braucht `// count 10000` (ResizeKeyRefs, 15 O).
+- **Shift-Faltung (`add x21, x9, x10, lsl #3` zweimal statt ein geteiltes `lsl`):** Das passiert in
+  Blöcken, die als kalt (optsize) gelten. Offen bei ResizeCtorDtor: Mit `// cold` stimmt die Faltung,
+  aber nicht mehr die Blockanordnung.
+- **Owner mit vtable/Zähler/Objekt:** Die Store-Reihenfolge im Quelltext Zähler, Objekt, vtable ergibt
+  die des Originals (SharedResetRaw). In make_shared-Blöcken ohne Register-Store dazwischen
+  (MakeSharedTwoRefs, MakeSharedMemberCtor) hilft keine Reihenfolge.
+- Offen: `ReadMappedEnum`-Gruppen 0x710045D800 (12), 0x71007287B0, 0x71006D08B0, 0x7101032C00,
+  0x710054A860: Das Original setzt `mov w3, #count` vor `sub x0, x29, #4`; die vorhandene Vorlage
+  (auch mit `profile: hot` und anderer Reihenfolge der Ausdrücke) ergibt die umgekehrte Reihenfolge.
+- **Destroy als Tail-Call nach einem Aufruf mit Kopie als Argument:** Bekommt ein externer Konstruktor
+  die Adresse einer By-Value-Kopie, markiert clang den späteren `Destroy`-Aufruf nicht als `tail`.
+  `// param Ctor: NOCAPTURE ...` lässt ihn wie im Original springen (NewWithSharedCtorTail, 10 O).
+- **x19/x20 vertauscht bei frühen Returns:** `return;  // cold` an den Abbrüchen einer Lookup-Kette
+  (ForwardLinkedObject, 12 O) gibt die Registerwahl des Originals.
+- **Toter Store in eine Kopie, die an einen Aufruf ging:** Die Kopie in einen eigenen Block `{ ... }`
+  legen; mit dem Lebensende entfernt DSE den letzten Store wie im Original (HolderMakeSharedMemset).
+- **Adresse vor einem `memset`-Aufruf berechnet (in x22 über den Aufruf):** Die Adresse im Quelltext
+  vor dem `memset` nehmen (`u8* p = obj + 0x14; memset(...); *link = p;`). Ein `memset` über 128 Bytes
+  bleibt ein Aufruf nur in kalten Funktionen (`attrs: cold`) oder über `__asm__("memset")`.
+- **Zähler vor der vtable speichern (make_shared):** Ein `__atomic_store_n(..., __ATOMIC_RELAXED)` für
+  den Zähler hält die Store-Reihenfolge, aber das `adrp` der vtable steht trotzdem zu früh
+  (MakeSharedString, MakeSharedMemberCtor bleiben M).
+- Offen: **Zeiger- und Byte-Zähler einer Schleife vertauscht** (`lsl x21, n, #4` / `add x22, data, #8`
+  im Original, hier umgekehrt; ForEachHandler1083D18, ReserveOwnedPtrs547DB0). Keine Schreibweise der
+  Schleife und kein `// count` ändert die Reihenfolge; über einen Byte-Zähler zählt LSR von `-bytes`
+  hoch (`neg`/`adds`).
+
+### Kalte Blöcke ordnen (04.12.2026, Nachtrag 2)
+
+- Reihenfolge mehrerer kalter Release-Blöcke: `// warm 2` / `// warm 1` an den Destroy-Aufrufen legt
+  fest, welcher zuerst kommt (src/shapes/DeletingThreeShared.h). Das gemeinsame `ret` landet nur dann
+  ganz hinten, wenn der Weg dorthin selbst als kalt markiert ist: HeapFree ausgeschrieben mit
+  `heap = heap ? heap : gDefaultAllocator; if (!heap) return; // cold` (der ternäre Ausdruck behält das
+  `csel`).
+- Arena-Reserve mit kaltem Heap-Pfad (src/shapes/ReserveArenaMoveVDtor.h): die Original-Register
+  (self in x20 ab dem Anfang) kommen erst, wenn die Schleifen nicht kalt sind (`// warm 300`); den
+  Heap-Pfad dann `// warm 450` (vor die Schleifen), HeapFree `// warm 500` (davor).
+- Arena-Bump `used = (p + (used - cur)) + size`: offen bleibt nur `add x9, x0, x9` statt
+  `add x9, x9, x0`; Opaque verschiebt stattdessen den add.
+- Marker in Inline-Funktionen (auch Destruktoren lokaler Structs) wirken nur, wenn die Funktion in
+  einem Header steht; in der .cpp definiert werden sie ignoriert (ComponentBufDtorSecondW musste nach
+  src/game/components/ComponentBufDtor.h).
+- Component-Deleting-Destruktoren: der kalte Delete des zweiten Owned-Objekts vor dem "kein
+  Heap"-Return braucht `// warm 1` statt `// cold` (ComponentBufDtorLayoutW); damit matchen die
+  7 Funktionen in src/game/components/ComponentBufDtors.cpp.
+- Kalte Schleifen hinter einem Flag: die von LLVM duplizierte Schleifen-Guard (`i < count` vor dem
+  ersten Durchlauf) bekommt einen Diskriminator und damit keine Zählung aus dem Marker-Profil; die
+  Schleife bleibt dann Fallthrough, egal welche Marker. Abhilfe: Schleife von Hand rotieren
+  (`if (count >= 1) { do { ... } while (++i < count); }`, src/unk/DtorEntries28DE62C8.cpp).
+
+### Shrink-Wrapping und Schleifenzähler (04.12.2026)
+
+- `// attrs: cold` zusammen mit `// profile: hot` schaltet das Shrink-Wrapping ab: self bzw. die
+  Argumente liegen wie im Original ab dem Anfang in x19/x20, obwohl der heiße Pfad keinen Aufruf hat.
+  Die Blockreihenfolge kommt weiter aus dem Profil. Damit passen ArenaEmplaceBack (47),
+  PushBackKindRare (31), PushBackCopyRare, ResizeCtorDtor, TwoBlocks-/TwoRefs-/VtblRefBaseDtor,
+  FindThenOnKind und ReserveTaggedOwned. Weitere 50 `keep: mismatch`-Shapes ändern sich damit nicht.
+- Kapazitätsverdopplung `next = n > cap*2 ? n : cap*2`: das Original vergleicht mit
+  `cmp x1, x9, lsl #1` und verdoppelt getrennt. Nachgebaut mit
+  `u64 doubled = cap * 2; asm("" : "+r"(cap)); u64 next = n > cap * 2 ? n : doubled;`
+  (ArrayGrowBy, ReserveAddN; dort braucht die asm-Zeile `// cold`, sonst ändert sich das Layout).
+- `asm volatile("" : : "r"(dst));` nach dem Aufruf in einer Kopierschleife verhindert, dass LLVM
+  dst+off als Induktionsvariable nimmt oder einen Post-Index-Schritt faltet (ReserveMoveTailDtor,
+  ReserveArenaMoveHeadDtor). `asm("" : "+r"(left))` hält einen Bytezähler für `subs`/`b.ne`
+  (ReserveArenaMemcpyDtor).
+- memcpy als Aufruf statt Builtin: über die PLT-Adresse deklarieren
+  (`__asm__("Fn_710138EDC0")`); ein Alias auf "memcpy" wird weiter als Builtin behandelt.
+
+### Ergebnis-Reihenfolge, Null-Block und Argumentregister (04.12.2026, Nachtrag)
+
+- Phi/csel-Reihenfolge der Rückgabewerte folgt der Deklarationsreihenfolge der Locals: `u64 size;
+  u64 align;` vor dem if/else statt in der Reihenfolge des Rückgabe-Structs (LayoutAfter58, 330).
+- x1 vor x0 setzen: Konstante durch `u64 size = Size; asm("" : "+r"(size));` schleusen
+  (InitThenLayout, 118).
+- Null-Ergebnis als eigener Block hinter dem `ret` (Rücksprung): `x = nullptr; // cold` plus
+  `asm("" : "+r"(x)); // cold`; ein zweites `asm("" : "+r"(e));` vor dem return hält das Ergebnis
+  in x19 (TypedCast, CastEntityType, CastEntityTypeFramed mit `warm 500`, alle 127 Casts in
+  src/world/EntityCasts.cpp). b.ne statt b.eq, wenn kein Nachfolger Fallthrough ist: verschachteltes
+  if mit `goto done` (CastEntityTypeNullFirst).
+- Reihenfolge kalter Blöcke beim Deleting-Destruktor: HeapFree ausschreiben, der Return ohne Heap
+  als `else asm(""); // cold`, die anderen Blöcke mit `warm 1`/`warm 2`/`warm 5` gewichten
+  (DeletingListedNode A/B, DeletingArenaVec28).
+- Ein ganzer Aufruf als `return f(...); // cold` kann den Null-Block hinter den Epilog schieben
+  (HandleOwner172AB0::Resolve); bei den Nachbarn in HandleResolves.cpp hilft es nicht.
+- memset-Argumente: das Original setzt w2 vor w1; `int z = 0; asm("" : "+r"(z));
+  FillBytes(dst, z, n);` (Cleared016368, IdSettings8567A0).
+- Aufruf einer Funktion aus derselben TU wird inlined: soll der Aufruf bleiben, kommt der Aufrufer in
+  eine eigene Datei (Sort3SelfRef5698B0).
+- M-Funktionen gegen die Disassembly auf Logik prüfen: VirtualDecide hatte die Zweige vertauscht und
+  passte nach dem Umschreiben in allen 17 Membern.
+
+### Lesepfad, Profilzähler, Shared-Move (04.12.2026, Nachtrag 2)
+
+- `[[gnu::cold]]` + `// hot 10000`: ein Argument, das nur im seltenen Pfad über einen Aufruf lebt,
+  bleibt im heißen Pfad in seinem Argumentregister und wird erst im kalten Block (z. B. dem langsamen
+  CInputStream::Read) nach w22 gerettet (ReadCountResetShared, 4 Funktionen).
+- `// hot <n>` auf einer Zeile setzt den Zähler der ganzen Funktion, nicht der Zeile; für eine Zeile
+  `// count <n>` (siehe build/pgo.prof). Marker in Inline-/Template-Helfern einer .cpp werden
+  ignoriert: Helfer mit Markern gehören in einen Header (CountedBuffer.h DeletingCountedBufferHeap).
+- Shape-Template, das selbst inline ist: `// profile: hot 10000 // inline <Template>`, sonst gelten
+  die `// inline ReadLongInline`-Marker im Template nicht.
+- CInputStream::ReadLongSplit: Lesevariable in eigenem Block nur im langsamen Pfad; der Wert im
+  Speicherpfad bleibt im Register, und die Variable teilt den Stack-Slot mit späteren Locals
+  (ReadSharedById, bis auf ein csel gleich).
+- TSharedPtr: konvertierender Move-Konstruktor (abgeleiteter Typ, die Quelle bleibt auf
+  gNullResource) und `MoveFrom` (Move-Zuweisung ohne operator=); TakeSharedFromSource10502AC.
+- Offen: zwei Fälle derselben if/else-Kette hintereinander, beide inline mit Sprung über den
+  Null-Test (DeletingThreeArenaVecs112C22C); `len / 2` als `cmp; cinc lt; asr` (MergeNoBufEE9D10).
+
+### Shape-Profile, Tail-Padding, Freigabe-Makros (04.12.2026, Nachtrag 3)
+
+- **Profil für nicht passende Shape-Mitglieder:** `gen_shapes.py --why` verwirft nicht passende Mitglieder, und ohne Namen in functions.csv schreibt pgo.py keinen Profileintrag. Solange `// profile:`-Varianten ausprobiert werden, `// keep: mismatch` in den Header setzen und danach wieder entfernen.
+- **Template-Argument als Array-Adresse:** Der Demangler versteht `_Z...IXadsohL_Z12G_...EE` nicht. pgo.py findet `// inline <Template>` jetzt auch über den Debug-Namen ohne Argumente (`ArenaMoveNode<G_...>` → `ArenaMoveNode`). Ohne diesen Fix blieb das Profil des Templates leer.
+- **Tail-Padding (Itanium):** Liegt ein Bitfeld-Byte direkt hinter einer Basis mit `dsize` 0x1C, gehört es zur abgeleiteten Klasse. Das ist der Fall, wenn das Original es erst nach dem Move der Basis-Member und vor den übrigen Membern schreibt. Ein Lese-Ändern-Schreiben für das erste Bitfeld (`ldrb; and #0xf8; strb`), gefolgt von einem vollen Byte-Store, kommt aus Bitfeld-Initialisierern in der Mem-Init-Liste (src/shapes/ArenaMoveNode.h). Wird die Leaf-Vtable erst am Ende geschrieben, braucht es drei Ebenen; die Vtable der mittleren Ebene ist dann ein normales Feld.
+- **Ein `orr` ohne Maske beim Bitfeld:** Das Quellfeld ist `bool` (0/1 bekannt). Mit `u8` erzeugt LLVM `bfi`.
+- **Marker auf Makro-Zeilen:** Ein Makro steht ganz auf einer Zeile. Den Null-Test in eine eigene Zeile schreiben (`if (void* b = p)`), dann das Freigabe-Makro mit `// warm 400` darunter (src/b5/Dtor2FD6F4.cpp). Sonst wird auch der Test warm.
+- **Konstante Adresse in einem Callee-saved-Register:** Hält das Original `this + 0xE58` über mehrere Aufrufe in x20, obwohl die Adresse rematerialisierbar wäre, hilft ein `asm("" : "+r"(p))`. Die genaue Position des `add` bleibt Scheduling (m).
+- **Kopierschleifen:** Eine Kopierschleife, die field-by-field kopiert (zwei u32-Stores), wird nicht zu memcpy. Mit 64-Bit-Index und `!=` ergibt sich `ldrsw` + `cbz` als Guard. Gegen das Runtime-Unrolling hilft `#pragma nounroll`.
+
+### Shape-Profile in der Praxis, Auswertungsreihenfolge, Schleifenformen (04.12.2026, Nachtrag 4)
+
+- **Profil eines Shape-Templates:** `// profile: hot` allein ergibt nur den Eintrag `0: 1000`. Erst `// profile: hot // inline <Template>` (bei Schleifen `hot 2` und `// count` im Template) trägt die Zeilen des Templates ins Profil ein. Beim Ausprobieren zusätzlich `// keep: mismatch` setzen. Ein „0 differing lines“ von check.py nach einem Bauabbruch ist kein Treffer, deshalb die `matching`-Zeile von gen_shapes.py prüfen.
+- **Rechte Seite vor dem Ziel:** Berechnet das Original die Zieladresse (`ldr x8, [x19, #0x20]`) erst nach dem Aufruf auf der rechten Seite, ist die Zuweisung ein `operator=`. In C++17 wird bei `a = b` die rechte Seite zuerst ausgewertet, bei `a.MoveFrom(b)` dagegen das Objekt (src/shapes/CopyKeyedRefs.h).
+- **`{ok, object}`-Ergebnis:** Steht `ok` vor dem Objektzeiger im Speicher, ist dessen Register beim `mov w10, #1` noch belegt. Dann bekommt die 1 w10 statt w8 (NewResultOkFirst in src/shapes/NewWithSharedView.h). Opaque wird hier zu früh eingeplant.
+- **Reserve-Kopierschleife:** Mit typisierten Elementen (`struct { u8 bytes[Size]; }`) lädt der Code den neuen Puffer vor der Größenkonstante, mit `u8*` danach (src/shapes/InlineVecReserveN.h).
+- **Registerwahl in einfachen Zeigerschleifen:** `for (it = data, end = it + n; it != end; ++it)` vertauscht Zeiger- und Zählregister. Ein Byte-Offset-Zähler vertauscht dagegen `add`/`subs`. Erst `if (n) do { ... } while (++data != end);` trifft beides (src/shapes/DeletingOptObjects.h).
+- **Leere Referenz mit eigenem Nullobjekt:** gEmptyKeyedObject (GOT 0x7101822E08) statt gNullResource. Dafür gibt es eine eigene kleine Klasse KeyedRef<T> mit konvertierendem Move (src/shapes/CopyKeyedRefs.h).
+- **Offen (M):** Beim Quicksort (src/util/QuickSortRec1261A80.cpp) rotiert LLVM die äußere Schleife so, dass der Rekursionsblock oben liegt; ein Profil verschlechtert das. In CopyKeyedRefs fällt der Zweig mit der leeren Referenz durch, statt hinter der Schleife zu liegen.
+- **Schlüsselsuche in ParamSet (gelöst für Shapes):** Prüft das Original die Anzahl (`cbz w9`) statt `begin != end`, springt die erschöpfte Suche direkt zum Default, während eine leere Menge noch vergleicht. Das ergibt `ParamSet::GetCounted` (src/unk/ParamSet.h) mit `// count 10000` in der Schleife und einem kalten `else asm("")`. In Shapes braucht es `// inline GetCounted` auf der Aufrufzeile (ParamTypedEntity: 74 Funktionen, davon 39 bisher M aus EntityFinders.cpp). In normalen .cpp-Funktionen mit `// hot` wurde die Suche im Test trotz gleichem Profil nicht so gebaut; die Ursache ist offen. ParamCastEntity (28 M): Mit `// cold` auf `return Cast(nullptr)` bleiben nur 6 Zeilen Unterschied. Die zwei Null-Blöcke am Ende sind vertauscht (Original: `ret`-Null vor dem `Cast(nullptr)`-Block). Weitere Marker (cold, warm, count) und drei Umstellungen des Quelltexts ändern das nicht. Typ zweimal gefragt (252 Bytes): ParamTypedEntityTwice, alle 65 O. Die 228-Byte-Variante (15 Funktionen, z. B. 0x7100360C68), bei der der Null-Block direkt hinter dem `-1`-Test liegt: Mit getrennten Zeilen-Counts (`-1`-Test und Null `// count 1000`, Suche `// count 100`) stimmt die Blockreihenfolge, aber der Rückgabewert läuft über x0 statt über x19 (`mov x19, xzr; mov x0, x19` im Original). Counts und zwei Umformulierungen haben das nicht geändert; offen.
+
+- **InlineBuffer-Freigabe mit inline `HeapFree` (offen):** Original `cmp; b.ne A; <mPtr = this>; b B; A: cbnz x1, <free>; B:` – die Null-Prüfung des Heap-Puffers liegt direkt hinter dem Inline-Fall. Bei uns landet `cbz x1` immer im kalten Block mit dem Free, egal ob `warm`/`count` auf der Prüfung, ein eigener Helper mit kalten Zeilen, `// inline HeapFree` oder ein Shape mit `keep: mismatch` (0x7100FA7A8C und 5 Verwandte, 0x7100F08BE4). Mit dem nicht inline `Free` (0x710059B070, `warm 600`) passt dasselbe Muster.
+
+## Versions- und Options-Sweep: das Original ist LLVM 17 (04.12.2026)
+
+Frage: Erklärt ein globaler Compiler-Unterschied viele der restlichen Abweichungen? **Ja, die LLVM-Version.**
+Das Original verhält sich wie der LLVM-Stand vom Juli 2023 (Abzweig von LLVM 17), nicht wie 19.1.7. Eine
+einzelne Option mit ähnlicher Wirkung gibt es nicht.
+
+**Umgestellt am 04.12.2026:** Der Projekt-Compiler ist jetzt der Zwischenstand `17-init-17284`.
+
+### Wirkung auf das ganze Projekt
+
+Stand 393b480, `src/auto` mit LLVM 17 neu generiert, danach `check.py --write`:
+
+| | LLVM 19.1.7 | LLVM 17 (17-init-17284) | Unterschied |
+|---|---|---|---|
+| passend (`O`) | 53 598 | 56 738 | **+3 140** |
+| passender Code | 16,52 % | 18,95 % | **+2,42 Punkte** |
+
+- Gewonnen: 3 559 Funktionen (562 532 Bytes), davon 3 146 aus `U`, 235 aus `M` und 178 aus `m`.
+- Verloren: 419 Funktionen (68 636 Bytes). 341 werden `U` (generierte, die mit 17 nicht mehr herauskommen), 77 werden
+  `m`, eine wird `D`.
+- Nachgemessen auf dem Stand #133: 53 770 → 56 898 (+3 128, 3 548 gewonnen und 420 verloren).
+- Ohne Neugenerieren verliert der Wechsel zunächst, weil `src/auto` auf 19.1.7 zugeschnitten war.
+
+**Geändert:** `tools/fetch_llvm.py` und `tools/build.py` (Version), `config/compile_flags.txt` ohne
+`-aarch64-min-jump-table-entries=4` und ohne `-fdenormal-fp-math=preserve-sign`, `include/prefix.h` mit Ersatz für
+`__builtin_clzg`/`__builtin_ctzg` (kennt LLVM 17 noch nicht), `src/auto` und `data/functions.csv` neu erzeugt.
+
+**Muster, die mit LLVM 17 eine andere Schreibweise brauchen** (jeweils die einfachere):
+
+- `{id, 0, 0}`-Objekte in `src/script/Init_*.cpp`: Felder einzeln in ihrer Reihenfolge zuweisen statt das ganze Aggregat
+  (160 Funktionen `O`), in 36 Dateien die letzte Null zuerst. Zusammen 196 statt 159. `gen_init.py` behält die
+  Reihenfolge, die eine Datei hat.
+- `NewSlotHolder` (48): einen Wert, der gespeichert und danach geprüft wird, in ein Local laden statt ihn zweimal aus dem
+  Parameter zu lesen.
+- `PlatformDispatch` (42), `DispatchByTagB`: Der `default`-Fall liegt vor den anderen kalten Fällen, also eine Stufe wärmer
+  markieren.
+- Noch offen: `ArenaVecAssign` (Reihenfolge der kalten Blöcke), rund 35 einzelne Funktionen und eine 176 Byte große
+  Vorlage (Stream-Leser), mit 128 Funktionen der größte Posten unter den 341 generierten Verlusten.
+
+Einträge weiter oben, die etwas als „mit LLVM 19 nicht erreichbar“ bezeichnen oder mit `asm("" : "+r"(x))` erzwingen,
+stammen aus der Zeit vor der Umstellung und sind einen neuen Versuch mit einfachem Code wert.
+
+### Versionen im Vergleich
+
+**Fairer Test** (`flagsweep.py fair`): 4 000 zufällige Funktionen bis 256 Byte aus den offenen und den von `lift.py`
+erzeugten, mit jedem Compiler neu in allen Schreibweisen übersetzt. Er bevorzugt keine Version.
+
+| Rang | Compiler | passend von 4 000 | gegen 19.1.7 gewonnen / verloren |
+|---|---|---|---|
+| 1 | **17-init-17284** (Juli 2023) | **2 265** | 377 / 47 |
+| 2 | 18.1.8 | 1 976 | |
+| 3 | 19-init-11542 | 1 971 | |
+| 4 | 19-init-16034 | 1 959 | |
+| 5 | 19.1.7 (bisher im Projekt) | 1 935 | |
+
+**Feste Stichprobe** (`flagsweep.py run`): 4 546 offene Funktionen sowie 13 759 generierte und 1 886 von Hand
+geschriebene, die mit 19.1.7 passen. Die Verluste sind hier zu hoch, denn der Quelltext der Kontrollgruppe
+wurde auf 19.1.7 abgestimmt. Aussagekräftig ist der Vergleich der Versionen untereinander.
+
+| Compiler | offen gewonnen | `m`/`M` gewonnen | generiert verloren | von Hand verloren |
+|---|---|---|---|---|
+| **17-init-17284** | **639** | **13** | 782 | 26 |
+| 18-init-676 | 638 | 13 | 782 | 26 |
+| 18-init-2893, 18-init-4631 | 636 | 13 | 782 | 26 |
+| 17-init-15180 | 628 | 13 | 885 | 27 |
+| 17-init-12166 | 607 | 13 | 1 035 | 37 |
+| 17-init-7897 | 567 | 12 | 1 144 | 41 |
+| 18-init-11183 | 414 | 4 | 204 | 25 |
+| 18-init-9290 | 137 | 1 | 621 | 22 |
+| 18-init-14420, 18.1.8 | 131 | 1 | 65 | 2 |
+| 19-init-817 | 131 | 0 | 65 | 1 |
+| 19-init-2941 bis 19-init-11542 | 120 bis 124 | 0 | 63 bis 66 | 0 bis 1 |
+| 19-init-13262 | 58 | 0 | 14 | 0 |
+| 19-init-16034 | 55 | 0 | 14 | 0 |
+| 20.1.8, 21.1.8, 22.1.0 | verlieren nur | | | |
+
+### Woran man LLVM 17 erkennt
+
+| Merkmal im Original | LLVM 17 | 19.1.7 |
+|---|---|---|
+| Adressrechnung bleibt vor den Zugriffen stehen | ja | nein, „sink fold“ (`aarch64-enable-sink-fold`, dauerhaft an seit 27.11.2023) |
+| Sprungtabellen ab 4 Fällen | Standard | erst ab 13; war per `-aarch64-min-jump-table-entries=4` nachgestellt |
+| `subs` in herunterzählenden Schleifen | ja | `neg`/`adds` (seit Mai/Juni 2024) |
+| `and x, x, #0xffffffff` | ja | `mov w, w` (seit 14.07.2024) |
+| `1 - x >= 0` bleibt stehen | ja | wird zu `x <= 1` (seit Juni 2024); war per `-fdenormal-fp-math` verhindert |
+
+Zwei Projekt-Flags waren also nur Nachbildungen von LLVM 17 und sind entfernt. Das Jump-Table-Flag kennt LLVM 17 nicht.
+Mit und ohne `-fdenormal-fp-math=preserve-sign` ist das Ergebnis am ganzen Projekt gleich.
+
+Der frühere Test (siehe „LLVM 19 ist der Projekt-Compiler“) schloss 17 und 18 wegen `EnsureEarlyInit` aus: Das
+Original hat `tbnz w8, #0`, ältere Versionen machen aus dem `bool` ein `cbz`. Das ist eine einzelne kleine Funktion,
+und der Typ im Original kann anders gewesen sein (z. B. der Wächter einer `static`-Variablen, `u8 & 1`).
+
+### Optionen auf 19.1.7
+
+Nach etwa 364 von 1 696 Einstellungen abgebrochen, weil die Version die Ursache war.
+
+| Einstellung | offen gewonnen | `m`/`M` gewonnen | generiert verloren | von Hand verloren |
+|---|---|---|---|---|
+| `aarch64-enable-sink-fold=0` | 261 | 3 | 140 | 3 |
+| `aarch64-load-store-scan-limit=1` | 52 | 0 | 23 | 4 |
+| `-O1` | 44 | 0 | 24 | 36 |
+| `-fno-builtin` | 28 | 0 | 16 | 9 |
+| `aarch64-load-store-scan-limit=5` | 13 | 0 | 2 | 0 |
+| `machine-sink-bfi=0` | 7 | 0 | 2 | 1 |
+| `-O2` | 3 | 0 | 20 | 2 |
+| `-fprofile-sample-accurate` | 0 | 2 | 0 | 21 |
+| andere `-mcpu`/`-mtune`, Tail-Duplication-Werte | verlieren nur oder stark | | | |
+
+### Optionen auf LLVM 17
+
+1 675 Einstellungen (samt Kombinationen): 1 192 ohne Wirkung, 151 verlieren nur, 15 nicht angenommen oder
+Compiler hängt. „Offen verloren“ sind offene Funktionen, die erst mit LLVM 17 passen und mit der Option
+wieder wegfallen.
+
+| Einstellung | offen + / − | generiert verloren | von Hand verloren | fairer Test (ohne: 2 265) |
+|---|---|---|---|---|
+| alle fünf folgenden zusammen | 186 / 6 | 40 | 18 | 2 327 (77 gewonnen, 15 verloren) |
+| `simplifycfg-hoist-common=0` | 55 / 2 | 5 | 12 | 2 293 (29 / 1) |
+| `aarch64-load-store-scan-limit=1` | 61 / 2 | 25 | 4 | 2 278 (22 / 9) |
+| `simplifycfg-sink-common=0` | 17 / 0 | 0 | 1 | 2 272 (7 / 0) |
+| `profile-likely-prob=50` | 21 / 0 | 2 | 1 | 2 266 (1 / 0) |
+| `instcombine-code-sinking=0` | 29 / 2 | 9 | 2 | nicht einzeln getestet |
+
+Keine davon ist als globales Flag zu empfehlen: Der Gewinn ist klein, und jede verliert von Hand geschriebene
+Funktionen. Vermutlich gleichen sie eher Eigenheiten der übersetzten Quelltexte aus (z. B. gemeinsamer Code,
+der im Original in beiden Zweigen steht), als dass Retro sie gesetzt hätte. Bewiesen ist das nicht.
+
+### Werkzeug
+
+`tools/flagsweep.py` schreibt nur nach `build/flagsweep/`, läuft mit niedriger Priorität und setzt nach einem Abbruch
+fort:
+
+```
+.venv\Scripts\python tools\flagsweep.py prepare               Stichprobe aus HEAD ziehen
+.venv\Scripts\python tools\flagsweep.py run                   alle Einstellungen, danach Kombinationen der Gewinner
+.venv\Scripts\python tools\flagsweep.py fair --llvm 18.1.8    fairer Test einer Version (--flags=... für Optionen)
+.venv\Scripts\python tools\flagsweep.py report --limit 30     Rangliste
+```
+
+`MP4_SWEEP_LLVM=<Version>` macht einen anderen Compiler zur Basis von `run` und `report`. Versionen mit `-init-` sind
+Zwischenstände aus dem Chromium-Archiv (`commondatastorage.googleapis.com/chromium-browser-clang/Win/`), z. B.
+`clang-llvmorg-17-init-17284-gb2557213-1.tar.xz`. `llvm-nm`, `llvm-cxxfilt` und `llvm-objdump`
+liegen im Paket `llvmobjdump-…`; `fetch_llvm.py` holt beide, aber nur für den Projekt-Stand.
+
+## Alte LLVM-19-Umwege neu versucht (05.12.2026)
+
+Nach der Umstellung auf LLVM 17 haben zwei Werkzeuge die handgeschriebenen Funktionen mit Status `m`/`M` neu durchprobiert.
+Sie brauchen nur Rechenzeit. Ergebnis: rund 740 weitere passende Funktionen, keine verloren.
+
+### Property-Loader (`tools/propfit.py`)
+
+Die Loader (u16 Anzahl, dann je Eintrag u32 ID, u16 Größe, Wert) passten bis dahin alle nicht. Vier Dinge fehlten:
+
+- **Schleife:** `for (s32 i = 0, n = in.ReadShort(); i < n; i++)`. LLVM 17 macht daraus den Abwärtszähler des Originals mit
+  `ands wN, w0, #0xffff`. Die alte Schreibweise `for (u32 count = ...; count != 0; count--)` ergibt `tst` und `and`.
+- **Häufigkeit je Fall:** Reihenfolge der Vergleiche und der Blöcke kommt aus dem Laufzeitprofil des Originals. Jeder Fall
+  bekommt deshalb `// count <n>`. Auch Gleichstände und knappe Unterschiede zählen. propfit sucht die Werte selbst.
+- **Argument `scope`:** Auch `ReadBool`, `ReadVector3` usw. bekommen im Original `scope` in x2 übergeben.
+- **Vektoren:** 12 und 16 Bytes werden als einzelne floats kopiert (bei 16 Bytes zuerst alle Ladebefehle).
+
+Noch offen sind rund 350 Loader, vor allem große und solche mit eingebauten Lesezugriffen (Reihenfolge der Stack-Plätze
+und der kalten Blöcke).
+
+### Für Größe optimierte Funktionen
+
+Etwa 98 % der Funktionen sind mit `-O2` und `-Os` gleich. Einige passen nur mit `-Os`:
+
+- Für eine einzelne Funktion genügt `[[gnu::cold]]`.
+- Sind auch die eingebauten Hilfsfunktionen für Größe optimiert, braucht die Datei `// build-flags: -Os` (bei Formvorlagen
+  `// flags: -Os` im Header). Beispiele: `MakeSharedMemberCtor.h`, `UniquePtrMoveAssignHot.h`.
+- Die binäre Suche mit `eor xN, xM, xK, lsr #1` (`len + ~half`, mit -1 in einem Register) ist mit `-Os` und der einfachen
+  Schleife erreichbar (`src/util/SortedU32Find.cpp`). Kommentare wie „unreachable with LLVM 19“ sind damit überholt. Rund 690
+  unbearbeitete Funktionen enthalten diese Form. In den anderen angefangenen weicht noch mehr ab als die Schleife.
+
+### Übrige Funktionen (`tools/refit.py`)
+
+refit nimmt leere asm-Barrieren und `volatile` heraus, probiert `// hot`, `[[gnu::cold]]` und die Marker für kalte Blöcke und
+vertauscht benachbarte Anweisungen. Eine Variante zählt nur, wenn sie keine andere Funktion der Datei verschlechtert.
+Gewonnen: 158 Funktionen.
+
+## Property-Loader mit Zählschleife aus `U` (05.12.2026)
+
+Kandidaten: 1.206 unbearbeitete Funktionen (`U`) mit `ands wN, w0, #0xffff` nach dem Lesen der Anzahl und einem
+Abwärtszähler. `gen_props.py --any-callee` erzeugt davon 1.081, `propfit.py --write` sucht die Häufigkeiten.
+
+| Form | erzeugt | passend | Status `M` |
+|---|---|---|---|
+| Loader in ein Objekt (`void f(Props*, CInputStream&)`) | 344 | 226 | 118 |
+| Messdurchgang (`AllocSize f(CInputStream&)`) | 737 | 29 | 708 |
+
+Stichprobe vorab: von 60 zufälligen Kandidaten erzeugte gen_props 11 (8 passend); die übrigen 49 waren Messdurchgänge.
+Gesamt: 57.697 → 57.952 passende Funktionen (19,99 % → 20,34 % des Codes), keine verloren.
+
+### Messdurchgänge (neu in gen_props)
+
+Rund 830 der Kandidaten sind keine Loader in ein Objekt, sondern Messdurchgänge: Sie bekommen nur den Stream und
+geben `{Ausrichtung, Größe}` des Blockinhalts in x0/x1 zurück (`game/PropertySize.h`). Der Akkumulator beginnt bei
+`{1, 0}`. Pro Fall gibt es zwei Formen:
+
+- `r = Measure(in); if (r.mSize != 0) { acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize; acc.mAlign = max; }`.
+  Reihenfolge der Summanden und Vergleich der Ausrichtung liest gen_props aus dem Original ab.
+- `acc = Helper(&acc, in[, size]);`: Der Helfer steht im Original in derselben Übersetzungseinheit, `acc` entkommt also
+  nicht. gen_props deklariert ihn `NOCAPTURE`, sonst lädt clang `acc` nach jeder Schleife neu aus dem Speicher.
+  propfit kompiliert solche Dateien wie build.py über IR.
+
+Ein Faltblock außerhalb der Reihe (`cbnz x1` oder `cbz x1` + `b`) ist im Profil selten: gen_props hängt `// fold` an
+seine Zeilen, propfit macht sie `// cold`. Gleiche Zählung wie der Aufruf ergibt die falsche Blockreihenfolge.
+
+Nicht erzeugt: 58 Funktionen mit zweitem Parameter (bauen erst ein Objekt und lesen dann hinein), 37 mit Aufrufen, deren
+Ergebnis nicht gefaltet wird, sowie 16 + 13 Objekt-Loader mit seltenen Mustern (`stp x8, x9`, mehrfach verschobenes
+Objektregister).
+
+Die Anpassung der Messdurchgänge war beim Merge erst bei 18 von 726 angekommen; die übrigen stehen als `M` und kommen
+mit einem eigenen Pull Request nach.
+
+### Nebenbei
+
+`kCrc32Table` war in `src/util/GuidHash.cpp` mit einer anderen Adresse (0x71013C3D14) deklariert als in den
+CRC-Funktionen (0x71013C416C). Seit check.py Datenadressen vergleicht, kostete das zwei passende Funktionen. Die
+Tabelle in GuidHash.cpp heißt jetzt `kCrc32Table3C3D14`.
+
+## Profil für alle Funktionen (`MP4_PGO_ALL=1`, Dezember 2026)
+
+LLVM 17 kopiert einen gemeinsamen `ret`-Block nur dann in seine Vorgänger, wenn die Funktion **keinen**
+Profileintrag hat; mit irgendeinem Eintrag (flach `// hot`, kalter Null-Pfad) springt es wie das Original mit
+`b` dorthin. Daraus entstand die Vermutung, das Original sei vollständig mit Profil gebaut und der Trait
+„jumps: original has more unconditional jumps“ (10 419 Funktionen) komme vom fehlenden Eintrag.
+
+Test: `MP4_PGO_ALL=1` (tools/pgo.py) gibt jeder Funktion mit Adresskommentar einen flachen Eintrag
+(49 035 Einträge). Ergebnis: 18 Funktionen passen neu, 132 passen nicht mehr (vor allem src/unk, util, audio).
+Als Standard taugt der Schalter also nicht; der Trait hat überwiegend andere Ursachen (bei src/lifted meist die
+Schreibweise). Die 18 Gewinner haben stattdessen einzeln `// hot` bekommen.

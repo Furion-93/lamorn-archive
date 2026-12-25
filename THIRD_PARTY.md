@@ -1,0 +1,17 @@
+# Code by others
+
+What this repository contains or follows, as far as the sources name it. Libraries that are only downloaded or linked when
+building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, glslang) are not part of it.
+
+| Where | Source | License |
+|---|---|---|
+| `src/zstd/`, `include/zstd/` | [zstd](https://github.com/facebook/zstd) v1.5.6, Copyright (c) Meta Platforms, Inc. and affiliates; written by `tools/gen_zstd.py` | BSD: [text](licenses/zstd-BSD.txt) (zstd offers BSD or GPLv2) |
+| `port/src/audio/AudioDsp.*`, `Audio.cpp`, `AudioOut.h` | effects, resampler and tables after [Ryujinx](https://git.ryujinx.app) | MIT: [text](licenses/Ryujinx-MIT.txt) |
+| `port/src/shader/`, `port/include/port/MaxwellShader.h`, `port/test/MaxwellAsm.h` | instruction encodings, fields and behaviour after [Mesa](https://gitlab.freedesktop.org/mesa/mesa) (`nv50_ir_emit_gm107.cpp`, NAK's `sm50.rs` and `sph.rs`) | MIT: [text](licenses/Mesa-MIT.txt) |
+| `port/src/shader/` | instruction table, fields and behaviour after [Ryujinx](https://git.ryujinx.app) (`InstTable.cs`, `InstDecoders.cs`, `Instructions/`) | MIT: [text](licenses/Ryujinx-MIT.txt) |
+| `port/src/shader/Sph.h` | field positions of the shader program header from [NVIDIA's open-gpu-doc](https://github.com/NVIDIA/open-gpu-doc) (`cla097sph.h`) | MIT: [text](licenses/NVIDIA-headers-MIT.txt) |
+| `port/src/shader/` | yuzu and envytools as references: how the hardware behaves in single cases and where fields lie, named at each place; own code, none of theirs copied | nothing included |
+| `port/src/nvn/` | values and layouts compared with deko3d, Ryujinx, yuzu and Mesa | see those projects |
+
+The files name the source at each place. `tools/package.py`, `appimage.py` and `flatpak.py` put every text of `licenses/` into the
+packages: a new one there needs nothing else.

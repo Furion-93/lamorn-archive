@@ -1,0 +1,18 @@
+#pragma once
+// The game's text tables (RFRM 'MSBT': one Nintendo MsgStdBn per language) with our entries added.
+#include <functional>
+#include <string>
+
+#include "Scene.h"
+
+namespace port::pcmenu {
+
+// The languages of the texts we bring; every block of the game's table takes one of them.
+enum Lang { kEn, kDe, kFr, kEs, kIt, kNl, kJa, kZhs, kZht, kKo, kLangs };
+
+std::u16string Utf16(const std::string& utf8);
+// add(language, put): calls put(key, UTF-8 text, key of a game text whose attributes it shares) for every new text
+using PutText = std::function<void(const std::string& key, const std::string& text, const char* like)>;
+Bytes AddTexts(const Bytes& file, const std::function<void(Lang, const PutText&)>& add);
+
+}  // namespace port::pcmenu

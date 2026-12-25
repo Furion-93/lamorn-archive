@@ -1,0 +1,135 @@
+// Static initializer: constant tables and ids of one translation unit.
+// Layout and order follow the original (tools/gen_init.py).
+#include "types.h"
+#include "util/Guid.h"
+
+typedef u64 u64a4 [[gnu::aligned(4)]];
+
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A983DC {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A983F0 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A98404 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A98428 {
+    u32 f_0;
+    u64 f_4;
+    u64 f_C;
+};
+struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A984B0 {
+    u64 f_0;
+    u64 f_8;
+    u64 f_10;
+    u64 f_18;
+    u64 f_20;
+    u64 f_28;
+};
+
+extern Obj_7101A983DC g_7101A983DC;  // 0x7101A983DC
+extern Obj_7101A983F0 g_7101A983F0;  // 0x7101A983F0
+extern Obj_7101A98404 g_7101A98404;  // 0x7101A98404
+extern u64a4 g_7101A98418;  // 0x7101A98418
+extern u64a4 g_7101A98420;  // 0x7101A98420
+extern Obj_7101A98428 g_7101A98428;  // 0x7101A98428
+extern Guid g_7101A98440;  // 0x7101A98440
+extern Obj_7101A984B0 g_7101A984B0;  // 0x7101A984B0
+extern u32 g_7101A983A0;  // 0x7101A983A0
+extern u32 g_7101A983A4;  // 0x7101A983A4
+extern u32 g_7101A983A8;  // 0x7101A983A8
+extern u32 g_7101A983AC;  // 0x7101A983AC
+extern u32 g_7101A983B0;  // 0x7101A983B0
+extern u32 g_7101A983B4;  // 0x7101A983B4
+extern u32 g_7101A983B8;  // 0x7101A983B8
+extern u32 g_7101A983BC;  // 0x7101A983BC
+extern u32 g_7101A983C0;  // 0x7101A983C0
+extern u32 g_7101A983C4;  // 0x7101A983C4
+extern u32 g_7101A983C8;  // 0x7101A983C8
+extern u32 g_7101A983CC;  // 0x7101A983CC
+extern u32 g_7101A983D0;  // 0x7101A983D0
+extern u32 g_7101A983D4;  // 0x7101A983D4
+extern u32 g_7101A983D8;  // 0x7101A983D8
+extern u32 g_7101A98450;  // 0x7101A98450
+extern u32 g_7101A98454;  // 0x7101A98454
+extern u32 g_7101A98458;  // 0x7101A98458
+extern u32 g_7101A9845C;  // 0x7101A9845C
+extern f32 g_7101A98460;  // 0x7101A98460
+extern u32 g_7101A98464;  // 0x7101A98464
+extern u32 g_7101A98468;  // 0x7101A98468
+extern u32 g_7101A9846C;  // 0x7101A9846C
+extern f32 g_7101A98470;  // 0x7101A98470
+extern u32 g_7101A98474;  // 0x7101A98474
+extern u32 g_7101A98478;  // 0x7101A98478
+extern u32 g_7101A9847C;  // 0x7101A9847C
+extern f32 g_7101A98480;  // 0x7101A98480
+extern u32 g_7101A98484;  // 0x7101A98484
+extern u32 g_7101A98488;  // 0x7101A98488
+extern u32 g_7101A9848C;  // 0x7101A9848C
+extern u32 g_7101A98490;  // 0x7101A98490
+extern u32 g_7101A98494;  // 0x7101A98494
+extern u32 g_7101A98498;  // 0x7101A98498
+extern u32 g_7101A9849C;  // 0x7101A9849C
+extern u32 g_7101A984A0;  // 0x7101A984A0
+
+void Init_01316350() {  // 0x7101316350
+    g_7101A983A0 = 0;
+    g_7101A983A4 = 0x54484B41;
+    g_7101A983A8 = 0x434F4D50;
+    g_7101A983AC = 0x54454D50;
+    g_7101A983B0 = 0;
+    g_7101A983B4 = 0x41435456;
+    g_7101A983B8 = 0x49435456;
+    g_7101A983BC = 0;
+    g_7101A983C0 = 0x41435456;
+    g_7101A983C4 = 0x49435456;
+    g_7101A983C8 = 0x5844454C;
+    g_7101A983CC = 0x4C414354;
+    g_7101A983D0 = 0x54414354;
+    g_7101A983D4 = 0x41434D50;
+    g_7101A983D8 = 0x49434D50;
+    g_7101A983DC.f_0 = 0xF1735348;
+    g_7101A983DC.f_4 = 0;
+    g_7101A983DC.f_C = 0;
+    g_7101A983F0.f_0 = 0x8E3F9FA5;
+    g_7101A983F0.f_4 = 0;
+    g_7101A983F0.f_C = 0;
+    g_7101A98404.f_0 = 0x12D934F4;
+    g_7101A98404.f_4 = 0;
+    g_7101A98404.f_C = 0;
+    g_7101A98418 = 0xFFFFFFFFFFFFFFFF;
+    g_7101A98420 = 0xFFFFFFFFFFFFFFFF;
+    g_7101A98428.f_0 = 0x69D08E75;
+    g_7101A98428.f_4 = 0;
+    g_7101A98428.f_C = 0;
+    g_7101A98440 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_7101A98450 = 0x76984383;
+    g_7101A98454 = 0xCED6C88E;
+    g_7101A98458 = 0xF25C60EF;
+    g_7101A9845C = 0xD93B217B;
+    g_7101A98460 = -30.59360122680664f;
+    g_7101A98464 = 0xDC9F57E1;
+    g_7101A98468 = 0x2503E588;
+    g_7101A9846C = 0xF6D3FB3B;
+    g_7101A98470 = -1.2046703545820492e-07f;
+    g_7101A98474 = 0x668A7E40;
+    g_7101A98478 = 0x276299B8;
+    g_7101A9847C = 0x2FFA0B9E;
+    g_7101A98480 = 3815234.0f;
+    g_7101A98484 = 0xA183CD0A;
+    g_7101A98488 = 0x2B6DCA29;
+    g_7101A9848C = 0x919B84B3;
+    g_7101A98490 = 0xD71CB31;
+    g_7101A98494 = 0xF6AF408D;
+    g_7101A98498 = 0x6351F45F;
+    g_7101A9849C = 0xEBBD2A04;
+    g_7101A984A0 = 0xD09D65B6;
+    g_7101A984B0 = Obj_7101A984B0{0xBF800000, 0xB3BBBD2E, 0x3F80000000000000, 0, 0x33BBBD2E, 0xBF800000};
+}

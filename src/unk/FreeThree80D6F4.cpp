@@ -1,0 +1,22 @@
+// Frees three buffers (+0x40, +0x30, +0x20) with the global Free. Names are guesses.
+#include "types.h"
+
+void Free(void* ptr);  // 0x7100002A38
+
+struct Buffers80D6F4 {
+    u8 unk00[0x20];
+    void* mBuffer20;  // 0x20
+    u8 unk28[8];
+    void* mBuffer30;  // 0x30
+    u8 unk38[8];
+    void* mBuffer40;  // 0x40
+};
+
+void FreeBuffers80D6F4(Buffers80D6F4* b);  // 0x710080D6F4
+
+// 0x710080D6F4
+void FreeBuffers80D6F4(Buffers80D6F4* b) {
+    Free(b->mBuffer40);
+    Free(b->mBuffer30);
+    Free(b->mBuffer20);
+}

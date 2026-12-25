@@ -1,0 +1,276 @@
+#pragma once
+// A block of render states with a dirty bit per group; Merge copies the groups that are set in the
+// source. Layout from the merge in 0x7100052684; names are guesses.
+#include "types.h"
+
+extern const u32* const kDefaultTargetData;  // 0x71018238A0
+extern const u32 kDefaultState104A;          // 0x7101825398
+extern const u32 kDefaultState104B;          // 0x710182EFB0
+
+struct RenderStateTarget {
+    u32 data[12];
+};
+struct RenderStateViewport {
+    u32 data[4];
+};
+
+struct RenderStateBlock {
+    u32 dirty;                       // 0x000
+    u8 state04;                      // 0x004, bit 1
+    u8 state05;                      // 0x005, bit 2
+    u8 _006[2];
+    u32 state08[3];                  // 0x008, bit 3
+    u32 state14[3];                  // 0x014, bit 12
+    u32 state20[5];                  // 0x020, bit 4
+    u16 state34;                     // 0x034, bit 11
+    u8 state36;                      // 0x036, bit 11
+    u8 state37;                      // 0x037, bit 13
+    u32 targetMode;                  // 0x038, bit 0
+    s32 targetCount;                 // 0x03C
+    RenderStateTarget targets[2];    // 0x040
+    u16 stateA0;                     // 0x0A0, bit 10
+    u8 _0A2[2];
+    s32 viewportCount;               // 0x0A4, bit 9
+    RenderStateViewport viewports[4];  // 0x0A8
+    u32 stateE8;                     // 0x0E8, bit 5
+    u32 stateEC[4];                  // 0x0EC, bit 6
+    u32 stateFC;                     // 0x0FC, bit 7
+    u32 state100;                    // 0x100, bit 8
+    u32 state104[3];                 // 0x104, bit 14
+    u32 state110;                    // 0x110, bit 15
+
+    [[gnu::always_inline]] void Merge(const RenderStateBlock& s) {
+        if (s.dirty & 1) {
+            dirty |= 1;
+            targetMode = s.targetMode;
+            if (this != &s) {
+                for (s32 i = 0; i < s.targetCount; i++)
+                    targets[i] = s.targets[i];
+                targetCount = s.targetCount;
+            }
+        }
+        if (s.dirty & 2) {
+            state04 = s.state04;
+            dirty |= 2;
+        }
+        if (s.dirty & 4) {
+            state05 = s.state05;
+            dirty |= 4;
+        }
+        if (s.dirty & 8) {
+            dirty |= 8;
+            state08[0] = s.state08[0];
+            state08[1] = s.state08[1];
+            state08[2] = s.state08[2];
+        }
+        if (s.dirty & 0x20) {
+            stateE8 = s.stateE8;
+            dirty |= 0x20;
+        }
+        if (s.dirty & 0x40) {
+            dirty |= 0x40;
+            for (int i = 0; i < 4; i++)
+                stateEC[i] = s.stateEC[i];
+        }
+        if (s.dirty & 0x80) {
+            stateFC = s.stateFC;
+            dirty |= 0x80;
+        }
+        if (s.dirty & 0x100) {
+            state100 = s.state100;
+            dirty |= 0x100;
+        }
+        if (s.dirty & 0x400) {
+            dirty |= 0x400;
+            stateA0 = s.stateA0;
+        }
+        if (s.dirty & 0x10) {
+            dirty |= 0x10;
+            for (int i = 0; i < 5; i++)
+                state20[i] = s.state20[i];
+        }
+        if (s.dirty & 0x800) {
+            dirty |= 0x800;
+            state34 = s.state34;
+            state36 = s.state36;
+        }
+        if (s.dirty & 0x1000) {
+            dirty |= 0x1000;
+            state14[0] = s.state14[0];
+            state14[1] = s.state14[1];
+            state14[2] = s.state14[2];
+        }
+        if (s.dirty & 0x2000) {
+            dirty |= 0x2000;
+            state37 = s.state37;
+        }
+        if (s.dirty & 0x4000) {
+            dirty |= 0x4000;
+            state104[0] = s.state104[0];
+            state104[1] = s.state104[1];
+            state104[2] = s.state104[2];
+        }
+        if (s.dirty & 0x200) {
+            dirty |= 0x200;
+            if (this != &s) {
+                for (s32 i = 0; i < s.viewportCount; i++)
+                    viewports[i] = s.viewports[i];
+                viewportCount = s.viewportCount;
+            }
+        }
+        if (s.dirty & 0x8000) {
+            state110 = s.state110;
+            dirty |= 0x8000;
+        }
+    }
+
+    // default values for the groups in bits
+    [[gnu::always_inline]] void Reset(u32 bits) {
+        if (bits & 1) {
+            targetCount = 1;
+            targetMode = 0xFFFFFFFF;
+            RenderStateTarget& t = targets[0];
+            t.data[0] = 0;
+            t.data[1] = 0;
+            t.data[2] = 1;
+            t.data[3] = 0;
+            t.data[4] = 0;
+            t.data[5] = 1;
+            t.data[6] = 0;
+            dirty |= 1;
+            const u32* def = kDefaultTargetData;
+            t.data[7] = def[0];
+            t.data[8] = def[1];
+            t.data[9] = def[2];
+            t.data[10] = def[3];
+            t.data[11] = 0xFFFFFFFF;
+        }
+        if (bits & 2) {
+            dirty |= 2;
+            state04 = 2;
+        }
+        if (bits & 4) {
+            state05 = 0;
+            dirty |= 4;
+        }
+        if (bits & 8) {
+            dirty |= 8;
+            state08[0] = 1;
+            state08[1] = 4;
+            state08[2] = 1;
+        }
+        if (bits & 0x20) {
+            dirty |= 0x20;
+            stateE8 = 1;
+        }
+        if (bits & 0x40) {
+            dirty |= 0x40;
+            stateEC[0] = 0;
+            stateEC[1] = 0;
+            stateEC[2] = 0;
+            stateEC[3] = 0x3F800000;
+        }
+        if (bits & 0x80) {
+            dirty |= 0x80;
+            stateFC = 0x3F800000;
+        }
+        if (bits & 0x100) {
+            state100 = 0;
+            dirty |= 0x100;
+        }
+        if (bits & 0x400) {
+            dirty |= 0x400;
+            stateA0 = 0xFF0F;
+        }
+        if (bits & 0x10) {
+            state20[4] = 0;
+            dirty |= 0x10;
+            state20[0] = 0;
+            state20[1] = 0;
+            state20[2] = 0;
+            state20[3] = 0;
+        }
+        if (bits & 0x800) {
+            dirty |= 0x800;
+            state34 = 0xFF00;
+            state36 = 0xFF;
+        }
+        if (bits & 0x1000) {
+            state14[0] = 0;
+            state14[1] = 0;
+            state14[2] = 0;
+            dirty |= 0x1000;
+        }
+        if (bits & 0x2000) {
+            state37 = 0;
+            dirty |= 0x2000;
+        }
+        if (bits & 0x4000) {
+            state104[2] = 0;
+            state104[0] = kDefaultState104A;
+            dirty |= 0x4000;
+            state104[1] = kDefaultState104B;
+        }
+        if (bits & 0x200) {
+            viewportCount = 0;
+            dirty |= 0x200;
+        }
+        if (bits & 0x8000) {
+            dirty |= 0x8000;
+            state110 = 0x3F800000;
+        }
+    }
+
+    [[gnu::always_inline]] void Assign(const RenderStateBlock& s) {
+        dirty = s.dirty;
+        state04 = s.state04;
+        state05 = s.state05;
+        for (int i = 0; i < 3; i++)
+            state08[i] = s.state08[i];
+        for (int i = 0; i < 3; i++)
+            state14[i] = s.state14[i];
+        for (int i = 0; i < 5; i++)
+            state20[i] = s.state20[i];
+        state34 = s.state34;
+        state36 = s.state36;
+        state37 = s.state37;
+        targetMode = s.targetMode;
+        if (this != &s) {
+            for (s32 i = 0; i < s.targetCount; i++)
+                targets[i] = s.targets[i];
+            targetCount = s.targetCount;
+            stateA0 = s.stateA0;
+            for (s32 i = 0; i < s.viewportCount; i++)
+                viewports[i] = s.viewports[i];
+            viewportCount = s.viewportCount;
+        }
+        stateE8 = s.stateE8;
+        for (int i = 0; i < 4; i++)
+            stateEC[i] = s.stateEC[i];
+        stateFC = s.stateFC;
+        state100 = s.state100;
+        for (int i = 0; i < 3; i++)
+            state104[i] = s.state104[i];
+        state110 = s.state110;
+    }
+};
+static_assert(sizeof(RenderStateBlock) == 0x114);
+
+struct RenderViewSource {
+    u8 _00[0xC];
+    u32 view[4];  // 0x0C
+};
+
+struct RenderDrawContext {
+    void ApplyStates(const RenderStateBlock* s);  // 0x7100052684
+    void SetStates(const RenderStateBlock* s);    // 0x710006DEC0
+
+    u8 _000[0x828];
+    RenderViewSource* overrideView;  // 0x828
+    u8 _830[0x988 - 0x830];
+    RenderViewSource* defaultView;   // 0x988
+    u8 _990[0x9B0 - 0x990];
+    RenderStateBlock current;        // 0x9B0
+    RenderStateBlock pending;        // 0xAC4
+    u32 view[4];                     // 0xBD8
+};

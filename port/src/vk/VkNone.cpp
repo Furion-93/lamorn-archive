@@ -1,0 +1,17 @@
+// The renderer of VkGl.h left out of the build: glslang or the Vulkan headers were not found (tools/fetch_vulkan.py).
+#include "VkGl.h"
+#include "port/Port.h"
+
+namespace port::vk {
+bool Start(SDL_Window*) {
+    port::Log("vk: this program was built without the Vulkan renderer");
+    return false;
+}
+bool Running() { return false; }
+void* GetProc(const char*) { return nullptr; }
+bool PipelineReady(unsigned) { return true; }
+void HurryProgram(unsigned, bool) {}
+void DrawableSize(int* w, int* h) { *w = *h = 0; }
+void Swap(int) {}
+void Stop() {}
+}  // namespace port::vk

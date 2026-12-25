@@ -1,0 +1,45 @@
+// Sets a clamped length and caches its reciprocal estimate (0 for tiny values). Names are guesses.
+#include <arm_neon.h>
+
+#include "types.h"
+
+struct RangeRecip80A100 {
+    u8 mUnk000[0x9A8];
+    f32 mMin;      // 0x9A8
+    f32 mValue;    // 0x9AC
+    f32 mRecip;    // 0x9B0
+    u8 mBounded;   // 0x9B4
+    u8 mUnk9B5[3];
+    f32 mExtent;   // 0x9B8
+};
+
+static inline f32 Max80A100(f32 a, f32 b) {
+    return b - a >= 0.0f ? b : a;
+}
+
+void SetValue80A100(RangeRecip80A100* self, f32 v);  // 0x710080A100
+
+// 0x710080A100
+[[gnu::cold]] void SetValue80A100(RangeRecip80A100* self, f32 v) {  // hot
+    // Max(v, 0), or Min(Max(v, 0), hi) when bounded, through one shared select
+    f32 x, y, diff;
+    if (!self->mBounded) {
+        x = v;
+        y = 0.0f;
+        diff = y - x;
+    } else {
+        f32 cur = self->mValue;  // warm 100
+        f32 top = cur + self->mExtent;  // warm 100
+        y = top - Max80A100(cur - self->mMin, 0.0f);  // warm 100
+        x = Max80A100(v, 0.0f);  // warm 100
+        diff = x - y;  // warm 100
+    }
+    v = diff >= 0.0f ? y : x;
+    self->mValue = v;
+    float32x2_t r;
+    if (v > 1.1920929e-7f)
+        r = vrecpe_f32(vset_lane_f32(v, vdup_n_f32(1.0f), 0));
+    else
+        r = vdup_n_f32(0.0f);  // warm 10
+    self->mRecip = vget_lane_f32(r, 0);
+}

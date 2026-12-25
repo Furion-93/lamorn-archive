@@ -1,0 +1,52 @@
+// Static initializer: constant tables and ids of one translation unit.
+// Layout and order follow the original (tools/gen_init.py).
+#include "types.h"
+#include "util/Guid.h"
+
+typedef u64 u64a4 [[gnu::aligned(4)]];
+
+extern u64a4 g_710192BC80;  // 0x710192BC80
+extern Guid g_710192BC88;  // 0x710192BC88
+extern u32 g_710192A020;  // 0x710192A020
+extern u32 g_710192BC44;  // 0x710192BC44
+extern u32 g_710192BC48;  // 0x710192BC48
+extern u32 g_710192BC4C;  // 0x710192BC4C
+extern u32 g_710192BC50;  // 0x710192BC50
+extern u32 g_710192BC54;  // 0x710192BC54
+extern u32 g_710192BC58;  // 0x710192BC58
+extern u32 g_710192BC5C;  // 0x710192BC5C
+extern u32 g_710192BC60;  // 0x710192BC60
+extern u32 g_710192BC64;  // 0x710192BC64
+extern u32 g_710192BC68;  // 0x710192BC68
+extern u32 g_710192BC6C;  // 0x710192BC6C
+extern u32 g_710192BC70;  // 0x710192BC70
+extern u32 g_710192BC74;  // 0x710192BC74
+extern u32 g_710192BC78;  // 0x710192BC78
+extern u32 g_710192BC7C;  // 0x710192BC7C
+extern u32 g_710192BC98;  // 0x710192BC98
+extern f32 g_710192BC9C;  // 0x710192BC9C
+extern u32 g_710192BCA0;  // 0x710192BCA0
+
+void Init_00FA8A40() {  // 0x7100FA8A40
+    g_710192A020 = 0;
+    g_710192BC44 = 0;
+    g_710192BC48 = 0x54484B41;
+    g_710192BC4C = 0x434F4D50;
+    g_710192BC50 = 0x54454D50;
+    g_710192BC54 = 0;
+    g_710192BC58 = 0x41435456;
+    g_710192BC5C = 0x49435456;
+    g_710192BC60 = 0;
+    g_710192BC64 = 0x41435456;
+    g_710192BC68 = 0x49435456;
+    g_710192BC6C = 0x5844454C;
+    g_710192BC70 = 0x4C414354;
+    g_710192BC74 = 0x54414354;
+    g_710192BC78 = 0x41434D50;
+    g_710192BC7C = 0x49434D50;
+    g_710192BC80 = 0xFFFFFFFFFFFFFFFF;
+    g_710192BC88 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_710192BC98 = 0x9B6AE027;
+    g_710192BC9C = -112.96903228759766f;
+    g_710192BCA0 = 0xEB001A73;
+}

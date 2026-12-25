@@ -1,0 +1,846 @@
+// The running side of "PC Settings" (port/PcMenu.h): what the rows and pages in the game's menus do. The linker sends the message
+// handlers of the menu's components here first (--wrap, tools/x86link.py); messages with our numbers (src/pcmenu/Pages.h) end
+// here, all others go on to the game unchanged. So the game's options and its save never hear of our settings.
+//
+// Pages. Every page has a list and a switch. The scene tells all switches when the whole menu opens (kShow + page): the one of the
+// current page goes on, the others off, and their outputs show rows and turn lists on. A list that comes on names itself
+// (kList + page). In the pause menu showing and taking input are two steps (kInput + page). Pages change from inside the update of
+// their list: by a row that sends kGo + page, and back by B, which Input.cpp keeps from the game while a page has one before it.
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#include "../src/pcmenu/Pages.h"
+#include "SaveSlots.h"
+#include "nn/oe.h"
+#include "nn/settings.h"
+#include "nvn/nvn_port.h"
+#include "port/PcMenu.h"
+#include "port/Port.h"
+
+#define GAME __attribute__((sysv_abi))
+
+using namespace port::pcmenu;
+namespace settings = port::settings;
+using u8 = uint8_t;
+using u32 = uint32_t;
+using u64 = uint64_t;
+using i64 = int64_t;
+
+extern "C" {
+GAME u64 __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f);
+GAME u64 __real__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);                    // slider
+GAME u64 __real__ZN20CFloatValueComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);     // number
+GAME u64 __real__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(u8* self, u8* world, u8* message);
+GAME u64 __real__ZN15CListController13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);  // list
+GAME void __real__ZN15CListController4TickEP12StateContextf(u8* list, u8* world, float seconds);                 // update of a list
+GAME u32 __real_Fn_710018BDA8(u8* table, u64 key, u8* args, u64 a3, u8* out);       // looks a text up
+GAME u64 Fn_710018F034(u8* string, u64 length);                                     // storage for so many characters
+GAME u64 Fn_710018B4E0(u8* text, u8* world);                                        // builds the picture of a text again
+GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f);
+GAME u64 __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);
+GAME u32 MoveFocus(u8* item, u8* world, u64 handle) __asm__("_ZN9CMenuItem9MoveFocusEP12StateContext10ItemHandle");  // to the item noted in it
+GAME u8* PictureTable(u8* current) __asm__("_Z9Get18BB00P9Obj18BB00");
+GAME u32* PictureRedirect(u8* map, int key) __asm__("_ZN15SortedMapE28DDC4FindEi");
+}
+
+namespace {
+
+enum : u32 { mTrue = 0x9C2A6BBE, mFalse = 0x48F65003, mAgain = 0xBA7CE752, mRead = 0xA76343E5, mSliderRead = 0x34A6AB03, mNumber = 0x909DFDC5,
+             kSliderType = 0x5F0FA37C };
+
+template <class T>
+T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<u8*>(p) + offset); }
+
+i64 Ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+struct Message {  // of the game, as its handlers read it
+    alignas(16) u8 bytes[160] = {};
+    explicit Message(u32 id) { At<u32>(bytes, 0x40) = id, At<u8*>(bytes, 0x48) = bytes + 96; }
+};
+u32& Id(u8* message) { return At<u32>(message, 0x40); }
+u8* Payload(u8* message) { return At<u8*>(message, 0x48); }
+
+// ---- components by handle, in the world's table
+u8* Component(u8* world, u32 handle) {
+    if (handle == ~0u) return nullptr;
+    u8* o = At<u8*>(world, 0x570160 + (size_t)(handle & 0x1FFFF) * 16);
+    return o && At<u32>(o, 0x18) == handle ? o : nullptr;
+}
+struct Ref {  // one that is remembered: only used in its world, and only while the table still has it
+    u8 *object = nullptr, *world = nullptr;
+    u32 handle = 0;
+    void Set(u8* o, u8* w) { object = o, world = w, handle = At<u32>(o, 0x18); }
+    u8* Get(u8* w) const { return object && w == world && Component(w, handle) == object ? object : nullptr; }
+};
+u32 TypeOf(u8* o) { return ((GAME u32(*)(u8*))At<u64>(At<u8*>(o, 0), 16))(o); }
+
+// ============================================================================ pages
+
+struct PageSet {
+    const char* name;
+    u32 show, input, list, go;
+    int first;  // the page of the list of categories; the categories follow
+    int current = 0, count = 0, want = -1, inputWait = 0, lost = 0;
+    bool busy = false;
+    i64 runs = 0;
+    Ref shows[kPages + 1], inputs[kPages + 1], lists[kPages + 1];
+
+    int Parent() const { return current > first ? first : current == first ? first - 1 : -1; }
+    int Category() const { return current > first ? current - first - 1 : -1; }  // -1: not on one of ours
+};
+PageSet gTitle{"title", kShowTitle, 0, kListTitle, kGoTitle, 1};
+PageSet gPause{"pause", kShowPause, kInputPause, kListPause, kGoPause, 0};
+PageSet& Newest() { return gPause.runs > gTitle.runs ? gPause : gTitle; }
+
+struct Control {  // the rows that show a value now: read again after a reset
+    int id;
+    bool slider;
+    Ref ref;
+};
+std::vector<Control> gControls;
+int gTold[settings::kIds];  // the position the row of a setting knows
+void NoteControl(int id, bool slider, u8* self, u8* world) {
+    for (Control& c : gControls)
+        if (c.id == id) return c.slider = slider, c.ref.Set(self, world);
+    gControls.push_back({id, slider, {}});
+    gControls.back().ref.Set(self, world);
+}
+void TellControl(const Control& c, u8* world) {  // the row reads its value again
+    u8* o = c.ref.Get(world);
+    if (!o) return;
+    Message m(kRow + (u32)c.id);
+    if (c.slider) __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(o, world, m.bytes);
+    else __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(o, world, m.bytes, 0);
+}
+struct GreyRow {
+    Ref ref;
+    PageSet* set;
+    int page;
+    bool on;  // what the row was told last
+};
+GreyRow gGrey[settings::kIds];
+bool gNudge = false;
+i64 gAsked[kActions] = {}, gResetDone = 0;  // when A was pressed on an action row: it wants a second press
+
+u64 SwitchTo(u8* self, u8* world, u8* message, float f, bool on) {  // sets the switch and makes it report, so that its outputs run
+    const u32 id = Id(message);
+    Id(message) = on ? mTrue : mFalse;
+    const u64 r = __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(self, world, message, f);
+    Id(message) = mAgain;
+    __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(self, world, message, f);
+    Id(message) = id;
+    return r;
+}
+void SendSwitch(u8* self, u8* world, u32 id) {
+    Message m(id);
+    if (self) __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(self, world, m.bytes, 0);
+}
+
+bool PageSwitch(PageSet& s, u8* self, u8* world, u8* message, float f) {
+    const u32 id = Id(message);
+    if (id >= s.show && id < s.show + kPages + 1) {
+        const int k = (int)(id - s.show);
+        if (s.shows[k].object && s.shows[k].Get(world) != self) {  // the menu was loaded again
+            for (int i = 0; i <= kPages; i++) s.shows[i] = s.inputs[i] = s.lists[i] = Ref();
+            s.current = s.count = 0;
+        }
+        s.shows[k].Set(self, world);
+        s.count = std::max(s.count, k + 1);
+        if (k == 0 && !s.busy) s.want = -1, s.inputWait = 0, s.current = 0;  // sent by the menu that opens
+        SwitchTo(self, world, message, f, k == s.current);
+        return true;
+    }
+    if (s.input && id >= s.input && id < s.input + kPages + 1) {
+        const int k = (int)(id - s.input);
+        s.inputs[k].Set(self, world);
+        SwitchTo(self, world, message, f, k == s.current);
+        return true;
+    }
+    return false;
+}
+
+void Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on again, its rows read their values
+    const int from = s.current;
+    if (to < 0 || to >= s.count) return;
+    for (int k = 0; k < s.count; k++)
+        if (!s.shows[k].Get(world)) return;
+    s.busy = true;
+    if (to == from && &s == &gTitle)  // the title's rows read their values only when the menu opens
+        for (const Control& c : gControls)
+            TellControl(c, world);
+    s.current = -1;
+    if (s.input) SendSwitch(s.inputs[from].Get(world), world, s.input + (u32)from);
+    SendSwitch(s.shows[from].Get(world), world, s.show + (u32)from);
+    s.current = to;
+    SendSwitch(s.shows[to].Get(world), world, s.show + (u32)to);
+    if (s.input) s.inputWait = 4;  // the list builds its rows in its first updates: with input before that no row gets the focus
+    s.busy = false;
+    port::Log("pcmenu: %s: page %d -> %d", s.name, from, to);
+    settings::Touch();
+}
+
+void ResetCategory(int category) {
+    const auto& all = Categories();
+    for (int c = 0; c < (int)all.size(); c++) {
+        if (category >= 0 && c != category) continue;
+        if (all[c].key == "Keys") settings::ResetKeys();
+        for (const Entry& e : all[c].entries)
+            if (e.row == Row::Setting) settings::Reset((settings::Id)e.n);
+    }
+}
+
+// a message of our rows to the option component of the game: true if it was one
+bool OurOption(u8* message) {
+    const u32 id = Id(message);
+    u8* p = Payload(message);
+    if (id >= kRow && id < kRow + settings::kIds) {
+        const auto s = (settings::Id)(id - kRow);
+        if (!p || gNudge) return true;
+        if (settings::Of(s).kind == settings::Kind::Switch) settings::SetPosition(s, At<u8>(p, 28) != 0);
+        else if (const float v = At<float>(p, 28); v >= 0.9f) settings::SetPosition(s, (int)std::lround((v - 1) * 10));  // 0: before it has a value
+        gTold[s] = settings::Position(s);
+        return true;
+    }
+    if (id >= kBind && id < kBind + kBinds) {
+        StartCapture((int)(id - kBind));
+        return true;
+    }
+    for (PageSet* s : {&gTitle, &gPause})
+        if (id >= s->go && id < s->go + kPages + 1) {
+            s->want = (int)(id - s->go);
+            return true;
+        }
+    if (id == kResetPage) {
+        PageSet& s = Newest();
+        if (const int c = s.Category(); c >= 0) ResetCategory(c), s.want = s.current;
+        return true;
+    }
+    if (id == kResetAll) {
+        ResetCategory(-1);
+        return true;
+    }
+    if (id >= kActionRow && id < kActionRow + kActions) {
+        const int n = (int)(id - kActionRow);
+        if (n == kMeasureRow) {
+            port::nvn::gl::FindQuality();
+        } else if (n == kSeedRow) {
+            EditSeed();
+        } else if (n == kNewSeedRow) {
+            settings::NewSeed();
+        } else if (n >= kTravelRow) {
+            port::freegame::Ask(n - kTravelRow);
+        } else if (Ms() - gAsked[n] >= 4000) {
+            gAsked[n] = Ms();
+        } else if (n == kResetAllRow) {
+            gAsked[n] = 0, gResetDone = Ms();
+            ResetCategory(-1);
+            Newest().want = Newest().current;
+        } else {
+            port::Quit(true);
+        }
+        settings::Touch();
+        return true;
+    }
+    return false;
+}
+
+// ============================================================================ texts
+
+Lang Language() { return GameLanguage(); }
+
+struct Shown {  // a text that depends on a setting, a key or the device
+    Ref ref;
+    u32 generation;
+};
+std::mutex gShownLock;
+std::vector<Shown> gShown;
+thread_local u8 *tText = nullptr, *tWorld = nullptr;
+
+void Picture(std::u16string* o, int code) { *o += {0xE, 1, 0, 2, (char16_t)(0xCD00 | code)}; }
+int LetterPicture(int letter) { return letter == 'A' ? 0x7B : letter == 'B' ? 0x7C : letter == 'X' ? 0x7D : 0x85; }
+void Button(std::u16string* o, int action, Device device) {
+    const int place = settings::PadButton(action);
+    if (const char16_t sign = HasSymbols() ? SymbolOfButton(place, device) : 0) *o += sign;
+    else if (const int letter = LetterOfButton(place, device)) Picture(o, LetterPicture(letter));
+    else *o += u"[" + Fitted(NameOfButton(place, device, Language()), Language()) + u"]";
+}
+
+std::u16string Value(Row row, int n) {
+    const Lang lang = Language();
+    auto text = [&](const char* key) { return *key == '=' ? std::string(key + 1) : std::string(Text(key, lang)); };
+    if (row == Row::Setting) {
+        const auto id = (settings::Id)n;
+        std::string s = text(settings::Of(id).names[(size_t)settings::Position(id)]);
+        if (settings::Pending(id)) s += std::string(" (") + Text("R_Restart", lang) + ")";
+        return Fitted(s, lang);
+    }
+    if (row == Row::Action) {
+        const i64 now = Ms();
+        if (n == kSeedRow) {
+            std::string s = EditedSeed();
+            if (s.empty()) {
+                s = settings::Seed() ? std::to_string(settings::Seed()) : "-";
+                if (settings::Pending(settings::RandoSeed)) s += std::string(" (") + Text("R_Restart", lang) + ")";
+            }
+            return Fitted(s, lang);
+        }
+        if (n == kNewSeedRow) return u"";
+        if (n >= kTravelRow) return Fitted(port::freegame::Waiting() == n - kTravelRow ? Text("R_CloseMenu", lang) : "", lang);
+        if (n == kMeasureRow) return Fitted(port::nvn::gl::FindingQuality() ? Text("R_Measuring", lang) : "", lang);
+        return Fitted(now - gAsked[n] < 4000 ? Text("R_Confirm", lang) : n == kResetAllRow && now - gResetDone < 3000 ? Text("R_Done", lang) : "", lang);
+    }
+    if (Capturing(n)) return Fitted(Text(n < settings::kKeyActions ? "R_PressKey" : "R_PressButton", lang), lang);
+    if (n < settings::kKeyActions) {
+        if (InUse(n)) return Fitted(Text("R_InUse", lang), lang);
+        std::string s;
+        for (int k : settings::Keys(n)) s += (s.empty() ? "" : " / ") + NameOfKey(k, lang);
+        return Fitted(s.empty() ? "-" : s, lang);
+    }
+    if (!Controllers()) return Fitted(Text("R_NoController", lang), lang);
+    std::u16string o;
+    const Device device = ShownDevice() >= kXbox ? ShownDevice() : PadDevice();
+    const int place = settings::PadButton(n - settings::kKeyActions);
+    if (const char16_t sign = HasSymbols() ? SymbolOfButton(place, device) : 0) o += sign;
+    else if (const int letter = LetterOfButton(place, device)) Picture(&o, LetterPicture(letter));
+    else o = Fitted(NameOfButton(place, device, lang), lang);
+    return o;
+}
+
+// signs of the game's button font -> action; from 32 on the sticks, whole or one axis
+enum { kStickL = 32, kStickLX, kStickLY, kStickR, kStickRX, kStickRY };
+int ActionOfSign(u32 sign) {
+    static const std::pair<u32, int> kSigns[] = {
+        {0xE000, 0}, {0xE001, 1}, {0xE002, 2}, {0xE003, 3}, {0xE004, 6}, {0xE005, 7}, {0xE006, 8}, {0xE007, 9}, {0xE00A, 10}, {0xE00B, 11},
+        {0xE00C, 13}, {0xE00E, 14}, {0xE010, 15}, {0xE012, 12}, {0xE025, 5}, {0xE201, kStickL}, {0xE202, kStickR}, {0xE208, kStickRX}, {0xE207, kStickRY}};
+    for (const auto& [s, a] : kSigns)
+        if (s == sign) return a;
+    return -1;
+}
+// a picture number in a text -> the signs the game would draw (its table follows the controls the player chose)
+std::vector<u32> Signs(u8* world, int code) {
+    static u8* good = nullptr;  // not every world has the table
+    u8* t = PictureTable(world + 0x6F0480);
+    if (t && At<u32>(t, 8) == 159) good = t;
+    t = good;
+    std::vector<u32> out;
+    if (!t || At<u32>(t, 8) != 159) return out;
+    u32 i = (u32)code;
+    for (int depth = 0; depth < 16; depth++) {
+        const u32* next = PictureRedirect(t + 0x18, (int)i);
+        if (!next) break;
+        i = *next;
+    }
+    if (i >= 159) return out;
+    u8* e = At<u8*>(t, 0x10) + 0x30 * (size_t)i;
+    const int n = At<int>(e, 8);
+    const uint16_t* s = At<uint16_t*>(e, 16);
+    for (int k = 0; s && k < n && n <= 8; k++)
+        if (s[k]) out.push_back(s[k]);
+    return out;
+}
+
+std::u16string KeysOf(std::initializer_list<int> actions) {
+    std::u16string o;
+    for (int a : actions) {
+        const std::vector<int> keys = settings::Keys(a);
+        if (keys.empty()) continue;
+        if (!o.empty()) o += u'/';
+        o += Fitted(NameOfKey(keys[0], Language()), Language());
+    }
+    return o;
+}
+// what stands for one sign on this device; empty: the game's own picture
+std::u16string SignText(int a, Device device) {
+    const Lang lang = Language();
+    const bool look = settings::Value(settings::MouseLook);
+    if (a >= kStickL) {
+        if (device >= kXbox) return {};
+        if (a >= kStickR && look && !MenuOpen()) return Fitted(Text("R_Mouse", lang), lang);
+        switch (a) {
+        case kStickL: return KeysOf({17, 16, 19, 18});
+        case kStickLX: return KeysOf({16, 18});
+        case kStickLY: return KeysOf({17, 19});
+        case kStickR: return KeysOf({21, 20, 23, 22});
+        case kStickRX: return KeysOf({20, 22});
+        default: return KeysOf({21, 23});
+        }
+    }
+    if (device >= kXbox) return Fitted(NameOfButton(settings::PadButton(a), device, lang), lang);
+    if (device == kMouse && a < 2 && MenuOpen()) return Fitted(Text(a ? "R_RightClick" : "R_LeftClick", lang), lang);
+    std::vector<int> keys = settings::Keys(a);
+    if (look && !MenuOpen())
+        for (int k : keys)
+            if (k >= settings::kMouse1) return Fitted(NameOfKey(k, lang), lang);
+    return keys.empty() ? std::u16string() : Fitted(NameOfKey(keys[0], lang), lang);
+}
+
+// a button picture (tag 1:0) as the device in use has it; leftEnd: where the one for "left" ended in this text
+void Prompt(std::u16string* o, u8* world, int code, Device device, size_t* leftEnd) {
+    const std::vector<u32> signs = Signs(world, code);
+    const int first = signs.empty() ? -1 : ActionOfSign(signs[0]);
+    bool same = first < 0;
+    if (device == kNintendo && !same) {  // its own pictures are right unless the player swapped buttons
+        same = true;
+        for (u32 s : signs)
+            if (const int a = ActionOfSign(s); a >= 0 && a < 16) same &= settings::PadButton(a) == a;
+    }
+    if (same) return Picture(o, code);
+    if (device >= kXbox && signs.size() == 1 && first < 16) {
+        const int place = settings::PadButton(first);
+        if (place >= 12 && place == first) return Picture(o, code);
+        return Button(o, first, device);
+    }
+    if (device == kMouse && signs.size() == 1 && MenuOpen()) {  // "left" "right" side by side: change a value, one click
+        if (first == 12) {
+            *o += u"[" + Fitted(Text("R_LeftClick", Language()), Language()) + u"]";
+            *leftEnd = o->size();
+            return;
+        }
+        if (first == 14 && *leftEnd && o->find_first_not_of(u" /", *leftEnd) == o->npos) return o->resize(*leftEnd);
+    }
+    if (device >= kXbox && HasSymbols() && std::all_of(signs.begin(), signs.end(), [&](u32 s) {  // several buttons: a sign for each
+            const int a = ActionOfSign(s);
+            return a >= 0 && a < 16 && (SymbolOfButton(settings::PadButton(a), device) || LetterOfButton(settings::PadButton(a), device));
+        })) {
+        for (u32 s : signs) Button(o, ActionOfSign(s), device);
+        return;
+    }
+    std::u16string all;
+    for (u32 s : signs) {
+        const int a = ActionOfSign(s);
+        const std::u16string t = a < 0 ? std::u16string() : SignText(a, device);
+        if (t.empty()) return Picture(o, code);
+        if (!all.empty()) all += u'/';
+        all += t;
+    }
+    *o += u"[" + all + u"]";
+}
+
+// changes the text the game looked up for a component; true: it depends on our state
+bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std::u16string* out) {
+    Row row;
+    int n;
+    if (ValueOf(key, &row, &n)) {
+        *out = Value(row, n);
+        return true;
+    }
+    if (key == kFreeGameText) {
+        *out = Fitted(std::string(Text("FreeGame", Language())) + ": " + Text(port::freegame::On() ? "V_On" : "V_Off", Language()), Language());
+        for (char16_t& c : *out)  // capitals like the game's own entries
+            if ((c >= u'a' && c <= u'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7)) c -= 0x20;
+        return true;
+    }
+    if (key.size() == 12 && !key.compare(0, 11, "Port_SlotNo") && key[11] >= '0' && key[11] < '3') {
+        const std::string number = std::to_string(port::slots::SlotInRow(key[11] - '0'));
+        *out = std::u16string(number.begin(), number.end());
+        return true;
+    }
+    if (key.size() == 14 && !key.compare(0, 13, "Port_SlotMark") && key[13] >= '0' && key[13] < '3') {
+        if (const char* mark = port::slots::MarkInRow(key[13] - '0')) *out = Fitted(Text(mark, Language()), Language());
+        return true;
+    }
+    const int category = Newest().Category();
+    if (key == "MenuTitle_Settings") {  // the heading of the pause menu names our page
+        const bool ours = &Newest() == &gPause && category >= 0 && Ms() - gPause.runs < 600;
+        *out = in;
+        if (ours) {
+            *out = Fitted(Text(Categories()[(size_t)category].key.c_str(), Language()), Language());
+            for (char16_t& c : *out)
+                if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xF6) || (c >= 0xF8 && c <= 0xFC)) {
+                    const char16_t up = (char16_t)(c - 32);
+                    if (Fit(up, Language()) == up) c = up;
+                }
+        }
+        return true;
+    }
+    if (!key.compare(0, 20, "Menu_Options_Restore") && key.compare(20, 8, "Defaults") && category >= 0 && Ms() - Newest().runs < 3000) {
+        *out = Fitted(Text("R_AskReset", Language()), Language());
+        return true;
+    }
+    bool any = false;
+    size_t leftEnd = 0;
+    const Device device = ShownDevice();
+    for (size_t i = 0; i < in.size();) {
+        if (in[i] != 0xE || i + 3 >= in.size()) {
+            *out += in[i++];
+            continue;
+        }
+        const size_t length = std::min<size_t>(4 + in[i + 3] / 2, in.size() - i);
+        if (in[i + 1] == 1 && in[i + 2] == 0 && in[i + 3] == 2 && length == 5) any = true, Prompt(out, world, in[i + 4] & 255, device, &leftEnd);
+        else out->append(in, i, length);  // other tags as they are: their parameters can look like one
+        i += length;
+    }
+    return any;
+}
+
+void UpdateTexts(u8* world) {
+    static u32 done = 0;
+    static i64 again = 0;
+    if (Ms() - std::max({gAsked[kResetAllRow], gAsked[kRestartRow], gResetDone + 1000}) < 4200)
+        if (Ms() - again > 250) again = Ms(), settings::Touch();  // these words go away by themselves
+    for (int n = 0; n < settings::kKeyActions; n++) InUse(n);
+    const u32 g = settings::Generation();
+    if (done == g) return;
+    std::vector<u8*> build;
+    bool rest = false;
+    {
+        std::lock_guard lock(gShownLock);
+        for (size_t i = 0; i < gShown.size();) {
+            Shown& s = gShown[i];
+            if (s.ref.world != world) {
+                if (s.generation != g) rest = true;  // its own lists do it
+            } else if (u8* o = s.ref.Get(world)) {
+                if (s.generation != g) s.generation = g, build.push_back(o);
+            } else {
+                gShown[i] = gShown.back();
+                gShown.pop_back();
+                continue;
+            }
+            i++;
+        }
+    }
+    for (u8* o : build) Fn_710018B4E0(o, world);
+    if (!rest) done = g;
+}
+
+// ============================================================================ lists
+
+struct Item {
+    u8* o;
+    float x, y;
+    int state, index;
+};
+bool Place(u8* o, float* x, float* y) {
+    u8* e = At<u8*>(o, 0x20);
+    if (!e) return false;
+    *x = At<float>(e, 0x7C), *y = At<float>(e, 0x80);
+    return *x > -40 && *x < 40 && *y > -400 && *y < 400;
+}
+
+// The pointer: the row under it gets the focus with the game's own function, so cursor, sound and description follow.
+// The menus are 16 x 9 units, the middle is 0, 0. Which kind of list it is shows in the distance of its rows.
+void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries) {  // entries: of the page, null: none of ours
+    if (Current() != kMouse) return;
+    const Pointer p = Where();
+    const int n = At<int>(list, 0xC8);
+    const u32* handles = At<u32*>(list, 0xD0);
+    if (n < 1 || n > 512 || !handles) return;
+    std::vector<Item> it;
+    int focus = -1;
+    for (int i = 0; i < n; i++) {
+        Item x{Component(world, handles[i]), 0, 0, 0, i};
+        if (!x.o || !Place(x.o, &x.x, &x.y)) continue;
+        x.state = At<int>(x.o, 0x80);
+        if (x.state == 4 && focus < 0) focus = (int)it.size();
+        it.push_back(x);
+    }
+    if (focus < 0) return;
+    static struct {
+        u8* list;
+        u32 moves;
+    } seen[4];
+    static int next = 0;
+    int z = 0;
+    while (z < 4 && seen[z].list != list) z++;
+    if (z == 4) z = next++ & 3, seen[z] = {list, 0};
+    const bool moved = seen[z].moves != p.moves;
+    seen[z].moves = p.moves;
+
+    int rows = At<int>(list, 0xD8), first = At<int>(list, 0x11C);
+    if (rows < 1 || rows > n) rows = n;
+    if (first < 0 || first >= rows) first = 0;
+    float dx = 99, dy = 99;
+    for (size_t a = 0; a < it.size(); a++)
+        for (size_t b = a + 1; b < it.size() && it[b].index < rows; b++) {
+            const float h = std::fabs(it[a].x - it[b].x), v = std::fabs(it[a].y - it[b].y);
+            if (h > 0.05f && v < 0.05f) dx = std::min(dx, h);
+            if (v > 0.05f && h < 0.05f) dy = std::min(dy, v);
+        }
+    float left = -2.5f, right = 3, off = 0, half = dy / 2;
+    bool options = false;
+    if (dy < 90 && dx > 90) {
+        if (dy > 0.61f && dy < 0.63f) left = -1.5f, right = 6.5f, off = -0.30f, options = true;  // option pages, title and pause
+        else if (dy < 0.36f) left = -1.8f, right = 0.8f, off = -0.11f;                           // the list on the left of the pause menu
+        else if (dy > 0.59f && dy < 0.61f) left = -0.8f, right = 4, off = 0.10f;                 // title menu
+        else if (dy > 1.5f) left = -6.7f, right = 5.1f, off = 0.32f, half = 0.86f;               // save slots
+    }
+    const int view = it[0].x < -3 ? 9 : 7;
+    int hit = -1;
+    for (int a = 0; a < (int)it.size() && hit < 0; a++) {
+        const Item& i = it[(size_t)a];
+        if (i.index >= rows || (options && (i.index < first || i.index >= first + view))) continue;
+        if (dx < 90) {
+            if (i.y > 4 && rows == 6) {  // the tabs at the top of the pause menu lie on a curve
+                const float x = ((float)i.index - 2.5f) * 0.508f;
+                if (p.x > x - 0.25f && p.x < x + 0.25f && p.y > 3.75f) hit = a;
+            } else if (dy > 90) {
+                const float c = dx > 3 ? i.x + 0.45f : i.x;
+                if (std::fabs(p.x - c) < dx * 0.49f && std::fabs(p.y - i.y) < 0.5f) hit = a;
+            } else if (std::fabs(p.x - i.x) < dx / 2 && std::fabs(p.y - i.y) < dy / 2) {
+                hit = a;
+            }
+        } else if (dy > 90) {
+            if (p.x > i.x - 2.5f && p.x < i.x + 3 && std::fabs(p.y - i.y) < 0.4f) hit = a;
+        } else if (p.x > i.x + left && p.x < i.x + right && std::fabs(p.y - i.y - off) < half) {
+            hit = a;
+        }
+    }
+    // the right half of the pause menu's options has the input: a click into the list on the left leads back to it
+    if (hit < 0 && options && view == 7 && p.x < it[0].x + left - 0.3f && p.y < 3) return SetHit(Hit::Back, p.moves);
+    if (hit < 0 || !it[(size_t)hit].state) return;
+    const Item& h = it[(size_t)hit];
+    Hit what = Hit::Press;
+    const bool press = entries && (size_t)h.index < entries->size() && (*entries)[(size_t)h.index].row != Row::Setting;  // takes A only
+    if (options && !press && rows + h.index < n)  // the value half of a slider: which side of its middle
+        if (u8* v = Component(world, handles[rows + h.index]))
+            if (u8* value = Component(world, At<u32>(v, 0x90)); value && TypeOf(value) == kSliderType) {
+                const float b = p.x - h.x - 3.84f;
+                what = b < -0.15f ? Hit::None : b < 1.08f ? Hit::Left : Hit::Right;
+            }
+    if (h.state == 4) return SetHit(what, p.moves);
+    if (!moved) return;
+    u8* f = it[(size_t)focus].o;
+    At<u32>(f, 0x2AC) = At<u32>(h.o, 0x18);
+    At<float>(f, 0x2B0) = 0;
+    MoveFocus(f, world, At<u32>(f, 0x18));
+}
+
+// Our lists are longer than the game's: a direction that is held goes on, 0.3 s after the press, a row every 0.08 s. The game's menu
+// items can do that, the flag is just off in these lists. Returns whether a row had the focus
+bool UpdateList(u8* list, u8* world, float seconds, bool ours) {
+    static struct {
+        u32 row = 0;
+        bool held = false;
+        i64 at = 0;
+    } last;
+    u8* focus = nullptr;
+    if (ours)
+        for (int i = 0, n = At<int>(list, 0xC8); i < n && !focus; i++)
+            if (u8* o = Component(world, At<u32*>(list, 0xD0)[i]); o && At<int>(o, 0x80) == 4) focus = o;
+    u8* data = focus ? At<u8*>(focus, 0x30) : nullptr;
+    if (!data || At<u8>(data, 0xA4)) {
+        __real__ZN15CListController4TickEP12StateContextf(list, world, seconds);
+        return focus != nullptr;
+    }
+    const u32 row = At<u32>(focus, 0x18), before = last.row;
+    const float wait = At<float>(focus, 0xAC);
+    if (Ms() - last.at > 250) last.held = false;
+    else if (row != before) last.held = wait > 0;  // a press moved the focus and gave the new row the delay
+    else if (wait <= 0) last.held = false;
+    last.row = row, last.at = Ms();
+    const float delay = At<float>(data, 0x9C), repeat = At<float>(data, 0xA0);
+    At<float>(data, 0x9C) = 0.30f, At<float>(data, 0xA0) = 0.08f, At<u8>(data, 0xA4) = last.held;
+    __real__ZN15CListController4TickEP12StateContextf(list, world, seconds);
+    At<float>(data, 0x9C) = delay, At<float>(data, 0xA0) = repeat, At<u8>(data, 0xA4) = 0;  // several rows share this block
+    if (wait > 0 && At<float>(focus, 0xAC) == wait) last.held = false;                      // did not count down: let go
+    return true;
+}
+
+void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
+    UpdateTexts(world);
+    if (!At<u8>(list, 0x105)) {  // takes no input (yet)
+        PageSet& s = gPause;
+        if (s.inputWait && s.current >= 0 && s.lists[s.current].Get(world) == list && !--s.inputWait)
+            SendSwitch(s.inputs[s.current].Get(world), world, s.input + (u32)s.current);
+        return;
+    }
+    ListRuns();
+    const auto& all = Categories();
+    const int category = set ? set->Category() : -1;
+    MouseOnList(list, world, category >= 0 ? &all[(size_t)category].entries : nullptr);
+    if (!set) return;
+    PageSet& s = *set;
+    s.runs = Ms();
+    PageRuns(s.Parent() >= 0);
+    static u32 grey = 0;
+    if (const u32 g = settings::Generation(); g != grey) {  // rows that depend on another one
+        grey = g;
+        const std::vector<Control> controls = gControls;
+        for (const Control& c : controls)  // changed by another row (Quality) or a key: else the next press counts from the old value
+            if (gTold[c.id] != settings::Position((settings::Id)c.id)) TellControl(c, world);
+        for (int i = 0; i < settings::kIds; i++)
+            if (gGrey[i].set == set && gGrey[i].page == s.current && gGrey[i].on != settings::Enabled((settings::Id)i))  // the message takes the focus away
+                SendSwitch(gGrey[i].ref.Get(world), world, kGrey + (u32)i);
+    }
+    // the row with the focus became unusable (the controller is gone): show the page again, its first usable row gets it
+    s.lost = focus ? 0 : s.lost + 1;
+    if (s.lost > 20 && s.want < 0) s.want = s.current, s.lost = 0;
+    const bool back = TakeBack();
+    if (s.want >= 0) {
+        const int to = s.want;
+        s.want = -1;
+        Go(s, world, to);
+    } else if (back && s.Parent() >= 0) {
+        Go(s, world, s.Parent());
+    }
+}
+
+}  // namespace
+
+// ============================================================================ the game's functions
+
+extern "C" {
+
+GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f) {
+    const u32 id = Id(message);
+    if (id >> 16 == 0x5043) {
+        if (id == kResetAsk) return SwitchTo(self, world, message, f, gTitle.current == 0);
+        if (PageSwitch(gTitle, self, world, message, f) || PageSwitch(gPause, self, world, message, f)) return 0;
+        if (id >= kGrey && id < kGrey + settings::kIds) {
+            const int n = (int)(id - kGrey);
+            PageSet* set = gTitle.shows[0].Get(world) ? &gTitle : &gPause;
+            if (!gGrey[n].ref.Get(world) || gGrey[n].ref.object != self) gGrey[n].ref.Set(self, world);
+            gGrey[n].set = set, gGrey[n].page = set->current, gGrey[n].on = settings::Enabled((settings::Id)n);
+            return SwitchTo(self, world, message, f, gGrey[n].on);
+        }
+        u8* p = Payload(message);
+        if (id >= kRow && id < kRow + settings::kIds && p) {  // the menu asks for the value: a normal answer with ours in it
+            const int n = (int)(id - kRow);
+            NoteControl(n, false, self, world);
+            gTold[n] = settings::Position((settings::Id)n);
+            const u8 keep = At<u8>(p, 8);
+            At<u8>(p, 8) = settings::Value((settings::Id)n) != 0;
+            Id(message) = mRead;
+            const u64 r = __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(self, world, message, f);
+            At<u8>(p, 8) = keep, Id(message) = id;  // others get the same message
+            return r;
+        }
+    }
+    return __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(self, world, message, f);
+}
+
+GAME u64 __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message) {
+    const u32 id = Id(message);
+    u8* p = Payload(message);
+    if (id < kRow || id >= kRow + settings::kIds || !p) return __real__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(self, world, message);
+    const auto s = (settings::Id)(id - kRow);
+    NoteControl((int)s, true, self, world);
+    const float keep = At<float>(p, 8);
+    const int position = settings::Position(s);
+    gTold[s] = position;
+    Id(message) = mSliderRead;
+    if (!position) {  // at its lowest value a slider sees no change and never sends its number: one step up first
+        At<float>(p, 8) = 1.1f;
+        gNudge = true;
+        __real__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(self, world, message);
+        gNudge = false;
+    }
+    At<float>(p, 8) = 1.0f + 0.1f * (float)position;
+    const u64 r = __real__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(self, world, message);
+    At<float>(p, 8) = keep, Id(message) = id;
+    return r;
+}
+
+GAME u64 __wrap__ZN20CFloatValueComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message) {
+    const u32 id = Id(message);
+    u8* p = Payload(message);
+    if (id < kRow || id >= kRow + settings::kIds || !p) return __real__ZN20CFloatValueComponent13HandleMessageEP12StateContextP7Message(self, world, message);
+    const settings::Info& s = settings::Of((settings::Id)(id - kRow));
+    const float keep = At<float>(p, 8);  // the position
+    At<float>(p, 8) = (float)(s.low + (int)std::lround(keep) * s.step);
+    Id(message) = mNumber;
+    const u64 r = __real__ZN20CFloatValueComponent13HandleMessageEP12StateContextP7Message(self, world, message);
+    At<float>(p, 8) = keep, Id(message) = id;
+    return r;
+}
+
+GAME u64 __wrap__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(u8* self, u8* world, u8* message) {
+    if (Id(message) >> 16 == 0x5043 && OurOption(message)) return 0;
+    return __real__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(self, world, message);
+}
+
+GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message) {
+    const u32 id = Id(message);
+    if (id == kQuitGame) {
+        port::Log("pcmenu: quit from the main menu");
+        port::Quit(false);
+        return 0;
+    }
+    if (id == kFreeGame) {
+        port::freegame::Press();
+        return 0;
+    }
+    if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
+    for (PageSet* s : {&gTitle, &gPause})
+        if (id >= s->list && id < s->list + kPages + 1) {
+            s->lists[id - s->list].Set(self, world);
+            return 0;
+        }
+    return __real__ZN15CListController13HandleMessageEP12StateContextP7Message(self, world, message);
+}
+
+// The work of the two functions below is in functions of the host's calling convention: GCC 13's MinGW makes code for a
+// sysv_abi function with cleanups (string, vector) that its assembler refuses.
+[[gnu::noinline]] static void Update(u8* list, u8* world, float seconds) {
+    PageSet* set = nullptr;
+    for (PageSet* s : {&gTitle, &gPause})
+        if (s->current >= 0 && s->lists[s->current].Get(world) == list) set = s;
+    port::slots::TickList(list, world);
+    const bool focus = UpdateList(list, world, seconds, set && At<u8>(list, 0x105));
+    AfterList(list, world, set, focus);
+}
+GAME void __wrap__ZN15CListController4TickEP12StateContextf(u8* list, u8* world, float seconds) {
+    if (!Installed()) return __real__ZN15CListController4TickEP12StateContextf(list, world, seconds);
+    Update(list, world, seconds);
+}
+
+// The function that makes the text of a text component. It returns a struct, whose place comes in r10 (tools/x86_ir.py: as x8 on the
+// console), which C++ cannot pass on: note the component, then go on as if nothing had been there.
+GAME void PcMenuNoteText(u8* self, u8* world) {
+    if (At<u64>(self, 0xE0)) tText = self, tWorld = world;  // with a key the look up follows right away
+}
+__asm__(R"(
+.globl __wrap__Z10Init18B9B4P9Obj18B9B4Ph
+__wrap__Z10Init18B9B4P9Obj18B9B4Ph:
+    pushq %r10
+    pushq %rdi
+    pushq %rsi
+    call PcMenuNoteText
+    popq %rsi
+    popq %rdi
+    popq %r10
+    jmp __real__Z10Init18B9B4P9Obj18B9B4Ph
+)");
+
+[[gnu::noinline]] static u32 NewText(u32 r, u8* self, u8* out) {
+    const char* name = At<const char*>(self, 0xD0);
+    const u64 length = At<u64>(self, 0xE0), size = At<u64>(out, 16);
+    const char16_t* text = At<const char16_t*>(out, 0);
+    if (!name || !length || length > 200 || size > 4000 || (size && !text)) return r;
+    const std::u16string in(text ? text : u"", (size_t)size);
+    std::u16string changed;
+    if (!ChangeText(std::string(name, (size_t)length), in, tWorld, &changed)) return r;
+    {
+        std::lock_guard lock(gShownLock);
+        const u32 g = settings::Generation();
+        Shown* s = nullptr;
+        for (Shown& x : gShown)
+            if (x.ref.object == self) s = &x;
+        if (!s) gShown.push_back({}), s = &gShown.back();
+        s->ref.Set(self, tWorld);
+        s->generation = g;
+    }
+    if (changed == in) return r;
+    Fn_710018F034(out, std::max<u64>(changed.size(), size));  // copies the old text into the new storage
+    char16_t* to = At<char16_t*>(out, 0);
+    std::memcpy(to, changed.c_str(), 2 * changed.size() + 2);
+    At<u64>(out, 16) = changed.size();
+    return r;
+}
+GAME u32 __wrap_Fn_710018BDA8(u8* table, u64 key, u8* args, u64 a3, u8* out) {
+    const u32 r = __real_Fn_710018BDA8(table, key, args, a3, out);
+    u8* self = tText;
+    if (!self || !Installed()) return r;
+    tText = nullptr;  // only the text itself, not what its building looks up
+    return NewText(r, self, out);
+}
+
+}  // extern "C"

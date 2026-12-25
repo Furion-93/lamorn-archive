@@ -1,0 +1,18 @@
+// The entity named by parameter 0x5453C979 of a ParamSet when it is alive and of that type (the
+// lookup of shapes/ParamTypedEntity.h, with the empty handle as the likely case). Names are guesses.
+#include "game/EntityWorld.h"
+#include "unk/ParamSet.h"
+#include "util/Opaque.h"
+
+EntityBase* ParamEntity856FB0(const ParamSet* params, EntityWorld* world);  // 0x7100856FB0
+
+// M: only the schedule of the key materialization before the search loop differs
+// 0x7100856FB0
+EntityBase* ParamEntity856FB0(const ParamSet* params, EntityWorld* world) {  // hot
+    u32 handle = params->GetCounted(0x5453C979);  // inline GetCounted
+    EntityBase* e;
+    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
+        (e->mFlags & 6) != 2 || e->GetTypeId() != Opaque(0x5453C979u))  // count 10
+        e = nullptr;
+    return e;
+}

@@ -1,0 +1,40 @@
+# Draws the progress picture shown in README.md from data/functions.csv. It goes to its own branch
+# `progress` (always a single commit), so master gets no bot commits and branches no merge conflicts.
+name: Progress
+
+on:
+  # Four times a day (UTC), not on every push: each run is billed as a full minute.
+  schedule:
+    - cron: '23 4,10,16,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: progress
+  cancel-in-progress: true
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Draw
+        run: |
+          set -o pipefail
+          python3 tools/progress.py --svg "$RUNNER_TEMP/progress.svg" | tee "$RUNNER_TEMP/progress.txt"
+          { echo '```'; cat "$RUNNER_TEMP/progress.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish to the branch progress
+        run: |
+          sha=$(git rev-parse --short HEAD)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --orphan progress-new
+          cp "$RUNNER_TEMP/progress.svg" "$RUNNER_TEMP/progress.txt" .
+          git add progress.svg progress.txt
+          git commit -q -m "Progress at $sha"
+          git push --force origin HEAD:refs/heads/progress

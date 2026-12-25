@@ -1,0 +1,66 @@
+#pragma once
+// Which pages, headers and rows "PC Settings" has, their message numbers and their texts. Used to build the scenes (Build.cpp)
+// and while the menu runs (launcher/PcMenu.cpp).
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "Texts.h"
+#include "port/FreeGame.h"
+#include "port/Settings.h"
+
+namespace port::pcmenu {
+
+// Message numbers. None of them exists in the game: its components ignore what they do not know.
+enum : uint32_t {
+    kRow = 0x50435300,        // + settings::Id: the value of a row, to and from the game's switches and sliders
+    kBind = 0x50434B00,       // + number of a key or button row: A was pressed on it
+    kGrey = 0x50434700,       // + settings::Id: is the row usable
+    kGoTitle = 0x50435400, kGoPause = 0x50435000,        // + page: open it
+    kShowTitle = 0x50437400, kListTitle = 0x50436C00,    // + page: is it the current one; here is my list
+    kShowPause = 0x50437000, kListPause = 0x50436D00, kInputPause = 0x50436900,
+    kResetAsk = 0x50435200, kResetPage, kResetAll,  // X: whose page is it; ours; "reset all" of the game
+    kActionRow = 0x50434100,  // + one of the numbers below: A was pressed on it
+    kSlotRow = 0x50435500,    // + row of the page with the save slots: it got the focus, to its list
+    kQuitGame = 0x50435100,   // "Quit Game" in the main menu, to its list
+    kFreeGame,                // "Free Roam" there
+};
+enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kTravelRow, kActions = kTravelRow + freegame::kTravelRows };
+constexpr int kPages = 10;  // the list of categories, then the categories
+
+enum class Row { Head, Setting, Bind, Action, Go };
+struct Entry {
+    Row row;
+    int n;              // Setting: settings::Id, Bind: number (keys, then buttons), Go: category
+    std::string label;  // text keys
+    std::string tip;
+};
+struct Category {
+    std::string key;
+    std::vector<Entry> entries;
+};
+const std::vector<Category>& Categories();
+std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "Travel", which is the last one
+constexpr const char* kFreeGameText = "Port_FreeGame";  // key of the entry in the main menu, its text says whether it is on
+constexpr int kBinds = settings::kKeyActions + settings::kPadActions;
+
+inline std::string LabelKey(const std::string& s) { return "Port_" + s; }
+inline std::string TipKey(const std::string& s, bool title) { return "Port_" + s + (title ? "_TipT" : "_TipP"); }
+std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar
+bool ValueOf(const std::string& key, Row* row, int* n);
+bool Greyable(int id);
+
+const char* Text(const char* key, Lang lang);  // of Strings.inc; null: unknown
+Lang GameLanguage();
+int FontSet(Lang lang);                        // which of the five sets of signs of the game's fonts
+uint32_t Fit(uint32_t sign, Lang lang);        // the sign itself or one that looks like it; 0: this language's font has none
+std::u16string Fitted(const std::string& utf8, Lang lang);
+void AddMenuTexts(Lang lang, const PutText& put);
+
+// The game's two menus with our pages; throws SceneError if they are not the ones this was made for
+struct Built {
+    Bytes title, pause;
+};
+Built BuildMenus(const Bytes& title, const Bytes& pause);
+
+}  // namespace port::pcmenu

@@ -1,0 +1,24 @@
+# clang flags for src/. One or more flags per line, '#' starts a comment.
+#
+# The game was built with the NintendoSDK 19.3.15 clang. It behaves like LLVM 17 as of July 2023
+# (docs/compiler.md, "Versions- und Options-Sweep"); tools/flagsweep.py tried the other versions and options.
+--target=aarch64-none-elf
+-mcpu=cortex-a57+fp+simd+crypto+crc
+-fPIC
+-fvisibility=hidden
+-include prefix.h
+-O3
+-falign-loops=1         # the original never pads loops with nops
+-mno-implicit-float     # no SIMD/FP registers for merged integer stores (stp xzr, mov+stp like the original)
+-std=gnu++20
+-fno-rtti
+-fno-exceptions
+-funwind-tables
+-ffunction-sections
+-fdata-sections
+-fno-strict-aliasing
+-fno-common
+-fno-short-enums
+-Wall
+-Wno-unused-private-field
+-Wno-invalid-offsetof

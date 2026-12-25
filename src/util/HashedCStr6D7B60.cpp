@@ -1,0 +1,37 @@
+// A string view of a C string together with its FNV-1a hash (as HashedString597B00). Names are guesses.
+#include "util/String.h"
+
+struct HashedCStr6D7B60 {
+    String mString;  // 0x00
+    u32 mHash;       // 0x18
+};
+
+HashedCStr6D7B60 MakeHashedCStr6D7B60(const char* str);  // 0x71006D7B60
+
+// m: the loops are shaped differently (counter form) and the length is masked with and 0xffffffff
+// 0x71006D7B60
+HashedCStr6D7B60 MakeHashedCStr6D7B60(const char* str) {
+    HashedCStr6D7B60 h;
+    u64 i = 0;
+    char c;
+    do {
+        c = str[i];
+        i++;
+    } while (c);
+    u32 len = (u32)(i - 1);
+    h.mString.mData = str;
+    h.mString.mBuffer = nullptr;
+    h.mString.mLength = len;
+    u32 hash = 0x811C9DC5;
+    s32 n = (s32)len;
+    if (n > 0) {
+        const u8* p = (const u8*)str;
+        u32 left = n;
+#pragma nounroll
+        do {
+            hash = (hash ^ *p++) * 0x01000193;
+        } while (--left != 0);
+    }
+    h.mHash = hash;
+    return h;
+}

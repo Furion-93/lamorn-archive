@@ -1,0 +1,300 @@
+#pragma once
+// NVN replacement entry points. The game fills its proc table through nvnLoadCProcs
+// (src/nvn/NvnLoadCProcs.cpp) with the getProcAddress it gets from nvnBootstrapLoader.
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <string>
+
+struct NVNdevice;
+struct NVNcommandBuffer;
+struct NVNtexture;
+typedef void (*PFNNVNGENERICFUNCPTRPROC)(void);
+
+extern "C" {
+PFNNVNGENERICFUNCPTRPROC nvnBootstrapLoader(const char* name);
+PFNNVNGENERICFUNCPTRPROC nvnDeviceGetProcAddress(const NVNdevice* device, const char* name);
+}
+
+namespace port::nvn {
+// Statistics of the CPU backend, for tests and the debug overlay.
+struct Stats {
+    uint64_t submits;
+    uint64_t commands;
+    uint64_t draws;        // recorded and skipped: game shaders are Maxwell binaries
+    uint64_t clears;
+    uint64_t copies;
+    uint64_t presents;
+    uint64_t unimplementedCalls;
+};
+Stats GetStats();
+
+// How many of the entry points the game loads (src/nvn/NvnLoadCProcs.cpp) have a real
+// implementation or a deliberate no-op; the rest are logging stubs that return 0.
+struct Coverage {
+    int total;
+    int handled;
+};
+Coverage GetCoverage();
+// Commands of the port's own, for "HUD Size" and "HUD Opacity" (launcher/Hud.cpp). Place: the draws that follow are scaled around
+// the point x, y of the viewport (-1..1, y up), until scale 1. Fade: what is drawn into the first color target between the two
+// calls keeps only `percent` of its strength, however it is blended.
+void PlaceHud(NVNcommandBuffer* commands, float x, float y, float scale);
+void PlaceHudMask(NVNcommandBuffer* commands, float x, float y, float scale);  // only the draws that write bit 8 of the stencil: around the compass
+void StartHudFade(NVNcommandBuffer* commands);
+void EndHudFade(NVNcommandBuffer* commands, int percent);
+// For a pass that draws a whole texture over its target while the picture fills only the corner at 0, 0 of that texture, 1/x of its
+// width and 1/y of its height: the viewport grows by x and y, so that the target gets this corner alone. Until 1, 1.
+void ReadSourcePart(NVNcommandBuffer* commands, float x, float y);
+// copies the corner at 0, 0 of one texture to the same place of another
+void CopyCorner(NVNcommandBuffer* commands, const NVNtexture* from, const NVNtexture* to, int width, int height);
+void TextureSize(const NVNtexture* texture, int* width, int* height);
+// Logs every entry point that is still a stub.
+void LogStubs();
+}  // namespace port::nvn
+
+#include "port/MaxwellShader.h"
+#include <vector>
+
+struct NVNprogram;
+namespace port::nvn {
+// GLSL translations of a program's stages (set by nvnProgramSetShaders), for a GPU backend.
+const std::vector<port::shader::Translation>* GetProgramShaders(const NVNprogram* program);
+
+// translations of nvnProgramSetShaders served by the translation cache (memory or <MP4_SHADERCACHE>/glsl)
+uint64_t TranslationCacheHits();
+uint64_t TranslationCacheMisses();  // shaders translated (not served by the cache)
+void ForgetTranslations();  // drops the in-memory part (tests: the next lookup reads the files)
+
+// shader cache folders (ShaderCacheFiles.cpp): files not used on the last `keepDays` days the game ran are removed
+// (returns how many); times in unix seconds. The short form uses MP4_SHADERCACHE_DAYS and the clock.
+size_t PruneCacheFolder(const std::filesystem::path& folder, int64_t now, int keepDays);
+void PruneCacheFolder(const std::filesystem::path& folder);
+void MarkCacheFileUsed(const std::filesystem::path& file, int64_t now);
+int64_t CacheClock();
+
+namespace gl {
+// Runs the OpenGL backend on a GL 4.5 context the caller made current (tests, embedders). Without
+// this the backend creates its own context on the SDL window (port::Config::gpu == "gl").
+bool UseCurrentContext(void* (*getProcAddress)(const char*));
+// called on the drawing thread before a picture is shown by the Vulkan renderer (launcher; OpenGL: SDL_GL_SwapWindow)
+void SetSwapHook(void (*hook)(struct SDL_Window*));
+void* Function(const char* name);  // "glReadPixels"...: of OpenGL or of the Vulkan renderer in its place
+void DrawableSize(int* w, int* h);  // of the window
+uint64_t DrawsAsked();  // draws the game gave the GL backend, also those it skips or leaves out
+uint64_t DrawCount();  // draws the GL backend executed
+// pixel shader GLSL with the inputs the previous stage's GLSL does not write turned into constants (0, 0, 0, 1)
+std::string PatchMissingInputs(const std::string& fragment, const std::string& previous);
+// tests: check every draw for NaN / Inf texels as MP4_GLNAN=1 does; the last "glnan:" line it made
+void SetNanCheck(bool on);
+// Storage buffer write-back after draws / dispatches that write global memory: bytes read back from GL (slots
+// bound to a writing stage) and bytes copied into host memory (the words the draw changed)
+void GmemWriteBackBytes(uint64_t* read, uint64_t* written);
+// Tests: called after the draw / dispatch, before the write-back reads GL (a CPU thread writing in between)
+void SetBeforeGmemWriteBack(std::function<void()> hook);
+std::string LastNanReport();
+// GL textures the backend holds now (mirrors of NVN texture memory, freed again: NvnGl.cpp CollectTextures), their
+// estimated size, the views on them and the framebuffer objects. MP4_GLTEXSTATS=<s> logs them every s seconds.
+void TextureCounts(size_t* textures, size_t* bytes, size_t* views, size_t* framebuffers);
+// Textures uploaded ahead of their first draw (NvnGl.cpp UploadAhead, MP4_GL_AHEAD), since the start
+enum LateCause { kLateNotFilled,  // in a texture pool, but its memory was not (all) written by calls the backend sees
+                 kLateFresh,      // registered or written less than two presents before the draw
+                 kLateQueued,     // its turn had not come
+                 kLateOther,      // not in a texture pool, or written again after a draw had used it
+                 kLateCauses };
+struct AheadStats {
+    uint64_t uploaded = 0, uploadedBytes = 0;
+    uint64_t used = 0;   // of those drawn meanwhile
+    uint64_t stale = 0;  // their memory had changed without a flush (uploaded again)
+    uint64_t late[kLateCauses] = {}, lateBytes[kLateCauses] = {};  // uploaded by a draw or copy instead
+};
+AheadStats TexturesAhead();
+struct MemoryState {
+    uint64_t total, free;             // the card's memory, bytes; 0 while unknown
+    uint64_t idleFreed, idleBytes;    // textures given back because it was short, since the start
+};
+MemoryState VideoMemory();
+void SetTexturesAhead(int ms);  // tests: per present, 0 off, -1 as configured
+uint64_t StreamedBytes();  // bytes copied into the stream ring (uniform, vertex, index data)
+uint64_t RingBytes();      // the size of that ring
+void RestartRing();        // tests: the next copy goes to the start of the ring, so that it does not wrap within a frame
+// With UseCurrentContext: nvnQueuePresentTexture blits (letterboxed) into this framebuffer of the
+// caller's context instead of leaving presenting to it; width <= 0 turns that off again.
+void SetPresentTarget(unsigned framebuffer, int width, int height);
+// CPU time per draw phase (MP4_GLPROFILE=<n> also logs it every n presents)
+void SetProfiling(bool on);
+std::string ProfileLine();  // the same in one line per image, and starts over
+std::string ProfileReport(bool reset);
+// buffer copies into the ring while profiling, since the last reset; `unchanged` (bytes the same as when that range was
+// copied last) only with SetProfileUnchanged / MP4_GLPROFILE_UNCHANGED=1
+enum StreamKind { kCopyUniforms, kCopyVertices, kCopyIndices, kCopyKinds };
+struct StreamStats {
+    uint64_t copies = 0, bytes = 0, unchanged = 0, ns = 0;
+};
+StreamStats ProfiledCopies(StreamKind kind);
+void SetProfileUnchanged(bool on);
+// Slow frames by cause (MP4_HITCHLOG=<ms> logs each frame that takes longer; Hitch.cpp). `own`: the presenting
+// thread, adds up to ns (kHitchGame is the rest: the game's code, or waiting for other threads); `other`: all other
+// threads, beside it.
+enum HitchCause { kHitchTranslate, kHitchLink, kHitchBinary, kHitchStore, kHitchUpload, kHitchAstc,
+                  kHitchReadback, kHitchReadRegion, kHitchReadStorage,  // whole textures, copied regions, shader-written memory
+                  kHitchReadWait,  // until the GPU has finished what one of the three reads (only split off while logging)
+                  kHitchCopy, kHitchStorage,  // vertices, constants, indices; storage buffers (count and bytes: copied whole)
+                  kHitchGpuWait, kHitchDraws,
+                  kHitchPipeline, kHitchSubmit, kHitchMemory,  // Vulkan: made by the driver, handed to the GPU, allocated or freed
+                  kHitchSwap, kHitchFiles, kHitchGame, kHitchCauses };
+struct HitchPart {
+    uint64_t ns = 0, count = 0, bytes = 0;
+    HitchPart& operator+=(const HitchPart& o) { return ns += o.ns, count += o.count, bytes += o.bytes, *this; }
+};
+struct HitchFrame {
+    uint64_t frame = 0, ns = 0;
+    HitchPart own[kHitchCauses], other[kHitchCauses];
+};
+// Objects whose shaders are still compiled are left out of the picture (MP4_GL_ASYNC=2). At a cut of a cutscene that can be all
+// people and buildings, so the last complete picture stays on the screen for a moment instead (HoldPicture in NvnGl.cpp).
+void SceneRuns();             // the game, in every image of a cutscene
+uint64_t PicturesHeld();      // so far
+void SetHitchLog(double ms);  // tests: 0 off; the next present starts the clock
+void PlayHitchLog();          // the game: images per second and hitches, briefly, unless MP4_HITCHLOG says otherwise
+HitchFrame LastHitchFrame();
+const char* HitchCauseName(HitchCause cause);
+// Frame limit (FrameLimit.cpp): the game does one fixed step per image, more images would make it run faster.
+// The swap interval for the game's present interval; vsync, fps: Config; refreshHz: the display's, 0 unknown
+int SwapInterval(int vsync, int presentInterval, int refreshHz = 0, int fps = 60);
+// Shortest time between two presents in seconds, 0 = no limit
+double PresentPeriod(int fps, int presentInterval, int swapInterval, int refreshHz);
+// Looks for the best level of settings::Quality for some seconds and sets it (src/nvn/QualityPass.inc). Any thread
+void FindQuality();
+bool FindingQuality();
+int DisplayRefreshRate();  // of the window's display, looked up every 60 calls; presenting thread
+// Spaces calls evenly: how long to wait at `now` (all in seconds)
+class FramePacer {
+public:
+    double Wait(double now, double period);
+private:
+    double mNext = 0;
+    bool mStarted = false;
+};
+// Is this a loading screen? The game goes on with a load once per image (it asks whether a read or a job is done), so
+// more images shorten it. The sign: almost nothing is drawn while files are read. Once per present; all counters
+// since the start of the program.
+class LoadWatch {
+public:
+    static constexpr int kFewDraws = 8, kImages = 10;       // per image; so many images in a row
+    static constexpr uint64_t kBytes = 4 << 20;             // read within kReadSeconds (music alone reads far less)
+    static constexpr double kReadSeconds = 1, kIdleSeconds = 3, kFilmSeconds = 1;
+    bool Next(double now, uint64_t draws, uint64_t bytesRead, double sinceFilm);
+    bool Loading() const { return mLoading; }
+
+private:
+    bool mStarted = false, mLoading = false;
+    uint64_t mDraws = 0, mWindowBytes = 0, mBytes = 0;
+    double mWindow = 0, mRead = 0;
+    int mFew = 0;
+};
+// Length of the game's next step in seconds for `dt` seconds since the last present. 60: always 1/60 as on the Switch, a
+// slow machine makes the game slow. Else 1/fps while the images come at that rate, below it the time they take.
+// 0, no limit: the time they take, down to 1/kFastest; LimitFrameRate holds more images than that back.
+class StepClock {
+public:
+    static constexpr int kFastest = 1000;  // images per second
+    float Next(double dt, int fps);
+private:
+    double mAverage = 0, mError = 0, mStep = 0;
+    bool mHolds = false;
+};
+// GL state cache (redundant state calls skipped; MP4_GLSHADOW=0 off): tests switch it (true: as configured) and
+// read the calls the backend issued to GL / the state calls the cache skipped, both counted since start
+void SetStateCache(bool on);
+void GlCallCounts(uint64_t* issued, uint64_t* skipped);
+// advanced blend modes (not supported, one warning each) draws used so far: bit per NVNblendAdvancedMode value
+uint64_t AdvancedBlendModes();
+const char* AdvancedBlendModeName(int mode);
+// program binary cache (<MP4_SHADERCACHE>/glprogram): programs loaded from it / written to it
+uint64_t ProgramCacheHits();
+uint64_t ProgramCacheStores();
+// CopyTextureToTexture commands done on the GPU (the others go through memory)
+uint64_t TextureCopies();
+// background links (GL_KHR_parallel_shader_compile): programs whose link nvnProgramSetShaders queued and a
+// later draw started, draws left out while linking (MP4_GL_ASYNC), whether the driver has the extension
+void BackgroundLinks(uint64_t* started, uint64_t* skippedDraws, bool* available);
+void SetSharedPrograms(bool on);   // tests: program objects with the same shaders use one GL program (MP4_GL_SHARE)
+uint64_t SharedPrograms();         // program objects that got one that was there already
+void SetBackgroundLinks(bool on);  // tests: switch them (programs queued while off are dropped)
+// Draws whose program still links: 0 wait, 1 all are left out, 2 only objects on the screen; -1 MP4_GL_ASYNC (2)
+void SetAsyncDraws(int mode);
+void HoldLinks(bool on);  // tests: no link counts as done until a draw waits for it
+std::vector<int> QueuedLinks();  // tests: 0 effects, 1 objects left out, 2 the rest, in the order the link thread takes them; {-1} without it
+uint64_t DrawsLeftOut();
+uint64_t DepthDrawsLeftOut();  // depth draws left out because the colors of their mesh were (MP4_GL_ASYNC=2)
+// A second context that shares the backend's objects, for the thread that writes the program cache: called on that
+// thread, makes the context current (true) or lets it go. Before the first program is stored.
+void SetStoreContext(std::function<bool(bool)> current);
+// The same for the thread that links programs in the background (SetBackgroundLinks); null ends it: the drawing thread links
+void SetLinkContext(std::function<bool(bool)> current);
+// Another one for the thread that takes the results of copies to buffers and of counters (src/nvn/ReadBack.h): without
+// it the drawing thread waits for each. Empty: ends that thread, every read waits again.
+void SetReadBackContext(std::function<bool(bool)> current);
+void StopReadBacks();  // port::Shutdown
+struct ReadBackStats {
+    uint64_t copies = 0, counters = 0;  // started without waiting
+    uint64_t captures = 0;              // draws with transform feedback, too
+    uint64_t storage = 0;               // draws and dispatches that write storage, too
+    uint64_t handedOn = 0;              // a later draw needed the memory and the GPU copied it from where it has it
+    uint64_t homes = 0, homeBytes = 0;  // large storage kept on the GPU: copies to the game's memory started, bytes the CPU changed
+    uint64_t waits = 0;                 // a later command needed the memory before it was there
+};
+ReadBackStats ReadBacks();
+void FinishStores(double seconds);  // ends that thread; starts no new store after `seconds`. port::Shutdown calls it
+// tests: the GL sampler object made for an NVNsampler (created on first use)
+unsigned SamplerObject(const void* nvnSampler);
+// tests: trace every frame as MP4_GLTRACE=1 does; the render targets as the last traced clear / draw logged them
+void SetTracing(bool on);
+std::string LastTraceTargets();
+// Replay debugging (mp4port_replay). Draws and color clears are numbered per frame from 0 as the trace's d<n>
+// (MP4_GLTRACE_DIR d<n>.ppm); `keep` returning false skips one (nothing drawn, still numbered); empty: all.
+void SetDrawFilter(std::function<bool(int)> keep);
+// false: draws and clears of large, non-square targets are left out, so frames without a viewer cost little with a
+// software renderer (MP4X_DRAW). They keep their last contents. Occlusion tests count as visible.
+void SetScreenDraws(bool on);
+// Every texel of texture pool entry `poolId` reads rgba (converted to integers for integer textures); nullptr
+// ends that.
+void SetTextureOverride(int poolId, const float rgba[4]);
+// After draw / color clear d<n> (the first frame that reaches it): reads texel x,y of color target 0 at its
+// attached level (x, y as in d<n>.ppm before its downscale: row 0 is the ppm's top line). ProbeResults gives one
+// line per probe read, in the order they were read: raw floats with their bits, or integers.
+void AddProbe(int draw, int x, int y);
+std::vector<std::string> ProbeResults();
+}  // namespace gl
+
+// Frame capture (MP4_CAPTURE=<file>, MP4_CAPTURE_AT=<s>, MP4_CAPTURE_FRAMES=<n>) and its replay (mp4port_replay).
+namespace capture {
+struct ReplayPresent {
+    int frame, width, height;  // the presented part of the window texture
+};
+// Maps the capture's memory at its original addresses and restores the state at the start of its first frame.
+// Call it before a GL context exists: drivers map a lot and could take the addresses. It maps every region the
+// file names (also those of later frames) before it reads any memory record.
+bool ReplayLoad(const char* path, std::string* error);
+// After a failed ReplayLoad: whether the cause was an address this process already uses (a library, the stack;
+// address space layout randomization), so a new process with another layout may succeed (mp4port_replay re-executes).
+bool ReplayAddressInUse();
+// The game memory [address, address + size) as a capture recorded it, read from its memory records only (nothing is
+// mapped or run, so it works beside a replay or on captures of other builds): states[0] at the start of the first
+// frame (submit -1), then one state per submit that saw other bytes than the one before (memory written before that
+// submit; GPU writes show up at the submit after the write back). `mapped`: the range lies in one recorded region
+// (else it reads as zero, which the game never saw).
+struct MemoryState {
+    int submit, frame;  // submit counted over the whole capture, frame from 0
+    bool mapped;
+    std::vector<uint8_t> bytes;
+};
+bool ReadMemory(const char* path, uint64_t address, uint64_t size, std::vector<MemoryState>* states, std::string* error);
+// Runs the captured frames; `before` comes before each present (set gl::SetPresentTarget there), `after` after it.
+bool ReplayRun(const std::function<void(const ReplayPresent&)>& before, const std::function<void(const ReplayPresent&)>& after,
+               std::string* error);
+// The frames ReplayRun ran once more, with the memory they left (mp4port_replay --repeat: what a frame costs the CPU)
+void ReplayAgain(const std::function<void(const ReplayPresent&)>& before);
+}  // namespace capture
+}  // namespace port::nvn

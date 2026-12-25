@@ -1,0 +1,3 @@
+# props proven unused, session s2 (decision 2026-12-01). Evidence: deserializer offset + search over the owning class code.
+# hash	name	meaning	evidence
+# currently empty: e4c9cd3e / cb494abc are read by the constructor F_840D46C (now in props_s2.tsv); f5ef62c1 (Text data+520) is proven unused, entry and evidence in props_unused_s3.tsv (round 137; cross-checked in P43)

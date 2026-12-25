@@ -1,0 +1,1049 @@
+# port/: SDL2 host replacement
+
+Read this before changing anything under port/.
+
+- port/: SDL2 host replacement for NVN (CPU and GL backend, proc table from src/nvn/NvnLoadCProcs.cpp via
+  port/tools/gen_nvn_procs.py), nn::audio (software renderer), nn::hid, nn::fs and nn::os (state as
+  atomic words in the game's objects + address-keyed wait queue; match the decomp's return types). movie:: (subsdk0's
+  player: layouts/vtables from subsdk0) decodes through FFmpeg when pkg-config finds it (src/movie). CMake, separate from
+  the matching build; keep its struct sizes in line with the decomp's declarations. Test:
+  `cmake -S port -B build/port && cmake --build build/port && ctest --test-dir build/port`.
+- tools/port_imports.py compares the game's SDK imports (orig/main.nso, or `--from-decomp`: the nn::/nvn
+  calls of src/ via LLVM IR) with port/symbols.txt; after changing port/ run
+  `tools/port_imports.py --update-symbols build/port/libmp4port.a` (ctest mp4port_symbols_current checks it;
+  use a build without CMAKE_BUILD_TYPE; names of a MinGW build are converted, but add the C2/D2 twins of inline C1/D1).
+  Weak (inline) symbols are marked ` weak` and may be missing from an optimized build, so the check passes in
+  Debug and Release; strong ones must match both ways. On COFF (MinGW) nm may not report COMDAT as weak (untested).
+- The GL tests run on EGL (Linux) or a hidden SDL window (Windows, test/GlContext.h).
+- port/src/nvn/NvnGl.cpp: OpenGL 4.5 backend (texture mirrors with CPU/GPU dirty tracking, ring buffer
+  for vertex/index/uniform data, NVN enum values in NvnEnums/FormatOf); test
+  mp4port_gl_test drives NVN through the proc table, test/MaxwellAsm.h assembles shaders.
+  Uniform blocks declare only up to the highest word read at a fixed offset (Translation::constantBufferSizes,
+  65536 for LDC at a register); BindResources copies min(bound, declared) and binds the declared size. Linked
+  stages therefore need distinct block names (namePrefix). GlTest's uniform benchmark prints us/draw and
+  KiB streamed per draw (gl::StreamedBytes).
+  GlTest's "level frame" (one program, texture set and mesh) and "varied frame" (64 textures through 32 views, 16
+  samplers, 256 meshes of 16 KiB) print the profile and the submit's CPU time per draw without the profile's timers;
+  MP4_TEST_FRAMES=<n> runs more frames: compare builds with alternating runs. Per draw nothing may allocate: views and
+  samplers are found by BytesHash keys, copies of the submit in UploadTable (neighbouring addresses in neighbouring
+  slots), textures are looked up once (gResolved). Vertex buffers are copied once per submit, changed or not
+  (StreamVertices): the game binds "offset to the end of the memory", so the ring has room for the whole range, but only
+  the 4 KiB blocks with vertices of a draw (its smallest to largest index) are copied; a range that ends where an earlier
+  one ends is the tail of its copy.
+  Ring: BeginCopies wraps it between draws only, a draw that does not fit gets a larger ring (log line); a reused copy
+  keeps its segment busy until the draws that read it are done (gSegmentReadIn). MP4_GLRING_KB sets the size.
+  It has to hold the images the GPU is behind, or every image waits for it: when three images in a row need more than a
+  quarter of it, it grows (MeasureRing, 64 to at most 512 MiB; Fury Green needs 34 MiB per image).
+  The profile lists the buffer copies by kind (uniforms, vertices, indices: MiB, copies, ms, per frame);
+  MP4_GLPROFILE_UNCHANGED=1 also hashes them and prints how much was the same as at the range's last copy, i.e. what a
+  cache of static buffers could save (slows the frame; the hashing is not in the profile's times).
+  What the GPU spends a frame on: MP4_GPUTIME=<ms> (MarkGpu, NextGpuFrame) logs each frame the GPU needs longer for, with
+  its largest draws by pixel shader. A trivial draw with many ms: the GPU stood still there, it did not work.
+  Slow frames: MP4_HITCHLOG=<ms> (Hitch.cpp) logs each frame over the limit split by cause, plus a summary every 10 s.
+  Without it the game (gl::PlayHitchLog in Main.cpp) writes a short form, so a player's log.txt has it: `fps:` every 30 s and
+  at most 5 `hitch:` lines (over 25 ms) between two; no extra GPU waits (gHitchDetails). MP4_HITCHLOG=0: nothing.
+  HitchTimer (scoped, any thread, nested timers are exclusive) marks a cause; the presenting thread's times add up to
+  the frame and the untimed rest is "game code / other" (also waits for other threads). Other threads' work is listed
+  apart, in the frame it ends in. New slow paths get a HitchTimer; none may be open at HitchEndFrame.
+  Read-backs: "texture" (whole, GlCpuReads), "region" (CopyTextureToBuffer), "storage" (global memory a draw wrote,
+  WriteBackGmem); "wait before read-back" is the GPU's part of all three. One line per texture read back names it.
+  Read-backs behind the GPU (ReadBack.h/.cpp, MP4_GL_READ_THREAD=0 off): CopyTextureToBuffer and ReportCounter used to wait
+  for the GPU on the spot, ResetCounter too (for a result it dropped). Now they write into a persistently mapped buffer
+  (pixel pack / GL_QUERY_BUFFER), one fence per submit, and a thread with a third context stores the results in the
+  order of the commands. Rules: a sync counts as signaled only when all reads before it are stored (SignalSync,
+  SyncState::after); ReportValue and timestamps queue behind them; at a present the reads of the image before must be there;
+  code that touches the game's memory for a command calls gl::FinishReads(range) first (Stream, BuildGmem, Upload, copies,
+  indirect arguments, conditional rendering): new code that does needs it too. Data only the GPU needs is not waited
+  for: Stream copies such bytes from the read-back buffer (glCopyNamedBufferSubData) and the rest from memory (ReadPatch).
+  Transform feedback runs behind the GPU too when the vertex shader's outputs are captured (other layouts or several buffers: the thread picks the words, Job::kPicked) and the
+  draw alone says how many primitives there are (PrimitivesOf; not: tessellation, geometry shader, indexed with primitive
+  restart). Storage written by shaders, too (WriteBackGmemLater, window up to 2 MiB): the GPU copies header and written
+  slots into the read-back buffer, the thread stores the words that differ from the upload (Job::kChanged, `before`). A
+  later draw gets the whole slot from there (ReadPatch) unless the game's memory differs from the upload by then
+  (ReadRange::uploaded: the CPU, or an older read, wrote there): then it waits. CopyBufferToBuffer from such memory runs
+  behind the GPU when one read covers all of it (GlCopyLater).
+  Larger windows (GPU particles: a dozen buffers of 0.5 to 2 MiB per draw, 11 to 18 MiB together): Homes.inc. Slots from
+  256 KiB on have a fixed place ("home") in one buffer (gArena) that the shaders use directly; nothing is put
+  together per draw. EndSubmit copies the written homes to mapped memory, the thread stores the words that differ from the
+  shadow (the game's memory as the home knows it). At the first use in a submit the CPU's changes go to the home
+  (CheckHome). FinishReads, MarkWritten and AddRead know the homes. Unused for 600 images: dropped.
+  gArena starts with 128 MiB; when it is full, homes unused for 60 images go, then it doubles (up to 512 MiB and the driver's
+  largest storage block; MP4_GL_ARENA_MB=<first>,<most>). Without a place a draw copies its buffers whole: hitch cause
+  "storage buffers" (count and bytes), "N draws copied their storage buffers" in the line of the slow draws.
+  Vulkan: a query result or converted pixels come into the read-back ring by the CPU once the batch is done
+  (BufferObject::hostWrites, by range). A copy out of the ring waits for the GPU only if it touches such a range; one flag
+  for the whole ring made nearly every particle draw wait for the whole GPU (17 to 47 times per image in Volt Forge).
+  CopyTexture: a copy onto memory with a second mirror of the same picture (another format) fills both on the GPU. A depth target
+  counts as written only by draws that write depth or stencil (TargetsWritten). What still
+  goes through memory is logged once per kind: "gl: through memory (<why>): ..." (LogThroughMemory).
+  Video memory (NVX_gpu_memory_info, Vulkan's budget): below 1/8 free (512 MiB to 2 GiB, MP4_GL_KEEP_MB) textures unused for
+  600 images are given back and none is loaded ahead (FreeIdleTextures). MP4_GPUMEM_MAX=<MiB> plays a small card (Vulkan).
+  hitch summary: "large buffers kept on the GPU".
+  Not covered: other transform feedback, whole textures. Captures and traces wait as before; an embedder's context (UseCurrentContext) too,
+  unless gl::SetReadBackContext. How the game asks: a read-back keeps its command buffer's number (+0x348, DC5328) and is
+  used once the finished number (+0x350, DC5370) reached it. llvmpipe waits inside glGetTextureSubImage and
+  glGetQueryObject itself, so the gain only shows on a real card: hitch causes "wait before read-back" and "GPU wait",
+  summary line "read-backs behind the GPU".
+  Frame limit (FrameLimit.cpp): GameSystem::Update does at least one step of 1/60 s per image, so more images make the
+  game faster. LimitFrameRate waits after each nvnQueuePresentTexture (no lock held; not in gl::Present, which
+  capture_replay uses). The wait is in no hitch frame. SwapInterval takes refresh / fps when that is a whole number up to 4.
+  MP4_FPS=0 sets it to 1000 (StepClock::kFastest, the shortest step). MP4_FPS=90, 120, 144 (and 0): StepClock gives the step length, port::GameStep;
+  mp4x_take_frame_step (port/launcher/FrameStep.cpp), called first in GameSystem::Update, writes it to the tables
+  0x71013BF400 (s) and F420 (ms) and to mp4x_frame_step / mp4x_frame_scale. port/tools/frame_step.py puts those two where src/
+  takes 1/60 s itself: `mode == 0 ? 2 : 1` everywhere, loads of 0x71013BE780 in the functions of LOADS. At 60 every value is
+  the original's. The table 0x71013BF560 (1/6 s as a number of images) is written too; F318, F4A0, F4B0 are times in
+  seconds and stay. All script times (MP4X_INPUT) and level load times depend on it.
+  Loading screens: the game asks once per image whether a read, an unpack job, ... is done (src/res/LoadStepB7B9AC.cpp), so
+  LimitFrameRate lets up to Config::loadFps images through while gl::LoadWatch sees one: at most 8 draws per image (DrawsAsked)
+  for 10 images, 4 MiB read by nn::fs within 1 s, no film picture within 1 s; until an image with more draws, a film, or 3 s
+  without a read. VSync is off meanwhile (not with MP4_VSYNC=1); StepClock keeps the game's speed right. MP4_LOAD_FPS=1000
+  (default), 240, 120, 0 = off. Only 60 of them per second reach the screen (ShowImage in FrameLimit.cpp): Present does its other
+  work for the rest but does not swap. Each loading screen is logged: `load: <s> s behind an almost empty picture: <images>, longest, MiB read`.
+  The other half of a load is one thread of the game (GetD4ED00 -> LoaderD4EE94::ProcessRequests) that asks for the tick
+  before and after every step: hence GetSystemTick from the processor's counter on Windows (Os.cpp, FastClock), and what
+  that thread calls must not wait for the GL thread (gWritten in NvnGl.cpp: writes and new textures are queued instead).
+  MP4X_PROFILE=<file> (Windows; MP4X_PROFILE_MS, 5) samples the stacks of all threads, `tools/stackprof.py <file> [--from S
+  --to S --thread ID --tree PERCENT]` prints where each spends its time. It costs a few percent.
+  The translated shaders on disk are keyed on a hash of the translator's sources (cmake/TranslatorId.cmake), not on the
+  time of the build: a new version of the port starts warm unless the translator changed.
+  Measuring: MP4_SHADERCACHE=<folder> per program, else runs share the folder next to MP4_CACHE's.
+  No such line for a loading screen: it draws more than 8 times per image, or reads less. HitchCause "file reads" = nn::fs::ReadFile.
+  Tests: gl::SetHitchLog / LastHitchFrame. MP4_VSYNC=0/1 (Config::vsync, gl::SwapInterval) overrides the game's interval.
+  CPU profile: MP4_GLPROFILE=<n> / gl::SetProfiling + gl::ProfileReport (PhaseTo switches exclusive phases in Draw
+  and BindResources; InsideTimer for Stream and TextureFor). GlTest's level frame (2000 draws, 9 UBOs, 8 textures,
+  4 attribs) prints the table. Ring: persistent coherent mapping, 8 fenced segments (EnterSegment); MP4_GLRING=subdata
+  for the old path. Shadow state (StateBlob/Unchanged): code that changes the
+  blobs' GL state outside ApplyState etc. calls InvalidateState (clears, blits, present, BeginSubmit do). GL state cache:
+  every GL call goes through glf (raw pointers: glr, also for "is this optional function there"); GL_STATE_FUNCS are
+  hand-written members that skip a call setting the value GL holds (per unit/index/binding point; Need/Slot), the
+  others are forwarded. Counted: issued / skipped (ProfileReport line, gl::GlCallCounts, gl::SetStateCache for tests).
+  A new GL function that changes cached state implicitly needs a wrapper that forgets the entries (as DeleteTextures,
+  DeleteBuffers, NamedBufferData, LinkProgram do); an embedder's context drops it per submit and present
+  (InvalidateGlCache). MP4_GLSHADOW=0 turns both off. TextureFor keeps a
+  per-object fast path (GlTexture::key + desc memcmp). llvmpipe numbers are noisy (+-10 %): compare medians.
+  Freeing GL textures (NvnGl.cpp ForgetTextures / CollectTextures): the mirrors of a finalized memory pool go at once;
+  one whose texture was finalized, or whose memory a later nvnTextureInitialize overlaps (`retired`), goes when nothing
+  used it for 120 presents and it is not GPU-newer or multisampled (TextureFor makes it again from memory). Views,
+  framebuffers and the per-object entries go with it; GL objects are deleted on the GL thread at the next submit /
+  present. New maps keyed by GlTexture* or a GL texture name need a line in ForgetTextures. A pool entry whose memory
+  pool is gone reads 0 (PoolHolds). MP4_GLTEXSTATS=<s> logs counts and MiB, MP4_GLTEXFREE=0 keeps everything;
+  gl::TextureCounts for tests.
+  Integer vertex inputs get a program variant (PatchIntegerInputs), quads are expanded to triangles,
+  indirect draws read their parameters at execution. Both window origin modes draw like GL (window y 0,
+  NDC -1 and gl_FragCoord.y 0 = memory row 0); only Present differs (lower left: row 0 at the bottom). Present
+  letterboxes with port::FitRect (integer, also the CPU SDL_Renderer path); gl::SetPresentTarget lets an external
+  context (GlTest: odd 101x37 FBO) receive the blit. Alt+Enter = ToggleFullscreen (Hid.cpp), F11 = docked/handheld. Messages: port/Message.h, the font from FONT 5df2615c + its TXTR (Font.cpp: 46 bytes per sign, R8 distance
+  field, block linear 16, compression 12..14 with the code tables of main); MessagePass.inc draws. nnMain never returns: PumpEvents ends the
+  program (AtQuit, launcher Main.cpp End) once SaveBusy() is false. Pause in the background: core/Pause.cpp blocks the main thread in
+  PumpEvents (the images come from a render thread that then has nothing to do) and stops GetSystemTick and the audio renderer; not in MP4X_ test runs (MP4X_PAUSE=1: there too), nor before the window had
+  the focus once. F12 = screenshot (ScreenshotPass.inc reads the
+  window's framebuffer before DrawStatus; core/Screenshot.cpp has its own PNG writer, no zlib on Windows). Shader progress: TellShaders
+  (NvnGl.cpp) counts links, ShaderProgress.h decides; Quality is a setting that follows five others (kLevels in Settings.cpp = kLevels in
+  setup/Session.cpp, PcMenuTest compares). settings::Value is what is in effect, Position the player's choice: Compare (F4) and TryQuality
+  (QualityPass.inc, "Find Best Quality") put other values in its place without saving. F3 = performance display (settings::Overlay; nvn/StatusBox.h draws it on the CPU, StatusPass.inc blits it over the picture on both renderers). Until
+  2026-12-21 the lower left mode was flipped while drawing: the 3D view (dynamic resolution, viewport 0 0 1436 808
+  in a 1600x900 target) came out upside down. Storage
+  buffers: descriptors {lo, hi, size} written into the driver cbuf (c[0] + 0x110, MP4_DRIVER_CBUF_BANK)
+  point into the gmem window (BuildGmem / WriteBackGmem). BuildGmem keeps a copy of what it uploaded; WriteBackGmem reads back only
+  slots bound to a stage whose translation writes global memory and copies only the words that differ from that
+  copy (CPU writes meanwhile survive; gl::GmemWriteBackBytes counts, GlTest checks with SetBeforeGmemWriteBack). The
+  GMEM block starts with a 16-byte header {lo, hi}: the translated gstore / global atomics narrow it to the words
+  written (gmark: an atomic only when a word lies outside, so mostly plain reads), and WriteBackGmem reads the 8 header
+  bytes and then only [lo, hi) (ShaderTest checks every changed word lies inside). Still a sync read once per
+  writing draw, and the next draw uploads from host memory.
+  Constant buffer 2 is NVN's handle buffer (Ryujinx BindlessToArray: NvnTextureBufferIndex 2): with nothing bound
+  there, BindResources streams HandleConstants (bound textures from word 8, images from 0x120, separate
+  textures / samplers from MP4_SEP_TEX_BASE / MP4_SEP_SMP_BASE; MP4_HANDLE_CBUF_BANK), so shaders reading c[2] as
+  data (3 game vertex shaders read c[2][0x120], image slot 0 by that layout) see the handles. GlTest checks it.
+  Draw parameters (Ryujinx Constants.cs / DrawParametersReplace): DriverConstants writes c[0][0x640] base vertex
+  (first vertex of a non-indexed draw, as gl_BaseVertexARB), 0x644 base instance, 0x648 draw index (multi-draw
+  indirect, DrawCmd::drawIndex in what was padding: recorded draws and captures keep their 40 bytes) when a stage
+  declares bank 0 past 0x640; Dispatch clears them. MP4_GLTRACE_VALUES logs "draw parameters". GlTest checks. Multisample textures are GL MS textures
+  without CPU copy (Downsample blits); counters are GL queries kept open between reports.
+  NVN formats = deko3d's DkImageFormat (devkitPro, modelled on NVN) plus 9 RGB8/RGB16 entries after RG32I (NVN
+  0x19..0x21; so deko3d index + 9 up to RGBX32I 0x5C) and 28 vertex-only codes 0x5D..0x78 before ASTC (deko3d + 37
+  from ASTC on: BGRX8 0x99 fits). FormatOf takes 0x5D..0x74 as (R, RG, RGB, RGBA) x (8, 16, 32 bit) x (UI2F, I2F),
+  then RGB10A2SN, RGB10A2I (unsupported), RGB10A2_UI2F, RGB10A2_I2F: the count fits, the order inside is inferred
+  (nn::gfx has *_UIntToFloat attribute formats, so NVN has them; no public source gives the codes). Hardware
+  (NV9097 SET_VERTEX_ATTRIBUTE numerical type UINT/SINT vs USCALED/SSCALED): integer formats hand the shader the
+  integers' bits (the port: uvec4 / ivec4 inputs, PatchIntegerInputs), *2F formats convert to float (non-normalized
+  glVertexAttribFormat). A shader using an RGBA8UI attribute as float (F2I on it) sees tiny denormals on the console
+  too. GlTest draws RGB8UI, RGBA8_UI2F, RGBA8_I2F and RGBA8UI read as float.
+  ASTC is NVN format 0x79..0x94 (game table 0x71013C1AF8), the game needs API version 55.15. Virtual pools copy
+  mapped 64 KB pages (PoolMemoryWritten repeats later writes). Transform feedback captures all generic
+  outputs (CaptureOutputs): the real layout is in NVN's unknown control section. With one buffer bound all of
+  them go there, tightly packed. Fn_71003CB404 binds two (task 27): then the layout is looked for in the control section
+  (FeedbackLayout.cpp: four tables of 128 bytes with output address / 4, as the hardware takes them, strides next to
+  them; that NVN stores them like this is a guess), FeedbackScope::Store distributes the words. Not found: nothing is
+  stored, as everything in buffer 0 is wrong and overruns the data behind it. One log line per capturing shader
+  (FeedbackPlan) tells which case it was and what the control section holds. The program cache key has the position flag.
+  Which NVN calls the game makes, read from src/ (2026-12-22): it calls through three pointer tables, g_710182D038 ff.
+  (named in src/render/FlushStates7BF50.cpp), g_710182E698 ff. and GOT slots g_7101823690..g_7101823850; the calls are told
+  by their arguments, tables two and three are not named for certain. None of the calls found there is one of the ignored
+  ones (kNoOps) that would change the picture: no copy strides, window rectangles, viewport swizzles, color reduction,
+  advanced blending, alpha test, depth bounds or sample mask. Ignored and harmless, by their arguments: SetShaderScratchMemory, Save- /
+  RestoreZCullData, barriers. Copies pass flags 0. A log line "nvn: <name> called, ignored" would prove this wrong.
+  Component order and swizzle of the uncompressed formats follow deko3d's maxwell/format_traits.inc (GlTest samples a
+  texel of all 67 against that table, kTexelFormats). Depth textures read (d, d, d, 1), stencil the integer in all
+  four components (Ryujinx TexturePool.GetInfo; GL alone gives (d, 0, 0, 1)); stencil needs a usampler (IntegerKind).
+  A view between RGB and BGR formats swaps red and blue when sampled, not when it is a render target.
+  No GL equivalent: 0x5D..0x78 (vertex only), ETC2 / EAC (after 0x9C in deko3d's order, codes unconfirmed).
+- Texture memory is block linear like on the console (port/src/nvn/TextureLayout.cpp, rules from
+  tegra_swizzle; NVN_TEXTURE_FLAGS_LINEAR 0x10 = pitch); every CPU/GL path goes through LayoutOf /
+  CopyRow. ASTC on a GPU without it (all desktop ones but Intel's) is decoded by a compute shader (AstcShader in Astc.cpp,
+  UploadAstc in NvnGl.cpp), on software renderers and for 3D textures by the CPU (DecodeAstc); MP4_ASTC=gpu|decode|native
+  picks one. A change to one decoder goes into both: mp4port_texture_test compares them on the PC's own driver. It also checks
+  sizes against tegra_swizzle's values, sizes / level offsets / layer strides / texel addresses (2D, arrays, cube
+  (arrays), 3D, BCn, ASTC, 12-byte texels, MS) against a port of Ryujinx's SizeCalculator + BlockLinearLayout, and the
+  decoder bit-exact against Mesa. Multisample surfaces lay their samples out as a 2x1 / 2x2 / 4x2 / 4x4 grid (Ryujinx
+  TextureMsaaMode; before 2026-12-21 the port used samples x 1). 3D block depth per level: the smallest >= the level's
+  depth (tegra_swizzle, deko3d, Mesa); block height one GOB, also at depth 1. Ryujinx halves at
+  most once per level (differs only for e.g. depth 6, level 2).
+- port/src/shader: Maxwell -> GLSL translator (layouts from Mesa's nv50_ir_emit_gm107.cpp and Ryujinx's
+  InstTable.cs / InstDecoders.cs (MIT); every table entry agrees with Ryujinx's table; forms no encoder
+  confirms are `verified = false` in Decoder.cpp; where Mesa and Ryujinx disagree (IMAD negation bits)
+  follow Mesa). mp4port_shader_test runs the GLSL; extend its assembler when adding instructions.
+  GLSL validation (end of mp4port_shader_test): every translation the tests make (Tr(), both control-flow modes)
+  plus two fuzzers with a fixed seed: random words that decode to non-flow instructions (compute and all
+  graphics stages with random SPH inputs / outputs / GS topology) and random control flow (BRA / SSY / SYNC / PBK / BRK / PCNT /
+  CONT / CAL / RET / EXIT / KIL with random targets and predicates between ALU ops; ~80% get structured). Each
+  shader goes through the GL compiler and, when installed (apt glslang-tools), glslangValidator in one run;
+  any error fails the test. MP4_GLSL_FUZZ=<n> programs per stage (40), MP4_GLSL_FUZZ_SEED, MP4_NO_GLSLANG=1,
+  MP4_GLSL_SOURCES=1 (print every failing source), MP4_GLSL_SELFTEST=1 (adds a broken shader). Found and fixed:
+  invalid sampler types (MS on non-2D, 3D arrays / shadow), gather on 1D / 3D, LOD query on MS, bias on shadow
+  arrays, gradients on shadow cube arrays, shared memory outside compute, attributes in compute / AST in pixel
+  shaders, system values outside their stage (gl_PrimitiveID: gl_PrimitiveIDIn in a GS; gl_PointCoord /
+  gl_FrontFacing only in pixel shaders), BAR inside control flow of a TCS (dropped), an empty if body left by the
+  dead flag pruning (R2P .CC).
+  VMAD / VSETP (0x5F00/0xFF00, 0x50F0/0xFFF8): two game geometry shaders compute their vertex index with them
+  (primitive * vertices + n, 0x80000000 if vertices <= n); skipped before, so 58a06293121d240c read vertex
+  0x80000000. An ALD may load over its own index register: vertex and address are copied first.
+  VMNMX (0x3A00/0xFE00, video min/max, used by the game for clamps) follows Ryujinx InstEmitVideoMinMax.
+  Indexed IPA (bit 38, RegA != RZ) goes through attr_load like ALD. Indexed ALD / AST use the register alone (+4 per component,
+  yuzu HandleIndexed; Mesa emits them with 0 after AL2P): the immediate is ignored, with a warning. IPA modes (bits 54-55): the hardware holds
+  attr/w for perspective inputs, so PASS = attr * gl_FragCoord.w, MULTIPLY = that * Rb, CONSTANT = attr; the game
+  uses PASS + FMUL by rcp(IPA a[0x7c]) in ~40 pixel shaders (values scaled by w before); an indexed read takes
+  the modes of the vector its immediate names (all inputs when that one is unused); mixed modes keep
+  MULTIPLY = attr (assumes Rb = w). IPA sample modes (bits 52-53, Mesa
+  emitIPA): CENTROID -> interpolateAtCentroid, OFFSET -> interpolateAtOffset with Rc = x | y << 16 in s4.12
+  (ipa_off); indexed ones go through attr_ipa, a[0x70/0x74] at an offset adds it to gl_FragCoord.
+  Condition codes: a .CC write to RZ sets the flags from the
+  value (SetR keeps it as lastSet, Res(d)); I2I.CC RZ + CSETP is how the light loops test their count.
+  .CC writers (TestCcWriters): float results set Z/N from the float and keep C/O (SetCcFromFloat, Ryujinx
+  SetFPZnFlags; also DADD/DMUL/DFMA/DMNMX, F2F, I2F), integer adds (IADD, IADD3, ISCADD(32I), LEA, XMAD) set
+  Z N C O with .X and-ing Z into the old Z, BFI clears C/O (yuzu), the rest set Z/N from the result. An instruction
+  whose translation has no code line gets the warning "instruction emitted no code" (+ a count).
+  Structured control flow (Translator::Structured, Options::structured, off with MP4_SHADER_SWITCH=1): without
+  BRX/JMX/PRET the CRS stack is static, so SYNC/BRK/CONT are gotos to fixed targets (CAL/JCAL are inlined: each
+  call gets its own copy of the subroutine right after it, RET is a goto to the return point; recursion, a
+  conditional call or more than 8 levels keep the loop; a copy with a RET before its end is emitted as
+  do { } while (false), so a RET in a nested if is a break and one in a callee loop a multi-level break); forward gotos become
+  if / if-else, back edges for (;;) with break / continue. A shape it does not cover keeps the switch (pc) loop.
+  GLSL size (task Q): Header() keeps only the helper functions the shader names (PruneLibrary, directly or through
+  another kept helper; MP4_SHADER_FULL_LIBRARY=1 keeps all), an IADD/IADD3/ISCADD/LEA sum (AddWithCarry) without CC, .X or .SAT is a plain
+  `a + b` (no uaddCarry chain), and a condition flag that is only written is dropped with its writes. On the test
+  corpus this halved the GLSL (structured 341 -> 155 KB) and compile+link went from ~215 to ~110 ms (llvmpipe,
+  MESA_SHADER_CACHE_DISABLE=true, noisy); translating takes ~5 ms. MP4_SHADER_STATS_DUMP=<dir> writes the GLSL.
+  Registers and predicates are declared 16 to a line (`uint r0 = 0u, r2 = 0u, ...;`). U() of a float expression is
+  remembered (floatBits), so F() of it gives the float back instead of F(U(x)). F and U are macros
+  (`#define F(x) uintBitsToFloat(x)`): as GLSL functions Mesa inlines every call, and a synthetic chain of 3000
+  float ops compiled in 21 s instead of 0.35 s (with float registers it would be 0.04 s). UA() (float / uint / int
+  overloads) stays a function for vertex inputs and texel results. Register types (FloatRegisters, a pass over the finished body): a
+  register read at least as often as a float (F(rN), copies into float registers) as as bits is declared `float`;
+  its writes lose U() (literals become float literals, other values F(value)), F(rN) becomes rN, bit reads U(rN);
+  a render target write passes it bare and PatchIntegerOutputs takes floatBitsToUint of it for integer targets.
+  Bits only move through a float register (checked: denormal and NaN payloads survive on llvmpipe).
+  MP4_SHADER_UINT_REGS=1 keeps all registers uint. 3000 FFMAs over 24 registers: compile+link 249 -> 83 ms. MP4_GLSL_TIME=<list of .glsl paths>
+  mp4port_shader_test times compiling the files (e.g. MP4_SHADER_DUMP output): total and the 5 slowest.
+  Float constant buffer reads (FloatCbufReads, after FloatRegisters): F(cbN(0x..u)) becomes cbNf.d[i].c, a vec4 view
+  `<prefix>CB<N>F` of the same block (SetUpLinked binds both names to one point; either may be optimized out).
+  At most 12 blocks per stage with the views (NVIDIA allows 14 per stage), banks with the most float reads first.
+  MP4_SHADER_CB_UINT=1 off; it and MP4_SHADER_UINT_REGS are part of TranslatorBuildId (translation cache). Test
+  corpus on llvmpipe: GLSL +1 % (one more declaration, reads as long), compile+link the same.
+  MP4_SHADER_STATS=1 mp4port_shader_test compares both modes (GLSL size, compile time, a run-time benchmark);
+  ctest with MP4_SHADER_SWITCH=1 runs the whole suite in the old mode. A program that keeps the loop names the first
+  reason in its GLSL (`// switch (pc) kept: 0xPC: why`). A goto from an inner loop to the exit of an enclosing loop
+  (also through a chain of unconditional gotos, e.g. the outer loop's trailing BRK) sets lb<head>, breaks, and every
+  loop left on the way is followed by `if (lb<head>) break;`. BRX jump tables (TrackBrx, as yuzu
+  TrackIndirectBranchTable: IMNMX bound -> SHL -> 32-bit LDC -> BRX) are read from Options::constants (bank
+  Options::constantsBank, 1 = the program's compiled constants, passed by nvnProgramSetShaders and part of the
+  translation cache key); the cases become a GLSL switch on the target pc (`uint bx`, the last case also default) with
+  fallthrough between cases; a goto to the merge point (the common target of the case-ending gotos) is break,
+  one to an enclosing loop's exit a multi-level break (lb flag), continue goes to the enclosing loop. A jump from one case into the middle of another (a shared tail) adds
+  that point as a case label and wraps the switch in a dispatch loop: the jump is `bx<n> = <pc>; continue;`, from
+  a loop (or nested switch / subroutine) inside the case `bx<n> = <pc>; lt<n> = true; break;` with
+  `if (lt<n>) break;` after each context on the way and `{ lt<n> = false; continue; }` in the case itself. A continue through such a dispatch switch sets
+  lc<head> and breaks out (`if (lc<head>) break;` after each switch on the way, `{ lc<head> = false; continue; }`
+  in the loop itself). An unknown table keeps the loop with a "BRX: ..." reason. BRX: Discover makes every
+  instruction a leader (linear sweep from pc 8 up to the self-branch BRA), the jump sets pc = target + Ra.
+  JMX the same with the absolute imm32 + Ra; a sum on a control word goes to the next slot.
+  TMML writes (computed LOD, level accessed), GLSL textureQueryLod .yx, as signed 8.8 fixed point (Ryujinx EmitTmml).
+  F2F: F64 on either side through double (DblB / SetDbl); without bit 42 the rounding mode (RM, RP, RZ) of an F32 -> F16 or
+  F64 -> F32 conversion is exact (f2h_rm / d2f_rm: the nearest result moved one step when on the wrong side; the
+  comparison value is `precise`, or Mesa folds double(float(x)) back to x). I2F from S64/U64 (register or constant
+  buffer pair) and to F64 through a double (64-bit to F32: two roundings, at most one ulp off at exact ties).
+  TXQ query 2 (TEX_HEADER_TEXTURE_TYPE): samples in .z (textureSamples, 1 for single-sampled), .x / .y read 0.
+  Coverage audit (2026-12): every opcode in the decoder table has a case; what is left warns and is rare for a
+  deferred renderer: 128-bit atomics, TXQ queries 16-22 (sampler state), condition codes 24-29 (CSM_*):
+  Ryujinx and Mesa NAK have none of these three; also LDC addressing modes, IMAD .PO / .SAT / .X, PRMT modes,
+  OUT to stream 1+, patch attributes. VOTE (ALL / ANY / EQ), SHFL (4 modes), ATOM / ATOMS / RED 32-bit sub-ops,
+  PSET / PSETP / CSET / CSETP match Ryujinx.
+  64-bit atomics (Atomic64: U64 / S64 add, min, max, and, or, xor, exch, CAS on register pairs; Ryujinx has none): GLSL has
+  none on uint words, so a lock word guards the pair (gmem_pad0 in the GMEM header, or smem_lock, which takes the last word
+  of shared memory). Not atomic against 32-bit atomics or stores to the same words. F2I from F64 or to 64 bits goes through
+  a double (d2i / f2i64); NaN gives the top bit alone there (PTX cvt), 0 for F32 to 32 bits. TXQ 5 returns the standard
+  sample locations (deko3d's tables) as signed 4.12, not ones the application set.
+  NVN alpha test (ColorState alphaTest + SetAlphaRef): pixel shaders that write target 0 get `uniform uvec2 alpha_test`
+  (location 1: compare func, ref bits) and discard before the write; NvnGl sets it per draw.
+  TLD4 offsets are 6-bit at byte spacing (Ryujinx); PTP = four gathers with shifted coordinates, component k of the k-th.
+  Bindless TEX.B: TrackHandle follows the handle register back to LDC/MOV c[][] (OR of two halves, LDC array
+  with XMAD stride); BindResources reads the word from the bound UBO (first array element naming a texture).
+  Fragment SHFL.BFLY 1..3 / FSWZADD (derivative idiom): quad_bfly / swz_add: KHR_shader_subgroup_quad swaps, else
+  dFdxFine/dFdyFine (NVIDIA 617.14 returns 0 for those derivatives, so it needs the subgroup path).
+  SampledAs (NvnGl.cpp): the game binds 2D textures to TEX.2D.ARRAY (particles: rain, the arm cannon's glow); the GPU
+  goes by the texture header, GL needs a view of the sampler's target or the unit keeps an earlier draw's array.
+  Dual-source blending (NVN factors 16..19 on target 0, kDualSourceVariant): the hardware takes pixel output 1 as the
+  second source, PatchDualSource declares it at location 0 index 1 (0 when the shader leaves it out) and BindTargets
+  uses a framebuffer with draw buffer 0 only (GL limit). GL_PROGRAM_POINT_SIZE is on when the last stage before the
+  rasterizer writes attribute 0x6C. Cube maps filter across faces (GL_TEXTURE_CUBE_MAP_SEAMLESS, deko3d always sets it);
+  samplers clamp LOD to 0..15 and bias to -15..15 like the descriptor. Not done: advanced blend modes (the
+  draw uses the plain blend function; the log names each mode once: "gl: advanced blend mode MULTIPLY (0x15) ..").
+  Other SHFL: shfl() helper with Ryujinx's lane rules (clamp c & 31, segment mask c >> 8) over KHR subgroup shuffle,
+  NV thread shuffle or ARB_shader_ballot (readInvocationARB in a loop over all lanes: llvmpipe), else own value.
+  ctest mp4port_shader_test_no_subgroup runs the fallback (MESA_EXTENSION_OVERRIDE).
+  Program layout: [0x30-byte prefix] SPH (0x50) code; FindCode returns where the code starts (compute: 0, else 0x30 / 0x80
+  when only that decodes). Warnings and dumped .txt files count pcs from there. A log line "<stage> shader <hash> (code at ..)
+  translated with a warning" comes once per kind of warning (LogWarnings), not only for the first shader.
+  Branch targets on a control word (pc % 32 == 0) continue at pc + 8 (Instr::SkipControl; 1072 of 2054 game
+  shaders branch there; before, the shader ended without output and the fog composite blacked the scene).
+  Program cache: linked programs are glGetProgramBinary blobs in <MP4_SHADERCACHE>/glprogram/<hash>.bin (hash of
+  GL_VENDOR/RENDERER/VERSION, variant, every stage's GLSL); a rejected blob is linked normally and stored again
+  (Link -> LoadProgramBinary / StoreProgramBinary, then SetUpLinked for bindings). MP4_GLCACHE=0 turns it off;
+  mp4port_gl_test checks store, hit and rejection (gl::ProgramCacheHits/Stores). Bump `format` in
+  ProgramCacheKey when the key or the file layout changes.
+  Cleaning (ShaderCacheFiles.cpp, both folders, at the first use of a start): files that no start used on the last
+  MP4_SHADERCACHE_DAYS (30, 0 = keep all) days the game ran are removed; loading a file sets its modification time,
+  days.txt in the folder lists the days. Only <16 hex>.bin files, and .bin.tmp older than a day.
+  ctest mp4port_cache_reuse_* (test/CacheReuse.cmake; a fixture, `ctest -j4` runs the parts side by side) runs mp4port_gl_test
+  as several processes on copies of one cache folder: the
+  second start links and translates nothing; another TranslatorBuildId translates all again but links only programs
+  whose GLSL changed. An environment variable that changes the GLSL must be part of TranslatorBuildId.
+  Locks: gMutex guards the backend, but the loading thread must not wait for it. Present swaps without it (gSwapMutex; another
+  thread that needs the context waits there), GlCpuWroteRange queues its range when gMutex is taken (ApplyWritten marks it
+  before the next submit), Prewarm links without gPrewarmMutex. Jungle load, warm caches: 22 -> 14 s of black screen.
+  Read-backs wait for the GPU: gl::CopyTexture copies textures of the same GL format on the GPU (gl::TextureCopies counts),
+  GlCpuReadsRegion reads only what CopyTextureToBuffer copies. Several GL textures over one memory (dynamic
+  resolution: 1280x720 and 1600x900 depth at one address): GlTexture::wrote orders them, the last one written is read and
+  goes to memory last. gl::CopyTexture takes such a texture too if it is the last one written (its target whole): the scan visor copies
+  the scene's depth in every frame, before that through the CPU together with the window's 3840x2160 depth over the same memory
+  (a few images per second with Vulkan). Before the order was kept the scan visor found no target as soon as the resolution was lowered (the object ids
+  are the stencil of a 120x100 region). Tried and dropped: storing the binaries of undrawn background
+  links. NVIDIA's glGetProgramBinary takes some 40 ms each on the drawing thread, the first start got far slower.
+  Uploads ahead of the first draw (UploadAhead, once per present, before the blit; MP4_GL_AHEAD=<ms>, 2, with a software renderer 0, 0 off; at most 32 MiB
+  per present and MP4_GL_AHEAD_MB, a quarter of the card's memory, 1024 to 4096, of textures not drawn yet): a mirror used to be made and filled by the first draw that
+  samples it, so a new part of a level put all its textures into one frame. Candidates come from
+  nvnTexturePoolRegisterTexture (GlTextureRegistered). One is ready when its whole memory was filled by calls the backend
+  sees (gFilled: flushes, buffer copies, virtual maps, texel copies, packaged data) and neither it nor its 64 KB pages changed
+  for two presents. Memory written through a mapped pointer without a flush never counts, those textures wait for their draw
+  as before. A write after the upload puts the texture in line again; the first draw also compares 64 words of the memory
+  (`gl: a texture ... was written without a flush`), which can miss a small change. The MP4_HITCHLOG summary has a line with
+  the counts and why the others were uploaded by a draw. How often the game's textures qualify is not known yet.
+  Background links (GL_KHR/ARB_parallel_shader_compile): Link compiles + links without reading any status and
+  FinishLink reads it (pending fields of GlProgram). nvnProgramSetShaders queues the impl (GlProgramShadersSet,
+  any thread; nvnProgramFinalize and the next SetShaders remove it under gPrewarmMutex: GlProgramChanging), Prewarm() at the next Draw/Dispatch starts up
+  to 64 variant-0 links; ProgramFor waits (FinishLink), except for draws MP4_GL_ASYNC leaves out while
+  their link is not complete: 2 (default) objects on screen targets (LeaveOut: more than six vertices, depth test, no memory
+  or image writes), 1 all but feedback and dispatches, 0 none; after 10 s it waits after all. mp4port_replay uses 0.
+  The game draws the depth of opaque meshes first and their colors on EQUAL depth later: colors left out alone leave a
+  shape with the last picture in it (seen 2 s long in a Chrono Tower cutscene). gMissingMeshes (key: the index range)
+  therefore leaves out the depth draw too from the next frame on, and the colors in a frame without that depth.
+  Tests: gl::HoldLinks keeps links from counting as complete.
+  Link thread (Linker.inc; needs parallel compile and shared programs; with Vulkan without a limit and a wait, src/vk has no driver lock): links, loads from the binary cache and asks for
+  the places of all uniforms and blocks (AskNames; each question waits for the driver) in a context of its own
+  (port::GetLinkWindow). Link(background) queues a LinkJob, CollectLinks takes the finished ones into gShared once per present, WaitForLink
+  moves one a draw needs to the front. What it links is stored even if nothing draws it: before, every start compiled some 1900 programs
+  again. NVIDIA holds a lock for all sharing contexts while it links, so calls of the drawing thread wait: hence at most
+  MP4_GL_LINK_MS=3 ms per image unless a loading screen is up or a draw waits (0: no limit). A draw that is left out moves its
+  job before those nothing asked for (HurryLink); blended ones without depth writes (explosions, smoke) go first of all and past that limit. MP4_GL_LINK_THREAD=0: the drawing
+  thread links. The newest 4000 programs of the cache come ahead (PreloadPrograms).
+  Store thread (StoreWorker): glGetProgramBinary and the file run on a thread with a context that shares the programs, made
+  at the first store on a hidden window (port::GetStoreWindow; created in Port.cpp by the thread that pumps events, so the
+  close button no longer gives SDL_QUIT by itself: PumpEvents looks for the main window's close event). A program that is
+  deleted while it waits there is deleted by the thread. port::Shutdown gives it 3 s. MP4_GL_STORE_THREAD=0: while drawing. MP4_GL_PREWARM=0 off, MP4_GL_PREWARM_MS=2 per
+  image unless a loading screen is up (a program from the cache takes 1 to 3 ms, a new room brings dozens); GlTest turns it off for the cache
+  counts and checks one background link (gl::SetBackgroundLinks / BackgroundLinks). ProgramImpl::gl is only the table of
+  variants (VariantsOf); a draw links just the variant it needs. Prewarm takes the integer inputs last drawn with the
+  same vertex shader (gInputsOf). MP4_HITCHLOG names each program a draw waited 5 ms or more for: variant, hashes, and
+  whether its link had been started before.
+  A finalized program object leaves its GL programs in gDeadPrograms (any thread); they are deleted at the next present.
+  Shared programs (gShared, by ProgramCacheKey; MP4_GL_SHARE=0 off): the game makes new program objects for every room,
+  mostly of the same shaders. They use one GL program, which stays (up to 2000 without a user) when the last object goes;
+  not for transform feedback. PreloadPrograms loads the binary cache during film and title, last used first. Not with a
+  software renderer (llvmpipe): its programs are machine code in this process, 1000 of them 2 GB; there 64 stay.
+  Driver threads (LimitCompileThreads, MP4_GL_COMPILE_THREADS=n, -1 all): NVIDIA compiles programs again in the background
+  after their first draws, also cached ones. On all 8 cores that made 40 to 55 frames over 16.7 ms at each new room; with a
+  quarter of the cores 3 to 13, and the jungle loads in 6.6 instead of 10.4 s. Never 0 for the
+  driver: the drawing thread would compile. WatchCompileStall: after an image over 0.8 s the driver gets all cores for the
+  rest of the run, because then its own cache on disk lacks the programs (first start, driver update, cache full) and
+  draws wait for real compiles. To test that, change every shader's text: MP4_GLCACHE and an empty shadercache are not enough.
+  Translation cache (NvnObjects.cpp TranslateCached): memory + <MP4_SHADERCACHE>/glsl/<hash of first 0x80 bytes and options>.bin,
+  entries keep (DumpedBytes length, hash of those bytes); file keyed on TranslatorBuildId() (compile time of
+  Translate.cpp/Decoder.cpp) and ends with a checksum. New Translation fields must go into Write/ReadTranslation
+  (bump kCacheFormat). MP4_GLSLCACHE=0 off; GlTest checks memory hit, disk hit, damaged file.
+  MP4_SHADERCACHE defaults to <MP4_CACHE>/../shadercache, without MP4_CACHE to shadercache next to MP4_SAVE
+  (ConfigFromEnvironment), so the game's cache storage stays clean.
+  Debug one frame: MP4_GLTRACE_AT=<s after first present> + MP4_GLTRACE_DIR (ppm per draw/texture).
+  Trace lines show depth range, front face, blend factors of target 0, depth target min/max/% at 1.
+  MP4_GLDBG=<shader hash>:nodepth,nocull,nozwrite overrides GL state for draws of programs with it.
+  MP4_GLSL_OVERRIDE=<dir>: <hash>.glsl there (as MP4_SHADER_DUMP names it) replaces that shader's GLSL; with the
+  replay (+ MP4_GLSLCACHE=0) write an intermediate value to frag_color0 to find which input of a shader is wrong.
+  MP4_GLNAN=<n>: every n-th frame (and the MP4_GLTRACE_AT one) reads every float color target and written image back
+  after each draw/dispatch and logs `glnan:` when its NaN/Inf texel count changes (program, shader hashes, first texel,
+  d<n> of the trace in a traced frame); a summary per checked frame at present. MP4_GLNAN_LINES caps lines per frame (100).
+  gl::SetNanCheck / LastNanReport for tests. Level from the target's view; all layers/slices of that level.
+  Bit audit: `build/port/mp4port_shaderbits [--op NAME] <MP4_SHADER_DUMP dir>` translates every <hash>.bin with
+  port::shader::gBitReads set (Instr::Bit/Bits and Decode mark the bits they read, per pc) and lists per opcode and form
+  the bits set in the game's code that nothing reads (I2I .CC bit 47 was one), undecoded words, unverified encodings
+  used and warnings. Reads of generic passes (Discover's predicate/bits 0-4, TrackHandle) count as reads too, so a
+  bit can be hidden by them; bits read but mis-interpreted are not found. Output names game words: keep it local.
+  Frame capture / replay (src/nvn/Capture.cpp, POSIX only): MP4_CAPTURE=<file> MP4_CAPTURE_AT=<s after first present>
+  [MP4_CAPTURE_FRAMES=n] (or MP4_CAPTURE_WHEN=<trigger file> in place of AT: each time it appears, <file>.1, .2, ...; with
+  MP4X_STEP a chosen moment) writes, right after a present, GPU-newer textures to memory (GlWriteBackAll; multisampled ones
+  start empty), then the regions to map (reserved game heap, the executable's writable segments incl. the game's data
+  block and .bss, pools outside them), their non-zero pages (heap/pool pages not resident = zero, mincore), pools with
+  virtual page maps, programs (stage addresses + control sections), texture/sampler pool tables, each queue's
+  GpuState; per submit the 4 KB pages whose hash changed, changed objects, the handles; a present ends a frame.
+  `build/port/mp4port_replay <file> [--out dir]` (PIE; the game is not, so its addresses are free there) maps the
+  regions at the same addresses before the GL driver loads, rebuilds port heap objects (translations, pool tables),
+  runs the handles through the same Execute (ReplaySubmit) and writes frame<n>.ppm per present; MP4_GLTRACE, MP4_GLNAN,
+  MP4_SHADER_DUMP, MP4_GLSLCACHE=0 etc. work as in the game. The header holds struct sizes: replay with a build of the
+  same port/ revision. Commands may hold only game memory addresses: OpBindProgram stores the NVNprogram object and
+  resolves its ProgramImpl when it runs (since 2026-12-21). ctest mp4port_capture_replay (CaptureTest.cpp, non-PIE,
+  + test/CaptureReplay.cmake) compares the replayed picture byte for byte. Captures are game memory: keep them local.
+  Address collisions (2026-12-21): ReplayLoad first scans the whole file for region records, also those of later
+  frames, and maps them all (MAP_FIXED_NOREPLACE) before any memory record allocates payload / zlib buffers. A
+  region that is still taken (a library or the stack of the replay process, by ASLR) fails with the
+  /proc/self/maps line that holds it, ReplayAddressInUse() is true, and mp4port_replay execs itself again
+  (MP4_REPLAY_ATTEMPT counts; 4 processes, the last with personality ADDR_NO_RANDOMIZE). MP4_REPLAY_TEST_COLLIDE=1
+  takes the first region's first page in the first process (test hook, CaptureReplay.cmake).
+  Captures from another build (2026-12-21): a RecLayout record right after the header holds CommandLayout()
+  (NvnCommands.cpp: op names in enum order, sizes of the command payload structs) and the GpuState member table
+  (MP4_GPUSTATE_FIELDS in NvnExec.h: name, offset, size; a static_assert in Capture.cpp checks that it lists every
+  member). The replay refuses commands whose ops are not a prefix of its own or whose structs differ in size (they
+  sit in game memory and cannot be rewritten: only append new ops), and copies GpuState by member name, logging
+  the members left at their default and those not used. TextureEntry / SamplerDescState / PoolObjectState /
+  TextureState are still checked by size in the header. Captures without RecLayout replay as before (GpuState of
+  the same size, commands unchecked). A new GpuState member goes into MP4_GPUSTATE_FIELDS too. Test hooks:
+  MP4_CAPTURE_TEST_LAYOUT=1 (GpuState of another build), 2 (an op renamed), 3 (one op fewer).
+  Replay debugging:
+  - `--draws` traces frame 0 into <out>/draws/d<n>.ppm. gTraceDraw now counts draws and color clears in every
+    frame, not only traced ones.
+  - `--compare <ref>` checks those against <ref>/d<n>.ppm (another replay's draws/ or a game MP4_GLTRACE_DIR):
+    PSNR, max channel diff, pixels over `--tolerance`, the first differing draw; exit 3 on a difference.
+  - `--skip-draw` / `--only-draws` (ranges, every frame) go through gl::SetDrawFilter. Draw and ClearColor
+    return after BindTargets (still traced, still numbered).
+  - `--override-texture id=r,g,b,a` (gl::SetTextureOverride) binds a stand-in with the texture's target, size and
+    levels, RGBA32F/32UI/32I by IntegerKind, filled by ClearTexImage. Views are ignored; multisampled textures
+    are not replaced.
+  - `--probe d x,y` (gl::AddProbe / ProbeResults): DrawDone, the end of every Draw / ClearColor, reads texel x,y of
+    color target 0 at its level with GetTextureSubImage, once (first frame reaching d). Floats with bits (HDR not
+    clamped as in d<n>.ppm), integers as integers; depth and multisampled targets are not read. y as in the ppm.
+  - `--dump-buffer <hex address>:<size>` (repeatable; address as gltrace prints it, e.g. a storage or uniform buffer)
+    and `--against <b.cap>`: no GL and nothing mapped. capture::ReadMemory reads only the memory records: the range
+    at the start of frame 0, then per submit that saw other bytes the changed byte ranges and rows (changed 4-byte
+    words marked *), "constant over the capture" if none. A range outside every recorded region reads as zero and
+    is flagged. GPU writes appear at the submit after their write back. --against compares the frame 0 start of
+    both captures (exit 3 when they differ). CaptureTest prints its tint uniform's address for the test;
+    MP4_CAPTURE_TEST_TINT_W sets the tint's unused w for a second capture.
+  - Tests: CaptureReplay.cmake for all options and MP4_GLSL_OVERRIDE (dumps the pixel shader, writes blue instead),
+    GlTest for an R32UI override.
+  - References from Ryujinx:
+    - A traced frame also writes <MP4_GLTRACE_DIR>/trace.txt, one line per d<n> ("frame <n>" opens each frame).
+    - tools/renderdoc_export.py runs in RenderDoc's Python (UI shell or with its module). Per draw / color clear it
+      writes the first color target (else depth), raw, on the trace's subsample grid (step = ceil(w / 480)), plus
+      manifest.json (event, kind, index / instance counts, size, format).
+    - tools/refmatch.py aligns the two sequences (DP: kind, target size by the guessed resolution scale, count
+      incl. quads / strips / fans turned into lists, instances) and decodes the formats (float, unorm, snorm, sRGB,
+      packed, depth; integer: no image, as in the trace). It resamples to the port image, picks the flip (and sRGB
+      linear or encoded) by the smaller difference over the first pairs, and writes d<n>.ppm + match.txt.
+    - --compare counts draws without a reference image and does not compare them.
+    - Tested only with a made-up export (test/refmatch_test.py, run from CaptureReplay.cmake). The RenderDoc side
+      is untested: written against the 1.x Python API (Descriptor.resource or BoundResource.resourceId,
+      GetTextureData); its D32S8 layout (8 bytes, float first) is assumed.
+  Differential test against Ryujinx's translator (port/tools/shaderdiff, 2026-12-21):
+  - Ryujinx.Graphics.Shader is not in the repo. Clone it from https://git.ryujinx.app/projects/Ryubing (sparse:
+    src/Ryujinx.Graphics.Shader, src/Ryujinx.Common, src/Spv.Generator; the cloud environment allows the host).
+    Build tools/shaderdiff/ryujinx with .NET 10 (`dotnet build -c Release -p:RyujinxSrc=<clone>/src -o <out>`,
+    outside a global.json that pins another SDK). RyuShader.dll <dir> writes <name>.ryu.glsl/.ryu.txt per <name>.bin.
+  - `build/port/mp4port_shaderdiff --ryujinx "dotnet <out>/RyuShader.dll" [--op s] [--sweep]`:
+    - each case is a pixel shader (test/MaxwellAsm.h encodings): R4..R11 = c[1][0..0x1c], the instruction(s), R0..R3
+      to an RGBA32F target. Both GLSLs run on the same context with edge-value pools (float / int / half pairs /
+      doubles), and the bits are compared.
+    - --sweep flips bits 28..55 of the tested word; programs equal to another case are left out.
+    - Reports: cases that differ (with the port's op name, or "X became Y" when the flip changed the opcode),
+      "ulp" (normal floats a few units apart), "always 0", and one side not translating. Exit 3 on differences.
+  - A difference is a lead, not a verdict. Neither side is the hardware; GLSL leaves out-of-range bitfield ops
+    undefined, and llvmpipe flushes denormals.
+  - Findings of the first run (Ryubing 87d4b80):
+    - FSETP/DSETP/HSETP2/HSET2/DSET .NE with NaN: Ryujinx true (GLSL !=, unordered), port false: port right.
+      Mesa NAK sm50.rs set_float_cmp_op: cond 0x5 = OrdNe (".ne"), 0xD = UnordNe (".neu", nvdisasm names); ir.rs
+      fold `OrdNe => ordered && a != b`; hw_tests test_op_dsetp checks the fold on hardware (random bits, few NaNs).
+    - DMUL.NEG: Ryujinx emits `a * 0.0 - b` (wrong).
+    - IMAD bits 51/52: port right (bit 51 negates A*B, bit 52 negates C). Mesa NAK sm50.rs OpIMad::encode
+      set_bit(51, ineg_imul), set_bit(52, ineg_src2); Mesa 24 codegen emitIMAD emitNEG2(0x33, a, b), emitNEG(0x34, c).
+      Ryujinx's AvgMode swaps them. No hardware test of the negations in either.
+    - BFE/BFI out of range: Ryujinx passes them to bitfieldExtract/Insert (undefined in GLSL and NIR). Port right
+      for position + length > 32: Mesa 24 codegen nv50_ir_peephole.cpp OP_EXTBF fold (models the hardware) gives
+      0 for length 0, else v >> position (arithmetic for .S32) when position + length >= 32, as bfe32. Position >= 32
+      (BFE: all sign bits; BFI: base unchanged) follows the PTX ISA bfe/bfi pseudo-code as remembered (docs.nvidia.com
+      not reachable here); Mesa's folds shift by >= 32 there (undefined C). Unverified on hardware.
+    - FMNMX(NaN, denormal): port keeps the denormal, Ryujinx min() gives 0 on llvmpipe.
+    - PRMT R / RC: not implemented in Ryujinx.
+    - Ryujinx negation bugs (negate as `0 - x` or dropped): FMUL b48 (0*1 gives -1), HMUL2 b31, MUFU b48 (rcp(-0)
+      gives +inf), LEA b45 (NegA gives 0).
+    - Port leads from the sweep (4652 programs, 349 differ), checked against Mesa (NAK main 47d05f5, codegen 24.0)
+      and Ryujinx on 2026-12-21:
+      - I2F b45/b49: neg/abs act on the integer before the conversion (Ryujinx right): fixed in #1348.
+      - FMUL b44-45 (FMZ = field value 2) and FFMA b53-54: port right. Codegen emitFMZ(0x35, 2) writes
+        dnz << 1 | ftz; NAK sm50.rs OpFFma bit 53 ftz, bit 54 dnz; Ryujinx enum Fmz {Ftz = 1, Fmz = 2}. The FFMA
+        b54 difference is Ryujinx ignoring FMZ in EmitFfma. FTZ (value 1) is ignored by port and Ryujinx: no
+        denormal flush. NAK from_nir.rs: "DNZ implies FTZ", so FMZ flushes denormals too, which fmz_mul / fmz_fma
+        do not. Not changed: it differs only for denormal inputs or results, a flush on every FFMA.FTZ costs, and
+        GL drivers may flush fp32 denormals anyway.
+      - IADD b50 .SAT: port right (codegen emitIADD SAT 0x32; Ryujinx "TODO: SAT"). IADD b48+b49 is .PO, a + b + 1
+        (NAK OpIAdd2 encode: both negations "encodes as iadd.po"; Ryujinx AvgMode PlusOne, which it computes as
+        a + b): the port gave -a-b, fixed in #1353 (open on 2026-12-21).
+      - P2R imm mask: the port masks Ra with the whole sign-extended Imm20 (yuzu), Ryujinx with mask & 0xff.
+        Neither Mesa compiler emits P2R: no hardware-backed source. Differs only for mask bits >= 7, which
+        compilers do not emit. Not changed.
+      - MUFU RCP64H/RSQ64H b50 .SAT: the port ignores it, Ryujinx clamps the high word as a float. NAK OpMuFu has
+        no saturate; codegen emitMUFU writes SAT 0x32 for every function but its 64H uses (double rcp/rsq
+        lowering) never set it. No source: not changed.
+      - ISCADD b48/b49: port right for one negation (codegen emitISCADD NEG 0x31 Ra, 0x30 B; Ryujinx AvgMode
+        NegA/NegB). Both set: the port gives -(a << s) - b, Ryujinx (a << s) + b. By analogy with IADD (same bits,
+        same Ryujinx AvgMode) it is probably .PO, (a << s) + b + 1, but NAK has no ISCADD on SM50 and codegen
+        never sets both: unverified, not changed.
+      - Noise: DFMA b39 and XMAD b38 are register/mode fields that change the program shape.
+  Integer color targets: program variant (bits 40+, IntegerOutputs) declares uvec4/ivec4 frag_color and
+  writes the registers' bits (PatchIntegerOutputs); llvmpipe copied bits through vec4 anyway, real GPUs need it.
+  Integer textures: variant key 2 (IntegerTextures, 2 bits per global TextureBinding index) declares
+  usampler/isampler and wraps the sampling call in uintBitsToFloat (PatchIntegerTextures); BindResources
+  binds a nearest copy of the sampler (filtering samplers make integer textures incomplete). llvmpipe was
+  lenient for both; real GPUs are not. MP4_GLTRACE_CLEAR=1 (magenta before first draw), MP4_GLWATCH=WxH.
+  Trace reads level 0 only: targets rendered through a mip view (luminance chain #272) look empty.
+  Game findings (Fury Green, save station): sky dome draws with depth range 1-1, LEQUAL, no write; scene
+  uses range 0.046875-1 (first-person arm 0.03125-0.046875), NEGATIVE_ONE_TO_ONE depth; #99 HDR is not
+  cleared per frame. Distant meshes (~25-50 m) cover the sky in the prepass; the shadow atlas #378 is ~all 0
+  and written only as 128x128 tiles; exposure (tonemap cb 0) 0.1487 comes from the CPU, which reads 1x1 of
+  #251's last mip (CopyTextureToBuffer, R11G11B10F). Scene still too dark: cause open.
+
+## Sanitizers
+
+- `cmake -S port -B build/port-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMP4PORT_SANITIZE=address` (AddressSanitizer and
+  UBSan; =thread in another folder: ThreadSanitizer), build, then ctest with
+  `ASAN_OPTIONS=detect_leaks=0` or `TSAN_OPTIONS=ignore_noninstrumented_modules=1` (Mesa, FFmpeg and SDL are not built with it).
+  Undefined behaviour ends the test. After changes to threads, locks or lifetimes in port/: run both.
+- Leaks: `ASAN_OPTIONS=detect_leaks=1 build/port-asan/mp4port_thread_test`; it finalizes what it makes (one render target
+  stays). The other tests leave their objects.
+- ctest mp4port_thread_test (test/ThreadTest.cpp): three loading threads make and free pools, textures and programs while the
+  render thread draws, reads back and presents. ThreadSanitizer only sees races that happen in a run, so new work for
+  other threads belongs into it. MP4_TEST_ROUNDS=<n>.
+- Frame capture reads the running game's memory on purpose: HashPage is left out of ThreadSanitizer, and
+  mp4port_capture_replay does not run with =address (it would copy the guard zones between objects).
+
+## NVN on NVIDIA's OpenGL: textures and layers
+
+- Sparse 3D textures (light volumes, `IsSparse3D`): their tile layout differs from normal block linear (a page is 4 GOBs wide,
+  2 high, 16 deep; rows aligned to 4 GOBs). Only mapped pages are uploaded, into GL sparse textures; the rest reads 0.
+  Without it objects lit by them (the cannon) are black.
+  Vulkan: sparse images behind the same GL calls (GetInternalformativ, TexturePageCommitmentEXT in VkGl.cpp). CommitPages
+  collects the pages for the batch being recorded, SubmitPages binds them before it runs and after all batches before it are
+  done. Only where the device has sparseResidencyImage3D and reads 0 from unbound pages (residencyNonResidentStrict; lavapipe
+  does it without saying so), else the volumes take all of their memory. Volt Forge, right after loading (2026-12-24):
+  4336 -> 1056 MiB of device memory; lavapipe itself held 7.7 GB before, 1.0 GB now. MP4_GPUMEM=<s> lists what takes it.
+- Compressed cube maps are uploaded through a 2D array view: glCompressedTextureSubImage3D on a cube fills only face 0
+  on NVIDIA.
+- Passthrough geometry shaders (SPH bit 24) have no OUT: the code only sets per-primitive outputs (the layer), the
+  translation emits the triangle. A program that writes gl_Layer gets layered attachments (`HasLayers`, `Attach`).
+  Without both the cube map filter writes nothing, the scene reads uninitialised R11G11B10F (NaN) and bloom turns the
+  3D view white. `MP4_GLNAN=<n>` names the first draw with NaN every n frames.
+
+## Native x86-64 build of src/ (port mode)
+
+- `tools/x86check.py [--target windows|linux|sysv] [--compile] [--only <path>] [--failed]` compiles all of src/ for
+  x86-64 and writes build/x86check/<target>/report.txt (error kinds, failing folders) + errors.txt.
+  Flags: config/x86_flags.txt (`-march=x86-64-v3` so `a*b+c` fuses like fmadd on the Switch,
+  `-funsigned-char`). Use `--jobs 4` next to other builds (8 cores, 18,651 files).
+- **Windows and Linux go through AArch64 IR** (port/tools/x86_ir.py; `sysv` = compiled directly, only a check): clang emits IR for aarch64-none-elf
+  (`-disable-llvm-passes`), the rewriter retargets it to x86-64, clang compiles it. So struct layout,
+  mangling, 64-bit `long`, member pointers and the split of arguments into registers are the Switch's:
+  - every game function/call is `x86_64_sysvcc`: one x/v register there = one integer/xmm register or stack
+    slot here, also between declarations that disagree ([2 x i64] = two u64, Vec3 = three floats);
+  - sret (x8) is a `nest` parameter (r10), so it never shifts the arguments;
+  - 3 or 4 floats as a result come back in xmm0..3 (as vectors), i1/i8/i16 results are zero-extended;
+  - a `void` function returns its first argument or its last callee's result, because x0 is both on the
+    Switch. Byte-identical functions (O) can be declared void although callers use x0 (Fn_7100D4A48C:
+    `str; str; ret`); no AArch64 comparison shows that;
+    A lifted function also returns what it last stored in its variable `x0` (the lifter made some `void` whose
+    result is used: Fn_71001F1E48, whose missing `return 0` made good file reads look failed). `arg` in
+    config/x86_results.txt: returns the first argument whatever it called;
+  - integer division by zero gives 0 and INT_MIN / -1 gives INT_MIN; wide alignment claims are cut to 8;
+  - va_start builds the AArch64 va_list; float -> int saturates (-fno-strict-float-cast-overflow);
+  - `noredzone` (Windows has none), unwind tables for the crash log;
+  - C runtime names (RUNTIME in x86_ir.py) keep the system's convention; printf/scanf/strtol... go to port/launcher/Runtime.cpp
+    (`long`, varargs). A new C function in src/ must be added to RUNTIME or get a shim.
+  Why not x86_64-linux-gnu IR: its C ABI packs {float x3} into two xmm registers and passes the hidden result
+  pointer as the first argument, so mismatched declarations in src/ would still shift registers.
+- `tools/x86check.py --abi-test` builds and runs port/test/abi (register results, floats, varargs, sret,
+  mismatched declarations, callbacks, printf/scanf, SDK conversions). Run it after touching x86_ir.py.
+- src/ and include/ are never edited for x86: port/tools/x86_src.py writes a converted copy
+  (build/x86src/<target>, same line numbers). Empty asm barriers are dropped (tied outputs become
+  assignments, the generators' write-only JUNK outputs become zero), `register ... __asm__("x19")`
+  loses its register, `udf` -> __builtin_trap, `yield` -> pause, the few real instructions are in its
+  INSTRUCTIONS table (add new ones there).
+  Symbol labels (`__asm__("g_7100...")`) stay. New generator output needs no change for this.
+  Two corrections for gen_ctor drafts: a `frame` / `locN` array gets 0x10 bytes more in files with `Result` (the type is larger than the
+  room the original leaves), and `G_71<function> + 0x20` becomes the symbol of the function at that address (42 places: a
+  call through such a pointer landed inside another function, a crash as soon as a level was drawn).
+- port/compat/arm_neon.h replaces <arm_neon.h> on x86 (clang/GCC vector extensions, no libc headers).
+  It is bit-exact with the Cortex-A57: mp4port_neon_test checks it against port/test/NeonRef.inc, made by
+  port/tools/gen_neon_ref.py from the real instructions in Unicorn (main venv). Add a missing intrinsic
+  there; for float ops with special cases also add it to gen_neon_ref.py's OPS and regenerate.
+  port/compat/x86_prefix.h (force-included) maps the raw AArch64 builtins of src/ (__builtin_arm_yield,
+  __builtin_arm_dmb, __builtin_neon_*_v, neon_vector_type).
+  - a function that returns floats also returns what it left in x0 (`both` in x86_ir.py; the caller finds it in
+    `mp4x_left_x0`): src/ reads it with `JUNK_X(0)` after such a call (Init77C4D8 crashed on the 0 it got).
+  - the reverse: `JUNK_S(0..3)` right after a call declared without a float result reads what that call left in s0..s3
+    (`mp4x_left_s`; left_floats in x86_src.py finds the places). It was 0 before: the convex cast Fn_7100070F90 lost the
+    shape's centre and support points. Where the value comes from a call further up (behind an if / else), the LEFT_S0
+    table of x86_src.py corrects the place. Any other JUNK_* is 0; `tools/junkuse.py` finds the zeros whose value is
+    used (kinds `use` and `arg`: none left; `use phi`: 27 paths where the original has a leftover too; run it after new
+    files with JUNK_ came in). `tools/uninit.py` is the same for locals of src/: read before anything was written into them;
+    `result` lines: a call that passes no address for a struct result (x8, on x86 r10).
+    `ptr`, `unknown` and `ret` of junkuse.py are not followed further. An indirect call that misses an argument the callee
+    reads (x1 still held it) is corrected in src/ itself (Fn_7100070F90).
+- Not covered yet: NaNs made by plain C float ops keep x86's sign and propagation.
+
+## Linking the native executable (tools/x86link.py)
+
+- port/ for the game: `cmake -S port -B build/port-game -DMP4PORT_GAME_ABI=ON && cmake --build build/port-game`.
+  Its callbacks into the game then use the game's convention (`MP4_GAME_CALL`, port/include/port/GameAbi.h:
+  use it for every function pointer or virtual function that the game supplies or calls).
+- The game calls SDK functions with the game convention, port/ is Win64: x86link.py generates a thunk per
+  SDK function (thunks.ll, port symbols renamed to mp4h_*). Signatures come from the mangled names and
+  port/'s sources, not from src/ (its declarations disagree: LockMutex has 7). SDK types passed or returned
+  by value are in BY_VALUE; port/launcher/Main.cpp checks their sizes.
+- `tools/x86check.py --obj` (objects -O2 in build/x86obj/windows, header deps via -MD), then
+  `tools/x86link.py [--learn]` -> build/x86link/mp4.exe (+ SDL2.dll next to it). --learn reads vtable /
+  static / global addresses from the AArch64 objects (tools/build.py first) like link.py.
+- The game's .rodata/.data/.bss are one writable block (mp4x_image, data.s). The program holds none of the game's bytes: the
+  block is linked with zeros and the rewritten pointers only, and port/launcher/Module.cpp fills the rest at the start from the
+  player's main (MP4_MAIN; places: ModulePlaces), in a constructor with priority 102, before those of src/. It checks
+  the SHA-256 of .rodata + .data (mp4x_module), so packed and unpacked NSOs work, other versions get a message. Test:
+  mp4port_module_test. `x86link.py --leaks <exe>` counts pieces of the original data a program still holds.
+  Every symbol the code needs with an original address is defined at its offset in the block; the block's RELR/RELATIVE
+  pointers are rewritten to native functions or the block.
+- Launchers for players: port/setup, built and packed by `tools/package.py [--target linux]` (build/package/MP4.zip, MP4-linux.tar.gz;
+  stops on game files and on a program with the original data). Install.cpp = files, Session.cpp = checks, texts and settings for both
+  (portable, test mp4port_install_test); Launcher.cpp = Win32 window, LauncherGtk.cpp = GTK 3 window, German and English.
+  Look: Art.cpp computes the picture behind both windows (no files, nothing of the game) and the shape of panels and buttons;
+  colors stand in Art.h, the GTK style sheet repeats them. Win32 draws buttons (NM_CUSTOMDRAW), lists and the bar itself.
+  The icon is icon() in tools/appimage.py, also for Launcher.exe.
+  Linux package: SDL2, GTK and FFmpeg from the system; the launcher sets GALLIUM_DRIVER=d3d12 in WSL. `tools/appimage.py` makes
+  MP4-x86_64.AppImage with its own SDL2 and an LGPL FFmpeg (built from pinned sources into toolchains/appimage; the FFmpeg version must have the
+  libavcodec major mp4 was built with). They lie in usr/bin/lib, only mp4 gets them (LD_LIBRARY_PATH in LauncherGtk.cpp). The AppImage is
+  read-only: the game's folder is MP4 beside it, and a closed launcher stays hidden until the game ends, since the mount goes with it.
+  `tools/flatpak.py` makes MP4.flatpak from the same files (`appimage.fill`) without an SDK; runtime org.gnome.Platform for GTK 3 (a version
+  lives about a year: raise VERSION and GLIBC there). The game's folder is ~/.var/app/<id>/data/MP4, host files are read-only, the dump is copied
+  (link() fails across the sandbox's mounts). Testing in a container: dl.flathub.org must be allowed, XDG_RUNTIME_DIR=/run/user/<uid> (the
+  file dialog's paths need exactly that), a system bus, dbus-run-session. mp4port_gl_test fails there at the depth bounds check: Mesa 26.2.8's
+  llvmpipe returns wrong values for glGet(DEPTH_BOUNDS_EXT); drawing with them is right. Its folder is the game's folder: exefs, romfs (hard links or copies), installed.txt (sizes, written last), save, cache,
+  pc_settings.ini (same keys as the game's PC Settings; also `Renderer`), log.txt. It asks the game's program itself whether a main fits: MP4X_CHECK=1 with
+  MP4_MAIN ends with 0 or 20 + launcher::Fit. Without a window: `--install <dump>`, `--verify`, `--play`, `--report`.
+  Quality levels and the page "Advanced" are tables in Session.cpp and write pc_settings.ini; keys, values and standards must be those of
+  src/pcmenu/Settings.cpp (mp4port_pcmenu_test compares them). Report.cpp: MP4-report-<time>.zip with system.txt, both logs and the settings.
+  Wine 9 in the cloud container does start with an empty environment: `env -i HOME=/root PATH=$PATH WINEPREFIX=<dir> wine x.exe`;
+  with the session's own variables it aborts ("free(): invalid pointer").
+- Missing functions (U, duplicates without twin, pointers into code) become stubs that report
+  address + name to mp4x_missing (port/launcher/Main.cpp) and return 0 (MP4X_TRAP=1 aborts). Symbols
+  nothing defines go to fallback.s (vtables: zeroed). Aliases are jumps (COFF has no external alias).
+- The game's operator new/delete are renamed mp4g_* in its objects (port/ and libstdc++ keep the C
+  runtime's); C runtime names are never stubbed.
+- `--relink` links again without scanning the objects (after changes in port/ or the launcher only).
+- The launcher does what the SDK start-up does on the console: `NninitStartup()` stands in for nninitStartup
+  (0x710088D8B0, not decompiled): without its heap size the game's allocator loops forever after nnMain.
+- Switches: MP4X_STACKS=<seconds> dumps all thread stacks at that interval (hangs), MP4X_SKIP_INIT=1
+  skips the static initializers, MP4_NOAUDIO=1 / MP4_NOVIDEO=1 as for port/.
+- Resolution (launcher/Resolution.cpp, port::PictureSize): the game reads its picture size from g_7101832940 ([mode][handheld, TV],
+  u32 w, h) for every image, but limits it to the render targets (g_7101826938), which Fn_7100A1D1B0 makes: 1920 x 1080 in the
+  original. The port gives both the window's size or MP4_RESOLUTION. Growing: targets first; shrinking: picture first, targets 10
+  steps later. The window's own textures are made once from the table at the start, so it holds 3840 x 2160 until the first step.
+  RenderSetup has its own copy of the table at +8.
+  - 3D scene smaller than the picture: the "Dynamic Resolution" layer (Fn_710012D140, combines per-area settings) asks for a share
+    of the pixels, +0x64 {kind, +4 flag, +8 share, limits}: 0.8 in Fury Green (kind 2), so 0.894 per side, 1436 x 808 of 1600 x 900.
+    Fn_71011DD400 hands that to the renderer for every image; the port's version hands over a share just below 1
+    unless "Full 3D Resolution" / MP4_FULLSCALE is off. Never 1 (within 0.00001, Init3312B8): the scene is then drawn into the
+    window's textures (3840 x 2160, the picture in a corner), and soft particles, which read the depth by the place in the picture,
+    get that of another place. Otherwise the scene has textures of its own, height and width rounded up to a multiple of 4. The renderer moves to a new size over some seconds, making targets for each.
+    App+0xC (MainLoop::Run) is another factor, for the whole picture; it is 1. The same shaders run at either size and none of them
+    smooths edges: the enlarging only softened them. Without it edges are harder, supersampling or Edge Smoothing takes care of that.
+  - The game's object of the window's texture says the size of the picture (+0x14), the NVN texture in it (+0x38) is 3840 x 2160. A pass
+    that draws it whole over a target gets the picture in a corner and black around it. Passes that cope get the share as a uniform;
+    InitDA2870 (small copy with levels, for the drops on the visor) does not: around its first pass mp4x_copy_of_picture makes the viewport
+    larger by that share (port::nvn::ReadSourcePart). Another such case shows in a trace as "lit" 2.7 % (640 x 360) of a copy.
+    Init138890 (coloured fringes towards the edge, Aberax holding Samus) was one: it bends the picture around the middle of its texture, so a
+    larger viewport alone would bend around the wrong place. mp4x_lens_copy makes the plain copy the first of its two passes.
+    InitB46A00 (glow over the picture while the visor is dirty: venom in Fury Green) was another: its shader reads the glow and the
+    picture, which is also its target, at the same place. mp4x_read_picture gives it a copy of the corner instead (port::nvn::CopyCorner).
+    To see an effect without playing to it: PORT entry that turns it on, for a moment (check "0 fail" in build/x86check/linux/report.txt:
+    x86link.py puts an empty function in place of a file that does not compile, and the picture is black then).
+  - Olive and dark red steps in dark places (sRGB 13, 22, 28: 1, 2, 3 of 255 linear) are the software renderer's, which filters the colour
+    table of the game's tone mapping in 8 bits. `GALLIVM_PERF=no_aos_sampling` gives the picture a real GPU gives.
+  - Supersampling / MP4_SUPERSAMPLING: a percentage on top in PictureSizeFor, still at most 3840 x 2160. An image larger than the
+    window goes through nvn/PicturePass.inc, which averages all texels of a pixel (a linear blit takes four).
+- Field of view (launcher/View.cpp, MP4_FOV): fn_7100153878 makes projection and culling planes of a camera from its vertical angle
+  (object +0x394, radians) for every image; PORT in port/tools/x86_src.py puts mp4x_view_angle in front of it. Angles: first person
+  55, ball 60, lock-on down to 53; all change by one factor of the tangent. Left alone: every camera whose +0x28C is no handle.
+  That is the world of the visor (worlds have an index at +8: 0 menus, 1 level, 2 visor; helmet and displays are models before a
+  camera of their own, 55 degrees, near 0.3) and the level's film cameras (class 0x71017B87B0). World +0x6F0298 is its main camera
+  {+8 rig, +0x10 camera}; the angle at rig +0x178 is added, but the game writes it anew for every image.
+  The red of a hit is a third world (camera 55 degrees, near 0.644, a square of 14.3 x 1.6 at a distance of
+  4.5 / tan 27.5): Fn_71003323E4 draws it as an overlay (its own view at layer +0xCC0, depth range 0..1/32) with a copy of the main
+  camera's projection (+0x48). mp4x_overlay_projection takes the wider angle out of that copy, else the square ends inside the
+  picture from 106 degrees on. Found with MP4_CAPTURE and `mp4port_replay --draws`.
+- Object detail (launcher/Detail.cpp, MP4_DETAIL): SelectModelLod and its copies (InitDA6F0, Init13A170, InitDBCF00) compare distance times
+  LodSettings::mScale with the model's distances. RenderLayer +0x3BC holds the camera's place, then two LodSettings (+0x3C8 things, +0x3D0
+  characters). The game always has scale 1 (Sol Valley and jungle, Linux); the wrapped RenderLayer constructor replaces a 1, layers made from another copy it.
+- Shadow maps (launcher/Shadows.cpp, MP4_SHADOWS): Init137A63C packs a square per light (size at light +0x1D0, mostly 128) into one
+  texture of 2048 x 2048; the changed lines (PORT) scale texture and squares alike, so the places the shaders get stay the same.
+  Changed while playing, the next image makes the texture again. Spot lights have textures of their own, sizes from the table at
+  0x71013C3420 (Init1627B0, InitB88728); none was made in the five places tried, so that part is untested. The light on the level itself is baked; the shadow target in the size of the picture
+  follows "Resolution".
+- "PC Settings" in the game's menus: port/README.md. Pages.h holds the message numbers, Build.cpp copies parts of the two menu
+  scenes, launcher/PcMenu.cpp answers. Traps: --wrap only sees names of other objects,
+  so x86check.to_wrappers sends uses in the defining file to the wrapper; a wrapped game function that returns a struct over 16 bytes has its place in r10
+  (x86_ir.py), so its `__wrap_` must be an asm stub; a slider at its lowest value never reports its number (one step up first);
+  the list of a pause page needs a few updates before it takes input, or no row has the focus.
+  Values the player can change are read with settings::Value, not from GetConfig(): the config only holds what the program started with.
+- Wide pictures: the game takes the aspect of its cameras from a constant; mp4x_view_aspect (launcher/View.cpp, called from x86_src.py's PORT
+  lines in CameraFrustum153878) gives the picture's, UseLayerCamera widens the flat 16 x 9 camera of the title menu. The HUD is placed by
+  the game for 16:9 in the middle; the pointer (Hid.cpp PointAt) uses the same area.
+- HUD size and opacity (launcher/Hud.cpp): the displays are drawn in Init12DD10 by four functions (model, image, text, bar; slot +0x68 of their vtables, called at 0x710012F0C8), all wrapped. Size scales
+  the viewport (nvn_port.h PlaceHud), opacity lays a copy of the target from before over it (HudPass.inc). The small map is a layer with a target
+  of its own, put into the image by Fn_7100AB5B3C before the helmet. A new file in port/launcher needs its name in x86link.py (link_exe).
+- Button signs: Symbols.cpp adds signs from U+E400 to FONT 5df2615c / a3613b31 and rows to the picture of the language's set (TXTR and its META
+  entry hold the sizes twice each). The game loads the packed picture into memory of the unpacked size: Repack has to make it smaller, or
+  the heap is overwritten and the game ends much later in BinHeap::Free.
+- "Skip Cutscenes" (launcher/SkipScenes.cpp): four game functions read a scene's marks (camera + 1772 always, + 1773 once seen);
+  missing one of them leaves the 2 s count of the 173 "never" scenes at 0 and the button dead. MP4X_SCENES=1 logs marks and skips.
+  A wrapped function whose src/ signature hides a float (WorldUpdateTaskA: the time step in xmm0) has to pass it on.
+- Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
+  passes a copy of the message with another item's key. Expansions need randomizer_places.txt: pickups (Fn_71006F4600 with its calls of
+  GameVariableTable::SetMaximum and AddToVariable) and tanks (Fn_7100370E78). A component's GUID is at *(component + 0x10) + 0x10 (the key
+  Fn_71002111F8 registers), so no search for its load id. Texts of the game's messages are open.
+  Looks (GiveLooks -> port/Looks.h, src/pcmenu/Looks.cpp, with Overlay.cpp's mechanism): the rooms get other effects (component cd098f70, field af601872)
+  in memory. Traps: SDEN data is shared by components, so a place with another wish gets a copy and COMP, GGOB and SDHR new numbers; an effect no LRES of
+  the room names crashes the game, so every list with an old effect gets the new ones with all they use (from Preload/DuplicateData.pak). LooksTest
+  <romfs> <out> writes the changed package for tools. Own models (port::looks::Model, trial MP4_RANDOMIZER_MODELS=1 / all, not yet seen in the game): Preload::Make copies an
+  always loaded effect with another CMDL (its GUID stands in the GENP and in its META entry) and AddAssets puts it and the model's files into the patch
+  package's table of contents; the table gets longer, so assets right behind it move to the end. Both tables are sorted by the GUID as four u32. Crystals (the 92 large ones;
+  g_c6_on = 0 keeps the 907 small ones out) come as message "amount up" (0x7DED1761) to the inventory's entry Fn_7100370530: it is wrapped as a
+  whole, answers a crystal place itself (TakeCrystal) and passes everything else on. An expansion comes once: sTaken holds place and the
+  capacity right after it, less capacity means the game went back (Reconcile, before every change of a capacity). Per slot it lies in front of
+  the tail (TakenEntry, TakenEnd). Functions here that call the game's are GAME themselves, or GCC 13 for MinGW stops (choose_baseaddr). The fill
+  is rando_core.inc, a byte for byte copy from mp4-recomp (runtime/): never change one alone.
+  Free order (RandoFree -> g_free_on) needs the "Q" lines of randomizer_places.txt. When the core falls back to the classic logic (g_last_sp stays -1),
+  StartRandomizer fills again with g_free_on = 0, so that name, check code and save slot (Round::kFree) say what it is. PlayFree in RandomizerTest
+  plays the rounds with a search of its own; places and codes there are those of FREE_CODES in mp4-recomp's tests/rando/run.py.
+  The seed row of the menu is an action row: pcmenu::EditSeed is a capture (Input.cpp, number kBinds), keys come through KeyPressed, the
+  controller's buttons through MapPad, the game gets nothing meanwhile. RandoSeed (Kind::Number) is a uint32 in an int: read it with Seed().
+  What a place really gives is shown by Announce (R_Item_* in Strings.inc: every item of kItems and kind of g_kind needs one).
+  Round::kFreeRoam marks a save made with Free Roam; it is no round (Is(), Only()). Shown by the text Port_SlotMark0-2 (Build.cpp AddSaveSlots, PcMenu.cpp ChangeText, slots::MarkInRow).
+  The round of each save slot is a tail of save.bin (struct Tail): added after _Z10Init92C2A0 has written the buffer, read before
+  Fn_710071E520. Not behind a slot: the reader (Fn_710071E88C) parses slot after slot from one stream and writes each anew. Set by saving
+  (_Z10Init8F7564), copying (Fn_7100EC8F90) and deleting (Fn_7100EC8F4C), compared when a slot is loaded (Fn_7100978FEC).
+- Free Roam (settings::FreeGame, MP4_FREEGAME; the entry is made by AddMainEntries in Build.cpp, its text by ChangeText from kFreeGameText): two halves.
+  src/pcmenu/FreeGame.cpp gives Overlay.cpp the numbers of FreeGame.inc (package, offset, from, to), all of a package or none; six places are changed twice, in
+  the order of the file. They are the switches open_ice_chip and open_early_mech of mp4-recomp (runtime/): change both together. The table of the patch
+  package has a copy of every load condition and the loader decides with that one. Never together with Looks: it can move that table.
+  launcher/FreeGame.cpp is the running side, twice a second at the start of a world's update, and does nothing unless freegame::Active(): GUIDs of rooms and
+  story variables, a change of rooms as a door asks for it (Fn_71009B9730, 0x70 bytes). Journeys go through the room between a zone and Sol Valley; the doors
+  of the Chrono Tower and the Great Mines do not fade in from another zone, so these go by way of the Volt Forge's. The page "Travel" is the last category and only in
+  the pause menu (Pages(title)); a row only asks, the journey starts when the menu is closed.
+  Sol Valley: the encounter director (Init1266C0) names encounters by their place in its list; what falls is counted where its health is set
+  (HealthHolder::SetHealth; creatures have no CHealthComponent) and paid some seconds after the last one, not at the end: a rider who got
+  stuck keeps the director's slot open. The radio (Fn_71003F5DC0) answers 2, "not now", for a hint that was said before; nobody waits for it.
+  Bounties: the marks a player can set on the map (Fn_71009C583C, symbol 21 is a skull, saved by the game), what was collected in a story variable no room
+  uses (5c43f9f0...). Near one Mix leaves the director only that encounter. The target is the strongest HealthHolder of the encounter's room.
+  Growing enemies: GetExtraFactor, the game's own factor for the difficulty, is part of every amount; the wrapper divides it for a foe (by EntityMarks: not objects and troopers)
+  and raises it for Samus when a foe or its shot (flags8C 0x800) hits her: AcceptsDamage, asked just before, tells who (EvaluateDamage returns a struct, its place comes in r10). freegame's Late() is 0 in the game's own order in every zone.
+  The Vi-O-La's boost is component 0x7C0C8199: a curve of the speed over time and its length per boost; only the known numbers are changed.
+- A function that gets a name in src/ has to get it in PCMENU_WRAPS and port/launcher too: the old Fn_ name still links (a draft in src/lifted has it), but
+  nobody calls it, and the hook is dead without a word. ci_check.py repo finds such names.
+- Names in PCMENU_WRAPS: the wrapper also gets calls through addresses the source takes as data (g_7100..., aliases.ld), and x86check.py --obj compiles the files
+  that name them again when the list changes (build/x86obj/<target>/wraps.txt). Rename a wrapped function in x86link.py, the launcher and its test together.
+- Test runs without a person: port/launcher/Test.cpp (controller, keys, mouse, named shots, times from the first menu on); the link sends SDL_GL_SwapWindow through it (--wrap). It needs no
+  window focus and does nothing without these variables; times are seconds since the first presented frame:
+  - MP4X_INPUT=<file>: controller 1 from a script, `<start>[-<end>/<period>] <hold> <button or stick>...` per line, `#`
+    comments: `12.5 0.15 A` presses A once, `5-150/2 0.15 A` every 2 s from 5 to 150, `160 4 LY=1 ZR` walks and shoots
+    for 4 s. Lines that overlap add up. Buttons A B X Y L R ZL ZR StickL StickR Plus Minus Left Up Right Down, sticks
+    LX LY RX RY = -1..1 (up is positive). Real controllers and the keyboard are ignored for player 1 meanwhile.
+  - MP4X_LIVE=<file>: the same lines, read again whenever the file changes, times from that moment: play step by step,
+    looking at the shots in between (write a second file and rename it over the first).
+  - MP4X_STEP=1: times of the live file are game seconds (60 frames each); `<t> 0 shot` takes a picture, `<t> 0 stop` holds the
+    game until the file changes, `<t> <hold> draw` draws every frame (scanning with MP4X_DRAW). The way to play in the cloud.
+  - MP4X_SHOTS=<dir>, MP4X_SHOT_EVERY=<s> (10): shot_<seconds>.bmp of the window; MP4X_EXIT=<s>: ends with exit code 0.
+    Every 10 s the log gets the frame rate.
+  - MP4X_DRAW=<k>: only the last k frames before each shot draw into screen-sized targets (gl::SetScreenDraws). For
+    behaviour tests on llvmpipe; judge pictures without it, and scan without it too: images the game reads back (the scan
+    visor's object numbers) stay empty in the frames left out.
+  - MP4X_DRAW_NONE=1 with it: the frames left out draw nothing at all, shadow maps neither (a level at 15 to 35 frames per second
+    on llvmpipe in place of 1). port::GameStep follows the real frame rate, so a slow machine never tests short steps: 120 or 144 there is 60.
+  - MP4_TEST_STEP=<file>: while the file holds a number (60 to 1000), every step is 1/number s long whatever the real rate, so
+    a slow machine does test short steps (in slow motion). Two numbers alternate from step to step. Write it once the level is there: the menus slow down as well.
+  - GALLIVM_PERF=no_aos_sampling: judge dark places with it. llvmpipe and lavapipe filter 8-bit textures with 8 bits; the
+    lookup table (33x33x33, sRGB) of the last color step then gives linear 8-bit levels, dark areas show only 0, 13, 22, 28, 34,
+    38, 43 and coloured bands. Not a fault of the port, real GPUs filter exactly.
+- WSL reads /mnt/<drive> through 9p: 150-300 MB/s on an idle PC, a few MB/s while other sessions compile (2026-12-21:
+  title after 5 s or after 160 s). A black screen or the loading symbol for minutes is that, not a hang. Compare runs
+  only one at a time and with the romfs in WSL's own file system.
+- `tools/native_update.py [--install]` keeps both programs current: moves its own worktree to origin/master, builds
+  Windows there and Linux in a clone inside WSL, runs both with Test.cpp, copies what passed into the test folders
+  (`--seconds 60` by default: start film, title, menus, intro text).
+  `--status` shows how far they are behind. Use a worktree that stays, else every object compiles again.
+- Linux: `tools/hittrace.py` (inside gdb) logs every hit: who, damage, result, events sent (doors, enemies that do not
+  react). Arguments x0..x5 are rdi, rsi, rdx, rcx, r8, r9 in a debugger, x8 is r10.
+- Crash log: port/launcher prints `[mp4x] crash` + backtrace; `tools/x86link.py --where <log>` names it.
+- config/x86_results.txt: functions whose hidden result address does not travel the way src/ declares it (`x0`: the
+  original takes it as first argument; `x8`: a jump function that hands its caller's on; `arg`: see above). A wrong one shows up
+  as memory overwritten with a result, far from the cause: here an allocator's lock, so two threads hung in
+  LockBusyMutex. tools/x86check.py rebuilds every object when this file, x86_ir.py or the flags change.
+- config/x86_returns_arg.txt is generated (`tools/x86_returns.py`, 6 s; `--check`): functions that return their
+  first argument although they call others. Run it again when functions get names in data/functions.csv.
+- Weak symbols that stay undefined (zstd's trace hooks) are address 0: x86_ir.py drops their dso_local, else lea
+  computes a wrong address and the null test before the call fails.
+- Lifted code guesses argument widths: `((u64 (*)(u32))t11)((u32)x0)` cuts off `this`. port/tools/x86_src.py passes
+  the whole register in src/lifted and src/auto (the original does, and a callee that wants w0 ignores the rest);
+  x86_ir.py does the same for a plain 64 -> 32 bit cut in all other sources.
+  Fn_710138EDC0 / EDD0 are memcpy / memmove (PLT).
+- src/ calls C runtime functions with wrong prototypes (cosf with a leftover pointer first, memcpy returning four
+  floats). Harmless on the Switch, but Win64 counts all arguments together: cosf(x0, s0) reads s0 from xmm1. x86_ir.py
+  knows the real signatures (SIGNATURES) and picks the arguments per register kind; a new RUNTIME name needs one.
+- Lost float arguments: a function that only hands s0.. on is byte-identical without declaring them (Fn_7100408DF0: the
+  movie player's time step was always 0, so the title never got past its movie). tools/fparg.py finds them in the
+  original's code (backward liveness over direct calls; about 300 such functions) and writes config/x86_float_args.txt with
+  `--write`; x86_ir.py adds the parameters and passes them on. Rerun it after a merge that brings decompiled functions.
+  What a pointer's callee reads is not in the code: fparg.py takes what a direct caller writes into s0.. for the function.
+  For the rest a function that calls through a pointer and has no float of its own is `noimplicitfloat`, so a copy of
+  16 bytes before the call leaves xmm0-7 alone (Fn_7100257944: the bike did not move).
+  Calls through pointers get `*=...` in both tables (x86_float_args.txt and tools/intarg.py's x86_int_args.txt:
+  GetFF5760 called CharacterRenderer::TickInput(ctx, dt) with dt only, so ctx was a stray
+  register and the game crashed now and then, 2026-12-24). A crash in a callback whose `ctx` is nonsense: look at how
+  its caller in src/ declares the pointer.
+  `grep "to hand float" build/x86obj/windows -r --include=*.note` lists what had no
+  matching call.
+- Lost integer arguments: the same with x0-x7 (Fn_7100C32250 declares 5, the function behind its jump reads x5: crash in
+  FireConnection at the first level). tools/intarg.py finds them (1,200 functions), `--write` -> config/x86_int_args.txt.
+  Rerun it together with fparg.py.
+  Also calls whose declaration in src/ is too short (`Fn_71000AD070()` in Fn_71000AD010, which has the argument): 25
+  functions. The table names a callee by every symbol src/ calls it by, otherwise x86_ir.py does not find the call.
+  `lostargs.py --few` lists what the table does not cover.
+  Registers that src/ declares nowhere but that stay untouched until a call through a pointer are in it as well
+  (hidden() in intarg.py): Fn_710071A360 left x3, the list Fn_710071A1C4 collects the Psy-Bots in, for InitD09F00, which wrote
+  to address 2 (crash when Psy-Bots attack in the storage room of Tower 2, after 5 hours of play, 2026-12-24). 26 have a direct
+  caller that sets the register and never reads it; 3,443 are only reached through pointers, there the next registers go on.
+- A result declared `bool` that is a count or a mask: `cbz w0` on the Switch, `tbz w0, #0` in our code, so an even number is
+  false (effects ended while parts of them were left, rooms of the map were not found). tools/boolret.py lists them.
+- Lost second result: x1 after a call whose definition in src/ returns one value only (Fn_710019FB2C computed the id and
+  dropped it). Nothing on the Switch shows it when the caller declares two. Compared once over all functions, 2026-12-23:
+  three places, corrected.
+- Functions that return 3 or 4 floats in src/ give x0 back too (InitC68FE8): gen_ctor took leftover v registers for the
+  result, the callers use x0.
+- port/tools/x86_src.py corrects single places of src/ and include/ in the converted copy (the text must match exactly
+  once, otherwise the converter stops; delete an entry once src/ is right):
+  SHARED: GetLocalTypeRegistry is `static inline`, so 153 files each had a type table of their own; the original has one
+  (0x7101A6B128). Corrected in src/ itself: PropsADCBA4 and PropsFCC21C, which wrote several ids to one field
+  (tools/gen_props.py, fixed too; no other loader differs), an indirect call whose
+  result buffer (x8 reloaded from the stack, which tools/icallx8.py does not see) gen_ctor had dropped (Fn_71006C2498, the
+  only one), and InitB6BF64, where operator new[] was declared with a float result and the pointer became 0 (the only
+  such declaration where the original reads x0).
+- Locals smaller than what the callee writes: on the Switch the rest falls into unused stack, on x86 onto saved registers or
+  other locals. Correct them in src/ (both builds use it).
+  tools/sretsize.py compares results through x8 with the stores in the original (about 3 minutes, then cached). `--hints` covers calls through pointers: functions at the same vtable slot that write more than the
+  declared type, where the original's frame has room for it. Most hints are other classes, compare them by hand.
+  tools/argroom.py does the same for pointers to locals in x0-x7 (about 2 minutes, then cached), and lists lists whose
+  caller only has room for the count: the collision queries (Fn_71000E4AF0, Fn_7100B92B40, Fn_71009E6370) write a count and
+  up to 0x80 ids, four callers had declared `u32 found`. equiv.py cannot see this, it does not execute the callee.
+- port/launcher/Fixes.cpp: replacements for functions that are wrong in src/ while src/ has to stay as it is. The
+  launcher comes before the game objects in the link, so its definition wins. Each names the src/ file; delete it
+  once src/ is right.
+  It also holds operator new(size_t) / operator delete(void*) (0x71003A0340, 0x710040E150; library code src/ lacks),
+  on the game's heap. LAUNCHER_FUNCTIONS in tools/x86link.py keeps them from becoming stubs. The game objects use no
+  other plain form (array, sized, aligned, nothrow); port/ and libstdc++ keep the C runtime's (mp4g_ names).
+- A function that was renamed: src/auto and src/lifted call it by the old name until they are generated again. x86link.py takes
+  the address from the declaration (`T_71...(...) __asm__("old name")`, declared_addresses). Before a package goes out: a `_Z` name
+  in build/x86link/fallback.txt that is no abstract method, or `missing function` in log.txt, is such a hole.
+- Registers full of matrix numbers after a call: something wrote past a local of a function further down. A struct that is
+  handed to functions of a table has to be as large as the original's (its next local tells), not only as far as the
+  function itself uses it: EffectContext of MoveCharacter ended before the matrix that Fn_7100E5E240 writes to it
+  (crash while a level loads, 2026-12-24). equiv.py stubs such calls and cannot see it. Found with a watchpoint in gdb.
+- Objects and converted copies of sources that are gone are left out / removed (x86_src.py mirror, x86link.py objects);
+  until 2026-12-24 they were linked on and could win over the code that replaced them (244 in a build kept over many merges).
+- config/x86_addresses.txt: original addresses of vtables and globals that src/ uses by name without defining
+  them or giving an address (otherwise fallback.s fills them with zeros). After a link, names left in
+  build/x86link/fallback.txt belong there; `tools/x86link.py --vtables <build/obj of the AArch64 build>`
+  suggests vtables. Check every suggestion in the original code: constructors store their bases' vtables too.
+  A vtable can be put together from pieces when src/ declares fewer slots than the original (UpdateMessage).
+- Variables that src/ defines (the NVN function table pfnc_*, static locals with a known address) are placed at
+  their original offset in the block: data.o comes first in the link and --allow-multiple-definition keeps the
+  first definition. So every name of one address (pfnc_nvnDeviceGetInteger, pfnc_Query823260, g_7100...) is the
+  same memory. Other constants stay native.
+- Vtables that src/ defines are replaced by the original's in the same way when the address is known: src/ often
+  declares fewer virtual functions than there are, and undecompiled ones only by a made-up name. Without an
+  address they stay native and are listed in build/x86link/own_vtables.txt (3: two Anim*, FsRequest). With several
+  bases the second vtable must sit at the same offset in both (AudioPoolBuffer: +0xB0), else use pieces.
+- Exact duplicates (data/dupes.csv): any decompiled member of the group stands for all of them. The canonical
+  one is only the lowest address and often has status D itself.
+- What x0 holds at the end of a `void` function (x86_ir.py): a function without an integer argument in src/
+  (`void F() {}` for a lone `ret`) passes the caller's x0 through, and inline helpers that call nothing (`At<u64>(p, 8)`)
+  do not count as calls. An inline `void` helper that calls on only one path still gives its first argument on the other.
+- Objects the game allocates and deletes through port/'s vtable (movie::Extractor, Decoder, vibration nodes) need
+  `MP4_GAME_OBJECT` (port/GameAbi.h): their deleting destructor frees on the game's heap.
+- Without FFmpeg port/ plays every file as one black picture (src/movie/NoBackend.cpp): the game's player uses the track
+  index of the next sample unchecked, so "not supported" crashes it (InitE6C6C0).
+- State (2026-12-20, with origin/master 4114c765c): 1212 of 1212 static initializers, NVN device, graphics thread, main
+  loop. With the real romfs and FFmpeg (8.1.4) the start video plays from about 4 s, then the title with its film background;
+  key A leads to the main menu, save slot, difficulty, the intro text and the opening space battle of the first level.
+  From about 160 s Samus is under control and the level draws with its fog and lights; no crash in 295 s. Open:
+  crash in InitB0639C (user save, jungle) fixed 2026-12-21: x86_ir.py one_frame (a lifted function left its stack slot).
+  SULD.P = imageLoad (Translate.cpp SurfaceLoad, shares SurfaceImage with SUST); read images need
+  GL_EXT_shader_image_load_formatted (no format qualifier), otherwise the #else branch loads vec4(0). ImageBinding
+  read/written pick the BindImageTexture access; only written images join gImagesWritten. Float images only.
+  The world was black while port/ had no image stores: the fog volume is written by a vertex shader with SUST
+  (4032 points, rasterizer off; the game never dispatches compute) and the fog pass then hid the whole scene. (The crash at 145 s in Fn_71005113B0 was a vmovaps through an `align 16` call result of
+  At<float4> on an 8-aligned object, see x86_ir.py.) The film's
+  black was 13-16 instead of 0: the texture mode of movie::Decoder used ConvertToArgb's formula, which leaves 16..235 as it
+  is; host::FrameToRgb32 stretches it (not yet checked in the game), with SSE2 (1.4 to 1.8 ms per 1080p picture on one core) and
+  without the decoder's lock.
+  Without romfs the game would crash in Init37E1E4 (reads address 0); the launcher stops before with a message
+  (port::RomFolderProblem).
+- Drafts whose `frame[0x130]` was split into locals (`u8 loc88[0x40]`, 1,143 files, named by the distance from sp): on the
+  Switch the locals lie as before, on x86 they moved together, and a callee that fills more than src/ declares wrote over
+  the next one. The game did not start any more (Init57EE30: the record reader fills 0x20 bytes of `loc68[0x10]` and hit the
+  stream behind it, 2026-12-24). one_frame puts them back at their distances with 0x100 bytes to spare; keep the names.
+- tools/declcheck.py (after `x86check.py --target sysv`): LLVM IR of every converted file, compiled directly for SysV
+  x86-64, the lowered signature of each define/declare/direct call per original address, compared with the definition;
+  build/declcheck/sysv/report.txt ranks the breaking kinds (sret, void vs result, return register, argument kinds) by
+  files. Not needed by the native build, which goes through AArch64 IR and x86_ir.py; it shows where src/'s declarations
+  disagree. Main source on 2026-12-20: src/ctor declares callees with the registers read after the call
+  (`Floats4f Fn_memcpy(void*, u64, u64) __asm__("memcpy")`, Pair2): fine on AArch64 (s0-s3 / x0-x1), on x86-64 not.
+  tools/x86shim.py (adapters for such calls in a direct Win64 compile) was removed 2026-12-20; see git history.
+- Linux target: `x86check.py --target linux --obj` compiles the same converted
+  sources (build/x86src/windows) through x86_ir.py to ELF objects in build/x86obj/linux; only triple, data layout and
+  -fno-pic differ (x86_ir.TARGETS), and declarations lose `hidden` (include/prefix.h; such a symbol never binds to glibc's).
+  port/ is native LP64 System V, so only structs need a conversion: x86link.thunk_sysv() packs floats in pairs, splits
+  up to 16 bytes into registers, passes the hidden result pointer in rdi. `x86check.py --target linux --abi-test` checks it.
+  On a Linux host: `cmake -S port -B build/port-game-linux -DCMAKE_BUILD_TYPE=Release -DMP4PORT_GAME_ABI=ON`, build it, then
+  `x86link.py --target linux` -> build/x86link/linux/mp4 (-no-pie; aliases.ld for the duplicates; learned.json is shared
+  in build/x86link/). The objects can come from Windows; the link needs Linux (g++, SDL2, GL, FFmpeg through pkg-config),
+  `--no-link` runs on Windows too. Launcher: POSIX crash handler, MP4X_STACKS and MP4X_SKIP_INIT as on Windows.
+  State 2026-12-20 (Ubuntu 24.04 in WSL 2, GCC 13, clang 17.0.6, FFmpeg 6.1): ABI test ok, links, 1212 initializers, the
+  start film and the title with its film background run 100 s without a crash, like on Windows; nothing after the title
+  tried. apt: g++ cmake ninja-build pkg-config clang-17 llvm-17 libsdl2-dev libgl-dev libegl-dev lib{avformat,avcodec,avutil,swscale}-dev
+  python3-lz4; MP4_CLANG=/usr/lib/llvm-17/bin/clang. WSL draws with llvmpipe unless GALLIUM_DRIVER=d3d12 is set; with the AMD
+  driver there mp4port_gl_test crashes in amdxc64.so (software rendering passes). mp4port_symbols_current fails with GCC 13:
+  it emits fewer inline functions than port/symbols.txt lists.
+- Buffers on the stack that are too small (Linux): `x86check.py --target linux --obj --guard`, then
+  `x86link.py --target linux --guard` make a second program, build/x86link/linux-guard/mp4, with a check value behind
+  the buffers of every function (`-fstack-protector-strong`). It stops with `*** stack smashing detected ***` and
+  `crash signal 6`; the first address of the stack that lies in src/ is the function whose buffer was overrun, not the
+  one that crashes later. Found by hand before: Get724090, 0x660 bytes for a polytope of 0x6EC. `framefit.py --check`
+  does not see such a case: it knows the offsets of the function itself, not how far a callee writes.
+- Vulkan renderer (`port/src/vk`, `MP4_GPU=vulkan`): the functions of NvnGl.cpp's table `glr` (OpenGL names and rules) on
+  Vulkan 1.3, so NvnGl.cpp stays one copy: a new GL function used there needs an entry in VkGl.cpp's table too (Load names it).
+  VkGl.cpp entry points and getters; VkDraw.cpp order of accesses, passes, pipelines, descriptors, queries; VkObjects.cpp images,
+  views, samplers, framebuffers, programs; VkShader.cpp GLSL -> SPIR-V (text changes, then glslang), link threads, program blobs;
+  VkDevice.cpp device, memory, command batches; VkSwap.cpp window. Built when tools/fetch_vulkan.py [--target windows] filled
+  toolchains/vulkan (CMake message otherwise, VkNone.cpp); the loader is opened at run time. Rules that are easy to break: images
+  stay in GENERAL; memory row 0 is OpenGL's row 0, so the front face is turned; shader stores are ordered only by
+  glMemoryBarrier; uploads to a resource not used yet in this batch go into the early command buffer. Tests: ctest -R vk_
+  (validation messages fail them; without an installed Vulkan driver they skip themselves and still count as passed: `apt-get install
+  mesa-vulkan-drivers vulkan-validationlayers`), any port test or the replay with `MP4_TEST_GPU=vulkan`. Pipelines: the driver compiles only at the
+  first draw with all state known. NvnGl's Draw asks `vk::PipelineReady` first; what is not in the pipeline cache goes to a
+  thread, and draws that LeaveOut allows (MP4_GL_ASYNC=2) are left out until it is done, the others wait. lavapipe answers
+  at once: MP4_VKNOCACHECONTROL=1 sends all of them to threads (test of that path). A compute program has one pipeline and
+  its state is complete after the link: Finish gives it to a thread there, the first dispatch waits only if that is not done. `vkpipelines.bin` is stored every minute
+  with new pipelines and at the end. MP4_VKNOPUSH=1: descriptor sets
+  in place of push descriptors. A pass is only recorded (Begin in VkDraw.cpp) with its first draw or its end: until then clears of
+  the whole target are collected and become load operations. Code that records something into an open pass calls Begin first. On
+  lavapipe a geometry shader that emits nothing draws leftover memory if no clear command came before, so clears in front of
+  geometry shaders stay commands there (TestClears, TestGeometry in ShaderTest.cpp). On a real GPU
+  (RTX 4080 SUPER, 2026-12-23) effects were missing and the rate was uneven; what came of it:
+  - Order of the link threads (VkShader.cpp): pipelines (StartWork), then programs of left out effects, of left out objects, the
+    rest (LinkJob::rank, HurryProgram), then what can wait (StartLater). A draw that has to wait for a link nobody began does it itself.
+  - Parts (VK_EXT_graphics_pipeline_library, VkState.h): the vertex and pixel shaders of a program are compiled as soon as it is
+    linked, a draw only adds formats and blending (FromParts); a thread makes the whole pipeline afterwards, the next draw takes that.
+    Only vertex and pixel shaders. Off on software renderers (memory) but with MP4_VKLIBRARY=1 (tests); MP4_VKNOLIBRARY=1: off.
+  - Exact(): the SPIR-V gets NoContraction and an invariant position (the game draws colors on EQUAL depth of another program; a
+    driver that fuses products in one of them leaves holes) and keeps NaN and infinity. OpenGL on NVIDIA behaves so by itself.
+  - New images are filled with zeros before the first use that does not write all of them (Wipe): a new VkImage holds leftover
+    memory. MP4_VKDIRTY=1 fills them with NaN instead: the picture must stay the same.
+  - Show() hands in the image before it waits for a free picture of the window; one barrier serves many uploads (gEarlyEpoch).
+- Windows program from a Linux host (CROSS in x86link.py): `apt-get install mingw-w64`, SDL2-devel-2.32.10-mingw from the SDL
+  GitHub release unpacked to toolchains/sdl2/, then `cmake -S port -B build/port-win -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/mingw-w64.cmake
+  -DMP4_MINGW_CLANG=clang++-18 -DMP4PORT_FFMPEG=OFF -DMP4PORT_GAME_ABI=ON -DCMAKE_BUILD_TYPE=Release`, then `x86check.py --target
+  windows --obj` and `x86link.py --target windows` (first time `--learn`, after tools/build.py). Films: instead of
+  MP4PORT_FFMPEG=OFF give `-DMP4PORT_FFMPEG_DIR=<unpacked BtbN win64-lgpl-shared 8.1>`. All DLLs land next to mp4.exe.
+  2026-12-22: links in a cloud container (GCC 13, clang 18); that mp4.exe has not been started on Windows yet.
+  Cleanup code (std::string, vectors) must stay out of sysv_abi functions: GCC 13 forgets their .seh_proc (Runtime.cpp, SkipScenes.cpp).
+  Ubuntu 24.04's GCC 13 (mingw-w64) builds port/ and its tests without MP4PORT_GAME_ABI, but with it stops with an internal error
+  (choose_baseaddr, pro_and_epilogue) in Vibration.cpp and Movie.cpp: a sysv_abi function with SEH unwind tables (reduced
+  case: a sysv_abi function copying a 16-byte struct; -fno-asynchronous-unwind-tables avoids it, but Win64 exceptions need
+  them). MP4_MINGW_CLANG compiles with clang for x86_64-w64-mingw32 against the same libstdc++ (13-posix through
+  -nostdinc++ and its include folders, -femulated-tls like GCC). clang 18 ignores --gcc-install-dir for MinGW: until 2026-12-22 such a
+  build took 13-win32's headers and mp4.exe crashed at its start; x86link.py now stops then. A build/port-win from before must be made anew.
+- Paths: Config strings are UTF-8 (on Windows ConfigFromEnvironment reads the environment with _wgetenv); port::HostPath turns
+  one into a std::filesystem::path for streams and std::filesystem (wide on Windows), Utf8Path back. fs/ has its own Utf8().
+  learned.json: `x86link.py --learn` after a full tools/build.py.
+- x86link names: the Switch spelling of a port/ or runtime function (asm labels: ReadFile(unsigned long*),
+  _Znwm) is aliased to its LLP64 definition on Windows (llp64_name), to the LP64 one on Linux
+  (lp64_name). 2026-12-20: 161 symbols nothing defines on both (weak gStrings_*, vtables of templates).
+- File access log: `MP4_FILELOG=<file>` (port/src/fs/Fs.cpp) writes open/read/dir/stat/missing lines
+  with the game's paths. tools/romfs_pack.py pack <romfs> <logs> -o x.zip (on the PC: manifest of all
+  files + only the read ranges), unpack x.zip <dir> (sparse tree), check <dir> <log> (reads that hit
+  unpacked zeros).
+- Audio: `MP4_AUDIOLOG=1` prints every 5 s the renderer graph (voices, queued buffers, mixes), the first
+  voices' rate/format/volume and the output peak. ParseAdpcmHeader reads the Switch header little endian
+  (big endian taken when its LE rate is 0 or > 768 kHz); it was BE until 2026-12-20, which gave every
+  ADPCM voice rate 0x80BB0000 and silence. Headless test: SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=x.raw
+  (float32, 6 channels, 48 kHz).
+- Audio output (AudioOut.cpp, OutputRing.h): SDL may call back several times in a row to fill the device's buffer. Do not pass
+  SDL_AUDIO_ALLOW_SAMPLES_CHANGE to learn its size: SDL 2.30.0 then hangs in SDL_OpenAudioDevice (dummy driver).
+  `audio: the renderer was late, N gaps` in the log = the device ran dry; none of these lines and still crackling = look
+  at the mixer or the game's data instead.
+- Audio mixer (Audio.cpp): RenderFrame holds sLock, which every nn::audio call of the game waits for, so its time per 5 ms
+  frame counts. A voice decodes all samples of a frame in one go (Decode, Resample), then interpolates per channel.
+  More than one input sample per output (step > 1): DownKernel, a low pass (Kaiser windowed sinc; cutoff 3/4 up to 4/3, then 1/2;
+  the console's tables are such filters); else Interpolate. A voice that played before starts again from volume 0 within a frame.
+  A stopped voice fades out within one frame, also when the game releases it (and its splitter) in the same update.
+  In the levels the game computes effects of its own (aux: ReadAuxSendBuffer / WriteAuxReturnBuffer, a thread woken once per
+  frame) through which all sound goes: when that thread is late the whole output is silent for a frame, so it gets the
+  mixer's priority (AudioThread), and the mixer waits up to 3 ms for it before the next frame (WaitForAux): a device takes
+  several frames at once, on the console they come 5 ms apart.
+- Checking the sound without listening: `MP4_AUDIO_DUMP=<file.wav>` records what the mixer makes (6 channels, float, before
+  volume and clipping; game data, keep it local) and writes to `<file.wav>.txt` what each voice did and when an aux was late.
+  `tools/audiocheck.py <file.wav> [--from S --to S]`: level per 5 s, silent stretches, samples over 1, jumps. A `*` marks
+  jumps on the first sample of a 240-sample frame: those are the mixer's; the others are in the recordings (attacks).
+  Record with `MP4_NOAUDIO=1` (no device, the renderer's own clock), not with SDL_AUDIODRIVER=dummy: that one takes 10.5 ms
+  for 10 ms of sound, and in a film the game then leaves out a packet of 1024 samples every 0.45 s to stay with the picture.
+- Controllers: SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is 0 (Port.cpp), so SDL's names are positions for every
+  controller; ReadController turns them into the Switch layout. With SDL's default, A / B and X / Y of a real Switch
+  controller are swapped. SDL2 (2.32.10 in use) has no driver for the Switch 2 controllers; SDL 3.4 has one, USB only
+  and through libusb, no Bluetooth (3.4.22). sdl2-compat (libsdl-org, SDL2's interface on SDL3) needs no change of port/:
+  its libSDL2 / SDL2.dll plus SDL3 in place of SDL2's. For Windows `tools/fetch_sdl3.py` builds SDL2.dll, SDL3.dll and
+  libusb-1.0.dll: SDL's own SDL3.dll is built without libusb, so the Switch 2 driver never starts there (no message). All
+  port tests pass with 2.32.76 on SDL 3.4.22 (Linux, built from source without video and libusb); under Wine the DLLs load
+  libusb and mp4port_hid_test and mp4port_audio_test pass (MinGW build without MP4PORT_GAME_ABI). Windows itself, the game
+  and a real Switch 2 controller are untested. mp4port_hid_test checks every button of a virtual DualSense and Switch Pro Controller.
+- fs: on non-Windows hosts a path part missing as written takes the entry that matches it without case
+  (the game opens rom:\version.txt, the RomFS has Version.txt).

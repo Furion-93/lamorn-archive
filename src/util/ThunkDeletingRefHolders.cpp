@@ -1,0 +1,13 @@
+// Deleting destructor thunks of classes with a reference at +0x10 (util/ThunkDeletingRefHolder.h).
+// Sixteen exact copies of the first one are D. The original keeps the object pointer in x19 instead of
+// x1 (no copy around the release call). Names are guesses.
+#include "util/ThunkDeletingRefHolder.h"
+
+extern u8 G_71017E3790[] __asm__("g_71017E3790");
+
+void ThunkDeleteRefHolder1177038(u8* sub);  // 0x7101177038
+
+// 0x7101177038
+void ThunkDeleteRefHolder1177038(u8* sub) {  // hot
+    ThunkDeletingRefHolder<G_71017E3790>(sub);
+}

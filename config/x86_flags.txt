@@ -1,0 +1,14 @@
+# clang flags for the native x86-64 build of src/ (tools/x86check.py; the matching build uses
+# compile_flags.txt). One or more flags per line, '#' starts a comment. The target comes from the tool.
+-march=x86-64-v3        # FMA like the Switch: with -ffp-contract=on a*b+c fuses the same way as fmadd there
+-ffp-contract=on
+-funsigned-char         # char is unsigned on AArch64
+-fvisibility=hidden
+-include x86_prefix.h   # port/compat: AArch64 builtins on x86
+-include prefix.h
+-std=gnu++20
+-fno-rtti
+-fno-exceptions
+-fno-strict-aliasing
+-fno-common
+-fno-short-enums

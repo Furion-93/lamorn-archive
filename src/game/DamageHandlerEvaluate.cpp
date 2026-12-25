@@ -1,0 +1,296 @@
+// What the damage handler knows about a hit and what its rules make of it: see include/game/HitSource.h.
+// here the original has Free inline, and the lists were never on the heap
+#include "util/InlineFreeCold.h"
+
+#include "game/EntityLookup.h"
+#include "game/HitSource.h"
+#include "ui/ComponentLinks.h"
+
+// sides that may be the result, bit n: HitSide n
+extern const u16 kAllSides __asm__("g_71013D0E2C");              // 0x71013D0E2C, 0x7F
+extern const u16 kSidesAround __asm__("g_71013D0322");           // 0x71013D0322, 0x78
+extern const u16 kFrontAndBackOnly __asm__("g_71013D0E2E");      // 0x71013D0E2E, 0x18
+extern const u16 kFrontAndBackOfDamage __asm__("g_71013D0324");  // 0x71013D0324, the same
+
+struct MaskOwner;
+struct MaskEntry;
+u64 BuildEntryMask(MaskOwner* self, const MaskEntry* entries, u64 count, bool checkKeys);  // 0x7100324D00
+
+// the bits of HitHalf::mFlags and the conditions that set them
+extern const MaskEntry kHitFlags[] __asm__("g_71018FFD68");       // 0x71018FFD68, for HitPair::mSecond
+extern const MaskEntry kFirstHitFlags[] __asm__("g_71018FFAF8");  // 0x71018FFAF8, for HitPair::mFirst
+extern const DamageInfo kNoDamage __asm__("g_71018FF5D8");        // 0x71018FF5D8
+
+// for entities with two of the flags
+void Fn_710026EB80(EntityWorld* world, const DamageInfo& info,
+                   HealthResult* result) __asm__("Fn_710026EB80");  // 0x710026EB80
+
+struct CollisionLayers {
+    u8 _00000[0xAEE64];
+    u32 mHitLayers;  // 0xAEE64, for HitSource::mUnk1888
+};
+
+// M, equiv: no difference, 100 % covered; only registers that are no arguments differ at the virtual calls. The
+// original has the destructor of the damages inline.
+// 0x71002FE208
+HitSource DamageHandler::MakeSource(StateContext* ctx, const EntityInfo* entity, const EntityInfo* otherEntity,
+                                    CEntityComponent* component, CEntityComponent* otherComponent, HitKind kind,
+                                    OptionalHitDamage otherDamage, u32 unk) {  // hot
+    Collider* collider = (Collider*)component;
+    Collider* otherCollider = (Collider*)otherComponent;
+    HitSide side = unk == 1 ? GetHitSide(ctx, entity, otherEntity, 0, kAllSides, OptionalPlace(), 0) : HitSide::kNone;
+    HitSide otherSideAround = mGetSide ? mGetSide(ctx, otherEntity, entity)
+                                       : GetHitSide(ctx, otherEntity, entity, 0, kSidesAround, OptionalPlace(), 0);
+    HitSide otherSide = HitSide::kNone;
+    HitSide otherFrontOrBack = HitSide::kNone;
+    if (unk == 1) {
+        otherSide = GetHitSide(ctx, otherEntity, entity, 0, kAllSides, OptionalPlace(), 0);
+        otherFrontOrBack = GetHitSide(ctx, otherEntity, entity, 0, kFrontAndBackOnly, OptionalPlace(), 0);
+    }
+    bool unk1888;
+    if (collider)
+        unk1888 = *collider->GetLayers() & ((const CollisionLayers*)((EntityWorld*)ctx)->mCollision)->mHitLayers;
+    else
+        unk1888 = FindSibling(entity, CDamageComponent::kTypeDamage) != 0xFFFFFFFF;
+    OptionalHitDamage damage(collider ? collider->GetDamage() : OptionalHitDamage());
+    OptionalHitDamage usedOtherDamage(otherCollider ? otherCollider->GetDamage() : OptionalHitDamage(otherDamage));
+    HitSource source(damage, usedOtherDamage, entity->self, otherEntity->self, side, otherSide, otherSideAround,
+                     otherFrontOrBack, kind, *(collider ? &collider->mId : &kNoEntityId),
+                     *(otherCollider ? &otherCollider->mId : &kNoEntityId), collider ? collider->GetIgnoreTime() : 0.0f,
+                     unk1888);
+    source.FindComponents(ctx);
+    return source;
+}
+
+// a copy, although the value is not needed any more
+[[gnu::always_inline]] static inline void Copy(HitHalf* to, const HitHalf& half) {
+    *to = half;
+}
+
+[[gnu::always_inline]] static inline OptionalPlace GetPlace(StateContext* ctx, u32 entity) {
+    const CEntityComponent* e = (const CEntityComponent*)FindLiveEntity((EntityWorld*)ctx, entity);
+    OptionalPlace place;
+    if (e && e->mEntity)
+        place = OptionalPlace(*(const Matrix34*)e->mEntity->ref);
+    return place;
+}
+
+// finds the first rule that applies and makes the halves from the flags of the conditions that hold
+inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, const HitSource* source, HitHalf* first,
+                                     HitHalf* second) {
+    *first = HitHalf::kNone;
+    *second = HitHalf::kNone;
+    DamageSource unknown(0xFFFFFFFFu, 0xFFFFFFFFu);
+    mSelector.Select(ctx, rules, &mVariables.mVariables, &unknown, nullptr);
+    if (mSelector.mIndex == -1)
+        return;
+
+    u64 flags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
+    u64 firstFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kFirstHitFlags, 26, true);
+    if (flags == 1) {
+        if (mConditions.mReaction.mUnk00)
+            Copy(second, MakeHitHalf({GetIdOf(source->mEntity)}, 1, {source->mOtherComponent}));
+    } else {
+        EntityHandle entity = {GetIdOf(source->mEntity)};
+        OptionalPlace place(GetPlace(ctx, entity.mValue));
+        *second = HitHalf(entity,
+                          source->mDamage.mValid
+                              ? WithHitFlags(source->mDamage.mValue, flags, source->mUnk1874)
+                              : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mUnk1874)),
+                          flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mUnk0C : kNoRef,
+                          {source->mOtherComponent}, {0xFFFFFFFF}, place, OptionalValue<HitHalf::Position>());
+    }
+    if (firstFlags == 1) {
+        if (mConditions.mReaction.mUnk00)
+            Copy(first, MakeHitHalf({GetIdOf(source->mOtherEntity)}, 1, {source->mOtherComponent}));
+    } else {
+        EntityHandle entity = {GetIdOf(source->mOtherEntity)};
+        *first = HitHalf(entity,
+                         source->mOtherDamage.mValid
+                             ? WithHitFlags(source->mOtherDamage.mValue, firstFlags, source->mUnk1878)
+                             : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(firstFlags), source->mUnk1878)),
+                         firstFlags, source->mDamage.mValid ? source->mDamage.mValue.mInfo.mKind.mUnk0C : kNoRef,
+                         {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
+    }
+}
+
+// M, equiv --real --no-step-in over tools/synth/Build3000F4.py: no difference, 97 % covered. The original has the
+// constructors, the destructors and the assignments of the damages inline.
+// 0x71003000F4
+HitPair DamageHandler::Evaluate(StateContext* ctx, const HitRules* rules, const HitSource* source) {  // hot
+    HitHalf first(HitHalf::kNone);
+    HitHalf second(HitHalf::kNone);
+    mVariables.mVariables.Reset();
+    mConditions.Clear();
+    CollectConditions(ctx, source, &mVariables);
+    mUnk1DD8 = source->mOtherSideAround;
+
+    if (source->mKind == HitKind::kSC)
+        MakeHalves(ctx, rules, source, &first, &second);  // cold
+    else if (source->mUnk1858 == -1)
+        ApplyRule(ctx, rules, source, &first, &second);
+    else
+        ApplyRule(ctx, rules, source, &first, &second);  // cold
+    return HitPair(first, second,
+                   HitPair::Tail(source->mOtherSideAround, GetIdOf(source->mEntity), GetIdOf(source->mOtherEntity),
+                                 rules->mId, mSelector.mIndex));
+}
+
+// a component of class 0x49AD3E69
+struct UnkB692D28B {
+    enum : u32 { kClass = 0x49AD3E69, kType = 0xB692D28B };
+
+    u8 _000[0x89C];
+    HitHalf::Position mUnk89C;
+    u8 _8A8[0xA08 - 0x8A8];
+    u32 mUnkA08;  // a handle, for HitHalf::mUnkDEC
+};
+OFFSET_ASSERT(UnkB692D28B, mUnkA08, 0xA08);
+
+[[gnu::always_inline]] static inline const UnkB692D28B* FindUnkB692D28B(StateContext* ctx, const EntityInfo* entity) {
+    EntityBase* component =
+        FindTypedEntityEven18((EntityWorld*)ctx, FindSiblingOfClass(entity, UnkB692D28B::kClass), UnkB692D28B::kClass);
+    return component && component->GetTypeId() == UnkB692D28B::kType ? (const UnkB692D28B*)component : nullptr;
+}
+
+// M, equiv --real --no-step-in over tools/synth/EvaluateDamage6208DC.py: REAL-EQUAL, 69 % covered; the rest frees lists
+// that are never on the heap. Over tools/synth/Ctor6208DC.py: no difference, 100 % covered. The original has the
+// constructors and the destructors of the damages inline.
+// 0x71006208DC
+HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, const DamageSource& source,
+                                      const DamageInfo& info, RuleSelector* selector, HitVariableSet* variables,
+                                      HitConditionSet* conditions) {  // hot
+    using Value = HitVariables::Value;
+    variables->Reset();
+    conditions->Reset();
+    variables->Set('CIED', Value::Bool(true));
+    variables->Set('OIRD', Value::Bool(info.mKind.mFlags >> 2 & 1));
+    variables->Set('RSIK', Value::Bool(info.mKind.mFlags & DamageKind::kInstantKill));
+    variables->Set('RSKI', Value::Bool(info.mKind.mFlags & (DamageKind::kInstantKill | DamageKind::kKill)));
+
+    const EntityInfo* own = mEntity;
+    HitSide side = mUnk1DD8;
+    if (const EntityInfo* entity = FindEntity(ctx, source.mComponent)) {
+        // the entities are the other way round than in MakeSource
+        side =
+            mGetSide ? mGetSide(ctx, entity, own) : GetHitSide(ctx, own, entity, 1, kSidesAround, OptionalPlace(), 0);
+        HitSide otherSide = GetHitSide(ctx, entity, own, 1, kAllSides, OptionalPlace(), 0);
+        HitSide ownSide = GetHitSide(ctx, own, entity, 1, kAllSides, OptionalPlace(), 0);
+        HitSide ownFrontOrBack = GetHitSide(ctx, own, entity, 1, kFrontAndBackOfDamage, OptionalPlace(), 0);
+        HitDamage damage(info);
+        HitSource hitSource(damage, source, entity, own, otherSide, ownSide, side, ownFrontOrBack);
+        hitSource.FindComponents(ctx);
+        CollectConditions(ctx, &hitSource, variables);
+    } else {
+        CollectOwnConditions(ctx, own, variables, 0);
+    }
+
+    selector->Select(ctx, rules, variables->Get(), &source, conditions);
+    if (selector->mIndex == -1)
+        return HitPair();
+    if (conditions->GetUnk00()) {
+        HitHalf half(MakeHitHalf({source.mComponent}, 1, {0xFFFFFFFF}));
+        return HitPair(HitHalf::kNone, half, HitPair::Tail(side, 0xFFFFFFFF, own->id, rules->mId, selector->mIndex));
+    }
+    u64 flags = conditions->GetFlags();
+    u64 firstFlags = conditions->GetFirstFlags();
+    if (flags == 1 && firstFlags == 1)
+        return HitPair();
+
+    const EntityInfo* entity = FindEntity(ctx, source.mComponent);
+    OptionalPlace place;
+    OptionalValue<HitHalf::Position> position;
+    u32 unkDEC = 0xFFFFFFFF;
+    if (entity) {
+        place = OptionalPlace(*(const Matrix34*)entity->ref);
+        if (const UnkB692D28B* component = FindUnkB692D28B(ctx, entity)) {
+            position.mValue = component->mUnk89C;
+            position.mValid = true;
+            unkDEC = component->mUnkA08;
+        }
+    }
+    HitHalf second({source.mComponent}, HitDamage(AddFlags(info, HitHalf::GetDamageFlags(flags), GetIdOf(entity))),
+                   flags, kNoRef, {source.mEntity}, {unkDEC}, place, position);
+    HitHalf first({own->id}, HitDamage(AddFlags(DamageInfo(), HitHalf::GetDamageFlags(firstFlags), own->id)),
+                  firstFlags, info.mKind.mUnk0C, {0xFFFFFFFF}, {0xFFFFFFFF}, OptionalPlace(),
+                  OptionalValue<HitHalf::Position>());
+    return HitPair(first, second, HitPair::Tail(side, source.mComponent, own->id, rules->mId, selector->mIndex));
+}
+
+// M, equiv --real --no-step-in over tools/synth/EvaluateHit620314.py: no difference, 100 % covered; other block layout
+// 0x7100620314
+OptionalHitPair DamageHandler::EvaluateHit(StateContext* ctx, const DamageSource& source, const DamageInfo& info,
+                                           DamageEffect* effect, const HitRules* rules, bool hasShield) {  // hot
+    if (!rules) {
+        if (!mHasRules || !mRules)
+            return OptionalHitPair();
+        rules = mRules;
+    }
+    // copies, because this only asks what would happen
+    RuleSelector selector(mSelector);
+    HitConditionSet conditions(mConditions);
+    HitPair hit(EvaluateDamage(ctx, rules, source, info, &selector, &mPreviewVariables, &conditions));
+    hit.mTail.mUnk20 = conditions.mReaction.mUnk04;
+    hit.mTail.mUnk24 = conditions.mReaction.mUnk08;
+
+    u64 flags = hit.mSecond.mFlags;
+    bool hurts = flags & (HitHalf::kUnk6 | HitHalf::kInstantKill | HitHalf::kKill);
+    bool hurtsShield = hasShield && flags & (HitHalf::kDamagesShield | HitHalf::kEmptiesShield);
+    effect->mMode = !hurts && !hurtsShield ? DamageEffect::kBlocked : DamageEffect::kNormal;
+    if (hit.mFirst.mFlags & HitHalf::kUnk16)
+        effect->mUnk08 = 1;
+    return hit;
+}
+
+// M, equiv --real --no-step-in over tools/synth/FrameF882F0.py: REAL-EQUAL, 99 % covered. The original calls the
+// constructor of the empty pair.
+// 0x7100F882F0
+HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, const DamageSource& source,
+                                   const DamageInfo& info, HealthResult* result) {  // hot
+    HitPair hit(EvaluateDamage(ctx, rules, source, info, &mSelector, &mVariables, &mConditions));
+    mUnk1DD8 = hit.mTail.mSide;
+    if (mSelector.mIndex == -1)
+        return HitPair();
+    if (source.mUnk90 == 1) {
+        FireHitConnections(ctx, mConditions.mReaction.mUnk04);
+        TellListeners(ctx);
+    }
+    u64 allFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
+    u64 allFirstFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kFirstHitFlags, 26, true);
+    if (allFlags == 1 && allFirstFlags == 1)
+        return HitPair();
+
+    u64 flags = hit.mSecond.mFlags;
+    if (flags != 1) {
+        const DamageInfo& damage = hit.mSecond.mDamage.mInfo;
+        *result = HealthResult{mEntity->id};
+        if (flags & (HitHalf::kUnk6 | HitHalf::kInstantKill | HitHalf::kKill)) {
+            if (auto* parts = (DamagePartsComponent*)FindTypedEntityEven((EntityWorld*)ctx, mParts,
+                                                                         CDamageComponent::kTypeDamageParts))
+                *result = parts->PredictDamage(ctx, info, source.mEntity);
+            if (result->mOutcome == HealthResult::kNone) {
+                if (auto* health = (UnkHealth81519976*)FindTypedEntityEven((EntityWorld*)ctx, mUnkHealth,
+                                                                           UnkHealth81519976::kType))
+                    *result = health->PredictDamage(ctx, damage, OptionalValue<HealthResult>());
+            }
+        } else if (flags & (HitHalf::kDamagesShield | HitHalf::kEmptiesShield)) {
+            if (auto* shield = (DamageShield*)FindTypedEntityEven((EntityWorld*)ctx, mShield, DamageShield::kType)) {
+                if (shield->IsActive() && shield->mValue > 0.0f && hit.mSecond.mFlags & HitHalf::kEmptiesShield)
+                    *result = HealthResult{GetIdOf(shield->mEntity), HealthResult::kEmptiesShield, shield->mValue};
+                else
+                    *result = shield->PredictDamage(ctx, damage);
+            }
+        }
+        if (result->mOutcome != HealthResult::kNone)
+            hit.mSecond.mHealthResult = *result;
+        Fn_710026EB80((EntityWorld*)ctx, damage, result);
+    }
+    if (hit.mFirst.mFlags & HitHalf::kUnk16) {
+        result->mHealth = 0;
+        result->mOutcome = HealthResult::kBlocked;
+        result->mCountsAsHit = true;
+    }
+    if (source.mUnk90 == 1)
+        AddHit(&mHits, ctx, hit);
+    return hit;
+}

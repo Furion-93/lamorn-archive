@@ -18,7 +18,7 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
 | PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. Not played yet: Ice Belt, Great Mines and the other bosses |
 | Graphics | OpenGL is the default. Vulkan can be chosen and has run on a real graphics card (RTX 4080 SUPER), but is not fully checked there yet |
-| Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): first test version for Windows and Linux, not signed, without game data. v0.1.0 does not have the newest features yet, see the [changelog](CHANGELOG.md). You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
+| Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): test versions for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
 What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
 
@@ -60,11 +60,12 @@ console; what changes is up to you.
 **New ways to play** (optional, one of the two at a time)
 - **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
   open goals, a shot of your choice and bounties in Sol Valley
-- **Randomizer:** swaps suits, beams, abilities and expansions by a seed. With logic on, everything you need can be reached in turn.
+- **Randomizer:** swaps suits, beams and abilities by a seed. With logic on, nothing you need comes later than in the original.
   Hints when you save, a page with your finds, and the game's own window for what you get
   - **After the Story:** start in Sol Valley with all areas open, beat the bosses for their keys, and open the Chrono Tower with 1 to 5
     of them
-  - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside
+  - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside.
+    These two, and shuffling the expansions, need a list of places that is [not included yet](CHANGELOG.md#new-randomizer)
 
 **Launcher**
 - Checks your dump, sets the game up and starts it

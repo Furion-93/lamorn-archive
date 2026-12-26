@@ -4,9 +4,9 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## Noch nicht veröffentlicht (Stand 26.12.2026)
+## v0.2.0 (26.12.2026)
 
-Alles seit v0.1.0. Es steckt im Quellcode, aber nicht im Download von v0.1.0; bis zum nächsten Release musst du dafür selbst bauen.
+Zweite Testversion für Windows und Linux: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.0).
 
 ### Neu: Bild (Seite „Grafik“ der PC-Einstellungen)
 
@@ -25,6 +25,10 @@ Alles davon ist aus oder steht auf dem Wert des Originals, bis du es änderst.
 
 ### Neu: Randomizer
 
+Die 28 Einzel-Gegenstände mischt das Spiel von allein. Punkte mit † brauchen eine Liste aller Plätze, `randomizer_places.txt`. Sie enthält
+Daten des Spiels und liegt deshalb nicht bei, und das Werkzeug, das sie aus deinem Dump macht, ist noch nicht öffentlich. Ohne sie bleiben
+Erweiterungen und Kristalle, wo sie sind, und die Logik folgt der Reihenfolge des Originals.
+
 - **Nach der Story:** Ein neues Spiel beginnt im Sol-Tal, mit der Vi-O-La samt Boost und Waffe. Alle Gebiete außer dem Chrono-Turm sind
   offen, alle fünf Bosse sind da, ebenso beide Kämpfe gegen Sylux in der Volt-Schmiede. Mit den Schlüsseln der Bosse bringt dich
   Sergeant Duke im Basislager ins Finale
@@ -32,16 +36,16 @@ Alles davon ist aus oder steht auf dem Wert des Originals, bis du es änderst.
 - **Hinweise:** Nach dem Speichern an einer Station nennt eine Meldung das Gebiet deines nächsten wichtigen Funds, auf Wunsch auch den
   genauen Platz. Ab Werk an (nur Gebiet)
 - **Seite „Funde“** in den PC-Einstellungen des Pausenmenüs: was du hast, was fehlt und wo noch etwas zu finden ist
-- **Kleine Kristalle:** Auch in den 907 Kristallen zu 6 im Sol-Tal können Gegenstände stecken. Die Weltkarte markiert die mit einem
+- **Kleine Kristalle†:** Auch in den 907 Kristallen zu 6 im Sol-Tal können Gegenstände stecken. Die Weltkarte markiert die mit einem
   Einzel-Gegenstand
-- **Kristallfarben:** Violett für einen Gegenstand, Gelb für eine Erweiterung, Grün für Kristalle
+- **Kristallfarben†:** Violett für einen Gegenstand, Gelb für eine Erweiterung, Grün für Kristalle
 - **Fenster bei Funden:** Das Fenster des Spiels nennt jetzt, was du wirklich bekommst. Morph-Ball-Bombe, Space Jump, Boost Ball und
-  Greifstrahl haben zum ersten Mal eins
+  Greifstrahl haben zum ersten Mal eins. An den Plätzen von Erweiterungen braucht es dafür die Liste†
 - Die Seite „Mission“ ist von Anfang an da, und der Altar in Fury Green nimmt in jeder Runde grüne Kristalle
 
 ### Geändert
 
-- **Logik von „Nach der Story“:** Sie geht vom Sol-Tal aus und weiß, was die Schreine öffnet (Psy-Kristall und der passende Schuss). Mit
+- **Logik von „Nach der Story“†:** Sie geht vom Sol-Tal aus und weiß, was die Schreine öffnet (Psy-Kristall und der passende Schuss). Mit
   kleinen Kristallen können nötige Gegenstände auch in Kristallen liegen, die die Karte markiert
 - Begonnene Runden behalten ihre Verteilung
 

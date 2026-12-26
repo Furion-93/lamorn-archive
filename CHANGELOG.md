@@ -4,9 +4,9 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## Not released yet (state of 2026-12-26)
+## v0.2.0 (2026-12-26)
 
-Everything since v0.1.0. It is in the source but not in the v0.1.0 download; until the next release you have to build it yourself.
+Second test release for Windows and Linux: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.0).
 
 ### New: picture (page "Graphics" of the PC Settings)
 
@@ -25,6 +25,10 @@ All of it is off or set as in the original until you turn it on.
 
 ### New: Randomizer
 
+The game shuffles its 28 single items on its own. Points marked with † need a list of all places, `randomizer_places.txt`. It holds data
+of the game, so it is not included, and the tool that makes it from your dump is not public yet. Without it expansions and crystals stay
+where they are, and the logic follows the order of the original.
+
 - **After the Story:** a new game starts in Sol Valley with the Vi-O-La, its boost and its weapon. All areas but the Chrono Tower are
   open, all five bosses are there, and so are both fights against Sylux in the Volt Forge. With the bosses' keys, Sergeant Duke at the
   Base Camp takes you to the finale
@@ -32,15 +36,15 @@ All of it is off or set as in the original until you turn it on.
 - **Hints:** after you save at a station, a message names the area of your next important find, or also the exact place. On by
   default (area only)
 - **Page "Finds"** in the PC Settings of the pause menu: what you have, what is missing, and where there is still something to find
-- **Small crystals:** the 907 crystals of 6 in Sol Valley can hold items too. The world map marks those with a single item
-- **Crystal colors:** violet for an item, yellow for an expansion, green for crystals
+- **Small crystals†:** the 907 crystals of 6 in Sol Valley can hold items too. The world map marks those with a single item
+- **Crystal colors†:** violet for an item, yellow for an expansion, green for crystals
 - **Windows for finds:** the game's own window now names what you really get. Morph Ball bomb, Space Jump, Boost Ball and grapple beam
-  have a window for the first time
+  have a window for the first time. At the places of expansions this needs the list†
 - The page "Mission" is there from the start, and the altar in Fury Green takes green crystals in every round
 
 ### Changed
 
-- **Logic of "After the Story":** it starts from Sol Valley and knows what opens the shrines (Psychic Crystal and the right shot). With
+- **Logic of "After the Story"†:** it starts from Sol Valley and knows what opens the shrines (Psychic Crystal and the right shot). With
   small crystals on, items you need can lie in crystals that the map marks
 - Rounds you have begun keep the distribution they started with
 

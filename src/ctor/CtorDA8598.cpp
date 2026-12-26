@@ -1,12 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
 
 struct ObjDA8598 {
     f32 mUnk00;  // 0x00
     f32 mUnk04;  // 0x04
     f32 mUnk08;  // 0x08
-    u8 mPadC[0xC];
+    u8 mPad0C[0xC];
     u16 mUnk18;  // 0x18
     u16 mUnk1A;  // 0x1A
     u16 mUnk1C;  // 0x1C

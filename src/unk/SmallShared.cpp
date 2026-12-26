@@ -215,21 +215,50 @@ ListIter65CF6C EraseNode7ECC98(List65CF6C* list, ListNode65CF6C* node) {
     return {next, list};
 }
 
+template <class T>
+[[gnu::always_inline]] inline T& At(void* p, s64 off) {
+    return *(T*)((u8*)p + off);
+}
+
 // the neighbours' links inline, the end updates cold
 // 0x710071B6AC
-ListIter65CF6C EraseNode71B6AC(List65CF6C* list, ListNode65CF6C* node) {
-    ListNode65CF6C* next = node ? node->mLink.mNext : nullptr;
-    if (list->mHead == node)
-        list->mHead = node->mLink.mNext;  // cold
-    if (list->mTail == node)
-        list->mTail = node->mLink.mPrev;  // cold
-    list->mCount--;
-    if (node->mLink.mPrev)
-        node->mLink.mPrev->mLink.mNext = node->mLink.mNext;
-    if (node->mLink.mNext)
-        node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;
-    node->mLink = {};
-    return {next, list};
+ListIter65CF6C EraseNode71B6AC(List65CF6C* self, ListNode65CF6C* node) {
+    u8* a1 = (u8*)node;
+    void* m1;
+    u64 m0;
+    if ((u64)a1 == 0) {
+        m1 = a1;  // cold
+        m0 = 0x0;  // cold
+    } else {
+        u64 v0 = At<u64>(a1, 0x10);
+        m1 = a1;
+        m0 = v0;
+    }
+    u64 v1 = At<u64>(self, 0x0);
+    if (v1 == (u64)(u64)m1) {
+        u64 v2 = At<u64>((void*)m1, 0x10);  // warm 10
+        At<u64>(self, 0x0) = v2;  // warm 10
+    }
+    u64 v3 = At<u64>(self, 0x8);
+    if (v3 == (u64)(u64)m1) {
+        u64 v4 = At<u64>((void*)m1, 0x8);  // warm 300
+        At<u64>(self, 0x8) = v4;  // cold
+    }
+    u64 v5 = At<u64>(self, 0x10);
+    At<void*>(self, 0x10) = (u8*)v5 - 0x1;
+    u64 v6 = At<u64>((void*)m1, 0x8);
+    if (!(v6 == 0)) {
+        u64 v7 = At<u64>((void*)m1, 0x10);
+        At<u64>((void*)v6, 0x10) = v7;
+    }
+    u64 v8 = At<u64>((void*)m1, 0x10);
+    if (!(v8 == 0)) {
+        u64 v9 = At<u64>((void*)m1, 0x8);
+        At<u64>((void*)v8, 0x8) = v9;
+    }
+    At<u64>((void*)m1, 0x8) = 0x0;
+    At<u64>((void*)m1, 0x10) = 0x0;
+    return {(ListNode65CF6C*)m0, self};
 }
 
 // 0x7100EAD4F0

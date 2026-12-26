@@ -511,7 +511,6 @@ void AdvanceCharacter(AnimatedCharacter* character, u32* seed, f64 dt) __asm__("
 void UpdateRootMotion(RootMotion* self, StateContext* ctx, const AnimatedCharacter* character, bool inverseScale,
                       f32 dt) __asm__("fn_7100285230");  // 0x7100285230
 
-// M: 100 %; one conditional select is written the other way round
 // 0x7101152D80
 void CrowdRenderer::Tick(StateContext* ctx, f32 dt) {
 #pragma clang fp contract(off)
@@ -519,22 +518,23 @@ void CrowdRenderer::Tick(StateContext* ctx, f32 dt) {
     if (!instances)
         return;
     u32* seed = (u32*)mOwner->mEntity->calls;
-    seed = seed ? seed : &instances->mSeed;
+    if (!seed)
+        seed = &instances->mSeed;  // cold
     *seed = *seed * 1103515245 + 12345;
     instances->mSeed = *seed;
     for (const CharacterInstances::Phase& phase : instances->mPhases) {
-        s32 index = phase.mCharacter;
-        AnimatedCharacter* character = instances->mCharacters.mData[index];
-        instances->mCurrentCharacter = index;
-        AdvanceCharacter(character, seed, dt);
-        UpdateCharacterPose(character);
+        s32 index = phase.mCharacter;  // count 100000
+        AnimatedCharacter* character = instances->mCharacters.mData[index];  // count 100000
+        instances->mCurrentCharacter = index;  // count 100000
+        AdvanceCharacter(character, seed, dt);  // count 100000
+        UpdateCharacterPose(character);  // count 100000
     }
     if (CrowdSounds* sounds = instances->mSounds)
         sounds->mTime += __builtin_floorf(dt * (60.0f * 1024.0f) + 0.5f) * (1.0f / 1024.0f);
     for (RootMotion* motion = mMotions.begin(); motion != mMotions.end(); motion++) {
-        s32 index = motion - mMotions.begin();
-        const AnimatedCharacter* character = mInstances->mCharacters.mData[mInstances->mPhases.mData[index].mCharacter];
-        UpdateRootMotion(motion, ctx, character, false, dt);
+        s32 index = motion - mMotions.begin();  // count 100000
+        const AnimatedCharacter* character = mInstances->mCharacters.mData[mInstances->mPhases.mData[index].mCharacter];  // count 100000
+        UpdateRootMotion(motion, ctx, character, false, dt);  // count 100000
     }
 }
 

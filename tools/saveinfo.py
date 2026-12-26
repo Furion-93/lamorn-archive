@@ -20,7 +20,7 @@ File (src/ctor/Ctor92C2A0.cpp writes, Fn_710071E350 / Fn_710071E520 read):
     (the GUIDs of the sequences seen, Fn_7100727E80 adds them)
   then the used slots, one after the other
   the port with its randomizer on adds 112 bytes (port/launcher/Randomizer.cpp, Tail), always little-endian: per slot
-    u32 flags (1 used, 2 logic, 4 free order, 8 Free Roam), u32 seed, 8 letters check code; then u32 1, u32 112, 'MP4RANDO';
+    u32 flags (1 used, 2 logic, 4 free order, 8 Free Roam, 16 after the story, 32 small crystals), u32 seed, 8 letters check code; then u32 1, u32 112, 'MP4RANDO';
     in front of it, if crystals have given an expansion: per crystal u32 hash of its GUID, u16 capacity right after it, u16 slot;
     then u32 count, u32 8, 'MP4CRYST'
 The files are the user's own data: never commit one.
@@ -131,7 +131,7 @@ def show(name, s, every):
         if flags & 8:
             print(f"  Free Roam, slot {i}")
         if flags & 1:
-            print(f"  randomizer, slot {i}: {f'seed {seed}' if seed else 'randomizer.txt'}, check code {code}{'' if not seed else ', free order' if flags & 4 else '' if flags & 2 else ', without logic'}"
+            print(f"  randomizer, slot {i}: {f'seed {seed}' if seed else 'randomizer.txt'}, check code {code}{'' if not seed else ', free order' if flags & 4 else '' if flags & 2 else ', without logic'}{', after the story' if flags & 16 else ''}{', small crystals' if flags & 32 else ''}"
                   + (f", {s['crystals'][i]} expansions from crystals" if s['crystals'][i] else ''))
     o = s['options']
     if o['tables'] is None:

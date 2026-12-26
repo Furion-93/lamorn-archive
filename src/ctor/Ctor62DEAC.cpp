@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 void Fn_710062E0D0(u64, u64) __asm__("Fn_710062E0D0");
 void Fn_710062FA84(void*, u64) __asm__("Fn_710062FA84");
-u64 Fn__ZnamPKcPv(u64, void*, u64) __asm__("_ZnamPKcPv");
+u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
 
 struct Obj62DEAC {
-    u8 mPad0[0x80];
+    u8 mPad00[0x80];
     u32 mUnk80;  // 0x80
     u32 mUnk84;  // 0x84
     u64 mUnk88;  // 0x88
@@ -27,35 +23,34 @@ void Init62DEAC(Obj62DEAC* self, u8* a1, u32 a2) {
     u32 v0 = self->mUnk80;
     u64 v1 = (u64)(s32)self->mUnk84;
     u64 t0 = (u64)(s32)v0;
-    u64 t1 = (u64)(t0 + 0x1ull);
+    u64 t1 = t0 + 1;
     u64 m17;
     if (t1 <= v1) {
         m17 = v1;
     } else {
         u32 t2 = (u32)((u32)v1 << 1);
-        u32 t3 = (u32)((t2 > 0x1u) ? t2 : 0x0u + 1);
+        u32 t3 = (u32)((t2 > 1) ? t2 : 0 + 1);
         u64 t4 = (u64)(s32)t3;
         u64 l0 = t4;
         for (;;) {
-            u64 t5 = (u64)(l0 << 1);
+            u64 t5 = l0 << 1;
             if (l0 < t1) {
                 l0 = t5;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
         u64 t6 = (u64)(l0 + (l0 << 2));
-        u64 t7 = (u64)(t6 << 3);
+        u64 t7 = t6 << 3;
         u32 m5;
         u64 m4;
         u64 m3;
         if (t7 == 0) {
             m5 = v0;
             m4 = t0;
-            m3 = 0x0;
+            m3 = 0;
         } else {
-            u64 r0 = Fn__ZnamPKcPv(t7, G_71013B3A56, 0x0);
+            u64 r0 = AllocArrayTagged(t7, kAllocTag, 0);
             u32 v2 = self->mUnk80;
             u64 t8 = (u64)(s32)v2;
             m5 = v2;
@@ -67,37 +62,32 @@ void Init62DEAC(Obj62DEAC* self, u8* a1, u32 a2) {
         if (m5 != 0) {
             u64 t9 = (u64)(v3 + (u64)(s64)(s32)(u32)m4 * (u64)(s64)(s32)0x28u);
             u64 l1 = v3;
-            u64 l2 = (u64)(u64)(u8*)m3 + 0x10;
+            u64 l2 = (u64)(u8*)m3 + 0x10;
             for (;;) {
-                u32 v4 = At<u32>((void*)l1, 0x0);
-                At<u64>((void*)l2, 0x10) = 0x0;
-                At<u64>((void*)l2, -0x8) = 0x0;
-                At<u64>((void*)l2, 0x0) = 0x0;
-                At<u64>((void*)l2, 0x8) = 0x0;
+                u32 v4 = At<u32>((void*)l1, 0);
+                At<u64>((void*)l2, 0x10) = 0;
+                At<u64>((void*)l2, -8) = 0;
+                At<u64>((void*)l2, 0) = 0;
+                At<u64>((void*)l2, 0x8) = 0;
                 At<u32>((void*)l2, -0x10) = v4;
-                u64 v5 = At<u64>((void*)l1, 0x8);
-                At<u64>((void*)l2, -0x8) = v5;
+                At<u64>((void*)l2, -8) = At<u64>((void*)l1, 0x8);
                 u64 v6 = At<u64>((void*)l1, 0x10);
                 u64 v7 = At<u64>((void*)l1, 0x18);
-                At<u64>((void*)l2, 0x0) = v6;
+                At<u64>((void*)l2, 0) = v6;
                 At<u64>((void*)l2, 0x8) = v7;
                 u64 v8 = At<u64>((void*)l1, 0x20);
                 At<u64>((void*)l2, 0x10) = v8;
                 if (v8 != 0) {
-                    At<void*>((void*)l2, -0x8) = (u8*)l2 - 0x8;
+                    At<void*>((void*)l2, -8) = (u8*)l2 - 8;
                 }
-                if ((u64)(u64)((u8*)l1 + 0x28) != t9) {
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x28;
-                    u64 nl2 = (u64)(u64)(u8*)l2 + 0x28;
-                    l1 = nl1;
-                    l2 = nl2;
+                if ((u64)((u8*)l1 + 0x28) != t9) {
+                    l1 = (u64)(u8*)l1 + 0x28;
+                    l2 = (u64)(u8*)l2 + 0x28;
                     continue;
-                } else {
-                    break;
                 }
+                break;
             }
-            u64 v9 = self->mUnk88;
-            m8 = v9;
+            m8 = self->mUnk88;
         } else {
             m8 = v3;
         }
@@ -108,7 +98,7 @@ void Init62DEAC(Obj62DEAC* self, u8* a1, u32 a2) {
         self->mUnk84 = (u32)l0;
         m17 = l0;
     }
-    u64 v16 = At<u64>(a1, 0x0);
+    u64 v16 = At<u64>(a1, 0);
     u64 v17 = At<u64>(a1, 0x8);
     At<u32>(frame, 0x8) = (u32)a2;
     At<u64>(frame, 0x10) = v16;
@@ -125,7 +115,7 @@ void Init62DEAC(Obj62DEAC* self, u8* a1, u32 a2) {
     u32 m20;
     if ((s32)v20 >= (s32)(u32)m17) {
         u32 t15 = (u32)((u32)m17 << 1);
-        u32 t16 = (u32)(((u32)m17 == 0x0u) ? 0x4u : t15);
+        u32 t16 = (u32)(((u32)m17 == 0) ? 4 : t15);
         u64 t17 = (u64)(s32)t16;
         Fn_710062FA84((u8*)self + 0x80, t17);
         u32 v21 = self->mUnk80;
@@ -137,24 +127,23 @@ void Init62DEAC(Obj62DEAC* self, u8* a1, u32 a2) {
         m20 = (u32)a2;
     }
     u64 v23 = self->mUnk88;
-    u32 t18 = (u32)(m21 + 0x1u);
+    u32 t18 = (u32)(m21 + 1);
     self->mUnk80 = t18;
-    u64 t19 = (u64)(v23 + (u64)(s64)(s32)m21 * (u64)(s64)(s32)0x28u);
-    At<u32>((void*)t19, 0x0) = m20;
-    At<u64>((void*)t19, 0x10) = 0x0;
-    At<u64>((void*)t19, 0x18) = 0x0;
-    At<u64>((void*)t19, 0x20) = 0x0;
-    At<u64>((void*)t19, 0x8) = 0x0;
-    u64 v24 = At<u64>(frame, 0x10);
-    At<u64>((void*)t19, 0x8) = v24;
+    u8* t19 = (u8*)((u64)(v23 + (u64)(s64)(s32)m21 * (u64)(s64)(s32)0x28u));
+    At<u32>(t19, 0) = m20;
+    At<u64>(t19, 0x10) = 0;
+    At<u64>(t19, 0x18) = 0;
+    At<u64>(t19, 0x20) = 0;
+    At<u64>(t19, 0x8) = 0;
+    At<u64>(t19, 0x8) = At<u64>(frame, 0x10);
     u64 v25 = At<u64>(frame, 0x18);
     u64 v26 = At<u64>(frame, 0x20);
-    At<u64>((void*)t19, 0x10) = v25;
-    At<u64>((void*)t19, 0x18) = v26;
+    At<u64>(t19, 0x10) = v25;
+    At<u64>(t19, 0x18) = v26;
     u64 v27 = At<u64>(frame, 0x28);
-    At<u64>((void*)t19, 0x20) = v27;
+    At<u64>(t19, 0x20) = v27;
     if (v27 != 0) {
-        At<void*>((void*)t19, 0x8) = (u8*)t19 + 0x8;
+        At<void*>(t19, 0x8) = t19 + 0x8;
     }
     u64 v28 = self->mUnk88;
     u64 v29 = (u64)(s32)self->mUnk80;

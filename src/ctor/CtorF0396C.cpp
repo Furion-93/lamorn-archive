@@ -1,27 +1,21 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
-struct ObjF0396C {
-    u8 mData[1];
-};
+struct ObjF0396C;
 
 Floats4f GetF0396C(ObjF0396C* self, u8* a1);
 
 // 0x7100F0396C
 Floats4f GetF0396C(ObjF0396C* self, u8* a1) {
-    u64 v0 = At<u64>(a1, 0x0);
+    u64 v0 = At<u64>(a1, 0);
     u64 v1 = At<u64>(a1, 0x8);
     u64 v2 = At<u64>(a1, 0x10);
     u64 v3 = At<u64>(a1, 0x18);
@@ -46,7 +40,5 @@ Floats4f GetF0396C(ObjF0396C* self, u8* a1) {
     f32 t10 = vgetq_lane_f32(t3, 3);
     v4f t11 = vaddq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), t8);
     v4f t12 = vaddq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), t9);
-    f32 t13 = vgetq_lane_f32(t11, 3);
-    f32 t14 = vgetq_lane_f32(t12, 3);
-    return {t10, t13, t14, vgetq_lane_f32(t9, 0)};
+    return {t10, vgetq_lane_f32(t11, 3), vgetq_lane_f32(t12, 3), vgetq_lane_f32(t9, 0)};
 }

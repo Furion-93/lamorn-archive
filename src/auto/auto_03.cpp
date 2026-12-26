@@ -413,10 +413,6 @@ void T_710138D710(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_710138DDD0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("_ZN2nn2os15FreeMemoryBlockEmm");
 void T_710138DE80(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("atan2");
 
-// 0x7100ABBB94 thunk
-void F_7100ABBB94(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100ABBB94");
-void F_7100ABBB94(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71004C8C64((u64)(a0 + 24), a1, a2, a3, a4, a5, a6, a7); }
-
 // 0x7100ABCC88 jump
 void F_7100ABCC88(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100ABCC88");
 void F_7100ABCC88(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_7100ABCC8C(a0, a1, a2, a3, a4, a5, a6, a7); }
@@ -4412,4 +4408,8 @@ void F_7100D5C04C(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
 // 0x7100D5C488 empty
 void F_7100D5C488() __asm__("Fn_7100D5C488");
 void F_7100D5C488() {}
+
+// 0x7100D5CF44 empty
+void F_7100D5CF44() __asm__("Fn_7100D5CF44");
+void F_7100D5CF44() {}
 

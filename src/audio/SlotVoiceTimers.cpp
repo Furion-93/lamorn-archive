@@ -34,8 +34,8 @@ void ReserveTimerHeap(void* heapArg, s64 capacity) {
                            : nullptr;  // cold
     SlotEvent* dst = data;
 #pragma nounroll
-    for (SlotEvent *it = heap->mData, *end = it + heap->mCount; it != end; it++, dst++)
-        *dst = *it;
+    for (SlotEvent *it = heap->mData, *end = it + heap->mCount; it != end; it++)
+        *dst++ = *it;
     Free(heap->mData);
     heap->mData = data;
     heap->mCapacity = capacity;

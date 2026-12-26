@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include <arm_neon.h>
 typedef float32x4_t v4f;
@@ -11,10 +11,10 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-Floats3f Fn_ProjectOnPlane(void*, u64) __asm__("_Z14ProjectOnPlanePK6Plane4PK9PlaneVec3");
+Floats3f ProjectOnPlane(void*, u64) __asm__("_Z14ProjectOnPlanePK6Plane4PK9PlaneVec3");
 
 struct Obj1102030 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     f32 mUnk18;  // 0x18
     f32 mUnk1C;  // 0x1C
     f32 mUnk20;  // 0x20
@@ -33,7 +33,7 @@ Floats4f Fn_7101102030(Obj1102030* self, u64 a1) __asm__("Fn_7101102030");
 
 // 0x7101102030
 Floats4f Fn_7101102030(Obj1102030* self, u64 a1) {
-    Floats3f r0 = Fn_ProjectOnPlane((u8*)self + 0x8, a1);
+    Floats3f r0 = ProjectOnPlane((u8*)self + 0x8, a1);
     f32 v0 = self->mUnk30;
     f32 v1 = self->mUnk34;
     f32 v2 = self->mUnk38;

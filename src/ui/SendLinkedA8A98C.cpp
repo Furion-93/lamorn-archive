@@ -44,3 +44,24 @@ void ComponentA8A98C::SendLinked(StateContext* ctx) {
     if (WorldObject* target = FindEntityC5CE49CA((ObjectTable*)ctx, mLink))
         Poke161BFEDC(target, ctx);
 }
+
+// --- 0x7100A73B78: the same for another state
+void PokeA73C04(WorldObject* target, StateContext* ctx) __asm__("Fn_7100A73C04");
+extern StateId gStateA73B78 __asm__("g_7101A087B8");  // 0x7101A087B8
+
+void SendLinkedA73B78(ComponentA8A98C* self, StateContext* ctx) __asm__("Fn_7100A73B78");
+
+// 0x7100A73B78
+void SendLinkedA73B78(ComponentA8A98C* self, StateContext* ctx) {
+    EntityA8A98C* entity = (EntityA8A98C*)self->mEntity;
+    const u8* src = entity->mRef;
+    StateId state = gStateA73B78;
+    SenderInfo sender;
+    sender.sender = entity->mId;
+    u8* dst = sender.ref;
+    sender.valid = true;
+    memcpy(dst, src, sizeof(sender.ref));
+    SendStateFrom(self, state, ctx, &sender);
+    if (WorldObject* target = FindEntityC5CE49CA((ObjectTable*)ctx, self->mLink))
+        PokeA73C04(target, ctx);
+}

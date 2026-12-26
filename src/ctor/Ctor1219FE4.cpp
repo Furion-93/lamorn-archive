@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_memset(void*, int, u64) __asm__("memset");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj1219FE4 {
-    u8 mPad0[0x2F8];
+    u8 mPad00[0x2F8];
     u64 mUnk2F8;  // 0x2F8
     f32 mUnk300;  // 0x300
     u32 mUnk304;  // 0x304
@@ -47,12 +43,12 @@ void Init1219FE4(Obj1219FE4* self, u64 a1, u8* a2) {
     f32 v0 = At<f32>(a2, 0x8);
     f32 v1 = At<f32>(a2, 0x18);
     f32 v2 = At<f32>(a2, 0x28);
-    u64 v3 = At<u64>(a2, 0x0);
+    u64 v3 = At<u64>(a2, 0);
     u64 v4 = At<u64>(a2, 0x10);
     u64 v5 = At<u64>(a2, 0x20);
-    self->mUnk304 = 0x0;
-    self->mUnk314 = 0x0;
-    self->mUnk324 = 0x0;
+    self->mUnk304 = 0;
+    self->mUnk314 = 0;
+    self->mUnk324 = 0;
     self->mUnk2F8 = v3;
     self->mUnk308 = v4;
     self->mUnk318 = v5;
@@ -62,25 +58,25 @@ void Init1219FE4(Obj1219FE4* self, u64 a1, u8* a2) {
     f32 v6 = At<f32>(a2, 0x8);
     f32 v7 = At<f32>(a2, 0x18);
     f32 v8 = At<f32>(a2, 0x28);
-    self->mUnk784 = 0x1;
-    self->mUnk71C = 0x0;
-    self->mUnk700 = 0x0;
-    self->mUnk708 = 0x0;
-    self->mUnk710 = 0x0;
+    self->mUnk784 = 1;
+    self->mUnk71C = 0;
+    self->mUnk700 = 0;
+    self->mUnk708 = 0;
+    self->mUnk710 = 0;
     self->mUnk358 = v6;
     self->mUnk35C = v7;
     self->mUnk360 = v8;
-    At<u64>(self, 0x364) = 0x0;
-    At<u64>(self, 0x36C) = 0x0;
-    At<u64>(self, 0x374) = 0x0;
-    At<u64>(self, 0x37C) = 0x0;
-    At<u64>(self, 0x384) = 0x0;
-    At<u64>(self, 0x38C) = 0x0;
-    Fn_memset((u8*)self + 0x3B8, 0x0, 0x48);
-    self->mUnk418 = 0x0;
-    self->mUnk420 = 0x0;
-    self->mUnk428 = 0x0;
-    self->mUnk430 = 0x0;
-    self->mUnk438 = 0x0;
-    self->mUnk440 = 0x0;
+    At<u64>(self, 0x364) = 0;
+    At<u64>(self, 0x36C) = 0;
+    At<u64>(self, 0x374) = 0;
+    At<u64>(self, 0x37C) = 0;
+    At<u64>(self, 0x384) = 0;
+    At<u64>(self, 0x38C) = 0;
+    RawMemset((u8*)self + 0x3B8, 0, 0x48);
+    self->mUnk418 = 0;
+    self->mUnk420 = 0;
+    self->mUnk428 = 0;
+    self->mUnk430 = 0;
+    self->mUnk438 = 0;
+    self->mUnk440 = 0;
 }

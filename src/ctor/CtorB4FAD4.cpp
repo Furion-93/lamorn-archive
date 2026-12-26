@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/HeapFreeSel.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017B7760[] __asm__("g_71017B7760");
+extern u8 Vtable_71017B7760[] __asm__("g_71017B7760");
 f32 Fn_71002E49F4(void*) __asm__("Fn_71002E49F4");
 void Fn_7100B4FBB8(u64, u64) __asm__("Fn_7100B4FBB8");
 
 struct ObjB4FAD4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x40];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x40];
     u64 mUnk48;  // 0x48
     u8 mPad50[0x58];
     u64 mUnkA8;  // 0xA8
@@ -29,14 +25,12 @@ u64 InitB4FAD4(ObjB4FAD4* self, f32 f0);
 
 // 0x7100B4FAD4
 u64 InitB4FAD4(ObjB4FAD4* self, f32 f0) {
-    self->mUnk00 = G_71017B7760;
-    u32 v0 = self->mUnkC0;
-    if (v0 != 0) {
+    self->mVtable = Vtable_71017B7760;
+    if (self->mUnkC0 != 0) {
         for (;;) {  // warm
             Fn_71002E49F4((u8*)self + 0x88);  // cold
             u64 xj0_0 = JUNK_X(0);  // cold
-            u32 v1 = self->mUnkC0;  // cold
-            if (v1 == 0) {  // cold
+            if (self->mUnkC0 == 0) {  // cold
                 break;  // cold
             } else {
                 continue;  // cold
@@ -46,16 +40,15 @@ u64 InitB4FAD4(ObjB4FAD4* self, f32 f0) {
     u64 v2 = self->mUnkA8;
     if (v2 != 0) {
         u64 l3 = v2;
-        u64 l4 = (u64)((u64)self + 0xA8);
+        u64 l4 = (u64)self + 0xA8;
         bool again;
 #pragma nounroll
         do {  // warm
             Fn_7100B4FBB8(l4, l3);  // warm
             HeapFreeSel((void*)l3);  // inline HeapFreeSel  // warm
-            u64 v9 = At<u64>((void*)l4, 0x0);  // warm
-            again = !(v9 == 0);  // warm
-            u64 nl3 = v9;  // warm
-            l3 = nl3;  // warm
+            u64 v9 = At<u64>(l4, 0);  // warm
+            again = v9 != 0;  // warm
+            l3 = v9;  // warm
         } while (again);  // warm
     }
     u64 v10 = self->mUnk48;
@@ -63,11 +56,9 @@ u64 InitB4FAD4(ObjB4FAD4* self, f32 f0) {
     if (v10 == 0) {
         m39 = v10;
     } else {
-        u64 v11 = At<u64>((void*)v10, 0x0);
-        u64 v12 = At<u64>((void*)v11, 0x8);
-        u64 r3 = ((u64 (*)(u64, void*))v12)(v10, (u8*)self + 0x40);
+        u64 r3 = ((u64 (*)(u64, void*))VtableEntry(v10, 0x8))(v10, (u8*)self + 0x40);
         m39 = r3;
     }
-    self->mUnk48 = 0x0;
+    self->mUnk48 = 0;
     return m39;
 }

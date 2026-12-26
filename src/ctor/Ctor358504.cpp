@@ -1,6 +1,8 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,31 +13,37 @@ struct Floats2f {
     f32 f0, f1;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-f32 Fn_71002F8B58(void*, u64, void*) __asm__("Fn_71002F8B58");
+f32 SettingValue(void*, u64, void*) __asm__("Fn_71002F8B58");
 Floats2f Fn_710035899C(void*, u64, void*) __asm__("Fn_710035899C");
 
 struct Obj358504 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
 };
 
-u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, u8* a2, u8* a3) __asm__("Fn_7100358504");
+struct Arg2_358504 {
+    u8 mPad00[0x24];
+    f32 mUnk24;  // 0x24
+};
+
+struct Arg3_358504 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, Arg2_358504* a2, Arg3_358504* a3) __asm__("Fn_7100358504");
 
 // 0x7100358504
-u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, u8* a2, u8* a3) {
+u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, Arg2_358504* a2, Arg3_358504* a3) {
     alignas(16) u8 frame[0x70];
-    f32 v0 = At<f32>(a3, 0x0);
-    f32 v1 = At<f32>(a3, 0x4);
+    f32 v0 = a3->mUnk00;
+    f32 v1 = a3->mUnk04;
     v4f t0 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     f32 t1 = v0 * v0;
     f32 t2 = __builtin_elementwise_fma(v1, v1, t1);
-    f32 v2 = At<f32>(a3, 0x8);
+    f32 v2 = a3->mUnk08;
     f32 t3 = __builtin_elementwise_fma(v2, v2, t2);
     f32 m1;
     if (!(t3 > 0.0f)) {
@@ -56,10 +64,10 @@ u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, u8* a2, u8* a3) {
     }
     u64 m27;
     if (m1 > f0) {
-        u64 v4 = self->mUnk30;
-        At<u64>(frame, 0x0) = vgetq_lane_u64(vreinterpretq_u64_f32(t0), 0);
+        u8* v4 = (u8*)self->mUnk30;
+        At<u64>(frame, 0) = vgetq_lane_u64(vreinterpretq_u64_f32(t0), 0);
         At<u64>(frame, 0x8) = vgetq_lane_u64(vreinterpretq_u64_f32(t0), 1);
-        f32 r0 = Fn_71002F8B58(self, a1, (u8*)v4 + 0xF0);
+        f32 r0 = SettingValue(self, a1, v4 + 0xF0);
         u64 xj0_0 = JUNK_X(0);
         f32 t14 = r0 - f0;
         u64 m20;
@@ -73,26 +81,26 @@ u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, u8* a2, u8* a3) {
             f32 t17 = m1 - f0;
             f32 t18 = t17 * t17;
             f32 t19 = t18 * t16;
-            f32 v5 = At<f32>(a2, 0x24);
+            f32 v5 = a2->mUnk24;
             f32 t20 = t19 / v5;
             f32 t21 = f1 * -60.0f;
             [[gnu::nodebug]] f32 t22 = t20 * f1;
             f32 t23 = t21 * t22;
-            f32 v6 = At<f32>(a3, 0x0);
-            f32 v7 = At<f32>(a3, 0x4);
+            f32 v6 = a3->mUnk00;
+            f32 v7 = a3->mUnk04;
             f32 t24 = v6 * v6;
             f32 t25 = __builtin_elementwise_fma(v7, v7, t24);
-            f32 v8 = At<f32>(a3, 0x8);
+            f32 v8 = a3->mUnk08;
             f32 t26 = __builtin_elementwise_fma(v8, v8, t25);
             f32 m5;
             v4f m4;
             if (!(t26 > 0.0f)) {
-                u64 v9 = At<u64>(frame, 0x0);
+                u64 v9 = At<u64>(frame, 0);
                 u64 v10 = At<u64>(frame, 0x8);
                 m5 = 0.0f;
                 m4 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v9), vcreate_u64(v10)));
             } else {
-                u64 v11 = At<u64>(frame, 0x0);
+                u64 v11 = At<u64>(frame, 0);
                 u64 v12 = At<u64>(frame, 0x8);
                 f64 v13 = G_71013BF2E0;
                 v4f t27 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t26, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v11), vcreate_u64(v12))), 0);
@@ -109,12 +117,12 @@ u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, u8* a2, u8* a3) {
                 m4 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v11), vcreate_u64(v12)));
             }
             if (!(t23 < m5)) {
-                At<u32>(a3, 0x8) = 0x0;
-                At<u64>(a3, 0x0) = 0x0;
+                At<u32>(a3, 0x8) = 0;
+                At<u64>(a3, 0) = 0;
             } else {
-                f64 v14 = At<f64>(a3, 0x0);
+                f64 v14 = At<f64>(a3, 0);
                 v4f t37 = vcombine_f32(vmul_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v14, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v14, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                v4f t38 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v8, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
+                v4f t38 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v8, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))), 0);
                 f32 t39 = __builtin_elementwise_fma(v7, v7, vgetq_lane_f32(t37, 0));
                 v4f t40 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t38), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v14, vdupq_n_f64(0), 0))), 1));
                 v4f t41 = vcombine_f32(vmul_f32(vget_low_f32(t38), vget_low_f32(t38)), vdup_n_f32(0));
@@ -152,15 +160,15 @@ u64 Fn_7100358504(Obj358504* self, f32 f0, f32 f1, u64 a1, u8* a2, u8* a3) {
                 f32 t66 = vgetq_lane_f32(t52, 0) * t65;
                 f32 t67 = t54 * t65;
                 f32 t68 = t53 * t65;
-                At<f32>(a3, 0x0) = t66;
-                At<f32>(a3, 0x4) = t67;
-                At<f32>(a3, 0x8) = t68;
+                a3->mUnk00 = t66;
+                a3->mUnk04 = t67;
+                a3->mUnk08 = t68;
             }
             m20 = xj1_0;
         }
         m27 = m20;
     } else {
-        m27 = (u64)(u64)self;
+        m27 = (u64)self;
     }
     return m27;
 }

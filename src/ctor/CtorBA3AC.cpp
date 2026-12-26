@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
@@ -9,22 +11,15 @@ struct Floats4f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Result Fn_71000BA01C(void*) __asm__("Fn_71000BA01C");
 u64 Fn_71000BA4E8(void*, u64) __asm__("Fn_71000BA4E8");
 void Fn_71005AD6B4(void*) __asm__("Fn_71005AD6B4");
-u64 Fn_GetDeviceBufferBytes(void*) __asm__("_Z20GetDeviceBufferBytesPv");
+u64 GetDeviceBufferBytes(void*) __asm__("_Z20GetDeviceBufferBytesPv");
 
 struct ObjBA3AC {
-    u8 mPad0[0x28];
+    u8 mPad00[0x20];
+    void* mUnk20;  // 0x20
     u64 mUnk28;  // 0x28
     u8 mPad30[0x10];
     u32 mUnk40;  // 0x40
@@ -39,35 +34,35 @@ struct ObjBA3AC {
     u32 mUnk88;  // 0x88
 };
 
-u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) __asm__("_ZN14BufferedSource4InitEP11AudioDevicemj");
+u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6,
+              f32 f7) __asm__("_ZN14BufferedSource4InitEP11AudioDevicemj");
 
 // 0x71000BA3AC
 u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     alignas(8) u8 loc8[0x8];
     if ((u64)a1 == 0) {
-        return 0x0;  // cold
+        return 0;  // cold
     } else {
-        u64 r0 = Fn_GetDeviceBufferBytes((u8*)a1 + 0x68);
+        u64 r0 = GetDeviceBufferBytes((u8*)a1 + 0x68);
         u32 v0 = self->mUnk40;
-        u64 t0 = (u64)(((r0 > (u64)a2) ? (u64)a2 != 0x0ull : 0) ? (u64)a2 : r0);
+        u64 t0 = (u64)(((r0 > (u64)a2) ? (u64)a2 != 0 : 0) ? (u64)a2 : r0);
         u32 m45;
         if (t0 < (u64)v0) {
-            m45 = 0x0;  // warm 1
+            m45 = 0;  // warm 1
         } else {
-            u64 t1 = (u64)((u64)v0 == 0 ? 0 : t0 / (u64)v0);
+            u64 t1 = (u64)v0 == 0 ? 0 : t0 / (u64)v0;
             u32 v1 = self->mUnk44;
-            At<void*>(self, 0x20) = a1;
+            self->mUnk20 = a1;
             u64 t2 = (u64)(((u64)a3 < (u64)v1) ? (u64)a3 : (u64)v1);
             u64 t3 = (u64)((t1 < (u64)v1) ? t1 : (u64)v1);
-            u32 v2 = (u32)self->mUnk66;
+            u32 v2 = self->mUnk66;
             u64 m0;
             if (v2 == 0) {
                 m0 = t3;
             } else {
                 u32 v3 = self->mUnk5C;
                 u32 v4 = self->mUnk54;
-                u32 t4 = (u32)(v3 - v4);
-                u32 t5 = (u32)(t4 + 0x1u);
+                u32 t5 = (v3 - v4) + 1;
                 u64 t6 = (u64)((t3 < (u64)t5) ? t3 : (u64)t5);
                 m0 = t6;
             }
@@ -93,9 +88,9 @@ u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f3
                     m26 = 0.0f;  // warm 1
                     goto tail0;  // warm 1
                 }
-                new ((loc8 + 0x0)) Result(Fn_71000BA01C(self));
-                u64 v6 = At<u64>(loc8, 0x0);
-                At<u64>(loc8, 0x0) = 0x0;
+                new (loc8) Result(Fn_71000BA01C(self));
+                u64 v6 = At<u64>(loc8, 0);
+                At<u64>(loc8, 0) = 0;
                 u64 v7 = self->mUnk28;
                 u64 m22;
                 f32 m16;
@@ -114,10 +109,8 @@ u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f3
                         m11 = 0.0f;  // count 400
                         m12 = 0.0f;  // count 400
                     } else {  // count 400
-                        u64 v8 = At<u64>((void*)v7, 0x0);  // count 400
-                        u64 v9 = At<u64>((void*)v8, 0x8);  // count 400
-                        Floats4f r3 = ((Floats4f (*)(u64))v9)(v7);  // count 400
-                        u64 v10 = At<u64>(loc8, 0x0);  // count 400
+                        Floats4f r3 = ((Floats4f (*)(u64))VtableEntry(v7, 0x8))(v7);  // count 400
+                        u64 v10 = At<u64>(loc8, 0);  // count 400
                         f32 m3;  // count 400
                         f32 m4;  // count 400
                         f32 m5;  // count 400
@@ -128,10 +121,8 @@ u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f3
                             m5 = r3.f2;  // count 400
                             m6 = r3.f3;  // count 400
                         } else {  // count 400
-                            At<u64>(loc8, 0x0) = 0x0;  // count 400
-                            u64 v11 = At<u64>((void*)v10, 0x0);  // count 400
-                            u64 v12 = At<u64>((void*)v11, 0x8);  // count 400
-                            Floats4f r4 = ((Floats4f (*)(u64))v12)(v10);  // count 400
+                            At<u64>(loc8, 0) = 0;  // count 400
+                            Floats4f r4 = ((Floats4f (*)(u64))VtableEntry(v10, 0x8))(v10);  // count 400
                             m3 = r4.f0;  // count 400
                             m4 = r4.f1;  // count 400
                             m5 = r4.f2;  // count 400
@@ -142,8 +133,7 @@ u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f3
                         m11 = m5;  // count 400
                         m12 = m6;  // count 400
                     }
-                    u64 v13 = self->mUnk28;  // count 400
-                    m22 = v13;  // count 400
+                    m22 = self->mUnk28;  // count 400
                     m16 = m9;  // count 400
                     m17 = m10;  // count 400
                     m18 = m11;  // count 400
@@ -162,14 +152,14 @@ u32 InitBA3AC(ObjBA3AC* self, u8* a1, u64 a2, u64 a3, f32 f0, f32 f1, f32 f2, f3
                     m26 = m19;  // warm 1
                     goto tail0;  // warm 1
                 }
-                m34 = 0x1;
+                m34 = 1;
                 goto tail2;
             }
             tail0:;
             {
                 Fn_71005AD6B4(self);
-                At<u64>(self, 0x20) = 0x0;
-                m34 = 0x0;
+                At<u64>(self, 0x20) = 0;
+                m34 = 0;
             }
             tail2:;
             m45 = m34;

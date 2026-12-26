@@ -64,10 +64,6 @@ void T_7100D6F9F0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_7100D98F40(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100D98F40");
 void T_7100D990A0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("_ZN15SlotTableD990A06LookupEPK9KeyD990A0PKj");
 
-// 0x7100D5CF44 empty
-void F_7100D5CF44() __asm__("Fn_7100D5CF44");
-void F_7100D5CF44() {}
-
 // 0x7100D5D418 vcall-n
 void F_7100D5D418(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4) __asm__("Fn_7100D5D418");
 void F_7100D5D418(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4) { (*(void (***)(u64, u64, u64, u64, u64))a0)[19](a0, a1, a2, a3, a4); }
@@ -4382,4 +4378,8 @@ P_F_7100D771F0 F_7100D771F0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
 // 0x7100D7724C const
 u64 F_7100D7724C() __asm__("Fn_7100D7724C");
 u64 F_7100D7724C() { return 0x0; }
+
+// 0x7100D772D4 const
+u32 F_7100D772D4() __asm__("Fn_7100D772D4");
+u32 F_7100D772D4() { return 0x0; }
 

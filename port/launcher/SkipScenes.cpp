@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <utility>
 
 #include "nvn/nvn_port.h"
 #include "port/Port.h"
@@ -28,6 +29,7 @@ GAME u64 __wrap__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float second
 GAME u64 __real_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
 GAME u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
+int mp4x_scene_steps(double* since);  // for FrameStep.cpp: steps a cutscene did since the last call, seconds since the first of them
 }
 
 namespace {
@@ -47,7 +49,8 @@ u8* Camera(u8* player) {
     return shot ? At<u8*>(shot, kPlayerCamera) : nullptr;
 }
 
-std::chrono::steady_clock::time_point gScene{};
+std::chrono::steady_clock::time_point gScene{}, gFirstStep{};
+int gSteps = 0;
 
 bool On() { return port::settings::Value(port::settings::SkipScenes) != 0; }
 
@@ -79,6 +82,10 @@ bool Asked(u8* player) { return At<u32>(player, kPlayerSkipTo) != ~0u || At<u8>(
 }  // namespace
 
 bool mp4x_scene_runs() { return std::chrono::steady_clock::now() - gScene < std::chrono::milliseconds(700); }
+int mp4x_scene_steps(double* since) {
+    *since = std::chrono::duration<double>(std::chrono::steady_clock::now() - gFirstStep).count();
+    return std::exchange(gSteps, 0);
+}
 
 u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u8* const camera = Camera(player);
@@ -86,7 +93,10 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     static u8* last = nullptr;
     if (log && camera != last) port::Log("cutscene: %p, skip: %s", (void*)camera, Marks(camera));
     last = camera;
-    if (camera) port::nvn::gl::SceneRuns(), gScene = std::chrono::steady_clock::now();
+    if (camera) {
+        port::nvn::gl::SceneRuns(), gScene = std::chrono::steady_clock::now();
+        if (!gSteps++) gFirstStep = gScene;
+    }
     const bool before = Asked(player);
     u64 result;
     {

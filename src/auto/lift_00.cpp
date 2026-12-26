@@ -58,7 +58,6 @@ extern u8 G_710179F610[] __asm__("g_710179F610");
 extern u8 G_710179F9E0[] __asm__("g_710179F9E0");
 extern u8 G_710179FBD0[] __asm__("g_710179FBD0");
 extern u8 G_71017B19C8[] __asm__("g_71017B19C8");
-extern u8 G_71017B70F8[] __asm__("g_71017B70F8");
 extern u8 G_71017B7838[] __asm__("g_71017B7838");
 extern u8 G_71017BDA60[] __asm__("g_71017BDA60");
 extern u8 G_71017C8EE0[] __asm__("g_71017C8EE0");
@@ -192,7 +191,7 @@ void C_71000E41C8(...) __asm__("Fn_71000E41C8");
 void C_71000E4AF0(...) __asm__("Fn_71000E4AF0");
 void C_71000EA69C(...) __asm__("Fn_71000EA69C");
 void C_71000EC75C(...) __asm__("Fn_71000EC75C");
-void C_71000F53B8(...) __asm__("Fn_71000F53B8");
+void C_71000F53B8(...) __asm__("_ZN7HitHalfaSERKS_");
 void C_71000F6E08(...) __asm__("Fn_71000F6E08");
 void C_71000FB750(...) __asm__("_Z15AllocGameMemoryijiPi");
 void C_71000FBF14(...) __asm__("Fn_71000FBF14");
@@ -382,10 +381,10 @@ void C_71002388A0(...) __asm__("_Z16UpdateAudioSlotsv");
 void C_7100240100(...) __asm__("_Z10RBTreeNextP12RBTreeAnchorP6RBNode");
 void C_7100240160(...) __asm__("_Z11RBTreeEraseP12RBTreeAnchorP6RBNode");
 void C_7100244CF4(...) __asm__("Fn_7100244CF4");
-void C_7100247D70(...) __asm__("Fn_7100247D70");
-void C_71002481C0(...) __asm__("Fn_71002481C0");
-void C_7100248D1C(...) __asm__("Fn_7100248D1C");
-void C_71002490A4(...) __asm__("Fn_71002490A4");
+void C_7100247D70(...) __asm__("_ZNK15DamageResponses9GetEffectEP12StateContextPK10EntityInfoRK10DamageKindRKN18DamageResponseList6SourceE");
+void C_71002481C0(...) __asm__("_ZNK10DamageKind10GetFlagIdsEv");
+void C_7100248D1C(...) __asm__("_ZN10SmallArrayIjLi32EE6InsertEPKjS2_S2_");
+void C_71002490A4(...) __asm__("_ZN10SmallArrayIbLi32EE6InsertEPKbS2_S2_");
 void C_710024A6DC(...) __asm__("Fn_710024A6DC");
 void C_710024A868(...) __asm__("Fn_710024A868");
 void C_710024C040(...) __asm__("Fn_710024C040");
@@ -442,7 +441,6 @@ void C_71002CA6C8(...) __asm__("Fn_71002CA6C8");
 void C_71002CAA84(...) __asm__("Fn_71002CAA84");
 void C_71002CAEB4(...) __asm__("_Z15FlushBits2CAEB4P16CBitWriter2CAEB4");
 void C_71002CAF14(...) __asm__("Fn_71002CAF14");
-void C_71002CD310(...) __asm__("_ZN15SharedPairEntryC2EjjRK10TSharedPtrIvE");
 void C_71002CD348(...) __asm__("Fn_71002CD348");
 void C_71002CD6BC(...) __asm__("_ZN13COutputStream9WriteBoolEb");
 void C_71002CD7B4(...) __asm__("Fn_71002CD7B4");
@@ -504,6 +502,7 @@ void C_710033EB18(...) __asm__("_Z27ReserveTaggedPodElems33EB18P12PodElemArrayIL
 void C_710033F0D8(...) __asm__("Fn_710033F0D8");
 void C_710034117C(...) __asm__("Fn_710034117C");
 void C_71003455D8(...) __asm__("Fn_71003455D8");
+void C_71003487B0(...) __asm__("Fn_71003487B0");
 void C_71003883F4(...) __asm__("fn_71003883F4");
 void C_71003AEAEC(...) __asm__("_ZN16ChildUpdateGroup6UpdateEPv");
 void C_71003AEF10(...) __asm__("Fn_71003AEF10");
@@ -10176,36 +10175,6 @@ Big F_71002CA5F0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7)
     return r;
 }
 
-// 0x71002CD290 lift
-Big F_71002CD290(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_71002CD290");
-Big F_71002CD290(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    Big r;
-    u64 x19, x20, x21, x22, x8, x24, x23;
-    x8 = (u64)&r;
-    x19 = x2;
-    x20 = x1;
-    x21 = x0;
-    x1 = (u64)G_71013B3A56;
-    x0 = (u32)(0x30ULL);
-    x2 = 0;
-    x22 = x8;
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_710001B840)(x0, x1, x2, x3, x4, x5, x6, x7);
-    x8 = (u32)(0x1ULL);
-    x24 = x0 + 0x10ULL;
-    *(u32*)((u8*)x0 + 8) = (u32)(u32)x8;
-    x8 = (u64)G_71017B70F8;
-    *(u64*)((u8*)x0) = (u64)x8;
-    x23 = x0;
-    x0 = x24;
-    x1 = (u32)(*(u32*)((u8*)x21));
-    x2 = (u32)(*(u32*)((u8*)x20));
-    x3 = x19;
-    x0 = ((u64 (*)(u64, u64, u64, u64))C_71002CD310)(x0, x1, x2, x3);
-    *(u64*)((u8*)x22) = (u64)x24;
-    *(u64*)((u8*)x22 + 8) = (u64)x23;
-    return r;
-}
-
 // 0x71002CD688 lift
 void F_71002CD688(u64 x0, u64 x1) __asm__("Fn_71002CD688");
 void F_71002CD688(u64 x0, u64 x1) {
@@ -12146,5 +12115,38 @@ void F_7100348720(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     x2 = x2 & 0xFFFFFFFFULL;
     s1 = __builtin_bit_cast(f32, (u32)(u32)x8);
     ((void (*)(u64, u64, u64, u64, u64, u64, u64, u64, f32, f32))C_71002DCD88)(x0, x1, x2, x3, x4, x5, x6, x7, s0, s1); return;
+}
+
+// 0x7100348734 lift
+u64 F_7100348734(u64 x0, u64 x1, u64 x2) __asm__("Fn_7100348734");
+u64 F_7100348734(u64 x0, u64 x1, u64 x2) {
+    u64 x19, x8, t0, t1, x9, x3;
+    alignas(8) u8 L_38[24];
+    x19 = x0;
+    *(u64*)(L_38) = (u64)x0;
+    *(u64*)(L_38 + 8) = (u64)x2;
+    x0 = x1;
+    x1 = x19;
+    x2 = (u32)(0);
+    x0 = ((u64 (*)(u64, u64, u32))C_710024C040)(x0, x1, (u32)x2);
+    x8 = *(u64*)((u8*)x19);
+    *(u64*)(L_38 + 16) = (u64)x0;
+    x0 = x19;
+    x8 = *(u64*)((u8*)x8 + 88);
+    t0 = x8;
+    x0 = ((u64 (*)(u64))t0)(x0);
+    t1 = x0;
+    x8 = (u32)(0x68ULL);
+    x9 = (u32)(0x58ULL);
+    x0 = ((u64)t1 == (u64)(u64)0LL) ? x9 : x8;
+    x1 = (u32)(0x1ULL);
+    x2 = (u32)(0x8ULL);
+    x3 = 0;
+    x0 = ((u64 (*)(u64, u32, u32, u64))C_71000FB750)(x0, (u32)x1, (u32)x2, x3);
+    x1 = (u64)(L_38 + 0);
+    x19 = x0;
+    x0 = ((u64 (*)(u64, u64))C_71003487B0)(x0, x1);
+    x0 = x19;
+    return x0;
 }
 

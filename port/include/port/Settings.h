@@ -9,13 +9,13 @@
 namespace port::settings {
 
 enum Id {
-    Fullscreen, WindowSize, PictureFormat, Resolution, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
-    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Shadows, ObjectDetail, FieldOfView,
+    Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
+    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
     Volume, Background, BikeRadio, Radio, SubtitleSize, Speakers,
     MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
     PauseAway, Language, SkipScenes, Switch2,
-    Randomizer, RandoSeed, RandoLogic, RandoFree,
+    Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     kIds
 };

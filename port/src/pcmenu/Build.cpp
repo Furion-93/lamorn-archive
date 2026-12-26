@@ -298,6 +298,8 @@ void AddSaveSlots(Scene& s) {
     auto isDetail = [&](int entity) { return std::any_of(detail.begin(), detail.end(), [&](const Bytes& key) { return hasKey(entity, key); }); };
     for (int n = 0; n < 3; n++) {
         const SlotRow& r = kRows[n];
+        // the setting "After the Story": a new game begins in a save station of Sol Valley (launcher/StoryStart.cpp)
+        if (settings::AtStart(settings::Randomizer) && settings::AtStart(settings::RandoStory)) s.SetProp(r.entry, 0x7C78847F, Bytes("\xe5\xbc\xcb\x3a\xbc\xa3\xe7\x43\xb7\x7d\xc0\x1d\x35\x4b\x63\x3a", 16));
         Require(s.Type(r.itemc) == kMenuItem && s.Type(r.entry) == kEntryType && s.Type(r.shows) == kCondition && s.Type(r.textc) == kMenuText, "row of a save slot");
         Require(s.ComponentOf(r.item, kMenuItem) == r.itemc && s.ComponentOf(r.text, kMenuText) == r.textc, "row of a save slot");
         s.ComponentOf(r.number, kBar);

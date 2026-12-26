@@ -1,15 +1,10 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 Fn__ZnamPKcPv(u64, void*, u64) __asm__("_ZnamPKcPv");
-u64 Fn_memcpy(u64, u64, u64) __asm__("memcpy");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
+u64 RawMemcpy(u64, u64, u64) __asm__("memcpy");
 
 struct Obj7C2F80 {
     u32 mUnk00;  // 0x00
@@ -22,35 +17,31 @@ void Fn_71007C2F80(Obj7C2F80* self) __asm__("Fn_71007C2F80");
 // 0x71007C2F80
 void Fn_71007C2F80(Obj7C2F80* self) {
     u32 v0 = self->mUnk00;
-    u32 v1 = self->mUnk04;
-    u64 t0 = (u64)(s32)v1;
+    u64 t0 = (u64)(s32)self->mUnk04;
     u64 t1 = (u64)(s32)v0;
-    u64 t2 = (u64)(t1 + 0x1ull);
+    u64 t2 = t1 + 1;
     if (!(t2 <= t0)) {
-        u32 t3 = (u32)((u32)t0 << 1);
-        u32 t4 = (u32)((t3 > 0x1u) ? t3 : 0x0u + 1);
-        u64 t5 = (u64)(s32)t4;
+        u32 t3 = (u32)t0 << 1;
+        u64 t5 = (u64)(s32)((t3 > 1) ? t3 : 0 + 1);
         u64 l0 = t5;
         for (;;) {
-            u64 t6 = (u64)(l0 << 1);
+            u64 t6 = l0 << 1;
             if (l0 < t2) {
                 l0 = t6;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
-        u64 t7 = (u64)(l0 + (l0 << 2));
-        u64 t8 = (u64)(t7 << 3);
+        u64 t8 = (l0 + (l0 << 2)) << 3;
         u32 m5;
         u64 m4;
         u64 m3;
         if (t8 == 0) {
             m5 = v0;
             m4 = t1;
-            m3 = 0x0;
+            m3 = 0;
         } else {
-            u64 r0 = Fn__ZnamPKcPv(t8, G_71013B3A56, 0x0);
+            u64 r0 = AllocArrayTagged(t8, kAllocTag, 0);
             u32 v2 = self->mUnk00;
             u64 t9 = (u64)(s32)v2;
             m5 = v2;
@@ -62,18 +53,14 @@ void Fn_71007C2F80(Obj7C2F80* self) {
         if (m5 == 0) {
             m11 = v3;
         } else {
-            u64 t10 = (u64)(m4 + (m4 << 2));
-            u64 t11 = (u64)(t10 << 3);
             u8 (*l2)[0x28] = (u8 (*)[0x28])(v3);
             u64 l3 = m3;
-            u8 (*e2)[0x28] = (u8 (*)[0x28])((u8*)l2 + (t11));
+            u8 (*e2)[0x28] = (u8 (*)[0x28])((u8*)l2 + ((m4 + (m4 << 2)) << 3));
             for (; l2 != e2; ++l2) {
-                Fn_memcpy(l3, ((u64)l2), 0x28);
-                u64 nl3 = (u64)(u64)(u8*)l3 + 0x28;
-                l3 = nl3;
+                RawMemcpy(l3, ((u64)l2), 0x28);
+                l3 = (u64)l3 + 0x28;
             }
-            u64 v4 = self->mUnk08;
-            m11 = v4;
+            m11 = self->mUnk08;
         }
         if (m11 != 0) {
             HeapFree((void*)m11);

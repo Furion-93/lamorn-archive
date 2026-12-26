@@ -1,9 +1,8 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-
 struct ObjE25630 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u16 mUnk30;  // 0x30
 };
 

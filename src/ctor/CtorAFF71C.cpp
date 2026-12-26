@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 // a result built where the caller says (x8); its size does not matter
@@ -66,7 +67,7 @@ u64 InitAFF71C(ObjAFF71C* self, u8* a1) {
         u64 v1 = self->mUnk30;
         Fn_HashedString597B00_C2ERK6St((u8*)self + 0x2E8, (u8*)v1 + 0xC8);
         u32 v2 = self->mUnk5EC;
-        u64 t0 = (u64)((u64)v2 & 0x1FFFFull);
+        u64 t0 = Opaque((u64)((u64)v2 & 0x1FFFFull));
         u64 t1 = (u64)((u64)(u64)a1 + (t0 << 4));
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v3 = At<u64>((void*)t2, 0x0);

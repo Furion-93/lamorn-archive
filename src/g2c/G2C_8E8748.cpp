@@ -1,100 +1,65 @@
-// 0x71008E8748: translated from Ghidra's pseudo-C (layout and names unknown).
+// Makes the indices of a grid: two triangles for every field. Rows in a list leave out one row of points before them.
+// Names are guesses.
 #include "types.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct GridSize {
+    u16 mUnk00;        // 0x00, points in a row less one
+    u16 mNumRows;      // 0x02
+    u16 mNumColumns;   // 0x04
+    u8 _06[2];
+    bool mSeparate;    // 0x08, the two sides of a field are not next to each other
+};
 
+struct IndexBuffer8E8748 {
+    u16* mIndices;
+};
 
-extern "C" void G2C_71008E8748(ushort *param_1,long *param_2,undefined8 *param_3) __asm__("Fn_71008E8748");
+struct RowList {
+    [[gnu::always_inline]] bool Contains(u32 row) const {
+        for (const u32 *it = mRows, *end = mRows + mCount; it != end; ++it) {
+            if (*it == row)
+                return true;
+        }
+        return false;
+    }
+
+    const u32* mRows;
+    u64 mCount;
+};
+
+void MakeGridIndices(const GridSize* grid, IndexBuffer8E8748* buffer, const RowList* skipped) __asm__("Fn_71008E8748");
 
 // 0x71008E8748
-extern "C" void G2C_71008E8748(ushort *param_1,long *param_2,undefined8 *param_3)
-{
-  uint *puVar1;
-  long lVar2;
-  ushort uVar3;
-  short sVar4;
-  short sVar5;
-  uint uVar6;
-  uint *puVar7;
-  long lVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  uint uVar12;
-  char cVar13;
-  short *psVar14;
-  short *psVar15;
-  ushort uVar16;
-  uint uVar17;
-  
-  cVar13 = (char)param_1[4];
-  uVar3 = param_1[2];
-  uVar12 = (uint)uVar3;
-  uVar6 = (uint)param_1[1];
-  if (cVar13 == '\0') {
-    uVar3 = 1;
-  }
-  if (param_1[1] != 0) {
-    uVar16 = *param_1;
-    iVar9 = 0;
-    uVar10 = 0;
-    psVar14 = (short *)*param_2;
-    uVar17 = (uint)uVar16;
-    do {
-      puVar1 = (uint *)*param_3;
-      lVar2 = param_3[1];
-      uVar10 = uVar10 + 1;
-      puVar7 = puVar1;
-      if (lVar2 == 0) {
-LAB_71008e87b4:
-        if (puVar7 != puVar1 + lVar2) {
-          iVar9 = iVar9 + uVar17 + 1;
+void MakeGridIndices(const GridSize* grid, IndexBuffer8E8748* buffer, const RowList* skipped) {
+    u32 row_step = grid->mUnk00 + 1u;
+    u16 column_step = grid->mSeparate ? grid->mNumColumns : 1;
+    u16* out = buffer->mIndices;
+    s32 vertex = 0;
+    for (u32 row = 1; row <= grid->mNumRows; row++) {
+        if (skipped->Contains(row))
+            vertex += row_step;
+
+        for (u32 column = 0; column < grid->mNumColumns; column++) {
+            u16 near_left = vertex;
+            u16 far_left = row_step + vertex;
+            u16 near_right = near_left + column_step;
+            u16 far_right = far_left + column_step;
+            out[0] = near_left;
+            out[1] = far_left;
+            out[2] = near_right;
+            out[3] = near_right;
+            out[4] = far_left;
+            out[5] = far_right;
+            out += 6;
+            ++vertex;
         }
-      }
-      else {
-        lVar8 = lVar2 << 2;
-        do {
-          if (*puVar7 == uVar10) goto LAB_71008e87b4;
-          puVar7 = puVar7 + 1;
-          lVar8 = lVar8 + -4;
-        } while (lVar8 != 0);
-      }
-      if (uVar12 == 0) {
-        uVar12 = 0;
-      }
-      else {
-        uVar6 = 0;
-        psVar15 = psVar14;
-        do {
-          sVar5 = (short)iVar9;
-          sVar4 = (short)(uVar17 + 1) + sVar5;
-          *psVar15 = sVar5;
-          psVar15[2] = sVar5 + uVar3;
-          psVar14 = psVar15 + 6;
-          uVar6 = uVar6 + 1;
-          psVar15[1] = sVar4;
-          iVar9 = iVar9 + 1;
-          psVar15[4] = sVar4;
-          psVar15[3] = sVar5 + uVar3;
-          psVar15[5] = sVar4 + uVar3;
-          uVar12 = (uint)param_1[2];
-          psVar15 = psVar14;
-        } while (uVar6 < uVar12);
-        uVar16 = *param_1;
-        cVar13 = (char)param_1[4];
-        uVar6 = (uint)param_1[1];
-      }
-      iVar11 = 1;
-      if (cVar13 != '\0') {
-        iVar11 = uVar12 + 1;
-      }
-      if (uVar16 < 3) {
-        iVar11 = 2;
-      }
-      iVar9 = iVar11 + iVar9;
-    } while (uVar10 < uVar6);
-  }
-  return;
+
+        // the points at the end of the row
+        if (grid->mUnk00 < 3)
+            vertex += 2;
+        else if (grid->mSeparate)
+            vertex += grid->mNumColumns + 1;
+        else
+            vertex += 1;
+    }
 }

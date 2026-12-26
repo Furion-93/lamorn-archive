@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
@@ -10,28 +12,20 @@ struct Copy4 {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013A689A[] __asm__("g_71013A689A");  // "MouthAttachPoint_MorphBall"
 extern u8 G_71013AAAFC[] __asm__("g_71013AAAFC");  // "wall_faceDown_jumpForward_arc_Omega_Griever"
 extern u8 G_71013BC329[] __asm__("g_71013BC329");  // "TongueAttachPoint_MorphBall"
-extern u8 G_710181F580[] __asm__("g_710181F580");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
-void Fn_710043E9AC(void*) __asm__("Fn_710043E9AC");
-Result Fn_MakeString(void*) __asm__("_Z10MakeStringPKc");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 Vtable_710181F580[] __asm__("g_710181F580");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
+void ClearWord(void*) __asm__("Fn_710043E9AC");
+Result MakeString(void*) __asm__("_Z10MakeStringPKc");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjB5CFD8 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
@@ -72,28 +66,28 @@ void Fn_7100B5CFD8(ObjB5CFD8* self) __asm__("Fn_7100B5CFD8");
 
 // 0x7100B5CFD8
 void Fn_7100B5CFD8(ObjB5CFD8* self) {
-    self->mUnk00 = G_710181F580;
-    new ((u8*)self + 0x8) Result(Fn_MakeString(G_71013BC329));
-    new ((u8*)self + 0x20) Result(Fn_MakeString(G_71013A689A));
+    self->mVtable = Vtable_710181F580;
+    new ((u8*)self + 0x8) Result(MakeString(G_71013BC329));
+    new ((u8*)self + 0x20) Result(MakeString(G_71013A689A));
     __builtin_memset((u8*)self + 0x38, 0, 0x20);
-    u64 r2 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x58) = At<Copy4<20>>((void*)r2, 0x0);
-    Fn_710043E9AC((u8*)self + 0x6C);
-    u64 r4 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x74) = At<Copy4<20>>((void*)r4, 0x0);
-    new ((u8*)self + 0x88) Result(Fn_MakeString(G_71013AAAFC));
+    u64 r2 = GetNoRef();
+    At<Copy4<20>>(self, 0x58) = At<Copy4<20>>(r2, 0);
+    ClearWord((u8*)self + 0x6C);
+    u64 r4 = GetNoRef();
+    At<Copy4<20>>(self, 0x74) = At<Copy4<20>>(r4, 0);
+    new ((u8*)self + 0x88) Result(MakeString(G_71013AAAFC));
     u8* early6 = (u8*)self + 0xAC;
     u8* early7 = (u8*)self + 0x154;
-    Fn_memset((u8*)self + 0xA0, 0x0, 0xF8);
+    RawMemset((u8*)self + 0xA0, 0, 0xF8);
     self->mUnk140 = early6;
     self->mUnk188 = early7;
     __builtin_memset((u8*)self + 0x178, 0, 0x10);
-    Fn_memset((u8*)self + 0x198, 0x0, 0x108);
+    RawMemset((u8*)self + 0x198, 0, 0x108);
     self->mUnk248 = (u8*)self + 0x1B4;
     __builtin_memset((u8*)self + 0x280, 0, 0x10);
     self->mUnk290 = (u8*)self + 0x25C;
     __builtin_memset((u8*)self + 0x2A0, 0, 0x10);
-    Fn_7100226710((u8*)self + 0x2B0);
+    ResetValueRange((u8*)self + 0x2B0);
     At<f32>(self, 0x2E0) = 10.0f;
     At<f32>(self, 0x2E4) = 4.0f;
     At<f32>(self, 0x2E8) = 30.0f;
@@ -108,7 +102,7 @@ void Fn_7100B5CFD8(ObjB5CFD8* self) {
     At<f32>(self, 0x30C) = 45.0f;
     At<f32>(self, 0x310) = 30.0f;
     At<f32>(self, 0x314) = 20.0f;
-    At<f32>(self, 0x318) = 0.150000006f;
+    At<f32>(self, 0x318) = 0.15f;
     At<f32>(self, 0x31C) = 90.0f;
-    self->mUnk320 = 0x1;
+    self->mUnk320 = 1;
 }

@@ -1,67 +1,47 @@
-// 0x7100B8EA8C: translated from Ghidra's pseudo-C (layout and names unknown).
+// Adds a pointer at the end of an array. Names are guesses.
 #include "types.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+void CopyMemory(void* dst, const void* src, size_t size);          // 0x7100022260
+void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
+void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");           // 0x71000FBF14
 
-extern "C" u64 C_7100022260(...) __asm__("_Z10CopyMemoryPvPKvm");
-extern "C" u64 C_71000FB750(...) __asm__("_Z15AllocGameMemoryijiPi");
-extern "C" u64 C_71000FBF14(...) __asm__("Fn_71000FBF14");
+struct PointerArrayB8EA8C {
+    // the allocator may give more than asked for
+    [[gnu::always_inline]] void Grow(s32 more) {
+        s32 size = 0;
+        void** data = (void**)AllocGameMemory((more + mCapacity) * 8, 1, 15, &size);
+        void** old = mData;
+        mCapacity = size >> 3;
+        if (old) {
+            CopyMemory(data, old, mCount << 3);
+            FreeGameMemory(old);
+        }
+        mData = data;
+    }
 
-extern "C" void G2C_7100B8EA8C(long param_1,undefined8 param_2) __asm__("Fn_7100B8EA8C");
+    void** mData;   // 0x00
+    s32 mCount;     // 0x08
+    s32 mCapacity;  // 0x0C
+};
+
+struct ObjB8EA8C {
+    u8 _00[0x60];
+    PointerArrayB8EA8C mItems;  // 0x60
+};
+
+void AddItem(ObjB8EA8C* self, void* item) __asm__("Fn_7100B8EA8C");
 
 // 0x7100B8EA8C
-extern "C" void G2C_7100B8EA8C(long param_1,undefined8 param_2)
-{
-  undefined8 uVar1;
-  int iVar2;
-  int iVar3;
-  long lVar4;
-  long lVar5;
-  int local_38;
-  int local_34;
-  
-  iVar3 = *(int *)(param_1 + 0x68);
-  iVar2 = *(int *)(param_1 + 0x6c);
-  if (iVar2 <= iVar3) {
-    iVar3 = iVar3 >> 2;
-    local_38 = 0;
-    if (iVar3 < 5) {
-      iVar3 = 4;
+void AddItem(ObjB8EA8C* self, void* item) {
+    // a quarter more, but at least four; then the array's own growth, which has nothing left to do
+    PointerArrayB8EA8C& items = self->mItems;
+    if (items.mCapacity <= items.mCount) {
+        s32 quarter = items.mCount >> 2;
+        items.Grow(quarter < 5 ? 4 : quarter);
     }
-    uVar1 = C_71000FB750((long)((iVar3 + iVar2) * 8),1,0xf,&local_38);
-    iVar2 = local_38 >> 3;
-    lVar4 = *(long *)(param_1 + 0x60);
-    *(int *)(param_1 + 0x6c) = iVar2;
-    if (lVar4 != 0) {
-      C_7100022260(uVar1,lVar4,(long)(*(int *)(param_1 + 0x68) << 3));
-      C_71000FBF14(lVar4);
-      iVar2 = *(int *)(param_1 + 0x6c);
+    if (items.mCount == items.mCapacity) {
+        s32 quarter = items.mCapacity >> 2;
+        items.Grow(quarter < 2 ? 1 : quarter);
     }
-    iVar3 = *(int *)(param_1 + 0x68);
-    *(undefined8 *)(param_1 + 0x60) = uVar1;
-  }
-  if (iVar3 == iVar2) {
-    iVar3 = iVar2 >> 2;
-    local_34 = 0;
-    if (iVar3 < 2) {
-      iVar3 = 1;
-    }
-    lVar4 = C_71000FB750((long)((iVar3 + iVar2) * 8),1,0xf,&local_34);
-    lVar5 = *(long *)(param_1 + 0x60);
-    *(int *)(param_1 + 0x6c) = local_34 >> 3;
-    if (lVar5 != 0) {
-      C_7100022260(lVar4,lVar5,(long)(*(int *)(param_1 + 0x68) << 3));
-      C_71000FBF14(lVar5);
-    }
-    iVar3 = *(int *)(param_1 + 0x68);
-    *(long *)(param_1 + 0x60) = lVar4;
-  }
-  else {
-    lVar4 = *(long *)(param_1 + 0x60);
-  }
-  *(int *)(param_1 + 0x68) = iVar3 + 1;
-  *(undefined8 *)(lVar4 + (long)iVar3 * 8) = param_2;
-  return;
+    items.mData[items.mCount++] = item;
 }

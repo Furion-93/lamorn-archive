@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Floats3f Fn_FrameDir2C1138_WorldDir(u64) __asm__("_ZNK14FrameDir2C11388WorldDirEv");
-Floats3f Fn_FramePoint2C14F0_WorldPoint(u64) __asm__("_ZNK16FramePoint2C14F010WorldPointEv");
-Floats3f Fn_LocalPoint2BAD3C_WorldPoint(u64) __asm__("_ZNK16LocalPoint2BAD3C10WorldPointEv");
+Floats3f FrameDir2C1138_WorldDir(u64) __asm__("_ZNK14FrameDir2C11388WorldDirEv");
+Floats3f FramePoint2C14F0_WorldPoint(u64) __asm__("_ZNK16FramePoint2C14F010WorldPointEv");
+Floats3f LocalPoint2BAD3C_WorldPoint(u64) __asm__("_ZNK16LocalPoint2BAD3C10WorldPointEv");
 
 struct Obj2BA7E8 {
-    u8 mPad0[0x224];
+    u8 mPad00[0x224];
     u32 mUnk224;  // 0x224
     u8 mPad228[0x4];
     u32 mUnk22C;  // 0x22C
@@ -25,7 +21,7 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1);
 
 // 0x71002BA7E8
 u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
-    u64 v0 = At<u64>(a1, 0xA8);
+    u8* v0 = At<u8*>(a1, 0xA8);
     u32 v1 = self->mUnk22C;
     u32 m35;
     f32 m33;
@@ -34,53 +30,53 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
         u32 m21;
         f32 m19;
         f32 m20;
-        if (v1 != 0x1u) {
-            m21 = 0x0;
+        if (v1 != 1) {
+            m21 = 0;
             m19 = f0;
             m20 = f1;
         } else {
-            u64 v2 = At<u64>((void*)v0, 0x8);
+            u8* v2 = At<u8*>(v0, 0x8);
             u32 m16;
             f32 m14;
             f32 m15;
             if (v2 == 0) {
-                m16 = 0x0;
+                m16 = 0;
                 m14 = f0;
                 m15 = f1;
             } else {
-                u32 v3 = At<u32>((void*)v2, 0x10);
+                u32 v3 = At<u32>(v2, 0x10);
                 u32 m11;
                 f32 m9;
                 f32 m10;
-                if ((s32)v3 < (s32)0x2u) {
-                    m11 = 0x0;
+                if ((s32)v3 < (s32)2) {
+                    m11 = 0;
                     m9 = f0;
                     m10 = f1;
                 } else {
                     u32 v4 = self->mUnk224;
-                    u32 t0 = (u32)(v3 - 0x1u);
+                    u32 t0 = v3 - 1;
                     u32 m6;
                     f32 m4;
                     f32 m5;
                     if ((s32)v4 >= (s32)t0) {
-                        m6 = 0x0;
+                        m6 = 0;
                         m4 = f0;
                         m5 = f1;
                     } else {
-                        u32 t1 = (u32)(v4 + 0x1u);
-                        u64 t2 = (u64)((u64)(u64)((u8*)v2 + 0x18) + (u64)(s64)(s32)t1 * (u64)(s64)(s32)0x28u);
-                        Floats3f r0 = Fn_FramePoint2C14F0_WorldPoint(t2);
+                        u32 t1 = v4 + 1;
+                        u64 t2 = (u64)(v2 + 0x18) + (u64)(s64)(s32)t1 * (u64)(s64)(s32)0x28u;
+                        Floats3f r0 = FramePoint2C14F0_WorldPoint(t2);
                         u64 v5 = (u64)(s32)self->mUnk224;
-                        u64 t3 = (u64)((u64)(u64)((u8*)v2 + 0x18) + (u64)(s64)(s32)(u32)v5 * (u64)(s64)(s32)0x28u);
-                        Floats3f r1 = Fn_FramePoint2C14F0_WorldPoint(t3);
+                        u64 t3 = (u64)(v2 + 0x18) + (u64)(s64)(s32)(u32)v5 * (u64)(s64)(s32)0x28u;
+                        Floats3f r1 = FramePoint2C14F0_WorldPoint(t3);
                         f32 t4 = r0.f0 - r1.f0;
                         f32 t5 = r0.f1 - r1.f1;
-                        u64 v6 = At<u64>(a1, 0xA8);
-                        f32 v7 = At<f32>(a2, 0x0);
+                        u8* v6 = At<u8*>(a1, 0xA8);
+                        f32 v7 = At<f32>(a2, 0);
                         f32 v8 = At<f32>(a2, 0x4);
                         f32 t6 = r0.f2 - r1.f2;
                         f32 t7 = v8 - r0.f1;
-                        u32 v9 = (u32)At<u8>((void*)v6, 0xD13);
+                        u32 v9 = At<u8>(v6, 0xD13);
                         f32 t8 = v7 - r0.f0;
                         f32 v10 = At<f32>(a2, 0x8);
                         f32 t9 = v10 - r0.f2;
@@ -94,9 +90,9 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                             m1 = v8;
                         } else {
                             u64 v11 = (u64)(s32)self->mUnk224;
-                            u64 t13 = (u64)((u64)(u64)((u8*)v2 + 0x18) + (u64)(s64)(s32)(u32)v11 * (u64)(s64)(s32)0x28u);
-                            u64 t14 = (u64)(t13 + 0x28ull);
-                            Floats3f r2 = Fn_FrameDir2C1138_WorldDir(t14);
+                            u64 t13 = (u64)(v2 + 0x18) + (u64)(s64)(s32)(u32)v11 * (u64)(s64)(s32)0x28u;
+                            u64 t14 = t13 + 0x28ull;
+                            Floats3f r2 = FrameDir2C1138_WorldDir(t14);
                             f32 t15 = t7 * r2.f1;
                             f32 t16 = __builtin_elementwise_fma(t8, r2.f0, t15);
                             f32 t17 = t5 * r2.f1;
@@ -121,7 +117,7 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                             m0 = t35;
                             m1 = t30;
                         }
-                        u32 t36 = (u32)((m0 >= 0.0f) ? 1 : 0);
+                        u32 t36 = m0 >= 0.0f;
                         m6 = t36;
                         m4 = m0;
                         m5 = m1;
@@ -142,28 +138,28 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
         m33 = m19;
         m34 = m20;
     } else {
-        u32 v12 = At<u32>((void*)v0, 0x18);
-        u32 t37 = (u32)(v12 - 0x1u);
+        u32 v12 = At<u32>(v0, 0x18);
+        u32 t37 = v12 - 1;
         u32 v13 = self->mUnk224;
         u32 m29;
         f32 m24;
         f32 m25;
-        if (((s32)v12 >= (s32)0x2u) ? (s32)t37 <= (s32)v13 : 1) {
-            m29 = 0x0;
+        if (((s32)v12 >= (s32)2) ? (s32)t37 <= (s32)v13 : 1) {
+            m29 = 0;
             m24 = f0;
             m25 = f1;
         } else {
             u64 t38 = (u64)(s32)v13;
-            u32 t39 = (u32)((u32)t38 + 0x1u);
-            u64 t40 = (u64)((u64)(u64)((u8*)v0 + 0x20) + (u64)(s64)(s32)t39 * (u64)(s64)(s32)0x58u);
-            Floats3f r3 = Fn_LocalPoint2BAD3C_WorldPoint(t40);
-            u64 t41 = (u64)((u64)(u64)((u8*)v0 + 0x20) + (u64)(s64)(s32)(u32)t38 * (u64)(s64)(s32)0x58u);
-            Floats3f r4 = Fn_LocalPoint2BAD3C_WorldPoint(t41);
+            u32 t39 = (u32)t38 + 1;
+            u64 t40 = (u64)(v0 + 0x20) + (u64)(s64)(s32)t39 * (u64)(s64)(s32)0x58u;
+            Floats3f r3 = LocalPoint2BAD3C_WorldPoint(t40);
+            u64 t41 = (u64)(v0 + 0x20) + (u64)(s64)(s32)(u32)t38 * (u64)(s64)(s32)0x58u;
+            Floats3f r4 = LocalPoint2BAD3C_WorldPoint(t41);
             f32 t42 = r3.f0 - r4.f0;
             f32 t43 = r3.f1 - r4.f1;
             f32 t44 = r3.f2 - r4.f2;
-            Floats3f r5 = Fn_LocalPoint2BAD3C_WorldPoint(t40);
-            f32 v14 = At<f32>(a2, 0x0);
+            Floats3f r5 = LocalPoint2BAD3C_WorldPoint(t40);
+            f32 v14 = At<f32>(a2, 0);
             f32 v15 = At<f32>(a2, 0x4);
             f32 t45 = v15 - r5.f1;
             f32 t46 = v14 - r5.f0;
@@ -172,7 +168,7 @@ u32 Get2BA7E8(Obj2BA7E8* self, u8* a1, u8* a2, f32 f0, f32 f1) {
             f32 t48 = v16 - r5.f2;
             f32 t49 = __builtin_elementwise_fma(t46, t42, t47);
             f32 t50 = __builtin_elementwise_fma(t48, t44, t49);
-            u32 t51 = (u32)((t50 >= 0.0f) ? 1 : 0);
+            u32 t51 = t50 >= 0.0f;
             m29 = t51;
             m24 = t50;
             m25 = t45;

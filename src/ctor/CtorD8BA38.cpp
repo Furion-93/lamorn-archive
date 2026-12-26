@@ -1,8 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71013C2F14[] __asm__("g_71013C2F14");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 kIdentity44[] __asm__("g_71013C2F14");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct ObjD8BA38 {
     u64 mUnk00;  // 0x00
@@ -22,18 +23,18 @@ void Fn_7100D8BA38(ObjD8BA38* self) __asm__("Fn_7100D8BA38");
 
 // 0x7100D8BA38
 void Fn_7100D8BA38(ObjD8BA38* self) {
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
     self->mUnk20 = 0x5368D4A55368D4A5;
     self->mUnk28 = 0x5368D4A55368D4A5;
-    Fn_memcpy((u8*)self + 0x30, G_71013C2F14, 0x40);
-    Fn_memcpy((u8*)self + 0x70, G_71013C2F14, 0x40);
-    Fn_memcpy((u8*)self + 0xB0, G_71013C2F14, 0x40);
-    Fn_memcpy((u8*)self + 0xF0, G_71013C2F14, 0x40);
-    self->mUnk130 = 0x0;
-    self->mUnk138 = 0x0;
-    self->mUnk140 = 0x0;
-    self->mUnk148 = 0x3F80000000000000;
+    RawMemcpy((u8*)self + 0x30, kIdentity44, 0x40);
+    RawMemcpy((u8*)self + 0x70, kIdentity44, 0x40);
+    RawMemcpy((u8*)self + 0xB0, kIdentity44, 0x40);
+    RawMemcpy((u8*)self + 0xF0, kIdentity44, 0x40);
+    self->mUnk130 = 0;
+    self->mUnk138 = 0;
+    self->mUnk140 = 0;
+    self->mUnk148 = FloatPair(0.0f, 1.0f);
 }

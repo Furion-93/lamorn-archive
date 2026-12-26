@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017867A8[] __asm__("g_71017867A8");
-extern u8 G_7101787AF8[] __asm__("g_7101787AF8");
+extern u8 gBaseVtbl[] __asm__("g_71017867A8");
+extern u8 Vtable_7101787AF8[] __asm__("g_7101787AF8");
 u64 Fn_7100DD9460(void*, u64) __asm__("Fn_7100DD9460");
 
 struct ObjDD940C {
     void* mUnk00;  // 0x00
     u16 mUnk08;  // 0x08
     u8 mUnk0A;  // 0x0A
-    u8 mPadB[0x1];
+    u8 mPad0B[0x1];
     u32 mUnk0C;  // 0x0C
     u32 mUnk10;  // 0x10
     u32 mUnk14;  // 0x14
@@ -29,24 +25,29 @@ struct ObjDD940C {
     u64 mUnk50;  // 0x50
 };
 
-u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, u8* a3) __asm__("Fn_7100DD940C");
+struct Arg3_DD940C {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+};
+
+u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, Arg3_DD940C* a3) __asm__("Fn_7100DD940C");
 
 // 0x7100DD940C
-u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, u8* a3) {
-    self->mUnk0A = 0x0;
-    self->mUnk08 = 0x4;
+u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, Arg3_DD940C* a3) {
+    self->mUnk0A = 0;
+    self->mUnk08 = 4;
     self->mUnk0C = 0xFFFFFFFF;
     self->mUnk10 = (u32)a1;
-    self->mUnk14 = 0x3F800000;
-    self->mUnk00 = G_71017867A8;
-    u64 v0 = At<u64>(a3, 0x0);
-    u64 v1 = At<u64>(a3, 0x8);
-    self->mUnk00 = G_7101787AF8;
-    self->mUnk28 = 0x0;
-    self->mUnk2C = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
+    self->mUnk14 = FloatBits(1.0f);
+    self->mUnk00 = gBaseVtbl;
+    u64 v0 = a3->mUnk00;
+    u64 v1 = a3->mUnk08;
+    self->mUnk00 = Vtable_7101787AF8;
+    self->mUnk28 = 0;
+    self->mUnk2C = 0;
+    self->mUnk30 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
     self->mUnk18 = v0;
     self->mUnk20 = v1;
     return Fn_7100DD9460(self, a2);

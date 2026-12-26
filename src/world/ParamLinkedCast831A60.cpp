@@ -4,21 +4,16 @@
 #include "game/EntityWorld.h"
 #include "util/Opaque.h"
 #include "shapes/ParamTypedEntity.h"
+#include "shapes/ParamCastEntity.h"
+#include "world/ParamEntityFind.h"
 
 EntityBase* CastEntityFB5F652A(EntityBase* e) __asm__("Fn_7100831B1C");  // shape member, src/shapes/CastEntityType.h
 
 EntityBase* FindParamLinked831A60(const ParamSet* params, ObjectTable* world);  // 0x7100831A60
 
-// M: known ParamSet lookup difference (the original compares the found key with the end again).
 // 0x7100831A60
 EntityBase* FindParamLinked831A60(const ParamSet* params, ObjectTable* world) {  // hot
-    u32 handle = params->Lookup(0xFB5F652A);
-    if (handle == 0xFFFFFFFF)
-        return nullptr;  // cold
-    WorldObject* obj = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
-        return CastEntityFB5F652A(nullptr);  // cold
-    return CastEntityFB5F652A((EntityBase*)obj);
+    return ParamCastEntity<CastEntityFB5F652A, 0xFB5F652A>(params, (EntityWorld*)world);  // inline ParamCastEntity
 }
 
 // the live object whose handle the set holds under Key, when it reports Key as its type hash
@@ -56,10 +51,10 @@ WorldObject* FindParamLinked7BD6FC(const ParamSet* params, ObjectTable* world); 
 
 WorldObject* FindParamLinked862684(const ParamSet* params, ObjectTable* world);  // 0x7100862684
 
-// the type hash checked twice (M: the same lookup difference; the null block sits before the ret)
+// the type hash checked twice
 // 0x7100862684
-WorldObject* FindParamLinked862684(const ParamSet* params, ObjectTable* world) {
-    return FindParamLinkedTyped<0x986AD9EA, true>(params, world);
+WorldObject* FindParamLinked862684(const ParamSet* params, ObjectTable* world) {  // hot
+    return (WorldObject*)FindParamEntity(*params, (EntityWorld*)world, 0x986AD9EA);  // inline FindParamEntity
 }
 
 WorldObject* FindParamLinked8C0580(const ParamSet* params, ObjectTable* world);  // 0x71008C0580

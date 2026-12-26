@@ -1,17 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_71001BA6EC(void*, u64, void*, u64, u64, u64, u64, u64, u64, u64) __asm__("Fn_71001BA6EC");
+void CollectBox(void*, u64, void*, u64, u64, u64, u64, u64, u64, u64) __asm__("Fn_71001BA6EC");
 
 struct Obj1BA59C {
-    u8 mPad0[0x235F0];
+    u8 mPad00[0x235F0];
     f32 mUnk235F0;  // 0x235F0
     f32 mUnk235F4;  // 0x235F4
     f32 mUnk235F8;  // 0x235F8
@@ -26,15 +23,23 @@ struct Obj1BA59C {
     f32 mUnk2361C;  // 0x2361C
 };
 
-void Fn_71001BA59C(Obj1BA59C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 a8, u32 a9) __asm__("Fn_71001BA59C");
+struct Arg2_1BA59C {
+    f64 mUnk00;  // 0x00
+    u32 mUnk08;  // 0x08
+    u8 mPad0C[0x8];
+    u32 mUnk14;  // 0x14
+};
+
+void Fn_71001BA59C(Obj1BA59C* self, u64 a1, Arg2_1BA59C* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 a8,
+                   u32 a9) __asm__("Fn_71001BA59C");
 
 // 0x71001BA59C
-void Fn_71001BA59C(Obj1BA59C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 a8, u32 a9) {
+void Fn_71001BA59C(Obj1BA59C* self, u64 a1, Arg2_1BA59C* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 a8, u32 a9) {
     alignas(16) u8 frame[0x40];
-    u32 v0 = At<u32>(a2, 0x8);
-    u32 v1 = At<u32>(a2, 0x14);
-    u64 t0 = (u64)((u64)v0 | 0x3F80000000000000ull);
-    u64 t1 = (u64)((u64)v1 | 0x3F80000000000000ull);
+    u32 v0 = a2->mUnk08;
+    u32 v1 = a2->mUnk14;
+    u64 t0 = (u64)v0 | 0x3F80000000000000ull;
+    u64 t1 = (u64)v1 | 0x3F80000000000000ull;
     f32 v2 = self->mUnk235F0;
     f32 v3 = self->mUnk235F4;
     f64 t2 = __builtin_bit_cast(f64, t0);
@@ -46,13 +51,13 @@ void Fn_71001BA59C(Obj1BA59C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 
     f32 v9 = self->mUnk2360C;
     f32 t3 = -(v5 * v9);
     f32 t4 = -(v4 * v9);
-    f32 t5 = __builtin_elementwise_fma(-(v2), v7, t4);
+    f32 t5 = __builtin_elementwise_fma(-v2, v7, t4);
     f32 t6 = -(v8 * v9);
     v4f t7 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v4, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(v2, vdupq_n_f32(0), 0), 1);
-    f32 t8 = __builtin_elementwise_fma(-(v3), v7, t3);
-    f32 t9 = __builtin_elementwise_fma(-(v6), v7, t6);
+    f32 t8 = __builtin_elementwise_fma(-v3, v7, t3);
+    f32 t9 = __builtin_elementwise_fma(-v6, v7, t6);
     v4f t10 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v5, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(v3, vdupq_n_f32(0), 0), 1);
-    f64 v10 = At<f64>(a2, 0x0);
+    f64 v10 = a2->mUnk00;
     f64 v11 = At<f64>(a2, 0xC);
     v4f t11 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v8, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(v6, vdupq_n_f32(0), 0), 1);
     f32 v12 = self->mUnk23610;
@@ -64,13 +69,13 @@ void Fn_71001BA59C(Obj1BA59C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 
     v4f t16 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t13, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v11, vdupq_n_f64(0), 0))), 1));
     f32 v14 = self->mUnk23618;
     f32 v15 = self->mUnk2361C;
-    At<u32>(frame, 0x8) = (u32)(u32)(u64)a9;
-    f32 t17 = __builtin_elementwise_fma(-(v13), v15, t8);
-    f32 t18 = __builtin_elementwise_fma(-(v12), v15, t5);
-    At<u32>(frame, 0x0) = (u32)(u32)(u64)a8;
+    At<u32>(frame, 0x8) = (u32)(u64)a9;
+    f32 t17 = __builtin_elementwise_fma(-v13, v15, t8);
+    f32 t18 = __builtin_elementwise_fma(-v12, v15, t5);
+    At<u32>(frame, 0) = (u32)(u64)a8;
     v4f t19 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(v14, vdupq_n_f32(0), 0), 0), t11, 2);
     v4f t20 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t17, vdupq_n_f32(0), 0), 0), t14, 3);
-    f32 t21 = __builtin_elementwise_fma(-(v14), v15, t9);
+    f32 t21 = __builtin_elementwise_fma(-v14, v15, t9);
     v4f t22 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t18, vdupq_n_f32(0), 0), 0), t15, 3);
     v4f t23 = vmulq_f32(t20, t12);
     v4f t24 = vmulq_f32(t20, t16);
@@ -109,5 +114,5 @@ void Fn_71001BA59C(Obj1BA59C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 
     At<f64>(frame, 0x18) = vgetq_lane_f64(vreinterpretq_f64_f32(t55), 0);
     At<f32>(frame, 0x20) = vgetq_lane_f32(t53, 0);
     At<f32>(frame, 0x2C) = vgetq_lane_f32(t54, 0);
-    Fn_71001BA6EC(self, a1, (frame + 0x18), a3, a4, a5, a6, a7, (u64)At<u32>(frame, 0x0), (u64)At<u32>(frame, 0x8));
+    CollectBox(self, a1, frame + 0x18, a3, a4, a5, a6, a7, (u64)At<u32>(frame, 0), (u64)At<u32>(frame, 0x8));
 }

@@ -2,6 +2,7 @@
 // Every function here matches the original byte for byte.
 #include "shapes/ReserveArenaMoveDtor.h"
 
+void T_Alloc_710056F138(ArenaBufferHolder*, void**, size_t) __asm__("Fn_710056F138");
 void T_Alloc_71006061F4(ArenaBufferHolder*, void**, size_t) __asm__("Fn_71006061F4");
 void T_Alloc_7100840290(ArenaBufferHolder*, void**, size_t) __asm__("Fn_7100840290");
 void T_Alloc_7100857370(ArenaBufferHolder*, void**, size_t) __asm__("Fn_7100857370");
@@ -13,6 +14,7 @@ void T_Alloc_7100A84314(ArenaBufferHolder*, void**, size_t) __asm__("Fn_7100A843
 void T_Alloc_7100B1F104(ArenaBufferHolder*, void**, size_t) __asm__("Fn_7100B1F104");
 void T_Alloc_7100B28114(ArenaBufferHolder*, void**, size_t) __asm__("Fn_7100B28114");
 void T_Alloc_7100B299F8(ArenaBufferHolder*, void**, size_t) __asm__("Fn_7100B299F8");
+void T_Dtor_710056EC74(void*) __asm__("Fn_710056EC74");
 void T_Dtor_7100605F80(void*) __asm__("_ZN2b510Dtor605F80D2Ev");
 void T_Dtor_7100831C94(void*) __asm__("Fn_7100831C94");
 void T_Dtor_7100831D9C(void*) __asm__("Fn_7100831D9C");
@@ -24,6 +26,7 @@ void T_Dtor_71009C6218(void*) __asm__("Fn_71009C6218");
 void T_Dtor_71009E2568(void*) __asm__("Fn_71009E2568");
 void T_Dtor_7100AAC8EC(void*) __asm__("Fn_7100AAC8EC");
 void T_Dtor_7100AB09D8(void*) __asm__("Fn_7100AB09D8");
+void T_Move_710056F8E4(void*, void*) __asm__("Fn_710056F8E4");
 void T_Move_7100606288(void*, void*) __asm__("Fn_7100606288");
 void T_Move_7100645234(void*, void*) __asm__("Fn_7100645234");
 void T_Move_7100840324(void*, void*) __asm__("Fn_7100840324");
@@ -35,6 +38,10 @@ void T_Move_7100A82400(void*, void*) __asm__("Fn_7100A82400");
 void T_Move_7100A84470(void*, void*) __asm__("Fn_7100A84470");
 void T_Move_7100B281A8(void*, void*) __asm__("Fn_7100B281A8");
 void T_Move_71012E2790(void*, void*) __asm__("Fn_71012E2790");
+
+void F_710056F060(void* v, u64 capacity) __asm__("ReserveArenaMoveDtor_710056F060");
+// 0x710056F060
+[[gnu::noinline]] void F_710056F060(void* v, u64 capacity) { ReserveArenaMoveDtor<T_Alloc_710056F138, T_Move_710056F8E4, T_Dtor_710056EC74, 0x1f0>(v, capacity); }  // hot
 
 void F_710060611C(void* v, u64 capacity) __asm__("Fn_710060611C");
 // 0x710060611C

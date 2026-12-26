@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern ENGINE_API u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern ENGINE_API u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
 extern ENGINE_API u8 G_71013CB29C[] __asm__("g_71013CB29C");
-extern u8 G_7101812E60[] __asm__("g_7101812E60");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 Vtable_7101812E60[] __asm__("g_7101812E60");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 void Fn_7100655858(void*) __asm__("Fn_7100655858");
 
 struct ObjAF17D8 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -52,18 +48,18 @@ void Fn_7100AF17D8(ObjAF17D8* self) __asm__("Fn_7100AF17D8");
 
 // 0x7100AF17D8
 void Fn_7100AF17D8(ObjAF17D8* self) {
-    self->mUnk00 = G_7101812E60;
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk20 = 0x0;
-    Fn_7100226710((u8*)self + 0x28);
-    Fn_7100226710((u8*)self + 0x58);
-    Fn_7100226710((u8*)self + 0x88);
-    Fn_7100226710((u8*)self + 0xB8);
+    self->mVtable = Vtable_7101812E60;
+    self->mUnk08 = 0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0;
+    ResetValueRange((u8*)self + 0x28);
+    ResetValueRange((u8*)self + 0x58);
+    ResetValueRange((u8*)self + 0x88);
+    ResetValueRange((u8*)self + 0xB8);
     Fn_7100655858((u8*)self + 0xE8);
-    self->mUnk4F8 = 0x0;
-    u64 v0 = At<u64>(G_71013CB294, 0);
+    self->mUnk4F8 = 0;
+    u64 v0 = At<u64>(kNoRef, 0);
     u64 v1 = At<u64>(G_71013CB29C, 0);
     At<u64>(self, 0x46C) = v0;
     At<u64>(self, 0x474) = v1;
@@ -75,10 +71,10 @@ void Fn_7100AF17D8(ObjAF17D8* self) {
     self->mUnk4B0 = v1;
     At<u64>(self, 0x494) = v0;
     At<u64>(self, 0x49C) = v1;
-    u32 v2 = At<u32>(G_71013CB294, 0x10);
-    u64 v3 = At<u64>(G_71013CB294, 0);
+    u32 v2 = At<u32>(kNoRef, 0x10);
+    u64 v3 = At<u64>(kNoRef, 0);
     u64 v4 = At<u64>(G_71013CB29C, 0);
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
+    u32 v5 = At<u32>(kNoRef, 0x10);
     self->mUnk468 = v2;
     self->mUnk47C = v2;
     self->mUnk490 = v2;
@@ -89,15 +85,15 @@ void Fn_7100AF17D8(ObjAF17D8* self) {
     self->mUnk4F4 = v5;
     self->mUnk4D0 = v3;
     self->mUnk4D8 = v4;
-    self->mUnk500 = 0x41400000;
+    self->mUnk500 = FloatBits(12.0f);
     At<u64>(self, 0x4BC) = v3;
     At<u64>(self, 0x4C4) = v4;
     At<u64>(self, 0x4E4) = v3;
     At<u64>(self, 0x4EC) = v4;
-    Fn_7100226710((u8*)self + 0x508);
-    Fn_7100226710((u8*)self + 0x538);
-    self->mUnk570 = 0x0;
-    self->mUnk568 = 0x0;
-    self->mUnk578 = 0x43480000;
-    self->mUnk57C = 0x0;
+    ResetValueRange((u8*)self + 0x508);
+    ResetValueRange((u8*)self + 0x538);
+    self->mUnk570 = 0;
+    self->mUnk568 = 0;
+    self->mUnk578 = FloatBits(200.0f);
+    self->mUnk57C = 0;
 }

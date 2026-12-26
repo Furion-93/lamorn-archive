@@ -1,22 +1,19 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BEE0C[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-u64 Fn_710017316C(void*) __asm__("Fn_710017316C");
+extern u8 kNearlyEqualEps[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+u64 EnsureRecords(void*) __asm__("Fn_710017316C");
 u64 Fn_71002451F8(void*, void*, u64) __asm__("Fn_71002451F8");
 
 struct Obj245050 {
     u32 mUnk00;  // 0x00
-    u8 mPad4[0x80];
+    u8 mPad04[0x80];
     f32 mUnk84;  // 0x84
     u8 mPad88[0xC];
     f32 mUnk94;  // 0x94
@@ -24,22 +21,26 @@ struct Obj245050 {
     f32 mUnkA4;  // 0xA4
 };
 
-u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) __asm__("Fn_7100245050");
+struct Arg1_245050 {
+    u8 mPad00[0x6F02B8];
+    u64 mUnk6F02B8;  // 0x6F02B8
+};
+
+u64 Fn_7100245050(Obj245050* self, Arg1_245050* a1, u64 a2) __asm__("Fn_7100245050");
 
 // 0x7100245050
-u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
+u64 Fn_7100245050(Obj245050* self, Arg1_245050* a1, u64 a2) {
     alignas(16) u8 frame[0x30];
     u64 r0 = Fn_71002451F8(self, a1, a2);
-    u64 v0 = At<u64>(a1, 0x6F02B8);
+    u64 v0 = a1->mUnk6F02B8;
     u64 m6;
     u64 m7;
     u64 m4;
     if (v0 == 0) {
         At<void*>(frame, 0x18) = (u8*)a1 + 0x6F02B8;  // cold
-        u64 r1 = Fn_710017316C(a1);  // cold
+        u64 r1 = EnsureRecords(a1);  // cold
         u64 v1 = At<u64>(frame, 0x18);  // cold
-        u64 v2 = At<u64>((void*)v1, 0x0);  // cold
-        m6 = v2;  // cold
+        m6 = At<u64>((void*)v1, 0);  // cold
         m7 = v1;  // cold
         m4 = r1;  // cold
     } else {
@@ -49,20 +50,20 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
     }
     u32 v3 = self->mUnk00;
     u64 m10;
-    if ((u32)(v3 + 0x1u) == 0) {
-        m10 = 0x0;  // cold
+    if ((u32)(v3 + 1) == 0) {
+        m10 = 0;  // cold
     } else {
         u64 t0 = (u64)((u64)v3 & 0x7FFull);
-        u64 t1 = (u64)(m6 + (t0 << 3));
-        u64 v4 = At<u64>((void*)t1, 0x10);
+        u8* t1 = (u8*)((u64)(m6 + (t0 << 3)));
+        u64 v4 = At<u64>(t1, 0x10);
         u64 m9;
         if (v4 == 0) {
-            m9 = 0x0;  // cold
+            m9 = 0;  // cold
         } else {
-            u32 v5 = At<u32>((void*)v4, 0x0);
+            u32 v5 = At<u32>((void*)v4, 0);
             u64 m8;
             if (v5 != v3) {
-                m8 = 0x0;  // cold
+                m8 = 0;  // cold
             } else {
                 m8 = v4;
             }
@@ -72,16 +73,15 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
     }
     u32 v6 = At<u32>((void*)m10, 0x10);
     u64 m65;
-    if (v6 != 0x1u) {
+    if (v6 != 1) {
         m65 = m4;
     } else {
         u64 m17;
         u64 m19;
         u64 m15;
         if (m6 == 0) {
-            u64 r2 = Fn_710017316C(a1);  // cold
-            u64 v7 = At<u64>((void*)m7, 0x0);  // cold
-            m17 = v7;  // cold
+            u64 r2 = EnsureRecords(a1);  // cold
+            m17 = At<u64>((void*)m7, 0);  // cold
             m19 = m10;  // cold
             m15 = r2;  // cold
         } else {
@@ -90,9 +90,7 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
             m15 = m4;
         }
         f32 v8 = At<f32>((void*)m17, 0x4);
-        f32 t2 = __builtin_fabsf(v8);
-        f32 v9 = At<f32>(G_71013BEEAC, 0);
-        if (!(t2 < v9)) {
+        if (!(__builtin_fabsf(v8) < At<f32>(kEpsilon, 0))) {
             f64 v10 = At<f64>((void*)m19, 0x28);
             f64 v11 = At<f64>((void*)m19, 0x30);
             f64 v12 = At<f64>((void*)m19, 0x120);
@@ -109,7 +107,7 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
             f32 t7 = (f32)t4;
             f32 t8 = (f32)t5;
             f32 t9 = __builtin_fabsf(v16 - t6);
-            f32 v19 = At<f32>(G_71013BEE0C, 0);
+            f32 v19 = At<f32>(kNearlyEqualEps, 0);
             if (!(t9 < v19)) {
                 f32 t10 = v16 - t6;
                 f32 t11 = v17 - t7;
@@ -129,11 +127,9 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
                 f32 t24 = __builtin_fabsf(t21);
                 if (!(((t22 < 1.1920928955078125e-07f) ? t23 < 1.1920928955078125e-07f : 0) ? t24 < 1.1920928955078125e-07f : 0)) {
                     f32 v21 = At<f32>((void*)m19, 0xB4);
-                    f32 v22 = At<f32>((void*)m19, 0xB8);
-                    f32 t25 = t20 + v22;
+                    f32 t25 = t20 + At<f32>((void*)m19, 0xB8);
                     f32 v23 = At<f32>((void*)m19, 0xBC);
-                    u64 v24 = At<u64>((void*)m19, 0x18);
-                    u64 t26 = (u64)(v24 | 0x400ull);
+                    u64 t26 = At<u64>((void*)m19, 0x18) | 0x400ull;
                     f32 t27 = t19 + v21;
                     f32 t28 = t21 + v23;
                     At<u64>((void*)m19, 0x18) = t26;
@@ -142,8 +138,7 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
                     At<f32>((void*)m19, 0xBC) = t28;
                 }
             } else {
-                f32 t29 = __builtin_fabsf(v17 - t7);
-                if (!(t29 < v19)) {
+                if (!(__builtin_fabsf(v17 - t7) < v19)) {
                     f32 t30 = v16 - t6;
                     f32 t31 = v17 - t7;
                     f32 t32 = v18 - t8;
@@ -162,11 +157,9 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
                     f32 t44 = __builtin_fabsf(t41);
                     if (!(((t42 < 1.1920928955078125e-07f) ? t43 < 1.1920928955078125e-07f : 0) ? t44 < 1.1920928955078125e-07f : 0)) {
                         f32 v26 = At<f32>((void*)m19, 0xB4);
-                        f32 v27 = At<f32>((void*)m19, 0xB8);
-                        f32 t45 = t40 + v27;
+                        f32 t45 = t40 + At<f32>((void*)m19, 0xB8);
                         f32 v28 = At<f32>((void*)m19, 0xBC);
-                        u64 v29 = At<u64>((void*)m19, 0x18);
-                        u64 t46 = (u64)(v29 | 0x400ull);
+                        u64 t46 = At<u64>((void*)m19, 0x18) | 0x400ull;
                         f32 t47 = t39 + v26;
                         f32 t48 = t41 + v28;
                         At<u64>((void*)m19, 0x18) = t46;
@@ -175,8 +168,7 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
                         At<f32>((void*)m19, 0xBC) = t48;
                     }
                 } else {
-                    f32 t49 = __builtin_fabsf(v18 - t8);
-                    if (!(t49 < v19)) {
+                    if (!(__builtin_fabsf(v18 - t8) < v19)) {
                         f32 t50 = v16 - t6;
                         f32 t51 = v17 - t7;
                         f32 t52 = v18 - t8;
@@ -195,11 +187,9 @@ u64 Fn_7100245050(Obj245050* self, u8* a1, u64 a2) {
                         f32 t64 = __builtin_fabsf(t61);
                         if (!(((t62 < 1.1920928955078125e-07f) ? t63 < 1.1920928955078125e-07f : 0) ? t64 < 1.1920928955078125e-07f : 0)) {
                             f32 v31 = At<f32>((void*)m19, 0xB4);
-                            f32 v32 = At<f32>((void*)m19, 0xB8);
-                            f32 t65 = t60 + v32;
+                            f32 t65 = t60 + At<f32>((void*)m19, 0xB8);
                             f32 v33 = At<f32>((void*)m19, 0xBC);
-                            u64 v34 = At<u64>((void*)m19, 0x18);
-                            u64 t66 = (u64)(v34 | 0x400ull);
+                            u64 t66 = At<u64>((void*)m19, 0x18) | 0x400ull;
                             f32 t67 = t59 + v31;
                             f32 t68 = t61 + v33;
                             At<u64>((void*)m19, 0x18) = t66;

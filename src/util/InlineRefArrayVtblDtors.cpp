@@ -16,6 +16,8 @@ extern u8 G_71017FC878[] __asm__("g_71017FC878");
 extern u8 G_71017FC8A8[] __asm__("g_71017FC8A8");
 extern u8 G_71018135D8[] __asm__("g_71018135D8");
 extern u8 G_7101813608[] __asm__("g_7101813608");
+extern u8 G_71017E7978[] __asm__("g_71017E7978");
+extern u8 G_71017E7948[] __asm__("g_71017E7948");
 
 void DeleteRefArrayVtbl1084010(u8* self);  // 0x7101084010
 
@@ -115,3 +117,16 @@ void DeleteRefArrayVtbl12A9FD8(u8* self) {  // hot
     InlineRefArrayVtblDtor<G_7101813608, 0x18>(self);
 }
 
+void DeleteRefArrayVtbl1092470(u8* self) __asm__("_Z11Init1092470P10Obj1092470mmmmmmmffffffff");  // 0x7101092470
+
+// 0x7101092470
+void DeleteRefArrayVtbl1092470(u8* self) {  // hot
+    InlineRefArrayVtblDtor<G_71017E7948, 0x30>(self);
+}
+
+void DeleteRefArrayVtbl10925BC(u8* self) __asm__("_Z11Init10925BCP10Obj10925BCmmmmmmmffffffff");  // 0x71010925BC
+
+// 0x71010925BC
+void DeleteRefArrayVtbl10925BC(u8* self) {  // hot
+    InlineRefArrayVtblDtor<G_71017E7978, 0x20>(self);
+}

@@ -115,10 +115,6 @@ extern u8 G_710177F7D8[] __asm__("g_710177F7D8");
 extern u8 G_710177F868[] __asm__("g_710177F868");
 void T_7100D6F9F0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100D6F9F0");
 
-// 0x7100D772D4 const
-u32 F_7100D772D4() __asm__("Fn_7100D772D4");
-u32 F_7100D772D4() { return 0x0; }
-
 // 0x7100D772DC vcall-n
 void F_7100D772DC(u64 a0) __asm__("Fn_7100D772DC");
 void F_7100D772DC(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
@@ -4447,4 +4443,8 @@ u64 F_7100D8426C() { return 0x0; }
 // 0x7100D842F4 const
 u32 F_7100D842F4() __asm__("Fn_7100D842F4");
 u32 F_7100D842F4() { return 0x0; }
+
+// 0x7100D842FC vcall-n
+void F_7100D842FC(u64 a0) __asm__("Fn_7100D842FC");
+void F_7100D842FC(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
 

@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
 typedef float32x4_t v4f;
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Floats3f Fn_ProjectOnPlane(void*, void*) __asm__("_Z14ProjectOnPlanePK6Plane4PK9PlaneVec3");
+Floats3f ProjectOnPlane(void*, void*) __asm__("_Z14ProjectOnPlanePK6Plane4PK9PlaneVec3");
 
 struct Obj1102240 {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     f32 mUnk08;  // 0x08
     f32 mUnk0C;  // 0x0C
     f32 mUnk10;  // 0x10
@@ -34,18 +30,24 @@ struct Obj1102240 {
     f32 mUnk44;  // 0x44
 };
 
-u32 Fn_7101102240(Obj1102240* self, u8* a1) __asm__("Fn_7101102240");
+struct Arg1_1102240 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+u32 Fn_7101102240(Obj1102240* self, Arg1_1102240* a1) __asm__("Fn_7101102240");
 
 // 0x7101102240
-u32 Fn_7101102240(Obj1102240* self, u8* a1) {
-    f32 v0 = At<f32>(a1, 0x0);
-    f32 v1 = At<f32>(a1, 0x4);
+u32 Fn_7101102240(Obj1102240* self, Arg1_1102240* a1) {
+    f32 v0 = a1->mUnk00;
+    f32 v1 = a1->mUnk04;
     f32 v2 = self->mUnk08;
     f32 v3 = self->mUnk0C;
     f32 t0 = v3 * v1;
     f32 v4 = self->mUnk10;
     f32 t1 = __builtin_elementwise_fma(v2, v0, t0);
-    f32 v5 = At<f32>(a1, 0x8);
+    f32 v5 = a1->mUnk08;
     f32 t2 = __builtin_elementwise_fma(v4, v5, t1);
     f32 v6 = self->mUnk14;
     u32 m8;
@@ -54,7 +56,7 @@ u32 Fn_7101102240(Obj1102240* self, u8* a1) {
     f32 m2;
     f32 m3;
     if (t2 >= v6) {
-        Floats3f r0 = Fn_ProjectOnPlane((u8*)self + 0x8, a1);
+        Floats3f r0 = ProjectOnPlane((u8*)self + 0x8, a1);
         f32 v7 = self->mUnk30;
         f32 v8 = self->mUnk34;
         f32 t3 = r0.f1 - v8;
@@ -92,14 +94,14 @@ u32 Fn_7101102240(Obj1102240* self, u8* a1) {
         f32 t25 = t24 * 0.5f;
         f32 t26 = v18 * 0.5f;
         u32 t27 = (u32)((!(t13 > t25)) ? 1 : 0);
-        u32 t28 = (u32)((t16 > t26) ? 0x0u : t27);
+        u32 t28 = (t16 > t26) ? 0 : t27;
         m8 = t28;
         m0 = t16;
         m1 = t26;
         m2 = v18;
         m3 = t13;
     } else {
-        m8 = 0x0;
+        m8 = 0;
         m0 = t2;
         m1 = v6;
         m2 = t0;

@@ -9,7 +9,6 @@ struct Record122A9C {
 
 void ReserveScratchRecords122A9C(ScratchVector<Record122A9C>* vec, u64 cap);  // 0x7100122A9C
 
-// m: add operand order and the order of two movs before the copy loop differ
 // 0x7100122A9C
 void ReserveScratchRecords122A9C(ScratchVector<Record122A9C>* vec, u64 cap) {  // hot 100000
     if (cap <= (u64)(s64)vec->mCapacity)
@@ -36,14 +35,14 @@ void ReserveScratchRecords122A9C(ScratchVector<Record122A9C>* vec, u64 cap) {  /
         } else {  // warm 10
             block = arena->mHead;
         }
-        u8* ptr = (u8*)((used + (uintptr_t)block + 7) & ~(uintptr_t)7);  // warm 10
+        u8* ptr = (u8*)((Opaque(used) + (uintptr_t)block + 7) & ~(uintptr_t)7);  // warm 10
         arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;  // warm 10
         data = (Record122A9C*)ptr;  // warm 10
     }
     if (vec->mCount != 0) {
         Record122A9C* src = vec->mData;
         u64 n = Opaque<u64>(sizeof(Record122A9C));
-        Record122A9C* dst = data;
+        Record122A9C* dst = Opaque(data);
         s64 left = vec->mCount * (s32)sizeof(Record122A9C);
 #pragma nounroll
         do {

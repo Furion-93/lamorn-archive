@@ -1,5 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -9,14 +10,9 @@ struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE960[] __asm__("g_71013BE960") __attribute__((aligned(8)));
-u64 Fn_NormalizedSafe(void*, void*) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
+extern u8 kMinLengthSq[] __asm__("g_71013BE960") __attribute__((aligned(8)));
+u64 NormalizedSafe(void*, void*) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
 
 struct Obj947410 {
     f32 mUnk00;  // 0x00
@@ -24,23 +20,29 @@ struct Obj947410 {
     f32 mUnk08;  // 0x08
 };
 
-Floats3f Fn_7100947410(Obj947410* self, u8* a1) __asm__("Fn_7100947410");
+struct Arg1_947410 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+Floats3f Fn_7100947410(Obj947410* self, Arg1_947410* a1) __asm__("Fn_7100947410");
 
 // 0x7100947410
-Floats3f Fn_7100947410(Obj947410* self, u8* a1) {
+Floats3f Fn_7100947410(Obj947410* self, Arg1_947410* a1) {
     alignas(4) u8 loc14[0xC];
     alignas(8) u8 loc8[0xC];
-    f32 v0 = At<f32>(a1, 0x0);
-    f32 v1 = At<f32>(a1, 0x4);
+    f32 v0 = a1->mUnk00;
+    f32 v1 = a1->mUnk04;
     f32 v2 = self->mUnk00;
     f32 v3 = self->mUnk04;
     f32 t0 = v1 - v3;
-    f32 v4 = At<f32>(a1, 0x8);
+    f32 v4 = a1->mUnk08;
     f32 t1 = v0 - v2;
     f32 v5 = self->mUnk08;
     u32 t2 = __builtin_bit_cast(u32, t1);
     f32 t3 = v4 - v5;
-    At<f32>(loc8, 0x0) = t1;
+    At<f32>(loc8, 0) = t1;
     At<f32>(loc8, 0x4) = t0;
     At<f32>(loc8, 0x8) = t3;
     f32 m18;
@@ -52,15 +54,15 @@ Floats3f Fn_7100947410(Obj947410* self, u8* a1) {
     }
     {
         u32 t4 = __builtin_bit_cast(u32, t0);
-        u32 t5 = (u32)(0x7F800000u & ~ t4);
+        u32 t5 = 0x7F800000u & ~ t4;
         u32 t6 = __builtin_bit_cast(u32, t3);
-        u32 t7 = (u32)(t6 & 0x7F800000u);
-        if ((t5 != 0x0u) ? t7 == 0x7F800000u : 1) {
+        u32 t7 = t6 & 0x7F800000u;
+        if (t5 == 0 || t7 == 0x7F800000u) {
             goto tail0;  // cold
         }
         f32 t8 = t0 * t0;
         f32 t9 = __builtin_elementwise_fma(t1, t1, t8);
-        f32 v6 = At<f32>(G_71013BE960, 0);
+        f32 v6 = At<f32>(kMinLengthSq, 0);
         f32 t10 = __builtin_elementwise_fma(t3, t3, t9);
         f32 m0;
         f32 m1;
@@ -70,10 +72,10 @@ Floats3f Fn_7100947410(Obj947410* self, u8* a1) {
             m0 = 0.0f;
             m1 = 1.0f;
             m2 = 0.0f;
-            m5 = (u64)(u64)self;
+            m5 = (u64)self;
         } else {
-            u64 r0 = Fn_NormalizedSafe((loc14 + 0x0), (loc8 + 0x0));
-            f32 v7 = At<f32>(loc14, 0x0);
+            u64 r0 = NormalizedSafe(loc14, loc8);
+            f32 v7 = At<f32>(loc14, 0);
             f32 v8 = At<f32>(loc14, 0x4);
             f32 v9 = At<f32>(loc14, 0x8);
             m0 = v7;
@@ -92,9 +94,8 @@ Floats3f Fn_7100947410(Obj947410* self, u8* a1) {
         m18 = 0.0f;
         m19 = 1.0f;
         m20 = 0.0f;
-        m24 = (u64)(u64)self;
+        m24 = (u64)self;
     }
     tail1:;
     return {m18, m19, m20};
 }
-

@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -13,28 +15,18 @@ struct Floats4f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Floats4f Fn_7100019F00(void*) __asm__("Fn_7100019F00");
-void Fn_710014D814(void*) __asm__("Fn_710014D814");
+void DestroyWeakHandle(void*) __asm__("Fn_710014D814");
 Result Fn_71004B37E0(void*, u64) __asm__("Fn_71004B37E0");
 void Fn_7100B8496C(void*, void*) __asm__("Fn_7100B8496C");
-Floats4f Fn_AssetRef_C1ERKS_(void*, void*) __asm__("_ZN8AssetRefC1ERKS_");
-Floats4f Fn_AssetRef_Lock(void*) __asm__("_ZN8AssetRef4LockEv");
-Result Fn_FindAssetSource(void*) __asm__("_Z15FindAssetSourcei");
-Result Fn_LockWeak879DD0(void*) __asm__("_Z14LockWeak879DD0PK10WeakHandle");
-u64 Fn_SharedHandle_D1Ev(void*) __asm__("_ZN12SharedHandleD1Ev");
+Floats4f ConstructAssetRef(void*, void*) __asm__("_ZN8AssetRefC1ERKS_");
+Floats4f AssetRef_Lock(void*) __asm__("_ZN8AssetRef4LockEv");
+Result FindAssetSource(void*) __asm__("_Z15FindAssetSourcei");
+Result LockWeak879DD0(void*) __asm__("_Z14LockWeak879DD0PK10WeakHandle");
+u64 DestroySharedHandle(void*) __asm__("_ZN12SharedHandleD1Ev");
 
-struct ObjDB5E30 {
-    u8 mData[1];
-};
+struct ObjDB5E30;
 
 struct RetDB5E30 {
     u8 mUnk00;  // 0x00
@@ -53,48 +45,43 @@ RetDB5E30 InitDB5E30(ObjDB5E30* self, u8* a1, u64 a2) {
     alignas(8) u8 loc38[0x10];
     alignas(8) u8 loc8[0x30];
     RetDB5E30 ret;
-    u64 v0 = At<u64>(a1, 0x0);
+    u64 v0 = At<u64>(a1, 0);
     u64 m17;
-    if (!(v0 == 0)) {
+    if (v0 != 0) {
         goto tail0;
     }
     {
-        u64 v1 = At<u64>(a1, 0x8);
-        if (v1 != 0) {
+        if (At<u64>(a1, 0x8) != 0) {
             goto tail0;
         }
-        ret.mUnk20 = 0x0;
-        m17 = (u64)(u64)self;
+        ret.mUnk20 = 0;
+        m17 = (u64)self;
         goto tail1;
     }
     tail0:;
     {
-        new ((loc8 + 0x0)) Result(Fn_FindAssetSource(self));
-        new ((loc60 + 0x0)) Result(Fn_LockWeak879DD0((loc8 + 0x0)));
-        Fn_710014D814((loc8 + 0x0));
+        new (loc8) Result(FindAssetSource(self));
+        new (loc60) Result(LockWeak879DD0(loc8));
+        DestroyWeakHandle(loc8);
         u64 v2 = At<u64>(loc60, 0x8);
         if (v2 == 0) {
-            ret.mUnk20 = 0x0;  // cold
+            ret.mUnk20 = 0;  // cold
         } else {
-            new ((loc8 + 0x0)) Result(Fn_71004B37E0(a1, a2));
-            u64 v3 = At<u64>((void*)v2, 0x0);
-            u64 v4 = At<u64>((void*)v3, 0x20);
-            new ((loc38 + 0x0)) Result(((Result (*)(u64, void*))v4)(v2, (loc8 + 0x0)));
-            Floats4f r5 = Fn_AssetRef_C1ERKS_((loc48 + 0x0), (loc38 + 0x0));
-            At<u64>(loc48, 0x10) = 0x0;
-            Fn_7100019F00((loc38 + 0x0));
-            Floats4f r7 = Fn_AssetRef_Lock((loc48 + 0x0));
-            Fn_7100B8496C((loc8 + 0x0), (loc48 + 0x0));
-            ret.mUnk20 = 0x1;
-            u32 v5 = (u32)At<u8>(loc8, 0x0);
-            ret.mUnk00 = (u8)v5;
-            Floats4f r9 = Fn_AssetRef_C1ERKS_((u8*)&ret + 0x8, (loc8 + 0x8));
-            u64 v6 = At<u64>(loc8, 0x18);
-            ret.mUnk18 = v6;
-            Floats4f r10 = Fn_7100019F00((loc8 + 0x8));
-            Fn_7100019F00((loc48 + 0x0));
+            new (loc8) Result(Fn_71004B37E0(a1, a2));
+            new (loc38) Result(((Result (*)(u64, void*))VtableEntry(v2, 0x20))(v2, loc8));
+            Floats4f r5 = ConstructAssetRef(loc48, loc38);
+            At<u64>(loc48, 0x10) = 0;
+            Fn_7100019F00(loc38);
+            Floats4f r7 = AssetRef_Lock(loc48);
+            Fn_7100B8496C(loc8, loc48);
+            ret.mUnk20 = 1;
+            ret.mUnk00 = (u8)At<u8>(loc8, 0);
+            Floats4f r9 = ConstructAssetRef((u8*)&ret + 0x8, loc8 + 0x8);
+            ret.mUnk18 = At<u64>(loc8, 0x18);
+            Floats4f r10 = Fn_7100019F00(loc8 + 0x8);
+            Fn_7100019F00(loc48);
         }
-        u64 r12 = Fn_SharedHandle_D1Ev((loc60 + 0x0));
+        u64 r12 = DestroySharedHandle(loc60);
         m17 = r12;
     }
     tail1:;

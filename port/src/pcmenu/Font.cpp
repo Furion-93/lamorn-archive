@@ -124,7 +124,7 @@ Bytes Unpack(const Bytes& stored, size_t size, const uint8_t* tables) {
     return out;
 }
 
-Bytes Repack(const Bytes& data, const uint8_t* tables) {
+Bytes Repack(const Bytes& data, const uint8_t* tables, uint32_t* margin) {
     Require(tables != nullptr && data.size() % 4 == 0, "no code tables");
     struct Code {
         uint32_t bits = 0;
@@ -145,6 +145,7 @@ Bytes Repack(const Bytes& data, const uint8_t* tables) {
     Bytes out = Pack((uint32_t)14);
     uint64_t held = 0;
     int count = 0;
+    int64_t lead = 0;  // written so far less read so far
     auto put = [&](uint32_t bits, int n) {
         held = held << n | bits, count += n;
         for (; count >= 8; count -= 8) out += (char)(held >> (count - 8));
@@ -174,8 +175,10 @@ Bytes Repack(const Bytes& data, const uint8_t* tables) {
         }
         for (const size_t end = i + best; i < end; i++)
             if (i + 1 < units) last[slot(i)] = (int)i;
+        lead = std::max(lead, (int64_t)(4 * i) - (int64_t)out.size());
     }
     if (count) put(0, 8 - count);
+    if (margin) *margin = (uint32_t)std::max<int64_t>(0, lead - (int64_t)data.size() + (int64_t)out.size()) + 16;
     return out;
 }
 

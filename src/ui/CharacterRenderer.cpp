@@ -692,7 +692,6 @@ void CharacterRenderer::SetMaterial(const TSharedPtr<PlacementMaterial>* materia
 
 // --- what the ImageWidget asks for
 
-// M: one block order; equiv EQUAL (100 %)
 // 0x710081AF94
 void CharacterRenderer::SetMovesEntity(bool moves) {
     struct Asset {
@@ -704,7 +703,7 @@ void CharacterRenderer::SetMovesEntity(bool moves) {
         can = *((const Asset*)mCharacter->mAsset)->mUnk08 < 0;
     else
         can = false;  // cold
-    mMovesEntity = can;
+    Opaque(this)->mMovesEntity = can;
 }
 
 // 0x710081ACD0

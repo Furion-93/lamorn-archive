@@ -1,26 +1,18 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 G_71013C461C[] __asm__("g_71013C461C");
-extern u8 G_7101783AF0[] __asm__("g_7101783AF0");
+extern u8 Vtable_7101783AF0[] __asm__("g_7101783AF0");
 void Fn_7100108064(void*) __asm__("Fn_7100108064");
 void Fn_7100108074(u64, u64, void*, void*) __asm__("Fn_7100108074");
 void Fn_7100108C58(void*, u64) __asm__("Fn_7100108C58");
 void Fn_71004E1384(u64) __asm__("Fn_71004E1384");
-u64 Fn_AllocTagged(u64, s32, s32, u64, void*, u64) __asm__("_Z11AllocTaggedmiimPKcPKv");
+u64 AllocTagged(u64, s32, s32, u64, void*, u64) __asm__("_Z11AllocTaggedmiimPKcPKv");
 
 struct Obj107FA4 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -41,24 +33,23 @@ void Fn_7100107FA4(Obj107FA4* self) __asm__("Fn_7100107FA4");
 
 // 0x7100107FA4
 void Fn_7100107FA4(Obj107FA4* self) {
-    alignas(4) u8 loc1C[0x4];
+    alignas(4) u8 loc1C[4];
     Fn_7100108064(self);
-    self->mUnk00 = G_7101783AF0;
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
+    self->mVtable = Vtable_7101783AF0;
+    self->mUnk08 = 0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
     Fn_7100108C58((u8*)self + 0x20, 0x50);
-    u64 r2 = Fn_AllocTagged(0x468, 0x0, 0x1, 0x8, G_71013B3A56, 0x0);
+    u64 r2 = AllocTagged(0x468, 0, 1, 8, kAllocTag, 0);
     Fn_71004E1384(r2);
     self->mUnk38 = r2;
-    Pair2 p4 = ((Pair2 (*)(u64, u32, u64, u64, void*, u64))Fn_AllocTagged)(0x40, 0x0, 0x1, 0x8, G_71013B3A56, 0x0);
+    Pair2 p4 = ((Pair2 (*)(u64, u32, u64, u64, void*, u64))AllocTagged)(0x40, 0, 1, 8, kAllocTag, 0);
     u64 r4 = p4.x;
-    u64 y4 = p4.y;
-    At<u32>(loc1C, 0x0) = 0x28;
-    Fn_7100108074(r4, y4, (loc1C + 0x0), G_71013C461C);
+    At<u32>(loc1C, 0) = 0x28;
+    Fn_7100108074(r4, p4.y, loc1C, G_71013C461C);
     self->mUnk40 = r4;
-    self->mUnk49 = 0x0;
-    self->mUnk5C = 0x0;
-    self->mUnk60 = 0x0;
-    self->mUnkB0 = 0x0;
+    self->mUnk49 = 0;
+    self->mUnk5C = 0;
+    self->mUnk60 = 0;
+    self->mUnkB0 = 0;
 }

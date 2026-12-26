@@ -1,70 +1,52 @@
-// 0x71007D1A0C: translated from Ghidra's pseudo-C (layout and names unknown).
+// Moves an object to a place: the points of its three groups all start there. Names are guesses.
 #include "types.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct Vec3_7D1A0C {
+    f32 x, y, z;
+};
 
+struct Point7D1A0C {
+    u8 _00[0x18];
+    Vec3_7D1A0C mUnk18;  // 0x18
+    Vec3_7D1A0C mUnk24;  // 0x24
+    Vec3_7D1A0C mUnk30;  // 0x30
+    u8 _3C[8];
+};
+SIZE_ASSERT(Point7D1A0C, 0x44);
 
-extern "C" void G2C_71007D1A0C(long param_1,undefined8 *param_2) __asm__("Fn_71007D1A0C");
+struct PointGroup7D1A0C {
+    [[gnu::always_inline]] void Reset(const Vec3_7D1A0C* position) {
+        for (Point7D1A0C* point = mPoints; point != mPoints + mCount; ++point) {
+            point->mUnk24 = *position;
+            point->mUnk30 = *position;
+            point->mUnk18 = *position;
+        }
+        mUnk34 = 0;
+    }
+
+    s32 mCount;            // 0x00
+    Point7D1A0C* mPoints;  // 0x08
+    u8 _10[0x34 - 0x10];
+    u32 mUnk34;            // 0x34
+    u8 _38[0x10];
+};
+SIZE_ASSERT(PointGroup7D1A0C, 0x48);
+OFFSET_ASSERT(PointGroup7D1A0C, mUnk34, 0x34);
+
+struct Obj7D1A0C {
+    u8 _000[0x58];
+    PointGroup7D1A0C mGroups[3];  // 0x058
+    u8 _130[0x150 - 0x130];
+    Vec3_7D1A0C mPosition;        // 0x150
+};
+OFFSET_ASSERT(Obj7D1A0C, mPosition, 0x150);
+
+void ResetPoints(Obj7D1A0C* self, const Vec3_7D1A0C* position) __asm__("Fn_71007D1A0C");
 
 // 0x71007D1A0C
-extern "C" void G2C_71007D1A0C(long param_1,undefined8 *param_2)
-{
-  undefined4 uVar1;
-  long lVar2;
-  undefined8 uVar3;
-  
-  uVar1 = *(undefined4 *)(param_2 + 1);
-  *(undefined8 *)(param_1 + 0x150) = *param_2;
-  *(undefined4 *)(param_1 + 0x158) = uVar1;
-  if (*(int *)(param_1 + 0x58) != 0) {
-    lVar2 = *(long *)(param_1 + 0x60);
-    do {
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x2c) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x24) = uVar3;
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x38) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x30) = uVar3;
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x20) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x18) = uVar3;
-      lVar2 = lVar2 + 0x44;
-    } while (lVar2 != *(long *)(param_1 + 0x60) + (long)*(int *)(param_1 + 0x58) * 0x44);
-  }
-  *(undefined4 *)(param_1 + 0x8c) = 0;
-  if (*(int *)(param_1 + 0xa0) != 0) {
-    lVar2 = *(long *)(param_1 + 0xa8);
-    do {
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x2c) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x24) = uVar3;
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x38) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x30) = uVar3;
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x20) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x18) = uVar3;
-      lVar2 = lVar2 + 0x44;
-    } while (lVar2 != *(long *)(param_1 + 0xa8) + (long)*(int *)(param_1 + 0xa0) * 0x44);
-  }
-  *(undefined4 *)(param_1 + 0xd4) = 0;
-  if (*(int *)(param_1 + 0xe8) != 0) {
-    lVar2 = *(long *)(param_1 + 0xf0);
-    do {
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x2c) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x24) = uVar3;
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x38) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x30) = uVar3;
-      uVar3 = *param_2;
-      *(undefined4 *)(lVar2 + 0x20) = *(undefined4 *)(param_2 + 1);
-      *(undefined8 *)(lVar2 + 0x18) = uVar3;
-      lVar2 = lVar2 + 0x44;
-    } while (lVar2 != *(long *)(param_1 + 0xf0) + (long)*(int *)(param_1 + 0xe8) * 0x44);
-  }
-  *(undefined4 *)(param_1 + 0x11c) = 0;
-  return;
+void ResetPoints(Obj7D1A0C* self, const Vec3_7D1A0C* position) {
+    self->mPosition = *position;
+    self->mGroups[0].Reset(position);
+    self->mGroups[1].Reset(position);
+    self->mGroups[2].Reset(position);
 }

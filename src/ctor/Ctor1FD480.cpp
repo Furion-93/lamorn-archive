@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 struct Floats3f {
@@ -8,7 +8,7 @@ struct Floats3f {
 Floats3f Fn_71001FD730(void*, void*, void*) __asm__("Fn_71001FD730");
 
 struct Obj1FD480 {
-    u8 mPad0[0x4];
+    u8 mPad00[0x4];
     f32 mUnk04;  // 0x04
     f32 mUnk08;  // 0x08
     f32 mUnk0C;  // 0x0C
@@ -60,7 +60,7 @@ void Init1FD480(Obj1FD480* self);
 void Init1FD480(Obj1FD480* self) {
     u32 v0 = self->mUnk64;
     if (v0 == 0) {
-        self->mUnk64 = 0x8;  // cold
+        self->mUnk64 = 8;  // cold
     }
     f32 v1 = self->mUnk14;
     f32 v2 = self->mUnk38;

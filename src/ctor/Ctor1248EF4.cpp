@@ -1,13 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_710180F338[] __asm__("g_710180F338");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 Vtable_710180F338[] __asm__("g_710180F338");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj1248EF4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
@@ -37,29 +37,29 @@ void Fn_7101248EF4(Obj1248EF4* self, u64 a1) __asm__("Fn_7101248EF4");
 
 // 0x7101248EF4
 void Fn_7101248EF4(Obj1248EF4* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk510 = 0x0;
-    self->mUnk00 = G_710180F338;
-    self->mUnk58 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk60 = 0x0;
-    self->mUnk518 = 0x0;
-    self->mUnk520 = 0x0;
-    self->mUnk528 = 0x0;
-    self->mUnk530 = 0x0;
-    self->mUnk538 = 0x0;
-    self->mUnk540 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mUnk510 = 0;
+    self->mVtable = Vtable_710180F338;
+    self->mUnk58 = 0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk60 = 0;
+    self->mUnk518 = 0;
+    self->mUnk520 = 0;
+    self->mUnk528 = 0;
+    self->mUnk530 = 0;
+    self->mUnk538 = 0;
+    self->mUnk540 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
     u8* early1 = (u8*)self + 0x54C;
-    Fn_memset((u8*)self + 0x548, 0x0, 0xA8);
+    RawMemset((u8*)self + 0x548, 0, 0xA8);
     self->mUnk5F0 = early1;
     self->mUnk5F8 = early1;
     u8* early3 = (u8*)self + 0x614;
-    Fn_memset((u8*)self + 0x600, 0x0, 0xC0);
+    RawMemset((u8*)self + 0x600, 0, 0xC0);
     self->mUnk6B8 = early3;
     self->mUnk6C0 = early3;
-    self->mUnk6C8 = 0x0;
-    self->mUnk6D0 = 0x0;
+    self->mUnk6C8 = 0;
+    self->mUnk6D0 = 0;
 }

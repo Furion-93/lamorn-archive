@@ -137,13 +137,21 @@ Bytes AddTexts(const Bytes& file, const std::function<void(Lang, const PutText&)
 
 Bytes AddVariants(const Bytes& file, const std::vector<Variant>& variants) {
     return Changed(file, [&](Lang lang, Table& t) {
-        for (const Variant& v : variants) {
-            const int from = t.Find(v.of);
+        const GameText of = [&t](const char* key) {
+            const int from = t.Find(key);
             Require(from >= 0, "a text to go by");
             const Bytes& bytes = t.texts[from];
             Require(bytes.size() >= 2 && bytes.size() % 2 == 0, "length of a text");
             std::u16string text(bytes.size() / 2 - 1, u'\0');  // without the end sign
             std::memcpy(text.data(), bytes.data(), 2 * text.size());
+            return text;
+        };
+        for (const Variant& v : variants) {
+            if (v.whole) {
+                t.Add(v.key, v.whole(lang, of), v.of.c_str());
+                continue;
+            }
+            std::u16string text = of(v.of.c_str());
             if (!v.number.empty()) {
                 const size_t at = text.find(v.number);
                 Require(at != text.npos && text.find(v.number, at + 1) == text.npos, "the number in a text");

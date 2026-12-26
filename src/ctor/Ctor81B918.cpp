@@ -1,55 +1,62 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 u64 Fn_710081BA18(void*, u64) __asm__("Fn_710081BA18");
 
-struct Obj81B918 {
-    u8 mData[1];
+struct Obj81B918;
+
+struct Arg2_81B918 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
 };
 
-Floats3f Fn_710081B918(Obj81B918* self, u64 a1, u8* a2, u8* a3, f32 f0) __asm__("Fn_710081B918");
+struct Arg3_81B918 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+Floats3f Fn_710081B918(Obj81B918* self, u64 a1, Arg2_81B918* a2, Arg3_81B918* a3, f32 f0) __asm__("Fn_710081B918");
 
 // 0x710081B918
-Floats3f Fn_710081B918(Obj81B918* self, u64 a1, u8* a2, u8* a3, f32 f0) {
+Floats3f Fn_710081B918(Obj81B918* self, u64 a1, Arg2_81B918* a2, Arg3_81B918* a3, f32 f0) {
     u64 r0 = Fn_710081BA18(self, a1);
     f32 m6;
     f32 m7;
     f32 m8;
     if (r0 == 0) {
-        f32 v0 = At<f32>(a2, 0x0);  // cold
-        f32 v1 = At<f32>(a2, 0x4);  // cold
-        f32 v2 = At<f32>(a2, 0x8);  // cold
+        f32 v0 = a2->mUnk00;  // cold
+        f32 v1 = a2->mUnk04;  // cold
+        f32 v2 = a2->mUnk08;  // cold
         m6 = v0;  // cold
         m7 = v1;  // cold
         m8 = v2;  // cold
     } else {
-        u64 v3 = At<u64>((void*)r0, 0x38);
-        f32 v4 = At<f32>(a2, 0x0);
-        f32 v5 = At<f32>(a2, 0x4);
-        f32 v6 = At<f32>(a3, 0x8);
-        f32 v7 = At<f32>((void*)v3, 0x3C);
-        f32 v8 = At<f32>((void*)v3, 0x40);
+        u64 v3 = At<u64>(r0, 0x38);
+        f32 v4 = a2->mUnk00;
+        f32 v5 = a2->mUnk04;
+        f32 v6 = a3->mUnk08;
+        f32 v7 = At<f32>(v3, 0x3C);
+        f32 v8 = At<f32>(v3, 0x40);
         f32 t0 = v8 - v5;
-        f32 v9 = At<f32>((void*)v3, 0x44);
+        f32 v9 = At<f32>(v3, 0x44);
         f32 t1 = v7 - v4;
-        f32 v10 = At<f32>(a2, 0x8);
-        f32 v11 = At<f32>(G_71013BEEAC, 0);
+        f32 v10 = a2->mUnk08;
+        f32 v11 = At<f32>(kEpsilon, 0);
         f32 t2 = t0 * t0;
         f32 t3 = v9 - v10;
-        f32 v12 = At<f32>(a3, 0x0);
-        f32 v13 = At<f32>(a3, 0x4);
+        f32 v12 = a3->mUnk00;
+        f32 v13 = a3->mUnk04;
         f32 t4 = t0 * v13;
         f32 t5 = __builtin_elementwise_fma(t1, v12, t4);
         f32 t6 = __builtin_elementwise_fma(t1, t1, t2);

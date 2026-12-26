@@ -18,3 +18,16 @@ s32 MajorAxis(const Vec3_4D0374* v) {
     u32 i = ((ax < az) << 2) | ((ay < az) << 1) | (ax < ay);
     return kMajorAxisTable[i];
 }
+
+extern const s32 kMajorAxisTable2C4048[8] __asm__("g_71013BFB10");  // 0x71013BFB10
+
+s32 MajorAxis2C4048(const Vec3_4D0374* v) __asm__("Fn_71002C4048");  // 0x71002C4048
+
+// 0x71002C4048
+s32 MajorAxis2C4048(const Vec3_4D0374* v) {
+    f32 ax = __builtin_fabsf(v->x);
+    f32 ay = __builtin_fabsf(v->y);
+    f32 az = __builtin_fabsf(v->z);
+    u32 i = ((ax < az) << 2) | ((ay < az) << 1) | (ax < ay);
+    return kMajorAxisTable2C4048[i];
+}

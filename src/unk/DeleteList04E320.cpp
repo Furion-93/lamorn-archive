@@ -38,3 +38,14 @@ void DeleteList0ADA90(ListE320* list);  // 0x71000ADA90
         it = EraseNode8(list, it);  // cold
     operator delete(list);
 }
+
+IterE320 EraseNode9B679C(ListE320* list, IterE320 at) __asm__("Fn_71009B679C");  // 0x71009B679C
+
+void DeleteList0D8CF0(ListE320* list) __asm__("Fn_71000D8CF0");  // 0x71000D8CF0
+
+// 0x71000D8CF0
+[[gnu::cold]] void DeleteList0D8CF0(ListE320* list) {
+    for (IterE320 it = {list->mHead, list}; it.mNode;)  // hot
+        it = EraseNode9B679C(list, it);  // cold
+    operator delete(list);
+}

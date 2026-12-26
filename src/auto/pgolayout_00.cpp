@@ -74,6 +74,7 @@ extern u8 G_7101783278[] __asm__("g_7101783278");
 extern u8 G_7101784098[] __asm__("g_7101784098");
 extern u8 G_7101784440[] __asm__("g_7101784440");
 extern u8 G_7101784470[] __asm__("g_7101784470");
+extern u8 G_71017844A0[] __asm__("g_71017844A0");
 extern u8 G_7101784858[] __asm__("g_7101784858");
 extern u8 G_7101784C40[] __asm__("g_7101784C40");
 extern u8 G_7101784EA8[] __asm__("g_7101784EA8");
@@ -104,7 +105,6 @@ extern u8 G_71017BA288[] __asm__("g_71017BA288");
 extern u8 G_71017BA520[] __asm__("g_71017BA520");
 extern u8 G_71017BAB20[] __asm__("g_71017BAB20");
 extern u8 G_71017BADE0[] __asm__("g_71017BADE0");
-extern u8 G_71017BAF88[] __asm__("g_71017BAF88");
 extern u8 G_71017BB340[] __asm__("g_71017BB340");
 extern u8 G_71017BB370[] __asm__("g_71017BB370");
 extern u8 G_71017BE490[] __asm__("g_71017BE490");
@@ -408,7 +408,7 @@ void C_71001861B4(...) __asm__("_ZN8NodePool5ClearEv");
 void C_710018638C(...) __asm__("_ZN14NodePool18638C3AddEjj");
 void C_71001A0910(...) __asm__("Fn_71001A0910");
 void C_71001A0F24(...) __asm__("Fn_71001A0F24");
-void C_71001A6800(...) __asm__("Fn_71001A6800");
+void C_71001A6800(...) __asm__("_ZN7HitHalfC2ERKS_");
 void C_71001A7B60(...) __asm__("fn_71001A7B60");
 void C_71001C07E8(...) __asm__("_ZN13TransformSlotC1Ev");
 void C_71001C1CB0(...) __asm__("_Z20InitSharedSlot1C1CB0P16SharedSlot1C1CB0");
@@ -438,8 +438,8 @@ void C_7100242740(...) __asm__("Fn_7100242740");
 void C_71002427D0(...) __asm__("Fn_71002427D0");
 void C_7100242914(...) __asm__("_ZN15NamedSlot242914C2EOS_");
 void C_71002439E0(...) __asm__("Fn_71002439E0");
-void C_7100248D1C(...) __asm__("Fn_7100248D1C");
-void C_71002490A4(...) __asm__("Fn_71002490A4");
+void C_7100248D1C(...) __asm__("_ZN10SmallArrayIjLi32EE6InsertEPKjS2_S2_");
+void C_71002490A4(...) __asm__("_ZN10SmallArrayIbLi32EE6InsertEPKbS2_S2_");
 void C_710024D3A4(...) __asm__("Fn_710024D3A4");
 void C_7100269C84(...) __asm__("_ZN14DirtyVec3Owner8SetVecD4ERK5Vec3f");
 void C_710026DFF8(...) __asm__("Fn_710026DFF8");
@@ -447,7 +447,6 @@ void C_7100274644(...) __asm__("Fn_7100274644");
 void C_7100274F14(...) __asm__("_Z16ReserveOwnedPtrsP12PolicyVectorI15OwnedVirtualPtr16HeapInlinePolicyEm");
 void C_7100275030(...) __asm__("Fn_7100275030");
 void C_71002788CC(...) __asm__("_Z13FindEnumValuePK12EnumMapTablej");
-void C_7100279580(...) __asm__("_ZN16SlotStages2795806UpdateEf");
 void C_710027C528(...) __asm__("Fn_710027C528");
 void C_7100283BC0(...) __asm__("Fn_7100283BC0");
 void C_7100299914(...) __asm__("Fn_7100299914");
@@ -513,7 +512,7 @@ void C_7100466160(...) __asm__("Fn_7100466160");
 void C_7100468604(...) __asm__("_Z22DestroyRefOwners468604P15RefOwners468604");
 void C_710046A9E4(...) __asm__("Fn_710046A9E4");
 void C_710046C530(...) __asm__("Fn_710046C530");
-void C_710046C630(...) __asm__("Fn_710046C630");
+void C_710046C630(...) __asm__("_ZN9HitDamageaSEOS_");
 void C_710046DA50(...) __asm__("Fn_710046DA50");
 void C_7100488524(...) __asm__("_Z22DestroyThreeRefs488524Ph");
 void C_710048CB0C(...) __asm__("Fn_710048CB0C");
@@ -843,7 +842,6 @@ void C_710091A164(...) __asm__("Fn_710091A164");
 void C_7100922B80(...) __asm__("Fn_7100922B80");
 void C_7100924510(...) __asm__("Fn_7100924510");
 void C_7100926C1C(...) __asm__("Fn_7100926C1C");
-void C_7100928748(...) __asm__("Fn_7100928748");
 void C_71009288C0(...) __asm__("Fn_71009288C0");
 void C_710092AE88(...) __asm__("Fn_710092AE88");
 void C_710092AEEC(...) __asm__("_ZN14FreeList92AEEC3PopEb");
@@ -940,7 +938,6 @@ void C_7100A5661C(...) __asm__("Fn_7100A5661C");
 void C_7100A57618(...) __asm__("Fn_7100A57618");
 void C_7100A6CFEC(...) __asm__("Fn_7100A6CFEC");
 void C_7100A756A8(...) __asm__("Fn_7100A756A8");
-void C_7100A81C84(...) __asm__("Fn_7100A81C84");
 void C_7100A89A1C(...) __asm__("Fn_7100A89A1C");
 void C_7100A97380(...) __asm__("Fn_7100A97380");
 void C_7100A9743C(...) __asm__("Fn_7100A9743C");
@@ -953,7 +950,7 @@ void C_7100AB67DC(...) __asm__("_ZN9ObjAB67DCD2Ev");
 void C_7100AB9670(...) __asm__("Fn_7100AB9670");
 void C_7100AC27C0(...) __asm__("Fn_7100AC27C0");
 void C_7100AC56FC(...) __asm__("Fn_7100AC56FC");
-void C_7100AC8CC0(...) __asm__("Fn_7100AC8CC0");
+void C_7100AC8CC0(...) __asm__("_ZN10GameLoaderC1ERK7THandleI15GameStateHolderENS_5FlagsERK9GameStart");
 void C_7100ACA348(...) __asm__("Fn_7100ACA348");
 void C_7100ACA3A0(...) __asm__("Fn_7100ACA3A0");
 void C_7100ADD7D8(...) __asm__("Fn_7100ADD7D8");
@@ -21390,53 +21387,6 @@ void F_7100A78168(u8* p0, u8* p1) {  // hot
     return;  // count 1000
 }
 
-// 0x7100A81BE0 pgolayout
-void F_7100A81BE0(u8* p0) __asm__("Fn_7100A81BE0");
-[[gnu::cold]] void F_7100A81BE0(u8* p0) {  // hot
-    u64 x8, x19, x20, x9, t3;
-    u32 t0, t1, t2;
-    f32 s8, s0;
-    u64 x0 = (u64)p0;
-    x8 = (u64)G_71017BAF88;  // count 1000
-    *(u8**)((u8*)x0) = (u8*)x8;  // count 1000
-    x8 = (u32)(*(u32*)((u8*)x0 + 136));  // count 1000
-    x19 = x0;  // count 1000
-    t0 = (u32)((u32)x8);  // count 1000
-    x20 = (u64)((u8*)x0 + 56);  // count 1000
-    if (((u32)t0 != (u32)(u32)4LL)) {  // count 1000
-    L_6C:;  // count 100
-    s8 = *(f32*)(G_71013BEC88);  // count 100
-    L_74:;  // count 111
-    s0 = s8;  // count 111
-    x0 = x20;  // count 111
-    x0 = ((u64 (*)(u8*, f32))C_7100279580)((u8*)x0, s0);  // count 111
-    x8 = (u32)(*(u32*)((u8*)x19 + 136));  // count 111
-    t2 = (u32)((u32)x8);  // count 111
-    if (((u32)t2 == (u32)(u32)4LL)) goto L_30;  // count 111
-    goto L_74;  // count 11
-    }
-    L_30:;  // count 1000
-    x0 = x20;  // count 1000
-    x0 = ((u64 (*)(u8*))C_7100A81C84)((u8*)x0);  // count 1000
-    x8 = (u64)*(u8**)((u8*)x19 + 48);  // count 1000
-    x8 = (u64)((u8*)x8 + 8);  // count 1000
-    L_40:;  // count 10000
-    x9 = (u32)(__atomic_sub_fetch((u32*)x8, (u32)0x1ULL, 5));  // count 10000
-    t1 = (u32)((u32)x9);  // count 1000
-    if (((s32)t1 <= (s32)(u32)0LL)) {  // count 1000
-    L_90:;  // count 100
-    x0 = (u64)*(u8**)((u8*)x19 + 48);  // count 100
-    x8 = (u64)*(u8**)((u8*)x0);  // count 100
-    x8 = *(u64*)((u8*)x8 + 8);  // count 100
-    t3 = x8;  // count 100
-    x0 = ((u64 (*)(u8*))t3)((u8*)x0);  // count 100
-    goto L_58;  // count 100
-    }
-    L_58:;  // count 1000
-    x0 = x19;  // count 1000
-    ((void (*)(u8*))C_7100928748)((u8*)x0); return;  // count 1000
-}
-
 // 0x7100A89990 pgolayout
 void F_7100A89990(u8* p0, u8* p1) __asm__("Fn_7100A89990");
 [[gnu::cold]] void F_7100A89990(u8* p0, u8* p1) {  // hot
@@ -24394,5 +24344,33 @@ void F_7100B84270(u8* p0, u8* p1) __asm__("Fn_7100B84270");
     *(u32*)((u8*)x19 + 4) = (u32)(u32)x21;  // count 900
     L_7C:;  // count 1000
     return;  // count 1000
+}
+
+// 0x7100B84444 pgolayout
+void F_7100B84444(u8* p0) __asm__("Fn_7100B84444");
+[[gnu::cold]] void F_7100B84444(u8* p0) {  // hot
+    u64 x8, x19, x9, t1;
+    u32 t0;
+    u64 x0 = (u64)p0;
+    x8 = (u64)G_71017844A0;  // count 1000
+    *(u8**)((u8*)x0) = (u8*)x8;  // count 1000
+    x8 = (u64)*(u8**)((u8*)x0 + 56);  // count 1000
+    x19 = x0;  // count 1000
+    x8 = (u64)((u8*)x8 + 8);  // count 1000
+    L_24:;  // count 10000
+    x9 = (u32)(__atomic_sub_fetch((u32*)x8, (u32)0x1ULL, 5));  // count 10000
+    t0 = (u32)((u32)x9);  // count 1000
+    if (((s32)t0 <= (s32)(u32)0LL)) {  // count 1000
+    L_4C:;  // count 100
+    x0 = (u64)*(u8**)((u8*)x19 + 56);  // count 100
+    x8 = (u64)*(u8**)((u8*)x0);  // count 100
+    x8 = *(u64*)((u8*)x8 + 8);  // count 100
+    t1 = x8;  // count 100
+    x0 = ((u64 (*)(u8*))t1)((u8*)x0);  // count 100
+    goto L_3C;  // count 100
+    }
+    L_3C:;  // count 1000
+    x0 = *(u64*)((u8*)x19 + 40);  // count 1000
+    ((void (*)(u8*))C_7100002A38)((u8*)x0); return;  // count 1000
 }
 

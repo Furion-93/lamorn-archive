@@ -15,8 +15,6 @@ struct ArenaPodArray32 {
 
 void ReserveArenaPod32(ArenaPodArray32* a, u64 count);  // 0x71003F53F4
 
-// m: the original reads mArenaBuf through x20 and adds the operands of the new arena use the other
-// way round
 // 0x71003F53F4
 [[gnu::cold]] void ReserveArenaPod32(ArenaPodArray32* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -27,7 +25,7 @@ void ReserveArenaPod32(ArenaPodArray32* a, u64 count);  // 0x71003F53F4
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (u32*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
@@ -60,8 +58,7 @@ struct ArenaPodArray64 {
 
 void ReserveArenaPod64_54457C(ArenaPodArray64* a, u64 count);  // 0x710054457C
 
-// the same for 8-byte items (arena buffers aligned to 4 only; m: the original reads mArenaBuf
-// through x20 and adds the operands of the new arena use the other way round)
+// the same for 8-byte items (arena buffers aligned to 4 only)
 // 0x710054457C
 [[gnu::cold]] void ReserveArenaPod64_54457C(ArenaPodArray64* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -72,7 +69,7 @@ void ReserveArenaPod64_54457C(ArenaPodArray64* a, u64 count);  // 0x710054457C
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (u64*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
@@ -120,7 +117,7 @@ void ReserveArenaShared(ArenaSharedArray* a, u64 count) {
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (TSharedPtr<void>*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes == 0) {
         data = nullptr;
@@ -174,7 +171,6 @@ struct ArenaItemArray6B6798 {
 
 void ReserveArenaItems6B6798(ArenaItemArray6B6798* a, u64 count);  // 0x71006B6798
 
-// m: one add has its operands the other way round
 // 0x71006B6798
 void ReserveArenaItems6B6798(ArenaItemArray6B6798* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -185,7 +181,7 @@ void ReserveArenaItems6B6798(ArenaItemArray6B6798* a, u64 count) {  // hot
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (Item6B6798*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes == 0) {  // warm 250
         data = nullptr;  // cold
@@ -246,7 +242,7 @@ void ReserveArena7632CC(ArenaArray7632CC* a, u64 count);  // 0x71007632CC
         arena->capacity - arena->used >= bytes) {  // warm 2
         u8* cur = arena->base + arena->used;  // warm 2
         data = (Elem7632CC*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);  // warm 2
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;  // warm 2
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);  // warm 2
         a->mArenaBuf = data;  // warm 2
     } else if (bytes == 0) {
         data = nullptr;  // warm 1
@@ -291,8 +287,7 @@ struct ArenaArray772618 {
 
 void ReserveArena772618(ArenaArray772618* a, u64 count);  // 0x7100772618
 
-// the same for 0xC-byte items with an out-of-line (empty) destructor (m: the operands of the new
-// arena use are swapped)
+// the same for 0xC-byte items with an out-of-line (empty) destructor
 // 0x7100772618
 [[gnu::cold]] void ReserveArena772618(ArenaArray772618* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -303,7 +298,7 @@ void ReserveArena772618(ArenaArray772618* a, u64 count);  // 0x7100772618
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (Elem772618*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
@@ -351,7 +346,7 @@ void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (TSharedPtr<void>*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
@@ -409,7 +404,6 @@ struct ArenaPodArray16_4A1980 {
 
 void ReserveArenaPod16_4A1980(ArenaPodArray16_4A1980* a, u64 count) __asm__("Fn_71004A1980");
 
-// m: like ReserveArenaPod32
 // 0x71004A1980
 [[gnu::cold]] void ReserveArenaPod16_4A1980(ArenaPodArray16_4A1980* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -420,7 +414,7 @@ void ReserveArenaPod16_4A1980(ArenaPodArray16_4A1980* a, u64 count) __asm__("Fn_
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (Pod16_4A1980*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else {
         data = (Pod16_4A1980*)operator new[](bytes, "NA(0)", nullptr);  // warm 3
@@ -457,7 +451,7 @@ void ReserveArenaSharedFree8CAD8C(ArenaSharedArray* a, u64 count);  // 0x71008CA
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (TSharedPtr<void>*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else {
         data = (TSharedPtr<void>*)operator new[](bytes, "NA(0)", nullptr);  // warm 4

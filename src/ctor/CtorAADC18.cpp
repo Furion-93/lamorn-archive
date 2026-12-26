@@ -1,33 +1,27 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
 extern u8 G_71013CB29C[] __asm__("g_71013CB29C");
-extern u8 G_7101810908[] __asm__("g_7101810908");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
-void Fn_710043E9AC(void*) __asm__("Fn_710043E9AC");
-void Fn_71005C6904(void*, u32, void*) __asm__("Fn_71005C6904");
+extern u8 Vtable_7101810908[] __asm__("g_7101810908");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
+void ClearWord(void*) __asm__("Fn_710043E9AC");
+void InitId(void*, u32, void*) __asm__("Fn_71005C6904");
 void Fn_7100655858(void*) __asm__("Fn_7100655858");
 void Fn_7100AADDDC(void*) __asm__("Fn_7100AADDDC");
-Result Fn_MakeString(void*) __asm__("_Z10MakeStringPKc");
-void Fn_StringPairAADDA0_C2Ev(void*) __asm__("_ZN16StringPairAADDA0C2Ev");
+Result MakeString(void*) __asm__("_Z10MakeStringPKc");
+void ConstructStringPairAADDA0(void*) __asm__("_ZN16StringPairAADDA0C2Ev");
 
 struct ObjAADC18 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -64,60 +58,59 @@ void Fn_7100AADC18(ObjAADC18* self) __asm__("Fn_7100AADC18");
 
 // 0x7100AADC18
 void Fn_7100AADC18(ObjAADC18* self) {
-    self->mUnk00 = G_7101810908;
-    u32 v0 = At<u32>(G_71013CB294, 0x10);
-    u64 v1 = At<u64>(G_71013CB294, 0);
+    self->mVtable = Vtable_7101810908;
+    u64 v1 = At<u64>(kNoRef, 0);
     u64 v2 = At<u64>(G_71013CB29C, 0);
-    self->mUnk18 = v0;
+    self->mUnk18 = At<u32>(kNoRef, 0x10);
     self->mUnk08 = v1;
     self->mUnk10 = v2;
     At<u64>(self, 0x1C) = v1;
     At<u64>(self, 0x44) = v1;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
-    u64 v3 = At<u64>(G_71013CB294, 0);
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    u64 v3 = At<u64>(kNoRef, 0);
     u64 v4 = At<u64>(G_71013CB29C, 0);
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
+    u32 v5 = At<u32>(kNoRef, 0x10);
     At<u64>(self, 0x24) = v4;
     self->mUnk30 = v1;
     self->mUnk38 = v4;
     At<u64>(self, 0x4C) = v4;
-    u64 v6 = At<u64>(G_71013CB294, 0x8);
+    u64 v6 = At<u64>(kNoRef, 0x8);
     self->mUnk2C = v5;
     self->mUnk40 = v5;
     self->mUnk54 = v5;
     self->mUnk78 = v5;
     self->mUnk68 = v3;
     self->mUnk70 = v6;
-    new ((u8*)self + 0x80) Result(Fn_MakeString(G_71013A57F2));
-    new ((u8*)self + 0x98) Result(Fn_MakeString(G_71013A57F2));
-    new ((u8*)self + 0xB0) Result(Fn_MakeString(G_71013A57F2));
-    Fn_71005C6904((u8*)self + 0xC8, 0xFFFFFFFF, G_71013A57F2);
-    Fn_71005C6904((u8*)self + 0xCC, 0xFFFFFFFF, G_71013A57F2);
-    new ((u8*)self + 0xD0) Result(Fn_MakeString(G_71013A57F2));
-    new ((u8*)self + 0xE8) Result(Fn_MakeString(G_71013A57F2));
-    self->mUnk110 = 0x0;
-    self->mUnk118 = 0x0;
-    self->mUnk100 = 0x0;
-    self->mUnk108 = 0x0;
+    new ((u8*)self + 0x80) Result(MakeString(kEmptyText));
+    new ((u8*)self + 0x98) Result(MakeString(kEmptyText));
+    new ((u8*)self + 0xB0) Result(MakeString(kEmptyText));
+    InitId((u8*)self + 0xC8, 0xFFFFFFFF, kEmptyText);
+    InitId((u8*)self + 0xCC, 0xFFFFFFFF, kEmptyText);
+    new ((u8*)self + 0xD0) Result(MakeString(kEmptyText));
+    new ((u8*)self + 0xE8) Result(MakeString(kEmptyText));
+    self->mUnk110 = 0;
+    self->mUnk118 = 0;
+    self->mUnk100 = 0;
+    self->mUnk108 = 0;
     Fn_7100655858((u8*)self + 0x120);
-    self->mUnk4A8 = 0x0;
-    self->mUnk4A0 = 0x0;
-    self->mUnk498 = 0x0;
-    self->mUnk490 = 0x0;
-    Fn_710043E9AC((u8*)self + 0x4B0);
-    Fn_710043E9AC((u8*)self + 0x4B8);
-    Fn_710043E9AC((u8*)self + 0x4C0);
-    Fn_StringPairAADDA0_C2Ev((u8*)self + 0x4C8);
-    Fn_StringPairAADDA0_C2Ev((u8*)self + 0x4F8);
-    Fn_StringPairAADDA0_C2Ev((u8*)self + 0x528);
-    Fn_StringPairAADDA0_C2Ev((u8*)self + 0x558);
-    Fn_StringPairAADDA0_C2Ev((u8*)self + 0x588);
-    Fn_StringPairAADDA0_C2Ev((u8*)self + 0x5B8);
+    self->mUnk4A8 = 0;
+    self->mUnk4A0 = 0;
+    self->mUnk498 = 0;
+    self->mUnk490 = 0;
+    ClearWord((u8*)self + 0x4B0);
+    ClearWord((u8*)self + 0x4B8);
+    ClearWord((u8*)self + 0x4C0);
+    ConstructStringPairAADDA0((u8*)self + 0x4C8);
+    ConstructStringPairAADDA0((u8*)self + 0x4F8);
+    ConstructStringPairAADDA0((u8*)self + 0x528);
+    ConstructStringPairAADDA0((u8*)self + 0x558);
+    ConstructStringPairAADDA0((u8*)self + 0x588);
+    ConstructStringPairAADDA0((u8*)self + 0x5B8);
     Fn_7100AADDDC((u8*)self + 0x5E8);
-    Fn_7100226710((u8*)self + 0x600);
-    self->mUnk630 = 0x42F0000042480000;
-    self->mUnk640 = 0x4020000040200000;
-    self->mUnk638 = 0x42960000;
-    self->mUnk648 = 0x40800000;
+    ResetValueRange((u8*)self + 0x600);
+    self->mUnk630 = FloatPair(50.0f, 120.0f);
+    self->mUnk640 = FloatPair(2.5f, 2.5f);
+    self->mUnk638 = FloatBits(75.0f);
+    self->mUnk648 = FloatBits(4.0f);
 }

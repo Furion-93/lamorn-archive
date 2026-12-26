@@ -1,24 +1,18 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE8F4[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
-extern u8 G_71013BE9B0[] __asm__("g_71013BE9B0") __attribute__((aligned(8)));
-extern u8 G_71013BED30[] __asm__("g_71013BED30") __attribute__((aligned(8)));
-f32 Fn_sinf(f32) __asm__("sinf");
+extern u8 kPitchMin[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
+extern u8 kHalfPiCF[] __asm__("g_71013BE9B0") __attribute__((aligned(8)));
+extern u8 kAngleUnit[] __asm__("g_71013BED30") __attribute__((aligned(8)));
+f32 sinf(f32) __asm__("sinf");
 
-struct Obj757A70 {
-    u8 mData[1];
-};
+struct Obj757A70;
 
 f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) __asm__("Fn_7100757A70");
 
@@ -38,9 +32,9 @@ f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f
     f32 t11 = (t10 >= 0.0f) ? 1.0f : t9;
     f32 m55;
     u64 m67;
-    if ((u32)(u64)(u64)self != 0) {
+    if ((u32)(u64)self != 0) {
         f32 m14;  // cold
-        if ((u32)(u64)(u64)self != 0x1u) {  // cold
+        if ((u32)(u64)self != 1) {  // cold
             m14 = t4;  // cold
         } else {
             f32 m7;  // warm 1
@@ -76,10 +70,10 @@ f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f
             m14 = m7;  // warm 5
         }
         m55 = m14;  // warm 6
-        m67 = (u64)(u64)self;  // warm 6
+        m67 = (u64)self;  // warm 6
     } else {
         f32 t30 = t8 + t8;
-        f32 v0 = At<f32>(G_71013BED30, 0);
+        f32 v0 = At<f32>(kAngleUnit, 0);
         f32 t31 = t30 / v0;
         f32 t32 = t11 + t31;
         f32 t33 = t32 - t8;
@@ -91,10 +85,10 @@ f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f
         u64 m46;
         if (t4 <= t8) {
             f32 t38 = t4 / t8;  // warm 7
-            f32 v1 = At<f32>(G_71013BE8F4, 0);  // warm 7
-            f32 v2 = At<f32>(G_71013BE9B0, 0);  // warm 7
+            f32 v1 = At<f32>(kPitchMin, 0);  // warm 7
+            f32 v2 = At<f32>(kHalfPiCF, 0);  // warm 7
             f32 t39 = __builtin_elementwise_fma(t38, v2, v1);  // warm 7
-            f32 r0 = Fn_sinf(t39);  // warm 7
+            f32 r0 = sinf(t39);  // warm 7
             u64 xj0_0 = JUNK_X(0);  // warm 7
             f32 t40 = r0 + 1.0f;  // warm 7
             f32 t41 = t31 * t40;  // warm 7
@@ -107,13 +101,13 @@ f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f
                 f32 t42 = t4 + t31;  // warm 8
                 f32 t43 = t42 - t8;  // warm 8
                 m21 = t43;  // warm 8
-                m29 = (u64)(u64)self;  // warm 8
+                m29 = (u64)self;  // warm 8
             } else {
                 f32 t44 = t4 - t11;
-                f32 v3 = At<f32>(G_71013BE9B0, 0);
+                f32 v3 = At<f32>(kHalfPiCF, 0);
                 f32 t45 = t44 / t34;
                 f32 t46 = t45 * v3;
-                f32 r1 = Fn_sinf(t46);
+                f32 r1 = sinf(t46);
                 u64 xj1_0 = JUNK_X(0);
                 f32 t47 = __builtin_elementwise_fma(t36, r1, t33);
                 m21 = t47;
@@ -137,4 +131,3 @@ f32 Fn_7100757A70(Obj757A70* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f
     f32 t57 = __builtin_elementwise_fma(t56, t54, t52);
     return t57;
 }
-

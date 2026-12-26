@@ -1,18 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEE0C[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
+extern u8 kNearlyEqualEps[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
 
 struct Obj328D0 {
     f32 mUnk00;  // 0x00
@@ -24,19 +17,26 @@ struct Obj328D0 {
     f32 mUnk18;  // 0x18
 };
 
-Pair2 Fn_71000328D0(Obj328D0* self, u8* a1) __asm__("Fn_71000328D0");
+struct Arg1_328D0 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+    f32 mUnk0C;  // 0x0C
+};
+
+Pair2 Fn_71000328D0(Obj328D0* self, Arg1_328D0* a1) __asm__("Fn_71000328D0");
 
 // 0x71000328D0
-Pair2 Fn_71000328D0(Obj328D0* self, u8* a1) {
+Pair2 Fn_71000328D0(Obj328D0* self, Arg1_328D0* a1) {
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
     f32 v2 = self->mUnk08;
     f32 v3 = self->mUnk0C;
     f32 t0 = __builtin_fabsf(v3 - v0);
-    f32 v4 = At<f32>(G_71013BEE0C, 0);
-    f32 v5 = At<f32>(a1, 0x0);
-    f32 v6 = At<f32>(a1, 0x4);
-    f32 v7 = At<f32>(a1, 0x8);
+    f32 v4 = At<f32>(kNearlyEqualEps, 0);
+    f32 v5 = a1->mUnk00;
+    f32 v6 = a1->mUnk04;
+    f32 v7 = a1->mUnk08;
     f32 v8 = self->mUnk10;
     f32 v9 = self->mUnk14;
     f32 m13;
@@ -90,11 +90,11 @@ Pair2 Fn_71000328D0(Obj328D0* self, u8* a1) {
             m8 = v12;
             goto tail2;
         }
-        f32 v10 = At<f32>(a1, 0xC);
+        f32 v10 = a1->mUnk0C;
         f32 v11 = self->mUnk18;
         f32 t18 = v10 + v11;
         v4f t19 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t6, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t5, vdupq_n_f32(0), 0), 1);
-        v4f t20 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t8, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
+        v4f t20 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t8, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))), 0);
         v4f t21 = vcombine_f32(vmul_f32(vget_low_f32(t19), vget_low_f32(t19)), vdup_n_f32(0));
         v4f t22 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t20), 0), vreinterpretq_u64_f32(t19), 1));
         v4f t23 = vcombine_f32(vmul_f32(vget_low_f32(t20), vget_low_f32(t20)), vdup_n_f32(0));
@@ -108,13 +108,13 @@ Pair2 Fn_71000328D0(Obj328D0* self, u8* a1) {
         v4f t31 = vcombine_f32(vrsqrts_f32(vget_low_f32(t25), vget_low_f32(t30)), vdup_n_f32(0));
         v4f t32 = vcombine_f32(vmul_f32(vget_low_f32(t29), vget_low_f32(t31)), vdup_n_f32(0));
         v4f t33 = vmulxq_laneq_f32(t22, t32, 0);
-        f32 t34 = -(t4);
+        f32 t34 = -t4;
         f32 t35 = t34 * vgetq_lane_f32(t33, 2);
         f32 t36 = __builtin_elementwise_fma(t7, vgetq_lane_f32(t33, 1), t35);
-        f32 t37 = -(t7);
+        f32 t37 = -t7;
         f32 t38 = t37 * vgetq_lane_f32(t33, 0);
         f32 t39 = __builtin_elementwise_fma(t3, vgetq_lane_f32(t33, 2), t38);
-        f32 t40 = -(t3);
+        f32 t40 = -t3;
         f32 t41 = t40 * vgetq_lane_f32(t33, 1);
         f32 t42 = __builtin_elementwise_fma(t4, vgetq_lane_f32(t33, 0), t41);
         [[gnu::nodebug]] f32 t43 = t18 * t18;
@@ -139,7 +139,7 @@ Pair2 Fn_71000328D0(Obj328D0* self, u8* a1) {
     tail2:;
     {
         f32 t53 = m13 * m13;
-        f32 v14 = At<f32>(a1, 0xC);
+        f32 v14 = a1->mUnk0C;
         f32 t54 = __builtin_elementwise_fma(m9, m9, t53);
         f32 t55 = __builtin_elementwise_fma(m19, m19, t54);
         f32 t56 = m8 + v14;
@@ -148,6 +148,6 @@ Pair2 Fn_71000328D0(Obj328D0* self, u8* a1) {
         goto tail5;
     }
     tail5:;
-    u32 t58 = (u32)((m36 != 0) ? 1 : 0);
-    return Pair2{(u64)t58, (u64)(u64)a1};
+    u32 t58 = m36 != 0;
+    return Pair2{(u64)t58, (u64)a1};
 }

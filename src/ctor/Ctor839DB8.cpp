@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017D5F90[] __asm__("g_71017D5F90");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
+extern u8 Vtable_71017D5F90[] __asm__("g_71017D5F90");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
 
 struct Obj839DB8 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -31,18 +27,18 @@ void Fn_7100839DB8(Obj839DB8* self) __asm__("Fn_7100839DB8");
 
 // 0x7100839DB8
 void Fn_7100839DB8(Obj839DB8* self) {
-    self->mUnk00 = G_71017D5F90;
-    u64 r0 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r0, 0x10);
-    At<Copy8<16>>(self, 0x8) = At<Copy8<16>>((void*)r0, 0x0);
+    self->mVtable = Vtable_71017D5F90;
+    u64 r0 = GetNoRef();
+    u32 v0 = At<u32>(r0, 0x10);
+    At<Copy8<16>>(self, 0x8) = At<Copy8<16>>(r0, 0);
     self->mUnk18 = v0;
-    u64 r1 = Fn_71001CFE90();
-    u32 v3 = At<u32>((void*)r1, 0x10);
-    At<Copy8<16>>(self, 0x1C) = At<Copy8<16>>((void*)r1, 0x0);
+    u64 r1 = GetNoRef();
+    u32 v3 = At<u32>(r1, 0x10);
+    At<Copy8<16>>(self, 0x1C) = At<Copy8<16>>(r1, 0);
     self->mUnk2C = v3;
-    u64 r2 = Fn_71001CFE90();
-    u32 v6 = At<u32>((void*)r2, 0x10);
-    At<Copy8<16>>(self, 0x30) = At<Copy8<16>>((void*)r2, 0x0);
-    self->mUnk44 = 0x0;
+    u64 r2 = GetNoRef();
+    u32 v6 = At<u32>(r2, 0x10);
+    At<Copy8<16>>(self, 0x30) = At<Copy8<16>>(r2, 0);
+    self->mUnk44 = 0;
     self->mUnk40 = v6;
 }

@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 u64 Fn_71002ED5C4(void*) __asm__("Fn_71002ED5C4");
 void Fn_7100B38A54(void*) __asm__("Fn_7100B38A54");
-void Fn_Free(u64) __asm__("_Z4FreePv");
-void Fn_OwnedArray660040_D1Ev(void*) __asm__("_ZN16OwnedArray660040D1Ev");
-void Fn_b5_Dtor3E51B0(void*) __asm__("_ZN2b510Dtor3E51B0D1Ev");
+void Free(u64) __asm__("_Z4FreePv");
+void DestroyOwnedArray660040(void*) __asm__("_ZN16OwnedArray660040D1Ev");
+void DestroyDtor3E51B0(void*) __asm__("_ZN2b510Dtor3E51B0D1Ev");
 
 struct ObjB38958 {
-    u8 mPad0[0x48];
+    u8 mPad00[0x48];
     u64 mUnk48;  // 0x48
     u8 mPad50[0x258];
     u64 mUnk2A8;  // 0x2A8
@@ -42,10 +38,8 @@ u64 Fn_7100B38958(ObjB38958* self) __asm__("Fn_7100B38958");
 
 // 0x7100B38958
 u64 Fn_7100B38958(ObjB38958* self) {
-    u64 v0 = self->mUnk480;
-    Fn_Free(v0);
-    u32 v1 = self->mUnk3F8;
-    if (!(v1 == 0)) {
+    Free(self->mUnk480);
+    if (self->mUnk3F8 != 0) {
         u64 v2 = self->mUnk460;
         if (v2 != 0) {
             u64 v3 = self->mUnk468;  // cold
@@ -54,45 +48,29 @@ u64 Fn_7100B38958(ObjB38958* self) {
                 u64 t0 = (u64)(((u64)((u64)l0 + 0xC) == (u64)((u64)self + 0x45C)) ? (u64)((u64)self + 0x3FC) : (u64)((u64)l0 + 0xC));  // cold
                 if (t0 == v3) {  // cold
                     break;
-                } else {
-                    l0 = t0;  // cold
-                    continue;
                 }
+                l0 = t0;  // cold
             }
         }
     }
-    u64 v4 = self->mUnk3A8;
-    Fn_Free(v4);
-    u64 v5 = self->mUnk318;
-    u32 m4;
-    u32 t2 = __atomic_sub_fetch((u32*)((u8*)v5 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m4 = t2;
-    if ((s32)m4 <= (s32)0x0u) {
+    Free(self->mUnk3A8);
+    if ((s32)DROP_REF_COUNT(self->mUnk318) <= 0) {
         u64 v6 = self->mUnk318;  // cold
-        u64 v7 = At<u64>((void*)v6, 0x0);  // cold
-        u64 v8 = At<u64>((void*)v7, 0x8);  // cold
-        ((void (*)(u64))v8)(v6);  // cold
+        ((void (*)(u64))VtableEntry(v6, 0x8))(v6);  // cold
     }
-    u64 v9 = self->mUnk300;
-    Fn_Free(v9);
+    Free(self->mUnk300);
     Fn_7100B38A54((u8*)self + 0x2E0);
-    u64 v10 = self->mUnk2D8;
-    Fn_Free(v10);
-    u64 v11 = self->mUnk2C8;
-    Fn_Free(v11);
-    u64 v12 = self->mUnk2B8;
-    Fn_Free(v12);
-    u64 v13 = self->mUnk2A8;
-    Fn_Free(v13);
-    Fn_b5_Dtor3E51B0((u8*)self + 0x188);
-    Fn_b5_Dtor3E51B0((u8*)self + 0xA8);
-    Fn_OwnedArray660040_D1Ev((u8*)self + 0x80);
+    Free(self->mUnk2D8);
+    Free(self->mUnk2C8);
+    Free(self->mUnk2B8);
+    Free(self->mUnk2A8);
+    DestroyDtor3E51B0((u8*)self + 0x188);
+    DestroyDtor3E51B0((u8*)self + 0xA8);
+    DestroyOwnedArray660040((u8*)self + 0x80);
     u64 v14 = self->mUnk48;
-    if (!(v14 == 0)) {
-        u64 v15 = At<u64>((void*)v14, 0x0);
-        u64 v16 = At<u64>((void*)v15, 0x8);
-        ((void (*)(u64, void*))v16)(v14, (u8*)self + 0x40);
+    if (v14 != 0) {
+        ((void (*)(u64, void*))VtableEntry(v14, 0x8))(v14, (u8*)self + 0x40);
     }
-    self->mUnk48 = 0x0;
+    self->mUnk48 = 0;
     return Fn_71002ED5C4(self);
 }

@@ -1,25 +1,22 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BE478[] __asm__("g_71013BE478") __attribute__((aligned(8)));
+extern u8 kTwoPi[] __asm__("g_71013BE478") __attribute__((aligned(8)));
 extern u8 G_71013BE5A4[] __asm__("g_71013BE5A4") __attribute__((aligned(4)));
 extern u8 G_71013BE69C[] __asm__("g_71013BE69C") __attribute__((aligned(4)));
 extern u8 G_71013BE6E4[] __asm__("g_71013BE6E4") __attribute__((aligned(4)));
 extern u8 G_71013BE8FC[] __asm__("g_71013BE8FC") __attribute__((aligned(4)));
 extern u8 G_71013BE9B4[] __asm__("g_71013BE9B4") __attribute__((aligned(4)));
-extern u8 G_71013BEB2C[] __asm__("g_71013BEB2C") __attribute__((aligned(4)));
-extern u8 G_71013BEC34[] __asm__("g_71013BEC34") __attribute__((aligned(4)));
+extern u8 kNegPi[] __asm__("g_71013BEB2C") __attribute__((aligned(4)));
+extern u8 kNegTwoPi[] __asm__("g_71013BEC34") __attribute__((aligned(4)));
 extern u8 G_71013BEC3C[] __asm__("g_71013BEC3C") __attribute__((aligned(4)));
-extern u8 G_71013BED30[] __asm__("g_71013BED30") __attribute__((aligned(8)));
-extern u8 G_71013BEE04[] __asm__("g_71013BEE04") __attribute__((aligned(4)));
-extern u8 G_71013BEF24[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
+extern u8 kAngleUnit[] __asm__("g_71013BED30") __attribute__((aligned(8)));
+extern u8 kInvTwoPi[] __asm__("g_71013BEE04") __attribute__((aligned(4)));
+extern u8 kDegToRadCF[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
 extern u8 G_71013BEF78[] __asm__("g_71013BEF78") __attribute__((aligned(8)));
 
 struct Obj3717A8 {
@@ -50,9 +47,9 @@ Ret3717A8 Fn_71003717A8(Obj3717A8* self) {
     Ret3717A8 ret;
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
-    f32 v2 = At<f32>(G_71013BEF24, 0);
+    f32 v2 = At<f32>(kDegToRadCF, 0);
     f32 t0 = v0 * v2;
-    f32 v3 = At<f32>(G_71013BED30, 0);
+    f32 v3 = At<f32>(kAngleUnit, 0);
     f32 t1 = v1 * v2;
     f32 v4 = self->mUnk08;
     f32 t2 = __builtin_fabsf(t0);
@@ -60,15 +57,15 @@ Ret3717A8 Fn_71003717A8(Obj3717A8* self) {
     if (t2 <= v3) {
         m0 = t0;
     } else {
-        f32 v5 = At<f32>(G_71013BEE04, 0);
-        f32 v6 = At<f32>(G_71013BEC34, 0);
+        f32 v5 = At<f32>(kInvTwoPi, 0);
+        f32 v6 = At<f32>(kNegTwoPi, 0);
         f32 t3 = t0 * v5;
         f32 t4 = __builtin_bit_cast(f32, (u32)(t3 != t3 ? 0 : t3 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t3 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t3));
         f32 t5 = (f32)__builtin_bit_cast(s32, t4);
         f32 t6 = __builtin_elementwise_fma(t5, v6, t0);
         f32 t7 = t6 + v6;
-        f32 v7 = At<f32>(G_71013BE478, 0);
-        f32 v8 = At<f32>(G_71013BEB2C, 0);
+        f32 v7 = At<f32>(kTwoPi, 0);
+        f32 v8 = At<f32>(kNegPi, 0);
         f32 t8 = t6 + v7;
         f32 t9 = t6 + v8;
         f32 t10 = v8 - t6;
@@ -82,15 +79,15 @@ Ret3717A8 Fn_71003717A8(Obj3717A8* self) {
     if (t14 <= v3) {
         m4 = t1;
     } else {
-        f32 v9 = At<f32>(G_71013BEE04, 0);
-        f32 v10 = At<f32>(G_71013BEC34, 0);
+        f32 v9 = At<f32>(kInvTwoPi, 0);
+        f32 v10 = At<f32>(kNegTwoPi, 0);
         f32 t15 = t1 * v9;
         f32 t16 = __builtin_bit_cast(f32, (u32)(t15 != t15 ? 0 : t15 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t15 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t15));
         f32 t17 = (f32)__builtin_bit_cast(s32, t16);
         f32 t18 = __builtin_elementwise_fma(t17, v10, t1);
         f32 t19 = t18 + v10;
-        f32 v11 = At<f32>(G_71013BE478, 0);
-        f32 v12 = At<f32>(G_71013BEB2C, 0);
+        f32 v11 = At<f32>(kTwoPi, 0);
+        f32 v12 = At<f32>(kNegPi, 0);
         f32 t20 = t18 + v11;
         f32 t21 = t18 + v12;
         f32 t22 = v12 - t18;
@@ -103,15 +100,15 @@ Ret3717A8 Fn_71003717A8(Obj3717A8* self) {
     if (t25 <= v3) {
         m9 = t13;
     } else {
-        f32 v13 = At<f32>(G_71013BEE04, 0);
-        f32 v14 = At<f32>(G_71013BEC34, 0);
+        f32 v13 = At<f32>(kInvTwoPi, 0);
+        f32 v14 = At<f32>(kNegTwoPi, 0);
         f32 t26 = t13 * v13;
         f32 t27 = __builtin_bit_cast(f32, (u32)(t26 != t26 ? 0 : t26 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t26 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t26));
         f32 t28 = (f32)__builtin_bit_cast(s32, t27);
         f32 t29 = __builtin_elementwise_fma(t28, v14, t13);
         f32 t30 = t29 + v14;
-        f32 v15 = At<f32>(G_71013BE478, 0);
-        f32 v16 = At<f32>(G_71013BEB2C, 0);
+        f32 v15 = At<f32>(kTwoPi, 0);
+        f32 v16 = At<f32>(kNegPi, 0);
         f32 t31 = t29 + v15;
         f32 t32 = t29 + v16;
         f32 t33 = v16 - t29;
@@ -128,7 +125,7 @@ Ret3717A8 Fn_71003717A8(Obj3717A8* self) {
     f32 t40 = m0 * m0;
     f32 t41 = m9 * m9;
     f32 v19 = At<f32>(G_71013BEF78, 0x4);
-    ret.mUnk0C = 0x0;
+    ret.mUnk0C = 0;
     f32 t42 = m4 * t36;
     f32 t43 = m0 * t37;
     f32 t44 = t39 * t39;
@@ -141,8 +138,8 @@ Ret3717A8 Fn_71003717A8(Obj3717A8* self) {
     f32 t51 = m9 * t38;
     f32 t52 = __builtin_elementwise_fma(t41, v17, 1.0f);
     f32 v20 = At<f32>(G_71013BE69C, 0);
-    ret.mUnk1C = 0x0;
-    ret.mUnk2C = 0x0;
+    ret.mUnk1C = 0;
+    ret.mUnk2C = 0;
     f32 t53 = __builtin_elementwise_fma(t42, v19, t48);
     f32 t54 = __builtin_elementwise_fma(t43, v19, t49);
     f32 t55 = t36 * t42;

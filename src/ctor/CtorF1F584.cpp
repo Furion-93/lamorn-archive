@@ -1,5 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -13,14 +14,9 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 Floats2f Fn_7100D4CA50(void*, void*, f32, f32) __asm__("Fn_7100D4CA50");
-bool Fn_IsLongEnough2A87950(void*) __asm__("_Z19IsLongEnough2A87950PKf");
-Floats4f Fn_Normalize2(void*, f32, f32, f32, f32) __asm__("_Z10Normalize2PK4Vec2");
+bool IsLongEnough2A87950(void*) __asm__("_Z19IsLongEnough2A87950PKf");
+Floats4f Normalize2(void*, f32, f32, f32, f32) __asm__("_Z10Normalize2PK4Vec2");
 
 struct ObjF1F584 {
     f32 mUnk00;  // 0x00
@@ -31,10 +27,15 @@ struct ObjF1F584 {
     f32 mUnk20;  // 0x20
 };
 
-u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) __asm__("Fn_7100F1F584");
+struct Arg1_F1F584 {
+    u64 mUnk00;  // 0x00
+    f32 mUnk08;  // 0x08
+};
+
+u32 Fn_7100F1F584(ObjF1F584* self, Arg1_F1F584* a1) __asm__("Fn_7100F1F584");
 
 // 0x7100F1F584
-u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
+u32 Fn_7100F1F584(ObjF1F584* self, Arg1_F1F584* a1) {
     alignas(8) u8 loc8[0x8];
     alignas(8) u8 loc10[0x8];
     alignas(8) u8 loc18[0x8];
@@ -45,29 +46,29 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
     f32 t0 = v0 - v2;
     f32 v3 = self->mUnk0C;
     f32 t1 = v1 - v3;
-    At<f32>(loc68, 0x0) = t0;
+    At<f32>(loc68, 0) = t0;
     At<f32>(loc68, 0x4) = t1;
-    bool r0 = Fn_IsLongEnough2A87950(self);
+    bool r0 = IsLongEnough2A87950(self);
     u32 m41;
     if (!r0) {
-        m41 = 0x0;
+        m41 = 0;
     } else {
-        bool r1 = Fn_IsLongEnough2A87950((u8*)self + 0x8);
+        bool r1 = IsLongEnough2A87950((u8*)self + 0x8);
         u32 m38;
         if (!r1) {
-            m38 = 0x0;
+            m38 = 0;
         } else {
-            bool r2 = Fn_IsLongEnough2A87950((loc68 + 0x0));
+            bool r2 = IsLongEnough2A87950(loc68);
             u32 m35;
             if (!r2) {
-                m35 = 0x0;
+                m35 = 0;
             } else {
-                Floats4f r3 = Fn_Normalize2((loc68 + 0x0), JUNK_S(0), JUNK_S(1), JUNK_S(2), JUNK_S(3));
+                Floats4f r3 = Normalize2(loc68, JUNK_S(0), JUNK_S(1), JUNK_S(2), JUNK_S(3));
                 f32 v4 = self->mUnk00;
                 f32 v5 = self->mUnk04;
-                f32 t2 = -(v5);
-                f32 t3 = -(v4);
-                At<f32>(loc18, 0x0) = t3;
+                f32 t2 = -v5;
+                f32 t3 = -v4;
+                At<f32>(loc18, 0) = t3;
                 At<f32>(loc18, 0x4) = t2;
                 f32 t4 = -(v5 * r3.f1);
                 f32 t5 = __builtin_elementwise_fma(-(r3.f0), v4, t4);
@@ -77,9 +78,9 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                 if (!(t5 > 0.0f)) {
                     f32 v6 = self->mUnk08;
                     f32 v7 = self->mUnk0C;
-                    f32 t6 = -(v7);
-                    f32 t7 = -(v6);
-                    At<f32>(loc10, 0x0) = t7;
+                    f32 t6 = -v7;
+                    f32 t7 = -v6;
+                    At<f32>(loc10, 0) = t7;
                     At<f32>(loc10, 0x4) = t6;
                     f32 t8 = r3.f1 * v7;
                     f32 t9 = __builtin_elementwise_fma(r3.f0, v6, t8);
@@ -107,9 +108,9 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                             f32 t21 = t19 * v8;
                             f32 t22 = v4 + t20;
                             f32 t23 = v5 + t21;
-                            At<f32>(loc8, 0x0) = t22;
+                            At<f32>(loc8, 0) = t22;
                             At<f32>(loc8, 0x4) = t23;
-                            Floats2f r4 = Fn_7100D4CA50((loc8 + 0x0), (u8*)self + 0x24, t22, t23);
+                            Floats2f r4 = Fn_7100D4CA50(loc8, (u8*)self + 0x24, t22, t23);
                             f32 t24 = r3.f1 * r3.f1;
                             f32 t25 = __builtin_elementwise_fma(r3.f0, r3.f0, t24);
                             u32 t26 = __builtin_bit_cast(u32, t25);
@@ -141,9 +142,9 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                             f32 t38 = t19 * v9;
                             f32 t39 = v6 + t37;
                             f32 t40 = v7 + t38;
-                            At<f32>(loc8, 0x0) = t39;
+                            At<f32>(loc8, 0) = t39;
                             At<f32>(loc8, 0x4) = t40;
-                            Floats2f r5 = Fn_7100D4CA50((loc8 + 0x0), (u8*)self + 0x24, t40, t39);
+                            Floats2f r5 = Fn_7100D4CA50(loc8, (u8*)self + 0x24, t40, t39);
                             f32 t41 = r3.f1 * r3.f1;
                             f32 t42 = __builtin_elementwise_fma(r3.f0, r3.f0, t41);
                             u32 t43 = __builtin_bit_cast(u32, t42);
@@ -182,7 +183,7 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                         m24 = t61;
                         m15 = t63;
                     } else {
-                        Floats2f r6 = ((Floats2f (*)(void*, f32, f32, f32, f32))Fn_Normalize2)((loc10 + 0x0), v4, v5, v6, v7);
+                        Floats2f r6 = ((Floats2f (*)(void*, f32, f32, f32, f32))Normalize2)(loc10, v4, v5, v6, v7);
                         f32 v10 = self->mUnk20;
                         f32 v11 = self->mUnk08;
                         f32 v12 = self->mUnk0C;
@@ -190,9 +191,9 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                         f32 t65 = r6.f1 * v10;
                         f32 t66 = v11 + t64;
                         f32 t67 = t65 + v12;
-                        At<f32>(loc8, 0x0) = t66;
+                        At<f32>(loc8, 0) = t66;
                         At<f32>(loc8, 0x4) = t67;
-                        Floats2f r7 = Fn_7100D4CA50((loc8 + 0x0), (u8*)self + 0x24, t67, t66);
+                        Floats2f r7 = Fn_7100D4CA50(loc8, (u8*)self + 0x24, t67, t66);
                         u32 t68 = __builtin_bit_cast(u32, r6.f0);
                         f32 t69 = r6.f1 * r7.f1;
                         f32 t70 = __builtin_elementwise_fma(r7.f0, r6.f0, t69);
@@ -205,7 +206,7 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                     m34 = m24;
                     m25 = m15;
                 } else {
-                    Floats2f r8 = ((Floats2f (*)(void*, f32, f32, f32, f32))Fn_Normalize2)((loc18 + 0x0), v4, v5, t5, r3.f3);
+                    Floats2f r8 = ((Floats2f (*)(void*, f32, f32, f32, f32))Normalize2)(loc18, v4, v5, t5, r3.f3);
                     f32 v13 = self->mUnk20;
                     f32 v14 = self->mUnk00;
                     f32 v15 = self->mUnk04;
@@ -213,9 +214,9 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                     f32 t73 = r8.f1 * v13;
                     f32 t74 = v14 + t72;
                     f32 t75 = t73 + v15;
-                    At<f32>(loc10, 0x0) = t74;
+                    At<f32>(loc10, 0) = t74;
                     At<f32>(loc10, 0x4) = t75;
-                    Floats2f r9 = Fn_7100D4CA50((loc10 + 0x0), (u8*)self + 0x24, t75, t74);
+                    Floats2f r9 = Fn_7100D4CA50(loc10, (u8*)self + 0x24, t75, t74);
                     u32 t76 = __builtin_bit_cast(u32, r8.f0);
                     [[gnu::nodebug]] f32 t77 = r8.f1 * r9.f1;
                     f32 t78 = __builtin_elementwise_fma(r9.f0, r8.f0, t77);
@@ -225,9 +226,9 @@ u32 Fn_7100F1F584(ObjF1F584* self, u8* a1) {
                     m25 = t78;
                 }
                 u64 t80 = (u64)((u64)m33 | ((u64)m34 << 32));
-                At<u64>(a1, 0x0) = t80;
-                At<f32>(a1, 0x8) = m25;
-                m35 = 0x1;
+                a1->mUnk00 = t80;
+                a1->mUnk08 = m25;
+                m35 = 1;
             }
             m38 = m35;
         }

@@ -1,110 +1,87 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 f32 Fn_7101277310(u64, void*) __asm__("Fn_7101277310");
 u64 Fn_7101278920(u64, void*) __asm__("Fn_7101278920");
 void Fn_71012789A0(u64, u64, void*) __asm__("Fn_71012789A0");
 
-struct Obj1277310 {
-    u8 mData[1];
-};
+struct Obj1277310;
 
 void Init1277310(Obj1277310* self, u8* a1, f32 f0);
 
 // 0x7101277310
 void Init1277310(Obj1277310* self, u8* a1, f32 f0) {
     alignas(16) u8 frame[0x60];
-    u64 t0 = (u64)((u64)a1 - (u64)(u64)self);
+    u64 t0 = (u64)((u64)a1 - (u64)self);
     if ((s64)t0 >= (s64)0x18ull) {
         f32 l0 = f0;
-        u64 l1 = (u64)(u64)self;
-        u64 l2 = (u64)(u64)self;
+        u64 l1 = (u64)self;
+        u64 l2 = (u64)self;
         u64 l3 = t0;
         for (;;) {
             if (l3 <= 0xFBull) {
                 Fn_7101278920(l2, a1);
                 return;
-            } else {
-                u64 t1 = (u64)(((unsigned __int128)(u64)l3 * (unsigned __int128)(u64)0xAAAAAAAAAAAAAAABull) >> 64);
-                u64 t2 = (u64)(t1 >> 4);
-                u64 t3 = (u64)(l2 + t2 * 0xCull);
-                Fn_71012789A0(l2, t3, (u8*)a1 - 0xC);
-                f32 v0 = At<f32>((void*)t3, 0x4);
-                void* m3;
-                u64 l4 = (u64)((u64)a1 - 0x18);
-                u64 l5 = l2;
+            }
+            u64 t1 = (u64)(((unsigned __int128)(u64)l3 * (unsigned __int128)(u64)0xAAAAAAAAAAAAAAABull) >> 64);
+            u64 t3 = l2 + (t1 >> 4) * 0xCull;
+            Fn_71012789A0(l2, t3, (u8*)a1 - 0xC);
+            f32 v0 = At<f32>((void*)t3, 0x4);
+            void* m3;
+            u64 l4 = (u64)((u64)a1 - 0x18);
+            u64 l5 = l2;
+            for (;;) {
+                u64 l6 = l5;
+                u64 l7 = l5;
                 for (;;) {
-                    u64 l6 = l5;
-                    u64 l7 = l5;
-                    for (;;) {
-                        f32 v1 = At<f32>((void*)l7, 0x10);
-                        if (v1 < v0) {
-                            u64 nl6 = (u64)((u64)l6 + 0xC);
-                            u64 nl7 = (u64)((u64)l7 + 0xC);
-                            l6 = nl6;
-                            l7 = nl7;
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
-                    u64 l8 = (u64)((u64)l4 + 0xC);
-                    for (;;) {
-                        f32 v2 = At<f32>((void*)l8, -0x8);
-                        if (v0 < v2) {
-                            l8 = (u64)((u64)l8 - 0xC);
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
-                    if ((u64)((u64)l7 + 0xC) >= (u64)((u64)l8 - 0xC)) {
-                        m3 = (u8*)l6 + 0xC;
-                        break;
-                    } else {
-                        u64 v3 = At<u64>((void*)l7, 0xC);
-                        At<u64>(frame, 0x0) = v3;
-                        u32 v4 = At<u32>((void*)l7, 0x14);
-                        At<u32>(frame, 0x8) = v4;
-                        u32 v5 = At<u32>((void*)l8, -0x4);
-                        u64 v6 = At<u64>((void*)l8, -0xC);
-                        At<u64>((void*)l7, 0xC) = v6;
-                        At<u32>((void*)l7, 0x14) = v5;
-                        At<u32>((void*)l8, -0x4) = v4;
-                        At<u64>((void*)l8, -0xC) = v3;
-                        u64 nl4 = (u64)((u64)l8 - 0x18);
-                        u64 nl5 = (u64)((u64)l7 + 0xC);
-                        l4 = nl4;
-                        l5 = nl5;
+                    f32 v1 = At<f32>((void*)l7, 0x10);
+                    if (v1 < v0) {
+                        l6 = (u64)((u64)l6 + 0xC);
+                        l7 = (u64)((u64)l7 + 0xC);
                         continue;
                     }
+                    break;
                 }
-                f32 r2 = Fn_7101277310(l2, m3);
-                u64 xj2_0 = JUNK_X(0);
-                u64 t4 = (u64)((u64)(u64)a1 - (u64)(u64)m3);
-                if ((s64)t4 > (s64)0x17ull) {
-                    f32 nl0 = r2;
-                    u64 nl1 = xj2_0;
-                    u64 nl2 = (u64)(u64)m3;
-                    u64 nl3 = t4;
-                    l0 = nl0;
-                    l1 = nl1;
-                    l2 = nl2;
-                    l3 = nl3;
-                    continue;
-                } else {
-                    return;
+                u64 l8 = (u64)((u64)l4 + 0xC);
+                for (;;) {
+                    if (v0 < At<f32>((void*)l8, -8)) {
+                        l8 = (u64)((u64)l8 - 0xC);
+                        continue;
+                    }
+                    break;
                 }
+                if ((u64)((u64)l7 + 0xC) >= (u64)((u64)l8 - 0xC)) {
+                    m3 = (u8*)l6 + 0xC;
+                    break;
+                }
+                u64 v3 = At<u64>((void*)l7, 0xC);
+                At<u64>(frame, 0) = v3;
+                u32 v4 = At<u32>((void*)l7, 0x14);
+                At<u32>(frame, 0x8) = v4;
+                u32 v5 = At<u32>((void*)l8, -4);
+                At<u64>((void*)l7, 0xC) = At<u64>((void*)l8, -0xC);
+                At<u32>((void*)l7, 0x14) = v5;
+                At<u32>((void*)l8, -4) = v4;
+                At<u64>((void*)l8, -0xC) = v3;
+                l4 = (u64)((u64)l8 - 0x18);
+                l5 = (u64)((u64)l7 + 0xC);
             }
+            f32 r2 = Fn_7101277310(l2, m3);
+            u64 xj2_0 = JUNK_X(0);
+            u64 t4 = (u64)((u64)a1 - (u64)m3);
+            if ((s64)t4 > (s64)0x17ull) {
+                l0 = r2;
+                l1 = xj2_0;
+                l2 = (u64)m3;
+                l3 = t4;
+                continue;
+            }
+            return;
         }
     } else {
         return;

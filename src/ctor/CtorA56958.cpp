@@ -1,27 +1,23 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
 extern u8 G_71013CB29C[] __asm__("g_71013CB29C");
-extern u8 G_7101813190[] __asm__("g_7101813190");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
-void Fn_InitConvergenceParam(void*) __asm__("_Z20InitConvergenceParamP15NamedFloatParam");
-void Fn_InitIdFlags596B68(void*) __asm__("_Z17InitIdFlags596B68P13IdFlags596B68");
-void Fn_InitIdRefs50D52C(void*) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");
+extern u8 Vtable_7101813190[] __asm__("g_7101813190");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
+void InitConvergenceParam(void*) __asm__("_Z20InitConvergenceParamP15NamedFloatParam");
+void InitIdFlags596B68(void*) __asm__("_Z17InitIdFlags596B68P13IdFlags596B68");
+void InitIdRefs50D52C(void*) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");
 
 struct ObjA56958 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x1E8];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x1E8];
     u64 mUnk1F0;  // 0x1F0
     u64 mUnk1F8;  // 0x1F8
     u64 mUnk200;  // 0x200
@@ -66,22 +62,22 @@ void Fn_7100A56958(ObjA56958* self) __asm__("Fn_7100A56958");
 
 // 0x7100A56958
 void Fn_7100A56958(ObjA56958* self) {
-    self->mUnk00 = G_7101813190;
-    Fn_InitIdFlags596B68((u8*)self + 0x8);
-    Fn_InitConvergenceParam((u8*)self + 0x20);
-    Fn_InitConvergenceParam((u8*)self + 0x50);
-    Fn_7100226710((u8*)self + 0x80);
-    Fn_7100226710((u8*)self + 0xB0);
-    Fn_7100226710((u8*)self + 0xE0);
-    Fn_7100226710((u8*)self + 0x110);
-    Fn_7100226710((u8*)self + 0x140);
-    Fn_InitIdRefs50D52C((u8*)self + 0x170);
-    self->mUnk208 = 0x0;
-    self->mUnk1F0 = 0x0;
-    self->mUnk1F8 = 0x0;
-    self->mUnk200 = 0x0;
-    Fn_7100226710((u8*)self + 0x210);
-    u64 v1 = At<u64>(G_71013CB294, 0);
+    self->mVtable = Vtable_7101813190;
+    InitIdFlags596B68((u8*)self + 0x8);
+    InitConvergenceParam((u8*)self + 0x20);
+    InitConvergenceParam((u8*)self + 0x50);
+    ResetValueRange((u8*)self + 0x80);
+    ResetValueRange((u8*)self + 0xB0);
+    ResetValueRange((u8*)self + 0xE0);
+    ResetValueRange((u8*)self + 0x110);
+    ResetValueRange((u8*)self + 0x140);
+    InitIdRefs50D52C((u8*)self + 0x170);
+    self->mUnk208 = 0;
+    self->mUnk1F0 = 0;
+    self->mUnk1F8 = 0;
+    self->mUnk200 = 0;
+    ResetValueRange((u8*)self + 0x210);
+    u64 v1 = At<u64>(kNoRef, 0);
     u64 v2 = At<u64>(G_71013CB29C, 0);
     At<u64>(self, 0x254) = v1;
     At<u64>(self, 0x25C) = v2;
@@ -93,9 +89,9 @@ void Fn_7100A56958(ObjA56958* self) {
     self->mUnk298 = v2;
     At<u64>(self, 0x27C) = v1;
     At<u64>(self, 0x284) = v2;
-    u32 v3 = At<u32>(G_71013CB294, 0x10);
-    u32 v4 = At<u32>(G_71013CB294, 0x10);
-    At<Copy8<16>>(self, 0x2A4) = At<Copy8<16>>(G_71013CB294, 0x0);
+    u32 v3 = At<u32>(kNoRef, 0x10);
+    u32 v4 = At<u32>(kNoRef, 0x10);
+    At<Copy8<16>>(self, 0x2A4) = At<Copy8<16>>(kNoRef, 0);
     self->mUnk250 = v3;
     self->mUnk264 = v3;
     self->mUnk278 = v3;

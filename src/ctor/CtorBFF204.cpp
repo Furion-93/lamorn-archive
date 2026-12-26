@@ -2,12 +2,14 @@
 #include "types.h"
 #include "game/EntityLookup.h"
 
+#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
+
 template <class T>
 [[gnu::always_inline]] inline T& At(void* p, s64 off) {
     return *(T*)((u8*)p + off);
 }
 
-u64 Fn_7100366808(u64, u64, void*, u32, void*, u32, void*) __asm__("Fn_7100366808");
+u64 Fn_7100366808(u64, u64, void*, u64, void*, u32, void*) __asm__("Fn_7100366808");
 
 struct ObjBFF204 {
     u8 mPad0[0x98];
@@ -45,7 +47,7 @@ void Fn_7100BFF204(ObjBFF204* self, u64 a1) {
         if (v7 != 0) {
         } else {
             At<u8>(frame, 0x48) = 0x0;
-            Fn_7100366808(m31, a1, (u8*)self + 0xD0, 0x0, (u8*)self + 0xC0, 0x0, (frame + 0x0));
+            Fn_7100366808(m31, a1, (u8*)self + 0xD0, JUNK_X(3), (u8*)self + 0xC0, 0x0, (frame + 0x0));
         }
     }
 }

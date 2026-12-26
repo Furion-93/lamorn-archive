@@ -18,6 +18,8 @@ void Hud(GpuState& g, const HudCmd& c) {
         gHudMask = c;
     } else if (c.what == HudCmd::kSourcePart) {
         gSourcePart[0] = c.x, gSourcePart[1] = c.y;
+    } else if (c.what == HudCmd::kSmooth) {
+        SmoothTheScene(g);
     } else if (c.what == HudCmd::kFadeStart) {
         f.fbo = 0;
         const GLuint fbo = BindTargets(g);

@@ -16,11 +16,11 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 | | |
 |---|---|
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
-| PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley has only had a short look. Not tested yet: Ice Belt, Flare Pool, Great Mine and the other bosses |
+| PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. Not played yet: Ice Belt, Great Mines and the other bosses |
 | Graphics | OpenGL is the default. Vulkan can be chosen and has run on a real graphics card (RTX 4080 SUPER), but is not fully checked there yet |
-| Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): first test version for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
+| Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): test versions for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
-Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
+What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
 
 ## What the PC version adds
 
@@ -32,7 +32,10 @@ console; what changes is up to you.
 - Frame rate 60, 90, 120, 144 or unlimited, the game speed stays the same
 - Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
 - Field of view from 70 to 120 degrees
-- Sharper shadows and textures, more detail in the distance, anti-aliasing and sharpening
+- Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
+- Upscaling with AMD FSR 1 for slower graphics cards
+- Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
+- Sol Valley with changing weather (clouds, dust, sandstorms, thunderstorms) and light shafts of the sun
 - Four quality levels and a search for the best one on your PC; F4 compares with the original picture
 
 **Controls**
@@ -57,7 +60,12 @@ console; what changes is up to you.
 **New ways to play** (optional, one of the two at a time)
 - **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
   open goals, a shot of your choice and bounties in Sol Valley
-- **Randomizer:** swaps suits, beams and abilities by a seed. With logic on, nothing you need comes later than in the original
+- **Randomizer:** swaps suits, beams and abilities by a seed. With logic on, nothing you need comes later than in the original.
+  Hints when you save, a page with your finds, and the game's own window for what you get
+  - **After the Story:** start in Sol Valley with all areas open, beat the bosses for their keys, and open the Chrono Tower with 1 to 5
+    of them
+  - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside.
+    These two, and shuffling the expansions, need a list of places that is [not included yet](CHANGELOG.md#new-randomizer)
 
 **Launcher**
 - Checks your dump, sets the game up and starts it
@@ -98,6 +106,7 @@ launcher saves the log and system data without files of the game.
 
 | | |
 |---|---|
+| what changed | [CHANGELOG.md](CHANGELOG.md) |
 | contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | what each tool does | [tools/README.md](tools/README.md) |
 | notes on matching, checking and the PC version | [docs/claude/](docs/claude) |

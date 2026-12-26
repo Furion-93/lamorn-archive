@@ -31,7 +31,6 @@ struct Obj60B16C {
 
 void Destroy60B16C(Obj60B16C* o);  // 0x710060B16C
 
-// m: one load uses x0 instead of its copy in x19 (scheduling only)
 // 0x710060B16C
 void Destroy60B16C(Obj60B16C* o) {
     o->mVtable = g_71017B6D08;

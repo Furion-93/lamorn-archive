@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_71001A15E4(void*, void*, u64, u64, u64, u64, u64, u64, f32, u64, u64, u64) __asm__("Fn_71001A15E4");
+u64 Fallback(void*, void*, u64, u64, u64, u64, u64, u64, f32, u64, u64, u64) __asm__("Fn_71001A15E4");
 
 struct Obj2B9910 {
-    u8 mPad0[0x235F0];
+    u8 mPad00[0x235F0];
     f32 mUnk235F0;  // 0x235F0
     f32 mUnk235F4;  // 0x235F4
     f32 mUnk235F8;  // 0x235F8
@@ -24,14 +20,22 @@ struct Obj2B9910 {
     f32 mUnk2361C;  // 0x2361C
 };
 
-u64 Fn_71002B9910(Obj2B9910* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u32 a8, u64 a9, u64 a10, f32 f0) __asm__("Fn_71002B9910");
+struct Arg1_2B9910 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+u64 Fn_71002B9910(Obj2B9910* self, Arg1_2B9910* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u32 a8, u64 a9,
+                  u64 a10, f32 f0) __asm__("Fn_71002B9910");
 
 // 0x71002B9910
-u64 Fn_71002B9910(Obj2B9910* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u32 a8, u64 a9, u64 a10, f32 f0) {
+u64 Fn_71002B9910(Obj2B9910* self, Arg1_2B9910* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u32 a8, u64 a9,
+                  u64 a10, f32 f0) {
     alignas(16) u8 frame[0x40];
-    f32 v0 = At<f32>(a1, 0x0);
-    f32 v1 = At<f32>(a1, 0x4);
-    f32 v2 = At<f32>(a1, 0x8);
+    f32 v0 = a1->mUnk00;
+    f32 v1 = a1->mUnk04;
+    f32 v2 = a1->mUnk08;
     f32 v3 = self->mUnk235F8;
     f32 v4 = self->mUnk235FC;
     f32 t0 = v0 - v4;
@@ -53,14 +57,14 @@ u64 Fn_71002B9910(Obj2B9910* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     f32 t8 = __builtin_elementwise_fma(v3, t0, t3);
     f32 v13 = self->mUnk23610;
     f32 v14 = self->mUnk23614;
-    At<u32>(frame, 0x10) = (u32)(u32)(u64)a10;
-    At<u32>(frame, 0x8) = (u32)(u32)(u64)a9;
+    At<u32>(frame, 0x10) = (u32)(u64)a10;
+    At<u32>(frame, 0x8) = (u32)(u64)a9;
     f32 t9 = __builtin_elementwise_fma(v7, t2, t8);
-    At<u32>(frame, 0x0) = (u32)(u32)(u64)a8;
+    At<u32>(frame, 0) = (u32)(u64)a8;
     f32 t10 = __builtin_elementwise_fma(v13, t2, t5);
     f32 t11 = __builtin_elementwise_fma(v14, t2, t7);
     At<f32>(frame, 0x2C) = t9;
     At<f32>(frame, 0x24) = t10;
     At<f32>(frame, 0x28) = t11;
-    return Fn_71001A15E4(self, (frame + 0x24), a2, a3, a4, a5, a6, a7, f0, (u64)At<u32>(frame, 0x0), (u64)At<u32>(frame, 0x8), (u64)At<u32>(frame, 0x10));
+    return Fallback(self, frame + 0x24, a2, a3, a4, a5, a6, a7, f0, (u64)At<u32>(frame, 0), (u64)At<u32>(frame, 0x8), (u64)At<u32>(frame, 0x10));
 }

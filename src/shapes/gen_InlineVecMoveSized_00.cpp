@@ -25,6 +25,7 @@ void T_Dtor_71008EEF48(void*) __asm__("Fn_71008EEF48");
 void T_Dtor_71008FB888(void*) __asm__("Fn_71008FB888");
 void T_Dtor_7100901828(void*) __asm__("Fn_7100901828");
 void T_Dtor_710093B7A0(void*) __asm__("Fn_710093B7A0");
+void T_Dtor_710093B898(void*) __asm__("Fn_710093B898");
 void T_Dtor_710093F108(void*) __asm__("Fn_710093F108");
 void T_Dtor_710096CF20(void*) __asm__("Fn_710096CF20");
 void T_Dtor_710096DEE8(void*) __asm__("Fn_710096DEE8");
@@ -129,6 +130,10 @@ InlineVec24* F_71008EEF70(InlineVec24* self, InlineVec24* other) __asm__("Fn_710
 InlineVec24* F_71008FB894(InlineVec24* self, InlineVec24* other) __asm__("Fn_71008FB894");
 // 0x71008FB894
 [[gnu::noinline, gnu::cold]] InlineVec24* F_71008FB894(InlineVec24* self, InlineVec24* other) { return InlineVecMoveSized<T_Dtor_71008FB888, 0x50>(self, other); }
+
+InlineVec24* F_7100950BE0(InlineVec24* self, InlineVec24* other) __asm__("InlineVecMoveSized_7100950BE0");
+// 0x7100950BE0
+[[gnu::noinline, gnu::cold]] InlineVec24* F_7100950BE0(InlineVec24* self, InlineVec24* other) { return InlineVecMoveSized<T_Dtor_710093B898, 8>(self, other); }
 
 InlineVec24* F_710096DEEC(InlineVec24* self, InlineVec24* other) __asm__("Fn_710096DEEC");
 // 0x710096DEEC

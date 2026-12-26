@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_71017BAA10[] __asm__("g_71017BAA10");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 Vtable_71017BAA10[] __asm__("g_71017BAA10");
 extern u8 G_71017BAA40[] __asm__("g_71017BAA40");
-extern u8 G_7101825338[] __asm__("g_7101825338");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct ObjA48B8C {
     u64 mUnk00;  // 0x00
@@ -28,27 +24,22 @@ RetA48B8C Fn_7100A48B8C(ObjA48B8C* self) __asm__("Fn_7100A48B8C");
 // 0x7100A48B8C
 RetA48B8C Fn_7100A48B8C(ObjA48B8C* self) {
     RetA48B8C ret;
-    u64 r0 = Fn__ZnwmPKcPv(0x30, G_71013B3A56, 0x0);
-    At<u32>((void*)r0, 0x8) = 0x1;
-    At<void*>((void*)r0, 0x0) = G_71017BAA10;
-    At<u32>((void*)r0, 0x18) = 0x49414C53;
-    At<void*>((void*)r0, 0x10) = G_71017BAA40;
+    u64 r0 = AllocTagged(0x30, kAllocTag, 0);
+    At<u32>(r0, 0x8) = 1;
+    At<void*>(r0, 0) = Vtable_71017BAA10;
+    At<u32>(r0, 0x18) = 0x49414C53;
+    At<void*>(r0, 0x10) = G_71017BAA40;
     u64 v0 = self->mUnk00;
-    u64 v1 = self->mUnk08;
-    At<u64>((void*)r0, 0x24) = v1;
+    At<u64>(r0, 0x24) = self->mUnk08;
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
-    At<u64>((void*)r0, 0x1C) = v0;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u32 m3;
-    u32 t5 = __atomic_sub_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m3 = t5;
-    if ((s32)m3 <= (s32)0x0u) {
-        u64 v2 = At<u64>(G_7101825338, 0);  // cold
-        u64 v3 = At<u64>((void*)v2, 0x8);  // cold
-        ((void (*)(void*, u64))v3)(G_7101825338, v3);  // cold
+    At<u64>(r0, 0x1C) = v0;
+    __atomic_add_fetch(&At<u32>(kEmptyOwner, 0x8), 1, __ATOMIC_ACQ_REL);
+    u32 m3 = __atomic_sub_fetch(&At<u32>(kEmptyOwner, 0x8), 1, __ATOMIC_ACQ_REL);
+    if ((s32)m3 <= 0) {
+        u64 v3 = At<u64>(At<u64>(kEmptyOwner, 0), 0x8);  // cold
+        ((void (*)(void*, u64))v3)(kEmptyOwner, v3);  // cold
         return ret;  // cold
-    } else {
-        return ret;
     }
+    return ret;
 }

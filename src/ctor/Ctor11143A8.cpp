@@ -1,5 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats2f {
     f32 f0, f1;
@@ -13,18 +14,13 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BE8F4[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
+extern u8 kPitchMin[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
 Floats4f Fn_710041D02C(void*, f32, f32) __asm__("Fn_710041D02C") NOCAPTURE;
 u64 Fn_7100E7493C(u64, u64) __asm__("Fn_7100E7493C");
 u64 Fn_7100E74AD0(u64, u64) __asm__("Fn_7100E74AD0");
-f32 Fn_Acos739C60(f32, f32) __asm__("_Z10Acos739C60f");
-u64 Fn_CastEntity6BE93C(u64) __asm__("_Z16CastEntity6BE93CP10EntityBase");
-u64 Fn_FindAliveEntity31DF70(void*, u64) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");
+f32 Acos739C60(f32, f32) __asm__("_Z10Acos739C60f");
+u64 CastEntity6BE93C(u64) __asm__("_Z16CastEntity6BE93CP10EntityBase");
+u64 FindAliveEntity31DF70(void*, u64) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");
 Floats3f Fn_FramePoint2C14F0_WorldPoint(void*) __asm__("_ZNK16FramePoint2C14F010WorldPointEv") NOCAPTURE;
 Floats4f Fn_QuatMul(void*, void*) __asm__("_Z7QuatMulRK5QuatWS1_") NOCAPTURE;
 Floats3f Fn_QuatRotate(void*, void*) __asm__("_Z10QuatRotateRK5QuatWRK5QVec3") NOCAPTURE;
@@ -34,7 +30,7 @@ f32 Fn_Vec3Length(void*) __asm__("_Z10Vec3LengthPK9AudioVec3") NOCAPTURE;
 void Fn_memcpy(void*, u64, u64) __asm__("memcpy") NOCAPTURE;
 
 struct Obj11143A8 {
-    u8 mPad0[0x2C];
+    u8 mPad00[0x2C];
     u32 mUnk2C;  // 0x2C
 };
 
@@ -51,15 +47,15 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
     u64 m29;
     if (!(t1 < 0.0f)) {
         u32 v3 = self->mUnk2C;
-        u64 r0 = Fn_FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v3);
-        u64 r1 = Fn_CastEntity6BE93C(r0);
-        u64 v4 = At<u64>((void*)r1, 0xA8);
-        u64 v5 = At<u64>((void*)v4, 0x8);
+        u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v3);
+        u8* r1 = (u8*)CastEntity6BE93C(r0);
+        u8* v4 = At<u8*>(r1, 0xA8);
+        u64 v5 = At<u64>(v4, 0x8);
         u64 m26;
         if (v5 == 0) {
             m26 = v5;
         } else {
-            u32 v6 = (u32)At<u8>(a3, 0x6C);
+            u32 v6 = At<u8>(a3, 0x6C);
             void* m2;
             u64 m0;
             if (v6 == 0) {
@@ -68,25 +64,25 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
                 m2 = a2;
                 m0 = r2;
             } else {
-                u64 r3 = Fn_7100E7493C(v5, 0x1);
+                u64 r3 = Fn_7100E7493C(v5, 1);
                 m2 = a2;
                 m0 = r3;
             }
-            u32 v8 = (u32)At<u8>(a3, 0x6C);
-            u32 v9 = At<u32>((void*)m2, 0x18);
+            u32 v8 = At<u8>(a3, 0x6C);
+            u32 v9 = At<u32>(m2, 0x18);
             u64 m24;
-            if (((v8 != 0x0u) ? (s32)(u32)m0 <= (s32)0x1u : 1) ? (s32)(u32)m0 >= (s32)v9 : 0) {
+            if (((v8 != 0) ? (s32)(u32)m0 <= (s32)1 : 1) ? (s32)(u32)m0 >= (s32)v9 : 0) {
                 m24 = m0;
             } else {
-                u64 v10 = At<u64>((void*)m2, 0x10);
-                u64 t2 = (u64)(v10 + (u64)(s64)(s32)(u32)m0 * (u64)(s64)(s32)0x28u);
-                u64 t3 = (u64)(t2 + 0x8ull);
-                Fn_memcpy((locC + 0x6C), t3, 0x28);
-                Floats3f r5 = Fn_FramePoint2C14F0_WorldPoint((locC + 0x6C));
+                u64 v10 = At<u64>(m2, 0x10);
+                u64 t2 = v10 + (u64)(s64)(s32)(u32)m0 * (u64)(s64)(s32)0x28u;
+                u64 t3 = t2 + 8;
+                Fn_memcpy(locC + 0x6C, t3, 0x28);
+                Floats3f r5 = Fn_FramePoint2C14F0_WorldPoint(locC + 0x6C);
                 f32 v11 = At<f32>(a3, 0x4C);
-                f32 r6 = Fn_Acos739C60(v11, r5.f1);
-                f32 v12 = At<f32>(G_71013BE8F4, 0);
-                u32 v13 = (u32)At<u8>(a3, 0x6D);
+                f32 r6 = Acos739C60(v11, r5.f1);
+                f32 v12 = At<f32>(kPitchMin, 0);
+                u32 v13 = At<u8>(a3, 0x6D);
                 f32 t4 = r6 + v12;
                 At<f32>(locC, 0x68) = t4;
                 f32 m3;
@@ -94,13 +90,13 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
                 f32 m5;
                 f32 m6;
                 if (v13 == 0) {
-                    Floats4f r7 = Fn_RotationX6AB2E8((locC + 0x68), t4, v12);
+                    Floats4f r7 = Fn_RotationX6AB2E8(locC + 0x68, t4, v12);
                     m3 = r7.f0;
                     m4 = r7.f1;
                     m5 = r7.f2;
                     m6 = r7.f3;
                 } else {
-                    Floats4f r8 = Fn_710041D02C((locC + 0x68), t4, v12);
+                    Floats4f r8 = Fn_710041D02C(locC + 0x68, t4, v12);
                     m3 = r8.f0;
                     m4 = r8.f1;
                     m5 = r8.f2;
@@ -109,30 +105,30 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
                 At<f32>(locC, 0x58) = m3;
                 At<f32>(locC, 0x5C) = m4;
                 f32 v14 = At<f32>(a3, 0x5C);
-                u32 v15 = (u32)At<u8>(a3, 0x6C);
+                u32 v15 = At<u8>(a3, 0x6C);
                 At<f32>(locC, 0x60) = m5;
                 At<f32>(locC, 0x64) = m6;
-                f32 t5 = -(v14);
-                f32 t6 = (v15 == 0x0u) ? v14 : t5;
-                Floats2f r9 = ((Floats2f (*)(f32, f32))Fn_Acos739C60)(t6, t5);
+                f32 t5 = -v14;
+                f32 t6 = (v15 == 0) ? v14 : t5;
+                Floats2f r9 = ((Floats2f (*)(f32, f32))Acos739C60)(t6, t5);
                 At<f32>(locC, 0x54) = r9.f0;
-                Floats4f r10 = Fn_QuatRotationY((locC + 0x54), r9.f0, r9.f1);
+                Floats4f r10 = Fn_QuatRotationY(locC + 0x54, r9.f0, r9.f1);
                 At<f32>(locC, 0x44) = r10.f0;
                 At<f32>(locC, 0x48) = r10.f1;
                 At<f32>(locC, 0x4C) = r10.f2;
                 At<f32>(locC, 0x50) = r10.f3;
-                Floats4f r11 = Fn_QuatMul((locC + 0x44), (locC + 0x58));
-                u32 v16 = (u32)At<u8>(a3, 0x6C);
+                Floats4f r11 = Fn_QuatMul(locC + 0x44, locC + 0x58);
+                u32 v16 = At<u8>(a3, 0x6C);
                 At<f32>(locC, 0x34) = r11.f0;
                 At<f32>(locC, 0x38) = r11.f1;
                 At<f32>(locC, 0x3C) = r11.f2;
                 At<f32>(locC, 0x40) = r11.f3;
-                u64 t7 = (u64)((v16 == 0x0u) ? (u64)(u64)a3 : (u64)((u64)a3 + 0x18));
-                u64 v17 = At<u64>((void*)t7, 0x0);
-                u32 v18 = At<u32>((void*)t7, 0x8);
+                u8* t7 = (u8*)((u64)((v16 == 0) ? (u64)a3 : (u64)((u64)a3 + 0x18)));
+                u64 v17 = At<u64>(t7, 0);
+                u32 v18 = At<u32>(t7, 0x8);
                 At<u64>(locC, 0x24) = v17;
                 At<u32>(locC, 0x2C) = v18;
-                Floats3f r12 = Fn_QuatRotate((locC + 0x34), (locC + 0x24));
+                Floats3f r12 = Fn_QuatRotate(locC + 0x34, locC + 0x24);
                 f32 v19 = At<f32>(a3, 0x4C);
                 f32 v20 = At<f32>(a3, 0x50);
                 f32 v21 = At<f32>(a3, 0x44);
@@ -157,15 +153,15 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
                 At<f32>(locC, 0xC) = t16;
                 At<f32>(locC, 0x10) = t17;
                 At<f32>(locC, 0x14) = t19;
-                f32 r13 = Fn_Vec3Length((locC + 0x18));
-                f32 r14 = Fn_Vec3Length((locC + 0xC));
+                f32 r13 = Fn_Vec3Length(locC + 0x18);
+                f32 r14 = Fn_Vec3Length(locC + 0xC);
                 u64 m22;
                 if (r13 >= r14) {
-                    m22 = 0x0;
+                    m22 = 0;
                 } else {
                     f32 v25 = At<f32>(locC, 0x18);
                     f32 v26 = At<f32>(locC, 0x1C);
-                    u32 v27 = (u32)At<u8>(a3, 0x6D);
+                    u32 v27 = At<u8>(a3, 0x6D);
                     f32 v28 = At<f32>(locC, 0xC);
                     f32 v29 = At<f32>(locC, 0x10);
                     f32 t20 = v29 - v26;
@@ -183,12 +179,12 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
                     u64 m15;
                     if (v27 == 0) {
                         m12 = t25;
-                        m15 = 0x0;
+                        m15 = 0;
                     } else {
-                        At<f32>(locC, 0x0) = t21;
-                        At<u32>(locC, 0x4) = 0x0;
+                        At<f32>(locC, 0) = t21;
+                        At<u32>(locC, 0x4) = 0;
                         At<f32>(locC, 0x8) = t22;
-                        f32 r15 = Fn_Vec3Length((locC + 0x0));
+                        f32 r15 = Fn_Vec3Length(locC);
                         f32 m9;
                         if (!(r15 > 0.0f)) {
                             m9 = t25;
@@ -200,7 +196,7 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
                             m9 = t28;
                         }
                         m12 = m9;
-                        m15 = 0x0;
+                        m15 = 0;
                     }
                     f32 t29 = m12 - t25;
                     f32 v33 = At<f32>(locC, 0x14);
@@ -227,7 +223,7 @@ u64 Init11143A8(Obj11143A8* self, u8* a1, u8* a2, u8* a3) {
         }
         m29 = m26;
     } else {
-        m29 = (u64)(u64)self;
+        m29 = (u64)self;
     }
     return m29;
 }

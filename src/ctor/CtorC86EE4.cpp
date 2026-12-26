@@ -1,20 +1,14 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern ENGINE_API u8 G_71017FAD50[] __asm__("g_71017FAD50");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern ENGINE_API u8 Vtable_71017FAD50[] __asm__("g_71017FAD50");
 extern u8 G_71017FAD80[] __asm__("g_71017FAD80");
-extern u8 G_7101825338[] __asm__("g_7101825338");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
-struct ObjC86EE4 {
-    u8 mData[1];
-};
+struct ObjC86EE4;
 
 struct RetC86EE4 {
     void* mUnk00;  // 0x00
@@ -27,23 +21,21 @@ RetC86EE4 InitC86EE4(ObjC86EE4* self, u64 a1, u64 a2);
 // 0x7100C86EE4
 RetC86EE4 InitC86EE4(ObjC86EE4* self, u64 a1, u64 a2) {
     RetC86EE4 ret;
-    u64 r0 = Fn__ZnwmPKcPv(0x20, G_71013B3A56, 0x0);
+    u64 r0 = AllocTagged(0x20, kAllocTag, 0);
     At<u64>((void*)r0, 0x18) = a2;
-    At<u32>((void*)r0, 0x8) = 0x1;
-    At<void*>((void*)r0, 0x0) = G_71017FAD50;
+    At<u32>((void*)r0, 0x8) = 1;
+    At<void*>((void*)r0, 0) = Vtable_71017FAD50;
     At<void*>((void*)r0, 0x10) = G_71017FAD80;
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+    __atomic_add_fetch((u32*)(kEmptyOwner + 0x8), 1, __ATOMIC_ACQ_REL);
     u32 m3;
-    u32 t5 = __atomic_sub_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+    u32 t5 = __atomic_sub_fetch((u32*)(kEmptyOwner + 0x8), 1, __ATOMIC_ACQ_REL);
     m3 = t5;
-    if ((s32)m3 <= (s32)0x0u) {
-        u64 v0 = At<u64>(G_7101825338, 0);  // cold
-        u64 v1 = At<u64>((void*)v0, 0x8);  // cold
-        ((void (*)(void*, u64))v1)(G_7101825338, v1);  // cold
+    if ((s32)m3 <= (s32)0) {
+        u64 v1 = (u64)VtableEntry(kEmptyOwner, 0x8);  // cold
+        ((void (*)(void*, u64))v1)(kEmptyOwner, v1);  // cold
         return ret;  // cold
-    } else {
-        return ret;
     }
+    return ret;
 }

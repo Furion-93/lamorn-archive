@@ -1,19 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_7101822AF0[] __asm__("g_7101822AF0");
+extern u8 Vtable_7101822AF0[] __asm__("g_7101822AF0");
 extern ENGINE_API u8 Got_71018231E8[];  // GOT entry 0x71018231E8
-u64 Fn_7100139D9C(void*, u64, u64) __asm__("Fn_7100139D9C");
-void Fn_Init830ED0(void*, u64, u64, u64, u64, u64, f32, f32) __asm__("_Z10Init830ED0fP9Obj830ED0mPhS1_S1_fS1_");
+u64 InitEmptyParams(void*, u64, u64) __asm__("Fn_7100139D9C");
+void Init830ED0(void*, u64, u64, u64, u64, u64, f32, f32) __asm__("_Z10Init830ED0fP9Obj830ED0mPhS1_S1_fS1_");
 
 struct Obj830DF0 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x4F8];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x4F8];
     u8 mUnk500;  // 0x500
     u8 mPad501[0x87];
     u8 mUnk588;  // 0x588
@@ -39,25 +34,26 @@ struct Obj830DF0 {
     u8 mUnk890;  // 0x890
 };
 
-u64 Init830DF0(f32 f0, Obj830DF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f1, f32 f2, f32 f3, u64 a7, u64 a8, u64 a9, u64 a10);
+u64 Init830DF0(f32 f0, Obj830DF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f1, f32 f2, f32 f3,
+               u64 a7, u64 a8, u64 a9, u64 a10);
 
 // 0x7100830DF0
-u64 Init830DF0(f32 f0, Obj830DF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f1, f32 f2, f32 f3, u64 a7, u64 a8, u64 a9, u64 a10) {
-    self->mUnk00 = G_7101822AF0;
-    Fn_Init830ED0((u8*)self + 0x8, a3, a1, a2, a7, a8, f0, f2);
-    Fn_Init830ED0((u8*)self + 0x258, a6, a4, a5, a9, a10, f1, f3);
-    self->mUnk500 = 0x0;
-    self->mUnk588 = 0x0;
-    self->mUnk610 = 0x0;
-    self->mUnk678 = 0x0;
-    self->mUnk6C0 = 0x0;
-    self->mUnk708 = 0x0;
-    self->mUnk750 = 0x0;
-    self->mUnk798 = 0x0;
-    self->mUnk7E0 = 0x0;
-    self->mUnk848 = 0x1;
-    u64 v0 = (u64)Got_71018231E8;
-    self->mUnk820 = 0x0;
-    self->mUnk890 = 0x0;
-    return Fn_7100139D9C((u8*)self + 0x828, v0, 0x200000);
+u64 Init830DF0(f32 f0, Obj830DF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f1, f32 f2, f32 f3,
+               u64 a7, u64 a8, u64 a9, u64 a10) {
+    self->mVtable = Vtable_7101822AF0;
+    Init830ED0((u8*)self + 0x8, a3, a1, a2, a7, a8, f0, f2);
+    Init830ED0((u8*)self + 0x258, a6, a4, a5, a9, a10, f1, f3);
+    self->mUnk500 = 0;
+    self->mUnk588 = 0;
+    self->mUnk610 = 0;
+    self->mUnk678 = 0;
+    self->mUnk6C0 = 0;
+    self->mUnk708 = 0;
+    self->mUnk750 = 0;
+    self->mUnk798 = 0;
+    self->mUnk7E0 = 0;
+    self->mUnk848 = 1;
+    self->mUnk820 = 0;
+    self->mUnk890 = 0;
+    return InitEmptyParams((u8*)self + 0x828, (u64)Got_71018231E8, 0x200000);
 }

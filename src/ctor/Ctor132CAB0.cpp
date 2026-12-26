@@ -1,23 +1,18 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
-typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "types.h"
+#include "util/RawMemory.h"
+typedef float32x4_t v4f;
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern u8 G_71013BE220[] __asm__("g_71013BE220") __attribute__((aligned(8)));
 extern u8 G_71013BE958[] __asm__("g_71013BE958") __attribute__((aligned(8)));
-extern u8 G_71013BE960[] __asm__("g_71013BE960") __attribute__((aligned(8)));
+extern u8 kMinLengthSq[] __asm__("g_71013BE960") __attribute__((aligned(8)));
 extern u8 G_71013BEBE4[] __asm__("g_71013BEBE4") __attribute__((aligned(4)));
-extern u8 G_71013BF300[] __asm__("g_71013BF300") __attribute__((aligned(8)));
+extern u8 kUpXYCF[] __asm__("g_71013BF300") __attribute__((aligned(8)));
 
-struct Obj132CAB0 {
-    u8 mData[1];
-};
+struct Obj132CAB0;
 
 struct Ret132CAB0 {
     f32 mUnk00;  // 0x00
@@ -41,21 +36,20 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self);
 // 0x710132CAB0
 Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
     Ret132CAB0 ret;
-    u64 t0 = (u64)((u64)(u64)self + 0x6FA4ull);
-    u32 v0 = At<u32>((void*)t0, 0x0);
+    u8* t0 = (u8*)((u64)((u64)self + 0x6FA4ull));
+    u32 v0 = At<u32>(t0, 0);
     f32 m22;
     f32 m24;
     v4f m27;
     f32 m21;
     f32 m28;
-    f32 m25;
     if (v0 != 0) {
-        f32 v1 = At<f32>((void*)t0, 0x50);  // cold
-        f32 v2 = At<f32>((void*)t0, 0x54);  // cold
+        f32 v1 = At<f32>(t0, 0x50);  // cold
+        f32 v2 = At<f32>(t0, 0x54);  // cold
         f32 v3 = At<f32>(G_71013BE958, 0);  // cold
         f32 t1 = v1 + 0.0f;  // cold
         f32 t2 = v2 + v3;  // cold
-        f64 v4 = At<f64>(G_71013BF300, 0);  // cold
+        f64 v4 = At<f64>(kUpXYCF, 0);  // cold
         v4f t3 = vcombine_f32(vpadd_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v4, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v4, vdupq_n_f64(0), 0)))), vdup_n_f32(0));  // cold
         ret.mUnk00 = t1;  // cold
         ret.mUnk04 = t2;  // cold
@@ -69,7 +63,7 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
         u64 v5 = At<u64>(G_71013BE220, 0);  // cold
         u64 v6 = At<u64>(G_71013BE220, 0x8);  // cold
         v4f t11 = vmulxq_laneq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))), t10, 0);  // cold
-        f32 v7 = At<f32>((void*)t0, 0x58);  // cold
+        f32 v7 = At<f32>(t0, 0x58);  // cold
         f32 v8 = At<f32>(G_71013BEBE4, 0);  // cold
         f32 t12 = v7 + 0.0f;  // cold
         f32 t13 = vgetq_lane_f32(t11, 2);  // cold
@@ -93,12 +87,11 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
         m27 = t11;  // cold
         m21 = t20;  // cold
         m28 = t13;  // cold
-        m25 = t12;  // cold
     } else {
-        f32 v9 = At<f32>((void*)t0, 0x1C);
-        f32 v10 = At<f32>((void*)t0, 0x20);
-        f32 v11 = At<f32>((void*)t0, 0x14);
-        f32 v12 = At<f32>((void*)t0, 0x18);
+        f32 v9 = At<f32>(t0, 0x1C);
+        f32 v10 = At<f32>(t0, 0x20);
+        f32 v11 = At<f32>(t0, 0x14);
+        f32 v12 = At<f32>(t0, 0x18);
         f32 t24 = v12 + v12;
         f32 t25 = v9 + v9;
         f32 t26 = v11 * t24;
@@ -119,17 +112,15 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
         f32 t40 = t37 * 0.5f;
         f32 t41 = t38 * 0.5f;
         f32 t42 = t39 * 0.5f;
-        f32 v14 = At<f32>((void*)t0, 0x2C);
-        f32 v15 = At<f32>((void*)t0, 0x30);
-        f32 t43 = v15 - t41;
+        f32 v14 = At<f32>(t0, 0x2C);
+        f32 t43 = At<f32>(t0, 0x30) - t41;
         f32 t44 = v14 - t40;
-        f32 v16 = At<f32>((void*)t0, 0x34);
-        f32 t45 = v16 - t42;
+        f32 t45 = At<f32>(t0, 0x34) - t42;
         v4f m16;
         f32 m15;
         f32 m17;
         if ((u32)(0x7F800000u & (u32)~t35) == 0) {
-            m16 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+            m16 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
             m15 = 0.0f;  // cold
             m17 = 0.0f;  // cold
         } else {
@@ -138,7 +129,7 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
             f32 m9;
             f32 m11;
             if ((u32)(0x7F800000u & (u32)~t46) == 0) {
-                m10 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+                m10 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
                 m9 = 0.0f;  // cold
                 m11 = 0.0f;  // cold
             } else {
@@ -147,19 +138,18 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
                 f32 m4;
                 f32 m6;
                 if ((u32)(0x7F800000u & (u32)~t47) == 0) {
-                    m5 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // warm 1
+                    m5 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // warm 1
                     m4 = 0.0f;  // warm 1
                     m6 = 0.0f;  // warm 1
                 } else {
-                    f32 t48 = t33 * t33;
-                    f32 t49 = __builtin_elementwise_fma(t32, t32, t48);
-                    f32 v17 = At<f32>(G_71013BE960, 0);
+                    f32 t49 = __builtin_elementwise_fma(t32, t32, t33 * t33);
+                    f32 v17 = At<f32>(kMinLengthSq, 0);
                     [[gnu::nodebug]] f32 t50 = __builtin_elementwise_fma(t36, t36, t49);
                     v4f m1;
                     f32 m0;
                     f32 m2;
                     if (!(t50 >= v17)) {
-                        m1 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                        m1 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                         m0 = 0.0f;
                         m2 = 0.0f;
                     } else {
@@ -217,13 +207,12 @@ Ret132CAB0 Init132CAB0(Obj132CAB0* self) {
         m27 = m16;
         m21 = m15;
         m28 = m17;
-        m25 = t74;
     }
     ret.mUnk1C = m22;
     ret.mUnk20 = m24;
     ret.mUnk24 = vgetq_lane_f32(m27, 0);
     ret.mUnk28 = m21;
     ret.mUnk2C = m28;
-    ret.mUnk30 = 0x453B8000;
+    ret.mUnk30 = FloatBits(3000.0f);
     return ret;
 }

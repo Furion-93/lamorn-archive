@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 u64 Fn_7100DDD484(void*) __asm__("Fn_7100DDD484");
 u64 Fn_7100DFAE64(u64, void*, u64, u64) __asm__("Fn_7100DFAE64");
 
 struct ObjE244E4 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u64 mUnk18;  // 0x18
     u64 mUnk20;  // 0x20
     u64 mUnk28;  // 0x28
@@ -25,61 +21,46 @@ u32 InitE244E4(ObjE244E4* self, u8* a1, u64 a2) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnk30;
     u32 v1 = self->mUnk34;
-    u64 t0 = (u64)(((u64)v0 >> 26) & 0x7);
-    u64 t1 = (u64)(((u64)v1 >> 26) & 0x7);
-    u64 t2 = (u64)((u64)v0 & 0x7FFull);
+    u64 t0 = (u64)(((u64)v0 >> 26) & 7);
+    u64 t1 = (u64)(((u64)v1 >> 26) & 7);
     u64 t3 = (u64)&((u64*)(a1 + 0x18))[t0];
-    u64 v2 = At<u64>((void*)t3, 0x0);
+    u64 v2 = At<u64>(t3, 0);
     u64 t4 = (u64)&((u64*)(a1 + 0x18))[t1];
-    u64 v3 = At<u64>((void*)t4, 0x0);
-    u64 t5 = (u64)&((f32*)(v2))[t2];
-    u64 t6 = (u64)((u64)v1 & 0x7FFull);
-    u64 t7 = (u64)&((f32*)(v3))[t6];
+    u64 v3 = At<u64>(t4, 0);
+    u64 t5 = (u64)&((f32*)(v2))[((u64)v0 & 0x7FFull)];
+    u64 t7 = (u64)&((f32*)(v3))[((u64)v1 & 0x7FFull)];
     u64 r0 = Fn_7100DDD484(a1);
     u32 m2;
     if (r0 == 0) {
         u64 v4 = self->mUnk20;
-        u64 v5 = At<u64>((void*)v4, 0x0);
-        u64 v6 = At<u64>((void*)v5, 0x30);
-        ((void (*)(u64, void*, u64, u64))v6)(v4, a1, (u64)(u32)a2, t5);
+        ((void (*)(u64, void*, u64, u64))VtableEntry(v4, 0x30))(v4, a1, (u64)(u32)a2, t5);
         u64 v7 = self->mUnk28;
-        u64 v8 = At<u64>((void*)v7, 0x0);
-        u64 v9 = At<u64>((void*)v8, 0x48);
-        ((void (*)(u64, void*, u64, u64))v9)(v7, a1, (u64)(u32)a2, t7);
-        m2 = 0x1;
+        ((void (*)(u64, void*, u64, u64))VtableEntry(v7, 0x48))(v7, a1, (u64)(u32)a2, t7);
+        m2 = 1;
     } else {
         u64 v10 = self->mUnk18;
-        At<u32>(frame, 0x8) = 0x0;
-        At<u64>(frame, 0x0) = 0x0;
-        u64 v11 = At<u64>((void*)v10, 0x0);
-        u64 v12 = At<u64>((void*)v11, 0x30);
-        u64 r3 = ((u64 (*)(u64, void*, u64, void*))v12)(v10, a1, (u64)(u32)a2, (frame + 0x0));
+        At<u32>(frame, 0x8) = 0;
+        At<u64>(frame, 0) = 0;
+        u64 v12 = At<u64>(At<u64>(v10, 0), 0x30);
+        u64 r3 = ((u64 (*)(u64, void*, u64, void*))v12)(v10, a1, (u64)(u32)a2, frame);
         u32 m1;
         if ((((u32)r3 >> 0) & 1) == 0) {
             u64 v13 = self->mUnk20;
-            u64 v14 = At<u64>((void*)v13, 0x0);
-            u64 v15 = At<u64>((void*)v14, 0x30);
-            ((void (*)(u64, void*, u64, u64))v15)(v13, a1, (u64)(u32)a2, t5);
+            ((void (*)(u64, void*, u64, u64))VtableEntry(v13, 0x30))(v13, a1, (u64)(u32)a2, t5);
             u64 v16 = self->mUnk28;
-            u64 v17 = At<u64>((void*)v16, 0x0);
-            u64 v18 = At<u64>((void*)v17, 0x48);
-            ((void (*)(u64, void*, u64, u64))v18)(v16, a1, (u64)(u32)a2, t7);
-            m1 = 0x0;
+            ((void (*)(u64, void*, u64, u64))VtableEntry(v16, 0x48))(v16, a1, (u64)(u32)a2, t7);
+            m1 = 0;
         } else {
-            u64 r6 = Fn_7100DFAE64(r0, (frame + 0x0), t5, t7);
+            u64 r6 = Fn_7100DFAE64(r0, frame, t5, t7);
             u32 m0;
             if ((((u32)r6 >> 0) & 1) != 0) {
-                m0 = 0x1;
+                m0 = 1;
             } else {
                 u64 v19 = self->mUnk20;
-                u64 v20 = At<u64>((void*)v19, 0x0);
-                u64 v21 = At<u64>((void*)v20, 0x30);
-                ((void (*)(u64, void*, u64, u64))v21)(v19, a1, (u64)(u32)a2, t5);
+                ((void (*)(u64, void*, u64, u64))VtableEntry(v19, 0x30))(v19, a1, (u64)(u32)a2, t5);
                 u64 v22 = self->mUnk28;
-                u64 v23 = At<u64>((void*)v22, 0x0);
-                u64 v24 = At<u64>((void*)v23, 0x48);
-                ((void (*)(u64, void*, u64, u64))v24)(v22, a1, (u64)(u32)a2, t7);
-                m0 = 0x0;
+                ((void (*)(u64, void*, u64, u64))VtableEntry(v22, 0x48))(v22, a1, (u64)(u32)a2, t7);
+                m0 = 0;
             }
             m1 = m0;
         }

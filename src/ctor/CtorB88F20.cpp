@@ -1,17 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-f32 Fn_7100595648(void*) __asm__("Fn_7100595648");
-u64 Fn_CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
-u64 Fn_CInputStream_ReadLong(void*) __asm__("_ZN12CInputStream8ReadLongEv");
+f32 ReadFloatCurve(void*) __asm__("Fn_7100595648");
+u64 CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
+u64 CInputStream_ReadLong(void*) __asm__("_ZN12CInputStream8ReadLongEv");
 
 struct ObjB88F20 {
     u32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    u32 mUnk08;  // 0x08
+    u32 mUnk0C;  // 0x0C
 };
 
 void InitB88F20(ObjB88F20* self, u8* a1);
@@ -19,43 +18,36 @@ void InitB88F20(ObjB88F20* self, u8* a1);
 // 0x7100B88F20
 void InitB88F20(ObjB88F20* self, u8* a1) {
     alignas(4) u8 locC[0x4];
-    u32 v0 = (u32)At<u8>(a1, 0x29);
-    At<u8>(locC, 0x0) = 0x0;
+    u32 v0 = At<u8>(a1, 0x29);
+    At<u8>(locC, 0) = 0;
     u32 m6;
     u64 m4;
     if (v0 == 0) {
-        u64 r0 = Fn_CInputStream_Read(a1, (locC + 0x0), 0x1, 0x0);
-        u32 v1 = (u32)At<u8>(locC, 0x0);
-        m6 = v1;
+        u64 r0 = CInputStream_Read(a1, locC, 1, 0);
+        m6 = At<u8>(locC, 0);
         m4 = r0;
     } else {
-        u64 v2 = At<u64>(a1, 0x20);
+        u8* v2 = At<u8*>(a1, 0x20);
         u64 v3 = At<u64>(a1, 0x8);
-        u64 t0 = (u64)((u8*)v2) + v3;
-        u32 v4 = (u32)At<u8>((void*)t0, 0x0);
+        u8* t0 = (u8*)((u64)(v2) + v3);
+        u32 v4 = At<u8>(t0, 0);
         At<void*>(a1, 0x8) = (u8*)v3 + 0x1;
-        u64 v5 = At<u64>(a1, 0x30);
-        At<void*>(a1, 0x30) = (u8*)v5 + 0x1;
+        At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x1;
         m6 = v4;
-        m4 = (u64)(u64)self;
+        m4 = (u64)self;
     }
     u32 t1 = (u32)(s8)m6;
-    At<u64>(self, 0x4) = 0x0;
+    At<u64>(self, 0x4) = 0;
     self->mUnk00 = t1;
-    At<u32>(self, 0xC) = 0x0;
-    u64 m53;
+    self->mUnk0C = 0;
     if (m6 != 0xFFu) {
-        u32 t2 = (u32)(t1 - 0x1u);
-        u64 m47;
-        if (t2 > 0x9u) {
+        u32 t2 = t1 - 1;
+        if (t2 > 9) {
             self->mUnk00 = 0xFFFFFFFF;
-            m47 = m4;
         } else {
-            u64 m41;
             switch (t2) {
             case 8:
                 {
-                    m41 = m4;
                 }
                 break;
             case 0:
@@ -63,51 +55,41 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
             case 2:
             case 3:
                 {
-                    u32 v6 = (u32)At<u8>(a1, 0x29);
-                    At<u32>(locC, 0x0) = 0x0;
+                    u32 v6 = At<u8>(a1, 0x29);
+                    At<u32>(locC, 0) = 0;
                     u32 m13;
-                    u64 m11;
                     if (v6 == 0) {
-                        u64 r1 = Fn_CInputStream_Read(a1, (locC + 0x0), 0x4, 0x0);
-                        u32 v7 = At<u32>(locC, 0x0);
-                        m13 = v7;
-                        m11 = r1;
+                        u64 r1 = CInputStream_Read(a1, locC, 4, 0);
+                        m13 = At<u32>(locC, 0);
                     } else {
-                        u64 v8 = At<u64>(a1, 0x20);
+                        u8* v8 = At<u8*>(a1, 0x20);
                         u64 v9 = At<u64>(a1, 0x8);
-                        u64 t3 = (u64)((u8*)v8) + v9;
-                        u32 v10 = At<u32>((void*)t3, 0x0);
+                        u8* t3 = (u8*)((u64)(v8) + v9);
+                        u32 v10 = At<u32>(t3, 0);
                         At<void*>(a1, 0x8) = (u8*)v9 + 0x4;
-                        u64 v11 = At<u64>(a1, 0x30);
-                        At<void*>(a1, 0x30) = (u8*)v11 + 0x4;
+                        At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x4;
                         m13 = v10;
-                        m11 = m4;
                     }
                     u32 v12 = At<u32>(a1, 0x38);
-                    At<u32>(locC, 0x0) = 0x0;
-                    u32 t5 = (u32)(m13);
-                    if (!((v12 != 0x0u)))  // cold
+                    At<u32>(locC, 0) = 0;
+                    u32 t5 = m13;
+                    if (!((v12 != 0)))  // cold
                         t5 = (u32)((u32)((u32)__builtin_bswap32(m13)));  // cold
                     f32 t6 = (f32)(u32)t5;
-                    At<f32>(self, 0x4) = t6;
-                    u32 v13 = (u32)At<u8>(a1, 0x29);
+                    self->mUnk04 = t6;
+                    u32 v13 = At<u8>(a1, 0x29);
                     u32 m20;
-                    u64 m18;
                     if (v13 == 0) {
-                        u64 r2 = Fn_CInputStream_Read(a1, (locC + 0x0), 0x4, 0x0);
-                        u32 v14 = At<u32>(locC, 0x0);
-                        m20 = v14;
-                        m18 = r2;
+                        u64 r2 = CInputStream_Read(a1, locC, 4, 0);
+                        m20 = At<u32>(locC, 0);
                     } else {
-                        u64 v15 = At<u64>(a1, 0x20);
+                        u8* v15 = At<u8*>(a1, 0x20);
                         u64 v16 = At<u64>(a1, 0x8);
-                        u64 t7 = (u64)((u8*)v15) + v16;
-                        u32 v17 = At<u32>((void*)t7, 0x0);
+                        u8* t7 = (u8*)((u64)(v15) + v16);
+                        u32 v17 = At<u32>(t7, 0);
                         At<void*>(a1, 0x8) = (u8*)v16 + 0x4;
-                        u64 v18 = At<u64>(a1, 0x30);
-                        At<void*>(a1, 0x30) = (u8*)v18 + 0x4;
+                        At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x4;
                         m20 = v17;
-                        m18 = m11;
                     }
                     u32 v19 = At<u32>(a1, 0x38);
                     u32 m21;
@@ -117,58 +99,47 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
                     } else {
                         m21 = m20;
                     }
-                    At<u32>(self, 0x8) = m21;
-                    m41 = m18;
+                    self->mUnk08 = m21;
                 }
                 break;
             case 5:
             case 6:
                 {
-                    u32 v20 = (u32)At<u8>(a1, 0x29);
-                    At<u32>(locC, 0x0) = 0x0;
+                    u32 v20 = At<u8>(a1, 0x29);
+                    At<u32>(locC, 0) = 0;
                     u32 m28;
-                    u64 m26;
                     if (v20 == 0) {
-                        u64 r3 = Fn_CInputStream_Read(a1, (locC + 0x0), 0x4, 0x0);
-                        u32 v21 = At<u32>(locC, 0x0);
-                        m28 = v21;
-                        m26 = r3;
+                        u64 r3 = CInputStream_Read(a1, locC, 4, 0);
+                        m28 = At<u32>(locC, 0);
                     } else {
-                        u64 v22 = At<u64>(a1, 0x20);
+                        u8* v22 = At<u8*>(a1, 0x20);
                         u64 v23 = At<u64>(a1, 0x8);
-                        u64 t9 = (u64)((u8*)v22) + v23;
-                        u32 v24 = At<u32>((void*)t9, 0x0);
+                        u8* t9 = (u8*)((u64)(v22) + v23);
+                        u32 v24 = At<u32>(t9, 0);
                         At<void*>(a1, 0x8) = (u8*)v23 + 0x4;
-                        u64 v25 = At<u64>(a1, 0x30);
-                        At<void*>(a1, 0x30) = (u8*)v25 + 0x4;
+                        At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x4;
                         m28 = v24;
-                        m26 = m4;
                     }
                     u32 v26 = At<u32>(a1, 0x38);
-                    At<u32>(locC, 0x0) = 0x0;
-                    u32 t11 = (u32)(m28);
-                    if (!((v26 != 0x0u)))  // cold
+                    At<u32>(locC, 0) = 0;
+                    u32 t11 = m28;
+                    if (!((v26 != 0)))  // cold
                         t11 = (u32)((u32)((u32)__builtin_bswap32(m28)));  // cold
                     f32 t12 = (f32)(u32)t11;
-                    At<f32>(self, 0x4) = t12;
-                    u32 v27 = (u32)At<u8>(a1, 0x29);
+                    self->mUnk04 = t12;
+                    u32 v27 = At<u8>(a1, 0x29);
                     u32 m35;
-                    u64 m33;
                     if (v27 == 0) {
-                        u64 r4 = Fn_CInputStream_Read(a1, (locC + 0x0), 0x4, 0x0);
-                        u32 v28 = At<u32>(locC, 0x0);
-                        m35 = v28;
-                        m33 = r4;
+                        u64 r4 = CInputStream_Read(a1, locC, 4, 0);
+                        m35 = At<u32>(locC, 0);
                     } else {
-                        u64 v29 = At<u64>(a1, 0x20);
+                        u8* v29 = At<u8*>(a1, 0x20);
                         u64 v30 = At<u64>(a1, 0x8);
-                        u64 t13 = (u64)((u8*)v29) + v30;
-                        u32 v31 = At<u32>((void*)t13, 0x0);
+                        u8* t13 = (u8*)((u64)(v29) + v30);
+                        u32 v31 = At<u32>(t13, 0);
                         At<void*>(a1, 0x8) = (u8*)v30 + 0x4;
-                        u64 v32 = At<u64>(a1, 0x30);
-                        At<void*>(a1, 0x30) = (u8*)v32 + 0x4;
+                        At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x4;
                         m35 = v31;
-                        m33 = m26;
                     }
                     u32 v33 = At<u32>(a1, 0x38);
                     u32 m36;
@@ -178,37 +149,30 @@ void InitB88F20(ObjB88F20* self, u8* a1) {
                     } else {
                         m36 = m35;
                     }
-                    At<u32>(self, 0xC) = m36;
-                    m41 = m33;
+                    self->mUnk0C = m36;
                 }
                 break;
             case 4:
             case 9:
                 {
-                    u64 r5 = Fn_CInputStream_ReadLong(a1);
-                    f32 t15 = (f32)(u32)(u32)r5;
-                    At<f32>(self, 0x4) = t15;
-                    f32 r6 = Fn_7100595648(a1);
+                    u64 r5 = CInputStream_ReadLong(a1);
+                    f32 t15 = (f32)(u32)r5;
+                    self->mUnk04 = t15;
+                    f32 r6 = ReadFloatCurve(a1);
                     At<f32>(self, 0x8) = r6;
-                    f32 r7 = Fn_7100595648(a1);
+                    f32 r7 = ReadFloatCurve(a1);
                     At<f32>(self, 0xC) = r7;
-                    m41 = 0x0;
                 }
                 break;
             case 7:
                 {
-                    u64 r8 = Fn_CInputStream_ReadLong(a1);
-                    f32 t16 = (f32)(u32)(u32)r8;
-                    At<f32>(self, 0x4) = t16;
-                    m41 = r8;
+                    u64 r8 = CInputStream_ReadLong(a1);
+                    f32 t16 = (f32)(u32)r8;
+                    self->mUnk04 = t16;
                 }
                 break;
             }
-            m47 = m41;
         }
-        m53 = m47;
-    } else {
-        m53 = m4;
     }
 
 }

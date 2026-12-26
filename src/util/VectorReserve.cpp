@@ -1193,17 +1193,12 @@ struct Pair16 {
 
 void ReserveHeapPair16(PolicyVector<Pair16, HeapPolicy>* vec, u64 cap);  // 0x710016C374
 
-// M: early return and null branch merged with ccmp (known LLVM 19 limit, see docs/compiler.md)
 // 0x710016C374
 void ReserveHeapPair16(PolicyVector<Pair16, HeapPolicy>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Pair16);
-    Pair16* data;
-    if (size)
-        data = (Pair16*)operator new[](size, "NA(0)", nullptr);
-    else
-        data = nullptr;  // cold
+    Pair16* data = size ? (Pair16*)operator new[](size, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
     Pair16* old = vec->mData;
     if (vec->mCount != 0) {
         Pair16* src = old;
@@ -1290,26 +1285,23 @@ struct Blob90 {
 
 void ReserveHeapBlobs90(PolicyVector<Blob90, HeapPolicy>* vec, u64 cap);  // 0x710009A07C
 
-// M: early return and null branch merged with ccmp (known LLVM 19 limit, see docs/compiler.md)
 // 0x710009A07C
 void ReserveHeapBlobs90(PolicyVector<Blob90, HeapPolicy>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Blob90);
-    Blob90* data;
-    if (size)
-        data = (Blob90*)operator new[](size, "NA(0)", nullptr);
-    else
-        data = nullptr;  // cold
+    Blob90* data = size ? (Blob90*)operator new[](size, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
     Blob90* old = vec->mData;
     if (vec->mCount != 0) {
         Blob90* src = old;
         Blob90* end = old + vec->mCount;
         Blob90* dst = data;
 #pragma nounroll
-        do
-            CopyBytes(dst++, src, sizeof(Blob90));
-        while (++src != end);
+        do {
+            CopyBytes(dst, src, sizeof(Blob90));
+            ++src;
+            ++dst;
+        } while (src != end);
         old = vec->mData;
     }
     Free(old);

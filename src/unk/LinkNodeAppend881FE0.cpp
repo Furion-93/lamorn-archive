@@ -4,6 +4,7 @@
 
 extern u8 G_71013B3A56[] __asm__("g_71013B3A56");
 extern u8 G_710180CAE8[] __asm__("g_710180CAE8");
+extern u8 G_71017D1718[] __asm__("g_71017D1718");
 
 struct LinkOwner881FE0 {
     u8 _000[0x38];
@@ -15,4 +16,16 @@ struct LinkOwner881FE0 {
 // 0x7100881FE0
 LinkNodeIter LinkOwner881FE0::Append(const LinkItem* item) {  // hot
     return NewLinkNodePushBack<G_71013B3A56, G_710180CAE8, false>(&mNodes, item);  // inline NewLinkNodePushBack
+}
+
+struct LinkOwnerC2C5A4 {
+    u8 _000[0x38];
+    ListRaw16 mNodes;  // 0x38
+
+    LinkNodeIter Append(const LinkItem* item) __asm__("Fn_7100C2C5A4");  // 0x7100C2C5A4
+};
+
+// 0x7100C2C5A4
+LinkNodeIter LinkOwnerC2C5A4::Append(const LinkItem* item) {  // hot
+    return NewLinkNodePushBack<G_71013B3A56, G_71017D1718, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }

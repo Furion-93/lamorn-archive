@@ -61,10 +61,6 @@ void T_7100DCEACC(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_7100DD06D4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100DD06D4");
 void T_710138E2D0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("_ZN2nn5audio14IsAuxRemovableEPKNS0_7AuxTypeE");
 
-// 0x7100D842FC vcall-n
-void F_7100D842FC(u64 a0) __asm__("Fn_7100D842FC");
-void F_7100D842FC(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
-
 // 0x7100D84308 store-address
 void F_7100D84308(u8* p) __asm__("Fn_7100D84308");
 void F_7100D84308(u8* p) { *(void**)(p + 0) = G_710177F8F8; }
@@ -4206,4 +4202,8 @@ u32 F_7100DD7DDC() { return 0x0; }
 // 0x7100DD7F30 const
 u32 F_7100DD7F30() __asm__("Fn_7100DD7F30");
 u32 F_7100DD7F30() { return 0x0; }
+
+// 0x7100DD7FE8 const
+u32 F_7100DD7FE8() __asm__("Fn_7100DD7FE8");
+u32 F_7100DD7FE8() { return 0x1; }
 

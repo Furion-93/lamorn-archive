@@ -196,3 +196,15 @@ SizeAlign SkipPropsSizeAlignCalls(CInputStream& in);  // 0x7100C4FF60
     }
     return {8, 0x40};
 }
+
+SizeAlign SkipPropsSizeAlignCallsC866F0(CInputStream& in);  // 0x7100C866F0
+
+// 0x7100C866F0
+[[gnu::cold]] SizeAlign SkipPropsSizeAlignCallsC866F0(CInputStream& in) {
+    for (u32 count = ReadShortHot(in); count != 0; count--) {  // inline ReadShortHot
+        in.ReadLong();  // warm 1
+        u16 size = in.ReadShort();  // cold
+        in.Skip(size);  // cold
+    }
+    return {8, 0x38};
+}

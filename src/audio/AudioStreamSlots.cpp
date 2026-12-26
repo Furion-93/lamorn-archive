@@ -60,13 +60,10 @@ void SlotValueArray::Reserve(s64 capacity) {  // hot
 
 // 0x71003D827C
 void SlotValueArray::PushBack(const SlotValue* value) {  // hot
-    s32 count = mCount;
-    if (count >= mCapacity) {
-        [[clang::noinline]] Reserve(mCapacity != 0 ? mCapacity * 2 : 4);
-        count = mCount;
-    }
-    mCount = count + 1;
-    mData[count] = *value;
+    if (mCount >= mCapacity)
+        [[clang::noinline]] Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // warm 100
+    SlotValue* slot = &mData[mCount++];
+    *slot = *value;
 }
 
 // 0x7100B89A6C

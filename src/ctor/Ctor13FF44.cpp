@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BE530[] __asm__("g_71013BE530") __attribute__((aligned(8)));
-u64 Fn_71001408E4(void*, u64, void*) __asm__("Fn_71001408E4");
-void Fn_Init14008C(void*, void*) __asm__("_Z10Init14008CP9Obj14008CPh");
+extern u8 kKeyEpsilon[] __asm__("g_71013BE530") __attribute__((aligned(8)));
+u64 EraseKeys(void*, u64, void*) __asm__("Fn_71001408E4");
+void Init14008C(void*, void*) __asm__("_Z10Init14008CP9Obj14008CPh");
 
 struct Obj13FF44 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u32 mUnk10;  // 0x10
     u8 mPad14[0x4];
     u64 mUnk18;  // 0x18
@@ -22,28 +18,33 @@ struct Obj13FF44 {
     u8 mUnk2A;  // 0x2A
 };
 
-f32 Fn_710013FF44(Obj13FF44* self, u8* a1) __asm__("Fn_710013FF44");
+struct Arg1_13FF44 {
+    u8 mPad00[0x20];
+    f32 mUnk20;  // 0x20
+    f32 mUnk24;  // 0x24
+    u8 mUnk28;  // 0x28
+    u8 mUnk29;  // 0x29
+    u8 mUnk2A;  // 0x2A
+};
+
+f32 Fn_710013FF44(Obj13FF44* self, Arg1_13FF44* a1) __asm__("Fn_710013FF44");
 
 // 0x710013FF44
-f32 Fn_710013FF44(Obj13FF44* self, u8* a1) {
+f32 Fn_710013FF44(Obj13FF44* self, Arg1_13FF44* a1) {
     alignas(16) u8 frame[0x30];
-    Fn_Init14008C(self, a1);
-    f32 v0 = At<f32>(a1, 0x20);
-    self->mUnk20 = v0;
+    Init14008C(self, a1);
+    self->mUnk20 = a1->mUnk20;
     u32 v1 = self->mUnk10;
-    f32 v2 = At<f32>(a1, 0x24);
+    f32 v2 = a1->mUnk24;
     self->mUnk24 = v2;
-    u32 v3 = (u32)At<u8>(a1, 0x28);
-    self->mUnk28 = (u8)v3;
-    u32 v4 = (u32)At<u8>(a1, 0x29);
-    self->mUnk29 = (u8)v4;
-    u32 v5 = (u32)At<u8>(a1, 0x2A);
-    self->mUnk2A = (u8)v5;
+    self->mUnk28 = (u8)((u32)a1->mUnk28);
+    self->mUnk29 = (u8)((u32)a1->mUnk29);
+    self->mUnk2A = (u8)((u32)a1->mUnk2A);
     f32 m37;
-    if ((s32)v1 >= (s32)0x2u) {
+    if ((s32)v1 >= (s32)2) {
         u64 v6 = self->mUnk18;
-        f32 v7 = At<f32>(G_71013BE530, 0);
-        u64 t0 = (u64)(v6 + (u64)(u64)(u32)v1 * (u64)(u64)(u32)0x1Cu);
+        f32 v7 = At<f32>(kKeyEpsilon, 0);
+        u64 t0 = (u64)(v6 + (u64)(u32)v1 * (u64)(u32)0x1Cu);
         f32 m30;
         f32 l0 = v7;
         u64 l1 = 0x103;
@@ -64,35 +65,32 @@ f32 Fn_710013FF44(Obj13FF44* self, u8* a1) {
                 m24 = l0;
                 m26 = l1;
             } else {
-                f32 v8 = At<f32>((void*)l3, 0x0);
+                f32 v8 = At<f32>((void*)l3, 0);
                 f32 v9 = At<f32>((void*)l3, 0x1C);
-                f32 t1 = v9 - v8;
                 u64 m23;
                 u64 m22;
                 u64 m19;
                 f32 m18;
                 u64 m20;
-                if (t1 < l0) {
-                    u32 v10 = At<u32>((void*)l3, 0x8);
-                    u32 t2 = (u32)((v10 & ~((u32)0x1FF << 8)) | (((u32)l1 & 0x1FF) << 8));
+                if ((v9 - v8) < l0) {
+                    u32 t2 = (u32)((At<u32>((void*)l3, 0x8) & ~((u32)0x1FF << 8)) | (((u32)l1 & 0x1FF) << 8));
                     At<u32>((void*)l3, 0x8) = t2;
                     u64 v11 = self->mUnk18;
                     u64 v12 = (u64)(s32)self->mUnk10;
-                    u64 t3 = (u64)(v11 + (u64)(s64)(s32)(u32)v12 * (u64)(s64)(s32)0x1Cu);
+                    u8* t3 = (u8*)((u64)(v11 + (u64)(s64)(s32)(u32)v12 * (u64)(s64)(s32)0x1Cu));
                     u64 m17;
                     u64 m16;
                     u64 m13;
                     f32 m12;
                     u64 m14;
-                    if ((u8*)t3 == (u8*)((u64)l3 + 0x38)) {
+                    if (t3 == (u8*)((u64)l3 + 0x38)) {
                         m17 = v12;
                         m16 = v11;
                         m13 = (u64)((u64)l3 + 0x1C);
                         m12 = l0;
                         m14 = l1;
                     } else {
-                        f32 v13 = At<f32>((void*)l3, 0x38);
-                        f32 t4 = v13 - v9;
+                        f32 t4 = At<f32>((void*)l3, 0x38) - v9;
                         u64 m11;
                         u64 m10;
                         u64 m7;
@@ -113,11 +111,11 @@ f32 Fn_710013FF44(Obj13FF44* self, u8* a1) {
                             u64 l7 = (u64)((u64)l3 + 0x1C);
                             for (;;) {
                                 At<f32>(frame, 0xC) = l6;
-                                u64 r1 = Fn_71001408E4(self, l7, (u8*)l7 + 0x1C);
+                                u64 r1 = EraseKeys(self, l7, (u8*)l7 + 0x1C);
                                 u64 v14 = self->mUnk18;
                                 u64 v15 = (u64)(s32)self->mUnk10;
-                                u64 t5 = (u64)(v14 + (u64)(s64)(s32)(u32)v15 * (u64)(s64)(s32)0x1Cu);
-                                if ((u8*)t5 == (u8*)((u64)r1 + 0x1C)) {
+                                u8* t5 = (u8*)((u64)(v14 + (u64)(s64)(s32)(u32)v15 * (u64)(s64)(s32)0x1Cu));
+                                if (t5 == (u8*)((u64)r1 + 0x1C)) {
                                     f32 v16 = At<f32>(frame, 0xC);
                                     m5 = v15;
                                     m4 = v14;
@@ -125,21 +123,16 @@ f32 Fn_710013FF44(Obj13FF44* self, u8* a1) {
                                     m0 = v16;
                                     break;
                                 } else {
-                                    f32 v17 = At<f32>((void*)r1, 0x1C);
-                                    f32 v18 = At<f32>((void*)r1, 0x0);
-                                    f32 t6 = v17 - v18;
                                     f32 v19 = At<f32>(frame, 0xC);
-                                    if (!(t6 < v19)) {
+                                    if (!((At<f32>((void*)r1, 0x1C) - At<f32>((void*)r1, 0)) < v19)) {
                                         m5 = v15;
                                         m4 = v14;
                                         m2 = r1;
                                         m0 = v19;
                                         break;
                                     } else {
-                                        f32 nl6 = v19;
-                                        u64 nl7 = r1;
-                                        l6 = nl6;
-                                        l7 = nl7;
+                                        l6 = v19;
+                                        l7 = r1;
                                         continue;
                                     }
                                 }
@@ -175,24 +168,16 @@ f32 Fn_710013FF44(Obj13FF44* self, u8* a1) {
                 m26 = m20;
             }
             u64 t7 = (u64)(m28 + (u64)(s64)(s32)(u32)m29 * (u64)(s64)(s32)0x1Cu);
-            if (m25 != t7) {
-                f32 nl0 = m24;
-                u64 nl1 = m26;
-                u64 nl2 = t7;
-                u64 nl3 = m25;
-                u64 nl4 = m28;
-                u64 nl5 = m29;
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
-                l3 = nl3;
-                l4 = nl4;
-                l5 = nl5;
-                continue;
-            } else {
+            if (m25 == t7) {
                 m30 = m24;
                 break;
             }
+            l0 = m24;
+            l1 = m26;
+            l2 = t7;
+            l3 = m25;
+            l4 = m28;
+            l5 = m29;
         }
         m37 = m30;
     } else {

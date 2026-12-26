@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
@@ -23,7 +19,7 @@ void Fn_71006668E8(void*, void*, u64, void*, void*, u64, f32) __asm__("Fn_710066
 Result Fn_71006B87BC(void*, u64, void*, void*, f32) __asm__("Fn_71006B87BC");
 
 struct Obj66671C {
-    u8 mPad0[0x178];
+    u8 mPad00[0x178];
     u32 mUnk178;  // 0x178
 };
 
@@ -42,58 +38,54 @@ void Init66671C(Obj66671C* self, u64 a1, u8* a2, u8* a3, u64 a4, u8* a5, f32 f0,
     At<f32>(loc3C, 0x18) = v0;
     At<f32>(loc3C, 0x1C) = v2;
     f32 v4 = At<f32>(a5, 0x28);
-    f32 v5 = At<f32>(a5, 0x2C);
-    At<f32>(loc3C, 0x14) = v5;
+    At<f32>(loc3C, 0x14) = At<f32>(a5, 0x2C);
     At<f32>(loc3C, 0x20) = v4;
-    Fn_710032A650((u8*)a3 + 0xC0, (loc3C + 0xC), (loc3C + 0x18), f0);
+    Fn_710032A650((u8*)a3 + 0xC0, loc3C + 0xC, loc3C + 0x18, f0);
     f32 v6 = At<f32>(a5, 0x10);
     f32 v7 = At<f32>(a5, 0x20);
     f32 v8 = At<f32>(loc3C, 0x1C);
     f32 v9 = At<f32>(loc3C, 0x20);
-    f32 t0 = v7 * v8;
-    f32 t1 = __builtin_elementwise_fma(-(v6), v9, t0);
+    f32 t1 = __builtin_elementwise_fma(-v6, v9, v7 * v8);
     u32 t2 = __builtin_bit_cast(u32, t1);
     v4f m19;
     f32 m17;
     f32 m20;
     if ((u32)(0x7F800000u & (u32)~t2) == 0) {
-        m19 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+        m19 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
         m17 = 0.0f;
         m20 = 0.0f;
     } else {
-        f32 v10 = At<f32>(a5, 0x0);
+        f32 v10 = At<f32>(a5, 0);
         f32 t3 = v10 * v9;
         f32 v11 = At<f32>(loc3C, 0x18);
-        f32 t4 = __builtin_elementwise_fma(-(v7), v11, t3);
+        f32 t4 = __builtin_elementwise_fma(-v7, v11, t3);
         u32 t5 = __builtin_bit_cast(u32, t4);
         v4f m12;
         f32 m10;
         f32 m13;
         if ((u32)(0x7F800000u & (u32)~t5) == 0) {
-            m12 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+            m12 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
             m10 = 0.0f;
             m13 = 0.0f;
         } else {
-            f32 t6 = v6 * v11;
-            f32 t7 = __builtin_elementwise_fma(-(v10), v8, t6);
+            f32 t7 = __builtin_elementwise_fma(-v10, v8, v6 * v11);
             u32 t8 = __builtin_bit_cast(u32, t7);
             v4f m6;
             f32 m4;
             f32 m7;
             if ((u32)(0x7F800000u & (u32)~t8) == 0) {
-                m6 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                m6 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                 m4 = 0.0f;
                 m7 = 0.0f;
             } else {
-                f32 t9 = t4 * t4;
-                f32 t10 = __builtin_elementwise_fma(t1, t1, t9);
+                f32 t10 = __builtin_elementwise_fma(t1, t1, t4 * t4);
                 f32 v12 = G_71013BE960;
                 f32 t11 = __builtin_elementwise_fma(t7, t7, t10);
                 v4f m2;
                 f32 m0;
                 f32 m3;
                 if (!(t11 >= v12)) {
-                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m0 = 0.0f;
                     m3 = 0.0f;
                 } else {
@@ -130,22 +122,19 @@ void Init66671C(Obj66671C* self, u64 a1, u8* a2, u8* a3, u64 a4, u8* a5, f32 f0,
         m17 = m10;
         m20 = m13;
     }
-    u64 v13 = At<u64>(a2, 0x30);
+    u8* v13 = At<u8*>(a2, 0x30);
     f32 v14 = At<f32>(loc3C, 0xC);
     f32 v15 = At<f32>(loc3C, 0x10);
     f32 v16 = At<f32>(loc3C, 0x14);
-    f32 v17 = At<f32>((void*)v13, 0xDA8);
+    f32 v17 = At<f32>(v13, 0xDA8);
     f32 t29 = vgetq_lane_f32(m19, 0) * v17;
     f32 t30 = m17 * v17;
     f32 t31 = m20 * v17;
     f32 t32 = v14 + t29;
     f32 t33 = t30 + v15;
-    At<f32>(loc3C, 0x0) = t32;
+    At<f32>(loc3C, 0) = t32;
     At<f32>(loc3C, 0x4) = t33;
-    f32 t34 = t31 + v16;
-    At<f32>(loc3C, 0x8) = t34;
-    new ((locC + 0x0)) Result(Fn_71006B87BC(self, a1, (loc3C + 0x0), (u8*)self + 0xBC, f0));
-    u32 v18 = self->mUnk178;
-    u32 t35 = (u32)((v18 == 0x0u) ? 1 : 0);
-    Fn_71006668E8(self, a2, a4, a5, (locC + 0x0), (u64)t35, f1);
+    At<f32>(loc3C, 0x8) = t31 + v16;
+    new (locC) Result(Fn_71006B87BC(self, a1, loc3C, (u8*)self + 0xBC, f0));
+    Fn_71006668E8(self, a2, a4, a5, locC, (u64)(self->mUnk178 == 0), f1);
 }

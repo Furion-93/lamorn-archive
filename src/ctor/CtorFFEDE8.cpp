@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_7100FFEE5C[] __asm__("g_7100FFEE5C");
-extern u8 G_71017D91E8[] __asm__("g_71017D91E8");
-void Fn_7100283BC0(void*, void*) __asm__("Fn_7100283BC0");
+extern u8 Vtable_71017D91E8[] __asm__("g_71017D91E8");
+void ComponentBaseCtor(void*, void*) __asm__("Fn_7100283BC0");
 
 struct ObjFFEDE8 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
     u64 mUnk50;  // 0x50
@@ -37,31 +33,36 @@ struct ObjFFEDE8 {
     u64 mUnkE8;  // 0xE8
 };
 
-void Fn_7100FFEDE8(ObjFFEDE8* self, u8* a1) __asm__("Fn_7100FFEDE8");
+struct Arg1_FFEDE8 {
+    u8 mPad00[0x3C];
+    u8 mUnk3C;  // 0x3C
+    u8 mPad3D[0x1B];
+    u64 mUnk58;  // 0x58
+};
+
+void Fn_7100FFEDE8(ObjFFEDE8* self, Arg1_FFEDE8* a1) __asm__("Fn_7100FFEDE8");
 
 // 0x7100FFEDE8
-void Fn_7100FFEDE8(ObjFFEDE8* self, u8* a1) {
-    u64 v0 = At<u64>(a1, 0x58);
-    u32 v1 = (u32)At<u8>((void*)v0, 0x1C);
-    At<u8>(a1, 0x3C) = (u8)v1;
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_71017D91E8;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+void Fn_7100FFEDE8(ObjFFEDE8* self, Arg1_FFEDE8* a1) {
+    a1->mUnk3C = (u8)At<u8>(a1->mUnk58, 0x1C);
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_71017D91E8;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk70 = G_7100FFEE5C;
-    self->mUnk78 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk84 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnkA0 = 0x0;
-    self->mUnkA8 = 0x0;
+    self->mUnk78 = 0;
+    self->mUnk80 = 0;
+    self->mUnk84 = 0;
+    self->mUnk88 = 0;
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0;
     self->mUnkB0 = (u8*)self + 0x90;
-    self->mUnkD0 = 0x0;
-    self->mUnkD8 = 0x0;
-    self->mUnkE0 = 0x0;
-    self->mUnkE8 = 0x0;
+    self->mUnkD0 = 0;
+    self->mUnkD8 = 0;
+    self->mUnkE0 = 0;
+    self->mUnkE8 = 0;
 }

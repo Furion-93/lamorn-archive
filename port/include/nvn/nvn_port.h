@@ -6,6 +6,8 @@
 #include <functional>
 #include <string>
 
+#include "port/Weather.h"
+
 struct NVNdevice;
 struct NVNcommandBuffer;
 struct NVNtexture;
@@ -43,6 +45,18 @@ void PlaceHud(NVNcommandBuffer* commands, float x, float y, float scale);
 void PlaceHudMask(NVNcommandBuffer* commands, float x, float y, float scale);  // only the draws that write bit 8 of the stencil: around the compass
 void StartHudFade(NVNcommandBuffer* commands);
 void EndHudFade(NVNcommandBuffer* commands, int percent);
+// "Edge Smoothing" with SMAA: does it now, to the viewport's part of the first color target, instead of to the finished picture
+void SmoothScene(NVNcommandBuffer* commands);
+// The weather (port/Weather.h) over the picture in the first color target, with the depth of the world drawn before it
+struct WeatherView {  // y is up; the ray of a pixel at x, y (-1..1) is right * x + up * y - back
+    float right[3], up[3], back[3], eye[3];
+    float depthA, depthB;  // of the projection: [10] and [11]
+};
+void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weather::Shown& shown);
+// "Light Shafts" over the same picture. sun: the direction to it, of length 1
+void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const float sun[3], float strength);
+// "Ambient Occlusion", "Reflections": the camera of the world in this image; the next one is drawn with it
+void SetWorldCamera(NVNcommandBuffer* commands, const WeatherView& view);
 // For a pass that draws a whole texture over its target while the picture fills only the corner at 0, 0 of that texture, 1/x of its
 // width and 1/y of its height: the viewport grows by x and y, so that the target gets this corner alone. Until 1, 1.
 void ReadSourcePart(NVNcommandBuffer* commands, float x, float y);

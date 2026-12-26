@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017E3790[] __asm__("g_71017E3790");
-extern u8 G_71017E64E8[] __asm__("g_71017E64E8");
+extern u8 Vtable_71017E3790[] __asm__("g_71017E3790");
+extern u8 Vtable_71017E64E8[] __asm__("g_71017E64E8");
 
 struct Obj10850BC {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x8];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x8];
     u64 mUnk10;  // 0x10
     u8 mPad18[0x8];
     u64 mUnk20;  // 0x20
@@ -25,61 +21,29 @@ void Init10850BC(Obj10850BC* self);
 
 // 0x71010850BC
 void Init10850BC(Obj10850BC* self) {
-    self->mUnk00 = G_71017E64E8;
-    u64 v0 = self->mUnk40;
-    u32 m1;
-    u32 t1 = __atomic_sub_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m1 = t1;
+    self->mVtable = Vtable_71017E64E8;
+    u32 m1 = DROP_REF_COUNT(self->mUnk40);
     u64 m6;
-    if ((s32)m1 <= (s32)0x0u) {
+    if ((s32)m1 <= 0) {
         u64 v1 = self->mUnk40;  // cold
-        u64 v2 = At<u64>((void*)v1, 0x0);  // cold
-        u64 v3 = At<u64>((void*)v2, 0x8);  // cold
-        u64 r0 = ((u64 (*)(u64))v3)(v1);  // cold
+        u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
         m6 = r0;  // cold
     } else {
-        m6 = (u64)(u64)self;
+        m6 = (u64)self;
     }
-    u64 v4 = self->mUnk30;
-    u32 m9;
-    u32 t5 = __atomic_sub_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m9 = t5;
-    u64 m14;
-    if ((s32)m9 <= (s32)0x0u) {
+    if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {
         u64 v5 = self->mUnk30;  // cold
-        u64 v6 = At<u64>((void*)v5, 0x0);  // cold
-        u64 v7 = At<u64>((void*)v6, 0x8);  // cold
-        u64 r1 = ((u64 (*)(u64))v7)(v5);  // cold
-        m14 = r1;  // cold
-    } else {
-        m14 = m6;
+        u64 r1 = ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);  // cold
     }
-    u64 v8 = self->mUnk20;
-    u32 m17;
-    u32 t9 = __atomic_sub_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m17 = t9;
-    u64 m22;
-    if ((s32)m17 <= (s32)0x0u) {
+    if ((s32)DROP_REF_COUNT(self->mUnk20) <= 0) {
         u64 v9 = self->mUnk20;  // warm 1
-        u64 v10 = At<u64>((void*)v9, 0x0);  // warm 1
-        u64 v11 = At<u64>((void*)v10, 0x8);  // warm 1
-        u64 r2 = ((u64 (*)(u64))v11)(v9);  // warm 1
-        m22 = r2;  // warm 1
-    } else {
-        m22 = m14;
+        u64 r2 = ((u64 (*)(u64))VtableEntry(v9, 0x8))(v9);  // warm 1
     }
-    self->mUnk00 = G_71017E3790;
-    u64 v12 = self->mUnk10;
-    u32 m25;
-    u32 t13 = __atomic_sub_fetch((u32*)((u8*)v12 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m25 = t13;
-    if ((s32)m25 <= (s32)0x0u) {
+    self->mVtable = Vtable_71017E3790;
+    if ((s32)DROP_REF_COUNT(self->mUnk10) <= 0) {
         u64 v13 = self->mUnk10;  // cold
-        u64 v14 = At<u64>((void*)v13, 0x0);  // cold
-        u64 v15 = At<u64>((void*)v14, 0x8);  // cold
+        u64 v15 = At<u64>(At<u64>(v13, 0), 0x8);  // cold
         ((u64 (*)(u64, u64))v15)(v13, v15);  // cold
         return;  // cold
-    } else {
-        return;
     }
 }

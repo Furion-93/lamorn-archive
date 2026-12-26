@@ -1,17 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_71001F00D8(void*, u32, u64) __asm__("Fn_71001F00D8");
+u64 Result(void*, u32, u64) __asm__("Fn_71001F00D8");
 u64 Fn_OptionalPairRecord_aSEOS_(void*, void*) __asm__("_ZN18OptionalPairRecordaSEOS_");
 
-struct Obj1F07FC {
-    u8 mData[1];
-};
+struct Obj1F07FC;
 
 struct Ret1F07FC {
     u8 mPad0[0x18];
@@ -23,50 +17,39 @@ Ret1F07FC Get1F07FC(Obj1F07FC* self, u8* a1);
 Ret1F07FC Get1F07FC(Obj1F07FC* self, u8* a1) {
     alignas(4) u8 locC[0x54];
     Ret1F07FC ret;
-    u32 v0 = At<u32>(a1, 0xC);
-    u32 v1 = At<u32>(a1, 0x44);
-    u64 r0 = Fn_71001F00D8(&ret, (u64)v0, (u64)v1);
-    u64 m5;
-    if ((u32)(u64)(u64)self > 0x4u) {
-        m5 = r0;
+    u64 r0 = Result(&ret, (u64)At<u32>(a1, 0xC), (u64)At<u32>(a1, 0x44));
+    if ((u32)(u64)self > 4) {
     } else {
         u32 m0;
-        switch ((u32)(u64)(u64)self) {
+        switch ((u32)(u64)self) {
         case 0:
             {
-                u32 v2 = At<u32>(a1, 0xC);
-                m0 = v2;
+                m0 = At<u32>(a1, 0xC);
             }
             break;
         case 1:
             {
-                u32 v3 = At<u32>(a1, 0x10);
-                m0 = v3;
+                m0 = At<u32>(a1, 0x10);
             }
             break;
         case 2:
             {
-                u32 v4 = At<u32>(a1, 0x14);
-                m0 = v4;
+                m0 = At<u32>(a1, 0x14);
             }
             break;
         case 3:
             {
-                u32 v5 = At<u32>(a1, 0x18);
-                m0 = v5;
+                m0 = At<u32>(a1, 0x18);
             }
             break;
         case 4:
             {
-                u32 v6 = At<u32>(a1, 0x1C);
-                m0 = v6;
+                m0 = At<u32>(a1, 0x1C);
             }
             break;
         }
-        u32 v7 = At<u32>(a1, 0x44);
-        Fn_71001F00D8((locC + 0x0), (u64)m0, (u64)v7);
-        u64 r2 = Fn_OptionalPairRecord_aSEOS_(&ret, (locC + 0x0));
-        m5 = r2;
+        Result(locC, (u64)m0, (u64)At<u32>(a1, 0x44));
+        u64 r2 = Fn_OptionalPairRecord_aSEOS_(&ret, locC);
     }
     return ret;
 }

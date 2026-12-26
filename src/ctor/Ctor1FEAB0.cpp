@@ -1,6 +1,5 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
 
 struct Obj1FEAB0 {
     f32 mUnk00;  // 0x00

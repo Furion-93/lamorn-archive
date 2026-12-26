@@ -19,6 +19,7 @@
 
 #include "../src/pcmenu/Pages.h"
 #include "Radio.h"
+#include "RandoList.h"
 #include "SaveSlots.h"
 #include "nn/oe.h"
 #include "nn/settings.h"
@@ -238,6 +239,8 @@ bool OurOption(u8* message) {
             EditSeed();
         } else if (n == kNewSeedRow) {
             settings::NewSeed();
+        } else if (n >= kListRow) {
+            port::rando::Press(n - kListRow);
         } else if (n >= kLogRow) {
             return true;  // nothing to press: its description is the message
         } else if (n >= kProfileRow && n < kGoalsRow) {
@@ -300,7 +303,7 @@ std::u16string Value(Row row, int n) {
             return Fitted(s, lang);
         }
         if (n == kNewSeedRow) return u"";
-        if (n >= kLogRow) return u"";  // LogText
+        if (n >= kLogRow) return u"";  // LogText, ListText
         if (n == kGoalsRow) return u"";
         if (n >= kProfileRow) return Fitted(port::profiles::RowText(n - kProfileRow), lang);
         if (n == kMeasureRow) return Fitted(port::nvn::gl::FindingQuality() ? Text("R_Measuring", lang) : "", lang);
@@ -483,6 +486,21 @@ std::u16string LogText(LogPart part, int row, const std::u16string& in) {
     return s.substr(0, cut) + u"...";
 }
 
+// the page of the randomizer (RandoList.inc): label, value and description of a row
+bool ListText(const std::string& key, std::u16string* out) {
+    if (key.compare(0, 5, "Port_")) return false;
+    for (int n = 0; n < kListRows; n++) {
+        const bool value = key == ValueKey(Row::Action, kListRow + n), tip = key == TipKey(ListKey(n), false);
+        if (!value && !tip && key != LabelKey(ListKey(n))) continue;
+        const std::vector<port::rando::ListRow> rows = port::rando::List();
+        const Lang lang = Language();
+        out->clear();
+        if (n < (int)rows.size()) *out = Fitted(value ? rows[(size_t)n].value : tip ? Wrap(rows[(size_t)n].tip, lang) : rows[(size_t)n].label, lang);
+        return true;
+    }
+    return false;
+}
+
 // changes the text the game looked up for a component; true: it depends on our state
 bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std::u16string* out) {
     Row row;
@@ -491,6 +509,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         *out = LogText(part, n, in);
         return true;
     }
+    if (ListText(key, out)) return true;
     if (ValueOf(key, &row, &n)) {
         *out = Value(row, n);
         return true;

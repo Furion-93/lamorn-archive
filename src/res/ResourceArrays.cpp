@@ -7,14 +7,15 @@ inline void* operator new(size_t, void* ptr) noexcept {
 
 // 0x7100855184
 void ResourceTypeArray::Reserve(u64 count) {
-    if ((u64)mCapacity >= count)
+    if ((u64)(s64)mCapacity >= count)
         return;
-    size_t size = count * sizeof(ResourceType);
-    ResourceType* data = size ? (ResourceType*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr;
-    ResourceType* src = mData;
-    ResourceType* end = mData + mCount;
-    for (ResourceType* dst = data; src != end; ++src, ++dst)
-        *dst = *src;
+    u64 size = count * sizeof(ResourceType);
+    ResourceType* data = size ? (ResourceType*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8")
+                              : nullptr;  // cold
+    ResourceType* out = data;
+#pragma nounroll
+    for (ResourceType *it = mData, *end = it + mCount; it != end; it++)
+        *out++ = *it;
     Free(mData);
     mData = data;
     mCapacity = count;

@@ -40,15 +40,19 @@ struct HolderE7C7BC {
     InfoE7C7BC Describe(void* key);  // 0x7100E7C7BC
 };
 
-// M: the zeroing stores of the fallback come out as +0x20, mKind, +0x10, +0x00 (original +0x10,
-// +0x00, +0x20, mKind)
 // 0x7100E7C7BC
 [[gnu::cold]] InfoE7C7BC HolderE7C7BC::Describe(void* key) {
     IfaceE7C7BC* iface = nullptr;
     if (mOwner->QueryInterface(2, &iface))
         return iface->Describe(key);
     InfoE7C7BC r;
-    __builtin_memset(&r, 0, sizeof(r));
+    u64* words = (u64*)&r;
+    words[2] = 0;
+    words[3] = 0;
+    words[0] = 0;
+    words[1] = 0;
+    words[4] = 0;
     r.mKind = 0xFF;
+    words[5] = 0;
     return r;
 }

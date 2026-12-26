@@ -1,25 +1,21 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BE4D4[] __asm__("g_71013BE4D4") __attribute__((aligned(4)));
+extern u8 kRadToDeg[] __asm__("g_71013BE4D4") __attribute__((aligned(4)));
 Floats3f Fn_7100642210(u64, u64) __asm__("Fn_7100642210");
 void Fn_710075F008(void*, u64, f32) __asm__("Fn_710075F008");
 void Fn_710075F0B4(void*, u64, f32) __asm__("Fn_710075F0B4");
-f32 Fn_FastSin6FEC20(f32) __asm__("_Z13FastSin6FEC20f");
-void Fn_RotateX75EF6C(void*, void*) __asm__("_Z13RotateX75EF6CP12Mat34_75EF6CPKf");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+f32 FastSin6FEC20(f32) __asm__("_Z13FastSin6FEC20f");
+void RotateX75EF6C(void*, void*) __asm__("_Z13RotateX75EF6CP12Mat34_75EF6CPKf");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj75EE34 {
-    u8 mPad0[0xD4];
+    u8 mPad00[0xD4];
     u32 mUnkD4;  // 0xD4
     u8 mPadD8[0x38];
     f32 mUnk110;  // 0x110
@@ -39,7 +35,7 @@ Floats3f Init75EE34(Obj75EE34* self, u64 a1, f32 f0) {
     f32 v2 = self->mUnk120;
     f32 t0 = v1 + 0.0f;
     f32 t1 = t0 / 10.0f;
-    f32 r1 = Fn_FastSin6FEC20(v2);
+    f32 r1 = FastSin6FEC20(v2);
     f32 t2 = r1 * t1;
     f32 v3 = self->mUnk124;
     f32 v4 = self->mUnk120;
@@ -49,7 +45,7 @@ Floats3f Init75EE34(Obj75EE34* self, u64 a1, f32 f0) {
     self->mUnk124 = t4;
     f32 t6 = v4 + t5;
     self->mUnk120 = t6;
-    f32 v5 = At<f32>(G_71013BE4D4, 0);
+    f32 v5 = At<f32>(kRadToDeg, 0);
     f32 t7 = t4 * v5;
     f32 t8 = __builtin_fabsf(t7);
     f32 t9 = t8 / 120.0f;
@@ -57,8 +53,8 @@ Floats3f Init75EE34(Obj75EE34* self, u64 a1, f32 f0) {
     f32 t11 = (t10 >= 0.0f) ? 1.0f : t9;
     Fn_710075F008(self, a1, t11);
     Fn_710075F0B4(self, a1, t11);
-    Fn_memcpy((frame + 0x0), (u8*)self + 0xE0, 0x30);
-    Fn_RotateX75EF6C((frame + 0x0), (u8*)self + 0x120);
+    RawMemcpy(frame, (u8*)self + 0xE0, 0x30);
+    RotateX75EF6C(frame, (u8*)self + 0x120);
     f32 v6 = At<f32>(frame, 0x4);
     f32 t12 = v6 * 10.0f;
     f32 v7 = At<f32>(frame, 0x14);

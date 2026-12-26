@@ -2,6 +2,7 @@
 // shape: 0x71008572A4 args: 32
 // shape: 0x71008401C4 args: 0x80
 // shape: 0x710060611C args: 112
+// shape: 0x710056F060 args: 0x1f0
 // member: void (void* v, u64 capacity)
 // refs: Alloc _ Move Dtor
 // param Alloc: void (ArenaBufferHolder*, void**, size_t)

@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
+extern u8 kNoParam[] __asm__("g_71013CE3C0");
 u64 Fn_7100192660(u64, u64) __asm__("Fn_7100192660");
 
 struct Obj75F4C0 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x383];
     u8 mUnk3AB;  // 0x3AB
@@ -20,91 +16,68 @@ u64 Fn_710075F4C0(Obj75F4C0* self, u64 a1, u32 a2) __asm__("Fn_710075F4C0");
 
 // 0x710075F4C0
 u64 Fn_710075F4C0(Obj75F4C0* self, u64 a1, u32 a2) {
-    u32 v0 = (u32)self->mUnk3AB;
+    u32 v0 = self->mUnk3AB;
     u64 m27;
     if (v0 != 0) {
-        m27 = (u64)(u64)self;
+        m27 = (u64)self;
     } else {
         u64 m25;
         if ((((u32)a2 >> 0) & 1) != 0) {
-            u64 v1 = self->mUnk20;
-            u64 v2 = At<u64>((void*)v1, 0xF0);
-            u64 v3 = (u64)(s32)At<u32>((void*)v1, 0xE8);
+            u8* v1 = (u8*)self->mUnk20;
+            u64 v2 = At<u64>(v1, 0xF0);
+            u64 v3 = (u64)(s32)At<u32>(v1, 0xE8);
             u64 m11;
             if ((u32)v3 == 0) {
-                u64 t0 = (u64)(v2 + (v3 << 2));
-                u64 m0;
-                if (v2 == t0) {
-                    m0 = (u64)(u64)G_71013CE3C0;
-                } else {
-                    u64 v4 = At<u64>((void*)v1, 0xB0);
-                    u64 t1 = (u64)(v2 - v2);
-                    u64 t2 = (u64)(v4 + t1);
-                    m0 = t2;
-                }
+                u64 m0 = v2 == (v2 + (v3 << 2)) ? (u64)kNoParam : At<u64>(v1, 0xB0) + (v2 - v2);
                 m11 = m0;
             } else {
-                u64 t3 = (u64)(v3 << 2);
                 u64 m4;
                 u64 l0 = v2;
-                u64 l1 = t3;
+                u64 l1 = v3 << 2;
                 for (;;) {
-                    u32 v5 = At<u32>((void*)l0, 0x0);
+                    u32 v5 = At<u32>(l0, 0);
                     if (v5 == 0x23766EB1u) {
-                        u64 t4 = (u64)&((f32*)(v2))[v3];
-                        if ((u8*)l0 == (u8*)t4) {
-                            m4 = (u64)(u64)G_71013CE3C0;
-                            break;
-                        } else {
-                            u64 v6 = At<u64>((void*)v1, 0xB0);
-                            u64 t5 = (u64)(l0 - v2);
-                            u64 t6 = (u64)(v6 + t5);
-                            m4 = t6;
+                        u8* t4 = (u8*)((u64)&((f32*)(v2))[v3]);
+                        if ((u8*)l0 == t4) {
+                            m4 = (u64)kNoParam;
                             break;
                         }
-                    } else {
-                        u64 t7 = (u64)(l1 - 0x4ull);
-                        if (l1 != 0x4ull) {
-                            u64 nl0 = (u64)(u64)(u8*)l0 + 0x4;
-                            u64 nl1 = t7;
-                            l0 = nl0;
-                            l1 = nl1;
-                            continue;
-                        } else {
-                            m4 = (u64)(u64)G_71013CE3C0;
-                            break;
-                        }
+                        m4 = At<u64>(v1, 0xB0) + (l0 - v2);
+                        break;
                     }
+                    u64 t7 = l1 - 4;
+                    if (l1 == 4) {
+                        m4 = (u64)kNoParam;
+                        break;
+                    }
+                    l0 = (u64)l0 + 0x4;
+                    l1 = t7;
                 }
                 m11 = m4;
             }
-            u32 v7 = At<u32>((void*)m11, 0x0);
+            u32 v7 = At<u32>(m11, 0);
             u64 m23;
-            if ((u32)(v7 + 0x1u) == 0) {
-                m23 = (u64)(u64)self;
+            if ((u32)(v7 + 1) == 0) {
+                m23 = (u64)self;
             } else {
-                u64 t8 = (u64)((u64)v7 & 0x1FFFFull);
-                u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
-                u64 t10 = (u64)((u8*)t9) + 0x570160ull;
-                u64 v8 = At<u64>((void*)t10, 0x0);
+                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v7 & 0x1FFFFull)));
+                u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
+                u64 v8 = At<u64>(t10, 0);
                 u64 m21;
                 if (v8 == 0) {
-                    m21 = (u64)(u64)self;
+                    m21 = (u64)self;
                 } else {
-                    u32 v9 = At<u32>((void*)v8, 0x18);
+                    u32 v9 = At<u32>(v8, 0x18);
                     u64 m19;
                     if (v9 != v7) {
-                        m19 = (u64)(u64)self;
+                        m19 = (u64)self;
                     } else {
-                        u32 v10 = (u32)At<u8>((void*)v8, 0x1C);
-                        u32 t11 = (u32)(v10 & 0x6u);
+                        u32 v10 = At<u8>(v8, 0x1C);
                         u64 m17;
-                        if (t11 != 0x2u) {
-                            m17 = (u64)(u64)self;
+                        if ((v10 & 6) != 2) {
+                            m17 = (u64)self;
                         } else {
-                            u64 v11 = At<u64>((void*)v8, 0x0);
-                            u64 v12 = At<u64>((void*)v11, 0x10);
-                            u64 r0 = ((u64 (*)(u64))v12)(v8);
+                            u64 r0 = ((u64 (*)(u64))VtableEntry(v8, 0x10))(v8);
                             u64 m15;
                             if ((u32)r0 != 0x23766EB1u) {
                                 m15 = r0;
@@ -122,11 +95,10 @@ u64 Fn_710075F4C0(Obj75F4C0* self, u64 a1, u32 a2) {
             }
             m25 = m23;
         } else {
-            m25 = (u64)(u64)self;
+            m25 = (u64)self;
         }
         m27 = m25;
     }
-    u32 t12 = (u32)((u32)a2 & 0x1u);
-    self->mUnk3AB = (u8)t12;
+    self->mUnk3AB = (u8)((u32)a2 & 1);
     return m27;
 }

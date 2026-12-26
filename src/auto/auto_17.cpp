@@ -189,22 +189,6 @@ void T_71011B497C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_71011B71C4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71011B71C4");
 void T_71011BA540(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71011BA540");
 
-// 0x71011820E8 vcall-n
-void F_71011820E8(u64 a0) __asm__("Fn_71011820E8");
-void F_71011820E8(u64 a0) { (*(void (***)(u64))a0)[13](a0); }
-
-// 0x71011822D4 member-vcall
-void F_71011822D4(u64 a0) __asm__("Fn_71011822D4");
-void F_71011822D4(u64 a0) { u64 m = *(u64*)((u8*)a0 + 8); (*(void (***)(u64))m)[12](m); }
-
-// 0x7101182588 getter
-f32 F_7101182588(const u8* p) __asm__("Fn_7101182588");
-f32 F_7101182588(const u8* p) { return *(const f32*)(p + 20); }
-
-// 0x710118285C getter
-u8 F_710118285C(const u8* p) __asm__("Fn_710118285C");
-u8 F_710118285C(const u8* p) { return *(const u8*)(p + 32); }
-
 // 0x7101182A54 empty
 void F_7101182A54() __asm__("Fn_7101182A54");
 void F_7101182A54() {}
@@ -4188,4 +4172,20 @@ void F_71011BC814(u8* p, u8 v) { *(u8*)(p + 40) = v; }
 // 0x71011BC81C const
 u32 F_71011BC81C() __asm__("Fn_71011BC81C");
 u32 F_71011BC81C() { return 0x0; }
+
+// 0x71011BC958 const
+u32 F_71011BC958() __asm__("Fn_71011BC958");
+u32 F_71011BC958() { return 0x0; }
+
+// 0x71011BC960 vcall-n
+void F_71011BC960(u64 a0) __asm__("Fn_71011BC960");
+void F_71011BC960(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
+
+// 0x71011BCD04 const
+u32 F_71011BCD04() __asm__("Fn_71011BCD04");
+u32 F_71011BCD04() { return 0xB9B839E4; }
+
+// 0x71011BD168 const
+u32 F_71011BD168() __asm__("Fn_71011BD168");
+u32 F_71011BD168() { return 0xB9B839E4; }
 

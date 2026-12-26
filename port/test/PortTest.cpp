@@ -1,5 +1,6 @@
 // Smoke test for the replacement layer: file access, input, audio rendering and the NVN CPU
 // backend (driven through nvnBootstrapLoader like the game's nvnLoadCProcs).
+#include "../launcher/SceneClock.h"
 #include "nn/account.h"
 #include "nn/audio.h"
 #include "nn/misc.h"
@@ -732,6 +733,43 @@ static void TestGameStep() {
     CHECK(speed(60, 1.0 / 30, 0, &step) < 0.51 && step == 1.0f / 60);
 }
 
+// A cutscene makes up what long images took from it, without steps of another length; nothing outside of one
+static void TestSceneClock() {
+    for (const double rate : {60.0, 90.0, 144.0}) {
+        const float step = (float)(1 / rate);
+        SceneClock clock;
+        double real = 0, game = 0, worst = 0;
+        float bank = 0;
+        int done = 1;
+        auto image = [&](bool scene, double took) {  // GameSystem::Update's loop
+            const float more = clock.Next(scene ? done : 0, took, took, step);
+            CHECK(more == 0 || more == step);
+            real += took, worst = std::max(worst, real - game);
+            bank += more + std::min(step, (float)took);
+            for (bool last = done = 0; !last; done++) {
+                const float left = std::max(bank - step, -step);
+                last = left < step, bank = left, game += step;
+            }
+        };
+        for (int i = 0; i < 200; i++) image(true, 1 / rate * (i & 1 ? 0.7 : 1.3));
+        CHECK(std::fabs(real - game) < 0.03 && worst < 0.03);
+        image(true, 0.9), image(true, 0.5);  // the first images of a scene
+        CHECK(worst > 1.2);
+        for (int i = 0; i < 1.6 * rate; i++) image(true, 1 / rate);
+        CHECK(std::fabs(real - game) < 0.04);
+        for (int i = 0; i < 100; i++) image(true, 1.5 / rate);  // too slow all the time
+        CHECK(std::fabs(real - game) < 0.05);
+        image(true, 60);  // a load: at most 3 s of it
+        const double before = game, start = real;
+        for (int i = 0; i < 10 * rate; i++) image(true, 1 / rate);
+        CHECK(std::fabs(game - before - (real - start) - 3) < 0.05);
+        image(true, 0.5), image(false, 1 / rate);
+        CHECK(clock.Behind() == 0 && clock.Next(0, 2, 2, step) == 0);
+        CHECK(clock.Next(1, 3, 0.01, step) == 0 && clock.Behind() < 0.01);  // begins at the end of a load
+        CHECK(clock.Next(1, 3, 3, step) == step);
+    }
+}
+
 // Loading screens: few draws while files are read; not a menu, not music alone, not a film
 static void TestLoadWatch() {
     using port::nvn::gl::LoadWatch;
@@ -872,6 +910,7 @@ int main(int, char**) {
     TestFrameLimit();
     TestPictureSize();
     TestGameStep();
+    TestSceneClock();
     TestLoadWatch();
     std::filesystem::path root = TestRoot();
     std::filesystem::remove_all(root);

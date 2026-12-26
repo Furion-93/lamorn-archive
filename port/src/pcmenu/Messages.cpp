@@ -208,7 +208,11 @@ void ShowText(const std::string& text) {
     gNumber++;
 }
 
-std::string InGameLanguage(const char* key) { return Text(key, GameLanguage()); }
+std::string InGameLanguage(const char* key) {
+    const char* const text = Text(key, GameLanguage());
+    if (!text) Log("messages: no text %s", key);
+    return text ? text : "";
+}
 std::string With(const char* key, const std::string& value) {
     std::string s = InGameLanguage(key);
     if (const size_t at = s.find('%'); at != s.npos) s.replace(at, 1, "\1" + value + "\2");

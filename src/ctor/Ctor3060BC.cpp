@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 f32 Fn_7100F7B204(void*, u64, void*) __asm__("Fn_7100F7B204");
-u64 Fn_ParamUserUnk18(void*) __asm__("_Z14ParamUserUnk18PK9ParamUser");
+u64 ParamUserUnk18(void*) __asm__("_Z14ParamUserUnk18PK9ParamUser");
 
 struct Obj3060BC {
-    u8 mPad0[0x1920];
+    u8 mPad00[0x1920];
     f32 mUnk1920;  // 0x1920
 };
 
@@ -21,53 +17,58 @@ struct Ret3060BC {
     u8 mPad11[0x7];
 };
 
-Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) __asm__("Fn_71003060BC");
+struct Arg3_3060BC {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+    u8 mUnk10;  // 0x10
+    u8 mPad11[0x3];
+    u8 mUnk14;  // 0x14
+};
+
+Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, Arg3_3060BC* a3) __asm__("Fn_71003060BC");
 
 // 0x71003060BC
-Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) {
+Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, Arg3_3060BC* a3) {
     Ret3060BC ret;
-    u32 v0 = (u32)At<u8>(a3, 0x14);
+    u32 v0 = (u32)a3->mUnk14;
     u32 m39;
     void* m37;
     u64 m35;
     void* m38;
     if (v0 == 0) {
-        u64 t0 = (u64)((u64)(u64)self + 0x194Cull);  // cold
-        u32 v1 = (u32)At<u8>((void*)t0, 0x0);  // cold
+        u64 t0 = (u64)((u64)self + 0x194Cull);  // cold
+        u32 v1 = (u32)At<u8>((void*)t0, 0);  // cold
         void* m32;  // cold
         f32 m29;  // cold
         u32 m34;  // cold
         void* m33;  // cold
         if (v1 == 0) {  // cold
             f32 v2 = self->mUnk1920;  // cold
-            f32 t1 = __builtin_fabsf(v2);  // cold
-            f32 v3 = At<f32>(G_71013BEEAC, 0);  // cold
+            f32 v3 = At<f32>(kEpsilon, 0);  // cold
             f32 m20;  // cold
             u32 m24;  // cold
             void* m23;  // cold
-            if (t1 < v3) {  // cold
+            if (__builtin_fabsf(v2) < v3) {  // cold
                 m20 = 0.0f;  // cold
-                m24 = 0x3;  // cold
+                m24 = 3;  // cold
                 m23 = a2;  // cold
             } else {
                 u32 v4 = (u32)At<u8>(a2, 0x88);  // cold
                 f32 m12;  // cold
                 u32 m15;  // cold
-                if ((u32)(v4 & 0x3u) != 0) {  // cold
+                if ((u32)(v4 & 3) != 0) {  // cold
                     m12 = v2;  // cold
-                    m15 = 0x5;  // cold
+                    m15 = 5;  // cold
                 } else {
                     u32 v5 = (u32)At<u8>((void*)t0, 0x6);  // cold
                     f32 m4;  // cold
                     u32 m7;  // cold
                     if (v5 != 0) {  // cold
                         m4 = 0.0f;  // cold
-                        m7 = 0x2;  // cold
+                        m7 = 2;  // cold
                     } else {
                         f32 r0 = Fn_7100F7B204(self, a1, a2);  // cold
-                        f32 v6 = self->mUnk1920;  // cold
-                        f32 t2 = __builtin_fabsf(v6 - r0);  // cold
-                        u32 t3 = (u32)((t2 < v3) ? 0x5u : 0x2u);  // cold
+                        u32 t3 = (u32)((__builtin_fabsf(self->mUnk1920 - r0) < v3) ? 5 : 2);  // cold
                         m4 = r0;  // cold
                         m7 = t3;  // cold
                     }
@@ -85,28 +86,26 @@ Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) {
         } else {
             m32 = self;  // cold
             m29 = 0.0f;  // cold
-            m34 = 0x3;  // cold
+            m34 = 3;  // cold
             m33 = a2;  // cold
         }
-        u64 r1 = Fn_ParamUserUnk18(m32);  // cold
-        u32 v7 = At<u32>((void*)r1, 0x0);  // cold
+        u64 r1 = ParamUserUnk18(m32);  // cold
+        u32 v7 = At<u32>((void*)r1, 0);  // cold
         At<f32>(&ret, 0x8) = m29;  // cold
-        At<u32>(&ret, 0xC) = 0x0;  // cold
+        At<u32>(&ret, 0xC) = 0;  // cold
         At<u32>(&ret, 0x0) = v7;  // cold
         At<u32>(&ret, 0x4) = m34;  // cold
-        m39 = 0x1;  // cold
+        m39 = 1;  // cold
         m37 = m32;  // cold
         m35 = r1;  // cold
         m38 = m33;  // cold
     } else {
-        u64 v8 = At<u64>(a3, 0x0);
-        u64 v9 = At<u64>(a3, 0x8);
-        At<u64>(&ret, 0x0) = v8;
+        u64 v9 = a3->mUnk08;
+        At<u64>(&ret, 0x0) = a3->mUnk00;
         At<u64>(&ret, 0x8) = v9;
-        u32 v10 = (u32)At<u8>(a3, 0x10);
-        m39 = v10;
+        m39 = (u32)a3->mUnk10;
         m37 = self;
-        m35 = (u64)(u64)self;
+        m35 = (u64)self;
         m38 = a2;
     }
     ret.mUnk10 = (u8)m39;
@@ -117,33 +116,27 @@ Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) {
     } else {
         u64 v12 = At<u64>((void*)m37, 0x228);
         u64 t4 = (u64)((u64)(s64)(s32)(u32)v11 * (u64)(s64)(s32)0x28u);
-        u64 t5 = (u64)(t4 - 0x28ull);
         u64 m46;
         u64 l0 = m35;
-        u64 l1 = t5;
+        u64 l1 = t4 - 0x28ull;
         u64 l2 = (u64)((u64)v12 + 0x18);
         for (;;) {
             u64 v13 = At<u64>((void*)l2, -0x10);
-            u64 v14 = At<u64>((void*)l2, -0x8);
-            u64 v15 = At<u64>((void*)l2, 0x0);
+            u64 v14 = At<u64>((void*)l2, -8);
+            u64 v15 = At<u64>((void*)l2, 0);
             u64 t6 = (u64)(v13 + (u64)((s64)v15 >> 1));
             u64 m40;
             if ((((u32)v15 >> 0) & 1) == 0) {
                 m40 = v14;
             } else {
-                u64 v16 = At<u64>((void*)t6, 0x0);
-                u64 t7 = (u64)((u8*)v16) + v14;
-                u64 v17 = At<u64>((void*)t7, 0x0);
-                m40 = v17;
+                u64 t7 = (u64)((u8*)At<u64>((void*)t6, 0)) + v14;
+                m40 = At<u64>((void*)t7, 0);
             }
             u64 r2 = ((u64 (*)(u64, u64, void*, void*))m40)(t6, a1, m38, &ret);
-            if (((u32)r2 != 0x1u) ? l1 != 0x0ull : 0) {
-                u64 nl0 = r2;
-                u64 nl1 = (u64)((u64)l1 - 0x28);
-                u64 nl2 = (u64)((u64)l2 + 0x28);
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
+            if (((u32)r2 != 1) ? l1 != 0 : 0) {
+                l0 = r2;
+                l1 = (u64)((u64)l1 - 0x28);
+                l2 = (u64)((u64)l2 + 0x28);
                 continue;
             } else {
                 m46 = r2;
@@ -163,7 +156,7 @@ Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) {
         u32 v20 = At<u32>(&ret, 0x4);
         u64 m59;
         f32 m58;
-        if (v20 != 0x5u) {
+        if (v20 != 5) {
             u64 v21 = At<u64>((void*)m37, 0x30);  // cold
             u32 v22 = (u32)At<u8>((void*)v21, 0x1DB);  // cold
             u64 m55;  // cold
@@ -176,13 +169,13 @@ Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) {
                 u64 m51;  // cold
                 f32 m50;  // cold
                 if (v18 >= v23) {  // cold
-                    u64 r3 = Fn_ParamUserUnk18(m37);  // cold
-                    u32 v24 = At<u32>((void*)r3, 0x0);  // cold
-                    At<u32>(&ret, 0xC) = 0x0;  // cold
+                    u64 r3 = ParamUserUnk18(m37);  // cold
+                    u32 v24 = At<u32>((void*)r3, 0);  // cold
+                    At<u32>(&ret, 0xC) = 0;  // cold
                     At<u32>(&ret, 0x0) = v24;  // cold
                     f32 v25 = At<f32>((void*)m37, 0x1920);  // cold
                     At<f32>(&ret, 0x8) = v25;  // cold
-                    ret.mUnk10 = 0x1;  // cold
+                    ret.mUnk10 = 1;  // cold
                     m51 = r3;  // cold
                     m50 = v25;  // cold
                 } else {
@@ -195,13 +188,13 @@ Ret3060BC Fn_71003060BC(Obj3060BC* self, u64 a1, u8* a2, u8* a3) {
             m59 = m55;  // cold
             m58 = m54;  // cold
         } else {
-            u64 r4 = Fn_ParamUserUnk18(m37);
-            u32 v26 = At<u32>((void*)r4, 0x0);
-            At<u32>(&ret, 0xC) = 0x0;
+            u64 r4 = ParamUserUnk18(m37);
+            u32 v26 = At<u32>((void*)r4, 0);
+            At<u32>(&ret, 0xC) = 0;
             At<u32>(&ret, 0x0) = v26;
             f32 v27 = At<f32>((void*)m37, 0x1920);
             At<f32>(&ret, 0x8) = v27;
-            ret.mUnk10 = 0x1;
+            ret.mUnk10 = 1;
             m59 = r4;
             m58 = v27;
         }

@@ -1,12 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_710139F2BF[] __asm__("g_710139F2BF");  // "DashOutGrid.X"
 extern u8 G_710139F2CD[] __asm__("g_710139F2CD");  // "SpreadshotAimKneelGrid"
 extern u8 G_71013A03A8[] __asm__("g_71013A03A8");  // "healthDrain_tele02_grid.X"
 extern u8 G_71013A4555[] __asm__("g_71013A4555");  // "DashTransitionBackToForwardGrid.X"
 extern u8 G_71013A4577[] __asm__("g_71013A4577");  // "chargeWaveRush_out_grid.X"
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
 extern u8 G_71013A782D[] __asm__("g_71013A782D");  // "DashOutBackGrid.X"
 extern u8 G_71013A8989[] __asm__("g_71013A8989");  // "healthDrain_tele01_grid.X"
 extern u8 G_71013A9A3A[] __asm__("g_71013A9A3A");  // "DashIntoGrid.X"
@@ -20,14 +21,14 @@ extern u8 G_71013B47A3[] __asm__("g_71013B47A3");  // "DashIntoBackGrid.X"
 extern u8 G_71013BB132[] __asm__("g_71013BB132");  // "healthDrain_recover_grid.X"
 extern u8 G_71013BB14D[] __asm__("g_71013BB14D");  // "S2_GridTurnBasic"
 extern u8 G_71013BDFAE[] __asm__("g_71013BDFAE");  // "chargeWaveRush_tele_grid.X"
-extern u8 G_710181B298[] __asm__("g_710181B298");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 Vtable_710181B298[] __asm__("g_710181B298");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 void Fn_7100AF7FF8(void*) __asm__("Fn_7100AF7FF8");
-void Fn_InitConvergenceParam(void*) __asm__("_Z20InitConvergenceParamP15NamedFloatParam");
+void InitConvergenceParam(void*) __asm__("_Z20InitConvergenceParamP15NamedFloatParam");
 
 struct ObjAF7D78 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x160];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x160];
     u64 mUnk168;  // 0x168
     u64 mUnk170;  // 0x170
     u64 mUnk178;  // 0x178
@@ -112,48 +113,48 @@ void Fn_7100AF7D78(ObjAF7D78* self) __asm__("Fn_7100AF7D78");
 
 // 0x7100AF7D78
 void Fn_7100AF7D78(ObjAF7D78* self) {
-    self->mUnk00 = G_710181B298;
+    self->mVtable = Vtable_710181B298;
     Fn_7100AF7FF8((u8*)self + 0x8);
-    self->mUnk208 = 0x0;
+    self->mUnk208 = 0;
     self->mUnk188 = G_71013A9A3A;
-    self->mUnk190 = 0x0;
+    self->mUnk190 = 0;
     self->mUnk198 = 0xE;
     self->mUnk1A0 = G_71013B47A3;
-    self->mUnk1A8 = 0x0;
+    self->mUnk1A8 = 0;
     self->mUnk1B0 = 0x12;
     self->mUnk1B8 = G_710139F2BF;
-    self->mUnk1C0 = 0x0;
-    self->mUnk220 = 0x0;
+    self->mUnk1C0 = 0;
+    self->mUnk220 = 0;
     self->mUnk230 = G_71013A4555;
-    self->mUnk238 = 0x0;
-    self->mUnk250 = 0x0;
-    self->mUnk268 = 0x0;
-    self->mUnk280 = 0x0;
-    self->mUnk298 = 0x0;
-    self->mUnk2B0 = 0x0;
-    self->mUnk2C8 = 0x0;
-    self->mUnk2E0 = 0x0;
-    self->mUnk2F8 = 0x0;
-    self->mUnk310 = 0x0;
-    self->mUnk328 = 0x0;
-    self->mUnk348 = 0x0;
-    self->mUnk340 = 0x0;
-    self->mUnk358 = 0x0;
+    self->mUnk238 = 0;
+    self->mUnk250 = 0;
+    self->mUnk268 = 0;
+    self->mUnk280 = 0;
+    self->mUnk298 = 0;
+    self->mUnk2B0 = 0;
+    self->mUnk2C8 = 0;
+    self->mUnk2E0 = 0;
+    self->mUnk2F8 = 0;
+    self->mUnk310 = 0;
+    self->mUnk328 = 0;
+    self->mUnk348 = 0;
+    self->mUnk340 = 0;
+    self->mUnk358 = 0;
     self->mUnk1C8 = 0xD;
     self->mUnk1D0 = G_71013A782D;
     self->mUnk270 = 0x11;
     self->mUnk1E8 = G_71013A9A49;
-    self->mUnk1F0 = 0x0;
+    self->mUnk1F0 = 0;
     self->mUnk1F8 = 0x14;
     self->mUnk200 = G_71013AD950;
     self->mUnk218 = G_71013AA94A;
     self->mUnk228 = 0x21;
     self->mUnk240 = 0x21;
     self->mUnk248 = G_71013ACB36;
-    self->mUnk258 = 0x5;
+    self->mUnk258 = 5;
     self->mUnk260 = G_71013B0B1D;
     self->mUnk278 = G_710139F2CD;
-    self->mUnk290 = (G_71013B47A3 + 0x13);
+    self->mUnk290 = G_71013B47A3 + 0x13;
     self->mUnk2C0 = G_71013A03A8;
     self->mUnk210 = 0x18;
     self->mUnk2A0 = 0x18;
@@ -164,34 +165,34 @@ void Fn_7100AF7D78(ObjAF7D78* self) {
     self->mUnk2D0 = 0x19;
     self->mUnk308 = G_71013BDFAE;
     self->mUnk330 = 0x19;
-    self->mUnk1D8 = 0x0;
+    self->mUnk1D8 = 0;
     self->mUnk1E0 = 0x11;
     self->mUnk288 = 0x16;
     self->mUnk2E8 = 0x16;
     self->mUnk300 = 0x1A;
     self->mUnk318 = 0x1A;
     self->mUnk320 = G_71013A4577;
-    self->mUnk338 = G_71013A57F2;
+    self->mUnk338 = kEmptyText;
     self->mUnk350 = G_71013BB14D;
     self->mUnk360 = 0x10;
-    self->mUnk178 = 0x0;
-    self->mUnk180 = 0x0;
-    self->mUnk168 = 0x0;
-    self->mUnk170 = 0x0;
-    Fn_InitConvergenceParam((u8*)self + 0x368);
-    Fn_7100226710((u8*)self + 0x398);
-    Fn_7100226710((u8*)self + 0x3C8);
-    self->mUnk408 = 0x4234000041600000;
-    self->mUnk3F8 = 0x4013333344E10000;
-    self->mUnk418 = 0x420C000040C00000;
-    self->mUnk400 = 0x42B400004132B852;
-    self->mUnk420 = 0x4120000040C00000;
-    self->mUnk410 = 0x404000003F800000;
-    self->mUnk440 = 0x404000003F800000;
-    self->mUnk428 = 0x3F8000003F800000;
-    self->mUnk430 = 0x40A0000041200000;
-    self->mUnk448 = 0x424800003F000000;
+    self->mUnk178 = 0;
+    self->mUnk180 = 0;
+    self->mUnk168 = 0;
+    self->mUnk170 = 0;
+    InitConvergenceParam((u8*)self + 0x368);
+    ResetValueRange((u8*)self + 0x398);
+    ResetValueRange((u8*)self + 0x3C8);
+    self->mUnk408 = FloatPair(14.0f, 45.0f);
+    self->mUnk3F8 = FloatPair(1800.0f, 2.3f);
+    self->mUnk418 = FloatPair(6.0f, 35.0f);
+    self->mUnk400 = FloatPair(11.17f, 90.0f);
+    self->mUnk420 = FloatPair(6.0f, 10.0f);
+    self->mUnk410 = FloatPair(1.0f, 3.0f);
+    self->mUnk440 = FloatPair(1.0f, 3.0f);
+    self->mUnk428 = FloatPair(1.0f, 1.0f);
+    self->mUnk430 = FloatPair(10.0f, 5.0f);
+    self->mUnk448 = FloatPair(0.5f, 50.0f);
     self->mUnk450 = 0x1000000000000;
-    self->mUnk438 = 0x402666663FA00000;
-    self->mUnk458 = 0x1;
+    self->mUnk438 = FloatPair(1.25f, 2.6f);
+    self->mUnk458 = 1;
 }

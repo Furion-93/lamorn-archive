@@ -1,6 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 struct Floats3f {
@@ -11,24 +15,16 @@ struct Floats3f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BE4D4[] __asm__("g_71013BE4D4") __attribute__((aligned(4)));
-extern u8 G_71013BE8F4[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
-extern u8 G_71013BE960[] __asm__("g_71013BE960") __attribute__((aligned(8)));
-extern u8 G_71013BE9B0[] __asm__("g_71013BE9B0") __attribute__((aligned(8)));
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kRadToDeg[] __asm__("g_71013BE4D4") __attribute__((aligned(4)));
+extern u8 kPitchMin[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
+extern u8 kMinLengthSq[] __asm__("g_71013BE960") __attribute__((aligned(8)));
+extern u8 kHalfPiCF[] __asm__("g_71013BE9B0") __attribute__((aligned(8)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 extern u8 G_71013BFA7C[] __asm__("g_71013BFA7C");
-Result Fn_71001F3570(void*, void*) __asm__("Fn_71001F3570");
+Result AnglesToMatrix(void*, void*) __asm__("Fn_71001F3570");
 f32 Fn_710063EEE0(u64, u64, void*, f32, f32, f32, f32, f32) __asm__("Fn_710063EEE0");
-f32 Fn_asinf(f32) __asm__("asinf");
+f32 asinf(f32) __asm__("asinf");
 
 struct Obj63EC40 {
     f32 mUnk00;  // 0x00
@@ -36,17 +32,19 @@ struct Obj63EC40 {
     f32 mUnk08;  // 0x08
 };
 
-Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8* a6, u8* a7, f32 f0, f32 f1, f32 f2, f32 f3);
+Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8* a6, u8* a7, f32 f0, f32 f1, f32 f2,
+                    f32 f3);
 
 // 0x710063EC40
-Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8* a6, u8* a7, f32 f0, f32 f1, f32 f2, f32 f3) {
+Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8* a6, u8* a7, f32 f0, f32 f1, f32 f2,
+                    f32 f3) {
     alignas(16) u8 loc0[0x24];
     alignas(4) u8 loc24[0x7C];
-    f32 v0 = At<f32>(a1, 0x0);
+    f32 v0 = At<f32>(a1, 0);
     f32 v1 = At<f32>(a1, 0x4);
     f32 v2 = self->mUnk00;
     f32 v3 = self->mUnk04;
-    f32 v4 = At<f32>(a6, 0x0);
+    f32 v4 = At<f32>(a6, 0);
     f32 v5 = At<f32>(a6, 0x4);
     f32 v6 = At<f32>(a6, 0x8);
     f32 t0 = v3 - v1;
@@ -55,22 +53,22 @@ Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8*
     f32 v8 = self->mUnk08;
     u32 t2 = __builtin_bit_cast(u32, t1);
     f32 t3 = v8 - v7;
-    u32 t4 = (u32)(0x7F800000u & ~ t2);
+    u32 t4 = 0x7F800000u & ~ t2;
     u32 t5 = __builtin_bit_cast(u32, t0);
-    u32 t6 = (u32)(0x7F800000u & ~ t5);
+    u32 t6 = 0x7F800000u & ~ t5;
     u32 t7 = __builtin_bit_cast(u32, t3);
-    u32 t8 = (u32)(0x7F800000u & ~ t7);
+    u32 t8 = 0x7F800000u & ~ t7;
     f32 m8;
     v4f m7;
     f32 m13;
-    if (((t4 != 0x0u) ? t6 != 0x0u : 0) ? t8 == 0x0u : 1) {
+    if ((t4 != 0 && t6 != 0) ? t8 == 0 : 1) {
         m8 = v5;
         m7 = vsetq_lane_f32(v4, vdupq_n_f32(0), 0);
         m13 = v6;
     } else {
         f32 t9 = t0 * t0;
         f32 t10 = __builtin_elementwise_fma(t1, t1, t9);
-        f32 v9 = At<f32>(G_71013BE960, 0);
+        f32 v9 = At<f32>(kMinLengthSq, 0);
         f32 t11 = __builtin_elementwise_fma(t3, t3, t10);
         f32 m1;
         v4f m0;
@@ -105,22 +103,22 @@ Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8*
         m7 = m0;
         m13 = m6;
     }
-    u64 t29 = (u64)((u64)a4 >> 32);
-    u32 t30 = (u32)((u32)a3 & 0x1u);
+    u64 t29 = (u64)a4 >> 32;
+    u32 t30 = (u32)a3 & 1;
     At<u32>(a7, 0x4) = (u32)t29;
     At<u32>(a7, 0x8) = (u32)a5;
     f32 t31 = __builtin_bit_cast(f32, (u32)t29);
-    f32 v10 = At<f32>(G_71013BE4D4, 0);
-    At<u64>(loc0, 0x0) = (u64)__builtin_bit_cast(u32, m8);
-    At<u64>(loc0, 0x8) = 0x0;
+    f32 v10 = At<f32>(kRadToDeg, 0);
+    At<u64>(loc0, 0) = (u64)__builtin_bit_cast(u32, m8);
+    At<u64>(loc0, 0x8) = 0;
     At<u64>(loc0, 0x10) = vgetq_lane_u64(vreinterpretq_u64_f32(m7), 0);
     At<u64>(loc0, 0x18) = vgetq_lane_u64(vreinterpretq_u64_f32(m7), 1);
     f32 t32 = t31 * v10;
-    At<u32>(a7, 0x0) = (u32)a4;
+    At<u32>(a7, 0) = (u32)a4;
     f32 t33 = t32 + -360.0f;
     f32 v11 = At<f32>(a7, 0x14);
     f32 t34 = v11 + f3;
-    f32 v12 = At<f32>(G_71013BEEAC, 0);
+    f32 v12 = At<f32>(kEpsilon, 0);
     f32 t35 = __builtin_fabsf(t33);
     f32 t36 = (t35 < v12) ? t34 : 0.0f;
     At<f32>(a7, 0x14) = t36;
@@ -133,7 +131,7 @@ Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8*
     if ((u32)(0x7F800000u & (u32)~t37) == 0) {
         m26 = 0.0f;
     } else {
-        u64 v15 = At<u64>(loc0, 0x0);
+        u64 v15 = At<u64>(loc0, 0);
         u64 v16 = At<u64>(loc0, 0x8);
         u32 t38 = __builtin_bit_cast(u32, __builtin_bit_cast(f32, (u32)v15));
         f32 m22;
@@ -147,7 +145,7 @@ Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8*
             } else {
                 f32 t40 = __builtin_bit_cast(f32, (u32)v15) * __builtin_bit_cast(f32, (u32)v15);
                 f32 t41 = __builtin_elementwise_fma(__builtin_bit_cast(f32, (u32)v13), __builtin_bit_cast(f32, (u32)v13), t40);
-                f32 v17 = At<f32>(G_71013BE960, 0);
+                f32 v17 = At<f32>(kMinLengthSq, 0);
                 f32 t42 = __builtin_elementwise_fma(m13, m13, t41);
                 f32 m16;
                 if (!(t42 >= v17)) {
@@ -177,23 +175,23 @@ Floats3f Init63EC40(Obj63EC40* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u8*
         }
         m26 = m22;
     }
-    f32 t59 = -(m26);
+    f32 t59 = -m26;
     f32 t60 = m26 + -1.0f;
     f32 t61 = (t60 >= 0.0f) ? -1.0f : t59;
     f32 t62 = t61 + -1.0f;
     f32 t63 = (t62 >= 0.0f) ? 1.0f : t61;
-    f32 r1 = Fn_asinf(t63);
-    f32 v18 = At<f32>(G_71013BE8F4, 0);
+    f32 r1 = asinf(t63);
+    f32 v18 = At<f32>(kPitchMin, 0);
     f32 t64 = v18 - r1;
-    f32 v19 = At<f32>(G_71013BE9B0, 0);
+    f32 v19 = At<f32>(kHalfPiCF, 0);
     u32 v20 = At<u32>(a7, 0xC);
     f32 t65 = (t64 >= 0.0f) ? v18 : r1;
     At<u32>(loc24, 0x34) = v20;
-    At<u32>(loc24, 0x38) = 0x0;
+    At<u32>(loc24, 0x38) = 0;
     f32 t66 = t65 + v18;
     f32 t67 = (t66 >= 0.0f) ? v19 : t65;
     At<f32>(loc24, 0x30) = t67;
-    new ((loc24 + 0x0)) Result(Fn_71001F3570((loc24 + 0x30), G_71013BFA7C));
+    new (loc24) Result(AnglesToMatrix(loc24 + 0x30, G_71013BFA7C));
     f32 v21 = At<f32>(loc24, 0x8);
     f32 v22 = At<f32>(loc24, 0x18);
     f32 v23 = At<f32>(loc24, 0x28);

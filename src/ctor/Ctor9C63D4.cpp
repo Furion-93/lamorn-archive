@@ -1,7 +1,7 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_71017744A0[] __asm__("g_71017744A0");
+extern u8 Vtable_71017744A0[] __asm__("g_71017744A0");
 extern u8 G_7101774530[] __asm__("g_7101774530");
 extern u8 G_71017745B0[] __asm__("g_71017745B0");
 extern u8 G_71017745F0[] __asm__("g_71017745F0");
@@ -18,7 +18,7 @@ extern u8 G_7101774D28[] __asm__("g_7101774D28");
 void Fn_71009C6544(void*) __asm__("Fn_71009C6544");
 
 struct Obj9C63D4 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u32 mUnk10;  // 0x10
     u8 mPad14[0x24];
@@ -109,89 +109,89 @@ void Fn_71009C63D4(Obj9C63D4* self) __asm__("Fn_71009C63D4");
 
 // 0x71009C63D4
 void Fn_71009C63D4(Obj9C63D4* self) {
-    self->mUnk10 = 0x0;
-    self->mUnk00 = G_71017744A0;
-    self->mUnk08 = 0x0;
+    self->mUnk10 = 0;
+    self->mVtable = Vtable_71017744A0;
+    self->mUnk08 = 0;
     Fn_71009C6544((u8*)self + 0x18);
     self->mUnk208 = (u8*)self + 0x18;
     self->mUnk38 = G_7101774530;
     self->mUnk40 = (u8*)self + 0x18;
     self->mUnk68 = G_71017745F0;
     self->mUnk70 = (u8*)self + 0x18;
-    self->mUnk210 = 0x0;
+    self->mUnk210 = 0;
     self->mUnk220 = (u8*)self + 0x18;
-    self->mUnk228 = 0x0;
+    self->mUnk228 = 0;
     self->mUnk238 = (u8*)self + 0x18;
-    self->mUnk240 = 0x0;
+    self->mUnk240 = 0;
     self->mUnk250 = (u8*)self + 0x18;
-    self->mUnk258 = 0x0;
+    self->mUnk258 = 0;
     self->mUnk268 = (u8*)self + 0x18;
-    self->mUnk270 = 0x0;
+    self->mUnk270 = 0;
     self->mUnk280 = (u8*)self + 0x18;
-    self->mUnk288 = 0x0;
+    self->mUnk288 = 0;
     self->mUnk298 = (u8*)self + 0x18;
-    self->mUnk2A0 = 0x0;
+    self->mUnk2A0 = 0;
     self->mUnk2B0 = (u8*)self + 0x18;
-    self->mUnk2B8 = 0x0;
-    self->mUnk78 = 0x0;
+    self->mUnk2B8 = 0;
+    self->mUnk78 = 0;
     self->mUnk80 = G_7101774620;
     self->mUnk98 = G_7101774658;
     self->mUnkA0 = (u8*)self + 0x18;
-    self->mUnkA8 = 0x0;
+    self->mUnkA8 = 0;
     self->mUnkB0 = G_7101774680;
     self->mUnkC8 = G_71017746E0;
     self->mUnkD0 = (u8*)self + 0x18;
     self->mUnk218 = G_7101774D28;
     self->mUnk230 = G_7101774D28;
     self->mUnk248 = G_7101774D28;
-    self->mUnk198 = 0x0;
+    self->mUnk198 = 0;
     self->mUnk1A0 = G_7101774D28;
     self->mUnk1B8 = G_7101774D28;
     self->mUnk1C0 = (u8*)self + 0x18;
-    self->mUnk1C8 = 0x0;
+    self->mUnk1C8 = 0;
     self->mUnk1D0 = G_7101774D28;
     self->mUnk1E8 = G_7101774D28;
     self->mUnk1F0 = (u8*)self + 0x18;
-    self->mUnk1F8 = 0x0;
+    self->mUnk1F8 = 0;
     self->mUnk200 = G_7101774D28;
     self->mUnk260 = G_7101774720;
     self->mUnk278 = G_7101774760;
     self->mUnk290 = G_7101774790;
     self->mUnk2A8 = G_71017747C8;
-    self->mUnk48 = 0x0;
+    self->mUnk48 = 0;
     self->mUnk50 = G_71017745B0;
     self->mUnk58 = (u8*)self + 0x18;
-    self->mUnk60 = 0x0;
+    self->mUnk60 = 0;
     self->mUnk88 = (u8*)self + 0x18;
-    self->mUnk90 = 0x0;
+    self->mUnk90 = 0;
     self->mUnkB8 = (u8*)self + 0x18;
-    self->mUnkC0 = 0x0;
-    self->mUnkD8 = 0x0;
+    self->mUnkC0 = 0;
+    self->mUnkD8 = 0;
     self->mUnkE0 = G_7101774CC0;
     self->mUnkE8 = (u8*)self + 0x18;
-    self->mUnkF0 = 0x0;
+    self->mUnkF0 = 0;
     self->mUnkF8 = G_7101774CC0;
     self->mUnk100 = (u8*)self + 0x18;
-    self->mUnk108 = 0x0;
+    self->mUnk108 = 0;
     self->mUnk110 = G_7101774CC0;
     self->mUnk118 = (u8*)self + 0x18;
-    self->mUnk120 = 0x0;
+    self->mUnk120 = 0;
     self->mUnk128 = G_7101774CC0;
     self->mUnk130 = (u8*)self + 0x18;
-    self->mUnk138 = 0x0;
+    self->mUnk138 = 0;
     self->mUnk140 = G_7101774CC0;
     self->mUnk148 = (u8*)self + 0x18;
-    self->mUnk150 = 0x0;
+    self->mUnk150 = 0;
     self->mUnk158 = G_7101774CC0;
     self->mUnk160 = (u8*)self + 0x18;
-    self->mUnk168 = 0x0;
+    self->mUnk168 = 0;
     self->mUnk170 = G_7101774CC0;
     self->mUnk178 = (u8*)self + 0x18;
-    self->mUnk180 = 0x0;
+    self->mUnk180 = 0;
     self->mUnk188 = G_7101774CC0;
     self->mUnk190 = (u8*)self + 0x18;
     self->mUnk1A8 = (u8*)self + 0x18;
-    self->mUnk1B0 = 0x0;
+    self->mUnk1B0 = 0;
     self->mUnk1D8 = (u8*)self + 0x18;
-    self->mUnk1E0 = 0x0;
+    self->mUnk1E0 = 0;
 }

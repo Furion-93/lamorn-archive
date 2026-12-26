@@ -1,22 +1,18 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_710180F310[] __asm__("g_710180F310");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
+extern u8 Vtable_710180F310[] __asm__("g_710180F310");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
 void Fn_7100655858(void*) __asm__("Fn_7100655858");
 
 struct Obj1248950 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -42,30 +38,30 @@ void Fn_7101248950(Obj1248950* self) __asm__("Fn_7101248950");
 
 // 0x7101248950
 void Fn_7101248950(Obj1248950* self) {
-    self->mUnk00 = G_710180F310;
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk20 = 0x0;
+    self->mVtable = Vtable_710180F310;
+    self->mUnk08 = 0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0;
     Fn_7100655858((u8*)self + 0x28);
-    u64 r1 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r1, 0x10);
-    At<Copy8<16>>(self, 0x398) = At<Copy8<16>>((void*)r1, 0x0);
+    u64 r1 = GetNoRef();
+    u32 v0 = At<u32>(r1, 0x10);
+    At<Copy8<16>>(self, 0x398) = At<Copy8<16>>(r1, 0);
     self->mUnk3A8 = v0;
-    u64 r2 = Fn_71001CFE90();
-    u32 v3 = At<u32>((void*)r2, 0x10);
-    At<Copy8<16>>(self, 0x3AC) = At<Copy8<16>>((void*)r2, 0x0);
+    u64 r2 = GetNoRef();
+    u32 v3 = At<u32>(r2, 0x10);
+    At<Copy8<16>>(self, 0x3AC) = At<Copy8<16>>(r2, 0);
     self->mUnk3BC = v3;
-    u64 r3 = Fn_71001CFE90();
-    u32 v6 = At<u32>((void*)r3, 0x10);
-    At<Copy8<16>>(self, 0x3C0) = At<Copy8<16>>((void*)r3, 0x0);
+    u64 r3 = GetNoRef();
+    u32 v6 = At<u32>(r3, 0x10);
+    At<Copy8<16>>(self, 0x3C0) = At<Copy8<16>>(r3, 0);
     self->mUnk3D0 = v6;
-    u64 r4 = Fn_71001CFE90();
-    u32 v9 = At<u32>((void*)r4, 0x10);
-    At<Copy8<16>>(self, 0x3D4) = At<Copy8<16>>((void*)r4, 0x0);
+    u64 r4 = GetNoRef();
+    u32 v9 = At<u32>(r4, 0x10);
+    At<Copy8<16>>(self, 0x3D4) = At<Copy8<16>>(r4, 0);
     self->mUnk3E8 = 0x43F4CCCCD;
-    self->mUnk3F0 = 0x3DCCCCCD3F000000;
-    self->mUnk3F8 = 0x3F8000003F19999A;
+    self->mUnk3F0 = FloatPair(0.5f, 0.1f);
+    self->mUnk3F8 = FloatPair(0.6f, 1.0f);
     self->mUnk400 = 0x101;
     self->mUnk3E4 = v9;
 }

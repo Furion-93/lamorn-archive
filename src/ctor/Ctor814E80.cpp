@@ -1,15 +1,8 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
-struct Obj814E80 {
-    u8 mData[1];
-};
+struct Obj814E80;
 
 f32 Init814E80(Obj814E80* self, u64 a1, f32 f0);
 
@@ -23,9 +16,9 @@ f32 Init814E80(Obj814E80* self, u64 a1, f32 f0) {
         f32 m9;
         f32 l0 = f0;
         u64 l1 = (u64)((u64)self + 0x48);
-        u64 l2 = (u64)(u64)self;
+        u64 l2 = (u64)self;
         for (;;) {
-            u64 v0 = At<u64>((void*)l1, 0x0);
+            u64 v0 = At<u64>((void*)l1, 0);
             u64 v1 = At<u64>((void*)l1, 0x8);
             u64 v2 = At<u64>((void*)l1, 0x10);
             u32 v3 = At<u32>((void*)l1, 0x18);
@@ -47,16 +40,14 @@ f32 Init814E80(Obj814E80* self, u64 a1, f32 f0) {
             f32 v8 = At<f32>((void*)l2, 0x88);
             At<f32>(frame, 0x48) = v8;
             u64 m5;
-            if (l1 <= (u64)(u64)self) {
+            if (l1 <= (u64)self) {
                 m5 = l1;
             } else {
                 u64 m2;
                 f32 l3 = v8;
                 u64 l4 = l1;
                 for (;;) {
-                    f32 v9 = At<f32>(frame, 0x48);
-                    f32 v10 = At<f32>((void*)l4, -0x8);
-                    if (!(v9 > v10)) {
+                    if (!(At<f32>(frame, 0x48) > At<f32>((void*)l4, -8))) {
                         m2 = l4;
                         break;
                     } else {
@@ -65,7 +56,7 @@ f32 Init814E80(Obj814E80* self, u64 a1, f32 f0) {
                         At<u64>((void*)l4, 0x20) = v11;
                         u64 v13 = At<u64>((void*)l4, -0x48);
                         u64 v14 = At<u64>((void*)l4, -0x40);
-                        At<u64>((void*)l4, 0x0) = v13;
+                        At<u64>((void*)l4, 0) = v13;
                         At<u64>((void*)l4, 0x8) = v14;
                         u64 v15 = At<u64>((void*)l4, -0x38);
                         u32 v16 = At<u32>((void*)l4, -0x30);
@@ -79,13 +70,11 @@ f32 Init814E80(Obj814E80* self, u64 a1, f32 f0) {
                         if (v18 != 0) {
                             At<void*>((void*)l4, 0x20) = (u8*)l4 + 0x20;  // cold
                         }
-                        f32 v19 = At<f32>((void*)l4, -0x8);
+                        f32 v19 = At<f32>((void*)l4, -8);
                         At<f32>((void*)l4, 0x40) = v19;
-                        if ((u64)((u64)l4 - 0x48) > (u64)(u64)self) {
-                            f32 nl3 = v19;
-                            u64 nl4 = (u64)((u64)l4 - 0x48);
-                            l3 = nl3;
-                            l4 = nl4;
+                        if ((u64)((u64)l4 - 0x48) > (u64)self) {
+                            l3 = v19;
+                            l4 = (u64)((u64)l4 - 0x48);
                             continue;
                         } else {
                             m2 = (u64)((u64)l4 - 0x48);
@@ -98,14 +87,12 @@ f32 Init814E80(Obj814E80* self, u64 a1, f32 f0) {
             u64 v20 = At<u64>(frame, 0x8);
             u64 v21 = At<u64>(frame, 0x10);
             u64 v22 = At<u64>(frame, 0x18);
-            u32 v23 = At<u32>(frame, 0x20);
-            At<u32>((void*)m5, 0x18) = v23;
+            At<u32>((void*)m5, 0x18) = At<u32>(frame, 0x20);
             At<u64>((void*)m5, 0x8) = v21;
             At<u64>((void*)m5, 0x10) = v22;
-            At<u64>((void*)m5, 0x0) = v20;
-            if (!((u64)(u64)((frame + 0x8)) == m5)) {
-                u64 v24 = At<u64>(frame, 0x28);
-                At<u64>((void*)m5, 0x20) = v24;
+            At<u64>((void*)m5, 0) = v20;
+            if (!((u64)((frame + 0x8)) == m5)) {
+                At<u64>((void*)m5, 0x20) = At<u64>(frame, 0x28);
                 u64 v25 = At<u64>(frame, 0x30);
                 u64 v26 = At<u64>(frame, 0x38);
                 At<u64>((void*)m5, 0x28) = v25;
@@ -119,11 +106,9 @@ f32 Init814E80(Obj814E80* self, u64 a1, f32 f0) {
             f32 v28 = At<f32>(frame, 0x48);
             At<f32>((void*)m5, 0x40) = v28;
             if ((u64)((u64)l1 + 0x48) < (u64)a1) {
-                f32 nl0 = v28;
-                u64 nl1 = (u64)((u64)l1 + 0x48);
                 u64 nl2 = l1;
-                l0 = nl0;
-                l1 = nl1;
+                l0 = v28;
+                l1 = (u64)((u64)l1 + 0x48);
                 l2 = nl2;
                 continue;
             } else {

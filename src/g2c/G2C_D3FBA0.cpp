@@ -1,124 +1,51 @@
-// 0x7100D3FBA0: translated from Ghidra's pseudo-C (layout and names unknown).
+// The free bytes in the pages of an allocator. Names are guesses.
 #include "types.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct PageD3FBA0 {
+    static constexpr u32 kEnd = 0xFFFFFFFF;
 
+    u8 _00[4];
+    u32 mNext;       // 0x04, index of the next page in the list
+    u8 _08[4];
+    u16 mNumUsed;    // 0x0C, blocks in use
+    u8 mBlockShift;  // 0x0E, a block has 1 << mBlockShift bytes
+    u8 _0F;
+};
+SIZE_ASSERT(PageD3FBA0, 0x10);
 
-extern "C" long G2C_7100D3FBA0(uint *param_1,long param_2) __asm__("Fn_7100D3FBA0");
+struct PageListsD3FBA0 {
+    static constexpr s32 kNumSmallLists = 10;
+    static constexpr s64 kSmallPage = 0x1000;
+    static constexpr s64 kLargePage = 0x100000;
+
+    u32 mSmall[kNumSmallLists];  // 0x00, first page of each list
+    u8 _28[4];
+    u32 mUnk2C;                  // 0x2C, large pages
+    u8 _30[4];
+    u32 mUnk34;                  // 0x34, large pages
+};
+OFFSET_ASSERT(PageListsD3FBA0, mUnk34, 0x34);
+
+[[gnu::always_inline]] static inline s64 CountFree(const PageD3FBA0* pages, u32 index, s64 page_size) {
+    s64 bytes = 0;
+    if (!pages)
+        return 0;
+    while (index != PageD3FBA0::kEnd) {
+        const PageD3FBA0& page = pages[index];
+        index = page.mNext;
+        bytes += page_size - ((u64)page.mNumUsed << (page.mBlockShift & 63));
+    }
+    return bytes;
+}
+
+s64 GetFreeBytes(const PageListsD3FBA0* self, const PageD3FBA0* pages) __asm__("Fn_7100D3FBA0");
 
 // 0x7100D3FBA0
-extern "C" long G2C_7100D3FBA0(uint *param_1,long param_2)
-{
-  long lVar1;
-  uint uVar2;
-  long lVar3;
-  ulong uVar4;
-  
-  uVar2 = param_1[0xd];
-  if (uVar2 == 0xffffffff) {
-    lVar3 = 0;
-  }
-  else {
-    lVar3 = 0;
-    if (param_2 == 0) {
-      return 0;
-    }
-    do {
-      lVar1 = param_2 + (ulong)uVar2 * 0x10;
-      uVar2 = *(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x100000;
-    } while (uVar2 != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[0xb], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x100000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)*param_1, uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[1], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[2], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[3], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[4], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[5], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[6], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[7], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[8], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  if ((param_2 != 0) && (uVar4 = (ulong)param_1[9], uVar4 != 0xffffffff)) {
-    do {
-      lVar1 = param_2 + uVar4 * 0x10;
-      uVar4 = (ulong)*(uint *)(lVar1 + 4);
-      lVar3 = (lVar3 - ((ulong)*(ushort *)(lVar1 + 0xc) << ((ulong)*(byte *)(lVar1 + 0xe) & 0x3f)))
-              + 0x1000;
-    } while (*(uint *)(lVar1 + 4) != 0xffffffff);
-  }
-  return lVar3;
+s64 GetFreeBytes(const PageListsD3FBA0* self, const PageD3FBA0* pages) {
+    s64 bytes = CountFree(pages, self->mUnk34, PageListsD3FBA0::kLargePage);
+    bytes += CountFree(pages, self->mUnk2C, PageListsD3FBA0::kLargePage);
+    #pragma clang loop unroll(full)
+    for (s32 i = 0; i < PageListsD3FBA0::kNumSmallLists; i++)
+        bytes += CountFree(pages, self->mSmall[i], PageListsD3FBA0::kSmallPage);
+    return bytes;
 }

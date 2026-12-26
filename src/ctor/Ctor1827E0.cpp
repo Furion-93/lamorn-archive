@@ -1,6 +1,8 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,11 +13,6 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE478 __asm__("g_71013BE478");
 extern const f32 G_71013BE8F4 __asm__("g_71013BE8F4");
@@ -25,15 +22,14 @@ extern const f32 G_71013BEE4C __asm__("g_71013BEE4C");
 extern const f32 G_71013BEEAC __asm__("g_71013BEEAC");
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-f32 Fn_acosf(f32) __asm__("acosf");
-f32 Fn_cosf(f32) __asm__("cosf");
-f32 Fn_sinf(f32) __asm__("sinf");
+f32 acosf(f32) __asm__("acosf");
+f32 cosf(f32) __asm__("cosf");
+f32 sinf(f32) __asm__("sinf");
 
-struct Obj1827E0 {
-    u8 mData[1];
-};
+struct Obj1827E0;
 
-Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6) __asm__("Fn_71001827E0");
+Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5,
+                       f32 f6) __asm__("Fn_71001827E0");
 
 // 0x71001827E0
 Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6) {
@@ -74,7 +70,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
             m22 = 0.0f;
             m16 = 0.0f;
             m23 = t11;
-            m28 = (u64)(u64)self;
+            m28 = (u64)self;
         } else {
             f32 t13 = 1.0f / t12;
             f32 t14 = f0 * t13;
@@ -84,7 +80,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
             f32 t17 = (t16 >= 0.0f) ? -1.0f : t14;
             f32 t18 = t17 + -1.0f;
             f32 t19 = (t18 >= 0.0f) ? 1.0f : t17;
-            f32 r0 = Fn_acosf(t19);
+            f32 r0 = acosf(t19);
             u64 xj0_0 = JUNK_X(0);
             f32 v1 = G_71013BE478;
             f32 v2 = G_71013BEE04;
@@ -93,7 +89,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
             f32 t22 = t21 * v2;
             f32 t23 = __builtin_bit_cast(f32, (u32)(t22 != t22 ? 0 : t22 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t22 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t22));
             f32 t24 = (f32)__builtin_bit_cast(s32, t23);
-            f32 t25 = __builtin_elementwise_fma(-(t24), v1, t21);
+            f32 t25 = __builtin_elementwise_fma(-t24, v1, t21);
             f32 t26 = t25 + v1;
             f32 t27 = (t25 < 0.0f) ? t26 : t25;
             f32 v3 = G_71013BEEAC;
@@ -113,7 +109,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                 f32 t30 = t29 * v2;
                 f32 t31 = __builtin_bit_cast(f32, (u32)(t30 != t30 ? 0 : t30 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t30 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t30));
                 f32 t32 = (f32)__builtin_bit_cast(s32, t31);
-                f32 t33 = __builtin_elementwise_fma(-(t32), v1, t29);
+                f32 t33 = __builtin_elementwise_fma(-t32, v1, t29);
                 f32 t34 = t33 + v1;
                 f32 t35 = (t33 < 0.0f) ? t34 : t33;
                 f32 v5 = G_71013BEE4C;
@@ -131,7 +127,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                 f32 t46 = t44 * v2;
                 f32 t47 = __builtin_bit_cast(f32, (u32)(t46 != t46 ? 0 : t46 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t46 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t46));
                 f32 t48 = (f32)__builtin_bit_cast(s32, t47);
-                f32 t49 = __builtin_elementwise_fma(-(t48), v1, t44);
+                f32 t49 = __builtin_elementwise_fma(-t48, v1, t44);
                 f32 t50 = t49 + v1;
                 f32 t51 = (t49 < 0.0f) ? t50 : t49;
                 f32 t52 = t51 - f5;
@@ -145,12 +141,12 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                 f32 t60 = t59 * v2;
                 f32 t61 = __builtin_bit_cast(f32, (u32)(t60 != t60 ? 0 : t60 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t60 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t60));
                 f32 t62 = (f32)__builtin_bit_cast(s32, t61);
-                f32 t63 = __builtin_elementwise_fma(-(t62), v1, t59);
+                f32 t63 = __builtin_elementwise_fma(-t62, v1, t59);
                 f32 t64 = t63 + v1;
                 f32 t65 = (t63 < 0.0f) ? t64 : t63;
-                f32 r1 = Fn_cosf(t65);
+                f32 r1 = cosf(t65);
                 At<f32>(frame, 0x6C) = r1;
-                f32 r2 = Fn_sinf(t65);
+                f32 r2 = sinf(t65);
                 u64 xj2_0 = JUNK_X(0);
                 f32 v7 = At<f32>(frame, 0xC);
                 m5 = v7;
@@ -178,7 +174,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                 f32 t77 = t75 * v2;  // cold
                 f32 t78 = __builtin_bit_cast(f32, (u32)(t77 != t77 ? 0 : t77 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t77 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t77));  // cold
                 f32 t79 = (f32)__builtin_bit_cast(s32, t78);  // cold
-                f32 t80 = __builtin_elementwise_fma(-(t79), v1, t75);  // cold
+                f32 t80 = __builtin_elementwise_fma(-t79, v1, t75);  // cold
                 f32 t81 = t80 + v1;  // cold
                 f32 t82 = (t80 < 0.0f) ? t81 : t80;  // cold
                 f32 t83 = t82 - f5;  // cold
@@ -223,7 +219,7 @@ Floats4f Fn_71001827E0(Obj1827E0* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         m56 = 0.0f;
         m48 = 0.0f;
         m57 = m44;
-        m62 = (u64)(u64)self;
+        m62 = (u64)self;
     }
     tail1:;
     return {m56, m48, m56, vgetq_lane_f32(m57, 0)};

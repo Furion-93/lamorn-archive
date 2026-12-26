@@ -1,10 +1,6 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 u64 Fn_7100494660(void*) __asm__("Fn_7100494660");
 
@@ -19,36 +15,33 @@ void Init490E74(Obj490E74* self, u64 a1, u8* a2);
 // 0x7100490E74
 void Init490E74(Obj490E74* self, u64 a1, u8* a2) {
     u64 v0 = self->mUnk08;
-    u64 t0 = (u64)((u64)a1 - v0);
-    u64 t1 = (u64)((s64)t0 >> 3);
+    u64 t0 = (u64)a1 - v0;
+    u64 t1 = (s64)t0 >> 3;
     u32 v1 = self->mUnk00;
     u32 v2 = self->mUnk04;
     u64 t2 = (u64)(s32)v1;
-    u32 t3 = (u32)((u32)t2 + 0x1u);
+    u32 t3 = (u32)t2 + 1;
     if (t3 > v2) {
         Fn_7100494660(self);  // cold
     }
-    u64 t4 = (u64)(~t1);
+    u64 t4 = ~t1;
     if (!((s64)(u64)(t4 + t2) < 0)) {
         u64 l0 = t2;
         for (;;) {
-            u64 v3 = self->mUnk08;
-            u64 t5 = (u64)&((u64*)(v3))[l0];
-            u64 v4 = At<u64>((void*)t5, -0x8);
-            At<u64>((void*)t5, 0x0) = v4;
-            if (t1 != (u64)(u64)((u8*)l0 - 0x1)) {
-                l0 = (u64)(u64)(u8*)l0 - 0x1;
+            u8* t5 = (u8*)((u64)&((u64*)(self->mUnk08))[l0]);
+            At<u64>(t5, 0) = At<u64>(t5, -8);
+            if (t1 != (u64)((u8*)l0 - 1)) {
+                l0 = (u64)l0 - 1;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
     }
     u64 v5 = self->mUnk08;
-    u64 v6 = At<u64>(a2, 0x0);
-    u64 t6 = (u64)&((u64*)(v5))[t1];
-    At<u64>((void*)t6, 0x0) = v6;
+    u64 v6 = At<u64>(a2, 0);
+    u8* t6 = (u8*)((u64)&((u64*)(v5))[t1]);
+    At<u64>(t6, 0) = v6;
     u32 v7 = self->mUnk00;
-    u32 t7 = (u32)(v7 + 0x1u);
+    u32 t7 = v7 + 1;
     self->mUnk00 = t7;
 }

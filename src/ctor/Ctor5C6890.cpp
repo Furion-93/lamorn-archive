@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
@@ -10,19 +12,11 @@ struct Copy8 {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_71005C6904(void*, u64, void*) __asm__("Fn_71005C6904");
-Result Fn_MakeString(void*) __asm__("_Z10MakeStringPKc");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void InitId(void*, u64, void*) __asm__("Fn_71005C6904");
+Result MakeString(void*) __asm__("_Z10MakeStringPKc");
 
 struct Obj5C6890 {
     u64 mUnk00;  // 0x00
@@ -40,15 +34,15 @@ void Fn_71005C6890(Obj5C6890* self) __asm__("Fn_71005C6890");
 // 0x71005C6890
 void Fn_71005C6890(Obj5C6890* self) {
     __builtin_memset((u8*)self + 0x0, 0, 0x10);
-    new ((u8*)self + 0x10) Result(Fn_MakeString(G_71013A57F2));
-    Fn_71005C6904((u8*)self + 0x28, 0xFFFFFFFF, G_71013A57F2);
-    u64 r2 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r2, 0x10);
-    At<Copy8<16>>(self, 0x2C) = At<Copy8<16>>((void*)r2, 0x0);
+    new ((u8*)self + 0x10) Result(MakeString(kEmptyText));
+    InitId((u8*)self + 0x28, 0xFFFFFFFF, kEmptyText);
+    u64 r2 = GetNoRef();
+    u32 v0 = At<u32>(r2, 0x10);
+    At<Copy8<16>>(self, 0x2C) = At<Copy8<16>>(r2, 0);
     self->mUnk3C = v0;
-    u64 r3 = Fn_71001CFE90();
-    u32 v5 = At<u32>((void*)r3, 0x10);
-    At<Copy8<16>>(self, 0x40) = At<Copy8<16>>((void*)r3, 0x0);
+    u64 r3 = GetNoRef();
+    u32 v5 = At<u32>(r3, 0x10);
+    At<Copy8<16>>(self, 0x40) = At<Copy8<16>>(r3, 0);
     self->mUnk50 = v5;
-    self->mUnk54 = 0x40800000;
+    self->mUnk54 = FloatBits(4.0f);
 }

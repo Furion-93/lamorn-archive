@@ -9,11 +9,14 @@ inline DeferredReleaseShard::~DeferredReleaseShard() {
     FreeGameMemory(mItems);
 }
 
+// the original keeps the size 64 bits wide here
+void* AllocGameMemory64(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");  // 0x71000FB750
+
 // 0x710096EEBC
 void DeferredReleaseShard::Reserve(u64 capacity) {
     if ((u64)(s64)mCapacity >= capacity)
         return;
-    IReleasable** items = (IReleasable**)AllocGameMemory(capacity * sizeof(IReleasable*), 1, 6, nullptr);
+    IReleasable** items = (IReleasable**)AllocGameMemory64(capacity * sizeof(IReleasable*), 1, 6, nullptr);
     IReleasable** old = mItems;
     if (mCount != 0) {
         IReleasable** dst = items;

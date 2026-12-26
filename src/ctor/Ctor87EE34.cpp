@@ -1,20 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
-u64 Fn_atan2f(f32, f32) __asm__("atan2f");
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+u64 atan2f(f32, f32) __asm__("atan2f");
 
 struct Obj87EE34 {
     f32 mUnk00;  // 0x00
-    u8 mPad4[0xC];
+    u8 mPad04[0xC];
     f32 mUnk10;  // 0x10
     f32 mUnk14;  // 0x14
     u8 mPad18[0x8];
@@ -40,7 +37,7 @@ u64 Get87EE34(Obj87EE34* self, u64 a1) {
         m0 = 0.0f;  // cold
     } else {
         v4f t3 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-        f64 v5 = At<f64>(G_71013BF2E0, 0);
+        f64 v5 = At<f64>(kRsqrtMin, 0);
         v4f t4 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t2, vdupq_n_f32(0), 0), 0), t3, 0);
         v4f t5 = vcombine_f32(vget_low_f32(vmaxq_f32(t4, vreinterpretq_f32_f64(vsetq_lane_f64(v5, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
         v4f t6 = vcombine_f32(vrsqrte_f32(vget_low_f32(t5)), vdup_n_f32(0));
@@ -53,11 +50,7 @@ u64 Get87EE34(Obj87EE34* self, u64 a1) {
         f32 t13 = t2 * vgetq_lane_f32(t12, 0);
         m0 = t13;
     }
-    f32 t14 = __builtin_fabsf(m0);
-    f32 t15 = -(v1);
-    f32 v6 = At<f32>(G_71013BEEAC, 0);
-    f32 t16 = (t14 < v6) ? v3 : v4;
-    f32 t17 = -(m0);
-    f32 t18 = ((t16 < 0.0f) ? (u32)a1 == 0x1u : 0) ? t17 : m0;
-    return Fn_atan2f(t15, t18);
+    f32 t16 = (__builtin_fabsf(m0) < At<f32>(kEpsilon, 0)) ? v3 : v4;
+    f32 t17 = -m0;
+    return atan2f(-v1, ((t16 < 0.0f) ? (u32)a1 == 1 : 0) ? t17 : m0);
 }

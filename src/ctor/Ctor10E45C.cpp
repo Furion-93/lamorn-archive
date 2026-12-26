@@ -1,8 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include <arm_neon.h>
 typedef float32x4_t v4f;
-
 
 struct Obj10E45C {
     f64 mUnk00;  // 0x00
@@ -106,7 +105,7 @@ Ret10E45C Init10E45C(Obj10E45C* self) {
     f64 t53 = -(t51 * t23);
     f64 t54 = __builtin_elementwise_fma(t22, t52, t53);
     f64 prod1 = t52 * t21;
-    f64 t55 = -(prod1);
+    f64 t55 = -prod1;
     f64 t56 = __builtin_elementwise_fma(t23, t50, t55);
     f64 t57 = -(t50 * t22);
     f64 t58 = __builtin_elementwise_fma(t21, t51, t57);

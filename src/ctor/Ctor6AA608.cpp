@@ -1,25 +1,21 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013A5F95[] __asm__("g_71013A5F95");  // "DirLocoX"
-extern u8 G_71017CD558[] __asm__("g_71017CD558");  // "$<a"
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_710043E9AC(void*) __asm__("Fn_710043E9AC");
+extern u8 Vtable_71017CD558[] __asm__("g_71017CD558");  // "$<a"
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void ClearWord(void*) __asm__("Fn_710043E9AC");
 void Fn_71006AA6B0(void*) __asm__("Fn_71006AA6B0");
-void Fn_memset(void*, int, u64) __asm__("memset");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj6AA608 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -45,27 +41,27 @@ void Fn_71006AA608(Obj6AA608* self) __asm__("Fn_71006AA608");
 
 // 0x71006AA608
 void Fn_71006AA608(Obj6AA608* self) {
-    self->mUnk00 = G_71017CD558;
-    u64 r0 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r0, 0x10);
-    At<Copy8<16>>(self, 0x8) = At<Copy8<16>>((void*)r0, 0x0);
+    self->mVtable = Vtable_71017CD558;
+    u64 r0 = GetNoRef();
+    u32 v0 = At<u32>(r0, 0x10);
+    At<Copy8<16>>(self, 0x8) = At<Copy8<16>>(r0, 0);
     self->mUnk18 = v0;
-    Fn_710043E9AC((u8*)self + 0x1C);
-    Fn_710043E9AC((u8*)self + 0x24);
+    ClearWord((u8*)self + 0x1C);
+    ClearWord((u8*)self + 0x24);
     Fn_71006AA6B0((u8*)self + 0x2C);
     u8* early4 = (u8*)self + 0x44;
-    Fn_memset((u8*)self + 0x38, 0x0, 0xF8);
+    RawMemset((u8*)self + 0x38, 0, 0xF8);
     self->mUnkD8 = early4;
-    self->mUnk110 = 0x0;
-    self->mUnk118 = 0x0;
+    self->mUnk110 = 0;
+    self->mUnk118 = 0;
     self->mUnk120 = (u8*)self + 0xEC;
-    self->mUnk130 = 0x0;
-    self->mUnk138 = 0x0;
-    Fn_710043E9AC((u8*)self + 0x140);
+    self->mUnk130 = 0;
+    self->mUnk138 = 0;
+    ClearWord((u8*)self + 0x140);
     self->mUnk148 = G_71013A5F95;
-    self->mUnk150 = 0x0;
-    self->mUnk158 = 0x8;
+    self->mUnk150 = 0;
+    self->mUnk158 = 8;
     self->mUnk160 = 0x101000041200000;
-    self->mUnk168 = 0x0;
-    self->mUnk16A = 0x0;
+    self->mUnk168 = 0;
+    self->mUnk16A = 0;
 }

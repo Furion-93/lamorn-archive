@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_7100B18218[] __asm__("g_7100B18218");
-extern u8 G_71017D0F00[] __asm__("g_71017D0F00");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_71017D0F00[] __asm__("g_71017D0F00");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct ObjB133D4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x28];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x28];
     u64 mUnk30;  // 0x30
     u32 mUnk38;  // 0x38
     u8 mUnk3C;  // 0x3C
@@ -53,27 +49,26 @@ void Fn_7100B133D4(ObjB133D4* self, u64 a1) __asm__("Fn_7100B133D4");
 
 // 0x7100B133D4
 void Fn_7100B133D4(ObjB133D4* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk38 = 0x0;
-    self->mUnk00 = G_71017D0F00;
-    self->mUnk3C = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk88 = 0x0;
-    __asm__ volatile("" ::: "memory");
-    self->mUnk13C = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mUnk38 = 0;
+    self->mVtable = Vtable_71017D0F00;
+    self->mUnk3C = 0;
+    self->mUnk40 = 0;
+    self->mUnk88 = 0;
+    KEEP_STORE_ORDER();
+    self->mUnk13C = 0;
     self->mUnk68 = (u8*)self + 0x48;
-    self->mUnk70 = 0x0;
+    self->mUnk70 = 0;
     self->mUnkF0 = G_7100B18218;
-    self->mUnkF8 = 0x0;
+    self->mUnkF8 = 0;
     self->mUnk100 = 0xFFFFFFFF;
-    self->mUnk128 = 0x0;
-    self->mUnk130 = 0x3F800000;
+    self->mUnk128 = 0;
+    self->mUnk130 = FloatBits(1.0f);
     u64 v0 = self->mUnk30;
     __builtin_memset((u8*)self + 0x58, 0, 0x10);
     __builtin_memset((u8*)self + 0xC0, 0, 0x28);
     __builtin_memset((u8*)self + 0x78, 0, 0x10);
     self->mUnkE8 = self;
     __builtin_memset((u8*)self + 0x108, 0, 0x20);
-    f32 v1 = At<f32>((void*)v0, 0x2C);
-    self->mUnk140 = v1;
+    self->mUnk140 = At<f32>(v0, 0x2C);
 }

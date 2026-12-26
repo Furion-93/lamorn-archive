@@ -1,55 +1,34 @@
-// 0x7100D4D450: translated from Ghidra's pseudo-C (layout and names unknown).
-#include "types.h"
+// Makes the axes of a matrix square to each other and of length 1 again. One axis keeps its direction.
+// AimWeightB77648.cpp uses it. Names are guesses.
+#include "audio/AudioVec.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct Matrix34_D4D450 {
+    [[gnu::always_inline]] AudioVec3 GetAxis(s32 axis) const { return {m[0][axis], m[1][axis], m[2][axis]}; }
+    [[gnu::always_inline]] void SetAxis(s32 axis, const AudioVec3& v) {
+        m[0][axis] = v.x;
+        m[1][axis] = v.y;
+        m[2][axis] = v.z;
+    }
 
-struct V3 { float x, y, z; };
-extern "C" V3 C_7100490DAC(const float*) __asm__("_Z10NormalizedPK9AudioVec3");
+    f32 m[3][4];
+};
 
-extern "C" void G2C_7100D4D450(long param_4, int param_5) __asm__("Fn_7100D4D450");
+[[gnu::always_inline]] static inline AudioVec3 CrossProduct(const AudioVec3& a, const AudioVec3& b) {
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+
+void Orthonormalize(Matrix34_D4D450* self, s32 axis) __asm__("Fn_7100D4D450");
 
 // 0x7100D4D450
-extern "C" void G2C_7100D4D450(long param_4, int param_5)
-{
-  float *pfVar1;
-  float *pfVar2;
-  float *pfVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float param_3;
-  float local_5c [3];
-  
-  pfVar1 = (float *)(param_4 + (long)param_5 * 4);
-  local_5c[0] = *pfVar1;
-  local_5c[1] = pfVar1[4];
-  local_5c[2] = pfVar1[8];
-  V3 a = C_7100490DAC(local_5c);
-  fVar4 = a.x;
-  fVar6 = a.y;
-  param_3 = a.z;
-  pfVar2 = (float *)(param_4 + (long)((param_5 + 1) % 3) * 4);
-  fVar7 = pfVar2[4];
-  local_5c[0] = pfVar2[8] * fVar6 - fVar7 * param_3;
-  local_5c[1] = *pfVar2 * param_3 - pfVar2[8] * fVar4;
-  local_5c[2] = fVar7 * fVar4 - *pfVar2 * fVar6;
-  V3 b = C_7100490DAC(local_5c);
-  fVar5 = b.x;
-  fVar7 = b.y;
-  fVar8 = b.z;
-  pfVar3 = (float *)(param_4 + (long)((param_5 + 2) % 3) * 4);
-  *pfVar3 = fVar5;
-  pfVar3[4] = fVar7;
-  pfVar3[8] = fVar8;
-  *pfVar1 = fVar4;
-  pfVar1[4] = fVar6;
-  pfVar1[8] = param_3;
-  *pfVar2 = param_3 * fVar7 - fVar6 * fVar8;
-  pfVar2[4] = fVar4 * fVar8 - param_3 * fVar5;
-  pfVar2[8] = fVar6 * fVar5 - fVar4 * fVar7;
-  return;
+void Orthonormalize(Matrix34_D4D450* self, s32 axis) {
+    s32 second_axis = (axis + 1) % 3;
+    s32 third_axis = (axis + 2) % 3;
+
+    AudioVec3 v = self->GetAxis(axis);
+    AudioVec3 first = Normalized(&v);
+    v = CrossProduct(first, self->GetAxis(second_axis));
+    AudioVec3 third = Normalized(&v);
+    self->SetAxis(third_axis, third);
+    self->SetAxis(axis, first);
+    self->SetAxis(second_axis, CrossProduct(third, first));
 }

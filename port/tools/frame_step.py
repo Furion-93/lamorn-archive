@@ -9,6 +9,8 @@ into that table, and into the one in ms at 0x71013BF420, before each step. That 
   that are asked again one image later. The list comes from the recompiled game (mp4-recomp, game_patches.py), where
   it was played at up to 240 images per second.
 At 60 images per second the values are the original's, bit for bit.
+The same call returns time for the game's bank (mTimeBank) during a cutscene: what a long image took from the scene while its
+sound played on. Update then does a second step in one image, which the original can do but never needs.
 port/tools/x86_src.py calls convert(); a place that no longer fits is an error, not a silent 1/60.
 """
 import re
@@ -109,7 +111,7 @@ def convert(text, name, count):
     if name == 'src/game/GameSystem.cpp':
         if text.count(UPDATE) != 1:
             raise ValueError(f'{name}: GameSystem::Update no longer fits (port/tools/frame_step.py)')
-        text = text.replace(UPDATE, UPDATE + ' mp4x_take_frame_step();')
+        text = text.replace(UPDATE, UPDATE + ' mTimeBank += mp4x_take_frame_step();')
         count['frame step: taken'] += 1
     if MODE in text and name not in OTHER_USE and name.startswith('src/'):
         text, reads, changed, table = _scales(text)

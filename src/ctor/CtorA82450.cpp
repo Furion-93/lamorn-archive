@@ -1,68 +1,60 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013BF994[] __asm__("g_71013BF994");
-extern u8 G_71017BB870[] __asm__("g_71017BB870");
-void Fn_710041D920(void*) __asm__("Fn_710041D920");
+extern u8 Vtable_71017BB870[] __asm__("g_71017BB870");
+void DestroyHashedCStr(void*) __asm__("Fn_710041D920");
 void Fn_7100499A5C(void*, void*) __asm__("Fn_7100499A5C");
 void Fn_7100A82574(u64, void*) __asm__("Fn_7100A82574");
-void Fn_CInputStream_ReadBuffered(void*, u64, u64) __asm__("_ZN12CInputStream12ReadBufferedEPvm");
-u32 Fn_CInputStream_ReadLong(void*) __asm__("_ZN12CInputStream8ReadLongEv");
-u64 Fn_CInputStream_ReadShort(void*) __asm__("_ZN12CInputStream9ReadShortEv");
+void CInputStream_ReadBuffered(void*, u64, u64) __asm__("_ZN12CInputStream12ReadBufferedEPvm");
+u32 CInputStream_ReadLong(void*) __asm__("_ZN12CInputStream8ReadLongEv");
+u64 CInputStream_ReadShort(void*) __asm__("_ZN12CInputStream9ReadShortEv");
 void Fn_Record86AC20_aSERKS_(void*, void*) __asm__("_ZN12Record86AC20aSERKS_");
 
-struct ObjA82450 {
-    u8 mData[1];
-};
+struct ObjA82450;
 
 u64 InitA82450(ObjA82450* self, u64 a1);
 
 // 0x7100A82450
 u64 InitA82450(ObjA82450* self, u64 a1) {
     alignas(16) u8 loc0[0x20];
-    alignas(8) u8 loc38[0x8];
-    At<u64>(loc38, 0x0) = 0x0;
-    Fn_7100A82574(a1, (loc38 + 0x0));
-    u64 v0 = At<u64>(loc38, 0x0);
+    alignas(8) u8 loc38[8];
+    At<u64>(loc38, 0) = 0;
+    Fn_7100A82574(a1, (loc38 + 0));
+    u64 v0 = At<u64>(loc38, 0);
     At<u32>((void*)v0, 0x8) = 0x5D9DF49D;
-    At<u32>((void*)v0, 0x30) = 0x0;
-    At<u64>((void*)v0, 0x18) = 0x0;
-    At<u64>((void*)v0, 0x20) = 0x0;
-    At<void*>((void*)v0, 0x0) = G_71017BB870;
+    At<u32>((void*)v0, 0x30) = 0;
+    At<u64>((void*)v0, 0x18) = 0;
+    At<u64>((void*)v0, 0x20) = 0;
+    At<void*>((void*)v0, 0) = Vtable_71017BB870;
     At<void*>((void*)v0, 0x10) = G_71013BF994;
     At<u32>((void*)v0, 0x28) = 0x811C9DC5;
-    u64 r1 = Fn_CInputStream_ReadShort(self);
+    u64 r1 = CInputStream_ReadShort(self);
     u32 t0 = (u32)((u32)r1 & 0xFFFFu);
     if (!((u32)((u32)r1 & 0xFFFFu) == 0)) {
         u64 l0 = (u64)t0;
         for (;;) {
-            u32 r2 = Fn_CInputStream_ReadLong(self);
-            u64 r3 = Fn_CInputStream_ReadShort(self);
+            u32 r2 = CInputStream_ReadLong(self);
+            u64 r3 = CInputStream_ReadShort(self);
             if (r2 == 0xAA623E19u) {
-                u32 r4 = Fn_CInputStream_ReadLong(self);
+                u32 r4 = CInputStream_ReadLong(self);
                 At<u32>((void*)v0, 0x30) = r4;
             } else {
                 if (r2 != 0xE6F25481u) {
-                    u64 t1 = (u64)(r3 & 0xFFFFull);  // cold
-                    Fn_CInputStream_ReadBuffered(self, 0x0, t1);  // cold
+                    CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);  // cold
                 } else {
-                    Fn_7100499A5C((loc0 + 0x0), self);
-                    Fn_Record86AC20_aSERKS_((u8*)v0 + 0x10, (loc0 + 0x0));
-                    Fn_710041D920((loc0 + 0x0));
+                    Fn_7100499A5C((loc0 + 0), self);
+                    Fn_Record86AC20_aSERKS_((u8*)v0 + 0x10, (loc0 + 0));
+                    DestroyHashedCStr((loc0 + 0));
                 }
             }
-            u32 t2 = (u32)((u32)l0 - 0x1u);
-            if ((u32)l0 != 0x1u) {
+            u32 t2 = (u32)((u32)l0 - 1);
+            if ((u32)l0 != 1) {
                 l0 = (u64)t2;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
     }
     return v0;

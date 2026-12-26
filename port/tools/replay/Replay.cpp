@@ -5,6 +5,7 @@
 //                  [--skip-draw N[,M-K..]] [--only-draws A-B[,..]] [--override-texture <poolid>=<r,g,b,a>]..
 //
 // Writes <dir>/frame<n>.ppm for every present (default: next to the capture).
+//   --window <w>x<h>  shown in a window of this size (default: the picture's), for Upscaling and Scaling of MP4_SETTINGS
 //   --draws         frame 0 is traced (as MP4_GLTRACE): <dir>/draws/d<n>.ppm is target 0 after draw or color clear n
 //                   (scaled to at most 480 wide), the gltrace: log lines name the same numbers
 //   --compare <ref> --draws, then each d<n>.ppm against <ref>/d<n>.ppm (an earlier replay's draws/ folder or a game
@@ -344,6 +345,7 @@ int main(int argc, char** argv) {
     const char* capture = nullptr;
     std::filesystem::path out, compare;
     bool draws = false;
+    int windowW = 0, windowH = 0;
     int tolerance = 0, repeat = 0;
     std::vector<std::pair<int, int>> skip, only;
     std::vector<std::pair<int, std::array<float, 4>>> overrides;
@@ -372,6 +374,11 @@ int main(int argc, char** argv) {
                 return 2;
             }
             overrides.push_back({id, v});
+        } else if (a == "--window" && more) {
+            if (std::sscanf(argv[++i], "%dx%d", &windowW, &windowH) != 2 || windowW < 1 || windowH < 1 || windowW > 16384 || windowH > 16384) {
+                std::fprintf(stderr, "replay: --window needs <width>x<height>\n");
+                return 2;
+            }
         } else if (a == "--dump-buffer" && more) {
             unsigned long long at = 0, n = 0;
             int used = 0;
@@ -448,10 +455,11 @@ int main(int argc, char** argv) {
     for (const auto& p : probes) port::nvn::gl::AddProbe(p[0], p[1], p[2]);
     int frames = 0;
     bool ok = port::nvn::capture::ReplayRun(
-        [](const port::nvn::capture::ReplayPresent& p) { Target(p.width, p.height); },
+        [&](const port::nvn::capture::ReplayPresent& p) { Target(windowW ? windowW : p.width, windowW ? windowH : p.height); },
         [&](const port::nvn::capture::ReplayPresent& p) {
             std::filesystem::path f = out / ("frame" + std::to_string(p.frame) + ".ppm");
-            if (WritePpm(f, p.width, p.height)) std::printf("replay: frame %d %dx%d -> %s\n", p.frame, p.width, p.height, f.string().c_str());
+            const int w = windowW ? windowW : p.width, h = windowW ? windowH : p.height;
+            if (WritePpm(f, w, h)) std::printf("replay: frame %d %dx%d -> %s\n", p.frame, w, h, f.string().c_str());
             if (p.frame == 0 && draws) port::nvn::gl::SetTracing(false);
             frames++;
         },
@@ -478,7 +486,7 @@ int main(int argc, char** argv) {
             finish();  // a software renderer that still works takes the cores and the memory's time from this thread
             const double from = now();
             const auto start = std::chrono::steady_clock::now();
-            port::nvn::capture::ReplayAgain([](const port::nvn::capture::ReplayPresent& p) { Target(p.width, p.height); });
+            port::nvn::capture::ReplayAgain([&](const port::nvn::capture::ReplayPresent& p) { Target(windowW ? windowW : p.width, windowW ? windowH : p.height); });
             ms.push_back(now() - from);
             wall.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
         }

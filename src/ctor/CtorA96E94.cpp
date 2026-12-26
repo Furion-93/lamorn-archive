@@ -1,14 +1,6 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 Pair2 Fn_71009DFBCC(void*, u64) __asm__("Fn_71009DFBCC");
 
@@ -22,11 +14,11 @@ void Fn_7100A96E94(ObjA96E94* self, u64 a1) __asm__("Fn_7100A96E94");
 
 // 0x7100A96E94
 void Fn_7100A96E94(ObjA96E94* self, u64 a1) {
-    self->mUnk00 = 0x0;
+    self->mUnk00 = 0;
     Pair2 p0 = Fn_71009DFBCC(self, a1);
     u64 r0 = p0.x;
     u64 y0 = p0.y;
-    if (!((u64)a1 == 0)) {
+    if ((u64)a1 != 0) {
         u64 l0 = y0;
         u64 l1 = a1;
         for (;;) {
@@ -35,34 +27,25 @@ void Fn_7100A96E94(ObjA96E94* self, u64 a1) {
             u32 m1;
             u64 m0;
             if ((s32)v0 >= (s32)v1) {
-                u32 t0 = (u32)(v1 << 1);  // warm 10
-                u32 t1 = (u32)((v1 == 0x0u) ? 0x4u : t0);  // warm 10
-                u64 t2 = (u64)(s32)t1;  // warm 10
+                u64 t2 = (u64)(s32)((v1 == 0) ? 4 : (v1 << 1));  // warm 10
                 Pair2 p1 = Fn_71009DFBCC(self, t2);  // warm 10
                 u64 r1 = p1.x;  // warm 10
-                u64 y1 = p1.y;  // warm 10
-                u32 v2 = self->mUnk00;  // warm 10
-                m1 = v2;  // warm 10
-                m0 = y1;  // warm 10
+                m1 = self->mUnk00;  // warm 10
+                m0 = p1.y;  // warm 10
             } else {
                 m1 = v0;
                 m0 = l0;
             }
-            u64 v3 = self->mUnk08;
-            u32 t3 = (u32)(m1 + 0x1u);
-            u64 t4 = (u64)(l1 - 0x1ull);
-            self->mUnk00 = t3;
-            u64 t5 = (u64)((u8*)v3) + (u64)(s32)m1;
-            At<u8>((void*)t5, 0x0) = 0x0;
-            if (l1 != 0x1ull) {
-                u64 nl0 = m0;
-                u64 nl1 = t4;
-                l0 = nl0;
-                l1 = nl1;
-                continue;
-            } else {
+            u8* v3 = (u8*)self->mUnk08;
+            u64 t4 = l1 - 1;
+            self->mUnk00 = m1 + 1;
+            u64 t5 = (u64)(v3) + (u64)(s32)m1;
+            At<u8>(t5, 0) = 0;
+            if (l1 == 1) {
                 break;
             }
+            l0 = m0;
+            l1 = t4;
         }
     }
 }

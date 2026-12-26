@@ -78,6 +78,7 @@ extern u8 G_710181AE48[] __asm__("g_710181AE48");
 extern u8 G_710181AE78[] __asm__("g_710181AE78");
 extern u8 G_710181B238[] __asm__("g_710181B238");
 extern u8 G_710181B268[] __asm__("g_710181B268");
+extern u8 G_710181B670[] __asm__("g_710181B670");
 void T_71000C3DB0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");
 void T_71000FBF14(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71000FBF14");
 void T_710029F348(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710029F348");
@@ -116,22 +117,6 @@ void T_71012F4294(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_71012F8528(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71012F8528");
 void T_71012FA6BC(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71012FA6BC");
 void T_7101305D84(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7101305D84");
-
-// 0x71012C3228 empty
-void F_71012C3228() __asm__("Fn_71012C3228");
-void F_71012C3228() {}
-
-// 0x71012C322C empty
-void F_71012C322C() __asm__("Fn_71012C322C");
-void F_71012C322C() {}
-
-// 0x71012C3230 member-offset
-u8* F_71012C3230(u8* p) __asm__("Fn_71012C3230");
-u8* F_71012C3230(u8* p) { return *(u8**)(p + 8) + 8; }
-
-// 0x71012C323C const
-u32 F_71012C323C() __asm__("Fn_71012C323C");
-u32 F_71012C323C() { return 0x0; }
 
 // 0x71012C3378 const
 u32 F_71012C3378() __asm__("Fn_71012C3378");
@@ -4116,4 +4101,20 @@ void F_7101311B58() {}
 // 0x7101311BA4 const
 u32 F_7101311BA4() __asm__("Fn_7101311BA4");
 u32 F_7101311BA4() { return 0x4B34A7BE; }
+
+// 0x7101311CB4 const
+u32 F_7101311CB4() __asm__("Fn_7101311CB4");
+u32 F_7101311CB4() { return 0x0; }
+
+// 0x7101311D78 store-address
+void F_7101311D78(u8* p) __asm__("Fn_7101311D78");
+void F_7101311D78(u8* p) { *(void**)(p + 0) = G_710181B670; }
+
+// 0x7101311DDC const
+u32 F_7101311DDC() __asm__("Fn_7101311DDC");
+u32 F_7101311DDC() { return 0x0; }
+
+// 0x7101311DE4 vcall-n
+void F_7101311DE4(u64 a0) __asm__("Fn_7101311DE4");
+void F_7101311DE4(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
 

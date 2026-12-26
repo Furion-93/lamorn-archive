@@ -45,8 +45,8 @@ add_library(mp4port STATIC
     src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
-    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Looks.cpp src/pcmenu/FreeGame.cpp
-    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
+    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/FreeGame.cpp
+    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # what makes the GLSL: a change of one of these files makes the translations on disk void
@@ -197,7 +197,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame SaveSlots Looks)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart SaveSlots Looks)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)
@@ -205,8 +205,9 @@ if(MP4PORT_TESTS)
         set_tests_properties(mp4port_${name}_test PROPERTIES
                              ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")
     endforeach()
-    target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp)
+    target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp launcher/Weather.cpp)
     add_test(NAME mp4port_looks_models_test COMMAND mp4port_looks_test models)
+    add_test(NAME mp4port_looks_crystals_test COMMAND mp4port_looks_test crystals)
     set_tests_properties(mp4port_audio_test PROPERTIES RUN_SERIAL TRUE)  # real time: beside other tests the mixer comes too late
     target_sources(mp4port_pcmenu_test PRIVATE setup/Session.cpp setup/Install.cpp)  # the launchers' settings against the menu's
     if(ZLIB_FOUND AND NOT WIN32)  # reads the screenshots back

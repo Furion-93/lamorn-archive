@@ -18,10 +18,6 @@ extern u8 gSystemByte;  // 0x7101850CB6
 // state hashes, kept as constants in .rodata
 extern const u32 kPlatformState0 __asm__("g_71013BECF8");
 extern const u32 kPlatformState1 __asm__("g_71013BEF4C");
-extern const u32 kSystemByteState0 __asm__("g_71013BE6D4");
-extern const u32 kSystemByteState1 __asm__("g_71013BE56C");
-extern const u32 kSystemByteState2 __asm__("g_71013BE5CC");
-extern const u32 kSystemByteState3 __asm__("g_71013BED54");
 
 s32 GetDisplayMode(const DisplayConfig* cfg);  // 0x71007BFE18
 static inline s32 CurrentDisplayMode() {

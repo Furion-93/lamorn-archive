@@ -1,18 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct Obj316F70 {
-    u8 mPad0[0x40];
+    u8 mPad00[0x40];
     f32 mUnk40;  // 0x40
     f32 mUnk44;  // 0x44
     f32 mUnk48;  // 0x48
@@ -80,7 +75,7 @@ Floats4f Get316F70(Obj316F70* self, u8* a1) {
     f32 t43 = __builtin_elementwise_fma(t16, v4, t34);
     f32 t44 = __builtin_elementwise_fma(t20, 0.0f, t35);
     f32 t45 = __builtin_elementwise_fma(t20, 0.0f, t37);
-    f32 v7 = At<f32>(a1, 0x0);
+    f32 v7 = At<f32>(a1, 0);
     f32 v8 = At<f32>(a1, 0x4);
     f32 t46 = __builtin_elementwise_fma(t20, v4, t25);
     f32 v9 = At<f32>(a1, 0x8);

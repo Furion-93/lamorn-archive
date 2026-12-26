@@ -1,12 +1,8 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
 
 struct ObjF3F794 {
     u64 mUnk00;  // 0x00
@@ -42,37 +38,35 @@ void InitF3F794(ObjF3F794* self);
 // 0x7100F3F794
 void InitF3F794(ObjF3F794* self) {
     alignas(16) u8 frame[0x20];
-    At<u64>(self, 0x7C) = 0x0;
-    u64 v0 = At<u64>(G_71013CB294, 0);
-    u64 v1 = At<u64>(G_71013CB294, 0x8);
-    self->mUnk130 = 0x0;
-    At<u64>(frame, 0x10) = 0x0;
-    At<u64>(frame, 0x18) = 0x0;
-    self->mUnk134 = 0x0;
-    self->mUnk136 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnk118 = 0x0;
-    At<u64>(frame, 0x0) = 0x0;
-    At<u64>(frame, 0x8) = 0x0;
+    At<u64>(self, 0x7C) = 0;
+    u64 v0 = At<u64>(kNoRef, 0);
+    u64 v1 = At<u64>(kNoRef, 0x8);
+    self->mUnk130 = 0;
+    At<u64>(frame, 0x10) = 0;
+    At<u64>(frame, 0x18) = 0;
+    self->mUnk134 = 0;
+    self->mUnk136 = 0;
+    self->mUnk88 = 0;
+    self->mUnk90 = 0;
+    self->mUnk118 = 0;
+    At<u64>(frame, 0) = 0;
+    At<u64>(frame, 0x8) = 0;
     self->mUnk48 = v0;
     self->mUnk50 = v1;
-    u32 v2 = At<u32>(G_71013CB294, 0x10);
-    self->mUnk58 = v2;
+    self->mUnk58 = At<u32>(kNoRef, 0x10);
     self->mUnk30 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
-    u64 v3 = At<u64>(G_71013CB294, 0);
-    u64 v4 = At<u64>(G_71013CB294, 0x8);
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
+    u64 v3 = At<u64>(kNoRef, 0);
+    u64 v4 = At<u64>(kNoRef, 0x8);
     At<u64>(self, 0x5C) = v3;
     At<u64>(self, 0x64) = v4;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
-    self->mUnk6C = v5;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk6C = At<u32>(kNoRef, 0x10);
     self->mUnk70 = 0xFFFFFFFF;
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
+    self->mUnk20 = 0;
+    self->mUnk28 = 0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
 }

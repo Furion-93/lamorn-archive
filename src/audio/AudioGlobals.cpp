@@ -102,8 +102,11 @@ void DestroyAudioUnk33068() {
 }
 
 // 0x7100DC7F5C
-void DestroyVoiceList() {
-    DeleteGlobal(gVoiceList);
+void DestroyVoiceList() {  // hot 1
+    if (auto* p = gVoiceList) {
+        gVoiceList = nullptr;
+        delete p;
+    }
 }
 
 // 0x7100DC7FD8
@@ -112,13 +115,19 @@ void DestroyAudioEngine() {
 }
 
 // 0x7100DC8054
-void DestroyAudioPlayers() {
-    DeleteGlobal(gAudioPlayers);
+void DestroyAudioPlayers() {  // hot 1
+    if (auto* p = gAudioPlayers) {
+        gAudioPlayers = nullptr;
+        delete p;
+    }
 }
 
 // 0x7100DC814C
-void DestroyAudioUnk50DF0() {
-    DeleteGlobal(gAudioUnk50DF0);
+void DestroyAudioUnk50DF0() {  // hot 1
+    if (auto* p = gAudioUnk50DF0) {
+        gAudioUnk50DF0 = nullptr;
+        delete p;
+    }
 }
 
 extern u64 gAudioUnk513A8;    // 0x71018513A8

@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 u64 Fn_7100883758(u64, u64, void*, u64) __asm__("Fn_7100883758");
-u64 Fn_CastEntity711B54(u64) __asm__("_Z16CastEntity711B54P10EntityBase");
-u64 Fn_SendFixedMsg40B9A0(u64, u64, u32, u64, u64) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");
-u64 Fn_SendFixedMsg6DB15C(u64, u64, u64, u32, u64) __asm__("_Z18SendFixedMsg6DB15CP12Sender6DB15Cjb");
+u64 CastEntity711B54(u64) __asm__("_Z16CastEntity711B54P10EntityBase");
+u64 SendFixedMsg40B9A0(u64, u64, u32, u64, u64) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");
+u64 SendFixedMsg6DB15C(u64, u64, u64, u32, u64) __asm__("_Z18SendFixedMsg6DB15CP12Sender6DB15Cjb");
 
 struct Obj12C5028 {
-    u8 mPad0[0x90];
+    u8 mPad00[0x90];
     u32 mUnk90;  // 0x90
     u8 mPad94[0x4];
     u32 mUnk98;  // 0x98
@@ -38,18 +34,17 @@ u64 Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) {
     u64 m3;
     EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v0);
     if (!ent0) {
-        m3 = 0x0;  // cold
+        m3 = 0;  // cold
     } else {
         u64 m1;
         u64 m0;
-        u64 v1 = (u64)ent0;
-        m0 = v1;
+        m0 = (u64)ent0;
         m1 = m0;
         m3 = m1;
     }
     m6 = m3;
-    u64 r0 = Fn_CastEntity711B54(m6);
-    u32 t4 = (u32)((u32)a2 & 0x1u);
+    u64 r0 = CastEntity711B54(m6);
+    u32 t4 = (u32)((u32)a2 & 1);
     u64 r1 = Fn_7100883758(r0, a1, (u8*)self + 0xD4, (u64)t4);
     u32 v4 = (u32)self->mUnkF1;
     u32 v5 = (u32)self->mUnkF0;
@@ -57,23 +52,17 @@ u64 Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) {
     if (v4 == v5) {
         m16 = r1;
     } else {
-        u32 v6 = self->mUnk90;
-        u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
-        u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
-        u64 v7 = At<u64>((u8*)t6 + (u64)0x570160ull, 0x0);
-        u64 v8 = At<u64>((void*)v7, 0x0);
-        u64 v9 = At<u64>((void*)v8, 0x10);
-        u64 r2 = ((u64 (*)(u64))v9)(v7);
-        u64 v10 = At<u64>((void*)v7, 0x260);
-        u64 v11 = At<u64>((void*)v10, 0xF8);
+        u64 t5 = (u64)((u64)self->mUnk90 & 0x1FFFFull);
+        u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + t5));
+        u64 v7 = At<u64>(t6 + (u64)0x570160ull, 0x0);
+        u64 r2 = ((u64 (*)(u64))(At<u64>(At<u8*>(v7, 0), 0x10)))(v7);
+        u64 v11 = At<u64>(At<u8*>(v7, 0x260), 0xF8);
         u32 v12 = (u32)self->mUnkDC;
         u64 m8;
         if (v12 == 0) {
             m8 = r2;
         } else {
-            u32 v13 = self->mUnkD8;
-            u32 v14 = (u32)self->mUnkF0;
-            u64 r3 = Fn_SendFixedMsg6DB15C(v11, (u64)v13, (u64)v14, 0x0, 0x0);
+            u64 r3 = SendFixedMsg6DB15C(v11, (u64)self->mUnkD8, (u64)((u32)self->mUnkF0), 0, 0);
             m8 = r3;
         }
         u32 v15 = (u32)self->mUnkF0;
@@ -90,10 +79,8 @@ u64 Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) {
                 m12 = v15;
                 m10 = m8;
             } else {
-                u32 v17 = self->mUnkE0;
-                u64 r4 = Fn_SendFixedMsg40B9A0(v11, (u64)v17, 0x0, 0x0, 0x0);
-                u32 v18 = (u32)self->mUnkF0;
-                m12 = v18;
+                u64 r4 = SendFixedMsg40B9A0(v11, (u64)self->mUnkE0, 0, 0, 0);
+                m12 = (u32)self->mUnkF0;
                 m10 = r4;
             }
             m15 = m12;

@@ -1,24 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+Result ProjectF6(void*, void*, u64, void*) __asm__("Fn_710022DB90");
 
-Result Fn_710022DB90(void*, void*, u64, void*) __asm__("Fn_710022DB90");
-
-struct Obj99CE0 {
-    u8 mData[1];
-};
+struct Obj99CE0;
 
 struct Ret99CE0 {
     u32 mUnk00;  // 0x00
@@ -83,17 +75,15 @@ Ret99CE0 Init99CE0(Obj99CE0* self, u8* a1) {
     f32 t28 = t22 - t5;
     At<f32>(frame, 0x18) = t19;
     At<f32>(frame, 0x1C) = t16;
-    At<f32>(frame, 0x0) = t26;
+    At<f32>(frame, 0) = t26;
     At<f32>(frame, 0x4) = t24;
     At<f32>(frame, 0x10) = t25;
     At<f32>(frame, 0x14) = t27;
     At<f32>(frame, 0x28) = t28;
     At<f32>(frame, 0x2C) = t23;
-    new (&ret) Result(Fn_710022DB90(self, a1, v10, (frame + 0x0)));
-    u32 v11 = ret.mUnk00;
-    if (!(v11 == 0)) {
-        f32 v12 = ret.mUnk10;
-        f64 t29 = (f64)v12;
+    new (&ret) Result(ProjectF6(self, a1, v10, frame));
+    if (ret.mUnk00 != 0) {
+        f64 t29 = (f64)ret.mUnk10;
         f64 v13 = At<f64>(a1, 0xDF0);
         f64 v14 = At<f64>(a1, 0xEE8);
         f64 t30 = v13 - v14;
@@ -109,35 +99,29 @@ Ret99CE0 Init99CE0(Obj99CE0* self, u8* a1) {
             f64 t35 = v17 + t31;
             u64 v19 = At<u64>(a1, 0xDE0);
             f64 t36 = v18 + t32;
-            u64 t37 = (u64)(v19 | 0x2ull);
+            u64 t37 = v19 | 2;
             At<f64>(a1, 0xDF0) = t34;
             At<f64>(a1, 0xDF8) = t35;
             At<f64>(a1, 0xE00) = t36;
             At<u64>(a1, 0xDE0) = t37;
         } else {
-            f64 v20 = At<f64>(a1, 0xDF8);
-            f64 t38 = v20 - v17;
-            f64 t39 = __builtin_fabs(t38 - t31);
-            if (!(t39 < 2.220446049250313e-16)) {
+            if (!((__builtin_fabs((At<f64>(a1, 0xDF8) - v17) - t31)) < 2.220446049250313e-16)) {
                 f64 t40 = v14 + t29;
                 f64 t41 = v17 + t31;
                 u64 v21 = At<u64>(a1, 0xDE0);
                 f64 t42 = v18 + t32;
-                u64 t43 = (u64)(v21 | 0x2ull);
+                u64 t43 = v21 | 2;
                 At<f64>(a1, 0xDF0) = t40;
                 At<f64>(a1, 0xDF8) = t41;
                 At<f64>(a1, 0xE00) = t42;
                 At<u64>(a1, 0xDE0) = t43;
             } else {
-                f64 v22 = At<f64>(a1, 0xE00);
-                f64 t44 = v22 - v18;
-                f64 t45 = __builtin_fabs(t44 - t32);
-                if (!(t45 < 2.220446049250313e-16)) {
+                if (!((__builtin_fabs((At<f64>(a1, 0xE00) - v18) - t32)) < 2.220446049250313e-16)) {
                     f64 t46 = v14 + t29;
                     f64 t47 = v17 + t31;
                     u64 v23 = At<u64>(a1, 0xDE0);
                     f64 t48 = v18 + t32;
-                    u64 t49 = (u64)(v23 | 0x2ull);
+                    u64 t49 = v23 | 2;
                     At<f64>(a1, 0xDF0) = t46;
                     At<f64>(a1, 0xDF8) = t47;
                     At<f64>(a1, 0xE00) = t48;

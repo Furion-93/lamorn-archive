@@ -1,5 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -9,17 +10,10 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 u64 Fn_7100E734D0(void*, u64) __asm__("Fn_7100E734D0");
 Floats3f Fn_7100E73794(void*, void*, u64, void*, f32) __asm__("Fn_7100E73794");
 
-struct ObjE73988 {
-    u8 mData[1];
-};
+struct ObjE73988;
 
 Floats4f GetE73988(ObjE73988* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2);
 
@@ -27,18 +21,18 @@ Floats4f GetE73988(ObjE73988* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 
 Floats4f GetE73988(ObjE73988* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2) {
     Floats3f r0 = Fn_7100E73794(self, a1, a2, a3, f0);
     u64 r1 = Fn_7100E734D0(self, a2);
-    f32 v0 = At<f32>((void*)r1, 0x0);
-    f32 v1 = At<f32>((void*)r1, 0x4);
+    f32 v0 = At<f32>(r1, 0);
+    f32 v1 = At<f32>(r1, 0x4);
     f32 v2 = At<f32>(a3, 0x8);
-    f32 v3 = At<f32>(a3, 0x0);
+    f32 v3 = At<f32>(a3, 0);
     f32 v4 = At<f32>(a3, 0x4);
     f32 t0 = v1 - v4;
-    f32 v5 = At<f32>((void*)r1, 0x8);
-    f32 v6 = At<f32>((void*)r1, 0xC);
+    f32 v5 = At<f32>(r1, 0x8);
+    f32 v6 = At<f32>(r1, 0xC);
     f32 v7 = At<f32>(a1, 0x4);
     f32 t1 = v0 - v3;
-    f32 v8 = At<f32>((void*)r1, 0x10);
-    f32 v9 = At<f32>((void*)r1, 0x14);
+    f32 v8 = At<f32>(r1, 0x10);
+    f32 v9 = At<f32>(r1, 0x14);
     f32 t2 = v5 - v2;
     f32 t3 = v8 * t0;
     f32 t4 = __builtin_elementwise_fma(t1, v6, t3);
@@ -53,7 +47,7 @@ Floats4f GetE73988(ObjE73988* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 
         m3 = t9;
         m7 = v5;
     } else {
-        f32 v10 = At<f32>(a1, 0x0);
+        f32 v10 = At<f32>(a1, 0);
         f32 t10 = v7 - v1;
         f32 t11 = v10 - v0;
         f32 v11 = At<f32>(a1, 0x8);

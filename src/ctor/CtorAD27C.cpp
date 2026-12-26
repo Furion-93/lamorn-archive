@@ -1,20 +1,14 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 Floats3f Fn_71000AD394(void*, f32) __asm__("Fn_71000AD394");
 
-struct ObjAD27C {
-    u8 mData[1];
-};
+struct ObjAD27C;
 
 void InitAD27C(ObjAD27C* self, u64 a1, u8* a2, f32 f0);
 
@@ -33,8 +27,7 @@ void InitAD27C(ObjAD27C* self, u64 a1, u8* a2, f32 f0) {
     f32 t1 = v4 + v2;
     f32 v9 = At<f32>(a2, 0xC4);
     f32 t2 = v3 + v1;
-    f32 v10 = At<f32>(a2, 0xDC);
-    f32 t3 = v10 + v9;
+    f32 t3 = At<f32>(a2, 0xDC) + v9;
     f32 t4 = t0 * t2;
     f32 t5 = t0 * t1;
     f32 t6 = t0 * t3;
@@ -60,46 +53,33 @@ void InitAD27C(ObjAD27C* self, u64 a1, u8* a2, f32 f0) {
         At<f32>(a2, 0x74) = t16;
         At<f32>(a2, 0x78) = t17;
         At<f32>(a2, 0x7C) = t18;
-        u64 t22 = (u64)(v13 | 0x40ull);
-        At<u64>(a2, 0x8) = t22;
+        At<u64>(a2, 0x8) = v13 | 0x40ull;
     }
     Floats3f r0 = Fn_71000AD394(a2, f0);
-    f32 v14 = At<f32>(a2, 0x80);
-    f32 t23 = __builtin_fabsf(v14 - r0.f0);
-    f32 m1;
+    f32 t23 = __builtin_fabsf(At<f32>(a2, 0x80) - r0.f0);
     if (!(t23 < 1.1920928955078125e-07f)) {
         u64 v15 = At<u64>(a2, 0x8);
         At<f32>(a2, 0x80) = r0.f0;
         At<f32>(a2, 0x84) = r0.f1;
         At<f32>(a2, 0x88) = r0.f2;
-        u64 t24 = (u64)(v15 | 0x80ull);
-        At<u64>(a2, 0x8) = t24;
-        m1 = t23;
+        At<u64>(a2, 0x8) = v15 | 0x80ull;
     } else {
-        f32 v16 = At<f32>(a2, 0x84);
-        f32 t25 = __builtin_fabsf(v16 - r0.f1);
-        f32 m0;
+        f32 t25 = __builtin_fabsf(At<f32>(a2, 0x84) - r0.f1);
         if (!(t25 < 1.1920928955078125e-07f)) {
             u64 v17 = At<u64>(a2, 0x8);
             At<f32>(a2, 0x80) = r0.f0;
             At<f32>(a2, 0x84) = r0.f1;
             At<f32>(a2, 0x88) = r0.f2;
-            u64 t26 = (u64)(v17 | 0x80ull);
-            At<u64>(a2, 0x8) = t26;
-            m0 = t25;
+            At<u64>(a2, 0x8) = v17 | 0x80ull;
         } else {
-            f32 v18 = At<f32>(a2, 0x88);
-            f32 t27 = __builtin_fabsf(v18 - r0.f2);
+            f32 t27 = __builtin_fabsf(At<f32>(a2, 0x88) - r0.f2);
             if (!(t27 < 1.1920928955078125e-07f)) {
                 u64 v19 = At<u64>(a2, 0x8);
                 At<f32>(a2, 0x80) = r0.f0;
                 At<f32>(a2, 0x84) = r0.f1;
                 At<f32>(a2, 0x88) = r0.f2;
-                u64 t28 = (u64)(v19 | 0x80ull);
-                At<u64>(a2, 0x8) = t28;
+                At<u64>(a2, 0x8) = v19 | 0x80ull;
             }
-            m0 = t27;
         }
-        m1 = m0;
     }
 }

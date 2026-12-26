@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 
 struct Obj16797C {
     u64 mUnk00;  // 0x00
@@ -33,8 +29,8 @@ Floats4f Init16797C(Obj16797C* self, u8* a1, u8* a2) {
     u64 v4 = self->mUnk20;
     u64 v5 = self->mUnk28;
     f64 v6 = At<f64>(a1, 0x24);
-    v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
-    v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+    v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
+    v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
     u32 v7 = At<u32>(a1, 0x2C);
     v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))));
     v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))));
@@ -61,12 +57,12 @@ Floats4f Init16797C(Obj16797C* self, u8* a1, u8* a2) {
     f32 t20 = __builtin_elementwise_fma(v10, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), 0), t14);
     f32 t21 = vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), 2);
     f32 v12 = At<f32>(a1, 0x1C);
-    f32 t22 = __builtin_elementwise_fma(-(t18), v8, -(t16));
-    f32 t23 = __builtin_elementwise_fma(-(t19), v8, -(t17));
-    f32 t24 = __builtin_elementwise_fma(-(t21), v8, -(t20));
+    f32 t22 = __builtin_elementwise_fma(-t18, v8, -t16);
+    f32 t23 = __builtin_elementwise_fma(-t19, v8, -t17);
+    f32 t24 = __builtin_elementwise_fma(-t21, v8, -t20);
     f32 v13 = At<f32>(a1, 0x74);
     f32 v14 = At<f32>(a1, 0x78);
-    At<u64>(a2, 0x0) = v9;
+    At<u64>(a2, 0) = v9;
     At<f32>(a2, 0x8) = v12;
     At<f32>(a2, 0xC) = v13;
     f32 v15 = At<f32>(a1, 0x64);
@@ -80,7 +76,7 @@ Floats4f Init16797C(Obj16797C* self, u8* a1, u8* a2) {
     At<f32>(a2, 0x2C) = v16;
     u64 v17 = At<u64>(a1, 0x5C);
     At<f32>(a2, 0x38) = v14;
-    At<u32>(a2, 0x3C) = 0x0;
+    At<u32>(a2, 0x3C) = 0;
     At<u64>(a2, 0x30) = v17;
     u64 v18 = At<u64>(a1, 0x4C);
     u64 v19 = At<u64>(a1, 0x54);

@@ -1,81 +1,41 @@
-// 0x7100ADB8C0: translated from Ghidra's pseudo-C (layout and names unknown).
-#include "types.h"
+// Fills a list with five copies of one entry. Names are guesses.
+#include "util/RecordSort.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct EntryADB8C0 {
+    [[gnu::always_inline]] KEEP_MEMCPY_CALLS void CopyFrom(const EntryADB8C0& other) {
+        __builtin_memcpy(mUnk00, other.mUnk00, sizeof(mUnk00));
+        mUnk14 = other.mUnk14;
+        mUnk18 = other.mUnk18;
+        mUnk1C = other.mUnk1C;
+        mUnk1D = other.mUnk1D;
+        mUnk1E = other.mUnk1E;
+        memcpy(mUnk20, other.mUnk20, sizeof(mUnk20));
+    }
 
-extern "C" void* memcpy(void*, const void*, size_t);
-extern "C" void* memset(void*, int, size_t);
-extern "C" void* memmove(void*, const void*, size_t);
+    u32 mUnk00[5];     // 0x00
+    u32 mUnk14;        // 0x14
+    u32 mUnk18;        // 0x18
+    u8 mUnk1C;         // 0x1C
+    u8 mUnk1D;         // 0x1D
+    u8 mUnk1E;         // 0x1E
+    alignas(4) u8 mUnk20[0x29];  // 0x20
+};
+SIZE_ASSERT(EntryADB8C0, 0x4C);
+OFFSET_ASSERT(EntryADB8C0, mUnk20, 0x20);
 
+struct EntryListADB8C0 {
+    static constexpr s32 kNumEntries = 5;
 
-extern "C" void G2C_7100ADB8C0(undefined4 *param_1,undefined8 *param_2) __asm__("Fn_7100ADB8C0");
+    s32 mCount;                          // 0x00
+    EntryADB8C0 mEntries[kNumEntries];  // 0x04
+};
+
+void FillEntries(EntryListADB8C0* self, const EntryADB8C0* entry) __asm__("Fn_7100ADB8C0");
 
 // 0x7100ADB8C0
-extern "C" __attribute__((no_builtin("memcpy"))) void G2C_7100ADB8C0(undefined4 *param_1,undefined8 *param_2)
-{
-  undefined8 *puVar1;
-  undefined8 uVar2;
-  undefined8 uVar3;
-  undefined4 uVar4;
-  
-  *param_1 = 5;
-  puVar1 = param_2 + 4;
-  uVar4 = *(undefined4 *)(param_2 + 2);
-  uVar2 = param_2[1];
-  *(undefined8 *)(param_1 + 1) = *param_2;
-  param_1[5] = uVar4;
-  *(undefined8 *)(param_1 + 3) = uVar2;
-  param_1[6] = *(undefined4 *)((long)param_2 + 0x14);
-  param_1[7] = *(undefined4 *)(param_2 + 3);
-  *(undefined1 *)(param_1 + 8) = *(undefined1 *)((long)param_2 + 0x1c);
-  *(undefined1 *)((long)param_1 + 0x21) = *(undefined1 *)((long)param_2 + 0x1d);
-  *(undefined1 *)((long)param_1 + 0x22) = *(undefined1 *)((long)param_2 + 0x1e);
-  memcpy((void*)(param_1 + 9),(const void*)(u64)(puVar1),0x29);
-  uVar4 = *(undefined4 *)(param_2 + 2);
-  uVar2 = param_2[1];
-  *(undefined8 *)(param_1 + 0x14) = *param_2;
-  param_1[0x18] = uVar4;
-  *(undefined8 *)(param_1 + 0x16) = uVar2;
-  param_1[0x19] = *(undefined4 *)((long)param_2 + 0x14);
-  param_1[0x1a] = *(undefined4 *)(param_2 + 3);
-  *(undefined1 *)(param_1 + 0x1b) = *(undefined1 *)((long)param_2 + 0x1c);
-  *(undefined1 *)((long)param_1 + 0x6d) = *(undefined1 *)((long)param_2 + 0x1d);
-  *(undefined1 *)((long)param_1 + 0x6e) = *(undefined1 *)((long)param_2 + 0x1e);
-  memcpy((void*)(param_1 + 0x1c),(const void*)(u64)(puVar1),0x29);
-  uVar2 = *param_2;
-  uVar3 = param_2[1];
-  param_1[0x2b] = *(undefined4 *)(param_2 + 2);
-  *(undefined8 *)(param_1 + 0x27) = uVar2;
-  *(undefined8 *)(param_1 + 0x29) = uVar3;
-  param_1[0x2c] = *(undefined4 *)((long)param_2 + 0x14);
-  param_1[0x2d] = *(undefined4 *)(param_2 + 3);
-  *(undefined1 *)(param_1 + 0x2e) = *(undefined1 *)((long)param_2 + 0x1c);
-  *(undefined1 *)((long)param_1 + 0xb9) = *(undefined1 *)((long)param_2 + 0x1d);
-  *(undefined1 *)((long)param_1 + 0xba) = *(undefined1 *)((long)param_2 + 0x1e);
-  memcpy((void*)(param_1 + 0x2f),(const void*)(u64)(puVar1),0x29);
-  uVar4 = *(undefined4 *)(param_2 + 2);
-  uVar2 = param_2[1];
-  *(undefined8 *)(param_1 + 0x3a) = *param_2;
-  param_1[0x3e] = uVar4;
-  *(undefined8 *)(param_1 + 0x3c) = uVar2;
-  param_1[0x3f] = *(undefined4 *)((long)param_2 + 0x14);
-  param_1[0x40] = *(undefined4 *)(param_2 + 3);
-  *(undefined1 *)(param_1 + 0x41) = *(undefined1 *)((long)param_2 + 0x1c);
-  *(undefined1 *)((long)param_1 + 0x105) = *(undefined1 *)((long)param_2 + 0x1d);
-  *(undefined1 *)((long)param_1 + 0x106) = *(undefined1 *)((long)param_2 + 0x1e);
-  memcpy((void*)(param_1 + 0x42),(const void*)(u64)(puVar1),0x29);
-  uVar2 = *param_2;
-  uVar3 = param_2[1];
-  param_1[0x51] = *(undefined4 *)(param_2 + 2);
-  *(undefined8 *)(param_1 + 0x4d) = uVar2;
-  *(undefined8 *)(param_1 + 0x4f) = uVar3;
-  param_1[0x52] = *(undefined4 *)((long)param_2 + 0x14);
-  param_1[0x53] = *(undefined4 *)(param_2 + 3);
-  *(undefined1 *)(param_1 + 0x54) = *(undefined1 *)((long)param_2 + 0x1c);
-  *(undefined1 *)((long)param_1 + 0x151) = *(undefined1 *)((long)param_2 + 0x1d);
-  *(undefined1 *)((long)param_1 + 0x152) = *(undefined1 *)((long)param_2 + 0x1e);
-  memcpy((void*)(param_1 + 0x55),(const void*)(u64)(puVar1),0x29);
-  return;
+KEEP_MEMCPY_CALLS void FillEntries(EntryListADB8C0* self, const EntryADB8C0* entry) {
+    self->mCount = EntryListADB8C0::kNumEntries;
+    #pragma clang loop unroll(full)
+    for (s32 i = 0; i < EntryListADB8C0::kNumEntries; i++)
+        self->mEntries[i].CopyFrom(*entry);
 }

@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
 
 struct Obj8ACCB8 {
     u64 mUnk00;  // 0x00
@@ -25,13 +21,13 @@ void Fn_71008ACCB8(Obj8ACCB8* self) __asm__("Fn_71008ACCB8");
 
 // 0x71008ACCB8
 void Fn_71008ACCB8(Obj8ACCB8* self) {
-    u64 r0 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r0, 0x10);
-    At<Copy8<16>>(self, 0x0) = At<Copy8<16>>((void*)r0, 0x0);
-    At<u64>(self, 0x2C) = 0x0;
-    At<u64>(self, 0x24) = 0x0;
-    At<u64>(self, 0x1C) = 0x0;
-    At<u64>(self, 0x14) = 0x0;
+    u64 r0 = GetNoRef();
+    u32 v0 = At<u32>(r0, 0x10);
+    At<Copy8<16>>(self, 0) = At<Copy8<16>>(r0, 0);
+    At<u64>(self, 0x2C) = 0;
+    At<u64>(self, 0x24) = 0;
+    At<u64>(self, 0x1C) = 0;
+    At<u64>(self, 0x14) = 0;
     self->mUnk10 = v0;
-    self->mUnk34 = 0x42200000;
+    self->mUnk34 = FloatBits(40.0f);
 }

@@ -1,85 +1,56 @@
-// 0x7100876C0C: translated from Ghidra's pseudo-C (layout and names unknown).
+// Copies an item of the graph that Build8754DC.cpp puts together: the links of the source point into the source's own
+// arrays, those of the copy to the same places in the new graph. Names are guesses.
 #include "types.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct GraphItem {
+    static constexpr s32 kMaxTargets = 4;
 
+    s32 mNumTargets;                  // 0x00
+    u32 mUnk04[9];                    // 0x04
+    GraphItem* mTargets[kMaxTargets];  // 0x28
+    u32 mUnk48;                       // 0x48, whether there is a link
+    void** mLink;                     // 0x50, only without targets
+};
+SIZE_ASSERT(GraphItem, 0x58);
 
-extern "C" void G2C_7100876C0C(uint *param_1,long param_2,uint *param_3,long param_4) __asm__("Fn_7100876C0C");
+struct Graph876C0C {
+    // the same place in this graph
+    [[gnu::always_inline]] GraphItem* Translate(const GraphItem* item, const Graph876C0C* from) const {
+        return mItems + (s32)(item - from->mItems);
+    }
+    [[gnu::always_inline]] void** Translate(void** link, const Graph876C0C* from) const {
+        return mLinks + (s32)(link - from->mLinks);
+    }
+
+    u8 _00000[0x14A88];
+    GraphItem* mItems;  // 0x14A88
+    u8 _14A90[8];
+    void** mLinks;      // 0x14A98
+    u8 _14AA0[0x14AD0 - 0x14AA0];
+    s32 mHasLinks;      // 0x14AD0
+};
+OFFSET_ASSERT(Graph876C0C, mItems, 0x14A88);
+OFFSET_ASSERT(Graph876C0C, mLinks, 0x14A98);
+OFFSET_ASSERT(Graph876C0C, mHasLinks, 0x14AD0);
+
+void CopyGraphItem(GraphItem* self, const Graph876C0C* graph, const GraphItem* source, const Graph876C0C* source_graph)
+    __asm__("Fn_7100876C0C");
 
 // 0x7100876C0C
-extern "C" void G2C_7100876C0C(uint *param_1,long param_2,uint *param_3,long param_4)
-{
-  long *plVar1;
-  long *plVar2;
-  uint uVar3;
-  uint uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
-  long lVar7;
-  
-  uVar3 = *param_3;
-  *param_1 = uVar3;
-  uVar5 = *(undefined8 *)(param_3 + 1);
-  uVar6 = *(undefined8 *)(param_3 + 3);
-  *(undefined8 *)(param_1 + 5) = *(undefined8 *)(param_3 + 5);
-  *(undefined8 *)(param_1 + 3) = uVar6;
-  *(undefined8 *)(param_1 + 1) = uVar5;
-  uVar4 = param_3[9];
-  uVar5 = *(undefined8 *)(param_3 + 7);
-  param_1[0x12] = 0;
-  param_1[0x14] = 0;
-  param_1[0x15] = 0;
-  param_1[9] = uVar4;
-  *(undefined8 *)(param_1 + 7) = uVar5;
-  plVar1 = (long *)(param_2 + 0x14a88);
-  plVar2 = (long *)(param_4 + 0x14a88);
-  if ((int)uVar3 < 1) {
-    param_1[10] = 0;
-    param_1[0xb] = 0;
-LAB_7100876c60:
-    param_1[0xc] = 0;
-    param_1[0xd] = 0;
-  }
-  else {
-    *(long *)(param_1 + 10) =
-         *plVar1 + (long)((int)((ulong)(*(long *)(param_3 + 10) - *plVar2) >> 3) * -0x45d1745d) *
-                   0x58;
-    if (uVar3 == 1) goto LAB_7100876c60;
-    *(long *)(param_1 + 0xc) =
-         *plVar1 + (long)((int)((ulong)(*(long *)(param_3 + 0xc) - *plVar2) >> 3) * -0x45d1745d) *
-                   0x58;
-    if (2 < uVar3) {
-      *(long *)(param_1 + 0xe) =
-           *plVar1 + (long)((int)((ulong)(*(long *)(param_3 + 0xe) - *plVar2) >> 3) * -0x45d1745d) *
-                     0x58;
-      if (uVar3 == 3) {
-        lVar7 = 0;
-      }
-      else {
-        lVar7 = *plVar1 + (long)((int)((ulong)(*(long *)(param_3 + 0x10) - *plVar2) >> 3) *
-                                -0x45d1745d) * 0x58;
-      }
-      goto LAB_7100876c6c;
+void CopyGraphItem(GraphItem* self, const Graph876C0C* graph, const GraphItem* source,
+                   const Graph876C0C* source_graph) {
+    s32 num_targets = source->mNumTargets;
+    self->mNumTargets = num_targets;
+    __builtin_memcpy(self->mUnk04, source->mUnk04, sizeof(self->mUnk04));
+    self->mUnk48 = 0;
+    self->mLink = nullptr;
+    #pragma clang loop unroll(full)
+    for (s32 i = 0; i < GraphItem::kMaxTargets; i++)
+        self->mTargets[i] = i < num_targets ? graph->Translate(source->mTargets[i], source_graph) : nullptr;
+
+    if (source->mUnk48 != 0) {
+        self->mUnk48 = source->mUnk48;
+        bool has_link = num_targets == 0 && graph->mHasLinks != 0;
+        self->mLink = has_link ? graph->Translate(source->mLink, source_graph) : nullptr;
     }
-  }
-  lVar7 = 0;
-  param_1[0xe] = 0;
-  param_1[0xf] = 0;
-LAB_7100876c6c:
-  *(long *)(param_1 + 0x10) = lVar7;
-  if (param_3[0x12] != 0) {
-    param_1[0x12] = param_3[0x12];
-    if ((uVar3 == 0) && (*(int *)(param_2 + 0x14ad0) != 0)) {
-      lVar7 = *(long *)(param_2 + 0x14a98) +
-              (long)(int)((ulong)(*(long *)(param_3 + 0x14) - *(long *)(param_4 + 0x14a98)) >> 3) *
-              8;
-    }
-    else {
-      lVar7 = 0;
-    }
-    *(long *)(param_1 + 0x14) = lVar7;
-  }
-  return;
 }

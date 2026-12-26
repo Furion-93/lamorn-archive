@@ -1,13 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 extern u8 G_7100536B24[] __asm__("g_7100536B24");
-extern u8 G_71017C6AA0[] __asm__("g_71017C6AA0");  // "Lx~"
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_71017C6AA0[] __asm__("g_71017C6AA0");  // "Lx~"
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct Obj8ED0D4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
     u64 mUnk50;  // 0x50
@@ -49,32 +49,32 @@ void Fn_71008ED0D4(Obj8ED0D4* self, u64 a1) __asm__("Fn_71008ED0D4");
 
 // 0x71008ED0D4
 void Fn_71008ED0D4(Obj8ED0D4* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_71017C6AA0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_71017C6AA0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk70 = G_7100536B24;
-    self->mUnk78 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk84 = 0x0;
-    self->mUnkC0 = 0x0;
-    self->mUnk180 = 0x0;
-    self->mUnk188 = 0x0;
+    self->mUnk78 = 0;
+    self->mUnk80 = 0;
+    self->mUnk84 = 0;
+    self->mUnkC0 = 0;
+    self->mUnk180 = 0;
+    self->mUnk188 = 0;
     self->mUnk190 = (u8*)self + 0x100;
-    self->mUnk1C0 = 0x0;
-    self->mUnk1C4 = 0x0;
-    self->mUnk200 = 0x0;
+    self->mUnk1C0 = 0;
+    self->mUnk1C4 = 0;
+    self->mUnk200 = 0;
     __builtin_memset((u8*)self + 0x2C0, 0, 0x10);
     self->mUnk2D0 = (u8*)self + 0x240;
-    self->mUnk300 = 0x0;
-    self->mUnk304 = 0x0;
-    self->mUnk308 = 0x0;
-    self->mUnk390 = 0x0;
-    self->mUnk398 = 0x0;
+    self->mUnk300 = 0;
+    self->mUnk304 = 0;
+    self->mUnk308 = 0;
+    self->mUnk390 = 0;
+    self->mUnk398 = 0;
     self->mUnk3A0 = (u8*)self + 0x30C;
-    self->mUnk3A8 = 0x0;
+    self->mUnk3A8 = 0;
 }

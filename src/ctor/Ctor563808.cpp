@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013BF994[] __asm__("g_71013BF994");
 void Fn_7100EFCD68(void*, void*) __asm__("Fn_7100EFCD68");
 void Fn_7100EFCE14(void*, void*) __asm__("Fn_7100EFCE14");
-void Fn_MoveElemPairEFCFDC(void*, void*) __asm__("_Z18MoveElemPairEFCFDCP14ElemPairEFCFDCS0_");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+void MoveElemPairEFCFDC(void*, void*) __asm__("_Z18MoveElemPairEFCFDCP14ElemPairEFCFDCS0_");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj563808 {
     u64 mUnk00;  // 0x00
@@ -35,7 +31,7 @@ void Init563808(Obj563808* self, u8* a1);
 
 // 0x7100563808
 void Init563808(Obj563808* self, u8* a1) {
-    u64 v0 = At<u64>(a1, 0x0);
+    u64 v0 = At<u64>(a1, 0);
     u64 v1 = At<u64>(a1, 0x8);
     u64 v2 = At<u64>(a1, 0x10);
     u64 v3 = At<u64>(a1, 0x18);
@@ -44,29 +40,24 @@ void Init563808(Obj563808* self, u8* a1) {
     self->mUnk00 = v0;
     self->mUnk08 = v1;
     Fn_7100EFCE14((u8*)self + 0x20, (u8*)a1 + 0x20);
-    Fn_memcpy((u8*)self + 0x390, (u8*)a1 + 0x390, 0x2C);
-    Fn_MoveElemPairEFCFDC((u8*)self + 0x3C0, (u8*)a1 + 0x3C0);
+    RawMemcpy((u8*)self + 0x390, (u8*)a1 + 0x390, 0x2C);
+    MoveElemPairEFCFDC((u8*)self + 0x3C0, (u8*)a1 + 0x3C0);
     u64 v4 = At<u64>(a1, 0x460);
     u64 v5 = At<u64>(a1, 0x468);
     u64 v6 = At<u64>(a1, 0x470);
-    u32 v7 = (u32)At<u8>(a1, 0x478);
-    self->mUnk478 = (u8)v7;
+    self->mUnk478 = (u8)At<u8>(a1, 0x478);
     self->mUnk470 = v6;
     self->mUnk468 = v5;
     self->mUnk460 = v4;
-    u64 v8 = At<u64>(a1, 0x480);
-    self->mUnk480 = v8;
-    u64 v9 = At<u64>(a1, 0x488);
-    self->mUnk488 = v9;
-    u64 v10 = At<u64>(a1, 0x490);
-    self->mUnk490 = v10;
+    self->mUnk480 = At<u64>(a1, 0x480);
+    self->mUnk488 = At<u64>(a1, 0x488);
+    self->mUnk490 = At<u64>(a1, 0x490);
     f32 v11 = At<f32>(a1, 0x498);
-    At<u64>(a1, 0x488) = 0x0;
-    At<u64>(a1, 0x490) = 0x0;
+    At<u64>(a1, 0x488) = 0;
+    At<u64>(a1, 0x490) = 0;
     At<void*>(a1, 0x480) = G_71013BF994;
     self->mUnk498 = v11;
-    Fn_memcpy((u8*)self + 0x4A0, (u8*)a1 + 0x4A0, 0x51);
+    RawMemcpy((u8*)self + 0x4A0, (u8*)a1 + 0x4A0, 0x51);
     Fn_7100EFCD68((u8*)self + 0x4F8, (u8*)a1 + 0x4F8);
-    u32 v12 = (u32)At<u16>(a1, 0x758);
-    self->mUnk758 = (u16)v12;
+    self->mUnk758 = (u16)At<u16>(a1, 0x758);
 }

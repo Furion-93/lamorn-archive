@@ -1,36 +1,32 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_71001F00D8(void*, u32, u32) __asm__("Fn_71001F00D8");
+u64 Result(void*, u32, u32) __asm__("Fn_71001F00D8");
 u64 Fn_OptionalPairRecord_aSEOS_(void*, void*) __asm__("_ZN18OptionalPairRecordaSEOS_");
-void Fn_PairListHolder_C1EPK13S(void*, void*, u32) __asm__("_ZN14PairListHolderC1EPK13SmallPairListj");
+void ConstructPairListHolder(void*, void*, u32) __asm__("_ZN14PairListHolderC1EPK13SmallPairListj");
 
-struct ObjEF27A8 {
-    u8 mData[1];
-};
+struct ObjEF27A8;
 
 struct RetEF27A8 {
     u8 mPad0[0x18];
 };
 
-RetEF27A8 Fn_7100EF27A8(ObjEF27A8* self, u8* a1) __asm__("Fn_7100EF27A8");
+struct Arg1_EF27A8 {
+    u8 mPad00[0x1D8];
+    u32 mUnk1D8;  // 0x1D8
+};
+
+RetEF27A8 Fn_7100EF27A8(ObjEF27A8* self, Arg1_EF27A8* a1) __asm__("Fn_7100EF27A8");
 
 // 0x7100EF27A8
-RetEF27A8 Fn_7100EF27A8(ObjEF27A8* self, u8* a1) {
+RetEF27A8 Fn_7100EF27A8(ObjEF27A8* self, Arg1_EF27A8* a1) {
     alignas(4) u8 locC[0x54];
     RetEF27A8 ret;
-    u64 r0 = Fn_71001F00D8(&ret, 0xFFFFFFFF, 0x0);
-    u64 m5;
-    if ((u32)(u64)(u64)self > 0x5u) {
-        m5 = r0;
+    u64 r0 = Result(&ret, 0xFFFFFFFF, 0);
+    if ((u32)(u64)self > 5) {
     } else {
         void* m0;
-        switch ((u32)(u64)(u64)self) {
+        switch ((u32)(u64)self) {
         case 0:
             {
                 m0 = (u8*)a1 + 0xC;
@@ -62,10 +58,8 @@ RetEF27A8 Fn_7100EF27A8(ObjEF27A8* self, u8* a1) {
             }
             break;
         }
-        u32 v0 = At<u32>(a1, 0x1D8);
-        Fn_PairListHolder_C1EPK13S((locC + 0x0), m0, (u64)v0);
-        u64 r2 = Fn_OptionalPairRecord_aSEOS_(&ret, (locC + 0x0));
-        m5 = r2;
+        ConstructPairListHolder(locC, m0, (u64)a1->mUnk1D8);
+        u64 r2 = Fn_OptionalPairRecord_aSEOS_(&ret, locC);
     }
     return ret;
 }

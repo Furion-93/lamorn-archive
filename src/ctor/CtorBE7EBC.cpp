@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -9,19 +11,11 @@ struct Floats3f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Result Fn_7100282AEC(void*, u64) __asm__("Fn_7100282AEC");
 
 struct ObjBE7EBC {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0xC0];
     f32 mUnkE8;  // 0xE8
@@ -35,7 +29,7 @@ Floats3f GetBE7EBC(ObjBE7EBC* self, u64 a1);
 // 0x7100BE7EBC
 Floats3f GetBE7EBC(ObjBE7EBC* self, u64 a1) {
     alignas(16) u8 frame[0x10];
-    u32 v0 = (u32)self->mUnkF4;
+    u32 v0 = self->mUnkF4;
     f32 m2;
     f32 m3;
     f32 m4;
@@ -47,20 +41,12 @@ Floats3f GetBE7EBC(ObjBE7EBC* self, u64 a1) {
         m3 = v2;  // cold
         m4 = v3;  // cold
     } else {
-        new ((frame + 0x0)) Result(Fn_7100282AEC(self, a1));
-        u32 v4 = (u32)At<u8>(frame, 0xC);
-        void* m0;
-        if (v4 != 0) {
-            m0 = (frame + 0x0);
-        } else {
-            u64 v5 = self->mUnk20;
-            u64 v6 = At<u64>((void*)v5, 0x38);
-            m0 = (u8*)v6 + 0x3C;
-        }
-        f32 v7 = At<f32>((void*)m0, 0x4);
-        f32 v8 = At<f32>((void*)m0, 0x8);
-        f32 v9 = At<f32>((void*)m0, 0x0);
-        m2 = v9;
+        new (frame) Result(Fn_7100282AEC(self, a1));
+        u32 v4 = At<u8>(frame, 0xC);
+        void* m0 = v4 != 0 ? frame + 0 : At<u8*>(self->mUnk20, 0x38) + 0x3C;
+        f32 v7 = At<f32>(m0, 0x4);
+        f32 v8 = At<f32>(m0, 0x8);
+        m2 = At<f32>(m0, 0);
         m3 = v7;
         m4 = v8;
     }

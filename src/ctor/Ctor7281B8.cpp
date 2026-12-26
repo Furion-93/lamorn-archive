@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294");
+extern u8 kNoRef[] __asm__("g_71013CB294");
 extern u8 G_71013CB2A4[] __asm__("g_71013CB2A4");
-extern u8 G_71017DDAA0[] __asm__("g_71017DDAA0");
+extern u8 Vtable_71017DDAA0[] __asm__("g_71017DDAA0");
 
 struct Obj7281B8 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -34,19 +30,19 @@ void Fn_71007281B8(Obj7281B8* self) __asm__("Fn_71007281B8");
 
 // 0x71007281B8
 void Fn_71007281B8(Obj7281B8* self) {
-    At<u64>(self, 0x74) = 0x0;
-    self->mUnk00 = G_71017DDAA0;
-    u64 v0 = At<u64>(G_71013CB294, 0);
-    u64 v1 = At<u64>(G_71013CB294, 0x8);
+    At<u64>(self, 0x74) = 0;
+    self->mVtable = Vtable_71017DDAA0;
+    u64 v0 = At<u64>(kNoRef, 0);
+    u64 v1 = At<u64>(kNoRef, 0x8);
     u32 v2 = At<u32>(G_71013CB2A4, 0);
-    At<u64>(self, 0x6C) = 0x0;
-    self->mUnkA8 = 0x0;
-    self->mUnkA4 = 0x0;
+    At<u64>(self, 0x6C) = 0;
+    self->mUnkA8 = 0;
+    self->mUnkA4 = 0;
     self->mUnk18 = v2;
     self->mUnk08 = v0;
     self->mUnk10 = v1;
-    u64 v3 = At<u64>(G_71013CB294, 0);
-    u64 v4 = At<u64>(G_71013CB294, 0x8);
+    u64 v3 = At<u64>(kNoRef, 0);
+    u64 v4 = At<u64>(kNoRef, 0x8);
     u32 v5 = At<u32>(G_71013CB2A4, 0);
     At<u64>(self, 0x1C) = v0;
     At<u64>(self, 0x44) = v0;
@@ -60,7 +56,7 @@ void Fn_71007281B8(Obj7281B8* self) {
     At<u64>(self, 0x84) = 0x100000001;
     At<u64>(self, 0x8C) = 0x100000001;
     At<u64>(self, 0x94) = 0x100000001;
-    At<u64>(self, 0x9C) = 0x3D4CCCCD3E4CCCCD;
+    At<u64>(self, 0x9C) = FloatPair(0.2f, 0.05f);
     At<u16>(self, 0xA9) = 0x101;
     self->mUnk30 = v0;
     self->mUnk38 = v4;

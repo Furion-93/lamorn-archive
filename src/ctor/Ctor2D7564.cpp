@@ -1,19 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE960[] __asm__("g_71013BE960") __attribute__((aligned(8)));
+extern u8 kMinLengthSq[] __asm__("g_71013BE960") __attribute__((aligned(8)));
 
 struct Obj2D7564 {
     f32 mUnk00;  // 0x00
@@ -51,23 +48,22 @@ Floats4f Init2D7564(Obj2D7564* self, u8* a1, u8* a2, u8* a3, u8* a4) {
     f32 m18;
     f32 m22;
     if ((u32)(0x7F800000u & (u32)~t6) == 0) {
-        m20 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+        m20 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
         m18 = 0.0f;  // cold
         m22 = 0.0f;  // cold
     } else {
-        f32 v6 = At<f32>(a2, 0x0);
-        f32 v7 = At<f32>(a1, 0x0);
+        f32 v6 = At<f32>(a2, 0);
+        f32 v7 = At<f32>(a1, 0);
         f32 t7 = v6 - v7;
-        f32 v8 = At<f32>(a3, 0x0);
+        f32 v8 = At<f32>(a3, 0);
         f32 t8 = v8 - v7;
         f32 t9 = -(t2 * t7);
         f32 t10 = __builtin_elementwise_fma(t0, t8, t9);
-        u32 t11 = __builtin_bit_cast(u32, t10);
         v4f m13;
         f32 m11;
         f32 m15;
-        if ((u32)(0x7F800000u & (u32)~t11) == 0) {
-            m13 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+        if ((u32)(0x7F800000u & (u32)~__builtin_bit_cast(u32, t10)) == 0) {
+            m13 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
             m11 = 0.0f;  // cold
             m15 = 0.0f;  // cold
         } else {
@@ -78,19 +74,18 @@ Floats4f Init2D7564(Obj2D7564* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             f32 m5;
             f32 m9;
             if ((u32)(0x7F800000u & (u32)~t14) == 0) {
-                m7 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+                m7 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
                 m5 = 0.0f;  // cold
                 m9 = 0.0f;  // cold
             } else {
-                f32 t15 = t10 * t10;
-                f32 t16 = __builtin_elementwise_fma(t5, t5, t15);
+                f32 t16 = __builtin_elementwise_fma(t5, t5, t10 * t10);
                 f32 t17 = __builtin_elementwise_fma(t13, t13, t16);
-                f32 v9 = At<f32>(G_71013BE960, 0);
+                f32 v9 = At<f32>(kMinLengthSq, 0);
                 v4f m2;
                 f32 m0;
                 f32 m4;
                 if (!(t17 >= v9)) {
-                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m0 = 0.0f;
                     m4 = 0.0f;
                 } else {
@@ -130,26 +125,25 @@ Floats4f Init2D7564(Obj2D7564* self, u8* a1, u8* a2, u8* a3, u8* a4) {
     self->mUnk00 = vgetq_lane_f32(m20, 0);
     self->mUnk04 = m18;
     self->mUnk08 = m22;
-    f32 v10 = At<f32>(a1, 0x0);
+    f32 v10 = At<f32>(a1, 0);
     f32 v11 = At<f32>(a1, 0x4);
-    f32 t35 = m18 * v11;
-    f32 t36 = __builtin_elementwise_fma(vgetq_lane_f32(m20, 0), v10, t35);
+    f32 t36 = __builtin_elementwise_fma(vgetq_lane_f32(m20, 0), v10, m18 * v11);
     f32 v12 = At<f32>(a1, 0x8);
     f32 t37 = __builtin_elementwise_fma(m22, v12, t36);
     self->mUnk0C = t37;
-    u64 v13 = At<u64>(a1, 0x0);
+    u64 v13 = At<u64>(a1, 0);
     u32 v14 = At<u32>(a1, 0x8);
     self->mUnk18 = v14;
     self->mUnk10 = v13;
-    u64 v15 = At<u64>(a2, 0x0);
+    u64 v15 = At<u64>(a2, 0);
     u32 v16 = At<u32>(a2, 0x8);
     self->mUnk24 = v16;
     At<u64>(self, 0x1C) = v15;
-    u64 v17 = At<u64>(a3, 0x0);
+    u64 v17 = At<u64>(a3, 0);
     u32 v18 = At<u32>(a3, 0x8);
     self->mUnk30 = v18;
     self->mUnk28 = v17;
-    u64 v19 = At<u64>(a4, 0x0);
+    u64 v19 = At<u64>(a4, 0);
     u32 v20 = At<u32>(a4, 0x8);
     self->mUnk3C = v20;
     At<u64>(self, 0x34) = v19;

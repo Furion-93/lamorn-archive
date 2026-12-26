@@ -50,9 +50,9 @@ def object_symbols():
     """mangled names of all symbols (defined + undefined) in build/obj"""
     nm = tool('llvm-nm')
     out = set()
-    for o in builder.objects():
-        for line in subprocess.run([nm, '-j', o], capture_output=True, text=True).stdout.split():
-            out.add(line.strip())
+    objs = list(builder.objects())
+    for k in range(0, len(objs), 200):  # one process for many objects ("file:" lines are filtered below)
+        out.update(subprocess.run([nm, '-j', *objs[k:k + 200]], capture_output=True, text=True).stdout.split())
     return sorted(n for n in out if n.startswith('_Z') or n.isidentifier())
 
 
@@ -77,7 +77,7 @@ def source_decls():
                     mc = CLASS.match(line)
                     if mc and '{' in line:
                         cls.append((mc.group(1), depth))
-                    m = DECL.search(line)
+                    m = DECL.search(line) if '0x71' in line else None
                     if m:
                         name = m.group(1)
                         if '::' not in name and cls and depth > cls[-1][1]:
@@ -89,12 +89,20 @@ def source_decls():
     return out
 
 
-def candidates(qname, dem):
+def by_base(dem):
+    """{last name component: [(mangled, demangled name without the parameters)]}, for candidates()"""
+    out = {}
+    for mangled, d in dem.items():
+        head = d.split('(')[0]
+        out.setdefault(head.split('::')[-1], []).append((mangled, head))
+    return out
+
+
+def candidates(qname, index):
     base = qname.split('::')[-1]
     ctor_dtor = base.startswith('~') or (len(qname.split('::')) > 1 and qname.split('::')[-2] == base)
     out = []
-    for mangled, d in dem.items():
-        head = d.split('(')[0]
+    for mangled, head in index.get(base, ()):
         if head == qname or head.endswith('::' + qname) or (head == qname.split('::')[-1] and '::' not in qname):
             # constructors/destructors: prefer the complete-object variant (C1/D1)
             if ctor_dtor and not re.search(r'(C1|D1)E', mangled):
@@ -110,7 +118,7 @@ def main():
     a = ap.parse_args()
     if not builder.build(verbose=False):
         raise SystemExit('build failed')
-    dem = demangle(object_symbols())
+    index = by_base(demangle(object_symbols()))
     funcs = load_functions()
     by_addr = {f.addr: f for f in funcs}
     changed = 0
@@ -119,7 +127,7 @@ def main():
         if f is None:
             print('%s: 0x%X is not a function start in functions.csv (%s)' % (where, addr, qname))
             continue
-        c = sorted(set(candidates(qname, dem)))
+        c = sorted(set(candidates(qname, index)))
         if len(c) != 1:
             if f.name and not re.match(r'^Fn_71[0-9A-F]{8}$', f.name):
                 continue

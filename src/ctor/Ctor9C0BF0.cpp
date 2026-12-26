@@ -1,32 +1,24 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-struct Pair2 {
-    u64 x, y;
-};
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+Floats4f Free(u64) __asm__("_Z4FreePv");
 
-Floats4f Fn_Free(u64) __asm__("_Z4FreePv");
+struct Obj9C0BF0;
 
-struct Obj9C0BF0 {
-    u8 mData[1];
-};
-
-void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) __asm__("Fn_71009C0BF0");
+void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+                   f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) __asm__("Fn_71009C0BF0");
 
 // 0x71009C0BF0
-void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
+void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+                   f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     alignas(16) u8 frame[0x30];
     u64 m76;
-    if ((u64)(u64)self != (u64)a1) {
+    if ((u64)self != (u64)a1) {
         u64 m66;
         f32 l0 = f0;
         f32 l1 = f1;
@@ -36,24 +28,17 @@ void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
         f32 l5 = f5;
         f32 l6 = f6;
         f32 l7 = f7;
-        u64 l8 = (u64)(u64)self;
+        u64 l8 = (u64)self;
         u64 l9 = a1;
-        u64 l10 = a2;
-        u64 l11 = (u64)(u64)self;
-        u64 l12 = a3;
-        u64 l13 = a4;
-        u64 l14 = a5;
-        u64 l15 = a6;
-        u64 l16 = a7;
+        u64 l11 = (u64)self;
         for (;;) {
-            u64 nl11 = (u64)(u64)(u8*)l11 + 0x18;
-            u64 v0 = At<u64>((void*)l11, 0x10);
-            u64 v1 = (u64)(s32)At<u32>((void*)l11, 0x8);
+            u64 nl11 = (u64)l11 + 0x18;
+            u64 v0 = At<u64>(l11, 0x10);
+            u64 v1 = (u64)(s32)At<u32>(l11, 0x8);
             u64 m50;
             if ((u32)v1 == 0) {
                 m50 = v0;
             } else {
-                u64 t0 = (u64)(v0 + (v1 << 4));
                 f32 l17 = l0;
                 f32 l18 = l1;
                 f32 l19 = l2;
@@ -64,23 +49,23 @@ void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                 f32 l24 = l7;
                 u64 l25 = v0;
                 u64 l26 = l9;
-                u64 l27 = l10;
-                u64 l28 = l12;
-                u64 l29 = l13;
-                u64 l30 = l14;
-                u64 l31 = l15;
-                u64 l32 = l16;
-                u64 l33 = t0;
+                u64 l27 = a2;
+                u64 l28 = a3;
+                u64 l29 = a4;
+                u64 l30 = a5;
+                u64 l31 = a6;
+                u64 l32 = a7;
+                u64 l33 = v0 + (v1 << 4);
                 for (;;) {
-                    u64 v2 = At<u64>((void*)l25, 0x8);
+                    u8* v2 = At<u8*>(l25, 0x8);
                     u32 m0;
                     bool again;
 #pragma nounroll
                     do {
-                        u32 t1 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-                        u32 t2 = (u32)(t1 - 0x1u);
+                        u32 t1 = __atomic_load_n(&At<u32>(v2, 0x8), __ATOMIC_ACQUIRE);
+                        u32 t2 = t1 - 1;
                         u32 t3 = t1;
-                        u32 t4 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+                        u32 t4 = (u32)!__atomic_compare_exchange_n(&At<u32>(v2, 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
                         again = t4 != 0;
                         m0 = t2;
                     } while (again);
@@ -97,30 +82,26 @@ void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                     u64 m17;  // cold
                     u64 m18;  // cold
                     u64 m19;  // cold
-                    if ((s32)m0 <= (s32)0x0u) {  // cold
-                        At<u64>(frame, 0x0) = l25;  // cold
+                    if ((s32)m0 <= 0) {  // cold
+                        At<u64>(frame, 0) = l25;  // cold
                         At<u64>(frame, 0x8) = l33;  // cold
-                        u64 v3 = At<u64>((void*)l25, 0x8);  // cold
-                        u64 v4 = At<u64>((void*)v3, 0x0);  // cold
-                        u64 v5 = At<u64>((void*)v4, 0x8);  // cold
-                        Pair2 p0 = ((Pair2 (*)(u64))v5)(v3);  // cold
+                        u64 v3 = At<u64>(l25, 0x8);  // cold
+                        Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // cold
                         u64 r0 = p0.x;  // cold
-                        u64 y0 = p0.y;  // cold
-                        u64 v6 = At<u64>(frame, 0x0);  // cold
                         u64 v7 = At<u64>(frame, 0x8);  // cold
-                        m10 = v6;  // cold
+                        m10 = At<u64>(frame, 0);  // cold
                         m20 = v7;  // cold
                         m6 = 0.0f;  // cold
                         m7 = 0.0f;  // cold
                         m8 = 0.0f;  // cold
                         m9 = 0.0f;  // cold
-                        m11 = y0;  // cold
-                        m14 = 0x0;  // cold
-                        m15 = 0x0;  // cold
-                        m16 = 0x0;  // cold
-                        m17 = 0x0;  // cold
-                        m18 = 0x0;  // cold
-                        m19 = 0x0;  // cold
+                        m11 = p0.y;  // cold
+                        m14 = 0;  // cold
+                        m15 = 0;  // cold
+                        m16 = 0;  // cold
+                        m17 = 0;  // cold
+                        m18 = 0;  // cold
+                        m19 = 0;  // cold
                     } else {
                         m10 = l25;  // cold
                         m20 = l33;  // cold
@@ -136,64 +117,42 @@ void Fn_71009C0BF0(Obj9C0BF0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                         m18 = l31;  // cold
                         m19 = l32;  // cold
                     }
-                    if ((u64)(u64)((u8*)m10 + 0x10) != m20) {  // cold
-                        f32 nl21 = m6;  // cold
-                        f32 nl22 = m7;  // cold
-                        f32 nl23 = m8;  // cold
-                        f32 nl24 = m9;  // cold
-                        u64 nl25 = (u64)(u64)(u8*)m10 + 0x10;  // cold
-                        u64 nl26 = m11;  // cold
-                        u64 nl27 = m14;  // cold
-                        u64 nl28 = m15;  // cold
-                        u64 nl29 = m16;  // cold
-                        u64 nl30 = m17;  // cold
-                        u64 nl31 = m18;  // cold
-                        u64 nl32 = m19;  // cold
-                        u64 nl33 = m20;  // cold
-                        l21 = nl21;  // cold
-                        l22 = nl22;  // cold
-                        l23 = nl23;  // cold
-                        l24 = nl24;  // cold
-                        l25 = nl25;  // cold
-                        l26 = nl26;  // cold
-                        l27 = nl27;  // cold
-                        l28 = nl28;  // cold
-                        l29 = nl29;  // cold
-                        l30 = nl30;  // cold
-                        l31 = nl31;  // cold
-                        l32 = nl32;  // cold
-                        l33 = nl33;  // cold
+                    if ((u64)((u8*)m10 + 0x10) != m20) {  // cold
+                        l21 = m6;  // cold
+                        l22 = m7;  // cold
+                        l23 = m8;  // cold
+                        l24 = m9;  // cold
+                        l25 = (u64)m10 + 0x10;  // cold
+                        l26 = m11;  // cold
+                        l27 = m14;  // cold
+                        l28 = m15;  // cold
+                        l29 = m16;  // cold
+                        l30 = m17;  // cold
+                        l31 = m18;  // cold
+                        l32 = m19;  // cold
+                        l33 = m20;  // cold
                         continue;  // cold
-                    } else {
-                        break;  // cold
                     }
+                    break;  // cold
                 }
-                u64 v8 = At<u64>((void*)l11, 0x10);
-                m50 = v8;
+                m50 = At<u64>(l11, 0x10);
             }
-            Floats4f r1 = Fn_Free(m50);
-            if ((u64)(u64)((u8*)l11 + 0x18) != (u64)a1) {
-                f32 nl0 = r1.f0;
-                f32 nl1 = r1.f1;
-                f32 nl2 = r1.f2;
-                f32 nl3 = r1.f3;
-                u64 nl8 = 0x0;
-                u64 nl9 = 0x0;
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
-                l3 = nl3;
-                l8 = nl8;
-                l9 = nl9;
+            Floats4f r1 = Free(m50);
+            if ((u64)((u8*)l11 + 0x18) != (u64)a1) {
+                l0 = r1.f0;
+                l1 = r1.f1;
+                l2 = r1.f2;
+                l3 = r1.f3;
+                l8 = 0;
+                l9 = 0;
                 l11 = nl11;
                 continue;
-            } else {
-                m66 = 0x0;
-                break;
             }
+            m66 = 0;
+            break;
         }
         m76 = m66;
     } else {
-        m76 = (u64)(u64)self;
+        m76 = (u64)self;
     }
 }

@@ -10,7 +10,7 @@ struct Blob1 {
     u8 mData[1];
 };
 struct Blob16 {
-    u8 mData[16];
+    u64 mA, mB;
 };
 
 struct Props83776C {
@@ -33,7 +33,8 @@ void Fn_710083776C(Props83776C* p, CInputStream& in, const LooseDataScope& scope
             {
                 Blob16 tmp;
                 Fn_710018F598(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mUnk08.mA = tmp.mA;
+                p->mUnk08.mB = tmp.mB;
             }
             break;  // cold
         case 0xB9DA872A:  // cold

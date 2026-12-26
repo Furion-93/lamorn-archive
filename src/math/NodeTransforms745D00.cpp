@@ -13,7 +13,6 @@ struct NodePair745D00 {
     void UpdateIfNeeded(void* source);  // 0x7100745CF0
 };
 
-// m: the original copies this into x20 before setting the flag and reads the nodes through x20.
 // 0x7100745D00
 [[gnu::noinline]] void NodePair745D00::Update(void* source) {
     mUpdated = 1;

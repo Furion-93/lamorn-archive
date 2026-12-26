@@ -1,13 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
 
 struct ObjA5DC38 {
     u32 mUnk00;  // 0x00
     u8 mUnk04;  // 0x04
-    u8 mPad5[0x3];
+    u8 mPad05[0x3];
     u32 mUnk08;  // 0x08
-    u8 mPadC[0x24];
+    u8 mPad0C[0x24];
     u64 mUnk30;  // 0x30
     u64 mUnk38;  // 0x38
     void* mUnk40;  // 0x40
@@ -34,22 +33,22 @@ void InitA5DC38(ObjA5DC38* self);
 
 // 0x7100A5DC38
 void InitA5DC38(ObjA5DC38* self) {
-    self->mUnk00 = 0x0;
-    self->mUnk04 = 0x0;
-    self->mUnk08 = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x0;
+    self->mUnk00 = 0;
+    self->mUnk04 = 0;
+    self->mUnk08 = 0;
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
     self->mUnk40 = (u8*)self + 0xC;
-    self->mUnk48 = 0x0;
-    self->mUnk4C = 0x0;
-    self->mUnk50 = 0x0;
+    self->mUnk48 = 0;
+    self->mUnk4C = 0;
+    self->mUnk50 = 0;
     __builtin_memset((u8*)self + 0x958, 0, 0x10);
     self->mUnk968 = (u8*)self + 0x54;
-    self->mUnk970 = 0x0;
-    self->mUnk974 = 0x0;
-    self->mUnk978 = 0x0;
-    self->mUnkBC0 = 0x0;
-    self->mUnkBC8 = 0x0;
+    self->mUnk970 = 0;
+    self->mUnk974 = 0;
+    self->mUnk978 = 0;
+    self->mUnkBC0 = 0;
+    self->mUnkBC8 = 0;
     self->mUnkBD0 = (u8*)self + 0x97C;
     self->mUnkBD8 = 0xFFFFFFFF;
 }

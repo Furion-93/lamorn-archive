@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_7101816968[] __asm__("g_7101816968");
+extern u8 Vtable_7101816968[] __asm__("g_7101816968");
 void Fn_7100554B5C(void*, u64) __asm__("Fn_7100554B5C");
-void Fn_PtrRing12_Reserve(void*, u64) __asm__("_ZN9PtrRing127ReserveEm");
+void PtrRing12_Reserve(void*, u64) __asm__("_ZN9PtrRing127ReserveEm");
 
 struct ObjA8B3A0 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x10];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x10];
     u64 mUnk18;  // 0x18
     u32 mUnk20;  // 0x20
     u8 mPad24[0xC];
@@ -32,16 +28,16 @@ void Fn_7100A8B3A0(ObjA8B3A0* self, u64 a1) __asm__("Fn_7100A8B3A0");
 // 0x7100A8B3A0
 void Fn_7100A8B3A0(ObjA8B3A0* self, u64 a1) {
     Fn_7100554B5C(self, a1);
-    self->mUnk00 = G_7101816968;
+    self->mVtable = Vtable_7101816968;
     self->mUnk18 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk20 = 0xFFFFFFFF;
-    self->mUnk30 = 0x0;
-    At<u64>(self, 0x34) = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
-    Fn_PtrRing12_Reserve((u8*)self + 0x40, 0x3C);
-    self->mUnk68 = 0x0;
+    self->mUnk30 = 0;
+    At<u64>(self, 0x34) = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    PtrRing12_Reserve((u8*)self + 0x40, 0x3C);
+    self->mUnk68 = 0;
 }

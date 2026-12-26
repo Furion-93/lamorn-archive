@@ -1,14 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern ENGINE_API u8 G_7101833108[] __asm__("g_7101833108");
 u64 Fn_710004349C(void*, u64, f32) __asm__("Fn_710004349C");
@@ -16,7 +8,8 @@ u64 Fn_71000434C8(void*, u64, f32) __asm__("Fn_71000434C8");
 Pair2 Fn_7100043914(void*, void*) __asm__("Fn_7100043914");
 
 struct Obj433D8 {
-    u8 mPad0[0x8];
+    u32 mUnk00;  // 0x00
+    u8 mPad04[0x4];
     u64 mUnk08;  // 0x08
     u32 mUnk10;  // 0x10
     u8 mPad14[0xC];
@@ -31,21 +24,20 @@ void Init433D8(Obj433D8* self, u8* a1);
 
 // 0x71000433D8
 void Init433D8(Obj433D8* self, u8* a1) {
-    alignas(4) u8 locC[0x4];
-    u32 v0 = At<u32>(self, 0x0);
+    alignas(4) u8 locC[4];
+    u32 v0 = self->mUnk00;
     void* m6;
     if (v0 <= 0xAu) {
-        u32 v1 = At<u32>(a1, 0x0);  // cold
-        if (!((u32)(v1 + 0x1u) == 0)) {  // cold
-            u64 t0 = (u64)((u64)v1 & 0x7Full);  // cold
-            u64 t1 = (u64)((u64)(u64)(G_7101833108 + 0x10) + (u64)(u64)(u32)(u32)t0 * (u64)(u64)(u32)0x3B8u);  // cold
-            u32 v2 = At<u32>((void*)t1, 0x8);  // cold
-            if (!(v2 != v1)) {  // cold
-                u64 t2 = (u64)((u64)(u64)(G_7101833108 + 0x10) + (u64)(u64)(u32)(u32)t0 * (u64)(u64)(u32)0x3B8u);  // cold
-                u64 v3 = At<u64>(self, 0x0);  // cold
+        u32 v1 = At<u32>(a1, 0);  // cold
+        if (!((u32)(v1 + 1) == 0)) {  // cold
+            u64 t0 = (u64)v1 & 0x7Full;  // cold
+            u8* t1 = (u8*)((u64)((u64)(G_7101833108 + 0x10) + (u64)(u32)t0 * (u64)(u32)0x3B8u));  // cold
+            if (At<u32>(t1, 0x8) == v1) {  // cold
+                u8* t2 = (u8*)((u64)((u64)(G_7101833108 + 0x10) + (u64)(u32)t0 * (u64)(u32)0x3B8u));  // cold
+                u64 v3 = At<u64>(self, 0);  // cold
                 u64 v4 = self->mUnk08;  // cold
-                At<u64>((void*)t2, 0x1E8) = v3;  // cold
-                At<u64>((void*)t2, 0x1F0) = v4;  // cold
+                At<u64>(t2, 0x1E8) = v3;  // cold
+                At<u64>(t2, 0x1F0) = v4;  // cold
             }
         }
         m6 = a1;  // cold
@@ -57,33 +49,21 @@ void Init433D8(Obj433D8* self, u8* a1) {
     u64 m12;
     if (v5 <= 0xAu) {
         Pair2 p0 = Fn_7100043914(m6, (u8*)self + 0x10);  // cold
-        u64 r0 = p0.x;  // cold
-        u64 y0 = p0.y;  // cold
-        m13 = y0;  // cold
-        m12 = r0;  // cold
+        m13 = p0.y;  // cold
+        m12 = p0.x;  // cold
     } else {
         m13 = (u64)((u64)self + 0x10);
-        m12 = (u64)(u64)self;
+        m12 = (u64)self;
     }
-    u32 v6 = (u32)self->mUnk24;
-    u64 m18;
-    if (v6 == 0) {
-        m18 = m12;
-    } else {
-        f32 v7 = self->mUnk20;
-        u64 r1 = Fn_710004349C(m6, m13, v7);
-        m18 = r1;
+    u32 v6 = self->mUnk24;
+    if (v6 != 0) {
+        u64 r1 = Fn_710004349C(m6, m13, self->mUnk20);
     }
-    u32 v8 = (u32)self->mUnk2C;
-    u64 m24;
-    if (v8 == 0) {
-        m24 = m18;
-    } else {
+    u32 v8 = self->mUnk2C;
+    if (v8 != 0) {
         f32 v9 = self->mUnk28;
-        u32 v10 = At<u32>((void*)m6, 0x0);
-        At<u32>(locC, 0x0) = v10;
-        u64 r2 = Fn_71000434C8((locC + 0x0), 0x2, v9);
-        m24 = r2;
+        At<u32>(locC, 0) = At<u32>(m6, 0);
+        u64 r2 = Fn_71000434C8(locC, 2, v9);
     }
 
 }

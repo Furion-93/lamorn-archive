@@ -1,19 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE960[] __asm__("g_71013BE960") __attribute__((aligned(8)));
+extern u8 kMinLengthSq[] __asm__("g_71013BE960") __attribute__((aligned(8)));
 
 struct ObjD5B300 {
     f32 mUnk00;  // 0x00
@@ -43,25 +40,24 @@ Floats4f GetD5B300(ObjD5B300* self, u8* a1, u8* a2) {
     f32 m17;
     v4f m18;
     if ((u32)(0x7F800000u & (u32)~t6) == 0) {
-        m15 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+        m15 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
         m16 = 0.0f;  // cold
         m17 = 0.0f;  // cold
         m18 = vsetq_lane_f32(t5, vdupq_n_f32(0), 0);  // cold
     } else {
-        f32 v6 = At<f32>(a1, 0x0);
+        f32 v6 = At<f32>(a1, 0);
         f32 v7 = self->mUnk00;
         f32 t7 = v6 - v7;
-        f32 v8 = At<f32>(a2, 0x0);
+        f32 v8 = At<f32>(a2, 0);
         f32 t8 = v8 - v7;
         f32 t9 = -(t2 * t7);
         f32 t10 = __builtin_elementwise_fma(t0, t8, t9);
-        u32 t11 = __builtin_bit_cast(u32, t10);
         v4f m9;
         f32 m10;
         f32 m11;
         v4f m12;
-        if ((u32)(0x7F800000u & (u32)~t11) == 0) {
-            m9 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+        if ((u32)(0x7F800000u & (u32)~__builtin_bit_cast(u32, t10)) == 0) {
+            m9 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
             m10 = 0.0f;  // cold
             m11 = 0.0f;  // cold
             m12 = vsetq_lane_f32(t5, vdupq_n_f32(0), 0);  // cold
@@ -74,21 +70,20 @@ Floats4f GetD5B300(ObjD5B300* self, u8* a1, u8* a2) {
             f32 m6;
             v4f m7;
             if ((u32)(0x7F800000u & (u32)~t14) == 0) {
-                m4 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));  // cold
+                m4 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
                 m5 = 0.0f;  // cold
                 m6 = 0.0f;  // cold
                 m7 = vsetq_lane_f32(t5, vdupq_n_f32(0), 0);  // cold
             } else {
-                f32 t15 = t10 * t10;
-                f32 t16 = __builtin_elementwise_fma(t5, t5, t15);
+                f32 t16 = __builtin_elementwise_fma(t5, t5, t10 * t10);
                 f32 t17 = __builtin_elementwise_fma(t13, t13, t16);
-                f32 v9 = At<f32>(G_71013BE960, 0);
+                f32 v9 = At<f32>(kMinLengthSq, 0);
                 v4f m0;
                 f32 m1;
                 f32 m2;
                 v4f m3;
                 if (!(t17 >= v9)) {
-                    m0 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m0 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m1 = 0.0f;
                     m2 = 0.0f;
                     m3 = vsetq_lane_f32(t5, vdupq_n_f32(0), 0);

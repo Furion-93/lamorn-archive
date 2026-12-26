@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_7101339C0C[] __asm__("g_7101339C0C");
-extern u8 G_710181E730[] __asm__("g_710181E730");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_710181E730[] __asm__("g_710181E730");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 u64 Fn_710050777C() __asm__("Fn_710050777C");
 u64 Fn_71005077A0() __asm__("Fn_71005077A0");
-void Fn_71005077B8(void*, void*) __asm__("Fn_71005077B8");
+void InitProbeFilter(void*, void*) __asm__("Fn_71005077B8");
 void Fn_71005077D4(void*, void*) __asm__("Fn_71005077D4");
 void Fn_71005077F0(void*, void*, void*) __asm__("Fn_71005077F0");
 
 struct Obj1339B10 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x28];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x28];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x8];
     u64 mUnk40;  // 0x40
@@ -69,49 +65,47 @@ void Fn_7101339B10(Obj1339B10* self, u64 a1) {
     alignas(4) u8 loc1C[0x14];
     alignas(8) u8 loc8[0x10];
     alignas(4) u8 loc4[0x4];
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_710181E730;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_710181E730;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk70 = G_7101339C0C;
-    self->mUnk78 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnk98 = 0x0;
-    self->mUnkA0 = 0x0;
+    self->mUnk78 = 0;
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    self->mUnk90 = 0;
+    self->mUnk98 = 0;
+    self->mUnkA0 = 0;
     self->mUnkA8 = self;
     self->mUnkB0 = (G_7101339C0C + 0x10);
-    self->mUnkB8 = 0x0;
+    self->mUnkB8 = 0;
     self->mUnkC0 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkC8 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkD0 = 0xFFFFFFFF;
-    self->mUnkD8 = 0x0;
-    self->mUnkDC = 0x0;
-    self->mUnkE0 = 0x0;
-    self->mUnk1E8 = 0x0;
-    self->mUnk1F0 = 0x0;
+    self->mUnkD8 = 0;
+    self->mUnkDC = 0;
+    self->mUnkE0 = 0;
+    self->mUnk1E8 = 0;
+    self->mUnk1F0 = 0;
     self->mUnk1F8 = (u8*)self + 0xE8;
-    self->mUnk200 = 0x0;
-    self->mUnk204 = 0x0;
-    self->mUnk208 = 0x0;
-    self->mUnk250 = 0x0;
-    self->mUnk258 = 0x0;
+    self->mUnk200 = 0;
+    self->mUnk204 = 0;
+    self->mUnk208 = 0;
+    self->mUnk250 = 0;
+    self->mUnk258 = 0;
     self->mUnk260 = (u8*)self + 0x20C;
     u64 r1 = Fn_71005077A0();
-    At<u32>(loc1C, 0x0) = (u32)r1;
-    Fn_71005077B8((loc1C + 0x4), (loc1C + 0x0));
+    At<u32>(loc1C, 0) = (u32)r1;
+    InitProbeFilter(loc1C + 0x4, loc1C);
     u64 r3 = Fn_710050777C();
-    At<u32>(loc4, 0x0) = (u32)r3;
-    Fn_71005077D4((loc8 + 0x0), (loc4 + 0x0));
-    Fn_71005077F0((u8*)self + 0x268, (loc1C + 0x4), (loc8 + 0x0));
+    At<u32>(loc4, 0) = (u32)r3;
+    Fn_71005077D4(loc8, loc4);
+    Fn_71005077F0((u8*)self + 0x268, loc1C + 0x4, loc8);
     self->mUnk290 = 0x1FFFFFFFF;
-    u64 v0 = self->mUnk30;
-    f32 v1 = At<f32>((void*)v0, 0x1C);
-    self->mUnk298 = v1;
-    self->mUnk29C = 0x3F000000;
+    self->mUnk298 = At<f32>(self->mUnk30, 0x1C);
+    self->mUnk29C = FloatBits(0.5f);
 }

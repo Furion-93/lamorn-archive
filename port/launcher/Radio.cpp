@@ -12,6 +12,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <mutex>
 
@@ -40,6 +41,7 @@ GAME void __wrap_Fn_710074DB30(u8* sender, u8* world, u8* content);
 GAME void __real_Fn_7100241B50(u8* queue, u8* ctx, u8* message);  // every message
 GAME void __wrap_Fn_7100241B50(u8* queue, u8* ctx, u8* message);
 GAME void Fn_710034AC44(const u32* sound, float volume);  // times its other volumes; from any thread
+const char* mp4x_window_instead(const u8* sender, const char* text);  // Randomizer.cpp
 }
 
 namespace {
@@ -47,7 +49,7 @@ namespace {
 template <class T>
 T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<u8*>(p) + offset); }
 
-enum : size_t { kId = 0x18, kProps = 0x30, kSound = 0xD0, kPropsRadio = 0x5C };
+enum : size_t { kId = 0x18, kProps = 0x30, kSound = 0xD0, kPropsRadio = 0x5C, kContentText = 8, kContentSize = 0x78 };
 
 // the line that starts now
 struct Line {
@@ -89,6 +91,12 @@ bool Read() { return port::settings::Value(port::settings::Radio) != 0; }
 bool Logs() {
     static const bool logs = std::getenv("MP4X_RADIO") != nullptr;
     return logs;
+}
+
+double Seconds() {  // for the log
+    using Clock = std::chrono::steady_clock;
+    static const Clock::time_point start = Clock::now();
+    return std::chrono::duration<double>(Clock::now() - start).count();
 }
 
 std::mutex gLogLock;
@@ -150,7 +158,9 @@ void __wrap__Z10Init5E4B60P9Obj5E4B60Phmm(u8* voice, u8* world, u8* line, u64 ke
 
 void __wrap__Z10Init525498P9Obj525498mmmmmmmffffffff(u8* sound, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, float f0, float f1, float f2,
                                                      float f3, float f4, float f5, float f6, float f7) {
+    const u32 old = At<u32>(sound, kSound);
     __real__Z10Init525498P9Obj525498mmmmmmmffffffff(sound, a1, a2, a3, a4, a5, a6, a7, f0, f1, f2, f3, f4, f5, f6, f7);
+    if (Logs() && old != At<u32>(sound, kSound)) port::Log("sound %08x of %08x (before %08x) at %.3f s", At<u32>(sound, kSound), At<u32>(sound, kId), old, Seconds());
     for (Muted& m : gMuted) {
         if (m.voice != sound || m.id != At<u32>(sound, kId)) continue;
         const u32 now = At<u32>(sound, kSound);
@@ -162,16 +172,32 @@ void __wrap__Z10Init525498P9Obj525498mmmmmmmffffffff(u8* sound, u64 a1, u64 a2, 
     }
 }
 
+// Takes away what a channel shows (HudMessage::kDismiss); the game's function only makes messages that show something
+static thread_local bool tDismiss = false;
+extern "C" GAME void mp4x_dismiss(u8* world, u8* content) {
+    tDismiss = true;
+    __real_Fn_710074DB30(nullptr, world, content);
+    tDismiss = false;
+}
+
 void __wrap_Fn_710074DB30(u8* sender, u8* world, u8* content) {
     tDrop = tLine.starts && tLine.radio && !Read();
+    alignas(16) u8 changed[kContentSize];
+    if (const char* text = mp4x_window_instead(sender, At<const char*>(content, kContentText))) {  // the content belongs to the room: a copy
+        std::memcpy(changed, content, sizeof changed);
+        At<const char*>(changed, kContentText) = text;
+        At<u64>(changed, kContentText + 8) = At<u64>(changed, kContentText + 16) = 0;  // whose memory, and how long
+        content = changed;
+    }
     __real_Fn_710074DB30(sender, world, content);
     tDrop = false;
 }
 
 void __wrap_Fn_7100241B50(u8* queue, u8* ctx, u8* message) {
+    if (tDismiss) At<u32>(message, 0) = 1;
     if (Logs())
-        port::Log("message %u: channel %u, %.60s, %.2f s, by %08x", At<u32>(message, 0), At<u32>(message, 0x9C), At<const char*>(message, 0x40),
-                  At<float>(message, 0xA4), At<u32>(message, 0x90));
+        port::Log("message %u: channel %u, %.60s, %.2f s, by %08x at %.3f s", At<u32>(message, 0), At<u32>(message, 0x9C), At<const char*>(message, 0x40),
+                  At<float>(message, 0xA4), At<u32>(message, 0x90), Seconds());
     if (At<u32>(message, 0) == 0) Note(At<u32>(message, 0x9C), At<const char*>(message, 0x40));
     if (!tDrop) __real_Fn_7100241B50(queue, ctx, message);
 }

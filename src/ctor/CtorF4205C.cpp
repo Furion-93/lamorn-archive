@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_710034A094(void*, u64) __asm__("_ZN10DamageInfoC2ERKS_");
+void ConstructDamageInfo(void*, u64) __asm__("_ZN10DamageInfoC2ERKS_");
 u64 Fn_71005A1680(void*) __asm__("Fn_71005A1680");
-u64 Fn_memset(void*, int, u64) __asm__("memset");
+u64 RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjF4205C {
-    u8 mPad0[0x3C0];
+    u8 mPad00[0x3C0];
     u8 mUnk3C0;  // 0x3C0
     u8 mPad3C1[0xE7];
     u64 mUnk4A8;  // 0x4A8
@@ -40,43 +36,53 @@ struct ObjF4205C {
     u32 mUnk60C;  // 0x60C
 };
 
-u64 Fn_7100F4205C(f32 f0, ObjF4205C* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5) __asm__("Fn_7100F4205C");
+struct Arg2_F4205C {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+    u32 mUnk10;  // 0x10
+};
+
+struct Arg3_F4205C {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+};
+
+u64 Fn_7100F4205C(f32 f0, ObjF4205C* self, u64 a1, Arg2_F4205C* a2, Arg3_F4205C* a3, u64 a4,
+                  u64 a5) __asm__("Fn_7100F4205C");
 
 // 0x7100F4205C
-u64 Fn_7100F4205C(f32 f0, ObjF4205C* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5) {
+u64 Fn_7100F4205C(f32 f0, ObjF4205C* self, u64 a1, Arg2_F4205C* a2, Arg3_F4205C* a3, u64 a4, u64 a5) {
     u8* early1 = (u8*)self + 0x4F4;
-    Fn_710034A094(self, a1);
-    u64 v0 = At<u64>(a2, 0x0);
-    u64 v1 = At<u64>(a2, 0x8);
-    u32 v2 = At<u32>(a2, 0x10);
+    ConstructDamageInfo(self, a1);
+    u64 v0 = a2->mUnk00;
+    u64 v1 = a2->mUnk08;
+    u32 v2 = a2->mUnk10;
     self->mUnk4C0 = 0xFFFFFFFF00000000;
     self->mUnk4A8 = v0;
     self->mUnk4B8 = v2;
     self->mUnk4B0 = v1;
-    self->mUnk4C8 = 0x0;
-    self->mUnk4D0 = 0x0;
+    self->mUnk4C8 = 0;
+    self->mUnk4D0 = 0;
     self->mUnk4E0 = 0x100000000;
-    self->mUnk4D8 = 0x0;
-    u64 r1 = Fn_memset((u8*)self + 0x4E8, 0x0, 0xF8);
+    self->mUnk4D8 = 0;
+    u64 r1 = RawMemset((u8*)self + 0x4E8, 0, 0xF8);
     self->mUnk588 = early1;
-    self->mUnk5C0 = 0x0;
-    self->mUnk5C8 = 0x0;
+    self->mUnk5C0 = 0;
+    self->mUnk5C8 = 0;
     self->mUnk5D0 = (u8*)self + 0x59C;
-    self->mUnk5E0 = 0x0;
-    self->mUnk5E8 = 0x0;
-    u64 v3 = At<u64>(a3, 0x0);
-    self->mUnk5F0 = v3;
-    u64 v4 = At<u64>(a3, 0x8);
+    self->mUnk5E0 = 0;
+    self->mUnk5E8 = 0;
+    self->mUnk5F0 = a3->mUnk00;
+    u64 v4 = a3->mUnk08;
     self->mUnk5F8 = v4;
-    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u32 v5 = (u32)self->mUnk3C0;
+    ADD_REF_COUNT(v4);
+    u32 v5 = self->mUnk3C0;
     self->mUnk600 = f0;
     self->mUnk604 = (u32)a4;
     self->mUnk608 = (u32)a5;
-    self->mUnk60C = 0x0;
+    self->mUnk60C = 0;
     if (v5 == 0) {
         return r1;  // cold
-    } else {
-        return Fn_71005A1680((u8*)self + 0x1C8);
     }
+    return Fn_71005A1680((u8*)self + 0x1C8);
 }

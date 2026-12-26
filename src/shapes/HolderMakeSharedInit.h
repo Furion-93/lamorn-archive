@@ -16,6 +16,10 @@
 // shape: 0x71006511C0 args: 9
 // shape: 0x71009988D0 args: 10
 // shape: 0x7100999DE0 args: 11
+// shape: 0x71006B1EC0 args: 18
+// shape: 0x7101072AA0 args: 19
+// shape: 0x71006C1510 args: 20
+// shape: 0x71010617A0 args: 21
 // member: ArenaSharedRef (const ArenaBufferHolder* holder)
 // refs: Alloc CtrlVtbl ObjVtbl
 // param Alloc: void (ArenaBufferHolder*, void**)
@@ -96,6 +100,21 @@ template <> struct HolderObjInit<16> {  // {u64 0, u32 1}
 };
 template <> struct HolderObjInit<17> {  // {u32 1, u8 1}
     static void Run(u8* obj) { *(u32*)(obj + 0x08) = 1; obj[0x0C] = 1; }
+};
+template <> struct HolderObjInit<18> {  // {f32 32, u8 1}
+    static void Run(u8* obj) { *(f32*)(obj + 0x08) = 32.0f; obj[0x0C] = 1; }
+};
+template <> struct HolderObjInit<19> {  // {f32 10, u8 1}
+    static void Run(u8* obj) { *(f32*)(obj + 0x08) = 10.0f; obj[0x0C] = 1; }
+};
+template <> struct HolderObjInit<20> {  // {f32 2 x4}
+    static void Run(u8* obj) {
+        for (int off = 0x08; off < 0x18; off += 4)
+            *(f32*)(obj + off) = 2.0f;
+    }
+};
+template <> struct HolderObjInit<21> {  // {u32 0x54}
+    static void Run(u8* obj) { *(u32*)(obj + 0x08) = 0x54; }
 };
 
 template <void (*Alloc)(ArenaBufferHolder*, void**), u8* CtrlVtbl, u8* ObjVtbl, int Kind>

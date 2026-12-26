@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017BBC70[] __asm__("g_71017BBC70");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 Vtable_71017BBC70[] __asm__("g_71017BBC70");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj5524C0 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u32 mUnk10;  // 0x10
     u8 mPad14[0x44];
@@ -27,15 +23,15 @@ void Init5524C0(Obj5524C0* self);
 
 // 0x71005524C0
 void Init5524C0(Obj5524C0* self) {
-    self->mUnk00 = G_71017BBC70;
+    self->mVtable = Vtable_71017BBC70;
     self->mUnk08 = 0xFFFFFFFFDC34D3D0;
-    self->mUnk10 = 0x8;
-    Fn_memset((u8*)self + 0x14, 0xFF, 0x44);
-    self->mUnk58 = 0x8;
-    Fn_memset((u8*)self + 0x5C, 0xFF, 0x44);
-    self->mUnkA0 = 0x8;
-    Fn_memset((u8*)self + 0xA4, 0xFF, 0x44);
-    self->mUnkE8 = 0x8;
+    self->mUnk10 = 8;
+    RawMemset((u8*)self + 0x14, 0xFF, 0x44);
+    self->mUnk58 = 8;
+    RawMemset((u8*)self + 0x5C, 0xFF, 0x44);
+    self->mUnkA0 = 8;
+    RawMemset((u8*)self + 0xA4, 0xFF, 0x44);
+    self->mUnkE8 = 8;
     At<u64>(self, 0xEC) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0xF4) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0xFC) = 0xFFFFFFFFFFFFFFFF;
@@ -46,5 +42,5 @@ void Init5524C0(Obj5524C0* self) {
     At<u64>(self, 0x11C) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0x12C) = 0x100000000;
     At<u64>(self, 0x134) = 0x100000001;
-    self->mUnk13C = 0x1;
+    self->mUnk13C = 1;
 }

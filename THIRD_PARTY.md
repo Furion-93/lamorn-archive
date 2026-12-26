@@ -13,6 +13,8 @@ building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, gl
 | `port/src/shader/` | yuzu and envytools as references: how the hardware behaves in single cases and where fields lie, named at each place; own code, none of theirs copied | nothing included |
 | `port/src/nvn/TextureLayout.cpp`, `port/test/TextureTest.cpp` | block linear layout (block height and depth, layer alignment, GOB swizzle) and expected values from [tegra_swizzle](https://github.com/ScanMountGoat/tegra_swizzle), which ported these rules from Ryujinx | MIT: [tegra_swizzle](licenses/tegra_swizzle-MIT.txt), [Ryujinx](licenses/Ryujinx-MIT.txt) |
 | `port/test/TextureTest.cpp` | port of [Ryujinx](https://git.ryujinx.app)'s `SizeCalculator.cs` and `BlockLinearLayout.cs`, for comparison only | MIT: [text](licenses/Ryujinx-MIT.txt) |
+| `port/src/nvn/CleanPass.inc`, `PicturePass.inc` | EASU and RCAS after `ffx_fsr1.h` of [AMD FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR) | MIT: [text](licenses/AMD-FSR-MIT.txt) |
+| `port/src/nvn/CleanPass.inc` | edge smoothing after the paper "SMAA: Enhanced Subpixel Morphological Antialiasing" (Jimenez et al. 2012); own code, no part of theirs | nothing included |
 | `port/src/nvn/` | otherwise: values and layouts compared with deko3d, Ryujinx, yuzu and Mesa | see those projects |
 
 The files name the source at each place. `tools/package.py`, `appimage.py` and `flatpak.py` put every text of `licenses/` into the

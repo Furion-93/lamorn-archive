@@ -18,6 +18,8 @@ extern u8 G_71017E1848[] __asm__("g_71017E1848");
 extern u8 G_71017E1880[] __asm__("g_71017E1880");
 extern u8 G_71017E1FD0[] __asm__("g_71017E1FD0");
 extern u8 G_71017E2008[] __asm__("g_71017E2008");
+extern u8 G_71017E2788[] __asm__("g_71017E2788");
+extern u8 G_71017E27C0[] __asm__("g_71017E27C0");
 extern u8 G_71017E2820[] __asm__("g_71017E2820");
 extern u8 G_71017E2858[] __asm__("g_71017E2858");
 extern u8 G_71017E3070[] __asm__("g_71017E3070");
@@ -26,6 +28,10 @@ extern u8 G_71017E3970[] __asm__("g_71017E3970");
 extern u8 G_71017E39F8[] __asm__("g_71017E39F8");
 extern u8 G_71017E3F10[] __asm__("g_71017E3F10");
 extern u8 G_71017E3F88[] __asm__("g_71017E3F88");
+extern u8 G_71017E4198[] __asm__("g_71017E4198");
+extern u8 G_71017E4210[] __asm__("g_71017E4210");
+extern u8 G_71017E4270[] __asm__("g_71017E4270");
+extern u8 G_71017E42E8[] __asm__("g_71017E42E8");
 extern u8 G_71017E49A8[] __asm__("g_71017E49A8");
 extern u8 G_71017E4A38[] __asm__("g_71017E4A38");
 extern u8 G_71017E50B8[] __asm__("g_71017E50B8");
@@ -96,6 +102,8 @@ extern u8 G_7101818F38[] __asm__("g_7101818F38");
 extern u8 G_7101818FB8[] __asm__("g_7101818FB8");
 extern u8 G_7101819D70[] __asm__("g_7101819D70");
 extern u8 G_7101819DF0[] __asm__("g_7101819DF0");
+extern u8 G_710181A8D8[] __asm__("g_710181A8D8");
+extern u8 G_710181A940[] __asm__("g_710181A940");
 extern u8 G_710181B8F0[] __asm__("g_710181B8F0");
 extern u8 G_710181B928[] __asm__("g_710181B928");
 extern u8 G_710181CBF8[] __asm__("g_710181CBF8");
@@ -106,7 +114,9 @@ void T_Alloc_7100651260(ArenaBufferHolder*, void**) __asm__("Fn_7100651260");
 void T_Alloc_7100653C40(ArenaBufferHolder*, void**) __asm__("Fn_7100653C40");
 void T_Alloc_7100659C60(ArenaBufferHolder*, void**) __asm__("Fn_7100659C60");
 void T_Alloc_710067F2D0(ArenaBufferHolder*, void**) __asm__("Fn_710067F2D0");
+void T_Alloc_71006B1F64(ArenaBufferHolder*, void**) __asm__("Fn_71006B1F64");
 void T_Alloc_71006BB754(ArenaBufferHolder*, void**) __asm__("Fn_71006BB754");
+void T_Alloc_71006C15B0(ArenaBufferHolder*, void**) __asm__("Fn_71006C15B0");
 void T_Alloc_71006FC9B0(ArenaBufferHolder*, void**) __asm__("Fn_71006FC9B0");
 void T_Alloc_710074ABB4(ArenaBufferHolder*, void**) __asm__("Fn_710074ABB4");
 void T_Alloc_71007AEBA0(ArenaBufferHolder*, void**) __asm__("Fn_71007AEBA0");
@@ -137,7 +147,9 @@ void T_Alloc_7100A86480(ArenaBufferHolder*, void**) __asm__("Fn_7100A86480");
 void T_Alloc_710103F2F0(ArenaBufferHolder*, void**) __asm__("Fn_710103F2F0");
 void T_Alloc_71010448C0(ArenaBufferHolder*, void**) __asm__("Fn_71010448C0");
 void T_Alloc_710105C970(ArenaBufferHolder*, void**) __asm__("Fn_710105C970");
+void T_Alloc_7101061840(ArenaBufferHolder*, void**) __asm__("Fn_7101061840");
 void T_Alloc_7101062114(ArenaBufferHolder*, void**) __asm__("Fn_7101062114");
+void T_Alloc_7101072B44(ArenaBufferHolder*, void**) __asm__("Fn_7101072B44");
 void T_Alloc_710108E100(ArenaBufferHolder*, void**) __asm__("Fn_710108E100");
 void T_Alloc_7101099BB4(ArenaBufferHolder*, void**) __asm__("Fn_7101099BB4");
 void T_Alloc_71010BB390(ArenaBufferHolder*, void**) __asm__("Fn_71010BB390");
@@ -169,9 +181,17 @@ ArenaSharedRef F_710067F230(const ArenaBufferHolder* holder) __asm__("Fn_710067F
 // 0x710067F230
 [[gnu::noinline]] ArenaSharedRef F_710067F230(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_710067F2D0, G_71017E5120, G_71017E50B8, 7>(holder); }
 
+ArenaSharedRef F_71006B1EC0(const ArenaBufferHolder* holder) __asm__("HolderMakeSharedInit_71006B1EC0");
+// 0x71006B1EC0
+[[gnu::noinline]] ArenaSharedRef F_71006B1EC0(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_71006B1F64, G_71017E42E8, G_71017E4270, 18>(holder); }
+
 ArenaSharedRef F_71006BB6B0(const ArenaBufferHolder* holder) __asm__("Fn_71006BB6B0");
 // 0x71006BB6B0
 [[gnu::noinline]] ArenaSharedRef F_71006BB6B0(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_71006BB754, G_7101801F50, G_7101801ED8, 13>(holder); }
+
+ArenaSharedRef F_71006C1510(const ArenaBufferHolder* holder) __asm__("HolderMakeSharedInit_71006C1510");
+// 0x71006C1510
+[[gnu::noinline]] ArenaSharedRef F_71006C1510(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_71006C15B0, G_710181A940, G_710181A8D8, 20>(holder); }
 
 ArenaSharedRef F_71006FC910(const ArenaBufferHolder* holder) __asm__("Fn_71006FC910");
 // 0x71006FC910
@@ -293,9 +313,17 @@ ArenaSharedRef F_710105C8D0(const ArenaBufferHolder* holder) __asm__("Fn_710105C
 // 0x710105C8D0
 [[gnu::noinline]] ArenaSharedRef F_710105C8D0(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_710105C970, G_71017E2008, G_71017E1FD0, 5>(holder); }
 
+ArenaSharedRef F_71010617A0(const ArenaBufferHolder* holder) __asm__("HolderMakeSharedInit_71010617A0");
+// 0x71010617A0
+[[gnu::noinline]] ArenaSharedRef F_71010617A0(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_7101061840, G_71017E27C0, G_71017E2788, 21>(holder); }
+
 ArenaSharedRef F_7101062070(const ArenaBufferHolder* holder) __asm__("Fn_7101062070");
 // 0x7101062070
 [[gnu::noinline]] ArenaSharedRef F_7101062070(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_7101062114, G_71017E2858, G_71017E2820, 4>(holder); }
+
+ArenaSharedRef F_7101072AA0(const ArenaBufferHolder* holder) __asm__("HolderMakeSharedInit_7101072AA0");
+// 0x7101072AA0
+[[gnu::noinline]] ArenaSharedRef F_7101072AA0(const ArenaBufferHolder* holder) { return HolderMakeSharedInit<T_Alloc_7101072B44, G_71017E4210, G_71017E4198, 19>(holder); }
 
 ArenaSharedRef F_710108E060(const ArenaBufferHolder* holder) __asm__("Fn_710108E060");
 // 0x710108E060

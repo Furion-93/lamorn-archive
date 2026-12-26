@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_7101817010[] __asm__("g_7101817010");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
+extern u8 Vtable_7101817010[] __asm__("g_7101817010");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
 void Fn_7100961C14(void*) __asm__("Fn_7100961C14");
 void Fn_7100961C20(void*) __asm__("Fn_7100961C20");
 
 struct Obj961B78 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -41,20 +37,20 @@ void Fn_7100961B78(Obj961B78* self) __asm__("Fn_7100961B78");
 
 // 0x7100961B78
 void Fn_7100961B78(Obj961B78* self) {
-    self->mUnk00 = G_7101817010;
-    u64 r0 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x8) = At<Copy4<20>>((void*)r0, 0x0);
-    u64 r1 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x1C) = At<Copy4<20>>((void*)r1, 0x0);
-    u64 r2 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x30) = At<Copy4<20>>((void*)r2, 0x0);
+    self->mVtable = Vtable_7101817010;
+    u64 r0 = GetNoRef();
+    At<Copy4<20>>(self, 0x8) = At<Copy4<20>>(r0, 0);
+    u64 r1 = GetNoRef();
+    At<Copy4<20>>(self, 0x1C) = At<Copy4<20>>(r1, 0);
+    u64 r2 = GetNoRef();
+    At<Copy4<20>>(self, 0x30) = At<Copy4<20>>(r2, 0);
     Fn_7100961C14((u8*)self + 0x44);
     Fn_7100961C20((u8*)self + 0x54);
-    u64 r5 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x68) = At<Copy4<20>>((void*)r5, 0x0);
-    self->mUnk98 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk7C = 0x3F800000;
+    u64 r5 = GetNoRef();
+    At<Copy4<20>>(self, 0x68) = At<Copy4<20>>(r5, 0);
+    self->mUnk98 = 0;
+    self->mUnk88 = 0;
+    self->mUnk90 = 0;
+    self->mUnk80 = 0;
+    self->mUnk7C = FloatBits(1.0f);
 }

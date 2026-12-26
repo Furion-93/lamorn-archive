@@ -29,3 +29,29 @@ struct VecD68AE0 {
     }
     mCount = 0;
 }
+
+struct Entry1000464 {
+    u64 mUnk00;
+    TRef<RefCounted> mRef;  // 0x08
+    u8 mUnk10[0x80];
+};
+
+struct Vec1000464 {
+    s32 mCount;            // 0x00
+    s32 mCapacity;         // 0x04
+    Entry1000464* mData;    // 0x08
+
+    void Clear() __asm__("Fn_7101000464");  // 0x7101000464
+};
+
+// 0x7101000464
+[[gnu::cold]] void Vec1000464::Clear() {
+    if (mCount) {
+        Entry1000464* e = mData;
+        Entry1000464* end = e + mCount;
+#pragma nounroll
+        for (; e != end; ++e)  // hot
+            e->mRef.~TRef();  // inline warm 100 ~TRef
+    }
+    mCount = 0;
+}

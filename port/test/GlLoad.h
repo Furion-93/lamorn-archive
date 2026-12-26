@@ -61,6 +61,7 @@
     X(glTexStorage2D) \
     X(glTexStorage2DMultisample) \
     X(glUniform1ui) \
+    X(glUniform2f) \
     X(glUseProgram) \
     X(glVertexAttribPointer) \
     X(glViewport)
@@ -125,6 +126,7 @@ static bool LoadGl() {
 #define glTexStorage2D p_glTexStorage2D
 #define glTexStorage2DMultisample p_glTexStorage2DMultisample
 #define glUniform1ui p_glUniform1ui
+#define glUniform2f p_glUniform2f
 #define glUseProgram p_glUseProgram
 #define glVertexAttribPointer p_glVertexAttribPointer
 #define glViewport p_glViewport

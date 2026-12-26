@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
+extern u8 kNoParam[] __asm__("g_71013CE3C0");
 
 struct Obj12751F4 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
     u8 mPad38[0xA68];
     u64 mUnkAA0;  // 0xAA0
@@ -28,92 +24,71 @@ f32 Fn_71012751F4(Obj12751F4* self, u8* a1, f32 f0) {
     if ((u32)v0 == 0) {
         m33 = f0;
     } else {
-        u64 v1 = self->mUnk30;
         u64 v2 = self->mUnkAB0;
-        f32 v3 = At<f32>((void*)v1, 0x424);
-        u64 t0 = (u64)(v2 + (v0 << 2));
+        f32 v3 = At<f32>((u8*)self->mUnk30, 0x424);
+        u64 t0 = v2 + (v0 << 2);
         u64 l0 = v2;
         for (;;) {
-            u64 v4 = (u64)(s32)At<u32>((void*)l0, 0x0);
+            u64 v4 = (u64)(s32)At<u32>(l0, 0);
             u64 v5 = self->mUnkAA0;
-            u64 t1 = (u64)(v5 + (u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x8Cu);
-            u32 v6 = At<u32>((void*)t1, 0x7C);
-            EntityBase* ent0 = FindLiveEntity((EntityWorld*)a1, v6);
+            u8* t1 = (u8*)((u64)(v5 + (u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x8Cu));
+            EntityBase* ent0 = FindLiveEntity((EntityWorld*)a1, At<u32>(t1, 0x7C));
             if (ent0) {
-                u64 v7 = (u64)ent0;
-                u64 v10 = At<u64>((void*)v7, 0x20);
-                if (!(v10 == 0)) {
-                    u64 v11 = At<u64>((void*)v10, 0xF0);  // warm 300
-                    u64 v12 = (u64)(s32)At<u32>((void*)v10, 0xE8);  // warm 300
+                u8* v10 = At<u8*>((u8*)((u64)ent0), 0x20);
+                if (v10 != 0) {
+                    u64 v11 = At<u64>(v10, 0xF0);  // warm 300
+                    u64 v12 = (u64)(s32)At<u32>(v10, 0xE8);  // warm 300
                     u64 m8;  // warm 300
                     if ((u32)v12 == 0) {  // warm 300
-                        u64 t6 = (u64)(v11 + (v12 << 2));  // warm 300
                         u64 m0;  // warm 300
-                        if (v11 == t6) {  // warm 300
-                            m0 = (u64)(u64)G_71013CE3C0;
+                        if (v11 == (v11 + (v12 << 2))) {  // warm 300
+                            m0 = (u64)kNoParam;
                         } else {  // warm 300
-                            u64 v13 = At<u64>((void*)v10, 0xB0);
-                            u64 t7 = (u64)(v11 - v11);
-                            u64 t8 = (u64)(v13 + t7);
-                            m0 = t8;
+                            m0 = At<u64>(v10, 0xB0) + (v11 - v11);
                         }
                         m8 = m0;  // warm 300
                     } else {  // warm 300
-                        u64 t9 = (u64)(v12 << 2);
                         u64 m3;
                         u64 l1 = v11;
-                        u64 l2 = t9;
+                        u64 l2 = v12 << 2;
                         for (;;) {
-                            u32 v14 = At<u32>((void*)l1, 0x0);
-                            if (v14 == 0x77E8FA5Cu) {
+                            if (At<u32>(l1, 0) == 0x77E8FA5Cu) {
                                 u64 t10 = (u64)&((f32*)(v11))[v12];
                                 if (l1 == t10) {
-                                    m3 = (u64)(u64)G_71013CE3C0;
+                                    m3 = (u64)kNoParam;
                                     break;
                                 } else {
-                                    u64 v15 = At<u64>((void*)v10, 0xB0);
-                                    u64 t11 = (u64)(l1 - v11);
-                                    u64 t12 = (u64)(v15 + t11);
-                                    m3 = t12;
+                                    m3 = At<u64>(v10, 0xB0) + (l1 - v11);
                                     break;
                                 }
                             } else {
-                                u64 t13 = (u64)(l2 - 0x4ull);
-                                if (l2 != 0x4ull) {
-                                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x4;
-                                    u64 nl2 = t13;
-                                    l1 = nl1;
-                                    l2 = nl2;
-                                    continue;
-                                } else {
-                                    m3 = (u64)(u64)G_71013CE3C0;
+                                u64 t13 = l2 - 4;
+                                if (l2 == 4) {
+                                    m3 = (u64)kNoParam;
                                     break;
                                 }
+                                l1 = (u64)l1 + 0x4;
+                                l2 = t13;
                             }
                         }
                         m8 = m3;
                     }
-                    u32 v16 = At<u32>((void*)m8, 0x0);  // warm 300
-                    if (!((u32)(v16 + 0x1u) == 0)) {  // warm 300
-                        u64 t14 = (u64)((u64)v16 & 0x1FFFFull);
-                        u64 t15 = (u64)(t14 << 4);
-                        u64 t16 = (u64)((u8*)a1 + 0x570160) + t15;
-                        u64 v17 = At<u64>((void*)t16, 0x0);
-                        if (!(v17 == 0)) {
-                            u32 v18 = At<u32>((void*)v17, 0x18);
-                            if (!(v18 != v16)) {
-                                u32 v19 = (u32)At<u8>((void*)v17, 0x1C);
-                                u32 t17 = (u32)(v19 & 0x6u);
-                                if (!(t17 != 0x2u)) {
-                                    At<f32>((void*)v17, 0x94C) = v3;
+                    u32 v16 = At<u32>(m8, 0);  // warm 300
+                    if (!((u32)(v16 + 1) == 0)) {  // warm 300
+                        u8* t16 = (u8*)((u64)((u8*)a1 + 0x570160) + (((u64)v16 & 0x1FFFFull) << 4));
+                        u8* v17 = At<u8*>(t16, 0);
+                        if (v17 != 0) {
+                            if (At<u32>(v17, 0x18) == v16) {
+                                if ((At<u8>(v17, 0x1C) & 6) == 2) {
+                                    At<f32>(v17, 0x94C) = v3;
                                 }
                             }
                         }
                     }
                 }
             }
-            if ((u64)(u64)((u8*)l0 + 0x4) != t0) {
-                l0 = (u64)(u64)(u8*)l0 + 0x4;
+            if ((u64)((u8*)l0 + 0x4) != t0) {
+                l0 = (u64)l0 + 0x4;
                 continue;
             } else {
                 break;

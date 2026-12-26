@@ -1,16 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj1DA530 {
-    u8 mPad0[0xC];
+    u8 mPad00[0xC];
     u8 mUnk0C;  // 0x0C
-    u8 mPadD[0xCCB];
+    u8 mPad0D[0xCCB];
     f32 mUnkCD8;  // 0xCD8
     f32 mUnkCDC;  // 0xCDC
 };
@@ -42,21 +37,21 @@ Ret1DA530 Init1DA530(Obj1DA530* self) {
     f32 v0 = self->mUnkCD8;
     f32 v1 = self->mUnkCDC;
     u64 v2 = (u64)(s8)self->mUnk0C;
-    u64 t0 = (u64)((u64)(u64)self + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x2CCu);
+    u8* t0 = (u8*)((u64)((u64)self + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x2CCu));
     f32 t1 = v1 - v0;
-    f32 v3 = At<f32>((void*)t0, 0x1B0);
-    f32 v4 = At<f32>((void*)t0, 0x1C4);
-    f32 v5 = At<f32>((void*)t0, 0x1D4);
-    f32 v6 = At<f32>((void*)t0, 0x1C0);
-    f32 v7 = At<f32>((void*)t0, 0x1D0);
+    f32 v3 = At<f32>(t0, 0x1B0);
+    f32 v4 = At<f32>(t0, 0x1C4);
+    f32 v5 = At<f32>(t0, 0x1D4);
+    f32 v6 = At<f32>(t0, 0x1C0);
+    f32 v7 = At<f32>(t0, 0x1D0);
     f32 t2 = 1.0f / t1;
-    f32 v8 = At<f32>((void*)t0, 0x1B4);
-    f32 v9 = At<f32>((void*)t0, 0x1E4);
-    f32 v10 = At<f32>((void*)t0, 0x1BC);
-    f32 v11 = At<f32>((void*)t0, 0x1C8);
-    f32 v12 = At<f32>((void*)t0, 0x1E0);
-    f32 v13 = At<f32>((void*)t0, 0x1D8);
-    f32 v14 = At<f32>((void*)t0, 0x1E8);
+    f32 v8 = At<f32>(t0, 0x1B4);
+    f32 v9 = At<f32>(t0, 0x1E4);
+    f32 v10 = At<f32>(t0, 0x1BC);
+    f32 v11 = At<f32>(t0, 0x1C8);
+    f32 v12 = At<f32>(t0, 0x1E0);
+    f32 v13 = At<f32>(t0, 0x1D8);
+    f32 v14 = At<f32>(t0, 0x1E8);
     f32 t3 = v4 * 0.0f;
     f32 t4 = v5 * 0.0f;
     f32 t5 = __builtin_elementwise_fma(v6, 0.0f, t3);
@@ -72,12 +67,12 @@ Ret1DA530 Init1DA530(Obj1DA530* self) {
     f32 t15 = __builtin_elementwise_fma(v13, 0.0f, t8);
     f32 t16 = __builtin_elementwise_fma(v14, 0.0f, t10);
     f32 t17 = v6 + t3;
-    f32 v15 = At<f32>((void*)t0, 0x1CC);
+    f32 v15 = At<f32>(t0, 0x1CC);
     f32 t18 = v7 + t4;
     f32 t19 = __builtin_elementwise_fma(v12, 0.0f, t9);
     f32 t20 = v12 + t9;
     f32 t21 = v3 + t11;
-    f32 v16 = At<f32>((void*)t0, 0x1B8);
+    f32 v16 = At<f32>(t0, 0x1B8);
     f32 t22 = __builtin_elementwise_fma(v11, 0.0f, t17);
     f32 t23 = __builtin_elementwise_fma(v13, 0.0f, t18);
     f32 t24 = __builtin_elementwise_fma(v15, 0.0f, t14);
@@ -90,11 +85,11 @@ Ret1DA530 Init1DA530(Obj1DA530* self) {
     f32 t31 = t5 - v11;
     f32 t32 = __builtin_elementwise_fma(v13, 2.0f, t6);
     f32 t33 = t6 - v13;
-    f32 v17 = At<f32>((void*)t0, 0x1DC);
+    f32 v17 = At<f32>(t0, 0x1DC);
     f32 t34 = __builtin_elementwise_fma(v14, 2.0f, t19);
     f32 t35 = __builtin_elementwise_fma(v15, 0.0f, t22);
     f32 t36 = t19 - v14;
-    f32 v18 = At<f32>((void*)t0, 0x1EC);
+    f32 v18 = At<f32>(t0, 0x1EC);
     f32 t37 = -(v0 * t2);
     f32 t38 = __builtin_elementwise_fma(v10, 0.0f, t26);
     f32 t39 = __builtin_elementwise_fma(v10, 0.0f, t27);
@@ -164,8 +159,7 @@ Ret1DA530 Init1DA530(Obj1DA530* self) {
     f32 t91 = __builtin_elementwise_fma(t51, 0.0f, t90);
     f32 t92 = __builtin_elementwise_fma(t51, 0.0f, t89);
     f32 t93 = __builtin_elementwise_fma(t52, 0.0f, t91);
-    f32 t94 = __builtin_elementwise_fma(t52, 0.0f, t92);
-    ret.mUnk30 = t94;
+    ret.mUnk30 = __builtin_elementwise_fma(t52, 0.0f, t92);
     ret.mUnk34 = t93;
     f32 t95 = __builtin_elementwise_fma(t50, 0.0f, t86);
     f32 t96 = __builtin_elementwise_fma(t51, t2, t95);

@@ -19,7 +19,7 @@ extern "C" float mp4x_left_s(int n) noexcept;
 
 // The length of the current step in seconds and in 1/60 s, for port/tools/frame_step.py (port/launcher/FrameStep.cpp)
 extern "C" float mp4x_frame_step, mp4x_frame_scale;
-extern "C" void mp4x_take_frame_step();
+extern "C" float mp4x_take_frame_step();
 
 // clang's raw NEON builtins (type code 9 = float32x2_t) as used by a few hand-written functions;
 // functions rather than macros, since a compound literal argument has commas of its own

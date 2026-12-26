@@ -92,7 +92,7 @@ void BlockPool::Delete() {
 }
 
 struct DataSize {
-    HeapPtr mData;
+    void* mData;
     u64 mSize;
 };
 
@@ -104,4 +104,15 @@ struct FiveBuffers {
 };
 
 // 0x710021A1E4
-FiveBuffers::~FiveBuffers() {}
+FiveBuffers::~FiveBuffers() {
+    if (mBuffers[4].mData)
+        HeapFree(mBuffers[4].mData);  // warm 300
+    if (mBuffers[3].mData)
+        HeapFree(mBuffers[3].mData);  // warm 300
+    if (mBuffers[2].mData)
+        HeapFree(mBuffers[2].mData);  // warm 300
+    if (mBuffers[1].mData)
+        HeapFree(mBuffers[1].mData);  // warm 300
+    if (mBuffers[0].mData)
+        HeapFree(mBuffers[0].mData);  // warm 300
+}

@@ -98,7 +98,7 @@ bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `2`, `4`: so viel mehr Pixe
 `MP4_FPS` (`60` Standard; `90`, `120` wie auf der Switch 2, `144`; `0` ohne Grenze), `MP4_LOAD_FPS` (Grenze in Ladebildschirmen: `240` Standard, `120`, `0` wie `MP4_FPS`), `MP4_NOAUDIO`, `MP4_VOLUME` (0…1), `MP4_NOVIDEO`, `MP4_KEYS` (Datei mit der Tastenbelegung), `MP4_ASTC` (`gpu` erzwingt den Decoder auf der Grafikkarte, Standard ohne eigene ASTC-Unterstützung; `decode` den CPU-Decoder, `native`
 den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
 Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HANDHELD` (Handheld-Modus),
-`MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0` und `MP4_RANDOMIZER_FREE=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)),
+`MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)),
 `MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
@@ -156,14 +156,15 @@ wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spi
 Eingeschaltet wird er in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh) des Spiels,
 Seite „Spielmodus“. Er vertauscht die 28 Einzel-Gegenstände (Anzüge, Strahlen, Fähigkeiten) untereinander. Liegt eine `randomizer_places.txt` neben dem Save-Ordner, kommen die Erweiterungen dazu (Raketen, Munition, Power Bombs,
 Boost- und Energietanks) und die 92 großen grünen Kristalle im Sol Valley: Dort kann dann auch eine Fähigkeit liegen, mit Logik nur eine, die man zum Weiterkommen nicht braucht (außer mit [freier Reihenfolge](#freie-reihenfolge)).
-Die 907 kleinen Kristallstücke (je 6) und die Splitter bleiben, wie sie sind. `launcher/Randomizer.cpp`.
+Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und 3 bleiben, wie sie sind. `launcher/Randomizer.cpp`.
 
-- **Im Menü:** an/aus, Seed, „Neuer Seed“ (würfelt einen), Logik und freie Reihenfolge. Alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite).
+- **Im Menü:** an/aus, Seed, „Neuer Seed“ (würfelt einen), Logik, freie Reihenfolge, „Nach der Story“, Schlüssel für den Turm, kleine Kristalle, Kristallfarben und Hinweise. Fast alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite);
+  die Hinweise wirken sofort, die Schlüsselzahl beim nächsten neuen Spiel.
   Beim ersten Einschalten kommt von selbst ein Seed. Einen bestimmten gibt man in der Zeile „Seed“ ein: bestätigen, Ziffern tippen oder mit dem
   Steuerkreuz einstellen (links/rechts wählt die Stelle, hoch/runter die Ziffer), noch mal bestätigen; B oder Esc bricht ab. Möglich ist 1 bis 9999999,
   wie in mp4-recomp. Zurücksetzen schaltet den Randomizer aus, der Seed bleibt stehen.
-- `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0` und `MP4_RANDOMIZER_FREE=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
-  steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`) und geht vor.
+- `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
+  steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`, `RandoStory`, `RandoKeys`, `RandoSmall`, `RandoColours`, `RandoHints`) und geht vor.
 - `randomizer_places.txt` erzeugt `tools/mp4ui/rando_places.py` aus mp4-recomp aus dem eigenen Dump
   (`rando_places.py <Patch-Pak> <Ziel>`). Sie gehört nicht ins Git. Mit und ohne Datei ergibt derselbe Seed verschiedene Runden:
   innerhalb eines Durchgangs nichts daran ändern (der Prüfcode zeigt es).
@@ -186,6 +187,26 @@ Die 907 kleinen Kristallstücke (je 6) und die Splitter bleiben, wie sie sind. `
   des Ports („Du bekommst: Boost Ball“, wenn Meldungen eingeschaltet sind) und immer das Log. Liegt dort das Original, kommt keine.
 - Ein großer Kristall gibt einen Gegenstand oder eine Erweiterung einmal, mit Meldung, statt seiner Kristalle. Wächst er nach, gibt er seine
   eigenen Kristalle. Lädt man einen Stand von davor (Speicherplatz oder Kontrollpunkt), hat er seinen Inhalt wieder.
+- „Schlüssel für den Turm“ (nur mit „Nach der Story“, ab Werk 5): So viele der fünf Schlüssel öffnen den Chrono-Turm, 1 ergibt eine kurze Runde. Die Zahl gehört
+  zum Spielstand und gilt ab dem Beginn eines neuen Spiels; ältere Stände bleiben bei fünf. Eine Meldung zählt mit („Schlüssel für den Chrono-Turm: 1/2“) und sagt,
+  wann der Weg offen ist. An der Verteilung und am Prüfcode ändert die Zahl nichts.
+- „Hinweise“ (ab Werk „Gebiet“): Nach dem Speichern an einer Station nennt eine Meldung den nächsten wichtigen Fund. „Gebiet“ nennt nur das Gebiet, „Genau“ auch den
+  Gegenstand und was im Original an diesem Platz liegt. Mit freier Reihenfolge und „Nach der Story“ ist es das Nächste, was man mit seiner jetzigen Ausrüstung erreicht,
+  sonst geht es nach der Reihenfolge des Originals. Automatische Spielstände lösen keinen Hinweis aus.
+- Seite „Funde“ in den PC-Einstellungen des Pausemenüs (nur, wenn das Spiel mit Randomizer gestartet wurde): Schlüssel, nächster wichtiger Fund, Einzel-Gegenstände und
+  je Gebiet, wie viel gefunden ist. Die Beschreibung nennt, was fehlt; bei den Gegenständen blättert „Wählen“ weiter. Orte, an denen nur Kristalle liegen, zählen nicht mit. In Spielständen von vor dieser Seite fehlen
+  die Erweiterungen, die man vorher aufgesammelt hat; Einzel-Gegenstände stimmen auch dort.
+- Die Seite „Mission“ im Pausemenü (grüne Energie, Teleporter-Schlüssel, Mech-Teile) ist vom ersten Moment an da; das Spiel selbst zeigt sie erst im Lauf der Story.
+- Der Altar des Vermächtnisses in Fury Green nimmt grüne Kristalle in jeder Runde an, denn dort liegen mehrere Orte: Kommt man mit Kristallen, ist er gleich bereit („Interagieren“). Kommt man
+  ohne, beginnt seine erste Szene von selbst, sobald man vor ihm steht. Das Spiel verlangt dafür einen Scan der Statue daneben und bleibt sonst stumm.
+- „Kleine Kristalle“ (ab Werk aus): Auch die 907 Kristalle zu 6 im Sol Valley sind Orte. Es gibt nicht mehr zu finden, nur mehr Verstecke: Die
+  meisten Erweiterungen liegen dann in ihnen. Derselbe Seed ergibt eine andere Runde und einen anderen Prüfcode. Nötiges liegt auch hier nie mit Logik.
+  Auf der globalen Karte des Sol-Tals steht dann an jedem Kristall mit einem Einzel-Gegenstand das gelbe Gegenstands-Symbol, bis man ihn hat. Ein Feld der Karte fasst
+  eine Markierung: Eigene bleiben stehen, und liegen zwei Kristalle im selben Feld, erscheint der zweite nach dem ersten. In Schreinen liegt der Punkt über dem Raum darunter.
+- „Kristallfarben“ (ab Werk aus): Die Kristalle zeigen, was in ihnen steckt: Violett ein Einzel-Gegenstand, Gelb eine Erweiterung,
+  Grün Kristalle. An der Verteilung ändert das nichts. Der Port macht dafür im Speicher Kopien der Kristallmodelle mit umgefärbten Texturen
+  (`src/pcmenu/Crystals.cpp`) und legt sie ins Patch-Paket; das Log sagt `looks: … crystals in another colour`. Die Kristalle zu 6
+  zeigen es nur mit „Kleine Kristalle“, die zu 1 und 3 sind immer grün. Ein Kristall behält seine Farbe, auch wenn er nach dem Fund nachwächst. Ohne `randomizer_places.txt` ändert sich nichts.
 - Wer schon mit einer `randomizer_places.txt` spielt: Seit die Kristalle dabei sind, ergibt derselbe Seed eine andere Verteilung und einen
   anderen Prüfcode (beim Laden kommt die Warnung). Einen laufenden Durchgang besser mit der alten Version zu Ende spielen.
 - `save.bin` merkt sich für jeden Speicherplatz Seed, Logik, freie Reihenfolge und Prüfcode. Lädt man einen Platz mit einer anderen Runde, mit ausgeschaltetem
@@ -208,6 +229,27 @@ Original eine Erweiterung liegt, und auch später als im Original. Jede Runde wi
 - In den großen Kristallen liegt nie etwas Nötiges. Folgt im Original auf einen Gegenstand gleich eine Szene, die ihn braucht, ist sein Ort erst
   offen, wenn man ihn hat; der Psy-Handschuh bleibt deshalb meist an seinem Platz.
 - Derselbe Seed ergibt mit und ohne freie Reihenfolge verschiedene Runden. Für einen laufenden Durchgang nicht umschalten.
+
+### Nach der Story
+
+Ab Werk aus. Ein **neuer** Spielstand beginnt dann in einer Speicherstation im Sol-Tal, in der Welt, wie sie nach der Story ist: Alle Gebiete außer dem Chrono-Turm sind
+offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstände ändert die Einstellung nicht; ein so begonnener bleibt es auch ohne sie.
+
+- Samus hat die Grundausrüstung, zehn Raketen und die Vi-O-La mit Boost und Waffe. Alles andere liegt in der Welt, auch die grünen Kristalle im Sol-Tal.
+- Den Psy-Kristall (Psy-Visor und Psy-Beam) aus dem Chrono-Turm hat sie nicht: Er wird mitgemischt.
+- Mit Logik rechnet die Verteilung vom Sol-Tal aus und ohne feste Reihenfolge der Gebiete („Freie Reihenfolge“ gilt hier immer, die Zeile ist grau): Alles Nötige ist
+  der Reihe nach erreichbar. Dazu gehört auch, was in die Schreine hineinführt: der Psy-Kristall (Visor) und der passende Schuss – Fire für die Leiter der Gedanken, Ice für
+  Steinringe und Quelle, Thunder für die drei übrigen. Eine begonnene Runde mit altem Seed behält ihre Verteilung, solange ein Spielstand davon da ist. Ohne Logik kann eine Runde unlösbar sein.
+- Gegenstände, die im Original eine Szene der Story übergibt, bekommt man an derselben Stelle ohne die Szene. Ein Leuchten zeigt die Stelle, und beim Betreten des Raums sagt eine
+  Meldung, dass dort noch etwas liegt.
+- Jeder Raum lädt in der Fassung vom Ende der Story, mit deren Gegnern und ohne die Sperren von davor. Nur die Räume der Bosse und das Basislager richten sich danach, was wirklich geschehen ist.
+- In der Wüste kommen die Begegnungen gemischt und nach etwa 10 bis 55 Sekunden statt nach einer Minute. Wer Gegnern davonfährt, wird sie los, und bald kommen neue.
+- Die fünf Bosse sind da und geben ihre Schlüssel. Mit allen fünf steht im Basislager das Team bereit: Sergeant Duke fragt dort, ob es in den Chrono-Turm gehen soll.
+- Beide Kämpfe gegen Sylux in der Volt Forge stehen noch bevor: der im Archiv und der am Energiekern. Der zweite beginnt, sobald man dort den Chip nimmt; den Fund dieser Stelle gibt es nach dem Sieg. Bis zum Sieg im Archiv sind
+  dessen spätere Gegner nicht da. Ältere Spielstände bekommen die Kämpfe nachträglich, den am Energiekern nur, solange der Gegenstand dort noch liegt.
+- Die Frucht der Erinnerung gilt überall als erhalten, nur am Altar nicht: Seine große Szene mit ihren beiden Orten kommt, wenn genug Kristalle abgegeben sind.
+- Was der Psy-Kristall, ein großer Kristall oder eine dieser Stellen gibt, zeigt das Spiel in seinem eigenen Fenster mit Melodie, wie bei jedem anderen Fund.
+- `launcher/StoryStart.cpp`, der Zustand der Welt steht in `launcher/StoryStart.inc` (nur Kennungen und Zahlen).
 
 ## Was die einzelnen Teile tun
 
@@ -304,6 +346,10 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Szenen überspringen** (Seite System, ab Werk an): Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal: zweimal A, wie im
   Original frühestens nach zwei Sekunden und nicht, solange das Spiel noch lädt. Aus gilt die Regel des Spiels: nur gesehene Szenen, 173 von 531
   nie. `launcher/SkipScenes.cpp`; der Spielstand bleibt, wie er ist. `MP4X_SCENES=1` schreibt zu jeder Szene ins Log, wie das Spiel sie einstuft.
+- **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original hat die Wüste immer dasselbe Wetter. „Wechselnd“ lässt nach und nach Wolken mit
+  Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
+  und Donner sind zu hören. Unter einem Dach ist nichts davon zu sehen, in Szenen weniger. Nur Bild und Ton: Gegner, Fahrverhalten und Spielstand
+  bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. `launcher/Weather.cpp`, `src/core/Weather.cpp` (Ablauf, Ton), `src/nvn/WeatherPass.inc` (Bild).
 - **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal, mit allen fünf Titeln von Anfang an. Im Original braucht es ein
   amiibo, zwei Titel den Abschluss des Spiels. Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus, links und
   rechts wechseln den Titel. `launcher/BikeRadio.cpp`; im Spielstand wird nichts freigeschaltet.
@@ -336,6 +382,21 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
 - **Objektdetails** (Seite Grafik): Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
   erst in der doppelten, bei Ultra in der vierfachen Entfernung (`launcher/Detail.cpp`). Gilt sofort. Gehört nicht zur Bildqualität.
+- **Hochskalieren (FSR 1)** (Seite Grafik): zeichnet mit 77, 67, 59 oder 50 % der Auflösung je Seite und vergrößert mit AMDs FSR 1. Das entlastet die
+  Grafikkarte; HUD und Menüs werden mitvergrößert. Supersampling ist dabei aus.
+- **Kantenglättung** (Seite Grafik): FXAA glättet das fertige Bild und macht es etwas weich. SMAA (`nvn/CleanPass.inc`) ist genauer und läuft im Spiel, bevor die
+  Anzeigen des Helms gezeichnet werden: Die bleiben scharf.
+- **Glatte Farbverläufe** (Seite Grafik): entfernt die Streifen, die 256 Stufen je Farbe in Nebel, Himmel und dunklen Räumen hinterlassen. Muster von Texturen bleiben.
+- **Umgebungsverdeckung** (Seite Grafik; Niedrig, Hoch): Ecken, Fugen und der Boden unter Dingen bekommen weniger Licht. Himmel, Nebel, Leuchten, Waffe und HUD
+  bleiben, wie sie sind (`nvn/AmbientPass.inc`). Voreinstellung: aus.
+- **Spiegelungen** (Seite Grafik; Niedrig, Hoch; `nvn/MirrorPass.inc`): Glatte Böden, Wasser und Metall spiegeln, was im Bild zu sehen ist. Was außerhalb des Bildes
+  oder verdeckt liegt, kommt wie im Original aus dem Umgebungsbild des Raums. Raue Flächen bleiben unverändert.
+- **Leuchten** (Seite Grafik, 0 bis 300 %): wie stark helle Stellen – Schüsse, Lampen, Kristalle – in ihre Umgebung strahlen. 100 % ist das
+  Spiel; darunter wird sein eigenes Leuchten schwächer bis aus, darüber stärker, und auch etwas weniger helle Stellen leuchten. Voreinstellung: 100 %.
+- **Sonnenstrahlen** (Seite Grafik, 0 bis 200 %): Im Sol-Tal scheint die Sonne an Felsen vorbei und durch Tore, wenn man in ihre
+  Richtung schaut. Wolken, Sandsturm und Regen („Wetter im Sol-Tal“) schwächen die Strahlen, Dunst zeigt sie deutlicher. Anzeigen im Helm bleiben
+  frei (`nvn/ShaftPass.inc`, `launcher/Weather.cpp`). Voreinstellung: aus.
+- **Schattenränder** (Seite Grafik): „Weich“ lässt die Schatten beweglicher Dinge sanfter auslaufen. Die Schatten des Levels selbst sind in seine Texturen gerechnet.
 - **F4** vergleicht: Das Bild erscheint mit den Werten des Originals, noch einmal F4 bringt die eigenen zurück (Auflösung bis Schatten, Farben, Filter,
   Sichtfeld). Gespeichert wird dabei nichts; wer eine dieser Einstellungen ändert, beendet den Vergleich.
 - **Filter für Farbenblinde** (Seite Anzeige; Protanopie, Deuteranopie, Tritanopie, dazu die Stärke): Was das Auge nicht unterscheidet, wandert in Farben,
@@ -889,6 +950,8 @@ macht daraus GLSL 4.50:
   (`MP4_CAPTURE_FRAMES=<n>` für mehrere). `build/port/mp4port_replay <Datei> [--out <Ordner>]` spielt
   es ohne das Spiel ab und schreibt `frame<n>.ppm`. Das geht in Sekunden und mit allen Schaltern
   dieser Liste. Gebaut werden muss es vom selben Stand von port/ wie das Spiel. Zur Fehlersuche:
+  - `--window <b>x<h>` zeigt das Bild in einem Fenster dieser Größe. Mit `MP4_SETTINGS=<ini>` lässt sich so dasselbe Bild
+    mit verschiedenen Einstellungen vergleichen (Hochskalierung, Kantenglättung).
   - `--draws` schreibt Ziel 0 nach jedem Draw und jeder Farblöschung von Bild 0 als
     `<Ordner>/draws/d<nr>.ppm`, mit denselben Nummern wie die `gltrace:`-Zeilen.
   - `--compare <Ref-Ordner>` vergleicht diese Bilder mit `d<nr>.ppm` eines früheren Laufs (dessen

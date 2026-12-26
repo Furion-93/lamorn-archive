@@ -82,6 +82,7 @@ namespace {
     X(void, ClearTexImage, (GLuint, GLint, GLenum, GLenum, const void*))                                         \
     X(void, TextureParameteriv, (GLuint, GLenum, const GLint*))                                                  \
     X(void, ProgramUniform1f, (GLuint, GLint, GLfloat))                                                          \
+    X(void, ProgramUniform2f, (GLuint, GLint, GLfloat, GLfloat))                                                 \
     X(void, TextureStorage1D, (GLuint, GLsizei, GLenum, GLsizei))                                                \
     X(void, TextureStorage2D, (GLuint, GLsizei, GLenum, GLsizei, GLsizei))                                       \
     X(void, TextureStorage2DMultisample, (GLuint, GLsizei, GLenum, GLsizei, GLsizei, GLboolean))                 \
@@ -116,6 +117,7 @@ namespace {
     X(void, NamedFramebufferTextureLayer, (GLuint, GLenum, GLuint, GLint, GLint))                                \
     X(void, NamedFramebufferDrawBuffers, (GLuint, GLsizei, const GLenum*))                                       \
     X(void, NamedFramebufferReadBuffer, (GLuint, GLenum))                                                        \
+    X(GLboolean, IsTexture, (GLuint))                                                                            \
     X(GLenum, CheckNamedFramebufferStatus, (GLuint, GLenum))                                                     \
     X(void, BlitNamedFramebuffer,                                                                                \
       (GLuint, GLuint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum))              \
@@ -2720,6 +2722,8 @@ struct GlProgram {
     bool writesLayer = false;                  // a vertex or geometry stage writes gl_Layer
     bool usesGmem = false, writesGmem = false; // global memory (storage buffers)
     bool pointSize = false;                    // the last stage before the rasterizer writes gl_PointSize
+    int mirrorUnit = -1;                       // pixel shader samplers mirror_set and the three after it
+    GLint shadowSoftLoc = -1;                  // pixel shader uniform shadow_soft
     GLint alphaTestLoc = -1;                   // pixel shader uniform alpha_test (func, ref bits)
     uint32_t gmemStages = 0;                   // NVN stages that use it
     uint32_t gmemWriteStages = 0;              // NVN stages that store / do atomics there
@@ -3064,6 +3068,9 @@ uint64_t PixelShader(const ProgramImpl* impl) {
         if (impl->stages[i].stage == port::shader::Stage::Fragment) return impl->hashes[i];
     return impl->hashes.back();
 }
+// "Glow": two of the game's steps by their pixel shaders. The first takes what is brighter than a threshold, the last adds it, blurred, to the picture
+constexpr uint64_t kGlowTaken = 0xc699dfbe9c55f1a9, kGlowShown = 0x3b3530f8189a5107;
+float GlowStrength() { return port::settings::Value(port::settings::Glow) * 0.01f; }
 
 void Prewarm() {
     if (gPrewarmOn < 0) gPrewarmOn = EnvInt("MP4_GL_PREWARM", 1) != 0;
@@ -3727,6 +3734,14 @@ GlProgram* SetUpLinked(ProgramImpl* impl, GlProgram* p) {
         }
     }
     p->alphaTestLoc = lookUp("alpha_test", false);
+    for (const char* name : {"mirror_set", "mirror_depth", "mirror_light", "mirror_soft"}) {
+        const GLint loc = lookUp(name, false);
+        if (loc < 0) continue;
+        if (p->mirrorUnit < 0) p->mirrorUnit = (int)unit;
+        if (!setUp) glf.ProgramUniform1i(p->id, loc, (GLint)unit);
+        unit++;
+    }
+    p->shadowSoftLoc = lookUp("shadow_soft", false);
     if (s && !setUp) s->setUp = true, s->names = ResourceNames(impl);
     if (p->feedbackStride)
         for (const auto& t : impl->stages)
@@ -3790,6 +3805,21 @@ void Attach(GLuint fbo, GLenum attachment, const ViewRef& ref, GlTexture* t, boo
     }
 }
 
+struct SceneDepth {  // the depth textures BindTargets saw, for WeatherPass.inc
+    GLuint now = 0, scene = 0;  // the depth in use; the one before it: when the picture is finished, that of the world
+    float part[2] = {1, 1}, scenePart[2] = {1, 1};  // of the texture that is used, from its corner at 0, 0
+} gSceneDepth;
+
+void NoteDepth(const GpuState& g, const GlTexture* depth) {
+    SceneDepth& s = gSceneDepth;
+    if (!depth || depth->target != GL_TEXTURE_2D) return;
+    if (depth->id != s.now) {
+        s.scene = s.now, s.scenePart[0] = s.part[0], s.scenePart[1] = s.part[1];
+        s.now = depth->id;
+    }
+    if (g.viewportsSet & 1) s.part[0] = g.viewports[0][2] / (float)depth->desc.width, s.part[1] = g.viewports[0][3] / (float)depth->desc.height;
+}
+
 // allLayers: the program writes gl_Layer (cube map filter: a passthrough geometry shader sends each quad to a face)
 // dualSource: draws to target 0 only (GL_MAX_DUAL_SOURCE_DRAW_BUFFERS is 1)
 GLuint BindTargets(GpuState& g, bool allLayers = false, bool dualSource = false) {
@@ -3823,6 +3853,7 @@ GLuint BindTargets(GpuState& g, bool allLayers = false, bool dualSource = false)
         allLayers = allLayers && (!depth || HasLayers(g.targets.depth, depth));
         if (allLayers) key += "|layers";
     }
+    NoteDepth(g, depth);
     GlTexture* first = gBoundTargets.empty() ? nullptr : gBoundTargets[0];
     gTargetWidth = first ? first->desc.width : 0;
     gTargetHeight = first ? std::max(1, first->desc.height) : 0;
@@ -5084,6 +5115,7 @@ bool BindResources(GpuState& g, GlProgram* p) {
     if (TracingValues() && g.program)
         for (uint64_t h : g.program->hashes) port::Log("gltrace:   shader %016llx", (unsigned long long)h);
     if (!p->compute) PhaseTo(kPhUniforms);
+    const bool brightest = !p->compute && PixelShader(g.program) == kGlowTaken && GlowStrength() > 1.0f;
     for (const auto& u : p->ubos) {
         int slot = u.bank - uboBase;
         BufferRange r = (slot >= 0 && slot < kUniformSlots) ? g.uniforms[u.stage][slot] : BufferRange{0, 0};
@@ -5118,7 +5150,13 @@ bool BindResources(GpuState& g, GlProgram* p) {
             continue;
         }
         if (TracingValues()) TraceBuffer("uniforms", u.stage, slot, r);
-        size_t off = Stream(r.address, std::min((size_t)r.size, u.size), (size_t)gUniformAlign, kCopyUniforms);
+        size_t off;
+        if (float own[32]; brightest && u.stage == 1 && slot == 0 && r.size >= 32) {
+            const size_t size = std::min({(size_t)r.size, u.size, sizeof(own)});
+            std::memcpy(own, reinterpret_cast<const void*>((uintptr_t)r.address), size);
+            own[1] /= 1.0f + (GlowStrength() - 1.0f) * 0.75f;  // from this brightness on the game lets things glow
+            off = Stream((uint64_t)(uintptr_t)own, size, (size_t)gUniformAlign, kCopyUniforms, false);
+        } else off = Stream(r.address, std::min((size_t)r.size, u.size), (size_t)gUniformAlign, kCopyUniforms);
         glf.BindBufferRange(GL_UNIFORM_BUFFER, u.point, gRing, (GLintptr)off, (GLsizeiptr)u.size);
     }
     const auto* texPool = g.texturePool ? State<PoolObjectState>(g.texturePool) : nullptr;
@@ -6588,6 +6626,8 @@ void DebugOverride(GpuState& g) {
     gStateValid = false;
 }
 
+void AmbientBefore(GpuState& g);
+void MirrorBind(GpuState& g, GLuint unit);
 void Draw(GpuState& g, const DrawCmd& d) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (!Ensure()) return;
@@ -6646,6 +6686,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
         return;
     }
     PhaseTo(kPhTargets);
+    AmbientBefore(g);
     GLuint fbo = BindTargets(g, p->writesLayer, dualSource);
     TraceMarkTargets(fbo);
     if (Skipped()) {
@@ -6675,6 +6716,11 @@ void Draw(GpuState& g, const DrawCmd& d) {
         std::memcpy(&ref, &g.alphaRef, 4);
         glf.ProgramUniform2ui(p->id, p->alphaTestLoc, g.color.alphaTest, ref);
     }
+    if (p->shadowSoftLoc >= 0) {  // "Shadow Edges"; larger maps ("Shadow Resolution") have a larger grid and need more texels for the same width
+        const float scale = (float)std::max(1, (int)port::settings::Value(port::settings::Shadows));
+        const float texels = port::settings::Value(port::settings::ShadowEdges) ? 1.5f * std::min(scale, 2.0f) : 0.0f;
+        glf.ProgramUniform2f(p->id, p->shadowSoftLoc, texels, 32.0f * scale);
+    }
     PhaseTo(kPhVertex);
     BeginCopies();
     glf.BindVertexArray(gVao);
@@ -6686,6 +6732,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
     gDrawParams[1] = d.baseInstance;
     gDrawParams[2] = d.drawIndex;
     BindResources(g, p);  // switches to kPhUniforms, kPhTextures, kPhImages
+    if (p->mirrorUnit >= 0) MirrorBind(g, (GLuint)p->mirrorUnit);
     PhaseTo(kPhDrawCall);
     GLsizei instances = std::max(1, d.instanceCount);
     const bool quads = d.primitive == 7 || d.primitive == 8;  // GL core has neither
@@ -6710,20 +6757,34 @@ void Draw(GpuState& g, const DrawCmd& d) {
     }
     MarkGpu("draw", PixelShader(g.program), (int)g.viewports[0][2], (int)g.viewports[0][3], (int64_t)d.count * instances);
     FeedbackScope capture(g, feedback ? p : nullptr, d);
-    if (quads) {
-        glf.VertexArrayElementBuffer(gVao, gRing);
-        glf.DrawElementsInstancedBaseVertexBaseInstance(GL_TRIANGLES, (GLsizei)gQuadIndices.size(), GL_UNSIGNED_INT,
-                                                        reinterpret_cast<const void*>((uintptr_t)off), instances,
-                                                        d.indexType < 0 ? 0 : d.baseVertex, (GLuint)d.baseInstance);
-    } else if (d.indexType < 0) {
-        glf.DrawArraysInstancedBaseInstance(NvnEnums::Primitive(d.primitive), d.first, d.count, instances,
-                                            (GLuint)d.baseInstance);
-    } else {
-        glf.VertexArrayElementBuffer(gVao, gRing);
-        glf.DrawElementsInstancedBaseVertexBaseInstance(NvnEnums::Primitive(d.primitive), d.count,
-                                                        NvnEnums::IndexType(d.indexType),
-                                                        reinterpret_cast<const void*>((uintptr_t)off), instances,
-                                                        d.baseVertex, (GLuint)d.baseInstance);
+    const auto issue = [&] {
+        if (quads) {
+            glf.VertexArrayElementBuffer(gVao, gRing);
+            glf.DrawElementsInstancedBaseVertexBaseInstance(GL_TRIANGLES, (GLsizei)gQuadIndices.size(), GL_UNSIGNED_INT,
+                                                            reinterpret_cast<const void*>((uintptr_t)off), instances,
+                                                            d.indexType < 0 ? 0 : d.baseVertex, (GLuint)d.baseInstance);
+        } else if (d.indexType < 0) {
+            glf.DrawArraysInstancedBaseInstance(NvnEnums::Primitive(d.primitive), d.first, d.count, instances,
+                                                (GLuint)d.baseInstance);
+        } else {
+            glf.VertexArrayElementBuffer(gVao, gRing);
+            glf.DrawElementsInstancedBaseVertexBaseInstance(NvnEnums::Primitive(d.primitive), d.count,
+                                                            NvnEnums::IndexType(d.indexType),
+                                                            reinterpret_cast<const void*>((uintptr_t)off), instances,
+                                                            d.baseVertex, (GLuint)d.baseInstance);
+        }
+    };
+    // "Glow": the game's last step adds the blurred bright places to the picture. Another strength is a factor on that; over 1 it is added again
+    const float glow = PixelShader(g.program) == kGlowShown ? GlowStrength() : 1.0f;
+    if (glow == 1.0f) issue();
+    else {
+        for (float rest = glow; rest > 0.0f; rest -= 1.0f) {
+            const float part = std::min(rest, 1.0f);
+            glf.BlendFuncSeparatei(0, GL_CONSTANT_COLOR, GL_ONE, GL_ZERO, GL_ONE);
+            glf.BlendColor(part, part, part, 1.0f);
+            issue();
+        }
+        InvalidateState();
     }
     capture.End();
     gGlDraws++;
@@ -6916,11 +6977,17 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "ScreenshotPass.inc"
 #include "QualityPass.inc"
 #include "HudPass.inc"
+#include "WeatherPass.inc"
+#include "ShaftPass.inc"
+#include "MirrorPass.inc"
+#include "AmbientPass.inc"
 
 bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     std::unique_lock<std::recursive_mutex> lock(gMutex);
     if (!Ensure()) return false;
     gPresents++;
+    gAmbient = {};
+    gMirror.target = nullptr, gMirror.light = gMirrorOn = false;
     MeasureRing();
     CollectTextures();
     RetireHomes();
@@ -6959,6 +7026,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         }
     }
     if (gMode == Mode::Sdl && (!ShowImage() || HoldPicture())) {
+        gSceneSmooth = false;
         ApplyWritten();
         UploadAhead();
         glf.Flush();
@@ -7010,6 +7078,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else  // upper left: memory row 0 is the top
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    gSceneSmooth = false;
     TakeScreenshot(target, r);
     DrawStatus(target, r, cw, ch);
     if (gMode == Mode::Sdl) TellShaders(), TellQuality();  // the second one's line goes first

@@ -86,7 +86,7 @@ _NAME = re.compile(r'@("(?:[^"]*)"|[\w.$-]+)')
 # pointers only; what depends on `long` or varargs goes through port/launcher/Runtime.cpp instead.
 RUNTIME = frozenset("""acos acosf asin asinf atan atan2 atan2f atanf cos cosf exp exp2 exp2f expf fmod fmodf free
 ldexp ldexpf log log10 log10f log2 log2f logf malloc memchr memcmp memcpy memmove memset modf nextafterf pow powf
-sin sinf sqrt sqrtf strchr strcmp strcspn strlen strncmp strncpy strrchr strspn strstr strtod strtof tan tanf
+sin sinf sqrt sqrtf strchr strcmp strcpy strcspn strlen strncmp strncpy strrchr strspn strstr strtod strtof tan tanf
 __cxa_guard_acquire __cxa_guard_release __cxa_guard_abort __cxa_pure_virtual""".split())
 # Their real signatures: result, then arguments (f float, d double, p pointer, i int, l 64 bit, v none)
 SIGNATURES = {n: t for t, names in {
@@ -94,7 +94,7 @@ SIGNATURES = {n: t for t, names in {
     'dd': 'acos asin atan cos exp exp2 log log10 log2 sin sqrt tan',
     'fff': 'atan2f fmodf nextafterf powf', 'ddd': 'atan2 fmod pow', 'ffi': 'ldexpf', 'ddi': 'ldexp', 'ddp': 'modf',
     'vp': 'free', 'pl': 'malloc', 'ppil': 'memchr memset', 'ippl': 'memcmp strncmp', 'pppl': 'memcpy memmove strncpy',
-    'ppi': 'strchr strrchr', 'ipp': 'strcmp', 'lpp': 'strcspn strspn', 'lp': 'strlen', 'ppp': 'strstr',
+    'ppi': 'strchr strrchr', 'ipp': 'strcmp', 'lpp': 'strcspn strspn', 'lp': 'strlen', 'ppp': 'strcpy strstr',
     'dpp': 'strtod', 'fpp': 'strtof',
 }.items() for n in names.split()}
 _KIND = {'f': 'float', 'd': 'double', 'p': 'ptr', 'i': 'i32', 'l': 'i64', 'v': 'void'}
@@ -134,7 +134,7 @@ FLOATS = _float_args()
 INTS = _int_args()
 PLT = {'Fn_710138EDC0': 'memcpy', 'Fn_710138EDD0': 'memmove'}     # src/ also calls them by the address of their PLT stub
 _PLT = re.compile(r'@(' + '|'.join(PLT) + r')(?=\()')
-SHIMS = {n: 'mp4x_' + n for n in ('printf', 'snprintf', 'vsnprintf', 'sscanf', 'strtol', 'strtoul')}
+SHIMS = {n: 'mp4x_' + n for n in ('printf', 'snprintf', 'vsnprintf', 'sscanf', 'strtol', 'strtoul', '__cxa_atexit')}
 _SHIM = re.compile(r'@(' + '|'.join(SHIMS) + r')(?=\()')
 
 _DIV = re.compile(r'^(\s+)(%[\w.]+) = ([us])(div|rem) (?:exact )?(i\d+) ([^,]+), ([^,\s]+)(.*)$')

@@ -1,69 +1,66 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjE95188 {
     u64 mUnk00;  // 0x00
 };
 
-u32 Fn_7100E95188(ObjE95188* self, u8* a1, u8* a2) __asm__("Fn_7100E95188");
+struct Arg1_E95188 {
+    u8 mUnk00;  // 0x00
+    u8 mPad01[0x7];
+    u64 mUnk08;  // 0x08
+};
+
+struct Arg2_E95188 {
+    u8 mUnk00;  // 0x00
+    u8 mPad01[0x7];
+    u64 mUnk08;  // 0x08
+};
+
+u32 Fn_7100E95188(ObjE95188* self, Arg1_E95188* a1, Arg2_E95188* a2) __asm__("Fn_7100E95188");
 
 // 0x7100E95188
-u32 Fn_7100E95188(ObjE95188* self, u8* a1, u8* a2) {
+u32 Fn_7100E95188(ObjE95188* self, Arg1_E95188* a1, Arg2_E95188* a2) {
     u64 v0 = self->mUnk00;
-    u64 v1 = At<u64>(a1, 0x8);
-    u64 v2 = At<u64>((void*)v0, 0x18);
-    u64 v3 = At<u64>(a2, 0x8);
-    u64 t0 = (u64)(v1 - v2);
-    u64 t1 = (u64)(v3 - v2);
+    u64 v1 = a1->mUnk08;
+    u64 v2 = At<u64>(v0, 0x18);
+    u64 v3 = a2->mUnk08;
+    u64 t0 = v1 - v2;
+    u64 t1 = v3 - v2;
     if (((t0 >> 63) & 1) != 0) {
         if (((t1 >> 63) & 1) != 0) {
-            u32 t2 = (u32)((v1 < v3) ? 1 : 0);
-            return t2;
-        } else {
-            if (v3 == v2) {
-                u32 v4 = (u32)At<u8>(a2, 0x0);
-                u32 t3 = (u32)((v4 != 0x0u) ? 1 : 0);
-                return t3;
-            } else {
-                return 0x0;
-            }
+            return v1 < v3;
         }
-    } else {
-        if (v1 == v2) {
-            if (((t1 >> 63) & 1) != 0) {  // cold
-                u32 v5 = (u32)At<u8>(a1, 0x0);
-                u32 t4 = (u32)((v5 == 0x0u) ? 1 : 0);
-                return t4;
-            } else {  // cold
-                u32 v6 = (u32)At<u8>(a1, 0x0);
-                u32 t5 = (u32)((v6 == 0x0u) ? 1 : 0);
-                if (v3 != v1) {
-                    return t5;
-                } else {
-                    u32 v7 = (u32)At<u8>(a2, 0x0);
-                    u32 t6 = (u32)(((v6 == 0x0u) ? v7 != 0x0u : 0) ? 1 : 0);
-                    return t6;
-                }
-            }
-        } else {
-            if (((t1 >> 63) & 1) != 0) {
-                return 0x1;
-            } else {
-                if (v3 != v2) {
-                    u32 t7 = (u32)((v1 < v3) ? 1 : 0);
-                    return t7;
-                } else {
-                    u32 v8 = (u32)At<u8>(a2, 0x0);
-                    u32 t8 = (u32)((v8 != 0x0u) ? 1 : 0);
-                    return t8;
-                }
-            }
+        if (v3 == v2) {
+            u32 v4 = a2->mUnk00;
+            u32 t3 = v4 != 0;
+            return t3;
         }
+        return 0;
     }
+    if (v1 == v2) {
+        if (((t1 >> 63) & 1) != 0) {  // cold
+            u32 t4 = a1->mUnk00 == 0;
+            return t4;
+        }  // cold
+        u32 v6 = a1->mUnk00;
+        u32 t5 = v6 == 0;
+        if (v3 != v1) {
+            return t5;
+        }
+        u32 v7 = a2->mUnk00;
+        u32 t6 = v6 == 0 && v7 != 0;
+        return t6;
+    }
+    if (((t1 >> 63) & 1) != 0) {
+        return 1;
+    }
+    if (v3 != v2) {
+        u32 t7 = v1 < v3;
+        return t7;
+    }
+    u32 v8 = a2->mUnk00;
+    u32 t8 = v8 != 0;
+    return t8;
 }

@@ -1,14 +1,9 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjDBEBD4 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u32 mUnk18;  // 0x18
     u8 mPad1C[0xC];
     f32 mUnk28;  // 0x28
@@ -44,7 +39,7 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
     f32 m22;
     f32 m23;
     f32 m25;
-    if ((s32)v0 > (s32)0x0u) {
+    if ((s32)v0 > 0) {
         f32 v1 = self->mUnk28;
         f32 t0 = v1 + 0.0f;
         At<f32>(&ret, 0x4) = v1;
@@ -54,14 +49,13 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
         f32 m14;
         f32 m15;
         f32 m17;
-        if (v0 == 0x1u) {
-            At<u32>(&ret, 0x8) = 0x0;
-            ret.mUnk00 = 0x2;
-            At<u32>(&ret, 0xC) = 0x0;
-            At<u32>(&ret, 0x10) = 0x0;
-            f32 t1 = t0 + 0.0f;
-            At<u32>(&ret, 0x14) = 0x0;
-            m16 = t1;
+        if (v0 == 1) {
+            At<u32>(&ret, 0x8) = 0;
+            ret.mUnk00 = 2;
+            At<u32>(&ret, 0xC) = 0;
+            At<u32>(&ret, 0x10) = 0;
+            At<u32>(&ret, 0x14) = 0;
+            m16 = t0 + 0.0f;
             m18 = 0.0f;
             m13 = 0.0f;
             m14 = 0.0f;
@@ -76,12 +70,11 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
             f32 m8;
             f32 m9;
             f32 m11;
-            if (v0 <= 0x2u) {
-                At<u32>(&ret, 0xC) = 0x0;
-                At<u32>(&ret, 0x10) = 0x0;
-                f32 t3 = t2 + 0.0f;
-                At<u32>(&ret, 0x14) = 0x0;
-                m10 = t3;
+            if (v0 <= 2) {
+                At<u32>(&ret, 0xC) = 0;
+                At<u32>(&ret, 0x10) = 0;
+                At<u32>(&ret, 0x14) = 0;
+                m10 = t2 + 0.0f;
                 m12 = 0.0f;
                 m8 = 0.0f;
                 m9 = 0.0f;
@@ -94,11 +87,10 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
                 f32 m7;
                 f32 m4;
                 f32 m6;
-                if (v0 == 0x3u) {
-                    At<u32>(&ret, 0x10) = 0x0;
-                    f32 t5 = t4 + 0.0f;
-                    At<u32>(&ret, 0x14) = 0x0;
-                    m5 = t5;
+                if (v0 == 3) {
+                    At<u32>(&ret, 0x10) = 0;
+                    At<u32>(&ret, 0x14) = 0;
+                    m5 = t4 + 0.0f;
                     m7 = 0.0f;
                     m4 = 0.0f;
                     m6 = 0.0f;
@@ -109,8 +101,8 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
                     f32 m1;
                     f32 m3;
                     f32 m2;
-                    if (v0 <= 0x4u) {
-                        At<u32>(&ret, 0x14) = 0x0;
+                    if (v0 <= 4) {
+                        At<u32>(&ret, 0x14) = 0;
                         m1 = t6;
                         m3 = 0.0f;
                         m2 = 0.0f;
@@ -118,13 +110,7 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
                         f32 v5 = self->mUnk68;
                         f32 t7 = t6 + v5;
                         At<f32>(&ret, 0x14) = v5;
-                        f32 m0;
-                        if (v0 == 0x5u) {
-                            m0 = 0.0f;
-                        } else {
-                            f32 v6 = self->mUnk78;
-                            m0 = v6;
-                        }
+                        f32 m0 = v0 == 5 ? 0.0f : self->mUnk78;
                         m1 = t7;
                         m3 = m0;
                         m2 = v5;
@@ -155,14 +141,13 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
         m23 = m15;
         m25 = m17;
     } else {
-        At<u32>(&ret, 0x4) = 0x0;
-        At<u32>(&ret, 0x8) = 0x0;
-        ret.mUnk00 = 0x2;
-        At<u32>(&ret, 0xC) = 0x0;
-        At<u32>(&ret, 0x10) = 0x0;
-        f32 t8 = 0.0f + 0.0f;
-        At<u32>(&ret, 0x14) = 0x0;
-        m24 = t8;
+        At<u32>(&ret, 0x4) = 0;
+        At<u32>(&ret, 0x8) = 0;
+        ret.mUnk00 = 2;
+        At<u32>(&ret, 0xC) = 0;
+        At<u32>(&ret, 0x10) = 0;
+        At<u32>(&ret, 0x14) = 0;
+        m24 = 0.0f + 0.0f;
         m26 = 0.0f;
         m20 = 0.0f;
         m21 = 0.0f;
@@ -172,27 +157,17 @@ RetDBEBD4 InitDBEBD4(ObjDBEBD4* self) {
     }
     f32 t9 = m24 + m26;
     ret.mUnk18 = m26;
-    ret.mUnk00 = 0x6;
-    f32 m28;
-    f32 m29;
+    ret.mUnk00 = 6;
     if (!(t9 > 0.0f)) {
-        m28 = m20;
-        m29 = m21;
     } else {
-        f32 t10 = m20 / t9;
-        f32 t11 = m21 / t9;
-        At<f32>(&ret, 0x4) = t10;
-        At<f32>(&ret, 0x8) = t11;
-        f32 t12 = m22 / t9;
-        f32 t13 = m23 / t9;
-        At<f32>(&ret, 0xC) = t12;
-        At<f32>(&ret, 0x10) = t13;
+        At<f32>(&ret, 0x4) = m20 / t9;
+        At<f32>(&ret, 0x8) = m21 / t9;
+        At<f32>(&ret, 0xC) = m22 / t9;
+        At<f32>(&ret, 0x10) = m23 / t9;
         f32 t14 = m25 / t9;
         f32 t15 = m26 / t9;
         At<f32>(&ret, 0x14) = t14;
         ret.mUnk18 = t15;
-        m28 = t14;
-        m29 = t15;
     }
     return ret;
 }

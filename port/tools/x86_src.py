@@ -305,6 +305,11 @@ _SHADOWS = 'extern "C" bool mp4x_take_shadow_scale(void* self, bool made); exter
     'extern "C" u32 mp4x_shadow_scale; '
 # Settings of the port (launcher/View.cpp, launcher/Shadows.cpp): with their standard values nothing changes.
 PORT = {
+    # The doors of fp_3030 carry NaN in a fixed texture matrix. Texture units read such a coordinate as 0; one that does not (llvmpipe)
+    # hands the NaN on and bloom turns the whole picture white.
+    'src/render/UvMotion.cpp': [
+        ('                out[i] = clip->mFixed[i];\n',
+         '                { out[i] = clip->mFixed[i]; for (auto& row : out[i].m) for (f32& v : row) if (v != v) v = 0.0f; }\n')],
     'src/world/CameraFrustum153878.cpp': [
         ('void CameraFrustum153878(Self153878* self, World153878* world) __asm__("fn_7100153878");\n',
          'void CameraFrustum153878(Self153878* self, World153878* world) __asm__("fn_7100153878"); '
@@ -398,8 +403,9 @@ _FRAME = re.compile(r'(?m)^([ \t]*alignas\(\d+\) u8 (?:frame|loc[0-9A-F]+)\[)(0x
 
 
 # src/ctor: `G_7100DBE260 + 0x20` for the function 0x7100DBE280 (gen_ctor drafts share a symbol between near addresses). The
-# data block keeps the original's distances, functions here don't: such a sum gets the function's own symbol.
-_NEAR = re.compile(r'\(G_(71[0-9A-F]{8}) \+ (0x[0-9A-Fa-f]+)\)')
+# data block keeps the original's distances, functions here don't: such a sum gets the function's own symbol. The sums can be
+# nested, `((G_710125237C + 0x10) + 0x1C)`: only the whole is the function (Init8FD490, a callback; the crash of Flare Pool).
+_NEAR = re.compile(r'\((?:\(G_(71[0-9A-F]{8}) \+ (0x[0-9A-Fa-f]+)\) \+ (0x[0-9A-Fa-f]+)|G_(71[0-9A-F]{8}) \+ (0x[0-9A-Fa-f]+))\)')
 _functions = None
 
 
@@ -416,11 +422,12 @@ def _own_function_symbols(text, stats):
     wanted = {}
 
     def repl(m):
-        base, target = int(m.group(1), 16), int(m.group(1), 16) + int(m.group(2), 16)
+        name = m.group(1) or m.group(4)
+        target = sum(int(x, 16) for x in m.groups() if x)
         if target not in _function_starts():
             return m.group(0)
         stats.c['function symbol + offset -> its own symbol'] += 1
-        wanted.setdefault(m.group(1), set()).add(target)
+        wanted.setdefault(name, set()).add(target)
         return f'(NEAR_{target:X})'
     text = _NEAR.sub(repl, text)
     for base, targets in wanted.items():
@@ -602,8 +609,8 @@ def mirror(root, out_dir, llp64, stats=None, force=False, only=None):
     stats = stats or Stats()
     written = total = 0
     mode_file = os.path.join(out_dir, 'MODE')
-    if os.path.exists(mode_file) and os.path.getmtime(mode_file) < os.path.getmtime(os.path.abspath(__file__)):
-        force = True  # this converter changed since the copy was made
+    if os.path.exists(mode_file) and os.path.getmtime(mode_file) < max(map(os.path.getmtime, (__file__, frame_step.__file__))):
+        force = True  # the converter changed since the copy was made
     stale = force and only is not None  # the other files stay behind: the next full run converts them
     for p, rel in iter_sources(root):
         if only is not None and rel.endswith('.cpp') and rel.replace('\\', '/') not in only:

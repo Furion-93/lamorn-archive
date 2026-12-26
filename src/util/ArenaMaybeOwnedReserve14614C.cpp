@@ -39,7 +39,7 @@ void ReserveArenaMaybeOwned14614C(ArenaMaybeOwnedArray14614C* a, u64 count);  //
             if (arena->capacity - arena->used >= bytes) {  // warm 2
                 u8* cur = arena->base + arena->used;  // warm 2
                 data = (E*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);  // warm 2
-                arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;  // warm 2
+                arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);  // warm 2
                 a->mArenaBuf = data;  // warm 2
                 goto moved;  // warm 2
             }  // warm 2
@@ -99,7 +99,7 @@ void ReserveArenaPod32_205340(ArenaPodArray32_205340* a, u64 count);  // 0x71002
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (u32*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else {
         data = (u32*)operator new[](bytes, "NA(0)", nullptr);  // cold
@@ -140,7 +140,7 @@ void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count);  // 0x71002
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (u32*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes != 0) {  // cold
         data = (u32*)operator new[](bytes, "NA(0)", nullptr);  // cold
@@ -195,7 +195,7 @@ void ReserveArenaPairs11F5E4(ArenaPairArray11F5E4* a, u64 count);  // 0x710011F5
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (Pair16_11F5E4*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes != 0) {  // warm 3
         data = (Pair16_11F5E4*)operator new[](bytes, "NA(0)", nullptr);  // warm 3

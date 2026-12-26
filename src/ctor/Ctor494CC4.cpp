@@ -1,12 +1,8 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294");
+extern u8 kNoRef[] __asm__("g_71013CB294");
 
 struct Obj494CC4 {
     u64 mUnk00;  // 0x00
@@ -41,33 +37,33 @@ void Init494CC4(Obj494CC4* self);
 
 // 0x7100494CC4
 void Init494CC4(Obj494CC4* self) {
-    self->mUnk50 = 0x0;
-    u64 v0 = At<u64>(G_71013CB294, 0);
-    u64 v1 = At<u64>(G_71013CB294, 0x8);
-    u32 v2 = At<u32>(G_71013CB294, 0x10);
+    self->mUnk50 = 0;
+    u64 v0 = At<u64>(kNoRef, 0);
+    u64 v1 = At<u64>(kNoRef, 0x8);
+    u32 v2 = At<u32>(kNoRef, 0x10);
     __builtin_memset((u8*)self + 0x28, 0, 0x10);
-    self->mUnk52 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk82 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk8C = 0x0;
-    self->mUnk98 = 0x0;
-    self->mUnk90 = 0x0;
+    self->mUnk52 = 0;
+    self->mUnk80 = 0;
+    self->mUnk82 = 0;
+    self->mUnk88 = 0;
+    self->mUnk8C = 0;
+    self->mUnk98 = 0;
+    self->mUnk90 = 0;
     self->mUnk10 = v2;
     self->mUnk48 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk78 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk00 = v0;
     self->mUnk08 = v1;
-    u64 v3 = At<u64>(G_71013CB294, 0);
-    u64 v4 = At<u64>(G_71013CB294, 0x8);
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
-    self->mUnk60 = 0x0;
+    u64 v3 = At<u64>(kNoRef, 0);
+    u64 v4 = At<u64>(kNoRef, 0x8);
+    u32 v5 = At<u32>(kNoRef, 0x10);
+    self->mUnk60 = 0;
     At<u64>(self, 0x14) = v3;
     At<u64>(self, 0x1C) = v4;
     self->mUnk24 = v5;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk68 = 0x0;
-    self->mUnk70 = 0x0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk58 = 0;
+    self->mUnk68 = 0;
+    self->mUnk70 = 0;
 }

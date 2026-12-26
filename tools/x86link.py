@@ -1076,11 +1076,13 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 'Fn_7100769BDC', '_Z10Init5E4B60P9Obj5E4B60Phmm', '_Z10Init525498P9Obj525498mmmmmmmffffffff', 'Fn_710074DB30', 'Fn_7100241B50',   # these five: Radio.cpp
                 '_Z9InitDED10P8ObjDED10mPhS1_', '_Z10Init1F4530P9Obj1F4530PhS1_S1_', 'Fn_710011848C', '_Z10Init12DD10P9Obj12DD10PhS1_',
                 'Fn_71000ADDFC', 'Fn_7100AB5B3C',   # these six: Hud.cpp
+                'fn_7100135F98', '_Z10Init138890P9Obj138890PhS1_S1_S1_',   # these two: Weather.cpp
                 'Fn_7100BB4900', 'Fn_7100146E60',   # Photo.cpp
                 '_ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue', '_ZN24CVariableReaderComponent11SetVariableEP12StateContextP12MessageValue', '_ZN24CVariableReaderComponent12AddToMaximumEP12StateContextP12MessageValue', '_ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message', 'Fn_71006F4600',
                 '_ZN17GameVariableTable10SetMaximumERK15GameVariableRefi', '_Z13AddToVariableP17GameVariableTablePhRK15GameVariableRef10ShowChangePvf',
                 '_Z10Init8F7564P9Obj8F7564Phjj', 'Fn_7100978FEC', 'Fn_7100EC8F90', 'Fn_7100EC8F4C', '_Z10Init92C2A0P9Obj92C2A0Phm',
                 'Fn_710071E520',   # these thirteen: Randomizer.cpp
+                'Fn_71001028E0', 'Fn_7100658484', 'Fn_7100EC92B8', '_Z10Init3918D0P9Obj3918D0mPhS1_S1_m',   # these four: StoryStart.cpp
                 '_ZN6CWorld18UpdateSaveRequestsEv', '_Z11Init1266C0CP10Obj1266C0CPhf', '_ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf', 'Fn_71003F5DC0',
                 'Fn_7100DB2FC8', 'Fn_7100DB3040', 'Fn_7100DB30C0', 'Fn_7100DB318C', 'Fn_7100DB3204', 'Fn_7100DB3280',
                 'Fn_7100698A74', 'Fn_7100C45A14', 'Fn_710069D868', 'fn_7101328E8C',
@@ -1103,7 +1105,7 @@ def link_exe(objs, data_s, port_lib, extra=()):
         print(r.stderr[-4000:])
         return 1
     launcher = []
-    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'SaveSlots'):
+    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'StoryStart', 'SaveSlots'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
         r = subprocess.run([gxx, *LAUNCHER_FLAGS, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
                             '-I', os.path.join(ROOT, 'port', 'include')] + cflags + ['-o', launcher[-1]],

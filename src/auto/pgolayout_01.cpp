@@ -44,7 +44,6 @@ extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
 extern u8 G_7101775078[] __asm__("g_7101775078");
 extern u8 G_7101783D20[] __asm__("g_7101783D20");
 extern u8 G_7101784238[] __asm__("g_7101784238");
-extern u8 G_71017844A0[] __asm__("g_71017844A0");
 extern u8 G_71017844D8[] __asm__("g_71017844D8");
 extern u8 G_7101784508[] __asm__("g_7101784508");
 extern u8 G_7101784828[] __asm__("g_7101784828");
@@ -1086,34 +1085,6 @@ void F_71009C0ABC(u8* p0) __asm__("Fn_71009C0ABC");
     L_5C:;  // count 1000
     x0 = x19;  // count 1000
     ((void (*)(u8*))C_7100332000)((u8*)x0); return;  // count 1000
-}
-
-// 0x7100B84444 pgolayout
-void F_7100B84444(u8* p0) __asm__("Fn_7100B84444");
-[[gnu::cold]] void F_7100B84444(u8* p0) {  // hot
-    u64 x8, x19, x9, t1;
-    u32 t0;
-    u64 x0 = (u64)p0;
-    x8 = (u64)G_71017844A0;  // count 1000
-    *(u8**)((u8*)x0) = (u8*)x8;  // count 1000
-    x8 = (u64)*(u8**)((u8*)x0 + 56);  // count 1000
-    x19 = x0;  // count 1000
-    x8 = (u64)((u8*)x8 + 8);  // count 1000
-    L_24:;  // count 10000
-    x9 = (u32)(__atomic_sub_fetch((u32*)x8, (u32)0x1ULL, 5));  // count 10000
-    t0 = (u32)((u32)x9);  // count 1000
-    if (((s32)t0 <= (s32)(u32)0LL)) {  // count 1000
-    L_4C:;  // count 100
-    x0 = (u64)*(u8**)((u8*)x19 + 56);  // count 100
-    x8 = (u64)*(u8**)((u8*)x0);  // count 100
-    x8 = *(u64*)((u8*)x8 + 8);  // count 100
-    t1 = x8;  // count 100
-    x0 = ((u64 (*)(u8*))t1)((u8*)x0);  // count 100
-    goto L_3C;  // count 100
-    }
-    L_3C:;  // count 1000
-    x0 = *(u64*)((u8*)x19 + 40);  // count 1000
-    ((void (*)(u8*))C_7100002A38)((u8*)x0); return;  // count 1000
 }
 
 // 0x7100B846EC pgolayout

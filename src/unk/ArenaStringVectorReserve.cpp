@@ -29,7 +29,7 @@ void ReserveArenaStrings(ArenaVector<String>* vec, u64 count) {  // hot
             if (arena->capacity - arena->used >= size) {  // cold
             u8* cur = arena->base + arena->used;  // cold
             u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);  // cold
-            arena->used = (uintptr_t)(p + (arena->used - (uintptr_t)cur)) + size;  // cold
+            arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);  // cold
             data = (String*)p;  // cold
             vec->mArenaData = p;  // cold
             goto allocated;  // cold

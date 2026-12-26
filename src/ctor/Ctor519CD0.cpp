@@ -1,21 +1,21 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct Obj519CD0 {
-    u8 mPad0[0xC];
+    u8 mPad00[0xC];
     u32 mUnk0C;  // 0x0C
+    u8 mPad10[0x14];
+    f32 mUnk24;  // 0x24
+    f32 mUnk28;  // 0x28
+    f32 mUnk2C;  // 0x2C
 };
 
 Floats4f Get519CD0(Obj519CD0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3);
@@ -27,55 +27,50 @@ Floats4f Get519CD0(Obj519CD0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     f32 m18;
     f32 m19;
     v4f m20;
-    if ((u32)(v0 + 0x1u) == 0) {
-        f32 v1 = At<f32>(self, 0x2C);
-        f32 v2 = At<f32>(self, 0x24);
-        f32 v3 = At<f32>(self, 0x28);
-        m17 = vsetq_lane_f32(v2, vdupq_n_f32(0), 0);
+    if ((u32)(v0 + 1) == 0) {
+        f32 v1 = self->mUnk2C;
+        f32 v3 = self->mUnk28;
+        m17 = vsetq_lane_f32(self->mUnk24, vdupq_n_f32(0), 0);
         m18 = v3;
         m19 = v1;
         m20 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
     } else {
-        u64 v4 = (u64)(s32)At<u32>(a1, 0x0);
+        u64 v4 = (u64)(s32)At<u32>(a1, 0);
         v4f m10;
         f32 m11;
         f32 m12;
         v4f m13;
         if ((u32)v4 == 0) {
-            f32 v5 = At<f32>(self, 0x2C);
-            f32 v6 = At<f32>(self, 0x24);
-            f32 v7 = At<f32>(self, 0x28);
-            m10 = vsetq_lane_f32(v6, vdupq_n_f32(0), 0);
+            f32 v5 = self->mUnk2C;
+            f32 v7 = self->mUnk28;
+            m10 = vsetq_lane_f32(self->mUnk24, vdupq_n_f32(0), 0);
             m11 = v7;
             m12 = v5;
             m13 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
         } else {
             u64 v8 = At<u64>(a1, 0x8);
-            u64 t0 = (u64)(v4 << 3);
             v4f m0;
             f32 m1;
             f32 m2;
             v4f m3;
-            u64 l0 = t0;
+            u64 l0 = v4 << 3;
             u64 l1 = v8;
             for (;;) {
-                u64 t17 = (u64)(l0 - 0x8ull);
-                u64 nl1 = (u64)(u64)(u8*)l1 + 0x8;
-                u64 v9 = At<u64>((void*)l1, 0x0);
-                u64 t1 = (u64)(v9 + 0x235F0ull);
-                u32 v10 = At<u32>((void*)t1, 0x34);
-                if (v10 == v0) {
-                    u64 v11 = At<u64>((void*)t1, 0x0);
-                    u64 v12 = At<u64>((void*)t1, 0x8);
-                    u64 v13 = At<u64>((void*)t1, 0x10);
-                    u64 v14 = At<u64>((void*)t1, 0x18);
-                    u64 v15 = At<u64>((void*)t1, 0x20);
-                    u64 v16 = At<u64>((void*)t1, 0x28);
+                u64 t17 = l0 - 8;
+                u64 nl1 = (u64)l1 + 0x8;
+                u8* t1 = (u8*)(At<u64>(l1, 0) + 0x235F0ull);
+                if (At<u32>(t1, 0x34) == v0) {
+                    u64 v11 = At<u64>(t1, 0);
+                    u64 v12 = At<u64>(t1, 0x8);
+                    u64 v13 = At<u64>(t1, 0x10);
+                    u64 v14 = At<u64>(t1, 0x18);
+                    u64 v15 = At<u64>(t1, 0x20);
+                    u64 v16 = At<u64>(t1, 0x28);
                     u32 v17 = At<u32>(self, 0x2C);
                     v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v11), vcreate_u64(v12))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v15), vcreate_u64(v16))));
                     v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v11), vcreate_u64(v12))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v15), vcreate_u64(v16))));
-                    v4f t4 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v13), vcreate_u64(v14))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
-                    v4f t5 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v13), vcreate_u64(v14))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+                    v4f t4 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v13), vcreate_u64(v14))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
+                    v4f t5 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v13), vcreate_u64(v14))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
                     v4f t6 = vzip1q_f32(t2, t4);
                     v4f t7 = vzip2q_f32(t2, t4);
                     v4f t8 = vzip1q_f32(t3, t5);
@@ -87,29 +82,23 @@ Floats4f Get519CD0(Obj519CD0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                     v4f t13 = vfmaq_laneq_f32(t11, t8, vreinterpretq_f32_f64(vsetq_lane_f64(t12, vdupq_n_f64(0), 0)), 0);
                     v4f t14 = vaddq_f32(t9, t13);
                     f32 t15 = vgetq_lane_f32(t14, 2);
-                    f32 t16 = vgetq_lane_f32(t14, 1);
                     m0 = t14;
-                    m1 = t16;
+                    m1 = vgetq_lane_f32(t14, 1);
                     m2 = t15;
                     m3 = t7;
                     break;
-                } else {
-                    if (l0 != 0x8ull) {
-                        u64 nl0 = t17;
-                        l0 = nl0;
-                        l1 = nl1;
-                        continue;
-                    } else {
-                        f32 v19 = At<f32>(self, 0x2C);
-                        f32 v20 = At<f32>(self, 0x24);
-                        f32 v21 = At<f32>(self, 0x28);
-                        m0 = vsetq_lane_f32(v20, vdupq_n_f32(0), 0);
-                        m1 = v21;
-                        m2 = v19;
-                        m3 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
-                        break;
-                    }
                 }
+                if (l0 == 8) {
+                    f32 v19 = self->mUnk2C;
+                    f32 v21 = self->mUnk28;
+                    m0 = vsetq_lane_f32(self->mUnk24, vdupq_n_f32(0), 0);
+                    m1 = v21;
+                    m2 = v19;
+                    m3 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
+                    break;
+                }
+                l0 = t17;
+                l1 = nl1;
             }
             m10 = m0;
             m11 = m1;

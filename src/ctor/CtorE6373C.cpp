@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_Init416CA4(void*) __asm__("_Z10Init416CA4P9Obj416CA4mmmmmmmffffffff");
+u64 Init416CA4(void*) __asm__("_Z10Init416CA4P9Obj416CA4mmmmmmmffffffff");
 
 struct ObjE6373C {
-    u8 mPad0[0x7C];
+    u8 mPad00[0x7C];
     f32 mUnk7C;  // 0x7C
     u8 mPad80[0x4];
     f32 mUnk84;  // 0x84
@@ -37,7 +33,7 @@ u64 InitE6373C(ObjE6373C* self, f64 f0) {
         m0 = v2;  // cold
     } else {
         f32 v3 = self->mUnk7C;
-        f32 v4 = At<f32>((void*)v0, 0x0);
+        f32 v4 = At<f32>(v0, 0);
         f32 t6 = v3 * v4;
         f64 t7 = (f64)v4;
         f64 t8 = t7 * f0;
@@ -53,14 +49,13 @@ u64 InitE6373C(ObjE6373C* self, f64 f0) {
         m0 = t15;
     }
     f32 t17 = m1 * 0.0009765625f;
-    if (!(m0 == t17)) {
+    if (m0 != t17) {
         f32 v5 = self->mUnk84;  // cold
         f64 t18 = (f64)v5;  // cold
         f64 t19 = t18 * f0;  // cold
         f32 t20 = (f32)t19;  // cold
         self->mUnk7C = t20;  // cold
-        return Fn_Init416CA4(self);  // cold
-    } else {
-        return (u64)(u64)self;
+        return Init416CA4(self);  // cold
     }
+    return (u64)self;
 }

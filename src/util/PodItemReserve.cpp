@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 
 void Free(void* ptr);  // 0x7100002A38
+void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 template <u64 Size>
 struct PodItem {
@@ -69,21 +70,75 @@ void ReservePodItems68E0A8(PodItemArray<0x208>* a, u64 count) {
 void ReservePodItems61C288(PodItemArray<0x28>* a, u64 count);  // 0x710061C288
 
 // 0x710061C288
-void ReservePodItems61C288(PodItemArray<0x28>* a, u64 count) {
-    ReservePodItems<0x28>(a, count);
+__attribute__((no_builtin("memcpy"))) void ReservePodItems61C288(PodItemArray<0x28>* a, u64 count) {
+    if ((u64)a->mCapacity >= count)
+        return;
+    size_t bytes = count * 0x28;
+    PodItem<0x28>* data = bytes ? (PodItem<0x28>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
+    PodItem<0x28>* src = a->mData;
+    if (a->mCount != 0) {
+        PodItem<0x28>* dst = data;
+        PodItem<0x28>* end = src + a->mCount;
+#pragma clang loop unroll(disable)
+        do {
+            CopyBytes(dst, src, 0x28);
+            ++src;
+            ++dst;
+        } while (src != end);
+        src = a->mData;
+    }
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 
 void ReservePodItems4F0278(PodItemArray<0x28>* a, u64 count);  // 0x71004F0278
 
 // 0x71004F0278
-void ReservePodItems4F0278(PodItemArray<0x28>* a, u64 count) {
-    ReservePodItems<0x28>(a, count);
+__attribute__((no_builtin("memcpy"))) void ReservePodItems4F0278(PodItemArray<0x28>* a, u64 count) {
+    if ((u64)a->mCapacity >= count)
+        return;
+    size_t bytes = count * 0x28;
+    PodItem<0x28>* data = bytes ? (PodItem<0x28>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
+    PodItem<0x28>* src = a->mData;
+    if (a->mCount != 0) {
+        PodItem<0x28>* dst = data;
+        PodItem<0x28>* end = src + a->mCount;
+#pragma clang loop unroll(disable)
+        do {
+            CopyBytes(dst, src, 0x28);
+            ++src;
+            ++dst;
+        } while (src != end);
+        src = a->mData;
+    }
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 
 void ReservePodItems4413F0(PodItemArray<0x24>* a, u64 count);  // 0x71004413F0
 
 // 0x71004413F0
-void ReservePodItems4413F0(PodItemArray<0x24>* a, u64 count) {
-    ReservePodItems<0x24>(a, count);
+__attribute__((no_builtin("memcpy"))) void ReservePodItems4413F0(PodItemArray<0x24>* a, u64 count) {
+    if ((u64)a->mCapacity >= count)
+        return;
+    size_t bytes = count * 0x24;
+    PodItem<0x24>* data = bytes ? (PodItem<0x24>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
+    PodItem<0x24>* src = a->mData;
+    if (a->mCount != 0) {
+        PodItem<0x24>* dst = data;
+        PodItem<0x24>* end = src + a->mCount;
+#pragma clang loop unroll(disable)
+        do {
+            CopyBytes(dst, src, 0x24);
+            ++src;
+            ++dst;
+        } while (src != end);
+        src = a->mData;
+    }
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 

@@ -31,10 +31,6 @@ void T_7100E360F8(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_7100E405A4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100E405A4");
 void T_7100E40FF4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100E40FF4");
 
-// 0x7100DD7FE8 const
-u32 F_7100DD7FE8() __asm__("Fn_7100DD7FE8");
-u32 F_7100DD7FE8() { return 0x1; }
-
 // 0x7100DD8024 empty
 void F_7100DD8024() __asm__("Fn_7100DD8024");
 void F_7100DD8024() {}
@@ -4036,4 +4032,8 @@ u32 F_7100E41180(const u8* p) { return *(const u32*)(p + 0); }
 // 0x7100E41220 getter
 u32 F_7100E41220(const u8* p) __asm__("Fn_7100E41220");
 u32 F_7100E41220(const u8* p) { return *(const u32*)(p + 128); }
+
+// 0x7100E41228 getter
+u32 F_7100E41228(const u8* p) __asm__("Fn_7100E41228");
+u32 F_7100E41228(const u8* p) { return *(const u32*)(p + 132); }
 

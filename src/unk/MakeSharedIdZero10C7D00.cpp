@@ -76,3 +76,43 @@ SharedIdZero10C7D00 MakeSharedIdZero11C2030() {
 SharedIdZero10C7D00 MakeSharedIdZero11C3120() {
     return MakeSharedIdZero<g_7101805F48, g_7101805E88, InitIdFlag10C7D00>();
 }
+
+// --- 0x7101080F20: a larger object; the cleared words are at +0xD8
+void Init8567A0(void* id) __asm__("Fn_71008567A0");
+
+struct IdZeroObj1080F20 {
+    void* mVtbl;     // 0x00
+    u8 mId[0xD0];    // 0x08
+    u64 mUnkD8[4];   // 0xD8
+};
+
+struct IdZeroBlock1080F20 {
+    void* mVtbl;            // 0x00
+    u32 mRefCount;          // 0x08
+    IdZeroObj1080F20 mObj;  // 0x10
+};
+
+struct SharedIdZero1080F20 {
+    IdZeroObj1080F20* mObj;
+    IdZeroBlock1080F20* mBlock;
+    ~SharedIdZero1080F20();
+};
+
+extern u8 g_71017E5EA8[];  // 0x71017E5EA8, block vtable (+0x10)
+extern u8 g_71017E5CC0[];  // 0x71017E5CC0, object vtable (+0x10)
+
+SharedIdZero1080F20 MakeSharedIdZero1080F20() __asm__("Fn_7101080F20");  // 0x7101080F20
+
+// 0x7101080F20
+SharedIdZero1080F20 MakeSharedIdZero1080F20() {
+    IdZeroBlock1080F20* block = (IdZeroBlock1080F20*)operator new(0x108, "NA(0)", nullptr);
+    block->mRefCount = 1;
+    block->mVtbl = g_71017E5EA8;
+    block->mObj.mVtbl = g_71017E5CC0;
+    Init8567A0(block->mObj.mId);
+    block->mObj.mUnkD8[0] = 0;
+    block->mObj.mUnkD8[1] = 0;
+    block->mObj.mUnkD8[2] = 0;
+    block->mObj.mUnkD8[3] = 0;
+    return {&block->mObj, block};
+}

@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017BBEF0[] __asm__("g_71017BBEF0");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 Vtable_71017BBEF0[] __asm__("g_71017BBEF0");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjEBBDA8 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u32 mUnk10;  // 0x10
     u8 mPad14[0x44];
@@ -35,23 +31,23 @@ void InitEBBDA8(ObjEBBDA8* self);
 
 // 0x7100EBBDA8
 void InitEBBDA8(ObjEBBDA8* self) {
-    self->mUnk00 = G_71017BBEF0;
+    self->mVtable = Vtable_71017BBEF0;
     self->mUnk08 = 0xFFFFFFFFED595D68;
-    self->mUnk10 = 0x8;
-    Fn_memset((u8*)self + 0x14, 0xFF, 0x44);
-    self->mUnk58 = 0x8;
-    Fn_memset((u8*)self + 0x5C, 0xFF, 0x44);
-    self->mUnkA0 = 0x8;
-    Fn_memset((u8*)self + 0xA4, 0xFF, 0x44);
-    self->mUnkE8 = 0x8;
-    Fn_memset((u8*)self + 0xEC, 0xFF, 0x44);
-    self->mUnk130 = 0x8;
-    Fn_memset((u8*)self + 0x134, 0xFF, 0x44);
-    self->mUnk178 = 0x8;
-    Fn_memset((u8*)self + 0x17C, 0xFF, 0x44);
-    self->mUnk1C0 = 0x8;
-    Fn_memset((u8*)self + 0x1C4, 0xFF, 0x44);
-    self->mUnk208 = 0x8;
+    self->mUnk10 = 8;
+    RawMemset((u8*)self + 0x14, 0xFF, 0x44);
+    self->mUnk58 = 8;
+    RawMemset((u8*)self + 0x5C, 0xFF, 0x44);
+    self->mUnkA0 = 8;
+    RawMemset((u8*)self + 0xA4, 0xFF, 0x44);
+    self->mUnkE8 = 8;
+    RawMemset((u8*)self + 0xEC, 0xFF, 0x44);
+    self->mUnk130 = 8;
+    RawMemset((u8*)self + 0x134, 0xFF, 0x44);
+    self->mUnk178 = 8;
+    RawMemset((u8*)self + 0x17C, 0xFF, 0x44);
+    self->mUnk1C0 = 8;
+    RawMemset((u8*)self + 0x1C4, 0xFF, 0x44);
+    self->mUnk208 = 8;
     At<u64>(self, 0x20C) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0x214) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0x21C) = 0xFFFFFFFFFFFFFFFF;
@@ -60,6 +56,6 @@ void InitEBBDA8(ObjEBBDA8* self) {
     At<u64>(self, 0x234) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0x23C) = 0xFFFFFFFFFFFFFFFF;
     At<u64>(self, 0x244) = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk254 = 0x0;
+    self->mUnk254 = 0;
     At<u64>(self, 0x24C) = 0x13D800000;
 }

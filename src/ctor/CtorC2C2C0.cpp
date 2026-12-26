@@ -1,23 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Result Fn_BoxOwner_GetLinkedBounds(void*, u64) __asm__("_ZNK8BoxOwner15GetLinkedBoundsEP11EntityWorld");
+Result BoxOwner_GetLinkedBounds(void*, u64) __asm__("_ZNK8BoxOwner15GetLinkedBoundsEP11EntityWorld");
 
 struct ObjC2C2C0 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
 };
 
@@ -38,13 +32,12 @@ RetC2C2C0 InitC2C2C0(ObjC2C2C0* self, u64 a1);
 RetC2C2C0 InitC2C2C0(ObjC2C2C0* self, u64 a1) {
     RetC2C2C0 ret;
     u64 v0 = self->mUnk30;
-    u32 v1 = (u32)At<u8>((void*)v0, 0x49);
-    if (v1 != 0) {
-        u64 v2 = At<u64>((void*)v0, 0x20);
-        f32 v3 = At<f32>((void*)v2, 0x8);
-        f32 v4 = At<f32>((void*)v2, 0xC);
-        f32 v5 = At<f32>((void*)v2, 0x10);
-        u32 v6 = (u32)At<u8>((void*)v2, 0x20);
+    if (At<u8>(v0, 0x49) != 0) {
+        u64 v2 = At<u64>(v0, 0x20);
+        f32 v3 = At<f32>(v2, 0x8);
+        f32 v4 = At<f32>(v2, 0xC);
+        f32 v5 = At<f32>(v2, 0x10);
+        u32 v6 = At<u8>(v2, 0x20);
         f32 m2;
         f32 m1;
         f32 m0;
@@ -54,8 +47,7 @@ RetC2C2C0 InitC2C2C0(ObjC2C2C0* self, u64 a1) {
             m0 = v5;  // cold
         } else {
             f32 t0 = v4 * 0.0f;
-            f32 t1 = __builtin_elementwise_fma(v3, 0.0f, v4);
-            f32 t2 = __builtin_elementwise_fma(v5, 0.0f, t1);
+            f32 t2 = __builtin_elementwise_fma(v5, 0.0f, __builtin_elementwise_fma(v3, 0.0f, v4));
             f32 t3 = v3 + t0;
             f32 t4 = __builtin_elementwise_fma(v3, 0.0f, t0);
             f32 t5 = __builtin_elementwise_fma(v5, 0.0f, t3);
@@ -64,10 +56,10 @@ RetC2C2C0 InitC2C2C0(ObjC2C2C0* self, u64 a1) {
             m1 = t2;
             m0 = t6;
         }
-        f32 v7 = At<f32>((void*)v2, 0x14);
-        f32 v8 = At<f32>((void*)v2, 0x18);
-        f32 v9 = At<f32>((void*)v2, 0x1C);
-        ret.mUnk18 = 0x1;
+        f32 v7 = At<f32>(v2, 0x14);
+        f32 v8 = At<f32>(v2, 0x18);
+        f32 v9 = At<f32>(v2, 0x1C);
+        ret.mUnk18 = 1;
         f32 t7 = m2 + 0.0f;
         f32 t8 = m1 + 0.0f;
         f32 t9 = m0 + 0.0f;
@@ -87,8 +79,7 @@ RetC2C2C0 InitC2C2C0(ObjC2C2C0* self, u64 a1) {
         ret.mUnk10 = t14;
         ret.mUnk14 = t18;
         return ret;
-    } else {
-        new (&ret) Result(Fn_BoxOwner_GetLinkedBounds(self, a1));
-        return ret;
     }
+    new (&ret) Result(BoxOwner_GetLinkedBounds(self, a1));
+    return ret;
 }

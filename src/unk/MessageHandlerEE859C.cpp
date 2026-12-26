@@ -42,3 +42,49 @@ void HandleMessageEE859C(u8* self, void* arg, HandlerMessage* msg);  // 0x7100EE
         return HandleBase(self, arg, msg);
     }
 }
+
+void HandleMessageF08ACC(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100F08ACC");  // 0x7100F08ACC
+
+// 0x7100F08ACC
+[[gnu::cold]] void HandleMessageF08ACC(u8* self, void* arg, HandlerMessage* msg) {
+    switch (msg->id) {
+    case 'ACMP':
+        return HandleACMP(self, arg, msg);
+    case 'ACTV':
+        return HandleACTV(self, arg, msg);
+    case 'ICMP':
+        return HandleICMP(self, arg, msg);
+    case 'ICTV':
+        return HandleICTV(self, arg, msg);
+    case 'XDEL':
+        if (AttachedPart* part = *(AttachedPart**)(self + 0x88))
+            part->Detach(self + 0x80);
+        *(AttachedPart**)(self + 0x88) = nullptr;
+        return;
+    default:
+        return HandleBase(self, arg, msg);
+    }
+}
+
+void HandleMessageFF7C28(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100FF7C28");  // 0x7100FF7C28
+
+// 0x7100FF7C28
+[[gnu::cold]] void HandleMessageFF7C28(u8* self, void* arg, HandlerMessage* msg) {
+    switch (msg->id) {
+    case 'ACMP':
+        return HandleACMP(self, arg, msg);
+    case 'ACTV':
+        return HandleACTV(self, arg, msg);
+    case 'ICMP':
+        return HandleICMP(self, arg, msg);
+    case 'ICTV':
+        return HandleICTV(self, arg, msg);
+    case 'XDEL':
+        if (AttachedPart* part = *(AttachedPart**)(self + 0x88))
+            part->Detach(self + 0x80);
+        *(AttachedPart**)(self + 0x88) = nullptr;
+        return;
+    default:
+        return HandleBase(self, arg, msg);
+    }
+}

@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 #define JUNK_X(n) ({ u64 j_; j_; })
@@ -8,11 +8,10 @@
 void Fn_71006ADB3C(void*, u64, u64, u64, f32) __asm__("Fn_71006ADB3C");
 f32 Fn_7100789148(void*, u64, u64, u64, u64, u64, u64, f32) __asm__("Fn_7100789148");
 
-struct Obj6ADACC {
-    u8 mData[1];
-};
+struct Obj6ADACC;
 
-f32 Fn_71006ADACC(Obj6ADACC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0) __asm__("Fn_71006ADACC");
+f32 Fn_71006ADACC(Obj6ADACC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7,
+                  f32 f0) __asm__("Fn_71006ADACC");
 
 // 0x71006ADACC
 f32 Fn_71006ADACC(Obj6ADACC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0) {

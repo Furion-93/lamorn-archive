@@ -1,17 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+void AddHandle(void*, void*) __asm__("Fn_710026DFF8");
+void ReserveHandles(void*, u64) __asm__("Fn_710026E1E0");
 
-void Fn_710026DFF8(void*, void*) __asm__("Fn_710026DFF8");
-void Fn_710026E1E0(void*, u64) __asm__("Fn_710026E1E0");
-
-struct Obj5B5BE0 {
-    u8 mData[1];
-};
+struct Obj5B5BE0;
 
 struct Ret5B5BE0 {
     u32 mUnk00;  // 0x00
@@ -24,26 +18,27 @@ struct Ret5B5BE0 {
     void* mUnkA0;  // 0xA0
 };
 
-Ret5B5BE0 Fn_71005B5BE0(Obj5B5BE0* self, u8* a1) __asm__("Fn_71005B5BE0");
+struct Arg1_5B5BE0 {
+    u64 mUnk00;  // 0x00
+};
+
+Ret5B5BE0 Fn_71005B5BE0(Obj5B5BE0* self, Arg1_5B5BE0* a1) __asm__("Fn_71005B5BE0");
 
 // 0x71005B5BE0
-Ret5B5BE0 Fn_71005B5BE0(Obj5B5BE0* self, u8* a1) {
+Ret5B5BE0 Fn_71005B5BE0(Obj5B5BE0* self, Arg1_5B5BE0* a1) {
     Ret5B5BE0 ret;
-    u64 v0 = At<u64>(a1, 0x0);
-    u64 v1 = At<u64>((void*)v0, 0x68);
-    u64 r0 = ((u64 (*)(void*, void*))v1)(a1, self);
-    ret.mUnk00 = 0x0;
-    ret.mUnk04 = 0x0;
-    ret.mUnk08 = 0x0;
+    u8* r0 = (u8*)(((u64 (*)(void*, void*))At<u64>(a1->mUnk00, 0x68))(a1, self));
+    ret.mUnk00 = 0;
+    ret.mUnk04 = 0;
+    ret.mUnk08 = 0;
     ret.mUnkA0 = (u8*)&ret + 0xC;
-    asm volatile("" ::: "memory");
-    ret.mUnk90 = 0x0;
-    ret.mUnk98 = 0x0;
+    KEEP_STORE_ORDER();
+    ret.mUnk90 = 0;
+    ret.mUnk98 = 0;
     if (r0 != 0) {
-        Fn_710026E1E0(&ret, 0x1);  // cold
-        Fn_710026DFF8(&ret, (u8*)r0 + 0x18);  // cold
+        ReserveHandles(&ret, 1);  // cold
+        AddHandle(&ret, r0 + 0x18);  // cold
         return ret;  // cold
-    } else {
-        return ret;
     }
+    return ret;
 }

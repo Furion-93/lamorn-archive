@@ -18,6 +18,7 @@
 // shape: 0x7100ABE290 args: 8, 0x300000000
 // shape: 0x7100AED8D0 args: 8, 0x7fffffff00000000
 // shape: 0x71011A60B0 args: 8, 0x3f8000003f800000
+// shape: 0x71011AA180 args: 4, 0x3F7FF972
 // member: ArenaSharedRef (const ArenaBufferHolder* holder)
 // refs: Alloc CtrlVtbl ObjVtbl
 // param Alloc: void (ArenaBufferHolder*, void**)

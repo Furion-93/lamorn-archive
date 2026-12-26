@@ -1,14 +1,6 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 Pair2 Fn_71006F8CDC(void*, u64) __asm__("Fn_71006F8CDC");
 
@@ -18,15 +10,21 @@ struct Obj6F8C30 {
     u64 mUnk08;  // 0x08
 };
 
-void Fn_71006F8C30(Obj6F8C30* self, u64 a1, u8* a2) __asm__("Fn_71006F8C30");
+struct Arg2_6F8C30 {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+    u8 mUnk10;  // 0x10
+};
+
+void Fn_71006F8C30(Obj6F8C30* self, u64 a1, Arg2_6F8C30* a2) __asm__("Fn_71006F8C30");
 
 // 0x71006F8C30
-void Fn_71006F8C30(Obj6F8C30* self, u64 a1, u8* a2) {
-    self->mUnk00 = 0x0;
+void Fn_71006F8C30(Obj6F8C30* self, u64 a1, Arg2_6F8C30* a2) {
+    self->mUnk00 = 0;
     Pair2 p0 = Fn_71006F8CDC(self, a1);
     u64 r0 = p0.x;
     u64 y0 = p0.y;
-    if (!((u64)a1 == 0)) {
+    if ((u64)a1 != 0) {
         u64 l0 = y0;
         u64 l1 = a1;
         for (;;) {
@@ -35,45 +33,34 @@ void Fn_71006F8C30(Obj6F8C30* self, u64 a1, u8* a2) {
             u32 m1;
             u64 m0;
             if ((s32)v0 >= (s32)v1) {
-                u32 t0 = (u32)(v1 << 1);  // cold
-                u32 t1 = (u32)((v1 == 0x0u) ? 0x4u : t0);  // cold
-                u64 t2 = (u64)(s32)t1;  // cold
+                u64 t2 = (u64)(s32)((v1 == 0) ? 4 : (v1 << 1));  // cold
                 Pair2 p1 = Fn_71006F8CDC(self, t2);  // cold
                 u64 r1 = p1.x;  // cold
-                u64 y1 = p1.y;  // cold
-                u32 v2 = self->mUnk00;  // cold
-                m1 = v2;  // cold
-                m0 = y1;  // cold
+                m1 = self->mUnk00;  // cold
+                m0 = p1.y;  // cold
             } else {
                 m1 = v0;
                 m0 = l0;
             }
             u64 v3 = self->mUnk08;
-            u32 t3 = (u32)(m1 + 0x1u);
-            self->mUnk00 = t3;
-            u32 v4 = (u32)At<u8>(a2, 0x10);
+            self->mUnk00 = m1 + 1;
+            u32 v4 = a2->mUnk10;
             u64 prod1 = v3 + (u64)(s64)(s32)m1 * (u64)(s64)(s32)0x14u;
-            u64 t4 = (u64)(prod1);
-            At<u8>((void*)t4, 0x10) = (u8)v4;
-            u32 v5 = (u32)At<u8>(a2, 0x10);
-            if (!(v5 == 0)) {
+            At<u8>(prod1, 0x10) = (u8)v4;
+            if (a2->mUnk10 != 0) {
                 u64 t5 = (u64)(s32)m1;
-                u64 t6 = (u64)(v3 + (u64)(s64)(s32)(u32)t5 * (u64)(s64)(s32)0x14u);
-                u64 v6 = At<u64>(a2, 0x0);
-                u64 v7 = At<u64>(a2, 0x8);
-                At<u64>((void*)t6, 0x0) = v6;
-                At<u64>((void*)t6, 0x8) = v7;
+                u64 t6 = v3 + (u64)(s64)(s32)(u32)t5 * (u64)(s64)(s32)0x14u;
+                u64 v6 = a2->mUnk00;
+                u64 v7 = a2->mUnk08;
+                At<u64>(t6, 0) = v6;
+                At<u64>(t6, 0x8) = v7;
             }
-            u64 t7 = (u64)(l1 - 0x1ull);
-            if (l1 != 0x1ull) {
-                u64 nl0 = m0;
-                u64 nl1 = t7;
-                l0 = nl0;
-                l1 = nl1;
-                continue;
-            } else {
+            u64 t7 = l1 - 1;
+            if (l1 == 1) {
                 break;
             }
+            l0 = m0;
+            l1 = t7;
         }
     }
 }

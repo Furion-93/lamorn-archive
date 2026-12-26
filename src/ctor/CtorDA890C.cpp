@@ -1,14 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjDA890C {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u64 mUnk18;  // 0x18
 };
 
@@ -27,23 +22,23 @@ RetDA890C InitDA890C(ObjDA890C* self);
 RetDA890C InitDA890C(ObjDA890C* self) {
     RetDA890C ret;
     u64 v0 = self->mUnk18;
-    u32 v1 = (u32)(s16)At<u16>((void*)v0, 0x20);
-    f32 v2 = At<f32>((void*)v0, 0x8);
-    f32 v3 = At<f32>((void*)v0, 0xC);
-    f32 v4 = At<f32>((void*)v0, 0x10);
+    u32 v1 = (u32)(s16)At<u16>(v0, 0x20);
+    f32 v2 = At<f32>(v0, 0x8);
+    f32 v3 = At<f32>(v0, 0xC);
+    f32 v4 = At<f32>(v0, 0x10);
     f32 t0 = (f32)(s32)v1;
-    u32 v5 = (u32)(s16)At<u16>((void*)v0, 0x22);
+    u32 v5 = (u32)(s16)At<u16>(v0, 0x22);
     f32 t1 = (f32)(s32)v5;
-    u32 v6 = (u32)(s16)At<u16>((void*)v0, 0x24);
+    u32 v6 = (u32)(s16)At<u16>(v0, 0x24);
     f32 t2 = (f32)(s32)v6;
-    u32 v7 = (u32)(s16)At<u16>((void*)v0, 0x26);
+    u32 v7 = (u32)(s16)At<u16>(v0, 0x26);
     f32 t3 = v2 * t0;
     f32 t4 = (f32)(s32)v7;
-    u32 v8 = (u32)(s16)At<u16>((void*)v0, 0x28);
+    u32 v8 = (u32)(s16)At<u16>(v0, 0x28);
     f32 t5 = v3 * t1;
     f32 t6 = v4 * t2;
     f32 t7 = (f32)(s32)v8;
-    u32 v9 = (u32)(s16)At<u16>((void*)v0, 0x2A);
+    u32 v9 = (u32)(s16)At<u16>(v0, 0x2A);
     f32 t8 = (f32)(s32)v9;
     f32 t9 = v2 * t4;
     f32 t10 = v2 * 0.5f;

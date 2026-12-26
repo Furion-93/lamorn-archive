@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -28,7 +29,7 @@ f32 Fn_710022D660(Obj22D660* self, u64 a1, u64 a2) {
         m4 = r0;  // cold
     } else {
         u32 v0 = At<u32>((void*)r0, 0xC);
-        Fn_7100461E8C((loc8 + 0x4), (u64)v0);
+        Fn_7100461E8C((Opaque(loc8) + 0x4), (u64)v0);
         At<u32>(loc8, 0x0) = (u32)a1;
         f32 r2 = Fn_710022D6C0((loc8 + 0x0), self, 0.0f);
         m0 = r2;

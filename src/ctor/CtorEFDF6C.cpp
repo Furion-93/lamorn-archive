@@ -1,25 +1,21 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE494[] __asm__("g_71013BE494") __attribute__((aligned(4)));
 extern u8 G_71013BE4EC[] __asm__("g_71013BE4EC") __attribute__((aligned(4)));
-extern u8 G_71013BEC88[] __asm__("g_71013BEC88") __attribute__((aligned(8)));
-extern u8 G_71013BECC4[] __asm__("g_71013BECC4") __attribute__((aligned(4)));
+extern u8 kBudget[] __asm__("g_71013BEC88") __attribute__((aligned(8)));
+extern u8 kMinRadius[] __asm__("g_71013BECC4") __attribute__((aligned(4)));
 extern u8 G_71013BECC8[] __asm__("g_71013BECC8") __attribute__((aligned(8)));
 extern u8 G_71013BED48[] __asm__("g_71013BED48") __attribute__((aligned(8)));
 extern u8 G_71013BEFB0[] __asm__("g_71013BEFB0") __attribute__((aligned(8)));
 
 struct ObjEFDF6C {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     f32 mUnk08;  // 0x08
     f32 mUnk0C;  // 0x0C
     f32 mUnk10;  // 0x10
@@ -48,7 +44,7 @@ Floats4f InitEFDF6C(ObjEFDF6C* self) {
     f32 t5 = (t4 >= 0.0f) ? 0.0f : t4;
     self->mUnk08 = t3;
     self->mUnk0C = t5;
-    f32 v3 = At<f32>(G_71013BEC88, 0);
+    f32 v3 = At<f32>(kBudget, 0);
     f32 v4 = self->mUnk10;
     f32 v5 = self->mUnk14;
     f32 t6 = v3 - v4;
@@ -70,7 +66,7 @@ Floats4f InitEFDF6C(ObjEFDF6C* self) {
     f32 v8 = At<f32>(G_71013BED48, 0);
     f32 t18 = (t15 >= 0.0f) ? 0.0f : v7;
     f32 t19 = t18 + v8;
-    f32 v9 = At<f32>(G_71013BECC4, 0);
+    f32 v9 = At<f32>(kMinRadius, 0);
     f32 t20 = (t19 >= 0.0f) ? v9 : t18;
     self->mUnk18 = t17;
     self->mUnk1C = t20;

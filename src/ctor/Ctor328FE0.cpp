@@ -1,6 +1,5 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
 
 struct Obj328FE0 {
     u64 mUnk00;  // 0x00
@@ -24,17 +23,17 @@ void Fn_7100328FE0(Obj328FE0* self) __asm__("Fn_7100328FE0");
 
 // 0x7100328FE0
 void Fn_7100328FE0(Obj328FE0* self) {
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
-    self->mUnk20 = 0x0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
+    self->mUnk20 = 0;
     self->mUnk28 = 0xFFFFFFFF00000000;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
 }

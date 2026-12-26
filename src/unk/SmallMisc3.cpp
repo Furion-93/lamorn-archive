@@ -79,24 +79,25 @@ struct FloatMapOwnerA9FEC4 {
     f32 Find(u32 key) const;  // 0x7100A9FEC4
 };
 
-// m: the loop selects with the inverted condition and computes &node->mRight before the compare.
 // 0x7100A9FEC4
 f32 FloatMapOwnerA9FEC4::Find(u32 key) const {
     FloatMapNodeA9FEC4* node = mRoot;
     if (!node)
-        return 0.0f;
-    FloatMapNodeA9FEC4* found = nullptr;
+        return 0.0f;  // hot
+    FloatMapNodeA9FEC4* found = nullptr;  // warm 10
+#pragma nounroll
     do {
-        if (node->mKey >= key) {
-            found = node;
-            node = node->mLeft;
-        } else {
-            node = node->mRight;  // cold
-        }
-    } while (node);
-    if (found && !(key < found->mKey))  // cold
-        return found->mValue;
-    return 0.0f;
+        u32 k = node->mKey;  // warm 20
+        FloatMapNodeA9FEC4** next = Opaque(&node->mRight);  // warm 20
+        if (!(k < key)) {  // warm 20
+            found = node;  // warm 20
+            next = &node->mLeft;  // warm 20
+        }  // warm 20
+        node = *next;  // warm 20
+    } while (node);  // warm 20
+    if (found && !(key < found->mKey))  // warm 10
+        return found->mValue;  // warm 10
+    return 0.0f;  // warm 10
 }
 
 

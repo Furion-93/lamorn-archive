@@ -576,6 +576,8 @@ Read this before changing anything under port/.
   translation emits the triangle. A program that writes gl_Layer gets layered attachments (`HasLayers`, `Attach`).
   Without both the cube map filter writes nothing, the scene reads uninitialised R11G11B10F (NaN) and bloom turns the
   3D view white. `MP4_GLNAN=<n>` names the first draw with NaN every n frames.
+  The game's data has NaN too: a fixed texture matrix (UvClip::mFixed) of the doors of fp_3030 (seen the same in fp_3120). llvmpipe
+  hands the NaN on from the coordinate to the texel, bloom does the rest. PORT in port/tools/x86_src.py reads it as 0.
 
 ## Native x86-64 build of src/ (port mode)
 
@@ -710,6 +712,18 @@ Read this before changing anything under port/.
     table of the game's tone mapping in 8 bits. `GALLIVM_PERF=no_aos_sampling` gives the picture a real GPU gives.
   - Supersampling / MP4_SUPERSAMPLING: a percentage on top in PictureSizeFor, still at most 3840 x 2160. An image larger than the
     window goes through nvn/PicturePass.inc, which averages all texels of a pixel (a linear blit takes four).
+- Clean picture (nvn/CleanPass.inc, both renderers): SMAA = three passes (edges, areas, mix) into textures of their own; the areas are computed, no lookup textures. Hud.cpp
+  sends HudCmd::kSmooth (SmoothScene) before the pass of the displays, Present does it for images without one (gSceneSmooth). Upscaling = a share in PictureSize, then EASU
+  into a texture of the shown size and RCAS in PicturePass.inc. Smooth gradients: at most one step of 255, only where four samples around differ by at most two.
+- Ambient occlusion (nvn/AmbientPass.inc): runs once per image, before the first blended draw without depth write after eight solid draws into an HDR target with depth
+  (the game draws depth, solid things, then decals, sky, fog, transparent). Needs the camera: Weather.cpp's wrapper of fn_7100135F98 sends SetWorldCamera (OpWorld) for
+  every image; captures made before that command show no effect. Samples outside the picture must not count, or its edges get dark.
+- Reflections (nvn/MirrorPass.inc, `mirror()` in Translate.cpp): the materials read the probe of the room with textureLod(cube, direction in the world, roughness as level);
+  the direction is not corrected for the room's size (checked over the shaders in the cache: the last step is one matrix, cb3 [19..21]). mirror() follows it through the depth
+  and falls back to the probe. Light of the solid things: from the image before (camera of both in the table mirror_set), for blended draws from the same one. The table is a
+  texture: push constants may be only 128 bytes. Pixel shaders of the game then use up to 29 of the 32 samplers a stage may have.
+- Soft shadow edges: every compare with a flat shadow map in a pixel shader is `shade()` (Translate.cpp), uniform shadow_soft (location 2) = width and grid in texels. Lights have
+  maps of 128 or 256 or a square from 64 in the common map; the filter narrows towards each line of the 32 grid, else it reads the neighbour's square and draws thin lines.
 - Field of view (launcher/View.cpp, MP4_FOV): fn_7100153878 makes projection and culling planes of a camera from its vertical angle
   (object +0x394, radians) for every image; PORT in port/tools/x86_src.py puts mp4x_view_angle in front of it. Angles: first person
   55, ball 60, lock-on down to 53; all change by one factor of the tangent. Left alone: every camera whose +0x28C is no handle.
@@ -746,6 +760,23 @@ Read this before changing anything under port/.
 - "Skip Cutscenes" (launcher/SkipScenes.cpp): four game functions read a scene's marks (camera + 1772 always, + 1773 once seen);
   missing one of them leaves the 2 s count of the 173 "never" scenes at 0 and the button dead. MP4X_SCENES=1 logs marks and skips.
   A wrapped function whose src/ signature hides a float (WorldUpdateTaskA: the time step in xmm0) has to pass it on.
+- Cutscenes keep pace with their sound (launcher/FrameStep.cpp, SceneClock.h): the game does one step per image, at most 1/60 s, while sound runs in real
+  time. A long image (0.2-2 s at the start of a scene: textures, programs) left the picture and the subtitles, whose time is counted in steps, behind the voices until the scene
+  ended. The scene's real steps are counted (SkipScenes.cpp) and the time bank of GameSystem::Update gets one more per image until they fit.
+  MP4X_SCENESYNC=0 off, 2 logs. Lines of a talk (Radio.cpp) start text and voice within 3 ms of each other, these were never apart.
+- "Glow" (NvnGl.cpp, kGlowTaken / kGlowShown): the game's bloom is found by its pixel shaders. c699dfbe9c55f1a9 takes what exceeds a threshold (constant buffer 0,
+  second float, 0.4 after exposure) into 1/4 of the size, 3b3530f8189a5107 adds the blurred result to the picture (ONE, ONE). The setting is a factor in the last step
+  (blend colour, drawn again for more than 1) and lowers the threshold above 100 %. The factor alone shows little: few places pass the threshold.
+- "Light Shafts" (nvn/ShaftPass.inc, command OpShafts): the light of Sol Valley is baked, there is no sun light and no shadow map to read a direction from. kSun
+  (launcher/Weather.cpp) comes from the brightest place of the sky: panorama 4096x1024 and the haze at the horizon, both drawn with depth range 1-1. Their dome is turned: azimuth in the world = in the
+  dome + 54 degrees. The height, 25 degrees, is chosen: the real one is at the horizon, behind the rocks. The pass
+  runs at half size over the finished picture, after the weather and before the displays: sky from the depth, two gatherings of 12 steps towards the sun, blended
+  ONE, ONE_MINUS_SRC_COLOR. mp4port_replay draws with OpenGL only; a capture made before OpShafts has no shafts.
+- "Sol Valley Weather" (port/Weather.h): the game has none, the light of the desert is baked. A pass of our own (WeatherPass.inc, command OpWeather) runs after
+  fn_7100135F98 (tones and glow, once per image; context + 0x10 + index * 0x2CC + 0x100: view 3x4, projection 4x4 behind it; y is up) (before Init138890 when that last step runs, it reads a copy) and before the small map, which draws
+  over the depth of the world. That depth is the one bound before the target's own (NoteDepth in NvnGl.cpp); below 3/64 is the arm cannon, 1 the sky.
+  Rooms with a roof: kInside in launcher/Weather.cpp. Under arches and rocks: weather::Cover, a map of heights around her from the game's own rays (0x7100BD1638), made
+  while it rains only; a ray costs about 30 us, starts above all mountains (one from within the rock misses its surface). Its uniforms fill the push constants of Vulkan nearly (25 of 32 numbers). The sounds are added in AudioOut's Push.
 - "Vi-O-La Radio" (launcher/BikeRadio.cpp): the game's own radio, all in the room universeRoom (4cc32d0a). Bool switches (05dd288e, value at +0x38) hold what is
   unlocked: E9823 the radio (option 9a054dc9, set by an amiibo), E9850 the item 0x6F454085 (sv_1040 gives it), E9831-9833 (amiibo), E9845/9846 (game
   finished); E9847/9848 are two places with sound but without a title ("<ERROR>") that nothing unlocks, left out. The port sets them in memory, never the save's options. They are checked four times a second: the option component E9824 sends its values
@@ -771,27 +802,71 @@ Read this before changing anything under port/.
   wrapper does it itself. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
   around the game's camera, in first person only. MP4X_PHOTO=1 logs these boxes.
 - "Subtitle Size" (Hud.cpp): everything low in the middle belongs to the subtitle while a text was drawn there in the last 0.2 s.
-- Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
+- Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoKeys, RandoSmall, RandoColours, RandoHints, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
   passes a copy of the message with another item's key. Expansions need randomizer_places.txt: pickups (Fn_71006F4600 with its calls of
   GameVariableTable::SetMaximum and AddToVariable) and tanks (Fn_7100370E78). A component's GUID is at *(component + 0x10) + 0x10 (the key
-  Fn_71002111F8 registers), so no search for its load id. Texts of the game's messages are open.
+  Fn_71002111F8 registers), so no search for its load id.
   Looks (GiveLooks -> port/Looks.h, src/pcmenu/Looks.cpp, with Overlay.cpp's mechanism): the rooms get other effects (component cd098f70, field af601872)
   in memory. Traps: SDEN data is shared by components, so a place with another wish gets a copy and COMP, GGOB and SDHR new numbers; an effect no LRES of
   the room names crashes the game, so every list with an old effect gets the new ones with all they use (from Preload/DuplicateData.pak). LooksTest
   <romfs> <out> writes the changed package for tools. Own models (port::looks::Model, trial MP4_RANDOMIZER_MODELS=1 / all, not yet seen in the game): Preload::Make copies an
   always loaded effect with another CMDL (its GUID stands in the GENP and in its META entry) and AddAssets puts it and the model's files into the patch
-  package's table of contents; the table gets longer, so assets right behind it move to the end. Both tables are sorted by the GUID as four u32. Crystals (the 92 large ones;
+  package's table of contents; the table gets longer, so assets right behind it move to the end. Both tables are sorted by the fields of the GUID: u32, u16, u16, then eight single bytes. Crystals (the 92 large ones;
   g_c6_on = 0 keeps the 907 small ones out) come as message "amount up" (0x7DED1761) to the inventory's entry Fn_7100370530: it is wrapped as a
-  whole, answers a crystal place itself (TakeCrystal) and passes everything else on. An expansion comes once: sTaken holds place and the
+  whole, answers a crystal place itself (TakeCrystal) and passes everything else on. An expansion comes once: sTaken holds every place taken (a scene's by its item's hash) and the
   capacity right after it, less capacity means the game went back (Reconcile, before every change of a capacity). Per slot it lies in front of
-  the tail (TakenEntry, TakenEnd). Functions here that call the game's are GAME themselves, or GCC 13 for MinGW stops (choose_baseaddr). The fill
+  the tail (TakenEntry, TakenEnd). Functions here that call the game's are GAME themselves, or GCC 13 for MinGW stops (choose_baseaddr); the crash names another function, often mix_fill,
+  and `tools/ci_check.py launcher --target windows` shows it. The fill
   is rando_core.inc, a byte for byte copy from mp4-recomp (runtime/): never change one alone.
+  Page "Finds" and hints (RandoList.inc, a part of Randomizer.cpp; rows through PcMenu.cpp ListText): sLocations has the places that give more than crystals. ListFrame
+  looks twice a second and keeps a Standing, which the paused menu reads. NextFind goes through the rounds of free_spheres from what she has now; without free order it
+  follows g_logic. Hint after Init8F7564 with an entry below 3 (the player saved). The page shares its place with "Travel" of Free Roam: kPages is full.
+  FollowHints in RandomizerTest plays the hints to the end ("story <folder> <seeds>" with the real places too).
+  Map (FreeGame.cpp MarkCrystals, mp4x_crystal_mark): with small crystals on, a mark (Fn_71009C583C, symbol 15) for each crystal with a single item she lacks. Symbols are 0..24, 25 crashes the
+  map. Where a crystal is: looks::Spot, its entity's position (+23) times the room's place in the world, a 3 x 4 matrix at +44 of what the package tells of a ROOM (FindAbout).
+  Small crystals (RandoSmall -> g_c6_on of the core, Round::kSmall): the 907 crystals of 6 are places too. All have one model (242f3013) with one
+  grey texture; the green is in the colours of the model's vertices (28 bytes each, the colour at 16, packed in the GPU chunk): TintVertices. Those
+  of 1 and 3 have models of their own and stay green. Material and shader stay the game's (changing them does not touch the green).
+  Crystal colours (RandoColours -> port::looks::Crystal, src/pcmenu/Crystals.cpp): violet a single item, yellow an expansion. The green is in the
+  textures (BCLR and TCH0 of the materials) and in the CCH0 colour of two materials (it glows; linear RGB), so each colour gets copies of 7 CMDL, 3 MATI and 3 TXTR (RGBA8) with the colour in the last four bytes
+  of the GUID. The place is the inventory component; its entity has the one component (df31ec16) with the model. Traps: crystals share SDEN data;
+  the tables of a package are in the order of the GUIDs' fields (u32, u16, u16, then 8 single bytes): in another order the game does not find one of two
+  copies that differ in the last bytes only (null model, crash in Fn_71008C06E4); a one-part TXTR needs 28 zero bytes at the end of its META. LooksTest crystals, and "crystal <GUID> <RRGGBB>" lines for real files.
   Free order (RandoFree -> g_free_on) needs the "Q" lines of randomizer_places.txt. When the core falls back to the classic logic (g_last_sp stays -1),
   StartRandomizer fills again with g_free_on = 0, so that name, check code and save slot (Round::kFree) say what it is. PlayFree in RandomizerTest
   plays the rounds with a search of its own; places and codes there are those of FREE_CODES in mp4-recomp's tests/rando/run.py.
+  "After the Story" (RandoStory, launcher/StoryStart.cpp): Build.cpp gives the three slots another start room (WorldEntry.FallbackRoom, 0x7C78847F); the empty story table of a
+  new game is filled from StoryStart.inc when its first room asks for its record (Fn_7100658484, Fn_7100EC92B8; the slot's load comes too early, the table is
+  cleared after it). What is missing there is fresh for the game: crystals, taken counters, boss rooms, shrines. Fn_71001028E0 is what a room's
+  conditions read: kShown answers "beaten" to all rooms but the boss's own, and Base Camp's stage stays 10 until there are as many keys as this game asks for (RandoKeys, three bits of the mark from kGoalShift on, 0: five; from then on
+  the camp's units see all five) (in the table as well: the units of a room, the people in the camp for one, are chosen by the table, not by Fn_71001028E0). The mark is a variable of our own
+  (613d53e0...), so the save knows it. kPlaces gives what a scene of the story gave; its places are in the room, whose own place is the 3 x 4 matrix at room + 0x48.
+  Which units of a room load is asked of the table itself (_Z10Init3918D0..., one unit): it gets a copy of the table with the values of kShown, or the rooms come as in the
+  middle of the story (invisible walls, of the type b4361e7b with a DCLN; other enemies). Not for Base Camp. Checked against a real finished game: the same units everywhere but at the altar and in the prologue.
+  Places of scenes have a sign: Looks.cpp AddSigns puts an entity with an effect into the room, HideSigns puts it out once the item is taken (message 0x49435456).
+  The pause menu's page "Mission" (keys, green energy, mech parts) shows with the inventory entry 3527BBE6, one part per point: ShowMission in Randomizer.cpp keeps it at 3 in every round, and the
+  count of keys (8ECA68DA) at what the save knows.
+  Altar of Legacy (fg_3050, every round of the randomizer): units of the room with 7a2e9b6d == 0 have the first scene, those with == 1 the deposit, so the choice falls when the room loads. ReadyAltar
+  puts the 1 there as soon as she has crystals (the entry is new with the first visit, but in the table from the start after the story), and AltarFrame sends the statue's scan (state 4C22B07A) when she comes without. ab2b58e8 is the game's "has new crystals", set with each one
+  she takes and cleared by the deposit; without it the altar says that she has none. After the story the Memory Fruit (95d788bf) is 0, all rooms but the altar are told 1 (Base Camp too).
+  Sylux in the Volt Forge: vf_2400 archive (265210c8, its unit also wants fewer keys: the room is told 0 for Flare Pool and Ice Belt until then), vf_1500 power core (f8b7b03d, starts with the
+  game's own chip 1E8C9704, which is no item of the randomizer; Places gives what the round has there after the fight). kReopened: saves from before got this. Tests: StoryStartTest.
+  The core knows the mode (g_story_on, story_reqs in rando_core.inc; Round::kStoryLogic) and the Psychic Crystal (0x1868696D, visor and beam 0x2C69D2DF, 0x73652152).
+  g_story_on 2 (Round::kShrines) also knows what opens the shrines: the visor for every landing (sv_shn_door_tkEye) and one shot each (sv_304x Fire, 302x + 303x Ice, 301x + 306x + 308x Thunder);
+  everything but the open air of Sol Valley, the crystal's own slot and the Control Beam needs the crystal. rando_reqs.txt takes the visor for granted, so its lines do not say it.
+  StoryLogic: a round from before (its flags and seed are in a save) is filled the way of its time: 0 PlaceCrystal trades the crystal with one of kPlaces, 1 without the shrines, 2 without the crystals. New rules need a new number and flag.
+  g_story_on 3 (Round::kInCrystals, only with small crystals): items she needs may lie in the crystals of the desert (rooms "RoomTile") as well, since the map marks them. few_crystals gives each fill
+  12 of the 691 to choose from, else nearly everything would lie there; on average 3 needed items do. Those of 350 need a power bomb, a power bomb never counts as reachable in a crystal (it gets no mark).
+  Tests: StoryRounds in RandomizerTest ("story <folder with randomizer_places.txt> <seeds>" for the real places).
+  The desert (FreeGame.cpp Mix, LeaveBehind): the encounter director has one place for the encounters 0 to 11 and frees it when the enemies have fallen, or minutes after she rode
+  away. LeaveBehind ends one (slot + 0x61, the game's own way out) whose nearest enemy is 250 m away and was nearer before, or grievers when she rides off before they came. Grievers keep the 15 areas of the game (encounter + 0x48, + 0x50): in others none comes out, seen in the game; Free Roam still lifts that. On foot the game brings nothing else (encounter + 0x74 riding, + 0x75 on foot). An encounter in one slot holds back the other: Mix takes out the sniper's scenes (20, 21, 22, 24), the last of which is open at the end of the story. The slot has its place as a matrix at + 0x14; director + 0x1D8: she is on foot. States of a slot: 1 to 4 it runs, 5 it goes, 6 pause, 7 waiting.
   The seed row of the menu is an action row: pcmenu::EditSeed is a capture (Input.cpp, number kBinds), keys come through KeyPressed, the
   controller's buttons through MapPad, the game gets nothing meanwhile. RandoSeed (Kind::Number) is a uint32 in an int: read it with Seed().
-  What a place really gives is shown by Announce (R_Item_* in Strings.inc: every item of kItems and kind of g_kind needs one).
+  What a place really gives is told by the place's own window: all pickups, tanks and scenes send it with a text key Acquire_*, not within the taking but
+  after it (the relay queues it; seen in the game), so Randomizer.cpp keeps a list of the windows that are due. Radio.cpp's wrapper of Fn_710074DB30 asks mp4x_window_instead for another key and passes a copy (the content is
+  the room's). Texts: kFinds (FreeGame.cpp). Morph Ball bomb, Space Jump, Boost Ball and grapple beam have no window in the game: Pages.cpp FoundTexts makes
+  theirs from the inventory's name and description, those of crystals from R_Item_k6 to k10. Announce (R_Item_*: every item of kItems and kind of g_kind
+  needs one) writes the line where there is no window, and still with a scene's.
   Round::kFreeRoam marks a save made with Free Roam; it is no round (Is(), Only()). Shown by the text Port_SlotMark0-2 (Build.cpp AddSaveSlots, PcMenu.cpp ChangeText, slots::MarkInRow).
   The round of each save slot is a tail of save.bin (struct Tail): added after _Z10Init92C2A0 has written the buffer, read before
   Fn_710071E520. Not behind a slot: the reader (Fn_710071E88C) parses slot after slot from one stream and writes each anew. Set by saving

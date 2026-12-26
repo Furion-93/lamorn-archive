@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-#include "util/InlineRelease.h"
 #include "util/Heap.h"
+#include "util/InlineRelease.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017BDA60[] __asm__("g_71017BDA60");
+extern u8 Vtable_71017BDA60[] __asm__("g_71017BDA60");
 void Fn_71006B7570(u64) __asm__("Fn_71006B7570");
-void Fn_SharedArrays_D1Ev(u64) __asm__("_ZN12SharedArraysD1Ev");
+void DestroySharedArrays(u64) __asm__("_ZN12SharedArraysD1Ev");
 
 struct Obj6B740C {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u8 mUnk08;  // 0x08
-    u8 mPad9[0x7];
+    u8 mPad09[0x7];
     u64 mUnk10;  // 0x10
     u8 mPad18[0x10];
     u8 mUnk28;  // 0x28
@@ -38,45 +34,34 @@ void Init6B740C(Obj6B740C* self) {
     ReleaseRefAtWarm1((u8*)self + 0x78);
     ReleaseRefAtWarm1((u8*)self + 0x68);
     u64 v8 = self->mUnk58;
-    if (!(v8 == 0)) {
-        self->mUnk58 = 0x0;
+    if (v8 != 0) {
+        self->mUnk58 = 0;
         Fn_71006B7570(v8);
     }
     u64 v9 = self->mUnk40;
     if (v9 != 0) {
-        self->mUnk40 = 0x0;  // cold
-        u64 v10 = At<u64>((void*)v9, 0x0);  // cold
-        u64 v11 = At<u64>((void*)v10, 0x8);  // cold
-        ((void (*)(u64))v11)(v9);  // cold
+        self->mUnk40 = 0;  // cold
+        ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // cold
     }
     u64 v12 = self->mUnk38;
     if (v12 != 0) {
-        self->mUnk38 = 0x0;  // count 400
-        u64 v13 = At<u64>((void*)v12, 0x0);  // count 400
-        u64 v14 = At<u64>((void*)v13, 0x8);  // count 400
-        ((u64 (*)(u64))v14)(v12);  // count 400
+        self->mUnk38 = 0;  // count 400
+        ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // count 400
     }
-    self->mUnk00 = G_71017BDA60;
-    u32 v15 = (u32)self->mUnk28;
-    if (v15 != 0) {
+    self->mVtable = Vtable_71017BDA60;
+    if (self->mUnk28 != 0) {
         u64 v16 = self->mUnk30;
-        if (!(v16 == 0)) {
-            u64 v17 = At<u64>((void*)v16, 0x0);
-            u64 v18 = At<u64>((void*)v17, 0x8);
-            ((u64 (*)(u64))v18)(v16);
+        if (v16 != 0) {
+            ((u64 (*)(u64))VtableEntry(v16, 0x8))(v16);
         }
     }
-    u32 v19 = (u32)self->mUnk08;
-    if (v19 != 0) {
+    if (self->mUnk08 != 0) {
         u64 v20 = self->mUnk10;
         if (v20 == 0) {
             return;
-        } else {
-            Fn_SharedArrays_D1Ev(v20);
-            HeapFree((void*)v20);
-            return;
         }
-    } else {
+        DestroySharedArrays(v20);
+        HeapFree((void*)v20);
         return;
     }
 }

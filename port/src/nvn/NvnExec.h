@@ -2,6 +2,7 @@
 // Recorded command payloads and the state the executor tracks between commands; shared by the
 // CPU executor (NvnCommands.cpp) and the OpenGL backend (NvnGl.cpp).
 #include "NvnInternal.h"
+#include "nvn/nvn_port.h"
 
 namespace port::nvn {
 
@@ -75,6 +76,10 @@ struct DownsampleCmd {
 
 constexpr int kViewports = 16;  // NVN viewport / scissor / depth range arrays (gl_ViewportIndex)
 
+struct WorldCmd {  // the camera of the world, for the image after this one: half the picture at distance 1, and [10], [11] of the projection
+    float tanX, tanY, depthA, depthB;  // depthB 0: not known
+    float right[3], up[3], back[3], eye[3];  // in the world, the first three of length 1
+};
 struct GpuState {
     RenderTargets targets = {};
     int scissors[kViewports][4];            // x y w h; w >= 1 << 29: no scissor
@@ -124,6 +129,7 @@ struct GpuState {
     float lineWidth = 1.0f, pointSize = 1.0f;
     const NVNtexturePool* texturePool = nullptr;
     const NVNsamplerPool* samplerPool = nullptr;
+    WorldCmd world = {};
     GpuState() {
         for (int i = 0; i < 8; i++) blend[i] = DefaultBlendState(i);
         for (int i = 0; i < kViewports; i++) {
@@ -141,14 +147,21 @@ struct GpuState {
     X(separateSamplers) X(images) X(storage) X(blend) X(color) X(channelMask) X(depthStencil) X(polygon) \
     X(multisample) X(rasterizerDiscard) X(depthClamp) X(polygonOffset) X(feedback) X(feedbackUsed) X(feedbackActive) \
     X(blendColor) X(alphaRef) X(primitiveRestart) X(restartIndex) X(stencilRef) X(stencilValueMask) \
-    X(stencilWriteMask) X(lineWidth) X(pointSize) X(texturePool) X(samplerPool)
+    X(stencilWriteMask) X(lineWidth) X(pointSize) X(texturePool) X(samplerPool) X(world)
 
 // ---- OpenGL backend (NvnGl.cpp); every function is a no-op while it is inactive ----------------
 struct HudCmd {
-    enum { kPlace, kPlaceMask, kFadeStart, kFadeEnd, kSourcePart } what;  // captures hold the numbers: only append
+    enum { kPlace, kPlaceMask, kFadeStart, kFadeEnd, kSourcePart, kSmooth } what;  // captures hold the numbers: only append
     float x, y, scale;  // kPlace: draws are scaled around this point of the viewport, -1..1; scale 1: no longer
                         // kSourcePart: x, y times as large as the viewport, from its corner; 1, 1: no longer
     int percent;        // kFadeEnd: how much of what was drawn since kFadeStart stays
+};
+struct WeatherCmd {
+    WeatherView view;
+    weather::Shown shown;
+};
+struct ShaftsCmd {  // where the sun is in the picture (-1..1; may lie beside it), how strong its light is, and [10], [11] of the projection
+    float x, y, strength, depthA, depthB;
 };
 namespace gl {
 bool Active();
@@ -171,6 +184,8 @@ void ClearDepthStencil(GpuState& g, const ClearDepthCmd& c);
 void Draw(GpuState& g, const DrawCmd& d);
 void Dispatch(GpuState& g, int x, int y, int z);
 void Hud(GpuState& g, const HudCmd& c);
+void Weather(GpuState& g, const WeatherCmd& c);
+void Shafts(GpuState& g, const ShaftsCmd& c);
 bool CopyTexture(const ViewRef& src, const CopyRegion& srcRegion, const ViewRef& dst, const CopyRegion& dstRegion);
 bool Present(const TextureState* t, const int crop[4], int presentInterval);
 void Downsample(const ViewRef& src, const ViewRef& dst);

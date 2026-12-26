@@ -187,8 +187,8 @@ struct HandleOwner29D47C {
 };
 
 // 0x710029D47C
-[[gnu::cold]] EntityBase* HandleOwner29D47C::Resolve(EntityWorld* world) {
-    return FindTypedEntityOnce(world, mHandle, 0xD0368513);
+EntityBase* HandleOwner29D47C::Resolve(EntityWorld* world) {
+    return FindTypedEntityOnce(world, mHandle, 0xD0368513);  // cold
 }
 
 struct Linked357538 {
@@ -232,12 +232,22 @@ struct HandleOwner1C4FC8 {
 
 // the entity linked from the owner's entity (its handle at +0x38), checked against one type
 // 0x71001C4FC8
-[[gnu::cold]] EntityBase* HandleOwner1C4FC8::ResolveLink(EntityWorld* world) {
+EntityBase* HandleOwner1C4FC8::ResolveLink(EntityWorld* world) {
     u32 handle = mHandle;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityEntry* entries = world->mEntries;
+    EntityBase* e = entries[handle & 0x1FFFF].mEntity;
     (void)e->GetTypeId();
     u32 link = *(u32*)((u8*)e + 0x38);
-    return FindTypedEntityOnce(world, link, 0xBC5EB9D5);
+    if (link == 0xFFFFFFFF)
+        goto none;  // cold
+    e = entries[link & 0x1FFFF].mEntity;
+    if (!e || e->mHandle != link || (e->mFlags & 6) != 2)
+        goto none;  // cold
+    if (e->GetTypeId() != 0xBC5EB9D5)
+        goto none;  // cold
+    return e;
+none:
+    return nullptr;  // cold
 }
 
 struct HandleOwner4760C0 {
@@ -249,10 +259,20 @@ struct HandleOwner4760C0 {
 
 // as HandleOwner1C4FC8::ResolveLink with another type
 // 0x71004760C0
-[[gnu::cold]] EntityBase* HandleOwner4760C0::ResolveLink(EntityWorld* world) {
+EntityBase* HandleOwner4760C0::ResolveLink(EntityWorld* world) {
     u32 handle = mHandle;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityEntry* entries = world->mEntries;
+    EntityBase* e = entries[handle & 0x1FFFF].mEntity;
     (void)e->GetTypeId();
     u32 link = *(u32*)((u8*)e + 0x38);
-    return FindTypedEntityOnce(world, link, 0xC0366DC7);
+    if (link == 0xFFFFFFFF)
+        goto none;  // cold
+    e = entries[link & 0x1FFFF].mEntity;
+    if (!e || e->mHandle != link || (e->mFlags & 6) != 2)
+        goto none;  // cold
+    if (e->GetTypeId() != 0xC0366DC7)
+        goto none;  // cold
+    return e;
+none:
+    return nullptr;  // cold
 }

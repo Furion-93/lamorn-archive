@@ -1,10 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern const f32 G_71013BE478 __asm__("g_71013BE478");
 extern const f32 G_71013BE5A4 __asm__("g_71013BE5A4");
@@ -18,7 +14,7 @@ extern const f32 G_71013BEF24 __asm__("g_71013BEF24");
 extern const f32 G_71013BEF78 __asm__("g_71013BEF78");
 
 struct ObjDF4D54 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u64 mUnk18;  // 0x18
     u64 mUnk20;  // 0x20
     u64 mUnk28;  // 0x28
@@ -30,20 +26,20 @@ u32 InitDF4D54(ObjDF4D54* self, u8* a1, u64 a2, u8* a3);
 u32 InitDF4D54(ObjDF4D54* self, u8* a1, u64 a2, u8* a3) {
     alignas(16) u8 frame[0x10];
     u64 v0 = self->mUnk18;
-    At<u32>(frame, 0xC) = 0x0;
-    At<u32>(frame, 0x4) = 0x0;
-    At<u32>(frame, 0x8) = 0x0;
-    u64 v1 = At<u64>((void*)v0, 0x0);
-    u64 v2 = At<u64>((void*)v1, 0x28);
-    ((void (*)(u64, void*, u64, void*))v2)(v0, a1, a2, (frame + 0x4));
+    At<u32>(frame, 0xC) = 0;
+    At<u32>(frame, 0x4) = 0;
+    At<u32>(frame, 0x8) = 0;
+    u64 v1 = At<u64>(v0, 0);
+    u64 v2 = At<u64>(v1, 0x28);
+    ((void (*)(u64, void*, u64, void*))v2)(v0, a1, a2, frame + 0x4);
     u64 v3 = self->mUnk20;
-    u64 v4 = At<u64>((void*)v3, 0x0);
-    u64 v5 = At<u64>((void*)v4, 0x28);
-    ((void (*)(u64, void*, u64, void*))v5)(v3, a1, (u64)(u32)a2, (frame + 0x8));
+    u64 v4 = At<u64>(v3, 0);
+    u64 v5 = At<u64>(v4, 0x28);
+    ((void (*)(u64, void*, u64, void*))v5)(v3, a1, (u64)(u32)a2, frame + 0x8);
     u64 v6 = self->mUnk28;
-    u64 v7 = At<u64>((void*)v6, 0x0);
-    u64 v8 = At<u64>((void*)v7, 0x28);
-    ((void (*)(u64, void*, u64, void*))v8)(v6, a1, (u64)(u32)a2, (frame + 0xC));
+    u64 v7 = At<u64>(v6, 0);
+    u64 v8 = At<u64>(v7, 0x28);
+    ((void (*)(u64, void*, u64, void*))v8)(v6, a1, (u64)(u32)a2, frame + 0xC);
     f32 t0 = (f32)(s32)(u32)a2;
     f32 v9 = At<f32>(a1, 0x58);
     f32 t1 = v9 + t0;
@@ -88,6 +84,6 @@ u32 InitDF4D54(ObjDF4D54* self, u8* a1, u64 a2, u8* a3) {
     f32 v22 = G_71013BEF78;
     f32 t22 = __builtin_elementwise_fma(t21, v22, t20);
     f32 t23 = v14 * t22;
-    At<f32>(a3, 0x0) = t23;
-    return 0x1;
+    At<f32>(a3, 0) = t23;
+    return 1;
 }

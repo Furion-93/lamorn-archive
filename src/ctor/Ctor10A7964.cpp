@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017E9B48[] __asm__("g_71017E9B48");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 Vtable_71017E9B48[] __asm__("g_71017E9B48");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 
 struct Obj10A7964 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x150];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x150];
     u64 mUnk158;  // 0x158
     u64 mUnk160;  // 0x160
     u64 mUnk168;  // 0x168
@@ -22,18 +18,18 @@ void Fn_71010A7964(Obj10A7964* self) __asm__("Fn_71010A7964");
 
 // 0x71010A7964
 void Fn_71010A7964(Obj10A7964* self) {
-    self->mUnk00 = G_71017E9B48;
-    Fn_7100226710((u8*)self + 0x8);
-    Fn_7100226710((u8*)self + 0x38);
-    Fn_7100226710((u8*)self + 0x68);
-    Fn_7100226710((u8*)self + 0x98);
-    Fn_7100226710((u8*)self + 0xC8);
-    Fn_7100226710((u8*)self + 0xF8);
-    Fn_7100226710((u8*)self + 0x128);
-    At<u32>(self, 0x171) = 0x0;
-    self->mUnk158 = 0x4207000042700000;
-    self->mUnk160 = 0xC248000042F00000;
-    self->mUnk168 = 0x42480000;
-    self->mUnk170 = 0x1;
+    self->mVtable = Vtable_71017E9B48;
+    ResetValueRange((u8*)self + 0x8);
+    ResetValueRange((u8*)self + 0x38);
+    ResetValueRange((u8*)self + 0x68);
+    ResetValueRange((u8*)self + 0x98);
+    ResetValueRange((u8*)self + 0xC8);
+    ResetValueRange((u8*)self + 0xF8);
+    ResetValueRange((u8*)self + 0x128);
+    At<u32>(self, 0x171) = 0;
+    self->mUnk158 = FloatPair(60.0f, 33.75f);
+    self->mUnk160 = FloatPair(120.0f, -50.0f);
+    self->mUnk168 = FloatBits(50.0f);
+    self->mUnk170 = 1;
     At<u16>(self, 0x175) = 0x100;
 }

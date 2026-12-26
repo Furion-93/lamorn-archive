@@ -1,5 +1,6 @@
 // Small helpers of the slot update: voice and sound lookups, containers, shape tests. Names are
 // guesses.
+#include "util/Opaque.h"
 #include "audio/SlotVoice.h"
 #include "audio/SoundShape.h"
 
@@ -55,13 +56,18 @@ void ReserveVoices(SlotVoiceVector* voices, s64 capacity) {
 
 // 0x71000BAA70
 void EnsureCapacity(PendingEvents* events, s64 capacity) {
-    s32 cap = events->mOnHeap ? events->mHeap.mCapacity : 64;
+    u32 onHeap = events->mOnHeap;
+    s32 heap = *(volatile s32*)&events->mHeap.mCapacity;  // read in both cases
+    s32 cap = onHeap ? heap : 64;
     if ((u64)(s64)cap >= (u64)capacity)
         return;
-    u32 n = cap * 2;
-    s64 grow = (s32)(n > 1 ? n : 1);
-    while ((u64)grow < (u64)capacity)
-        grow <<= 1;
+    u32 n = Opaque(cap * 2);
+    s64 next = (s32)(n > 1 ? n : 1);
+    s64 grow;
+    do {
+        grow = next;
+        next <<= 1;
+    } while ((u64)grow < (u64)capacity);
     ReservePending(events, grow);
 }
 
@@ -78,13 +84,10 @@ void PushPending(PendingEvents* events, const SlotEvent* event) {
 }
 
 // 0x71001FAE58
-bool AabbContains(const void* box, const AudioVec3* p) {
+[[gnu::cold]] bool AabbContains(const void* box, const AudioVec3* p) {  // hot 1
     const auto* b = (const decltype(SoundShape::mAabb)*)box;
-    if (!(p->x >= b->mMin[0] && p->x <= b->mMax[0]))
-        return false;
-    if (!(p->y >= b->mMin[1] && p->y <= b->mMax[1]))
-        return false;
-    return p->z >= b->mMin[2] && p->z <= b->mMax[2];
+    return ((p->x >= b->mMin[0]) & (p->x <= b->mMax[0])) && ((p->y >= b->mMin[1]) & (p->y <= b->mMax[1])) &&
+           p->z >= b->mMin[2] && p->z <= b->mMax[2];
 }
 
 // 0x7100482E10

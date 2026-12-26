@@ -1,10 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71017DA3E8[] __asm__("g_71017DA3E8");
+extern u8 Vtable_71017DA3E8[] __asm__("g_71017DA3E8");
 
 struct Obj1009004 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -18,13 +19,13 @@ void Fn_7101009004(Obj1009004* self) __asm__("Fn_7101009004");
 
 // 0x7101009004
 void Fn_7101009004(Obj1009004* self) {
-    self->mUnk30 = 0x0;
-    self->mUnk00 = G_71017DA3E8;
-    self->mUnk08 = 0x0;
-    asm volatile("" ::: "memory");
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x4;
-    self->mUnk38 = 0x1;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
+    self->mUnk30 = 0;
+    self->mVtable = Vtable_71017DA3E8;
+    self->mUnk08 = 0;
+    KEEP_STORE_ORDER();
+    self->mUnk20 = 0;
+    self->mUnk28 = 4;
+    self->mUnk38 = 1;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
 }

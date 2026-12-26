@@ -1,22 +1,6 @@
 // Resource factories that build their object through a loader callback (SWSH, DPSM). Names are guesses.
+#include "res/LoaderCallback.h"
 #include "util/KeyedSharedPtr.h"
-
-struct LoaderCallback;
-typedef void (*LoaderFn)(u64 a, u64 b, u32 c, u64 d);
-typedef void (*LoaderInvoker)(const LoaderCallback* cb, u64 a, u64 b, u32 c, u64 d);
-
-// a callable with its target stored inline: mCallable points at the callback itself
-struct LoaderCallback {
-    const LoaderCallback* mCallable;  // 0x00
-    LoaderInvoker mInvoke;            // 0x08
-    u64 mUnk10;                       // 0x10
-    LoaderFn mFn;                     // 0x18
-
-    [[gnu::always_inline]] LoaderCallback(LoaderFn fn);
-};
-void InvokeLoader(const LoaderCallback* cb, u64 a, u64 b, u32 c, u64 d) __asm__("Fn_7100DDB658");
-
-inline LoaderCallback::LoaderCallback(LoaderFn fn) : mCallable(this), mInvoke(InvokeLoader), mUnk10(0), mFn(fn) {}
 
 struct Resource {};
 struct LoadedResource : Resource {};

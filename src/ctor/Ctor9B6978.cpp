@@ -1,29 +1,25 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
 extern u8 G_71013AD37B[] __asm__("g_71013AD37B");  // "g_fpla_psychic_chain_swingGrid"
 extern u8 G_71013B8C4E[] __asm__("g_71013B8C4E");  // "g_fpla_pyschic_chain_release"
 extern u8 G_71013BD902[] __asm__("g_71013BD902");  // "g_legs_psychic_chain"
-extern u8 G_710180CB10[] __asm__("g_710180CB10");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 Vtable_710180CB10[] __asm__("g_710180CB10");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 void Fn_71007774AC(void*) __asm__("Fn_71007774AC");
-void Fn_FxEvent9B6AF0_C2Ev(void*) __asm__("_ZN13FxEvent9B6AF0C2Ev");
-void Fn_InitIdRefs50D52C(void*) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");
+void ConstructFxEvent9B6AF0(void*) __asm__("_ZN13FxEvent9B6AF0C2Ev");
+void InitIdRefs50D52C(void*) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");
 
 struct Obj9B6978 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -60,7 +56,8 @@ struct Obj9B6978 {
     u32 mUnk238;  // 0x238
     u8 mPad23C[0x134];
     u32 mUnk370;  // 0x370
-    u8 mPad374[0x8];
+    f32 mUnk374;  // 0x374
+    f32 mUnk378;  // 0x378
     u8 mUnk37C;  // 0x37C
 };
 
@@ -68,59 +65,59 @@ void Fn_71009B6978(Obj9B6978* self) __asm__("Fn_71009B6978");
 
 // 0x71009B6978
 void Fn_71009B6978(Obj9B6978* self) {
-    self->mUnk00 = G_710180CB10;
-    u64 r0 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r0, 0x10);
-    At<Copy8<16>>(self, 0x8) = At<Copy8<16>>((void*)r0, 0x0);
+    self->mVtable = Vtable_710180CB10;
+    u8* r0 = (u8*)GetNoRef();
+    u32 v0 = At<u32>(r0, 0x10);
+    At<Copy8<16>>(self, 0x8) = At<Copy8<16>>(r0, 0);
     __builtin_memset((u8*)self + 0x1C, 0, 0x10);
     self->mUnk18 = v0;
     Fn_71007774AC((u8*)self + 0x2C);
-    u64 r2 = Fn_71001CFE90();
-    u32 v3 = At<u32>((void*)r2, 0x10);
-    At<Copy8<16>>(self, 0x3C) = At<Copy8<16>>((void*)r2, 0x0);
+    u8* r2 = (u8*)GetNoRef();
+    u32 v3 = At<u32>(r2, 0x10);
+    At<Copy8<16>>(self, 0x3C) = At<Copy8<16>>(r2, 0);
     self->mUnk4C = v3;
-    Fn_7100226710((u8*)self + 0x50);
+    ResetValueRange((u8*)self + 0x50);
     self->mUnk80 = G_71013AD37B;
-    self->mUnk88 = 0x0;
+    self->mUnk88 = 0;
     self->mUnk90 = 0x1E;
     self->mUnk98 = G_71013B8C4E;
-    self->mUnkA0 = 0x0;
+    self->mUnkA0 = 0;
     self->mUnkA8 = 0x1C;
-    self->mUnkB0 = G_71013A57F2;
+    self->mUnkB0 = kEmptyText;
     __builtin_memset((u8*)self + 0xB8, 0, 0x10);
-    self->mUnkC8 = G_71013A57F2;
+    self->mUnkC8 = kEmptyText;
     self->mUnkE0 = G_71013BD902;
     __builtin_memset((u8*)self + 0xD0, 0, 0x10);
-    self->mUnkE8 = 0x0;
+    self->mUnkE8 = 0;
     self->mUnkF0 = 0x14;
-    Fn_7100226710((u8*)self + 0xF8);
-    Fn_7100226710((u8*)self + 0x128);
-    Fn_7100226710((u8*)self + 0x158);
-    Fn_7100226710((u8*)self + 0x188);
-    u64 r8 = Fn_71001CFE90();
-    u32 v6 = At<u32>((void*)r8, 0x10);
-    At<Copy8<16>>(self, 0x1B8) = At<Copy8<16>>((void*)r8, 0x0);
+    ResetValueRange((u8*)self + 0xF8);
+    ResetValueRange((u8*)self + 0x128);
+    ResetValueRange((u8*)self + 0x158);
+    ResetValueRange((u8*)self + 0x188);
+    u8* r8 = (u8*)GetNoRef();
+    u32 v6 = At<u32>(r8, 0x10);
+    At<Copy8<16>>(self, 0x1B8) = At<Copy8<16>>(r8, 0);
     self->mUnk1C8 = v6;
-    u64 r9 = Fn_71001CFE90();
-    u32 v9 = At<u32>((void*)r9, 0x10);
-    At<Copy8<16>>(self, 0x1CC) = At<Copy8<16>>((void*)r9, 0x0);
+    u8* r9 = (u8*)GetNoRef();
+    u32 v9 = At<u32>(r9, 0x10);
+    At<Copy8<16>>(self, 0x1CC) = At<Copy8<16>>(r9, 0);
     self->mUnk1DC = v9;
-    u64 r10 = Fn_71001CFE90();
-    u32 v12 = At<u32>((void*)r10, 0x10);
-    At<Copy8<16>>(self, 0x1E0) = At<Copy8<16>>((void*)r10, 0x0);
+    u8* r10 = (u8*)GetNoRef();
+    u32 v12 = At<u32>(r10, 0x10);
+    At<Copy8<16>>(self, 0x1E0) = At<Copy8<16>>(r10, 0);
     self->mUnk1F0 = v12;
-    Fn_7100226710((u8*)self + 0x1F8);
-    u64 r12 = Fn_71001CFE90();
-    u32 v15 = At<u32>((void*)r12, 0x10);
-    At<Copy8<16>>(self, 0x228) = At<Copy8<16>>((void*)r12, 0x0);
+    ResetValueRange((u8*)self + 0x1F8);
+    u8* r12 = (u8*)GetNoRef();
+    u32 v15 = At<u32>(r12, 0x10);
+    At<Copy8<16>>(self, 0x228) = At<Copy8<16>>(r12, 0);
     self->mUnk238 = v15;
-    At<u64>(self, 0x23C) = 0x0;
-    Fn_FxEvent9B6AF0_C2Ev((u8*)self + 0x248);
-    Fn_7100226710((u8*)self + 0x290);
-    Fn_InitIdRefs50D52C((u8*)self + 0x2C0);
-    Fn_7100226710((u8*)self + 0x340);
-    self->mUnk370 = 0x0;
-    self->mUnk37C = 0x0;
-    At<f32>(self, 0x374) = 3.0f;
-    At<f32>(self, 0x378) = 10.0f;
+    At<u64>(self, 0x23C) = 0;
+    ConstructFxEvent9B6AF0((u8*)self + 0x248);
+    ResetValueRange((u8*)self + 0x290);
+    InitIdRefs50D52C((u8*)self + 0x2C0);
+    ResetValueRange((u8*)self + 0x340);
+    self->mUnk370 = 0;
+    self->mUnk37C = 0;
+    self->mUnk374 = 3.0f;
+    self->mUnk378 = 10.0f;
 }

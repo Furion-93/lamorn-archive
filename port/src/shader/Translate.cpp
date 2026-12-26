@@ -103,6 +103,8 @@ struct Translator {
     bool usesQuad = false;   // fragment: quad neighbours through fine derivatives (SHFL.BFLY, FSWZADD)
     bool usesShfl = false;   // SHFL through the host subgroup (shfl() helper)
     bool usesLmem = false, usesSmem = false, usesGmem = false, writesGmem = false, usesCc = false, usesCrs = false;
+    bool usesMirror = false;     // reads an image of the surroundings at a roughness: "Reflections" of the port
+    bool usesShade = false;      // compares with a flat shadow map: "Shadow Edges" of the port
     bool usesAlphaTest = false;  // pixel shader writes target 0: NVN alpha test before the write
     bool usesPosIn = false;
     bool passLayer = false, passViewport = false;  // passthrough geometry shader writes them
@@ -1237,8 +1239,14 @@ struct Translator {
             for (size_t i = 0; i < a.gradX.size(); i++) gx.push_back(F(a.gradX[i])), gy.push_back(F(a.gradY[i]));
             return "textureGrad(" + s + ", " + coord + ", " + join(gx, "vec") + ", " + join(gy, "vec") + ")";
         }
-        if (a.lodZero) call = "textureLod(" + s + ", " + coord + dcArg + ", 0.0)";
-        else if (!a.lod.empty()) call = "textureLod(" + s + ", " + coord + dcArg + ", " + F(a.lod) + ")";
+        if (a.key.shadow && a.key.dim == 2 && !a.key.array && !a.key.ms && stage == Stage::Fragment && a.lod.empty() && a.bias.empty()) {
+            usesShade = true;
+            call = "shade(" + s + ", " + coord + (a.lodZero ? ", true)" : ", false)");
+        } else if (a.lodZero) call = "textureLod(" + s + ", " + coord + dcArg + ", 0.0)";
+        else if (!a.lod.empty() && a.key.dim == 4 && !a.key.array && !a.key.shadow && stage == Stage::Fragment) {
+            usesMirror = true;
+            call = "mirror(" + s + ", " + coord + ", " + F(a.lod) + ")";
+        } else if (!a.lod.empty()) call = "textureLod(" + s + ", " + coord + dcArg + ", " + F(a.lod) + ")";
         else if (!a.bias.empty()) call = "texture(" + s + ", " + coord + dcArg + ", " + F(a.bias) + ")";
         else call = "texture(" + s + ", " + coord + dcArg + ")";
         if (a.key.shadow && (a.lodZero || !a.lod.empty()) && (a.key.dim == 4 || (a.key.dim == 2 && a.key.array))) {
@@ -3171,6 +3179,7 @@ struct Translator {
             tb.name = t.second;
             out.textures.push_back(tb);
         }
+        int mirrorBinding = binding;
         int unit = 0;
         for (auto& [key, use] : images) {
             static const char* const kTypes[] = {"", "image1D", "image2D", "image3D"};
@@ -3218,6 +3227,80 @@ struct Translator {
   case 7u: return a >= r;
   default: return true;
   }
+}
+)";
+        }
+        if (usesShade) {
+            // The game takes the mean of 3 x 3 texels. Soft: of four of these around the place, turned so that they overlap. Lights
+            // have a map of their own or a square in a common one, both on a grid of `y` texels: towards its lines the four draw
+            // together, so none reads what belongs to another light or lies outside
+            h << "layout(location = 2) uniform vec2 shadow_soft;  // texels, 0: as the game; grid\n";
+            h << R"(float shade(sampler2DShadow t, vec3 c, bool top) {
+  if (shadow_soft.x == 0.0) return top ? textureLod(t, c, 0.0) : texture(t, c);
+  vec2 size = vec2(textureSize(t, 0)), at = mod(c.xy * size, shadow_soft.y), edge = min(at, shadow_soft.y - at);
+  float r = min(shadow_soft.x, max(min(edge.x, edge.y) - 0.5, 0.0) * 0.8);
+  vec2 o = vec2(1.0, 0.4) * r / size, q = vec2(-0.4, 1.0) * r / size;
+  return 0.25 * (textureLod(t, vec3(c.xy + o, c.z), 0.0) + textureLod(t, vec3(c.xy - o, c.z), 0.0) + textureLod(t, vec3(c.xy + q, c.z), 0.0) + textureLod(t, vec3(c.xy - q, c.z), 0.0));
+}
+)";
+        }
+        if (usesMirror) {
+            // Materials take what they mirror from an image of the room, by the direction (in the world) and the level for how rough they
+            // are. mirror() first follows that direction through the depth of the picture; where it meets something, that is what shows.
+            // mirror_set: what is right, up and back in the world, with half the picture at distance 1; [10] and [11] of the projection and the
+            // picture's size; from this camera to the one mirror_light was drawn with; steps. All 0: off (see nvn/MirrorPass.inc)
+            for (const char* name : {"mirror_set", "mirror_depth", "mirror_light", "mirror_soft"})
+                h << Fmt("layout(binding = %d) uniform sampler2D %s;\n", mirrorBinding++, name);
+            h << R"(vec4 mirror(samplerCube s, vec3 dir, float lod) {
+  vec4 room = textureLod(s, dir, lod), back = texelFetch(mirror_set, ivec2(2, 0), 0);
+  if (back.w <= 0.0) return room;
+  vec4 right = texelFetch(mirror_set, ivec2(0, 0), 0), up = texelFetch(mirror_set, ivec2(1, 0), 0), view = texelFetch(mirror_set, ivec2(3, 0), 0);
+  vec2 tan = vec2(right.w, up.w);
+  float z = view.y / (view.x + (gl_FragCoord.z - 0.046875) / 0.953125 * 2.0 - 1.0);
+  vec3 p = vec3((gl_FragCoord.xy / view.zw * 2.0 - 1.0) * tan * z, z), n = normalize(cross(dFdx(p), dFdy(p)));  // to the right, up, ahead
+  vec3 w = normalize(dir), r = vec3(dot(w, right.xyz), dot(w, up.xyz), -dot(w, back.xyz));
+  float bumps = length(fwidth(w));  // much from pixel to pixel: single hits would glitter
+  float rough = lod / max(float(textureQueryLevels(s) - 1), 1.0), part = back.w * (1.0 - smoothstep(0.35, 0.65, rough));
+  part *= smoothstep(-0.35, 0.05, r.z);  // towards the camera there are only the backs of things
+  part *= smoothstep(0.03, 0.12, dot(r, dot(n, p) > 0.0 ? -n : n));  // bumps that only the light knows may send it into its own surface
+  if (part <= 0.0 || gl_FragCoord.z < 0.046875) return room;  // in front of that depth: the arm cannon
+  float reach = 60.0;
+  if (r.z < 0.0) reach = min(reach, (0.2 - z) / r.z);
+  vec3 e = p + r * reach;
+  vec2 a = p.xy / (tan * p.z), b = e.xy / (tan * e.z), way = b - a;
+  vec2 border = (sign(way) - a) / (abs(way) + 1e-6) * sign(way);  // where the way leaves the picture
+  float cut = clamp(min(border.x, border.y), 0.0, 1.0);
+  if (length(way * cut * view.zw) < 3.0) return room;
+  float steps = texelFetch(mirror_set, ivec2(7, 0), 0).x, from = 0.0, to = 0.0, there = 0.0, gap = 0.0;
+  bool found = false;
+  for (float i = 1.0; i <= steps; i++) {
+    from = to;
+    float before = there;
+    to = pow(i / steps, 1.6) * cut;  // finer near the start
+    there = 1.0 / mix(1.0 / p.z, 1.0 / e.z, to);
+    float seen = texelFetch(mirror_depth, ivec2(((a + way * to) * 0.5 + 0.5) * view.zw), 0).r;
+    gap = there - seen;
+    if (seen > 0.0 && gap > 0.002 * there && gap < max(abs(there - (i == 1.0 ? p.z : before)) * 1.5, 0.15 + 0.01 * there)) { found = true; break; }
+  }
+  if (!found) return room;
+  for (int i = 0; i < 6; i++) {
+    float mid = (from + to) * 0.5, far = 1.0 / mix(1.0 / p.z, 1.0 / e.z, mid);
+    float seen = texelFetch(mirror_depth, ivec2(((a + way * mid) * 0.5 + 0.5) * view.zw), 0).r;
+    if (seen > 0.0 && far - seen > 0.0) to = mid, there = far, gap = far - seen;
+    else from = mid;
+  }
+  part *= 1.0 - smoothstep(0.15, 0.4 + 0.02 * there, gap);  // it passed behind something
+  vec2 at = a + way * to, rim = smoothstep(vec2(0.0), vec2(0.15), 1.0 - abs(at));
+  part *= rim.x * rim.y;
+  vec4 hit = vec4(at * tan * there, there, 1.0);
+  vec3 old = vec3(dot(texelFetch(mirror_set, ivec2(4, 0), 0), hit), dot(texelFetch(mirror_set, ivec2(5, 0), 0), hit), dot(texelFetch(mirror_set, ivec2(6, 0), 0), hit));
+  if (old.z <= 0.0) return room;
+  vec2 then = old.xy / (tan * old.z);
+  if (abs(then.x) > 0.99 || abs(then.y) > 0.99) return room;
+  then = then * 0.5 + 0.5;
+  vec4 light = mix(textureLod(mirror_light, then, 0.0), textureLod(mirror_soft, then, 0.0), clamp(rough * distance(hit.xyz, p) * 0.8 + bumps * 8.0, 0.0, 1.0));
+  if (light.a < 0.05) return room;
+  return vec4(mix(room.rgb, light.rgb / light.a, part * min(light.a * 2.0, 1.0)), room.a);
 }
 )";
         }

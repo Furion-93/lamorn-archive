@@ -1,18 +1,15 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_710181DD38[] __asm__("g_710181DD38");
+extern u8 Vtable_710181DD38[] __asm__("g_710181DD38");
 void Fn_7100906DA8(void*) __asm__("Fn_7100906DA8");
-void Fn_InitSharedRefNode656078(void*, u64, void*, void*) __asm__("_Z23InitSharedRefNode656078P19SharedRefNode656078jPvRK10TSharedPtrIvE");
+void InitSharedRefNode656078(void*, u64, void*,
+                             void*) __asm__("_Z23InitSharedRefNode656078P19SharedRefNode656078jPvRK10TSharedPtrIvE");
 
 struct Obj9C26D0 {
     void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
@@ -22,68 +19,74 @@ struct Obj9C26D0 {
     u32 mUnk208;  // 0x208
 };
 
-void Fn_71009C26D0(Obj9C26D0* self, u64 a1, u64 a2, u8* a3, u8* a4) __asm__("Fn_71009C26D0");
+struct Arg3_9C26D0 {
+    u8 mPad00[0x8];
+    u64 mUnk08;  // 0x08
+    u64 mUnk10;  // 0x10
+    u64 mUnk18;  // 0x18
+    u32 mUnk20;  // 0x20
+    u8 mPad24[0x1B0];
+    f32 mUnk1D4;  // 0x1D4
+    u32 mUnk1D8;  // 0x1D8
+};
+
+struct Arg4_9C26D0 {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+};
+
+void Fn_71009C26D0(Obj9C26D0* self, u64 a1, u64 a2, Arg3_9C26D0* a3, Arg4_9C26D0* a4) __asm__("Fn_71009C26D0");
 
 // 0x71009C26D0
-void Fn_71009C26D0(Obj9C26D0* self, u64 a1, u64 a2, u8* a3, u8* a4) {
+void Fn_71009C26D0(Obj9C26D0* self, u64 a1, u64 a2, Arg3_9C26D0* a3, Arg4_9C26D0* a4) {
     alignas(16) u8 frame[0x10];
-    u64 v0 = At<u64>(a4, 0x0);
-    u64 v1 = At<u64>(a4, 0x8);
-    At<u64>(frame, 0x0) = v0;
+    u64 v0 = a4->mUnk00;
+    u64 v1 = a4->mUnk08;
+    At<u64>(frame, 0) = v0;
     At<u64>(frame, 0x8) = v1;
-    __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+    ADD_REF_COUNT(v1);
     u64 t4 = (u64)((u64)a2 & 0xFFFFFFFFull);
-    Fn_InitSharedRefNode656078(self, t4, a3, (frame + 0x0));
-    u64 v2 = At<u64>(frame, 0x8);
+    InitSharedRefNode656078(self, t4, a3, (frame + 0));
+    u8* v2 = At<u8*>(frame, 0x8);
     u32 m3;
     for (;;) {
-        u32 t5 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t6 = (u32)(t5 - 0x1u);
+        u32 t5 = __atomic_load_n((u32*)(v2 + 0x8), __ATOMIC_ACQUIRE);
+        u32 t6 = (u32)(t5 - 1);
         u32 t7 = t5;
-        u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t8 != 0) {
-            continue;
-        } else {
+        u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)(v2 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+        if (t8 == 0) {
             m3 = t6;
             break;
         }
     }
-    if ((s32)m3 <= (s32)0x0u) {
+    if ((s32)m3 <= 0) {
         u64 v3 = At<u64>(frame, 0x8);
-        u64 v4 = At<u64>((void*)v3, 0x0);
-        u64 v5 = At<u64>((void*)v4, 0x8);
-        ((void (*)(u64))v5)(v3);
+        ((void (*)(u64))(At<u64>(At<u8*>((void*)v3, 0), 0x8)))(v3);
     }
-    self->mUnk00 = G_710181DD38;
-    u64 v6 = At<u64>(a3, 0x8);
-    self->mUnk38 = v6;
-    u64 v7 = At<u64>(a3, 0x10);
-    u64 v8 = At<u64>(a3, 0x18);
+    self->mUnk00 = Vtable_710181DD38;
+    self->mUnk38 = a3->mUnk08;
+    u64 v7 = a3->mUnk10;
+    u64 v8 = a3->mUnk18;
     self->mUnk40 = v7;
     self->mUnk48 = v8;
-    u64 v9 = (u64)(s32)At<u32>(a3, 0x20);
+    u64 v9 = (u64)(s32)a3->mUnk20;
     self->mUnk50 = (u32)v9;
-    if (!((u32)v9 == 0)) {
-        u64 l0 = (u64)(u64)(u8*)a3 + 0x24;
+    if ((u32)v9 != 0) {
+        u64 l0 = (u64)(u8*)a3 + 0x24;
         u64 l1 = v9;
-        u64 l2 = (u64)(u64)(u8*)self + 0x54;
+        u64 l2 = (u64)(u8*)self + 0x54;
         for (;;) {
-            u64 v10 = At<u64>((void*)l0, 0x0);
+            u64 v10 = At<u64>((void*)l0, 0);
             u64 v11 = At<u64>((void*)l0, 0x8);
-            u64 t9 = (u64)(l1 - 0x1ull);
-            At<u64>((void*)l2, 0x0) = v10;
+            u64 t9 = l1 - 1;
+            At<u64>((void*)l2, 0) = v10;
             At<u64>((void*)l2, 0x8) = v11;
-            if (l1 != 0x1ull) {
-                u64 nl0 = (u64)(u64)(u8*)l0 + 0x10;
-                u64 nl1 = t9;
-                u64 nl2 = (u64)(u64)(u8*)l2 + 0x10;
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
-                continue;
-            } else {
+            if (l1 == 1) {
                 break;
             }
+            l0 = (u64)(u8*)l0 + 0x10;
+            l1 = t9;
+            l2 = (u64)(u8*)l2 + 0x10;
         }
     }
     u64 v12 = At<u64>(a3, 0x1B4);
@@ -94,31 +97,25 @@ void Fn_71009C26D0(Obj9C26D0* self, u64 a1, u64 a2, u8* a3, u8* a4) {
     u64 v15 = At<u64>(a3, 0x1CC);
     At<u64>(self, 0x1F4) = v14;
     At<u64>(self, 0x1FC) = v15;
-    f32 v16 = At<f32>(a3, 0x1D4);
-    self->mUnk204 = v16;
-    u64 v17 = (u64)(s32)At<u32>(a3, 0x1D8);
+    self->mUnk204 = a3->mUnk1D4;
+    u64 v17 = (u64)(s32)a3->mUnk1D8;
     self->mUnk208 = (u32)v17;
-    if (!((u32)v17 == 0)) {
-        u64 l3 = (u64)(u64)(u8*)a3 + 0x1DC;
+    if ((u32)v17 != 0) {
+        u64 l3 = (u64)(u8*)a3 + 0x1DC;
         u64 l4 = v17;
-        u64 l5 = (u64)(u64)(u8*)self + 0x20C;
+        u64 l5 = (u64)(u8*)self + 0x20C;
         for (;;) {
-            u64 v18 = At<u64>((void*)l3, 0x0);
+            u64 v18 = At<u64>((void*)l3, 0);
             u64 v19 = At<u64>((void*)l3, 0x8);
-            u64 t10 = (u64)(l4 - 0x1ull);
-            At<u64>((void*)l5, 0x0) = v18;
+            u64 t10 = l4 - 1;
+            At<u64>((void*)l5, 0) = v18;
             At<u64>((void*)l5, 0x8) = v19;
-            if (l4 != 0x1ull) {
-                u64 nl3 = (u64)(u64)(u8*)l3 + 0x10;
-                u64 nl4 = t10;
-                u64 nl5 = (u64)(u64)(u8*)l5 + 0x10;
-                l3 = nl3;
-                l4 = nl4;
-                l5 = nl5;
-                continue;
-            } else {
+            if (l4 == 1) {
                 break;
             }
+            l3 = (u64)(u8*)l3 + 0x10;
+            l4 = t10;
+            l5 = (u64)(u8*)l5 + 0x10;
         }
     }
     Fn_7100906DA8((u8*)self + 0x240);

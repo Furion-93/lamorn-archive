@@ -34,16 +34,16 @@ struct RetC5C274 {
 RetC5C274 InitC5C274(ObjC5C274* self, u8* a1);
 
 // 0x7100C5C274
-RetC5C274 InitC5C274(ObjC5C274* self, u8* a1) {
+RetC5C274 InitC5C274(ObjC5C274* self, u8* a1) {  // hot 100000
     alignas(16) u8 frame[0x40];
     RetC5C274 ret;
     u64 r0 = Fn__ZnwmPKcPv(0x40, G_71013B3A56, 0x0);
     u64 v0 = At<u64>(a1, 0x0);
     u64 v1 = At<u64>(a1, 0x8);
     __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    At<u64>((void*)r0, 0x10) = v1;
     At<void*>((void*)r0, 0x0) = G_71017E3790;
     At<u64>((void*)r0, 0x8) = v0;
+    At<u64>((void*)r0, 0x10) = v1;
     __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     u64 v2 = At<u64>((void*)r0, 0x8);
     At<void*>((void*)r0, 0x0) = G_71017E6788;
@@ -100,9 +100,7 @@ RetC5C274 InitC5C274(ObjC5C274* self, u8* a1) {
     if ((s32)m10 <= (s32)0x0u) {
         u64 v11 = At<u64>((void*)m8, 0x0);  // warm 1
         u64 v12 = At<u64>((void*)v11, 0x8);  // warm 1
-        ((void (*)(u64, u64))v12)(m8, v12);  // warm 1
-        return ret;  // warm 1
-    } else {
-        return ret;
+        ((void (*)(u64))v12)(m8);  // warm 1
     }
+    return ret;
 }

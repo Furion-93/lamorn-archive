@@ -1,24 +1,18 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Result Fn_71006672C0(void*, u64) __asm__("Fn_71006672C0");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj667178 {
-    u8 mPad0[0x184];
+    u8 mPad00[0x184];
     f32 mUnk184;  // 0x184
     u8 mPad188[0xC];
     f32 mUnk194;  // 0x194
@@ -43,25 +37,31 @@ struct Ret667178 {
     f32 mUnk2C;  // 0x2C
 };
 
-Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) __asm__("Fn_7100667178");
+struct Arg2_667178 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+Ret667178 Fn_7100667178(Obj667178* self, u64 a1, Arg2_667178* a2) __asm__("Fn_7100667178");
 
 // 0x7100667178
-Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
+Ret667178 Fn_7100667178(Obj667178* self, u64 a1, Arg2_667178* a2) {
     alignas(16) u8 frame[0x30];
     Ret667178 ret;
-    new ((frame + 0x0)) Result(Fn_71006672C0(self, a1));
+    new (frame) Result(Fn_71006672C0(self, a1));
     f32 v0 = At<f32>(frame, 0x4);
     f32 v1 = At<f32>(frame, 0x14);
-    f32 v2 = At<f32>(a2, 0x0);
-    f32 v3 = At<f32>(a2, 0x4);
+    f32 v2 = a2->mUnk00;
+    f32 v3 = a2->mUnk04;
     f32 t0 = v1 * v3;
     f32 v4 = At<f32>(frame, 0x24);
-    f32 v5 = At<f32>(a2, 0x8);
+    f32 v5 = a2->mUnk08;
     f32 t1 = __builtin_elementwise_fma(v2, v0, t0);
     f32 t2 = __builtin_elementwise_fma(v5, v4, t1);
     f32 t3 = __builtin_fabsf(t2);
     if (!(t3 > 0.25f)) {
-        f32 v6 = At<f32>(frame, 0x0);
+        f32 v6 = At<f32>(frame, 0);
         f32 v7 = At<f32>(frame, 0x10);
         [[gnu::nodebug]] f32 t4 = v3 * v7;
         f32 v8 = At<f32>(frame, 0x20);
@@ -71,9 +71,9 @@ Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
         if (!(t7 > 0.25f)) {
             f32 v9 = At<f32>(frame, 0x8);
             f32 v10 = At<f32>(frame, 0xC);
-            f32 t8 = -(v0);
-            f32 t9 = -(v1);
-            f32 t10 = -(v4);
+            f32 t8 = -v0;
+            f32 t9 = -v1;
+            f32 t10 = -v4;
             ret.mUnk08 = t8;
             ret.mUnk0C = v10;
             ret.mUnk00 = v6;
@@ -91,9 +91,9 @@ Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
             ret.mUnk20 = v8;
             ret.mUnk24 = v13;
         } else {
-            u32 v15 = (u32)self->mUnk1B0;
+            u32 v15 = self->mUnk1B0;
             if (v15 == 0) {
-                Fn_memcpy(&ret, (frame + 0x0), 0x30);
+                RawMemcpy(&ret, frame, 0x30);
             } else {
                 f32 v16 = self->mUnk184;
                 f32 v17 = self->mUnk194;
@@ -108,15 +108,15 @@ Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
                 f32 v21 = At<f32>(frame, 0x28);
                 f32 t16 = __builtin_elementwise_fma(v21, v18, t14);
                 if (t15 > t16) {
-                    Fn_memcpy(&ret, (frame + 0x0), 0x30);
+                    RawMemcpy(&ret, frame, 0x30);
                 } else {
                     ret.mUnk00 = v6;
                     ret.mUnk04 = v19;
                     f32 v22 = At<f32>(frame, 0xC);
                     f32 v23 = At<f32>(frame, 0x1C);
-                    f32 t17 = -(v0);
-                    f32 t18 = -(v1);
-                    f32 t19 = -(v4);
+                    f32 t17 = -v0;
+                    f32 t18 = -v1;
+                    f32 t19 = -v4;
                     f32 v24 = At<f32>(frame, 0x2C);
                     ret.mUnk10 = v7;
                     ret.mUnk14 = v20;
@@ -132,7 +132,7 @@ Ret667178 Fn_7100667178(Obj667178* self, u64 a1, u8* a2) {
             }
         }
     } else {
-        Fn_memcpy(&ret, (frame + 0x0), 0x30);
+        RawMemcpy(&ret, frame, 0x30);
     }
     return ret;
 }

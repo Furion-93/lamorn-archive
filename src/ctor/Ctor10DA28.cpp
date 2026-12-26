@@ -1,6 +1,8 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,14 +13,9 @@ struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern u8 G_71013BF508[] __asm__("g_71013BF508") __attribute__((aligned(8)));
-f64 Fn_acos(f64) __asm__("acos");
+f64 acos(f64) __asm__("acos");
 
 struct Obj10DA28 {
     f64 mUnk00;  // 0x00
@@ -51,7 +48,7 @@ Floats3f Get10DA28(Obj10DA28* self) {
         m22 = 0.0f;
         m23 = 0.0f;
         m25 = 0.0f;
-        m31 = (u64)(u64)self;
+        m31 = (u64)self;
     } else {
         f64 t4 = t3 + -1.0;
         f64 v3 = At<f64>(G_71013BF508, 0);
@@ -64,13 +61,13 @@ Floats3f Get10DA28(Obj10DA28* self) {
             m5 = 0.0f;
             m6 = 0.0f;
             m8 = 0.0f;
-            m12 = (u64)(u64)self;
+            m12 = (u64)self;
         } else {
             f64 t6 = -1.0 - t3;
             f64 t7 = (t6 >= 0.0) ? -1.0 : t3;
             f64 t8 = t7 + -1.0;
             f64 t9 = (t8 >= 0.0) ? 1.0 : t7;
-            f64 r0 = Fn_acos(t9);
+            f64 r0 = acos(t9);
             u64 xj0_0 = JUNK_X(0);
             f64 v4 = self->mUnk28;
             f64 v5 = self->mUnk30;
@@ -129,4 +126,3 @@ Floats3f Get10DA28(Obj10DA28* self) {
     }
     return {m22, m23, m25};
 }
-

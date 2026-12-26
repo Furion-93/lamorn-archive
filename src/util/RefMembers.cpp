@@ -1,4 +1,5 @@
 // Releasing reference members and clearing reference arrays. Names are guesses.
+#include "util/SharedPtr.h"
 #include "util/RefCounted.h"
 
 struct RefItem16 {
@@ -227,8 +228,14 @@ struct RefItems6CA6E8 {
 
 // 0x71006CA6E8
 void RefItems6CA6E8::Clear() {
-    for (RefItem16 *it = mData, *end = mData + mCount; it != end; ++it)
-        it->~RefItem16();
+    if (s32 n = mCount) {  // count 10
+#pragma clang loop unroll(disable)
+        for (RefItem16 *it = mData, *end = it + n; it != end; ++it) {  // count 50
+            RefCounted* r = it->mRef.mPtr;  // count 10
+            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+                it->mRef.mPtr->Destroy();  // cold
+        }
+    }
     mCount = 0;
 }
 
@@ -242,9 +249,13 @@ struct RefItems6B6E58 {
 };
 
 // 0x71006B6E58
-void RefItems6B6E58::Clear() {
-    for (RefItem16 *it = mData, *end = mData + mCount; it != end; ++it)
-        it->~RefItem16();
+[[gnu::cold]] void RefItems6B6E58::Clear() {
+    typedef TSharedPtr<void> Item;
+    if (mCount != 0) {
+#pragma nounroll
+        for (Item *it = (Item*)mData, *end = (Item*)mData + mCount; it != end; ++it)
+            it->~Item();
+    }
     mCount = 0;
 }
 
@@ -259,8 +270,14 @@ struct RefItems6616F8 {
 
 // 0x71006616F8
 void RefItems6616F8::Clear() {
-    for (RefItem16 *it = mData, *end = mData + mCount; it != end; ++it)
-        it->~RefItem16();
+    if (s32 n = mCount) {  // count 10
+#pragma clang loop unroll(disable)
+        for (RefItem16 *it = mData, *end = it + n; it != end; ++it) {  // count 50
+            RefCounted* r = it->mRef.mPtr;  // count 10
+            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+                it->mRef.mPtr->Destroy();  // cold
+        }
+    }
     mCount = 0;
 }
 
@@ -275,8 +292,14 @@ struct RefItems5E8368 {
 
 // 0x71005E8368
 void RefItems5E8368::Clear() {
-    for (RefItem16 *it = mData, *end = mData + mCount; it != end; ++it)
-        it->~RefItem16();
+    if (s32 n = mCount) {  // count 10
+#pragma clang loop unroll(disable)
+        for (RefItem16 *it = mData, *end = it + n; it != end; ++it) {  // count 50
+            RefCounted* r = it->mRef.mPtr;  // count 10
+            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+                it->mRef.mPtr->Destroy();  // cold
+        }
+    }
     mCount = 0;
 }
 

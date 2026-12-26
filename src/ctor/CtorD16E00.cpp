@@ -1,22 +1,19 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern ENGINE_API u8 G_71013BE81C[] __asm__("g_71013BE81C") __attribute__((aligned(4)));
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-f32 Fn_FastSin6FEC20(f32) __asm__("_Z13FastSin6FEC20f");
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+f32 FastSin6FEC20(f32) __asm__("_Z13FastSin6FEC20f");
 
 struct ObjD16E00 {
     f32 mUnk00;  // 0x00
     f32 mUnk04;  // 0x04
     f32 mUnk08;  // 0x08
-    u8 mPadC[0x8];
+    u8 mPad0C[0x8];
     f32 mUnk14;  // 0x14
 };
 
@@ -28,7 +25,7 @@ u32 GetD16E00(ObjD16E00* self) {
     f32 v1 = self->mUnk04;
     f32 v2 = self->mUnk08;
     f32 t0 = v1 * v1;
-    f32 v3 = At<f32>(G_71013BEEAC, 0);
+    f32 v3 = At<f32>(kEpsilon, 0);
     f32 t1 = __builtin_elementwise_fma(v0, v0, t0);
     f32 t2 = __builtin_elementwise_fma(v2, v2, t1);
     f32 t3 = __builtin_fabsf(t2);
@@ -51,20 +48,19 @@ u32 GetD16E00(ObjD16E00* self) {
         f32 t11 = t0 * vgetq_lane_f32(t10, 0);
         f32 t12 = -(t0 * vgetq_lane_f32(t10, 0));
         f32 t13 = (v1 >= 0.0f) ? t11 : t12;
-        f32 r0 = Fn_FastSin6FEC20(v4);
+        f32 r0 = FastSin6FEC20(v4);
         f32 v5 = self->mUnk14;
         u32 m3;
         f32 m2;
         if (t13 > r0) {
-            u32 t14 = (u32)((v5 >= 10.0f) ? 0x3u : 0x2u);  // warm 10
-            m3 = t14;  // warm 10
+            m3 = (v5 >= 10.0f) ? 3 : 2;  // warm 10
             m2 = 10.0f;  // warm 10
         } else {
-            f32 t15 = -(r0);
+            f32 t15 = -r0;
             u32 m1;
             f32 m0;
             if (t13 < t15) {
-                u32 t16 = (u32)((v5 >= 10.0f) ? 1 : 0);  // cold
+                u32 t16 = v5 >= 10.0f;  // cold
                 m1 = t16;  // cold
                 m0 = 10.0f;  // cold
             } else {

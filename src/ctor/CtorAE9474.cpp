@@ -36,7 +36,7 @@ u32 Fn_7100AE9474(ObjAE9474* self, u64 a1, u64 a2, f32 f0) {
         u64 l3 = 0x0;
         for (;;) {
             Fn_InitBlockViewAE9500((frame + 0x0), l2);
-            f32 r1 = ((f32 (*)(u64, void*, u64))(u64)a1)(0x0, (frame + 0x0), a2);
+            f32 r1 = ((f32 (*)(u32, void*, u64))(u64)a1)(0x0, (frame + 0x0), a2);
             u64 xj1_0 = JUNK_X(0);
             u64 v2 = At<u64>((void*)l2, 0x8);
             u32 t0 = (u32)((u32)l3 + 0x1u);

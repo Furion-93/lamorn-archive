@@ -1,18 +1,12 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 void Fn_71007B1384(void*, void*) __asm__("Fn_71007B1384");
 void Fn_71007B13EC(void*, u64) __asm__("Fn_71007B13EC");
 
-struct Obj7B11B0 {
-    u8 mData[1];
-};
+struct Obj7B11B0;
 
 void Init7B11B0(Obj7B11B0* self, f32 f0, f32 f1, f32 f2, f32 f3);
 
@@ -35,19 +29,19 @@ void Init7B11B0(Obj7B11B0* self, f32 f0, f32 f1, f32 f2, f32 f3) {
     if (t3 > f3) {
         f32 m18;
         if (t11 >= 0.0f) {
-            Fn_71007B13EC(self, 0x2);
+            Fn_71007B13EC(self, 2);
             f32 t12 = f2 * 0.5f;
-            At<u32>(frame, 0x0) = 0x0;
+            At<u32>(frame, 0) = 0;
             At<f32>(frame, 0x4) = t12;
             At<f32>(frame, 0x8) = f0;
             At<f32>(frame, 0xC) = t11;
-            Fn_71007B1384(self, (frame + 0x0));
-            At<f32>(frame, 0x0) = t12;
+            Fn_71007B1384(self, frame);
+            At<f32>(frame, 0) = t12;
             m18 = t11;
         } else {
             f32 t13 = f3 / f2;
             f32 t14 = __builtin_fabsf(t5);
-            f32 v0 = At<f32>(G_71013BEEAC, 0);
+            f32 v0 = At<f32>(kEpsilon, 0);
             f32 t15 = t13 * 0.5f;
             f32 t16 = t15 * -0.5f;
             if (t14 < v0) {
@@ -68,23 +62,23 @@ void Init7B11B0(Obj7B11B0* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                 f32 t31 = t29 / t30;
                 f32 t32 = t26 - t31;
                 f32 t33 = t20 + t32;
-                Fn_71007B13EC(self, 0x4);
-                At<u32>(frame, 0x0) = 0x0;
+                Fn_71007B13EC(self, 4);
+                At<u32>(frame, 0) = 0;
                 At<f32>(frame, 0x4) = t24;
                 At<f32>(frame, 0x8) = f0;
                 At<f32>(frame, 0xC) = t15;
-                Fn_71007B1384(self, (frame + 0x0));
-                At<f32>(frame, 0x0) = t24;
+                Fn_71007B1384(self, frame);
+                At<f32>(frame, 0) = t24;
                 At<f32>(frame, 0x4) = t20;
                 At<f32>(frame, 0x8) = t15;
                 At<f32>(frame, 0xC) = t15;
-                Fn_71007B1384(self, (frame + 0x0));
-                At<f32>(frame, 0x0) = t20;
+                Fn_71007B1384(self, frame);
+                At<f32>(frame, 0) = t20;
                 At<f32>(frame, 0x4) = t33;
                 At<f32>(frame, 0x8) = t15;
                 At<f32>(frame, 0xC) = t15;
-                Fn_71007B1384(self, (frame + 0x0));
-                At<f32>(frame, 0x0) = t33;
+                Fn_71007B1384(self, frame);
+                At<f32>(frame, 0) = t33;
             } else {
                 f32 t34 = f1 * -0.5f;
                 f32 t35 = __builtin_elementwise_fma(t16, f2, f3);
@@ -92,13 +86,13 @@ void Init7B11B0(Obj7B11B0* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                 f32 t37 = __builtin_elementwise_fma(f0, 0.5f, t34);
                 f32 t38 = t36 / t37;
                 if ((t38 >= 0.0f) ? t38 <= f2 : 0) {
-                    Fn_71007B13EC(self, 0x2);
-                    At<u32>(frame, 0x0) = 0x0;
+                    Fn_71007B13EC(self, 2);
+                    At<u32>(frame, 0) = 0;
                     At<f32>(frame, 0x4) = t38;
                     At<f32>(frame, 0x8) = f0;
                     At<f32>(frame, 0xC) = t15;
-                    Fn_71007B1384(self, (frame + 0x0));
-                    At<f32>(frame, 0x0) = t38;
+                    Fn_71007B1384(self, frame);
+                    At<f32>(frame, 0) = t38;
                 } else {
                     f32 t39 = f0 + f1;
                     f32 t40 = __builtin_elementwise_fma(f0, 0.5f, t16);
@@ -117,41 +111,41 @@ void Init7B11B0(Obj7B11B0* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                     f32 t53 = t51 / t52;
                     f32 t54 = t48 - t53;
                     f32 t55 = t42 + t54;
-                    Fn_71007B13EC(self, 0x4);
-                    At<u32>(frame, 0x0) = 0x0;
+                    Fn_71007B13EC(self, 4);
+                    At<u32>(frame, 0) = 0;
                     At<f32>(frame, 0x4) = t46;
                     At<f32>(frame, 0x8) = f0;
                     At<f32>(frame, 0xC) = t15;
-                    Fn_71007B1384(self, (frame + 0x0));
-                    At<f32>(frame, 0x0) = t46;
+                    Fn_71007B1384(self, frame);
+                    At<f32>(frame, 0) = t46;
                     At<f32>(frame, 0x4) = t42;
                     At<f32>(frame, 0x8) = t15;
                     At<f32>(frame, 0xC) = t15;
-                    Fn_71007B1384(self, (frame + 0x0));
-                    At<f32>(frame, 0x0) = t42;
+                    Fn_71007B1384(self, frame);
+                    At<f32>(frame, 0) = t42;
                     At<f32>(frame, 0x4) = t55;
                     At<f32>(frame, 0x8) = t15;
                     At<f32>(frame, 0xC) = t15;
-                    Fn_71007B1384(self, (frame + 0x0));
-                    At<f32>(frame, 0x0) = t55;
+                    Fn_71007B1384(self, frame);
+                    At<f32>(frame, 0) = t55;
                 }
             }
             m18 = t15;
         }
         m26 = m18;
     } else {
-        Fn_71007B13EC(self, 0x2);
+        Fn_71007B13EC(self, 2);
         f32 t56 = f2 * 0.5f;
-        At<u32>(frame, 0x0) = 0x0;
+        At<u32>(frame, 0) = 0;
         At<f32>(frame, 0x4) = t56;
         At<f32>(frame, 0x8) = f0;
         At<f32>(frame, 0xC) = t11;
-        Fn_71007B1384(self, (frame + 0x0));
-        At<f32>(frame, 0x0) = t56;
+        Fn_71007B1384(self, frame);
+        At<f32>(frame, 0) = t56;
         m26 = t11;
     }
     At<f32>(frame, 0x4) = f2;
     At<f32>(frame, 0x8) = m26;
     At<f32>(frame, 0xC) = f1;
-    Fn_71007B1384(self, (frame + 0x0));
+    Fn_71007B1384(self, frame);
 }

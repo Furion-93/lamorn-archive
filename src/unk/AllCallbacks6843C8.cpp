@@ -29,3 +29,23 @@ bool AllCallbacks6843C8(List6843C8* self, void* arg);  // 0x71006843C8
     }
     return true;
 }
+
+struct ListF81DC4 {
+    u8 _00[0x128];
+    s32 mCount;            // 0x128
+    Bound6843C8* mItems;   // 0x130
+};
+
+bool AllCallbacksF81DC4(ListF81DC4* self, void* arg) __asm__("Fn_7100F81DC4");  // 0x7100F81DC4
+
+// 0x7100F81DC4
+[[gnu::cold]] bool AllCallbacksF81DC4(ListF81DC4* self, void* arg) {  // hot
+    s64 n = self->mCount;
+    if (n) {
+        for (Bound6843C8 *b = self->mItems, *end = b + n; b != end; ++b) {  // cold
+            if (!(b->mSelf->*b->mFn)(arg))  // cold
+                return false;  // cold
+        }
+    }
+    return true;
+}

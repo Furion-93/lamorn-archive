@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern const f32 G_71013BEF24 __asm__("g_71013BEF24");
 void Fn_710102F86C(void*, void*, f32, f32, f32, f32) __asm__("Fn_710102F86C");
-f32 Fn_FastCos66BB40(f32) __asm__("_Z13FastCos66BB40f");
-f32 Fn_FastSin6FEC20(f32) __asm__("_Z13FastSin6FEC20f");
-void Fn_Init102F898(void*) __asm__("_Z11Init102F898P10Obj102F898");
+f32 FastCos66BB40(f32) __asm__("_Z13FastCos66BB40f");
+f32 FastSin6FEC20(f32) __asm__("_Z13FastSin6FEC20f");
+void Init102F898(void*) __asm__("_Z11Init102F898P10Obj102F898");
 
 struct Obj11F0390 {
     u64 mUnk00;  // 0x00
@@ -114,43 +110,38 @@ Ret11F0390 Init11F0390(Obj11F0390* self, u8* a1, u8* a2) {
     alignas(8) u8 loc18[0x8];
     alignas(8) u8 loc0[0x18];
     Ret11F0390 ret;
-    Fn_Init102F898(&ret);
-    f32 v0 = At<f32>(a1, 0x0);
+    Init102F898(&ret);
+    f32 v0 = At<f32>(a1, 0);
     f32 v1 = G_71013BEF24;
     f32 t0 = v0 * v1;
-    f32 v2 = At<f32>(a2, 0x0);
-    f32 t1 = v2 * v1;
-    f32 r1 = Fn_FastCos66BB40(t0);
-    f32 r2 = Fn_FastSin6FEC20(t0);
-    At<f32>(loc28, 0x0) = r1;
+    f32 t1 = At<f32>(a2, 0) * v1;
+    f32 r1 = FastCos66BB40(t0);
+    f32 r2 = FastSin6FEC20(t0);
+    At<f32>(loc28, 0) = r1;
     At<f32>(loc28, 0x4) = r2;
-    f32 r3 = Fn_FastCos66BB40(t1);
-    f32 r4 = Fn_FastSin6FEC20(t1);
-    At<f32>(loc18, 0x0) = r3;
+    f32 r3 = FastCos66BB40(t1);
+    f32 r4 = FastSin6FEC20(t1);
+    At<f32>(loc18, 0) = r3;
     At<f32>(loc18, 0x4) = r4;
-    f32 v3 = At<f32>(a1, 0x4);
-    f32 v4 = At<f32>(a1, 0x8);
-    f32 v5 = At<f32>(a1, 0xC);
-    f32 v6 = At<f32>(a1, 0x10);
-    Fn_710102F86C((loc0 + 0x0), (loc28 + 0x0), v3, v4, v5, v6);
+    Fn_710102F86C(loc0, loc28, At<f32>(a1, 0x4), At<f32>(a1, 0x8), At<f32>(a1, 0xC), At<f32>(a1, 0x10));
     f32 v7 = At<f32>(a2, 0x4);
     f32 v8 = At<f32>(a2, 0x8);
     f32 v9 = At<f32>(a2, 0xC);
     f32 v10 = At<f32>(a2, 0x10);
-    u64 v11 = At<u64>(loc0, 0x0);
+    u64 v11 = At<u64>(loc0, 0);
     u64 v12 = At<u64>(loc0, 0x8);
     u64 v13 = At<u64>(loc0, 0x10);
     ret.mUnk00 = v11;
     ret.mUnk08 = v12;
     ret.mUnk10 = v13;
-    Fn_710102F86C((loc0 + 0x0), (loc18 + 0x0), v7, v8, v9, v10);
+    Fn_710102F86C(loc0, loc18, v7, v8, v9, v10);
     f32 v14 = self->mUnkE8;
     f32 v15 = self->mUnkEC;
     ret.mUnk60 = v14;
     ret.mUnk64 = v15;
     f32 v16 = self->mUnk28;
     f32 v17 = self->mUnk2C;
-    u64 v18 = At<u64>(loc0, 0x0);
+    u64 v18 = At<u64>(loc0, 0);
     u64 v19 = At<u64>(loc0, 0x8);
     ret.mUnk48 = v16;
     ret.mUnk4C = v17;
@@ -217,8 +208,7 @@ Ret11F0390 Init11F0390(Obj11F0390* self, u8* a1, u8* a2) {
     ret.mUnkC8 = v48;
     ret.mUnkCC = v49;
     f32 v50 = self->mUnkD8;
-    f32 v51 = self->mUnkDC;
-    ret.mUnk104 = v51;
+    ret.mUnk104 = self->mUnkDC;
     u32 v52 = self->mUnk84;
     u32 v53 = self->mUnk88;
     ret.mUnkD0 = v52;
@@ -227,8 +217,7 @@ Ret11F0390 Init11F0390(Obj11F0390* self, u8* a1, u8* a2) {
     u64 v55 = self->mUnk98;
     ret.mUnk100 = v50;
     f32 v56 = self->mUnkE0;
-    f32 v57 = self->mUnkE4;
-    ret.mUnk108 = v57;
+    ret.mUnk108 = self->mUnkE4;
     ret.mUnk10C = v56;
     ret.mUnkD8 = v54;
     ret.mUnkE0 = v55;

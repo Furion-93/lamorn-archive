@@ -1,9 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
+#include "util/RawMemory.h"
 
 struct Obj1245798 {
-    u8 mPad0[0x68];
+    u8 mPad00[0x68];
     u64 mUnk68;  // 0x68
     u64 mUnk70;  // 0x70
     u64 mUnk78;  // 0x78
@@ -17,11 +17,11 @@ void Init1245798(Obj1245798* self);
 
 // 0x7101245798
 void Init1245798(Obj1245798* self) {
-    self->mUnk94 = 0x0;
+    self->mUnk94 = 0;
     self->mUnk70 = 0xFFFFFFFF00000000;
-    self->mUnk78 = 0x0;
+    self->mUnk78 = 0;
     self->mUnk80 = 0x7F7FFFFF00000000;
-    self->mUnk68 = 0x0;
-    self->mUnk88 = 0x3F80000000000000;
-    self->mUnk90 = 0x3F800000;
+    self->mUnk68 = 0;
+    self->mUnk88 = FloatPair(0.0f, 1.0f);
+    self->mUnk90 = FloatBits(1.0f);
 }

@@ -1,16 +1,8 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_memcpy(u64, u64, u64) __asm__("memcpy");
+u64 RawMemcpy(u64, u64, u64) __asm__("memcpy");
 
 struct ObjF47FA0 {
     u64 mUnk00;  // 0x00
@@ -40,46 +32,39 @@ Pair2 InitF47FA0(ObjF47FA0* self, u64 a1, f32 f0) {
     At<u32>(loc0, 0x30) = v4;
     u64 v5 = self->mUnk20;
     u64 v6 = self->mUnk28;
-    At<u64>(loc0, 0x0) = v5;
+    At<u64>(loc0, 0) = v5;
     At<u64>(loc0, 0x8) = v6;
-    u64 v7 = self->mUnk30;
-    At<u64>(loc0, 0x10) = v7;
+    At<u64>(loc0, 0x10) = self->mUnk30;
     f32 m0;
     f32 l0 = f0;
-    u64 l1 = 0x0;
+    u64 l1 = 0;
     for (;;) {
-        u64 t0 = (u64)((u64)(u64)self + l1);
-        f32 v8 = At<f32>((void*)t0, 0x54);
+        u8* t0 = (u8*)((u64)((u64)self + l1));
+        f32 v8 = At<f32>(t0, 0x54);
         if (v8 < v2) {
-            f32 nl0 = v8;
-            u64 nl1 = (u64)((u64)l1 + 0x38);
-            l0 = nl0;
-            l1 = nl1;
+            l0 = v8;
+            l1 = (u64)((u64)l1 + 0x38);
             continue;
-        } else {
-            m0 = v8;
-            break;
         }
+        m0 = v8;
+        break;
     }
-    u64 t1 = (u64)((u64)(u64)self + (u64)((u64)l1 + 0x38));
+    u64 t1 = (u64)((u64)self + (u64)((u64)l1 + 0x38));
     u64 m8;
     f32 m6;
-    if ((u64)((u64)l1 + 0x38) != 0x38ull) {
+    if ((u64)l1 + 0x38 != 0x38ull) {
         f32 m2;
         f32 l2 = m0;
         u64 l3 = a1;
         for (;;) {
             f32 v9 = At<f32>((void*)l3, -0x1C);
             if (!(v9 < v2)) {
-                f32 nl2 = v9;
-                u64 nl3 = (u64)((u64)l3 - 0x38);
-                l2 = nl2;
-                l3 = nl3;
+                l2 = v9;
+                l3 = (u64)((u64)l3 - 0x38);
                 continue;
-            } else {
-                m2 = v9;
-                break;
             }
+            m2 = v9;
+            break;
         }
         m8 = (u64)((u64)l3 - 0x38);
         m6 = m2;
@@ -93,20 +78,16 @@ Pair2 InitF47FA0(ObjF47FA0* self, u64 a1, f32 f0) {
                 m5 = l5;  // cold
                 m3 = l4;  // cold
                 break;
-            } else {
-                f32 v10 = At<f32>((void*)l5, -0x1C);
-                if (!(v10 < v2)) {
-                    f32 nl4 = v10;
-                    u64 nl5 = (u64)((u64)l5 - 0x38);
-                    l4 = nl4;
-                    l5 = nl5;
-                    continue;
-                } else {
-                    m5 = (u64)((u64)l5 - 0x38);
-                    m3 = v10;
-                    break;
-                }
             }
+            f32 v10 = At<f32>((void*)l5, -0x1C);
+            if (!(v10 < v2)) {
+                l4 = v10;
+                l5 = (u64)((u64)l5 - 0x38);
+                continue;
+            }
+            m5 = (u64)((u64)l5 - 0x38);
+            m3 = v10;
+            break;
         }
         m8 = m5;
         m6 = m3;
@@ -117,13 +98,13 @@ Pair2 InitF47FA0(ObjF47FA0* self, u64 a1, f32 f0) {
     } else {
         void* m17;
         f32 l6 = m6;
-        u64 l7 = (u64)(u64)self;
+        u64 l7 = (u64)self;
         u64 l8 = t1;
         u64 l9 = m8;
         for (;;) {
-            Fn_memcpy((u64)(u64)(loc38 + 0x0), l8, 0x38);
-            Fn_memcpy(l8, l9, 0x38);
-            u64 r2 = Fn_memcpy(l9, (u64)(u64)(loc38 + 0x0), 0x38);
+            RawMemcpy((u64)(loc38 + 0), l8, 0x38);
+            RawMemcpy(l8, l9, 0x38);
+            u64 r2 = RawMemcpy(l9, (u64)(loc38 + 0), 0x38);
             f32 m9;
             u64 l10 = l8;
             for (;;) {
@@ -131,10 +112,9 @@ Pair2 InitF47FA0(ObjF47FA0* self, u64 a1, f32 f0) {
                 if (v11 < v2) {
                     l10 = (u64)((u64)l10 + 0x38);
                     continue;
-                } else {
-                    m9 = v11;
-                    break;
                 }
+                m9 = v11;
+                break;
             }
             f32 m10;
             f32 l11 = m9;
@@ -142,35 +122,27 @@ Pair2 InitF47FA0(ObjF47FA0* self, u64 a1, f32 f0) {
             for (;;) {
                 f32 v12 = At<f32>((void*)l12, -0x1C);
                 if (!(v12 < v2)) {
-                    f32 nl11 = v12;
-                    u64 nl12 = (u64)((u64)l12 - 0x38);
-                    l11 = nl11;
-                    l12 = nl12;
+                    l11 = v12;
+                    l12 = (u64)((u64)l12 - 0x38);
                     continue;
-                } else {
-                    m10 = v12;
-                    break;
                 }
-            }
-            if ((u64)((u64)l10 + 0x38) < (u64)((u64)l12 - 0x38)) {
-                f32 nl6 = m10;
-                u64 nl7 = r2;
-                u64 nl8 = (u64)((u64)l10 + 0x38);
-                u64 nl9 = (u64)((u64)l12 - 0x38);
-                l6 = nl6;
-                l7 = nl7;
-                l8 = nl8;
-                l9 = nl9;
-                continue;
-            } else {
-                m17 = (u8*)l10 + 0x38;
+                m10 = v12;
                 break;
             }
+            if ((u64)((u64)l10 + 0x38) < (u64)((u64)l12 - 0x38)) {
+                l6 = m10;
+                l7 = r2;
+                l8 = (u64)((u64)l10 + 0x38);
+                l9 = (u64)((u64)l12 - 0x38);
+                continue;
+            }
+            m17 = (u8*)l10 + 0x38;
+            break;
         }
-        m25 = (u64)(u64)m17;
+        m25 = (u64)m17;
     }
-    if (!((u64)((u64)m25 - 0x38) == (u64)(u64)self)) {
-        Fn_memcpy((u64)(u64)self, (u64)((u64)m25 - 0x38), 0x38);
+    if (!((u64)((u64)m25 - 0x38) == (u64)self)) {
+        RawMemcpy((u64)self, (u64)((u64)m25 - 0x38), 0x38);
     }
     u32 v13 = At<u32>(loc0, 0x30);
     u64 v14 = At<u64>(loc0, 0x18);
@@ -182,11 +154,10 @@ Pair2 InitF47FA0(ObjF47FA0* self, u64 a1, f32 f0) {
     At<u64>((void*)m25, -0x30) = v15;
     At<u64>((void*)m25, -0x28) = v16;
     At<u32>((void*)m25, -0x20) = v13;
-    u64 v17 = At<u64>(loc0, 0x0);
-    u64 v18 = At<u64>(loc0, 0x8);
+    u64 v17 = At<u64>(loc0, 0);
     u64 v19 = At<u64>(loc0, 0x10);
-    At<u64>((void*)m25, -0x10) = v18;
-    At<u64>((void*)m25, -0x8) = v19;
+    At<u64>((void*)m25, -0x10) = At<u64>(loc0, 0x8);
+    At<u64>((void*)m25, -8) = v19;
     At<u64>((void*)m25, -0x18) = v17;
     return Pair2{(u64)((u64)m25 - 0x38), (u64)t2};
 }

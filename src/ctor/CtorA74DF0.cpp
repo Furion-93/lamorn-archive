@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern ENGINE_API u8 G_71013BFD50[] __asm__("g_71013BFD50");
-extern u8 G_71013CE3CC[] __asm__("g_71013CE3CC");
+extern ENGINE_API u8 kSegmentBase[] __asm__("g_71013BFD50");
+extern u8 kIdentityQuat[] __asm__("g_71013CE3CC");
 extern u8 G_71013CE3D4[] __asm__("g_71013CE3D4");
-void Fn_Record5F88A0_C1Ev(void*) __asm__("_ZN12Record5F88A0C1Ev");
+void ConstructRecord5F88A0(void*) __asm__("_ZN12Record5F88A0C1Ev");
 
 struct ObjA74DF0 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u64 mUnk18;  // 0x18
     u64 mUnk20;  // 0x20
     u64 mUnk28;  // 0x28
@@ -36,26 +32,26 @@ void InitA74DF0(ObjA74DF0* self);
 
 // 0x7100A74DF0
 void InitA74DF0(ObjA74DF0* self) {
-    Fn_Record5F88A0_C1Ev(self);
-    self->mUnk8C = 0x0;
-    u64 v0 = At<u64>(G_71013CE3CC, 0);
+    ConstructRecord5F88A0(self);
+    self->mUnk8C = 0;
+    u64 v0 = At<u64>(kIdentityQuat, 0);
     u64 v1 = At<u64>(G_71013CE3D4, 0);
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
+    self->mUnk20 = 0;
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
     self->mUnk38 = v0;
     self->mUnk40 = v1;
-    self->mUnk18 = 0x0;
-    u64 v2 = At<u64>(G_71013BFD50, 0);
-    u32 v3 = At<u32>(G_71013BFD50, 0x8);
+    self->mUnk18 = 0;
+    u64 v2 = At<u64>(kSegmentBase, 0);
+    u32 v3 = At<u32>(kSegmentBase, 0x8);
     self->mUnk50 = v3;
     self->mUnk5C = v3;
     self->mUnk48 = v2;
     At<u64>(self, 0x54) = v2;
     self->mUnk60 = 0xFFFFFFFF00000000;
     self->mUnk68 = 0x42340000FFFFFFFF;
-    self->mUnk70 = 0x0;
-    self->mUnk78 = 0x3C23D70A00000000;
+    self->mUnk70 = 0;
+    self->mUnk78 = FloatPair(0.0f, 0.01f);
     self->mUnk80 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk88 = 0xFFFFFFFF;
 }

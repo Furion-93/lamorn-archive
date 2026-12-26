@@ -1,21 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE920 __asm__("g_71013BE920");
-f32 Fn_InverseLerpClamped60A850(f32, f32, f32) __asm__("_Z24InverseLerpClamped60A850fff");
+f32 InverseLerpClamped60A850(f32, f32, f32) __asm__("_Z24InverseLerpClamped60A850fff");
 
 struct Obj60AEBC {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     f32 mUnk1C;  // 0x1C
     f32 mUnk20;  // 0x20
     f32 mUnk24;  // 0x24
@@ -31,7 +26,7 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) __asm__("Fn_710060AEBC");
 // 0x710060AEBC
 f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
     f32 v0 = self->mUnk24;
-    u32 v1 = (u32)self->mUnk4C;
+    u32 v1 = self->mUnk4C;
     f32 m43;
     f32 m44;
     if (v1 == 0) {
@@ -40,8 +35,7 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
         u64 m34;
         if (!(v0 > 0.0f)) {
             f32 v3 = self->mUnk44;
-            f32 v4 = G_71013BE920;
-            f32 t0 = v2 * v4;
+            f32 t0 = v2 * G_71013BE920;
             f32 m4;
             f32 m3;
             f32 m6;
@@ -68,13 +62,13 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
                 }
             }
             m6 = 0.0f;
-            m14 = (u64)(u64)self;
+            m14 = (u64)self;
             goto tail3;
             tail2:;
             {
                 self->mUnk48 = m4;
-                self->mUnk4C = 0x1;
-                f32 r0 = Fn_InverseLerpClamped60A850(f0, m3, m4);
+                self->mUnk4C = 1;
+                f32 r0 = InverseLerpClamped60A850(f0, m3, m4);
                 u64 xj0_0 = JUNK_X(0);
                 f32 t7 = 1.0f - r0;
                 m6 = t7;
@@ -85,9 +79,8 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
             m34 = m14;
             goto tail1;
         } else {
-            f32 t8 = f1 - v2;
             f32 v7 = G_71013BE920;
-            f32 t9 = t8 * v7;
+            f32 t9 = (f1 - v2) * v7;
             f32 v8 = self->mUnk40;
             f32 m24;
             f32 m23;
@@ -100,7 +93,7 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
                 f32 v9 = self->mUnk20;
                 if (!(v9 > t14)) {
                     m26 = 0.0f;
-                    m34 = (u64)(u64)self;
+                    m34 = (u64)self;
                     goto tail1;
                 } else {
                     m24 = t14;
@@ -112,7 +105,7 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
                 f32 t15 = f0 - t9;
                 if (!(v10 > t15)) {
                     m26 = 0.0f;
-                    m34 = (u64)(u64)self;
+                    m34 = (u64)self;
                     goto tail1;
                 } else {
                     m24 = v10;
@@ -123,7 +116,7 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
             tail4:;
             {
                 self->mUnk48 = m24;
-                self->mUnk4C = 0x1;
+                self->mUnk4C = 1;
                 m43 = m24;
                 m44 = m23;
                 goto tail0;
@@ -136,20 +129,17 @@ f32 Fn_710060AEBC(Obj60AEBC* self, f32 f0, f32 f1) {
     } else {
         if (!(v0 > 0.0f)) {
             f32 v11 = self->mUnk20;
-            f32 v12 = self->mUnk48;
-            f32 r1 = Fn_InverseLerpClamped60A850(f0, v11, v12);
-            f32 t16 = 1.0f - r1;
-            return t16;
-        } else {
-            f32 v13 = self->mUnk48;
-            f32 v14 = self->mUnk20;
-            m43 = v13;
-            m44 = v14;
-            goto tail0;
+            f32 r1 = InverseLerpClamped60A850(f0, v11, self->mUnk48);
+            return 1.0f - r1;
         }
+        f32 v13 = self->mUnk48;
+        f32 v14 = self->mUnk20;
+        m43 = v13;
+        m44 = v14;
+        goto tail0;
     }
     tail0:;
     {
-        return Fn_InverseLerpClamped60A850(m43, m44, f0);
+        return InverseLerpClamped60A850(m43, m44, f0);
     }
 }

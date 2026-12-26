@@ -57,9 +57,6 @@ struct ValueId {
 
 ValueId ResolveValueIdA61F04(OwnerA620DC* o, EntityWorld* world, void** ref);  // 0x7100A61F04
 
-// m: the original schedules the fmov of the enum value before the two id loads on the hot path. With
-// the id-only reference (0x61C42463) all cold its id copy is right but its body lands after the enum
-// lookup; `count 3` on the id line fixes the layout and moves the fmov.
 // 0x7100A61F04
 ValueId ResolveValueIdA61F04(OwnerA620DC* o, EntityWorld* world, void** ref) {
     DefaultId20 id = kDefaultId20;
@@ -72,6 +69,7 @@ ValueId ResolveValueIdA61F04(OwnerA620DC* o, EntityWorld* world, void** ref) {
             value = -1;  // cold
         } else {
             value = (s32)__builtin_bit_cast(f32, r.value);
+            asm volatile("" ::: "memory");
             id = a->mId;
         }
     } else if (ValueIdRef* b = (ValueIdRef*)CastValueIdRef(ref)) {

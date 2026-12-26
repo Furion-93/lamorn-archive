@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 kIdentity[] __asm__("g_71013C0168");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct ObjA6DEB0 {
     u32 mUnk00;  // 0x00
     u16 mUnk04;  // 0x04
-    u8 mPad6[0x32];
+    u8 mPad06[0x32];
     u32 mUnk38;  // 0x38
     u8 mPad3C[0x28];
     u32 mUnk64;  // 0x64
@@ -39,32 +35,35 @@ struct ObjA6DEB0 {
     u32 mUnk100;  // 0x100
 };
 
-void Fn_7100A6DEB0(ObjA6DEB0* self, u8* a1) __asm__("Fn_7100A6DEB0");
+struct Arg1_A6DEB0 {
+    u32 mUnk00;  // 0x00
+};
+
+void Fn_7100A6DEB0(ObjA6DEB0* self, Arg1_A6DEB0* a1) __asm__("Fn_7100A6DEB0");
 
 // 0x7100A6DEB0
-void Fn_7100A6DEB0(ObjA6DEB0* self, u8* a1) {
-    u32 v0 = At<u32>(a1, 0x0);
-    self->mUnk00 = v0;
-    self->mUnk04 = 0x0;
-    Fn_memcpy((u8*)self + 0x8, G_71013C0168, 0x30);
+void Fn_7100A6DEB0(ObjA6DEB0* self, Arg1_A6DEB0* a1) {
+    self->mUnk00 = a1->mUnk00;
+    self->mUnk04 = 0;
+    RawMemcpy((u8*)self + 0x8, kIdentity, 0x30);
     self->mUnk38 = 0xFFFFFFFF;
-    At<u64>(self, 0x3C) = 0x0;
+    At<u64>(self, 0x3C) = 0;
     __builtin_memset((u8*)self + 0x44, 0, 0x24);
     self->mUnk68 = 0x100000001;
-    self->mUnk70 = 0x0;
-    self->mUnk78 = 0x3F00000000000000;
-    self->mUnk80 = 0x3E8000003F800000;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x4040000040400000;
-    self->mUnk98 = 0x4334000040800000;
-    self->mUnkA0 = 0x3F8000003E800000;
+    self->mUnk70 = 0;
+    self->mUnk78 = FloatPair(0.0f, 0.5f);
+    self->mUnk80 = FloatPair(1.0f, 0.25f);
+    self->mUnk88 = 0;
+    self->mUnk90 = FloatPair(3.0f, 3.0f);
+    self->mUnk98 = FloatPair(4.0f, 180.0f);
+    self->mUnkA0 = FloatPair(0.25f, 1.0f);
     __builtin_memset((u8*)self + 0xA8, 0, 0x20);
-    self->mUnkC8 = 0x0;
-    self->mUnkCA = 0x1;
+    self->mUnkC8 = 0;
+    self->mUnkCA = 1;
     __builtin_memset((u8*)self + 0xCC, 0, 0x14);
     self->mUnkE0 = 0x100000001;
-    self->mUnkE8 = 0x0;
+    self->mUnkE8 = 0;
     __builtin_memset((u8*)self + 0xF0, 0, 0x10);
-    self->mUnk100 = 0x0;
+    self->mUnk100 = 0;
     At<u64>(self, 0x104) = 0xFFFFFFFFFFFFFFFF;
 }

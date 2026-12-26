@@ -17,11 +17,11 @@ Linux** mit eigenem Launcher.
 | | |
 |---|---|
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
-| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley ist nur kurz angesehen. Noch nicht getestet: Ice Belt, Flare Pool, Great Mine und die übrigen Bosse |
+| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Noch nicht gespielt: Ice Belt, Great Mines und die übrigen Bosse |
 | Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
-| Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): erste Testversion für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
+| Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): Testversionen für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 
-Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
+Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
 
 ## Was die PC-Version mitbringt
 
@@ -33,7 +33,10 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
 - Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
 - Sichtfeld von 70 bis 120 Grad
-- Schärfere Schatten und Texturen, mehr Details in der Ferne, Kantenglättung und Nachschärfen
+- Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
+- Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
+- Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
+- Sol-Tal mit wechselndem Wetter (Wolken, Staub, Sandstürme, Gewitter) und Sonnenstrahlen
 - Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
 
 **Steuerung**
@@ -59,7 +62,11 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
   globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
 - **Randomizer:** vertauscht Anzüge, Strahlen und Fähigkeiten nach einem Seed. Mit Logik kommt nichts Nötiges später als im
-  Original
+  Original. Dazu Hinweise beim Speichern, eine Seite mit deinen Funden und das Fenster des Spiels für das, was du bekommst
+  - **Nach der Story:** Start im Sol-Tal mit allen Gebieten offen; besiege die Bosse für ihre Schlüssel und öffne den Chrono-Turm mit 1 bis
+    5 davon
+  - **Kleine Kristalle** können auch Gegenstände enthalten, die Weltkarte markiert die mit einem Einzel-Gegenstand; **Kristallfarben** zeigen, was drin ist.
+    Beides und das Mischen der Erweiterungen braucht eine Liste der Plätze, die [noch nicht beiliegt](CHANGELOG.de.md#neu-randomizer)
 
 **Launcher**
 - Prüft deinen Dump, richtet das Spiel ein und startet es
@@ -102,6 +109,7 @@ Tastenbelegung und Einstellungen stehen in [docs/spielen.md](docs/spielen.md). G
 |---|---|
 | alles im Detail einrichten | [docs/einrichtung.md](docs/einrichtung.md) |
 | eine Funktion dekompilieren oder verbessern | [docs/arbeitsablauf.md](docs/arbeitsablauf.md) |
+| wissen, was sich geändert hat | [CHANGELOG.de.md](CHANGELOG.de.md) |
 | etwas beitragen | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | die PC-Version bauen, starten oder verpacken | [docs/spielen.md](docs/spielen.md) |
 | dekompilierten Code auf der Konsole oder im Emulator testen | [docs/hybrid-build.md](docs/hybrid-build.md) |

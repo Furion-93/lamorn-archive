@@ -1,20 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-u64 Fn_HandleOwnerData4D3818(u64, u64) __asm__("_Z21HandleOwnerData4D3818PK16HandleUser4D3818P11EntityWorld");
+u64 HandleOwnerData4D3818(u64, u64) __asm__("_Z21HandleOwnerData4D3818PK16HandleUser4D3818P11EntityWorld");
 
 struct Obj8C4114 {
     u64 mUnk00;  // 0x00
@@ -27,21 +24,16 @@ Floats4f Get8C4114(Obj8C4114* self);
 Floats4f Get8C4114(Obj8C4114* self) {
     u64 v0 = self->mUnk00;
     u64 t0 = (u64)((u8*)v0) + 0x6F0298ull;
-    u64 v1 = At<u64>((void*)t0, 0x0);
-    u64 r0 = Fn_HandleOwnerData4D3818(v1, v0);
+    u64 r0 = HandleOwnerData4D3818(At<u64>(t0, 0), v0);
     u64 v2 = self->mUnk08;
-    f32 v3 = At<f32>((void*)r0, 0xC);
-    f32 v4 = At<f32>((void*)r0, 0x1C);
-    f32 v5 = At<f32>((void*)r0, 0x2C);
-    f32 v6 = At<f32>((void*)v2, 0xC);
-    f32 v7 = At<f32>((void*)v2, 0x10);
-    f32 t1 = v7 - v4;
-    f32 t2 = v6 - v3;
-    f32 v8 = At<f32>((void*)v2, 0x14);
+    f32 v3 = At<f32>(r0, 0xC);
+    f32 v4 = At<f32>(r0, 0x1C);
+    f32 v5 = At<f32>(r0, 0x2C);
+    f32 t1 = At<f32>(v2, 0x10) - v4;
+    f32 t2 = At<f32>(v2, 0xC) - v3;
+    f32 v8 = At<f32>(v2, 0x14);
     f32 t3 = v8 - v5;
-    f32 t4 = t2 * t2;
-    f32 t5 = __builtin_elementwise_fma(t1, t1, t4);
-    f32 t6 = __builtin_elementwise_fma(t3, t3, t5);
+    f32 t6 = __builtin_elementwise_fma(t3, t3, __builtin_elementwise_fma(t1, t1, t2 * t2));
     f32 m0;
     v4f m1;
     v4f m2;
@@ -63,8 +55,7 @@ Floats4f Get8C4114(Obj8C4114* self) {
         v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t13)), vdup_n_f32(0));
         v4f t15 = vcombine_f32(vrsqrts_f32(vget_low_f32(t9), vget_low_f32(t14)), vdup_n_f32(0));
         v4f t16 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t15)), vdup_n_f32(0));
-        f32 t17 = t6 * vgetq_lane_f32(t16, 0);
-        m0 = t17;
+        m0 = t6 * vgetq_lane_f32(t16, 0);
         m1 = t16;
         m2 = t13;
         m3 = t14;

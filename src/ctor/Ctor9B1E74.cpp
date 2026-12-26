@@ -1,12 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71017C1DD0[] __asm__("g_71017C1DD0");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_71017C1DD0[] __asm__("g_71017C1DD0");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct Obj9B1E74 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
@@ -20,14 +21,14 @@ void Fn_71009B1E74(Obj9B1E74* self, u64 a1) __asm__("Fn_71009B1E74");
 
 // 0x71009B1E74
 void Fn_71009B1E74(Obj9B1E74* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_71017C1DD0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk58 = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_71017C1DD0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk58 = 0;
     self->mUnk60 = 0xFFFFFFFFFFFFFFFF;
-    asm volatile("" ::: "memory");
+    KEEP_STORE_ORDER();
     self->mUnk68 = 0xFFFFFFFF;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
 }

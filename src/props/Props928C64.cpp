@@ -5,7 +5,7 @@
 void Fn_710018F598(void* out, CInputStream& in) __asm__("Fn_710018F598");
 
 struct Blob16 {
-    u8 mData[16];
+    u64 mA, mB;
 };
 
 struct Props928C64 {
@@ -27,7 +27,8 @@ void Fn_7100928C64(Props928C64* p, CInputStream& in) __asm__("Fn_7100928C64");
             {
                 Blob16 tmp;
                 Fn_710018F598(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mUnk08.mA = tmp.mA;
+                p->mUnk08.mB = tmp.mB;
             }
             break;  // cold
         default:  // cold

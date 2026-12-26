@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -17,64 +19,60 @@ struct Floats4f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE74C[] __asm__("g_71013BE74C") __attribute__((aligned(4)));
-extern u8 G_71013BEE0C[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
+extern u8 kNearlyEqualEps[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
 extern u8 G_71013BFA88[] __asm__("g_71013BFA88");
 u64 Fn_71004B9A70(void*, u64) __asm__("Fn_71004B9A70");
-f32 Fn_AngleBetween2D(void*, void*, f32, f32, f32, f32, f32) __asm__("_Z14AngleBetween2DRK5Vec2fS1_");
-u64 Fn_HandleOwner4760C0_ResolveLink(void*, u64, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("_ZN17HandleOwner4760C011ResolveLinkEP11EntityWorld");
-Result Fn_LookAt12CDEC(void*, void*, void*, f32) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
-Floats3f Fn_SafeNormalized(void*) __asm__("_Z14SafeNormalizedPK9AudioVec3");
-u64 Fn_SetAttachTransform216650(u64, u64, void*, u64, u32, u64, f32, f32, f32, f32) __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
-u64 Fn_Vec3NearlyEqual(void*, void*, f32) __asm__("_Z15Vec3NearlyEqualRK5Vec3fS1_f");
-void Fn_memcpy(void*, u64, u64) __asm__("memcpy");
+f32 AngleBetween2D(void*, void*, f32, f32, f32, f32, f32) __asm__("_Z14AngleBetween2DRK5Vec2fS1_");
+u64 HandleOwner4760C0_ResolveLink(void*, u64, f32, f32, f32, f32, f32, f32, f32,
+                                  f32) __asm__("_ZN17HandleOwner4760C011ResolveLinkEP11EntityWorld");
+Result LookAt12CDEC(void*, void*, void*, f32) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
+Floats3f SafeNormalized(void*) __asm__("_Z14SafeNormalizedPK9AudioVec3");
+u64 SetAttachTransform216650(u64, u64, void*, u64, u32, u64, f32, f32, f32,
+                             f32) __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
+u64 Vec3NearlyEqual(void*, void*, f32) __asm__("_Z15Vec3NearlyEqualRK5Vec3fS1_f");
+void RawMemcpy(void*, u64, u64) __asm__("memcpy");
 
 struct ObjBFF2CC {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x80];
     u32 mUnkA8;  // 0xA8
     u8 mPadAC[0x33C];
     u64 mUnk3E8;  // 0x3E8
-    u8 mPad3F0[0xC];
+    u64 mUnk3F0;  // 0x3F0
+    u8 mPad3F8[0x4];
     u8 mUnk3FC;  // 0x3FC
 };
 
-u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) __asm__("Fn_7100BFF2CC");
+u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6,
+                  f32 f7) __asm__("Fn_7100BFF2CC");
 
 // 0x7100BFF2CC
 u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     alignas(4) u8 loc4[0xBC];
     u64 v0 = self->mUnk3E8;
-    At<u64>(self, 0x3F0) = 0x0;
+    self->mUnk3F0 = 0;
     u64 m101;
     if (v0 != 0) {
-        u64 r0 = Fn_HandleOwner4760C0_ResolveLink(self, a1, f0, f1, f2, f3, f4, f5, f6, f7);
+        u64 r0 = HandleOwner4760C0_ResolveLink(self, a1, f0, f1, f2, f3, f4, f5, f6, f7);
         u64 m85;
         if (r0 == 0) {
             m85 = r0;
         } else {
-            u64 v1 = self->mUnk3E8;
-            u32 v2 = At<u32>((void*)v1, 0x0);
+            u8* v1 = (u8*)self->mUnk3E8;
+            u32 v2 = At<u32>(v1, 0);
             u64 m49;
             u64 m67;
-            if (!(v2 != 0x4u)) {
+            if (v2 == 4) {
                 m49 = r0;
                 goto tail0;
             }
             {
                 u64 m15;
                 u64 m32;
-                if (v2 == 0x3u) {
+                if (v2 == 3) {
                     u64 r1 = Fn_71004B9A70(self, a1);
                     if ((((u32)r1 >> 0) & 1) != 0) {
                         m49 = r1;
@@ -85,30 +83,30 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                     }
                 }
                 {
-                    if (!(v2 != 0x2u)) {
-                        u64 v3 = self->mUnk20;
-                        At<u32>(loc4, 0x4) = 0x0;
-                        u64 v4 = At<u64>((void*)r0, 0x20);
-                        u64 v5 = At<u64>((void*)v3, 0x38);
-                        u64 v6 = At<u64>((void*)v4, 0x38);
-                        f32 v7 = At<f32>((void*)v5, 0x3C);
-                        f32 v8 = At<f32>((void*)v5, 0x44);
-                        f32 v9 = At<f32>((void*)v6, 0x44);
-                        f32 v10 = At<f32>((void*)v6, 0x3C);
+                    if (v2 == 2) {
+                        u8* v3 = (u8*)self->mUnk20;
+                        At<u32>(loc4, 0x4) = 0;
+                        u8* v4 = At<u8*>((void*)r0, 0x20);
+                        u8* v5 = At<u8*>(v3, 0x38);
+                        u8* v6 = At<u8*>(v4, 0x38);
+                        f32 v7 = At<f32>(v5, 0x3C);
+                        f32 v8 = At<f32>(v5, 0x44);
+                        f32 v9 = At<f32>(v6, 0x44);
+                        f32 v10 = At<f32>(v6, 0x3C);
                         f32 t0 = v7 - v10;
-                        At<f32>(loc4, 0x0) = t0;
+                        At<f32>(loc4, 0) = t0;
                         f32 t1 = v8 - v9;
                         At<f32>(loc4, 0x8) = t1;
-                        Floats3f r2 = Fn_SafeNormalized((loc4 + 0x0));
+                        Floats3f r2 = SafeNormalized((loc4 + 0));
                         u64 xj2_0 = JUNK_X(0);
-                        f32 v11 = At<f32>((void*)v1, 0x4);
-                        f32 v12 = At<f32>((void*)v6, 0x40);
+                        f32 v11 = At<f32>(v1, 0x4);
+                        f32 v12 = At<f32>(v6, 0x40);
                         f32 t2 = r2.f0 * v11;
                         f32 t3 = r2.f1 * v11;
                         f32 t4 = r2.f2 * v11;
                         f32 t5 = v10 + t2;
                         f32 t6 = t3 + v12;
-                        f32 v13 = At<f32>((void*)v5, 0x40);
+                        f32 v13 = At<f32>(v5, 0x40);
                         f32 t7 = v9 + t4;
                         At<f32>(loc4, 0x30) = t5;
                         At<f32>(loc4, 0x34) = t6;
@@ -123,47 +121,47 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                             m15 = xj2_0;
                             goto tail1;
                         } else {
-                            f32 v14 = At<f32>((void*)v6, 0x8);
-                            f32 v15 = At<f32>((void*)v6, 0x28);
-                            At<f32>(loc4, 0x0) = r2.f0;
+                            f32 v14 = At<f32>(v6, 0x8);
+                            f32 v15 = At<f32>(v6, 0x28);
+                            At<f32>(loc4, 0) = r2.f0;
                             At<f32>(loc4, 0x4) = r2.f2;
                             At<f32>(loc4, 0x84) = v14;
                             At<f32>(loc4, 0x88) = v15;
-                            f32 r3 = Fn_AngleBetween2D((loc4 + 0x0), (loc4 + 0x84), v14, v15, t8, v13, t12);
-                            u64 v16 = At<u64>((void*)r0, 0x20);
-                            u64 v17 = At<u64>((void*)v16, 0x38);
-                            f32 v18 = At<f32>((void*)v17, 0x0);
-                            f32 v19 = At<f32>((void*)v17, 0x20);
+                            f32 r3 = AngleBetween2D((loc4 + 0), (loc4 + 0x84), v14, v15, t8, v13, t12);
+                            u8* v16 = At<u8*>((void*)r0, 0x20);
+                            u8* v17 = At<u8*>(v16, 0x38);
+                            f32 v18 = At<f32>(v17, 0);
+                            f32 v19 = At<f32>(v17, 0x20);
                             [[gnu::nodebug]] f32 t14 = -(v19 * r2.f2);
                             f32 t15 = __builtin_elementwise_fma(-(r2.f0), v18, t14);
                             f32 t16 = (t15 >= 0.0f) ? 1.0f : -1.0f;
                             f32 t17 = r3 * t16;
                             f32 v20 = At<f32>(G_71013BE74C, 0);
-                            u64 v21 = self->mUnk20;
+                            u8* v21 = (u8*)self->mUnk20;
                             f32 t18 = t17 * v20;
                             At<f32>(self, 0x3F0) = t18;
-                            u64 v22 = At<u64>((void*)v21, 0x38);
-                            Fn_memcpy((loc4 + 0x0), v22, 0x2C);
-                            f32 v23 = At<f32>((void*)v6, 0x3C);
-                            f32 v24 = At<f32>((void*)v6, 0x40);
+                            u64 v22 = At<u64>(v21, 0x38);
+                            RawMemcpy((loc4 + 0), v22, 0x2C);
+                            f32 v23 = At<f32>(v6, 0x3C);
+                            f32 v24 = At<f32>(v6, 0x40);
                             At<f32>(loc4, 0x1C) = v24;
                             At<f32>(loc4, 0xC) = v23;
-                            f32 v25 = At<f32>((void*)v6, 0x44);
+                            f32 v25 = At<f32>(v6, 0x44);
                             At<f32>(loc4, 0x2C) = v25;
-                            f32 v26 = At<f32>(G_71013BEE0C, 0);
-                            u64 r5 = Fn_Vec3NearlyEqual((loc4 + 0x30), (u8*)v6 + 0x3C, v26);
+                            f32 v26 = At<f32>(kNearlyEqualEps, 0);
+                            u64 r5 = Vec3NearlyEqual((loc4 + 0x30), v6 + 0x3C, v26);
                             if (!((((u32)r5 >> 0) & 1) != 0)) {
-                                new ((loc4 + 0x0)) Result(Fn_LookAt12CDEC((loc4 + 0x30), (u8*)v6 + 0x3C, G_71013BFA88, 1.9073486328125e-06f));
+                                new ((loc4 + 0)) Result(LookAt12CDEC((loc4 + 0x30), v6 + 0x3C, G_71013BFA88, 1.9073486328125e-06f));
                             }
                             u32 v27 = self->mUnkA8;
                             u64 t19 = (u64)((u64)v27 & 0x1FFFFull);
-                            u64 t20 = (u64)((u64)a1 + (t19 << 4));
-                            u64 t21 = (u64)((u8*)t20) + 0x570160ull;
-                            u64 v28 = At<u64>((void*)t21, 0x0);
-                            u64 v29 = At<u64>((void*)v28, 0x0);
-                            u64 v30 = At<u64>((void*)v29, 0x10);
+                            u8* t20 = (u8*)((u64)((u64)a1 + (t19 << 4)));
+                            u8* t21 = (u8*)((u64)(t20) + 0x570160ull);
+                            u64 v28 = At<u64>(t21, 0);
+                            u8* v29 = At<u8*>((void*)v28, 0);
+                            u64 v30 = At<u64>(v29, 0x10);
                             Floats4f r7 = ((Floats4f (*)(u64))v30)(v28);
-                            u64 r8 = Fn_SetAttachTransform216650(v28, a1, (loc4 + 0x0), 0x1, 0x0, 0x0, r7.f0, r7.f1, r7.f2, r7.f3);
+                            u64 r8 = SetAttachTransform216650(v28, a1, (loc4 + 0), 1, 0, 0, r7.f0, r7.f1, r7.f2, r7.f3);
                             m49 = r8;
                             goto tail0;
                         }
@@ -173,7 +171,7 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                 }
                 tail1:;
                 {
-                    self->mUnk3E8 = 0x0;
+                    self->mUnk3E8 = 0;
                     m32 = m15;
                 }
                 tail2:;
@@ -182,7 +180,7 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
             }
             tail0:;
             {
-                self->mUnk3FC = 0x0;
+                self->mUnk3FC = 0;
                 m67 = m49;
             }
             tail3:;
@@ -190,7 +188,7 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
         }
         m101 = m85;
     } else {
-        m101 = (u64)(u64)self;
+        m101 = (u64)self;
     }
     return m101;
 }

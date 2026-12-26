@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_710180D668[] __asm__("g_710180D668");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 Vtable_710180D668[] __asm__("g_710180D668");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 
 struct ObjA07228 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u32 mUnk48;  // 0x48
@@ -55,31 +51,31 @@ void Fn_7100A07228(ObjA07228* self) __asm__("Fn_7100A07228");
 
 // 0x7100A07228
 void Fn_7100A07228(ObjA07228* self) {
-    self->mUnk00 = G_710180D668;
-    Fn_7100226710((u8*)self + 0x8);
-    u64 r1 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x38) = At<Copy4<20>>((void*)r1, 0x0);
-    u64 r2 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x4C) = At<Copy4<20>>((void*)r2, 0x0);
-    u64 r3 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x60) = At<Copy4<20>>((void*)r3, 0x0);
-    u64 r4 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x74) = At<Copy4<20>>((void*)r4, 0x0);
-    u64 r5 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x88) = At<Copy4<20>>((void*)r5, 0x0);
-    u64 r6 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x9C) = At<Copy4<20>>((void*)r6, 0x0);
-    u64 r7 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xB0) = At<Copy4<20>>((void*)r7, 0x0);
-    u64 r8 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xC4) = At<Copy4<20>>((void*)r8, 0x0);
-    u64 r9 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xD8) = At<Copy4<20>>((void*)r9, 0x0);
-    u64 r10 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xEC) = At<Copy4<20>>((void*)r10, 0x0);
-    u64 r11 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x100) = At<Copy4<20>>((void*)r11, 0x0);
-    u64 r12 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x114) = At<Copy4<20>>((void*)r12, 0x0);
-    self->mUnk128 = 0x3F800000;
+    self->mVtable = Vtable_710180D668;
+    ResetValueRange((u8*)self + 0x8);
+    u64 r1 = GetNoRef();
+    At<Copy4<20>>(self, 0x38) = At<Copy4<20>>(r1, 0);
+    u64 r2 = GetNoRef();
+    At<Copy4<20>>(self, 0x4C) = At<Copy4<20>>(r2, 0);
+    u64 r3 = GetNoRef();
+    At<Copy4<20>>(self, 0x60) = At<Copy4<20>>(r3, 0);
+    u64 r4 = GetNoRef();
+    At<Copy4<20>>(self, 0x74) = At<Copy4<20>>(r4, 0);
+    u64 r5 = GetNoRef();
+    At<Copy4<20>>(self, 0x88) = At<Copy4<20>>(r5, 0);
+    u64 r6 = GetNoRef();
+    At<Copy4<20>>(self, 0x9C) = At<Copy4<20>>(r6, 0);
+    u64 r7 = GetNoRef();
+    At<Copy4<20>>(self, 0xB0) = At<Copy4<20>>(r7, 0);
+    u64 r8 = GetNoRef();
+    At<Copy4<20>>(self, 0xC4) = At<Copy4<20>>(r8, 0);
+    u64 r9 = GetNoRef();
+    At<Copy4<20>>(self, 0xD8) = At<Copy4<20>>(r9, 0);
+    u64 r10 = GetNoRef();
+    At<Copy4<20>>(self, 0xEC) = At<Copy4<20>>(r10, 0);
+    u64 r11 = GetNoRef();
+    At<Copy4<20>>(self, 0x100) = At<Copy4<20>>(r11, 0);
+    u64 r12 = GetNoRef();
+    At<Copy4<20>>(self, 0x114) = At<Copy4<20>>(r12, 0);
+    self->mUnk128 = FloatBits(1.0f);
 }

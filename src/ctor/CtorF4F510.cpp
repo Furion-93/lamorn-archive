@@ -1,12 +1,9 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
-typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "types.h"
+#include "util/RawMemory.h"
+typedef float32x4_t v4f;
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE8B0 __asm__("g_71013BE8B0");
@@ -14,7 +11,7 @@ extern const f32 G_71013BE960 __asm__("g_71013BE960");
 extern const f32 G_71013BE978 __asm__("g_71013BE978");
 
 struct ObjF4F510 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x40];
     u32 mUnk68;  // 0x68
@@ -24,12 +21,10 @@ u32 Fn_7100F4F510(ObjF4F510* self, f32 f0, f32 f1, f32 f2, f32 f3) __asm__("Fn_7
 
 // 0x7100F4F510
 u32 Fn_7100F4F510(ObjF4F510* self, f32 f0, f32 f1, f32 f2, f32 f3) {
-    u32 v0 = self->mUnk68;
-    u32 t0 = (u32)(v0 & 0xFFFFFFFEu);
-    if (t0 == 0x2u) {
+    if ((self->mUnk68 & 0xFFFFFFFEu) == 2) {
         u64 v1 = self->mUnk20;
-        u64 v2 = At<u64>((void*)v1, 0x38);
-        f32 v3 = At<f32>((void*)v2, 0x4);
+        u64 v2 = At<u64>(v1, 0x38);
+        f32 v3 = At<f32>(v2, 0x4);
         u32 t1 = __builtin_bit_cast(u32, v3);
         f32 m19;
         v4f m21;
@@ -39,7 +34,7 @@ u32 Fn_7100F4F510(ObjF4F510* self, f32 f0, f32 f1, f32 f2, f32 f3) {
             m21 = vsetq_lane_f32(f2, vdupq_n_f32(0), 0);
             m22 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
         } else {
-            f32 v4 = At<f32>((void*)v2, 0x14);
+            f32 v4 = At<f32>(v2, 0x14);
             u32 t2 = __builtin_bit_cast(u32, v4);
             f32 m11;
             v4f m13;
@@ -49,7 +44,7 @@ u32 Fn_7100F4F510(ObjF4F510* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                 m13 = vsetq_lane_f32(v4, vdupq_n_f32(0), 0);
                 m14 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
             } else {
-                f32 v5 = At<f32>((void*)v2, 0x24);
+                f32 v5 = At<f32>(v2, 0x24);
                 u32 t3 = __builtin_bit_cast(u32, v5);
                 f32 m4;
                 v4f m6;
@@ -59,8 +54,7 @@ u32 Fn_7100F4F510(ObjF4F510* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                     m6 = vsetq_lane_f32(v4, vdupq_n_f32(0), 0);
                     m7 = vsetq_lane_f32(v5, vdupq_n_f32(0), 0);
                 } else {
-                    f32 t4 = v4 * v4;
-                    f32 t5 = __builtin_elementwise_fma(v3, v3, t4);
+                    f32 t5 = __builtin_elementwise_fma(v3, v3, v4 * v4);
                     f32 v6 = G_71013BE960;
                     f32 t6 = __builtin_elementwise_fma(v5, v5, t5);
                     f32 m0;
@@ -104,11 +98,9 @@ u32 Fn_7100F4F510(ObjF4F510* self, f32 f0, f32 f1, f32 f2, f32 f3) {
             m22 = m14;
         }
         f32 v7 = G_71013BE978;
-        f32 v8 = G_71013BE8B0;
-        u32 t23 = (u32)((m19 <= v7) ? 1 : 0);
-        u32 t24 = (u32)((!(m19 >= v8)) ? 0x0u : t23);
+        u32 t23 = m19 <= v7;
+        u32 t24 = (u32)((!(m19 >= G_71013BE8B0)) ? 0 : t23);
         return t24;
-    } else {
-        return 0x0;
     }
+    return 0;
 }

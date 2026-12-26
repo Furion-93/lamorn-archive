@@ -17,15 +17,14 @@ struct InlineBufArrayA4D1D0 {
 
 void ResetInlineBufsA4D1D0(InlineBufArrayA4D1D0* arr);  // 0x7100A4D1D0
 
-// M: loop latch branches inverted (b.ge exit + b loop) and x0 saved later
 // 0x7100A4D1D0
 void ResetInlineBufsA4D1D0(InlineBufArrayA4D1D0* arr) {
 #pragma nounroll
     for (s64 i = 0; i < arr->mCount; ++i) {  // hot
-        InlineBufEntryA4D1D0* e = &arr->mEntries[i];
-        void* data = e->mData;
-        if (e->mCur == data)
-            e->mCur = e->mInline;
+        InlineBufEntryA4D1D0* e = &arr->mEntries[i];  // count 100000
+        void* data = e->mData;  // count 100000
+        if (e->mCur == data)  // count 100000
+            e->mCur = e->mInline;  // count 100000
         else
             HeapFree(data);  // warm 500
     }

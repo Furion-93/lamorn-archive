@@ -62,3 +62,14 @@ void PushPod14_4DA608(PodElemArray<0x14>* a, const PodElem<0x14>* value) {  // h
         ReservePodElems3D5888(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
     a->mData[a->mCount++] = *value;
 }
+
+void ReservePodElems535D0C(PodElemArray<0x14>* a, u64 count) __asm__("Fn_7100535D0C");  // 0x7100535D0C
+
+void PushPod14_7AC194(PodElemArray<0x14>* a, const PodElem<0x14>* value) __asm__("Fn_71007AC194");  // 0x71007AC194
+
+// 0x71007AC194
+void PushPod14_7AC194(PodElemArray<0x14>* a, const PodElem<0x14>* value) {  // hot 100000
+    if (a->mCount >= a->mCapacity)
+        ReservePodElems535D0C(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+    a->mData[a->mCount++] = *value;
+}

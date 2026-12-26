@@ -1,24 +1,23 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 u64 Fn_71003A02D8(u64) __asm__("Fn_71003A02D8");
-f32 Fn_7100595648(u64) __asm__("Fn_7100595648");
-u64 Fn_CInputStream_ReadByte(u64) __asm__("_ZN12CInputStream8ReadByteEv");
-u64 Fn_CInputStream_ReadShort(u64) __asm__("_ZN12CInputStream9ReadShortEv");
+f32 ReadFloatCurve(u64) __asm__("Fn_7100595648");
+u64 CInputStream_ReadByte(u64) __asm__("_ZN12CInputStream8ReadByteEv");
+u64 CInputStream_ReadShort(u64) __asm__("_ZN12CInputStream9ReadShortEv");
 
 struct ObjE65628 {
     u8 mUnk00;  // 0x00
     u8 mUnk01;  // 0x01
     u8 mUnk02;  // 0x02
-    u8 mPad3[0x1];
+    u8 mPad03[0x1];
     u16 mUnk04;  // 0x04
+    u8 mPad06[0x2];
+    u32 mUnk08;  // 0x08
 };
 
 void InitE65628(ObjE65628* self, u64 a1);
@@ -27,27 +26,27 @@ void InitE65628(ObjE65628* self, u64 a1);
 void InitE65628(ObjE65628* self, u64 a1) {
     u64 r0 = Fn_71003A02D8(a1);
     self->mUnk00 = (u8)(u32)r0;
-    self->mUnk01 = 0x0;
-    u64 r1 = Fn_CInputStream_ReadByte(a1);
+    self->mUnk01 = 0;
+    u64 r1 = CInputStream_ReadByte(a1);
     self->mUnk02 = (u8)(u32)r1;
     self->mUnk04 = 0x60;
-    At<u32>(self, 0x8) = 0x3C2AAAAB;
+    self->mUnk08 = 0x3C2AAAAB;
     u64 r2 = Fn_71003A02D8(a1);
-    u32 t0 = (u32)((u32)r2 & 0xFFu);
+    u32 t0 = (u32)r2 & 0xFFu;
     u64 m11;
-    if (t0 == 0x1u) {
+    if (t0 == 1) {
         self->mUnk01 = (u8)t0;
         self->mUnk04 = (u16)t0;
-        f32 r3 = Fn_7100595648(a1);
+        f32 r3 = ReadFloatCurve(a1);
         At<f32>(self, 0x8) = r3;
-        m11 = 0x0;
+        m11 = 0;
     } else {
         u64 m4;
         if (t0 != 0) {
             m4 = r2;  // cold
         } else {
-            self->mUnk01 = 0x0;
-            u64 r4 = Fn_CInputStream_ReadShort(a1);
+            self->mUnk01 = 0;
+            u64 r4 = CInputStream_ReadShort(a1);
             u32 t1 = (u32)(s16)(u32)r4;
             v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
             self->mUnk04 = (u16)(u32)r4;

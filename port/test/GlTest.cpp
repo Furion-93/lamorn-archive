@@ -574,7 +574,7 @@ static void Run() {
     CHECK(nvnDeviceInitialize(&device, &builder));
 
     // memory: textures in one pool, buffers + shader code + command memory in another
-    static std::vector<uint8_t> texMem(4 << 20), bufMem(1 << 20), cmdMem(1 << 16);
+    static std::vector<uint8_t> texMem(8 << 20), bufMem(1 << 20), cmdMem(1 << 16);
     auto pool = [&](Obj* p, std::vector<uint8_t>& mem) {
         nvnMemoryPoolBuilderSetDefaults(&builder);
         nvnMemoryPoolBuilderSetDevice(&builder, &device);
@@ -3081,6 +3081,141 @@ static void Run() {
             nvnTextureWriteTexels(&rt, nullptr, &full, before.data());
         }
 
+        // SMAA, FSR 1 and smooth gradients: closer to the picture the texels stand for, and nothing changes where there is nothing to do
+        {
+            using namespace port::settings;
+            bool turn = false;  // row 0 of the texture is at the top
+            void *image = &rt, *from = &window;
+            const auto shownAt = [&](const std::vector<uint32_t>& texels, int size) {
+                nvnTextureWriteTexels(image, nullptr, &full, texels.data());
+                unsigned at = 0, color = 0;
+                createFramebuffers(1, &at);
+                createRenderbuffers(1, &color);
+                storage(color, 0x8058, size, size);
+                attach(at, 0x8CE0, 0x8D41, color);
+                port::nvn::gl::SetPresentTarget(at, size, size);
+                nvnQueuePresentTexture(&queue, from, 0);
+                port::nvn::gl::SetPresentTarget(0, 0, 0);
+                std::vector<uint32_t> p((size_t)size * size), up = p;
+                bind(0x8CA8, at);
+                readPixels(0, 0, size, size, 0x1908, 0x1401, p.data());
+                bind(0x8CA8, 0);
+                for (int y = 0; y < size; y++) std::copy_n(&p[(size_t)y * size], size, &up[(size_t)(size - 1 - y) * size]);
+                return turn ? up : p;
+            };
+            std::vector<uint32_t> firstRow(64 * 64, 0xFF000000u);
+            std::fill_n(firstRow.begin(), 64, 0xFFFFFFFFu);
+            turn = shownAt(firstRow, 64) != firstRow;
+            CHECK(shownAt(firstRow, 64) == firstRow);
+            // white below the line y = 20 + slope * x, black above; ideal: light by the part of the pixel below it
+            const auto line = [](int size, double slope, bool turned, bool ideal) {
+                std::vector<uint32_t> p((size_t)size * size);
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++) {
+                        double sum = 0;
+                        const int n = ideal ? 16 : 1;
+                        for (int i = 0; i < n * n; i++) sum += (y + (i / n + 0.5) / n) * 64 / size > 20.3 + slope * (x + (i % n + 0.5) / n) * 64 / size;
+                        const uint32_t v = (uint32_t)(std::sqrt(sum / (n * n)) * 255 + 0.5);
+                        p[(size_t)(turned ? x * size + y : y * size + x)] = 0xFF000000u | v * 0x10101u;
+                    }
+                return p;
+            };
+            const auto apart = [](const std::vector<uint32_t>& a, const std::vector<uint32_t>& b) {
+                double sum = 0;
+                for (size_t i = 0; i < a.size(); i++) sum += std::abs((int)(a[i] & 0xFF) - (int)(b[i] & 0xFF));
+                return sum;
+            };
+            for (const double slope : {0.0, 0.07, 0.2, 0.45})
+                for (const bool turned : {false, true}) {
+                    const std::vector<uint32_t> hard = line(64, slope, turned, false), ideal = line(64, slope, turned, true);
+                    CHECK(shownAt(hard, 64) == hard);
+                    SetPosition(Smoothing, 2);
+                    const std::vector<uint32_t> smooth = shownAt(hard, 64);
+                    Reset(Smoothing);
+                    std::printf("SMAA, slope %.2f%s: %.0f from the ideal line instead of %.0f\n", slope, turned ? " turned" : "", apart(smooth, ideal), apart(hard, ideal));
+                    if (slope == 0) CHECK(smooth == hard);
+                    else CHECK(apart(smooth, ideal) < apart(hard, ideal) * 0.5);
+                    if (slope == 0) continue;
+                    const std::vector<uint32_t> large = line(160, slope, turned, true), soft = shownAt(smooth, 160);
+                    SetPosition(Smoothing, 2), SetPosition(Upscaling, 1);
+                    const std::vector<uint32_t> enlarged = shownAt(hard, 160);
+                    Reset(Smoothing), Reset(Upscaling);
+                    std::printf("  FSR to 160: %.0f instead of %.0f\n", apart(enlarged, large), apart(soft, large));
+                    CHECK(apart(enlarged, large) < apart(soft, large));
+                }
+            // letters keep their corners: a T, an I and an O, strokes of two texels, stay as they are
+            std::vector<uint32_t> letters(64 * 64, 0xFF000000u);
+            const auto box = [&](int x, int y, int w, int h) {
+                for (int i = 0; i < w * h; i++) letters[(size_t)((y + i / w) * 64 + x + i % w)] = 0xFFFFFFFFu;
+            };
+            box(8, 20, 12, 2), box(13, 20, 2, 12), box(24, 20, 2, 12), box(30, 20, 12, 2), box(30, 30, 12, 2), box(30, 20, 2, 12), box(40, 20, 2, 12);
+            SetPosition(Smoothing, 2);
+            const std::vector<uint32_t> read = shownAt(letters, 64);
+            Reset(Smoothing);
+            int most2 = 0;
+            for (int i = 0; i < 64 * 64; i++) most2 = std::max(most2, std::abs((int)(read[(size_t)i] & 0xFF) - (int)(letters[(size_t)i] & 0xFF)));
+            std::printf("SMAA on letters: %.0f in all, %d at most\n", apart(read, letters), most2);
+            CHECK(read == letters);
+            std::vector<uint32_t> ramp(64 * 64), rough = ramp;
+            for (int i = 0; i < 64 * 64; i++) ramp[(size_t)i] = 0xFF000000u | (uint32_t)(20 + i % 64 / 16) * 0x10101u, rough[(size_t)i] = (i % 64 + i / 64) % 2 ? 0xFF404040u : 0xFF303030u;
+            SetPosition(Gradients, 1);
+            const std::vector<uint32_t> even = shownAt(ramp, 64), same = shownAt(rough, 64), flat = shownAt(std::vector<uint32_t>(64 * 64, 0xFF332211u), 64);
+            Reset(Gradients);
+            CHECK(same == rough && flat == std::vector<uint32_t>(64 * 64, 0xFF332211u));
+            double before8 = 0, after8 = 0;  // the lightness of a column on the way from one step to the next
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++) {
+                    const int d = (int)(even[(size_t)y * 64 + x] & 0xFF) - (int)(ramp[(size_t)y * 64 + x] & 0xFF);
+                    CHECK(std::abs(d) <= 1);
+                    if (x == 30) before8 += d;
+                    if (x == 33) after8 += d;
+                }
+            std::printf("smooth gradients: %.2f more before a step, %.2f after it\n", before8 / 64, after8 / 64);
+            CHECK(before8 > 64 * 0.15 && after8 < -64 * 0.15);
+            nvnTextureWriteTexels(&rt, nullptr, &full, before.data());
+
+            // the game's picture is sRGB: the steps read and write the stored values, a plain color stays as bright as it is
+            {
+                static Obj coded, codedWindow, codedBuilder;
+                PROC(void (*)(void*), nvnWindowBuilderSetDefaults);
+                PROC(void (*)(void*, void*), nvnWindowBuilderSetDevice);
+                PROC(void (*)(void*, int, void* const*), nvnWindowBuilderSetTextures);
+                PROC(B (*)(void*, void*), nvnWindowInitialize);
+                texture(&coded, 64, 64, 0x38);
+                nvnWindowBuilderSetDefaults(&codedBuilder);
+                nvnWindowBuilderSetDevice(&codedBuilder, &device);
+                void* one[1] = {&coded};
+                nvnWindowBuilderSetTextures(&codedBuilder, 1, one);
+                CHECK(nvnWindowInitialize(&codedWindow, &codedBuilder));
+                image = &coded, from = &codedWindow;
+                std::vector<uint32_t> two(64 * 64);
+                for (int i = 0; i < 64 * 64; i++) two[(size_t)i] = i % 64 < 32 ? 0xFF404040u : 0xFFB0B0B0u;
+                for (int k = 0; k < 4; k++) {
+                    SetPosition(Smoothing, k & 1 ? 2 : 0);
+                    SetPosition(Upscaling, k >> 1 ? 2 : 0);
+                    const int size = k >> 1 ? 160 : 64;
+                    const std::vector<uint32_t> p = shownAt(two, size);
+                    const int dark = (int)(p[(size_t)(size / 2 * size + size / 8)] & 0xFF), light = (int)(p[(size_t)(size / 2 * size + size * 7 / 8)] & 0xFF);
+                    std::printf("sRGB, SMAA %d, FSR %d: %02X and %02X\n", k & 1, k >> 1, dark, light);
+                    CHECK(std::abs(dark - 0x40) <= 1 && std::abs(light - 0xB0) <= 1);
+                }
+                Reset(Smoothing), Reset(Upscaling);
+                // and the scene before the displays
+                nvnTextureWriteTexels(&coded, nullptr, &full, two.data());
+                SetPosition(Smoothing, 2);
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 64, 64);
+                port::nvn::SmoothScene(reinterpret_cast<NVNcommandBuffer*>(&cb));
+                auto cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                std::vector<uint32_t> now(64 * 64);
+                nvnTextureReadTexels(&coded, nullptr, &full, now.data());
+                CHECK(now == two);
+                Reset(Smoothing);
+            }
+        }
+
         // the performance display: letters at the upper edge, right way up, everything else as without it
         const int bw = 640, bh = 640;
         unsigned bigFbo = 0, bigColor = 0;
@@ -4590,7 +4725,7 @@ static void Run() {
         }
         // the opacity of the game's displays: a quarter of what was drawn since stays; an end without a start does nothing
         void* one[1] = {&wide};
-        const float red[4] = {1, 0, 0, 1}, green[4] = {0, 1, 0, 1};
+        const float red[4] = {1, 0, 0, 1}, green[4] = {0, 1, 0, 1}, black[4] = {0, 0, 0, 1};
         nvnCommandBufferBeginRecording(&cb);
         nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
         nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
@@ -4606,6 +4741,227 @@ static void Run() {
             uint32_t texel = 0;
             nvnTextureReadTexels(&wide, nullptr, &at, &texel);
             CHECK(std::abs((int)(texel & 0xFF) - 191) <= 1 && std::abs((int)(texel >> 8 & 0xFF) - 64) <= 1 && texel >> 16 == 0xFF00);
+        }
+        // edge smoothing of the scene before the displays: only the viewport's part, once per image, and only with SMAA
+        std::vector<uint32_t> scene(768 * 432), now = scene;
+        for (int i = 0; i < 768 * 432; i++) scene[(size_t)i] = i / 768 * 5 > i % 768 ? 0xFFFFFFFFu : 0xFF000000u;
+        const CopyRegion all{0, 0, 0, 768, 432, 1};
+        nvnTextureWriteTexels(&wide, nullptr, &all, scene.data());
+        for (int smoothing : {1, 2}) {
+            port::settings::SetPosition(port::settings::Smoothing, smoothing);
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 400, 432);
+            port::nvn::SmoothScene(reinterpret_cast<NVNcommandBuffer*>(&cb));
+            port::nvn::SmoothScene(reinterpret_cast<NVNcommandBuffer*>(&cb));
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            nvnTextureReadTexels(&wide, nullptr, &all, now.data());
+            int inside = 0, outside = 0;
+            for (int i = 0; i < 768 * 432; i++) (i % 768 < 400 ? inside : outside) += now[(size_t)i] != scene[(size_t)i];
+            CHECK(outside == 0 && (smoothing == 2 ? inside > 200 : inside == 0));
+        }
+        port::settings::Reset(port::settings::Smoothing);
+        // the weather of Sol Valley: dust lies over what is far away, with the depth of the picture before; the arm cannon, in front of 3/64, stays clear.
+        // Without any weather the picture stays as it is
+        static Obj far;
+        nvnTextureBuilderSetSize2D(&builder, 768, 432);
+        nvnTextureBuilderSetFormat(&builder, 0x35);
+        nvnTextureBuilderSetStorage(&builder, &rtPool, (ptrdiff_t)texOffset);
+        texOffset += (nvnTextureBuilderGetStorageSize(&builder) + 0xFFF) & ~(size_t)0xFFF;
+        CHECK(texOffset <= texMem.size() && nvnTextureInitialize(&far, &builder));
+        // ambient occlusion: a box 0.4 before a wall takes light from the wall beside it, once per image and before the first blended draw. The box
+        // itself, what is far from it, the arm cannon and the sky keep theirs
+        {
+            static Obj light;
+            nvnTextureBuilderSetFormat(&builder, 0x3F);
+            nvnTextureBuilderSetStorage(&builder, &rtPool, (ptrdiff_t)texOffset);
+            texOffset += (nvnTextureBuilderGetStorageSize(&builder) + 0xFFF) & ~(size_t)0xFFF;
+            CHECK(texOffset <= texMem.size() && nvnTextureInitialize(&light, &builder));
+            PROC(void (*)(void*, B), nvnDepthStencilStateSetDepthWriteEnable);
+            PROC(void (*)(void*, int, int, const float*), nvnCommandBufferSetDepthRanges);
+            PROC(void (*)(void*), nvnWindowBuilderSetDefaults);
+            PROC(void (*)(void*, void*), nvnWindowBuilderSetDevice);
+            PROC(void (*)(void*, int, void* const*), nvnWindowBuilderSetTextures);
+            PROC(B (*)(void*, void*), nvnWindowInitialize);
+            PROC(void (*)(void*, void*, int), nvnQueuePresentTexture);
+            static Obj window, windowBuilder;
+            nvnWindowBuilderSetDefaults(&windowBuilder);
+            nvnWindowBuilderSetDevice(&windowBuilder, &device);
+            nvnWindowBuilderSetTextures(&windowBuilder, 1, one);
+            CHECK(nvnWindowInitialize(&window, &windowBuilder));
+            const float behindCannon[2] = {0.046875f, 1.0f}, all01[2] = {0.0f, 1.0f};
+            void* world[1] = {&light};
+            static Obj solid, clear, plain, blended;
+            nvnDepthStencilStateSetDefaults(&solid);
+            nvnDepthStencilStateSetDepthTestEnable(&solid, 1);
+            nvnDepthStencilStateSetDefaults(&clear);
+            nvnDepthStencilStateSetDepthTestEnable(&clear, 1);
+            nvnDepthStencilStateSetDepthWriteEnable(&clear, 0);
+            nvnColorStateSetDefaults(&plain);
+            nvnColorStateSetDefaults(&blended);
+            nvnColorStateSetBlendEnable(&blended, 0, 1);
+            const auto depthAt = [](float z) { return 0.046875f + 0.953125f * (2.0f - 0.2f / z) * 0.5f; };
+            const float ones[4] = {1, 1, 1, 1};
+            float beside[3] = {};
+            for (int level = 0; level < 3; level++) {
+                port::settings::SetPosition(port::settings::Occlusion, level);
+                port::settings::SetPosition(port::settings::Reflections, level);  // its passes run too and leave the picture as it is
+                nvnQueuePresentTexture(&queue, &window, 0);  // a new image
+                nvnCommandBufferBeginRecording(&cb);
+                port::nvn::SetWorldCamera(reinterpret_cast<NVNcommandBuffer*>(&cb), {{0.9f, 0, 0}, {0, 0.5f, 0}, {0, 0, 1}, {0, 0, 0}, -1.0f, -0.2f});
+                nvnCommandBufferSetRenderTargets(&cb, 1, world, nullptr, &far, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetDepthRanges(&cb, 0, 1, behindCannon);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, ones, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, depthAt(5.4f), 1, 0, 0xFF);
+                const std::tuple<int, int, int, int, float> parts[] = {{384, 0, 384, 432, depthAt(5.0f)}, {0, 0, 384, 40, 0.04f}, {0, 392, 384, 40, 1.0f}};
+                for (const auto& [x, y, w, h, d] : parts) {
+                    nvnCommandBufferSetScissor(&cb, x, y, w, h);
+                    nvnCommandBufferClearDepthStencil(&cb, d, 1, 0, 0xFF);
+                }
+                nvnCommandBufferSetScissor(&cb, 767, 431, 1, 1);  // the draws only count
+                nvnCommandBufferBindProgram(&cb, &program, 3);
+                nvnCommandBufferBindBlendState(&cb, &blend);
+                nvnCommandBufferBindDepthStencilState(&cb, &solid);
+                nvnCommandBufferBindColorState(&cb, &plain);
+                for (int i = 0; i < 9; i++) nvnCommandBufferDrawArrays(&cb, 4, 0, 3);
+                nvnCommandBufferBindDepthStencilState(&cb, &clear);
+                nvnCommandBufferBindColorState(&cb, &blended);
+                for (int i = 0; i < 2; i++) nvnCommandBufferDrawArrays(&cb, 4, 0, 3);
+                nvnCommandBufferSetDepthRanges(&cb, 0, 1, all01);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferBindDepthStencilState(&cb, &dss);
+                nvnCommandBufferBindColorState(&cb, &plain);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                std::vector<uint32_t> all(768 * 432);
+                const CopyRegion whole{0, 0, 0, 768, 432, 1};
+                nvnTextureReadTexels(&light, nullptr, &whole, all.data());
+                const auto red11 = [&](int x, int y) {
+                    const uint32_t v = all[(size_t)(y * 768 + x)] & 0x7FF;
+                    return std::ldexp((float)(v & 63) / 64 + 1, (int)(v >> 6) - 15);
+                };
+                beside[level] = red11(380, 216);
+                std::printf("ambient occlusion %d: beside the box %.3f, on it %.3f, far away %.3f, cannon %.3f, sky %.3f\n", level, beside[level], red11(400, 216), red11(60, 216), red11(380, 10), red11(380, 420));
+                CHECK(red11(400, 216) > 0.97f && red11(60, 216) > 0.97f && red11(380, 10) == 1.0f && red11(380, 420) == 1.0f);
+            }
+            CHECK(beside[0] == 1.0f && beside[1] < 0.95f && beside[2] < beside[1] && beside[2] > 0.2f);
+            port::settings::Reset(port::settings::Occlusion);
+            port::settings::Reset(port::settings::Reflections);
+            nvnQueuePresentTexture(&queue, &window, 0);
+        }
+        for (const float haze : {1.0f, 0.0f}) {
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, red, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.99999f, 1, 0, 0xFF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 384, 432);
+            nvnCommandBufferClearDepthStencil(&cb, 0.04f, 1, 0, 0xFF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::weather::Shown shown;
+            shown.look.haze = haze;
+            port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            uint32_t texel[2] = {};
+            for (int i = 0; i < 2; i++) {
+                const CopyRegion at{i ? 700 : 60, 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &at, &texel[i]);
+            }
+            std::printf("weather %.0f: near %08X, far %08X\n", haze, texel[0], texel[1]);
+            CHECK((texel[0] & 0xFF) >= 0xFB && (texel[0] >> 8 & 0xFF) <= 8 && (texel[0] >> 16 & 0xFF) <= 8);
+            CHECK(haze > 0 ? (texel[1] >> 8 & 0xFF) > 80 && (texel[1] & 0xFF) < 0xF0 : (texel[1] & 0xFF) >= 0xFE && (texel[1] >> 8 & 0xFF) <= 1);
+        }
+        // light shafts: with a wall over the left of the picture and the sun over its right, light comes over the edge of the wall and gets weaker
+        // away from it. Nothing without the setting, or with the sun behind her
+        {
+            const float ahead[3] = {0.35f, 0.0f, -0.93675f}, behind[3] = {0.35f, 0.0f, 0.93675f};
+            for (int run = 0; run < 3; run++) {
+                port::settings::SetPosition(port::settings::LightShafts, run ? 4 : 0);
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, black, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 384, 432);
+                nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+                port::nvn::DrawLightShafts(reinterpret_cast<NVNcommandBuffer*>(&cb), view, run == 2 ? behind : ahead, 1.0f);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                int light[4] = {};
+                const int columns[4] = {20, 200, 370, 527};  // the last: the sun itself
+                for (int i = 0; i < 4; i++) {
+                    uint32_t texel = 0;
+                    const CopyRegion at{columns[i], 216, 0, 1, 1, 1};
+                    nvnTextureReadTexels(&wide, nullptr, &at, &texel);
+                    light[i] = (int)(texel & 0xFF);
+                }
+                std::printf("light shafts, run %d: %d %d %d, sun %d\n", run, light[0], light[1], light[2], light[3]);
+                if (run == 1) CHECK(light[3] > 100 && light[2] > 60 && light[1] > 10 && light[2] > light[1] + 10 && light[1] > light[0] + 5);
+                else CHECK(!light[0] && !light[1] && !light[2] && !light[3]);
+            }
+            port::settings::Reset(port::settings::LightShafts);
+        }
+        // everything at once with lightning in the middle of the sky: no pixel is black (not a number)
+        {
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferClearColor(&cb, 0, green, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {-10, 2, -10}, -1.0f, -0.2f};
+            port::weather::Shown shown;
+            shown.look = {1, 1, 1, 1, 1, 1}, shown.time = 3, shown.drift = 50, shown.strikeAt = -1.5708f;
+            port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            std::vector<uint32_t> all(768 * 432);
+            const CopyRegion whole{0, 0, 0, 768, 432, 1};
+            nvnTextureReadTexels(&wide, nullptr, &whole, all.data());
+            CHECK(std::none_of(all.begin(), all.end(), [](uint32_t t) { return (t & 0xFFFFFF) == 0; }));
+        }
+        // rain does not fall under a roof: with one over x > 10, the right half of the view, only that half of the picture changes
+        {
+            std::vector<uint32_t> all[2];
+            for (auto& picture : all) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferClearColor(&cb, 0, black, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+                port::weather::Shown shown;
+                shown.look.rain = 1, shown.time = 3;
+                port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                picture.resize(768 * 432);
+                const CopyRegion whole{0, 0, 0, 768, 432, 1};
+                nvnTextureReadTexels(&wide, nullptr, &whole, picture.data());
+                const int was = port::settings::Position(port::settings::Weather);
+                port::settings::SetPosition(port::settings::Weather, 5);
+                for (int i = 0; i < 100; i++) port::weather::Update(0.1f, true, false);
+                const float at[3] = {10, 2, 10};
+                for (int i = 0; i < 130; i++)
+                    port::weather::UpdateCover(at, [](void*, const float from[3], float, float* height) { return *height = 50, from[0] > 10; }, nullptr);
+                port::settings::SetPosition(port::settings::Weather, was);
+                port::weather::Update(0.1f, true, false);
+            }
+            int changed[2] = {};
+            for (int i = 0; i < 768 * 432; i++) changed[i % 768 >= 384] += all[0][(size_t)i] != all[1][(size_t)i];
+            std::printf("rain under a roof: %d texels changed on the left, %d on the right\n", changed[0], changed[1]);
+            CHECK(changed[0] <= 432 && changed[1] > 2000);
         }
         CHECK(texOffset <= texMem.size());
         nvnCommandBufferBeginRecording(&cb);  // the targets of the other checks again

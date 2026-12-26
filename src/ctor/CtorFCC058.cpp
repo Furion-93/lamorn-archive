@@ -1,22 +1,18 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017D4470[] __asm__("g_71017D4470");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 Vtable_71017D4470[] __asm__("g_71017D4470");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 
 struct ObjFCC058 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -49,28 +45,28 @@ void Fn_7100FCC058(ObjFCC058* self) __asm__("Fn_7100FCC058");
 
 // 0x7100FCC058
 void Fn_7100FCC058(ObjFCC058* self) {
-    self->mUnk00 = G_71017D4470;
-    self->mUnk08 = 0x3F8000003F800000;
-    self->mUnk10 = 0x3F8000003F800000;
-    self->mUnk18 = 0x3F8000003F800000;
-    self->mUnk20 = 0x3F8000003F800000;
-    self->mUnk28 = 0x3F800000;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x3F8000003F800000;
-    self->mUnk40 = 0x3F800000;
-    Fn_7100226710((u8*)self + 0x48);
-    u64 r1 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x78) = At<Copy4<20>>((void*)r1, 0x0);
-    u64 r2 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x8C) = At<Copy4<20>>((void*)r2, 0x0);
-    u64 r3 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xA0) = At<Copy4<20>>((void*)r3, 0x0);
-    u64 r4 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xB4) = At<Copy4<20>>((void*)r4, 0x0);
-    u64 r5 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xC8) = At<Copy4<20>>((void*)r5, 0x0);
-    u64 r6 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0xDC) = At<Copy4<20>>((void*)r6, 0x0);
-    self->mUnkF0 = 0x3C23D70A3F733333;
-    self->mUnkF8 = 0x3C23D70A;
+    self->mVtable = Vtable_71017D4470;
+    self->mUnk08 = FloatPair(1.0f, 1.0f);
+    self->mUnk10 = FloatPair(1.0f, 1.0f);
+    self->mUnk18 = FloatPair(1.0f, 1.0f);
+    self->mUnk20 = FloatPair(1.0f, 1.0f);
+    self->mUnk28 = FloatBits(1.0f);
+    self->mUnk30 = 0;
+    self->mUnk38 = FloatPair(1.0f, 1.0f);
+    self->mUnk40 = FloatBits(1.0f);
+    ResetValueRange((u8*)self + 0x48);
+    u64 r1 = GetNoRef();
+    At<Copy4<20>>(self, 0x78) = At<Copy4<20>>(r1, 0);
+    u64 r2 = GetNoRef();
+    At<Copy4<20>>(self, 0x8C) = At<Copy4<20>>(r2, 0);
+    u64 r3 = GetNoRef();
+    At<Copy4<20>>(self, 0xA0) = At<Copy4<20>>(r3, 0);
+    u64 r4 = GetNoRef();
+    At<Copy4<20>>(self, 0xB4) = At<Copy4<20>>(r4, 0);
+    u64 r5 = GetNoRef();
+    At<Copy4<20>>(self, 0xC8) = At<Copy4<20>>(r5, 0);
+    u64 r6 = GetNoRef();
+    At<Copy4<20>>(self, 0xDC) = At<Copy4<20>>(r6, 0);
+    self->mUnkF0 = FloatPair(0.95f, 0.01f);
+    self->mUnkF8 = FloatBits(0.01f);
 }

@@ -1,21 +1,16 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 
 struct ObjE01970 {
     u64 mUnk00;  // 0x00
@@ -34,22 +29,18 @@ RetE01970 InitE01970(ObjE01970* self, u8* a1);
 RetE01970 InitE01970(ObjE01970* self, u8* a1) {
     alignas(16) u8 frame[0x20];
     RetE01970 ret;
-    u64 v0 = self->mUnk00;
-    u64 v1 = At<u64>((void*)v0, 0x18);
-    new ((frame + 0x8)) Result(((Result (*)(void*))v1)(self));
+    u64 v1 = At<u64>(self->mUnk00, 0x18);
+    new (frame + 0x8) Result(((Result (*)(void*))v1)(self));
     u32 v2 = At<u32>(frame, 0x10);
-    u64 t0 = (u64)((u64)v2 | 0x3F80000000000000ull);
     f64 v3 = At<f64>(frame, 0x8);
     f64 v4 = At<f64>(frame, 0x14);
     u64 v5 = At<u64>(a1, 0x20);
     u64 v6 = At<u64>(a1, 0x28);
-    f64 t1 = __builtin_bit_cast(f64, t0);
-    u32 v7 = At<u32>(frame, 0x1C);
-    u64 t2 = (u64)((u64)v7 | 0x3F80000000000000ull);
-    f64 t3 = __builtin_bit_cast(f64, t2);
+    f64 t1 = __builtin_bit_cast(f64, (u64)v2 | 0x3F80000000000000ull);
+    f64 t3 = __builtin_bit_cast(f64, (u64)At<u32>(frame, 0x1C) | 0x3F80000000000000ull);
     v4f t4 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t1, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v3, vdupq_n_f64(0), 0))), 1));
     v4f t5 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t3, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v4, vdupq_n_f64(0), 0))), 1));
-    u64 v8 = At<u64>(a1, 0x0);
+    u64 v8 = At<u64>(a1, 0);
     u64 v9 = At<u64>(a1, 0x8);
     u64 v10 = At<u64>(a1, 0x10);
     u64 v11 = At<u64>(a1, 0x18);
@@ -65,22 +56,16 @@ RetE01970 InitE01970(ObjE01970* self, u8* a1) {
     v4f t15 = vmaxq_f32(t6, t10);
     v4f t16 = vminq_f32(t8, t11);
     v4f t17 = vmaxq_f32(t8, t11);
-    v4f t18 = vextq_f32(t12, t12, 2);
-    v4f t19 = vcombine_f32(vget_low_f32(vaddq_f32(t18, t12)), vdup_n_f32(0));
-    v4f t20 = vextq_f32(t13, t13, 2);
-    v4f t21 = vcombine_f32(vget_low_f32(vaddq_f32(t20, t13)), vdup_n_f32(0));
-    v4f t22 = vextq_f32(t14, t14, 2);
+    v4f t19 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t12, t12, 2), t12)), vdup_n_f32(0));
+    v4f t21 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t13, t13, 2), t13)), vdup_n_f32(0));
     v4f t23 = vcombine_f32(vpadd_f32(vget_low_f32(t19), vget_low_f32(t19)), vdup_n_f32(0));
-    v4f t24 = vcombine_f32(vget_low_f32(vaddq_f32(t22, t14)), vdup_n_f32(0));
-    v4f t25 = vextq_f32(t15, t15, 2);
+    v4f t24 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t14, t14, 2), t14)), vdup_n_f32(0));
     v4f t26 = vcombine_f32(vpadd_f32(vget_low_f32(t21), vget_low_f32(t21)), vdup_n_f32(0));
-    v4f t27 = vcombine_f32(vget_low_f32(vaddq_f32(t25, t15)), vdup_n_f32(0));
-    v4f t28 = vextq_f32(t16, t16, 2);
+    v4f t27 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t15, t15, 2), t15)), vdup_n_f32(0));
     v4f t29 = vcombine_f32(vpadd_f32(vget_low_f32(t24), vget_low_f32(t24)), vdup_n_f32(0));
-    v4f t30 = vcombine_f32(vget_low_f32(vaddq_f32(t28, t16)), vdup_n_f32(0));
-    v4f t31 = vextq_f32(t17, t17, 2);
+    v4f t30 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t16, t16, 2), t16)), vdup_n_f32(0));
     v4f t32 = vcombine_f32(vpadd_f32(vget_low_f32(t27), vget_low_f32(t27)), vdup_n_f32(0));
-    v4f t33 = vcombine_f32(vget_low_f32(vaddq_f32(t31, t17)), vdup_n_f32(0));
+    v4f t33 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t17, t17, 2), t17)), vdup_n_f32(0));
     v4f t34 = vcombine_f32(vzip1_f32(vget_low_f32(t23), vget_low_f32(t29)), vdup_n_f32(0));
     v4f t35 = vcombine_f32(vpadd_f32(vget_low_f32(t30), vget_low_f32(t30)), vdup_n_f32(0));
     v4f t36 = vcombine_f32(vzip1_f32(vget_low_f32(t26), vget_low_f32(t32)), vdup_n_f32(0));

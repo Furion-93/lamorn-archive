@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -45,7 +46,7 @@ u32 GetC0DA48(ObjC0DA48* self, u64 a1, u32 a2) {
             m21 = 1.0f;
         } else {
             u64 v8 = At<u64>((void*)v7, 0x8);
-            u32 v9 = (u32)At<u16>((void*)v8, 0x3C);
+            u32 v9 = Opaque((u32)At<u16>((void*)v8, 0x3C));
             f32 m13;
             if ((s32)v9 <= (s32)(u32)a2) {
                 m13 = 1.0f;

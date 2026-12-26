@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 u64 Fn_7100844108(u64) __asm__("Fn_7100844108");
@@ -21,8 +21,8 @@ u64 Fn_7100844070(Obj844070* self, u64 a1) __asm__("Fn_7100844070");
 
 // 0x7100844070
 u64 Fn_7100844070(Obj844070* self, u64 a1) {
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
     u64 r0 = Fn_7100844108(a1);
     u64 r1 = Fn_7100844110(a1);
     u64 r2 = Fn_7100844118(a1);

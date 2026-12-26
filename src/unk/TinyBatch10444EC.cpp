@@ -172,3 +172,17 @@ bool State123D3D4::IsActive() const {
     s32 s = mState;
     return s >= 1 && (u32)s < 3;
 }
+
+// --- 0x710128F614: either flag set
+struct Flags128F614 {
+    u8 _00[0x12A];
+    u8 mA;  // 0x12A
+    u8 mB;  // 0x12B
+
+    bool Any() const __asm__("Fn_710128F614");  // 0x710128F614
+};
+
+// 0x710128F614
+bool Flags128F614::Any() const {
+    return mA || mB;
+}

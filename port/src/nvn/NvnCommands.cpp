@@ -102,6 +102,9 @@ enum Op : uint32_t {
     OpSetPatch,              // int size (0: keep), int which (0 size, 1 inner, 2 outer), float levels[4]
     OpSetRenderEnable,       // int enable, int condition (-1: unconditional), uint64 counters
     OpHud,                   // HudCmd: the port's own (nvn_port.h)
+    OpWeather,               // WeatherCmd: also
+    OpWorld,                 // WorldCmd: also
+    OpShafts,                // ShaftsCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -116,9 +119,9 @@ const char* const kOpNames[] = {
     "SetStencilMask", "SetLineWidth", "SetPointSize", "SetTexturePool", "SetSamplerPool", "SetRasterizerDiscard",
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
-    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud",
+    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts",
 };
-static_assert(std::size(kOpNames) == OpHud + 1);
+static_assert(std::size(kOpNames) == OpShafts + 1);
 
 struct PatchCmd {
     int size, which;
@@ -972,6 +975,19 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             if (gl::Active()) gl::Hud(g, c);
             break;
         }
+        case OpWeather: {
+            WeatherCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Weather(g, c);
+            break;
+        }
+        case OpShafts: {
+            ShaftsCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Shafts(g, c);
+            break;
+        }
+        case OpWorld: std::memcpy(&g.world, payload, sizeof(g.world)); break;
         case OpSetRenderEnable: {
             RenderEnableCmd c;
             std::memcpy(&c, payload, sizeof(c));
@@ -1935,6 +1951,10 @@ void CopyCorner(NVNcommandBuffer* commands, const NVNtexture* from, const NVNtex
     const CopyRegion r{0, 0, 0, width, height, 1};
     nvnCommandBufferCopyTextureToTexture(commands, from, nullptr, &r, to, nullptr, &r, 0);
 }
+void SmoothScene(NVNcommandBuffer* commands) {
+    const HudCmd c{HudCmd::kSmooth, 0, 0, 0, 0};
+    Emit(commands, OpHud, &c, sizeof(c));
+}
 void StartHudFade(NVNcommandBuffer* commands) {
     const HudCmd c{HudCmd::kFadeStart, 0, 0, 0, 0};
     Emit(commands, OpHud, &c, sizeof(c));
@@ -1942,6 +1962,26 @@ void StartHudFade(NVNcommandBuffer* commands) {
 void EndHudFade(NVNcommandBuffer* commands, int percent) {
     const HudCmd c{HudCmd::kFadeEnd, 0, 0, 0, percent};
     Emit(commands, OpHud, &c, sizeof(c));
+}
+void SetWorldCamera(NVNcommandBuffer* commands, const WeatherView& view) {
+    const auto length = [](const float* a) { return std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); };
+    WorldCmd c{length(view.right), length(view.up), view.depthA, view.depthB, {}, {}, {}, {}};
+    for (int i = 0; i < 3; i++) c.right[i] = view.right[i] / c.tanX, c.up[i] = view.up[i] / c.tanY, c.back[i] = view.back[i], c.eye[i] = view.eye[i];
+    Emit(commands, OpWorld, &c, sizeof(c));
+}
+void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weather::Shown& shown) {
+    const WeatherCmd c{view, shown};
+    Emit(commands, OpWeather, &c, sizeof(c));
+}
+void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const float sun[3], float strength) {
+    const auto dot = [&](const float* a) { return a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]; };
+    const auto square = [](const float* a) { return a[0] * a[0] + a[1] * a[1] + a[2] * a[2]; };  // right and up are as long as half the picture at distance 1
+    const float ahead = -dot(view.back);
+    if (ahead < 0.1f || strength <= 0.0f) return;
+    const float near = std::min((ahead - 0.1f) / 0.4f, 1.0f);  // gone before the sun is beside her
+    const float x = dot(view.right) / square(view.right), y = dot(view.up) / square(view.up);
+    const ShaftsCmd c{x / ahead, y / ahead, strength * near * near * (3.0f - 2.0f * near), view.depthA, view.depthB};
+    Emit(commands, OpShafts, &c, sizeof(c));
 }
 
 Stats GetStats() {

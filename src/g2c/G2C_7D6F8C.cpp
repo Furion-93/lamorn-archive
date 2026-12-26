@@ -1,150 +1,119 @@
-// 0x71007D6F8C: translated from Ghidra's pseudo-C (layout and names unknown).
-#include "types.h"
+// Counts the receivers of a component's connections with one state that the component can see. Names are guesses.
+#include "ui/Component.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+// of the entity world's handle table (EntityWorld.h), which starts 0x38 bytes before this part
+struct WorldPart7D6F8C {
+    static constexpr u32 kNoHandle = 0xFFFFFFFF;
 
+    // the components registered under a key, all in one list; those with the same key are neighbours
+    struct KeyNode {
+        [[gnu::always_inline]] bool HasKey(const u64* key) const { return mKey[0] == key[0] && mKey[1] == key[1]; }
 
-extern "C" int G2C_71007D6F8C(long param_1,long param_2,int param_3) __asm__("Fn_71007D6F8C");
+        KeyNode* mPrev;  // 0x00
+        KeyNode* mNext;  // 0x08
+        u64 mKey[2];     // 0x10
+        u32 mHandle;     // 0x20
+    };
+    struct HandleEntry {
+        EntityInfo* mEntity;
+        u64 _08;
+    };
+
+    // the first component with the key, the end of the list without one
+    [[gnu::always_inline]] KeyNode* FindFirst(const u64* key) const {
+        s64 hash = (s32)key[0];
+        u64 num_buckets = (s64)mNumBucketEnds - 1;
+        u64 bucket = num_buckets != 0 ? (u64)hash % num_buckets : (u64)hash;
+        KeyNode* end = mBuckets[bucket + 1];
+        for (KeyNode* node = mBuckets[bucket]; node != end; node = node->mNext) {
+            if (node->HasKey(key))
+                return node;
+        }
+        return mEnd;
+    }
+
+    // null when it is not alive
+    [[gnu::always_inline]] EntityInfo* FindEntity(u32 handle) const {
+        EntityInfo* component = mHandles[handle & 0x1FFFF].mEntity;
+        if (!component || component->id != handle || (component->_1C[0] & 6) != 2)
+            return nullptr;
+        return component->self;
+    }
+
+    // whether both are the same in the first scope they share; without one they see each other
+    [[gnu::always_inline]] bool CanSee(const EntityInfo* from, u32 handle) const {
+        if (from->parent == kNoHandle)
+            return true;
+        const EntityInfo* to = handle != kNoHandle ? FindEntity(handle) : nullptr;
+        if (!to)
+            return false;
+        if (to->parent == kNoHandle)
+            return true;
+        for (const EntityInfo* a = from; a && a->parent != kNoHandle; a = FindEntity(a->parent)) {
+            for (const EntityInfo* b = to; b && b->parent != kNoHandle; b = FindEntity(b->parent)) {
+                if (a->scope[0] == b->scope[0] && a->scope[1] == b->scope[1])
+                    return a->parent == b->parent && a->layer == b->layer;
+            }
+        }
+        return true;
+    }
+
+    u8 _000000[0x90028];
+    KeyNode* mEnd;            // 0x090028
+    u8 _090030[0x4B0048 - 0x90030];
+    s32 mNumBucketEnds;       // 0x4B0048, one more than there are buckets
+    // 0x4B0050, a bucket ends where the next one starts; the real length is not known
+    KeyNode* mBuckets[(0x570128 - 0x4B0050) / 8];
+    HandleEntry mHandles[1];  // 0x570128, the real length is not known
+};
+OFFSET_ASSERT(WorldPart7D6F8C, mEnd, 0x90028);
+OFFSET_ASSERT(WorldPart7D6F8C, mBuckets, 0x4B0050);
+OFFSET_ASSERT(WorldPart7D6F8C, mHandles, 0x570128);
+
+struct Connection7D6F8C {
+    s32 mState;                        // 0x00
+    u64 mKey[2] __attribute__((packed));  // 0x04, the receivers registered under this key, 0: none
+    u32 mTarget;                       // 0x14, handle of the only receiver, -1: look them up by key
+    u8 _18[0x18];
+};
+SIZE_ASSERT(Connection7D6F8C, 0x30);
+OFFSET_ASSERT(Connection7D6F8C, mTarget, 0x14);
+
+struct Def7D6F8C {
+    u8 _00[0x50];
+    s32 mNumConnections;              // 0x50
+    Connection7D6F8C* mConnections;  // 0x58
+};
+
+struct Component7D6F8C {
+    u8 _00[0x10];
+    const Def7D6F8C* mDef;  // 0x10
+    u8 _18[8];
+    EntityInfo* mEntity;    // 0x20
+};
+
+s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart7D6F8C* world, s32 state)
+    __asm__("Fn_71007D6F8C");
 
 // 0x71007D6F8C
-extern "C" int G2C_71007D6F8C(long param_1,long param_2,int param_3)
-{
-  long lVar1;
-  uint uVar2;
-  ulong uVar3;
-  int iVar4;
-  uint uVar5;
-  long lVar6;
-  long lVar7;
-  int iVar8;
-  long lVar9;
-  int *piVar10;
-  int *piVar11;
-  long lVar12;
-  ulong uVar13;
-  long lVar14;
-  long lVar15;
-  uint uVar16;
-  
-  iVar8 = *(int *)(*(long *)(param_1 + 0x10) + 0x50);
-  if (iVar8 == 0) {
-    return 0;
-  }
-  piVar10 = *(int **)(*(long *)(param_1 + 0x10) + 0x58);
-  lVar12 = *(long *)(param_2 + 0x90028);
-  iVar4 = 0;
-  piVar11 = piVar10 + (long)iVar8 * 0xc;
-  lVar1 = param_2 + 0x570128;
-LAB_71007d6fe0:
-  if (*piVar10 == param_3) {
-    uVar16 = piVar10[5];
-    lVar14 = lVar12;
-    lVar15 = lVar12;
-    if (uVar16 == 0xffffffff) {
-      lVar7 = *(long *)(piVar10 + 1);
-      if ((lVar7 != 0) || (*(long *)(piVar10 + 3) != 0)) {
-        uVar13 = (long)*(int *)(param_2 + 0x4b0048) - 1;
-        uVar3 = 0;
-        if (uVar13 != 0) {
-          uVar3 = (ulong)(long)(int)lVar7 / uVar13;
+s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart7D6F8C* world, s32 state) {
+    using KeyNode = WorldPart7D6F8C::KeyNode;
+
+    s32 count = 0;
+    const Def7D6F8C* def = self->mDef;
+    KeyNode* list_end = world->mEnd;
+    for (const Connection7D6F8C *it = def->mConnections, *end = it + def->mNumConnections; it != end; ++it) {
+        if (it->mState != state)
+            continue;
+        if (it->mTarget != WorldPart7D6F8C::kNoHandle) {
+            count += world->CanSee(self->mEntity, it->mTarget);
+            continue;
         }
-        lVar6 = param_2 + ((long)(int)lVar7 - uVar3 * uVar13) * 8;
-        lVar9 = *(long *)(lVar6 + 0x4b0050);
-        lVar6 = *(long *)(lVar6 + 0x4b0058);
-        if (lVar6 == lVar9) goto LAB_71007d7158;
-        do {
-          if ((lVar7 == *(long *)(lVar9 + 0x10)) &&
-             (*(long *)(piVar10 + 3) == *(long *)(lVar9 + 0x18))) {
-            if (lVar9 == lVar12) goto LAB_71007d7158;
-            lVar14 = lVar9;
-            goto LAB_71007d721c;
-          }
-          lVar9 = *(long *)(lVar9 + 8);
-        } while (lVar9 != lVar6);
-        lVar9 = lVar12;
-        goto LAB_71007d7190;
-      }
-      goto LAB_71007d7158;
+        u64 key[2] = {it->mKey[0], it->mKey[1]};
+        if (key[0] == 0 && key[1] == 0)
+            continue;
+        for (KeyNode* node = world->FindFirst(key); node != list_end && node->HasKey(key); node = node->mNext)
+            count += world->CanSee(self->mEntity, node->mHandle);
     }
-    goto LAB_71007d7000;
-  }
-  goto LAB_71007d7160;
-  while (lVar14 = *(long *)(lVar14 + 8), lVar14 != lVar12) {
-LAB_71007d721c:
-    if ((*(long *)(lVar14 + 0x10) != lVar7) || (*(long *)(lVar14 + 0x18) != *(long *)(piVar10 + 3)))
-    {
-      lVar15 = lVar9;
-      goto LAB_71007d7158;
-    }
-  }
-LAB_71007d7190:
-  lVar14 = lVar12;
-  lVar15 = lVar9;
-LAB_71007d7158:
-  if (lVar15 != lVar14) {
-    uVar16 = 0xffffffff;
-LAB_71007d7000:
-    do {
-      if (lVar15 == lVar14) {
-        lVar15 = lVar14;
-        uVar2 = 0xffffffff;
-        uVar5 = uVar16;
-      }
-      else {
-        uVar5 = *(uint *)(lVar15 + 0x20);
-        lVar15 = *(long *)(lVar15 + 8);
-        uVar2 = uVar16;
-      }
-      uVar16 = uVar2;
-      if (*(int *)(*(long *)(param_1 + 0x20) + 0x1b8) == -1) {
-LAB_71007d7020:
-        iVar8 = 1;
-      }
-      else if ((((uVar5 == 0xffffffff) ||
-                (lVar7 = *(long *)(lVar1 + (ulong)(uVar5 & 0x1ffff) * 0x10), lVar7 == 0)) ||
-               (*(uint *)(lVar7 + 0x18) != uVar5)) ||
-              (((*(byte *)(lVar7 + 0x1c) & 6) != 2 || (lVar7 = *(long *)(lVar7 + 0x20), lVar7 == 0))
-              )) {
-LAB_71007d7200:
-        iVar8 = 0;
-      }
-      else {
-        if (*(int *)(lVar7 + 0x1b8) == -1) goto LAB_71007d7020;
-        lVar6 = *(long *)(param_1 + 0x20);
-        do {
-          uVar5 = *(uint *)(lVar6 + 0x1b8);
-          if (uVar5 == 0xffffffff) goto LAB_71007d7020;
-          lVar9 = lVar7;
-          while( true ) {
-            uVar2 = *(uint *)(lVar9 + 0x1b8);
-            if (uVar2 == 0xffffffff) break;
-            if ((*(long *)(lVar6 + 0x1a8) == *(long *)(lVar9 + 0x1a8)) &&
-               (*(long *)(lVar6 + 0x1b0) == *(long *)(lVar9 + 0x1b0))) {
-              if ((uVar5 != uVar2) || (*(short *)(lVar6 + 0x1bc) != *(short *)(lVar9 + 0x1bc)))
-              goto LAB_71007d7200;
-              goto LAB_71007d7020;
-            }
-            lVar9 = *(long *)(lVar1 + ((ulong)uVar2 & 0x1ffff) * 0x10);
-            if ((((lVar9 == 0) || (*(uint *)(lVar9 + 0x18) != uVar2)) ||
-                ((*(byte *)(lVar9 + 0x1c) & 6) != 2)) ||
-               (lVar9 = *(long *)(lVar9 + 0x20), lVar9 == 0)) break;
-          }
-          lVar6 = *(long *)(lVar1 + ((ulong)uVar5 & 0x1ffff) * 0x10);
-          if (((lVar6 == 0) || (*(uint *)(lVar6 + 0x18) != uVar5)) ||
-             ((*(byte *)(lVar6 + 0x1c) & 6) != 2)) goto LAB_71007d7020;
-          lVar6 = *(long *)(lVar6 + 0x20);
-          iVar8 = 1;
-        } while (lVar6 != 0);
-      }
-      iVar4 = iVar8 + iVar4;
-    } while ((uVar16 != 0xffffffff) || (lVar15 != lVar14));
-  }
-LAB_71007d7160:
-  piVar10 = piVar10 + 0xc;
-  if (piVar10 == piVar11) {
-    return iVar4;
-  }
-  goto LAB_71007d6fe0;
+    return count;
 }

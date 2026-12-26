@@ -1,5 +1,6 @@
 // Reads an entry's value and, when the entry has a step count, rescales the part above a base. Names are
 // guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 struct ItemDef126A6FC {
@@ -30,10 +31,9 @@ struct Table126A6FC {
     u32 ScaledValue(s32 index) const;  // 0x710126A6FC
 };
 
-// m: the null-entries path re-zeroes w0 in its own block
 // 0x710126A6FC
 u32 Table126A6FC::ScaledValue(s32 index) const {  // hot
-    u32 value = 0;
+    u32 value = Opaque(0);
     if (index >= 0 && index < mCount && mEntries)
         value = mEntries[index].mDef->mValue;
     s32 steps = mSteps[index];

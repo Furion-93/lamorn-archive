@@ -1,0 +1,79 @@
+# Änderungen
+
+[English](CHANGELOG.md) | Deutsch
+
+Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
+
+## v0.2.0 (26.12.2026)
+
+Zweite Testversion für Windows und Linux: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.0).
+
+### Neu: Bild (Seite „Grafik“ der PC-Einstellungen)
+
+Alles davon ist aus oder steht auf dem Wert des Originals, bis du es änderst.
+
+- **Wetter im Sol-Tal:** Wolken mit Schatten, Staubdunst, Sandstürme und Gewitter, wechselnd oder fest. Nur Bild und Ton, Gegner und
+  Fahrverhalten bleiben gleich. Unter Bögen und Felsen regnet es nicht
+- **Hochskalieren (FSR 1):** Das Spiel zeichnet mit 77, 67, 59 oder 50 % und wird vergrößert, das entlastet die Grafikkarte
+- **SMAA** als zweite Kantenglättung neben FXAA. Die Anzeigen im Helm bleiben scharf
+- **Spiegelungen:** Glatte Böden, Wasser und Metall spiegeln, was im Bild zu sehen ist
+- **Umgebungsverdeckung:** Ecken, Fugen und der Boden unter Dingen bekommen weniger Licht
+- **Sonnenstrahlen** im Sol-Tal
+- **Leuchten:** Stärke des spieleigenen Leuchtens, von 0 bis 300 %
+- **Weiche Schattenränder** bei beweglichen Dingen
+- **Glatte Farbverläufe:** keine Farbstreifen in Himmel und dunklen Räumen
+
+### Neu: Randomizer
+
+Die 28 Einzel-Gegenstände mischt das Spiel von allein. Punkte mit † brauchen eine Liste aller Plätze, `randomizer_places.txt`. Sie enthält
+Daten des Spiels und liegt deshalb nicht bei, und das Werkzeug, das sie aus deinem Dump macht, ist noch nicht öffentlich. Ohne sie bleiben
+Erweiterungen und Kristalle, wo sie sind, und die Logik folgt der Reihenfolge des Originals.
+
+- **Nach der Story:** Ein neues Spiel beginnt im Sol-Tal, mit der Vi-O-La samt Boost und Waffe. Alle Gebiete außer dem Chrono-Turm sind
+  offen, alle fünf Bosse sind da, ebenso beide Kämpfe gegen Sylux in der Volt-Schmiede. Mit den Schlüsseln der Bosse bringt dich
+  Sergeant Duke im Basislager ins Finale
+- **Schlüssel für den Turm:** 1 bis 5 Schlüssel öffnen den Chrono-Turm, für kürzere Runden
+- **Hinweise:** Nach dem Speichern an einer Station nennt eine Meldung das Gebiet deines nächsten wichtigen Funds, auf Wunsch auch den
+  genauen Platz. Ab Werk an (nur Gebiet)
+- **Seite „Funde“** in den PC-Einstellungen des Pausenmenüs: was du hast, was fehlt und wo noch etwas zu finden ist
+- **Kleine Kristalle†:** Auch in den 907 Kristallen zu 6 im Sol-Tal können Gegenstände stecken. Die Weltkarte markiert die mit einem
+  Einzel-Gegenstand
+- **Kristallfarben†:** Violett für einen Gegenstand, Gelb für eine Erweiterung, Grün für Kristalle
+- **Fenster bei Funden:** Das Fenster des Spiels nennt jetzt, was du wirklich bekommst. Morph-Ball-Bombe, Space Jump, Boost Ball und
+  Greifstrahl haben zum ersten Mal eins. An den Plätzen von Erweiterungen braucht es dafür die Liste†
+- Die Seite „Mission“ ist von Anfang an da, und der Altar in Fury Green nimmt in jeder Runde grüne Kristalle
+
+### Geändert
+
+- **Logik von „Nach der Story“†:** Sie geht vom Sol-Tal aus und weiß, was die Schreine öffnet (Psy-Kristall und der passende Schuss). Mit
+  kleinen Kristallen können nötige Gegenstände auch in Kristallen liegen, die die Karte markiert
+- Begonnene Runden behalten ihre Verteilung
+
+### Behoben
+
+- Absturz in Kämpfen, verursacht vom Schadenscode
+- Absturz in Flare Pool
+- Zwischensequenzen und Untertitel halten mit den Stimmen Schritt
+- Einige Türen in Flare Pool konnten das ganze Bild weiß machen
+- Eine kurze Meldung bleibt nicht mehr stehen, wenn sich ein Fenster darüber öffnet
+
+### Dekompilierung
+
+- 289 weitere Funktionen entsprechen dem Original: 65.677 statt 65.388
+- `src/g2c`, die Ressourcen-Fabriken und die erzeugten Dateien von `src/ctor` unter 250 Zeilen sind lesbar umgeschrieben
+- Compiler-Option `-aarch64-enable-copy-propagation=0` gefunden: Das Original entstand ohne diesen Durchlauf, siehe
+  [docs/compiler.md](docs/compiler.md)
+- Neues Werkzeug `tools/rewrite.py`: probiert kleine Umformungen, bis eine Funktion passt
+
+### Noch nicht geprüft
+
+- Was die neuen Bildeinstellungen auf einer echten Grafikkarte an Bildrate kosten
+- „Nach der Story“ von Anfang bis Ende: Gesehen sind der Start, der Beginn der Bosskämpfe und der Weg ins Finale, kein Kampf wurde bis zum
+  Ende gespielt
+- Die Fenster von Energietanks, Szenen und Kristallen im Randomizer: nur automatisch getestet. Die Fenster des Altars können noch die
+  ursprünglichen Gegenstände nennen
+
+## v0.1.0 (25.12.2026)
+
+Erste Testversion für Windows und Linux, ohne Spieldaten:
+[Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.1.0).

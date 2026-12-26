@@ -1,15 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 extern u8 G_71006EBC78[] __asm__("g_71006EBC78");
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-extern u8 G_710180E6B0[] __asm__("g_710180E6B0");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 kIdentity[] __asm__("g_71013C0168");
+extern u8 Vtable_710180E6B0[] __asm__("g_710180E6B0");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj68BA04 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
     u64 mUnk50;  // 0x50
@@ -51,35 +51,35 @@ void Fn_710068BA04(Obj68BA04* self, u64 a1) __asm__("Fn_710068BA04");
 
 // 0x710068BA04
 void Fn_710068BA04(Obj68BA04* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_710180E6B0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_710180E6B0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk70 = G_71006EBC78;
-    self->mUnk78 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk84 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnkA0 = 0x0;
-    self->mUnkA8 = 0x0;
+    self->mUnk78 = 0;
+    self->mUnk80 = 0;
+    self->mUnk84 = 0;
+    self->mUnk88 = 0;
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0;
     self->mUnkB0 = (u8*)self + 0x90;
-    self->mUnkB8 = 0x0;
-    self->mUnkBC = 0x0;
-    self->mUnkC0 = 0x0;
-    self->mUnk108 = 0x0;
-    self->mUnk110 = 0x0;
+    self->mUnkB8 = 0;
+    self->mUnkBC = 0;
+    self->mUnkC0 = 0;
+    self->mUnk108 = 0;
+    self->mUnk110 = 0;
     self->mUnk118 = (u8*)self + 0xC4;
-    self->mUnk120 = 0x0;
-    self->mUnk124 = 0x0;
-    self->mUnk128 = 0x0;
-    self->mUnk170 = 0x0;
-    self->mUnk178 = 0x0;
+    self->mUnk120 = 0;
+    self->mUnk124 = 0;
+    self->mUnk128 = 0;
+    self->mUnk170 = 0;
+    self->mUnk178 = 0;
     self->mUnk180 = (u8*)self + 0x12C;
-    Fn_memcpy((u8*)self + 0x188, G_71013C0168, 0x30);
+    RawMemcpy((u8*)self + 0x188, kIdentity, 0x30);
     self->mUnk1B8 = 0xFFFFFFFF;
-    self->mUnk1BC = 0x0;
+    self->mUnk1BC = 0;
 }

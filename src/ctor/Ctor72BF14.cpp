@@ -1,26 +1,21 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
-u64 Fn_CInputStream_ReadShort(void*) __asm__("_ZN12CInputStream9ReadShortEv");
-void Fn_CInputStream_Skip(void*, u64) __asm__("_ZN12CInputStream4SkipEm");
-Pair2 Fn_MeasureValueDescs(void*, u64) __asm__("_Z17MeasureValueDescsR12CInputStream");
+void CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
+u64 CInputStream_ReadShort(void*) __asm__("_ZN12CInputStream9ReadShortEv");
+void CInputStream_Skip(void*, u64) __asm__("_ZN12CInputStream4SkipEm");
+Pair2 MeasureValueDescs(void*, u64) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
 struct Obj72BF14 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x8];
+    u64 mUnk08;  // 0x08
+    u8 mPad10[0x10];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x1];
     u8 mUnk29;  // 0x29
-    u8 mPad2A[0xE];
+    u8 mPad2A[0x6];
+    u64 mUnk30;  // 0x30
     u32 mUnk38;  // 0x38
 };
 
@@ -31,77 +26,68 @@ Pair2 Fn_710072BF14(Obj72BF14* self) {
     alignas(4) u8 locC[0x1C];
     alignas(4) u8 loc28[0x4];
     alignas(4) u8 loc2C[0x24];
-    u64 r0 = Fn_CInputStream_ReadShort(self);
-    u32 t0 = (u32)((u32)r0 & 0xFFFFu);
+    u64 r0 = CInputStream_ReadShort(self);
+    u32 t0 = (u32)r0 & 0xFFFFu;
     u64 m20;
     u64 m19;
     if ((u32)((u32)r0 & 0xFFFFu) == 0) {
-        m20 = 0x1;
-        m19 = 0x0;
+        m20 = 1;
+        m19 = 0;
     } else {
         u64 m14;
         u64 m13;
-        u64 l0 = 0x0;
-        u64 l1 = 0x1;
+        u64 l0 = 0;
+        u64 l1 = 1;
         u64 l2 = (u64)t0;
         for (;;) {
-            u32 v0 = (u32)self->mUnk29;
-            At<u32>(loc28, 0x0) = 0x0;
+            u32 v0 = self->mUnk29;
+            At<u32>(loc28, 0) = 0;
             u32 m0;
             if (v0 == 0) {
-                Fn_CInputStream_Read(self, (loc28 + 0x0), 0x4, 0x0);  // cold
-                u32 v1 = At<u32>(loc28, 0x0);  // cold
-                m0 = v1;  // cold
+                CInputStream_Read(self, loc28, 4, 0);  // cold
+                m0 = At<u32>(loc28, 0);  // cold
             } else {
-                u64 v2 = self->mUnk20;
-                u64 v3 = At<u64>(self, 0x8);
-                u64 t1 = (u64)((u8*)v2) + v3;
-                u32 v4 = At<u32>((void*)t1, 0x0);
+                u8* v2 = (u8*)self->mUnk20;
+                u64 v3 = self->mUnk08;
+                u8* t1 = (u8*)((u64)(v2) + v3);
+                u32 v4 = At<u32>(t1, 0);
                 At<void*>(self, 0x8) = (u8*)v3 + 0x4;
-                u64 v5 = At<u64>(self, 0x30);
-                At<void*>(self, 0x30) = (u8*)v5 + 0x4;
+                At<void*>(self, 0x30) = ((u8*)self->mUnk30) + 0x4;
                 m0 = v4;
             }
             u32 v6 = self->mUnk38;
-            u32 m1;
-            if (v6 == 0) {
-                u32 t2 = (u32)__builtin_bswap32(m0);  // cold
-                m1 = t2;  // cold
-            } else {
-                m1 = m0;
-            }
-            u32 v7 = (u32)self->mUnk29;
-            At<u16>(loc2C, 0x0) = 0x0;
+            u32 m1 = v6 == 0 ? (u32)__builtin_bswap32(m0) : m0;
+            u32 v7 = self->mUnk29;
+            At<u16>(loc2C, 0) = 0;
             u32 m2;
             u32 m4;
             u32 m3;
             if (v7 == 0) {
-                At<u32>(locC, 0x0) = m1;  // cold
-                Fn_CInputStream_Read(self, (loc2C + 0x0), 0x2, 0x0);  // cold
-                u32 v8 = At<u32>(locC, 0x0);  // cold
-                u32 v9 = (u32)At<u16>(loc2C, 0x0);  // cold
+                At<u32>(locC, 0) = m1;  // cold
+                CInputStream_Read(self, loc2C, 2, 0);  // cold
+                u32 v8 = At<u32>(locC, 0);  // cold
+                u32 v9 = At<u16>(loc2C, 0);  // cold
                 u32 v10 = self->mUnk38;  // cold
                 m2 = v9;  // cold
                 m4 = v10;  // cold
                 m3 = v8;  // cold
             } else {
-                u64 v11 = self->mUnk20;
-                u64 v12 = At<u64>(self, 0x8);
-                u64 t3 = (u64)((u8*)v11) + v12;
-                u32 v13 = (u32)At<u16>((void*)t3, 0x0);
+                u8* v11 = (u8*)self->mUnk20;
+                u64 v12 = self->mUnk08;
+                u8* t3 = (u8*)((u64)(v11) + v12);
+                u32 v13 = At<u16>(t3, 0);
                 At<void*>(self, 0x8) = (u8*)v12 + 0x2;
-                u64 v14 = At<u64>(self, 0x30);
-                At<void*>(self, 0x30) = (u8*)v14 + 0x2;
+                At<void*>(self, 0x30) = ((u8*)self->mUnk30) + 0x2;
                 m2 = v13;
                 m4 = v6;
                 m3 = m1;
             }
-            u32 t4 = (u32)(u32)(((m2 >> 8) & 0x00FF00FF) | ((m2 & 0x00FF00FF) << 8));
-            u32 t5 = (u32)((m4 != 0x0u) ? m2 : t4);
+            u32 t4 = (u32)(((m2 >> 8) & 0x00FF00FF) | ((m2 & 0x00FF00FF) << 8));
+            u32 t5 = (m4 != 0) ? m2 : t4;
             u64 m9;
             u64 m10;
             if (m3 == 0xDEEC5AC3u) {
-                Pair2 p3 = Fn_MeasureValueDescs(self, (u64)t5);
+                Pair2 p3 = MeasureValueDescs(self, (u64)t5);
                 u64 r3 = p3.x;
                 u64 y3 = p3.y;
                 u64 m5;
@@ -110,36 +96,29 @@ Pair2 Fn_710072BF14(Obj72BF14* self) {
                     m5 = l0;
                     m6 = l1;
                 } else {
-                    u64 t6 = (u64)(l0 + r3);
-                    u64 t7 = (u64)(-r3);
-                    u64 t8 = (u64)(t6 - 0x1ull);
-                    u64 t9 = (u64)((l1 > r3) ? l1 : r3);
-                    u64 t10 = (u64)(t8 & t7);
-                    u64 t11 = (u64)(t10 + y3);
-                    m5 = t11;
+                    u64 t6 = l0 + r3;
+                    u64 t7 = -r3;
+                    u64 t9 = (l1 > r3) ? l1 : r3;
+                    m5 = ((t6 - 1) & t7) + y3;
                     m6 = t9;
                 }
                 m9 = m5;
                 m10 = m6;
             } else {
-                Fn_CInputStream_Skip(self, (u64)t5);
+                CInputStream_Skip(self, (u64)t5);
                 m9 = l0;
                 m10 = l1;
             }
-            u32 t12 = (u32)((u32)l2 - 0x1u);
-            if ((u32)l2 != 0x1u) {
-                u64 nl0 = m9;
-                u64 nl1 = m10;
-                u64 nl2 = (u64)t12;
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
+            u32 t12 = (u32)l2 - 1;
+            if ((u32)l2 != 1) {
+                l0 = m9;
+                l1 = m10;
+                l2 = (u64)t12;
                 continue;
-            } else {
-                m14 = m10;
-                m13 = m9;
-                break;
             }
+            m14 = m10;
+            m13 = m9;
+            break;
         }
         m20 = m14;
         m19 = m13;

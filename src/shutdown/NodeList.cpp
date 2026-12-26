@@ -34,3 +34,35 @@ NodeListC::Iterator NodeListC::Erase(Iterator it) {
     node->mNext = nullptr;
     return {next, this};
 }
+
+// --- two more lists of the same shape with their own Erase
+struct NodeList8C60A0 : NodeListC {
+    void Destroy() __asm__("Fn_71008C60A0");
+    Iterator EraseOwn(Iterator it) __asm__("fn_71008C6120");
+};
+struct NodeList91F0C4 : NodeListC {
+    void Destroy() __asm__("Fn_710091F0C4");
+    Iterator EraseOwn(Iterator it) __asm__("Fn_710091F384");
+};
+
+// 0x71008C60A0
+void NodeList8C60A0::Destroy() {
+    Iterator it;
+    for (ListNode* node = mHead; node; node = node->mNext)
+        node->mOwner = nullptr;  // count 5
+    for (it = Begin(); it.mNode;)
+        it = EraseOwn(it);  // cold
+    for (it = Begin(); it.mNode;)
+        it = EraseOwn(it);
+}
+
+// 0x710091F0C4
+void NodeList91F0C4::Destroy() {
+    Iterator it;
+    for (ListNode* node = mHead; node; node = node->mNext)
+        node->mOwner = nullptr;  // count 5
+    for (it = Begin(); it.mNode;)
+        it = EraseOwn(it);  // cold
+    for (it = Begin(); it.mNode;)
+        it = EraseOwn(it);
+}

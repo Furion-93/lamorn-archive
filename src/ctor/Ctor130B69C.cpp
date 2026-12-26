@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include <arm_neon.h>
 typedef float32x4_t v4f;
@@ -129,7 +130,7 @@ void Fn_710130B69C(Obj130B69C* self, u8* a1, u8* a2) {
             At<f32>(loc4, 0x8) = t18;
             Floats3f r7 = Fn_SafeNormalized((loc4 + 0x0));
             u32 v23 = self->mUnk44;
-            u64 t19 = (u64)((u64)v23 & 0x1FFFFull);
+            u64 t19 = Opaque((u64)((u64)v23 & 0x1FFFFull));
             u64 t20 = (u64)((u64)(u64)a1 + (t19 << 4));
             u64 t21 = (u64)((u8*)t20) + 0x570160ull;
             u64 v24 = At<u64>((void*)t21, 0x0);

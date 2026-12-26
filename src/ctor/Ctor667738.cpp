@@ -1,6 +1,8 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,19 +13,14 @@ struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE960[] __asm__("g_71013BE960") __attribute__((aligned(8)));
-extern u8 G_71013BEF24[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
-f32 Fn_AngleBetween(void*, void*) __asm__("_Z12AngleBetweenRK5Vec3fS1_");
-u64 Fn_NormalizedSafe(void*, void*) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
+extern u8 kMinLengthSq[] __asm__("g_71013BE960") __attribute__((aligned(8)));
+extern u8 kDegToRadCF[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
+f32 AngleBetween(void*, void*) __asm__("_Z12AngleBetweenRK5Vec3fS1_");
+u64 NormalizedSafe(void*, void*) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
 
 struct Obj667738 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x8];
     u64 mUnk30;  // 0x30
@@ -34,18 +31,18 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0);
 // 0x7100667738
 Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
     alignas(16) u8 frame[0x30];
-    u64 v0 = self->mUnk20;
-    u64 v1 = At<u64>((void*)v0, 0x38);
-    f32 v2 = At<f32>((void*)v1, 0x0);
-    f32 v3 = At<f32>((void*)v1, 0x10);
-    f32 v4 = At<f32>((void*)v1, 0x20);
+    u8* v0 = (u8*)self->mUnk20;
+    u8* v1 = At<u8*>(v0, 0x38);
+    f32 v2 = At<f32>(v1, 0);
+    f32 v3 = At<f32>(v1, 0x10);
+    f32 v4 = At<f32>(v1, 0x20);
     u32 t0 = __builtin_bit_cast(u32, v2);
     f32 m16;
     v4f m14;
     f32 m15;
     if ((u32)(0x7F800000u & (u32)~t0) == 0) {
         m16 = 0.0f;
-        m14 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+        m14 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
         m15 = 0.0f;
     } else {
         u32 t1 = __builtin_bit_cast(u32, v3);
@@ -54,7 +51,7 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
         f32 m9;
         if ((u32)(0x7F800000u & (u32)~t1) == 0) {
             m10 = 0.0f;
-            m8 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+            m8 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
             m9 = 0.0f;
         } else {
             u32 t2 = __builtin_bit_cast(u32, v4);
@@ -63,19 +60,19 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
             f32 m5;
             if ((u32)(0x7F800000u & (u32)~t2) == 0) {
                 m6 = 0.0f;
-                m4 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                m4 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                 m5 = 0.0f;
             } else {
                 f32 t3 = v3 * v3;
                 f32 t4 = __builtin_elementwise_fma(v2, v2, t3);
-                f32 v5 = At<f32>(G_71013BE960, 0);
+                f32 v5 = At<f32>(kMinLengthSq, 0);
                 f32 t5 = __builtin_elementwise_fma(v4, v4, t4);
                 f32 m2;
                 v4f m0;
                 f32 m1;
                 if (!(t5 >= v5)) {
                     m2 = 0.0f;
-                    m0 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m0 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m1 = 0.0f;
                 } else {
                     f64 t6 = __builtin_bit_cast(f64, (u64)t2);
@@ -111,7 +108,7 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
         m14 = m8;
         m15 = m9;
     }
-    f32 v6 = At<f32>(a1, 0x0);
+    f32 v6 = At<f32>(a1, 0);
     At<f32>(frame, 0x2C) = m16;
     At<f32>(frame, 0x24) = vgetq_lane_f32(m14, 0);
     At<f32>(frame, 0x28) = m15;
@@ -119,10 +116,10 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
     f32 v8 = At<f32>(a1, 0x20);
     f32 t23 = v3 * v7;
     f32 t24 = __builtin_elementwise_fma(v2, v6, t23);
-    f32 t25 = -(v7);
-    f32 t26 = -(v8);
+    f32 t25 = -v7;
+    f32 t26 = -v8;
     f32 t27 = __builtin_elementwise_fma(v4, v8, t24);
-    f32 t28 = -(v6);
+    f32 t28 = -v6;
     f32 t29 = vgetq_lane_f32(m14, 0) * 0.0f;
     f32 t30 = (!(t27 >= 0.0f)) ? t25 : v7;
     f32 t31 = (!(t27 >= 0.0f)) ? t26 : v8;
@@ -143,24 +140,24 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
     At<f32>(frame, 0xC) = t36;
     At<f32>(frame, 0x10) = t38;
     At<f32>(frame, 0x14) = t40;
-    u32 t43 = (u32)(0x7F800000u & ~ t41);
-    u32 t44 = (u32)(0x7F800000u & ~ t42);
+    u32 t43 = 0x7F800000u & ~ t41;
+    u32 t44 = 0x7F800000u & ~ t42;
     u32 t45 = __builtin_bit_cast(u32, t40);
-    u32 t46 = (u32)(t45 & 0x7F800000u);
+    u32 t46 = t45 & 0x7F800000u;
     f32 m46;
     f32 m47;
     f32 m51;
     u64 m59;
-    if (((t43 != 0x0u) ? t44 != 0x0u : 0) ? t46 == 0x7F800000u : 1) {
+    if ((t43 != 0 && t44 != 0) ? t46 == 0x7F800000u : 1) {
         m46 = t29;
         m47 = t33;
         m51 = t34;
-        m59 = (u64)(u64)self;
+        m59 = (u64)self;
     } else {
         f32 t47 = t38 * t38;
         f32 t48 = __builtin_elementwise_fma(t36, t36, t47);
         f32 t49 = __builtin_elementwise_fma(t40, t40, t48);
-        f32 v9 = At<f32>(G_71013BE960, 0);
+        f32 v9 = At<f32>(kMinLengthSq, 0);
         f32 m20;
         f32 m21;
         f32 m25;
@@ -169,19 +166,19 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
             m20 = t29;
             m21 = t33;
             m25 = t34;
-            m33 = (u64)(u64)self;
+            m33 = (u64)self;
         } else {
-            u64 v10 = self->mUnk30;
-            f32 r0 = Fn_AngleBetween((frame + 0x24), (frame + 0x18));
-            f32 v11 = At<f32>((void*)v10, 0x3C);
-            f32 v12 = At<f32>(G_71013BEF24, 0);
+            u8* v10 = (u8*)self->mUnk30;
+            f32 r0 = AngleBetween(frame + 0x24, frame + 0x18);
+            f32 v11 = At<f32>(v10, 0x3C);
+            f32 v12 = At<f32>(kDegToRadCF, 0);
             [[gnu::nodebug]] f32 t50 = v11 * f0;
             f32 t51 = t50 * v12;
             f32 t52 = r0 - t51;
             f32 t53 = (t52 >= 0.0f) ? t51 : r0;
-            u64 r1 = Fn_NormalizedSafe((frame + 0x0), (frame + 0xC));
+            u64 r1 = NormalizedSafe(frame, frame + 0xC);
             f32 t54 = t53 / f0;
-            f32 v13 = At<f32>(frame, 0x0);
+            f32 v13 = At<f32>(frame, 0);
             f32 v14 = At<f32>(frame, 0x4);
             f32 v15 = At<f32>(frame, 0x8);
             f32 t55 = v13 * t54;
@@ -199,4 +196,3 @@ Floats3f Init667738(Obj667738* self, u8* a1, f32 f0) {
     }
     return {m46, m47, m51};
 }
-

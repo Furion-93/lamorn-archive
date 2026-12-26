@@ -1,10 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013C4AF0[] __asm__("g_71013C4AF0");
 extern u8 G_71013C4B02[] __asm__("g_71013C4B02");
@@ -15,16 +11,19 @@ extern u8 G_71013C4B2F[] __asm__("g_71013C4B2F");
 extern u8 G_71013C4B38[] __asm__("g_71013C4B38");
 extern u8 G_71013C4B41[] __asm__("g_71013C4B41");
 
-struct ObjDB07B0 {
-    u8 mData[1];
+struct ObjDB07B0;
+
+struct Arg2_DB07B0 {
+    u16 mUnk00;  // 0x00
+    u8 mUnk02;  // 0x02
 };
 
-void Fn_7100DB07B0(ObjDB07B0* self, u64 a1, u8* a2) __asm__("Fn_7100DB07B0");
+void Fn_7100DB07B0(ObjDB07B0* self, u64 a1, Arg2_DB07B0* a2) __asm__("Fn_7100DB07B0");
 
 // 0x7100DB07B0
-void Fn_7100DB07B0(ObjDB07B0* self, u64 a1, u8* a2) {
-    u32 t0 = (u32)(s16)(u32)(u64)(u64)self;
-    if (!(t0 > 0x7u)) {
+void Fn_7100DB07B0(ObjDB07B0* self, u64 a1, Arg2_DB07B0* a2) {
+    u32 t0 = (u32)(s16)(u32)(u64)self;
+    if (!(t0 > 7)) {
         u64 m0;
         void* m1;
         switch (t0) {
@@ -85,11 +84,10 @@ void Fn_7100DB07B0(ObjDB07B0* self, u64 a1, u8* a2) {
             }
             break;  // cold
         }
-        u64 t9 = (u64)(m0 + (u64)(u32)(u32)a1);
-        u64 t10 = (u64)((u64)(u64)m1 + t9);
-        u32 v0 = (u32)At<u16>((void*)t10, 0x0);
-        u32 v1 = (u32)At<u8>((void*)t10, 0x2);
-        At<u8>(a2, 0x2) = (u8)v1;
-        At<u16>(a2, 0x0) = (u16)v0;
+        u64 t9 = m0 + (u64)(u32)a1;
+        u64 t10 = (u64)m1 + t9;
+        u32 v0 = At<u16>(t10, 0);
+        a2->mUnk02 = (u8)At<u8>(t10, 0x2);
+        a2->mUnk00 = (u16)v0;
     }
 }

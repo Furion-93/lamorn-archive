@@ -1,5 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -9,11 +10,6 @@ struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 Floats3f Fn_710006A15C(void*, f32) __asm__("Fn_710006A15C");
 Floats3f Fn_7100E68054(void*) __asm__("Fn_7100E68054");
 Floats3f Fn_7100FBAA64(void*) __asm__("Fn_7100FBAA64");
@@ -22,10 +18,10 @@ Floats3f Fn_7100FBB3D4(void*, void*) __asm__("Fn_7100FBB3D4");
 Floats3f Fn_7100FBB650(void*, u64) __asm__("Fn_7100FBB650");
 Floats3f Fn_7100FBB70C(void*, f32) __asm__("Fn_7100FBB70C");
 Floats3f Fn_7100FBB7D0(void*, f32) __asm__("Fn_7100FBB7D0");
-bool Fn_HasActiveEntryFBA830(void*) __asm__("_Z20HasActiveEntryFBA830PK12ObjectFBA830");
+bool HasActiveEntryFBA830(void*) __asm__("_Z20HasActiveEntryFBA830PK12ObjectFBA830");
 
 struct ObjFBAE64 {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     u8 mUnk1C;  // 0x1C
     u8 mPad1D[0x2B];
     u64 mUnk48;  // 0x48
@@ -43,8 +39,7 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) __asm__(
 
 // 0x7100FBAE64
 Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
-    u32 v0 = (u32)self->mUnk1C;
-    u32 t0 = (u32)(v0 & 0xF8u);
+    u32 t0 = self->mUnk1C & 0xF8u;
     f32 m6;
     f32 m7;
     f32 m9;
@@ -53,21 +48,20 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
         m6 = f0;
         m7 = f1;
         m9 = f2;
-        m17 = (u64)(u64)self;
+        m17 = (u64)self;
         goto tail0;
     } else {
         f32 v1 = self->mUnkA0;
         f32 v2 = self->mUnkA4;
         f32 v3 = self->mUnkA8;
-        u32 v4 = (u32)self->mUnkB4;
+        u32 v4 = self->mUnkB4;
         Floats3f r0 = Fn_7100E68054((u8*)self + 0xA0);
         u64 xj0_0 = JUNK_X(0);
         if ((s32)(u32)a1 > (s32)0x77u) {
-            u32 t1 = (u32)((u32)a1 - 0x7Eu);
             f32 m0;
             f32 m1;
             f32 m2;
-            if (t1 < 0x2u) {
+            if (((u32)a1 - 0x7Eu) < 2) {
                 goto tail2;
             } else {
                 if ((u32)a1 == 0x78u) {
@@ -98,7 +92,7 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
             }
             tail3:;
             {
-                bool r3 = Fn_HasActiveEntryFBA830(self);
+                bool r3 = HasActiveEntryFBA830(self);
                 u64 v5 = self->mUnk48;
                 if (v5 == 0) {
                     m6 = m0;
@@ -107,30 +101,24 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                     m17 = v5;
                     goto tail0;
                 } else {
-                    u64 v6 = At<u64>((void*)v5, 0x0);
-                    u32 t2 = r3;
-                    u64 v7 = At<u64>((void*)v6, 0x10);
-                    return ((Floats3f (*)(u64, void*, u64, u64))v7)(v5, (u8*)self + 0x40, (u64)t2, v7);
+                    u64 v7 = (u64)VtableEntry(v5, 0x10);
+                    return ((Floats3f (*)(u64, void*, u64, u64))v7)(v5, (u8*)self + 0x40, (u64)r3, v7);
                 }
             }
         } else {
-            if ((s32)(u32)a1 <= (s32)0x9u) {
-                if ((u32)a1 == 0x3u) {
-                    u32 v8 = (u32)self->mUnkB4;
-                    u32 t3 = (u32)((v4 >> 1) & 0x1);
-                    u32 t4 = (u32)(v8 & 0x2u);
-                    if (t3 != (t4 >> 1)) {
-                        u32 t5 = (u32)((t4 != 0x0u) ? 1 : 0);
-                        return Fn_7100FBB650(self, (u64)t5);
-                    } else {
-                        m6 = r0.f0;
-                        m7 = r0.f1;
-                        m9 = r0.f2;
-                        m17 = xj0_0;
-                        goto tail0;
+            if ((s32)(u32)a1 <= (s32)9) {
+                if ((u32)a1 == 3) {
+                    u32 t4 = self->mUnkB4 & 2;
+                    if (((v4 >> 1) & 1) != (t4 >> 1)) {
+                        return Fn_7100FBB650(self, (u64)(t4 != 0));
                     }
+                    m6 = r0.f0;
+                    m7 = r0.f1;
+                    m9 = r0.f2;
+                    m17 = xj0_0;
+                    goto tail0;
                 } else {
-                    if ((u32)a1 != 0x7u) {
+                    if ((u32)a1 != 7) {
                         m6 = r0.f0;
                         m7 = r0.f1;
                         m9 = r0.f2;
@@ -181,7 +169,7 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                             m17 = xj0_0;
                             goto tail0;
                         } else {
-                            u32 v12 = (u32)self->mUnkB4;
+                            u32 v12 = self->mUnkB4;
                             if (((v12 >> 0) & 1) != 0) {
                                 m6 = r0.f0;
                                 m7 = r0.f1;
@@ -189,8 +177,7 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                                 m17 = xj0_0;
                                 goto tail0;
                             } else {
-                                u32 v13 = self->mUnk1C0;
-                                if (v13 == 0) {
+                                if (self->mUnk1C0 == 0) {
                                     m6 = r0.f0;
                                     m7 = r0.f1;
                                     m9 = r0.f2;

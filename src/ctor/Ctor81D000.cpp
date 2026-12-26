@@ -1,6 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,21 +15,13 @@ typedef float32x4_t v4f;
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE870 __asm__("g_71013BE870");
 extern const f32 G_71013BED30 __asm__("g_71013BED30");
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-Result Fn_7100030DE0(u64, void*, f32) __asm__("Fn_7100030DE0") NOCAPTURE;
+Result Placed(u64, void*, f32) __asm__("Fn_7100030DE0") NOCAPTURE;
 Result Fn_7100031550(u64, void*) __asm__("Fn_7100031550") NOCAPTURE;
 Result Fn_71000316D0(u64, void*) __asm__("Fn_71000316D0") NOCAPTURE;
 Result Fn_7100031880(u64, void*) __asm__("Fn_7100031880") NOCAPTURE;
@@ -35,10 +31,17 @@ struct Obj81D000 {
     u64 mUnk00;  // 0x00
 };
 
-f32 Fn_710081D000(Obj81D000* self, u8* a1) __asm__("Fn_710081D000");
+struct Arg1_81D000 {
+    u8 mPad00[0x30];
+    f32 mUnk30;  // 0x30
+    u8 mPad34[0x8];
+    f32 mUnk3C;  // 0x3C
+};
+
+f32 Fn_710081D000(Obj81D000* self, Arg1_81D000* a1) __asm__("Fn_710081D000");
 
 // 0x710081D000
-f32 Fn_710081D000(Obj81D000* self, u8* a1) {
+f32 Fn_710081D000(Obj81D000* self, Arg1_81D000* a1) {
     alignas(4) u8 loc4[0x3C];
     u64 v0 = self->mUnk00;
     f32 m36;
@@ -51,17 +54,17 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
         goto tail0;
     }
     {
-        u64 v1 = At<u64>((void*)v0, 0x0);
-        u64 v2 = At<u64>((void*)v1, 0x10);
+        u8* v1 = At<u8*>(v0, 0);
+        u64 v2 = At<u64>(v1, 0x10);
         u64 r0 = ((u64 (*)(u64))v2)(v0);
         f32 m17;
         f32 m24;
         u64 m20;
-        if (!((u32)r0 != 0x6EDE23E6u)) {
-            u64 v22 = self->mUnk00;
-            f32 v23 = At<f32>(a1, 0x30);
-            f32 v24 = At<f32>(a1, 0x3C);
-            f32 v25 = At<f32>((void*)v22, 0x24);
+        if ((u32)r0 == 0x6EDE23E6u) {
+            u8* v22 = (u8*)self->mUnk00;
+            f32 v23 = a1->mUnk30;
+            f32 v24 = a1->mUnk3C;
+            f32 v25 = At<f32>(v22, 0x24);
             f32 t32 = __builtin_elementwise_fma(v25, v23, v24);
             f32 v26 = G_71013BE870;
             f32 t33 = t32 * v26;
@@ -83,8 +86,8 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
                         m1 = r0;
                     } else {
                         u64 v3 = self->mUnk00;
-                        new ((loc4 + 0x0)) Result(Fn_7100030DE0(v3, a1, JUNK_S(0)));
-                        f32 r2 = Fn_Box81D200_Volume((loc4 + 0x0));
+                        new (loc4) Result(Placed(v3, a1, JUNK_S(0)));
+                        f32 r2 = Fn_Box81D200_Volume(loc4);
                         u64 xj2_0 = JUNK_X(0);
                         m0 = r2;
                         m1 = xj2_0;
@@ -93,7 +96,7 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
                     m9 = m1;
                 } else {
                     u64 v4 = self->mUnk00;
-                    new ((loc4 + 0x0)) Result(Fn_7100031880(v4, a1));
+                    new (loc4) Result(Fn_7100031880(v4, a1));
                     f32 v5 = At<f32>(loc4, 0x30);
                     f32 v6 = At<f32>(loc4, 0x34);
                     f32 t0 = v6 + v6;
@@ -103,22 +106,22 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
                     f32 t3 = v7 + v7;
                     f32 t4 = t2 * t3;
                     m8 = t4;
-                    m9 = 0x0;
+                    m9 = 0;
                 }
                 m36 = m8;
                 m37 = m9;
                 goto tail0;
             }
-            if (!((u32)r0 != 0x6C7E0AEu)) {
+            if ((u32)r0 == 0x6C7E0AEu) {
                 u64 v19 = self->mUnk00;
-                new ((loc4 + 0x0)) Result(Fn_7100031550(v19, a1));
+                new (loc4) Result(Fn_7100031550(v19, a1));
                 f32 v20 = At<f32>(loc4, 0x18);
                 f32 v21 = At<f32>(loc4, 0x1C);
                 f32 t29 = v20 + v20;
                 [[gnu::nodebug]] f32 t30 = t29 * v21;
                 f32 t31 = v21 * t30;
                 m17 = t31;
-                m20 = 0x0;
+                m20 = 0;
                 goto tail1;
             }
             if ((u32)r0 != 0x32FA4C2Du) {
@@ -127,7 +130,7 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
                 goto tail0;
             }
             u64 v8 = self->mUnk00;
-            new ((loc4 + 0x0)) Result(Fn_71000316D0(v8, a1));
+            new (loc4) Result(Fn_71000316D0(v8, a1));
             f32 v9 = At<f32>(loc4, 0x14);
             f32 v10 = At<f32>(loc4, 0x18);
             f32 v11 = G_71013BE870;
@@ -137,7 +140,7 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
             f32 t6 = v12 - v9;
             f32 t7 = v10 * t5;
             f32 t8 = v10 * t7;
-            f32 v14 = At<f32>(loc4, 0x0);
+            f32 v14 = At<f32>(loc4, 0);
             f32 v15 = At<f32>(loc4, 0x4);
             f32 t9 = v14 - v13;
             f32 v16 = At<f32>(loc4, 0x10);
@@ -181,7 +184,7 @@ f32 Fn_710081D000(Obj81D000* self, u8* a1) {
         }
         tail2:;
         m46 = m24;
-        m55 = 0x0;
+        m55 = 0;
         goto tail3;
     }
     tail0:;

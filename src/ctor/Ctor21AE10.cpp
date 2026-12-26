@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013C2E70[] __asm__("g_71013C2E70") __attribute__((aligned(8)));
+extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70") __attribute__((aligned(8)));
 
 struct Obj21AE10 {
     u64 mUnk00;  // 0x00
@@ -36,17 +32,17 @@ void Init21AE10(Obj21AE10* self);
 
 // 0x710021AE10
 void Init21AE10(Obj21AE10* self) {
-    self->mUnk40 = 0x0;
-    At<Copy8<24>>(self, 0x10) = At<Copy8<24>>(G_71013C2E70, 0x0);
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk48 = 0x2;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
-    self->mUnk68 = 0x0;
-    self->mUnk70 = 0x0;
+    self->mUnk40 = 0;
+    At<Copy8<24>>(self, 0x10) = At<Copy8<24>>(kEmptyBoundsC, 0);
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
+    self->mUnk48 = 2;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    self->mUnk68 = 0;
+    self->mUnk70 = 0;
 }

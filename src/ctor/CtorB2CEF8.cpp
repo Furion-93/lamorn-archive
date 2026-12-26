@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_710181C4B0[] __asm__("g_710181C4B0");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_InitIdRefs50D52C(void*) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");
+extern u8 Vtable_710181C4B0[] __asm__("g_710181C4B0");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void InitIdRefs50D52C(void*) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");
 
 struct ObjB2CEF8 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x80];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x80];
     u64 mUnk88;  // 0x88
     u64 mUnk90;  // 0x90
     u32 mUnk98;  // 0x98
@@ -40,15 +36,14 @@ void Fn_7100B2CEF8(ObjB2CEF8* self) __asm__("Fn_7100B2CEF8");
 
 // 0x7100B2CEF8
 void Fn_7100B2CEF8(ObjB2CEF8* self) {
-    self->mUnk00 = G_710181C4B0;
-    Fn_InitIdRefs50D52C((u8*)self + 0x8);
-    u64 r1 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x88) = At<Copy4<20>>((void*)r1, 0x0);
-    u64 r2 = Fn_71001CFE90();
-    u32 v3 = At<u32>((void*)r2, 0x10);
-    u64 v5 = At<u64>((void*)r2, 0x8);
-    u64 v4 = At<u64>((void*)r2, 0x0);
-    At<u64>(self, 0x9C) = v4;
+    self->mVtable = Vtable_710181C4B0;
+    InitIdRefs50D52C((u8*)self + 0x8);
+    u64 r1 = GetNoRef();
+    At<Copy4<20>>(self, 0x88) = At<Copy4<20>>(r1, 0);
+    u64 r2 = GetNoRef();
+    u32 v3 = At<u32>(r2, 0x10);
+    u64 v5 = At<u64>(r2, 0x8);
+    At<u64>(self, 0x9C) = At<u64>(r2, 0);
     At<f32>(self, 0xB0) = 44.0f;
     At<f32>(self, 0xB4) = 60.0f;
     At<f32>(self, 0xB8) = 30.0f;
@@ -57,10 +52,10 @@ void Fn_7100B2CEF8(ObjB2CEF8* self) {
     At<f32>(self, 0xC4) = 10.0f;
     At<f32>(self, 0xC8) = 40.0f;
     At<f32>(self, 0xCC) = 15.0f;
-    At<f32>(self, 0xD0) = 0.200000003f;
-    At<f32>(self, 0xD4) = 0.100000001f;
-    At<f32>(self, 0xD8) = 0.600000024f;
-    At<f32>(self, 0xDC) = 0.600000024f;
+    At<f32>(self, 0xD0) = 0.2f;
+    At<f32>(self, 0xD4) = 0.1f;
+    At<f32>(self, 0xD8) = 0.6f;
+    At<f32>(self, 0xDC) = 0.6f;
     At<f32>(self, 0xE0) = 12.0f;
     At<f32>(self, 0xE4) = 40.0f;
     At<f32>(self, 0xE8) = 5.0f;

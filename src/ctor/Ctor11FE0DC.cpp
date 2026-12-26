@@ -1,18 +1,13 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct Obj11FE0DC {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
 };
 
@@ -30,7 +25,7 @@ Floats4f Get11FE0DC(Obj11FE0DC* self) {
         f32 m0;  // cold
         f32 m1;  // cold
         f32 m2;  // cold
-        if (v2 > 0x1u) {  // cold
+        if (v2 > 1) {  // cold
             m0 = 0.0f;  // cold
             m1 = 0.0f;  // cold
             m2 = 0.0f;  // cold
@@ -55,17 +50,17 @@ Floats4f Get11FE0DC(Obj11FE0DC* self) {
         m5 = 0.0f;
         m6 = 0.0f;
     }
-    u64 t4 = (u64)(v0 + 0x1F7Cull);
-    u64 t5 = (u64)(v0 + 0x1F78ull);
+    u64 t4 = v0 + 0x1F7Cull;
+    u64 t5 = v0 + 0x1F78ull;
     u32 v7 = (u32)At<u8>((void*)t4, 0x4);
-    u64 t6 = (u64)((v7 == 0x0u) ? t5 : t4);
-    u32 v8 = At<u32>((void*)t6, 0x0);
-    u64 t7 = (u64)(v0 + (u64)(u64)(u32)v8 * (u64)(u64)(u32)0xF80u);
-    f32 v9 = At<f32>((void*)t7, 0xFC8);
+    u8* t6 = (u8*)((u64)((v7 == 0) ? t5 : t4));
+    u32 v8 = At<u32>(t6, 0);
+    u8* t7 = (u8*)((u64)(v0 + (u64)(u32)v8 * (u64)(u32)0xF80u));
+    f32 v9 = At<f32>(t7, 0xFC8);
     f32 t8 = m4 + v9;
-    f32 v10 = At<f32>((void*)t7, 0xFCC);
+    f32 v10 = At<f32>(t7, 0xFCC);
     f32 t9 = m5 + v10;
-    f32 v11 = At<f32>((void*)t7, 0xFD0);
+    f32 v11 = At<f32>(t7, 0xFD0);
     f32 t10 = m6 + v11;
     f32 t11 = -1.0f - t8;
     f32 t12 = -1.0f - t9;

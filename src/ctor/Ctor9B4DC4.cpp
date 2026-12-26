@@ -1,29 +1,25 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj9B4DC4 {
     u64 mUnk00;  // 0x00
     u64 mUnk08;  // 0x08
+    u64 mUnk10;  // 0x10
 };
 
-Pair2 Fn_71009B4DC4(Obj9B4DC4* self, u8* a1) __asm__("Fn_71009B4DC4");
+struct Arg1_9B4DC4 {
+    u64 mUnk00;  // 0x00
+};
+
+Pair2 Fn_71009B4DC4(Obj9B4DC4* self, Arg1_9B4DC4* a1) __asm__("Fn_71009B4DC4");
 
 // 0x71009B4DC4
-Pair2 Fn_71009B4DC4(Obj9B4DC4* self, u8* a1) {
-    u64 v0 = At<u64>(a1, 0x0);
+Pair2 Fn_71009B4DC4(Obj9B4DC4* self, Arg1_9B4DC4* a1) {
+    u64 v0 = a1->mUnk00;
     u64 m0;
     if (v0 == 0) {
-        m0 = 0x0;  // cold
+        m0 = 0;  // cold
     } else {
         u64 v1 = At<u64>((void*)v0, 0x38);
         m0 = v1;
@@ -38,20 +34,19 @@ Pair2 Fn_71009B4DC4(Obj9B4DC4* self, u8* a1) {
         u64 v5 = At<u64>((void*)v0, 0x30);  // warm 100
         self->mUnk08 = v5;  // cold
     }
-    u64 v6 = At<u64>(self, 0x10);
-    At<void*>(self, 0x10) = (u8*)v6 - 0x1;
-    u64 v7 = At<u64>((void*)v0, 0x30);
+    u8* v6 = (u8*)self->mUnk10;
+    At<void*>(self, 0x10) = v6 - 1;
+    u8* v7 = At<u8*>((void*)v0, 0x30);
     if (v7 != 0) {
         u64 v8 = At<u64>((void*)v0, 0x38);  // cold
-        At<u64>((void*)v7, 0x38) = v8;  // cold
+        At<u64>(v7, 0x38) = v8;  // cold
     }
-    u64 v9 = At<u64>((void*)v0, 0x38);
+    u8* v9 = At<u8*>((void*)v0, 0x38);
     if (!(v9 == 0)) {
         u64 v10 = At<u64>((void*)v0, 0x30);
-        At<u64>((void*)v9, 0x30) = v10;
+        At<u64>(v9, 0x30) = v10;
     }
-    At<u64>((void*)v0, 0x30) = 0x0;
-    At<u64>((void*)v0, 0x38) = 0x0;
+    At<u64>((void*)v0, 0x30) = 0;
+    At<u64>((void*)v0, 0x38) = 0;
     return Pair2{m0, (u64)(u64)self};
 }
-

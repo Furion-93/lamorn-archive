@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013C2E70[] __asm__("g_71013C2E70");
+extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70");
 
 struct ObjEAAF88 {
-    u8 mPad0[0x58];
+    u8 mPad00[0x58];
     f32 mUnk58;  // 0x58
     f32 mUnk5C;  // 0x5C
     u8 mPad60[0xD8];
@@ -25,7 +21,11 @@ struct ObjEAAF88 {
     f32 mUnk164;  // 0x164
     f32 mUnk168;  // 0x168
     f32 mUnk16C;  // 0x16C
-    u8 mPad170[0x1020];
+    u8 mPad170[0xE70];
+    u64 mUnkFE0;  // 0xFE0
+    u64 mUnkFE8;  // 0xFE8
+    u64 mUnkFF0;  // 0xFF0
+    u8 mPadFF8[0x198];
     u32 mUnk1190;  // 0x1190
 };
 
@@ -39,12 +39,12 @@ Floats4f InitEAAF88(ObjEAAF88* self, f32 f0, f32 f1, f32 f2, f32 f3) {
     f32 m11;
     f32 m12;
     if (!(v0 > 0.0f)) {
-        u64 v1 = At<u64>(G_71013C2E70, 0);
-        u64 v2 = At<u64>(G_71013C2E70, 0x8);
-        u64 v3 = At<u64>(G_71013C2E70, 0x10);
-        At<u64>(self, 0xFE0) = v1;
-        At<u64>(self, 0xFE8) = v2;
-        At<u64>(self, 0xFF0) = v3;
+        u64 v1 = At<u64>(kEmptyBoundsC, 0);
+        u64 v2 = At<u64>(kEmptyBoundsC, 0x8);
+        u64 v3 = At<u64>(kEmptyBoundsC, 0x10);
+        self->mUnkFE0 = v1;
+        self->mUnkFE8 = v2;
+        self->mUnkFF0 = v3;
         m9 = v0;
         m10 = f1;
         m11 = f2;
@@ -82,7 +82,7 @@ Floats4f InitEAAF88(ObjEAAF88* self, f32 f0, f32 f1, f32 f2, f32 f3) {
             f32 t16 = ((u32)(v11 & 0x10u) == 0) ? t10 : t14;
             f32 t17 = t11 + t13;
             f32 t18 = t11 - t13;
-            f32 t19 = ((u32)(v11 & 0x4u) == 0) ? t16 : t15;
+            f32 t19 = ((u32)(v11 & 4) == 0) ? t16 : t15;
             f32 t20 = t6 * 0.5f;
             f32 t21 = t7 * 0.5f;
             f32 t22 = ((u32)(v11 & 0x100u) == 0) ? t11 : t17;
@@ -106,12 +106,12 @@ Floats4f InitEAAF88(ObjEAAF88* self, f32 f0, f32 f1, f32 f2, f32 f3) {
             m2 = t19;
             m3 = t29;
         } else {
-            u64 v12 = At<u64>(G_71013C2E70, 0);
-            u64 v13 = At<u64>(G_71013C2E70, 0x8);
-            u64 v14 = At<u64>(G_71013C2E70, 0x10);
-            At<u64>(self, 0xFE0) = v12;
-            At<u64>(self, 0xFE8) = v13;
-            At<u64>(self, 0xFF0) = v14;
+            u64 v12 = At<u64>(kEmptyBoundsC, 0);
+            u64 v13 = At<u64>(kEmptyBoundsC, 0x8);
+            u64 v14 = At<u64>(kEmptyBoundsC, 0x10);
+            self->mUnkFE0 = v12;
+            self->mUnkFE8 = v13;
+            self->mUnkFF0 = v14;
             m0 = v0;
             m1 = v4;
             m2 = f2;
@@ -122,11 +122,11 @@ Floats4f InitEAAF88(ObjEAAF88* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         m11 = m2;
         m12 = m3;
     }
-    self->mUnk1190 = 0x3;
-    u64 t32 = (u64)(self) + 0x1194ull;
-    u32 v15 = (u32)At<u8>((void*)t32, 0x0);
-    u32 t33 = (u32)(v15 | 0x7u);
-    u64 t34 = (u64)(self) + 0x1194ull;
-    At<u8>((void*)t34, 0x0) = (u8)t33;
+    self->mUnk1190 = 3;
+    u8* t32 = (u8*)((u64)(self) + 0x1194ull);
+    u32 v15 = At<u8>(t32, 0);
+    u32 t33 = v15 | 7;
+    u8* t34 = (u8*)((u64)(self) + 0x1194ull);
+    At<u8>(t34, 0) = (u8)t33;
     return {m9, m10, m11, m12};
 }

@@ -1,58 +1,44 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017B00C0[] __asm__("g_71017B00C0");  // " \\o"
+extern u8 gArrayVtable[] __asm__("g_71017B00C0");  // " \\o"
 extern u8 G_710182C348[] __asm__("g_710182C348") __attribute__((aligned(8)));
 extern u8 G_710182C368[] __asm__("g_710182C368") __attribute__((aligned(8)));
 
 struct ObjE29BD0 {
     void* mUnk00;  // 0x00
     u32 mUnk08;  // 0x08
-    u8 mPadC[0x4];
+    u8 mPad0C[0x4];
     u64 mUnk10;  // 0x10
 };
 
-void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
+void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
 // 0x7100E29BD0
-void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
+void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u64 v0 = self->mUnk10;
-    self->mUnk00 = G_71017B00C0;
+    self->mUnk00 = gArrayVtable;
     u64 v1 = (u64)(s32)self->mUnk08;
     u64 m20;
     if ((u32)v1 == 0) {
         m20 = v0;
     } else {
-        u64 t0 = (u64)(v0 + (v1 << 4));
+        u8* t0 = (u8*)(v0 + (v1 << 4));
         u8* l11 = (u8*)(v0);
         for (;;) {
             u64 v2 = At<u64>(l11, 0x8);
-            u32 m1;
-            u32 t2 = __atomic_sub_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-            m1 = t2;
-            if ((s32)m1 <= (s32)0x0u) {
+            if ((s32)DROP_REF_COUNT(v2) <= 0) {
                 u64 v3 = At<u64>(l11, 0x8);  // warm 300
-                u64 v4 = At<u64>((void*)v3, 0x0);  // warm 300
-                u64 v5 = At<u64>((void*)v4, 0x8);  // warm 300
-                Pair2 p0 = ((Pair2 (*)(u64))v5)(v3);  // warm 300
+                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 300
                 u64 y0 = p0.y;  // warm 300
             }
-            if ((u8*)(l11 + 0x10) == (u8*)t0) {
+            if ((u8*)(l11 + 0x10) == t0) {
                 break;
-            } else {
-                u8* nl11 = l11 + 0x10;
-                l11 = nl11;
-                continue;
             }
+            l11 = l11 + 0x10;
         }
         u64 v6 = self->mUnk10;
         m20 = v6;
@@ -64,11 +50,8 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     u64 m37;
     u64 m38;
     if (m20 != 0) {
-        u64 t5 = (u64)(m20 - v8);  // cold
-        u64 t6 = (u64)(t5 >> 17);  // cold
-        u64 t7 = (u64)(t6 & 0x7FFFFFFFFFF8ull);  // cold
-        u64 v10 = At<u64>((u8*)v7 + (u64)t7, 0x0);  // cold
-        u64 t9 = (u64)((v10 == 0x0ull) ? v9 : v10);  // cold
+        u64 v10 = At<u64>((u8*)v7 + (u64)(((m20 - v8) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);  // cold
+        u64 t9 = (v10 == 0) ? v9 : v10;  // cold
         u64 m27;  // cold
         u64 m28;  // cold
         u64 m29;  // cold
@@ -77,9 +60,7 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
             m28 = v7;
             m29 = v9;
         } else {  // cold
-            u64 v11 = At<u64>((void*)t9, 0x0);
-            u64 v12 = At<u64>((void*)v11, 0x30);
-            ((void (*)(u64, u64))v12)(t9, m20);
+            ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, m20);
             u64 v13 = At<u64>(G_710182C348, 0x10);
             u64 v14 = At<u64>(G_710182C348, 0);
             u64 v15 = At<u64>(G_710182C368, 0);
@@ -95,17 +76,11 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
         m37 = v7;
         m38 = v9;
     }
-    u64 t10 = (u64)((u64)(u64)self - m36);
-    u64 t11 = (u64)(t10 >> 17);
-    u64 t12 = (u64)(t11 & 0x7FFFFFFFFFF8ull);
-    u64 v16 = At<u64>((u8*)m37 + (u64)t12, 0x0);
-    u64 t14 = (u64)((v16 == 0x0ull) ? m38 : v16);
+    u64 v16 = At<u64>((u8*)m37 + (u64)((((u64)self - m36) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);
+    u64 t14 = (v16 == 0) ? m38 : v16;
     if (t14 == 0) {
         return;
-    } else {
-        u64 v17 = At<u64>((void*)t14, 0x0);
-        u64 v18 = At<u64>((void*)v17, 0x30);
-        ((u64 (*)(u64, void*, u64))v18)(t14, self, v18);
-        return;
     }
+    u64 v18 = At<u64>(At<u64>(t14, 0), 0x30);
+    ((u64 (*)(u64, void*, u64))v18)(t14, self, v18);
 }

@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_710180EF70[] __asm__("g_710180EF70");
-extern u8 G_7101821F58[] __asm__("g_7101821F58");
+extern u8 Vtable_7101821F58[] __asm__("g_7101821F58");
 extern u8 G_710182C348[] __asm__("g_710182C348") __attribute__((aligned(8)));
 extern u8 G_710182C368[] __asm__("g_710182C368") __attribute__((aligned(8)));
 
 struct Obj1376924 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     void* mUnk40;  // 0x40
     u8 mPad48[0xC0];
     void* mUnk108;  // 0x108
@@ -41,73 +37,51 @@ u64 Init1376924(Obj1376924* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6
 // 0x7101376924
 u64 Init1376924(Obj1376924* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) {
     u32 v0 = self->mUnk6F0;
-    self->mUnk00 = G_7101821F58;
+    self->mVtable = Vtable_7101821F58;
     u64 v1 = self->mUnk748;
-    if (!((v0 != 0x0u) ? v1 == 0x0ull : 1)) {
+    if (v0 != 0 && v1 != 0) {
         u64 v2 = self->mUnk750;
         u64 l0 = v1;
-        for (;;) {
+        do {
             u64 t0 = (u64)(((u64)((u64)l0 + 0x8) == (u64)((u64)self + 0x744)) ? (u64)((u64)self + 0x6F4) : (u64)((u64)l0 + 0x8));
-            if (t0 != v2) {
-                l0 = t0;
-                continue;
-            } else {
-                break;
-            }
-        }
+            l0 = t0;
+        } while (l0 != v2);
     }
-    u32 v3 = self->mUnk688;
-    if (!(v3 == 0)) {
+    if (self->mUnk688 != 0) {
         u64 v4 = self->mUnk6E0;
-        if (!(v4 == 0)) {
+        if (v4 != 0) {
             u64 v5 = self->mUnk6E8;
             u64 l1 = v4;
-            for (;;) {
+            do {
                 u64 t1 = (u64)(((u64)((u64)l1 + 0x8) == (u64)((u64)self + 0x6DC)) ? (u64)((u64)self + 0x68C) : (u64)((u64)l1 + 0x8));
-                if (t1 != v5) {
-                    l1 = t1;
-                    continue;
-                } else {
-                    break;
-                }
-            }
+                l1 = t1;
+            } while (l1 != v5);
         }
     }
-    u32 v6 = self->mUnk620;
-    if (!(v6 == 0)) {
+    if (self->mUnk620 != 0) {
         u64 v7 = self->mUnk678;
-        if (!(v7 == 0)) {
+        if (v7 != 0) {
             u64 v8 = self->mUnk680;
             u64 l2 = v7;
-            for (;;) {
+            do {
                 u64 t2 = (u64)(((u64)((u64)l2 + 0x8) == (u64)((u64)self + 0x674)) ? (u64)((u64)self + 0x624) : (u64)((u64)l2 + 0x8));
-                if (t2 != v8) {
-                    l2 = t2;
-                    continue;
-                } else {
-                    break;
-                }
-            }
+                l2 = t2;
+            } while (l2 != v8);
         }
     }
     self->mUnk40 = G_710180EF70;
     self->mUnk4E8 = G_710180EF70;
     self->mUnk328 = G_710180EF70;
     self->mUnk108 = G_710180EF70;
-    u64 v9 = At<u64>(G_710182C348, 0x10);
-    u64 v10 = At<u64>(G_710182C348, 0);
-    u64 t3 = (u64)((u64)(u64)self - v10);
-    u64 t4 = (u64)(t3 >> 17);
-    u64 t5 = (u64)(t4 & 0x7FFFFFFFFFF8ull);
-    u64 t6 = (u64)((u8*)v9) + t5;
-    u64 v11 = At<u64>((void*)t6, 0x0);
+    u8* v9 = At<u8*>(G_710182C348, 0x10);
+    u64 t6 = (u64)(v9) + ((((u64)self - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull);
+    u64 v11 = At<u64>(t6, 0);
     u64 v12 = At<u64>(G_710182C368, 0);
-    u64 t7 = (u64)((v11 == 0x0ull) ? v12 : v11);
+    u64 t7 = (v11 == 0) ? v12 : v11;
     if (t7 == 0) {
         return t7;  // cold
-    } else {
-        u64 v13 = At<u64>((void*)t7, 0x0);
-        u64 v14 = At<u64>((void*)v13, 0x30);
-        return ((u64 (*)(u64, void*, u64, u64, u64, u64, u64, u64))v14)(t7, self, v14, a3, a4, a5, a6, a7);
     }
+    u64 v13 = At<u64>(t7, 0);
+    u64 v14 = At<u64>(v13, 0x30);
+    return ((u64 (*)(u64, void*, u64, u64, u64, u64, u64, u64))v14)(t7, self, v14, a3, a4, a5, a6, a7);
 }

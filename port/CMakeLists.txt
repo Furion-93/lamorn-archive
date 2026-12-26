@@ -189,8 +189,11 @@ if(MP4PORT_TESTS)
     add_executable(mp4port_module_test test/ModuleTest.cpp launcher/Module.cpp)
     add_test(NAME mp4port_module_test COMMAND mp4port_module_test)
     # what the launchers for players do with files (port/setup, built by tools/package.py)
-    add_executable(mp4port_install_test test/InstallTest.cpp setup/Install.cpp setup/Session.cpp setup/Report.cpp)
+    add_executable(mp4port_install_test test/InstallTest.cpp setup/Install.cpp setup/Session.cpp setup/Report.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
     add_test(NAME mp4port_install_test COMMAND mp4port_install_test)
+    # the randomizer's list, made by the launchers from the installed game
+    add_executable(mp4port_places_test test/PlacesTest.cpp setup/Install.cpp setup/Session.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
+    add_test(NAME mp4port_places_test COMMAND mp4port_places_test)
 
     # bit audit of the shader translator over dumped game shaders (no GL needed; docs/claude/port.md)
     add_executable(mp4port_shaderbits tools/shaderbits/ShaderBits.cpp)
@@ -209,7 +212,7 @@ if(MP4PORT_TESTS)
     add_test(NAME mp4port_looks_models_test COMMAND mp4port_looks_test models)
     add_test(NAME mp4port_looks_crystals_test COMMAND mp4port_looks_test crystals)
     set_tests_properties(mp4port_audio_test PROPERTIES RUN_SERIAL TRUE)  # real time: beside other tests the mixer comes too late
-    target_sources(mp4port_pcmenu_test PRIVATE setup/Session.cpp setup/Install.cpp)  # the launchers' settings against the menu's
+    target_sources(mp4port_pcmenu_test PRIVATE setup/Session.cpp setup/Install.cpp setup/Places.cpp)  # the launchers' settings against the menu's
     if(ZLIB_FOUND AND NOT WIN32)  # reads the screenshots back
         target_compile_definitions(mp4port_ui_test PRIVATE MP4PORT_HAVE_ZLIB)
         target_link_libraries(mp4port_ui_test PRIVATE ZLIB::ZLIB)

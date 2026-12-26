@@ -134,8 +134,10 @@ int Check(const path& main, std::string* problem) {
 }
 const setup::Host kHost = {Check, [](std::error_code e) { return std::string(g_strerror(e.value())); }};
 
-pid_t Play(std::string* problem) {
+pid_t Play(std::string* problem, std::string* note = nullptr) {
     std::error_code ec;
+    const std::string places = setup::PreparePlay(gGame);
+    if (note) *note = places;
     setup::sfs::create_directories(gGame / "save", ec);
     setup::sfs::create_directories(gGame / "cache", ec);
     setup::sfs::rename(gGame / "log.txt", gGame / "log-previous.txt", ec);
@@ -363,11 +365,11 @@ void GameOver(GPid pid, gint status, gpointer) {
 }
 
 void StartGame(GtkWidget*, gpointer) {
-    std::string problem;
-    const pid_t pid = Play(&problem);
+    std::string problem, note;
+    const pid_t pid = Play(&problem, &note);
     if (pid < 0) return Say(problem, Tone::Bad);
     Show(Page::Running);
-    Say(T("Der erste Start dauert länger, weil Shader übersetzt werden.", "The first start takes longer because shaders are translated."), Tone::Plain);
+    Say(!note.empty() ? note : T("Der erste Start dauert länger, weil Shader übersetzt werden.", "The first start takes longer because shaders are translated."), Tone::Plain);
     gtk_window_iconify(GTK_WINDOW(gWindow));
     g_child_watch_add(pid, GameOver, nullptr);
 }

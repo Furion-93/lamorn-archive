@@ -60,15 +60,15 @@ console; what changes is up to you.
 **New ways to play** (optional, one of the two at a time)
 - **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
   open goals, a shot of your choice and bounties in Sol Valley
-- **Randomizer:** swaps suits, beams and abilities by a seed. With logic on, nothing you need comes later than in the original.
+- **Randomizer:** swaps suits, beams, abilities and expansions by a seed. With logic on, nothing you need comes later than in the original.
   Hints when you save, a page with your finds, and the game's own window for what you get
   - **After the Story:** start in Sol Valley with all areas open, beat the bosses for their keys, and open the Chrono Tower with 1 to 5
     of them
   - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside.
-    These two, and shuffling the expansions, need a list of places that is [not included yet](CHANGELOG.md#new-randomizer)
 
 **Launcher**
 - Checks your dump, sets the game up and starts it
+- Makes the Randomizer's list of places from your dump
 - Sets picture quality and renderer, restores earlier saves and writes error reports without game files
 
 The PC version is still a test version, and not every feature has been tried in every area. Details (German):

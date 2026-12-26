@@ -121,8 +121,10 @@ std::string ErrorText(std::error_code e) {
 }
 const setup::Host kHost = {Check, ErrorText};
 
-Process Play(std::wstring* problem) {
+Process Play(std::wstring* problem, std::wstring* note = nullptr) {
     std::error_code ec;
+    const std::string places = setup::PreparePlay(gGame);
+    if (note) *note = W(places);
     setup::sfs::create_directories(gGame / "save", ec);
     setup::sfs::create_directories(gGame / "cache", ec);
     MoveFileExW(LogFile().c_str(), (gGame / "log-previous.txt").c_str(), MOVEFILE_REPLACE_EXISTING);
@@ -390,11 +392,11 @@ void ChooseDump() {
 }
 
 void StartGame() {
-    std::wstring problem;
-    const Process p = Play(&problem);
+    std::wstring problem, note;
+    const Process p = Play(&problem, &note);
     if (!p.handle) return Say(problem, kBad);
     Show(Page::Running);
-    Say(T(L"Der erste Start dauert länger, weil Shader übersetzt werden.", L"The first start takes longer because shaders are translated."), kDim);
+    Say(!note.empty() ? note : T(L"Der erste Start dauert länger, weil Shader übersetzt werden.", L"The first start takes longer because shaders are translated."), kDim);
     ShowWindow(gWindow, SW_MINIMIZE);
     std::thread([p] { PostMessageW(gWindow, kGameOver, WaitForGame(p), 0); }).detach();
 }

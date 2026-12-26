@@ -28,6 +28,9 @@ struct Host {
 Result LookAt(const sfs::path& folder, const sfs::path& game);  // quick, for the choice of the folder
 Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress);
 Result VerifyFiles(const Host& host, const sfs::path& game);
+// Before each start of the game: the randomizer's list (Places.h), for a folder an older launcher installed too. Not in the middle of a round
+// without one, whose distribution would be another. Empty, or what the player should know
+std::string PreparePlay(const sfs::path& game);
 
 // Copies of save/save.bin that the game (port/src/fs/Fs.cpp) and RestoreSave made in save_backup, newest first, each state once
 struct SavedState {

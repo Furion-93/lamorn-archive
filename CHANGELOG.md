@@ -4,6 +4,18 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## v0.2.1 (2026-12-26)
+
+The whole Randomizer for everyone: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.1).
+
+- **The launcher makes the Randomizer's list of places itself**, `randomizer_places.txt`, from your own copy of the game, in about a
+  second. With it, expansions and the large green crystals of Sol Valley are shuffled too, and small crystals, crystal colors, free
+  order and the logic of "After the Story" work: everything marked with † below
+- It happens when you install, or at the next "Play" if the game is installed already
+- **A round you have begun stays as it is.** If the Randomizer is on and there is a save, the launcher waits. For a round with all
+  places, switch the Randomizer off in the game, quit, press "Play" in the launcher, switch it on again and start a new game
+- The same seed gives another distribution with the list than without it
+
 ## v0.2.0 (2026-12-26)
 
 Second test release for Windows and Linux: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.0).
@@ -25,9 +37,9 @@ All of it is off or set as in the original until you turn it on.
 
 ### New: Randomizer
 
-The game shuffles its 28 single items on its own. Points marked with † need a list of all places, `randomizer_places.txt`. It holds data
-of the game, so it is not included, and the tool that makes it from your dump is not public yet. Without it expansions and crystals stay
-where they are, and the logic follows the order of the original.
+The game shuffles its 28 single items on its own. Points marked with † need a list of all places, `randomizer_places.txt`. v0.2.0
+cannot make it; since v0.2.1 the launcher does. Without it expansions and crystals stay where they are, and the logic follows the order of
+the original.
 
 - **After the Story:** a new game starts in Sol Valley with the Vi-O-La, its boost and its weapon. All areas but the Chrono Tower are
   open, all five bosses are there, and so are both fights against Sylux in the Volt Forge. With the bosses' keys, Sergeant Duke at the

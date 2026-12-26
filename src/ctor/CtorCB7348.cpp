@@ -1,24 +1,18 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Result Fn_71006B9CA4(u64) __asm__("Fn_71006B9CA4");
-void Fn_CopyPairs521250(void*, u32, void*) __asm__("_Z15CopyPairs521250P14PairCopy521250jPK16PairSource521250");
+void CopyPairs521250(void*, u32, void*) __asm__("_Z15CopyPairs521250P14PairCopy521250jPK16PairSource521250");
 
 struct ObjCB7348 {
-    u8 mPad0[0x787];
+    u8 mPad00[0x787];
     u8 mUnk787;  // 0x787
     u8 mUnk788;  // 0x788
 };
@@ -35,28 +29,23 @@ RetCB7348 InitCB7348(ObjCB7348* self, u64 a1, u64 a2, u8* a3, f32 f0, f32 f1, f3
     alignas(8) u8 loc0[0xC];
     RetCB7348 ret;
     u64 v0 = (u64)(s32)At<u32>(a3, 0x4);
-    At<u32>(locC, 0x0) = (u32)v0;
+    At<u32>(locC, 0) = (u32)v0;
     if (!((u32)v0 == 0)) {
         u64 l0 = (u64)((u64)a3 + 0x8);
         u64 l1 = v0;
-        u64 l2 = (u64)(u64)(locC + 0x4);
+        u64 l2 = (u64)(locC + 0x4);
         for (;;) {
-            u32 v1 = At<u32>((void*)l0, 0x0);
+            u32 v1 = At<u32>((void*)l0, 0);
             u32 v2 = At<u32>((void*)l0, 0x4);
-            u64 t0 = (u64)(l1 - 0x1ull);
-            At<u32>((void*)l2, 0x0) = v1;
+            u64 t0 = (u64)(l1 - 1);
+            At<u32>((void*)l2, 0) = v1;
             At<u32>((void*)l2, 0x4) = v2;
-            if (l1 != 0x1ull) {
-                u64 nl0 = (u64)((u64)l0 + 0x8);
-                u64 nl1 = t0;
-                u64 nl2 = (u64)((u64)l2 + 0x8);
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
-                continue;
-            } else {
+            if (l1 == 1) {
                 break;
             }
+            l0 = (u64)((u64)l0 + 0x8);
+            l1 = t0;
+            l2 = (u64)((u64)l2 + 0x8);
         }
     }
     u32 m73;
@@ -68,12 +57,12 @@ RetCB7348 InitCB7348(ObjCB7348* self, u64 a1, u64 a2, u8* a3, f32 f0, f32 f1, f3
     f32 m78;
     if (!((u32)a2 != 0x3AC039E3u)) {
         u32 v10 = (u32)self->mUnk788;
-        u32 t1 = (u32)((v10 == 0x0u) ? 0x1u : 0x3u);
+        u32 t1 = (u32)((v10 == 0) ? 1 : 3);
         u32 v11 = (u32)self->mUnk787;
-        u32 t2 = (u32)((v10 == 0x0u) ? 0x2u : 0x4u);
+        u32 t2 = (u32)((v10 == 0) ? 2 : 4);
         m73 = t1;
         m72 = t2;
-        m74 = (u32)(v11 == 0x0u);
+        m74 = (u32)(v11 == 0);
         goto tail0;
     }
     {
@@ -99,17 +88,16 @@ RetCB7348 InitCB7348(ObjCB7348* self, u64 a1, u64 a2, u8* a3, f32 f0, f32 f1, f3
                 u32 v3 = (u32)self->mUnk787;
                 u32 v4 = (u32)self->mUnk788;
                 if (v3 != 0) {
-                    m73 = 0x2;
-                    m72 = 0x4;
-                    m74 = (u32)(v4 == 0x0u);
+                    m73 = 2;
+                    m72 = 4;
+                    m74 = (u32)(v4 == 0);
                     goto tail0;
                 }
-                if (!(v4 == 0)) {
+                if (v4 != 0) {
                     goto tail1;
                 }
-                new ((loc0 + 0x0)) Result(Fn_71006B9CA4(0x1));
-                u64 v5 = At<u64>(loc0, 0x0);
-                At<u64>(locC, 0xC) = v5;
+                new ((loc0 + 0)) Result(Fn_71006B9CA4(1));
+                At<u64>(locC, 0xC) = At<u64>(loc0, 0);
                 m8 = 0.0f;
                 m9 = 0.0f;
                 m10 = 0.0f;
@@ -123,17 +111,16 @@ RetCB7348 InitCB7348(ObjCB7348* self, u64 a1, u64 a2, u8* a3, f32 f0, f32 f1, f3
             u32 v6 = (u32)self->mUnk787;
             u32 v7 = (u32)self->mUnk788;
             if (v6 != 0) {
-                m73 = 0x2;
-                m72 = 0x4;
-                m74 = (u32)(v7 == 0x0u);
+                m73 = 2;
+                m72 = 4;
+                m74 = (u32)(v7 == 0);
                 goto tail0;
             }
             if (v7 != 0) {
                 goto tail1;
             }
-            new ((loc0 + 0x0)) Result(Fn_71006B9CA4(0x1));
-            u64 v8 = At<u64>(loc0, 0x0);
-            At<u64>(locC, 0xC) = v8;
+            new ((loc0 + 0)) Result(Fn_71006B9CA4(1));
+            At<u64>(locC, 0xC) = At<u64>(loc0, 0);
             m28 = 0.0f;
             m29 = 0.0f;
             m30 = 0.0f;
@@ -146,9 +133,8 @@ RetCB7348 InitCB7348(ObjCB7348* self, u64 a1, u64 a2, u8* a3, f32 f0, f32 f1, f3
         goto tail2;
         tail1:;
         {
-            new ((loc0 + 0x0)) Result(Fn_71006B9CA4(0x3));
-            u64 v9 = At<u64>(loc0, 0x0);
-            At<u64>(locC, 0xC) = v9;
+            new ((loc0 + 0)) Result(Fn_71006B9CA4(3));
+            At<u64>(locC, 0xC) = At<u64>(loc0, 0);
             m50 = 0.0f;
             m51 = 0.0f;
             m52 = 0.0f;
@@ -164,15 +150,14 @@ RetCB7348 InitCB7348(ObjCB7348* self, u64 a1, u64 a2, u8* a3, f32 f0, f32 f1, f3
     tail0:;
     {
         u32 t3 = (u32)((m74 != 0) ? m73 : m72);
-        new ((loc0 + 0x0)) Result(Fn_71006B9CA4((u64)t3));
-        u64 v12 = At<u64>(loc0, 0x0);
-        At<u64>(locC, 0xC) = v12;
+        new ((loc0 + 0)) Result(Fn_71006B9CA4((u64)t3));
+        At<u64>(locC, 0xC) = At<u64>(loc0, 0);
         m75 = 0.0f;
         m76 = 0.0f;
         m77 = 0.0f;
         m78 = 0.0f;
     }
     tail3:;
-    Fn_CopyPairs521250(&ret, (u64)(u32)a2, (locC + 0x0));
+    CopyPairs521250(&ret, (u64)(u32)a2, (locC + 0));
     return ret;
 }

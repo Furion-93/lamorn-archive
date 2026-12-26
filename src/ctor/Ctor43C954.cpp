@@ -1,69 +1,70 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE478[] __asm__("g_71013BE478") __attribute__((aligned(8)));
+extern u8 kTwoPi[] __asm__("g_71013BE478") __attribute__((aligned(8)));
 extern u8 G_71013BE5A4[] __asm__("g_71013BE5A4") __attribute__((aligned(4)));
 extern u8 G_71013BE69C[] __asm__("g_71013BE69C") __attribute__((aligned(4)));
 extern u8 G_71013BE6E4[] __asm__("g_71013BE6E4") __attribute__((aligned(4)));
-extern u8 G_71013BEB2C[] __asm__("g_71013BEB2C") __attribute__((aligned(4)));
-extern u8 G_71013BEC34[] __asm__("g_71013BEC34") __attribute__((aligned(4)));
-extern u8 G_71013BED30[] __asm__("g_71013BED30") __attribute__((aligned(8)));
-extern u8 G_71013BEE04[] __asm__("g_71013BEE04") __attribute__((aligned(4)));
-extern u8 G_71013BEF24[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
+extern u8 kNegPi[] __asm__("g_71013BEB2C") __attribute__((aligned(4)));
+extern u8 kNegTwoPi[] __asm__("g_71013BEC34") __attribute__((aligned(4)));
+extern u8 kAngleUnit[] __asm__("g_71013BED30") __attribute__((aligned(8)));
+extern u8 kInvTwoPi[] __asm__("g_71013BEE04") __attribute__((aligned(4)));
+extern u8 kDegToRadCF[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
 extern u8 G_71013BEF78[] __asm__("g_71013BEF78") __attribute__((aligned(8)));
-Result Fn_710020E140(u64, u64, u32, u32, f32, f32) __asm__("Fn_710020E140");
-f32 Fn_ParamSize2A1930(u64, u64, u32, f32, f32) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");
+Result LookupA_(u64, u64, u32, u32, f32, f32) __asm__("Fn_710020E140");
+f32 ParamSize2A1930(u64, u64, u32, f32, f32) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");
 
 struct Obj43C954 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x3C3];
     u8 mUnk3FB;  // 0x3FB
 };
 
-u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) __asm__("Fn_710043C954");
+struct Arg2_43C954 {
+    u8 mPad00[0x20];
+    u64 mUnk20;  // 0x20
+    u8 mPad28[0x8];
+    u64 mUnk30;  // 0x30
+};
+
+u32 Fn_710043C954(Obj43C954* self, u64 a1, Arg2_43C954* a2, u64 a3, f32 f0) __asm__("Fn_710043C954");
 
 // 0x710043C954
-u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) {
+u32 Fn_710043C954(Obj43C954* self, u64 a1, Arg2_43C954* a2, u64 a3, f32 f0) {
     alignas(8) u8 loc8[0x28];
-    u32 v0 = (u32)self->mUnk3FB;
+    u32 v0 = self->mUnk3FB;
     if (v0 == 0) {
-        return 0x1;  // cold
+        return 1;  // cold
     } else {
-        new ((loc8 + 0x0)) Result(Fn_710020E140(a1, a3, 0xFFFFFFFF, 0x0, 0.0f, -1.0f));
-        u32 v1 = (u32)At<u8>(loc8, 0x24);
+        new (loc8) Result(LookupA_(a1, a3, 0xFFFFFFFF, 0, 0.0f, -1.0f));
+        u32 v1 = At<u8>(loc8, 0x24);
         u32 m20;
         if (v1 == 0) {
-            m20 = 0x0;  // cold
+            m20 = 0;  // cold
         } else {
-            u64 v2 = At<u64>(a2, 0x30);
-            f32 v3 = At<f32>(loc8, 0x0);
+            u8* v2 = (u8*)a2->mUnk30;
+            f32 v3 = At<f32>(loc8, 0);
             f32 v4 = At<f32>(loc8, 0x8);
-            u32 v5 = At<u32>((void*)v2, 0xE8);
-            u64 v6 = At<u64>(a2, 0x20);
-            u64 v7 = At<u64>((void*)v6, 0x38);
+            u32 v5 = At<u32>(v2, 0xE8);
+            u8* v6 = (u8*)a2->mUnk20;
+            u8* v7 = At<u8*>(v6, 0x38);
             f32 m1;
             u64 m3;
             f32 m2;
             f32 m0;
             if (v5 != 0) {
-                f32 v8 = At<f32>((void*)v7, 0xC);  // cold
-                f32 v9 = At<f32>((void*)v7, 0x1C);  // cold
-                f32 v10 = At<f32>((void*)v7, 0x2C);  // cold
+                f32 v8 = At<f32>(v7, 0xC);  // cold
+                f32 v9 = At<f32>(v7, 0x1C);  // cold
+                f32 v10 = At<f32>(v7, 0x2C);  // cold
                 u64 v11 = self->mUnk30;  // cold
                 m1 = v8;  // cold
                 m3 = v11;  // cold
@@ -71,10 +72,10 @@ u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) {
                 m0 = v9;  // cold
             } else {
                 u64 v12 = self->mUnk30;
-                f32 v13 = At<f32>((void*)v7, 0xC);
-                f32 v14 = At<f32>((void*)v7, 0x1C);
-                f32 v15 = At<f32>((void*)v7, 0x2C);
-                f32 v16 = At<f32>((void*)v12, 0x3C);
+                f32 v13 = At<f32>(v7, 0xC);
+                f32 v14 = At<f32>(v7, 0x1C);
+                f32 v15 = At<f32>(v7, 0x2C);
+                f32 v16 = At<f32>(v12, 0x3C);
                 f32 t0 = v16 * 0.0f;
                 f32 t1 = v16 + v14;
                 f32 t2 = t0 + v13;
@@ -85,10 +86,10 @@ u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) {
                 m0 = t1;
             }
             f32 t4 = v3 - m1;
-            f32 v17 = At<f32>((void*)m3, 0x88);
+            f32 v17 = At<f32>(m3, 0x88);
             f32 t5 = v4 - m2;
-            f32 v18 = At<f32>(G_71013BEF24, 0);
-            f32 v19 = At<f32>(G_71013BED30, 0);
+            f32 v18 = At<f32>(kDegToRadCF, 0);
+            f32 v19 = At<f32>(kAngleUnit, 0);
             f32 t6 = v17 * v18;
             f32 v20 = At<f32>(loc8, 0x4);
             u32 m18;
@@ -97,37 +98,37 @@ u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) {
                 f32 t8 = t7 * t7;
                 f32 t9 = __builtin_elementwise_fma(t4, t4, t8);
                 f32 t10 = __builtin_elementwise_fma(t5, t5, t9);
-                f32 r1 = Fn_ParamSize2A1930(a1, a3, 0x1, t7, t4);
+                f32 r1 = ParamSize2A1930(a1, a3, 1, t7, t4);
                 f32 t11 = f0 - r1;
-                u64 v21 = self->mUnk30;
+                u8* v21 = (u8*)self->mUnk30;
                 f32 t12 = 0.0f - t11;
                 f32 t13 = (t12 >= 0.0f) ? 0.0f : t11;
-                f32 v22 = At<f32>((void*)v21, 0x8C);
+                f32 v22 = At<f32>(v21, 0x8C);
                 f32 t14 = r1 + v22;
                 f32 t15 = t14 * t14;
                 f32 t16 = t13 * t13;
                 u32 t17 = (u32)((!(t10 > t15)) ? 1 : 0);
-                u32 t18 = (u32)((t10 < t16) ? 0x0u : t17);
+                u32 t18 = (t10 < t16) ? 0 : t17;
                 m18 = t18;
             } else {
-                f32 v23 = At<f32>((void*)v7, 0x8);
+                f32 v23 = At<f32>(v7, 0x8);
                 f32 t19 = __builtin_fabsf(t6);
-                f32 v24 = At<f32>((void*)v7, 0x28);
+                f32 v24 = At<f32>(v7, 0x28);
                 f32 t20 = t5 * v24;
                 f32 t21 = __builtin_elementwise_fma(t4, v23, t20);
                 f32 m6;
                 if (t19 <= v19) {
                     m6 = t6;
                 } else {
-                    f32 v25 = At<f32>(G_71013BEE04, 0);
-                    f32 v26 = At<f32>(G_71013BEC34, 0);
+                    f32 v25 = At<f32>(kInvTwoPi, 0);
+                    f32 v26 = At<f32>(kNegTwoPi, 0);
                     f32 t22 = t6 * v25;
                     f32 t23 = __builtin_bit_cast(f32, (u32)(t22 != t22 ? 0 : t22 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t22 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t22));
                     f32 t24 = (f32)__builtin_bit_cast(s32, t23);
                     f32 t25 = __builtin_elementwise_fma(t24, v26, t6);
                     f32 t26 = t25 + v26;
-                    f32 v27 = At<f32>(G_71013BE478, 0);
-                    f32 v28 = At<f32>(G_71013BEB2C, 0);
+                    f32 v27 = At<f32>(kTwoPi, 0);
+                    f32 v28 = At<f32>(kNegPi, 0);
                     f32 t27 = t25 + v27;
                     f32 t28 = t25 + v28;
                     f32 t29 = v28 - t25;
@@ -161,23 +162,23 @@ u32 Fn_710043C954(Obj43C954* self, u64 a1, u8* a2, u64 a3, f32 f0) {
                 f32 t51 = t49 * t50;
                 u32 m12;
                 if (!(t42 > t51)) {
-                    m12 = 0x0;  // cold
+                    m12 = 0;  // cold
                 } else {
                     f32 t52 = v20 - m0;
                     f32 t53 = t52 * t52;
                     f32 t54 = __builtin_elementwise_fma(t4, t4, t53);
                     f32 t55 = __builtin_elementwise_fma(t5, t5, t54);
-                    f32 r2 = Fn_ParamSize2A1930(a1, a3, 0x1, t52, t4);
+                    f32 r2 = ParamSize2A1930(a1, a3, 1, t52, t4);
                     f32 t56 = f0 - r2;
-                    u64 v33 = self->mUnk30;
+                    u8* v33 = (u8*)self->mUnk30;
                     f32 t57 = 0.0f - t56;
                     f32 t58 = (t57 >= 0.0f) ? 0.0f : t56;
-                    f32 v34 = At<f32>((void*)v33, 0x8C);
+                    f32 v34 = At<f32>(v33, 0x8C);
                     f32 t59 = r2 + v34;
                     f32 t60 = t59 * t59;
                     f32 t61 = t58 * t58;
                     u32 t62 = (u32)((!(t55 > t60)) ? 1 : 0);
-                    u32 t63 = (u32)((t55 < t61) ? 0x0u : t62);
+                    u32 t63 = (t55 < t61) ? 0 : t62;
                     m12 = t63;
                 }
                 m18 = m12;

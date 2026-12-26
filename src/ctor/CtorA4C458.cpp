@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
@@ -10,22 +12,14 @@ struct Copy4 {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
-extern u8 G_7101812DC0[] __asm__("g_7101812DC0");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-Result Fn_MakeString(void*) __asm__("_Z10MakeStringPKc");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
+extern u8 Vtable_7101812DC0[] __asm__("g_7101812DC0");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+Result MakeString(void*) __asm__("_Z10MakeStringPKc");
 
 struct ObjA4C458 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -49,19 +43,19 @@ void Fn_7100A4C458(ObjA4C458* self) __asm__("Fn_7100A4C458");
 
 // 0x7100A4C458
 void Fn_7100A4C458(ObjA4C458* self) {
-    self->mUnk00 = G_7101812DC0;
-    u64 r0 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x8) = At<Copy4<20>>((void*)r0, 0x0);
-    u64 r1 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x1C) = At<Copy4<20>>((void*)r1, 0x0);
-    u64 r2 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x30) = At<Copy4<20>>((void*)r2, 0x0);
-    u64 r3 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x44) = At<Copy4<20>>((void*)r3, 0x0);
-    u64 r4 = Fn_71001CFE90();
-    At<Copy4<20>>(self, 0x58) = At<Copy4<20>>((void*)r4, 0x0);
-    new ((u8*)self + 0x70) Result(Fn_MakeString(G_71013A57F2));
-    self->mUnk98 = 0x0;
-    self->mUnk88 = 0x3F80000042480000;
+    self->mVtable = Vtable_7101812DC0;
+    u64 r0 = GetNoRef();
+    At<Copy4<20>>(self, 0x8) = At<Copy4<20>>(r0, 0);
+    u64 r1 = GetNoRef();
+    At<Copy4<20>>(self, 0x1C) = At<Copy4<20>>(r1, 0);
+    u64 r2 = GetNoRef();
+    At<Copy4<20>>(self, 0x30) = At<Copy4<20>>(r2, 0);
+    u64 r3 = GetNoRef();
+    At<Copy4<20>>(self, 0x44) = At<Copy4<20>>(r3, 0);
+    u64 r4 = GetNoRef();
+    At<Copy4<20>>(self, 0x58) = At<Copy4<20>>(r4, 0);
+    new ((u8*)self + 0x70) Result(MakeString(kEmptyText));
+    self->mUnk98 = 0;
+    self->mUnk88 = FloatPair(50.0f, 1.0f);
     self->mUnk90 = 0x101010042700000;
 }

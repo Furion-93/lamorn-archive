@@ -184,7 +184,8 @@ static void FollowWindow(bool now) {  // main thread
     if (gWindow && !(SDL_GetWindowFlags(gWindow) & SDL_WINDOW_MINIMIZED)) SDL_GL_GetDrawableSize(gWindow, &w, &h);
     const int setting = settings::Value(settings::Resolution);
     if (setting <= 0 && (w <= 0 || h <= 0)) return;
-    PictureSizeFor(setting, w, h, &w, &h, settings::Value(settings::Supersampling), settings::Value(settings::PictureFormat));
+    const int smaller = settings::Value(settings::Upscaling);
+    PictureSizeFor(setting, w, h, &w, &h, smaller < 100 ? smaller : settings::Value(settings::Supersampling), settings::Value(settings::PictureFormat));
     const uint64_t size = (uint32_t)w | (uint64_t)h << 32;
     if (size == gPicture) {
         gNextPicture = 0;

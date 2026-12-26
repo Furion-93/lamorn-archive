@@ -1,16 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013A6B95[] __asm__("g_71013A6B95");  // "e2da5ae3-3bb0-4209-b3f1-f737a7ddf4bc"
 extern u8 G_71013A7D3E[] __asm__("g_71013A7D3E");  // "f35d41eb-dd16-48f1-bcdf-f9964e2a7cbf"
@@ -28,11 +21,9 @@ extern u64 G_71018520F0 __asm__("g_71018520F0");
 extern u64 G_71018520F8 __asm__("g_71018520F8");
 extern u64 G_7101852100 __asm__("g_7101852100");
 extern u64 G_7101852108 __asm__("g_7101852108");
-Pair2 Fn_ParseGuid(void*, u64) __asm__("_Z9ParseGuidPKcm");
+Pair2 ParseGuid(void*, u64) __asm__("_Z9ParseGuidPKcm");
 
-struct ObjDE4740 {
-    u8 mData[1];
-};
+struct ObjDE4740;
 
 void InitDE4740(ObjDE4740* self);
 
@@ -57,19 +48,13 @@ void InitDE4740(ObjDE4740* self) {
     v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t7), vget_low_f32(t8)), vdup_n_f32(0));
     v4f t10 = vcombine_f32(vget_low_f32(vsubq_f32(t9, t4)), vdup_n_f32(0));
     At<f32>(G_71018520D4, 0x4) = vgetq_lane_f32(t10, 0);
-    Pair2 p0 = Fn_ParseGuid(G_71013ACECB, 0x24);
-    u64 r0 = p0.x;
-    u64 y0 = p0.y;
-    G_71018520E0 = r0;
-    G_71018520E8 = y0;
-    Pair2 p1 = Fn_ParseGuid(G_71013A6B95, 0x24);
-    u64 r1 = p1.x;
-    u64 y1 = p1.y;
-    G_71018520F0 = r1;
-    G_71018520F8 = y1;
-    Pair2 p2 = Fn_ParseGuid(G_71013A7D3E, 0x24);
-    u64 r2 = p2.x;
-    u64 y2 = p2.y;
-    G_7101852100 = r2;
-    G_7101852108 = y2;
+    Pair2 p0 = ParseGuid(G_71013ACECB, 0x24);
+    G_71018520E0 = p0.x;
+    G_71018520E8 = p0.y;
+    Pair2 p1 = ParseGuid(G_71013A6B95, 0x24);
+    G_71018520F0 = p1.x;
+    G_71018520F8 = p1.y;
+    Pair2 p2 = ParseGuid(G_71013A7D3E, 0x24);
+    G_7101852100 = p2.x;
+    G_7101852108 = p2.y;
 }

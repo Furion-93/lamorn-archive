@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 // a result built where the caller says (x8); its size does not matter
@@ -37,7 +38,7 @@ Ret12AE4A0 Init12AE4A0(Obj12AE4A0* self) {
     new ((frame + 0x0)) Result(Fn_71012AE5A0());
     u64 v0 = At<u64>(frame, 0x0);
     Fn_710071AEB8((u8*)v0 + 0x8, (u8*)self + 0x8);
-    Fn_710071AEB8((u8*)v0 + 0x110, (u8*)self + 0x110);
+    Fn_710071AEB8(Opaque((u8*)v0 + 0x110), (u8*)self + 0x110);
     u64 v1 = At<u64>(frame, 0x8);
     __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
     ret.mUnk00 = v0;

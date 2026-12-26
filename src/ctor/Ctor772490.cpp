@@ -1,82 +1,84 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Pair2 Fn_7100597A00(u64, u64, u64, u64) __asm__("Fn_7100597A00");
-Pair2 Fn_CInputStream_Read(void*, void*, u64, u64) __asm__("_ZN12CInputStream4ReadEPvmi");
-u64 Fn_Free(u64, u64, u64, u64) __asm__("_Z4FreePv");
-void Fn_ReserveArena772618(void*, u64, u64, u64) __asm__("_Z18ReserveArena772618P16ArenaArray772618m");
+Pair2 DestroyElem(u64, u64, u64, u64) __asm__("Fn_7100597A00");
+Pair2 CInputStream_Read(void*, void*, u64, u64) __asm__("_ZN12CInputStream4ReadEPvmi");
+u64 Free(u64, u64, u64, u64) __asm__("_Z4FreePv");
+void ReserveArena772618(void*, u64, u64, u64) __asm__("_Z18ReserveArena772618P16ArenaArray772618m");
 
 struct Obj772490 {
     u64 mUnk00;  // 0x00
-    u8 mPad8[0x8];
+    u64 mUnk08;  // 0x08
     u32 mUnk10;  // 0x10
     u32 mUnk14;  // 0x14
     u64 mUnk18;  // 0x18
 };
 
-u32 Fn_7100772490(Obj772490* self, u8* a1, u8* a2, u64 a3) __asm__("Fn_7100772490");
+struct Arg1_772490 {
+    u8 mPad00[0x8];
+    u64 mUnk08;  // 0x08
+    u8 mPad10[0x10];
+    u64 mUnk20;  // 0x20
+    u8 mPad28[0x1];
+    u8 mUnk29;  // 0x29
+    u8 mPad2A[0x6];
+    u64 mUnk30;  // 0x30
+    u32 mUnk38;  // 0x38
+};
+
+struct Arg2_772490 {
+    u64 mUnk00;  // 0x00
+};
+
+u32 Fn_7100772490(Obj772490* self, Arg1_772490* a1, Arg2_772490* a2, u64 a3) __asm__("Fn_7100772490");
 
 // 0x7100772490
-u32 Fn_7100772490(Obj772490* self, u8* a1, u8* a2, u64 a3) {
+u32 Fn_7100772490(Obj772490* self, Arg1_772490* a1, Arg2_772490* a2, u64 a3) {
     alignas(16) u8 frame[0x30];
-    u32 v0 = (u32)At<u8>(a1, 0x29);
-    At<u32>(frame, 0x10) = 0x0;
+    u32 v0 = (u32)a1->mUnk29;
+    At<u32>(frame, 0x10) = 0;
     u32 m7;
     u64 m6;
     u64 m4;
     u64 m5;
     if (v0 == 0) {
-        Pair2 p0 = Fn_CInputStream_Read(a1, (frame + 0x10), 0x4, 0x0);  // cold
-        u64 r0 = p0.x;  // cold
-        u64 y0 = p0.y;  // cold
-        u32 v1 = At<u32>(frame, 0x10);  // cold
-        m7 = v1;  // cold
+        Pair2 p0 = CInputStream_Read(a1, frame + 0x10, 4, 0);  // cold
+        m7 = At<u32>(frame, 0x10);  // cold
         m6 = (u64)(u32)a3;  // cold
-        m4 = r0;  // cold
-        m5 = y0;  // cold
+        m4 = p0.x;  // cold
+        m5 = p0.y;  // cold
     } else {
-        u64 v2 = At<u64>(a1, 0x20);
-        u64 v3 = At<u64>(a1, 0x8);
-        u64 t0 = (u64)((u8*)v2) + v3;
-        u32 v4 = At<u32>((void*)t0, 0x0);
+        u8* v2 = (u8*)a1->mUnk20;
+        u64 v3 = a1->mUnk08;
+        u8* t0 = (u8*)((u64)(v2) + v3);
+        u32 v4 = At<u32>(t0, 0);
         At<void*>(a1, 0x8) = (u8*)v3 + 0x4;
-        u64 v5 = At<u64>(a1, 0x30);
-        At<void*>(a1, 0x30) = (u8*)v5 + 0x4;
+        At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x4;
         m7 = v4;
         m6 = a3;
-        m4 = (u64)(u64)self;
-        m5 = (u64)(u64)a1;
+        m4 = (u64)self;
+        m5 = (u64)a1;
     }
-    u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)__builtin_bswap32(m7);
-    u32 t2 = (u32)((v6 != 0x0u) ? m7 : t1);
+    u32 t2 = (a1->mUnk38 != 0) ? m7 : ((u32)__builtin_bswap32(m7));
     if (!(t2 == (u32)m6)) {
-        u64 v7 = At<u64>(a2, 0x0);
+        u64 v7 = a2->mUnk00;
         u64 v8 = self->mUnk18;
         u32 v9 = self->mUnk10;
-        At<u64>(frame, 0x20) = 0x0;
-        At<u64>(frame, 0x28) = 0x0;
+        At<u64>(frame, 0x20) = 0;
+        At<u64>(frame, 0x28) = 0;
         At<u64>(frame, 0x10) = v7;
-        At<u64>(frame, 0x18) = 0x0;
-        At<u64>(frame, 0x0) = v7;
-        At<void*>(frame, 0x8) = (frame + 0x0);
+        At<u64>(frame, 0x18) = 0;
+        At<u64>(frame, 0) = v7;
+        At<void*>(frame, 0x8) = frame;
         u32 m37;
         u64 m34;
         u64 m36;
-        if ((u64)(u64)((frame + 0x10)) == (u64)(u64)self) {
+        if ((u64)(frame + 0x10) == (u64)self) {
             m37 = v9;
             m34 = m4;
             m36 = v8;
@@ -87,33 +89,26 @@ u32 Fn_7100772490(Obj772490* self, u8* a1, u8* a2, u64 a3) {
             if (v9 != 0) {
                 u64 t3 = (u64)(s32)v9;  // cold
                 u64 t4 = (u64)&((u16*)(t3))[t3];  // cold
-                u64 t5 = (u64)(t4 << 2);  // cold
                 u64 m13;  // cold
                 u64 m12;  // cold
                 u64 l0 = m4;  // cold
                 u64 l1 = v8;  // cold
-                u64 l2 = t5;  // cold
+                u64 l2 = t4 << 2;  // cold
                 for (;;) {  // cold
-                    Pair2 p1 = Fn_7100597A00(l1, JUNK_X(1), JUNK_X(2), JUNK_X(3));  // cold
+                    Pair2 p1 = DestroyElem(l1, JUNK_X(1), JUNK_X(2), JUNK_X(3));  // cold
                     u64 r1 = p1.x;  // cold
                     u64 y1 = p1.y;  // cold
-                    u64 t6 = (u64)(l2 - 0xCull);  // cold
-                    if (l2 != 0xCull) {  // cold
-                        u64 nl0 = r1;  // cold
-                        u64 nl1 = (u64)((u64)l1 + 0xC);  // cold
-                        u64 nl2 = t6;  // cold
-                        l0 = nl0;  // cold
-                        l1 = nl1;  // cold
-                        l2 = nl2;  // cold
-                        continue;
-                    } else {
+                    u64 t6 = l2 - 0xCull;  // cold
+                    if (l2 == 0xCull) {  // cold
                         m13 = y1;  // cold
                         m12 = r1;  // cold
                         break;
                     }
+                    l0 = r1;  // cold
+                    l1 = (u64)l1 + 0xC;  // cold
+                    l2 = t6;  // cold
                 }
-                u64 v10 = self->mUnk18;  // cold
-                m21 = v10;  // cold
+                m21 = self->mUnk18;  // cold
                 m20 = m13;  // cold
                 m19 = m12;  // cold
             } else {
@@ -121,25 +116,24 @@ u32 Fn_7100772490(Obj772490* self, u8* a1, u8* a2, u64 a3) {
                 m20 = m5;
                 m19 = m4;
             }
-            u64 v11 = At<u64>(self, 0x8);
-            self->mUnk10 = 0x0;
+            u64 v11 = self->mUnk08;
+            self->mUnk10 = 0;
             u64 m26;
             if (v11 == m21) {
                 m26 = m19;
             } else {
-                u64 r2 = Fn_Free(m21, m20, JUNK_X(2), JUNK_X(3));
+                u64 r2 = Free(m21, m20, JUNK_X(2), JUNK_X(3));
                 m26 = r2;
             }
-            u64 v12 = At<u64>(frame, 0x10);
             u64 v13 = At<u64>(frame, 0x18);
-            self->mUnk00 = v12;
-            At<u64>(self, 0x8) = 0x0;
+            self->mUnk00 = At<u64>(frame, 0x10);
+            self->mUnk08 = 0;
             if (v13 != 0) {
-                if (v13 == (u64)(u64)((frame + 0x10))) {  // cold
+                if (v13 == (u64)(frame + 0x10)) {  // cold
                     At<void*>(self, 0x8) = self;  // cold
                 } else {
                     At<void*>(frame, 0x18) = (frame + 0x10);  // cold
-                    At<u64>(self, 0x8) = v13;  // cold
+                    self->mUnk08 = v13;  // cold
                 }
             } else {
                 At<void*>(frame, 0x18) = (frame + 0x10);
@@ -156,29 +150,22 @@ u32 Fn_7100772490(Obj772490* self, u8* a1, u8* a2, u64 a3) {
         }
         if (m37 != 0) {
             u64 t7 = (u64)(s32)m37;  // cold
-            u64 t8 = (u64)(t7 + (t7 << 1));  // cold
-            u64 t9 = (u64)(t8 << 2);  // cold
             u64 l3 = m34;  // cold
             u64 l4 = m36;  // cold
-            u64 l5 = t9;  // cold
+            u64 l5 = (t7 + (t7 << 1)) << 2;  // cold
             for (;;) {  // cold
-                u64 r3 = ((u64 (*)(u64, u64, u64, u64))Fn_7100597A00)(l4, JUNK_X(1), JUNK_X(2), JUNK_X(3));  // cold
-                u64 t10 = (u64)(l5 - 0xCull);  // cold
+                u64 r3 = ((u64 (*)(u64, u64, u64, u64))DestroyElem)(l4, JUNK_X(1), JUNK_X(2), JUNK_X(3));  // cold
+                u64 t10 = l5 - 0xCull;  // cold
                 if (l5 == 0xCull) {  // cold
                     break;
-                } else {
-                    u64 nl3 = r3;  // cold
-                    u64 nl4 = (u64)((u64)l4 + 0xC);  // cold
-                    u64 nl5 = t10;  // cold
-                    l3 = nl3;  // cold
-                    l4 = nl4;  // cold
-                    l5 = nl5;  // cold
-                    continue;
                 }
+                l3 = r3;  // cold
+                l4 = (u64)l4 + 0xC;  // cold
+                l5 = t10;  // cold
             }
         }
-        self->mUnk10 = 0x0;
-        Fn_ReserveArena772618(self, (u64)t2, JUNK_X(2), JUNK_X(3));
+        self->mUnk10 = 0;
+        ReserveArena772618(self, (u64)t2, JUNK_X(2), JUNK_X(3));
     }
     return t2;
 }

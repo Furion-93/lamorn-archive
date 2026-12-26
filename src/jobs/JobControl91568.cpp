@@ -40,7 +40,6 @@ public:
     bool mHasJob;  // 0x78
 };
 
-// m: store scheduling (the engaged flag is cleared before the counts and the vtable).
 // 0x7100091568
 JobControl91568::JobControl91568() {
     mHasJob = false;

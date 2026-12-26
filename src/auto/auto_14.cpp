@@ -2,7 +2,6 @@
 // Every function here matches the original byte for byte.
 #include "types.h"
 
-extern u8 G_71017E9F00[] __asm__("g_71017E9F00");
 extern u8 G_71017EA060[] __asm__("g_71017EA060");
 extern u8 G_71017EA090[] __asm__("g_71017EA090");
 extern u8 G_71017EA128[] __asm__("g_71017EA128");
@@ -139,22 +138,7 @@ void T_71010F6CE0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_71010F7A0C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010F7A0C");
 void T_71010F88A8(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010F88A8");
 void T_71010F93AC(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010F93AC");
-
-// 0x71010AAA3C const
-u32 F_71010AAA3C() __asm__("Fn_71010AAA3C");
-u32 F_71010AAA3C() { return 0x0; }
-
-// 0x71010AAA44 vcall-n
-void F_71010AAA44(u64 a0) __asm__("Fn_71010AAA44");
-void F_71010AAA44(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
-
-// 0x71010AAA50 store-address
-void F_71010AAA50(u8* p) __asm__("Fn_71010AAA50");
-void F_71010AAA50(u8* p) { *(void**)(p + 0) = G_71017E9F00; }
-
-// 0x71010AADB8 const
-u32 F_71010AADB8() __asm__("Fn_71010AADB8");
-u32 F_71010AADB8() { return 0x9E7E5C83; }
+void T_71010FB66C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010FB66C");
 
 // 0x71010AB03C jump
 void F_71010AB03C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010AB03C");
@@ -4139,4 +4123,20 @@ void F_71010FB344(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 // 0x71010FB4D4 const
 u32 F_71010FB4D4() __asm__("Fn_71010FB4D4");
 u32 F_71010FB4D4() { return 0x69C85EDE; }
+
+// 0x71010FB668 jump
+void F_71010FB668(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010FB668");
+void F_71010FB668(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71010FB66C(a0, a1, a2, a3, a4, a5, a6, a7); }
+
+// 0x71010FBAFC const
+u32 F_71010FBAFC() __asm__("Fn_71010FBAFC");
+u32 F_71010FBAFC() { return 0x69C85EDE; }
+
+// 0x71010FBC7C const
+u32 F_71010FBC7C() __asm__("Fn_71010FBC7C");
+u32 F_71010FBC7C() { return 0x0; }
+
+// 0x71010FBE28 const
+u32 F_71010FBE28() __asm__("Fn_71010FBE28");
+u32 F_71010FBE28() { return 0x0; }
 

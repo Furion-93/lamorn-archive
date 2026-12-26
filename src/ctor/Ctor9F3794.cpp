@@ -1,12 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_710181E550[] __asm__("g_710181E550");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_710181E550[] __asm__("g_710181E550");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct Obj9F3794 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
@@ -28,17 +28,17 @@ void Fn_71009F3794(Obj9F3794* self, u64 a1) __asm__("Fn_71009F3794");
 
 // 0x71009F3794
 void Fn_71009F3794(Obj9F3794* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk70 = 0x0;
-    self->mUnk00 = G_710181E550;
-    self->mUnk78 = 0x0;
-    self->mUnk7C = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk148 = 0x0;
-    self->mUnk150 = 0x0;
+    ComponentBaseCtor(self, a1);
+    self->mUnk70 = 0;
+    self->mVtable = Vtable_710181E550;
+    self->mUnk78 = 0;
+    self->mUnk7C = 0;
+    self->mUnk80 = 0;
+    self->mUnk148 = 0;
+    self->mUnk150 = 0;
     self->mUnk158 = (u8*)self + 0x88;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
 }

@@ -21,6 +21,8 @@ Tick GetSystemTick();
 s64 GetSystemTickFrequency();
 void LockMutex(MutexType* mutex);
 void UnlockMutex(MutexType* mutex);
+void AcquireReadLock(ReaderWriterLockType* lock);
+void ReleaseReadLock(ReaderWriterLockType* lock);
 void AcquireWriteLock(ReaderWriterLockType* lock);
 void ReleaseWriteLock(ReaderWriterLockType* lock);
 void SignalLightEvent(LightEventType* event);
@@ -125,6 +127,7 @@ public:
     virtual void Unk08();
     virtual void Unk10();
     virtual bool Remove(u64 handle);  // +0x18
+    virtual bool Contains(u64 handle);  // +0x20
 };
 class AudioRegistryOwner {
 public:

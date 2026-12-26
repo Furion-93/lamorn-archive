@@ -1,11 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-void Fn_710026DFF8(void*, void*) __asm__("Fn_710026DFF8");
-void Fn_710026E1E0(void*, u64) __asm__("Fn_710026E1E0");
+void AddHandle(void*, void*) __asm__("Fn_710026DFF8");
+void ReserveHandles(void*, u64) __asm__("Fn_710026E1E0");
 
 struct ObjFA36EC {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     u8 mUnk1C;  // 0x1C
 };
 
@@ -25,19 +25,16 @@ RetFA36EC InitFA36EC(ObjFA36EC* self);
 // 0x7100FA36EC
 RetFA36EC InitFA36EC(ObjFA36EC* self) {
     RetFA36EC ret;
-    ret.mUnk00 = 0x0;
-    ret.mUnk04 = 0x0;
-    ret.mUnk08 = 0x0;
-    ret.mUnk90 = 0x0;
-    ret.mUnk98 = 0x0;
+    ret.mUnk00 = 0;
+    ret.mUnk04 = 0;
+    ret.mUnk08 = 0;
+    ret.mUnk90 = 0;
+    ret.mUnk98 = 0;
     ret.mUnkA0 = (u8*)&ret + 0xC;
-    u32 v0 = (u32)self->mUnk1C;
-    u32 t0 = (u32)(v0 & 0xF8u);
-    if (t0 != 0xD8u) {
-        return ret;
-    } else {
-        Fn_710026E1E0(&ret, 0x1);
-        Fn_710026DFF8(&ret, (u8*)self + 0x84);
+    if ((self->mUnk1C & 0xF8u) != 0xD8u) {
         return ret;
     }
+    ReserveHandles(&ret, 1);
+    AddHandle(&ret, (u8*)self + 0x84);
+    return ret;
 }

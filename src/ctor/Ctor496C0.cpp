@@ -1,32 +1,26 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_7101776380[] __asm__("g_7101776380");
-extern u8 G_71017763A0[] __asm__("g_71017763A0");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 gRefValueBaseVtbl[] __asm__("g_7101776380");
+extern u8 Vtable_71017763A0[] __asm__("g_71017763A0");
 extern ENGINE_API u8 G_7101783268[] __asm__("g_7101783268");
 extern ENGINE_API u8 Got_71018238A8[];  // GOT entry 0x71018238A8
-extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
+extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
 extern u8 G_710182C348[] __asm__("g_710182C348");
 extern u64 G_710182C368 __asm__("g_710182C368");
-void Fn_7100128E9C(void*, u64) __asm__("Fn_7100128E9C");
-void Fn_7100129190(u64, u64, u64) __asm__("Fn_7100129190");
-void Fn_710015A99C(void*, u32, u64, u64) __asm__("Fn_710015A99C");
+void LayoutReserve(void*, u64) __asm__("Fn_7100128E9C");
+void LayoutOffsets(u64, u64, u64) __asm__("Fn_7100129190");
+void LayoutAdd(void*, u32, u64, u64) __asm__("Fn_710015A99C");
 Result Fn_710015AC00(void*, void*) __asm__("Fn_710015AC00");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct Obj496C0 {
     u64 mUnk00;  // 0x00
@@ -44,15 +38,15 @@ Ret496C0 Fn_71000496C0(Obj496C0* self) {
     alignas(8) u8 loc18[0x1A8];
     alignas(8) u8 loc8[0x10];
     Ret496C0 ret;
-    At<u8>(loc18, 0x9C) = 0x0;
-    At<u32>(loc18, 0x98) = 0x0;
-    At<u32>(loc18, 0xA0) = 0x0;
-    At<u64>(loc18, 0x188) = 0x0;
-    At<u64>(loc18, 0x190) = 0x0;
+    At<u8>(loc18, 0x9C) = 0;
+    At<u32>(loc18, 0x98) = 0;
+    At<u32>(loc18, 0xA0) = 0;
+    At<u64>(loc18, 0x188) = 0;
+    At<u64>(loc18, 0x190) = 0;
     At<void*>(loc18, 0x198) = (loc18 + 0xA4);
-    Fn_7100128E9C((loc18 + 0x98), 0x1);
-    At<u64>(loc18, 0x1A0) = 0x0;
-    Fn_710015A99C((loc18 + 0x98), 0x0, 0x18, 0x28);
+    LayoutReserve((loc18 + 0x98), 1);
+    At<u64>(loc18, 0x1A0) = 0;
+    LayoutAdd((loc18 + 0x98), 0, 0x18, 0x28);
     u64 v0 = At<u64>(loc18, 0x198);
     u64 v1 = (u64)(s32)At<u32>(loc18, 0x98);
     u64 m1;
@@ -64,95 +58,83 @@ Ret496C0 Fn_71000496C0(Obj496C0* self) {
         u8* l0 = (u8*)v0 + 0x18;
         u8* e1 = (u8*)((u64)(l0 + (t1)));
         for (;;) {
-            At<u8>(l0, -0x4) = 0x1;
-            At<u32>(l0, 0x0) = 0x1;
+            At<u8>(l0, -4) = 1;
+            At<u32>(l0, 0) = 1;
             u8* nl0 = l0 + 0x1C;
             if ((u8*)nl0 != (u8*)e1) {
                 l0 = nl0;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
-        u64 v2 = At<u64>(loc18, 0x198);
-        m1 = v2;
+        m1 = At<u64>(loc18, 0x198);
     }
-    u64 v3 = (u64)Got_71018238A8;
     u64 t3 = (u64)(m1 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x1Cu);
-    Fn_7100129190(m1, t3, v3);
+    LayoutOffsets(m1, t3, (u64)Got_71018238A8);
     u64 v4 = At<u64>(loc18, 0x198);
     u64 v5 = (u64)(s32)At<u32>(loc18, 0x98);
     u64 m3;
     if ((u32)v5 == 0) {
         m3 = v4;
     } else {
-        u64 t4 = (u64)(v4 + (u64)(s64)(s32)(u32)v5 * (u64)(s64)(s32)0x1Cu);
+        u8* t4 = (u8*)((u64)(v4 + (u64)(s64)(s32)(u32)v5 * (u64)(s64)(s32)0x1Cu));
         u64 l2 = v4;
         for (;;) {
-            u32 v6 = At<u32>((void*)l2, 0x0);
-            u64 t5 = (u64)((loc18 + 0x1A0)) + ((u64)v6 << 2);
-            u32 v7 = At<u32>((void*)t5, 0x0);
-            At<u32>((void*)l2, 0x8) = v7;
-            if ((u8*)((u64)l2 + 0x1C) != (u8*)t4) {
+            u8* t5 = (u8*)((u64)((loc18 + 0x1A0)) + ((u64)At<u32>((void*)l2, 0) << 2));
+            At<u32>((void*)l2, 0x8) = At<u32>(t5, 0);
+            if ((u8*)((u64)l2 + 0x1C) != t4) {
                 l2 = (u64)((u64)l2 + 0x1C);
                 continue;
-            } else {
-                break;
             }
+            break;
         }
-        u64 v8 = At<u64>(loc18, 0x198);
-        m3 = v8;
+        m3 = At<u64>(loc18, 0x198);
     }
     u32 v9 = self->mUnk08;
     u64 v10 = self->mUnk00;
-    At<u64>(loc8, 0x0) = m3;
+    At<u64>(loc8, 0) = m3;
     At<u64>(loc8, 0x8) = v5;
-    At<u16>(loc18, 0x68) = 0x0;
-    At<u8>(loc18, 0x70) = 0x0;
+    At<u16>(loc18, 0x68) = 0;
+    At<u8>(loc18, 0x70) = 0;
     u32 t6 = (u32)(v9 << 4);
-    At<u8>(loc18, 0x6A) = 0x1;
+    At<u8>(loc18, 0x6A) = 1;
     At<u8>(loc18, 0x8C) = 0xFF;
     At<u32>(loc18, 0x88) = t6;
-    At<u32>(loc18, 0x90) = 0x0;
+    At<u32>(loc18, 0x90) = 0;
     At<u64>(loc18, 0x78) = v10;
-    At<u64>(loc18, 0x80) = 0x0;
-    new ((loc18 + 0x0)) Result(Fn_710015AC00((loc8 + 0x0), (loc18 + 0x68)));
-    u32 v11 = (u32)At<u8>(loc18, 0x60);
-    if (v11 == 0) {
-        At<u64>(&ret, 0x0) = 0x0;  // cold
-        At<void*>(&ret, 0x8) = G_7101825338;  // cold
-        __atomic_add_fetch((u32*)((G_7101825338 + 0x8)), 0x1u, __ATOMIC_ACQ_REL);  // cold
+    At<u64>(loc18, 0x80) = 0;
+    new ((loc18 + 0)) Result(Fn_710015AC00((loc8 + 0), (loc18 + 0x68)));
+    if (((u32)At<u8>(loc18, 0x60)) == 0) {
+        At<u64>(&ret, 0x0) = 0;  // cold
+        At<void*>(&ret, 0x8) = kEmptyOwner;  // cold
+        __atomic_add_fetch((u32*)((kEmptyOwner + 0x8)), 1, __ATOMIC_ACQ_REL);  // cold
     } else {
-        u64 r4 = Fn__ZnwmPKcPv(0x70, G_71013B3A56, 0x0);
-        At<u32>((void*)r4, 0x8) = 0x1;
-        At<void*>((void*)r4, 0x0) = (G_7101783268 + 0x10);
-        u64 v12 = (u64)(s32)At<u32>(loc18, 0x0);
+        u64 r4 = AllocTagged(0x70, kAllocTag, 0);
+        At<u32>((void*)r4, 0x8) = 1;
+        At<void*>((void*)r4, 0) = (G_7101783268 + 0x10);
+        u64 v12 = (u64)(s32)At<u32>(loc18, 0);
         At<u32>((void*)r4, 0x10) = (u32)v12;
         if (!((u32)v12 == 0)) {
             u8* l3 = (u8*)r4 + 0x18;
-            u64 l4 = (u64)(u64)(loc18 + 0x8);
+            u64 l4 = (u64)(loc18 + 0x8);
             u8* e5 = (u8*)((u64)(l3 + (v12) * 0x28));
             for (;;) {
-                At<void*>(l3, 0x0) = G_7101776380;
-                u64 v13 = At<u64>((void*)l4, 0x8);
-                At<u64>(l3, 0x8) = v13;
+                At<void*>(l3, 0) = gRefValueBaseVtbl;
+                At<u64>(l3, 0x8) = At<u64>((void*)l4, 0x8);
                 u64 v14 = At<u64>((void*)l4, 0x10);
                 At<u64>(l3, 0x10) = v14;
-                __atomic_add_fetch((u32*)((u8*)v14 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+                ADD_REF_COUNT(v14);
                 u64 v15 = At<u64>((void*)l4, 0x18);
-                At<void*>(l3, 0x0) = G_71017763A0;
+                At<void*>(l3, 0) = Vtable_71017763A0;
                 At<u64>(l3, 0x18) = v15;
-                u32 v16 = At<u32>((void*)l4, 0x20);
-                At<u32>(l3, 0x20) = v16;
+                At<u32>(l3, 0x20) = At<u32>((void*)l4, 0x20);
                 u8* nl3 = l3 + 0x28;
                 if ((u8*)nl3 != (u8*)e5) {
-                    u64 nl4 = (u64)((u64)l4 + 0x28);
                     l3 = nl3;
-                    l4 = nl4;
+                    l4 = (u64)((u64)l4 + 0x28);
                     continue;
-                } else {
-                    break;
                 }
+                break;
             }
         }
         u32 v17 = At<u32>(loc18, 0x58);
@@ -160,67 +142,50 @@ Ret496C0 Fn_71000496C0(Obj496C0* self) {
         At<u64>(&ret, 0x8) = r4;
         At<u32>((void*)r4, 0x68) = v17;
     }
-    u32 v18 = (u32)At<u8>(loc18, 0x60);
-    if (!(v18 == 0)) {
-        u32 v19 = At<u32>(loc18, 0x0);
-        if (!((s32)v19 < (s32)0x1u)) {
-            u64 l6 = (u64)(u64)(loc18 + 0x8);
-            u64 l7 = 0x0;
-            u64 l8 = (u64)(u64)(loc18 + 0x8);
+    if (((u32)At<u8>(loc18, 0x60)) != 0) {
+        if (!((s32)At<u32>(loc18, 0) < (s32)1)) {
+            u64 l6 = (u64)(loc18 + 0x8);
+            u64 l7 = 0;
+            u64 l8 = (u64)(loc18 + 0x8);
             for (;;) {
-                u64 v20 = At<u64>((void*)l8, 0x0);
-                u64 v21 = At<u64>((void*)v20, 0x0);
-                ((void (*)(u64))v21)(l6);
-                u64 v22 = (u64)(s32)At<u32>(loc18, 0x0);
+                ((void (*)(u64))(At<u64>(At<u8*>((void*)l8, 0), 0)))(l6);
+                u64 v22 = (u64)(s32)At<u32>(loc18, 0);
                 if ((s64)(u64)((u64)l7 + 0x1) < (s64)v22) {
-                    u64 nl6 = (u64)((u64)l8 + 0x28);
-                    u64 nl7 = (u64)((u64)l7 + 0x1);
-                    u64 nl8 = (u64)((u64)l8 + 0x28);
-                    l6 = nl6;
-                    l7 = nl7;
-                    l8 = nl8;
+                    l6 = (u64)((u64)l8 + 0x28);
+                    l7 = (u64)((u64)l7 + 0x1);
+                    l8 = (u64)((u64)l8 + 0x28);
                     continue;
-                } else {
-                    break;
                 }
+                break;
             }
         }
     }
-    u32 v23 = (u32)At<u8>(loc18, 0x70);
-    if (!(v23 == 0)) {
+    if (((u32)At<u8>(loc18, 0x70)) != 0) {
         u64 v24 = At<u64>(loc18, 0x78);
-        if (!(v24 == 0)) {
-            u64 v25 = At<u64>(G_710182C348, 0x10);
-            u64 v26 = At<u64>(G_710182C348, 0);
-            u64 t16 = (u64)(v24 - v26);
+        if (v24 != 0) {
+            u8* v25 = At<u8*>(G_710182C348, 0x10);
+            u64 t16 = (u64)(v24 - At<u64>(G_710182C348, 0));
             u64 t17 = (u64)(t16 >> 17);
             u64 t18 = (u64)(t17 & 0x7FFFFFFFFFF8ull);
-            u64 t19 = (u64)((u8*)v25) + t18;
-            u64 v27 = At<u64>((void*)t19, 0x0);
-            u64 v28 = G_710182C368;
-            u64 t20 = (u64)((v27 == 0x0ull) ? v28 : v27);
-            if (!(t20 == 0)) {
-                u64 v29 = At<u64>((void*)t20, 0x0);
-                u64 v30 = At<u64>((void*)v29, 0x30);
-                ((void (*)(u64, u64))v30)(t20, v24);
+            u8* t19 = (u8*)((u64)(v25) + t18);
+            u64 v27 = At<u64>(t19, 0);
+            u64 t20 = (u64)((v27 == 0) ? G_710182C368 : v27);
+            if (t20 != 0) {
+                ((void (*)(u64, u64))(At<u64>(At<u8*>((void*)t20, 0), 0x30)))(t20, v24);
             }
         }
     }
     u64 v31 = At<u64>(loc18, 0x190);
     if (v31 != 0) {
-        u64 v32 = At<u64>(G_710182C348, 0x10);  // cold
-        u64 v33 = At<u64>(G_710182C348, 0);  // cold
-        u64 t21 = (u64)(v31 - v33);  // cold
+        u8* v32 = At<u8*>(G_710182C348, 0x10);  // cold
+        u64 t21 = (u64)(v31 - At<u64>(G_710182C348, 0));  // cold
         u64 t22 = (u64)(t21 >> 17);  // cold
         u64 t23 = (u64)(t22 & 0x7FFFFFFFFFF8ull);  // cold
-        u64 t24 = (u64)((u8*)v32) + t23;  // cold
-        u64 v34 = At<u64>((void*)t24, 0x0);  // cold
-        u64 v35 = G_710182C368;  // cold
-        u64 t25 = (u64)((v34 == 0x0ull) ? v35 : v34);  // cold
-        if (!(t25 == 0)) {  // cold
-            u64 v36 = At<u64>((void*)t25, 0x0);  // cold
-            u64 v37 = At<u64>((void*)v36, 0x30);  // cold
-            ((void (*)(u64, u64))v37)(t25, v31);  // cold
+        u8* t24 = (u8*)((u64)(v32) + t23);  // cold
+        u64 v34 = At<u64>(t24, 0);  // cold
+        u64 t25 = (u64)((v34 == 0) ? G_710182C368 : v34);  // cold
+        if (t25 != 0) {  // cold
+            ((void (*)(u64, u64))(At<u64>(At<u8*>((void*)t25, 0), 0x30)))(t25, v31);  // cold
         }
     }
     return ret;

@@ -1,11 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj329840 {
     u64 mUnk00;  // 0x00
@@ -23,24 +18,29 @@ struct Obj329840 {
     u64 mUnk60;  // 0x60
 };
 
-void Fn_7100329840(Obj329840* self, u8* a1) __asm__("Fn_7100329840");
+struct Arg1_329840 {
+    u64 mUnk00;  // 0x00
+    u64 mUnk08;  // 0x08
+};
+
+void Fn_7100329840(Obj329840* self, Arg1_329840* a1) __asm__("Fn_7100329840");
 
 // 0x7100329840
-void Fn_7100329840(Obj329840* self, u8* a1) {
-    u64 v0 = At<u64>(a1, 0x0);
-    u64 v1 = At<u64>(a1, 0x8);
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    asm volatile("" ::: "memory");
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x0;
+void Fn_7100329840(Obj329840* self, Arg1_329840* a1) {
+    u64 v0 = a1->mUnk00;
+    u64 v1 = a1->mUnk08;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    KEEP_STORE_ORDER();
+    self->mUnk20 = 0;
+    self->mUnk28 = 0;
     At<u64>(self, 0x2C) = 0xFFFFFFFF;
-    At<u64>(self, 0x34) = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
+    At<u64>(self, 0x34) = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
     self->mUnk00 = v0;
     self->mUnk08 = v1;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
 }

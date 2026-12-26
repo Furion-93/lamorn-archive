@@ -1,13 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_710181D270[] __asm__("g_710181D270");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
-void Fn_710043E9AC(void*) __asm__("Fn_710043E9AC");
+extern u8 Vtable_710181D270[] __asm__("g_710181D270");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
+void ClearWord(void*) __asm__("Fn_710043E9AC");
 
 struct ObjAB5970 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x10];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x10];
     u64 mUnk18;  // 0x18
     u64 mUnk20;  // 0x20
     u64 mUnk28;  // 0x28
@@ -25,22 +26,22 @@ void Fn_7100AB5970(ObjAB5970* self) __asm__("Fn_7100AB5970");
 
 // 0x7100AB5970
 void Fn_7100AB5970(ObjAB5970* self) {
-    self->mUnk00 = G_710181D270;
-    Fn_710043E9AC((u8*)self + 0x8);
-    Fn_710043E9AC((u8*)self + 0x10);
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk20 = 0x0;
-    Fn_7100226710((u8*)self + 0x48);
-    Fn_7100226710((u8*)self + 0x78);
-    Fn_7100226710((u8*)self + 0xA8);
-    Fn_7100226710((u8*)self + 0xD8);
-    Fn_7100226710((u8*)self + 0x108);
-    self->mUnk14C = 0x0;
-    self->mUnk138 = 0x4220000042700000;
-    self->mUnk140 = 0x4020000000000000;
-    self->mUnk148 = 0x40200000;
+    self->mVtable = Vtable_710181D270;
+    ClearWord((u8*)self + 0x8);
+    ClearWord((u8*)self + 0x10);
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0;
+    ResetValueRange((u8*)self + 0x48);
+    ResetValueRange((u8*)self + 0x78);
+    ResetValueRange((u8*)self + 0xA8);
+    ResetValueRange((u8*)self + 0xD8);
+    ResetValueRange((u8*)self + 0x108);
+    self->mUnk14C = 0;
+    self->mUnk138 = FloatPair(60.0f, 40.0f);
+    self->mUnk140 = FloatPair(0.0f, 2.5f);
+    self->mUnk148 = FloatBits(2.5f);
 }

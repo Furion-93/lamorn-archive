@@ -1,29 +1,23 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_71017C8E40[] __asm__("g_71017C8E40");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 Vtable_71017C8E40[] __asm__("g_71017C8E40");
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 extern ENGINE_API u8 Got_71018231E8[];  // GOT entry 0x71018231E8
-Result Fn_7100132070() __asm__("Fn_7100132070");
-void Fn_7100139D9C(u64, u64, u64) __asm__("Fn_7100139D9C");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+Result NewEmpty() __asm__("Fn_7100132070");
+void InitEmptyParams(u64, u64, u64) __asm__("Fn_7100139D9C");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct ObjA040D4 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -58,46 +52,45 @@ void InitA040D4(ObjA040D4* self);
 
 // 0x7100A040D4
 void InitA040D4(ObjA040D4* self) {
-    self->mUnk00 = G_71017C8E40;
-    self->mUnk08 = 0x0;
+    self->mVtable = Vtable_71017C8E40;
+    self->mUnk08 = 0;
     u64 v0 = (u64)Got_7101822E08;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk20 = 0x0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0;
     self->mUnk28 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk30 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnk30 = 0;
     self->mUnk38 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk40 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnk40 = 0;
     self->mUnk48 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk50 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnk50 = 0;
     self->mUnk58 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk60 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnk60 = 0;
     self->mUnk68 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk70 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnk70 = 0;
     self->mUnk78 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk90 = 0x0;
-    self->mUnk98 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    u64 r0 = Fn__ZnwmPKcPv(0x20, G_71013B3A56, 0x0);
-    u64 v1 = (u64)Got_71018231E8;
-    Fn_7100139D9C(r0, v1, 0x0);
+    ADD_REF_COUNT(v0);
+    self->mUnk90 = 0;
+    self->mUnk98 = 0;
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    u64 r0 = AllocTagged(0x20, kAllocTag, 0);
+    InitEmptyParams(r0, (u64)Got_71018231E8, 0);
     self->mUnkA0 = r0;
-    new ((u8*)self + 0xA8) Result(Fn_7100132070());
-    self->mUnkB8 = 0x0;
+    new ((u8*)self + 0xA8) Result(NewEmpty());
+    self->mUnkB8 = 0;
     self->mUnkC0 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnkC8 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnkC8 = 0;
     self->mUnkD0 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnkD8 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnkD8 = 0;
     self->mUnkE0 = v0;
-    __atomic_add_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnkE8 = 0x0;
+    ADD_REF_COUNT(v0);
+    self->mUnkE8 = 0;
 }

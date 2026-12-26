@@ -201,7 +201,6 @@ void C_71004F17D8(...) __asm__("_ZN12ShutdownNodeD1Ev");
 void C_710050785C(...) __asm__("_ZN7JobBaseD2Ev");
 void C_710053DBA0(...) __asm__("Fn_710053DBA0");
 void C_71005523C4(...) __asm__("Fn_71005523C4");
-void C_7100579D80(...) __asm__("_Z21NotifyAllocator579D80PvP20QueryAllocator579D80");
 void C_7100579E60(...) __asm__("_Z16NotifyOwningHeapPv");
 void C_710057B4C4(...) __asm__("Fn_710057B4C4");
 void C_710058AEC0(...) __asm__("Fn_710058AEC0");
@@ -216,6 +215,7 @@ void C_71005FD8D0(...) __asm__("Fn_71005FD8D0");
 void C_710062A8F4(...) __asm__("Fn_710062A8F4");
 void C_710062A920(...) __asm__("_ZN11AudioEngine10FindSubMixEj");
 void C_7100633864(...) __asm__("_Z16ReleaseAll633864P9Obj633864");
+void C_7100638BA0(...) __asm__("_Z16LookupSlot638BA0P11Owner638BA0ji");
 void C_710063B148(...) __asm__("_Z5Lerp4RK6Lerp4fS1_f");
 void C_7100683AB4(...) __asm__("Fn_7100683AB4");
 void C_710070F650(...) __asm__("_ZN24CountedBufferOwner70F650D1Ev");
@@ -232,6 +232,7 @@ void C_71008ECE60(...) __asm__("_Z14QuatAxis8ECE60PK10Quat8ECE60");
 void C_71008F616C(...) __asm__("_ZN12CInputStream12ReadLongLongEv");
 void C_71008FCE80(...) __asm__("_ZN14Closable8FCE805CloseEb");
 void C_71008FCF2C(...) __asm__("_ZN14Closable8FCF2C5CloseEv");
+void C_7100911470(...) __asm__("_ZN13ShutdownGuardD1Ev");
 void C_71009814E4(...) __asm__("Fn_71009814E4");
 void C_71009878B8(...) __asm__("Fn_71009878B8");
 void C_710099FB8C(...) __asm__("_Z15SendTargetFlagsP12RenderTargetj");
@@ -308,7 +309,6 @@ void C_7100DC6748(...) __asm__("Fn_7100DC6748");
 void C_7100DD4820(...) __asm__("Fn_7100DD4820");
 void C_7100DD4870(...) __asm__("Fn_7100DD4870");
 void C_7100DD95A8(...) __asm__("Fn_7100DD95A8");
-void C_7100DDA210(...) __asm__("Fn_7100DDA210");
 void C_7100DDA820(...) __asm__("Fn_7100DDA820");
 void C_7100DDCF68(...) __asm__("Fn_7100DDCF68");
 void C_7100DDD034(...) __asm__("Fn_7100DDD034");
@@ -391,14 +391,15 @@ void C_7100E479F0(...) __asm__("Fn_7100E479F0");
 void C_7100E47AAC(...) __asm__("Fn_7100E47AAC");
 void C_7100E48048(...) __asm__("Fn_7100E48048");
 void C_7100E48754(...) __asm__("Fn_7100E48754");
+void C_7100E487D4(...) __asm__("Fn_7100E487D4");
+void C_7100E48828(...) __asm__("Fn_7100E48828");
+void C_7100E590D0(...) __asm__("Fn_7100E590D0");
 void C_710138D600(...) __asm__("_ZN2nn2os15AcquireReadLockEPNS0_20ReaderWriterLockTypeE");
 void C_710138D620(...) __asm__("_ZN2nn2os15ReleaseReadLockEPNS0_20ReaderWriterLockTypeE");
 void C_710138E260(...) __asm__("_ZN2nn5audio22SetBiquadFilterEnabledEPNS0_16BiquadFilterTypeEb");
 void C_710138E2C0(...) __asm__("_ZN2nn5audio13SetAuxEnabledEPNS0_7AuxTypeEb");
 void C_710138E9A0(...) __asm__("_ZN2nn5audio20SetCompressorEnabledEPNS0_14CompressorTypeEb");
 void C_710138EB40(...) __asm__("_ZN2nn5audio22SetLightLimiterEnabledEPNS0_16LightLimiterTypeEb");
-void C_710138EB50(...) __asm__("_ZN2nn5audio23IsLightLimiterRemovableEPKNS0_16LightLimiterTypeE");
-void C_710138EB60(...) __asm__("_ZN2nn5audio18RemoveLightLimiterEPNS0_19AudioRendererConfigEPNS0_16LightLimiterTypeEPNS0_10SubMixTypeE");
 void C_710138EBA0(...) __asm__("_ZN2nn5audio25SetLightLimiterParametersEPNS0_16LightLimiterTypeEPKNS0_24LightLimiterParameterSetE");
 void C_710138EBB0(...) __asm__("_ZN2nn5audio32SetLightLimiterStatisticsEnabledEPNS0_16LightLimiterTypeEb");
 void C_710138EDB0(...) __asm__("memset");
@@ -1085,77 +1086,6 @@ u64 F_7100DD9638(u64 x0, u64 x1, u64 x2, u32 p3, f32 s0) {
     L_74:;
     x0 = (u32)(*(u8*)((u8*)x19 + 9));
     return x0;
-}
-
-// 0x7100DDA1A4 lift
-u32 F_7100DDA1A4(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100DDA1A4");
-u32 F_7100DDA1A4(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    u64 x8;
-    x8 = (u32)(*(u8*)((u8*)x0 + 10));
-    if (!((u32)x8)) goto L_10;
-    x0 = (u32)(0);
-    return (u32)x0;
-    L_10:;
-    x0 = x0 + 0x58ULL;
-    return ((u32 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_710138EB50)(x0, x1, x2, x3, x4, x5, x6, x7);
-}
-
-// 0x7100DDA1BC lift
-void F_7100DDA1BC(u64 x0, u64 x1) __asm__("Fn_7100DDA1BC");
-void F_7100DDA1BC(u64 x0, u64 x1) {
-    u64 x2, x20, x19, t0, t1;
-    x2 = *(u64*)((u8*)x0 + 80);
-    x20 = x1;
-    x19 = x0;
-    if ((x2)) goto L_2C;
-    x1 = (u32)(*(u32*)((u8*)x19 + 12));
-    x0 = x20;
-    x0 = ((u64 (*)(u64, u32, u64))C_710062A920)(x0, (u32)x1, x2);
-    x2 = x0;
-    L_2C:;
-    x0 = x20 + 0x88ULL;
-    x1 = x19 + 0x58ULL;
-    x0 = ((u64 (*)(u64, u64, u64))C_710138EB60)(x0, x1, x2);
-    t0 = *(u64*)((u8*)x19 + 136);
-    t1 = *(u64*)((u8*)x19 + 144);
-    x1 = t0;
-    x0 = t1;
-    x0 = ((u64 (*)(u64, u64))C_7100579D80)(x0, x1);
-    *(u64*)((u8*)x19 + 144) = (u64)0;
-    *(u8*)((u8*)x19 + 9) = (u8)0;
-    return;
-}
-
-// 0x7100DDA30C lift
-u32 F_7100DDA30C(u64 x0, u64 x1, u64 x2, u32 p3, f32 s0) __asm__("Fn_7100DDA30C");
-u32 F_7100DDA30C(u64 x0, u64 x1, u64 x2, u32 p3, f32 s0) {
-    u64 x22, x19, x21, x20, x4, x8;
-    f32 s8;
-    u64 x3 = (u64)p3;
-    x22 = x1;
-    x19 = x0;
-    s8 = s0;
-    x1 = x2 & 0xFFFFFFFFULL;
-    x0 = x22;
-    x21 = (u32)((u32)x3);
-    x20 = x2;
-    x0 = ((u64 (*)(u64, u64, u64, u32, f32))C_710062A920)(x0, x1, x2, (u32)x3, s0);
-    if (!(x0)) goto L_6C;
-    x2 = x0;
-    x0 = x19;
-    x1 = x22;
-    x3 = (u32)((u32)x21);
-    x4 = (u32)(0);
-    x0 = ((u32 (*)(u64, u64, u64, u32, u32))C_7100DDA210)(x0, x1, x2, (u32)x3, (u32)x4);
-    x8 = (u32)((u32)x0);
-    x0 = (u32)(0);
-    if (!(((u32)x8 >> 0 & 1))) goto L_6C;
-    x0 = (u32)(0x1ULL);
-    *(u32*)((u8*)x19 + 12) = (u32)(u32)x20;
-    *(u64*)((u8*)x19 + 80) = (u64)0;
-    *(f32*)((u8*)x19 + 20) = (f32)s8;
-    L_6C:;
-    return (u32)x0;
 }
 
 // 0x7100DDA38C lift
@@ -12903,5 +12833,64 @@ void F_7100E48720(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     L_24:;
     x0 = (u64)G_7101874E08;
     ((void (*)(u64))C_7100086770)(x0); return;
+}
+
+// 0x7100E4879C lift
+void F_7100E4879C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100E4879C");
+void F_7100E4879C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
+    u64 x19;
+    x19 = x0;
+    *(u64*)(G_7101874E28) = (u64)0;
+    x0 = x0 + 0x18ULL;
+    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_7100E487D4)(x0, x1, x2, x3, x4, x5, x6, x7);
+    x0 = x19 + 0x8ULL;
+    x0 = ((u64 (*)(u64))C_7100E48828)(x0);
+    x0 = x19 + 0x4ULL;
+    ((void (*)(u64))C_7100911470)(x0); return;
+}
+
+// 0x7100E488EC lift
+u64 F_7100E488EC(u64 x0, u64 x1) __asm__("Fn_7100E488EC");
+u64 F_7100E488EC(u64 x0, u64 x1) {
+    u64 x19, x20, x2, x21, x22, x8;
+    u32 t0;
+    x19 = x1;
+    x1 = (u32)(*(u32*)((u8*)x0));
+    x20 = x0;
+    x0 = x19;
+    x2 = (u32)(0);
+    x0 = ((u32 (*)(u64, u32, u32))C_7100638BA0)(x0, (u32)x1, (u32)x2);
+    x1 = (u32)(*(u32*)((u8*)x20));
+    x21 = (u32)((u32)x0);
+    *(u32*)((u8*)x20 + 4) = (u32)(u32)x0;
+    x0 = x19;
+    x2 = (u32)(0x2ULL);
+    x0 = ((u32 (*)(u64, u32, u32))C_7100638BA0)(x0, (u32)x1, (u32)x2);
+    x1 = (u32)(*(u32*)((u8*)x20));
+    x22 = (u32)((u32)x0);
+    *(u32*)((u8*)x20 + 8) = (u32)(u32)x0;
+    x0 = x19;
+    x2 = (u32)(0x3ULL);
+    x0 = ((u32 (*)(u64, u32, u32))C_7100638BA0)(x0, (u32)x1, (u32)x2);
+    *(u32*)((u8*)x20 + 12) = (u32)(u32)x0;
+    x8 = (u32)((u32)((u32)x22) & (u32)((u32)x21));
+    x8 = (u32)((u32)((u32)x8) & (u32)((u32)x0));
+    t0 = (u32)((u32)x8);
+    x0 = (u32)((u32)((u32)t0 != (u32)(u32)-1LL));
+    return x0;
+}
+
+// 0x7100E48C7C lift
+u64 F_7100E48C7C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100E48C7C");
+u64 F_7100E48C7C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
+    u64 x19;
+    f32 s0;
+    x19 = x0;
+    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_7100E590D0)(x0, x1, x2, x3, x4, x5, x6, x7);
+    s0 = *(f32*)((u8*)x19 + 180);
+    *(u8*)((u8*)x19 + 65) = (u8)0;
+    x0 = (u32)(0x1ULL);
+    *(f32*)((u8*)x19 + 176) = (f32)s0;
+    return x0;
 }
 

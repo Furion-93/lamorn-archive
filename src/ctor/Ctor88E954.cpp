@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_memcpy(void*, u64, u64) __asm__("memcpy");
+void RawMemcpy(void*, u64, u64) __asm__("memcpy");
 
 struct Obj88E954 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u32 mUnk18;  // 0x18
     u8 mUnk1C;  // 0x1C
     u8 mPad1D[0x3];
@@ -30,53 +26,43 @@ void Init88E954(Obj88E954* self, u8* a1, u8* a2);
 // 0x710088E954
 void Init88E954(Obj88E954* self, u8* a1, u8* a2) {
     alignas(16) u8 frame[0x30];
-    u32 v0 = (u32)self->mUnk1C;
-    u32 t0 = (u32)(v0 & 0xF8u);
-    if (t0 != 0xD8u) {
+    if ((self->mUnk1C & 0xF8u) != 0xD8u) {
         return;  // cold
-    } else {
-        u64 v1 = At<u64>(a2, 0x8);
-        u64 v2 = At<u64>(a2, 0x10);
-        u32 v3 = At<u32>(a2, 0x18);
-        self->mUnkE4 = v3;
-        At<u64>(self, 0xDC) = v2;
-        At<u64>(self, 0xD4) = v1;
-        u32 v4 = At<u32>(a1, 0x8);
-        self->mUnkE8 = v4;
-        if (!((u64)((u64)self + 0xE8) == (u64)((u64)a1 + 0x8))) {
-            u32 v5 = (u32)At<u8>(a1, 0x3C);
-            if (v5 != 0) {
-                u32 v6 = (u32)self->mUnk11C;  // cold
-                Fn_memcpy((u8*)self + 0xEC, (u64)((u64)a1 + 0xC), 0x30);  // cold
-                if (!(v6 != 0)) {  // cold
-                    self->mUnk11C = 0x1;  // cold
-                }
-            } else {
-                self->mUnk11C = 0x0;
+    }
+    u64 v1 = At<u64>(a2, 0x8);
+    u64 v2 = At<u64>(a2, 0x10);
+    self->mUnkE4 = At<u32>(a2, 0x18);
+    At<u64>(self, 0xDC) = v2;
+    At<u64>(self, 0xD4) = v1;
+    u32 v4 = At<u32>(a1, 0x8);
+    self->mUnkE8 = v4;
+    if (!((u64)((u64)self + 0xE8) == (u64)((u64)a1 + 0x8))) {
+        if (At<u8>(a1, 0x3C) != 0) {
+            u32 v6 = self->mUnk11C;  // cold
+            RawMemcpy((u8*)self + 0xEC, (u64)((u64)a1 + 0xC), 0x30);  // cold
+            if (v6 == 0) {  // cold
+                self->mUnk11C = 1;  // cold
             }
-        }
-        if (!((u32)(v4 + 0x1u) != 0)) {
-            u64 v7 = self->mUnk20;
-            u32 v8 = self->mUnk18;
-            u64 v9 = At<u64>((void*)v7, 0x38);
-            u8* early0 = (u8*)self + 0xEC;
-            Fn_memcpy((frame + 0x0), v9, 0x30);
-            self->mUnkE8 = v8;
-            u32 v10 = (u32)self->mUnk11C;
-            Fn_memcpy(early0, (u64)(u64)(frame + 0x0), 0x30);
-            if (!(v10 != 0)) {
-                self->mUnk11C = 0x1;
-            }
-        }
-        u64 v11 = self->mUnk48;
-        self->mUnkD0 = 0x0;
-        if (v11 == 0) {
-            return;  // cold
         } else {
-            u64 v12 = At<u64>((void*)v11, 0x0);
-            u64 v13 = At<u64>((void*)v12, 0x10);
-            ((u64 (*)(u64, void*, u64, u64))v13)(v11, (u8*)self + 0x40, 0x1, v13);
-            return;
+            self->mUnk11C = 0;
         }
     }
+    if (!((u32)(v4 + 1) != 0)) {
+        u32 v8 = self->mUnk18;
+        u8* early0 = (u8*)self + 0xEC;
+        RawMemcpy(frame, At<u64>(self->mUnk20, 0x38), 0x30);
+        self->mUnkE8 = v8;
+        u32 v10 = self->mUnk11C;
+        RawMemcpy(early0, (u64)frame, 0x30);
+        if (v10 == 0) {
+            self->mUnk11C = 1;
+        }
+    }
+    u64 v11 = self->mUnk48;
+    self->mUnkD0 = 0;
+    if (v11 == 0) {
+        return;  // cold
+    }
+    u64 v13 = At<u64>(At<u64>(v11, 0), 0x10);
+    ((u64 (*)(u64, void*, u64, u64))v13)(v11, (u8*)self + 0x40, 1, v13);
 }

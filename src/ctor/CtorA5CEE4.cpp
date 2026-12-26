@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern ENGINE_API u8 G_71013BFAA0[] __asm__("g_71013BFAA0");
-extern u8 G_7101811E88[] __asm__("g_7101811E88");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
-u64 Fn_ReserveU32HeapArray(void*, u64) __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");
+extern u8 Vtable_7101811E88[] __asm__("g_7101811E88");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+u64 ReserveU32HeapArray(void*, u64) __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");
 
 struct ObjA5CEE4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u64 mUnk38;  // 0x38
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
@@ -45,40 +41,40 @@ u64 Fn_7100A5CEE4(ObjA5CEE4* self, u64 a1) __asm__("Fn_7100A5CEE4");
 
 // 0x7100A5CEE4
 u64 Fn_7100A5CEE4(ObjA5CEE4* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk90 = 0x0;
-    At<u64>(self, 0xA4) = 0x0;
-    self->mUnk70 = 0x408000003F800000;
-    self->mUnk78 = 0x4040000041000000;
-    self->mUnk00 = G_7101811E88;
-    self->mUnk80 = 0x400000003F800000;
-    self->mUnk88 = 0x3F800000;
-    self->mUnk60 = 0x0;
-    self->mUnk68 = 0xBF800000;
-    self->mUnkD4 = 0x0;
-    self->mUnkD8 = 0xBF800000;
-    At<u64>(self, 0x9C) = 0xBF8000003F800000;
+    ComponentBaseCtor(self, a1);
+    self->mUnk90 = 0;
+    At<u64>(self, 0xA4) = 0;
+    self->mUnk70 = FloatPair(1.0f, 4.0f);
+    self->mUnk78 = FloatPair(8.0f, 3.0f);
+    self->mVtable = Vtable_7101811E88;
+    self->mUnk80 = FloatPair(1.0f, 2.0f);
+    self->mUnk88 = FloatBits(1.0f);
+    self->mUnk60 = 0;
+    self->mUnk68 = FloatBits(-1.0f);
+    self->mUnkD4 = 0;
+    self->mUnkD8 = FloatBits(-1.0f);
+    At<u64>(self, 0x9C) = FloatPair(1.0f, -1.0f);
     u32 v0 = At<u32>(G_71013BFAA0, 0x8);
     u64 v1 = At<u64>(G_71013BFAA0, 0);
     At<u64>(self, 0xDC) = v1;
     self->mUnkE8 = v1;
     self->mUnk98 = 0xFFFFFFFF;
-    At<u64>(self, 0xAC) = 0x0;
-    At<u64>(self, 0xB4) = 0x0;
-    At<u64>(self, 0xBC) = 0x0;
-    At<u64>(self, 0xC4) = 0x0;
-    At<u64>(self, 0xCC) = 0x0;
+    At<u64>(self, 0xAC) = 0;
+    At<u64>(self, 0xB4) = 0;
+    At<u64>(self, 0xBC) = 0;
+    At<u64>(self, 0xC4) = 0;
+    At<u64>(self, 0xCC) = 0;
     self->mUnkE4 = v0;
     self->mUnkF0 = v0;
-    At<u64>(self, 0xF4) = 0x0;
+    At<u64>(self, 0xF4) = 0;
     self->mUnk148 = 0xFFFFFFFF;
     self->mUnk130 = (u8*)self + 0xFC;
     self->mUnk138 = (u8*)self + 0xFC;
     self->mUnk140 = 0xFFFFFFFF00000000;
-    self->mUnk58 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    return Fn_ReserveU32HeapArray((u8*)self + 0x58, 0x2);
+    self->mUnk58 = 0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    return ReserveU32HeapArray((u8*)self + 0x58, 2);
 }

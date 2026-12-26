@@ -1,6 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
+#include "util/RawMemory.h"
 
 struct Obj7B701C {
     u64 mUnk00;  // 0x00
@@ -19,14 +19,14 @@ void Fn_71007B701C(Obj7B701C* self, u64 a1) __asm__("Fn_71007B701C");
 
 // 0x71007B701C
 void Fn_71007B701C(Obj7B701C* self, u64 a1) {
-    self->mUnk18 = 0x0;
-    self->mUnk00 = 0x0;
-    asm volatile("" ::: "memory");
+    self->mUnk18 = 0;
+    self->mUnk00 = 0;
+    KEEP_STORE_ORDER();
     self->mUnk1C = (u32)a1;
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x0;
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x0;
+    self->mUnk08 = 0;
+    self->mUnk10 = 0;
+    self->mUnk20 = 0;
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
 }

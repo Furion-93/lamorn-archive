@@ -1,21 +1,18 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 
 struct Obj1DA3B0 {
-    u8 mPad0[0x50];
+    u8 mPad00[0x50];
     f32 mUnk50;  // 0x50
     f32 mUnk54;  // 0x54
     u8 mPad58[0x8];
@@ -86,7 +83,7 @@ Floats4f Get1DA3B0(Obj1DA3B0* self) {
     if (!(t23 > 0.0f)) {
         m0 = 0.0f;
     } else {
-        f64 v14 = At<f64>(G_71013BF2E0, 0);
+        f64 v14 = At<f64>(kRsqrtMin, 0);
         v4f t25 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t23, vdupq_n_f32(0), 0), 0), t24, 0);
         v4f t26 = vcombine_f32(vget_low_f32(vmaxq_f32(t25, vreinterpretq_f32_f64(vsetq_lane_f64(v14, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
         v4f t27 = vcombine_f32(vrsqrte_f32(vget_low_f32(t26)), vdup_n_f32(0));
@@ -106,7 +103,7 @@ Floats4f Get1DA3B0(Obj1DA3B0* self) {
     if (!(t37 > 0.0f)) {
         m3 = 0.0f;
     } else {
-        f64 v15 = At<f64>(G_71013BF2E0, 0);
+        f64 v15 = At<f64>(kRsqrtMin, 0);
         v4f t38 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t37, vdupq_n_f32(0), 0), 0), t24, 0);
         v4f t39 = vcombine_f32(vget_low_f32(vmaxq_f32(t38, vreinterpretq_f32_f64(vsetq_lane_f64(v15, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
         v4f t40 = vcombine_f32(vrsqrte_f32(vget_low_f32(t39)), vdup_n_f32(0));
@@ -126,7 +123,7 @@ Floats4f Get1DA3B0(Obj1DA3B0* self) {
     f32 t52 = __builtin_elementwise_fma(t18, v1, t51);
     [[gnu::nodebug]] f32 t53 = __builtin_elementwise_fma(t17, v3, t50);
     f32 t54 = __builtin_elementwise_fma(t20, v3, t52);
-    f32 t55 = -(m0);
+    f32 t55 = -m0;
     v4f t56 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t48, vdupq_n_f32(0), 0), 0), t24, 0);
     v4f t57 = vcombine_f32(vrecpe_f32(vget_low_f32(t56)), vdup_n_f32(0));
     f32 t58 = (t53 >= 0.0f) ? m0 : t55;
@@ -134,7 +131,7 @@ Floats4f Get1DA3B0(Obj1DA3B0* self) {
     v4f t60 = vcombine_f32(vmul_f32(vget_low_f32(t57), vget_low_f32(t59)), vdup_n_f32(0));
     v4f t61 = vcombine_f32(vrecps_f32(vget_low_f32(t60), vget_low_f32(t56)), vdup_n_f32(0));
     v4f t62 = vcombine_f32(vmul_f32(vget_low_f32(t60), vget_low_f32(t61)), vdup_n_f32(0));
-    f32 t63 = -(m3);
+    f32 t63 = -m3;
     f32 t64 = (t54 >= 0.0f) ? m3 : t63;
     f32 t65 = (t58 < t64) ? t58 : t64;
     f32 t66 = (t64 < t58) ? t58 : t64;

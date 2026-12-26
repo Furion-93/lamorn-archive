@@ -82,6 +82,7 @@ Floats3f Fn_71012E7E2C(Obj12E7E2C* self, u8* a1, f32 f0) {
     f32 v13 = At<f32>((void*)v10, 0x8C);
     self->mUnk2C = t6;
     f32 v14 = At<f32>(loc4, 0x4);
+    asm volatile("" ::: "memory");
     f32 t13 = v14 - v13;
     u32 v15 = (u32)self->mUnk30;
     f32 t14 = __builtin_elementwise_fma(t13, m0, v13);

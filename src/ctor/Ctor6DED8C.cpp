@@ -1,6 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -10,16 +11,11 @@ struct Floats2f {
     f32 f0, f1;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
-f32 Fn_7100252810(u64, u64, void*) __asm__("Fn_7100252810");
+extern u8 kNoParam[] __asm__("g_71013CE3C0");
+f32 StickAxisA(u64, u64, void*) __asm__("Fn_7100252810");
 
 struct Obj6DED8C {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x8];
     u64 mUnk30;  // 0x30
@@ -29,9 +25,9 @@ Floats2f Get6DED8C(Obj6DED8C* self, u64 a1, u8* a2);
 
 // 0x71006DED8C
 Floats2f Get6DED8C(Obj6DED8C* self, u64 a1, u8* a2) {
-    u64 v0 = self->mUnk20;
-    u64 v1 = At<u64>((void*)v0, 0xF0);
-    u64 v2 = (u64)(s32)At<u32>((void*)v0, 0xE8);
+    u8* v0 = (u8*)self->mUnk20;
+    u64 v1 = At<u64>(v0, 0xF0);
+    u64 v2 = (u64)(s32)At<u32>(v0, 0xE8);
     u64 m3;
     u64 m10;
     if ((u32)v2 == 0) {
@@ -39,46 +35,38 @@ Floats2f Get6DED8C(Obj6DED8C* self, u64 a1, u8* a2) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)(v2 << 2);
         u64 l0 = v1;
-        u64 l1 = t0;
+        u64 l1 = v2 << 2;
         for (;;) {
-            u32 v3 = At<u32>((void*)l0, 0x0);
+            u32 v3 = At<u32>(l0, 0);
             if (v3 == 0xCDF88CA0u) {
                 m3 = l0;
                 goto tail0;
             } else {
-                u64 t1 = (u64)(l1 - 0x4ull);
-                if (l1 != 0x4ull) {
-                    u64 nl0 = (u64)((u64)l0 + 0x4);
-                    u64 nl1 = t1;
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                } else {
+                u64 t1 = l1 - 4;
+                if (l1 == 4) {
                     break;
                 }
+                l0 = (u64)l0 + 0x4;
+                l1 = t1;
             }
         }
-        m10 = (u64)(u64)G_71013CE3C0;
+        m10 = (u64)kNoParam;
         goto tail1;
     }
     tail0:;
     {
-        u64 t2 = (u64)&((f32*)(v1))[v2];
+        u8* t2 = (u8*)((u64)&((f32*)(v1))[v2]);
         u64 m6;
-        if ((u8*)m3 == (u8*)t2) {
-            m6 = (u64)(u64)G_71013CE3C0;  // cold
+        if ((u8*)m3 == t2) {
+            m6 = (u64)kNoParam;  // cold
         } else {
-            u64 v4 = At<u64>((void*)v0, 0xB0);
-            u64 t3 = (u64)(m3 - v1);
-            u64 t4 = (u64)(v4 + t3);
-            m6 = t4;
+            m6 = At<u64>(v0, 0xB0) + (m3 - v1);
         }
         m10 = m6;
     }
     tail1:;
-    u32 v5 = At<u32>((void*)m10, 0x0);
+    u32 v5 = At<u32>(m10, 0);
     f32 m102;
     f32 m110;
     f32 m78;
@@ -88,7 +76,7 @@ Floats2f Get6DED8C(Obj6DED8C* self, u64 a1, u8* a2) {
     if (!ent0) {
         m78 = 0.0f;
         m86 = 0.0f;
-        m87 = (u64)(u64)self;
+        m87 = (u64)self;
     } else {
         f32 m54;
         f32 m62;
@@ -103,10 +91,8 @@ Floats2f Get6DED8C(Obj6DED8C* self, u64 a1, u8* a2) {
         f32 m20;
         u64 m21;
         u64 v6 = (u64)ent0;
-        u64 v13 = self->mUnk30;
-        f32 r2 = Fn_7100252810(v6, a1, (u8*)v13 + 0x118);
-        u64 v14 = self->mUnk30;
-        f32 r3 = Fn_7100252810(v6, a1, (u8*)v14 + 0x12C);
+        f32 r2 = StickAxisA(v6, a1, ((u8*)self->mUnk30) + 0x118);
+        f32 r3 = StickAxisA(v6, a1, ((u8*)self->mUnk30) + 0x12C);
         u64 xj3_0 = JUNK_X(0);
         m16 = r3;
         m20 = r2;
@@ -126,9 +112,6 @@ Floats2f Get6DED8C(Obj6DED8C* self, u64 a1, u8* a2) {
     }
     m102 = m78;
     m110 = m86;
-    u64 v15 = At<u64>(a2, 0x30);
-    f32 t9 = (m102 >= 0.0f) ? m102 : 0.0f;
-    u32 v16 = (u32)At<u8>((void*)v15, 0x1A);
-    f32 t10 = (v16 == 0x0u) ? t9 : m102;
-    return {m110, t10};
+    u8* v15 = At<u8*>(a2, 0x30);
+    return {m110, ((At<u8>(v15, 0x1A) == 0) ? ((m102 >= 0.0f) ? m102 : 0.0f) : m102)};
 }

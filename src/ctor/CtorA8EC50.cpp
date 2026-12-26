@@ -1,18 +1,15 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BF994[] __asm__("g_71013BF994");
+extern u8 Vtable_71013BF994[] __asm__("g_71013BF994");
 u64 Fn_710096CF20(u64) __asm__("Fn_710096CF20");
 u64 Fn_7100A8ED54(void*, void*, u64) __asm__("Fn_7100A8ED54");
-u64 Fn_Free(u64) __asm__("_Z4FreePv");
+u64 Free(u64) __asm__("_Z4FreePv");
 
 struct ObjA8EC50 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x8];
+    u64 mUnk08;  // 0x08
     u32 mUnk10;  // 0x10
     u32 mUnk14;  // 0x14
     u64 mUnk18;  // 0x18
@@ -26,45 +23,36 @@ u64 Fn_7100A8EC50(ObjA8EC50* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnk14;
     u64 m14;
     if (v0 >= (u64)a1) {
-        m14 = (u64)(u64)self;
+        m14 = (u64)self;
     } else {
         u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
-        u64 t1 = (u64)(t0 << 4);
-        u64 r0 = Fn_7100A8ED54(self, (loc8 + 0x0), t1);
+        u64 r0 = Fn_7100A8ED54(self, loc8, t0 << 4);
         u64 v1 = self->mUnk18;
         u64 v2 = (u64)(s32)self->mUnk10;
         u64 m11;
         u64 m9;
         if ((u32)v2 != 0) {
-            u64 t2 = (u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u);
-            u64 v3 = At<u64>(loc8, 0x0);
+            u8* t2 = (u8*)((u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u));
             u64 l0 = v1;
-            u64 l1 = v3;
+            u64 l1 = At<u64>(loc8, 0);
             for (;;) {
-                u64 v4 = At<u64>((void*)l0, 0x0);
-                At<u64>((void*)l1, 0x0) = v4;
-                u64 v5 = At<u64>((void*)l0, 0x8);
-                At<u64>((void*)l1, 0x8) = v5;
-                u64 v6 = At<u64>((void*)l0, 0x10);
-                At<u64>((void*)l1, 0x10) = v6;
-                At<void*>((void*)l0, 0x0) = G_71013BF994;
-                At<u64>((void*)l0, 0x8) = 0x0;
-                At<u64>((void*)l0, 0x10) = 0x0;
-                u64 v7 = At<u64>((void*)l0, 0x18);
-                u64 v8 = At<u64>((void*)l0, 0x20);
-                u64 v9 = At<u64>((void*)l0, 0x26);
-                At<u64>((void*)l1, 0x26) = v9;
-                At<u64>((void*)l1, 0x18) = v7;
-                At<u64>((void*)l1, 0x20) = v8;
-                if ((u8*)((u8*)l0 + 0x30) != (u8*)t2) {
-                    u64 nl0 = (u64)(u64)(u8*)l0 + 0x30;
-                    u64 nl1 = (u64)(u64)(u8*)l1 + 0x30;
-                    l0 = nl0;
-                    l1 = nl1;
+                At<u64>(l1, 0) = At<u64>(l0, 0);
+                At<u64>(l1, 0x8) = At<u64>(l0, 0x8);
+                At<u64>(l1, 0x10) = At<u64>(l0, 0x10);
+                At<void*>(l0, 0) = Vtable_71013BF994;
+                At<u64>(l0, 0x8) = 0;
+                At<u64>(l0, 0x10) = 0;
+                u64 v7 = At<u64>(l0, 0x18);
+                u64 v8 = At<u64>(l0, 0x20);
+                At<u64>(l1, 0x26) = At<u64>(l0, 0x26);
+                At<u64>(l1, 0x18) = v7;
+                At<u64>(l1, 0x20) = v8;
+                if ((u8*)((u8*)l0 + 0x30) != t2) {
+                    l0 = (u64)l0 + 0x30;
+                    l1 = (u64)l1 + 0x30;
                     continue;
-                } else {
-                    break;
                 }
+                break;
             }
             u64 v10 = self->mUnk18;
             u64 v11 = (u64)(s32)self->mUnk10;
@@ -74,27 +62,20 @@ u64 Fn_7100A8EC50(ObjA8EC50* self, u64 a1) {
                 m8 = v10;
                 m6 = r0;
             } else {
-                u64 t3 = (u64)(v11 + (v11 << 1));
-                u64 t4 = (u64)(t3 << 4);
                 u64 m3;
                 u64 l2 = v10;
-                u64 l3 = t4;
+                u64 l3 = (v11 + (v11 << 1)) << 4;
                 for (;;) {
                     u64 r1 = Fn_710096CF20(l2);
-                    u64 t5 = (u64)(l3 - 0x30ull);
-                    if (l3 != 0x30ull) {
-                        u64 nl2 = (u64)(u64)(u8*)l2 + 0x30;
-                        u64 nl3 = t5;
-                        l2 = nl2;
-                        l3 = nl3;
-                        continue;
-                    } else {
+                    u64 t5 = l3 - 0x30ull;
+                    if (l3 == 0x30ull) {
                         m3 = r1;
                         break;
                     }
+                    l2 = (u64)l2 + 0x30;
+                    l3 = t5;
                 }
-                u64 v12 = self->mUnk18;
-                m8 = v12;
+                m8 = self->mUnk18;
                 m6 = m3;
             }
             m11 = m8;
@@ -103,16 +84,16 @@ u64 Fn_7100A8EC50(ObjA8EC50* self, u64 a1) {
             m11 = v1;
             m9 = r0;
         }
-        u64 v13 = At<u64>(self, 0x8);
+        u8* v13 = (u8*)self->mUnk08;
         u64 m12;
-        if ((u8*)v13 != (u8*)m11) {
-            u64 r2 = Fn_Free(m11);
+        if (v13 != (u8*)m11) {
+            u64 r2 = Free(m11);
             m12 = r2;
         } else {
             At<void*>(self, 0x8) = self;
             m12 = m9;
         }
-        u64 v14 = At<u64>(loc8, 0x0);
+        u64 v14 = At<u64>(loc8, 0);
         self->mUnk14 = (u32)a1;
         self->mUnk18 = v14;
         m14 = m12;

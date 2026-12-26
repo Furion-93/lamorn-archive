@@ -1,11 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjADEAE8 {
     void* mUnk00;  // 0x00
@@ -72,9 +67,9 @@ void InitADEAE8(ObjADEAE8* self) {
     self->mUnk490 = (u8*)self + 0x4E0;
     self->mUnk4E0 = (u8*)self + 0x530;
     self->mUnk530 = (u8*)self + 0x580;
-    At<u64>(self, 0x14) = 0x0;
-    At<u64>(self, 0x1C) = 0x0;
-    At<u64>(self, 0x24) = 0x0;
-    self->mUnk2C = 0x0;
-    self->mUnk580 = 0x0;
+    At<u64>(self, 0x14) = 0;
+    At<u64>(self, 0x1C) = 0;
+    At<u64>(self, 0x24) = 0;
+    self->mUnk2C = 0;
+    self->mUnk580 = 0;
 }

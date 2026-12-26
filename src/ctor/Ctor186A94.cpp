@@ -1,14 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-extern u8 G_71017C8F50[] __asm__("g_71017C8F50");
+extern u8 kIdentity[] __asm__("g_71013C0168");
+extern u8 Vtable_71017C8F50[] __asm__("g_71017C8F50");
 void Fn_71002D702C(void*, u64) __asm__("Fn_71002D702C");
-u64 Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+u64 RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj186A94 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x8];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x8];
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
     u64 mUnk20;  // 0x20
@@ -32,23 +33,23 @@ u64 Fn_7100186A94(Obj186A94* self, u64 a1) __asm__("Fn_7100186A94");
 // 0x7100186A94
 u64 Fn_7100186A94(Obj186A94* self, u64 a1) {
     Fn_71002D702C(self, a1);
-    self->mUnk00 = G_71017C8F50;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x3F80000000000000;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
+    self->mVtable = Vtable_71017C8F50;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0;
+    self->mUnk28 = 0;
+    self->mUnk30 = FloatPair(0.0f, 1.0f);
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
     self->mUnk50 = 0x100000001;
-    self->mUnk58 = 0x1;
+    self->mUnk58 = 1;
     self->mUnk60 = 0x400000008;
-    self->mUnk68 = 0x40E0000000000000;
-    self->mUnk70 = 0x3F8000003F800000;
-    self->mUnk78 = 0x3F8000003F800000;
-    self->mUnk80 = 0x3F8000003F800000;
-    self->mUnk88 = 0x3F8000003F800000;
-    Fn_memcpy((u8*)self + 0x90, G_71013C0168, 0x30);
-    return Fn_memcpy((u8*)self + 0xC0, G_71013C0168, 0x30);
+    self->mUnk68 = FloatPair(0.0f, 7.0f);
+    self->mUnk70 = FloatPair(1.0f, 1.0f);
+    self->mUnk78 = FloatPair(1.0f, 1.0f);
+    self->mUnk80 = FloatPair(1.0f, 1.0f);
+    self->mUnk88 = FloatPair(1.0f, 1.0f);
+    RawMemcpy((u8*)self + 0x90, kIdentity, 0x30);
+    return RawMemcpy((u8*)self + 0xC0, kIdentity, 0x30);
 }

@@ -1,14 +1,14 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 kIdentity[] __asm__("g_71013C0168");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct ObjD4E0A4 {
     f32 mUnk00;  // 0x00
     f32 mUnk04;  // 0x04
     f32 mUnk08;  // 0x08
-    u8 mPadC[0x4];
+    u8 mPad0C[0x4];
     f32 mUnk10;  // 0x10
     f32 mUnk14;  // 0x14
     f32 mUnk18;  // 0x18
@@ -58,43 +58,42 @@ RetD4E0A4 Fn_7100D4E0A4(ObjD4E0A4* self) {
     f32 t8 = __builtin_elementwise_fma(v6, t7, t5);
     f32 t9 = __builtin_fabsf(t8);
     if (t9 <= 7.450580596923828e-09f) {
-        Fn_memcpy(&ret, G_71013C0168, 0x30);
-        return ret;
-    } else {
-        f32 t10 = -(v6 * v2);
-        ret.mUnk0C = 0x0;
-        f32 t11 = __builtin_elementwise_fma(v8, v3, t10);
-        f32 t12 = -(v6 * v4);
-        ret.mUnk1C = 0x0;
-        f32 t13 = -(v7 * v3);
-        f32 t14 = __builtin_elementwise_fma(v6, v5, t13);
-        ret.mUnk2C = 0x0;
-        f32 t15 = 1.0f / t8;
-        f32 t16 = -(v8 * v1);
-        [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(v6, v0, t16);
-        f32 t18 = __builtin_elementwise_fma(v7, v1, t12);
-        f32 t19 = -(v7 * v0);
-        f32 t20 = __builtin_elementwise_fma(v8, v4, t19);
-        f32 t21 = -(v8 * v5);
-        f32 t22 = __builtin_elementwise_fma(v7, v2, t21);
-        f32 t23 = t1 * t15;
-        f32 t24 = t3 * t15;
-        f32 t25 = t7 * t15;
-        f32 t26 = t17 * t15;
-        f32 t27 = t20 * t15;
-        f32 t28 = t22 * t15;
-        ret.mUnk00 = t23;
-        ret.mUnk04 = t24;
-        ret.mUnk08 = t25;
-        f32 t29 = t11 * t15;
-        f32 t30 = t18 * t15;
-        [[gnu::nodebug]] f32 t31 = t14 * t15;
-        ret.mUnk18 = t27;
-        ret.mUnk28 = t28;
-        ret.mUnk10 = t26;
-        ret.mUnk14 = t30;
-        ret.mUnk20 = t29;
-        ret.mUnk24 = t31;
+        RawMemcpy(&ret, kIdentity, 0x30);
         return ret;
     }
+    f32 t10 = -(v6 * v2);
+    ret.mUnk0C = 0;
+    f32 t11 = __builtin_elementwise_fma(v8, v3, t10);
+    f32 t12 = -(v6 * v4);
+    ret.mUnk1C = 0;
+    f32 t13 = -(v7 * v3);
+    f32 t14 = __builtin_elementwise_fma(v6, v5, t13);
+    ret.mUnk2C = 0;
+    f32 t15 = 1.0f / t8;
+    f32 t16 = -(v8 * v1);
+    [[gnu::nodebug]] f32 t17 = __builtin_elementwise_fma(v6, v0, t16);
+    f32 t18 = __builtin_elementwise_fma(v7, v1, t12);
+    f32 t19 = -(v7 * v0);
+    f32 t20 = __builtin_elementwise_fma(v8, v4, t19);
+    f32 t21 = -(v8 * v5);
+    f32 t22 = __builtin_elementwise_fma(v7, v2, t21);
+    f32 t23 = t1 * t15;
+    f32 t24 = t3 * t15;
+    f32 t25 = t7 * t15;
+    f32 t26 = t17 * t15;
+    f32 t27 = t20 * t15;
+    f32 t28 = t22 * t15;
+    ret.mUnk00 = t23;
+    ret.mUnk04 = t24;
+    ret.mUnk08 = t25;
+    f32 t29 = t11 * t15;
+    f32 t30 = t18 * t15;
+    [[gnu::nodebug]] f32 t31 = t14 * t15;
+    ret.mUnk18 = t27;
+    ret.mUnk28 = t28;
+    ret.mUnk10 = t26;
+    ret.mUnk14 = t30;
+    ret.mUnk20 = t29;
+    ret.mUnk24 = t31;
+    return ret;
 }

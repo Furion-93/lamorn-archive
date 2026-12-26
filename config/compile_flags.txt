@@ -10,6 +10,7 @@
 -O3
 -falign-loops=1         # the original never pads loops with nops
 -mno-implicit-float     # no SIMD/FP registers for merged integer stores (stp xzr, mov+stp like the original)
+-mllvm -aarch64-enable-copy-propagation=0   # -O3 runs machine-cp once more at the end: x19 -> x0, not in the original (docs/compiler.md)
 -std=gnu++20
 -fno-rtti
 -fno-exceptions

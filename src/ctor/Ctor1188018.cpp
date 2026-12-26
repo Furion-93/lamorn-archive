@@ -1,6 +1,8 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,18 +13,13 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern const f32 G_71013BEEAC __asm__("g_71013BEEAC");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-Floats4f Fn_QuatFromEuler(void*) __asm__("_Z13QuatFromEulerRK11EulerAngles");
-f32 Fn_atan2f(f32, f32) __asm__("atan2f");
+Floats4f QuatFromEuler(void*) __asm__("_Z13QuatFromEulerRK11EulerAngles");
+f32 atan2f(f32, f32) __asm__("atan2f");
 
 struct Obj1188018 {
-    u8 mPad0[0x28];
+    u8 mPad00[0x28];
     u64 mUnk28;  // 0x28
     u64 mUnk30;  // 0x30
 };
@@ -32,8 +29,8 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2);
 // 0x7101188018
 u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
     alignas(16) u8 frame[0x90];
-    u64 v0 = At<u64>(self, -0x10);
-    u32 v1 = (u32)At<u8>((void*)v0, 0x79);
+    u8* v0 = At<u8*>(self, -0x10);
+    u32 v1 = At<u8>(v0, 0x79);
     if (v1 != 0) {
         f32 v2 = At<f32>(a2, 0x58);
         f32 v3 = At<f32>(a2, 0x5C);
@@ -95,27 +92,27 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
         f32 t40 = (!(t34 < v9)) ? t9 : t11;
         f32 t41 = t18;
         if (!((!(t34 < v9))))
-            t41 = (f32)(-(t35));
+            t41 = (f32)(-t35);
         f32 t42 = (!(t34 < v9)) ? t17 : 0.0f;
         f32 t43 = (!(t34 < v9)) ? t19 : 1.0f;
-        f32 t44 = -(t39);
+        f32 t44 = -t39;
         f32 t45 = t15 + t40;
         f32 t46 = 1.0f - t45;
-        f32 r0 = Fn_atan2f(t41, t46);
-        f32 r1 = Fn_atan2f(t44, m2);
-        f32 r2 = Fn_atan2f(t42, t43);
+        f32 r0 = atan2f(t41, t46);
+        f32 r1 = atan2f(t44, m2);
+        f32 r2 = atan2f(t42, t43);
         u32 t47 = __builtin_bit_cast(u32, r0);
         u32 t48 = __builtin_bit_cast(u32, r2);
         u64 t49 = (u64)((u64)t47 | ((u64)t48 << 32));
         u32 t50 = __builtin_bit_cast(u32, r1);
         At<u64>(frame, 0x20) = t49;
         At<u64>(frame, 0x28) = (u64)t50;
-        u64 v10 = At<u64>(frame, 0x88);
-        f32 v11 = At<f32>((void*)v10, 0x30);
-        f32 v12 = At<f32>((void*)v10, 0x34);
+        u8* v10 = At<u8*>(frame, 0x88);
+        f32 v11 = At<f32>(v10, 0x30);
+        f32 v12 = At<f32>(v10, 0x34);
         f32 t51 = v11 * v11;
-        f32 v13 = At<f32>((void*)v10, 0x28);
-        f32 v14 = At<f32>((void*)v10, 0x2C);
+        f32 v13 = At<f32>(v10, 0x28);
+        f32 v14 = At<f32>(v10, 0x2C);
         f32 t52 = __builtin_elementwise_fma(v14, v14, t51);
         f32 t53 = __builtin_elementwise_fma(v12, v12, t52);
         f32 t54 = __builtin_elementwise_fma(v13, v13, t53);
@@ -167,23 +164,23 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
         f32 t92 = (!(t84 < v9)) ? t70 : 1.0f;
         f32 t93 = t69;
         if (!((!(t84 < v9))))
-            t93 = (f32)(-(t85));
+            t93 = (f32)(-t85);
         f32 t94 = t66 + t90;
-        f32 t95 = -(t89);
+        f32 t95 = -t89;
         f32 t96 = 1.0f - t94;
-        f32 r3 = Fn_atan2f(t93, t96);
-        f32 r4 = Fn_atan2f(t95, m5);
-        f32 r5 = Fn_atan2f(t91, t92);
+        f32 r3 = atan2f(t93, t96);
+        f32 r4 = atan2f(t95, m5);
+        f32 r5 = atan2f(t91, t92);
         u64 xj5_0 = JUNK_X(0);
-        u64 v18 = At<u64>(frame, 0x88);
-        u64 v19 = At<u64>((void*)v18, -0x10);
-        u32 v20 = (u32)(s8)At<u8>((void*)v19, 0x78);
+        u8* v18 = At<u8*>(frame, 0x88);
+        u8* v19 = At<u8*>(v18, -0x10);
+        u32 v20 = (u32)(s8)At<u8>(v19, 0x78);
         u64 m11;
-        if (v20 > 0x5u) {
+        if (v20 > 5) {
             m11 = xj5_0;
         } else {
-            u32 t97 = (u32)(0x1u << (v20 & 31));
-            if ((u32)(t97 & 0x9u) != 0) {
+            u32 t97 = 1 << (v20 & 31);
+            if ((u32)(t97 & 9) != 0) {
                 At<f32>(frame, 0x20) = r3;
             } else {
                 if ((u32)(t97 & 0x12u) == 0) {
@@ -192,14 +189,14 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
                     At<f32>(frame, 0x28) = r4;
                 }
             }
-            Floats4f r6 = Fn_QuatFromEuler((frame + 0x20));
+            Floats4f r6 = QuatFromEuler(frame + 0x20);
             u64 xj6_0 = JUNK_X(0);
-            u64 v21 = At<u64>(frame, 0x8);
-            At<f32>((void*)v21, 0x50) = r6.f0;
-            At<f32>((void*)v21, 0x54) = r6.f1;
-            At<f32>((void*)v21, 0x58) = r6.f2;
-            At<f32>((void*)v21, 0x5C) = r6.f3;
-            At<u8>((void*)v21, 0x88) = 0x1;
+            u8* v21 = At<u8*>(frame, 0x8);
+            At<f32>(v21, 0x50) = r6.f0;
+            At<f32>(v21, 0x54) = r6.f1;
+            At<f32>(v21, 0x58) = r6.f2;
+            At<f32>(v21, 0x5C) = r6.f3;
+            At<u8>(v21, 0x88) = 1;
             m11 = xj6_0;
         }
         return m11;
@@ -208,7 +205,7 @@ u64 Init1188018(Obj1188018* self, u64 a1, u8* a2) {
         u64 v23 = self->mUnk30;
         At<u64>(a2, 0x50) = v22;
         At<u64>(a2, 0x58) = v23;
-        At<u8>(a2, 0x88) = 0x1;
-        return (u64)(u64)self;
+        At<u8>(a2, 0x88) = 1;
+        return (u64)self;
     }
 }

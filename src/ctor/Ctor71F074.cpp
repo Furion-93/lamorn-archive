@@ -1,24 +1,20 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
+extern u8 kIdentity[] __asm__("g_71013C0168");
 void Fn_710071F1BC(void*) __asm__("Fn_710071F1BC");
 void Fn_710071F1F0(void*) __asm__("Fn_710071F1F0");
 void Fn_710071F22C(void*) __asm__("Fn_710071F22C");
-void Fn_710071F474(void*) __asm__("Fn_710071F474");
-void Fn_Record5F88A0_C1Ev(void*) __asm__("_ZN12Record5F88A0C1Ev");
-void Fn_RecordByteArrays4619F8_Reserve(void*, u64) __asm__("_ZN22RecordByteArrays4619F87ReserveEm");
-void Fn_RecordIndexArrays_Reserve(void*, u64) __asm__("_ZN17RecordIndexArrays7ReserveEm");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
-void Fn_memset(void*, int, u64) __asm__("memset");
+void ResetLists(void*) __asm__("Fn_710071F474");
+void ConstructRecord5F88A0(void*) __asm__("_ZN12Record5F88A0C1Ev");
+void RecordByteArrays4619F8_Reserve(void*, u64) __asm__("_ZN22RecordByteArrays4619F87ReserveEm");
+void RecordIndexArrays_Reserve(void*, u64) __asm__("_ZN17RecordIndexArrays7ReserveEm");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj71F074 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
     u32 mUnk38;  // 0x38
     u8 mPad3C[0x124];
@@ -70,61 +66,69 @@ struct Obj71F074 {
     u8 mUnk4FC;  // 0x4FC
 };
 
-void Fn_710071F074(Obj71F074* self, u8* a1, u8* a2) __asm__("Fn_710071F074");
+struct Arg1_71F074 {
+    u8 mUnk00;  // 0x00
+    u8 mPad01[0x7];
+    u64 mUnk08;  // 0x08
+};
+
+struct Arg2_71F074 {
+    u8 mUnk00;  // 0x00
+    u8 mPad01[0x7];
+    u64 mUnk08;  // 0x08
+};
+
+void Fn_710071F074(Obj71F074* self, Arg1_71F074* a1, Arg2_71F074* a2) __asm__("Fn_710071F074");
 
 // 0x710071F074
-void Fn_710071F074(Obj71F074* self, u8* a1, u8* a2) {
-    self->mUnk30 = 0x0;
-    Fn_memcpy(self, G_71013C0168, 0x30);
+void Fn_710071F074(Obj71F074* self, Arg1_71F074* a1, Arg2_71F074* a2) {
+    self->mUnk30 = 0;
+    RawMemcpy(self, kIdentity, 0x30);
     self->mUnk38 = 0xFFFFFFFF;
     Fn_710071F22C((u8*)self + 0x40);
-    self->mUnk168 = 0x0;
-    self->mUnk160 = 0x0;
-    self->mUnk190 = 0x0;
-    self->mUnk170 = 0x0;
-    self->mUnk178 = 0x0;
-    self->mUnk180 = 0x0;
-    self->mUnk188 = 0x0;
-    u32 v0 = (u32)At<u8>(a1, 0x0);
-    self->mUnk198 = (u8)v0;
-    u64 v1 = At<u64>(a1, 0x8);
-    self->mUnk1A0 = v1;
-    At<u8>(a1, 0x0) = 0x0;
-    u32 v2 = (u32)At<u8>(a2, 0x0);
-    self->mUnk1A8 = (u8)v2;
-    u64 v3 = At<u64>(a2, 0x8);
-    self->mUnk1B0 = v3;
-    At<u8>(a2, 0x0) = 0x0;
-    self->mUnk1D0 = 0x0;
-    self->mUnk1D8 = 0x0;
-    self->mUnk1B8 = 0x0;
-    self->mUnk1C0 = 0x0;
-    self->mUnk1C8 = 0x0;
-    Fn_Record5F88A0_C1Ev((u8*)self + 0x1E0);
-    self->mUnk1F4 = 0x0;
-    self->mUnk1F8 = 0x0;
-    self->mUnk200 = 0x0;
-    self->mUnk274 = 0x0;
-    self->mUnk278 = 0x0;
-    self->mUnk280 = 0x3F80000000000000;
-    self->mUnk288 = 0x0;
-    Fn_memset((u8*)self + 0x290, 0x0, 0x44);
-    Fn_memset((u8*)self + 0x2D8, 0x0, 0x60);
-    Fn_710071F474((u8*)self + 0x338);
-    self->mUnk478 = 0x0;
-    self->mUnk470 = 0x0;
-    self->mUnk468 = 0x0;
-    self->mUnk460 = 0x0;
-    self->mUnk458 = 0x0;
-    Fn_RecordByteArrays4619F8_Reserve((u8*)self + 0x458, 0x5);
+    self->mUnk168 = 0;
+    self->mUnk160 = 0;
+    self->mUnk190 = 0;
+    self->mUnk170 = 0;
+    self->mUnk178 = 0;
+    self->mUnk180 = 0;
+    self->mUnk188 = 0;
+    self->mUnk198 = (u8)((u32)a1->mUnk00);
+    self->mUnk1A0 = a1->mUnk08;
+    a1->mUnk00 = 0;
+    self->mUnk1A8 = (u8)((u32)a2->mUnk00);
+    self->mUnk1B0 = a2->mUnk08;
+    a2->mUnk00 = 0;
+    self->mUnk1D0 = 0;
+    self->mUnk1D8 = 0;
+    self->mUnk1B8 = 0;
+    self->mUnk1C0 = 0;
+    self->mUnk1C8 = 0;
+    ConstructRecord5F88A0((u8*)self + 0x1E0);
+    self->mUnk1F4 = 0;
+    self->mUnk1F8 = 0;
+    self->mUnk200 = 0;
+    self->mUnk274 = 0;
+    self->mUnk278 = 0;
+    self->mUnk280 = FloatPair(0.0f, 1.0f);
+    self->mUnk288 = 0;
+    RawMemset((u8*)self + 0x290, 0, 0x44);
+    RawMemset((u8*)self + 0x2D8, 0, 0x60);
+    ResetLists((u8*)self + 0x338);
+    self->mUnk478 = 0;
+    self->mUnk470 = 0;
+    self->mUnk468 = 0;
+    self->mUnk460 = 0;
+    self->mUnk458 = 0;
+    RecordByteArrays4619F8_Reserve((u8*)self + 0x458, 5);
     Fn_710071F1BC((u8*)self + 0x480);
-    self->mUnk4C8 = 0x0;
-    self->mUnk4C0 = 0x0;
-    self->mUnk4B8 = 0x0;
-    self->mUnk4B0 = 0x0;
-    self->mUnk4A8 = 0x0;
-    Fn_RecordIndexArrays_Reserve((u8*)self + 0x4A8, 0x5);
+    self->mUnk4C8 = 0;
+    self->mUnk4C0 = 0;
+    self->mUnk4B8 = 0;
+    self->mUnk4B0 = 0;
+    self->mUnk4A8 = 0;
+    RecordIndexArrays_Reserve((u8*)self + 0x4A8, 5);
     Fn_710071F1F0((u8*)self + 0x4D0);
     self->mUnk4F8 = 0xFFFFFFFF;
-    self->mUnk4FC = 0x1;
+    self->mUnk4FC = 1;
 }

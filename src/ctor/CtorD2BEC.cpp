@@ -1,14 +1,9 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f32 G_71013BE478 __asm__("g_71013BE478");
 extern const f32 G_71013BE65C __asm__("g_71013BE65C");
@@ -30,10 +25,16 @@ struct ObjD2BEC {
     f32 mUnk14;  // 0x14
 };
 
-Floats4f Fn_71000D2BEC(ObjD2BEC* self, u8* a1, f32 f0, f32 f1) __asm__("Fn_71000D2BEC");
+struct Arg1_D2BEC {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+Floats4f Fn_71000D2BEC(ObjD2BEC* self, Arg1_D2BEC* a1, f32 f0, f32 f1) __asm__("Fn_71000D2BEC");
 
 // 0x71000D2BEC
-Floats4f Fn_71000D2BEC(ObjD2BEC* self, u8* a1, f32 f0, f32 f1) {
+Floats4f Fn_71000D2BEC(ObjD2BEC* self, Arg1_D2BEC* a1, f32 f0, f32 f1) {
     f32 v0 = G_71013BEF24;
     f32 v1 = G_71013BED30;
     f32 t0 = f1 * v0;
@@ -94,7 +95,7 @@ Floats4f Fn_71000D2BEC(ObjD2BEC* self, u8* a1, f32 f0, f32 f1) {
     f32 v13 = G_71013BE65C;
     f32 t29 = __builtin_elementwise_fma(m0, v12, t28);
     f32 t30 = __builtin_fabsf(t29);
-    f32 t31 = __builtin_elementwise_fma(t29, t30, -(t29));
+    f32 t31 = __builtin_elementwise_fma(t29, t30, -t29);
     f32 t32 = __builtin_elementwise_fma(t31, v13, t29);
     f32 t33 = m7 * t27;
     f32 t34 = __builtin_elementwise_fma(m5, v12, t33);
@@ -102,7 +103,7 @@ Floats4f Fn_71000D2BEC(ObjD2BEC* self, u8* a1, f32 f0, f32 f1) {
     f32 v15 = self->mUnk0C;
     f32 t35 = v14 * f0;
     f32 t36 = __builtin_fabsf(t34);
-    f32 t37 = __builtin_elementwise_fma(t34, t36, -(t34));
+    f32 t37 = __builtin_elementwise_fma(t34, t36, -t34);
     f32 t38 = __builtin_elementwise_fma(t37, v13, t34);
     f32 v16 = self->mUnk00;
     f32 v17 = self->mUnk04;
@@ -111,11 +112,11 @@ Floats4f Fn_71000D2BEC(ObjD2BEC* self, u8* a1, f32 f0, f32 f1) {
     f32 t41 = t39 * t38;
     f32 t42 = t40 * t38;
     f32 t43 = t35 * t38;
-    f32 v18 = At<f32>(a1, 0x0);
-    f32 v19 = At<f32>(a1, 0x4);
+    f32 v18 = a1->mUnk00;
+    f32 v19 = a1->mUnk04;
     f32 t44 = v19 + t41;
     f32 t45 = v18 + t42;
-    f32 v20 = At<f32>(a1, 0x8);
+    f32 v20 = a1->mUnk08;
     f32 t46 = v20 + t43;
     f32 t47 = v15 * f0;
     f32 v21 = self->mUnk10;

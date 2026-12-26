@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
-extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
+extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
 extern u8 G_7101825340[] __asm__("g_7101825340") __attribute__((aligned(8)));
-void Fn_7100065950(void*, void*, u64, void*) __asm__("Fn_7100065950") NOCAPTURE;
+void Advance(void*, void*, u64, void*) __asm__("Fn_7100065950") NOCAPTURE;
 u64 Fn_memcpy(void*, void*, u64) __asm__("memcpy") NOCAPTURE;
 
 struct Obj3DD130 {
@@ -51,47 +47,47 @@ Ret3DD130 Fn_71003DD130(Obj3DD130* self) __asm__("Fn_71003DD130");
 Ret3DD130 Fn_71003DD130(Obj3DD130* self) {
     alignas(4) u8 locC[0xA4];
     Ret3DD130 ret;
-    u64 v0 = self->mUnk00;
-    At<u8>(locC, 0x54) = 0x0;
+    u8* v0 = (u8*)self->mUnk00;
+    At<u8>(locC, 0x54) = 0;
     At<u32>(locC, 0x5C) = 0xFFFFFFFF;
-    At<u64>(locC, 0x64) = 0x0;
-    At<u64>(locC, 0x6C) = 0x0;
-    u64 v1 = At<u64>((void*)v0, 0x18);
-    u64 v2 = (u64)(s32)At<u32>((void*)v0, 0x10);
+    At<u64>(locC, 0x64) = 0;
+    At<u64>(locC, 0x6C) = 0;
+    u64 v1 = At<u64>(v0, 0x18);
+    u64 v2 = (u64)(s32)At<u32>(v0, 0x10);
     At<u32>(locC, 0x84) = 0xFFFFFFFF;
-    u64 t0 = (u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u);
+    u64 t0 = v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u;
     At<u64>(locC, 0x24) = v1;
-    At<u64>(locC, 0x74) = 0x0;
-    At<u64>(locC, 0x7C) = 0x0;
+    At<u64>(locC, 0x74) = 0;
+    At<u64>(locC, 0x7C) = 0;
     At<u64>(locC, 0x2C) = t0;
     At<void*>(locC, 0x34) = self;
     u64 m6;
     u64 m7;
     u32 m8;
     if ((u32)v2 == 0) {
-        m6 = 0x0;
+        m6 = 0;
         m7 = v1;
-        m8 = 0x0;
+        m8 = 0;
     } else {
-        Fn_7100065950(self, (locC + 0x24), t0, (locC + 0x3C));
-        u64 v3 = self->mUnk00;
-        u64 v4 = At<u64>((void*)v3, 0x18);
-        u64 v5 = (u64)(s32)At<u32>((void*)v3, 0x10);
-        u32 v6 = (u32)At<u8>(locC, 0x54);
+        Advance(self, locC + 0x24, t0, locC + 0x3C);
+        u8* v3 = (u8*)self->mUnk00;
+        u64 v4 = At<u64>(v3, 0x18);
+        u64 v5 = (u64)(s32)At<u32>(v3, 0x10);
+        u32 v6 = At<u8>(locC, 0x54);
         m6 = v5;
         m7 = v4;
         m8 = v6;
     }
     u64 v7 = At<u64>(locC, 0x24);
     u64 v8 = At<u64>(locC, 0x2C);
-    u64 t1 = (u64)(m7 + (u64)(s64)(s32)(u32)m6 * (u64)(s64)(s32)0x30u);
+    u64 t1 = m7 + (u64)(s64)(s32)(u32)m6 * (u64)(s64)(s32)0x30u;
     u64 v9 = At<u64>(locC, 0x34);
     ret.mUnk30 = (u8)m8;
-    At<u64>(locC, 0x14) = 0x0;
-    At<u64>(locC, 0x1C) = 0x0;
+    At<u64>(locC, 0x14) = 0;
+    At<u64>(locC, 0x1C) = 0;
     ret.mUnk10 = v9;
-    At<u64>(locC, 0x4) = 0x0;
-    At<u64>(locC, 0xC) = 0x0;
+    At<u64>(locC, 0x4) = 0;
+    At<u64>(locC, 0xC) = 0;
     ret.mUnk00 = v7;
     ret.mUnk08 = v8;
     if (m8 != 0) {
@@ -99,39 +95,37 @@ Ret3DD130 Fn_71003DD130(Obj3DD130* self) {
         u64 v11 = At<u64>(locC, 0x44);
         ret.mUnk18 = v10;
         ret.mUnk20 = v11;
-        u64 v12 = At<u64>(locC, 0x4C);
-        ret.mUnk28 = v12;
+        ret.mUnk28 = At<u64>(locC, 0x4C);
     }
-    Fn_memcpy((u8*)&ret + 0x38, (locC + 0x5C), 0x2C);
+    Fn_memcpy((u8*)&ret + 0x38, locC + 0x5C, 0x2C);
     ret.mUnk78 = self;
     ret.mUnk68 = t1;
     ret.mUnk70 = t1;
-    ret.mUnk98 = 0x0;
+    ret.mUnk98 = 0;
     ret.mUnkA0 = 0xFFFFFFFF;
-    u64 r2 = Fn_memcpy((u8*)&ret + 0xA4, (locC + 0x0), 0x24);
+    u64 r2 = Fn_memcpy((u8*)&ret + 0xA4, locC, 0x24);
     u64 v13 = ret.mUnk00;
     u64 v14 = ret.mUnk08;
-    ret.mUnkD0 = 0x0;
+    ret.mUnkD0 = 0;
     ret.mUnkC8 = 0xFFFFFFFF;
-    ret.mUnkD8 = 0x0;
-    ret.mUnkE0 = 0x0;
-    ret.mUnkE8 = 0x0;
-    ret.mUnkF0 = 0x0;
-    At<u64>(&ret, 0x108) = 0x0;
-    At<u64>(&ret, 0xF8) = 0x0;
-    At<u64>(&ret, 0x100) = 0x0;
-    u64 m58;
+    ret.mUnkD8 = 0;
+    ret.mUnkE0 = 0;
+    ret.mUnkE8 = 0;
+    ret.mUnkF0 = 0;
+    At<u64>(&ret, 0x108) = 0;
+    At<u64>(&ret, 0xF8) = 0;
+    At<u64>(&ret, 0x100) = 0;
     if (v13 != v14) {
-        u64 v15 = At<u64>((void*)v13, 0x0);
-        u64 v16 = At<u64>((void*)v13, 0x8);
-        u64 v17 = At<u64>((void*)v13, 0x20);
+        u64 v15 = At<u64>(v13, 0);
+        u64 v16 = At<u64>(v13, 0x8);
+        u64 v17 = At<u64>(v13, 0x20);
         At<u64>(locC, 0x8C) = v15;
         At<u64>(locC, 0x94) = v16;
-        u64 v18 = At<u64>((void*)v13, 0x10);
-        u64 v19 = At<u64>((void*)v13, 0x18);
+        u64 v18 = At<u64>(v13, 0x10);
+        u64 v19 = At<u64>(v13, 0x18);
         At<u64>(locC, 0x9C) = v18;
-        __atomic_add_fetch((u32*)((u8*)v17 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-        u32 v20 = (u32)At<u8>((void*)v13, 0x28);
+        ADD_REF_COUNT(v17);
+        u32 v20 = At<u8>(v13, 0x28);
         u64 v21 = At<u64>(locC, 0x8C);
         u64 v22 = At<u64>(locC, 0x94);
         ret.mUnkD0 = v21;
@@ -139,60 +133,40 @@ Ret3DD130 Fn_71003DD130(Obj3DD130* self) {
         u64 v23 = At<u64>(locC, 0x9C);
         u32 v24 = ret.mUnk60;
         ret.mUnkE0 = v23;
-        u32 v25 = (u32)At<u8>(&ret, 0x100);
+        u32 v25 = At<u8>(&ret, 0x100);
         u64 m39;
         if (v25 != 0) {
-            u64 v26 = ret.mUnkE8;
             u64 m27;
-            if (v26 == v19) {
+            if (ret.mUnkE8 == v19) {
                 m27 = v17;
             } else {
-                u64 v27 = ret.mUnkF0;
-                u32 m14;
-                u32 t7 = __atomic_sub_fetch((u32*)((u8*)v27 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-                m14 = t7;
-                if ((s32)m14 <= (s32)0x0u) {
+                if ((s32)DROP_REF_COUNT(ret.mUnkF0) <= 0) {
                     u64 v28 = ret.mUnkF0;
-                    u64 v29 = At<u64>((void*)v28, 0x0);
-                    u64 v30 = At<u64>((void*)v29, 0x8);
-                    ((void (*)(u64))v30)(v28);
+                    ((void (*)(u64))VtableEntry(v28, 0x8))(v28);
                 }
                 ret.mUnkE8 = v19;
                 ret.mUnkF0 = v17;
-                __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
-                m27 = (u64)(u64)G_7101825338;
+                __atomic_add_fetch((u32*)(G_7101825340), 1, __ATOMIC_ACQ_REL);
+                m27 = (u64)kEmptyOwner;
             }
             At<u8>(&ret, 0xF8) = (u8)v20;
             m39 = m27;
         } else {
             ret.mUnkE8 = v19;
             ret.mUnkF0 = v17;
-            __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
+            __atomic_add_fetch((u32*)(G_7101825340), 1, __ATOMIC_ACQ_REL);
             At<u8>(&ret, 0xF8) = (u8)v20;
-            At<u8>(&ret, 0x100) = 0x1;
-            u64 v31 = (u64)Got_7101822E08;
-            m39 = v31;
+            At<u8>(&ret, 0x100) = 1;
+            m39 = (u64)Got_7101822E08;
         }
-        u32 v32 = (u32)At<u8>(&ret, 0x10C);
-        if (!(v32 != 0)) {
-            At<u8>(&ret, 0x10C) = 0x1;
+        if (At<u8>(&ret, 0x10C) == 0) {
+            At<u8>(&ret, 0x10C) = 1;
         }
         At<u32>(&ret, 0x108) = v24;
-        u32 m47;
-        u32 t19 = __atomic_sub_fetch((u32*)((u8*)m39 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-        m47 = t19;
-        u64 m52;
-        if ((s32)m47 > (s32)0x0u) {
-            m52 = m39;
+        if ((s32)DROP_REF_COUNT(m39) > 0) {
         } else {
-            u64 v33 = At<u64>((void*)m39, 0x0);
-            u64 v34 = At<u64>((void*)v33, 0x8);
-            u64 r4 = ((u64 (*)(u64))v34)(m39);
-            m52 = r4;
+            u64 r4 = ((u64 (*)(u64))VtableEntry(m39, 0x8))(m39);
         }
-        m58 = m52;
-    } else {
-        m58 = r2;
     }
     return ret;
 }

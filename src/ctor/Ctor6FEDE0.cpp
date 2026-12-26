@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEC88[] __asm__("g_71013BEC88") __attribute__((aligned(8)));
-extern u8 G_71013BFD50[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
-void Fn_Filter6FEEC4_C2Eiiif(void*, s32, s32, s32, f32) __asm__("_ZN12Filter6FEEC4C2Eiiif");
+extern u8 kBudget[] __asm__("g_71013BEC88") __attribute__((aligned(8)));
+extern u8 kSegmentBase[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
+void ConstructFilter6FEEC4(void*, s32, s32, s32, f32) __asm__("_ZN12Filter6FEEC4C2Eiiif");
 
 struct Obj6FEDE0 {
     u32 mUnk00;  // 0x00
-    u8 mPad4[0x10];
+    u8 mPad04[0x10];
     u32 mUnk14;  // 0x14
     u8 mPad18[0xC0];
     u32 mUnkD8;  // 0xD8
@@ -30,7 +26,9 @@ struct Obj6FEDE0 {
     u32 mUnk1EC;  // 0x1EC
     u64 mUnk1F0;  // 0x1F0
     u32 mUnk1F8;  // 0x1F8
-    u8 mPad1FC[0x30];
+    u8 mPad1FC[0x20];
+    u32 mUnk21C;  // 0x21C
+    u8 mPad220[0xC];
     u32 mUnk22C;  // 0x22C
 };
 
@@ -40,34 +38,34 @@ void Init6FEDE0(Obj6FEDE0* self, u64 a1);
 void Init6FEDE0(Obj6FEDE0* self, u64 a1) {
     self->mUnk14 = 0x3D567750;
     self->mUnk00 = (u32)a1;
-    f32 v0 = At<f32>(G_71013BEC88, 0);
-    At<u64>(self, 0x4) = 0x0;
-    At<u64>(self, 0xC) = 0x0;
-    Fn_Filter6FEEC4_C2Eiiif((u8*)self + 0x18, 0x0, 0x4, 0x0, v0);
-    self->mUnkD8 = 0x0;
-    Fn_Filter6FEEC4_C2Eiiif((u8*)self + 0xE0, 0x0, 0x4, 0x0, v0);
-    self->mUnk1C0 = 0x0;
-    At<u64>(self, 0x1C4) = 0x0;
-    At<u64>(self, 0x1CC) = 0x0;
-    u64 v1 = At<u64>(G_71013BFD50, 0);
-    u32 v2 = At<u32>(G_71013BFD50, 0x8);
-    self->mUnk1B0 = 0x0;
-    self->mUnk1B8 = 0x0;
-    self->mUnk1D4 = 0x0;
-    self->mUnk22C = 0x0;
+    f32 v0 = At<f32>(kBudget, 0);
+    At<u64>(self, 0x4) = 0;
+    At<u64>(self, 0xC) = 0;
+    ConstructFilter6FEEC4((u8*)self + 0x18, 0, 4, 0, v0);
+    self->mUnkD8 = 0;
+    ConstructFilter6FEEC4((u8*)self + 0xE0, 0, 4, 0, v0);
+    self->mUnk1C0 = 0;
+    At<u64>(self, 0x1C4) = 0;
+    At<u64>(self, 0x1CC) = 0;
+    u64 v1 = At<u64>(kSegmentBase, 0);
+    u32 v2 = At<u32>(kSegmentBase, 0x8);
+    self->mUnk1B0 = 0;
+    self->mUnk1B8 = 0;
+    self->mUnk1D4 = 0;
+    self->mUnk22C = 0;
     self->mUnk1E0 = v2;
     self->mUnk1EC = v2;
     self->mUnk1F8 = v2;
     self->mUnk1D8 = v1;
     At<u64>(self, 0x1E4) = v1;
     self->mUnk1F0 = v1;
-    At<u64>(self, 0x202) = 0x0;
-    At<u64>(self, 0x1FC) = 0x0;
-    self->mUnk1A0 = 0x0;
-    self->mUnk1A8 = 0x0;
-    At<u64>(self, 0x21C) = 0x0;
-    At<u64>(self, 0x224) = 0x0;
-    At<u32>(self, 0x21C) = 0x3E860A92;
-    At<u64>(self, 0x20C) = 0x0;
-    At<u64>(self, 0x214) = 0x0;
+    At<u64>(self, 0x202) = 0;
+    At<u64>(self, 0x1FC) = 0;
+    self->mUnk1A0 = 0;
+    self->mUnk1A8 = 0;
+    At<u64>(self, 0x21C) = 0;
+    At<u64>(self, 0x224) = 0;
+    self->mUnk21C = 0x3E860A92;
+    At<u64>(self, 0x20C) = 0;
+    At<u64>(self, 0x214) = 0;
 }

@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_7100D20794[] __asm__("g_7100D20794");
-extern u8 G_710181F328[] __asm__("g_710181F328");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_710181F328[] __asm__("g_710181F328");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct ObjB2DF64 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x28];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x28];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x8];
     u64 mUnk40;  // 0x40
@@ -42,27 +38,26 @@ void Fn_7100B2DF64(ObjB2DF64* self, u64 a1) __asm__("Fn_7100B2DF64");
 
 // 0x7100B2DF64
 void Fn_7100B2DF64(ObjB2DF64* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk80 = 0x0;
-    self->mUnk00 = G_710181F328;
+    ComponentBaseCtor(self, a1);
+    self->mUnk80 = 0;
+    self->mVtable = Vtable_710181F328;
     self->mUnk70 = G_7100D20794;
-    self->mUnk78 = 0x0;
+    self->mUnk78 = 0;
     self->mUnkB0 = (u8*)self + 0x90;
-    __asm__ volatile("" ::: "memory");
-    self->mUnk84 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnkB8 = 0x0;
+    KEEP_STORE_ORDER();
+    self->mUnk84 = 0;
+    self->mUnk88 = 0;
+    self->mUnkB8 = 0;
     self->mUnk140 = (u8*)self + 0xBC;
     self->mUnk148 = (u8*)self + 0xBC;
     u64 v0 = self->mUnk30;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnkA0 = 0x0;
-    self->mUnkA8 = 0x0;
-    f32 v1 = At<f32>((void*)v0, 0x4C);
-    self->mUnk150 = v1;
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0;
+    self->mUnk150 = At<f32>(v0, 0x4C);
 }

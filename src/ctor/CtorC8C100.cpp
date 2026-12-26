@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 G_71017FC578[] __asm__("g_71017FC578");
-extern u8 G_71017FC5F0[] __asm__("g_71017FC5F0");
-extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
-u64 Fn__ZnamPKcPv(u64, void*, u64) __asm__("_ZnamPKcPv");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 Vtable_71017FC5F0[] __asm__("g_71017FC5F0");
+extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
+u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjC8C100 {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -34,30 +30,25 @@ RetC8C100 InitC8C100(ObjC8C100* self) {
     u64 m7;
     void* m6;
     u64 m8;
-    if ((u64)(u64)self == 0) {
-        u64 r0 = Fn__ZnamPKcPv(0x70, G_71013B3A56, 0x0);  // cold
+    if ((u64)self == 0) {
+        u64 r0 = AllocArrayTagged(0x70, kAllocTag, 0);  // cold
         m7 = r0;  // cold
         m6 = self;  // cold
-        m8 = 0x0;  // cold
+        m8 = 0;  // cold
     } else {
         u64 v0 = self->mUnk10;
         u64 v1 = self->mUnk18;
-        u64 t0 = (u64)(v0 - v1);
         u64 m2;
         u64 m3;
-        if (t0 < 0x70ull) {
-            u64 r1 = Fn__ZnamPKcPv(0x70, G_71013B3A56, 0x0);  // cold
+        if ((v0 - v1) < 0x70ull) {
+            u64 r1 = AllocArrayTagged(0x70, kAllocTag, 0);  // cold
             m2 = r1;  // cold
-            m3 = 0x0;  // cold
+            m3 = 0;  // cold
         } else {
             u64 v2 = self->mUnk08;
-            u64 t1 = (u64)(v2 + v1);
-            u64 t2 = (u64)(t1 + 0x7ull);
-            u64 t3 = (u64)(v1 - t1);
-            u64 t4 = (u64)(t2 & 0xFFFFFFFFFFFFFFF8ull);
-            u64 t5 = (u64)(t4 + t3);
-            u64 t6 = (u64)(t5 + 0x70ull);
-            self->mUnk18 = t6;
+            u64 t1 = v2 + v1;
+            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
+            self->mUnk18 = (t4 + (v1 - t1)) + 0x70ull;
             m2 = t4;
             m3 = t4;
         }
@@ -65,24 +56,19 @@ RetC8C100 InitC8C100(ObjC8C100* self) {
         m6 = self;
         m8 = m3;
     }
-    At<u32>((void*)m7, 0x8) = 0x1;
-    At<void*>((void*)m7, 0x0) = G_71017FC5F0;
-    At<void*>((void*)m7, 0x10) = m6;
-    At<u64>((void*)m7, 0x18) = m8;
-    At<void*>((void*)m7, 0x20) = G_71017FC578;
-    Fn_memset((u8*)m7 + 0x28, 0x0, 0x43);
+    At<u32>(m7, 0x8) = 1;
+    At<void*>(m7, 0) = Vtable_71017FC5F0;
+    At<void*>(m7, 0x10) = m6;
+    At<u64>(m7, 0x18) = m8;
+    At<void*>(m7, 0x20) = G_71017FC578;
+    RawMemset((u8*)m7 + 0x28, 0, 0x43);
     ret.mUnk00 = (u8*)m7 + 0x20;
     ret.mUnk08 = m7;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u32 m12;
-    u32 t12 = __atomic_sub_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m12 = t12;
-    if ((s32)m12 <= (s32)0x0u) {
-        u64 v3 = At<u64>(G_7101825338, 0);  // cold
-        u64 v4 = At<u64>((void*)v3, 0x8);  // cold
-        ((void (*)(void*, u64))v4)(G_7101825338, v4);  // cold
+    ADD_REF_COUNT(kEmptyOwner);
+    if ((s32)DROP_REF_COUNT(kEmptyOwner) <= 0) {
+        u64 v4 = At<u64>(At<u64>(kEmptyOwner, 0), 0x8);  // cold
+        ((void (*)(void*, u64))v4)(kEmptyOwner, v4);  // cold
         return ret;  // cold
-    } else {
-        return ret;
     }
+    return ret;
 }

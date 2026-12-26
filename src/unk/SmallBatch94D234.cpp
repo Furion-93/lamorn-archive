@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // Small accessors and helpers found together in the next.py list. Names are guesses.
+#include "util/Opaque.h"
 #include "util/DefaultId20.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
@@ -32,11 +33,11 @@ extern const s32 kLevelTable015BD0[17] __asm__("g_71013C2A88");
 
 s32 LevelOf015BD0(s32 v);  // 0x7100015BD0
 
-// m: the original indexes the table with sxtw
 // 0x7100015BD0: table entry for -1..15, 3 otherwise
 s32 LevelOf015BD0(s32 v) {
-    if ((u32)(v + 1) <= 16)
-        return kLevelTable015BD0[v + 1];
+    s32 i = v + 1;
+    if ((u32)i <= 16)
+        return kLevelTable015BD0[Opaque(i)];  // sxtw: clang must not see that i is positive here
     return 3;
 }
 

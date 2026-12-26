@@ -1,5 +1,6 @@
 // Writes a float into the value slot (low 11 bits of the entry's +4 word) of a table entry chosen by
 // a 16-bit index (-1: none). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 struct SlotEntry7A6A78 {
@@ -19,7 +20,6 @@ struct SlotValues7A6A78 {
 
 void SetSlotFloat7A6A78(SlotValues7A6A78* s, const s16* index, f32 value);  // 0x71007A6A78
 
-// m: the values pointer gets another register
 // 0x71007A6A78
 void SetSlotFloat7A6A78(SlotValues7A6A78* s, const s16* index, f32 value) {
     SlotTable7A6A78* table = s->mTable;
@@ -28,7 +28,8 @@ void SetSlotFloat7A6A78(SlotValues7A6A78* s, const s16* index, f32 value) {
     s64 i = *index;
     if (i == -1)
         return;
-    SlotEntry7A6A78* e = &table->mEntries[i];
+    SlotEntry7A6A78* e = Opaque(&table->mEntries[i]);
     f32* values = s->mValues;
+    asm volatile("" ::: "memory");
     values[e->mSlot & 0x7FF] = value;
 }

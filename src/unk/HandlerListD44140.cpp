@@ -39,20 +39,12 @@ void* HandlerSetD44140::Find(void* key) {  // cold
     return nullptr;
 }
 
-// M: the empty-list -1 block lands after the ret instead of before the epilogue
 // 0x7100D44A2C
-s32 HandlerSetD44140::IndexOf(void* key) {  // hot
-    if (HandlerNodeD44140* n = mHead) {
-        s32 none = Opaque(-1);
-        s32 i = 0;
-#pragma nounroll
-        do {
-            if (n->mHandler->Accepts(key))
-                return i;  // cold
-            n = n->mNext;
-            i++;
-        } while (n);
-        return none;
+[[gnu::cold]] s32 HandlerSetD44140::IndexOf(void* key) {
+    s32 i = 0;
+    for (HandlerNodeD44140* n = mHead; n; n = n->mNext, i++) {
+        if (n->mHandler->Accepts(key))
+            return i;
     }
     return -1;
 }

@@ -1,28 +1,22 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern ENGINE_API u8 G_710100F918[] __asm__("g_710100F918");
-extern u8 G_71013C2E70[] __asm__("g_71013C2E70");
-extern u8 G_71017DACD8[] __asm__("g_71017DACD8");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
-Result Fn_MakeDefaultCurve() __asm__("_Z16MakeDefaultCurvev");
+extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70");
+extern u8 Vtable_71017DACD8[] __asm__("g_71017DACD8");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+Result MakeDefaultCurve() __asm__("_Z16MakeDefaultCurvev");
 
 struct Obj100F874 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
     u64 mUnk50;  // 0x50
@@ -62,41 +56,41 @@ void Fn_710100F874(Obj100F874* self, u64 a1) __asm__("Fn_710100F874");
 
 // 0x710100F874
 void Fn_710100F874(Obj100F874* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnkB0 = 0x0;
-    self->mUnk00 = G_71017DACD8;
+    ComponentBaseCtor(self, a1);
+    self->mUnkB0 = 0;
+    self->mVtable = Vtable_71017DACD8;
     self->mUnk70 = G_710100F918;
-    self->mUnk78 = 0x0;
+    self->mUnk78 = 0;
     self->mUnkB8 = 0xFFFFFFFF;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnk98 = 0x0;
-    self->mUnkA0 = 0x0;
-    self->mUnkA8 = 0x0;
-    new ((u8*)self + 0xBC) Result(Fn_MakeDefaultCurve());
-    new ((u8*)self + 0xE0) Result(Fn_MakeDefaultCurve());
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    self->mUnk90 = 0;
+    self->mUnk98 = 0;
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0;
+    new ((u8*)self + 0xBC) Result(MakeDefaultCurve());
+    new ((u8*)self + 0xE0) Result(MakeDefaultCurve());
     self->mUnk104 = 0xFFFFFFFF;
-    u64 v0 = At<u64>(G_71013C2E70, 0);
-    u64 v1 = At<u64>(G_71013C2E70, 0x8);
-    u64 v2 = At<u64>(G_71013C2E70, 0x10);
-    self->mUnk108 = 0x0;
-    self->mUnk110 = 0x0;
-    self->mUnk118 = 0x0;
-    self->mUnk120 = 0x0;
+    u64 v0 = At<u64>(kEmptyBoundsC, 0);
+    u64 v1 = At<u64>(kEmptyBoundsC, 0x8);
+    u64 v2 = At<u64>(kEmptyBoundsC, 0x10);
+    self->mUnk108 = 0;
+    self->mUnk110 = 0;
+    self->mUnk118 = 0;
+    self->mUnk120 = 0;
     self->mUnk138 = v2;
     self->mUnk140 = v0;
     self->mUnk148 = v1;
     self->mUnk150 = v2;
     self->mUnk168 = v2;
-    self->mUnk170 = 0x0;
-    self->mUnk178 = 0x1;
+    self->mUnk170 = 0;
+    self->mUnk178 = 1;
     self->mUnk128 = v0;
     self->mUnk130 = v1;
     self->mUnk158 = v0;

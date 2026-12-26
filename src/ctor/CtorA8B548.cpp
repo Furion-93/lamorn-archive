@@ -1,14 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_71013B55E6[] __asm__("g_71013B55E6");  // "panel_root"
-extern u8 G_7101818DF8[] __asm__("g_7101818DF8");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 Vtable_7101818DF8[] __asm__("g_7101818DF8");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjA8B548 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x60];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x60];
     void* mUnk68;  // 0x68
     u64 mUnk70;  // 0x70
     u64 mUnk78;  // 0x78
@@ -38,31 +39,31 @@ void Fn_7100A8B548(ObjA8B548* self) __asm__("Fn_7100A8B548");
 
 // 0x7100A8B548
 void Fn_7100A8B548(ObjA8B548* self) {
-    self->mUnk00 = G_7101818DF8;
-    Fn_memset((u8*)self + 0x8, 0x0, 0x60);
+    self->mVtable = Vtable_7101818DF8;
+    RawMemset((u8*)self + 0x8, 0, 0x60);
     self->mUnk68 = G_71013B55E6;
-    self->mUnk70 = 0x0;
+    self->mUnk70 = 0;
     self->mUnk78 = 0xA;
-    Fn_7100226710((u8*)self + 0x80);
-    self->mUnkE0 = 0x0;
-    self->mUnkE8 = 0x0;
-    self->mUnkD0 = 0x0;
-    self->mUnkD8 = 0x0;
-    self->mUnkC0 = 0x0;
-    self->mUnkC8 = 0x0;
-    self->mUnkB0 = 0x0;
-    self->mUnkB8 = 0x0;
-    Fn_7100226710((u8*)self + 0xF0);
-    Fn_7100226710((u8*)self + 0x120);
-    Fn_7100226710((u8*)self + 0x150);
-    self->mUnk190 = 0x0;
-    self->mUnk198 = 0x0;
-    self->mUnk180 = 0x0;
-    self->mUnk188 = 0x0;
-    Fn_7100226710((u8*)self + 0x1A0);
-    self->mUnk1D0 = 0x3E80000041200000;
-    self->mUnk1D8 = 0x3ECCCCCD3E4CCCCD;
-    self->mUnk1E0 = 0xC234000043070000;
-    self->mUnk1E8 = 0x4000000043340000;
-    self->mUnk1F0 = 0x3F0000003E4CCCCD;
+    ResetValueRange((u8*)self + 0x80);
+    self->mUnkE0 = 0;
+    self->mUnkE8 = 0;
+    self->mUnkD0 = 0;
+    self->mUnkD8 = 0;
+    self->mUnkC0 = 0;
+    self->mUnkC8 = 0;
+    self->mUnkB0 = 0;
+    self->mUnkB8 = 0;
+    ResetValueRange((u8*)self + 0xF0);
+    ResetValueRange((u8*)self + 0x120);
+    ResetValueRange((u8*)self + 0x150);
+    self->mUnk190 = 0;
+    self->mUnk198 = 0;
+    self->mUnk180 = 0;
+    self->mUnk188 = 0;
+    ResetValueRange((u8*)self + 0x1A0);
+    self->mUnk1D0 = FloatPair(10.0f, 0.25f);
+    self->mUnk1D8 = FloatPair(0.2f, 0.4f);
+    self->mUnk1E0 = FloatPair(135.0f, -45.0f);
+    self->mUnk1E8 = FloatPair(180.0f, 2.0f);
+    self->mUnk1F0 = FloatPair(0.2f, 0.5f);
 }

@@ -91,9 +91,9 @@ extern ENGINE_API const ResourceType kResTypeGot3A88;  // GOT entry 0x7101823A88
 void CreateCmdl();             // 0x7100BA1D00
 void CreateSmdl();             // 0x7100BA1F20
 void CreateWmdl();             // 0x7100E30750
-void CreateXtrt();             // 0x710031FEF0
-void CreateMtlr();             // 0x7100BA2140
-void CreateLtbp();             // 0x7100BA2340
+void CreateTxtr();             // 0x710031FEF0
+void CreateMtrl();             // 0x7100BA2140
+void CreateLtpb();             // 0x7100BA2340
 ENGINE_API void CreateTerr();  // 0x710092E4B0
 ENGINE_API void CreateTecm();  // 0x710079B800
 
@@ -109,9 +109,9 @@ void ResourceRegistry::RegisterModels() {
     AddFactory('CMDL', FactoryFunc(CallFactoryFn, CreateCmdl));
     AddFactory('SMDL', FactoryFunc(CallFactoryFn, CreateSmdl));
     AddFactory('WMDL', FactoryFunc(CallFactoryFn, CreateWmdl));
-    AddFactory('TXTR', FactoryFunc(CallFactoryFn, CreateXtrt));
-    AddFactory('MTRL', FactoryFunc(CallFactoryFn, CreateMtlr));
-    AddFactory('LTPB', FactoryFunc(CallFactoryFn, CreateLtbp));
+    AddFactory('TXTR', FactoryFunc(CallFactoryFn, CreateTxtr));
+    AddFactory('MTRL', FactoryFunc(CallFactoryFn, CreateMtrl));
+    AddFactory('LTPB', FactoryFunc(CallFactoryFn, CreateLtpb));
     AddFactory('TERR', FactoryFunc(CallFactoryFn, CreateTerr));
     AddFactory('TECM', FactoryFunc(CallFactoryFn, CreateTecm));
 }

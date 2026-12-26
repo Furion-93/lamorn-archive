@@ -1,11 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-void Fn_71001FB630(void*, void*, u64, void*) __asm__("Fn_71001FB630");
+void Collect(void*, void*, u64, void*) __asm__("Fn_71001FB630");
 
-struct ObjFA3F80 {
-    u8 mData[1];
-};
+struct ObjFA3F80;
 
 struct RetFA3F80 {
     u32 mUnk00;  // 0x00
@@ -23,12 +21,12 @@ RetFA3F80 InitFA3F80(ObjFA3F80* self, u8* a1);
 // 0x7100FA3F80
 RetFA3F80 InitFA3F80(ObjFA3F80* self, u8* a1) {
     RetFA3F80 ret;
-    ret.mUnk00 = 0x0;
-    ret.mUnk98 = 0x0;
+    ret.mUnk00 = 0;
+    ret.mUnk98 = 0;
     ret.mUnkA0 = (u8*)&ret + 0xC;
-    ret.mUnk04 = 0x0;
-    ret.mUnk08 = 0x0;
-    ret.mUnk90 = 0x0;
-    Fn_71001FB630(self, (u8*)a1 + 0x38, 0xF4DEB2B3, &ret);
+    ret.mUnk04 = 0;
+    ret.mUnk08 = 0;
+    ret.mUnk90 = 0;
+    Collect(self, (u8*)a1 + 0x38, 0xF4DEB2B3, &ret);
     return ret;
 }

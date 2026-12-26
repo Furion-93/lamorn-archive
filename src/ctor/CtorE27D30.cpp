@@ -1,6 +1,7 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/HeapOwner.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -10,18 +11,13 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017AFE90[] __asm__("g_71017AFE90");
+extern u8 kParticleResourceVtable[] __asm__("g_71017AFE90");
 Floats4f Fn_7100019F00(u64, u64) __asm__("Fn_7100019F00");
-void Fn_71000FBF14(u64, u64, f32, f32, f32, f32) __asm__("Fn_71000FBF14");
+void FreeGameMemory(u64, u64, f32, f32, f32, f32) __asm__("Fn_71000FBF14");
 
 struct ObjE27D30 {
     void* mUnk00;  // 0x00
-    u8 mPad8[0x8];
+    u8 mPad08[0x8];
     u32 mUnk10;  // 0x10
     u8 mPad14[0x4];
     u64 mUnk18;  // 0x18
@@ -37,21 +33,16 @@ void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3);
 
 // 0x7100E27D30
 void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
-    self->mUnk00 = G_71017AFE90;
-    u64 v0 = self->mUnk40;
-    u32 m1;
-    u32 t1 = __atomic_sub_fetch((u32*)((u8*)v0 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m1 = t1;
+    self->mUnk00 = kParticleResourceVtable;
+    u32 m1 = DROP_REF_COUNT(self->mUnk40);
     u64 m7;
     f32 m2;
     f32 m3;
     f32 m4;
     f32 m5;
-    if ((s32)m1 <= (s32)0x0u) {
+    if ((s32)m1 <= 0) {
         u64 v1 = self->mUnk40;  // cold
-        u64 v2 = At<u64>((void*)v1, 0x0);  // cold
-        u64 v3 = At<u64>((void*)v2, 0x8);  // cold
-        Floats4f r0 = ((Floats4f (*)(u64))v3)(v1);  // cold
+        Floats4f r0 = ((Floats4f (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
         u64 xj0_0 = JUNK_X(0);  // cold
         u64 xj0_1 = JUNK_X(1);  // cold
         m7 = xj0_1;  // cold
@@ -66,7 +57,7 @@ void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         m4 = f2;
         m5 = f3;
     }
-    u32 v4 = (u32)self->mUnk28;
+    u32 v4 = self->mUnk28;
     u64 m25;
     f32 m20;
     f32 m21;
@@ -99,9 +90,7 @@ void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 m10 = m4;  // cold
                 m11 = m5;  // cold
             } else {
-                u64 v10 = At<u64>((void*)t8, 0x0);  // cold
-                u64 v11 = At<u64>((void*)v10, 0x30);  // cold
-                Floats4f r1 = ((Floats4f (*)(u64, u64))v11)(t8, v5);  // cold
+                Floats4f r1 = ((Floats4f (*)(u64, u64))VtableEntry(t8, 0x30))(t8, v5);  // cold
                 u64 xj1_0 = JUNK_X(0);  // cold
                 u64 xj1_1 = JUNK_X(1);  // cold
                 m13 = xj1_1;  // cold
@@ -136,8 +125,7 @@ void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     f32 m34;
     f32 m35;
     f32 m36;
-    u64 t9 = (u64)(v13 << 4);
-    u8* e2 = (u8*)((u64)((u8*)v12 + (t9)));
+    u8* e2 = (u8*)((u64)((u8*)v12 + (v13 << 4)));
     if ((u8*)v12 == e2) {
         m39 = v12;
         m38 = m25;
@@ -157,10 +145,7 @@ void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
             Floats4f r2 = Fn_7100019F00((u64)l1, JUNK_X(1));  // cold
             u64 xj2_0 = JUNK_X(0);  // cold
             u64 xj2_1 = JUNK_X(1);  // cold
-            if (nl1 != e2) {  // cold
-                l1 = nl1;  // cold
-                continue;  // cold
-            } else {  // cold
+            if (nl1 == e2) {  // cold
                 m31 = xj2_1;  // cold
                 m26 = r2.f0;  // cold
                 m27 = r2.f1;  // cold
@@ -168,23 +153,20 @@ void InitE27D30(ObjE27D30* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 m29 = r2.f3;  // cold
                 break;  // cold
             }
+            l1 = nl1;  // cold
         }
-        u64 v14 = self->mUnk18;
-        m39 = v14;
+        m39 = self->mUnk18;
         m38 = m31;
         m33 = m26;
         m34 = m27;
         m35 = m28;
         m36 = m29;
     }
-    Fn_71000FBF14(m39, m38, m33, m34, m35, m36);
+    FreeGameMemory(m39, m38, m33, m34, m35, m36);
     u64 t15 = (u64)HeapOwner(self);
     if (t15 == 0) {
         return;  // cold
-    } else {
-        u64 v19 = At<u64>((void*)t15, 0x0);
-        u64 v20 = At<u64>((void*)v19, 0x30);
-        ((u64 (*)(u64, void*, u64))v20)(t15, self, v20);
-        return;
     }
+    u64 v20 = (u64)VtableEntry(t15, 0x30);
+    ((u64 (*)(u64, void*, u64))v20)(t15, self, v20);
 }

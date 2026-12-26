@@ -1,16 +1,10 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-#include "util/InlineRelease.h"
 #include "util/InlineBufRelease.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/InlineRelease.h"
 
 struct Obj1238278 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
     u8 mPad18[0x48];
     u64 mUnk60;  // 0x60

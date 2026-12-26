@@ -27,60 +27,76 @@ AllocSize MeasureValueDescLists70FB34(CInputStream& in) {
 AllocSize MeasureProperties920FC8(CInputStream& in);  // 0x7100920FC8
 
 // a property block whose four value descriptor properties are measured, the others skipped
-// (M: the empty-block results get their own block; registers of size/align and two tags swapped)
 // 0x7100920FC8
-AllocSize MeasureProperties920FC8(CInputStream& in) {  // hot
-    u64 align = 1;
-    u64 size = 0;
-    u16 count = in.ReadShort();
+AllocSize MeasureProperties920FC8(CInputStream& in) {  // hot 1000
+    AllocSize acc = {1, 0};
+    AllocSize r;
 #pragma nounroll
-    for (u32 i = count; i != 0; i--) {
-        u32 tag = in.ReadLong();
-        u16 len = in.ReadShort();
-        switch (tag) {
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+        u32 id = in.ReadLong();  // count 10000
+        u16 size = in.ReadShort();  // count 10000
+        switch (id) {  // count 10000
         case 0x8EB5C62D:
-        case 0xE642358D:
-        case 0x55AB7EDF:
-        case 0xFED19216: {
-            AllocSize s = MeasureValueDescs(in);
-            if (s.mSize != 0) {
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((size + s.mAlign - 1) & -s.mAlign) + s.mSize;  // cold
+            r = MeasureValueDescs(in);  // count 10000
+            if (r.mSize != 0) {  // count 10000
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
             }
-            break;
-        }
+            break;  // count 10000
+        case 0xE642358D:
+            r = MeasureValueDescs(in);  // count 10000
+            if (r.mSize != 0) {  // count 10000
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            }
+            break;  // count 10000
+        case 0xFED19216:
+            r = MeasureValueDescs(in);  // count 10000
+            if (r.mSize != 0) {  // count 10000
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            }
+            break;  // count 10000
+        case 0x55AB7EDF:
+            r = MeasureValueDescs(in);  // count 10000
+            if (r.mSize != 0) {  // count 10000
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            }
+            break;  // count 10000
         default:
-            in.Skip(len);
-            break;
+            in.Skip(size);  // count 10000
+            break;  // count 10000
         }
     }
-    return {align, size};
+    return acc;
 }
 
 AllocSize MeasureProperties9347C4(CInputStream& in);  // 0x71009347C4
 
-// a property block whose one value descriptor property is measured, the others skipped (M: like
-// MeasureProperties920FC8, the empty-block results get their own block and the loop is laid out differently)
+// a property block whose one value descriptor property is measured, the others skipped
 // 0x71009347C4
-AllocSize MeasureProperties9347C4(CInputStream& in) {  // hot
-    u64 align = 1;
-    u64 size = 0;
-    u16 count = in.ReadShort();
+[[gnu::cold]] AllocSize MeasureProperties9347C4(CInputStream& in) {  // hot 1000
+    AllocSize acc = {1, 0};
+    AllocSize r;
 #pragma nounroll
-    for (u32 i = count; i != 0; i--) {
-        u32 tag = in.ReadLong();
-        u16 len = in.ReadShort();
-        if (tag == 0x37349DEB) {
-            AllocSize s = MeasureValueDescs(in);
-            if (s.mSize != 0) {
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((size + s.mAlign - 1) & -s.mAlign) + s.mSize;  // cold
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+        u32 id = in.ReadLong();  // count 2000
+        u16 size = in.ReadShort();  // count 2000
+        switch (id) {  // count 2000
+        case 0x37349DEB:
+            r = MeasureValueDescs(in);
+            if (r.mSize != 0) {
+                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
             }
-        } else {
-            in.Skip(len);
+            break;
+        default:
+            in.Skip(size);
+            break;
         }
     }
-    return {align, size};
+    return acc;
 }
 
 AllocSize MeasureTaggedDescs57E87C(CInputStream& in);  // 0x710057E87C

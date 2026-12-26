@@ -29,13 +29,13 @@ bool IsDeviceStateRunning(u8* device) {  // hot
 extern AudioBankSet gAudioBanks;  // 0x7101833090
 
 // gAudioBanks.mBanks.Clear(), specialized for the global
-// 0x7100DC8A3C
-void ClearAudioBankBanks() {  // hot
-    AudioBankSet::Banks& banks = gAudioBanks.mBanks;
-    if (banks.mCount != 0) {
-        #pragma nounroll
-        for (TSharedPtr<AudioBank>* it = banks.mData, *end = it + banks.mCount; it != end; ++it)
-            it->~TSharedPtr();
-    }
+[[gnu::always_inline]] inline void ClearBanks(AudioBankSet::Banks& banks) {
+    for (TSharedPtr<AudioBank>*it = banks.mData, *end = banks.mData + banks.mCount; it != end; ++it)
+        it->~TSharedPtr();
     banks.mCount = 0;
+}
+
+// 0x7100DC8A3C
+void ClearAudioBankBanks() {  // hot 1
+    ClearBanks(gAudioBanks.mBanks);
 }

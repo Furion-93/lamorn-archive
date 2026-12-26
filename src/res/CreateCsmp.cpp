@@ -1,22 +1,24 @@
-// The CSMP factory (ResourceRegistry::RegisterCsmp): make_shared of an empty object, returned as a shared
-// pointer to its base. Names are guesses.
-#include "shapes/MakeSharedValue.h"
+// The CSMP (audio sample) factory (ResourceRegistry::RegisterCsmp): make_shared of an empty object,
+// returned as a shared pointer to its base. Names are guesses.
+#include "res/FactoryResources.h"
 
-extern ENGINE_API u8 G_71017B5160[] __asm__("g_71017B5160");  // the control block's vtable
-extern u8 G_71017B5190[] __asm__("g_71017B5190");  // the object's vtable
-extern u8 G_7101825338[] __asm__("g_7101825338");
+extern ENGINE_API u8 kAudioSampleBlockVtable[] __asm__("g_71017B5160");  // GOT
+extern u8 kAudioSampleVtable[] __asm__("g_71017B5190");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");  // gNullResource, but not through the GOT
 
 ShapeShared CreateCsmp() __asm__("_Z10CreateCsmpv");
 // 0x7100BACE40
 ShapeShared CreateCsmp() {
-    u8* block = (u8*)operator new(0x20, "NA(0)", nullptr);
-    *(u64*)(block + 0x18) = 0;
-    *(s32*)(block + 8) = 1;
-    *(u8**)block = G_71017B5160;
-    *(u8**)(block + 0x10) = G_71017B5190;
-    ShapeShared r = {block + 0x10, block};
-    RefCounted* null = (RefCounted*)G_7101825338;
-    null->AddRef();
-    ReleaseSharedValueWarm(null);
-    return r;
+    typedef SharedBlock<AudioSampleResource> Block;
+    Block* block = (Block*)operator new(sizeof(Block), "NA(0)", nullptr);
+    AudioSampleResource* sample = &block->mObject;
+    sample->mObject08 = nullptr;
+    block->mRefCount = 1;
+    block->mVtable = kAudioSampleBlockVtable;
+    sample->mVtable = kAudioSampleVtable;
+    ShapeShared result = block->AsShared();
+    RefCounted* empty = (RefCounted*)kEmptyOwner;
+    empty->AddRef();
+    ReleaseSharedValueWarm(empty);
+    return result;
 }

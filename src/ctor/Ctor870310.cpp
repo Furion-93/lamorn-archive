@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017750A8[] __asm__("g_71017750A8");
+extern u8 Vtable_71017750A8[] __asm__("g_71017750A8");
 extern ENGINE_API u8 G_7101783098[] __asm__("g_7101783098");
 extern ENGINE_API u8 G_7101823990[] __asm__("g_7101823990") __attribute__((aligned(8)));
-void Fn_HandleListJob_C1Eij(void*, u64, u64) __asm__("_ZN13HandleListJobC1Eij");
-void Fn_InitResourceListA(void*, u64) __asm__("_Z17InitResourceListAP13ResourceListAi");
+void ConstructHandleListJob(void*, u64, u64) __asm__("_ZN13HandleListJobC1Eij");
+void InitResourceListA(void*, u64) __asm__("_Z17InitResourceListAP13ResourceListAi");
 
 struct Obj870310 {
     void* mUnk00;  // 0x00
@@ -21,20 +17,23 @@ struct Obj870310 {
     u8 mUnkB8;  // 0xB8
 };
 
-void Fn_7100870310(Obj870310* self, u8* a1) __asm__("Fn_7100870310");
+struct Arg1_870310 {
+    u32 mUnk00;  // 0x00
+};
+
+void Fn_7100870310(Obj870310* self, Arg1_870310* a1) __asm__("Fn_7100870310");
 
 // 0x7100870310
-void Fn_7100870310(Obj870310* self, u8* a1) {
-    self->mUnk10 = 0x0;
-    self->mUnk00 = G_71017750A8;
-    self->mUnk08 = 0x0;
-    Fn_InitResourceListA((u8*)self + 0x8, 0x20);
-    u64 v0 = At<u64>(G_7101823990, 0);
+void Fn_7100870310(Obj870310* self, Arg1_870310* a1) {
+    self->mUnk10 = 0;
+    self->mUnk00 = Vtable_71017750A8;
+    self->mUnk08 = 0;
+    InitResourceListA((u8*)self + 0x8, 0x20);
+    u8* v0 = At<u8*>(G_7101823990, 0);
     self->mUnk10 = 0x100000001;
-    self->mUnkB8 = 0x0;
-    self->mUnk00 = (u8*)v0 + 0x10;
-    u32 v1 = At<u32>(a1, 0x0);
-    Fn_HandleListJob_C1Eij((u8*)self + 0x18, 0x1, (u64)v1);
-    self->mUnkB8 = 0x1;
-    self->mUnk18 = (G_7101783098 + 0x10);
+    self->mUnkB8 = 0;
+    self->mUnk00 = v0 + 0x10;
+    ConstructHandleListJob((u8*)self + 0x18, 1, (u64)a1->mUnk00);
+    self->mUnkB8 = 1;
+    self->mUnk18 = G_7101783098 + 0x10;
 }

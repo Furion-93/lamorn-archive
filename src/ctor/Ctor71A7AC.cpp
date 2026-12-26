@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -9,23 +11,15 @@ struct Floats3f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Floats3f Fn_710020E3A0(u64, u64, u64, u64, f32) __asm__("Fn_710020E3A0");
 Result Fn_71002228A0(u64, u64, u64) __asm__("Fn_71002228A0");
 Result Fn_710071AF40(u64, u64) __asm__("Fn_710071AF40");
-u64 Fn_FindEntity6384F8(u64, u64) __asm__("_Z16FindEntity6384F8RK8ParamSetP11EntityWorld");
-Result Fn_NodeMatrixA7714(u64, u64) __asm__("_Z15NodeMatrixA7714PKhj");
+u64 FindEntity6384F8(u64, u64) __asm__("_Z16FindEntity6384F8RK8ParamSetP11EntityWorld");
+Result NodeMatrixA7714(u64, u64) __asm__("_Z15NodeMatrixA7714PKhj");
 
 struct Obj71A7AC {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x980];
     u32 mUnk9A8;  // 0x9A8
@@ -40,31 +34,29 @@ Floats3f Get71A7AC(Obj71A7AC* self, u64 a1) {
     f32 m20;
     f32 m21;
     f32 m22;
-    if ((u32)(v0 + 0x1u) != 0) {
-        u64 v1 = self->mUnk20;
-        u64 r0 = Fn_FindEntity6384F8(v1, a1);
+    if ((u32)(v0 + 1) != 0) {
+        u8* r0 = (u8*)FindEntity6384F8(self->mUnk20, a1);
         f32 m8;
         f32 m9;
         f32 m10;
         if (r0 == 0) {
             u64 v2 = self->mUnk20;
-            new ((frame + 0x0)) Result(Fn_71002228A0(v2, a1, 0xFFFFFFFF));
-            u32 v3 = (u32)At<u8>(frame, 0x18);
+            new (frame) Result(Fn_71002228A0(v2, a1, 0xFFFFFFFF));
+            u32 v3 = At<u8>(frame, 0x18);
             f32 m4;
             f32 m5;
             f32 m6;
             if (v3 == 0) {
-                new ((frame + 0x0)) Result(Fn_710071AF40(v2, a1));
-                u32 v4 = (u32)At<u8>(frame, 0x18);
+                new (frame) Result(Fn_710071AF40(v2, a1));
+                u32 v4 = At<u8>(frame, 0x18);
                 f32 m0;
                 f32 m1;
                 f32 m2;
                 if (v4 != 0) {
-                    f32 v5 = At<f32>(frame, 0x0);
+                    f32 v5 = At<f32>(frame, 0);
                     f32 v6 = At<f32>(frame, 0x4);
                     f32 v7 = At<f32>(frame, 0x8);
-                    f32 v8 = At<f32>(frame, 0xC);
-                    f32 t0 = v5 + v8;
+                    f32 t0 = v5 + At<f32>(frame, 0xC);
                     f32 v9 = At<f32>(frame, 0x10);
                     f32 v10 = At<f32>(frame, 0x14);
                     f32 t1 = v6 + v9;
@@ -85,11 +77,10 @@ Floats3f Get71A7AC(Obj71A7AC* self, u64 a1) {
                 m5 = m1;
                 m6 = m2;
             } else {
-                f32 v11 = At<f32>(frame, 0x0);
+                f32 v11 = At<f32>(frame, 0);
                 f32 v12 = At<f32>(frame, 0x4);
                 f32 v13 = At<f32>(frame, 0x8);
-                f32 v14 = At<f32>(frame, 0xC);
-                f32 t6 = v11 + v14;
+                f32 t6 = v11 + At<f32>(frame, 0xC);
                 f32 v15 = At<f32>(frame, 0x10);
                 f32 v16 = At<f32>(frame, 0x14);
                 f32 t7 = v12 + v15;
@@ -105,10 +96,7 @@ Floats3f Get71A7AC(Obj71A7AC* self, u64 a1) {
             m9 = m5;
             m10 = m6;
         } else {
-            u64 v17 = At<u64>((void*)r0, 0x260);
-            u32 v18 = self->mUnk9A8;
-            u64 v19 = At<u64>((void*)v17, 0xF8);
-            new ((frame + 0x0)) Result(Fn_NodeMatrixA7714(v19, (u64)v18));
+            new (frame) Result(NodeMatrixA7714(At<u64>(At<u8*>(r0, 0x260), 0xF8), (u64)self->mUnk9A8));
             f32 v20 = At<f32>(frame, 0xC);
             f32 v21 = At<f32>(frame, 0x1C);
             f32 v22 = At<f32>(frame, 0x2C);
@@ -121,23 +109,22 @@ Floats3f Get71A7AC(Obj71A7AC* self, u64 a1) {
         m22 = m10;
     } else {
         u64 v23 = self->mUnk20;
-        new ((frame + 0x0)) Result(Fn_71002228A0(v23, a1, 0xFFFFFFFF));
-        u32 v24 = (u32)At<u8>(frame, 0x18);
+        new (frame) Result(Fn_71002228A0(v23, a1, 0xFFFFFFFF));
+        u32 v24 = At<u8>(frame, 0x18);
         f32 m16;
         f32 m17;
         f32 m18;
         if (v24 == 0) {
-            new ((frame + 0x0)) Result(Fn_710071AF40(v23, a1));
-            u32 v25 = (u32)At<u8>(frame, 0x18);
+            new (frame) Result(Fn_710071AF40(v23, a1));
+            u32 v25 = At<u8>(frame, 0x18);
             f32 m12;
             f32 m13;
             f32 m14;
             if (v25 != 0) {
-                f32 v26 = At<f32>(frame, 0x0);
+                f32 v26 = At<f32>(frame, 0);
                 f32 v27 = At<f32>(frame, 0x4);
                 f32 v28 = At<f32>(frame, 0x8);
-                f32 v29 = At<f32>(frame, 0xC);
-                f32 t12 = v26 + v29;
+                f32 t12 = v26 + At<f32>(frame, 0xC);
                 f32 v30 = At<f32>(frame, 0x10);
                 f32 v31 = At<f32>(frame, 0x14);
                 f32 t13 = v27 + v30;
@@ -158,11 +145,10 @@ Floats3f Get71A7AC(Obj71A7AC* self, u64 a1) {
             m17 = m13;
             m18 = m14;
         } else {
-            f32 v32 = At<f32>(frame, 0x0);
+            f32 v32 = At<f32>(frame, 0);
             f32 v33 = At<f32>(frame, 0x4);
             f32 v34 = At<f32>(frame, 0x8);
-            f32 v35 = At<f32>(frame, 0xC);
-            f32 t18 = v32 + v35;
+            f32 t18 = v32 + At<f32>(frame, 0xC);
             f32 v36 = At<f32>(frame, 0x10);
             f32 v37 = At<f32>(frame, 0x14);
             f32 t19 = v33 + v36;

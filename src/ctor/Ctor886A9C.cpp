@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "game/EntityLookup.h"
 
@@ -33,7 +34,7 @@ u64 Get886A9C(Obj886A9C* self, u64 a1, u8* a2, f32 f0) {
         m15 = (u64)(u64)self;
     } else {
         u64 v1 = At<u64>(a2, 0x60);
-        u64 t0 = (u64)(v0 << 2);
+        u64 t0 = Opaque((u64)(v0 << 2));
         u32 m4;
         f32 l0 = f0;
         u64 l1 = (u64)(u64)self;

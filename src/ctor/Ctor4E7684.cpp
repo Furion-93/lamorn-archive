@@ -1,36 +1,33 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BE6EC[] __asm__("g_71013BE6EC") __attribute__((aligned(4)));
-extern u8 G_71013BE8F4[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
-extern u8 G_71013BE9B0[] __asm__("g_71013BE9B0") __attribute__((aligned(8)));
-extern u8 G_71013BEA20[] __asm__("g_71013BEA20") __attribute__((aligned(8)));
-extern u8 G_71013BED30[] __asm__("g_71013BED30") __attribute__((aligned(8)));
+extern u8 kAvgMaxA[] __asm__("g_71013BE6EC") __attribute__((aligned(4)));
+extern u8 kPitchMin[] __asm__("g_71013BE8F4") __attribute__((aligned(4)));
+extern u8 kHalfPiCF[] __asm__("g_71013BE9B0") __attribute__((aligned(8)));
+extern u8 k3HalfPiW[] __asm__("g_71013BEA20") __attribute__((aligned(8)));
+extern u8 kAngleUnit[] __asm__("g_71013BED30") __attribute__((aligned(8)));
 extern u8 G_71013BEE50[] __asm__("g_71013BEE50") __attribute__((aligned(8)));
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-extern u8 G_71013BEF24[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kDegToRadCF[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
 extern u8 G_71013CF58C[] __asm__("g_71013CF58C");
-f32 Fn_710058B990() __asm__("Fn_710058B990");
+f32 AngleY() __asm__("Fn_710058B990");
 f32 Fn_7100757A70(u64, f32, f32, f32, f32, f32, f32) __asm__("Fn_7100757A70");
 // s1-s4: left over from the caller (1e-5, |m2|, s3, m2), passed on to EvaluateCurveRaw
-f32 Fn_EvaluateCurveAt(void*, u64, f32) __asm__("_Z15EvaluateCurveAtPKvfS0_");
-f32 Fn_sinf(f32) __asm__("sinf");
+f32 EvaluateCurveAt(void*, u64, f32) __asm__("_Z15EvaluateCurveAtPKvfS0_");
+f32 sinf(f32) __asm__("sinf");
 
 struct Obj4E7684 {
     u32 mUnk00;  // 0x00
-    u8 mPad4[0x34];
+    u8 mPad04[0x34];
     f32 mUnk38;  // 0x38
     f32 mUnk3C;  // 0x3C
     f32 mUnk40;  // 0x40
@@ -42,7 +39,7 @@ f32 Fn_71004E7684(Obj4E7684* self) __asm__("Fn_71004E7684");
 // 0x71004E7684
 f32 Fn_71004E7684(Obj4E7684* self) {
     f32 v0 = self->mUnk38;
-    f32 v1 = At<f32>(G_71013BEEAC, 0);
+    f32 v1 = At<f32>(kEpsilon, 0);
     f32 t0 = __builtin_fabsf(v0);
     f32 m2;
     f32 s3l;  // what s3 holds afterwards (passed on to EvaluateCurveRaw)
@@ -71,21 +68,21 @@ f32 Fn_71004E7684(Obj4E7684* self) {
     f32 m82;
     f32 m83;
     if (t13 < v1) {
-        m93 = (u64)(u64)self;
+        m93 = (u64)self;
         m82 = 0.0f;
         m83 = v1;
     } else {
         u32 v3 = self->mUnk00;
-        u32 t14 = (u32)(v3 - 0x1u);
+        u32 t14 = v3 - 1;
         f32 m40;
         u64 m51;
         u64 m72;
         f32 m61;
         f32 m62;
-        if (t14 > 0x6u) {
+        if (t14 > 6) {
             f32 v4 = At<f32>(G_71013BEE50, 0);
-            f32 v5 = At<f32>(G_71013BE6EC, 0);
-            f32 r0 = Fn_7100757A70(0x0, m2, v4, v5, 0.0f, 1.0f, 2.0f);
+            f32 v5 = At<f32>(kAvgMaxA, 0);
+            f32 r0 = Fn_7100757A70(0, m2, v4, v5, 0.0f, 1.0f, 2.0f);
             u64 xj0_0 = JUNK_X(0);
             f32 t15 = 0.0f - r0;
             f32 t16 = (t15 >= 0.0f) ? 0.0f : r0;
@@ -111,7 +108,7 @@ f32 Fn_71004E7684(Obj4E7684* self) {
                     f32 t23 = t22 + -1.0f;
                     f32 t24 = 0.0f - v7;
                     f32 t25 = (t23 >= 0.0f) ? 1.0f : t22;
-                    f32 v8 = At<f32>(G_71013BED30, 0);
+                    f32 v8 = At<f32>(kAngleUnit, 0);
                     f32 t26 = (t24 >= 0.0f) ? 0.0f : v7;
                     f32 t27 = t26 + -1.0f;
                     f32 t28 = t25 + t25;
@@ -127,10 +124,10 @@ f32 Fn_71004E7684(Obj4E7684* self) {
                     u64 m30;
                     if (t21 <= t25) {
                         f32 t37 = t21 / t25;
-                        f32 v9 = At<f32>(G_71013BE8F4, 0);
-                        f32 v10 = At<f32>(G_71013BE9B0, 0);
+                        f32 v9 = At<f32>(kPitchMin, 0);
+                        f32 v10 = At<f32>(kHalfPiCF, 0);
                         f32 t38 = __builtin_elementwise_fma(t37, v10, v9);
-                        f32 r1 = Fn_sinf(t38);
+                        f32 r1 = sinf(t38);
                         u64 xj1_0 = JUNK_X(0);
                         f32 t39 = r1 + 1.0f;
                         f32 t40 = t30 * t39;
@@ -143,13 +140,13 @@ f32 Fn_71004E7684(Obj4E7684* self) {
                             f32 t41 = t21 + t30;
                             f32 t42 = t41 - t25;
                             m4 = t42;
-                            m12 = (u64)(u64)self;
+                            m12 = (u64)self;
                         } else {
                             f32 t43 = t21 - t29;
-                            f32 v11 = At<f32>(G_71013BE9B0, 0);
+                            f32 v11 = At<f32>(kHalfPiCF, 0);
                             f32 t44 = t43 / t33;
                             f32 t45 = t44 * v11;
-                            f32 r2 = Fn_sinf(t45);
+                            f32 r2 = sinf(t45);
                             u64 xj2_0 = JUNK_X(0);
                             f32 t46 = __builtin_elementwise_fma(t35, r2, t32);
                             m4 = t46;
@@ -172,10 +169,10 @@ f32 Fn_71004E7684(Obj4E7684* self) {
                 }
             case 1:
                 {
-                    f32 v12 = At<f32>(G_71013BEF24, 0);
+                    f32 v12 = At<f32>(kDegToRadCF, 0);
                     f32 t55 = m2 * 90.0f;
                     f32 t56 = t55 * v12;
-                    f32 r3 = Fn_710058B990();
+                    f32 r3 = AngleY();
                     u64 xj3_0 = JUNK_X(0);
                     f32 t57 = 0.0f - r3;
                     f32 t58 = (t57 >= 0.0f) ? 0.0f : r3;
@@ -185,10 +182,10 @@ f32 Fn_71004E7684(Obj4E7684* self) {
                 }
             case 2:
                 {
-                    f32 v13 = At<f32>(G_71013BEA20, 0);
-                    f32 v14 = At<f32>(G_71013BED30, 0);
+                    f32 v13 = At<f32>(k3HalfPiW, 0);
+                    f32 v14 = At<f32>(kAngleUnit, 0);
                     f32 t59 = __builtin_elementwise_fma(m2, v14, v13);
-                    f32 r4 = Fn_710058B990();
+                    f32 r4 = AngleY();
                     u64 xj4_0 = JUNK_X(0);
                     f32 t60 = r4 + 1.0f;
                     f32 t61 = t60 * 0.5f;
@@ -201,7 +198,7 @@ f32 Fn_71004E7684(Obj4E7684* self) {
             case 4:
                 {
                     f32 v15 = self->mUnk44;
-                    f32 r5 = Fn_EvaluateCurveAt((u8*)self + 0x8, 0x0, v15);
+                    f32 r5 = EvaluateCurveAt((u8*)self + 0x8, 0, v15);
                     u64 xj5_0 = JUNK_X(0);
                     f32 t64 = 0.0f - r5;
                     f32 t65 = (t64 >= 0.0f) ? 0.0f : r5;
@@ -214,11 +211,11 @@ f32 Fn_71004E7684(Obj4E7684* self) {
                     f32 t66 = 0.0f - m2;
                     f32 t67 = (t66 >= 0.0f) ? 0.0f : m2;
                     m40 = t67;
-                    m51 = (u64)(u64)self;
+                    m51 = (u64)self;
                     goto tail0;
                 }
             }
-            m72 = (u64)(u64)self;
+            m72 = (u64)self;
             m61 = m2;
             m62 = v1;
             goto tail1;

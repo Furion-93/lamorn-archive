@@ -1,12 +1,10 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 void Fn_TSharedArray_I10Audio(void*) __asm__("_ZN12TSharedArrayI10AudioGroupE5ClearEv");
 u64 Fn_TSharedArray_I10Audio_1(void*, u64) __asm__("_ZN12TSharedArrayI10AudioGroupE7ReserveEl");
 
-struct ObjDCF58C {
-    u8 mData[1];
-};
+struct ObjDCF58C;
 
 u64 GetDCF58C(ObjDCF58C* self, u32 a1);
 

@@ -1,0 +1,169 @@
+// port/launcher/StoryStart.cpp: what a new game after the story finds in its table, what rooms are told, and when the Altar of Legacy takes
+// crystals. Takes the place of the game: a story table of the game's form, a world with one room and the functions behind the wrapped names.
+#include <thread>
+
+#include "../launcher/StoryStart.cpp"
+#include "Check.h"
+
+namespace {
+struct Table {  // as in the game: a count, 40 bytes for each room at 0x4800
+    alignas(8) u8 bytes[0x4808] = {};
+    std::vector<u8> rooms = std::vector<u8>(0x28 * (std::size(kStory) + 8));
+    Table() { At<u8*>(bytes, 0x4800) = rooms.data(); }
+    u8* Room(const void* guid) {
+        for (int i = 0; i < At<int>(bytes, 0); i++)
+            if (!std::memcmp(&rooms[0x28 * (size_t)i], guid, 16)) return &rooms[0x28 * (size_t)i];
+        return nullptr;
+    }
+    u8* Entry(const void* guid) {
+        if (u8* e = Room(guid)) return e;
+        u8* e = &rooms[0x28 * (size_t)At<int>(bytes, 0)++];
+        std::memcpy(e, guid, 16);
+        return e;
+    }
+    int Value(const Guid& variable, const Guid& of) {
+        const int* v = VariableIn(bytes, variable, of);
+        return v ? *v : -1;
+    }
+};
+int ValueIn(const u8* table, const Guid& variable, const Guid& of) {
+    const int* v = VariableIn(table, variable, of);
+    return v ? *v : -1;
+}
+const u8* sAsked;  // the table a unit's conditions got
+int sFruit, sIceKey, sOwnKey, sGiven;
+std::vector<u32> sSent;
+}  // namespace
+
+// ---- the game
+u64 __real_Fn_71001028E0(const u8*, u8* world, const u8* variable) {
+    const int* v = VariableIn(TableOf(Shared(world)), *reinterpret_cast<const Guid*>(variable), kEverywhere);
+    return v ? 1ull << 32 | (u32)*v : 0;
+}
+u8* __real_Fn_7100658484(u8* table, const u8* room) { return reinterpret_cast<Table*>(table)->Entry(room); }
+u8* __real_Fn_7100EC92B8(u8* table, const u8* room) { return reinterpret_cast<Table*>(table)->Entry(room); }
+u32 __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8*, u64, u8* tables, u8*, u8*, u64) {
+    sAsked = At<u8*>(tables, 0x10);
+    sFruit = ValueIn(sAsked, kFruit, kEverywhere), sIceKey = ValueIn(sAsked, kKeys[3], kEverywhere), sOwnKey = ValueIn(sAsked, kKeys[0], kEverywhere);
+    return 1;
+}
+void* AllocTagged(u64 size, u64, u64, u64, const char*, const void*) {
+    static std::vector<std::vector<u64>> all;
+    return all.emplace_back(size / 8 + 1).data();
+}
+void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8*, const u8*, u64) {}
+void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8*, const u8*, u64) {}
+void mp4x_give_place(u8*, u32) { sGiven++; }
+void mp4x_give_prologue(u8*) {}
+u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { return sSent.push_back(state), 0; }
+
+int main() {
+    namespace settings = port::settings;
+    settings::StartValue(settings::Randomizer, 1), settings::StartValue(settings::RandoStory, 1);
+    settings::Load();
+    // ---- a world: one room, a body, an inventory with crystals only, the statue's scan
+    static u8 world[0x6F0400], game[16], shared[0x7F600], change[0x80], rooms[8], room[0x80], owner[0x18], body[0x40], inventory[0x70], key[20], value[24], statue[0x20], info[0x20];
+    Table table;
+    At<u8*>(world, 0x10) = game, At<u8*>(game, 8) = shared, At<u8*>(shared, 0x7F5E8) = table.bytes, At<u8*>(shared, 0x7F5F0) = inventory;
+    At<u8*>(world, 0x6F0260) = rooms, At<u8*>(rooms, 0) = room, At<u8*>(world, 0x6F0300) = change;
+    At<u8*>(world, 0x6F02B8) = owner, At<u8*>(owner, 0x10) = body;
+    At<int>(inventory, 0x48) = 1, At<u8*>(inventory, 0x50) = key, At<u8*>(inventory, 0x60) = value, At<u32>(key, 0) = kGreenEnergy;
+    constexpr size_t kAt = 77;
+    At<u8*>(world, 0x570160 + 16 * kAt) = statue, At<u32>(statue, 0x18) = kAt, statue[0x1C] = 0xDB, At<u8*>(statue, 0x10) = info;
+    std::memcpy(info + 0x10, kAltarStatue.bytes, 16);
+    for (int i = 0; i < 3; i++) At<float>(room, 0x48 + 20 * (size_t)i) = 1;
+    const auto stand = [&](const Guid& in, double x) { std::memcpy(room + 0x10, in.bytes, 16), At<double>(body, 0x28) = x; };
+    const auto frame = [&] { std::this_thread::sleep_for(std::chrono::milliseconds(210)), mp4x_story_frame(world); };
+
+    // ---- a new game after the story: what is still to come there
+    __wrap_Fn_7100658484(table.bytes, kGarden.bytes);
+    CHECK(mp4x_story_on() && Goal(table.bytes) >= 1);
+    CHECK(table.Value(kFruit, kEverywhere) == 0 && table.Value(kFightArchive, kForgeZone) == 0 && table.Value(kFightCore, kForgeZone) == 0);
+
+    // ---- what rooms are told: the fruit is given but at the altar; the archive has no keys until Sylux is beaten there
+    const auto told = [&](const Guid& in, const Guid& variable) {
+        stand(in, 0);
+        return (int)(u32)__wrap_Fn_71001028E0(room, world, variable.bytes);
+    };
+    const auto unit = [&](const Guid& in) {
+        u8 tables[0x18] = {};
+        At<u8*>(tables, 0x10) = table.bytes;
+        Guid g = in;
+        __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(nullptr, 0, tables, nullptr, g.bytes, 0);
+    };
+    CHECK(told(kAltar, kFruit) == 0 && told(kCamp, kFruit) == 1 && told(kForge, kFruit) == 1);
+    CHECK(told(kArchive, kKeys[3]) == 0 && told(kForge, kKeys[3]) == 1);
+    unit(kAltar);
+    CHECK(sFruit == 0 && sIceKey == 1);
+    unit(kArchive);
+    CHECK(sFruit == 1 && sIceKey == 0);
+    unit(kCamp);
+    CHECK(sFruit == 1 && sIceKey == 0 && sOwnKey == 0);  // the camp knows which keys she has
+    *VariableIn(table.bytes, kFightArchive, kForgeZone) = 1;
+    unit(kArchive);
+    CHECK(sIceKey == 1);
+    CHECK(told(kArchive, kKeys[3]) == 1);
+    for (const Guid& k : kKeys) *VariableIn(table.bytes, k, kEverywhere) = 1;
+    unit(kCamp);
+    CHECK(sFruit == 1 && sIceKey == 1);
+
+    // ---- games from before: open once, the core only while its item is there
+    int* mark = VariableIn(table.bytes, kMark, kEverywhere);
+    CHECK(mark && *mark & kReopened);
+    const auto older = [&](bool taken) {
+        *VariableIn(table.bytes, kFruit, kEverywhere) = *VariableIn(table.bytes, kFightArchive, kForgeZone) = *VariableIn(table.bytes, kFightCore, kForgeZone) = 1;
+        *mark = (*mark & ~kReopened & ~(1 << kCorePlace)) | (taken ? 1 << kCorePlace : 0);
+        Reopen(table.bytes, mark);
+        return table.Value(kFruit, kEverywhere) == 0 && table.Value(kFightArchive, kForgeZone) == 0 && *mark & kReopened;
+    };
+    CHECK(older(true) && table.Value(kFightCore, kForgeZone) == 1);
+    CHECK(older(false) && table.Value(kFightCore, kForgeZone) == 0);
+    *VariableIn(table.bytes, kFruit, kEverywhere) = 1;
+    Reopen(table.bytes, mark);
+    CHECK(table.Value(kFruit, kEverywhere) == 1);
+
+    // ---- the chip at the core is the game's own; what the round has there comes once Sylux is beaten, wherever in the room she is
+    stand(kPlaces[kCorePlace].room, 0);
+    for (int i = 0; i < 3; i++) At<double>(body, 0x28 + 8 * (size_t)i) = kPlaces[kCorePlace].at[i];
+    frame();
+    CHECK(sGiven == 0 && !(*mark >> kCorePlace & 1));
+    *VariableIn(table.bytes, kFightCore, kForgeZone) = 1;
+    At<double>(body, 0x28) = 40;
+    frame(), frame();
+    CHECK(sGiven == 1 && *mark >> kCorePlace & 1);
+    for (int i = 0; i < 3; i++) At<double>(body, 0x28 + 8 * (size_t)i) = 0;
+
+    // ---- the altar: without crystals its scene comes when she is near, once for each visit
+    stand(kAltar, 20), frame();
+    CHECK(sSent.empty());
+    stand(kAltar, 5), frame(), frame();
+    CHECK(sSent.size() == 1 && sSent[0] == kScanned);
+    stand(kGarden, 5), frame();
+    CHECK(table.Value(kAltarSeen, kAltar) == -1);
+    // with crystals the scene counts as seen before she gets there, and there is something to give
+    At<float>(value, 0) = 40, frame();
+    CHECK(table.Value(kAltarSeen, kAltar) == 1 && table.Value(kToGive, kEverywhere) == 1);
+    stand(kAltar, 5), frame();
+    CHECK(sSent.size() == 1);
+    {  // a round of the story: the first visit makes the entry
+        Table fresh;
+        for (const char* room : {"00000000000000000000000000000001", "00000000000000000000000000000002", "00000000000000000000000000000003"}) fresh.Entry(Guid(room).bytes);
+        fresh.Entry(kEverywhere.bytes);
+        __wrap_Fn_7100EC92B8(fresh.bytes, kGarden.bytes);
+        CHECK(fresh.Value(kToGive, kEverywhere) == -1);
+        __wrap_Fn_7100EC92B8(fresh.bytes, kAltar.bytes);
+        CHECK(fresh.Value(kAltarSeen, kAltar) == 1 && fresh.Value(kToGive, kEverywhere) == 1);
+    }
+    // given: another visit does not ask for the same crystals again
+    *VariableIn(table.bytes, kToGive, kEverywhere) = 0;
+    stand(kGarden, 5), frame();
+    CHECK(table.Value(kToGive, kEverywhere) == 0);
+    // a list that is full grows and keeps what it has
+    u8 entry[0x28] = {};
+    for (int i = 0; i < 10; i++) Put(entry, i < 5 ? kKeys[i] : kStory[1 + i].guid, i);
+    Put(entry, kKeys[2], 77);
+    CHECK(At<int>(entry, 0x18) == 10 && At<int>(entry, 0x1C) >= 10);
+    const u8* list = At<u8*>(entry, 0x20);
+    for (int i = 0; i < 10; i++) CHECK(At<int>(list + 0x24 * i, 0x14) == (i == 2 ? 77 : i));
+    return Done();
+}

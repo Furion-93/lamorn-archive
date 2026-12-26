@@ -1,21 +1,14 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/HeapOwner.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj12DC168 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
-    u8 mPad18[0x18];
+    u8 mPad18[0x8];
+    u64 mUnk20;  // 0x20
+    u8 mPad28[0x8];
     u64 mUnk30;  // 0x30
 };
 
@@ -24,7 +17,7 @@ void Init12DC168(Obj12DC168* self);
 // 0x71012DC168
 void Init12DC168(Obj12DC168* self) {
     u64 v0 = self->mUnk30;
-    u64 v1 = At<u64>(self, 0x20);
+    u64 v1 = self->mUnk20;
     u64 m17;
     if (v1 != v0) {
         u64 m11;
@@ -34,11 +27,8 @@ void Init12DC168(Obj12DC168* self) {
             if (t4 == 0) {  // warm 10
                 m5 = v0;  // cold
             } else {  // warm 10
-                u64 v6 = At<u64>((void*)t4, 0x0);  // cold
-                u64 v7 = At<u64>((void*)v6, 0x30);  // cold
-                Pair2 p0 = ((Pair2 (*)(u64, u64))v7)(t4, v0);  // cold
-                u64 y0 = p0.y;  // cold
-                m5 = y0;  // cold
+                Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // cold
+                m5 = p0.y;  // cold
             }
             m11 = m5;  // warm 10
         } else {
@@ -49,23 +39,14 @@ void Init12DC168(Obj12DC168* self) {
         At<void*>(self, 0x20) = (u8*)self + 0x18;
         m17 = v0;
     }
-    u64 v8 = self->mUnk10;
-    u32 m19;
-    u32 t6 = __atomic_sub_fetch((u32*)((u8*)v8 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m19 = t6;
-    if (!((s32)m19 > (s32)0x0u)) {
+    if ((s32)DROP_REF_COUNT(self->mUnk10) <= 0) {
         u64 v9 = self->mUnk10;
-        u64 v10 = At<u64>((void*)v9, 0x0);
-        u64 v11 = At<u64>((void*)v10, 0x8);
-        ((void (*)(u64, u64))v11)(v9, m17);
+        ((void (*)(u64, u64))VtableEntry(v9, 0x8))(v9, m17);
     }
     u64 t13 = (u64)HeapOwner(self);
     if (t13 == 0) {
         return;  // cold
-    } else {
-        u64 v16 = At<u64>((void*)t13, 0x0);
-        u64 v17 = At<u64>((void*)v16, 0x30);
-        ((u64 (*)(u64, void*, u64))v17)(t13, self, v17);
-        return;
     }
+    u64 v17 = At<u64>(At<u64>(t13, 0), 0x30);
+    ((u64 (*)(u64, void*, u64))v17)(t13, self, v17);
 }

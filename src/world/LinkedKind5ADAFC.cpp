@@ -61,3 +61,39 @@ u64 LinkedValue35747C(ChainOwner35747C* owner, EntityWorld* world) {
     e->GetTypeId();
     return e->mValue;
 }
+
+struct ChainOwner5D19AC {
+    u8 mUnk00[0x34];
+    u32 mHandle;  // 0x34
+};
+
+u64 LinkedValue5D19AC(ChainOwner5D19AC* owner, EntityWorld* world) __asm__("Fn_71005D19AC");  // 0x71005D19AC
+
+// 0x71005D19AC
+u64 LinkedValue5D19AC(ChainOwner5D19AC* owner, EntityWorld* world) {
+    u32 handle = owner->mHandle;
+    EntityEntry* entries = world->mEntries;
+    ChainEntity35747C* e = (ChainEntity35747C*)entries[handle & 0x1FFFF].mEntity;
+    e->GetTypeId();
+    e = (ChainEntity35747C*)entries[e->mLinkHandle & 0x1FFFF].mEntity;
+    e->GetTypeId();
+    return e->mValue;
+}
+
+struct ChainOwner12D87FC {
+    u8 mUnk00[0x24];
+    u32 mHandle;  // 0x24
+};
+
+u64 LinkedValue12D87FC(ChainOwner12D87FC* owner, EntityWorld* world) __asm__("Fn_71012D87FC");  // 0x71012D87FC
+
+// 0x71012D87FC
+u64 LinkedValue12D87FC(ChainOwner12D87FC* owner, EntityWorld* world) {
+    u32 handle = owner->mHandle;
+    EntityEntry* entries = world->mEntries;
+    ChainEntity35747C* e = (ChainEntity35747C*)entries[handle & 0x1FFFF].mEntity;
+    e->GetTypeId();
+    e = (ChainEntity35747C*)entries[e->mLinkHandle & 0x1FFFF].mEntity;
+    e->GetTypeId();
+    return e->mValue;
+}

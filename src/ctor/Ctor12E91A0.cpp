@@ -1,34 +1,50 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
 void Fn_71002DB3E0(u64, void*) __asm__("Fn_71002DB3E0");
-f32 Fn_EvaluateCurveAt(void*, u64, f32) __asm__("_Z15EvaluateCurveAtPKvfS0_");
+f32 EvaluateCurveAt(void*, u64, f32) __asm__("_Z15EvaluateCurveAtPKvfS0_");
 
 struct Obj12E91A0 {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     u64 mUnk08;  // 0x08
 };
 
-Floats3f Fn_71012E91A0(Obj12E91A0* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2) __asm__("Fn_71012E91A0");
+struct Arg1_12E91A0 {
+    u8 mPad00[0x6F0268];
+    u64 mUnk6F0268;  // 0x6F0268
+    u8 mPad6F0270[0x40];
+    u64 mUnk6F02B0;  // 0x6F02B0
+};
+
+struct Arg2_12E91A0 {
+    u64 mUnk00;  // 0x00
+    u32 mUnk08;  // 0x08
+};
+
+struct Arg3_12E91A0 {
+    f32 mUnk00;  // 0x00
+    u8 mPad04[0x4];
+    f32 mUnk08;  // 0x08
+};
+
+Floats3f Fn_71012E91A0(Obj12E91A0* self, Arg1_12E91A0* a1, Arg2_12E91A0* a2, Arg3_12E91A0* a3, f32 f0, f32 f1,
+                       f32 f2) __asm__("Fn_71012E91A0");
 
 // 0x71012E91A0
-Floats3f Fn_71012E91A0(Obj12E91A0* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2) {
+Floats3f Fn_71012E91A0(Obj12E91A0* self, Arg1_12E91A0* a1, Arg2_12E91A0* a2, Arg3_12E91A0* a3, f32 f0, f32 f1, f32 f2) {
     alignas(16) u8 frame[0x10];
-    f32 v0 = At<f32>(a3, 0x0);
-    f32 v1 = At<f32>(a3, 0x8);
+    f32 v0 = a3->mUnk00;
+    f32 v1 = a3->mUnk08;
     f32 t0 = v0 * v0;
     f32 t1 = __builtin_elementwise_fma(v1, v1, t0);
     f32 m0;
@@ -55,39 +71,24 @@ Floats3f Fn_71012E91A0(Obj12E91A0* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1,
         m1 = t11;
         m2 = t8;
     }
-    u64 v3 = self->mUnk08;
-    f32 r0 = Fn_EvaluateCurveAt((u8*)v3 + 0x38, 0x0, m0);
-    u64 v4 = At<u64>(a2, 0x0);
-    u64 v5 = At<u64>(a1, 0x6F02B0);
-    At<u64>(frame, 0x0) = v4;
-    u32 v6 = At<u32>(a2, 0x8);
-    At<u32>(frame, 0x8) = v6;
-    Fn_71002DB3E0(v5, (frame + 0x0));
-    u64 v7 = self->mUnk08;
+    f32 r0 = EvaluateCurveAt(((u8*)self->mUnk08) + 0x38, 0, m0);
+    u64 v4 = a2->mUnk00;
+    u64 v5 = a1->mUnk6F02B0;
+    At<u64>(frame, 0) = v4;
+    At<u32>(frame, 0x8) = a2->mUnk08;
+    Fn_71002DB3E0(v5, frame);
     f32 v8 = At<f32>(frame, 0x4);
     f32 v9 = At<f32>(a2, 0x4);
-    f32 v10 = At<f32>((void*)v7, 0x84);
-    f32 t13 = v8 + v10;
+    f32 v10 = At<f32>(self->mUnk08, 0x84);
     f32 m7;
-    if (t13 < v9) {
-        u64 v11 = At<u64>(a1, 0x6F0268);
-        u64 v12 = At<u64>((void*)v11, 0x20);
-        f32 m5;
-        if (v12 == 0) {
-            m5 = v8;
-        } else {
-            u64 v13 = At<u64>((void*)v12, 0x38);
-            f32 v14 = At<f32>((void*)v13, 0x40);
-            m5 = v14;
-        }
+    if ((v8 + v10) < v9) {
+        u64 v12 = At<u64>(a1->mUnk6F0268, 0x20);
+        f32 m5 = v12 == 0 ? v8 : At<f32>(At<u64>(v12, 0x38), 0x40);
         m7 = m5;
     } else {
         m7 = v8;
     }
-    f32 t14 = v8 - m7;
-    f32 v15 = At<f32>(frame, 0x8);
-    f32 t15 = (t14 >= 0.0f) ? v8 : m7;
-    f32 t16 = r0 + t15;
-    f32 v16 = At<f32>(frame, 0x0);
-    return {v16, t16, v15};
+    f32 t16 = r0 + (((v8 - m7) >= 0.0f) ? v8 : m7);
+    f32 v16 = At<f32>(frame, 0);
+    return {v16, t16, At<f32>(frame, 0x8)};
 }

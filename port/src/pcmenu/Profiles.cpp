@@ -29,7 +29,7 @@ std::string gPath;
 bool Belongs(int id) {
     switch (id) {
     case Quality:  // follows from the others
-    case Language: case Randomizer: case RandoSeed: case RandoLogic: case RandoFree: case FreeGame: return false;
+    case Language: case Randomizer: case RandoSeed: case RandoLogic: case RandoFree: case RandoStory: case RandoSmall: case RandoColours: case RandoKeys: case RandoHints: case FreeGame: return false;
     default: return true;
     }
 }

@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71017C7638[] __asm__("g_71017C7638");
 void Fn_71001FB310(void*) __asm__("Fn_71001FB310");
 
 struct Obj527004 {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     u8 mUnk1C;  // 0x1C
     u8 mPad1D[0x2B];
     u64 mUnk48;  // 0x48
@@ -30,56 +26,37 @@ u32 Init527004(Obj527004* self, u64 a1, u64 a2) {
     u64 v0 = self->mUnk470;
     At<void*>(loc8, 0x8) = G_71017C7638;
     At<u64>(loc8, 0x10) = a1;
-    u64 v1 = At<u64>((void*)v0, 0x0);
-    u64 v2 = At<u64>((void*)v1, 0x20);
-    u64 r0 = ((u64 (*)(u64))v2)(v0);
-    u64 v3 = At<u64>((void*)r0, 0x0);
-    u64 v4 = At<u64>((void*)v3, 0xD8);
-    u64 r1 = ((u64 (*)(u64))v4)(r0);
+    u64 r0 = ((u64 (*)(u64))VtableEntry(v0, 0x20))(v0);
+    u64 r1 = ((u64 (*)(u64))VtableEntry(r0, 0xD8))(r0);
     At<u64>(loc8, 0x28) = r1;
     u64 v5 = self->mUnk470;
-    u64 v6 = At<u64>((void*)v5, 0x0);
-    u64 v7 = At<u64>((void*)v6, 0x20);
-    u64 r2 = ((u64 (*)(u64))v7)(v5);
-    u64 v8 = At<u64>((void*)r2, 0x0);
-    u64 v9 = At<u64>((void*)v8, 0xB8);
-    u64 r3 = ((u64 (*)(u64))v9)(r2);
-    u32 t0 = (u32)((u32)r3 & 0x1u);
+    u64 r2 = ((u64 (*)(u64))VtableEntry(v5, 0x20))(v5);
+    u64 r3 = ((u64 (*)(u64))VtableEntry(r2, 0xB8))(r2);
+    u32 t0 = (u32)r3 & 1;
     u64 v10 = self->mUnk470;
-    At<u8>(loc8, 0x31) = 0x0;
+    At<u8>(loc8, 0x31) = 0;
     At<u8>(loc8, 0x30) = (u8)t0;
-    u64 v11 = At<u64>((void*)v10, 0x0);
-    u64 v12 = At<u64>((void*)v11, 0x20);
-    u64 r4 = ((u64 (*)(u64))v12)(v10);
-    u64 v13 = At<u64>((void*)r4, 0x0);
-    u64 v14 = At<u64>((void*)v13, 0xB8);
-    u64 r5 = ((u64 (*)(u64))v14)(r4);
+    u64 r4 = ((u64 (*)(u64))VtableEntry(v10, 0x20))(v10);
+    u64 r5 = ((u64 (*)(u64))VtableEntry(r4, 0xB8))(r4);
     u32 m12;
     if ((((u32)r5 >> 0) & 1) == 0) {
-        m12 = 0x0;  // cold
+        m12 = 0;  // cold
     } else {
         u64 v15 = self->mUnk470;
-        u32 t1 = (u32)(((u32)a2 == 0x1u) ? 1 : 0);
-        At<u64>(loc8, 0x0) = (u64)t1;
-        u64 v16 = At<u64>((void*)v15, 0x0);
-        u64 v17 = At<u64>((void*)v16, 0x18);
-        u64 r6 = ((u64 (*)(u64))v17)(v15);
-        u64 v18 = At<u64>((void*)r6, 0x0);
-        u64 v19 = At<u64>((void*)v18, 0x48);
-        u64 r7 = ((u64 (*)(u64, void*, void*))v19)(r6, (loc8 + 0x8), (loc8 + 0x0));
+        u32 t1 = (u32)(((u32)a2 == 1) ? 1 : 0);
+        At<u64>(loc8, 0) = (u64)t1;
+        u64 r6 = ((u64 (*)(u64))VtableEntry(v15, 0x18))(v15);
+        u64 r7 = ((u64 (*)(u64, void*, void*))VtableEntry(r6, 0x48))(r6, loc8 + 0x8, loc8);
         u64 v20 = self->mUnk48;
-        if (!(v20 == 0)) {
-            u32 v21 = (u32)self->mUnk1C;
-            u32 t2 = (u32)(v21 & 0xF8u);
+        if (v20 != 0) {
+            u32 t2 = self->mUnk1C & 0xF8u;
             u64 v22 = self->mUnkC8;
-            u64 v23 = At<u64>((void*)v20, 0x0);
-            u32 t3 = (u32)(((t2 != 0xD8u) ? v22 != 0x0ull : 1) ? 1 : 0);
-            u64 v24 = At<u64>((void*)v23, 0x10);
-            ((void (*)(u64, void*, u64))v24)(v20, (u8*)self + 0x40, (u64)t3);
+            u64 v23 = At<u64>(v20, 0);
+            u32 t3 = t2 == 0xD8u || v22 != 0;
+            ((void (*)(u64, void*, u64))At<u64>(v23, 0x10))(v20, (u8*)self + 0x40, (u64)t3);
         }
         m12 = (u32)r7;
     }
-    Fn_71001FB310((loc8 + 0x8));
-    u32 t4 = (u32)(m12 & 0x1u);
-    return t4;
+    Fn_71001FB310(loc8 + 0x8);
+    return m12 & 1;
 }

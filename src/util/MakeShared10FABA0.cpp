@@ -372,3 +372,23 @@ SharedRef11AF1B0 MakeShared11AF1B0() {
     r.control = b;
     return r;
 }
+
+extern u8 kCtrlVtbl1089770[] __asm__("g_71017E69B8");
+extern u8 kObjVtbl1089770[] __asm__("g_71017E6908");
+
+SharedRef10F9B10 MakeShared1089770() __asm__("Fn_7101089770");  // 0x7101089770
+
+// 0x7101089770
+SharedRef10F9B10 MakeShared1089770() {
+    Block10F9B10* b = (Block10F9B10*)operator new(0x28, "NA(0)", nullptr);
+    b->mObj.mVtable = kObjVtbl1089770;
+    b->mRefCount = 1;
+    b->mVtable = kCtrlVtbl1089770;
+    b->mObj.mRange = 0x100000000ull;
+    b->mObj.mA = 0;
+    b->mObj.mFlag = 0;
+    SharedRef10F9B10 r;
+    r.object = &b->mObj;
+    r.control = b;
+    return r;
+}

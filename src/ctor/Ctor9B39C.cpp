@@ -1,17 +1,14 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include <arm_neon.h>
+
 #include "types.h"
 #include "game/EntityLookup.h"
-#include <arm_neon.h>
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Elem10 {
     u8 mData[0x10];
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f32 G_71013BEEAC __asm__("g_71013BEEAC");
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
@@ -19,9 +16,9 @@ extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
 f32 Fn_710009B5F8(void*, void*, u64, f32) __asm__("Fn_710009B5F8");
 
 struct Obj9B39C {
-    u8 mPad0[0x4];
+    u8 mPad00[0x4];
     u32 mUnk04;  // 0x04
-    u8 mPad8[0x10];
+    u8 mPad08[0x10];
     u64 mUnk18;  // 0x18
     u64 mUnk20;  // 0x20
     u64 mUnk28;  // 0x28
@@ -40,23 +37,19 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) __asm__("Fn_710009B39C");
 // 0x710009B39C
 void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
     f32 v0 = self->mUnk114;
-    u32 v1 = (u32)self->mUnk12A;
-    u64 m143;
+    u32 v1 = self->mUnk12A;
     if (v1 != 0) {
         f32 t0 = __builtin_fabsf(v0);
         f32 v2 = G_71013BEEAC;
-        u64 m136;
         if (t0 < v2) {
             f32 r0 = Fn_710009B5F8(self, a1, a2, v0);  // cold
             self->mUnk114 = r0;  // cold
-            m136 = 0x0;  // cold
         } else {
             u32 v3 = self->mUnk110;
-            u64 m128;
             u64 m120;
             EntityBase* ent0 = FindTypedEntityEven((EntityWorld*)a1, v3, 0xF0240D23u);
             if (!ent0) {
-                m120 = (u64)(u64)self;
+                m120 = (u64)self;
             } else {
                 u64 m112;
                 u64 m104;
@@ -68,25 +61,22 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                 u64 v11 = self->mUnk28;
                 u64 m83;
                 if (v9 != 0) {
-                    u64 t5 = (u64)(v11 & 0x1ull);
                     f32 v12 = self->mUnk114;
                     u64 t6 = (u64)(v9 + (u64)((s64)v11 >> 1));
                     u64 m0;
-                    if (t5 == 0) {
+                    if ((v11 & 1) == 0) {
                         m0 = v10;
                     } else {
-                        u64 v13 = At<u64>((void*)t6, 0x0);
-                        u64 t7 = (u64)((u8*)v13) + v10;
-                        u64 v14 = At<u64>((void*)t7, 0x0);
+                        u64 t7 = (u64)((u8*)At<u64>(t6, 0)) + v10;
+                        u64 v14 = At<u64>(t7, 0);
                         m0 = v14;
                     }
                     f32 r2 = ((f32 (*)(u64, void*, f32))m0)(t6, a1, v12);
                     self->mUnk114 = r2;
-                    m83 = 0x0;
+                    m83 = 0;
                 } else {
-                    u64 t8 = (u64)(v11 & 0x1ull);
-                    u64 t9 = (u64)(t8 | v10);
-                    u32 t10 = (u32)(((v11 != 0x0ull) ? t9 == 0x0ull : 1) ? 1 : 0);
+                    u64 t8 = v11 & 1;
+                    u32 t10 = (u32)((v11 == 0 || (t8 | v10) == 0) ? 1 : 0);
                     u64 m76;
                     if (v10 != 0) {
                         f32 v15 = self->mUnk114;
@@ -95,14 +85,13 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                         if (t8 == 0) {
                             m2 = v10;
                         } else {
-                            u64 v16 = At<u64>((void*)t11, 0x0);
+                            u64 v16 = At<u64>(t11, 0);
                             u64 t12 = (u64)((u8*)v16) + v10;
-                            u64 v17 = At<u64>((void*)t12, 0x0);
-                            m2 = v17;
+                            m2 = At<u64>(t12, 0);
                         }
                         f32 r3 = ((f32 (*)(u64, void*, f32))m2)(t11, a1, v15);
                         self->mUnk114 = r3;
-                        m76 = 0x0;
+                        m76 = 0;
                     } else {
                         u64 m69;
                         if (t10 == 0) {
@@ -112,14 +101,13 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                             if (t8 == 0) {
                                 m4 = v10;
                             } else {
-                                u64 v19 = At<u64>((void*)t13, 0x0);
-                                u64 t14 = (u64)((u8*)v19) + v10;
-                                u64 v20 = At<u64>((void*)t14, 0x0);
+                                u64 t14 = (u64)((u8*)At<u64>(t13, 0)) + v10;
+                                u64 v20 = At<u64>(t14, 0);
                                 m4 = v20;
                             }
                             f32 r4 = ((f32 (*)(u64, void*, f32))m4)(t13, a1, v18);
                             self->mUnk114 = r4;
-                            m69 = 0x0;
+                            m69 = 0;
                         } else {
                             u64 v21 = self->mUnk30;
                             u64 m62;
@@ -130,14 +118,13 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                                 if (t8 == 0) {
                                     m6 = v10;
                                 } else {
-                                    u64 v23 = At<u64>((void*)t15, 0x0);
-                                    u64 t16 = (u64)((u8*)v23) + v10;
-                                    u64 v24 = At<u64>((void*)t16, 0x0);
+                                    u64 t16 = (u64)((u8*)At<u64>(t15, 0)) + v10;
+                                    u64 v24 = At<u64>(t16, 0);
                                     m6 = v24;
                                 }
                                 f32 r5 = ((f32 (*)(u64, void*, f32))m6)(t15, a1, v22);
                                 self->mUnk114 = r5;
-                                m62 = 0x0;
+                                m62 = 0;
                             } else {
                                 u32 v25 = self->mUnk04;
                                 u64 m54;
@@ -149,21 +136,20 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                                     u64 m40;
                                     u64 m33;
                                     u64 v26 = (u64)ent1;
-                                    u64 v31 = At<u64>((void*)v26, 0x2E8);
-                                    u64 v32 = At<u64>((void*)v31, 0x0);
-                                    u64 v33 = At<u64>((void*)v32, 0x8);
-                                    if (!(v33 == 0)) {
-                                        u32 v34 = (u32)At<u16>((void*)v33, 0x16);
-                                        u64 t21 = (u64)(v33 + (u64)v34);
-                                        u32 v35 = (u32)At<u16>((void*)t21, 0x2A);
-                                        if (!(v35 == 0)) {
+                                    u64 v32 = At<u64>(At<u64>(v26, 0x2E8), 0);
+                                    u64 v33 = At<u64>(v32, 0x8);
+                                    if (v33 != 0) {
+                                        u32 v34 = At<u16>(v33, 0x16);
+                                        u64 t21 = v33 + (u64)v34;
+                                        u32 v35 = At<u16>(t21, 0x2A);
+                                        if (v35 != 0) {
                                             u64 t22 = (u64)(s16)v35;
-                                            u64 t23 = (u64)(t21 + t22);
-                                            f32 v36 = At<f32>((void*)t23, 0x10);
-                                            f32 v37 = At<f32>((void*)t23, 0x14);
+                                            u64 t23 = t21 + t22;
+                                            f32 v36 = At<f32>(t23, 0x10);
+                                            f32 v37 = At<f32>(t23, 0x14);
                                             f32 t24 = v36 * v36;
                                             f32 t25 = __builtin_elementwise_fma(v37, v37, t24);
-                                            f32 v38 = At<f32>((void*)t23, 0x18);
+                                            f32 v38 = At<f32>(t23, 0x18);
                                             f32 t26 = __builtin_elementwise_fma(v38, v38, t25);
                                             f32 m8;
                                             if (!(t26 > 0.0f)) {
@@ -180,16 +166,13 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                                                 v4f t34 = vcombine_f32(vmul_f32(vget_low_f32(t33), vget_low_f32(t33)), vdup_n_f32(0));
                                                 v4f t35 = vcombine_f32(vrsqrts_f32(vget_low_f32(t29), vget_low_f32(t34)), vdup_n_f32(0));
                                                 v4f t36 = vcombine_f32(vmul_f32(vget_low_f32(t33), vget_low_f32(t35)), vdup_n_f32(0));
-                                                f32 t37 = t26 * vgetq_lane_f32(t36, 0);
-                                                m8 = t37;
+                                                m8 = t26 * vgetq_lane_f32(t36, 0);
                                             }
                                             u32 v40 = self->mUnk100;
                                             f32 v41 = self->mUnk114;
-                                            u32 t38 = (u32)((v40 == 0x1u) ? (u32)-1 : 0);
-                                            u32 t39 = (u32)((v40 != 0x0u) ? t38 : 0x0u + 1);
-                                            f32 t40 = (f32)(s32)t39;
-                                            f32 t41 = __builtin_elementwise_fma(m8, t40, v41);
-                                            self->mUnk114 = t41;
+                                            u32 t38 = (v40 == 1) ? (u32)-1 : 0;
+                                            f32 t40 = (f32)(s32)((v40 != 0) ? t38 : 0 + 1);
+                                            self->mUnk114 = __builtin_elementwise_fma(m8, t40, v41);
                                         }
                                     }
                                     m33 = (u64)r1;
@@ -205,39 +188,32 @@ void Fn_710009B39C(Obj9B39C* self, u8* a1, u64 a2) {
                     }
                     m83 = m76;
                 }
-                u64 v42 = At<u64>((void*)v4, 0x30);
-                f32 v43 = At<f32>((void*)v4, 0x168);
+                u64 v42 = At<u64>(v4, 0x30);
+                f32 v43 = At<f32>(v4, 0x168);
                 f32 v44 = self->mUnk114;
-                u32 v45 = (u32)At<u8>((void*)v42, 0x40);
-                if (v45 != 0) {
+                if (At<u8>(v42, 0x40) != 0) {
                     if (v44 > v43) {
                         f32 t42 = v44 - v43;
                         self->mUnk114 = t42;
                     } else {
                         if (!(!(v44 < 0.0f))) {
-                            f32 t43 = v43 + v44;
-                            self->mUnk114 = t43;
+                            self->mUnk114 = v43 + v44;
                         }
                     }
                 } else {
                     f32 t44 = 0.0f - v44;
                     f32 t45 = (t44 >= 0.0f) ? 0.0f : v44;
                     f32 t46 = t45 - v43;
-                    f32 t47 = (t46 >= 0.0f) ? v43 : t45;
-                    self->mUnk114 = t47;
+                    self->mUnk114 = (t46 >= 0.0f) ? v43 : t45;
                 }
                 m96 = m83;
                 m104 = m96;
                 m112 = m104;
                 m120 = m112;
             }
-            m128 = m120;
-            m136 = m128;
         }
-        m143 = m136;
     } else {
         f32 r7 = Fn_710009B5F8(self, a1, a2, v0);
         self->mUnk114 = r7;
-        m143 = 0x0;
     }
 }

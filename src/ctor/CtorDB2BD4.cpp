@@ -1,11 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 void Fn_710010F100(void*, u32) __asm__("Fn_710010F100");
 
-struct ObjDB2BD4 {
-    u8 mData[1];
-};
+struct ObjDB2BD4;
 
 struct RetDB2BD4 {
     u8 mPad0[0x18];

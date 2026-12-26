@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f64 G_71013BF3C8 __asm__("g_71013BF3C8");
 extern const f64 G_71013BF4D0 __asm__("g_71013BF4D0");
@@ -22,9 +18,7 @@ extern f32 G_7101874868 __asm__("g_7101874868");
 extern f32 G_710187486C __asm__("g_710187486C");
 extern u64 G_7101874870 __asm__("g_7101874870");
 
-struct ObjE25DE0 {
-    u8 mData[1];
-};
+struct ObjE25DE0;
 
 Floats4f InitE25DE0(ObjE25DE0* self);
 

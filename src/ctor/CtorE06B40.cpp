@@ -1,12 +1,9 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
-typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "types.h"
+#include "util/RawMemory.h"
+typedef float32x4_t v4f;
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
@@ -14,11 +11,13 @@ extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
 
 struct ObjE06B40 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
     u32 mUnk20;  // 0x20
-    u8 mPad24[0xC];
+    f32 mUnk24;  // 0x24
+    f32 mUnk28;  // 0x28
+    u32 mUnk2C;  // 0x2C
     f32 mUnk30;  // 0x30
     u32 mUnk34;  // 0x34
 };
@@ -27,29 +26,29 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
 
 // 0x7100E06B40
 u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, u8* a7) {
-    u64 v0 = At<u64>(a3, 0x0);
-    u64 v1 = At<u64>((void*)v0, 0x10);
+    u8* v0 = At<u8*>(a3, 0);
+    u64 v1 = At<u64>(v0, 0x10);
     bool r0 = ((bool (*)(void*, void*, void*))v1)(a3, self, (u8*)self + 0x10);
     u32 m105;
     if (!r0) {
-        m105 = 0x0;
+        m105 = 0;
     } else {
         u32 v2 = self->mUnk34;
         f32 m3;
         v4f m1;
         f32 m2;
         if (v2 != 0) {
-            u64 v3 = At<u64>(a1, 0x0);
+            u64 v3 = At<u64>(a1, 0);
             u64 v4 = At<u64>(a1, 0x8);
             u64 v5 = At<u64>(a1, 0x10);
             u64 v6 = At<u64>(a1, 0x18);
             u64 v7 = At<u64>(a1, 0x20);
             u64 v8 = At<u64>(a1, 0x28);
-            u32 v9 = At<u32>(self, 0x2C);
+            u32 v9 = self->mUnk2C;
             v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v7), vcreate_u64(v8))));
             v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v7), vcreate_u64(v8))));
-            v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
-            v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+            v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
+            v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
             v4f t4 = vzip1q_f32(t0, t2);
             v4f t5 = vzip2q_f32(t0, t2);
             v4f t6 = vzip1q_f32(t1, t3);
@@ -67,8 +66,8 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
             m2 = t13;
         } else {
             f32 v11 = At<f32>(a1, 0xC);
-            f32 v12 = At<f32>(self, 0x24);
-            f32 v13 = At<f32>(self, 0x28);
+            f32 v12 = self->mUnk24;
+            f32 v13 = self->mUnk28;
             f32 t15 = v11 + v12;
             f32 v14 = At<f32>(a1, 0x1C);
             f32 v15 = At<f32>(a1, 0x2C);
@@ -79,7 +78,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
             m1 = vsetq_lane_f32(t15, vdupq_n_f32(0), 0);
             m2 = t17;
         }
-        f32 v17 = At<f32>(a2, 0x0);
+        f32 v17 = At<f32>(a2, 0);
         f32 v18 = At<f32>(a2, 0x4);
         f32 t18 = m3 - v18;
         f32 v19 = At<f32>(a2, 0x8);
@@ -92,17 +91,17 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
         f32 t24 = __builtin_elementwise_fma(t20, t20, t23);
         u32 m96;
         if (t24 < t21) {
-            At<u32>(a5, 0x0) = 0x0;
+            At<u32>(a5, 0) = 0;
             u64 v21 = self->mUnk10;
             u64 v22 = self->mUnk18;
             u32 v23 = self->mUnk20;
             At<u32>(a7, 0x10) = v23;
-            At<u64>(a7, 0x0) = v21;
+            At<u64>(a7, 0) = v21;
             At<u64>(a7, 0x8) = v22;
-            At<u32>(a6, 0x0) = 0x0;
+            At<u32>(a6, 0) = 0;
             At<f32>(a6, 0x4) = 1.0f;
-            At<u32>(a6, 0x8) = 0x0;
-            m96 = 0x1;
+            At<u32>(a6, 0x8) = 0;
+            m96 = 1;
         } else {
             f32 v24 = At<f32>(a2, 0x24);
             f32 v25 = At<f32>(a2, 0x28);
@@ -112,7 +111,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
             f32 t27 = __builtin_elementwise_fma(t20, v26, t26);
             u32 m78;
             if (t27 < 0.0f) {
-                m78 = 0x0;
+                m78 = 0;
             } else {
                 f32 t28 = t27 * t27;
                 f32 t29 = t28 - t24;
@@ -135,7 +134,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
                     f32 t42 = t27 - t41;
                     u32 m42;
                     if (!(t42 < v27)) {
-                        m42 = 0x0;
+                        m42 = 0;
                     } else {
                         f32 t43 = v24 * t42;
                         f32 t44 = v17 + t43;
@@ -145,7 +144,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
                         f32 m27;
                         f32 m28;
                         if ((u32)(0x7F800000u & (u32)~t46) == 0) {
-                            m25 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                            m25 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                             m27 = 0.0f;
                             m28 = 0.0f;
                         } else {
@@ -157,7 +156,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
                             f32 m18;
                             f32 m19;
                             if ((u32)(0x7F800000u & (u32)~t50) == 0) {
-                                m17 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                                m17 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                                 m18 = 0.0f;
                                 m19 = 0.0f;
                             } else {
@@ -169,7 +168,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
                                 f32 m12;
                                 f32 m13;
                                 if ((u32)(0x7F800000u & (u32)~t54) == 0) {
-                                    m11 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                                    m11 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                                     m12 = 0.0f;
                                     m13 = 0.0f;
                                 } else {
@@ -181,7 +180,7 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
                                     f32 m7;
                                     f32 m8;
                                     if (!(t57 >= v29)) {
-                                        m6 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                                        m6 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                                         m7 = 0.0f;
                                         m8 = 0.0f;
                                     } else {
@@ -218,21 +217,21 @@ u32 InitE06B40(ObjE06B40* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, u8* a6, 
                             m27 = m18;
                             m28 = m19;
                         }
-                        At<f32>(a5, 0x0) = t42;
+                        At<f32>(a5, 0) = t42;
                         u64 v30 = self->mUnk10;
                         u64 v31 = self->mUnk18;
                         u32 v32 = self->mUnk20;
                         At<u32>(a7, 0x10) = v32;
-                        At<u64>(a7, 0x0) = v30;
+                        At<u64>(a7, 0) = v30;
                         At<u64>(a7, 0x8) = v31;
-                        At<f32>(a6, 0x0) = vgetq_lane_f32(m25, 0);
+                        At<f32>(a6, 0) = vgetq_lane_f32(m25, 0);
                         At<f32>(a6, 0x4) = m27;
                         At<f32>(a6, 0x8) = m28;
-                        m42 = 0x2;
+                        m42 = 2;
                     }
                     m60 = m42;
                 } else {
-                    m60 = 0x0;
+                    m60 = 0;
                 }
                 m78 = m60;
             }

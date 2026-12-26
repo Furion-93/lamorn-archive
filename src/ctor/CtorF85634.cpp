@@ -1,20 +1,10 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-#include "util/InlineRelease.h"
 #include "util/InlineBufRelease.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/InlineRelease.h"
 
 struct ObjF85634 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u32 mUnk18;  // 0x18
     u8 mPad1C[0x4];
     u64 mUnk20;  // 0x20
@@ -33,18 +23,12 @@ void InitF85634(ObjF85634* self, u64 a1) {
     u64 v8 = self->mUnk20;
     u64 v9 = (u64)(s32)self->mUnk18;
     if ((u32)v9 != 0) {
-        u64 t8 = (u64)(v8 + (v9 << 4));
+        u64 t8 = v8 + (v9 << 4);
         u64 l2 = v8;
-        for (;;) {
+        do {
             ReleaseRefAt((u8*)l2 + 0x8);
-            if ((u64)((u64)l2 + 0x10) != t8) {
-                u64 nl2 = (u64)((u64)l2 + 0x10);
-                l2 = nl2;
-                continue;
-            } else {
-                break;
-            }
-        }
+            l2 = (u64)l2 + 0x10;
+        } while (l2 != t8);
     }
     InlineBufRelease((u8*)self + 0x8);
     HeapFreeNonNull(self);

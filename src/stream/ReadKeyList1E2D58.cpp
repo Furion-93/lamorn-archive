@@ -43,7 +43,7 @@ extern const f32 kKeyEpsilon1E2D58 __asm__("g_71013BE530");  // 0x71013BE530
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
         data = (Key1E2D58*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else {
         data = (Key1E2D58*)operator new[](bytes, "NA(0)", nullptr);

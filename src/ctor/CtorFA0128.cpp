@@ -1,14 +1,9 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjFA0128 {
-    u8 mPad0[0xF0];
+    u8 mPad00[0xF0];
     u32 mUnkF0;  // 0xF0
 };
 
@@ -19,48 +14,43 @@ u32 Fn_7100FA0128(ObjFA0128* self, u64 a1) {
     u32 v0 = self->mUnkF0;
     u32 m76;
     u64 m77;
-    if ((u32)(v0 + 0x1u) == 0) {
-        m76 = 0x0;
-        m77 = 0x0;
+    if ((u32)(v0 + 1) == 0) {
+        m76 = 0;
+        m77 = 0;
     } else {
         u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
-        u64 t2 = (u64)((u8*)t1) + 0x570160ull;
-        u64 v1 = At<u64>((void*)t2, 0x0);
+        u8* t2 = (u8*)((u64)((u8*)t1) + 0x570160ull);
+        u64 v1 = At<u64>(t2, 0);
         u32 m57;
         u64 m58;
         if (v1 == 0) {
-            m57 = 0x0;
+            m57 = 0;
             m58 = t1;
         } else {
-            u32 v2 = At<u32>((void*)v1, 0x18);
+            u32 v2 = At<u32>(v1, 0x18);
             u32 m38;
             u64 m39;
             if (v2 != v0) {
-                m38 = 0x0;
+                m38 = 0;
                 m39 = (u64)v2;
             } else {
-                u32 v3 = (u32)At<u8>((void*)v1, 0x1C);
-                u32 t3 = (u32)(v3 & 0x6u);
+                u32 t3 = (u32)(((u32)At<u8>(v1, 0x1C)) & 6);
                 u32 m19;
                 u64 m20;
-                if (t3 != 0x2u) {
-                    m19 = 0x0;
+                if (t3 != 2) {
+                    m19 = 0;
                     m20 = (u64)v2;
                 } else {
-                    u64 v4 = At<u64>((void*)v1, 0x0);
-                    u64 v5 = At<u64>((void*)v4, 0x10);
-                    u64 r0 = ((u64 (*)(u64))v5)(v1);
+                    u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
                     u32 m0;
                     u64 m1;
                     if ((u32)r0 != 0xCEA32A41u) {
-                        m0 = 0x0;
-                        m1 = 0x0;
+                        m0 = 0;
+                        m1 = 0;
                     } else {
-                        u64 v6 = At<u64>((void*)v1, 0x30);
-                        u32 v7 = (u32)At<u8>((void*)v6, 0x103);
-                        u32 t4 = (u32)((v7 != 0x0u) ? 1 : 0);
-                        m0 = 0x1;
+                        u32 t4 = (u32)((((u32)At<u8>(At<u8*>(v1, 0x30), 0x103)) != 0) ? 1 : 0);
+                        m0 = 1;
                         m1 = (u64)t4;
                     }
                     m19 = m0;

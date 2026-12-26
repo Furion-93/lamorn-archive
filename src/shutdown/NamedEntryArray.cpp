@@ -2,9 +2,13 @@
 #include "shutdown/Shutdown.h"
 
 // 0x7100DDB2F0
-[[gnu::noinline]] void DestroyNamedEntries(NamedEntry* first, NamedEntry* last) {
-    for (; first != last; ++first)
-        first->~NamedEntry();
+[[gnu::cold]] [[gnu::noinline]] void DestroyNamedEntries(NamedEntry* first, NamedEntry* last) {  // hot
+    if (first == last)
+        return;
+#pragma nounroll
+    do {
+        first->mName.~String();  // inline warm 300 ~String
+    } while (++first != last);
 }
 
 // 0x7100DDB2BC

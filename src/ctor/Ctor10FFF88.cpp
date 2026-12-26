@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
@@ -53,7 +49,7 @@ Floats4f Fn_71010FFF88(Obj10FFF88* self, f32 f0, f32 f1, f32 f2) {
     f32 m20;
     f32 m25;
     if ((u32)(0x7F800000u & (u32)~t13) == 0) {
-        m23 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+        m23 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
         m20 = 0.0f;
         m25 = 0.0f;
     } else {
@@ -63,7 +59,7 @@ Floats4f Fn_71010FFF88(Obj10FFF88* self, f32 f0, f32 f1, f32 f2) {
         f32 m12;
         f32 m17;
         if ((u32)(0x7F800000u & (u32)~t15) == 0) {
-            m15 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+            m15 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
             m12 = 0.0f;
             m17 = 0.0f;
         } else {
@@ -73,7 +69,7 @@ Floats4f Fn_71010FFF88(Obj10FFF88* self, f32 f0, f32 f1, f32 f2) {
             f32 m5;
             f32 m10;
             if ((u32)(0x7F800000u & (u32)~t17) == 0) {
-                m8 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                m8 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                 m5 = 0.0f;
                 m10 = 0.0f;
             } else {
@@ -85,7 +81,7 @@ Floats4f Fn_71010FFF88(Obj10FFF88* self, f32 f0, f32 f1, f32 f2) {
                 f32 m0;
                 f32 m4;
                 if (!(t20 >= v6)) {
-                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m0 = 0.0f;
                     m4 = 0.0f;
                 } else {

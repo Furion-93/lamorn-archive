@@ -132,15 +132,20 @@ struct Obj5F2EE4 {
 
 // follows kind-4 links down to the object that holds the value
 float ResolveValue5F2EE4(Obj5F2EE4* self) __asm__("fn_71005F2EE4");
+// this function itself under another name, so that the recursion stays a tail call
+float ResolveValueTail5F2EE4(Obj5F2EE4* self) __asm__("Fn_71005F2EE4");
 // 0x71005F2EE4
 float ResolveValue5F2EE4(Obj5F2EE4* self) {
     Node5F2EE4Link* link = self->mLink;
-    if (!link || link->mKind != 4)
-        return self->mValue;
-    Node5F2EE4Item* item = &self->mItems[link->mIndex];
-    Obj5F2EE4* a = item->mA;
-    Obj5F2EE4* b = item->mB;
-    return ResolveValue5F2EE4(b ? b : a);
+    if (link && link->mKind == 4) {
+        s32 i = link->mIndex;
+        Node5F2EE4Item* item = &self->mItems[i];
+        Obj5F2EE4* b = item->mB;
+        Obj5F2EE4* a = item->mA;
+        Obj5F2EE4* n = b == nullptr ? a : b;
+        return ResolveValueTail5F2EE4(n);
+    }
+    return self->mValue;
 }
 
 struct Obj6F5D3C {

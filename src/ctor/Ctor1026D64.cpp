@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
-extern u8 G_71017DD030[] __asm__("g_71017DD030");
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 Vtable_71017DD030[] __asm__("g_71017DD030");
 
 struct Obj1026D64 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -34,14 +30,14 @@ void Init1026D64(Obj1026D64* self);
 
 // 0x7101026D64
 void Init1026D64(Obj1026D64* self) {
-    self->mUnk48 = 0x0;
-    self->mUnk52 = 0x0;
-    self->mUnk00 = G_71017DD030;
-    self->mUnk08 = 0x0;
-    At<Copy4<20>>(self, 0x10) = At<Copy4<20>>(G_71013CB294, 0x0);
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
+    self->mUnk48 = 0;
+    self->mUnk52 = 0;
+    self->mVtable = Vtable_71017DD030;
+    self->mUnk08 = 0;
+    At<Copy4<20>>(self, 0x10) = At<Copy4<20>>(kNoRef, 0);
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
     self->mUnk50 = 0x101;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
 }

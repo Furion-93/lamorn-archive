@@ -1,15 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BE1F0[] __asm__("g_71013BE1F0") __attribute__((aligned(8)));
-extern u8 G_71013BE250[] __asm__("g_71013BE250") __attribute__((aligned(8)));
+extern u8 kIdentityRow0[] __asm__("g_71013BE1F0") __attribute__((aligned(8)));
+extern u8 kIdentityRow2[] __asm__("g_71013BE250") __attribute__((aligned(8)));
 extern u8 G_71013BE258[] __asm__("g_71013BE258");
 extern u8 G_71013BF308[] __asm__("g_71013BF308") __attribute__((aligned(8)));
 extern u8 G_71013BF3C8[] __asm__("g_71013BF3C8") __attribute__((aligned(8)));
@@ -24,9 +21,7 @@ extern u8 G_7101874818[] __asm__("g_7101874818");
 extern u8 G_710187481C[] __asm__("g_710187481C") __attribute__((aligned(4)));
 extern u8 G_7101874824[] __asm__("g_7101874824");
 
-struct ObjE23640 {
-    u8 mData[1];
-};
+struct ObjE23640;
 
 f32 InitE23640(ObjE23640* self);
 
@@ -53,11 +48,11 @@ f32 InitE23640(ObjE23640* self) {
     At<f32>(G_7101874808, 0) = vgetq_lane_f32(t11, 0);
     v4f t15 = vcombine_f32(vrecps_f32(vget_low_f32(t13), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
     v4f t16 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t14)), vdup_n_f32(0));
-    u64 v3 = At<u64>(G_71013BE1F0, 0);
-    u64 v4 = At<u64>(G_71013BE1F0, 0x8);
+    u64 v3 = At<u64>(kIdentityRow0, 0);
+    u64 v4 = At<u64>(kIdentityRow0, 0x8);
     v4f t17 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t15)), vdup_n_f32(0));
     v4f t18 = vcombine_f32(vget_low_f32(vsubq_f32(t17, t11)), vdup_n_f32(0));
-    u64 v5 = At<u64>(G_71013BE250, 0);
+    u64 v5 = At<u64>(kIdentityRow2, 0);
     u64 v6 = At<u64>(G_71013BE258, 0);
     At<u32>(G_71018747F8, 0) = 0x3F910B02;
     At<u32>(G_71018747FC, 0) = 0x43B1721D;

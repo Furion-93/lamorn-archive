@@ -1,13 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013D0A2C[] __asm__("g_71013D0A2C");
-void Fn_memset(void*, int, u64) __asm__("memset");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj6A094 {
     u64 mUnk00;  // 0x00
@@ -23,7 +19,10 @@ struct Obj6A094 {
     u64 mUnk50;  // 0x50
     u64 mUnk58;  // 0x58
     u8 mUnk60;  // 0x60
-    u8 mPad61[0x127];
+    u8 mPad61[0x103];
+    f32 mUnk164;  // 0x164
+    f32 mUnk168;  // 0x168
+    u8 mPad16C[0x1C];
     u8 mUnk188;  // 0x188
     u8 mPad189[0x1F];
     u8 mUnk1A8;  // 0x1A8
@@ -41,7 +40,10 @@ struct Obj6A094 {
     u64 mUnk200;  // 0x200
     u64 mUnk208;  // 0x208
     u8 mUnk210;  // 0x210
-    u8 mPad211[0x127];
+    u8 mPad211[0x103];
+    f32 mUnk314;  // 0x314
+    f32 mUnk318;  // 0x318
+    u8 mPad31C[0x1C];
     u8 mUnk338;  // 0x338
     u8 mPad339[0x1F];
     u8 mUnk358;  // 0x358
@@ -55,45 +57,45 @@ void Fn_710006A094(Obj6A094* self) __asm__("Fn_710006A094");
 void Fn_710006A094(Obj6A094* self) {
     u64 v0 = At<u64>(G_71013D0A2C, 0);
     u64 v1 = At<u64>(G_71013D0A2C, 0x8);
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x0;
+    self->mUnk08 = 0;
+    self->mUnk10 = 0;
     At<f32>(self, 0x18) = 1.0f;
     At<f32>(self, 0x1C) = 0.0f;
     At<f32>(self, 0x20) = 0.0f;
     At<f32>(self, 0x24) = 65535.0f;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x0;
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
     self->mUnk40 = v0;
     self->mUnk48 = v1;
     self->mUnk50 = v0;
     self->mUnk58 = v1;
-    self->mUnk60 = 0x0;
-    Fn_memset((u8*)self + 0x64, 0x0, 0x100);
-    At<f32>(self, 0x164) = 1.0f;
-    At<f32>(self, 0x168) = 1.0f;
-    self->mUnk188 = 0x0;
-    self->mUnk1A8 = 0x0;
-    self->mUnk1B0 = 0x0;
-    self->mUnk1B8 = 0x0;
-    self->mUnk1C0 = 0x0;
+    self->mUnk60 = 0;
+    RawMemset((u8*)self + 0x64, 0, 0x100);
+    self->mUnk164 = 1.0f;
+    self->mUnk168 = 1.0f;
+    self->mUnk188 = 0;
+    self->mUnk1A8 = 0;
+    self->mUnk1B0 = 0;
+    self->mUnk1B8 = 0;
+    self->mUnk1C0 = 0;
     At<f32>(self, 0x1C8) = 1.0f;
     At<f32>(self, 0x1CC) = 0.0f;
     At<f32>(self, 0x1D0) = 0.0f;
     At<f32>(self, 0x1D4) = 65535.0f;
-    self->mUnk1D8 = 0x0;
-    self->mUnk1E0 = 0x0;
-    self->mUnk1E8 = 0x0;
+    self->mUnk1D8 = 0;
+    self->mUnk1E0 = 0;
+    self->mUnk1E8 = 0;
     self->mUnk1F0 = v0;
     self->mUnk1F8 = v1;
     self->mUnk200 = v0;
     self->mUnk208 = v1;
-    self->mUnk210 = 0x0;
-    Fn_memset((u8*)self + 0x214, 0x0, 0x100);
-    At<f32>(self, 0x314) = 1.0f;
-    At<f32>(self, 0x318) = 1.0f;
-    self->mUnk338 = 0x0;
-    self->mUnk358 = 0x0;
-    self->mUnk360 = 0x0;
-    self->mUnk00 = 0x0;
+    self->mUnk210 = 0;
+    RawMemset((u8*)self + 0x214, 0, 0x100);
+    self->mUnk314 = 1.0f;
+    self->mUnk318 = 1.0f;
+    self->mUnk338 = 0;
+    self->mUnk358 = 0;
+    self->mUnk360 = 0;
+    self->mUnk00 = 0;
 }

@@ -1,5 +1,6 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 
 template <class T>
 [[gnu::always_inline]] inline T& At(void* p, s64 off) {
@@ -27,13 +28,15 @@ void Fn_7100E8CF18(ObjE8CF18* self, u8* a1) {
     u64 v3 = (u64)(s32)self->mUnk168;
     u64 t1 = (u64)&((u64*)(v2))[v3];
     if (!((u8*)t1 == (u8*)r0)) {
+        u64 next = r0 + 0x8;
+        asm("" : "+r"(r0) : "r"(next));  // computed first in the original
         u64 t2 = (u64)(r0 - v2);
         u64 t3 = (u64)((s64)t2 >> 3);
         u64 m4;
-        if (t1 == (u64)(u64)((u8*)r0 + 0x8)) {
+        if (Opaque(t1) == next) {
             m4 = t3;
         } else {
-            u64 l0 = (u64)(u64)(u8*)r0 + 0x8;
+            u64 l0 = next;
             u64 l1 = t3;
             for (;;) {
                 u64 v4 = At<u64>((void*)l0, 0x0);

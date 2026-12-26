@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -49,7 +50,7 @@ void Fn_7100862C88(Obj862C88* self, u64 a1, u8* a2, f32 f0) {
             if (m2 == t0) {
                 break;
             } else {
-                u64 nl2 = m2;
+                u64 nl2 = Opaque(m2);
                 u64 nl3 = m3;
                 u64 nl4 = m4;
                 l2 = nl2;

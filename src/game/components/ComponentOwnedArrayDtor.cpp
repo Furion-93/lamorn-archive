@@ -52,3 +52,13 @@ void DeletingComponentF66184(Component* self) { // hot
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }
+
+// --- the same with the first buffer at +0x2E0
+void DeletingComponent123A448(Component* self) __asm__("_Z11Init123A448P10Obj123A448");
+// 0x710123A448
+void DeletingComponent123A448(Component* self) { // hot
+    ComponentBufDtorFree(*(void**)((u8*)self + 0x2E0));
+    ComponentBufDtorFree(*(void**)((u8*)self + 0x40));
+    ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
+    ComponentBufDtorSelf(self);
+}

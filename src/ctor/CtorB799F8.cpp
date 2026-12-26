@@ -1,35 +1,32 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_7100D3DA2C[] __asm__("g_7100D3DA2C");
 u64 Fn_71001F1E48(void*, void*, u64, u64, u64, u64, void*, u64) __asm__("Fn_71001F1E48");
 u64 Fn_71002262E4(u64, void*, u64, u64, u64, u64) __asm__("Fn_71002262E4");
 
 struct ObjB799F8 {
-    u8 mPad0[0x40];
+    u8 mPad00[0x40];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
 };
 
-u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f0, f32 f1, f32 f2, f32 f3) __asm__("Fn_7100B799F8");
+struct Arg1_B799F8 {
+    u64 mUnk00;  // 0x00
+};
+
+u64 Fn_7100B799F8(ObjB799F8* self, Arg1_B799F8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f0, f32 f1, f32 f2,
+                  f32 f3) __asm__("Fn_7100B799F8");
 
 // 0x7100B799F8
-u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f0, f32 f1, f32 f2, f32 f3) {
+u64 Fn_7100B799F8(ObjB799F8* self, Arg1_B799F8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f0, f32 f1, f32 f2,
+                  f32 f3) {
     alignas(8) u8 loc8[0x68];
     u64 v0 = self->mUnk40;
     u64 v1 = self->mUnk48;
-    u64 t0 = (u64)(-v1);
-    u64 t1 = (u64)((u64)a3 + v1);
-    u64 t2 = (u64)(t1 - 0x1ull);
-    u64 t3 = (u64)(t0 & (u64)a3);
-    u64 t4 = (u64)(t2 + (u64)a5);
-    u64 t5 = (u64)(t3 + v0);
-    u64 t6 = (u64)(t4 & t0);
+    u64 t0 = -v1;
+    u64 t2 = ((u64)a3 + v1) - 1;
     u64 m74;
     u64 m91;
     f32 m58;
@@ -41,9 +38,9 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     f32 m61;
     f32 m86;
     u64 m53;
-    if (t5 != t6) {
-        u64 t7 = (u64)(t2 & t0);
-        u64 t8 = (u64)(t7 - (u64)a3);
+    if (((t0 & (u64)a3) + v0) != ((t2 + (u64)a5) & t0)) {
+        u64 t7 = t2 & t0;
+        u64 t8 = t7 - (u64)a3;
         u64 m20;
         u64 m14;
         u64 m47;
@@ -53,7 +50,7 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         f32 m3;
         if (t7 <= (u64)a3) {
             m20 = t0;
-            m14 = 0x0;
+            m14 = 0;
             m0 = f0;
             m1 = f1;
             m2 = f2;
@@ -61,13 +58,12 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
             goto tail1;
         }
         {
-            At<u64>(loc8, 0x0) = 0x0;
-            u64 r0 = Fn_71001F1E48(self, (loc8 + 0x0), a2, a3, a4, t8, G_7100D3DA2C, a6);
+            At<u64>(loc8, 0) = 0;
+            u64 r0 = Fn_71001F1E48(self, loc8, a2, a3, a4, t8, G_7100D3DA2C, a6);
             if (!((u32)((u32)r0 & 0xFFu) != 0)) {
                 u64 v2 = self->mUnk48;
-                u64 t9 = (u64)(-v2);
-                u64 v3 = At<u64>(loc8, 0x0);
-                m20 = t9;
+                u64 v3 = At<u64>(loc8, 0);
+                m20 = -v2;
                 m14 = v3;
                 m0 = 0.0f;
                 m1 = 0.0f;
@@ -80,9 +76,9 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         }
         tail1:;
         {
-            u64 t10 = (u64)((u64)a5 + (u64)a3);
-            u64 t11 = (u64)(m20 & t10);
-            u64 t12 = (u64)(t10 - t11);
+            u64 t10 = (u64)a5 + (u64)a3;
+            u64 t11 = m20 & t10;
+            u64 t12 = t10 - t11;
             u64 m39;
             u64 m36;
             u64 m44;
@@ -100,14 +96,11 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                 goto tail3;
             }
             {
-                u64 t13 = (u64)((u64)a4 + t11);
-                u64 t14 = (u64)(t13 - (u64)a3);
-                At<u64>(loc8, 0x0) = 0x0;
-                u64 r1 = Fn_71001F1E48(self, (loc8 + 0x0), a2, t11, t14, t12, G_7100D3DA2C, a6);
+                At<u64>(loc8, 0) = 0;
+                u64 r1 = Fn_71001F1E48(self, loc8, a2, t11, ((u64)a4 + t11) - (u64)a3, t12, G_7100D3DA2C, a6);
                 if (!((u32)((u32)r1 & 0xFFu) != 0)) {
-                    u64 v4 = At<u64>(loc8, 0x0);
-                    u64 t15 = (u64)(v4 + m14);
-                    m39 = 0x0;
+                    u64 t15 = At<u64>(loc8, 0) + m14;
+                    m39 = 0;
                     m36 = t15;
                     m22 = 0.0f;
                     m23 = 0.0f;
@@ -120,7 +113,7 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
             }
             tail3:;
             {
-                u64 t16 = (u64)(t11 - t7);
+                u64 t16 = t11 - t7;
                 if (t11 <= t7) {
                     m74 = m36;
                     m58 = m22;
@@ -129,14 +122,10 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                     m61 = m25;
                     goto tail0;
                 }
-                u64 t17 = (u64)((u64)a4 + t7);
-                At<u64>(loc8, 0x0) = 0x0;
-                u64 t18 = (u64)(t17 - (u64)a3);
-                u64 r2 = Fn_71002262E4(a6, (loc8 + 0x0), t7, t18, t16, m39);
+                At<u64>(loc8, 0) = 0;
+                u64 r2 = Fn_71002262E4(a6, loc8, t7, ((u64)a4 + t7) - (u64)a3, t16, m39);
                 if (!((u32)((u32)r2 & 0xFFu) != 0)) {
-                    u64 v5 = At<u64>(loc8, 0x0);
-                    u64 t19 = (u64)(v5 + m36);
-                    m74 = t19;
+                    m74 = At<u64>(loc8, 0) + m36;
                     m58 = 0.0f;
                     m59 = 0.0f;
                     m60 = 0.0f;
@@ -153,17 +142,16 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     } else {
         u64 m51;
         if (v0 <= (u64)a5) {
-            At<u64>(loc8, 0x0) = 0x0;
-            u64 r3 = Fn_71002262E4(a6, (loc8 + 0x0), a3, a4, a5, 0x0);
+            At<u64>(loc8, 0) = 0;
+            u64 r3 = Fn_71002262E4(a6, loc8, a3, a4, a5, 0);
             m51 = r3;
         } else {
-            At<u64>(loc8, 0x0) = 0x0;
-            u64 r4 = Fn_71001F1E48(self, (loc8 + 0x0), a2, a3, a4, a5, G_7100D3DA2C, a6);
+            At<u64>(loc8, 0) = 0;
+            u64 r4 = Fn_71001F1E48(self, loc8, a2, a3, a4, a5, G_7100D3DA2C, a6);
             m51 = r4;
         }
         if ((u32)((u32)m51 & 0xFFu) == 0) {
-            u64 v6 = At<u64>(loc8, 0x0);
-            m74 = v6;
+            m74 = At<u64>(loc8, 0);
             m58 = 0.0f;
             m59 = 0.0f;
             m60 = 0.0f;
@@ -180,10 +168,10 @@ u64 Fn_7100B799F8(ObjB799F8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     goto tail6;
     tail0:;
     {
-        if (!((u64)a1 == 0)) {
-            At<u64>(a1, 0x0) = m74;
+        if ((u64)a1 != 0) {
+            a1->mUnk00 = m74;
         }
-        u32 t20 = (u32)((m74 == (u64)a5) ? 0x0u : 0x5u);
+        u32 t20 = (u32)((m74 == (u64)a5) ? 0 : 5);
         m91 = (u64)t20;
         m83 = m58;
         m84 = m59;

@@ -1,20 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include <arm_neon.h>
+
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
-#include <arm_neon.h>
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 
 struct Obj63EA40 {
     f32 mUnk00;  // 0x00
@@ -22,25 +19,54 @@ struct Obj63EA40 {
     f32 mUnk08;  // 0x08
 };
 
-Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, f32 f0) __asm__("Fn_710063EA40");
+struct Arg1_63EA40 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+struct Arg2_63EA40 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+struct Arg3_63EA40 {
+    f32 mUnk00;  // 0x00
+    u8 mUnk04;  // 0x04
+};
+
+struct Arg4_63EA40 {
+    f32 mUnk00;  // 0x00
+    u8 mUnk04;  // 0x04
+};
+
+struct Arg5_63EA40 {
+    f32 mUnk00;  // 0x00
+    u8 mUnk04;  // 0x04
+};
+
+Floats3f Fn_710063EA40(Obj63EA40* self, Arg1_63EA40* a1, Arg2_63EA40* a2, Arg3_63EA40* a3, Arg4_63EA40* a4,
+                       Arg5_63EA40* a5, f32 f0) __asm__("Fn_710063EA40");
 
 // 0x710063EA40
-Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, f32 f0) {
-    u32 v0 = (u32)At<u8>(a4, 0x4);
-    u32 v1 = (u32)At<u8>(a5, 0x4);
-    u32 t0 = (u32)(v0 | v1);
+Floats3f Fn_710063EA40(Obj63EA40* self, Arg1_63EA40* a1, Arg2_63EA40* a2, Arg3_63EA40* a3, Arg4_63EA40* a4,
+                       Arg5_63EA40* a5, f32 f0) {
+    u32 v0 = (u32)a4->mUnk04;
+    u32 v1 = (u32)a5->mUnk04;
+    u32 t0 = v0 | v1;
     void* m35;
     f32 m23;
     f32 m24;
     f32 m28;
     f32 m30;
     if (t0 == 0) {
-        f32 v2 = At<f32>(a2, 0x8);  // cold
+        f32 v2 = a2->mUnk08;  // cold
         f32 t1 = 1.0f - f0;  // cold
         f32 t2 = (t1 >= 0.0f) ? 1.0f : f0;  // cold
         f32 t3 = t2 * v2;  // cold
-        f32 v3 = At<f32>(a2, 0x0);  // cold
-        f32 v4 = At<f32>(a2, 0x4);  // cold
+        f32 v3 = a2->mUnk00;  // cold
+        f32 v4 = a2->mUnk04;  // cold
         f32 t4 = t2 * v4;  // cold
         f32 t5 = t2 * v3;  // cold
         f32 v5 = self->mUnk00;  // cold
@@ -56,23 +82,23 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
         m30 = t3;  // cold
         goto tail0;  // cold
     } else {
-        f32 v8 = At<f32>(a2, 0x0);
-        f32 v9 = At<f32>(a2, 0x4);
-        f32 v10 = At<f32>(a2, 0x8);
-        f32 v11 = At<f32>(a1, 0x0);
-        f32 v12 = At<f32>(a1, 0x4);
+        f32 v8 = a2->mUnk00;
+        f32 v9 = a2->mUnk04;
+        f32 v10 = a2->mUnk08;
+        f32 v11 = a1->mUnk00;
+        f32 v12 = a1->mUnk04;
         f32 t9 = v9 * v9;
-        f32 v13 = At<f32>(a1, 0x8);
+        f32 v13 = a1->mUnk08;
         [[gnu::nodebug]] f32 t10 = __builtin_elementwise_fma(v8, v8, t9);
         f32 t11 = __builtin_elementwise_fma(v10, v10, t10);
         u32 t12 = __builtin_bit_cast(u32, t11);
-        u32 t13 = (u32)(t12 & 0x7F800000u);
-        u32 t14 = (u32)(t12 & 0x7FFFFFu);
+        u32 t13 = t12 & 0x7F800000u;
+        u32 t14 = t12 & 0x7FFFFFu;
         f32 m2;
         f32 m1;
         f32 m3;
         void* m5;
-        if ((t13 == 0x0u) ? t14 == 0x0u : 0) {
+        if (t13 == 0 && t14 == 0) {
             m2 = 0.0f;
             m1 = 0.0f;
             m3 = 0.0f;
@@ -111,7 +137,7 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
             if (!(t31 > 0.0f)) {
                 m6 = 0.0f;
             } else {
-                f64 v17 = At<f64>(G_71013BF2E0, 0);
+                f64 v17 = At<f64>(kRsqrtMin, 0);
                 v4f t32 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t31, vdupq_n_f32(0), 0), 0), t28, 0);
                 v4f t33 = vcombine_f32(vget_low_f32(vmaxq_f32(t32, vreinterpretq_f32_f64(vsetq_lane_f64(v17, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                 v4f t34 = vcombine_f32(vrsqrte_f32(vget_low_f32(t33)), vdup_n_f32(0));
@@ -133,7 +159,7 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
             m16 = 0.0f;  // warm 1
         } else {
             v4f t44 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t43, vdupq_n_f32(0), 0), 0), t28, 0);
-            f64 v18 = At<f64>(G_71013BF2E0, 0);
+            f64 v18 = At<f64>(kRsqrtMin, 0);
             v4f t45 = vcombine_f32(vget_low_f32(vmaxq_f32(t44, vreinterpretq_f32_f64(vsetq_lane_f64(v18, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
             v4f t46 = vcombine_f32(vrsqrte_f32(vget_low_f32(t45)), vdup_n_f32(0));
             v4f t47 = vcombine_f32(vmul_f32(vget_low_f32(t46), vget_low_f32(t46)), vdup_n_f32(0));
@@ -145,7 +171,7 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
             f32 t53 = t43 * vgetq_lane_f32(t52, 0);
             m16 = t53;
         }
-        f32 v19 = At<f32>(G_71013BEEAC, 0);
+        f32 v19 = At<f32>(kEpsilon, 0);
         f32 t54 = v19 - m16;
         f32 t55 = (t54 >= 0.0f) ? v19 : m16;
         f32 t56 = t55 + -1.0f;
@@ -156,7 +182,7 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
             goto tail1;
         }
         {
-            f32 v20 = At<f32>(a4, 0x0);
+            f32 v20 = a4->mUnk00;
             if (!(t58 < v20)) {
                 goto tail1;
             }
@@ -168,7 +194,7 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
         {
             f32 m19;
             if (v1 != 0) {
-                f32 v21 = At<f32>(a5, 0x0);  // warm 1
+                f32 v21 = a5->mUnk00;  // warm 1
                 f32 m18;  // warm 1
                 if (!(t58 > v21)) {  // warm 1
                     m18 = t42;  // warm 1
@@ -185,23 +211,22 @@ Floats3f Fn_710063EA40(Obj63EA40* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, 
         tail2:;
         f32 t61 = v8 * m21;
         f32 t62 = v10 * m21;
-        u32 v22 = (u32)At<u8>(a3, 0x4);
+        u32 v22 = (u32)a3->mUnk04;
         f32 t63 = v11 + t61;
         f32 t64 = v13 + t62;
         f32 t65 = v9 * t42;
         f32 t66 = v12 + t65;
         if (v22 != 0) {
-            f32 v23 = At<f32>(a3, 0x0);  // warm 1
+            f32 v23 = a3->mUnk00;  // warm 1
             f32 t67 = (!(t66 < v23)) ? t66 : v23;  // warm 1
             return {t63, t67, t64};  // warm 1
-        } else {
-            m35 = m5;
-            m23 = t63;
-            m24 = t66;
-            m28 = t64;
-            m30 = t65;
-            goto tail0;
         }
+        m35 = m5;
+        m23 = t63;
+        m24 = t66;
+        m28 = t64;
+        m30 = t65;
+        goto tail0;
     }
     tail0:;
     {

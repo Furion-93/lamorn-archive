@@ -1,14 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjFF31B0 {
-    u8 mPad0[0x8C];
+    u8 mPad00[0x8C];
     u8 mUnk8C;  // 0x8C
     u8 mPad8D[0xC3];
     u64 mUnk150;  // 0x150
@@ -102,37 +97,37 @@ void Fn_7100FF31B0(ObjFF31B0* self) __asm__("Fn_7100FF31B0");
 
 // 0x7100FF31B0
 void Fn_7100FF31B0(ObjFF31B0* self) {
-    self->mUnk164 = 0x0;
-    self->mUnk184 = 0x0;
-    self->mUnk1A4 = 0x0;
-    self->mUnk1C4 = 0x0;
-    self->mUnk1E4 = 0x0;
-    self->mUnk204 = 0x0;
-    self->mUnk224 = 0x0;
+    self->mUnk164 = 0;
+    self->mUnk184 = 0;
+    self->mUnk1A4 = 0;
+    self->mUnk1C4 = 0;
+    self->mUnk1E4 = 0;
+    self->mUnk204 = 0;
+    self->mUnk224 = 0;
     __builtin_memset((u8*)self + 0x210, 0, 0x10);
-    self->mUnk244 = 0x0;
+    self->mUnk244 = 0;
     __builtin_memset((u8*)self + 0x230, 0, 0x10);
-    self->mUnk264 = 0x0;
+    self->mUnk264 = 0;
     __builtin_memset((u8*)self + 0x250, 0, 0x10);
-    self->mUnk284 = 0x0;
+    self->mUnk284 = 0;
     __builtin_memset((u8*)self + 0x270, 0, 0x10);
-    self->mUnk2A4 = 0x0;
+    self->mUnk2A4 = 0;
     __builtin_memset((u8*)self + 0x290, 0, 0x10);
-    self->mUnk2C4 = 0x0;
+    self->mUnk2C4 = 0;
     __builtin_memset((u8*)self + 0x2B0, 0, 0x10);
-    self->mUnk2E4 = 0x0;
+    self->mUnk2E4 = 0;
     __builtin_memset((u8*)self + 0x2D0, 0, 0x10);
-    self->mUnk304 = 0x0;
+    self->mUnk304 = 0;
     __builtin_memset((u8*)self + 0x2F0, 0, 0x10);
-    self->mUnk324 = 0x0;
+    self->mUnk324 = 0;
     __builtin_memset((u8*)self + 0x310, 0, 0x10);
-    At<u64>(self, 0x344) = 0x0;
+    At<u64>(self, 0x344) = 0;
     __builtin_memset((u8*)self + 0x330, 0, 0x10);
-    self->mUnk368 = 0x0;
-    self->mUnk3B8 = 0x0;
-    self->mUnk378 = 0x0;
-    self->mUnk388 = 0x0;
-    self->mUnk8C = 0x0;
+    self->mUnk368 = 0;
+    self->mUnk3B8 = 0;
+    self->mUnk378 = 0;
+    self->mUnk388 = 0;
+    self->mUnk8C = 0;
     __builtin_memset((u8*)self + 0x150, 0, 0x10);
     __builtin_memset((u8*)self + 0x170, 0, 0x10);
     __builtin_memset((u8*)self + 0x190, 0, 0x10);

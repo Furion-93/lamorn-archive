@@ -1,11 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 f32 Fn_7100672EBC(void*, u64, f32) __asm__("Fn_7100672EBC");
 u64 Fn_710068BB60(void*, u32, u64, u32, u64, f32, f32) __asm__("Fn_710068BB60");
 
 struct ObjCE12E4 {
-    u8 mPad0[0xE08];
+    u8 mPad00[0xE08];
     u32 mUnkE08;  // 0xE08
 };
 

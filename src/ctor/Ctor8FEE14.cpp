@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-extern u8 G_71013CE3CC[] __asm__("g_71013CE3CC");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 kIdentity[] __asm__("g_71013C0168");
+extern u8 kIdentityQuat[] __asm__("g_71013CE3CC");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj8FEE14 {
     u64 mUnk00;  // 0x00
@@ -64,30 +60,30 @@ void Fn_71008FEE14(Obj8FEE14* self, u64 a1) __asm__("Fn_71008FEE14");
 
 // 0x71008FEE14
 void Fn_71008FEE14(Obj8FEE14* self, u64 a1) {
-    self->mUnk20 = 0x0;
+    self->mUnk20 = 0;
     self->mUnk00 = a1;
     __builtin_memset((u8*)self + 0x8, 0, 0x18);
-    self->mUnk28 = 0x0;
+    self->mUnk28 = 0;
     __builtin_memset((u8*)self + 0x30, 0, 0x28);
-    self->mUnk6C = 0x0;
-    self->mUnk84 = 0x0;
-    self->mUnk8C = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnkA8 = 0x0;
-    self->mUnkC0 = 0x0;
-    self->mUnkC8 = 0x0;
-    self->mUnkCC = 0x0;
-    self->mUnkE4 = 0x0;
-    self->mUnkEC = 0x0;
-    self->mUnk104 = 0x0;
-    self->mUnk10C = 0x0;
-    self->mUnk11C = 0x0;
-    self->mUnk12C = 0x0;
-    self->mUnk130 = 0x0;
-    Fn_memcpy((u8*)self + 0x134, G_71013C0168, 0x30);
-    Fn_memcpy((u8*)self + 0x164, G_71013C0168, 0x30);
-    Fn_memcpy((u8*)self + 0x194, G_71013C0168, 0x30);
-    Fn_memcpy((u8*)self + 0x1C4, G_71013C0168, 0x30);
-    At<Copy8<16>>(self, 0x1F4) = At<Copy8<16>>(G_71013CE3CC, 0x0);
+    self->mUnk6C = 0;
+    self->mUnk84 = 0;
+    self->mUnk8C = 0;
+    self->mUnk90 = 0;
+    self->mUnkA8 = 0;
+    self->mUnkC0 = 0;
+    self->mUnkC8 = 0;
+    self->mUnkCC = 0;
+    self->mUnkE4 = 0;
+    self->mUnkEC = 0;
+    self->mUnk104 = 0;
+    self->mUnk10C = 0;
+    self->mUnk11C = 0;
+    self->mUnk12C = 0;
+    self->mUnk130 = 0;
+    RawMemcpy((u8*)self + 0x134, kIdentity, 0x30);
+    RawMemcpy((u8*)self + 0x164, kIdentity, 0x30);
+    RawMemcpy((u8*)self + 0x194, kIdentity, 0x30);
+    RawMemcpy((u8*)self + 0x1C4, kIdentity, 0x30);
+    At<Copy8<16>>(self, 0x1F4) = At<Copy8<16>>(kIdentityQuat, 0);
     At<u64>(self, 0x204) = 0xFFFFFFFF00000001;
 }

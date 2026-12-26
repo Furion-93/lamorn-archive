@@ -1,25 +1,18 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
-struct ObjE05714 {
-    u8 mData[1];
-};
+struct ObjE05714;
 
 struct RetE05714 {
     u8 mPad0[0x18];
@@ -84,13 +77,11 @@ RetE05714 InitE05714(ObjE05714* self, u64 a1, u8* a2, f32 f0) {
     At<f32>(loc30, 0x30) = t27;
     At<f32>(loc30, 0x44) = t28;
     At<f32>(loc30, 0x48) = t9;
-    u64 v11 = At<u64>((void*)v6, 0x0);
-    u64 v12 = At<u64>((void*)v11, 0x10);
-    new (&ret) Result(((Result (*)(u64, void*, f32, f32, f32, f32, f32, f32, f32, f32))v12)(v6, (loc30 + 0x1C), t6, t4, t9, t22, t28, t24, t12, t27));
+    u64 v12 = (u64)VtableEntry(v6, 0x10);
+    new (&ret) Result(((Result (*)(u64, void*, f32, f32, f32, f32, f32, f32, f32, f32))v12)(v6, loc30 + 0x1C, t6, t4, t9, t22, t28, t24, t12, t27));
     u64 v13 = At<u64>(a2, 0x168);
-    u64 v14 = At<u64>((void*)v13, 0x0);
-    u64 v15 = At<u64>((void*)v14, 0x20);
-    new ((loc30 + 0x1C)) Result(((Result (*)(u64, u64, void*, u64, f32))v15)(v13, a1, a2, 0x7, f0));
+    u64 v15 = (u64)VtableEntry(v13, 0x20);
+    new (loc30 + 0x1C) Result(((Result (*)(u64, u64, void*, u64, f32))v15)(v13, a1, a2, 7, f0));
     f32 v16 = At<f32>(loc30, 0x2C);
     f32 v17 = At<f32>(loc30, 0x30);
     f32 v18 = At<f32>(loc30, 0x34);
@@ -128,18 +119,17 @@ RetE05714 InitE05714(ObjE05714* self, u64 a1, u8* a2, f32 f0) {
     At<f32>(loc0, 0x1C) = v23;
     At<f32>(loc0, 0x20) = t47;
     At<f32>(loc0, 0x24) = t48;
-    At<f32>(loc0, 0x0) = t49;
+    At<f32>(loc0, 0) = t49;
     At<f32>(loc0, 0x4) = t43;
     At<f32>(loc0, 0x10) = t45;
     At<f32>(loc0, 0x14) = t50;
     At<f32>(loc0, 0x28) = t51;
     At<f32>(loc0, 0x2C) = v20;
-    u64 v24 = At<u64>((void*)v19, 0x0);
-    u64 v25 = At<u64>((void*)v24, 0x10);
-    new ((loc30 + 0x0)) Result(((Result (*)(u64, void*, f32, f32, f32, f32, f32, f32, f32, f32))v25)(v19, (loc0 + 0x0), t51, t35, t47, t48, t50, t49, t45, v20));
+    u64 v25 = (u64)VtableEntry(v19, 0x10);
+    new (loc30) Result(((Result (*)(u64, void*, f32, f32, f32, f32, f32, f32, f32, f32))v25)(v19, loc0, t51, t35, t47, t48, t50, t49, t45, v20));
     u32 v26 = At<u32>(loc30, 0x8);
     f64 v27 = At<f64>(&ret, 0xC);
-    f64 v28 = At<f64>(loc30, 0x0);
+    f64 v28 = At<f64>(loc30, 0);
     v4f t52 = vcombine_f32(vget_low_f32(vmaxq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v27, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(v28, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
     f64 t53 = __builtin_bit_cast(f64, (u64)v26);
     u64 v29 = At<u64>(&ret, 0x0);
@@ -165,7 +155,6 @@ RetE05714 InitE05714(ObjE05714* self, u64 a1, u8* a2, f32 f0) {
     v4f t63 = vminq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v34), vcreate_u64(v35))), t61);
     At<f64>(&ret, 0x0) = vgetq_lane_f64(vreinterpretq_f64_f32(t63), 0);
     At<f32>(&ret, 0x8) = vgetq_lane_f32(t63, 2);
-    v4f t64 = vmaxq_f32(t62, t61);
-    At<f32>(&ret, 0x14) = vgetq_lane_f32(t64, 2);
+    At<f32>(&ret, 0x14) = vgetq_lane_f32(vmaxq_f32(t62, t61), 2);
     return ret;
 }

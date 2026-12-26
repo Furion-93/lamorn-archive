@@ -1,4 +1,5 @@
 // The damage component when it is switched on, and the last damages it keeps for its connections.
+#include "unk/ParamSet.h"
 #include "game/DamageComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
@@ -51,9 +52,10 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
 }
 
 // 0x7100F414D8
-[[gnu::cold, gnu::noinline]] void CDamageComponent::FindSiblings() {
-    mDamageHandler = FindSibling(mEntity, kTypeDamageHandler);
-    mDamageParts = FindSibling(mEntity, kTypeDamageParts);
+[[gnu::noinline]] void CDamageComponent::FindSiblings() {  // hot
+    const ParamSet& p = *(const ParamSet*)mEntity;  // the keys and components of the entity
+    mDamageHandler = p.Lookup(kTypeDamageHandler);
+    mDamageParts = p.Lookup(kTypeDamageParts);
 }
 
 // 0x7100BE5724

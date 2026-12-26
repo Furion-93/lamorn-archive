@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "audio/Curve.h"
 
@@ -6,15 +6,10 @@
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 u64 Fn_71000684E0(void*, u64, f32) __asm__("Fn_71000684E0");
 
 struct ObjBDE560 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
 };
 

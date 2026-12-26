@@ -1,20 +1,11 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/HeapOwner.h"
-
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj6D22E0 {
     u32 mUnk00;  // 0x00
-    u8 mPad4[0x4];
+    u8 mPad04[0x4];
     u64 mUnk08;  // 0x08
     u8 mPad10[0x8];
     u64 mUnk18;  // 0x18
@@ -32,11 +23,8 @@ void Get6D22E0(Obj6D22E0* self) {
         if (t4 == 0) {  // cold
             m5 = v0;  // cold
         } else {  // cold
-            u64 v5 = At<u64>((void*)t4, 0x0);  // cold
-            u64 v6 = At<u64>((void*)v5, 0x30);  // cold
-            Pair2 p0 = ((Pair2 (*)(u64, u64))v6)(t4, v0);  // cold
-            u64 y0 = p0.y;  // cold
-            m5 = y0;  // cold
+            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // cold
+            m5 = p0.y;  // cold
         }
         m11 = m5;  // cold
     } else {
@@ -48,49 +36,35 @@ void Get6D22E0(Obj6D22E0* self) {
     if ((u32)v8 == 0) {
         m20 = v7;
     } else {
-        u64 t5 = (u64)(v7 + (v8 << 4));  // cold
+        u64 t5 = v7 + (v8 << 4);  // cold
         u64 l1 = m11;  // cold
         u64 l2 = v7;  // cold
         for (;;) {  // cold
-            u64 v9 = At<u64>((void*)l2, 0x8);
-            u32 m13;
-            u32 t7 = __atomic_sub_fetch((u32*)((u8*)v9 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-            m13 = t7;
+            u32 m13 = DROP_REF_COUNT(At<u64>(l2, 0x8));
             u64 m15;
-            if ((s32)m13 <= (s32)0x0u) {
-                u64 v10 = At<u64>((void*)l2, 0x8);
-                u64 v11 = At<u64>((void*)v10, 0x0);
-                u64 v12 = At<u64>((void*)v11, 0x8);
-                Pair2 p1 = ((Pair2 (*)(u64, u64))v12)(v10, l1);
-                u64 y1 = p1.y;
-                m15 = y1;
+            if ((s32)m13 <= 0) {
+                u64 v10 = At<u64>(l2, 0x8);
+                Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(v10, 0x8))(v10, l1);
+                m15 = p1.y;
             } else {
                 m15 = l1;
             }
-            if ((u64)((u64)l2 + 0x10) != t5) {
-                u64 nl1 = m15;
-                u64 nl2 = (u64)((u64)l2 + 0x10);
-                l1 = nl1;
-                l2 = nl2;
+            if ((u64)l2 + 0x10 != t5) {
+                l1 = m15;
+                l2 = (u64)l2 + 0x10;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
-        u64 v13 = self->mUnk08;  // cold
-        m20 = v13;  // cold
+        m20 = self->mUnk08;  // cold
     }
     if (m20 != 0) {
         u64 t14 = (u64)HeapOwner((void*)m20);
         if (t14 == 0) {
             return;
-        } else {
-            u64 v18 = At<u64>((void*)t14, 0x0);
-            u64 v19 = At<u64>((void*)v18, 0x30);
-            ((u64 (*)(u64, u64, u64))v19)(t14, m20, v19);
-            return;
         }
-    } else {
+        u64 v19 = At<u64>(At<u64>(t14, 0), 0x30);
+        ((u64 (*)(u64, u64, u64))v19)(t14, m20, v19);
         return;
     }
 }

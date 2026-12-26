@@ -1,6 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
+#include "util/RawMemory.h"
 
 struct Obj11D3060 {
     u64 mUnk00;  // 0x00
@@ -18,12 +18,12 @@ void Fn_71011D3060(Obj11D3060* self) __asm__("Fn_71011D3060");
 
 // 0x71011D3060
 void Fn_71011D3060(Obj11D3060* self) {
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
     self->mUnk20 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk28 = 0x0;
-    self->mUnk2A = 0x0;
-    self->mUnk30 = 0x3F800000;
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
+    self->mUnk28 = 0;
+    self->mUnk2A = 0;
+    self->mUnk30 = FloatBits(1.0f);
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
 }

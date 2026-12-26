@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -9,25 +11,18 @@
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
 extern u8 G_71013BFA88[] __asm__("g_71013BFA88");
-extern u8 G_71017F3AB0[] __asm__("g_71017F3AB0");
-Result Fn_7100058FC0(void*, u64, u32) __asm__("Fn_7100058FC0");
-Result Fn_7100193D20(void*) __asm__("Fn_7100193D20");
-Result Fn_LookAt12CDEC(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 Vtable_71017F3AB0[] __asm__("g_71017F3AB0");
+Result LinkedPointA(void*, u64, u32) __asm__("Fn_7100058FC0");
+Result CameraA(void*) __asm__("Fn_7100193D20");
+Result LookAt12CDEC(void*, void*, void*, f32, f32, f32, f32, f32, f32,
+                    f32) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj1DAE18 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x206];
     u8 mUnk22E;  // 0x22E
@@ -45,86 +40,74 @@ u32 Fn_71001DAE18(Obj1DAE18* self, u8* a1) {
     alignas(8) u8 loc68[0x10];
     alignas(8) u8 loc38[0x30];
     alignas(8) u8 loc8[0x30];
-    u64 v0 = self->mUnk270;
-    if (v0 == 0) {
-        return 0x0;
+    if (self->mUnk270 == 0) {
+        return 0;
     } else {
-        u32 v1 = (u32)self->mUnk22E;
-        u32 v2 = (u32)self->mUnk280;
-        u32 t0 = (u32)(v1 | v2);
+        u32 v1 = self->mUnk22E;
+        u32 v2 = self->mUnk280;
         u32 m28;
-        if (t0 != 0) {
-            m28 = 0x0;
+        if ((v1 | v2) != 0) {
+            m28 = 0;
         } else {
-            u64 t1 = (u64)(a1) + 0x6F0268ull;
-            u64 v3 = At<u64>((void*)t1, 0x0);
-            u64 v4 = At<u64>((void*)v3, 0x768);
-            u32 v5 = (u32)At<u8>((void*)v4, 0x0);
-            u32 v6 = (u32)At<u8>((void*)v4, 0x1);
-            u32 v7 = At<u32>((void*)v4, 0x10);
-            u32 v8 = At<u32>((void*)v4, 0xB8);
+            u8* t1 = (u8*)((u64)(a1) + 0x6F0268ull);
+            u8* v4 = At<u8*>(At<u8*>(t1, 0), 0x768);
+            u32 v5 = At<u8>(v4, 0);
+            u32 v6 = At<u8>(v4, 0x1);
+            u32 v7 = At<u32>(v4, 0x10);
+            u32 v8 = At<u32>(v4, 0xB8);
             u32 m26;
-            if ((((v5 == 0x0u) ? v6 == 0x0u : 0) ? v7 == 0x0u : 0) ? v8 != 0x0u : 1) {
-                m26 = 0x0;
+            if (((v5 == 0 && v6 == 0) ? v7 == 0 : 0) ? v8 != 0 : 1) {
+                m26 = 0;
             } else {
-                u64 v9 = self->mUnk20;
-                new ((loc68 + 0x0)) Result(Fn_7100058FC0(a1, v9, 0x0));
-                new ((loc38 + 0x0)) Result(Fn_7100193D20(a1));
-                u32 v10 = (u32)At<u8>(loc68, 0xC);
+                new (loc68) Result(LinkedPointA(a1, self->mUnk20, 0));
+                new (loc38) Result(CameraA(a1));
+                u32 v10 = At<u8>(loc68, 0xC);
                 u32 m24;
                 if (v10 == 0) {
-                    m24 = 0x0;
+                    m24 = 0;
                 } else {
                     f32 v11 = At<f32>(loc38, 0xC);
-                    f32 v12 = At<f32>(loc68, 0x0);
-                    f32 t2 = v12 - v11;
-                    u32 t3 = __builtin_bit_cast(u32, t2);
+                    f32 t2 = At<f32>(loc68, 0) - v11;
                     u32 m22;
-                    if ((u32)(0x7F800000u & (u32)~t3) == 0) {
-                        m22 = 0x0;
+                    if ((u32)(0x7F800000u & (u32)~__builtin_bit_cast(u32, t2)) == 0) {
+                        m22 = 0;
                     } else {
                         f32 v13 = At<f32>(loc38, 0x1C);
-                        f32 v14 = At<f32>(loc68, 0x4);
-                        f32 t4 = v14 - v13;
-                        u32 t5 = __builtin_bit_cast(u32, t4);
+                        f32 t4 = At<f32>(loc68, 0x4) - v13;
                         u32 m17;
-                        if ((u32)(0x7F800000u & (u32)~t5) == 0) {
-                            m17 = 0x0;
+                        if ((u32)(0x7F800000u & (u32)~__builtin_bit_cast(u32, t4)) == 0) {
+                            m17 = 0;
                         } else {
                             f32 v15 = At<f32>(loc38, 0x2C);
-                            f32 v16 = At<f32>(loc68, 0x8);
-                            f32 t6 = v16 - v15;
-                            u32 t7 = __builtin_bit_cast(u32, t6);
+                            f32 t6 = At<f32>(loc68, 0x8) - v15;
                             u32 m11;
-                            if ((u32)(0x7F800000u & (u32)~t7) == 0) {
-                                m11 = 0x0;
+                            if ((u32)(0x7F800000u & (u32)~__builtin_bit_cast(u32, t6)) == 0) {
+                                m11 = 0;
                             } else {
-                                f32 t8 = t4 * t4;
-                                f32 t9 = __builtin_elementwise_fma(t2, t2, t8);
+                                f32 t9 = __builtin_elementwise_fma(t2, t2, t4 * t4);
                                 f32 v17 = G_71013BE960;
                                 f32 t10 = __builtin_elementwise_fma(t6, t6, t9);
                                 u32 m5;
                                 if (!(t10 >= v17)) {
-                                    m5 = 0x0;
+                                    m5 = 0;
                                 } else {
-                                    At<f32>(loc78, 0x0) = v11;
+                                    At<f32>(loc78, 0) = v11;
                                     At<f32>(loc78, 0x4) = v13;
                                     At<f32>(loc78, 0x8) = v15;
-                                    new ((loc8 + 0x0)) Result(Fn_LookAt12CDEC((loc78 + 0x0), (loc68 + 0x0), G_71013BFA88, 1.9073486328125e-06f, v13, t10, v15, v17, t6, JUNK_S(6)));
+                                    new (loc8) Result(LookAt12CDEC(loc78, loc68, G_71013BFA88, 1.9073486328125e-06f, v13, t10, v15, v17, t6, JUNK_S(6)));
                                     u64 v18 = self->mUnk270;
                                     u64 v19 = self->mUnk20;
-                                    Fn_memcpy((loc78 + 0x10), (loc8 + 0x0), 0x30);
-                                    At<void*>(loc78, 0x0) = G_71017F3AB0;
+                                    RawMemcpy(loc78 + 0x10, loc8, 0x30);
+                                    At<void*>(loc78, 0) = Vtable_71017F3AB0;
                                     At<u64>(loc78, 0x8) = v19;
-                                    At<u8>(loc78, 0x40) = 0x1;
-                                    u64 v20 = At<u64>((void*)v18, 0x0);
-                                    u64 v21 = At<u64>((void*)v20, 0x28);
-                                    u64 r4 = ((u64 (*)(u64, void*, void*, u64))v21)(v18, a1, (loc78 + 0x0), 0x0);
+                                    At<u8>(loc78, 0x40) = 1;
+                                    u64 v21 = (u64)VtableEntry(v18, 0x28);
+                                    u64 r4 = ((u64 (*)(u64, void*, void*, u64))v21)(v18, a1, loc78, 0);
                                     u32 m0;
                                     if ((((u32)r4 >> 0) & 1) == 0) {
-                                        m0 = 0x1;
+                                        m0 = 1;
                                     } else {
-                                        m0 = 0x0;
+                                        m0 = 0;
                                     }
                                     m5 = m0;
                                 }

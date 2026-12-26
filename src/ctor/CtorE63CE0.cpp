@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -9,18 +11,9 @@
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 
 struct ObjE63CE0 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x4];
     f32 mUnk2C;  // 0x2C
@@ -38,7 +31,7 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
     RetE63CE0 ret;
     f32 v0 = At<f32>(a2, 0x4);
     At<f32>(frame, 0x1C) = v0;
-    u32 v1 = (u32)At<u8>(a2, 0x0);
+    u32 v1 = (u32)At<u8>(a2, 0);
     u64 v2 = self->mUnk20;
     At<u8>(frame, 0x18) = (u8)v1;
     u64 m30;
@@ -52,9 +45,8 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
     f32 m14;
     f32 m35;
     if (v2 == 0) {
-        u32 t0 = __builtin_bit_cast(u32, v0);  // cold
         m30 = (u64)v1;  // cold
-        m31 = (u64)t0;  // cold
+        m31 = (u64)__builtin_bit_cast(u32, v0);  // cold
         m11 = v0;  // cold
         m12 = f1;  // cold
         m13 = f2;  // cold
@@ -63,11 +55,10 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
     }
     {
         f32 l0 = v0;
-        u64 l1 = (u64)(u64)self;
+        u64 l1 = (u64)self;
         u64 l2 = v2;
         for (;;) {
-            u64 v3 = At<u64>((void*)l2, 0x0);
-            u64 v4 = At<u64>((void*)v3, 0x10);
+            u64 v4 = (u64)VtableEntry(l2, 0x10);
             new (&ret) Result(((Result (*)(u64, u64, void*, f32))v4)(l2, a1, (frame + 0x18), l0));
             u32 v5 = (u32)At<u8>(&ret, 0x0);
             u32 m1;
@@ -81,16 +72,15 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
             if (v5 != 0) {
                 if (v5 == 0xFFu) {  // warm 1
                     break;
-                } else {
-                    m1 = v5;  // warm 1
-                    m0 = JUNK_S(0);  // warm 1
-                    goto tail1;  // warm 1
                 }
+                m1 = v5;  // warm 1
+                m0 = JUNK_S(0);  // warm 1
+                goto tail1;  // warm 1
             } else {
                 f32 v6 = self->mUnk2C;
                 if (v6 == 0.0f) {
                     At<u64>(&ret, 0x0) = 0x7F7FFFFF00000001;  // warm 1
-                    m1 = 0x1;  // warm 1
+                    m1 = 1;  // warm 1
                     m0 = v6;  // warm 1
                     goto tail1;  // warm 1
                 }
@@ -105,9 +95,9 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
                     goto tail2;
                 }
                 f32 v9 = At<f32>(frame, 0x1C);
-                u64 t2 = (u64)((u64)(u64)(&ret));
+                u64 t2 = (u64)((u64)(&ret));
                 if (!((!(v9 <= t1))))  // warm 100
-                    t2 = (u64)((u64)(u64)((frame + 0x18)));  // warm 100
+                    t2 = (u64)((u64)((frame + 0x18)));  // warm 100
                 m8 = t2;
                 m6 = t1;
                 m7 = v9;
@@ -122,14 +112,14 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
                     m3 = JUNK_S(1);
                     goto tail2;
                 }
-                m8 = (u64)(u64)(frame + 0x18);
+                m8 = (u64)(frame + 0x18);
                 m6 = m0;
                 m7 = JUNK_S(1);
                 goto tail3;
             }
             tail2:;
             {
-                u64 t3 = (u64)((m5 != 0x1u) ? (u64)(u64)((frame + 0x18)) : (u64)(u64)(&ret));
+                u64 t3 = (u64)((m5 != 1) ? (u64)((frame + 0x18)) : (u64)(&ret));
                 m8 = t3;
                 m6 = m2;
                 m7 = m3;
@@ -137,25 +127,21 @@ RetE63CE0 InitE63CE0(ObjE63CE0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f3
             }
             tail3:;
             {
-                u64 v11 = At<u64>((void*)m8, 0x0);
+                u64 v11 = At<u64>((void*)m8, 0);
                 At<u64>(frame, 0x18) = v11;
                 u64 v12 = At<u64>((void*)l2, 0x10);
                 if (v12 != 0) {
-                    f32 nl0 = m6;
-                    u64 nl2 = v12;
-                    l0 = nl0;
-                    l2 = nl2;
+                    l0 = m6;
+                    l2 = v12;
                     continue;
-                } else {
-                    u64 t4 = (u64)(v11 >> 32);
-                    m30 = v11;
-                    m31 = t4;
-                    m11 = m6;
-                    m12 = m7;
-                    m13 = JUNK_S(2);
-                    m14 = JUNK_S(3);
-                    goto tail0;
                 }
+                m30 = v11;
+                m31 = v11 >> 32;
+                m11 = m6;
+                m12 = m7;
+                m13 = JUNK_S(2);
+                m14 = JUNK_S(3);
+                goto tail0;
             }
         }
         m32 = JUNK_S(0);

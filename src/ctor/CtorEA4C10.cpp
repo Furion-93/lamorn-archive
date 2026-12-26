@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
+extern u8 kNoParam[] __asm__("g_71013CE3C0");
 
 struct ObjEA4C10 {
-    u8 mPad0[0xB0];
+    u8 mPad00[0xB0];
     u64 mUnkB0;  // 0xB0
     u8 mPadB8[0x30];
     u32 mUnkE8;  // 0xE8
@@ -25,89 +21,73 @@ u64 GetEA4C10(ObjEA4C10* self, u64 a1) {
     u64 v1 = (u64)(s32)self->mUnkE8;
     u64 m9;
     if ((u32)v1 == 0) {
-        u64 t0 = (u64)(v0 + (v1 << 2));
         u64 m0;
-        if (v0 == t0) {
-            m0 = (u64)(u64)G_71013CE3C0;
+        if (v0 == (v0 + (v1 << 2))) {
+            m0 = (u64)kNoParam;
         } else {
             u64 v2 = self->mUnkB0;
-            u64 t1 = (u64)(v0 - v0);
-            u64 t2 = (u64)(v2 + t1);
-            m0 = t2;
+            m0 = v2 + (v0 - v0);
         }
         m9 = m0;
     } else {
-        u64 t3 = (u64)(v1 << 2);
         u64 m3;
         u64 l0 = v0;
-        u64 l1 = t3;
+        u64 l1 = v1 << 2;
         for (;;) {
-            u64 t7 = (u64)(l1 - 0x4ull);
-            u64 nl0 = (u64)(u64)(u8*)l0 + 0x4;
-            u32 v3 = At<u32>((void*)l0, 0x0);
-            if (v3 == 0x5453C979u) {
-                u64 t4 = (u64)(v0 + (v1 << 2));
-                if ((u8*)l0 == (u8*)t4) {
-                    m3 = (u64)(u64)G_71013CE3C0;
+            u64 t7 = l1 - 4;
+            u64 nl0 = (u64)l0 + 0x4;
+            if (At<u32>(l0, 0) == 0x5453C979u) {
+                u8* t4 = (u8*)((u64)(v0 + (v1 << 2)));
+                if ((u8*)l0 == t4) {
+                    m3 = (u64)kNoParam;
                     break;
                 } else {
                     u64 v4 = self->mUnkB0;
-                    u64 t5 = (u64)(l0 - v0);
-                    u64 t6 = (u64)(v4 + t5);
-                    m3 = t6;
+                    m3 = v4 + (l0 - v0);
                     break;
                 }
             } else {
-                if (l1 != 0x4ull) {
-                    u64 nl1 = t7;
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                } else {
-                    m3 = (u64)(u64)G_71013CE3C0;
+                if (l1 == 4) {
+                    m3 = (u64)kNoParam;
                     break;
                 }
+                l0 = nl0;
+                l1 = t7;
             }
         }
         m9 = m3;
     }
-    u32 v5 = At<u32>((void*)m9, 0x0);
+    u32 v5 = At<u32>(m9, 0);
     u64 m28;
-    if ((u32)(v5 + 0x1u) != 0) {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
-        u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
-        u64 t10 = (u64)((u8*)t9) + 0x570160ull;
-        u64 v6 = At<u64>((void*)t10, 0x0);
+    if ((u32)(v5 + 1) != 0) {
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v5 & 0x1FFFFull)));
+        u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
+        u64 v6 = At<u64>(t10, 0);
         u64 m25;
         if (v6 == 0) {
-            m25 = 0x0;
+            m25 = 0;
         } else {
-            u32 v7 = At<u32>((void*)v6, 0x18);
+            u32 v7 = At<u32>(v6, 0x18);
             u64 m22;
             if (v7 != v5) {
-                m22 = 0x0;
+                m22 = 0;
             } else {
-                u32 v8 = (u32)At<u8>((void*)v6, 0x1C);
-                u32 t11 = (u32)(v8 & 0x6u);
+                u32 t11 = At<u8>(v6, 0x1C) & 6;
                 u64 m19;
-                if (t11 != 0x2u) {
-                    m19 = 0x0;
+                if (t11 != 2) {
+                    m19 = 0;
                 } else {
-                    u64 v9 = At<u64>((void*)v6, 0x0);
-                    u64 v10 = At<u64>((void*)v9, 0x10);
-                    u32 r0 = ((u32 (*)(u64))v10)(v6);
+                    u32 r0 = ((u32 (*)(u64))VtableEntry(v6, 0x10))(v6);
                     u64 m16;
                     if (r0 != 0x5453C979u) {
-                        m16 = 0x0;
+                        m16 = 0;
                     } else {
-                        u64 v11 = At<u64>((void*)v6, 0x0);
-                        u64 v12 = At<u64>((void*)v11, 0x10);
-                        u32 r1 = ((u32 (*)(u64))v12)(v6);
+                        u32 r1 = ((u32 (*)(u64))VtableEntry(v6, 0x10))(v6);
                         u64 m13;
                         if (r1 == 0x5453C979u) {
                             m13 = v6;
                         } else {
-                            m13 = 0x0;
+                            m13 = 0;
                         }
                         m16 = m13;
                     }
@@ -119,7 +99,7 @@ u64 GetEA4C10(ObjEA4C10* self, u64 a1) {
         }
         m28 = m25;
     } else {
-        m28 = 0x0;
+        m28 = 0;
     }
     return m28;
 }

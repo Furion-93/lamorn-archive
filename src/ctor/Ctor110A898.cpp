@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
-extern u8 G_71017F2690[] __asm__("g_71017F2690");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
+extern u8 Vtable_71017F2690[] __asm__("g_71017F2690");
 
 struct Obj110A898 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -28,7 +24,13 @@ struct Obj110A898 {
     u64 mUnk68;  // 0x68
     u64 mUnk70;  // 0x70
     u8 mUnk78;  // 0x78
-    u8 mPad79[0x1B];
+    u8 mPad79[0x3];
+    f32 mUnk7C;  // 0x7C
+    f32 mUnk80;  // 0x80
+    f32 mUnk84;  // 0x84
+    f32 mUnk88;  // 0x88
+    f32 mUnk8C;  // 0x8C
+    f32 mUnk90;  // 0x90
     u32 mUnk94;  // 0x94
     u8 mUnk98;  // 0x98
 };
@@ -37,17 +39,17 @@ void Fn_710110A898(Obj110A898* self) __asm__("Fn_710110A898");
 
 // 0x710110A898
 void Fn_710110A898(Obj110A898* self) {
-    self->mUnk00 = G_71017F2690;
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk20 = 0x0;
+    self->mVtable = Vtable_71017F2690;
+    self->mUnk08 = 0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0;
     self->mUnk28 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk30 = 0x0;
-    self->mUnk32 = 0x0;
-    self->mUnk38 = G_71013A57F2;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
+    self->mUnk30 = 0;
+    self->mUnk32 = 0;
+    self->mUnk38 = kEmptyText;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
     At<f32>(self, 0x50) = 50.0f;
     At<f32>(self, 0x54) = 0.0f;
     At<f32>(self, 0x58) = 720.0f;
@@ -57,13 +59,13 @@ void Fn_710110A898(Obj110A898* self) {
     At<f32>(self, 0x68) = 75.0f;
     At<f32>(self, 0x6C) = 0.25f;
     self->mUnk70 = 0x7F7FFFFF7F7FFFFF;
-    self->mUnk78 = 0x0;
-    At<f32>(self, 0x7C) = 1000.0f;
-    At<f32>(self, 0x80) = 1.0f;
-    At<f32>(self, 0x84) = 1.0f;
-    At<f32>(self, 0x88) = 0.0f;
-    At<f32>(self, 0x8C) = 50.0f;
-    At<f32>(self, 0x90) = 0.25f;
+    self->mUnk78 = 0;
+    self->mUnk7C = 1000.0f;
+    self->mUnk80 = 1.0f;
+    self->mUnk84 = 1.0f;
+    self->mUnk88 = 0.0f;
+    self->mUnk8C = 50.0f;
+    self->mUnk90 = 0.25f;
     self->mUnk94 = 0x10000;
-    self->mUnk98 = 0x0;
+    self->mUnk98 = 0;
 }

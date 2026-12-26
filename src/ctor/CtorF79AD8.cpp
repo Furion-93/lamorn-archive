@@ -1,11 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjF79AD8 {
     void* mUnk00;  // 0x00
@@ -145,11 +140,11 @@ void InitF79AD8(ObjF79AD8* self);
 
 // 0x7100F79AD8
 void InitF79AD8(ObjF79AD8* self) {
-    self->mUnkFF0 = 0x0;
+    self->mUnkFF0 = 0;
     self->mUnkF0 = (u8*)self + 0x130;
     self->mUnk130 = (u8*)self + 0x170;
     self->mUnk170 = (u8*)self + 0x1B0;
-    At<u64>(self, 0x14) = 0x0;
+    At<u64>(self, 0x14) = 0;
     self->mUnkB0 = (u8*)self + 0xF0;
     self->mUnk1B0 = (u8*)self + 0x1F0;
     self->mUnk70 = (u8*)self + 0xB0;
@@ -157,11 +152,11 @@ void InitF79AD8(ObjF79AD8* self) {
     self->mUnk30 = (u8*)self + 0x70;
     self->mUnk230 = (u8*)self + 0x270;
     self->mUnk270 = (u8*)self + 0x2B0;
-    At<u64>(self, 0x1C) = 0x0;
+    At<u64>(self, 0x1C) = 0;
     self->mUnk2B0 = (u8*)self + 0x2F0;
-    At<u64>(self, 0x24) = 0x0;
+    At<u64>(self, 0x24) = 0;
     self->mUnk2F0 = (u8*)self + 0x330;
-    self->mUnk2C = 0x0;
+    self->mUnk2C = 0;
     self->mUnk330 = (u8*)self + 0x370;
     self->mUnk370 = (u8*)self + 0x3B0;
     self->mUnk3B0 = (u8*)self + 0x3F0;

@@ -50,6 +50,7 @@
 // shape: 0x7100FF8F28 args: 0x40
 // shape: 0x7101237D2C args: 0x1c
 // shape: 0x710123FC7C args: 0x34
+// shape: 0x7100950BE0 args: 8
 // member: InlineVec24* (InlineVec24* self, InlineVec24* other)
 // attrs: cold
 // refs: _ Dtor

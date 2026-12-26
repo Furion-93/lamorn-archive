@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 void Fn_7100845A90(void*) __asm__("Fn_7100845A90");
@@ -33,11 +33,11 @@ void Init845A20(Obj845A20* self, u64 a1, u64 a2, u64 a3) {
     Fn_7100845A90((u8*)self + 0x18);
     Fn_7100845AF4((u8*)self + 0x54, (u8*)self + 0x18);
     Fn_7100846424((u8*)self + 0x230, (u8*)self + 0x54);
-    u32 v0 = (u32)self->mUnk4C;
-    self->mUnk278 = 0x0;
-    self->mUnk280 = 0x0;
-    self->mUnk2E4 = 0x0;
-    self->mUnk348 = 0x0;
-    self->mUnk34C = 0x0;
+    u32 v0 = self->mUnk4C;
+    self->mUnk278 = 0;
+    self->mUnk280 = 0;
+    self->mUnk2E4 = 0;
+    self->mUnk348 = 0;
+    self->mUnk34C = 0;
     self->mUnk350 = (u16)v0;
 }

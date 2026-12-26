@@ -1,34 +1,28 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/InlineRelease.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71009FE4E0[] __asm__("g_71009FE4E0");
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_7101810210[] __asm__("g_7101810210");
-extern u8 G_7101810288[] __asm__("g_7101810288");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 Vtable_7101810210[] __asm__("g_7101810210");
+extern u8 Vtable_7101810288[] __asm__("g_7101810288");
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 Result Fn_710090D3E8(u64) __asm__("Fn_710090D3E8");
 void Fn_710090D40C(void*, void*) __asm__("Fn_710090D40C");
 void Fn_710090D490(void*, u64) __asm__("Fn_710090D490");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct Obj90D204 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x28];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x28];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x8];
     u64 mUnk40;  // 0x40
@@ -55,7 +49,7 @@ struct Obj90D204 {
     u64 mUnk138;  // 0x138
     u64 mUnk140;  // 0x140
     void* mUnk148;  // 0x148
-    u8 mPad150[0x8];
+    u64 mUnk150;  // 0x150
     u64 mUnk158;  // 0x158
     f32 mUnk160;  // 0x160
     u8 mPad164[0xC];
@@ -68,89 +62,78 @@ void Fn_710090D204(Obj90D204* self, u64 a1) __asm__("Fn_710090D204");
 // 0x710090D204
 void Fn_710090D204(Obj90D204* self, u64 a1) {
     alignas(16) u8 frame[0x20];
-    Fn_7100283BC0(self, a1);
-    self->mUnk80 = 0x0;
-    self->mUnk00 = G_7101810210;
+    ComponentBaseCtor(self, a1);
+    self->mUnk80 = 0;
+    self->mVtable = Vtable_7101810210;
     self->mUnk70 = G_71009FE4E0;
-    self->mUnk78 = 0x0;
+    self->mUnk78 = 0;
     self->mUnkE0 = (u8*)self + 0x8C;
     self->mUnk148 = (u8*)self + 0xF4;
-    At<u64>(self, 0x150) = 0x0;
-    u64 v0 = self->mUnk30;
-    self->mUnk84 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnkE8 = 0x0;
-    self->mUnkEC = 0x0;
-    self->mUnkF0 = 0x0;
-    self->mUnk158 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk150 = 0;
+    u8* v0 = (u8*)self->mUnk30;
+    self->mUnk84 = 0;
+    self->mUnk88 = 0;
+    self->mUnkE8 = 0;
+    self->mUnkEC = 0;
+    self->mUnkF0 = 0;
+    self->mUnk158 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnkD0 = 0x0;
-    self->mUnkD8 = 0x0;
-    self->mUnk138 = 0x0;
-    self->mUnk140 = 0x0;
-    f32 v1 = At<f32>((void*)v0, 0x28);
-    self->mUnk160 = v1;
+    self->mUnkD0 = 0;
+    self->mUnkD8 = 0;
+    self->mUnk138 = 0;
+    self->mUnk140 = 0;
+    self->mUnk160 = At<f32>(v0, 0x28);
     At<u64>(self, 0x164) = 0xFFFFFFFF00000000;
-    self->mUnk170 = 0x0;
-    self->mUnk178 = 0x0;
-    u64 v2 = (u64)(s32)At<u32>((void*)v0, 0x18);
+    self->mUnk170 = 0;
+    self->mUnk178 = 0;
+    u64 v2 = (u64)(s32)At<u32>(v0, 0x18);
     Fn_710090D490((u8*)self + 0x150, v2);
-    u32 v3 = At<u32>(self, 0x154);
-    if (!((s32)v3 < (s32)0x1u)) {
+    if (!((s32)At<u32>(self, 0x154) < (s32)1)) {
         u64 v4 = (u64)Got_7101822E08;
-        u64 l0 = 0x0;
+        u64 l0 = 0;
         for (;;) {
-            u64 v5 = self->mUnk30;
-            u64 v6 = At<u64>((void*)v5, 0x20);
-            u64 t0 = (u64)(v6 + (l0 << 4));
-            new ((frame + 0x0)) Result(Fn_710090D3E8(t0));
-            u32 v7 = (u32)At<u8>(frame, 0x0);
-            if (v7 == 0) {
-                At<u64>(frame, 0x10) = 0x0;  // cold
+            new (frame) Result(Fn_710090D3E8(At<u64>((u8*)self->mUnk30, 0x20) + (l0 << 4)));
+            if (At<u8>(frame, 0) == 0) {
+                At<u64>(frame, 0x10) = 0;  // cold
                 At<u64>(frame, 0x18) = v4;  // cold
-                __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // cold
+                ADD_REF_COUNT(v4);  // cold
             } else {
                 u64 v8 = At<u64>(frame, 0x8);
-                At<u8>(frame, 0x0) = 0x0;
+                At<u8>(frame, 0) = 0;
                 At<u64>(frame, 0x10) = v8;
-                At<u64>(frame, 0x18) = 0x0;
+                At<u64>(frame, 0x18) = 0;
                 if (v8 == 0) {
                     At<u64>(frame, 0x18) = v4;  // warm 1
-                    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);  // warm 1
+                    ADD_REF_COUNT(v4);  // warm 1
                 } else {
-                    u64 r3 = Fn__ZnwmPKcPv(0x18, G_71013B3A56, 0x0);
-                    At<u32>((void*)r3, 0x8) = 0x1;
-                    At<void*>((void*)r3, 0x0) = G_7101810288;
-                    At<u64>((void*)r3, 0x10) = v8;
+                    u64 r3 = AllocTagged(0x18, kAllocTag, 0);
+                    At<u32>(r3, 0x8) = 1;
+                    At<void*>(r3, 0) = Vtable_7101810288;
+                    At<u64>(r3, 0x10) = v8;
                     At<u64>(frame, 0x18) = r3;
                 }
             }
-            u32 v9 = (u32)At<u8>(frame, 0x0);
-            if (v9 != 0) {
+            if (At<u8>(frame, 0) != 0) {
                 u64 v10 = At<u64>(frame, 0x8);  // warm 2
-                if (!(v10 == 0)) {  // warm 2
-                    u64 v11 = At<u64>((void*)v10, 0x0);  // warm 2
-                    u64 v12 = At<u64>((void*)v11, 0x8);  // warm 2
-                    ((void (*)(u64))v12)(v10);  // warm 2
+                if (v10 != 0) {  // warm 2
+                    ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // warm 2
                 }
             }
-            u64 v13 = At<u64>(frame, 0x10);
-            if (!(v13 == 0)) {
-                Fn_710090D40C((u8*)self + 0x150, (frame + 0x10));
+            if (At<u64>(frame, 0x10) != 0) {
+                Fn_710090D40C((u8*)self + 0x150, frame + 0x10);
             }
             ReleaseRefAtWarm1((u8*)frame + 0x18);
             u64 v18 = (u64)(s32)At<u32>(self, 0x154);
             if ((s64)(u64)((u64)l0 + 0x1) < (s64)v18) {
                 l0 = (u64)((u64)l0 + 0x1);
                 continue;
-            } else {
-                break;
             }
+            break;
         }
     }
 }

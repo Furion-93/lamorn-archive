@@ -56,8 +56,14 @@ inline void DueEventList::MoveToHeapInline() {
 }
 
 // 0x710024D208
-[[gnu::noinline]] void DueEventList::MoveToHeap() {
-    MoveToHeapInline();
+[[gnu::cold, gnu::noinline]] void DueEventList::MoveToHeap() {  // hot
+    if (!mOnHeap) {
+        mOnHeap = true;  // count 10
+        mHeap.Reserve(2 * kInline);  // count 10
+        for (DueEvent *event = mInline, *end = event + mInlineCount; event != end; event++)  // count 10
+            mHeap.PushBack(event);
+        mData = mHeap.mData;  // count 10
+    }
 }
 
 inline void DueEventList::Add(s32 connection, f32 time, s32 order) {

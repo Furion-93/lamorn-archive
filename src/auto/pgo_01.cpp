@@ -210,7 +210,7 @@ void C_7100321464(...) __asm__("Fn_7100321464");
 void C_710033B5A0(...) __asm__("Fn_710033B5A0");
 void C_710033F0D8(...) __asm__("Fn_710033F0D8");
 void C_71003450D8(...) __asm__("Fn_71003450D8");
-void C_710034A094(...) __asm__("Fn_710034A094");
+void C_710034A094(...) __asm__("_ZN10DamageInfoC2ERKS_");
 void C_710034ACF4(...) __asm__("_Z14SafeNormalizedPK9AudioVec3");
 void C_710034B808(...) __asm__("_ZN15SlotArray34B808D2Ev");
 void C_710034BA90(...) __asm__("_ZN15OwnedSets34BA9010DestroyAllEv");
@@ -232,7 +232,7 @@ void C_710041D920(...) __asm__("Fn_710041D920");
 void C_710042418C(...) __asm__("_Z16FindEntity42418CRK8ParamSetP11EntityWorld");
 void C_7100432B38(...) __asm__("Fn_7100432B38");
 void C_7100432CF0(...) __asm__("Fn_7100432CF0");
-void C_71004392C0(...) __asm__("Fn_71004392C0");
+void C_71004392C0(...) __asm__("_Z15FireDamageStateP12StateContextP16CEntityComponentPKjRK10DamageInfoRK13DamageOutcome12EntityHandleP20OptionalDamagePlacesP13DamageFilters");
 void C_710043F518(...) __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");
 void C_710043FF54(...) __asm__("Fn_710043FF54");
 void C_7100444A8C(...) __asm__("_Z21UpdateThreshold444A8CP15Threshold444A8Cf");
@@ -309,7 +309,7 @@ void C_710059B7CC(...) __asm__("_ZN17HandleOwner59B7CC7ResolveEP11EntityWorld");
 void C_710059B850(...) __asm__("_ZN19CallbackOwner59B85011AddCallbackERK14InlineCallback");
 void C_71005A4224(...) __asm__("_ZN9Obj5A42246NotifyEv");
 void C_71005ADAFC(...) __asm__("_Z20FindLinkedKind5ADAFCP17HandleOwner5ADAFCP11EntityWorld");
-void C_71005B3CFC(...) __asm__("Fn_71005B3CFC");
+void C_71005B3CFC(...) __asm__("_ZN14DamageOverTimeC2ERKS_");
 void C_71005B5FA0(...) __asm__("_ZN6StringC1EPKcm");
 void C_71005C1FDC(...) __asm__("Fn_71005C1FDC");
 void C_71005C2E58(...) __asm__("_Z20FindCastEntity5C2E58RK8ParamSetP11EntityWorld");
@@ -824,6 +824,7 @@ void C_7100A8F3A0(...) __asm__("Fn_7100A8F3A0");
 void C_7100AF2FE4(...) __asm__("Fn_7100AF2FE4");
 void C_7100AF4D68(...) __asm__("Fn_7100AF4D68");
 void C_7100B62DEC(...) __asm__("_Z15IsSlotUntrackedPKj");
+void C_7100B844A4(...) __asm__("_Z20FreeOwnedArrayB844A4P16OwnedArrayB844A4");
 void C_7100BE7188(...) __asm__("Fn_7100BE7188");
 void C_7100BE71DC(...) __asm__("Fn_7100BE71DC");
 void C_7100F952D8(...) __asm__("Fn_7100F952D8");
@@ -2669,34 +2670,6 @@ void F_7100643184(u8* p0, u8* p1) {  // hot
     x1 = (u64)(L_E8 + 0);  // cold
     x0 = ((u64 (*)(u8*, u8*, u8*, u8*))C_7100085A70)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3);  // cold
     goto L_E4;  // cold
-}
-
-// 0x7100651654 pgo
-void F_7100651654(u8* p0, u8* p1) __asm__("Fn_7100651654");
-void F_7100651654(u8* p0, u8* p1) {  // hot
-    u64 x8, t0, t1, x9, t2, t3, x10;
-    u64 x0 = (u64)p0;
-    u64 x1 = (u64)p1;
-    x8 = (u64)((u8*)x0 + 152);
-    t0 = x8;
-    t1 = x1;
-    if (((u64)t0 == (u64)t1)) goto L_28;
-    x9 = *(u64*)((u8*)x1);
-    *(u64*)((u8*)x0 + 152) = (u64)x9;
-    t2 = *(u64*)((u8*)x1 + 8);
-    t3 = *(u64*)((u8*)x1 + 16);
-    x9 = t2;
-    x10 = t3;
-    *(u64*)((u8*)x0 + 160) = (u64)x9;
-    *(u64*)((u8*)x0 + 168) = (u64)x10;
-    x9 = *(u64*)((u8*)x1 + 24);
-    *(u64*)((u8*)x0 + 176) = (u64)x9;
-    if ((x9)) goto L_2C;
-    L_28:;
-    return;
-    L_2C:;  // cold
-    *(u64*)((u8*)x8) = (u64)x8;  // cold
-    goto L_28;  // cold
 }
 
 // 0x7100653314 pgo
@@ -21314,5 +21287,55 @@ U2 F_710084B8A4(u8* p0) {  // hot
     x8 = x8 & x9;  // cold
     x21 = (u64)((u8*)x8 + x1);  // cold
     goto L_70;  // cold
+}
+
+// 0x710084BAEC pgo
+void F_710084BAEC(u8* p0) __asm__("Fn_710084BAEC");
+void F_710084BAEC(u8* p0) {  // hot
+    u64 x1, x19, x8, x9, t0, t1, t2, t3;
+    u64 x0 = (u64)p0;
+    x1 = *(u64*)((u8*)x0 + 64);
+    x19 = x0;
+    if ((x1)) goto L_30;
+    L_18:;
+    x1 = *(u64*)((u8*)x19 + 40);
+    if ((x1)) goto L_74;
+    L_20:;
+    x0 = x19;
+    ((void (*)(u8*))C_7100B844A4)((u8*)x0); return;
+    L_30:;  // cold
+    x8 = (u64)G_710182C348;  // cold
+    x9 = *(u64*)((u8*)x8 + 16);  // cold
+    x8 = *(u64*)((u8*)x8);  // cold
+    x8 = x1 - x8;  // cold
+    x8 = (u64)x8 >> 17;  // cold
+    x8 = x8 & 0x7FFFFFFFFFF8ULL;  // cold
+    x8 = *(u64*)((u8*)x9 + x8);  // cold
+    x9 = *(u64*)(G_710182C368);  // cold
+    t0 = x8;  // cold
+    x0 = ((u64)t0 == (u64)(u64)0LL) ? x9 : x8;  // cold
+    if (!(x0)) goto L_18;  // cold
+    x8 = *(u64*)((u8*)x0);  // cold
+    x8 = *(u64*)((u8*)x8 + 48);  // cold
+    t1 = x8;  // cold
+    x0 = ((u64 (*)(u8*, u8*))t1)((u8*)x0, (u8*)x1);  // cold
+    goto L_18;  // cold
+    L_74:;  // cold
+    x8 = (u64)G_710182C348;  // cold
+    x9 = *(u64*)((u8*)x8 + 16);  // cold
+    x8 = *(u64*)((u8*)x8);  // cold
+    x8 = x1 - x8;  // cold
+    x8 = (u64)x8 >> 17;  // cold
+    x8 = x8 & 0x7FFFFFFFFFF8ULL;  // cold
+    x8 = *(u64*)((u8*)x9 + x8);  // cold
+    x9 = *(u64*)(G_710182C368);  // cold
+    t2 = x8;  // cold
+    x0 = ((u64)t2 == (u64)(u64)0LL) ? x9 : x8;  // cold
+    if (!(x0)) goto L_20;  // cold
+    x8 = *(u64*)((u8*)x0);  // cold
+    x8 = *(u64*)((u8*)x8 + 48);  // cold
+    t3 = x8;  // cold
+    x0 = ((u64 (*)(u8*, u8*))t3)((u8*)x0, (u8*)x1);  // cold
+    goto L_20;  // cold
 }
 

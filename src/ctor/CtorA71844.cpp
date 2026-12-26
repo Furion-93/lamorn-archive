@@ -1,27 +1,24 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71012182F4[] __asm__("g_71012182F4");
-extern u8 G_71013BFD50[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
-extern u8 G_71017CDA08[] __asm__("g_71017CDA08");
-extern u8 G_710180D238[] __asm__("g_710180D238");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
-void _ZN15DamageResponses5BuildEP16CDamageComponent(void*, void*) __asm__("_ZN15DamageResponses5BuildEP16CDamageComponent");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 kSegmentBase[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
+extern u8 gQueueOwnerAD3568Vtbl[] __asm__("g_71017CDA08");
+extern u8 Vtable_710180D238[] __asm__("g_710180D238");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+void _ZN15DamageResponses5BuildEP16CDamageComponent(void*,
+                                                    void*) __asm__("_ZN15DamageResponses5BuildEP16CDamageComponent");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjA71844 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x28];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x28];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x8];
     u64 mUnk40;  // 0x40
@@ -78,50 +75,50 @@ void Fn_7100A71844(ObjA71844* self, u64 a1) __asm__("Fn_7100A71844");
 
 // 0x7100A71844
 void Fn_7100A71844(ObjA71844* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnkA0 = 0x0;
-    self->mUnk00 = G_710180D238;
+    ComponentBaseCtor(self, a1);
+    self->mUnkA0 = 0;
+    self->mVtable = Vtable_710180D238;
     self->mUnk70 = G_71012182F4;
-    self->mUnk78 = 0x0;
-    self->mUnk178 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnkC0 = G_71017CDA08;
-    self->mUnk180 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk78 = 0;
+    self->mUnk178 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnkC0 = gQueueOwnerAD3568Vtbl;
+    self->mUnk180 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnk98 = 0x0;
-    self->mUnk148 = 0x0;
-    self->mUnk150 = 0x0;
-    self->mUnk158 = 0x0;
-    self->mUnk160 = 0x0;
-    self->mUnk168 = 0x0;
-    self->mUnk170 = 0x0;
-    Fn_memset((u8*)self + 0x100, 0x0, 0x41);
-    u64 v0 = self->mUnk30;
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    self->mUnk90 = 0;
+    self->mUnk98 = 0;
+    self->mUnk148 = 0;
+    self->mUnk150 = 0;
+    self->mUnk158 = 0;
+    self->mUnk160 = 0;
+    self->mUnk168 = 0;
+    self->mUnk170 = 0;
+    RawMemset((u8*)self + 0x100, 0, 0x41);
+    u8* v0 = (u8*)self->mUnk30;
     self->mUnk120 = (u8*)self + 0x100;
     self->mUnk100 = (u8*)self + 0x100;
     self->mUnk108 = (u8*)self + 0xC0;
     self->mUnk110 = (u8*)self + 0x100;
     self->mUnk118 = (u8*)self + 0x100;
-    self->mUnk1C0 = 0x0;
-    self->mUnk1C4 = 0x0;
-    self->mUnk1C8 = 0x0;
-    self->mUnk630 = 0x0;
-    self->mUnk638 = 0x0;
+    self->mUnk1C0 = 0;
+    self->mUnk1C4 = 0;
+    self->mUnk1C8 = 0;
+    self->mUnk630 = 0;
+    self->mUnk638 = 0;
     self->mUnk640 = (u8*)self + 0x1D0;
-    self->mUnk648 = (u8*)v0 + 0xF0;
+    self->mUnk648 = v0 + 0xF0;
     self->mUnk650 = 0xFFFFFFFFFFFFFFFF;
     _ZN15DamageResponses5BuildEP16CDamageComponent((u8*)self + 0x1C0, self);
     self->mUnk658 = 0xFFFFFFFF;
-    self->mUnk66C = 0x0;
-    At<u64>(self, 0x65C) = 0x0;
-    At<u64>(self, 0x662) = 0x0;
-    At<Copy4<12>>(self, 0x670) = At<Copy4<12>>(G_71013BFD50, 0x0);
-    self->mUnk680 = 0x0;
+    self->mUnk66C = 0;
+    At<u64>(self, 0x65C) = 0;
+    At<u64>(self, 0x662) = 0;
+    At<Copy4<12>>(self, 0x670) = At<Copy4<12>>(kSegmentBase, 0);
+    self->mUnk680 = 0;
 }

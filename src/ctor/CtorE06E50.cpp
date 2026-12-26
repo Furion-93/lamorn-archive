@@ -1,20 +1,19 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct ObjE06E50 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x24];
+    f32 mUnk24;  // 0x24
+    f32 mUnk28;  // 0x28
+    u32 mUnk2C;  // 0x2C
     f32 mUnk30;  // 0x30
     u32 mUnk34;  // 0x34
 };
@@ -28,17 +27,17 @@ Floats4f GetE06E50(ObjE06E50* self, u8* a1, u8* a2) {
     f32 m1;
     f32 m2;
     if (v0 != 0) {
-        u64 v1 = At<u64>(a1, 0x0);
+        u64 v1 = At<u64>(a1, 0);
         u64 v2 = At<u64>(a1, 0x8);
         u64 v3 = At<u64>(a1, 0x10);
         u64 v4 = At<u64>(a1, 0x18);
         u64 v5 = At<u64>(a1, 0x20);
         u64 v6 = At<u64>(a1, 0x28);
-        u32 v7 = At<u32>(self, 0x2C);
+        u32 v7 = self->mUnk2C;
         v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v1), vcreate_u64(v2))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))));
         v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v1), vcreate_u64(v2))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))));
-        v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
-        v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+        v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
+        v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
         v4f t4 = vzip1q_f32(t0, t2);
         v4f t5 = vzip2q_f32(t0, t2);
         v4f t6 = vzip1q_f32(t1, t3);
@@ -56,8 +55,8 @@ Floats4f GetE06E50(ObjE06E50* self, u8* a1, u8* a2) {
         m2 = t13;
     } else {
         f32 v9 = At<f32>(a1, 0xC);
-        f32 v10 = At<f32>(self, 0x24);
-        f32 v11 = At<f32>(self, 0x28);
+        f32 v10 = self->mUnk24;
+        f32 v11 = self->mUnk28;
         f32 t15 = v9 + v10;
         f32 v12 = At<f32>(a1, 0x1C);
         f32 v13 = At<f32>(a1, 0x2C);
@@ -69,14 +68,11 @@ Floats4f GetE06E50(ObjE06E50* self, u8* a1, u8* a2) {
         m2 = t17;
     }
     f32 v15 = self->mUnk30;
-    f32 v16 = At<f32>(a2, 0x0);
+    f32 v16 = At<f32>(a2, 0);
     f32 v17 = At<f32>(a2, 0x4);
     f32 t18 = v15 * v16;
     f32 v18 = At<f32>(a2, 0x8);
     f32 t19 = v15 * v17;
     f32 t20 = v15 * v18;
-    f32 t21 = vgetq_lane_f32(m0, 0) + t18;
-    f32 t22 = m1 + t19;
-    f32 t23 = m2 + t20;
-    return {t21, t22, t23, t20};
+    return {(vgetq_lane_f32(m0, 0) + t18), m1 + t19, m2 + t20, t20};
 }

@@ -224,6 +224,7 @@ void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  /
 
 // 0x71009625D4
 [[gnu::noinline]] void ReadFocusSlots(FocusSlots* slots, CInputStream& in, const LooseDataScope& scope) {
+    asm("" : : "r"(&scope));  // unused; the original still passes it
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 tag = in.ReadLong();
         u16 size = in.ReadShort();
@@ -266,16 +267,22 @@ void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  /
 }
 
 // 0x71009623D8: the chunks of the loose render data; unknown chunks are skipped
-[[gnu::noinline]] void CollectFocusSlots(FocusQuery* query, CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 tag = in.ReadLong();
-        u16 size = in.ReadShort();
-        if (tag == 0x3660E74E)
-            ReadFocusSlots(query, in, scope);
-        else if (tag == 0x20B7AB3F)
-            ReadFocusHeader(query, in, scope);
-        else
-            in.Skip(size);
+[[gnu::cold]] [[gnu::noinline]] void CollectFocusSlots(FocusQuery* query, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+        u32 id = in.ReadLong();  // count 1000
+        u16 size = in.ReadShort();  // count 1000
+        switch (id) {  // count 1000
+        case 0x20B7AB3F:
+            ReadFocusHeader(query, in, scope);  // count 1000
+            break;  // count 1000
+        case 0x3660E74E:
+            ReadFocusSlots(&static_cast<FocusSlots&>(*query), in, scope);  // count 1000
+            break;  // count 1000
+        default:
+            in.Skip(size);  // cold
+            break;  // cold
+        }
     }
 }
 

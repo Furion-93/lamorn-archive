@@ -1,11 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-void Fn_710043E9AC(void*) __asm__("Fn_710043E9AC");
-void Fn_memset(void*, int, u64) __asm__("memset");
+void ClearWord(void*) __asm__("Fn_710043E9AC");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj5FDA58 {
-    u8 mPad0[0xA0];
+    u8 mPad00[0xA0];
     void* mUnkA0;  // 0xA0
     u8 mPadA8[0x30];
     u64 mUnkD8;  // 0xD8
@@ -26,16 +26,16 @@ void Fn_71005FDA58(Obj5FDA58* self) __asm__("Fn_71005FDA58");
 // 0x71005FDA58
 void Fn_71005FDA58(Obj5FDA58* self) {
     u8* early0 = (u8*)self + 0xC;
-    Fn_memset(self, 0x0, 0xF8);
+    RawMemset(self, 0, 0xF8);
     self->mUnkA0 = early0;
-    self->mUnkD8 = 0x0;
-    self->mUnkE0 = 0x0;
+    self->mUnkD8 = 0;
+    self->mUnkE0 = 0;
     self->mUnkE8 = (u8*)self + 0xB4;
-    self->mUnkF8 = 0x0;
-    self->mUnk100 = 0x0;
-    Fn_710043E9AC((u8*)self + 0x108);
-    self->mUnk120 = 0x0;
-    self->mUnk128 = 0x0;
-    self->mUnk110 = 0x0;
-    self->mUnk118 = 0x0;
+    self->mUnkF8 = 0;
+    self->mUnk100 = 0;
+    ClearWord((u8*)self + 0x108);
+    self->mUnk120 = 0;
+    self->mUnk128 = 0;
+    self->mUnk110 = 0;
+    self->mUnk118 = 0;
 }

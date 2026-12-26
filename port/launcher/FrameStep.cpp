@@ -1,8 +1,18 @@
 // The length of the game's step at frame rates other than 60 (MP4_FPS, port/tools/frame_step.py): what src/ reads as
 // 1/60 s for one image.
+//
+// Cutscenes keep pace with their sound: sound runs in real time, the game does one step per image, at most 1/60 s, so an image that takes longer (a scene's
+// first ones: textures, programs) leaves the picture and the subtitles behind the voices until the scene ends. SceneClock counts that time and hands it
+// to the time bank of GameSystem::Update, one more step per image until it is made up. MP4X_SCENESYNC=0 switches it off, 2 logs it.
+#include <chrono>
+#include <cstdlib>
+
+#include "SceneClock.h"
+#include "port/Pause.h"
 #include "port/Port.h"
 
-void mp4x_follow_resolution();  // Resolution.cpp
+void mp4x_follow_resolution();     // Resolution.cpp
+extern "C" int mp4x_scene_steps(double* since);  // SkipScenes.cpp
 
 #define GAME __attribute__((sysv_abi))
 
@@ -17,10 +27,7 @@ float mp4x_frame_step = 1.0f / 60.0f;  // seconds
 float mp4x_frame_scale = 1.0f;         // in 1/60 s
 }
 
-// at the start of GameSystem::Update, so that the length stays the same within one step
-extern "C" GAME void mp4x_take_frame_step() {
-    mp4x_follow_resolution();
-    const float step = port::GameStep();
+static void TakeStep(float step) {
     if (step == mp4x_frame_step) return;  // at 60 nothing is ever written
     mp4x_frame_step = step;
     mp4x_frame_scale = step * 60.0f;
@@ -28,4 +35,29 @@ extern "C" GAME void mp4x_take_frame_step() {
     mp4x_step_millis[0] = step * 1000.0f;
     static const float images = mp4x_step_images[0];
     mp4x_step_images[0] = images / mp4x_frame_scale;
+}
+
+// seconds for the time bank. noinline: its cleanup code must stay out of the sysv_abi function (GCC 13, docs/claude/port.md)
+[[gnu::noinline]] static float MakeUp(float step) {
+    using Clock = std::chrono::steady_clock;
+    static const int mode = [] { const char* s = std::getenv("MP4X_SCENESYNC"); return s ? std::atoi(s) : 1; }();
+    static SceneClock scene;
+    static Clock::time_point last = Clock::now();
+    static double paused = port::pause::Seconds();
+    const Clock::time_point now = Clock::now();
+    const double pause = port::pause::Seconds() - paused, took = std::chrono::duration<double>(now - last).count() - pause;
+    last = now, paused += pause;
+    double since;
+    const int steps = mp4x_scene_steps(&since);
+    const float more = scene.Next(steps, took, since, step);
+    if (mode == 2 && steps && took > 0.05) port::Log("scene: an image took %.0f ms, the scene is %.0f ms behind", took * 1000, scene.Behind() * 1000);
+    return mode ? more : 0;
+}
+
+// at the start of GameSystem::Update, so that the length stays the same within one image
+extern "C" GAME float mp4x_take_frame_step() {
+    mp4x_follow_resolution();
+    const float step = port::GameStep();
+    TakeStep(step);
+    return MakeUp(step);
 }

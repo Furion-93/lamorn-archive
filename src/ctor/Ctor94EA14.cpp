@@ -1,6 +1,8 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/InlineRelease.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
@@ -14,47 +16,52 @@ struct Floats3f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Result Fn_71005CEDD0(void*, u64, void*, f32, f32, f32, f32) __asm__("Fn_71005CEDD0");
 Result Fn_7100763D20() __asm__("Fn_7100763D20");
-Floats3f Fn_SafeNormalized(void*) __asm__("_Z14SafeNormalizedPK9AudioVec3");
-Floats3f Fn_TriNormal58CE38(void*) __asm__("_Z15TriNormal58CE38PK9Tri58CE38");
+Floats3f SafeNormalized(void*) __asm__("_Z14SafeNormalizedPK9AudioVec3");
+Floats3f TriNormal58CE38(void*) __asm__("_Z15TriNormal58CE38PK9Tri58CE38");
 
-struct Obj94EA14 {
-    u8 mData[1];
+struct Obj94EA14;
+
+struct Arg1_94EA14 {
+    u64 mUnk00;  // 0x00
+    u8 mPad08[0x130];
+    f32 mUnk138;  // 0x138
+    u8 mPad13C[0x4];
+    f32 mUnk140;  // 0x140
+    u8 mUnk144;  // 0x144
 };
 
-Floats3f Fn_710094EA14(Obj94EA14* self, u8* a1, u8* a2) __asm__("Fn_710094EA14");
+struct Arg2_94EA14 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+Floats3f Fn_710094EA14(Obj94EA14* self, Arg1_94EA14* a1, Arg2_94EA14* a2) __asm__("Fn_710094EA14");
 
 // 0x710094EA14
-Floats3f Fn_710094EA14(Obj94EA14* self, u8* a1, u8* a2) {
+Floats3f Fn_710094EA14(Obj94EA14* self, Arg1_94EA14* a1, Arg2_94EA14* a2) {
     alignas(8) u8 loc8[0x58];
-    u32 v0 = (u32)At<u8>(a1, 0x144);
+    u32 v0 = a1->mUnk144;
     f32 m6;
     f32 m7;
     f32 m5;
     if (v0 == 0) {
-        u64 v1 = At<u64>(a1, 0x0);  // cold
-        f32 v2 = At<f32>(a2, 0x8);  // cold
-        f32 v3 = At<f32>(a2, 0x0);  // cold
-        f32 v4 = At<f32>(a2, 0x4);  // cold
-        u32 v5 = At<u32>((void*)v1, 0x18);  // cold
-        u64 v6 = At<u64>((void*)v1, 0x38);  // cold
-        f32 v7 = At<f32>((void*)v6, 0x3C);  // cold
-        f32 v8 = At<f32>((void*)v6, 0x40);  // cold
-        f32 v9 = At<f32>((void*)v6, 0x44);  // cold
-        new ((loc8 + 0x0)) Result(Fn_7100763D20());  // cold
-        new ((loc8 + 0x10)) Result(Fn_71005CEDD0(self, (u64)v5, (loc8 + 0x0), v7, v8, v9, JUNK_S(3)));  // cold
+        u64 v1 = a1->mUnk00;  // cold
+        f32 v2 = a2->mUnk08;  // cold
+        f32 v3 = a2->mUnk00;  // cold
+        f32 v4 = a2->mUnk04;  // cold
+        u32 v5 = At<u32>(v1, 0x18);  // cold
+        u64 v6 = At<u64>(v1, 0x38);  // cold
+        f32 v7 = At<f32>(v6, 0x3C);  // cold
+        f32 v8 = At<f32>(v6, 0x40);  // cold
+        f32 v9 = At<f32>(v6, 0x44);  // cold
+        new (loc8) Result(Fn_7100763D20());  // cold
+        new (loc8 + 0x10) Result(Fn_71005CEDD0(self, (u64)v5, loc8, v7, v8, v9, JUNK_S(3)));  // cold
         ReleaseRefAtWarm1((u8*)loc8 + 0x8);  // cold
-        u32 v14 = (u32)At<u8>(loc8, 0x48);  // cold
+        u32 v14 = At<u8>(loc8, 0x48);  // cold
         f32 m3;  // cold
         f32 m4;  // cold
         f32 m2;  // cold
@@ -63,34 +70,27 @@ Floats3f Fn_710094EA14(Obj94EA14* self, u8* a1, u8* a2) {
             m4 = v4;
             m2 = v2;
         } else {  // cold
-            Floats3f r3 = Fn_TriNormal58CE38((loc8 + 0x10));
+            Floats3f r3 = TriNormal58CE38(loc8 + 0x10);
             At<f32>(loc8, 0x4C) = r3.f0;
-            At<u32>(loc8, 0x50) = 0x0;
+            At<u32>(loc8, 0x50) = 0;
             At<f32>(loc8, 0x54) = r3.f2;
-            Floats3f r4 = Fn_SafeNormalized((loc8 + 0x4C));
-            f32 t4 = -(r4.f0);
-            f32 t5 = -(r4.f1);
-            f32 t6 = -(r4.f2);
-            m3 = t4;
-            m4 = t5;
-            m2 = t6;
+            Floats3f r4 = SafeNormalized(loc8 + 0x4C);
+            m3 = -(r4.f0);
+            m4 = -(r4.f1);
+            m2 = -(r4.f2);
         }
         m6 = m3;  // cold
         m7 = m4;  // cold
         m5 = m2;  // cold
     } else {
-        f32 v15 = At<f32>(a1, 0x138);
-        At<u32>(loc8, 0x14) = 0x0;
+        f32 v15 = a1->mUnk138;
+        At<u32>(loc8, 0x14) = 0;
         At<f32>(loc8, 0x10) = v15;
-        f32 v16 = At<f32>(a1, 0x140);
-        At<f32>(loc8, 0x18) = v16;
-        Floats3f r5 = Fn_SafeNormalized((loc8 + 0x10));
-        f32 t7 = -(r5.f0);
-        f32 t8 = -(r5.f1);
-        f32 t9 = -(r5.f2);
-        m6 = t7;
-        m7 = t8;
-        m5 = t9;
+        At<f32>(loc8, 0x18) = a1->mUnk140;
+        Floats3f r5 = SafeNormalized(loc8 + 0x10);
+        m6 = -(r5.f0);
+        m7 = -(r5.f1);
+        m5 = -(r5.f2);
     }
     return {m6, m7, m5};
 }

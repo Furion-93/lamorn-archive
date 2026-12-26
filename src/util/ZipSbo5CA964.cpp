@@ -207,3 +207,49 @@ void SortZipSet5CA964(SortedZipSet5CA964* set) {  // hot
         set->mSorted = count;  // cold
     }
 }
+
+bool ZipContainsCall5CC1F0(const ZipContainsPred* pred, const ZipSbo* entry) __asm__("Fn_7100EE9F88");  // 0x7100EE9F88
+ZipSbo RemoveIfZip5CC1F0(const ZipSbo* first, const ZipSbo* last, const ZipContainsPred* pred) __asm__("_Z10Init5CC1F0P9Obj5CC1F0Phmf");
+// 0x71005CC1F0
+[[gnu::cold]] ZipSbo RemoveIfZip5CC1F0(const ZipSbo* firstp, const ZipSbo* lastp, const ZipContainsPred* pred) {  // hot
+    ZipSbo last = *lastp;
+    ZipSbo first = *firstp;
+    if (ZipEq(first, last))
+        return last;
+    do {
+        ZipSbo cur = first;
+        if (ZipContainsCall5CC1F0(pred, &cur)) {  // count 2000
+            last = {last.key - 1, last.value - 1};  // count 1000
+            if (!ZipEq(first, last)) {  // count 1000
+                *first.key = *last.key;  // count 1000
+                SboAssign(first.value, last.value);  // count 1000
+            }
+        } else {  // count 1000
+            first = {first.key + 1, first.value + 1};  // count 1000
+        }
+    } while (!ZipEq(first, last));  // count 2000
+    return last;
+}
+
+bool ZipContainsCall5CC2C0(const ZipContainsPred* pred, const ZipSbo* entry) __asm__("Fn_7100EEA188");  // 0x7100EEA188
+ZipSbo RemoveIfZip5CC2C0(const ZipSbo* first, const ZipSbo* last, const ZipContainsPred* pred) __asm__("_Z10Init5CC2C0P9Obj5CC2C0Phmf");
+// 0x71005CC2C0
+[[gnu::cold]] ZipSbo RemoveIfZip5CC2C0(const ZipSbo* firstp, const ZipSbo* lastp, const ZipContainsPred* pred) {  // hot
+    ZipSbo last = *lastp;
+    ZipSbo first = *firstp;
+    if (ZipEq(first, last))
+        return last;
+    do {
+        ZipSbo cur = first;
+        if (ZipContainsCall5CC2C0(pred, &cur)) {  // count 2000
+            last = {last.key - 1, last.value - 1};  // count 1000
+            if (!ZipEq(first, last)) {  // count 1000
+                *first.key = *last.key;  // count 1000
+                SboAssign(first.value, last.value);  // count 1000
+            }
+        } else {  // count 1000
+            first = {first.key + 1, first.value + 1};  // count 1000
+        }
+    } while (!ZipEq(first, last));  // count 2000
+    return last;
+}

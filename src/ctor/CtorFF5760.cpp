@@ -1,14 +1,9 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct ObjFF5760 {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     u8 mUnk1C;  // 0x1C
     u8 mPad1D[0x13];
     u64 mUnk30;  // 0x30
@@ -33,15 +28,14 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0);
 
 // 0x7100FF5760
 u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
-    u32 v0 = (u32)self->mUnk495;
+    u32 v0 = self->mUnk495;
     u64 v1 = self->mUnk30;
-    u64 t0 = (u64)((v0 == 0x0u) ? (u64)((u64)v1 + 0x80) : (u64)((u64)self + 0x494));
-    u32 v2 = (u32)At<u8>((void*)t0, 0x0);
+    u64 t0 = (u64)((v0 == 0) ? (u64)((u64)v1 + 0x80) : (u64)((u64)self + 0x494));
+    u32 v2 = At<u8>(t0, 0);
     f32 m0;
     if (v2 == 0) {
         u64 t1 = (u64)(a1) + 0x6F02E0ull;  // cold
-        u64 v3 = At<u64>((void*)t1, 0x0);  // cold
-        f32 v4 = At<f32>((void*)v3, 0x4);  // cold
+        f32 v4 = At<f32>(At<u64>(t1, 0), 0x4);  // cold
         m0 = v4;  // cold
     } else {
         m0 = f0;
@@ -68,13 +62,12 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
     u32 m57;
     u64 m69;
     if (v5 != 0) {
-        u64 t2 = (u64)(v7 & 0x1ull);
-        m3 = t2;
+        m3 = v7 & 1;
         goto tail0;
     } else {
-        u64 t3 = (u64)(v7 & 0x1ull);
-        u64 t4 = (u64)(t3 | v6);
-        u32 t5 = (u32)(((v7 != 0x0ull) ? t4 == 0x0ull : 1) ? 1 : 0);
+        u64 t3 = v7 & 1;
+        u64 t4 = t3 | v6;
+        u32 t5 = v7 == 0 || t4 == 0;
         if ((v6 != 0) || (t5 == 0)) {
             m3 = t3;
             goto tail0;
@@ -84,7 +77,7 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
                 m3 = t3;
                 goto tail0;
             } else {
-                m69 = (u64)(u64)self;
+                m69 = (u64)self;
                 goto tail6;
             }
         }
@@ -98,10 +91,8 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
         if (m3 == 0) {
             m5 = v6;
         } else {
-            u64 v10 = At<u64>((void*)t6, 0x0);
-            u64 t8 = (u64)((u8*)v10) + v6;
-            u64 v11 = At<u64>((void*)t8, 0x0);
-            m5 = v11;
+            u64 t8 = (u64)((u8*)At<u64>(t6, 0)) + v6;
+            m5 = At<u64>(t8, 0);
         }
         m12 = m5;
         m9 = t6;
@@ -117,29 +108,27 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
             m69 = v12;
             goto tail6;
         } else {
-            u32 v13 = (u32)self->mUnk1C;
-            u32 t9 = (u32)(v13 & 0xF8u);
+            u32 v13 = self->mUnk1C;
+            u32 t9 = v13 & 0xF8u;
             if (t9 != 0xD8u) {
-                u64 v14 = At<u64>((void*)v12, 0x0);
-                m47 = v14;
+                m47 = At<u64>(v12, 0);
                 m42 = v12;
-                m46 = 0x0;
+                m46 = 0;
                 goto tail4;
             } else {
                 u64 v15 = self->mUnk1A8;
                 u64 v16 = self->mUnk1B0;
                 u64 v17 = self->mUnk1B8;
                 if (v15 != 0) {
-                    u64 t10 = (u64)(v17 & 0x1ull);
                     m24 = v15;
                     m20 = v17;
-                    m21 = t10;
+                    m21 = v17 & 1;
                     m23 = v16;
                     goto tail2;
                 } else {
-                    u64 t11 = (u64)(v17 & 0x1ull);
-                    u64 t12 = (u64)(t11 | v16);
-                    u32 t13 = (u32)(((v17 != 0x0ull) ? t12 == 0x0ull : 1) ? 1 : 0);
+                    u64 t11 = v17 & 1;
+                    u64 t12 = t11 | v16;
+                    u32 t13 = v17 == 0 || t12 == 0;
                     if ((v16 != 0) || (t13 == 0)) {
                         m24 = v15;
                         m20 = v17;
@@ -147,18 +136,16 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
                         m23 = v16;
                         goto tail2;
                     } else {
-                        u64 v18 = self->mUnk1C0;
-                        if (v18 != 0) {
+                        if (self->mUnk1C0 != 0) {
                             m24 = v15;
                             m20 = v17;
                             m21 = t11;
                             m23 = v16;
                             goto tail2;
                         } else {
-                            u64 v19 = At<u64>((void*)v12, 0x0);
-                            m47 = v19;
+                            m47 = At<u64>(v12, 0);
                             m42 = v12;
-                            m46 = 0x1;
+                            m46 = 1;
                             goto tail4;
                         }
                     }
@@ -173,9 +160,9 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
         if (m21 == 0) {
             m25 = m23;
         } else {
-            u64 v20 = At<u64>((void*)t14, 0x0);
+            u64 v20 = At<u64>(t14, 0);
             u64 t15 = (u64)((u8*)v20) + m23;
-            u64 v21 = At<u64>((void*)t15, 0x0);
+            u64 v21 = At<u64>(t15, 0);
             m25 = v21;
         }
         m36 = m25;
@@ -190,9 +177,8 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
             m69 = v22;
             goto tail6;
         } else {
-            u64 v23 = At<u64>((void*)v22, 0x0);
             u32 t16 = r1;
-            u64 v24 = At<u64>((void*)v23, 0x10);
+            u64 v24 = At<u64>(At<u64>(v22, 0), 0x10);
             m58 = v24;
             m53 = v22;
             m57 = t16;
@@ -201,7 +187,7 @@ u64 GetFF5760(ObjFF5760* self, u8* a1, f32 f0) {
     }
     tail4:;
     {
-        u64 v25 = At<u64>((void*)m47, 0x10);
+        u64 v25 = At<u64>(m47, 0x10);
         m58 = v25;
         m53 = m42;
         m57 = m46;

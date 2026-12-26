@@ -41,11 +41,12 @@ struct Table4A3CA4 {
     u8 _00[0x48];
     Record4A3CA4* mRecords;  // 0x48
 
-    Record4A3CA4* At(u32 handle);  // 0x71004A3CA4
+    // the index is a u32; the original masks it as 64 bits
+    Record4A3CA4* At(u64 handle) __asm__("_ZN11Table4A3CA42AtEj");  // 0x71004A3CA4
 };
 
 // 0x71004A3CA4
-Record4A3CA4* Table4A3CA4::At(u32 handle) {
+Record4A3CA4* Table4A3CA4::At(u64 handle) {
     u64 i = handle & 0xFFFF;
     return &mRecords[i];
 }

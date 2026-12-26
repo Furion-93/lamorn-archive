@@ -1,16 +1,8 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-f32 Fn_memcpy(u64, u64, u64) __asm__("memcpy");
+f32 RawMemcpy(u64, u64, u64) __asm__("memcpy");
 
 struct Obj1201BD0 {
     u64 mUnk00;  // 0x00
@@ -24,7 +16,7 @@ Pair2 Init1201BD0(Obj1201BD0* self, u64 a1, f32 f0) {
     alignas(16) u8 frame[0x50];
     u64 v0 = At<u64>(self, 0xC);
     u64 v1 = At<u64>(self, 0x14);
-    At<u64>(frame, 0x0) = v0;
+    At<u64>(frame, 0) = v0;
     At<u64>(frame, 0x8) = v1;
     u64 v2 = self->mUnk00;
     u32 v3 = self->mUnk08;
@@ -32,10 +24,10 @@ Pair2 Init1201BD0(Obj1201BD0* self, u64 a1, f32 f0) {
     u64 v5 = At<u64>(self, 0x24);
     At<u64>(frame, 0x10) = v4;
     At<u64>(frame, 0x18) = v5;
-    u64 l0 = 0x0;
+    u64 l0 = 0;
     for (;;) {
-        u64 t0 = (u64)((u64)(u64)self + l0);
-        u32 v6 = At<u32>((void*)t0, 0x34);
+        u8* t0 = (u8*)((u64)((u64)self + l0));
+        u32 v6 = At<u32>(t0, 0x34);
         if (v6 < v3) {
             l0 = (u64)((u64)l0 + 0x2C);
             continue;
@@ -43,7 +35,7 @@ Pair2 Init1201BD0(Obj1201BD0* self, u64 a1, f32 f0) {
             break;
         }
     }
-    u64 t1 = (u64)((u64)(u64)self + (u64)((u64)l0 + 0x2C));
+    u64 t1 = (u64)((u64)self + (u64)((u64)l0 + 0x2C));
     u64 m5;
     if ((u64)((u64)l0 + 0x2C) == 0x2Cull) {
         u64 m2;  // warm 1
@@ -83,13 +75,13 @@ Pair2 Init1201BD0(Obj1201BD0* self, u64 a1, f32 f0) {
     } else {
         void* m14;
         f32 l3 = f0;
-        u64 l4 = (u64)(u64)self;
+        u64 l4 = (u64)self;
         u64 l5 = t1;
         u64 l6 = m5;
         for (;;) {
-            Fn_memcpy((u64)(u64)(frame + 0x24), l5, 0x2C);
-            Fn_memcpy(l5, l6, 0x2B);
-            f32 r2 = Fn_memcpy(l6, (u64)(u64)(frame + 0x24), 0x2B);
+            RawMemcpy((u64)(frame + 0x24), l5, 0x2C);
+            RawMemcpy(l5, l6, 0x2B);
+            f32 r2 = RawMemcpy(l6, (u64)(frame + 0x24), 0x2B);
             u64 l7 = l5;
             for (;;) {
                 u32 v9 = At<u32>((void*)l7, 0x34);
@@ -112,7 +104,7 @@ Pair2 Init1201BD0(Obj1201BD0* self, u64 a1, f32 f0) {
             }
             if ((u64)((u64)l7 + 0x2C) < (u64)((u64)l8 - 0x2C)) {
                 f32 nl3 = r2;
-                u64 nl4 = 0x0;
+                u64 nl4 = 0;
                 u64 nl5 = (u64)((u64)l7 + 0x2C);
                 u64 nl6 = (u64)((u64)l8 - 0x2C);
                 l3 = nl3;
@@ -125,19 +117,19 @@ Pair2 Init1201BD0(Obj1201BD0* self, u64 a1, f32 f0) {
                 break;
             }
         }
-        m23 = (u64)(u64)m14;
+        m23 = (u64)m14;
     }
-    if (!((u64)((u64)m23 - 0x2C) == (u64)(u64)self)) {
-        Fn_memcpy((u64)(u64)self, (u64)((u64)m23 - 0x2C), 0x2B);
+    if (!((u64)((u64)m23 - 0x2C) == (u64)self)) {
+        RawMemcpy((u64)self, (u64)((u64)m23 - 0x2C), 0x2B);
     }
     At<u64>((void*)m23, -0x2C) = v2;
     At<u32>((void*)m23, -0x24) = v3;
-    u64 v11 = At<u64>(frame, 0x0);
+    u64 v11 = At<u64>(frame, 0);
     u64 v12 = At<u64>(frame, 0x8);
     u64 v13 = At<u64>(frame, 0x10);
     u64 v14 = At<u64>(frame, 0x17);
     u32 t2 = (u32)((t1 >= m5) ? 1 : 0);
-    At<u64>((void*)m23, -0x9) = v14;
+    At<u64>((void*)m23, -9) = v14;
     At<u64>((void*)m23, -0x18) = v12;
     At<u64>((void*)m23, -0x10) = v13;
     At<u64>((void*)m23, -0x20) = v11;

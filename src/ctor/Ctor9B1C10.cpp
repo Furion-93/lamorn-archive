@@ -1,30 +1,27 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern const f32 G_71013BE4D4 __asm__("g_71013BE4D4");
 extern const f32 G_71013BEEAC __asm__("g_71013BEEAC");
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-extern u8 G_71017BEE58[] __asm__("g_71017BEE58");
+extern u8 Vtable_71017BEE58[] __asm__("g_71017BEE58");
 extern u8 G_71017E3790[] __asm__("g_71017E3790");
 extern u8 G_71017F75B8[] __asm__("g_71017F75B8");
-extern u8 G_71017F77B8[] __asm__("g_71017F77B8");
-extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
+extern u8 gBoxMidVtbl[] __asm__("g_71017F77B8");
+extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
 extern u8 G_7101825340[] __asm__("g_7101825340") __attribute__((aligned(8)));
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
-f32 Fn_atan2f(u64, f32, f32) __asm__("atan2f");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
+f32 atan2f(u64, f32, f32) __asm__("atan2f");
 
 struct Obj9B1C10 {
     f32 mUnk00;  // 0x00
-    u8 mPad4[0x8];
+    u8 mPad04[0x8];
     f32 mUnk0C;  // 0x0C
     f32 mUnk10;  // 0x10
     f32 mUnk14;  // 0x14
@@ -50,26 +47,26 @@ Ret9B1C10 Fn_71009B1C10(Obj9B1C10* self) __asm__("Fn_71009B1C10");
 // 0x71009B1C10
 Ret9B1C10 Fn_71009B1C10(Obj9B1C10* self) {
     Ret9B1C10 ret;
-    u64 r0 = Fn__ZnwmPKcPv(0x50, G_71013B3A56, 0x0);
-    At<u32>((void*)r0, 0x8) = 0x1;
-    At<void*>((void*)r0, 0x0) = G_71017BEE58;
-    __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
-    At<void*>((void*)r0, 0x20) = G_7101825338;
+    u64 r0 = AllocTagged(0x50, kAllocTag, 0);
+    At<u32>((void*)r0, 0x8) = 1;
+    At<void*>((void*)r0, 0) = Vtable_71017BEE58;
+    __atomic_add_fetch((u32*)(G_7101825340), 1, __ATOMIC_ACQ_REL);
+    At<void*>((void*)r0, 0x20) = kEmptyOwner;
     At<void*>((void*)r0, 0x10) = G_71017E3790;
-    At<u64>((void*)r0, 0x18) = 0x0;
-    __atomic_add_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
-    At<void*>((void*)r0, 0x10) = G_71017F77B8;
+    At<u64>((void*)r0, 0x18) = 0;
+    __atomic_add_fetch((u32*)(G_7101825340), 1, __ATOMIC_ACQ_REL);
+    At<void*>((void*)r0, 0x10) = gBoxMidVtbl;
     u32 m5;
-    u32 t9 = __atomic_sub_fetch((u32*)(G_7101825340), 0x1u, __ATOMIC_ACQ_REL);
+    u32 t9 = __atomic_sub_fetch((u32*)(G_7101825340), 1, __ATOMIC_ACQ_REL);
     m5 = t9;
     u64 m10;
-    if ((s32)m5 <= (s32)0x0u) {
-        u64 v0 = At<u64>(G_7101825338, 0);  // cold
-        u64 v1 = At<u64>((void*)v0, 0x8);  // cold
-        u64 r1 = ((u64 (*)(void*))v1)(G_7101825338);  // cold
+    if ((s32)m5 <= 0) {
+        u8* v0 = At<u8*>(kEmptyOwner, 0);  // cold
+        u64 v1 = At<u64>(v0, 0x8);  // cold
+        u64 r1 = ((u64 (*)(void*))v1)(kEmptyOwner);  // cold
         m10 = r1;  // cold
     } else {
-        m10 = (u64)(u64)G_7101825338;
+        m10 = (u64)kEmptyOwner;
     }
     At<void*>((void*)r0, 0x10) = G_71017F75B8;
     f32 v2 = self->mUnk0C;
@@ -110,9 +107,7 @@ Ret9B1C10 Fn_71009B1C10(Obj9B1C10* self) {
     f32 m22;
     if (t26 < v9) {
         f32 v10 = self->mUnk14;  // warm 2
-        f32 v11 = self->mUnk18;  // warm 2
-        f32 t27 = -(v11);  // warm 2
-        m20 = t27;  // warm 2
+        m20 = -(self->mUnk18);  // warm 2
         m21 = v10;  // warm 2
         m23 = 0.0f;  // warm 2
         m22 = 1.0f;  // warm 2
@@ -125,18 +120,17 @@ Ret9B1C10 Fn_71009B1C10(Obj9B1C10* self) {
         m22 = v5;
     }
     f32 t28 = -(v8);
-    f32 r2 = Fn_atan2f(m10, m20, m21);
-    f32 r3 = Fn_atan2f(0x0, t28, m16);
-    f32 r4 = Fn_atan2f(0x0, m23, m22);
+    f32 r2 = atan2f(m10, m20, m21);
+    f32 r3 = atan2f(0, t28, m16);
+    f32 r4 = atan2f(0, m23, m22);
     f32 v14 = G_71013BE4D4;
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
     f32 t29 = r2 * v14;
     f32 t30 = r3 * v14;
-    f32 t31 = r4 * v14;
     At<f32>((void*)r0, 0x34) = t29;
     At<f32>((void*)r0, 0x38) = t30;
-    At<f32>((void*)r0, 0x3C) = t31;
+    At<f32>((void*)r0, 0x3C) = r4 * v14;
     f32 v15 = self->mUnk30;
     f32 v16 = self->mUnk34;
     f32 v17 = self->mUnk38;

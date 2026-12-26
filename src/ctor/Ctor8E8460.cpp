@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -35,7 +36,7 @@ u64 Fn_71008E8460(Obj8E8460* self, u64 a1, u8* a2) {
         if (m2 != 0) {  // cold
             m3 = a1;  // cold
         } else {
-            m3 = r0;  // cold
+            m3 = Opaque(r0);  // cold
         }
         m4 = m3;  // cold
     } else {

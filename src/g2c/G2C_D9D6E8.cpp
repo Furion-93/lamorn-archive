@@ -1,70 +1,55 @@
-// 0x7100D9D6E8: translated from Ghidra's pseudo-C (layout and names unknown).
+// Makes the shape of a box for the physics from its size and its turn, and returns whether one of the numbers is
+// not finite. Names are guesses.
 #include "types.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct Vec3_D9D6E8 {
+    f32 x, y, z;
+};
 
+struct BoxDescD9D6E8 {
+    Vec3_D9D6E8 mSize;     // 0x00
+    u8 _0C[0xC];
+    Vec3_D9D6E8 mUnk18;    // 0x18, 1 for no offset
+    Vec3_D9D6E8 mTurn[3];  // 0x24
+};
+OFFSET_ASSERT(BoxDescD9D6E8, mTurn, 0x24);
 
-extern "C" bool G2C_7100D9D6E8(float *param_1,float *param_2) __asm__("Fn_7100D9D6E8");
+struct BoxShapeD9D6E8 {
+    static constexpr u32 kType = 4;
+
+    u32 mType;            // 0x00
+    Vec3_D9D6E8 mSize;    // 0x04
+    Vec3_D9D6E8 mUnk10;   // 0x10, along y
+    Vec3_D9D6E8 mUnk1C;   // 0x1C, along z
+    Vec3_D9D6E8 mUnk28;   // 0x28, along x
+};
+SIZE_ASSERT(BoxShapeD9D6E8, 0x34);
+
+// infinite or not a number
+[[gnu::always_inline]] static inline s32 IsNotFinite(f32 value) {
+    return (~__builtin_bit_cast(u32, value) & 0x7F800000) == 0;
+}
+[[gnu::always_inline]] static inline s32 IsNotFinite(const Vec3_D9D6E8& v) {
+    return IsNotFinite(v.x) | IsNotFinite(v.y) | IsNotFinite(v.z);
+}
+
+bool MakeBoxShape(const BoxDescD9D6E8* desc, BoxShapeD9D6E8* out) __asm__("Fn_7100D9D6E8");
 
 // 0x7100D9D6E8
-extern "C" bool G2C_7100D9D6E8(float *param_1,float *param_2)
-{
-  float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  
-  fVar6 = param_1[9];
-  fVar7 = *param_1;
-  fVar8 = param_1[1];
-  fVar2 = param_1[2];
-  fVar3 = fVar7 * (param_1[6] + -1.0f);
-  fVar4 = param_1[10];
-  fVar9 = param_1[0xb];
-  fVar10 = param_1[0xc];
-  fVar11 = param_1[0xd];
-  fVar1 = fVar8 * (param_1[7] + -1.0f);
-  fVar5 = fVar2 * (param_1[8] + -1.0f);
-  fVar12 = param_1[0xe];
-  fVar13 = param_1[0xf];
-  fVar14 = param_1[0x10];
-  fVar15 = param_1[0x11];
-  *(undefined4 *)param_2 = 4;
-  param_2[1] = fVar7;
-  param_2[2] = fVar8;
-  param_2[3] = fVar2;
-  param_2[4] = fVar3 * fVar4;
-  param_2[0xb] = fVar1 * fVar10;
-  param_2[0xc] = fVar5 * fVar13;
-  param_2[7] = fVar3 * fVar9;
-  param_2[8] = fVar1 * fVar12;
-  param_2[9] = fVar5 * fVar15;
-  param_2[10] = fVar3 * fVar6;
-  param_2[5] = fVar1 * fVar11;
-  param_2[6] = fVar5 * fVar14;
-  return ((((__builtin_bit_cast(uint, fVar2) ^ 0xffffffff) & 0x7f800000) == 0 ||
-          (((__builtin_bit_cast(uint, fVar8) ^ 0xffffffff) & 0x7f800000) == 0 ||
-          ((__builtin_bit_cast(uint, fVar7) ^ 0xffffffff) & 0x7f800000) == 0)) ||
-         (((__builtin_bit_cast(uint, (fVar5 * fVar13)) ^ 0xffffffff) & 0x7f800000) == 0 ||
-         (((__builtin_bit_cast(uint, (fVar1 * fVar10)) ^ 0xffffffff) & 0x7f800000) == 0 ||
-         ((__builtin_bit_cast(uint, (fVar3 * fVar6)) ^ 0xffffffff) & 0x7f800000) == 0))) ||
-         ((((__builtin_bit_cast(uint, (fVar5 * fVar14)) ^ 0xffffffff) & 0x7f800000) == 0 ||
-          (((__builtin_bit_cast(uint, (fVar1 * fVar11)) ^ 0xffffffff) & 0x7f800000) == 0 ||
-          ((__builtin_bit_cast(uint, (fVar3 * fVar4)) ^ 0xffffffff) & 0x7f800000) == 0)) ||
-         (((__builtin_bit_cast(uint, (fVar5 * fVar15)) ^ 0xffffffff) & 0x7f800000) == 0 ||
-         (((__builtin_bit_cast(uint, (fVar1 * fVar12)) ^ 0xffffffff) & 0x7f800000) == 0 ||
-         ((__builtin_bit_cast(uint, (fVar3 * fVar9)) ^ 0xffffffff) & 0x7f800000) == 0)));
+bool MakeBoxShape(const BoxDescD9D6E8* desc, BoxShapeD9D6E8* out) {
+    Vec3_D9D6E8 size = desc->mSize;
+    f32 x = size.x * (desc->mUnk18.x - 1.0f);
+    f32 y = size.y * (desc->mUnk18.y - 1.0f);
+    f32 z = size.z * (desc->mUnk18.z - 1.0f);
+    const Vec3_D9D6E8* turn = desc->mTurn;
+    Vec3_D9D6E8 along_x = {x * turn[0].x, y * turn[1].x, z * turn[2].x};
+    Vec3_D9D6E8 along_y = {x * turn[0].y, y * turn[1].y, z * turn[2].y};
+    Vec3_D9D6E8 along_z = {x * turn[0].z, y * turn[1].z, z * turn[2].z};
+
+    out->mType = BoxShapeD9D6E8::kType;
+    out->mSize = size;
+    out->mUnk10 = along_y;
+    out->mUnk1C = along_z;
+    out->mUnk28 = along_x;
+    return (IsNotFinite(size) | IsNotFinite(along_x) | IsNotFinite(along_y) | IsNotFinite(along_z)) != 0;
 }

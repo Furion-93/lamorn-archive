@@ -2,7 +2,6 @@
 // Every function here matches the original byte for byte.
 #include "types.h"
 
-extern u8 G_710181B670[] __asm__("g_710181B670");
 extern u8 G_710181B6A0[] __asm__("g_710181B6A0");
 extern u8 G_710181B708[] __asm__("g_710181B708");
 extern u8 G_710181B738[] __asm__("g_710181B738");
@@ -115,22 +114,6 @@ void T_710136A534(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_710136BB68(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710136BB68");
 void T_710136BEC0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710136BEC0");
 void T_710136CA0C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710136CA0C");
-
-// 0x7101311CB4 const
-u32 F_7101311CB4() __asm__("Fn_7101311CB4");
-u32 F_7101311CB4() { return 0x0; }
-
-// 0x7101311D78 store-address
-void F_7101311D78(u8* p) __asm__("Fn_7101311D78");
-void F_7101311D78(u8* p) { *(void**)(p + 0) = G_710181B670; }
-
-// 0x7101311DDC const
-u32 F_7101311DDC() __asm__("Fn_7101311DDC");
-u32 F_7101311DDC() { return 0x0; }
-
-// 0x7101311DE4 vcall-n
-void F_7101311DE4(u64 a0) __asm__("Fn_7101311DE4");
-void F_7101311DE4(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
 
 // 0x7101311DF0 store-address
 void F_7101311DF0(u8* p) __asm__("Fn_7101311DF0");

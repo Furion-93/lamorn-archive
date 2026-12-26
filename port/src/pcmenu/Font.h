@@ -14,7 +14,9 @@ namespace port::pcmenu {
 // original program, so the launcher names the place in the loaded module; without them there is no font.
 void GiveCodes(const uint8_t* tables);
 Bytes Unpack(const Bytes& stored, size_t size, const uint8_t* tables);  // an asset of a package: u32 kind, data; throws SceneError
-Bytes Repack(const Bytes& data, const uint8_t* tables);  // the other way, in units of 4 bytes (kind 14)
+// The other way, in units of 4 bytes (kind 14). margin: how many bytes the packed data have to end behind the place they are unpacked
+// into, if that happens over themselves (the table of contents says it of a texture)
+Bytes Repack(const Bytes& data, const uint8_t* tables, uint32_t* margin = nullptr);
 
 struct Font {
     static constexpr float kLine = 48, kAscent = 38;  // height of a line, and of its base line below the top

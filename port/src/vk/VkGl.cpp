@@ -1141,6 +1141,10 @@ void SetUniform(GLuint id, GLint location, const void* v, size_t size) {
 void APIENTRY ProgramUniform1i(GLuint id, GLint l, GLint v) { SetUniform(id, l, &v, 4); }
 void APIENTRY ProgramUniform1ui(GLuint id, GLint l, GLuint v) { SetUniform(id, l, &v, 4); }
 void APIENTRY ProgramUniform1f(GLuint id, GLint l, GLfloat v) { SetUniform(id, l, &v, 4); }
+void APIENTRY ProgramUniform2f(GLuint id, GLint l, GLfloat a, GLfloat b) {
+    const GLfloat v[2] = {a, b};
+    SetUniform(id, l, v, 8);
+}
 void APIENTRY ProgramUniform2ui(GLuint id, GLint l, GLuint a, GLuint b) {
     const GLuint v[2] = {a, b};
     SetUniform(id, l, v, 8);
@@ -1238,7 +1242,7 @@ const Entry kFunctions[] = {
     F(CompileShader), F(GetShaderiv), F(GetShaderInfoLog), F(DeleteShader), F(CreateProgram), F(IsProgram), F(DeleteProgram), F(AttachShader),
     F(DetachShader), F(ProgramParameteri), F(TransformFeedbackVaryings), F(LinkProgram), F(ProgramBinary), F(GetProgramiv), F(GetProgramInfoLog),
     F(GetProgramBinary), F(GetUniformBlockIndex), F(UniformBlockBinding), F(GetUniformLocation), F(ProgramUniform1i), F(ProgramUniform1ui),
-    F(ProgramUniform1f), F(ProgramUniform2ui), F(UseProgram), F(MaxShaderCompilerThreadsKHR), F(DrawArraysInstancedBaseInstance),
+    F(ProgramUniform1f), F(ProgramUniform2f), F(ProgramUniform2ui), F(UseProgram), F(MaxShaderCompilerThreadsKHR), F(DrawArraysInstancedBaseInstance),
     F(DrawElementsInstancedBaseVertexBaseInstance), F(DispatchCompute), F(MemoryBarrier), F(Flush), F(Finish), F(FenceSync), F(ClientWaitSync),
     F(DeleteSync), F(BeginTransformFeedback), F(EndTransformFeedback), F(CreateQueries), {"glBeginQuery", reinterpret_cast<void*>(BeginQueryOf)},
     {"glEndQuery", reinterpret_cast<void*>(EndQueryOf)}, F(QueryCounter), F(GetQueryObjectui64v),

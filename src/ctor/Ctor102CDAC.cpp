@@ -1,6 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -11,21 +15,13 @@ typedef float32x4_t v4f;
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BEF18 __asm__("g_71013BEF18");
 extern u8 G_71013BFA94[] __asm__("g_71013BFA94");
 
 struct Obj102CDAC {
-    u8 mPad0[0x50];
+    u8 mPad00[0x50];
     u64 mUnk50;  // 0x50
     u32 mUnk58;  // 0x58
     f32 mUnk5C;  // 0x5C
@@ -42,21 +38,18 @@ f32 Init102CDAC(Obj102CDAC* self, u8* a1);
 // 0x710102CDAC
 f32 Init102CDAC(Obj102CDAC* self, u8* a1) {
     alignas(8) u8 loc8[0x18];
-    u64 v0 = At<u64>(a1, 0x0);
-    u64 v1 = At<u64>((void*)v0, 0x18);
-    new ((loc8 + 0x0)) Result(((Result (*)(void*))v1)(a1));
+    new (loc8) Result(((Result (*)(void*))VtableEntry(a1, 0x18))(a1));
     f32 v2 = At<f32>(loc8, 0x8);
     f32 v3 = At<f32>(loc8, 0xC);
-    f32 v4 = At<f32>(loc8, 0x14);
-    f32 t0 = v4 - v2;
-    f32 v5 = At<f32>(loc8, 0x0);
+    f32 t0 = At<f32>(loc8, 0x14) - v2;
+    f32 v5 = At<f32>(loc8, 0);
     f32 t1 = v3 - v5;
-    u64 v6 = self->mUnk78;
+    u8* v6 = (u8*)self->mUnk78;
     f32 t2 = (t0 < t1) ? t1 : t0;
     f32 v7 = self->mUnk70;
     f32 t3 = v7 * t2;
-    At<f32>((void*)v6, 0xC) = t3;
-    u64 v8 = self->mUnkA0;
+    At<f32>(v6, 0xC) = t3;
+    u8* v8 = (u8*)self->mUnkA0;
     f32 m0;
     f32 m1;
     v4f m2;
@@ -92,26 +85,25 @@ f32 Init102CDAC(Obj102CDAC* self, u8* a1) {
         f32 t21 = v2 * vgetq_lane_f32(t19, 0);
         f32 t22 = -(vgetq_lane_f32(t19, 0));
         f32 t23 = -(vgetq_lane_f32(t20, 0) * v5);
-        At<f32>((void*)v8, 0x10) = vgetq_lane_f32(t20, 0);
-        At<f32>((void*)v8, 0x14) = t22;
+        At<f32>(v8, 0x10) = vgetq_lane_f32(t20, 0);
+        At<f32>(v8, 0x14) = t22;
         f32 t24 = t21 + 1.0f;
-        At<f32>((void*)v8, 0x18) = t23;
-        At<f32>((void*)v8, 0x1C) = t24;
+        At<f32>(v8, 0x18) = t23;
+        At<f32>(v8, 0x1C) = t24;
         m0 = t24;
         m1 = t23;
         m2 = t20;
         m3 = 1.0f;
         m4 = t22;
     }
-    u64 v12 = At<u64>(a1, 0x0);
-    u64 v13 = At<u64>((void*)v12, 0x10);
-    u64 r1 = ((u64 (*)(void*, f32, f32, f32, f32, f32, f32, f32, f32))v13)(a1, m0, m1, vgetq_lane_f32(m2, 0), m3, m4, JUNK_S(5), JUNK_S(6), JUNK_S(7));
-    f32 v14 = At<f32>((void*)r1, 0xC);
-    f32 v15 = At<f32>((void*)r1, 0x10);
+    u64 v13 = (u64)VtableEntry(a1, 0x10);
+    u8* r1 = (u8*)(((u64 (*)(void*, f32, f32, f32, f32, f32, f32, f32, f32))v13)(a1, m0, m1, vgetq_lane_f32(m2, 0), m3, m4, JUNK_S(5), JUNK_S(6), JUNK_S(7)));
+    f32 v14 = At<f32>(r1, 0xC);
+    f32 v15 = At<f32>(r1, 0x10);
     u32 v16 = At<u32>(G_71013BFA94, 0x8);
     u64 v17 = At<u64>(G_71013BFA94, 0);
-    f32 t25 = __builtin_elementwise_fma(v14, 0.0f, -(v15));
-    f32 v18 = At<f32>((void*)r1, 0x14);
+    f32 t25 = __builtin_elementwise_fma(v14, 0.0f, -v15);
+    f32 v18 = At<f32>(r1, 0x14);
     self->mUnk58 = v16;
     self->mUnk50 = v17;
     f32 t26 = __builtin_elementwise_fma(v18, 0.0f, t25);

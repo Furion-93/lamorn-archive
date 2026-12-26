@@ -1,12 +1,12 @@
 // Serves the patch package with our menus in it (PcMenu.h), and with other looks of the randomizer's places (Looks.cpp).
 // The package stores the two scenes and the text table of the menus uncompressed; the changed ones, and the rooms, go behind its last asset and its table of contents points there, as tools/assets/pak.py does with a file. New assets make that table longer (AddAssets).
 #include <algorithm>
-#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <map>
 #include <mutex>
+#include <tuple>
 
 #include "Font.h"
 #include "Package.h"
@@ -195,8 +195,9 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus) {
 }  // namespace
 
 Bytes AddAssets(std::ifstream& package, const Bytes& contents, const std::vector<NewAsset>& assets, uint64_t* at, std::vector<std::pair<int64_t, Bytes>>* moved) {
-    // the game searches both tables by the GUID as four numbers
-    auto order = [](const Bytes& guid) { return std::array{Get<uint32_t>(guid, 0), Get<uint32_t>(guid, 4), Get<uint32_t>(guid, 8), Get<uint32_t>(guid, 12)}; };
+    // The game searches both tables by the fields of the GUID: a number of 4 bytes, two of 2, then the last eight bytes one by one. Two copies
+    // of one asset can differ in those only; in a wrong order the game does not find one of them.
+    auto order = [](const Bytes& guid) { return std::tuple{Get<uint32_t>(guid, 0), Get<uint16_t>(guid, 4), Get<uint16_t>(guid, 6), guid.substr(8)}; };
     auto entryLess = [&](const Bytes& a, const Bytes& b) { return order(a.substr(4, 16)) < order(b.substr(4, 16)); };
     auto rowLess = [&](const std::pair<Bytes, uint32_t>& a, const std::pair<Bytes, uint32_t>& b) { return order(a.first) < order(b.first); };
     auto put = [&](Bytes data) {

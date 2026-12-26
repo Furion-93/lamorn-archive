@@ -1,22 +1,18 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern ENGINE_API u8 Got_7101823D28[];  // GOT entry 0x7101823D28
 u64 Fn_7100276D50(u64, u64, f32, f32, f32) __asm__("Fn_7100276D50");
-u64 Fn_ResolveTargetDF31EC16(u64, u64) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");
+u64 ResolveTargetDF31EC16(u64, u64) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");
 
 struct Obj276C10 {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     u8 mUnk1C;  // 0x1C
     u8 mPad1D[0x63];
     u32 mUnk80;  // 0x80
@@ -30,72 +26,61 @@ u64 Fn_7100276C10(Obj276C10* self, u64 a1, f32 f0) __asm__("Fn_7100276C10");
 
 // 0x7100276C10
 u64 Fn_7100276C10(Obj276C10* self, u64 a1, f32 f0) {
-    u32 v0 = (u32)self->mUnk1C;
-    u32 t0 = (u32)(v0 & 0xF8u);
-    if (t0 != 0xD8u) {
-        return (u64)(u64)self;  // cold
+    if ((self->mUnk1C & 0xF8u) != 0xD8u) {
+        return (u64)self;  // cold
     } else {
         u32 v1 = self->mUnk80;
         self->mUnk84 = f0;
         EntityBase* ent0 = FindLiveEntity((EntityWorld*)a1, v1);
         if (!ent0) {
-            return (u64)(u64)self;
+            return (u64)self;
         } else {
             u64 v2 = (u64)ent0;
-            u64 v5 = At<u64>((void*)v2, 0x0);
-            u64 v6 = At<u64>((void*)v5, 0x10);
-            u64 r0 = ((u64 (*)(u64))v6)(v2);
-            u32 v7 = (u32)self->mUnk88;
-            if (((u32)r0 == 0x1FB9AF22u) ? v7 == 0x0u : 1) {
+            u64 r0 = ((u64 (*)(u64))VtableEntry(v2, 0x10))(v2);
+            u32 v7 = self->mUnk88;
+            if (((u32)r0 == 0x1FB9AF22u) ? v7 == 0 : 1) {
                 return r0;
             } else {
-                u32 v8 = At<u32>((void*)v2, 0x90);
+                u32 v8 = At<u32>(v2, 0x90);
                 u32 m12;
                 u64 m10;
                 if (v8 == 0) {
                     m12 = 0xFFFFFFFF;
                     m10 = r0;
                 } else {
-                    u64 v9 = At<u64>((void*)v2, 0x98);
-                    u32 v10 = At<u32>((void*)v9, 0x0);
-                    u64 r1 = Fn_ResolveTargetDF31EC16(a1, (u64)v10);
+                    u64 r1 = ResolveTargetDF31EC16(a1, (u64)At<u32>(At<u8*>(v2, 0x98), 0));
                     u32 m9;
                     u64 m7;
                     if (r1 == 0) {
                         m9 = 0xFFFFFFFF;
                         m7 = r1;
                     } else {
-                        u32 v11 = (u32)At<u16>((void*)r1, 0x14);
-                        u64 t5 = (u64)(r1 + (u64)v11);
-                        u32 v12 = (u32)(s16)At<u16>((void*)t5, 0x1E);
+                        u32 v11 = At<u16>(r1, 0x14);
+                        u8* t5 = (u8*)((u64)(r1 + (u64)v11));
+                        u32 v12 = (u32)(s16)At<u16>(t5, 0x1E);
                         u32 m6;
                         u64 m4;
-                        if ((s32)v12 < (s32)0x1u) {
+                        if ((s32)v12 < (s32)1) {
                             m6 = 0xFFFFFFFF;
                             m4 = r1;
                         } else {
-                            u64 v13 = At<u64>((void*)t5, 0x28);
-                            u64 v14 = At<u64>((void*)v13, 0x0);
+                            u64 v14 = At<u64>(At<u8*>(t5, 0x28), 0);
                             u32 m3;
                             u64 m1;
                             if (v14 == 0) {
                                 m3 = 0xFFFFFFFF;
                                 m1 = r1;
                             } else {
-                                u32 v15 = At<u32>((void*)v14, 0x18);
-                                u64 v16 = (u64)Got_7101823D28;
-                                u64 t6 = (u64)((u64)v15 & 0xFull);
-                                u64 t7 = (u64)&((u64*)(v16))[t6];
-                                u64 v17 = At<u64>((void*)t7, 0x0);
-                                u64 v18 = At<u64>((void*)v17, 0x0);
-                                u64 v19 = At<u64>((void*)v18, 0x8);
-                                u64 r2 = ((u64 (*)(u64, u64, u64))v19)(v17, v14, 0x1);
+                                u32 v15 = At<u32>(v14, 0x18);
+                                u8* t7 = (u8*)((u64)&((u64*)((u64)Got_7101823D28))[((u64)v15 & 0xFull)]);
+                                u64 v17 = At<u64>(t7, 0);
+                                u64 v19 = (u64)VtableEntry(v17, 0x8);
+                                u64 r2 = ((u64 (*)(u64, u64, u64))v19)(v17, v14, 1);
                                 u32 m0;
                                 if (r2 == 0) {
                                     m0 = 0xFFFFFFFF;
                                 } else {
-                                    u64 v20 = At<u64>((void*)r2, 0x20);
-                                    u32 v21 = (u32)(s16)At<u16>((void*)v20, 0x14);
+                                    u32 v21 = (u32)(s16)At<u16>(At<u8*>(r2, 0x20), 0x14);
                                     m0 = v21;
                                 }
                                 m3 = m0;

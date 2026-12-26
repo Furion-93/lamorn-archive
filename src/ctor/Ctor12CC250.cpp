@@ -1,12 +1,9 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
-typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "types.h"
+#include "util/RawMemory.h"
+typedef float32x4_t v4f;
 
 extern u8 G_71012C5B80[] __asm__("g_71012C5B80");
 extern u8 G_71012C5C20[] __asm__("g_71012C5C20");
@@ -49,24 +46,22 @@ extern f32 G_7101A743A8 __asm__("g_7101A743A8");
 u64 Fn___cxa_guard_acquire(void*) __asm__("__cxa_guard_acquire");
 u64 Fn___cxa_guard_release(void*) __asm__("__cxa_guard_release");
 
-struct Obj12CC250 {
-    u8 mData[1];
-};
+struct Obj12CC250;
 
 u64 Init12CC250(Obj12CC250* self);
 
 // 0x71012CC250
 u64 Init12CC250(Obj12CC250* self) {
-    G_7101A74318 = 0x0;
+    G_7101A74318 = 0;
     G_7101A74308 = 0xFFFFFFFFFFFFFFFF;
     G_7101A74310 = 0xFFFFFFFFFFFFFFFF;
     G_7101A7431C = 0x54484B41;
     G_7101A74320 = 0x434F4D50;
     G_7101A74324 = 0x54454D50;
-    G_7101A74328 = 0x0;
+    G_7101A74328 = 0;
     G_7101A7432C = 0x41435456;
     G_7101A74330 = 0x49435456;
-    G_7101A74334 = 0x0;
+    G_7101A74334 = 0;
     G_7101A74338 = 0x41435456;
     G_7101A7433C = 0x49435456;
     G_7101A74340 = 0x5844454C;
@@ -74,18 +69,18 @@ u64 Init12CC250(Obj12CC250* self) {
     G_7101A74348 = 0x54414354;
     G_7101A7434C = 0x41434D50;
     G_7101A74350 = 0x49434D50;
-    G_7101A74358 = 0x0;
-    G_7101A74360 = 0x0;
+    G_7101A74358 = 0;
+    G_7101A74360 = 0;
     G_7101A74354 = 0x69D08E75;
-    At<u64>(G_7101A7436C, 0) = 0x0;
-    At<u64>(G_7101A74374, 0) = 0x0;
+    At<u64>(G_7101A7436C, 0) = 0;
+    At<u64>(G_7101A74374, 0) = 0;
     G_7101A74368 = 0xF1735348;
-    G_7101A74380 = 0x0;
+    G_7101A74380 = 0;
     G_7101A7437C = 0x8E3F9FA5;
-    G_7101A74388 = 0x0;
+    G_7101A74388 = 0;
     G_7101A74390 = 0x12D934F4;
-    At<u64>(G_7101A74394, 0) = 0x0;
-    At<u64>(G_7101A7439C, 0) = 0x0;
+    At<u64>(G_7101A74394, 0) = 0;
+    At<u64>(G_7101A7439C, 0) = 0;
     u8 t0 = __atomic_load_n((u8*)(G_7101A6C3F0), __ATOMIC_ACQUIRE);
     u64 m12;
     if ((((u32)t0 >> 0) & 1) == 0) {
@@ -96,40 +91,37 @@ u64 Init12CC250(Obj12CC250* self) {
         } else {
             u64 l0 = 0xFFFFFFFFFFFFED40;
             for (;;) {
-                u64 t1 = (u64)((u64)(u64)G_7101A6B128 + l0);
-                u64 t2 = (u64)(l0 + 0x18ull);
-                At<u32>((void*)t1, 0x12C0) = 0x0;
-                At<u64>((void*)t1, 0x12C8) = 0x0;
-                At<u64>((void*)t1, 0x12D0) = 0x0;
+                u8* t1 = (u8*)((u64)((u64)G_7101A6B128 + l0));
+                u64 t2 = l0 + 0x18ull;
+                At<u32>(t1, 0x12C0) = 0;
+                At<u64>(t1, 0x12C8) = 0;
+                At<u64>(t1, 0x12D0) = 0;
                 if ((u64)(l0 + 0x18ull) != 0) {
                     l0 = t2;
                     continue;
-                } else {
-                    break;
                 }
+                break;
             }
-            G_7101A6C3E8 = 0x0;
-            G_7101A6C3EC = 0x0;
+            G_7101A6C3E8 = 0;
+            G_7101A6C3EC = 0;
             u64 r1 = Fn___cxa_guard_release(G_7101A6C3F0);
             m6 = r1;
         }
         m12 = m6;
     } else {
-        m12 = (u64)(u64)self;
+        m12 = (u64)self;
     }
     u64 v0 = (u64)(s32)G_7101A6C3E8;
     f64 v1 = G_71013BF428;
-    u64 t3 = (u64)((u64)(u64)G_7101A6B128 + (u64)(s64)(s32)(u32)v0 * (u64)(s64)(s32)0x18u);
-    u64 t4 = (u64)(G_7101A6B128) + 0x12C4ull;
-    At<u8>((void*)t4, 0x0) = 0x0;
-    G_7101A743A4 = 0x1;
+    u8* t3 = (u8*)((u64)((u64)G_7101A6B128 + (u64)(s64)(s32)(u32)v0 * (u64)(s64)(s32)0x18u));
+    u8* t4 = (u8*)((u64)(G_7101A6B128) + 0x12C4ull);
+    At<u8>(t4, 0) = 0;
+    G_7101A743A4 = 1;
     v4f t5 = vcombine_f32(vget_low_f32(vrecpeq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    At<u32>((void*)t3, 0x0) = 0x87B5B667;
-    At<void*>((void*)t3, 0x8) = G_71012C5B80;
-    At<void*>((void*)t3, 0x10) = G_71012C5C20;
-    u32 v2 = G_7101A6C3E8;
-    u32 t6 = (u32)(v2 + 0x1u);
-    G_7101A6C3E8 = t6;
+    At<u32>(t3, 0) = 0x87B5B667;
+    At<void*>(t3, 0x8) = G_71012C5B80;
+    At<void*>(t3, 0x10) = G_71012C5C20;
+    G_7101A6C3E8 = G_7101A6C3E8 + 1;
     G_7101A743A8 = vgetq_lane_f32(t5, 0);
     return m12;
 }

@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 void _ZN10DamageInfoC2Ev(void*) __asm__("_ZN10DamageInfoC2Ev");
-void Fn_memset(void*, int, u64) __asm__("memset");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj8F1344 {
-    u8 mPad0[0x950];
+    u8 mPad00[0x950];
     u8 mUnk950;  // 0x950
     u8 mPad951[0x7];
     u64 mUnk958;  // 0x958
@@ -41,16 +37,16 @@ void Fn_71008F1344(Obj8F1344* self) __asm__("Fn_71008F1344");
 void Fn_71008F1344(Obj8F1344* self) {
     _ZN10DamageInfoC2Ev(self);
     __builtin_memset((u8*)self + 0x958, 0, 0x20);
-    At<u64>(self, 0x975) = 0x0;
-    self->mUnk950 = 0x0;
-    self->mUnk980 = 0x0;
+    At<u64>(self, 0x975) = 0;
+    self->mUnk950 = 0;
+    self->mUnk980 = 0;
     __builtin_memset((u8*)self + 0xA08, 0, 0x10);
     self->mUnkA18 = (u8*)self + 0x984;
-    __builtin_memset((u8*)self + 0xA20, 0, 0x5);
-    self->mUnkA28 = 0x0;
+    __builtin_memset((u8*)self + 0xA20, 0, 5);
+    self->mUnkA28 = 0;
     __builtin_memset((u8*)self + 0xB30, 0, 0x10);
     self->mUnkB40 = (u8*)self + 0xA2C;
-    self->mUnkB48 = 0x0;
-    Fn_memset((u8*)self + 0xB50, 0x0, 0x61);
-    self->mUnkBB1 = 0x1;
+    self->mUnkB48 = 0;
+    RawMemset((u8*)self + 0xB50, 0, 0x61);
+    self->mUnkBB1 = 1;
 }

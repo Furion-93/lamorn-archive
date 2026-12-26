@@ -35,3 +35,37 @@ void Obj4EA890::Dispatch(void* arg) {  // hot 10000
     }
     Handle4EA98C(part, arg);
 }
+
+struct Part611468;
+struct GrowArray611468;
+
+void Handle6114DC(Part611468* part, void* arg) __asm__("Fn_71006114DC");
+void GrowBy611670(GrowArray611468* a, u64 n) __asm__("Fn_7100611670");
+void Reset6116A4(Part611468* part, u32 kind) __asm__("Fn_71006116A4");
+
+struct Obj611468 {
+    u8 _00[0xA0];
+    u32 mKind;    // 0xA0, start of the part
+    bool mGrow;   // 0xA4
+    u8 _A5[0x1B0 - 0xA5];
+    struct Array {
+        u8 _00[8];
+        void* mData;    // 0x08
+        void* mCursor;  // 0x10
+    } mArray;  // 0x1B0
+
+    void Dispatch(void* arg) __asm__("Fn_7100611468");  // 0x7100611468
+};
+
+// 0x7100611468
+void Obj611468::Dispatch(void* arg) {  // hot 10000
+    Part611468* part = (Part611468*)&mKind;
+    if (mGrow) {
+        Array* a = &mArray;  // cold
+        GrowBy611670((GrowArray611468*)a, 1);  // cold
+        a->mCursor = a->mData;  // cold
+    } else if (mKind == 8) {
+        Reset6116A4(part, 0x10);  // cold
+    }
+    Handle6114DC(part, arg);
+}

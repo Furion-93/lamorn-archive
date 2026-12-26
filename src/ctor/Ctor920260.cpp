@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <int N>
@@ -28,7 +29,7 @@ void Fn_7100920260(Obj920260* self, u64 a1) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnkDC;
     At<u8>(frame, 0xC) = 0x0;
-    u32 t0 = (u32)(v0 - 0x3u);
+    u32 t0 = Opaque((u32)(v0 - 0x3u));
     if (!(t0 > 0x1u)) {
         u32 v1 = self->mUnk18;
         u64 t1 = (u64)((u64)v1 & 0x1FFFFull);

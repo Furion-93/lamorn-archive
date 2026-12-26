@@ -1,10 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 
 struct Obj83B29C {
-    u8 mPad0[0x60];
+    u8 mPad00[0x60];
     u64 mUnk60;  // 0x60
     u64 mUnk68;  // 0x68
     u64 mUnk70;  // 0x70
@@ -18,13 +19,13 @@ void Fn_710083B29C(Obj83B29C* self) __asm__("Fn_710083B29C");
 
 // 0x710083B29C
 void Fn_710083B29C(Obj83B29C* self) {
-    Fn_7100226710(self);
-    Fn_7100226710((u8*)self + 0x30);
+    ResetValueRange(self);
+    ResetValueRange((u8*)self + 0x30);
     self->mUnk60 = 0x200000000;
-    self->mUnk68 = 0x400000003F000000;
-    self->mUnk70 = 0x42340000;
-    self->mUnk78 = 0x42700000;
-    self->mUnk80 = 0x0;
+    self->mUnk68 = FloatPair(0.5f, 2.0f);
+    self->mUnk70 = FloatBits(45.0f);
+    self->mUnk78 = FloatBits(60.0f);
+    self->mUnk80 = 0;
     self->mUnk84 = 0x101;
-    self->mUnk86 = 0x0;
+    self->mUnk86 = 0;
 }

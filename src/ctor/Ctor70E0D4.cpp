@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 u64 Fn_710070E154(u64, u64, f32, f32, f32, f32) __asm__("Fn_710070E154");
-u64 Fn_SharedEntry30Vector_Erase(u64, u64, void*) __asm__("_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");
+u64 SharedEntry30Vector_Erase(u64, u64, void*) __asm__("_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");
 
 struct Obj70E0D4 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
 };
 
@@ -24,28 +20,28 @@ u64 Init70E0D4(Obj70E0D4* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3);
 u64 Init70E0D4(Obj70E0D4* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     alignas(16) u8 frame[0x30];
     u64 v0 = self->mUnk10;
-    u32 v1 = At<u32>((void*)v0, 0x50);
+    u32 v1 = At<u32>(v0, 0x50);
     u64 m15;
     u64 m16;
     if (v1 != 0) {
-        u64 v2 = At<u64>((void*)v0, 0x58);
+        u64 v2 = At<u64>(v0, 0x58);
         u64 m7;
         u64 m8;
         f32 l0 = f0;
         f32 l1 = f1;
         f32 l2 = f2;
         f32 l3 = f3;
-        u64 l4 = (u64)(u64)self;
+        u64 l4 = (u64)self;
         u64 l5 = v2;
         u64 l6 = (u64)v1;
         u64 l7 = 0x30;
         u64 l8 = v2;
-        u64 l9 = (u64)((u64)v0 + 0x40);
+        u64 l9 = (u64)v0 + 0x40;
         u64 l10 = v0;
         bool again;
 #pragma nounroll
         do {  // warm
-            u32 v3 = (u32)At<u8>((void*)l5, 0x28);  // warm
+            u32 v3 = At<u8>(l5, 0x28);  // warm
             u64 m2;  // warm
             u64 m3;  // warm
             u64 m4;  // warm
@@ -57,13 +53,12 @@ u64 Init70E0D4(Obj70E0D4* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 At<u64>(frame, 0x18) = l4;  // warm
                 At<u64>(frame, 0x8) = l10;  // warm
                 At<u64>(frame, 0x10) = l9;  // warm
-                u64 r0 = Fn_SharedEntry30Vector_Erase(l9, l5, (u8*)l5 + 0x30);  // warm
+                u64 r0 = SharedEntry30Vector_Erase(l9, l5, (u8*)l5 + 0x30);  // warm
                 u64 v4 = At<u64>(frame, 0x8);  // warm
                 u64 v5 = At<u64>(frame, 0x10);  // warm
                 u64 v6 = At<u64>(frame, 0x18);  // warm
-                u64 v7 = At<u64>((void*)v4, 0x58);  // warm
-                u32 v8 = At<u32>((void*)v4, 0x50);  // warm
-                m2 = (u64)v8;  // warm
+                u64 v7 = At<u64>(v4, 0x58);  // warm
+                m2 = (u64)At<u32>(v4, 0x50);  // warm
                 m3 = 0x30;  // warm
                 m4 = v7;  // warm
                 m1 = r0;  // warm
@@ -79,29 +74,22 @@ u64 Init70E0D4(Obj70E0D4* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 m5 = l9;  // warm
                 m6 = l10;  // warm
             }
-            u64 t0 = (u64)(m4 + (u64)(s64)(s32)(u32)m2 * (u64)(s64)(s32)(u32)m3);  // warm
-            again = !(m1 == t0);  // warm
+            u64 t0 = m4 + (u64)(s64)(s32)(u32)m2 * (u64)(s64)(s32)(u32)m3;  // warm
+            again = m1 != t0;  // warm
             m7 = m0;  // warm
             m8 = m1;  // warm
-            u64 nl4 = m0;  // warm
-            u64 nl5 = m1;  // warm
-            u64 nl6 = m2;  // warm
-            u64 nl7 = m3;  // warm
-            u64 nl8 = m4;  // warm
-            u64 nl9 = m5;  // warm
-            u64 nl10 = m6;  // warm
-            l4 = nl4;  // warm
-            l5 = nl5;  // warm
-            l6 = nl6;  // warm
-            l7 = nl7;  // warm
-            l8 = nl8;  // warm
-            l9 = nl9;  // warm
-            l10 = nl10;  // warm
+            l4 = m0;  // warm
+            l5 = m1;  // warm
+            l6 = m2;  // warm
+            l7 = m3;  // warm
+            l8 = m4;  // warm
+            l9 = m5;  // warm
+            l10 = m6;  // warm
         } while (again);  // warm
         m15 = m7;
         m16 = m8;
     } else {
-        m15 = (u64)(u64)self;
+        m15 = (u64)self;
         m16 = a1;
     }
     return Fn_710070E154(m15, m16, JUNK_S(0), JUNK_S(1), JUNK_S(2), JUNK_S(3));

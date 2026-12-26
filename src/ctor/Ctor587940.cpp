@@ -1,11 +1,6 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj587940 {
     f32 mUnk00;  // 0x00
@@ -20,11 +15,11 @@ u32 Get587940(Obj587940* self, u8* a1, u8* a2) {
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
     f32 v2 = self->mUnk08;
-    f32 v3 = At<f32>(a1, 0x0);
+    f32 v3 = At<f32>(a1, 0);
     f32 v4 = At<f32>(a1, 0x4);
     f32 t0 = v1 - v4;
     f32 v5 = At<f32>(a1, 0x8);
-    f32 v6 = At<f32>(a2, 0x0);
+    f32 v6 = At<f32>(a2, 0);
     f32 v7 = At<f32>(a2, 0x4);
     f32 t1 = v0 - v3;
     f32 t2 = v2 - v5;
@@ -57,49 +52,46 @@ u32 Get587940(Obj587940* self, u8* a1, u8* a2) {
     f32 t25 = __builtin_elementwise_fma(v6, t19, t24);
     [[gnu::nodebug]] f32 t26 = __builtin_elementwise_fma(v8, t23, t25);
     if (t26 < 0.0f) {
-        return 0x0;  // cold
-    } else {
-        f32 v12 = At<f32>(a1, 0xC);
-        f32 v13 = At<f32>(a1, 0x10);
-        f32 t27 = v4 - v13;
-        f32 t28 = t10 - v13;
-        f32 t29 = v3 - v12;
-        f32 v14 = At<f32>(a1, 0x14);
-        f32 t30 = t9 - v12;
-        f32 t31 = v5 - v14;
-        f32 t32 = t11 - v14;
-        f32 t33 = -(t27 * t32);
-        f32 t34 = __builtin_elementwise_fma(t28, t31, t33);
-        f32 t35 = -(t31 * t30);
-        f32 t36 = __builtin_elementwise_fma(t32, t29, t35);
-        f32 t37 = -(t29 * t28);
-        f32 t38 = __builtin_elementwise_fma(t30, t27, t37);
-        f32 t39 = v7 * t36;
-        f32 t40 = __builtin_elementwise_fma(v6, t34, t39);
-        f32 t41 = __builtin_elementwise_fma(v8, t38, t40);
-        if (t41 < 0.0f) {
-            return 0x0;  // cold
-        } else {
-            f32 t42 = v12 - v11;
-            f32 t43 = v13 - v9;
-            f32 t44 = v14 - v10;
-            f32 t45 = t9 - v11;
-            f32 t46 = t10 - v9;
-            f32 t47 = t11 - v10;
-            f32 t48 = -(t43 * t47);
-            f32 t49 = __builtin_elementwise_fma(t46, t44, t48);
-            f32 t50 = -(t44 * t45);
-            f32 t51 = __builtin_elementwise_fma(t47, t42, t50);
-            [[gnu::nodebug]] f32 t52 = -(t42 * t46);
-            f32 t53 = __builtin_elementwise_fma(t45, t43, t52);
-            [[gnu::nodebug]] f32 t54 = v7 * t51;
-            f32 t55 = __builtin_elementwise_fma(v6, t49, t54);
-            f32 t56 = __builtin_elementwise_fma(v8, t53, t55);
-            if (t56 < 0.0f) {
-                return 0x0;  // cold
-            } else {
-                return 0x1;
-            }
-        }
+        return 0;  // cold
     }
+    f32 v12 = At<f32>(a1, 0xC);
+    f32 v13 = At<f32>(a1, 0x10);
+    f32 t27 = v4 - v13;
+    f32 t28 = t10 - v13;
+    f32 t29 = v3 - v12;
+    f32 v14 = At<f32>(a1, 0x14);
+    f32 t30 = t9 - v12;
+    f32 t31 = v5 - v14;
+    f32 t32 = t11 - v14;
+    f32 t33 = -(t27 * t32);
+    f32 t34 = __builtin_elementwise_fma(t28, t31, t33);
+    f32 t35 = -(t31 * t30);
+    f32 t36 = __builtin_elementwise_fma(t32, t29, t35);
+    f32 t37 = -(t29 * t28);
+    f32 t38 = __builtin_elementwise_fma(t30, t27, t37);
+    f32 t39 = v7 * t36;
+    f32 t40 = __builtin_elementwise_fma(v6, t34, t39);
+    f32 t41 = __builtin_elementwise_fma(v8, t38, t40);
+    if (t41 < 0.0f) {
+        return 0;  // cold
+    }
+    f32 t42 = v12 - v11;
+    f32 t43 = v13 - v9;
+    f32 t44 = v14 - v10;
+    f32 t45 = t9 - v11;
+    f32 t46 = t10 - v9;
+    f32 t47 = t11 - v10;
+    f32 t48 = -(t43 * t47);
+    f32 t49 = __builtin_elementwise_fma(t46, t44, t48);
+    f32 t50 = -(t44 * t45);
+    f32 t51 = __builtin_elementwise_fma(t47, t42, t50);
+    [[gnu::nodebug]] f32 t52 = -(t42 * t46);
+    f32 t53 = __builtin_elementwise_fma(t45, t43, t52);
+    [[gnu::nodebug]] f32 t54 = v7 * t51;
+    f32 t55 = __builtin_elementwise_fma(v6, t49, t54);
+    f32 t56 = __builtin_elementwise_fma(v8, t53, t55);
+    if (t56 < 0.0f) {
+        return 0;  // cold
+    }
+    return 1;
 }

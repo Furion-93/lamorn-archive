@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 u64 Fn_710054FF1C(void*) __asm__("Fn_710054FF1C");
 Result Fn_71006B9CA4(u64) __asm__("Fn_71006B9CA4");
 u64 Fn_7100981C3C(void*, u64) __asm__("Fn_7100981C3C");
 
-struct Obj981BF4 {
-    u8 mData[1];
-};
+struct Obj981BF4;
 
 struct Ret981BF4 {
     u8 mPad0[0x18];

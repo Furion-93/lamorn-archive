@@ -2590,6 +2590,166 @@ static void TestQuadSwizzle() {
     glDeleteFramebuffers(1, &fbo);
 }
 
+// "Reflections": a lookup in the image of the room (blue) at a level, from a floor 1 below the eye. What it mirrors lies up and ahead (0, 0.6, 0.8), where
+// the picture has a wall at distance 10; the light on the wall tells its place by red and green. By hand: at x, y (-1..1) the floor is z = -1 / y
+// away, and from there the wall is met at (x z, -1 + 0.75 (10 - z)) / 10
+static void TestMirror() {
+    using namespace enc;
+    SphBuilder vs(1, 1);
+    for (int c = 0; c < 4; c++) vs.Set(192 + c, 1);
+    Program v;
+    v.Add(Ald(0, 0x80, 4));
+    v.Add(Ast(0, 0x70, 4));
+    v.Add(Exit());
+    SphBuilder ps(2, 5);
+    ps.Set(576, 0xF, 4);
+    Program f;
+    f.Add(Mov32I(4, 0));
+    f.Add(Mov32I(5, Bits(0.6f)));
+    f.Add(Mov32I(6, Bits(-0.8f)));
+    f.Add(Ipa(7, 0x7C));
+    f.Add(FmulI(7, 7, 0.0f));
+    f.Add(Texs(0, 2, 4, 6, 8, 0xD, 4));  // cube, level in R7
+    f.Add(Exit());
+    Translation tv = Tr(v.Build(vs.w)), tf = Tr(f.Build(ps.w));
+    CHECK(tf.glsl.find("mirror_set") != std::string::npos && tf.textures.size() == 1);
+    GLuint prog = Link({Compile(GL_VERTEX_SHADER, tv.glsl), Compile(GL_FRAGMENT_SHADER, tf.glsl)});
+    GLuint fbo, rt, cube, tex[4], vao, vbo;
+    const uint8_t blue[4] = {0, 0, 255, 255};
+    glGenTextures(1, &cube);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, cube);
+    for (int i = 0; i < 6; i++) glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, blue);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    std::vector<float> wall(64 * 64 * 4, 10.0f), light(64 * 64 * 4);
+    for (int i = 0; i < 64 * 64; i++) light[i * 4] = (i % 64 + 0.5f) / 64, light[i * 4 + 1] = (i / 64 + 0.5f) / 64, light[i * 4 + 3] = 1;
+    float set[8][4] = {{1, 0, 0, 1}, {0, 1, 0, 1}, {0, 0, 1, 0}, {-1.0f, -0.2f, 64, 64}, {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {48, 0, 0, 0}};
+    glUseProgram(prog);
+    glUniform1i(glGetUniformLocation(prog, tf.textures[0].name.c_str()), 0);
+    glGenTextures(4, tex);
+    const char* const names[4] = {"mirror_set", "mirror_depth", "mirror_light", "mirror_soft"};
+    const void* const pixels[4] = {set, wall.data(), light.data(), light.data()};
+    for (int i = 0; i < 4; i++) {
+        glActiveTexture(GL_TEXTURE1 + i);
+        glBindTexture(GL_TEXTURE_2D, tex[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, i ? 64 : 8, i ? 64 : 1, 0, GL_RGBA, GL_FLOAT, pixels[i]);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glUniform1i(glGetUniformLocation(prog, names[i]), 1 + i);
+    }
+    glGenFramebuffers(1, &fbo);
+    glGenTextures(1, &rt);
+    glActiveTexture(GL_TEXTURE5);
+    glBindTexture(GL_TEXTURE_2D, rt);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 64, 64, 0, GL_RGBA, GL_FLOAT, nullptr);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rt, 0);
+    const auto depth = [](float y) { return (0.046875f + 0.953125f * (1 + 0.1f * y)) * 2 - 1; };  // of the floor, with [10] -1 and [11] -0.2
+    const float tri[] = {-1, -1, depth(-1), 1, 3, -1, depth(-1), 1, -1, 3, depth(3), 1};
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(tri), tri, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 16, nullptr);
+    glEnableVertexAttribArray(0);
+    glViewport(0, 0, 64, 64);
+    for (int round = 0; round < 4; round++) {  // off, on, the camera of the light one step to the left, nothing there but sky
+        set[2][3] = round ? 1.0f : 0.0f, set[4][3] = round == 2 ? 1.0f : 0.0f;
+        glActiveTexture(GL_TEXTURE1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 8, 1, 0, GL_RGBA, GL_FLOAT, set);
+        glActiveTexture(GL_TEXTURE2);
+        if (round == 3) std::fill(wall.begin(), wall.end(), 0.0f), glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 64, 64, 0, GL_RGBA, GL_FLOAT, wall.data());
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        for (const int at : {8, 24}) {
+            float c[4];
+            glReadPixels(at, at, 1, 1, GL_RGBA, GL_FLOAT, c);
+            const float x = (at + 0.5f) / 32 - 1, z = -1 / x, red = (x * z + (round == 2)) / 10 * 0.5f + 0.5f, green = (6.5f - 0.75f * z) / 10 * 0.5f + 0.5f;
+            std::printf("  mirror %d at %d: %.3f %.3f %.3f, by hand %.3f %.3f\n", round, at, c[0], c[1], c[2], red, green);
+            if (round % 3) CHECK(std::fabs(c[0] - red) < 0.01f && std::fabs(c[1] - green) < 0.01f && c[2] < 0.05f);
+            else CHECK(c[0] == 0 && c[1] == 0 && c[2] == 1.0f);
+        }
+    }
+    glActiveTexture(GL_TEXTURE0);
+    glDeleteBuffers(1, &vbo);
+    glDeleteVertexArrays(1, &vao);
+    glDeleteTextures(1, &rt);
+    glDeleteTextures(1, &cube);
+    glDeleteTextures(4, tex);
+    glDeleteFramebuffers(1, &fbo);
+}
+
+// "Shadow Edges": a compare with a flat shadow map in a pixel shader, as the game does it (shadow_soft 0) and soft. The map has two lights
+// side by side (32 texels each): light from x = 16 on in the left one, none in the right one. The edge between the two must stay sharp
+static void TestSoftShadow() {
+    using namespace enc;
+    SphBuilder vs(1, 1);
+    for (int c = 0; c < 4; c++) vs.Set(192 + c, 1);
+    Program v;
+    v.Add(Ald(0, 0x80, 4));
+    v.Add(Ast(0, 0x70, 4));
+    v.Add(Exit());
+    SphBuilder ps(2, 5);
+    ps.Set(576, 0xF, 4);
+    Program f;
+    f.Add(Ipa(4, 0x70));
+    f.Add(Ipa(5, 0x74));
+    f.Add(FmulI(4, 4, 1.0f / 64));
+    f.Add(FmulI(5, 5, 1.0f / 64));
+    f.Add(Mov32I(6, Bits(0.5f)));
+    f.Add(Texs(0, RZ, 4, 6, 8, 4, 0));  // 2D depth compare
+    f.Add(Mov32I(1, 0));
+    f.Add(Mov32I(2, 0));
+    f.Add(Mov32I(3, Bits(1.0f)));
+    f.Add(Exit());
+    Translation tv = Tr(v.Build(vs.w)), tf = Tr(f.Build(ps.w));
+    CHECK(tf.glsl.find("sampler2DShadow") != std::string::npos);
+    GLuint prog = Link({Compile(GL_VERTEX_SHADER, tv.glsl), Compile(GL_FRAGMENT_SHADER, tf.glsl)});
+    GLuint fbo, rt, map, vao, vbo;
+    std::vector<float> depth(64 * 64);
+    for (int i = 0; i < 64 * 64; i++) depth[i] = i % 64 >= 16 && i % 64 < 32 ? 1.0f : 0.0f;
+    glGenTextures(1, &map);
+    glBindTexture(GL_TEXTURE_2D, map);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, 64, 64, 0, GL_DEPTH_COMPONENT, GL_FLOAT, depth.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+    glGenFramebuffers(1, &fbo);
+    glGenTextures(1, &rt);
+    glBindTexture(GL_TEXTURE_2D, rt);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 64, 64, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rt, 0);
+    BindTextures(tf, map);
+    const float tri[] = {-1, -1, 0, 1, 3, -1, 0, 1, -1, 3, 0, 1};
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(tri), tri, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 16, nullptr);
+    glEnableVertexAttribArray(0);
+    glViewport(0, 0, 64, 64);
+    glUseProgram(prog);
+    for (const float soft : {0.0f, 1.5f}) {
+        glUniform2f(2, soft, 32.0f);  // shadow_soft
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        uint8_t row[64][4];
+        glReadPixels(0, 16, 64, 1, GL_RGBA, GL_UNSIGNED_BYTE, row);
+        std::printf("  shadow edge, soft %g: x 13..18 %d %d %d %d %d %d, between two lights 30..33 %d %d %d %d\n", soft, row[13][0], row[14][0], row[15][0], row[16][0],
+                    row[17][0], row[18][0], row[30][0], row[31][0], row[32][0], row[33][0]);
+        CHECK(row[12][0] == 0 && row[19][0] == 255 && row[30][0] == 255 && row[31][0] == 255 && row[32][0] == 0 && row[33][0] == 0);
+        if (soft == 0.0f) CHECK(row[15][0] == 0 && row[16][0] == 255);
+        else CHECK(row[14][0] > 0 && row[14][0] < row[15][0] && row[15][0] < row[16][0] && row[16][0] < row[17][0] && row[17][0] < 255);
+    }
+    glDeleteBuffers(1, &vbo);
+    glDeleteVertexArrays(1, &vao);
+    glDeleteTextures(1, &rt);
+    glDeleteTextures(1, &map);
+    glDeleteFramebuffers(1, &fbo);
+}
+
 // Geometry shader with OUT: ignores its input triangle and emits a full-screen strip (4 vertices,
 // generic 1 = a colour) through EMIT and a final CUT
 // Draws the strip; `out(i, handle)` is the OUT after vertex i (EMIT, last: EMIT + CUT). Gives the
@@ -3304,6 +3464,8 @@ int main() {
     TestIpaSampleModes();
     TestTmml();
     TestQuadSwizzle();
+    TestSoftShadow();
+    TestMirror();
     std::printf("GLSL validation\n");
     FuzzPrograms();
     FuzzFlow();

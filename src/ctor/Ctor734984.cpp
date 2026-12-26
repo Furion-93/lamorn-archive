@@ -1,12 +1,8 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_7100065950(void*, void*, u64, void*) __asm__("Fn_7100065950") NOCAPTURE;
+void Advance(void*, void*, u64, void*) __asm__("Fn_7100065950") NOCAPTURE;
 
 struct Obj734984 {
     u64 mUnk00;  // 0x00
@@ -35,23 +31,22 @@ Ret734984 Fn_7100734984(Obj734984* self) __asm__("Fn_7100734984");
 Ret734984 Fn_7100734984(Obj734984* self) {
     Ret734984 ret;
     u64 v0 = self->mUnk00;
-    ret.mUnk30 = 0x0;
+    ret.mUnk30 = 0;
     ret.mUnk38 = 0xFFFFFFFF;
-    u64 v1 = At<u64>((void*)v0, 0x18);
-    u64 v2 = (u64)(s32)At<u32>((void*)v0, 0x10);
-    ret.mUnk40 = 0x0;
-    ret.mUnk48 = 0x0;
-    ret.mUnk50 = 0x0;
-    ret.mUnk58 = 0x0;
-    u64 t0 = (u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u);
+    u64 v1 = At<u64>(v0, 0x18);
+    u64 v2 = (u64)(s32)At<u32>(v0, 0x10);
+    ret.mUnk40 = 0;
+    ret.mUnk48 = 0;
+    ret.mUnk50 = 0;
+    ret.mUnk58 = 0;
+    u64 t0 = v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u;
     ret.mUnk00 = v1;
     ret.mUnk60 = 0xFFFFFFFF;
     ret.mUnk08 = t0;
     ret.mUnk10 = self;
     if ((u32)v2 == 0) {
         return ret;
-    } else {
-        Fn_7100065950(self, &ret, t0, (u8*)&ret + 0x18);
-        return ret;
     }
+    Advance(self, &ret, t0, (u8*)&ret + 0x18);
+    return ret;
 }

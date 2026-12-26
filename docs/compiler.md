@@ -1608,3 +1608,58 @@ if (mNativeOrder == 0)
 - Suche in `std::map` (`find`, `lower_bound`): Die Adresse des rechten Kindes steht vor dem Vergleich als Ganzzahl
   (`u64 right = (u64)n + 8;`), danach zwei `?:`, erst das Ergebnis, dann der nächste Knoten
   (src/util/RBTreeFindInt.cpp).
+
+## M nach O mit Vorlagen (25.12.2026)
+
+`matchsrc.py` nennt zu jeder M-Funktion eine O-Funktion mit gleichem Code bis auf Adressen und Immediates. Deren
+Quellform zu übernehmen brachte fast 200 Funktionen. Was dabei auffiel:
+
+- **Kein `ccmp`, beide Felder früh geladen:** Nur ein Zeiger, der sicher gültig ist, darf vorab gelesen werden. Als
+  Methode (`this`) oder mit Referenz lädt clang beide Felder und verodert sie (`0x710128F614`), mit einem freien
+  Zeigerparameter springt es.
+- **Ungenutztes Argument bleibt stehen:** Ist der gerufene Code in derselben Datei `noinline`, lässt clang das `mov` für
+  ein Argument weg, das dort niemand liest. `asm("" : : "r"(&arg))` im gerufenen Code hält es (`0x71009623D8`).
+- **16 Bytes in eine Schleife kopieren:** Ein Struct aus `u8[16]` wird zu `memcpy` und zieht `add x, this, #8` vor die
+  Schleife; zwei `u64`-Felder einzeln kopiert ergeben `stp x8, x9, [this, #8]` (`0x7100816594`).
+- **Größe in 64 Bit:** `AllocGameMemory(u32 size, …)` schneidet ab. Steht im Original `lsl x0`, hilft eine zweite
+  Deklaration desselben Symbols mit `u64` (`0x710096EEBC`).
+- **Zeilen im Profil:** Marker zählen ab der Zeile nach dem Adresskommentar. Ist der Kommentar mehrzeilig, sind alle
+  Marker um diese Zeilen verschoben; beim Übernehmen einer solchen Vorlage mitverschieben (`0x71008C60A0`).
+- **Reihenfolge zweier unabhängiger Befehle:** `asm("" : "+r"(b) : "r"(a))` erzwingt, dass `a` vor allem aus `b`
+  berechnet wird, ohne `a` für clang undurchsichtig zu machen (`0x7100E8CDBC`).
+
+## Ein Durchlauf von `-O3`, den das Original nicht hat (25.12.2026)
+
+Viele Funktionen wichen nur in einem Befehl ab: `ldr x8, [x20, #8]` im Original, `ldr x8, [x0, #8]` bei uns, kurz nach
+`mov x20, x0`. Mit `-O3` lässt LLVM 17 ganz am Ende noch einmal `machine-cp` laufen. Der Durchlauf sieht, dass x20 eine
+Kopie von x0 ist, und setzt x0 ein. Im Original ist er nicht gelaufen, deshalb steht jetzt
+`-mllvm -aarch64-enable-copy-propagation=0` in `config/compile_flags.txt`.
+
+Am ganzen Projekt gemessen passen damit 27 Funktionen neu, zwei kleine erzeugte passten nur mit dem Durchlauf. Mehr
+passende Funktionen verändert er nicht.
+
+Zwei Nachbarn wurden mitgemessen und bleiben, wie sie sind:
+
+- `-O2`: senkt auch die Grenze für das Verdoppeln kleiner Blöcke (`-tail-dup-placement-aggressive-threshold=2`), damit
+  brechen passende Funktionen (`src/util/ListEraseB4EA34.cpp`).
+- `-aarch64-select-opt=0`: Dieser Durchlauf erzeugt das gespiegelte `csel` („Gespiegeltes `csel`“ oben). Ohne ihn brechen
+  `CInputStream::ReadShort` und `ReadLong`. Er lief im Original also. Nur drei Dateien passen mit der Option besser.
+
+Der frühere Optionslauf hatte die erste Option schon dabei, aber in seiner Stichprobe lag keine solche Funktion. Wer
+Optionen misst, nimmt besser gezielt die Dateien mit fast passenden Funktionen.
+
+## Kleine Umformungen automatisch suchen (`tools/rewrite.py`, 25.12.2026)
+
+Das Werkzeug ändert je Schritt eine Stelle einer Funktion und behält, was näher an das Original führt. Geschrieben wird
+nur, was danach bytegleich ist. Was am häufigsten half:
+
+- **`Opaque(x)` an genau einer Verwendung:** Der Wert wird dort berechnet, wo er im Quelltext steht. Das ordnet
+  `add x0, …`/`add x1, …` vor einem Aufruf, Zeiger und Zähler einer Schleife und `neg`/`lsl`.
+- **`// count 100000` in allen Zeilen einer Schleife**, sobald eine andere Zeile `// cold` ist: Ohne die Zähler hält clang
+  die Schleife für selten.
+- **Arena-Rechnung:** `used = (data + bytes) + (used - cur)` ergibt `add x9, x9, x0` wie im Original,
+  `(data + (used - cur)) + bytes` vertauscht die Operanden (`src/util/ArenaPodReserve.cpp`).
+- **Tabelle mit Adressen von Konstanten:** Sind die Konstanten in der Datei definiert statt `extern`, legt clang eine
+  Tabelle mit Abständen an (`ldrsw x8, [x9, x8, lsl #2]`, `src/ui/SystemStateWatcherStates.cpp`).
+- **Konstanten im Speicher bleiben Ladebefehle:** `At<f32>(G_71013B…, 0)` durch die Zahl zu ersetzen, macht es fast immer
+  schlechter. clang baut die Zahl dann mit `mov`/`movk`/`fmov`.

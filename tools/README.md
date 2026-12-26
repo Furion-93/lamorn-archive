@@ -51,6 +51,7 @@ Run them from the root of the repository with the Python of the virtual environm
 |---|---|
 | `coldsearch.py` | Search the `// cold` / `// warm` markers that make a function's block layout match (greedy, CPU only); `--counts` searches exact counts and moves variables to the top of the function; `--loops` tries how often each loop runs, `--list <file>` works through many functions |
 | `refit.py` | Try small source changes on every hand-written function that does not match yet (CPU only) |
+| `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only) |
 | `propfit.py` | Find the loop spelling and the case counts that make a property block loader match (CPU only) |
 | `sigfit.py` | Fit the argument widths of src/ctor functions (CPU only) |
 | `framefit.py` | Give a generated function's `frame[]` array (tools/gen_ctor.py) the original's place on the stack |

@@ -15,12 +15,14 @@ struct CountedRecord {
     u64 mKey;      // 0x28
 };
 
-// m (all users): the type id is stored before the buffer pointer (the original stores the buffer first)
+// the barrier keeps the buffer before the type id
 [[gnu::always_inline]] inline void InitCountedRecord(CountedRecord* self, u64 a, u64 b, const u64* key, u32 typeId, s32* typeCount, u8* vtbl) {
     u64 k = *key;
     self->mVtbl = gCountedRecordVtbl0;
+    asm("" : "+r"(typeId));
     self->mBuf = nullptr;
     self->mTypeId = typeId;
+    asm("" ::: "memory");
     ++*typeCount;
     __atomic_add_fetch(&gCountedRecordObjects, 1, __ATOMIC_SEQ_CST);
     self->mA = a;

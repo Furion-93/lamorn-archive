@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
 struct Elem10 {
     u8 mData[0x10];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_Target6FB030_SetScale(u64, u64, f32) __asm__("_ZN12Target6FB0308SetScaleEfP11EntityWorld");
+u64 Target6FB030_SetScale(u64, u64, f32) __asm__("_ZN12Target6FB0308SetScaleEfP11EntityWorld");
 
 struct Obj6FAF20 {
-    u8 mPad0[0xD8];
+    u8 mPad00[0xD8];
     u32 mUnkD8;  // 0xD8
     u8 mPadDC[0x1C];
     u64 mUnkF8;  // 0xF8
@@ -31,49 +27,31 @@ void Init6FAF20(Obj6FAF20* self, u64 a1);
 
 // 0x71006FAF20
 void Init6FAF20(Obj6FAF20* self, u64 a1) {
-    u32 v0 = (u32)self->mUnk54F;
-    self->mUnk450 = 0x0;
-    self->mUnk458 = 0x0;
+    u32 v0 = self->mUnk54F;
+    self->mUnk450 = 0;
+    self->mUnk458 = 0;
     if (v0 != 0) {
         u32 v1 = self->mUnkD8;  // warm 10
         u64 m15;  // warm 10
         u64 m11;  // warm 10
         EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v1, 0x2C9D30Bu);  // warm 10
         if (!ent0) {  // warm 10
-            m11 = 0x0;
+            m11 = 0;
         } else {  // warm 10
-            u64 m7;
-            u64 m3;
-            u64 m0;
-            u64 v2 = (u64)ent0;
-            m0 = v2;
-            m3 = m0;
-            m7 = m3;
+            u64 m7 = (u64)ent0;
             m11 = m7;
         }
         m15 = m11;  // warm 10
         u64 v7 = (u64)(s32)self->mUnk100;  // warm 10
-        u64 v8 = self->mUnkF8;  // warm 10
-        u64 t5 = (u64)&((Elem10*)((u8*)v8))[v7];  // warm 10
-        u64 v9 = At<u64>((void*)t5, 0x0);  // warm 10
-        u64 v10 = At<u64>((void*)v9, 0x0);  // warm 10
-        u64 v11 = At<u64>((void*)v10, 0x60);  // warm 10
-        f32 r1 = ((f32 (*)(u64, u64))v11)(v9, a1);  // warm 10
+        u64 t5 = (u64)&((Elem10*)((u8*)self->mUnkF8))[v7];  // warm 10
+        u64 v9 = At<u64>(t5, 0);  // warm 10
+        f32 r1 = ((f32 (*)(u64, u64))VtableEntry(v9, 0x60))(v9, a1);  // warm 10
         u64 v12 = (u64)(s32)self->mUnk100;  // warm 10
-        u64 v13 = self->mUnkF8;  // warm 10
-        u64 t7 = (u64)&((Elem10*)((u8*)v13))[v12];  // warm 10
-        u64 v14 = At<u64>((void*)t7, 0x0);  // warm 10
-        u64 v15 = At<u64>((void*)v14, 0x0);  // warm 10
-        u64 v16 = At<u64>((void*)v15, 0x188);  // warm 10
-        u64 r2 = ((u64 (*)(u64))v16)(v14);  // warm 10
-        f32 v17 = At<f32>((void*)r2, 0x64);  // warm 10
-        u32 v18 = (u32)At<u8>((void*)r2, 0x75);  // warm 10
-        f32 t8 = v17 + 1.0f;  // warm 10
-        f32 t9 = (v18 == 0x0u) ? 1.0f : t8;  // warm 10
-        f32 t10 = r1 * t9;  // warm 10
-        Fn_Target6FB030_SetScale(m15, a1, t10);  // warm 10
+        u64 t7 = (u64)&((Elem10*)((u8*)self->mUnkF8))[v12];  // warm 10
+        u64 v14 = At<u64>(t7, 0);  // warm 10
+        u64 r2 = ((u64 (*)(u64))VtableEntry(v14, 0x188))(v14);  // warm 10
+        f32 v17 = At<f32>(r2, 0x64);  // warm 10
+        Target6FB030_SetScale(m15, a1, r1 * ((At<u8>(r2, 0x75) == 0) ? 1.0f : (v17 + 1.0f)));  // warm 10
         return;  // warm 10
-    } else {
-        return;
     }
 }

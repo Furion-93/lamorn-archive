@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy4 {
     u32 mData[N / 4];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BFA88[] __asm__("g_71013BFA88") __attribute__((aligned(8)));
-extern u8 G_71013BFD50[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+extern u8 kSegmentBase[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
+extern u8 kIdentity[] __asm__("g_71013C0168");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct ObjB02648 {
     u32 mUnk00;  // 0x00
@@ -60,20 +56,20 @@ void InitB02648(ObjB02648* self, u64 a1, u64 a2, u64 a3, f32 f0, f32 f1) {
     self->mUnk08 = f0;
     self->mUnk0C = f1;
     self->mUnk10 = (u32)a3;
-    __builtin_memset((u8*)self + 0x18, 0, 0x5);
-    self->mUnk20 = 0x0;
+    __builtin_memset((u8*)self + 0x18, 0, 5);
+    self->mUnk20 = 0;
     __builtin_memset((u8*)self + 0x50, 0, 0x10);
     self->mUnk60 = (u8*)self + 0x28;
-    __builtin_memset((u8*)self + 0x68, 0, 0x5);
-    self->mUnk70 = 0x0;
+    __builtin_memset((u8*)self + 0x68, 0, 5);
+    self->mUnk70 = 0;
     __builtin_memset((u8*)self + 0xC0, 0, 0x10);
     self->mUnkD0 = (u8*)self + 0x74;
-    Fn_memcpy((u8*)self + 0xD8, G_71013C0168, 0x30);
-    Fn_memcpy((u8*)self + 0x108, G_71013C0168, 0x30);
-    Fn_memcpy((u8*)self + 0x138, G_71013C0168, 0x30);
-    At<Copy4<12>>(self, 0x168) = At<Copy4<12>>(G_71013BFD50, 0x0);
+    RawMemcpy((u8*)self + 0xD8, kIdentity, 0x30);
+    RawMemcpy((u8*)self + 0x108, kIdentity, 0x30);
+    RawMemcpy((u8*)self + 0x138, kIdentity, 0x30);
+    At<Copy4<12>>(self, 0x168) = At<Copy4<12>>(kSegmentBase, 0);
     __builtin_memset((u8*)self + 0x180, 0, 0x10);
-    At<Copy4<12>>(self, 0x174) = At<Copy4<12>>(G_71013BFA88, 0x0);
+    At<Copy4<12>>(self, 0x174) = At<Copy4<12>>(G_71013BFA88, 0);
     __builtin_memset((u8*)self + 0x190, 0, 0x10);
     self->mUnk1A0 = 0x10100000000;
 }

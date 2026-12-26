@@ -56,8 +56,15 @@ GAME u64 __real_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id);  /
 GAME u64 __wrap_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id);
 GAME u8* Fn_71003F60D8(u8* radio, u64 id);  // the line
 GAME u64 Fn_71009B9730(u8* change, u8* world, u8* request);  // starts a change of rooms, as a door does
+bool mp4x_tell_find(u32 item, int amount);
+const char* mp4x_find_text(u32 item, int amount);
+int mp4x_finds_of(const char* text, u32* items, int most);
 bool mp4x_scene_runs();                                       // SkipScenes.cpp
 GAME void mp4x_memo(u8* world);                               // Memo.cpp
+int mp4x_crystal_mark(const u8* world, int i, float* at);     // Randomizer.cpp
+GAME void mp4x_story_frame(u8* world);                        // StoryStart.cpp
+bool mp4x_story_on();                                         // there
+GAME void mp4x_rando_frame(const u8* world);                       // Randomizer.cpp
 GAME u32 Fn_7100F3F4C4();                                    // type of a room door
 GAME u32 _ZNK22CEnumSelectorComponent7GetTypeEv();
 GAME bool _ZN22CEnumSelectorComponent8SetIndexEP12StateContextib(u8* self, u8* world, int index, bool fire);  // ui/EnumSelectorComponent.h
@@ -67,6 +74,8 @@ GAME void _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 st
 GAME void Fn_710074DB30(u8* component, u8* world, const u8* message);  // a message for the player, as the scenes of finds send it
 extern const u8 kNoRef[20] __asm__("g_71013CB294");
 GAME void mp4x_bike_radio(u8* world, long long ms);  // BikeRadio.cpp
+GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);  // Weather.cpp
+GAME void mp4x_weather_cover(u8* world, const double* at);                            // also
 GAME bool mp4x_first_ammo(u8* component, u8* world, const u8* message);  // the same
 GAME bool mp4x_more_crystals(u8* component, u8* world, u8* message);  // called by Randomizer.cpp, which has the inventory's messages
 // the window of terrain tiles around the camera, two classes with three lookups each
@@ -358,6 +367,55 @@ void GAME ShowNews(u8* world) {  // one after the other
     if (const char* key = port::pcmenu::HasFoundTexts() ? news.key : news.plain) Tell(world, key, news.small);
     else TellAmmo();
 }
+
+// What the randomizer gives where the game has no window of its own. Port_Found*: made by Pages.cpp. plain: the text the game itself shows with this item
+constexpr struct {
+    u32 item;
+    int amount;  // 0: any
+    News news;
+} kFinds[] = {
+    {0x1868696d, 0, {"Acquire_PsychicCrystal", "Acquire_PsychicCrystal", false}},
+    {0x03f5c010, 0, {"Acquire_PsychicGlove", "Acquire_PsychicGlove", false}},
+    {0xc1ef8dfa, 0, {"Acquire_ControlBeam", "Acquire_ControlBeam", false}},
+    {0x9dd86c1f, 0, {"Acquire_Bomb", "Acquire_Bomb", false}},
+    {0x76c90c76, 0, {"Port_FoundItem_76c90c76", "Acquire_Bomb", false}},
+    {0x744f5299, 0, {"Acquire_ViolaSuit", "Acquire_ViolaSuit", false}},
+    {0xed100ad6, 0, {"Port_FoundItem_ed100ad6", "Acquire_ViolaSuit", false}},
+    {0x2afe2ea8, 0, {"Acquire_PsychicBoots", "Acquire_PsychicBoots", false}},
+    {0x357f91cb, 0, {"Port_FoundItem_357f91cb", "Acquire_PsychicBoots", false}},
+    {0x85d8c2f7, 0, {"Acquire_FireShot", "Acquire_FireShot", false}},
+    {0x2b036471, 0, {"Acquire_IceShot", "Acquire_IceShot", false}},
+    {0x8a59534f, 0, {"Acquire_ThunderShot", "Acquire_ThunderShot", false}},
+    {0xdc796cf2, 0, {"Acquire_FireShotUpgrade", "Acquire_FireShotUpgrade", false}},
+    {0x27b44297, 0, {"Acquire_IceShotUpgrade", "Acquire_IceShotUpgrade", false}},
+    {0xb0d89471, 0, {"Acquire_ThunderShotUpgrade", "Acquire_ThunderShotUpgrade", false}},
+    {0xc7b3e474, 0, {"Acquire_SuperFireShot", "Acquire_SuperFireShot", false}},
+    {0xcf2cac34, 0, {"Acquire_SuperIceShot", "Acquire_SuperIceShot", false}},
+    {0x13e8a6bd, 0, {"Acquire_SuperThunderShot", "Acquire_SuperThunderShot", false}},
+    {0xf9039ccb, 0, {"Acquire_GrappleLasso", "Acquire_GrappleLasso", false}},
+    {0xd0754857, 0, {"Acquire_BoostBall", "Acquire_BoostBall", false}},
+    {0xd93bdce5, 0, {"Port_FoundItem_d93bdce5", "Acquire_BoostBall", false}},
+    {0x8c517f84, 0, {"Acquire_GrappleChain", "Acquire_GrappleChain", false}},
+    {0xbc4e562d, 0, {"Port_FoundItem_bc4e562d", "Acquire_GrappleChain", false}},
+    {0xb594015b, 0, {"Acquire_PsychicBeamUpgrade", "Acquire_PsychicBeamUpgrade", false}},
+    {0x04a56607, 0, {"Acquire_ControlBeamBoost", "Acquire_ControlBeamBoost", false}},
+    {0x5fc32ed3, 0, {"Acquire_ViolaSuitIC", "Acquire_ViolaSuitIC", false}},
+    {0xe8b101dd, 0, {"Acquire_SpiderBall", "Acquire_SpiderBall", false}},
+    {0xbc340ba0, 0, {"Acquire_SuperMissile", "Acquire_SuperMissile", false}},
+    {0xbfdc4176, 0, {"Acquire_LegacySuit", "Acquire_LegacySuit", false}},
+    {0x49519c06, 0, {"Acquire_MissileExpansion", "Acquire_MissileExpansion", true}},
+    {0xa6d529a3, 10, {"Acquire_ShotExpansion_Small", "Acquire_ShotExpansion_Small", true}},
+    {0xa6d529a3, 20, {"Acquire_ShotExpansion", "Acquire_ShotExpansion", true}},
+    {0x97fb12a6, 0, {"Acquire_EnergyTank", "Acquire_EnergyTank", true}},
+    {0x84c7b9f4, 0, {"Acquire_PowerBombExpansion", "Acquire_PowerBombExpansion", true}},
+    {0x2d6c3ca0, 0, {"Acquire_BoostPip", "Acquire_BoostPip", true}},
+    // only in the place of another window (mp4x_window_instead): crystals alone open none
+    {0x1a035166, 40, {"Port_FoundCrystals6", nullptr, true}},
+    {0x1a035166, 120, {"Port_FoundCrystals7", nullptr, true}},
+    {0x1a035166, 200, {"Port_FoundCrystals8", nullptr, true}},
+    {0x1a035166, 350, {"Port_FoundCrystals9", nullptr, true}},
+    {0x1a035166, 6, {"Port_FoundCrystals10", nullptr, true}},
+};
 
 constexpr Guid kCamp("c5623a5931097b4c95859399cd031957");  // fg_3040_baseCamp
 constexpr int kSettled = 4;                                // half seconds in a room: the picture has faded in
@@ -919,7 +977,7 @@ constexpr struct {
     float tough;
 } kBounties[] = {{{2271, 14, 1958}, 4, 1, 2.0f}, {{-1082, -16, 867}, 10, 2, 2.0f}, {{1831, -25, -1272}, 5, 3, 2.0f},
                  {{-2244, -3, -18}, 8, 4, 2.0f}, {{-216, -3, -1814}, 11, 6, 2.5f}, {{143, -1, 2219}, 8, 8, 3.0f}};
-constexpr int kBountyCount = (int)std::size(kBounties), kSkull = 21, kBountyPay = 150;
+constexpr int kBountyCount = (int)std::size(kBounties), kSkull = 21, kTreasure = 15, kBountyPay = 150;
 constexpr double kNear = 300, kLeft = 500;
 int gHunt = -1;  // the one she is at
 
@@ -964,6 +1022,35 @@ void GAME MarkHunts(u8* world, int open) {
         port::Log("free roam: bounty %d %s the map", i, mark.symbol < 0 ? "taken off" : "marked on");
     }
     if (fresh) Say("R_HuntNew");
+}
+// The randomizer's crystals with a single item in them: a mark of our own for each until she has it. A hexagon has room for one mark: hers stay,
+// and of two crystals in it the second is marked when the first is taken
+void GAME MarkCrystals(u8* world) {
+    static i64 last = 0;
+    if (Ms() - last < 2000 || !Room(world) || PauseOpen(world)) return;
+    last = Ms();
+    u8 *shared = Shared(world), *maps = shared ? At<u8*>(shared, kMaps) : nullptr;
+    u8* map = maps ? ZoneMap(maps, kValley.bytes) : nullptr;
+    if (!map) return;
+    for (const int wanted : {2, 1})  // first take off
+        for (int i = 0;; i++) {
+            Mark mark;
+            const int is = mp4x_crystal_mark(world, i, mark.at);
+            if (!is) break;
+            if (is != wanted) continue;
+            int cell[2];
+            float corner[2], point[4] = {mark.at[0], mark.at[1], mark.at[2], 0};
+            alignas(8) u8 hexagon[16];
+            reinterpret_cast<u8*>(point)[12] = 1;  // there is a point
+            if (!HexagonAt(maps, point, cell, corner, hexagon)) return;
+            const Mark* old = At<int>(map, 0x78) > 0 ? reinterpret_cast<const Mark*>(FindMark(map + 0x78, hexagon)) : nullptr;
+            const bool free = !old || old->symbol == -1, ours = !free && old->symbol == kTreasure && old->at[0] == mark.at[0] && old->at[2] == mark.at[2];
+            if (wanted == 1 ? !free : !ours) continue;
+            if (wanted == 1) mark.symbol = kTreasure;
+            else mark = Mark();
+            SetMark(map, hexagon, &mark);
+            port::Log("randomizer: the crystal with an item at %.0f, %.0f is %s the map", (double)point[0], (double)point[2], wanted == 1 ? "marked on" : "taken off");
+        }
 }
 void GAME Hunts(u8* world) {
     static int ticks = 0, last = -1;
@@ -1137,7 +1224,9 @@ bool SaidBefore(const u8* line, u32 id) {
     return before;
 }
 
-void Mix(u8* director, const u8* world) {
+constexpr float kStoryPause = 20;  // s; the game waits a minute at the end of the story
+
+void Mix(u8* director, const u8* world, bool story) {
     static struct {
         u8* director = nullptr;
         int slot[3] = {-1, -1, -1}, last = -1, before = -1;
@@ -1155,7 +1244,7 @@ void Mix(u8* director, const u8* world) {
     if (s.director != director) {
         s = {}, s.director = director;
         for (int i = 0; i < 12; i++) s.areas[i] = At<int>(e[i], 0x48);
-        port::Log("free roam: mixed encounters in Sol Valley");
+        port::Log("%s: mixed encounters in Sol Valley", story ? "story start" : "free roam");
     }
     s.random = s.random * 1664525u + 1013904223u + (u32)Ms();
     // the stage now: its settings and its bit
@@ -1172,7 +1261,7 @@ void Mix(u8* director, const u8* world) {
         s.slot[k] = i;
         if (i < 0 || i >= 12) continue;
         s.before = s.last, s.last = kEncounters[i].kind;
-        const float pause = stage ? At<float>(stage, 0x28) : 0;
+        const float pause = story ? kStoryPause : stage ? At<float>(stage, 0x28) : 0;
         if (pause > 0 && pause <= 600)
             At<float>(director, 0x238) = pause * (0.5f + 1.25f * (float)(s.random >> 16 & 0xFFF) / 4095.0f + (kEncounters[i].kind == kGriever ? 1.0f : 0.0f));
     }
@@ -1186,13 +1275,75 @@ void Mix(u8* director, const u8* world) {
         else if (Stages(i) & bit) weight = kWeight[x.kind] * (x.stages & bit ? 2 : 1) / share[x.kind];
         weight = std::max(1u, x.kind == s.last ? weight / 4 : x.kind == s.before ? weight / 2 : weight);
         At<u32>(e[i], 0x20) = Stages(i), At<u32>(e[i], 0x70) = weight;
-        At<int>(e[i], 0x48) = x.kind == kGriever ? 0 : s.areas[i];  // number of its areas
+        At<int>(e[i], 0x48) = x.kind == kGriever && !story ? 0 : s.areas[i];  // number of its areas; seen: outside of them no griever comes out
     }
     if (At<int>(set, 0x94) == 10) At<int>(set, 0x94) = 1;  // the lowest weight
+    if (story && stage && At<float>(director, 0x238) == At<float>(stage, 0x28)) At<float>(director, 0x238) = kStoryPause;
+    // The story's four scenes with the sniper: the last one is still open at its end, comes wherever she rides, and while it lasts nothing else does
+    if (story)
+        for (const int i : {20, 21, 22, 24})
+            if (u8* x = At<u8*>(list, 0x28 * (size_t)i)) At<u32>(x, 0x20) = 0;
     bool here = gHunt < 0;
     for (int k = 0; !here && k < std::min(3, At<int>(director, 0xC8)); k++)
         here = At<u32>(director, 0xCC + 0x68 * (size_t)k) - 1 < 4 && At<int>(director, 0xD4 + 0x68 * (size_t)k) == kBounties[gHunt].encounter;
     if (!here) s.lured = true, Lure(world, director, e);
+}
+
+// The director has one place for these encounters. Who rides away from the enemies keeps it taken for minutes, and no others come. After the
+// Story: left behind, an encounter ends in the game's own way (slot + 0x61), and the next one comes a little later. The place
+// can be 500 m ahead, and some enemies only come when she is near it: until then it counts instead. Grievers come for her on foot, and are over when she rides off before.
+constexpr float kLeftBehind = 250, kFurther = 100;  // m from the nearest enemy or the place, and that much more than it once was
+constexpr i64 kLeftFor = 8000, kRodeOff = 5000;     // ms
+constexpr int kWithEnemies = 17;                    // the first of its list; the others are scenes of the story
+constexpr float kAfterLeft = 12;                    // s; the game itself would send the next ones at once
+float GAME NearestFoe(u8* world, const u8* guid) {
+    const u8* self = PlayerEntity(world);  // it has a place, LeaveBehind looked
+    const float* at = &At<float>(At<u8*>(self, 0x38), 0x3C);  // not Position: in the desert the entities' own places count from elsewhere
+    double nearest = -1;
+    for (size_t i = 0; i < kComponentCount; i++) {
+        const u8* c = At<u8*>(world, kComponents + 16 * i);
+        const u8* entity = c && (At<u32>(c, kHandle) & 0x1FFFF) == i ? At<u8*>(c, 0x20) : nullptr;
+        const u8* room = entity ? At<u8*>(entity, 0x90) : nullptr;
+        if (!room || std::memcmp(guid, room + kRoomGuid, 16) || !At<u8*>(entity, 0x38) || !IsFoe(world, entity) || ComponentOf(world, entity, kHealth) != c) continue;
+        const float* place = &At<float>(At<u8*>(entity, 0x38), 0x3C);
+        const double away = std::hypot(at[0] - place[0], at[1] - place[1], at[2] - place[2]);
+        if (nearest < 0 || away < nearest) nearest = away;
+    }
+    return (float)nearest;
+}
+void GAME LeaveBehind(u8* director, u8* world) {
+    static struct {
+        int encounter = -1;
+        i64 since = 0, near = 0;  // looked at since, and when it was near
+        float least = 1e9f;       // how near it was once
+        bool left = false;
+    } s[3];
+    static i64 last = 0;
+    static u8 onFoot = 0;
+    const u8* self = PlayerEntity(world);
+    if (Ms() - last < 500 || !self || !At<u8*>(self, 0x38)) return;
+    const float* her = &At<float>(At<u8*>(self, 0x38), 0x3C);
+    const bool again = Ms() - last > 2000 || onFoot != At<u8>(director, 0x1D8);  // the world stood still, or she got on or off the Vi-O-La
+    last = Ms(), onFoot = At<u8>(director, 0x1D8);
+    const u8* list = At<u8*>(director, 0xB0);
+    for (int k = 0; list && k < std::min(3, At<int>(director, 0xC8)); k++) {
+        u8* slot = director + 0xCC + 0x68 * (size_t)k;
+        const u32 state = At<u32>(slot, 0);
+        const int now = state == 4 ? At<int>(slot, 8) : -1;
+        if (s[k].left && state == 6) s[k].left = false, At<float>(slot, 4) = std::max(0.0f, At<float>(director, 0x238) - kAfterLeft);
+        const u8* encounter = now >= 0 && now < kWithEnemies ? At<u8*>(list, 0x28 * (size_t)now) : nullptr;
+        if (!encounter || now != s[k].encounter || again) s[k] = {encounter ? now : -1, last, last, 1e9f, s[k].left};
+        if (!encounter) continue;
+        const float foe = NearestFoe(world, encounter);
+        const float away = foe >= 0 ? foe : std::hypot(her[0] - At<float>(slot, 0x20), her[2] - At<float>(slot, 0x40));  // a 3 x 4 matrix at + 0x14
+        const bool missed = now < 12 && kEncounters[now].kind == kGriever && foe < 0 && !onFoot;  // she rides, no griever comes any more
+        s[k].least = std::min(s[k].least, away);
+        if (away < kLeftBehind || away < s[k].least + kFurther) s[k].near = last;
+        if (missed ? last - s[k].since < kRodeOff : last - s[k].near < kLeftFor) continue;
+        At<u8>(slot, 0x61) = 1;
+        port::Log("story start: encounter %d is left behind (%.0f m)", now, away);
+        s[k].since = s[k].near = last, s[k].left = true;
+    }
 }
 
 // ============================================================================ each frame
@@ -1250,12 +1401,47 @@ bool Gone(const u8* door, const u8* world, const char* step) {
 
 // ============================================================================ the game's functions
 
+// The game's window for something the randomizer gives; false: there is no text for it, or too many wait. amount: of an expansion
+bool mp4x_tell_find(u32 item, int amount) {
+    for (const auto& f : kFinds) {
+        if (f.item != item || (f.amount && f.amount != amount)) continue;
+        if (gNewsCount >= kNewsMost) return false;
+        Got(f.news);
+        return true;
+    }
+    return false;
+}
+
+// The text for it, for a window that is opened by somebody else; nullptr: none
+const char* mp4x_find_text(u32 item, int amount) {
+    for (const auto& f : kFinds)
+        if (f.item == item && (!f.amount || f.amount == amount)) return port::pcmenu::HasFoundTexts() ? f.news.key : f.news.plain;
+    return nullptr;
+}
+// The single items that the game means with this text: one or two
+int mp4x_finds_of(const char* text, u32* items, int most) {
+    int n = 0;
+    for (const auto& f : kFinds)
+        if (!f.news.small && f.news.plain && !std::strcmp(f.news.plain, text) && n < most) items[n++] = f.item;
+    return n;
+}
+
 u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
-    if (Shared(world) && Position(world)) mp4x_bike_radio(world, Ms());
+    if (Shared(world) && Position(world)) {
+        mp4x_bike_radio(world, Ms());
+        const u8* room = Room(world);
+        const bool paused = PauseOpen(world);
+        mp4x_weather(room ? room + kRoomGuid : nullptr, Used(world, kValley), paused, Ms());
+        if (room && !paused) mp4x_weather_cover(world, Position(world));
+    }
     if (freegame::Active()) Run(world);
     if (Shared(world) && Position(world)) {
+        static i64 last = 0;
+        if (!freegame::Active() && Ms() - last >= 500) last = Ms(), ShowNews(world), mp4x_rando_frame(world);  // the randomizer's finds
         if (freegame::On()) Greet();
         mp4x_memo(world);
+        mp4x_story_frame(world);
+        if (!freegame::Active()) MarkCrystals(world);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
 }
@@ -1266,7 +1452,8 @@ void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
 }
 
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
-    if (freegame::Active()) Mix(director, world), PayFights(director, world);
+    if (freegame::Active()) Mix(director, world, false), PayFights(director, world);
+    else if (mp4x_story_on()) Mix(director, world, true), LeaveBehind(director, world);
     __real__Z11Init1266C0CP10Obj1266C0CPhf(director, world, seconds);
 }
 

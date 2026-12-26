@@ -5,12 +5,9 @@
 // refs: _ _ _ _ Move
 // param Move: void (void*, void*)
 // profile: hot
-// keep: mismatch
 //
 // ReserveArenaMoveDtor.h with the arena allocation inline (the heap path cold), items with a virtual
 // destructor (vtable slot 0) and the old buffer freed through its heap (HeapFree). Names are guesses.
-// Status M: the arena bump adds the size as `add x9, x0, x9`, the original as `add x9, x9, x0` (Opaque
-// variants move the add instead).
 #include "shapes/ReserveArenaMoveDtor.h"
 #include "util/Heap.h"
 
@@ -30,7 +27,7 @@ template <void (*Move)(void*, void*), int Size>
         u8* cur = arena->base + arena->used;
         u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
         buf = p;
-        arena->used = (uintptr_t)(p + (arena->used - (uintptr_t)cur)) + bytes;
+        arena->used = (uintptr_t)(p + bytes) + (arena->used - (uintptr_t)cur);
         v->holder.buffer = buf;
     } else
         buf = operator new[](bytes, "NA(0)", nullptr);  // warm 450

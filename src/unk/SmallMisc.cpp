@@ -77,7 +77,7 @@ void SwitchStateComponent::SetOn(StateContext* ctx, bool on) {
     CEntityComponent* self = (CEntityComponent*)this;
     self->SendState(0xA5E1E779, ctx);
     u64 state = mOn ? 0xCB61BC41ull : 0xCF170E3Dull;
-    self->SendState((u32)state, ctx);
+    self->SendState((u32)Opaque(state), ctx);
 }
 
 #include "util/RefCounted.h"

@@ -1,6 +1,5 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
 
 struct ObjDD17D8 {
     u64 mUnk00;  // 0x00
@@ -59,38 +58,38 @@ void InitDD17D8(ObjDD17D8* self) {
     __builtin_memset((u8*)self + 0x0, 0, 0x10);
     __builtin_memset((u8*)self + 0x10, 0, 0x10);
     self->mUnk20 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk28 = 0x0;
-    self->mUnk2A = 0x0;
-    self->mUnk30 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
+    self->mUnk28 = 0;
+    self->mUnk2A = 0;
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
     self->mUnk50 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk58 = 0x0;
-    self->mUnk5A = 0x0;
+    self->mUnk58 = 0;
+    self->mUnk5A = 0;
     __builtin_memset((u8*)self + 0x60, 0, 0x20);
     self->mUnk80 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk88 = 0x0;
-    self->mUnk8A = 0x0;
-    self->mUnk90 = 0x0;
-    self->mUnk98 = 0x0;
-    self->mUnkA0 = 0x0;
-    self->mUnkA8 = 0x0;
+    self->mUnk88 = 0;
+    self->mUnk8A = 0;
+    self->mUnk90 = 0;
+    self->mUnk98 = 0;
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0;
     self->mUnkB0 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnkB8 = 0x0;
-    self->mUnkBA = 0x0;
-    self->mUnkC0 = 0x0;
-    self->mUnkC8 = 0x0;
-    self->mUnkD0 = 0x0;
-    self->mUnkD8 = 0x0;
+    self->mUnkB8 = 0;
+    self->mUnkBA = 0;
+    self->mUnkC0 = 0;
+    self->mUnkC8 = 0;
+    self->mUnkD0 = 0;
+    self->mUnkD8 = 0;
     self->mUnkE0 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnkE8 = 0x0;
-    self->mUnkEA = 0x0;
-    self->mUnkF0 = 0x0;
-    self->mUnkF8 = 0x0;
-    self->mUnk100 = 0x0;
-    self->mUnk108 = 0x0;
+    self->mUnkE8 = 0;
+    self->mUnkEA = 0;
+    self->mUnkF0 = 0;
+    self->mUnkF8 = 0;
+    self->mUnk100 = 0;
+    self->mUnk108 = 0;
     self->mUnk110 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk118 = 0x0;
-    self->mUnk11A = 0x0;
+    self->mUnk118 = 0;
+    self->mUnk11A = 0;
 }

@@ -1,18 +1,15 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 
 struct Obj667930 {
     f32 mUnk00;  // 0x00
@@ -25,30 +22,30 @@ Floats4f Get667930(Obj667930* self, u8* a1, u8* a2, u8* a3, u64 a4);
 // 0x7100667930
 Floats4f Get667930(Obj667930* self, u8* a1, u8* a2, u8* a3, u64 a4) {
     f32 v0 = self->mUnk08;
-    u32 t0 = (u32)(((u32)a4 > 0x1u) ? (u32)a4 : 0x0u + 1);
+    u32 t0 = (u32)(((u32)a4 > 1) ? (u32)a4 : 0 + 1);
     f32 v1 = self->mUnk00;
     f32 v2 = self->mUnk04;
     f32 t1 = (f32)(u32)t0;
-    f32 v3 = At<f32>(a1, 0x0);
+    f32 v3 = At<f32>(a1, 0);
     f32 v4 = At<f32>(a1, 0x4);
     f32 v5 = At<f32>(a1, 0x8);
-    f32 v6 = At<f32>(a2, 0x0);
+    f32 v6 = At<f32>(a2, 0);
     f32 v7 = At<f32>(a2, 0x4);
     v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     f32 v8 = At<f32>(a2, 0x8);
-    f32 v9 = At<f32>(a3, 0x0);
+    f32 v9 = At<f32>(a3, 0);
     f32 v10 = At<f32>(a3, 0x4);
     f32 v11 = At<f32>(a3, 0x8);
-    f64 v12 = At<f64>(G_71013BF2E0, 0);
+    f64 v12 = At<f64>(kRsqrtMin, 0);
     f32 t3 = 1.0f / t1;
     f32 m3;
     f32 l0 = 0.0f;
     f32 l1 = v0;
     f32 l2 = v2;
     f32 l3 = v1;
-    u64 l4 = 0x1;
+    u64 l4 = 1;
     for (;;) {
-        f32 t4 = (f32)(u32)(u32)l4;
+        f32 t4 = (f32)(u32)l4;
         f32 t5 = t3 * t4;
         f32 t6 = 0.0f - t5;
         f32 t7 = (t6 >= 0.0f) ? 0.0f : t5;
@@ -107,23 +104,17 @@ Floats4f Get667930(Obj667930* self, u8* a1, u8* a2, u8* a3, u64 a4) {
             m1 = t55;
         }
         f32 t56 = l0 + m1;
-        u32 t57 = (u32)((u32)l4 + 0x1u);
+        u32 t57 = (u32)l4 + 1;
         if (t57 <= t0) {
-            f32 nl0 = t56;
-            f32 nl1 = t39;
-            f32 nl2 = t38;
-            f32 nl3 = t37;
-            u64 nl4 = (u64)t57;
-            l0 = nl0;
-            l1 = nl1;
-            l2 = nl2;
-            l3 = nl3;
-            l4 = nl4;
+            l0 = t56;
+            l1 = t39;
+            l2 = t38;
+            l3 = t37;
+            l4 = (u64)t57;
             continue;
-        } else {
-            m3 = t56;
-            break;
         }
+        m3 = t56;
+        break;
     }
     return {m3, v1, v2, v0};
 }

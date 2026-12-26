@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 Fn__ZnamPKcPv(u64, void*, u64) __asm__("_ZnamPKcPv");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
 
 struct Obj162668 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u32 mUnk30;  // 0x30
     u8 mPad34[0x4];
     u64 mUnk38;  // 0x38
@@ -22,25 +18,21 @@ void Init162668(Obj162668* self, u64 a1, u8* a2);
 // 0x7100162668
 void Init162668(Obj162668* self, u64 a1, u8* a2) {
     u64 v0 = (u64)(s32)self->mUnk30;
-    if (!((u32)v0 == 0)) {
-        u64 v1 = self->mUnk38;
-        u64 t0 = (u64)(v0 << 4);
-        u64 l0 = (u64)(u64)(u8*)v1 + 0x8;
-        u64 l1 = t0;
+    if ((u32)v0 != 0) {
+        u8* v1 = (u8*)self->mUnk38;
+        u64 l0 = (u64)v1 + 0x8;
+        u64 l1 = v0 << 4;
         for (;;) {
-            u32 v2 = (u32)At<u16>((void*)l0, -0x8);
-            if (v2 == 0) {
-                u64 v3 = At<u64>((void*)l0, 0x0);
-                u32 v4 = At<u32>(a2, 0x0);
-                u32 v5 = At<u32>(a2, 0x4);
-                u64 t1 = (u64)(s32)v5;
-                u64 v6 = At<u64>((void*)v3, 0x10);
-                u64 t2 = (u64)(v6 + (u64)(s32)v4);
+            if (((u32)At<u16>((void*)l0, -8)) == 0) {
+                u64 v3 = At<u64>((void*)l0, 0);
+                u32 v4 = At<u32>(a2, 0);
+                u64 t1 = (u64)(s32)At<u32>(a2, 0x4);
+                u64 t2 = (u64)(At<u64>((void*)v3, 0x10) + (u64)(s32)v4);
                 u64 m16;
                 if (t2 <= t1) {
                     m16 = v3;
                 } else {
-                    u64 t3 = (u64)(t2 << 3);
+                    u64 t3 = t2 << 3;
                     u32 m3;
                     u64 m4;
                     u64 m2;
@@ -48,10 +40,10 @@ void Init162668(Obj162668* self, u64 a1, u8* a2) {
                         u64 t4 = (u64)(s32)v4;
                         m3 = v4;
                         m4 = t4;
-                        m2 = 0x0;
+                        m2 = 0;
                     } else {
-                        u64 r0 = Fn__ZnamPKcPv(t3, G_71013B3A56, 0x0);
-                        u32 v7 = At<u32>(a2, 0x0);
+                        u64 r0 = AllocArrayTagged(t3, kAllocTag, 0);
+                        u32 v7 = At<u32>(a2, 0);
                         u64 t5 = (u64)(s32)v7;
                         m3 = v7;
                         m4 = t5;
@@ -62,68 +54,55 @@ void Init162668(Obj162668* self, u64 a1, u8* a2) {
                     if (m3 == 0) {
                         m7 = v8;
                     } else {
-                        u64 t6 = (u64)(m4 << 3);
                         u64 l2 = v8;
-                        u64 l3 = t6;
+                        u64 l3 = m4 << 3;
                         u64 l4 = m2;
                         for (;;) {
-                            u64 v9 = At<u64>((void*)l2, 0x0);
-                            u64 t7 = (u64)(l3 - 0x8ull);
-                            At<u64>((void*)l4, 0x0) = v9;
-                            if (l3 != 0x8ull) {
-                                u64 nl2 = (u64)(u64)(u8*)l2 + 0x8;
-                                u64 nl3 = t7;
-                                u64 nl4 = (u64)(u64)(u8*)l4 + 0x8;
-                                l2 = nl2;
-                                l3 = nl3;
-                                l4 = nl4;
-                                continue;
-                            } else {
+                            u64 v9 = At<u64>((void*)l2, 0);
+                            u64 t7 = l3 - 8;
+                            At<u64>((void*)l4, 0) = v9;
+                            if (l3 == 8) {
                                 break;
                             }
+                            u64 nl2 = (u64)(u8*)l2 + 0x8;
+                            u64 nl4 = (u64)(u8*)l4 + 0x8;
+                            l2 = nl2;
+                            l3 = t7;
+                            l4 = nl4;
                         }
-                        u64 v10 = At<u64>(a2, 0x8);
-                        m7 = v10;
+                        m7 = At<u64>(a2, 0x8);
                     }
                     if (m7 != 0) {
                         HeapFree((void*)m7);
                     }
                     At<u64>(a2, 0x8) = m2;
                     At<u32>(a2, 0x4) = (u32)t2;
-                    u64 v17 = At<u64>((void*)l0, 0x0);
-                    m16 = v17;
+                    m16 = At<u64>((void*)l0, 0);
                 }
-                u64 v18 = At<u64>((void*)m16, 0x0);
+                u64 v18 = At<u64>((void*)m16, 0);
                 if (v18 == 0) {
                     break;
                 } else {
                     u64 l6 = v18;
                     for (;;) {
-                        u64 v19 = At<u64>((void*)l6, 0x0);
-                        u64 v20 = At<u64>((void*)v19, 0x28);
-                        ((u64 (*)(u64, u64, void*))v20)(l6, a1, a2);
+                        ((u64 (*)(u64, u64, void*))(At<u64>(At<u8*>((void*)l6, 0), 0x28)))(l6, a1, a2);
                         u64 v21 = At<u64>((void*)l6, 0x10);
-                        if (v21 != 0) {
-                            u64 nl6 = v21;
-                            l6 = nl6;
-                            continue;
-                        } else {
+                        if (v21 == 0) {
                             break;
                         }
+                        l6 = v21;
                     }
                     break;
                 }
             } else {
-                u64 t13 = (u64)(l1 - 0x10ull);
-                if (l1 != 0x10ull) {
-                    u64 nl0 = (u64)(u64)(u8*)l0 + 0x10;
-                    u64 nl1 = t13;
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                } else {
+                u64 t13 = l1 - 0x10ull;
+                if (l1 == 0x10ull) {
                     break;
                 }
+                u64 nl0 = (u64)(u8*)l0 + 0x10;
+                u64 nl1 = t13;
+                l0 = nl0;
+                l1 = nl1;
             }
         }
     }

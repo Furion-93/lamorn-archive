@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_7101775050[] __asm__("g_7101775050");
-extern u8 G_71017750A8[] __asm__("g_71017750A8");
-void Fn_InitResourceListA(void*, u64) __asm__("_Z17InitResourceListAP13ResourceListAi");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 Vtable_7101775050[] __asm__("g_7101775050");
+extern u8 Vtable_71017750A8[] __asm__("g_71017750A8");
+void InitResourceListA(void*, u64) __asm__("_Z17InitResourceListAP13ResourceListAi");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct Obj935818 {
     u64 mUnk00;  // 0x00
@@ -21,14 +17,14 @@ void Init935818(Obj935818* self, u64 a1);
 
 // 0x7100935818
 void Init935818(Obj935818* self, u64 a1) {
-    u64 r0 = Fn__ZnwmPKcPv(0x20, G_71013B3A56, 0x0);
-    At<u64>((void*)r0, 0x10) = 0x0;
-    At<void*>((void*)r0, 0x0) = G_71017750A8;
-    At<u64>((void*)r0, 0x8) = 0x0;
-    Fn_InitResourceListA((u8*)r0 + 0x8, 0x20);
-    At<void*>((void*)r0, 0x0) = G_7101775050;
-    At<u64>((void*)r0, 0x10) = 0x100000001;
-    At<u64>((void*)r0, 0x18) = a1;
+    u64 r0 = AllocTagged(0x20, kAllocTag, 0);
+    At<u64>(r0, 0x10) = 0;
+    At<void*>(r0, 0) = Vtable_71017750A8;
+    At<u64>(r0, 0x8) = 0;
+    InitResourceListA((u8*)r0 + 0x8, 0x20);
+    At<void*>(r0, 0) = Vtable_7101775050;
+    At<u64>(r0, 0x10) = 0x100000001;
+    At<u64>(r0, 0x18) = a1;
     self->mUnk00 = r0;
     self->mUnk08 = a1;
 }

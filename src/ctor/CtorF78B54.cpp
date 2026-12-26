@@ -1,14 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
-extern u8 G_71017CC510[] __asm__("g_71017CC510");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
+extern u8 Vtable_71017CC510[] __asm__("g_71017CC510");
 void Fn_71011D88D4(void*) __asm__("Fn_71011D88D4");
-void Fn_InitScales5F2E00(void*) __asm__("_Z16InitScales5F2E00P12Scales5F2E00");
+void InitScales5F2E00(void*) __asm__("_Z16InitScales5F2E00P12Scales5F2E00");
 
 struct ObjF78B54 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x68];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x68];
     u64 mUnk70;  // 0x70
     u64 mUnk78;  // 0x78
     u64 mUnk80;  // 0x80
@@ -34,25 +35,25 @@ void Fn_7100F78B54(ObjF78B54* self) __asm__("Fn_7100F78B54");
 
 // 0x7100F78B54
 void Fn_7100F78B54(ObjF78B54* self) {
-    self->mUnk00 = G_71017CC510;
-    Fn_InitScales5F2E00((u8*)self + 0x8);
-    self->mUnk90 = 0x3F800000;
-    self->mUnk98 = 0x3F80000000000000;
-    self->mUnkA8 = 0x3F80000000000000;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnkA0 = 0x3F8000003F800000;
-    self->mUnk70 = 0x0;
-    self->mUnk78 = 0x0;
-    self->mUnkB0 = G_71013A57F2;
-    self->mUnkB8 = 0x0;
-    self->mUnkC0 = 0x0;
-    self->mUnkC8 = G_71013A57F2;
-    self->mUnkD0 = 0x0;
-    self->mUnkD8 = 0x0;
+    self->mVtable = Vtable_71017CC510;
+    InitScales5F2E00((u8*)self + 0x8);
+    self->mUnk90 = FloatBits(1.0f);
+    self->mUnk98 = FloatPair(0.0f, 1.0f);
+    self->mUnkA8 = FloatPair(0.0f, 1.0f);
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    self->mUnkA0 = FloatPair(1.0f, 1.0f);
+    self->mUnk70 = 0;
+    self->mUnk78 = 0;
+    self->mUnkB0 = kEmptyText;
+    self->mUnkB8 = 0;
+    self->mUnkC0 = 0;
+    self->mUnkC8 = kEmptyText;
+    self->mUnkD0 = 0;
+    self->mUnkD8 = 0;
     Fn_71011D88D4((u8*)self + 0xE0);
     self->mUnk1C0 = 0x3F80000000000064;
     self->mUnk1C8 = 0x42C8000000000001;
-    self->mUnk1D0 = 0x3EA8F5C33EA8F5C3;
+    self->mUnk1D0 = FloatPair(0.33f, 0.33f);
     self->mUnk1D8 = 0x1000001;
 }

@@ -37,10 +37,9 @@ void PassState() {  // state the game set: InvalidateState (Present) has every d
     glf.PolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glf.ClipControl(GL_LOWER_LEFT, GL_NEGATIVE_ONE_TO_ONE);
 }
-void PassDraw(GLuint program, GLuint texture, const port::Rect& to) {
-    static GLuint sampler = 0, vao = 0;
-    if (!vao) {
-        glf.CreateVertexArrays(1, &vao);
+GLuint PassSampler() {
+    static GLuint sampler = 0;
+    if (!sampler) {
         glf.CreateSamplers(1, &sampler);
         glf.SamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glf.SamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -48,21 +47,30 @@ void PassDraw(GLuint program, GLuint texture, const port::Rect& to) {
         glf.SamplerParameteri(sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glf.SamplerParameteri(sampler, 0x8A48 /*TEXTURE_SRGB_DECODE_EXT*/, 0x8A4A /*SKIP_DECODE_EXT*/);  // the stored values, as the copy
     }
+    return sampler;
+}
+void PassDraw(GLuint program, GLuint texture, const port::Rect& to, GLuint second = 0) {
+    static GLuint vao = 0;
+    const GLuint sampler = PassSampler();
+    if (!vao) glf.CreateVertexArrays(1, &vao);
     glf.Viewport(to.x, to.y, to.w, to.h);
     glf.UseProgram(program);
     glf.BindVertexArray(vao);
     glf.BindTextureUnit(0, texture);
     glf.BindSampler(0, sampler);
+    if (second) glf.BindTextureUnit(1, second), glf.BindSampler(1, sampler);
     glf.DrawArraysInstancedBaseInstance(GL_TRIANGLES, 0, 3, 1, 0);
     glf.BindVertexArray(gVao);
 }
 
+#include "CleanPass.inc"
+
 // The last step of an image into the window with the player's picture settings (port/Settings.h): scaling, edge smoothing,
-// sharpening, colors, and the average over all texels of a pixel if the window is smaller than the image (supersampling).
+// sharpening, smooth gradients, colors, and the average over all texels of a pixel if the window is smaller than the image (supersampling).
 // Only used while one of the settings differs from the standard or for that; otherwise Present copies as before.
 bool PictureChanged() {
     using namespace port::settings;
-    return Value(Scaling) || Value(Sharpening) || Value(Smoothing) || Value(Gamma) != 100 || Value(Contrast) != 100 || Value(Saturation) != 100 || Value(ColorFilter);
+    return Value(Scaling) || Value(Sharpening) || Value(Smoothing) || Value(Gradients) || Value(Upscaling) != 100 || Value(Gamma) != 100 || Value(Contrast) != 100 || Value(Saturation) != 100 || Value(ColorFilter);
 }
 
 // false: not possible, nothing drawn. `flip`: memory row 0 is the top of the image
@@ -73,6 +81,7 @@ layout(location = 1) uniform int uX; layout(location = 2) uniform int uY; layout
 layout(location = 5) uniform int uScaling; layout(location = 6) uniform int uSharp; layout(location = 7) uniform int uSmooth;
 layout(location = 8) uniform int uGamma; layout(location = 9) uniform int uContrast; layout(location = 10) uniform int uSaturation;
 layout(location = 11) uniform int uFilter; layout(location = 12) uniform int uStrength;
+layout(location = 13) uniform int uGradients; layout(location = 14) uniform int uEnlarged;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 vec2 size;
@@ -111,6 +120,27 @@ vec3 Smooth(vec2 p, vec3 c) {  // FXAA: along an edge the average of a few sampl
     float l = Luma(b);
     return l < lo || l > hi ? a : b;
 }
+// The second half of FSR 1 (RCAS): sharpens as much as the neighbours allow without leaving 0..1. After ffx_fsr1.h, see CleanPass.inc
+vec3 Crisp(vec2 p, vec3 c) {
+    vec3 n = At(p + vec2(0, -1)), s = At(p + vec2(0, 1)), w = At(p + vec2(-1, 0)), e = At(p + vec2(1, 0));
+    vec3 lo = min(min(n, s), min(w, e)), hi = max(max(n, s), max(w, e));
+    vec3 room = max(-min(lo, c) / max(4.0 * hi, vec3(1.0 / 65536.0)), (1.0 - max(hi, c)) / min(4.0 * lo - 4.0, vec3(-1.0 / 65536.0)));
+    float k = max(-0.1875, min(max(room.r, max(room.g, room.b)), 0.0)) * exp2(-0.2);
+    return ((n + s + w + e) * k + c) / (4.0 * k + 1.0);
+}
+// Smooth gradients: the game's picture has 256 steps per color, which show as bands in fog and dark rooms. Where the surroundings differ by
+// hardly more than a step their average takes the place of the pixel, and the rest of the rounding becomes a pattern too fine to see
+float Noise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }  // interleaved gradient noise (Jimenez 2014)
+vec3 Gradient(vec2 p, vec3 c, vec2 pixel) {
+    vec3 sum = vec3(0), n = vec3(0);
+    for (int i = 1; i <= 2; i++) {
+        vec2 d = floor(vec2(Noise(pixel + 37.0 * float(i)), Noise(pixel.yx + 71.0 * float(i))) * 16.0 + 1.0) * float(i) * near;
+        vec3 a = At(p + d) - c, b = At(p - d) - c, e = At(p + vec2(d.x, -d.y)) - c, f = At(p + vec2(-d.x, d.y)) - c;
+        vec3 even = vec3(lessThan(max(max(abs(a), abs(b)), max(abs(e), abs(f))), vec3(2.2 / 255.0)));  // all four: no texture loses its grain
+        sum += even * 0.25 * (a + b + e + f), n += even;
+    }
+    return c + clamp(sum / max(n, vec3(1)), vec3(-1.0 / 255.0), vec3(1.0 / 255.0));
+}
 // For color blindness: what the eye loses (the model of Machado, Oliveira and Fernandes 2009) goes to the colors it can tell apart.
 // Greys stay as they are
 vec3 Shifted(vec3 c) {
@@ -128,7 +158,9 @@ void main() {
     texels = vec2(abs(dFdx(p.x)), abs(dFdy(p.y)));
     near = max(texels, vec2(1));
     vec3 c = texels.x > 1.01 ? Pixel(p) : uScaling == 1 ? Cubic(p) : At(uScaling == 2 ? floor(p) + 0.5 : p);
-    if (uSmooth != 0) c = Smooth(p, c);
+    if (uSmooth == 1) c = Smooth(p, c);
+    if (uGradients != 0) c = Gradient(p, c, floor(p / texels));
+    if (uEnlarged != 0) c = Crisp(p, c);
     if (uSharp != 0) {
         vec3 n = Pixel(p + vec2(0, -near.y)), s = Pixel(p + vec2(0, near.y)), w = Pixel(p + vec2(-near.x, 0)), e = Pixel(p + vec2(near.x, 0));
         vec3 lo = min(c, min(min(n, s), min(w, e))), hi = max(c, max(max(n, s), max(w, e)));
@@ -139,7 +171,9 @@ void main() {
     c = (c - 0.5) * float(uContrast) * 0.01 + 0.5;
     c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, float(uSaturation) * 0.01);
     c = clamp(c, 0.0, 1.0);
-    color = vec4(uFilter != 0 ? Shifted(c) : c, 1);
+    if (uFilter != 0) c = Shifted(c);
+    if (uGradients != 0) c += (Noise(floor(p / texels)) - 0.5) * 0.96 / 255.0;
+    color = vec4(c, 1);
 })";
     if (t.target != GL_TEXTURE_2D) return false;
     static GLuint program = 0;
@@ -150,10 +184,17 @@ void main() {
         return false;
     }
     using namespace port::settings;
+    GLuint image = t.id;
+    if (Value(Smoothing) == 2 && !gSceneSmooth)
+        if (const PassTarget* s = SmoothEdges(image, GL_RGBA8, cx, cy, cw, ch)) image = s->texture, cx = cy = 0;
+    bool enlarged = false;
+    if (Value(Upscaling) != 100 && cw < to.w)
+        if (const PassTarget* s = Enlarge(image, cx, cy, cw, ch, to.w, to.h)) image = s->texture, cx = cy = 0, cw = to.w, ch = to.h, enlarged = true;
+    if (image != t.id) glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
     const int values[] = {flip, cx, cy, cw, ch, Value(Scaling), Value(Sharpening), Value(Smoothing), Value(Gamma), Value(Contrast), Value(Saturation),
-                          Value(ColorFilter), Value(FilterStrength)};
+                          Value(ColorFilter), Value(FilterStrength), Value(Gradients), enlarged};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1i(program, i, values[i]);
     PassState();
-    PassDraw(program, t.id, to);
+    PassDraw(program, image, to);
     return true;
 }

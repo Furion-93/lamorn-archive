@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/InlineRelease.h"
 #include "util/InlineBufRelease.h"
@@ -38,7 +39,7 @@ void Init119CE68(Obj119CE68* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
             if ((u64)((u64)l11 + 0x30) == t0) {
                 break;
             } else {
-                u64 nl11 = (u64)((u64)l11 + 0x30);
+                u64 nl11 = Opaque((u64)((u64)l11 + 0x30));
                 l11 = nl11;
                 continue;
             }

@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_HandleOwnerData4D3818(u64, void*) __asm__("_Z21HandleOwnerData4D3818PK16HandleUser4D3818P11EntityWorld");
-u64 Fn_HandleSource120764_Resolve(u64, void*) __asm__("_ZNK18HandleSource1207647ResolveEP11ObjectTable");
-void Fn_Init6AD2AC(void*, void*) __asm__("_Z10Init6AD2ACP9Obj6AD2ACPh");
-void Fn_memcpy(void*, u64, u64) __asm__("memcpy");
+u64 HandleOwnerData4D3818(u64, void*) __asm__("_Z21HandleOwnerData4D3818PK16HandleUser4D3818P11EntityWorld");
+u64 HandleSource120764_Resolve(u64, void*) __asm__("_ZNK18HandleSource1207647ResolveEP11ObjectTable");
+void Init6AD2AC(void*, void*) __asm__("_Z10Init6AD2ACP9Obj6AD2ACPh");
+void RawMemcpy(void*, u64, u64) __asm__("memcpy");
 
 struct Obj1256CEC {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
     u8 mPad18[0x2C];
     f32 mUnk44;  // 0x44
@@ -47,18 +43,15 @@ Floats4f Init1256CEC(Obj1256CEC* self, u8* a1, u64 a2, u8* a3);
 
 // 0x7101256CEC
 Floats4f Init1256CEC(Obj1256CEC* self, u8* a1, u64 a2, u8* a3) {
-    Fn_Init6AD2AC(self, a1);
-    u64 t0 = (u64)(a1) + 0x6F0298ull;
-    u64 v0 = At<u64>((void*)t0, 0x0);
-    u64 r1 = Fn_HandleOwnerData4D3818(v0, a1);
-    Fn_memcpy((u8*)self + 0x38, r1, 0x30);
-    u64 t1 = (u64)(a1) + 0x6F0298ull;
-    u64 v1 = At<u64>((void*)t1, 0x0);
-    u64 v2 = At<u64>((void*)v1, 0x8);
-    u64 r3 = Fn_HandleSource120764_Resolve(v2, a1);
-    f32 v3 = At<f32>((void*)r3, 0x394);
-    self->mUnk1A4 = v3;
-    u32 v4 = At<u32>(a3, 0x0);
+    Init6AD2AC(self, a1);
+    u8* t0 = (u8*)((u64)(a1) + 0x6F0298ull);
+    u64 r1 = HandleOwnerData4D3818(At<u64>(t0, 0), a1);
+    RawMemcpy((u8*)self + 0x38, r1, 0x30);
+    u8* t1 = (u8*)((u64)(a1) + 0x6F0298ull);
+    u64 v2 = (u64)VtableEntry(t1, 0x8);
+    u8* r3 = (u8*)HandleSource120764_Resolve(v2, a1);
+    self->mUnk1A4 = At<f32>(r3, 0x394);
+    u32 v4 = At<u32>(a3, 0);
     f32 m15;
     f32 m16;
     f32 m17;
@@ -77,12 +70,11 @@ Floats4f Init1256CEC(Obj1256CEC* self, u8* a1, u64 a2, u8* a3) {
         f32 m0;
         f32 m1;
         f32 m2;
-        u64 v5 = (u64)ent0;
-        u64 v8 = At<u64>((void*)v5, 0x20);
-        u64 v9 = At<u64>((void*)v8, 0x38);
-        f32 v10 = At<f32>((void*)v9, 0xC);
-        f32 v11 = At<f32>((void*)v9, 0x1C);
-        f32 v12 = At<f32>((void*)v9, 0x2C);
+        u8* v8 = At<u8*>((u8*)((u64)ent0), 0x20);
+        u8* v9 = At<u8*>(v8, 0x38);
+        f32 v10 = At<f32>(v9, 0xC);
+        f32 v11 = At<f32>(v9, 0x1C);
+        f32 v12 = At<f32>(v9, 0x2C);
         m0 = v10;
         m1 = v11;
         m2 = v12;
@@ -96,18 +88,17 @@ Floats4f Init1256CEC(Obj1256CEC* self, u8* a1, u64 a2, u8* a3) {
     m15 = m9;
     m16 = m10;
     m17 = m11;
-    f32 v13 = At<f32>((void*)v2, 0x124);
-    f32 t6 = m15 - v13;
-    f32 v14 = At<f32>((void*)v2, 0x128);
+    f32 t6 = m15 - At<f32>(v2, 0x124);
+    f32 v14 = At<f32>(v2, 0x128);
     f32 v15 = self->mUnk54;
     f32 v16 = self->mUnk64;
     f32 t7 = m16 - v14;
-    f32 v17 = At<f32>((void*)v2, 0x12C);
-    self->mUnk1CC = 0x1;
-    self->mUnkA8 = 0x3F800000;
-    self->mUnkB0 = 0x3E800000;
+    f32 v17 = At<f32>(v2, 0x12C);
+    self->mUnk1CC = 1;
+    self->mUnkA8 = FloatBits(1.0f);
+    self->mUnkB0 = FloatBits(0.25f);
     self->mUnk1D0 = v15;
-    u64 v18 = self->mUnk10;
+    u8* v18 = (u8*)self->mUnk10;
     f32 t8 = m17 - v17;
     f32 v19 = self->mUnk44;
     f32 t9 = v15 - t7;
@@ -116,7 +107,7 @@ Floats4f Init1256CEC(Obj1256CEC* self, u8* a1, u64 a2, u8* a3) {
     self->mUnk98 = t10;
     self->mUnk9C = t9;
     self->mUnkA0 = t11;
-    f32 v20 = At<f32>((void*)v18, 0xE0);
+    f32 v20 = At<f32>(v18, 0xE0);
     self->mUnkB4 = v20;
     self->mUnkB8 = v20;
     return {v20, t9, t11, v19};

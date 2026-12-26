@@ -1,10 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71017CD108[] __asm__("g_71017CD108");
+extern u8 Vtable_71017CD108[] __asm__("g_71017CD108");
 
 struct Obj945378 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -17,12 +18,12 @@ void Fn_7100945378(Obj945378* self) __asm__("Fn_7100945378");
 
 // 0x7100945378
 void Fn_7100945378(Obj945378* self) {
-    self->mUnk30 = 0x0;
-    self->mUnk00 = G_71017CD108;
-    self->mUnk08 = 0x4090000041200000;
-    asm volatile("" ::: "memory");
-    self->mUnk10 = 0x400000003F800000;
-    self->mUnk18 = 0x41A0000040C00000;
-    self->mUnk20 = 0x41F000003F800000;
-    self->mUnk28 = 0x400000003F800000;
+    self->mUnk30 = 0;
+    self->mVtable = Vtable_71017CD108;
+    self->mUnk08 = FloatPair(10.0f, 4.5f);
+    KEEP_STORE_ORDER();
+    self->mUnk10 = FloatPair(1.0f, 2.0f);
+    self->mUnk18 = FloatPair(6.0f, 20.0f);
+    self->mUnk20 = FloatPair(1.0f, 30.0f);
+    self->mUnk28 = FloatPair(1.0f, 2.0f);
 }

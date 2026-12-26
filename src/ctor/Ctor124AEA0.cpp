@@ -1,17 +1,14 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
-typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "types.h"
+#include "util/RawMemory.h"
+typedef float32x4_t v4f;
 
 extern u8 G_71013BF418[] __asm__("g_71013BF418") __attribute__((aligned(8)));
 
 struct Obj124AEA0 {
-    u8 mPad0[0x90];
+    u8 mPad00[0x90];
     f32 mUnk90;  // 0x90
 };
 
@@ -24,10 +21,8 @@ f32 Fn_710124AEA0(Obj124AEA0* self) {
     if (!(v0 <= 0.0f)) {
         m0 = 0.0f;
     } else {
-        f64 v1 = At<f64>(G_71013BF418, 0);
-        float32x2_t t0 = vrecpe_f32(vreinterpret_f32_f64(vdup_n_f64(v1)));
-        f32 t1 = v0 * vget_lane_f32(t0, 0);
-        m0 = t1;
+        float32x2_t t0 = vrecpe_f32(vreinterpret_f32_f64(vdup_n_f64(At<f64>(G_71013BF418, 0))));
+        m0 = v0 * vget_lane_f32(t0, 0);
     }
     return m0;
 }

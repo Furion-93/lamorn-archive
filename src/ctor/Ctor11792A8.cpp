@@ -1,6 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 struct Floats3f {
@@ -15,23 +19,13 @@ struct Floats4f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
-Result Fn_7100283AF4(void*) __asm__("Fn_7100283AF4");
-Floats3f Fn_Placement_GetPosition(void*, void*) __asm__("_ZNK9Placement11GetPositionEPK15PlacementParent");
+Result SourceMatrix(void*) __asm__("Fn_7100283AF4");
+Floats3f Placement_GetPosition(void*, void*) __asm__("_ZNK9Placement11GetPositionEPK15PlacementParent");
 
-struct Obj11792A8 {
-    u8 mData[1];
-};
+struct Obj11792A8;
 
 Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2);
 
@@ -41,14 +35,14 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
     f32 v0 = At<f32>(a2, 0x6C);
     f32 v1 = At<f32>(a2, 0x70);
     f32 v2 = At<f32>(a2, 0x74);
-    Floats3f r0 = Fn_Placement_GetPosition((u8*)self + 0x28, a2);
-    u64 v3 = At<u64>(self, -0x10);
-    u32 v4 = (u32)(s8)At<u8>((void*)v3, 0x78);
-    new ((frame + 0x0)) Result(Fn_7100283AF4((u8*)self + 0x50));
+    Floats3f r0 = Placement_GetPosition((u8*)self + 0x28, a2);
+    u8* v3 = At<u8*>(self, -0x10);
+    u32 v4 = (u32)(s8)At<u8>(v3, 0x78);
+    new (frame) Result(SourceMatrix((u8*)self + 0x50));
     f32 m3;
     f32 m4;
     f32 m5;
-    if (v4 > 0x5u) {
+    if (v4 > 5) {
         m3 = 0.0f;
         m4 = 0.0f;
         m5 = 0.0f;
@@ -79,7 +73,7 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
             break;
         case 0:
             {
-                f32 v11 = At<f32>(frame, 0x0);
+                f32 v11 = At<f32>(frame, 0);
                 f32 v12 = At<f32>(frame, 0x10);
                 f32 v13 = At<f32>(frame, 0x20);
                 m0 = v11;
@@ -89,12 +83,12 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
             break;
         case 3:
             {
-                f32 v14 = At<f32>(frame, 0x0);
-                f32 t0 = -(v14);
+                f32 v14 = At<f32>(frame, 0);
+                f32 t0 = -v14;
                 f32 v15 = At<f32>(frame, 0x10);
                 f32 v16 = At<f32>(frame, 0x20);
-                f32 t1 = -(v15);
-                f32 t2 = -(v16);
+                f32 t1 = -v15;
+                f32 t2 = -v16;
                 m0 = t0;
                 m1 = t1;
                 m2 = t2;
@@ -103,11 +97,11 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
         case 4:
             {
                 f32 v17 = At<f32>(frame, 0x4);
-                f32 t3 = -(v17);
+                f32 t3 = -v17;
                 f32 v18 = At<f32>(frame, 0x14);
                 f32 v19 = At<f32>(frame, 0x24);
-                f32 t4 = -(v18);
-                f32 t5 = -(v19);
+                f32 t4 = -v18;
+                f32 t5 = -v19;
                 m0 = t3;
                 m1 = t4;
                 m2 = t5;
@@ -116,11 +110,11 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
         case 5:
             {
                 f32 v20 = At<f32>(frame, 0x8);
-                f32 t6 = -(v20);
+                f32 t6 = -v20;
                 f32 v21 = At<f32>(frame, 0x18);
                 f32 v22 = At<f32>(frame, 0x28);
-                f32 t7 = -(v21);
-                f32 t8 = -(v22);
+                f32 t7 = -v21;
+                f32 t8 = -v22;
                 m0 = t6;
                 m1 = t7;
                 m2 = t8;
@@ -137,7 +131,7 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
     f32 m28;
     if ((u32)(0x7F800000u & (u32)~t9) == 0) {
         m24 = 0.0f;
-        m27 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+        m27 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
         m28 = 0.0f;
     } else {
         u32 t10 = __builtin_bit_cast(u32, m4);
@@ -146,7 +140,7 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
         f32 m21;
         if ((u32)(0x7F800000u & (u32)~t10) == 0) {
             m17 = 0.0f;
-            m20 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+            m20 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
             m21 = 0.0f;
         } else {
             u32 t11 = __builtin_bit_cast(u32, m5);
@@ -155,7 +149,7 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
             f32 m15;
             if ((u32)(0x7F800000u & (u32)~t11) == 0) {
                 m11 = 0.0f;
-                m14 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                m14 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                 m15 = 0.0f;
             } else {
                 f32 t12 = m4 * m4;
@@ -167,7 +161,7 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
                 f32 m10;
                 if (!(t14 >= v23)) {
                     m6 = 0.0f;
-                    m9 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m9 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m10 = 0.0f;
                 } else {
                     v4f t15 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(m4, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(m3, vdupq_n_f32(0), 0), 1);
@@ -207,7 +201,7 @@ Floats4f Init11792A8(Obj11792A8* self, u64 a1, u8* a2) {
     f32 t33 = __builtin_elementwise_fma(r0.f0, vgetq_lane_f32(m27, 0), t32);
     f32 t34 = v1 * m24;
     f32 t35 = __builtin_elementwise_fma(vgetq_lane_f32(m27, 0), v0, t34);
-    At<u8>(a2, 0x8A) = 0x1;
+    At<u8>(a2, 0x8A) = 1;
     f32 t36 = __builtin_elementwise_fma(r0.f2, m28, t33);
     f32 t37 = __builtin_elementwise_fma(m28, v2, t35);
     f32 t38 = t37 - t36;

@@ -155,3 +155,17 @@ void Blend650834::Init(f32 start, f32 end, f32 target, f32 range) {
     mTo = v;
     mValue = v;
 }
+
+// --- 0x7100043914: the same for the pair at +0x1F8 of the slot
+void SetSlotPair043914(const u32* id, const Pair5B2D4C* value) __asm__("Fn_7100043914");
+
+// 0x7100043914
+void SetSlotPair043914(const u32* id, const Pair5B2D4C* value) {
+    u32 handle = *id;
+    if (handle == 0xFFFFFFFF)
+        return;
+    u32* h = &gSlots5B2D4C[handle & 0x7F].mHandle;
+    if (*h != handle)
+        return;
+    *(Pair5B2D4C*)((u8*)h + 0x1F0) = *value;
+}

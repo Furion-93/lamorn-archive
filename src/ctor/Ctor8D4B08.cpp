@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
-extern u8 G_710180CEF0[] __asm__("g_710180CEF0");
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 Vtable_710180CEF0[] __asm__("g_710180CEF0");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 void Fn_71008D4BF8(void*) __asm__("Fn_71008D4BF8");
 
 struct Obj8D4B08 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -51,61 +47,57 @@ void Fn_71008D4B08(Obj8D4B08* self) __asm__("Fn_71008D4B08");
 
 // 0x71008D4B08
 void Fn_71008D4B08(Obj8D4B08* self) {
-    self->mUnk00 = G_710180CEF0;
-    u32 v0 = At<u32>(G_71013CB294, 0x10);
-    u64 v1 = At<u64>(G_71013CB294, 0);
-    u64 v2 = At<u64>(G_71013CB294, 0x8);
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mVtable = Vtable_710180CEF0;
+    u32 v0 = At<u32>(kNoRef, 0x10);
+    u64 v1 = At<u64>(kNoRef, 0);
+    u64 v2 = At<u64>(kNoRef, 0x8);
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk18 = v0;
     self->mUnk08 = v1;
     self->mUnk10 = v2;
     At<u64>(self, 0x1C) = v1;
-    u64 v3 = At<u64>(G_71013CB294, 0);
-    u64 v4 = At<u64>(G_71013CB294, 0x8);
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
+    u64 v3 = At<u64>(kNoRef, 0);
+    u64 v4 = At<u64>(kNoRef, 0x8);
+    u32 v5 = At<u32>(kNoRef, 0x10);
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
     At<u64>(self, 0x24) = v4;
     self->mUnk30 = v1;
     self->mUnk38 = v4;
-    u64 v6 = At<u64>(G_71013CB294, 0);
+    u64 v6 = At<u64>(kNoRef, 0);
     self->mUnk2C = v5;
     self->mUnk40 = v5;
     self->mUnk78 = v5;
     At<u64>(self, 0xA4) = v3;
-    self->mUnkC8 = 0x0;
-    self->mUnkD0 = 0x0;
-    self->mUnkB8 = 0x0;
-    self->mUnkC0 = 0x0;
+    self->mUnkC8 = 0;
+    self->mUnkD0 = 0;
+    self->mUnkB8 = 0;
+    self->mUnkC0 = 0;
     self->mUnk68 = v6;
     self->mUnk70 = v4;
-    u32 v7 = At<u32>(G_71013CB294, 0x10);
-    self->mUnk8C = v7;
-    u64 v8 = At<u64>(G_71013CB294, 0);
-    u64 v9 = At<u64>(G_71013CB294, 0x8);
-    At<u64>(self, 0x84) = v9;
-    u32 v10 = At<u32>(G_71013CB294, 0x10);
+    self->mUnk8C = At<u32>(kNoRef, 0x10);
+    u64 v8 = At<u64>(kNoRef, 0);
+    At<u64>(self, 0x84) = At<u64>(kNoRef, 0x8);
+    u32 v10 = At<u32>(kNoRef, 0x10);
     At<u64>(self, 0x7C) = v8;
     self->mUnkA0 = v10;
-    u64 v11 = At<u64>(G_71013CB294, 0);
-    u64 v12 = At<u64>(G_71013CB294, 0x8);
-    self->mUnk90 = v11;
+    u64 v12 = At<u64>(kNoRef, 0x8);
+    self->mUnk90 = At<u64>(kNoRef, 0);
     self->mUnk98 = v12;
-    u64 v13 = At<u64>(G_71013CB294, 0x8);
-    u32 v14 = At<u32>(G_71013CB294, 0x10);
-    self->mUnkB4 = v14;
+    u64 v13 = At<u64>(kNoRef, 0x8);
+    self->mUnkB4 = At<u32>(kNoRef, 0x10);
     At<u64>(self, 0xAC) = v13;
-    Fn_7100226710((u8*)self + 0xD8);
-    Fn_7100226710((u8*)self + 0x108);
+    ResetValueRange((u8*)self + 0xD8);
+    ResetValueRange((u8*)self + 0x108);
     Fn_71008D4BF8((u8*)self + 0x138);
     Fn_71008D4BF8((u8*)self + 0x2B8);
-    Fn_7100226710((u8*)self + 0x438);
-    u64 v15 = At<u64>(G_71013CB294, 0);
-    u64 v16 = At<u64>(G_71013CB294, 0x8);
-    self->mUnk47C = 0x0;
+    ResetValueRange((u8*)self + 0x438);
+    u64 v15 = At<u64>(kNoRef, 0);
+    u64 v16 = At<u64>(kNoRef, 0x8);
+    self->mUnk47C = 0;
     self->mUnk468 = v15;
-    u32 v17 = At<u32>(G_71013CB294, 0x10);
+    u32 v17 = At<u32>(kNoRef, 0x10);
     self->mUnk470 = v16;
     self->mUnk478 = v17;
 }

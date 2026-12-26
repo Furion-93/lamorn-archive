@@ -1,11 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj1929A0 {
     f32 mUnk00;  // 0x00
@@ -52,7 +47,7 @@ Ret1929A0 Init1929A0(Obj1929A0* self, u8* a1) {
     Ret1929A0 ret;
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
-    f32 v2 = At<f32>(a1, 0x0);
+    f32 v2 = At<f32>(a1, 0);
     f32 v3 = At<f32>(a1, 0x4);
     f32 v4 = At<f32>(a1, 0x10);
     f32 v5 = At<f32>(a1, 0x14);

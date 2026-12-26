@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013B8E1F[] __asm__("g_71013B8E1F");  // "dialogueFormat"
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
-extern u8 G_710180F6F8[] __asm__("g_710180F6F8");
-void Fn_memset(void*, int, u64) __asm__("memset");
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 Vtable_710180F6F8[] __asm__("g_710180F6F8");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjA788C8 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     void* mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -62,25 +58,25 @@ void Fn_7100A788C8(ObjA788C8* self) __asm__("Fn_7100A788C8");
 
 // 0x7100A788C8
 void Fn_7100A788C8(ObjA788C8* self) {
-    self->mUnk00 = G_710180F6F8;
+    self->mVtable = Vtable_710180F6F8;
     self->mUnk08 = G_71013B8E1F;
-    self->mUnk10 = 0x0;
+    self->mUnk10 = 0;
     self->mUnk18 = 0xE;
-    Fn_memset((u8*)self + 0x20, 0x0, 0xF8);
+    RawMemset((u8*)self + 0x20, 0, 0xF8);
     self->mUnkC0 = (u8*)self + 0x2C;
     self->mUnk108 = (u8*)self + 0xD4;
-    self->mUnkF8 = 0x0;
-    self->mUnk100 = 0x0;
-    Fn_memset((u8*)self + 0x118, 0x0, 0x108);
+    self->mUnkF8 = 0;
+    self->mUnk100 = 0;
+    RawMemset((u8*)self + 0x118, 0, 0x108);
     self->mUnk210 = (u8*)self + 0x1DC;
-    u64 v0 = At<u64>(G_71013CB294, 0);
-    u64 v1 = At<u64>(G_71013CB294, 0x8);
-    u32 v2 = At<u32>(G_71013CB294, 0x10);
+    u64 v0 = At<u64>(kNoRef, 0);
+    u64 v1 = At<u64>(kNoRef, 0x8);
+    u32 v2 = At<u32>(kNoRef, 0x10);
     self->mUnk1C8 = (u8*)self + 0x134;
-    self->mUnk200 = 0x0;
-    self->mUnk208 = 0x0;
-    self->mUnk220 = 0x0;
-    self->mUnk228 = 0x0;
+    self->mUnk200 = 0;
+    self->mUnk208 = 0;
+    self->mUnk220 = 0;
+    self->mUnk228 = 0;
     self->mUnk230 = v0;
     self->mUnk238 = v1;
     self->mUnk240 = v2;
@@ -88,20 +84,20 @@ void Fn_7100A788C8(ObjA788C8* self) {
     self->mUnk260 = v1;
     self->mUnk258 = v0;
     self->mUnk268 = v2;
-    self->mUnk298 = 0x0;
-    self->mUnk290 = 0x0;
-    self->mUnk288 = 0x0;
-    self->mUnk280 = 0x0;
-    self->mUnk278 = 0x0;
-    self->mUnk270 = 0x0;
+    self->mUnk298 = 0;
+    self->mUnk290 = 0;
+    self->mUnk288 = 0;
+    self->mUnk280 = 0;
+    self->mUnk278 = 0;
+    self->mUnk270 = 0;
     At<u64>(self, 0x244) = v0;
     At<u64>(self, 0x24C) = v1;
-    Fn_memset((u8*)self + 0x2A0, 0x0, 0x118);
+    RawMemset((u8*)self + 0x2A0, 0, 0x118);
     self->mUnk360 = (u8*)self + 0x2CC;
     self->mUnk3A8 = (u8*)self + 0x374;
-    self->mUnk398 = 0x0;
-    self->mUnk3A0 = 0x0;
-    self->mUnk3B8 = 0x0;
-    self->mUnk3C0 = 0x0;
-    self->mUnk3C8 = 0x4040000040400000;
+    self->mUnk398 = 0;
+    self->mUnk3A0 = 0;
+    self->mUnk3B8 = 0;
+    self->mUnk3C0 = 0;
+    self->mUnk3C8 = FloatPair(3.0f, 3.0f);
 }

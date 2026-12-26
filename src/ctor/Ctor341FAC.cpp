@@ -1,14 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern u8 G_71013BEA74[] __asm__("g_71013BEA74") __attribute__((aligned(4)));
@@ -16,7 +12,7 @@ extern u8 G_71013CE975[] __asm__("g_71013CE975");
 u64 Fn_710009CC40(void*, u64, void*) __asm__("Fn_710009CC40");
 
 struct Obj341FAC {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u32 mUnk30;  // 0x30
     u8 mPad34[0x4];
     u64 mUnk38;  // 0x38
@@ -30,37 +26,37 @@ Floats3f Fn_7100341FAC(Obj341FAC* self, u64 a1) __asm__("Fn_7100341FAC");
 Floats3f Fn_7100341FAC(Obj341FAC* self, u64 a1) {
     alignas(4) u8 locC[0x34];
     u32 v0 = self->mUnk30;
-    u32 t0 = (u32)(v0 - 0x1u);
+    u32 t0 = v0 - 1;
     f32 m83b, m83c;
     [[gnu::nodebug]] f32 m83;
     u64 m84;
-    if (v0 == 0x1u) {
-        u64 v1 = self->mUnk38;
-        f32 v2 = At<f32>((void*)v1, 0x0);
-        f32 v3 = At<f32>((void*)v1, 0x4);
-        f32 v4 = At<f32>((void*)v1, 0x8);
+    if (v0 == 1) {
+        u8* v1 = (u8*)self->mUnk38;
+        f32 v2 = At<f32>(v1, 0);
+        f32 v3 = At<f32>(v1, 0x4);
+        f32 v4 = At<f32>(v1, 0x8);
         m83 = v2; m83b = v3; m83c = v4;
-        m84 = (u64)(u64)self;
+        m84 = (u64)self;
     } else {
         f32 m64, m64b, m64c;
         u64 m46;
         u64 m65;
         if (v0 == 0) {
-            m46 = (u64)(u64)self;
+            m46 = (u64)self;
             goto tail0;
         }
         {
             f32 m27, m27b, m27c;
             u64 m28;
-            if (v0 == 0x2u) {
-                u64 v5 = self->mUnk38;
-                f32 v6 = At<f32>((void*)v5, 0x0);
-                f32 v7 = At<f32>((void*)v5, 0x4);
-                f32 v8 = At<f32>((void*)v5, 0x8);
-                f32 v9 = At<f32>((void*)v5, 0xC);
+            if (v0 == 2) {
+                u8* v5 = (u8*)self->mUnk38;
+                f32 v6 = At<f32>(v5, 0);
+                f32 v7 = At<f32>(v5, 0x4);
+                f32 v8 = At<f32>(v5, 0x8);
+                f32 v9 = At<f32>(v5, 0xC);
                 f32 t1 = v9 - v6;
-                f32 v10 = At<f32>((void*)v5, 0x10);
-                f32 v11 = At<f32>((void*)v5, 0x14);
+                f32 v10 = At<f32>(v5, 0x10);
+                f32 v11 = At<f32>(v5, 0x14);
                 f32 t2 = v10 - v7;
                 f32 t3 = v11 - v8;
                 f32 t4 = t1 * 0.0f;
@@ -70,19 +66,19 @@ Floats3f Fn_7100341FAC(Obj341FAC* self, u64 a1) {
                 f32 t8 = v7 + t5;
                 f32 t9 = v8 + t6;
                 m27 = t7; m27b = t8; m27c = t9;
-                m28 = (u64)(u64)self;
+                m28 = (u64)self;
             } else {
                 u32 v12 = self->mUnkB0;
                 u32 t10 = (u32)((t0 < (u32)a1) ? t0 : (u32)a1);
-                At<u32>(locC, 0x0) = 0x0;
-                u64 t11 = (u64)((u64)(u64)(u32)t10 * (u64)(u64)(u32)0xAAAAAAABu);
-                u64 t12 = (u64)(t11 >> 33);
-                u32 t13 = (u32)((v12 == 0x3u) ? (u32)t12 : t10);
-                u64 r0 = Fn_710009CC40(self, (u64)t13, (locC + 0x0));
+                At<u32>(locC, 0) = 0;
+                u64 t11 = (u64)(u32)t10 * (u64)(u32)0xAAAAAAABu;
+                u64 t12 = t11 >> 33;
+                u32 t13 = (v12 == 3) ? (u32)t12 : t10;
+                u64 r0 = Fn_710009CC40(self, (u64)t13, locC);
                 u32 v13 = self->mUnkB0;
                 f32 m16, m16b, m16c;
-                if (v13 != 0x3u) {
-                    if (v13 > 0x4u) {
+                if (v13 != 3) {
+                    if (v13 > 4) {
                         m46 = r0;
                         goto tail0;
                     }

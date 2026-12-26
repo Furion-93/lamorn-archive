@@ -1,11 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
+#include "util/RawMemory.h"
 
 struct Obj11D4B94 {
     u64 mUnk00;  // 0x00
@@ -21,13 +16,13 @@ void Fn_71011D4B94(Obj11D4B94* self) __asm__("Fn_71011D4B94");
 
 // 0x71011D4B94
 void Fn_71011D4B94(Obj11D4B94* self) {
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
-    self->mUnk10 = 0x3F8000003F800000;
-    self->mUnk30 = 0x0;
-    At<u64>(self, 0x3C) = 0x0;
-    self->mUnk18 = 0x3F8000003F800000;
-    At<u64>(self, 0x34) = 0x3;
-    self->mUnk20 = 0x0;
-    self->mUnk28 = 0x0;
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
+    self->mUnk10 = FloatPair(1.0f, 1.0f);
+    self->mUnk30 = 0;
+    At<u64>(self, 0x3C) = 0;
+    self->mUnk18 = FloatPair(1.0f, 1.0f);
+    At<u64>(self, 0x34) = 3;
+    self->mUnk20 = 0;
+    self->mUnk28 = 0;
 }

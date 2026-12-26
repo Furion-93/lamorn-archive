@@ -1,19 +1,13 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 // Status M: MP4_EQUIV_STRICT_BYTES=1 equiv --real --no-step-in over tools/synth/Ctor1CBEA0.py REAL-EQUAL,
 // 100 % / 98 %; 20 of 24 mutants differ.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+extern u8 kNoParam[] __asm__("g_71013CE3C0");
 
-extern u8 G_71013CE3C0[] __asm__("g_71013CE3C0");
-
-struct Obj1CBEA0 {
-    u8 mData[1];
-};
+struct Obj1CBEA0;
 
 u32 Get1CBEA0(Obj1CBEA0* self, u8* a1);
 
@@ -28,58 +22,47 @@ u32 Get1CBEA0(Obj1CBEA0* self, u8* a1) {
             u64 t0 = (u64)(v1 + (v2 << 2));  // warm 1
             u64 m0;  // warm 1
             if (v1 == t0) {  // warm 1
-                m0 = (u64)(u64)G_71013CE3C0;
+                m0 = (u64)kNoParam;
             } else {
-                u64 v3 = At<u64>(a1, 0xB0);
-                u64 t1 = (u64)(v1 - v1);
-                u64 t2 = (u64)(v3 + t1);
-                m0 = t2;
+                m0 = At<u64>(a1, 0xB0) + (v1 - v1);
             }
             m9 = m0;  // warm 1
         } else {
-            u64 t3 = (u64)(v2 << 2);
             u64 m3;
             u64 l0 = v1;
-            u64 l1 = t3;
+            u64 l1 = v2 << 2;
             for (;;) {
-                u32 v4 = At<u32>((void*)l0, 0x0);
+                u32 v4 = At<u32>((void*)l0, 0);
                 if (v4 == 0xEFED81F1u) {
                     u64 t4 = (u64)&((f32*)(v1))[v2];
                     if (l0 == t4) {
-                        m3 = (u64)(u64)G_71013CE3C0;
+                        m3 = (u64)kNoParam;
                         break;
                     } else {
-                        u64 v5 = At<u64>(a1, 0xB0);
-                        u64 t5 = (u64)(l0 - v1);
-                        u64 t6 = (u64)(v5 + t5);
-                        m3 = t6;
+                        m3 = At<u64>(a1, 0xB0) + (l0 - v1);
                         break;
                     }
                 } else {
-                    u64 t7 = (u64)(l1 - 0x4ull);
-                    if (l1 != 0x4ull) {
-                        u64 nl0 = (u64)((u64)l0 + 0x4);
-                        u64 nl1 = t7;
-                        l0 = nl0;
-                        l1 = nl1;
-                        continue;
-                    } else {
-                        m3 = (u64)(u64)G_71013CE3C0;
+                    u64 t7 = l1 - 4;
+                    if (l1 == 4) {
+                        m3 = (u64)kNoParam;
                         break;
                     }
+                    l0 = (u64)((u64)l0 + 0x4);
+                    l1 = t7;
                 }
             }
             m9 = m3;
         }
-        u32 v6 = At<u32>((void*)m9, 0x0);
+        u32 v6 = At<u32>((void*)m9, 0);
         u32 m98;
         u64 m95;
         u32 m90;
         u64 m86;
         EntityBase* ent0 = FindTypedEntity((EntityWorld*)self, v6, 0xEFED81F1u);
         if (!ent0) {
-            m90 = 0x0;
-            m86 = (u64)(u64)self;
+            m90 = 0;
+            m86 = (u64)self;
         } else {
             u32 m81;
             u32 m77;
@@ -94,12 +77,12 @@ u32 Get1CBEA0(Obj1CBEA0* self, u8* a1) {
             u32 t12 = (u32)(v14 & 0xF8u);
             u32 m42;
             if (t12 != 0xD8u) {
-                m42 = 0x0;
+                m42 = 0;
             } else {
                 u32 v15 = (u32)At<u8>((void*)v7, 0x38);
                 u32 m34;
                 if (v15 == 0) {
-                    m34 = 0x0;
+                    m34 = 0;
                 } else {
                     u64 v16 = (u64)(s32)At<u32>((void*)v7, 0x40);
                     u32 m26;
@@ -109,7 +92,7 @@ u32 Get1CBEA0(Obj1CBEA0* self, u8* a1) {
                         u32 m19;
                         u64 l2 = v17;
                         for (;;) {
-                            u64 v18 = At<u64>((void*)l2, 0x0);
+                            u64 v18 = At<u64>((void*)l2, 0);
                             u64 v19 = At<u64>((void*)l2, 0x8);
                             u64 v20 = At<u64>((void*)l2, 0x10);
                             u64 t14 = (u64)(v18 + (u64)((s64)v20 >> 1));
@@ -117,9 +100,8 @@ u32 Get1CBEA0(Obj1CBEA0* self, u8* a1) {
                             if ((((u32)v20 >> 0) & 1) == 0) {
                                 m13 = v19;
                             } else {
-                                u64 v21 = At<u64>((void*)t14, 0x0);
-                                u64 t15 = (u64)((u8*)v21) + v19;
-                                u64 v22 = At<u64>((void*)t15, 0x0);
+                                u64 t15 = (u64)((u8*)At<u64>((void*)t14, 0)) + v19;
+                                u64 v22 = At<u64>((void*)t15, 0);
                                 m13 = v22;
                             }
                             u32 r2 = ((u64 (*)(u64))m13)(t14);
@@ -133,13 +115,13 @@ u32 Get1CBEA0(Obj1CBEA0* self, u8* a1) {
                         }
                         m26 = m19;
                     } else {
-                        m26 = 0x1;
+                        m26 = 1;
                     }
                     m34 = m26;
                 }
                 m42 = m34;
             }
-            m54 = 0x1;
+            m54 = 1;
             m50 = m42;
             m63 = m54;
             m59 = m50;
@@ -155,7 +137,6 @@ u32 Get1CBEA0(Obj1CBEA0* self, u8* a1) {
         u32 t16 = (u32)(m98 & (u32)m95);
         return t16;
     } else {
-        return 0x1;
+        return 1;
     }
 }
-

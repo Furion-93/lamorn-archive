@@ -1,12 +1,8 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_memcpy(void*, u64, u64) __asm__("memcpy");
+void RawMemcpy(void*, u64, u64) __asm__("memcpy");
 
 struct ObjF34DB4 {
     u64 mUnk00;  // 0x00
@@ -24,17 +20,17 @@ void InitF34DB4(ObjF34DB4* self, u8* a1, u8* a2, u64 a3, u64 a4, f32 f0, f32 f1,
 
 // 0x7100F34DB4
 void InitF34DB4(ObjF34DB4* self, u8* a1, u8* a2, u64 a3, u64 a4, f32 f0, f32 f1, f32 f2) {
-    u64 v0 = At<u64>(a1, 0x0);
+    u64 v0 = At<u64>(a1, 0);
     u64 v1 = At<u64>(a1, 0x8);
     self->mUnk00 = v0;
     self->mUnk08 = v1;
-    u64 v2 = At<u64>(a2, 0x0);
+    u64 v2 = At<u64>(a2, 0);
     u64 v3 = At<u64>(a2, 0x8);
     self->mUnk20 = a3;
-    asm volatile("" ::: "memory");
+    KEEP_STORE_ORDER();
     self->mUnk10 = v2;
     self->mUnk18 = v3;
-    Fn_memcpy((u8*)self + 0x28, a4, 0x30);
+    RawMemcpy((u8*)self + 0x28, a4, 0x30);
     self->mUnk5C = f1;
     self->mUnk60 = f2;
     self->mUnk58 = f0;

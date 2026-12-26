@@ -39,6 +39,7 @@ void Fn_7100A56FB0(ObjA56FB0* self, u64 a1, u32 a2) {
         u64 t2 = (u64)(((u32)a2 == 0x1u) ? (u64)(u64)G_7101A33E38 : (u64)(u64)G_7101A33E3C);
         Fn_OwnerA570BC_Apply(self, a1, t1);
         self->mUnk618 = (u32)a2;
+        asm volatile("" ::: "memory");
         u32 v2 = At<u32>((void*)t2, 0x0);
         Fn_CEntityComponent_SendState(self, (u64)v2, a1);
         u64 v3 = At<u64>(G_71013CB294, 0);

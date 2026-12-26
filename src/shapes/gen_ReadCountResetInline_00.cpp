@@ -10,14 +10,17 @@ ResetVec* T_MoveAssign_7100692368(ResetVec*, ResetVec*) __asm__("Fn_7100692368")
 ResetVec* T_MoveAssign_710069C774(ResetVec*, ResetVec*) __asm__("Fn_710069C774");
 ResetVec* T_MoveAssign_71006CC64C(ResetVec*, ResetVec*) __asm__("Fn_71006CC64C");
 ResetVec* T_MoveAssign_71006E22C4(ResetVec*, ResetVec*) __asm__("Fn_71006E22C4");
+ResetVec* T_MoveAssign_71006E4870(ResetVec*, ResetVec*) __asm__("Fn_71006E4870");
 ResetVec* T_MoveAssign_71006F0290(ResetVec*, ResetVec*) __asm__("Fn_71006F0290");
 ResetVec* T_MoveAssign_71006FD5D4(ResetVec*, ResetVec*) __asm__("Fn_71006FD5D4");
 ResetVec* T_MoveAssign_7100718434(ResetVec*, ResetVec*) __asm__("Fn_7100718434");
 ResetVec* T_MoveAssign_7100728920(ResetVec*, ResetVec*) __asm__("Fn_7100728920");
 ResetVec* T_MoveAssign_71007879CC(ResetVec*, ResetVec*) __asm__("Fn_71007879CC");
 ResetVec* T_MoveAssign_71007A0334(ResetVec*, ResetVec*) __asm__("Fn_71007A0334");
+ResetVec* T_MoveAssign_71007AD900(ResetVec*, ResetVec*) __asm__("Fn_71007AD900");
 ResetVec* T_MoveAssign_71007DE1C4(ResetVec*, ResetVec*) __asm__("Fn_71007DE1C4");
 ResetVec* T_MoveAssign_71007DE69C(ResetVec*, ResetVec*) __asm__("Fn_71007DE69C");
+ResetVec* T_MoveAssign_71007EAB38(ResetVec*, ResetVec*) __asm__("Fn_71007EAB38");
 ResetVec* T_MoveAssign_71007F5078(ResetVec*, ResetVec*) __asm__("Fn_71007F5078");
 ResetVec* T_MoveAssign_71007F69F8(ResetVec*, ResetVec*) __asm__("Fn_71007F69F8");
 ResetVec* T_MoveAssign_7100822D00(ResetVec*, ResetVec*) __asm__("Fn_7100822D00");
@@ -29,6 +32,7 @@ ResetVec* T_MoveAssign_710088755C(ResetVec*, ResetVec*) __asm__("Fn_710088755C")
 ResetVec* T_MoveAssign_71008C21AC(ResetVec*, ResetVec*) __asm__("Fn_71008C21AC");
 ResetVec* T_MoveAssign_71008D2420(ResetVec*, ResetVec*) __asm__("Fn_71008D2420");
 ResetVec* T_MoveAssign_71008DC644(ResetVec*, ResetVec*) __asm__("Fn_71008DC644");
+ResetVec* T_MoveAssign_71008EEA18(ResetVec*, ResetVec*) __asm__("Fn_71008EEA18");
 ResetVec* T_MoveAssign_71008EEF70(ResetVec*, ResetVec*) __asm__("Fn_71008EEF70");
 ResetVec* T_MoveAssign_71008FB894(ResetVec*, ResetVec*) __asm__("Fn_71008FB894");
 ResetVec* T_MoveAssign_71008FF8D0(ResetVec*, ResetVec*) __asm__("Fn_71008FF8D0");
@@ -45,27 +49,39 @@ ResetVec* T_MoveAssign_710098ED80(ResetVec*, ResetVec*) __asm__("Fn_710098ED80")
 ResetVec* T_MoveAssign_710098F3CC(ResetVec*, ResetVec*) __asm__("Fn_710098F3CC");
 ResetVec* T_MoveAssign_7100994C58(ResetVec*, ResetVec*) __asm__("Fn_7100994C58");
 ResetVec* T_MoveAssign_71009ADD14(ResetVec*, ResetVec*) __asm__("Fn_71009ADD14");
+ResetVec* T_MoveAssign_71009B26C0(ResetVec*, ResetVec*) __asm__("Fn_71009B26C0");
+ResetVec* T_MoveAssign_71009B7BB8(ResetVec*, ResetVec*) __asm__("Fn_71009B7BB8");
 ResetVec* T_MoveAssign_71009BCC2C(ResetVec*, ResetVec*) __asm__("Fn_71009BCC2C");
 ResetVec* T_MoveAssign_71009C2D90(ResetVec*, ResetVec*) __asm__("Fn_71009C2D90");
 ResetVec* T_MoveAssign_71009C9B08(ResetVec*, ResetVec*) __asm__("Fn_71009C9B08");
+ResetVec* T_MoveAssign_71009D2778(ResetVec*, ResetVec*) __asm__("Fn_71009D2778");
 ResetVec* T_MoveAssign_71009D407C(ResetVec*, ResetVec*) __asm__("Fn_71009D407C");
 ResetVec* T_MoveAssign_71009E5FA8(ResetVec*, ResetVec*) __asm__("Fn_71009E5FA8");
 ResetVec* T_MoveAssign_71009E6AEC(ResetVec*, ResetVec*) __asm__("Fn_71009E6AEC");
+ResetVec* T_MoveAssign_71009E74E0(ResetVec*, ResetVec*) __asm__("Fn_71009E74E0");
+ResetVec* T_MoveAssign_71009EDFBC(ResetVec*, ResetVec*) __asm__("Fn_71009EDFBC");
 ResetVec* T_MoveAssign_71009EFAF8(ResetVec*, ResetVec*) __asm__("Fn_71009EFAF8");
+ResetVec* T_MoveAssign_71009F5B20(ResetVec*, ResetVec*) __asm__("Fn_71009F5B20");
 ResetVec* T_MoveAssign_71009F5EEC(ResetVec*, ResetVec*) __asm__("Fn_71009F5EEC");
 ResetVec* T_MoveAssign_71009FCBEC(ResetVec*, ResetVec*) __asm__("Fn_71009FCBEC");
 ResetVec* T_MoveAssign_71009FD36C(ResetVec*, ResetVec*) __asm__("Fn_71009FD36C");
+ResetVec* T_MoveAssign_7100A01E50(ResetVec*, ResetVec*) __asm__("Fn_7100A01E50");
 ResetVec* T_MoveAssign_7100A02484(ResetVec*, ResetVec*) __asm__("Fn_7100A02484");
 ResetVec* T_MoveAssign_7100A02C7C(ResetVec*, ResetVec*) __asm__("Fn_7100A02C7C");
 ResetVec* T_MoveAssign_7100A06E40(ResetVec*, ResetVec*) __asm__("Fn_7100A06E40");
 ResetVec* T_MoveAssign_7100A078F8(ResetVec*, ResetVec*) __asm__("Fn_7100A078F8");
 ResetVec* T_MoveAssign_7100A098D8(ResetVec*, ResetVec*) __asm__("Fn_7100A098D8");
+ResetVec* T_MoveAssign_7100A15E60(ResetVec*, ResetVec*) __asm__("Fn_7100A15E60");
+ResetVec* T_MoveAssign_7100A19CD0(ResetVec*, ResetVec*) __asm__("Fn_7100A19CD0");
+ResetVec* T_MoveAssign_7100A1BB28(ResetVec*, ResetVec*) __asm__("Fn_7100A1BB28");
 ResetVec* T_MoveAssign_7100A43418(ResetVec*, ResetVec*) __asm__("Fn_7100A43418");
 ResetVec* T_MoveAssign_7100A5DE50(ResetVec*, ResetVec*) __asm__("Fn_7100A5DE50");
 ResetVec* T_MoveAssign_7100A725A0(ResetVec*, ResetVec*) __asm__("Fn_7100A725A0");
 ResetVec* T_MoveAssign_7100A79F0C(ResetVec*, ResetVec*) __asm__("Fn_7100A79F0C");
 ResetVec* T_MoveAssign_7100A7A9D0(ResetVec*, ResetVec*) __asm__("Fn_7100A7A9D0");
+ResetVec* T_MoveAssign_7100A80C90(ResetVec*, ResetVec*) __asm__("Fn_7100A80C90");
 ResetVec* T_MoveAssign_7100A8EB80(ResetVec*, ResetVec*) __asm__("Fn_7100A8EB80");
+ResetVec* T_MoveAssign_7100A8FA14(ResetVec*, ResetVec*) __asm__("Fn_7100A8FA14");
 ResetVec* T_MoveAssign_7100A95960(ResetVec*, ResetVec*) __asm__("Fn_7100A95960");
 ResetVec* T_MoveAssign_7100AB7854(ResetVec*, ResetVec*) __asm__("Fn_7100AB7854");
 ResetVec* T_MoveAssign_7100ABD9EC(ResetVec*, ResetVec*) __asm__("Fn_7100ABD9EC");
@@ -77,6 +93,7 @@ ResetVec* T_MoveAssign_7100AEAD98(ResetVec*, ResetVec*) __asm__("Fn_7100AEAD98")
 ResetVec* T_MoveAssign_7100AECA98(ResetVec*, ResetVec*) __asm__("Fn_7100AECA98");
 ResetVec* T_MoveAssign_7100AF47B4(ResetVec*, ResetVec*) __asm__("Fn_7100AF47B4");
 ResetVec* T_MoveAssign_7100AF858C(ResetVec*, ResetVec*) __asm__("Fn_7100AF858C");
+ResetVec* T_MoveAssign_7100AF9B84(ResetVec*, ResetVec*) __asm__("Fn_7100AF9B84");
 ResetVec* T_MoveAssign_7100AFD88C(ResetVec*, ResetVec*) __asm__("Fn_7100AFD88C");
 ResetVec* T_MoveAssign_7100B00B6C(ResetVec*, ResetVec*) __asm__("Fn_7100B00B6C");
 ResetVec* T_MoveAssign_7100B02070(ResetVec*, ResetVec*) __asm__("Fn_7100B02070");
@@ -96,8 +113,10 @@ ResetVec* T_MoveAssign_7100FF8F28(ResetVec*, ResetVec*) __asm__("Fn_7100FF8F28")
 ResetVec* T_MoveAssign_710101935C(ResetVec*, ResetVec*) __asm__("Fn_710101935C");
 ResetVec* T_MoveAssign_71011D730C(ResetVec*, ResetVec*) __asm__("Fn_71011D730C");
 ResetVec* T_MoveAssign_7101237D2C(ResetVec*, ResetVec*) __asm__("Fn_7101237D2C");
+ResetVec* T_MoveAssign_710123FC7C(ResetVec*, ResetVec*) __asm__("Fn_710123FC7C");
 void T_Dtor_71003C5528(ResetVec*) __asm__("Fn_71003C5528");
 void T_Dtor_710056EC00(ResetVec*) __asm__("Fn_710056EC00");
+void T_Dtor_71005C6450(ResetVec*) __asm__("Fn_71005C6450");
 void T_Dtor_71005E0800(ResetVec*) __asm__("Fn_71005E0800");
 void T_Dtor_71005E57D8(ResetVec*) __asm__("Fn_71005E57D8");
 void T_Dtor_71006370F0(ResetVec*) __asm__("Fn_71006370F0");
@@ -106,6 +125,7 @@ void T_Dtor_71006922F0(ResetVec*) __asm__("Fn_71006922F0");
 void T_Dtor_710069C6FC(ResetVec*) __asm__("Fn_710069C6FC");
 void T_Dtor_71006CC5AC(ResetVec*) __asm__("Fn_71006CC5AC");
 void T_Dtor_71006E20EC(ResetVec*) __asm__("Fn_71006E20EC");
+void T_Dtor_71006E47D0(ResetVec*) __asm__("Fn_71006E47D0");
 void T_Dtor_71006F01A0(ResetVec*) __asm__("Fn_71006F01A0");
 void T_Dtor_71006FD530(ResetVec*) __asm__("Fn_71006FD530");
 void T_Dtor_710071825C(ResetVec*) __asm__("Fn_710071825C");
@@ -115,6 +135,7 @@ void T_Dtor_710078792C(ResetVec*) __asm__("Fn_710078792C");
 void T_Dtor_710079FFFC(ResetVec*) __asm__("Fn_710079FFFC");
 void T_Dtor_71007DDFEC(ResetVec*) __asm__("Fn_71007DDFEC");
 void T_Dtor_71007DE620(ResetVec*) __asm__("Fn_71007DE620");
+void T_Dtor_71007EAAC0(ResetVec*) __asm__("Fn_71007EAAC0");
 void T_Dtor_71007F4FD0(ResetVec*) __asm__("Fn_71007F4FD0");
 void T_Dtor_71007F6980(ResetVec*) __asm__("Fn_71007F6980");
 void T_Dtor_7100822C8C(ResetVec*) __asm__("Fn_7100822C8C");
@@ -126,11 +147,14 @@ void T_Dtor_7100883190(ResetVec*) __asm__("Fn_7100883190");
 void T_Dtor_71008843F0(ResetVec*) __asm__("Fn_71008843F0");
 void T_Dtor_71008874E0(ResetVec*) __asm__("Fn_71008874E0");
 void T_Dtor_71008C2130(ResetVec*) __asm__("Fn_71008C2130");
+void T_Dtor_71008C73D0(ResetVec*) __asm__("Fn_71008C73D0");
 void T_Dtor_71008D23A0(ResetVec*) __asm__("Fn_71008D23A0");
 void T_Dtor_71008DBF9C(ResetVec*) __asm__("Fn_71008DBF9C");
+void T_Dtor_71008EE9A0(ResetVec*) __asm__("Fn_71008EE9A0");
 void T_Dtor_71008EEED0(ResetVec*) __asm__("Fn_71008EEED0");
 void T_Dtor_71008FB810(ResetVec*) __asm__("Fn_71008FB810");
 void T_Dtor_71008FF830(ResetVec*) __asm__("Fn_71008FF830");
+void T_Dtor_71009017B0(ResetVec*) __asm__("Fn_71009017B0");
 void T_Dtor_710091F830(ResetVec*) __asm__("Fn_710091F830");
 void T_Dtor_7100939210(ResetVec*) __asm__("Fn_7100939210");
 void T_Dtor_7100939A3C(ResetVec*) __asm__("Fn_7100939A3C");
@@ -149,25 +173,35 @@ void T_Dtor_7100994BE0(ResetVec*) __asm__("Fn_7100994BE0");
 void T_Dtor_7100998BD0(ResetVec*) __asm__("Fn_7100998BD0");
 void T_Dtor_7100998C4C(ResetVec*) __asm__("Fn_7100998C4C");
 void T_Dtor_71009ADC70(ResetVec*) __asm__("Fn_71009ADC70");
+void T_Dtor_71009B25C0(ResetVec*) __asm__("Fn_71009B25C0");
+void T_Dtor_71009B7B40(ResetVec*) __asm__("Fn_71009B7B40");
 void T_Dtor_71009BCBB0(ResetVec*) __asm__("Fn_71009BCBB0");
 void T_Dtor_71009C2CF0(ResetVec*) __asm__("Fn_71009C2CF0");
 void T_Dtor_71009C992C(ResetVec*) __asm__("Fn_71009C992C");
+void T_Dtor_71009D26A0(ResetVec*) __asm__("Fn_71009D26A0");
 void T_Dtor_71009D4000(ResetVec*) __asm__("Fn_71009D4000");
 void T_Dtor_71009E5F30(ResetVec*) __asm__("Fn_71009E5F30");
 void T_Dtor_71009E6A70(ResetVec*) __asm__("Fn_71009E6A70");
+void T_Dtor_71009E7460(ResetVec*) __asm__("Fn_71009E7460");
+void T_Dtor_71009EDF40(ResetVec*) __asm__("Fn_71009EDF40");
 void T_Dtor_71009EF91C(ResetVec*) __asm__("Fn_71009EF91C");
 void T_Dtor_71009F3314(ResetVec*) __asm__("Fn_71009F3314");
+void T_Dtor_71009F5A40(ResetVec*) __asm__("Fn_71009F5A40");
 void T_Dtor_71009F5E70(ResetVec*) __asm__("Fn_71009F5E70");
 void T_Dtor_71009FCB70(ResetVec*) __asm__("Fn_71009FCB70");
 void T_Dtor_71009FD2F0(ResetVec*) __asm__("Fn_71009FD2F0");
+void T_Dtor_7100A01DB0(ResetVec*) __asm__("Fn_7100A01DB0");
 void T_Dtor_7100A022BC(ResetVec*) __asm__("Fn_7100A022BC");
 void T_Dtor_7100A02C00(ResetVec*) __asm__("Fn_7100A02C00");
 void T_Dtor_7100A06DA0(ResetVec*) __asm__("Fn_7100A06DA0");
 void T_Dtor_7100A076A0(ResetVec*) __asm__("Fn_7100A076A0");
 void T_Dtor_7100A09860(ResetVec*) __asm__("Fn_7100A09860");
+void T_Dtor_7100A15DB0(ResetVec*) __asm__("Fn_7100A15DB0");
 void T_Dtor_7100A18A2C(ResetVec*) __asm__("Fn_7100A18A2C");
+void T_Dtor_7100A1BA80(ResetVec*) __asm__("Fn_7100A1BA80");
 void T_Dtor_7100A433A0(ResetVec*) __asm__("Fn_7100A433A0");
 void T_Dtor_7100A5DDD0(ResetVec*) __asm__("Fn_7100A5DDD0");
+void T_Dtor_7100A8F700(ResetVec*) __asm__("Fn_7100A8F700");
 void T_Dtor_7100A8F810(ResetVec*) __asm__("Fn_7100A8F810");
 void T_Dtor_7100A9E47C(ResetVec*) __asm__("Fn_7100A9E47C");
 void T_Dtor_7100AAC87C(ResetVec*) __asm__("Fn_7100AAC87C");
@@ -180,6 +214,7 @@ void T_Dtor_7100ABBB1C(ResetVec*) __asm__("Fn_7100ABBB1C");
 void T_Dtor_7100ABD7F0(ResetVec*) __asm__("Fn_7100ABD7F0");
 void T_Dtor_7100AC7C70(ResetVec*) __asm__("Fn_7100AC7C70");
 void T_Dtor_7100AD66F0(ResetVec*) __asm__("Fn_7100AD66F0");
+void T_Dtor_7100ADA7FC(ResetVec*) __asm__("Fn_7100ADA7FC");
 void T_Dtor_7100ADF57C(ResetVec*) __asm__("Fn_7100ADF57C");
 void T_Dtor_7100AE4220(ResetVec*) __asm__("Fn_7100AE4220");
 void T_Dtor_7100AEABCC(ResetVec*) __asm__("Fn_7100AEABCC");
@@ -187,13 +222,17 @@ void T_Dtor_7100AEC8BC(ResetVec*) __asm__("Fn_7100AEC8BC");
 void T_Dtor_7100AF4550(ResetVec*) __asm__("Fn_7100AF4550");
 void T_Dtor_7100AF8330(ResetVec*) __asm__("Fn_7100AF8330");
 void T_Dtor_7100AF9358(ResetVec*) __asm__("Fn_7100AF9358");
+void T_Dtor_7100AF9990(ResetVec*) __asm__("Fn_7100AF9990");
 void T_Dtor_7100AFD690(ResetVec*) __asm__("Fn_7100AFD690");
 void T_Dtor_7100B13920(ResetVec*) __asm__("Fn_7100B13920");
 void T_Dtor_71011D7184(ResetVec*) __asm__("Fn_71011D7184");
 void T_ElemDtor_710029F348(void*) __asm__("Fn_710029F348");
+void T_ElemDtor_7100323B10(void*) __asm__("_ZN2b512Object323B10D1Ev");
 void T_ElemDtor_7100405C3C(void*) __asm__("Fn_7100405C3C");
 void T_ElemDtor_710056EC74(void*) __asm__("Fn_710056EC74");
+void T_ElemDtor_710059B070(void*) __asm__("_ZN13BufPair59B070D2Ev");
 void T_ElemDtor_71005B5E00(void*) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");
+void T_ElemDtor_71005C64C8(void*) __asm__("_ZN2b510Dtor5C64C8D2Ev");
 void T_ElemDtor_71005E0874(void*) __asm__("Fn_71005E0874");
 void T_ElemDtor_71005E3790(void*) __asm__("_Z19ClearSmallRefVectorP14SmallRefVector");
 void T_ElemDtor_71005E5850(void*) __asm__("Fn_71005E5850");
@@ -203,6 +242,7 @@ void T_ElemDtor_710064E028(void*) __asm__("Fn_710064E028");
 void T_ElemDtor_710069C770(void*) __asm__("Fn_710069C770");
 void T_ElemDtor_71006CC620(void*) __asm__("Fn_71006CC620");
 void T_ElemDtor_71006E2160(void*) __asm__("Fn_71006E2160");
+void T_ElemDtor_71006E4848(void*) __asm__("Fn_71006E4848");
 void T_ElemDtor_71006F0218(void*) __asm__("Fn_71006F0218");
 void T_ElemDtor_71006FD5A8(void*) __asm__("Fn_71006FD5A8");
 void T_ElemDtor_7100713AFC(void*) __asm__("Fn_7100713AFC");
@@ -212,6 +252,7 @@ void T_ElemDtor_71007748B4(void*) __asm__("Fn_71007748B4");
 void T_ElemDtor_71007879A0(void*) __asm__("Fn_71007879A0");
 void T_ElemDtor_71007A006C(void*) __asm__("Fn_71007A006C");
 void T_ElemDtor_71007B11A0(void*) __asm__("Fn_71007B11A0");
+void T_ElemDtor_71007B8448(void*) __asm__("_Z18DestroyOwner7B8448P11Owner7B8448");
 void T_ElemDtor_71007DE060(void*) __asm__("Fn_71007DE060");
 void T_ElemDtor_71007DE698(void*) __asm__("Fn_71007DE698");
 void T_ElemDtor_71007F5048(void*) __asm__("Fn_71007F5048");
@@ -223,11 +264,13 @@ void T_ElemDtor_7100884468(void*) __asm__("Fn_7100884468");
 void T_ElemDtor_7100887558(void*) __asm__("Fn_7100887558");
 void T_ElemDtor_71008A2F58(void*) __asm__("Fn_71008A2F58");
 void T_ElemDtor_71008C21A8(void*) __asm__("Fn_71008C21A8");
+void T_ElemDtor_71008C7448(void*) __asm__("Fn_71008C7448");
 void T_ElemDtor_71008D2418(void*) __asm__("Fn_71008D2418");
 void T_ElemDtor_71008DC3B0(void*) __asm__("Fn_71008DC3B0");
 void T_ElemDtor_71008EEF48(void*) __asm__("Fn_71008EEF48");
 void T_ElemDtor_71008FB888(void*) __asm__("Fn_71008FB888");
 void T_ElemDtor_71008FF8A8(void*) __asm__("Fn_71008FF8A8");
+void T_ElemDtor_7100901828(void*) __asm__("Fn_7100901828");
 void T_ElemDtor_710091F8A4(void*) __asm__("Fn_710091F8A4");
 void T_ElemDtor_710093A2B0(void*) __asm__("Fn_710093A2B0");
 void T_ElemDtor_710093B624(void*) __asm__("_ZN13Members93B624D1Ev");
@@ -244,26 +287,35 @@ void T_ElemDtor_7100998C48(void*) __asm__("Fn_7100998C48");
 void T_ElemDtor_7100998CC0(void*) __asm__("Fn_7100998CC0");
 void T_ElemDtor_71009ADCE8(void*) __asm__("Fn_71009ADCE8");
 void T_ElemDtor_71009ADD10(void*) __asm__("Fn_71009ADD10");
+void T_ElemDtor_71009B2638(void*) __asm__("_ZN2b510Dtor9B2638D2Ev");
 void T_ElemDtor_71009BCC24(void*) __asm__("Fn_71009BCC24");
 void T_ElemDtor_71009C2D64(void*) __asm__("Fn_71009C2D64");
 void T_ElemDtor_71009C6218(void*) __asm__("Fn_71009C6218");
 void T_ElemDtor_71009C99A0(void*) __asm__("Fn_71009C99A0");
+void T_ElemDtor_71009D2718(void*) __asm__("Fn_71009D2718");
 void T_ElemDtor_71009D4078(void*) __asm__("Fn_71009D4078");
 void T_ElemDtor_71009E2148(void*) __asm__("Fn_71009E2148");
 void T_ElemDtor_71009E6AE8(void*) __asm__("Fn_71009E6AE8");
+void T_ElemDtor_71009E74D8(void*) __asm__("Fn_71009E74D8");
+void T_ElemDtor_71009EDFB8(void*) __asm__("Fn_71009EDFB8");
 void T_ElemDtor_71009EF990(void*) __asm__("Fn_71009EF990");
 void T_ElemDtor_71009F338C(void*) __asm__("Fn_71009F338C");
+void T_ElemDtor_71009F5AB8(void*) __asm__("Fn_71009F5AB8");
 void T_ElemDtor_71009F5EE8(void*) __asm__("Fn_71009F5EE8");
 void T_ElemDtor_71009FC994(void*) __asm__("Fn_71009FC994");
 void T_ElemDtor_71009FCBE8(void*) __asm__("Fn_71009FCBE8");
 void T_ElemDtor_71009FD368(void*) __asm__("Fn_71009FD368");
+void T_ElemDtor_7100A01E28(void*) __asm__("Fn_7100A01E28");
 void T_ElemDtor_7100A02C78(void*) __asm__("Fn_7100A02C78");
 void T_ElemDtor_7100A06E18(void*) __asm__("Fn_7100A06E18");
 void T_ElemDtor_7100A079C8(void*) __asm__("Fn_7100A079C8");
 void T_ElemDtor_7100A099A8(void*) __asm__("Fn_7100A099A8");
+void T_ElemDtor_7100A15E28(void*) __asm__("_ZN18SoundBuffersA15E287DestroyEv");
 void T_ElemDtor_7100A18AA0(void*) __asm__("Fn_7100A18AA0");
+void T_ElemDtor_7100A1BAF8(void*) __asm__("Fn_7100A1BAF8");
 void T_ElemDtor_7100A43654(void*) __asm__("Fn_7100A43654");
 void T_ElemDtor_7100A5DE48(void*) __asm__("Fn_7100A5DE48");
+void T_ElemDtor_7100A8F778(void*) __asm__("Fn_7100A8F778");
 void T_ElemDtor_7100A8F884(void*) __asm__("Fn_7100A8F884");
 void T_ElemDtor_7100A9E4F4(void*) __asm__("Fn_7100A9E4F4");
 void T_ElemDtor_7100AAC8EC(void*) __asm__("Fn_7100AAC8EC");
@@ -275,6 +327,7 @@ void T_ElemDtor_7100ABBB94(void*) __asm__("Fn_7100ABBB94");
 void T_ElemDtor_7100ABD868(void*) __asm__("Fn_7100ABD868");
 void T_ElemDtor_7100AC7CE8(void*) __asm__("Fn_7100AC7CE8");
 void T_ElemDtor_7100AD6768(void*) __asm__("Fn_7100AD6768");
+void T_ElemDtor_7100ADA874(void*) __asm__("Fn_7100ADA874");
 void T_ElemDtor_7100ADF5F0(void*) __asm__("Fn_7100ADF5F0");
 void T_ElemDtor_7100AE4294(void*) __asm__("Fn_7100AE4294");
 void T_ElemDtor_7100AEAC40(void*) __asm__("Fn_7100AEAC40");
@@ -282,6 +335,7 @@ void T_ElemDtor_7100AEC930(void*) __asm__("Fn_7100AEC930");
 void T_ElemDtor_7100AF45C8(void*) __asm__("_ZN19InlineVecPairAF45C87DestroyEv");
 void T_ElemDtor_7100AF83A8(void*) __asm__("Fn_7100AF83A8");
 void T_ElemDtor_7100AF93D0(void*) __asm__("Fn_7100AF93D0");
+void T_ElemDtor_7100AF9A08(void*) __asm__("Fn_7100AF9A08");
 void T_ElemDtor_7100AFD708(void*) __asm__("Fn_7100AFD708");
 void T_ElemDtor_7100B13A80(void*) __asm__("Fn_7100B13A80");
 void T_Reserve_71003C5668(ResetVec*, u64) __asm__("Fn_71003C5668");
@@ -292,14 +346,17 @@ void T_Reserve_7100692438(ResetVec*, u64) __asm__("Fn_7100692438");
 void T_Reserve_710069C840(ResetVec*, u64) __asm__("Fn_710069C840");
 void T_Reserve_71006CC718(ResetVec*, u64) __asm__("Fn_71006CC718");
 void T_Reserve_71006E2164(ResetVec*, u64) __asm__("Fn_71006E2164");
+void T_Reserve_71006E4940(ResetVec*, u64) __asm__("Fn_71006E4940");
 void T_Reserve_71006F0360(ResetVec*, u64) __asm__("Fn_71006F0360");
 void T_Reserve_71006FD6A4(ResetVec*, u64) __asm__("Fn_71006FD6A4");
 void T_Reserve_71007182D4(ResetVec*, u64) __asm__("Fn_71007182D4");
 void T_Reserve_71007289F0(ResetVec*, u64) __asm__("Fn_71007289F0");
 void T_Reserve_7100787A98(ResetVec*, u64) __asm__("Fn_7100787A98");
 void T_Reserve_71007A0184(ResetVec*, u64) __asm__("Fn_71007A0184");
+void T_Reserve_71007AD9D0(ResetVec*, u64) __asm__("Fn_71007AD9D0");
 void T_Reserve_71007DE064(ResetVec*, u64) __asm__("Fn_71007DE064");
 void T_Reserve_71007DE76C(ResetVec*, u64) __asm__("Fn_71007DE76C");
+void T_Reserve_71007EAC08(ResetVec*, u64) __asm__("Fn_71007EAC08");
 void T_Reserve_71007F5148(ResetVec*, u64) __asm__("Fn_71007F5148");
 void T_Reserve_71007F6AC8(ResetVec*, u64) __asm__("Fn_71007F6AC8");
 void T_Reserve_7100822DCC(ResetVec*, u64) __asm__("Fn_7100822DCC");
@@ -310,6 +367,7 @@ void T_Reserve_7100884540(ResetVec*, u64) __asm__("Fn_7100884540");
 void T_Reserve_710088762C(ResetVec*, u64) __asm__("Fn_710088762C");
 void T_Reserve_71008C227C(ResetVec*, u64) __asm__("Fn_71008C227C");
 void T_Reserve_71008D24F0(ResetVec*, u64) __asm__("Fn_71008D24F0");
+void T_Reserve_71008EEAE8(ResetVec*, u64) __asm__("Fn_71008EEAE8");
 void T_Reserve_71008EF040(ResetVec*, u64) __asm__("Fn_71008EF040");
 void T_Reserve_71008FB964(ResetVec*, u64) __asm__("Fn_71008FB964");
 void T_Reserve_71008FF9A0(ResetVec*, u64) __asm__("Fn_71008FF9A0");
@@ -326,27 +384,39 @@ void T_Reserve_710098EE50(ResetVec*, u64) __asm__("Fn_710098EE50");
 void T_Reserve_710098F49C(ResetVec*, u64) __asm__("Fn_710098F49C");
 void T_Reserve_7100994D28(ResetVec*, u64) __asm__("Fn_7100994D28");
 void T_Reserve_71009ADDE4(ResetVec*, u64) __asm__("Fn_71009ADDE4");
+void T_Reserve_71009B2790(ResetVec*, u64) __asm__("Fn_71009B2790");
+void T_Reserve_71009B7C88(ResetVec*, u64) __asm__("Fn_71009B7C88");
 void T_Reserve_71009BCCFC(ResetVec*, u64) __asm__("Fn_71009BCCFC");
 void T_Reserve_71009C2E60(ResetVec*, u64) __asm__("Fn_71009C2E60");
 void T_Reserve_71009C99A4(ResetVec*, u64) __asm__("Fn_71009C99A4");
+void T_Reserve_71009D2848(ResetVec*, u64) __asm__("Fn_71009D2848");
 void T_Reserve_71009D414C(ResetVec*, u64) __asm__("Fn_71009D414C");
 void T_Reserve_71009E6078(ResetVec*, u64) __asm__("Fn_71009E6078");
 void T_Reserve_71009E6BBC(ResetVec*, u64) __asm__("Fn_71009E6BBC");
+void T_Reserve_71009E75B0(ResetVec*, u64) __asm__("Fn_71009E75B0");
+void T_Reserve_71009EE08C(ResetVec*, u64) __asm__("Fn_71009EE08C");
 void T_Reserve_71009EF994(ResetVec*, u64) __asm__("Fn_71009EF994");
+void T_Reserve_71009F5BF0(ResetVec*, u64) __asm__("Fn_71009F5BF0");
 void T_Reserve_71009F5FBC(ResetVec*, u64) __asm__("Fn_71009F5FBC");
 void T_Reserve_71009FCCBC(ResetVec*, u64) __asm__("Fn_71009FCCBC");
 void T_Reserve_71009FD43C(ResetVec*, u64) __asm__("Fn_71009FD43C");
+void T_Reserve_7100A01F20(ResetVec*, u64) __asm__("Fn_7100A01F20");
 void T_Reserve_7100A02330(ResetVec*, u64) __asm__("Fn_7100A02330");
 void T_Reserve_7100A02D4C(ResetVec*, u64) __asm__("Fn_7100A02D4C");
 void T_Reserve_7100A06F10(ResetVec*, u64) __asm__("Fn_7100A06F10");
 void T_Reserve_7100A07718(ResetVec*, u64) __asm__("Fn_7100A07718");
 void T_Reserve_7100A099D0(ResetVec*, u64) __asm__("Fn_7100A099D0");
+void T_Reserve_7100A15F30(ResetVec*, u64) __asm__("Fn_7100A15F30");
+void T_Reserve_7100A19DA0(ResetVec*, u64) __asm__("Fn_7100A19DA0");
+void T_Reserve_7100A1BBF8(ResetVec*, u64) __asm__("Fn_7100A1BBF8");
 void T_Reserve_7100A434E8(ResetVec*, u64) __asm__("Fn_7100A434E8");
 void T_Reserve_7100A5DF20(ResetVec*, u64) __asm__("Fn_7100A5DF20");
 void T_Reserve_7100A72670(ResetVec*, u64) __asm__("Fn_7100A72670");
 void T_Reserve_7100A79DAC(ResetVec*, u64) __asm__("Fn_7100A79DAC");
 void T_Reserve_7100A7A86C(ResetVec*, u64) __asm__("Fn_7100A7A86C");
+void T_Reserve_7100A80D60(ResetVec*, u64) __asm__("Fn_7100A80D60");
 void T_Reserve_7100A8EC50(ResetVec*, u64) __asm__("Fn_7100A8EC50");
+void T_Reserve_7100A8F8A8(ResetVec*, u64) __asm__("Fn_7100A8F8A8");
 void T_Reserve_7100A95A30(ResetVec*, u64) __asm__("Fn_7100A95A30");
 void T_Reserve_7100AB76E8(ResetVec*, u64) __asm__("Fn_7100AB76E8");
 void T_Reserve_7100ABD870(ResetVec*, u64) __asm__("Fn_7100ABD870");
@@ -358,6 +428,7 @@ void T_Reserve_7100AEAC44(ResetVec*, u64) __asm__("Fn_7100AEAC44");
 void T_Reserve_7100AEC938(ResetVec*, u64) __asm__("Fn_7100AEC938");
 void T_Reserve_7100AF4608(ResetVec*, u64) __asm__("Fn_7100AF4608");
 void T_Reserve_7100AF8420(ResetVec*, u64) __asm__("Fn_7100AF8420");
+void T_Reserve_7100AF9A0C(ResetVec*, u64) __asm__("Fn_7100AF9A0C");
 void T_Reserve_7100AFD710(ResetVec*, u64) __asm__("Fn_7100AFD710");
 void T_Reserve_7100B00A00(ResetVec*, u64) __asm__("Fn_7100B00A00");
 void T_Reserve_7100B02140(ResetVec*, u64) __asm__("Fn_7100B02140");
@@ -378,6 +449,7 @@ void T_Reserve_710101942C(ResetVec*, u64) __asm__("Fn_710101942C");
 void T_Reserve_71011D47C8(ResetVec*, u64) __asm__("Fn_71011D47C8");
 void T_Reserve_71011D73DC(ResetVec*, u64) __asm__("Fn_71011D73DC");
 void T_Reserve_7101237DFC(ResetVec*, u64) __asm__("Fn_7101237DFC");
+void T_Reserve_710123FD4C(ResetVec*, u64) __asm__("Fn_710123FD4C");
 
 u32 F_71003C4A80(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71003C4A80");
 // 0x71003C4A80
@@ -411,6 +483,10 @@ u32 F_71006E2040(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 // 0x71006E2040
 [[gnu::noinline]] u32 F_71006E2040(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71006E22C4, T_Dtor_71006E20EC, T_Reserve_71006E2164, T_ElemDtor_71006E2160, 0x20>(v, in, alloc, current); }  // hot
 
+u32 F_71006E4720(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71006E4720");
+// 0x71006E4720
+[[gnu::noinline]] u32 F_71006E4720(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71006E4870, T_Dtor_71006E47D0, T_Reserve_71006E4940, T_ElemDtor_71006E4848, 0x130>(v, in, alloc, current); }  // hot
+
 u32 F_71006F00F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71006F00F0");
 // 0x71006F00F0
 [[gnu::noinline]] u32 F_71006F00F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71006F0290, T_Dtor_71006F01A0, T_Reserve_71006F0360, T_ElemDtor_71006F0218, 0x50>(v, in, alloc, current); }  // hot
@@ -435,6 +511,10 @@ u32 F_710079FF50(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 // 0x710079FF50
 [[gnu::noinline]] u32 F_710079FF50(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71007A0334, T_Dtor_710079FFFC, T_Reserve_71007A0184, T_ElemDtor_71007A006C, 0x40>(v, in, alloc, current); }  // hot
 
+u32 F_71007AD850(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71007AD850");
+// 0x71007AD850
+[[gnu::noinline]] u32 F_71007AD850(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71007AD900, T_Dtor_71005C6450, T_Reserve_71007AD9D0, T_ElemDtor_71005C64C8, 0x1a0>(v, in, alloc, current); }  // hot
+
 u32 F_71007DDF40(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71007DDF40");
 // 0x71007DDF40
 [[gnu::noinline]] u32 F_71007DDF40(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71007DE1C4, T_Dtor_71007DDFEC, T_Reserve_71007DE064, T_ElemDtor_71007DE060, 0x20>(v, in, alloc, current); }  // hot
@@ -442,6 +522,10 @@ u32 F_71007DDF40(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 u32 F_71007DE570(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71007DE570");
 // 0x71007DE570
 [[gnu::noinline]] u32 F_71007DE570(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71007DE69C, T_Dtor_71007DE620, T_Reserve_71007DE76C, T_ElemDtor_71007DE698, 0x18>(v, in, alloc, current); }  // hot
+
+u32 F_71007EAA10(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71007EAA10");
+// 0x71007EAA10
+[[gnu::noinline]] u32 F_71007EAA10(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71007EAB38, T_Dtor_71007EAAC0, T_Reserve_71007EAC08, T_ElemDtor_710059B070, 0x68>(v, in, alloc, current); }  // hot
 
 u32 F_71007F4F20(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71007F4F20");
 // 0x71007F4F20
@@ -482,6 +566,10 @@ u32 F_71008C2080(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 u32 F_71008D22F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71008D22F0");
 // 0x71008D22F0
 [[gnu::noinline]] u32 F_71008D22F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71008D2420, T_Dtor_71008D23A0, T_Reserve_71008D24F0, T_ElemDtor_71008D2418, 0x48>(v, in, alloc, current); }  // hot
+
+u32 F_71008EE8F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71008EE8F0");
+// 0x71008EE8F0
+[[gnu::noinline]] u32 F_71008EE8F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71008EEA18, T_Dtor_71008EE9A0, T_Reserve_71008EEAE8, T_ElemDtor_71007B8448, 0x68>(v, in, alloc, current); }  // hot
 
 u32 F_71008EEE20(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71008EEE20");
 // 0x71008EEE20
@@ -547,6 +635,14 @@ u32 F_71009ADBC0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 // 0x71009ADBC0
 [[gnu::noinline]] u32 F_71009ADBC0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009ADD14, T_Dtor_71009ADC70, T_Reserve_71009ADDE4, T_ElemDtor_71009ADCE8, 0x38>(v, in, alloc, current); }  // hot
 
+u32 F_71009B2510(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71009B2510");
+// 0x71009B2510
+[[gnu::noinline]] u32 F_71009B2510(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009B26C0, T_Dtor_71009B25C0, T_Reserve_71009B2790, T_ElemDtor_71009B2638, 0x118>(v, in, alloc, current); }  // hot
+
+u32 F_71009B7A90(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71009B7A90");
+// 0x71009B7A90
+[[gnu::noinline]] u32 F_71009B7A90(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009B7BB8, T_Dtor_71009B7B40, T_Reserve_71009B7C88, T_ElemDtor_7100323B10, 0x168>(v, in, alloc, current); }  // hot
+
 u32 F_71009BCB00(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71009BCB00");
 // 0x71009BCB00
 [[gnu::noinline]] u32 F_71009BCB00(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009BCC2C, T_Dtor_71009BCBB0, T_Reserve_71009BCCFC, T_ElemDtor_71009BCC24, 0x78>(v, in, alloc, current); }  // hot
@@ -558,6 +654,10 @@ u32 F_71009C2C40(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 u32 F_71009C9880(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71009C9880");
 // 0x71009C9880
 [[gnu::noinline]] u32 F_71009C9880(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009C9B08, T_Dtor_71009C992C, T_Reserve_71009C99A4, T_ElemDtor_71009C99A0, 0x40>(v, in, alloc, current); }  // hot
+
+u32 F_71009D25F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71009D25F0");
+// 0x71009D25F0
+[[gnu::noinline]] u32 F_71009D25F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009D2778, T_Dtor_71009D26A0, T_Reserve_71009D2848, T_ElemDtor_71009D2718, 0x118>(v, in, alloc, current); }  // hot
 
 u32 F_71009D3F50(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71009D3F50");
 // 0x71009D3F50
@@ -571,9 +671,21 @@ u32 F_71009E69C0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 // 0x71009E69C0
 [[gnu::noinline]] u32 F_71009E69C0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009E6AEC, T_Dtor_71009E6A70, T_Reserve_71009E6BBC, T_ElemDtor_71009E6AE8, 0x38>(v, in, alloc, current); }  // hot
 
+u32 F_71009E73B0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71009E73B0");
+// 0x71009E73B0
+[[gnu::noinline]] u32 F_71009E73B0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009E74E0, T_Dtor_71009E7460, T_Reserve_71009E75B0, T_ElemDtor_71009E74D8, 0x250>(v, in, alloc, current); }  // hot
+
+u32 F_71009EDE90(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71009EDE90");
+// 0x71009EDE90
+[[gnu::noinline]] u32 F_71009EDE90(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009EDFBC, T_Dtor_71009EDF40, T_Reserve_71009EE08C, T_ElemDtor_71009EDFB8, 0x118>(v, in, alloc, current); }  // hot
+
 u32 F_71009EF870(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71009EF870");
 // 0x71009EF870
 [[gnu::noinline]] u32 F_71009EF870(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009EFAF8, T_Dtor_71009EF91C, T_Reserve_71009EF994, T_ElemDtor_71009EF990, 0x80>(v, in, alloc, current); }  // hot
+
+u32 F_71009F5990(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_71009F5990");
+// 0x71009F5990
+[[gnu::noinline]] u32 F_71009F5990(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009F5B20, T_Dtor_71009F5A40, T_Reserve_71009F5BF0, T_ElemDtor_71009F5AB8, 0x68>(v, in, alloc, current); }  // hot
 
 u32 F_71009F5DC0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71009F5DC0");
 // 0x71009F5DC0
@@ -586,6 +698,10 @@ u32 F_71009FCAC0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 u32 F_71009FD240(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71009FD240");
 // 0x71009FD240
 [[gnu::noinline]] u32 F_71009FD240(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_71009FD36C, T_Dtor_71009FD2F0, T_Reserve_71009FD43C, T_ElemDtor_71009FD368, 0x18>(v, in, alloc, current); }  // hot
+
+u32 F_7100A01D00(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100A01D00");
+// 0x7100A01D00
+[[gnu::noinline]] u32 F_7100A01D00(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A01E50, T_Dtor_7100A01DB0, T_Reserve_7100A01F20, T_ElemDtor_7100A01E28, 0x3a8>(v, in, alloc, current); }  // hot
 
 u32 F_7100A02210(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7100A02210");
 // 0x7100A02210
@@ -607,6 +723,18 @@ u32 F_7100A097B0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 // 0x7100A097B0
 [[gnu::noinline]] u32 F_7100A097B0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A098D8, T_Dtor_7100A09860, T_Reserve_7100A099D0, T_ElemDtor_7100A099A8, 0x110>(v, in, alloc, current); }  // hot
 
+u32 F_7100A15D00(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100A15D00");
+// 0x7100A15D00
+[[gnu::noinline]] u32 F_7100A15D00(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A15E60, T_Dtor_7100A15DB0, T_Reserve_7100A15F30, T_ElemDtor_7100A15E28, 0x2e8>(v, in, alloc, current); }  // hot
+
+u32 F_7100A19C20(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100A19C20");
+// 0x7100A19C20
+[[gnu::noinline]] u32 F_7100A19C20(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A19CD0, T_Dtor_71008C73D0, T_Reserve_7100A19DA0, T_ElemDtor_71008C7448, 0x150>(v, in, alloc, current); }  // hot
+
+u32 F_7100A1B9D0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100A1B9D0");
+// 0x7100A1B9D0
+[[gnu::noinline]] u32 F_7100A1B9D0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A1BB28, T_Dtor_7100A1BA80, T_Reserve_7100A1BBF8, T_ElemDtor_7100A1BAF8, 0xa8>(v, in, alloc, current); }  // hot
+
 u32 F_7100A432F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7100A432F0");
 // 0x7100A432F0
 [[gnu::noinline]] u32 F_7100A432F0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A43418, T_Dtor_7100A433A0, T_Reserve_7100A434E8, T_ElemDtor_7100A43654, 0x48>(v, in, alloc, current); }  // hot
@@ -627,9 +755,17 @@ u32 F_7100A7A7C0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 // 0x7100A7A7C0
 [[gnu::noinline]] u32 F_7100A7A7C0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A7A9D0, T_Dtor_7100998C4C, T_Reserve_7100A7A86C, T_ElemDtor_7100998CC0, 0x40>(v, in, alloc, current); }  // hot
 
+u32 F_7100A80BE0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100A80BE0");
+// 0x7100A80BE0
+[[gnu::noinline]] u32 F_7100A80BE0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A80C90, T_Dtor_71009017B0, T_Reserve_7100A80D60, T_ElemDtor_7100901828, 0x68>(v, in, alloc, current); }  // hot
+
 u32 F_7100A8EAD0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7100A8EAD0");
 // 0x7100A8EAD0
 [[gnu::noinline]] u32 F_7100A8EAD0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A8EB80, T_Dtor_710096CEA8, T_Reserve_7100A8EC50, T_ElemDtor_710096CF20, 0x30>(v, in, alloc, current); }  // hot
+
+u32 F_7100A8F650(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100A8F650");
+// 0x7100A8F650
+[[gnu::noinline]] u32 F_7100A8F650(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100A8FA14, T_Dtor_7100A8F700, T_Reserve_7100A8F8A8, T_ElemDtor_7100A8F778, 0x138>(v, in, alloc, current); }  // hot
 
 u32 F_7100A958B0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7100A958B0");
 // 0x7100A958B0
@@ -674,6 +810,10 @@ u32 F_7100AF44A0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 u32 F_7100AF8280(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7100AF8280");
 // 0x7100AF8280
 [[gnu::noinline]] u32 F_7100AF8280(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100AF858C, T_Dtor_7100AF8330, T_Reserve_7100AF8420, T_ElemDtor_7100AF83A8, 0x50>(v, in, alloc, current); }  // hot
+
+u32 F_7100AF98E0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_7100AF98E0");
+// 0x7100AF98E0
+[[gnu::noinline]] u32 F_7100AF98E0(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7100AF9B84, T_Dtor_7100AF9990, T_Reserve_7100AF9A0C, T_ElemDtor_7100AF9A08, 0x2c>(v, in, alloc, current); }  // hot
 
 u32 F_7100AFD5E0(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7100AFD5E0");
 // 0x7100AFD5E0
@@ -754,4 +894,8 @@ u32 F_71011D7200(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm
 u32 F_7101237C20(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_7101237C20");
 // 0x7101237C20
 [[gnu::noinline]] u32 F_7101237C20(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_7101237D2C, T_Dtor_7100AC7C70, T_Reserve_7101237DFC, T_ElemDtor_7100AC7CE8, 0x1c>(v, in, alloc, current); }  // hot
+
+u32 F_710123FB70(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("ReadCountResetInline_710123FB70");
+// 0x710123FB70
+[[gnu::noinline]] u32 F_710123FB70(ResetVec* v, CInputStream& in, void** alloc, u32 current) { return ReadCountResetInline<T_MoveAssign_710123FC7C, T_Dtor_7100ADA7FC, T_Reserve_710123FD4C, T_ElemDtor_7100ADA874, 0x34>(v, in, alloc, current); }  // hot
 

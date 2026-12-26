@@ -1,28 +1,20 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
-typedef float32x4_t v4f;
 
-struct Pair2 {
-    u64 x, y;
-};
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
+typedef float32x4_t v4f;
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 u64 Fn_7100092874(u64, void*, u32) __asm__("Fn_7100092874");
-Pair2 Fn_710017316C(void*) __asm__("Fn_710017316C");
-Result Fn_InvertMatrix34(void*, u64, u64) __asm__("_Z14InvertMatrix34RK8Matrix34");
+Pair2 EnsureRecords(void*) __asm__("Fn_710017316C");
+Result InvertMatrix34(void*, u64, u64) __asm__("_Z14InvertMatrix34RK8Matrix34");
 
 struct Obj2A53BC {
     u32 mUnk00;  // 0x00
@@ -42,34 +34,33 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
     u64 m4;
     if (v0 == 0) {
         At<u64>(loc10, 0xB8) = a2;
-        Pair2 p0 = Fn_710017316C(a1);
+        Pair2 p0 = EnsureRecords(a1);
         u64 r0 = p0.x;
         u64 y0 = p0.y;
         u64 v1 = At<u64>(loc10, 0xB8);
-        u64 v2 = At<u64>(a1, 0x6F02B8);
-        m7 = v2;
+        m7 = At<u64>(a1, 0x6F02B8);
         m6 = v1;
         m5 = y0;
         m4 = r0;
     } else {
         m7 = v0;
         m6 = a2;
-        m5 = (u64)(u64)a1;
-        m4 = (u64)(u64)self;
+        m5 = (u64)a1;
+        m4 = (u64)self;
     }
     u32 v3 = self->mUnk00;
     u64 m26;
-    if ((u32)(v3 + 0x1u) == 0) {
+    if ((u32)(v3 + 1) == 0) {
         m26 = m4;
     } else {
         u64 t0 = (u64)((u64)v3 & 0x7FFull);
-        u64 t1 = (u64)&((u64*)(m7))[t0];
-        u64 v4 = At<u64>((void*)t1, 0x10);
+        u8* t1 = (u8*)((u64)&((u64*)(m7))[t0]);
+        u64 v4 = At<u64>(t1, 0x10);
         u64 m19;
         if (v4 == 0) {
             m19 = m4;
         } else {
-            u32 v5 = At<u32>((void*)v4, 0x0);
+            u32 v5 = At<u32>((void*)v4, 0);
             u64 m12;
             if (v5 != v3) {
                 m12 = m4;
@@ -82,13 +73,11 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
                 f64 v11 = At<f64>((void*)m6, 0x38);
                 f32 t2 = v7 + v7;
                 f64 v12 = At<f64>((void*)m6, 0x128);
-                f64 v13 = At<f64>((void*)m6, 0x130);
-                f64 t3 = v11 - v13;
+                f64 t3 = v11 - At<f64>((void*)m6, 0x130);
                 f32 t4 = v9 + v9;
                 f64 v14 = At<f64>((void*)m6, 0x28);
                 f32 t5 = v8 + v8;
-                f64 v15 = At<f64>((void*)m6, 0x120);
-                f64 t6 = v14 - v15;
+                f64 t6 = v14 - At<f64>((void*)m6, 0x120);
                 f64 t7 = v10 - v12;
                 f64 v16 = At<f64>((void*)v4, 0x38);
                 f32 t8 = v7 * t2;
@@ -167,21 +156,21 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
                 f32 t57 = t49 - t34;
                 f32 t58 = t40 + t51;
                 f32 t59 = t52 - t48;
-                At<f32>(loc4, 0x0) = t54;
-                new ((loc10 + 0x0)) Result(Fn_InvertMatrix34((loc10 + 0x30), m5, m6));
-                u64 v26 = At<u64>(loc10, 0x0);
+                At<f32>(loc4, 0) = t54;
+                new ((loc10 + 0)) Result(InvertMatrix34((loc10 + 0x30), m5, m6));
+                u64 v26 = At<u64>(loc10, 0);
                 u64 v27 = At<u64>(loc10, 0x8);
                 u64 v28 = At<u64>(loc10, 0x10);
                 u64 v29 = At<u64>(loc10, 0x18);
                 u64 v30 = At<u64>(loc10, 0x20);
                 u64 v31 = At<u64>(loc10, 0x28);
-                At<f32>(loc10, 0x0) = t53;
+                At<f32>(loc10, 0) = t53;
                 At<f32>(loc10, 0x4) = t44;
                 f64 v32 = At<f64>((void*)v4, 0x28);
                 f64 v33 = At<f64>((void*)v4, 0x30);
                 At<f32>(loc10, 0x10) = t45;
                 At<f32>(loc10, 0x14) = t55;
-                v4f t60 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v28), vcreate_u64(v29))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+                v4f t60 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v28), vcreate_u64(v29))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
                 f64 v34 = At<f64>((void*)v4, 0x120);
                 f64 v35 = At<f64>((void*)v4, 0x128);
                 f64 t61 = v32 - v34;
@@ -191,26 +180,23 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
                 At<f32>(loc10, 0x20) = t57;
                 At<f32>(loc10, 0x24) = t58;
                 v4f t64 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v26), vcreate_u64(v27))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v30), vcreate_u64(v31))));
-                v4f t65 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v28), vcreate_u64(v29))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+                v4f t65 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v28), vcreate_u64(v29))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
                 f32 t66 = (f32)t61;
                 v4f t67 = vzip1q_f32(t62, t60);
                 v4f t68 = vzip2q_f32(t62, t60);
-                f64 v37 = At<f64>((void*)v4, 0x130);
-                f64 t69 = v36 - v37;
+                f64 t69 = v36 - At<f64>((void*)v4, 0x130);
                 v4f t70 = vzip1q_f32(t64, t65);
                 f32 t71 = (f32)t63;
                 v4f t72 = vmulq_laneq_f32(t67, vsetq_lane_f32(t66, vdupq_n_f32(0), 0), 0);
                 v4f t73 = vfmaq_laneq_f32(t72, t68, vsetq_lane_f32(t71, vdupq_n_f32(0), 0), 0);
                 f32 v38 = At<f32>(a3, 0x8);
-                f32 t74 = (f32)t69;
-                v4f t75 = vfmaq_laneq_f32(t73, t70, vsetq_lane_f32(t74, vdupq_n_f32(0), 0), 0);
+                v4f t75 = vfmaq_laneq_f32(t73, t70, vsetq_lane_f32((f32)t69, vdupq_n_f32(0), 0), 0);
                 v4f t76 = vdupq_laneq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v30), vcreate_u64(v31))), 3);
                 f32 v39 = self->mUnk04;
                 f32 v40 = At<f32>(loc10, 0x58);
                 v4f t77 = vaddq_f32(t76, t75);
                 f32 v41 = At<f32>(loc10, 0x48);
-                f32 t78 = vgetq_lane_f32(t77, 2);
-                f32 t79 = t78 - v38;
+                f32 t79 = vgetq_lane_f32(t77, 2) - v38;
                 f32 v42 = At<f32>(loc10, 0x38);
                 f32 t80 = v39 - t79;
                 [[gnu::nodebug]] f32 t81 = v42 * t80;
@@ -218,10 +204,8 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
                 f32 v43 = At<f32>(loc4, 0x4);
                 f32 t83 = v40 * t80;
                 f32 t84 = t81 + v43;
-                f32 v44 = At<f32>(loc4, 0x8);
-                f32 t85 = t82 + v44;
-                f32 v45 = At<f32>(loc4, 0x0);
-                At<f32>(loc10, 0x8) = v45;
+                f32 t85 = t82 + At<f32>(loc4, 0x8);
+                At<f32>(loc10, 0x8) = At<f32>(loc4, 0);
                 At<f32>(loc10, 0xC) = t84;
                 f32 v46 = At<f32>(loc10, 0xB8);
                 At<f32>(loc10, 0x18) = t56;
@@ -229,7 +213,7 @@ u64 Init2A53BC(Obj2A53BC* self, u8* a1, u64 a2, u8* a3) {
                 f32 t86 = t83 + v46;
                 At<f32>(loc10, 0x28) = t59;
                 At<f32>(loc10, 0x2C) = t86;
-                u64 r2 = Fn_7100092874(v4, (loc10 + 0x0), 0x0);
+                u64 r2 = Fn_7100092874(v4, (loc10 + 0), 0);
                 m12 = r2;
             }
             m19 = m12;

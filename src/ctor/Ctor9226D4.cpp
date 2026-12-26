@@ -1,20 +1,13 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-struct Pair2 {
-    u64 x, y;
-};
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
-f32 Fn_atan2f(f32, f32) __asm__("atan2f");
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+f32 atan2f(f32, f32) __asm__("atan2f");
 
 struct Obj9226D4 {
     f32 mUnk00;  // 0x00
@@ -59,7 +52,7 @@ Pair2 Fn_71009226D4(Obj9226D4* self, u64 a1) {
         m2 = 0.0f;
     } else {
         v4f t23 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-        f64 v4 = At<f64>(G_71013BF2E0, 0);
+        f64 v4 = At<f64>(kRsqrtMin, 0);
         v4f t24 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t22, vdupq_n_f32(0), 0), 0), t23, 0);
         v4f t25 = vcombine_f32(vget_low_f32(vmaxq_f32(t24, vreinterpretq_f32_f64(vsetq_lane_f64(v4, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
         v4f t26 = vcombine_f32(vget_low_f32(vrsqrteq_f32(t25)), vdup_n_f32(0));
@@ -74,13 +67,13 @@ Pair2 Fn_71009226D4(Obj9226D4* self, u64 a1) {
     }
     f32 t34 = __builtin_fabsf(m2);
     f32 t35 = t12 - t9;
-    f32 v5 = At<f32>(G_71013BEEAC, 0);
+    f32 v5 = At<f32>(kEpsilon, 0);
     f32 t37 = (!(t34 < v5)) ? t11 : t13;
     f32 t38 = (!(t34 < v5)) ? t17 : 0.0f;
     f32 t39 = (!(t34 < v5)) ? t19 : 1.0f;
     f32 t40 = t18;
     if (!((!(t34 < v5))))
-        t40 = (f32)(-(t35));
+        t40 = (f32)(-t35);
     f32 t41 = t10 + t37;
     f32 t42 = 1.0f - t41;
     f32 m8;
@@ -88,7 +81,7 @@ Pair2 Fn_71009226D4(Obj9226D4* self, u64 a1) {
     f32 m11;
     f32 m12;
     f32 m10;
-    if ((u32)a1 != 0x1u) {
+    if ((u32)a1 != 1) {
         m8 = t40;
         m9 = t42;
         m11 = m2;
@@ -107,11 +100,11 @@ Pair2 Fn_71009226D4(Obj9226D4* self, u64 a1) {
             m7 = t38;
             m5 = t39;
         } else {
-            f32 t43 = -(t40);
-            f32 t44 = -(t42);
-            f32 t45 = -(t38);
-            f32 t46 = -(t39);
-            f32 t47 = -(m2);
+            f32 t43 = -t40;
+            f32 t44 = -t42;
+            f32 t45 = -t38;
+            f32 t46 = -t39;
+            f32 t47 = -m2;
             m3 = t43;
             m4 = t44;
             m6 = t47;
@@ -127,14 +120,13 @@ Pair2 Fn_71009226D4(Obj9226D4* self, u64 a1) {
     f32 t48 = v3 * t8;
     f32 t49 = v2 * t7;
     f32 t50 = t48 - t49;
-    f32 t51 = -(t50);
-    f32 r0 = Fn_atan2f(m8, m9);
-    f32 r1 = Fn_atan2f(t51, m11);
-    f32 r2 = Fn_atan2f(m12, m10);
+    f32 t51 = -t50;
+    f32 r0 = atan2f(m8, m9);
+    f32 r1 = atan2f(t51, m11);
+    f32 r2 = atan2f(m12, m10);
     u32 t52 = __builtin_bit_cast(u32, r0);
     u32 t53 = __builtin_bit_cast(u32, r2);
     u64 t54 = (u64)((u64)t52 | ((u64)t53 << 32));
     u32 t55 = __builtin_bit_cast(u32, r1);
     return Pair2{t54, (u64)t55};
 }
-

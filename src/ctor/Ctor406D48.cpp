@@ -1,6 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 struct Floats4f {
@@ -11,19 +15,11 @@ struct Floats4f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
-Result Fn_DecomposeTransform(void*, f32, f32, f32, f32) __asm__("_Z18DecomposeTransformPK8Matrix34");
-Result Fn_InvertMatrix34(u64) __asm__("_Z14InvertMatrix34RK8Matrix34");
-Floats4f Fn_RotationToQuat113A7C(void*) __asm__("_Z20RotationToQuat113A7CRK14Rotation113A7C");
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+Result DecomposeTransform(void*, f32, f32, f32, f32) __asm__("_Z18DecomposeTransformPK8Matrix34");
+Result InvertMatrix34(u64) __asm__("_Z14InvertMatrix34RK8Matrix34");
+Floats4f RotationToQuat113A7C(void*) __asm__("_Z20RotationToQuat113A7CRK14Rotation113A7C");
 
 struct Obj406D48 {
     u64 mUnk00;  // 0x00
@@ -35,7 +31,11 @@ struct Obj406D48 {
     f32 mUnk20;  // 0x20
     u8 mPad24[0x10];
     u32 mUnk34;  // 0x34
-    u8 mPad38[0x28];
+    f64 mUnk38;  // 0x38
+    f64 mUnk40;  // 0x40
+    f64 mUnk48;  // 0x48
+    f64 mUnk50;  // 0x50
+    f64 mUnk58;  // 0x58
     u8 mUnk60;  // 0x60
 };
 
@@ -44,27 +44,27 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) __asm__("Fn_
 // 0x7100406D48
 void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
     alignas(4) u8 locC[0x74];
-    u64 v0 = self->mUnk00;
-    u32 v1 = (u32)(s16)At<u16>((void*)v0, 0x1A);
+    u8* v0 = (u8*)self->mUnk00;
+    u32 v1 = (u32)(s16)At<u16>(v0, 0x1A);
     if (((v1 >> 31) & 1) != 0) {
-        new ((locC + 0x24)) Result(Fn_DecomposeTransform((u8*)self + 0x8, f0, f1, f2, f3));  // cold
+        new (locC + 0x24) Result(DecomposeTransform((u8*)self + 0x8, f0, f1, f2, f3));  // cold
         f64 v2 = At<f64>(locC, 0x24);  // cold
         f64 v3 = At<f64>(locC, 0x2C);  // cold
-        At<f64>(self, 0x40) = v3;  // cold
+        self->mUnk40 = v3;  // cold
         f64 v4 = At<f64>(locC, 0x34);  // cold
         f64 v5 = At<f64>(locC, 0x3C);  // cold
-        At<f64>(self, 0x50) = v5;  // cold
-        At<f64>(self, 0x38) = v2;  // cold
+        self->mUnk50 = v5;  // cold
+        self->mUnk38 = v2;  // cold
         f64 v6 = At<f64>(locC, 0x44);  // cold
-        At<f64>(self, 0x48) = v4;  // cold
-        At<f64>(self, 0x58) = v6;  // cold
+        self->mUnk48 = v4;  // cold
+        self->mUnk58 = v6;  // cold
     } else {
-        u64 v7 = (u64)(s16)At<u16>((void*)v0, 0x18);
-        u64 t0 = (u64)((u64)v1 & 0xFFFFull);
-        u64 t1 = (u64)(t0 - v7);
-        u64 t2 = (u64)((u64)(u64)self + (u64)(s64)(s32)(u32)t1 * (u64)(s64)(s32)0x68u);
-        u64 t3 = (u64)(t2 + 0x8ull);
-        new ((locC + 0x24)) Result(Fn_InvertMatrix34(t3));
+        u64 v7 = (u64)(s16)At<u16>(v0, 0x18);
+        u64 t0 = (u64)v1 & 0xFFFFull;
+        u64 t1 = t0 - v7;
+        u64 t2 = (u64)self + (u64)(s64)(s32)(u32)t1 * (u64)(s64)(s32)0x68u;
+        u64 t3 = t2 + 8;
+        new (locC + 0x24) Result(InvertMatrix34(t3));
         u64 v8 = At<u64>(self, 0x24);
         u64 v9 = At<u64>(self, 0x2C);
         u64 v10 = At<u64>(locC, 0x24);
@@ -105,8 +105,8 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 t27 = __builtin_elementwise_fma(v19, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), 0), t26);
         f32 t28 = t18 * vgetq_lane_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v21, vdupq_n_f64(0), 0)), 1);
         f32 t29 = __builtin_elementwise_fma(v19, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))), 0), t28);
-        f32 v22 = At<f32>((void*)t2, 0x48);
-        f32 v23 = At<f32>((void*)t2, 0x4C);
+        f32 v22 = At<f32>(t2, 0x48);
+        f32 v23 = At<f32>(t2, 0x4C);
         f32 t30 = __builtin_elementwise_fma(t12, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))), 2), t11);
         f32 t31 = __builtin_elementwise_fma(t20, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))), 2), t17);
         f32 t32 = __builtin_elementwise_fma(t22, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), 2), t25);
@@ -114,7 +114,7 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 t34 = __builtin_elementwise_fma(t20, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), 2), t19);
         f32 t35 = __builtin_elementwise_fma(t20, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), 2), t6);
         f32 t36 = __builtin_elementwise_fma(t22, vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), 2), t27);
-        f32 v24 = At<f32>((void*)t2, 0x50);
+        f32 v24 = At<f32>(t2, 0x50);
         f32 t37 = t21 * v22;
         f32 t38 = t23 * v23;
         f32 t39 = v22 * t34;
@@ -139,7 +139,7 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         v4f t58 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t57, vdupq_n_f32(0), 0), 0), t41, 0);
         v4f t59 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))));
         v4f t60 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))));
-        f64 v25 = At<f64>(G_71013BF2E0, 0);
+        f64 v25 = At<f64>(kRsqrtMin, 0);
         u32 v26 = self->mUnk34;
         v4f t61 = vcombine_f32(vget_low_f32(vmaxq_f32(t54, vreinterpretq_f32_f64(vsetq_lane_f64(v25, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
         v4f t62 = vcombine_f32(vget_low_f32(vmaxq_f32(t56, vreinterpretq_f32_f64(vsetq_lane_f64(v25, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
@@ -165,8 +165,8 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         v4f t82 = vcombine_f32(vrsqrts_f32(vget_low_f32(t63), vget_low_f32(t80)), vdup_n_f32(0));
         v4f t83 = vcombine_f32(vmul_f32(vget_low_f32(t71), vget_low_f32(t79)), vdup_n_f32(0));
         v4f t84 = vcombine_f32(vmul_f32(vget_low_f32(t77), vget_low_f32(t82)), vdup_n_f32(0));
-        v4f t85 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
-        v4f t86 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+        v4f t85 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
+        v4f t86 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
         v4f t87 = vzip1q_f32(t59, t85);
         v4f t88 = vzip2q_f32(t59, t85);
         v4f t89 = vzip1q_f32(t60, t86);
@@ -183,7 +183,7 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 t100 = 1.0f / vgetq_lane_f32(t84, 0);
         f32 t101 = t37 * vgetq_lane_f32(t83, 0);
         f32 t102 = t43 * vgetq_lane_f32(t81, 0);
-        At<f32>(locC, 0x0) = t94;
+        At<f32>(locC, 0) = t94;
         At<f32>(locC, 0x4) = t101;
         At<f32>(locC, 0x18) = t99;
         v4f t103 = vaddq_f32(t90, t97);
@@ -202,11 +202,11 @@ void Fn_7100406D48(Obj406D48* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         At<f32>(self, 0x48) = t100;
         At<f32>(self, 0x4C) = t96;
         At<f32>(self, 0x50) = t107;
-        Floats4f r2 = Fn_RotationToQuat113A7C((locC + 0x0));
+        Floats4f r2 = RotationToQuat113A7C(locC);
         At<f32>(self, 0x38) = r2.f0;
         At<f32>(self, 0x3C) = r2.f1;
         At<f32>(self, 0x40) = r2.f2;
         At<f32>(self, 0x44) = r2.f3;
     }
-    self->mUnk60 = 0x1;
+    self->mUnk60 = 1;
 }

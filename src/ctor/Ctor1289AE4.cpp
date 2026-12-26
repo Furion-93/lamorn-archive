@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats2f {
     f32 f0, f1;
@@ -13,21 +15,13 @@ struct Floats4f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 Floats2f Fn_71003832C8(u64, u64) __asm__("Fn_71003832C8");
 Result Fn_71006672C0(void*, u64) __asm__("Fn_71006672C0");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj1289AE4 {
-    u8 mPad0[0x100];
+    u8 mPad00[0x100];
     u8 mUnk100;  // 0x100
 };
 
@@ -37,13 +31,13 @@ Floats4f Get1289AE4(Obj1289AE4* self, u64 a1, u64 a2, u8* a3);
 Floats4f Get1289AE4(Obj1289AE4* self, u64 a1, u64 a2, u8* a3) {
     alignas(16) u8 frame[0x30];
     Floats2f r0 = Fn_71003832C8(a2, a1);
-    u32 v0 = (u32)self->mUnk100;
+    u32 v0 = self->mUnk100;
     if (v0 == 0) {
-        new ((frame + 0x0)) Result(Fn_71006672C0(self, a1));  // cold
+        new (frame) Result(Fn_71006672C0(self, a1));  // cold
     } else {
-        Fn_memcpy((frame + 0x0), (u8*)self + 0xD0, 0x30);
+        RawMemcpy(frame, (u8*)self + 0xD0, 0x30);
     }
-    f32 v1 = At<f32>(frame, 0x0);
+    f32 v1 = At<f32>(frame, 0);
     f32 v2 = At<f32>(frame, 0x4);
     f32 t0 = r0.f1 * v2;
     f32 v3 = At<f32>(frame, 0x10);

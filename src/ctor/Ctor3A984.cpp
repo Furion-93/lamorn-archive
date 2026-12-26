@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Floats4f Fn_EvaluateCurveRaw(void*, u64, f32, f32, f32) __asm__("_Z16EvaluateCurveRawPKvfS0_");
+Floats4f EvaluateCurveRaw(void*, u64, f32, f32, f32) __asm__("_Z16EvaluateCurveRawPKvfS0_");
 
 struct Obj3A984 {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u32 mUnk30;  // 0x30
     u8 mPad34[0xC];
     u8 mUnk40;  // 0x40
@@ -32,8 +28,7 @@ Floats4f Init3A984(Obj3A984* self, f32 f0);
 
 // 0x710003A984
 Floats4f Init3A984(Obj3A984* self, f32 f0) {
-    f32 v0 = self->mUnk44;
-    f32 t0 = v0 + f0;
+    f32 t0 = self->mUnk44 + f0;
     u32 v1 = self->mUnk30;
     self->mUnk44 = t0;
     void* m11;
@@ -44,14 +39,13 @@ Floats4f Init3A984(Obj3A984* self, f32 f0) {
         if (v2 == 0) {
             m0 = 0.0f;
         } else {
-            u32 t1 = (u32)(v2 - 0x1u);
+            u32 t1 = v2 - 1;
             u64 v3 = self->mUnk68;
-            u64 t2 = (u64)((u64)(s64)(s32)t1 * (u64)(s64)(s32)0x1Cu);
+            u64 t2 = (u64)(s64)(s32)t1 * (u64)(s64)(s32)0x1Cu;
             u64 t3 = (u64)((u8*)v3) + t2;
-            f32 v4 = At<f32>((void*)t3, 0x0);
-            m0 = v4;
+            m0 = At<f32>(t3, 0);
         }
-        u32 v5 = (u32)self->mUnk40;
+        u32 v5 = self->mUnk40;
         void* m6;
         f32 m5;
         if (v5 != 0) {
@@ -65,7 +59,7 @@ Floats4f Init3A984(Obj3A984* self, f32 f0) {
                 m2 = t0;
             } else {
                 f32 t4 = t0 - m0;
-                self->mUnk40 = 0x1;
+                self->mUnk40 = 1;
                 self->mUnk44 = t4;
                 m3 = (u8*)self + 0x80;
                 m2 = t4;
@@ -76,53 +70,45 @@ Floats4f Init3A984(Obj3A984* self, f32 f0) {
         m11 = m6;
         m9 = m5;
     } else {
-        u32 v6 = (u32)self->mUnk40;
-        void* m8;
-        if (v6 != 0) {
-            m8 = (u8*)self + 0x80;
-        } else {
-            m8 = (u8*)self + 0x50;
-        }
+        u32 v6 = self->mUnk40;
+        void* m8 = v6 != 0 ? (u8*)self + 0x80 : (u8*)self + 0x50;
         m11 = m8;
         m9 = t0;
     }
-    u32 v7 = At<u32>((void*)m11, 0x10);
+    u32 v7 = At<u32>(m11, 0x10);
     f32 m13;
     if (v7 == 0) {
         m13 = 0.0f;
     } else {
-        u32 t5 = (u32)(v7 - 0x1u);
-        u64 v8 = At<u64>((void*)m11, 0x18);
-        u64 t6 = (u64)((u64)(s64)(s32)t5 * (u64)(s64)(s32)0x1Cu);
+        u32 t5 = v7 - 1;
+        u64 v8 = At<u64>(m11, 0x18);
+        u64 t6 = (u64)(s64)(s32)t5 * (u64)(s64)(s32)0x1Cu;
         u64 t7 = (u64)((u8*)v8) + t6;
-        f32 v9 = At<f32>((void*)t7, 0x0);
-        m13 = v9;
+        m13 = At<f32>(t7, 0);
     }
     f32 t8 = m9 - m13;
     f32 t9 = (t8 >= 0.0f) ? m13 : m9;
     self->mUnk44 = t9;
-    Floats4f r0 = Fn_EvaluateCurveRaw(m11, 0x0, t9, m13, t8);
-    u32 v10 = (u32)(s8)At<u8>((void*)m11, 0x2A);
+    Floats4f r0 = EvaluateCurveRaw(m11, 0, t9, m13, t8);
+    u32 v10 = (u32)(s8)At<u8>(m11, 0x2A);
     f32 m31;
     f32 m33;
     f32 m34;
-    if (v10 == 0x1u) {
-        f32 v11 = At<f32>((void*)m11, 0x20);
-        f32 v12 = At<f32>((void*)m11, 0x24);
+    if (v10 == 1) {
+        f32 v11 = At<f32>(m11, 0x20);
+        f32 v12 = At<f32>(m11, 0x24);
         f32 t10 = v11 - r0.f0;
         f32 t11 = (t10 >= 0.0f) ? v11 : r0.f0;
-        f32 t12 = t11 - v12;
-        f32 t13 = (t12 >= 0.0f) ? v12 : t11;
-        m31 = t13;
+        m31 = ((t11 - v12) >= 0.0f) ? v12 : t11;
         m33 = v12;
         m34 = t10;
     } else {
         f32 m26;
         f32 m28;
         f32 m29;
-        if (v10 == 0x2u) {
-            f32 v13 = At<f32>((void*)m11, 0x20);
-            f32 v14 = At<f32>((void*)m11, 0x24);
+        if (v10 == 2) {
+            f32 v13 = At<f32>(m11, 0x20);
+            f32 v14 = At<f32>(m11, 0x24);
             f32 t14 = v14 - v13;
             f32 m22;
             f32 m23;
@@ -132,18 +118,14 @@ Floats4f Init3A984(Obj3A984* self, f32 f0) {
                 m23 = v13;
                 m24 = v14;
             } else {
-                f32 t15 = v14 + 1.1920928955078125e-07f;
                 f32 m18;
                 f32 m19;
                 f32 m20;
-                if (r0.f0 > t15) {
-                    f32 t16 = r0.f0 - v14;
-                    f32 t17 = t16 / t14;
-                    u32 t18 = (u32)(t17 != t17 ? 0 : t17 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t17 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t17);
-                    u32 t19 = (u32)(t18 + 0x1u);
-                    f32 t20 = (f32)(s32)t19;
-                    f32 t21 = __builtin_elementwise_fma(-t14, t20, r0.f0);
-                    m18 = t21;
+                if (r0.f0 > (v14 + 1.1920928955078125e-07f)) {
+                    f32 t17 = (r0.f0 - v14) / t14;
+                    u32 t18 = t17 != t17 ? 0 : t17 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t17 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t17;
+                    f32 t20 = (f32)(s32)(t18 + 1);
+                    m18 = __builtin_elementwise_fma(-t14, t20, r0.f0);
                     m19 = t20;
                     m20 = v14;
                 } else {
@@ -154,14 +136,11 @@ Floats4f Init3A984(Obj3A984* self, f32 f0) {
                         m15 = r0.f0;
                         m16 = v13;
                     } else {
-                        f32 t23 = r0.f0 - v13;
-                        f32 t24 = t23 / t14;
-                        u32 t25 = (u32)(t24 != t24 ? 0 : t24 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t24 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t24);
-                        u32 t26 = (u32)(((s32)(t25 - 0x0u) < 0) ? -t25 : t25);
-                        u32 t27 = (u32)(t26 + 0x1u);
-                        f32 t28 = (f32)(s32)t27;
-                        f32 t29 = __builtin_elementwise_fma(t14, t28, r0.f0);
-                        m15 = t29;
+                        f32 t24 = (r0.f0 - v13) / t14;
+                        u32 t25 = t24 != t24 ? 0 : t24 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t24 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t24;
+                        u32 t26 = (u32)(((s32)(t25 - 0) < 0) ? -t25 : t25);
+                        f32 t28 = (f32)(s32)(t26 + 1);
+                        m15 = __builtin_elementwise_fma(t14, t28, r0.f0);
                         m16 = t28;
                     }
                     m18 = m15;

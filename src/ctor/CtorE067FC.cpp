@@ -1,24 +1,19 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BF2E0[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
+extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 Floats4f Fn_7100E059B8(void*, void*) __asm__("Fn_7100E059B8");
 Floats4f Fn_7100E05A24(void*) __asm__("Fn_7100E05A24");
 
-struct ObjE067FC {
-    u8 mData[1];
-};
+struct ObjE067FC;
 
 struct RetE067FC {
     f32 mUnk00;  // 0x00
@@ -84,7 +79,7 @@ RetE067FC InitE067FC(ObjE067FC* self, u64 a1, u8* a2, f32 f0) {
     f32 t16 = t10 + t9;
     f32 t17 = t13 * f0;
     f32 t18 = t17 + t14;
-    At<f32>(loc0, 0x0) = t16;
+    At<f32>(loc0, 0) = t16;
     At<f32>(loc0, 0x4) = t18;
     f32 v18 = At<f32>(a2, 0x84);
     f32 v19 = At<f32>(a2, 0x88);
@@ -96,27 +91,27 @@ RetE067FC InitE067FC(ObjE067FC* self, u64 a1, u8* a2, f32 f0) {
     f32 v23 = At<f32>(a2, 0xB8);
     f32 t21 = v17 * f0;
     f32 t22 = v22 * f0;
-    At<f32>(loc24, 0x0) = t21;
+    At<f32>(loc24, 0) = t21;
     At<f32>(loc24, 0x4) = t22;
     f32 t23 = v23 * f0;
     At<f32>(loc24, 0x8) = t23;
-    Floats4f r0 = Fn_7100E05A24((loc24 + 0x0));
-    At<f32>(loc30, 0x0) = r0.f0;
+    Floats4f r0 = Fn_7100E05A24(loc24);
+    At<f32>(loc30, 0) = r0.f0;
     At<f32>(loc30, 0x4) = r0.f1;
     f32 t24 = t5 * f0;
     f32 t25 = t20 * f0;
     At<f32>(loc30, 0x8) = r0.f2;
     At<f32>(loc30, 0xC) = r0.f3;
     f32 t26 = t19 * f0;
-    At<f32>(loc8, 0x0) = t24;
+    At<f32>(loc8, 0) = t24;
     At<f32>(loc8, 0x4) = t25;
     At<f32>(loc8, 0x8) = t26;
-    Floats4f r1 = Fn_7100E05A24((loc8 + 0x0));
-    At<f32>(loc14, 0x0) = r1.f0;
+    Floats4f r1 = Fn_7100E05A24(loc8);
+    At<f32>(loc14, 0) = r1.f0;
     At<f32>(loc14, 0x4) = r1.f1;
     At<f32>(loc14, 0x8) = r1.f2;
     At<f32>(loc14, 0xC) = r1.f3;
-    Floats4f r2 = Fn_7100E059B8((loc30 + 0x0), (loc14 + 0x0));
+    Floats4f r2 = Fn_7100E059B8(loc30, loc14);
     f32 t27 = r2.f2 * r2.f2;
     f32 t28 = __builtin_elementwise_fma(r2.f1, r2.f1, t27);
     v4f t29 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
@@ -132,7 +127,7 @@ RetE067FC InitE067FC(ObjE067FC* self, u64 a1, u8* a2, f32 f0) {
     ret.mUnk30 = t19;
     f32 t31 = __builtin_elementwise_fma(r2.f0, r2.f0, t30);
     v4f t32 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t31, vdupq_n_f32(0), 0), 0), t29, 0);
-    f64 v26 = At<f64>(G_71013BF2E0, 0);
+    f64 v26 = At<f64>(kRsqrtMin, 0);
     v4f t33 = vcombine_f32(vget_low_f32(vmaxq_f32(t32, vreinterpretq_f32_f64(vsetq_lane_f64(v26, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
     v4f t34 = vcombine_f32(vrsqrte_f32(vget_low_f32(t33)), vdup_n_f32(0));
     v4f t35 = vcombine_f32(vmul_f32(vget_low_f32(t34), vget_low_f32(t34)), vdup_n_f32(0));
@@ -159,11 +154,11 @@ RetE067FC InitE067FC(ObjE067FC* self, u64 a1, u8* a2, f32 f0) {
     f32 t54 = __builtin_elementwise_fma(t44, v28, t48);
     f32 t55 = __builtin_elementwise_fma(t42, v24, t50);
     [[gnu::nodebug]] f32 t56 = __builtin_elementwise_fma(t44, v25, t52);
-    f32 t57 = __builtin_elementwise_fma(-(v24), t44, t53);
-    f32 t58 = __builtin_elementwise_fma(-(v25), t42, t54);
-    f32 t59 = __builtin_elementwise_fma(-(v28), t43, t55);
-    f32 t60 = __builtin_elementwise_fma(t41, v27, -(t56));
-    f32 v29 = At<f32>(loc0, 0x0);
+    f32 t57 = __builtin_elementwise_fma(-v24, t44, t53);
+    f32 t58 = __builtin_elementwise_fma(-v25, t42, t54);
+    f32 t59 = __builtin_elementwise_fma(-v28, t43, t55);
+    f32 t60 = __builtin_elementwise_fma(t41, v27, -t56);
+    f32 v29 = At<f32>(loc0, 0);
     ret.mUnk04 = v29;
     f32 t61 = t58 * t58;
     f32 t62 = __builtin_elementwise_fma(t57, t57, t61);

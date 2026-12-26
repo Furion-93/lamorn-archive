@@ -26,7 +26,8 @@ enum : uint32_t {
     kQuitGame = 0x50435100,   // "Quit Game" in the main menu, to its list
 };
 constexpr int kLogRows = 12;  // of the page "RadioLog": the newest lines
-enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kActions = kLogRow + kLogRows };
+constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas
+enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kActions = kListRow + kListRows };
 constexpr int kPages = 12;  // the list of categories, then the categories
 
 enum class Row { Head, Setting, Bind, Action, Go };
@@ -41,12 +42,13 @@ struct Category {
     std::vector<Entry> entries;
 };
 const std::vector<Category>& Categories();
-std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "RadioLog" and "Travel", which are the last ones
+std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "RadioLog" and "Travel" or "RandoList", which are the last ones
 constexpr int kBinds = settings::kKeyActions + settings::kPadActions;
 
 inline std::string LabelKey(const std::string& s) { return "Port_" + s; }
 inline std::string TipKey(const std::string& s, bool title) { return "Port_" + s + (title ? "_TipT" : "_TipP"); }
 std::string LogKey(int row);  // Entry::label and tip of a row of "RadioLog"
+std::string ListKey(int row);  // and of "RandoList"
 std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar
 bool ValueOf(const std::string& key, Row* row, int* n);
 bool Greyable(int id);

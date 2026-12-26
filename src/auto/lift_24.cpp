@@ -11,7 +11,6 @@ extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
 extern u8 G_710181D468[] __asm__("g_710181D468");
 extern u8 G_710181D688[] __asm__("g_710181D688");
-extern u8 G_7101A92B50[] __asm__("g_7101A92B50") __attribute__((aligned(8)));
 void C_7100018B48(...) __asm__("_Z15EvaluateCurveAtPKvfS0_");
 void C_710012C0C0(...) __asm__("_ZN12CInputStream9ReadShortEv");
 void C_71001A5D18(...) __asm__("_ZN12CInputStream8ReadLongEv");
@@ -33,11 +32,9 @@ void C_710058238C(...) __asm__("_Z16CastEntity58238CP10EntityBase");
 void C_71005FA4B0(...) __asm__("_Z21ResolveParamsDF31EC16P11ObjectTableP15ResolveParamSet");
 void C_710064DB7C(...) __asm__("_Z18LookupByKind64DB7CPK11Owner64DB7CPK10Item64DB7Ci");
 void C_7100673A2C(...) __asm__("_Z16FollowLink673A2CP16LinkHolder673A2CP11EntityWorld");
-void C_71006964CC(...) __asm__("Fn_71006964CC");
 void C_71006A845C(...) __asm__("_ZN13LocoDirParamsC1Ev");
 void C_71006D7B60(...) __asm__("_Z20MakeHashedCStr6D7B60PKc");
 void C_71007BD6FC(...) __asm__("_Z21FindParamLinked7BD6FCPK8ParamSetP11ObjectTable");
-void C_71007C9348(...) __asm__("Fn_71007C9348");
 void C_7100918414(...) __asm__("Fn_7100918414");
 void C_7100A5A844(...) __asm__("Fn_7100A5A844");
 void C_7100AFD49C(...) __asm__("_Z20ResetRangePairAFD49CP15RangePairAFD49C");
@@ -62,26 +59,6 @@ void F_710130DEB8(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_710029F348)(x0, x1, x2, x3, x4, x5, x6, x7);
     x0 = x19;
     ((void (*)(u64))C_710029F348)(x0); return;
-}
-
-// 0x710130F0E0 lift
-void F_710130F0E0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_710130F0E0");
-void F_710130F0E0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    u64 x19, x20;
-    f32 s0;
-    x19 = x1;
-    x2 = (u32)(*(u32*)(G_7101A92B50));
-    x1 = x1 + 0x38ULL;
-    x20 = x0;
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_71007C9348)(x0, x1, x2, x3, x4, x5, x6, x7);
-    if (!(x0)) goto L_44;
-    x2 = x0;
-    x0 = x20;
-    s0 = 0.0f;
-    x1 = x19;
-    ((void (*)(u64, u64, u64, f32))C_71006964CC)(x0, x1, x2, s0); return;
-    L_44:;
-    return;
 }
 
 // 0x7101316270 lift

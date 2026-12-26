@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern ENGINE_API u8 Got_7101823BD8[];  // GOT entry 0x7101823BD8
-void Fn_AssetRef_C1ERKS_(void*, void*) __asm__("_ZN8AssetRefC1ERKS_");
-void Fn_TripleVectors_C1ERKS_(void*, void*) __asm__("_ZN13TripleVectorsC1ERKS_");
+void ConstructAssetRef(void*, void*) __asm__("_ZN8AssetRefC1ERKS_");
+void ConstructTripleVectors(void*, void*) __asm__("_ZN13TripleVectorsC1ERKS_");
 
 struct Obj470F80 {
     void* mUnk00;  // 0x00
@@ -26,22 +22,21 @@ struct Obj470F80 {
     u64 mUnk40;  // 0x40
     u8 mPad48[0x30];
     u64 mUnk78;  // 0x78
+    u64 mUnk80;  // 0x80
 };
 
 void Init470F80(Obj470F80* self, u8* a1);
 
 // 0x7100470F80
 void Init470F80(Obj470F80* self, u8* a1) {
-    u64 v0 = (u64)Got_7101823BD8;
-    self->mUnk00 = (u8*)v0 + 0x10;
+    self->mUnk00 = ((u8*)((u64)Got_7101823BD8)) + 0x10;
     At<Copy8<24>>(self, 0x8) = At<Copy8<24>>(a1, 0x8);
-    Fn_AssetRef_C1ERKS_((u8*)self + 0x20, (u8*)a1 + 0x20);
+    ConstructAssetRef((u8*)self + 0x20, (u8*)a1 + 0x20);
     At<Copy8<24>>(self, 0x30) = At<Copy8<24>>(a1, 0x30);
-    Fn_TripleVectors_C1ERKS_((u8*)self + 0x48, (u8*)a1 + 0x48);
+    ConstructTripleVectors((u8*)self + 0x48, (u8*)a1 + 0x48);
     u64 v7 = At<u64>(a1, 0x78);
     u64 v8 = At<u64>(a1, 0x80);
-    u32 v9 = At<u32>(a1, 0x87);
-    At<u32>(self, 0x87) = v9;
+    At<u32>(self, 0x87) = At<u32>(a1, 0x87);
     self->mUnk78 = v7;
-    At<u64>(self, 0x80) = v8;
+    self->mUnk80 = v8;
 }

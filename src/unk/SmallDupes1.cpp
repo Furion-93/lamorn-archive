@@ -46,10 +46,12 @@ struct Val12 {
 void SetOptional98(u8* self, void* unused, const Val12* v) __asm__("Fn_71010D6AC8");
 // 0x71010D6AC8
 void SetOptional98(u8* self, void* unused, const Val12* v) {
-    *(Val12*)(self + 0x98) = *v;
-    if (self[0xA4])
-        return;  // cold
-    self[0xA4] = 1;
+    if (*(bool*)(self + 0xA4)) {
+        *(Val12*)(self + 0x98) = *v;  // cold
+    } else {
+        *(Val12*)(self + 0x98) = *v;
+        *(bool*)(self + 0xA4) = true;
+    }
 }
 
 void SetOptional24(u8* self, void* unused, const Val12* v) __asm__("Fn_71010DB974");

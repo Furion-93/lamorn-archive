@@ -19,7 +19,6 @@ struct RefPairArrayAEE4E0 {
 
 void ReserveRefPairsAEE4E0(RefPairArrayAEE4E0* a, u64 count);  // 0x7100AEE4E0
 
-// M: the release loop latch branches inverted (b.eq exit + b loop instead of b.ne loop + b exit)
 // 0x7100AEE4E0
 void ReserveRefPairsAEE4E0(RefPairArrayAEE4E0* a, u64 count) {
     if ((u64)a->mCapacity >= count)
@@ -31,11 +30,11 @@ void ReserveRefPairsAEE4E0(RefPairArrayAEE4E0* a, u64 count) {
         RefPairAEE4E0* dst = data;
 #pragma nounroll
         for (RefPairAEE4E0* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
-            dst->mValue = src->mValue;
-            dst->mRef = src->mRef;
-            src->mValue = 0;
-            src->mRef = &gNullResource;
-            gNullResource.AddRef();
+            dst->mValue = src->mValue;  // count 100000
+            dst->mRef = src->mRef;  // count 100000
+            src->mValue = 0;  // count 100000
+            src->mRef = &gNullResource;  // count 100000
+            gNullResource.AddRef();  // count 100000
         }
         src = a->mData;
         if (a->mCount != 0) {
@@ -43,7 +42,7 @@ void ReserveRefPairsAEE4E0(RefPairArrayAEE4E0* a, u64 count) {
             RefPairAEE4E0* end = src + a->mCount;
 #pragma nounroll
             do {  // hot
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100000
                     it->mRef->Destroy();  // warm 400
             } while (++it != end);
             src = a->mData;

@@ -1,23 +1,19 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BEE0C[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-Floats3f Fn_71001B9490(u64, u64, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("Fn_71001B9490");
+extern u8 kNearlyEqualEps[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+Floats3f GetVelocity(u64, u64, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("Fn_71001B9490");
 
 struct ObjC71F90 {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     u64 mUnk08;  // 0x08
     u8 mPad10[0x8];
     u32 mUnk18;  // 0x18
@@ -29,9 +25,9 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
 // 0x7100C71F90
 u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u64 v0 = At<u64>(a2, 0x20);
-    Floats3f r0 = Fn_71001B9490(a1, v0, f0, f1, f2, f3, f4, f5, f6, f7);
+    Floats3f r0 = GetVelocity(a1, v0, f0, f1, f2, f3, f4, f5, f6, f7);
     f32 t0 = __builtin_fabsf(r0.f0);
-    f32 v1 = At<f32>(G_71013BEE0C, 0);
+    f32 v1 = At<f32>(kNearlyEqualEps, 0);
     f32 m2;
     f32 m11;
     f32 m7;
@@ -50,14 +46,14 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
         if (t1 < v1) {  // cold
             u64 v2 = self->mUnk08;  // cold
             f32 t2 = __builtin_fabsf(r0.f2);  // cold
-            f32 v3 = At<f32>((void*)v2, 0xC);  // cold
+            f32 v3 = At<f32>(v2, 0xC);  // cold
             if (!(t2 < v1)) {  // cold
                 m2 = v3;  // cold
                 m4 = v2;  // cold
                 goto tail1;  // cold
             } else {
                 f32 t3 = __builtin_fabsf(v3);  // cold
-                f32 v4 = At<f32>(G_71013BEEAC, 0);  // cold
+                f32 v4 = At<f32>(kEpsilon, 0);  // cold
                 if (!(t3 < v4)) {  // cold
                     m2 = v3;  // cold
                     m4 = v2;  // cold
@@ -73,7 +69,7 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
     tail0:;
     {
         u64 v5 = self->mUnk08;
-        f32 v6 = At<f32>((void*)v5, 0xC);
+        f32 v6 = At<f32>(v5, 0xC);
         m2 = v6;
         m4 = v5;
         goto tail1;
@@ -92,20 +88,20 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
             if (!ent0) {
                 goto tail4;
             } else {
-                u64 v8 = (u64)ent0;
-                u64 v11 = At<u64>((void*)v8, 0x20);
+                u8* v8 = (u8*)((u64)ent0);
+                u8* v11 = At<u8*>(v8, 0x20);
                 if (v11 == 0) {
                     goto tail4;
                 } else {
-                    u64 v12 = At<u64>(a2, 0x20);
-                    u64 v13 = At<u64>((void*)v11, 0x38);
-                    u64 v14 = At<u64>((void*)v12, 0x38);
-                    f32 v15 = At<f32>((void*)v13, 0x3C);
-                    f32 v16 = At<f32>((void*)v13, 0x40);
-                    f32 v17 = At<f32>((void*)v13, 0x44);
-                    f32 v18 = At<f32>((void*)v14, 0x3C);
-                    f32 v19 = At<f32>((void*)v14, 0x40);
-                    f32 v20 = At<f32>((void*)v14, 0x44);
+                    u8* v12 = At<u8*>(a2, 0x20);
+                    u8* v13 = At<u8*>(v11, 0x38);
+                    u8* v14 = At<u8*>(v12, 0x38);
+                    f32 v15 = At<f32>(v13, 0x3C);
+                    f32 v16 = At<f32>(v13, 0x40);
+                    f32 v17 = At<f32>(v13, 0x44);
+                    f32 v18 = At<f32>(v14, 0x3C);
+                    f32 v19 = At<f32>(v14, 0x40);
+                    f32 v20 = At<f32>(v14, 0x44);
                     f32 t12 = __builtin_fabsf(v15 - v18);
                     if (!(t12 < v1)) {
                         m11 = v15;
@@ -155,7 +151,7 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
         f32 t15 = m11 - m7;
         f32 t16 = m12 - m13;
         f32 t17 = m6 - m8;
-        f32 v21 = At<f32>((void*)m16, 0x10);
+        f32 v21 = At<f32>(m16, 0x10);
         f32 t18 = t16 * t16;
         f32 t19 = __builtin_elementwise_fma(t15, t15, t18);
         f32 t20 = v21 * v21;
@@ -184,7 +180,7 @@ u32 GetC71F90(ObjC71F90* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, f
     }
     tail3:;
     {
-        m62 = 0x0;
+        m62 = 0;
         goto tail8;
     }
     tail4:;

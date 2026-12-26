@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -34,7 +35,7 @@ void Fn_710034CA30(Obj34CA30* self, u64 a1, u64 a2) {
             u64 v5 = At<u64>((void*)l0, 0x28);  // cold
             At<u64>((void*)l1, 0x28) = v5;  // cold
             At<u8>((void*)l0, 0x20) = 0x0;  // cold
-            u64 nl0 = (u64)(u64)(u8*)l0 + 0x30;  // cold
+            u64 nl0 = (u64)(u64)(u8*)Opaque(l0) + 0x30;  // cold
             u64 nl1 = (u64)(u64)(u8*)l1 + 0x30;  // cold
             l0 = nl0;  // cold
             l1 = nl1;  // cold

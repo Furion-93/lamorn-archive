@@ -1,16 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_7100545E90[] __asm__("g_7100545E90");
 extern u8 G_71013BF3C8[] __asm__("g_71013BF3C8");
@@ -22,9 +19,7 @@ extern u8 G_7101874790[] __asm__("g_7101874790");
 extern u8 G_7101874794[] __asm__("g_7101874794");
 extern u8 G_710187479C[] __asm__("g_710187479C");
 
-struct ObjE202D0 {
-    u8 mData[1];
-};
+struct ObjE202D0;
 
 Floats4f InitE202D0(ObjE202D0* self);
 
@@ -50,6 +45,6 @@ Floats4f InitE202D0(ObjE202D0* self) {
     v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t7)), vdup_n_f32(0));
     v4f t10 = vcombine_f32(vget_low_f32(vsubq_f32(t9, t8)), vdup_n_f32(0));
     At<f32>(G_710187479C, 0) = vgetq_lane_f32(t10, 0);
-    At<u8>(G_710187479C, 0x4) = 0x1;
+    At<u8>(G_710187479C, 0x4) = 1;
     return {vgetq_lane_f32(t10, 0), vgetq_lane_f32(t9, 0), vgetq_lane_f32(t3, 0), vgetq_lane_f32(t6, 0)};
 }

@@ -2,7 +2,6 @@
 // Every function here matches the original byte for byte.
 #include "types.h"
 
-extern u8 G_71017E3918[] __asm__("g_71017E3918");
 extern u8 G_71017E3B18[] __asm__("g_71017E3B18");
 extern u8 G_71017E3B48[] __asm__("g_71017E3B48");
 extern u8 G_71017E3CC8[] __asm__("g_71017E3CC8");
@@ -158,6 +157,7 @@ extern u8 G_71017E9B18[] __asm__("g_71017E9B18");
 extern u8 G_71017E9C78[] __asm__("g_71017E9C78");
 extern u8 G_71017E9CA8[] __asm__("g_71017E9CA8");
 extern u8 G_71017E9ED0[] __asm__("g_71017E9ED0");
+extern u8 G_71017E9F00[] __asm__("g_71017E9F00");
 extern u8 G_7101978E34[] __asm__("g_7101978E34");
 extern u8 G_7101978E44[] __asm__("g_7101978E44");
 void T_71003C29F0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71003C29F0");
@@ -165,7 +165,6 @@ void T_71004C8C64(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_71005DA680(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71005DA680");
 void T_710065F944(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("_ZN2b510Dtor65F944D1Ev");
 void T_71006EA18C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71006EA18C");
-void T_71007F4FD0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71007F4FD0");
 void T_710106E180(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710106E180");
 void T_710106ED78(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710106ED78");
 void T_7101072794(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7101072794");
@@ -190,22 +189,6 @@ void T_71010A7DB0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_71010A8C14(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010A8C14");
 void T_71010AA5F0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71010AA5F0");
 void T_71011DB56C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_71011DB56C");
-
-// 0x710106D560 store-address
-void F_710106D560(u8* p) __asm__("Fn_710106D560");
-void F_710106D560(u8* p) { *(void**)(p + 0) = G_71017E3918; }
-
-// 0x710106D75C thunk
-void F_710106D75C(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_710106D75C");
-void F_710106D75C(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71007F4FD0((u64)(a0 + 8), a1, a2, a3, a4, a5, a6, a7); }
-
-// 0x710106D7D4 const
-u32 F_710106D7D4() __asm__("Fn_710106D7D4");
-u32 F_710106D7D4() { return 0xE420C194; }
-
-// 0x710106DA88 const
-u32 F_710106DA88() __asm__("Fn_710106DA88");
-u32 F_710106DA88() { return 0xE420C194; }
 
 // 0x710106DA94 offset
 u8* F_710106DA94(u8* p) __asm__("Fn_710106DA94");
@@ -4190,4 +4173,20 @@ u32 F_71010AA914() { return 0x0; }
 // 0x71010AA9D8 store-address
 void F_71010AA9D8(u8* p) __asm__("Fn_71010AA9D8");
 void F_71010AA9D8(u8* p) { *(void**)(p + 0) = G_71017E9ED0; }
+
+// 0x71010AAA3C const
+u32 F_71010AAA3C() __asm__("Fn_71010AAA3C");
+u32 F_71010AAA3C() { return 0x0; }
+
+// 0x71010AAA44 vcall-n
+void F_71010AAA44(u64 a0) __asm__("Fn_71010AAA44");
+void F_71010AAA44(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
+
+// 0x71010AAA50 store-address
+void F_71010AAA50(u8* p) __asm__("Fn_71010AAA50");
+void F_71010AAA50(u8* p) { *(void**)(p + 0) = G_71017E9F00; }
+
+// 0x71010AADB8 const
+u32 F_71010AADB8() __asm__("Fn_71010AADB8");
+u32 F_71010AADB8() { return 0x9E7E5C83; }
 

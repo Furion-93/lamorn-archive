@@ -1,21 +1,20 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct ObjFFEE5C {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0xB0];
     f32 mUnkD8;  // 0xD8
     f32 mUnkDC;  // 0xDC
     f32 mUnkE0;  // 0xE0
+    f32 mUnkE4;  // 0xE4
+    f32 mUnkE8;  // 0xE8
+    f32 mUnkEC;  // 0xEC
 };
 
 void* InitFFEE5C(ObjFFEE5C* self, f32 f0, f32 f1, f32 f2, f32 f3);
@@ -35,16 +34,12 @@ void* InitFFEE5C(ObjFFEE5C* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         m3 = f3;
     } else {
         u64 v0 = self->mUnk20;
-        f32 v1 = At<f32>(self, 0xE4);
-        u64 v3 = At<u64>((void*)v0, 0x38);
-        f32 v4 = At<f32>((void*)v3, 0x3C);
-        f32 v5 = At<f32>((void*)v3, 0x40);
-        f32 v2 = At<f32>(self, 0xE8);
-        f32 t0 = v5 - v2;
-        f32 v6 = At<f32>(self, 0xEC);
+        f32 v1 = self->mUnkE4;
+        u64 v3 = At<u64>(v0, 0x38);
+        f32 v4 = At<f32>(v3, 0x3C);
+        f32 t0 = At<f32>(v3, 0x40) - self->mUnkE8;
         f32 t1 = v4 - v1;
-        f32 v7 = At<f32>((void*)v3, 0x44);
-        f32 t2 = v7 - v6;
+        f32 t2 = At<f32>(v3, 0x44) - self->mUnkEC;
         v4f t3 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
         v4f t4 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(f0, vdupq_n_f32(0), 0), 0), t3, 0);
         v4f t5 = vcombine_f32(vrecpe_f32(vget_low_f32(t4)), vdup_n_f32(0));
@@ -54,10 +49,9 @@ void* InitFFEE5C(ObjFFEE5C* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         self->mUnkD8 = t6;
         self->mUnkDC = t7;
         self->mUnkE0 = t8;
-        u64 v8 = At<u64>((void*)v0, 0x38);
-        u32 v9 = At<u32>((void*)v8, 0x44);
-        u64 v10 = At<u64>((void*)v8, 0x3C);
-        At<u64>(self, 0xE4) = v10;
+        u64 v8 = At<u64>(v0, 0x38);
+        u32 v9 = At<u32>(v8, 0x44);
+        At<u64>(self, 0xE4) = At<u64>(v8, 0x3C);
         At<u32>(self, 0xEC) = v9;
         m5 = self;
         m0 = t8;

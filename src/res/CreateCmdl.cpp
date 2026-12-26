@@ -1,66 +1,66 @@
 // The CMDL and SMDL factories: make_shared a model resource from the game allocator, then wrap the
 // shared pointer in a second make_shared object that is returned. Names are guesses.
 #include "memory/SmallAllocator.h"
-#include "shapes/MakeSharedValue.h"
-#include "util/KeyedSharedPtr.h"
+#include "res/FactoryResources.h"
 
-extern ENGINE_API u8 G_71017B1790[] __asm__("g_71017B1790");  // CMDL control block vtable (GOT)
-extern ENGINE_API u8 G_71017B17C0[] __asm__("g_71017B17C0");  // SMDL control block vtable (GOT)
-extern ENGINE_API u8 G_71017B15F8[] __asm__("g_71017B15F8");  // CMDL model vtable (GOT)
-extern ENGINE_API u8 G_71017B1650[] __asm__("g_71017B1650");  // SMDL model vtable (GOT)
-extern ENGINE_API u8 G_71017B1700[] __asm__("g_71017B1700");  // the wrapper's vtable (GOT)
+extern ENGINE_API u8 kModelBlockVtable[] __asm__("g_71017B1790");         // CMDL (GOT)
+extern ENGINE_API u8 kModelVtable[] __asm__("g_71017B15F8");              // CMDL (GOT)
+extern ENGINE_API u8 kSkinnedModelBlockVtable[] __asm__("g_71017B17C0");  // SMDL (GOT)
+extern ENGINE_API u8 kSkinnedModelVtable[] __asm__("g_71017B1650");       // SMDL (GOT)
+extern u8 kModelHolderBlockVtable[] __asm__("g_71017B0BD8");
+extern ENGINE_API u8 kModelHolderVtable[] __asm__("g_71017B1700");  // GOT
 void FillBytes(void* dst, int value, size_t size) __asm__("memset");
-extern u8 G_71017B0BD8[] __asm__("g_71017B0BD8");             // the wrapper's control block vtable
 
-template <u8* CtrlVtbl, u8* ObjVtbl>
+template <u8* BlockVtable, u8* ObjectVtable>
 [[gnu::always_inline]] inline ShapeShared CreateModel() {
-    u8* block = (u8*)AllocGameMemory(0x150, 1, 0x23, nullptr);
-    *(u64*)(block + 0x18) = 0;
-    *(u32*)(block + 0x20) = 1;
-    *(u32*)(block + 0x28) = 5;
-    *(u32*)(block + 0x98) = 0;
-    *(s32*)(block + 8) = 1;
-    *(u64*)(block + 0xE0) = 0;
-    *(u64*)(block + 0xE8) = 0;
-    *(u8**)block = CtrlVtbl + 0x10;
-    FillBytes(block + 0x2C, 0, 0x69);
-    *(u64*)(block + 0xFC) = 0;
-    *(u8**)(block + 0xF0) = block + 0x9C;
-    *(u64*)(block + 0x118) = 0;
-    *(u64*)(block + 0x120) = 0;
-    *(u64*)(block + 0x114) = 0;
-    *(u64*)(block + 0x128) = 0;
-    *(u64*)(block + 0x130) = 0;
-    *(u8**)(block + 0x10) = ObjVtbl + 0x10;
-    *(s32*)(block + 0xF8) = -1;
-    *(u64*)(block + 0x104) = 0;
-    *(u64*)(block + 0x10C) = 0;
-    *(u64*)(block + 0x138) = 0;
-    *(u64*)(block + 0x140) = 0;
-    *(u64*)(block + 0x148) = 0;
+    typedef SharedBlock<ModelResource> ModelBlock;
+    ModelBlock* modelBlock = (ModelBlock*)AllocGameMemory(sizeof(ModelBlock), 1, 0x23, nullptr);
+    ModelResource* model = &modelBlock->mObject;
+    model->mUnk08 = 0;
+    model->mUnk10 = 1;
+    model->mUnk18 = 5;
+    model->mUnk88 = 0;
+    modelBlock->mRefCount = 1;
+    model->mUnkD0 = 0;
+    model->mUnkD8 = 0;
+    modelBlock->mVtable = BlockVtable + kVtableHeader;
+    FillBytes(model->mUnk1C, 0, 0x69);
+    // the clears of mUnkEC go in pairs, as the original stores them; the last two overlap
+    *(u64*)&model->mUnkEC[0] = 0;
+    model->mStorage = model->mStorage8C;
+    *(u64*)&model->mUnkEC[7] = 0;
+    model->mUnk110 = 0;
+    *(u64*)&model->mUnkEC[6] = 0;
+    model->mUnk118 = 0;
+    model->mUnk120 = 0;
+    model->mVtable = ObjectVtable + kVtableHeader;
+    model->mUnkE8 = -1;
+    *(u64*)&model->mUnkEC[2] = 0;
+    *(u64*)&model->mUnkEC[4] = 0;
+    model->mUnk128 = 0;
+    model->mUnk130 = 0;
+    model->mData = nullptr;
     RefCounted* empty = &gEmptyKeyedObject;
     empty->AddRef();
     ReleaseSharedValue(empty);
 
-    u8* wrap = (u8*)AllocGameMemory(0x50, 1, 0x23, nullptr);
-    *(s32*)(wrap + 8) = 1;
-    *(u8**)(wrap + 0x10) = G_71017B1700 + 0x10;
-    *(u8**)(wrap + 0x18) = block + 0x10;
-    *(u8**)(wrap + 0x20) = block;
-    *(u8**)wrap = G_71017B0BD8;
-    ((RefCounted*)block)->AddRef();
-    *(u64*)(wrap + 0x28) = 0;
-    *(RefCounted**)(wrap + 0x30) = empty;
-    empty->AddRef();
-    *(u64*)(wrap + 0x38) = 0;
-    *(RefCounted**)(wrap + 0x40) = empty;
-    empty->AddRef();
-    *(u64*)(wrap + 0x48) = 0;
-    ShapeShared r = {wrap + 0x10, wrap};
+    typedef SharedBlock<ModelHolder> HolderBlock;
+    HolderBlock* holderBlock = (HolderBlock*)AllocGameMemory(sizeof(HolderBlock), 1, 0x23, nullptr);
+    ModelHolder* holder = &holderBlock->mObject;
+    holderBlock->mRefCount = 1;
+    holder->mVtable = kModelHolderVtable + kVtableHeader;
+    holder->mModel.mPtr = model;
+    holder->mModel.mOwner = modelBlock->AsOwner();
+    holderBlock->mVtable = kModelHolderBlockVtable;
+    modelBlock->AsOwner()->AddRef();
+    holder->mUnk18.SetEmpty(empty);
+    holder->mUnk28.SetEmpty(empty);
+    holder->mBuffer38 = nullptr;
+    ShapeShared result = holderBlock->AsShared();
     empty->AddRef();
     ReleaseSharedValue(empty);
-    ReleaseSharedValueWarm((RefCounted*)block);
-    return r;
+    ReleaseSharedValueWarm(modelBlock->AsOwner());
+    return result;
 }
 
 ShapeShared CreateCmdl() __asm__("_Z10CreateCmdlv");
@@ -68,10 +68,10 @@ ShapeShared CreateSmdl() __asm__("_Z10CreateSmdlv");
 
 // 0x7100BA1D00
 ShapeShared CreateCmdl() {
-    return CreateModel<G_71017B1790, G_71017B15F8>();
+    return CreateModel<kModelBlockVtable, kModelVtable>();
 }
 
 // 0x7100BA1F20
 ShapeShared CreateSmdl() {
-    return CreateModel<G_71017B17C0, G_71017B1650>();
+    return CreateModel<kSkinnedModelBlockVtable, kSkinnedModelVtable>();
 }

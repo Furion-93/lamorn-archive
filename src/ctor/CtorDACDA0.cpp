@@ -1,8 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 // M: equiv --real --no-step-in (tools/synth/HexStepDACDA0.py, 20 states) REAL-EQUAL 100/100 % (the result is the
 // 12-byte cell in x0/x1). [[gnu::cold]] (-Os) avoids the tail-duplicated returns; the block order still differs.
 #include "types.h"
-
 
 struct ObjDACDA0 {
     u32 mUnk00;  // 0x00

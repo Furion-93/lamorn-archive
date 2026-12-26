@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 
 struct Obj543C40 {
-    u8 mPad0[0x40];
+    u8 mPad00[0x40];
     u32 mUnk40;  // 0x40
     u8 mPad44[0x8];
     f32 mUnk4C;  // 0x4C
@@ -32,7 +28,7 @@ Floats4f Init543C40(Obj543C40* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3);
 Floats4f Init543C40(Obj543C40* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     f32 v0 = self->mUnk50;
     f32 t0 = __builtin_fabsf(v0);
-    f32 v1 = At<f32>(G_71013BEEAC, 0);
+    f32 v1 = At<f32>(kEpsilon, 0);
     void* m7;
     f32 m0;
     f32 m1;
@@ -46,7 +42,7 @@ Floats4f Init543C40(Obj543C40* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         m2 = v1;  // cold
         m3 = f3;  // cold
     } else {
-        f32 v3 = At<f32>(a1, 0x0);
+        f32 v3 = At<f32>(a1, 0);
         f32 v4 = At<f32>(a1, 0x4);
         f32 v5 = self->mUnk60;
         f32 v6 = self->mUnk64;
@@ -55,7 +51,7 @@ Floats4f Init543C40(Obj543C40* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 v7 = At<f32>(a1, 0x8);
         f32 v8 = self->mUnk68;
         u32 v9 = self->mUnk40;
-        f32 t3 = ((u32)(v9 & 0x8u) == 0) ? v0 : 1.0f;
+        f32 t3 = ((u32)(v9 & 8) == 0) ? v0 : 1.0f;
         f32 t4 = v7 - v8;
         f32 v10 = self->mUnk4C;
         f32 t5 = v0 * t2;
@@ -70,6 +66,6 @@ Floats4f Init543C40(Obj543C40* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         m2 = v11;
         m3 = v4;
     }
-    At<f32>((void*)m7, 0x4) = m0;
+    At<f32>(m7, 0x4) = m0;
     return {m0, m1, m2, m3};
 }

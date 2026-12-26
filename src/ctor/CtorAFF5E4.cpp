@@ -1,21 +1,17 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71004C99A4[] __asm__("g_71004C99A4");
-extern u8 G_71013BFAC4[] __asm__("g_71013BFAC4") __attribute__((aligned(4)));
-extern u8 G_7101812E88[] __asm__("g_7101812E88");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 kZero3[] __asm__("g_71013BFAC4") __attribute__((aligned(4)));
+extern u8 Vtable_7101812E88[] __asm__("g_7101812E88");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 void _ZN10DamageInfoC2Ev(void*) __asm__("_ZN10DamageInfoC2Ev");
 void Fn_71007EE40C(void*) __asm__("Fn_71007EE40C");
 
 struct ObjAFF5E4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
     u64 mUnk50;  // 0x50
@@ -80,41 +76,41 @@ void Fn_7100AFF5E4(ObjAFF5E4* self, u64 a1) __asm__("Fn_7100AFF5E4");
 
 // 0x7100AFF5E4
 void Fn_7100AFF5E4(ObjAFF5E4* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnkC0 = 0x0;
-    self->mUnk00 = G_7101812E88;
+    ComponentBaseCtor(self, a1);
+    self->mUnkC0 = 0;
+    self->mVtable = Vtable_7101812E88;
     self->mUnkB0 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
     self->mUnkB8 = 0xFFFFFFFF;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk70 = G_71004C99A4;
-    self->mUnk78 = 0x0;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    self->mUnk90 = 0x0;
+    self->mUnk78 = 0;
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    self->mUnk90 = 0;
     self->mUnk98 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkA0 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkA8 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnkF0 = 0x0;
-    self->mUnkF8 = 0x0;
+    self->mUnkF0 = 0;
+    self->mUnkF8 = 0;
     _ZN10DamageInfoC2Ev((u8*)self + 0x100);
-    self->mUnk5A8 = 0x0;
-    At<u64>(self, 0x5AC) = 0x0;
+    self->mUnk5A8 = 0;
+    At<u64>(self, 0x5AC) = 0;
     Fn_71007EE40C((u8*)self + 0x5B4);
-    self->mUnk5E4 = 0x0;
-    self->mUnk624 = 0x0;
+    self->mUnk5E4 = 0;
+    self->mUnk624 = 0;
     self->mUnk5C8 = 0xFFFFFFFF00000002;
-    u64 v0 = At<u64>(G_71013BFAC4, 0);
-    u32 v1 = At<u32>(G_71013BFAC4, 0x8);
+    u64 v0 = At<u64>(kZero3, 0);
+    u32 v1 = At<u32>(kZero3, 0x8);
     self->mUnk5D0 = 0xFFFFFFFF;
     self->mUnk6A0 = 0xFFFFFFFF;
-    self->mUnk634 = 0x0;
+    self->mUnk634 = 0;
     self->mUnk638 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk640 = 0x0;
+    self->mUnk640 = 0;
     self->mUnk5F0 = v1;
     self->mUnk5E8 = v0;
     At<u64>(self, 0x654) = 0x7F7FFFFF00000000;
@@ -122,18 +118,18 @@ void Fn_7100AFF5E4(ObjAFF5E4* self, u64 a1) {
     self->mUnk648 = 0x7F7FFFFFFFFFFFFF;
     At<u64>(self, 0x66C) = 0x7F7FFFFFFFFFFFFF;
     self->mUnk678 = 0x7F7FFFFF;
-    self->mUnk650 = 0x0;
-    self->mUnk664 = 0x0;
-    self->mUnk668 = 0x0;
-    self->mUnk674 = 0x0;
-    self->mUnk676 = 0x0;
-    self->mUnk68C = 0x0;
-    self->mUnk698 = 0x0;
-    self->mUnk695 = 0x0;
+    self->mUnk650 = 0;
+    self->mUnk664 = 0;
+    self->mUnk668 = 0;
+    self->mUnk674 = 0;
+    self->mUnk676 = 0;
+    self->mUnk68C = 0;
+    self->mUnk698 = 0;
+    self->mUnk695 = 0;
     self->mUnk6A8 = 0x100000000;
-    At<u32>(self, 0x691) = 0x0;
-    At<u64>(self, 0x67C) = 0x0;
-    At<u64>(self, 0x684) = 0x0;
-    self->mUnk690 = 0x1;
-    self->mUnk6B0 = 0x1;
+    At<u32>(self, 0x691) = 0;
+    At<u64>(self, 0x67C) = 0;
+    At<u64>(self, 0x684) = 0;
+    self->mUnk690 = 1;
+    self->mUnk6B0 = 1;
 }

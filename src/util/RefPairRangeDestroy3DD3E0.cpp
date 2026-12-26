@@ -34,3 +34,23 @@ void DestroyRefPairRange3DD7F0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end)
             begin->mFirst.mPtr->Destroy();  // cold
     }
 }  // hot
+
+struct RefPairItemA5B010 {
+    u8 mUnk00[0x28];
+    TRef<RefCounted> mFirst;   // 0x28
+    u64 mUnk30;
+    TRef<RefCounted> mSecond;  // 0x38
+};
+
+void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end) __asm__("Fn_7100A5B010");  // 0x7100A5B010
+
+// 0x7100A5B010
+void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end) {
+#pragma nounroll
+    for (; begin != end; ++begin) {
+        if (__atomic_sub_fetch(&begin->mSecond.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100
+            begin->mSecond.mPtr->Destroy();  // count 1
+        if (__atomic_sub_fetch(&begin->mFirst.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+            begin->mFirst.mPtr->Destroy();  // cold
+    }
+}  // hot

@@ -1,104 +1,86 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/InlineRelease.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 void Fn_7100F236D4(void*, u64) __asm__("Fn_7100F236D4");
 
 struct Obj116B410 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u32 mUnk18;  // 0x18
     u8 mPad1C[0x4];
     u64 mUnk20;  // 0x20
 };
 
-void Fn_710116B410(Obj116B410* self, u8* a1) __asm__("Fn_710116B410");
+struct Arg1_116B410 {
+    u8 mPad00[0x20];
+    u64 mUnk20;  // 0x20
+};
+
+void Fn_710116B410(Obj116B410* self, Arg1_116B410* a1) __asm__("Fn_710116B410");
 
 // 0x710116B410
-void Fn_710116B410(Obj116B410* self, u8* a1) {
+void Fn_710116B410(Obj116B410* self, Arg1_116B410* a1) {
     alignas(16) u8 frame[0x20];
     u64 v0 = (u64)(s32)self->mUnk18;
     Fn_7100F236D4((u8*)a1 + 0x8, v0);
-    u32 v1 = self->mUnk18;
-    if (!((s32)v1 < (s32)0x1u)) {
+    if (!((s32)self->mUnk18 < (s32)1)) {
         u64 v2 = (u64)Got_7101822E08;
-        u64 l0 = 0x0;
+        u64 l0 = 0;
         for (;;) {
-            u64 v3 = self->mUnk20;
-            u64 t0 = (u64)(l0 << 4);
-            u64 t1 = (u64)((Stride<16>*)(u64)v3 + l0);
-            u64 v4 = At<u64>((void*)t1, 0x0);
+            u64 t0 = l0 << 4;
+            u8* t1 = (u8*)((u64)((Stride<16>*)(u64)self->mUnk20 + l0));
+            u64 v4 = At<u64>(t1, 0);
             u64 m1;
             u64 m0;
             if (v4 == 0) {
-                m1 = 0x0;
+                m1 = 0;
                 m0 = v2;
             } else {
-                u64 v5 = At<u64>((void*)v4, 0x0);
-                u64 v6 = At<u64>((void*)v5, 0x20);
-                new ((frame + 0x0)) Result(((Result (*)(u64))v6)(v4));
-                u64 v7 = At<u64>(frame, 0x0);
+                new (frame) Result(((Result (*)(u64))(At<u64>(At<u8*>(v4, 0), 0x20)))(v4));
+                u64 v7 = At<u64>(frame, 0);
                 u64 v8 = At<u64>(frame, 0x8);
-                At<u64>(frame, 0x0) = 0x0;
+                At<u64>(frame, 0) = 0;
                 At<u64>(frame, 0x8) = v2;
                 m1 = v7;
                 m0 = v8;
             }
-            __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-            u64 v9 = At<u64>(a1, 0x20);
-            u64 t6 = (u64)(v9 + (l0 << 4));
-            u64 v10 = At<u64>((void*)t6, 0x0);
+            ADD_REF_COUNT(v2);
+            u64 v9 = a1->mUnk20;
+            u8* t6 = (u8*)((u64)(v9 + (l0 << 4)));
+            u64 v10 = At<u64>(t6, 0);
             u64 m24;
             if (v10 == m1) {
                 m24 = m0;
             } else {
-                ReleaseRefAtWarm100((u8*)t6 + 0x8);
-                At<u64>((void*)t6, 0x0) = m1;
-                At<u64>((void*)t6, 0x8) = m0;
-                __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+                ReleaseRefAtWarm100(t6 + 0x8);
+                At<u64>(t6, 0) = m1;
+                At<u64>(t6, 0x8) = m0;
+                ADD_REF_COUNT(v2);
                 m24 = v2;
             }
-            u32 m29;
-            u32 t16 = __atomic_sub_fetch((u32*)((u8*)m24 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-            m29 = t16;
-            if ((s32)m29 <= (s32)0x0u) {
-                u64 v15 = At<u64>((void*)m24, 0x0);  // warm 300
-                u64 v16 = At<u64>((void*)v15, 0x8);  // warm 300
-                ((void (*)(u64))v16)(m24);  // warm 300
+            if ((s32)DROP_REF_COUNT(m24) <= 0) {
+                ((void (*)(u64))(At<u64>(At<u8*>(m24, 0), 0x8)))(m24);  // warm 300
             }
-            if (!(v4 == 0)) {
-                u64 v17 = At<u64>(frame, 0x8);
-                u32 m39;
-                u32 t20 = __atomic_sub_fetch((u32*)((u8*)v17 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-                m39 = t20;
-                if ((s32)m39 <= (s32)0x0u) {
+            if (v4 != 0) {
+                if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
                     u64 v18 = At<u64>(frame, 0x8);  // cold
-                    u64 v19 = At<u64>((void*)v18, 0x0);  // cold
-                    u64 v20 = At<u64>((void*)v19, 0x8);  // cold
-                    ((void (*)(u64))v20)(v18);  // cold
+                    ((void (*)(u64))(At<u64>(At<u8*>(v18, 0), 0x8)))(v18);  // cold
                 }
             }
             u64 v21 = (u64)(s32)self->mUnk18;
             if ((s64)(u64)((u64)l0 + 0x1) < (s64)v21) {
-                u64 nl0 = (u64)((u64)l0 + 0x1);
-                l0 = nl0;
+                l0 = (u64)l0 + 0x1;
                 continue;
-            } else {
-                break;
             }
+            break;
         }
     }
 }

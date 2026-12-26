@@ -85,6 +85,8 @@ Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebie
 Es geht nur eins von beiden: Freies Spiel schaltet den Randomizer aus und umgekehrt. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
+**Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter. Im Original gibt es das nicht.
+
 ## Paket mit Launcher (Windows und Linux)
 
 `tools/package.py` baut aus `build/x86link/mp4.exe` ein Paket für Spieler: `build/package/MP4.zip` mit dem Launcher

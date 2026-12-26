@@ -31,36 +31,27 @@ void JobPtrSet::HashSet::Reserve(size_t n) {
 
 // 0x7100AC5AA8
 void JobPtrSet::ReserveInline(size_t n) {
-    if (n > 4 && !mLarge) {
-        mLarge = 1;
-        mSet.Reserve(n);
-        if (mInlineCount != 0) {
-            void** item = mInline;
-            for (s64 bytes = (s64)mInlineCount << 3; bytes != 0; bytes -= 8, ++item)
-                mSet.InsertFrom(*item);
-        }
-        mSet.mCursor = mSet.mBegin;
-    }
+    if (n < 5 || mLarge)
+        return;
+    mLarge = 1;  // cold
+    mSet.Reserve(n);  // cold
+    for (void **it = mInline, **end = it + mInlineCount; it != end; it++)  // cold
+        mSet.InsertFrom(*it);  // cold
+    mSet.mCursor = mSet.mBegin;  // cold
 }
 
 // 0x7100BAE2DC
-void JobPtrSet::HashSet::Insert(void* const& value) {
-    s32 count = mCount;
-    if (mCapacity <= count) {
-        Reserve(mCapacity != 0 ? mCapacity << 1 : 4);  // cold
-        count = mCount;  // cold
-    }
-    mCount = count + 1;
-    static_cast<void**>(mBegin)[count] = value;
+[[gnu::cold]] void JobPtrSet::HashSet::Insert(void* const& value) {  // hot
+    if (mCount >= mCapacity)  // cold
+        Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+    void** slot = &static_cast<void**>(mBegin)[mCount++];
+    *slot = value;
 }
 
 // 0x7100BAE278
-void JobPtrSet::HashSet::InsertFrom(void* const& value) {
-    s32 count = mCount;
-    if (mCapacity <= count) {
-        Reserve(mCapacity != 0 ? mCapacity << 1 : 4);  // cold
-        count = mCount;  // cold
-    }
-    mCount = count + 1;
-    static_cast<void**>(mBegin)[count] = value;
+[[gnu::cold]] void JobPtrSet::HashSet::InsertFrom(void* const& value) {  // hot
+    if (mCount >= mCapacity)  // cold
+        Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+    void** slot = &static_cast<void**>(mBegin)[mCount++];
+    *slot = value;
 }

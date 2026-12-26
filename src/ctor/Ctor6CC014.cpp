@@ -1,13 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-extern u8 G_71017EE560[] __asm__("g_71017EE560");
+extern u8 Vtable_71017EE560[] __asm__("g_71017EE560");
 void Fn_7100554B5C(void*, u64) __asm__("Fn_7100554B5C");
-void Fn_Obj56FAA8_C2Eh(void*, u64) __asm__("_ZN9Obj56FAA8C2Eh");
+void ConstructObj56FAA8(void*, u64) __asm__("_ZN9Obj56FAA8C2Eh");
 
 struct Obj6CC014 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x9C];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x9C];
     u8 mUnkA4;  // 0xA4
     u8 mPadA5[0x3];
     u64 mUnkA8;  // 0xA8
@@ -28,16 +29,16 @@ void Fn_71006CC014(Obj6CC014* self, u64 a1) __asm__("Fn_71006CC014");
 // 0x71006CC014
 void Fn_71006CC014(Obj6CC014* self, u64 a1) {
     Fn_7100554B5C(self, a1);
-    self->mUnk00 = G_71017EE560;
-    Fn_Obj56FAA8_C2Eh((u8*)self + 0x18, 0x1);
-    self->mUnkA4 = 0x0;
-    self->mUnkC8 = 0x0;
-    self->mUnkE4 = 0x0;
-    self->mUnkE8 = 0x0;
-    self->mUnkEC = 0x0;
+    self->mVtable = Vtable_71017EE560;
+    ConstructObj56FAA8((u8*)self + 0x18, 1);
+    self->mUnkA4 = 0;
+    self->mUnkC8 = 0;
+    self->mUnkE4 = 0;
+    self->mUnkE8 = 0;
+    self->mUnkEC = 0;
     self->mUnkA8 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkB0 = 0xFFFFFFFFFFFFFFFF;
-    asm volatile("" ::: "memory");
+    KEEP_STORE_ORDER();
     self->mUnkB8 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnkC0 = 0x0;
+    self->mUnkC0 = 0;
 }

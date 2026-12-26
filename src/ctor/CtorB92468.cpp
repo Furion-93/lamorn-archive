@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -75,7 +76,7 @@ u64 Fn_7100B92468(ObjB92468* self, u64 a1, u8* a2, u8* a3) {
     At<u64>(self, 0x62) = 0x0;
     At<u64>(self, 0x6A) = 0x0;
     self->mUnk72 = 0x0;
-    u64 r1 = Fn_AssetRef_C1ERKS_((u8*)self + 0x78, (u8*)a2 + 0x8);
+    u64 r1 = Fn_AssetRef_C1ERKS_(Opaque((u8*)self + 0x78), (u8*)a2 + 0x8);
     u64 v8 = At<u64>(a2, 0x18);
     self->mUnk88 = v8;
     u32 v9 = (u32)self->mUnk80;

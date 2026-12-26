@@ -1,24 +1,20 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017CCF50[] __asm__("g_71017CCF50");
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
-void Fn_Object64D4C8_C2Ev(void*) __asm__("_ZN12Object64D4C8C2Ev");
+extern u8 Vtable_71017CCF50[] __asm__("g_71017CCF50");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+void ConstructObject64D4C8(void*) __asm__("_ZN12Object64D4C8C2Ev");
 
 struct Obj64D454 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x30];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x30];
     u32 mUnk38;  // 0x38
     u8 mPad3C[0x4];
     u64 mUnk40;  // 0x40
@@ -40,21 +36,21 @@ void Fn_710064D454(Obj64D454* self, u64 a1) __asm__("Fn_710064D454");
 
 // 0x710064D454
 void Fn_710064D454(Obj64D454* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_71017CCF50;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_71017CCF50;
     self->mUnk38 = 0xFFFFFFFF;
-    self->mUnk40 = 0x0;
-    Fn_Object64D4C8_C2Ev((u8*)self + 0x48);
+    self->mUnk40 = 0;
+    ConstructObject64D4C8((u8*)self + 0x48);
     self->mUnk140 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk148 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk150 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk168 = 0x0;
-    At<u64>(self, 0x16C) = 0x0;
-    At<u64>(self, 0x174) = 0x0;
-    self->mUnk17C = 0x0;
-    u64 r2 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r2, 0x10);
-    At<Copy8<16>>(self, 0x180) = At<Copy8<16>>((void*)r2, 0x0);
+    self->mUnk168 = 0;
+    At<u64>(self, 0x16C) = 0;
+    At<u64>(self, 0x174) = 0;
+    self->mUnk17C = 0;
+    u64 r2 = GetNoRef();
+    u32 v0 = At<u32>(r2, 0x10);
+    At<Copy8<16>>(self, 0x180) = At<Copy8<16>>(r2, 0);
     self->mUnk190 = v0;
-    self->mUnk194 = 0x0;
+    self->mUnk194 = 0;
 }

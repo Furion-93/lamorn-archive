@@ -78,3 +78,78 @@ AllocSize MeasureElemArrayInline(AllocSize* acc, CInputStream& in) {
     }
     return *acc;
 }
+
+AllocSize MeasureElemA4AC60(CInputStream& in) __asm__("_Z23SkipAllPropertiesInlineR12CInputStream");
+AllocSize MeasureElemArrayResultA4AC60(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A4AC60");
+// 0x7100A4AC60
+AllocSize MeasureElemArrayResultA4AC60(AllocSize* acc, CInputStream& in) {  // hot 1000000
+    u32 count = in.ReadLong();
+    if (count != 0) {
+        acc->mAlign = acc->mAlign > 4 ? acc->mAlign : 4;  // cold
+        acc->mSize = ((acc->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
+        do {
+            AllocSize s = MeasureElemA4AC60(in);  // cold
+            u64 align = acc->mAlign;  // cold
+            u64 size;  // cold
+            if (s.mSize != 0) {  // cold
+                align = align > s.mAlign ? align : s.mAlign;  // cold
+                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
+            } else {
+                size = acc->mSize;  // warm 100
+            }
+            acc->mAlign = align;  // cold
+            acc->mSize = size;  // cold
+        } while (--count != 0);  // cold
+    }
+    return *acc;
+}
+
+AllocSize MeasureElemFE72F0(CInputStream& in) __asm__("Fn_71011D54F0");
+AllocSize MeasureElemArrayResultFE72F0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100FE72F0");
+// 0x7100FE72F0
+AllocSize MeasureElemArrayResultFE72F0(AllocSize* acc, CInputStream& in) {  // hot 1000000
+    u32 count = in.ReadLong();
+    if (count != 0) {
+        acc->mAlign = acc->mAlign > 4 ? acc->mAlign : 4;  // cold
+        acc->mSize = ((acc->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
+        do {
+            AllocSize s = MeasureElemFE72F0(in);  // cold
+            u64 align = acc->mAlign;  // cold
+            u64 size;  // cold
+            if (s.mSize != 0) {  // cold
+                align = align > s.mAlign ? align : s.mAlign;  // cold
+                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
+            } else {
+                size = acc->mSize;  // warm 100
+            }
+            acc->mAlign = align;  // cold
+            acc->mSize = size;  // cold
+        } while (--count != 0);  // cold
+    }
+    return *acc;
+}
+
+AllocSize MeasureElem11D1960(CInputStream& in) __asm__("Fn_71011D1B38");
+AllocSize MeasureElemArrayResult11D1960(AllocSize* acc, CInputStream& in) __asm__("Fn_71011D1960");
+// 0x71011D1960
+AllocSize MeasureElemArrayResult11D1960(AllocSize* acc, CInputStream& in) {  // hot 1000000
+    u32 count = in.ReadLong();
+    if (count != 0) {
+        acc->mAlign = acc->mAlign > 4 ? acc->mAlign : 4;  // cold
+        acc->mSize = ((acc->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
+        do {
+            AllocSize s = MeasureElem11D1960(in);  // cold
+            u64 align = acc->mAlign;  // cold
+            u64 size;  // cold
+            if (s.mSize != 0) {  // cold
+                align = align > s.mAlign ? align : s.mAlign;  // cold
+                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
+            } else {
+                size = acc->mSize;  // warm 100
+            }
+            acc->mAlign = align;  // cold
+            acc->mSize = size;  // cold
+        } while (--count != 0);  // cold
+    }
+    return *acc;
+}

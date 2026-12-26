@@ -8,6 +8,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <algorithm>
 #include <chrono>
 #include <vector>
 
@@ -57,15 +58,25 @@ static void CloseMap2() { sClosed++; }
 #include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Pages.h"
 #include "Check.h"
+#include "port/Weather.h"
 
 namespace {
-int sSteps, sUpdates;
+int sSteps, sUpdates, sPosts;
+bool sDisplays;
 struct { u8 bytes[0x70]; int count; } sRequest;
 float sAdded;
 }  // namespace
 
 // the game's functions
 void __real_fn_7101328E8C(u8*, u8*, float) {}
+extern "C" GAME void __real_fn_7100135F98(u8*, u8*, u8*, void*, const void*, const void*) { sPosts++; }
+extern "C" GAME void __real__Z10Init138890P9Obj138890PhS1_S1_S1_(u8*, u8*, u8*, u8*, u8*) {}
+extern "C" GAME bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) __asm__("_Z13RaycastBD1638P11WorldBD1638PK10Vec3BD1638S3_PS1_Pbf");
+bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) {
+    hit[0] = start[0], hit[1] = 3, hit[2] = start[2];
+    return *found = true;
+}
+extern "C" GAME void __wrap_fn_7100135F98(u8*, u8*, u8*, void*, const void*, const void*);
 u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8*, float seconds) { return sUpdates++, (u64)(seconds * 100); }
 void __real__Z11Init1266C0CP10Obj1266C0CPhf(u8*, u8*, float) {}
 static float* ValueOf(u8* inventory, const u8* key) { return &At<float>(At<u8*>(inventory, 0x60) + (key - At<u8*>(inventory, 0x50)) / 20 * 24, 0); }
@@ -109,6 +120,17 @@ void Fn_710074DB30(u8*, u8*, const u8* m) { sWindow.key = At<const char*>(m, 8),
 static bool sScene;
 bool mp4x_scene_runs() { return sScene; }
 void mp4x_memo(u8*) {}
+void mp4x_story_frame(u8*) {}
+static std::vector<std::pair<int, Mark>> sCrystals;  // of the randomizer: what mp4x_crystal_mark says
+int mp4x_crystal_mark(const u8*, int i, float* at) {
+    if (i >= (int)sCrystals.size()) return 0;
+    std::memcpy(at, sCrystals[i].second.at, 12);
+    return sCrystals[i].first;
+}
+bool gStoryOn = false;
+bool mp4x_story_on() { return gStoryOn; }
+GAME void mp4x_rando_frame(const u8*) {}
+bool mp4x_in_displays() { return sDisplays; }
 bool port::pcmenu::HasThem() { return true; }
 // the map of Sol Valley: marks by hexagon
 static u8 sMaps[0x10], sMap[0xF8];
@@ -209,6 +231,138 @@ std::string Windows(u8* w) {
 }
 
 }  // namespace
+
+// where rain reaches: an arch 5 m high over x 4..8, the ground at 1, nothing under z < -6
+int sRays;
+bool ArchRay(void*, const float from[3], float length, float* height) {
+    sRays++;
+    if (from[2] < -6) return false;
+    *height = from[0] > 4 && from[0] < 8 ? 6.0f : 1.0f;
+    return from[1] - length < *height;
+}
+void TestCover() {
+    using port::weather::Cover;
+    static Cover cover;
+    const auto height = [&](float x, float z) {
+        return cover.Heights()[((int)std::floor(z / Cover::kCell) & (Cover::kSize - 1)) * Cover::kSize + ((int)std::floor(x / Cover::kCell) & (Cover::kSize - 1))];
+    };
+    const float at[3] = {0.1f, 2, 0.1f}, next[3] = {9.1f, 2, 0.1f}, away[3] = {-500, 2, 300};
+    CHECK(height(5, 0) == Cover::kOpen);
+    sRays = 0;
+    CHECK(cover.Step(at, ArchRay, nullptr) && sRays == 32 && height(1, 1) == 1 && height(20, 0) == Cover::kOpen);  // the nearest first
+    for (int i = 0; i < 129; i++) cover.Step(at, ArchRay, nullptr);
+    CHECK(height(5, 0) == 6 && height(7.9f, 3) == 6 && height(8.1f, 3) == 1 && height(-31.9f, 0) == 1 && height(0, -7) == Cover::kOpen);
+    sRays = 0;
+    CHECK(!cover.Step(at, ArchRay, nullptr) && sRays < 20);  // all is known
+    sRays = 0;
+    cover.Step(next, ArchRay, nullptr);  // on: only what is new, and what lay behind her is not taken for it
+    CHECK(height(5, 0) == 6 && height(7, 1) == 6 && sRays == 32 && (height(39, 0) == Cover::kOpen));
+    for (int i = 0; i < 40; i++) cover.Step(next, ArchRay, nullptr);
+    CHECK(height(39, 0) == 1);
+    for (int i = 0; i < 129; i++) cover.Step(away, ArchRay, nullptr);
+    CHECK(std::all_of(cover.Heights(), cover.Heights() + Cover::kSize * Cover::kSize, [](float h) { return h == 1; }));
+    // a gap of a meter between rocks is closed, a street of five meters is not, and neither is a low one
+    static float closed[Cover::kSize * Cover::kSize];
+    const auto over = [&](Cover::Ray ray) {
+        cover.Forget();
+        for (int i = 0; i < 129; i++) cover.Step(at, ray, nullptr);
+        cover.Closed(closed);
+        return closed[0];  // the cell at 0..1
+    };
+    CHECK(over([](void*, const float f[3], float, float* h) { return *h = f[0] > 0 && f[0] < 1 ? 1.0f : 100.0f, true; }) == 100);
+    CHECK(over([](void*, const float f[3], float, float* h) { return *h = f[0] > -2 && f[0] < 3 ? 1.0f : 100.0f, true; }) == 1);
+    CHECK(over([](void*, const float f[3], float, float* h) { return *h = f[2] > 0 && f[2] < 1 ? 1.0f : 20.0f, true; }) == 1);
+    cover.Forget();
+    CHECK(height(5, 0) == Cover::kOpen);
+}
+
+// the weather of Sol Valley (port/Weather.h, launcher/Weather.cpp)
+void TestWeather() {
+    using namespace port::weather;
+    using port::settings::SetPosition;
+    const auto sum = [](const Look& l) { return l.cloud + l.haze + l.sand + l.rain + l.flash; };
+    // changing: every kind comes, slowly, a storm never right after another; the same start gives the same weather
+    Forecast one(7), two(7);
+    std::map<int, int> seen;
+    int before = kClear, storms = 0;
+    float quickest = 0;
+    Look last;
+    for (int i = 0; i < 60 * 60 * 6 * 10; i++) {
+        one.Step(0.1f, 1, true, false), two.Step(0.1f, 1, true, false);
+        const Look l = one.Now();
+        quickest = std::max({quickest, std::abs(l.cloud - last.cloud), std::abs(l.haze - last.haze), std::abs(l.sand - last.sand), std::abs(l.rain - last.rain)});
+        last = l;
+        if (one.Current() != before) seen[one.Current()]++, storms += before >= kSandstorm && one.Current() >= kSandstorm, before = one.Current();
+    }
+    CHECK(seen.size() == port::weather::kKinds && !storms && quickest < 0.005f && sum(one.Now()) == sum(two.Now()) && one.Strikes() > 3 && one.Strikes() == two.Strikes());
+    // a chosen one comes at once and stays; a scene shows a part of it; nothing under a roof or once it is off
+    Forecast storm(1);
+    for (int i = 0; i < 50; i++) storm.Step(0.1f, 4, true, false);
+    CHECK(storm.Current() == kSandstorm && storm.Now().sand > 0.99f && storm.Now().rain == 0 && storm.Now().wind > 0.99f);
+    for (int i = 0; i < 20; i++) storm.Step(0.1f, 4, true, true);
+    CHECK(storm.Now().sand > 0.3f && storm.Now().sand < 0.5f);
+    for (int i = 0; i < 20; i++) storm.Step(0.1f, 4, false, false);
+    CHECK(sum(storm.Now()) == 0 && storm.Now().wind == 0 && storm.Current() == kSandstorm);
+    for (int i = 0; i < 20; i++) storm.Step(0.1f, 4, true, false);
+    CHECK(storm.Now().sand > 0.99f);
+    for (int i = 0; i < 40; i++) storm.Step(0.1f, 0, true, false);
+    CHECK(sum(storm.Now()) == 0);
+    // the running game: off as delivered, then a storm with sound outside only, and not in the pictures of the displays
+    const Guid desert("1946abd6ef907f4db53bbf78739e35bc"), tunnel("4378f62a681efb4daa8ba263234ec29a");
+    std::vector<float> left(480), right(480);
+    const auto loud = [&] {
+        float most = 0;
+        for (int i = 0; i < 100; i++) {
+            left.assign(480, 0), right.assign(480, 0);
+            AddSound(left.data(), right.data(), 480, 48000);
+            if (i > 90) for (const float v : left) most = std::max(most, std::abs(v));
+        }
+        return most;
+    };
+    long long ms = 1000;
+    const auto run = [&](const Guid& room, bool valley, bool paused = false) {
+        for (int i = 0; i < 60; i++) mp4x_weather(room.bytes, valley, paused, ms += 100);
+    };
+    Shown shown;
+    run(desert, true);
+    CHECK(!Current(&shown) && loud() == 0);
+    SetPosition(port::settings::Weather, 4), run(desert, true);
+    CHECK(Current(&shown) && shown.look.sand > 0.99f);
+    const float wind = loud();
+    CHECK(wind > 0.005f && wind < 0.5f);
+    run(desert, true, true);  // behind the pause menu: the picture stays, the sound goes
+    CHECK(Current(&shown) && shown.look.sand > 0.99f && loud() < wind * 0.2f);
+    for (int i = 0; i < 70; i++) Current(&shown);  // images without a step of the world: it is gone
+    CHECK(!Current(&shown));
+    run(desert, true);
+    CHECK(Current(&shown));
+    std::vector<u8> context(0xA00);
+    sPosts = 0;
+    __wrap_fn_7100135F98(nullptr, context.data(), nullptr, nullptr, nullptr, nullptr);  // no camera
+    float* const view = &At<float>(context.data(), 0x110);
+    view[0] = view[5] = view[10] = 1, view[24] = 1.08f, view[29] = 1.92f, view[34] = -1, view[35] = -0.2f, view[38] = -1;
+    __wrap_fn_7100135F98(nullptr, context.data(), nullptr, nullptr, nullptr, nullptr);  // no command buffer
+    sDisplays = true, __wrap_fn_7100135F98(nullptr, context.data(), nullptr, nullptr, nullptr, nullptr), sDisplays = false;
+    CHECK(sPosts == 3);
+    run(tunnel, true);
+    CHECK(!Current(&shown));
+    run(desert, true);
+    CHECK(Current(&shown));
+    run(desert, false);
+    CHECK(!Current(&shown));  // another zone
+    // the ground around her is asked for in the rain only
+    uint32_t version = 0;
+    std::vector<float> heights(Cover::kSize * Cover::kSize);
+    const double at[3] = {1, 2, 3};
+    u8 world[8] = {};
+    SetPosition(port::settings::Weather, 4), run(desert, true), mp4x_weather_cover(world, at);
+    CHECK(!CoverNow(&version, heights.data()));
+    SetPosition(port::settings::Weather, 5), run(desert, true);
+    for (int i = 0; i < 129; i++) mp4x_weather_cover(world, at);
+    CHECK(CoverNow(&version, heights.data()) && std::all_of(heights.begin(), heights.end(), [](float h) { return h == 3; }) && !CoverNow(&version, heights.data()));
+    SetPosition(port::settings::Weather, 0), run(desert, true);
+    CHECK(!Current(&shown));
+}
 
 int main(int argc, char** argv) {
     namespace fs = std::filesystem;
@@ -330,7 +484,7 @@ int main(int argc, char** argv) {
     const message::Picture* picture = nullptr;
     float alpha = 0;
     const auto shows = [&] {  // faded in, and long enough there to take a press
-        for (int i = 0; i < 40; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        for (int i = 0; i < 60; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
         return message::Next(1280, 720, &picture, &alpha) && alpha == 1;
     };
     const auto press = [&](bool up, bool down, bool a, bool b) {
@@ -443,6 +597,18 @@ int main(int argc, char** argv) {
         CHECK(sWindow.relays == 1 && !Quiet());
         At<u8>(parts[3].data(), kState) = 0x18;
         CHECK(Windows(w) == "Acquire_MissileExpansion:17 " && sWindow.relays == 2);
+        // what the randomizer gives where the game says nothing
+        gNewsCount = 0;
+        CHECK(mp4x_tell_find(0x1868696d, 0) && mp4x_tell_find(0xa6d529a3, 20) && mp4x_tell_find(0xa6d529a3, 10) && !mp4x_tell_find(0x1a035166, 0));
+        CHECK(Windows(w) == "Acquire_PsychicCrystal:16 Acquire_ShotExpansion:17 Acquire_ShotExpansion_Small:17 ");
+        CHECK(!std::strcmp(mp4x_find_text(0x357f91cb, 1), "Port_FoundItem_357f91cb") && !std::strcmp(mp4x_find_text(0x1a035166, 6), "Port_FoundCrystals10"));
+        CHECK(!std::strcmp(mp4x_find_text(0xa6d529a3, 20), "Acquire_ShotExpansion") && !mp4x_find_text(0xa6d529a3, 7) && !mp4x_find_text(1, 1));
+        u32 both[2] = {};
+        CHECK(mp4x_finds_of("Acquire_PsychicBoots", both, 2) == 2 && both[0] == 0x2afe2ea8 && both[1] == 0x357f91cb);
+        CHECK(!mp4x_finds_of("Acquire_MissileExpansion", both, 2) && !mp4x_finds_of("Acquire_MapData", both, 2));
+        for (int i = 0; i < kNewsMost; i++) CHECK(mp4x_tell_find(0x49519c06, 5));
+        CHECK(!mp4x_tell_find(0x49519c06, 5));  // too many: the randomizer writes a line
+        gNewsCount = 0;
         gShown -= 20000, gTold -= 20000;
         for (int i = 0; i < 5; i++) At<u8*>(w, kComponents + 16 * (size_t)(500 + i)) = nullptr;
     }
@@ -474,6 +640,8 @@ int main(int argc, char** argv) {
         SetPosition(BikeRadio, 0), run();
         for (size_t i = 0; i < 3; i++) At<u8*>(w, kComponents + 16 * (600 + i)) = nullptr;
     }
+    TestCover();
+    TestWeather();
 
     // a save station: the shot of a chip that was found, then a word about journeys
     g.Enter(kStations[1]);  // Volt Forge
@@ -806,6 +974,34 @@ int main(int argc, char** argv) {
         CHECK(sMarks.begin()->second.symbol == 19 && std::next(sMarks.begin())->second.symbol == -1);
         MarkHunts(w, 3);
         CHECK(sMarks.begin()->second.symbol == 19 && std::next(sMarks.begin())->second.symbol == kSkull);
+        // the randomizer's crystals: a mark for each with an item, one for two in the same hexagon, none in place of hers
+        {
+            const auto had = sMarks;
+            const auto look = [&] {
+                std::this_thread::sleep_for(std::chrono::milliseconds(2100));
+                MarkCrystals(w);
+            };
+            const auto symbols = [] {
+                std::vector<int> all;
+                for (const auto& [place, mark] : sMarks) all.push_back(mark.symbol);
+                std::sort(all.begin(), all.end());
+                return all;
+            };
+            sMarks.clear(), At<int>(sMap, 0x78) = 0;
+            sCrystals = {{1, {0, {100, 1, 100}}}, {1, {0, {200, 1, 100}}}, {1, {0, {-1000, 5, 1000}}}, {-1, {0, {3000, 0, 0}}}, {2, {0, {2000, 0, 0}}}};
+            look();
+            CHECK(symbols() == (std::vector<int>{kTreasure, kTreasure}));
+            for (auto& [place, mark] : sMarks)
+                if (mark.at[0] == -1000) mark.symbol = 19;  // she puts her own there
+            sCrystals[0].first = 2;
+            look();
+            CHECK(symbols() == (std::vector<int>{kTreasure, 19}) || symbols() == (std::vector<int>{19, kTreasure}));
+            CHECK(std::any_of(sMarks.begin(), sMarks.end(), [](const auto& m) { return m.second.symbol == kTreasure && m.second.at[0] == 200; }));
+            for (auto& c : sCrystals) c.first = 2;
+            look();
+            CHECK(symbols() == (std::vector<int>{-1, 19}));
+            sCrystals.clear(), sMarks = had, At<int>(sMap, 0x78) = (int)had.size();
+        }
         port::message::sTold.clear();
         ShowGoals(w, true);
         CHECK(Told(Line("R_Goal15").substr(0, 10)) && !Told("%"));

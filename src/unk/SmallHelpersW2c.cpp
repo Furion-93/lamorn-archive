@@ -327,18 +327,9 @@ struct List987928 {
     ListNode987928* mTail;  // 0x08
     s64 mCount;             // 0x10
 
-    [[gnu::always_inline]] void Unlink(ListNode987928* n) {
-        if (mHead == n)
-            mHead = n->mNext;
-        if (mTail == n)
-            mTail = n->mPrev;
-        mCount--;
-        if (n->mPrev)
-            n->mPrev->mNext = n->mNext;  // warm 1
-        if (n->mNext)
-            n->mNext->mPrev = n->mPrev;  // warm 2
-        n->mPrev = nullptr;
-        n->mNext = nullptr;
+    // the original reads the next link again after every store through a node
+    [[gnu::always_inline]] static ListNode987928* LoadNext(ListNode987928* n) {
+        return *(ListNode987928* volatile*)&n->mNext;
     }
 
     struct Iter {
@@ -350,19 +341,44 @@ struct List987928 {
     Iter Erase(ListNode987928* n);    // 0x710073FF34
 };
 
-// m: clang forwards node->mNext across the prev->next store and pairs the link loads (known LLVM 19 limit)
 // 0x7100987928
 void List987928::Remove(ListNode987928* n) {
-    Unlink(n);
+    if (mHead == n)
+        mHead = n->mNext;
+    if (mTail == n)
+        mTail = n->mPrev;
+    --mCount;
+    if (n->mPrev)
+        n->mPrev->mNext = LoadNext(n);  // warm 1
+    if (LoadNext(n))
+        n->mNext->mPrev = n->mPrev;  // warm 2
+    n->mPrev = nullptr;
+    n->mNext = nullptr;
 }
 
-// an iterator to the node after n (n may be null, as in the original the unlink then reads through it;
-// Opaque keeps clang from specializing that path). m: block layout and the known prev->next forwarding
+// an iterator to the node after n (n may be null, as in the original the unlink then reads through it)
 // 0x710073FF34
 List987928::Iter List987928::Erase(ListNode987928* n) {
-    ListNode987928* next = n ? n->mNext : nullptr;
-    Unlink(Opaque(n));
-    return {next, this};
+    ListNode987928* nextNode;
+    if (n) {
+        nextNode = n->mNext;
+    } else {
+        nextNode = nullptr;  // cold
+        asm("" : "+r"(nextNode));  // cold
+    }
+    Iter next = {nextNode, this};
+    if (mHead == n)
+        mHead = n->mNext;
+    if (mTail == n)
+        mTail = n->mPrev;
+    --mCount;
+    if (n->mPrev)
+        n->mPrev->mNext = LoadNext(n);  // warm 1
+    if (LoadNext(n))
+        n->mNext->mPrev = n->mPrev;
+    n->mPrev = nullptr;
+    n->mNext = nullptr;
+    return next;
 }
 
 // --- an object with a shared back-reference block that points at it

@@ -1,20 +1,23 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct ObjF03410 {
-    u8 mPad0[0x40];
+    u8 mPad00[0x24];
+    f32 mUnk24;  // 0x24
+    f32 mUnk28;  // 0x28
+    f32 mUnk2C;  // 0x2C
+    f32 mUnk30;  // 0x30
+    f32 mUnk34;  // 0x34
+    f32 mUnk38;  // 0x38
+    u8 mPad3C[0x4];
     u32 mUnk40;  // 0x40
 };
 
@@ -29,18 +32,18 @@ Floats4f GetF03410(ObjF03410* self, u8* a1) {
     f32 m1;
     f32 m4;
     f32 m2;
-    if (v0 == 0x1u) {
+    if (v0 == 1) {
         f32 v1 = At<f32>(a1, 0xC);
-        f32 v2 = At<f32>(self, 0x24);
-        f32 v3 = At<f32>(self, 0x28);
+        f32 v2 = self->mUnk24;
+        f32 v3 = self->mUnk28;
         f32 t0 = v1 + v2;
-        f32 v4 = At<f32>(self, 0x2C);
-        f32 v5 = At<f32>(self, 0x30);
+        f32 v4 = self->mUnk2C;
+        f32 v5 = self->mUnk30;
         f32 v6 = At<f32>(a1, 0x1C);
         f32 v7 = At<f32>(a1, 0x2C);
         f32 t1 = v1 + v5;
-        f32 v8 = At<f32>(self, 0x34);
-        f32 v9 = At<f32>(self, 0x38);
+        f32 v8 = self->mUnk34;
+        f32 v9 = self->mUnk38;
         f32 t2 = v6 + v3;
         f32 t3 = v7 + v4;
         f32 t4 = v6 + v8;
@@ -52,7 +55,7 @@ Floats4f GetF03410(ObjF03410* self, u8* a1) {
         m4 = t5;
         m2 = t3;
     } else {
-        u64 v10 = At<u64>(a1, 0x0);
+        u64 v10 = At<u64>(a1, 0);
         u64 v11 = At<u64>(a1, 0x8);
         u64 v12 = At<u64>(a1, 0x10);
         u64 v13 = At<u64>(a1, 0x18);
@@ -62,8 +65,8 @@ Floats4f GetF03410(ObjF03410* self, u8* a1) {
         f64 v17 = At<f64>(self, 0x30);
         v4f t6 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))));
         v4f t7 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v14), vcreate_u64(v15))));
-        v4f t8 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
-        v4f t9 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))));
+        v4f t8 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
+        v4f t9 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v12), vcreate_u64(v13))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
         v4f t10 = vzip1q_f32(t6, t8);
         v4f t11 = vzip2q_f32(t6, t8);
         v4f t12 = vzip1q_f32(t7, t9);

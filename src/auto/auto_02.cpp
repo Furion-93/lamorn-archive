@@ -648,7 +648,6 @@ void T_7100A76030(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void T_7100A76FB0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A76FB0");
 void T_7100A77B6C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A77B6C");
 void T_7100A77E78(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A77E78");
-void T_7100A78CB4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A78CB4");
 void T_7100A79630(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A79630");
 void T_7100A79944(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A79944");
 void T_7100A7ADC0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A7ADC0");
@@ -4339,10 +4338,6 @@ void F_7100A80FEC(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_7100A81A38(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A81A38");
 void F_7100A81A38(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_7100A81A3C(a0, a1, a2, a3, a4, a5, a6, a7); }
 
-// 0x7100A81C84 jump
-void F_7100A81C84(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A81C84");
-void F_7100A81C84(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_7100A78CB4(a0, a1, a2, a3, a4, a5, a6, a7); }
-
 // 0x7100A81EB8 empty
 void F_7100A81EB8() __asm__("Fn_7100A81EB8");
 void F_7100A81EB8() {}
@@ -4746,4 +4741,8 @@ void F_7100ABB680(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 // 0x7100ABB7B4 jump
 void F_7100ABB7B4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100ABB7B4");
 void F_7100ABB7B4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_7100ABB7B8(a0, a1, a2, a3, a4, a5, a6, a7); }
+
+// 0x7100ABBB94 thunk
+void F_7100ABBB94(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100ABBB94");
+void F_7100ABBB94(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71004C8C64((u64)(a0 + 24), a1, a2, a3, a4, a5, a6, a7); }
 

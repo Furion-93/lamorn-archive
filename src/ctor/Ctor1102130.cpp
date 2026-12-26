@@ -1,6 +1,7 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
 typedef float32x4_t v4f;
 
 struct Floats3f {
@@ -11,15 +12,10 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Floats3f Fn_ProjectOnPlane(void*, u64) __asm__("_Z14ProjectOnPlanePK6Plane4PK9PlaneVec3");
+Floats3f ProjectOnPlane(void*, u64) __asm__("_Z14ProjectOnPlanePK6Plane4PK9PlaneVec3");
 
 struct Obj1102130 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     f32 mUnk18;  // 0x18
     f32 mUnk1C;  // 0x1C
     f32 mUnk20;  // 0x20
@@ -34,11 +30,16 @@ struct Obj1102130 {
     f32 mUnk44;  // 0x44
 };
 
-Floats4f Fn_7101102130(Obj1102130* self, u64 a1, u8* a2) __asm__("Fn_7101102130");
+struct Arg2_1102130 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+};
+
+Floats4f Fn_7101102130(Obj1102130* self, u64 a1, Arg2_1102130* a2) __asm__("Fn_7101102130");
 
 // 0x7101102130
-Floats4f Fn_7101102130(Obj1102130* self, u64 a1, u8* a2) {
-    Floats3f r0 = Fn_ProjectOnPlane((u8*)self + 0x8, a1);
+Floats4f Fn_7101102130(Obj1102130* self, u64 a1, Arg2_1102130* a2) {
+    Floats3f r0 = ProjectOnPlane((u8*)self + 0x8, a1);
     f32 v0 = self->mUnk30;
     f32 v1 = self->mUnk34;
     f32 t0 = r0.f1 - v1;
@@ -54,8 +55,8 @@ Floats4f Fn_7101102130(Obj1102130* self, u64 a1, u8* a2) {
     f32 t4 = __builtin_elementwise_fma(v7, t1, t2);
     f32 v8 = self->mUnk40;
     f32 v9 = self->mUnk44;
-    f32 v10 = At<f32>(a2, 0x0);
-    f32 v11 = At<f32>(a2, 0x4);
+    f32 v10 = a2->mUnk00;
+    f32 v11 = a2->mUnk04;
     f32 t5 = v5 - v8;
     f32 t6 = __builtin_elementwise_fma(v3, t3, t4);
     f32 t7 = __builtin_elementwise_fma(v9, v11, t6);

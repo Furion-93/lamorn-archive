@@ -1,20 +1,16 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_71013CB294[] __asm__("g_71013CB294");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 kNoRef[] __asm__("g_71013CB294");
 extern u8 G_71017E64A8[] __asm__("g_71017E64A8");
-extern u8 G_71017E6528[] __asm__("g_71017E6528");
-extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
-u64 Fn__ZnamPKcPv(u64, void*, u64) __asm__("_ZnamPKcPv");
+extern u8 Vtable_71017E6528[] __asm__("g_71017E6528");
+extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
+u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
 
 struct ObjC5B0E0 {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u64 mUnk18;  // 0x18
@@ -32,99 +28,84 @@ RetC5B0E0 InitC5B0E0(ObjC5B0E0* self);
 RetC5B0E0 InitC5B0E0(ObjC5B0E0* self) {
     alignas(16) u8 frame[0x10];
     RetC5B0E0 ret;
-    At<void*>(frame, 0x0) = self;
-    At<u64>(frame, 0x8) = 0x0;
+    At<void*>(frame, 0) = self;
+    At<u64>(frame, 0x8) = 0;
     u64 m2;
-    if ((u64)(u64)self == 0) {
-        u64 r0 = Fn__ZnamPKcPv(0xF0, G_71013B3A56, 0x0);  // cold
+    if ((u64)self == 0) {
+        u64 r0 = AllocArrayTagged(0xF0, kAllocTag, 0);  // cold
         m2 = r0;  // cold
     } else {
         u64 v0 = self->mUnk10;
         u64 v1 = self->mUnk18;
-        u64 t0 = (u64)(v0 - v1);
         u64 m0;
-        if (t0 < 0xF0ull) {
-            u64 r1 = Fn__ZnamPKcPv(0xF0, G_71013B3A56, 0x0);  // warm 1
+        if ((v0 - v1) < 0xF0ull) {
+            u64 r1 = AllocArrayTagged(0xF0, kAllocTag, 0);  // warm 1
             m0 = r1;  // warm 1
         } else {
             u64 v2 = self->mUnk08;  // count 400
-            u64 t1 = (u64)(v2 + v1);  // count 400
-            u64 t2 = (u64)(t1 + 0x7ull);  // count 400
-            u64 t3 = (u64)(v1 - t1);  // count 400
-            u64 t4 = (u64)(t2 & 0xFFFFFFFFFFFFFFF8ull);  // count 400
-            u64 t5 = (u64)(t4 + t3);  // count 400
+            u64 t1 = v2 + v1;  // count 400
+            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;  // count 400
             At<u64>(frame, 0x8) = t4;  // count 400
-            u64 t6 = (u64)(t5 + 0xF0ull);  // count 400
-            self->mUnk18 = t6;  // count 400
+            self->mUnk18 = (t4 + (v1 - t1)) + 0xF0ull;  // count 400
             m0 = t4;  // count 400
         }
         m2 = m0;
     }
-    At<u32>((void*)m2, 0x8) = 0x1;
-    At<void*>((void*)m2, 0x0) = G_71017E6528;
-    u64 v3 = At<u64>(frame, 0x0);
+    At<u32>((void*)m2, 0x8) = 1;
+    At<void*>((void*)m2, 0) = Vtable_71017E6528;
+    u64 v3 = At<u64>(frame, 0);
     u64 v4 = At<u64>(frame, 0x8);
     At<u64>((void*)m2, 0x10) = v3;
-    At<u64>((void*)m2, 0x18) = 0x0;
+    At<u64>((void*)m2, 0x18) = 0;
     if (v4 != 0) {
-        if (v4 == (u64)(u64)((frame + 0x0))) {  // warm 10
+        if (v4 == (u64)((frame + 0))) {  // warm 10
             At<void*>((void*)m2, 0x18) = (u8*)m2 + 0x10;  // warm 10
         } else {  // warm 10
-            At<void*>(frame, 0x8) = (frame + 0x0);  // warm 10
+            At<void*>(frame, 0x8) = (frame + 0);  // warm 10
             At<u64>((void*)m2, 0x18) = v4;  // warm 10
         }
     } else {
-        At<void*>(frame, 0x8) = (frame + 0x0);  // count 400
+        At<void*>(frame, 0x8) = (frame + 0);  // count 400
     }
     At<void*>((void*)m2, 0x20) = G_71017E64A8;
-    At<u64>((void*)m2, 0x28) = 0x0;
-    At<void*>((void*)m2, 0x30) = G_7101825338;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
-    u64 v6 = At<u64>(G_71013CB294, 0);
-    u64 v7 = At<u64>(G_71013CB294, 0x8);
+    At<u64>((void*)m2, 0x28) = 0;
+    At<void*>((void*)m2, 0x30) = kEmptyOwner;
+    ADD_REF_COUNT(kEmptyOwner);
+    u32 v5 = At<u32>(kNoRef, 0x10);
+    u64 v6 = At<u64>(kNoRef, 0);
+    u64 v7 = At<u64>(kNoRef, 0x8);
     At<u64>((void*)m2, 0x38) = v6;
     At<u64>((void*)m2, 0x40) = v7;
     At<u32>((void*)m2, 0x48) = v5;
     At<u64>((void*)m2, 0x50) = v6;
     At<u64>((void*)m2, 0x58) = v7;
     At<u32>((void*)m2, 0x60) = v5;
-    At<u64>((void*)m2, 0x68) = 0x0;
-    At<void*>((void*)m2, 0x70) = G_7101825338;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    At<u64>((void*)m2, 0x98) = 0x0;
-    At<void*>((void*)m2, 0xA0) = G_7101825338;
-    At<u8>((void*)m2, 0x78) = 0x1;
-    u64 v8 = At<u64>(G_71013CB294, 0);
-    u64 v9 = At<u64>(G_71013CB294, 0x8);
-    u32 v10 = At<u32>(G_71013CB294, 0x10);
-    At<u32>((void*)m2, 0x90) = v10;
+    At<u64>((void*)m2, 0x68) = 0;
+    At<void*>((void*)m2, 0x70) = kEmptyOwner;
+    ADD_REF_COUNT(kEmptyOwner);
+    At<u64>((void*)m2, 0x98) = 0;
+    At<void*>((void*)m2, 0xA0) = kEmptyOwner;
+    At<u8>((void*)m2, 0x78) = 1;
+    u64 v8 = At<u64>(kNoRef, 0);
+    u64 v9 = At<u64>(kNoRef, 0x8);
+    At<u32>((void*)m2, 0x90) = At<u32>(kNoRef, 0x10);
     At<u64>((void*)m2, 0x80) = v8;
     At<u64>((void*)m2, 0x88) = v9;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    At<u8>((void*)m2, 0xE8) = 0x0;
-    At<u8>((void*)m2, 0xA8) = 0x1;
-    At<u8>((void*)m2, 0xB0) = 0x1;
-    At<u64>((void*)m2, 0xC8) = 0x3F800000;
-    At<u64>((void*)m2, 0xD0) = 0x0;
-    At<u64>((void*)m2, 0xB8) = 0x0;
-    At<u64>((void*)m2, 0xC0) = 0x0;
-    At<u64>((void*)m2, 0xD8) = 0x40A00000;
+    ADD_REF_COUNT(kEmptyOwner);
+    At<u8>((void*)m2, 0xE8) = 0;
+    At<u8>((void*)m2, 0xA8) = 1;
+    At<u8>((void*)m2, 0xB0) = 1;
+    At<u64>((void*)m2, 0xC8) = FloatBits(1.0f);
+    At<u64>((void*)m2, 0xD0) = 0;
+    At<u64>((void*)m2, 0xB8) = 0;
+    At<u64>((void*)m2, 0xC0) = 0;
+    At<u64>((void*)m2, 0xD8) = FloatBits(5.0f);
     At<u64>((void*)m2, 0xE0) = 0x1010100000000;
     ret.mUnk00 = (u8*)m2 + 0x20;
     ret.mUnk08 = m2;
-    __atomic_add_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u32 m12;
-    u32 t24 = __atomic_sub_fetch((u32*)(G_7101825338 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    m12 = t24;
-    u64 m14;
-    if ((s32)m12 <= (s32)0x0u) {
-        u64 v11 = At<u64>(G_7101825338, 0);  // warm 4
-        u64 v12 = At<u64>((void*)v11, 0x8);  // warm 4
-        u64 r2 = ((u64 (*)(void*))v12)(G_7101825338);  // warm 4
-        m14 = r2;  // warm 4
-    } else {
-        m14 = m2;
+    ADD_REF_COUNT(kEmptyOwner);
+    if ((s32)DROP_REF_COUNT(kEmptyOwner) <= 0) {
+        u64 r2 = ((u64 (*)(void*))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner);  // warm 4
     }
     return ret;
 }

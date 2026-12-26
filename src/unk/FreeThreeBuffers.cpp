@@ -14,7 +14,10 @@ void FreeThreeBuffers(ThreeBufferOwner* obj);  // 0x710026E7E4
 
 // 0x710026E7E4
 void FreeThreeBuffers(ThreeBufferOwner* obj) {
-    HeapFree(obj->mBufferBC8);
-    HeapFree(obj->mBuffer960);
-    HeapFree(obj->mBuffer38);
+    if (obj->mBufferBC8)
+        HeapFree(obj->mBufferBC8);  // warm 300
+    if (obj->mBuffer960)
+        HeapFree(obj->mBuffer960);  // warm 300
+    if (obj->mBuffer38)
+        HeapFree(obj->mBuffer38);  // warm 300
 }

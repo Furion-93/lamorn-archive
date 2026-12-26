@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
 extern u8 G_71013CB29C[] __asm__("g_71013CB29C");
-extern u8 G_71017EE118[] __asm__("g_71017EE118");
+extern u8 Vtable_71017EE118[] __asm__("g_71017EE118");
 
 struct Obj10DA674 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u64 mUnk10;  // 0x10
     u32 mUnk18;  // 0x18
@@ -44,41 +40,41 @@ void Fn_71010DA674(Obj10DA674* self) __asm__("Fn_71010DA674");
 
 // 0x71010DA674
 void Fn_71010DA674(Obj10DA674* self) {
-    self->mUnk30 = 0x0;
-    At<u64>(self, 0x34) = 0x4120000040800000;
-    self->mUnk50 = 0x0;
-    self->mUnk48 = 0x4000000041200000;
-    At<u64>(self, 0x3C) = 0x41F000003E800000;
-    self->mUnk52 = 0x0;
-    self->mUnk44 = 0x2;
-    self->mUnk00 = G_71017EE118;
-    u64 v0 = At<u64>(G_71013CB294, 0);
+    self->mUnk30 = 0;
+    At<u64>(self, 0x34) = FloatPair(4.0f, 10.0f);
+    self->mUnk50 = 0;
+    self->mUnk48 = FloatPair(10.0f, 2.0f);
+    At<u64>(self, 0x3C) = FloatPair(0.25f, 30.0f);
+    self->mUnk52 = 0;
+    self->mUnk44 = 2;
+    self->mVtable = Vtable_71017EE118;
+    u64 v0 = At<u64>(kNoRef, 0);
     u64 v1 = At<u64>(G_71013CB29C, 0);
-    u32 v2 = At<u32>(G_71013CB294, 0x10);
-    At<u32>(self, 0xA9) = 0x0;
-    self->mUnkB8 = 0x0;
-    self->mUnkB0 = 0x0;
+    u32 v2 = At<u32>(kNoRef, 0x10);
+    At<u32>(self, 0xA9) = 0;
+    self->mUnkB8 = 0;
+    self->mUnkB0 = 0;
     self->mUnk18 = v2;
     At<u64>(self, 0x1C) = v0;
     self->mUnk08 = v0;
     self->mUnk10 = v1;
-    u64 v3 = At<u64>(G_71013CB294, 0);
+    u64 v3 = At<u64>(kNoRef, 0);
     u64 v4 = At<u64>(G_71013CB29C, 0);
-    u32 v5 = At<u32>(G_71013CB294, 0x10);
+    u32 v5 = At<u32>(kNoRef, 0x10);
     At<u64>(self, 0x24) = v4;
     At<u64>(self, 0x5C) = v4;
     self->mUnk2C = v5;
     self->mUnk64 = v5;
     At<u64>(self, 0x54) = v3;
-    self->mUnk68 = 0x0;
-    self->mUnk70 = 0x4170000000000000;
-    self->mUnk78 = 0x4170000041200000;
-    self->mUnk80 = 0x40A0000040A00000;
-    self->mUnk88 = 0x4100000040A00000;
-    self->mUnk90 = 0x4000000041800000;
-    self->mUnk98 = 0x41200000;
+    self->mUnk68 = 0;
+    self->mUnk70 = FloatPair(0.0f, 15.0f);
+    self->mUnk78 = FloatPair(10.0f, 15.0f);
+    self->mUnk80 = FloatPair(5.0f, 5.0f);
+    self->mUnk88 = FloatPair(5.0f, 8.0f);
+    self->mUnk90 = FloatPair(16.0f, 2.0f);
+    self->mUnk98 = FloatBits(10.0f);
     self->mUnkA0 = 0x101000041700000;
-    self->mUnkA8 = 0x1;
-    At<u16>(self, 0xAD) = 0x1;
-    self->mUnkAF = 0x1;
+    self->mUnkA8 = 1;
+    At<u16>(self, 0xAD) = 1;
+    self->mUnkAF = 1;
 }

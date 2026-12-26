@@ -1,14 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013BEEAC[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 
 struct Obj31A30 {
     f32 mUnk00;  // 0x00
@@ -21,15 +18,22 @@ struct Obj31A30 {
     f32 mUnk1C;  // 0x1C
 };
 
-u32 Fn_7100031A30(Obj31A30* self, u8* a1) __asm__("Fn_7100031A30");
+struct Arg1_31A30 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+    f32 mUnk0C;  // 0x0C
+};
+
+u32 Fn_7100031A30(Obj31A30* self, Arg1_31A30* a1) __asm__("Fn_7100031A30");
 
 // 0x7100031A30
-u32 Fn_7100031A30(Obj31A30* self, u8* a1) {
+u32 Fn_7100031A30(Obj31A30* self, Arg1_31A30* a1) {
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
-    f32 v2 = At<f32>(a1, 0x8);
-    f32 v3 = At<f32>(a1, 0x0);
-    f32 v4 = At<f32>(a1, 0x4);
+    f32 v2 = a1->mUnk08;
+    f32 v3 = a1->mUnk00;
+    f32 v4 = a1->mUnk04;
     f32 v5 = self->mUnk08;
     f32 v6 = self->mUnk0C;
     f32 t0 = v3 - v0;
@@ -60,7 +64,7 @@ u32 Fn_7100031A30(Obj31A30* self, u8* a1) {
         m2 = v4;
         m3 = v2;
     }
-    f32 t13 = -(v9);
+    f32 t13 = -v9;
     f32 v10 = self->mUnk1C;
     f32 m7;
     f32 m8;
@@ -82,17 +86,15 @@ u32 Fn_7100031A30(Obj31A30* self, u8* a1) {
         m9 = m3;
     }
     f32 t21 = __builtin_fabsf(v10);
-    f32 v11 = At<f32>(a1, 0xC);
-    f32 v12 = At<f32>(G_71013BEEAC, 0);
+    f32 v11 = a1->mUnk0C;
+    f32 v12 = At<f32>(kEpsilon, 0);
     f32 m25;
     f32 m26;
     f32 m27;
-    f32 m24;
     if (t21 < v12) {
         m25 = m7;
         m26 = m8;
         m27 = m9;
-        m24 = v10;
     } else {
         f32 t22 = m7 - v0;
         f32 t23 = m8 - v1;
@@ -116,15 +118,13 @@ u32 Fn_7100031A30(Obj31A30* self, u8* a1) {
         f32 m12;
         f32 m13;
         f32 m14;
-        f32 m11;
         if (!(t40 > t31)) {
             m12 = m7;
             m13 = m8;
             m14 = m9;
-            m11 = v10;
         } else {
             v4f t41 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t36, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t35, vdupq_n_f32(0), 0), 1);
-            v4f t42 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t37, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
+            v4f t42 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t37, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))), 0);
             v4f t43 = vcombine_f32(vmul_f32(vget_low_f32(t41), vget_low_f32(t41)), vdup_n_f32(0));
             v4f t44 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(t42), 0), vreinterpretq_u64_f32(t41), 1));
             v4f t45 = vcombine_f32(vmul_f32(vget_low_f32(t42), vget_low_f32(t42)), vdup_n_f32(0));
@@ -147,12 +147,10 @@ u32 Fn_7100031A30(Obj31A30* self, u8* a1) {
             m12 = t59;
             m13 = t60;
             m14 = t61;
-            m11 = t58;
         }
         m25 = m12;
         m26 = m13;
         m27 = m14;
-        m24 = m11;
     }
     f32 t62 = m25 - v3;
     f32 t63 = m26 - v4;
@@ -161,6 +159,6 @@ u32 Fn_7100031A30(Obj31A30* self, u8* a1) {
     [[gnu::nodebug]] f32 t66 = __builtin_elementwise_fma(t62, t62, t65);
     [[gnu::nodebug]] f32 t67 = v11 * v11;
     f32 t68 = __builtin_elementwise_fma(t64, t64, t66);
-    u32 t69 = (u32)((t68 < t67) ? 1 : 0);
+    u32 t69 = t68 < t67;
     return t69;
 }

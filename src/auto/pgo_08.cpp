@@ -11,7 +11,7 @@ extern u8 G_710182C368[] __asm__("g_710182C368") __attribute__((aligned(8)));
 void C_7100002A38(...) __asm__("_Z4FreePv");
 void C_7100198C00(...) __asm__("Fn_7100198C00");
 void C_7100301C94(...) __asm__("_ZN2b512Object301C94D1Ev");
-void C_710034A094(...) __asm__("Fn_710034A094");
+void C_710034A094(...) __asm__("_ZN10DamageInfoC2ERKS_");
 void C_710046CB0C(...) __asm__("_ZN10DamageInfoC2ERK15DamageInfoPropsPvP16CEntityComponent");
 void C_71005B5EE8(...) __asm__("_ZN6StringaSEOS_");
 void C_71005B5FA0(...) __asm__("_ZN6StringC1EPKcm");

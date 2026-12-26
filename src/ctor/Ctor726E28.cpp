@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-f32 Fn_BlockTable726F20_D1Ev(u64) __asm__("_ZN16BlockTable726F20D1Ev");
+f32 DestroyBlockTable726F20(u64) __asm__("_ZN16BlockTable726F20D1Ev");
 
 struct Obj726E28 {
     u32 mUnk00;  // 0x00
-    u8 mPad4[0x4];
+    u8 mPad04[0x4];
     u64 mUnk08;  // 0x08
 };
 
@@ -21,22 +17,18 @@ u64 Fn_7100726E28(Obj726E28* self, u64 a1, u64 a2, f32 f0) {
     if (!((u64)a1 == (u64)a2)) {
         u64 m4;
         f32 l0 = f0;
-        u64 l1 = (u64)(u64)self;
+        u64 l1 = (u64)self;
         u64 l2 = a1;
         for (;;) {
-            f32 r0 = Fn_BlockTable726F20_D1Ev(l2);
-            if ((u64)((u64)l2 + 0x28) != (u64)a2) {
-                f32 nl0 = r0;
-                u64 nl1 = 0x0;
-                u64 nl2 = (u64)((u64)l2 + 0x28);
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
+            f32 r0 = DestroyBlockTable726F20(l2);
+            if ((u64)l2 + 0x28 != (u64)a2) {
+                l0 = r0;
+                l1 = 0;
+                l2 = (u64)((u64)l2 + 0x28);
                 continue;
-            } else {
-                m4 = 0x0;
-                break;
             }
+            m4 = 0;
+            break;
         }
         u64 v0 = self->mUnk08;
         u64 t0 = (u64)((u64)a1 - v0);
@@ -54,39 +46,28 @@ u64 Fn_7100726E28(Obj726E28* self, u64 a1, u64 a2, f32 f0) {
             u64 l5 = t3;
             u64 l6 = t6;
             for (;;) {
-                u32 v2 = At<u32>((void*)l4, 0x0);
-                At<u32>((void*)l6, -0x10) = v2;
-                u32 v3 = At<u32>((void*)l4, 0x4);
-                At<u32>((void*)l6, -0xC) = v3;
-                u64 v4 = At<u64>((void*)l4, 0x8);
-                At<u64>((void*)l6, -0x8) = v4;
-                At<u64>((void*)l4, 0x0) = 0x0;
-                At<u64>((void*)l4, 0x8) = 0x0;
-                u32 v5 = At<u32>((void*)l4, 0x10);
-                At<u32>((void*)l6, 0x0) = v5;
-                u32 v6 = At<u32>((void*)l4, 0x14);
-                At<u32>((void*)l6, 0x4) = v6;
-                u64 v7 = At<u64>((void*)l4, 0x18);
-                At<u64>((void*)l6, 0x8) = v7;
-                At<u64>((void*)l4, 0x10) = 0x0;
-                At<u64>((void*)l4, 0x18) = 0x0;
-                u64 r1 = ((u64 (*)(u64))Fn_BlockTable726F20_D1Ev)(l4);
+                At<u32>((void*)l6, -0x10) = At<u32>((void*)l4, 0);
+                At<u32>((void*)l6, -0xC) = At<u32>((void*)l4, 0x4);
+                At<u64>((void*)l6, -8) = At<u64>((void*)l4, 0x8);
+                At<u64>((void*)l4, 0) = 0;
+                At<u64>((void*)l4, 0x8) = 0;
+                At<u32>((void*)l6, 0) = At<u32>((void*)l4, 0x10);
+                At<u32>((void*)l6, 0x4) = At<u32>((void*)l4, 0x14);
+                At<u64>((void*)l6, 0x8) = At<u64>((void*)l4, 0x18);
+                At<u64>((void*)l4, 0x10) = 0;
+                At<u64>((void*)l4, 0x18) = 0;
+                u64 r1 = ((u64 (*)(u64))DestroyBlockTable726F20)(l4);
                 u64 v8 = self->mUnk08;
                 u64 v9 = (u64)(s32)self->mUnk00;
                 u64 t7 = (u64)(v8 + (u64)(s64)(s32)(u32)v9 * (u64)(s64)(s32)0x28u);
-                if ((u64)((u64)l4 + 0x28) != t7) {
-                    u64 nl3 = r1;  // cold
-                    u64 nl4 = (u64)((u64)l4 + 0x28);  // cold
-                    u64 nl5 = (u64)((u64)l5 + 0x1);  // cold
-                    u64 nl6 = (u64)((u64)l6 + 0x28);  // cold
-                    l3 = nl3;  // cold
-                    l4 = nl4;  // cold
-                    l5 = nl5;  // cold
-                    l6 = nl6;  // cold
+                if ((u64)l4 + 0x28 != t7) {
+                    l3 = r1;  // cold
+                    l4 = (u64)((u64)l4 + 0x28);  // cold
+                    l5 = (u64)((u64)l5 + 0x1);  // cold
+                    l6 = (u64)((u64)l6 + 0x28);  // cold
                     continue;  // cold
-                } else {
-                    break;
                 }
+                break;
             }
             m21 = (u64)((u64)l5 + 0x1);
         }

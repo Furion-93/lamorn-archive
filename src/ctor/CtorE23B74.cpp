@@ -1,16 +1,12 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
 typedef float32x4_t v4f;
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f32 G_71013BE734 __asm__("g_71013BE734");
 
@@ -23,12 +19,17 @@ struct ObjE23B74 {
     f32 mUnk14;  // 0x14
 };
 
-Floats4f Fn_7100E23B74(ObjE23B74* self, u8* a1) __asm__("Fn_7100E23B74");
+struct Arg1_E23B74 {
+    f64 mUnk00;  // 0x00
+    u32 mUnk08;  // 0x08
+};
+
+Floats4f Fn_7100E23B74(ObjE23B74* self, Arg1_E23B74* a1) __asm__("Fn_7100E23B74");
 
 // 0x7100E23B74
-Floats4f Fn_7100E23B74(ObjE23B74* self, u8* a1) {
-    u32 v0 = At<u32>(a1, 0x8);
-    f64 v1 = At<f64>(a1, 0x0);
+Floats4f Fn_7100E23B74(ObjE23B74* self, Arg1_E23B74* a1) {
+    u32 v0 = a1->mUnk08;
+    f64 v1 = a1->mUnk00;
     v4f t0 = vcombine_f32(vget_low_f32(vmulq_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)), vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
     f64 t1 = __builtin_bit_cast(f64, (u64)v0);
     v4f t2 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t1, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0))), 1));
@@ -48,18 +49,17 @@ Floats4f Fn_7100E23B74(ObjE23B74* self, u8* a1) {
     f32 t15 = (vgetq_lane_f32(t13, 0) > v2) ? 1.0f : 0.0f;
     f32 t16 = vgetq_lane_f32(t13, 1);
     f32 t17 = vgetq_lane_f32(t13, 2);
-    f32 t18 = -(t15);
-    f32 t19 = t18 * vgetq_lane_f32(t13, 2);
-    f32 t20 = __builtin_elementwise_fma(-(t16), 0.0f, -(t19));
+    f32 t19 = -t15 * vgetq_lane_f32(t13, 2);
+    f32 t20 = __builtin_elementwise_fma(-t16, 0.0f, -t19);
     f32 t21 = __builtin_elementwise_fma(0.0f, vgetq_lane_f32(t13, 1), t19);
     f32 t22 = -0.0f * vgetq_lane_f32(t13, 0);
-    f32 t23 = __builtin_elementwise_fma(-(t17), t14, -(t22));
+    f32 t23 = __builtin_elementwise_fma(-t17, t14, -t22);
     f32 t24 = __builtin_elementwise_fma(t14, vgetq_lane_f32(t13, 2), t22);
-    f32 t25 = -(t14);
+    f32 t25 = -t14;
     f32 t26 = t20 * vgetq_lane_f32(t13, 1);
     f32 t27 = t25 * vgetq_lane_f32(t13, 1);
     f32 t28 = t23 * vgetq_lane_f32(t13, 2);
-    f32 t29 = __builtin_elementwise_fma(-(vgetq_lane_f32(t13, 0)), t15, -(t27));
+    f32 t29 = __builtin_elementwise_fma(-(vgetq_lane_f32(t13, 0)), t15, -t27);
     f32 t30 = __builtin_elementwise_fma(t15, vgetq_lane_f32(t13, 0), t27);
     f32 t31 = __builtin_elementwise_fma(t24, vgetq_lane_f32(t13, 0), t26);
     self->mUnk00 = t21;

@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 u64 Fn_710030ED9C(void*) __asm__("Fn_710030ED9C");
@@ -19,11 +19,11 @@ u64 Init30EA08(Obj30EA08* self, u64 a1, u64 a2, u64 a3);
 
 // 0x710030EA08
 u64 Init30EA08(Obj30EA08* self, u64 a1, u64 a2, u64 a3) {
-    self->mUnk68 = 0x0;
-    self->mUnk6C = 0x0;
-    self->mUnk70 = 0x0;
+    self->mUnk68 = 0;
+    self->mUnk6C = 0;
+    self->mUnk70 = 0;
     self->mUnk00 = 0xEFCDAB8967452301;
-    self->mUnk10 = 0x0;
+    self->mUnk10 = 0;
     self->mUnk08 = 0x1032547698BADCFE;
     Fn_710030F06C(self, a1, a2, a3);
     return Fn_710030ED9C(self);

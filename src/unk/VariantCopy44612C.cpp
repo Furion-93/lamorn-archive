@@ -51,3 +51,27 @@ Variant44612C::Variant44612C(const Variant44612C& o) {
         break;
     }
 }
+
+// a second copy with its own jump table
+void CopyVariant446340(Variant44612C* self, const Variant44612C& o) __asm__("Fn_7100446340");
+
+// 0x7100446340
+void CopyVariant446340(Variant44612C* self, const Variant44612C& o) {
+    s32 type = o.mType;
+    self->mType = type;
+    CopyBytes44612C(self->mData, o.mData, sizeof(self->mData));
+    switch (type) {
+    case 4:
+        self->mType4 = o.mType4;  // count 5
+        break;
+    case 3:
+        self->mType3 = o.mType3;  // count 4
+        break;
+    case 1:
+        self->mType1 = o.mType1;  // count 3
+        break;
+    case 5:
+        self->mType5 = o.mType5;  // count 2
+        break;
+    }
+}

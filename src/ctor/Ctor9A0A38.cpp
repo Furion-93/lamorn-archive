@@ -1,4 +1,4 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 void Fn_71009A0A80(void*) __asm__("Fn_71009A0A80");
@@ -24,19 +24,19 @@ u64 Fn_71009A0A38(Obj9A0A38* self) __asm__("Fn_71009A0A38");
 
 // 0x71009A0A38
 u64 Fn_71009A0A38(Obj9A0A38* self) {
-    self->mUnk10 = 0x0;
-    self->mUnk18 = 0x0;
-    self->mUnk00 = 0x0;
-    self->mUnk08 = 0x0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk00 = 0;
+    self->mUnk08 = 0;
     Fn_71009A0A80((u8*)self + 0x20);
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk38 = 0x0;
-    self->mUnk40 = 0x0;
-    self->mUnk28 = 0x0;
-    self->mUnk30 = 0x0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk38 = 0;
+    self->mUnk40 = 0;
+    self->mUnk28 = 0;
+    self->mUnk30 = 0;
     Fn_71009A0A94((u8*)self + 0x68);
     return Fn_71009A0A94((u8*)self + 0xD0);
 }

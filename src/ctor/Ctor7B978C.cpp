@@ -1,9 +1,8 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-
 struct Obj7B978C {
-    u8 mPad0[0x29];
+    u8 mPad00[0x29];
     u8 mUnk29;  // 0x29
 };
 

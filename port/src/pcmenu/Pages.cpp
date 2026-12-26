@@ -34,14 +34,14 @@ std::vector<Category> Make() {
                      Head("Displays"), Set(HudSize), Set(HudOpacity), Set(Messages), Set(MessageSize),
                      Head("Color"), Set(Gamma), Set(Contrast), Set(Saturation), Set(ColorFilter), Set(FilterStrength)}},
         {"Graphics", {Head("General"), Set(Quality), {Row::Action, kMeasureRow, "Measure", "Measure"}, Set(Renderer), kRestart, Head("Textures"), Set(Anisotropy), Set(TextureDetail),
-                      Head("Picture"), Set(FieldOfView), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening),
-                      Set(Smoothing), Set(Shadows), Set(ObjectDetail)}},
+                      Head("Picture"), Set(FieldOfView), Set(Upscaling), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening),
+                      Set(Smoothing), Set(Gradients), Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges), Set(ObjectDetail), Set(Weather)}},
         {"Performance", {Head("FrameRate"), Set(FrameRate), Set(LoadRate), Set(Overlay), Head("Loading"), Set(Shaders), Set(Ahead)}},
         {"Audio", {Set(Volume), Set(Background), Set(BikeRadio), Set(Radio), Set(SubtitleSize), Set(Speakers), kRestart}},
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
                       Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
         {"Keys", {}},
-        {"GameMode", {Set(FreeGame), Set(Randomizer), {Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), kRestart}},
+        {"GameMode", {Set(FreeGame), Set(Randomizer), {Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}},
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
         {"System", {Head("General"), Set(PauseAway), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
@@ -50,6 +50,11 @@ std::vector<Category> Make() {
     for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
     c.push_back({"RadioLog", log});
     if (freegame::On()) c.push_back({"Travel", {{Row::Action, kGoalsRow, "Goals", "Goals"}}});
+    else if (AtStart(Randomizer)) {
+        std::vector<Entry> list;
+        for (int n = 0; n < kListRows; n++) list.push_back({Row::Action, kListRow + n, ListKey(n), ListKey(n)});
+        c.push_back({"RandoList", list});
+    }
     std::vector<Entry>& k = c[5].entries;
     k.push_back(Head("KeyButtons"));
     Binds(&k, 0, {0, 1, 2, 3, 6, 7, 8, 9, 4, 5, 10, 11});
@@ -115,7 +120,7 @@ const std::vector<Category>& Categories() {
 std::vector<std::vector<Entry>> Pages(bool title) {
     std::vector<std::vector<Entry>> out(1);
     for (const Category& c : Categories()) {
-        if (title && (c.key == "Travel" || c.key == "RadioLog")) continue;
+        if (title && (c.key == "Travel" || c.key == "RandoList" || c.key == "RadioLog")) continue;
         out[0].push_back({Row::Go, (int)out[0].size(), c.key, c.key});
         out.push_back(c.entries);
     }
@@ -123,6 +128,7 @@ std::vector<std::vector<Entry>> Pages(bool title) {
 }
 
 std::string LogKey(int row) { return "Log" + std::to_string(row); }
+std::string ListKey(int row) { return "Found" + std::to_string(row); }
 std::string ValueKey(Row row, int n) {
     char s[24];
     std::snprintf(s, sizeof(s), "Port_Val_%c%02d", row == Row::Setting ? 'S' : row == Row::Bind ? 'K' : 'R', n);
@@ -213,6 +219,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
         if (kActionLabels[a][0] == '=') put(LabelKey("Bind_" + std::to_string(a)), fitted(kActionLabels[a] + 1), kLabel);
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
+    for (int row = 0; row < kListRows; row++) put(LabelKey(ListKey(row)), "-", kLabel), put(TipKey(ListKey(row), false), "-", kTip);
     // the map's second line of buttons: picture 0x89 is the right stick pressed; the colour of what is not possible now, as the game writes it
     const std::string name = Text("R_TravelButton", lang), picture("\x0E\x01\0\x02\uCD89", 7), grey("\x0E\0\x03\x04\u8080\u4080", 10), normal("\x0E\0\x03\x04\0\uFF00", 8);
     put(kTravelLineKey, "{0}", "Menu_MapControls");
@@ -223,6 +230,41 @@ void AddMenuTexts(Lang lang, const PutText& put) {
         for (const Entry& e : c.entries)
             if ((e.row == Row::Setting && Of((Id)e.n).kind == Kind::Named) || e.row == Row::Bind || e.row == Row::Action)
                 if (values.insert(ValueKey(e.row, e.n)).second) put(ValueKey(e.row, e.n), "-", kValue);
+}
+
+// Finds the game has no window for. Signs between 0x0E and the text: 0, 3, 4 and two more set the colour; 0, 4, 0 starts a page
+const std::u16string kNewPage{0x0E, 0, 4, 0}, kFindColour{0x0E, 0, 3, 4, 0xFF00, 0xFF9D}, kPlainColour{0x0E, 0, 3, 4, 0, 0xFF00};
+
+// The first page of a find's text with another name in it: "PSYCHIC BOMB acquired!"
+std::u16string TitleWith(const std::u16string& find, const std::u16string& name) {
+    const std::u16string page = find.substr(0, find.find(kNewPage));
+    const size_t from = page.find(kFindColour), to = from == page.npos ? from : page.find(u'\x0E', from + kFindColour.size());
+    if (to == page.npos) return name;
+    const std::u16string space = page[to - 1] == u' ' ? u" " : u"";
+    return page.substr(0, from + kFindColour.size()) + name + space + page.substr(to);
+}
+// How to use it: the second part of the inventory's description without its heading. Its lines are too long for the window, which breaks them itself
+std::u16string UseOf(const std::u16string& description, Lang lang) {
+    size_t from = description.find(u"\n\n"), to = from == description.npos ? from : description.find(u"\n\n", from + 2);
+    if (to == description.npos) return {};
+    std::u16string part = description.substr(from + 2, to - from - 2), out;
+    if ((from = part.find(kPlainColour)) == part.npos) return {};
+    part = part.substr(from + kPlainColour.size());
+    if (part[0] == u'\n') part = part.substr(1);
+    if (lang >= kJa) return part;  // no spaces between words
+    for (char16_t c : part) {
+        const char16_t last = out.empty() ? u' ' : out.back();
+        if (c != u'\n') out += c;
+        else if (last != u' ' && last != u'-') out += u' ';
+    }
+    constexpr size_t kPageOf = 160;  // about four lines; a longer text goes on, with its next sentence, on another page
+    for (size_t page = 0, end; (end = out.find(u". ", page)) != out.npos;) {
+        for (size_t next; (next = out.find(u". ", end + 2)) != out.npos && next - page < kPageOf;) end = next;
+        if (out.size() - page <= kPageOf) break;
+        out.replace(end + 1, 1, kNewPage);
+        page = end + 1 + kNewPage.size();
+    }
+    return out;
 }
 
 // "Free Roam": what she gets is told in the game's own window, with the game's text; ours adds what it changes
@@ -243,6 +285,34 @@ std::vector<Variant> FoundTexts() {
     out.push_back({"Port_FoundAmmo", "Acquire_ShotExpansion_Small", u"10", u"30", nullptr});
     out.push_back({"Port_FoundGrapple", "Acquire_GrappleChain", {}, {}, note("R_GrappleGot")});
     out.push_back({"Port_FoundBoost", "Acquire_BoostBall", {}, {}, note("R_BoostGot")});
+    // the randomizer gives these alone, the game only with their other half (launcher/FreeGame.cpp, kFinds)
+    out.push_back({"Port_FoundItem_ed100ad6", "Acquire_ViolaSuit", {}, {}, [](Lang lang) {
+                       std::string s = Text("R_MsgRandoItem", lang);
+                       return Fitted(s.replace(s.find('%'), 1, Text("R_Item_ed100ad6", lang)), lang);
+                   }});
+    // these four have no window in the game, but a name and a description in its inventory. like: a find whose title fits the name (gender, number)
+    static const struct {
+        const char *key, *like, *likeFrench, *name, *description;
+    } kOwn[] = {{"Port_FoundItem_76c90c76", "Acquire_Bomb", "Acquire_Bomb", "Menu_InventoryBomb", "Item_MorphBallBomb_Description"},
+                {"Port_FoundItem_357f91cb", "Acquire_GrappleChain", "Acquire_PsychicBoots", "Menu_InventorySpaceJump", "Item_SpaceJump_Description"},
+                {"Port_FoundItem_d93bdce5", "Acquire_BoostBall", "Acquire_BoostBall", "Menu_InventoryBoostBall", "Item_BoostBall_Description"},
+                {"Port_FoundItem_bc4e562d", "Acquire_GrappleChain", "Acquire_GrappleChain", nullptr, "Item_GrappleChain_Description"}};
+    for (const auto& own : kOwn)
+        out.push_back({own.key, own.like, {}, {}, nullptr, [&own](Lang lang, const GameText& of) {
+                           std::u16string use = UseOf(of(own.description), lang);
+                           if (!own.name)  // the game's inventory has only the psychic one
+                               for (const char16_t* psychic : {u"Psychic Grapple", u"Psy Grapple", u"grappin psychique"})
+                                   if (const size_t at = use.find(psychic); at != use.npos) use.replace(at, std::u16string_view(psychic).size(), u"Grapple Beam");
+                           const std::u16string title = TitleWith(of(lang == kFr ? own.likeFrench : own.like), own.name ? of(own.name) : u"GRAPPLE BEAM");
+                           return use.empty() ? title : title + kNewPage + use;
+                       }});
+    // crystals in the place of something else: R_Item_k6 to k10
+    for (int kind = 6; kind <= 10; kind++)
+        out.push_back({"Port_FoundCrystals" + std::to_string(kind), "Acquire_MissileExpansion", {}, {}, nullptr, [kind](Lang lang, const GameText&) {
+                           const std::string s = Text("R_MsgRandoItem", lang), name = Text(("R_Item_k" + std::to_string(kind)).c_str(), lang);
+                           const size_t at = s.find('%');
+                           return Fitted(s.substr(0, at), lang) + kFindColour + Fitted(name, lang) + kPlainColour + Fitted(s.substr(at + 1), lang);
+                       }});
     return out;
 }
 

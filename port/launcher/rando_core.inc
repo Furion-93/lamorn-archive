@@ -25,6 +25,8 @@ static u32 g_seed;                       /* 0 = off */
 static int g_logic_on=1;                 /* ini randomizer_logic, menu 'PRTo' */
 static int g_free_on=0;                  /* ini randomizer_free, menu 'PRTq': logic by what each place needs (free_fill) */
 static int g_start_valley=0;              /* ini randomizer_start_valley, menu 'PRTt': Vi-O-La suit + Vi-O-La from the start */
+static int g_story_on=0;                 /* the port's "After the Story": free order that reckons with its start (story_reqs). Off: rounds of before; 1: rounds from before
+                                             it knew what opens the shrines; 2: that too; 3: and items she needs may lie in crystals that the map shows */
 static int g_open_on=0;                  /* ini randomizer_open, menu 'PRTr': open world (base camp scenes without story step, item slots by what they need) */
 /* a "to" of CMARK|k: that item slot gives expansion kind k (rando_hook stages 6 and 7, game_patches.py _RANDO). Not 0xE000000k:
    real item keys start with E too (one was taken for an expansion) */
@@ -69,7 +71,7 @@ static const struct { u32 key; u8 t, opt; } g_logic[]={
   {0x8a59534fu,16,0} /* Thunder Shot */, {0x27b44297u,17,1} /* charged Ice Shot */, {0xc7b3e474u,18,1} /* Super Fire Shot */,
   {0xe8b101ddu,19,0} /* Spider Ball */, {0xb0d89471u,20,1} /* charged Thunder Shot */, {0x13e8a6bdu,21,1} /* Super Thunder Shot */,
   {0xcf2cac34u,22,1} /* Super Ice Shot */, {0xbc340ba0u,23,0} /* Super Missile */, {0xbfdc4176u,26,1} /* Legacy suit */,
-  {0x04a56607u,27,1} /* Control Beam boost */ };
+  {0x04a56607u,27,1} /* Control Beam boost */, {0x1868696du,1,0} /* Psychic Crystal, an item only with g_story_on */ };
 #define NLOGIC ((int)(sizeof g_logic/sizeof g_logic[0]))
 static int logic_t(u32 k, int* opt){ for(int i=0;i<NLOGIC;i++) if(g_logic[i].key==k){ *opt=g_logic[i].opt; return g_logic[i].t; } *opt=0; return 99; }
 static u32 xs(u32* x){ *x^=*x<<13; *x^=*x>>17; *x^=*x<<5; return *x; }
@@ -243,7 +245,7 @@ static int req_ok(const Req* q, u32 have, u32 locs, int story){ for(int a=0;a<q-
 /* R[l] = 1: location l (slot s = l, place p = n+p) can be reached with the items in assumed plus what reached locations hold */
 static u32 start_bits(void){ if(!g_start_valley) return 0; u32 b=0; int i;
   if((i=lt_index(0x744f5299u))>=0) b|=1u<<i; if((i=lt_index(0xed100ad6u))>=0) b|=1u<<i; return b; }   /* Vi-O-La suit, Vi-O-La */
-static int loc_ok(int l, int n, u32 have, u32 locs, int story){
+static int loc_ok(int l, int n, u32 have, u32 locs, int story){ if(g_story_on) story=255;
   return l<n? (g_slot_req[l]>=0? req_ok(&g_sreq[g_slot_req[l]],have,locs,story) : ((g_slot_need[l]&~have)==0 && story>=g_slot_t[l])) : (g_preq[l-n].have? req_ok(&g_preq[l-n],have,locs,story) : 0); }
 /* rounds ("spheres") of a fill: round k = what the items found in rounds < k open, all at once. Fewer rounds = more goals open
    side by side, a seed less like one thread. Returns the number of rounds that found a progression item */
@@ -270,6 +272,54 @@ static int scene_risks(int n, const int* cont){
       if(own[l]&known&~(have|now)) bad++; }
     for(int j=0;j<k;j++){ int l=nw[j]; seen[l]=1; if(cont[l]>=0) have|=c_bit(cont[l]); if(l<n){ int li=lt_index(g_keys[l]); if(li>=0) locs|=1u<<li; } } }
   return bad; }
+/* "After the Story": she starts in Sol Valley with the Vi-O-La, all ways are open and nothing waits for the story. What differs from
+   randomizer_places.txt, which reckons with the way of the story:
+   - The Psychic Crystal (visor, beam) is an item, whoever needs something psychic needs it as well. Its slot is in Base Camp.
+   - Fury Green is entered at its end. The courtyard with the Control Beam is right there, without anything; the first half,
+     where the story begins, lies behind it: glove, Control Beam and crystal, to be safe.
+   - (g_story_on 2) The doors of the shrines' landings and many on the way elsewhere open only to the visor, the guides do not name it
+     because she always has it there. So everything needs the crystal, but its own slot, the Control Beam and what lies in the open in
+     Sol Valley. Each shrine also has one shot that lets her in. Of the two of a kind the first one done gives the charged shot, the
+     second the super shot: that one needs the way through both.
+   - (g_story_on 3, only with small crystals) The map shows crystals with a single item. So items she needs may lie in those out in the
+     desert too, which she can drive to from the start; the ones of 350 break only with a power bomb. */
+static int story_open_air(const char* room){
+  return !strncmp(room,"Sol Valley / RoomTile",21) || !strncmp(room,"Sol Valley / sv_10",18) || !strncmp(room,"Sol Valley / sv_20",18); }
+#define FIRE_SHOT 0x85d8c2f7u
+#define ICE_SHOT 0x2b036471u
+#define THUNDER_SHOT 0x8a59534fu
+#define SPACE_JUMP 0x357f91cbu
+static u32 story_shrine(const char* room){   /* the shot that opens the shrine this room belongs to, 0: no shrine */
+  static const struct { const char* room; u32 shot; } in[]={ {"sv_301",THUNDER_SHOT}, {"sv_302",ICE_SHOT}, {"sv_303",ICE_SHOT},
+    {"sv_304",FIRE_SHOT}, {"sv_306",THUNDER_SHOT}, {"sv_308",THUNDER_SHOT} };
+  if(strncmp(room,"Sol Valley / ",13)) return 0;
+  for(unsigned i=0;i<sizeof in/sizeof in[0];i++) if(!strncmp(room+13,in[i].room,6)) return 1u<<lt_index(in[i].shot);
+  return 0; }
+static u32 story_shrine_slot(u32 key){   /* the same for the slot of an item given in a shrine */
+  static const struct { u32 key, needs[2]; } in[]={ {0xdc796cf2u,{FIRE_SHOT,FIRE_SHOT}}, {0xc7b3e474u,{FIRE_SHOT,SPACE_JUMP}}, {0x27b44297u,{ICE_SHOT,ICE_SHOT}},
+    {0xcf2cac34u,{ICE_SHOT,SPACE_JUMP}}, {0xb0d89471u,{THUNDER_SHOT,THUNDER_SHOT}}, {0x13e8a6bdu,{THUNDER_SHOT,THUNDER_SHOT}} };
+  for(unsigned i=0;i<sizeof in/sizeof in[0];i++) if(in[i].key==key) return 1u<<lt_index(in[i].needs[0]) | 1u<<lt_index(in[i].needs[1]);
+  return 0; }
+static void story_reqs(void){
+  static const u32 psychic[]={0x03f5c010u,0x9dd86c1fu,0x2afe2ea8u,0xf9039ccbu,0x8c517f84u,0xd0754857u};
+  const u32 crystal=1u<<lt_index(0x1868696du), first=crystal|1u<<lt_index(0x03f5c010u)|1u<<lt_index(0xc1ef8dfau); u32 ps=0;
+  for(unsigned i=0;i<sizeof psychic/sizeof psychic[0];i++) ps|=1u<<lt_index(psychic[i]);
+  if(g_story_on>2) for(int p=0;p<g_np;p++) if(g_po[p]>=K_CRYS0 && !strncmp(g_pname[p],"Sol Valley / RoomTile",21)){
+    Req* q=&g_preq[p]; memset(q,0,sizeof *q); q->nalt=q->have=1; if(g_po[p]!=K_C6) q->need[0]=PB_BIT; }
+  for(int p=0;p<g_np;p++){ Req* q=&g_preq[p]; int early= !strncmp(g_pname[p],"Fury Green / fg_1",17) || !strncmp(g_pname[p],"Fury Green / fg_2",17);
+    u32 more= g_story_on<2? 0 : (story_open_air(g_pname[p])? 0 : crystal)|story_shrine(g_pname[p]);
+    for(int a=0;a<q->nalt;a++) q->need[a]|= more|(early? first : 0)|(q->need[a]&ps? crystal : 0); }
+  for(int j=0;j<g_nsreq;j++){ Req* q=&g_sreq[j]; u32 k=g_skey[j];
+    if(k==0xc1ef8dfau){ memset(q,0,sizeof *q); q->nalt=q->have=1; }
+    u32 more= g_story_on<2 || k==0xc1ef8dfau? 0 : crystal|story_shrine_slot(k);
+    for(int a=0;a<q->nalt;a++) q->need[a]|= more|(k==0x03f5c010u? first : 0)|(q->need[a]&ps? crystal : 0); }
+  if(g_nsreq<MAXE){ Req* q=&g_sreq[g_nsreq]; memset(q,0,sizeof *q); q->nalt=q->have=1; g_skey[g_nsreq++]=0x1868696du; } }
+/* The crystals of the desert that may give an item she needs. There are hundreds and she gets to all of them at once: left to chance alone
+   nearly everything would lie there. So every fill has only a few of them to choose from */
+#define FREE_CRYSTALS 12
+static void few_crystals(u32* x, u8* shut){
+  static int at[MAXP]; int k=0; for(int p=0;p<g_np;p++){ shut[p]= g_story_on>2 && g_po[p]>=K_CRYS0; if(shut[p] && g_preq[p].have) at[k++]=p; }
+  for(int i=0;i<FREE_CRYSTALS && k;i++){ int j=(int)(xs(x)%(u32)k); shut[at[j]]=0; at[j]=at[--k]; } }
 static int free_pick(void){ static int v=0; if(!v){ const char* e=getenv("SWR_RANDO_PICK"); v= e && atoi(e)>0? atoi(e) : 8; } return v; }   /* free order: this many fills that work, the one with the fewest rounds is taken (test: SWR_RANDO_PICK) */
 #define FREE_PICK free_pick()
 /* tries of the free fill. 80 were too few: with open world 70 of 200 seeds found no fill and fell back to the classic logic
@@ -292,6 +342,7 @@ static int free_fill(const u32* keys, int n, u32 seed, int* slotc, int quiet){
   { u32 known=0; for(int i=0;i<n;i++){ int li=lt_index(keys[i]); if(li>=0) known|=1u<<li; }
     for(int s=0;s<n;s++) for(int i=0;i<NLOGIC;i++) if(!g_logic[i].opt && g_logic[i].t<g_slot_t[s] && (known>>i&1)) g_slot_need[s]|=1u<<i;
     for(int s=0;s<n;s++){ g_slot_own[s]=0; if(!g_scene_safe || g_slot_opt[s] || lt_index(keys[s])<0) continue;
+      if(g_story_on && (keys[s]==0x1868696du || keys[s]==0x03f5c010u || keys[s]==0xc1ef8dfau || keys[s]==0x85d8c2f7u)) continue;   /* no scene there, she goes back the way she came */
       for(int i=0;i<NLOGIC;i++) if(!g_logic[i].opt && g_logic[i].t==g_slot_t[s] && (known>>i&1)) g_slot_own[s]|=1u<<i; } }
   int npb=0; for(int p=0;p<g_np;p++) npb+= g_po[p]==4;
   static int cont[MAXE+MAXP], best[MAXE+MAXP]; static u8 R[MAXE+MAXP]; int nbest=0, bsp=1<<30, btr=0, bnp=0, sp1=0;
@@ -302,10 +353,10 @@ static int free_fill(const u32* keys, int n, u32 seed, int* slotc, int quiet){
     for(int i=0;i<n;i++){ u32 b=c_bit(NKIND+i); if(b && !(b&start_bits())){ prog[np++]=NKIND+i; assumed|=b; } }   /* start items: needed nowhere, they lie as filler */
     if(npb){ prog[np++]=4; assumed|=PB_BIT; }
     for(int i=np-1;i>0;i--){ int j=(int)(xs(&x)%(u32)(i+1)); int t=prog[i]; prog[i]=prog[j]; prog[j]=t; }
-    int fail=0;
+    int fail=0; static u8 shut[MAXP]; few_crystals(&x,shut);
     for(int a=0;a<np && !fail;a++){ assumed&=~c_bit(prog[a]); free_reach(n,cont,assumed,R);
       /* an item slot counts FREE_SLOT_W times: there are far more expansion places, without it bosses would almost only give expansions */
-      static int cand[(MAXE+MAXP)*FREE_SLOT_W]; int nc=0; for(int l=0;l<L;l++) if(R[l] && cont[l]<0) for(int w=0;w<(l<n? FREE_SLOT_W : 1);w++) cand[nc++]=l;
+      static int cand[(MAXE+MAXP)*FREE_SLOT_W]; int nc=0; for(int l=0;l<L;l++) if(R[l] && cont[l]<0 && !(l>=n && g_po[l-n]>=K_CRYS0 && (shut[l-n] || prog[a]<NKIND))) for(int w=0;w<(l<n? FREE_SLOT_W : 1);w++) cand[nc++]=l;
       if(g_scene_safe && prog[a]>=NKIND){ u32 b=c_bit(prog[a]);   /* the item at a slot of its own point: reached once it lies there */
         for(int s=0;s<n;s++) if(!R[s] && cont[s]<0 && (g_slot_own[s]&b)){ static u8 R2[MAXE+MAXP]; cont[s]=prog[a]; free_reach(n,cont,assumed,R2); cont[s]=-1;
           if(R2[s]) for(int w=0;w<FREE_SLOT_W;w++) cand[nc++]=s; } }
@@ -360,7 +411,7 @@ static int pb_fix(const u32* keys, int n, int* slotc, u32 seed){
   return -1; }
 static void mix_fill(const u32* keys, int n, u32 seed){
   if(n>MAXE) n=MAXE; memcpy(g_keys,keys,sizeof(u32)*(size_t)n); g_nkeys=n;
-  if(g_np<0) places_load();
+  if(g_np<0){ places_load(); if(g_story_on && g_nreq) story_reqs(); }
   int slotc[MAXE], pool[MAXE+MAXP], npool=0;
   for(int s=0;s<n;s++) slotc[s]=-1;
   int fr= g_logic_on && g_free_on && free_fill(keys,n,seed,slotc,0);

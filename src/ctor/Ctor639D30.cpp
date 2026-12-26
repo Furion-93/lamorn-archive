@@ -1,16 +1,10 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+u64 ConstructAssetRef(u64, u64) __asm__("_ZN8AssetRefC1EOS_");
 
-u64 Fn_AssetRef_C1EOS_(u64, u64) __asm__("_ZN8AssetRefC1EOS_");
-
-struct Obj639D30 {
-    u8 mData[1];
-};
+struct Obj639D30;
 
 u64 Fn_7100639D30(Obj639D30* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_7100639D30");
 
@@ -23,30 +17,24 @@ u64 Fn_7100639D30(Obj639D30* self, u64 a1, u64 a2, f32 f0) {
         u64 l2 = a2;  // cold
         u64 l3 = (u64)(u64)self;  // cold
         for (;;) {  // cold
-            u32 v0 = (u32)At<u8>((void*)l3, 0x18);
-            At<u8>((void*)l2, 0x18) = (u8)v0;
+            At<u8>((void*)l2, 0x18) = (u8)((u32)At<u8>((void*)l3, 0x18));
             u32 v1 = (u32)At<u8>((void*)l3, 0x18);
             u64 m1;
             if (v1 == 0) {
                 m1 = l1;
             } else {
-                u64 r0 = Fn_AssetRef_C1EOS_(l2, l3);
+                u64 r0 = ConstructAssetRef(l2, l3);
                 u64 v2 = At<u64>((void*)l3, 0x10);
-                At<u64>((void*)l3, 0x10) = 0x0;
+                At<u64>((void*)l3, 0x10) = 0;
                 At<u64>((void*)l2, 0x10) = v2;
                 m1 = r0;
             }
             if ((u8*)l3 + 0x20 == (u8*)a1) {
                 break;
-            } else {
-                u64 nl1 = m1;  // cold
-                u64 nl2 = (u64)((u64)l2 + 0x20);  // cold
-                u64 nl3 = (u64)((u64)l3 + 0x20);  // cold
-                l1 = nl1;  // cold
-                l2 = nl2;  // cold
-                l3 = nl3;  // cold
-                continue;  // cold
             }
+            l1 = m1;  // cold
+            l2 = (u64)((u64)l2 + 0x20);  // cold
+            l3 = (u64)((u64)l3 + 0x20);  // cold
         }
         m8 = (u64)((u64)l2 + 0x20);  // cold
     } else {

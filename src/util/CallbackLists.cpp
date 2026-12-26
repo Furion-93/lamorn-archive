@@ -174,6 +174,12 @@ extern const void* const kCallbackNodeVtable619F84[];  // 0x71017B7988
 extern const void* const kCallbackNodeVtable5F6D24[];  // 0x71017B7988
 extern const void* const kCallbackNodeVtable4CC270[];  // 0x71017D4B50
 extern const void* const kCallbackNodeVtable67E2E4[];  // 0x71017CB250
+extern const void* const kCallbackNodeVtable7BC250[] __asm__("g_71017B7638");  // 0x71017B7638
+extern const void* const kCallbackNodeVtable918840[] __asm__("g_71017B7960");  // 0x71017B7960
+extern const void* const kCallbackNodeVtable753378[] __asm__("g_71017B84F0");  // 0x71017B84F0
+extern const void* const kCallbackNodeVtable8F9080[] __asm__("g_710180C7A0");  // 0x710180C7A0
+extern const void* const kCallbackNodeVtableC262BC[] __asm__("g_71017D1718");  // 0x71017D1718
+extern const void* const kCallbackNodeVtableA698F0[] __asm__("g_71017B7988");  // 0x71017B7988
 
 struct CallbackOwner6BA024 {
     u8 mUnk00[0x1200];
@@ -308,6 +314,48 @@ struct CallbackOwner67E2E4 {
     CallbackHandle AddCallback(const InlineCallback& cb);  // 0x710067E2E4
 };
 
+struct CallbackOwner7BC250 {
+    u8 mUnk00[0x1080];
+    CallbackList mCallbacks;  // 0x1080
+
+    CallbackHandle AddCallback(const InlineCallback& cb) __asm__("Fn_71007BC250");  // 0x71007BC250
+};
+
+struct CallbackOwner918840 {
+    u8 mUnk00[0x3E20];
+    CallbackList mCallbacks;  // 0x3E20
+
+    CallbackHandle AddCallback(const InlineCallback& cb) __asm__("Fn_7100918840");  // 0x7100918840
+};
+
+struct CallbackOwner753378 {
+    u8 mUnk00[0x80];
+    CallbackList mCallbacks;  // 0x80
+
+    CallbackHandle AddCallback(const InlineCallback& cb) __asm__("Fn_7100753378");  // 0x7100753378
+};
+
+struct CallbackOwner8F9080 {
+    u8 mUnk00[0x170];
+    CallbackList mCallbacks;  // 0x170
+
+    CallbackHandle AddCallback(const InlineCallback& cb) __asm__("Fn_71008F9080");  // 0x71008F9080
+};
+
+struct CallbackOwnerC262BC {
+    u8 mUnk00[0x158];
+    CallbackList mCallbacks;  // 0x158
+
+    CallbackHandle AddCallback(const InlineCallback& cb) __asm__("Fn_7100C262BC");  // 0x7100C262BC
+};
+
+struct CallbackOwnerA698F0 {
+    u8 mUnk00[0x3E0];
+    CallbackList mCallbacks;  // 0x3E0
+
+    CallbackHandle AddCallback(const InlineCallback& cb) __asm__("Fn_7100A698F0");  // 0x7100A698F0
+};
+
 // 0x71006BA024
 CallbackHandle CallbackOwner6BA024::AddCallback(const InlineCallback& cb) {
     return AddCallbackNodeCopyColdTail(&mCallbacks, cb, kCallbackNodeVtable6BA024);  // inline AddCallbackNodeCopyColdTail
@@ -417,4 +465,34 @@ CallbackHandle AddCallback03E028(CallbackList* list, const InlineCallback& cb) {
 // 0x7100BB9C84
 CallbackHandle AddCallbackBB9C84(CallbackList* list, const InlineCallback& cb) {  // hot
     return AddCallbackNodeCopy(list, cb, kCallbackNodeVtableBB9C84);  // inline AddCallbackNodeCopy
+}
+
+// 0x71007BC250
+CallbackHandle CallbackOwner7BC250::AddCallback(const InlineCallback& cb) {
+    return AddCallbackNodeCopyColdHead(&mCallbacks, cb, kCallbackNodeVtable7BC250);  // inline AddCallbackNodeCopyColdHead
+}
+
+// 0x7100918840
+CallbackHandle CallbackOwner918840::AddCallback(const InlineCallback& cb) {
+    return AddCallbackNodeCopyColdHead(&mCallbacks, cb, kCallbackNodeVtable918840);  // inline AddCallbackNodeCopyColdHead
+}
+
+// 0x7100753378
+CallbackHandle CallbackOwner753378::AddCallback(const InlineCallback& cb) {
+    return AddCallbackNodeCopyColdHead(&mCallbacks, cb, kCallbackNodeVtable753378);  // inline AddCallbackNodeCopyColdHead
+}
+
+// 0x71008F9080
+CallbackHandle CallbackOwner8F9080::AddCallback(const InlineCallback& cb) {
+    return AddCallbackNodeCopyColdHead(&mCallbacks, cb, kCallbackNodeVtable8F9080);  // inline AddCallbackNodeCopyColdHead
+}
+
+// 0x7100C262BC
+CallbackHandle CallbackOwnerC262BC::AddCallback(const InlineCallback& cb) {
+    return AddCallbackNodeCopyColdTail(&mCallbacks, cb, kCallbackNodeVtableC262BC);  // inline AddCallbackNodeCopyColdTail
+}
+
+// 0x7100A698F0
+CallbackHandle CallbackOwnerA698F0::AddCallback(const InlineCallback& cb) {
+    return AddCallbackNodeCopy(&mCallbacks, cb, kCallbackNodeVtableA698F0);  // inline AddCallbackNodeCopy
 }

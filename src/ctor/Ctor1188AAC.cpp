@@ -1,19 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-Floats4f Fn_71001B8A40(void*, void*) __asm__("Fn_71001B8A40");
+Floats4f RotationBetween(void*, void*) __asm__("Fn_71001B8A40");
 
 struct Obj1188AAC {
-    u8 mPad0[0x28];
+    u8 mPad00[0x28];
     f32 mUnk28;  // 0x28
     f32 mUnk2C;  // 0x2C
     f32 mUnk30;  // 0x30
@@ -64,22 +60,22 @@ void Init1188AAC(Obj1188AAC* self, u64 a1, u8* a2) {
     [[gnu::nodebug]] f32 t29 = __builtin_elementwise_fma(v3, t11, t24);
     f32 t30 = t27 - t15;
     f32 t31 = 1.0f - t14;
-    At<f32>(loc14, 0x0) = t26;
+    At<f32>(loc14, 0) = t26;
     At<f32>(loc14, 0x4) = t30;
     [[gnu::nodebug]] f32 t32 = __builtin_elementwise_fma(-t12, v3, t18);
     f32 t33 = t31 - t28;
     f32 t34 = __builtin_elementwise_fma(v2, t13, t32);
     At<f32>(loc14, 0x8) = t33;
-    At<f32>(loc8, 0x0) = t34;
+    At<f32>(loc8, 0) = t34;
     At<f32>(loc8, 0x4) = t29;
     f32 t35 = __builtin_elementwise_fma(v1, t12, t25);
     At<f32>(loc8, 0x8) = t35;
-    Floats4f r0 = Fn_71001B8A40((loc14 + 0x0), (loc8 + 0x0));
+    Floats4f r0 = RotationBetween(loc14, loc8);
     f32 v7 = At<f32>(a2, 0x58);
     f32 v8 = At<f32>(a2, 0x5C);
     f32 v9 = At<f32>(a2, 0x50);
     f32 v10 = At<f32>(a2, 0x54);
-    At<u8>(a2, 0x88) = 0x1;
+    At<u8>(a2, 0x88) = 1;
     f32 t36 = r0.f2 * v7;
     f32 t37 = __builtin_elementwise_fma(r0.f1, v10, t36);
     f32 t38 = v9 * r0.f1;

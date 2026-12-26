@@ -1,26 +1,24 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 u64 Fn_71008493DC(void*, u32, u64) __asm__("Fn_71008493DC");
 
-struct Obj8491B0 {
-    u8 mData[1];
-};
+struct Obj8491B0;
 
 u64 Fn_71008491B0(Obj8491B0* self, u64 a1) __asm__("Fn_71008491B0");
 
 // 0x71008491B0
 u64 Fn_71008491B0(Obj8491B0* self, u64 a1) {
-    Fn_71008493DC((u8*)self + 0x8, 0x0, a1);
-    Fn_71008493DC((u8*)self + 0x16, 0x1, a1);
-    Fn_71008493DC((u8*)self + 0x24, 0x2, a1);
-    Fn_71008493DC((u8*)self + 0x32, 0x3, a1);
-    Fn_71008493DC((u8*)self + 0x40, 0x4, a1);
-    Fn_71008493DC((u8*)self + 0x4E, 0x5, a1);
-    Fn_71008493DC((u8*)self + 0x5C, 0x6, a1);
-    Fn_71008493DC((u8*)self + 0x6A, 0x7, a1);
-    Fn_71008493DC((u8*)self + 0x78, 0x8, a1);
-    Fn_71008493DC((u8*)self + 0x86, 0x9, a1);
+    Fn_71008493DC((u8*)self + 0x8, 0, a1);
+    Fn_71008493DC((u8*)self + 0x16, 1, a1);
+    Fn_71008493DC((u8*)self + 0x24, 2, a1);
+    Fn_71008493DC((u8*)self + 0x32, 3, a1);
+    Fn_71008493DC((u8*)self + 0x40, 4, a1);
+    Fn_71008493DC((u8*)self + 0x4E, 5, a1);
+    Fn_71008493DC((u8*)self + 0x5C, 6, a1);
+    Fn_71008493DC((u8*)self + 0x6A, 7, a1);
+    Fn_71008493DC((u8*)self + 0x78, 8, a1);
+    Fn_71008493DC((u8*)self + 0x86, 9, a1);
     Fn_71008493DC((u8*)self + 0x94, 0xA, a1);
     Fn_71008493DC((u8*)self + 0xA2, 0xB, a1);
     Fn_71008493DC((u8*)self + 0xB0, 0xC, a1);

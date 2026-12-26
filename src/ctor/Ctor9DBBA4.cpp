@@ -1,31 +1,27 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE8F4 __asm__("g_71013BE8F4");
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
 extern const f32 G_71013BE9B0 __asm__("g_71013BE9B0");
 extern const f32 G_71013BEA1C __asm__("g_71013BEA1C");
-Result Fn_71001F3570(void*, void*) __asm__("Fn_71001F3570");
-f32 Fn_asinf(f32) __asm__("asinf");
+Result AnglesToMatrix(void*, void*) __asm__("Fn_71001F3570");
+f32 asinf(f32) __asm__("asinf");
 
 struct Obj9DBBA4 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
 };
 
@@ -43,24 +39,22 @@ Ret9DBBA4 Init9DBBA4(Obj9DBBA4* self, u8* a1, u8* a2, u8* a3) {
     alignas(16) u8 frame[0x40];
     Ret9DBBA4 ret;
     u64 v0 = self->mUnk10;
-    f32 v1 = At<f32>(a1, 0x0);
-    f32 v2 = At<f32>(a2, 0x0);
-    f32 v3 = At<f32>((void*)v0, 0xF0);
-    u32 v4 = (u32)At<u8>((void*)v0, 0xF8);
+    f32 v1 = At<f32>(a1, 0);
+    f32 v2 = At<f32>(a2, 0);
+    f32 v3 = At<f32>(v0, 0xF0);
     f32 t0 = v3 * 0.0f;
-    u64 t1 = (u64)((v4 == 0x0u) ? (u64)(u64)((u8*)a1 + 0x4) : (u64)(u64)((u8*)self + 0x68));
+    u64 t1 = (u64)((At<u8>(v0, 0xF8) == 0) ? (u64)((u8*)a1 + 0x4) : (u64)((u8*)self + 0x68));
     f32 t2 = v1 + t0;
     f32 t3 = t2 - v2;
-    u32 t4 = __builtin_bit_cast(u32, t3);
     f32 m15;
     v4f m17;
     f32 m16;
-    if ((u32)(0x7F800000u & (u32)~t4) == 0) {
+    if ((u32)(0x7F800000u & (u32)~__builtin_bit_cast(u32, t3)) == 0) {
         m15 = 0.0f;
-        m17 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+        m17 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
         m16 = 0.0f;
     } else {
-        f32 v5 = At<f32>((void*)t1, 0x0);
+        f32 v5 = At<f32>(t1, 0);
         f32 t5 = v5 + v3;
         f32 v6 = At<f32>(a2, 0x4);
         f32 t6 = t5 - v6;
@@ -70,32 +64,29 @@ Ret9DBBA4 Init9DBBA4(Obj9DBBA4* self, u8* a1, u8* a2, u8* a3) {
         f32 m10;
         if ((u32)(0x7F800000u & (u32)~t7) == 0) {
             m9 = 0.0f;
-            m11 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+            m11 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
             m10 = 0.0f;
         } else {
             f32 v7 = At<f32>(a1, 0x8);
-            f32 t8 = v7 + t0;
-            f32 v8 = At<f32>(a2, 0x8);
-            f32 t9 = t8 - v8;
+            f32 t9 = (v7 + t0) - At<f32>(a2, 0x8);
             u32 t10 = __builtin_bit_cast(u32, t9);
             f32 m4;
             v4f m6;
             f32 m5;
             if ((u32)(0x7F800000u & (u32)~t10) == 0) {
                 m4 = 0.0f;
-                m6 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                m6 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                 m5 = 0.0f;
             } else {
                 f32 t11 = t6 * t6;
-                f32 t12 = __builtin_elementwise_fma(t3, t3, t11);
                 f32 v9 = G_71013BE960;
-                f32 t13 = __builtin_elementwise_fma(t9, t9, t12);
+                f32 t13 = __builtin_elementwise_fma(t9, t9, __builtin_elementwise_fma(t3, t3, t11));
                 f32 m0;
                 v4f m2;
                 f32 m1;
                 if (!(t13 >= v9)) {
                     m0 = 0.0f;
-                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull)));
+                    m2 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
                     m1 = 0.0f;
                 } else {
                     v4f t14 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t6, vdupq_n_f32(0), 0), 0), vsetq_lane_f32(t3, vdupq_n_f32(0), 0), 1);
@@ -133,23 +124,15 @@ Ret9DBBA4 Init9DBBA4(Obj9DBBA4* self, u8* a1, u8* a2, u8* a3) {
     }
     f32 t31 = __builtin_fabsf(m15);
     f32 v10 = G_71013BEA1C;
-    f32 m48;
-    f32 m49;
     if (t31 > v10) {
-        ret.mUnk0C = 0x0;
-        m48 = m15;
-        m49 = m16;
+        ret.mUnk0C = 0;
     } else {
-        u32 v11 = (u32)At<u8>(a3, 0x4);
+        u32 v11 = At<u8>(a3, 0x4);
         v4f t32 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(m15, vdupq_n_f32(0), 0), 0), m17, 1);
-        f32 m46;
-        f32 m47;
         if (v11 == 0) {
             At<f64>(&ret, 0x0) = vgetq_lane_f64(vreinterpretq_f64_f32(t32), 0);
             ret.mUnk08 = m16;
-            ret.mUnk0C = 0x1;
-            m46 = m15;
-            m47 = m16;
+            ret.mUnk0C = 1;
         } else {
             u32 t33 = __builtin_bit_cast(u32, vgetq_lane_f32(m17, 0));
             f32 m43;
@@ -169,9 +152,8 @@ Ret9DBBA4 Init9DBBA4(Obj9DBBA4* self, u8* a1, u8* a2, u8* a3) {
                         f32 t36 = m15 * m15;
                         f32 t37 = __builtin_elementwise_fma(vgetq_lane_f32(m17, 0), vgetq_lane_f32(m17, 0), t36);
                         f32 t38 = __builtin_elementwise_fma(m16, m16, t37);
-                        f32 v12 = G_71013BE960;
                         f32 m26;
-                        if (!(t38 >= v12)) {
+                        if (!(t38 >= G_71013BE960)) {
                             m26 = 0.0f;
                         } else {
                             f64 t39 = __builtin_bit_cast(f64, (u64)t35);
@@ -187,8 +169,7 @@ Ret9DBBA4 Init9DBBA4(Obj9DBBA4* self, u8* a1, u8* a2, u8* a3) {
                             v4f t49 = vcombine_f32(vmul_f32(vget_low_f32(t48), vget_low_f32(t48)), vdup_n_f32(0));
                             v4f t50 = vcombine_f32(vrsqrts_f32(vget_low_f32(t44), vget_low_f32(t49)), vdup_n_f32(0));
                             v4f t51 = vcombine_f32(vmul_f32(vget_low_f32(t48), vget_low_f32(t50)), vdup_n_f32(0));
-                            v4f t52 = vmulxq_laneq_f32(t41, t51, 0);
-                            f32 t53 = vgetq_lane_f32(t52, 1);
+                            f32 t53 = vgetq_lane_f32(vmulxq_laneq_f32(t41, t51, 0), 1);
                             m26 = t53;
                         }
                         m31 = m26;
@@ -197,35 +178,31 @@ Ret9DBBA4 Init9DBBA4(Obj9DBBA4* self, u8* a1, u8* a2, u8* a3) {
                 }
                 m43 = m36;
             }
-            f32 t54 = -(m43);
+            f32 t54 = -m43;
             f32 t55 = m43 + -1.0f;
             f32 t56 = (t55 >= 0.0f) ? -1.0f : t54;
             f32 t57 = t56 + -1.0f;
             f32 t58 = (t57 >= 0.0f) ? 1.0f : t56;
-            f32 r0 = Fn_asinf(t58);
+            f32 r0 = asinf(t58);
             f32 v13 = G_71013BE8F4;
             f32 t59 = v13 - r0;
             f32 v14 = G_71013BE9B0;
-            u32 v15 = At<u32>(a3, 0x0);
+            u32 v15 = At<u32>(a3, 0);
             f32 t60 = (t59 >= 0.0f) ? v13 : r0;
             At<u32>(frame, 0x38) = v15;
-            At<u32>(frame, 0x3C) = 0x0;
+            At<u32>(frame, 0x3C) = 0;
             f32 t61 = t60 + v13;
             f32 t62 = (t61 >= 0.0f) ? v14 : t60;
             At<f32>(frame, 0x34) = t62;
-            new ((frame + 0x4)) Result(Fn_71001F3570((frame + 0x34), a2));
+            new (frame + 0x4) Result(AnglesToMatrix(frame + 0x34, a2));
             f32 v16 = At<f32>(frame, 0xC);
-            ret.mUnk0C = 0x1;
+            ret.mUnk0C = 1;
             f32 v17 = At<f32>(frame, 0x1C);
             At<f32>(&ret, 0x0) = v16;
             At<f32>(&ret, 0x4) = v17;
             f32 v18 = At<f32>(frame, 0x2C);
             ret.mUnk08 = v18;
-            m46 = v18;
-            m47 = v17;
         }
-        m48 = m46;
-        m49 = m47;
     }
     return ret;
 }

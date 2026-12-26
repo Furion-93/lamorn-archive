@@ -6,6 +6,7 @@
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 extern const u8 g_71013D20EC[] __asm__("g_71013D20EC");  // 0x71013D20EC
+extern const u8 g_71013D20F8[] __asm__("g_71013D20F8");  // 0x71013D20F8
 
 struct History7622A0 {
     u8 unk00[0x78];
@@ -55,4 +56,31 @@ const void* CurrentEntry7622A0(World7622A0* world) {  // hot
             return ((Object7622A0*)obj)->mInfo->mBlock;
     }
     return g_71013D20EC;  // cold
+}
+
+const void* CurrentEntryA86D50(World7622A0* world) __asm__("Fn_7100A86D50");  // 0x7100A86D50
+
+// 0x7100A86D50
+const void* CurrentEntryA86D50(World7622A0* world) {  // hot
+    History7622A0* history = *(History7622A0**)((u8*)world + 0x6F0268);
+    const u32* entry;
+    if (history->mCount != 0) {
+        u32* handles = history->mHandles;
+        u64 pos = history->mPosition;
+        u64 back = (u64)(s64)history->mOffset;
+        u64 index = pos - back;
+        asm("" : "+r"(index));  // keeps subs + csel
+        if (pos < back)
+            index = pos;
+        entry = &handles[index];
+    } else {
+        entry = &kParamDefault;  // cold
+    }
+    u32 handle = *entry;
+    if (handle != 0xFFFFFFFF) {
+        WorldObject* obj = world->mTable.mSlots[handle & 0x1FFFF].mObject;
+        if (obj && obj->mId == handle && (obj->mFlags & 6) == 2 && obj->GetTypeHash() == 0x3BBBE401)
+            return ((Object7622A0*)obj)->mInfo->mBlock + 0xC;
+    }
+    return g_71013D20F8;  // cold
 }

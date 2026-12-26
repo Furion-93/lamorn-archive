@@ -1,43 +1,41 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 u64 Fn_710044A970(void*, void*, u64) __asm__("Fn_710044A970");
-u64 Fn_710057828C(void*) __asm__("Fn_710057828C");
+u64 GetWorldId(void*) __asm__("Fn_710057828C");
 u64 Fn_710075B294(u64) __asm__("Fn_710075B294");
 u64 Fn_7100860700(u64) __asm__("Fn_7100860700");
-u64 Fn_LookupValue3ADE40(void*, u64) __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");
+u64 LookupValue3ADE40(void*, u64) __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");
 
 struct Obj9A3684 {
-    u8 mPad0[0x18];
+    u8 mPad00[0x18];
     u32 mUnk18;  // 0x18
 };
 
-u64 Fn_71009A3684(Obj9A3684* self, u8* a1, u8* a2) __asm__("Fn_71009A3684");
+struct Arg2_9A3684 {
+    u8 mPad00[0x90];
+    u64 mUnk90;  // 0x90
+};
+
+u64 Fn_71009A3684(Obj9A3684* self, u8* a1, Arg2_9A3684* a2) __asm__("Fn_71009A3684");
 
 // 0x71009A3684
-u64 Fn_71009A3684(Obj9A3684* self, u8* a1, u8* a2) {
-    u64 r0 = Fn_LookupValue3ADE40(a2, 0xA2BFA246);
+u64 Fn_71009A3684(Obj9A3684* self, u8* a1, Arg2_9A3684* a2) {
+    u64 r0 = LookupValue3ADE40(a2, 0xA2BFA246);
     self->mUnk18 = (u32)r0;
     u64 m11;
-    if ((u32)((u32)r0 + 0x1u) == 0) {
-        u64 v0 = At<u64>(a2, 0x90);
-        u64 r1 = Fn_710075B294(v0);
-        u32 t0 = (u32)((u32)r1 - 0x1u);
+    if ((u32)((u32)r0 + 1) == 0) {
+        u64 r1 = Fn_710075B294(a2->mUnk90);
         u64 m4;
         void* m6;
-        if (t0 > 0x1u) {
-            u64 r2 = Fn_710057828C(a2);
+        if (((u32)r1 - 1) > 1) {
+            u64 r2 = GetWorldId(a2);
             m4 = r2;
             m6 = a1;
         } else {
             u64 t1 = (u64)(a1) + 0x6F0260ull;
-            u64 v1 = At<u64>((void*)t1, 0x0);
-            u64 r3 = Fn_7100860700(v1);
+            u64 r3 = Fn_7100860700(At<u64>(t1, 0));
             m4 = r3;
             m6 = a1;
         }

@@ -1,32 +1,39 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 // M: equiv EQUAL 100/100 % (returns the f32 match weight). Breaks in two half-span factors caught.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013CF203[] __asm__("g_71013CF203");
-u64 Fn_71002171F4(void*) __asm__("Fn_71002171F4");
+u64 UnsignedOf(void*) __asm__("Fn_71002171F4");
 
 struct ObjAFBA80 {
-    u8 mData[1];
+    u8 mPad00[0x10];
+    u32 mUnk10;  // 0x10
+    u32 mUnk14;  // 0x14
 };
 
-f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) __asm__("Fn_7100AFBA80");
+struct Arg1_AFBA80 {
+    u32 mUnk00;  // 0x00
+    u32 mUnk04;  // 0x04
+};
+
+struct Arg2_AFBA80 {
+    u32 mUnk00;  // 0x00
+};
+
+f32 Fn_7100AFBA80(ObjAFBA80* self, Arg1_AFBA80* a1, Arg2_AFBA80* a2) __asm__("Fn_7100AFBA80");
 
 // 0x7100AFBA80
-f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
-    u32 v0 = At<u32>(a1, 0x4);
+f32 Fn_7100AFBA80(ObjAFBA80* self, Arg1_AFBA80* a1, Arg2_AFBA80* a2) {
+    u32 v0 = a1->mUnk04;
     u64 m24;
     f32 m23;
-    if (v0 != 0x2u) {
+    if (v0 != 2) {
         u64 m17;
         f32 m16;
-        if (v0 > 0x4u) {
+        if (v0 > 4) {
             f32 t0 = (0.0f < 1.1920928955078125e-07f) ? 1.0f : 0.0f;
-            m17 = (u64)(u64)self;
+            m17 = (u64)self;
             m16 = t0;
         } else {
             u64 m11;
@@ -34,13 +41,13 @@ f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
             switch (v0) {
             case 0:
                 {
-                    u32 v1 = At<u32>(self, 0x10);
-                    u32 v2 = At<u32>(self, 0x14);
-                    u32 t1 = (u32)(v2 - v1);
-                    u32 v3 = At<u32>(a2, 0x0);
+                    u32 v1 = self->mUnk10;
+                    u32 v2 = self->mUnk14;
+                    u32 t1 = v2 - v1;
+                    u32 v3 = a2->mUnk00;
                     f32 t2 = (f32)(s32)t1;
-                    u32 v4 = At<u32>(a1, 0x0);
-                    u32 t3 = (u32)(v4 - v3);
+                    u32 v4 = a1->mUnk00;
+                    u32 t3 = v4 - v3;
                     f32 t4 = (f32)(s32)t3;
                     f32 t5 = __builtin_fabsf(t4);
                     f32 m0;
@@ -57,20 +64,20 @@ f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
                         f32 t13 = __builtin_fminf(t12, 1.0f);
                         m0 = t13;
                     }
-                    m11 = (u64)(u64)self;
+                    m11 = (u64)self;
                     m10 = m0;
                 }
                 break;
             case 1:
                 {
-                    u32 v5 = At<u32>(self, 0x10);
-                    u32 v6 = At<u32>(self, 0x14);
-                    u32 t14 = (u32)(v6 - v5);
+                    u32 v5 = self->mUnk10;
+                    u32 v6 = self->mUnk14;
+                    u32 t14 = v6 - v5;
                     f32 t15 = (f32)(u32)t14;
-                    u64 r0 = Fn_71002171F4(a1);
-                    u32 v7 = At<u32>(a2, 0x0);
-                    u32 t16 = (u32)(v7 - (u32)r0);
-                    u32 t17 = (u32)((u32)r0 - v7);
+                    u64 r0 = UnsignedOf(a1);
+                    u32 v7 = a2->mUnk00;
+                    u32 t16 = v7 - (u32)r0;
+                    u32 t17 = (u32)r0 - v7;
                     u32 t18 = (u32)(((u32)r0 > v7) ? t17 : t16);
                     f32 t19 = (f32)(u32)t18;
                     f32 m2;
@@ -93,38 +100,38 @@ f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
                 break;
             case 3:
                 {
-                    u32 v8 = (u32)At<u8>(a1, 0x0);
-                    u32 v9 = (u32)At<u8>(a2, 0x0);
+                    u32 v8 = At<u8>(a1, 0);
+                    u32 v9 = At<u8>(a2, 0);
                     f32 t28 = (v9 == v8) ? 0.0f : 1.0f;
                     f32 t29 = (t28 < 1.1920928955078125e-07f) ? 1.0f : 0.0f;
-                    m11 = (u64)(u64)self;
+                    m11 = (u64)self;
                     m10 = t29;
                 }
                 break;
             case 2:
                 {
                     f32 t30 = (0.0f < 1.1920928955078125e-07f) ? 1.0f : 0.0f;
-                    m11 = (u64)(u64)self;
+                    m11 = (u64)self;
                     m10 = t30;
                 }
                 break;
             case 4:
                 {
-                    u32 v10 = At<u32>(a2, 0x0);
+                    u32 v10 = a2->mUnk00;
                     void* m7;
                     f32 m5;
-                    if ((u32)(v10 + 0x2u) == 0) {
+                    if ((u32)(v10 + 2) == 0) {
                         f32 t31 = (0.0f < 1.1920928955078125e-07f) ? 1.0f : 0.0f;
                         m7 = self;
                         m5 = t31;
                     } else {
-                        u32 v11 = At<u32>(self, 0x10);
-                        u32 v12 = At<u32>(self, 0x14);
-                        u32 t32 = (u32)(v12 - v11);
-                        u32 t33 = (u32)(t32 + 0x1u);
+                        u32 v11 = self->mUnk10;
+                        u32 v12 = self->mUnk14;
+                        u32 t32 = v12 - v11;
+                        u32 t33 = t32 + 1;
                         f32 t34 = (f32)(s32)t33;
-                        u32 v13 = At<u32>(a1, 0x0);
-                        u32 t35 = (u32)(v13 - v10);
+                        u32 v13 = a1->mUnk00;
+                        u32 t35 = v13 - v10;
                         f32 t36 = (f32)(s32)t35;
                         f32 t37 = __builtin_fabsf(t36);
                         f32 m3;
@@ -144,7 +151,7 @@ f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
                         m7 = self;
                         m5 = m3;
                     }
-                    m11 = (u64)(u64)m7;
+                    m11 = (u64)m7;
                     m10 = m5;
                 }
                 break;
@@ -158,8 +165,8 @@ f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
         f32 v14 = At<f32>(self, 0x10);
         f32 v15 = At<f32>(self, 0x14);
         f32 t46 = v15 - v14;
-        f32 v16 = At<f32>(a1, 0x0);
-        f32 v17 = At<f32>(a2, 0x0);
+        f32 v16 = At<f32>(a1, 0);
+        f32 v17 = At<f32>(a2, 0);
         f32 t47 = __builtin_fabsf(v16 - v17);
         f32 m21;
         if (!(t46 > 1.1920928955078125e-07f)) {
@@ -175,7 +182,7 @@ f32 Fn_7100AFBA80(ObjAFBA80* self, u8* a1, u8* a2) {
             f32 t55 = __builtin_fminf(t54, 1.0f);
             m21 = t55;
         }
-        m24 = (u64)(u64)self;
+        m24 = (u64)self;
         m23 = m21;
     }
     return m23;

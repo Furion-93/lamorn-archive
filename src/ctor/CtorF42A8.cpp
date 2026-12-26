@@ -1,15 +1,10 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 
 struct ObjF42A8 {
     f32 mUnk00;  // 0x00
@@ -39,21 +34,19 @@ Floats4f GetF42A8(ObjF42A8* self, u8* a1) {
     f32 v3 = self->mUnk1C;
     f32 v4 = self->mUnk20;
     f32 v5 = At<f32>(a1, 0x8);
-    f32 v6 = At<f32>(a1, 0x0);
+    f32 v6 = At<f32>(a1, 0);
     f32 v7 = At<f32>(a1, 0x4);
     f32 t0 = v6 - v0;
-    f32 t1 = v7 - v3;
-    [[gnu::nodebug]] f32 t2 = v1 * t1;
+    [[gnu::nodebug]] f32 t2 = v1 * (v7 - v3);
     f32 t3 = __builtin_elementwise_fma(v2, t0, t2);
     f32 v8 = self->mUnk2C;
     f32 v9 = self->mUnk30;
-    f32 t4 = v5 - v8;
-    f32 t5 = __builtin_elementwise_fma(v4, t4, t3);
+    f32 t5 = __builtin_elementwise_fma(v4, v5 - v8, t3);
     f32 m7;
     f32 m8;
     f32 m12;
     if (!(t5 > v9)) {
-        f32 t6 = -(t5);  // cold
+        f32 t6 = -t5;  // cold
         f32 m0;  // cold
         f32 m1;  // cold
         f32 m4;  // cold
@@ -102,7 +95,7 @@ Floats4f GetF42A8(ObjF42A8* self, u8* a1) {
     f32 m23;
     f32 m27;
     if (!(t26 > v13)) {
-        f32 t27 = -(t26);  // cold
+        f32 t27 = -t26;  // cold
         f32 m15;  // cold
         f32 m16;  // cold
         f32 m19;  // cold
@@ -152,7 +145,7 @@ Floats4f GetF42A8(ObjF42A8* self, u8* a1) {
     f32 m38;
     f32 m39;
     if (!(t47 > v17)) {
-        f32 t48 = -(t47);  // cold
+        f32 t48 = -t47;  // cold
         f32 m30;  // cold
         f32 m31;  // cold
         f32 m32;  // cold

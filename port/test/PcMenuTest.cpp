@@ -199,9 +199,12 @@ int main(int, char**) {
     ResetKeys();
     CHECK(Keys(0)[0] == old && PadButton(NpadButton_B) == NpadButton_B);
 
+    // whatever a place can give has a name (kinds 0-10 of launcher/rando_core.inc); a missing text is no crash
+    for (int kind = 0; kind <= 10; kind++) CHECK(!message::InGameLanguage(("R_Item_k" + std::to_string(kind)).c_str()).empty());
+    CHECK(message::InGameLanguage("R_Item_k99").empty());
     // ---- the randomizer: read at the start, a first seed comes by itself, the row of the seed takes digits
     {
-        CHECK(!Value(Randomizer) && !Seed() && Value(RandoLogic) == 1 && !Value(RandoFree) && pcmenu::EditedSeed().empty());
+        CHECK(!Value(Randomizer) && !Seed() && Value(RandoLogic) == 1 && !Value(RandoFree) && !Value(RandoColours) && !Value(RandoSmall) && pcmenu::EditedSeed().empty());
         SetPosition(Randomizer, 1);
         const uint32_t first = Seed();
         CHECK(first >= 1 && first <= 9999999 && Pending(Randomizer) && Pending(RandoSeed));
@@ -252,13 +255,19 @@ int main(int, char**) {
         key(Keys(NpadButton_A)[0]);  // whatever A is
         CHECK(Seed() == 9000582);
         Buttons(), Buttons();
-        SetPosition(RandoFree, 1);
+        SetPosition(RandoFree, 1), SetPosition(RandoColours, 1), SetPosition(RandoSmall, 1);
+        CHECK(Value(RandoSmall) == 1 && Pending(RandoSmall) && Enabled(RandoSmall));
+        CHECK(Value(RandoColours) == 1 && Pending(RandoColours) && Enabled(RandoColours));
+        CHECK(Value(RandoKeys) == 5 && !Enabled(RandoKeys) && Value(RandoHints) == 1 && Enabled(RandoHints));  // keys: only After the Story
+        SetPosition(RandoStory, 1), SetPosition(RandoKeys, 1), SetPosition(RandoHints, 2);
+        CHECK(Enabled(RandoKeys) && Value(RandoKeys) == 2 && !Pending(RandoKeys) && Value(RandoHints) == 2 && !Pending(RandoHints));
+        SetPosition(RandoStory, 0), SetPosition(RandoKeys, 4), SetPosition(RandoHints, 1);
         CHECK(Value(RandoFree) == 1 && Pending(RandoFree) && Enabled(RandoFree));
         SetPosition(RandoLogic, 0);
         CHECK(!Enabled(RandoFree) && Value(RandoFree) == 1);  // grey, the choice stays
         Flush();
         const std::string file = File(path);
-        CHECK(file.find("Randomizer = 1") != std::string::npos && file.find("RandoSeed = 9000582") != std::string::npos && file.find("RandoLogic = 0") != std::string::npos && file.find("RandoFree = 1") != std::string::npos);
+        CHECK(file.find("Randomizer = 1") != std::string::npos && file.find("RandoSeed = 9000582") != std::string::npos && file.find("RandoLogic = 0") != std::string::npos && file.find("RandoFree = 1") != std::string::npos && file.find("RandoSmall = 1") != std::string::npos && file.find("RandoColours = 1") != std::string::npos);
         // the variables are where it starts, the menu wins
         const auto env = [](const char* name, const char* value) { SDL_setenv(name, value, 1); };
         env("MP4_RANDOMIZER", "4000000000"), env("MP4_RANDOMIZER_LOGIC", "1"), env("MP4_RANDOMIZER_FREE", "0");
@@ -670,5 +679,41 @@ int main(int, char**) {
     for (int level = 0; level < setup::kCustom; level++)
         for (const auto& [key, value] : setup::QualityValues(level)) CHECK(of(key) >= 0 && fits(settings::Of((settings::Id)of(key)), std::stoi(value)));
     for (const auto& [key, value] : setup::QualityValues(1)) CHECK(std::stoi(value) == settings::Of((settings::Id)of(key)).standard);  // "Original"
+
+    // the windows of the randomizer's finds, made of the game's texts: another name in a title, and the part about the use without its heading
+    const std::u16string colour{0x0E, 0, 3, 4, 0xFF00, 0xFF9D}, plain{0x0E, 0, 3, 4, 0, 0xFF00}, page{0x0E, 0, 4, 0};
+    const pcmenu::GameText game = [&](const char* key) -> std::u16string {
+        const std::string k = key;
+        if (k.starts_with("Menu_Inventory")) return u"NAME";
+        if (k.starts_with("Acquire_")) return u"<" + colour + pcmenu::Utf16(k) + u" " + plain + u"got>" + page + u"more";
+        return u"about\n\n" + colour + u"Use" + plain + u"\nHold it to\nswing on Grapple-\nPoints\n\nplan\n\nrest";
+    };
+    int whole = 0;
+    std::set<std::string> keys;
+    for (const pcmenu::Variant& v : pcmenu::FoundTexts()) {
+        CHECK(keys.insert(v.key).second);
+        if (!v.whole) continue;
+        whole++;
+        const bool crystals = v.key.starts_with("Port_FoundCrystals"), beam = v.key == "Port_FoundItem_bc4e562d";
+        const std::u16string de = v.whole(pcmenu::kDe, game), ja = v.whole(pcmenu::kJa, game);
+        if (crystals) {
+            CHECK(de.starts_with(u"Du bekommst: " + colour) && de.ends_with(u" Kristalle" + plain));
+            continue;
+        }
+        const std::u16string title = u"<" + colour + (beam ? u"GRAPPLE BEAM " : u"NAME ") + plain + u"got>" + page;
+        CHECK(de == title + u"Hold it to swing on Grapple-Points");
+        CHECK(ja == title + u"Hold it to\nswing on Grapple-\nPoints");
+    }
+    CHECK(whole == 9);
+    // a long use goes on, sentence by sentence, on more pages
+    const std::u16string half = std::u16string(90, u'a') + u".", brief = u"Short. Tiny.";
+    const auto useOf = [&](const std::u16string& use) {
+        for (const pcmenu::Variant& v : pcmenu::FoundTexts())
+            if (v.key == "Port_FoundItem_357f91cb")
+                return v.whole(pcmenu::kDe, [&](const char* key) { return *key == 'I' ? u"a\n\n" + plain + use + u"\n\nb" : std::u16string(u"T"); });
+        return std::u16string();
+    };
+    CHECK(useOf(brief) == u"T" + page + brief && useOf(half + u" " + half) == u"T" + page + half + page + half);
+    CHECK(useOf(brief + u" " + half + u"\n" + half) == u"T" + page + brief + u" " + half + page + half);
     return Done();
 }

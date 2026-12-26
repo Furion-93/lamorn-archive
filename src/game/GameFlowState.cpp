@@ -28,7 +28,7 @@ void GameFlowState::BeginStep(const f32& step) {
 s32 GameFlowState::GetSlotCount() {
     s32 count = 0;
     for (TMaybeOwned& child : mChildren)
-        count += child.mPtr->GetSlotCount();
+        count += child.mPtr->GetSlotCount();  // count 100000
     return count;
 }
 

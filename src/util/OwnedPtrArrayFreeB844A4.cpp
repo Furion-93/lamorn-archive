@@ -1,5 +1,6 @@
 // Frees the buffers owned by the 16-byte items of an array (pointer at +0x00, reset to null), then the
 // array buffer itself. Names are guesses.
+#include "util/Opaque.h"
 #include "util/Heap.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -17,10 +18,9 @@ struct OwnedArrayB844A4 {
 
 void FreeOwnedArrayB844A4(OwnedArrayB844A4* a);  // 0x7100B844A4
 
-// Status M: register choice for the item pointer and the loop exit branches differ.
 // 0x7100B844A4
 void FreeOwnedArrayB844A4(OwnedArrayB844A4* a) {
-    OwnedItemB844A4* it = a->mData;
+    OwnedItemB844A4* it = Opaque(a->mData);
     if (a->mCount != 0) {
         OwnedItemB844A4* end = it + a->mCount;
 #pragma nounroll
@@ -44,10 +44,9 @@ struct OwnedPtrArrayD58788 {
 
 void FreeOwnedPtrArrayD58788(OwnedPtrArrayD58788* a);  // 0x7100D58788
 
-// Status M: as FreeOwnedArrayB844A4.
 // 0x7100D58788
 void FreeOwnedPtrArrayD58788(OwnedPtrArrayD58788* a) {
-    void** it = a->mData;
+    void** it = Opaque(a->mData);
     if (a->mCount != 0) {
         void** end = it + a->mCount;
 #pragma nounroll

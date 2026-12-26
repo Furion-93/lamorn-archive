@@ -1,13 +1,9 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern u8 G_71013CF59C[] __asm__("g_71013CF59C");
-void Fn_memset(void*, int, u64) __asm__("memset");
+void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj58FE38 {
     f32 mUnk00;  // 0x00
@@ -89,106 +85,115 @@ struct Obj58FE38 {
     u32 mUnk218;  // 0x218
 };
 
-void Fn_710058FE38(Obj58FE38* self, u8* a1) __asm__("Fn_710058FE38");
+struct Arg1_58FE38 {
+    u8 mPad00[0x8];
+    f32 mUnk08;  // 0x08
+    f32 mUnk0C;  // 0x0C
+    u8 mPad10[0x8];
+    f32 mUnk18;  // 0x18
+    f32 mUnk1C;  // 0x1C
+    u8 mPad20[0x8];
+    f32 mUnk28;  // 0x28
+    f32 mUnk2C;  // 0x2C
+};
+
+void Fn_710058FE38(Obj58FE38* self, Arg1_58FE38* a1) __asm__("Fn_710058FE38");
 
 // 0x710058FE38
-void Fn_710058FE38(Obj58FE38* self, u8* a1) {
-    f32 v0 = At<f32>(a1, 0xC);
-    f32 v1 = At<f32>(a1, 0x1C);
-    f32 v2 = At<f32>(a1, 0x2C);
+void Fn_710058FE38(Obj58FE38* self, Arg1_58FE38* a1) {
+    f32 v0 = a1->mUnk0C;
+    f32 v1 = a1->mUnk1C;
+    f32 v2 = a1->mUnk2C;
     self->mUnk00 = v0;
     self->mUnk04 = v1;
     self->mUnk08 = v2;
-    f32 v3 = At<f32>(a1, 0xC);
-    f32 v4 = At<f32>(a1, 0x1C);
-    f32 v5 = At<f32>(a1, 0x2C);
+    f32 v3 = a1->mUnk0C;
+    f32 v4 = a1->mUnk1C;
+    f32 v5 = a1->mUnk2C;
     self->mUnk0C = v3;
     self->mUnk10 = v4;
     self->mUnk14 = v5;
-    Fn_memset((u8*)self + 0x18, 0x0, 0x48);
-    f32 v6 = At<f32>(a1, 0x8);
-    f32 v7 = At<f32>(a1, 0x18);
-    f32 v8 = At<f32>(a1, 0x28);
+    RawMemset((u8*)self + 0x18, 0, 0x48);
+    f32 v6 = a1->mUnk08;
+    f32 v7 = a1->mUnk18;
+    f32 v8 = a1->mUnk28;
     self->mUnk60 = v6;
     self->mUnk64 = v7;
     self->mUnk68 = v8;
-    f32 v9 = At<f32>(a1, 0x1C);
-    self->mUnk6C = v9;
-    f32 v10 = At<f32>(a1, 0x1C);
-    self->mUnk70 = v10;
-    f32 v11 = At<f32>(a1, 0x1C);
-    self->mUnk74 = v11;
-    self->mUnk78 = 0x1;
-    f32 v12 = At<f32>(a1, 0x8);
-    f32 v13 = At<f32>(a1, 0x18);
-    f32 v14 = At<f32>(a1, 0x28);
+    self->mUnk6C = a1->mUnk1C;
+    self->mUnk70 = a1->mUnk1C;
+    self->mUnk74 = a1->mUnk1C;
+    self->mUnk78 = 1;
+    f32 v12 = a1->mUnk08;
+    f32 v13 = a1->mUnk18;
+    f32 v14 = a1->mUnk28;
     self->mUnk7C = v12;
     self->mUnk80 = v13;
     self->mUnk84 = v14;
-    f32 v15 = At<f32>(a1, 0x8);
-    f32 v16 = At<f32>(a1, 0x18);
-    f32 v17 = At<f32>(a1, 0x28);
+    f32 v15 = a1->mUnk08;
+    f32 v16 = a1->mUnk18;
+    f32 v17 = a1->mUnk28;
     self->mUnk88 = v15;
     self->mUnk8C = v16;
     self->mUnk90 = v17;
-    f32 v18 = At<f32>(a1, 0x8);
-    f32 v19 = At<f32>(a1, 0x18);
-    f32 v20 = At<f32>(a1, 0x28);
+    f32 v18 = a1->mUnk08;
+    f32 v19 = a1->mUnk18;
+    f32 v20 = a1->mUnk28;
     self->mUnk94 = v18;
     self->mUnk98 = v19;
     self->mUnk9C = v20;
-    f32 v21 = At<f32>(a1, 0x8);
-    f32 v22 = At<f32>(a1, 0x18);
-    f32 v23 = At<f32>(a1, 0x28);
+    f32 v21 = a1->mUnk08;
+    f32 v22 = a1->mUnk18;
+    f32 v23 = a1->mUnk28;
     self->mUnkA0 = v21;
     self->mUnkA4 = v22;
     self->mUnkA8 = v23;
-    f32 v24 = At<f32>(a1, 0x8);
-    f32 v25 = At<f32>(a1, 0x18);
-    f32 v26 = At<f32>(a1, 0x28);
+    f32 v24 = a1->mUnk08;
+    f32 v25 = a1->mUnk18;
+    f32 v26 = a1->mUnk28;
     self->mUnkAC = v24;
     self->mUnkB0 = v25;
     self->mUnkB4 = v26;
-    f32 v27 = At<f32>(a1, 0x8);
-    f32 v28 = At<f32>(a1, 0x18);
-    f32 v29 = At<f32>(a1, 0x28);
+    f32 v27 = a1->mUnk08;
+    f32 v28 = a1->mUnk18;
+    f32 v29 = a1->mUnk28;
     self->mUnkB8 = v27;
     self->mUnkBC = v28;
     self->mUnkC0 = v29;
-    f32 v30 = At<f32>(a1, 0x8);
-    f32 v31 = At<f32>(a1, 0x18);
-    f32 v32 = At<f32>(a1, 0x28);
+    f32 v30 = a1->mUnk08;
+    f32 v31 = a1->mUnk18;
+    f32 v32 = a1->mUnk28;
     self->mUnkC4 = v30;
     self->mUnkC8 = v31;
     self->mUnkCC = v32;
-    f32 v33 = At<f32>(a1, 0x8);
-    f32 v34 = At<f32>(a1, 0x18);
-    f32 v35 = At<f32>(a1, 0x28);
+    f32 v33 = a1->mUnk08;
+    f32 v34 = a1->mUnk18;
+    f32 v35 = a1->mUnk28;
     self->mUnkD0 = v33;
     self->mUnkD4 = v34;
     self->mUnkD8 = v35;
-    f32 v36 = At<f32>(a1, 0x8);
-    f32 v37 = At<f32>(a1, 0x18);
-    f32 v38 = At<f32>(a1, 0x28);
+    f32 v36 = a1->mUnk08;
+    f32 v37 = a1->mUnk18;
+    f32 v38 = a1->mUnk28;
     self->mUnkDC = v36;
     self->mUnkE0 = v37;
     self->mUnkE4 = v38;
-    f32 v39 = At<f32>(a1, 0x8);
-    f32 v40 = At<f32>(a1, 0x18);
-    f32 v41 = At<f32>(a1, 0x28);
-    At<u64>(self, 0xF4) = 0x0;
-    At<u64>(self, 0xFC) = 0x0;
-    At<u64>(self, 0x104) = 0x0;
-    At<u64>(self, 0x10C) = 0x0;
-    At<u64>(self, 0x114) = 0x0;
-    self->mUnk120 = 0x0;
-    self->mUnk158 = 0x3F800000;
-    self->mUnk160 = 0x0;
+    f32 v39 = a1->mUnk08;
+    f32 v40 = a1->mUnk18;
+    f32 v41 = a1->mUnk28;
+    At<u64>(self, 0xF4) = 0;
+    At<u64>(self, 0xFC) = 0;
+    At<u64>(self, 0x104) = 0;
+    At<u64>(self, 0x10C) = 0;
+    At<u64>(self, 0x114) = 0;
+    self->mUnk120 = 0;
+    self->mUnk158 = FloatBits(1.0f);
+    self->mUnk160 = 0;
     self->mUnk178 = (u8*)self + 0x164;
     self->mUnk180 = (u8*)self + 0x164;
-    self->mUnk198 = 0x3F800000;
-    self->mUnk1D8 = 0x3F800000;
-    self->mUnk218 = 0x3F800000;
+    self->mUnk198 = FloatBits(1.0f);
+    self->mUnk1D8 = FloatBits(1.0f);
+    self->mUnk218 = FloatBits(1.0f);
     u64 v42 = At<u64>(G_71013CF59C, 0);
     u64 v43 = At<u64>(G_71013CF59C, 0x8);
     self->mUnkE8 = v39;
@@ -200,12 +205,12 @@ void Fn_710058FE38(Obj58FE38* self, u8* a1) {
     self->mUnk150 = v43;
     self->mUnk188 = v42;
     self->mUnk190 = v43;
-    self->mUnk1A0 = 0x0;
+    self->mUnk1A0 = 0;
     self->mUnk1B8 = (u8*)self + 0x1A4;
     self->mUnk1C0 = (u8*)self + 0x1A4;
     self->mUnk1C8 = v42;
     self->mUnk1D0 = v43;
-    self->mUnk1E0 = 0x0;
+    self->mUnk1E0 = 0;
     self->mUnk1F8 = (u8*)self + 0x1E4;
     self->mUnk200 = (u8*)self + 0x1E4;
     self->mUnk208 = v42;

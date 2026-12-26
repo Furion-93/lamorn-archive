@@ -1,10 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-void Fn_7100226710(void*) __asm__("Fn_7100226710");
+void ResetValueRange(void*) __asm__("Fn_7100226710");
 
 struct Obj9C94D0 {
-    u8 mPad0[0x60];
+    u8 mPad00[0x60];
     u64 mUnk60;  // 0x60
     u64 mUnk68;  // 0x68
     u64 mUnk70;  // 0x70
@@ -22,17 +23,17 @@ void Fn_71009C94D0(Obj9C94D0* self) __asm__("Fn_71009C94D0");
 
 // 0x71009C94D0
 void Fn_71009C94D0(Obj9C94D0* self) {
-    Fn_7100226710(self);
-    Fn_7100226710((u8*)self + 0x30);
+    ResetValueRange(self);
+    ResetValueRange((u8*)self + 0x30);
     self->mUnk60 = 0x142B40000;
     self->mUnk68 = 0x13F933333;
-    self->mUnk70 = 0x4160000041A00000;
-    self->mUnk78 = 0x4100000041B00000;
-    self->mUnk80 = 0x41F0000040000000;
-    self->mUnk88 = 0x4100000040A00000;
-    self->mUnk90 = 0x41A0000043610000;
-    self->mUnk98 = 0x3FC0000041B00000;
-    self->mUnkA0 = 0x42C8000043340000;
-    self->mUnkA8 = 0x3FC0000041F00000;
-    self->mUnkB0 = 0x42B400003F4CCCCD;
+    self->mUnk70 = FloatPair(20.0f, 14.0f);
+    self->mUnk78 = FloatPair(22.0f, 8.0f);
+    self->mUnk80 = FloatPair(2.0f, 30.0f);
+    self->mUnk88 = FloatPair(5.0f, 8.0f);
+    self->mUnk90 = FloatPair(225.0f, 20.0f);
+    self->mUnk98 = FloatPair(22.0f, 1.5f);
+    self->mUnkA0 = FloatPair(180.0f, 100.0f);
+    self->mUnkA8 = FloatPair(30.0f, 1.5f);
+    self->mUnkB0 = FloatPair(0.8f, 90.0f);
 }

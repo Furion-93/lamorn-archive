@@ -1,26 +1,22 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern ENGINE_API u8 G_71013BFD50[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
-extern u8 G_71013C0168[] __asm__("g_71013C0168");
-extern u8 G_7101821DF8[] __asm__("g_7101821DF8");
+extern ENGINE_API u8 kSegmentBase[] __asm__("g_71013BFD50") __attribute__((aligned(8)));
+extern u8 kIdentity[] __asm__("g_71013C0168");
+extern u8 Vtable_7101821DF8[] __asm__("g_7101821DF8");
 u32 Fn_710050777C() __asm__("Fn_710050777C");
 u32 Fn_7100507788() __asm__("Fn_7100507788");
-void Fn_71005077B8(void*, void*) __asm__("Fn_71005077B8");
+void InitProbeFilter(void*, void*) __asm__("Fn_71005077B8");
 void Fn_71005077D4(void*, void*) __asm__("Fn_71005077D4");
 void Fn_71005077F0(void*, void*, void*) __asm__("Fn_71005077F0");
 u32 Fn_71008147D8() __asm__("Fn_71008147D8");
-void Fn_InitIdHandle(void*, u64) __asm__("_Z12InitIdHandleP8IdHandlej");
-void Fn_memcpy(void*, void*, u64) __asm__("memcpy");
+void InitIdHandle(void*, u64) __asm__("_Z12InitIdHandleP8IdHandlej");
+void RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
 struct Obj814690 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x8];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x8];
     u64 mUnk10;  // 0x10
     u8 mPad18[0x28];
     u64 mUnk40;  // 0x40
@@ -70,51 +66,50 @@ void Fn_7100814690(Obj814690* self, u64 a1) {
     alignas(4) u8 loc3C[0x4];
     alignas(4) u8 loc38[0x4];
     alignas(16) u8 loc0[0x20];
-    Fn_InitIdHandle(self, 0x3F);
+    InitIdHandle(self, 0x3F);
     self->mUnk10 = a1;
-    self->mUnk00 = G_7101821DF8;
+    self->mVtable = Vtable_7101821DF8;
     u32 r1 = Fn_71008147D8();
-    At<u32>(loc3C, 0x0) = r1;
-    Fn_71005077B8((loc0 + 0x10), (loc3C + 0x0));
+    At<u32>(loc3C, 0) = r1;
+    InitProbeFilter(loc0 + 0x10, loc3C);
     u32 r3 = Fn_710050777C();
     u32 r4 = Fn_7100507788();
-    u32 t0 = (u32)(r4 | r3);
-    At<u32>(loc38, 0x0) = t0;
-    Fn_71005077D4((loc0 + 0x0), (loc38 + 0x0));
-    Fn_71005077F0((u8*)self + 0x18, (loc0 + 0x10), (loc0 + 0x0));
-    self->mUnk88 = 0x0;
-    u64 v0 = At<u64>(G_71013BFD50, 0);
-    u32 v1 = At<u32>(G_71013BFD50, 0x8);
+    At<u32>(loc38, 0) = r4 | r3;
+    Fn_71005077D4(loc0, loc38);
+    Fn_71005077F0((u8*)self + 0x18, loc0 + 0x10, loc0);
+    self->mUnk88 = 0;
+    u64 v0 = At<u64>(kSegmentBase, 0);
+    u32 v1 = At<u32>(kSegmentBase, 0x8);
     self->mUnk70 = v0;
-    self->mUnk60 = 0x0;
-    self->mUnk68 = 0x0;
+    self->mUnk60 = 0;
+    self->mUnk68 = 0;
     self->mUnk78 = v1;
     self->mUnk40 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk48 = 0x0;
+    self->mUnk48 = 0;
     At<u64>(self, 0x7C) = v0;
     self->mUnk84 = v1;
-    self->mUnk50 = 0x4000000040000000;
-    self->mUnk58 = 0x0;
-    Fn_memcpy((u8*)self + 0x90, G_71013C0168, 0x30);
-    self->mUnkC0 = 0x0;
-    self->mUnkC8 = 0x0;
-    self->mUnkD0 = 0x3EE66666;
-    self->mUnkD8 = 0xBF80000000000000;
-    self->mUnkE0 = 0x0;
-    self->mUnkE8 = 0xBF800000;
-    self->mUnkEC = 0x0;
-    self->mUnkF0 = 0x0;
-    self->mUnk118 = 0x0;
-    self->mUnk120 = 0x0;
-    At<u64>(self, 0x124) = 0x0;
-    self->mUnk12C = 0x0;
-    self->mUnk130 = 0x1;
-    At<u64>(self, 0x134) = 0x0;
-    At<u64>(self, 0x13C) = 0x0;
-    At<u64>(self, 0x144) = 0x0;
-    self->mUnk14C = 0x0;
-    self->mUnk154 = 0x0;
-    self->mUnk158 = 0x0;
+    self->mUnk50 = FloatPair(2.0f, 2.0f);
+    self->mUnk58 = 0;
+    RawMemcpy((u8*)self + 0x90, kIdentity, 0x30);
+    self->mUnkC0 = 0;
+    self->mUnkC8 = 0;
+    self->mUnkD0 = FloatBits(0.45f);
+    self->mUnkD8 = FloatPair(0.0f, -1.0f);
+    self->mUnkE0 = 0;
+    self->mUnkE8 = FloatBits(-1.0f);
+    self->mUnkEC = 0;
+    self->mUnkF0 = 0;
+    self->mUnk118 = 0;
+    self->mUnk120 = 0;
+    At<u64>(self, 0x124) = 0;
+    self->mUnk12C = 0;
+    self->mUnk130 = 1;
+    At<u64>(self, 0x134) = 0;
+    At<u64>(self, 0x13C) = 0;
+    At<u64>(self, 0x144) = 0;
+    self->mUnk14C = 0;
+    self->mUnk154 = 0;
+    self->mUnk158 = 0;
     self->mUnk108 = (u8*)self + 0xF4;
     self->mUnk110 = (u8*)self + 0xF4;
     self->mUnk198 = (u8*)self + 0x15C;

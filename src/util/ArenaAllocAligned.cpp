@@ -1,17 +1,16 @@
 // Bump-arena allocation with a heap fallback (util/ArenaAllocAligned.h). Sixteen exact copies are D.
-// Matches except for the operand order of the last add of the new fill level.
+#include "shapes/ArenaBufferHeap.h"
 #include "util/ArenaAllocAligned.h"
 
 void ArenaAllocAligned4(ArenaAllocCursor* c, void** out, size_t size);  // 0x7100F47A9C
 
 // 0x7100F47A9C
 void ArenaAllocAligned4(ArenaAllocCursor* c, void** out, size_t size) {  // hot
-    ArenaAllocAligned(c, out, size);
+    ArenaBufferHeap<4>((ArenaBufferHolder*)c, out, size);
 }
 
 void ArenaAllocAligned46FC9C(ArenaAllocCursor* c, void** out, size_t size);  // 0x710046FC9C
 
-// m: operand order of the last add of the new fill level (as ArenaAllocAligned4).
 // 0x710046FC9C
 void ArenaAllocAligned46FC9C(ArenaAllocCursor* c, void** out, size_t size) {  // hot
     void* p;
@@ -22,7 +21,7 @@ void ArenaAllocAligned46FC9C(ArenaAllocCursor* c, void** out, size_t size) {  //
             u8* cur = a->base + a->used;  // warm 10
             u8* q = __builtin_align_up(cur, 4);  // warm 10
             *out = q;  // warm 10
-            a->used = (uintptr_t)&q[a->used - (uintptr_t)cur + size];  // warm 10
+            a->used = (Opaque(a->used - (uintptr_t)cur) + size) + Opaque((uintptr_t)q);  // warm 10
             c->first = *out;  // warm 10
             return;  // warm 10
         }

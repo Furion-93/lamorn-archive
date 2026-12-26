@@ -39,3 +39,57 @@ void InlineVecReserve536840(InlineVec4_536840* vec, u64 count) {  // hot 100000
     vec->data = (u32*)buf;
     vec->capacity = (s32)n;
 }
+
+void ArenaAlloc9D3BC0(InlineVec4_536840* vec, void** out, size_t size) __asm__("Fn_71009D3C50");  // 0x71009D3C50
+
+void InlineVecReserve9D3BC0(InlineVec4_536840* vec, u64 count) __asm__("Fn_71009D3BC0");  // 0x71009D3BC0
+
+// 0x71009D3BC0
+void InlineVecReserve9D3BC0(InlineVec4_536840* vec, u64 count) {  // hot 100000
+    u64 n = count;
+    if (n <= (u64)(s64)vec->capacity)
+        return;
+    void* buf;
+    ArenaAlloc9D3BC0(vec, &buf, n * sizeof(u32));
+    u32* old = vec->data;
+    if (vec->size != 0) {
+        u32* dst = (u32*)buf;  // cold
+#pragma nounroll
+        for (u32 *p = old, *e = old + vec->size; p != e; ++p, ++dst)  // cold
+            *dst = *p;  // cold
+        old = vec->data;  // cold
+    }
+    if (vec->buffer == old)
+        vec->buffer = vec;
+    else
+        Free(old);  // warm 50
+    vec->data = (u32*)buf;
+    vec->capacity = (s32)n;
+}
+
+void ArenaAllocB14100(InlineVec4_536840* vec, void** out, size_t size) __asm__("Fn_7100B14190");  // 0x7100B14190
+
+void InlineVecReserveB14100(InlineVec4_536840* vec, u64 count) __asm__("Fn_7100B14100");  // 0x7100B14100
+
+// 0x7100B14100
+void InlineVecReserveB14100(InlineVec4_536840* vec, u64 count) {  // hot 100000
+    u64 n = count;
+    if (n <= (u64)(s64)vec->capacity)
+        return;
+    void* buf;
+    ArenaAllocB14100(vec, &buf, n * sizeof(u32));
+    u32* old = vec->data;
+    if (vec->size != 0) {
+        u32* dst = (u32*)buf;  // cold
+#pragma nounroll
+        for (u32 *p = old, *e = old + vec->size; p != e; ++p, ++dst)  // cold
+            *dst = *p;  // cold
+        old = vec->data;  // cold
+    }
+    if (vec->buffer == old)
+        vec->buffer = vec;
+    else
+        Free(old);  // warm 50
+    vec->data = (u32*)buf;
+    vec->capacity = (s32)n;
+}

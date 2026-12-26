@@ -3,10 +3,12 @@
 // the functions behind the wrapped names. The rounds of the save slots go through a save.bin and back.
 #include <algorithm>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
 #include <sstream>
+#include <thread>
 #include <tuple>
 #include <vector>
 
@@ -54,6 +56,13 @@ std::string Text(const std::filesystem::path& file) {
 }  // namespace
 
 // the game's functions, as far as the hooks see them
+GAME int mp4x_story_place(int i, const u8** room, const double** at, u32* item, u32* state) {  // two of StoryStart.cpp
+    static const u8 rooms[2][16] = {{1}, {2}};
+    static const double places[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    if (i < 0 || i > 1) return 0;
+    *room = rooms[i], *at = places[i], *item = i ? kCrystal : 0xc1ef8dfa, *state = 0x53740000u + (u32)i;
+    return 1;
+}
 namespace {
 void Set(u8* inventory, const u8* key, size_t field, int value) {
     const Stock stock = Find(inventory, At<u32>(key, 0));
@@ -63,6 +72,24 @@ void Set(u8* inventory, const u8* key, size_t field, int value) {
 }  // namespace
 bool mp4x_more_crystals(u8*, u8*, u8*) { return false; }
 bool mp4x_first_ammo(u8*, u8*, const u8*) { return false; }
+void mp4x_story_loaded(u8*) {}
+static bool sStoryRuns;  // what StoryStart.cpp says of the keys
+static u32 sKeys;
+static int sGoal = 5;
+bool mp4x_story_keys(const u8*, u32* keys, int* goal) { return *keys = sKeys, *goal = sGoal, sStoryRuns; }
+static bool sWindows;  // the game's window for finds takes them
+static std::vector<std::pair<u32, int>> sFinds;
+bool mp4x_tell_find(u32 item, int amount) { return sWindows && (sFinds.push_back({item, amount}), true); }
+const char* mp4x_find_text(u32 item, int amount) {  // a text of its own for each
+    static std::map<std::pair<u32, int>, std::string> texts;
+    return sWindows ? texts.try_emplace({item, amount}, "Acquire_" + std::to_string(item) + " " + std::to_string(amount)).first->second.c_str() : nullptr;
+}
+int mp4x_finds_of(const char* text, u32* items, int most) {
+    static const std::pair<const char*, std::vector<u32>> kTexts[] = {{"Acquire_PsychicBoots", {0x2afe2ea8, 0x357f91cb}}, {"Acquire_FireShot", {0x85d8c2f7}}};
+    for (const auto& [name, all] : kTexts)
+        if (!std::strcmp(name, text) && most >= (int)all.size()) return std::copy(all.begin(), all.end(), items), (int)all.size();
+    return 0;
+}
 u64 __real__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(u8*, u8* world, const u8* message) {
     Note(0, message);
     if (At<u8*>(world, kGame) && At<int>(InventoryOf(world), kCount)) Set(InventoryOf(world), message + kKey, kCapacity, At<int>(message, kValue));
@@ -272,7 +299,7 @@ bool Told(size_t before, bool any, int content) {
     const auto& told = port::message::sTold;
     if (told.size() != before + any) return false;
     char key[24];
-    std::snprintf(key, sizeof key, content < NKIND ? "R_Item_k%d" : "R_Item_%08x", content < NKIND ? (u32)content : c_key(content));  // no kind over 9 is ever given
+    std::snprintf(key, sizeof key, content < NKIND ? "R_Item_k%d" : "R_Item_%08x", content < NKIND ? (u32)content : c_key(content));
     return !any || (told.back().starts_with("R_MsgRandoItem ") && told.back().ends_with(port::message::InGameLanguage(key)));
 }
 
@@ -289,6 +316,73 @@ void WriteFreePlaces(const std::filesystem::path& path, bool needs) {
     std::ofstream file(path);
     for (int i = 0; i < 48; i++) file << FreeGuid(i) << ' ' << names[i < 40 ? i % 6 : 6 + i % 4] << " - -\n";
     for (int i = 0; i < 40 && needs; i++) file << "Q " << FreeGuid(i) << ' ' << kNeeds[i % 8] << "\n";
+}
+
+// Item slots as in the real file, by what they need; places as WriteFreePlaces
+void WriteStoryPlaces(const std::filesystem::path& path) {
+    WriteFreePlaces(path, true);
+    std::ofstream file(path, std::ios::app);
+    file << "S 03f5c010 -\nS c1ef8dfa 03f5c010\nS 85d8c2f7 ed100ad6+76c90c76\nS f9039ccb 85d8c2f7+03f5c010\n";
+    for (const auto& item : kItems)
+        if (item.key != 0x03f5c010 && item.key != 0xc1ef8dfa && item.key != 0x85d8c2f7 && item.key != 0xf9039ccb && item.key != kCrystal) {
+            char line[64];
+            std::snprintf(line, sizeof line, "S %08x %s\n", item.key, item.key & 1 ? "c1ef8dfa+Z6" : "ed100ad6+744f5299+@24");
+            file << line;
+        }
+}
+
+// What it takes to get into a shrine, written down once more: the landings open to the visor (the crystal), then a barrier of fire, ice or
+// thunder. By the room of a place, or by the item whose slot is in the shrine
+bool GetsIn(const std::string& room, u32 slot, const std::function<bool(u32)>& has) {
+    constexpr u32 kFire = 0x85d8c2f7, kIce = 0x2b036471, kThunder = 0x8a59534f;
+    const auto in = [&](std::initializer_list<const char*> rooms) { return std::any_of(rooms.begin(), rooms.end(), [&](const char* r) { return room.starts_with(std::string("Sol Valley / sv_30") + r); }); };
+    const auto of = [&](std::initializer_list<u32> slots) { return std::find(slots.begin(), slots.end(), slot) != slots.end(); };
+    const u32 shot = in({"4"}) || of({0xdc796cf2, 0xc7b3e474}) ? kFire : in({"2", "3"}) || of({0x27b44297, 0xcf2cac34}) ? kIce : in({"1", "6", "8"}) || of({0xb0d89471, 0x13e8a6bd}) ? kThunder : 0;
+    return !shot || (has(shot) && has(kCrystal));
+}
+
+// A player "After the Story", without the core's own search: she has the Vi-O-La, and nothing psychic works before the crystal. "": everything can be had
+std::string PlayStory(int* open) {
+    const auto bit = [](u32 key) { return 1u << lt_index(key); };
+    const u32 psychic = bit(0x03f5c010) | bit(0x9dd86c1f) | bit(0x2afe2ea8) | bit(0xf9039ccb) | bit(0x8c517f84) | bit(0xd0754857);
+    std::set<int> done;  // places, behind them item slots
+    u32 have = start_bits(), slots = 0;
+    *open = 0;
+    for (bool first = true, more = true; more; first = false) {
+        std::vector<int> now;
+        for (int l = 0; l < g_np + g_nkeys; l++) {
+            if (done.contains(l)) continue;
+            const Req* q = nullptr;
+            if (l < g_np) q = &g_preq[l];
+            else
+                for (int j = 0; j < g_nsreq; j++)
+                    if (g_skey[j] == g_keys[l - g_np]) q = &g_sreq[j];
+            if (!q) return "an item slot without what it needs";
+            bool can = false;
+            for (int k = 0; k < q->nalt; k++) can |= !(q->need[k] & ~have) && !(q->loc[k] & ~slots) && (!(q->need[k] & psychic) || have & bit(kCrystal));
+            if (can && !GetsIn(l < g_np ? g_pname[l] : "", l < g_np ? 0 : g_keys[l - g_np], [&](u32 key) { return (have & bit(key)) != 0; }))
+                return "a shrine counts as open before she can get in: " + std::string(l < g_np ? g_pname[l] : name_of(g_keys[l - g_np]));
+            if (can) now.push_back(l);
+        }
+        for (int l : now) {
+            done.insert(l);
+            const int content = l < g_np ? g_pk[l] : g_slotc[l - g_np];
+            have |= c_bit(content);
+            if (l >= g_np) {
+                if (const int i = lt_index(g_keys[l - g_np]); i >= 0) slots |= 1u << i;
+            }
+        }
+        if (first) *open = (int)now.size();
+        more = !now.empty();
+    }
+    for (int l = 0; l < g_np + g_nkeys; l++)
+        if ((l >= g_np || g_preq[l].have) && !done.contains(l)) return "never reached: " + std::string(l < g_np ? g_pname[l] : name_of(g_keys[l - g_np]));
+    for (int p = 0; p < g_np; p++)
+        if (g_po[p] >= K_CRYS0 && c_bit(g_pk[p]) & ~(PB_BIT | start_bits()) && std::none_of(port::looks::Spots().begin(), port::looks::Spots().end(), [&](const auto& s) { return s.guid == Guid(g_pg[p]); }))
+            return "something needed lies in a crystal that the map does not show: " + std::string(g_pname[p]);
+    for (int p = 0; p < g_np; p++)
+        if (!g_preq[p].have && c_bit(g_pk[p]) & ~(PB_BIT | start_bits())) return "something needed lies where nobody knows what it takes: " + std::string(g_pname[p]);
+    return {};
 }
 
 // A player who takes whatever is open, without the core's own search. "": the round can be finished and nothing needed lies in a crystal
@@ -355,6 +449,35 @@ std::string PlayFree() {
     return "";
 }
 
+// Follows the hints from the start to the end. Each names something she lacks; with a logic that knows the places it is in reach by what she has
+// (with every place that asks for less taken), or a power bomb expansion that others wait for. "": all is had, in as many steps as there are items
+std::string FollowHints(int* bombs) {
+    Standing now;
+    now.items.assign((size_t)ItemCount(), false), now.found.assign(sLocations.size(), false);
+    const auto have = [&](u32 item) { for (int i = 0; i < ItemCount(); i++) if (ItemAt(i) == item) now.items[(size_t)i] = true; };
+    if (g_start_valley) have(0x744f5299), have(0xed100ad6);
+    size_t needed = 0;
+    for (int i = 0; i < ItemCount(); i++) needed += OrderOf(ItemAt(i)) >= 0 && !now.items[(size_t)i];
+    for (size_t step = 0;; step++) {
+        const int hint = NextFind(now);
+        if (hint == kNothingLeft) {
+            for (int i = 0; i < ItemCount(); i++)
+                if (OrderOf(ItemAt(i)) >= 0 && !now.items[(size_t)i]) return "the hints end too early";
+            return step == needed ? "" : "the hints take too many steps";
+        }
+        if (hint < 0 || step > needed || now.found[(size_t)hint]) return "no way on";
+        const Location& l = sLocations[(size_t)hint];
+        now.found[(size_t)hint] = true;
+        if (l.what == (CMARK | 4u)) {
+            if (now.powerBomb) return "a second power bomb";
+            now.powerBomb = true, ++*bombs, step--;
+            continue;
+        }
+        if (IS_CMARK(l.what) || OrderOf(l.what) < 0) return "a hint for nothing one needs";
+        have(l.what);
+    }
+}
+
 void TestFree(const std::filesystem::path& dir) {
     const std::string folder = port::Utf8Path(dir) + "/";
     const auto table = [] { return std::vector<u32>(g_tab, g_tab + 1 + 3 * g_tab[0]); };
@@ -370,6 +493,61 @@ void TestFree(const std::filesystem::path& dir) {
         CHECK(Now() == classic && classic.flags == (Round::kUsed | Round::kLogic) && table() == same && given == std::vector<u8>(g_pk, g_pk + g_np));
         CHECK(Text(dir / "randomizer_seed.txt") == info && Text(dir / "randomizer_spoiler.txt") == spoiler);
     }
+    // the logic of "After the Story": the crystal is an item, everything can be had from Sol Valley on
+    WriteStoryPlaces(dir / "randomizer_places.txt");
+    std::set<u32> crystalAt;
+    for (u32 seed = 1; seed <= 150; seed++) {
+        StartRandomizer(folder, seed, true, false, true, false, false, 2);
+        int open = 0;
+        const std::string wrong = PlayStory(&open);
+        if (!wrong.empty()) std::printf("seed %u: %s\n", seed, wrong.c_str());
+        CHECK(wrong.empty() && open >= 2 && g_free_on && g_nkeys == 29);
+        CHECK(Now().flags == (Round::kUsed | Round::kLogic | Round::kFree | Round::kStory | Round::kStoryLogic | Round::kShrines) && NameOf(Now()).ends_with(", after the story") && NameOf(Now()).find("free order") == std::string::npos);
+        for (u32 i = 0; i < g_tab[0]; i++)
+            if (g_tab[2 + 3 * i] == kCrystal) crystalAt.insert((u32)g_tab[1 + 3 * i]);
+        CHECK(port::looks::Signs().size() == 2);
+        int bombs = 0;
+        const std::string lost = FollowHints(&bombs);
+        if (!lost.empty()) std::printf("hints, seed %u: %s\n", seed, lost.c_str());
+        CHECK(lost.empty() && bombs <= 1);
+    }
+    CHECK(crystalAt.size() == 2);  // its own slot and that of the Control Beam: everything else needs it (the open air of Sol Valley is not in this file)
+    // with small crystals items she needs lie in the desert as well, in crystals the map shows
+    {
+        std::ofstream file(dir / "randomizer_places.txt", std::ios::app);
+        for (int i = 60; i < 160; i++) {
+            const char* const room = i < 100 ? "RoomTile 01_02" : i < 130 ? "sv_3012_challenge" : i < 159 ? "sv_1020_chronoTowerExterior" : "RoomTile 07_04";
+            file << FreeGuid(i) << (i == 159 ? " C350" : i % 3 && i >= 100 && i < 130 ? " C40" : " C6") << " - -\nR " << FreeGuid(i) << " Sol Valley / " << room << "\n";
+        }
+    }
+    int inCrystals = 0, most = 0;
+    for (u32 seed = 1; seed <= 300; seed++) {
+        const bool small = seed % 3 != 0;
+        StartRandomizer(folder, seed, true, false, true, false, small, 3);
+        int open = 0, needed = 0;
+        const std::string wrong = PlayStory(&open);
+        if (!wrong.empty()) std::printf("seed %u: %s\n", seed, wrong.c_str());
+        CHECK(wrong.empty() && !(Now().flags & Round::kInCrystals) == !small && Now().flags & Round::kShrines);
+        for (int p = 0; p < g_np; p++)
+            if (g_po[p] >= K_CRYS0 && c_bit(g_pk[p]) & ~(PB_BIT | start_bits())) {
+                needed++;
+                CHECK(std::string(g_pname[p]).starts_with("Sol Valley / RoomTile"));
+            }
+        CHECK(small || !needed);
+        inCrystals += needed, most = std::max(most, needed);
+        for (size_t i = 1; i < sSpotItems.size(); i++) {  // what she needs is in front
+            int before, here;
+            logic_t(sSpotItems[i - 1], &before), logic_t(sSpotItems[i], &here);
+            const auto start = [](u32 key) { return key == 0x744f5299 || key == 0xed100ad6; };
+            CHECK(!before || here || start(sSpotItems[i]));
+        }
+    }
+    CHECK(inCrystals > 200 && most <= 12);
+    WriteStoryPlaces(dir / "randomizer_places.txt");
+    StartRandomizer(folder, 598, true, false, true, false, false, 0);  // as before
+    CHECK(g_nkeys == 28 && !(Now().flags & Round::kStoryLogic));
+    StartRandomizer(folder, 598, true, false, true, false, false, 1);
+    CHECK(g_nkeys == 29 && (Now().flags & (Round::kStoryLogic | Round::kShrines)) == Round::kStoryLogic);
     WriteFreePlaces(dir / "randomizer_places.txt", true);
     // FREE_CODES in run.py
     const std::tuple<u32, const char*, const char*> codes[] = {{1, "QMM-BRF", "LGG-DLS"}, {2, "XQH-YS6", "TVX-A4X"}, {598, "RWD-6BE", "5HX-CLG"}, {4812337, "UTW-EFX", "CNP-M6A"}};
@@ -386,6 +564,10 @@ void TestFree(const std::filesystem::path& dir) {
         const std::string wrong = PlayFree();
         if (!wrong.empty()) printf("free order, seed %u: %s\n", seed, wrong.c_str());
         CHECK(wrong.empty());
+        if (seed <= 200) {
+            int bombs = 0;
+            CHECK(FollowHints(&bombs).empty() && bombs <= 1);
+        }
         for (int p = 0; p < 40; p++) if (g_pk[p] >= NKIND) { int optional; logic_t(c_key(g_pk[p]), &optional); inPlaces += !optional; }
     }
     printf("free order: 1000 seeds, %d classic again, %d needed items in places of expansions\n", classicAgain, inPlaces);
@@ -449,7 +631,41 @@ void TestSettings(const std::filesystem::path& dir) {
     port::Shutdown();
 }
 
-int main() {
+// RandomizerTest story <folder with the real randomizer_places.txt> <seeds> [<logic, as StoryLogic>]
+int StoryRounds(const std::string& folder, u32 seeds, int logic) {
+    std::map<std::string, int> crystal;
+    std::map<int, int> green;  // needed items in green crystals -> rounds
+    int valley = 0, bad = 0, fewest = 1 << 30, rounds = 0;
+    long long longest = 0;
+    for (u32 seed = 1; seed <= seeds; seed++) {
+        const auto begin = std::chrono::steady_clock::now();
+        StartRandomizer(folder, seed, true, false, true, true, seed & 1, logic);
+        longest = std::max<long long>(longest, std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - begin).count());
+        int open = 0;
+        const std::string wrong = g_free_on ? PlayStory(&open) : "no fill";
+        if (!wrong.empty()) std::printf("seed %u: %s\n", seed, wrong.c_str()), bad++;
+        int bombs = 0;
+        if (const std::string lost = FollowHints(&bombs); !lost.empty()) std::printf("hints, seed %u: %s\n", seed, lost.c_str()), bad++;
+        fewest = std::min(fewest, open), rounds += g_last_sp;
+        for (int s = 0; s < g_nkeys; s++)
+            if (g_slotc[s] >= NKIND && g_keys[g_slotc[s] - NKIND] == kCrystal) crystal[std::string("slot of ") + name_of(g_keys[s])]++;
+        int needed = 0;
+        for (int p = 0; p < g_np; p++)
+            if (c_bit(g_pk[p]) & ~(PB_BIT | start_bits())) needed += g_po[p] >= K_CRYS0, valley += g_po[p] < K_CRYS0 && std::string(g_pname[p]).starts_with("Sol Valley");
+        if (seed & 1) green[needed]++;
+        else if (needed) std::printf("seed %u: needed items in crystals without a map\n", seed), bad++;
+        for (int p = 0; p < g_np; p++)
+            if (g_pk[p] >= NKIND && g_keys[g_pk[p] - NKIND] == kCrystal) crystal[std::string(g_pname[p]).substr(0, 21)]++;
+    }
+    for (const auto& [where, n] : crystal) std::printf("crystal %5d  %s\n", n, where.c_str());
+    for (const auto& [n, times] : green) std::printf("%d needed items in green crystals: %d rounds\n", n, times);
+    std::printf("%.1f needed items at the other places of Sol Valley\n", (double)valley / seeds);
+    std::printf("%u seeds, %d wrong; open at the start: at least %d; %.1f rounds; longest %lld ms\n", seeds, bad, fewest, (double)rounds / seeds, longest);
+    return bad != 0;
+}
+
+int main(int argc, char** argv) {
+    if ((argc == 4 || argc == 5) && !std::strcmp(argv[1], "story")) return StoryRounds(std::string(argv[2]) + "/", (u32)std::atoi(argv[3]), argc == 5 ? std::atoi(argv[4]) : 3);
     const std::filesystem::path dir = std::filesystem::temp_directory_path() / u8"mp4 randömizer test";
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
@@ -490,6 +706,7 @@ int main() {
     std::vector<u32> hashes;
     for (const auto& item : kItems) hashes.push_back(item.key);
     for (int kind = 0; kind <= K_CRYS0; kind++) hashes.push_back(g_kind[kind].key);
+    for (u32 entry : {kMissionPage, kKeyCount}) hashes.push_back(entry);
     std::sort(hashes.begin(), hashes.end());
     hashes.erase(std::unique(hashes.begin(), hashes.end()), hashes.end());
     std::vector<u8> keys(hashes.size() * kKeySize);
@@ -560,6 +777,82 @@ int main() {
     CHECK(port::message::sTold.size() == 2);
     std::filesystem::remove(dir / "randomizer.txt");
 
+    // "After the Story": an item whose scene is gone, once with what the round has there; the round says that it is one of these
+    StartRandomizer(folder, 598, true, false, true);
+    CHECK(Now().flags == (Round::kUsed | Round::kLogic | Round::kStory) && RC_OPEN_ACTIVE() && NameOf(Now()).ends_with(", after the story"));
+    for (int i = 0; i < 2; i++) {  // the second time changes nothing
+        mp4x_give_place(world.data(), 0x2b036471);
+        u32 to = 0x2b036471;
+        for (u32 k = 0; k < g_tab[0]; k++)
+            if (g_tab[1 + 3 * k] == 0x2b036471) to = g_tab[2 + 3 * k];
+        const Stock got = Find(inventory.data(), IS_CMARK(to) ? kind_key((int)(to & 15)) : to);
+        CHECK(got.key && got.capacity >= 1 && got.amount >= 1);
+    }
+    // the Psychic Crystal: with logic at one of the two places one gets to without it, else anywhere, and always exactly once
+    for (const bool logic : {true, false}) {
+        std::set<u32> at;
+        for (u32 seed = 1; seed <= 200; seed++) StartRandomizer(folder, seed, logic, false, true), at.insert(sCrystalAt);
+        CHECK(at.size() == (logic ? 2 : std::size(kCrystalPlaces)) && at.contains(kCrystal) && at.contains(kFirePlace));
+    }
+    CHECK(Text(dir / "randomizer_spoiler.txt").find("the Psychic Crystal (visor, beam) is at ") != std::string::npos);
+    // a save from before the logic knew that start keeps its round
+    {
+        const std::filesystem::path saves = dir / "old saves";
+        std::filesystem::create_directories(saves);
+        CHECK(StoryLogic(saves, 598, false, false) == 2);
+        StartRandomizer(folder, 598, true, false, true);
+        const Round round = Now();
+        std::ofstream(saves / "slots_4_to_10.bin", std::ios::binary) << "before" << std::string((const char*)&round, sizeof round);
+        CHECK(StoryLogic(saves, 598, false, false) == 0 && StoryLogic(saves, 599, false, false) == 2 && StoryLogic(saves, 598, true, false) == 2 && StoryLogic(saves, 598, false, true) == 3);
+        for (const bool freeOrder : {false, true})
+            for (const int logic : {1, 2}) {  // free order or not, the logic has it
+                Round later = round;
+                later.flags |= Round::kFree | Round::kStoryLogic | (logic == 2 ? Round::kShrines : 0u);
+                std::ofstream(saves / "slots_4_to_10.bin", std::ios::binary) << "before" << std::string((const char*)&later, sizeof later);
+                CHECK(StoryLogic(saves, 598, freeOrder, false) == logic && StoryLogic(saves, 598, freeOrder, true) == 3);
+                later.flags |= Round::kSmall;
+                std::ofstream(saves / "slots_4_to_10.bin", std::ios::binary) << "before" << std::string((const char*)&later, sizeof later);
+                CHECK(StoryLogic(saves, 598, freeOrder, true) == logic && StoryLogic(saves, 598, freeOrder, false) == 2);
+            }
+    }
+    StartRandomizer(folder, 598, true);  // without the setting she has it from the start
+    CHECK(sCrystalAt == kCrystal && Text(dir / "randomizer_spoiler.txt").find("Psychic Crystal") == std::string::npos);
+    StartRandomizer(folder, 598, true, false, true);
+    // crystals for the map: only with small crystals, those with a single item, until she has it
+    {
+        std::ofstream(dir / "randomizer_places.txt") << [] {
+            std::string text;
+            for (int i = 0; i < 60; i++) text += "00000000000000000000000000000" + std::to_string(100 + i) + (i < 30 ? " C40\n" : " C6\n");
+            return text;
+        }();
+        for (const bool small : {false, true}) {
+            StartRandomizer(folder, 3, false, false, false, false, small);
+            const int items = (int)std::count_if(g_pk, g_pk + g_np, [](int content) { return content >= NKIND; });
+            CHECK(items > 0 && (int)port::looks::Spots().size() == (small ? items : 0) && sSpotItems.size() == port::looks::Spots().size());
+            float at[3];
+            CHECK(mp4x_crystal_mark(world.data(), 0, at) == (small ? -1 : 0));
+        }
+        u32 has = 0, lacks = 0;
+        for (const auto& item : kItems)
+            if (const Stock stock = Find(inventory.data(), item.key); stock.key) (stock.capacity ? has : lacks) = item.key;
+        CHECK(has && lacks);
+        port::looks::Set({}, {}, {}, {}, {{"one", {1, 2, 3}, true}, {"two", {4, 5, 6}, true}});
+        sSpotItems = {has, lacks};
+        float at[3] = {};
+        CHECK(mp4x_crystal_mark(world.data(), 0, at) == 2 && mp4x_crystal_mark(world.data(), 1, at) == 1 && at[0] == 4 && at[2] == 6 && !mp4x_crystal_mark(world.data(), 2, at));
+        std::filesystem::remove(dir / "randomizer_places.txt");
+        StartRandomizer(folder, 598, true, false, true);
+    }
+    sWindows = true, sFinds.clear(), port::message::sTold.clear();
+    mp4x_give_place(world.data(), sCrystalAt);
+    CHECK(sFinds == (std::vector<std::pair<u32, int>>{{kCrystal, 0}}) && port::message::sTold.empty());  // the window in place of the line
+    sWindows = false;
+    const float energy = Find(inventory.data(), g_kind[K_TANK].key).capacity;
+    mp4x_give_prologue(world.data());
+    CHECK(Find(inventory.data(), g_kind[K_TANK].key).capacity == energy + 100);
+    std::fill(values.begin(), values.end(), 0);
+    port::message::sTold.clear();
+
     // ---- with places: 40 expansions, 8 crystals, and one of the small ones that must stay out of it
     struct Place { u8 guid[16]; int kind; };
     std::vector<Place> places;
@@ -616,6 +909,31 @@ int main() {
         else take(place.guid, kind.key, place.kind < K_TANK ? kind.cap : 0, kind.amt);
     };
     const auto stock = [&](u32 key) { return Find(inventory.data(), key); };
+    // the crystals show what is in them, if that is wanted; the round stays the same
+    {
+        int items = 0, expansions = 0;
+        for (u32 seed = 1; seed <= 20; seed++) {
+            StartRandomizer(folder, seed, false);
+            CHECK(port::looks::Crystals().empty());
+            const std::vector<u8> content(g_pk, g_pk + g_np);
+            StartRandomizer(folder, seed, false, false, false, true);
+            CHECK(std::equal(content.begin(), content.end(), g_pk));
+            size_t shown = 0;
+            for (int p = 0; p < g_np; p++) {
+                const auto& all = port::looks::Crystals();
+                const auto it = std::find_if(all.begin(), all.end(), [&](const auto& c) { return !std::memcmp(c.guid.data(), g_pg[p], 16); });
+                const bool item = content[p] >= NKIND, crystals = content[p] >= K_CRYS0 && !item, wanted = g_po[p] >= K_CRYS0 && !crystals;
+                CHECK((it != all.end()) == wanted);
+                if (it == all.end()) continue;
+                CHECK(it->colour == (item ? 0xC040FFu : 0xFFE020u));
+                shown++, (item ? items : expansions)++;
+            }
+            CHECK(shown == port::looks::Crystals().size());
+        }
+        CHECK(items > 0 && expansions > 0);
+        StartRandomizer(folder, 0, false, false, false, true);
+        CHECK(port::looks::Crystals().empty());
+    }
     // the trial with the real ball: only where a ball lies, or everywhere; what the places give stays the same
     {
         const auto trial = [](const char* v) {
@@ -701,6 +1019,16 @@ int main() {
             good &= stock(0x97fb12a6).capacity == 700 && stock(0x1a035166).capacity == 0 && stock(0x1a035166).amount == 2 * (40 + 120 + 200 + 350);
             for (u32 counter : {0x84c7b9f4u, 0x2d6c3ca0u}) good &= stock(counter).amount == 6 && stock(counter).capacity == (seed ? 6 : 0);
             for (const auto& item : kItems) good &= stock(item.key).amount == 1 && stock(item.key).capacity == 1;
+            // each place that gives more than crystals is known as taken, and nothing else
+            const size_t things = sLocations.size();
+            good &= things == (seed ? 68u : 0u);
+            for (const Location& l : sLocations) good &= HasGiven(l.place);
+            if (seed) {
+                mp4x_rando_frame(world.data());
+                const auto rows = port::rando::List();
+                good &= rows.size() >= 6 && rows.size() <= 8 && rows[0].value == "-" && rows[1].value == "28/28";
+                for (size_t i = 1; i < rows.size(); i++) good &= rows[i].tip == Words("R_ListAll");
+            }
             if (!good || !shown) {
                 printf("seed %u, logic %d, items %d, messages %d\n", seed, logic, good, shown);
                 CHECK(false);
@@ -708,6 +1036,138 @@ int main() {
         }
     }
     CHECK(inSlots > 0 && inSlots == inPlaces);
+
+    // the find's own window says what it gives, and then there is no line
+    sWindows = true;
+    const auto windowOf = [](int kind) { return mp4x_find_text(g_kind[kind].key, g_kind[kind].cap ? g_kind[kind].cap : g_kind[kind].amt); };
+    for (u32 seed = 1; seed <= 50; seed++) {
+        StartRandomizer(folder, seed, seed % 2);
+        std::fill(values.begin(), values.end(), 0);
+        SetTaken(&sTaken, nullptr), port::message::sTold.clear();
+        for (const Place& place : places) {
+            if (place.kind >= K_CRYS0) continue;
+            int content = place.kind;
+            for (int p = 0; p < g_np; p++) if (!std::memcmp(g_pg[p], place.guid, 16)) content = g_pk[p];
+            takePlace(place);
+            if (place.kind == K_TANK) {
+                CHECK(!mp4x_window_instead(world.data(), "Hud_Something") && !mp4x_window_instead(nullptr, "Acquire_EnergyTank"));
+            }
+            const int amount = c_cap(content) ? c_cap(content) : c_amt(content);
+            // the window comes after the taking
+            const char* const text = windowOf(place.kind);
+            CHECK(sDue.size() == 1 && mp4x_window_instead(world.data(), text) == (content == place.kind ? nullptr : mp4x_find_text(c_key(content), amount)));
+            CHECK(sDue.empty() && !mp4x_window_instead(world.data(), text));
+        }
+        CHECK(port::message::sTold.empty());
+        // a scene's window: the first of what its items became, the second waits
+        const auto became = [](u32 from) {
+            for (u32 i = 0; i < g_tab[0]; i++) if (g_tab[1 + 3 * i] == from) return g_tab[2 + 3 * i];
+            return from;
+        };
+        const auto textOf = [](u32 to) {
+            if (!IS_CMARK(to)) return mp4x_find_text(to, 0);
+            const auto& kind = g_kind[to & 15];
+            return mp4x_find_text(kind.key, kind.cap ? kind.cap : kind.amt);
+        };
+        const u32 shot = became(0x85d8c2f7), first = became(0x2afe2ea8), second = became(0x357f91cb);
+        CHECK(mp4x_window_instead(world.data(), "Acquire_FireShot") == (shot == 0x85d8c2f7 ? nullptr : textOf(shot)));
+        sFinds.clear();
+        const char* const boots = mp4x_window_instead(world.data(), "Acquire_PsychicBoots");
+        if (first == 0x2afe2ea8 && second == 0x357f91cb) CHECK(!boots && sFinds.empty());
+        else CHECK(boots == textOf(first) && sFinds.size() == (textOf(first) == textOf(second) ? 0u : 1u));
+        CHECK(!mp4x_window_instead(world.data(), "Acquire_MapData"));
+    }
+    sWindows = false, sFinds.clear();
+
+    // ---- the page "Finds" and the hints
+    {
+        std::ofstream(dir / "randomizer_places.txt", std::ios::app) << [&] {
+            std::string text;
+            for (size_t i = 0; i < places.size(); i++) {
+                char hex[33];
+                for (int j = 0; j < 16; j++) std::snprintf(hex + 2 * j, 3, "%02x", places[i].guid[j]);
+                text += std::string("R ") + hex + (i % 2 ? " Great Mine / gm_1" : " Sol Valley / sv_1") + "\n";
+            }
+            return text;
+        }();
+        StartRandomizer(folder, 598, true);
+        std::fill(values.begin(), values.end(), 0), SetTaken(&sTaken, nullptr);
+        CHECK(port::rando::List().size() == 1);  // before the first frame
+        const auto row = [](const char* label) {
+            for (const auto& r : port::rando::List()) if (r.label == Words(label)) return r;
+            return port::rando::ListRow{};
+        };
+        const auto number = [](const std::string& s) { return std::atoi(s.c_str()); };
+        mp4x_rando_frame(world.data());
+        CHECK(stock(kMissionPage).amount == 3 && stock(kMissionPage).capacity == 3 && stock(kKeyCount).amount == 0);  // the pause menu's page "Mission"
+        CHECK(row("R_ListItems").value == "0/28" && row("R_ListKeys").label.empty() && !row("Zone_6").value.empty() && row("Zone_0").label.empty());
+        // what is missing comes in parts of three lines, one press each; together they are all 28
+        {
+            std::string all;
+            size_t lines = 0;
+            const std::string first = row("R_ListItems").tip;
+            int parts = 0;
+            do {
+                const std::string tip = row("R_ListItems").tip, wrapped = port::pcmenu::Wrap(tip, port::pcmenu::GameLanguage());
+                lines = std::max<size_t>(lines, (size_t)std::count(wrapped.begin(), wrapped.end(), '\n') + 1), all += tip + "\n", parts++;
+                port::rando::Press(0), port::rando::Press(1);
+            } while (row("R_ListItems").tip != first && parts < 20);
+            CHECK(lines == 3 && parts > 1 && parts < 10);
+            for (int i = 0; i < 28; i++) CHECK(all.find(NameOf(g_keys[i])) != std::string::npos);
+        }
+        // the first item of the original is where it was in this logic, or something else is needed first
+        const int first = sStanding.hint;
+        CHECK(first >= 0 && row("R_ListHint").value == ZoneName(sLocations[(size_t)first].zone) && row("R_ListHint").tip.find(NameOf(sLocations[(size_t)first].what)) == std::string::npos);
+        const u32 slot = sLocations[(size_t)first].usually;
+        CHECK(sLocations[(size_t)first].scene);
+        port::settings::SetPosition(port::settings::RandoHints, 2);
+        CHECK(row("R_ListHint").tip.find(NameOf(sLocations[(size_t)first].what)) != std::string::npos);
+        port::settings::SetPosition(port::settings::RandoHints, 0);
+        CHECK(row("R_ListHint").label.empty());
+        port::settings::SetPosition(port::settings::RandoHints, 1);
+        send(slot, 1);
+        mp4x_rando_frame(world.data());
+        CHECK(sStanding.hint != first && row("R_ListItems").value == "1/28" && row("R_ListItems").tip.find(NameOf(sLocations[(size_t)first].what)) == std::string::npos);
+        // an expansion counts for its area; back at a checkpoint from before it, it does not
+        const Location* mine = nullptr;
+        for (const Location& l : sLocations) if (!l.scene && l.zone == 5 && IS_CMARK(l.what) && (int)(l.usually & 15) < K_CRYS0) mine = &l;
+        CHECK(mine);
+        if (mine) {
+            const int before = number(row("Zone_5").value);
+            const std::vector<u8> then = values;
+            for (const Place& p : places) if (guid_h(p.guid) == mine->place) takePlace(p);
+            mp4x_rando_frame(world.data());
+            CHECK(number(row("Zone_5").value) == before + 1);
+            values = then;
+            mp4x_rando_frame(world.data());
+            CHECK(number(row("Zone_5").value) == before);
+        }
+        // after the story: the keys, as many as this game asks for
+        sStoryRuns = true, sKeys = 1u << 3, sGoal = 2;
+        mp4x_rando_frame(world.data());
+        CHECK(stock(kKeyCount).amount == 1 && stock(kKeyCount).capacity == 1);
+        CHECK(row("R_ListKeys").value == "1/2" && row("R_ListKeys").tip.find(ZoneName(4)) == std::string::npos && row("R_ListKeys").tip.find(ZoneName(5)) != std::string::npos);
+        sKeys |= 1;
+        mp4x_rando_frame(world.data());
+        CHECK(row("R_ListKeys").value == "2/2" && row("R_ListKeys").tip == Words("R_KeysDone"));
+        CHECK(port::rando::List().size() <= 11);
+        sStoryRuns = false, sKeys = 0, sGoal = 5;
+        // a save of the player's asks for the hint, one of the game's own does not; it comes two seconds later
+        port::message::sTold.clear();
+        Saves saves;
+        sSaves = &saves;
+        u8 letter = 'a';
+        __wrap__Z10Init8F7564P9Obj8F7564Phjj(saves.bytes, &letter, 3, 1);
+        CHECK(!sHintWanted);
+        __wrap__Z10Init8F7564P9Obj8F7564Phjj(saves.bytes, &letter, 0, 1);
+        mp4x_rando_frame(world.data());
+        CHECK(!sHintWanted && port::message::sTold.empty());
+        std::this_thread::sleep_for(std::chrono::milliseconds(2100));
+        for (int i = 0; i < 2; i++) mp4x_rando_frame(world.data());
+        CHECK(port::message::sTold.size() == 1 && port::message::sTold[0].starts_with("R_Hint "));
+        StartRandomizer(folder, 0, true);
+        CHECK(sLocations.empty());
+    }
 
     // ---- a crystal gives its expansion once in a game, whatever is saved and loaded
     const auto contentAt = [&](const Place& place) -> int {
@@ -805,6 +1265,35 @@ int main() {
         odd = file, At<uint16_t>(odd.data(), end - 2) = 6;
         reread();
         CHECK(sSlotTaken[1] == taken && sSlotTaken[3].empty());
+    }
+    // the small crystals: a place more, the round is another one and says so; what is in it is given once, and shown
+    {
+        const auto at = [&] { int p = 0; while (p < g_np && std::memcmp(g_pg[p], small.guid, 16)) p++; return p; };
+        StartRandomizer(folder, 598, false);
+        const Round without = Now();
+        CHECK(at() == g_np && !(without.flags & Round::kSmall));
+        const int places48 = g_np;
+        bool item = false, expansion = false;
+        for (u32 seed = 1; seed <= 400 && !(item && expansion); seed++) {
+            StartRandomizer(folder, seed, false, false, false, true, true);
+            const int p = at();
+            CHECK(g_np == places48 + 1 && p < g_np && (Now().flags & Round::kSmall) && NameOf(Now()).ends_with(", small crystals"));
+            const int content = g_pk[p];
+            const auto& all = port::looks::Crystals();
+            const auto it = std::find_if(all.begin(), all.end(), [&](const auto& c) { return !std::memcmp(c.guid.data(), small.guid, 16); });
+            CHECK((it != all.end()) == (content < K_CRYS0 || content >= NKIND));
+            if (it == all.end() || !Find(inventory.data(), c_key(content)).key) continue;
+            CHECK(it->colour == (content >= NKIND ? 0xC040FFu : 0xFFE020u));
+            (content >= NKIND ? item : expansion) = true;
+            reset();
+            const int before = Find(inventory.data(), c_key(content)).capacity;
+            CHECK(crystal(small.guid, 6) && Find(inventory.data(), c_key(content)).capacity == before + c_cap(content));
+            CHECK(!crystal(small.guid, 6) && Find(inventory.data(), c_key(content)).capacity == before + c_cap(content));  // grown back
+            reset();
+        }
+        CHECK(item && expansion);
+        StartRandomizer(folder, 598, false);
+        CHECK(Now() == without);
     }
     // everything else goes to the game: small ones, other messages and keys, a component that is off, no inventory entry
     reset();

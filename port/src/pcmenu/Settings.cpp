@@ -26,6 +26,7 @@ const Info kInfo[kIds] = {
     {"PictureFormat", Kind::Named, kStandard, 0, 0, 0, {kStandard, kWide, kAsWindow}, {"=16:9", "=21:9", "V_Window"}},
     {"Resolution", Kind::Named, 0, 0, 0, 0, {0, 720, 900, 1080, 1440, 2160},
      {"V_Window", "=1280 x 720", "=1600 x 900", "=1920 x 1080", "=2560 x 1440", "=3840 x 2160"}},
+    {"Upscaling", Kind::Named, 100, 0, 0, 0, {100, 77, 67, 59, 50}, {"V_Off", "=77 %", "=67 %", "=59 %", "=50 %"}},
     {"Supersampling", Kind::Named, 100, 0, 0, 0, {100, 125, 150, 200}, {"V_Off", "=125 %", "=150 %", "=200 %"}},
     {"FullScale", Kind::Switch, 1},
     {"VSync", Kind::Named, -1, 0, 0, 0, {-1, 0, 1}, {"V_Game", "V_Off", "V_On"}},
@@ -45,11 +46,18 @@ const Info kInfo[kIds] = {
     {"TextureDetail", Kind::Named, 0, 0, 0, 0, {5, 0, -5}, {"V_Soft", "V_Game", "V_Sharp"}},
     {"Scaling", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Soft", "V_Sharp", "V_Pixels"}},
     {"Sharpening", Kind::Slider, 0, 0, 10, 10},
-    {"Smoothing", Kind::Switch, 0},
+    {"Smoothing", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FXAA", "=SMAA"}},
+    {"Gradients", Kind::Switch, 0},
+    {"Glow", Kind::Slider, 100, 0, 25, 12},
+    {"LightShafts", Kind::Slider, 0, 0, 25, 8},
+    {"Occlusion", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "V_Low", "V_High"}},
+    {"Reflections", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "V_Low", "V_High"}},
     {"Shadows", Kind::Named, 1, 0, 0, 0, {1, 2, 4}, {"V_Game", "=2x", "=4x"}},
+    {"ShadowEdges", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Game", "V_Soft"}},
     {"ObjectDetail", Kind::Named, 1, 0, 0, 0, {1, 2, 4}, {"V_Original", "V_High", "V_Ultra"}},
     {"FieldOfView", Kind::Named, 86, 0, 0, 0, {70, 75, 80, 86, 90, 95, 100, 105, 110, 115, 120},
      {"=70", "=75", "=80", "V_Game", "=90", "=95", "=100", "=105", "=110", "=115", "=120"}},
+    {"Weather", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Cloudy", "V_Haze", "V_Sandstorm", "V_Thunder"}},
     {"FrameRate", Kind::Named, 60, 0, 0, 0, {60, 90, 120, 144, 0}, {"=60", "=90", "=120", "=144", "V_Unlimited"}},
     {"LoadRate", Kind::Named, 1000, 0, 0, 0, {0, 240, 1000}, {"V_Same", "=240", "V_Unlimited"}},
     {"Overlay", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FPS", "V_Details"}},
@@ -83,6 +91,11 @@ const Info kInfo[kIds] = {
     {"RandoSeed", Kind::Number, 0, 0, 1, 9999999, {}, {}, true},
     {"RandoLogic", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RandoFree", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"RandoStory", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"RandoSmall", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"RandoColours", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"RandoKeys", Kind::Named, 5, 0, 0, 0, {1, 2, 3, 4, 5}, {"=1", "=2", "=3", "=4", "=5"}},
+    {"RandoHints", Kind::Named, 1, 0, 0, 0, {0, 1, 2}, {"V_Off", "V_Area", "V_Exact"}},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
 };
 // The levels of Quality; the launchers have the same (port/setup/Session.cpp)
@@ -91,14 +104,15 @@ constexpr struct {
     int value[kCustomQuality];
 } kLevels[] = {
     {Resolution, {720, 0, 0, 0}},
+    {Upscaling, {100, 100, 100, 100}},
     {Supersampling, {100, 100, 125, 200}},
     {FullScale, {0, 1, 1, 1}},
     {Anisotropy, {2, 0, 8, 16}},
     {TextureDetail, {5, 0, 0, -5}},
 };
 // What Compare shows as in the original
-constexpr Id kCompared[] = {PictureFormat, Resolution, Supersampling, FullScale, Gamma, Contrast, Saturation, ColorFilter, Anisotropy, TextureDetail,
-                            Scaling, Sharpening, Smoothing, Shadows, ObjectDetail, FieldOfView};
+constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Supersampling, FullScale, Gamma, Contrast, Saturation, ColorFilter, Anisotropy, TextureDetail,
+                            Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView};
 // one per position of Language
 const char* const kLanguages[] = {"", "en-US", "en-GB", "de", "fr", "fr-CA", "it", "es", "es-MX", "nl", "ja", "zh-CN", "zh-TW", "ko"};
 
@@ -299,14 +313,16 @@ void Observed(Id id, int value) {
 bool Enabled(Id id) {
     switch (id) {
     case WindowSize: return !Value(Fullscreen);
-    case Supersampling: return Own(Resolution) < 2160;  // the largest size already
+    case Supersampling: return Own(Resolution) < 2160 && Own(Upscaling) == 100;  // the largest size already; smaller, not larger
     case FilterStrength: return Own(ColorFilter) != 0;
     case LoadRate: return Value(FrameRate) != 0;
     case Layout: return pcmenu::Controllers() & pcmenu::kOtherPad;
     case Vibration: case DeadZone: return pcmenu::Controllers() != 0;
     case LightBar: return pcmenu::Controllers() & pcmenu::kLightBar;
     case Triggers: return pcmenu::Controllers() & pcmenu::kTriggers;
-    case RandoFree: return Own(RandoLogic) != 0;  // a kind of logic
+    case RandoFree: return Own(RandoLogic) != 0 && !(Own(Randomizer) && Own(RandoStory));  // a kind of logic, and After the Story always has it
+    case RandoStory: case RandoSmall: case RandoColours: case RandoHints: return Own(Randomizer) != 0;
+    case RandoKeys: return Own(Randomizer) && Own(RandoStory);
     default: return true;
     }
 }
@@ -444,6 +460,11 @@ void Load() {
     }
     if (const char* v = std::getenv("MP4_RANDOMIZER_LOGIC"); v && *v) gValue[RandoLogic] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_RANDOMIZER_FREE"); v && *v) gValue[RandoFree] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_RANDOMIZER_STORY"); v && *v) gValue[RandoStory] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_RANDOMIZER_KEYS"); v && *v >= '1' && *v <= '5' && !v[1]) gValue[RandoKeys] = *v - '0';
+    if (const char* v = std::getenv("MP4_RANDOMIZER_HINTS"); v && *v >= '0' && *v <= '2' && !v[1]) gValue[RandoHints] = *v - '0';
+    if (const char* v = std::getenv("MP4_RANDOMIZER_SMALL"); v && *v) gValue[RandoSmall] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_RANDOMIZER_COLOURS"); v && *v) gValue[RandoColours] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_FREEGAME"); v && *v) gValue[FreeGame] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_GL_ASYNC"); v && *v) gValue[Shaders] = std::atoi(v);
     if (const char* v = std::getenv("MP4_GL_AHEAD"); v && *v) gValue[Ahead] = std::atoi(v) > 0;

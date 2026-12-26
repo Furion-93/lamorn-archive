@@ -1,13 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_71017B74B0[] __asm__("g_71017B74B0");
-void Fn_InitResourceListA(void*, u64) __asm__("_Z17InitResourceListAP13ResourceListAi");
-void Fn_JobBase_C2Eiii(void*, u32, u32, u32) __asm__("_ZN7JobBaseC2Eiii");
+extern u8 Vtable_71017B74B0[] __asm__("g_71017B74B0");
+void InitResourceListA(void*, u64) __asm__("_Z17InitResourceListAP13ResourceListAi");
+void ConstructJobBase(void*, u32, u32, u32) __asm__("_ZN7JobBaseC2Eiii");
 
 struct Obj9BE300 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x32];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x32];
     u16 mUnk3A;  // 0x3A
     u8 mPad3C[0xC];
     u32 mUnk48;  // 0x48
@@ -24,14 +24,14 @@ void Fn_71009BE300(Obj9BE300* self) __asm__("Fn_71009BE300");
 
 // 0x71009BE300
 void Fn_71009BE300(Obj9BE300* self) {
-    Fn_JobBase_C2Eiii(self, 0x2, 0x0, 0x0);
-    self->mUnk3A = 0x0;
-    self->mUnk00 = G_71017B74B0;
-    Fn_InitResourceListA((u8*)self + 0x3C, 0x20);
-    self->mUnk48 = 0x0;
-    self->mUnk4C = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk78 = 0x0;
-    self->mUnk80 = 0x0;
+    ConstructJobBase(self, 2, 0, 0);
+    self->mUnk3A = 0;
+    self->mVtable = Vtable_71017B74B0;
+    InitResourceListA((u8*)self + 0x3C, 0x20);
+    self->mUnk48 = 0;
+    self->mUnk4C = 0;
+    self->mUnk50 = 0;
+    self->mUnk78 = 0;
+    self->mUnk80 = 0;
     self->mUnk88 = (u8*)self + 0x58;
 }

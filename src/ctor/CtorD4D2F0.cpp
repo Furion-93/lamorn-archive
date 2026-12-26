@@ -1,23 +1,18 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
+#include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
 struct Floats3d {
     f64 f0, f1, f2;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern u8 G_71013BF538[] __asm__("g_71013BF538") __attribute__((aligned(8)));
-extern u8 G_710182C7D0[] __asm__("g_710182C7D0") __attribute__((aligned(8)));
+extern u8 gSqrt3[] __asm__("g_710182C7D0") __attribute__((aligned(8)));
 
-struct ObjD4D2F0 {
-    u8 mData[1];
-};
+struct ObjD4D2F0;
 
 Floats3d InitD4D2F0(ObjD4D2F0* self);
 
@@ -39,6 +34,6 @@ Floats3d InitD4D2F0(ObjD4D2F0* self) {
     [[gnu::nodebug]] f64 t12 = __builtin_elementwise_fma(t11, 1.5, 1.5);
     f64 t13 = t10 * t12;
     f64 t14 = t13 * 3.0;
-    At<f64>(G_710182C7D0, 0) = t14;
+    At<f64>(gSqrt3, 0) = t14;
     return {t14, 3.0, 1.5};
 }

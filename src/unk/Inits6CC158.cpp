@@ -44,3 +44,25 @@ void Mover7273B8::AddOffset(const Vec3_7273B8* d) {
     mPos.z += d->z;
     mFlags |= 0x100;
 }
+
+extern const f32 kNearEpsilonA29898 __asm__("g_71013BEF94");
+
+struct MoverA29898 {
+    u8 _00[8];
+    u64 mFlags;         // 0x08
+    u8 _10[0xB0 - 0x10];
+    Vec3_7273B8 mPos;   // 0xB0
+};
+
+void AddOffsetA29898(MoverA29898* self, const Vec3_7273B8* d) __asm__("_Z10InitA29898P9ObjA29898Ph");
+
+// 0x7100A29898
+void AddOffsetA29898(MoverA29898* self, const Vec3_7273B8* d) {
+    if (__builtin_fabsf(d->x) < kNearEpsilonA29898 && __builtin_fabsf(d->y) < kNearEpsilonA29898 &&
+        __builtin_fabsf(d->z) < kNearEpsilonA29898)
+        return;
+    self->mPos.x += d->x;
+    self->mPos.y += d->y;
+    self->mPos.z += d->z;
+    self->mFlags |= 0x800;
+}

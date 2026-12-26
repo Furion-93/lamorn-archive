@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71017C09A0[] __asm__("g_71017C09A0");
-void Fn_Settings5D5420_C2Ev(void*) __asm__("_ZN14Settings5D5420C2Ev");
+extern u8 Vtable_71017C09A0[] __asm__("g_71017C09A0");
+void ConstructSettings5D5420(void*) __asm__("_ZN14Settings5D5420C2Ev");
 
 struct Obj7464A8 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x64];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x64];
     u32 mUnk6C;  // 0x6C
     u8 mUnk70;  // 0x70
 };
@@ -20,12 +16,12 @@ void Fn_71007464A8(Obj7464A8* self) __asm__("Fn_71007464A8");
 
 // 0x71007464A8
 void Fn_71007464A8(Obj7464A8* self) {
-    self->mUnk00 = G_71017C09A0;
-    Fn_Settings5D5420_C2Ev((u8*)self + 0x8);
-    At<u64>(self, 0x4C) = 0x3F0000003D4CCCCD;
-    At<u64>(self, 0x54) = 0x428000003D4CCCCD;
-    At<u64>(self, 0x5C) = 0x3DCCCCCD3F000000;
-    At<u64>(self, 0x64) = 0x3F800000;
-    self->mUnk6C = 0x6;
-    self->mUnk70 = 0x1;
+    self->mVtable = Vtable_71017C09A0;
+    ConstructSettings5D5420((u8*)self + 0x8);
+    At<u64>(self, 0x4C) = FloatPair(0.05f, 0.5f);
+    At<u64>(self, 0x54) = FloatPair(0.05f, 64.0f);
+    At<u64>(self, 0x5C) = FloatPair(0.5f, 0.1f);
+    At<u64>(self, 0x64) = FloatBits(1.0f);
+    self->mUnk6C = 6;
+    self->mUnk70 = 1;
 }

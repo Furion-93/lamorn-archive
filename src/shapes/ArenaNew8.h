@@ -122,7 +122,7 @@
         return operator new(size, "NA(0)", nullptr);  // cold
     u8* cur = arena->base + arena->used;
     u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-    arena->used = (uintptr_t)(p + (arena->used - (uintptr_t)cur)) + size;
+    arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);
     return p;
 }
 

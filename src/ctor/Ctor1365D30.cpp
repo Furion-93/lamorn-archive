@@ -1,32 +1,25 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
-#include "types.h"
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
+
+#include "types.h"
 typedef float32x4_t v4f;
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 extern const f32 G_71013BE478 __asm__("g_71013BE478");
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-f32 Fn_acosf(f32) __asm__("acosf");
+f32 acosf(f32) __asm__("acosf");
 
-struct Obj1365D30 {
-    u8 mData[1];
-};
+struct Obj1365D30;
 
 f32 Get1365D30(Obj1365D30* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6);
 
 // 0x7101365D30
 f32 Get1365D30(Obj1365D30* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6) {
-    f32 t0 = f0 * f0;
-    f32 t1 = __builtin_elementwise_fma(f1, f1, t0);
+    f32 t1 = __builtin_elementwise_fma(f1, f1, f0 * f0);
     v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
     f32 t3 = __builtin_elementwise_fma(f2, f2, t1);
     f32 m0;
@@ -46,20 +39,19 @@ f32 Get1365D30(Obj1365D30* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5,
         f32 t13 = t3 * vgetq_lane_f32(t12, 0);
         m0 = t13;
     }
-    f32 t14 = f3 * f3;
-    f32 t15 = __builtin_elementwise_fma(f4, f4, t14);
+    f32 t15 = __builtin_elementwise_fma(f4, f4, f3 * f3);
     f32 t16 = __builtin_elementwise_fma(f5, f5, t15);
     f32 m38;
     u64 m48;
     if (!(t16 > 0.0f)) {
         m38 = 0.0f;
-        m48 = (u64)(u64)self;
+        m48 = (u64)self;
     } else {
         f32 m19;
         u64 m29;
         if (!(m0 > 1.1920928955078125e-07f)) {
             m19 = 0.0f;
-            m29 = (u64)(u64)self;
+            m29 = (u64)self;
         } else {
             v4f t17 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t16, vdupq_n_f32(0), 0), 0), t2, 0);
             f64 v1 = G_71013BF2E0;
@@ -76,18 +68,14 @@ f32 Get1365D30(Obj1365D30* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5,
             u64 m10;
             if (!(t26 > 1.1920928955078125e-07f)) {
                 m1 = 0.0f;
-                m10 = (u64)(u64)self;
+                m10 = (u64)self;
             } else {
                 f32 t27 = f1 * f4;
-                f32 t28 = __builtin_elementwise_fma(f0, f3, t27);
                 f32 t29 = m0 * t26;
-                f32 t30 = __builtin_elementwise_fma(f2, f5, t28);
-                f32 t31 = t30 / t29;
-                f32 t32 = -1.0f - t31;
-                f32 t33 = (t32 >= 0.0f) ? -1.0f : t31;
-                f32 t34 = t33 + -1.0f;
-                f32 t35 = (t34 >= 0.0f) ? 1.0f : t33;
-                f32 r0 = Fn_acosf(t35);
+                f32 t31 = __builtin_elementwise_fma(f2, f5, __builtin_elementwise_fma(f0, f3, t27)) / t29;
+                f32 t33 = ((-1.0f - t31) >= 0.0f) ? -1.0f : t31;
+                f32 t35 = ((t33 + -1.0f) >= 0.0f) ? 1.0f : t33;
+                f32 r0 = acosf(t35);
                 u64 xj0_0 = JUNK_X(0);
                 m1 = r0;
                 m10 = xj0_0;
@@ -98,8 +86,7 @@ f32 Get1365D30(Obj1365D30* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5,
         m38 = m19;
         m48 = m29;
     }
-    f32 v2 = G_71013BE478;
-    f32 t36 = f6 * v2;
+    f32 t36 = f6 * G_71013BE478;
     f32 t37 = (m38 > t36) ? t36 : m38;
     return t37;
 }

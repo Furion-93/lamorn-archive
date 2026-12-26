@@ -1,14 +1,15 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_710134A34C[] __asm__("g_710134A34C");
 extern u8 G_710134B9A0[] __asm__("g_710134B9A0");
-extern u8 G_710181F828[] __asm__("g_710181F828");
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 Vtable_710181F828[] __asm__("g_710181F828");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct ObjA442F4 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x38];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x38];
     u64 mUnk40;  // 0x40
     u64 mUnk48;  // 0x48
     u64 mUnk50;  // 0x50
@@ -52,27 +53,27 @@ void Fn_7100A442F4(ObjA442F4* self, u64 a1) __asm__("Fn_7100A442F4");
 
 // 0x7100A442F4
 void Fn_7100A442F4(ObjA442F4* self, u64 a1) {
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_710181F828;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_710181F828;
     __builtin_memset((u8*)self + 0x40, 0, 0x28);
     self->mUnk68 = self;
     self->mUnk70 = G_710134A34C;
-    self->mUnk78 = 0x0;
+    self->mUnk78 = 0;
     __builtin_memset((u8*)self + 0x80, 0, 0x28);
     self->mUnkA8 = self;
     self->mUnkB0 = G_710134B9A0;
-    self->mUnkB8 = 0x0;
+    self->mUnkB8 = 0;
     self->mUnkC0 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkC8 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkD0 = 0xFFFFFFFF;
     __builtin_memset((u8*)self + 0xD8, 0, 0x20);
-    self->mUnkF8 = 0xBF800000;
-    self->mUnk100 = 0x0;
-    self->mUnk104 = 0x0;
-    self->mUnk108 = 0x0;
+    self->mUnkF8 = FloatBits(-1.0f);
+    self->mUnk100 = 0;
+    self->mUnk104 = 0;
+    self->mUnk108 = 0;
     __builtin_memset((u8*)self + 0x390, 0, 0x10);
     self->mUnk3A0 = (u8*)self + 0x10C;
-    self->mUnk3A8 = 0x0;
-    self->mUnk3B0 = 0x4;
-    self->mUnk3B4 = 0x0;
+    self->mUnk3A8 = 0;
+    self->mUnk3B0 = 4;
+    self->mUnk3B4 = 0;
 }

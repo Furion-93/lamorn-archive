@@ -473,19 +473,20 @@ struct Tree77D260 {
     TreeIter77D260 Find(s32 key);  // 0x710077D260
 };
 
-// M: clang selects the child offset instead of the child address
 // 0x710077D260
 TreeIter77D260 Tree77D260::Find(s32 key) {
-    TreeNode77D260* found = nullptr;
-    for (TreeNode77D260* n = mRoot; n;) {
-        TreeNode77D260** next = &n->mLeft;
-        if (n->mKey < key)
-            next = &n->mRight;
-        else
-            found = n;
-        n = *next;
-    }
-    if (found && found->mKey > key)
-        found = nullptr;
-    return {found, mEnd};
+    TreeNode77D260* result = nullptr;
+    TreeNode77D260* n = mRoot;
+    while (n) {  // count 100000
+        bool less = n->mKey < key;  // count 100000
+        // an integer: as a pointer, clang computes it after the compare
+        u64 right = (u64)n + 8;  // count 100000
+        TreeNode77D260* found = less ? result : n;  // count 100000
+        TreeNode77D260** next = less ? (TreeNode77D260**)right : &n->mLeft;  // count 100000
+        result = found;  // count 100000
+        n = *next;  // count 100000
+    }  // count 100000
+    if (result && key < result->mKey)
+        result = nullptr;
+    return {result, mEnd};
 }

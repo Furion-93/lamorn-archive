@@ -768,7 +768,7 @@ void InitLayout629C4C(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, 
     s64 n = list->mCount;
     o->mCount = (s32)n;
     if (n) {
-        const s32* src = list->mData;
+        const s32* src = Opaque(list->mData);
         s32* dst = o->mData;
 #pragma nounroll
 #pragma clang loop vectorize(disable)

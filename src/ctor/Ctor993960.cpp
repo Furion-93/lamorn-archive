@@ -1,26 +1,22 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_71013CE3CC[] __asm__("g_71013CE3CC");
-extern u8 G_71018131D0[] __asm__("g_71018131D0");
-extern ENGINE_API u8 G_7101822E08[] __asm__("g_7101822E08");
+extern u8 kIdentityQuat[] __asm__("g_71013CE3CC");
+extern u8 Vtable_71018131D0[] __asm__("g_71018131D0");
+extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
 u64 Fn_7100361790() __asm__("Fn_7100361790");
 void Fn_71007422A0(void*, u64) __asm__("Fn_71007422A0");
-void Fn_Owner903128_Init(void*) __asm__("_ZN11Owner9031284InitEv");
-u64 Fn_QueryOrDefault(void*) __asm__("_Z14QueryOrDefaultPP11QuerySource");
+void Owner903128_Init(void*) __asm__("_ZN11Owner9031284InitEv");
+u64 QueryOrDefault(void*) __asm__("_Z14QueryOrDefaultPP11QuerySource");
 
 struct Obj993960 {
-    void* mUnk00;  // 0x00
+    void* mVtable;  // 0x00
     u64 mUnk08;  // 0x08
     u8 mPad10[0x8];
     u64 mUnk18;  // 0x18
@@ -66,50 +62,50 @@ void Fn_7100993960(Obj993960* self, u64 a1) __asm__("Fn_7100993960");
 // 0x7100993960
 void Fn_7100993960(Obj993960* self, u64 a1) {
     Fn_71007422A0(self, a1);
-    self->mUnk18 = 0x0;
-    self->mUnk00 = G_71018131D0;
-    At<Copy8<16>>(self, 0x38) = At<Copy8<16>>(G_71013CE3CC, 0x0);
-    self->mUnk34 = 0x0;
-    At<u64>(self, 0x2C) = 0x0;
-    At<u64>(self, 0x24) = 0x0;
-    self->mUnk20 = 0x447A0000;
-    At<u64>(self, 0x6C) = 0x0;
-    At<u64>(self, 0x74) = 0x0;
-    self->mUnk7C = 0x0;
-    self->mUnk80 = 0x447A0000;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x4140000041000000;
-    self->mUnk68 = 0x40A00000;
+    self->mUnk18 = 0;
+    self->mVtable = Vtable_71018131D0;
+    At<Copy8<16>>(self, 0x38) = At<Copy8<16>>(kIdentityQuat, 0);
+    self->mUnk34 = 0;
+    At<u64>(self, 0x2C) = 0;
+    At<u64>(self, 0x24) = 0;
+    self->mUnk20 = FloatBits(1000.0f);
+    At<u64>(self, 0x6C) = 0;
+    At<u64>(self, 0x74) = 0;
+    self->mUnk7C = 0;
+    self->mUnk80 = FloatBits(1000.0f);
+    self->mUnk58 = 0;
+    self->mUnk60 = FloatPair(8.0f, 12.0f);
+    self->mUnk68 = FloatBits(5.0f);
     u64 v2 = self->mUnk08;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    u32 v3 = At<u32>((void*)v2, 0x2E8);
-    At<u64>(self, 0x8C) = 0x0;
-    self->mUnk9C = 0x0;
-    self->mUnkA0 = 0x0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    u32 v3 = At<u32>(v2, 0x2E8);
+    At<u64>(self, 0x8C) = 0;
+    self->mUnk9C = 0;
+    self->mUnkA0 = 0;
     self->mUnk88 = v3;
     At<u64>(self, 0x94) = 0x10001BF800000;
-    Fn_Owner903128_Init((u8*)self + 0xA8);
+    Owner903128_Init((u8*)self + 0xA8);
     u64 r2 = Fn_7100361790();
     self->mUnk118 = r2;
-    self->mUnk120 = 0x0;
-    self->mUnk128 = 0x0;
-    self->mUnk160 = 0x0;
-    u64 v4 = At<u64>(G_7101822E08, 0);
-    self->mUnk178 = 0x0;
-    self->mUnk180 = 0x0;
-    self->mUnk168 = 0x0;
+    self->mUnk120 = 0;
+    self->mUnk128 = 0;
+    self->mUnk160 = 0;
+    u64 v4 = At<u64>(gNullOwner, 0);
+    self->mUnk178 = 0;
+    self->mUnk180 = 0;
+    self->mUnk168 = 0;
     self->mUnk170 = v4;
-    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    self->mUnk178 = 0x0;
+    ADD_REF_COUNT(v4);
+    self->mUnk178 = 0;
     self->mUnk180 = v4;
-    __atomic_add_fetch((u32*)((u8*)v4 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u64 v5 = self->mUnk08;
-    self->mUnk194 = 0x0;
-    u64 r3 = Fn_QueryOrDefault((u8*)v5 + 0x20);
-    u64 v6 = self->mUnk08;
+    ADD_REF_COUNT(v4);
+    u8* v5 = (u8*)self->mUnk08;
+    self->mUnk194 = 0;
+    u64 r3 = QueryOrDefault(v5 + 0x20);
+    u8* v6 = (u8*)self->mUnk08;
     self->mUnk198 = r3;
-    u64 r4 = Fn_QueryOrDefault((u8*)v6 + 0x50);
+    u64 r4 = QueryOrDefault(v6 + 0x50);
     self->mUnk1A0 = r4;
-    self->mUnk1A8 = 0x0;
+    self->mUnk1A8 = 0;
 }

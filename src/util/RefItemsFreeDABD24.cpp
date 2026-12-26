@@ -1,5 +1,6 @@
 // Releases the references of a heap array of 0x18-byte items that hold a TRef at +0x08, then frees the
 // buffer ({count, capacity, data}). Names are guesses.
+#include "util/Opaque.h"
 #include "util/RefCounted.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -18,10 +19,9 @@ struct RefItemArrayDABD24 {
 
 void FreeRefItemsDABD24(RefItemArrayDABD24* a);  // 0x7100DABD24
 
-// Status m: the original loads the data pointer before the count.
 // 0x7100DABD24
 void FreeRefItemsDABD24(RefItemArrayDABD24* a) {
-    RefItemDABD24* it = a->mData;
+    RefItemDABD24* it = Opaque(a->mData);
     if (a->mCount != 0) {
         RefItemDABD24* end = it + a->mCount;
 #pragma nounroll

@@ -1,94 +1,67 @@
-// 0x7100BD19C8: translated from Ghidra's pseudo-C (layout and names unknown).
-#include "types.h"
+// The value of a curve from 0 to 1, or nothing after its last key. The time may be scaled by one of two numbers of the
+// owner. EvalAbsoluteF008A4.cpp uses it. Names are guesses.
+#include "game/RangedCurve.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct CurveKeyBD19C8 {
+    f32 mTime;  // 0x00
+    u8 _04[0x18];
+};
+SIZE_ASSERT(CurveKeyBD19C8, 0x1C);
 
-extern "C" float C_7100018C20(const void*, float, const void*) __asm__("_Z16EvaluateCurveRawPKvfS0_");
+struct TimedCurve {
+    enum TimeScale : s8 {
+        kUnscaled = 0,
+        kScaleA = 1,
+        kScaleB = 2,
+    };
 
-extern "C" ulong G2C_7100BD19C8(float param_1,long param_2,long param_3) __asm__("Fn_7100BD19C8");
+    [[gnu::always_inline]] const RangedCurve& AsCurve() const { return *(const RangedCurve*)this; }
+
+    u8 _00[0x10];
+    s32 mNumKeys;           // 0x10
+    CurveKeyBD19C8* mKeys;  // 0x18
+    u8 _20[0x10];
+    s8 mTimeScale;          // 0x30
+};
+OFFSET_ASSERT(TimedCurve, mTimeScale, 0x30);
+
+struct OwnerBD19C8 {
+    u8 _0000[0x2918];
+    f32 mScaleA;  // 0x2918
+    f32 mScaleB;  // 0x291C
+};
+
+struct OptionalF32 {
+    f32 mValue;
+    u32 mHas;
+};
+
+OptionalF32 EvaluateTimedCurve(f32 time, const OwnerBD19C8* owner, const TimedCurve* curve) __asm__("Fn_7100BD19C8");
+
+[[gnu::always_inline]] static inline f32 Clamp01(f32 value) {
+    f32 low = 0.0f - value < 0.0f ? value : 0.0f;
+    return low - 1.0f < 0.0f ? low : 1.0f;
+}
 
 // 0x7100BD19C8
-extern "C" ulong G2C_7100BD19C8(float param_1,long param_2,long param_3)
-{
-  int iVar1;
-  char cVar2;
-  int iVar3;
-  ulong uVar4;
-  ulong uVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  
-  if (*(int *)(param_3 + 0x10) == 0) {
-    uVar4 = 0;
-    uVar5 = 0;
-    goto LAB_7100bd1a58;
-  }
-  cVar2 = *(char *)(param_3 + 0x30);
-  if (cVar2 == '\0') {
-LAB_7100bd19e8:
-    if (param_1 < *(float *)(*(long *)(param_3 + 0x18) +
-                            (long)(*(int *)(param_3 + 0x10) + -1) * 0x1c)) {
-      fVar6 = C_7100018C20((const void *)param_3,param_1,0);
-      if (*(char *)(param_3 + 0x2a) == '\x01') {
-        fVar7 = *(float *)(param_3 + 0x20);
-        if (*(float *)(param_3 + 0x20) - fVar6 < 0.0f) {
-          fVar7 = fVar6;
-        }
-        fVar6 = *(float *)(param_3 + 0x24);
-        if (fVar7 - *(float *)(param_3 + 0x24) < 0.0f) {
-          fVar6 = fVar7;
-        }
-      }
-      else if (*(char *)(param_3 + 0x2a) == '\x02') {
-        fVar8 = *(float *)(param_3 + 0x20);
-        fVar9 = *(float *)(param_3 + 0x24);
-        fVar7 = fVar9 - fVar8;
-        if (fVar7 <= 0.0f) {
-          fVar6 = fVar8;
-        }
-        else if (fVar9 + 1.1920929e-07f < fVar6) {
-          fVar6 = fVar6 - (float)((int)((fVar6 - fVar9) / fVar7) + 1) * fVar7;
-        }
-        else if (fVar6 < fVar8 + -1.1920929e-07f) {
-          iVar3 = (int)((fVar6 - fVar8) / fVar7);
-          iVar1 = -iVar3;
-          if (-1 < iVar3) {
-            iVar1 = iVar3;
-          }
-          fVar6 = fVar6 + (float)(iVar1 + 1) * fVar7;
-        }
-      }
-      uVar5 = 0x100000000;
-      fVar7 = 0.0f;
-      if (0.0f - fVar6 < 0.0f) {
-        fVar7 = fVar6;
-      }
-      fVar6 = 1.0f;
-      if (fVar7 + -1.0f < 0.0f) {
-        fVar6 = fVar7;
-      }
-      uVar4 = (ulong)__builtin_bit_cast(uint, fVar6);
-      goto LAB_7100bd1a58;
+OptionalF32 EvaluateTimedCurve(f32 time, const OwnerBD19C8* owner, const TimedCurve* curve) {
+    if (curve->mNumKeys == 0)
+        return {0.0f, false};
+
+    if (curve->mTimeScale != TimedCurve::kUnscaled) {
+        f32 scale;
+        if (curve->mTimeScale == TimedCurve::kScaleB)
+            scale = owner->mScaleB;
+        else if (curve->mTimeScale == TimedCurve::kScaleA)
+            scale = owner->mScaleA;
+        else
+            return {0.0f, false};
+        if (!(scale > RangedCurve::kEpsilon))
+            return {0.0f, false};
+        time = scale * time;
     }
-  }
-  else if (cVar2 == '\x02') {
-    fVar6 = *(float *)(param_2 + 0x291c);
-LAB_7100bd1aa8:
-    if (1.1920929e-07f < fVar6) {
-      param_1 = fVar6 * param_1;
-      goto LAB_7100bd19e8;
-    }
-  }
-  else if (cVar2 == '\x01') {
-    fVar6 = *(float *)(param_2 + 0x2918);
-    goto LAB_7100bd1aa8;
-  }
-  uVar4 = 0;
-  uVar5 = 0;
-LAB_7100bd1a58:
-  return uVar5 | uVar4;
+
+    if (!(time < curve->mKeys[curve->mNumKeys - 1].mTime))
+        return {0.0f, false};
+    return {Clamp01(curve->AsCurve().Evaluate(time)), true};
 }

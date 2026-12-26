@@ -1,36 +1,53 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-
 struct ObjE9B350 {
-    u8 mPad0[0x10];
+    u8 mPad00[0x10];
     u64 mUnk10;  // 0x10
 };
 
-Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) __asm__("Fn_7100E9B350");
+struct Arg1_E9B350 {
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+};
+
+struct Arg2_E9B350 {
+    u8 mPad00[0x48];
+    f32 mUnk48;  // 0x48
+    f32 mUnk4C;  // 0x4C
+    f32 mUnk50;  // 0x50
+    f32 mUnk54;  // 0x54
+    f32 mUnk58;  // 0x58
+    f32 mUnk5C;  // 0x5C
+    f32 mUnk60;  // 0x60
+    f32 mUnk64;  // 0x64
+    f32 mUnk68;  // 0x68
+    f32 mUnk6C;  // 0x6C
+    f32 mUnk70;  // 0x70
+    f32 mUnk74;  // 0x74
+};
+
+Floats4f Fn_7100E9B350(ObjE9B350* self, Arg1_E9B350* a1, Arg2_E9B350* a2) __asm__("Fn_7100E9B350");
 
 // 0x7100E9B350
-Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
-    f32 v0 = At<f32>(a2, 0x54);
-    f32 v1 = At<f32>(a2, 0x64);
-    f32 v2 = At<f32>(a2, 0x74);
-    f32 v3 = At<f32>(a1, 0x0);
-    f32 v4 = At<f32>(a1, 0x4);
+Floats4f Fn_7100E9B350(ObjE9B350* self, Arg1_E9B350* a1, Arg2_E9B350* a2) {
+    f32 v0 = a2->mUnk54;
+    f32 v1 = a2->mUnk64;
+    f32 v2 = a2->mUnk74;
+    f32 v3 = a1->mUnk00;
+    f32 v4 = a1->mUnk04;
     f32 t0 = v0 - v3;
-    f32 v5 = At<f32>(a1, 0x8);
-    u64 v6 = self->mUnk10;
+    f32 v5 = a1->mUnk08;
+    u8* v6 = (u8*)self->mUnk10;
     f32 t1 = v1 - v4;
     f32 t2 = v2 - v5;
-    u32 v7 = (u32)At<u8>((void*)v6, 0x19);
+    u32 v7 = At<u8>(v6, 0x19);
     f32 m0;
     f32 m1;
     f32 m2;
@@ -39,16 +56,14 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
         m1 = v1;
         m2 = v2;
     } else {
-        u32 v8 = (u32)At<u8>((void*)v6, 0x1B);
-        f32 v9 = At<f32>(a2, 0x60);
-        f32 v10 = At<f32>(a2, 0x50);
-        f32 v11 = At<f32>(a2, 0x70);
-        f32 t3 = (v8 == 0x0u) ? 0.0f : v9;
-        f32 t4 = (v8 == 0x0u) ? 0.0f : v10;
-        f32 t5 = (v8 == 0x0u) ? 1.0f : v11;
-        f32 t6 = t1 * t3;
-        f32 t7 = __builtin_elementwise_fma(t0, t4, t6);
-        f32 t8 = __builtin_elementwise_fma(t2, t5, t7);
+        u32 v8 = At<u8>(v6, 0x1B);
+        f32 v9 = a2->mUnk60;
+        f32 v10 = a2->mUnk50;
+        f32 v11 = a2->mUnk70;
+        f32 t3 = (v8 == 0) ? 0.0f : v9;
+        f32 t4 = (v8 == 0) ? 0.0f : v10;
+        f32 t5 = (v8 == 0) ? 1.0f : v11;
+        f32 t8 = __builtin_elementwise_fma(t2, t5, __builtin_elementwise_fma(t0, t4, t1 * t3));
         f32 t9 = t4 * t8;
         f32 t10 = t3 * t8;
         f32 t11 = t5 * t8;
@@ -59,7 +74,7 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
         m1 = t13;
         m2 = t14;
     }
-    u32 v12 = (u32)At<u8>((void*)v6, 0x18);
+    u32 v12 = At<u8>(v6, 0x18);
     f32 m8;
     f32 m9;
     f32 m10;
@@ -68,7 +83,7 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
         m9 = m1;
         m10 = m2;
     } else {
-        u32 v13 = (u32)At<u8>((void*)v6, 0x1B);
+        u32 v13 = At<u8>(v6, 0x1B);
         f32 m6;
         f32 m7;
         f32 m5;
@@ -77,19 +92,16 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
             m7 = -1.0f;  // cold
             m5 = 0.0f;  // cold
         } else {
-            f32 v14 = At<f32>(a2, 0x58);
-            f32 t15 = -(v14);
-            f32 v15 = At<f32>(a2, 0x48);
-            f32 v16 = At<f32>(a2, 0x68);
-            f32 t16 = -(v15);
-            f32 t17 = -(v16);
+            f32 t15 = -a2->mUnk58;
+            f32 v15 = a2->mUnk48;
+            f32 v16 = a2->mUnk68;
+            f32 t16 = -v15;
+            f32 t17 = -v16;
             m6 = t15;
             m7 = t16;
             m5 = t17;
         }
-        f32 t18 = t1 * m6;
-        f32 t19 = __builtin_elementwise_fma(t0, m7, t18);
-        f32 t20 = __builtin_elementwise_fma(t2, m5, t19);
+        f32 t20 = __builtin_elementwise_fma(t2, m5, __builtin_elementwise_fma(t0, m7, t1 * m6));
         f32 t21 = m7 * t20;
         f32 t22 = m6 * t20;
         f32 t23 = m5 * t20;
@@ -100,7 +112,7 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
         m9 = t25;
         m10 = t26;
     }
-    u32 v17 = (u32)At<u8>((void*)v6, 0x1A);
+    u32 v17 = At<u8>(v6, 0x1A);
     f32 m13;
     f32 m14;
     f32 m15;
@@ -111,16 +123,14 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
         m15 = m10;
         m16 = t0;
     } else {
-        u32 v18 = (u32)At<u8>((void*)v6, 0x1B);
-        f32 v19 = At<f32>(a2, 0x5C);
-        f32 v20 = At<f32>(a2, 0x4C);
-        f32 t27 = (v18 == 0x0u) ? 1.0f : v19;
-        f32 v21 = At<f32>(a2, 0x6C);
-        f32 t28 = (v18 == 0x0u) ? 0.0f : v20;
-        f32 t29 = (v18 == 0x0u) ? 0.0f : v21;
-        f32 t30 = t1 * t27;
-        f32 t31 = __builtin_elementwise_fma(t0, t28, t30);
-        f32 t32 = __builtin_elementwise_fma(t2, t29, t31);
+        u32 v18 = At<u8>(v6, 0x1B);
+        f32 v19 = a2->mUnk5C;
+        f32 v20 = a2->mUnk4C;
+        f32 t27 = (v18 == 0) ? 1.0f : v19;
+        f32 v21 = a2->mUnk6C;
+        f32 t28 = (v18 == 0) ? 0.0f : v20;
+        f32 t29 = (v18 == 0) ? 0.0f : v21;
+        f32 t32 = __builtin_elementwise_fma(t2, t29, __builtin_elementwise_fma(t0, t28, t1 * t27));
         f32 t33 = t28 * t32;
         f32 t34 = t27 * t32;
         f32 t35 = t29 * t32;
@@ -132,8 +142,8 @@ Floats4f Fn_7100E9B350(ObjE9B350* self, u8* a1, u8* a2) {
         m15 = t38;
         m16 = t35;
     }
-    At<f32>(a2, 0x54) = m13;
-    At<f32>(a2, 0x64) = m14;
-    At<f32>(a2, 0x74) = m15;
+    a2->mUnk54 = m13;
+    a2->mUnk64 = m14;
+    a2->mUnk74 = m15;
     return {m13, m14, m15, m16};
 }

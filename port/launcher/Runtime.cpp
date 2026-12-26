@@ -162,5 +162,10 @@ GAME int mp4x_sscanf(const char* text, const char* format, ...) {
     return n;
 }
 
+// Destructors of the game's `static` objects inside functions. They are System V functions, the host would call them its own way, and
+// the call itself passes its arguments so: MinGW's check of the third one ended the game in a fight. The game never
+// gets there on the Switch either, the system takes the memory back.
+GAME int mp4x___cxa_atexit(void (*)(void*), void*, void*) { return 0; }
+
 GAME int64_t mp4x_strtol(const char* text, char** end, int base) { return std::strtoll(text, end, base); }
 GAME uint64_t mp4x_strtoul(const char* text, char** end, int base) { return std::strtoull(text, end, base); }

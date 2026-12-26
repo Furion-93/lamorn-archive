@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BF994[] __asm__("g_71013BF994");
 
@@ -31,27 +27,22 @@ void InitAF865C(ObjAF865C* self, u8* a1);
 
 // 0x7100AF865C
 void InitAF865C(ObjAF865C* self, u8* a1) {
-    u64 v0 = At<u64>(a1, 0x0);
+    u64 v0 = At<u64>(a1, 0);
     u64 v1 = At<u64>(a1, 0x8);
     u32 v2 = At<u32>(a1, 0x10);
     self->mUnk08 = v1;
     self->mUnk10 = v2;
     self->mUnk00 = v0;
-    u64 v3 = At<u64>(a1, 0x18);
-    self->mUnk18 = v3;
-    u64 v4 = At<u64>(a1, 0x20);
-    self->mUnk20 = v4;
-    u64 v5 = At<u64>(a1, 0x28);
-    self->mUnk28 = v5;
+    self->mUnk18 = At<u64>(a1, 0x18);
+    self->mUnk20 = At<u64>(a1, 0x20);
+    self->mUnk28 = At<u64>(a1, 0x28);
     At<void*>(a1, 0x18) = G_71013BF994;
-    At<u64>(a1, 0x20) = 0x0;
-    At<u64>(a1, 0x28) = 0x0;
-    u64 v6 = At<u64>(a1, 0x30);
-    self->mUnk30 = v6;
+    At<u64>(a1, 0x20) = 0;
+    At<u64>(a1, 0x28) = 0;
+    self->mUnk30 = At<u64>(a1, 0x30);
     At<Copy8<16>>(self, 0x38) = At<Copy8<16>>(a1, 0x38);
     At<void*>(a1, 0x30) = G_71013BF994;
-    At<u64>(a1, 0x38) = 0x0;
-    At<u64>(a1, 0x40) = 0x0;
-    u32 v9 = (u32)At<u8>(a1, 0x48);
-    self->mUnk48 = (u8)v9;
+    At<u64>(a1, 0x38) = 0;
+    At<u64>(a1, 0x40) = 0;
+    self->mUnk48 = (u8)At<u8>(a1, 0x48);
 }

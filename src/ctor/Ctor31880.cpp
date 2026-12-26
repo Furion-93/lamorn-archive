@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -9,23 +11,15 @@ struct Floats3f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f32 G_71013BEF24 __asm__("g_71013BEF24");
-Result Fn_71003C6BA0(void*) __asm__("Fn_71003C6BA0");
-Result Fn_EulerMatrixDDA9E4(void*) __asm__("_Z17EulerMatrixDDA9E4PK11EulerDDA9E4");
-Result Fn_Mat33MulA2A2D4(void*, void*) __asm__("_Z14Mat33MulA2A2D4RK11Mat33A2A2D4S1_");
-Floats3f Fn_RotateVector(void*, void*) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
+Result Orthonormal(void*) __asm__("Fn_71003C6BA0");
+Result EulerMatrixDDA9E4(void*) __asm__("_Z17EulerMatrixDDA9E4PK11EulerDDA9E4");
+Result Mat33MulA2A2D4(void*, void*) __asm__("_Z14Mat33MulA2A2D4RK11Mat33A2A2D4S1_");
+Floats3f RotateVector(void*, void*) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
 
 struct Obj31880 {
-    u8 mPad0[0x8];
+    u8 mPad00[0x8];
     u64 mUnk08;  // 0x08
     u8 mPad10[0x8];
     f32 mUnk18;  // 0x18
@@ -47,20 +41,40 @@ struct Ret31880 {
     u8 mPad3C[0x4];
 };
 
-Ret31880 Fn_7100031880(Obj31880* self, u8* a1) __asm__("Fn_7100031880");
+struct Arg1_31880 {
+    u64 mUnk00;  // 0x00
+    f32 mUnk08;  // 0x08
+    f32 mUnk0C;  // 0x0C
+    f32 mUnk10;  // 0x10
+    f32 mUnk14;  // 0x14
+    f32 mUnk18;  // 0x18
+    f32 mUnk1C;  // 0x1C
+    f32 mUnk20;  // 0x20
+    f32 mUnk24;  // 0x24
+    f32 mUnk28;  // 0x28
+    f32 mUnk2C;  // 0x2C
+    f32 mUnk30;  // 0x30
+    f32 mUnk34;  // 0x34
+    f32 mUnk38;  // 0x38
+    f32 mUnk3C;  // 0x3C
+    f32 mUnk40;  // 0x40
+    f32 mUnk44;  // 0x44
+};
+
+Ret31880 Fn_7100031880(Obj31880* self, Arg1_31880* a1) __asm__("Fn_7100031880");
 
 // 0x7100031880
-Ret31880 Fn_7100031880(Obj31880* self, u8* a1) {
+Ret31880 Fn_7100031880(Obj31880* self, Arg1_31880* a1) {
     alignas(16) u8 frame[0xA0];
     Ret31880 ret;
-    f32 v0 = At<f32>(a1, 0x34);
-    f32 v1 = At<f32>(a1, 0x38);
+    f32 v0 = a1->mUnk34;
+    f32 v1 = a1->mUnk38;
     f32 v2 = self->mUnk18;
     f32 v3 = self->mUnk1C;
     f32 v4 = self->mUnk20;
     f32 t0 = v0 * v3;
-    f32 v5 = At<f32>(a1, 0x2C);
-    f32 v6 = At<f32>(a1, 0x30);
+    f32 v5 = a1->mUnk2C;
+    f32 v6 = a1->mUnk30;
     f32 v7 = self->mUnk38;
     f32 v8 = self->mUnk30;
     f32 v9 = self->mUnk34;
@@ -68,12 +82,12 @@ Ret31880 Fn_7100031880(Obj31880* self, u8* a1) {
     f32 t2 = v1 * v4;
     At<f32>(frame, 0x94) = t1;
     At<f32>(frame, 0x98) = t0;
-    f32 v10 = At<f32>(a1, 0x44);
-    f32 v11 = At<f32>(a1, 0x3C);
-    f32 v12 = At<f32>(a1, 0x40);
-    f32 v13 = At<f32>(a1, 0xC);
-    f32 v14 = At<f32>(a1, 0x1C);
-    u64 v15 = self->mUnk08;
+    f32 v10 = a1->mUnk44;
+    f32 v11 = a1->mUnk3C;
+    f32 v12 = a1->mUnk40;
+    f32 v13 = a1->mUnk0C;
+    f32 v14 = a1->mUnk1C;
+    u8* v15 = (u8*)self->mUnk08;
     At<f32>(frame, 0x9C) = t2;
     f32 m4;
     f32 m2;
@@ -86,7 +100,7 @@ Ret31880 Fn_7100031880(Obj31880* self, u8* a1) {
         goto tail0;  // cold
     }
     {
-        u32 v16 = (u32)At<u8>((void*)v15, 0x2C);
+        u32 v16 = At<u8>(v15, 0x2C);
         if (v16 != 0) {
             goto tail0;  // cold
         }
@@ -106,7 +120,7 @@ Ret31880 Fn_7100031880(Obj31880* self, u8* a1) {
         At<f32>(frame, 0x14) = v8;
         At<f32>(frame, 0x8) = v12;
         At<f32>(frame, 0xC) = v9;
-        Floats3f r0 = Fn_RotateVector(a1, (frame + 0x94));
+        Floats3f r0 = RotateVector(a1, frame + 0x94);
         f32 v17 = At<f32>(frame, 0x8);
         f32 v18 = At<f32>(frame, 0xC);
         f32 t4 = v13 + r0.f0;
@@ -145,24 +159,24 @@ Ret31880 Fn_7100031880(Obj31880* self, u8* a1) {
     u32 t22 = __builtin_bit_cast(u32, t17);
     At<u64>(frame, 0x18) = t21;
     At<u64>(frame, 0x20) = (u64)t22;
-    new ((frame + 0x70)) Result(Fn_EulerMatrixDDA9E4((frame + 0x18)));
-    f32 v25 = At<f32>(a1, 0x8);
-    f32 v26 = At<f32>(a1, 0x10);
-    f32 v27 = At<f32>(a1, 0x14);
+    new (frame + 0x70) Result(EulerMatrixDDA9E4(frame + 0x18));
+    f32 v25 = a1->mUnk08;
+    f32 v26 = a1->mUnk10;
+    f32 v27 = a1->mUnk14;
     At<f32>(frame, 0x20) = v25;
     At<f32>(frame, 0x24) = v26;
-    f32 v28 = At<f32>(a1, 0x20);
-    f32 v29 = At<f32>(a1, 0x24);
-    u64 v30 = At<u64>(a1, 0x0);
-    f32 v31 = At<f32>(a1, 0x18);
+    f32 v28 = a1->mUnk20;
+    f32 v29 = a1->mUnk24;
+    u64 v30 = a1->mUnk00;
+    f32 v31 = a1->mUnk18;
     At<u64>(frame, 0x18) = v30;
     At<f32>(frame, 0x28) = v27;
     At<f32>(frame, 0x2C) = v31;
     At<f32>(frame, 0x30) = v28;
     At<f32>(frame, 0x34) = v29;
-    f32 v32 = At<f32>(a1, 0x28);
+    f32 v32 = a1->mUnk28;
     At<f32>(frame, 0x38) = v32;
-    new ((frame + 0x4C)) Result(Fn_Mat33MulA2A2D4((frame + 0x18), (frame + 0x70)));
+    new (frame + 0x4C) Result(Mat33MulA2A2D4(frame + 0x18, frame + 0x70));
     f32 v33 = At<f32>(frame, 0x54);
     At<f32>(frame, 0x20) = v33;
     At<f32>(frame, 0x24) = m3;
@@ -180,7 +194,7 @@ Ret31880 Fn_7100031880(Obj31880* self, u8* a1) {
     At<f32>(frame, 0x44) = t5;
     At<f32>(frame, 0x38) = v35;
     At<f32>(frame, 0x3C) = v38;
-    new (&ret) Result(Fn_71003C6BA0((frame + 0x18)));
+    new (&ret) Result(Orthonormal(frame + 0x18));
     ret.mUnk30 = t15;
     ret.mUnk34 = t14;
     ret.mUnk38 = t12;

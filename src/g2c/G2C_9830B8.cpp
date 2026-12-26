@@ -1,48 +1,65 @@
-// 0x71009830B8: translated from Ghidra's pseudo-C (layout and names unknown).
+// Keeps a direction near its rest direction: more than 30 degrees away from it the rest direction is taken.
+// Names are guesses.
 #include "types.h"
 #include "util/Product.h"
 
-typedef u64 undefined8; typedef u32 undefined4; typedef u16 undefined2; typedef u8 undefined1;
-typedef u8 undefined; typedef u8 byte; typedef unsigned long ulong; typedef unsigned int uint; typedef unsigned short ushort;
-typedef long long longlong; typedef unsigned long long ulonglong;
+struct Vec3_9830B8 {
+    f32 x, y, z;
+};
 
-extern "C" float C_7100018B48(const void*, float, const void*) __asm__("_Z15EvaluateCurveAtPKvfS0_");
+struct Settings9830B8 {
+    u8 _000[0x60];
+    f32 mUnk60;        // 0x060
+    u8 _064[0x1A8 - 0x64];
+    u8 mCurve[0x30];   // 0x1A8
+};
+OFFSET_ASSERT(Settings9830B8, mCurve, 0x1A8);
 
-extern "C" void G2C_71009830B8(long param_1) __asm__("Fn_71009830B8");
+struct Obj9830B8 {
+    u8 _00[8];
+    const Settings9830B8* mSettings;  // 0x08
+    u8 _10[0x2C - 0x10];
+    Vec3_9830B8 mWanted;              // 0x2C
+    Vec3_9830B8 mDirection;           // 0x38
+    u8 _44[4];
+    f32 mUnk48;                       // 0x48, from the curve
+    f32 mUnk4C;                       // 0x4C
+    f32 mUnk50;                       // 0x50
+    u8 _54[0x60 - 0x54];
+    Vec3_9830B8 mRest;                // 0x60
+    u8 _6C[4];
+    f32 mCurveTime;                   // 0x70
+    u8 _74[0x9E - 0x74];
+    bool mHasDirection;               // 0x9E
+};
+OFFSET_ASSERT(Obj9830B8, mRest, 0x60);
+OFFSET_ASSERT(Obj9830B8, mHasDirection, 0x9E);
+
+f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache);
+void UpdateDirection(Obj9830B8* self) __asm__("Fn_71009830B8");
 
 // 0x71009830B8
-extern "C" void G2C_71009830B8(long param_1)
-{
-  float uVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  
-  *(undefined4 *)(param_1 + 0x50) = *(undefined4 *)(*(long *)(param_1 + 8) + 0x60);
-  fVar7 = *(float *)(param_1 + 0x2c) * *(float *)(param_1 + 0x60) +
-          *(float *)(param_1 + 100) * *(float *)(param_1 + 0x30) +
-          *(float *)(param_1 + 0x34) * *(float *)(param_1 + 0x68);
-  uVar1 = C_7100018B48((const void *)(*(long *)(param_1 + 8) + 0x1a8),*(float *)(param_1 + 0x70),0);
-  *(float *)(param_1 + 0x48) = uVar1;
-  *(undefined4 *)(param_1 + 0x4c) = 0x45c4597b;
-  if (fVar7 < 0.8660254 || *(char *)(param_1 + 0x9e) == '\0') {
-    fVar2 = *(float *)(param_1 + 0x60);
-    fVar3 = fVar2 + (*(float *)(param_1 + 0x2c) - Product(fVar7, fVar2));
-    *(float *)(param_1 + 0x38) = fVar3;
-    fVar4 = *(float *)(param_1 + 100);
-    fVar5 = *(float *)(param_1 + 0x68);
-    fVar6 = fVar4 + (*(float *)(param_1 + 0x30) - Product(fVar7, fVar4));
-    fVar7 = fVar5 + (*(float *)(param_1 + 0x34) - Product(fVar7, fVar5));
-    *(float *)(param_1 + 0x3c) = fVar6;
-    *(float *)(param_1 + 0x40) = fVar7;
-    if (fVar2 * fVar3 + fVar4 * fVar6 + fVar5 * fVar7 < 0.8660254) {
-      *(undefined8 *)(param_1 + 0x38) = *(undefined8 *)(param_1 + 0x60);
-      *(undefined4 *)(param_1 + 0x40) = *(undefined4 *)(param_1 + 0x68);
+void UpdateDirection(Obj9830B8* self) {
+    static constexpr f32 kCos30 = 0.8660254f;
+    static constexpr f32 kFullTurns = 6283.1852f;  // 1000 turns in radians
+
+    self->mUnk50 = self->mSettings->mUnk60;
+    const Vec3_9830B8& wanted = self->mWanted;
+    const Vec3_9830B8& rest = self->mRest;
+    f32 along = wanted.x * rest.x + rest.y * wanted.y + wanted.z * rest.z;
+    self->mUnk48 = EvaluateCurveAt(self->mSettings->mCurve, self->mCurveTime, nullptr);
+    self->mUnk4C = kFullTurns;
+    if (along < kCos30 || !self->mHasDirection) {
+        // the rest direction and the part of the wanted one that is square to it
+        Vec3_9830B8& direction = self->mDirection;
+        f32 x = rest.x + (wanted.x - Product(along, rest.x));
+        direction.x = x;
+        f32 y = rest.y + (wanted.y - Product(along, rest.y));
+        f32 z = rest.z + (wanted.z - Product(along, rest.z));
+        direction.y = y;
+        direction.z = z;
+        if (rest.x * x + rest.y * y + rest.z * z < kCos30)
+            direction = rest;
+        self->mHasDirection = true;
     }
-    *(undefined1 *)(param_1 + 0x9e) = 1;
-  }
-  return;
 }

@@ -1,18 +1,14 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-extern u8 G_7101817C00[] __asm__("g_7101817C00");
+extern u8 Vtable_7101817C00[] __asm__("g_7101817C00");
 void Fn_7100554B5C(void*, u64) __asm__("Fn_7100554B5C");
-void Fn_PtrRing12_Reserve(void*, u64) __asm__("_ZN9PtrRing127ReserveEm");
+void PtrRing12_Reserve(void*, u64) __asm__("_ZN9PtrRing127ReserveEm");
 
 struct Obj12E6348 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x10];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x10];
     u64 mUnk18;  // 0x18
     u32 mUnk20;  // 0x20
     u8 mPad24[0xC];
@@ -41,23 +37,23 @@ void Fn_71012E6348(Obj12E6348* self, u64 a1) __asm__("Fn_71012E6348");
 // 0x71012E6348
 void Fn_71012E6348(Obj12E6348* self, u64 a1) {
     Fn_7100554B5C(self, a1);
-    self->mUnk00 = G_7101817C00;
-    self->mUnk30 = 0x0;
+    self->mVtable = Vtable_7101817C00;
+    self->mUnk30 = 0;
     self->mUnk18 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk20 = 0xFFFFFFFF;
-    self->mUnk58 = 0x0;
-    self->mUnk4C = 0x0;
-    self->mUnk50 = 0x0;
-    At<u64>(self, 0x34) = 0x0;
-    At<u64>(self, 0x3C) = 0x0;
-    self->mUnk60 = 0x0;
-    self->mUnk68 = 0x0;
-    self->mUnk70 = 0x0;
-    self->mUnk78 = 0x0;
-    Fn_PtrRing12_Reserve((u8*)self + 0x58, 0x78);
-    self->mUnk84 = 0x0;
-    self->mUnk8C = 0x0;
-    self->mUnk98 = 0x0;
-    At<u64>(self, 0x9C) = 0x0;
-    At<u64>(self, 0xA4) = 0x0;
+    self->mUnk58 = 0;
+    self->mUnk4C = 0;
+    self->mUnk50 = 0;
+    At<u64>(self, 0x34) = 0;
+    At<u64>(self, 0x3C) = 0;
+    self->mUnk60 = 0;
+    self->mUnk68 = 0;
+    self->mUnk70 = 0;
+    self->mUnk78 = 0;
+    PtrRing12_Reserve((u8*)self + 0x58, 0x78);
+    self->mUnk84 = 0;
+    self->mUnk8C = 0;
+    self->mUnk98 = 0;
+    At<u64>(self, 0x9C) = 0;
+    At<u64>(self, 0xA4) = 0;
 }

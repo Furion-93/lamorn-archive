@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats2f {
     f32 f0, f1;
@@ -9,18 +11,9 @@ struct Floats2f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 
 struct Obj90A05C {
-    u8 mPad0[0x30];
+    u8 mPad00[0x30];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x88];
     u32 mUnkC0;  // 0xC0
@@ -40,7 +33,7 @@ Floats2f Fn_710090A05C(Obj90A05C* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2, 
     f32 m27;
     f32 m8;
     f32 m28;
-    if (!((u32)v0 != 0)) {
+    if ((u32)v0 == 0) {
         m7 = f2;
         m8 = f3;
         goto tail0;
@@ -51,10 +44,10 @@ Floats2f Fn_710090A05C(Obj90A05C* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2, 
         f32 m2;  // cold
         f32 m3;  // cold
         f32 l0 = f0;  // cold
-        u64 l1 = (u64)(u64)self;  // cold
+        u64 l1 = (u64)self;  // cold
         u64 l2 = v1;  // cold
         for (;;) {  // cold
-            u64 v2 = At<u64>((void*)l2, 0x0);
+            u64 v2 = At<u64>((void*)l2, 0);
             u64 v3 = At<u64>((void*)l2, 0x8);
             u64 v4 = At<u64>((void*)l2, 0x10);
             u64 t1 = (u64)(v2 + (u64)((s64)v4 >> 1));
@@ -62,14 +55,11 @@ Floats2f Fn_710090A05C(Obj90A05C* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2, 
             if ((((u32)v4 >> 0) & 1) == 0) {
                 m1 = v3;
             } else {
-                u64 v5 = At<u64>((void*)t1, 0x0);
-                u64 t2 = (u64)((u8*)v5) + v3;
-                u64 v6 = At<u64>((void*)t2, 0x0);
-                m1 = v6;
+                u64 t2 = (u64)((u8*)At<u64>((void*)t1, 0)) + v3;
+                m1 = At<u64>((void*)t2, 0);
             }
-            new ((loc4 + 0x0)) Result(((Result (*)(u64, u64, u64))m1)(t1, a1, a2));
-            u32 v7 = (u32)At<u8>(loc4, 0x8);
-            if (v7 == 0) {
+            new ((loc4 + 0)) Result(((Result (*)(u64, u64, u64))m1)(t1, a1, a2));
+            if (((u32)At<u8>(loc4, 0x8)) == 0) {
                 if ((u64)((u64)l2 + 0x20) == t0) {  // cold
                     m7 = 0.0f;
                     m8 = 0.0f;
@@ -79,9 +69,8 @@ Floats2f Fn_710090A05C(Obj90A05C* self, u64 a1, u64 a2, f32 f0, f32 f1, f32 f2, 
                     continue;
                 }
             } else {
-                f32 v8 = At<f32>(loc4, 0x0);
                 f32 v9 = At<f32>(loc4, 0x4);
-                m2 = v8;
+                m2 = At<f32>(loc4, 0);
                 m3 = v9;
                 break;
             }

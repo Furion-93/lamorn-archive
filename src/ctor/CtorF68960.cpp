@@ -1,4 +1,5 @@
 // Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 template <class T>
@@ -29,7 +30,7 @@ void* InitF68960(ObjF68960* self, u64 a1, u8* a2) {
         m5 = m0;
     } else {
         u32 v1 = At<u32>(a2, 0xC);
-        u32 t0 = (u32)(v1 + 0xFFFFB14Au);
+        u32 t0 = Opaque((u32)(v1 + 0xFFFFB14Au));
         void* m2;
         if (t0 > 0x5u) {
             m2 = self;

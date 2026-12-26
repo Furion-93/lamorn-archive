@@ -71,11 +71,18 @@ void RemoveBucketNode30(BucketedLists<BucketNode30>* lists, BucketNode30* node);
 
 // 0x71000ADAD8
 LinkList<LinkNode8>::Iterator EraseNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
-    LinkList<LinkNode8>::Iterator next = {node ? node->mNext : nullptr, list};
+    LinkNode8* nextNode;
+    if (node) {
+        nextNode = node->mNext;
+    } else {
+        nextNode = nullptr;  // cold
+        asm("" : "+r"(nextNode));  // cold
+    }
+    LinkList<LinkNode8>::Iterator next = {nextNode, list};
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
-        list->mTail = node->mPrev;  // cold
+        list->mTail = node->mPrev;  // warm 1
     --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = LoadNext(node);

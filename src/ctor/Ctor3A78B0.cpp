@@ -1,5 +1,7 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 struct Floats2f {
     f32 f0, f1;
@@ -9,14 +11,6 @@ struct Floats2f {
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE8B0 __asm__("g_71013BE8B0");
@@ -25,11 +19,9 @@ extern u32 G_71019C343C __asm__("g_71019C343C");
 extern u32 G_71019C3450 __asm__("g_71019C3450");
 extern u32 G_71019C3464 __asm__("g_71019C3464");
 Result Fn_71005CEDD0(void*, u64, void*, f32, f32, f32, f32) __asm__("Fn_71005CEDD0");
-Floats2f Fn_TriNormal58CE38(void*) __asm__("_Z15TriNormal58CE38PK9Tri58CE38");
+Floats2f TriNormal58CE38(void*) __asm__("_Z15TriNormal58CE38PK9Tri58CE38");
 
-struct Obj3A78B0 {
-    u8 mData[1];
-};
+struct Obj3A78B0;
 
 u32 Init3A78B0(Obj3A78B0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3);
 
@@ -37,44 +29,39 @@ u32 Init3A78B0(Obj3A78B0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3);
 u32 Init3A78B0(Obj3A78B0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) {
     alignas(4) u8 loc14[0x3C];
     alignas(16) u8 loc0[0x14];
-    u64 v0 = At<u64>(a2, 0x0);
+    u64 v0 = At<u64>(a2, 0);
     u64 v1 = At<u64>(a2, 0x8);
-    At<u64>(loc0, 0x0) = v0;
+    At<u64>(loc0, 0) = v0;
     At<u64>(loc0, 0x8) = v1;
-    __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u64 t4 = (u64)((u64)a1 & 0xFFFFFFFFull);
-    new ((loc14 + 0x0)) Result(Fn_71005CEDD0(self, t4, (loc0 + 0x0), f0, f1, f2, f3));
-    u64 v2 = At<u64>(loc0, 0x8);
+    ADD_REF_COUNT(v1);
+    new (loc14) Result(Fn_71005CEDD0(self, (u64)a1 & 0xFFFFFFFFull, loc0, f0, f1, f2, f3));
+    u8* v2 = At<u8*>(loc0, 0x8);
     u32 m3;
     for (;;) {
-        u32 t5 = __atomic_load_n((u32*)((u8*)v2 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t6 = (u32)(t5 - 0x1u);
+        u32 t5 = __atomic_load_n(&At<u32>(v2, 0x8), __ATOMIC_ACQUIRE);
+        u32 t6 = t5 - 1;
         u32 t7 = t5;
-        u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)((u8*)v2 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t8 != 0) {
-            continue;
-        } else {
+        u32 t8 = (u32)!__atomic_compare_exchange_n(&At<u32>(v2, 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+        if (t8 == 0) {
             m3 = t6;
             break;
         }
     }
-    if ((s32)m3 <= (s32)0x0u) {
+    if ((s32)m3 <= 0) {
         u64 v3 = At<u64>(loc0, 0x8);
-        u64 v4 = At<u64>((void*)v3, 0x0);
-        u64 v5 = At<u64>((void*)v4, 0x8);
-        ((void (*)(u64))v5)(v3);
+        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);
     }
-    u32 v6 = (u32)At<u8>(loc14, 0x38);
+    u32 v6 = At<u8>(loc14, 0x38);
     u32 m20;
     if (v6 == 0) {
         m20 = 0xFF;
     } else {
-        Floats2f r2 = Fn_TriNormal58CE38((loc14 + 0x0));
+        Floats2f r2 = TriNormal58CE38(loc14);
         u32 v7 = At<u32>(loc14, 0x24);
         u32 v8 = G_71019C3464;
         u32 m17;
         if (v7 == v8) {
-            m17 = 0x1;
+            m17 = 1;
         } else {
             u32 v9 = G_71019C343C;
             u32 v10 = G_71019C3450;
@@ -82,31 +69,29 @@ u32 Init3A78B0(Obj3A78B0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) 
             if (v7 != v9) {
                 u32 m12;
                 if (v7 == v10) {
-                    m12 = 0x2;
+                    m12 = 2;
                 } else {
-                    f32 v11 = G_71013BE978;
                     u32 m11;
-                    if (!(r2.f1 <= v11)) {
+                    if (!(r2.f1 <= G_71013BE978)) {
                         f32 v12 = G_71013BE8B0;
                         u32 m6;
                         if (!(r2.f1 < v12)) {
-                            m6 = 0x0;
+                            m6 = 0;
                         } else {
-                            m6 = 0x2;
+                            m6 = 2;
                         }
                         m11 = m6;
                     } else {
                         f32 v13 = G_71013BE8B0;
                         u32 m9;
                         if (r2.f1 >= v13) {
-                            m9 = 0x1;
+                            m9 = 1;
                         } else {
-                            f32 v14 = G_71013BE8B0;
                             u32 m7;
-                            if (!(r2.f1 < v14)) {
-                                m7 = 0x0;
+                            if (!(r2.f1 < G_71013BE8B0)) {
+                                m7 = 0;
                             } else {
-                                m7 = 0x2;
+                                m7 = 2;
                             }
                             m9 = m7;
                         }
@@ -118,9 +103,9 @@ u32 Init3A78B0(Obj3A78B0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3) 
             } else {
                 u32 m14;
                 if (v7 == v10) {
-                    m14 = 0x2;
+                    m14 = 2;
                 } else {
-                    m14 = 0x0;
+                    m14 = 0;
                 }
                 m15 = m14;
             }

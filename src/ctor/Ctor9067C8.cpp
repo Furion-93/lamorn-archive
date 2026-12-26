@@ -1,10 +1,6 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+#include "util/RawMemory.h"
 
 extern ENGINE_API u8 G_7101784EC8[] __asm__("g_7101784EC8");
 
@@ -25,17 +21,17 @@ void Init9067C8(Obj9067C8* self, u64 a1, u64 a2, u8* a3, u8* a4, u8* a5);
 
 // 0x71009067C8
 void Init9067C8(Obj9067C8* self, u64 a1, u64 a2, u8* a3, u8* a4, u8* a5) {
-    self->mUnk00 = (G_7101784EC8 + 0x10);
+    self->mUnk00 = G_7101784EC8 + 0x10;
     self->mUnk08 = a2;
-    u64 v0 = At<u64>(a3, 0x0);
+    u64 v0 = At<u64>(a3, 0);
     u64 v1 = At<u64>(a3, 0x8);
     self->mUnk10 = v0;
     self->mUnk18 = v1;
-    u64 v2 = At<u64>(a4, 0x0);
+    u64 v2 = At<u64>(a4, 0);
     u64 v3 = At<u64>(a4, 0x8);
     self->mUnk20 = v2;
     self->mUnk28 = v3;
-    u64 v4 = At<u64>(a5, 0x0);
+    u64 v4 = At<u64>(a5, 0);
     u64 v5 = At<u64>(a5, 0x8);
     u64 v6 = At<u64>(a5, 0x10);
     u64 v7 = At<u64>(a5, 0x18);

@@ -1,27 +1,21 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern const f32 G_71013BEEAC __asm__("g_71013BEEAC");
-Result Fn_MatrixFromColumns650EBC(void*, void*, void*, void*) __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");
-f32 Fn_RayPlaneDistance69FDC4(void*, void*, void*) __asm__("_Z22RayPlaneDistance69FDC4PK11Plane69FDC4PK11Vec3_69FDC4S4_");
-void Fn_memcpy(u64, void*, u64) __asm__("memcpy");
+Result MatrixFromColumns650EBC(void*, void*, void*, void*) __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");
+f32 RayPlaneDistance69FDC4(void*, void*, void*) __asm__("_Z22RayPlaneDistance69FDC4PK11Plane69FDC4PK11Vec3_69FDC4S4_");
+void RawMemcpy(u64, void*, u64) __asm__("memcpy");
 
 struct Obj1010B50 {
     f32 mUnk00;  // 0x00
-    u8 mPad4[0x4];
+    u8 mPad04[0x4];
     f32 mUnk08;  // 0x08
     f32 mUnk0C;  // 0x0C
     f32 mUnk10;  // 0x10
@@ -35,11 +29,11 @@ u32 Init1010B50(Obj1010B50* self, u8* a1, u64 a2) {
     alignas(8) u8 loc48[0x48];
     alignas(4) u8 loc3C[0xC];
     alignas(4) u8 locC[0x30];
-    f32 v0 = At<f32>(a1, 0x0);
+    f32 v0 = At<f32>(a1, 0);
     f32 v1 = At<f32>(a1, 0x4);
-    At<u64>(loc48, 0x3C) = 0xBF80000000000000;
+    At<u64>(loc48, 0x3C) = FloatPair(0.0f, -1.0f);
     f32 v2 = G_71013BEEAC;
-    At<u32>(loc48, 0x44) = 0x0;
+    At<u32>(loc48, 0x44) = 0;
     f32 t0 = __builtin_elementwise_fma(v0, 0.0f, -v1);
     f32 v3 = At<f32>(a1, 0x8);
     f32 t1 = __builtin_elementwise_fma(v3, 0.0f, t0);
@@ -65,9 +59,9 @@ u32 Init1010B50(Obj1010B50* self, u8* a1, u64 a2) {
         At<f32>(loc48, 0x24) = t7;
         At<f32>(loc48, 0x28) = v7;
         At<f32>(loc48, 0x20) = t8;
-        f32 r0 = Fn_RayPlaneDistance69FDC4(a1, (loc48 + 0x30), (loc48 + 0x3C));
-        f32 r1 = Fn_RayPlaneDistance69FDC4(a1, (loc48 + 0x24), (loc48 + 0x3C));
-        f32 r2 = Fn_RayPlaneDistance69FDC4(a1, (loc48 + 0x18), (loc48 + 0x3C));
+        f32 r0 = RayPlaneDistance69FDC4(a1, loc48 + 0x30, loc48 + 0x3C);
+        f32 r1 = RayPlaneDistance69FDC4(a1, loc48 + 0x24, loc48 + 0x3C);
+        f32 r2 = RayPlaneDistance69FDC4(a1, loc48 + 0x18, loc48 + 0x3C);
         f32 v9 = At<f32>(loc48, 0x3C);
         f32 v10 = At<f32>(loc48, 0x40);
         f32 v11 = At<f32>(loc48, 0x44);
@@ -103,18 +97,18 @@ u32 Init1010B50(Obj1010B50* self, u8* a1, u64 a2) {
         f32 t27 = t16 + v18;
         f32 v20 = At<f32>(loc48, 0x20);
         f32 t28 = t24 - t20;
-        At<f32>(loc48, 0x0) = t25;
+        At<f32>(loc48, 0) = t25;
         At<f32>(loc48, 0x4) = t23;
         f32 t29 = t26 - t18;
         f32 t30 = t17 + v20;
         f32 t31 = t27 - t19;
         At<f32>(loc48, 0x8) = t28;
         f32 t32 = t30 - t20;
-        At<f32>(loc3C, 0x0) = t31;
+        At<f32>(loc3C, 0) = t31;
         At<f32>(loc3C, 0x4) = t29;
         At<f32>(loc3C, 0x8) = t32;
-        new ((locC + 0x0)) Result(Fn_MatrixFromColumns650EBC((loc48 + 0x0), (loc3C + 0x0), a1, (loc48 + 0xC)));
-        Fn_memcpy(a2, (locC + 0x0), 0x30);
+        new (locC) Result(MatrixFromColumns650EBC(loc48, loc3C, a1, loc48 + 0xC));
+        RawMemcpy(a2, locC, 0x30);
     }
     u32 t33 = (u32)((!(t2 < v2)) ? 1 : 0);
     return t33;

@@ -122,7 +122,6 @@ struct Queue28_329F38 {
 
 void Free(void* ptr);  // 0x7100002A38
 
-// m: the size constant and the destination copy are set up in the other order
 // 0x7100329F38
 void Queue28_329F38::Reserve(u64 capacity) {
     if (mCapacity >= capacity)
@@ -133,7 +132,7 @@ void Queue28_329F38::Reserve(u64 capacity) {
         u64 size = Opaque<u64>(sizeof(QueueItem28));  // warm 300
         QueueItem28* it = mHead;  // warm 300
         if (it) {  // warm 300
-            QueueItem28* dst = data;  // warm 300
+            QueueItem28* dst = Opaque(data);  // warm 300
 #pragma nounroll
             do {
                 *dst++ = *it;  // warm 900

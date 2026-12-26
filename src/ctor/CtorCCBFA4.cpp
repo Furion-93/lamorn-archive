@@ -1,15 +1,11 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-void Fn_PruneEntries406FE8(void*) __asm__("_Z18PruneEntries406FE8P15EntryUser406FE8");
+void PruneEntries406FE8(void*) __asm__("_Z18PruneEntries406FE8P15EntryUser406FE8");
 
 struct ObjCCBFA4 {
-    u8 mPad0[0x20];
+    u8 mPad00[0x20];
     u64 mUnk20;  // 0x20
     u8 mPad28[0x6C];
     u32 mUnk94;  // 0x94
@@ -24,15 +20,13 @@ void InitCCBFA4(ObjCCBFA4* self);
 
 // 0x7100CCBFA4
 void InitCCBFA4(ObjCCBFA4* self) {
-    Fn_PruneEntries406FE8(self);
-    u64 v0 = self->mUnk20;
-    u64 v1 = At<u64>((void*)v0, 0x38);
-    u64 v2 = At<u64>((void*)v1, 0x3C);
-    u32 v3 = At<u32>((void*)v1, 0x44);
-    self->mUnkB8 = v3;
+    PruneEntries406FE8(self);
+    u64 v1 = At<u64>(self->mUnk20, 0x38);
+    u64 v2 = At<u64>(v1, 0x3C);
+    self->mUnkB8 = At<u32>(v1, 0x44);
     self->mUnkB0 = v2;
-    u64 v4 = At<u64>((void*)v1, 0x3C);
-    u32 v5 = At<u32>((void*)v1, 0x44);
+    u64 v4 = At<u64>(v1, 0x3C);
+    u32 v5 = At<u32>(v1, 0x44);
     self->mUnkA0 = v5;
     self->mUnk98 = v4;
     self->mUnk94 = v5;

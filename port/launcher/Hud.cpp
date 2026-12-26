@@ -106,6 +106,8 @@ private:
 
 }  // namespace
 
+bool mp4x_in_displays() { return gDisplays; }  // for Weather.cpp
+
 GAME u64 __wrap__Z9InitDED10P8ObjDED10mPhS1_(u8* self, u64 a1, u8* context, u8* a3) {
     Display display(context, &At<float>(self, 0x58), false);
     const u64 r = __real__Z9InitDED10P8ObjDED10mPhS1_(self, a1, context, a3);
@@ -134,6 +136,9 @@ GAME u64 __wrap_Fn_71000ADDFC(u8* self, u64 a1, u8* context, u8* a3) {
 }
 GAME u64 __wrap__Z10Init12DD10P9Obj12DD10PhS1_(u8* self, u8* context, u8* a2) {
     if (port::photo::On()) return 0;
+    using namespace port;
+    if (settings::Value(settings::Smoothing) == 2)
+        if (NVNcommandBuffer* const commands = Commands(context)) nvn::SmoothScene(commands);
     gDisplays = true;
     const u64 r = __real__Z10Init12DD10P9Obj12DD10PhS1_(self, context, a2);
     gDisplays = false;

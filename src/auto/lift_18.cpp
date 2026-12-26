@@ -21,7 +21,6 @@ extern u8 G_71013B3A56[] __asm__("g_71013B3A56");
 extern u8 G_71013BE4D4[] __asm__("g_71013BE4D4") __attribute__((aligned(4)));
 extern u8 G_71013BEA10[] __asm__("g_71013BEA10") __attribute__((aligned(8)));
 extern u8 G_71013BEC64[] __asm__("g_71013BEC64") __attribute__((aligned(4)));
-extern u8 G_71013BEE0C[] __asm__("g_71013BEE0C") __attribute__((aligned(4)));
 extern u8 G_71013BEF24[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
 extern u8 G_71013C0168[] __asm__("g_71013C0168");
 extern u8 G_71013CB294[] __asm__("g_71013CB294") __attribute__((aligned(4)));
@@ -108,6 +107,7 @@ extern u8 G_71017E9118[] __asm__("g_71017E9118");
 extern u8 G_71017E9760[] __asm__("g_71017E9760");
 extern u8 G_71017E9828[] __asm__("g_71017E9828");
 extern u8 G_71017E9C10[] __asm__("g_71017E9C10");
+extern u8 G_71017EA188[] __asm__("g_71017EA188");
 extern u8 G_710182C348[] __asm__("g_710182C348");
 extern u8 G_710182C368[] __asm__("g_710182C368") __attribute__((aligned(8)));
 extern u8 G_7101874E00[] __asm__("g_7101874E00") __attribute__((aligned(8)));
@@ -161,7 +161,6 @@ void C_71000D2F10(...) __asm__("Fn_71000D2F10");
 void C_71000D2F20(...) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");
 void C_71000DB9FC(...) __asm__("_Z16AddScratchRecordP17ScratchRecordListPK15ScratchRecord30");
 void C_71000FBF14(...) __asm__("Fn_71000FBF14");
-void C_710011B320(...) __asm__("Fn_710011B320");
 void C_710011D5C0(...) __asm__("Fn_710011D5C0");
 void C_710011E2D8(...) __asm__("Fn_710011E2D8");
 void C_71001276C0(...) __asm__("fn_71001276C0");
@@ -312,16 +311,16 @@ void C_71008AA83C(...) __asm__("Fn_71008AA83C");
 void C_71008FA340(...) __asm__("Fn_71008FA340");
 void C_71009127B4(...) __asm__("_Z15InitAppResUnk90P11AppResUnk90P17AppResUnk90SourcePK8AssetKey");
 void C_710092C690(...) __asm__("_Z13PutByte92C690P13COutputStreamPKh");
-void C_7100936E18(...) __asm__("Fn_7100936E18");
 void C_710094D840(...) __asm__("Fn_710094D840");
 void C_710097A35C(...) __asm__("Fn_710097A35C");
+void C_71009BB1AC(...) __asm__("Fn_71009BB1AC");
 void C_71009D0014(...) __asm__("_ZN11Props9D00144LoadER12CInputStreamRK14LooseDataScope");
 void C_71009D0580(...) __asm__("Fn_71009D0580");
 void C_7100A1B804(...) __asm__("Fn_7100A1B804");
 void C_7100A2C0E0(...) __asm__("Fn_7100A2C0E0");
+void C_7100A2CDB4(...) __asm__("Fn_7100A2CDB4");
 void C_7100A43BCC(...) __asm__("ReleaseStrongHandle_7100A43BCC");
 void C_7100A653D0(...) __asm__("Fn_7100A653D0");
-void C_7100A72B80(...) __asm__("Fn_7100A72B80");
 void C_7100A89FF8(...) __asm__("_ZN22OptionalResArrayA89FF84FreeEv");
 void C_7100ABB910(...) __asm__("Fn_7100ABB910");
 void C_7100AC2574(...) __asm__("Fn_7100AC2574");
@@ -532,6 +531,7 @@ void C_71011CDADC(...) __asm__("Fn_71011CDADC");
 void C_71011CDD9C(...) __asm__("Fn_71011CDD9C");
 void C_71011CE968(...) __asm__("Fn_71011CE968");
 void C_71011D0928(...) __asm__("Fn_71011D0928");
+void C_71011D22D0(...) __asm__("Fn_71011D22D0");
 void C_71011D5578(...) __asm__("_Z10CopyFloat2PK6Float2PS_");
 void C_71011D5FFC(...) __asm__("Fn_71011D5FFC");
 void C_71011D6118(...) __asm__("Fn_71011D6118");
@@ -1734,54 +1734,6 @@ u64 F_7100FEAB70(u8* p0, u8* p1, u8* p2, u8* p3) {
     L_58:;
     x0 = x19;
     return x0;
-}
-
-// 0x7100FF003C lift
-void F_7100FF003C(u64 x0, u64 x1) __asm__("Fn_7100FF003C");
-void F_7100FF003C(u64 x0, u64 x1) {
-    u64 x8, x20, x19, x21, x9;
-    f32 s0;
-    x8 = *(u64*)((u8*)x1 + 56);
-    x20 = x1;
-    x19 = x0 + 0x148ULL;
-    x21 = x0;
-    x0 = x19;
-    x1 = x8 + 0x30ULL;
-    s0 = *(f32*)(G_71013BEE0C);
-    x0 = ((u32 (*)(u64, u64, f32))C_71002570A0)(x0, x1, s0);
-    if ((((u32)x0 >> 0 & 1))) goto L_40;
-    x0 = x21;
-    x0 = ((u64 (*)(u64))C_7100A72B80)(x0);
-    L_40:;
-    x8 = *(u64*)((u8*)x20 + 56);
-    x9 = *(u64*)((u8*)x8 + 48);
-    x8 = (u32)(*(u32*)((u8*)x8 + 56));
-    *(u32*)((u8*)x19 + 8) = (u32)(u32)x8;
-    *(u64*)((u8*)x19) = (u64)x9;
-    return;
-}
-
-// 0x7100FF00A0 lift
-void F_7100FF00A0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100FF00A0");
-void F_7100FF00A0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    u64 x19, x8;
-    x19 = x0;
-    x0 = x0 + 0x100ULL;
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_710011B320)(x0, x1, x2, x3, x4, x5, x6, x7);
-    x8 = (u32)(0x1ULL);
-    x0 = x19;
-    *(u8*)((u8*)x19 + 457) = (u8)(u32)x8;
-    ((void (*)(u64))C_7100A72B80)(x0); return;
-}
-
-// 0x7100FF00D0 lift
-void F_7100FF00D0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100FF00D0");
-void F_7100FF00D0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    x0 = *(u64*)((u8*)x0 + 136);
-    if (!(x0)) goto L_C;
-    ((void (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_7100936E18)(x0, x1, x2, x3, x4, x5, x6, x7); return;
-    L_C:;
-    return;
 }
 
 // 0x7100FF00E0 lift
@@ -13411,6 +13363,79 @@ void F_71010A886C(u8* p0) __asm__("Fn_71010A886C");
     x9 = (x9 & ~(0xFFFFULL << 48)) | (0x4334ULL << 48);
     *(u64*)((u8*)x19 + 128) = (u64)x8;
     *(u64*)((u8*)x19 + 136) = (u64)x9;
+    return;
+}
+
+// 0x71010AC844 lift
+void F_71010AC844(u64 x0) __asm__("Fn_71010AC844");
+void F_71010AC844(u64 x0) {
+    u64 x8, x19;
+    x8 = (u64)G_71017EA188;
+    x19 = x0;
+    *(u64*)((u8*)x0) = (u64)x8;
+    x0 = x0 + 8;
+    x0 = ((u64 (*)(u64))C_7100226710)(x0);
+    x0 = x19 + 0x38ULL;
+    x0 = ((u64 (*)(u64))C_7100226710)(x0);
+    x0 = x19 + 0x68ULL;
+    x0 = ((u64 (*)(u64))C_7100226710)(x0);
+    x0 = x19 + 0x98ULL;
+    x0 = ((u64 (*)(u64))C_71009BB1AC)(x0);
+    x0 = x19 + 0xA0ULL;
+    x0 = ((u64 (*)(u64))C_710050D370)(x0);
+    x8 = (u32)(0xFFFFFFFFBF800000ULL);
+    *(u16*)((u8*)x19 + 212) = (u16)0;
+    *(u32*)((u8*)x19 + 208) = (u32)(u32)x8;
+    return;
+}
+
+// 0x71010AC89C lift
+void F_71010AC89C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_71010AC89C");
+void F_71010AC89C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
+    u64 x19;
+    x19 = x0;
+    x0 = x0 + 0xA0ULL;
+    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_7100495BA8)(x0, x1, x2, x3, x4, x5, x6, x7);
+    x0 = x19 + 0x98ULL;
+    x0 = ((u64 (*)(u64))C_7100A2CDB4)(x0);
+    x0 = x19 + 0x68ULL;
+    x0 = ((u64 (*)(u64))C_710029F348)(x0);
+    x0 = x19 + 0x38ULL;
+    x0 = ((u64 (*)(u64))C_710029F348)(x0);
+    x0 = x19 + 0x8ULL;
+    x0 = ((u64 (*)(u64))C_710029F348)(x0);
+    x0 = x19;
+    ((void (*)(u64))C_710014D92C)(x0); return;
+}
+
+// 0x71010ACB70 lift
+void F_71010ACB70(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_71010ACB70");
+void F_71010ACB70(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
+    u64 x19, x20, x8;
+    f32 s0;
+    x19 = x1;
+    x20 = x0;
+    x1 = x0 + 0x8ULL;
+    x0 = x19 + 0x8ULL;
+    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_71005F2330)(x0, x1, x2, x3, x4, x5, x6, x7);
+    x1 = x20 + 0x38ULL;
+    x0 = x19 + 0x38ULL;
+    x0 = ((u64 (*)(u64, u64))C_71005F2330)(x0, x1);
+    x1 = x20 + 0x68ULL;
+    x0 = x19 + 0x68ULL;
+    x0 = ((u64 (*)(u64, u64))C_71005F2330)(x0, x1);
+    x0 = x20 + 0x98ULL;
+    x1 = x19 + 0x98ULL;
+    x0 = ((u64 (*)(u64, u64))C_71011D22D0)(x0, x1);
+    x0 = x20 + 0xA0ULL;
+    x1 = x19 + 0xA0ULL;
+    x0 = ((u64 (*)(u64, u64))C_71005F25BC)(x0, x1);
+    s0 = *(f32*)((u8*)x20 + 208);
+    *(f32*)((u8*)x19 + 208) = (f32)s0;
+    x8 = (u32)(*(u8*)((u8*)x20 + 212));
+    *(u8*)((u8*)x19 + 212) = (u8)(u32)x8;
+    x8 = (u32)(*(u8*)((u8*)x20 + 213));
+    *(u8*)((u8*)x19 + 213) = (u8)(u32)x8;
     return;
 }
 

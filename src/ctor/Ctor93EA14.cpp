@@ -1,38 +1,34 @@
-// Written by tools/gen_ctor.py from the original (loops and branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
+#include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
 
 extern u8 G_7100F63880[] __asm__("g_7100F63880");
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 G_71017C2E50[] __asm__("g_71017C2E50");
-extern u8 G_71017CB2A0[] __asm__("g_71017CB2A0");
+extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
+extern u8 Vtable_71017C2E50[] __asm__("g_71017C2E50");
+extern u8 Vtable_71017CB2A0[] __asm__("g_71017CB2A0");
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
-void Fn_7100283BC0(void*, u64) __asm__("Fn_7100283BC0");
+void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 Result Fn_710058BBB4(u64) __asm__("Fn_710058BBB4") NOCAPTURE;
 Result Fn_710066AA94(u64) __asm__("Fn_710066AA94") NOCAPTURE;
 Result Fn_71007BC9F8(void*) __asm__("Fn_71007BC9F8") NOCAPTURE;
 u64 Fn_7100816A5C(void*, void*) __asm__("Fn_7100816A5C") NOCAPTURE;
-u64 Fn_ReserveHeapMaybeOwned816AD0(void*, u64) __asm__("_Z27ReserveHeapMaybeOwned816AD0P21MaybeOwnedArray88F0D4m");
-void Fn_ReserveHeapSharedInline81C730(void*, u64) __asm__("_Z29ReserveHeapSharedInline81C730P12PolicyVectorI10TSharedPtrIvE16HeapInlinePolicyEm");
-void Fn_SharedPtrArray66AAB8_EmplaceBack(void*, void*) __asm__("_ZN20SharedPtrArray66AAB811EmplaceBackEP10TSharedPtrIvE") NOCAPTURE;
-void Fn_SharedRaw7BCA1C_C2EPv(void*, u64) __asm__("_ZN15SharedRaw7BCA1CC2EPv");
-u64 Fn__ZnwmPKcPv(u64, void*, u64) __asm__("_ZnwmPKcPv");
+u64 ReserveHeapMaybeOwned816AD0(void*, u64) __asm__("_Z27ReserveHeapMaybeOwned816AD0P21MaybeOwnedArray88F0D4m");
+void ReserveHeapSharedInline81C730(void*,
+                                   u64) __asm__("_Z29ReserveHeapSharedInline81C730P12PolicyVectorI10TSharedPtrIvE16HeapInlinePolicyEm");
+void Fn_SharedPtrArray66AAB8_EmplaceBack(void*,
+                                         void*) __asm__("_ZN20SharedPtrArray66AAB811EmplaceBackEP10TSharedPtrIvE") NOCAPTURE;
+void ConstructSharedRaw7BCA1C(void*, u64) __asm__("_ZN15SharedRaw7BCA1CC2EPv");
+u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct Obj93EA14 {
-    void* mUnk00;  // 0x00
-    u8 mPad8[0x28];
+    void* mVtable;  // 0x00
+    u8 mPad08[0x28];
     u64 mUnk30;  // 0x30
     u8 mPad38[0x8];
     u64 mUnk40;  // 0x40
@@ -79,162 +75,137 @@ void Fn_710093EA14(Obj93EA14* self, u64 a1) __asm__("Fn_710093EA14");
 // 0x710093EA14
 void Fn_710093EA14(Obj93EA14* self, u64 a1) {
     alignas(16) u8 frame[0x20];
-    Fn_7100283BC0(self, a1);
-    self->mUnk00 = G_71017CB2A0;
+    ComponentBaseCtor(self, a1);
+    self->mVtable = Vtable_71017CB2A0;
     self->mUnk70 = G_7100F63880;
-    self->mUnk78 = 0x0;
+    self->mUnk78 = 0;
     self->mUnk90 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk98 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkA0 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkA8 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkB0 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkB8 = 0xFFFFFFFFFFFFFFFF;
-    u64 v0 = self->mUnk30;
-    self->mUnk40 = 0x0;
-    self->mUnk48 = 0x0;
-    self->mUnk50 = 0x0;
-    self->mUnk58 = 0x0;
-    self->mUnk60 = 0x0;
+    u8* v0 = (u8*)self->mUnk30;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnk80 = 0x0;
-    self->mUnk88 = 0x0;
-    new ((frame + 0x10)) Result(Fn_71007BC9F8((u8*)v0 + 0x28));
-    u32 v1 = (u32)At<u8>(frame, 0x10);
+    self->mUnk80 = 0;
+    self->mUnk88 = 0;
+    new (frame + 0x10) Result(Fn_71007BC9F8(v0 + 0x28));
+    u32 v1 = At<u8>(frame, 0x10);
     u64 m0;
     if (v1 == 0) {
-        m0 = 0x0;
+        m0 = 0;
     } else {
         u64 v2 = At<u64>(frame, 0x18);
-        At<u8>(frame, 0x10) = 0x0;
+        At<u8>(frame, 0x10) = 0;
         m0 = v2;
     }
-    Fn_SharedRaw7BCA1C_C2EPv((u8*)self + 0xC0, m0);
-    u32 v3 = (u32)At<u8>(frame, 0x10);
-    if (v3 != 0) {
+    ConstructSharedRaw7BCA1C((u8*)self + 0xC0, m0);
+    if (At<u8>(frame, 0x10) != 0) {
         u64 v4 = At<u64>(frame, 0x18);  // cold
-        if (!(v4 == 0)) {  // cold
-            u64 v5 = At<u64>((void*)v4, 0x0);  // cold
-            u64 v6 = At<u64>((void*)v5, 0x8);  // cold
-            ((void (*)(u64))v6)(v4);  // cold
+        if (v4 != 0) {  // cold
+            ((void (*)(u64))VtableEntry(v4, 0x8))(v4);  // cold
         }
     }
-    self->mUnkD0 = 0x0;
-    self->mUnkE8 = 0x0;
-    self->mUnkF0 = 0x0;
-    self->mUnkE0 = 0x0;
-    self->mUnkD8 = 0x0;
+    self->mUnkD0 = 0;
+    self->mUnkE8 = 0;
+    self->mUnkF0 = 0;
+    self->mUnkE0 = 0;
+    self->mUnkD8 = 0;
     u64 v7 = (u64)Got_7101822E08;
     self->mUnkF8 = v7;
-    __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-    u64 v8 = self->mUnk30;
-    self->mUnk3A8 = 0x0;
-    self->mUnk3C4 = 0x0;
-    self->mUnk3C8 = 0x0;
-    self->mUnk3D0 = 0x0;
-    self->mUnk3D8 = 0x0;
-    self->mUnk3E0 = 0x0;
-    self->mUnk3E8 = 0x0;
-    self->mUnk3F0 = 0x0;
-    u32 v9 = (u32)At<u8>((void*)v8, 0x98);
-    self->mUnk3F8 = (u8)v9;
+    ADD_REF_COUNT(v7);
+    u8* v8 = (u8*)self->mUnk30;
+    self->mUnk3A8 = 0;
+    self->mUnk3C4 = 0;
+    self->mUnk3C8 = 0;
+    self->mUnk3D0 = 0;
+    self->mUnk3D8 = 0;
+    self->mUnk3E0 = 0;
+    self->mUnk3E8 = 0;
+    self->mUnk3F0 = 0;
+    self->mUnk3F8 = (u8)At<u8>(v8, 0x98);
     At<u32>(self, 0x3F9) = 0x1010000;
-    At<u16>(self, 0x3FD) = 0x0;
+    At<u16>(self, 0x3FD) = 0;
     self->mUnk400 = 0xFFFFFFFF;
-    u64 v10 = (u64)(s32)At<u32>((void*)v8, 0x18);
-    Fn_ReserveHeapSharedInline81C730((u8*)self + 0xD0, v10);
+    u64 v10 = (u64)(s32)At<u32>(v8, 0x18);
+    ReserveHeapSharedInline81C730((u8*)self + 0xD0, v10);
     u64 v11 = self->mUnk30;
-    u64 v12 = (u64)(s32)At<u32>((void*)v11, 0x18);
+    u64 v12 = (u64)(s32)At<u32>(v11, 0x18);
     u64 m31;
     if ((u32)v12 == 0) {
         m31 = v11;
     } else {
-        u64 v13 = At<u64>((void*)v11, 0x20);
-        u64 t4 = (u64)(v13 + (v12 << 4));
+        u64 v13 = At<u64>(v11, 0x20);
+        u8* t4 = (u8*)((u64)(v13 + (v12 << 4)));
         u64 l0 = v13;
         for (;;) {
-            new ((frame + 0x0)) Result(Fn_710066AA94(l0));
-            u32 v14 = (u32)At<u8>(frame, 0x0);
-            if (v14 == 0) {
-                At<u64>(frame, 0x10) = 0x0;
+            new (frame) Result(Fn_710066AA94(l0));
+            if (At<u8>(frame, 0) == 0) {
+                At<u64>(frame, 0x10) = 0;
                 At<u64>(frame, 0x18) = v7;
-                __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+                ADD_REF_COUNT(v7);
             } else {
                 u64 v15 = At<u64>(frame, 0x8);
-                At<u8>(frame, 0x0) = 0x0;
+                At<u8>(frame, 0) = 0;
                 At<u64>(frame, 0x10) = v15;
-                At<u64>(frame, 0x18) = 0x0;
+                At<u64>(frame, 0x18) = 0;
                 if (v15 == 0) {
                     At<u64>(frame, 0x18) = v7;
-                    __atomic_add_fetch((u32*)((u8*)v7 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
+                    ADD_REF_COUNT(v7);
                 } else {
-                    u64 r6 = Fn__ZnwmPKcPv(0x18, G_71013B3A56, 0x0);
-                    At<u32>((void*)r6, 0x8) = 0x1;
-                    At<void*>((void*)r6, 0x0) = G_71017C2E50;
-                    At<u64>((void*)r6, 0x10) = v15;
+                    u64 r6 = AllocTagged(0x18, kAllocTag, 0);
+                    At<u32>(r6, 0x8) = 1;
+                    At<void*>(r6, 0) = Vtable_71017C2E50;
+                    At<u64>(r6, 0x10) = v15;
                     At<u64>(frame, 0x18) = r6;
                 }
             }
-            Fn_SharedPtrArray66AAB8_EmplaceBack((u8*)self + 0xD0, (frame + 0x10));
-            u64 v16 = At<u64>(frame, 0x18);
-            u32 m20;
-            u32 t14 = __atomic_sub_fetch((u32*)((u8*)v16 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
-            m20 = t14;
-            if ((s32)m20 <= (s32)0x0u) {
+            Fn_SharedPtrArray66AAB8_EmplaceBack((u8*)self + 0xD0, frame + 0x10);
+            if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x18)) <= 0) {
                 u64 v17 = At<u64>(frame, 0x18);  // cold
-                u64 v18 = At<u64>((void*)v17, 0x0);  // cold
-                u64 v19 = At<u64>((void*)v18, 0x8);  // cold
-                ((void (*)(u64))v19)(v17);  // cold
+                ((void (*)(u64))VtableEntry(v17, 0x8))(v17);  // cold
             }
-            u32 v20 = (u32)At<u8>(frame, 0x0);
-            if (v20 != 0) {
+            if (At<u8>(frame, 0) != 0) {
                 u64 v21 = At<u64>(frame, 0x8);  // cold
-                if (!(v21 == 0)) {  // cold
-                    u64 v22 = At<u64>((void*)v21, 0x0);  // cold
-                    u64 v23 = At<u64>((void*)v22, 0x8);  // cold
-                    ((void (*)(u64))v23)(v21);  // cold
+                if (v21 != 0) {  // cold
+                    ((void (*)(u64))VtableEntry(v21, 0x8))(v21);  // cold
                 }
             }
-            if ((u8*)((u64)l0 + 0x10) != (u8*)t4) {
+            if ((u8*)((u64)l0 + 0x10) != t4) {
                 l0 = (u64)((u64)l0 + 0x10);
                 continue;
-            } else {
-                break;
             }
+            break;
         }
-        u64 v24 = self->mUnk30;
-        m31 = v24;
+        m31 = self->mUnk30;
     }
-    u64 v25 = (u64)(s32)At<u32>((void*)m31, 0x58);
-    Fn_ReserveHeapMaybeOwned816AD0((u8*)self + 0xE0, v25);
-    u64 v26 = self->mUnk30;
-    u64 v27 = (u64)(s32)At<u32>((void*)v26, 0x58);
+    u64 v25 = (u64)(s32)At<u32>(m31, 0x58);
+    ReserveHeapMaybeOwned816AD0((u8*)self + 0xE0, v25);
+    u8* v26 = (u8*)self->mUnk30;
+    u64 v27 = (u64)(s32)At<u32>(v26, 0x58);
     if ((u32)v27 != 0) {
-        u64 v28 = At<u64>((void*)v26, 0x60);  // cold
-        u64 t17 = (u64)(v27 << 4);  // cold
-        u64 l1 = v28;  // cold
-        u64 l2 = t17;  // cold
+        u64 l1 = At<u64>(v26, 0x60);  // cold
+        u64 l2 = v27 << 4;  // cold
         for (;;) {  // cold
-            new ((frame + 0x10)) Result(Fn_710058BBB4(l1));  // cold
-            Fn_7100816A5C((u8*)self + 0xE0, (frame + 0x10));  // cold
-            u32 v29 = (u32)At<u8>(frame, 0x10);  // cold
-            if (v29 != 0) {  // cold
+            new (frame + 0x10) Result(Fn_710058BBB4(l1));  // cold
+            Fn_7100816A5C((u8*)self + 0xE0, frame + 0x10);  // cold
+            if (At<u8>(frame, 0x10) != 0) {  // cold
                 u64 v30 = At<u64>(frame, 0x18);  // cold
-                if (!(v30 == 0)) {
-                    u64 v31 = At<u64>((void*)v30, 0x0);  // cold
-                    u64 v32 = At<u64>((void*)v31, 0x8);  // cold
-                    ((u64 (*)(u64))v32)(v30);  // cold
+                if (v30 != 0) {
+                    ((u64 (*)(u64))VtableEntry(v30, 0x8))(v30);  // cold
                 }
             }
-            u64 t18 = (u64)(l2 - 0x10ull);  // cold
+            u64 t18 = l2 - 0x10ull;  // cold
             if (l2 == 0x10ull) {  // cold
                 break;
-            } else {
-                u64 nl1 = (u64)((u64)l1 + 0x10);  // cold
-                u64 nl2 = t18;  // cold
-                l1 = nl1;  // cold
-                l2 = nl2;  // cold
-                continue;
             }
+            l1 = (u64)l1 + 0x10;  // cold
+            l2 = t18;  // cold
         }
     }
 }

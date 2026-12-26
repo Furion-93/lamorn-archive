@@ -27,6 +27,7 @@ public:
     }
 
     bool NeedsFrame() const { return mFill + mFrame <= mTarget; }
+    size_t Frame() const { return mFrame; }  // samples per Push
     size_t Target() const { return mTarget; }  // samples
     int Gaps() const { return mGaps; }
 

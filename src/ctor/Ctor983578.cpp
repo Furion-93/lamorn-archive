@@ -1,17 +1,13 @@
-// Written by tools/gen_ctor.py from the original (straight-line code). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 template <int N>
 struct Copy8 {
     u64 mData[N / 8];
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-u64 Fn_71001CFE90() __asm__("Fn_71001CFE90");
+u64 GetNoRef() __asm__("Fn_71001CFE90");
 
 struct Obj983578 {
     u64 mUnk00;  // 0x00
@@ -36,23 +32,23 @@ void Fn_7100983578(Obj983578* self) __asm__("Fn_7100983578");
 
 // 0x7100983578
 void Fn_7100983578(Obj983578* self) {
-    u64 r0 = Fn_71001CFE90();
-    u32 v0 = At<u32>((void*)r0, 0x10);
-    At<Copy8<16>>(self, 0x0) = At<Copy8<16>>((void*)r0, 0x0);
+    u64 r0 = GetNoRef();
+    u32 v0 = At<u32>(r0, 0x10);
+    At<Copy8<16>>(self, 0) = At<Copy8<16>>(r0, 0);
     self->mUnk10 = v0;
-    u64 r1 = Fn_71001CFE90();
-    u32 v3 = At<u32>((void*)r1, 0x10);
-    At<Copy8<16>>(self, 0x14) = At<Copy8<16>>((void*)r1, 0x0);
-    self->mUnk78 = 0x0;
-    self->mUnk28 = 0x3F0000003FA00000;
-    self->mUnk30 = 0x3F8000003EBD70A4;
+    u64 r1 = GetNoRef();
+    u32 v3 = At<u32>(r1, 0x10);
+    At<Copy8<16>>(self, 0x14) = At<Copy8<16>>(r1, 0);
+    self->mUnk78 = 0;
+    self->mUnk28 = FloatPair(1.25f, 0.5f);
+    self->mUnk30 = FloatPair(0.37f, 1.0f);
     self->mUnk38 = 0x3DC28F5C3F124925;
-    self->mUnk40 = 0x3F4000003F4CCCCD;
-    self->mUnk48 = 0x3F4CCCCD3F800000;
-    self->mUnk50 = 0x3F8000003ECCCCCD;
-    self->mUnk58 = 0x400000003F800000;
-    self->mUnk60 = 0x3DCCCCCD3F800000;
+    self->mUnk40 = FloatPair(0.8f, 0.75f);
+    self->mUnk48 = FloatPair(1.0f, 0.8f);
+    self->mUnk50 = FloatPair(0.4f, 1.0f);
+    self->mUnk58 = FloatPair(1.0f, 2.0f);
+    self->mUnk60 = FloatPair(1.0f, 0.1f);
     self->mUnk24 = v3;
-    self->mUnk68 = 0x3F000000;
-    self->mUnk70 = 0x3F99999A4019999A;
+    self->mUnk68 = FloatBits(0.5f);
+    self->mUnk70 = FloatPair(2.4f, 1.2f);
 }

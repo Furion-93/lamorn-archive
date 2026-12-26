@@ -1,11 +1,11 @@
-// Written by tools/gen_ctor.py from the original (forward branches). Names are guesses.
+// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
 u64 Fn_7101356720(void*, u64, u64) __asm__("Fn_7101356720");
 u64 Fn_710135678C(void*) __asm__("Fn_710135678C");
 
 struct Obj13554CC {
-    u8 mPad0[0x1C];
+    u8 mPad00[0x1C];
     u8 mUnk1C;  // 0x1C
     u8 mPad1D[0xB3];
     u32 mUnkD0;  // 0xD0
@@ -19,34 +19,26 @@ void Init13554CC(Obj13554CC* self, u64 a1);
 
 // 0x71013554CC
 void Init13554CC(Obj13554CC* self, u64 a1) {
-    u32 v0 = (u32)self->mUnk1C;
-    u32 t0 = (u32)(v0 & 0xF8u);
-    if (t0 != 0xD8u) {
+    if ((self->mUnk1C & 0xF8u) != 0xD8u) {
         return;
-    } else {
-        u64 v1 = (u64)(s32)self->mUnkD0;
-        u64 t1 = (u64)((u64)(u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u);
-        u64 r0 = Fn_7101356720((u8*)self + 0xD4, t1, a1);
-        u64 v2 = (u64)(s32)self->mUnkD0;
-        u64 t2 = (u64)((u64)(u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u);
-        if (r0 == t2) {
-            return;
-        } else {
-            u32 v3 = self->mUnk514;
-            u64 t3 = (u64)(r0 - (u64)(u64)((u8*)self + 0xD4));
-            u64 t4 = (u64)(t3 >> 2);
-            u32 t5 = (u32)(((s32)v3 > (s32)0x1u) ? v3 : 0x0u + 1);
-            u32 t6 = (u32)(t5 - 0x1u);
-            self->mUnk514 = t6;
-            u32 t7 = (u32)((u32)t4 * 0xCCCCCCCDu);
-            self->mUnkD0 = t7;
-            if (t7 == 0) {
-                self->mUnk504 = 0x0;
-                return;
-            } else {
-                Fn_710135678C(self);
-                return;
-            }
-        }
     }
+    u64 v1 = (u64)(s32)self->mUnkD0;
+    u64 t1 = (u64)((u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u);
+    u64 r0 = Fn_7101356720((u8*)self + 0xD4, t1, a1);
+    u64 v2 = (u64)(s32)self->mUnkD0;
+    u64 t2 = (u64)((u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u);
+    if (r0 == t2) {
+        return;
+    }
+    u32 v3 = self->mUnk514;
+    u64 t3 = (u64)(r0 - (u64)((u8*)self + 0xD4));
+    u32 t5 = (u32)(((s32)v3 > (s32)1) ? v3 : 0 + 1);
+    self->mUnk514 = t5 - 1;
+    u32 t7 = (u32)(t3 >> 2) * 0xCCCCCCCDu;
+    self->mUnkD0 = t7;
+    if (t7 == 0) {
+        self->mUnk504 = 0;
+        return;
+    }
+    Fn_710135678C(self);
 }

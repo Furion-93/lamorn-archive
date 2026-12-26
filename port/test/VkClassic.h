@@ -84,6 +84,13 @@ inline void APIENTRY TexParameteri(GLenum, GLenum name, GLint v) {
 }
 inline void APIENTRY TexImage2D(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei h, GLint, GLenum format, GLenum type, const void* data) {
     Tex& t = Bound();
+    if (target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X && target < GL_TEXTURE_CUBE_MAP_POSITIVE_X + 6) {  // one level, the faces in their order
+        VKC(PFNGLTEXTURESTORAGE2DPROC, TextureStorage2D);
+        VKC(PFNGLTEXTURESUBIMAGE3DPROC, TextureSubImage3D);
+        if (target == GL_TEXTURE_CUBE_MAP_POSITIVE_X) Make(t, GL_TEXTURE_CUBE_MAP), TextureStorage2D(t.real, 1, (GLenum)internal, w, h), Rebind();
+        if (data) TextureSubImage3D(t.real, 0, 0, 0, (GLint)(target - GL_TEXTURE_CUBE_MAP_POSITIVE_X), w, h, 1, format, type, data);
+        return;
+    }
     if (level == 0) t.levels.clear();
     Level l{w, h, (GLenum)internal, format, type, {}};
     if (data) l.texels.assign((const uint8_t*)data, (const uint8_t*)data + (size_t)w * h * (type == GL_FLOAT ? 16 : 4));
@@ -156,13 +163,14 @@ inline void APIENTRY DrawArrays(GLenum mode, GLint first, GLsizei n) {
 }
 inline void APIENTRY UseProgram(GLuint id) { Get<PFNGLUSEPROGRAMPROC>("glUseProgram")(gProgram = id); }
 inline void APIENTRY Uniform1ui(GLint at, GLuint v) { Get<PFNGLPROGRAMUNIFORM1UIPROC>("glProgramUniform1ui")(gProgram, at, v); }
+inline void APIENTRY Uniform2f(GLint at, GLfloat x, GLfloat y) { Get<PFNGLPROGRAMUNIFORM2FPROC>("glProgramUniform2f")(gProgram, at, x, y); }
 
 inline void* Proc(const char* name) {
 #define P(f) if (!std::strcmp(name, "gl" #f)) return reinterpret_cast<void*>(f);
     P(GenTextures) P(DeleteTextures) P(ActiveTexture) P(BindTexture) P(TexParameteri) P(TexImage2D) P(TexStorage2D) P(TexStorage2DMultisample)
     P(GetTexImage) P(BindImageTexture) P(BindBuffer) P(BindBufferBase) P(BufferData) P(GetBufferSubData) P(BindVertexArray) P(DeleteVertexArrays)
     P(EnableVertexAttribArray) P(DisableVertexAttribArray) P(VertexAttribPointer) P(BindFramebuffer) P(FramebufferTexture2D)
-    P(CheckFramebufferStatus) P(ClearColor) P(Clear) P(DrawArrays) P(UseProgram) P(Uniform1ui)
+    P(CheckFramebufferStatus) P(ClearColor) P(Clear) P(DrawArrays) P(UseProgram) P(Uniform1ui) P(Uniform2f)
 #undef P
     if (!std::strcmp(name, "glGenBuffers")) name = "glCreateBuffers";
     if (!std::strcmp(name, "glGenVertexArrays")) name = "glCreateVertexArrays";

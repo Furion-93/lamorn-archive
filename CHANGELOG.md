@@ -1,0 +1,74 @@
+# Changelog
+
+English | [Deutsch](CHANGELOG.de.md)
+
+What changed for players and for people who work on the code. The newest changes are at the top.
+
+## Not released yet (state of 2026-12-26)
+
+Everything since v0.1.0. It is in the source but not in the v0.1.0 download; until the next release you have to build it yourself.
+
+### New: picture (page "Graphics" of the PC Settings)
+
+All of it is off or set as in the original until you turn it on.
+
+- **Sol Valley Weather:** clouds with shadows, dust haze, sandstorms and thunderstorms, changing or fixed. Picture and sound only,
+  enemies and driving stay the same. No rain under arches and rocks
+- **Upscaling (FSR 1):** the game draws at 77, 67, 59 or 50 % and is enlarged, which takes load off the graphics card
+- **SMAA** as a second kind of edge smoothing, next to FXAA. The displays in the helmet stay sharp
+- **Reflections:** smooth floors, water and metal mirror what the picture shows
+- **Ambient occlusion:** corners, joints and the ground under things get less light
+- **Light shafts** of the sun in Sol Valley
+- **Glow:** the strength of the game's own glow, from 0 to 300 %
+- **Soft shadow edges** for the shadows of moving things
+- **Smooth gradients:** no color bands in skies and dark rooms
+
+### New: Randomizer
+
+- **After the Story:** a new game starts in Sol Valley with the Vi-O-La, its boost and its weapon. All areas but the Chrono Tower are
+  open, all five bosses are there, and so are both fights against Sylux in the Volt Forge. With the bosses' keys, Sergeant Duke at the
+  Base Camp takes you to the finale
+- **Keys for the tower:** 1 to 5 keys open the Chrono Tower, for shorter rounds
+- **Hints:** after you save at a station, a message names the area of your next important find, or also the exact place. On by
+  default (area only)
+- **Page "Finds"** in the PC Settings of the pause menu: what you have, what is missing, and where there is still something to find
+- **Small crystals:** the 907 crystals of 6 in Sol Valley can hold items too. The world map marks those with a single item
+- **Crystal colors:** violet for an item, yellow for an expansion, green for crystals
+- **Windows for finds:** the game's own window now names what you really get. Morph Ball bomb, Space Jump, Boost Ball and grapple beam
+  have a window for the first time
+- The page "Mission" is there from the start, and the altar in Fury Green takes green crystals in every round
+
+### Changed
+
+- **Logic of "After the Story":** it starts from Sol Valley and knows what opens the shrines (Psychic Crystal and the right shot). With
+  small crystals on, items you need can lie in crystals that the map marks
+- Rounds you have begun keep the distribution they started with
+
+### Fixed
+
+- Crash in fights, caused by the damage code
+- Crash in Flare Pool
+- Cutscenes and subtitles keep pace with the voices
+- Some doors in Flare Pool could turn the whole picture white
+- A short message no longer stays on screen when a window opens over it
+
+### Decompilation
+
+- 289 more functions match the original: 65,677 instead of 65,388
+- `src/g2c`, the resource factories and the generated files of `src/ctor` under 250 lines are rewritten to be readable
+- Compiler option `-aarch64-enable-copy-propagation=0` found: the original was built without this pass, see
+  [docs/compiler.md](docs/compiler.md)
+- New tool `tools/rewrite.py`: tries small changes to a function until it matches
+
+### Not checked yet
+
+- The cost of the new picture settings in frames per second on a real graphics card
+- "After the Story" from start to finish: the start, the beginning of the boss fights and the way into the finale were seen, no fight
+  was played to its end
+- The windows of energy tanks, scenes and crystals in the Randomizer: only tested automatically. The altar's windows may still name the
+  original items
+
+## v0.1.0 (2026-12-25)
+
+First test release for Windows and Linux, without game data:
+[download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.1.0).

@@ -101,13 +101,18 @@ def run(cmd):
     return r.stdout
 
 
+def launcher_sources(window):
+    return [os.path.join(ROOT, 'port', *n.split('/')) + '.cpp' for n in
+            ('setup/' + window, 'setup/Session', 'setup/Install', 'setup/Places', 'setup/Report', 'setup/Art', 'src/pcmenu/Scene')]
+
+
 def linux_launcher():
     os.makedirs(OUT, exist_ok=True)
     flags = x86link.pkg_config('--cflags', '--libs', 'gtk+-3.0')
     if flags is None:
         raise SystemExit('pkg-config finds no gtk+-3.0 (libgtk-3-dev)')
     out = os.path.join(OUT, 'launcher')
-    run(['g++', '-std=gnu++20', '-O2', '-Wall', '-s', *(os.path.join(ROOT, 'port', 'setup', n + '.cpp') for n in ('LauncherGtk', 'Session', 'Install', 'Report', 'Art')),
+    run(['g++', '-std=gnu++20', '-O2', '-Wall', '-s', *launcher_sources('LauncherGtk'),
          '-o', out, *flags])
     print('wrote', os.path.relpath(out, ROOT))
     return out
@@ -128,7 +133,7 @@ def build_launcher():
     run([x86link.system_tool('windres'), '-I', os.path.join(port, 'setup'), '-I', OUT, os.path.join(port, 'setup', 'Launcher.rc'),
          '-O', 'coff', '-o', res])
     run([x86link.system_tool('g++'), '-std=gnu++20', '-O2', '-Wall', '-s', '-static', '-municode', '-mwindows', '-D_WIN32_WINNT=0x0A00',
-         '-DUNICODE', '-D_UNICODE', *(os.path.join(port, 'setup', n + '.cpp') for n in ('Launcher', 'Session', 'Install', 'Report', 'Art')),
+         '-DUNICODE', '-D_UNICODE', *launcher_sources('Launcher'),
          res, '-o', LAUNCHER, '-lcomctl32', '-lole32', '-lshell32', '-luuid', '-lgdi32', '-luxtheme', '-ldwmapi'])
     os.remove(res)
     os.remove(os.path.join(OUT, 'Launcher.ico'))

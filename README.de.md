@@ -61,15 +61,15 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 **Neue Spielweisen** (freiwillig, immer nur eine von beiden)
 - **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
   globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
-- **Randomizer:** vertauscht Anzüge, Strahlen und Fähigkeiten nach einem Seed. Mit Logik kommt nichts Nötiges später als im
+- **Randomizer:** vertauscht Anzüge, Strahlen, Fähigkeiten und Erweiterungen nach einem Seed. Mit Logik kommt nichts Nötiges später als im
   Original. Dazu Hinweise beim Speichern, eine Seite mit deinen Funden und das Fenster des Spiels für das, was du bekommst
   - **Nach der Story:** Start im Sol-Tal mit allen Gebieten offen; besiege die Bosse für ihre Schlüssel und öffne den Chrono-Turm mit 1 bis
     5 davon
   - **Kleine Kristalle** können auch Gegenstände enthalten, die Weltkarte markiert die mit einem Einzel-Gegenstand; **Kristallfarben** zeigen, was drin ist.
-    Beides und das Mischen der Erweiterungen braucht eine Liste der Plätze, die [noch nicht beiliegt](CHANGELOG.de.md#neu-randomizer)
 
 **Launcher**
 - Prüft deinen Dump, richtet das Spiel ein und startet es
+- Erstellt aus deinem Dump die Liste der Plätze für den Randomizer
 - Stellt Bildqualität und Renderer ein, holt frühere Spielstände zurück und erstellt Fehlerberichte ohne Spieldateien
 
 Die PC-Version ist noch eine Testversion, nicht jede Funktion ist in jedem Gebiet erprobt. Einzelheiten:

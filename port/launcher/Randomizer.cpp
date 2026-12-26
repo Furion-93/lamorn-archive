@@ -1,6 +1,6 @@
 // Item randomizer, turned on in the PC settings (page "Randomizer") or by MP4_RANDOMIZER=<seed>:
 // the 28 single items (suits, beams, abilities) trade places. With a
-// randomizer_places.txt (made from the player's own dump by rando_places.py of mp4-recomp) the expansions join in: missiles, shot ammo,
+// randomizer_places.txt (made from the player's own dump by the launcher, setup/Places.cpp) the expansions join in: missiles, shot ammo,
 // power bombs, boost tanks, energy tanks and the large green crystals of Sol Valley.
 // Free order (g_free_on of the core): what you need may lie wherever you can already go, not only where the original gives something.
 // All hooks are functions of the game that the linker sends here first (--wrap,

@@ -34,7 +34,7 @@ cmake -G Ninja -S port -B build\port -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMP
 | `mp4port_audio_test` | Renderer, Effekte, Biquad, ADPCM; `MP4_PLAY=0.1` macht ihn hörbar |
 | `mp4port_hid_test` | Eingabe, Tastenbelegung, Vibrationsgraph, BNVIB |
 | `mp4port_fs_test` | Dateien; liest mit `MP4_ROMFS=<Ordner>` zusätzlich das ganze entpackte RomFS |
-| `mp4port_module_test`, `mp4port_install_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien macht |
+| `mp4port_module_test`, `mp4port_install_test`, `mp4port_places_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien macht; seine Ortsliste für den Randomizer |
 | `mp4port_mem_test` | `nn::mem::StandardAllocator`: Ausrichtung, Reallocate, Zusammenführen freier Blöcke, mehrere Threads |
 | `mp4port_shader_test`, `mp4port_gl_test`, `mp4port_texture_test` | Shader-Übersetzer, NVN über OpenGL, Texturspeicher |
 
@@ -165,7 +165,9 @@ Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und
   wie in mp4-recomp. Zurücksetzen schaltet den Randomizer aus, der Seed bleibt stehen.
 - `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
   steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`, `RandoStory`, `RandoKeys`, `RandoSmall`, `RandoColours`, `RandoHints`) und geht vor.
-- `randomizer_places.txt` erzeugt `tools/mp4ui/rando_places.py` aus mp4-recomp aus dem eigenen Dump
+- `randomizer_places.txt` erstellt der Launcher beim Installieren, und vor jedem Spielstart, falls sie fehlt, aus den installierten Spieldateien
+  (`setup/Places.cpp`, etwa eine Sekunde). Läuft schon eine Randomizer-Runde ohne Liste, wartet er damit, bis der Randomizer aus ist; eine eigene Liste
+  ersetzt er nie. Wer `mp4` ohne Launcher startet, erzeugt sie mit `tools/mp4ui/rando_places.py` aus mp4-recomp
   (`rando_places.py <Patch-Pak> <Ziel>`). Sie gehört nicht ins Git. Mit und ohne Datei ergibt derselbe Seed verschiedene Runden:
   innerhalb eines Durchgangs nichts daran ändern (der Prüfcode zeigt es).
 - Mit Logik (ab Werk) kommt nichts, was man zum Weiterkommen braucht, später als im Original. Ohne Logik wird alles frei gemischt;
@@ -224,7 +226,7 @@ Original eine Erweiterung liegt, und auch später als im Original. Jede Runde wi
 
 - Nötig ist `randomizer_places.txt` mit den `Q`-Zeilen (was man für jeden Ort braucht). Fehlen sie oder die Datei, gilt die normale Logik;
   das Log sagt es (`free order is not possible`), und in `randomizer_seed.txt` steht dann die klassische Runde.
-- Die Angaben zu den Orten stammen aus Online-Lösungen (`rando_reqs.txt` in mp4-recomp), im Zweifel vorsichtig. Ein Fehler darin kann einen Durchgang
+- Die Angaben zu den Orten stammen aus Online-Lösungen (`setup/PlaceNeeds.inc`, gleich mit `rando_reqs.txt` in mp4-recomp), im Zweifel vorsichtig. Ein Fehler darin kann einen Durchgang
   aufhalten; `randomizer_spoiler.txt` zeigt dann, wo das Fehlende liegt.
 - In den großen Kristallen liegt nie etwas Nötiges. Folgt im Original auf einen Gegenstand gleich eine Szene, die ihn braucht, ist sein Ort erst
   offen, wenn man ihn hat; der Psy-Handschuh bleibt deshalb meist an seinem Platz.

@@ -8,6 +8,7 @@
 
 #include "../include/port/SaveCopies.h"
 #include "../launcher/Module.h"
+#include "Places.h"
 
 namespace setup {
 
@@ -75,11 +76,14 @@ Result Install(const Host& host, const sfs::path& folder, const sfs::path& game,
                          "The romfs lacks the update's files (Patch/Z_198_NXPatch.pak.patch). Please merge game and update when extracting.")};
     const Outcome o = TakeFiles(*dump, game, progress);
     switch (o.kind) {
-        case Outcome::Done:
-            return {true, o.copied > 1 ? T("Fertig. Die Dateien wurden kopiert, der Dump wird zum Spielen nicht mehr gebraucht.",
+        case Outcome::Done: {
+            const std::string note = PreparePlay(game);
+            return {true, std::string(o.copied > 1 ? T("Fertig. Die Dateien wurden kopiert, der Dump wird zum Spielen nicht mehr gebraucht.",
                                            "Done. The files were copied; the dump is no longer needed to play.")
                                        : T("Fertig. Die Dateien liegen auf demselben Laufwerk und brauchen keinen zusätzlichen Platz.",
-                                           "Done. The files are on the same drive and take no extra space.")};
+                                           "Done. The files are on the same drive and take no extra space.")) +
+                              (note.empty() ? "" : " " + note)};
+        }
         case Outcome::Cancelled:
             return {false, T("Abgebrochen. Ein neuer Versuch macht dort weiter.", "Cancelled. Another try goes on from there.")};
         case Outcome::NoSpace:
@@ -88,6 +92,19 @@ Result Install(const Host& host, const sfs::path& folder, const sfs::path& game,
         default:
             return {false, Replace(T("Fehler bei der Datei %: ", "Error with the file %: "), Text(o.file)) + host.errorText(o.error)};
     }
+}
+
+std::string PreparePlay(const sfs::path& game) {
+    std::error_code ec;
+    const Values values = ReadSettings(game / "pc_settings.ini");
+    const auto on = values.find("Randomizer");
+    if (on != values.end() && on->second != "0" && sfs::exists(game / "save" / "save.bin", ec) && !PlacesReady(game))
+        return T("Die laufende Randomizer-Runde bleibt, wie sie ist. Für alle Orte den Randomizer im Spiel ausschalten, das Spiel beenden, hier wieder starten und eine neue Runde beginnen.",
+                 "The present randomizer round stays as it is. For all places, switch the randomizer off in the game, quit it, start it here again and begin a new round.");
+    std::string problem;
+    if (MakePlaces(game, &problem)) return {};
+    return Replace(T("Die Ortsliste für den Randomizer konnte nicht erstellt werden (%). Er mischt nur die Einzel-Gegenstände.",
+                     "The randomizer's list of places could not be made (%). It only shuffles the single items."), problem);
 }
 
 Result VerifyFiles(const Host& host, const sfs::path& game) {

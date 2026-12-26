@@ -4,6 +4,19 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## v0.2.1 (26.12.2026)
+
+Der ganze Randomizer für alle: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.1).
+
+- **Der Launcher erstellt die Liste der Plätze für den Randomizer selbst**, `randomizer_places.txt`, aus deiner eigenen Spielkopie, in
+  etwa einer Sekunde. Damit werden auch die Erweiterungen und die großen grünen Kristalle im Sol-Tal gemischt, und kleine Kristalle,
+  Kristallfarben, freie Reihenfolge und die Logik von „Nach der Story“ gehen: alles, was unten mit † markiert ist
+- Das passiert beim Installieren, oder beim nächsten „Spielen“, wenn das Spiel schon installiert ist
+- **Eine begonnene Runde bleibt, wie sie ist.** Ist der Randomizer an und gibt es einen Spielstand, wartet der Launcher. Für eine Runde
+  mit allen Plätzen den Randomizer im Spiel ausschalten, das Spiel beenden, im Launcher auf „Spielen“ klicken, ihn wieder einschalten und
+  ein neues Spiel beginnen
+- Derselbe Seed ergibt mit der Liste eine andere Verteilung als ohne sie
+
 ## v0.2.0 (26.12.2026)
 
 Zweite Testversion für Windows und Linux: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.0).
@@ -25,9 +38,8 @@ Alles davon ist aus oder steht auf dem Wert des Originals, bis du es änderst.
 
 ### Neu: Randomizer
 
-Die 28 Einzel-Gegenstände mischt das Spiel von allein. Punkte mit † brauchen eine Liste aller Plätze, `randomizer_places.txt`. Sie enthält
-Daten des Spiels und liegt deshalb nicht bei, und das Werkzeug, das sie aus deinem Dump macht, ist noch nicht öffentlich. Ohne sie bleiben
-Erweiterungen und Kristalle, wo sie sind, und die Logik folgt der Reihenfolge des Originals.
+Die 28 Einzel-Gegenstände mischt das Spiel von allein. Punkte mit † brauchen eine Liste aller Plätze, `randomizer_places.txt`. v0.2.0
+kann sie nicht erstellen; seit v0.2.1 macht das der Launcher. Ohne sie bleiben Erweiterungen und Kristalle, wo sie sind, und die Logik folgt der Reihenfolge des Originals.
 
 - **Nach der Story:** Ein neues Spiel beginnt im Sol-Tal, mit der Vi-O-La samt Boost und Waffe. Alle Gebiete außer dem Chrono-Turm sind
   offen, alle fünf Bosse sind da, ebenso beide Kämpfe gegen Sylux in der Volt-Schmiede. Mit den Schlüsseln der Bosse bringt dich

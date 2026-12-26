@@ -660,6 +660,9 @@ Read this before changing anything under port/.
   Look: Art.cpp computes the picture behind both windows (no files, nothing of the game) and the shape of panels and buttons;
   colors stand in Art.h, the GTK style sheet repeats them. Win32 draws buttons (NM_CUSTOMDRAW), lists and the bar itself.
   The icon is icon() in tools/appimage.py, also for Launcher.exe.
+  Places.cpp makes randomizer_places.txt from the installed RomFS (PreparePlay in Session.cpp: at the end of an install and before each start),
+  equal to rando_places.py of mp4-recomp in all the port reads; no offsets ("- -") and no "N"/"C" lines, which only mp4-recomp uses. The list
+  must not appear or change in the middle of a round (other distribution): new needs in PlaceNeeds.inc = higher number in kFirstLine.
   Linux package: SDL2, GTK and FFmpeg from the system; the launcher sets GALLIUM_DRIVER=d3d12 in WSL. `tools/appimage.py` makes
   MP4-x86_64.AppImage with its own SDL2 and an LGPL FFmpeg (built from pinned sources into toolchains/appimage; the FFmpeg version must have the
   libavcodec major mp4 was built with). They lie in usr/bin/lib, only mp4 gets them (LD_LIBRARY_PATH in LauncherGtk.cpp). The AppImage is

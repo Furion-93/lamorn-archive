@@ -46,7 +46,7 @@ u64 Init37F5D4(Obj37F5D4* self, u8* a1) {
     } else {
         u64 t4 = (u64)((u64)(frame) | 4);
         u64 m35;
-        u64 l0 = (u64)t2;
+        u32 l0 = (u64)t2;
         for (;;) {
             u32 v8 = At<u8>(a1, 0x29);
             At<u32>(frame, 0x4C) = 0;

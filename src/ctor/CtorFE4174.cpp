@@ -22,64 +22,47 @@ struct ObjFE4174 {
 void Fn_7100FE4174(ObjFE4174* self, u64 a1) __asm__("Fn_7100FE4174");
 
 // 0x7100FE4174
-void Fn_7100FE4174(ObjFE4174* self, u64 a1) {
+[[gnu::cold]] void Fn_7100FE4174(ObjFE4174* self, u64 a1) {
     alignas(8) u8 loc8[8];
-    u64 v0 = (u64)(s32)self->mUnk14;
-    if (!(v0 >= (u64)a1)) {
-        Floats4f r0 = Fn_7100FE4288(self, loc8, (u64)a1 << 4);  // cold
-        u64 v1 = self->mUnk18;  // cold
-        u64 v2 = (u64)(s32)self->mUnk10;  // cold
-        u64 m27;  // cold
-        if ((u32)v2 == 0) {  // cold
+    if (!(((u64)(s32)self->mUnk14) >= (u64)a1)) {
+        Floats4f r0 = Fn_7100FE4288(self, loc8, (u64)a1 << 4);
+        u64 v1 = self->mUnk18;
+        u64 v2 = (u64)(s32)self->mUnk10;
+        u64 m27;
+        if ((u32)v2 == 0) {
             m27 = v1;
-        } else {  // cold
-            u64 v3 = At<u64>(loc8, 0);
-            u64 t1 = v1 + (v2 << 4);
+        } else {
+            u64 t1 = (u64)&((Words<0x10>*)v1)[v2];
             u64 v4 = (u64)Got_7101822E08;
             u8* l0 = (u8*)(v1);
-            u8* l1 = (u8*)(v3);
-            for (;;) {
-                u8* nl0 = l0 + 0x10;
-                u8* nl1 = l1 + 0x10;
+            u8* l1 = (u8*)(At<u64>(loc8, 0));
+            for (; l0 != (u8*)(t1); l0 += 0x10) {
                 At<u64>(l1, 0) = At<u64>(l0, 0);
                 At<u64>(l1, 0x8) = At<u64>(l0, 0x8);
                 At<u64>(l0, 0x8) = v4;
                 At<u64>(l0, 0) = 0;
                 ADD_REF_COUNT(v4);
-                if ((u64)(l0 + 0x10) != t1) {
-                    l0 = nl0;
-                    l1 = nl1;
-                    continue;
-                }
-                break;
+                l1 = l1 + 0x10;
             }
             u64 v7 = self->mUnk18;
             u64 v8 = (u64)(s32)self->mUnk10;
-            u64 m21;
             if ((u32)v8 == 0) {
-                m21 = v7;
+                m27 = v7;
             } else {
-                u64 t6 = v7 + (v8 << 4);
-                u64 l7 = v7;
-                for (;;) {
-                    u64 nl7 = (u64)l7 + 0x10;
+                u64 t6 = (u64)&((Words<0x10>*)v7)[v8];
+                u8* l7 = (u8*)(v7);
+                for (; (u64)l7 != (u64)(u64)(t6); l7 += 0x10) {
                     ReleaseRefAt((u8*)l7 + 0x8);
-                    if ((u64)l7 + 0x10 != t6) {
-                        l7 = nl7;
-                        continue;
-                    }
-                    break;
                 }
-                m21 = self->mUnk18;
+                m27 = self->mUnk18;
             }
-            m27 = m21;
         }
-        if (self->mUnk08 != m27) {  // cold
+        if (self->mUnk08 != m27) {
             Free(m27);  // cold
-        } else {  // cold
+        } else {
             At<void*>(self, 0x8) = self;
         }
-        self->mUnk18 = At<u64>(loc8, 0);  // cold
-        self->mUnk14 = (u32)a1;  // cold
+        self->mUnk18 = At<u64>(loc8, 0);
+        self->mUnk14 = (u32)a1;
     }
 }

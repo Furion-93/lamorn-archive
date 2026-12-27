@@ -24,23 +24,23 @@ struct Arg1_11DFF00 {
 u64 Fn_71011DFF00(Obj11DFF00* self, Arg1_11DFF00* a1, u8* a2) __asm__("Fn_71011DFF00");
 
 // 0x71011DFF00
-u64 Fn_71011DFF00(Obj11DFF00* self, Arg1_11DFF00* a1, u8* a2) {
+[[gnu::cold]] u64 Fn_71011DFF00(Obj11DFF00* self, Arg1_11DFF00* a1, u8* a2) {
     u32 v0 = a1->mUnk10;
     u64 m15;
-    if (v0 > 3) {
-        m15 = 0;
-    } else {
+    if (v0 <= 3) {
         u64 m7;
+        u64 node;
+        u8* root;
         switch (v0) {
         case 0:
             {
                 u64 r0 = Init11E0024(0, 0, a2);
-                u32 v1 = self->mUnk04;
-                self->mUnk08 = r0;
-                self->mUnk10 = r0;
-                self->mUnk18 = r0;
-                self->mUnk04 = v1 + 1;
                 m7 = r0;
+                u32 v1 = self->mUnk04;
+                self->mUnk18 = r0;
+                self->mUnk10 = r0;
+                self->mUnk08 = r0;
+                self->mUnk04 = v1 + 1;
             }
             break;
         case 1:
@@ -53,34 +53,36 @@ u64 Fn_71011DFF00(Obj11DFF00* self, Arg1_11DFF00* a1, u8* a2) {
             break;
         case 2:
             {
-                u64 v4 = a1->mUnk00;
-                u64 r3 = Init11E0024(v4, 1, a2);
-                At<u64>(v4, 0) = r3;
-                if (!((u8*)v4 != ((u8*)self->mUnk08))) {
-                    self->mUnk08 = r3;
+                u8* parent = (u8*)a1->mUnk00;
+                node = Init11E0024((u64)parent, 1, a2);
+                At<u64>(parent, 0) = node;
+                root = (u8*)self + 8;
+                if (parent == (u8*)self->mUnk08) {
+                    At<u64>(root, 0) = node;
                 }
-                u32 v6 = self->mUnk04;
-                self->mUnk04 = v6 + 1;
-                RBTreeInsertFixup((u8*)self + 0x8, r3);
-                m7 = r3;
             }
-            break;
+            goto link;
         case 3:
             {
-                u64 v7 = a1->mUnk00;
-                u64 r5 = Init11E0024(v7, 1, a2);
-                At<u64>(v7, 0x8) = r5;
-                if (!((u8*)v7 != ((u8*)self->mUnk10))) {
-                    self->mUnk10 = r5;
+                u8* parent = (u8*)a1->mUnk00;
+                node = Init11E0024((u64)parent, 1, a2);
+                At<u64>(parent, 0x8) = node;
+                root = (u8*)self + 8;
+                if (parent == (u8*)self->mUnk10) {
+                    self->mUnk10 = node;
                 }
-                u32 v9 = self->mUnk04;
-                self->mUnk04 = v9 + 1;
-                RBTreeInsertFixup((u8*)self + 0x8, r5);
-                m7 = r5;
             }
+            link:
+            self->mUnk04 = self->mUnk04 + 1;
+            RBTreeInsertFixup(root, node);
+            m7 = node;
             break;
+        default:
+            __builtin_unreachable();
         }
         m15 = m7;
+    } else {
+        m15 = 0;
     }
     return m15;
 }

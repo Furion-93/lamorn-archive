@@ -110,7 +110,7 @@ u64 InitE9AF0(ObjE9AF0* self, u64 a1) {
     if ((u32)(v6 + 0x1u) == 0) {
         m36 = (u64)(u64)self;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v7 = At<u64>((void*)t10, 0x0);

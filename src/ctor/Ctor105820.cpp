@@ -66,7 +66,7 @@ void Init105820(Obj105820* self, u8* a1, u64 a2) {
     u64 m65;
     if ((u32)(v1 + 0x1u) == 0) {
         u32 v2 = self->mUnk38;
-        u64 t2 = (u64)((u64)v2 & 0x1FFFFull);
+        u64 t2 = (u32)v2 & 0x1FFFFu;
         u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t2];
         u64 v3 = At<u64>((void*)t4, 0x0);
         u64 v4 = At<u64>((void*)v3, 0x0);
@@ -99,7 +99,7 @@ void Init105820(Obj105820* self, u8* a1, u64 a2) {
                 if ((u32)(v13 + 0x1u) == 0) {
                     m30 = l0;
                 } else {
-                    u64 t7 = (u64)((u64)v13 & 0x1FFFFull);
+                    u64 t7 = (u32)v13 & 0x1FFFFu;
                     u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
                     u64 v14 = At<u64>((void*)t9, 0x0);
                     f32 m28;

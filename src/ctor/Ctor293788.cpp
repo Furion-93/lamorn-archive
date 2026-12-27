@@ -72,13 +72,13 @@ u32 Get293788(Obj293788* self, u8* a1, u8* a2) {
     u32 v5 = At<u32>(m10, 0);
     u32 m98;
     u64 m72;
-    u64 m99;
+    u32 m99;
     if ((u32)(v5 + 1) == 0) {
         m72 = m15;  // warm 1
         goto tail2;  // warm 1
     }
     {
-        u64 t6 = ((u64)v5 & 0x1FFFFull) << 4;
+        u64 t6 = ((u32)v5 & 0x1FFFFu) << 4;
         u8* t7 = (u8*)((u64)((u8*)a1 + 0x570160) + t6);
         u64 v6 = At<u64>(t7, 0);
         if (v6 == 0) {
@@ -114,7 +114,7 @@ u32 Get293788(Obj293788* self, u8* a1, u8* a2) {
             goto tail4;  // warm 7
         }
         {
-            u8* t11 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v13 & 0x1FFFFull)]);
+            u8* t11 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v13 & 0x1FFFFu)]);
             u64 v14 = At<u64>(t11, 0);
             if (v14 == 0) {
                 goto tail4;  // warm 8

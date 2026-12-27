@@ -55,18 +55,18 @@ static inline GameState* GetSavedGame(const GameLoader& loader) {
 
 static const s32 kNoModule = 'LVNI';
 
-// the tag of the module that knows the asset
+// the tag of the module that knows the asset, a room or a whole level
 static inline s32 GetAssetTag(const u64* asset) {
-    const TypeRegistry0D9714* types = gTypeRegistry;
-    const Guid* found = GuidFind(types->mKeys, types->mKeys + types->mCount, (const Guid*)asset);
-    if (found == types->mKeys + types->mCount || !types->mTypes)
+    const RoomRegistry* rooms = gRoomRegistry;
+    const Guid* found = GuidFind(rooms->mKeys, rooms->mKeys + rooms->mCount, (const Guid*)asset);
+    if (found == rooms->mKeys + rooms->mCount || !rooms->mRooms)
         return kNoModule;
-    return types->mTypes[found - types->mKeys].mTag;
+    return rooms->mRooms[found - rooms->mKeys].mTag;
 }
 
 // Load makes kWorldMovie in place of the level for the same assets
 static inline bool IsMovie(const u64* asset) {
-    return (asset[0] || asset[1]) && TypeId2CA474(gTypeRegistry, (const GuidKey0D9714*)asset) == 5;
+    return (asset[0] || asset[1]) && gRoomRegistry->GetKind((const RoomKey*)asset) == RoomInfo::kMovie;
 }
 
 // where assets come from

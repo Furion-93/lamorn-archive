@@ -93,7 +93,7 @@ u64 Get1243654(Obj1243654* self, u64 a1, u8* a2) {
                 goto tail2;
             }
             {
-                u64 t6 = (u64)((u64)v8 & 0x1FFFFull);
+                u64 t6 = (u32)v8 & 0x1FFFFu;
                 u64 t7 = (u64)((Stride<16>*)(u64)a1 + t6);
                 u64 t8 = (u64)((u8*)t7) + 0x570160ull;
                 u64 v9 = At<u64>((void*)t8, 0x0);
@@ -200,7 +200,7 @@ u64 Get1243654(Obj1243654* self, u64 a1, u8* a2) {
                 if ((u32)(v23 + 0x1u) == 0) {
                     m146 = m24;
                 } else {
-                    u64 t17 = (u64)((u64)v23 & 0x1FFFFull);
+                    u64 t17 = (u32)v23 & 0x1FFFFu;
                     u64 t18 = (u64)((Stride<16>*)(u64)a1 + t17);
                     u64 t19 = (u64)((u8*)t18) + 0x570160ull;
                     u64 v24 = At<u64>((void*)t19, 0x0);

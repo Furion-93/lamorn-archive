@@ -28,8 +28,18 @@ struct MoveModifier {
 SIZE_ASSERT(MoveModifier, 0x40);
 extern u8 vt_MoveModifier[] __asm__("g_71017DB598");
 
+struct LayoutListProps {
+    u8 _00[0x70];
+    bool mUnk70;  // 0x70, with mUnk71: update all the time
+    bool mUnk71;  // 0x71
+};
+
 struct LayoutList : CEntityComponent {
-    u8 _028[0x40 - 0x28];
+    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+
+    u8 _028[0x30 - 0x28];
+    LayoutListProps* mProps;      // 0x030
+    u8 _038[0x40 - 0x38];
     Ticker mTickers[3];           // 0x040, only one of the first two is added
     MoveModifierList mModifiers;  // 0x100
     u8 _118[0x148 - 0x118];
@@ -38,7 +48,8 @@ struct LayoutList : CEntityComponent {
     f32 mOffset;                  // 0x170, how far it is moved, 0 to mMaxOffset
     f32 mTargetOffset;            // 0x174, where an animation leads to
     f32 mMaxOffset;               // 0x178
-    u8 _17C[0x185 - 0x17C];
+    u8 _17C[0x184 - 0x17C];
+    bool mUnk184;                 // 0x184, also keeps the tickers on
     bool mMoving;                 // 0x185
     u8 _186[2];
     bool mUpdateRequested;        // 0x188, keeps the tickers on

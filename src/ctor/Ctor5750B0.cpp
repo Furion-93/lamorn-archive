@@ -64,7 +64,7 @@ void Init5750B0(Obj5750B0* self, u8* a1, u8* a2) {
     u32 v6 = At<u32>(a1, 0x38);
     u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
     u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
-    u64 m103;
+    u32 m103;
     if (t2 == 0) {
         m103 = m4;
     } else {
@@ -75,7 +75,7 @@ void Init5750B0(Obj5750B0* self, u8* a1, u8* a2) {
         u64 m97;
         u64 l0 = m4;
         u64 l1 = m5;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = (u64)(u64)(u8*)self + 0x80;
         u64 l4 = 0xF242B338;
         for (;;) {
@@ -255,9 +255,9 @@ void Init5750B0(Obj5750B0* self, u8* a1, u8* a2) {
                     } else {
                         u64 m39;
                         u64 m40;
-                        u64 l5 = m29;
-                        u64 l6 = m30;
-                        u64 l7 = (u64)m20;
+                        u32 l5 = m29;
+                        u32 l6 = m30;
+                        u32 l7 = (u64)m20;
                         for (;;) {
                             u32 v37 = self->mUnk90;
                             u32 v38 = self->mUnk94;

@@ -1,4 +1,4 @@
-# Entry states for StepAim1208C5C (0x7101208C5C, src/world/AimUpdate1208C5C.cpp), hand-made: active or not (the
+# Entry states for UpdateFreeAim (0x7101208C5C, src/world/AimUpdate1208C5C.cpp), hand-made: active or not (the
 # early view check set or not), the pad (hold / reset flags by sorted key or missing), the held lock (alive with a
 # target or not, same or new target), the bound override (empty, plain or adjusted member pointer, giving a point
 # or not), the held branch (lock entity with a target handle or none, engaged, hysteresis state) and the lock-on

@@ -149,7 +149,7 @@ RetF4AAC4 InitF4AAC4(ObjF4AAC4* self, u8* a1) {
                     m2 = m0;
                 }
                 u32 v34 = At<u32>((void*)m2, 0x0);
-                u64 t30 = (u64)((u64)v34 & 0x1FFFFull);
+                u64 t30 = (u32)v34 & 0x1FFFFu;
                 u64 t31 = (u64)&((Stride<16>*)(v29))[t30];
                 u64 t32 = (u64)((u8*)t31) + 0x570160ull;
                 u64 v35 = At<u64>((void*)t32, 0x0);

@@ -60,7 +60,7 @@ Ret3C6D00 Init3C6D00(Obj3C6D00* self, u8* a1, u8* a2, u32 a3, u8* a4, f32 f0, f3
         m102 = f2;
         m103 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)self + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         f32 m91;
@@ -170,7 +170,7 @@ Ret3C6D00 Init3C6D00(Obj3C6D00* self, u8* a1, u8* a2, u32 a3, u8* a4, f32 f0, f3
                             m27 = v12;
                             m26 = v13;
                         } else {
-                            u64 t12 = (u64)((u64)v14 & 0x1FFFFull);
+                            u64 t12 = (u32)v14 & 0x1FFFFu;
                             u64 t14 = (u64)&((Elem10*)((u8*)self + 0x570160))[t12];
                             u64 v15 = At<u64>((void*)t14, 0x0);
                             f32 m22;

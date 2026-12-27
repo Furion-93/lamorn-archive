@@ -33,7 +33,7 @@ void InitF8E764(ObjF8E764* self, u8* a1, u8* a2, u64 a3, u8* a4) {
             if ((u32)(v3 + 1) == 0) {
                 m85 = 0xFFFFFFFF;
             } else {
-                u64 t2 = (u64)v3 & 0x1FFFFull;
+                u64 t2 = (u32)v3 & 0x1FFFFu;
                 u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t2]);
                 u8* v4 = At<u8*>(t4, 0);
                 u32 m78;
@@ -98,7 +98,7 @@ void InitF8E764(ObjF8E764* self, u8* a1, u8* a2, u64 a3, u8* a4) {
                                 if ((u32)(v13 + 1) == 0) {
                                     m50 = v3;
                                 } else {
-                                    u64 t14 = (u64)v13 & 0x1FFFFull;
+                                    u64 t14 = (u32)v13 & 0x1FFFFu;
                                     u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                                     u64 v14 = At<u64>(t16, 0);
                                     u32 m43;

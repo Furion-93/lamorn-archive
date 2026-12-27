@@ -54,7 +54,7 @@ u64 Fn_7100CD3CB0(ObjCD3CB0* self, u8* a1) {
     if ((u32)(v0 + 0x1u) == 0) {
         return Fn_Stopper5DD148_Stop(self, a1);
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (v1 == 0) {
@@ -75,7 +75,7 @@ u64 Fn_7100CD3CB0(ObjCD3CB0* self, u8* a1) {
                     } else {
                         u32 v5 = self->mUnkF4;
                         if (!((u32)(v5 + 0x1u) == 0)) {
-                            u64 t4 = (u64)((u64)v5 & 0x1FFFFull);
+                            u64 t4 = (u32)v5 & 0x1FFFFu;
                             u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                             u64 v6 = At<u64>((void*)t6, 0x0);
                             if (!(v6 == 0)) {
@@ -139,7 +139,7 @@ u64 Fn_7100CD3CB0(ObjCD3CB0* self, u8* a1) {
                                             }
                                             u32 v16 = At<u32>((void*)m11, 0x0);
                                             if (!((u32)(v16 + 0x1u) == 0)) {
-                                                u64 t16 = (u64)((u64)v16 & 0x1FFFFull);
+                                                u64 t16 = (u32)v16 & 0x1FFFFu;
                                                 u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
                                                 u64 v17 = At<u64>((void*)t18, 0x0);
                                                 if (!(v17 == 0)) {
@@ -333,7 +333,7 @@ u64 Fn_7100CD3CB0(ObjCD3CB0* self, u8* a1) {
                         }
                         u32 v59 = self->mUnkF8;
                         if (!((u32)(v59 + 0x1u) == 0)) {
-                            u64 t29 = (u64)((u64)v59 & 0x1FFFFull);
+                            u64 t29 = (u32)v59 & 0x1FFFFu;
                             u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
                             u64 v60 = At<u64>((void*)t31, 0x0);
                             if (!(v60 == 0)) {

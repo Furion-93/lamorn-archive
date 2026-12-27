@@ -75,7 +75,7 @@ void Init66F11C(Obj66F11C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
             goto tail0;  // cold
         }
         {
-            u64 t0 = (u64)((u64)v2 & 0x1FFFFull);  // cold
+            u64 t0 = (u32)v2 & 0x1FFFFu;  // cold
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);  // cold
             u64 t2 = (u64)((u8*)t1) + 0x570160ull;  // cold
             u64 v3 = At<u64>((void*)t2, 0x0);  // cold
@@ -186,7 +186,7 @@ void Init66F11C(Obj66F11C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
             goto tail3;  // cold
         }
         {
-            u64 t25 = (u64)((u64)v29 & 0x1FFFFull);
+            u64 t25 = (u32)v29 & 0x1FFFFu;
             u64 t26 = (u64)((Stride<16>*)(u64)a1 + t25);
             u64 t27 = (u64)((u8*)t26) + 0x570160ull;
             u64 v30 = At<u64>((void*)t27, 0x0);

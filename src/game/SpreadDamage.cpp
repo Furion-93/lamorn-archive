@@ -116,7 +116,7 @@ struct OwnDamageResult {
 void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInfo& info, const DamageInfo& areaInfo,
                   const OnHealthResult& onHealthResult, const HandleSpan& ignored,
                   const OnDamageOutcome& onOutcome) {  // hot
-    if (info.mKind.mUnk04 == -1)
+    if (info.mKind.mDealer == DamageKind::kNobody)
         return;
     DamagedEntities done;
     Fill(&done, ignored);  // inline Fill
@@ -174,7 +174,7 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
     if (!parts || !DamageHitPart(parts, ctx, source, info, result, damaged))
         return false;
     if (DamageWatcher* watcher = FindDamageWatcher(entity, ctx))
-        watcher->OnDamage((EntityWorld*)ctx, info, info.mUnk3F8);
+        watcher->OnDamage((EntityWorld*)ctx, info, info.mSourceComponent);
     if (onHealthResult)
         onHealthResult(ctx, source, *result);
     return true;
@@ -221,7 +221,7 @@ void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, con
     if (!entity)
         return;
 
-    f32 radius = Max(info.mRadius, info.mUnk3E4);
+    f32 radius = Max(info.mRadius, info.mAreaRadius);
     AreaPoint center = ((const EntityPlace*)entity->ref)->mPosition;
     AreaBox box = {{center.x - radius, center.y - radius, center.z - radius},
                    {center.x + radius, center.y + radius, center.z + radius}};

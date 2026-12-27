@@ -62,41 +62,8 @@ void Init434CCC(Obj434CCC* self, u8* a1, u8* a2) {
         if ((s32)v0 > (s32)0xE20E559Cu) {
             u64 m111;
             if ((s32)v0 <= (s32)0xC95B016u) {
-                if ((s32)v0 <= (s32)0xFC331261u) {
-                    if (v0 != 0xE5AFE5D9u) {
-                        if (v0 != 0xE20E559Du) {  // warm 300
-                            if (v0 != 0xF02B9C78u) {
-                                Fn_710042FD18(self, a1, a2);
-                                return;
-                            } else {
-                                Fn_7100435958(self, a1);
-                                return;
-                            }
-                        } else {  // warm 300
-                            u32 v1 = (u32)self->mUnk1C;
-                            u32 t0 = (u32)(v1 & 0xF8u);
-                            if (!(t0 != 0xD8u)) {
-                                u64 v2 = At<u64>(a2, 0x48);
-                                f32 v3 = At<f32>((void*)v2, 0x8);
-                                self->mUnk100 = v3;
-                            }
-                            goto tail0;
-                        }
-                    } else {
-                        u64 v4 = At<u64>(a2, 0x48);
-                        Fn_7100435828(self, a1, v4);
-                        return;
-                    }
-                } else {
-                    if (v0 != 0x9939530u) {
-                        if (v0 != 0xFC331262u) {
-                            Fn_710042FD18(self, a1, a2);
-                            return;
-                        } else {
-                            Fn_7100435918(self);
-                            return;
-                        }
-                    } else {
+                switch (v0) {
+                    case 0x9939530: {
                         u32 v5 = (u32)self->mUnk1C;
                         u32 t1 = (u32)(v5 & 0xF8u);
                         if (!(t1 != 0xD8u)) {
@@ -118,6 +85,30 @@ void Init434CCC(Obj434CCC* self, u8* a1, u8* a2) {
                         }
                         goto tail0;
                     }
+                    case 0xE5AFE5D9: {  // cold
+                        u64 v4 = At<u64>(a2, 0x48);  // cold
+                        Fn_7100435828(self, a1, v4);  // cold
+                        return;  // cold
+                    }  // cold
+                    case 0xE20E559D: {
+                        u32 v1 = (u32)self->mUnk1C;
+                        u32 t0 = (u32)(v1 & 0xF8u);
+                        if (!(t0 != 0xD8u)) {
+                            u64 v2 = At<u64>(a2, 0x48);
+                            f32 v3 = At<f32>((void*)v2, 0x8);
+                            self->mUnk100 = v3;
+                        }
+                        goto tail0;
+                    }
+                    case 0xFC331262:
+                        Fn_7100435918(self);
+                        return;
+                    case 0xF02B9C78:
+                        Fn_7100435958(self, a1);
+                        return;
+                    default:
+                        Fn_710042FD18(self, a1, a2);
+                        return;
                 }
             } else {
                 u32 m98;

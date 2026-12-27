@@ -110,7 +110,7 @@ u64 Init2FD0B4(Obj2FD0B4* self, u64 a1, u64 a2, u64 a3, u64 a4) {
                     }
                     {
                         u64 v7 = At<u64>(loc0, 0x18);
-                        u64 t3 = (u64)((u64)v6 & 0x1FFFFull);
+                        u64 t3 = (u32)v6 & 0x1FFFFu;
                         u64 t4 = (u64)&((Stride<16>*)(v7))[t3];
                         u64 t5 = (u64)((u8*)t4) + 0x570160ull;
                         u64 v8 = At<u64>((void*)t5, 0x0);
@@ -162,7 +162,7 @@ u64 Init2FD0B4(Obj2FD0B4* self, u64 a1, u64 a2, u64 a3, u64 a4) {
                             }
                             {
                                 u64 v16 = At<u64>(loc0, 0x18);  // warm 1
-                                u64 t8 = (u64)((u64)v15 & 0x1FFFFull);  // warm 1
+                                u64 t8 = (u32)v15 & 0x1FFFFu;  // warm 1
                                 u64 t9 = (u64)&((Stride<16>*)(v16))[t8];  // warm 1
                                 u64 t10 = (u64)((u8*)t9) + 0x570160ull;  // warm 1
                                 u64 v17 = At<u64>((void*)t10, 0x0);  // warm 1
@@ -232,7 +232,7 @@ u64 Init2FD0B4(Obj2FD0B4* self, u64 a1, u64 a2, u64 a3, u64 a4) {
                             m180 = r3;
                         } else {
                             u64 v25 = At<u64>(loc0, 0x18);
-                            u64 t16 = (u64)((u64)v24 & 0x1FFFFull);
+                            u64 t16 = (u32)v24 & 0x1FFFFu;
                             u64 t18 = (u64)&((Elem10*)((u8*)v25 + 0x570160))[t16];
                             u64 v26 = At<u64>((void*)t18, 0x0);
                             u64 m167;
@@ -263,7 +263,7 @@ u64 Init2FD0B4(Obj2FD0B4* self, u64 a1, u64 a2, u64 a3, u64 a4) {
                                                 goto tail9;  // warm 8
                                             }
                                             {
-                                                u64 t20 = (u64)((u64)v31 & 0x1FFFFull);
+                                                u64 t20 = (u32)v31 & 0x1FFFFu;
                                                 u64 t22 = (u64)&((Elem10*)((u8*)v25 + 0x570160))[t20];
                                                 u64 v32 = At<u64>((void*)t22, 0x0);
                                                 if (v32 == 0) {
@@ -543,7 +543,7 @@ u64 Init2FD0B4(Obj2FD0B4* self, u64 a1, u64 a2, u64 a3, u64 a4) {
                         }
                         {
                             u64 v71 = At<u64>(loc0, 0x18);  // warm 17
-                            u64 t61 = (u64)((u64)v70 & 0x1FFFFull);  // warm 17
+                            u64 t61 = (u32)v70 & 0x1FFFFu;  // warm 17
                             u64 t62 = (u64)&((Stride<16>*)(v71))[t61];  // warm 17
                             u64 t63 = (u64)((u8*)t62) + 0x570160ull;  // warm 17
                             u64 v72 = At<u64>((void*)t63, 0x0);  // warm 17

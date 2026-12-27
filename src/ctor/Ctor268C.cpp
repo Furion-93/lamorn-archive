@@ -104,7 +104,7 @@ void Init268C(Obj268C* self, u64 a1) {
                             m23 = v11;
                         } else {
                             u64 v12 = (u64)(s32)self->mUnk40;
-                            u64 m17;
+                            u32 m17;
                             u64 m18;
                             if (t13 == v12) {
                                 m17 = t11;
@@ -147,7 +147,7 @@ void Init268C(Obj268C* self, u64 a1) {
                             break;
                         } else {
                             u64 v16 = (u64)(s32)self->mUnk18;
-                            u64 m27;
+                            u32 m27;
                             if (t13 != v16) {
                                 u64 t21 = (u64)((u64)(u64)((u8*)self + 0x1C) + (t13 << 2));
                                 u64 l5 = t21;
@@ -192,7 +192,7 @@ void Init268C(Obj268C* self, u64 a1) {
                     if (v19 != 0) {
                         u32 v20 = self->mUnk40;
                         u64 v21 = self->mUnk48;
-                        u64 m35;
+                        u32 m35;
                         u64 m36;
                         if (v20 == 0x1u) {
                             m35 = 0x0;
@@ -250,7 +250,7 @@ void Init268C(Obj268C* self, u64 a1) {
             if (v26 != 0) {
                 u32 v27 = self->mUnk40;
                 u64 v28 = self->mUnk48;
-                u64 m48;
+                u32 m48;
                 u64 m49;
                 if (v27 == 0x1u) {
                     m48 = 0x0;
@@ -310,7 +310,7 @@ void Init268C(Obj268C* self, u64 a1) {
                     m66 = v34;
                 } else {
                     u64 v35 = (u64)(s32)self->mUnk40;
-                    u64 m61;
+                    u32 m61;
                     u64 m62;
                     if (t45 == v35) {
                         m61 = t43;
@@ -350,7 +350,7 @@ void Init268C(Obj268C* self, u64 a1) {
             } else {
                 if (!(t43 == t45)) {
                     u64 v39 = (u64)(s32)self->mUnk18;
-                    u64 m70;
+                    u32 m70;
                     if (t45 != v39) {
                         u64 t53 = (u64)((u64)(u64)((u8*)self + 0x1C) + (t45 << 2));
                         u64 l11 = t53;

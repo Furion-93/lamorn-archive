@@ -27,7 +27,7 @@ void InitF9D0B0(ObjF9D0B0* self, u64 a1) {
     if (v0 != 0) {
         u32 t0 = __atomic_fetch_sub(&At<u32>(v0, 0x8), 1, __ATOMIC_ACQ_REL);  // count 400
         if ((t0 != 1) != 0) {  // count 400
-        } else {  // count 400
+        } else {
             u64 v1 = self->mUnk80;
             if (v1 != 0) {
                 u64 t8 = (u64)HeapOwner((void*)v1);
@@ -41,7 +41,10 @@ void InitF9D0B0(ObjF9D0B0* self, u64 a1) {
             }
         }
     }
-    ReleaseRefAtCold((u8*)self + 0x70);
+    if ((s32)DROP_REF_COUNT(At<u64>((u8*)self + 0x70, 0)) <= 0) {
+        u64 rel0 = At<u64>((u8*)self + 0x70, 0);  // count 2
+        ((void (*)(u64))VtableEntry(rel0, 0x8))(rel0);  // count 2
+    }
     u64 v12 = self->mUnk50;
     if (v12 != 0) {
         u32 t13 = __atomic_fetch_sub(&At<u32>(v12, 0x8), 1, __ATOMIC_ACQ_REL);  // count 400
@@ -56,7 +59,10 @@ void InitF9D0B0(ObjF9D0B0* self, u64 a1) {
             }
         }
     }
-    ReleaseRefAt((u8*)self + 0x40);
+    if ((s32)DROP_REF_COUNT(At<u64>((u8*)self + 0x40, 0)) <= 0) {
+        u64 rel1 = At<u64>((u8*)self + 0x40, 0);  // count 1
+        ((void (*)(u64))VtableEntry(rel1, 0x8))(rel1);  // count 1
+    }
     u64 v24 = self->mUnk20;
     if (self->mUnk10 != v24) {
         if (v24 == 0) {

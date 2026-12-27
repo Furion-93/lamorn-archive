@@ -27,56 +27,56 @@ struct ObjF60590 {
 void InitF60590(ObjF60590* self);
 
 // 0x7100F60590
-void InitF60590(ObjF60590* self) {
+void InitF60590(ObjF60590* self) {  // hot
     DestroyDtor65D7A0((u8*)self + 0x98);
     u64 v0 = self->mUnk90;
     u64 m11;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
-        u64 m5;  // warm 1
-        if (t4 == 0) {  // warm 1
-            m5 = v0;
-        } else {  // warm 1
-            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
-            m5 = p1.y;
+        u64 t4 = (u64)HeapOwner((void*)v0);  // count 197
+        u64 m5;  // count 197
+        if (t4 == 0) {  // count 197
+            m5 = v0;  // count 197
+        } else {
+            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // count 197
+            m5 = p1.y;  // count 197
         }
-        m11 = m5;  // warm 1
+        m11 = m5;  // count 100000
     } else {
-        m11 = v0;
+        m11 = v0;  // count 194
     }
-    u64 v7 = self->mUnk80;
-    u64 m17;
-    if (v7 != 0) {
-        self->mUnk80 = 0;
-        Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(v7, 0x8))(v7, m11);
-        m17 = p2.y;
+    u64 v7 = self->mUnk80;  // count 100000
+    u64 m17;  // count 100000
+    if (v7 != 0) {  // count 100000
+        self->mUnk80 = 0;  // count 191
+        Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(v7, 0x8))(v7, m11);  // count 191
+        m17 = p2.y;  // count 191
     } else {
-        m17 = m11;
+        m17 = m11;  // count 191
     }
-    u64 v10 = self->mUnk48;
-    u64 m23;
-    if (v10 == 0) {
-        m23 = m17;
+    u64 v10 = self->mUnk48;  // count 100000
+    u64 m23;  // count 100000
+    if (v10 == 0) {  // count 100000
+        m23 = m17;  // count 100000
     } else {
-        Pair2 p3 = ((Pair2 (*)(u64, void*))VtableEntry(v10, 0x8))(v10, (u8*)self + 0x40);
-        m23 = p3.y;
+        Pair2 p3 = ((Pair2 (*)(u64, void*))VtableEntry(v10, 0x8))(v10, (u8*)self + 0x40);  // count 100000
+        m23 = p3.y;  // count 100000
     }
-    self->mUnk48 = 0;
-    self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v14 = self->mUnk30;
-        if (v14 != 0) {
-            Pair2 p4 = ((Pair2 (*)(u64, u64))VtableEntry(v14, 0x8))(v14, m23);
-            u64 y4 = p4.y;
+    self->mUnk48 = 0;  // count 100000
+    self->mVtable = Vtable_71017BDA60;  // count 100000
+    if (self->mUnk28 != 0) {  // count 100000
+        u64 v14 = self->mUnk30;  // count 179
+        if (v14 != 0) {  // count 179
+            Pair2 p4 = ((Pair2 (*)(u64, u64))VtableEntry(v14, 0x8))(v14, m23);  // count 176
+            u64 y4 = p4.y;  // count 176
         }
     }
-    if (self->mUnk08 != 0) {
-        u64 v18 = self->mUnk10;  // warm 1
-        if (v18 != 0) {  // warm 1
-            DestroySharedArrays(v18);
-            u64 t9 = (u64)HeapOwner((void*)v18);
-            if (t9 != 0) {
-                ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v18);
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v18 = self->mUnk10;  // count 188
+        if (v18 != 0) {  // count 188
+            DestroySharedArrays(v18);  // count 185
+            u64 t9 = (u64)HeapOwner((void*)v18);  // count 185
+            if (t9 != 0) {  // count 185
+                ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v18);  // count 185
             }
         }
     }

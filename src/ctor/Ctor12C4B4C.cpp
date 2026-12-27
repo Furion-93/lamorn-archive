@@ -71,7 +71,7 @@ u32 Fn_71012C4B4C(Obj12C4B4C* self, u8* a1) {
     if ((u32)(v6 + 1) == 0) {
         m89 = 0;  // cold
     } else {
-        u64 t8 = (u64)v6 & 0x1FFFFull;
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
         u64 v7 = At<u64>(t10, 0);
         u32 m83;
@@ -108,7 +108,7 @@ u32 Fn_71012C4B4C(Obj12C4B4C* self, u8* a1) {
                             if ((u32)(v14 + 1) == 0) {
                                 m54 = 0;  // cold
                             } else {
-                                u64 t12 = (u64)v14 & 0x1FFFFull;
+                                u64 t12 = (u32)v14 & 0x1FFFFu;
                                 u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                                 u8* v15 = At<u8*>(t14, 0);
                                 u32 m47;

@@ -19,42 +19,30 @@ u64 Init9FDC70(Obj9FDC70* self, u64 a1, u8* a2);
 // 0x71009FDC70
 u64 Init9FDC70(Obj9FDC70* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0xE39ED3F7u) {
-        if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
+    switch (v0) {
+        case 0x5844454C: {  // 'XDEL'
+            u64 v1 = self->mUnk48;
+            u64 m0;
+            if (v1 == 0) {
+                m0 = v1;
             } else {
-                if (v0 == 0x41435456u) {
-                    return HandleACTV(self);
-                } else {
-                    if (v0 != 0x49434D50u) {
-                        return Fn_710042FD18(self);
-                    } else {
-                        return Node55868C_ClearPending(self);
-                    }
-                }
+                u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
+                m0 = r6;
             }
-        } else {
-            if (v0 != 0x5844454Cu) {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleICTV(self);
-                }
-            } else {
-                u64 v1 = self->mUnk48;
-                u64 m0;
-                if (v1 == 0) {
-                    m0 = v1;
-                } else {
-                    u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-                    m0 = r6;
-                }
-                self->mUnk48 = 0;
-                return m0;
-            }
+            self->mUnk48 = 0;
+            return m0;
         }
-    } else {
-        return Fn_71009FDD7C(self, a1);
+        case 0x49434D50:  // 'ICMP'  // count 100
+            return Node55868C_ClearPending(self);  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            return HandleICTV(self);  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            return ActivateObject3C29A0(self);  // count 100
+        case 0x41435456:  // 'ACTV'  // count 100
+            return HandleACTV(self);  // count 100
+        case 0xE39ED3F7:  // count 3000
+            return Fn_71009FDD7C(self, a1);  // count 3000
+        default:
+            return Fn_710042FD18(self);  // count 100
     }
 }

@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -16,62 +17,47 @@ struct Obj5AC460 {
 u32 Get5AC460(Obj5AC460* self, u64 a1, u8* a2);
 
 // 0x71005AC460
-u32 Get5AC460(Obj5AC460* self, u64 a1, u8* a2) {
+[[gnu::cold]] u32 Get5AC460(Obj5AC460* self, u64 a1, u8* a2) {
     u8* v0 = At<u8*>(a2, 0x20);
-    u64 v1 = At<u64>(v0, 0xF0);
-    u64 v2 = (u64)(s32)At<u32>(v0, 0xE8);
-    u64 m11;
-    if ((u32)v2 == 0) {
-        u64 t0 = v1 + (v2 << 2);
-        u64 m0 = v1 == t0 ? (u64)kNoParam : At<u64>(v0, 0xB0) + (v1 - v1);
-        m11 = m0;
-    } else {
-        u64 m4;
-        u64 l0 = v1;
-        u64 l1 = v2 << 2;
-        for (;;) {
-            u64 t7 = l1 - 4;
-            u64 nl0 = (u64)l0 + 0x4;
-            if (At<u32>(l0, 0) == 0xCDF88CA0u) {
-                if (l0 == (v1 + (v2 << 2))) {
-                    m4 = (u64)kNoParam;  // cold
-                    break;
-                }
-                m4 = At<u64>(v0, 0xB0) + (l0 - v1);
+    const ParamSet* setP0 = (const ParamSet*)(v0);
+    const u32* keysP0 = setP0->mKeys;
+    s32 nP0 = setP0->mCount;
+    const u32* endP0 = keysP0 + nP0;
+    const u32* itP0 = keysP0;
+    if (nP0 != 0) {
+        for (; itP0 != endP0; ++itP0) {  // count 10000
+            if (*itP0 == 0xCDF88CA0u) {  // count 10000
                 break;
             }
-            if (l1 == 4) {
-                m4 = (u64)kNoParam;
-                break;
-            }
-            l0 = nl0;
-            l1 = t7;
         }
-        m11 = m4;
+    } else {
+        asm("");  // count 1
     }
-    EntityBase* ent0 = FindTypedEntityTwiceOnce((EntityWorld*)a1, At<u32>(m11, 0), 0xCDF88CA0u);
+    const u32* valueP0 = &kParamDefault;
+    if (itP0 != endP0) {
+        valueP0 = &setP0->mValues[itP0 - keysP0];
+    }
+    EntityBase* ent0 = FindTypedEntityTwiceOnce((EntityWorld*)a1, *valueP0, 0xCDF88CA0u);
     if (!ent0) {
         return 0;
     }
     u8* v7 = (u8*)((u64)ent0);
-    u8* v14 = (u8*)self->mUnk08;
     u64 v15 = (u64)(s32)At<u32>(v7, 0xA8);
-    u32 v16 = At<u32>(v14, 0x254);
+    u32 v16 = At<u32>(((u8*)self->mUnk08), 0x254);
     u64 v17 = At<u64>(v7, 0xB0);
     u64 t12 = v17 + (v15 << 2);
     u64 m21;
     if ((s32)(u32)v15 < (s32)1) {
-        m21 = v17;  // cold
+        m21 = v17;  // count 2
     } else {
-        u64 m15;
-        u64 l2 = v17;
-        u64 l3 = v15 & 0x3FFFFFFFFFFFFFFFull;
+        u64 m15;  // count 998
+        u64 l2 = v17;  // count 998
+        u64 l3 = v15 & 0x3FFFFFFFFFFFFFFFull;  // count 998
         for (;;) {
             u64 t14 = l3 >> 1;
-            u64 t16 = l3 + (0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
             u8* t17 = (u8*)((u64)&((f32*)(l2))[t14]);
             u32 v18 = At<u32>(t17, 0);
-            u64 t18 = (v18 < v16) ? t16 : t14;
+            u64 t18 = (v18 < v16) ? (l3 + (0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1))) : t14;
             u64 t19 = (u64)((v18 < v16) ? (u64)((u64)t17 + 0x4) : l2);
             if ((s64)t18 > (s64)0) {
                 l2 = t19;
@@ -81,7 +67,7 @@ u32 Get5AC460(Obj5AC460* self, u64 a1, u8* a2) {
             m15 = t19;
             break;
         }
-        m21 = m15;
+        m21 = m15;  // count 998
     }
     if (t12 == m21) {
         return 0;
@@ -91,8 +77,7 @@ u32 Get5AC460(Obj5AC460* self, u64 a1, u8* a2) {
         if (v20 == 0) {  // cold
             return 0;  // cold
         }
-        u8* t21 = (u8*)((u64)(v20 + ((m21 - v17) << 1)));  // cold
-        if (At<u8>(t21, 0x4) == 0) {  // cold
+        if (At<u8>(((u8*)((u64)(v20 + ((m21 - v17) << 1)))), 0x4) == 0) {  // cold
             return 0;  // cold
         }
         u64 r2 = GetGameState(a1);  // cold

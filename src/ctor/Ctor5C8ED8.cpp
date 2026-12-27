@@ -55,7 +55,7 @@ Floats4f Fn_71005C8ED8(Obj5C8ED8* self, u8* a1, u8* a2) {
     alignas(4) u8 loc24[0xC];
     alignas(16) u8 loc0[0x24];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -321,7 +321,7 @@ Floats4f Fn_71005C8ED8(Obj5C8ED8* self, u8* a1, u8* a2) {
         m56 = m48;
     }
     u32 v26 = self->mUnk20;
-    u64 t63 = (u64)((u64)v26 & 0x1FFFFull);
+    u64 t63 = (u32)v26 & 0x1FFFFu;
     At<u64>(loc0, 0x10) = vgetq_lane_u64(vreinterpretq_u64_f32(m58), 0);
     At<u64>(loc0, 0x18) = vgetq_lane_u64(vreinterpretq_u64_f32(m58), 1);
     u64 t65 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t63];

@@ -31,17 +31,17 @@ u32 Init699248(Obj699248* self, u64 a1, u8* a2, u8* a3) {
     u64 r0 = p0.x;
     u64 y0 = p0.y;
     u32 v5 = self->mUnk268;
-    u64 m28;
+    u32 m28;
     if ((s32)v5 < (s32)1) {
         m28 = (u64)v5;
     } else {
         u32 v6 = At<u32>(a3, 0);
         u64 m22;
-        u64 l0 = y0;
+        u32 l0 = y0;
         u64 l1 = (u64)a3 + 0xC;
         u64 l2 = 0;
         u64 l3 = 0x2C;
-        u64 l4 = (u64)v6;
+        u32 l4 = (u64)v6;
         for (;;) {
             u64 v7 = self->mUnk270;
             u32 t1 = (u32)l4 + 1;

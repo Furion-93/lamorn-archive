@@ -19,7 +19,9 @@ STYLES lists the ways to write the same code that are tried one after the other.
   cold     [[gnu::cold]] on the function: what never ran in the profiling run of the original
   opaque   Opaque() (util/Opaque.h) around kept addresses and constants: 1 where computed, 2 at the first copy
   vary     bits: 1 other operand order of ccmp, 2 loads at their first use, 4 no struct copies, 8 no Arity,
-           16 symbols with a GOT slot used directly (the file that defines them)
+           16 symbols with a GOT slot used directly (the file that defines them),
+           32 trees of comparisons with constants written as the `switch` they come from (scan_switches)
+           64 stack buffers aligned to 4: `add x, x, #4` instead of `orr x, x, #4` for the address of a later field
 
 Files with `// cold` / `// hot` / `// count n` markers (src/auto/pgo*.cpp) are built with a profile of their
 own (write_profile), so they never change the one of the hand-written code. Results are cached in
@@ -112,6 +114,13 @@ def got_targets():
         slots = struct.unpack_from('<%dQ' % ((GOT[1] - GOT[0]) // 8), image, GOT[0] - BASE)
         _GOT = {v + BASE for v in slots if v}
     return _GOT
+
+
+def got_slots():
+    """addresses of the filled GOT slots"""
+    import struct
+    slots = struct.unpack_from('<%dQ' % ((GOT[1] - GOT[0]) // 8), open_orig().image, GOT[0] - BASE)
+    return {GOT[0] + 8 * i for i, v in enumerate(slots) if v}
 
 
 def data_decl(addr, folded=True, direct=False):
@@ -248,6 +257,9 @@ class Lift:
                 if fn.addr <= t < fn.addr + fn.size:
                     self.labels.add(t)
         self.gone = set()  # instructions that another statement replaces
+        self.trees = self.scan_switches() if self.vary & 32 else {}
+        if self.vary & 32 and not self.trees:
+            raise Unsupported('no switch: the same as without 32')
         self.ends = self.scan_loops() if self.ptr == 2 else {}
         self.late = self.scan_late() if self.ptr == 2 else {}
         self.copies = self.scan_copies() if self.ptr == 2 and not self.vary & 4 else {}
@@ -314,6 +326,8 @@ class Lift:
                 self.k = k
             if i.address in self.copies:
                 self.copy(*self.copies[i.address])
+            if i.address in self.trees:
+                self.switch(*self.trees[i.address])
             if i.address in self.skip:
                 self.k += 1
             else:
@@ -502,6 +516,102 @@ class Lift:
             else:
                 self.locals.append((lo, hi))
         self.locals.sort(reverse=True)
+
+    def scan_switches(self):
+        """{address of a tree of comparisons: (register, [(value, target)], default target)}. clang writes a
+        `switch` with far apart values as a binary search: constants, `cmp` of the same register, branches.
+        The tree is followed for every constant in it and for the values between them."""
+        at = {i.address: i for i in self.ins}
+        out, taken = {}, set()
+
+        def walk(a, r, v, seen, cons):
+            """the address outside the tree at which the value v ends up"""
+            regs, start, flags = {}, a, None
+            for _ in range(400):
+                i = at.get(a)
+                if i is None:
+                    return None
+                mn, o = i.mnemonic, split_ops(i.op_str)
+                if mn in ('mov', 'movk') and o[0][0] == 'w' and o[1][0] == '#' and o[0] != r:
+                    n = num(o[1]) & 0xFFFFFFFF
+                    if mn == 'movk':
+                        if o[0] not in regs:
+                            return start
+                        sh = num(o[2].split()[1]) if len(o) > 2 else 0
+                        n = regs[o[0]] & ~(0xFFFF << sh) | n << sh
+                    regs[o[0]] = n
+                elif mn in ('cmp', 'cmn') and o[0] == r and len(o) == 2 and (o[1][0] == '#' or o[1] in regs):
+                    flags = num(o[1]) & 0xFFFFFFFF if o[1][0] == '#' else regs[o[1]]
+                    if mn == 'cmn':
+                        flags = -flags & 0xFFFFFFFF
+                    cons.add(flags)
+                elif mn.startswith('b.') and flags is not None and mn[2:] in CC_INT:
+                    seen.add(i.address)
+                    op, sign = CC_INT[mn[2:]]
+                    x, y = v, flags
+                    if sign == 's':
+                        x, y = x - (x >> 31 << 32), y - (y >> 31 << 32)
+                    seen |= set(range(start, i.address + 4, 4))
+                    hit = {'==': x == y, '!=': x != y, '<': x < y, '<=': x <= y, '>': x > y, '>=': x >= y}[op]
+                    a = start = num(o[0]) if hit else i.address + 4
+                    continue
+                elif mn in ('cbz', 'cbnz') and o[0] == r:
+                    cons.add(0)
+                    seen |= set(range(start, i.address + 4, 4))
+                    a = start = num(o[1]) if (v == 0) == (mn == 'cbz') else i.address + 4
+                    continue
+                elif mn == 'b' and a != start and self.fn.addr < num(o[0]) < self.fn.addr + self.fn.size:
+                    return start
+                else:
+                    return start
+                a += 4
+            return None
+
+        for k, i in enumerate(self.ins):
+            if i.address in taken or i.mnemonic not in ('mov', 'cmp', 'cmn', 'cbz', 'cbnz'):
+                continue
+            r = next((split_ops(j.op_str)[0] for j in self.ins[k:k + 6] if j.mnemonic in ('cmp', 'cmn', 'cbz', 'cbnz')), '')
+            if not re.match(r'w\d+$', r):
+                continue
+            seen, cons, done = set(), set(), set()
+            while True:  # every constant and its neighbours, until the paths show no new one
+                todo = {(c + d) & 0xFFFFFFFF for c in cons | {0x7FFFFFFE} for d in (-1, 0, 1)} - done
+                if not todo:
+                    break
+                for v in todo:
+                    walk(i.address, r, v, seen, cons)
+                done |= todo
+            if len(cons) < 3 or i.address not in seen:
+                continue
+            to = {v: walk(i.address, r, v, set(), set()) for v in done}
+            other = [t for v, t in to.items() if v not in cons]
+            if None in to.values() or not other:
+                continue
+            default = max(set(other), key=other.count)
+            cases = [(v, t) for v, t in to.items() if t != default]
+            inside = [t for a in seen for t in [a] if a in self.labels and a != i.address]
+            outer = {num(split_ops(j.op_str)[-1]) for j in self.ins if j.address not in seen and
+                     (j.mnemonic in ('b', 'cbz', 'cbnz', 'tbz', 'tbnz') or j.mnemonic.startswith('b.'))}
+            if len(cases) < 3 or len(cases) > 200 or outer & set(inside):
+                continue
+            if any(v not in cons for v, _t in cases) and len(cases) > 3 * len(cons):
+                continue
+            out[i.address] = (r, sorted(cases, key=lambda c: (c[1], c[0] ^ 0x80000000)), default)
+            self.gone |= seen
+            self.labels |= {t for _v, t in cases} | {default}
+            taken |= seen
+        return out
+
+    def switch(self, r, cases, default):
+        self.flush()
+        out = 'switch ((s32)(u32)%s) {' % self.rd(r)
+        for n, (v, t) in enumerate(cases):
+            out += ' case (s32)0x%XU:' % v
+            if n + 1 == len(cases) or cases[n + 1][1] != t:
+                out += ' goto L_%X;' % (t - self.fn.addr)
+        for t in {t for _v, t in cases} | {default}:
+            self.branch_to(t)
+        self.emit(out + ' default: goto L_%X; }' % (default - self.fn.addr))
 
     def local(self, off):
         """-> (start of the local at an offset from the entry's sp, offset in it)"""
@@ -973,6 +1083,14 @@ class Lift:
         self.emit('%s = %s;' % (v, val))
         return v
 
+    def got_slot(self, regs, memop):
+        """the GOT slot that a load reads, or None"""
+        m = re.fullmatch(r'\[(\w+)(?:, #(\w+))?\]', memop)
+        if len(regs) != 1 or regs[0][0] != 'x' or not m or m[1] not in self.pages:
+            return None
+        a = self.pages[m[1]] + int(m[2] or '0', 0)
+        return a if GOT[0] <= a < GOT[1] and a in got_slots() else None
+
     def load(self, mn, regs, memop, post):
         if any(r[0] not in 'xwsdq' for r in regs):
             raise Unsupported(mn)
@@ -986,6 +1104,11 @@ class Lift:
                         raise Unsupported('arguments on the stack')
                     self.wr(r, '(u64)(s64)a%d' % n if mn == 'ldrsw' else 'a%d' % n)
                 return
+        slot = self.got_slot(regs, memop)
+        if slot:  # the address of an object, a constant: clang computes from it again inside an atomic's loop
+            self.decls.add('extern ENGINE_API u8 Got_%X[];  // GOT entry 0x%X' % (slot, slot))
+            self.wr(regs[0], '(u64)Got_%X' % slot)
+            return
         a, off, upd = self.address(memop, post)
         t = LOADS.get(mn) or FULL[regs[0][0]]
         if mn == 'ldpsw':
@@ -1578,6 +1701,28 @@ class Lift:
                     return True
         return False
 
+    @staticmethod
+    def table_index(body):
+        """`i = h & 0x1FFFF; i = i << 4; ... *(T*)((u8*)table + i)` -> `table[h & 0x1FFFF]` with 16-byte entries: clang
+        joins the written out shift with the mask (ubfiz), the original has `and` and `lsl` everywhere"""
+        body = list(body)
+        for i, line in enumerate(body):
+            mt = re.match(r'(x\d+) = (\w+) & 0x1FFFFULL;(.*)$', line)
+            if not mt:
+                continue
+            r = mt[1]
+            body[i] = '%s = (u32)%s & 0x1FFFFu;%s' % (r, mt[2], mt[3])
+            j = next((j for j in range(i + 1, min(i + 12, len(body))) if re.search(r'\b%s\b' % r, body[j])), None)
+            sh = j and re.match(r'(x\d+) = \(u64\)%s << 4;' % r, body[j])
+            if not sh:
+                continue
+            k = next((k for k in range(j + 1, min(j + 14, len(body))) if re.search(r'\b%s\b' % sh[1], body[k])), None)
+            use = k and re.search(r'\(\(u8\*\)(\w+) \+ %s\)' % sh[1], body[k])
+            if use:
+                body[k] = body[k].replace(use[0], '((u8*)&((u8 (*)[16])%s)[%s])' % (use[1], sh[1]))
+                body[j] = '%s = %s;' % (sh[1], r)
+        return body
+
     def source_order(self, body):
         """Put a block that only one forward branch reaches where the source has it: `if (c) goto L; ... L: ...`
         -> `if (c) { ... }`. order 1: only blocks that jump back (clang moved them out of the way), 2: all that
@@ -1675,7 +1820,7 @@ class Lift:
             body.append('%s %s;' % (t, ', '.join(vs)))
         for lo, hi in self.locals:
             if lo in self.used_locals:
-                body.append('alignas(%d) u8 L_%X[%d];' % (min(8, -lo & lo), -lo, hi - lo))
+                body.append('alignas(%d) u8 L_%X[%d];' % (min(4 if self.vary & 64 else 8, -lo & lo), -lo, hi - lo))
         body += init
         if self.sret:
             body.append('x8 = (u64)&r;')
@@ -1692,6 +1837,7 @@ class Lift:
                 body.append(line + ('  // count %d' % c if c else '  // cold'))
             else:
                 body.append(line + (rare if at in cold else ''))
+        body = self.table_index(body)
         if self.order:
             body = self.source_order(body)
             if body is None:

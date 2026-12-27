@@ -68,7 +68,7 @@ u64 InitF4E198(ObjF4E198* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 m0 = l8;
                 break;
             }
-            u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v6 & 0x1FFFFull)]);
+            u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v6 & 0x1FFFFu)]);
             u64 v8 = At<u64>(t5, 0);
             if (v8 == 0) {
                 u64 t6 = l12 - 4;

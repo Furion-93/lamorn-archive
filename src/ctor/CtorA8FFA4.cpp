@@ -27,7 +27,7 @@ Pair2 Fn_7100A8FFA4(ObjA8FFA4* self) {
     if ((u32)((u32)r0 & 0xFFFFu) == 0) {
         m56 = 1;
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u64 r1 = CInputStream_ReadLong(self);
             Pair2 p2 = ((Pair2 (*)(void*))CInputStream_ReadShort)(self);

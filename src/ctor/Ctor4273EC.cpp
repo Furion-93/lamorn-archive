@@ -267,7 +267,7 @@ void Fn_71004273EC(Obj4273EC* self, u8* a1, u8* a2) {
                             m51 = a2;
                         }
                         if (!(m17 == 0)) {
-                            u64 l10 = (u64)m17;
+                            u32 l10 = (u64)m17;
                             for (;;) {
                                 u32 v50 = self->mUnk178;
                                 u32 v51 = self->mUnk17C;

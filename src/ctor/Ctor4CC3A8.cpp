@@ -145,9 +145,8 @@ u32 Fn_71004CC3A8(Obj4CC3A8* self, u8* a1) {
                                 tail9:;
                                 {
                                     u32 v20 = At<u32>((void*)v3, 0xC0);
-                                    u64 t8 = (u64)((u64)v20 & 0x1FFFFull);
-                                    u64 t9 = (u64)(t8 << 4);
-                                    u64 t10 = (u64)((u8*)a1 + 0x570160) + t9;
+                                    u64 t8 = (u32)v20 & 0x1FFFFu;
+                                    u64 t10 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t8];
                                     u64 v21 = At<u64>((void*)t10, 0x0);
                                     u64 v22 = At<u64>((void*)v21, 0x0);
                                     u64 v23 = At<u64>((void*)v22, 0x10);
@@ -439,9 +438,8 @@ u32 Fn_71004CC3A8(Obj4CC3A8* self, u8* a1) {
                             tail18:;
                             {
                                 u32 v76 = At<u32>((void*)v3, 0xC0);
-                                u64 t62 = (u64)((u64)v76 & 0x1FFFFull);
-                                u64 t63 = (u64)(t62 << 4);
-                                u64 t64 = (u64)((u8*)m137) + t63;
+                                u64 t62 = (u32)v76 & 0x1FFFFu;
+                                u64 t64 = (u64)&((u8 (*)[16])((u8*)m137))[t62];
                                 u64 v77 = At<u64>((void*)t64, 0x0);
                                 u64 v78 = At<u64>((void*)v77, 0x0);
                                 u64 v79 = At<u64>((void*)v78, 0x10);
@@ -589,8 +587,8 @@ u32 Fn_71004CC3A8(Obj4CC3A8* self, u8* a1) {
                 f32 t91 = v109 - v110;
                 f32 v112 = At<f32>((void*)v107, 0x44);
                 u32 v113 = self->mUnk88;
-                u64 t92 = (u64)((u64)v113 & 0x1FFFFull);
-                u64 t93 = (u64)((u64)(u64)a1 + (t92 << 4));
+                u64 t92 = (u32)v113 & 0x1FFFFu;
+                u64 t93 = (u64)&((u8 (*)[16])((u64)a1))[t92];
                 f32 t94 = v112 - v111;
                 f32 t95 = t94 * t94;
                 u64 t96 = (u64)((u8*)t93) + 0x570160ull;

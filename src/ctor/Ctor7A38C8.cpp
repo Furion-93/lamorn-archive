@@ -14,7 +14,7 @@ struct Obj7A38C8 {
 f32 Get7A38C8(Obj7A38C8* self, u8* a1);
 
 // 0x71007A38C8
-f32 Get7A38C8(Obj7A38C8* self, u8* a1) {
+[[gnu::cold]] f32 Get7A38C8(Obj7A38C8* self, u8* a1) {
     u64 v0 = self->mUnk50;
     u64 v1 = (u64)(s32)self->mUnk48;
     u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u;
@@ -37,8 +37,8 @@ f32 Get7A38C8(Obj7A38C8* self, u8* a1) {
             u64 t8 = l0 + t5 * 0x14ull;
             u32 v3 = At<u32>(t8, 0);
             u64 t9 = t5;
-            if (v3 < v2)  // warm 100
-                t9 = (u64)((u64)((u64)(l1 + t6)));  // warm 100
+            if (v3 < v2)
+                t9 = (u64)((u64)((u64)(l1 + t6)));
             u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);
             if ((s64)t9 > (s64)0) {
                 l0 = t10;
@@ -59,9 +59,9 @@ f32 Get7A38C8(Obj7A38C8* self, u8* a1) {
         u32 v5 = At<u32>(m7, 0);
         f32 m11;
         if (v4 >= v5) {
-            u64 v6 = self->mUnk60;
+            u64 v6 = self->mUnk60;  // cold
             f32 m8;
-            if (v6 == 0) {
+            if (v6 == 0) {  // cold
                 m8 = 0.0f;
             } else {
                 u64 t12 = (s64)(m7 - v0) >> 2;

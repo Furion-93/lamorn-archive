@@ -58,29 +58,19 @@ u64 Fn_71007029EC(Obj7029EC* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
     if ((s32)v0 <= (s32)0x5844454Bu) {
         if ((s32)v0 > (s32)0xB58BCC96u) {
             if ((s32)v0 > (s32)0x4201B88u) {
-                if ((s32)v0 <= (s32)0x41435455u) {
-                    if (v0 == 0x4201B89u) {
-                        return Fn_71007037B4(self);
-                    } else {
-                        if (v0 != 0x41434D50u) {
-                            goto tail2;
-                        } else {
-                            return Fn_ActivateObject3C29A0(self, a1, a2);
-                        }
-                    }
-                } else {
-                    if (v0 == 0x41435456u) {
+                switch (v0) {
+                    case 0x49435456:  // 'ICTV'  // cold
+                        return Fn_71005072C4(self, a1, a2);  // cold
+                    case 0x41434D50:  // 'ACMP'
+                        return Fn_ActivateObject3C29A0(self, a1, a2);
+                    case 0x41435456:  // 'ACTV'
                         return Fn_7100507A34(self, a1, a2);
-                    } else {
-                        if (v0 == 0x49434D50u) {
-                            return Fn_Node55868C_ClearPending(self, a1, a2);
-                        } else {
-                            if (v0 != 0x49435456u) {
-                                goto tail2;
-                            } else {
-                                return Fn_71005072C4(self, a1, a2);
-                            }
-                        }
+                    case 0x49434D50:  // 'ICMP'
+                        return Fn_Node55868C_ClearPending(self, a1, a2);
+                    case 0x4201B89:
+                        return Fn_71007037B4(self);
+                    default: {
+                        goto tail2;
                     }
                 }
             } else {
@@ -202,8 +192,8 @@ u64 Fn_71007029EC(Obj7029EC* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
                         goto tail7;
                     }
                     {
-                        u64 t13 = (u64)((u64)v22 & 0x1FFFFull);
-                        u64 t14 = (u64)((u64)(u64)a1 + (t13 << 4));
+                        u64 t13 = (u32)v22 & 0x1FFFFu;
+                        u64 t14 = (u64)&((u8 (*)[16])((u64)a1))[t13];
                         u64 t15 = (u64)((u8*)t14) + 0x570160ull;
                         u64 v23 = At<u64>((void*)t15, 0x0);
                         if (v23 == 0) {

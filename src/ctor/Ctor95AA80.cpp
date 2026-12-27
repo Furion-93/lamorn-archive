@@ -31,7 +31,7 @@ u64 Init95AA80(Obj95AA80* self, u64 a1) {
     u64 r1 = CInputStream_ReadShort(self);
     u32 t0 = (u32)r1 & 0xFFFFu;
     if (!((u32)((u32)r1 & 0xFFFFu) == 0)) {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         bool again;
 #pragma nounroll
         do {  // warm

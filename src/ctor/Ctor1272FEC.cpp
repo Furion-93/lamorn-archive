@@ -37,7 +37,7 @@ u32 Fn_7101272FEC(Obj1272FEC* self, u8* a1) {
     if ((u32)(v6 + 1) == 0) {
         return 0;
     }
-    u64 t2 = (u64)((u64)v6 & 0x1FFFFull);
+    u64 t2 = (u32)v6 & 0x1FFFFu;
     u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t2]);
     u8* v7 = At<u8*>(t4, 0);
     if (v7 == 0) {
@@ -90,7 +90,7 @@ u32 Fn_7101272FEC(Obj1272FEC* self, u8* a1) {
     if ((u32)(v16 + 1) == 0) {
         return 0;
     }
-    u64 t14 = (u64)((u64)v16 & 0x1FFFFull);
+    u64 t14 = (u32)v16 & 0x1FFFFu;
     u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
     u8* v17 = At<u8*>(t16, 0);
     if (v17 == 0) {

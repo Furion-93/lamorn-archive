@@ -37,28 +37,28 @@ struct Obj940764 {
 void Fn_7100940764(Obj940764* self, u64 a1) __asm__("Fn_7100940764");
 
 // 0x7100940764
-void Fn_7100940764(Obj940764* self, u64 a1) {
+[[gnu::cold]] void Fn_7100940764(Obj940764* self, u64 a1) {
     ComponentBaseCtor(self, a1);
     At<u64>(self, 0xA4) = 0;
     self->mVtable = Vtable_7101815658;
-    self->mUnk70 = G_71012C3710;
-    self->mUnk78 = 0;
-    self->mUnkA0 = 0xFFFFFFFF;
-    At<u64>(self, 0xB4) = 0;
-    At<u64>(self, 0xBC) = 0;
-    At<u64>(self, 0xC4) = 0;
-    At<u64>(self, 0xCC) = 0;
-    self->mUnk90 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk98 = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0xAC) = 0xFFFFFFFF00000000;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
     self->mUnk68 = self;
+    self->mUnk70 = G_71012C3710;
+    self->mUnk78 = 0;
     self->mUnk80 = 0;
     self->mUnk88 = 0;
+    self->mUnk90 = 0xFFFFFFFFFFFFFFFF;
+    self->mUnk98 = 0xFFFFFFFFFFFFFFFF;
+    self->mUnkA0 = 0xFFFFFFFF;
+    At<u64>(self, 0xAC) = 0xFFFFFFFF00000000;
+    At<u64>(self, 0xB4) = 0;
+    At<u64>(self, 0xBC) = 0;
+    At<u64>(self, 0xC4) = 0;
+    At<u64>(self, 0xCC) = 0;
     Fn_7100461E8C((u8*)self + 0xD4, 0);
     self->mUnkDC = 0;
     self->mUnkE4 = 0;

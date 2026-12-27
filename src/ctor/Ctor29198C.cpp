@@ -146,7 +146,7 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
    goto tail4;
   }
   {
-   u64 t9 = (u64)((u64)v10 & 0x1FFFFull);
+   u64 t9 = (u32)v10 & 0x1FFFFu;
    u64 t10 = (u64)((Stride<16>*)(u64)a1 + t9);
    u64 t11 = (u64)((u8*)t10) + 0x570160ull;
    u64 v11 = At<u64>((void*)t11, 0x0);
@@ -261,7 +261,7 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
    goto tail12;
   }
   {
-   u64 t19 = (u64)((u64)v22 & 0x1FFFFull);
+   u64 t19 = (u32)v22 & 0x1FFFFu;
    u64 t20 = (u64)((Stride<16>*)(u64)a1 + t19);
    u64 t21 = (u64)((u8*)t20) + 0x570160ull;
    u64 v23 = At<u64>((void*)t21, 0x0);
@@ -449,7 +449,7 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
      goto tail32;
     }
     {
-     u64 t38 = (u64)((u64)v48 & 0x1FFFFull);
+     u64 t38 = (u32)v48 & 0x1FFFFu;
      u64 t39 = (u64)((Stride<16>*)(u64)a1 + t38);
      u64 t40 = (u64)((u8*)t39) + 0x570160ull;
      u64 v49 = At<u64>((void*)t40, 0x0);
@@ -555,7 +555,7 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
       goto tail42;
      }
      {
-      u64 t54 = (u64)((u64)v61 & 0x1FFFFull);
+      u64 t54 = (u32)v61 & 0x1FFFFu;
       u64 t55 = (u64)((Stride<16>*)(u64)a1 + t54);
       u64 t56 = (u64)((u8*)t55) + 0x570160ull;
       u64 v62 = At<u64>((void*)t56, 0x0);
@@ -998,9 +998,8 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
                  m283 = l14;
                  goto tail85;
                 } else {
-                 u64 t80 = (u64)((u64)v124 & 0x1FFFFull);
-                 u64 t81 = (u64)(t80 << 4);
-                 u64 t82 = (u64)((u8*)v96 + 0x570160) + t81;
+                 u64 t80 = (u32)v124 & 0x1FFFFu;
+                 u64 t82 = (u64)&((u8 (*)[16])((u8*)v96 + 0x570160))[t80];
                  u64 v125 = At<u64>((void*)t82, 0x0);
                  if (v125 == 0) {
                   m281 = l13;
@@ -1089,9 +1088,8 @@ Pair2 Fn_710029198C(Obj29198C* self, u64 a1, u8* a2, u32 a3, u8* a4) {
                       m283 = v134;
                       goto tail85;
                      } else {
-                      u64 t89 = (u64)((u64)v133 & 0x1FFFFull);
-                      u64 t90 = (u64)(t89 << 4);
-                      u64 t91 = (u64)((u8*)v96 + 0x570160) + t90;
+                      u64 t89 = (u32)v133 & 0x1FFFFu;
+                      u64 t91 = (u64)&((u8 (*)[16])((u8*)v96 + 0x570160))[t89];
                       u64 v135 = At<u64>((void*)t91, 0x0);
                       if (v135 == 0) {
                        m281 = m275;

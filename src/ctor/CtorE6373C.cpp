@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -16,46 +17,40 @@ struct ObjE6373C {
 u64 InitE6373C(ObjE6373C* self, f64 f0);
 
 // 0x7100E6373C
-u64 InitE6373C(ObjE6373C* self, f64 f0) {
-    u64 v0 = self->mUnk98;
+u64 InitE6373C(ObjE6373C* self, f64 f0) {  // hot 10000
+    auto* keep = Opaque(self);
     f32 m1;
+    u64 v0 = keep->mUnk98;
     f32 m0;
-    if (v0 == 0) {
-        f32 v1 = self->mUnk84;  // cold
-        f64 t0 = (f64)v1;  // cold
-        f64 t1 = t0 * f0;  // cold
-        f32 t2 = (f32)t1;  // cold
+    if ((u64)(keep->mUnk98) == 0) {
+        f32 t2 = (f32)(f64)((f64)((f64)(f32)(keep->mUnk84)) * f0);  // cold
         f32 t3 = t2 * 1024.0f;  // cold
         f32 t4 = t3 + 0.5f;  // cold
-        f32 t5 = __builtin_floorf(t4);  // cold
-        f32 v2 = self->mUnk7C;  // cold
+        f32 t5 = __builtin_floorf(t4);  // warm 100
+        f32 v2 = keep->mUnk7C;  // cold
         m1 = t5;  // cold
         m0 = v2;  // cold
     } else {
-        f32 v3 = self->mUnk7C;
-        f32 v4 = At<f32>(v0, 0);
-        f32 t6 = v3 * v4;
+        f32 v3 = keep->mUnk7C;
+        f32 v4 = At<f32>(v0, 0);  // cold
+        f32 t6 = v3 * v4;  // warm 100
         f64 t7 = (f64)v4;
         f64 t8 = t7 * f0;
         f32 t9 = t6 * 1024.0f;
         f32 t10 = (f32)t8;
         f32 t11 = t9 + 0.5f;
+        f32 t15 = (f32)(__builtin_floorf(t11)) * 0.0009765625f;
         f32 t12 = t10 * 1024.0f;
-        f32 t13 = __builtin_floorf(t11);
-        f32 t14 = t12 + 0.5f;
-        f32 t15 = t13 * 0.0009765625f;
-        f32 t16 = __builtin_floorf(t14);
-        m1 = t16;
+        m1 = (f32)(__builtin_floorf((f32)(t12 + 0.5f)));
         m0 = t15;
     }
     f32 t17 = m1 * 0.0009765625f;
     if (m0 != t17) {
-        f32 v5 = self->mUnk84;  // cold
-        f64 t18 = (f64)v5;  // cold
+        [[gnu::nodebug]] f64 t18 = (f64)(f32)(keep->mUnk84);  // cold
         f64 t19 = t18 * f0;  // cold
         f32 t20 = (f32)t19;  // cold
-        self->mUnk7C = t20;  // cold
-        return Init416CA4(self);  // cold
+        keep->mUnk7C = t20;  // cold
+        return Init416CA4(keep);  // cold
     }
-    return (u64)self;
+    return (u64)keep;
 }

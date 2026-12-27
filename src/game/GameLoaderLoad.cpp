@@ -45,15 +45,7 @@ void AssignCheckpoint(Checkpoint* to, const Checkpoint* from) __asm__("_ZN14Keye
 // --- music -------------------------------------------------------------------------------------------------
 
 extern const Mtx34 kIdentity __asm__("g_71013C0168");  // 0x71013C0168
-void FinishAudioSlot(const u32* voice);                // 0x71000A3E40
 void StopAllSounds() __asm__("Fn_710023842C");         // 0x710023842C
-
-// gAudioSlotCount (0x7101833118) and gAudioSlots (0x7101833120) as one object
-struct AudioSlotTable {
-    s32 mCount;
-    AudioSlot mSlots[128];
-};
-extern AudioSlotTable gAudioSlotTable __asm__("gAudioSlotCount");
 
 INLINE void StartMusic(const AssetRef& music) {
     StreamSource source(music);
@@ -259,7 +251,7 @@ struct AssetId {
     u64 mWords[2];
 };
 struct AssetNames;
-extern AssetNames* gAssetNames __asm__("gAppResUnk18");  // 0x7101874DF8, the same object as gTypeRegistry
+extern AssetNames* gAssetNames __asm__("gAppResUnk18");  // 0x7101874DF8, the same object as gRoomRegistry
 AssetId FindAssetId(AssetNames* names, const char* name) __asm__("_Z9GetEA59E0P9ObjEA59E0Ph");  // 0x7100EA59E0
 // 0x7100938A20, only one that belongs to the module
 AssetId FindAssetIdOf(AssetNames* names, const char* name, u64 tag) __asm__("_Z9Get938A20P9Obj938A20mmf");

@@ -36,7 +36,7 @@ void InitFA8F6C(ObjFA8F6C* self, u64 a1) {
     u32 t0 = v0 & 0xF8u;
     if (t0 == 0xD8u) {
         u32 v1 = self->mUnk100;
-        u64 t1 = (u64)v1 & 0x1FFFFull;
+        u64 t1 = (u32)v1 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + t1));
         u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
         u64 v2 = At<u64>(t3, 0);

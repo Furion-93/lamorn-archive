@@ -4,6 +4,7 @@
 #include "util/Opaque.h"
 #include "game/InputStream.h"
 #include "game/EntityWorld.h"
+#include "game/GameVariables.h"
 #include "util/FastMath.h"
 #include "util/String.h"
 #include "util/ObjId.h"
@@ -262,33 +263,29 @@ f32 FindValue7874CC(const Owner7874CC* o, u32 key) {
     return 0.0f;  // warm 10
 }
 
-// --- 0x71008C4788: virtual check on an optional child
-struct Child8C4788 {
+// --- 0x71008C4788: whether the map directory of a game knows by itself how much of the game is done
+struct MapDirectoryCalls {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
-    virtual bool Check();  // +0x30
+    // +0x30, then the percentage is at 0x0C, else it is worked out from what is known of the places (0x71008C47D0)
+    virtual bool HasStoredPercentage();
 };
 
-struct Owner8C4788 {
-    u8 _pad0[0x81C20];
-    Child8C4788* mChild;  // 0x81C20
-};
-
-bool CheckChild8C4788(Owner8C4788* o);  // 0x71008C4788
+bool HasStoredPercentage(GameState* state) __asm__("_Z16CheckChild8C4788P11Owner8C4788");
 
 // 0x71008C4788
-[[gnu::cold]] bool CheckChild8C4788(Owner8C4788* o) {
-    Child8C4788* c = o->mChild;
+[[gnu::cold]] bool HasStoredPercentage(GameState* state) {
+    MapDirectoryCalls* directory = (MapDirectoryCalls*)state->mMapDirectory;
     bool r;
-    if (c)  // hot
-        r = c->Check();
+    if (directory)  // hot
+        r = directory->HasStoredPercentage();
     else
         __asm__ volatile("");  // cold
-    return c && r;
+    return directory && r;
 }
 
 // --- 0x71008F18BC: allocates a one-byte flag
@@ -845,7 +842,7 @@ void Destroy7B9B60(Buffers7B9B60* o) {
     DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[3]);
     DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[2]);
     DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[1]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[0]);
+    DestroySoundSmallBuffer((SoundSmallBuffer*)Opaque(o)->mBuffers[0]);
 }
 
 // --- 0x71007C6C34: derived object with an id and a 16-byte key

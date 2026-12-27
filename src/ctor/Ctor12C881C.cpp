@@ -28,7 +28,8 @@ u64 Init12C881C(Obj12C881C* self, u64 a1);
 
 // 0x71012C881C
 u64 Init12C881C(Obj12C881C* self, u64 a1) {
-    alignas(16) u8 frame[0x40];
+    alignas(16) u8 loc10[0x30];
+    alignas(16) u8 loc0[0x10];
     self->mUnkA8 = 0xFFFFFFFF;
     u64 r0 = Fn_71012C86D0(self, a1);
     u64 r1 = FindEntityRecord2571E4(r0, a1);
@@ -42,30 +43,30 @@ u64 Init12C881C(Obj12C881C* self, u64 a1) {
         f32 m0;
         u64 m3;
         if (v1 == 0) {
-            f64 v2 = At<f64>(r1, 0x58);
-            f64 v3 = At<f64>(r1, 0x128);
-            f64 v4 = At<f64>(r1, 0x30);
-            f32 t2 = (f32)(v2 - v3);
-            f32 t3 = (f32)(v4 - v3);
-            m5 = v0;
-            m0 = t3 - t2;
-            m3 = r1;
+            f64 v2 = At<f64>(r1, 0x58);  // cold
+            f64 v3 = At<f64>(r1, 0x128);  // cold
+            f64 v4 = At<f64>(r1, 0x30);  // cold
+            f32 t2 = (f32)(v2 - v3);  // cold
+            f32 t3 = (f32)(v4 - v3);  // cold
+            m5 = v0;  // cold
+            m0 = t3 - t2;  // cold
+            m3 = r1;  // cold
         } else {
-            new (frame + 0x10) Result(Pose1B7C1C_GetMatrix(r1));
-            Fn_71004D18A0(frame + 0x10);
-            f32 v5 = At<f32>(frame, 0x18);
-            f32 v6 = At<f32>(frame, 0x28);
-            f32 v7 = At<f32>(frame, 0x38);
+            new (loc10) Result(Pose1B7C1C_GetMatrix(r1));
+            Fn_71004D18A0(loc10);
+            f32 v5 = At<f32>(loc10, 0x8);
+            f32 v6 = At<f32>(loc10, 0x18);
+            f32 v7 = At<f32>(loc10, 0x28);
             u64 r4 = Fn_71012C8934(self, a1);
-            At<u64>(frame, 0) = At<u64>(r4, 0xD4);
-            At<u32>(frame, 0x8) = At<u32>(r4, 0xDC);
-            u64 r5 = CanNormalizeVec(frame);
+            At<u64>(loc0, 0x0) = At<u64>(r4, 0xD4);
+            At<u32>(loc0, 0x8) = At<u32>(r4, 0xDC);
+            u64 r5 = CanNormalizeVec(loc0);
             if (!((((u32)r5 >> 0) & 1) != 0)) {
-                At<f32>(frame, 0) = v5;
-                At<f32>(frame, 0x4) = v6;
-                At<f32>(frame, 0x8) = v7;
+                At<f32>(loc0, 0x0) = v5;
+                At<f32>(loc0, 0x4) = v6;
+                At<f32>(loc0, 0x8) = v7;
             }
-            SafeNormalize80E530(frame);
+            SafeNormalize80E530(loc0);
             u64 r7 = Fn_7100B5BD60(r0);
             u64 v10 = self->mUnk08;
             m5 = v10;

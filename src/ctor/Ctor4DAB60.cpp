@@ -68,8 +68,8 @@ u32 Fn_71004DAB60(Obj4DAB60* self, Arg1_4DAB60* a1, Arg2_4DAB60* a2, f32 f0) {
     }
     u32 v12 = At<u32>(m0, 0);
     f32 v13 = At<f32>(v9, 0x178);
-    u64 t7 = (u64)v12 & 0x1FFFFull;
-    u8* t8 = (u8*)((u64)((u64)self + (t7 << 4)));
+    u64 t7 = (u32)v12 & 0x1FFFFu;
+    u8* t8 = (u8*)((u64)&((u8 (*)[16])(self))[t7]);
     u8* t9 = (u8*)((u64)(t8) + 0x570160ull);
     u8* v14 = At<u8*>(t9, 0);
     f32 v15 = At<f32>(v14, 0x394);

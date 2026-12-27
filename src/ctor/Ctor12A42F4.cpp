@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -23,7 +24,7 @@ u32 Fn_71012A42F4(Obj12A42F4* self, u8* a1) {
     u64 v0 = self->mUnk20;
     u64 v1 = At<u64>(v0, 0x38);
     u32 v2 = self->mUnkA0;
-    u64 t0 = (u64)v2 & 0x1FFFFull;
+    u64 t0 = (u32)v2 & 0x1FFFFu;
     f32 v3 = At<f32>(v1, 0xC);
     f32 v4 = At<f32>(v1, 0x2C);
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
@@ -35,7 +36,7 @@ u32 Fn_71012A42F4(Obj12A42F4* self, u8* a1) {
     if ((u32)(v8 + 1) == 0) {
         m45 = 0;
     } else {
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v8 & 0x1FFFFull)];
+        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v8 & 0x1FFFFu)];
         u64 v9 = At<u64>(t5, 0);
         u32 m38;
         if (v9 == 0) {
@@ -63,7 +64,7 @@ u32 Fn_71012A42F4(Obj12A42F4* self, u8* a1) {
                         } else {
                             u64 v14 = At<u64>(v12, 0x38);
                             f32 t8 = At<f32>(v14, 0x3C) - v3;
-                            f32 v16 = At<f32>(v14, 0x44);
+                            f32 v16 = At<f32>(Opaque(v14), 0x44);
                             f32 t9 = v16 - v4;
                             f32 t10 = __builtin_elementwise_fma(t8, t8, 0.0f);
                             f32 t11 = __builtin_elementwise_fma(t9, t9, t10);
@@ -72,7 +73,7 @@ u32 Fn_71012A42F4(Obj12A42F4* self, u8* a1) {
                                 f32 v17 = At<f32>(v1, 0x8);  // cold
                                 f32 v18 = At<f32>(v1, 0x18);  // cold
                                 f32 t12 = v18 * 0.0f;  // cold
-                                f32 v19 = At<f32>(v1, 0x28);  // cold
+                                f32 v19 = At<f32>(Opaque(v1), 0x28);  // cold
                                 [[gnu::nodebug]] f32 t13 = __builtin_elementwise_fma(v17, t8, t12);  // cold
                                 f32 v20 = G_71013BEB1C;  // cold
                                 f32 t14 = __builtin_elementwise_fma(v19, t9, t13);  // cold

@@ -26,10 +26,12 @@ void Fn_71010A7964(Obj10A7964* self) {
     ResetValueRange((u8*)self + 0xC8);
     ResetValueRange((u8*)self + 0xF8);
     ResetValueRange((u8*)self + 0x128);
-    At<u32>(self, 0x171) = 0;
     self->mUnk158 = FloatPair(60.0f, 33.75f);
     self->mUnk160 = FloatPair(120.0f, -50.0f);
     self->mUnk168 = FloatBits(50.0f);
     self->mUnk170 = 1;
-    At<u16>(self, 0x175) = 0x100;
+    u8* far0 = (u8*)self + 0x171;
+    asm("" : "+r"(far0));
+    At<u32>(far0, 0) = 0;
+    At<u16>(far0, 0x4) = 0x100;
 }

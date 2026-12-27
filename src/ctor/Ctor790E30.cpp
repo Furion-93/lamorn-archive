@@ -85,7 +85,7 @@ u64 Fn_7100790E30(Obj790E30* self, u8* a1, u64 a2) {
                     u32 v3 = (u32)At<u8>((void*)v2, 0x178);
                     if (!(v3 != 0)) {
                         u32 v4 = self->mUnk120;
-                        u64 t0 = (u64)((u64)v4 & 0x1FFFFull);
+                        u64 t0 = (u32)v4 & 0x1FFFFu;
                         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
                         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
                         u64 v5 = At<u64>((void*)t2, 0x0);
@@ -187,7 +187,7 @@ u64 Fn_7100790E30(Obj790E30* self, u8* a1, u64 a2) {
                                     f32 t14 = (t13 >= 0.0f) ? 1.0f : t12;
                                     f32 r6 = Fn_acosf(t14);
                                     u32 v26 = self->mUnk120;
-                                    u64 t15 = (u64)((u64)v26 & 0x1FFFFull);
+                                    u64 t15 = (u32)v26 & 0x1FFFFu;
                                     u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                                     u64 v27 = At<u64>((void*)t17, 0x0);
                                     u64 v28 = At<u64>((void*)v27, 0x0);
@@ -265,7 +265,7 @@ u64 Fn_7100790E30(Obj790E30* self, u8* a1, u64 a2) {
             if ((u32)(v38 + 0x1u) == 0) {
                 return m49;
             } else {
-                u64 t28 = (u64)((u64)v38 & 0x1FFFFull);
+                u64 t28 = (u32)v38 & 0x1FFFFu;
                 u64 t30 = (u64)&((Elem10*)((u8*)m51 + 0x570160))[t28];
                 u64 v39 = At<u64>((void*)t30, 0x0);
                 if (v39 == 0) {
@@ -392,7 +392,7 @@ u64 Fn_7100790E30(Obj790E30* self, u8* a1, u64 a2) {
                                                             f32 v61 = self->mUnk144;
                                                             f32 t62 = __builtin_elementwise_fma(v55, m63, t61);
                                                             u32 v62 = self->mUnk120;
-                                                            u64 t63 = (u64)((u64)v62 & 0x1FFFFull);
+                                                            u64 t63 = (u32)v62 & 0x1FFFFu;
                                                             f32 t64 = m61 * v60;
                                                             f32 v63 = self->mUnk164;
                                                             f32 t65 = __builtin_elementwise_fma(v61, vgetq_lane_f32(m64, 0), t64);
@@ -537,7 +537,7 @@ u64 Fn_7100790E30(Obj790E30* self, u8* a1, u64 a2) {
                                                         f32 v90 = self->mUnk144;
                                                         f32 t110 = __builtin_elementwise_fma(v84, m78, t109);
                                                         u32 v91 = self->mUnk120;
-                                                        u64 t111 = (u64)((u64)v91 & 0x1FFFFull);
+                                                        u64 t111 = (u32)v91 & 0x1FFFFu;
                                                         f32 t112 = m76 * v89;
                                                         f32 v92 = self->mUnk164;
                                                         f32 t113 = __builtin_elementwise_fma(v90, vgetq_lane_f32(m79, 0), t112);

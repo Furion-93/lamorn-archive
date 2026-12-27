@@ -248,7 +248,7 @@ Ret5A0E38 Init5A0E38(Obj5A0E38* self, u8* a1, u64 a2, f32 f0) {
                     m26 = m5;
                     goto tail1;
                 } else {
-                    u64 t34 = (u64)((u64)v35 & 0x1FFFFull);
+                    u64 t34 = (u32)v35 & 0x1FFFFu;
                     u64 t35 = (u64)((Stride<16>*)(u64)a1 + t34);
                     u64 t36 = (u64)((u8*)t35) + 0x570160ull;
                     u64 v36 = At<u64>((void*)t36, 0x0);

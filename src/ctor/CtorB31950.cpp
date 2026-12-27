@@ -20,40 +20,8 @@ u64 InitB31950(ObjB31950* self, u64 a1, u8* a2);
 // 0x7100B31950
 u64 InitB31950(ObjB31950* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 <= (s32)0x49434D4Fu) {
-        if ((s32)v0 > (s32)0x41434D4Fu) {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
-            } else {
-                if (v0 != 0x41435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleACTV(self);
-                }
-            }
-        } else {
-            if (v0 == 0x91A2E796u) {
-                return Fn_7100B31A8C(self, a1);
-            } else {
-                if (v0 != 0xAC5D363Au) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return Fn_7100B31AE0(self, a1);
-                }
-            }
-        }
-    } else {
-        if (v0 != 0x5844454Cu) {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            } else {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleICTV(self);
-                }
-            }
-        } else {
+    switch (v0) {
+        case 0x5844454C: {  // 'XDEL'
             u64 v1 = self->mUnk48;
             u64 m0;
             if (v1 == 0) {
@@ -65,5 +33,19 @@ u64 InitB31950(ObjB31950* self, u64 a1, u8* a2) {
             self->mUnk48 = 0;
             return m0;
         }
+        case 0xAC5D363A:  // count 100
+            return Fn_7100B31AE0(self, a1);  // count 100
+        case 0x41435456:  // 'ACTV'  // count 100
+            return HandleACTV(self);  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            return HandleICTV(self);  // count 100
+        case 0x91A2E796:  // count 100
+            return Fn_7100B31A8C(self, a1);  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            return ActivateObject3C29A0(self);  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            return Node55868C_ClearPending(self);  // count 100
+        default:  // count 100
+            return Fn_710042FD18(self);  // count 100
     }
 }

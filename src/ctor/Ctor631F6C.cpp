@@ -360,9 +360,8 @@ void Init631F6C(Obj631F6C* self, u8* a1, f32 f0) {
   goto tail6;
  }
  {
-  u64 t20 = (u64)((u64)v37 & 0x1FFFFull);
-  u64 t21 = (u64)(t20 << 4);
-  u64 t22 = (u64)((u8*)a1 + 0x570160) + t21;
+  u64 t20 = (u32)v37 & 0x1FFFFu;
+  u64 t22 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t20];
   u64 v38 = At<u64>((void*)t22, 0x0);
   if (v38 == 0) {
    m456 = a1;
@@ -447,9 +446,8 @@ void Init631F6C(Obj631F6C* self, u8* a1, f32 f0) {
    goto tail12;
   }
   {
-   u64 t29 = (u64)((u64)v50 & 0x1FFFFull);
-   u64 t30 = (u64)(t29 << 4);
-   u64 t31 = (u64)((u8*)a1 + 0x570160) + t30;
+   u64 t29 = (u32)v50 & 0x1FFFFu;
+   u64 t31 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t29];
    u64 v51 = At<u64>((void*)t31, 0x0);
    if (v51 == 0) {
     goto tail12;
@@ -747,9 +745,8 @@ void Init631F6C(Obj631F6C* self, u8* a1, f32 f0) {
    m321 = m272;
   } else {
    u64 v109 = At<u64>(frame, 0x68);
-   u64 t77 = (u64)((u64)v60 & 0x1FFFFull);
-   u64 t78 = (u64)(t77 << 4);
-   u64 t79 = (u64)((u8*)v109) + t78;
+   u64 t77 = (u32)v60 & 0x1FFFFu;
+   u64 t79 = (u64)&((u8 (*)[16])((u8*)v109))[t77];
    u64 v110 = At<u64>((void*)t79, 0x0);
    u64 m311;
    if (v110 == 0) {

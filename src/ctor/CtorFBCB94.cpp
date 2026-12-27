@@ -20,44 +20,44 @@ struct ObjFBCB94 {
     u32 mUnk3C;  // 0x3C
 };
 
-u64 Fn_7100FBCB94(ObjFBCB94* self, u8* a1, f32 f0) __asm__("Fn_7100FBCB94");
+void Fn_7100FBCB94(ObjFBCB94* self, u8* a1, f32 f0) __asm__("Fn_7100FBCB94");
 
 // 0x7100FBCB94
-u64 Fn_7100FBCB94(ObjFBCB94* self, u8* a1, f32 f0) {
+void Fn_7100FBCB94(ObjFBCB94* self, u8* a1, f32 f0) {  // hot
     u32 v0 = self->mUnk1C;
     u32 v1 = self->mUnk38;
     if ((v0 & 0xF8u) == 0xD8u && v1 != 0) {
-        u32 v2 = self->mUnk3C;
-        void* m2;
-        u64 m0;
-        if ((u32)(v2 + 1) != 0) {
-            m2 = a1;
-            m0 = (u64)v2;
+        u32 v2 = self->mUnk3C;  // cold
+        void* m2;  // cold
+        u64 m0;  // cold
+        if ((u32)(v2 + 1) != 0) {  // cold
+            m2 = a1;  // cold
+            m0 = (u64)v2;  // cold
         } else {
-            u64 r0 = (u64)FindLinkedTarget0A6F8C(self, (u8*)a1 + 0x38, 0x21AC24BA);
-            self->mUnk3C = (u32)r0;
-            m2 = a1;
-            m0 = r0;
+            u64 r0 = (u64)FindLinkedTarget0A6F8C(self, (u8*)a1 + 0x38, 0x21AC24BA);  // cold
+            self->mUnk3C = (u32)r0;  // cold
+            m2 = a1;  // cold
+            m0 = r0;  // cold
         }
-        u64 r1 = (u64)Fn_710033F0D8((u8*)m2 + 0x38, (u64)(u32)m0);
-        u64 r2 = (u64)Fn_7100FB9890(r1);
-        if (r2 == 0) {
-            return r2;
+        u64 r1 = (u64)Fn_710033F0D8((u8*)m2 + 0x38, (u64)(u32)m0);  // cold
+        u64 r2 = (u64)Fn_7100FB9890(r1);  // cold
+        if (r2 == 0) {  // cold
+            return;  // cold
         }
-        u64 r3 = (u64)CurveIsSet(((u8*)self->mUnk30) + 0x8);
-        if ((u32)r3 != 0) {
-            u8* v4 = (u8*)self->mUnk30;
-            f32 r4 = EvaluateCurveAt(v4 + 0x8, 0, f0);
-            u64 v5 = self->mUnk30;
-            Fn_71001E1394(r2, r4 * At<f32>(v5, 0x68));
+        u64 r3 = (u64)CurveIsSet(((u8*)self->mUnk30) + 0x8);  // cold
+        if ((u32)r3 != 0) {  // cold
+            u8* v4 = (u8*)self->mUnk30;  // cold
+            f32 r4 = EvaluateCurveAt(v4 + 0x8, 0, f0);  // cold
+            u64 v5 = self->mUnk30;  // cold
+            Fn_71001E1394(r2, r4 * At<f32>(v5, 0x68));  // cold
         }
-        u64 r6 = (u64)CurveIsSet(((u8*)self->mUnk30) + 0x38);
-        if ((u32)r6 == 0) {
-            return r6;
+        u64 r6 = (u64)CurveIsSet(((u8*)self->mUnk30) + 0x38);  // cold
+        if ((u32)r6 == 0) {  // cold
+            return;  // cold
         }
-        u8* v8 = (u8*)self->mUnk30;
-        f32 r7 = EvaluateCurveAt(v8 + 0x38, 0, f0);
-        return (u64)Fn_710006A15C(r2, r7);
+        u8* v8 = (u8*)self->mUnk30;  // cold
+        f32 r7 = EvaluateCurveAt(v8 + 0x38, 0, f0);  // cold
+        (u64)Fn_710006A15C(r2, r7);  // cold
+        return;  // cold
     }
-    return (u64)self;
 }

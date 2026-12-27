@@ -1,5 +1,6 @@
 // Small accessors and predicates that src/lifted had only as register-level code (M -> O round,
 // 2026-12-16). Names are guesses.
+#include "game/MapDirectory.h"
 #include "types.h"
 #include "util/Opaque.h"
 
@@ -1055,18 +1056,14 @@ struct StampDate {
 };
 StampDate CurrentStampDate() __asm__("_Z17CurrentDateE808D8v");
 
-void StampNow11FE61C(void* self);  // 0x71011FE61C
-
-// 0x71011FE61C
-void StampNow11FE61C(void* self) {
-    AT(StampDate, self, 0xa264) = CurrentStampDate();
+// 0x71011FE61C, the variables of the hint system have been refilled
+void MapDirectory::StampRefill() {
+    (StampDate&)mLastRefill = CurrentStampDate();
 }
 
-void StampNow11FE708(void* self);  // 0x71011FE708
-
 // 0x71011FE708
-void StampNow11FE708(void* self) {
-    AT(StampDate, self, 0xa270) = CurrentStampDate();
+void MapDirectory::StampEvent17() {
+    (StampDate&)mLastEvent17 = CurrentStampDate();
 }
 
 u32 PackFlagsEF4340(const bool* f);  // 0x7100EF4340

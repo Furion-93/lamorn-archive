@@ -36,7 +36,7 @@ u64 Fn_71005E5A04(Obj5E5A04* self, f32 f0) {
     u64 t2 = t1 != t1 ? 0 : t1 <= -0x1p63 ? (s64)(-0x7FFFFFFFFFFFFFFF - 1) : t1 >= 0x1p63 ? (s64)0x7FFFFFFFFFFFFFFF : (s64)t1;
     u64 t3 = (u64)(((v1 != 0) ? f0 > 0.0f : 0) ? t2 : 0);
     u32 v3 = self->mUnk48;
-    u64 m6;
+    u32 m6;
     if ((s64)t3 < (s64)1) {
         m6 = 0;  // cold
     } else {

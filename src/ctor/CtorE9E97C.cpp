@@ -32,38 +32,38 @@ u64 InitE9E97C(ObjE9E97C* self, u8* a1, u8* a2, u8* a3, u8* a4, u64 a5, u64 a6, 
     alignas(4) u8 loc4[0xC];
     u32 v0 = At<u8>(a2, 0x3A0);
     if (((v0 >> 2) & 1) != 0) {
-        u32 v1 = At<u8>(a2, 0x350);
-        if (v1 == 0) {
-            u64 v2 = self->mUnk00;
-            u64 v3 = At<u64>(v2, 0x18);
-            return ((u64 (*)(void*, void*, void*, void*, u64, u64, u64, u64))v3)(self, a1, a3, a4, v3, a5, a6, a7);
+        u32 v1 = At<u8>(a2, 0x350);  // cold
+        if (v1 == 0) {  // cold
+            u64 v2 = self->mUnk00;  // cold
+            u64 v3 = At<u64>(v2, 0x18);  // cold
+            return ((u64 (*)(void*, void*, void*, void*, u64, u64, u64, u64))v3)(self, a1, a3, a4, v3, a5, a6, a7);  // cold
         }
         u32 v4 = At<u8>(a2, 0x2C0);
         if (v4 == 0) {
-            u64 v5 = self->mUnk00;
-            u64 v6 = At<u64>(v5, 0x18);
-            return ((u64 (*)(void*, void*, void*, void*, u64, u64, u64, u64))v6)(self, a1, a3, a4, v6, a5, a6, a7);
+            u64 v5 = self->mUnk00;  // cold
+            u64 v6 = At<u64>(v5, 0x18);  // cold
+            return ((u64 (*)(void*, void*, void*, void*, u64, u64, u64, u64))v6)(self, a1, a3, a4, v6, a5, a6, a7);  // cold
         }
-        u32 v7 = At<u32>(a3, 0x1C0);
-        u64 r2 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v7);
-        u64 r3 = CastEntity605458(r2);
-        void* m2;
-        if (r3 == 0) {
+        u32 v7 = At<u32>(a3, 0x1C0);  // cold
+        u64 r2 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v7);  // cold
+        u64 r3 = CastEntity605458(r2);  // cold
+        void* m2;  // cold
+        if (r3 == 0) {  // cold
             m2 = self;
         } else {
             u64 r4 = LinkedParam6054A0(r3, a1, 1);
             self->mUnk18 = (u32)r4;
             m2 = self;
         }
-        u64 v8 = At<u64>(m2, 0x38);
-        u64 v9 = At<u64>(v8, 0);
-        u64 v10 = At<u64>(v9, 0x60);
-        ((void (*)(u64, f32))v10)(v8, 0.0f);
-        u32 v11 = At<u32>(m2, 0x18);
-        u32 v12 = At<u32>(a4, 0);
-        u32 t0 = (u32)(((u32)(v11 + 1) == 0) ? v12 : v11);
-        u64 r6 = FindKind7AA90231(a1, (u64)t0);
-        if (r6 != 0) {
+        u64 v8 = At<u64>(m2, 0x38);  // cold
+        u64 v9 = At<u64>(v8, 0);  // cold
+        u64 v10 = At<u64>(v9, 0x60);  // cold
+        ((void (*)(u64, f32))v10)(v8, 0.0f);  // cold
+        u32 v11 = At<u32>(m2, 0x18);  // cold
+        u32 v12 = At<u32>(a4, 0);  // cold
+        u32 t0 = (u32)(((u32)(v11 + 1) == 0) ? v12 : v11);  // cold
+        u64 r6 = FindKind7AA90231(a1, (u64)t0);  // cold
+        if (r6 != 0) {  // cold
             f32 v13 = At<f32>(a2, 0x2B4);
             f32 v14 = At<f32>(a2, 0x2B8);
             f32 v15 = At<f32>(a2, 0x2BC);

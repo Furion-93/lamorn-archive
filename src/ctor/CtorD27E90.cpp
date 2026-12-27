@@ -19,39 +19,34 @@ struct ObjD27E90 {
 u64 InitD27E90(ObjD27E90* self, u64 a1, u8* a2);
 
 // 0x7100D27E90
-u64 InitD27E90(ObjD27E90* self, u64 a1, u8* a2) {
+u64 InitD27E90(ObjD27E90* self, u64 a1, u8* a2) {  // hot 100
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 <= (s32)0x41435455u) {
-            if (v0 == 0x12838313u) {
-                return Fn_71009B1420(self, a1, 1);
-            }
-            if (v0 != 0x41434D50u) {
-                return Fn_710042FD18(self);
-            }
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'
+            return HandleACTV(self);
+        case 0x41434D50:  // 'ACMP'
             return ActivateObject3C29A0(self);
-        }
-        if (v0 == 0x49435456u) {
+        case 0x49435456:  // 'ICTV'
             return HandleICTV(self);
-        }
-        if (v0 == 0x49434D50u) {
+        case 0x49434D50:  // 'ICMP'
             return Node55868C_ClearPending(self);
+        case 0x12838313:
+            return Fn_71009B1420(self, a1, 1);
+        case 0x5844454C: {  // 'XDEL'
+            u64 v1 = self->mUnk48;
+            if (v1 != 0) {
+                ((void (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);  // count 100000
+            }
+            u64 v4 = self->mUnk80;  // count 100000
+            self->mUnk48 = 0;  // count 100000
+            if (v4 != 0) {  // count 100000
+                self->mUnk80 = 0;  // count 3000
+                u64 v6 = At<u64>(At<u64>(v4, 0), 0x8);  // count 3000
+                return ((u64 (*)(u64, u64))v6)(v4, v6);  // count 3000
+            }
+            return v4;
         }
-        if (v0 != 0x41435456u) {
+        default:
             return Fn_710042FD18(self);
-        }
-        return HandleACTV(self);
     }
-    u64 v1 = self->mUnk48;
-    if (v1 != 0) {
-        ((void (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-    }
-    u64 v4 = self->mUnk80;
-    self->mUnk48 = 0;
-    if (v4 != 0) {
-        self->mUnk80 = 0;
-        u64 v6 = At<u64>(At<u64>(v4, 0), 0x8);
-        return ((u64 (*)(u64, u64))v6)(v4, v6);
-    }
-    return v4;
 }

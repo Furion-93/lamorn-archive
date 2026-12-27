@@ -8,8 +8,8 @@ struct Result {
     u8 mData[0x18];
 };
 
-extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
-Result Fn_71012BCDE0() __asm__("Fn_71012BCDE0");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");
+Result Fn_71012BCDE0() __asm__("Fn_71012BCDE0") NOCAPTURE;
 
 struct Obj12BCCE0 {
     u8 mPad00[0x8];
@@ -35,9 +35,9 @@ Ret12BCCE0 Init12BCCE0(Obj12BCCE0* self) {
     alignas(16) u8 frame[0x10];
     Ret12BCCE0 ret;
     new (frame) Result(Fn_71012BCDE0());
+    u64 v2 = self->mUnk10;
     u32 v0 = self->mUnk18;
     u64 v1 = self->mUnk08;
-    u64 v2 = self->mUnk10;
     u64 v3 = At<u64>(frame, 0);
     u64 v4 = At<u64>(frame, 0x8);
     At<u32>(v3, 0x18) = v0;
@@ -51,6 +51,7 @@ Ret12BCCE0 Init12BCCE0(Obj12BCCE0* self) {
     ADD_REF_COUNT(v4);
     ret.mUnk00 = v3;
     ret.mUnk08 = v4;
+    asm volatile("" ::: "memory");
     ADD_REF_COUNT(kEmptyOwner);
     u32 m5 = DROP_REF_COUNT(kEmptyOwner);
     u64 m7;
@@ -63,7 +64,7 @@ Ret12BCCE0 Init12BCCE0(Obj12BCCE0* self) {
     if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
         u64 v12 = At<u64>(frame, 0x8);  // warm 1
         u64 v14 = At<u64>(At<u64>(v12, 0), 0x8);  // warm 1
-        ((void (*)(u64, u64, f32))v14)(v12, v14, 0.0f);  // warm 1
+        ((void (*)(u64, u64))v14)(v12, v14);  // warm 1
         return ret;  // warm 1
     }
     return ret;

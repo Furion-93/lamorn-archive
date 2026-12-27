@@ -70,7 +70,7 @@ u64 Get56CD3C(Obj56CD3C* self, u8* a1, f32 f0) {
   if ((u32)(v1 + 0x1u) == 0) {
    m586 = (u64)(u64)self;
   } else {
-   u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+   u64 t0 = (u32)v1 & 0x1FFFFu;
    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
    u64 v2 = At<u64>((void*)t2, 0x0);
    u64 m582;
@@ -163,7 +163,7 @@ u64 Get56CD3C(Obj56CD3C* self, u8* a1, f32 f0) {
           goto tail3;
          }
          {
-          u64 t10 = (u64)((u64)v15 & 0x1FFFFull);
+          u64 t10 = (u32)v15 & 0x1FFFFu;
           u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
           u64 v16 = At<u64>((void*)t12, 0x0);
           if (v16 == 0) {
@@ -369,7 +369,7 @@ u64 Get56CD3C(Obj56CD3C* self, u8* a1, f32 f0) {
                if ((u32)(v52 + 0x1u) == 0) {
                 m145 = m28;
                } else {
-                u64 t23 = (u64)((u64)v52 & 0x1FFFFull);
+                u64 t23 = (u32)v52 & 0x1FFFFu;
                 u64 t25 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t23];
                 u64 v53 = At<u64>((void*)t25, 0x0);
                 u64 m135;
@@ -760,7 +760,7 @@ u64 Get56CD3C(Obj56CD3C* self, u8* a1, f32 f0) {
               if ((u32)(v104 + 0x1u) == 0) {
                m334 = m217;
               } else {
-               u64 t67 = (u64)((u64)v104 & 0x1FFFFull);
+               u64 t67 = (u32)v104 & 0x1FFFFu;
                u64 t69 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t67];
                u64 v105 = At<u64>((void*)t69, 0x0);
                u64 m324;
@@ -1152,7 +1152,7 @@ u64 Get56CD3C(Obj56CD3C* self, u8* a1, f32 f0) {
              if ((u32)(v156 + 0x1u) == 0) {
               m518 = m401;
              } else {
-              u64 t111 = (u64)((u64)v156 & 0x1FFFFull);
+              u64 t111 = (u32)v156 & 0x1FFFFu;
               u64 t113 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t111];
               u64 v157 = At<u64>((void*)t113, 0x0);
               u64 m508;

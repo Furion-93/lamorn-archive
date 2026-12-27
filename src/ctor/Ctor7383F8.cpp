@@ -81,7 +81,7 @@ u64 Fn_71007383F8(Obj7383F8* self, u64 a1, u64 a2, u32 a3) {
         Fn_71007AF33C(self, a1);
         Fn_7100738664(self, a1);
         Owner8267BC_Link(self, a1, 0xFFFFFFFF);
-        u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnkD9C & 0x1FFFFull)));
+        u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnkD9C & 0x1FFFFu)));
         u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
         u64 v8 = At<u64>(t6, 0);
         ((void (*)(u64))VtableEntry(v8, 0x10))(v8);

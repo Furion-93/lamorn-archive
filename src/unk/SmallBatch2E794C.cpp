@@ -60,11 +60,11 @@ u32 Crc32String304C98(const char* str);  // 0x7100304C98
 
 // 0x7100304C98: CRC-32 of a zero-terminated string (init -1, no final xor)
 u32 Crc32String304C98(const char* str) {
-    u32 crc = 0xFFFFFFFF;  // hot
+    u32 crc = 0xFFFFFFFF;
 #pragma nounroll
     for (; *str; str++)
-        crc = kCrc32Table[((u8)*str ^ crc) & 0xFF] ^ (crc >> 8);
-    return crc;
+        crc = kCrc32Table[((u8)*str ^ crc) & 0xFF] ^ (crc >> 8);  // count 100000
+    return crc;  // count 100000
 }
 
 s64 SecondsToMicros8B7650(f32 seconds);  // 0x71008B7650

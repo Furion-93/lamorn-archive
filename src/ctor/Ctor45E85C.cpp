@@ -32,7 +32,7 @@ void Fn_710045E85C(Obj45E85C* self) {
         u64 v2 = (u64)(s32)self->mUnk14;
         u64 v3 = (u64)Got_7101822E08;
         u64 m11;
-        u64 m10;
+        u32 m10;
         if ((u64)((u64)v1 + 0x1) > v2) {
             u64 t0 = (u64)((u64)((u64)v1 + 0x1) << 4);
             u64 r1 = AllocGameMemory(t0, 1, 0xF, 0);
@@ -88,7 +88,7 @@ void Fn_710045E85C(Obj45E85C* self) {
             m11 = v1;
             m10 = (u64)(u32)v2;
         }
-        u64 m14;
+        u32 m14;
         if ((s32)(u32)m11 >= (s32)(u32)m10) {
             u32 t12 = (u32)(((u32)m10 == 0) ? 4 : ((u32)m10 << 1));
             u64 t13 = (u64)(s32)t12;
@@ -107,7 +107,7 @@ void Fn_710045E85C(Obj45E85C* self) {
         u64 v20 = (u64)(s32)self->mUnk20;
         u64 v21 = (u64)(s32)self->mUnk24;
         u64 m24;
-        u64 m23;
+        u32 m23;
         if ((u64)((u64)v20 + 0x1) > v21) {
             u64 t20 = (u64)((u64)((u64)v20 + 0x1) << 3);
             u64 r5 = AllocGameMemory(t20, 1, 0xF, 0);
@@ -145,7 +145,7 @@ void Fn_710045E85C(Obj45E85C* self) {
             m24 = v20;
             m23 = (u64)(u32)v21;
         }
-        u64 m27;
+        u32 m27;
         if ((s32)(u32)m24 >= (s32)(u32)m23) {
             u32 t24 = (u32)(((u32)m23 == 0) ? 4 : ((u32)m23 << 1));
             u64 t25 = (u64)(s32)t24;

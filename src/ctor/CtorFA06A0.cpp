@@ -239,7 +239,7 @@ Floats2f GetFA06A0(ObjFA06A0* self, u8* a1) {
                             m107 = r2;
                             m112 = 0x0;
                         } else {
-                            u64 t30 = (u64)((u64)v28 & 0x1FFFFull);
+                            u64 t30 = (u32)v28 & 0x1FFFFu;
                             u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
                             u64 v30 = At<u64>((void*)t32, 0x0);
                             f32 m104;

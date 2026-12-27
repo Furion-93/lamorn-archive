@@ -87,8 +87,8 @@ u64 Fn_71000A4630(ObjA4630* self, u8* a1) {
                 }
                 u32 v10 = At<u32>((void*)m2, 0x0);
                 f64 v11 = At<f64>((void*)v3, 0x28);
-                u64 t1 = (u64)((u64)v10 & 0x1FFFFull);
-                u64 t2 = (u64)((u64)(u64)a1 + (t1 << 4));
+                u64 t1 = (u32)v10 & 0x1FFFFu;
+                u64 t2 = (u64)&((u8 (*)[16])((u64)a1))[t1];
                 u64 t3 = (u64)((u8*)t2) + 0x570160ull;
                 u64 v12 = At<u64>((void*)t3, 0x0);
                 u64 v13 = self->mUnk20;

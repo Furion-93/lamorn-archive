@@ -13,27 +13,27 @@
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
-struct Floats4f3AC278 {
+struct Floats4f {
     f32 x, y, z, w;
 };
-struct Obj3AC85C;
-Floats4f3AC278 Point3AC278(Obj3AC85C* self, u8* a1, u64 a2) __asm__("Fn_71003AC85C");
-AudioVec3 EntityPoint3AC278(EntityWorld* world, void* context, u32 handle, u32 mode) __asm__(
-    "_Z11EntityPointP11EntityWorldPvjj");
+struct Obj;
+Floats4f Point(Obj* self, u8* a1, u64 a2) __asm__("Fn_71003AC85C");
+AudioVec3 EntityPoint(EntityWorld* world, void* context, u32 handle,
+                      u32 mode) __asm__("_Z11EntityPointP11EntityWorldPvjj");
 f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
-Matrix34 LookAt12CDEC(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                      f32 minLength);  // 0x710012CDEC
-extern const AudioVec3 kUnitY3AC278 __asm__("g_71013BFA88");  // {0, 1, 0}
+Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
+                f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
+extern const AudioVec3 kUnitY __asm__("g_71013BFA88");                          // {0, 1, 0}
 
-struct Base3AC278 {
+struct Base {
     u8 _00[0x30];
     AudioVec3 mBase;  // 0x30
     u8 _3C[0xFC - 0x3C];
-    f32 mValue1;      // 0xFC
-    f32 mValue0;      // 0x100
+    f32 mValue1;  // 0xFC
+    f32 mValue0;  // 0x100
 };
 
-struct Entity3AC278 {
+struct Entity {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -59,10 +59,10 @@ struct Entity3AC278 {
     virtual void UnkB0();
     virtual void UnkB8();
     virtual void UnkC0();
-    virtual Base3AC278* Base();  // +0xC8
+    virtual Base* Base();  // +0xC8
 };
 
-struct Driver3AC278 {
+struct Driver {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -73,48 +73,48 @@ struct Driver3AC278 {
     virtual void Update(f32 distance);  // +0x38
 };
 
-struct Curve3AC278 {
+struct Curve {
     u8 _00[0xF8];
     u8 mCurve[0x20];  // 0xF8
     f32 mMin;         // 0x118
     f32 mMax;         // 0x11C
     u8 _120[2];
-    s8 mRangeMode;    // 0x122, 1 clamp, 2 wrap
+    s8 mRangeMode;  // 0x122, 1 clamp, 2 wrap
     u8 _123[5];
-    u32 mPointMode;   // 0x128
+    u32 mPointMode;  // 0x128
 };
 
-struct Self3AC278 {
+struct Self {
     u8 _00[0x10];
-    Curve3AC278* mCurve;    // 0x10
-    u32 mHandle;            // 0x18
-    AudioVec3 mPos;         // 0x1C
-    AudioVec3 mOffset;      // 0x28
+    Curve* mCurve;      // 0x10
+    u32 mHandle;        // 0x18
+    AudioVec3 mPos;     // 0x1C
+    AudioVec3 mOffset;  // 0x28
     u8 _34[4];
-    Driver3AC278* mDriver;  // 0x38
+    Driver* mDriver;  // 0x38
 };
 
-struct Context3AC278 {
+struct Context {
     u8 _00[0x1FA];
     u8 mMode;  // 0x1FA
 };
 
-struct State3AC278 {
-    u32 mHandle;        // 0x00
+struct State {
+    u32 mHandle;  // 0x00
     u8 _04[0x24];
     AudioVec3 mTarget;  // 0x28
     bool mHasTarget;    // 0x34
     u8 _35[0x13];
-    Matrix34 mPose;     // 0x48
+    Matrix34 mPose;  // 0x48
 };
 
-static inline AudioVec3 Translation3AC278(const State3AC278* st) {
+static inline AudioVec3 Translation(const State* st) {
     return {st->mPose.m[0][3], st->mPose.m[1][3], st->mPose.m[2][3]};
 }
 
-static inline void SetPose3AC278(State3AC278* st, const AudioVec3& eye) {
+static inline void SetPose(State* st, const AudioVec3& eye) {
     if (st->mHasTarget) {
-        Matrix34 m = LookAt12CDEC(&eye, &st->mTarget, &kUnitY3AC278, 1.9073486e-06f);
+        Matrix34 m = LookAt(&eye, &st->mTarget, &kUnitY, 1.9073486e-06f);
         memcpy(&st->mPose, &m, sizeof(Matrix34));
     } else {
         st->mPose.m[0][3] = eye.x;
@@ -123,29 +123,31 @@ static inline void SetPose3AC278(State3AC278* st, const AudioVec3& eye) {
     }
 }
 
+void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st,
+                 f32 dt) __asm__("_Z17FollowCurve3AC278P10Self3AC278P11EntityWorldP13Context3AC278P11State3AC278f");
+
 // 0x71003AC278
-void FollowCurve3AC278(Self3AC278* self, EntityWorld* world, Context3AC278* ctx, State3AC278* st, f32 dt) {
+void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt) {
     if (st->mHasTarget) {
-        AudioVec3 eye = Translation3AC278(st);
-        SetPose3AC278(st, eye);
+        AudioVec3 eye = Translation(st);
+        SetPose(st, eye);
         return;
     }
     u32 h = self->mHandle == 0xFFFFFFFF ? st->mHandle : self->mHandle;
     if (h == 0xFFFFFFFF)
         return;
-    Entity3AC278* e = (Entity3AC278*)world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || ((EntityBase*)e)->mHandle != h || (((EntityBase*)e)->mFlags & 6) != 2 ||
-        e->GetTypeId() != 0x7AA90231)
+    Entity* e = (Entity*)world->mEntries[h & 0x1FFFF].mEntity;
+    if (!e || ((EntityBase*)e)->mHandle != h || (((EntityBase*)e)->mFlags & 6) != 2 || e->GetTypeId() != 0x7AA90231)
         return;
     u8 mode = ctx->mMode;
-    Floats4f3AC278 p = Point3AC278((Obj3AC85C*)self, (u8*)e, mode);
+    Floats4f p = Point((Obj*)self, (u8*)e, mode);
     AudioVec3 d = {p.x - self->mPos.x, p.y - self->mPos.y, p.z - self->mPos.z};
     f32 dist = 0.0f;
     if (CanNormalize(d))
         dist = Normalize(&d);
     self->mDriver->Update(dist);
-    Base3AC278* b = e->Base();
-    Curve3AC278* c = self->mCurve;
+    Base* b = e->Base();
+    Curve* c = self->mCurve;
     f32 v = EvaluateCurveRaw(c->mCurve, mode == 0 ? b->mValue0 : b->mValue1, nullptr);
     if (c->mRangeMode == 1) {
         f32 lo = c->mMin, hi = c->mMax;
@@ -174,17 +176,17 @@ void FollowCurve3AC278(Self3AC278* self, EntityWorld* world, Context3AC278* ctx,
     self->mPos.x = nx;
     self->mPos.y = ny;
     self->mPos.z = nz;
-    AudioVec3 off = EntityPoint3AC278(world, ctx, h, self->mCurve->mPointMode);
+    AudioVec3 off = EntityPoint(world, ctx, h, self->mCurve->mPointMode);
     self->mOffset = off;
     st->mTarget.x = nx + off.x;
     st->mTarget.y = ny + off.y;
     st->mTarget.z = nz + off.z;
     if (!st->mHasTarget)
         st->mHasTarget = true;
-    AudioVec3 eye = Translation3AC278(st);
+    AudioVec3 eye = Translation(st);
     if (mode == 0) {
         const AudioVec3& base = e->Base()->mBase;
         eye = {eye.x + base.x, eye.y + base.y, eye.z + base.z};
     }
-    SetPose3AC278(st, eye);
+    SetPose(st, eye);
 }

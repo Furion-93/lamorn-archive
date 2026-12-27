@@ -82,8 +82,8 @@ void Fn_71002BF228(Obj2BF228* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
             goto tail0;
         }
         {
-            u64 t1 = (u64)((u64)v1 & 0x1FFFFull);
-            u64 t2 = (u64)((u64)a1 + (t1 << 4));
+            u64 t1 = (u32)v1 & 0x1FFFFu;
+            u64 t2 = (u64)&((u8 (*)[16])(a1))[t1];
             u64 t3 = (u64)((u8*)t2) + 0x570160ull;
             u64 v2 = At<u64>((void*)t3, 0x0);
             if (v2 == 0) {

@@ -28,7 +28,7 @@ u64 InitC1D44C(ObjC1D44C* self, u8* a1, u8* a2) {
     if ((u32)(v1 + 0x1u) == 0) {
         m49 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t0 = (u32)v1 & 0x1FFFFu;
         u64 t1 = (u64)&((Stride<16>*)(v3))[t0];
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v4 = At<u64>((void*)t2, 0x0);
@@ -144,7 +144,7 @@ u64 InitC1D44C(ObjC1D44C* self, u8* a1, u8* a2) {
     if ((u32)(v0 + 0x1u) == 0) {
         m100 = m49;
     } else {
-        u64 t17 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t17 = (u32)v0 & 0x1FFFFu;
         u64 t18 = (u64)&((Stride<16>*)(v3))[t17];
         u64 t19 = (u64)((u8*)t18) + 0x570160ull;
         u64 v23 = At<u64>((void*)t19, 0x0);

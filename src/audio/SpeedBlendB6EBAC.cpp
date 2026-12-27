@@ -1,7 +1,7 @@
-// Blends a controller between two levels by how fast an object moves along the up axis relative to
-// a reference speed: no movement (|speed| below 1e-3) resets the controller to 1. The object's
-// velocity counts only when it moves against speed; moving down uses the second level when it is
-// set. Returns the controller's value for the direction. Names are guesses.
+// Blends an animation (or another controlled value) by how fast an object moves: without a speed the controller goes
+// back to 1; else its level lies between two, by the object's velocity against a reference speed. The vertical part
+// counts only against the given speed, and falling can have a level of its own. Returns the controller's value for the
+// direction. Not sound. Names are guesses.
 // Status M: equiv EQUAL (95 %); the down-level select is gt instead of le (same result, NaN too), one
 // register differs and the original returns through the shared exit.
 #include "audio/SoundShape.h"
@@ -9,22 +9,15 @@
 
 struct ObjectTable;
 class HashedObject;
-HashedObject* FindKind7AA90231(ObjectTable* world, u64 handle);  // 0x71004AE288
+HashedObject* FindObject(ObjectTable* world, u64 handle)
+    __asm__("_Z16FindKind7AA90231P11ObjectTablem");  // 0x71004AE288
 
-struct MoverB6EBAC {
+struct Mover {
     u8 _00[0x18];
     AudioVec3 mVel;  // 0x18
 };
-class HashedB6EBAC {
-public:
-    virtual void Unk00();
-    u8 _vt[0xC8 - 0x10];
-};
-struct SourceB6EBAC {
-    MoverB6EBAC* GetMover();
-};
 
-struct ParamsB6EBAC {
+struct Params {
     u8 _00[0x98];
     f32 mRefSpeed;  // 0x98
     f32 mLow;       // 0x9C
@@ -32,7 +25,7 @@ struct ParamsB6EBAC {
     f32 mHighDown;  // 0xA4
 };
 
-class ControllerB6EBAC {
+class Controller {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -49,7 +42,7 @@ public:
     virtual void Reset(f32 level);  // +0x60
 };
 
-class MovingB6EBAC {
+class Moving {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -76,32 +69,32 @@ public:
     virtual void UnkB0();
     virtual void UnkB8();
     virtual void UnkC0();
-    virtual MoverB6EBAC* GetMover();  // +0xC8
+    virtual Mover* GetMover();  // +0xC8
 };
 
-struct ObjB6EBAC {
+struct SpeedBlend {
     u8 _00[0x10];
-    ParamsB6EBAC* mParams;          // 0x10
+    Params* mParams;          // 0x10
     u8 _18[0x10];
-    ControllerB6EBAC* mController;  // 0x28
+    Controller* mController;  // 0x28
 };
 
-extern const f32 kMinSpeedB6EBAC __asm__("g_71013BEF18");  // 0x71013BEF18, 1e-3
+extern const f32 kMinSpeed __asm__("g_71013BEF18");  // 0x71013BEF18, 1e-3
 
-f32 BlendSpeedB6EBAC(ObjB6EBAC* self, ObjectTable* world, u64 handle, float32x4_t dir, f32 speed)
+f32 BlendSpeed(SpeedBlend* self, ObjectTable* world, u64 handle, float32x4_t dir, f32 speed)
     __asm__("Fn_7100B6EBAC");
 // 0x7100B6EBAC
-f32 BlendSpeedB6EBAC(ObjB6EBAC* self, ObjectTable* world, u64 handle, float32x4_t dir, f32 speed) {
+f32 BlendSpeed(SpeedBlend* self, ObjectTable* world, u64 handle, float32x4_t dir, f32 speed) {
     if (!self->mController)
         return 1.0f;  // cold
-    if (__builtin_fabsf(speed) < kMinSpeedB6EBAC) {
+    if (__builtin_fabsf(speed) < kMinSpeed) {
         self->mController->Reset(1.0f);
         return 1.0f;
     }
-    MovingB6EBAC* moving = (MovingB6EBAC*)FindKind7AA90231(world, (u32)handle);
+    Moving* moving = (Moving*)FindObject(world, (u32)handle);
     if (!moving)
         return 1.0f;
-    MoverB6EBAC* mover = moving->GetMover();
+    Mover* mover = moving->GetMover();
     AudioVec3 vel = mover->mVel;
     f32 high = self->mParams->mHigh;
     if (vel.y * speed >= 0.0f) {
@@ -110,8 +103,8 @@ f32 BlendSpeedB6EBAC(ObjB6EBAC* self, ObjectTable* world, u64 handle, float32x4_
         f32 down = self->mParams->mHighDown;
         high = down > 0.0f ? down : high;
     }
-    f32 prod1 = Vec3Length(&vel) * FastRecip(vgetq_lane_f32(dir, 0));
-    f32 t = prod1 * FastRecip(self->mParams->mRefSpeed);
+    f32 relative = Vec3Length(&vel) * FastRecip(vgetq_lane_f32(dir, 0));
+    f32 t = relative * FastRecip(self->mParams->mRefSpeed);
     t = 0.0f - t >= 0.0f ? 0.0f : t;
     t = t - 1.0f >= 0.0f ? 1.0f : t;
     f32 low = self->mParams->mLow;

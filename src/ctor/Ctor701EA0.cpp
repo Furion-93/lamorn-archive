@@ -653,7 +653,7 @@ void Fn_7100701EA0(Obj701EA0* self, u8* a1) {
  }
  u32 v97 = self->mUnk104;
  if (!((u32)(v97 + 0x1u) == 0)) {
-  u64 t166 = (u64)((u64)v97 & 0x1FFFFull);
+  u64 t166 = (u32)v97 & 0x1FFFFu;
   u64 t168 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t166];
   u64 v98 = At<u64>((void*)t168, 0x0);
   if (v98 == 0) {
@@ -725,7 +725,7 @@ void Fn_7100701EA0(Obj701EA0* self, u8* a1) {
    if ((u32)(v106 + 0x1u) == 0) {
     goto tail4;  // warm 20
    }
-   u64 t175 = (u64)((u64)v106 & 0x1FFFFull);
+   u64 t175 = (u32)v106 & 0x1FFFFu;
    u64 t177 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t175];
    u64 v107 = At<u64>((void*)t177, 0x0);
    if (v107 == 0) {
@@ -809,7 +809,7 @@ void Fn_7100701EA0(Obj701EA0* self, u8* a1) {
   {
    u32 v126 = self->mUnk104;
    if (!((u32)(v126 + 0x1u) == 0)) {
-    u64 t189 = (u64)((u64)v126 & 0x1FFFFull);
+    u64 t189 = (u32)v126 & 0x1FFFFu;
     u64 t191 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t189];
     u64 v127 = At<u64>((void*)t191, 0x0);
     if (!(v127 == 0)) {
@@ -870,7 +870,7 @@ void Fn_7100701EA0(Obj701EA0* self, u8* a1) {
         tail19:;
         u32 v135 = At<u32>((void*)m129, 0x0);
         if (!((u32)(v135 + 0x1u) == 0)) {
-         u64 t198 = (u64)((u64)v135 & 0x1FFFFull);
+         u64 t198 = (u32)v135 & 0x1FFFFu;
          u64 t200 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t198];
          u64 v136 = At<u64>((void*)t200, 0x0);
          if (!(v136 == 0)) {

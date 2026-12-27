@@ -25,7 +25,7 @@ u32 Fn_7100865AB8(Obj865AB8* self, u64 a1, u8* a2, u8* a3) {
     alignas(8) u8 frame[0x1E0];
     u32 v0 = (u32)At<u8>(a2, 0x1C);
     u32 t0 = (u32)(v0 & 0xF8u);
-    u64 m48;
+    u32 m48;
     if (t0 != 0xD8u) {
         m48 = 0x0;  // cold
     } else {

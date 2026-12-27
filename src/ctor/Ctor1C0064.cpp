@@ -30,7 +30,7 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
     f32 m59;
     f32 m55;
     f32 m58;
-    u64 m60;
+    u32 m60;
     if ((s32)(u32)(u64)(u64)self < (s32)0x1u) {
         f32 t2 = t1 * 0.0f;
         m59 = t2;
@@ -53,8 +53,8 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         f32 l6 = f5;
         f32 l7 = f6;
         f32 l8 = f7;
-        u64 l9 = (u64)(u64)self;
-        u64 l10 = (u64)(u32)(u64)(u64)self;
+        u32 l9 = (u64)(u64)self;
+        u32 l10 = (u64)(u32)(u64)(u64)self;
         for (;;) {
             f32 t4 = t3 * l2;
             f32 t5 = l2 * f1;
@@ -96,8 +96,8 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         f32 l12 = 0.0f;
         f32 l13 = 1.0f;
         f32 l14 = f3;
-        u64 l15 = m7;
-        u64 l16 = (u64)(u32)(u64)(u64)self;
+        u32 l15 = m7;
+        u32 l16 = (u64)(u32)(u64)(u64)self;
         for (;;) {
             f32 t12 = t11 * l14;
             f32 t13 = l14 * f1;
@@ -141,8 +141,8 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         f32 l21 = f4;
         f32 l22 = f2;
         f32 l23 = f3;
-        u64 l24 = m17;
-        u64 l25 = (u64)(u32)(u64)(u64)self;
+        u32 l24 = m17;
+        u32 l25 = (u64)(u32)(u64)(u64)self;
         for (;;) {
             f32 v4 = At<f32>(frame, 0x18);
             f32 t20 = l23 * l20;
@@ -187,8 +187,8 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         f32 l30 = l21;
         f32 l31 = l22;
         f32 l32 = f3;
-        u64 l33 = m25;
-        u64 l34 = (u64)(u32)(u64)(u64)self;
+        u32 l33 = m25;
+        u32 l34 = (u64)(u32)(u64)(u64)self;
         for (;;) {
             f32 v7 = At<f32>(frame, 0x18);
             f32 t28 = l32 * l29;
@@ -241,8 +241,8 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         f32 l38 = l20;
         f32 l39 = l22;
         f32 l40 = f3;
-        u64 l41 = m33;
-        u64 l42 = (u64)(u32)(u64)(u64)self;
+        u32 l41 = m33;
+        u32 l42 = (u64)(u32)(u64)(u64)self;
         for (;;) {
             f32 t37 = l40 * l38;
             f32 v11 = At<f32>(frame, 0x18);
@@ -287,8 +287,8 @@ Floats3f Fn_71001C0064(Obj1C0064* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         f32 l46 = l20;
         f32 l47 = v13;
         f32 l48 = f3;
-        u64 l49 = m42;
-        u64 l50 = (u64)(u32)(u64)(u64)self;
+        u32 l49 = m42;
+        u32 l50 = (u64)(u32)(u64)(u64)self;
         for (;;) {
             f32 t45 = l48 * l46;
             f32 v14 = At<f32>(frame, 0x1C);

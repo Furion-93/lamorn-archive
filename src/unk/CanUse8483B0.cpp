@@ -27,6 +27,7 @@ bool CanUse8483B0(s8 slot, const Info8483B0* info, s8 level, Mode8483B0 mode) {
     s8 cur = info->mLevel;
     if (cur >= level)
         return false;
+    asm volatile("" : "+r"(mode));
     if (level == -1 || mode.mRaw == 0 || mode.mExclusive)
         return false;
     if (cur == -1 && !info->mAny)

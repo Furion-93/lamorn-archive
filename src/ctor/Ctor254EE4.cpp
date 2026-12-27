@@ -84,8 +84,8 @@ Floats3f Get254EE4(Obj254EE4* self, u64 a1) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)v5 & 0x1FFFFull;
-        u8* t6 = (u8*)((u64)((u64)a1 + (t5 << 4)));
+        u64 t5 = (u32)v5 & 0x1FFFFu;
+        u8* t6 = (u8*)((u64)&((u8 (*)[16])(a1))[t5]);
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v6 = At<u64>(t7, 0);
         if (v6 == 0) {

@@ -93,7 +93,7 @@ u64 Fn_710121A9A0(Obj121A9A0* self, u8* a1, f32 f0) {
         goto tail2;
     }
     {
-        u64 t6 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t6 = (u32)v6 & 0x1FFFFu;
         u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t6];
         u64 v7 = At<u64>((void*)t8, 0x0);
         if (v7 == 0) {
@@ -201,7 +201,7 @@ u64 Fn_710121A9A0(Obj121A9A0* self, u8* a1, f32 f0) {
             if ((u32)(v21 + 0x1u) == 0) {
                 m49 = r1;
             } else {
-                u64 t15 = (u64)((u64)v21 & 0x1FFFFull);
+                u64 t15 = (u32)v21 & 0x1FFFFu;
                 u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                 u64 v22 = At<u64>((void*)t17, 0x0);
                 u64 m43;
@@ -313,7 +313,7 @@ u64 Fn_710121A9A0(Obj121A9A0* self, u8* a1, f32 f0) {
         if ((u32)(v34 + 0x1u) == 0) {
             m167 = m71;
         } else {
-            u64 t25 = (u64)((u64)v34 & 0x1FFFFull);
+            u64 t25 = (u32)v34 & 0x1FFFFu;
             u64 t27 = (u64)&((Elem10*)((u8*)m73 + 0x570160))[t25];
             u64 v35 = At<u64>((void*)t27, 0x0);
             u64 m160;
@@ -411,7 +411,7 @@ u64 Fn_710121A9A0(Obj121A9A0* self, u8* a1, f32 f0) {
                                         goto tail18;
                                     }
                                     {
-                                        u64 t34 = (u64)((u64)v48 & 0x1FFFFull);
+                                        u64 t34 = (u32)v48 & 0x1FFFFu;
                                         u64 t36 = (u64)&((Elem10*)((u8*)m73 + 0x570160))[t34];
                                         u64 v49 = At<u64>((void*)t36, 0x0);
                                         if (v49 == 0) {

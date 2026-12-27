@@ -58,7 +58,7 @@ u64 Get8B99DC(Obj8B99DC* self, u64 a1, u8* a2, u8* a3, u64 a4, f32 f0, f32 f1, f
                     if ((u32)(v11 + 1) == 0) {
                         return r3;
                     }
-                    u64 t4 = (u64)((u64)v11 & 0x1FFFFull);
+                    u64 t4 = (u32)v11 & 0x1FFFFu;
                     u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + t4));
                     u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
                     u64 v12 = At<u64>(t6, 0);

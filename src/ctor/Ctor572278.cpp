@@ -19,7 +19,8 @@ void Fn_7100572278(Obj572278* self) __asm__("Fn_7100572278");
 
 // 0x7100572278
 void Fn_7100572278(Obj572278* self) {
-    alignas(16) u8 frame[0x40];
+    alignas(16) u8 loc20[0x20];
+    alignas(16) u8 loc0[0x20];
     u64 v1 = (u64)(s32)At<u32>(self->mUnk30, 0x18);
     Init572540((u8*)self + 0x40, v1);
     Init572540((u8*)self + 0x50, v1);
@@ -31,27 +32,21 @@ void Fn_7100572278(Obj572278* self) {
         u64 v4 = At<u64>(v2, 0x20);
         u64 t0 = (u64)(s64)(s32)(u32)v3 * (u64)(s64)(s32)0x2C0u;
         u64 l0 = v4;
-        u64 l1 = t0;
-        for (;;) {
-            At<u64>(frame, 0x30) = 0;
-            At<u64>(frame, 0x38) = 0;
-            At<u64>(frame, 0x20) = 0;
-            At<u64>(frame, 0x28) = 0;
-            At<u64>(frame, 0x10) = 0;
-            At<u64>(frame, 0x18) = 0;
-            At<u64>(frame, 0) = 0;
-            At<u64>(frame, 0x8) = 0;
-            Init6829F0(l0, frame + 0x20, frame);
-            Fn_7100572364((u8*)self + 0x40, frame + 0x20);
-            Fn_7100572364((u8*)self + 0x50, frame);
+        u64 end0 = (u64)((u64)(v4) + (t0));
+        for (; l0 != end0; l0 += 0x2c0) {
+            At<u64>(loc20, 0x10) = 0;
+            At<u64>(loc0, 0x10) = 0;
+            At<u64>(loc20, 0x18) = 0;
+            At<u64>(loc20, 0x0) = 0;
+            At<u64>(loc20, 0x8) = 0;
+            At<u64>(loc0, 0x18) = 0;
+            At<u64>(loc0, 0x0) = 0;
+            At<u64>(loc0, 0x8) = 0;
+            Init6829F0(l0, loc20, loc0);
+            Fn_7100572364((u8*)self + 0x40, loc20);
+            Fn_7100572364((u8*)self + 0x50, loc0);
             Pair2 p7 = Fn_71005723D8((u8*)self + 0x70, l0);
             Init682AF4((u8*)self + 0x60, p7.y);
-            u64 t1 = l1 - 0x2C0ull;
-            if (l1 == 0x2C0ull) {
-                break;
-            }
-            l0 = (u64)l0 + 0x2C0;
-            l1 = t1;
         }
     }
 }

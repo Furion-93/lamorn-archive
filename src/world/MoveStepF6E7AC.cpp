@@ -1,377 +1,175 @@
-// One step of an actor's aimed movement: the target point (GetF6E48C, else the pose relative to the
-// context's origin) is normalized into an aim direction; with one the target query (QueryTargets33FF44)
-// fills the hit result and a plan (Init33F9D4); the step distance is shortened by the turn the aim needs
-// (a cos series of the wrapped angle) and checked against the free space (Fn_7100F71730 / Fn_7100F71960
-// on the provider's target), then the context's mover gives the new orientation; the provider's offset is
-// rotated along. Optionally the result is projected again (Fn_710022DB90; kind 1 takes its transform, kind
-// 2 drops the plan). The step (position, orientation, mode, distances, hits and plan) is collected, the
-// pose is moved, the follow-up (InitF70F28 / InitF70CCC / Init33F120) runs, landing clears the context's
-// velocity, the plan's ids leave the context's list, and the result is returned. Without an aim
-// direction only the refine query and the checker run. Names are guesses.
+// Moves a body with one shape for up to one step (physics/ShapeDriver.h), from where it is to `wanted`:
+//   1. Its shape is swept along the way (SweepShape). When it hits something it stops a bit before it: by a gap across
+//      the surface, so further back the flatter it runs into it. Only if it has room there at all.
+//   2. Its mover tells how it is turned after the part of the time that took. A sphere beside the middle of the body
+//      stays where it is while the body turns.
+//   3. FixPose can push it out of what it overlaps at the end, or refuse the step.
+//   4. The body is put there, its velocity is turned along what it hit, and whether it is on the ground is updated.
+// The result has the time that was used and the hits; the caller goes on with the rest. Without a way to go only the
+// overlaps where it is are collected. Names are guesses.
 #include <arm_neon.h>
 
+#include "physics/ShapeDriver.h"
 #include "util/FastMath.h"
-#include "util/Heap.h"
-#include "util/SharedPtr.h"
 
 extern "C" f32 acosf(f32);
 
-struct Vec3F6 {
-    f32 x, y, z;
+namespace phys {
+
+// bodies that the shape goes through from now on, and its hits on the others
+struct IgnoredHits {
+    BodyList mBodies;  // 0x000
+    CastHits mHits;    // 0x208
 };
-struct QuatF6 {
-    f32 w, x, y, z;
-};
-struct Mtx34F6 {
-    f32 m[3][4];
-};
-
-// a small vector with inline storage and a heap fallback (layout as in QueryTargets33FF44)
-template <u32 N, u32 E>
-struct SmallBufF6 {
-    s32 mCount;   // 0x00
-    bool mHeapUsed;  // 0x04
-    s32 mInlineCount;  // 0x08
-    u8 mInline[N];  // 0x0C
-    u32 mCap;
-    u32 mCapHi;
-    void* mHeap;
-    u8* mData;
-
-    [[gnu::always_inline]] void Init() {
-        mCount = 0;
-        mHeapUsed = false;
-        mInlineCount = 0;
-        mCap = 0;
-        mCapHi = 0;
-        mHeap = nullptr;
-        mData = mInline;
-    }
-    [[gnu::always_inline]] void MoveInit(SmallBufF6& o) {
-        mCount = o.mCount;
-        o.mCount = 0;
-        bool heap = o.mHeapUsed;
-        o.mHeapUsed = false;
-        mHeapUsed = heap;
-        s32 n = o.mInlineCount;
-        mInlineCount = n;
-        if (n >= 1)
-            __builtin_memcpy(mInline, o.mInline, (u64)(s64)n * E);
-        u32 cap = o.mCap;
-        void* h = o.mHeap;
-        o.mInlineCount = 0;
-        o.mHeap = nullptr;
-        u32 capHi = o.mCapHi;
-        o.mCap = 0;
-        o.mCapHi = 0;
-        mCap = cap;
-        mCapHi = capHi;
-        mHeap = h;
-        mData = heap ? (u8*)h : mInline;
-    }
-    [[gnu::always_inline]] void Free() {
-        if (mHeap)
-            HeapFree(mHeap);
-    }
-    [[gnu::always_inline]] void Clear() {
-        mCount = 0;
-        mInlineCount = 0;
-        mCap = 0;
-    }
-};
-
-struct ResultF6 {
-    SmallBufF6<0x24, 8> mHits;      // 0x000
-    SmallBufF6<0x904, 0x90> mItems;  // 0x048
-    SmallBufF6<0x244, 12> mExtra;    // 0x970
-    s32 mBest;                       // 0xBD8
-
-    [[gnu::always_inline]] void Init() {
-        mHits.Init();
-        mItems.Init();
-        mExtra.Init();
-        mBest = -1;
-    }
-    [[gnu::always_inline]] void MoveInit(ResultF6& o) {
-        mHits.MoveInit(o.mHits);
-        mItems.MoveInit(o.mItems);
-        mExtra.MoveInit(o.mExtra);
-        mBest = o.mBest;
-    }
-    [[gnu::always_inline]] void Free() {
-        mExtra.Free();
-        mItems.Free();
-        mHits.Free();
-    }
-    [[gnu::always_inline]] void Clear() {
-        mHits.Clear();
-        mItems.Clear();
-        mExtra.Clear();
-    }
-};
-static_assert(sizeof(ResultF6) == 0xBE0);
-static_assert(__builtin_offsetof(ResultF6, mItems) == 0x48);
-static_assert(__builtin_offsetof(ResultF6, mExtra) == 0x970);
-static_assert(__builtin_offsetof(ResultF6, mBest) == 0xBD8);
-
-void MoveResultF6(ResultF6* dst, ResultF6* src) __asm__("Fn_71003CB07C");  // 0x71003CB07C
-
-// the query state the callees get: hits, step distance, mode, both transforms, the context's id
-struct QueryF6 {
-    ResultF6 mResult;  // 0x000
-    u8 _BE0[4];
-    f32 mDist;         // 0xBE4
-    u32 mMode;         // 0xBE8
-    Mtx34F6 mPose;     // 0xBEC
-    Mtx34F6 mCtx;      // 0xC1C
-    u32 mId;           // 0xC4C
-};
-
-// a plan: ids and its hits
-struct PlanF6 {
-    s32 mCount;
-    u32 mIds[0x81];
-    ResultF6 mResult;  // 0x208
-};
-static_assert(sizeof(PlanF6) == 0xDE8);
-
-struct OptPlanF6 {
-    PlanF6 mValue;
+static_assert(sizeof(IgnoredHits) == 0xDE8);
+struct OptionalIgnoredHits {
+    IgnoredHits mValue;
     bool mHas;  // 0xDE8
     u8 _DE9[7];
 };
-static_assert(sizeof(OptPlanF6) == 0xDF0);
+static_assert(sizeof(OptionalIgnoredHits) == 0xDF0);
 
-void DestroyPlanF6(OptPlanF6* p) __asm__("Fn_7100F71520");                        // 0x7100F71520
-void CopyPlanF6(OptPlanF6* dst, const OptPlanF6* src) __asm__("_Z10Init33F8D0P9Obj33F8D0Ph");  // 0x710033F8D0
-
-struct OptVec3F6 {
-    Vec3F6 mValue;
+struct OptionalDirection {
+    Vec3 mValue;
     bool mHas;  // 0x0C
 };
 
-struct PointF6 {
-    Vec3F6 mPos;
-    bool mValid;  // 0x0C
+// the way of the middle of the shape
+struct ShapeWay {
+    Vec3 mWay;
+    bool mIsBesideBody;  // 0x0C, the shape is a sphere that is not in the middle of the body
     u8 _0D[7];
 };
 
-struct PoseF6 {
-    Vec3F6 mPos;  // 0x00
-    QuatF6 mRot;  // 0x0C
+// what is known of the sweep; the functions it is given to use its parts
+struct Sweep {
+    CastHits mHits;  // 0x000
+    u8 _BE0[4];
+    f32 mDistance;     // 0xBE4
+    CastState mState;  // 0xBE8
+    Matrix mTo;        // 0xBEC
+    Matrix mFrom;      // 0xC1C
+    u32 mSelf;         // 0xC4C, handle of the body
 };
+static_assert(__builtin_offsetof(Sweep, mSelf) == 0xC4C);
 
-// a projected step: kind (1: take the transform, 2: drop the plan), transform, hits
-struct ProjectedF6 {
-    u32 mKind;      // 0x00
-    Mtx34F6 mXf;    // 0x04
+struct FixedPose {
+    enum Kind : u32 { kFits = 0, kMoved = 1, kRefused = 2 };
+
+    Kind mKind;    // 0x00
+    Matrix mPose;  // 0x04, for kMoved
     u8 _34[4];
-    ResultF6 mResult;  // 0x38
+    CastHits mHits;  // 0x38
 };
-static_assert(sizeof(ProjectedF6) == 0xC18);
-static_assert(__builtin_offsetof(QueryF6, mId) == 0xC4C);
+static_assert(sizeof(FixedPose) == 0xC18);
 
-// the follow-up's landing point
-struct LandF6 {
-    Vec3F6 mPos;
-    Vec3F6 mUp;
-    bool mValid;  // 0x18
+// where it was deflected
+struct Deflection {
+    Vec3 mPoint;
+    Vec3 mNormal;
+    bool mHasChanged;  // 0x18, the velocity is another one
 };
 
-// the collected step
-struct StepF6 {
-    Vec3F6 mPos;    // 0x00
-    QuatF6 mRot;    // 0x0C
-    u32 mMode;      // 0x1C
-    f32 mLength;    // 0x20
-    f32 mDist;      // 0x24
-    f32 mT;         // 0x28
+// where the step ends
+struct StepEnd {
+    Pose mPose;        // 0x00
+    CastState mState;  // 0x1C
+    f32 mWayLength;    // 0x20
+    f32 mDistance;     // 0x24, how much of it was possible
+    f32 mTimePart;     // 0x28, the same as a part of 1
     u8 _2C[4];
-    ResultF6 mResult;  // 0x30
-    OptPlanF6 mPlan;   // 0xC10
+    CastHits mHits;                // 0x30
+    OptionalIgnoredHits mIgnored;  // 0xC10
 };
-static_assert(__builtin_offsetof(StepF6, mPlan) == 0xC10);
-static_assert(sizeof(StepF6) == 0x1A00);
+static_assert(__builtin_offsetof(StepEnd, mIgnored) == 0xC10);
+static_assert(sizeof(StepEnd) == 0x1A00);
 
-struct FollowF6 {
-    u64 mHead;
-    StepF6 mStep;
-    bool mFree;  // 0x1A08, Init33F120 always writes it: nothing hit
+struct GroundStep {
+    u64 mUnk00;
+    StepEnd mEnd;
+    bool mIsFree;  // 0x1A08, nothing was hit
     u8 _1A09[7];
 };
-static_assert(sizeof(FollowF6) == 0x1A10);
+static_assert(sizeof(GroundStep) == 0x1A10);
 
-struct OutF6 {
-    f32 mSpeed;  // 0x00
+struct ShapeStep {
+    f32 mTime;  // 0x0000
     u8 _04[4];
-    ResultF6 mResult;  // 0x08
-    OptPlanF6 mPlan;   // 0xBE8
-    Vec3F6 mLandPos;   // 0x19D8
-    Vec3F6 mLandUp;    // 0x19E4
-    bool mLandValid;   // 0x19F0
+    CastHits mHits;                // 0x0008
+    OptionalIgnoredHits mIgnored;  // 0x0BE8
+    Vec3 mPoint;                   // 0x19D8, see Deflection
+    Vec3 mNormal;                  // 0x19E4
+    bool mWasDeflected;            // 0x19F0
     u8 _19F1[3];
-    bool mDone;  // 0x19F4
+    bool mHasMoved;  // 0x19F4
 };
-static_assert(__builtin_offsetof(OutF6, mLandPos) == 0x19D8);
-static_assert(__builtin_offsetof(OutF6, mDone) == 0x19F4);
+static_assert(__builtin_offsetof(ShapeStep, mPoint) == 0x19D8);
+static_assert(__builtin_offsetof(ShapeStep, mHasMoved) == 0x19F4);
 
-struct TargetF6 {
-    u8 _00[8];
-    u32 mId0;  // 0x08
-    u32 mId1;  // 0x0C
-    u64 mXf0;  // 0x10
-    u64 mXf1;  // 0x18
-    u32 mXf2;  // 0x20
-    Vec3F6 mOffset;  // 0x24
-};
+void FreeIgnoredHits(OptionalIgnoredHits* ignored) __asm__("Fn_7100F71520");  // 0x7100F71520
+void CopyIgnoredHits(OptionalIgnoredHits* to,
+                     const OptionalIgnoredHits* from) __asm__("_Z10Init33F8D0P9Obj33F8D0Ph");  // 0x710033F8D0
 
-struct ProviderF6 {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual u32 Kind();  // +0x20
-    u8 _08[0x1C];
-    Vec3F6 mOffset;  // 0x24
-};
+ShapeWay GetShapeWay(Body* body, Pose* wanted) __asm__("_Z9GetF6E48CP9ObjF6E48CPh");  // 0x7100F6E48C
+// what of the hits lets the body through
+OptionalIgnoredHits FindIgnored(
+    ShapeDriver* driver, World* world, Body* body, OptionalDirection* dir,
+    CastHits* hits) __asm__("_Z10Init33F9D4P9Obj33F9D4PhS1_S1_S1_mmmffffffff");  // 0x710033F9D4
+// the normal of what stops the body, against its way
+u32 GetHitNormal(World* world, u32* self, CastHits* hits, CastState* state,
+                 Vec3* normal) __asm__("_Z10Init946DC0P9Obj946DC0PhS1_S1_S1_");  // 0x7100946DC0
+// whether the shape of the body (or `shape`) with this gap around it touches nothing
+bool HasRoom(World* world, Body* body, Matrix* at, f32 gap) __asm__("Fn_7100F71730");  // 0x7100F71730
+bool HasRoom(World* world, Body* body, Shape* shape, Matrix* at, u64 collidesWith,
+             f32 gap) __asm__("Fn_7100F71960");                                                  // 0x7100F71960
+FixedPose FixPose(World* world, Body* body, Shape* shape, Matrix* at) __asm__("Fn_710022DB90");  // 0x710022DB90
+TSharedPtr<Shape> MakeWiderShape(Body* body, f32 by) __asm__("_Z10Init2C3970P9Obj2C3970f");      // 0x71002C3970
+Quat RotationToQuat(const Matrix* m) __asm__("_Z14RotationToQuatRK8Matrix34");                   // 0x7100088B58
+// turns the velocity along what was hit
+Deflection Deflect(Body* body, Pose* pose, CastHits* hits, u8* a4,
+                   f32 time) __asm__("_Z10InitF70F28P9ObjF70F28PhS1_S1_f");  // 0x7100F70F28
+GroundStep FindGround(ShapeDriver* driver, World* world,
+                      Body* body) __asm__("_Z10Init33F120P9Obj33F120mPh");  // 0x710033F120
+void UpdateGrounded(World* world, Body* body,
+                    CastHits* hits) __asm__("_Z10InitF70CCCP9ObjF70CCCPhS1_");  // 0x7100F70CCC
+// how the ground under the body moves it in this step
+Vec3 GetGroundMotion(World* world,
+                     MotionState* motion) __asm__("_Z17PointMotion19C3D0P15BodyTable19C3D0P12Object19C3D0");
 
-struct CtxF6;
-struct CheckerF6 {
-    virtual void V00();
-    virtual void V08();
-    virtual bool Check(u8* a1, u32 a2, PoseF6* pose, u32* id, ResultF6* r, ResultF6* out);  // +0x10
-};
-// the mover's whole result: it always writes 0x34 bytes (Init276ED4, InitE067FC)
-struct TurnF6 {
-    PoseF6 mPose;  // 0x00
-    u8 _1C[0x34 - 0x1C];
-};
-static_assert(sizeof(TurnF6) == 0x34);
+extern const f32 kGap __asm__("g_71013BEF18");             // 0x71013BEF18, 1e-3, between it and what it hits
+extern const f32 kMinusGap __asm__("g_71013BE634");        // 0x71013BE634
+extern const f32 kRoomGap __asm__("g_71013BE7F0");         // 0x71013BE7F0, 5e-4
+extern const f32 kPi __asm__("g_71013BED30");              // 0x71013BED30
+extern const f32 kInvTwoPi __asm__("g_71013BEE04");        // 0x71013BEE04
+extern const f32 kMinusTwoPi __asm__("g_71013BEC34");      // 0x71013BEC34
+extern const f32 kTwoPi __asm__("g_71013BE478");           // 0x71013BE478
+extern const f32 kMinusPi __asm__("g_71013BEB2C");         // 0x71013BEB2C
+extern const f32 kCos2 __asm__("g_71013BE5A4");            // 0x71013BE5A4, the series of the cosine
+extern const f32 kCos4 __asm__("g_71013BE69C");            // 0x71013BE69C
+extern const f32 kCos6 __asm__("g_71013BE6E4");            // 0x71013BE6E4
+extern const f32 kCos8 __asm__("g_71013BEF78");            // 0x71013BEF78
+extern const f32 kSmall __asm__("g_71013BEEAC");           // 0x71013BEEAC, 1e-5
+extern const f32 kMinusSmall __asm__("g_71013BEB9C");      // 0x71013BEB9C
+extern const u32 gSteppingLayers __asm__("g_7101827618");  // 0x7101827618, bits of Surface::mUnk10
+static constexpr f32 kFloatEpsilon = 1.1920929e-07f;
 
-struct MoverF6 {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual TurnF6 Turn(u8* a1, u8* body, u32 one, f32 t);  // +0x20 (sret, 0x34 bytes)
-};
-struct TurnResultF6 {
-    Vec3F6 mPos;
-    QuatF6 mRot;
-};
+}  // namespace phys
 
-struct CtxF6 {
-    u32 mId0;  // 0x000
-    u32 mId1;  // 0x004
-    u8 _008[0x160];
-    void* mTarget168;  // 0x168
-    u8 _170[8];
-    MoverF6* mMover;  // 0x178
-    u8 _180[0xC58];
-    u8 mBody[8];      // 0xDD8
-    u64 mFlags;       // 0xDE0
-    u8 _DE8[8];
-    f64 mPos[3];      // 0xDF0
-    QuatF6 mRot;      // 0xE08
-    u8 _E18[8];
-    f64 mFloor;       // 0xE20
-    u8 _E28[0x24];
-    Vec3F6 mVel;      // 0xE4C
-    u8 _E58[0x90];
-    f64 mOrigin[3];   // 0xEE8
-    u8 _F00[0x14];
-    u32 mState;       // 0xF14
-    u64 mXf0;         // 0xF18
-    u64 mXf1;         // 0xF20
-    u32 mXf2;         // 0xF28
-    u8 _F2C[4];
-    ProviderF6* mProvider;  // 0xF30
-    u8 _F38[0x28];
-    u64 mFilter;      // 0xF60
-    u8 _F68[0x18];
-    CheckerF6* mChecker;  // 0xF80
-    u8 _F88[0xBF8];
-    s32 mIdCount;     // 0x1B80
-    u32 mIds[1];      // 0x1B84
-};
-static_assert(__builtin_offsetof(CtxF6, mMover) == 0x178);
-static_assert(__builtin_offsetof(CtxF6, mBody) == 0xDD8);
-static_assert(__builtin_offsetof(CtxF6, mRot) == 0xE08);
-static_assert(__builtin_offsetof(CtxF6, mFloor) == 0xE20);
-static_assert(__builtin_offsetof(CtxF6, mVel) == 0xE4C);
-static_assert(__builtin_offsetof(CtxF6, mOrigin) == 0xEE8);
-static_assert(__builtin_offsetof(CtxF6, mState) == 0xF14);
-static_assert(__builtin_offsetof(CtxF6, mProvider) == 0xF30);
-static_assert(__builtin_offsetof(CtxF6, mFilter) == 0xF60);
-static_assert(__builtin_offsetof(CtxF6, mChecker) == 0xF80);
-static_assert(__builtin_offsetof(CtxF6, mIdCount) == 0x1B80);
-
-struct SelfF6 {
-    u8 _00[0x18];
-    u64 mSource;  // 0x18
-    u8 _20[8];
-    f32 mTime;    // 0x28
-    s32 mKind;    // 0x2C
-    u8 mFollow;   // 0x30
-    u8 _31;
-    u8 mProject;  // 0x32
-};
-
-extern const f32 kStepPadF6 __asm__("g_71013BEF18");     // 1e-3
-extern const f32 kStepBackF6 __asm__("g_71013BE634");    // -1e-3
-extern const f32 kClearanceF6 __asm__("g_71013BE7F0");   // 5e-4
-extern const f32 kPiF6 __asm__("g_71013BED30");
-extern const f32 kInvTwoPiF6 __asm__("g_71013BEE04");
-extern const f32 kMinusTwoPiF6 __asm__("g_71013BEC34");
-extern const f32 kTwoPiF6 __asm__("g_71013BE478");
-extern const f32 kMinusPiF6 __asm__("g_71013BEB2C");
-extern const f32 kCos2F6 __asm__("g_71013BE5A4");
-extern const f32 kCos4F6 __asm__("g_71013BE69C");
-extern const f32 kCos6F6 __asm__("g_71013BE6E4");
-extern const f32 kCos8F6 __asm__("g_71013BEF78");
-extern const f32 kEpsF6 __asm__("g_71013BEEAC");       // 1e-5
-extern const f32 kMinusEpsF6 __asm__("g_71013BEB9C");  // -1e-5
-extern const Vec3F6 kForwardF6 __asm__("g_71013BFD50");  // (0, 0, 1)
-extern const Vec3F6 kUpF6 __asm__("g_71013BFA88");       // (0, 1, 0)
-extern const u32 kSkipMaskF6 __asm__("g_7101827618");
 extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
 
-PointF6 TargetPointF6(CtxF6* ctx, PoseF6* pose) __asm__("_Z9GetF6E48CP9ObjF6E48CPh");  // 0x7100F6E48C
-bool RefineF6(u8* a1, u8* world, CtxF6* ctx, ProviderF6* t, u64 source, u8* a4, ResultF6* r)
-    __asm__("Fn_710022EAD0");  // 0x710022EAD0
-u32 QueryTargetsF6(SelfF6* self, u8* a1, CtxF6* ctx, ProviderF6** objRef, u8* a4, Vec3F6* a5, PoseF6* a6,
-                   ResultF6* a7, u8* a8) __asm__("fn_710033FF44");  // 0x710033FF44
-OptPlanF6 PlanF6Make(SelfF6* self, u8* a1, CtxF6* ctx, OptVec3F6* aim, ResultF6* r)
-    __asm__("_Z10Init33F9D4P9Obj33F9D4PhS1_S1_S1_mmmffffffff");  // 0x710033F9D4
-u32 PickHitF6(u8* a1, u32* id, ResultF6* r, u8* out, Vec3F6* dir) __asm__("_Z10Init946DC0P9Obj946DC0PhS1_S1_S1_");
-bool FreeSpaceF6(u8* a1, CtxF6* ctx, Mtx34F6* m, f32 clearance) __asm__("Fn_7100F71730");  // 0x7100F71730
-bool FreeSpaceTargetF6(u8* a1, CtxF6* ctx, TargetF6* t, Mtx34F6* m, u64 source, f32 clearance)
-    __asm__("Fn_7100F71960");  // 0x7100F71960
-void ProvideF6(TSharedPtr<TargetF6>* out, ProviderF6* provider, f32 t) __asm__("Fn_71002C3AA0");
-ProjectedF6 ProjectF6(u8* a1, CtxF6* ctx, void* target, u8* a3) __asm__("Fn_710022DB90");  // 0x710022DB90
-TSharedPtr<TargetF6> ReprojectTargetF6(CtxF6* ctx, f32 t) __asm__("_Z10Init2C3970P9Obj2C3970f");  // 0x71002C3970
-QuatF6 RotationToQuatF6(const Mtx34F6* m) __asm__("_Z14RotationToQuatRK8Matrix34");          // 0x7100088B58
-void CollectHitF6(ResultF6* r, u8* hit, ResultF6* out) __asm__("Fn_7100096780");             // 0x7100096780
-LandF6 LandF6Make(CtxF6* ctx, PoseF6* pose, ResultF6* r, u8* a4, f32 speed)
-    __asm__("_Z10InitF70F28P9ObjF70F28PhS1_S1_f");  // 0x7100F70F28
-void SettleF6(u8* body, PoseF6* pose) __asm__("Fn_7100096A84");                                // 0x7100096A84
-FollowF6 FollowF6Make(SelfF6* self, u8* a1, CtxF6* ctx) __asm__("_Z10Init33F120P9Obj33F120mPh");  // 0x710033F120
-void ApplyHitsF6(u8* a1, CtxF6* ctx, ResultF6* r) __asm__("_Z10InitF70CCCP9ObjF70CCCPhS1_");      // 0x7100F70CCC
-Vec3F6 PointMotionF6(u8* a1, u8* body) __asm__("_Z17PointMotion19C3D0P15BodyTable19C3D0P12Object19C3D0");
+namespace phys {
 
-OutF6 MoveStepF6E7AC(SelfF6* self, u8* a1, CtxF6* ctx, PoseF6* pose, u8* a4, f32 dt) __asm__("fn_7100F6E7AC");
+ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted, u8* a4,
+                    f32 dt) __asm__("fn_7100F6E7AC");
 
 namespace {
 
-[[gnu::always_inline]] inline bool Finite(f32 x) {
-    return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0;
+[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kSmall; }
+[[gnu::always_inline]] inline bool IsNumber(f32 x) { return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0; }
+[[gnu::always_inline]] inline bool CanNormalize(const Vec3& v) {
+    return IsNumber(v.x) && IsNumber(v.y) && IsNumber(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
 }
-[[gnu::always_inline]] inline bool CanNormalize(const Vec3F6& v) {
-    return Finite(v.x) && Finite(v.y) && Finite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
-}
-[[gnu::always_inline]] inline f32 LengthSq(const Vec3F6& v) {
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
+[[gnu::always_inline]] inline f32 LengthSq(const Vec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
 [[gnu::always_inline]] inline f32 Clamp01(f32 x) {
     x = 0.0f - x >= 0.0f ? 0.0f : x;
     return x + -1.0f >= 0.0f ? 1.0f : x;
@@ -380,33 +178,26 @@ namespace {
     x = -1.0f - x >= 0.0f ? -1.0f : x;
     return x + -1.0f >= 0.0f ? 1.0f : x;
 }
-[[gnu::always_inline]] inline f32 Abs(f32 x) {
-    return __builtin_fabsf(x);
-}
 
-[[gnu::always_inline]] inline Mtx34F6 FromQuat(const QuatF6& q, const Vec3F6& t) {
-    f32 x2 = q.x + q.x, y2 = q.y + q.y, z2 = q.z + q.z;
-    f32 wx = q.w * x2, wy = q.w * y2, wz = q.w * z2;
-    f32 xx = q.x * x2, xy = x2 * q.y, xz = x2 * q.z;
-    f32 yy = q.y * y2, yz = y2 * q.z, zz = q.z * z2;
-    Mtx34F6 m;
-    m.m[0][0] = (1.0f - yy) - zz;
-    m.m[0][1] = xy - wz;
-    m.m[0][2] = xz + wy;
-    m.m[0][3] = t.x;
-    m.m[1][0] = xy + wz;
-    m.m[1][1] = (1.0f - xx) - zz;
-    m.m[1][2] = yz - wx;
-    m.m[1][3] = t.y;
-    m.m[2][0] = xz - wy;
-    m.m[2][1] = wx + yz;
-    m.m[2][2] = (1.0f - xx) - yy;
-    m.m[2][3] = t.z;
-    return m;
+struct Direction {
+    Vec3 mDir;
+    f32 mLength;
+};
+[[gnu::always_inline]] inline Direction Normalized(const Vec3& v) {
+    float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
+    float32x2_t lo = vget_low_f32(q);
+    float32x2_t hi = vget_high_f32(q);
+    float32x2_t sq = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
+    sq = vpadd_f32(sq, sq);
+    float32x2_t r = vrsqrte_f32(sq);
+    r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
+    r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
+    q = vmulxq_lane_f32(q, r, 0);
+    return {{vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)}, vget_lane_f32(vmul_f32(sq, r), 0)};
 }
 
 // q * v * q^-1
-[[gnu::always_inline]] inline Vec3F6 Rotate(const QuatF6& q, const Vec3F6& v) {
+[[gnu::always_inline]] inline Vec3 Rotate(const Quat& q, const Vec3& v) {
     f32 tw = q.x * v.x + v.y * q.y + q.z * v.z;
     f32 tx = q.w * v.x + v.z * q.y - v.y * q.z;
     f32 ty = q.w * v.y + v.x * q.z - v.z * q.x;
@@ -415,359 +206,327 @@ namespace {
             tz * q.w + q.z * tw - tx * q.y + q.x * ty};
 }
 
-[[gnu::always_inline]] inline void ForHits(ResultF6* r, ResultF6* out) {
-    for (u8* h = r->mHits.mData; h != r->mHits.mData + r->mHits.mCount * 8; h += 8)
-        CollectHitF6(r, h, out);
+[[gnu::always_inline]] inline void AddHits(CastHits* from, CastHits* to) {
+    AddHits((CastResult*)from, (CastResult*)to);
 }
 
-// optional move assignment
-[[gnu::always_inline]] inline void Assign(OptPlanF6* a, OptPlanF6* b) {
-    if (b->mHas) {
-        a->mValue.mCount = b->mValue.mCount;
-        if (a->mHas) {
-            s64 n = b->mValue.mCount;
+[[gnu::always_inline]] inline void MoveIgnoredHits(OptionalIgnoredHits* to, OptionalIgnoredHits* from) {
+    if (from->mHas) {
+        BodyList& bodies = to->mValue.mBodies;
+        BodyList& fromBodies = from->mValue.mBodies;
+        bodies.mCount = fromBodies.mCount;
+        if (to->mHas) {
+            s64 n = fromBodies.mCount;
             if (n)
-                __builtin_memcpy(a->mValue.mIds, b->mValue.mIds, n * 4);
-            b->mValue.mCount = 0;
-            MoveResultF6(&a->mValue.mResult, &b->mValue.mResult);
+                __builtin_memcpy(bodies.mBodies, fromBodies.mBodies, n * 4);
+            fromBodies.mCount = 0;
+            MoveCastResult((CastResult*)&to->mValue.mHits, (CastResult*)&from->mValue.mHits);
         } else {
-            s32 n = b->mValue.mCount;
+            s32 n = fromBodies.mCount;
             if (n >= 1)
-                __builtin_memcpy(a->mValue.mIds, b->mValue.mIds, (u64)(s64)n * 4);
-            b->mValue.mCount = 0;
-            a->mValue.mResult.MoveInit(b->mValue.mResult);
-            a->mHas = true;
+                __builtin_memcpy(bodies.mBodies, fromBodies.mBodies, (u64)(s64)n * 4);
+            fromBodies.mCount = 0;
+            to->mValue.mHits.InitMove(from->mValue.mHits);
+            to->mHas = true;
         }
     } else {
-        if (a->mHas)
-            DestroyPlanF6(a);  // cold
-        a->mHas = false;
+        if (to->mHas)
+            FreeIgnoredHits(to);  // cold
+        to->mHas = false;
     }
 }
-[[gnu::always_inline]] inline void Destroy(OptPlanF6* p) {
-    if (p->mHas)
-        p->mValue.mResult.Free();
+[[gnu::always_inline]] inline void Free(OptionalIgnoredHits* ignored) {
+    if (ignored->mHas)
+        ignored->mValue.mHits.Free();
+}
+
+// whether the shape, and its wider copy, have room at `at`
+[[gnu::always_inline]] inline bool HasRoomForAll(ShapeDriver* driver, World* world, Body* body, Matrix* at) {
+    if (HasRoom(world, body, at, kRoomGap))
+        return true;
+    if (!driver->mWideCollidesWith)
+        return false;
+    bool hasRoom = false;
+    TSharedPtr<Shape> wider;
+    GetWiderShape(&wider, body, driver->mWiderBy);
+    if (wider.mPtr != TSharedPtr<Shape>().mPtr)
+        hasRoom = HasRoom(world, body, wider.mPtr, at, driver->mWideCollidesWith, kRoomGap);
+    return hasRoom;
+}
+
+// how far before the hit it must stop so that there is a gap across the surface
+[[gnu::always_inline]] inline f32 GetWayBack(const Vec3& dir, const Vec3& normal, f32 distance) {
+    f32 normalLength = FastSqrt(LengthSq(normal));
+    f32 angle = 0.0f;
+    f32 dirLengthSq = LengthSq(dir);
+    if (dirLengthSq > 0.0f && normalLength > kFloatEpsilon) {
+        f32 dirLength = dirLengthSq * FastRsqrt(dirLengthSq);
+        if (dirLength > kFloatEpsilon) {
+            Vec3 back = {-dir.x, -dir.y, -dir.z};
+            f32 c = (normal.x * back.x + normal.y * back.y + normal.z * back.z) / (normalLength * dirLength);
+            angle = acosf(ClampSigned(c));
+        }
+    }
+    if (__builtin_fabsf(angle) > kPi) {
+        f32 turns = (f32)(s32)(angle * kInvTwoPi);
+        angle = turns * kMinusTwoPi + angle;
+        f32 below = angle + kMinusTwoPi;
+        f32 above = angle + kTwoPi;
+        f32 wrapped = kMinusPi - angle >= 0.0f ? above : angle;
+        angle = angle + kMinusPi >= 0.0f ? below : wrapped;
+    }
+    f32 a2 = angle * angle;
+    f32 a4 = a2 * a2;
+    f32 a6 = a2 * a4;
+    f32 a8 = a2 * a6;
+    f32 cosine = 1.0f + a2 * kCos2 + a4 * kCos4 + a6 * kCos6 + a8 * kCos8;
+    return cosine > 0.0f ? kGap * FastRecip(cosine) : distance;
 }
 
 }  // namespace
 
 // M: equiv on tools/synth/MoveStepF6E7AC.py: 0 different at 81 % / 83 %, only weak notes (the original also
-// copies three padding bytes after mLandValid from its stack; garbage in the stack buffers the stubs get),
+// copies three padding bytes after mWasDeflected from its stack; garbage in the stack buffers the stubs get),
 // 16 of 24 mutants strong; frame, blocks and spills differ
 // 0x7100F6E7AC
-OutF6 MoveStepF6E7AC(SelfF6* self, u8* a1, CtxF6* ctx, PoseF6* pose, u8* a4, f32 dt) {
-    Vec3F6 delta = {(f32)(ctx->mPos[0] - ctx->mOrigin[0]), (f32)(ctx->mPos[1] - ctx->mOrigin[1]),
-                    (f32)(ctx->mPos[2] - ctx->mOrigin[2])};
-    QuatF6 cq = ctx->mRot;
-    QueryF6 qs;
-    qs.mCtx = FromQuat(cq, delta);
-    qs.mId = ctx->mId0;
-    Vec3F6 npos = pose->mPos;
-    QuatF6 nq = pose->mRot;
-    qs.mPose = FromQuat(nq, npos);
-    Vec3F6 rel = {npos.x - delta.x, npos.y - delta.y, npos.z - delta.z};
-    PointF6 gp = TargetPointF6(ctx, pose);
-    bool valid = gp.mValid;
-    qs.mResult.Init();
-    qs.mDist = 0.0f;
-    qs.mMode = 0;
-    OptPlanF6 a;
-    a.mHas = false;
-    Vec3F6 target = valid ? gp.mPos : rel;
-    f32 len;
-    f32 t;
-    u32 zmode;
-    if (!CanNormalize(target)) {
-        ResultF6 r1;
-        r1.Init();
-        zmode = 0;
-        if (RefineF6(a1, (u8*)ctx + 0x1B80, ctx, ctx->mProvider, ctx->mFilter, (u8*)&qs.mPose, &r1) &&
-            ctx->mChecker->Check(a1, 0, pose, &qs.mId, &r1, &qs.mResult)) {
-            zmode = 2;
-            qs.mMode = 2;
-            s64 n = qs.mResult.mItems.mCount;
+ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted, u8* a4, f32 dt) {
+    MotionState* motion = &body->mNext;
+    const Vec3 startPos = motion->LocalPos();
+    const Quat startRot = motion->mRot;
+    Sweep sweep;
+    sweep.mFrom = ToMatrix(startRot, startPos);
+    sweep.mSelf = body->mHandle;
+    Vec3 pos = wanted->mPos;
+    Quat rot = wanted->mRot;
+    sweep.mTo = ToMatrix(rot, pos);
+    const Vec3 bodyWay = {pos.x - startPos.x, pos.y - startPos.y, pos.z - startPos.z};
+    const ShapeWay shapeWay = GetShapeWay(body, wanted);
+    const bool isBesideBody = shapeWay.mIsBesideBody;
+    sweep.mHits.Init();
+    sweep.mDistance = 0.0f;
+    sweep.mState = kFree;
+    OptionalIgnoredHits ignored;
+    ignored.mHas = false;
+    const Vec3 way = isBesideBody ? shapeWay.mWay : bodyWay;
+    f32 wayLength;
+    f32 timePart;
+    CastState endState;
+    if (!CanNormalize(way)) {
+        CastHits overlaps;
+        overlaps.Init();
+        endState = kFree;
+        if (FindOverlaps(world, &body->mIgnored, body, motion->mShape, motion->mCollidesWith, &sweep.mTo,
+                         (CastResult*)&overlaps) &&
+            motion->mFilter->Check(world, 0, wanted, &sweep.mSelf, (CastResult*)&overlaps, (CastResult*)&sweep.mHits)) {
+            endState = kHits;
+            sweep.mState = kHits;
+            s64 n = sweep.mHits.mContacts.mCount;
             for (s64 i = 0; i < n; ++i) {
-                u8* item = qs.mResult.mItems.mData + i * 0x90;
-                u8* half = *(u32*)(item + 0x30) == qs.mId ? item : item + 0x48;
-                if (!(Abs(*(f32*)(half + 0x14)) < kEpsF6)) {
-                    zmode = 1;
-                    qs.mMode = 1;
+                ContactPair* pair = &sweep.mHits.mContacts.mData[i];
+                Contact* own = pair->mSides[0].mBody == sweep.mSelf ? &pair->mSides[0] : &pair->mSides[1];
+                if (!IsSmall(own->mDepth)) {
+                    endState = kOverlaps;
+                    sweep.mState = kOverlaps;
                     break;
                 }
             }
-            OptVec3F6 none;
+            OptionalDirection none;
             none.mHas = false;
-            OptPlanF6 b = PlanF6Make(self, a1, ctx, &none, &qs.mResult);
-            Assign(&a, &b);
-            Destroy(&b);
+            OptionalIgnoredHits found = FindIgnored(driver, world, body, &none, &sweep.mHits);
+            MoveIgnoredHits(&ignored, &found);
+            Free(&found);
         }
-        r1.Free();
-        len = 0.0f;
-        t = 1.0f;
+        overlaps.Free();
+        wayLength = 0.0f;
+        timePart = 1.0f;
     } else {
-        float32x4_t q = vcombine_f32(vset_lane_f32(target.y, vdup_n_f32(target.x), 1),
-                                     vset_lane_f32(target.z, vdup_n_f32(0.0f), 0));
-        float32x2_t lo = vget_low_f32(q);
-        float32x2_t hi = vget_high_f32(q);
-        float32x2_t sq = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-        sq = vpadd_f32(sq, sq);
-        float32x2_t r = vrsqrte_f32(sq);
-        r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-        r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-        q = vmulxq_lane_f32(q, r, 0);
-        Vec3F6 dir = {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
-        len = vget_lane_f32(vmul_f32(sq, r), 0);
-        qs.mDist = len + kStepPadF6;
-        qs.mMode = QueryTargetsF6(self, a1, ctx, &ctx->mProvider, (u8*)&qs.mCtx, &dir, pose, &qs.mResult,
-                                  (u8*)&qs.mDist);
-        u32 hitOk;
-        if (qs.mMode == 0) {
-            hitOk = 0;
-            qs.mDist = qs.mDist + kStepBackF6;
-            t = 1.0f;
-            goto project;
-        }
-        {
-            OptVec3F6 aim;
-            aim.mValue = dir;
-            aim.mHas = true;
-            OptPlanF6 b = PlanF6Make(self, a1, ctx, &aim, &qs.mResult);
-            Assign(&a, &b);
-            Destroy(&b);
-        }
-        {
-            f32 dist = qs.mDist;
-            f32 ox = dist * dir.x, oy = dist * dir.y, oz = dist * dir.z;
-            ResultF6* res = a.mHas ? &a.mValue.mResult : &qs.mResult;
-            if (res->mHits.mCount == 0) {
-                hitOk = 0;
+        const Direction direction = Normalized(way);
+        const Vec3 dir = direction.mDir;
+        wayLength = direction.mLength;
+        sweep.mDistance = wayLength + kGap;
+        sweep.mState = SweepShape(driver, world, body, &motion->mShape, &sweep.mFrom, &dir, wanted,
+                                  (CastResult*)&sweep.mHits, &sweep.mDistance);
+        u32 hasNormal;
+        if (sweep.mState == kFree) {
+            hasNormal = 0;
+            sweep.mDistance = sweep.mDistance + kMinusGap;
+            timePart = 1.0f;
+        } else {
+            {
+                OptionalDirection along;
+                along.mValue = dir;
+                along.mHas = true;
+                OptionalIgnoredHits found = FindIgnored(driver, world, body, &along, &sweep.mHits);
+                MoveIgnoredHits(&ignored, &found);
+                Free(&found);
+            }
+            f32 distance = sweep.mDistance;
+            f32 x = distance * dir.x, y = distance * dir.y, z = distance * dir.z;
+            CastHits* hits = ignored.mHas ? &ignored.mValue.mHits : &sweep.mHits;
+            if (hits->mHits.mCount == 0) {
+                hasNormal = 0;
             } else {
-                Vec3F6 v = kForwardF6;
-                hitOk = PickHitF6(a1, &qs.mId, res, (u8*)&qs.mMode, &v);
-                if (qs.mMode == 2) {
-                    f32 vx = v.x * kStepPadF6, vy = v.y * kStepPadF6, vz = v.z * kStepPadF6;
-                    ox = ox + vx;
-                    oy = oy + vy;
-                    oz = oz + vz;
-                    Mtx34F6 m;
-                    __builtin_memcpy(&m, &qs.mCtx, 0x30);
-                    m.m[0][3] = ox + m.m[0][3];
-                    m.m[1][3] = oy + m.m[1][3];
-                    m.m[2][3] = oz + m.m[2][3];
-                    bool ok = FreeSpaceF6(a1, ctx, &m, kClearanceF6);
-                    if (!ok) {
-                        if (!self->mSource)
-                            goto turn;
-                        TSharedPtr<TargetF6> tgt;
-                        if (ProviderF6* p = ctx->mProvider) {
-                            alignas(8) u8 buf[sizeof(TSharedPtr<TargetF6>)];
-                            TSharedPtr<TargetF6>* tmp = (TSharedPtr<TargetF6>*)buf;
-                            ProvideF6(tmp, p, self->mTime);
-                            tgt.MoveFrom((TSharedPtr<TargetF6>&&)*tmp);
-                            tmp->~TSharedPtr();
-                        }
-                        if (TargetF6* p = tgt.mPtr) {
-                            p->mId0 = ctx->mId0;
-                            p->mId1 = ctx->mId1;
-                            p->mXf0 = ctx->mXf0;
-                            p->mXf1 = ctx->mXf1;
-                            p->mXf2 = ctx->mXf2;
-                        }
-                        if (tgt.mPtr != TSharedPtr<TargetF6>().mPtr)
-                            ok = FreeSpaceTargetF6(a1, ctx, tgt.mPtr, &m, self->mSource, kClearanceF6);
-                        if (!ok)
-                            goto turn;
-                    }
-                    {
-                        f32 lenV = FastSqrt(LengthSq(v));
-                        f32 angle = 0.0f;
-                        f32 sqD = LengthSq(dir);
-                        if (sqD > 0.0f && lenV > 1.1920929e-07f) {
-                            f32 lenD = sqD * FastRsqrt(sqD);
-                            if (lenD > 1.1920929e-07f) {
-                                Vec3F6 nd = {-dir.x, -dir.y, -dir.z};
-                                f32 cs = (v.x * nd.x + v.y * nd.y + v.z * nd.z) / (lenV * lenD);
-                                angle = acosf(ClampSigned(cs));
-                            }
-                        }
-                        if (Abs(angle) > kPiF6) {
-                            f32 k = (f32)(s32)(angle * kInvTwoPiF6);
-                            angle = k * kMinusTwoPiF6 + angle;
-                            f32 down = angle + kMinusTwoPiF6;
-                            f32 up = angle + kTwoPiF6;
-                            f32 w = kMinusPiF6 - angle >= 0.0f ? up : angle;
-                            angle = angle + kMinusPiF6 >= 0.0f ? down : w;
-                        }
-                        f32 a2 = angle * angle;
-                        f32 a4v = a2 * a2;
-                        f32 a6 = a2 * a4v;
-                        f32 a8 = a2 * a6;
-                        f32 c = 1.0f + a2 * kCos2F6 + a4v * kCos4F6 + a6 * kCos6F6 + a8 * kCos8F6;
-                        f32 back;
-                        f32 d = qs.mDist;
-                        if (c > 0.0f)
-                            back = kStepPadF6 * FastRecip(c);
-                        else
-                            back = d;
+                Vec3 normal = kForward;
+                hasNormal = GetHitNormal(world, &sweep.mSelf, hits, &sweep.mState, &normal);
+                if (sweep.mState == kHits) {
+                    x = x + normal.x * kGap;
+                    y = y + normal.y * kGap;
+                    z = z + normal.z * kGap;
+                    Matrix at;
+                    __builtin_memcpy(&at, &sweep.mFrom, sizeof(Matrix));
+                    at.m[0][3] = x + at.m[0][3];
+                    at.m[1][3] = y + at.m[1][3];
+                    at.m[2][3] = z + at.m[2][3];
+                    if (HasRoomForAll(driver, world, body, &at)) {
+                        f32 d = sweep.mDistance;
+                        f32 back = GetWayBack(dir, normal, d);
                         d = back < d ? d - back : 0.0f;
-                        ox = dir.x * d;
-                        qs.mDist = d;
-                        oy = d * dir.y;
-                        oz = d * dir.z;
+                        x = dir.x * d;
+                        sweep.mDistance = d;
+                        y = d * dir.y;
+                        z = d * dir.z;
                     }
                 }
             }
-        turn:
-            npos = {ox + delta.x, oy + delta.y, oz + delta.z};
-            t = Clamp01(qs.mDist * FastRecip(len));
-            TurnF6 turned = ctx->mMover->Turn(a1, ctx->mBody, 1, t * dt);
-            nq = turned.mPose.mRot;
-            if (valid) {
-                Vec3F6 off = ctx->mProvider->mOffset;
-                Vec3F6 before = Rotate(cq, off);
-                Vec3F6 after = Rotate(nq, off);
-                npos.x = npos.x - (after.x - before.x);
-                npos.y = npos.y - (after.y - before.y);
-                npos.z = npos.z - (after.z - before.z);
+            pos = {x + startPos.x, y + startPos.y, z + startPos.z};
+            timePart = Clamp01(sweep.mDistance * FastRecip(wayLength));
+            BodyMover::Result turned = body->mNow.mMover->GetNextPose(world, motion, 1, timePart * dt);
+            rot = turned.mPose.mRot;
+            if (isBesideBody) {
+                Vec3 center = ((SphereShape*)motion->mShape)->mCenter;
+                Vec3 before = Rotate(startRot, center);
+                Vec3 after = Rotate(rot, center);
+                pos.x = pos.x - (after.x - before.x);
+                pos.y = pos.y - (after.y - before.y);
+                pos.z = pos.z - (after.z - before.z);
             }
         }
-    project:
-        if (self->mProject) {
-            qs.mPose = FromQuat(nq, npos);
-            ProjectedF6 y = ProjectF6(a1, ctx, ctx->mTarget168, (u8*)&qs.mPose);
-            if ((ctx->mXf2 & kSkipMaskF6) && ctx->mProvider) {
-                u32 kind = ctx->mProvider->Kind();
-                if (!(Abs(len) < kEpsF6) && kind == 5 && y.mKind == 0 && (hitOk & 1) && Abs(qs.mDist) < kEpsF6) {
-                    TSharedPtr<TargetF6> tgt((TSharedPtr<TargetF6>&&)ReprojectTargetF6(ctx, kClearanceF6));
-                    if (tgt.mPtr) {
-                        ProjectedF6 y2 = ProjectF6(a1, ctx, tgt.mPtr, (u8*)&qs.mPose);
-                        __builtin_memcpy(&y, &y2, 0x34);
-                        MoveResultF6(&y.mResult, &y2.mResult);
-                        y2.mResult.Free();
+        if (driver->mFixesPose) {
+            sweep.mTo = ToMatrix(rot, pos);
+            FixedPose fixed = FixPose(world, body, body->mNow.mShape, &sweep.mTo);
+            if ((motion->mSurface.mUnk10 & gSteppingLayers) && motion->mShape) {
+                Shape::Kind kind = motion->mShape->GetKind();
+                if (!IsSmall(wayLength) && kind == Shape::kSphere && fixed.mKind == FixedPose::kFits &&
+                    (hasNormal & 1) && IsSmall(sweep.mDistance)) {
+                    // it did not get anywhere: again with a gap
+                    TSharedPtr<Shape> wider((TSharedPtr<Shape>&&)MakeWiderShape(body, kRoomGap));
+                    if (wider.mPtr) {
+                        FixedPose again = FixPose(world, body, wider.mPtr, &sweep.mTo);
+                        __builtin_memcpy(&fixed, &again, __builtin_offsetof(FixedPose, _34));
+                        MoveCastResult((CastResult*)&fixed.mHits, (CastResult*)&again.mHits);
+                        again.mHits.Free();
                     }
                 }
             }
-            if (y.mKind == 2) {
-                nq = cq;
-                qs.mDist = 0.0f;
-                qs.mMode = 1;
-                if (a.mHas)
-                    DestroyPlanF6(&a);  // cold
-                npos = delta;
-                t = 0.0f;
-                a.mHas = false;
-                qs.mResult.Clear();
-                ForHits(&y.mResult, &qs.mResult);
-            } else if (y.mKind == 1) {
-                npos = {y.mXf.m[0][3], y.mXf.m[1][3], y.mXf.m[2][3]};
-                nq = RotationToQuatF6(&y.mXf);
+            if (fixed.mKind == FixedPose::kRefused) {
+                rot = startRot;
+                sweep.mDistance = 0.0f;
+                sweep.mState = kOverlaps;
+                if (ignored.mHas)
+                    FreeIgnoredHits(&ignored);  // cold
+                pos = startPos;
+                timePart = 0.0f;
+                ignored.mHas = false;
+                sweep.mHits.Clear();
+                AddHits(&fixed.mHits, &sweep.mHits);
+            } else if (fixed.mKind == FixedPose::kMoved) {
+                pos = {fixed.mPose.m[0][3], fixed.mPose.m[1][3], fixed.mPose.m[2][3]};
+                rot = RotationToQuat(&fixed.mPose);
             }
-            y.mResult.Free();
+            fixed.mHits.Free();
         }
-        zmode = qs.mMode;
+        endState = sweep.mState;
     }
 
-    StepF6 z;
-    z.mPos = npos;
-    z.mRot = nq;
-    z.mMode = zmode;
-    z.mLength = len;
-    z.mDist = qs.mDist;
-    z.mT = t;
-    z.mResult.Init();
-    CopyPlanF6(&z.mPlan, &a);
-    ForHits(&qs.mResult, &z.mResult);
-    Destroy(&a);
-    qs.mResult.Free();
+    StepEnd end;
+    end.mPose.mPos = pos;
+    end.mPose.mRot = rot;
+    end.mState = endState;
+    end.mWayLength = wayLength;
+    end.mDistance = sweep.mDistance;
+    end.mTimePart = timePart;
+    end.mHits.Init();
+    CopyIgnoredHits(&end.mIgnored, &ignored);
+    AddHits(&sweep.mHits, &end.mHits);
+    Free(&ignored);
+    sweep.mHits.Free();
 
-    LandF6 land;
-    land.mPos = {0.0f, 0.0f, 0.0f};
-    land.mUp = kUpF6;
-    ResultF6 r1;
-    r1.Init();
-    ForHits(&z.mResult, &r1);
-    ResultF6* res2 = z.mPlan.mHas ? &z.mPlan.mValue.mResult : &z.mResult;
-    bool landValid = false;
-    bool done;
-    f32 speed;
-    if (z.mMode == 1 && res2->mHits.mCount != 0) {
-        done = false;
-        speed = 0.0f;
+    Vec3 point = {0.0f, 0.0f, 0.0f};
+    Vec3 normal = kUp;
+    CastHits all;
+    all.Init();
+    AddHits(&end.mHits, &all);
+    CastHits* hits = end.mIgnored.mHas ? &end.mIgnored.mValue.mHits : &end.mHits;
+    bool wasDeflected = false;
+    bool hasMoved;
+    f32 time;
+    if (end.mState == kOverlaps && hits->mHits.mCount != 0) {
+        hasMoved = false;
+        time = 0.0f;
     } else {
-        pose->mPos = z.mPos;
-        pose->mRot = z.mRot;
-        if (z.mMode != 0 && !(Abs(z.mLength) < kEpsF6)) {
-            speed = z.mT * dt;
-            if (res2->mHits.mCount) {
-                LandF6 l = LandF6Make(ctx, pose, res2, a4, speed);
-                land.mPos = l.mPos;
-                land.mUp = l.mUp;
-                landValid = l.mValid;
+        *wanted = end.mPose;
+        if (end.mState != kFree && !IsSmall(end.mWayLength)) {
+            time = end.mTimePart * dt;
+            if (hits->mHits.mCount) {
+                Deflection deflection = Deflect(body, wanted, hits, a4, time);
+                point = deflection.mPoint;
+                normal = deflection.mNormal;
+                wasDeflected = deflection.mHasChanged;
             }
         } else {
-            speed = dt;
+            time = dt;
         }
-        SettleF6(ctx->mBody, pose);
-        if (self->mFollow) {
-            if (ctx->mState != 1) {
-                if (res2->mHits.mCount)
-                    ApplyHitsF6(a1, ctx, res2);
-            } else if (!(Abs(speed) < kEpsF6)) {
-                FollowF6 f = FollowF6Make(self, a1, ctx);
-                ApplyHitsF6(a1, ctx, &f.mStep.mResult);
-                if ((ctx->mXf2 & kSkipMaskF6) && f.mStep.mResult.mHits.mCount)
-                    ForHits(&f.mStep.mResult, &r1);
-                Destroy(&f.mStep.mPlan);
-                f.mStep.mResult.Free();
+        SetPose(motion, wanted);
+        if (driver->mUpdatesGrounded) {
+            if (motion->mIsGrounded != 1) {
+                if (hits->mHits.mCount)
+                    UpdateGrounded(world, body, hits);
+            } else if (!IsSmall(time)) {
+                GroundStep ground = FindGround(driver, world, body);
+                UpdateGrounded(world, body, &ground.mEnd.mHits);
+                if ((motion->mSurface.mUnk10 & gSteppingLayers) && ground.mEnd.mHits.mHits.mCount)
+                    AddHits(&ground.mEnd.mHits, &all);
+                Free(&ground.mEnd.mIgnored);
+                ground.mEnd.mHits.Free();
             }
         }
-        done = true;
+        hasMoved = true;
     }
-    if (self->mKind == 1 && ctx->mState == 1) {
-        f32 floor = (f32)(ctx->mFloor - ctx->mOrigin[1]);
-        Vec3F6 m = PointMotionF6(a1, ctx->mBody);
-        f32 h = (f32)(ctx->mPos[1] - ctx->mOrigin[1]);
-        if (h - (m.y + floor) < kMinusEpsF6) {
-            if (!(Abs(ctx->mVel.x) < 1.1920929e-07f && Abs(ctx->mVel.y) < 1.1920929e-07f &&
-                  Abs(ctx->mVel.z) < 1.1920929e-07f)) {
-                ctx->mVel = {0.0f, 0.0f, 0.0f};
-                ctx->mFlags |= 0x40;
+    if (driver->mUnk2C == 1 && motion->mIsGrounded == 1) {
+        // it went down more than its ground did: it stops
+        f32 lastHeight = (f32)(motion->mLastPos[1] - motion->mOrigin[1]);
+        Vec3 groundMotion = GetGroundMotion(world, motion);
+        f32 height = (f32)(motion->mPos[1] - motion->mOrigin[1]);
+        if (height - (groundMotion.y + lastHeight) < kMinusSmall) {
+            Vec3& velocity = motion->mVelocity;
+            if (!(__builtin_fabsf(velocity.x) < kFloatEpsilon && __builtin_fabsf(velocity.y) < kFloatEpsilon &&
+                  __builtin_fabsf(velocity.z) < kFloatEpsilon)) {
+                velocity = {0.0f, 0.0f, 0.0f};
+                motion->mChanged |= MotionState::kVelocity;
             }
-            speed = dt;
+            time = dt;
         }
     }
-    if (z.mPlan.mHas) {
-        s64 n = z.mPlan.mValue.mCount;
-        for (u32* id = z.mPlan.mValue.mIds; id != z.mPlan.mValue.mIds + n; ++id) {
-            s32 count = ctx->mIdCount;
-            u32* list = ctx->mIds;
-            u32* p = list;
-            for (s64 k = 0; k < count; ++k, ++p) {
-                if (*p == *id)
-                    break;
-            }
-            u32* end = list + count;
-            if (p == end)
-                continue;
-            if (p + 1 != end) {
-                *p = list[count - 1];
-                count = ctx->mIdCount;
-            }
-            ctx->mIdCount = count - 1;
-        }
+    if (end.mIgnored.mHas) {
+        BodyList& bodies = end.mIgnored.mValue.mBodies;
+        s64 n = bodies.mCount;
+        for (u32* it = bodies.mBodies; it != bodies.mBodies + n; ++it)
+            body->mIgnored.Remove(*it);
     }
 
-    OutF6 out;
-    out.mSpeed = speed;
-    out.mResult.Init();
-    CopyPlanF6(&out.mPlan, &z.mPlan);
-    out.mLandPos = land.mPos;
-    out.mLandUp = land.mUp;
-    out.mLandValid = landValid;
-    out.mDone = done;
-    ForHits(&r1, &out.mResult);
-    r1.Free();
-    Destroy(&z.mPlan);
-    z.mResult.Free();
+    ShapeStep out;
+    out.mTime = time;
+    out.mHits.Init();
+    CopyIgnoredHits(&out.mIgnored, &end.mIgnored);
+    out.mPoint = point;
+    out.mNormal = normal;
+    out.mWasDeflected = wasDeflected;
+    out.mHasMoved = hasMoved;
+    AddHits(&all, &out.mHits);
+    all.Free();
+    Free(&end.mIgnored);
+    end.mHits.Free();
     return out;
 }
+
+}  // namespace phys

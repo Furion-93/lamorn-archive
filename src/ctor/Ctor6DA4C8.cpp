@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 
 extern u8 Vtable_71017D40B0[] __asm__("g_71017D40B0");
 void RawMemset(void*, int, u64) __asm__("memset");
@@ -22,14 +23,15 @@ void Fn_71006DA4C8(Obj6DA4C8* self) __asm__("Fn_71006DA4C8");
 
 // 0x71006DA4C8
 void Fn_71006DA4C8(Obj6DA4C8* self) {
+    auto* keep = Opaque(self);
     self->mVtable = Vtable_71017D40B0;
-    u8* early1 = (u8*)self + 0x14;
+    u8* early1 = (u8*)keep + 0x14;
     RawMemset((u8*)self + 0x8, 0, 0xF8);
-    self->mUnkA8 = early1;
-    self->mUnkE0 = 0;
-    self->mUnkE8 = 0;
-    self->mUnkF0 = (u8*)self + 0xBC;
-    self->mUnk100 = 0;
-    self->mUnk108 = 0;
-    self->mUnk110 = 0;
+    keep->mUnkA8 = early1;
+    keep->mUnkE0 = 0;
+    keep->mUnkE8 = 0;
+    keep->mUnkF0 = (u8*)keep + 0xBC;
+    keep->mUnk100 = 0;
+    keep->mUnk108 = 0;
+    keep->mUnk110 = 0;
 }

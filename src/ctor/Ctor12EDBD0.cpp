@@ -28,7 +28,7 @@ u32 Fn_71012EDBD0(Obj12EDBD0* self, u8* a1) {
     alignas(4) u8 loc14[0xC];
     alignas(8) u8 loc8[0xC];
     u32 v0 = self->mUnk1C;
-    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)];
+    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
     u64 v1 = At<u64>(t2, 0);
     u64 v3 = At<u64>(At<u64>(v1, 0), 0x10);
     ((void (*)(u64))v3)(v1);
@@ -38,7 +38,7 @@ u32 Fn_71012EDBD0(Obj12EDBD0* self, u8* a1) {
         m0 = r1;  // cold
     } else {
         u32 v4 = self->mUnk18;
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)];
+        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)];
         u64 v5 = At<u64>(t5, 0);
         u64 v7 = At<u64>(At<u64>(v5, 0), 0x10);
         ((void (*)(u64))v7)(v5);

@@ -20,27 +20,22 @@ struct Obj9FB7F4;
 void Fn_71009FB7F4(Obj9FB7F4* self, u8* a1, u64 a2) __asm__("Fn_71009FB7F4");
 
 // 0x71009FB7F4
-void Fn_71009FB7F4(Obj9FB7F4* self, u8* a1, u64 a2) {
-    alignas(8) u8 loc8[0x68];
+[[gnu::cold]] void Fn_71009FB7F4(Obj9FB7F4* self, u8* a1, u64 a2) {
     alignas(4) u8 loc70[0x40];
+    alignas(8) u8 loc8[0x68];
     new (loc70) Result(Fn_710061577C(self, (u8*)a1 + 0x38, 0x779D1705, 0xD855B36E, 0));
     new (loc8) Result(Fn_71007195F0(loc70));
-    if (At<u64>(loc8, 0) != At<u64>(loc8, 0x8)) {
-        for (;;) {
-            u32 v2 = At<u32>(loc8, 0x60);
-            u64 m6;
-            u64 m3;
-            EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v2);
-            m3 = !ent0 ? 0 : (u64)ent0;
-            m6 = m3;
-            u64 r2 = CastEntity38B8C8(m6);
-            if (r2 != 0) {
-                Fn_7100AA5990(self, a1, a2, At<f32>(r2, 0x38));  // warm 300
-            }
-            Advance(At<u64>(loc8, 0x10), loc8, At<u64>(loc8, 0x8), loc8 + 0x18);
-            if (At<u64>(loc8, 0) == At<u64>(loc8, 0x8)) {
-                break;
-            }
+    while (At<u64>(loc8, 0) != At<u64>(loc8, 0x8)) {
+        u32 v2 = At<u32>(loc8, 0x60);  // count 2
+        u64 m6;  // count 2
+        u64 m3;  // count 2
+        EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v2);  // count 2
+        m3 = !ent0 ? 0 : (u64)ent0;  // count 2
+        m6 = m3;  // count 2
+        u64 r2 = CastEntity38B8C8(m6);  // count 2
+        if (r2 != 0) {  // count 2
+            Fn_7100AA5990(self, a1, a2, At<f32>(r2, 0x38));
         }
+        Advance(At<u64>(loc8, 0x10), loc8, At<u64>(loc8, 0x8), loc8 + 0x18);  // count 2
     }
 }

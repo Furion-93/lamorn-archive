@@ -7,6 +7,8 @@
 # Segment1230FC::Set, the empty hit ids, LookAt, WithinAngle2D and the push of the result (so the matrix
 # is compared in self+0x108) run natively:
 #   tools/synthsnap.py 0x7100FB1D9C tools/synth/PlaceAtTargetFB1D9C.py
+#   MP4_EQUIV_POINTEE_AT=0x7100FB32B4=0x30,0x710070BB18=4,0x7100FB33B0=0x30,0x7100FB3454=0x30,\
+#     0x7100FB3328=12,0x71008CDD40=20
 #   tools/equiv.py 0x7100FB1D9C --real --no-step-in --native 0x71001230FC,0x71003B45D0,0x710012CDEC,0x71006CE0D4,0x71002E2478
 import os
 import random

@@ -29,9 +29,11 @@ u64 Init80F8D0(Obj80F8D0* self, u8* a1, u64 a2, u8* a3) {
     if ((u32)((u32)r0 + 1) == 0) {
         m34 = r0;
     } else {
-        u64 t1 = (u64)(((u64)((u32)r0 & 0x1FFFFu) & 0xFFFFFFFF) << 4);
-        u8* t2 = (u8*)((u64)((u8*)a1 + 0x570160) + t1);
-        u8* v1 = At<u8*>(t2, 0);
+        u8* world = (u8*)a1 + 0x570160;
+        asm("" : "+r"(world));
+        u32 slot0 = (u32)r0 & 0x1FFFFu;
+        asm("" : "+r"(slot0));
+        u8* v1 = At<u8*>(((u8*)(((u64)((u8*)((u64)(world)) + (u64)(((u64)(((u64)slot0 & 0xFFFFFFFF) << 4))))))), 0);
         u64 m29;
         if (v1 == 0) {
             m29 = r0;
@@ -58,9 +60,9 @@ u64 Init80F8D0(Obj80F8D0* self, u8* a1, u64 a2, u8* a3) {
                         if ((u32)((u32)r3 + 1) == 0) {
                             m12 = r3;
                         } else {
-                            u64 t5 = (u64)(((u64)((u32)r3 & 0x1FFFFu) & 0xFFFFFFFF) << 4);
-                            u8* t6 = (u8*)((u64)((u8*)a1 + 0x570160) + t5);
-                            u8* v7 = At<u8*>(t6, 0);
+                            u32 slot3 = (u32)r3 & 0x1FFFFu;
+                            asm("" : "+r"(slot3));
+                            u8* v7 = At<u8*>(((u8*)((world) + ((u64)(((u64)slot3 & 0xFFFFFFFF) << 4)))), 0);
                             u64 m9;
                             if (v7 == 0) {
                                 m9 = r3;

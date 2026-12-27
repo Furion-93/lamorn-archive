@@ -36,7 +36,7 @@ u64 Get92A254(Obj92A254* self, u8* a1) {
                 m29 = r0;  // cold
                 m31 = 0;  // cold
             } else {
-                u64 t2 = (u64)((u64)v5 & 0x1FFFFull);
+                u64 t2 = (u32)v5 & 0x1FFFFu;
                 u8* t3 = (u8*)((u64)((Stride<16>*)(u64)a1 + t2));
                 u8* t4 = (u8*)((u64)(t3) + 0x570160ull);
                 u64 v6 = At<u64>(t4, 0);

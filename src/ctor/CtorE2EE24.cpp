@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/HeapFreeSel.h"
+#include "util/RawMemory.h"
 #include "util/Heap.h"
 
 void RefEntryArrayBA13D8_Free(void*) __asm__("_ZN19RefEntryArrayBA13D84FreeEv");
@@ -17,12 +19,12 @@ void GetE2EE24(ObjE2EE24* self);
 void GetE2EE24(ObjE2EE24* self) {
     u8* v0 = (u8*)self->mUnk38;
     if (v0 != 0) {
-        HeapFree(v0);
+        HeapFree(v0);  // cold
     }
-    u8* v7 = (u8*)self->mUnk28;
+    u8* v7 = (u8*)At<u64>(self, 0x28);
     if (v7 != 0) {
-        HeapFree(v7);
+        HeapFree(v7);  // cold
     }
     RefEntryArrayBA13D8_Free((u8*)self + 0x10);
-    HeapFree(self);
+    HeapFreeSel(self);
 }

@@ -64,11 +64,11 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 
 [[gnu::always_inline]] inline bool DamageFilterProps::Fits(const DamageInfo& info, const DamageOutcome& outcome) const {
     const DamageKind& kind = info.mKind;
-    if (!mAnyUnk04 && !mUnk04s.Has(kind.mUnk04))
+    if (!mAnyDealer && !mDealers.Has(kind.mDealer))
         return false;
-    if (!mAnyUnk0C && mUnk0Cs.Has(kind.mUnk0C.mId) == mExcludesUnk0Cs)
+    if (!mAnyType && mTypes.Has(kind.mType.mId) == mExcludesTypes)
         return false;
-    if (!mAnyList && !mLists.Overlaps(kind.mLists))
+    if (!mAnyProperty && !mProperties.Overlaps(kind.mProperties))
         return false;
     if (!mAnyMode && !mModes.Has(outcome.mMode))
         return false;
@@ -173,11 +173,11 @@ void FireDamageState(StateContext* ctx, CEntityComponent* self, const u32* state
 
     const EntityInfo* target = FindEntityOf(ctx, outcome.mEntity);
     if (!places->mValid) {
-        const EntityInfo* from = FindEntityOf(ctx, info.mUnk3F8);
+        const EntityInfo* from = FindEntityOf(ctx, info.mSourceComponent);
         FillDamagePlaces(from ? from : target, info, target, places);
     }
     const DamageKind& kind = info.mKind;
-    EnumRef unk04 = kind.GetUnk04Id();
+    EnumRef dealer = kind.GetDealerId();
     DamageLists flags = kind.GetFlagIds();
     EnumRef mode = GetModeId(outcome);
     EnumRef unk20 = GetUnk20Id(outcome);
@@ -192,7 +192,7 @@ void FireDamageState(StateContext* ctx, CEntityComponent* self, const u32* state
             if (!filter.Fits(info, outcome))
                 continue;
         } else {
-            if (!filters->m1.begin()[i].Fits(kind, unk04, flags) || !filters->m2.begin()[i].Fits(mode, unk20, fate))
+            if (!filters->m1.begin()[i].Fits(kind, dealer, flags) || !filters->m2.begin()[i].Fits(mode, unk20, fate))
                 continue;
             if (target && !DamageFilter3::Fits(ctx, target, &filters->m3.begin()[i].mValue))
                 continue;

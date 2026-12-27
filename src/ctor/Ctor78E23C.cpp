@@ -58,7 +58,7 @@ u64 Init78E23C(Obj78E23C* self, u8* a1, f32 f0) {
     if ((u32)(v6 + 1) == 0) {
         m121 = (u64)self;
     } else {
-        u64 t8 = (u64)v6 & 0x1FFFFull;
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
         u64 v7 = At<u64>(t10, 0);
         u64 m113;
@@ -119,7 +119,7 @@ u64 Init78E23C(Obj78E23C* self, u8* a1, f32 f0) {
                         if ((u32)(v18 + 1) == 0) {
                             m82 = r1;
                         } else {
-                            u64 t20 = (u64)v18 & 0x1FFFFull;
+                            u64 t20 = (u32)v18 & 0x1FFFFu;
                             u8* t22 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t20]);
                             u64 v19 = At<u64>(t22, 0);
                             u64 m76;

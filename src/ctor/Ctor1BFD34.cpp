@@ -105,7 +105,7 @@ Floats3f Fn_71001BFD34(Obj1BFD34* self, u64 a1, u64 a2) {
         goto tail2;  // cold
     }
     {
-        u64 t5 = (u64)v14 & 0x1FFFFull;
+        u64 t5 = (u32)v14 & 0x1FFFFu;
         u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + t5));
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v15 = At<u64>(t7, 0);

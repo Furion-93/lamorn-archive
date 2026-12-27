@@ -124,7 +124,7 @@ u32 Fn_710071648C(Obj71648C* self, u8* a1, u8* a2) {
                 m167 = 0x0;  // warm 10
             } else {
                 u32 v23 = self->mUnkC0;
-                u64 t26 = (u64)((u64)v23 & 0x1FFFFull);
+                u64 t26 = (u32)v23 & 0x1FFFFu;
                 u64 t28 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t26];
                 u64 v24 = At<u64>((void*)t28, 0x0);
                 u64 v25 = At<u64>((void*)v24, 0x0);
@@ -135,7 +135,7 @@ u32 Fn_710071648C(Obj71648C* self, u8* a1, u8* a2) {
                 if ((u32)(v27 + 0x1u) == 0) {
                     m157 = 0x0;  // warm 11
                 } else {
-                    u64 t29 = (u64)((u64)v27 & 0x1FFFFull);
+                    u64 t29 = (u32)v27 & 0x1FFFFu;
                     u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
                     u64 v28 = At<u64>((void*)t31, 0x0);
                     u32 m147;

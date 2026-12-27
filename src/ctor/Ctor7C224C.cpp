@@ -37,7 +37,7 @@ u32 Init7C224C(Obj7C224C* self, u64 a1, u64 a2, u8* a3) {
                 if ((u32)((u32)a2 + 1) == 0) {  // cold
                     m15 = 0;  // cold
                 } else {
-                    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)a2 & 0x1FFFFull)));  // cold
+                    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)a2 & 0x1FFFFu)));  // cold
                     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);  // cold
                     u8* v2 = At<u8*>(t2, 0);  // cold
                     u32 m13;  // cold
@@ -120,7 +120,7 @@ u32 Init7C224C(Obj7C224C* self, u64 a1, u64 a2, u8* a3) {
             if ((u32)((u32)a2 + 1) == 0) {
                 m34 = 0;
             } else {
-                u8* t12 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)a2 & 0x1FFFFull)));
+                u8* t12 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)a2 & 0x1FFFFu)));
                 u8* t13 = (u8*)((u64)(t12) + 0x570160ull);
                 u8* v24 = At<u8*>(t13, 0);
                 u32 m32;

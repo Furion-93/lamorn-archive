@@ -18,7 +18,7 @@ u32 Fn_7100F61650(ObjF61650* self, u64 a1) {
         m40 = 0;  // cold
         m39 = v0;  // cold
     } else {
-        u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull));
+        u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu));
         u64 t2 = (u64)(t1) + 0x570160ull;
         u64 v1 = At<u64>(t2, 0);
         u32 m32;

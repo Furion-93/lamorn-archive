@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -30,14 +31,13 @@ struct Obj55A5D0 {
 void Init55A5D0(Obj55A5D0* self, u64 a1, u8* a2);
 
 // 0x710055A5D0
-void Init55A5D0(Obj55A5D0* self, u64 a1, u8* a2) {
+void Init55A5D0(Obj55A5D0* self, u64 a1, u8* a2) {  // hot
     if (self->mUnk114 != 3) {
         self->mUnk128 = 0;
         self->mUnk114 = 3;
     }
     f32 v2 = At<f32>((u8*)self->mUnk30, 0x3B8);
-    f32 v3 = At<f32>(kEpsilon, 0);
-    if (!(__builtin_fabsf(v2) < v3)) {
+    if (!(__builtin_fabsf(v2) < At<f32>(kEpsilon, 0))) {
         self->mUnk230 = v2;
         Init55A7A0(a1, self, 0);
     }
@@ -60,50 +60,12 @@ void Init55A5D0(Obj55A5D0* self, u64 a1, u8* a2) {
     }
     Fn_7100701B9C(self, a1);
     u8* v8 = (u8*)self->mUnk20;
-    u64 v9 = At<u64>(v8, 0xF0);
-    u64 v10 = (u64)(s32)At<u32>(v8, 0xE8);
-    u64 m25;
-    if ((u32)v10 == 0) {
-        u64 m14;  // cold
-        if (v9 == (v9 + (v10 << 2))) {  // cold
-            m14 = (u64)kNoParam;  // cold
-        } else {  // cold
-            u64 v11 = At<u64>(v8, 0xB0);
-            m14 = v11 + (v9 - v9);
-        }
-        m25 = m14;  // cold
-    } else {
-        u64 m18;
-        u64 l0 = v9;
-        u64 l1 = v10 << 2;
-        for (;;) {
-            u64 t8 = l1 - 4;
-            u64 nl0 = (u64)l0 + 0x4;
-            if (At<u32>(l0, 0) == 0x3FFFCCB4u) {
-                u64 t5 = (u64)&((f32*)(v9))[v10];
-                if (l0 == t5) {
-                    m18 = (u64)kNoParam;  // cold
-                    break;
-                }
-                m18 = At<u64>(v8, 0xB0) + (l0 - v9);
-                break;
-            }
-            if (l1 != 4) {
-                l0 = nl0;
-                l1 = t8;
-                continue;
-            }
-            m18 = (u64)kNoParam;
-            break;
-        }
-        m25 = m18;
-    }
-    u32 v14 = At<u32>(m25, 0);
+    u32 v14 = ((const ParamSet*)(v8))->GetCounted(0x3FFFCCB4u);  // inline GetCounted
     u64 m35;
     u64 m32;
     EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v14);
     if (!ent0) {
-        m32 = 0;  // cold
+        m32 = 0;
     } else {
         u64 m30 = (u64)ent0;
         m32 = m30;

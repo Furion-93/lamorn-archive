@@ -59,7 +59,7 @@ void Init54F7F8(Obj54F7F8* self, u8* a1, u8* a2) {
     u32 v6 = At<u32>(a1, 0x38);
     u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
     u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
-    u64 m79;
+    u32 m79;
     if (t2 != 0) {
         u64 m73;
         u64 l0 = m4;
@@ -207,7 +207,7 @@ void Init54F7F8(Obj54F7F8* self, u8* a1, u8* a2) {
                             u64 t11 = (u64)(t10 << 4);
                             u64 m25;
                             u64 m24;
-                            u64 l3 = m15;
+                            u32 l3 = m15;
                             u64 l4 = v30;
                             u64 l5 = t11;
                             for (;;) {
@@ -276,7 +276,7 @@ void Init54F7F8(Obj54F7F8* self, u8* a1, u8* a2) {
                     if (m37 != 0) {
                         u64 t13 = (u64)(s32)m37;
                         u64 t14 = (u64)(t13 << 4);
-                        u64 l6 = m33;
+                        u32 l6 = m33;
                         u64 l7 = m35;
                         u64 l8 = t14;
                         for (;;) {
@@ -309,9 +309,9 @@ void Init54F7F8(Obj54F7F8* self, u8* a1, u8* a2) {
                     m65 = m50;
                 } else {
                     u64 m62;
-                    u64 l9 = m50;
-                    u64 l10 = m51;
-                    u64 l11 = (u64)m19;
+                    u32 l9 = m50;
+                    u32 l10 = m51;
+                    u32 l11 = (u64)m19;
                     for (;;) {
                         u32 v39 = self->mUnk38;
                         u32 v40 = self->mUnk3C;

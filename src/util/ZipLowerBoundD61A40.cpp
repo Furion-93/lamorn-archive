@@ -1,5 +1,6 @@
 // lower_bound over two parallel arrays (4-byte keys {id, flag} and 0x30-byte values), ordered by id, then
 // flag. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 struct KeyD61A40 {
@@ -28,7 +29,7 @@ ZipItD61A40 ZipLowerBoundD61A40(KeyD61A40* kb, ValD61A40* vb, KeyD61A40* ke, Val
     s64 bytes = (u8*)ke - (u8*)kb;
     if (bytes < 1)
         return {kb, vb};
-    s64 len = (u64)bytes >> 2;
+    s64 len = Opaque((u64)bytes >> 2);
 #pragma nounroll
     do {
         s64 half = (u64)len >> 1;

@@ -116,7 +116,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
             Fn_7100622D80(r5, (loc20 + 0x0), 0x1);
         }
         u32 v2 = self->mUnk6C;
-        u64 t0 = (u64)((u64)v2 & 0x1FFFFull);
+        u64 t0 = (u32)v2 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v3 = At<u64>((void*)t2, 0x0);
         u64 v4 = At<u64>((void*)v3, 0x0);
@@ -125,7 +125,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
         u64 v6 = At<u64>((void*)v3, 0xA8);
         At<u32>((void*)v6, 0xC08) = 0x1;
         u32 v7 = self->mUnk70;
-        u64 t3 = (u64)((u64)v7 & 0x1FFFFull);
+        u64 t3 = (u32)v7 & 0x1FFFFu;
         u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
         u64 v8 = At<u64>((void*)t5, 0x0);
         u64 v9 = At<u64>((void*)v8, 0x0);
@@ -158,7 +158,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
         u32 v19 = (u32)At<u8>((void*)v18, 0x270);
         if (!(v19 == 0)) {
             u32 v20 = self->mUnk64;
-            u64 t6 = (u64)((u64)v20 & 0x1FFFFull);
+            u64 t6 = (u32)v20 & 0x1FFFFu;
             u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t6];
             u64 v21 = At<u64>((void*)t8, 0x0);
             u64 v22 = At<u64>((void*)v21, 0x0);
@@ -170,7 +170,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
             At<u64>(loc20, 0x18) = 0x0;
             Fn_AssignSelfRef74F2C8(v21, (loc20 + 0x0));
             u32 v24 = self->mUnk64;
-            u64 t9 = (u64)((u64)v24 & 0x1FFFFull);
+            u64 t9 = (u32)v24 & 0x1FFFFu;
             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
             u64 v25 = At<u64>((void*)t11, 0x0);
             u64 v26 = At<u64>((void*)v25, 0x0);
@@ -179,7 +179,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
             Fn_710074F2C0(v25, a1);
         }
         u32 v28 = self->mUnk60;
-        u64 t12 = (u64)((u64)v28 & 0x1FFFFull);
+        u64 t12 = (u32)v28 & 0x1FFFFu;
         u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
         u64 v29 = At<u64>((void*)t14, 0x0);
         u64 v30 = At<u64>((void*)v29, 0x0);
@@ -217,7 +217,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
         At<u64>(loc20, 0x18) = 0x0;
         Fn_710074F300(r18, (loc20 + 0x0));
         u32 v36 = self->mUnk78;
-        u64 t19 = (u64)((u64)v36 & 0x1FFFFull);
+        u64 t19 = (u32)v36 & 0x1FFFFu;
         u64 t21 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t19];
         u64 v37 = At<u64>((void*)t21, 0x0);
         u64 v38 = At<u64>((void*)v37, 0x0);
@@ -248,7 +248,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
         }
         _ZN16CDamageComponent12RecordRecentEv(v37);
         u32 v47 = self->mUnk48;
-        u64 t22 = (u64)((u64)v47 & 0x1FFFFull);
+        u64 t22 = (u32)v47 & 0x1FFFFu;
         u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
         u64 v48 = At<u64>((void*)t24, 0x0);
         u64 v49 = At<u64>((void*)v48, 0x0);
@@ -313,7 +313,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
         if ((u32)(v66 + 0x1u) == 0) {
             m47 = 0x0;  // warm 7
         } else {
-            u64 t25 = (u64)((u64)v66 & 0x1FFFFull);
+            u64 t25 = (u32)v66 & 0x1FFFFu;
             u64 t27 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t25];
             u64 v67 = At<u64>((void*)t27, 0x0);
             u64 m44;
@@ -360,7 +360,7 @@ u64 Init74ED64(Obj74ED64* self, u8* a1) {
                 Fn_71009B0E98(self, a1);  // warm 11
             }
             u32 v73 = self->mUnk64;  // warm 12
-            u64 t30 = (u64)((u64)v73 & 0x1FFFFull);  // warm 12
+            u64 t30 = (u32)v73 & 0x1FFFFu;  // warm 12
             u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];  // warm 12
             u64 v74 = At<u64>((void*)t32, 0x0);  // warm 12
             u64 v75 = At<u64>((void*)v74, 0x0);  // warm 12

@@ -56,8 +56,10 @@ void Fn_7100A677C8(ObjA677C8* self) {
     self->mUnk110 = 0xC;
     u64 r4 = GetNoRef();
     At<Copy4<20>>(self, 0x118) = At<Copy4<20>>(r4, 0);
+    u8* last = (u8*)self + 0x12C;
+    asm volatile("" : : "r"(last));
     u64 r5 = GetNoRef();
-    At<Copy4<20>>(self, 0x12C) = At<Copy4<20>>(r5, 0);
+    At<Copy4<20>>(last, 0) = At<Copy4<20>>(r5, 0);
     ConstructFxEvent9B6AF0((u8*)self + 0x140);
     self->mUnk188 = 0;
     self->mUnk18C = 0.3f;

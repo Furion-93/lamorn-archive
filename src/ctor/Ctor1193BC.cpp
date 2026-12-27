@@ -168,8 +168,8 @@ u64 Init1193BC(Obj1193BC* self, u32 a1, u32 a2, u32 a3, u64 a4, u8* a5, u8* a6) 
                         u32 v19 = (u32)At<u16>((void*)v8, 0x1E);
                         if (v19 != 0) {
                             u32 t10 = (u32)(0x14u - v19);
-                            u64 l2 = m9;
-                            u64 l3 = (u64)t10;
+                            u32 l2 = m9;
+                            u32 l3 = (u64)t10;
                             for (;;) {
                                 u64 t11 = (u64)((u64)(u64)((u8*)v8 + 0x20) + ((u64)(u32)(u32)l3 << 4));
                                 u64 v20 = At<u64>((void*)t11, 0x0);
@@ -274,8 +274,8 @@ u64 Init1193BC(Obj1193BC* self, u32 a1, u32 a2, u32 a3, u64 a4, u8* a5, u8* a6) 
                     u32 v32 = (u32)At<u16>((void*)v8, 0x1E);
                     if (v32 != 0) {
                         u32 t26 = (u32)(0x14u - v32);
-                        u64 l6 = m36;
-                        u64 l7 = (u64)t26;
+                        u32 l6 = m36;
+                        u32 l7 = (u64)t26;
                         for (;;) {
                             u64 t27 = (u64)((u64)(u64)((u8*)v8 + 0x20) + ((u64)(u32)(u32)l7 << 4));
                             u64 v33 = At<u64>((void*)t27, 0x0);
@@ -363,7 +363,7 @@ u64 Init1193BC(Obj1193BC* self, u32 a1, u32 a2, u32 a3, u64 a4, u8* a5, u8* a6) 
                 u32 v49 = self->mUnk18;
                 if (!(v49 == 0)) {
                     u64 l8 = (u64)(u64)(u8*)self + 0x40;
-                    u64 l9 = 0x0;
+                    u32 l9 = 0x0;
                     u64 l10 = (u64)v49;
                     for (;;) {
                         u64 v50 = At<u64>((void*)l8, -0x18);

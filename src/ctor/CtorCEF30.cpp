@@ -102,7 +102,7 @@ u64 Fn_71000CEF30(ObjCEF30* self, u8* a1, u64 a2, u8* a3, u8* a4, f32 f0, f32 f1
                     for (;;) {
                         u32 v8 = At<u32>(frame, 0x60);
                         if (!((u32)(v8 + 0x1u) == 0)) {
-                            u64 t1 = (u64)((u64)v8 & 0x1FFFFull);
+                            u64 t1 = (u32)v8 & 0x1FFFFu;
                             u64 t3 = (u64)&((Elem10*)((u8*)self + 0x570160))[t1];
                             u64 v9 = At<u64>((void*)t3, 0x0);
                             if (!(v9 == 0)) {

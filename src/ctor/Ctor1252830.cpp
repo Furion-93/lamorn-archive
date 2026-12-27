@@ -45,7 +45,7 @@ Ret1252830 Init1252830(Obj1252830* self, u8* a1, u32 a2, u8* a3) {
             l2 = (u64)(u8*)l2 + 0x8;
         }
     }
-    u64 t1 = (u64)((u64)self->mUnkB0 & 0x1FFFFull);
+    u64 t1 = (u32)self->mUnkB0 & 0x1FFFFu;
     u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t1]);
     u64 v4 = At<u64>(t3, 0);
     u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v4, 0), 0x10)))(v4);
@@ -54,7 +54,7 @@ Ret1252830 Init1252830(Obj1252830* self, u8* a1, u32 a2, u8* a3) {
     if ((u32)(v7 + 1) == 0) {
         m43 = (u64)kNoRef;
     } else {
-        u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
+        u64 t4 = (u32)v7 & 0x1FFFFu;
         u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
         u64 v8 = At<u64>(t6, 0);
         u64 m39;
@@ -81,7 +81,7 @@ Ret1252830 Init1252830(Obj1252830* self, u8* a1, u32 a2, u8* a3) {
                         if ((u32)(v13 + 1) == 0) {
                             m23 = (u64)kNoRef;
                         } else {
-                            u64 t8 = (u64)((u64)v13 & 0x1FFFFull);
+                            u64 t8 = (u32)v13 & 0x1FFFFu;
                             u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
                             u64 v14 = At<u64>(t10, 0);
                             u64 m19;

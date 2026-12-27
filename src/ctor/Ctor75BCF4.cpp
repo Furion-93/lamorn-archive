@@ -57,7 +57,7 @@ void Fn_710075BCF4(Obj75BCF4* self, u8* a1) {
     alignas(8) u8 loc8[0x48];
     u32 v0 = self->mUnk178;
     self->mUnk2A0 = 0x1;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -73,7 +73,7 @@ void Fn_710075BCF4(Obj75BCF4* self, u8* a1) {
         m0 = t3;
     }
     u32 v6 = self->mUnk140;
-    u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+    u64 t4 = (u32)v6 & 0x1FFFFu;
     u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
     u64 v7 = At<u64>((void*)t6, 0x0);
     u64 v8 = At<u64>((void*)v7, 0x0);
@@ -369,14 +369,14 @@ void Fn_710075BCF4(Obj75BCF4* self, u8* a1) {
         }
     }
     u32 v54 = self->mUnk134;
-    u64 t47 = (u64)((u64)v54 & 0x1FFFFull);
+    u64 t47 = (u32)v54 & 0x1FFFFu;
     u64 t49 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t47];
     u64 v55 = At<u64>((void*)t49, 0x0);
     u64 v56 = At<u64>((void*)v55, 0x0);
     u64 v57 = At<u64>((void*)v56, 0x10);
     ((void (*)(u64))v57)(v55);
     u32 v58 = At<u32>((void*)v55, 0xDC);
-    u64 t50 = (u64)((u64)v58 & 0x1FFFFull);
+    u64 t50 = (u32)v58 & 0x1FFFFu;
     u64 t52 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t50];
     u64 v59 = At<u64>((void*)t52, 0x0);
     u64 v60 = At<u64>((void*)v59, 0x0);

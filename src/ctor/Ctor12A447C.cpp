@@ -72,7 +72,7 @@ u32 Fn_71012A447C(Obj12A447C* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                 m21 = (u64)v2;  // warm
                 break;  // warm
             }
-            u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);  // warm
+            u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);  // warm
             u64 v3 = At<u64>(t4, 0);  // warm
             if (v3 == 0) {  // warm
                 u64 t5 = l12 - 4;  // warm

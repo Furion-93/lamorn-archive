@@ -29,7 +29,5 @@ void Init11CC070(Obj11CC070* self, u8* a1) {
     self->mUnk160 = v0;
     self->mUnk168 = v1;
     Fn_71011CC0E4((u8*)self + 0x178, (u8*)a1 + 0x178);
-    u64 v3 = At<u64>(a1, 0x198);
-    __builtin_memcpy((u8*)self + 0x1A0, (u8*)a1 + 0x1A0, 0xD);
-    self->mUnk198 = v3;
+    __builtin_memcpy((u8*)self + 0x198, (u8*)a1 + 0x198, 0x15);
 }

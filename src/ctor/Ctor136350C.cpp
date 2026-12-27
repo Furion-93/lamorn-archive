@@ -20,12 +20,12 @@ u32 Fn_710136350C(Obj136350C* self, u64 a1) {
     } else {
         u32 v1 = self->mUnk104;
         u32 m76;
-        u64 m77;
+        u32 m77;
         if ((u32)(v1 + 1) == 0) {
             m76 = 1;
             m77 = 0;
         } else {
-            u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
             u8* t2 = (u8*)((u64)((u8*)t1) + 0x570160ull);
             u64 v2 = At<u64>(t2, 0);

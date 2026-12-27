@@ -37,7 +37,7 @@ void Init10CE8C0(Obj10CE8C0* self, u8* a1, u8* a2) {
     u64 m4;
     if (v0 == 0) {
         u32 v1 = self->mUnk18;
-        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v1 & 0x1FFFFull)];
+        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v1 & 0x1FFFFu)];
         u64 v2 = At<u64>(t2, 0);
         u64 v3 = At<u64>(v2, 0);
         ((void (*)(u64))At<u64>(v3, 0x10))(v2);
@@ -45,7 +45,7 @@ void Init10CE8C0(Obj10CE8C0* self, u8* a1, u8* a2) {
         if (!((((u32)r1 >> 0) & 1) != 0)) {
             u32 v5 = self->mUnk18;
             f32 v7 = At<f32>(self->mUnk08, 0x198);
-            u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v5 & 0x1FFFFull)];
+            u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v5 & 0x1FFFFu)];
             u64 v8 = At<u64>(t5, 0);
             u64 v9 = At<u64>(v8, 0);
             ((void (*)(u64))At<u64>(v9, 0x10))(v8);
@@ -74,7 +74,7 @@ void Init10CE8C0(Obj10CE8C0* self, u8* a1, u8* a2) {
         if (v17 == 0) {
             self->mUnk48 = 1;
         }
-        u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk18 & 0x1FFFFull)];
+        u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk18 & 0x1FFFFu)];
         u64 v19 = At<u64>(t8, 0);
         u64 v21 = At<u64>(At<u64>(v19, 0), 0x10);
         ((void (*)(u64))v21)(v19);

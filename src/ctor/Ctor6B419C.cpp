@@ -55,7 +55,7 @@ u64 Fn_71006B419C(Obj6B419C* self, u64 a1, Arg2_6B419C* a2) {
     }
     u32 v4 = self->mUnkB4;
     if (!((u32)(v4 + 1) == 0)) {
-        u64 t0 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t0 = (u32)v4 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v5 = At<u64>(t2, 0);

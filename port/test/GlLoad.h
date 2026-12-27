@@ -52,6 +52,7 @@
     X(glGetString) \
     X(glGetStringi) \
     X(glGetTexImage) \
+    X(glGetUniformLocation) \
     X(glLinkProgram) \
     X(glMemoryBarrier) \
     X(glReadPixels) \
@@ -60,6 +61,7 @@
     X(glTexParameteri) \
     X(glTexStorage2D) \
     X(glTexStorage2DMultisample) \
+    X(glUniform1i) \
     X(glUniform1ui) \
     X(glUniform2f) \
     X(glUseProgram) \
@@ -117,6 +119,7 @@ static bool LoadGl() {
 #define glGetString p_glGetString
 #define glGetStringi p_glGetStringi
 #define glGetTexImage p_glGetTexImage
+#define glGetUniformLocation p_glGetUniformLocation
 #define glLinkProgram p_glLinkProgram
 #define glMemoryBarrier p_glMemoryBarrier
 #define glReadPixels p_glReadPixels
@@ -125,6 +128,7 @@ static bool LoadGl() {
 #define glTexParameteri p_glTexParameteri
 #define glTexStorage2D p_glTexStorage2D
 #define glTexStorage2DMultisample p_glTexStorage2DMultisample
+#define glUniform1i p_glUniform1i
 #define glUniform1ui p_glUniform1ui
 #define glUniform2f p_glUniform2f
 #define glUseProgram p_glUseProgram

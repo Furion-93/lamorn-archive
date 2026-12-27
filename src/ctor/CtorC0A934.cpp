@@ -133,7 +133,7 @@ void Fn_7100C0A934(ObjC0A934* self, u64 a1) {
         Fn_7100364550(m7, a1, (u64)m37);
         u32 v26 = self->mUnk94;
         self->mUnk128 = 0;
-        u8* t20 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v26 & 0x1FFFFull)));
+        u8* t20 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v26 & 0x1FFFFu)));
         u8* t21 = (u8*)((u64)(t20) + 0x570160ull);
         u64 v27 = At<u64>(t21, 0);
         ((void (*)(u64))VtableEntry(v27, 0x10))(v27);

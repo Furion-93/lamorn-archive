@@ -76,7 +76,7 @@ u32 Init792710(Obj792710* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             m15 = 0x1;
         } else {
             u64 v5 = (u64)(s32)At<u32>(a1, 0x0);
-            u64 m13;
+            u32 m13;
             u64 m12;
             if ((u32)v5 != 0) {
                 u64 v6 = At<u64>(a1, 0x8);

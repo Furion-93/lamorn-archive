@@ -22,6 +22,7 @@ void InitE538AC(ObjE538AC* self) {
     self->mVtable = Vtable_71017B31A0;
     if (v0 != 0) {
         self->mUnk28 = 0;
+        asm volatile("" ::: "memory");
         HeapFree(v0);
     }
     self->mVtable = Vtable_71017B3000;

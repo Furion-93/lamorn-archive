@@ -197,7 +197,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
             Fn_IdCallbackOwner40DB38_Add(r8, (loc28 + 0x40), 0x1);
         }
         u32 v13 = self->mUnk140;
-        u64 t1 = (u64)((u64)v13 & 0x1FFFFull);
+        u64 t1 = (u32)v13 & 0x1FFFFu;
         u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
         u64 v14 = At<u64>((void*)t3, 0x0);
         u64 v15 = At<u64>((void*)v14, 0x0);
@@ -230,7 +230,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
         u64 v22 = At<u64>(loc28, 0x38);
         if (!(v22 == 0)) {
             u32 v23 = self->mUnk148;
-            u64 t6 = (u64)((u64)v23 & 0x1FFFFull);
+            u64 t6 = (u32)v23 & 0x1FFFFu;
             u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t6];
             u64 v24 = At<u64>((void*)t8, 0x0);
             u64 v25 = At<u64>((void*)v24, 0x0);
@@ -256,7 +256,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
         u64 v42 = At<u64>(loc28, 0x28);
         if (!(v42 == 0)) {
             u32 v43 = self->mUnk148;
-            u64 t21 = (u64)((u64)v43 & 0x1FFFFull);
+            u64 t21 = (u32)v43 & 0x1FFFFu;
             u64 t23 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t21];
             u64 v44 = At<u64>((void*)t23, 0x0);
             u64 v45 = At<u64>((void*)v44, 0x0);
@@ -282,7 +282,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
         u64 v62 = At<u64>(loc28, 0x18);
         if (!(v62 == 0)) {
             u32 v63 = self->mUnk148;
-            u64 t36 = (u64)((u64)v63 & 0x1FFFFull);
+            u64 t36 = (u32)v63 & 0x1FFFFu;
             u64 t38 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t36];
             u64 v64 = At<u64>((void*)t38, 0x0);
             u64 v65 = At<u64>((void*)v64, 0x0);
@@ -308,7 +308,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
         u64 v82 = At<u64>(loc28, 0x8);
         if (!(v82 == 0)) {
             u32 v83 = self->mUnk148;
-            u64 t51 = (u64)((u64)v83 & 0x1FFFFull);
+            u64 t51 = (u32)v83 & 0x1FFFFu;
             u64 t53 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t51];
             u64 v84 = At<u64>((void*)t53, 0x0);
             u64 v85 = At<u64>((void*)v84, 0x0);
@@ -335,7 +335,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
             goto tail2;  // cold
         }
         {
-            u64 t66 = (u64)((u64)v101 & 0x1FFFFull);
+            u64 t66 = (u32)v101 & 0x1FFFFu;
             u64 t68 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t66];
             u64 v102 = At<u64>((void*)t68, 0x0);
             if (v102 == 0) {
@@ -370,7 +370,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
             goto tail5;  // cold
         }
         {
-            u64 t70 = (u64)((u64)v105 & 0x1FFFFull);
+            u64 t70 = (u32)v105 & 0x1FFFFu;
             u64 t72 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t70];
             u64 v106 = At<u64>((void*)t72, 0x0);
             if (v106 == 0) {
@@ -438,7 +438,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
             }
         }
         u32 v112 = self->mUnk140;
-        u64 t76 = (u64)((u64)v112 & 0x1FFFFull);
+        u64 t76 = (u32)v112 & 0x1FFFFu;
         u64 t78 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t76];
         u64 v113 = At<u64>((void*)t78, 0x0);
         u64 v114 = At<u64>((void*)v113, 0x0);
@@ -462,7 +462,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
             Fn_710067D848(r51, (loc28 + 0x40));
         }
         u32 v118 = self->mUnk148;
-        u64 t79 = (u64)((u64)v118 & 0x1FFFFull);
+        u64 t79 = (u32)v118 & 0x1FFFFu;
         u64 t81 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t79];
         u64 v119 = At<u64>((void*)t81, 0x0);
         u64 v120 = At<u64>((void*)v119, 0x0);
@@ -500,7 +500,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
                 goto tail8;  // cold
             }
             {
-                u64 t82 = (u64)((u64)v130 & 0x1FFFFull);  // cold
+                u64 t82 = (u32)v130 & 0x1FFFFu;  // cold
                 u64 t84 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t82];  // cold
                 u64 v131 = At<u64>((void*)t84, 0x0);  // cold
                 if (v131 == 0) {  // cold
@@ -615,7 +615,7 @@ u64 Init67CB5C(Obj67CB5C* self, u8* a1) {
             }
         }
         u32 v158 = self->mUnk16C;
-        u64 t86 = (u64)((u64)v158 & 0x1FFFFull);
+        u64 t86 = (u32)v158 & 0x1FFFFu;
         u64 t88 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t86];
         u64 v159 = At<u64>((void*)t88, 0x0);
         u64 v160 = At<u64>((void*)v159, 0x0);

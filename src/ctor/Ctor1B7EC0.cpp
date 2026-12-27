@@ -4,7 +4,7 @@
 #include "util/RawMemory.h"
 
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 Vtable_71017F8B58[] __asm__("g_71017F8B58");
+extern ENGINE_API u8 Vtable_71017F8B58[] __asm__("g_71017F8B58");
 u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct Obj1B7EC0 {
@@ -38,14 +38,14 @@ void Fn_71001B7EC0(Obj1B7EC0* self, Arg1_1B7EC0* a1) {
                 u64 v5 = At<u64>((void*)r0, 0xF8);
                 if (v5 != 0) {
                     if (At<u64>((void*)r0, 0x118) == 0) {
-                        u64 r1 = AllocTagged(0x18, kAllocTag, 0);
-                        At<u64>((void*)r1, 0x10) = v5;
-                        At<void*>((void*)r1, 0) = Vtable_71017F8B58;
-                        At<u64>((void*)r1, 0x8) = r0;
-                        u64 v7 = At<u64>((void*)r0, 0x118);
-                        if (v7 != r1) {
-                            At<u64>((void*)r0, 0x118) = r1;
-                            if (v7 != 0) {
+                        u64 r1 = AllocTagged(0x18, kAllocTag, 0);  // cold
+                        At<void*>((void*)r1, 0) = Vtable_71017F8B58;  // cold
+                        At<u64>((void*)r1, 0x8) = r0;  // cold
+                        At<u64>((void*)r1, 0x10) = v5;  // cold
+                        u64 v7 = At<u64>((void*)r0, 0x118);  // cold
+                        if (v7 != r1) {  // cold
+                            At<u64>((void*)r0, 0x118) = r1;  // cold
+                            if (v7 != 0) {  // cold
                                 HeapFreeSel((void*)v7);  // inline HeapFreeSel
                             }
                         }

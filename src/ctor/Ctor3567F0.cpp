@@ -59,7 +59,7 @@ f32 Fn_71003567F0(Obj3567F0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
     f32 m68;
     if ((u32)(v0 + 0x1u) != 0) {
         f32 m31;
-        u64 m32;
+        u32 m32;
         EntityBase* ent0 = FindAliveTypedEntity((EntityWorld*)a1, v0, 0xF0240D23u);
         if (!ent0) {
             m31 = 0.0f;
@@ -104,7 +104,7 @@ f32 Fn_71003567F0(Obj3567F0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
     } else {
         u32 v13 = self->mUnk08;
         f32 m64;
-        u64 m65;
+        u32 m65;
         if ((u32)(v13 + 0x1u) == 0) {
             m64 = 0.0f;  // cold
             m65 = (u64)(u64)self;  // cold
@@ -135,9 +135,9 @@ f32 Fn_71003567F0(Obj3567F0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
             u64 l12 = (u64)(u64)self;
             u64 l13 = (u64)(u64)a1;
             u64 l14 = (u64)(u64)a2;
-            u64 l15 = (u64)v13;
+            u32 l15 = (u64)v13;
             u64 l16 = (u64)(u64)G_71017DE070;
-            u64 l17 = 0xFFFFFFFF;
+            u32 l17 = 0xFFFFFFFF;
             u64 l18 = a3;
             u64 l19 = a4;
             u64 l20 = a5;
@@ -156,14 +156,14 @@ f32 Fn_71003567F0(Obj3567F0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                 f32 l28 = l8;
                 f32 l29 = l9;
                 f32 l30 = l10;
-                u64 l31 = l12;
-                u64 l32 = l13;
-                u64 l33 = l14;
-                u64 l34 = l18;
-                u64 l35 = l19;
-                u64 l36 = l20;
-                u64 l37 = l21;
-                u64 l38 = l22;
+                u32 l31 = l12;
+                u32 l32 = l13;
+                u32 l33 = l14;
+                u32 l34 = l18;
+                u32 l35 = l19;
+                u32 l36 = l20;
+                u32 l37 = l21;
+                u32 l38 = l22;
                 for (;;) {
                     u64 v18 = At<u64>((void*)t7, 0x0);
                     if (v18 == 0) {
@@ -319,7 +319,7 @@ f32 Fn_71003567F0(Obj3567F0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                                     m57 = m35;
                                     break;
                                 } else {
-                                    u64 t36 = (u64)((u64)v39 & 0x1FFFFull);
+                                    u64 t36 = (u32)v39 & 0x1FFFFu;
                                     u64 t38 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t36];
                                     u64 v40 = At<u64>((void*)t38, 0x0);
                                     if (v40 == 0) {

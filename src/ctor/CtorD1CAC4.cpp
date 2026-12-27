@@ -20,35 +20,29 @@ void InitD1CAC4(ObjD1CAC4* self, u64 a1, u8* a2);
 // 0x7100D1CAC4
 void InitD1CAC4(ObjD1CAC4* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 <= (s32)0x41435455u) {
-            if (v0 == 0xF8223A97u) {
-                self->mUnkD4 = (u8)At<u8>(At<u64>(a2, 0x48), 0x8);
-                return;
-            }
-            if (v0 != 0x41434D50u) {
-                Fn_710042FD18(self);  // cold
-                return;  // cold
-            }
-            ActivateObject3C29A0(self);
-            return;
-        }
-        if (v0 == 0x49435456u) {
-            HandleICTV(self);  // warm 300
-            return;  // warm 300
-        }
-        if (v0 == 0x49434D50u) {
-            Node55868C_ClearPending(self);
-            return;
-        }
-        if (v0 != 0x41435456u) {
-            Fn_710042FD18(self);
-            return;
-        }
-        HandleACTV(self);
-        return;
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'  // cold
+            HandleACTV(self);  // cold
+            return;  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            ActivateObject3C29A0(self);  // cold
+            return;  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            HandleICTV(self);  // cold
+            return;  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            Node55868C_ClearPending(self);  // cold
+            return;  // cold
+        case 0xF8223A97:  // cold
+            self->mUnkD4 = (u8)At<u8>(At<u64>(a2, 0x48), 0x8);  // cold
+            return;  // cold
+        case 0x5844454C:  // 'XDEL'
+            break;
+        default:  // cold
+            Fn_710042FD18(self);  // cold
+            return;  // cold
     }
-    u64 v3 = self->mUnk48;
+        u64 v3 = self->mUnk48;
     if (v3 != 0) {
         ((u64 (*)(u64, void*))VtableEntry(v3, 0x8))(v3, (u8*)self + 0x40);
     }

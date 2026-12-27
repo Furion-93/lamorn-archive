@@ -45,8 +45,8 @@ f32 Fn_710022A250(Obj22A250* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1) {
     alignas(16) u8 loc0[0x28];
     alignas(8) u8 loc28[0x18];
     u32 v0 = self->mUnkC4;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
-    u64 t1 = (u64)((u64)(u64)a1 + (t0 << 4));
+    u64 t0 = (u32)v0 & 0x1FFFFu;
+    u64 t1 = (u64)&((u8 (*)[16])((u64)a1))[t0];
     u64 t2 = (u64)((u8*)t1) + 0x570160ull;
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);

@@ -33,7 +33,7 @@ void Fn_7100A970D4(ObjA970D4* self) {
     if ((u32)v1 != 0) {
         Fn_7100A973FC((u8*)self + 0x38, v1);
         u64 v2 = (u64)(s32)At<u32>(v0, 0x18);
-        u64 m6;
+        u32 m6;
         if ((u32)v2 == 0) {
             m6 = 0;
         } else {

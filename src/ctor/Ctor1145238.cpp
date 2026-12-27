@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 #include "util/HeapFreeSel.h"
 #include "util/InlineBufRelease.h"
 #include "util/InlineRelease.h"
@@ -26,13 +27,15 @@ void Init1145238(Obj1145238* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     if ((u32)v1 != 0) {
         u64 t0 = v0 + (v1 << 4);  // warm 10
         u64 l11 = v0;  // warm 10
-        for (;;) {  // warm 10
-            ReleaseRefAtWarm1((u8*)l11 + 0x8);
-            if ((u64)((u64)l11 + 0x10) == t0) {
-                break;
+#pragma nounroll
+        do {  // warm 10
+            u32 w1 = __atomic_sub_fetch(&At<u32>(At<u64>(l11, 0x8), 0x8), 1, __ATOMIC_ACQ_REL);  // warm 10
+            if ((s32)w1 <= 0) {  // warm 10
+                u64 z1 = At<u64>(l11, 0x8);  // warm 1
+                ((void (*)(u64))VtableEntry(z1, 0x8))(z1);  // warm 1
             }
-            l11 = (u64)l11 + 0x10;
-        }
+            l11 = (u64)l11 + 0x10;  // warm 10
+        } while ((u64)l11 != t0);  // warm 10
     }
     InlineBufRelease((u8*)self + 0x28);
     HeapFreeNonNull(self);

@@ -44,7 +44,7 @@ u64 Fn_71007771B0(Obj7771B0* self, u64 a1) {
         m31 = 0x0;  // cold
         m29 = (u64)(u64)self;  // cold
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -124,7 +124,7 @@ u64 Fn_71007771B0(Obj7771B0* self, u64 a1) {
             m44 = r1;  // cold
         } else {
             u32 v18 = self->mUnk88;
-            u64 t8 = (u64)((u64)v18 & 0x1FFFFull);
+            u64 t8 = (u32)v18 & 0x1FFFFu;
             u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
             u64 t10 = (u64)((u8*)t9) + 0x570160ull;
             u64 v19 = At<u64>((void*)t10, 0x0);

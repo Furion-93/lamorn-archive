@@ -152,7 +152,7 @@ u64 Fn_710087F44C(Obj87F44C* self, u8* a1, f32 f0) {
                 m69 = l1;
                 m70 = l2;
             } else {
-                u64 t18 = (u64)((u64)v6 & 0x1FFFFull);
+                u64 t18 = (u32)v6 & 0x1FFFFu;
                 u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
                 u64 v7 = At<u64>((void*)t20, 0x0);
                 u64 m66;

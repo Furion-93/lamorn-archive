@@ -27,10 +27,10 @@ struct ObjBA3F30 {
     u32 mUnk60;  // 0x60
 };
 
-u64 InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, f32 f0);
+void InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, f32 f0);
 
 // 0x7100BA3F30
-u64 InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, f32 f0) {
+[[gnu::cold]] void InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, f32 f0) {
     self->mUnk08 = 0;
     self->mVtable = Vtable_71017B18B8;
     self->mUnk10 = At<u32>(a1, 0);
@@ -61,17 +61,15 @@ u64 InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, 
     self->mUnk60 = At<u32>(a6, 0);
     u64 v16 = (u64)(s32)self->mUnk10;
     u64 m3;
-    if ((u32)v16 == 0) {
-        m3 = (u64)self;
-    } else {
+    if (!((u32)v16 == 0)) {
         u8* v17 = (u8*)self->mUnk18;
         u64 t0 = (u64)(v16 + (v16 << 1));
-        u64 m1;
         f32 l0 = f0;
         u64 l1 = (u64)self;
         u64 l2 = (u64)v17 + 0x8;
         u64 l3 = t0 << 3;
-        for (;;) {
+        for (; l3 != 0; l3 -= 0x18) {
+            asm("" : "+r"(l3));
             u32 v18 = (u32)At<u8>((void*)l2, 0);
             u64 m0;
             if (v18 != 0) {
@@ -81,29 +79,20 @@ u64 InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, 
                 At<u8>((void*)l2, 0) = 1;
                 m0 = r0;
             }
-            u64 t2 = l3 - 0x18ull;
-            if (l3 == 0x18ull) {
-                m1 = m0;
-                break;
-            }
             l1 = m0;
             l2 = (u64)(u8*)l2 + 0x18;
-            l3 = t2;
         }
-        m3 = m1;
+        m3 = l1;
     }
     u64 v20 = (u64)(s32)self->mUnk20;
-    u64 m7;
-    if ((u32)v20 == 0) {
-        m7 = m3;
-    } else {
+    if (!((u32)v20 == 0)) {
         u8* v21 = (u8*)self->mUnk28;
         u64 t3 = (u64)(v20 + (v20 << 1));
-        u64 m5;
         u64 l4 = m3;
         u64 l5 = (u64)v21 + 0x8;
         u64 l6 = t3 << 3;
-        for (;;) {
+        for (; l6 != 0; l6 -= 0x18) {
+            asm("" : "+r"(l6));
             u32 v22 = (u32)At<u8>((void*)l5, 0);
             u64 m4;
             if (v22 != 0) {
@@ -113,16 +102,8 @@ u64 InitBA3F30(ObjBA3F30* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, 
                 At<u8>((void*)l5, 0) = 1;
                 m4 = r1;
             }
-            u64 t5 = l6 - 0x18ull;
-            if (l6 == 0x18ull) {
-                m5 = m4;
-                break;
-            }
             l4 = m4;
             l5 = (u64)(u8*)l5 + 0x18;
-            l6 = t5;
         }
-        m7 = m5;
     }
-    return m7;
 }

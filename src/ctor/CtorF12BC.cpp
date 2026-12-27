@@ -131,8 +131,8 @@ u64 Fn_71000F12BC(ObjF12BC* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, f32 f0
     goto tail1;
    }
    {
-    u64 t3 = (u64)((u64)v8 & 0x1FFFFull);
-    u64 t4 = (u64)((u64)(u64)a1 + (t3 << 4));
+    u64 t3 = (u32)v8 & 0x1FFFFu;
+    u64 t4 = (u64)&((u8 (*)[16])((u64)a1))[t3];
     u64 t5 = (u64)((u8*)t4) + 0x570160ull;
     u64 v9 = At<u64>((void*)t5, 0x0);
     if (v9 == 0) {
@@ -169,9 +169,8 @@ u64 Fn_71000F12BC(ObjF12BC* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, f32 f0
    }
    {
     v4f t7 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-    u64 t8 = (u64)((u64)v12 & 0x1FFFFull);
-    u64 t9 = (u64)(t8 << 4);
-    u64 t10 = (u64)((u8*)a1 + 0x570160) + t9;
+    u64 t8 = (u32)v12 & 0x1FFFFu;
+    u64 t10 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t8];
     u64 v14 = At<u64>((void*)t10, 0x0);
     At<u64>(loc8, 0x48) = vgetq_lane_u64(vreinterpretq_u64_f32(t7), 0);
     At<u64>(loc8, 0x50) = vgetq_lane_u64(vreinterpretq_u64_f32(t7), 1);
@@ -358,9 +357,8 @@ u64 Fn_71000F12BC(ObjF12BC* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, f32 f0
         tail6:;
         u32 v35 = At<u32>((void*)m49, 0x0);
         if (!((u32)(v35 + 0x1u) == 0)) {
-         u64 t55 = (u64)((u64)v35 & 0x1FFFFull);
-         u64 t56 = (u64)(t55 << 4);
-         u64 t57 = (u64)((u8*)a1 + 0x570160) + t56;
+         u64 t55 = (u32)v35 & 0x1FFFFu;
+         u64 t57 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t55];
          u64 v36 = At<u64>((void*)t57, 0x0);
          if (!(v36 == 0)) {
           u32 v37 = At<u32>((void*)v36, 0x18);
@@ -412,7 +410,7 @@ u64 Fn_71000F12BC(ObjF12BC* self, u8* a1, u8* a2, u8* a3, u64 a4, u8* a5, f32 f0
      m701 = r7;
      goto tail4;
     }
-    u64 t61 = (u64)((u64)v49 & 0x1FFFFull);
+    u64 t61 = (u32)v49 & 0x1FFFFu;
     u64 t62 = (u64)((u64)((u64)a1 + 0x570160) + (t61 << 4));
     u64 v50 = At<u64>((void*)t62, 0x0);
     [[gnu::nodebug]] f32 m677;

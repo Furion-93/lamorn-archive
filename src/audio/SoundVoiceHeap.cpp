@@ -1,4 +1,5 @@
 // Resizing the heap part of a sound's voice indices. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 // the heap part of the voice indices (Sound +0x30, see SoundVoiceAlloc.cpp)
@@ -17,7 +18,7 @@ void SoundVoiceHeap::Resize(s64 count, s32 fill) {
         return;
     if ((u64)(s64)mCount < (u64)count) {
         Reserve(count);
-        s64 n = count - mCount;
+        s64 n = Opaque(count - mCount);
         if (n > 0) {
             s32* it = mData + mCount;
 #pragma nounroll

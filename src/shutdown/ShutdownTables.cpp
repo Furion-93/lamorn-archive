@@ -54,10 +54,10 @@ void ShutdownUnk9D8230() {
 }
 
 // 0x71009D85FC
-[[gnu::noinline]] TableFUnk10::~TableFUnk10() {
-    for (TSharedPtr<void>*item = mData, *end = mData + mCount; item != end; ++item)
-        item->~TSharedPtr();
-    Free(mData);
+[[gnu::cold]] [[gnu::noinline]] TableFUnk10::~TableFUnk10() {  // hot 100000
+    for (TSharedPtr<void>*item = mData, *end = mData + mCount; item != end; ++item)  // count 50000
+        item->~TSharedPtr();  // count 50000
+    Free(mData);  // count 50000
 }
 
 // 0x71009D8528: destroy the items of gTableG

@@ -27,7 +27,6 @@ struct LocalPoint2BFAFC {
     void Update(const f32* point);  // 0x71002BFAFC
 };
 
-// M: x8/x9 swapped and the miss paths share the final ret in the original.
 // 0x71002BFAFC
 void LocalPoint2BFAFC::Update(const f32* point) {
     u32 id = mId;
@@ -39,8 +38,8 @@ void LocalPoint2BFAFC::Update(const f32* point) {
     Item2BFAFC** it = list->mItems;
     ItemFrame2BFAFC* f;
     for (s64 left = list->mCount * (s32)sizeof(void*);;) {
-        f = Opaque(&(*it)->mFrame);
-        if (f->mId == id)
+        f = Opaque(&(*it)->mFrame);  // count 3000
+        if (f->mId == id)  // count 3000
             break;
         ++it;
         left -= sizeof(void*);

@@ -76,7 +76,7 @@ u64 Get445730(Obj445730* self, u8* a1, u8* a2) {
             if (v3 != 0x1u) {
                 u32 v4 = At<u32>(a2, 0x8);
                 if (!((u32)(v4 + 0x1u) == 0)) {
-                    u64 t1 = (u64)((u64)v4 & 0x1FFFFull);
+                    u64 t1 = (u32)v4 & 0x1FFFFu;
                     u64 t2 = (u64)((Stride<16>*)(u64)a1 + t1);
                     u64 t3 = (u64)((u8*)t2) + 0x570160ull;
                     u64 v5 = At<u64>((void*)t3, 0x0);
@@ -167,7 +167,7 @@ u64 Get445730(Obj445730* self, u8* a1, u8* a2) {
                             m44 = l2;
                             m45 = l3;
                         } else {
-                            u64 t11 = (u64)((u64)v23 & 0x1FFFFull);
+                            u64 t11 = (u32)v23 & 0x1FFFFu;
                             u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                             u64 v24 = At<u64>((void*)t13, 0x0);
                             f32 m37;

@@ -159,44 +159,43 @@ copy:
 
 void ReserveScratchWordsDC3000(ScratchVector<u64>* vec, u64 cap);  // 0x7100DC3000
 
-// M: the cold copy loop's latch branch is inverted (b.ne/b instead of b.eq/b)
 // 0x7100DC3000
-[[gnu::cold]] void ReserveScratchWordsDC3000(ScratchVector<u64>* vec, u64 cap) {  // hot
+[[gnu::cold]] void ReserveScratchWordsDC3000(ScratchVector<u64>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(u64);
     u64* data;
     if (size == 0) {
     none:
-        data = nullptr;  // warm 2
-        __asm__ volatile("");  // warm 2
+        data = nullptr;
+        __asm__ volatile("");
     } else {
         ScratchArena* arena = vec->mArena;
         void** block;
         u64 used = arena->mUsed;
         if (Opaque(size | 7) + used > arena->mBlockSize) {
-            if (size + 0xF > arena->mBlockSize)  // warm 10
-                arena->mBlockSize = size + 0xF;  // cold
-            block = (void**)AllocScratch(arena->mBlockSize);  // warm 10
-            if (!block)  // warm 10
-                goto none;  // warm 2
-            *block = arena->mHead;  // warm 10
-            used = Opaque<u64>(8);  // warm 10
-            arena->mHead = block;  // warm 10
+            if (size + 0xF > arena->mBlockSize)
+                arena->mBlockSize = size + 0xF;  // count 10
+            block = (void**)AllocScratch(arena->mBlockSize);  // count 10
+            if (!block)  // count 10
+                goto none;
+            *block = arena->mHead;
+            used = Opaque<u64>(8);
+            arena->mHead = block;
         } else {
-            block = arena->mHead;
+            block = arena->mHead;  // count 100000
         }
-        u8* ptr = (u8*)((used + (uintptr_t)block + 7) & ~(uintptr_t)7);
-        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;
-        data = (u64*)ptr;
+        u8* ptr = (u8*)((used + (uintptr_t)block + 7) & ~(uintptr_t)7);  // count 10
+        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;  // count 10
+        data = (u64*)ptr;  // count 10
     }
-    if (vec->mCount != 0) {  // cold
-        u64* src = vec->mData;  // cold
-        u64* dst = data;  // cold
+    if (vec->mCount != 0) {
+        u64* src = vec->mData;  // count 1
+        u64* dst = data;  // count 1
 #pragma nounroll
-        for (s64 n = vec->mCount * (s32)sizeof(u64); n != 0; n -= sizeof(u64))  // cold
+        for (s64 n = vec->mCount * (s32)sizeof(u64); n != 0; n -= sizeof(u64))  // count 1
             *dst++ = *src++;  // cold
-    }  // cold
+    }
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }

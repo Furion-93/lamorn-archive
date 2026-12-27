@@ -305,7 +305,7 @@ void Fn_71002D965C(Obj2D965C* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
                     goto tail3;
                 }
                 {
-                    u64 t34 = (u64)((u64)v59 & 0x1FFFFull);
+                    u64 t34 = (u32)v59 & 0x1FFFFu;
                     u64 t36 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t34];
                     u64 v60 = At<u64>((void*)t36, 0x0);
                     if (v60 == 0) {
@@ -359,7 +359,7 @@ void Fn_71002D965C(Obj2D965C* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
                     u32 v65 = self->mUnkF0;
                     At<u64>(frame, 0x50) = 0xFFFFFFFFFFFFFFFF;
                     At<u64>(frame, 0x58) = 0xFFFFFFFFFFFFFFFF;
-                    u64 t39 = (u64)((u64)v65 & 0x1FFFFull);
+                    u64 t39 = (u32)v65 & 0x1FFFFu;
                     u64 t41 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t39];
                     u64 v66 = At<u64>((void*)t41, 0x0);
                     u64 v67 = At<u64>((void*)v66, 0x0);

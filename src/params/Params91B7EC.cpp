@@ -11,11 +11,11 @@ struct Params91B7EC : ParamUser {
 };
 
 // 0x710091B7EC
-bool Params91B7EC::Load() {  // hot
+bool Params91B7EC::Load() {  // hot 2
     const ParamSet& p = *mParams;
     mUnkA0 = p.Lookup(0x91E6BDC4);
     if (mUnkA0 == (u32)-1)
-        return false;
+        return false;  // count 100
     mUnkA4 = p.Lookup(0xE860F513);
     return mUnkA4 != (u32)-1;
 }

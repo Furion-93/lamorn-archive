@@ -61,7 +61,7 @@ f32 Fn_710022F59C(Obj22F59C* self, u64 a1) {
         goto tail0;  // cold
     }
     {
-        u8* t3 = (u8*)((u64)&((Stride<16>*)(m24))[((u64)v7 & 0x1FFFFull)]);
+        u8* t3 = (u8*)((u64)&((Stride<16>*)(m24))[((u32)v7 & 0x1FFFFu)]);
         u64 t4 = (u64)(t3) + 0x570160ull;
         u64 v8 = At<u64>(t4, 0);
         if (v8 == 0) {

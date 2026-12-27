@@ -1,3 +1,4 @@
+// build-flags: -mllvm -sink-common-insts=false
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
@@ -39,39 +40,43 @@ Floats3f Init12B533C(Obj12B533C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
     f32 v7 = At<f32>(a2, 0x10);
     f32 v8 = At<f32>(a2, 0x20);
     f32 v9 = At<f32>(a1, 0x84);
+    u8* v13 = (u8*)(self->mUnk08);
     f32 v10 = At<f32>(a1, 0x88);
-    f32 t3 = v7 * v10;
     f32 v11 = At<f32>(a1, 0x8C);
-    f32 t4 = __builtin_elementwise_fma(v9, v6, t3);
     u32 v12 = self->mUnk18;
-    u32 t5 = (u32)(v12 - 2);
+    f32 t3 = v7 * v10;
+    f32 t4 = __builtin_elementwise_fma(v9, At<f32>(a2, 0), t3);
     f32 t6 = __builtin_elementwise_fma(v11, v8, t4);
-    u64 v13 = self->mUnk08;
     f32 t7 = v6 * t6;
-    f32 t8 = v7 * t6;
-    f32 t9 = v8 * t6;
-    f32 t10 = v9 - t7;
-    f32 t11 = v10 - t8;
-    f32 t12 = v11 - t9;
     At<f32>(loc18, 0) = t7;
-    At<f32>(loc18, 0x4) = t8;
+    f32 t8 = v7 * t6;
+    At<f32>(loc18, 0x4) = (f32)(v7 * t6);
+    f32 t9 = v8 * t6;
     At<f32>(loc18, 0x8) = t9;
+    f32 t10 = v9 - t7;
+    f32 t12 = v11 - t9;
+    f32 t11 = v10 - t8;
     f32 t15 = __builtin_elementwise_fma(t12, r0.f2, __builtin_elementwise_fma(t10, r0.f0, r0.f1 * t11));
     f32 t16 = r0.f0 * t15;
-    f32 t17 = r0.f1 * t15;
-    f32 t18 = r0.f2 * t15;
     f32 t19 = t10 - t16;
-    f32 t20 = t11 - t17;
-    f32 t21 = t12 - t18;
     At<f32>(locC, 0) = t19;
+    f32 t17 = r0.f1 * t15;
+    f32 t20 = t11 - t17;
     At<f32>(locC, 0x4) = t20;
+    f32 t18 = r0.f2 * t15;
+    f32 t21 = t12 - t18;
     At<f32>(locC, 0x8) = t21;
     f32 m1;
-    if (t5 >= 5) {
-        f32 m0 = v12 != 1 ? 1.0f : At<f32>((void*)v13, 0x5C);
-        m1 = m0;
-    } else {
+    switch (v12) {
+        case 1:
+        m1 = At<f32>((void*)v13, 0x5C);
+        break;
+        case 2: case 3: case 4: case 5: case 6:
         m1 = At<f32>((void*)v13, 0x60);
+        break;
+        default:
+        m1 = 1.0f;
+        break;
     }
     Floats3f r1 = DampVector((locC + 0), f0, m1);
     f32 t22 = t17 + r1.f1;

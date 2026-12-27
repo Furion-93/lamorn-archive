@@ -552,7 +552,18 @@ struct AnimatedCharacter {
         u8 _2A[2];
         s16 mRoot;  // 0x2C, turn, scale and place: offset from the Pose
     };
+    // how far the animations have moved the root in this frame
+    struct RootMotion {
+        f32 mRotation[4];  // 0x00, w first
+        f32 mMovement[3];  // 0x10
+    };
     struct Pose {
+        // what of the root the animations have moved
+        enum RootFlags : u8 {
+            kRootRotates = 1 << 0,
+            kRootMoves = 1 << 2,
+        };
+
         const PlacementRef* GetPlacementRef() const { return (const PlacementRef*)((const u8*)this + mPlacement); }
         const EntityPlacement* GetPlacement() const { return GetPlacementRef()->mPlacement; }
 
@@ -577,11 +588,20 @@ struct AnimatedCharacter {
         u16 mVersion;  // 0x22, counts how often the matrices were made
         u8 _24;
         bool mHasRoot;  // 0x25, the root has moved, see PlacementRef::mRoot
-        u8 _26[2];
-        s16 mPlacement;  // 0x28, a PlacementRef: offset from this object
-        u8 _2A[6];
+        u8 mRootFlags;   // 0x26, RootFlags
+        u8 _27;
+        s16 mPlacement;   // 0x28, a PlacementRef: offset from this object
+        s16 mRootMotion;  // 0x2A, a RootMotion: offset from this object, 0: none
+        u8 _2C[4];
         // the values of a kind, in blocks
         u8* const* GetBlocks(u32 kind) const { return ((u8* const* const*)&mAnimated)[kind]; }
+        // a flag, 0 or 1; `value`: the PoseValue as a u32. 0 when there are no blocks of its kind
+        [[gnu::always_inline]] u32 GetFlag(u32 value) const {
+            const u32* const* blocks = ((const u32* const* const*)&mAnimated)[(value >> 21) & 7];
+            if (!blocks)
+                return 0;
+            return (blocks[value & 0x3F][((value >> 11) & 0x1F) + 1] >> ((value >> 6) & 0x1F)) & 1;
+        }
 
         ValueBlock** mAnimated;  // 0x30, from the animations; these three are the blocks and for the PoseSteps
         u8 _38[8];

@@ -19,11 +19,11 @@ void Fn_71008AC270(Obj8AC270* self) __asm__("Fn_71008AC270");
 // 0x71008AC270
 void Fn_71008AC270(Obj8AC270* self) {
     self->mUnk10 = 0;
-    self->mVtable = Vtable_71017750A8;
     self->mUnk08 = 0;
+    self->mVtable = Vtable_71017750A8;
     InitResourceListA((u8*)self + 0x8, 0x20);
-    self->mUnk70 = 0;
     self->mUnk10 = 0x100000001;
+    self->mUnk70 = 0;
     self->mVtable = Vtable_7101807340;
     ConstructJob8AC2D0((u8*)self + 0x18);
     self->mUnk70 = 1;

@@ -42,7 +42,7 @@ u32 Fn_71005D8F80(Obj5D8F80* self, Arg1_5D8F80* a1, Arg2_5D8F80* a2, u64 a3) {
     u32 v0 = (u32)a1->mUnk29;
     At<u32>(frame, 0x10) = 0;
     u32 m7;
-    u64 m6;
+    u32 m6;
     u64 m4;
     if (v0 == 0) {
         u64 r0 = CInputStream_Read(a1, frame + 0x10, 4, 0);

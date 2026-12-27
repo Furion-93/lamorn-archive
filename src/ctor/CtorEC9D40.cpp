@@ -20,7 +20,7 @@ u32 GetEC9D40(ObjEC9D40* self, u64 a1, u64 a2) {
     if ((u32)((u32)a2 + 1) == 0) {
         return 0;  // cold
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)a2 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)a2 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570128ull);
         u64 v0 = At<u64>(t2, 0);
         u32 m54;

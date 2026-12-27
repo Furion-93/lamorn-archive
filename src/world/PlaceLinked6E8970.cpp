@@ -1,41 +1,43 @@
 // build-flags: -fno-jump-tables
-// Places every object linked to this component (kind 0xF0B8A4E8, the filtered link iterator Fn_7100065950):
-// optionally wakes it first ('ACTV' event, kind 0xD8 objects need none), takes the given transform, turns
-// it by the configured angles (degrees) in one of the config's ways (0: the angles applied to the object's
-// own rotation, 1: times this component's and the object's +0x138 matrix, 4: the angles applied to the
-// given rotation, 5: the angle matrix times it), moves it by the configured offset (in the new frame, as
-// given, toward the component's entity or rotated by the given transform) and hands it on: to the object's
-// 0xA60A6693 attachment, to its 0xC3718879 part, or (when the transform changed) into its own placement
-// and listeners. Names are guesses.
+// Places all entities that a component is linked to, starting from a given transform: each is turned and moved as the
+// component's properties say, and switched on before that when they ask for it. This is how one component moves a group
+// of others, for example the parts of something that opens (the example is a guess, the game has no name for it).
+// Names are guesses.
 // Status M: MP4_EQUIV_STRICT_BYTES=1 equiv --real --no-step-in --native 0x7100F786C8,0x71000895C0 over
-// tools/synth/PlaceLinked6E8970.py REAL-EQUAL at 88 % / 88 %, all 22 executed mutants (of 24) caught.
+// tools/synth/PlaceLinked6E8970.py: 0 different at 88 % / 87 %, only notes on stack words behind the link iterator's
+// arguments. With an earlier form of the source all 22 executed mutants (of 24) were caught.
 // Jump tables are off so the compiled code has no data without an original address.
+#include <arm_neon.h>
+
+#include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
+#include "game/MatrixOwner.h"
+#include "math/Transform.h"
+#include "ui/LinkIterator.h"
 #include "unk/ParamSet.h"
 #include "util/RefCounted.h"
 
-#include <arm_neon.h>
-
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
-void* CopyBytes6E8970(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
+void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");  // 0x710138EDC0, memcpy
 
-struct Vec3_6E8970 {
-    f32 x, y, z;
-};
-struct Mtx34_6E8970 {
-    f32 m[3][4];
-};
-struct Euler6E8970 {
-    f32 a, c, b;
+static constexpr u32 kLinkPlaced = 0xF0B8A4E8;
+static constexpr u32 kEventActivate = 0x41435456;  // 'ACTV'
+static constexpr u32 kAttachmentClass = 0xA60A6693;
+static constexpr u32 kPlacedPartClass = 0xC3718879;
+extern const f32 kDegreesToRadians __asm__("g_71013BEF24");  // 0x71013BEF24
+extern const AudioVec3 kZeroVec __asm__("g_71013BFA7C");     // 0x71013BFA7C
+
+struct EulerAngles {
+    f32 mX, mZ, mY;
     s32 mOrder;
 };
 
-Mtx34_6E8970 Mtx34Mul5712F8(const Mtx34_6E8970& a, const Mtx34_6E8970& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");
-Vec3_6E8970 MultiplyTransposed598838(const Mtx34_6E8970* m, const Vec3_6E8970* v)
-    __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");
-Vec3_6E8970 RotateVector5A1330(const Mtx34_6E8970* m, const Vec3_6E8970* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
-Mtx34_6E8970 EulerTransform52F448(const Euler6E8970* e, const Vec3_6E8970* t) __asm__("Fn_710052F448");
+Matrix34 Multiply(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
+AudioVec3 RotateBack(const Matrix34* m, const AudioVec3* v)
+    __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");  // 0x7100598838
+AudioVec3 RotateVector(const Matrix34* m, const AudioVec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
+Matrix34 MakeMatrix(const EulerAngles* angles, const AudioVec3* pos) __asm__("Fn_710052F448");  // 0x710052F448
 
 struct Attachment216650;
 struct World216650;
@@ -47,132 +49,80 @@ struct OptF32_216650 {
 void SetAttachTransform216650(Attachment216650* self, World216650* world, const Mtx216650* src, u32 mode,
                               u32 addOffset, OptF32_216650 param);  // 0x7100216650
 
-struct Linked6E8970;
-Linked6E8970* FindObject0895C0(u32 id, EntityWorld* world) __asm__("fn_71000895C0");
-void* OwnerOf0F4770(EntityWorld* world, Linked6E8970* obj, s32 mode) __asm__("Fn_71000F4770");
-void Place092874(void* owner, const Mtx34_6E8970* m, u32 mode) __asm__("Fn_7100092874");
+struct PlacedEntity;
+PlacedEntity* FindEntity(u32 handle, EntityWorld* world) __asm__("fn_71000895C0");  // 0x71000895C0
+void* FindBody(EntityWorld* world, PlacedEntity* entity, s32 index) __asm__("Fn_71000F4770");
+void PlaceBody(void* body, const Matrix34* matrix, u32 mode) __asm__("Fn_7100092874");
 EntityBase* FindEntity65B068(const ParamSet& params, EntityWorld* world);  // 0x710065B068
 EntityBase* FindEntity4EA1F0(const ParamSet& params, EntityWorld* world);  // 0x71004EA1F0
 EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world);  // 0x71004758B0
 struct Obj6E94C8;
 u64 Init6E94C8(Obj6E94C8* self, u64 world);  // 0x71006E94C8
-void Update6E9908(EntityBase* e, EntityWorld* world) __asm__("Fn_71006E9908");
-void SetPart3B45F4(EntityBase* e, EntityWorld* world, const Mtx34_6E8970* m, u64 unk) __asm__("Fn_71003B45F4");
-struct Msg86BCB4 {
+void Update6E9908(EntityBase* component, EntityWorld* world) __asm__("Fn_71006E9908");
+void SetPartMatrix(EntityBase* part, EntityWorld* world, const Matrix34* matrix, u64 unk) __asm__("Fn_71003B45F4");
+struct PlacedNote {
     u32 mKind;
     u64 mUnk08;
 };
-void Send86BCB4(EntityBase* e, EntityWorld* world, Msg86BCB4* msg) __asm__("Fn_710086BCB4");
+void SendNote(EntityBase* component, EntityWorld* world, PlacedNote* note) __asm__("Fn_710086BCB4");
 
 struct EventSender566;
-struct Payload6E8970 {
+struct EventPayload {
     void* mPtr;
     RefCounted* mOwner;
 };
-void PostSharedEvent(EventSender566* sender, u32 kind, const Payload6E8970& payload)
-    __asm__("_Z15PostSharedEventP14EventSender566jRK10TSharedPtrIvE");
-extern ENGINE_API RefCounted gNullResource6E8970 __asm__("g_7101825338");
+void PostSharedEvent(EventSender566* sender, u32 kind, const EventPayload& payload)
+    __asm__("_Z15PostSharedEventP14EventSender566jRK10TSharedPtrIvE");  // 0x7100566998
 
-extern const f32 kDegToRad6E8970 __asm__("g_71013BEF24");
-extern const Vec3_6E8970 kZero6E8970 __asm__("g_71013BFA7C");
+struct GroupPlacerProps {
+    // how far an entity is moved from the given place
+    enum : u8 {
+        kMoveTurned = 0,     // by mOffset, in the entity's new directions
+        kMoveAsIs = 1,       // by mOffset, in the world's directions
+        kMoveKeepsWay = 2,   // by the way that it had to the component's entity at the start
+        kMoveWithGiven = 3,  // by mOffset, in the directions of the given transform
+    };
+    // how it is turned
+    enum : s32 {
+        kTurnFromOwn = 0,    // by mAngles from its present direction
+        kTurnFromStart = 1,  // as it was turned to the component's entity at the start
+        kTurnGiven = 4,      // as given, then by mAngles
+        kTurnBeforeGiven = 5,  // by mAngles, then as given
+    };
 
-// the component's config
-struct Config6E8970 {
     u8 _00[8];
-    Vec3_6E8970 mOffset;  // 0x08
-    Vec3_6E8970 mAngles;  // 0x14, degrees
-    u8 mOffsetMode;       // 0x20, 0: in the new frame, 1: as given, 2: toward the entity, 3: rotated
+    AudioVec3 mOffset;      // 0x08
+    AudioVec3 mAngles;      // 0x14, degrees
+    u8 mMoveMode;           // 0x20
     u8 _21[3];
-    s32 mRotateMode;      // 0x24
-    bool mWake;           // 0x28
-    bool mUpdate;         // 0x29
-    bool mInit;           // 0x2A
-    bool mNotify;         // 0x2B
+    s32 mTurnMode;          // 0x24
+    bool mActivates;        // 0x28
+    bool mUpdatesParts;     // 0x29
+    bool mRestartsParts;    // 0x2A
+    bool mSendsNote;        // 0x2B
 };
 
-struct Xform6E8970 {
-    Mtx34_6E8970 mMtx;     // 0x00
-    u8 _30[0xC];
-    Vec3_6E8970 mPos;      // 0x3C
+struct PlacedEntity : MatrixOwner {
+    bool IsActive() const { return (*((const u8*)this + 0x1C) & 0xF8) == 0xD8; }
 };
 
-struct ListenerTarget6E8970 {};
-struct Listener6E8970 {
-    u8 _00[0x10];
-    Listener6E8970* mNext;                                       // 0x10
-    ListenerTarget6E8970* mTarget;                               // 0x18
-    void (ListenerTarget6E8970::*mFn)(Linked6E8970* obj);        // 0x20
-};
+struct GroupPlacer {
+    void Place(EntityWorld* world, const Matrix34* given) __asm__("fn_71006E8970");  // 0x71006E8970
 
-struct Linked6E8970 {
-    u8 _000[0x1C];
-    u8 mKind;                     // 0x1C
-    u8 _01D[0x38 - 0x1D];
-    Xform6E8970* mXform;          // 0x38
-    u8 _040[0x138 - 0x40];
-    Mtx34_6E8970 mMtx138;         // 0x138
-    u8 _168[0x178 - 0x168];
-    Listener6E8970* mListeners;   // 0x178
-};
+    [[gnu::always_inline]] void PlaceOne(EntityWorld* world, const Matrix34* given, PlacedEntity* entity);
+    [[gnu::always_inline]] void Turn(Matrix34* matrix, const Matrix34* given, const PlacedEntity* entity) const;
+    [[gnu::always_inline]] AudioVec3 GetMove(const Matrix34& matrix, const Matrix34* given,
+                                             const PlacedEntity* entity) const;
 
-struct LinkEntry6E8970;
-struct LinkList6E8970 {
-    u8 _00[0x10];
-    s32 mCount;               // 0x10
-    u8 _14[4];
-    LinkEntry6E8970* mData;   // 0x18, 0x30 bytes each
-};
-struct LinkOwner6E8970 {
-    u8 _00[0x40];
-    LinkList6E8970 mLinks;  // 0x40
-};
-struct LinkDb6E8970;
-class LinkFilter6E8970;
-struct LinkQuery6E8970 {
-    LinkList6E8970* mList;
-    void* mCtx;
-    LinkDb6E8970* mDb;
-    u32 mKind;
-    LinkFilter6E8970* mFilter;
-};
-struct MapNode6E8970;
-struct LinkCursor6E8970 {
-    u32 mHandle;           // 0x00
-    MapNode6E8970* mCur;   // 0x08
-    MapNode6E8970* mEnd;   // 0x10
-    bool mActive;          // 0x18
-    u8 _19[7];
-    u32 m20;               // 0x20
-    u8 _24[4];
-    u64 m28[4];            // 0x28
-    u32 mResult;           // 0x48
-
-    LinkCursor6E8970() : mActive(false), m20(0xFFFFFFFF), m28{0, 0, 0, 0}, mResult(0xFFFFFFFF) {}
-};
-void Advance6E8970(LinkQuery6E8970* q, LinkEntry6E8970** it, LinkEntry6E8970* end, LinkCursor6E8970* cur)
-    __asm__("Fn_7100065950");
-
-struct Body6E8970 {
-    u8 _000[0x144];
-    f32 mX;  // 0x144
-    u8 _148[0xC];
-    f32 mY;  // 0x154
-    u8 _158[0xC];
-    f32 mZ;  // 0x164
-};
-
-struct Comp6E8970 {
-    u8 _00[0x10];
-    LinkOwner6E8970* mOwner;  // 0x10
-    u8 _18[8];
-    Body6E8970* mBody;        // 0x20
+    u8 _00[0x20];
+    PlacedEntity* mEntity;  // 0x20
     u8 _28[8];
-    Config6E8970* mConfig;    // 0x30
-    Mtx34_6E8970 mMtx;        // 0x38
+    GroupPlacerProps* mProps;  // 0x30
+    Matrix34 mFromStart;       // 0x38, undoes how the component's entity was turned at the start (a guess)
 };
 
-// the rotation matrix of the angles a, b, c (EulerMatrixDDA9E4, order 0), rows
-[[gnu::always_inline]] inline void EulerRows6E8970(f32 a, f32 b, f32 c, f32 r[3][3]) {
+// the rotation matrix of the angles a, b, c around x, y, z (order 0), rows
+[[gnu::always_inline]] inline void EulerRows(f32 a, f32 b, f32 c, f32 r[3][3]) {
     f32 ca = cosf(a), sa = sinf(a);
     f32 cb = cosf(b), sb = sinf(b);
     f32 cc = cosf(c), sc = sinf(c);
@@ -188,8 +138,8 @@ struct Comp6E8970 {
     r[2][2] = ca * cb;
 }
 
-// the rotation part of m becomes p's rotation times r (rows of four lanes, r's translation zero)
-[[gnu::always_inline]] inline void RotateRows6E8970(Mtx34_6E8970* m, const Mtx34_6E8970* p, const f32 r[3][3]) {
+// the rotation part of m becomes p's rotation times r
+[[gnu::always_inline]] inline void SetRotationProduct(Matrix34* m, const Matrix34* p, const f32 r[3][3]) {
     float32x4_t zero = vdupq_n_f32(0.0f);
     float32x4_t r0 = {r[0][0], r[0][1], r[0][2], 0.0f};
     float32x4_t r1 = {r[1][0], r[1][1], r[1][2], 0.0f};
@@ -210,139 +160,119 @@ struct Comp6E8970 {
     }
 }
 
-// the rotation part of m applied to v
-[[gnu::always_inline]] inline Vec3_6E8970 Rotate6E8970(const Mtx34_6E8970& m, const Vec3_6E8970& v) {
+[[gnu::always_inline]] inline void CopyRotation(Matrix34* to, const Matrix34& from) {
+    for (s32 i = 0; i < 3; i++)
+        for (s32 j = 0; j < 3; j++)
+            to->m[i][j] = from.m[i][j];
+}
+
+[[gnu::always_inline]] inline AudioVec3 RotateInline(const Matrix34& m, const AudioVec3& v) {
     return {m.m[0][2] * v.z + (m.m[0][0] * v.x + v.y * m.m[0][1]),
             m.m[1][2] * v.z + (m.m[1][0] * v.x + v.y * m.m[1][1]),
             m.m[2][2] * v.z + (m.m[2][0] * v.x + v.y * m.m[2][1])};
 }
 
-// one linked object
-[[gnu::always_inline]] inline void PlaceOne6E8970(Comp6E8970* self, EntityWorld* world, const Mtx34_6E8970* given,
-                                                 Linked6E8970* obj) {
-        Config6E8970* cfg = self->mConfig;
-        if (cfg->mWake && (obj->mKind & 0xF8) != 0xD8) {
-            Payload6E8970 payload;
-            payload.mPtr = nullptr;
-            payload.mOwner = &gNullResource6E8970;
-            payload.mOwner->AddRef();
-            PostSharedEvent((EventSender566*)obj, 0x41435456, payload);
-            payload.mOwner->Release();
-            cfg = self->mConfig;
-        }
-        Mtx34_6E8970 m;
-        CopyBytes6E8970(&m, given, sizeof(m));
-        f32 a = cfg->mAngles.x * kDegToRad6E8970;
-        f32 b = cfg->mAngles.y * kDegToRad6E8970;
-        f32 c = cfg->mAngles.z * kDegToRad6E8970;
-        Euler6E8970 e = {a, c, b, 0};
-        s32 rmode = cfg->mRotateMode;
-        if (rmode == 0) {
-            f32 rot[3][3];
-            EulerRows6E8970(a, b, c, rot);
-            RotateRows6E8970(&m, &obj->mXform->mMtx, rot);
-        } else if (rmode == 1) {
-            Mtx34_6E8970 u;
-            Mtx34_6E8970 t = Mtx34Mul5712F8(*given, self->mMtx);
-            u = Mtx34Mul5712F8(t, obj->mMtx138);
-            for (s32 i = 0; i < 3; i++)
-                for (s32 j = 0; j < 3; j++)
-                    m.m[i][j] = u.m[i][j];
-        } else if (rmode == 4) {
-            f32 rot[3][3];
-            EulerRows6E8970(a, b, c, rot);
-            RotateRows6E8970(&m, &m, rot);
-        } else if (rmode == 5) {
-            Mtx34_6E8970 u;
-            Mtx34_6E8970 t = EulerTransform52F448(&e, &kZero6E8970);
-            u = Mtx34Mul5712F8(t, m);
-            for (s32 i = 0; i < 3; i++)
-                for (s32 j = 0; j < 3; j++)
-                    m.m[i][j] = u.m[i][j];
-        }
-        Config6E8970* cfg2 = self->mConfig;
-        Vec3_6E8970 d;
-        u8 omode = cfg2->mOffsetMode;
-        if (omode == 0) {
-            d = Rotate6E8970(m, cfg2->mOffset);
-        } else if (omode == 1) {
-            d = cfg2->mOffset;
-        } else if (omode == 2) {
-            Body6E8970* body = self->mBody;
-            Vec3_6E8970 diff = {((Body6E8970*)obj)->mX - body->mX, ((Body6E8970*)obj)->mY - body->mY,
-                                ((Body6E8970*)obj)->mZ - body->mZ};
-            Vec3_6E8970 v = MultiplyTransposed598838(&self->mMtx, &diff);
-            d = Rotate6E8970(m, v);
-        } else if (omode == 3) {
-            d = RotateVector5A1330(given, &cfg2->mOffset);
-        } else {
-            d = {0.0f, 0.0f, 0.0f};
-        }
-        m.m[0][3] = d.x + m.m[0][3];
-        m.m[1][3] = d.y + m.m[1][3];
-        m.m[2][3] = d.z + m.m[2][3];
+[[gnu::always_inline]] static inline void Activate(PlacedEntity* entity) {
+    EventPayload nothing;
+    nothing.mPtr = nullptr;
+    nothing.mOwner = &gNullResourceDirect;
+    nothing.mOwner->AddRef();
+    PostSharedEvent((EventSender566*)entity, kEventActivate, nothing);
+    nothing.mOwner->Release();
+}
 
-        const ParamSet* params = (const ParamSet*)obj;
-        u32 attach = params->GetCounted(0xA60A6693);
-        EntityBase* t;
-        if (attach != 0xFFFFFFFF && (t = FindTypedEntityOnceIn(world->mEntries, attach, 0xA60A6693))) {
-            SetAttachTransform216650((Attachment216650*)t, (World216650*)world, (const Mtx216650*)&m,
-                                     !self->mConfig->mInit, 0, {});
-        } else if (params->GetCounted(0xC3718879) != 0xFFFFFFFF) {
-            if (EntityBase* part = FindEntity65B068(*params, world)) {
-                if (EntityBase* p2 = FindEntity4EA1F0(*params, world)) {
-                    if (self->mConfig->mInit)
-                        Init6E94C8((Obj6E94C8*)p2, (u64)world);
-                    if (self->mConfig->mUpdate)
-                        Update6E9908(p2, world);
-                }
-                SetPart3B45F4(part, world, &m, 0);
+inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const PlacedEntity* entity) const {
+    f32 x = mProps->mAngles.x * kDegreesToRadians;
+    f32 y = mProps->mAngles.y * kDegreesToRadians;
+    f32 z = mProps->mAngles.z * kDegreesToRadians;
+    EulerAngles angles = {x, z, y, 0};
+    s32 mode = mProps->mTurnMode;
+    if (mode == GroupPlacerProps::kTurnFromOwn) {
+        f32 rotation[3][3];
+        EulerRows(x, y, z, rotation);
+        SetRotationProduct(matrix, &entity->mState->mMatrix, rotation);
+    } else if (mode == GroupPlacerProps::kTurnFromStart) {
+        Matrix34 change = Multiply(*given, mFromStart);
+        CopyRotation(matrix, Multiply(change, entity->mStart));
+    } else if (mode == GroupPlacerProps::kTurnGiven) {
+        f32 rotation[3][3];
+        EulerRows(x, y, z, rotation);
+        SetRotationProduct(matrix, matrix, rotation);
+    } else if (mode == GroupPlacerProps::kTurnBeforeGiven) {
+        Matrix34 rotation = MakeMatrix(&angles, &kZeroVec);
+        CopyRotation(matrix, Multiply(rotation, *matrix));
+    }
+}
+
+inline AudioVec3 GroupPlacer::GetMove(const Matrix34& matrix, const Matrix34* given,
+                                      const PlacedEntity* entity) const {
+    const GroupPlacerProps* props = mProps;
+    u8 mode = props->mMoveMode;
+    if (mode == GroupPlacerProps::kMoveTurned)
+        return RotateInline(matrix, props->mOffset);
+    if (mode == GroupPlacerProps::kMoveAsIs)
+        return props->mOffset;
+    if (mode == GroupPlacerProps::kMoveKeepsWay) {
+        const Matrix34& to = entity->mStart;
+        const Matrix34& from = mEntity->mStart;
+        AudioVec3 way = {to.m[0][3] - from.m[0][3], to.m[1][3] - from.m[1][3], to.m[2][3] - from.m[2][3]};
+        return RotateInline(matrix, RotateBack(&mFromStart, &way));
+    }
+    if (mode == GroupPlacerProps::kMoveWithGiven)
+        return RotateVector(given, &props->mOffset);
+    return {0.0f, 0.0f, 0.0f};
+}
+
+inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, PlacedEntity* entity) {
+    if (mProps->mActivates && !entity->IsActive())
+        Activate(entity);
+
+    Matrix34 matrix;
+    CopyBytes(&matrix, given, sizeof(matrix));
+    Turn(&matrix, given, entity);
+    AudioVec3 move = GetMove(matrix, given, entity);
+    matrix.m[0][3] = move.x + matrix.m[0][3];
+    matrix.m[1][3] = move.y + matrix.m[1][3];
+    matrix.m[2][3] = move.z + matrix.m[2][3];
+
+    // an attachment or a part places the entity itself
+    const ParamSet* params = (const ParamSet*)entity;
+    u32 handle = params->GetCounted(kAttachmentClass);
+    EntityBase* attachment;
+    if (handle != 0xFFFFFFFF &&
+        (attachment = FindTypedEntityOnceIn(world->mEntries, handle, kAttachmentClass))) {
+        SetAttachTransform216650((Attachment216650*)attachment, (World216650*)world, (const Mtx216650*)&matrix,
+                                 !mProps->mRestartsParts, 0, {});
+    } else if (params->GetCounted(kPlacedPartClass) != 0xFFFFFFFF) {
+        if (EntityBase* part = FindEntity65B068(*params, world)) {
+            if (EntityBase* other = FindEntity4EA1F0(*params, world)) {
+                if (mProps->mRestartsParts)
+                    Init6E94C8((Obj6E94C8*)other, (u64)world);
+                if (mProps->mUpdatesParts)
+                    Update6E9908(other, world);
             }
-        } else {
-            if (void* owner = OwnerOf0F4770(world, obj, -1))
-                Place092874(owner, &m, 0);
-            Xform6E8970* x = obj->mXform;
-            const f32 eps = __FLT_EPSILON__;
-            bool same = true;
-            for (s32 i = 0; i < 3 && same; i++)
-                for (s32 j = 0; j < 4 && same; j++)
-                    if (!(__builtin_fabsf(m.m[i][j] - x->mMtx.m[i][j]) < eps))
-                        same = false;
-            if (!same) {
-                CopyBytes6E8970(x, &m, sizeof(m));
-                obj->mXform->mPos = {m.m[0][3], m.m[1][3], m.m[2][3]};
-                for (Listener6E8970* l = obj->mListeners; l;) {
-                    Listener6E8970* next = l->mNext;
-                    (l->mTarget->*l->mFn)(obj);
-                    l = next;
-                }
-            }
+            SetPartMatrix(part, world, &matrix, 0);
         }
-        if (self->mConfig->mNotify) {
-            if (EntityBase* n = FindEntity4758B0(*params, world)) {
-                Msg86BCB4 msg;
-            msg.mKind = 2;
-            msg.mUnk08 = 0;
-                Send86BCB4(n, world, &msg);
-            }
+    } else {
+        if (void* body = FindBody(world, entity, -1))
+            PlaceBody(body, &matrix, 0);
+        entity->ChangeMatrix(&matrix);
+    }
+    if (mProps->mSendsNote) {
+        if (EntityBase* receiver = FindEntity4758B0(*params, world)) {
+            PlacedNote note;
+            note.mKind = 2;
+            note.mUnk08 = 0;
+            SendNote(receiver, world, &note);
         }
     }
+}
 
-void PlaceLinked6E8970(Comp6E8970* self, EntityWorld* world, const Mtx34_6E8970* given) __asm__("fn_71006E8970");
-void PlaceLinked6E8970(Comp6E8970* self, EntityWorld* world, const Mtx34_6E8970* given) {  // hot
-    LinkList6E8970* list = &self->mOwner->mLinks;
-    LinkQuery6E8970 q = {list, self, (LinkDb6E8970*)((u8*)world + 0x38), 0xF0B8A4E8, nullptr};
-    struct {
-        LinkEntry6E8970* it;
-        LinkEntry6E8970* end;
-        LinkQuery6E8970* q;
-        LinkCursor6E8970 cur;
-    } r = {list->mData, (LinkEntry6E8970*)((u8*)list->mData + list->mCount * 0x30), &q, {}};
-    if (list->mCount != 0)
-        Advance6E8970(&q, &r.it, r.end, &r.cur);
-    while (r.it != r.end) {
-        if (Linked6E8970* obj = FindObject0895C0(r.cur.mResult, world))
-            PlaceOne6E8970(self, world, given, obj);
-        Advance6E8970(r.q, &r.it, r.end, &r.cur);
+// 0x71006E8970
+void GroupPlacer::Place(EntityWorld* world, const Matrix34* given) {  // hot
+    PlainLinkQuery query((CEntityComponent*)this, (StateContext*)world, kLinkPlaced);
+    for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next()) {
+        if (PlacedEntity* entity = FindEntity(it.mTargets.mHandle, world))
+            PlaceOne(world, given, entity);
     }
 }

@@ -83,9 +83,8 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) __asm__("Fn_71006FB834");
 u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
  alignas(16) u8 frame[0x120];
  u32 v0 = self->mUnk80;
- u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
- u64 t1 = (u64)(t0 << 4);
- u64 t2 = (u64)((u8*)a1 + 0x570160) + t1;
+ u64 t0 = (u32)v0 & 0x1FFFFu;
+ u64 t2 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t0];
  u64 v1 = At<u64>((void*)t2, 0x0);
  u64 v2 = At<u64>((void*)v1, 0x0);
  u64 v3 = At<u64>((void*)v2, 0x10);
@@ -120,9 +119,8 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
    goto tail0;
   }
   {
-   u64 t12 = (u64)((u64)v11 & 0x1FFFFull);
-   u64 t13 = (u64)(t12 << 4);
-   u64 t14 = (u64)((u8*)a1 + 0x570160) + t13;
+   u64 t12 = (u32)v11 & 0x1FFFFu;
+   u64 t14 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t12];
    u64 v12 = At<u64>((void*)t14, 0x0);
    if (v12 == 0) {
     m4 = r0;
@@ -187,9 +185,8 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
    u64 m69;
    if (!(v21 == 0)) {
     u32 v40 = self->mUnk88;
-    u64 t44 = (u64)((u64)v40 & 0x1FFFFull);
-    u64 t45 = (u64)(t44 << 4);
-    u64 t46 = (u64)((u8*)a1 + 0x570160) + t45;
+    u64 t44 = (u32)v40 & 0x1FFFFu;
+    u64 t46 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t44];
     u64 v41 = At<u64>((void*)t46, 0x0);
     u64 v42 = At<u64>((void*)v41, 0x0);
     u64 v43 = At<u64>((void*)v42, 0x10);
@@ -357,9 +354,8 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
    goto tail5;
   }
   {
-   u64 t58 = (u64)((u64)v57 & 0x1FFFFull);
-   u64 t59 = (u64)(t58 << 4);
-   u64 t60 = (u64)((u8*)a1 + 0x570160) + t59;
+   u64 t58 = (u32)v57 & 0x1FFFFu;
+   u64 t60 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t58];
    u64 v58 = At<u64>((void*)t60, 0x0);
    if (v58 == 0) {
     m83 = m76;
@@ -428,9 +424,8 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
     At<f32>(frame, 0x34) = t72;
     new ((frame + 0x38)) Result(Fn_WithTranslation40C28C(v53, (frame + 0x2C)));
     u32 v70 = self->mUnk84;
-    u64 t73 = (u64)((u64)v70 & 0x1FFFFull);
-    u64 t74 = (u64)(t73 << 4);
-    u64 t75 = (u64)((u8*)a1 + 0x570160) + t74;
+    u64 t73 = (u32)v70 & 0x1FFFFu;
+    u64 t75 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t73];
     u64 v71 = At<u64>((void*)t75, 0x0);
     u64 v72 = At<u64>((void*)v71, 0x0);
     u64 v73 = At<u64>((void*)v72, 0x10);
@@ -1139,11 +1134,10 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
     f32 t303 = t274 + t274;
     u32 v121 = self->mUnk84;
     f32 t304 = t275 + t275;
-    u64 t305 = (u64)((u64)v121 & 0x1FFFFull);
+    u64 t305 = (u32)v121 & 0x1FFFFu;
     f32 t306 = (vgetq_lane_f32(m298, 0) > m299) ? m299 : vgetq_lane_f32(m298, 0);
     f32 t307 = t274 * t303;
     f32 t308 = t273 * t304;
-    u64 t309 = (u64)(t305 << 4);
     f32 t310 = t306 * vgetq_lane_f32(m300, 0);
     f32 t311 = t306 * vgetq_lane_f32(m300, 1);
     f32 t312 = m297 * t306;
@@ -1156,7 +1150,7 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
     f32 v124 = At<f32>(frame, 0x6C);
     f32 t317 = t314 - v114;
     f32 t318 = t315 - v116;
-    u64 t319 = (u64)((u8*)a1 + 0x570160) + t309;
+    u64 t319 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t305];
     u64 v125 = At<u64>((void*)t319, 0x0);
     f32 t320 = v124 * t317;
     f32 t321 = __builtin_elementwise_fma(t316, v123, t320);
@@ -1241,9 +1235,8 @@ u64 Fn_71006FB834(Obj6FB834* self, u8* a1, f32 f0) {
      m305 = t376;
     }
     u32 v131 = self->mUnk88;
-    u64 t377 = (u64)((u64)v131 & 0x1FFFFull);
-    u64 t378 = (u64)(t377 << 4);
-    u64 t379 = (u64)((u8*)a1 + 0x570160) + t378;
+    u64 t377 = (u32)v131 & 0x1FFFFu;
+    u64 t379 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t377];
     u64 v132 = At<u64>((void*)t379, 0x0);
     u64 v133 = At<u64>((void*)v132, 0x0);
     u64 v134 = At<u64>((void*)v133, 0x10);

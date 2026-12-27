@@ -27,7 +27,7 @@ void Fn_710026EB80(EntityWorld* world, const DamageInfo& info,
 
 struct CollisionLayers {
     u8 _00000[0xAEE64];
-    u32 mHitLayers;  // 0xAEE64, for HitSource::mUnk1888
+    u32 mHitLayers;  // 0xAEE64, for HitSource::mTakesDamage
 };
 
 // M, equiv: no difference, 100 % covered; only registers that are no arguments differ at the virtual calls. The
@@ -47,17 +47,17 @@ HitSource DamageHandler::MakeSource(StateContext* ctx, const EntityInfo* entity,
         otherSide = GetHitSide(ctx, otherEntity, entity, 0, kAllSides, OptionalPlace(), 0);
         otherFrontOrBack = GetHitSide(ctx, otherEntity, entity, 0, kFrontAndBackOnly, OptionalPlace(), 0);
     }
-    bool unk1888;
+    bool takesDamage;
     if (collider)
-        unk1888 = *collider->GetLayers() & ((const CollisionLayers*)((EntityWorld*)ctx)->mCollision)->mHitLayers;
+        takesDamage = *collider->GetLayers() & ((const CollisionLayers*)((EntityWorld*)ctx)->mCollision)->mHitLayers;
     else
-        unk1888 = FindSibling(entity, CDamageComponent::kTypeDamage) != 0xFFFFFFFF;
+        takesDamage = FindSibling(entity, CDamageComponent::kTypeDamage) != 0xFFFFFFFF;
     OptionalHitDamage damage(collider ? collider->GetDamage() : OptionalHitDamage());
     OptionalHitDamage usedOtherDamage(otherCollider ? otherCollider->GetDamage() : OptionalHitDamage(otherDamage));
     HitSource source(damage, usedOtherDamage, entity->self, otherEntity->self, side, otherSide, otherSideAround,
                      otherFrontOrBack, kind, *(collider ? &collider->mId : &kNoEntityId),
                      *(otherCollider ? &otherCollider->mId : &kNoEntityId), collider ? collider->GetIgnoreTime() : 0.0f,
-                     unk1888);
+                     takesDamage);
     source.FindComponents(ctx);
     return source;
 }
@@ -88,29 +88,31 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
     u64 flags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
     u64 firstFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kFirstHitFlags, 26, true);
     if (flags == 1) {
-        if (mConditions.mReaction.mUnk00)
+        if (mConditions.mReaction.mMakesHalves)
             Copy(second, MakeHitHalf({GetIdOf(source->mEntity)}, 1, {source->mOtherComponent}));
     } else {
         EntityHandle entity = {GetIdOf(source->mEntity)};
         OptionalPlace place(GetPlace(ctx, entity.mValue));
-        *second = HitHalf(entity,
-                          source->mDamage.mValid
-                              ? WithHitFlags(source->mDamage.mValue, flags, source->mUnk1874)
-                              : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mUnk1874)),
-                          flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mUnk0C : kNoRef,
-                          {source->mOtherComponent}, {0xFFFFFFFF}, place, OptionalValue<HitHalf::Position>());
+        *second =
+            HitHalf(entity,
+                    source->mDamage.mValid
+                        ? WithHitFlags(source->mDamage.mValue, flags, source->mSourceComponent)
+                        : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mSourceComponent)),
+                    flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
+                    {source->mOtherComponent}, {0xFFFFFFFF}, place, OptionalValue<HitHalf::Position>());
     }
     if (firstFlags == 1) {
-        if (mConditions.mReaction.mUnk00)
+        if (mConditions.mReaction.mMakesHalves)
             Copy(first, MakeHitHalf({GetIdOf(source->mOtherEntity)}, 1, {source->mOtherComponent}));
     } else {
         EntityHandle entity = {GetIdOf(source->mOtherEntity)};
-        *first = HitHalf(entity,
-                         source->mOtherDamage.mValid
-                             ? WithHitFlags(source->mOtherDamage.mValue, firstFlags, source->mUnk1878)
-                             : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(firstFlags), source->mUnk1878)),
-                         firstFlags, source->mDamage.mValid ? source->mDamage.mValue.mInfo.mKind.mUnk0C : kNoRef,
-                         {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
+        *first = HitHalf(
+            entity,
+            source->mOtherDamage.mValid
+                ? WithHitFlags(source->mOtherDamage.mValue, firstFlags, source->mOtherSourceComponent)
+                : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(firstFlags), source->mOtherSourceComponent)),
+            firstFlags, source->mDamage.mValid ? source->mDamage.mValue.mInfo.mKind.mType : kNoRef,
+            {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
     }
 }
 
@@ -123,7 +125,7 @@ HitPair DamageHandler::Evaluate(StateContext* ctx, const HitRules* rules, const 
     mVariables.mVariables.Reset();
     mConditions.Clear();
     CollectConditions(ctx, source, &mVariables);
-    mUnk1DD8 = source->mOtherSideAround;
+    mLastSide = source->mOtherSideAround;
 
     if (source->mKind == HitKind::kSC)
         MakeHalves(ctx, rules, source, &first, &second);  // cold
@@ -169,7 +171,7 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     variables->Set('RSKI', Value::Bool(info.mKind.mFlags & (DamageKind::kInstantKill | DamageKind::kKill)));
 
     const EntityInfo* own = mEntity;
-    HitSide side = mUnk1DD8;
+    HitSide side = mLastSide;
     if (const EntityInfo* entity = FindEntity(ctx, source.mComponent)) {
         // the entities are the other way round than in MakeSource
         side =
@@ -188,7 +190,7 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     selector->Select(ctx, rules, variables->Get(), &source, conditions);
     if (selector->mIndex == -1)
         return HitPair();
-    if (conditions->GetUnk00()) {
+    if (conditions->GetMakesHalves()) {
         HitHalf half(MakeHitHalf({source.mComponent}, 1, {0xFFFFFFFF}));
         return HitPair(HitHalf::kNone, half, HitPair::Tail(side, 0xFFFFFFFF, own->id, rules->mId, selector->mIndex));
     }
@@ -212,7 +214,7 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     HitHalf second({source.mComponent}, HitDamage(AddFlags(info, HitHalf::GetDamageFlags(flags), GetIdOf(entity))),
                    flags, kNoRef, {source.mEntity}, {unkDEC}, place, position);
     HitHalf first({own->id}, HitDamage(AddFlags(DamageInfo(), HitHalf::GetDamageFlags(firstFlags), own->id)),
-                  firstFlags, info.mKind.mUnk0C, {0xFFFFFFFF}, {0xFFFFFFFF}, OptionalPlace(),
+                  firstFlags, info.mKind.mType, {0xFFFFFFFF}, {0xFFFFFFFF}, OptionalPlace(),
                   OptionalValue<HitHalf::Position>());
     return HitPair(first, second, HitPair::Tail(side, source.mComponent, own->id, rules->mId, selector->mIndex));
 }
@@ -230,14 +232,14 @@ OptionalHitPair DamageHandler::EvaluateHit(StateContext* ctx, const DamageSource
     RuleSelector selector(mSelector);
     HitConditionSet conditions(mConditions);
     HitPair hit(EvaluateDamage(ctx, rules, source, info, &selector, &mPreviewVariables, &conditions));
-    hit.mTail.mUnk20 = conditions.mReaction.mUnk04;
-    hit.mTail.mUnk24 = conditions.mReaction.mUnk08;
+    hit.mTail.mHitNumber = conditions.mReaction.mHitNumber;
+    hit.mTail.mState = conditions.mReaction.mState;
 
     u64 flags = hit.mSecond.mFlags;
-    bool hurts = flags & (HitHalf::kUnk6 | HitHalf::kInstantKill | HitHalf::kKill);
+    bool hurts = flags & (HitHalf::kDamagesHealth | HitHalf::kInstantKill | HitHalf::kKill);
     bool hurtsShield = hasShield && flags & (HitHalf::kDamagesShield | HitHalf::kEmptiesShield);
     effect->mMode = !hurts && !hurtsShield ? DamageEffect::kBlocked : DamageEffect::kNormal;
-    if (hit.mFirst.mFlags & HitHalf::kUnk16)
+    if (hit.mFirst.mFlags & HitHalf::kBlocksDamage)
         effect->mUnk08 = 1;
     return hit;
 }
@@ -248,11 +250,11 @@ OptionalHitPair DamageHandler::EvaluateHit(StateContext* ctx, const DamageSource
 HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, const DamageSource& source,
                                    const DamageInfo& info, HealthResult* result) {  // hot
     HitPair hit(EvaluateDamage(ctx, rules, source, info, &mSelector, &mVariables, &mConditions));
-    mUnk1DD8 = hit.mTail.mSide;
+    mLastSide = hit.mTail.mSide;
     if (mSelector.mIndex == -1)
         return HitPair();
-    if (source.mUnk90 == 1) {
-        FireHitConnections(ctx, mConditions.mReaction.mUnk04);
+    if (source.mIsApplied == 1) {
+        FireHitConnections(ctx, mConditions.mReaction.mHitNumber);
         TellListeners(ctx);
     }
     u64 allFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
@@ -264,7 +266,7 @@ HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, con
     if (flags != 1) {
         const DamageInfo& damage = hit.mSecond.mDamage.mInfo;
         *result = HealthResult{mEntity->id};
-        if (flags & (HitHalf::kUnk6 | HitHalf::kInstantKill | HitHalf::kKill)) {
+        if (flags & (HitHalf::kDamagesHealth | HitHalf::kInstantKill | HitHalf::kKill)) {
             if (auto* parts = (DamagePartsComponent*)FindTypedEntityEven((EntityWorld*)ctx, mParts,
                                                                          CDamageComponent::kTypeDamageParts))
                 *result = parts->PredictDamage(ctx, info, source.mEntity);
@@ -285,12 +287,12 @@ HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, con
             hit.mSecond.mHealthResult = *result;
         Fn_710026EB80((EntityWorld*)ctx, damage, result);
     }
-    if (hit.mFirst.mFlags & HitHalf::kUnk16) {
+    if (hit.mFirst.mFlags & HitHalf::kBlocksDamage) {
         result->mHealth = 0;
         result->mOutcome = HealthResult::kBlocked;
         result->mCountsAsHit = true;
     }
-    if (source.mUnk90 == 1)
+    if (source.mIsApplied == 1)
         AddHit(&mHits, ctx, hit);
     return hit;
 }

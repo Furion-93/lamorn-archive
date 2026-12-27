@@ -61,7 +61,7 @@ void InitE47560(ObjE47560* self, u64 a1, u64 a2, f32 f0) {
                 u64 t13 = (u64)(v4 >> 56);
                 At<u32>(frame, 0x2C) = t8;
                 u64 m4;
-                u64 l5 = (u64)t6;
+                u32 l5 = (u64)t6;
                 u64 l6 = (u64)t7;
                 u64 l7 = (u64)t8;
                 u64 l8 = t12;

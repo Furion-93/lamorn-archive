@@ -72,7 +72,7 @@ void Fn_7100F5EC34(ObjF5EC34* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
             m44 = (G_71013BFA7C + 0x8);
             m46 = G_71013BFA7C;
         } else {
-            u64 t5 = (u64)((u64)v8 & 0x1FFFFull);
+            u64 t5 = (u32)v8 & 0x1FFFFu;
             u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v9 = At<u64>((void*)t7, 0x0);
@@ -135,7 +135,7 @@ void Fn_7100F5EC34(ObjF5EC34* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         }
         f32 v14 = At<f32>((void*)m47, 0x0);
         u32 v15 = self->mUnk188;
-        u64 t9 = (u64)((u64)v15 & 0x1FFFFull);
+        u64 t9 = (u32)v15 & 0x1FFFFu;
         f32 v16 = At<f32>((void*)m44, 0x0);
         f32 v17 = At<f32>((void*)m46, 0x0);
         u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
@@ -195,7 +195,7 @@ void Fn_7100F5EC34(ObjF5EC34* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
             m121 = vsetq_lane_f32(m54, vdupq_n_f32(0), 0);
             m122 = vsetq_lane_f32(m55, vdupq_n_f32(0), 0);
         } else {
-            u64 t22 = (u64)((u64)v29 & 0x1FFFFull);
+            u64 t22 = (u32)v29 & 0x1FFFFu;
             u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
             u64 v30 = At<u64>((void*)t24, 0x0);
             v4f m113;

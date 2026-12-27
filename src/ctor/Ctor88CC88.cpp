@@ -36,7 +36,7 @@ void Init88CC88(Obj88CC88* self, u8* a1);
 void Init88CC88(Obj88CC88* self, u8* a1) {
     u32 v0 = self->mUnk74;
     self->mUnkB0 = 0;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
@@ -81,7 +81,7 @@ void Init88CC88(Obj88CC88* self, u8* a1) {
         m35 = m30;
     }
     if (((u32)At<u8>((void*)m35, 0x63)) != 0) {
-        u64 t7 = (u64)((u64)self->mUnk80 & 0x1FFFFull);  // cold
+        u64 t7 = (u32)self->mUnk80 & 0x1FFFFu;  // cold
         u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);  // cold
         u64 v20 = At<u64>(t9, 0);  // cold
         ((void (*)(u64))(At<u64>(At<u8*>((void*)v20, 0), 0x10)))(v20);  // cold

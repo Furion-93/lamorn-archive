@@ -273,12 +273,11 @@ struct OwnedPolyListAB1A24 {
     void Clear();  // 0x7100AB1A24
 };
 
-// M: clang enters the loop through a jump to its test; the original rotates it the other way.
 // 0x7100AB1A24
 void OwnedPolyListAB1A24::Clear() {
 #pragma nounroll
     for (s64 i = 0; i < mCount; i++) {
-        if (OwnedPolyA7F758* obj = mItems[i]) {
+        if (OwnedPolyA7F758* obj = mItems[i]) {  // count 3000
             mItems[i] = nullptr;
             obj->Delete();
         }

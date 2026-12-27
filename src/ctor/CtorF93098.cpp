@@ -16,7 +16,7 @@ void InitF93098(ObjF93098* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
                 f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
 // 0x7100F93098
-void InitF93098(ObjF93098* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+[[gnu::cold]] void InitF93098(ObjF93098* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
                 f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u64 v0 = self->mUnk20;
     u64 v1 = (u64)(s32)self->mUnk18;
@@ -32,12 +32,9 @@ void InitF93098(ObjF93098* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     } else {
         m20 = v0;
     }
-    if (self->mUnk10 != m20) {
-        if (m20 != 0) {  // cold
-            HeapFreeSel((void*)m20);  // inline HeapFreeSel
-        }
-    } else {
-        At<void*>(self, 0x10) = (u8*)self + 0x8;
-    }
+    if ((u64)(self->mUnk10) == (u64)m20)
+        At<void*>(self, 0x10) = (u8*)self + 0x8;  // warm 500
+    else if (m20)  // warm 500
+        HeapFree((void*)m20);  // cold
     HeapFreeSel(self);  // inline HeapFreeSel
 }

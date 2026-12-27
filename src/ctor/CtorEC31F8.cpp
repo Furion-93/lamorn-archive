@@ -23,64 +23,64 @@ struct ObjEC31F8 {
 void Fn_7100EC31F8(ObjEC31F8* self, u64 a1) __asm__("Fn_7100EC31F8");
 
 // 0x7100EC31F8
-void Fn_7100EC31F8(ObjEC31F8* self, u64 a1) {
+void Fn_7100EC31F8(ObjEC31F8* self, u64 a1) {  // hot
     alignas(16) u8 frame[0x20];
     u64 v1 = (u64)Got_7101822E08;
     self->mUnkF8 = (u8)(self->mUnkF8 & 0xF8u);
     At<u64>(frame, 0) = 0;
     At<u64>(frame, 0x8) = v1;
-    ADD_REF_COUNT(v1);
+    ADD_REF_COUNT(v1);  // count 100000
     Fn_7100EC73C0(a1, frame);
     if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
         u64 v3 = At<u64>(frame, 0x8);  // cold
         ((void (*)(u64))VtableEntry(v3, 0x8))(v3);  // cold
     }
     At<u64>(frame, 0) = 0;
-    At<u64>(frame, 0x8) = v1;
-    ADD_REF_COUNT(v1);
+    At<u64>(frame, 0x8) = v1;  // count 100000
+    ADD_REF_COUNT(v1);  // count 100000
     Fn_7100EC7408(a1, frame);
     if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
         u64 v7 = At<u64>(frame, 0x8);
         ((void (*)(u64))VtableEntry(v7, 0x8))(v7);
     }
     At<u64>(frame, 0) = 0;
-    At<u64>(frame, 0x8) = v1;
-    ADD_REF_COUNT(v1);
+    At<u64>(frame, 0x8) = v1;  // count 100000
+    ADD_REF_COUNT(v1);  // count 100000
     Fn_7100EC7454(a1, frame);
     if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
-        u64 v11 = At<u64>(frame, 0x8);  // warm 1
-        ((void (*)(u64))VtableEntry(v11, 0x8))(v11);  // warm 1
+        u64 v11 = At<u64>(frame, 0x8);  // cold
+        ((void (*)(u64))VtableEntry(v11, 0x8))(v11);  // cold
     }
     At<u8>(frame, 0x18) = 0;
     Fn_7100EC3524(self, frame);
     if (At<u8>(frame, 0x18) != 0) {
-        Fn_7100019F00(frame);  // warm 1
+        Fn_7100019F00(frame);  // cold
     }
     self->mUnk58 = 0;
-    ADD_REF_COUNT(v1);
+    ADD_REF_COUNT(v1);  // count 100000
     if (self->mUnk38 != 0) {
         if ((s32)DROP_REF_COUNT(self->mUnk40) <= 0) {
-            u64 v17 = self->mUnk40;  // warm 1
-            ((u64 (*)(u64))VtableEntry(v17, 0x8))(v17);  // warm 1
+            u64 v17 = self->mUnk40;  // cold
+            ((u64 (*)(u64))VtableEntry(v17, 0x8))(v17);  // cold
         }
         self->mUnk38 = 0;
-        self->mUnk40 = v1;
-        ADD_REF_COUNT(v1);
+        self->mUnk40 = v1;  // count 100000
+        ADD_REF_COUNT(v1);  // count 100000
     }
-    if ((s32)DROP_REF_COUNT(v1) <= 0) {
-        ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // warm 1
+    if ((s32)DROP_REF_COUNT(v1) <= 0) {  // count 100000
+        ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
     }
-    ADD_REF_COUNT(v1);
+    ADD_REF_COUNT(v1);  // count 100000
     if (self->mUnk48 != 0) {
         if ((s32)DROP_REF_COUNT(self->mUnk50) <= 0) {
-            u64 v24 = self->mUnk50;  // warm 10
-            ((u64 (*)(u64))VtableEntry(v24, 0x8))(v24);  // warm 10
+            u64 v24 = self->mUnk50;  // cold
+            ((u64 (*)(u64))VtableEntry(v24, 0x8))(v24);  // cold
         }
         self->mUnk48 = 0;
-        self->mUnk50 = v1;
-        ADD_REF_COUNT(v1);
+        self->mUnk50 = v1;  // count 100000
+        ADD_REF_COUNT(v1);  // count 100000
     }
-    if ((s32)DROP_REF_COUNT(v1) <= 0) {
-        ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // warm 1
+    if ((s32)DROP_REF_COUNT(v1) <= 0) {  // count 100000
+        ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
     }
 }

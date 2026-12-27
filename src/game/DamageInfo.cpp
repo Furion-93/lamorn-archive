@@ -8,10 +8,10 @@
 void AddHandle(SmallArray<u32, 25>* array, const u32* handle) __asm__("Fn_7100264778");  // 0x7100264778
 
 // 0x710026665C
-DamageSource::DamageSource(EntityHandle component, EntityHandle entity, const u32* other, u32 unk94)
+DamageSource::DamageSource(EntityHandle component, EntityHandle entity, const u32* other, u32 ignoresStep)
     : mComponent(component.mValue), mEntity(entity.mValue) {
-    mUnk90 = 1;
-    mUnk94 = unk94;
+    mIsApplied = 1;
+    mIgnoresStep = ignoresStep;
     if (*other != 0xFFFFFFFF)
         AddHandle(&mOthers, other);  // cold
 }
@@ -20,72 +20,72 @@ DamageSource::DamageSource(EntityHandle component, EntityHandle entity, const u3
 [[gnu::cold]] DamageInfo::DamageInfo()
     : mAmounts{},
       mKind(-1, 0, kNoRef, kNoRef, DamageLists(), -1, -1),
-      mUnk3C8(0),
-      mUnk3CC{},
-      mUnk3D8(1.0f),
+      mDirectionMode(0),
+      mDirection{},
+      mDirectionFactor(1.0f),
       mTotalAmount(0.0f),
       mRadius(0.0f),
-      mUnk3E4(0.0f),
-      mUnk3E8(1.0f),
-      mUnk3EC(0.0f),
+      mAreaRadius(0.0f),
+      mPushSpeed(1.0f),
+      mUpward(0.0f),
       mUnk3F0(0.0f),
-      mUnk3F4(1),
-      mUnk3F8(-1),
+      mObstacleMode(1),
+      mSourceComponent(-1),
       mPart(-1),
-      mUnk460(true),
-      mUnk461(false),
-      mUnk462(false),
-      mUnk463(false),
+      mIsUnchanged(true),
+      mDealsZero(false),
+      mCancelsMotion(false),
+      mIsSideways(false),
       mUnk464() {
     mAmounts = {};
 }
 
 // 0x710085FF40
-DamageInfo::DamageInfo(f32 amount, s32 unk04, s32 flags, const EnumRef& unk0C, const EnumRef& unk128,
+DamageInfo::DamageInfo(f32 amount, s32 dealer, s32 flags, const EnumRef& type, const EnumRef& unk128,
                        const DamageLists& lists)
     : mAmounts{},
-      mKind(unk04, flags, unk0C, unk128, lists),
-      mUnk3C8(0),
-      mUnk3CC{},
-      mUnk3D8(1.0f),
+      mKind(dealer, flags, type, unk128, lists),
+      mDirectionMode(0),
+      mDirection{},
+      mDirectionFactor(1.0f),
       mTotalAmount(amount),
       mRadius(0.0f),
-      mUnk3E4(0.0f),
-      mUnk3E8(1.0f),
-      mUnk3EC(0.0f),
+      mAreaRadius(0.0f),
+      mPushSpeed(1.0f),
+      mUpward(0.0f),
       mUnk3F0(0.0f),
-      mUnk3F4(1),
-      mUnk3F8(-1),
+      mObstacleMode(1),
+      mSourceComponent(-1),
       mPart(-1),
-      mUnk460(true),
-      mUnk461(false),
-      mUnk462(false),
-      mUnk463(false),
+      mIsUnchanged(true),
+      mDealsZero(false),
+      mCancelsMotion(false),
+      mIsSideways(false),
       mUnk464() {
     mAmounts = {{mTotalAmount}};
 }
 
 // 0x7100792178
-[[gnu::cold]] DamageInfo::DamageInfo(s32 unk04, s32 flags, const DamageAmounts& amounts, const EnumRef& unk0C,
+[[gnu::cold]] DamageInfo::DamageInfo(s32 dealer, s32 flags, const DamageAmounts& amounts, const EnumRef& type,
                                      const EnumRef& unk128)
     : mAmounts(amounts),
-      mKind(unk04, flags, amounts, unk0C, unk128),
-      mUnk3C8(0),
-      mUnk3CC{},
-      mUnk3D8(1.0f),
+      mKind(dealer, flags, amounts, type, unk128),
+      mDirectionMode(0),
+      mDirection{},
+      mDirectionFactor(1.0f),
       mTotalAmount(0.0f),
       mRadius(0.0f),
-      mUnk3E4(0.0f),
-      mUnk3E8(1.0f),
-      mUnk3EC(0.0f),
+      mAreaRadius(0.0f),
+      mPushSpeed(1.0f),
+      mUpward(0.0f),
       mUnk3F0(0.0f),
-      mUnk3F4(1),
-      mUnk3F8(-1),
+      mObstacleMode(1),
+      mSourceComponent(-1),
       mPart(-1),
-      mUnk460(true),
-      mUnk461(false),
-      mUnk462(false),
-      mUnk463(false),
+      mIsUnchanged(true),
+      mDealsZero(false),
+      mCancelsMotion(false),
+      mIsSideways(false),
       mUnk464() {
     mTotalAmount = mAmounts.GetTotal();
 }
@@ -93,7 +93,7 @@ DamageInfo::DamageInfo(f32 amount, s32 unk04, s32 flags, const EnumRef& unk0C, c
 // built from properties and moved on, with the destructor inline
 struct TemporaryOverTime {
     [[gnu::always_inline]] TemporaryOverTime(const DamageInfoProps& props)
-        : mValue(props.mOverTime, props.mUnk000, 0xFFFFFFFF, props.GetFlags(DamageKind::kStartsOverTime)) {}
+        : mValue(props.mOverTime, props.mType, 0xFFFFFFFF, props.GetFlags(DamageKind::kStartsOverTime)) {}
     [[gnu::always_inline]] ~TemporaryOverTime() { mValue.Destroy(); }
 
     union {
@@ -104,24 +104,24 @@ struct TemporaryOverTime {
 // 0x710046CB0C
 [[gnu::cold]] DamageInfo::DamageInfo(const DamageInfoProps& props, void* scene, CEntityComponent* component)
     : mAmounts{},
-      mKind(props.mUnk328, props.GetFlags(props.mHasOverTime << 7), props.mUnk000, props.mUnk014, props.mLists,
+      mKind(props.mUnk328, props.GetFlags(props.mHasOverTime << 7), props.mType, props.mUnk014, props.mProperties,
             props.mUnk32C, props.mUnk334),
-      mUnk3C8(props.mUnk348),
-      mUnk3CC{props.mUnk168[0], props.mUnk168[1], props.mUnk168[2]},
-      mUnk3D8(props.mUnk34C),
+      mDirectionMode(props.mDirectionMode),
+      mDirection{props.mDirection[0], props.mDirection[1], props.mDirection[2]},
+      mDirectionFactor(props.mDirectionFactor),
       mTotalAmount(props.mTotalAmount),
       mRadius(props.mRadius),
-      mUnk3E4(props.mUnk340),
-      mUnk3E8(props.mUnk344),
-      mUnk3EC(props.mUnk350),
+      mAreaRadius(props.mAreaRadius),
+      mPushSpeed(props.mPushSpeed),
+      mUpward(props.mUpward),
       mUnk3F0(props.mUnk358),
-      mUnk3F4(props.mUnk33C),
-      mUnk3F8(-1),
+      mObstacleMode(props.mObstacleMode),
+      mSourceComponent(-1),
       mPart(-1),
-      mUnk460(true),
-      mUnk461(false),
-      mUnk462(props.mUnk361),
-      mUnk463(props.mUnk362),
+      mIsUnchanged(true),
+      mDealsZero(false),
+      mCancelsMotion(props.mCancelsMotion),
+      mIsSideways(props.mIsSideways),
       mUnk464() {
     if (props.mHasUnk354) {
         mUnk434.mValue = props.mUnk354;
@@ -136,10 +136,10 @@ struct TemporaryOverTime {
     mKind.mAmountMask = mAmounts.GetMask();
     if (props.mHasOverTime)
         mOverTime.Set(static_cast<DamageOverTime&&>(TemporaryOverTime(props).mValue));
-    if (props.mUnk148.mMaker)
-        mUnk440 = props.mUnk148.Make().mObject->Make(scene, component);
-    if (props.mUnk158.mMaker)
-        mUnk450 = props.mUnk158.Make().mObject->Make(scene, component);
+    if (props.mObstacleFilter.mMaker)
+        mObstacleFilter = props.mObstacleFilter.Make().mObject->Make(scene, component);
+    if (props.mAreaFilter.mMaker)
+        mAreaFilter = props.mAreaFilter.Make().mObject->Make(scene, component);
 }
 
 // 0x7100462ED0

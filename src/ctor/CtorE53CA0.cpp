@@ -15,66 +15,25 @@ f32 GetE53CA0(ObjE53CA0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
               f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
 // 0x7100E53CA0
-f32 GetE53CA0(ObjE53CA0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-              f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
-    u64 v0 = (u64)(s16)self->mUnk02;
-    u8* t0 = (u8*)self + v0;
-    u32 v1 = (u32)(s16)At<u16>(t0, 0);
-    f32 m12;
-    u64 m13;
-    if ((s32)v1 < (s32)1) {
-        m12 = 0.0f;
-        m13 = (u64)self;
+[[gnu::cold]] f32 GetE53CA0(ObjE53CA0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0,
+                f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
+    u8* t0 = (u8*)self + (u64)(s16)self->mUnk02;
+    s32 v1 = (s16)At<u16>(t0, 0);
+    f32 best;
+    if (v1 <= 0) {  // cold
+        best = 0.0f;  // cold
     } else {
-        u64 t1 = (u64)((u64)v1 & 0xFFFFull);
-        u64 t2 = (u64)(t0 + 2);
-        f32 m4;
-        u64 m5;
-        f32 l0 = f0;
-        f32 l1 = f1;
-        f32 l2 = f2;
-        f32 l3 = f3;
-        f32 l4 = f4;
-        f32 l5 = f5;
-        f32 l6 = f6;
-        f32 l7 = f7;
-        f32 l8 = 0.0f;
-        u64 l9 = (u64)self;
-        u64 l10 = t1;
-        u64 l11 = t2;
-        u64 l12 = a3;
-        u64 l13 = a4;
-        u64 l14 = a5;
-        u64 l15 = a6;
-        u64 l16 = a7;
-        for (;;) {  // warm
-            u64 v2 = (u64)(s16)At<u16>(t0, 0);  // warm
-            u8* v3 = At<u8*>(a1, 0x8);  // warm
-            u8* t3 = (u8*)((u64)((u8*)l11) + (v2 << 2));  // warm
-            u8* t4 = (u8*)((u64)(At<u8*>(v3, 0x48)) + ((u64)At<u32>(t3, 0) << 3));  // warm
-            u64 v6 = At<u64>(t4, 0);  // warm
-            u64 v8 = (u64)VtableEntry(v6, 0x70);  // warm
-            Floats4f r0 = ((Floats4f (*)(u64, void*, u64))v8)(v6, a1, a2);  // warm
-            f32 t5 = r0.f0 - l8;  // warm
-            f32 t6 = (t5 >= 0.0f) ? r0.f0 : l8;  // warm
-            u64 t7 = (u64)(l10 - 1);  // warm
-            if (l10 != 1) {  // warm
-                l0 = r0.f0;  // cold
-                l1 = t5;  // cold
-                l2 = r0.f2;  // cold
-                l3 = r0.f3;  // cold
-                l8 = t6;  // cold
-                l9 = 0;  // cold
-                l10 = t7;  // cold
-                l11 = l11 + 0x4;  // cold
-                continue;  // cold
-            }
-            m4 = t6;  // warm
-            m5 = 0;  // warm
-            break;  // warm
-        }
-        m12 = m4;
-        m13 = m5;
+        best = 0.0f;
+        u64 left = (u64)(u32)v1 & 0xFFFF;
+        u8* it = t0 + 2;
+        do {
+            u32 index = At<u32>(it + ((u64)(s64)(s16)At<u16>(t0, 0) << 2), 0);
+            u64 v6 = At<u64>(At<u8*>(At<u8*>(a1, 0x8), 0x48) + ((u64)index << 3), 0);
+            f32 r0 = ((f32 (*)(u64, void*, u64))VtableEntry(v6, 0x70))(v6, a1, a2);
+            best = (r0 - best >= 0.0f) ? r0 : best;
+            it += 4;
+            --left;
+        } while (left != 0);
     }
-    return m12;
+    return best;
 }

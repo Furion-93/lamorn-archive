@@ -84,7 +84,7 @@ u64 Fn_71001F6D2C(Obj1F6D2C* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                 f32 l4 = l0;
                 u64 l5 = l1;
                 u64 l6 = l2;
-                u64 l7 = l3;
+                u32 l7 = l3;
                 for (;;) {
                     u32 v1 = At<u32>((void*)v0, 0x34);
                     u64 m26;
@@ -239,7 +239,7 @@ u64 Fn_71001F6D2C(Obj1F6D2C* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
             cont2:;
             u64 l11 = l8;
             u64 l12 = l9;
-            u64 l13 = l10;
+            u32 l13 = l10;
             for (;;) {
                 u32 v2 = At<u32>((void*)v0, 0x34);
                 u64 m104;

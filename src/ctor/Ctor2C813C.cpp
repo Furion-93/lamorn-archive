@@ -255,8 +255,8 @@ Floats2f Fn_71002C813C(Obj2C813C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, 
       m282 = f7;
       m285 = (u64)(u64)self;
      } else {
-      u64 t11 = (u64)((u64)v15 & 0x1FFFFull);
-      u64 t12 = (u64)((u64)(u64)a1 + (t11 << 4));
+      u64 t11 = (u32)v15 & 0x1FFFFu;
+      u64 t12 = (u64)&((u8 (*)[16])((u64)a1))[t11];
       u64 t13 = (u64)((u8*)t12) + 0x570160ull;
       u64 v16 = At<u64>((void*)t13, 0x0);
       f32 m242;

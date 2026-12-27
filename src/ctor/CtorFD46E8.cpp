@@ -266,7 +266,7 @@ void InitFD46E8(ObjFD46E8* self, u64 a1, f32 f0) {
     }
     u32 v43 = self->mUnkD4;
     if (!((u32)(v43 + 0x1u) == 0)) {
-        u64 t14 = (u64)((u64)v43 & 0x1FFFFull);
+        u64 t14 = (u32)v43 & 0x1FFFFu;
         u64 t15 = (u64)((Stride<16>*)(u64)a1 + t14);
         u64 t16 = (u64)((u8*)t15) + 0x570160ull;
         u64 v44 = At<u64>((void*)t16, 0x0);

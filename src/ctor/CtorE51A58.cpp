@@ -54,7 +54,7 @@ u32 InitE51A58(ObjE51A58* self, u8* a1, u8* a2) {
             u64 l0 = r0;  // cold
             u64 l1 = (u64)(u64)G_71013B3A56;  // cold
             u64 l2 = r0;  // cold
-            u64 l3 = (u64)v2;  // cold
+            u32 l3 = (u64)v2;  // cold
             for (;;) {  // cold
                 u32 t1 = (u32)((u32)l3 >> 24);  // cold
                 u64 m13;  // cold
@@ -71,7 +71,7 @@ u32 InitE51A58(ObjE51A58* self, u8* a1, u8* a2) {
                     u32 t4 = (u32)(((s32)t2 > (s32)0x4u) ? t2 : 0x4u);  // cold
                     u64 t5 = (u64)((u64)t4 + v3);  // cold
                     u64 m7;  // cold
-                    u64 m8;  // cold
+                    u32 m8;  // cold
                     u64 m6;  // cold
                     u64 m5;  // cold
                     if (t5 > v4) {  // cold
@@ -122,7 +122,7 @@ u32 InitE51A58(ObjE51A58* self, u8* a1, u8* a2) {
                         m6 = l5;  // warm 4
                         m5 = l4;  // warm 4
                     }
-                    u64 m12;  // warm 5
+                    u32 m12;  // warm 5
                     u64 m9;  // warm 5
                     u64 m10;  // warm 5
                     if ((s32)(u32)m7 >= (s32)(u32)m8) {  // warm 5
@@ -205,7 +205,7 @@ u32 InitE51A58(ObjE51A58* self, u8* a1, u8* a2) {
     At<u64>(locC, 0xC) = 0x0;
     u64 m45;
     u64 m46;
-    u64 l10 = m38;
+    u32 l10 = m38;
     u64 l11 = (u64)(u64)(locC + 0x14);
     for (;;) {
         u64 v17 = At<u64>((void*)l11, 0x0);
@@ -240,7 +240,7 @@ u32 InitE51A58(ObjE51A58* self, u8* a1, u8* a2) {
         u64 v22 = At<u64>(a1, 0x10);
         u64 v23 = At<u64>(a1, 0x18);
         u64 m61;
-        u64 l12 = m45;
+        u32 l12 = m45;
         u64 l13 = v19;
         u64 l14 = t21;
         for (;;) {

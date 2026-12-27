@@ -81,7 +81,7 @@ u32 InitD0705C(ObjD0705C* self, u8* a1, u64 a2) {
         u64 l1 = (u64)m21;
         u64 l2 = t3;
         u64 l3 = 0;
-        u64 l4 = (u64)t4;
+        u32 l4 = (u64)t4;
         for (;;) {
             u64 v13 = self->mUnk30;
             u64 t5 = (u64)(v13 + (u64)(u32)l4 * (u64)(u32)0x38u);

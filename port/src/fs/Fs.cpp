@@ -5,6 +5,7 @@
 #include "port/PcMenu.h"
 #include "port/Port.h"
 #include "port/SaveCopies.h"
+#include "port/Settings.h"
 
 #include <cstdlib>
 #include <algorithm>
@@ -204,6 +205,7 @@ File* ToFile(FileHandle h) { return static_cast<File*>(h.handle); }
 // Dated ones keep the states before the last runs (port/SaveCopies.h).
 // The game rewrites its save in place, and it keeps 6 slots only: a save of a newer game version with 10 loses the rest.
 void BackupSave(const stdfs::path& host) {
+    if (port::settings::AtStart(port::settings::BossRush)) return;  // nothing to keep (Port.cpp)
     static std::mutex mutex;
     static std::set<stdfs::path> done;
     std::string folder = port::GetConfig().savePath;
@@ -264,6 +266,7 @@ static int64_t NowMs() {
 
 // Writes go straight to the files, so a commit only flushes the open ones (no journal to fall back to).
 Result Commit(const char* name) {
+    port::nvn::HitchTimer hitch(port::nvn::gl::kHitchSave);
     std::lock_guard<std::mutex> lock(gFilesMutex);
     for (File* f : gFiles) {
         std::lock_guard<std::mutex> fileLock(f->mutex);
@@ -307,6 +310,7 @@ static Result OpenFileImpl(FileHandle* out, const char* path, int mode) {
 // MP4_FSLOG=1 logs every file the game opens
 Result OpenFile(FileHandle* out, const char* path, int mode) {
     static const bool log = std::getenv("MP4_FSLOG") != nullptr;
+    port::nvn::HitchTimer hitch(mode & OpenMode_Write ? port::nvn::gl::kHitchSave : port::nvn::gl::kHitchFiles, 0);
     Result r = OpenFileImpl(out, path, mode);
     if (log) port::Log("fs: open %s%s", path, r.IsSuccess() ? "" : " FAILED");
     return r;
@@ -315,6 +319,7 @@ Result OpenFile(FileHandle* out, const char* path, int mode) {
 void CloseFile(FileHandle handle) {
     File* f = ToFile(handle);
     if (!f) return;
+    port::nvn::HitchTimer hitch(f->mode & OpenMode_Write ? port::nvn::gl::kHitchSave : port::nvn::gl::kHitchFiles, 0);
     if (f->mode & OpenMode_Write) gLastWrite = NowMs();
     {
         std::lock_guard<std::mutex> lock(gFilesMutex);
@@ -359,6 +364,7 @@ Result WriteFile(FileHandle handle, int64_t offset, const void* buffer, size_t s
     File* f = ToFile(handle);
     if (!f || offset < 0) return ResultOutOfRange();
     if (!(f->mode & OpenMode_Write)) return ResultWriteNotPermitted();
+    port::nvn::HitchTimer hitch(port::nvn::gl::kHitchSave, 1, size);
     std::lock_guard<std::mutex> lock(f->mutex);
     Seek(f->fp, 0, SEEK_END);
     int64_t end = Tell(f->fp);

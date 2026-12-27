@@ -53,7 +53,7 @@ void InitB8BC90(ObjB8BC90* self, u64 a1, u64 a2, u8* a3) {
                 u32 v10 = (u32)At<u16>((void*)v0, 0x1E);  // warm
                 if (v10 != 0) {  // warm
                     u32 t6 = (u32)(0x14u - v10);  // warm
-                    u64 l2 = (u64)t6;  // warm
+                    u32 l2 = (u64)t6;  // warm
                     bool again;
 #pragma nounroll
                     do {  // warm
@@ -109,7 +109,7 @@ void InitB8BC90(ObjB8BC90* self, u64 a1, u64 a2, u8* a3) {
             u32 v21 = (u32)At<u16>((void*)v0, 0x1E);
             if (v21 != 0) {
                 u32 t18 = (u32)(0x14u - v21);  // cold
-                u64 l5 = (u64)t18;  // cold
+                u32 l5 = (u64)t18;  // cold
                 for (;;) {  // cold
                     u8* t19 = (u8*)((u64)((u64)((u64)v0 + 0x20) + ((u64)(u32)l5 << 4)));  // cold
                     u8* t20 = (u8*)((u64)&((u64*)(v0 + 0x160))[(u64)(u32)l5]);  // cold

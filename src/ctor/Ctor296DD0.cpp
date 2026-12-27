@@ -106,7 +106,7 @@ void Init296DD0(Obj296DD0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, f32 f0)
             m50 = G_71013CB294;
         } else {
             u64 v9 = At<u64>(frame, 0x28);
-            u64 t8 = (u64)((u64)v8 & 0x1FFFFull);
+            u64 t8 = (u32)v8 & 0x1FFFFu;
             u64 t9 = (u64)&((Stride<16>*)(v9))[t8];
             u64 t10 = (u64)((u8*)t9) + 0x570160ull;
             u64 v10 = At<u64>((void*)t10, 0x0);
@@ -963,8 +963,8 @@ void Init296DD0(Obj296DD0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, f32 f0)
             m344 = G_71013CB294;  // cold
         } else {
             u64 v150 = At<u64>(frame, 0x28);  // cold
-            u64 t104 = (u64)((u64)v149 & 0x1FFFFull);  // cold
-            u64 t105 = (u64)(v150 + (t104 << 4));  // cold
+            u64 t104 = (u32)v149 & 0x1FFFFu;  // cold
+            u64 t105 = (u64)&((u8 (*)[16])(v150))[t104];  // cold
             u64 t106 = (u64)((u8*)t105) + 0x570160ull;  // cold
             u64 v151 = At<u64>((void*)t106, 0x0);  // cold
             void* m341;  // cold

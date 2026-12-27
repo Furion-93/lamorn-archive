@@ -221,7 +221,7 @@ void Init69CD78(Obj69CD78* self, u8* a1, f32 f0) {
       goto tail5;
      } else {
       u64 v21 = At<u64>(frame, 0x28);
-      u64 t9 = (u64)((u64)v20 & 0x1FFFFull);
+      u64 t9 = (u32)v20 & 0x1FFFFu;
       u64 t11 = (u64)&((Elem10*)((u8*)v21))[t9];
       u64 v22 = At<u64>((void*)t11, 0x0);
       if (v22 == 0) {
@@ -483,7 +483,7 @@ void Init69CD78(Obj69CD78* self, u8* a1, f32 f0) {
       goto tail13;
      } else {
       u64 v70 = At<u64>(frame, 0x28);
-      u64 t23 = (u64)((u64)v69 & 0x1FFFFull);
+      u64 t23 = (u32)v69 & 0x1FFFFu;
       u64 t25 = (u64)&((Elem10*)((u8*)v70))[t23];
       u64 v71 = At<u64>((void*)t25, 0x0);
       if (v71 == 0) {
@@ -631,7 +631,7 @@ void Init69CD78(Obj69CD78* self, u8* a1, f32 f0) {
           goto tail61;
          } else {
           u64 v98 = At<u64>(frame, 0x28);
-          u64 t33 = (u64)((u64)v97 & 0x1FFFFull);
+          u64 t33 = (u32)v97 & 0x1FFFFu;
           u64 t35 = (u64)&((Elem10*)((u8*)v98))[t33];
           u64 v99 = At<u64>((void*)t35, 0x0);
           if (v99 == 0) {

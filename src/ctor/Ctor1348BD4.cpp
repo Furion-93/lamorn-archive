@@ -1,3 +1,4 @@
+// build-flags: -mllvm -disable-constant-hoisting
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"

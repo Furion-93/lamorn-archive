@@ -121,7 +121,7 @@ u64 Fn_7100CC7128(ObjCC7128* self, u64 a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v10 + 1) == 0) {
         m36 = m10;
     } else {
-        u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v10 & 0x1FFFFull)));
+        u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v10 & 0x1FFFFu)));
         u8* t12 = (u8*)((u64)(t11) + 0x570160ull);
         u64 v11 = At<u64>(t12, 0);
         u64 m34;

@@ -71,7 +71,7 @@ u64 Fn_7100AA15EC(ObjAA15EC* self, u8* a1, f32 f0) {
     if ((u32)(v0 + 0x1u) == 0) {
         m71 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m69;
@@ -156,7 +156,7 @@ u64 Fn_7100AA15EC(ObjAA15EC* self, u8* a1, f32 f0) {
                                     } else {
                                         Fn_InitSoundSegment((loc40 + 0x30), (loc40 + 0x70), (loc40 + 0x64));
                                         u32 v21 = self->mUnk140;
-                                        u64 t22 = (u64)((u64)v21 & 0x1FFFFull);
+                                        u64 t22 = (u32)v21 & 0x1FFFFu;
                                         u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
                                         u64 v22 = At<u64>((void*)t24, 0x0);
                                         u64 v23 = At<u64>((void*)v22, 0x0);
@@ -224,7 +224,7 @@ u64 Fn_7100AA15EC(ObjAA15EC* self, u8* a1, f32 f0) {
                                                 m1 = t47;
                                             }
                                             u32 v39 = self->mUnk144;
-                                            u64 t48 = (u64)((u64)v39 & 0x1FFFFull);
+                                            u64 t48 = (u32)v39 & 0x1FFFFu;
                                             u64 t50 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t48];
                                             u64 v40 = At<u64>((void*)t50, 0x0);
                                             u64 v41 = At<u64>((void*)v40, 0x0);

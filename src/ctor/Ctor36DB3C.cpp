@@ -83,7 +83,7 @@ void Fn_710036DB3C(Obj36DB3C* self, Arg1_36DB3C* a1) {
         self->mUnk04 = t3;
     }
     if (!((s32)t2 < (s32)1)) {
-        u64 l5 = (u64)t2;
+        u32 l5 = (u64)t2;
         for (;;) {
             u32 v19 = (u32)a1->mUnk29;
             At<u32>(loc1C, 0) = 0;

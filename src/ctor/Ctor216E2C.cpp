@@ -41,7 +41,7 @@ u64 Fn_7100216E2C(Obj216E2C* self, u8* a1, u64 a2, f32 f0) {
         u64 l2 = 0x42C80000;
         u64 l3 = 0x0;
         u64 l4 = 0x8;
-        u64 l5 = (u64)v0;
+        u32 l5 = (u64)v0;
         for (;;) {
             u64 v1 = self->mUnk20;
             u64 t0 = (u64)(v1 + l3 * 0x28ull);

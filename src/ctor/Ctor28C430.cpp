@@ -207,7 +207,7 @@ Floats3f Fn_710028C430(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, Obj28C430
    m539 = (u64)(u64)self;  // cold
   } else {
    u32 v14 = self->mUnkAC;
-   u64 t23 = (u64)((u64)v14 & 0x1FFFFull);
+   u64 t23 = (u32)v14 & 0x1FFFFu;
    u64 t25 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t23];
    u64 v15 = At<u64>((void*)t25, 0x0);
    u64 v16 = At<u64>((void*)v15, 0x0);
@@ -223,7 +223,7 @@ Floats3f Fn_710028C430(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, Obj28C430
     goto tail6;  // cold
    }
    {
-    u64 t26 = (u64)((u64)v18 & 0x1FFFFull);
+    u64 t26 = (u32)v18 & 0x1FFFFu;
     u64 t28 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t26];
     u64 v19 = At<u64>((void*)t28, 0x0);
     if (v19 == 0) {

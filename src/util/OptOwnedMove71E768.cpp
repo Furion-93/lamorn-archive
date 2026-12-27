@@ -1,35 +1,23 @@
-// Move assignment of an optional owned object (flag, pointer): the old object is destroyed (member at
-// +0x7F558) and freed through its heap, then the source's state taken over. Names are guesses.
+// Moves a saved game from one slot to another one; the game that was in there is freed with its state. Names are
+// guesses.
+#include "save/SaveFile.h"
 #include "util/Heap.h"
 
-void DestroyMember71E768(void* member) __asm__("Fn_7100041148");  // 0x7100041148
-
-struct Owned71E768 {
-    u8 _00[0x7F558];
-    u8 mMember[8];  // 0x7F558
-};
-
-struct OptOwned71E768 {
-    bool mHas;            // 0x00
-    u8 _01[7];
-    Owned71E768* mPtr;    // 0x08
-
-    OptOwned71E768& MoveFrom(OptOwned71E768& o);  // 0x710071E768
-};
+void DestroyGameState(MaybeGameState* game) __asm__("Fn_7100041148");  // 0x7100041148
 
 // 0x710071E768
-OptOwned71E768& OptOwned71E768::MoveFrom(OptOwned71E768& o) {
-    if (&o == this)
+SaveSlot& SaveSlot::MoveFrom(SaveSlot& other) {
+    if (&other == this)
         return *this;  // cold
     if (mHas) {
-        Owned71E768* p = mPtr;  // cold
-        if (p != nullptr) {  // cold
-            DestroyMember71E768(p->mMember);  // cold
-            HeapFree(p);  // cold
+        SavedGame* old = mSaved;  // cold
+        if (old != nullptr) {  // cold
+            DestroyGameState(&old->mGame);  // cold
+            HeapFree(old);  // cold
         }
     }
-    mHas = o.mHas;
-    mPtr = o.mPtr;
-    o.mHas = false;
+    mHas = other.mHas;
+    mSaved = other.mSaved;
+    other.mHas = false;
     return *this;
 }

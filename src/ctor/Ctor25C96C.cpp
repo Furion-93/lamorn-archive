@@ -70,7 +70,7 @@ u32 Get25C96C(Obj25C96C* self, u8* a1) {
         if ((u32)(v7 + 1) == 0) {
             m55 = 0;  // cold
         } else {
-            u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v7 & 0x1FFFFull)));
+            u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v7 & 0x1FFFFu)));
             u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
             u64 v8 = At<u64>(t10, 0);
             u64 m47;

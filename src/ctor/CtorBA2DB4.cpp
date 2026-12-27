@@ -21,23 +21,23 @@ struct ObjBA2DB4 {
 void InitBA2DB4(ObjBA2DB4* self, u64 a1, u8* a2);
 
 // 0x7100BA2DB4
-void InitBA2DB4(ObjBA2DB4* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0);
-    u64 m17;
-    if (v0 > 5) {
-        m17 = (u64)self;  // cold
+[[gnu::cold]] void InitBA2DB4(ObjBA2DB4* self, u64 a1, u8* a2) {  // hot
+    u32 v0 = At<u32>(a2, 0);  // count 1001
+    u64 m17;  // count 1001
+    if (v0 > 5) {  // count 1001
+        m17 = (s64)self;
     } else {
-        u64 m10;
-        switch (v0) {
+        u64 m10;  // count 1001
+        switch (v0) {  // count 1001
         case 0:
             {
-                At<Copy8<16>>(self, 0x33C) = At<Copy8<16>>(At<u64>(a2, 0x8), 0xC);
-                u64 r0 = Fn_7100423AD8(self);
-                u32 v4 = self->mUnk320;
-                u64 m4;
-                if (v4 != 0) {
-                    u64 r1 = Fn_7100401E70((u8*)self + 0x268);
-                    m4 = r1;
+                At<Copy8<16>>(self, 0x33C) = At<Copy8<16>>(At<u64>(a2, 0x8), 0xC);  // count 641
+                u64 r0 = Fn_7100423AD8(self);  // count 641
+                u32 v4 = self->mUnk320;  // count 641
+                u64 m4;  // count 641
+                if (v4 != 0) {  // count 641
+                    u64 r1 = Fn_7100401E70((u8*)self + 0x268);  // count 168
+                    m4 = r1;  // count 168
                 } else {
                     m4 = r0;
                 }
@@ -53,23 +53,25 @@ void InitBA2DB4(ObjBA2DB4* self, u64 a1, u8* a2) {
             break;
         case 1:
             {
-                self->mUnk3E2 = (u8)At<u8>(At<u64>(a2, 0x8), 0xC);
-                m10 = (u64)self;
+                self->mUnk3E2 = (u8)At<u8>(At<u64>(a2, 0x8), 0xC);  // count 328
+                m10 = (u64)self;  // count 328
             }
             break;
         case 2:
             {
-                self->mUnk3E2 = 0xFF;
-                m10 = (u64)self;
+                self->mUnk3E2 = 0xFF;  // count 200
+                m10 = (u64)self;  // count 200
             }
             break;
         case 5:
             {
-                u32 v8 = At<u8>(At<u64>(a2, 0x8), 0xC);
-                self->mUnk3E3 = (u8)((v8 < 7) ? v8 : 7);
-                m10 = (u64)self;
+                u32 v8 = At<u8>(At<u64>(a2, 0x8), 0xC);  // count 135
+                self->mUnk3E3 = (u8)((v8 < 7) ? v8 : 7);  // count 135
+                m10 = (u64)self;  // count 135
             }
             break;
+        default:
+            __builtin_unreachable();
         }
         m17 = m10;
     }

@@ -122,7 +122,7 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
     m547 = l4;
     m552 = l6;
    } else {
-    u64 t3 = (u64)((u64)v13 & 0x1FFFFull);
+    u64 t3 = (u32)v13 & 0x1FFFFu;
     u64 t5 = (u64)&((Elem10*)((u8*)v4 + 0x570160))[t3];
     u64 v14 = At<u64>((void*)t5, 0x0);
     u64 m528;
@@ -256,7 +256,7 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
          m447 = l4;
          m452 = l6;
         } else {
-         u64 t12 = (u64)((u64)v22 & 0x1FFFFull);
+         u64 t12 = (u32)v22 & 0x1FFFFu;
          u64 t14 = (u64)&((Elem10*)((u8*)v4 + 0x570160))[t12];
          u64 v23 = At<u64>((void*)t14, 0x0);
          u64 m428;
@@ -388,7 +388,7 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
                 m144 = l11;
                 m140 = 0x0;
                } else {
-                u64 t29 = (u64)((u64)v40 & 0x1FFFFull);
+                u64 t29 = (u32)v40 & 0x1FFFFu;
                 u64 t31 = (u64)&((Elem10*)((u8*)v4 + 0x570160))[t29];
                 u64 v41 = At<u64>((void*)t31, 0x0);
                 f32 m124;
@@ -492,7 +492,7 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
                      m84 = m32;
                      m80 = 0x0;
                     } else {
-                     u64 t38 = (u64)((u64)v49 & 0x1FFFFull);
+                     u64 t38 = (u32)v49 & 0x1FFFFu;
                      u64 t40 = (u64)&((Elem10*)((u8*)v4 + 0x570160))[t38];
                      u64 v50 = At<u64>((void*)t40, 0x0);
                      f32 m64;
@@ -691,7 +691,7 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
                 m306 = l17;
                 m302 = 0x0;
                } else {
-                u64 t66 = (u64)((u64)v73 & 0x1FFFFull);
+                u64 t66 = (u32)v73 & 0x1FFFFu;
                 u64 t68 = (u64)&((Elem10*)((u8*)v4 + 0x570160))[t66];
                 u64 v74 = At<u64>((void*)t68, 0x0);
                 f32 m286;
@@ -795,7 +795,7 @@ u32 Fn_7100A633EC(ObjA633EC* self, u64 a1, u64 a2, f32 f0) {
                      m246 = m194;
                      m242 = 0x0;
                     } else {
-                     u64 t75 = (u64)((u64)v82 & 0x1FFFFull);
+                     u64 t75 = (u32)v82 & 0x1FFFFu;
                      u64 t77 = (u64)&((Elem10*)((u8*)v4 + 0x570160))[t75];
                      u64 v83 = At<u64>((void*)t77, 0x0);
                      f32 m226;

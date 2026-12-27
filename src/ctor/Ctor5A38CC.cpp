@@ -132,7 +132,7 @@ u32 Fn_71005A38CC(Obj5A38CC* self, u8* a1) {
             tail5:;
             {
                 u32 v18 = At<u32>((void*)m12, 0xC0);
-                u64 t7 = (u64)((u64)v18 & 0x1FFFFull);
+                u64 t7 = (u32)v18 & 0x1FFFFu;
                 u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
                 u64 t9 = (u64)((u8*)t8) + 0x570160ull;
                 u64 v19 = At<u64>((void*)t9, 0x0);
@@ -171,7 +171,7 @@ u32 Fn_71005A38CC(Obj5A38CC* self, u8* a1) {
                 goto tail0;
             }
             u32 v27 = self->mUnk18;
-            u64 t14 = (u64)((u64)v27 & 0x1FFFFull);
+            u64 t14 = (u32)v27 & 0x1FFFFu;
             u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t14];
             u64 v28 = At<u64>((void*)t16, 0x0);
             u64 v29 = At<u64>((void*)v28, 0x0);
@@ -333,7 +333,7 @@ u32 Fn_71005A38CC(Obj5A38CC* self, u8* a1) {
                 if ((u32)(v57 + 0x1u) == 0) {
                     goto tail0;
                 }
-                u64 t30 = (u64)((u64)v57 & 0x1FFFFull);
+                u64 t30 = (u32)v57 & 0x1FFFFu;
                 u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
                 u64 v58 = At<u64>((void*)t32, 0x0);
                 if (v58 == 0) {
@@ -358,7 +358,7 @@ u32 Fn_71005A38CC(Obj5A38CC* self, u8* a1) {
                 if ((u32)(v63 + 0x1u) == 0) {
                     goto tail0;
                 }
-                u64 t34 = (u64)((u64)v63 & 0x1FFFFull);
+                u64 t34 = (u32)v63 & 0x1FFFFu;
                 u64 t36 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t34];
                 u64 v64 = At<u64>((void*)t36, 0x0);
                 if (v64 == 0) {

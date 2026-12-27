@@ -76,7 +76,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                         for (;;) {
                                             u32 v11 = At<u32>((void*)l1, 0x1B8);
                                             if ((u32)(v11 + 0x1u) == 0) {
-                                                u64 t4 = (u64)((u64)v10 & 0x1FFFFull);
+                                                u64 t4 = (u32)v10 & 0x1FFFFu;
                                                 u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                                                 u64 v12 = At<u64>((void*)t6, 0x0);
                                                 if (v12 == 0) {
@@ -129,11 +129,11 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                                 }
                                                 tail10:;
                                                 {
-                                                    u64 t8 = (u64)((u64)v11 & 0x1FFFFull);
+                                                    u64 t8 = (u32)v11 & 0x1FFFFu;
                                                     u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
                                                     u64 v22 = At<u64>((void*)t10, 0x0);
                                                     if (v22 == 0) {
-                                                        u64 t11 = (u64)((u64)v10 & 0x1FFFFull);
+                                                        u64 t11 = (u32)v10 & 0x1FFFFu;
                                                         u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                                                         u64 v23 = At<u64>((void*)t13, 0x0);
                                                         if (v23 == 0) {
@@ -161,7 +161,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                                     } else {
                                                         u32 v27 = At<u32>((void*)v22, 0x18);
                                                         if (v27 != v11) {
-                                                            u64 t15 = (u64)((u64)v10 & 0x1FFFFull);
+                                                            u64 t15 = (u32)v10 & 0x1FFFFu;
                                                             u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                                                             u64 v28 = At<u64>((void*)t17, 0x0);
                                                             if (v28 == 0) {
@@ -190,7 +190,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                                             u32 v32 = (u32)At<u8>((void*)v22, 0x1C);
                                                             u32 t19 = (u32)(v32 & 0x6u);
                                                             if (t19 != 0x2u) {
-                                                                u64 t20 = (u64)((u64)v10 & 0x1FFFFull);
+                                                                u64 t20 = (u32)v10 & 0x1FFFFu;
                                                                 u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                                                 u64 v33 = At<u64>((void*)t22, 0x0);
                                                                 if (v33 == 0) {
@@ -221,7 +221,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                                                     l1 = v37;
                                                                     continue;
                                                                 } else {
-                                                                    u64 t24 = (u64)((u64)v10 & 0x1FFFFull);
+                                                                    u64 t24 = (u32)v10 & 0x1FFFFu;
                                                                     u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                                                                     u64 v38 = At<u64>((void*)t26, 0x0);
                                                                     if (v38 == 0) {
@@ -357,7 +357,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                             u64 v56 = At<u64>((void*)m18, 0x6F0298);
                             u64 v57 = At<u64>((void*)v56, 0x8);
                             u32 v58 = At<u32>((void*)v57, 0x8);
-                            u64 t28 = (u64)((u64)v58 & 0x1FFFFull);
+                            u64 t28 = (u32)v58 & 0x1FFFFu;
                             u64 t30 = (u64)&((Elem10*)((u8*)m18 + 0x570160))[t28];
                             u64 v59 = At<u64>((void*)t30, 0x0);
                             u32 v60 = At<u32>((void*)v0, 0x18);
@@ -371,7 +371,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                 if ((u32)(v61 + 0x1u) == 0) {
                                     goto tail32;
                                 } else {
-                                    u64 t31 = (u64)((u64)v61 & 0x1FFFFull);
+                                    u64 t31 = (u32)v61 & 0x1FFFFu;
                                     u64 t33 = (u64)&((Elem10*)((u8*)m18 + 0x570160))[t31];
                                     u64 v62 = At<u64>((void*)t33, 0x0);
                                     if (v62 == 0) {
@@ -400,7 +400,7 @@ u32 Get3A6070(Obj3A6070* self, u8* a1, u8* a2, u8* a3, u64 a4) {
                                                     if ((u32)(v66 + 0x1u) == 0) {
                                                         goto tail32;
                                                     } else {
-                                                        u64 t35 = (u64)((u64)v60 & 0x1FFFFull);
+                                                        u64 t35 = (u32)v60 & 0x1FFFFu;
                                                         u64 t37 = (u64)&((Elem10*)((u8*)m18 + 0x570160))[t35];
                                                         u64 v67 = At<u64>((void*)t37, 0x0);
                                                         if (v67 == 0) {

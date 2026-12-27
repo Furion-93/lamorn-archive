@@ -216,10 +216,11 @@ extern void* gSystemsEA6A04 __asm__("g_7101874DF8");
 extern u8 gResourceArgEA6A04 __asm__("g_7101874D68");
 extern GroupDbEA6A04* gGroupsEA6A04 __asm__("g_7101874D48");
 extern AssetDbEA6A04* gAssetsEA6A04 __asm__("g_7101874E00");
-extern s32 gBuildKindEA6A04 __asm__("g_7101826B98");
-extern s32 gBuildKind2EA6A04 __asm__("g_7101825008");
-extern u32 gBuildLevelEA6A04 __asm__("g_7101825004");
-extern const u32 kBuildLevelsEA6A04[4] __asm__("g_71013CF60C");
+// language and region of the texts, see src/main/Language.cpp
+extern s32 gForcedLanguage __asm__("g_7101826B98");  // 0x7101826B98, -1: that of the system
+extern s32 gLanguage __asm__("g_7101825008");        // 0x7101825008
+extern u32 gRegion __asm__("g_7101825004");          // 0x7101825004
+extern const u32 kRegionOfLanguage[12] __asm__("g_71013CF60C");
 extern s32 gVerbosityEA6A04 __asm__("g_7101826C48");
 extern s32* gVerbosityOutEA6A04 __asm__("g_7101874D50");
 extern char* gStampEA6A04 __asm__("g_7101826DE8");
@@ -434,10 +435,10 @@ void BootStepEA6A04(BootEA6A04* self, EventQueue* queue) {
                 }
             }
             {
-                s32 kind = gBuildKindEA6A04;
-                if (kind >= 0) {
-                    gBuildKind2EA6A04 = kind;
-                    gBuildLevelEA6A04 = kBuildLevelsEA6A04[kind];
+                s32 language = gForcedLanguage;
+                if (language >= 0) {
+                    gLanguage = language;
+                    gRegion = kRegionOfLanguage[language];
                 }
                 if (gVerbosityEA6A04 != -1)
                     *gVerbosityOutEA6A04 = gVerbosityEA6A04;

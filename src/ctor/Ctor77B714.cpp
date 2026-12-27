@@ -295,7 +295,7 @@ Pair2 Fn_710077B714(Obj77B714* self) {
                         u64 l4 = m61;
                         u64 l5 = t17;
                         u64 l6 = t19;
-                        u64 l7 = (u64)m67;
+                        u32 l7 = (u64)m67;
                         for (;;) {
                             Pair2 p6 = Fn_InitC9E858(self);
                             u64 r6 = p6.x;

@@ -395,7 +395,7 @@ u32 Fn_710030A084(Obj30A084* self, u8* a1, u8* a2, u8* a3, f32 f0) {
          u64 m323;
          u64 m324;
          if ((u32)(v44 + 0x1u) != 0) {
-          u64 t57 = (u64)((u64)v44 & 0x1FFFFull);
+          u64 t57 = (u32)v44 & 0x1FFFFu;
           u64 t59 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t57];
           u64 v47 = At<u64>((void*)t59, 0x0);
           if (v47 == 0) {
@@ -994,7 +994,7 @@ u32 Fn_710030A084(Obj30A084* self, u8* a1, u8* a2, u8* a3, f32 f0) {
        m547 = l19;
        goto tail26;
       } else {
-       u64 t152 = (u64)((u64)v44 & 0x1FFFFull);
+       u64 t152 = (u32)v44 & 0x1FFFFu;
        u64 t154 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t152];
        u64 v131 = At<u64>((void*)t154, 0x0);
        if (v131 == 0) {

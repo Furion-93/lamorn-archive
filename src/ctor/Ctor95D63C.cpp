@@ -23,7 +23,7 @@ struct Obj95D63C {
 void Init95D63C(Obj95D63C* self, u8* a1);
 
 // 0x710095D63C
-void Init95D63C(Obj95D63C* self, u8* a1) {
+[[gnu::cold]] void Init95D63C(Obj95D63C* self, u8* a1) {  // hot 2
     alignas(4) u8 locC[0x4];
     u64 v0 = self->mUnk90;
     u64 v1 = (u64)(s32)self->mUnk88;
@@ -44,18 +44,18 @@ void Init95D63C(Obj95D63C* self, u8* a1) {
         u64 l1 = t4;
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 t5 = l1 >> 1;  // warm
-            u64 t8 = l0 + t5 * 0x14ull;  // warm
-            u32 v3 = At<u32>(t8, 0);  // warm
-            u64 rt0 = t8 + 0x14;  // warm
-            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;  // warm
-            u64 t10 = (v3 < v2) ? rt0 : l0;  // warm
-            again = (s64)t9 > (s64)0;  // warm
-            m0 = t10;  // warm
-            l0 = t10;  // warm
-            l1 = t9;  // warm
-        } while (again);  // warm
+        do {
+            u64 t5 = l1 >> 1;  // count 100000
+            u64 t8 = l0 + t5 * 0x14ull;  // count 100000
+            u32 v3 = At<u32>(t8, 0);  // count 100000
+            u64 rt0 = t8 + 0x14;  // count 100000
+            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;  // count 100000
+            u64 t10 = (v3 < v2) ? rt0 : l0;  // count 100000
+            again = (s64)t9 > (s64)0;  // count 100000
+            m0 = t10;  // count 100000
+            l0 = t10;  // count 100000
+            l1 = t9;  // count 100000
+        } while (again);
         m7 = m0;
         m6 = a1;
     }

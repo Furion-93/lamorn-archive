@@ -65,7 +65,7 @@ Pair2 InitC94C50(ObjC94C50* self) {
         u64 m58;
         u64 l0 = m4;
         u64 l1 = 0x224434CF;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;

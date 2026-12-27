@@ -33,7 +33,7 @@ u64 Fn_7100CFA5D4(ObjCFA5D4* self, u8* a1, f32 f0) __asm__("Fn_7100CFA5D4");
 // 0x7100CFA5D4
 u64 Fn_7100CFA5D4(ObjCFA5D4* self, u8* a1, f32 f0) {
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -319,21 +319,21 @@ u64 Fn_7100CFA5D4(ObjCFA5D4* self, u8* a1, f32 f0) {
         m127 = m121;
     }
     u32 v61 = self->mUnk18;
-    u64 t47 = (u64)((u64)v61 & 0x1FFFFull);
+    u64 t47 = (u32)v61 & 0x1FFFFu;
     u64 t49 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t47];
     u64 v62 = At<u64>((void*)t49, 0x0);
     u64 v63 = At<u64>((void*)v62, 0x0);
     u64 v64 = At<u64>((void*)v63, 0x10);
     ((void (*)(u64, f32, f32, f32, f32, f32, f32))v64)(v62, m127, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     u32 v65 = At<u32>((void*)v62, 0xC8);
-    u64 t50 = (u64)((u64)v65 & 0x1FFFFull);
+    u64 t50 = (u32)v65 & 0x1FFFFu;
     u64 t52 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t50];
     u64 v66 = At<u64>((void*)t52, 0x0);
     u64 v67 = At<u64>((void*)v66, 0x0);
     u64 v68 = At<u64>((void*)v67, 0x10);
     ((void (*)(u64))v68)(v66);
     u32 v69 = self->mUnk18;
-    u64 t53 = (u64)((u64)v69 & 0x1FFFFull);
+    u64 t53 = (u32)v69 & 0x1FFFFu;
     u64 v70 = At<u64>((void*)v66, 0x2E8);
     u64 v71 = At<u64>((void*)v70, 0x0);
     u64 t55 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t53];

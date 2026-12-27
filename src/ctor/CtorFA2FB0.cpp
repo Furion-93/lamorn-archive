@@ -24,61 +24,44 @@ u64 InitFA2FB0(ObjFA2FB0* self, u8* a1, u8* a2);
 // 0x7100FA2FB0
 u64 InitFA2FB0(ObjFA2FB0* self, u8* a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 <= (s32)0x49434D4Fu) {
-        if (v0 == 0xCA47A72Au) {
-            return Fn_7100FA3110(self, a1, At<u64>(a2, 0x48));
-        } else {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
-            } else {
-                if (v0 != 0x41435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleACTV(self);
-                }
-            }
-        }
-    } else {
-        if ((s32)v0 > (s32)0x5844454Bu) {
-            if (v0 == 0x5844454Cu) {
-                u64 v2 = self->mUnk48;
-                u64 m0;
-                if (v2 == 0) {
-                    m0 = v2;
-                } else {
-                    u64 r4 = ((u64 (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
-                    m0 = r4;
-                }
-                self->mUnk48 = 0;
-                return m0;
-            } else {
-                if (v0 != 0x7B87C794u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    u32 t0 = self->mUnk1C & 0xF8u;
-                    u64 m1;
-                    if (t0 != 0xD8u) {
-                        m1 = (u64)self;
-                    } else {
-                        u64 r6 = GetEntityParamId8217B0((u64)At<u32>(a2, 0x8), (u8*)a1 + 0x38);
-                        if (!(self->mUnk84 == (u32)r6)) {
-                            self->mUnk84 = (u32)r6;
-                        }
-                        m1 = r6;
-                    }
-                    return m1;
-                }
-            }
-        } else {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            } else {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleICTV(self);
-                }
-            }
-        }
+    switch (v0) {
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x7B87C794: {  // cold
+            u32 t0 = self->mUnk1C & 0xF8u;  // cold
+            u64 m1;  // cold
+            if (t0 != 0xD8u) {  // cold
+                m1 = (u64)self;  // cold
+            } else {  // cold
+                u64 r6 = GetEntityParamId8217B0((u64)At<u32>(a2, 0x8), (u8*)a1 + 0x38);  // cold
+                if (!(self->mUnk84 == (u32)r6)) {  // cold
+                    self->mUnk84 = (u32)r6;  // cold
+                }  // cold
+                m1 = r6;  // cold
+            }  // cold
+            return m1;  // cold
+        }  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            return Node55868C_ClearPending(self);  // cold
+        case 0xCA47A72A:  // cold
+            return Fn_7100FA3110(self, a1, At<u64>(a2, 0x48));  // cold
+        case 0x5844454C: {  // 'XDEL'  // cold
+            u64 v2 = self->mUnk48;  // cold
+            u64 m0;  // cold
+            if (v2 == 0) {  // cold
+                m0 = v2;  // cold
+            } else {  // cold
+                u64 r4 = ((u64 (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);  // cold
+                m0 = r4;  // cold
+            }  // cold
+            self->mUnk48 = 0;  // cold
+            return m0;  // cold
+        }  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        default:  // cold
+            return Fn_710042FD18(self);  // cold
     }
 }

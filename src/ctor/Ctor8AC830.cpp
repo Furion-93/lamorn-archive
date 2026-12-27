@@ -45,6 +45,7 @@ void Fn_71008AC830(Obj8AC830* self, u64 a1, u64 a2) {
     self->mUnk50 = 0;
     self->mUnk80 = 0;
     At<u32>(loc8, 0x10) = 0;
+    asm volatile("" ::: "memory");
     self->mUnk18 = 0;
     self->mUnk20 = 0;
     self->mUnk08 = 0;

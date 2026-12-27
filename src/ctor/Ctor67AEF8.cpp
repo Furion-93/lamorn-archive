@@ -596,7 +596,7 @@ void Init67AEF8(Obj67AEF8* self, u8* a1, f32 f0) {
                     m458 = v58;  // cold
                 } else {
                     u32 v61 = self->mUnk80;  // cold
-                    u64 t48 = (u64)((u64)v61 & 0x1FFFFull);  // cold
+                    u64 t48 = (u32)v61 & 0x1FFFFu;  // cold
                     u64 t49 = (u64)((Stride<16>*)(u64)a1 + t48);  // cold
                     u64 t50 = (u64)((u8*)t49) + 0x570160ull;  // cold
                     u64 v62 = At<u64>((void*)t50, 0x0);  // cold
@@ -616,7 +616,7 @@ void Init67AEF8(Obj67AEF8* self, u8* a1, f32 f0) {
                 u64 v68 = At<u64>((void*)m458, 0x98);  // cold
                 if (!(v68 == 0)) {  // cold
                     u32 v69 = self->mUnk80;  // cold
-                    u64 t51 = (u64)((u64)v69 & 0x1FFFFull);  // cold
+                    u64 t51 = (u32)v69 & 0x1FFFFu;  // cold
                     u64 t52 = (u64)((Stride<16>*)(u64)a1 + t51);  // cold
                     u64 t53 = (u64)((u8*)t52) + 0x570160ull;  // cold
                     u64 v70 = At<u64>((void*)t53, 0x0);  // cold

@@ -28,7 +28,7 @@ struct ObjF38934 {
 Floats3f Fn_7100F38934(ObjF38934* self, u64 a1) __asm__("Fn_7100F38934");
 
 // 0x7100F38934
-Floats3f Fn_7100F38934(ObjF38934* self, u64 a1) {
+[[gnu::cold]] Floats3f Fn_7100F38934(ObjF38934* self, u64 a1) {
     alignas(4) u8 loc34[0xC];
     alignas(4) u8 loc4[0x30];
     u32 v0 = self->mUnk56C;
@@ -53,17 +53,16 @@ Floats3f Fn_7100F38934(ObjF38934* self, u64 a1) {
         u64 m4;
         if (r0 == 0) {
             u64 v6 = self->mUnk30;
-            f32 v7 = At<f32>(v6, 0x30);
             f32 v8 = At<f32>(v6, 0x34);
+            f32 v7 = At<f32>(v6, 0x30);
             f32 v9 = At<f32>(v6, 0x38);
             m0 = v7;
             m1 = v8;
             m2 = v9;
             m4 = r0;
         } else {
-            u32 v10 = self->mUnk56C;
             u64 v11 = self->mUnk20;
-            new (loc4) Result(NodeMatrixA7714(r0, (u64)v10));
+            new (loc4) Result(NodeMatrixA7714(r0, (u64)(u32)(self->mUnk56C)));
             f32 v12 = At<f32>(loc4, 0xC);
             f32 v13 = At<f32>(loc4, 0x1C);
             At<f32>(loc34, 0) = v12;
@@ -75,8 +74,8 @@ Floats3f Fn_7100F38934(ObjF38934* self, u64 a1) {
             m2 = r2.f2;
             m4 = 0;
         }
-        m6 = m0;
         m7 = m1;
+        m6 = m0;
         m8 = m2;
         m10 = m4;
     }

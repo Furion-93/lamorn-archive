@@ -1,6 +1,6 @@
 // Moves a directory cursor to entry `target`: when the directory is open in the wanted mode and not past
-// the target, it reads on from where it is; otherwise it is closed and opened again (mode: 0 files and
-// directories, 1 files, else directories; Fn_7100373160) from the start. Returns 0 or the error
+// the target, it reads on from where it is; otherwise it is closed and opened again (mode: 0
+// directories, 1 files, else both; Fn_7100373160) from the start. Returns 0 or the error
 // category of the failed step. Names are guesses.
 #include "types.h"
 

@@ -21,32 +21,27 @@ void InitBCAB74(ObjBCAB74* self, u64 a1, u8* a2);
 // 0x7100BCAB74
 void InitBCAB74(ObjBCAB74* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                Node55868C_ClearPending(self, a1);
-                return;
-            }
-            if (v0 != 0x49435456u) {
-                Fn_710042FD18(self, a1);
-                return;
-            }
-            HandleICTV(self, a1);
-            return;
-        }
-        if (v0 == 0x41434D50u) {
-            ActivateObject3C29A0(self, a1);
-            return;
-        }
-        if (v0 != 0x41435456u) {
-            Fn_710042FD18(self, a1);
-            return;
-        }
-        HandleACTV(self, a1);
-        return;
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'  // cold
+            HandleACTV(self, a1);  // cold
+            return;  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            HandleICTV(self, a1);  // cold
+            return;  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            ActivateObject3C29A0(self, a1);  // cold
+            return;  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            Node55868C_ClearPending(self, a1);  // cold
+            return;  // cold
+        case 0x5844454C:  // 'XDEL'
+            break;
+        default:  // cold
+            Fn_710042FD18(self, a1);  // cold
+            return;  // cold
     }
-    u32 v1 = self->mUnk38;
-    u64 m2;
+        u32 v1 = self->mUnk38;
+        u64 m2;
     if ((u32)(v1 + 1) != 0) {
         u64 r6 = Fn_7100764500(self, a1);
         u64 m0;

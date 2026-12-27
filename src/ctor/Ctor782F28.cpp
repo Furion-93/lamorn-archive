@@ -34,7 +34,7 @@ u64 Init782F28(Obj782F28* self, u64 a1, u64 a2, u8* a3, u64 a4) {
     if ((u32)((u32)a2 + 1) == 0) {
         m19 = (u64)self;
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)a2 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)a2 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v0 = At<u64>(t2, 0);
         u64 m17;

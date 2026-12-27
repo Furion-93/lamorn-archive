@@ -112,7 +112,7 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
                 tail1:;
                 u32 v5 = At<u32>((void*)m7, 0x0);
                 if (!((u32)(v5 + 0x1u) == 0)) {
-                    u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+                    u64 t5 = (u32)v5 & 0x1FFFFu;
                     u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
                     u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                     u64 v6 = At<u64>((void*)t7, 0x0);
@@ -320,7 +320,7 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
             tail3:;
             u32 v45 = At<u32>((void*)m118, 0x0);
             if (!((u32)(v45 + 0x1u) == 0)) {
-                u64 t34 = (u64)((u64)v45 & 0x1FFFFull);
+                u64 t34 = (u32)v45 & 0x1FFFFu;
                 u64 t35 = (u64)((Stride<16>*)(u64)a1 + t34);
                 u64 t36 = (u64)((u8*)t35) + 0x570160ull;
                 u64 v46 = At<u64>((void*)t36, 0x0);
@@ -408,7 +408,7 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
         tail5:;
         u32 v59 = At<u32>((void*)m184, 0x0);
         if (!((u32)(v59 + 0x1u) == 0)) {
-            u64 t43 = (u64)((u64)v59 & 0x1FFFFull);
+            u64 t43 = (u32)v59 & 0x1FFFFu;
             u64 t45 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t43];
             u64 v60 = At<u64>((void*)t45, 0x0);
             if (!(v60 == 0)) {
@@ -694,7 +694,7 @@ void Fn_71006EA944(Obj6EA944* self, u8* a1, u64 a2, f32 f0) {
                                         tail23:;
                                         u32 v102 = At<u32>((void*)m229, 0x0);
                                         if (!((u32)(v102 + 0x1u) == 0)) {
-                                            u64 t94 = (u64)((u64)v102 & 0x1FFFFull);
+                                            u64 t94 = (u32)v102 & 0x1FFFFu;
                                             u64 t96 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t94];
                                             u64 v103 = At<u64>((void*)t96, 0x0);
                                             if (!(v103 == 0)) {

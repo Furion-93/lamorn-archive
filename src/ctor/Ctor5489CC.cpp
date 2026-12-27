@@ -57,7 +57,7 @@ u64 Fn_71005489CC(Obj5489CC* self, Arg1_5489CC* a1) {
     if (t2 != 0) {
         u64 m29;
         u64 l0 = m4;
-        u64 l1 = (u64)t2;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)a1->mUnk29;
             At<u32>(locC, 0) = 0;

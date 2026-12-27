@@ -23,6 +23,7 @@ void Fn_7100D9FA0C(ObjD9FA0C* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
         u64 l11 = v1 << 4;  // cold
         u64 l12 = (u64)(u8*)v0 + 0x8;  // cold
         for (;;) {  // cold
+            asm("" : "+r"(l11));  // cold
             u64 nl12 = (u64)(u8*)l12 + 0x10;
             u32 v2 = (u32)At<u8>((void*)l12, -8);
             u64 m11;
@@ -52,7 +53,8 @@ void Fn_7100D9FA0C(ObjD9FA0C* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
         m24 = v0;
     }
     if (m24 != 0) {
-        HeapFreeSel((void*)m24);  // inline HeapFreeSel
-        return;
+        asm("");  // count 1
+        HeapFreeSel((void*)m24);  // inline HeapFreeSel  // count 1
+        return;  // count 1
     }
 }

@@ -19,17 +19,11 @@ struct Obj10744B0 {
     f32 mUnk28;  // 0x28
 };
 
-Floats3f Fn_71010744B0(Obj10744B0* self, u64 a1) __asm__("Fn_71010744B0");
+Floats3f Fn_71010744B0(Obj10744B0* self, u32 a1) __asm__("Fn_71010744B0");
 
 // 0x71010744B0
-Floats3f Fn_71010744B0(Obj10744B0* self, u64 a1) {
-    if ((u32)a1 > 5) {
-        f32 v0 = self->mUnk08;  // cold
-        f32 v1 = self->mUnk18;  // cold
-        f32 v2 = self->mUnk28;  // cold
-        return Floats3f{v0, v1, v2};  // cold
-    }
-    switch ((u32)a1) {
+[[gnu::cold]] Floats3f Fn_71010744B0(Obj10744B0* self, u32 a1) {
+    switch (a1) {
     case 0:
         {
             f32 v3 = self->mUnk00;
@@ -81,5 +75,11 @@ Floats3f Fn_71010744B0(Obj10744B0* self, u64 a1) {
             f32 t8 = -v20;
             return Floats3f{t6, t7, t8};
         }
+    default:
+        break;
     }
+    f32 v0 = self->mUnk08;
+    f32 v1 = self->mUnk18;
+    f32 v2 = self->mUnk28;
+    return Floats3f{v0, v1, v2};
 }

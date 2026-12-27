@@ -7,9 +7,9 @@ struct AudioFrame {
 };
 
 // 0x7100B89FF0: frame holds the sound states that changed this frame
-void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, AudioUnk50DF0* unk, void* channels, void* unk33080,
+void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, SoundStates* states, void* channels, void* listenerPos,
                       f32 dt) {
-    const AudioVec3* listener = (const AudioVec3*)unk33080;
+    const AudioVec3* listener = (const AudioVec3*)listenerPos;
     AudioMixTable* table = (AudioMixTable*)channels;
     OptionalPos pos;
     pos.mValid = 0;
@@ -22,7 +22,7 @@ void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, AudioUnk50DF0* unk, voi
         u32 bit = 1u << (i & 31);
         if (!(bit & mask))
             continue;
-        AudioSoundState* sound = &unk->mSounds[i];
+        AudioSoundState* sound = &states->mSounds[i];
         SlotSoundLevel& entry = slot->mSoundLevels[i];
         if (!sound->mActive) {
             entry.mValid = 0;

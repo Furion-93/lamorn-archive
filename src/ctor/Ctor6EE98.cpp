@@ -132,7 +132,7 @@ u64 Fn_710006EE98(Obj6EE98* self, u64 a1, u8* a2) {
             f32 l5 = v7;  // cold
             f32 l6 = v6;  // cold
             u64 l7 = (u64)(u64)self;  // cold
-            u64 l8 = (u64)t8;  // cold
+            u32 l8 = (u64)t8;  // cold
             for (;;) {  // cold
                 At<f32>(loc8, 0x0) = l6;  // cold
                 At<f32>(loc8, 0x4) = l4;  // cold

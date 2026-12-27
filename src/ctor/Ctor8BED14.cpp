@@ -25,28 +25,30 @@ struct Obj8BED14 {
     u32 mUnk164;  // 0x164
 };
 
-u64 Fn_71008BED14(Obj8BED14* self, u64 a1) __asm__("Fn_71008BED14");
+void Fn_71008BED14(Obj8BED14* self, u64 a1) __asm__("Fn_71008BED14");
 
 // 0x71008BED14
-u64 Fn_71008BED14(Obj8BED14* self, u64 a1) {
+void Fn_71008BED14(Obj8BED14* self, u64 a1) {
     alignas(8) u8 loc18[8];
     u32 v0 = self->mUnk120;
     self->mUnk164 = 0;
     EntityBase* ent0 = FindTypedEntityEven((EntityWorld*)a1, v0, 0x92A21416u);
     if (!ent0) {
-        return SetState(self, a1, 0);  // cold
+        SetState(self, a1, 0);  // cold
+        return;  // cold
     } else {
         u64 v1 = (u64)ent0;
-        u64 r4 = 0x92A21416u;
         if ((At<u8>(v1, 0x1C) & 0xF8u) != 0xD8u) {
-            return SetState(self, a1, 0);  // cold
+            SetState(self, a1, 0);  // cold
+            return;  // cold
         } else {
             u32 v7 = self->mUnk14C;
             if (v7 != 2) {
                 if (v7 != 3) {  // cold
-                    return r4;  // cold
+                    return;  // cold
                 } else {
-                    return SetState(self, a1, 2);  // cold
+                    SetState(self, a1, 2);  // cold
+                    return;  // cold
                 }
             } else {
                 Floats2f r8 = Get6DED8C(self, a1, v1);
@@ -54,17 +56,12 @@ u64 Fn_71008BED14(Obj8BED14* self, u64 a1) {
                 At<f32>(loc18, 0) = r8.f0;
                 At<f32>(loc18, 0x4) = r8.f1;
                 PlayCue(self, a1, loc18, 0.0f, At<f32>(v8, 0x194), At<f32>(v8, 0x1A4));
-                u64 r10 = Fn_71008BEE60(v1, a1, (u8*)self + 0x134);
-                f32 v12 = self->mUnk144;
+                Fn_71008BEE60(v1, a1, (u8*)self + 0x134);
                 f32 v13 = At<f32>(At<u64>(v1, 0x30), 0x10);
-                u64 m4;
+                f32 v12 = self->mUnk144;
                 if ((v13 >= 0.0f) ? v12 > v13 : 0) {
-                    u64 r11 = SetState(self, a1, 6);  // cold
-                    m4 = r11;  // cold
-                } else {
-                    m4 = r10;
+                    SetState(self, a1, 6);  // cold
                 }
-                return m4;
             }
         }
     }

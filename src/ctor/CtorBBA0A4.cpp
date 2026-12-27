@@ -51,7 +51,7 @@ void InitBBA0A4(ObjBBA0A4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6,
                 m23 = l18;  // warm
                 m22 = l17;  // warm
             } else {
-                u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)];  // warm
+                u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)];  // warm
                 u64 v3 = At<u64>(t2, 0);  // warm
                 u64 m15;  // warm
                 u64 m14;  // warm

@@ -20,13 +20,12 @@ Floats2f Fn_7100DD5534(ObjDD5534* self, f32 f0, f32 f1) __asm__("Fn_7100DD5534")
 // 0x7100DD5534
 Floats2f Fn_7100DD5534(ObjDD5534* self, f32 f0, f32 f1) {
     u32 v0 = self->mUnkA0;
-    u32 v1 = (u32)(s16)self->mUnkA2;
-    u32 t0 = v1 - 1;
-    u32 t1 = t0 & 0xFFFFu;
-    self->mUnkA2 = (u16)t0;
+    s16 v1 = self->mUnkA2;
+    u16 t1 = v1 - 1;
+    self->mUnkA2 = t1;
     f32 m0;
     f32 m1;
-    if (((v0 == 0) ? (s32)v1 >= (s32)1 : 0) ? t1 != 0 : 1) {
+    if (v0 != 0 || v1 < 1 || t1 != 0) {
         m0 = f0;
         m1 = f1;
     } else {

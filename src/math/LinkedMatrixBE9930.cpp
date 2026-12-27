@@ -1,76 +1,70 @@
-// The world matrix of the object the handle at +0x13C refers to: its pose (Fn_710058CB20), advanced
-// by t through the world's entity table when t > 0 (created on demand), else the pose's own matrix;
-// without such an object the stored matrix at +0xC0. Names are guesses.
-#include "math/Transform.h"
+// Where the body of another entity is, as a matrix: after the last step, or with t > 0 where its mover will have it
+// then. The owner's stored matrix when there is no such body. Names are guesses.
+#include "physics/Physics.h"
 
-struct PoseBE9930;
-struct PoseStateBE9930 {
-    f32 mPos[3];
-    f32 mRot[4];
-    f32 mUnk1C[6];  // 0x1C
-};
+phys::Matrix MatrixOfPose(const phys::Pose* pose) __asm__("_Z16PoseMatrixE05BB0PK10PoseE05BB0");  // 0x7100E05BB0
+phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");           // 0x71001B7C1C
+// asks the mover of the body
+phys::BodyMover::Result PredictPose(phys::Body* body, phys::World* physics,
+                                    f32 t) __asm__("_ZN11OwnerE060787ForwardEPv");  // 0x7100E06078
 
-Matrix34 PoseMatrixBE9930(const PoseStateBE9930* pose) __asm__("_Z16PoseMatrixE05BB0PK10PoseE05BB0");
-Matrix34 GetMatrixBE9930(const PoseBE9930* pose) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");
-// forwards x8 and s0 to the pose's handler
-PoseStateBE9930 AdvanceBE9930(PoseBE9930* pose, void* table, f32 t) __asm__("_ZN11OwnerE060787ForwardEPv");
-
-struct EntityBE9930 {
+// an EntityBase, as this function reads it
+struct LinkedEntity {
     u8 _00[0x18];
-    u32 mId;      // 0x18
+    u32 mHandle;  // 0x18
     u8 mFlags;    // 0x1C, bits 1..2: 2 = alive
     u8 _1D[3];
-    void* mComponent;  // 0x20
+    void* mParams;  // 0x20
 };
 
-struct SlotBE9930 {
-    EntityBE9930* mObject;
-    u64 mUnk08;
+struct LinkedEntry {
+    LinkedEntity* mEntity;
+    u64 _08;
 };
 
-struct WorldBE9930 {
+struct LinkedWorld {
     u8 _00[0x570160];
-    SlotBE9930 mSlots[(0x6F02B8 - 0x570160) / 16];  // 0x570160
+    LinkedEntry mEntries[(0x6F02B8 - 0x570160) / 16];  // 0x570160
     u8 _6F02B0[8];
-    void* mEntities;  // 0x6F02B8
+    phys::World* mPhysics;  // 0x6F02B8
 };
 
-PoseBE9930* FindPoseBE9930(WorldBE9930* world, void* component, u32 index) __asm__("Fn_710058CB20");
-void CreateEntitiesBE9930(WorldBE9930* world) __asm__("Fn_710017316C");
+phys::Body* FindBodyOf(LinkedWorld* world, void* params, u32 index) __asm__("Fn_710058CB20");  // 0x710058CB20
+void CreatePhysics(LinkedWorld* world) __asm__("Fn_710017316C");                               // 0x710017316C
 
-struct OwnerBE9930 {
+struct MatrixOwner {
     u8 _00[0xC0];
-    Matrix34 mMatrix;  // 0xC0
+    phys::Matrix mMatrix;  // 0xC0
     u8 _F0[0x13C - 0xF0];
-    u32 mHandle;       // 0x13C
+    u32 mEntity;  // 0x13C, handle
 };
 
-Matrix34 LinkedMatrixBE9930(OwnerBE9930* self, WorldBE9930* world, f32 t) __asm__("fn_7100BE9930");
+phys::Matrix GetLinkedMatrix(MatrixOwner* self, LinkedWorld* world, f32 t) __asm__("fn_7100BE9930");
 
 // 0x7100BE9930
-[[gnu::cold]] Matrix34 LinkedMatrixBE9930(OwnerBE9930* self, WorldBE9930* world, f32 t) {  // hot
-    Matrix34 r = self->mMatrix;
-    u32 handle = self->mHandle;
-    if (handle == 0xFFFFFFFF)
+[[gnu::cold]] phys::Matrix GetLinkedMatrix(MatrixOwner* self, LinkedWorld* world, f32 t) {  // hot
+    phys::Matrix r = self->mMatrix;
+    u32 handle = self->mEntity;
+    if (handle == phys::kNoHandle)
         return r;
-    EntityBE9930* e = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!e || e->mId != handle || (e->mFlags & 6) != 2)
+    LinkedEntity* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
         return r;  // warm 300
-    if (!e->mComponent)
+    if (!e->mParams)
         return r;
-    PoseBE9930* pose = FindPoseBE9930(world, e->mComponent, 0xFFFFFFFF);  // warm 300
-    if (!pose)  // warm 300
+    phys::Body* body = FindBodyOf(world, e->mParams, 0xFFFFFFFF);  // warm 300
+    if (!body)                                                     // warm 300
         return r;
-    if (!(t > 0.0f)) {  // warm 300
-        r = GetMatrixBE9930(pose);  // warm 300
-        return r;  // warm 300
+    if (!(t > 0.0f)) {        // warm 300
+        r = GetMatrix(body);  // warm 300
+        return r;             // warm 300
     }
-    void* table = world->mEntities;  // warm 300
-    if (!table) {  // warm 300
-        CreateEntitiesBE9930(world);  // cold
-        table = world->mEntities;  // cold
+    phys::World* physics = world->mPhysics;  // warm 300
+    if (!physics) {                          // warm 300
+        CreatePhysics(world);                // cold
+        physics = world->mPhysics;           // cold
     }
-    PoseStateBE9930 s = AdvanceBE9930(pose, table, t);  // warm 300
-    r = PoseMatrixBE9930(&s);  // warm 300
+    phys::BodyMover::Result next = PredictPose(body, physics, t);  // warm 300
+    r = MatrixOfPose(&next.mPose);                                 // warm 300
     return r;
 }

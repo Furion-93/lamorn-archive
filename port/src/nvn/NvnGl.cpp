@@ -799,12 +799,12 @@ void LimitCompileThreads() {
     gCompileLimited = set == 0;
     glr.MaxShaderCompilerThreadsKHR((GLuint)(set ? std::max(set, -1) : std::max(1, (int)std::thread::hardware_concurrency() / 4)));
 }
-void WatchCompileStall() {  // GL thread, once per present
+void WatchCompileStall(bool shown = true) {  // GL thread, once per present; not shown: HoldPicture waited, not the driver
     static std::chrono::steady_clock::time_point last;
     const auto now = std::chrono::steady_clock::now();
     const double ms = last.time_since_epoch().count() ? std::chrono::duration<double, std::milli>(now - last).count() : 0;
     last = now;
-    if (!gCompileLimited || ms < kCompileStall) return;
+    if (!gCompileLimited || ms < kCompileStall || !shown || gVulkan) return;
     gCompileLimited = false;
     port::Log("gl: an image took %.0f ms: the driver may compile with all cores from now on (MP4_GL_COMPILE_THREADS)", ms);
     glr.MaxShaderCompilerThreadsKHR(0xFFFFFFFFu);
@@ -1263,6 +1263,7 @@ void UploadPages(GlTexture& t) {
     const LevelLayout l = LayoutOf(t.desc, t.data, 0);
     const int blocks = t.pageW / l.fi.blockWidth, rows = t.pageH / l.fi.blockHeight;
     gStaging.resize(kSparsePage);
+    bool empty = false;  // `staging` holds a page of zeros
     for (size_t i = 0; i < t.pages.size(); i++) {
         uint8_t& page = t.pages[i];
         if (!(page & kPageDirty)) continue;
@@ -1279,8 +1280,15 @@ void UploadPages(GlTexture& t) {
             glf.TexturePageCommitmentEXT(t.id, 0, x, y, z, t.pageW, t.pageH, t.pageD, GL_TRUE);
             page |= kPageCommitted;
         }
+        // a card without sparse volumes of this format: thousands of empty pages, the same zeros go into all of them
+        if (!mapped[i] && empty) {
+            glf.CopyImageSubData(t.staging, GL_TEXTURE_3D, 0, 0, 0, 0, t.id, GL_TEXTURE_3D, 0, x, y, z, t.pageW, t.pageH, t.pageD);
+            continue;
+        }
+        empty = !mapped[i];
         uint8_t* out = gStaging.data();
-        for (int s = 0; s < t.pageD; s++)
+        if (empty) std::memset(out, 0, kSparsePage);
+        else for (int s = 0; s < t.pageD; s++)
             for (int r = 0; r < rows; r++, out += (size_t)blocks * l.bytes)
                 CopyRow(l, z + s, px * blocks, py * rows + r, blocks, out, false);
         // through a small texture: NVIDIA takes 60-100 ms for an upload straight into a sparse volume of this size
@@ -6187,36 +6195,59 @@ struct MissingNow {
     int draws = 0;
     std::vector<LinkJobRef> jobs;  // of their programs, as far as they still link
 } gMissingNow;
-std::atomic<int64_t> gSceneRuns{0};  // ms of the steady clock at SceneRuns
+std::atomic<bool> gMenuOpen{false};    // MenuOpen
+std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
 std::atomic<uint64_t> gPicturesHeld{0};
 int64_t SteadyMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-// At a present: should the picture before stay on the screen, since this one lacks objects? Waits a little for their programs, but
-// for each new view no longer than kSceneMs in all (kPlayMs while the player is in control, and only for many objects).
+// At a present: should the picture before stay on the screen, since this one lacks objects? Waits for their programs and pipelines, but
+// for each new view no longer than kSceneMs in all (kPlayMs while the player is in control, and only for many objects). In steps, so that
+// a scene goes on with its sound meanwhile; it must not run ahead of the compilers, or the picture jumps and the rest pops up in it.
 bool HoldPicture() {
-    constexpr double kSceneMs = 1200, kPlayMs = 250, kStepMs = 60;
-    constexpr int64_t kNewViewMs = 2000;  // without a missing object: what comes then is another view
-    constexpr int kManyDraws = 8;
+    constexpr double kSceneMs = 3000, kPlayMs = 250, kStepMs = 60;
+    constexpr int64_t kNewSceneViewMs = 400, kNewViewMs = 2000;  // without a missing object: what comes then is another view
+    constexpr int kManyDraws = 8, kMaxLines = 100;
     static double spent = 0;
-    static int64_t lastMissing = 0;
+    static int64_t lastMissing = 0, since = 0;  // since: the picture stands still, 0: it does not
+    static int lines = 0, most = 0;
     const MissingNow missing = std::exchange(gMissingNow, {});
-    if (!missing.draws || gHoldLinks || LoadingScreen()) return false;
-    const auto start = std::chrono::steady_clock::now();
     const int64_t now = SteadyMs();
-    if (now - lastMissing > kNewViewMs) spent = 0;
-    lastMissing = now;
-    const bool scene = now - gSceneRuns.load(std::memory_order_relaxed) < 250;
-    if (spent >= (scene ? kSceneMs : kPlayMs) || (!scene && missing.draws < kManyDraws)) return false;
-    HitchTimer hitch(kHitchLink, 0);
+    static uint64_t steps = 0;
+    static int without = 4;  // presents since the last step of a scene: slow computers take long for one
+    const uint64_t steppedNow = gSceneRuns.load(std::memory_order_relaxed);
+    without = steppedNow == steps ? std::min(without + 1, 4) : 0;
+    steps = steppedNow;
+    const bool scene = without < 4;
+    const auto show = [&] {
+        if (since && now - since >= 100 && lines < kMaxLines && ++lines)
+            port::Log("gl: the picture stood still for %d ms, up to %d objects had no program yet, %d still have none", (int)(now - since), most, missing.draws);
+        since = 0, most = 0;
+        if (gVulkan) vk::ForgetMissing();
+        return false;
+    };
+    if (!missing.draws || gHoldLinks || LoadingScreen()) return show();
+    if (now - lastMissing > (scene ? kNewSceneViewMs : kNewViewMs)) spent = 0;
+    if (spent >= (scene ? kSceneMs : kPlayMs) || (!scene && missing.draws < kManyDraws)) {
+        lastMissing = now;
+        return show();
+    }
+    HitchTimer hitch(kHitchHold, (uint64_t)missing.draws);
+    if (!since) since = now;
+    most = std::max(most, missing.draws);
+    const auto start = std::chrono::steady_clock::now();
     double ms = 0;
     do {
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
         ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-    } while (ms < kStepMs && std::any_of(missing.jobs.begin(), missing.jobs.end(), [](const LinkJobRef& j) { return !j->done.load(); }));
-    spent += std::max(ms, 11.0);  // the image itself takes time too
+    } while (ms < kStepMs && ((gVulkan && !vk::MissingReady()) ||
+                              std::any_of(missing.jobs.begin(), missing.jobs.end(), [](const LinkJobRef& j) { return !j->done.load(); })));
+    spent += ms + std::clamp((double)(now - lastMissing), 0.0, 50.0);  // the image itself takes time too
+    lastMissing = SteadyMs();
     gPicturesHeld++;
+    if (gVulkan) vk::ForgetMissing();
+    WatchCompileStall(false);
     return true;
 }
 
@@ -7025,7 +7056,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
             port::Log("gltrace: tracing frame %llu", (unsigned long long)gTraceFrame);
         }
     }
-    if (gMode == Mode::Sdl && (!ShowImage() || HoldPicture())) {
+    if ((gMode == Mode::Sdl && !ShowImage()) || HoldPicture()) {
         gSceneSmooth = false;
         ApplyWritten();
         UploadAhead();
@@ -7090,6 +7121,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
             HitchTimer hitch(kHitchSwap, 0);
             if (gSwapHook) gSwapHook(port::GetWindow());
             vk::Swap(swapInterval);
+            vk::KeepAwake(gMenuOpen.load(), gDrawsAsked.load());
             return true;
         }
         std::lock_guard<std::mutex> swap(gSwapMutex);
@@ -7383,8 +7415,10 @@ std::vector<int> QueuedLinks() {
     return LinkRanks();
 }
 uint64_t DrawsLeftOut() { return gAsyncSkipped; }
-void SceneRuns() { gSceneRuns.store(SteadyMs(), std::memory_order_relaxed); }
+void MenuOpen(bool open) { gMenuOpen.store(open, std::memory_order_relaxed); }
+void SceneRuns() { gSceneRuns.fetch_add(1, std::memory_order_relaxed); }
 uint64_t PicturesHeld() { return gPicturesHeld; }
+void SetSlowCompile(int ms) { vk::SetSlowCompile(ms); }
 uint64_t DepthDrawsLeftOut() { return gDepthLeftOut; }
 void SetStoreContext(std::function<bool(bool)> current) {
     std::lock_guard<std::mutex> lock(gStore.mutex);

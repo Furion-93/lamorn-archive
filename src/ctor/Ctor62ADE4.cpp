@@ -76,7 +76,7 @@ Pair2 Fn_710062ADE4(Obj62ADE4* self) {
         u64 l0 = m8;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc0, 0x4) = 0x0;
@@ -224,10 +224,10 @@ Pair2 Fn_710062ADE4(Obj62ADE4* self) {
                     u64 m49;
                     u64 m52;
                     u64 m53;
-                    u64 l4 = m42;
+                    u32 l4 = m42;
                     u64 l5 = t9;
                     u64 l6 = t11;
-                    u64 l7 = (u64)m48;
+                    u32 l7 = (u64)m48;
                     for (;;) {
                         Pair2 p4 = Fn_7100154340(self);
                         u64 r4 = p4.x;

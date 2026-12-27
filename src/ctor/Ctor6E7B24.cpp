@@ -55,10 +55,10 @@ Pair2 Fn_71006E7B24(Obj6E7B24* self) {
     } else {
         u64 m23;
         u64 m22;
-        u64 l0 = m4;
+        u32 l0 = m4;
         u64 l1 = 0;
         u64 l2 = 1;
-        u64 l3 = (u64)t2;
+        u32 l3 = (u64)t2;
         for (;;) {
             u32 v7 = self->mUnk29;
             At<u32>(loc28, 0) = 0;

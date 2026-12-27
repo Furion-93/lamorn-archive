@@ -83,7 +83,7 @@ u32 Get2BDF60(Obj2BDF60* self, u8* a1, u8* a2, u8* a3) {
                     u8* vla0 = (u8*)__builtin_alloca(t7);
                     At<void*>(loc20, 0x0) = vla0;
                     At<u64>(loc28, 0x0) = (u64)v11;
-                    u64 m103;
+                    u32 m103;
                     u64 m113;
                     u64 m102;
                     u64 m101;

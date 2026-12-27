@@ -46,7 +46,7 @@ u32 InitC4D2E8(ObjC4D2E8* self, u64 a1) {
         if ((u32)(v5 + 1) == 0) {  // cold
             m18 = m4;  // cold
         } else {  // cold
-            u8* t3 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v5 & 0x1FFFFull)));  // cold
+            u8* t3 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v5 & 0x1FFFFu)));  // cold
             u8* t4 = (u8*)((u64)(t3) + 0x570160ull);  // cold
             u64 v6 = At<u64>(t4, 0);  // cold
             u64 m17;  // cold

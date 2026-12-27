@@ -33,7 +33,7 @@ u64 Fn_71009A3558(Obj9A3558* self, u64 a1, Arg2_9A3558* a2, u64 a3, f32 f0) {
         u64 v1 = (u64)(s32)self->mUnk190;
         u64 v2 = (u64)(s32)self->mUnk194;
         u64 m7;
-        u64 m8;
+        u32 m8;
         u64 m5;
         if ((u64)((u64)v1 + 0x1) > v2) {
             u32 t0 = (u32)v2 << 1;  // cold
@@ -68,7 +68,7 @@ u64 Fn_71009A3558(Obj9A3558* self, u64 a1, Arg2_9A3558* a2, u64 a3, f32 f0) {
         At<u64>(frame, 0x8) = v7;
         At<u64>(frame, 0x10) = v8;
         At<u32>(frame, 0x18) = v9;
-        u64 m15;
+        u32 m15;
         u64 m13;
         if ((s32)(u32)m7 >= (s32)(u32)m8) {
             u32 t5 = (u32)(((u32)m8 == 0) ? 4 : ((u32)m8 << 1));  // cold

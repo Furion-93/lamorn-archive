@@ -11,6 +11,7 @@ extern "C" void* memcpy(void* dst, const void* src, size_t n);
 extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
 
 struct AudioUnk50DF0;
+using SoundStates = AudioUnk50DF0;  // audio/AudioSlot.h
 
 // 1 / x through the NEON estimate (frecpe + two Newton steps)
 static inline f32 FastRecip(f32 x) {
@@ -87,14 +88,14 @@ struct TimedFades {
 };
 
 void ApplyMixParams(f32 level, void* applied, const void* params);  // 0x710019EFFC
-void StartSoundState(AudioUnk50DF0* states, s32 id);       // 0x710019F3A8
+void StartSoundState(SoundStates* states, s32 id);       // 0x710019F3A8
 void OnTimedFadesRemoved(TimedFades* fades);               // 0x710019F2F8
 
-void UpdateMixFades(MixFades* fades, AudioUnk50DF0* states, f32 dt);  // 0x710019EDD0
+void UpdateMixFades(MixFades* fades, SoundStates* states, f32 dt);  // 0x710019EDD0
 void UpdateTimedFades(f32 dt, TimedFades* fades);                     // 0x710019EBA8
 
 // 0x710019EDD0
-void UpdateMixFades(MixFades* fades, AudioUnk50DF0* states, f32 dt) {
+void UpdateMixFades(MixFades* fades, SoundStates* states, f32 dt) {
     for (s64 i = 0, n = fades->mCount; i != n; i++) {
         MixFade* e = &fades->mItems[i];
         if (!e->mActive)

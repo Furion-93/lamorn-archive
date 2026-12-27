@@ -4,7 +4,7 @@
 
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 Vtable_71017BA670[] __asm__("g_71017BA670");
-extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");
 void Fn_71007D81D8(void*, u64, void*, void*) __asm__("Fn_71007D81D8");
 u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
@@ -21,13 +21,15 @@ Ret7D8104 Init7D8104(Obj7D8104* self, u64 a1, u64 a2);
 // 0x71007D8104
 Ret7D8104 Init7D8104(Obj7D8104* self, u64 a1, u64 a2) {
     Ret7D8104 ret;
+    u8* early0 = (u8*)self + 0x8;
+    u8* early1 = (u8*)self + 0x118;
     u64 r0 = AllocTagged(0x11A8, kAllocTag, 0);
-    At<void*>(r0, 0) = Vtable_71017BA670;
     At<u32>(r0, 0x8) = 1;
-    u64 t0 = (u64)a2 & 0xFFFFFFFFull;
-    Fn_71007D81D8((u8*)r0 + 0x10, t0, (u8*)self + 0x8, (u8*)self + 0x118);
+    At<void*>(r0, 0) = Vtable_71017BA670;
+    Fn_71007D81D8((u8*)r0 + 0x10, (u64)a2 & 0xFFFFFFFFull, early0, early1);
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
+    asm volatile("" ::: "memory");
     __atomic_add_fetch(&At<u32>(kEmptyOwner, 0x8), 1, __ATOMIC_ACQ_REL);
     u32 m3 = __atomic_sub_fetch(&At<u32>(kEmptyOwner, 0x8), 1, __ATOMIC_ACQ_REL);
     if ((s32)m3 <= 0) {

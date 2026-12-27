@@ -75,7 +75,7 @@ void Fn_710062F16C(Obj62F16C* self, u64 a1) {
     if ((u32)(v6 + 0x1u) == 0) {
         m61 = 0x0;
     } else {
-        u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t4 = (u32)v6 & 0x1FFFFu;
         u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
         u64 t6 = (u64)((u8*)t5) + 0x570160ull;
         u64 v7 = At<u64>((void*)t6, 0x0);
@@ -271,7 +271,7 @@ void Fn_710062F16C(Obj62F16C* self, u64 a1) {
     }
     u32 v46 = self->mUnkC8;
     self->mUnk4C0 = m89;
-    u64 t20 = (u64)((u64)v46 & 0x1FFFFull);
+    u64 t20 = (u32)v46 & 0x1FFFFu;
     u64 t21 = (u64)((Stride<16>*)(u64)a1 + t20);
     u64 t22 = (u64)((u8*)t21) + 0x570160ull;
     u64 v47 = At<u64>((void*)t22, 0x0);

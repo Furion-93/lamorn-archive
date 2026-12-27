@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 void FindLinksOfType(void*, void*, u64, u64, void*) __asm__("Fn_71001C2C70");

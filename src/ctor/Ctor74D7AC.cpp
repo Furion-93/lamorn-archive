@@ -32,7 +32,7 @@ u64 Init74D7AC(Obj74D7AC* self, u64 a1) {
         if ((u32)(v1 + 0x1u) == 0) {  // warm 1
             m4 = (u64)(u64)self;
         } else {  // warm 1
-            u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
             u64 t2 = (u64)(t1) + 0x570160ull;
             u64 v2 = At<u64>((void*)t2, 0x0);
@@ -95,7 +95,7 @@ u64 Init74D7AC(Obj74D7AC* self, u64 a1) {
         }
         return m4;  // warm 1
     } else {
-        u64 t4 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t4 = (u32)v0 & 0x1FFFFu;
         u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
         u64 t6 = (u64)(t5) + 0x570160ull;
         u64 v10 = At<u64>((void*)t6, 0x0);
@@ -105,7 +105,7 @@ u64 Init74D7AC(Obj74D7AC* self, u64 a1) {
             if ((u32)(v11 + 0x1u) == 0) {
                 m10 = (u64)(u64)self;
             } else {
-                u64 t7 = (u64)((u64)v11 & 0x1FFFFull);
+                u64 t7 = (u32)v11 & 0x1FFFFu;
                 u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
                 u64 t9 = (u64)(t8) + 0x570160ull;
                 u64 v12 = At<u64>((void*)t9, 0x0);
@@ -175,7 +175,7 @@ u64 Init74D7AC(Obj74D7AC* self, u64 a1) {
                 if ((u32)(v21 + 0x1u) == 0) {
                     m16 = (u64)(u64)self;
                 } else {
-                    u64 t11 = (u64)((u64)v21 & 0x1FFFFull);
+                    u64 t11 = (u32)v21 & 0x1FFFFu;
                     u64 t12 = (u64)((Stride<16>*)(u64)a1 + t11);
                     u64 t13 = (u64)(t12) + 0x570160ull;
                     u64 v22 = At<u64>((void*)t13, 0x0);
@@ -246,7 +246,7 @@ u64 Init74D7AC(Obj74D7AC* self, u64 a1) {
                     if ((u32)(v31 + 0x1u) == 0) {
                         m22 = (u64)(u64)self;
                     } else {
-                        u64 t16 = (u64)((u64)v31 & 0x1FFFFull);
+                        u64 t16 = (u32)v31 & 0x1FFFFu;
                         u64 t17 = (u64)((Stride<16>*)(u64)a1 + t16);
                         u64 t18 = (u64)(t17) + 0x570160ull;
                         u64 v32 = At<u64>((void*)t18, 0x0);
@@ -318,7 +318,7 @@ u64 Init74D7AC(Obj74D7AC* self, u64 a1) {
                         if ((u32)(v42 + 0x1u) == 0) {
                             m28 = r20;
                         } else {
-                            u64 t20 = (u64)((u64)v42 & 0x1FFFFull);
+                            u64 t20 = (u32)v42 & 0x1FFFFu;
                             u64 t21 = (u64)((Stride<16>*)(u64)a1 + t20);
                             u64 t22 = (u64)(t21) + 0x570160ull;
                             u64 v43 = At<u64>((void*)t22, 0x0);

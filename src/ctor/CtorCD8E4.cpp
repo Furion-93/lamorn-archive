@@ -28,8 +28,8 @@ u64 InitCD8E4(ObjCD8E4* self, u64 a1);
 u64 InitCD8E4(ObjCD8E4* self, u64 a1) {
     __builtin_memset((u8*)self + 0x0, 0, 0x10);
     new ((u8*)self + 0x10) Result(Fn_71000CD9E0(a1, self, 0));
-    u64 v0 = self->mUnk10;
     self->mUnk20 = 0;
+    u64 v0 = self->mUnk10;
     __builtin_memset((u8*)self + 0x28, 0, 0x10);
     return Fn_71000CD92C((u64)At<u32>(v0, 0x58), (u8*)self + 0x20);
 }

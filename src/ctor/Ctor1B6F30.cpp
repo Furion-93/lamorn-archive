@@ -81,7 +81,7 @@ u64 Fn_71001B6F30(Obj1B6F30* self, u64 a1, f32 f0) {
     if ((u32)(v6 + 1) == 0) {
         m45 = (u64)self;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v7 = At<u64>((void*)t10, 0);

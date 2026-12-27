@@ -41,7 +41,7 @@ void Fn_7100554C38(Obj554C38* self, u8* a1, u64 a2, u64 a3, u64 a4) {
     alignas(4) u8 loc4[0x13C];
     u64 v0 = self->mUnk40;
     if (!((v0 != 0x0ull) ? (u32)((u32)a2 + 0x1u) == 0 : 1)) {
-        u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+        u64 t0 = (u32)a2 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (!(v1 == 0)) {
@@ -185,7 +185,7 @@ void Fn_7100554C38(Obj554C38* self, u8* a1, u64 a2, u64 a3, u64 a4) {
                             if ((u32)(v26 + 0x1u) == 0) {
                                 m36 = l6;
                             } else {
-                                u64 t12 = (u64)((u64)v26 & 0x1FFFFull);
+                                u64 t12 = (u32)v26 & 0x1FFFFu;
                                 u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
                                 u64 v27 = At<u64>((void*)t14, 0x0);
                                 u64 m35;

@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 struct Elem10 {
@@ -58,7 +59,7 @@ u32 Fn_7100F63AA8(ObjF63AA8* self, u8* a1) {
                             u64 v11 = self->mUnk20;
                             u64 t8 = (u64)((v11 == 0) ? (u64)kNoParam : (u64)((u64)v11 + 0x18));
                             u32 v12 = At<u32>(v5, 0x9C);
-                            m0 = v12 == At<u32>(t8, 0);
+                            m0 = Opaque((u32)(v12 == At<u32>(t8, 0)));
                         }
                         m2 = m0;
                     }

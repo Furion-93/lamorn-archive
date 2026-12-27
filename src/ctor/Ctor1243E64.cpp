@@ -364,8 +364,8 @@ Floats4f Init1243E64(Obj1243E64* self, u8* a1, u8* a2, u32 a3, u32 a4, u8* a5) {
             }
             m137 = m48;
         } else {
-            u64 t34 = (u64)((u64)v24 & 0x1FFFFull);
-            u64 t35 = (u64)((u64)(u64)a1 + (t34 << 4));
+            u64 t34 = (u32)v24 & 0x1FFFFu;
+            u64 t35 = (u64)&((u8 (*)[16])((u64)a1))[t34];
             u64 t36 = (u64)((u8*)t35) + 0x570160ull;
             u64 v32 = At<u64>((void*)t36, 0x0);
             u32 m133;

@@ -213,8 +213,8 @@ RetBF541C InitBF541C(ObjBF541C* self, u8* a1) {
                 m51 = (u64)(u64)G_7101825338;
                 m49 = 0x0;
             } else {
-                u64 t34 = (u64)((u64)v32 & 0x1FFFFull);
-                u64 t35 = (u64)((u64)(u64)a1 + (t34 << 4));
+                u64 t34 = (u32)v32 & 0x1FFFFu;
+                u64 t35 = (u64)&((u8 (*)[16])((u64)a1))[t34];
                 u64 t36 = (u64)((u8*)t35) + 0x570160ull;
                 u64 v33 = At<u64>((void*)t36, 0x0);
                 u64 m48;

@@ -56,7 +56,7 @@ u32 Get130FA54(Obj130FA54* self, u8* a1, u32 a2, u64 a3) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -98,7 +98,7 @@ u32 Get130FA54(Obj130FA54* self, u8* a1, u32 a2, u64 a3) {
                 goto tail6;
             }
             {
-                u64 t6 = (u64)((u64)a3 & 0x1FFFFull);
+                u64 t6 = (u32)a3 & 0x1FFFFu;
                 u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t6];
                 u64 v10 = At<u64>((void*)t8, 0x0);
                 if (v10 == 0) {
@@ -125,7 +125,7 @@ u32 Get130FA54(Obj130FA54* self, u8* a1, u32 a2, u64 a3) {
                 if ((u32)(v14 + 0x1u) == 0) {
                     goto tail6;
                 }
-                u64 t10 = (u64)((u64)v14 & 0x1FFFFull);
+                u64 t10 = (u32)v14 & 0x1FFFFu;
                 u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
                 u64 v15 = At<u64>((void*)t12, 0x0);
                 if (v15 == 0) {

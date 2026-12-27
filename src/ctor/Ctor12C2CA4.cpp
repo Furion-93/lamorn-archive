@@ -21,7 +21,7 @@ u32 Fn_71012C2CA4(Obj12C2CA4* self, u8* a1) {
     f32 v0 = self->mUnkA4;
     u32 m45;
     if (v0 >= 0.5f) {
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk18 & 0x1FFFFull)]);
+        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk18 & 0x1FFFFu)]);
         u64 v2 = At<u64>(t2, 0);
         ((void (*)(u64, f32, f32))VtableEntry(v2, 0x10))(v2, v0, 0.5f);
         u32 v5 = At<u32>(v2, 0xE0);

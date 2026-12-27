@@ -133,42 +133,45 @@ bool Flags11822BC::Any() const {
     return mA || mB;
 }
 
-struct Flags12651F8 {
+// the script function Griever_EnableProjectileEvadeOrMissileSwat; which flag is which is a guess
+struct Griever {
     u8 _00[0x760];
-    u8 mA;  // 0x760
-    u8 mB;  // 0x761
+    u8 mEvadesProjectiles;  // 0x760
+    u8 mSwatsMissiles;      // 0x761
 
-    bool Any() const;  // 0x71012651F8
+    bool EvadesOrSwats() const __asm__("_ZNK12Flags12651F83AnyEv");  // 0x71012651F8
 };
 
 // 0x71012651F8
-bool Flags12651F8::Any() const {
-    return mA || mB;
+bool Griever::EvadesOrSwats() const {
+    return mEvadesProjectiles || mSwatsMissiles;
 }
 
-// --- 0x7101202964, 0x710123D3D4: whether a state is 1..3 / 1..2
-struct State1202964 {
+// --- 0x7101202964, 0x710123D3D4: whether a beam is connected: its state is 1..3 / 1..2
+// the script function IsGrappleBeamConnected
+struct GrappleBeam {
     u8 _00[0xD0];
     s32 mState;  // 0xD0
 
-    bool IsActive() const;  // 0x7101202964
+    bool IsConnected() const __asm__("_ZNK12State12029648IsActiveEv");  // 0x7101202964
 };
 
 // 0x7101202964
-bool State1202964::IsActive() const {
+bool GrappleBeam::IsConnected() const {
     s32 s = mState;
     return s >= 1 && (u32)s < 4;
 }
 
-struct State123D3D4 {
+// the script function IsLatchBeamConnected
+struct LatchBeam {
     u8 _00[0x114];
     s32 mState;  // 0x114
 
-    bool IsActive() const;  // 0x710123D3D4
+    bool IsConnected() const __asm__("_ZNK12State123D3D48IsActiveEv");  // 0x710123D3D4
 };
 
 // 0x710123D3D4
-bool State123D3D4::IsActive() const {
+bool LatchBeam::IsConnected() const {
     s32 s = mState;
     return s >= 1 && (u32)s < 3;
 }

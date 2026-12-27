@@ -26,13 +26,13 @@ void Fn_71004BA87C(Obj4BA87C* self, u8* a1, Arg2_4BA87C* a2) __asm__("Fn_71004BA
 // 0x71004BA87C
 void Fn_71004BA87C(Obj4BA87C* self, u8* a1, Arg2_4BA87C* a2) {
     u32 v0 = self->mUnk80;
-    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)];
+    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
     u64 v1 = At<u64>(t2, 0);
     ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);
     u32 v4 = At<u32>(v1, 0x468);
     u32 m19;
     if ((u32)(v4 + 1) == 0) {
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk74 & 0x1FFFFull)];  // cold
+        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk74 & 0x1FFFFu)];  // cold
         u64 v6 = At<u64>(t5, 0);  // cold
         u64 v8 = At<u64>(At<u64>(v6, 0), 0x10);  // cold
         ((void (*)(u64))v8)(v6);  // cold

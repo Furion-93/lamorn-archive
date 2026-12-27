@@ -28,93 +28,54 @@ void Init5EB008(Obj5EB008* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
                 f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
 // 0x71005EB008
-void Init5EB008(Obj5EB008* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
+[[gnu::cold]] void Init5EB008(Obj5EB008* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {  // hot 1000
     if (!((s32)self->mUnk70 < (s32)1)) {
-        f32 l0 = f0;
-        f32 l1 = f1;
-        f32 l2 = f2;
-        f32 l3 = f3;
-        f32 l4 = f4;
-        f32 l5 = f5;
-        f32 l6 = f6;
-        f32 l7 = f7;
-        u64 l8 = (u64)self;
-        u64 l9 = (u64)a1;
-        u64 l10 = a2;
         u64 l11 = 0;
-        u64 l12 = a3;
-        u64 l13 = a4;
-        u64 l14 = a5;
-        u64 l15 = a6;
-        u64 l16 = a7;
-        for (;;) {  // warm
-            u8* t0 = (u8*)((u64)((u64)((u8*)self + 0x78) + (l11 << 4)));  // warm
-            u8* v1 = At<u8*>(t0, 0x8);  // warm
-            u32 m0;  // warm
-            bool again;
-#pragma nounroll
-            do {  // warm
-                u32 t1 = __atomic_load_n(&At<u32>(v1, 0x8), __ATOMIC_ACQUIRE);  // warm
-                u32 t2 = t1 - 1;  // warm
-                u32 t3 = t1;  // warm
-                u32 t4 = (u32)!__atomic_compare_exchange_n(&At<u32>(v1, 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm
-                again = t4 != 0;  // warm
-                m0 = t2;  // warm
-            } while (again);  // warm
-            u64 m2;  // warm 10
-            u64 m3;  // warm 10
-            if ((s32)m0 <= 0) {  // warm 10
-                u64 v2 = At<u64>(t0, 0x8);  // warm 10
-                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v2, 0x8))(v2);  // warm 10
-                m2 = p0.x;  // warm 10
-                m3 = p0.y;  // warm 10
-            } else {
-                m2 = l8;  // warm 10
-                m3 = l9;  // warm 10
+        for (;;) {
+            u8* t0 = (u8*)((u64)((u64)((u8*)self + 0x78) + (l11 << 4)));  // count 300
+            u8* ref = t0 + 0x8;
+            u8* v1 = At<u8*>(ref, 0);  // count 300
+            u32 m0;  // count 300
+            m0 = __atomic_sub_fetch(&At<u32>(v1, 0x8), 1, __ATOMIC_ACQ_REL);
+            if ((s32)m0 <= 0) {  // count 300
+                asm("" : "+r"(ref));  // count 300
+                u64 v2 = At<u64>(ref, 0);  // count 300
+                ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // count 300
             }
-            u64 v5 = (u64)(s32)self->mUnk70;  // warm 10
-            if ((s64)(u64)((u8*)l11 + 0x1) < (s64)v5) {  // warm 10
-                l8 = m2;  // warm 10
-                l9 = m3;  // warm 10
-                l11 = (u64)l11 + 0x1;  // warm 10
-                continue;  // warm 10
+            u64 v5 = (u64)(s32)self->mUnk70;  // count 300
+            if ((s64)(u64)((u8*)l11 + 0x1) < (s64)v5) {  // count 300
+                l11 = (u64)l11 + 0x1;
+                continue;
             }
-            break;  // warm 10
-        }
-    }
-    u32 v6 = self->mUnk60;
-    self->mUnk70 = 0;
-    if (v6 != 0) {
-        ((void (*)(void*))At<u64>((u8*)self->mUnk00, 0))(self);
-    }
-    self->mUnk60 = 1;
-    At<void*>(self, 0) = ((u8*)G_7101822F10) + 0x10;
-    u64 v10 = At<u64>(a1, 0x8);
-    At<void*>(self, 0) = ((u8*)G_7101822F98) + 0x10;
-    self->mUnk08 = v10;
-    self->mUnk10 = (u8)At<u8>(a1, 0x10);
-    ConstructAssetRef((u8*)self + 0x18, (u8*)a1 + 0x18);
-    self->mUnk28 = At<u64>(a1, 0x28);
-    self->mUnk30 = At<u64>(a1, 0x30);
-    u64 v15 = At<u64>(a1, 0x38);
-    self->mUnk38 = v15;
-    for (;;) {
-        u32 t5 = __atomic_load_n(&At<u32>(v15, 0x8), __ATOMIC_ACQUIRE);
-        u32 t6 = t5 + 1;
-        u32 t7 = t5;
-        u32 t8 = (u32)!__atomic_compare_exchange_n(&At<u32>(v15, 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t8 == 0) {
             break;
         }
     }
-    u64 v16 = At<u64>(a1, 0x40);
-    u64 v17 = At<u64>(a1, 0x48);
-    u64 v18 = At<u64>(a1, 0x50);
-    u64 v19 = At<u64>(a1, 0x58);
-    self->mUnk68 = self;
-    self->mUnk50 = v18;
-    self->mUnk58 = v19;
-    self->mUnk40 = v16;
-    self->mUnk48 = v17;
+    u32 v6 = self->mUnk60;  // count 300
+    self->mUnk70 = 0;  // count 300
+    if (v6 != 0) {  // count 300
+        ((void (*)(void*))At<u64>((u8*)self->mUnk00, 0))(self);  // cold
+    }
+    self->mUnk60 = 1;  // count 300
+    At<void*>(self, 0) = ((u8*)G_7101822F10) + 0x10;  // count 300
+    u64 v10 = At<u64>(a1, 0x8);  // count 300
+    asm volatile("" ::: "memory");  // count 300
+    At<void*>(self, 0) = ((u8*)G_7101822F98) + 0x10;  // count 300
+    self->mUnk08 = v10;  // count 300
+    self->mUnk10 = (u8)At<u8>(a1, 0x10);  // count 300
+    ConstructAssetRef((u8*)self + 0x18, (u8*)a1 + 0x18);  // count 300
+    self->mUnk28 = At<u64>(a1, 0x28);  // count 300
+    self->mUnk30 = At<u64>(a1, 0x30);  // count 300
+    u64 v15 = At<u64>(a1, 0x38);  // count 300
+    self->mUnk38 = v15;  // count 300
+    ADD_REF_COUNT(v15);  // count 300
+    u64 v16 = At<u64>(a1, 0x40);  // count 300
+    u64 v17 = At<u64>(a1, 0x48);  // count 300
+    u64 v18 = At<u64>(a1, 0x50);  // count 300
+    u64 v19 = At<u64>(a1, 0x58);  // count 300
+    self->mUnk68 = self;  // count 300
+    self->mUnk50 = v18;  // count 300
+    self->mUnk58 = v19;  // count 300
+    self->mUnk40 = v16;  // count 300
+    self->mUnk48 = v17;  // count 300
 }

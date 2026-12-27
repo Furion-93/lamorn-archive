@@ -58,7 +58,7 @@ Ret79BE68 Init79BE68(Obj79BE68* self, u64 a1, u32 a2, u8* a3) {
     }
     new ((loc0 + 0)) Result(GetSlotValue(self, a1, (locC + 0), 0));
     At<u64>(locC, 0x4) = At<u64>(loc0, 0);
-    u64 m10;
+    u32 m10;
     if ((u32)m6 != 0) {
         m10 = m6;
     } else {

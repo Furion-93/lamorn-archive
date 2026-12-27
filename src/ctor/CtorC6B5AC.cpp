@@ -42,7 +42,7 @@ u32 InitC6B5AC(ObjC6B5AC* self, u8* a1, u64 a2);
 u32 InitC6B5AC(ObjC6B5AC* self, u8* a1, u64 a2) {
     alignas(16) u8 frame[0x10];
     self->mUnkE8 = (u32)a2;
-    u64 t0 = (u64)a2 & 0x1FFFFull;
+    u64 t0 = (u32)a2 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v0 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v0, 0x10))(v0);
@@ -91,7 +91,7 @@ u32 InitC6B5AC(ObjC6B5AC* self, u8* a1, u64 a2) {
         if ((u32)(v10 + 1) == 0) {
             m30 = 0;  // cold
         } else {
-            u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v10 & 0x1FFFFull)]);
+            u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v10 & 0x1FFFFu)]);
             u64 v11 = At<u64>(t13, 0);
             u64 m26;
             if (v11 == 0) {

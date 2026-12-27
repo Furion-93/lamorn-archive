@@ -34,7 +34,7 @@ f32 Fn_7100A48470(ObjA48470* self, u64 a1, Arg2_A48470* a2, Arg3_A48470* a3, u32
 // 0x7100A48470
 f32 Fn_7100A48470(ObjA48470* self, u64 a1, Arg2_A48470* a2, Arg3_A48470* a3, u32 a4) {
     alignas(4) u8 loc4[0xC];
-    u64 t0 = (u64)self->mUnk110 & 0x1FFFFull;
+    u64 t0 = (u32)self->mUnk110 & 0x1FFFFu;
     u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);

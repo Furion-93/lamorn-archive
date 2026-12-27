@@ -26,7 +26,7 @@ u64 Fn_7101253F78(Obj1253F78* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         m14 = (u64)self;
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>(t2, 0);
         u64 m12;
@@ -51,7 +51,7 @@ u64 Fn_7101253F78(Obj1253F78* self, u8* a1) {
                     } else {
                         u32 v6 = self->mUnkCC;
                         if (!((u32)(v6 + 1) == 0)) {
-                            u64 t4 = (u64)v6 & 0x1FFFFull;
+                            u64 t4 = (u32)v6 & 0x1FFFFu;
                             u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                             u64 v7 = At<u64>(t6, 0);
                             if (v7 != 0) {

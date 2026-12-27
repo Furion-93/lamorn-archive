@@ -117,8 +117,8 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
                 if ((u32)(v8 + 0x1u) == 0) {
                     m34 = 0x0;
                 } else {
-                    u64 t9 = (u64)((u64)v8 & 0x1FFFFull);
-                    u64 t10 = (u64)((u64)(u64)a1 + (t9 << 4));
+                    u64 t9 = (u32)v8 & 0x1FFFFu;
+                    u64 t10 = (u64)&((u8 (*)[16])((u64)a1))[t9];
                     u64 t11 = (u64)((u8*)t10) + 0x570160ull;
                     u64 v9 = At<u64>((void*)t11, 0x0);
                     bool m31;
@@ -222,8 +222,8 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
             if ((u32)(v23 + 0x1u) == 0) {
                 m72 = 0x0;  // warm 1
             } else {
-                u64 t22 = (u64)((u64)v23 & 0x1FFFFull);
-                u64 t23 = (u64)((u64)(u64)a1 + (t22 << 4));
+                u64 t22 = (u32)v23 & 0x1FFFFu;
+                u64 t23 = (u64)&((u8 (*)[16])((u64)a1))[t22];
                 u64 t24 = (u64)((u8*)t23) + 0x570160ull;
                 u64 v24 = At<u64>((void*)t24, 0x0);
                 bool m69;
@@ -409,8 +409,8 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
                         }
                     }
                 } else {
-                    u64 t45 = (u64)((u64)v50 & 0x1FFFFull);
-                    u64 t46 = (u64)((u64)(u64)a1 + (t45 << 4));
+                    u64 t45 = (u32)v50 & 0x1FFFFu;
+                    u64 t46 = (u64)&((u8 (*)[16])((u64)a1))[t45];
                     u64 t47 = (u64)((u8*)t46) + 0x570160ull;
                     u64 v61 = At<u64>((void*)t47, 0x0);
                     if (v61 == 0) {
@@ -793,7 +793,7 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
         if ((u32)(v145 + 0x1u) == 0) {
             m227 = r7;
         } else {
-            u64 t89 = (u64)((u64)v145 & 0x1FFFFull);
+            u64 t89 = (u32)v145 & 0x1FFFFu;
             u64 t91 = (u64)&((Elem10*)((u8*)m163 + 0x570160))[t89];
             u64 v146 = At<u64>((void*)t91, 0x0);
             u64 m225;
@@ -830,7 +830,7 @@ u64 Init120CCD0(Obj120CCD0* self, u8* a1, u8* a2) {
                                 if ((u32)(v153 + 0x1u) == 0) {
                                     m207 = r9;
                                 } else {
-                                    u64 t93 = (u64)((u64)v153 & 0x1FFFFull);
+                                    u64 t93 = (u32)v153 & 0x1FFFFu;
                                     u64 t95 = (u64)&((Elem10*)((u8*)m163 + 0x570160))[t93];
                                     u64 v154 = At<u64>((void*)t95, 0x0);
                                     u64 m201;

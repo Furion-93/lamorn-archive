@@ -148,7 +148,7 @@ void InitF530A4(ObjF530A4* self, u8* a1, u64 a2, u64 a3, u64 a4) {
                 m25 = t27;
             }
             u32 v18 = At<u32>(m25, 0);
-            u64 t29 = (u64)&((Stride<16>*)(At<u64>(frame, 0x8)))[((u64)v18 & 0x1FFFFull)];
+            u64 t29 = (u64)&((Stride<16>*)(At<u64>(frame, 0x8)))[((u32)v18 & 0x1FFFFu)];
             u64 t30 = (u64)((u8*)t29) + 0x570160ull;
             u64 v21 = At<u64>(At<u64>(t30, 0), 0x38);
             new (frame + 0x10) Result(Mtx34Mul5712F8(v21, frame + 0x40));

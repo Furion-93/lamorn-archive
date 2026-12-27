@@ -30,13 +30,13 @@ u64 Fn_71007EFA58(Obj7EFA58* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         f32 l7 = f7;
         u64 l8 = (u64)self;
         u64 l9 = a1;
-        u64 l10 = a2;
+        u32 l10 = a2;
         u64 l11 = a1;
-        u64 l12 = a3;
-        u64 l13 = a4;
-        u64 l14 = a5;
-        u64 l15 = a6;
-        u64 l16 = a7;
+        u32 l12 = a3;
+        u32 l13 = a4;
+        u32 l14 = a5;
+        u32 l15 = a6;
+        u32 l16 = a7;
         for (;;) {
             u32 m1 = DROP_REF_COUNT(At<u64>((void*)l11, 0x8));
             u64 m6;
@@ -65,7 +65,7 @@ u64 Fn_71007EFA58(Obj7EFA58* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         u64 v5 = (u64)(s32)self->mUnk00;
         u64 t5 = (u64)&((Stride<16>*)(v4))[v5];
         u64 t6 = (u64)((s64)t4 >> 4);
-        u64 m32;
+        u32 m32;
         if (t5 == (u64)a2) {
             m32 = t6;
         } else {

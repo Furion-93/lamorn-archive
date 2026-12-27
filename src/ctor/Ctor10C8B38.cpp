@@ -133,7 +133,7 @@ u32 Get10C8B38(Obj10C8B38* self, u8* a1) {
                                 if ((u32)(v27 + 1) == 0) {
                                     goto tail5;
                                 } else {
-                                    u64 t15 = (u64)v27 & 0x1FFFFull;
+                                    u64 t15 = (u32)v27 & 0x1FFFFu;
                                     u8* t17 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t15]);
                                     u8* v28 = At<u8*>(t17, 0);
                                     if (v28 == 0) {

@@ -24,7 +24,7 @@ u32 GetE74AD0(ObjE74AD0* self, u32 a1) {
     alignas(8) u8 loc18[0xC];
     alignas(4) u8 locC[0xC];
     u32 t0 = (u32)a1 - 1;
-    u64 m91;
+    u32 m91;
     if ((s32)(u32)a1 < (s32)1) {
         m91 = (u64)(u32)a1;
     } else {
@@ -87,7 +87,7 @@ u32 GetE74AD0(ObjE74AD0* self, u32 a1) {
                     f32 l1 = v7;
                     f32 l2 = v6;
                     u64 l3 = (u64)t0;
-                    u64 l4 = (u64)t6;
+                    u32 l4 = (u64)t6;
                     for (;;) {
                         if ((s32)(u32)l3 < (s32)1) {
                             m11 = 0;

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 kEmptyText[] __asm__("g_71013A57F2");
+extern u8 kEmptyText[] __asm__("g_71013A57F2");
 
 struct Obj11D88D4 {
     u64 mUnk00;  // 0x00
@@ -43,36 +43,36 @@ void Fn_71011D88D4(Obj11D88D4* self) __asm__("Fn_71011D88D4");
 
 // 0x71011D88D4
 void Fn_71011D88D4(Obj11D88D4* self) {
-    self->mUnk30 = kEmptyText;
-    self->mUnk38 = 0;
-    self->mUnk20 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnkA8 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk28 = 0;
-    self->mUnk2A = 0;
-    self->mUnk70 = 0;
-    self->mUnk72 = 0;
-    self->mUnkB0 = 0;
-    self->mUnkB2 = 0;
-    self->mUnkB8 = 0;
-    self->mUnkD4 = 0;
-    At<u32>(self, 0xD7) = 0;
-    self->mUnk60 = 0;
-    self->mUnk68 = 0x7F7FFFFFFF7FFFFF;
-    At<u64>(self, 0xBC) = FloatPair(0.0f, 15.0f);
-    At<u64>(self, 0xC4) = FloatPair(0.0f, 2.0f);
-    At<u64>(self, 0xCC) = 0x7F7FFFFF00000000;
-    self->mUnk10 = 0;
-    self->mUnk18 = 0;
     self->mUnk00 = 0;
     self->mUnk08 = 0;
+    self->mUnk10 = 0;
+    self->mUnk18 = 0;
+    self->mUnk20 = 0x7F7FFFFFFF7FFFFF;
+    self->mUnk28 = 0;
+    self->mUnk2A = 0;
+    self->mUnk30 = kEmptyText;
+    self->mUnk38 = 0;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    self->mUnk68 = 0x7F7FFFFFFF7FFFFF;
+    self->mUnk70 = 0;
+    self->mUnk72 = 0;
     self->mUnk78 = 0;
     self->mUnk80 = FloatPair(0.0f, 1.0f);
-    self->mUnk98 = 0;
-    self->mUnkA0 = 0;
     self->mUnk88 = 0;
     self->mUnk90 = 0;
+    self->mUnk98 = 0;
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0x7F7FFFFFFF7FFFFF;
+    self->mUnkB0 = 0;
+    self->mUnkB2 = 0;
+    self->mUnkB8 = 0;
+    At<u64>(self, 0xBC) = FloatPair(0.0f, 15.0f);
+    At<u64>(self, 0xC4) = FloatPair(0.0f, 2.0f);
+    At<u64>(self, 0xCC) = 0x7F7FFFFF00000000;
+    self->mUnkD4 = 0;
+    At<u32>(self, 0xD7) = 0;
 }

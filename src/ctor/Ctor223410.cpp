@@ -93,7 +93,7 @@ u32 Fn_7100223410(Obj223410* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f
                     if ((u32)(v12 + 0x1u) == 0) {
                         goto tail0;
                     }
-                    u64 t5 = (u64)((u64)v12 & 0x1FFFFull);
+                    u64 t5 = (u32)v12 & 0x1FFFFu;
                     u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
                     u64 v13 = At<u64>((void*)t7, 0x0);
                     if (v13 == 0) {
@@ -222,7 +222,7 @@ u32 Fn_7100223410(Obj223410* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f
                     if ((u32)(v47 + 0x1u) == 0) {
                         goto tail0;
                     }
-                    u64 t21 = (u64)((u64)v47 & 0x1FFFFull);
+                    u64 t21 = (u32)v47 & 0x1FFFFu;
                     u64 t23 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t21];
                     u64 v48 = At<u64>((void*)t23, 0x0);
                     if (v48 == 0) {

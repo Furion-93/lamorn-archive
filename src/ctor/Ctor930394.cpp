@@ -74,7 +74,7 @@ u64 Init930394(Obj930394* self, u8* a1) {
         self->mUnk10C = At<u32>(m11, 0);  // warm 1
         Fn_710093059C(self, a1);  // warm 1
         Fn_71009304C4(self, a1);  // warm 1
-        u64 t10 = (u64)((u8*)((u64)a1 + (((u64)self->mUnkF0 & 0x1FFFFull) << 4))) + 0x570160ull;  // warm 1
+        u64 t10 = (u64)((u8*)((u64)a1 + (((u32)self->mUnkF0 & 0x1FFFFu) << 4))) + 0x570160ull;  // warm 1
         u64 v8 = At<u64>(t10, 0);  // warm 1
         ((void (*)(u64))VtableEntry(v8, 0x10))(v8);  // warm 1
         u64 r6 = TimingOf(v8);  // warm 1

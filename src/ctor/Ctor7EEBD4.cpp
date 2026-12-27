@@ -37,7 +37,7 @@ Pair2 Fn_71007EEBD4(Obj7EEBD4* self) {
     if ((u32)((u32)r0 & 0xFFFFu) == 0) {
         m30 = 1;  // cold
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u32 v0 = self->mUnk29;
             At<u32>(loc8, 0x14) = 0;

@@ -210,8 +210,8 @@ u64 Init5FCEC4(Obj5FCEC4* self, u8* a1, f32 f0) {
             m49 = m12;
             m48 = m11;
         } else {
-            u64 t17 = (u64)((u64)v19 & 0x1FFFFull);
-            u64 t18 = (u64)((u64)(u64)a1 + (t17 << 4));
+            u64 t17 = (u32)v19 & 0x1FFFFu;
+            u64 t18 = (u64)&((u8 (*)[16])((u64)a1))[t17];
             u64 t19 = (u64)((u8*)t18) + 0x570160ull;
             u64 v20 = At<u64>((void*)t19, 0x0);
             u64 m43;
@@ -312,8 +312,8 @@ u64 Init5FCEC4(Obj5FCEC4* self, u8* a1, f32 f0) {
         if ((u32)(v28 + 0x1u) == 0) {
             m75 = m48;
         } else {
-            u64 t29 = (u64)((u64)v28 & 0x1FFFFull);
-            u64 t30 = (u64)((u64)(u64)a1 + (t29 << 4));
+            u64 t29 = (u32)v28 & 0x1FFFFu;
+            u64 t30 = (u64)&((u8 (*)[16])((u64)a1))[t29];
             u64 t31 = (u64)((u8*)t30) + 0x570160ull;
             u64 v29 = At<u64>((void*)t31, 0x0);
             u64 m73;

@@ -43,8 +43,8 @@ u64 InitBDF72C(ObjBDF72C* self, u8* a1) {
         m14 = (u64)self;
     } else {
         u64 m11;
-        u64 l0 = (u64)self;
-        u64 l1 = (u64)t2;
+        u32 l0 = (u64)self;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = At<u8>(a1, 0x29);
             At<u32>(locC, 0) = 0;

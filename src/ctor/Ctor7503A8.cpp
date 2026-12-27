@@ -210,7 +210,7 @@ u64 Fn_71007503A8(Obj7503A8* self, u64 a1, u8* a2, u64 a3, u64 a4) {
                 return (u64)m25;
             }
         } else {
-            u64 t12 = (u64)((u64)v15 & 0x1FFFFull);
+            u64 t12 = (u32)v15 & 0x1FFFFu;
             u64 t13 = (u64)((Stride<16>*)(u64)a1 + t12);
             u64 t14 = (u64)((u8*)t13) + 0x570160ull;
             u64 v26 = At<u64>((void*)t14, 0x0);

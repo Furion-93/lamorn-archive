@@ -31,32 +31,32 @@ void InitFED514(ObjFED514* self);
 void InitFED514(ObjFED514* self) {
     u64 v0 = self->mUnk70;
     if (v0 != 0) {
-        self->mUnk70 = 0;  // warm 1
-        ((void (*)(u64))VtableEntry(v0, 0x8))(v0);  // warm 1
+        self->mUnk70 = 0;  // count 194
+        ((void (*)(u64))VtableEntry(v0, 0x8))(v0);  // count 194
     }
     u64 v3 = self->mUnk68;
     if (v3 != 0) {
-        self->mUnk68 = 0;  // warm 1
-        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 1
+        self->mUnk68 = 0;  // warm 10
+        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 10
     }
-    ReleaseRefAtCold((u8*)self + 0x60);
-    if (self->mUnk50 != 0) {
-        Fn_7100019F00((u8*)self + 0x38);  // warm 10
+    ReleaseRefAtCold((u8*)self + 0x60);  // count 100000
+    if (self->mUnk50 != 0) {  // count 100000
+        Fn_7100019F00((u8*)self + 0x38);  // count 197
     }
     self->mVtable = Vtable_71017BDA60;
     if (self->mUnk28 != 0) {
         u64 v12 = self->mUnk30;  // cold
         if (v12 != 0) {  // cold
-            ((void (*)(u64))VtableEntry(v12, 0x8))(v12);
+            ((void (*)(u64))VtableEntry(v12, 0x8))(v12);  // warm 2
         }
     }
     if (self->mUnk08 != 0) {
-        u64 v16 = self->mUnk10;  // warm 1
-        if (v16 != 0) {  // warm 1
-            DestroySharedArrays(v16);
-            u64 t8 = (u64)HeapOwner((void*)v16);
-            if (t8 != 0) {
-                ((void (*)(u64, u64))VtableEntry(t8, 0x30))(t8, v16);
+        u64 v16 = self->mUnk10;  // warm 3
+        if (v16 != 0) {  // warm 3
+            DestroySharedArrays(v16);  // warm 3
+            u64 t8 = (u64)HeapOwner((void*)v16);  // warm 3
+            if (t8 != 0) {  // warm 3
+                ((void (*)(u64, u64))VtableEntry(t8, 0x30))(t8, v16);  // warm 3
             }
         }
     }
@@ -64,6 +64,6 @@ void InitFED514(ObjFED514* self) {
     if (t13 == 0) {
         return;
     }
-    u64 v28 = At<u64>(At<u64>(t13, 0), 0x30);
-    ((u64 (*)(u64, void*, u64))v28)(t13, self, v28);
+    u64 v28 = At<u64>(At<u64>(t13, 0), 0x30);  // count 100000
+    ((u64 (*)(u64, void*, u64))v28)(t13, self, v28);  // count 100000
 }

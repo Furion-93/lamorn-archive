@@ -39,7 +39,7 @@ Ret65F004 Init65F004(Obj65F004* self, u8* a1, u64 a2, u32 a3) {
         m48 = v0;
         m49 = (u64)self;
     } else {
-        u64 t1 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t1 = (u32)v1 & 0x1FFFFu;
         u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t1]);
         u64 v2 = At<u64>(t3, 0);
         f32 m44;
@@ -102,7 +102,7 @@ Ret65F004 Init65F004(Obj65F004* self, u8* a1, u64 a2, u32 a3) {
                                     m16 = v0;
                                     m17 = r0;
                                 } else {
-                                    u64 t14 = (u64)((u64)v11 & 0x1FFFFull);
+                                    u64 t14 = (u32)v11 & 0x1FFFFu;
                                     u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                                     u64 v12 = At<u64>(t16, 0);
                                     f32 m12;

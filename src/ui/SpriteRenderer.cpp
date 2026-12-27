@@ -131,7 +131,6 @@ OwnedRenderer SpriteSource::MakeRenderer(const TSharedPtr<ImageSource>* self) { 
     return OwnedRenderer(true, renderer);
 }
 
-// M: two registers are swapped; equiv EQUAL (100 %)
 // 0x71008D055C
 [[gnu::noinline]] void ConstructSpriteRenderer(SpriteRenderer* self, const TSharedPtr<ImageSource>* source) {
     ConstructImageRenderer(self, source);
@@ -148,7 +147,9 @@ OwnedRenderer SpriteSource::MakeRenderer(const TSharedPtr<ImageSource>* self) { 
     self->mClipAnimation = {gNullSharedControl.WeakRef(), nullptr};
     self->mClipAnimationBit = 0;
     self->mEvents = {};
-    self->mFlags = (self->mFlags & ~ImageRenderer::kRestart) | self->GetSource()->mRestart << 3;
+    auto rhs = self->GetSource()->mRestart;
+    auto lhs = (self->mFlags & ~ImageRenderer::kRestart);
+    self->mFlags = lhs | rhs << 3;
 }
 
 // ~SpriteRenderer

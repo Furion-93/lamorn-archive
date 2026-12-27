@@ -15,7 +15,7 @@ struct Arg1_130E894 {
 u32 Fn_710130E894(Obj130E894* self, Arg1_130E894* a1) __asm__("Fn_710130E894");
 
 // 0x710130E894
-u32 Fn_710130E894(Obj130E894* self, Arg1_130E894* a1) {
+[[gnu::cold]] u32 Fn_710130E894(Obj130E894* self, Arg1_130E894* a1) {
     u64 v1 = self->mUnk30;
     u64 t0 = (u64)((u8*)At<u64>(a1->mUnk10, 0x8)) + 0x7F5F0ull;
     u64 v3 = At<u64>(t0, 0);
@@ -40,8 +40,8 @@ u32 Fn_710130E894(Obj130E894* self, Arg1_130E894* a1) {
             u64 t9 = l1 + t6 * 0x14ull;
             u32 v7 = At<u32>(t9, 0);
             u64 t10 = t6;
-            if (v7 < v6)  // warm 100
-                t10 = (u64)((u64)((u64)(l2 + t7)));  // warm 100
+            if (v7 < v6)
+                t10 = (u64)((u64)((u64)(l2 + t7)));
             u64 t11 = (u64)((v7 < v6) ? (u64)((u8*)t9 + 0x14) : l1);
             if ((s64)t10 > (s64)0) {
                 l0 = (u64)v7;
@@ -58,8 +58,8 @@ u32 Fn_710130E894(Obj130E894* self, Arg1_130E894* a1) {
         return 0;
     }
     if (At<u32>(v1, 0x100) >= At<u32>(m8, 0)) {
-        u64 v10 = At<u64>(v3, 0x60);
-        if (v10 == 0) {
+        u64 v10 = At<u64>(v3, 0x60);  // cold
+        if (v10 == 0) {  // cold
             return 0;
         }
         u64 t13 = (s64)(m8 - v4) >> 2;

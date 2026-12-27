@@ -16,14 +16,17 @@ void Init1298020(Obj1298020* self, u64 a1, u64 a2, u64 a3, u64 a4, f32 f0);
 
 // 0x7101298020
 void Init1298020(Obj1298020* self, u64 a1, u64 a2, u64 a3, u64 a4, f32 f0) {
-    alignas(16) u8 frame[0x40];
+    alignas(4) u8 loc1C[0x4];
+    alignas(8) u8 loc0[0x18];
     u64 v0 = self->mUnkC0;
     u64 v1 = (u64)(s32)self->mUnkB8;
-    At<void*>(frame, 0) = self;
-    At<u64>(frame, 0x8) = a1;
-    At<f32>(frame, 0x1C) = f0;
-    At<void*>(frame, 0x10) = (frame + 0x1C);
-    u64 r0 = Fn_7101298170(v0, v0 + (v1 << 3), frame, a3, a4);
+    At<void*>(loc0, 0x0) = self;
+    At<f32>(loc1C, 0x0) = f0;
+    At<u64>(loc0, 0x8) = a1;
+    At<void*>(loc0, 0x10) = (loc1C);
+    register u64 end __asm__("x8") = v0 + (v1 << 3);
+    asm("" : "+r"(end));
+    u64 r0 = Fn_7101298170(v0, end, loc0, a3, a4);
     u64 v2 = self->mUnkC0;
     u64 v3 = (u64)(s32)self->mUnkB8;
     Fn_7101298088((u8*)self + 0xB8, r0, v2 + (v3 << 3));

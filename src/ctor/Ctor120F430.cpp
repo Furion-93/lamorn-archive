@@ -215,7 +215,7 @@ void Init120F430(Obj120F430* self, u8* a1, f32 f0) {
                         m92 = v35;
                         m98 = v36;
                     } else {
-                        u64 t20 = (u64)((u64)v28 & 0x1FFFFull);
+                        u64 t20 = (u32)v28 & 0x1FFFFu;
                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                         u64 v39 = At<u64>((void*)t22, 0x0);
                         f32 m81;

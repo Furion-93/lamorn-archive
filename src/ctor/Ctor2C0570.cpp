@@ -264,7 +264,7 @@ Ret2C0570 Fn_71002C0570(Obj2C0570* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
         goto tail3;
     }
     {
-        u64 t62 = (u64)((u64)v9 & 0x1FFFFull);
+        u64 t62 = (u32)v9 & 0x1FFFFu;
         u64 t64 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t62];
         u64 v10 = At<u64>((void*)t64, 0x0);
         if (v10 == 0) {
@@ -313,7 +313,7 @@ Ret2C0570 Fn_71002C0570(Obj2C0570* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
             u64 m44;
             if (v16 != 0) {
                 u32 v17 = At<u32>((void*)v10, 0xC8);
-                u64 t66 = (u64)((u64)v17 & 0x1FFFFull);
+                u64 t66 = (u32)v17 & 0x1FFFFu;
                 u64 t68 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t66];
                 u64 v18 = At<u64>((void*)t68, 0x0);
                 u64 v19 = At<u64>((void*)v18, 0x0);

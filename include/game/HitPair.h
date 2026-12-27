@@ -143,7 +143,7 @@ struct HitDamage {
 
     void SetShapes(const DamageInfo::Shapes& shapes);  // 0x7100305E8C
     // deals the damage; own, other, others: the handles of DamageSource, exclude: an entity that is not damaged,
-    // place: DamageInfo::mUnk400, unkPlace: DamageInfo::mPlace. The callbacks are told what becomes of it.
+    // place: DamageInfo::mHitPlace, unkPlace: DamageInfo::mPlace. The callbacks are told what becomes of it.
     void Deal(StateContext* ctx, const u32& own, const u32& other, SmallArray<u32, 25>* others, const u32& exclude,
               const OptionalPlace* place, OptionalPlace unkPlace, const OnHealthResult& onHealthResult,
               const OnDamageOutcome& onOutcome) __asm__("Fn_7100572CA0");  // 0x7100572CA0
@@ -174,7 +174,7 @@ struct HitDamage {
         return mGetHitEntities ? mGetHitEntities() : &mHitEntities;
     }
     [[gnu::always_inline]] void SetPlace(OptionalPlace place);
-    [[gnu::always_inline]] void SetUnk400(const OptionalPlace& place);
+    [[gnu::always_inline]] void SetHitPlace(const OptionalPlace& place);
     [[gnu::always_inline]] const DamageInfo& GetAreaInfo() const { return mAreaInfo.mValid ? mAreaInfo.mValue : mInfo; }
 
     DamageInfo mInfo;                          // 0x000
@@ -185,7 +185,7 @@ struct HitDamage {
     OnDamageOutcome mOnOutcome;                // 0xB70, the same
     Delegate<void(StateContext* ctx, u32 entity, DamageInfo* info)> mBeforeDeal;  // 0xB90
     bool mHitsOnce;                                                               // 0xBB0, nobody is damaged twice
-    bool mUnkBB1;  // even a damage without an amount is dealt
+    bool mDealsZero;  // even a damage without an amount is dealt
 };
 SIZE_ASSERT(HitDamage, 0xBB8);
 OFFSET_ASSERT(HitDamage, mGetHitEntities, 0x958);
@@ -193,12 +193,12 @@ OFFSET_ASSERT(HitDamage, mOnHealthResult, 0xB50);
 
 // one of the two entities
 struct HitHalf {
-    // what else they say is not known
+    // the names are guesses from what they do; what else they say is not known
     enum : u64 {
-        kUnk6 = 1ull << 6,
-        kUnk3 = 1ull << 3,
-        kUnk16 = 1ull << 16,        // of the first half, for DamageEffect::mUnk08
-        kInstantKill = 1ull << 17,  // DamageKind::kInstantKill and kKill
+        kDamagesHealth = 1ull << 6,
+        kDealsDamage = 1ull << 3,    // of the second half: mFirst.mDamage is dealt to its entity
+        kBlocksDamage = 1ull << 16,  // of the first half: the result is HealthResult::kBlocked, DamageEffect::mUnk08 1
+        kInstantKill = 1ull << 17,   // DamageKind::kInstantKill and kKill
         kKill = 1ull << 18,
         kHitsAgain = 1ull << 22,  // the next hit need not wait for DamageHandler::Props::mIgnoreTime
         kDamagesShield = 1ull << 30,
@@ -213,7 +213,7 @@ struct HitHalf {
         return flags / kInstantKill & (DamageKind::kInstantKill | DamageKind::kKill);
     }
 
-    HitHalf(EntityHandle entity, const HitDamage& damage, u64 flags, const EnumRef& otherUnk0C,
+    HitHalf(EntityHandle entity, const HitDamage& damage, u64 flags, const EnumRef& otherDamageType,
             EntityHandle otherComponent, EntityHandle unkDEC, const OptionalPlace& place,
             const OptionalValue<Position>& position);  // 0x7100302DB0
     HitHalf(const HitHalf& other);                     // 0x71001A6800
@@ -225,8 +225,8 @@ struct HitHalf {
     static const HitHalf kNone __asm__("g_71018B0660");  // 0x71018B0660
 
     HitDamage mDamage;                          // 0x000
-    DamageLists mUnkBB8;                        // only the damage's mUnk0C
-    DamageLists mUnkCC0;                        // the damage's mLists
+    DamageLists mDamageType;                    // only DamageKind::mType
+    DamageLists mDamageProperties;              // DamageKind::mProperties
     OptionalValue<HealthResult> mHealthResult;  // 0xDC8, only when something has become of the damage
     u64 mFlags;                                 // 0xDE0
     u32 mEntity;                                // handle
@@ -234,9 +234,9 @@ struct HitHalf {
     OptionalPlace mPlace;                       // 0xDF0
     OptionalValue<Position> mPosition;          // 0xE24
     u32 mUnkE34;
-    EnumRef mOtherUnk0C;  // DamageKind::mUnk0C of the other entity's damage
+    EnumRef mOtherDamageType;  // DamageKind::mType of the other entity's damage
     u32 mOtherComponent;  // handle, of the other entity
-    bool mUnkE50;
+    bool mIsHandled;      // 0xE50, 0x71006249C8 has dealt with it and skips it from now on
 };
 SIZE_ASSERT(HitHalf, 0xE58);
 OFFSET_ASSERT(HitHalf, mFlags, 0xDE0);
@@ -266,23 +266,23 @@ struct HitRulesId {
 struct HitPair {
     struct Tail {
         [[gnu::always_inline]] Tail()
-            : mSide(HitSide::kNone), mEntity(-1), mOtherEntity(-1), mRulesId{}, mRule(-1), mUnk20(-1), mUnk24(-1) {}
+            : mSide(HitSide::kNone), mEntity(-1), mOtherEntity(-1), mRulesId{}, mRule(-1), mHitNumber(-1), mState(-1) {}
         [[gnu::always_inline]] Tail(HitSide side, u32 entity, u32 otherEntity, const HitRulesId& rulesId, s32 rule)
             : mSide(side),
               mEntity(entity),
               mOtherEntity(otherEntity),
               mRulesId(rulesId),
               mRule(rule),
-              mUnk20(-1),
-              mUnk24(-1) {}
+              mHitNumber(-1),
+              mState(-1) {}
 
         HitSide mSide;        // HitSource::mOtherSideAround
         u32 mEntity;          // handle, of HitSource::mEntity
         u32 mOtherEntity;     // handle
         HitRulesId mRulesId;  // 0x0C, of the rules that made this pair
         s32 mRule;            // 0x1C, index of the rule that applied, -1: none
-        s32 mUnk20;           // for DamageHandler::FireHitConnections
-        s32 mUnk24;           // for the listeners of the DamageHandler, 0xFFFFFFFF..4
+        s32 mHitNumber;       // for DamageHandler::FireHitConnections
+        s32 mState;           // for the listeners of the DamageHandler, 0xFFFFFFFF..4
     };
 
     // nobody is hit

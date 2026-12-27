@@ -108,8 +108,8 @@ u32 Fn_7100030FB0(Obj30FB0* self, u8* a1, u8* a2, u64 a3, u8* a4) {
         f32 v22 = G_71013BEE0C;
         u32 m59;
         f32 l0 = t34;
-        u64 l1 = 0x0;
-        u64 l2 = (u64)t40;
+        u32 l1 = 0x0;
+        u32 l2 = (u64)t40;
         for (;;) {
             f32 v23 = At<f32>(frame, 0x0);
             f32 v24 = At<f32>(frame, 0x4);
@@ -276,7 +276,7 @@ u32 Fn_7100030FB0(Obj30FB0* self, u8* a1, u8* a2, u64 a3, u8* a4) {
                     f32 l4 = m22;
                     f32 l5 = t86;
                     f32 l6 = m26;
-                    u64 l7 = 0x0;
+                    u32 l7 = 0x0;
                     for (;;) {
                         f32 t88 = v29 * l5;
                         f32 t89 = v30 * l5;

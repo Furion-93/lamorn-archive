@@ -41,7 +41,7 @@ void Fn_7100175E0C(Obj175E0C* self, u8* a1) {
     u64 v1 = At<u64>((void*)v0, 0x20);
     u64 r0 = ((u64 (*)(void*))v1)(a1);
     if (!((u32)r0 == 0)) {
-        u64 l0 = 0x0;
+        u32 l0 = 0x0;
         for (;;) {
             u64 v2 = At<u64>(a1, 0x0);
             u64 v3 = At<u64>((void*)v2, 0x30);
@@ -63,7 +63,7 @@ void Fn_7100175E0C(Obj175E0C* self, u8* a1) {
                 if ((u32)r4 == 0) {
                     break;
                 } else {
-                    u64 l1 = 0x0;
+                    u32 l1 = 0x0;
                     for (;;) {
                         u64 v9 = At<u64>(a1, 0x0);
                         u64 v10 = At<u64>((void*)v9, 0x30);

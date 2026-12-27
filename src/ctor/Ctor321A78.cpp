@@ -1082,7 +1082,7 @@ void Fn_7100321A78(Obj321A78* self, u64 a1, f32 f0) {
   u32 v376 = At<u32>((void*)m368, 0x0);
   if (!((u32)(v376 + 0x1u) == 0)) {
    u64 v377 = At<u64>(frame, 0x10);
-   u64 t305 = (u64)((u64)v376 & 0x1FFFFull);
+   u64 t305 = (u32)v376 & 0x1FFFFu;
    u64 t306 = (u64)&((Stride<16>*)(v377))[t305];
    u64 t307 = (u64)((u8*)t306) + 0x570160ull;
    u64 v378 = At<u64>((void*)t307, 0x0);

@@ -84,7 +84,7 @@ u64 Fn_7100360A3C(Obj360A3C* self, u8* a1) {
     u32 v8 = At<u32>(v0, 0x8);
     u64 l2 = m5;
     u64 l3 = m7;
-    u64 l4 = (u64)m8;
+    u32 l4 = (u64)m8;
     u64 l5 = m9;
     for (;;) {  // warm
         if ((u32)l4 == 0) {  // cold

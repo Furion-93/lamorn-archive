@@ -31,7 +31,7 @@ u64 Fn_7100CDAF24(ObjCDAF24* self, u64 a1, u64 a2, u64 a3, f32 f0) {
     if ((u32)(v0 + 1) == 0) {
         m31 = 0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
@@ -65,7 +65,7 @@ u64 Fn_7100CDAF24(ObjCDAF24* self, u64 a1, u64 a2, u64 a3, f32 f0) {
         }
     } else {
         if (((u32)self->mUnk1F4) != 0) {
-            u64 t4 = (u64)((u64)self->mUnk144 & 0x1FFFFull);
+            u64 t4 = (u32)self->mUnk144 & 0x1FFFFu;
             u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + t4));
             u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
             u64 v8 = At<u64>(t6, 0);

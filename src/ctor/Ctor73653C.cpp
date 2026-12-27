@@ -127,7 +127,7 @@ u64 Init73653C(Obj73653C* self, u64 a1, u64 a2, u64 a3, f32 f0) {
             u32 v15 = At<u32>(m19, 0xC8);
             At<f32>(m19, 0x490) = m33;
             At<f32>(m19, 0x494) = m32;
-            u64 t10 = (u64)v15 & 0x1FFFFull;
+            u64 t10 = (u32)v15 & 0x1FFFFu;
             At<f32>(m19, 0x498) = m31;
             u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + t10));
             u8* t12 = (u8*)((u64)(t11) + 0x570160ull);

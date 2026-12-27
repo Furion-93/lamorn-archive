@@ -247,7 +247,7 @@ void Fn_710023F930(Obj23F930* self, u8* a1, u64 a2, u8* a3) {
             case 0:
             case 1:
                 {
-                    u64 t51 = (u64)((u64)v0 & 0x1FFFFull);
+                    u64 t51 = (u32)v0 & 0x1FFFFu;
                     u64 t52 = (u64)((Stride<16>*)(u64)a1 + t51);
                     u64 t53 = (u64)((u8*)t52) + 0x570160ull;
                     u64 v42 = At<u64>((void*)t53, 0x0);
@@ -433,8 +433,8 @@ void Fn_710023F930(Obj23F930* self, u8* a1, u64 a2, u8* a3) {
                 break;
             case 14:
                 {
-                    u64 t94 = (u64)((u64)v0 & 0x1FFFFull);
-                    u64 t95 = (u64)((u64)(u64)a1 + (t94 << 4));
+                    u64 t94 = (u32)v0 & 0x1FFFFu;
+                    u64 t95 = (u64)&((u8 (*)[16])((u64)a1))[t94];
                     u64 t96 = (u64)((u8*)t95) + 0x570160ull;
                     u64 v71 = At<u64>((void*)t96, 0x0);
                     if (!(v71 == 0)) {
@@ -477,8 +477,8 @@ void Fn_710023F930(Obj23F930* self, u8* a1, u64 a2, u8* a3) {
                 break;
             case 6:
                 {
-                    u64 t103 = (u64)((u64)v0 & 0x1FFFFull);
-                    u64 t104 = (u64)((u64)(u64)a1 + (t103 << 4));
+                    u64 t103 = (u32)v0 & 0x1FFFFu;
+                    u64 t104 = (u64)&((u8 (*)[16])((u64)a1))[t103];
                     u64 t105 = (u64)((u8*)t104) + 0x570160ull;
                     u64 v85 = At<u64>((void*)t105, 0x0);
                     if (!(v85 == 0)) {

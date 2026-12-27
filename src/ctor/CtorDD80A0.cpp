@@ -51,7 +51,7 @@ u64 InitDD80A0(ObjDD80A0* self, u8* a1, u32 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
         u64 m21;
         u64 m22;
         u32 m16;
-        u64 l0 = 0x0;
+        u32 l0 = 0x0;
         u64 l1 = (u64)v0;
         u64 l2 = a4;
         u64 l3 = a5;

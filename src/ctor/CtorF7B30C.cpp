@@ -700,7 +700,7 @@ void Fn_7100F7B30C(ObjF7B30C* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, u64 
         for (;;) {
             u32 v90 = At<u32>((void*)l1, 0x0);
             if (!((u32)(v90 + 0x1u) == 0)) {
-                u64 t68 = (u64)((u64)v90 & 0x1FFFFull);
+                u64 t68 = (u32)v90 & 0x1FFFFu;
                 u64 t70 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t68];
                 u64 v91 = At<u64>((void*)t70, 0x0);
                 if (!(v91 == 0)) {

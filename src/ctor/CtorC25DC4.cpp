@@ -72,9 +72,8 @@ u64 InitC25DC4(ObjC25DC4* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0) {
                     m81 = l0;
                     m82 = l1;
                 } else {
-                    u64 t3 = (u64)((u64)v7 & 0x1FFFFull);
-                    u64 t4 = (u64)(t3 << 4);
-                    u64 t5 = (u64)((u8*)a1 + 0x570160) + t4;
+                    u64 t3 = (u32)v7 & 0x1FFFFu;
+                    u64 t5 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t3];
                     u64 v8 = At<u64>((void*)t5, 0x0);
                     void* m12;
                     void* m13;
@@ -131,11 +130,10 @@ u64 InitC25DC4(ObjC25DC4* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0) {
                     }
                     f32 v13 = At<f32>((void*)m12, 0x0);
                     u32 v14 = self->mUnk38;
-                    u64 t7 = (u64)((u64)v14 & 0x1FFFFull);
+                    u64 t7 = (u32)v14 & 0x1FFFFu;
                     f32 v15 = At<f32>((void*)m13, 0x0);
                     f32 v16 = At<f32>((void*)m10, 0x0);
-                    u64 t8 = (u64)(t7 << 4);
-                    u64 t9 = (u64)((u8*)a1 + 0x570160) + t8;
+                    u64 t9 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t7];
                     u64 v17 = At<u64>((void*)t9, 0x0);
                     u64 v18 = At<u64>((void*)v17, 0x0);
                     u64 v19 = At<u64>((void*)v18, 0x10);

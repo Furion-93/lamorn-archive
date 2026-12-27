@@ -75,7 +75,7 @@ u64 InitEC0A70(ObjEC0A70* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 m28 = l8;
                 m29 = l9;
             } else {
-                u64 t0 = (u64)((u64)v2 & 0x1FFFFull);
+                u64 t0 = (u32)v2 & 0x1FFFFu;
                 u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
                 u64 v3 = At<u64>((void*)t2, 0x0);
                 u64 m22;
@@ -268,7 +268,7 @@ u64 InitEC0A70(ObjEC0A70* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 goto tail2;
             }
             {
-                u64 t17 = (u64)((u64)v32 & 0x1FFFFull);
+                u64 t17 = (u32)v32 & 0x1FFFFu;
                 u64 t19 = (u64)&((Elem10*)((u8*)m44 + 0x570160))[t17];
                 u64 v33 = At<u64>((void*)t19, 0x0);
                 if (v33 == 0) {

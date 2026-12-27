@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/HeapFreeSel.h"
 #include "util/RawMemory.h"
 
@@ -36,11 +37,11 @@ void InitF3871C(ObjF3871C* self);
 void InitF3871C(ObjF3871C* self) {
     u8* v0 = (u8*)self->mUnk558;
     if (v0 != 0) {
-        HeapFree(v0);  // cold
+        HeapFree(v0);  // count 4
     }
     u8* v7 = (u8*)self->mUnk3F0;
     if (v7 != 0) {
-        HeapFree(v7);  // cold
+        HeapFree(v7);  // count 3
     }
     u64 v14 = self->mUnkD0;
     u64 m29;
@@ -50,10 +51,10 @@ void InitF3871C(ObjF3871C* self) {
         Pair2 p2 = TreePool6C7D98_FreeTree((u8*)self + 0xA8, v14);
         m29 = p2.y;
     }
-    u32 v15 = self->mUnk80;
     At<u32>(self, 0xD4) = 0;
     At<u64>(self, 0xCC) = 0;
     At<u64>(self, 0xC4) = 0;
+    u32 v15 = self->mUnk80;
     At<u64>(self, 0xBC) = 0;
     u64 m41;
     if (v15 == 0) {
@@ -82,23 +83,23 @@ void InitF3871C(ObjF3871C* self) {
     u32 v22 = self->mUnk28;
     u64 m59;
     if (v22 != 0) {
-        u64 v23 = self->mUnk30;  // cold
-        u64 m53;  // cold
-        if (v23 == 0) {  // cold
-            m53 = m47;  // cold
+        u64 v23 = self->mUnk30;  // count 1
+        u64 m53;  // count 1
+        if (v23 == 0) {  // count 1
+            m53 = m47;  // count 1
         } else {
-            Pair2 p5 = ((Pair2 (*)(u64, u64))VtableEntry(v23, 0x8))(v23, m47);  // cold
-            m53 = p5.y;  // cold
+            Pair2 p5 = ((Pair2 (*)(u64, u64))VtableEntry(v23, 0x8))(v23, m47);  // count 1
+            m53 = p5.y;  // count 1
         }
-        m59 = m53;  // cold
+        m59 = m53;  // count 1
     } else {
         m59 = m47;
     }
     if (self->mUnk08 != 0) {
-        u64 v27 = self->mUnk10;  // cold
-        if (v27 != 0) {  // cold
-            DestroySharedArrays(v27, m59);  // cold
-            HeapFree((void*)v27);  // cold
+        u64 v27 = self->mUnk10;  // count 2
+        if (v27 != 0) {  // count 2
+            DestroySharedArrays(v27, m59);  // count 2
+            HeapFree((void*)v27);  // count 2
         }
     }
     HeapFreeSel(self);  // inline HeapFreeSel

@@ -27,7 +27,7 @@ u64 GetF73CFC(ObjF73CFC* self, u8* a1, u64 a2, u64 a3, u64 a4) {
     if ((u32)(v1 + 1) == 0) {
         return 3;
     }
-    u64 t0 = (u64)v1 & 0x1FFFFull;
+    u64 t0 = (u32)v1 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v2 = At<u64>(t2, 0);
     if (v2 == 0) {
@@ -48,7 +48,7 @@ u64 GetF73CFC(ObjF73CFC* self, u8* a1, u64 a2, u64 a3, u64 a4) {
     if ((u32)(v7 + 1) == 0) {
         return 3;
     }
-    u64 t4 = (u64)v7 & 0x1FFFFull;
+    u64 t4 = (u32)v7 & 0x1FFFFu;
     u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
     u64 v8 = At<u64>(t6, 0);
     if (v8 == 0) {

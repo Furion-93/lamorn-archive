@@ -115,7 +115,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
         m1 = t0;
     }
     u32 v4 = At<u32>((void*)m1, 0x0);
-    u64 t1 = (u64)((u64)v4 & 0x1FFFFull);
+    u64 t1 = (u32)v4 & 0x1FFFFu;
     u64 v5 = At<u64>(frame, 0x68);
     u64 v6 = At<u64>(a1, 0x6F0260);
     u64 v7 = self->mUnk20;
@@ -160,7 +160,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
         goto tail0;
     }
     {
-        u64 t7 = (u64)((u64)v17 & 0x1FFFFull);
+        u64 t7 = (u32)v17 & 0x1FFFFu;
         u64 t9 = (u64)&((Elem10*)((u8*)v5 + 0x570160))[t7];
         u64 v18 = At<u64>((void*)t9, 0x0);
         if (v18 == 0) {
@@ -317,7 +317,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
                 goto tail3;
             }
             {
-                u64 t36 = (u64)((u64)v48 & 0x1FFFFull);
+                u64 t36 = (u32)v48 & 0x1FFFFu;
                 u64 t38 = (u64)&((Elem10*)((u8*)v5 + 0x570160))[t36];
                 u64 v49 = At<u64>((void*)t38, 0x0);
                 if (v49 == 0) {
@@ -931,7 +931,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
                                             m511 = l23;
                                             m515 = l25;
                                         } else {
-                                            u64 t100 = (u64)((u64)v137 & 0x1FFFFull);
+                                            u64 t100 = (u32)v137 & 0x1FFFFu;
                                             u64 t102 = (u64)&((Elem10*)((u8*)v5 + 0x570160))[t100];
                                             u64 v138 = At<u64>((void*)t102, 0x0);
                                             f32 m494;
@@ -1229,7 +1229,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
                                                                                     goto tail22;
                                                                                 }
                                                                                 {
-                                                                                    u64 t137 = (u64)((u64)v201 & 0x1FFFFull);
+                                                                                    u64 t137 = (u32)v201 & 0x1FFFFu;
                                                                                     u64 t139 = (u64)&((Elem10*)((u8*)v5 + 0x570160))[t137];
                                                                                     u64 v202 = At<u64>((void*)t139, 0x0);
                                                                                     if (v202 == 0) {
@@ -1315,7 +1315,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
                                                                                             if ((u32)(v225 + 0x1u) == 0) {
                                                                                                 goto tail25;
                                                                                             } else {
-                                                                                                u64 t145 = (u64)((u64)v225 & 0x1FFFFull);
+                                                                                                u64 t145 = (u32)v225 & 0x1FFFFu;
                                                                                                 u64 t147 = (u64)&((Elem10*)((u8*)v5 + 0x570160))[t145];
                                                                                                 u64 v226 = At<u64>((void*)t147, 0x0);
                                                                                                 if (v226 == 0) {
@@ -1722,7 +1722,7 @@ void InitF2E70(ObjF2E70* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f
             goto tail33;
         }
         {
-            u64 t195 = (u64)((u64)v261 & 0x1FFFFull);
+            u64 t195 = (u32)v261 & 0x1FFFFu;
             u64 t197 = (u64)&((Elem10*)((u8*)v5 + 0x570160))[t195];
             u64 v262 = At<u64>((void*)t197, 0x0);
             u32 m700;

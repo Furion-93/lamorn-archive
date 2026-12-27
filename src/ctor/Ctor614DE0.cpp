@@ -83,7 +83,7 @@ void Init614DE0(Obj614DE0* self, u64 a1, f32 f0) {
         m64 = 0x0;
     } else {
         u64 v8 = At<u64>(loc4, 0xC);
-        u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
+        u64 t4 = (u32)v7 & 0x1FFFFu;
         u64 t5 = (u64)&((Stride<16>*)(v8))[t4];
         u64 t6 = (u64)((u8*)t5) + 0x570160ull;
         u64 v9 = At<u64>((void*)t6, 0x0);
@@ -165,7 +165,7 @@ void Init614DE0(Obj614DE0* self, u64 a1, f32 f0) {
     f32 t22 = (m70 > 0.0f) ? t21 : 1.0f;
     if (!((u32)(v24 + 0x1u) == 0)) {
         u64 v25 = At<u64>(loc4, 0xC);
-        u64 t23 = (u64)((u64)v24 & 0x1FFFFull);
+        u64 t23 = (u32)v24 & 0x1FFFFu;
         u64 t24 = (u64)&((Stride<16>*)(v25))[t23];
         u64 t25 = (u64)((u8*)t24) + 0x570160ull;
         u64 v26 = At<u64>((void*)t25, 0x0);

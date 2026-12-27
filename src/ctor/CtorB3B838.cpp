@@ -40,7 +40,7 @@ u64 Fn_7100B3B838(ObjB3B838* self, u8* a1) {
     alignas(16) u8 frame[0x130];
     u32 v0 = self->mUnk628;
     At<void*>(frame, 0x30) = a1;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t1 = (u64)((u64)((u64)a1 + 0x38) + (t0 << 4));
     u64 t2 = (u64)((u8*)t1) + 0x570128ull;
     u64 v1 = At<u64>((void*)t2, 0x0);

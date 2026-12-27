@@ -14,7 +14,7 @@ u64 Free(u64) __asm__("_Z4FreePv");
 u64 ParamUserUnk18(void*) __asm__("_Z14ParamUserUnk18PK9ParamUser");
 Result StartAudioStream(u64, void*) __asm__("_Z16StartAudioStreamP12StreamSourceP17AudioStreamParams");
 Result TranslationMatrix(u64) __asm__("_Z17TranslationMatrixRK5Vec3f");
-void RawMemcpy(void*, void*, u64) __asm__("memcpy");
+void RawMemcpy(void*, void*, u32) __asm__("memcpy");
 
 struct Obj10234B0 {
     u8 mPad00[0x20];
@@ -33,7 +33,7 @@ struct Ret10234B0 {
 Ret10234B0 Init10234B0(Obj10234B0* self, u64 a1, u64 a2);
 
 // 0x71010234B0
-Ret10234B0 Init10234B0(Obj10234B0* self, u64 a1, u64 a2) {
+[[gnu::cold]] Ret10234B0 Init10234B0(Obj10234B0* self, u64 a1, u64 a2) {
     alignas(16) u8 frame[0xB0];
     Ret10234B0 ret;
     u64 v1 = (u64)(s32)At<u32>(self->mUnk30, 0x18);
@@ -50,27 +50,24 @@ Ret10234B0 Init10234B0(Obj10234B0* self, u64 a1, u64 a2) {
             ret.mUnk00 = 0xFFFFFFFF;
             m2 = (u64)self;
         } else {
-            At<u8>(frame, 0x24) = 0;
             At<u32>(frame, 0x14) = 0xFF000100;
             At<u64>(frame, 0x18) = 0x2BF800000;
+            At<u8>(frame, 0x24) = 0;
+            At<u64>(frame, 0x28) = FloatPair(1.0f, 1.0f);
+            At<u64>(frame, 0x30) = 0;
             At<u64>(frame, 0x38) = FloatPair(0.0f, 1.0f);
             At<u64>(frame, 0x40) = FloatBits(-1.0f);
             At<u64>(frame, 0x48) = FloatPair(1.0f, -1.0f);
             At<u64>(frame, 0x50) = FloatPair(0.0f, -1.0f);
             At<u64>(frame, 0x58) = FloatPair(-1.0f, -1.0f);
-            At<u64>(frame, 0x28) = FloatPair(1.0f, 1.0f);
-            At<u64>(frame, 0x30) = 0;
             RawMemcpy(frame + 0x60, kIdentity, 0x30);
             u64 v4 = self->mUnk20;
-            At<u64>(frame, 0x90) = FloatPair(1.0f, 1.0f);
             At<u64>(frame, 0x98) = FloatPair(1.0f, 1.0f);
+            At<u64>(frame, 0x90) = FloatPair(1.0f, 1.0f);
             At<u64>(frame, 0xA0) = 0;
             At<u64>(frame, 0xA8) = 0;
             u64 r1 = QuadOf(v4);
-            u64 v5 = At<u64>(r1, 0);
-            u64 v6 = At<u64>(r1, 0x8);
-            At<u64>(frame, 0) = v5;
-            At<u64>(frame, 0x8) = v6;
+            At<Words<0x10>>(frame, 0x0) = At<Words<0x10>>(r1, 0x0);
             u64 r2 = ParamUserUnk18(self);
             At<u32>(frame, 0x10) = At<u32>(r2, 0);
             if (At<u8>(self->mUnk30, 0x2D) == 0) {

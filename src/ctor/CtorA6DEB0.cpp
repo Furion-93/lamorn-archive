@@ -45,6 +45,7 @@ void Fn_7100A6DEB0(ObjA6DEB0* self, Arg1_A6DEB0* a1) __asm__("Fn_7100A6DEB0");
 void Fn_7100A6DEB0(ObjA6DEB0* self, Arg1_A6DEB0* a1) {
     self->mUnk00 = a1->mUnk00;
     self->mUnk04 = 0;
+    asm volatile("" : : "r"(self));
     RawMemcpy((u8*)self + 0x8, kIdentity, 0x30);
     self->mUnk38 = 0xFFFFFFFF;
     At<u64>(self, 0x3C) = 0;

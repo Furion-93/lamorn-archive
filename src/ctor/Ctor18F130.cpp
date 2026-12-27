@@ -52,7 +52,7 @@ u64 Fn_710018F130(Obj18F130* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                 m38 = l8;  // warm 1
                 m39 = l9;  // warm 1
             } else {
-                u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);  // warm 1
+                u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);  // warm 1
                 u64 v3 = At<u64>(t2, 0);  // warm 1
                 u64 m32;  // warm 1
                 u64 m33;  // warm 1

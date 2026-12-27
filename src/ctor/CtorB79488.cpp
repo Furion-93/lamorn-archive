@@ -8,7 +8,7 @@ struct Result {
     u8 mData[0x18];
 };
 
-Result Fn_71001B5378(void*, u64, u64, u64, u32, u64, u32, u32, void*, u64) __asm__("Fn_71001B5378");
+Result Fn_71001B5378(void*, u64, u64, u64, u32, u64, s32, u32, void*, u64) __asm__("Fn_71001B5378");
 
 struct ObjB79488;
 
@@ -27,20 +27,18 @@ RetB79488 Fn_7100B79488(ObjB79488* self, u64 a1, u64 a2, u32 a3, u64 a4, u32 a5,
                         u64 a7) __asm__("Fn_7100B79488");
 
 // 0x7100B79488
-RetB79488 Fn_7100B79488(ObjB79488* self, u64 a1, u64 a2, u32 a3, u64 a4, u32 a5, Arg6_B79488* a6, u64 a7) {
-    alignas(16) u8 frame[0x40];
+RetB79488 Fn_7100B79488(ObjB79488* self, u64 a1, u64 a2, u32 a3, u64 a4, u32 a5, Arg6_B79488* a6, u64 a7) {  // hot
+    alignas(4) u8 loc10[0x20];
+    alignas(8) u8 loc0[0x10];
     RetB79488 ret;
-    u64 v0 = a6->mUnk00;
+    At<u64>(loc10, 0x0) = (u64)(a6->mUnk00);
     u64 v1 = a6->mUnk08;
-    At<u64>(frame, 0x10) = v0;
-    At<u64>(frame, 0x18) = v1;
-    u64 v2 = a6->mUnk10;
-    u64 v3 = a6->mUnk18;
-    At<u64>(frame, 0x20) = v2;
-    At<u64>(frame, 0x28) = v3;
-    if (v3 != 0) {
-        At<void*>(frame, 0x10) = (frame + 0x10);  // cold
+    At<u64>(loc10, 0x10) = (u64)(a6->mUnk10);
+    At<u64>(loc10, 0x8) = v1;
+    At<u64>(loc10, 0x18) = (u64)(a6->mUnk18);
+    if ((u64)(a6->mUnk18) != 0) {
+        At<void*>(loc10, 0x0) = (loc10);  // cold
     }
-    new (&ret) Result(Fn_71001B5378(self, a1, a2, 0, (u64)(u32)a3, a4, (u64)(u32)a5, 0, frame + 0x10, a7));
+    new (&ret) Result(Fn_71001B5378(self, a1, a2, 0, (u64)(u32)a3, a4, (u64)(u32)a5, 0, loc10, a7));
     return ret;
 }

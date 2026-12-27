@@ -6,7 +6,7 @@
 #include "game/HitSource.h"
 
 // 0x710034A008
-[[gnu::cold]] HitDamage::HitDamage(const DamageInfo& info) : mInfo(info), mHitsOnce(false), mUnkBB1(true) {}
+[[gnu::cold]] HitDamage::HitDamage(const DamageInfo& info) : mInfo(info), mHitsOnce(false), mDealsZero(true) {}
 
 // 0x7100302F70
 [[gnu::cold]] HitDamage::HitDamage(const HitDamage& other) = default;  // hot
@@ -80,11 +80,12 @@ void HitDamage::DealToPart(StateContext* ctx, const u32& own, const u32& other, 
 }
 
 // 0x7100306388 (M, equiv: no difference): register choice
-[[gnu::cold]] HitDamage WithHitFlags(const HitDamage& damage, u64 flags, const s32& unk3F8) {  // hot
+[[gnu::cold]] HitDamage WithHitFlags(const HitDamage& damage, u64 flags, const s32& sourceComponent) {  // hot
     HitDamage result(damage);
-    Copy(result.mInfo, AddFlags(damage.mInfo, HitHalf::GetDamageFlags(flags), unk3F8));
+    Copy(result.mInfo, AddFlags(damage.mInfo, HitHalf::GetDamageFlags(flags), sourceComponent));
     if (result.mAreaInfo.mValid) {
-        const DamageInfo& info = AddFlags(damage.mAreaInfo.mValue, HitHalf::GetDamageFlags(flags), unk3F8);  // cold
+        const DamageInfo& info =
+            AddFlags(damage.mAreaInfo.mValue, HitHalf::GetDamageFlags(flags), sourceComponent);              // cold
         result.mAreaInfo = info;                                                                             // cold
     }
     return result;
@@ -125,24 +126,24 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
     if (mAreaInfo.mValid)
         mAreaInfo.mValue.mPlace = place;
 }
-[[gnu::always_inline]] inline void HitDamage::SetUnk400(const OptionalPlace& place) {
-    mInfo.mUnk400 = place;
+[[gnu::always_inline]] inline void HitDamage::SetHitPlace(const OptionalPlace& place) {
+    mInfo.mHitPlace = place;
     if (mAreaInfo.mValid)
-        mAreaInfo.mValue.mUnk400 = place;
+        mAreaInfo.mValue.mHitPlace = place;
 }
 
 // 0x7100572CA0 (M, tools/synth/HitDamageDeal.py: REAL-EQUAL): block layout
 [[gnu::noinline]] void HitDamage::Deal(StateContext* ctx, const u32& own, const u32& other,
                                        SmallArray<u32, 25>* others, const u32& exclude, const OptionalPlace* place,
                                        OptionalPlace unkPlace, const OnHealthResult& onHealthResult,
-                                       const OnDamageOutcome& onOutcome) {  // hot
+                                       const OnDamageOutcome& onOutcome) {
     HitEntities* hit = GetHitEntities();
     if (!mHitsOnce)
         hit->Clear();
     hit->Add(exclude);
     HandleSpan ignored(&hit->mHandles.begin()->mHandle, hit->mHandles.mState.mCount);
     SetPlace(unkPlace);
-    SetUnk400(*place);
+    SetHitPlace(*place);
     DealInfos(ctx, own, other, *others, ignored, onHealthResult, onOutcome, mInfo, GetAreaInfo());
 }
 
@@ -151,12 +152,12 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
                                             const SmallArray<u32, 25>& others, const HandleSpan& ignored,
                                             const OnHealthResult& onHealthResult, const OnDamageOutcome& onOutcome,
                                             DamageInfo& info, const DamageInfo& areaInfo) {  // hot
-    bool isNothing = info.mKind.mAmountMask == 0 && __builtin_fabsf(info.mTotalAmount) < kAsGoodAsZero && !mUnkBB1 &&
+    bool isNothing = info.mKind.mAmountMask == 0 && __builtin_fabsf(info.mTotalAmount) < kAsGoodAsZero && !mDealsZero &&
                      !info.mOverTime.mValid && !(info.mKind.mFlags & DamageKind::kInstantKill);
     if (!isNothing) {
         if (mBeforeDeal)
             mBeforeDeal(ctx, other, &info);  // cold
-        info.mUnk461 = mUnkBB1;
+        info.mDealsZero = mDealsZero;
         mOnHealthResult = onHealthResult;  // inline operator=
         mOnOutcome = onOutcome;            // inline operator=
 
@@ -169,7 +170,7 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
         if (other != 0xFFFFFFFF) {
             DamageSource source(own, other, others);
             SpreadDamage(ctx, source, info, areaInfo, tellHealthResult, ignored, tellOutcome);
-        } else if (info.mKind.mUnk04 != -1 && info.mRadius > 0.0f) {                           // cold
+        } else if (info.mKind.mDealer != DamageKind::kNobody && info.mRadius > 0.0f) {         // cold
             DamageArea(ctx, own, info, ignored, tellHealthResult, tellOutcome, HandleSpan());  // cold
         }
     }

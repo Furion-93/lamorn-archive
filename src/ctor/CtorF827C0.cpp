@@ -81,7 +81,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         u32 v1 = (u32)At<u8>((void*)v0, 0x12A);
         if (v1 != 0) {
             u32 v2 = self->mUnkC8;
-            u64 t0 = (u64)((u64)v2 & 0x1FFFFull);
+            u64 t0 = (u32)v2 & 0x1FFFFu;
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
             u64 t2 = (u64)((u8*)t1) + 0x570160ull;
             u64 v3 = At<u64>((void*)t2, 0x0);
@@ -102,7 +102,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             u32 v12 = (u32)At<u8>((void*)r1, 0x70);
             if (!(v12 != 0)) {
                 u32 v13 = self->mUnkC8;
-                u64 t6 = (u64)((u64)v13 & 0x1FFFFull);
+                u64 t6 = (u32)v13 & 0x1FFFFu;
                 u64 t7 = (u64)((Stride<16>*)(u64)a1 + t6);
                 u64 t8 = (u64)((u8*)t7) + 0x570160ull;
                 u64 v14 = At<u64>((void*)t8, 0x0);
@@ -117,7 +117,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         f32 v18 = At<f32>(self, 0x444);
         At<u32>(self, 0x444) = 0x0;
         u32 v19 = self->mUnkC8;
-        u64 t10 = (u64)((u64)v19 & 0x1FFFFull);
+        u64 t10 = (u32)v19 & 0x1FFFFu;
         self->mUnk448 = v18;
         u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
         u64 v20 = At<u64>((void*)t12, 0x0);
@@ -128,7 +128,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         u64 v24 = At<u64>((void*)v23, 0x0);
         At<u64>((void*)v24, 0x4E0) = 0x0;
         u32 v25 = self->mUnkC8;
-        u64 t13 = (u64)((u64)v25 & 0x1FFFFull);
+        u64 t13 = (u32)v25 & 0x1FFFFu;
         u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
         u64 v26 = At<u64>((void*)t15, 0x0);
         u64 v27 = At<u64>((void*)v26, 0x0);
@@ -165,7 +165,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         u32 v39 = (u32)self->mUnk480;
         if (!(v39 == 0)) {
             u32 v40 = self->mUnkC8;
-            u64 t20 = (u64)((u64)v40 & 0x1FFFFull);
+            u64 t20 = (u32)v40 & 0x1FFFFu;
             u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
             u64 v41 = At<u64>((void*)t22, 0x0);
             u64 v42 = At<u64>((void*)v41, 0x0);
@@ -247,8 +247,8 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 f32 t46 = __builtin_fabsf(t44);
                 if (!((!(t46 < v61)) ? !(t44 > t45) : 1)) {
                     u32 v62 = self->mUnkD8;
-                    u64 t47 = (u64)((u64)v62 & 0x1FFFFull);
-                    u64 t48 = (u64)((u64)(u64)a1 + (t47 << 4));
+                    u64 t47 = (u32)v62 & 0x1FFFFu;
+                    u64 t48 = (u64)&((u8 (*)[16])((u64)a1))[t47];
                     u64 t49 = (u64)((u8*)t48) + 0x570160ull;
                     u64 v63 = At<u64>((void*)t49, 0x0);
                     u64 v64 = At<u64>((void*)v63, 0x0);
@@ -288,7 +288,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 m85 = a1;
             } else {
                 u32 v73 = self->mUnkC8;
-                u64 t57 = (u64)((u64)v73 & 0x1FFFFull);
+                u64 t57 = (u32)v73 & 0x1FFFFu;
                 u64 t59 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t57];
                 u64 v74 = At<u64>((void*)t59, 0x0);
                 u64 v75 = At<u64>((void*)v74, 0x0);
@@ -300,7 +300,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 u32 v80 = (u32)At<u8>((void*)v79, 0x12A);
                 if (!(v80 == 0)) {
                     u32 v81 = self->mUnkC8;
-                    u64 t60 = (u64)((u64)v81 & 0x1FFFFull);
+                    u64 t60 = (u32)v81 & 0x1FFFFu;
                     u64 t62 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t60];
                     u64 v82 = At<u64>((void*)t62, 0x0);
                     u64 v83 = At<u64>((void*)v82, 0x0);
@@ -319,7 +319,7 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 u32 v87 = self->mUnkC8;
                 self->mUnk438 = r12.f0;
                 self->mUnk43C = r12.f1;
-                u64 t66 = (u64)((u64)v87 & 0x1FFFFull);
+                u64 t66 = (u32)v87 & 0x1FFFFu;
                 self->mUnk440 = r12.f2;
                 u64 t68 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t66];
                 u64 v88 = At<u64>((void*)t68, 0x0);
@@ -349,8 +349,8 @@ void InitF827C0(ObjF827C0* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     u64 v97 = At<u64>((void*)v96, 0x180);
     ((void (*)(u64, void*, u32, u64, f32, f32, f32, f32, f32, f32))v97)(v95, m101, (u64)(u32)a2, a3, f0, JUNK_S(1), JUNK_S(2), JUNK_S(3), JUNK_S(4), JUNK_S(5));
     u32 v98 = At<u32>((void*)m102, 0xC8);
-    u64 t71 = (u64)((u64)v98 & 0x1FFFFull);
-    u64 t72 = (u64)((u64)(u64)m101 + (t71 << 4));
+    u64 t71 = (u32)v98 & 0x1FFFFu;
+    u64 t72 = (u64)&((u8 (*)[16])((u64)m101))[t71];
     u64 t73 = (u64)((u8*)t72) + 0x570160ull;
     u64 v99 = At<u64>((void*)t73, 0x0);
     u64 v100 = At<u64>((void*)v99, 0x0);

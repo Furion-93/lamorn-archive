@@ -30,7 +30,7 @@ u64 Init207044(Obj207044* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     alignas(4) u8 loc1C[0x44];
     u64 v0 = (u64)(s32)self->mUnkB8;
-    u64 m60;
+    u32 m60;
     void* m59;
     u64 m57;
     if ((u32)v0 == 0) {
@@ -52,15 +52,15 @@ u64 Init207044(Obj207044* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
         f32 l7 = f7;
         u64 l8 = (u64)self;
         u64 l9 = (u64)a1;
-        u64 l10 = a2;
+        u32 l10 = a2;
         u64 l11 = v2;
         u64 l12 = 0;
         u64 l13 = v0 << 2;
-        u64 l14 = a3;
-        u64 l15 = a4;
-        u64 l16 = a5;
-        u64 l17 = a6;
-        u64 l18 = a7;
+        u32 l14 = a3;
+        u32 l15 = a4;
+        u32 l16 = a5;
+        u32 l17 = a6;
+        u32 l18 = a7;
         for (;;) {
             u32 v3 = At<u32>(l11, 0);
             u64 m42;

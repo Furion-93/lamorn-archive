@@ -23,7 +23,7 @@ struct Arg4_E94FF0 {
 Floats3f Fn_7100E94FF0(ObjE94FF0* self, u64 a1, u64 a2, u64 a3, Arg4_E94FF0* a4) __asm__("Fn_7100E94FF0");
 
 // 0x7100E94FF0
-Floats3f Fn_7100E94FF0(ObjE94FF0* self, u64 a1, u64 a2, u64 a3, Arg4_E94FF0* a4) {
+[[gnu::cold]] Floats3f Fn_7100E94FF0(ObjE94FF0* self, u64 a1, u64 a2, u64 a3, Arg4_E94FF0* a4) {
     alignas(16) u8 loc10[0x10];
     alignas(16) u8 loc0[0x10];
     At<void*>(loc10, 0) = self;
@@ -35,23 +35,22 @@ Floats3f Fn_7100E94FF0(ObjE94FF0* self, u64 a1, u64 a2, u64 a3, Arg4_E94FF0* a4)
     if ((u8*)a1 == (u8*)a3) {
         m5 = 0.0f;
     } else {
-        u8* v0 = (u8*)self->mUnk20;
         f32 m0;
         f32 l0 = 0.0f;
         u64 l1 = (u64)a4;
         u64 l2 = a1;
-        for (;;) {  // warm
-            f32 t0 = __builtin_elementwise_fma(At<f32>(l2, 0), At<f32>(l1, 0), l0);  // warm 10
-            u64 t1 = (u64)(((u64)((u8*)l2 + 0x4) == (u64)((u8*)self + 0x18)) ? (u64)((u8*)self + 0x4) : (u64)((u8*)l2 + 0x4));  // warm 10
-            u64 t2 = (u64)(((u8*)t1 == v0) ? 0 : t1);  // warm 10
-            if ((u8*)t2 != (u8*)a3) {  // warm 10
-                l0 = t0;  // warm 10
-                l1 = (u64)l1 + 0x4;  // warm 10
-                l2 = t2;  // warm 10
-                continue;  // warm 10
+        for (;;) {
+            f32 t0 = __builtin_elementwise_fma(At<f32>(l2, 0), At<f32>(l1, 0), l0);
+            u64 t1 = (u64)(((u64)((u8*)l2 + 0x4) == (u64)((u8*)self + 0x18)) ? (u64)((u8*)self + 0x4) : (u64)((u8*)l2 + 0x4));
+            u8* v0 = (u8*)self->mUnk20;
+            if ((u8*)(u64)((u64)(((u8*)t1 == v0) ? 0 : t1)) != (u8*)a3) {
+                l0 = t0;
+                l1 = (u64)l1 + 0x4;
+                l2 = (u64)((u64)(((u8*)t1 == v0) ? 0 : t1));
+                continue;
             }
-            m0 = t0;  // warm 10
-            break;  // warm 10
+            m0 = t0;
+            break;
         }
         m5 = m0;
     }
@@ -62,20 +61,12 @@ Floats3f Fn_7100E94FF0(ObjE94FF0* self, u64 a1, u64 a2, u64 a3, Arg4_E94FF0* a4)
     } else {
         f32 m15;
         f32 l3 = v3;
-        u64 l4 = (u64)a4 + 0x4;
-        u64 l5 = (r0 << 2) - 4;
-        for (;;) {
-            u64 t5 = l5 - 4;
-            f32 t6 = l3 + At<f32>(l4, 0);
-            if (l5 != 4) {
-                l3 = t6;
-                l4 = (u64)l4 + 0x4;
-                l5 = t5;
-                continue;
-            }
-            m15 = t6;
-            break;
-        }
+        f32* p = (f32*)a4 + 1;
+        f32* e = (f32*)a4 + r0;
+        do {
+            l3 += *p;
+        } while (++p != e);
+        m15 = l3;
         m18 = m15;
     }
     v4f t7 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));

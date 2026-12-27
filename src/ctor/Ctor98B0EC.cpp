@@ -20,12 +20,12 @@ Ret98B0EC Init98B0EC(Obj98B0EC* self);
 // 0x710098B0EC
 Ret98B0EC Init98B0EC(Obj98B0EC* self) {
     Ret98B0EC ret;
-    if ((s32)self->mUnk00 < (s32)1) {
+    if ((s32)self->mUnk00 >= 1) {
+        u64 v1 = self->mUnk6108;
+        ret.mUnk610 = 1;
+        Fn_710098B210(&ret, v1);
+    } else {
         ret.mUnk610 = 0;
-        return ret;
     }
-    u64 v1 = self->mUnk6108;
-    ret.mUnk610 = 1;
-    Fn_710098B210(&ret, v1);
     return ret;
 }

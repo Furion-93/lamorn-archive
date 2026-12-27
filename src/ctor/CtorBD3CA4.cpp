@@ -19,44 +19,39 @@ void InitBD3CA4(ObjBD3CA4* self, u64 a1, u8* a2);
 // 0x7100BD3CA4
 void InitBD3CA4(ObjBD3CA4* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x41435455u) {
-            if (v0 == 0x49435456u) {
-                HandleICTV(self);  // cold
-                return;  // cold
-            }
-            if (v0 == 0x49434D50u) {
-                Node55868C_ClearPending(self);
-                return;
-            }
-            if (v0 != 0x41435456u) {
-                Fn_710042FD18(self);
-                return;
-            }
-            HandleACTV(self);
+    switch (v0) {
+        case 0x2B953E4B: {  // cold
+            u8* v1 = (u8*)self->mUnk38;  // cold
+            if (v1 != 0) {  // cold
+                HeapFree(v1);  // cold
+                self->mUnk38 = 0;  // cold
+            }  // cold
+            return;  // cold
+        }  // cold
+        case 0x9F6E5A93:  // cold
+            return;  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            ActivateObject3C29A0(self);  // cold
+            return;  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            HandleACTV(self);  // cold
+            return;  // cold
+        case 0x49435456:  // 'ICTV'
+            HandleICTV(self);
             return;
-        }
-        if (v0 == 0x9F6E5A93u) {
-            return;
-        }
-        if (v0 == 0x2B953E4Bu) {
-            u8* v1 = (u8*)self->mUnk38;
-            if (v1 != 0) {
-                HeapFree(v1);
-                self->mUnk38 = 0;
-            }
-            return;
-        }
-        if (v0 != 0x41434D50u) {
-            Fn_710042FD18(self);
-            return;
-        }
-        ActivateObject3C29A0(self);
-        return;
-    }
-    u8* v8 = (u8*)self->mUnk38;
-    if (v8 != 0) {
-        HeapFree(v8);  // cold
-        self->mUnk38 = 0;  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            Node55868C_ClearPending(self);  // cold
+            return;  // cold
+        case 0x5844454C: {  // 'XDEL'  // cold
+            u8* v8 = (u8*)self->mUnk38;  // cold
+            if (v8 != 0) {  // cold
+                HeapFree(v8);  // cold
+                self->mUnk38 = 0;  // cold
+            }  // cold
+            break;  // cold
+        }  // cold
+        default:  // cold
+            Fn_710042FD18(self);  // cold
+            return;  // cold
     }
 }

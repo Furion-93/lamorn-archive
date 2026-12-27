@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 template <int N>
@@ -60,11 +61,17 @@ void Fn_71006C0EE4(Obj6C0EE4* self, u64 a1) {
     self->mUnk118 = (u8*)self + 0x64;
     self->mUnk12C = 0;
     u64 r1 = GetNoRef();
-    self->mUnk140 = At<u32>(r1, 0x10);
+    u32 k = At<u32>(r1, 0x10);
+    u64 v1 = At<u64>(r1, 0x8);
+    u64 v0 = At<u64>(r1, 0);
     self->mUnk148 = 0;
-    At<Copy8<16>>(self, 0x130) = At<Copy8<16>>(r1, 0);
-    At<u64>(self, 0x14C) = 0;
-    At<u64>(self, 0x154) = 0xFFFFFFFFFFFFFFFF;
+    self->mUnk140 = k;
+    At<u64>(self, 0x130) = v0;
+    At<u64>(self, 0x138) = v1;
+    u8* far0 = Opaque((u8*)self + 0x14C);
+    At<u64>(far0, 0) = 0;
+    u8* far1 = Opaque((u8*)self + 0x154);
+    At<u64>(far1, 0) = 0xFFFFFFFFFFFFFFFF;
     self->mUnk15C = (u8)At<u8>(self->mUnk30, 0x164);
     self->mUnk160 = 1;
 }

@@ -37,7 +37,7 @@ RetE7913C InitE7913C(ObjE7913C* self, u64 a1, f32 f0) {
     {
         u64 m1;
         f32 l0 = f0;
-        u64 l1 = (u64)self;
+        u32 l1 = (u64)self;
         u64 l2 = v0;
         for (;;) {
             u64 r0 = ((u64 (*)(u64, u64))VtableEntry(l2, 0x38))(l2, a1);

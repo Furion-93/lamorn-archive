@@ -42,7 +42,7 @@ u64 Init4941F8(Obj4941F8* self, u64 a1, u64 a2) {
     } else {
         if (t5 != t6) {
             u8* v5 = (u8*)((u64)(s32)self->mUnk08);
-            u64 m4;
+            u32 m4;
             if (v5 == (u8*)t6) {
                 m4 = t5;
             } else {

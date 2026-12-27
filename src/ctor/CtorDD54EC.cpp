@@ -21,8 +21,10 @@ Floats2f Fn_7100DD54EC(ObjDD54EC* self, f32 f0, f32 f1) {
     u32 v0 = self->mUnkA0;
     u32 v1 = self->mUnkA2;
     u32 t0 = (u32)(s16)v1;
+    asm volatile("" : "+r"(t0));
     self->mUnkA2 = (u16)(v1 + 1);
-    u32 t2 = (u32)(((v0 == 0) ? (s32)t0 < (s32)1 : 1) ? 1 : 0);
+    u32 t2 = (u32)(((v0 == 0) ? (s32)t0 < 1 : 1) ? 1 : 0);
+    asm volatile("" : "+r"(t2));
     f32 m0;
     f32 m1;
     if ((v0 == 0 && t2 != 0) ? v1 > 0x7FFEu : 1) {

@@ -121,8 +121,8 @@ u64 Fn_71002A2490(Obj2A2490* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5) {
   tail0:;
   {
    u32 v11 = At<u32>((void*)r0, 0xC0);
-   u64 t3 = (u64)((u64)v11 & 0x1FFFFull);
-   u64 t4 = (u64)((u64)a1 + (t3 << 4));
+   u64 t3 = (u32)v11 & 0x1FFFFu;
+   u64 t4 = (u64)&((u8 (*)[16])(a1))[t3];
    u64 t5 = (u64)((u8*)t4) + 0x570160ull;
    u64 v12 = At<u64>((void*)t5, 0x0);
    u64 v13 = At<u64>((void*)v12, 0x0);
@@ -283,7 +283,7 @@ u64 Fn_71002A2490(Obj2A2490* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5) {
         if ((u32)(v45 + 0x1u) == 0) {
          m116 = r3;
         } else {
-         u64 t18 = (u64)((u64)v45 & 0x1FFFFull);
+         u64 t18 = (u32)v45 & 0x1FFFFu;
          u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
          u64 v46 = At<u64>((void*)t20, 0x0);
          u64 m104;

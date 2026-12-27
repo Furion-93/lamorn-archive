@@ -122,13 +122,13 @@ struct Module : ModuleHead {
     StoredCallback<ModuleCb0::Sig> mC1;    // 0x60
     StoredCallback<ModuleCb1::Sig> mC2;    // 0x80
     StoredCallback<ModuleCb0::Sig> mC3;    // 0xA0
-    StoredCallback<ModuleCb2::Sig> mC4;    // 0xC0
+    StoredCallback<ModuleCb2::Sig> mC4;    // 0xC0, hears of a new GameState, see TellModuleOfState
     StoredCallback<ModuleCb3::Sig> mC5;    // 0xE0
     StoredCallback<ModuleCb4::Sig> mC6;    // 0x100
     StoredCallback<ModuleCb5::Sig> mC7;    // 0x120
     StoredCallback<ModuleCb6::Sig> mC8;    // 0x140
-    StoredCallback<ModuleCb7::Sig> mC9;    // 0x160
-    StoredCallback<ModuleCb8::Sig> mC10;   // 0x180
+    StoredCallback<ModuleCb7::Sig> mC9;    // 0x160, makes the player's state, see MakePlayerState (game/GameStateParts.h)
+    StoredCallback<ModuleCb8::Sig> mC10;   // 0x180, makes another part of the session
     StoredCallback<ModuleCb0::Sig> mC11;   // 0x1A0
     StoredCallback<ModuleCb9::Sig> mC12;   // 0x1C0
 };
@@ -161,6 +161,21 @@ struct ModuleList {
     Module* mData;             // 0xF20
 };
 SIZE_ASSERT(ModuleList, 0xF28);
+
+// A callback of a Module as its callers see it: mInvoke and mUnk10 are a pointer to a member function of *mSelf.
+template <typename Sig>
+struct BoundCallback;
+
+template <typename R, typename... A>
+struct BoundCallback<R(A...)> {
+    struct Target {};
+
+    [[gnu::always_inline]] R operator()(A... args) const { return (mTarget->*mFunction)(args...); }
+
+    Target* mTarget;                  // 0x00
+    R (Target::*mFunction)(A...);     // 0x08
+    void* mUnk18;
+};
 
 extern s32 gModuleCount;     // 0x7101876210, gModules.mCount
 extern ModuleList gModules;  // 0x7101876210

@@ -30,21 +30,19 @@ RetE7F6E0 GetE7F6E0(ObjE7F6E0* self, u64 a1, u64 a2, u64 a3, u64 a4) {
     } else {
         u64 v1 = At<u64>(G_7101876210, 0xF20);
         u64 t1 = (u64)((v0 << 9) - (v0 << 5));
-        u64 l0 = t1;
+        u64 endl0 = (u64)((u64)((u64)v1 + 0x20)) + (t1);
         u64 l1 = (u64)((u64)v1 + 0x20);
-        for (;;) {
+        for (;;) {  // warm 1
             if (At<u32>((void*)l1, -0x20) == (u32)(u64)self) {
                 u64 v3 = At<u64>((void*)l1, 0);  // cold
                 if (v3 == 0) {  // cold
                     goto tail0;  // cold
                 } else {
-                    new (&ret) Result(((Result (*)(u64, u64, u64, u64, u64, u64))v3)(a1, a2, (u64)(u32)a3, a4, a4, v3));  // cold
+                    new (&ret) Result(((Result (*)(u64, u64, u32, u64, u64, u64))v3)(a1, a2, (u64)(u32)a3, a4, a4, v3));  // cold
                     return ret;  // cold
                 }
             } else {
-                u64 t2 = l0 - 0x1E0ull;
-                if (l0 != 0x1E0ull) {
-                    l0 = t2;
+                if ((u64)l1 + 0x1E0 != endl0) {
                     l1 = (u64)((u64)l1 + 0x1E0);
                     continue;
                 }

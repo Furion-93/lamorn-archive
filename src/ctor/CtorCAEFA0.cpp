@@ -92,7 +92,7 @@ u32 GetCAEFA0(ObjCAEFA0* self, u8* a1) {
             goto tail2;
         }
         {
-            u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
+            u64 t5 = (u32)v6 & 0x1FFFFu;
             u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
             u64 v7 = At<u64>((void*)t7, 0x0);
             if (v7 == 0) {
@@ -214,8 +214,8 @@ u32 GetCAEFA0(ObjCAEFA0* self, u8* a1) {
                         goto tail16;
                     }
                     {
-                        u64 t19 = (u64)((u64)v28 & 0x1FFFFull);
-                        u64 t20 = (u64)((u64)(u64)a1 + (t19 << 4));
+                        u64 t19 = (u32)v28 & 0x1FFFFu;
+                        u64 t20 = (u64)&((u8 (*)[16])((u64)a1))[t19];
                         u64 t21 = (u64)((u8*)t20) + 0x570160ull;
                         u64 v29 = At<u64>((void*)t21, 0x0);
                         if (v29 == 0) {
@@ -370,8 +370,8 @@ u32 GetCAEFA0(ObjCAEFA0* self, u8* a1) {
                             goto tail27;
                         }
                         {
-                            u64 t38 = (u64)((u64)v49 & 0x1FFFFull);
-                            u64 t39 = (u64)((u64)(u64)a1 + (t38 << 4));
+                            u64 t38 = (u32)v49 & 0x1FFFFu;
+                            u64 t39 = (u64)&((u8 (*)[16])((u64)a1))[t38];
                             u64 t40 = (u64)((u8*)t39) + 0x570160ull;
                             u64 v50 = At<u64>((void*)t40, 0x0);
                             if (v50 == 0) {
@@ -493,8 +493,8 @@ u32 GetCAEFA0(ObjCAEFA0* self, u8* a1) {
                     goto tail34;
                 }
                 {
-                    u64 t48 = (u64)((u64)v63 & 0x1FFFFull);
-                    u64 t49 = (u64)((u64)(u64)m120 + (t48 << 4));
+                    u64 t48 = (u32)v63 & 0x1FFFFu;
+                    u64 t49 = (u64)&((u8 (*)[16])((u64)m120))[t48];
                     u64 t50 = (u64)((u8*)t49) + 0x570160ull;
                     u64 v64 = At<u64>((void*)t50, 0x0);
                     if (v64 == 0) {
@@ -649,8 +649,8 @@ u32 GetCAEFA0(ObjCAEFA0* self, u8* a1) {
                         goto tail45;
                     }
                     {
-                        u64 t67 = (u64)((u64)v84 & 0x1FFFFull);
-                        u64 t68 = (u64)((u64)(u64)m120 + (t67 << 4));
+                        u64 t67 = (u32)v84 & 0x1FFFFu;
+                        u64 t68 = (u64)&((u8 (*)[16])((u64)m120))[t67];
                         u64 t69 = (u64)((u8*)t68) + 0x570160ull;
                         u64 v85 = At<u64>((void*)t69, 0x0);
                         if (v85 == 0) {

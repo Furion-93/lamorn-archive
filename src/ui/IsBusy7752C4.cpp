@@ -1,14 +1,13 @@
-// Whether an active component (kind bits 0x1B) is busy: always unless bit 31 of +0x168 is set, else when
-// one of its parts reports a positive value (+0x228 of what vtable +0xB0 returns), or, with +0x80 set,
-// the flag at +0x30 of the object at +0x30. Names are guesses.
+// Component 0xA2BFA246: whether it is still busy. It is while its mode is not negative, while one of its sources has a
+// value above 0 left and, if it uses the state object, while that says so. Names are guesses.
 #include "types.h"
 
-struct Part7752C4 {
+struct EffectPart {
     u8 _000[0x228];
     f32 mValue;  // 0x228
 };
 
-struct Source7752C4 {
+struct EffectSource {
     virtual void _v00();
     virtual void _v08();
     virtual void _v10();
@@ -31,38 +30,38 @@ struct Source7752C4 {
     virtual void _v98();
     virtual void _vA0();
     virtual void _vA8();
-    virtual Part7752C4* GetPart();  // +0xB0
+    virtual EffectPart* GetPart();  // +0xB0
 };
 
-struct SourceEntry7752C4 {
-    Source7752C4* mSource;
+struct SourceEntry {
+    EffectSource* mSource;
     u64 mUnk08;
 };
 
-struct State7752C4 {
+struct EffectState {
     u8 _00[0x30];
     u8 mBusy;  // 0x30
 };
 
-struct Comp7752C4 {
+struct EffectComponent {
     u8 _00[0x1C];
-    u8 mFlags;                     // 0x1C, kind in bits 3..7
+    u8 mFlags;  // 0x1C, kind in bits 3..7
     u8 _1D[0x13];
-    State7752C4* mState;           // 0x30
+    EffectState* mState;  // 0x30
     u8 _38[0x48];
-    s32 mUseState;                 // 0x80
+    s32 mUseState;  // 0x80
     u8 _84[0xCC];
-    s32 mSourceCount;              // 0x150
+    s32 mSourceCount;  // 0x150
     u8 _154[4];
-    SourceEntry7752C4* mSources;   // 0x158
+    SourceEntry* mSources;  // 0x158
     u8 _160[8];
-    s32 mMode;                     // 0x168, bit 31: check the sources
+    s32 mMode;  // 0x168, bit 31: check the sources
 
-    bool IsBusy();  // 0x71007752C4
+    bool IsBusy() __asm__("_ZN10Comp7752C46IsBusyEv");  // 0x71007752C4
 };
 
 // 0x71007752C4
-bool Comp7752C4::IsBusy() {
+bool EffectComponent::IsBusy() {
     if ((mFlags & 0xF8) != 0xD8)
         return false;  // cold
     if (mMode >= 0)

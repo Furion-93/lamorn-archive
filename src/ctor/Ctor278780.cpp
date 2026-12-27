@@ -82,7 +82,7 @@ u64 Get278780(Obj278780* self, u32 a1) {
                         if ((u32)(v9 + 1) == 0) {
                             m44 = 0;  // cold
                         } else {
-                            u8* t14 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[((u64)v9 & 0x1FFFFull)]);
+                            u8* t14 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[((u32)v9 & 0x1FFFFu)]);
                             u64 v10 = At<u64>(t14, 0);
                             u64 m38;
                             if (v10 == 0) {

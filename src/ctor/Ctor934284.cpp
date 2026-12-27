@@ -31,7 +31,7 @@ void Fn_7100934284(Obj934284* self, u8* a1, f32 f0) {
     if (v6 != 0) {
         u32* rec0 = FindRecord((RecordTable*)v6, At<u32>(m28, 0x140));
         if (rec0) {
-            u64 v11 = At<u64>((u8*)0x570160ull + (u64)((u64)a1 + (((u64)self->mUnkC8 & 0x1FFFFull) << 4)), 0x0);
+            u64 v11 = At<u64>((u8*)0x570160ull + (u64)((u64)a1 + (((u32)self->mUnkC8 & 0x1FFFFu) << 4)), 0x0);
             ((void (*)(u64))VtableEntry(v11, 0x10))(v11);
             f32 r2 = Fn_710076D6F8(v11);
             f32 t12 = (r2 * 0.0f) * f0;

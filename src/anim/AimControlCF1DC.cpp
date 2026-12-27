@@ -1,16 +1,13 @@
-// One step of an aim controller (callers: animation update): locks the world through the controller's weak view
-// (+0x60); without a world the context's bits are cleared. When the controller is active (+0x1C kind 0xD8, +0x134
-// >= 1, +0x138 <= 0) and its target (by name hash 0x640E91F1, type 0x528C1159) is not excluded by the definition
-// (+0x30: sorted keys +0x2E0 / +0x240, flags +0x328), it takes the two node matrices (+0x13C / +0x140 of the
-// context's skeleton) and evaluates them (Init1D0AA0) — against the last matrices (+0x90 / +0xC0) as well while the
-// node stayed within the distance (+0x580) and angle (+0x57C) — limits the result (+0x584), shapes it by the
-// input (type 0x5148C30E, +0x350 vcall +0x50) through the curve +0x348 (clamped / wrapped, then 1 - (1 - y)^2) and
-// the controller (+0x70), and hands it on (Fn_71001D0374, Fn_71001D00D8). Otherwise the fallback
-// (Fn_71001CFE9C) runs, else the matrices and bits are reset. Always returns true. Names are guesses.
+// How far the arm of the player is drawn back so that it does not reach into a wall: a shape is swept from one joint of
+// the arm to another (Init1D0AA0, which uses phys::CastShape), and what it finds is limited, weakened when the player
+// looks up or down, smoothed and applied to the skeleton. That it is the arm cannon is a guess from the cast, the
+// first-person view that is asked (class 0x5148C30E) and the exclusion of the player's own body; all names are guesses.
+// While the arm hardly moves, the places of the last cast are cast again too, so that the result does not tremble.
 // M: tools/synth/FnCF1DC.py, equiv.py --real --no-step-in --native 0x710001A5B0,0x71001CFD70: REAL-EQUAL (84 % / 86 %)
 // with the stack buffer window at 8 bytes (other locals past the 8-byte result) and without the x1 return note
 // (a callee's leftover; the only caller is virtual and tests w0). Then 18 of 19 executed mutations differ.
 #include "audio/Curve.h"
+#include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 #include "util/SharedHandle.h"
 #include "world/ObjectTable.h"
@@ -18,43 +15,52 @@
 extern "C" f32 acosf(f32);
 extern "C" f32 powf(f32, f32);
 
-template <class T>
-[[gnu::always_inline]] static inline T& AtCF1DC(const void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
+extern const u32 kNoHandle __asm__("g_71013CE3C0");
+extern const f32 kNearlyZero __asm__("g_71013BEEAC");
+extern const f32 kShareToTurn __asm__("g_71013BED94");  // times kTwoPi: the angle in the properties to radians
+extern const f32 kTwoPi __asm__("g_71013BE478");
+extern const s32 gRunsAt60 __asm__("g_7101826D70");  // 0: 30 frames per second, see GetFrameTime in game/GameLoader.cpp
 
-struct Matrix34CF1DC {
-    f32 m[12];
+enum ComponentClass : u32 {
+    kCharacterPhysics = 0x21C57D2B,
+    kFirstPersonView = 0x5148C30E,  // game/PlayerAim.h
+    kKindOwner = 0x528C1159,        // has what the properties exclude
 };
 
-struct OptCF1DC {
+struct ArmPlace {
+    f32 m[12];  // three rows
+};
+extern const ArmPlace kIdentity __asm__("g_71013C0168");
+
+struct OptDistance {
     f32 mValue;
     bool mHas;
 };
 
-struct WeakViewCF1DC {
-    void* a;
-    void* b;
+struct WeakView {
+    void* mControl;
+    void* mObject;
 };
 
-class ControllerCF1DC {
+// goes smoothly to a target
+class Smoother {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual void SetScale(f32 v);  // 0x20
+    virtual void Advance(f32 dt);  // 0x20
     virtual void Unk28();
-    virtual void Begin(f32 v);  // 0x30
+    virtual void SetTarget(f32 target);  // 0x30
     virtual void Unk38();
     virtual void Unk40();
     virtual void Unk48();
-    virtual f32 Value();  // 0x50
+    virtual f32 GetValue();  // 0x50
     virtual void Unk58();
-    virtual void Reset(f32 v);  // 0x60
+    virtual void Reset(f32 value);  // 0x60
 };
 
-class InputCF1DC {
+class ViewPitch {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -66,276 +72,348 @@ public:
     virtual void Unk38();
     virtual void Unk40();
     virtual void Unk48();
-    virtual f32 Value();  // 0x50
+    virtual f32 GetValue();  // 0x50, -1..1
 };
 
-// what the evaluation sees
-struct EvalCF1DC {
-    u8* mSelf;
-    u8* mWorld;
-    void* mA;
-    void* mB;
-    u32* mId;
+struct FirstPersonView : WorldObject {
+    u8 _1D[0x350 - 0x1D];
+    ViewPitch* mPitch;  // 0x350
+};
+struct CharacterPhysics : WorldObject {
+    u8 _1D[0x140 - 0x1D];
+    u32 mBody;  // 0x140, handle
+};
+struct KindOwner : WorldObject {
+    u8 _1D[0x38 - 0x1D];
+    u32 mKind;  // 0x38
 };
 
-extern const Matrix34CF1DC g_71013C0168 __asm__("g_71013C0168");  // identity
-extern const u32 g_71013CE3C0 __asm__("g_71013CE3C0");
-extern const f32 g_71013BEEAC __asm__("g_71013BEEAC");
-extern const f32 g_71013BED94 __asm__("g_71013BED94");
-extern const f32 g_71013BE478 __asm__("g_71013BE478");
-extern const s32 g_7101826D70 __asm__("g_7101826D70");
+// an entity with the handles of its components
+struct ArmEntity {
+    u8 _00[0xB0];
+    u32* mComponents;  // 0xB0, parallel to mClasses
+    u8 _B8[0xE8 - 0xB8];
+    s32 mClassCount;  // 0xE8
+    u32* mClasses;    // 0xF0
+};
 
-void LockWeakViewCF1DC(SharedHandle* out, u32 unused, WeakViewCF1DC view) __asm__(
-    "_Z12LockWeakViewP12SharedHandlePv8WeakView");
-s32 FindNamedCF1DC(u8* self, u8* names, u32 nameHash, u32 typeHash) __asm__("Fn_7100065570");
-const u32* DefaultKeyCF1DC() __asm__("Fn_71001CFE90");
-bool FallbackCF1DC(u8* self, u8* world, u8* ctx) __asm__("Fn_71001CFE9C");
-void* PartACF1DC(WorldObject* target, u8* world) __asm__("Fn_71001CFF70");
-void* PartBCF1DC(WorldObject* target, u8* world) __asm__("Fn_71001D0024");
-Matrix34CF1DC NodeMatrixCF1DC(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");
-OptCF1DC EvaluateCF1DC(EvalCF1DC* e, const Matrix34CF1DC* a, const Matrix34CF1DC* b) __asm__(
-    "_Z10Init1D0AA0P9Obj1D0AA0PhS1_");
-void ApplyCF1DC(u8* self, u8* world, OptCF1DC* result) __asm__("_Z13Fn_71001D0374P9Obj1D0374PhS1_");
-void FinishCF1DC(u8* self, u8* ctx, f32 value) __asm__("Fn_71001D00D8");
+struct ArmProps {
+    u8 _000[0x240];
+    s32 mKindCount;  // 0x240
+    u8 _244[0x2E0 - 0x244];
+    u32* mKinds;  // 0x2E0, sorted
+    u8 _2E8[0x328 - 0x2E8];
+    bool* mIsKindExcluded;  // 0x328, parallel to mKinds
+    u8 _330[0x348 - 0x330];
+    SoundCurve mPitchCurve;  // 0x348
+    u8 _378[0x57C - 0x378];
+    f32 mSameAngle;     // 0x57C, up to this and mSameDistance the arm has not moved
+    f32 mSameDistance;  // 0x580
+    f32 mMaxDistance;   // 0x584, 0: without a limit
+};
 
-bool Fn_71001CF1DC(u8* self, u8* ctx) __asm__("Fn_71001CF1DC");
+struct FrameTimes {
+    f32 mTime;
+    f32 mRate;
+};
 
-[[gnu::always_inline]] static inline const u32* LookupCF1DC(u8* set, u32 hash) {
-    s32 n = AtCF1DC<s32>(set, 0xE8);
-    u32* keys = AtCF1DC<u32*>(set, 0xF0);
-    u32* it = keys;
-    for (; it != keys + n; it++) {
-        if (*it == hash)
+struct ArmWorld {
+    [[gnu::always_inline]] ObjectTable* GetObjects() { return (ObjectTable*)this; }
+
+    u8 _000000[0x38];
+    u8 mNames[0x6F02E0 - 0x38];  // 0x38, for FindByName
+    const FrameTimes* mTimes;    // 0x6F02E0
+};
+
+struct ArmPullBack {
+    u8 _000[0x1C];
+    u8 mFlags;  // 0x1C
+    u8 _01D[0x20 - 0x1D];
+    ArmEntity* mEntity;  // 0x20
+    u8 _028[8];
+    ArmProps* mProps;  // 0x30
+    u8 _038[0x60 - 0x38];
+    WeakView mWorld;      // 0x60
+    Smoother* mSmoother;  // 0x70, can be missing
+    u8 _078[0x90 - 0x78];
+    ArmPlace mLastFrom;  // 0x90, the places of the last cast
+    ArmPlace mLastTo;    // 0xC0
+    u8 _0F0[0x108 - 0xF0];
+    void* mBodyFilter;  // 0x108, null: that of the character
+    u8 _110[8];
+    void* mSurfaceFilter;  // 0x118, the same
+    u8 _120[0x134 - 0x120];
+    s32 mActive;     // 0x134, it works while this is above 0 and
+    s32 mSuspended;  // 0x138, this is not
+    u32 mFrom;       // 0x13C, PoseValues: the joints it casts from and to
+    u32 mTo;         // 0x140
+};
+OFFSET_ASSERT(ArmPullBack, mWorld, 0x60);
+OFFSET_ASSERT(ArmPullBack, mLastTo, 0xC0);
+OFFSET_ASSERT(ArmPullBack, mTo, 0x140);
+OFFSET_ASSERT(ArmProps, mPitchCurve, 0x348);
+OFFSET_ASSERT(ArmProps, mMaxDistance, 0x584);
+
+// the skeleton that is worked on
+struct ArmSkeleton {
+    struct Joints {
+        u8 _00[0x30];
+        s32 mCount;  // 0x30
+    };
+
+    // it leaves the pose as it is
+    [[gnu::always_inline]] void ClearChanged() {
+        s32 n = mJointInfo->mCount + 0x1F;
+        if (n >= 0x20) {
+            for (u64 k = 0; k < (u64)((u32)n >> 5) * 4; k += 4)
+                *(u32*)(mChangedJoints + k) = 0;
+        }
+        mUnk70 = 0;
+        mUnk72 = 0;
+    }
+
+    u8 _00[0x40];
+    AnimatedCharacter* mCharacter;  // 0x40
+    const Joints* mJointInfo;       // 0x48
+    u8 _50[0x60 - 0x50];
+    u8* mChangedJoints;  // 0x60, a bit for each
+    u8 _68[8];
+    u16 mUnk70;  // 0x70
+    u8 mUnk72;   // 0x72
+};
+
+// what the cast needs beside the two places
+struct CastSetup {
+    ArmPullBack* mSelf;
+    ArmWorld* mWorld;
+    void* mSurfaceFilter;
+    void* mBodyFilter;
+    u32* mIgnoredBody;
+};
+
+void LockWeakView(SharedHandle* out, u32 unused, WeakView view) __asm__("_Z12LockWeakViewP12SharedHandlePv8WeakView");
+s32 FindByName(ArmPullBack* self, u8* names, u32 nameHash, u32 typeHash) __asm__("Fn_7100065570");
+const u32* GetNoKind() __asm__("Fn_71001CFE90");
+// true when it has done the skeleton itself
+bool TryFallback(ArmPullBack* self, ArmWorld* world, ArmSkeleton* skeleton) __asm__("Fn_71001CFE9C");
+void* GetSurfaceFilter(CharacterPhysics* character, ArmWorld* world) __asm__("Fn_71001CFF70");
+void* GetBodyFilter(CharacterPhysics* character, ArmWorld* world) __asm__("Fn_71001D0024");
+ArmPlace GetJointPlace(const AnimatedCharacter* character, u32 joint) __asm__("_Z15NodeMatrixA7714PKhj");
+OptDistance Cast(CastSetup* setup, const ArmPlace* from, const ArmPlace* to) __asm__("_Z10Init1D0AA0P9Obj1D0AA0PhS1_");
+void ReportDistance(ArmPullBack* self, ArmWorld* world,
+                    OptDistance* distance) __asm__("_Z13Fn_71001D0374P9Obj1D0374PhS1_");
+void PullBack(ArmPullBack* self, ArmSkeleton* skeleton, f32 distance) __asm__("Fn_71001D00D8");
+
+bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_71001CF1DC");
+
+[[gnu::always_inline]] static inline const u32* FindComponent(ArmEntity* entity, u32 type) {
+    s32 n = entity->mClassCount;
+    u32* classes = entity->mClasses;
+    u32* it = classes;
+    for (; it != classes + n; it++) {
+        if (*it == type)
             break;
     }
-    if (it == keys + n)
-        return &g_71013CE3C0;
-    return (u32*)((u8*)AtCF1DC<u32*>(set, 0xB0) + ((u8*)it - (u8*)keys));
+    if (it == classes + n)
+        return &kNoHandle;
+    return (u32*)((u8*)entity->mComponents + ((u8*)it - (u8*)classes));
 }
 
-[[gnu::always_inline]] static inline void ResetBitsCF1DC(u8* ctx) {
-    s32 n = AtCF1DC<s32>(AtCF1DC<u8*>(ctx, 0x48), 0x30) + 0x1F;
-    if (n >= 0x20) {
-        for (u64 k = 0; k < (u64)((u32)n >> 5) * 4; k += 4)
-            *(u32*)(AtCF1DC<u8*>(ctx, 0x60) + k) = 0;
-    }
-    AtCF1DC<u16>(ctx, 0x70) = 0;
-    AtCF1DC<u8>(ctx, 0x72) = 0;
-}
-
-[[gnu::always_inline]] static inline void FailCF1DC(u8* self, u8* world, u8* ctx) {
-    if (FallbackCF1DC(self, world, ctx))
+[[gnu::always_inline]] static inline void LeaveArm(ArmPullBack* self, ArmWorld* world, ArmSkeleton* skeleton) {
+    if (TryFallback(self, world, skeleton))
         return;
-    if (ControllerCF1DC* c = AtCF1DC<ControllerCF1DC*>(self, 0x70))
-        c->Reset(0.0f);
-    AtCF1DC<Matrix34CF1DC>(self, 0x90) = g_71013C0168;
-    AtCF1DC<Matrix34CF1DC>(self, 0xC0) = g_71013C0168;
-    ResetBitsCF1DC(ctx);
+    if (Smoother* smoother = self->mSmoother)
+        smoother->Reset(0.0f);
+    self->mLastFrom = kIdentity;
+    self->mLastTo = kIdentity;
+    skeleton->ClearChanged();
 }
 
-[[gnu::always_inline]] static inline f32 ClampUnitCF1DC(f32 x) {
+[[gnu::always_inline]] static inline f32 ClampToOne(f32 x) {
     x = -1.0f - x >= 0.0f ? -1.0f : x;
     return x + -1.0f >= 0.0f ? 1.0f : x;
 }
 
+// whether the properties say that nothing is done for this kind
+[[gnu::always_inline]] static inline bool IsExcluded(ArmProps* props, const u32* kind) {
+    u32* kinds = props->mKinds;
+    s64 n = props->mKindCount;
+    u32* end = kinds + n;
+    u32 k = *kind;
+    u32* it = kinds;
+    if (n >= 1) {
+        s64 len = n & 0x3FFFFFFFFFFFFFFF;
+        do {
+            s64 half = (u64)len >> 1;
+            if (it[half] < k) {
+                it += half + 1;
+                len = len + ~half;
+            } else {
+                len = half;
+            }
+        } while (len > 0);
+    }
+    if (it == end || *it > k)
+        return false;
+    bool* excluded = props->mIsKindExcluded;
+    return excluded && *(u8*)&excluded[it - kinds];
+}
+
+// between the z axes of two places, in radians
+[[gnu::always_inline]] static inline f32 AngleBetween(const ArmPlace& a, const ArmPlace& b) {
+    f32 ax = a.m[2], ay = a.m[6], az = a.m[10];
+    f32 bx = b.m[2], by = b.m[6], bz = b.m[10];
+    f32 length2A = ay * ay + ax * ax + az * az;
+    f32 angle = 0.0f;
+    f32 lengthA = FastSqrt(length2A);
+    f32 length2B = by * by + bx * bx + bz * bz;
+    if (length2B > 0.0f && lengthA > 1.1920929e-7f) {
+        f32 lengthB = length2B * FastRsqrt(length2B);
+        if (lengthB > 1.1920929e-7f) {
+            f32 dot = ax * bx + ay * by + az * bz;
+            angle = acosf(ClampToOne(dot / (lengthA * lengthB)));
+        }
+    }
+    return angle;
+}
+
+// the arm has moved so little that the last cast counts too
+[[gnu::always_inline]] static inline bool IsNearLast(const ArmPullBack* self, const ArmPlace& from) {
+    const ArmProps* props = self->mProps;
+    const ArmPlace& last = self->mLastFrom;
+    f32 eps = kNearlyZero;
+    f32 maxDistance = props->mSameDistance;
+    if (__builtin_fabsf(maxDistance) < eps)
+        return false;
+    f32 dx = last.m[3] - from.m[3];
+    f32 dy = last.m[7] - from.m[7];
+    f32 dz = last.m[11] - from.m[11];
+    if (!(dx * dx + dy * dy + dz * dz <= maxDistance * maxDistance))
+        return false;
+    f32 maxAngle = props->mSameAngle;
+    if (__builtin_fabsf(maxAngle) < eps)
+        return false;
+    f32 limit = maxAngle * kShareToTurn * kTwoPi;
+    return __builtin_fabsf(0.0f - AngleBetween(from, last)) < limit;
+}
+
+[[gnu::always_inline]] static inline OptDistance CastArm(ArmPullBack* self, CastSetup* setup, const ArmPlace& from,
+                                                         const ArmPlace& to) {
+    if (IsNearLast(self, from)) {
+        ArmPlace lastFrom = self->mLastFrom;
+        ArmPlace lastTo = self->mLastTo;
+        OptDistance now = Cast(setup, &from, &to);
+        OptDistance last = Cast(setup, &lastFrom, &lastTo);
+        if (now.mHas && !(last.mHas && last.mValue > now.mValue))
+            return last;
+        self->mLastFrom = from;
+        self->mLastTo = to;
+        return now;
+    }
+    self->mLastFrom = from;
+    self->mLastTo = to;
+    return Cast(setup, &from, &to);
+}
+
+[[gnu::always_inline]] static inline f32 Smooth(ArmPullBack* self, ArmWorld* world, f32 target) {
+    self->mSmoother->SetTarget(target);
+    const FrameTimes* times = world->mTimes;
+    self->mSmoother->Advance(times->mRate * times->mTime);
+    return self->mSmoother->GetValue();
+}
+
 // 0x71001CF1DC
-bool Fn_71001CF1DC(u8* self, u8* ctx) {
+bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
     if (!self) {
-        ResetBitsCF1DC(ctx);
+        skeleton->ClearChanged();
         return true;
     }
-    u8* world;
+    ArmWorld* world;
     {
-        alignas(8) u8 hbuf[sizeof(SharedHandle)];
-        SharedHandle* h = (SharedHandle*)hbuf;
-        LockWeakViewCF1DC(h, 0, AtCF1DC<WeakViewCF1DC>(self, 0x60));
-        world = (u8*)h->mObject;
-        h->~SharedHandle();
+        alignas(8) u8 buffer[sizeof(SharedHandle)];
+        SharedHandle* handle = (SharedHandle*)buffer;
+        LockWeakView(handle, 0, self->mWorld);
+        world = (ArmWorld*)handle->mObject;
+        handle->~SharedHandle();
     }
     if (!world) {
-        ResetBitsCF1DC(ctx);
+        skeleton->ClearChanged();
         return true;
     }
-    if ((AtCF1DC<u8>(self, 0x1C) & 0xF8) != 0xD8 || AtCF1DC<s32>(self, 0x134) < 1 || AtCF1DC<s32>(self, 0x138) > 0) {
-        FailCF1DC(self, world, ctx);
+    if ((self->mFlags & 0xF8) != 0xD8 || self->mActive < 1 || self->mSuspended > 0) {
+        LeaveArm(self, world, skeleton);
         return true;
     }
-    u8* def = AtCF1DC<u8*>(self, 0x30);
-    ObjectTable* table = (ObjectTable*)world;
-    const u32* key = nullptr;
-    s32 tid = FindNamedCF1DC(self, world + 0x38, 0x640E91F1, 0x528C1159);
-    if (tid != -1) {
-        WorldObject* t = table->mSlots[tid & 0x1FFFF].mObject;
-        if (t && t->mId == (u32)tid && (t->mFlags & 6) == 2 && t->GetTypeHash() == 0x528C1159)
-            key = (const u32*)((u8*)t + 0x38);
+    ArmProps* props = self->mProps;
+    ObjectTable* objects = world->GetObjects();
+    const u32* kind = nullptr;
+    s32 owner = FindByName(self, world->mNames, 0x640E91F1, kKindOwner);
+    if (owner != -1) {
+        WorldObject* object = objects->mSlots[owner & 0x1FFFF].mObject;
+        if (object && object->mId == (u32)owner && (object->mFlags & 6) == 2 && object->GetTypeHash() == kKindOwner)
+            kind = &((KindOwner*)object)->mKind;
     }
-    if (!key)
-        key = DefaultKeyCF1DC();
-    {
-        u32* keys = AtCF1DC<u32*>(def, 0x2E0);
-        s64 n = AtCF1DC<s32>(def, 0x240);
-        u32* end = keys + n;
-        u32 k = *key;
-        u32* it = keys;
-        if (n >= 1) {
-            s64 len = n & 0x3FFFFFFFFFFFFFFF;
-            do {
-                s64 half = (u64)len >> 1;
-                if (it[half] < k) {
-                    it += half + 1;
-                    len = len + ~half;
-                } else {
-                    len = half;
-                }
-            } while (len > 0);
-        }
-        if (it != end && *it <= k) {
-            u8* flags = AtCF1DC<u8*>(def, 0x328);
-            if (flags && flags[it - keys]) {
-                FailCF1DC(self, world, ctx);
-                return true;
-            }
-        }
+    if (!kind)
+        kind = GetNoKind();
+    if (IsExcluded(props, kind)) {
+        LeaveArm(self, world, skeleton);
+        return true;
     }
-    u8* set = AtCF1DC<u8*>(self, 0x20);
-    u8* skeleton = AtCF1DC<u8*>(ctx, 0x40);
-    OptCF1DC result;
-    result.mHas = false;
-    ControllerCF1DC** ctrl = &AtCF1DC<ControllerCF1DC*>(self, 0x70);
-    bool shaped = false;
-    if (WorldObject* t = table->Find(*LookupCF1DC(set, 0x21C57D2B), 0x21C57D2B)) {
-        void* a = AtCF1DC<void*>(self, 0x118);
-        if (!a)
-            a = PartACF1DC(t, world);
-        void* b = AtCF1DC<void*>(self, 0x108);
-        if (!b)
-            b = PartBCF1DC(t, world);
-        u32 id = AtCF1DC<u32>(t, 0x140);
-        EvalCF1DC ev = {self, world, a, b, &id};
-        Matrix34CF1DC m1 = NodeMatrixCF1DC(skeleton, AtCF1DC<u32>(self, 0x13C));
-        Matrix34CF1DC m2 = NodeMatrixCF1DC(skeleton, AtCF1DC<u32>(self, 0x140));
-        Matrix34CF1DC c1 = m1;
-        Matrix34CF1DC c2 = m2;
-        Matrix34CF1DC& prev1 = AtCF1DC<Matrix34CF1DC>(self, 0x90);
-        Matrix34CF1DC& prev2 = AtCF1DC<Matrix34CF1DC>(self, 0xC0);
-        u8* d = AtCF1DC<u8*>(self, 0x30);
-        f32 eps = g_71013BEEAC;
-        bool near = false;
-        f32 range = AtCF1DC<f32>(d, 0x580);
-        if (!(__builtin_fabsf(range) < eps)) {
-            f32 dx = prev1.m[3] - c1.m[3];
-            f32 dy = prev1.m[7] - c1.m[7];
-            f32 dz = prev1.m[11] - c1.m[11];
-            if (dx * dx + dy * dy + dz * dz <= range * range) {
-                f32 maxAngle = AtCF1DC<f32>(d, 0x57C);
-                if (!(__builtin_fabsf(maxAngle) < eps)) {
-                    near = true;
-                    f32 ax = c1.m[2], ay = c1.m[6], az = c1.m[10];
-                    f32 thr = maxAngle * g_71013BED94 * g_71013BE478;
-                    f32 bx = prev1.m[2], by = prev1.m[6], bz = prev1.m[10];
-                    f32 la2 = ay * ay + ax * ax + az * az;
-                    f32 angle = 0.0f;
-                    f32 la = FastSqrt(la2);
-                    f32 lb2 = by * by + bx * bx + bz * bz;
-                    if (lb2 > 0.0f && la > 1.1920929e-7f) {
-                        f32 lb = lb2 * FastRsqrt(lb2);
-                        if (lb > 1.1920929e-7f) {
-                            f32 dot = ax * bx + ay * by + az * bz;
-                            angle = acosf(ClampUnitCF1DC(dot / (la * lb)));
-                        }
-                    }
-                    if (__builtin_fabsf(0.0f - angle) < thr) {
-                        c1 = prev1;
-                        c2 = prev2;
-                        OptCF1DC r1 = EvaluateCF1DC(&ev, &m1, &m2);
-                        OptCF1DC r2 = EvaluateCF1DC(&ev, &c1, &c2);
-                        if (r1.mHas && !(r2.mHas && r2.mValue > r1.mValue)) {
-                            result = r2;
-                        } else {
-                            result = r1;
-                            prev1 = m1;
-                            prev2 = m2;
-                        }
-                        goto evaluated;
-                    }
-                    prev1 = c1;
-                    prev2 = c2;
-                    result = EvaluateCF1DC(&ev, &m1, &m2);
-                    goto evaluated;
-                }
-            }
-        }
-        (void)near;
-        prev1 = m1;
-        prev2 = m2;
-        result = EvaluateCF1DC(&ev, &m1, &m2);
-    evaluated:
-        if (result.mHas) {
-            f32 v = result.mValue;
-            f32 limit = AtCF1DC<f32>(AtCF1DC<u8*>(self, 0x30), 0x584);
+
+    ArmEntity* entity = self->mEntity;
+    AnimatedCharacter* character = skeleton->mCharacter;
+    OptDistance distance;
+    distance.mHas = false;
+    bool hasHit = false;
+    if (WorldObject* object = objects->Find(*FindComponent(entity, kCharacterPhysics), kCharacterPhysics)) {
+        CharacterPhysics* physics = (CharacterPhysics*)object;
+        void* surfaceFilter = self->mSurfaceFilter;
+        if (!surfaceFilter)
+            surfaceFilter = GetSurfaceFilter(physics, world);
+        void* bodyFilter = self->mBodyFilter;
+        if (!bodyFilter)
+            bodyFilter = GetBodyFilter(physics, world);
+        u32 body = physics->mBody;
+        CastSetup setup = {self, world, surfaceFilter, bodyFilter, &body};
+        ArmPlace from = GetJointPlace(character, self->mFrom);
+        ArmPlace to = GetJointPlace(character, self->mTo);
+        distance = CastArm(self, &setup, from, to);
+        if (distance.mHas) {
+            f32 value = distance.mValue;
+            f32 limit = self->mProps->mMaxDistance;
             if (limit > 0.0f) {
-                result.mHas = true;
-                v = v - limit >= 0.0f ? limit : v;
-                result.mValue = v;
+                distance.mHas = true;
+                value = value - limit >= 0.0f ? limit : value;
+                distance.mValue = value;
             }
-            f32 in = 0.0f;
-            if (WorldObject* i = table->Find(*LookupCF1DC(AtCF1DC<u8*>(self, 0x20), 0x5148C30E), 0x5148C30E))
-                in = ClampUnitCF1DC(__builtin_fabsf(AtCF1DC<InputCF1DC*>(i, 0x350)->Value()));
-            u8* dd = AtCF1DC<u8*>(self, 0x30);
-            f32 y = EvaluateCurveRaw(dd + 0x348, in, nullptr);
-            s8 mode = AtCF1DC<s8>(dd, 0x372);
-            if (mode == 1) {
-                f32 lo = AtCF1DC<f32>(dd, 0x368);
-                f32 hi = AtCF1DC<f32>(dd, 0x36C);
-                y = lo - y >= 0.0f ? lo : y;
-                y = y - hi >= 0.0f ? hi : y;
-            } else if (mode == 2) {
-                f32 hi = AtCF1DC<f32>(dd, 0x36C);
-                f32 lo = AtCF1DC<f32>(dd, 0x368);
-                f32 span = hi - lo;
-                if (!(span > 0.0f)) {
-                    y = lo;
-                } else if (y > hi + 1.1920929e-7f) {
-                    s32 k = (s32)((y - hi) / span) + 1;
-                    y = y - span * (f32)k;
-                } else if (y < lo + -1.1920929e-7f) {
-                    s32 k = (s32)((y - lo) / span);
-                    k = (k < 0 ? -k : k) + 1;
-                    y = y + span * (f32)k;
-                }
-            }
-            f32 e = powf(1.0f - y, g_7101826D70 == 0 ? 2.0f : 1.0f);
-            result.mHas = true;
-            result.mValue = v * (1.0f - e) + 0.0f;
-            shaped = true;
-            if (ControllerCF1DC* c = *ctrl) {
-                c->Begin(result.mValue);
-                f32* sc = AtCF1DC<f32*>(world, 0x6F02E0);
-                (*ctrl)->SetScale(sc[1] * sc[0]);
-                result.mValue = (*ctrl)->Value();
-                result.mHas = true;
+            // less when the player looks up or down
+            f32 pitch = 0.0f;
+            if (WorldObject* view = objects->Find(*FindComponent(self->mEntity, kFirstPersonView), kFirstPersonView))
+                pitch = ClampToOne(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
+            f32 y = self->mProps->mPitchCurve.Evaluate(pitch, nullptr);
+            f32 rest = powf(1.0f - y, gRunsAt60 == 0 ? 2.0f : 1.0f);
+            distance.mHas = true;
+            distance.mValue = value * (1.0f - rest) + 0.0f;
+            hasHit = true;
+            if (self->mSmoother) {
+                distance.mValue = Smooth(self, world, distance.mValue);
+                distance.mHas = true;
             }
         }
     }
-    if (!shaped) {
-        if (ControllerCF1DC* c = *ctrl) {
-            if (c->Value() > 0.0f) {
-                (*ctrl)->Begin(0.0f);
-                f32* sc = AtCF1DC<f32*>(world, 0x6F02E0);
-                (*ctrl)->SetScale(sc[1] * sc[0]);
-                f32 v = (*ctrl)->Value();
-                if (v > 0.0f) {
-                    result.mValue = v;
-                    result.mHas = true;
-                }
-            }
+    // back to where it was
+    if (!hasHit && self->mSmoother && self->mSmoother->GetValue() > 0.0f) {
+        f32 value = Smooth(self, world, 0.0f);
+        if (value > 0.0f) {
+            distance.mValue = value;
+            distance.mHas = true;
         }
     }
-    ApplyCF1DC(self, world, &result);
-    if (result.mHas) {
-        FinishCF1DC(self, ctx, result.mValue);
+    ReportDistance(self, world, &distance);
+    if (distance.mHas) {
+        PullBack(self, skeleton, distance.mValue);
         return true;
     }
-    FailCF1DC(self, world, ctx);
+    LeaveArm(self, world, skeleton);
     return true;
 }

@@ -60,7 +60,7 @@ u32 Fn_71000E2EB0(ObjE2EB0* self) {
                 goto tail3;
             }
             {
-                u8* t4 = (u8*)((u64)((u64)self + (((u64)v12 & 0x1FFFFull) << 4)));
+                u8* t4 = (u8*)((u64)((u64)self + (((u32)v12 & 0x1FFFFu) << 4)));
                 u8* t5 = (u8*)((u64)(t4) + 0x570160ull);
                 u64 v13 = At<u64>(t5, 0);
                 if (v13 == 0) {

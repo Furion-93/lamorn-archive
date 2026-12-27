@@ -49,13 +49,13 @@ u64 InitA80010(ObjA80010* self, u8* a1) {
     At<u64>(loc68, 0) = 0;
     u64 v2 = self->mUnk40;
     if ((u8*)v2 != (u8*)v1) {
-        self->mUnk40 = v1;  // cold
-        if (v2 != 0) {  // cold
-            ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // cold
-            u64 v5 = At<u64>(loc68, 0);  // cold
-            if (v5 != 0) {  // cold
-                At<u64>(loc68, 0) = 0;  // cold
-                ((void (*)(u64))VtableEntry(v5, 0x8))(v5);  // cold
+        self->mUnk40 = v1;  // count 5
+        if (v2 != 0) {  // count 5
+            ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // count 5
+            u64 v5 = At<u64>(loc68, 0);  // count 5
+            if (v5 != 0) {  // count 5
+                At<u64>(loc68, 0) = 0;  // count 5
+                ((void (*)(u64))VtableEntry(v5, 0x8))(v5);  // count 5
             }
         }
     }
@@ -70,13 +70,13 @@ u64 InitA80010(ObjA80010* self, u8* a1) {
         At<u64>(loc68, 0) = 0;
         u64 v10 = self->mUnk38;
         if ((u8*)v10 != (u8*)v9) {
-            self->mUnk38 = v9;  // cold
-            if (v10 != 0) {  // cold
-                ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // cold
-                u64 v13 = At<u64>(loc68, 0);  // cold
-                if (v13 != 0) {  // cold
-                    At<u64>(loc68, 0) = 0;  // cold
-                    ((void (*)(u64))VtableEntry(v13, 0x8))(v13);  // cold
+            self->mUnk38 = v9;  // count 4
+            if (v10 != 0) {  // count 4
+                ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // count 4
+                u64 v13 = At<u64>(loc68, 0);  // count 4
+                if (v13 != 0) {  // count 4
+                    At<u64>(loc68, 0) = 0;  // count 4
+                    ((void (*)(u64))VtableEntry(v13, 0x8))(v13);  // count 4
                 }
             }
         }
@@ -101,13 +101,13 @@ u64 InitA80010(ObjA80010* self, u8* a1) {
         At<u64>(loc48, 0) = 0;
         u64 v22 = self->mUnk48;
         if ((u8*)v22 != (u8*)v21) {
-            self->mUnk48 = v21;  // cold
-            if (v22 != 0) {  // cold
-                ((void (*)(u64))VtableEntry(v22, 0x8))(v22);  // cold
-                u64 v25 = At<u64>(loc48, 0);  // cold
-                if (v25 != 0) {  // cold
-                    At<u64>(loc48, 0) = 0;  // cold
-                    ((void (*)(u64))VtableEntry(v25, 0x8))(v25);  // cold
+            self->mUnk48 = v21;  // count 2
+            if (v22 != 0) {  // count 2
+                ((void (*)(u64))VtableEntry(v22, 0x8))(v22);  // count 2
+                u64 v25 = At<u64>(loc48, 0);  // count 2
+                if (v25 != 0) {  // count 2
+                    At<u64>(loc48, 0) = 0;  // count 2
+                    ((void (*)(u64))VtableEntry(v25, 0x8))(v25);  // count 2
                 }
             }
         }
@@ -124,24 +124,24 @@ u64 InitA80010(ObjA80010* self, u8* a1) {
     u64 v30 = self->mUnk50;
     u64 m35;
     if ((u8*)v30 != (u8*)v29) {
-        self->mUnk50 = v29;  // cold
-        u64 m34;  // cold
-        if (v30 == 0) {  // cold
-            m34 = v30;  // cold
+        self->mUnk50 = v29;  // count 1
+        u64 m34;  // count 1
+        if (v30 == 0) {  // count 1
+            m34 = v30;  // count 1
         } else {
-            ((void (*)(u64))VtableEntry(v30, 0x8))(v30);  // cold
-            u64 v33 = At<u64>(loc48, 0);  // cold
-            u64 m32;  // cold
-            if (v33 == 0) {  // cold
-                m32 = v33;  // cold
+            ((void (*)(u64))VtableEntry(v30, 0x8))(v30);  // count 1
+            u64 v33 = At<u64>(loc48, 0);  // count 1
+            u64 m32;  // count 1
+            if (v33 == 0) {  // count 1
+                m32 = v33;  // count 1
             } else {
-                At<u64>(loc48, 0) = 0;  // cold
-                u64 r14 = ((u64 (*)(u64))VtableEntry(v33, 0x8))(v33);  // cold
-                m32 = r14;  // cold
+                At<u64>(loc48, 0) = 0;  // count 1
+                u64 r14 = ((u64 (*)(u64))VtableEntry(v33, 0x8))(v33);  // count 1
+                m32 = r14;  // count 1
             }
-            m34 = m32;  // cold
+            m34 = m32;  // count 1
         }
-        m35 = m34;  // cold
+        m35 = m34;  // count 1
     } else {
         m35 = v30;
     }

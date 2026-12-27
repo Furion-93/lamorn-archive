@@ -25,35 +25,35 @@ struct Obj102843C {
 void Init102843C(Obj102843C* self);
 
 // 0x710102843C
-void Init102843C(Obj102843C* self) {
+void Init102843C(Obj102843C* self) {  // hot
     u64 v0 = self->mUnk50;
     if (v0 != 0) {
-        self->mUnk50 = 0;  // cold
-        ((void (*)(u64))VtableEntry(v0, 0x8))(v0);  // cold
+        self->mUnk50 = 0;  // count 197
+        ((void (*)(u64))VtableEntry(v0, 0x8))(v0);  // count 197
     }
-    u64 v3 = self->mUnk48;
-    if (v3 != 0) {
-        self->mUnk48 = 0;  // warm 1
-        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 1
+    u64 v3 = self->mUnk48;  // count 100000
+    if (v3 != 0) {  // count 100000
+        self->mUnk48 = 0;  // count 194
+        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);  // count 194
     }
-    if (self->mUnk38 != 0) {
-        u64 v7 = self->mUnk40;
-        if (v7 != 0) {
-            ((void (*)(u64))VtableEntry(v7, 0x8))(v7);
+    if (self->mUnk38 != 0) {  // count 100000
+        u64 v7 = self->mUnk40;  // count 100000
+        if (v7 != 0) {  // count 100000
+            ((void (*)(u64))VtableEntry(v7, 0x8))(v7);  // count 100000
         }
     }
-    self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v11 = self->mUnk30;  // warm 10
-        if (v11 != 0) {  // warm 10
-            ((void (*)(u64))VtableEntry(v11, 0x8))(v11);  // warm 1
+    self->mVtable = Vtable_71017BDA60;  // count 100000
+    if (self->mUnk28 != 0) {  // count 100000
+        u64 v11 = self->mUnk30;  // count 182
+        if (v11 != 0) {  // count 182
+            ((void (*)(u64))VtableEntry(v11, 0x8))(v11);  // count 179
         }
     }
-    if (self->mUnk08 != 0) {
-        u64 v15 = self->mUnk10;  // warm 1
-        if (v15 != 0) {  // warm 1
-            DestroySharedArrays(v15);  // warm 1
-            HeapFree((void*)v15);  // warm 1
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v15 = self->mUnk10;  // count 191
+        if (v15 != 0) {  // count 191
+            DestroySharedArrays(v15);  // count 188
+            HeapFree((void*)v15);  // count 188
         }
     }
     HeapFreeSel(self);  // inline HeapFreeSel

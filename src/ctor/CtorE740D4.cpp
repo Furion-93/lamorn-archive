@@ -184,7 +184,7 @@ u32 InitE740D4(ObjE740D4* self, u8* a1, u8* a2, u8* a3) {
                 f32 m107;  // cold
                 f32 l3 = 3.4028234663852886e+38f;  // cold
                 u64 l4 = v27;  // cold
-                u64 l5 = 0x1;  // cold
+                u32 l5 = 0x1;  // cold
                 for (;;) {  // cold
                     u64 v31 = self->mUnk20;  // cold
                     u32 t42 = (u32)(((u32)(t41 + (u32)l5) == 0) ? 0x0u : (u32)l5);  // cold

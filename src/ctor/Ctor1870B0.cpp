@@ -87,8 +87,8 @@ Floats2f Get1870B0(Obj1870B0* self, u64 a1) {
         goto tail2;  // warm 1
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
-        u64 t6 = (u64)((u64)a1 + (t5 << 4));
+        u64 t5 = (u32)v5 & 0x1FFFFu;
+        u64 t6 = (u64)&((u8 (*)[16])(a1))[t5];
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v6 = At<u64>((void*)t7, 0x0);
         if (v6 == 0) {
@@ -192,8 +192,8 @@ Floats2f Get1870B0(Obj1870B0* self, u64 a1) {
         goto tail7;  // warm 1
     }
     {
-        u64 t16 = (u64)((u64)v19 & 0x1FFFFull);
-        u64 t17 = (u64)((u64)a1 + (t16 << 4));
+        u64 t16 = (u32)v19 & 0x1FFFFu;
+        u64 t17 = (u64)&((u8 (*)[16])(a1))[t16];
         u64 t18 = (u64)((u8*)t17) + 0x570160ull;
         u64 v20 = At<u64>((void*)t18, 0x0);
         if (v20 == 0) {

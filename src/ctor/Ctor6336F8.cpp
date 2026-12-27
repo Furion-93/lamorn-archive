@@ -31,7 +31,7 @@ Floats4f Fn_71006336F8(Obj6336F8* self, u64 a1, Arg2_6336F8* a2) {
     } else {
         m1 = At<u32>(v0, 0x8) != 0xF4E73F72u ? 1.0f : At<f32>(v0, 0xC);
     }
-    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnkBC & 0x1FFFFull));
+    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnkBC & 0x1FFFFu));
     u64 t2 = (u64)(t1) + 0x570160ull;
     u64 v4 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v4, 0x10))(v4);

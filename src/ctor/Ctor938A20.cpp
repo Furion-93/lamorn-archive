@@ -34,11 +34,11 @@ Pair2 Get938A20(Obj938A20* self, u64 a1, u64 a2, f32 f0) {
             u64 r0 = Get938AD0((u8*)l2 + 0x10, a1);
             u64 m0;
             if ((((u32)r0 >> 0) & 1) != 0) {
-                u64 r1 = TagOfKey(self, l2, JUNK_X(2), JUNK_X(3), JUNK_X(4));  // warm 10
-                if ((u32)r1 != (u32)a2) {  // warm 10
+                u64 r1 = TagOfKey(self, l2, JUNK_X(2), JUNK_X(3), JUNK_X(4));  // count 100
+                if ((u32)r1 != (u32)a2) {  // count 100
                     m0 = r1;
                     goto tail1;
-                } else {  // warm 10
+                } else {
                     break;
                 }
             } else {
@@ -47,10 +47,10 @@ Pair2 Get938A20(Obj938A20* self, u64 a1, u64 a2, f32 f0) {
             }
             tail1:;
             {
-                u64 v2 = self->mUnk08;
-                u64 v3 = (u64)(s32)self->mUnk00;
-                u64 t0 = v2 + (u64)(s64)(s32)(u32)v3 * (u64)(s64)(s32)0x50u;
-                if ((u64)l2 + 0x50 != t0) {
+                u64 v2 = self->mUnk08;  // count 100
+                u64 v3 = (u64)(s32)self->mUnk00;  // count 100
+                u64 t0 = v2 + (u64)(s64)(s32)(u32)v3 * (u64)(s64)(s32)0x50u;  // count 100
+                if ((u64)l2 + 0x50 != t0) {  // count 100
                     l1 = m0;
                     l2 = (u64)l2 + 0x50;
                     continue;

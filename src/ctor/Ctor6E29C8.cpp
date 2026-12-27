@@ -58,7 +58,7 @@ u32 Fn_71006E29C8(Obj6E29C8* self, u64 a1) {
     if ((u32)(v6 + 1) == 0) {
         m44 = 0xFFFFFFFF;  // cold
     } else {
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v7 = At<u64>(t10, 0);
         u32 m38;

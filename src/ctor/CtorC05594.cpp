@@ -57,7 +57,7 @@ f32 Fn_7100C05594(ObjC05594* self, u8* a1, u64 a2, f32 f0) {
             if ((u32)(v8 + 1) == 0) {
                 m315 = a1;
             } else {
-                u64 t4 = (u64)v8 & 0x1FFFFull;
+                u64 t4 = (u32)v8 & 0x1FFFFu;
                 u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                 u64 v9 = At<u64>(t6, 0);
                 if (v9 != 0) {
@@ -84,7 +84,7 @@ f32 Fn_7100C05594(ObjC05594* self, u8* a1, u64 a2, f32 f0) {
                                         goto tail4;
                                     }
                                     {
-                                        u64 t8 = (u64)v17 & 0x1FFFFull;
+                                        u64 t8 = (u32)v17 & 0x1FFFFu;
                                         u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
                                         u64 v18 = At<u64>(t10, 0);
                                         if (v18 == 0) {

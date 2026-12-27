@@ -52,8 +52,8 @@ Pair2 Fn_710081DE00(Obj81DE00* self, u8* a1) {
         self->mUnk08 = t5;
         u64 m22;
         u64 m20;
-        u64 l0 = (u64)self;
-        u64 l1 = (u64)t2;
+        u32 l0 = (u64)self;
+        u32 l1 = (u64)t2;
         for (;;) {
             Pair2 p1 = InitBCDE50(self, At<u64>(loc8, 0x8));
             u64 r1 = p1.x;

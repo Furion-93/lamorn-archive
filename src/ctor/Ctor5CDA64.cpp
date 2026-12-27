@@ -74,7 +74,7 @@ u64 Init5CDA64(Obj5CDA64* self, u8* a1, u8* a2, f32 f0) {
     alignas(16) u8 loc0[0x24];
     alignas(4) u8 loc24[0x5C];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -104,7 +104,7 @@ u64 Init5CDA64(Obj5CDA64* self, u8* a1, u8* a2, f32 f0) {
             u64 v12 = At<u64>(loc24, 0x3C);
             At<u64>(loc24, 0x2C) = v12;
             u32 v13 = self->mUnk18;
-            u64 t3 = (u64)((u64)v13 & 0x1FFFFull);
+            u64 t3 = (u32)v13 & 0x1FFFFu;
             u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
             u64 v14 = At<u64>((void*)t5, 0x0);
             u32 v15 = At<u32>(loc24, 0x44);
@@ -346,7 +346,7 @@ u64 Init5CDA64(Obj5CDA64* self, u8* a1, u8* a2, f32 f0) {
                 goto tail5;
             }
             {
-                u64 t61 = (u64)((u64)v53 & 0x1FFFFull);
+                u64 t61 = (u32)v53 & 0x1FFFFu;
                 u64 t63 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t61];
                 u64 v54 = At<u64>((void*)t63, 0x0);
                 if (v54 == 0) {
@@ -382,7 +382,7 @@ u64 Init5CDA64(Obj5CDA64* self, u8* a1, u8* a2, f32 f0) {
             }
             tail7:;
             u32 v59 = self->mUnk1C;
-            u64 t65 = (u64)((u64)v59 & 0x1FFFFull);
+            u64 t65 = (u32)v59 & 0x1FFFFu;
             u64 t67 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t65];
             u64 v60 = At<u64>((void*)t67, 0x0);
             u64 v61 = At<u64>((void*)v60, 0x0);
@@ -436,14 +436,14 @@ u64 Init5CDA64(Obj5CDA64* self, u8* a1, u8* a2, f32 f0) {
                 tail12:;
                 {
                     u32 v75 = self->mUnk18;
-                    u64 t68 = (u64)((u64)v75 & 0x1FFFFull);
+                    u64 t68 = (u32)v75 & 0x1FFFFu;
                     u64 t70 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t68];
                     u64 v76 = At<u64>((void*)t70, 0x0);
                     u64 v77 = At<u64>((void*)v76, 0x0);
                     u64 v78 = At<u64>((void*)v77, 0x10);
                     ((void (*)(u64))v78)(v76);
                     u32 v79 = At<u32>((void*)v76, 0xC8);
-                    u64 t71 = (u64)((u64)v79 & 0x1FFFFull);
+                    u64 t71 = (u32)v79 & 0x1FFFFu;
                     u64 t73 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t71];
                     u64 v80 = At<u64>((void*)t73, 0x0);
                     u64 v81 = At<u64>((void*)v80, 0x0);

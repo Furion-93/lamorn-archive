@@ -48,7 +48,7 @@ void InitC0B164(ObjC0B164* self, u64 a1) {
     u64 v9 = self->mUnkC0;
     if (t4 == 0xD8u) {
         if (v9 == 0) {
-            u64 t5 = (u64)self->mUnkC8 & 0x1FFFFull;
+            u64 t5 = (u32)self->mUnkC8 & 0x1FFFFu;
             u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + t5));
             u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
             u64 v11 = At<u64>(t7, 0);

@@ -181,7 +181,7 @@ u64 Fn_7100201830(Obj201830* self, u8* a1, u8* a2, u64 a3, u32 a4, u8* a5) {
                     u32 v30 = (u32)At<u16>(frame, 0x5E);  // cold
                     u32 t19 = (u32)(-v30);  // cold
                     u32 m42;  // cold
-                    u64 l5 = (u64)t18;  // cold
+                    u32 l5 = (u64)t18;  // cold
                     for (;;) {  // cold
                         u64 t20 = (u64)((u64)((u64)a5 + 0x20) + ((u64)(u32)(u32)l5 << 4));  // cold
                         u64 t21 = (u64)&((u64*)(a5 + 0x160))[(u64)(u32)(u32)l5];  // cold

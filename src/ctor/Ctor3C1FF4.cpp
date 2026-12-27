@@ -355,7 +355,7 @@ u64 Init3C1FF4(Obj3C1FF4* self, u8* a1, f32 f0) {
                             goto tail15;
                         }
                         {
-                            u64 t35 = (u64)((u64)v47 & 0x1FFFFull);
+                            u64 t35 = (u32)v47 & 0x1FFFFu;
                             u64 t37 = (u64)&((Elem10*)((u8*)m81 + 0x570160))[t35];
                             u64 v48 = At<u64>((void*)t37, 0x0);
                             if (v48 == 0) {
@@ -466,7 +466,7 @@ u64 Init3C1FF4(Obj3C1FF4* self, u8* a1, f32 f0) {
                             goto tail20;
                         }
                         {
-                            u64 t45 = (u64)((u64)v55 & 0x1FFFFull);
+                            u64 t45 = (u32)v55 & 0x1FFFFu;
                             u64 t47 = (u64)&((Elem10*)((u8*)m81 + 0x570160))[t45];
                             u64 v56 = At<u64>((void*)t47, 0x0);
                             if (v56 == 0) {

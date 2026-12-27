@@ -1,3 +1,4 @@
+// build-flags: -fno-builtin-memset
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
@@ -46,18 +47,22 @@ u64 Fn_7100A1AF64(ObjA1AF64* self, u64 a1) {
     ComponentBaseCtor(self, a1);
     self->mUnk50 = 0;
     self->mVtable = Vtable_7101816D40;
-    self->mUnk78 = (u8*)self + 0x58;
     self->mUnk80 = 0;
+    self->mUnk78 = (u8*)self + 0x58;
     self->mUnk3A0 = (u8*)self + 0x8C;
     self->mUnk84 = 0;
-    self->mUnk3A8 = 0;
+    u8* tail = (u8*)self + 0x3A8;
+    asm("" : "+r"(tail));
+    At<u32>(tail, 0) = 0;
+    tail += 0xC;
     self->mUnk88 = 0;
     __builtin_memset((u8*)self + 0x390, 0, 0x10);
     self->mUnk3AC = 0;
     self->mUnk3B0 = 0;
     self->mUnk440 = 0;
+    asm volatile("" ::: "memory");
     self->mUnk438 = 0;
-    self->mUnk448 = (u8*)self + 0x3B4;
+    self->mUnk448 = tail;
     self->mUnk454 = 0;
     self->mUnk45C = 0;
     self->mUnk68 = 0;

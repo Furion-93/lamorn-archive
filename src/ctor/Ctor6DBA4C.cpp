@@ -424,7 +424,7 @@ void Fn_71006DBA4C(Obj6DBA4C* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5, u64 
                     m122 = m100;
                     break;
                 } else {
-                    u64 t34 = (u64)((u64)v52 & 0x1FFFFull);
+                    u64 t34 = (u32)v52 & 0x1FFFFu;
                     u64 t35 = (u64)((Stride<16>*)(u64)a1 + t34);
                     u64 t36 = (u64)((u8*)t35) + 0x570160ull;
                     u64 v53 = At<u64>((void*)t36, 0x0);

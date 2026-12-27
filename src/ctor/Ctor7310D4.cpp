@@ -69,7 +69,7 @@ Ret7310D4 Init7310D4(Obj7310D4* self, u8* a1) {
         if ((u32)(v5 + 1) == 0) {
             goto tail0;
         }
-        u8* t2 = (u8*)((u64)((u64)a1 + (((u64)v5 & 0x1FFFFull) << 4)));
+        u8* t2 = (u8*)((u64)((u64)a1 + (((u32)v5 & 0x1FFFFu) << 4)));
         u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
         u64 v6 = At<u64>(t3, 0);
         if (v6 == 0) {

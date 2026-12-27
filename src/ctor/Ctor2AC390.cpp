@@ -476,9 +476,8 @@ u64 Fn_71002AC390(Obj2AC390* self, u8* a1, u64 a2, f32 f0) {
               m152 = JUNK_S(3);
              } else {
               u64 v64 = At<u64>(frame, 0x8);
-              u64 t58 = (u64)((u64)v63 & 0x1FFFFull);
-              u64 t59 = (u64)(t58 << 4);
-              u64 t60 = (u64)((u8*)v64) + t59;
+              u64 t58 = (u32)v63 & 0x1FFFFu;
+              u64 t60 = (u64)&((u8 (*)[16])((u8*)v64))[t58];
               u64 v65 = At<u64>((void*)t60, 0x0);
               f32 m140;
               f32 m143;

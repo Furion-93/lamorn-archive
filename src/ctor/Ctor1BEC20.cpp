@@ -45,7 +45,7 @@ void Init1BEC20(Obj1BEC20* self, u8* a1) {
             u32 v4 = self->mUnk80;
             if ((u32)(v4 + 0x1u) == 0) {
             } else {
-                u64 t0 = (u64)((u64)v4 & 0x1FFFFull);
+                u64 t0 = (u32)v4 & 0x1FFFFu;
                 u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
                 u64 v5 = At<u64>((void*)t2, 0x0);
                 if (v5 == 0) {
@@ -233,7 +233,7 @@ void Init1BEC20(Obj1BEC20* self, u8* a1) {
                                                 u32 v36 = self->mUnk88;
                                                 if ((u32)(v36 + 0x1u) == 0) {
                                                 } else {
-                                                    u64 t24 = (u64)((u64)v36 & 0x1FFFFull);
+                                                    u64 t24 = (u32)v36 & 0x1FFFFu;
                                                     u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                                                     u64 v37 = At<u64>((void*)t26, 0x0);
                                                     if (v37 == 0) {

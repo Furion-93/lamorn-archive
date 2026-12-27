@@ -176,7 +176,7 @@ void Fn_710080D7B4(Obj80D7B4* self, u8* a1, u64 a2, u8* a3, f32 f0) {
  At<u32>(self, 0x88) = v11;
  u32 v13 = At<u32>(a3, 0x0);
  if (!((u32)(v13 + 0x1u) == 0)) {
-  u64 t28 = (u64)((u64)v13 & 0x1FFFFull);
+  u64 t28 = (u32)v13 & 0x1FFFFu;
   u64 t29 = (u64)((Stride<16>*)(u64)a1 + t28);
   u64 t30 = (u64)((u8*)t29) + 0x570160ull;
   u64 v14 = At<u64>((void*)t30, 0x0);

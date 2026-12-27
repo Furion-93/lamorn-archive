@@ -7,6 +7,7 @@
 //  - Items that a scene of the story gives are where she got them, without the scene: she only has to go there (kPlaces).
 //  - The altar takes her crystals and the two fights against Sylux in the Volt Forge are still to come.
 //  - Base Camp: the way into the Chrono Tower, for the finale, is there once she has all five keys.
+//  - The boss rush (BossRush.cpp) begins like this too, and takes her on from there.
 // A game knows by a bit in its story table that it is one of these; the setting only counts for new ones.
 #include <algorithm>
 #include <atomic>
@@ -49,7 +50,13 @@ GAME u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 sta
 GAME void mp4x_story_loaded(u8* game);
 GAME void mp4x_story_frame(u8* world);
 bool mp4x_story_on();
+void mp4x_bossrush_loaded(bool fresh);  // BossRush.cpp: a new game begins, or one goes on from a save
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
+GAME const u8* mp4x_story_room(const u8* world);  // these four for BossRush.cpp
+GAME int* mp4x_story_variable(u8* world, const u8* variable);
+GAME float mp4x_story_amount(const u8* world, u32 item);  // she has now; -1: nothing is known
+GAME bool mp4x_story_equipped(const u8* world);
+GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);
 }
 
 namespace {
@@ -200,8 +207,8 @@ constexpr Guid kTitle("f18946f8b257de4297d766a9af787a2a");
 void GAME BeforeRoom(u8* table, const u8* room) {
     namespace settings = port::settings;
     if (At<int>(table, 0) > 2 || kTitle.Is(room)) return;
-    gOn = settings::AtStart(settings::Randomizer) && settings::AtStart(settings::RandoStory);
-    if (gOn) gLoaded = true, FillStory(table);
+    gOn = settings::StoryStarts();
+    if (gOn) gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true);
 }
 
 // ---- equipment
@@ -537,6 +544,7 @@ void mp4x_story_loaded(u8* game) {
     if (const u8* inventory = At<u8*>(At<u8*>(game, 8), 0x7F5F0)) LookForCrystals(inventory), ReadyAltar(table, RoomIn(table, kAltar));
     const int* mark = VariableIn(table, kMark, kEverywhere);
     gOn = mark && *mark & kMode, gLoaded = true;
+    if (gOn) mp4x_bossrush_loaded(false);
     if (gOn) port::Log("story start: this game plays after the story, %d of %d keys", Keys(table), Goal(table));
 }
 
@@ -550,6 +558,41 @@ bool mp4x_story_keys(const u8* world, u32* keys, int* goal) {
     for (size_t i = 0; i < std::size(kKeys); i++)
         if (const int* v = VariableIn(table, kKeys[i], kEverywhere); v && *v == 1) *keys |= 1u << i;
     return true;
+}
+
+const u8* mp4x_story_room(const u8* world) {
+    const u8* room = Room(world);
+    return room ? room + 0x10 : nullptr;
+}
+int* mp4x_story_variable(u8* world, const u8* variable) {
+    const u8* table = TableOf(Shared(world));
+    const u8* room = table ? At<u8*>(table, 0x4800) : nullptr;
+    for (int i = 0; room && i < At<int>(table, 0); i++, room += 0x28) {
+        u8* v = At<u8*>(room, 0x20);
+        for (int k = 0; v && k < At<int>(room, 0x18); k++, v += 0x24)
+            if (!std::memcmp(v, variable, 16)) return &At<int>(v, 0x14);
+    }
+    return nullptr;
+}
+float mp4x_story_amount(const u8* world, u32 item) {
+    const u8* shared = Shared(world);
+    const u8* inventory = shared ? At<u8*>(shared, 0x7F5F0) : nullptr;
+    float amount = -1;
+    if (inventory) KeyOf(inventory, item, nullptr, &amount);
+    return amount;
+}
+bool mp4x_story_equipped(const u8* world) {
+    const int* mark = VariableIn(TableOf(Shared(world)), kMark, kEverywhere);
+    return gOn && mark && *mark & kEquipped;
+}
+// add: at least so many can be had; the amount is full in any case
+void mp4x_story_set(u8* world, u32 item, int most, bool add) {
+    u8* shared = Shared(world);
+    u8* inventory = shared ? At<u8*>(shared, 0x7F5F0) : nullptr;
+    float capacity = 0;
+    if (!inventory || !KeyOf(inventory, item, &capacity)) return;
+    if (add) capacity = std::max(capacity, (float)most);
+    Set(inventory, item, (int)capacity, (int)capacity);
 }
 
 void mp4x_story_frame(u8* world) {
@@ -589,5 +632,5 @@ void mp4x_story_frame(u8* world) {
             break;
         }
     }
-    Places(world, mark);
+    if (!port::settings::AtStart(port::settings::BossRush)) Places(world, mark);  // there she has it all
 }

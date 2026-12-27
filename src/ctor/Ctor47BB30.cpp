@@ -28,7 +28,7 @@ u64 Get47BB30(Obj47BB30* self, u8* a1) {
     if ((u32)(v0 + 0x1u) == 0) {
         m122 = 0x0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)self + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m118;
@@ -108,7 +108,7 @@ u64 Get47BB30(Obj47BB30* self, u8* a1) {
                             if ((u32)(v11 + 0x1u) == 0) {
                                 m46 = 0x0;
                             } else {
-                                u64 t11 = (u64)((u64)v11 & 0x1FFFFull);
+                                u64 t11 = (u32)v11 & 0x1FFFFu;
                                 u64 t13 = (u64)&((Elem10*)((u8*)self + 0x570160))[t11];
                                 u64 v12 = At<u64>((void*)t13, 0x0);
                                 u64 m43;
@@ -245,7 +245,7 @@ u64 Get47BB30(Obj47BB30* self, u8* a1) {
                             u32 v28 = At<u32>((void*)m56, 0x0);
                             u64 m97;
                             if ((u32)(v28 + 0x1u) != 0) {
-                                u64 t25 = (u64)((u64)v28 & 0x1FFFFull);
+                                u64 t25 = (u32)v28 & 0x1FFFFu;
                                 u64 t27 = (u64)&((Elem10*)((u8*)self + 0x570160))[t25];
                                 u64 v29 = At<u64>((void*)t27, 0x0);
                                 u64 m94;
@@ -288,7 +288,7 @@ u64 Get47BB30(Obj47BB30* self, u8* a1) {
                                                         if ((u32)(v37 + 0x1u) == 0) {
                                                             m75 = 0x0;
                                                         } else {
-                                                            u64 t29 = (u64)((u64)v37 & 0x1FFFFull);
+                                                            u64 t29 = (u32)v37 & 0x1FFFFu;
                                                             u64 t31 = (u64)&((Elem10*)((u8*)self + 0x570160))[t29];
                                                             u64 v38 = At<u64>((void*)t31, 0x0);
                                                             u64 m71;

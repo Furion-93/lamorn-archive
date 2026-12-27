@@ -36,7 +36,7 @@ u32 Fn_71002F3FF4(Obj2F3FF4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
     alignas(16) u8 frame[0x90];
     u32 v0 = self->mUnk4C;
     u32 t0 = (u32)(v0 - 0x2u);
-    u64 m135;
+    u32 m135;
     if (t0 >= 0x4u) {
         u32 m8;
         if (v0 == 0x6u) {
@@ -113,15 +113,15 @@ u32 Fn_71002F3FF4(Obj2F3FF4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                             f32 l10 = 3.4028234663852886e+38f;
                             u64 l11 = (u64)(u64)self;
                             u64 l12 = (u64)(u64)a1;
-                            u64 l13 = (u64)(u64)a2;
+                            u32 l13 = (u64)(u64)a2;
                             u64 l14 = 0xFFFFFFFF;
                             u64 l15 = v10;
                             u64 l16 = l0;
-                            u64 l17 = a3;
-                            u64 l18 = a4;
-                            u64 l19 = a5;
-                            u64 l20 = a6;
-                            u64 l21 = a7;
+                            u32 l17 = a3;
+                            u32 l18 = a4;
+                            u32 l19 = a5;
+                            u32 l20 = a6;
+                            u32 l21 = a7;
                             for (;;) {
                                 u64 v11 = At<u64>(frame, 0x18);
                                 u64 t6 = (u64)((l15 != 0x0ull) ? (u64)(u64)((u8*)l15 + 0xE50) : v11);
@@ -178,7 +178,7 @@ u32 Fn_71002F3FF4(Obj2F3FF4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                                     m45 = l12;
                                 } else {
                                     u64 v16 = At<u64>(frame, 0x10);
-                                    u64 t7 = (u64)((u64)v15 & 0x1FFFFull);
+                                    u64 t7 = (u32)v15 & 0x1FFFFu;
                                     u64 t9 = (u64)&((Elem10*)((u8*)v16))[t7];
                                     u64 v17 = At<u64>((void*)t9, 0x0);
                                     u64 m38;
@@ -259,8 +259,8 @@ u32 Fn_71002F3FF4(Obj2F3FF4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                                         u64 m55;
                                         u64 m56;
                                         u64 m58;
-                                        u64 l23 = m44;
-                                        u64 l24 = m45;
+                                        u32 l23 = m44;
+                                        u32 l24 = m45;
                                         u64 l25 = v24;
                                         for (;;) {
                                             u64 v25 = At<u64>((void*)l25, 0x0);

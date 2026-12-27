@@ -335,7 +335,7 @@ void ReserveArena772618(ArenaArray772618* a, u64 count);  // 0x7100772618
 
 void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
 
-// the shared pointers again, the old buffer goes back to its heap (m: like ReserveArenaPod32)
+// the shared pointers again, the old buffer goes back to its heap
 // 0x710053643C
 [[gnu::cold]] void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -367,7 +367,7 @@ void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
         }
         src = a->mData;  // warm 2
         if (a->mCount != 0) {  // warm 2
-            TSharedPtr<void>* e = src + a->mCount;  // warm 2
+            TSharedPtr<void>* e = src + a->mCount;
 #pragma nounroll
             for (TSharedPtr<void>* p = src; p != e; p++) {  // warm 2
                 if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 2
@@ -437,8 +437,7 @@ void ReserveArenaPod16_4A1980(ArenaPodArray16_4A1980* a, u64 count) __asm__("Fn_
 
 // ReserveArenaShared with the old buffer given to the global Free and no zero-size case (the arena or
 // operator new[]). The rare blocks are weighted in the original's order (Free, operator new[], the
-// loops, the Destroy calls last). m: like ReserveArenaPod64_54457C, mArenaBuf is read through x20 and
-// one add of the new arena use has its operands the other way round in the original.
+// loops, the Destroy calls last).
 void ReserveArenaSharedFree8CAD8C(ArenaSharedArray* a, u64 count);  // 0x71008CAD8C
 
 // 0x71008CAD8C
@@ -470,7 +469,7 @@ void ReserveArenaSharedFree8CAD8C(ArenaSharedArray* a, u64 count);  // 0x71008CA
         }
         src = a->mData;  // warm 3
         if (a->mCount != 0) {  // warm 3
-            TSharedPtr<void>* e = src + a->mCount;  // warm 3
+            TSharedPtr<void>* e = src + a->mCount;
 #pragma clang loop unroll(disable)
             for (TSharedPtr<void>* p = src; p != e; p++) {  // warm 3
                 if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 3

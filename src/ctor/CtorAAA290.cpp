@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "game/EntityLookup.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
@@ -37,12 +38,8 @@ void InitAAA290(ObjAAA290* self, u8* a1, u64 a2);
 void InitAAA290(ObjAAA290* self, u8* a1, u64 a2) {
     alignas(16) u8 loc10[0x60];
     alignas(16) u8 loc0[0x10];
-    u8* v0 = (u8*)self->mUnk20;
     u32 v1 = self->mUnk18;
-    u64 v2 = At<u64>(v0, 0x38);
-    At<u32>(loc10, 0x10) = v1;
-    At<u8>(loc10, 0x44) = 1;
-    RawMemcpy(loc10 + 0x14, v2, 0x30);
+    new (loc10 + 0x10) SourceTransform(v1, At<u64>((u8*)self->mUnk20, 0x38));
     At<u64>(loc10, 0) = 0;
     At<u64>(loc10, 0x8) = 0;
     SendBlend(a2, a1, loc10 + 0x10, loc10, 0xFFFFFFFF);
@@ -109,7 +106,7 @@ void InitAAA290(ObjAAA290* self, u8* a1, u64 a2) {
                     }
                     u32 v15 = At<u32>(m12, 0);
                     if ((u32)(v15 + 1) != 0) {
-                        u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v15 & 0x1FFFFull)]);
+                        u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v15 & 0x1FFFFu)]);
                         u64 v16 = At<u64>(t15, 0);
                         u64 m17;
                         if (v16 == 0) {

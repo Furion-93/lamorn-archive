@@ -36,7 +36,7 @@ u32 Init12CA4DC(Obj12CA4DC* self, f32 f0, f32 f1, f32 f2) {
     At<f32>(loc44, 0x0) = f0;
     At<f32>(loc44, 0x4) = f1;
     At<f32>(loc44, 0x8) = f2;
-    u64 m33;
+    u32 m33;
     if ((s32)v0 < (s32)0x2u) {
         m33 = 0xFFFFFFFF;
     } else {
@@ -44,7 +44,7 @@ u32 Init12CA4DC(Obj12CA4DC* self, f32 f0, f32 f1, f32 f2) {
         u64 m29;
         f32 l0 = f0;
         f32 l1 = 3.4028234663852886e+38f;
-        u64 l2 = (u64)(u64)self;
+        u32 l2 = (u64)(u64)self;
         u64 l3 = 0xFFFFFFFF;
         u64 l4 = (u64)((u64)self + 0x118);
         u64 l5 = 0x0;

@@ -36,7 +36,7 @@ u64 Fn_7100A7B264(ObjA7B264* self, u8* a1) __asm__("Fn_7100A7B264");
 u64 Fn_7100A7B264(ObjA7B264* self, u8* a1) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnkA0;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)]);
+    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)]);
     u64 v1 = At<u64>(t2, 0);
     u8* v2 = At<u8*>(v1, 0);
     ((void (*)(u64))At<u64>(v2, 0x10))(v1);
@@ -50,7 +50,7 @@ u64 Fn_7100A7B264(ObjA7B264* self, u8* a1) {
             return Fn_7100364550(v1, a1, 0);
         } else {
             u32 v5 = self->mUnkAC;
-            u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v5 & 0x1FFFFull)]);
+            u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v5 & 0x1FFFFu)]);
             u64 v6 = At<u64>(t5, 0);
             u64 v8 = (u64)VtableEntry(v6, 0x10);
             ((void (*)(u64))v8)(v6);
@@ -76,7 +76,7 @@ u64 Fn_7100A7B264(ObjA7B264* self, u8* a1) {
             } else {
                 u32 v21 = self->mUnk94;
                 u8* v22 = At<u8*>(v6, 0xA8);
-                u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v21 & 0x1FFFFull)]);
+                u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v21 & 0x1FFFFu)]);
                 u64 v23 = At<u64>(t15, 0);
                 u8* v24 = At<u8*>(v23, 0);
                 u64 v25 = At<u64>(v24, 0x10);
@@ -110,7 +110,7 @@ u64 Fn_7100A7B264(ObjA7B264* self, u8* a1) {
                             if ((s32)v32 >= (s32)3) {
                                 Fn_7100364550(v1, a1, 1);
                                 u32 v33 = self->mUnk94;
-                                u8* t19 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v33 & 0x1FFFFull)]);
+                                u8* t19 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v33 & 0x1FFFFu)]);
                                 u64 v34 = At<u64>(t19, 0);
                                 u64 v36 = (u64)VtableEntry(v34, 0x10);
                                 ((void (*)(u64))v36)(v34);
@@ -128,7 +128,7 @@ u64 Fn_7100A7B264(ObjA7B264* self, u8* a1) {
                         } else {
                             Fn_7100364550(v1, a1, 1);
                             u32 v41 = self->mUnk94;
-                            u8* t23 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v41 & 0x1FFFFull)]);
+                            u8* t23 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v41 & 0x1FFFFu)]);
                             u64 v42 = At<u64>(t23, 0);
                             u64 v44 = (u64)VtableEntry(v42, 0x10);
                             ((void (*)(u64))v44)(v42);

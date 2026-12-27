@@ -20,38 +20,30 @@ u64 Get8C42D4(Obj8C42D4* self, u64 a1, u8* a2);
 // 0x71008C42D4
 u64 Get8C42D4(Obj8C42D4* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x41435455u) {
-        if ((s32)v0 > (s32)0x554325E5u) {
-            if (v0 != 0x554325E6u) {
-                if (v0 != 0x5844454Cu) {
-                    return Fn_710042FD18(self, a1, a2);
-                }
-                return Fn_71008C4CF4(self);
-            }
-            u64 r2 = GetGameState(a1);
-            return Fn_71008C4850(self, a1, r2, (u8*)a2 + 0x8);
-        }
-        if (v0 == 0x41435456u) {
-            return HandleACTV(self, a1, a2);
-        }
-        if (v0 == 0x49434D50u) {
-            return Node55868C_ClearPending(self, a1, a2);
-        }
-        if (v0 != 0x49435456u) {
-            return Fn_710042FD18(self, a1, a2);
-        }
-        return HandleICTV(self, a1, a2);
+    switch (v0) {
+        case 0x37D9FDC6: {  // count 100
+            u64 r12 = GetGameState(a1);  // count 100
+            return Fn_71008C44AC(self, a1, r12, (u8*)a2 + 0x8);  // count 100
+        }  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            return HandleICTV(self, a1, a2);  // count 100
+        case 0xD6ABB216: {  // count 100
+            u64 r8 = GetGameState(a1);  // count 100
+            return Fn_71008C45F4(self, a1, r8, (u8*)a2 + 0x8);  // count 100
+        }  // count 100
+        case 0x554325E6: {  // count 100
+            u64 r2 = GetGameState(a1);  // count 100
+            return Fn_71008C4850(self, a1, r2, (u8*)a2 + 0x8);  // count 100
+        }  // count 100
+        case 0x41435456:  // 'ACTV'  // count 100
+            return HandleACTV(self, a1, a2);  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            return Node55868C_ClearPending(self, a1, a2);  // count 100
+        case 0x5844454C:  // 'XDEL'  // count 100
+            return Fn_71008C4CF4(self);  // count 100
+        case 0x41434D50:  // 'ACMP'
+            return ActivateObject3C29A0(self, a1, a2);
+        default:  // count 100
+            return Fn_710042FD18(self, a1, a2);  // count 100
     }
-    if (v0 == 0xD6ABB216u) {
-        u64 r8 = GetGameState(a1);
-        return Fn_71008C45F4(self, a1, r8, (u8*)a2 + 0x8);
-    }
-    if (v0 != 0x37D9FDC6u) {
-        if (v0 != 0x41434D50u) {
-            return Fn_710042FD18(self, a1, a2);
-        }
-        return ActivateObject3C29A0(self, a1, a2);
-    }
-    u64 r12 = GetGameState(a1);
-    return Fn_71008C44AC(self, a1, r12, (u8*)a2 + 0x8);
 }

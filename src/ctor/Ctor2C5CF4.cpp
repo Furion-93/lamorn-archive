@@ -100,7 +100,7 @@ u32 Init2C5CF4(Obj2C5CF4* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                     continue;
                 }
             } else {
-                u64 t12 = (u64)((u64)v14 & 0x1FFFFull);
+                u64 t12 = (u32)v14 & 0x1FFFFu;
                 u64 t14 = (u64)&((Elem10*)((u8*)l2))[t12];
                 u64 v15 = At<u64>((void*)t14, 0x0);
                 if (v15 == 0) {

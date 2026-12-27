@@ -199,7 +199,7 @@ void Fn_71005F0E7C(Obj5F0E7C* self, u64 a1, u8* a2, u8* a3, f32 f0) {
             {
                 u32 v29 = self->mUnk1F0;
                 u32 m37;
-                u64 m38;
+                u32 m38;
                 if ((s32)v29 < (s32)0x1u) {
                     m37 = v29;
                     m38 = (u64)v29;
@@ -208,7 +208,7 @@ void Fn_71005F0E7C(Obj5F0E7C* self, u64 a1, u8* a2, u8* a3, f32 f0) {
                     u32 m26;
                     u64 m27;
                     f32 l1 = 3.4028234663852886e+38f;
-                    u64 l3 = (u64)v29;
+                    u32 l3 = (u64)v29;
                     u64 l4 = 0x0;
                     u64 l5 = 0x0;
                     for (;;) {
@@ -371,7 +371,7 @@ void Fn_71005F0E7C(Obj5F0E7C* self, u64 a1, u8* a2, u8* a3, f32 f0) {
                         tail10:;
                         u64 r9 = Fn_710072EC24(m70);
                         u32 v60 = self->mUnkD8;
-                        u64 t73 = (u64)((u64)v60 & 0x1FFFFull);
+                        u64 t73 = (u32)v60 & 0x1FFFFu;
                         u64 t74 = (u64)((Stride<16>*)(u64)a1 + t73);
                         u64 t75 = (u64)((u8*)t74) + 0x570160ull;
                         u64 v61 = At<u64>((void*)t75, 0x0);

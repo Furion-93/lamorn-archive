@@ -82,7 +82,7 @@ u32 Get1312ACC(Obj1312ACC* self, u8* a1, u64 a2, u8* a3, u64 a4) {
         if ((u32)(v6 + 0x1u) == 0) {
             m107 = 0x0;
         } else {
-            u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+            u64 t8 = (u32)v6 & 0x1FFFFu;
             u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
             u64 v7 = At<u64>((void*)t10, 0x0);
             u32 m103;
@@ -176,7 +176,7 @@ u32 Get1312ACC(Obj1312ACC* self, u8* a1, u64 a2, u8* a3, u64 a4) {
                                         m71 = (u8*)self + 0x40;  // warm 11
                                         m68 = r1;  // warm 11
                                     } else {
-                                        u64 t20 = (u64)((u64)v21 & 0x1FFFFull);  // warm 12
+                                        u64 t20 = (u32)v21 & 0x1FFFFu;  // warm 12
                                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];  // warm 12
                                         u64 v22 = At<u64>((void*)t22, 0x0);  // warm 12
                                         void* m63;  // warm 12
@@ -221,7 +221,7 @@ u32 Get1312ACC(Obj1312ACC* self, u8* a1, u64 a2, u8* a3, u64 a4) {
                                                             if ((u32)(v29 + 0x1u) == 0) {  // warm 17
                                                                 m33 = (u8*)self + 0x40;  // warm 17
                                                             } else {
-                                                                u64 t24 = (u64)((u64)v29 & 0x1FFFFull);  // warm 18
+                                                                u64 t24 = (u32)v29 & 0x1FFFFu;  // warm 18
                                                                 u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];  // warm 18
                                                                 u64 v30 = At<u64>((void*)t26, 0x0);  // warm 18
                                                                 void* m31;  // warm 18

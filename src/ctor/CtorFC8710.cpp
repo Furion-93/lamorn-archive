@@ -24,7 +24,7 @@ void AssetRef_Lock(void*) __asm__("_ZN8AssetRef4LockEv");
 Result CallbackOwner6AA7A8_AddCallback(u64, void*) __asm__("_ZN19CallbackOwner6AA7A811AddCallbackERK14InlineCallback");
 Result CallbackOwner6FDBE0_AddCallback(u64, void*) __asm__("_ZN19CallbackOwner6FDBE011AddCallbackERK14InlineCallback");
 u64 CastEntity5C2F14(u64) __asm__("_Z16CastEntity5C2F14P10EntityBase");
-u64 FindLinkedTarget0A6F8C(void*, void*, u64) __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
+u32 FindLinkedTarget0A6F8C(void*, void*, u64) __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
 void InitEntry534318(void*, u64, void*, void*, u64) __asm__("_Z15InitEntry534318P11Entry534318jPK7Value16S3_Pv");
 void PruneEntries406FE8(void*) __asm__("_Z18PruneEntries406FE8P15EntryUser406FE8");
 
@@ -52,9 +52,12 @@ u64 InitFC8710(ObjFC8710* self, u8* a1);
 
 // 0x7100FC8710
 u64 InitFC8710(ObjFC8710* self, u8* a1) {
-    alignas(16) u8 frame[0x80];
+    alignas(16) u8 loc60[0x20];
+    alignas(16) u8 loc40[0x20];
+    alignas(16) u8 loc30[0x10];
+    alignas(16) u8 loc0[0x30];
     PruneEntries406FE8(self);
-    u64 r1 = FindLinkedTarget0A6F8C(self, (u8*)a1 + 0x38, (u64)At<u32>(G_7101944BA4, 0));
+    u32 r1 = FindLinkedTarget0A6F8C(self, (u8*)a1 + 0x38, (u64)At<u32>(G_7101944BA4, 0));
     self->mUnk80 = (u32)r1;
     u64 r2 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)(u32)r1);
     u64 r3 = CastEntity5C2F14(r2);
@@ -62,56 +65,56 @@ u64 InitFC8710(ObjFC8710* self, u8* a1) {
     if (r3 == 0) {
         m16 = r3;
     } else {
-        At<void*>(frame, 0x60) = self;
-        At<void*>(frame, 0x68) = G_7100FC8910;
-        At<u64>(frame, 0x70) = 0;
-        At<u64>(frame, 0x78) = 0;
-        new (frame) Result(CallbackOwner6AA7A8_AddCallback(r3, frame + 0x60));
-        u64 v1 = At<u64>(frame, 0);
-        At<u64>(frame, 0) = 0;
+        At<void*>(loc60, 0x0) = self;
+        At<void*>(loc60, 0x8) = G_7100FC8910;
+        At<u64>(loc60, 0x10) = 0;
+        At<u64>(loc60, 0x18) = 0;
+        new (loc0) Result(CallbackOwner6AA7A8_AddCallback(r3, loc60));
+        u64 v1 = At<u64>(loc0, 0x0);
+        At<u64>(loc0, 0x0) = 0;
         u64 v2 = self->mUnkB8;
         if ((u8*)v2 != (u8*)v1) {
-            self->mUnkB8 = v1;  // cold
-            if (v2 != 0) {  // cold
-                u8* v3 = At<u8*>(v2, 0);  // cold
-                ((void (*)(u64))At<u64>(v3, 0x8))(v2);  // cold
-                u64 v5 = At<u64>(frame, 0);  // cold
-                if (v5 != 0) {  // cold
-                    At<u64>(frame, 0) = 0;  // cold
-                    u64 v7 = (u64)VtableEntry(v5, 0x8);  // cold
-                    ((void (*)(u64))v7)(v5);  // cold
+            self->mUnkB8 = v1;  // count 2
+            if (v2 != 0) {  // count 2
+                u8* v3 = At<u8*>(v2, 0);  // count 2
+                ((void (*)(u64))At<u64>(v3, 0x8))(v2);  // count 2
+                u64 v5 = At<u64>(loc0, 0x0);  // count 2
+                if (v5 != 0) {  // count 2
+                    At<u64>(loc0, 0x0) = 0;  // count 2
+                    u64 v7 = (u64)VtableEntry(v5, 0x8);  // count 2
+                    ((void (*)(u64))v7)(v5);  // count 2
                 }
             }
         }
-        At<void*>(frame, 0x40) = self;
-        At<void*>(frame, 0x48) = G_7100FC8914;
-        At<u64>(frame, 0x50) = 0;
-        At<u64>(frame, 0x58) = 0;
-        new (frame) Result(CallbackOwner6FDBE0_AddCallback(r3, frame + 0x40));
-        u64 v8 = At<u64>(frame, 0);
-        At<u64>(frame, 0) = 0;
+        At<void*>(loc40, 0x0) = self;
+        At<void*>(loc40, 0x8) = G_7100FC8914;
+        At<u64>(loc40, 0x10) = 0;
+        At<u64>(loc40, 0x18) = 0;
+        new (loc0) Result(CallbackOwner6FDBE0_AddCallback(r3, loc40));
+        u64 v8 = At<u64>(loc0, 0x0);
+        At<u64>(loc0, 0x0) = 0;
         u64 v9 = self->mUnkC0;
         u64 m15;
         if ((u8*)v9 != (u8*)v8) {
-            self->mUnkC0 = v8;  // cold
-            u64 m14;  // cold
-            if (v9 == 0) {  // cold
-                m14 = v9;  // cold
+            self->mUnkC0 = v8;  // count 1
+            u64 m14;  // count 1
+            if (v9 == 0) {  // count 1
+                m14 = v9;  // count 1
             } else {
-                u64 v11 = (u64)VtableEntry(v9, 0x8);  // cold
-                ((void (*)(u64))v11)(v9);  // cold
-                u64 v12 = At<u64>(frame, 0);  // cold
-                u64 m12;  // cold
-                if (v12 == 0) {  // cold
-                    m12 = v12;  // cold
+                u64 v11 = (u64)VtableEntry(v9, 0x8);  // count 1
+                ((void (*)(u64))v11)(v9);  // count 1
+                u64 v12 = At<u64>(loc0, 0x0);  // count 1
+                u64 m12;  // count 1
+                if (v12 == 0) {  // count 1
+                    m12 = v12;  // count 1
                 } else {
-                    At<u64>(frame, 0) = 0;  // cold
-                    u64 r9 = ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // cold
-                    m12 = r9;  // cold
+                    At<u64>(loc0, 0x0) = 0;  // count 1
+                    u64 r9 = ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // count 1
+                    m12 = r9;  // count 1
                 }
-                m14 = m12;  // cold
+                m14 = m12;  // count 1
             }
-            m15 = m14;  // cold
+            m15 = m14;  // count 1
         } else {
             m15 = v9;
         }
@@ -121,37 +124,37 @@ u64 InitFC8710(ObjFC8710* self, u8* a1) {
     u64 v16 = At<u64>(v15, 0xF8);
     u64 m20;
     if (v16 == 0) {
-        u64 v17 = At<u64>(v15, 0x100);  // cold
-        u64 m18;  // cold
-        if (v17 != 0) {  // cold
-            u64 v18 = At<u64>(gLoader, 0);  // cold
-            InitEntry534318(frame, 0x46534D43, v15 + 0xF8, kRecord, 0);  // cold
-            u8* v19 = At<u8*>(v18, 0);  // cold
-            new (frame + 0x30) Result(((Result (*)(u64, void*))At<u64>(v19, 0x20))(v18, frame));  // cold
-            Fn_710053433C((u8*)self + 0xD8, frame + 0x30);  // cold
-            Fn_7100019F00(frame + 0x30);  // cold
-            AssetRef_Lock((u8*)self + 0xD8);  // cold
-            ConstructAssetRef(frame, (u8*)self + 0xD8);  // cold
-            u8* r16 = (u8*)AssetRef_Get(frame);  // cold
-            Fn_7100FC8920(At<u64>(r16, 0x8), (u8*)self + 0x188);  // cold
-            u64 r18 = Fn_7100019F00(frame);  // cold
-            m18 = r18;  // cold
+        u64 v17 = At<u64>(v15, 0x100);  // count 3
+        u64 m18;  // count 3
+        if (v17 != 0) {  // count 3
+            u64 v18 = At<u64>(gLoader, 0);  // count 3
+            InitEntry534318(loc0, 0x46534D43, v15 + 0xF8, kRecord, 0);  // count 3
+            u8* v19 = At<u8*>(v18, 0);  // count 3
+            new (loc30) Result(((Result (*)(u64, void*))At<u64>(v19, 0x20))(v18, loc0));  // count 3
+            Fn_710053433C((u8*)self + 0xD8, loc30);  // count 3
+            Fn_7100019F00(loc30);  // count 3
+            AssetRef_Lock((u8*)self + 0xD8);  // count 3
+            ConstructAssetRef(loc0, (u8*)self + 0xD8);  // count 3
+            u8* r16 = (u8*)AssetRef_Get(loc0);  // count 3
+            Fn_7100FC8920(At<u64>(r16, 0x8), (u8*)self + 0x188);  // count 3
+            u64 r18 = Fn_7100019F00(loc0);  // count 3
+            m18 = r18;  // count 3
         } else {
-            m18 = m16;  // cold
+            m18 = m16;  // count 3
         }
-        m20 = m18;  // cold
+        m20 = m18;  // count 3
     } else {
         u64 v22 = At<u64>(gLoader, 0);
-        InitEntry534318(frame, 0x46534D43, v15 + 0xF8, kRecord, 0);
+        InitEntry534318(loc0, 0x46534D43, v15 + 0xF8, kRecord, 0);
         u8* v23 = At<u8*>(v22, 0);
-        new (frame + 0x30) Result(((Result (*)(u64, void*))At<u64>(v23, 0x20))(v22, frame));
-        Fn_710053433C((u8*)self + 0xD8, frame + 0x30);
-        Fn_7100019F00(frame + 0x30);
+        new (loc30) Result(((Result (*)(u64, void*))At<u64>(v23, 0x20))(v22, loc0));
+        Fn_710053433C((u8*)self + 0xD8, loc30);
+        Fn_7100019F00(loc30);
         AssetRef_Lock((u8*)self + 0xD8);
-        ConstructAssetRef(frame, (u8*)self + 0xD8);
-        u8* r25 = (u8*)AssetRef_Get(frame);
+        ConstructAssetRef(loc0, (u8*)self + 0xD8);
+        u8* r25 = (u8*)AssetRef_Get(loc0);
         Fn_7100FC8920(At<u64>(r25, 0x8), (u8*)self + 0x188);
-        u64 r27 = Fn_7100019F00(frame);
+        u64 r27 = Fn_7100019F00(loc0);
         m20 = r27;
     }
     u32 v26 = self->mUnk188;

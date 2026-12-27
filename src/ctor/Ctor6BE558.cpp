@@ -49,7 +49,7 @@ void Fn_71006BE558(Obj6BE558* self, u8* a1) __asm__("Fn_71006BE558");
 void Fn_71006BE558(Obj6BE558* self, u8* a1) {
     alignas(4) u8 loc4[0x7C];
     u32 v0 = self->mUnk9C;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -100,7 +100,7 @@ void Fn_71006BE558(Obj6BE558* self, u8* a1) {
                     f32 t14 = __builtin_elementwise_fma(t10, t10, t13);
                     u32 r4 = Fn_View6BE984_PosOf((u8*)v1 + 0x170, r2);
                     u32 v18 = self->mUnk94;
-                    u64 t15 = (u64)((u64)v18 & 0x1FFFFull);
+                    u64 t15 = (u32)v18 & 0x1FFFFu;
                     u32 v19 = At<u32>((void*)v1, 0x398);
                     u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                     u64 v20 = At<u64>((void*)t17, 0x0);

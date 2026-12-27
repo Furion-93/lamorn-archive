@@ -48,7 +48,7 @@ void InitC12338(ObjC12338* self, u8* a1, u8* a2) {
     alignas(16) u8 loc0[0x30];
     u32 v0 = self->mUnk98;
     if (!((u32)(v0 + 0x1u) == 0)) {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (!(v1 == 0)) {
@@ -82,7 +82,7 @@ void InitC12338(ObjC12338* self, u8* a1, u8* a2) {
                                 }
                                 u32 v16 = self->mUnk88;
                                 if (!((u32)(v16 + 0x1u) == 0)) {
-                                    u64 t7 = (u64)((u64)v16 & 0x1FFFFull);
+                                    u64 t7 = (u32)v16 & 0x1FFFFu;
                                     u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
                                     u64 v17 = At<u64>((void*)t9, 0x0);
                                     if (!(v17 == 0)) {
@@ -104,7 +104,7 @@ void InitC12338(ObjC12338* self, u8* a1, u8* a2) {
                                     }
                                     u32 v24 = self->mUnk88;
                                     if (!((u32)(v24 + 0x1u) == 0)) {
-                                        u64 t11 = (u64)((u64)v24 & 0x1FFFFull);
+                                        u64 t11 = (u32)v24 & 0x1FFFFu;
                                         u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                                         u64 v25 = At<u64>((void*)t13, 0x0);
                                         if (!(v25 == 0)) {

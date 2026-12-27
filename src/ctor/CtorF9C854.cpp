@@ -6,7 +6,6 @@
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 #define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
-extern u8 G_71013D14DB[] __asm__("g_71013D14DB");
 u64 Fn_7100F020E0(void*) __asm__("Fn_7100F020E0");
 f32 Fn_7100F9C410(void*, u64, void*) __asm__("Fn_7100F9C410");
 f32 Fn_7100F9C65C(void*, u64, void*) __asm__("Fn_7100F9C65C");
@@ -25,67 +24,55 @@ struct Arg2_F9C854 {
     u32 mUnk08;  // 0x08
 };
 
-f32 Fn_7100F9C854(ObjF9C854* self, u64 a1, Arg2_F9C854* a2, f32 f0) __asm__("Fn_7100F9C854");
+void Fn_7100F9C854(ObjF9C854* self, u64 a1, Arg2_F9C854* a2, f32 f0) __asm__("Fn_7100F9C854");
 
 // 0x7100F9C854
-f32 Fn_7100F9C854(ObjF9C854* self, u64 a1, Arg2_F9C854* a2, f32 f0) {
+[[gnu::cold]] void Fn_7100F9C854(ObjF9C854* self, u64 a1, Arg2_F9C854* a2, f32 f0) {  // hot
     alignas(4) u8 locC[4];
     alignas(4) u8 loc8[4];
     u32 t0 = self->mUnk1C & 0xF8u;
-    f32 m0;
-    u64 m8;
     if (t0 != 0xD8u) {
-        m0 = f0;
-        m8 = (u64)self;
         goto tail0;
     } else {
         u32 v1 = a2->mUnk00;
         if (v1 > 3) {
-            m0 = f0;
-            m8 = (u64)self;
             goto tail0;
         } else {
             switch (v1) {
             case 0:
                 {
-                    u64 r0 = Fn_7100F020E0(a2);
-                    At<u32>(locC, 0) = (u32)r0;
-                    f32 r1 = Fn_7100F9C410(self, a1, locC);
-                    u64 xj1_0 = JUNK_X(0);
-                    m0 = r1;
-                    m8 = xj1_0;
+                    u64 r0 = Fn_7100F020E0(a2);  // count 197
+                    At<u32>(locC, 0) = (u32)r0;  // count 197
+                    Fn_7100F9C410(self, a1, locC);  // count 197
                     goto tail0;
                 }
             case 1:
                 {
-                    u64 r2 = Fn_7100F020E0(a2);
-                    At<u32>(loc8, 0) = (u32)r2;
-                    f32 r3 = Fn_7100F9C65C(self, a1, loc8);
-                    u64 xj3_0 = JUNK_X(0);
-                    m0 = r3;
-                    m8 = xj3_0;
+                    u64 r2 = Fn_7100F020E0(a2);  // count 194
+                    At<u32>(loc8, 0) = (u32)r2;  // count 194
+                    Fn_7100F9C65C(self, a1, loc8);  // count 194
                     goto tail0;
                 }
             case 2:
                 {
-                    u32 v2 = a2->mUnk08;
-                    return Fn_7100F9C928(self, (u64)(v2 >> 24), (u64)(v2 & 0xFFFFFFu));
+                    u32 v2 = a2->mUnk08;  // count 191
+                    Fn_7100F9C928(self, (u64)(v2 >> 24), (u64)(v2 & 0xFFFFFFu));  // count 191
+                    return;  // count 191
                 }
             case 3:
                 {
-                    u32 v3 = a2->mUnk08;
-                    f32 t4 = (f32)(s32)(v3 - (2 << 12));
-                    f32 t5 = t4 * 0.00012207031f;
-                    self->mUnk1EC = t5;
-                    m0 = t5;
-                    m8 = (u64)self;
+                    u32 v3 = a2->mUnk08;  // count 188
+                    f32 t4 = (f32)(s32)(v3 - (2 << 12));  // count 188
+                    f32 t5 = t4 * 0.00012207031f;  // count 188
+                    self->mUnk1EC = t5;  // count 188
                     goto tail0;
                 }
+            default:
+                __builtin_unreachable();
             }
         }
     }
     tail0:;
     {
-        return m0;
     }
 }

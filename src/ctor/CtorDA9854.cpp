@@ -27,8 +27,8 @@ u64 InitDA9854(ObjDA9854* self);
 u64 InitDA9854(ObjDA9854* self) {
     self->mVtable = Vtable_7101783F30;
     if ((s32)DROP_REF_COUNT(self->mUnk70) <= 0) {
-        u64 v1 = self->mUnk70;  // cold
-        ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
+        u64 v1 = self->mUnk70;  // count 4
+        ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // count 4
     }
     self->mVtable = G_7101784038 + 0x10;
     if ((s32)DROP_REF_COUNT(self->mUnk58) <= 0) {
@@ -37,15 +37,15 @@ u64 InitDA9854(ObjDA9854* self) {
     }
     self->mVtable = G_7101784060 + 0x10;
     if (self->mUnk28 != 0) {
-        Fn_7100155824(self);
+        Fn_7100155824(self);  // count 1
     }
     if ((s32)DROP_REF_COUNT(self->mUnk40) <= 0) {
-        u64 v10 = self->mUnk40;  // cold
-        ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // cold
+        u64 v10 = self->mUnk40;  // count 3
+        ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // count 3
     }
     if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {
-        u64 v14 = self->mUnk30;  // cold
-        ((void (*)(u64))VtableEntry(v14, 0x8))(v14);  // cold
+        u64 v14 = self->mUnk30;  // count 2
+        ((void (*)(u64))VtableEntry(v14, 0x8))(v14);  // count 2
     }
     return FreeGameMemory(self);
 }

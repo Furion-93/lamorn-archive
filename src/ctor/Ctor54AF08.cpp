@@ -74,7 +74,7 @@ u64 Fn_710054AF08(Obj54AF08* self, u8* a1, u8* a2) {
         u64 m79;
         u64 l0 = m4;
         u64 l1 = (u64)(u64)(frame + 0x20);
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = (u64)t2;
         for (;;) {
             u32 v8 = (u32)At<u8>(a1, 0x29);
@@ -194,7 +194,7 @@ u64 Fn_710054AF08(Obj54AF08* self, u8* a1, u8* a2) {
                     u64 v32 = At<u64>(frame, 0x0);
                     At<u64>((void*)v32, 0x0) = 0x0;
                     At<u64>((void*)v32, 0x8) = 0x0;
-                    u64 m38;
+                    u32 m38;
                     u64 m34;
                     if ((u8*)l1 == (u8*)v31) {
                         m38 = l3;
@@ -210,7 +210,7 @@ u64 Fn_710054AF08(Obj54AF08* self, u8* a1, u8* a2) {
                             u64 t10 = (u64)(v34 + (v34 << 1));
                             u64 t11 = (u64)(t10 << 3);
                             u64 m23;
-                            u64 l4 = m13;
+                            u32 l4 = m13;
                             u64 l5 = v33;
                             u64 l6 = t11;
                             for (;;) {
@@ -288,7 +288,7 @@ u64 Fn_710054AF08(Obj54AF08* self, u8* a1, u8* a2) {
                         u64 v45 = self->mUnk30;
                         u64 t13 = (u64)(v44 + (v44 << 1));
                         u64 t14 = (u64)(t13 << 3);
-                        u64 l7 = m34;
+                        u32 l7 = m34;
                         u64 l8 = v45;
                         u64 l9 = t14;
                         for (;;) {
@@ -323,9 +323,9 @@ u64 Fn_710054AF08(Obj54AF08* self, u8* a1, u8* a2) {
                     m68 = m50;
                 } else {
                     u64 m65;
-                    u64 l10 = m50;
-                    u64 l11 = m51;
-                    u64 l12 = 0x0;
+                    u32 l10 = m50;
+                    u32 l11 = m51;
+                    u32 l12 = 0x0;
                     for (;;) {
                         u32 v47 = self->mUnk28;
                         u32 v48 = self->mUnk2C;

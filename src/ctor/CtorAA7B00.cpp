@@ -19,32 +19,23 @@ struct ObjAA7B00 {
     u8 mUnk1B7;  // 0x1B7
 };
 
-Floats2f Fn_7100AA7B00(ObjAA7B00* self, u64 a1) __asm__("Fn_7100AA7B00");
+void Fn_7100AA7B00(ObjAA7B00* self, u64 a1) __asm__("Fn_7100AA7B00");
 
 // 0x7100AA7B00
-Floats2f Fn_7100AA7B00(ObjAA7B00* self, u64 a1) {
-    f32 v1 = self->mUnk80;
-    if (((self->mUnk1C & 0xF8u) == 0xD8u) ? !(v1 < 100.0f) : 1) {
-        return Floats2f{v1, 100.0f};  // cold
+void Fn_7100AA7B00(ObjAA7B00* self, u64 a1) {
+    f32 hp = self->mUnk80;
+    if (!((self->mUnk1C & 0xF8u) == 0xD8u && hp < 100.0f)) {
+        return;
     }
-    u32 v3 = At<u8>(self->mUnk30, 0xED);
-    u32 m0;
-    if (v3 == 0) {
-        m0 = v3;
-        goto tail0;
-    }
-    {
-        if (!(v1 == 100.0f)) {  // cold
-            m0 = 1;
-            goto tail0;
+    u32 v = At<u8>(self->mUnk30, 0xED);
+    if (v != 0) {  // cold
+        if (hp == 100.0f) {  // cold
+            goto skip;  // cold
         }
-        goto tail1;  // cold
+        v = 1;  // cold
     }
-    tail0:;
-    {
-        self->mUnk1B7 = (u8)m0;
-    }
-    tail1:;
+    self->mUnk1B7 = (u8)v;
+    skip:
     At<u32>(self, 0x80) = FloatBits(100.0f);
-    return CEntityComponent_SendState(self, 0x8F71B77A, a1);
+    CEntityComponent_SendState(self, 0x8F71B77A, a1);
 }

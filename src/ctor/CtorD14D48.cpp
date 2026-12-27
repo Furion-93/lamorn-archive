@@ -68,7 +68,7 @@ u64 Fn_7100D14D48(ObjD14D48* self, u64 a1) {
             if ((u32)(v8 + 1) == 0) {
                 m52 = (u64)self;
             } else {
-                u64 t8 = (u64)((u64)v8 & 0x1FFFFull);
+                u64 t8 = (u32)v8 & 0x1FFFFu;
                 u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + t8));
                 u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
                 u64 v9 = At<u64>(t10, 0);

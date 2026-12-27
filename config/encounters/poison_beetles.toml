@@ -1,0 +1,13 @@
+# Walkers of Fury Green in the desert, in place of the gullbats; also while Samus is on foot
+name = "Beetles of Fury Green"
+
+[[encounter]]
+number = 0
+foot = true
+
+[[encounter.enemy]]
+spawner = "all"
+room = "fg_3000_courtyard"
+entity = 4339
+most = 3
+height = 0.3

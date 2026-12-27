@@ -103,7 +103,7 @@ Pair2 Init66CD54(Obj66CD54* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6
         f32 l3 = m7;
         u64 l4 = m8;
         u64 l5 = m10;
-        u64 l6 = 0x0;
+        u32 l6 = 0x0;
         u64 l7 = m11;
         u64 l8 = m12;
         u64 l9 = m13;

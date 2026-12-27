@@ -77,14 +77,14 @@ u32 InitCB880(ObjCB880* self) {
     u32 t8 = __atomic_load_n((u32*)(t7), __ATOMIC_ACQUIRE);
     u32 v16 = At<u32>((void*)t6, 0);
     u32 m17;
-    u64 l1 = m4;
-    u64 l2 = (u64)t8;
+    u32 l1 = m4;
+    u32 l2 = (u64)t8;
     for (;;) {
         u32 m13;
         if ((((u32)l2 >> 0) & 1) == 0) {
             u32 m11;
-            u64 l3 = 0;
-            u64 l4 = (u64)(u32)l2;
+            u32 l3 = 0;
+            u32 l4 = (u64)(u32)l2;
             for (;;) {
                 u32 t9 = (u32)((u32)l3 + 1);
                 if (t9 >= v16) {

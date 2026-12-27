@@ -17,7 +17,7 @@ struct Obj12451C4 {
 u64 Get12451C4(Obj12451C4* self, u64 a1, u64 a2, u8* a3);
 
 // 0x71012451C4
-u64 Get12451C4(Obj12451C4* self, u64 a1, u64 a2, u8* a3) {
+[[gnu::cold]] u64 Get12451C4(Obj12451C4* self, u64 a1, u64 a2, u8* a3) {
     if ((self->mUnk1C & 0xF8u) != 0xD8u) {
         return (u64)self;  // cold
     }
@@ -58,17 +58,15 @@ u64 Get12451C4(Obj12451C4* self, u64 a1, u64 a2, u8* a3) {
             if (v8 == 0) {  // warm 6
                 return (u64)self;  // warm 6
             }
-            u64 t10 = (s64)(m6 - v4) >> 2;  // warm 7
-            if (At<u8>((u8*)t10 + (u64)v8, 0x0) == 0) {  // warm 7
+            if (At<u8>(((u64)((u8*)((u64)v8) + (u64)((u8*)((s64)(m6 - v4) >> 2)))), 0x0) == 0) {  // warm 7
                 return (u64)self;  // warm 7
             }
             return Fn_7100B3E140(self, a1);  // warm 8
         }
         return (u64)self;  // warm 9
     }
-    u64 v10 = self->mUnk30;
     u64 v11 = (u64)(s32)At<u32>(a3, 0xA0);
-    u32 v12 = At<u32>(v10, 0x8);
+    u32 v12 = At<u32>((u64)(self->mUnk30), 0x8);
     u64 v13 = At<u64>(a3, 0x140);
     u64 t12 = v13 + (v11 << 2);
     u64 m13;
@@ -80,10 +78,9 @@ u64 Get12451C4(Obj12451C4* self, u64 a1, u64 a2, u8* a3) {
         u64 l3 = v11 & 0x3FFFFFFFFFFFFFFFull;
         for (;;) {
             u64 t14 = l3 >> 1;
-            u64 t16 = l3 + (0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
             u64 t17 = (u64)&((f32*)(l2))[t14];
             u32 v14 = At<u32>(t17, 0);
-            u64 t18 = (v14 < v12) ? t16 : t14;
+            u64 t18 = (v14 < v12) ? (l3 + (0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1))) : t14;
             u64 t19 = (u64)((v14 < v12) ? (u64)((u64)t17 + 0x4) : l2);
             if ((s64)t18 > (s64)0) {
                 l2 = t19;
@@ -105,9 +102,7 @@ u64 Get12451C4(Obj12451C4* self, u64 a1, u64 a2, u8* a3) {
     if (v16 == 0) {
         return (u64)self;  // warm 13
     }
-    u64 t21 = (s64)(m13 - v13) >> 2;
-    u64 t22 = (u64)((u8*)v16) + t21;
-    if (At<u8>(t22, 0) == 0) {
+    if (At<u8>(((u64)((u8*)v16) + ((s64)(m13 - v13) >> 2)), 0) == 0) {
         return (u64)self;  // warm 14
     }
     return Fn_71009D882C(self, a1);

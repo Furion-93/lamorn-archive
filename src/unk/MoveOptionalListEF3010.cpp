@@ -16,7 +16,6 @@ struct OptionalListEF3010 {
 
 void MoveOptionalListEF3010(OptionalListEF3010* dst, OptionalListEF3010* src);  // 0x7100EF3010
 
-// M: the original reloads the flag after storing it and copies the pairs with base+offset addressing
 // 0x7100EF3010
 void MoveOptionalListEF3010(OptionalListEF3010* dst, OptionalListEF3010* src) {
     dst->mHas = src->mHas;
@@ -25,10 +24,10 @@ void MoveOptionalListEF3010(OptionalListEF3010* dst, OptionalListEF3010* src) {
     dst->mUnk00 = src->mUnk00;
     s32 count = src->mCount;
     dst->mCount = count;
-    PairEF3010* d = dst->mItems;
     const PairEF3010* s = src->mItems;
+    PairEF3010* d = dst->mItems;
 #pragma nounroll
-    for (s32 i = 0; i < count; ++i) {
+    for (s64 i = 0; i < count; ++i) {
         d->mA = s->mA;
         d->mB = s->mB;
         ++d;

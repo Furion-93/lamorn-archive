@@ -91,7 +91,7 @@ Floats3f Get788EB0(Obj788EB0* self, u8* a1) {
         m205 = v10;  // cold
         m207 = (u64)(u64)self;  // cold
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v11 = At<u64>((void*)t10, 0x0);
         f32 m194;

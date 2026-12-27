@@ -54,7 +54,7 @@ u64 Fn_71009493C8(Obj9493C8* self, u8* a1) {
         AddCallback(r2, loc0);
     }
     u32 v1 = self->mUnk54;
-    u8* t2 = (u8*)((u64)((u8*)a1 + 0x570160) + (((u64)v1 & 0x1FFFFull) << 4));
+    u8* t2 = (u8*)((u64)((u8*)a1 + 0x570160) + (((u32)v1 & 0x1FFFFu) << 4));
     u64 v2 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v2, 0x10))(v2);
     At<void*>(loc0, 0) = self;
@@ -76,7 +76,7 @@ u64 Fn_71009493C8(Obj9493C8* self, u8* a1) {
             }
         }
     }
-    u8* t5 = (u8*)((u64)((u8*)a1 + 0x570160) + (((u64)self->mUnk48 & 0x1FFFFull) << 4));
+    u8* t5 = (u8*)((u64)((u8*)a1 + 0x570160) + (((u32)self->mUnk48 & 0x1FFFFu) << 4));
     u64 v13 = At<u64>(t5, 0);
     ((void (*)(u64))VtableEntry(v13, 0x10))(v13);
     At<void*>(loc0, 0) = self;

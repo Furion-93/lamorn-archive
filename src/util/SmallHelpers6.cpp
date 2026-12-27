@@ -310,8 +310,8 @@ void ReleaseHandle9491EC(HandleTable9491EC* table, u64 handle) __asm__("Fn_71009
 void ReleaseHandle9491EC(HandleTable9491EC* table, u64 handle) {
     nn::os::ReaderWriterLockType* lock = (nn::os::ReaderWriterLockType*)table->mLock;
     nn::os::AcquireWriteLock(lock);
-    u32 type = (u8)(handle >> 32);
-    if (type <= 10) {
+    u64 type = (u8)(handle >> 32);
+    if ((u32)type <= 10) {
         u64 key = handle;
         if (void* node = TakeIf9491EC(&table->mUsed[type], HandleEquals9491EC, &key)) {
             PushBack9491EC(&table->mFree[type], node);

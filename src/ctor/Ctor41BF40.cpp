@@ -86,8 +86,8 @@ Floats3f Fn_710041BF40(Obj41BF40* self, u8* a1) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v4 & 0x1FFFFull);
-        u64 t6 = (u64)((u64)(u64)self + (t5 << 4));
+        u64 t5 = (u32)v4 & 0x1FFFFu;
+        u64 t6 = (u64)&((u8 (*)[16])((u64)self))[t5];
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v5 = At<u64>((void*)t7, 0x0);
         if (v5 == 0) {
@@ -187,8 +187,8 @@ Floats3f Fn_710041BF40(Obj41BF40* self, u8* a1) {
             goto tail11;
         }
         {
-            u64 t14 = (u64)((u64)v16 & 0x1FFFFull);
-            u64 t15 = (u64)((u64)(u64)self + (t14 << 4));
+            u64 t14 = (u32)v16 & 0x1FFFFu;
+            u64 t15 = (u64)&((u8 (*)[16])((u64)self))[t14];
             u64 t16 = (u64)((u8*)t15) + 0x570160ull;
             u64 v17 = At<u64>((void*)t16, 0x0);
             if (v17 == 0) {
@@ -414,8 +414,8 @@ Floats3f Fn_710041BF40(Obj41BF40* self, u8* a1) {
                         goto tail29;  // cold
                     }
                     {
-                        u64 t33 = (u64)((u64)v43 & 0x1FFFFull);
-                        u64 t34 = (u64)((u64)(u64)self + (t33 << 4));
+                        u64 t33 = (u32)v43 & 0x1FFFFu;
+                        u64 t34 = (u64)&((u8 (*)[16])((u64)self))[t33];
                         u64 t35 = (u64)((u8*)t34) + 0x570160ull;
                         u64 v44 = At<u64>((void*)t35, 0x0);
                         if (v44 == 0) {
@@ -660,8 +660,8 @@ Floats3f Fn_710041BF40(Obj41BF40* self, u8* a1) {
                         goto tail44;  // cold
                     }
                     {
-                        u64 t87 = (u64)((u64)v90 & 0x1FFFFull);
-                        u64 t88 = (u64)((u64)(u64)self + (t87 << 4));
+                        u64 t87 = (u32)v90 & 0x1FFFFu;
+                        u64 t88 = (u64)&((u8 (*)[16])((u64)self))[t87];
                         u64 t89 = (u64)((u8*)t88) + 0x570160ull;
                         u64 v91 = At<u64>((void*)t89, 0x0);
                         if (v91 == 0) {

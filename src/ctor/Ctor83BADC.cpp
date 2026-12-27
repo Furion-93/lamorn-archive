@@ -29,7 +29,7 @@ u32 Get83BADC(Obj83BADC* self, u8* a1, u64 a2) {
         if ((u32)((u32)a2 + 1) == 0) {
             return 0;  // cold
         } else {
-            u8* t3 = (u8*)((u64)&((Elem10*)(early0))[((u64)a2 & 0x1FFFFull)]);
+            u8* t3 = (u8*)((u64)&((Elem10*)(early0))[((u32)a2 & 0x1FFFFu)]);
             u8* v0 = At<u8*>(t3, 0);
             if (v0 == 0) {
                 return 0;  // cold
@@ -90,7 +90,7 @@ u32 Get83BADC(Obj83BADC* self, u8* a1, u64 a2) {
                                 if ((u32)(v10 + 1) == 0) {
                                     return 0;  // cold
                                 } else {
-                                    u8* t16 = (u8*)((u64)&((Elem10*)(early0))[((u64)v10 & 0x1FFFFull)]);
+                                    u8* t16 = (u8*)((u64)&((Elem10*)(early0))[((u32)v10 & 0x1FFFFu)]);
                                     u64 v11 = At<u64>(t16, 0);
                                     if (v11 == 0) {
                                         return 0;  // cold

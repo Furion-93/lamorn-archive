@@ -31,10 +31,8 @@ struct Lists342374 {
 
 void Reset342374(Lists342374* self, u32 count) __asm__("fn_7100342374");
 
-// M: cold block order and the first register copies of count differ; equiv 0 different (78 %,
-// the old-buffer frees are not reached)
 // 0x7100342374
-void Reset342374(Lists342374* self, u32 count) {
+[[gnu::cold]] void Reset342374(Lists342374* self, u32 count) {
     self->mFirst.mCount = 0;
     self->mSecond.mCount = 0;
     self->mThird.mCount = 0;

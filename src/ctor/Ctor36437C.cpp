@@ -37,7 +37,7 @@ void Fn_710036437C(Obj36437C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     u32 v0 = self->mUnk40;
     if (!((u32)(v0 + 1) == 0)) {
         u64 v2 = self->mUnk70;
-        u64 t0 = (u64)((u64)self->mUnk16C & 0x1FFFFull);
+        u64 t0 = (u32)self->mUnk16C & 0x1FFFFu;
         At<u64>(frame, 0) = v2;
         u32 v3 = self->mUnk78;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);

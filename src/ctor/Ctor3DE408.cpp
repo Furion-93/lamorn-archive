@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern ENGINE_API u8 Got_7101822E08[];
 
 struct Obj3DE408 {
     u8 mPad00[0xA8];
@@ -28,13 +28,13 @@ u64 Fn_71003DE408(Obj3DE408* self, u64 a1) {
         m0 = v3;  // cold
         m1 = (v2 == 0);  // cold
     } else {
-        u64 v4 = At<u64>(gNullOwner, 0);
-        m2 = (u8*)v4 + 0x8;
-        m0 = v4;
+        u8* v4 = (u8*)Got_7101822E08;
+        m2 = v4 + 0x8;
+        m0 = (u64)v4;
         m1 = 1;
     }
     __atomic_add_fetch((u32*)((u8*)m2), 1, __ATOMIC_ACQ_REL);
-    u32 m6;
+    u32 m6;  // cold
     u32 t7 = __atomic_sub_fetch((u32*)((u8*)m0 + 0x8), 1, __ATOMIC_ACQ_REL);
     m6 = t7;
     u64 m11;

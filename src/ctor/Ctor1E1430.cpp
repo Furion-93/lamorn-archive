@@ -83,7 +83,7 @@ u32 Get1E1430(Obj1E1430* self, u8* a1, u8* a2, u64 a3) {
     tail0:;
     {
         u32 v4 = self->mUnk18;
-        u64 t0 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t0 = (u32)v4 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v5 = At<u64>((void*)t2, 0x0);
         u64 v6 = At<u64>((void*)v5, 0x0);
@@ -116,7 +116,7 @@ u32 Get1E1430(Obj1E1430* self, u8* a1, u8* a2, u64 a3) {
                 }
                 new ((frame + 0xA0)) Result(Fn_71001E244C(self, a1));
                 u32 v14 = self->mUnk1C;
-                u64 t3 = (u64)((u64)v14 & 0x1FFFFull);
+                u64 t3 = (u32)v14 & 0x1FFFFu;
                 u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
                 u64 v15 = At<u64>((void*)t5, 0x0);
                 u64 v16 = At<u64>((void*)v15, 0x0);

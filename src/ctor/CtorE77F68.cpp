@@ -31,15 +31,15 @@ u64 Fn_7100E77F68(ObjE77F68* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         f32 l5 = f5;
         f32 l6 = f6;
         f32 l7 = f7;
-        u64 l8 = (u64)self;
-        u64 l9 = a1;
-        u64 l10 = a2;
+        u32 l8 = (u64)self;
+        u32 l9 = a1;
+        u32 l10 = a2;
         u64 l11 = 0;
-        u64 l12 = a3;
-        u64 l13 = a4;
-        u64 l14 = a5;
-        u64 l15 = a6;
-        u64 l16 = a7;
+        u32 l12 = a3;
+        u32 l13 = a4;
+        u32 l14 = a5;
+        u32 l15 = a6;
+        u32 l16 = a7;
         u64 l17 = 0;
         for (;;) {
             u8* t0 = (u8*)((u64)((l17 == 0) ? (u64)((u64)self + 0x98) : l17));
@@ -79,8 +79,8 @@ u64 Fn_7100E77F68(ObjE77F68* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         m22 = m8;
     } else {
         u64 m16;
-        u64 l18 = m6;
-        u64 l19 = m7;
+        u32 l18 = m6;
+        u32 l19 = m7;
         u64 l20 = m8;
         u64 l21 = 0;
         for (;;) {

@@ -21,11 +21,15 @@ u64 Fn_7100D209D0(ObjD209D0* self) __asm__("Fn_7100D209D0");
 u64 Fn_7100D209D0(ObjD209D0* self) {
     u64 v1 = self->mUnk140;
     if (self->mUnkB8 != 0 && v1 != 0) {
+        u64 e = (u64)self + 0x13C;
+        u64 s = (u64)self + 0xBC;
         u64 v2 = self->mUnk148;
         u64 l0 = v1;
         do {
-            u64 t0 = (u64)(((u64)((u8*)l0 + 0x10) == (u64)((u8*)self + 0x13C)) ? (u64)((u8*)self + 0xBC) : (u64)((u8*)l0 + 0x10));
-            l0 = t0;
+            l0 += 0x10;
+            asm("" : "+r"(l0));
+            if (l0 == e)
+                l0 = s;
         } while (l0 != v2);
     }
     DestroySharedPtrSmallArray((u8*)self + 0x80);

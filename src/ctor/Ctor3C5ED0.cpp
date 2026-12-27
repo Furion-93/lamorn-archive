@@ -129,8 +129,8 @@ void Init3C5ED0(Obj3C5ED0* self, u8* a1, f32 f0) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
-        u64 t6 = (u64)((u64)(u64)a1 + (t5 << 4));
+        u64 t5 = (u32)v5 & 0x1FFFFu;
+        u64 t6 = (u64)&((u8 (*)[16])((u64)a1))[t5];
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v6 = At<u64>((void*)t7, 0x0);
         if (v6 == 0) {
@@ -493,8 +493,8 @@ void Init3C5ED0(Obj3C5ED0* self, u8* a1, f32 f0) {
             goto tail15;
         }
         {
-            u64 t64 = (u64)((u64)v52 & 0x1FFFFull);
-            u64 t65 = (u64)((u64)(u64)a1 + (t64 << 4));
+            u64 t64 = (u32)v52 & 0x1FFFFu;
+            u64 t65 = (u64)&((u8 (*)[16])((u64)a1))[t64];
             u64 t66 = (u64)((u8*)t65) + 0x570160ull;
             u64 v53 = At<u64>((void*)t66, 0x0);
             if (v53 == 0) {
@@ -1196,8 +1196,8 @@ void Init3C5ED0(Obj3C5ED0* self, u8* a1, f32 f0) {
                 tail44:;
                 u32 v152 = At<u32>((void*)m239, 0x0);
                 if (!((u32)(v152 + 0x1u) == 0)) {
-                    u64 t268 = (u64)((u64)v152 & 0x1FFFFull);
-                    u64 t269 = (u64)((u64)(u64)a1 + (t268 << 4));
+                    u64 t268 = (u32)v152 & 0x1FFFFu;
+                    u64 t269 = (u64)&((u8 (*)[16])((u64)a1))[t268];
                     u64 t270 = (u64)((u8*)t269) + 0x570160ull;
                     u64 v153 = At<u64>((void*)t270, 0x0);
                     if (!(v153 == 0)) {

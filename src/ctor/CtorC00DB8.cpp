@@ -46,7 +46,7 @@ u32 Fn_7100C00DB8(ObjC00DB8* self, u8* a1) {
             m129 = 1;
             m122 = 0;
         } else {
-            u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnkE0 & 0x1FFFFull)]);
+            u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnkE0 & 0x1FFFFu)]);
             u64 v4 = At<u64>(t5, 0);
             Floats2f r0 = ((Floats2f (*)(u64))VtableEntry(v4, 0x10))(v4);
             u32 v7 = At<u32>(v4, 0x120);

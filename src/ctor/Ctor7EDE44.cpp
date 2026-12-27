@@ -78,7 +78,7 @@ void Fn_71007EDE44(Obj7EDE44* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
             for (;;) {
                 u32 v13 = At<u32>((void*)l20, 0);
                 if (!((u32)(v13 + 1) == 0)) {
-                    u64 t7 = (u64)((u64)v13 & 0x1FFFFull);
+                    u64 t7 = (u32)v13 & 0x1FFFFu;
                     u8* t9 = (u8*)((u64)&((Elem10*)((u8*)m49 + 0x570160))[t7]);
                     u64 v14 = At<u64>(t9, 0);
                     if (v14 != 0) {

@@ -223,7 +223,7 @@ void Fn_7100067730(Obj67730* self, u8* a1, f32 f0, f32 f1, f32 f2) {
             for (;;) {
                 u32 v29 = At<u32>((void*)l6, 0x0);
                 if (!((u32)(v29 + 0x1u) == 0)) {
-                    u64 t54 = (u64)((u64)v29 & 0x1FFFFull);
+                    u64 t54 = (u32)v29 & 0x1FFFFu;
                     u64 t56 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t54];
                     u64 v30 = At<u64>((void*)t56, 0x0);
                     if (!(v30 == 0)) {

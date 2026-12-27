@@ -45,7 +45,7 @@ void Init8B2CC8(Obj8B2CC8* self, u8* a1, u8* a2, u8* a3) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnk48;
     if (!((u32)(v0 + 1) == 0)) {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         if (v1 != 0) {
@@ -71,7 +71,7 @@ void Init8B2CC8(Obj8B2CC8* self, u8* a1, u8* a2, u8* a3) {
                             m0 = t5;
                         }
                         u32 v10 = At<u32>(m0, 0);
-                        u64 t6 = (u64)v10 & 0x1FFFFull;
+                        u64 t6 = (u32)v10 & 0x1FFFFu;
                         u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t6]);
                         u8* v11 = At<u8*>(t8, 0);
                         u8* v12 = At<u8*>(v11, 0x38);

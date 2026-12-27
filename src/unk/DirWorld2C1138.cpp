@@ -27,12 +27,12 @@ struct FrameDir2C1138 {
     RotVec3 WorldDir() const;  // 0x71002C1138
 };
 
-// m: the original loads all three local floats before the selects (as FramePoint2C14F0::WorldPoint)
 // 0x71002C1138
 RotVec3 FrameDir2C1138::WorldDir() const {
     BigIdObject* item = mList->Find(mId);  // hot
     RotVec3 world;
     if (item)
         world = RotateVector(&item->mFrame, &mLocal);
-    return item ? world : mLocal;
+    f32 x = mLocal.x, y = mLocal.y, z = mLocal.z;
+    return RotVec3{item ? world.x : x, item ? world.y : y, item ? world.z : z};
 }

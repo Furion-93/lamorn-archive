@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -13,8 +14,7 @@ struct Obj1198860 {
 u64 Init1198860(Obj1198860* self, u64 a1);
 
 // 0x7101198860
-u64 Init1198860(Obj1198860* self, u64 a1) {
-    u8* v0 = At<u8*>(self, -0x10);
+u64 Init1198860(Obj1198860* self, u64 a1) {  // hot 1
     self->mUnk64 = 1;
-    return BuildNodeMatrix((u8*)self + 0x30, a1, v0 + 0x40);
+    return BuildNodeMatrix((u8*)self + 0x30, Opaque(a1), At<u8*>(self, -0x10) + 0x40);
 }

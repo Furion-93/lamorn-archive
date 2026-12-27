@@ -1,5 +1,5 @@
-// The nn::audio biquad parameters of a mixer filter at a sample rate (disabled when the filter does
-// nothing). Names are guesses.
+// The biquad parameters of nn::audio for a filter of the mixer at a sample rate; switched off when the filter does
+// nothing or its frequency is above half the rate. Names are guesses.
 #include "audio/SlotVoice.h"
 
 namespace nn::audio {
@@ -13,11 +13,12 @@ struct TBiquadFilterParameter {
 
 bool ComputeBiquad(const MixerFilter* filter, f32* coeffs, u32 rate);  // 0x710012AD74
 
-void MakeBiquadParam8B5BE0(nn::audio::TBiquadFilterParameter<float>* p, const MixerFilter* f, u32 rate);  // 0x71008B5BE0
+void MakeBiquadParam(nn::audio::TBiquadFilterParameter<float>* p, const MixerFilter* f, u32 rate)
+    __asm__("_Z21MakeBiquadParam8B5BE0PN2nn5audio22TBiquadFilterParameterIfEEPK11MixerFilterj");  // 0x71008B5BE0
 
 // m: load/store scheduling of the filter fields and the coefficients
 // 0x71008B5BE0
-void MakeBiquadParam8B5BE0(nn::audio::TBiquadFilterParameter<float>* p, const MixerFilter* f, u32 rate) {  // hot
+void MakeBiquadParam(nn::audio::TBiquadFilterParameter<float>* p, const MixerFilter* f, u32 rate) {  // hot
     p->enable = false;
     bool typeOk = f->mType <= 10;
     f32 nyquist = (f32)(rate >> 1);

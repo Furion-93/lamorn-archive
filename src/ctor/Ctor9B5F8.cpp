@@ -45,7 +45,7 @@ f32 Fn_710009B5F8(Obj9B5F8* self, u8* a1, u8* a2, f32 f0) {
         m145 = f0;
         m146 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         f32 m137;
@@ -89,7 +89,7 @@ f32 Fn_710009B5F8(Obj9B5F8* self, u8* a1, u8* a2, f32 f0) {
                             m86 = v7;
                             m88 = v8;
                         } else {
-                            u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+                            u64 t4 = (u32)v6 & 0x1FFFFu;
                             f32 v9 = self->mUnkE8;
                             u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                             u64 v10 = At<u64>((void*)t6, 0x0);

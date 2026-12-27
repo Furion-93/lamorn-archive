@@ -34,8 +34,8 @@ void Fn_710076DED8(Obj76DED8* self) __asm__("Fn_710076DED8");
 void Fn_710076DED8(Obj76DED8* self) {
     self->mVtable = Vtable_7101810428;
     self->mUnk20 = 0;
-    self->mUnk28 = 0;
     At<Copy4<20>>(self, 0x8) = At<Copy4<20>>(kNoRef, 0);
+    self->mUnk28 = 0;
     self->mUnk30 = 0;
     self->mUnk38 = 0;
     ClearWord((u8*)self + 0x40);

@@ -147,7 +147,7 @@ void Fn_710068F4DC(Obj68F4DC* self, u8* a1) {
                             u32 v10 = (u32)At<u8>((void*)v9, 0x3C);
                             if (!(v10 != 0)) {
                                 u32 v11 = self->mUnk54;
-                                u64 t5 = (u64)((u64)v11 & 0x1FFFFull);
+                                u64 t5 = (u32)v11 & 0x1FFFFu;
                                 u64 v12 = At<u64>(frame, 0x8);
                                 u64 t7 = (u64)&((Elem10*)((u8*)v12))[t5];
                                 u64 v13 = At<u64>((void*)t7, 0x0);

@@ -28,7 +28,7 @@ u32 Fn_7100CDD354(ObjCDD354* self, u64 a1, Arg2_CDD354* a2) {
         m80 = 0;
         m79 = (u64)v0;
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
         u32 m72;

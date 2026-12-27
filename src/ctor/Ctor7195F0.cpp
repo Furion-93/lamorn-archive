@@ -150,7 +150,7 @@ Ret7195F0 Fn_71007195F0(Obj7195F0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5,
                             goto cont0;
                         }
                     } else {
-                        u64 t2 = (u64)((u64)v5 & 0x1FFFFull);
+                        u64 t2 = (u32)v5 & 0x1FFFFu;
                         u64 v13 = self->mUnk00;
                         u64 t3 = (u64)&((Stride<16>*)(v13))[t2];
                         u64 t4 = (u64)((u8*)t3) + 0x570128ull;
@@ -285,7 +285,7 @@ Ret7195F0 Fn_71007195F0(Obj7195F0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5,
                                                 if ((u32)(v41 + 0x1u) == 0) {
                                                     At<u64>(&ret, 0x50) = 0x1;
                                                 } else {
-                                                    u64 t6 = (u64)((u64)v41 & 0x1FFFFull);
+                                                    u64 t6 = (u32)v41 & 0x1FFFFu;
                                                     u64 t7 = (u64)&((Stride<16>*)(v40))[t6];
                                                     u64 t8 = (u64)((u8*)t7) + 0x570128ull;
                                                     u64 v46 = At<u64>((void*)t8, 0x0);

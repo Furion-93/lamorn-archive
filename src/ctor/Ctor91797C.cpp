@@ -17,28 +17,28 @@ struct Obj91797C {
 void Fn_710091797C(Obj91797C* self) __asm__("Fn_710091797C");
 
 // 0x710091797C
-void Fn_710091797C(Obj91797C* self) {
+void Fn_710091797C(Obj91797C* self) {  // hot 100
     u64 v0 = self->mUnk18;
     if (v0 != 0) {
-        self->mUnk18 = 0;  // warm 300
-        Release(v0);  // warm 300
+        self->mUnk18 = 0;  // count 10
+        Release(v0);  // count 10
     }
     ReleaseRefAtCold((u8*)self + 0x38);
     u64 v5 = self->mUnk18;
     if (v5 != 0) {
-        self->mUnk18 = 0;  // warm 1
-        Release(v5);  // warm 1
+        self->mUnk18 = 0;  // count 10
+        Release(v5);  // count 10
     }
     u64 v6 = self->mUnk00;
     if (v6 != 0) {
         u8* l1 = (u8*)(v6);  // cold
         for (;;) {  // cold
-            u64 v7 = At<u64>(l1, 0x8);  // cold
-            Fn_7100669C80(self, (u64)l1);  // cold
-            if (v7 == 0) {  // cold
+            u64 v7 = At<u64>(l1, 0x8);  // count 100000
+            Fn_7100669C80(self, (u64)l1);  // count 100000
+            if (v7 == 0) {  // count 100000
                 break;
             }
-            l1 = (u8*)(v7);  // cold
+            l1 = (u8*)(v7);
         }
     }
 }

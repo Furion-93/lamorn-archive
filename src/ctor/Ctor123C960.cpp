@@ -104,7 +104,7 @@ u64 Init123C960(Obj123C960* self, u8* a1, u8* a2) {
                 goto tail0;
             }
             {
-                u64 t5 = (u64)((u64)v8 & 0x1FFFFull);
+                u64 t5 = (u32)v8 & 0x1FFFFu;
                 u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
                 u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                 u64 v9 = At<u64>((void*)t7, 0x0);
@@ -517,7 +517,7 @@ u64 Init123C960(Obj123C960* self, u8* a1, u8* a2) {
                 m145 = m128;
                 goto tail19;
             }
-            u64 t51 = (u64)((u64)v65 & 0x1FFFFull);
+            u64 t51 = (u32)v65 & 0x1FFFFu;
             u64 t53 = (u64)&((Elem10*)((u8*)m130 + 0x570160))[t51];
             u64 v66 = At<u64>((void*)t53, 0x0);
             if (v66 == 0) {
@@ -593,7 +593,7 @@ u64 Init123C960(Obj123C960* self, u8* a1, u8* a2) {
                 m145 = m128;
                 goto tail19;
             }
-            u64 t60 = (u64)((u64)v74 & 0x1FFFFull);
+            u64 t60 = (u32)v74 & 0x1FFFFu;
             u64 t62 = (u64)&((Elem10*)((u8*)m130 + 0x570160))[t60];
             u64 v75 = At<u64>((void*)t62, 0x0);
             if (v75 == 0) {

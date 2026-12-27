@@ -49,7 +49,7 @@ u32 Fn_7100F8D6AC(ObjF8D6AC* self, u64 a1) {
             f32 v11 = At<f32>(v2, 0x4C);
             f32 v12 = At<f32>(loc34, 0x14);
             u32 v13 = At<u32>(v2, 0x84);
-            u64 t2 = (u64)((u64)v13 & 0x1FFFFull);
+            u64 t2 = (u32)v13 & 0x1FFFFu;
             f32 t3 = v11 - v12;
             u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + t2));
             At<f32>(loc34, 0) = t0;

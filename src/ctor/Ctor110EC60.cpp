@@ -34,7 +34,7 @@ u64 Init110EC60(Obj110EC60* self, u8* a1, u8* a2) {
         m104 = a1;
         m102 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -199,8 +199,8 @@ u64 Init110EC60(Obj110EC60* self, u8* a1, u8* a2) {
     if ((u32)(v30 + 0x1u) == 0) {
         m169 = m102;
     } else {
-        u64 t12 = (u64)((u64)v30 & 0x1FFFFull);
-        u64 t13 = (u64)((u64)(u64)m104 + (t12 << 4));
+        u64 t12 = (u32)v30 & 0x1FFFFu;
+        u64 t13 = (u64)&((u8 (*)[16])((u64)m104))[t12];
         u64 t14 = (u64)((u8*)t13) + 0x570160ull;
         u64 v31 = At<u64>((void*)t14, 0x0);
         u64 m164;

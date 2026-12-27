@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 #include "util/PlacementNew.h"
 
 // a result built where the caller says (x8); its size does not matter
@@ -29,7 +30,7 @@ struct RetB55F8C {
 RetB55F8C InitB55F8C(ObjB55F8C* self);
 
 // 0x7100B55F8C
-RetB55F8C InitB55F8C(ObjB55F8C* self) {
+[[gnu::cold]] RetB55F8C InitB55F8C(ObjB55F8C* self) {
     RetB55F8C ret;
     if (self->mUnkE0 == 0) {
         new (&ret) Result(TransformedBoxB55FC4_GetBox(self));  // cold
@@ -39,11 +40,6 @@ RetB55F8C InitB55F8C(ObjB55F8C* self) {
         new (&ret) Result(TransformAabb((u8*)self + 0xE8, (u8*)self + 0x8));  // cold
         return ret;  // cold
     }
-    u64 v2 = self->mUnkE8;
-    u64 v3 = self->mUnkF0;
-    u64 v4 = self->mUnkF8;
-    ret.mUnk00 = v2;
-    ret.mUnk08 = v3;
-    ret.mUnk10 = v4;
+    At<Words<0x18>>(&ret, 0x0) = At<Words<0x18>>(self, 0xE8);
     return ret;
 }

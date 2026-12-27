@@ -222,7 +222,7 @@ Floats3f Fn_710023986C(Obj23986C* self, u8* a1, u64 a2, u32 a3, f32 f0, f32 f1, 
                         goto tail3;  // warm 1
                     }
                     {
-                        u64 t26 = (u64)((u64)v15 & 0x1FFFFull);
+                        u64 t26 = (u32)v15 & 0x1FFFFu;
                         u64 t28 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t26];
                         u64 v16 = At<u64>((void*)t28, 0x0);
                         if (v16 == 0) {
@@ -461,7 +461,7 @@ Floats3f Fn_710023986C(Obj23986C* self, u8* a1, u64 a2, u32 a3, f32 f0, f32 f1, 
                                 m279 = m16;  // warm 1
                                 m281 = m112;  // warm 1
                             } else {
-                                u64 t54 = (u64)((u64)v56 & 0x1FFFFull);  // warm 1
+                                u64 t54 = (u32)v56 & 0x1FFFFu;  // warm 1
                                 u64 t56 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t54];  // warm 1
                                 u64 v57 = At<u64>((void*)t56, 0x0);  // warm 1
                                 f32 m256;  // warm 1

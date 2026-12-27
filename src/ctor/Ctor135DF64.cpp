@@ -59,7 +59,7 @@ u64 Init135DF64(Obj135DF64* self, u64 a1, u8* a2, f32 f0) {
     if ((u32)(v0 + 0x1u) == 0) {
         m31 = 0x0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -370,7 +370,7 @@ u64 Init135DF64(Obj135DF64* self, u64 a1, u8* a2, f32 f0) {
     f32 t121 = 1.0f - r2;
     f32 t122 = m108 - v47;
     u32 v50 = self->mUnk80;
-    u64 t123 = (u64)((u64)v50 & 0x1FFFFull);
+    u64 t123 = (u32)v50 & 0x1FFFFu;
     f32 t124 = __builtin_elementwise_fma(t122, t121, v47);
     u64 t125 = (u64)((Stride<16>*)(u64)a1 + t123);
     self->mUnk144 = t124;

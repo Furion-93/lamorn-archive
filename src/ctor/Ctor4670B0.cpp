@@ -88,7 +88,7 @@ u32 Fn_71004670B0(Obj4670B0* self, u64 a1, Arg2_4670B0* a2) {
             goto tail2;  // warm 1
         }
         {
-            u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull)));
+            u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu)));
             u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
             u64 v7 = At<u64>(t8, 0);
             if (v7 == 0) {

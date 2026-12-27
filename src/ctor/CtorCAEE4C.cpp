@@ -32,7 +32,7 @@ f32 GetCAEE4C(ObjCAEE4C* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         return 100.0f;  // cold
     }
-    u8* t1 = (u8*)((u64)((u64)self + (((u64)v0 & 0x1FFFFull) << 4)));
+    u8* t1 = (u8*)((u64)((u64)self + (((u32)v0 & 0x1FFFFu) << 4)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     f32 m25;

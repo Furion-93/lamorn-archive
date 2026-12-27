@@ -56,8 +56,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                     m33 = 0x0;  // cold
                 } else {
                     u32 v12 = self->mUnk88;  // cold
-                    u64 t5 = (u64)((u64)v12 & 0x1FFFFull);  // cold
-                    u64 t6 = (u64)((u64)(u64)a1 + (t5 << 4));  // cold
+                    u64 t5 = (u32)v12 & 0x1FFFFu;  // cold
+                    u64 t6 = (u64)&((u8 (*)[16])((u64)a1))[t5];  // cold
                     u64 t7 = (u64)((u8*)t6) + 0x570160ull;  // cold
                     u64 v13 = At<u64>((void*)t7, 0x0);  // cold
                     u64 v14 = At<u64>((void*)v13, 0x0);  // cold
@@ -83,8 +83,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                         m41 = 0x0;  // cold
                     } else {
                         u32 v23 = self->mUnk88;  // cold
-                        u64 t10 = (u64)((u64)v23 & 0x1FFFFull);  // cold
-                        u64 t11 = (u64)((u64)(u64)a1 + (t10 << 4));  // cold
+                        u64 t10 = (u32)v23 & 0x1FFFFu;  // cold
+                        u64 t11 = (u64)&((u8 (*)[16])((u64)a1))[t10];  // cold
                         u64 t12 = (u64)((u8*)t11) + 0x570160ull;  // cold
                         u64 v24 = At<u64>((void*)t12, 0x0);  // cold
                         u64 v25 = At<u64>((void*)v24, 0x0);  // cold
@@ -112,8 +112,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                             m49 = 0x0;  // cold
                         } else {
                             u32 v34 = self->mUnk88;  // cold
-                            u64 t17 = (u64)((u64)v34 & 0x1FFFFull);  // cold
-                            u64 t18 = (u64)((u64)(u64)a1 + (t17 << 4));  // cold
+                            u64 t17 = (u32)v34 & 0x1FFFFu;  // cold
+                            u64 t18 = (u64)&((u8 (*)[16])((u64)a1))[t17];  // cold
                             u64 t19 = (u64)((u8*)t18) + 0x570160ull;  // cold
                             u64 v35 = At<u64>((void*)t19, 0x0);  // cold
                             u64 v36 = At<u64>((void*)v35, 0x0);  // cold
@@ -139,8 +139,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                                 m57 = 0x0;  // cold
                             } else {
                                 u32 v45 = self->mUnk88;  // cold
-                                u64 t22 = (u64)((u64)v45 & 0x1FFFFull);  // cold
-                                u64 t23 = (u64)((u64)(u64)a1 + (t22 << 4));  // cold
+                                u64 t22 = (u32)v45 & 0x1FFFFu;  // cold
+                                u64 t23 = (u64)&((u8 (*)[16])((u64)a1))[t22];  // cold
                                 u64 t24 = (u64)((u8*)t23) + 0x570160ull;  // cold
                                 u64 v46 = At<u64>((void*)t24, 0x0);  // cold
                                 u64 v47 = At<u64>((void*)v46, 0x0);  // cold
@@ -168,8 +168,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                                     m65 = 0x0;  // cold
                                 } else {
                                     u32 v56 = self->mUnk88;  // cold
-                                    u64 t27 = (u64)((u64)v56 & 0x1FFFFull);  // cold
-                                    u64 t28 = (u64)((u64)(u64)a1 + (t27 << 4));  // cold
+                                    u64 t27 = (u32)v56 & 0x1FFFFu;  // cold
+                                    u64 t28 = (u64)&((u8 (*)[16])((u64)a1))[t27];  // cold
                                     u64 t29 = (u64)((u8*)t28) + 0x570160ull;  // cold
                                     u64 v57 = At<u64>((void*)t29, 0x0);  // cold
                                     u64 v58 = At<u64>((void*)v57, 0x0);  // cold
@@ -209,8 +209,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                 m121 = 0x0;  // cold
             } else {
                 u32 v67 = self->mUnk88;
-                u64 t32 = (u64)((u64)v67 & 0x1FFFFull);
-                u64 t33 = (u64)((u64)(u64)a1 + (t32 << 4));
+                u64 t32 = (u32)v67 & 0x1FFFFu;
+                u64 t33 = (u64)&((u8 (*)[16])((u64)a1))[t32];
                 u64 t34 = (u64)((u8*)t33) + 0x570160ull;
                 u64 v68 = At<u64>((void*)t34, 0x0);
                 u64 v69 = At<u64>((void*)v68, 0x0);
@@ -236,8 +236,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                     m129 = 0x0;  // cold
                 } else {
                     u32 v78 = self->mUnk88;
-                    u64 t37 = (u64)((u64)v78 & 0x1FFFFull);
-                    u64 t38 = (u64)((u64)(u64)a1 + (t37 << 4));
+                    u64 t37 = (u32)v78 & 0x1FFFFu;
+                    u64 t38 = (u64)&((u8 (*)[16])((u64)a1))[t37];
                     u64 t39 = (u64)((u8*)t38) + 0x570160ull;
                     u64 v79 = At<u64>((void*)t39, 0x0);
                     u64 v80 = At<u64>((void*)v79, 0x0);
@@ -265,8 +265,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                         m137 = 0x0;  // cold
                     } else {
                         u32 v89 = self->mUnk88;
-                        u64 t44 = (u64)((u64)v89 & 0x1FFFFull);
-                        u64 t45 = (u64)((u64)(u64)a1 + (t44 << 4));
+                        u64 t44 = (u32)v89 & 0x1FFFFu;
+                        u64 t45 = (u64)&((u8 (*)[16])((u64)a1))[t44];
                         u64 t46 = (u64)((u8*)t45) + 0x570160ull;
                         u64 v90 = At<u64>((void*)t46, 0x0);
                         u64 v91 = At<u64>((void*)v90, 0x0);
@@ -292,8 +292,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                             m145 = 0x0;  // cold
                         } else {
                             u32 v100 = self->mUnk88;
-                            u64 t49 = (u64)((u64)v100 & 0x1FFFFull);
-                            u64 t50 = (u64)((u64)(u64)a1 + (t49 << 4));
+                            u64 t49 = (u32)v100 & 0x1FFFFu;
+                            u64 t50 = (u64)&((u8 (*)[16])((u64)a1))[t49];
                             u64 t51 = (u64)((u8*)t50) + 0x570160ull;
                             u64 v101 = At<u64>((void*)t51, 0x0);
                             u64 v102 = At<u64>((void*)v101, 0x0);
@@ -321,8 +321,8 @@ u32 Fn_7100F20CF8(ObjF20CF8* self, u8* a1) {
                                 m153 = 0x0;  // cold
                             } else {
                                 u32 v111 = self->mUnk88;
-                                u64 t54 = (u64)((u64)v111 & 0x1FFFFull);
-                                u64 t55 = (u64)((u64)(u64)a1 + (t54 << 4));
+                                u64 t54 = (u32)v111 & 0x1FFFFu;
+                                u64 t55 = (u64)&((u8 (*)[16])((u64)a1))[t54];
                                 u64 t56 = (u64)((u8*)t55) + 0x570160ull;
                                 u64 v112 = At<u64>((void*)t56, 0x0);
                                 u64 v113 = At<u64>((void*)v112, 0x0);

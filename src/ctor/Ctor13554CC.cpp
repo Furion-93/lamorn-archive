@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
+#include "util/RawMemory.h"
 
 u64 Fn_7101356720(void*, u64, u64) __asm__("Fn_7101356720");
 u64 Fn_710135678C(void*) __asm__("Fn_710135678C");
@@ -23,20 +25,15 @@ void Init13554CC(Obj13554CC* self, u64 a1) {
         return;
     }
     u64 v1 = (u64)(s32)self->mUnkD0;
-    u64 t1 = (u64)((u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u);
-    u64 r0 = Fn_7101356720((u8*)self + 0xD4, t1, a1);
-    u64 v2 = (u64)(s32)self->mUnkD0;
-    u64 t2 = (u64)((u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u);
-    if (r0 == t2) {
+    u64 r0 = Fn_7101356720((u8*)self + 0xD4, ((u64)((u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u)), a1);
+    u64 v2 = Opaque((u64)(s32)self->mUnkD0);
+    if (r0 == ((u64)((u64)((u8*)self + 0xD4) + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u))) {
         return;
     }
-    u32 v3 = self->mUnk514;
-    u64 t3 = (u64)(r0 - (u64)((u8*)self + 0xD4));
-    u32 t5 = (u32)(((s32)v3 > (s32)1) ? v3 : 0 + 1);
-    self->mUnk514 = t5 - 1;
-    u32 t7 = (u32)(t3 >> 2) * 0xCCCCCCCDu;
-    self->mUnkD0 = t7;
-    if (t7 == 0) {
+    u64 v3 = self->mUnk514;
+    self->mUnk514 = (u32)((u32)(((s32)v3 > (s32)1) ? v3 : 0 + 1)) - 1;
+    self->mUnkD0 = (u64)((u32)(((u64)(r0 - (u64)((u8*)self + 0xD4))) >> 2) * 0xCCCCCCCDu);
+    if ((u64)((u32)(((s64)(r0 - (u64)((u8*)self + 0xD4))) >> 2) * 0xCCCCCCCDu) == 0) {
         self->mUnk504 = 0;
         return;
     }

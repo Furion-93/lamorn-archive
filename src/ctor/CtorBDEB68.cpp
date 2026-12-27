@@ -141,7 +141,7 @@ u64 InitBDEB68(ObjBDEB68* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     if ((u32)(v13 + 1) == 0) {
         m43 = m13;
     } else {
-        u8* t10 = (u8*)((u64)&((Stride<16>*)(m14))[((u64)v13 & 0x1FFFFull)]);
+        u8* t10 = (u8*)((u64)&((Stride<16>*)(m14))[((u32)v13 & 0x1FFFFu)]);
         u8* t11 = (u8*)((u64)(t10) + 0x570160ull);
         u64 v14 = At<u64>(t11, 0);
         u64 m41;

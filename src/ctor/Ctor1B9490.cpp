@@ -86,8 +86,8 @@ V3 Fn_71001B9490(Obj1B9490* self, u8* a1) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v4 & 0x1FFFFull);
-        u64 t6 = (u64)((u64)(u64)self + (t5 << 4));
+        u64 t5 = (u32)v4 & 0x1FFFFu;
+        u64 t6 = (u64)&((u8 (*)[16])((u64)self))[t5];
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v5 = At<u64>((void*)t7, 0x0);
         if (v5 == 0) {
@@ -209,8 +209,8 @@ V3 Fn_71001B9490(Obj1B9490* self, u8* a1) {
                 goto tail12;
             }
             {
-                u64 t17 = (u64)((u64)v24 & 0x1FFFFull);
-                u64 t18 = (u64)((u64)(u64)self + (t17 << 4));
+                u64 t17 = (u32)v24 & 0x1FFFFu;
+                u64 t18 = (u64)&((u8 (*)[16])((u64)self))[t17];
                 u64 t19 = (u64)((u8*)t18) + 0x570160ull;
                 u64 v25 = At<u64>((void*)t19, 0x0);
                 if (v25 == 0) {
@@ -318,8 +318,8 @@ V3 Fn_71001B9490(Obj1B9490* self, u8* a1) {
                 goto tail17;
             }
             {
-                u64 t28 = (u64)((u64)v37 & 0x1FFFFull);
-                u64 t29 = (u64)((u64)(u64)self + (t28 << 4));
+                u64 t28 = (u32)v37 & 0x1FFFFu;
+                u64 t29 = (u64)&((u8 (*)[16])((u64)self))[t28];
                 u64 t30 = (u64)((u8*)t29) + 0x570160ull;
                 u64 v38 = At<u64>((void*)t30, 0x0);
                 if (v38 == 0) {
@@ -538,8 +538,8 @@ V3 Fn_71001B9490(Obj1B9490* self, u8* a1) {
                             goto tail35;
                         }
                         {
-                            u64 t47 = (u64)((u64)v60 & 0x1FFFFull);
-                            u64 t48 = (u64)((u64)(u64)self + (t47 << 4));
+                            u64 t47 = (u32)v60 & 0x1FFFFu;
+                            u64 t48 = (u64)&((u8 (*)[16])((u64)self))[t47];
                             u64 t49 = (u64)((u8*)t48) + 0x570160ull;
                             u64 v61 = At<u64>((void*)t49, 0x0);
                             u64 m190;
@@ -774,8 +774,8 @@ V3 Fn_71001B9490(Obj1B9490* self, u8* a1) {
                             goto tail49;
                         }
                         {
-                            u64 t88 = (u64)((u64)v100 & 0x1FFFFull);
-                            u64 t89 = (u64)((u64)(u64)self + (t88 << 4));
+                            u64 t88 = (u32)v100 & 0x1FFFFu;
+                            u64 t89 = (u64)&((u8 (*)[16])((u64)self))[t88];
                             u64 t90 = (u64)((u8*)t89) + 0x570160ull;
                             u64 v101 = At<u64>((void*)t90, 0x0);
                             u64 m322;

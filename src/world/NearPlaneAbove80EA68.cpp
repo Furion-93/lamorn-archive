@@ -1,20 +1,8 @@
-// The point one near-plane corner distance above a camera's position (its transform's column 3,
-// offset along world up). Names are guesses.
-#include "types.h"
+// The point straight above a camera's target, as far away as the ball around the camera is wide. Names are guesses.
+#include "camera/View.h"
 
-struct ViewWorld;
-struct ViewParams;
-f32 NearPlaneCornerDistance(const ViewWorld* world, const ViewParams* view);  // 0x71004AFAA0
-
-struct Vec3_80EA68 {
-    f32 x, y, z;
-};
-
-struct Mtx34_80EA68 {
-    f32 m[3][4];
-};
-
-struct Camera80EA68 {
+// an entity's component, only its matrix is used
+struct Placed {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -36,18 +24,17 @@ struct Camera80EA68 {
     virtual void Unk90();
     virtual void Unk98();
     virtual void UnkA0();
-    virtual const Mtx34_80EA68* Transform(const ViewWorld* world);  // +0xA8
+    virtual const Matrix34* GetTransform(const void* world);  // +0xA8
 };
 
-Vec3_80EA68 NearPlaneAbove80EA68(const ViewWorld* world, Camera80EA68* camera,
-                                 const ViewParams* view);  // 0x710080EA68
+ViewVec3 GetPointAbove(const void* world, Placed* target, const CameraLens* lens)
+    __asm__("_Z20NearPlaneAbove80EA68PK9ViewWorldP12Camera80EA68PK10ViewParams");  // 0x710080EA68
 
 // 0x710080EA68
-Vec3_80EA68 NearPlaneAbove80EA68(const ViewWorld* world, Camera80EA68* camera,
-                                 const ViewParams* view) {
-    f32 d = NearPlaneCornerDistance(world, view);
-    const Mtx34_80EA68* m = camera->Transform(world);
-    Vec3_80EA68 pos = {m->m[0][3], m->m[1][3], m->m[2][3]};
-    Vec3_80EA68 up = {d * 0.0f, d * 1.0f, d * 0.0f};
+ViewVec3 GetPointAbove(const void* world, Placed* target, const CameraLens* lens) {
+    f32 radius = GetCameraRadius(world, lens);
+    const Matrix34* m = target->GetTransform(world);
+    ViewVec3 pos = {m->m[0][3], m->m[1][3], m->m[2][3]};
+    ViewVec3 up = {radius * 0.0f, radius * 1.0f, radius * 0.0f};
     return {up.x + pos.x, up.y + pos.y, up.z + pos.z};
 }

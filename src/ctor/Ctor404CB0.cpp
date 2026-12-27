@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/HeapFreeSel.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/Heap.h"
 #include "util/RawMemory.h"
 
@@ -17,7 +19,7 @@ struct Obj404CB0 {
 void Init404CB0(Obj404CB0* self, u64 a1);
 
 // 0x7100404CB0
-void Init404CB0(Obj404CB0* self, u64 a1) {
+[[gnu::cold]] void Init404CB0(Obj404CB0* self, u64 a1) {  // hot 1000000
     u64 v0 = (u64)(s32)self->mUnk04;
     if (!(v0 >= (u64)a1)) {
         u64 r0 = AllocTagged((u64)a1 << 6, 2, 1, 8, kAllocTag, G_710139F555);
@@ -25,71 +27,59 @@ void Init404CB0(Obj404CB0* self, u64 a1) {
         u64 v2 = (u64)(s32)self->mUnk00;
         u64 m14;
         if ((u32)v2 != 0) {
-            u64 t1 = v1 + (v2 << 6);
-            u64 l0 = r0;
-            u64 l1 = v1;
-            for (;;) {
-                u64 v3 = At<u64>(l1, 0);
-                u64 v4 = At<u64>(l1, 0x8);
-                u64 v5 = At<u64>(l1, 0x10);
-                u64 v6 = At<u64>(l1, 0x18);
-                At<u64>(l0, 0x10) = v5;
-                At<u64>(l0, 0x18) = v6;
-                At<u64>(l0, 0) = v3;
-                At<u64>(l0, 0x8) = v4;
-                ConstructSmallVariant((u8*)l0 + 0x20, (u8*)l1 + 0x20);
-                At<u64>(l0, 0x38) = At<u64>(l1, 0x38);
-                if ((u64)((u8*)l1 + 0x40) != t1) {
-                    l0 = (u64)l0 + 0x40;
-                    l1 = (u64)l1 + 0x40;
-                    continue;
-                }
-                break;
+            u64 t1 = v1 + (v2 << 6);  // count 3
+            u64 l0 = r0;  // count 3
+            u64 l1 = v1;  // count 3
+            for (; l1 != (u64)(t1); l1 += 0x40) {  // count 3
+                u64 v3 = At<u64>(l1, 0);  // count 3
+                u64 v4 = At<u64>(l1, 0x8);  // count 3
+                u64 v5 = At<u64>(l1, 0x10);  // count 3
+                u64 v6 = At<u64>(l1, 0x18);  // count 3
+                At<u64>(l0, 0x18) = v6;  // count 3
+                At<u64>(l0, 0x10) = v5;  // count 3
+                At<u64>(l0, 0x8) = v4;  // count 3
+                At<u64>(l0, 0) = v3;  // count 3
+                ConstructSmallVariant((u8*)l0 + 0x20, (u8*)l1 + 0x20);  // count 3
+                At<u64>(l0, 0x38) = At<u64>(l1, 0x38);  // count 3
+                l0 = (u64)l0 + 0x40;  // count 3
             }
-            u64 v8 = self->mUnk08;
-            u64 v9 = (u64)(s32)self->mUnk00;
-            u64 m10;
-            if ((u32)v9 == 0) {
-                m10 = v8;
+            u64 v8 = self->mUnk08;  // count 3
+            u64 v9 = (u64)(s32)self->mUnk00;  // count 3
+            if ((u32)v9 == 0) {  // count 3
+                m14 = v8;  // count 3
             } else {
+                u8* l4 = (u8*)((u64)v8 + 0x28);
                 u64 l3 = v8;
-                u64 l4 = (u64)v8 + 0x28;
                 u64 l5 = v9 << 6;
-                for (;;) {
+                for (; l5 != 0; l5 -= 0x40) {
+                    asm("" : "+r"(l5));
                     u32 v10 = At<u8>(l4, 0xC);
                     u64 m5;
                     if (v10 == 1) {
-                        u64 v11 = At<u64>(l4, 0);
-                        u64 m3;
-                        if (v11 != 0) {
-                            Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(v11, 0x8))(v11, l3);
-                            m3 = p2.y;
+                        u64 v11 = At<u64>(l4, 0);  // count 1
+                        if (v11 != 0) {  // count 1
+                            Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(v11, 0x8))(v11, l3);  // count 1
+                            m5 = p2.y;  // count 1
                         } else {
-                            m3 = l3;
+                            asm("");  // warm 10
+                            m5 = l3;  // warm 10
                         }
-                        At<u64>(l4, 0) = 0;
-                        m5 = m3;
+                        At<u64>(l4, 0) = 0;  // count 1
                     } else {
                         m5 = l3;
                     }
-                    u64 t3 = l5 - 0x40ull;
-                    if (l5 == 0x40ull) {
-                        break;
-                    }
                     l3 = m5;
-                    l4 = (u64)l4 + 0x40;
-                    l5 = t3;
+                    l4 = (u8*)((u64)l4 + 0x40);
                 }
-                m10 = self->mUnk08;
+                m14 = self->mUnk08;
             }
-            m14 = m10;
         } else {
             m14 = v1;
         }
         if (m14 != 0) {
-            HeapFree((void*)m14);
+            HeapFree((void*)m14);  // count 400
         }
-        self->mUnk08 = r0;
-        self->mUnk04 = (u32)a1;
+        self->mUnk08 = r0;  // count 100000
+        self->mUnk04 = (u32)a1;  // count 100000
     }
 }

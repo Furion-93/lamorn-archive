@@ -25,10 +25,10 @@ struct Ret525B80 {
     u8 mPad0[0x18];
 };
 
-Ret525B80 Fn_7100525B80(Obj525B80* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_7100525B80");
+Ret525B80 Fn_7100525B80(Obj525B80* self, u64 a1, u32 a2, f32 f0) __asm__("Fn_7100525B80");
 
 // 0x7100525B80
-Ret525B80 Fn_7100525B80(Obj525B80* self, u64 a1, u64 a2, f32 f0) {
+Ret525B80 Fn_7100525B80(Obj525B80* self, u64 a1, u32 a2, f32 f0) {
     alignas(8) u8 loc0[0xB0];
     Ret525B80 ret;
     At<u64>(loc0, 0x14) = 0xBF800000FF000100;
@@ -52,7 +52,7 @@ Ret525B80 Fn_7100525B80(Obj525B80* self, u64 a1, u64 a2, f32 f0) {
     u64 v2 = At<u64>(v0, 0x10);
     u64 v3 = At<u64>(v0, 0x18);
     At<f32>(loc0, 0x28) = f0;
-    At<u8>(loc0, 0x1D) = (u8)(u32)a2;
+    At<u8>(loc0, 0x1D) = (u8)a2;
     At<u32>(loc0, 0x10) = v1;
     At<u64>(loc0, 0) = v2;
     At<u64>(loc0, 0x8) = v3;

@@ -42,9 +42,9 @@ extern const DamageAmounts kNoDamageAmounts __asm__("g_71013D1F8C");  // 0x71013
         return false;
     if (IsNewOverTime(source.mComponent, damage)) {
         damage.mValue.mComponent = source.mComponent;
-        damage.mValue.mUnk164 = info.mUnk3E8;
+        damage.mValue.mPushSpeed = info.mPushSpeed;
         damage.mValue.mUnk168 = info.mUnk434;
-        damage.mValue.mUnk1DE = info.mUnk462;
+        damage.mValue.mCancelsMotion = info.mCancelsMotion;
         StartOverTime(world, damage.mValue);
     }
     return true;
@@ -59,7 +59,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
     DamageModifier* by = nullptr;  // who has changed it
     bool isChanged = false;
     if (info.mKind.mFlags & (DamageKind::kInstantKill | DamageKind::kKill)) {
-        left.mUnk460 = false;
+        left.mIsUnchanged = false;
         isChanged = true;
         if (mHealth)
             mHealth->TakeDamage(world, source, left, result);
@@ -74,7 +74,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
             answer = modifier->Modify(world, source, info, &changed, &changedBy);
             if (answer != DamageModifier::kIgnores && changed.mValid) {
                 left = changed.mValue;
-                left.mUnk460 = false;
+                left.mIsUnchanged = false;
                 *result = MakeResult(GetEntityId(), kModifierOutcomes[answer], left.mAmounts.GetTotal(),
                                      changedBy ? changedBy->GetHealth() : 0);
                 by = changedBy;
@@ -85,7 +85,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
         if (mHealth) {
             if (isChanged && answer == DamageModifier::kBlocks)
                 *result = MakeResult(GetEntityId(), HealthResult::kBlocked, 0.0f, by ? by->GetHealth() : 0);
-            else if (!isChanged || !left.mUnk460 || info.mUnk461)
+            else if (!isChanged || !left.mIsUnchanged || info.mDealsZero)
                 mHealth->TakeDamage(world, source, left, result);
         }
     }
@@ -93,7 +93,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
     if (mHealth) {
         if (result->mOutcome == HealthResult::kNone && mHealth->Blocks(world, left.mKind))
             *result = MakeResult(GetEntityId(), HealthResult::kBlocked, 0.0f, mHealth->Unk38(world));
-        if (source.mUnk90 == 0)
+        if (source.mIsApplied == 0)
             return;
         bool started = mProps->mHasOverTime && (result->mOutcome == 0 || result->mOutcome == 2) &&
                        StartOverTimeOf(world, source, info);
@@ -106,7 +106,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
         (outcome >= HealthResult::kEmptiesShield && outcome <= HealthResult::kUnk6)) {
         if (DamageWatcher* watcher =
                 CastToDamageWatcher(FindAliveEntity31DF70((EntityTable*)((u8*)world + 0x38), mWatcher)))
-            watcher->OnDamage(world, left, left.mUnk3F8);
+            watcher->OnDamage(world, left, left.mSourceComponent);
         if (isChanged && by)
             by->OnDamage(world, source, info, result);
     }
@@ -117,7 +117,8 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
 
 // 0x710101A3A4
 [[gnu::noinline]] void CHealthComponent::Kill(EntityWorld* world, const DamageSource& source, HealthResult* result) {
-    static const DamageInfo info(5, DamageKind::kKillSelf, kNoDamageAmounts, GetDamageUnk0C(), GetNoRef());
+    static const DamageInfo info(DamageKind::kEnvironment, DamageKind::kKillSelf, kNoDamageAmounts,
+                                 GetDefaultDamageType(), GetNoRef());
     TakeDamage(world, source, info, result);
 }
 
@@ -126,7 +127,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
                                                                   const DamageInfo::OptionalOverTime& damage) {
     for (DamageOverTime& running : mOverTime) {
         if (running.mComponent == source ||
-            (!running.mUnk018.IsNone() && running.mUnk018.mId == damage.mValue.mUnk018.mId)) {
+            (!running.mSharedId.IsNone() && running.mSharedId.mId == damage.mValue.mSharedId.mId)) {
             DamageOverTime_Restart(&running, damage);
             return false;
         }
@@ -167,7 +168,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
                                                    const HealthResult* result, EntityHandle unk) {  // hot
     if (!mRecent.mPtr)
         return;
-    if (!mRecent->HasNew(info.mUnk3F8)) {                                           // cold
+    if (!mRecent->HasNew(info.mSourceComponent)) {                                  // cold
         mRecent->Add((StateContext*)world, info, result, TSharedPtr<void>(), unk);  // cold
         if (IsActive() && !mTicker.mNext)                                           // cold
             mTicker.SetActive(true);                                                // cold

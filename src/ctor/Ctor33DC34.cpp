@@ -91,7 +91,7 @@ u64 Init33DC34(Obj33DC34* self, u8* a1) {
     u64 m13;
     if ((s32)m8 >= (s32)1) {
         u64 l3 = (u64)self;
-        u64 l4 = (u64)m8;
+        u32 l4 = (u64)m8;
         u64 l5 = m9;
         for (;;) {
             At<u64>(frame, 0x38) = l5;

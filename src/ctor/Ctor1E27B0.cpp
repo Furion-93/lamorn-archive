@@ -32,7 +32,7 @@ Ret1E27B0 Fn_71001E27B0(Obj1E27B0* self, u64 a1) __asm__("Fn_71001E27B0");
 Ret1E27B0 Fn_71001E27B0(Obj1E27B0* self, u64 a1) {
     Ret1E27B0 ret;
     if (((u32)At<u8>((u8*)self->mUnk08, 0x210)) != 0) {
-        u64 t0 = (u64)self->mUnk1C & 0x1FFFFull;  // cold
+        u64 t0 = (u32)self->mUnk1C & 0x1FFFFu;  // cold
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));  // cold
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);  // cold
         u64 v3 = At<u64>(t2, 0);  // cold

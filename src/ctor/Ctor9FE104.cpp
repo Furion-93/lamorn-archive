@@ -61,8 +61,8 @@ f32 Init9FE104(Obj9FE104* self, u64 a1, u64 a2, u64 a3) {
             At<f32>(loc18, 0x8) = r2.f2;
             f32 r3 = AngleBetween(loc18, loc24);
             f32 t3 = r3 * G_71013BE9E4;
-            u64 v10 = self->mUnk08;
             [[gnu::nodebug]] f32 t4 = t3 * 360.0f;
+            u64 v10 = self->mUnk08;
             f32 t6 = (t4 / At<f32>(v10, 0x64)) + 1.0f;
             f32 t8 = ((0.0f - t6) >= 0.0f) ? 0.0f : t6;
             m0 = ((t8 + -1.0f) >= 0.0f) ? 3.0f : (t8 * 3.0f);

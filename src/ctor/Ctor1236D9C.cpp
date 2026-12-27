@@ -108,7 +108,7 @@ u32 Fn_7101236D9C(Obj1236D9C* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                 goto tail4;  // cold
             }
             {
-                u64 t5 = (u64)((u64)v7 & 0x1FFFFull);
+                u64 t5 = (u32)v7 & 0x1FFFFu;
                 u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
                 u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                 u64 v8 = At<u64>((void*)t7, 0x0);

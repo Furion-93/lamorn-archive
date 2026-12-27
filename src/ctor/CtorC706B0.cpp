@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/ArenaMakeSharedFields.h"
 #include "util/RawMemory.h"
 
 template <int N>
@@ -29,60 +30,25 @@ struct RetC706B0 {
     u8 mPad10[0x8];
 };
 
-RetC706B0 InitC706B0(ObjC706B0* self);
+ArenaSharedRef InitC706B0(ObjC706B0* self);
+
+extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
+extern u8 G_71013CB294[] __asm__("g_71013CB294");
+extern u8 G_71017F11D0[] __asm__("g_71017F11D0");
 
 // 0x7100C706B0
-RetC706B0 InitC706B0(ObjC706B0* self) {
-    RetC706B0 ret;
-    u64 m3;
-    void* m5;
-    u64 m6;
-    if ((u64)self == 0) {
-        u64 r0 = AllocArrayTagged(0x68, kAllocTag, 0);  // cold
-        m3 = r0;  // cold
-        m5 = self;  // cold
-        m6 = 0;  // cold
-    } else {
-        u64 v0 = self->mUnk10;
-        u64 v1 = self->mUnk18;
-        u64 m0;
-        u64 m2;
-        if ((v0 - v1) < 0x68ull) {
-            u64 r1 = AllocArrayTagged(0x68, kAllocTag, 0);  // cold
-            m0 = r1;  // cold
-            m2 = 0;  // cold
-        } else {
-            u64 v2 = self->mUnk08;
-            u64 t1 = v2 + v1;
-            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-            self->mUnk18 = (t4 + (v1 - t1)) + 0x68ull;
-            m0 = t4;
-            m2 = t4;
-        }
-        m3 = m0;
-        m5 = self;
-        m6 = m2;
-    }
-    At<u32>((void*)m3, 0x8) = 1;
-    At<void*>((void*)m3, 0x10) = m5;
-    At<u64>((void*)m3, 0x18) = m6;
-    At<void*>((void*)m3, 0x20) = G_71017F1168;
-    At<void*>((void*)m3, 0x40) = G_71013AC522;
-    At<u64>((void*)m3, 0x48) = 0;
-    At<void*>((void*)m3, 0) = Vtable_71017F11D0;
-    At<Copy8<16>>((void*)m3, 0x28) = At<Copy8<16>>(kNoRef, 0);
-    At<u32>((void*)m3, 0x38) = At<u32>(G_71013CB2A4, 0);
-    At<u64>((void*)m3, 0x50) = 0x11;
-    At<u64>((void*)m3, 0x58) = 0;
-    At<u32>((void*)m3, 0x60) = 0x64;
-    u64 v6 = At<u64>(gNullOwner, 0);
-    ret.mUnk00 = (u8*)m3 + 0x20;
-    ret.mUnk08 = m3;
-    ADD_REF_COUNT(v6);
-    if ((s32)DROP_REF_COUNT(v6) <= 0) {
-        u64 v8 = (u64)VtableEntry(v6, 0x8);  // cold
-        ((void (*)(u64, u64))v8)(v6, v8);  // cold
-        return ret;  // cold
-    }
-    return ret;
+[[gnu::cold]] ArenaSharedRef InitC706B0(ObjC706B0* self) {
+    return ArenaMakeSharedFields<G_71017F1168, G_71017F11D0, G_7101825338, 0x68>(
+        (ShapeArena*)self, [=](u8* o) {
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 16);
+            *(u64*)(o + 0x38) = 0x0;
+            *(u32*)(o + 0x28) = 0;
+            *(u32*)(o + 0x2C) = 0;
+            *(const void**)(o - 0x10) = self;
+            *(u32*)(o + 0x18) = *(const u32*)(G_71013CB294 + 0x10);
+            *(const void**)(o + 0x20) = G_71013AC522;
+            *(const void**)o = G_71017F1168;
+            *(u64*)(o + 0x30) = 0x11;
+            *(u32*)(o + 0x40) = 0x64;
+        });
 }

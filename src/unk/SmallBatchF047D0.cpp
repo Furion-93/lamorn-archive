@@ -100,8 +100,8 @@ struct Mover7F0140 {
 Vec3_29DC30 Mover7F0140::Predict() const {
     if (mHasTarget)
         return mTarget;
-    Vec3_29DC30 v = {mAxes[0].vel, mAxes[1].vel, mAxes[2].vel};
     Vec3_29DC30 p = {mAxes[0].pos, mAxes[1].pos, mAxes[2].pos};
+    Vec3_29DC30 v = {mAxes[0].vel, mAxes[1].vel, mAxes[2].vel};
     Vec3_29DC30 d = {v.x * 10.0f, v.y * 10.0f, v.z * 10.0f};
     return {p.x + d.x, p.y + d.y, p.z + d.z};
 }

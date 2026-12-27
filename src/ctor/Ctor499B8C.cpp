@@ -22,7 +22,7 @@ void Fn_7100499B8C(Obj499B8C* self, u64 a1, u64 a2) {
         u32 m1;
         u32 m0;
         u64 l0 = t2;
-        u64 l1 = 0;
+        u32 l1 = 0;
         for (;;) {
             u32 v1 = At<u8>(l0, 0);  // cold
             u32 t3 = (u32)l1 + 0xFFu;  // cold
@@ -44,8 +44,8 @@ void Fn_7100499B8C(Obj499B8C* self, u64 a1, u64 a2) {
     }
     u32 t4 = m4 + m2;
     if (!((u32)(m4 + m2) == 0)) {
-        u64 l2 = 0;
-        u64 l3 = 0;
+        u32 l2 = 0;
+        u32 l3 = 0;
         u64 l4 = a1;
         for (;;) {
             u32 t5 = (u32)l3 >> 2;

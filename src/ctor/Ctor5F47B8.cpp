@@ -163,7 +163,7 @@ u64 Fn_71005F47B8(Obj5F47B8* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 At<f32>(loc0, 0) = v8;
                 u32 v20 = self->mUnk3C;
                 f32 t24 = 1.0f / m1;
-                u64 t26 = ((u64)v20 & 0x1FFFFull) << 4;
+                u64 t26 = ((u32)v20 & 0x1FFFFu) << 4;
                 f32 t27 = t1 * t24;
                 f32 t28 = t0 * t24;
                 f32 t29 = t2 * t24;
@@ -195,7 +195,7 @@ u64 Fn_71005F47B8(Obj5F47B8* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 f32 t43 = v30 - t39;
                 f32 t45 = __builtin_elementwise_fma(t29, t43, __builtin_elementwise_fma(t27, t41, t42));
                 self->mUnk164 = (u8)(t45 < 0.0f);
-                u8* t49 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk38 & 0x1FFFFull)]);
+                u8* t49 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk38 & 0x1FFFFu)]);
                 u64 v32 = At<u64>(t49, 0);
                 u64 v34 = (u64)VtableEntry(v32, 0x10);
                 ((void (*)(u64, f32, f32, f32, f32, f32))v34)(v32, t45, t40, t43, v30, t42);

@@ -28,7 +28,7 @@ u32 Init5730EC(Obj5730EC* self, u8* a1, u8* a2) {
     if ((u32)(v0 + 1) == 0) {
         m8 = 0;
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u8* v1 = At<u8*>(t2, 0);
         u64 m6;
@@ -51,7 +51,7 @@ u32 Init5730EC(Obj5730EC* self, u8* a1, u8* a2) {
                     if (v4 == 0) {
                         m0 = 0;
                     } else {
-                        u64 t4 = (u64)self->mUnkA8 & 0x1FFFFull;
+                        u64 t4 = (u32)self->mUnkA8 & 0x1FFFFu;
                         u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                         u64 v6 = At<u64>(t6, 0);
                         u8* v7 = At<u8*>(v6, 0);
@@ -77,7 +77,7 @@ u32 Init5730EC(Obj5730EC* self, u8* a1, u8* a2) {
                         u32 v23 = self->mUnkAC;
                         f32 t8 = v10 + v20;
                         f32 v24 = At<f32>(a2, 0x8);
-                        u8* t11 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v23 & 0x1FFFFull)]);
+                        u8* t11 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v23 & 0x1FFFFu)]);
                         u64 v25 = At<u64>(t11, 0);
                         f32 t12 = v24 + v22;
                         u64 v27 = (u64)VtableEntry(v25, 0x10);

@@ -20,7 +20,7 @@ void Fn_7100D4E8B4(ObjD4E8B4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                    f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) __asm__("Fn_7100D4E8B4");
 
 // 0x7100D4E8B4
-void Fn_7100D4E8B4(ObjD4E8B4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+[[gnu::cold]] void Fn_7100D4E8B4(ObjD4E8B4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,  // hot
                    f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u64 l11 = self->mUnk00;
     u64 l17 = self->mUnk08;

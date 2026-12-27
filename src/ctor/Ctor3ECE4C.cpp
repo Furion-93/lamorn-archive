@@ -104,7 +104,7 @@ u32 Fn_71003ECE4C(Obj3ECE4C* self, u8* a1, u64 a2) {
      m60 = r0;
      goto tail5;
     } else {
-     u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+     u64 t0 = (u32)a2 & 0x1FFFFu;
      u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
      u64 v4 = At<u64>((void*)t2, 0x0);
      if (v4 == 0) {
@@ -180,7 +180,7 @@ u32 Fn_71003ECE4C(Obj3ECE4C* self, u8* a1, u64 a2) {
           m60 = r0;
           goto tail5;
          } else {
-          u64 t9 = (u64)((u64)v12 & 0x1FFFFull);
+          u64 t9 = (u32)v12 & 0x1FFFFu;
           u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
           u64 v13 = At<u64>((void*)t11, 0x0);
           if (v13 == 0) {
@@ -281,7 +281,7 @@ u32 Fn_71003ECE4C(Obj3ECE4C* self, u8* a1, u64 a2) {
                 u32 v28 = At<u32>((void*)m22, 0x0);
                 u64 m37;
                 if ((u32)(v28 + 0x1u) != 0) {
-                 u64 t20 = (u64)((u64)v28 & 0x1FFFFull);
+                 u64 t20 = (u32)v28 & 0x1FFFFu;
                  u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                  u64 v29 = At<u64>((void*)t22, 0x0);
                  u64 m29;
@@ -344,7 +344,7 @@ u32 Fn_71003ECE4C(Obj3ECE4C* self, u8* a1, u64 a2) {
                         m32 = l4;
                         goto tail30;
                        } else {
-                        u64 t25 = (u64)((u64)v38 & 0x1FFFFull);
+                        u64 t25 = (u32)v38 & 0x1FFFFu;
                         u64 t27 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t25];
                         u64 v39 = At<u64>((void*)t27, 0x0);
                         if (v39 == 0) {
@@ -477,7 +477,7 @@ u32 Fn_71003ECE4C(Obj3ECE4C* self, u8* a1, u64 a2) {
                   m60 = m37;
                   goto tail5;
                  } else {
-                  u64 t35 = (u64)((u64)v54 & 0x1FFFFull);
+                  u64 t35 = (u32)v54 & 0x1FFFFu;
                   u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
                   u64 v55 = At<u64>((void*)t37, 0x0);
                   if (v55 == 0) {

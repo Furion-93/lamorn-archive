@@ -66,7 +66,7 @@ u64 Fn_71002EDE50(Obj2EDE50* self) {
     u64 t4 = (u64)(G_7101887C08) + 0x5DC4ull;
     u32 v3 = (u32)At<u8>((void*)t4, 0x0);
     u64 m30;
-    u64 m27;
+    u32 m27;
     u64 m29;
     if (v3 == 0) {
         At<u64>(frame, 0x8) = m11;

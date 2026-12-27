@@ -129,8 +129,8 @@ Ret61BD48 Fn_710061BD48(Obj61BD48* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3,
                     m76 = 0x0;
                     m72 = r0;
                 } else {
-                    u64 t1 = (u64)((u64)v6 & 0x1FFFFull);
-                    u64 t2 = (u64)((u64)(u64)a1 + (t1 << 4));
+                    u64 t1 = (u32)v6 & 0x1FFFFu;
+                    u64 t2 = (u64)&((u8 (*)[16])((u64)a1))[t1];
                     u64 t3 = (u64)((u8*)t2) + 0x570160ull;
                     u64 v7 = At<u64>((void*)t3, 0x0);
                     u64 m61;
@@ -293,7 +293,7 @@ Ret61BD48 Fn_710061BD48(Obj61BD48* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3,
                     goto tail3;  // warm 6
                 }
                 {
-                    u64 t22 = (u64)((u64)v34 & 0x1FFFFull);  // warm 7
+                    u64 t22 = (u32)v34 & 0x1FFFFu;  // warm 7
                     u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];  // warm 7
                     u64 v35 = At<u64>((void*)t24, 0x0);  // warm 7
                     if (v35 == 0) {  // warm 7

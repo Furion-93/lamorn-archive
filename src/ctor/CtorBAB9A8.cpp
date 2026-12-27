@@ -273,7 +273,7 @@ u32 InitBAB9A8(ObjBAB9A8* self, u8* a1, u8* a2, u64 a3, f32 f0, f32 f1, f32 f2, 
                     m30 = v14;
                 }
                 u32 v15 = (u32)(s16)At<u16>(a2, 0x4);
-                u64 m50;
+                u32 m50;
                 u64 m40;
                 u64 m46;
                 if ((s32)(u32)v12 >= (s32)v15) {

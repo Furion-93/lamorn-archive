@@ -25,64 +25,52 @@ void InitC23198(ObjC23198* self, u64 a1, u8* a2);
 // 0x7100C23198
 void InitC23198(ObjC23198* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x8C6BCBBu) {
-        if ((s32)v0 <= (s32)0x5844454Bu) {
-            if ((s32)v0 <= (s32)0x41435455u) {
-                if (v0 == 0x9CBA55DBu) {
-                    if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                        u32 v2 = self->mUnk148;
-                        self->mUnk148 = v2 + 1;
-                    }
-                    return;
-                }
-                if (v0 != 0x41434D50u) {
-                    Fn_710042FD18(self);
-                    return;
-                }
-                ActivateObject3C29A0(self);
-                return;
-            }
-            if (v0 == 0x41435456u) {
-                HandleACTV(self);
-                return;
-            }
-            if (v0 == 0x49434D50u) {
-                Node55868C_ClearPending(self);
-                return;
-            }
-            if (v0 != 0x49435456u) {
-                Fn_710042FD18(self);
-                return;
-            }
-            HandleICTV(self);
-            return;
-        }
-        if (v0 != 0x5844454Cu) {
-            if (v0 == 0x67045848u) {
-                if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                    self->mUnk14C = 1;
-                }
-                return;
-            }
-            if (v0 != 0x79AE7726u) {
-                Fn_710042FD18(self);
-                return;
-            }
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                u32 v5 = self->mUnk148;
-                self->mUnk148 = v5 - 1;
-            }
-            return;
-        }
-        u64 v6 = self->mUnk48;
-        if (v6 != 0) {
-            ((void (*)(u64, void*))VtableEntry(v6, 0x8))(v6, (u8*)self + 0x40);
-        }
-        u64 v9 = self->mUnk80;
-        self->mUnk48 = 0;
-        u64 v11 = At<u64>(At<u64>(v9, 0), 0x10);
-        ((u64 (*)(u64, u64))v11)(v9, v11);
-        return;
+    switch (v0) {
+        case 0x5844454C: {  // 'XDEL'  // count 100
+            u64 v6 = self->mUnk48;  // count 100
+            if (v6 != 0) {  // count 100
+                ((void (*)(u64, void*))VtableEntry(v6, 0x8))(v6, (u8*)self + 0x40);  // count 100
+            }  // count 100
+            u64 v9 = self->mUnk80;  // count 100
+            self->mUnk48 = 0;  // count 100
+            u64 v11 = At<u64>(At<u64>(v9, 0), 0x10);  // count 100
+            ((u64 (*)(u64, u64))v11)(v9, v11);  // count 100
+            return;  // count 100
+        }  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            HandleICTV(self);  // count 100
+            return;  // count 100
+        case 0x79AE7726:  // count 100
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
+                u32 v5 = self->mUnk148;  // count 100
+                self->mUnk148 = v5 - 1;  // count 100
+            }  // count 100
+            return;  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            ActivateObject3C29A0(self);  // count 100
+            return;  // count 100
+        case 0x41435456:  // 'ACTV'  // count 100
+            HandleACTV(self);  // count 100
+            return;  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            Node55868C_ClearPending(self);  // count 100
+            return;  // count 100
+        case 0x9CBA55DB:  // count 100
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
+                u32 v2 = self->mUnk148;  // count 100
+                self->mUnk148 = v2 + 1;  // count 100
+            }  // count 100
+            return;  // count 100
+        case 0x67045848:  // count 100
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
+                self->mUnk14C = 1;  // count 100
+            }  // count 100
+            return;  // count 100
+        case 0x8C6BCBB:
+            break;
+        default:  // count 100
+            Fn_710042FD18(self);  // count 100
+            return;  // count 100
     }
     if ((self->mUnk1C & 0xF8u) == 0xD8u) {
         self->mUnk14C = 0;

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-u64 FindVolume(u64, u64, void*, u64, u64) __asm__("Fn_71002B660C") NOCAPTURE;
+u64 FindVolume(u64, u32, void*, u32, u32) __asm__("Fn_71002B660C") NOCAPTURE;
 void Fn_7100605790(u64, u64) __asm__("Fn_7100605790");
 void Fn_7100605890(u64, u64) __asm__("Fn_7100605890");
 u64 Fn_7100605990(u64, u64) __asm__("Fn_7100605990");
@@ -69,14 +69,14 @@ u64 InitBCD740(ObjBCD740* self, u8* a1) {
         u32 v12 = At<u8>(v8, 0x106);
         u64 v13 = self->mUnk20;
         u64 v14 = At<u64>(v13, 0x90);
-        f32 v15 = At<f32>(v7, 0xC0);
         f32 t3 = At<f32>(v7, 0xC4) - v9;
+        f32 v15 = At<f32>(v7, 0xC0);
         f32 v17 = At<f32>(v7, 0xC8);
         f32 v18 = At<f32>(v7, 0xCC);
-        u64 v19 = At<u64>(v13, 0x38);
-        f32 t4 = v18 - v15;
         f32 t5 = v17 - v10;
+        f32 t4 = v18 - v15;
         u32 v21 = At<u8>(At<u64>(v14, 0x90), 0x61);
+        u64 v19 = At<u64>(v13, 0x38);
         Fn_memcpy(loc4, v19, 0x30);
         At<f32>(loc4, 0x30) = t3;
         At<f32>(loc4, 0x34) = t5;

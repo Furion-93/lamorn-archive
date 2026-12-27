@@ -85,7 +85,7 @@ u32 Fn_71009AD454(Obj9AD454* self, u8* a1, u8* a2) {
             goto tail4;
         }
         {
-            u64 t0 = (u64)((u64)v4 & 0x1FFFFull);
+            u64 t0 = (u32)v4 & 0x1FFFFu;
             u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
             u64 v5 = At<u64>((void*)t2, 0x0);
             if (v5 == 0) {
@@ -164,7 +164,7 @@ u32 Fn_71009AD454(Obj9AD454* self, u8* a1, u8* a2) {
                 m48 = a1;
                 goto tail4;
             }
-            u64 t9 = (u64)((u64)v15 & 0x1FFFFull);
+            u64 t9 = (u32)v15 & 0x1FFFFu;
             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
             u64 v16 = At<u64>((void*)t11, 0x0);
             if (v16 == 0) {
@@ -396,8 +396,8 @@ u32 Fn_71009AD454(Obj9AD454* self, u8* a1, u8* a2) {
                 goto tail31;
             }
             {
-                u64 t27 = (u64)((u64)v64 & 0x1FFFFull);
-                u64 t28 = (u64)((u64)(u64)m48 + (t27 << 4));
+                u64 t27 = (u32)v64 & 0x1FFFFu;
+                u64 t28 = (u64)&((u8 (*)[16])((u64)m48))[t27];
                 u64 t29 = (u64)((u8*)t28) + 0x570160ull;
                 u64 v65 = At<u64>((void*)t29, 0x0);
                 if (v65 == 0) {
@@ -556,7 +556,7 @@ u32 Fn_71009AD454(Obj9AD454* self, u8* a1, u8* a2) {
                     goto tail39;
                 }
                 {
-                    u64 t52 = (u64)((u64)v102 & 0x1FFFFull);
+                    u64 t52 = (u32)v102 & 0x1FFFFu;
                     u64 t54 = (u64)&((Elem10*)((u8*)m48 + 0x570160))[t52];
                     u64 v103 = At<u64>((void*)t54, 0x0);
                     if (v103 == 0) {
@@ -608,7 +608,7 @@ u32 Fn_71009AD454(Obj9AD454* self, u8* a1, u8* a2) {
                                     m88 = l6;
                                     goto tail41;
                                 } else {
-                                    u64 t57 = (u64)((u64)v114 & 0x1FFFFull);
+                                    u64 t57 = (u32)v114 & 0x1FFFFu;
                                     u64 t59 = (u64)&((Elem10*)((u8*)m48 + 0x570160))[t57];
                                     u64 v115 = At<u64>((void*)t59, 0x0);
                                     if (v115 == 0) {

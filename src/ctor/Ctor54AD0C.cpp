@@ -36,7 +36,7 @@ u64 Fn_710054AD0C(Obj54AD0C* self, u64 a1, u64 a2) {
         if (v3 != 0) {
             m8 = v3;
         } else {
-            u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk8C & 0x1FFFFull)));
+            u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk8C & 0x1FFFFu)));
             u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
             u64 v5 = At<u64>(t3, 0);
             ((void (*)(u64))(At<u64>(At<u8*>(v5, 0), 0x10)))(v5);

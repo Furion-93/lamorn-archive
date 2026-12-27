@@ -10,9 +10,14 @@ bool Start(SDL_Window*) {
 bool Running() { return false; }
 void* GetProc(const char*) { return nullptr; }
 bool PipelineReady(unsigned) { return true; }
+bool MissingReady() { return true; }
+void ForgetMissing() {}
+void SetSlowCompile(int) {}
 void HurryProgram(unsigned, bool) {}
 void PrepareProgram(unsigned, unsigned) {}
 void DrawableSize(int* w, int* h) { *w = *h = 0; }
 void Swap(int) {}
+bool KeepAwake(bool, uint64_t) { return false; }
+void LogClocks(const char*) {}
 void Stop() {}
 }  // namespace port::vk

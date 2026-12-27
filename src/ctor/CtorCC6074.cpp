@@ -33,13 +33,17 @@ u64 InitCC6074(ObjCC6074* self, u64 a1) {
     alignas(8) u8 loc8[0xBB8];
     alignas(8) u8 loc0[0x8];
     u8* v0 = (u8*)self->mUnk30;
-    u64 r0 = Fn_710036306C(a1);
-    Fn_710046C530(loc8, v0 + 0x300, self, r0);
+    Fn_710046C530(loc8, v0 + 0x300, self, (u64)(Fn_710036306C(a1)));
     Fn_710046C630((u8*)self + 0x80, loc8);
     DestroyObject349F3C(loc8);
     u64 r4 = Fn_71009C7B5C(a1);
     u8* v1 = (u8*)self->mUnk20;
-    u64 t0 = (v1 == 0) ? (u64)kNoParam : (u64)(v1 + 0x18);
+    u64 t0;
+    if (v1 != 0) {
+        t0 = (u64)(v1 + 0x18);
+    } else {
+        t0 = (u64)kNoParam;
+    }
     At<void*>(loc8, 0) = self;
     At<void*>(loc8, 0x8) = G_71012361A0;
     u32 v2 = At<u32>(t0, 0);
@@ -51,20 +55,20 @@ u64 InitCC6074(ObjCC6074* self, u64 a1) {
     u64 v4 = self->mUnkC80;
     u64 m7;
     if ((u8*)v4 != (u8*)v3) {
-        self->mUnkC80 = v3;
-        u64 m6;
-        if (v4 == 0) {
+        self->mUnkC80 = v3;  // cold
+        u64 m6;  // cold
+        if (v4 == 0) {  // cold
             m6 = v4;
         } else {
-            ((void (*)(u64))VtableEntry(v4, 0x8))(v4);
-            u64 v7 = At<u64>(loc0, 0);
-            u64 m4;
-            if (v7 == 0) {
+            ((void (*)(u64))VtableEntry(v4, 0x8))(v4);  // cold
+            u64 v7 = At<u64>(loc0, 0);  // cold
+            u64 m4;  // cold
+            if (v7 == 0) {  // cold
                 m4 = v7;
             } else {
-                At<u64>(loc0, 0) = 0;
-                u64 r7 = ((u64 (*)(u64))VtableEntry(v7, 0x8))(v7);
-                m4 = r7;
+                At<u64>(loc0, 0) = 0;  // cold
+                u64 r7 = ((u64 (*)(u64))VtableEntry(v7, 0x8))(v7);  // cold
+                m4 = r7;  // cold
             }
             m6 = m4;
         }

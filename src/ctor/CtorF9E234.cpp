@@ -27,26 +27,26 @@ struct ObjF9E234 {
 void InitF9E234(ObjF9E234* self);
 
 // 0x7100F9E234
-void InitF9E234(ObjF9E234* self) {
+void InitF9E234(ObjF9E234* self) {  // hot
     u64 v0 = self->mUnk90;
     u64 m11;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
-        u64 m5;  // warm 1
-        if (t4 == 0) {  // warm 1
-            m5 = v0;  // warm 1
+        u64 t4 = (u64)HeapOwner((void*)v0);  // count 197
+        u64 m5;  // count 197
+        if (t4 == 0) {  // count 197
+            m5 = v0;  // count 197
         } else {
-            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // cold
-            m5 = p0.y;  // cold
+            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // count 197
+            m5 = p0.y;  // count 197
         }
-        m11 = m5;  // cold
+        m11 = m5;  // count 100000
     } else {
-        m11 = v0;
+        m11 = v0;  // count 194
     }
-    u64 v7 = self->mUnk80;
-    u64 m23;
-    if (v7 == 0) {
-        m23 = m11;
+    u64 v7 = self->mUnk80;  // count 100000
+    u64 m23;  // count 100000
+    if (v7 == 0) {  // count 191
+        m23 = m11;  // count 191
     } else {
         self->mUnk80 = 0;
         Pair2 p1 = DestroyBufferSet54AAEC(v7);
@@ -59,38 +59,38 @@ void InitF9E234(ObjF9E234* self) {
             Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);
             m17 = p2.y;
         }
-        m23 = m17;
+        m23 = m17;  // count 100000
     }
-    u64 v14 = self->mUnk48;
-    u64 m29;
-    if (v14 == 0) {
-        m29 = m23;
+    u64 v14 = self->mUnk48;  // count 100000
+    u64 m29;  // count 100000
+    if (v14 == 0) {  // count 100000
+        m29 = m23;  // count 100000
     } else {
-        Pair2 p3 = ((Pair2 (*)(u64, void*))VtableEntry(v14, 0x8))(v14, (u8*)self + 0x40);
-        m29 = p3.y;
+        Pair2 p3 = ((Pair2 (*)(u64, void*))VtableEntry(v14, 0x8))(v14, (u8*)self + 0x40);  // count 100000
+        m29 = p3.y;  // count 100000
     }
-    self->mUnk48 = 0;
-    self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v18 = self->mUnk30;  // cold
-        if (v18 != 0) {
-            Pair2 p4 = ((Pair2 (*)(u64, u64))VtableEntry(v18, 0x8))(v18, m29);  // cold
-            u64 y4 = p4.y;  // cold
+    self->mUnk48 = 0;  // count 100000
+    self->mVtable = Vtable_71017BDA60;  // count 100000
+    if (self->mUnk28 != 0) {  // count 100000
+        u64 v18 = self->mUnk30;  // count 179
+        if (v18 != 0) {  // count 179
+            Pair2 p4 = ((Pair2 (*)(u64, u64))VtableEntry(v18, 0x8))(v18, m29);  // count 176
+            u64 y4 = p4.y;  // count 176
         }
     }
-    if (self->mUnk08 != 0) {
-        u64 v22 = self->mUnk10;  // warm 1
-        if (v22 != 0) {  // warm 1
-            DestroySharedArrays(v22);  // cold
-            u64 t14 = (u64)HeapOwner((void*)v22);  // cold
-            if (t14 != 0) {  // cold
-                ((void (*)(u64, u64))VtableEntry(t14, 0x30))(t14, v22);  // cold
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v22 = self->mUnk10;  // count 188
+        if (v22 != 0) {  // count 188
+            DestroySharedArrays(v22);  // count 185
+            u64 t14 = (u64)HeapOwner((void*)v22);  // count 185
+            if (t14 != 0) {  // count 185
+                ((void (*)(u64, u64))VtableEntry(t14, 0x30))(t14, v22);  // count 185
             }
         }
     }
     u64 t19 = (u64)HeapOwner(self);
     if (t19 == 0) {
-        return;  // cold
+        return;
     }
     u64 v34 = (u64)VtableEntry(t19, 0x30);
     ((u64 (*)(u64, void*, u64))v34)(t19, self, v34);

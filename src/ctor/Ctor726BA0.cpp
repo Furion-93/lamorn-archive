@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -50,7 +51,7 @@ u64 Fn_7100726BA0(Obj726BA0* self, u8* a1, Arg2_726BA0* a2, u64 a3, u64 a4, u64 
         f32 l5 = f5;  // cold
         f32 l6 = f6;  // cold
         f32 l7 = f7;  // cold
-        u64 l8 = (u64)self;  // cold
+        u64 l8 = Opaque((u64)self);  // cold
         u64 l9 = (u64)a1;  // cold
         u64 l10 = (u64)a2;  // cold
         u64 l11 = a3;  // cold

@@ -24,12 +24,11 @@ struct Actor1278B74 {
 
 void GetTarget1278B74(OptionalVec3_1278B74* out, const Vec3_1278B74* target, const Actor1278B74* actor);  // 0x7101278B74
 
-// M: the original places the empty-result block after the last mode check
 // 0x7101278B74
 void GetTarget1278B74(OptionalVec3_1278B74* out, const Vec3_1278B74* target, const Actor1278B74* actor) {
     if ((actor->mFlags & 0x140) || actor->mBlocked || !actor->mActive || actor->mMode == 0)
         goto empty;
-    if (actor->mMode != 3) {
+    if (actor->mMode != 3) {  // cold
         out->mHas = true;  // cold
         // copied as 8 + 4 bytes
         *(u64*)&out->mValue = *(const u64*)target;  // cold
@@ -37,5 +36,5 @@ void GetTarget1278B74(OptionalVec3_1278B74* out, const Vec3_1278B74* target, con
         return;  // cold
     }
 empty:
-    out->mHas = false;
+    out->mHas = false;  // cold
 }

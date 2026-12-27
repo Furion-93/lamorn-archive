@@ -2,6 +2,7 @@
 // Status M: MP4_EQUIV_STRICT_BYTES=1 equiv --real --no-step-in over tools/synth/Ctor1A5DF8.py REAL-EQUAL,
 // 100 % / 100 %; 16 of 24 mutants differ (2 of the others repeat a call the loop makes anyway).
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -44,11 +45,7 @@ void Fn_71001A5DF8(Obj1A5DF8* self, u8* a1) {
         f32 t1 = ((0.0f - r0) >= 0.0f) ? 0.0f : r0;
         m4 = ((t1 + -1.0f) >= 0.0f) ? 1.0f : t1;
     }
-    u8* v3 = (u8*)self->mUnk20;
-    At<u32>(loc18, 0x90) = self->mUnk18;
-    u64 v5 = At<u64>(v3, 0x38);
-    At<u8>(loc18, 0xC4) = 1;
-    RawMemcpy(loc18 + 0x94, v5, 0x30);
+    new (loc18 + 0x90) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
     u8* v6 = (u8*)self->mUnk10;
     At<u32>(loc18, 0x70) = 0xB1F5DA61;
     At<u32>(loc18, 0x80) = 0x25D40AC3;

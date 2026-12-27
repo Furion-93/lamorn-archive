@@ -36,7 +36,7 @@ u64 Fn_71009BF81C(Obj9BF81C* self, u8* a1) {
     alignas(16) u8 frame[0xB0];
     u32 v0 = self->mUnk100;
     At<void*>(frame, 0x18) = (u8*)a1 + 0x570160;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -245,7 +245,7 @@ u64 Fn_71009BF81C(Obj9BF81C* self, u8* a1) {
                                         goto tail0;
                                     }
                                     u32 v22 = self->mUnk100;
-                                    u64 t12 = (u64)((u64)v22 & 0x1FFFFull);
+                                    u64 t12 = (u32)v22 & 0x1FFFFu;
                                     u64 v23 = At<u64>(frame, 0x18);
                                     u64 t14 = (u64)&((Elem10*)((u8*)v23))[t12];
                                     u64 v24 = At<u64>((void*)t14, 0x0);

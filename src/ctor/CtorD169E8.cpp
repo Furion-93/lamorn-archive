@@ -124,7 +124,7 @@ void InitD169E8(ObjD169E8* self, u8* a1) {
         do {  // warm
             u8* nl5 = l5 + 0x4;  // warm
             u32 v11 = At<u32>(l5, 0);  // warm
-            u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v11 & 0x1FFFFull)]);  // warm
+            u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v11 & 0x1FFFFu)]);  // warm
             u64 v12 = At<u64>(t3, 0);  // warm
             Floats4f r5 = ((Floats4f (*)(u64))VtableEntry(v12, 0x10))(v12);  // warm
             u64 v16 = (u64)(s32)At<u32>(At<u8*>(v12, 0x30), 0x8);  // warm

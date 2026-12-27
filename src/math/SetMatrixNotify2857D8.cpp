@@ -28,13 +28,12 @@ struct MatrixOwner2857D8 {
     MatrixListenerNode2857D8* mListeners;  // 0x178
 };
 
-// M: the listener loop is rotated (the original enters it from the top and branches back at the end)
 // 0x71002857D8
 void MatrixOwner2857D8::SetMatrix(const Matrix34* m) {
     const f32* a = &m->m[0][0];
     const f32* b = &mState->mMatrix.m[0][0];
     for (int i = 0; i < 12; i++) {
-        if (!(__builtin_fabsf(a[i] - b[i]) < __FLT_EPSILON__))
+        if (!(__builtin_fabsf(a[i] - b[i]) < __FLT_EPSILON__))  // cold
             goto changed;
     }
     return;
@@ -48,8 +47,8 @@ changed:
     s->mTranslation[1] = y;
     s->mTranslation[2] = z;
     for (MatrixListenerNode2857D8* n = mListeners; n;) {
-        MatrixListenerNode2857D8* next = n->mNext;
-        (n->mObj->*n->mFn)(this);
-        n = next;
+        MatrixListenerNode2857D8* next = n->mNext;  // cold
+        (n->mObj->*n->mFn)(this);  // cold
+        n = next;  // cold
     }
 }

@@ -1,81 +1,58 @@
-// Whether the linked entity's current value reached its threshold: the threshold is a configured
-// value, scaled by the entity's maximum when the config says so. Two copies. Names are guesses.
-#include "game/EntityWorld.h"
+// Downed_ShouldGetUp: whether an enemy that is down has enough health again: a number, or that part of its maximum. Two
+// copies. Names are guesses, except that of the script function.
+#include "ai/AiEntity.h"
 
-class ValueComponent244A70 {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual f32 GetMax(EntityWorld* world);  // +0x48
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual f32 GetValue(EntityWorld* world);  // +0x78
-};
-
-struct ValueEntity244A70 {
-    u8 unk00[0x88];
-    ValueComponent244A70* mValues;  // 0x88
-};
-
-struct ValueConfig244A70 {
+struct GetUpProps {
     u8 unk00[0xC];
-    f32 mThreshold;   // 0x0C
+    f32 mHealth;  // 0x0C
     u8 unk10[0xD];
-    u8 mAbsolute;     // 0x1D: the threshold is not scaled by the maximum
+    u8 mIsPartOfMax;  // 0x1D
 };
 
-struct ValueCheck244A70 {
+struct Downed {
     u8 unk00[0x30];
-    ValueConfig244A70* mConfig;  // 0x30
+    GetUpProps* mProps;  // 0x30
     u8 unk38[0x5C];
-    u32 mTarget;                 // 0x94
+    u32 mHealthHolder;  // 0x94
     u8 unk98[0x2A];
-    u8 mDisabled;                // 0xC2
+    u8 mStaysDown;  // 0xC2
 };
 
-bool LinkedValueReached244A70(ValueCheck244A70* self, EntityWorld* world);  // 0x7100244A70
-bool LinkedValueReached252C34(ValueCheck244A70* self, EntityWorld* world);  // 0x7101252C34
+bool HasEnoughHealth(Downed* self, EntityWorld* world) __asm__(
+    "_Z24LinkedValueReached244A70P16ValueCheck244A70P11EntityWorld");  // 0x7100244A70
+bool ShouldGetUp(Downed* self, EntityWorld* world) __asm__(
+    "_Z24LinkedValueReached252C34P16ValueCheck244A70P11EntityWorld");  // 0x7101252C34
 
 // 0x7100244A70
-bool LinkedValueReached244A70(ValueCheck244A70* self, EntityWorld* world) {  // hot
-    if (self->mDisabled)
+bool HasEnoughHealth(Downed* self, EntityWorld* world) {  // hot
+    if (self->mStaysDown)
         return false;  // cold
     f32 max = 0.0f;
-    if (EntityBase* e = FindTypedEntityOnce(world, self->mTarget, 0x91E6BDC4))
-        max = ((ValueEntity244A70*)e)->mValues->GetMax(world);
-    ValueConfig244A70* cfg = self->mConfig;
-    u8 absolute = cfg->mAbsolute;
-    f32 base = cfg->mThreshold;
-    f32 threshold = base * (absolute ? max : 1.0f);
-    f32 value = 0.0f;
-    if (EntityBase* e = FindTypedEntityOnce(world, self->mTarget, 0x91E6BDC4))
-        value = ((ValueEntity244A70*)e)->mValues->GetValue(world);
-    return value >= threshold;
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+        max = ((AiHealthHolder*)holder)->mHealth->GetMax(world);
+    GetUpProps* props = self->mProps;
+    u8 isPart = props->mIsPartOfMax;
+    f32 health = props->mHealth;
+    f32 threshold = health * (isPart ? max : 1.0f);
+    f32 current = 0.0f;
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+        current = ((AiHealthHolder*)holder)->mHealth->Get(world);
+    return current >= threshold;
 }
 
 // 0x7101252C34
-bool LinkedValueReached252C34(ValueCheck244A70* self, EntityWorld* world) {  // hot
-    if (self->mDisabled)
+bool ShouldGetUp(Downed* self, EntityWorld* world) {  // hot
+    if (self->mStaysDown)
         return false;  // cold
     f32 max = 0.0f;
-    if (EntityBase* e = FindTypedEntityOnce(world, self->mTarget, 0x91E6BDC4))
-        max = ((ValueEntity244A70*)e)->mValues->GetMax(world);
-    ValueConfig244A70* cfg = self->mConfig;
-    u8 absolute = cfg->mAbsolute;
-    f32 base = cfg->mThreshold;
-    f32 threshold = base * (absolute ? max : 1.0f);
-    f32 value = 0.0f;
-    if (EntityBase* e = FindTypedEntityOnce(world, self->mTarget, 0x91E6BDC4))
-        value = ((ValueEntity244A70*)e)->mValues->GetValue(world);
-    return value >= threshold;
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+        max = ((AiHealthHolder*)holder)->mHealth->GetMax(world);
+    GetUpProps* props = self->mProps;
+    u8 isPart = props->mIsPartOfMax;
+    f32 health = props->mHealth;
+    f32 threshold = health * (isPart ? max : 1.0f);
+    f32 current = 0.0f;
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+        current = ((AiHealthHolder*)holder)->mHealth->Get(world);
+    return current >= threshold;
 }

@@ -130,16 +130,16 @@ void* Fn_7100425810(Obj425810* self, u64 a1, u8* a2, u8* a3) {
             if ((s32)m5 > (s32)m11) {
                 m20 = self;
             } else {
-                u64 l0 = (u64)m1;
+                u32 l0 = (u64)m1;
                 for (;;) {
                 cont0:;
                     u32 t18 = (u32)((u32)l0 * 0x1000193u);
-                    u64 l1 = (u64)m3;
+                    u32 l1 = (u64)m3;
                     for (;;) {
                     cont1:;
                         u32 t19 = (u32)((u32)l1 + t18);
                         u32 t20 = (u32)(t19 * 0x1000193u);
-                        u64 l2 = (u64)m5;
+                        u32 l2 = (u64)m5;
                         for (;;) {
                         cont2:;
                             u64 v7 = (u64)(s32)self->mUnk38;
@@ -256,8 +256,8 @@ void* Fn_7100425810(Obj425810* self, u64 a1, u8* a2, u8* a3) {
                                                         }
                                                     } else {
                                                         u32 v18 = At<u32>(a2, 0x0);
-                                                        u64 l4 = (u64)v17;
-                                                        u64 l5 = (u64)v18;
+                                                        u32 l4 = (u64)v17;
+                                                        u32 l5 = (u64)v18;
                                                         for (;;) {
                                                             if ((s32)(u32)l5 > (s32)0x63u) {
                                                                 goto brk0;

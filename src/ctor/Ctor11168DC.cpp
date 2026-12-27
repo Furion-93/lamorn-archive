@@ -534,7 +534,7 @@ void Init11168DC(Obj11168DC* self, u64 a1, u64 a2, u8* a3) {
                                         if ((u32)(v69 + 0x1u) == 0) {
                                             m202 = 0x0;
                                         } else {
-                                            u64 t42 = (u64)((u64)v69 & 0x1FFFFull);
+                                            u64 t42 = (u32)v69 & 0x1FFFFu;
                                             u64 t43 = (u64)((Stride<16>*)(u64)a1 + t42);
                                             u64 t44 = (u64)((u8*)t43) + 0x570160ull;
                                             u64 v72 = At<u64>((void*)t44, 0x0);
@@ -763,7 +763,7 @@ void Init11168DC(Obj11168DC* self, u64 a1, u64 a2, u8* a3) {
                                         if ((u32)(v118 + 0x1u) == 0) {
                                             m290 = 0x0;
                                         } else {
-                                            u64 t80 = (u64)((u64)v118 & 0x1FFFFull);
+                                            u64 t80 = (u32)v118 & 0x1FFFFu;
                                             u64 t81 = (u64)((Stride<16>*)(u64)a1 + t80);
                                             u64 t82 = (u64)((u8*)t81) + 0x570160ull;
                                             u64 v121 = At<u64>((void*)t82, 0x0);
@@ -1356,7 +1356,7 @@ void Init11168DC(Obj11168DC* self, u64 a1, u64 a2, u8* a3) {
                                             if ((u32)(v210 + 0x1u) == 0) {
                                                 m556 = 0x0;
                                             } else {
-                                                u64 t155 = (u64)((u64)v210 & 0x1FFFFull);
+                                                u64 t155 = (u32)v210 & 0x1FFFFu;
                                                 u64 t156 = (u64)((Stride<16>*)(u64)a1 + t155);
                                                 u64 t157 = (u64)((u8*)t156) + 0x570160ull;
                                                 u64 v213 = At<u64>((void*)t157, 0x0);
@@ -1585,7 +1585,7 @@ void Init11168DC(Obj11168DC* self, u64 a1, u64 a2, u8* a3) {
                                             if ((u32)(v259 + 0x1u) == 0) {
                                                 m644 = 0x0;
                                             } else {
-                                                u64 t193 = (u64)((u64)v259 & 0x1FFFFull);
+                                                u64 t193 = (u32)v259 & 0x1FFFFu;
                                                 u64 t194 = (u64)((Stride<16>*)(u64)a1 + t193);
                                                 u64 t195 = (u64)((u8*)t194) + 0x570160ull;
                                                 u64 v262 = At<u64>((void*)t195, 0x0);

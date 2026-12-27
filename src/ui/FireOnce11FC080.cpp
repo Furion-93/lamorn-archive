@@ -1,27 +1,29 @@
-// Sends a configured state once and remembers the 20-byte payload. Names are guesses.
+// Component 0x5650B971: sends a state and keeps the reference that it is about, until SendPending
+// (ComponentStateSends3.cpp) ends that. Does nothing while one is still kept. Names are guesses.
 #include "ui/Component.h"
 
-extern u32 gFireState11FC080 __asm__("g_71019D93FC");
+extern u32 gState __asm__("g_71019D93FC");
 
-struct Payload11FC080 {
+struct ReferenceId {
     u32 mWords[5];
 };
 
-class FireOnce11FC080 : public CEntityComponent {
+class PendingComponent : public CEntityComponent {
 public:
-    void Fire(StateContext* ctx, const Payload11FC080* payload);  // 0x71011FC080
+    void Fire(StateContext* ctx, const ReferenceId* reference) __asm__(
+        "_ZN15FireOnce11FC0804FireEP12StateContextPK14Payload11FC080");  // 0x71011FC080
 
     u8 _28[0x5C0 - 0x28];
-    u8 mFired;                // 0x5C0
+    u8 mPending;  // 0x5C0
     u8 _5C1[3];
-    Payload11FC080 mPayload;  // 0x5C4
+    ReferenceId mReference;  // 0x5C4
 };
 
 // 0x71011FC080
-void FireOnce11FC080::Fire(StateContext* ctx, const Payload11FC080* payload) {
-    if (mFired)
-        return;  // hot
-    SendState(gFireState11FC080, ctx);  // warm 400
-    mFired = 1;  // warm 400
-    mPayload = *payload;  // warm 400
+void PendingComponent::Fire(StateContext* ctx, const ReferenceId* reference) {
+    if (mPending)
+        return;               // hot
+    SendState(gState, ctx);   // warm 400
+    mPending = 1;             // warm 400
+    mReference = *reference;  // warm 400
 }

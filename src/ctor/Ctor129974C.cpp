@@ -36,19 +36,19 @@ Floats3f Fn_710129974C(Obj129974C* self, u8* a1) {
     f32 m7;
     f32 m8;
     if (r1 == 0) {
-        u64 r2 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk48);
-        u64 r3 = CastEntity3000AC(r2);
+        u64 r2 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk48);  // cold
+        u64 r3 = CastEntity3000AC(r2);  // cold
         f32 m0;
         f32 m1;
         f32 m2;
-        if (r3 == 0) {
-            u64 v2 = At<u64>(self->mUnk20, 0x38);
-            f32 v3 = At<f32>(v2, 0x3C);
-            f32 v4 = At<f32>(v2, 0x40);
-            f32 v5 = At<f32>(v2, 0x44);
-            m0 = v3;
-            m1 = v4;
-            m2 = v5;
+        if (r3 == 0) {  // cold
+            u64 v2 = At<u64>(self->mUnk20, 0x38);  // cold
+            f32 v3 = At<f32>(v2, 0x3C);  // cold
+            f32 v4 = At<f32>(v2, 0x40);  // cold
+            f32 v5 = At<f32>(v2, 0x44);  // cold
+            m0 = v3;  // cold
+            m1 = v4;  // cold
+            m2 = v5;  // cold
         } else {
             new (loc8) Result(Fn_7100C4AC24(r3, a1));
             Floats3f r5 = BoxCenter048F28(loc8);

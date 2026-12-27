@@ -13,7 +13,5 @@ u64 Get11AA124(Obj11AA124* self, u64 a1, f32 f0, f32 f1, f32 f2);
 
 // 0x71011AA124
 u64 Get11AA124(Obj11AA124* self, u64 a1, f32 f0, f32 f1, f32 f2) {
-    u64 v0 = self->mUnk08;
-    f32 v1 = At<f32>(v0, 0x8);
-    return InitNoise((u8*)self + 0x18, a1, f0, v1, f2);
+    return InitNoise((u8*)self + 0x18, a1, f0, (At<f32>((u64)(self->mUnk08), 0x8)), f2);
 }

@@ -59,7 +59,7 @@ u32 Init371AC0(Obj371AC0* self, u8* a1) {
     u32 v0 = (u32)self->mUnk553;
     At<u32>(loc10, 0x8) = 0x0;
     At<u64>(loc10, 0x0) = 0x0;
-    u64 m153;
+    u32 m153;
     if (v0 == 0) {
         u32 v1 = self->mUnk4D8;  // cold
         u64 m37;  // cold

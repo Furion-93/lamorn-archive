@@ -50,7 +50,7 @@ struct Obj5710DC {
 void Init5710DC(Obj5710DC* self, u64 a1, u8* a2, f32 f0);
 
 // 0x71005710DC
-void Init5710DC(Obj5710DC* self, u64 a1, u8* a2, f32 f0) {
+[[gnu::cold]] void Init5710DC(Obj5710DC* self, u64 a1, u8* a2, f32 f0) {
     alignas(16) u8 locD0[0x30];
     alignas(16) u8 locA0[0x30];
     alignas(16) u8 loc70[0x30];
@@ -60,29 +60,31 @@ void Init5710DC(Obj5710DC* self, u64 a1, u8* a2, f32 f0) {
     u32 v0 = self->mUnk104;
     if (!((u32)(v0 + 1) == 0)) {
         u32 v1 = self->mUnk114;
-        if (!((v1 - 1) > 1)) {
+        u32 k = (u32)v1 - 1;
+        asm("" : "+r"(k));
+        if (!(k > 1)) {
             new (locD0) Result(LinkedMatrix6DE460(a1, (u64)v0));
             new (locA0) Result(Mtx34Mul5712F8((u8*)self + 0x198, (u64)self + 0x1C8));
             new (loc70) Result(Mtx34Mul5712F8(locD0, (u64)self + 0x1C8));
-            f32 v2 = At<f32>(locA0, 0x8);
             f32 v3 = At<f32>(locA0, 0xC);
-            f32 v4 = At<f32>(loc70, 0x8);
             f32 v5 = At<f32>(loc70, 0xC);
-            f32 v6 = At<f32>(loc70, 0x18);
+            f32 v2 = At<f32>(locA0, 0x8);
+            f32 v4 = At<f32>(loc70, 0x8);
             f32 v7 = At<f32>(loc70, 0x1C);
+            f32 v6 = At<f32>(loc70, 0x18);
             f32 t1 = v5 - v3;
-            f32 v8 = At<f32>(locA0, 0x18);
             f32 v9 = At<f32>(locA0, 0x1C);
             At<f32>(loc0, 0) = v4;
             At<f32>(loc0, 0x4) = v6;
+            f32 v8 = At<f32>(locA0, 0x18);
             f32 t2 = v7 - v9;
             At<f32>(loc30, 0) = v2;
             At<f32>(loc30, 0x4) = v8;
             f32 v10 = At<f32>(locA0, 0x28);
             f32 v11 = At<f32>(locA0, 0x2C);
             At<f32>(loc30, 0x8) = v10;
-            f32 v12 = At<f32>(loc70, 0x28);
             f32 t3 = At<f32>(loc70, 0x2C) - v11;
+            f32 v12 = At<f32>(loc70, 0x28);
             At<f32>(loc0, 0x8) = v12;
             Floats4f r3 = RotationBetween(loc30, loc0, v11);
             At<f32>(loc60, 0) = r3.f0;

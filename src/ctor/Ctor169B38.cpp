@@ -5,7 +5,9 @@
 extern u8 G_710139F555[] __asm__("g_710139F555");  // "uint8"
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 Vtable_7101775A20[] __asm__("g_7101775A20");
-extern u8 gNullOwner[] __asm__("g_7101822E08") __attribute__((aligned(8)));
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 extern ENGINE_API u8 Got_71018238C0[];  // GOT entry 0x71018238C0
 u64 AllocTagged(u64, u64, u64, u64, void*, void*) __asm__("_Z11AllocTaggedmiimPKcPKv");
 
@@ -28,7 +30,7 @@ Ret169B38 Fn_7100169B38(Obj169B38* self) {
     At<u64>((void*)r0, 0x20) = 0;
     At<void*>((void*)r0, 0) = Vtable_7101775A20;
     At<void*>((void*)r0, 0x10) = ((u8*)((u64)Got_71018238C0)) + 0x10;
-    u64 v1 = At<u64>(gNullOwner, 0);
+    u64 v1 = (u64)Got_7101822E08;
     At<u64>((void*)r0, 0x28) = v1;
     __atomic_add_fetch((u32*)((u8*)v1 + 0x8), 1, __ATOMIC_ACQ_REL);
     At<u64>((void*)r0, 0x30) = 0;

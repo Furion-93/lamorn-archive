@@ -15,74 +15,76 @@ struct ObjB16D00 {
 void Fn_7100B16D00(ObjB16D00* self, u64 a1) __asm__("Fn_7100B16D00");
 
 // 0x7100B16D00
-void Fn_7100B16D00(ObjB16D00* self, u64 a1) {
+[[gnu::cold]] void Fn_7100B16D00(ObjB16D00* self, u64 a1) {
+    asm volatile("" : "+r"(a1));
     u32 v0 = self->mUnk00;
-    u64 t0 = (u64)(s32)self->mUnk04;
+    u64 t0 = (u64)(s32)self->mUnk04;  // cold
     u64 t1 = (u64)((u64)a1 + (u64)(s32)v0);
-    if (!(t1 <= t0)) {
-        u64 t3 = (u64)(s32)v0;
-        u64 t4 = (u64)(((u64)a1 > (t0 << 1)) ? (u64)a1 : (t0 << 1));
-        u64 l0 = t4;
+    if ((t1 <= t0)) {
+        return;  // count 100
+    }
+    u64 t3 = (u64)(s32)v0;
+    u64 t4 = (u64)(((u64)a1 > (t0 << 1)) ? (u64)a1 : (t0 << 1));
+    u64 l0 = t4;
+    for (;;) {
+        u64 t5 = l0 << 1;
+        if (l0 < t1) {
+            l0 = t5;
+            continue;
+        }
+        break;
+    }
+    u64 t6 = l0 << 5;
+    u32 m4;
+    u64 m5;
+    u64 m3;
+    if (t6 == 0) {
+        m4 = v0;
+        m5 = t3;
+        m3 = 0;
+    } else {
+        u64 r0 = AllocArrayTagged(t6, kAllocTag, 0);
+        u32 v2 = self->mUnk00;
+        u64 t7 = (u64)(s32)v2;
+        m4 = v2;
+        m5 = t7;
+        m3 = r0;
+    }
+    u64 v3 = self->mUnk08;
+    u64 m8;
+    if (m4 == 0) {
+        m8 = v3;
+    } else {
+        u8* t8 = (u8*)((u64)(v3 + (m5 << 5)));
+        u64 l1 = v3;
+        u64 l2 = m3;
         for (;;) {
-            u64 t5 = l0 << 1;
-            if (l0 < t1) {
-                l0 = t5;
+            At<u64>((void*)l2, 0x10) = 0;
+            At<u64>((void*)l2, 0x18) = 0;
+            At<u64>((void*)l2, 0) = 0;
+            At<u64>((void*)l2, 0x8) = 0;
+            At<u64>((void*)l2, 0) = At<u64>((void*)l1, 0);
+            u64 v5 = At<u64>((void*)l1, 0x8);
+            u64 v6 = At<u64>((void*)l1, 0x10);
+            At<u64>((void*)l2, 0x8) = v5;
+            At<u64>((void*)l2, 0x10) = v6;
+            u64 v7 = At<u64>((void*)l1, 0x18);
+            At<u64>((void*)l2, 0x18) = v7;
+            if (v7 != 0) {
+                At<u64>((void*)l2, 0) = l2;  // cold
+            }
+            if ((u8*)((u8*)l1 + 0x20) != t8) {
+                l1 = (u64)(u8*)l1 + 0x20;
+                l2 = (u64)(u8*)l2 + 0x20;
                 continue;
             }
             break;
         }
-        u64 t6 = l0 << 5;
-        u32 m4;
-        u64 m5;
-        u64 m3;
-        if (t6 == 0) {
-            m4 = v0;
-            m5 = t3;
-            m3 = 0;
-        } else {
-            u64 r0 = AllocArrayTagged(t6, kAllocTag, 0);
-            u32 v2 = self->mUnk00;
-            u64 t7 = (u64)(s32)v2;
-            m4 = v2;
-            m5 = t7;
-            m3 = r0;
-        }
-        u64 v3 = self->mUnk08;
-        u64 m8;
-        if (m4 == 0) {
-            m8 = v3;
-        } else {
-            u8* t8 = (u8*)((u64)(v3 + (m5 << 5)));
-            u64 l1 = v3;
-            u64 l2 = m3;
-            for (;;) {  // warm
-                At<u64>((void*)l2, 0x10) = 0;  // warm
-                At<u64>((void*)l2, 0x18) = 0;  // warm
-                At<u64>((void*)l2, 0) = 0;  // warm
-                At<u64>((void*)l2, 0x8) = 0;  // warm
-                At<u64>((void*)l2, 0) = At<u64>((void*)l1, 0);  // warm
-                u64 v5 = At<u64>((void*)l1, 0x8);  // warm
-                u64 v6 = At<u64>((void*)l1, 0x10);  // warm
-                At<u64>((void*)l2, 0x8) = v5;  // warm
-                At<u64>((void*)l2, 0x10) = v6;  // warm
-                u64 v7 = At<u64>((void*)l1, 0x18);  // warm
-                At<u64>((void*)l2, 0x18) = v7;  // warm
-                if (v7 != 0) {  // warm
-                    At<u64>((void*)l2, 0) = l2;  // warm
-                }
-                if ((u8*)((u8*)l1 + 0x20) != t8) {  // warm
-                    l1 = (u64)(u8*)l1 + 0x20;  // cold
-                    l2 = (u64)(u8*)l2 + 0x20;  // cold
-                    continue;  // cold
-                }
-                break;  // warm
-            }
-            m8 = self->mUnk08;
-        }
-        if (m8 != 0) {
-            HeapFree((void*)m8);
-        }
-        self->mUnk08 = m3;
-        self->mUnk04 = (u32)l0;
+        m8 = self->mUnk08;  // count 100000
     }
+    if (m8 != 0) {
+        HeapFree((void*)m8);
+    }
+    self->mUnk08 = m3;  // count 100000
+    self->mUnk04 = (u32)l0;
 }

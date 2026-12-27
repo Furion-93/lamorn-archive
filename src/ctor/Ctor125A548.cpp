@@ -81,7 +81,7 @@ u32 Fn_710125A548(Obj125A548* self, u8* a1) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         if (v6 == 0) {
@@ -236,7 +236,7 @@ u32 Fn_710125A548(Obj125A548* self, u8* a1) {
             if ((u32)(v34 + 0x1u) == 0) {
                 goto tail2;
             }
-            u64 t25 = (u64)((u64)v34 & 0x1FFFFull);
+            u64 t25 = (u32)v34 & 0x1FFFFu;
             u64 t27 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t25];
             u64 v35 = At<u64>((void*)t27, 0x0);
             if (v35 == 0) {

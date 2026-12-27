@@ -271,9 +271,8 @@ u64 Init28E6F0(Obj28E6F0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
     u32 v6 = At<u32>((void*)m0, 0x34);
     if (!((u32)(v6 + 0x1u) == 0)) {
      u64 v7 = At<u64>(frame, 0x80);
-     u64 t1 = (u64)((u64)v6 & 0x1FFFFull);
-     u64 t2 = (u64)(t1 << 4);
-     u64 t3 = (u64)((u8*)v7) + t2;
+     u64 t1 = (u32)v6 & 0x1FFFFu;
+     u64 t3 = (u64)&((u8 (*)[16])((u8*)v7))[t1];
      u64 v8 = At<u64>((void*)t3, 0x0);
      if (!(v8 == 0)) {
       u32 v9 = At<u32>((void*)v8, 0x18);
@@ -478,9 +477,8 @@ u64 Init28E6F0(Obj28E6F0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
       goto tail6;
      } else {
       u64 v33 = At<u64>(frame, 0x80);
-      u64 t20 = (u64)((u64)v32 & 0x1FFFFull);
-      u64 t21 = (u64)(t20 << 4);
-      u64 t22 = (u64)((u8*)v33) + t21;
+      u64 t20 = (u32)v32 & 0x1FFFFu;
+      u64 t22 = (u64)&((u8 (*)[16])((u8*)v33))[t20];
       u64 v34 = At<u64>((void*)t22, 0x0);
       if (v34 == 0) {
        m117 = l14;
@@ -566,9 +564,8 @@ u64 Init28E6F0(Obj28E6F0* self, u64 a1, u8* a2, u8* a3, u64 a4, u64 a5, u64 a6, 
       goto tail35;
      } else {
       u64 v47 = At<u64>(frame, 0x80);
-      u64 t25 = (u64)((u64)v46 & 0x1FFFFull);
-      u64 t26 = (u64)(t25 << 4);
-      u64 t27 = (u64)((u8*)v47) + t26;
+      u64 t25 = (u32)v46 & 0x1FFFFu;
+      u64 t27 = (u64)&((u8 (*)[16])((u8*)v47))[t25];
       u64 v48 = At<u64>((void*)t27, 0x0);
       if (v48 == 0) {
        goto tail35;

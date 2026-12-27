@@ -113,7 +113,7 @@ u64 Get3ECC40(Obj3ECC40* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5) {
                     goto tail8;
                 }
                 {
-                    u64 t7 = (u64)((u64)v16 & 0x1FFFFull);
+                    u64 t7 = (u32)v16 & 0x1FFFFu;
                     u64 t9 = (u64)&((Elem10*)((u8*)a5 + 0x570160))[t7];
                     u64 v17 = At<u64>((void*)t9, 0x0);
                     if (v17 == 0) {

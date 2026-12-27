@@ -176,7 +176,7 @@ void Init41D16C(Obj41D16C* self, u64 a1, u8* a2, u8* a3, u8* a4) {
                 m163 = m32;
                 m166 = m35;
             } else {
-                u64 t13 = (u64)((u64)v14 & 0x1FFFFull);
+                u64 t13 = (u32)v14 & 0x1FFFFu;
                 u64 t14 = (u64)((Stride<16>*)(u64)a1 + t13);
                 u64 t15 = (u64)((u8*)t14) + 0x570160ull;
                 u64 v22 = At<u64>((void*)t15, 0x0);

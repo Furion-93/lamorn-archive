@@ -154,8 +154,8 @@ u64 Fn_7100BFF2CC(ObjBFF2CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                                 new ((loc4 + 0)) Result(LookAt12CDEC((loc4 + 0x30), v6 + 0x3C, G_71013BFA88, 1.9073486328125e-06f));
                             }
                             u32 v27 = self->mUnkA8;
-                            u64 t19 = (u64)((u64)v27 & 0x1FFFFull);
-                            u8* t20 = (u8*)((u64)((u64)a1 + (t19 << 4)));
+                            u64 t19 = (u32)v27 & 0x1FFFFu;
+                            u8* t20 = (u8*)((u64)&((u8 (*)[16])(a1))[t19]);
                             u8* t21 = (u8*)((u64)(t20) + 0x570160ull);
                             u64 v28 = At<u64>(t21, 0);
                             u8* v29 = At<u8*>((void*)v28, 0);

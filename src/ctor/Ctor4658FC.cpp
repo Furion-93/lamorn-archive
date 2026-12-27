@@ -70,7 +70,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
         u32 v8 = (u32)At<u8>((void*)m28, 0x20C);
         u64 t4 = (u64)((v8 == 0x0u) ? (u64)((u64)v7 + 0x54) : (u64)((u64)m28 + 0x208));
         u32 v9 = At<u32>((void*)m28, 0xB8);
-        u64 t5 = (u64)((u64)v9 & 0x1FFFFull);
+        u64 t5 = (u32)v9 & 0x1FFFFu;
         At<void*>(frame, 0x30) = (u8*)a1 + 0x570160;
         At<u64>(frame, 0x38) = m28;
         f32 v10 = At<f32>((void*)t4, 0x0);
@@ -86,7 +86,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             m57 = 0x0;  // warm 1
         } else {
             u64 v16 = At<u64>(frame, 0x30);
-            u64 t8 = (u64)((u64)v14 & 0x1FFFFull);
+            u64 t8 = (u32)v14 & 0x1FFFFu;
             u64 t10 = (u64)&((Elem10*)((u8*)v16))[t8];
             u64 v17 = At<u64>((void*)t10, 0x0);
             u64 m50;
@@ -167,7 +167,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             m94 = G_71013D20F0;  // warm 1
         } else {
             u64 v37 = At<u64>(frame, 0x30);
-            u64 t15 = (u64)((u64)v36 & 0x1FFFFull);
+            u64 t15 = (u32)v36 & 0x1FFFFu;
             u64 t17 = (u64)&((Elem10*)((u8*)v37))[t15];
             u64 v38 = At<u64>((void*)t17, 0x0);
             void* m86;
@@ -204,7 +204,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             m94 = m86;
         }
         u32 v44 = self->mUnk28;
-        u64 t19 = (u64)((u64)v44 & 0x1FFFFull);
+        u64 t19 = (u32)v44 & 0x1FFFFu;
         u64 v45 = At<u64>(frame, 0x30);
         u32 v46 = At<u32>((void*)m94, 0x0);
         At<u32>(frame, 0xB4) = v46;
@@ -709,7 +709,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                         m226 = r17;
                     } else {
                         u64 v144 = At<u64>(frame, 0x30);
-                        u64 t133 = (u64)((u64)v136 & 0x1FFFFull);
+                        u64 t133 = (u32)v136 & 0x1FFFFu;
                         u64 t135 = (u64)&((Elem10*)((u8*)v144))[t133];
                         u64 v145 = At<u64>((void*)t135, 0x0);
                         f32 m220;
@@ -957,7 +957,7 @@ Ret4658FC Init4658FC(Obj4658FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                             m267 = r25;
                         } else {
                             u64 v200 = At<u64>(frame, 0x30);
-                            u64 t139 = (u64)((u64)v192 & 0x1FFFFull);
+                            u64 t139 = (u32)v192 & 0x1FFFFu;
                             u64 t141 = (u64)&((Elem10*)((u8*)v200))[t139];
                             u64 v201 = At<u64>((void*)t141, 0x0);
                             f32 m261;

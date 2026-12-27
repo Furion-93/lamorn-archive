@@ -345,6 +345,8 @@ VkCommandBuffer UploadTo(Image& image, uint32_t level, uint32_t first, uint32_t 
 void Used(Track& t, bool write);
 void StartCompute(Program& prog);
 bool Prepared(GLenum mode);  // see PipelineReady
+bool LeftOutReady();         // MissingReady
+void ForgetLeftOut();
 void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint baseVertex, GLuint baseInstance, GLenum indexType, size_t indices);
 void Dispatch(GLuint x, GLuint y, GLuint z);
 void Clear(Framebuffer& f, VkImageAspectFlags aspects, int buffer, const VkClearValue& v);

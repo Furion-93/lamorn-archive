@@ -20,14 +20,14 @@ struct Arg1_8FA704 {
 void Fn_71008FA704(Obj8FA704* self, Arg1_8FA704* a1) __asm__("Fn_71008FA704");
 
 // 0x71008FA704
-void Fn_71008FA704(Obj8FA704* self, Arg1_8FA704* a1) {
+[[gnu::cold]] void Fn_71008FA704(Obj8FA704* self, Arg1_8FA704* a1) {
     alignas(4) u8 locC[4];
     Fn_7100461E8C(locC, (u64)a1->mUnk14);
     u32 v1 = self->mUnk88;
     if (v1 != 0) {
         u64 v2 = self->mUnk128;
         u64 l0 = v2;
-        u64 l1 = (u64)v1;
+        u32 l1 = (u64)v1;
         u64 l2 = v2;
         bool again;
 #pragma nounroll

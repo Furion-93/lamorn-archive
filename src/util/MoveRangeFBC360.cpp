@@ -16,13 +16,13 @@ void MoveRangeFBC360(EntryFBC360* first, EntryFBC360* last, EntryFBC360* dst);  
 // 0x7100FBC360
 void MoveRangeFBC360(EntryFBC360* first, EntryFBC360* last, EntryFBC360* dst) {
 #pragma nounroll
-    for (; first != last; ++first, ++dst) {  // hot
-        dst->mHas = first->mHas;
-        if (*(volatile u8*)&first->mHas) {
-            new (&dst->mRef) AssetRef(static_cast<AssetRef&&>(first->mRef));
-            void* p = first->mPtr;
-            first->mPtr = nullptr;
-            dst->mPtr = p;
+    for (; first != last; ++first, ++dst) {
+        dst->mHas = first->mHas;  // count 100000
+        if (*(volatile u8*)&first->mHas) {  // count 100000
+            new (&dst->mRef) AssetRef(static_cast<AssetRef&&>(first->mRef));  // count 100000
+            void* p = first->mPtr;  // count 100000
+            first->mPtr = nullptr;  // count 100000
+            dst->mPtr = p;  // count 100000
         }
     }
 }

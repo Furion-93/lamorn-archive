@@ -1,57 +1,48 @@
-// The handle (TypedHandle71B978) of the entity behind the handle at +0x40, cast with CastEntity56B8F8.
-// Names are guesses.
-#include "game/EntityWorld.h"
+// Reads the health that a boss keeps in a component: the phase of Sylux's second form (SyluxS2_GetPhase), the phase of
+// the nanite arms and whether these have health left. Names are guesses, except that of the script function.
+#include "ai/NaniteArms.h"
 
-struct TypedHolder71B978;
-EntityBase* CastEntity56B8F8(EntityBase* e);     // 0x710056B8F8
-u32 TypedHandle71B978(TypedHolder71B978* self);  // 0x710071B978
-
-struct Link71B91C {
-    u8 _00[0x40];
-    u32 mHandle;  // 0x40
+struct SyluxS2 : AiComponent {
+    u8 _30[0x10];
+    u32 mHealthHolder;  // 0x40, handle
 };
 
-u32 LinkedHandle71B91C(Link71B91C* self, EntityWorld* world);  // 0x710071B91C
+u32 GetPhase(SyluxS2* self, EntityWorld* world) __asm__("_Z18LinkedHandle71B91CP10Link71B91CP11EntityWorld");
 
 // 0x710071B91C
-u32 LinkedHandle71B91C(Link71B91C* self, EntityWorld* world) {  // hot
-    u32 handle = self->mHandle;
-    EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
-        e = nullptr;  // cold
-    return TypedHandle71B978((TypedHolder71B978*)CastEntity56B8F8(e));
+u32 GetPhase(SyluxS2* self, EntityWorld* world) {  // hot
+    u32 handle = self->mHealthHolder;
+    EntityBase* holder;
+    if (handle == kNoHandle || !(holder = world->mEntries[handle & 0x1FFFF].mEntity) || holder->mHandle != handle ||
+        !IsAlive(holder))
+        holder = nullptr;  // cold
+    return GetHealthPhase((AiHealthHolder*)CastHealthHolder(holder));
 }
 
-// --- the same with the handle at +0x600
-struct Link829D50 {
-    u8 _00[0x600];
-    u32 mHandle;  // 0x600
-};
-
-u32 LinkedHandle829D50(Link829D50* self, EntityWorld* world);  // 0x7100829D50
+// --- the same for the nanite arms
+u32 GetArmsPhase(NaniteArms* self, EntityWorld* world) __asm__("_Z18LinkedHandle829D50P10Link829D50P11EntityWorld");
 
 // 0x7100829D50
-u32 LinkedHandle829D50(Link829D50* self, EntityWorld* world) {  // hot
-    u32 handle = self->mHandle;
-    EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
-        e = nullptr;  // cold
-    return TypedHandle71B978((TypedHolder71B978*)CastEntity56B8F8(e));
+u32 GetArmsPhase(NaniteArms* self, EntityWorld* world) {  // hot
+    u32 handle = self->mHealthHolder;
+    EntityBase* holder;
+    if (handle == kNoHandle || !(holder = world->mEntries[handle & 0x1FFFF].mEntity) || holder->mHandle != handle ||
+        !IsAlive(holder))
+        holder = nullptr;  // cold
+    return GetHealthPhase((AiHealthHolder*)CastHealthHolder(holder));
 }
 
-// --- whether the value (0x7100701694) of the entity behind the handle at +0x600 is positive
-f32 Value701694(EntityBase* e, EntityWorld* world) __asm__("Fn_7100701694");
+// --- whether they have health left
+f32 GetHealth(EntityBase* holder, EntityWorld* world) __asm__("Fn_7100701694");
 
-bool LinkedPositive70161C(Link829D50* self, EntityWorld* world);  // 0x710070161C
+bool HasArmsHealth(NaniteArms* self, EntityWorld* world) __asm__("_Z20LinkedPositive70161CP10Link829D50P11EntityWorld");
 
 // 0x710070161C
-bool LinkedPositive70161C(Link829D50* self, EntityWorld* world) {  // hot
-    u32 handle = self->mHandle;
-    EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
-        e = nullptr;  // cold
-    return Value701694(CastEntity56B8F8(e), world) > 0.0f;
+bool HasArmsHealth(NaniteArms* self, EntityWorld* world) {  // hot
+    u32 handle = self->mHealthHolder;
+    EntityBase* holder;
+    if (handle == kNoHandle || !(holder = world->mEntries[handle & 0x1FFFF].mEntity) || holder->mHandle != handle ||
+        !IsAlive(holder))
+        holder = nullptr;  // cold
+    return GetHealth(CastHealthHolder(holder), world) > 0.0f;
 }

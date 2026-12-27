@@ -27,26 +27,23 @@ struct Arg2_9076E0 {
 u64 Fn_71009076E0(Obj9076E0* self, u64 a1, Arg2_9076E0* a2) __asm__("Fn_71009076E0");
 
 // 0x71009076E0
-u64 Fn_71009076E0(Obj9076E0* self, u64 a1, Arg2_9076E0* a2) {
-    u64 v0 = self->mUnk08;
-    u64 t0 = (u64)a1 - v0;
-    u64 t1 = (u64)(((__int128)(s64)t0 * (__int128)(s64)0x6666666666666667ull) >> 64);
-    u64 t2 = (s64)t1 >> 4;
-    u64 t3 = t2 + (t1 >> 63);
-    u32 v2 = self->mUnk04;
+[[gnu::cold]] u64 Fn_71009076E0(Obj9076E0* self, u64 a1, Arg2_9076E0* a2) {
+    u64 t1 = (u64)(((__int128)(s64)(u64)((u64)a1 - (u64)(self->mUnk08)) * (__int128)(s64)0x6666666666666667ull) >> 64);
+    u64 t3 = ((s64)t1 >> 4) + (t1 >> 63);
     u64 t4 = (u64)(s32)self->mUnk00;
+    u32 v2 = self->mUnk04;  // warm 100
     u32 t5 = (u32)t4 + 1;
     u64 m8;
     if (t5 > v2) {
-        u64 r0 = Fn_7100907850(self);
-        m8 = r0;
+        u64 r0 = Fn_7100907850(self);  // cold
+        m8 = r0;  // cold
     } else {
-        m8 = (u64)self;
+        m8 = ({ register u64 j_ __asm__("x0"); __asm__ volatile("" : "=r"(j_)); j_; });
     }
     if (!((s64)(u64)((~t3) + t4) < 0)) {
-        u64 t8 = (u64)(s64)(s32)(u32)t4 * (u64)(s64)(s32)0x28u;
         u64 l0 = t4 - t3;
-        u64 l1 = t8 - 0x28ull;
+        asm("" : "+r"(l0));
+        u64 l1 = (u64)((u64)(s64)(s32)(u32)t4 * (u64)(s64)(s32)0x28u) - 0x28ull;
         for (;;) {
             u64 v3 = self->mUnk08;
             u8* t10 = (u8*)(v3 + l1);
@@ -55,15 +52,15 @@ u64 Fn_71009076E0(Obj9076E0* self, u64 a1, Arg2_9076E0* a2) {
             u64 v8 = At<u64>(t10, 0x20);
             At<u64>(t10, 0x48) = v8;
             if (v8 != 0) {
-                At<void*>(t10, 0x30) = t10 + 0x30;
+                At<void*>(t10, 0x30) = t10 + 0x30;  // cold
             }
-            u64 t11 = l0 - 1;
-            if ((s64)l0 > (s64)1) {
-                l0 = t11;
-                l1 = (u64)l1 - 0x28;
-                continue;
-            }
-            break;
+            bool more = (s64)l0 > 1;
+            l0 = l0 - 1;
+            asm("" : "+r"(l0));
+            l1 = l1 - 0x28;
+            asm("" : "+r"(l1));
+            if (!more)
+                break;
         }
     }
     u64 v9 = self->mUnk08;
@@ -81,10 +78,9 @@ u64 Fn_71009076E0(Obj9076E0* self, u64 a1, Arg2_9076E0* a2) {
     u64 v14 = a2->mUnk20;
     At<u64>(t12, 0x20) = v14;
     if (v14 != 0) {
-        At<void*>(t12, 0x8) = t12 + 0x8;
+        At<void*>(t12, 0x8) = t12 + 0x8;  // cold
     }
     u32 v15 = self->mUnk00;
-    u32 t13 = v15 + 1;
-    self->mUnk00 = t13;
+    self->mUnk00 = (u32)(v15 + 1);
     return m8;
 }

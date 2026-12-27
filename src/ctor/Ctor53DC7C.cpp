@@ -34,7 +34,7 @@ u64 Init53DC7C(Obj53DC7C* self, u8* a1, u8* a2, f32 f0) {
     if ((u32)(v0 + 0x1u) == 0) {
         m100 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m94;
@@ -112,7 +112,7 @@ u64 Init53DC7C(Obj53DC7C* self, u8* a1, u8* a2, f32 f0) {
                         if ((u32)(v10 + 0x1u) == 0) {
                             m70 = (u64)(u64)self;
                         } else {
-                            u64 t12 = (u64)((u64)v10 & 0x1FFFFull);
+                            u64 t12 = (u32)v10 & 0x1FFFFu;
                             u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
                             u64 v11 = At<u64>((void*)t14, 0x0);
                             u64 m64;

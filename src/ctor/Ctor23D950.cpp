@@ -35,7 +35,7 @@ u64 Fn_710023D950(Obj23D950* self, u64 a1) {
     if ((u32)(v0 + 1) == 0) {
         m30 = (u64)self;
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
         u64 m24;
@@ -91,7 +91,7 @@ u64 Fn_710023D950(Obj23D950* self, u64 a1) {
     if ((u32)(v14 + 1) == 0) {
         m72 = m30;
     } else {
-        u8* t13 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v14 & 0x1FFFFull)));
+        u8* t13 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v14 & 0x1FFFFu)));
         u8* t14 = (u8*)((u64)(t13) + 0x570160ull);
         u64 v15 = At<u64>(t14, 0);
         u64 m66;

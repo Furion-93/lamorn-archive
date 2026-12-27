@@ -82,7 +82,7 @@ void Init388B14(Obj388B14* self, u8* a1, u64 a2, u8* a3) {
             for (;;) {
                 u32 v5 = At<u32>((void*)l2, 0x0);
                 if (!((u32)(v5 + 0x1u) == 0)) {
-                    u64 t1 = (u64)((u64)v5 & 0x1FFFFull);
+                    u64 t1 = (u32)v5 & 0x1FFFFu;
                     u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
                     u64 v6 = At<u64>((void*)t3, 0x0);
                     if (!(v6 == 0)) {
@@ -106,7 +106,7 @@ void Init388B14(Obj388B14* self, u8* a1, u64 a2, u8* a3) {
                                     for (;;) {
                                         u32 v12 = At<u32>(l9, 0x0);
                                         if (!((u32)(v12 + 0x1u) == 0)) {
-                                            u64 t5 = (u64)((u64)v12 & 0x1FFFFull);
+                                            u64 t5 = (u32)v12 & 0x1FFFFu;
                                             u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
                                             u64 v13 = At<u64>((void*)t7, 0x0);
                                             if (!(v13 == 0)) {

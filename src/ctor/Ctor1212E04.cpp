@@ -68,7 +68,7 @@ u32 Fn_7101212E04(Obj1212E04* self, u8* a1) {
         u32 t8 = self->mUnk3DD != 0;
         m106 = t8;
     } else {
-        u64 t9 = (u64)v6 & 0x1FFFFull;
+        u64 t9 = (u32)v6 & 0x1FFFFu;
         u8* t11 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t9]);
         u64 v8 = At<u64>(t11, 0);
         u32 m98;
@@ -118,7 +118,7 @@ u32 Fn_7101212E04(Obj1212E04* self, u8* a1) {
                                     }
                                     m50 = m15;
                                 } else {
-                                    u64 t18 = (u64)v21 & 0x1FFFFull;
+                                    u64 t18 = (u32)v21 & 0x1FFFFu;
                                     u8* t20 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t18]);
                                     u64 v23 = At<u64>(t20, 0);
                                     u32 m43;

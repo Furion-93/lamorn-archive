@@ -181,9 +181,8 @@ u64 InitC38D0C(ObjC38D0C* self, u8* a1, u8* a2) {
                         m59 = (u64)(u64)self;
                         goto tail0;
                     }
-                    u64 t15 = (u64)((u64)v26 & 0x1FFFFull);
-                    u64 t16 = (u64)(t15 << 4);
-                    u64 t17 = (u64)((u8*)a1 + 0x570160) + t16;
+                    u64 t15 = (u32)v26 & 0x1FFFFu;
+                    u64 t17 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t15];
                     u64 v27 = At<u64>((void*)t17, 0x0);
                     if (v27 == 0) {
                         m59 = (u64)(u64)self;
@@ -269,9 +268,8 @@ u64 InitC38D0C(ObjC38D0C* self, u8* a1, u8* a2) {
                         m59 = m44;
                         goto tail0;
                     }
-                    u64 t24 = (u64)((u64)v35 & 0x1FFFFull);
-                    u64 t25 = (u64)(t24 << 4);
-                    u64 t26 = (u64)((u8*)a1 + 0x570160) + t25;
+                    u64 t24 = (u32)v35 & 0x1FFFFu;
+                    u64 t26 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t24];
                     u64 v36 = At<u64>((void*)t26, 0x0);
                     if (v36 == 0) {
                         m59 = m44;

@@ -23,6 +23,6 @@ struct Client8F8E80 {
 
 // M: as the AttachListener shape (clang merges the same-owner test with the old-owner test)
 // 0x71008F8E80
-void Client8F8E80::Attach(Listener* l) {
-    AttachListener<QueueOp8F8E80>(&mContext->mSystem->mListeners, l);  // hot 100000
+void Client8F8E80::Attach(Listener* l) {  // hot 100000
+    AttachListener<QueueOp8F8E80>(&mContext->mSystem->mListeners, l);  // inline AttachListener
 }

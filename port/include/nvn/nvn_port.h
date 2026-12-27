@@ -160,7 +160,8 @@ enum HitchCause { kHitchTranslate, kHitchLink, kHitchBinary, kHitchStore, kHitch
                   kHitchCopy, kHitchStorage,  // vertices, constants, indices; storage buffers (count and bytes: copied whole)
                   kHitchGpuWait, kHitchDraws,
                   kHitchPipeline, kHitchSubmit, kHitchMemory,  // Vulkan: made by the driver, handed to the GPU, allocated or freed
-                  kHitchSwap, kHitchFiles, kHitchGame, kHitchCauses };
+                  kHitchHold,  // HoldPicture (count: objects without a program)
+                  kHitchSwap, kHitchFiles, kHitchSave, kHitchGame, kHitchCauses };
 struct HitchPart {
     uint64_t ns = 0, count = 0, bytes = 0;
     HitchPart& operator+=(const HitchPart& o) { return ns += o.ns, count += o.count, bytes += o.bytes, *this; }
@@ -171,8 +172,10 @@ struct HitchFrame {
 };
 // Objects whose shaders are still compiled are left out of the picture (MP4_GL_ASYNC=2). At a cut of a cutscene that can be all
 // people and buildings, so the last complete picture stays on the screen for a moment instead (HoldPicture in NvnGl.cpp).
+void MenuOpen(bool open);     // the game, in every image: the pause menu or the map hides the world
 void SceneRuns();             // the game, in every image of a cutscene
 uint64_t PicturesHeld();      // so far
+void SetSlowCompile(int ms);  // tests: the driver takes that long for each shader (Vulkan)
 void SetHitchLog(double ms);  // tests: 0 off; the next present starts the clock
 void PlayHitchLog();          // the game: images per second and hitches, briefly, unless MP4_HITCHLOG says otherwise
 HitchFrame LastHitchFrame();

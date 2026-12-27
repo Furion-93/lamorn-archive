@@ -185,7 +185,7 @@ void Fn_7100F13320(ObjF13320* self, u8* a1, u8* a2) {
                     if ((u32)(v5 + 0x1u) == 0) {
                         m12 = 0x0;
                     } else {
-                        u64 t20 = (u64)((u64)v5 & 0x1FFFFull);
+                        u64 t20 = (u32)v5 & 0x1FFFFu;
                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                         u64 v25 = At<u64>((void*)t22, 0x0);
                         u64 m10;

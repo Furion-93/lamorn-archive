@@ -57,7 +57,7 @@ u64 Get8B26D0(Obj8B26D0* self, u8* a1, u8* a2) {
  if ((u32)(v0 + 0x1u) == 0) {
   m528 = (u64)(u64)self;
  } else {
-  u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+  u64 t0 = (u32)v0 & 0x1FFFFu;
   u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
   u64 v1 = At<u64>((void*)t2, 0x0);
   u64 m500;
@@ -233,7 +233,7 @@ u64 Get8B26D0(Obj8B26D0* self, u8* a1, u8* a2) {
       tail1:;
       {
        u32 v14 = At<u32>((void*)m7, 0x0);
-       u64 t8 = (u64)((u64)v14 & 0x1FFFFull);
+       u64 t8 = (u32)v14 & 0x1FFFFu;
        u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
        u64 v15 = At<u64>((void*)t10, 0x0);
        u64 v16 = At<u64>((void*)v15, 0x38);
@@ -547,7 +547,7 @@ u64 Get8B26D0(Obj8B26D0* self, u8* a1, u8* a2) {
        if ((u32)(v38 + 0x1u) == 0) {
         m188 = 0.0f;
        } else {
-        u64 t77 = (u64)((u64)v38 & 0x1FFFFull);
+        u64 t77 = (u32)v38 & 0x1FFFFu;
         u64 t79 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t77];
         u64 v39 = At<u64>((void*)t79, 0x0);
         f32 m175;
@@ -782,7 +782,7 @@ u64 Get8B26D0(Obj8B26D0* self, u8* a1, u8* a2) {
         m324 = m296;
         goto tail12;
        }
-       u64 t105 = (u64)((u64)v59 & 0x1FFFFull);
+       u64 t105 = (u32)v59 & 0x1FFFFu;
        u64 t107 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t105];
        u64 v60 = At<u64>((void*)t107, 0x0);
        if (v60 == 0) {

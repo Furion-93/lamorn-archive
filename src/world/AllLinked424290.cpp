@@ -1,28 +1,33 @@
-// Whether every object linked to a context under 0xD04D6737 passes: its parameter node (kind 0xD8)
-// names a 0x81519976 object that must have the byte at +0x194C set, or else a 0xC0AF4F1D object that
-// must be alive and report its key as flagged. Iteration as in CollectLinked083558.cpp. Names are
-// guesses. M: harness with every instruction covered (the word after the iterator pair, a spill slot
-// of the original, is not compared). equiv on 12 hand-made states (tools/synth/AllLinked424290.py,
-// --real --no-step-in): INCONCLUSIVE at 95 % / 95 %, only '? stack argument' notes for that word (x1 + 0x10,
-// past the 16-byte iterator pair); a flipped byte test, a dropped type check and a wrong key offset are caught.
-#include "game/EntityWorld.h"
+// CarvexCore_ShouldOpen, CarvexVine_ShouldRevive: whether all vines of the Carvex are down, that is, all active
+// entities that are linked to the core as kLinkVine: the health of the vine's part must have its flag at +0x194C set
+// (the test for an empty health reads it too), or, for one without that health, its damage handler must report a
+// certain key as flagged. The links are walked as in CollectLinked083558.cpp. Names are guesses.
+// M: harness with every instruction covered (the word after the iterator pair, a spill slot of the original, is not
+// compared). equiv on 12 hand-made states (tools/synth/AllLinked424290.py, --real --no-step-in): INCONCLUSIVE at 95 % /
+// 95 %, only '? stack argument' notes for that word (x1 + 0x10, past the 16-byte iterator pair); a flipped byte test, a
+// dropped type check and a wrong key offset are caught.
+#include "ai/AiEntity.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
-EntityBase* CastEntity714480(EntityBase* e);  // 0x7100714480
+EntityBase* CastPartHealth(EntityBase* e) __asm__("_Z16CastEntity714480P10EntityBase");  // 0x7100714480
+
+static constexpr u32 kLinkVine = 0xD04D6737;
+static constexpr u32 kPartHealthClass = 0x81519976;     // UnkHealth81519976 in game/ProcessedDamage.h
+static constexpr u32 kDamageHandlerClass = 0xC0AF4F1D;  // Downed_UpdateHealOutOfCombat
 
 struct FlaggedKeyTable {
     bool IsFlagged(const u32& key) const;  // 0x7100082D3C
 };
 
-struct Params424290 {
+struct ComponentList {
     u8 _00[0x1C];
-    u8 mKind;         // 0x1C
+    u8 mFlags;  // 0x1C
     u8 _1D[0xB0 - 0x1D];
-    u32* mValues;     // 0xB0
+    u32* mValues;  // 0xB0
     u8 _B8[0xE8 - 0xB8];
-    s32 mCount;       // 0xE8
-    u32* mKeys;       // 0xF0
+    s32 mCount;  // 0xE8
+    u32* mKeys;  // 0xF0
 
     const u32& Get(u32 key) const {
         const u32* result = &kParamDefault;
@@ -37,156 +42,149 @@ struct Params424290 {
     }
 };
 
-struct Entity424290 : EntityBase {
-    u8 _140[0x10];
-};
-
-static inline EntityBase* Live424290(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+static inline EntityBase* FindLive(EntityWorld* world, u32 handle) {
+    if (handle == kNoHandle)
         return nullptr;
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     return e;
 }
 
-static inline Params424290* ParamsOf424290(EntityBase* e) {
-    return *(Params424290**)((u8*)e + 0x20);
-}
+static inline ComponentList* GetComponents(EntityBase* e) { return *(ComponentList**)((u8*)e + 0x20); }
 
-struct LinkNode424290 {
+struct LinkNode {
     u8 _000[0x1A8];
     u64 mKeyLo;   // 0x1A8
     u64 mKeyHi;   // 0x1B0
-    u32 mParent;  // 0x1B8, handle, 0xFFFFFFFF at the root
+    u32 mParent;  // 0x1B8, handle, kNoHandle at the root
     u16 mTag;     // 0x1BC
 };
 
-struct LinkObject424290 {
+struct LinkObject {
     u8 _00[0x18];
-    u32 mId;                // 0x18
-    u8 mFlags;              // 0x1C
+    u32 mId;    // 0x18
+    u8 mFlags;  // 0x1C
     u8 _1D[3];
-    LinkNode424290* mNode;  // 0x20
+    LinkNode* mNode;  // 0x20
 };
 
-struct LinkSlot424290 {
-    LinkObject424290* mObject;
+struct LinkSlot {
+    LinkObject* mObject;
     u64 _08;
 };
 
-struct MapNode424290 {
+struct MapNode {
     u64 _00;
-    MapNode424290* mNext;  // 0x08
-    u64 mKeyLo;            // 0x10
-    u64 mKeyHi;            // 0x18
-    u32 mValue;            // 0x20
+    MapNode* mNext;  // 0x08
+    u64 mKeyLo;      // 0x10
+    u64 mKeyHi;      // 0x18
+    u32 mValue;      // 0x20
 };
 
-struct LinkDb424290 {
+struct LinkDb {
     u8 _000000[0x90028];
-    MapNode424290* mListEnd;      // 0x90028
+    MapNode* mListEnd;  // 0x90028
     u8 _090030[0x4B0048 - 0x90030];
-    s32 mBucketCount;             // 0x4B0048
+    s32 mBucketCount;  // 0x4B0048
     u8 _4B004C[4];
-    MapNode424290* mBuckets[1];   // 0x4B0050
+    MapNode* mBuckets[1];  // 0x4B0050
     u8 _4B0058[0x570128 - 0x4B0058];
-    LinkSlot424290 mSlots[1];     // 0x570128
+    LinkSlot mSlots[1];  // 0x570128
 };
 
-struct [[gnu::packed]] LinkEntry424290 {
+struct [[gnu::packed]] LinkEntry {
     u32 mKind;    // 0x00
     u64 mKeyLo;   // 0x04
     u64 mKeyHi;   // 0x0C
     u32 mHandle;  // 0x14
     u8 _18[0x30 - 0x18];
 };
-static_assert(sizeof(LinkEntry424290) == 0x30);
+static_assert(sizeof(LinkEntry) == 0x30);
 
-struct LinkList424290 {
+struct LinkList {
     u8 _00[0x10];
-    s32 mCount;               // 0x10
+    s32 mCount;  // 0x10
     u8 _14[4];
-    LinkEntry424290* mData;   // 0x18
+    LinkEntry* mData;  // 0x18
 };
 
-struct LinkOwner424290 {
+struct LinkOwner {
     u8 _00[0x40];
-    LinkList424290 mLinks;  // 0x40
+    LinkList mLinks;  // 0x40
 };
 
-struct LinkCtx424290 {
+struct LinkCtx {
     u8 _00[0x10];
-    LinkOwner424290* mOwner;  // 0x10
+    LinkOwner* mOwner;  // 0x10
     u8 _18[8];
-    LinkNode424290* mNode;    // 0x20
+    LinkNode* mNode;  // 0x20
 };
 
-class LinkFilter424290;
+class LinkFilter;
 
-struct LinkQuery424290 {
-    LinkList424290* mList;      // 0x00
-    LinkCtx424290* mCtx;        // 0x08
-    LinkDb424290* mDb;          // 0x10
-    u32 mKind;                  // 0x18
-    LinkFilter424290* mFilter;  // 0x20
+struct LinkQuery {
+    LinkList* mList;      // 0x00
+    LinkCtx* mCtx;        // 0x08
+    LinkDb* mDb;          // 0x10
+    u32 mKind;            // 0x18
+    LinkFilter* mFilter;  // 0x20
 };
 
-struct LinkCursor424290 {
-    u32 mHandle;           // 0x00
-    MapNode424290* mCur;   // 0x08
-    MapNode424290* mEnd;   // 0x10
-    bool mActive;          // 0x18
+struct LinkCursor {
+    u32 mHandle;    // 0x00
+    MapNode* mCur;  // 0x08
+    MapNode* mEnd;  // 0x10
+    bool mActive;   // 0x18
     u8 _19[7];
-    u32 m20;               // 0x20
+    u32 m20;  // 0x20
     u8 _24[4];
-    u64 m28[4];            // 0x28
-    u32 mResult;           // 0x48
+    u64 m28[4];   // 0x28
+    u32 mResult;  // 0x48
 
-    LinkCursor424290() : mActive(false), m20(0xFFFFFFFF), m28{0, 0, 0, 0}, mResult(0xFFFFFFFF) {}
+    LinkCursor() : mActive(false), m20(kNoHandle), m28{0, 0, 0, 0}, mResult(kNoHandle) {}
 };
-static_assert(__builtin_offsetof(LinkCursor424290, mResult) == 0x48);
+static_assert(__builtin_offsetof(LinkCursor, mResult) == 0x48);
 
-void Advance424290(LinkQuery424290* q, LinkEntry424290** it, LinkEntry424290* end,
-                   LinkCursor424290* cur) __asm__("Fn_7100065950");  // 0x7100065950
+void Advance(LinkQuery* q, LinkEntry** it, LinkEntry* end,
+             LinkCursor* cur) __asm__("Fn_7100065950");  // 0x7100065950
 
-
-bool AllLinked424290(LinkCtx424290* ctx, EntityWorld* world) __asm__("fn_7100424290");
+bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) __asm__("fn_7100424290");
 
 // 0x7100424290
-bool AllLinked424290(LinkCtx424290* ctx, EntityWorld* world) {
-    LinkList424290* list = &ctx->mOwner->mLinks;
-    LinkQuery424290 q = {list, ctx, (LinkDb424290*)((u8*)world + 0x38), 0xD04D6737, nullptr};
+bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) {
+    LinkList* list = &ctx->mOwner->mLinks;
+    LinkQuery q = {list, ctx, (LinkDb*)((u8*)world + 0x38), kLinkVine, nullptr};
     struct {
-        LinkEntry424290* it;
-        LinkEntry424290* end;
+        LinkEntry* it;
+        LinkEntry* end;
     } r = {list->mData, list->mData + list->mCount};
-    LinkCursor424290 cur;
+    LinkCursor cur;
     if (r.it != r.end)
-        Advance424290(&q, &r.it, r.end, &cur);
+        Advance(&q, &r.it, r.end, &cur);
     while (r.it != r.end) {
-        EntityBase* e = Live424290(world, cur.mResult);
-        Params424290* p;
-        if (e && (p = ParamsOf424290(e)) && (p->mKind & 0xF8) == 0xD8) {
-            u32 v = p->Get(0x81519976);
-            EntityBase* t;
-            if (v != 0xFFFFFFFF && (t = CastEntity714480(Live424290(world, v))) &&
-                t->GetTypeId() == 0x81519976) {
-                if (!*((u8*)t + 0x194C))
+        EntityBase* vine = FindLive(world, cur.mResult);
+        ComponentList* components;
+        if (vine && (components = GetComponents(vine)) && IsActive(components)) {
+            u32 healthHandle = components->Get(kPartHealthClass);
+            EntityBase* health;
+            if (healthHandle != kNoHandle && (health = CastPartHealth(FindLive(world, healthHandle))) &&
+                health->GetTypeId() == kPartHealthClass) {
+                if (!*((u8*)health + 0x194C))
                     return false;
             } else {
-                u32 w = p->Get(0xC0AF4F1D);
-                if (w != 0xFFFFFFFF) {
-                    EntityBase* f = Live424290(world, w);
-                    if (!f || f->GetTypeId() != 0xC0AF4F1D)
+                u32 handlerHandle = components->Get(kDamageHandlerClass);
+                if (handlerHandle != kNoHandle) {
+                    EntityBase* handler = FindLive(world, handlerHandle);
+                    if (!handler || handler->GetTypeId() != kDamageHandlerClass)
                         return false;
-                    u8* info = *(u8**)((u8*)f + 0x30);
-                    if (!((FlaggedKeyTable*)f)->IsFlagged(*(u32*)(info + 0xA4)))
+                    u8* props = *(u8**)((u8*)handler + 0x30);
+                    if (!((FlaggedKeyTable*)handler)->IsFlagged(*(u32*)(props + 0xA4)))
                         return false;
                 }
             }
         }
-        Advance424290(&q, &r.it, r.end, &cur);
+        Advance(&q, &r.it, r.end, &cur);
     }
     return true;
 }

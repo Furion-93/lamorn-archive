@@ -93,7 +93,7 @@ void Fn_7100CFB8DC(ObjCFB8DC* self, u8* a1, f32 f0) {
     }
     u32 v7 = At<u32>((void*)m11, 0x0);
     if (!((u32)(v7 + 0x1u) == 0)) {
-        u64 t9 = (u64)((u64)v7 & 0x1FFFFull);
+        u64 t9 = (u32)v7 & 0x1FFFFu;
         u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
         u64 v8 = At<u64>((void*)t11, 0x0);
         if (!(v8 == 0)) {
@@ -112,7 +112,7 @@ void Fn_7100CFB8DC(ObjCFB8DC* self, u8* a1, f32 f0) {
                         if (!(r1 != 0x2095A979u)) {
                             u32 v15 = At<u32>((void*)v8, 0x120);
                             if (!((u32)(v15 + 0x1u) == 0)) {
-                                u64 t13 = (u64)((u64)v15 & 0x1FFFFull);
+                                u64 t13 = (u32)v15 & 0x1FFFFu;
                                 u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                                 u64 v16 = At<u64>((void*)t15, 0x0);
                                 if (!(v16 == 0)) {
@@ -150,7 +150,7 @@ void Fn_7100CFB8DC(ObjCFB8DC* self, u8* a1, f32 f0) {
                                                     At<f32>(frame, 0xC) = t27;
                                                     Fn_71002DB3E0(v27, (frame + 0x4));
                                                     u32 v28 = self->mUnk94;
-                                                    u64 t29 = (u64)((u64)v28 & 0x1FFFFull);
+                                                    u64 t29 = (u32)v28 & 0x1FFFFu;
                                                     u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
                                                     u64 v29 = At<u64>((void*)t31, 0x0);
                                                     u64 v30 = At<u64>((void*)v29, 0x0);
@@ -170,7 +170,7 @@ void Fn_7100CFB8DC(ObjCFB8DC* self, u8* a1, f32 f0) {
                                                         for (;;) {  // cold
                                                             u32 v37 = At<u32>((void*)l5, 0x0);  // cold
                                                             if (!((u32)(v37 + 0x1u) == 0)) {  // cold
-                                                                u64 t33 = (u64)((u64)v37 & 0x1FFFFull);  // cold
+                                                                u64 t33 = (u32)v37 & 0x1FFFFu;  // cold
                                                                 u64 t35 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t33];  // cold
                                                                 u64 v38 = At<u64>((void*)t35, 0x0);  // cold
                                                                 if (!(v38 == 0)) {  // cold

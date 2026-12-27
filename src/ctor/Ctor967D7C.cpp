@@ -19,7 +19,9 @@ void Fn_7100967D7C(Obj967D7C* self) __asm__("Fn_7100967D7C");
 // 0x7100967D7C
 void Fn_7100967D7C(Obj967D7C* self) {
     self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     self->mUnk00 = FloatPair(0.0f, 1.0f);
+    asm volatile("" : : "r"(self));
     ResetValueRange((u8*)self + 0x10);
     ResetValueRange((u8*)self + 0x40);
     ResetValueRange((u8*)self + 0x70);

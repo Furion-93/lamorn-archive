@@ -39,7 +39,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (v1 == 0) {
@@ -125,7 +125,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                                     m63 = v17;
                                     m55 = v13;
                                 } else {
-                                    u64 t8 = (u64)((u64)v23 & 0x1FFFFull);
+                                    u64 t8 = (u32)v23 & 0x1FFFFu;
                                     u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
                                     u64 v24 = At<u64>((void*)t10, 0x0);
                                     u64 m48;
@@ -737,7 +737,7 @@ u64 Fn_71001BE360(Obj1BE360* self, u8* a1) {
                             m374 = m304;
                             m375 = m305;
                         } else {
-                            u64 t58 = (u64)((u64)v105 & 0x1FFFFull);
+                            u64 t58 = (u32)v105 & 0x1FFFFu;
                             u64 t60 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t58];
                             u64 v106 = At<u64>((void*)t60, 0x0);
                             u64 m367;

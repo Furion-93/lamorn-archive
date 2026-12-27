@@ -260,8 +260,8 @@ RetCBC168 InitCBC168(ObjCBC168* self, u8* a1) {
             goto tail20;
         }
         {
-            u64 t21 = (u64)((u64)v29 & 0x1FFFFull);
-            u64 t22 = (u64)((u64)(u64)m21 + (t21 << 4));
+            u64 t21 = (u32)v29 & 0x1FFFFu;
+            u64 t22 = (u64)&((u8 (*)[16])((u64)m21))[t21];
             u64 t23 = (u64)((u8*)t22) + 0x570160ull;
             u64 v30 = At<u64>((void*)t23, 0x0);
             if (v30 == 0) {

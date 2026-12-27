@@ -1,25 +1,26 @@
-// Destroys the nine 0x30-byte small sound buffers at +0x28..+0x1A8, last first. Names are guesses.
+// Destroys the nine curves of a rumble track of kind 3 (CurveTrack<9> in Rebuild7B8990.cpp), last first. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
+struct Curve;
+void DestroyCurve(Curve* curve) __asm__("Fn_710029F348");  // 0x710029F348
 
-struct Buffers7B9BB0 {
+struct RumbleTrack3 {
     u8 _00[0x28];
-    u8 mBuffers[9][0x30];  // 0x28
+    u8 mCurves[9][0x30];  // 0x28
 
-    void Destroy();  // 0x71007B9BB0
+    void Destroy() __asm__("_ZN13Buffers7B9BB07DestroyEv");  // 0x71007B9BB0
 };
 
 // 0x71007B9BB0
-void Buffers7B9BB0::Destroy() {
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[8]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[7]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[6]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[5]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[4]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[3]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[2]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[1]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)mBuffers[0]);
+void RumbleTrack3::Destroy() {
+    DestroyCurve((Curve*)mCurves[8]);
+    DestroyCurve((Curve*)mCurves[7]);
+    DestroyCurve((Curve*)mCurves[6]);
+    DestroyCurve((Curve*)mCurves[5]);
+    DestroyCurve((Curve*)mCurves[4]);
+    DestroyCurve((Curve*)mCurves[3]);
+    DestroyCurve((Curve*)mCurves[2]);
+    DestroyCurve((Curve*)mCurves[1]);
+    DestroyCurve((Curve*)Opaque(this)->mCurves[0]);
 }

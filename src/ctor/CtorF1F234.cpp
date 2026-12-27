@@ -94,7 +94,7 @@ u32 InitF1F234(ObjF1F234* self, u8* a1, u32 a2, u32 a3, f32 f0, f32 f1, f32 f2) 
             if (!((s32)(u32)a2 < (s32)1)) {
                 if (!((s32)self->mUnk40 < (s32)1)) {
                     f32 l2 = f0;
-                    u64 l3 = 0;
+                    u32 l3 = 0;
                     u64 l4 = 0;
                     for (;;) {
                         u8* t10 = (u8*)((u64)&((f32*)(self->mUnk48))[l4]);

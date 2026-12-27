@@ -23,7 +23,7 @@ u32 Fn_7100233A90(Obj233A90* self, u8* a1) {
     u32 v0 = self->mUnk00;
     f32 k0 = JUNK_S(0), k1 = JUNK_S(1), k2 = JUNK_S(2), k3 = JUNK_S(3);  // the original leaves a1[0x1C], a1[0x2C], a1[0xC], 0 in s0-s3
     u64 m34;
-    u64 m57;
+    u32 m57;
     u32 m61;
     if (v0 == 0) {
         m34 = 0x0;  // cold
@@ -64,9 +64,9 @@ u32 Fn_7100233A90(Obj233A90* self, u8* a1) {
         v4f t13 = vzip1q_f32(t11, t7);
         f32 v15 = At<f32>(a1, 0x30);
         f32 v16 = At<f32>(a1, 0x34);
-        u64 m13;
+        u32 m13;
         u64 m11;
-        u64 l0 = (u64)v13;
+        u32 l0 = (u64)v13;
         u64 l1 = 0x1;
         u64 l2 = (u64)((u64)self + 0x8);
         u64 l3 = 0x1;

@@ -71,32 +71,8 @@ u64 Init5260D8(Obj5260D8* self, u64 a1, u8* a2);
 u64 Init5260D8(Obj5260D8* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
     if ((s32)v0 <= (s32)0xAA066025u) {
-        if ((s32)v0 <= (s32)0x837B0825u) {
-            if (v0 != 0x823E1CB2u) {
-                if (v0 != 0x836CF311u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    u64 v1 = At<u64>(a2, 0x48);
-                    return Fn_7100527794(self, a1, v1);
-                }
-            } else {
-                u32 v2 = (u32)self->mUnk1C;
-                u32 t0 = (u32)(v2 & 0xF8u);
-                if (t0 != 0xD8u) {
-                    return (u64)(u64)self;
-                } else {
-                    return Fn_7100526764(self, a1, 0x0);
-                }
-            }
-        } else {
-            if (v0 != 0x837B0826u) {
-                if (v0 != 0x907580A5u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    u64 v3 = At<u64>(a2, 0x48);
-                    return Fn_71005277F0(self, a1, v3);
-                }
-            } else {
+        switch (v0) {
+            case 0x837B0826: {
                 u32 v4 = (u32)self->mUnk1C;
                 u32 t1 = (u32)(v4 & 0xF8u);
                 if (t1 != 0xD8u) {
@@ -112,6 +88,25 @@ u64 Init5260D8(Obj5260D8* self, u64 a1, u8* a2) {
                     }
                 }
             }
+            case 0x823E1CB2: {  // cold
+                u32 v2 = (u32)self->mUnk1C;  // cold
+                u32 t0 = (u32)(v2 & 0xF8u);  // cold
+                if (t0 != 0xD8u) {  // cold
+                    return (u64)(u64)self;  // cold
+                } else {  // cold
+                    return Fn_7100526764(self, a1, 0x0);  // cold
+                }  // cold
+            }  // cold
+            case 0x836CF311: {  // cold
+                u64 v1 = At<u64>(a2, 0x48);  // cold
+                return Fn_7100527794(self, a1, v1);  // cold
+            }  // cold
+            case 0x907580A5: {  // cold
+                u64 v3 = At<u64>(a2, 0x48);  // cold
+                return Fn_71005277F0(self, a1, v3);  // cold
+            }  // cold
+            default:  // cold
+                return Fn_710042FD18(self);  // cold
         }
     } else {
         if ((s32)v0 <= (s32)0x4A2A1D45u) {

@@ -27,7 +27,7 @@ u64 Init98C4A8(Obj98C4A8* self, u8* a1) {
         m26 = r1;
     } else {
         u64 m17;
-        u64 l0 = (u64)r0;
+        u32 l0 = (u64)r0;
         for (;;) {
             u64 r2 = ReadU32x6(locC, a1);
             u32 v1 = At<u8>(a1, 0x29);

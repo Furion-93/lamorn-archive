@@ -1,461 +1,330 @@
-// Keeps a ring of placed objects in step with a list of spawn entries: ring slots whose id is no longer listed
-// are told to leave (message g_7101AB6078) and freed. Every entry then gets its ring slot (an empty one is
-// taken from the ring head) and, when its mask matches and its kind is in the kind list, is placed: its point
-// (relative to its owner's transform) goes through Init1B8368, a ground ray from the view (flags bit 1: the
-// view's offset) finds where it stands (bit 2: points outside the play box are pulled onto the box edge by
-// angle, the kind index then counts from the list's end), the owner's transform moves there (bit 0: scaled by
-// the distance to the view), the transform listeners run, and a newly placed object is activated
-// (Fn_71008F3CF4, message g_7101AB6074). Entries that cannot be placed tell an active object to leave.
-// Returns whether a new object was activated. Names are guesses.
-// Status M: equiv REAL-EQUAL (91 % / 92 %) with tools/synth/PlaceSlots13581A0.py; 7 of 7 break tests DIFFERENT.
+// Shows marks for positions in the world on the HUD: every mark has a sprite of a pool, which lies on the plane z = 0
+// of the HUD's space where the line from the eye to the marked position crosses it. What is outside of the visible part
+// can be shown at its edge; the sprite has further frames for that. Marks that are gone or not to be shown are switched
+// off. Names are guesses.
+// Status M: hand-made states (tools/synth/PlaceSlots13581A0.py): 0 differences, 91 % / 91 % covered; weak notes on what
+// the slots of returned values held before.
 #include <arm_neon.h>
 
-#include "game/EntityWorld.h"
-#include "util/SharedPtr.h"
+#include "game/EntityLookup.h"
+#include "game/MatrixOwner.h"
+#include "math/Vectors.h"
+#include "ui/Component.h"
+#include "ui/ComponentLinks.h"
+#include "ui/MessageRecord.h"
+#include "util/FastTrig.h"
 
-extern const u32 kParamDefault;                                   // 0x71013CE3C0
-extern const u32 gEventExtra13581A0 __asm__("g_71013CFA08");      // 0x71013CFA08
-extern u32 gLeaveKind13581A0 __asm__("g_7101AB6078");             // 0x7101AB6078
-extern u32 gEnterKind13581A0 __asm__("g_7101AB6074");             // 0x7101AB6074
-extern const f32 kAngleEps13581A0 __asm__("g_71013BEEAC");        // 0x71013BEEAC
-extern const f32 kAngleMax13581A0 __asm__("g_71013BED30");        // 0x71013BED30
-extern const f32 kInvTwoPi13581A0 __asm__("g_71013BEE04");        // 0x71013BEE04
-extern const f32 kNegTwoPi13581A0 __asm__("g_71013BEC34");        // 0x71013BEC34
-extern const f32 kTwoPi13581A0 __asm__("g_71013BE478");           // 0x71013BE478
-extern const f32 kNegPi13581A0 __asm__("g_71013BEB2C");           // 0x71013BEB2C, -pi
-extern const f32 kSin1_13581A0 __asm__("g_71013BEC3C");           // 0x71013BEC3C
-extern const f32 kSin3_13581A0 __asm__("g_71013BEF7C");           // 0x71013BEF7C
-extern const f32 kSin5_13581A0 __asm__("g_71013BE8FC");           // 0x71013BE8FC
-extern const f32 kSin7_13581A0 __asm__("g_71013BE9B4");           // 0x71013BE9B4
-extern const f32 kCos2_13581A0 __asm__("g_71013BE5A4");           // 0x71013BE5A4
-extern const f32 kCos4_13581A0 __asm__("g_71013BE69C");           // 0x71013BE69C
-extern const f32 kCos6_13581A0 __asm__("g_71013BE6E4");           // 0x71013BE6E4
-extern const f32 kCos8_13581A0 __asm__("g_71013BEF78");           // 0x71013BEF78
+extern u32 gDeactivate __asm__("g_7101AB6078");                // 0x7101AB6078, 'ICTV'
+extern u32 gActivate __asm__("g_7101AB6074");                  // 0x7101AB6074, 'ACTV'
+extern const f32 kSmallCosine __asm__("g_71013BEEAC");         // 0x71013BEEAC, 1e-5
 
 extern "C" float acosf(float);
 
-struct Vec3_13581A0 {
-    f32 x, y, z;
-};
-struct Mtx13581A0 {
-    f32 m[3][4];
-};
-struct HitResult13581A0 {
-    Vec3_13581A0 mPos;
-    bool mValid;  // 0xC
-    HitResult13581A0(const HitResult13581A0&);
-    HitResult13581A0() = default;
-};
-
-class Handler13581A0;
-struct Event13581A0 {
-    Event13581A0(u32 source, u32 owner, u32 kind, const TSharedPtr<void>& payload)
-        : mSourceId(source), mOwnerId(owner), mTargetId(source), mHandled(0), mValue(kind),
-          mExtra(gEventExtra13581A0), mPayload(payload) {}
-
-    u32 mSourceId;   // 0x00
-    u32 mOwnerId;    // 0x04
-    u32 mTargetId;   // 0x08
-    u8 _0C[0x30];
-    u8 mHandled;     // 0x3C
-    u8 _3D[3];
-    u32 mValue;      // 0x40
-    u32 mExtra;      // 0x44
-    TSharedPtr<void> mPayload;  // 0x48
-};
-struct HandlerSlot13581A0 {
-    u8 _0000[0x3FF0];
-    Handler13581A0* mObject;                                  // 0x3FF0
-    void (Handler13581A0::*mHandler)(const Event13581A0&);    // 0x3FF8
-};
-
-class Listener13581A0;
-struct ListenerNode13581A0 {
-    u8 _00[0x10];
-    ListenerNode13581A0* mNext;                          // 0x10
-    Listener13581A0* mObject;                            // 0x18
-    void (Listener13581A0::*mCall)(void* owner);         // 0x20
-};
-
-struct Transform13581A0 {
-    u8 _00[0x0C];
-    f32 mX;        // 0x0C
-    u8 _10[0x0C];
-    f32 mY;        // 0x1C
-    u8 _20[0x0C];
-    f32 mZ;        // 0x2C
-    f32 mScale[3]; // 0x30
-    f32 mPos[3];   // 0x3C
-};
-
-struct Owner13581A0 {
-    u8 _000[0x18];
-    u32 mHandle;                  // 0x018
-    u8 mFlags;                    // 0x01C
-    u8 _01D[3];
-    Owner13581A0* mOwner;         // 0x020
-    u8 _028[0x38 - 0x28];
-    Transform13581A0* mTransform; // 0x038
-    u8 _040[0x90 - 0x40];
-    HandlerSlot13581A0* mHandler; // 0x090
-    u8 _098[0x138 - 0x98];
-    Mtx13581A0 mWorld;            // 0x138
-    u8 _168[0x178 - 0x168];
-    ListenerNode13581A0* mListeners;  // 0x178
-};
-
-struct Placed13581A0 {
-    u8 _00[0x20];
-    Owner13581A0* mOwner;  // 0x20
-    u8 _28[0x90 - 0x28];
-    s32 mSlot;             // 0x90, the kind index it is placed for, -1: not placed
-};
-
-struct Entry13581A0 {
-    u32 mMask;          // 0x00
+struct HudMark {
+    u32 mType;  // 0x00, one bit
     u8 _04[4];
-    u32 mId;            // 0x08
-    u32 mKind;          // 0x0C
-    Vec3_13581A0 mPos;  // 0x10
+    u32 mId;         // 0x08
+    u32 mTarget;     // 0x0C, handle
+    AudioVec3 mPos;  // 0x10
     u8 _1C[0x10];
 };
-static_assert(sizeof(Entry13581A0) == 0x2C);
+static_assert(sizeof(HudMark) == 0x2C);
 
-struct Span13581A0 {
-    Entry13581A0* mData;
+struct HudMarks {
+    HudMark* begin() const { return mData; }
+    HudMark* end() const { return mData + mCount; }
+
+    HudMark* mData;
     u64 mCount;
 };
 
-struct Ring13581A0 {
-    s32 mCapacity;    // 0x00
-    u8 _04[4];
-    u32* mHandles;    // 0x08
-    s32 mCount;       // 0x10
-    u8 _14[4];
-    u32* mIds;        // 0x18
-    s32 mHead;        // 0x20
+struct SpritePool {
+    static constexpr u32 kUnused = 0xFFFFFFFF;
+
+    s32 mCount;        // 0x00
+    u32* mSprites;     // 0x08, handles
+    s32 mNumIds;       // 0x10, same as mCount
+    u32* mIds;         // 0x18, of the mark that a sprite shows
+    s32 mNext;         // 0x20, is taken for the next new mark
 };
 
-struct Kinds13581A0 {
+// the types of marks in the order of the frames of their sprites; the frames for the edge follow in the same order
+struct MarkTypes {
     s32 mCount;
-    u8 _04[4];
-    u32* mKinds;
+    u32* mTypes;
 };
 
-struct Exclude13581A0 {
+// the state of the aim system, see also ui/AimTargets133337C.cpp
+struct HudTargets {
     u8 _0000[0x20F0];
-    u32 mKinds[3];  // 0x20F0, the first that is not -1
+    u32 mCurrent[3];  // 0x20F0, handles, the first one that is set counts
 };
 
-struct View13581A0 {
+// at 0x7F5D0 of the game's state
+struct HudView {
     u8 _000[0xA0];
-    float32x4_t mRows[3];  // 0x0A0
-    u8 _0D0[0xDC - 0xD0];
-    f32 mOffX;             // 0x0DC
-    u8 _0E0[0xEC - 0xE0];
-    f32 mOffY;             // 0x0EC
-    u8 _0F0[0xFC - 0xF0];
-    f32 mOffZ;             // 0x0FC
-    u8 _100[0x1A0 - 0x100];
-    Exclude13581A0* mExclude;  // 0x1A0
+    Matrix34 mEye;           // 0x0A0
+    Matrix34 mEyeOffset;     // 0x0D0, moves the eye for some marks
+    AudioVec3 mVisibleMin;   // 0x100
+    AudioVec3 mVisibleMax;   // 0x10C
+    u8 _118[0x1A0 - 0x118];
+    HudTargets* mTargets;    // 0x1A0
 };
+OFFSET_ASSERT(HudView, mTargets, 0x1A0);
 
-struct ViewBox13581A0 {
-    u8 _000[0xAC];
-    f32 mCenterX;    // 0x0AC
-    u8 _0B0[0xBC - 0xB0];
-    f32 mCenterY;    // 0x0BC
-    u8 _0C0[0xCC - 0xC0];
-    f32 mCenterZ;    // 0x0CC
-    u8 _0D0[0x100 - 0xD0];
-    f32 mMin[3];     // 0x100
-    f32 mMax[3];     // 0x10C
-};
-
-struct Params13581A0 {
+struct HudMarksProps {
     u8 _00[0xE8];
-    f32 mNearScale;  // 0xE8
-    f32 mFarScale;   // 0xEC
+    f32 mFarScale;   // 0xE8
+    f32 mNearScale;  // 0xEC, for what is as near as the plane or nearer
 };
-
-struct Self13581A0 {
+struct HudMarksComponent {
     u8 _000[0x20];
-    u8* mValueHolder;         // 0x020, its value at +0x18
+    EntityInfo* mEntity;  // 0x020
     u8 _028[8];
-    Params13581A0* mParams;   // 0x030
+    HudMarksProps* mProps;  // 0x030
     u8 _038[0x1D0 - 0x38];
-    u32 mMask;                // 0x1D0
+    u32 mHiddenWhenTargeted;  // 0x1D0, types of marks
 };
 
-struct CtxInner13581A0 {
-    u8 _00[8];
-    u8* mTables;  // the view at +0x7F5D0
-};
-struct Ctx13581A0 {
-    u8 _00[0x10];
-    CtxInner13581A0* mInner;
-};
+struct HudSprite {
+    static constexpr u32 kClass = 0xD8726471;  // CSpriteComponent
+    static constexpr s32 kNoFrame = -1;
 
-Mtx13581A0 PlaceMatrix13581A0(EntityWorld* world, const Mtx13581A0* m, u32 flag) __asm__("_Z10Init1B8368P9Obj1B8368Phj");
-HitResult13581A0 GroundHit13581A0(const Vec3_13581A0* from, const Vec3_13581A0* to)
-    __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");
-void Activate13581A0(Placed13581A0* p, u32 value, s32 slot) __asm__("Fn_71008F3CF4");
+    MatrixOwner* GetPlace() const { return (MatrixOwner*)mEntity; }
+    bool IsShown() const { return (((const EntityBase*)mEntity)->mFlags & 0xF8) == 0xD8; }
+    void Send(u32 message) const {
+        PostMessage(mEntity->self->calls, mEntity->id, mEntity->self->id, message, ConnectionArgs());
+    }
 
-bool PlaceSlots13581A0(Self13581A0* self, EntityWorld* world, Span13581A0* entries, Ring13581A0* ring,
-                       Kinds13581A0* kinds, u32 flags) __asm__("fn_71013581A0");
-
-static inline View13581A0* ViewOf13581A0(EntityWorld* world) {
-    return *(View13581A0**)(((Ctx13581A0*)world)->mInner->mTables + 0x7F5D0);
-}
-
-static inline Placed13581A0* PlacedOf13581A0(EntityWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
-        return nullptr;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2 || e->GetTypeId() != 0xD8726471)
-        return nullptr;
-    return (Placed13581A0*)e;
-}
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
-// the locals, in the original's frame order: the ray start, the placement matrix / the hit, and the placed
-// matrix / the ray end / the message
-struct Frame13581A0 {
-    Vec3_13581A0 from;
-    union {
-        Mtx13581A0 at;
-        HitResult13581A0 hit;
-    };
-    union {
-        Mtx13581A0 m;
-        Vec3_13581A0 to;
-        alignas(8) u8 event[sizeof(Event13581A0)];
-    };
-    Frame13581A0() {}
+    u8 _00[0x20];
+    EntityInfo* mEntity;  // 0x20
+    u8 _28[0x90 - 0x28];
+    s32 mFrame;  // 0x90
 };
 
-static inline void Send13581A0(Owner13581A0* o, u32 kind, void* mem) {
-    TSharedPtr<void> empty;
-    Event13581A0* e = new (mem) Event13581A0(o->mHandle, o->mOwner->mHandle, kind, empty);
-    HandlerSlot13581A0* hs = o->mOwner->mHandler;
-    (hs->mObject->*hs->mHandler)(*e);
-    e->~Event13581A0();
+enum HudMarkFlags : u32 {
+    kScaleByDistance = 1,
+    kUseEyeOffset = 2,
+    kKeepInView = 4,
+};
+
+struct HudPos {
+    HudPos(const HudPos&);
+    HudPos() = default;
+
+    AudioVec3 mPos;
+    bool mIsValid;  // 0x0C
+};
+
+Matrix34 PlaceInHudSpace(EntityWorld* world, const Matrix34* at, bool usesEyeOffset)
+    __asm__("_Z10Init1B8368P9Obj1B8368Phj");  // 0x71001B8368
+// where the line crosses the plane z = 0
+HudPos CrossHudPlane(const AudioVec3* from, const AudioVec3* to)
+    __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");  // 0x71001B8168
+void SetFrame(HudSprite* sprite, u32 sender, s32 frame) __asm__("Fn_71008F3CF4");  // 0x71008F3CF4
+
+[[gnu::always_inline]] static inline const HudView* GetHudView(EntityWorld* world) {
+    return *(const HudView**)(*(u8**)(*(u8**)((u8*)world + 0x10) + 8) + 0x7F5D0);
 }
 
-static inline void Notify13581A0(Owner13581A0* o) {
-    for (ListenerNode13581A0* n = o->mListeners; n;) {
-        ListenerNode13581A0* next = n->mNext;
-        (n->mObject->*n->mCall)(o);
-        n = next;
+[[gnu::always_inline]] static inline HudSprite* FindSprite(EntityWorld* world, u32 handle) {
+    return (HudSprite*)FindTypedEntityEven(world, handle, HudSprite::kClass);
+}
+
+[[gnu::always_inline]] static inline u32 GetCurrentTarget(const HudTargets* targets) {
+    u32 target = targets->mCurrent[0];
+    if (target == 0xFFFFFFFF)
+        target = targets->mCurrent[1];
+    if (target == 0xFFFFFFFF)
+        target = targets->mCurrent[2];
+    return target;
+}
+
+[[gnu::always_inline]] static inline bool HasMark(const HudMarks* marks, u32 id) {
+    for (const HudMark& mark : *marks)
+        if (mark.mId == id)
+            return true;
+    return false;
+}
+
+[[gnu::always_inline]] static inline void ReleaseSprites(SpritePool* pool, const HudMarks* marks, EntityWorld* world) {
+    for (s64 i = 0; i < pool->mCount; i++) {
+        u32 id = pool->mIds[i];
+        if (id == SpritePool::kUnused || HasMark(marks, id))
+            continue;
+        if (HudSprite* sprite = FindSprite(world, pool->mSprites[i]))
+            sprite->Send(gDeactivate);
+        pool->mIds[i] = SpritePool::kUnused;
     }
 }
 
-static inline f32 Wrap13581A0(f32 a) {
-    if (__builtin_fabsf(a) > kAngleMax13581A0) {
-        a = (f32)(s32)(a * kInvTwoPi13581A0) * kNegTwoPi13581A0 + a;
-        f32 down = a + kNegTwoPi13581A0;
-        f32 up = a + kTwoPi13581A0;
-        f32 r = (kNegPi13581A0 - a >= 0.0f) ? up : a;
-        a = (a + kNegPi13581A0 >= 0.0f) ? down : r;
+// the sprite that shows the mark, or the next one of the pool, which can still show another one
+[[gnu::always_inline]] static inline HudSprite* GetSprite(SpritePool* pool, u32 id, EntityWorld* world, bool* isNew) {
+    *isNew = false;
+    for (s32 i = 0; i < pool->mNumIds; i++) {
+        if (pool->mIds[i] == id) {
+            if (HudSprite* sprite = FindSprite(world, pool->mSprites[i]))
+                return sprite;
+            break;
+        }
     }
-    return a;
+    s32 i = pool->mNext;
+    if (i >= pool->mCount)
+        return nullptr;
+    pool->mIds[i] = id;
+    pool->mNext = (i + 1) % pool->mCount;
+    *isNew = true;
+    return FindSprite(world, pool->mSprites[i]);
 }
+
+[[gnu::always_inline]] static inline s32 GetFrame(const MarkTypes* types, u32 type) {
+    for (s32 i = 0; i < types->mCount; i++)
+        if (types->mTypes[i] == type)
+            return i;
+    return HudSprite::kNoFrame;
+}
+
+[[gnu::always_inline]] static inline AudioVec3 GetTranslation(const Matrix34& m) {
+    return {m.m[0][3], m.m[1][3], m.m[2][3]};
+}
+
+[[gnu::always_inline]] static inline AudioVec3 GetEye(const HudView* view, bool usesOffset) {
+    const Matrix34& eye = view->mEye;
+    float32x4_t offset = vdupq_n_f32(0.0f);
+    if (usesOffset)
+        offset = float32x4_t{view->mEyeOffset.m[0][3], view->mEyeOffset.m[1][3], view->mEyeOffset.m[2][3], 0.0f};
+    float32x4_t x = {eye.m[0][0], eye.m[1][0], eye.m[2][0], 0.0f};
+    float32x4_t y = {eye.m[0][1], eye.m[1][1], eye.m[2][1], 0.0f};
+    float32x4_t z = {eye.m[0][2], eye.m[1][2], eye.m[2][2], 0.0f};
+    float32x4_t pos = {eye.m[0][3], eye.m[1][3], eye.m[2][3], 0.0f};
+    float32x4_t r = pos + (x * offset[0] + y * offset[1] + z * offset[2]);
+    return {r[0], r[1], r[2]};
+}
+
+// the visible part of the plane without a border
+struct VisibleArea {
+    explicit VisibleArea(const HudView* view)
+        : mMinX(view->mVisibleMin.x + 0.5f), mMinY(view->mVisibleMin.y + 0.5f), mMaxX(view->mVisibleMax.x - 0.5f),
+          mMaxY(view->mVisibleMax.y - 0.5f), mMinZ(view->mVisibleMin.z), mMaxZ(view->mVisibleMax.z + 0.0f) {}
+
+    bool Contains(const AudioVec3& pos) const {
+        return pos.x >= mMinX && pos.x <= mMaxX && pos.y >= mMinY && pos.y <= mMaxY && pos.z >= mMinZ && pos.z <= mMaxZ;
+    }
+    // onto the edge, in the direction from the middle
+    [[gnu::always_inline]] void MoveToEdge(AudioVec3* pos) const {
+        f32 width = mMaxX - mMinX;
+        f32 height = mMaxY - mMinY;
+        AudioVec3 dir = NormalizedInline(*pos);
+        f32 angle = acosf(vec::Clamp(dir.x, -1.0f, 1.0f));
+        f32 length;
+        if (__builtin_fabsf(dir.x) >= kSmallCosine && __builtin_fabsf(dir.y / dir.x) < height / width)
+            length = width * 0.5f / FastCos(angle);  // at the left or right
+        else
+            length = height * 0.5f / FastSin(angle);  // at the top or bottom
+        length = __builtin_fabsf(length);
+        pos->x = dir.x * length;
+        pos->y = dir.y * length;
+    }
+
+    f32 mMinX, mMinY, mMaxX, mMaxY, mMinZ, mMaxZ;
+};
+
+[[gnu::always_inline]] static inline bool IsAlmost(const f32* values, f32 x, f32 y, f32 z) {
+    return __builtin_fabsf(x - values[0]) < __FLT_EPSILON__ && __builtin_fabsf(y - values[1]) < __FLT_EPSILON__ &&
+           __builtin_fabsf(z - values[2]) < __FLT_EPSILON__;
+}
+
+[[gnu::always_inline]] static inline void MoveTo(MatrixOwner* entity, const AudioVec3& pos) {
+    MatrixState* state = entity->mState;
+    if (IsAlmost(state->mTranslation, pos.x, pos.y, pos.z))
+        return;
+    state->mMatrix.m[0][3] = pos.x;
+    state->mMatrix.m[1][3] = pos.y;
+    state->mMatrix.m[2][3] = pos.z;
+    state = entity->mState;
+    state->mTranslation[0] = pos.x;
+    state->mTranslation[1] = pos.y;
+    state->mTranslation[2] = pos.z;
+    entity->NotifyListeners();
+}
+
+[[gnu::always_inline]] static inline void SetScale(MatrixOwner* entity, f32 scale) {
+    MatrixState* state = entity->mState;
+    if (IsAlmost(state->mScale, scale, scale, 1.0f))
+        return;
+    state->mScale[0] = scale;
+    state->mScale[1] = scale;
+    state->mScale[2] = 1.0f;
+    entity->NotifyListeners();
+}
+
+// by the distance from the eye, compared with that of the plane
+[[gnu::always_inline]] static inline f32 GetScale(const HudMarksProps* props, const AudioVec3& pos,
+                                                  const AudioVec3& eye) {
+    f32 dx = pos.x - eye.x, dy = pos.y - eye.y, dz = pos.z - eye.z;
+    f32 nearness = __builtin_fminf(eye.z * eye.z * FastRecip(dz * dz + (dx * dx + dy * dy)), 1.0f);
+    return nearness * (props->mNearScale - props->mFarScale) + props->mFarScale;
+}
+
+// puts the sprite where the mark is seen; false when that is behind the eye. For the edge *frame becomes the other one.
+[[gnu::always_inline]] static inline bool PlaceSprite(const HudMarksComponent* self, HudSprite* sprite,
+                                                      const HudMark* mark, const VisibleArea& area, s32 numFrames,
+                                                      u32 flags, EntityWorld* world, s32* frame) {
+    MatrixOwner* entity = sprite->GetPlace();
+    const Matrix34& start = entity->mStart;
+    f32 depth = start.m[2][3];
+    Matrix34 at = {{{1.0f, 0.0f, 0.0f, start.m[0][3] + mark->mPos.x},
+                    {0.0f, 1.0f, 0.0f, start.m[1][3] + mark->mPos.y},
+                    {0.0f, 0.0f, 1.0f, depth + mark->mPos.z}}};
+    Matrix34 placed = PlaceInHudSpace(world, &at, (flags & kUseEyeOffset) != 0);
+    AudioVec3 pos = GetTranslation(placed);
+    const HudView* view = GetHudView(world);
+    AudioVec3 eye = GetEye(view, (flags & kUseEyeOffset) != 0);
+    HudPos seen = CrossHudPlane(&eye, &pos);
+    if (!seen.mIsValid)
+        return false;
+    if ((flags & kKeepInView) && !area.Contains(seen.mPos)) {
+        area.MoveToEdge(&seen.mPos);
+        *frame += numFrames;
+    }
+    seen.mPos.z = depth;
+    MoveTo(entity, seen.mPos);
+    if (flags & kScaleByDistance)
+        SetScale(sprite->GetPlace(), GetScale(self->mProps, pos, GetTranslation(view->mEye)));
+    return true;
+}
+
+// whether a mark is shown that was not shown before
+bool ShowMarks(HudMarksComponent* self, EntityWorld* world, HudMarks* marks, SpritePool* pool, MarkTypes* types,
+               u32 flags) __asm__("fn_71013581A0");  // 0x71013581A0
 
 // 0x71013581A0
-bool PlaceSlots13581A0(Self13581A0* self, EntityWorld* world, Span13581A0* entries, Ring13581A0* ring,
-                       Kinds13581A0* kinds, u32 flags) {
-    Frame13581A0 f;
-    View13581A0* view = ViewOf13581A0(world);
-    ViewBox13581A0* box = (ViewBox13581A0*)view;
-    Exclude13581A0* ex = view->mExclude;
-    u32 exclude = ex->mKinds[0];
-    if (exclude == 0xFFFFFFFF) {
-        exclude = ex->mKinds[1];
-        if (exclude == 0xFFFFFFFF)
-            exclude = ex->mKinds[2];
-    }
-    f32 centerY = box->mCenterY;
-    f32 minX = box->mMin[0], minY = box->mMin[1], maxX = box->mMax[0], maxY = box->mMax[1];
-    f32 maxZ = box->mMax[2], minZ = box->mMin[2], centerX = box->mCenterX, centerZ = box->mCenterZ;
-    // forget the ring slots whose id is no longer listed
-    for (s64 i = 0; i < ring->mCapacity; i++) {
-        u32 id = ring->mIds[i];
-        if (id == 0xFFFFFFFF)
+bool ShowMarks(HudMarksComponent* self, EntityWorld* world, HudMarks* marks, SpritePool* pool, MarkTypes* types,
+               u32 flags) {
+    const HudView* view = GetHudView(world);
+    u32 target = GetCurrentTarget(view->mTargets);
+    const VisibleArea area(view);
+    ReleaseSprites(pool, marks, world);
+
+    bool hasNew = false;
+    for (const HudMark& mark : *marks) {
+        bool isNew;
+        HudSprite* sprite = GetSprite(pool, mark.mId, world, &isNew);
+        if (!sprite)
             continue;
-        bool listed = false;
-        for (u64 k = 0; k < entries->mCount; k++) {
-            if (entries->mData[k].mId == id) {
-                listed = true;
-                break;
+        s32 frame = HudSprite::kNoFrame;
+        if (!((self->mHiddenWhenTargeted & mark.mType) && mark.mTarget == target))
+            frame = GetFrame(types, mark.mType);
+        if (frame != HudSprite::kNoFrame &&
+            PlaceSprite(self, sprite, &mark, area, types->mCount, flags, world, &frame)) {
+            if (sprite->mFrame != frame || !sprite->IsShown()) {
+                SetFrame(sprite, self->mEntity ? self->mEntity->id : kNoComponent, frame);
+                sprite->Send(gActivate);
+                hasNew = hasNew || isNew;
             }
+        } else if (sprite->IsShown() && sprite->mFrame != HudSprite::kNoFrame) {
+            sprite->Send(gDeactivate);
         }
-        if (listed)
-            continue;
-        if (Placed13581A0* p = PlacedOf13581A0(world, ring->mHandles[i]))
-            Send13581A0(p->mOwner, gLeaveKind13581A0, f.event);
-        ring->mIds[i] = 0xFFFFFFFF;
     }
-    if (entries->mCount == 0)
-        return false;
-    bool activated = false;
-    f32 x0 = minX + 0.5f, y0 = minY + 0.5f, x1 = maxX - 0.5f, y1 = maxY - 0.5f, z1 = maxZ + 0.0f;
-    f32 near2 = centerZ * centerZ;
-    f32 halfX = (x1 - x0) * 0.5f;
-    f32 halfY = (y1 - y0) * 0.5f;
-    f32 aspect = (y1 - y0) / (x1 - x0);
-    float32x2_t one = vdup_n_f32(1.0f);
-    for (Entry13581A0 *e = entries->mData, *end = entries->mData + entries->mCount; e != end; ++e) {
-        u32 id = e->mId;
-        Placed13581A0* p;
-        bool fresh;
-        s32 found = -1;
-        for (s32 k = 0; k < ring->mCount; k++) {
-            if (ring->mIds[k] == id) {
-                found = k;
-                break;
-            }
-        }
-        if (found >= 0 && (p = PlacedOf13581A0(world, ring->mHandles[found]))) {
-            fresh = false;
-        } else {
-            s32 slot = ring->mHead;
-            if (slot >= ring->mCapacity)
-                continue;
-            ring->mIds[slot] = id;
-            ring->mHead = (slot + 1) % ring->mCapacity;
-            p = PlacedOf13581A0(world, ring->mHandles[slot]);
-            if (!p)
-                continue;
-            fresh = true;
-        }
-        bool placed = false;
-        s32 kind = -1;
-        if (!((self->mMask & e->mMask) && e->mKind == exclude)) {
-            for (s32 k = 0; k < kinds->mCount; k++) {
-                if (e->mMask == kinds->mKinds[k]) {
-                    kind = k;
-                    break;
-                }
-            }
-        }
-        if (kind >= 0) {
-            Owner13581A0* o = p->mOwner;
-            f.at = Mtx13581A0{{{1.0f, 0.0f, 0.0f, o->mWorld.m[0][3] + e->mPos.x},
-                               {0.0f, 1.0f, 0.0f, o->mWorld.m[1][3] + e->mPos.y},
-                               {0.0f, 0.0f, 1.0f, o->mWorld.m[2][3] + e->mPos.z}}};
-            f32 keepZ = o->mWorld.m[2][3];
-            new (&f.m) Mtx13581A0(PlaceMatrix13581A0(world, &f.at, (flags >> 1) & 1));
-            f32 px = f.m.m[0][3], py = f.m.m[1][3], pz = f.m.m[2][3];
-            f.to = Vec3_13581A0{px, py, pz};
-            View13581A0* v = ViewOf13581A0(world);
-            float32x4_t d = vdupq_n_f32(0.0f);
-            if (flags & 2)
-                d = float32x4_t{v->mOffX, v->mOffY, v->mOffZ, 0.0f};
-            float32x4_t c0 = {v->mRows[0][0], v->mRows[1][0], v->mRows[2][0], 0.0f};
-            float32x4_t c1 = {v->mRows[0][1], v->mRows[1][1], v->mRows[2][1], 0.0f};
-            float32x4_t c2 = {v->mRows[0][2], v->mRows[1][2], v->mRows[2][2], 0.0f};
-            float32x4_t c3 = {v->mRows[0][3], v->mRows[1][3], v->mRows[2][3], 0.0f};
-            float32x4_t r = c3 + (c0 * d[0] + c1 * d[1] + c2 * d[2]);
-            f.from = Vec3_13581A0{r[0], r[1], r[2]};
-            new (&f.hit) HitResult13581A0(GroundHit13581A0(&f.from, &f.to));
-            HitResult13581A0& hit = f.hit;
-            if (hit.mValid) {
-                if ((flags & 4) && !(hit.mPos.x >= x0 && hit.mPos.x <= x1 && hit.mPos.y >= y0 &&
-                                     hit.mPos.y <= y1 && hit.mPos.z >= minZ && hit.mPos.z <= z1)) {
-                    // outside the box: onto its edge along the direction from the centre
-                    float32x2_t xy = {hit.mPos.x, hit.mPos.y};
-                    float32x2_t z0 = {hit.mPos.z, 0.0f};
-                    float32x2_t sq = vadd_f32(vmul_f32(z0, z0), vmul_f32(xy, xy));
-                    float32x2_t l2 = vpadd_f32(sq, sq);
-                    float32x2_t rs = vrsqrte_f32(l2);
-                    rs = rs * vrsqrts_f32(l2, rs * rs);
-                    rs = rs * vrsqrts_f32(l2, rs * rs);
-                    float32x4_t hv = {hit.mPos.x, hit.mPos.y, hit.mPos.z, 0.0f};
-                    float32x4_t n = vmulxq_lane_f32(hv, rs, 0);
-                    f32 c = (-1.0f - n[0] >= 0.0f) ? -1.0f : n[0];
-                    c = (c + -1.0f >= 0.0f) ? 1.0f : c;
-                    f32 a = acosf(c);
-                    f32 len;
-                    if (__builtin_fabsf(n[0]) >= kAngleEps13581A0 && __builtin_fabsf(n[1] / n[0]) < aspect) {
-                        a = Wrap13581A0(a);
-                        f32 a2 = a * a;
-                        f32 cs = a2 * kCos2_13581A0 + 1.0f;
-                        f32 a4 = a2 * a2;
-                        cs = a4 * kCos4_13581A0 + cs;
-                        f32 a6 = a2 * a4;
-                        cs = a6 * kCos6_13581A0 + cs;
-                        cs = a2 * a6 * kCos8_13581A0 + cs;
-                        len = halfX / cs;
-                    } else {
-                        a = Wrap13581A0(a);
-                        f32 a2 = a * a;
-                        f32 s = a * kSin1_13581A0;
-                        f32 a3 = a * a2;
-                        s = a3 * kSin3_13581A0 + s;
-                        f32 a5 = a2 * a3;
-                        s = a5 * kSin5_13581A0 + s;
-                        s = a2 * a5 * kSin7_13581A0 + s;
-                        len = halfY / s;
-                    }
-                    kind += kinds->mCount;
-                    len = __builtin_fabsf(len);
-                    hit.mPos.x = n[0] * len;
-                    hit.mPos.y = n[1] * len;
-                }
-                Owner13581A0* o2 = p->mOwner;
-                hit.mPos.z = keepZ;
-                Transform13581A0* t = o2->mTransform;
-                if (!(__builtin_fabsf(hit.mPos.x - t->mPos[0]) < 1.1920929e-7f &&
-                      __builtin_fabsf(hit.mPos.y - t->mPos[1]) < 1.1920929e-7f &&
-                      __builtin_fabsf(keepZ - t->mPos[2]) < 1.1920929e-7f)) {
-                    t->mX = hit.mPos.x;
-                    t->mY = hit.mPos.y;
-                    t->mZ = keepZ;
-                    Transform13581A0* t2 = o2->mTransform;
-                    t2->mPos[0] = hit.mPos.x;
-                    t2->mPos[1] = hit.mPos.y;
-                    t2->mPos[2] = hit.mPos.z;
-                    Notify13581A0(o2);
-                }
-                if (flags & 1) {
-                    f32 dx = px - centerX, dy = py - centerY, dz = pz - centerZ;
-                    float32x2_t q = one;
-                    q[0] = dx * dx + dy * dy;
-                    q[0] = dz * dz + q[0];
-                    float32x2_t rc = vrecpe_f32(q);
-                    rc = rc * vrecps_f32(rc, q);
-                    rc = rc * vrecps_f32(rc, q);
-                    f32 tt = __builtin_fminf(near2 * rc[0], 1.0f);
-                    Params13581A0* pr = self->mParams;
-                    f32 scale = tt * (pr->mFarScale - pr->mNearScale) + pr->mNearScale;
-                    Owner13581A0* o3 = p->mOwner;
-                    Transform13581A0* t3 = o3->mTransform;
-                    if (!(__builtin_fabsf(scale - t3->mScale[0]) < 1.1920929e-7f &&
-                          __builtin_fabsf(scale - t3->mScale[1]) < 1.1920929e-7f &&
-                          __builtin_fabsf(1.0f - t3->mScale[2]) < 1.1920929e-7f)) {
-                        t3->mScale[0] = scale;
-                        t3->mScale[1] = scale;
-                        t3->mScale[2] = 1.0f;
-                        Notify13581A0(o3);
-                    }
-                }
-                if (!(p->mSlot == kind && (p->mOwner->mFlags & 0xF8) == 0xD8)) {
-                    const u32* value = self->mValueHolder ? (const u32*)(self->mValueHolder + 0x18) : &kParamDefault;
-                    Activate13581A0(p, *value, kind);
-                    Send13581A0(p->mOwner, gEnterKind13581A0, f.event);
-                    activated = activated || fresh;
-                }
-                placed = true;
-            }
-        }
-        if (placed)
-            continue;
-        Owner13581A0* o = p->mOwner;
-        if ((o->mFlags & 0xF8) == 0xD8 && p->mSlot != -1)
-            Send13581A0(o, gLeaveKind13581A0, f.event);
-    }
-    return activated;
+    return hasNew;
 }

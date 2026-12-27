@@ -43,7 +43,7 @@ Floats3f GetA72194(ObjA72194* self, u64 a1, u8* a2) {
                 m15 = G_71013BFA7C + 0x4;
                 m17 = G_71013BFA7C;
             } else {
-                u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v1 & 0x1FFFFull)));
+                u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v1 & 0x1FFFFu)));
                 u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
                 u8* v2 = At<u8*>(t3, 0);
                 void* m14;

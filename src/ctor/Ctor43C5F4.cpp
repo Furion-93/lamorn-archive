@@ -50,7 +50,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
         m22 = (u64)(u64)self;
         m23 = 0x1;
     } else {
-        u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+        u64 t0 = (u32)a2 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v0 = At<u64>((void*)t2, 0x0);
         u64 m20;
@@ -73,7 +73,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                 goto tail0;
             }
             u32 v4 = self->mUnkB4;
-            u64 t4 = (u64)((u64)v4 & 0x1FFFFull);
+            u64 t4 = (u32)v4 & 0x1FFFFu;
             u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
             u64 v5 = At<u64>((void*)t6, 0x0);
             u64 v6 = At<u64>((void*)v5, 0x0);
@@ -86,7 +86,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                 goto tail2;
             }
             {
-                u64 t7 = (u64)((u64)v8 & 0x1FFFFull);
+                u64 t7 = (u32)v8 & 0x1FFFFu;
                 u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
                 u64 v9 = At<u64>((void*)t9, 0x0);
                 if (v9 == 0) {
@@ -134,7 +134,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                     At<u64>(loc8, 0x68) = v15;
                     u32 v16 = self->mUnkB4;
                     u32 v17 = At<u32>(loc8, 0x3C);
-                    u64 t11 = (u64)((u64)v16 & 0x1FFFFull);
+                    u64 t11 = (u32)v16 & 0x1FFFFu;
                     u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                     u64 v18 = At<u64>((void*)t13, 0x0);
                     At<u32>(loc8, 0x70) = v17;
@@ -148,7 +148,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                         goto tail10;
                     }
                     {
-                        u64 t14 = (u64)((u64)v21 & 0x1FFFFull);
+                        u64 t14 = (u32)v21 & 0x1FFFFu;
                         u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t14];
                         u64 v22 = At<u64>((void*)t16, 0x0);
                         if (v22 == 0) {
@@ -190,7 +190,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                             goto tail10;
                         }
                         u32 v38 = self->mUnkB4;
-                        u64 t24 = (u64)((u64)v38 & 0x1FFFFull);
+                        u64 t24 = (u32)v38 & 0x1FFFFu;
                         u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                         u64 v39 = At<u64>((void*)t26, 0x0);
                         u64 v40 = At<u64>((void*)v39, 0x0);
@@ -200,7 +200,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                         if ((u32)(v42 + 0x1u) == 0) {
                             goto tail10;
                         }
-                        u64 t27 = (u64)((u64)v42 & 0x1FFFFull);
+                        u64 t27 = (u32)v42 & 0x1FFFFu;
                         u64 t29 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t27];
                         u64 v43 = At<u64>((void*)t29, 0x0);
                         if (v43 == 0) {
@@ -237,7 +237,7 @@ u32 Get43C5F4(Obj43C5F4* self, u8* a1, u64 a2) {
                         goto tail12;
                     }
                     {
-                        u64 t31 = (u64)((u64)v48 & 0x1FFFFull);
+                        u64 t31 = (u32)v48 & 0x1FFFFu;
                         u64 t33 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t31];
                         u64 v49 = At<u64>((void*)t33, 0x0);
                         if (v49 == 0) {

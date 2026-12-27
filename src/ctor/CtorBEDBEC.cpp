@@ -102,14 +102,14 @@ u64 Fn_7100BEDBEC(ObjBEDBEC* self, u8* a1, f32 f0) {
         m9 = 0x0;
     }
     u32 v7 = self->mUnk8C;
-    u64 t7 = (u64)((u64)v7 & 0x1FFFFull);
+    u64 t7 = (u32)v7 & 0x1FFFFu;
     u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
     u64 v8 = At<u64>((void*)t9, 0x0);
     u64 v9 = At<u64>((void*)v8, 0x0);
     u64 v10 = At<u64>((void*)v9, 0x10);
     ((void (*)(u64, f32, f32))v10)(v8, v1, m8);
     u32 v11 = self->mUnk8C;
-    u64 t10 = (u64)((u64)v11 & 0x1FFFFull);
+    u64 t10 = (u32)v11 & 0x1FFFFu;
     u32 v12 = (u32)At<u8>((void*)v8, 0x344);
     u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
     u64 v13 = At<u64>((void*)t12, 0x0);
@@ -150,7 +150,7 @@ u64 Fn_7100BEDBEC(ObjBEDBEC* self, u8* a1, f32 f0) {
                             m41 = 0x0;
                             m39 = r2;
                         } else {
-                            u64 t15 = (u64)((u64)v21 & 0x1FFFFull);
+                            u64 t15 = (u32)v21 & 0x1FFFFu;
                             u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                             u64 v22 = At<u64>((void*)t17, 0x0);
                             u64 m33;
@@ -219,7 +219,7 @@ u64 Fn_7100BEDBEC(ObjBEDBEC* self, u8* a1, f32 f0) {
                                         m52 = m39;
                                     } else {
                                         u32 v31 = self->mUnk8C;
-                                        u64 t22 = (u64)((u64)v31 & 0x1FFFFull);
+                                        u64 t22 = (u32)v31 & 0x1FFFFu;
                                         u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
                                         u64 v32 = At<u64>((void*)t24, 0x0);
                                         u64 v33 = At<u64>((void*)v32, 0x0);
@@ -273,7 +273,7 @@ u64 Fn_7100BEDBEC(ObjBEDBEC* self, u8* a1, f32 f0) {
                             m106 = 0x0;
                             m104 = m74;
                         } else {
-                            u64 t39 = (u64)((u64)v48 & 0x1FFFFull);
+                            u64 t39 = (u32)v48 & 0x1FFFFu;
                             u64 t41 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t39];
                             u64 v49 = At<u64>((void*)t41, 0x0);
                             u64 m99;

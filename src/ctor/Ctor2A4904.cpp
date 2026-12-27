@@ -262,7 +262,7 @@ void Fn_71002A4904(Obj2A4904* self, u8* a1) {
                             m138 = t35;
                             m139 = t27;
                         } else {
-                            u64 t45 = (u64)((u64)v29 & 0x1FFFFull);
+                            u64 t45 = (u32)v29 & 0x1FFFFu;
                             u64 t47 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t45];
                             u64 v30 = At<u64>((void*)t47, 0x0);
                             f32 m111;

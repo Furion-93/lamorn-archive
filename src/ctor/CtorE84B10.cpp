@@ -15,7 +15,7 @@ struct ObjE84B10 {
 void InitE84B10(ObjE84B10* self, u64 a1, u64 a2);
 
 // 0x7100E84B10
-void InitE84B10(ObjE84B10* self, u64 a1, u64 a2) {
+[[gnu::cold]] void InitE84B10(ObjE84B10* self, u64 a1, u64 a2) {
     u64 t0 = (u64)((u64)a2 - (u64)a1);
     self->mUnk08 = 0;
     u64 t1 = (u64)(t0 >> 4);
@@ -28,6 +28,7 @@ void InitE84B10(ObjE84B10* self, u64 a1, u64 a2) {
         u64 l0 = r0;
         u64 l1 = a1;
         for (;;) {
+            asm("" : "+r"(l1));
             if (l1 == (u64)a2) {
                 break;
             }

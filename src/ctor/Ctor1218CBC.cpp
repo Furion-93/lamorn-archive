@@ -165,7 +165,7 @@ u64 Init1218CBC(Obj1218CBC* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2) {
             m155 = 0x0;
             m149 = 0.0f;
         } else {
-            u64 t15 = (u64)((u64)v18 & 0x1FFFFull);
+            u64 t15 = (u32)v18 & 0x1FFFFu;
             u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
             u64 t17 = (u64)((u8*)t16) + 0x570160ull;
             u64 v19 = At<u64>((void*)t17, 0x0);

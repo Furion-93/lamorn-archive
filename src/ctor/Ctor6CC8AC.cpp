@@ -528,7 +528,7 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
                m80 = l8;
                m79 = l6;
               } else {
-               u64 t43 = (u64)((u64)v73 & 0x1FFFFull);
+               u64 t43 = (u32)v73 & 0x1FFFFu;
                u64 t44 = (u64)((Stride<16>*)(u64)a1 + t43);
                u64 t45 = (u64)((u8*)t44) + 0x570160ull;
                u64 v74 = At<u64>((void*)t45, 0x0);
@@ -632,9 +632,8 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
             if ((u32)(v86 + 0x1u) == 0) {
              m143 = l10;
             } else {
-             u64 t51 = (u64)((u64)v86 & 0x1FFFFull);
-             u64 t52 = (u64)(t51 << 4);
-             u64 t53 = (u64)((u8*)a1 + 0x570160) + t52;
+             u64 t51 = (u32)v86 & 0x1FFFFu;
+             u64 t53 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t51];
              u64 v87 = At<u64>((void*)t53, 0x0);
              u64 m141;
              if (v87 == 0) {
@@ -663,9 +662,8 @@ void Init6CC8AC(Obj6CC8AC* self, u8* a1, f32 f0) {
                  if ((u32)(v92 + 0x1u) != 0) {
                   u64 v93 = At<u64>((void*)v87, 0x20);
                   u64 v94 = At<u64>((void*)v93, 0x38);
-                  u64 t55 = (u64)((u64)v92 & 0x1FFFFull);
-                  u64 t56 = (u64)(t55 << 4);
-                  u64 t57 = (u64)((u8*)a1 + 0x570160) + t56;
+                  u64 t55 = (u32)v92 & 0x1FFFFu;
+                  u64 t57 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t55];
                   u64 v95 = At<u64>((void*)t57, 0x0);
                   f32 v96 = At<f32>((void*)v94, 0x3C);
                   f32 v97 = At<f32>((void*)v94, 0x40);

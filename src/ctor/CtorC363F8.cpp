@@ -62,8 +62,8 @@ void InitC363F8(ObjC363F8* self, u8* a1, f32 f0, f32 f1) {
             }
             u32 v6 = At<u32>((void*)m1, 0x0);
             f64 v7 = At<f64>((void*)v0, 0x34);
-            u64 t2 = (u64)((u64)v6 & 0x1FFFFull);
-            u64 t3 = (u64)((u64)(u64)a1 + (t2 << 4));
+            u64 t2 = (u32)v6 & 0x1FFFFu;
+            u64 t3 = (u64)&((u8 (*)[16])((u64)a1))[t2];
             u64 t4 = (u64)((u8*)t3) + 0x570160ull;
             u64 v8 = At<u64>((void*)t4, 0x0);
             u64 v9 = self->mUnk20;

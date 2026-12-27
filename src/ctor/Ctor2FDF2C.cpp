@@ -91,8 +91,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
     u32 m263;
     u32 m261;
     if ((u32)(v9 + 0x1u) != 0) {
-        u64 t9 = (u64)((u64)v9 & 0x1FFFFull);  // warm 2
-        u64 t10 = (u64)((u64)(u64)a1 + (t9 << 4));  // warm 2
+        u64 t9 = (u32)v9 & 0x1FFFFu;  // warm 2
+        u64 t10 = (u64)&((u8 (*)[16])((u64)a1))[t9];  // warm 2
         u64 t11 = (u64)((u8*)t10) + 0x570160ull;  // warm 2
         u64 v10 = At<u64>((void*)t11, 0x0);  // warm 2
         u32 m222;  // warm 2
@@ -168,8 +168,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
                     m30 = r0;  // warm 12
                     m32 = 0x0;  // warm 12
                 }
-                u64 t20 = (u64)((u64)v17 & 0x1FFFFull);  // warm 13
-                u64 t21 = (u64)((u64)(u64)a1 + (t20 << 4));  // warm 13
+                u64 t20 = (u32)v17 & 0x1FFFFu;  // warm 13
+                u64 t21 = (u64)&((u8 (*)[16])((u64)a1))[t20];  // warm 13
                 u64 t22 = (u64)((u8*)t21) + 0x570160ull;  // warm 13
                 u64 v20 = At<u64>((void*)t22, 0x0);  // warm 13
                 u32 m44;  // warm 13
@@ -297,8 +297,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
                         m65 = r0;  // warm 33
                         m67 = 0x0;  // warm 33
                     }
-                    u64 t33 = (u64)((u64)v33 & 0x1FFFFull);  // warm 34
-                    u64 t34 = (u64)((u64)(u64)a1 + (t33 << 4));  // warm 34
+                    u64 t33 = (u32)v33 & 0x1FFFFu;  // warm 34
+                    u64 t34 = (u64)&((u8 (*)[16])((u64)a1))[t33];  // warm 34
                     u64 t35 = (u64)((u8*)t34) + 0x570160ull;  // warm 34
                     u64 v36 = At<u64>((void*)t35, 0x0);  // warm 34
                     u32 m79;  // warm 34
@@ -427,8 +427,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
                             m100 = r0;  // warm 54
                             m102 = 0x0;  // warm 54
                         }
-                        u64 t47 = (u64)((u64)v49 & 0x1FFFFull);  // warm 55
-                        u64 t48 = (u64)((u64)(u64)a1 + (t47 << 4));  // warm 55
+                        u64 t47 = (u32)v49 & 0x1FFFFu;  // warm 55
+                        u64 t48 = (u64)&((u8 (*)[16])((u64)a1))[t47];  // warm 55
                         u64 t49 = (u64)((u8*)t48) + 0x570160ull;  // warm 55
                         u64 v52 = At<u64>((void*)t49, 0x0);  // warm 55
                         u32 m114;  // warm 55
@@ -558,8 +558,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
                                 m135 = r10;  // warm 75
                                 m137 = 0x0;  // warm 75
                             }
-                            u64 t60 = (u64)((u64)v66 & 0x1FFFFull);  // warm 76
-                            u64 t61 = (u64)((u64)(u64)a1 + (t60 << 4));  // warm 76
+                            u64 t60 = (u32)v66 & 0x1FFFFu;  // warm 76
+                            u64 t61 = (u64)&((u8 (*)[16])((u64)a1))[t60];  // warm 76
                             u64 t62 = (u64)((u8*)t61) + 0x570160ull;  // warm 76
                             u64 v69 = At<u64>((void*)t62, 0x0);  // warm 76
                             u32 m149;  // warm 76
@@ -689,8 +689,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
                                     m170 = r14;  // warm 96
                                     m172 = 0x0;  // warm 96
                                 }
-                                u64 t73 = (u64)((u64)v83 & 0x1FFFFull);  // warm 97
-                                u64 t74 = (u64)((u64)(u64)a1 + (t73 << 4));  // warm 97
+                                u64 t73 = (u32)v83 & 0x1FFFFu;  // warm 97
+                                u64 t74 = (u64)&((u8 (*)[16])((u64)a1))[t73];  // warm 97
                                 u64 t75 = (u64)((u8*)t74) + 0x570160ull;  // warm 97
                                 u64 v86 = At<u64>((void*)t75, 0x0);  // warm 97
                                 u32 m184;  // warm 97
@@ -844,8 +844,8 @@ u32 Init2FDF2C(Obj2FDF2C* self, u8* a1, u64 a2, u8* a3) {
                 m238 = r0;
                 m240 = 0x0;
             }
-            u64 t88 = (u64)((u64)v101 & 0x1FFFFull);
-            u64 t89 = (u64)((u64)(u64)a1 + (t88 << 4));
+            u64 t88 = (u32)v101 & 0x1FFFFu;
+            u64 t89 = (u64)&((u8 (*)[16])((u64)a1))[t88];
             u64 t90 = (u64)((u8*)t89) + 0x570160ull;
             u64 v104 = At<u64>((void*)t90, 0x0);
             u32 m252;

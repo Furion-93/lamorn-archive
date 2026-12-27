@@ -17,7 +17,7 @@ Floats3f Fn_Mtx34_598838_MultiplyTransposed(u64,
                                             void*) __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838") NOCAPTURE;
 u64 ResolveParamObject062890(u64, void*) __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");
 Floats3f Fn_SafeNormalized(void*) __asm__("_Z14SafeNormalizedPK9AudioVec3") NOCAPTURE;
-f32 Fn_Vec3Length(void*) __asm__("_Z10Vec3LengthPK9AudioVec3") NOCAPTURE;
+f32 Fn_Vec3Length(u64) __asm__("_Z10Vec3LengthPK9AudioVec3") NOCAPTURE;
 
 struct ObjF2D650 {
     u8 mPad00[0x30];
@@ -127,7 +127,7 @@ void InitF2D650(ObjF2D650* self, u8* a1) {
             At<f32>(loc10, 0) = v29 - v26;
             At<f32>(loc10, 0x4) = t3;
             At<f32>(loc10, 0x8) = v31 - v28;
-            f32 r15 = Fn_Vec3Length(loc10);
+            f32 r15 = Fn_Vec3Length((u64)(loc10));
             u64 r16 = Fn_7100F2DA80(a1, self, r15);
             return;
         }
@@ -158,5 +158,7 @@ void InitF2D650(ObjF2D650* self, u8* a1) {
             Fn_7100F2DBB0(a1, self, r21 + 0x14);
             return;
         }
+    default:
+        __builtin_unreachable();
     }
 }

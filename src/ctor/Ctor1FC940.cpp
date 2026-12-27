@@ -56,7 +56,7 @@ u64 Init1FC940(Obj1FC940* self, u64 a1, f32 f0) {
                 if ((u32)(v4 + 1) == 0) {
                     m14 = r3;
                 } else {
-                    u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v4 & 0x1FFFFull)));
+                    u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v4 & 0x1FFFFu)));
                     u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
                     u64 v5 = At<u64>(t8, 0);
                     u64 m12;

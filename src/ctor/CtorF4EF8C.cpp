@@ -27,42 +27,42 @@ void InitF4EF8C(ObjF4EF8C* self) {
     u64 v0 = self->mUnk48;
     u64 m11;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
-        u64 m5;  // warm 1
-        if (t4 == 0) {  // warm 1
-            m5 = v0;
-        } else {  // warm 1
-            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
-            m5 = p0.y;
+        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 10
+        u64 m5;  // warm 10
+        if (t4 == 0) {  // warm 10
+            m5 = v0;  // warm 10
+        } else {
+            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // warm 10
+            m5 = p0.y;  // warm 10
         }
-        m11 = m5;  // warm 1
+        m11 = m5;  // warm 10
     } else {
-        m11 = v0;
+        m11 = v0;  // warm 10
     }
-    u64 v7 = self->mUnk38;
-    u64 m17;
-    if (v7 != 0) {
-        self->mUnk38 = 0;
-        Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(v7, 0x8))(v7, m11);
-        m17 = p1.y;
+    u64 v7 = self->mUnk38;  // warm 10
+    u64 m17;  // warm 10
+    if (v7 != 0) {  // warm 10
+        self->mUnk38 = 0;  // warm 10
+        Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(v7, 0x8))(v7, m11);  // warm 10
+        m17 = p1.y;  // warm 10
     } else {
-        m17 = m11;
+        m17 = m11;  // warm 10
     }
     self->mVtable = Vtable_71017BDA60;
     if (self->mUnk28 != 0) {
-        u64 v11 = self->mUnk30;
-        if (v11 != 0) {
-            Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(v11, 0x8))(v11, m17);
-            u64 y2 = p2.y;
+        u64 v11 = self->mUnk30;  // warm 1
+        if (v11 != 0) {  // warm 1
+            Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(v11, 0x8))(v11, m17);  // warm 1
+            u64 y2 = p2.y;  // warm 1
         }
     }
     if (self->mUnk08 != 0) {
-        u64 v15 = self->mUnk10;  // warm 1
-        if (v15 != 0) {  // warm 1
-            DestroySharedArrays(v15);
-            u64 t9 = (u64)HeapOwner((void*)v15);
-            if (t9 != 0) {
-                ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v15);
+        u64 v15 = self->mUnk10;  // warm 2
+        if (v15 != 0) {  // warm 2
+            DestroySharedArrays(v15);  // warm 2
+            u64 t9 = (u64)HeapOwner((void*)v15);  // warm 2
+            if (t9 != 0) {  // warm 2
+                ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v15);  // warm 2
             }
         }
     }

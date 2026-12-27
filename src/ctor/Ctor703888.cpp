@@ -579,8 +579,8 @@ void Init703888(Obj703888* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
             u32 v42 = self->mUnk90;
             u64 m271;
             if ((u32)(v42 + 0x1u) != 0) {
-                u64 t35 = (u64)((u64)v42 & 0x1FFFFull);  // warm 1
-                u64 t36 = (u64)((u64)(u64)a1 + (t35 << 4));  // warm 1
+                u64 t35 = (u32)v42 & 0x1FFFFu;  // warm 1
+                u64 t36 = (u64)&((u8 (*)[16])((u64)a1))[t35];  // warm 1
                 u64 t37 = (u64)((u8*)t36) + 0x570160ull;  // warm 1
                 u64 v43 = At<u64>((void*)t37, 0x0);  // warm 1
                 u64 v44 = At<u64>((void*)v43, 0x0);  // warm 1
@@ -696,8 +696,8 @@ void Init703888(Obj703888* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                 m345 = m332;
             } else {
                 u32 v63 = self->mUnk88;
-                u64 t47 = (u64)((u64)v63 & 0x1FFFFull);
-                u64 t48 = (u64)((u64)(u64)a1 + (t47 << 4));
+                u64 t47 = (u32)v63 & 0x1FFFFu;
+                u64 t48 = (u64)&((u8 (*)[16])((u64)a1))[t47];
                 u64 t49 = (u64)((u8*)t48) + 0x570160ull;
                 u64 v64 = At<u64>((void*)t49, 0x0);
                 u64 v65 = At<u64>((void*)v64, 0x0);

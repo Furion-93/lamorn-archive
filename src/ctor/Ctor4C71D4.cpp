@@ -49,7 +49,7 @@ void Fn_71004C71D4(Obj4C71D4* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5, f32 
     u64 v1 = (u64)(s32)At<u32>((void*)v0, 0x50);
     At<u64>(loc0, 0x28) = a2;
     At<void*>(loc0, 0x18) = a5;
-    u64 m100;
+    u32 m100;
     void* m95;
     f32 m81;
     f32 m82;

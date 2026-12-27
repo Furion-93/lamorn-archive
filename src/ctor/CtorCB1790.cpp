@@ -126,7 +126,7 @@ u64 Fn_7100CB1790(ObjCB1790* self, u64 a1, u64 a2, f32 f0) {
                 m47 = (u64)(u64)self;
                 goto tail0;
             } else {
-                u64 t5 = (u64)((u64)v9 & 0x1FFFFull);
+                u64 t5 = (u32)v9 & 0x1FFFFu;
                 u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
                 u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                 u64 v10 = At<u64>((void*)t7, 0x0);

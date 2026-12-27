@@ -131,7 +131,7 @@ void Init3BD100(Obj3BD100* self, f32 f0, u64 a1) {
         m57 = 0.0f;  // cold
         m56 = 0.0f;  // cold
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v7 = At<u64>((void*)t10, 0x0);
@@ -338,7 +338,7 @@ void Init3BD100(Obj3BD100* self, f32 f0, u64 a1) {
         m146 = v31;
         m147 = v32;
     } else {
-        u64 t26 = (u64)((u64)v33 & 0x1FFFFull);
+        u64 t26 = (u32)v33 & 0x1FFFFu;
         u64 t27 = (u64)((Stride<16>*)(u64)a1 + t26);
         u64 t28 = (u64)((u8*)t27) + 0x570160ull;
         u64 v34 = At<u64>((void*)t28, 0x0);

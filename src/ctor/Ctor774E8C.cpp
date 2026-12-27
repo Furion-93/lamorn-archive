@@ -18,41 +18,18 @@ struct Arg2_774E8C {
 u64 Fn_7100774E8C(Obj774E8C* self, u64 a1, Arg2_774E8C* a2) __asm__("Fn_7100774E8C");
 
 // 0x7100774E8C
-u64 Fn_7100774E8C(Obj774E8C* self, u64 a1, Arg2_774E8C* a2) {
-    u64 v0 = self->mUnk08;
-    u64 t1 = (s64)((u64)a1 - v0) >> 4;
-    u32 v1 = self->mUnk00;
-    u32 v2 = self->mUnk04;
-    u64 t2 = (u64)(s32)v1;
-    if (((u32)t2 + 1) > v2) {
-        Fn_7100774F40(self, 1);
+[[gnu::cold]] u64 Fn_7100774E8C(Obj774E8C* self, u64 a1, Arg2_774E8C* a2) {
+    s64 idx = ((s64)a1 - (s64)self->mUnk08) >> 4;
+    s32 n = self->mUnk00;
+    u32 cap = self->mUnk04;
+    if (((u32)n + 1) > cap) {
+        Fn_7100774F40(self, 1);  // count 197
     }
-    if (!((s64)(u64)((~t1) + t2) < 0)) {
-        u64 l0 = t1 - t2;
-        u64 l1 = t2 << 4;
-        for (;;) {
-            u64 v3 = self->mUnk08;
-            u64 t7 = l0 + 1;
-            u64 t8 = v3 + l1;
-            u64 v4 = At<u64>(t8, -0x10);
-            u64 v5 = At<u64>(t8, -8);
-            At<u64>(t8, 0) = v4;
-            At<u64>(t8, 0x8) = v5;
-            if (!((u64)(l0 + 1) < l0)) {
-                l0 = t7;
-                l1 = (u64)l1 - 0x10;
-                continue;
-            }
-            break;
-        }
+    for (s64 j = n - idx - 1; j >= 0; --j) {
+        u8* p = (u8*)&At<Words<0x10>*>(self, 0x8)[idx + j];
+        At<Words<0x10>>(p, 0x10) = At<Words<0x10>>(p, 0);
     }
-    u64 t9 = (u64)&((Stride<16>*)(self->mUnk08))[t1];
-    u64 v7 = a2->mUnk00;
-    u64 v8 = a2->mUnk08;
-    At<u64>(t9, 0) = v7;
-    At<u64>(t9, 0x8) = v8;
-    u32 v9 = self->mUnk00;
-    self->mUnk00 = v9 + 1;
-    u64 t11 = (u64)&((Stride<16>*)(self->mUnk08))[t1];
-    return t11;
+    At<Words<0x10>>(&At<Words<0x10>*>(self, 0x8)[idx], 0) = At<Words<0x10>>(a2, 0x0);
+    self->mUnk00 += 1;
+    return (u64)&At<Words<0x10>*>(self, 0x8)[idx];
 }

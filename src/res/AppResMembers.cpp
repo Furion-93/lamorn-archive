@@ -1,5 +1,6 @@
 // build-flags: -falign-loops=16
 // Member destructors of AppResUnk00 and AppResUnk18 (see res/AppResources.h).
+#include "util/Opaque.h"
 #include "res/AppResources.h"
 
 namespace nn::os {
@@ -23,7 +24,7 @@ AppResUnk00Unk08::~AppResUnk00Unk08() {
 // 0x7100E45730
 AppResUnk00Unk18::~AppResUnk00Unk18() {
     nn::os::FinalizeReaderWriterLock((nn::os::ReaderWriterLockType*)mLock);
-    AppResUnk00Unk18Item* item = mItems;
+    AppResUnk00Unk18Item* item = Opaque(mItems);
     for (s64 i = 0; i < mCount; ++i, ++item)
         item->~AppResUnk00Unk18Item();
 }

@@ -58,7 +58,7 @@ u32 Fn_7100BAE95C(ObjBAE95C* self, u8* a1) {
                         continue;
                     }
                 } else {
-                    u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v5 & 0x1FFFFull)]);
+                    u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v5 & 0x1FFFFu)]);
                     u64 v6 = At<u64>(t6, 0);
                     if (v6 == 0) {
                         if ((u64)((u64)l1 + 0x18) == t3) {

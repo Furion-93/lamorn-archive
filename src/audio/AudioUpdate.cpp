@@ -19,7 +19,7 @@ bool TryWaitSystemEvent(SystemEventType* event);
 extern s32 gAudioUsers;      // 0x7101850DE8
 extern s32 gAudioPaused;     // 0x7101850D14
 extern f32 gAudioTimer;      // 0x7101850D10
-extern u8 gAudioUnk50DDD;    // 0x7101850DDD
+extern u8 gListenerMoved __asm__("gAudioUnk50DDD");   // 0x7101850DDD
 extern u8 gAudioUseListenerTransform;  // 0x7101850DD9
 extern f32 gAudioFadeIn;     // 0x7101826960
 extern f32 gAudioMasterVolume;  // 0x710182695C
@@ -172,17 +172,18 @@ extern AudioFrameCounters gAudioFrameCounters;  // 0x7101850E84
 struct AudioChannelResult {
     u32 mBits[8];  // AudioChannelMask in src/audio/AudioChannelFade.cpp
 };
-AudioChannelResult UpdateAudioChannels(void* channels, AudioUnk50DF0* unk, f32 dt);  // 0x710019EA10
+AudioChannelResult UpdateAudioChannels(void* channels, SoundStates* states, f32 dt);  // 0x710019EA10
 void UpdateAudioStreams();  // 0x7100B892B0
 extern void* gAudioChannels;  // 0x7101833110
-extern u8 gAudioUnk33080[];   // 0x7101833080
-void AudioUnkDDA5B0(void* data);  // 0x7100DDA5B0 (inline here)
+extern u8 gListenerPos[] __asm__("gAudioUnk33080");  // 0x7101833080
+void ClearChannelFlags(void* channels) __asm__("_Z14AudioUnkDDA5B0Pv");  // 0x7100DDA5B0 (inline here)
 
 struct AudioFrame {
     u32 mFrame;
 };
-void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, AudioUnk50DF0* unk, void* channels, void* unk33080, f32 dt);  // 0x7100B89FF0
-void UpdateSlotSoundsFixed(AudioSlot* slot, AudioUnk50DF0* unk, void* channels, void* unk33080);  // 0x7100283C20
+void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, SoundStates* states, void* channels, void* listenerPos,
+                      f32 dt);  // 0x7100B89FF0
+void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels, void* listenerPos);  // 0x7100283C20
 void UpdateSlotPan(AudioSlot* slot, f32 a, f32 b, f32 dt);                                   // 0x7100DD4A28
 void UpdateSlotChannels(AudioSlot* slot, void* channels, f32 dt);                            // 0x71000AF560
 
@@ -212,6 +213,37 @@ struct SlotEntryList {
     s32 mCount;
     SlotEntry mEntries[127];
 };
+
+// the gain of a slot that has no emitter: computed anew when the listener is the slot's and the slot is not settled,
+// else the last one (0 when there is none yet, or when the listener is within the slot's radius)
+[[gnu::always_inline]] static inline f32 GainWithoutEmitter(AudioListener* listener, AudioSlot* slot,
+                                                            const ListenerPos& pos) {
+    if (gAudioUseListenerTransform == 1) {
+        const ListenerId* id = slot->mHasListener ? &slot->mListener : &kDefaultListenerId;
+        bool heard = id->mId == kAnyListener || gListenerState.mId.mId == id->mId;
+        bool settled = ((slot->mFlags58 & 0x20) || (slot->mFlags & 0x10)) && slot->mUpdated;
+        if (heard && !settled) {
+            f32 lx = 0.0f, ly = 0.0f, lz = 0.0f;
+            bool finite = true;
+            for (s32 r = 0; r < 3; r++) {
+                for (s32 c = 0; c < 4; c++) {
+                    if (!__builtin_isfinite(gListenerState.mTransform[r][c]))
+                        finite = false;
+                }
+            }
+            if (finite) {
+                lx = gListenerState.mTransform[0][3];
+                ly = gListenerState.mTransform[1][3];
+                lz = gListenerState.mTransform[2][3];
+            }
+            if ((ly - pos.y) * (ly - pos.y) + (lx - pos.x) * (lx - pos.x) + (lz - pos.z) * (lz - pos.z) <=
+                slot->mRadius * slot->mRadius)
+                return 0.0f;
+            return listener->GetAttenuation(slot->CurrentLevel(), &pos, nullptr, nullptr);
+        }
+    }
+    return slot->mUpdated ? slot->mGain : 0.0f;
+}
 
 static void UpdateListener(AudioListener* listener) {
     bool occlusionOn = listener->IsOcclusionOn();
@@ -363,45 +395,15 @@ static void UpdateListener(AudioListener* listener) {
             if (tracked)
                 occlusion = listener->GetOcclusion(&slot->mHandle, &pos);
             bool hear = occlusion < 1.0f ? audible : false;
-            if (!pos.mValid || !hear)
-                goto store;
-            if (gAudioUseListenerTransform == 1) {
-                const ListenerId* id = slot->mHasListener ? &slot->mListener : &kDefaultListenerId;
-                if (id->mId != kAnyListener && gListenerState.mId.mId != id->mId)
-                    goto stored;
-                if (((slot->mFlags58 & 0x20) || (slot->mFlags & 0x10)) && slot->mUpdated)
-                    goto useStored;
-                f32 lx = 0.0f, ly = 0.0f, lz = 0.0f;
-                bool finite = true;
-                for (s32 r = 0; r < 3; r++) {
-                    for (s32 c = 0; c < 4; c++) {
-                        if (!__builtin_isfinite(gListenerState.mTransform[r][c]))
-                            finite = false;
-                    }
+            if (pos.mValid && hear) {
+                gain = GainWithoutEmitter(listener, slot, pos);
+                if (gain == 1.0f) {
+                    f32 where[3] = {slot->mTransform[0][3], slot->mTransform[1][3], slot->mTransform[2][3]};
+                    pan = listener->GetPan(slot->CurrentLevel(), &slot->mHandle, where);
+                    gain = 1.0f;
                 }
-                if (finite) {
-                    lx = gListenerState.mTransform[0][3];
-                    ly = gListenerState.mTransform[1][3];
-                    lz = gListenerState.mTransform[2][3];
-                }
-                if ((ly - pos.y) * (ly - pos.y) + (lx - pos.x) * (lx - pos.x) + (lz - pos.z) * (lz - pos.z) <=
-                    slot->mRadius * slot->mRadius)
-                    goto store;
-                gain = listener->GetAttenuation(slot->CurrentLevel(), &pos, nullptr, nullptr);
-            } else {
-            stored:
-                if (!slot->mUpdated)
-                    goto store;
-            useStored:
-                gain = slot->mGain;
-            }
-            if (gain == 1.0f) {
-                f32 where[3] = {slot->mTransform[0][3], slot->mTransform[1][3], slot->mTransform[2][3]};
-                pan = listener->GetPan(slot->CurrentLevel(), &slot->mHandle, where);
-                gain = 1.0f;
             }
         }
-    store:
         slot->mOcclusion = occlusion;
         slot->mGain = gain;
         slot->mUpdated = 1;
@@ -434,7 +436,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         c->Execute();  // cold
     gAudioCommandsBack.mCount = 0;
 
-    UpdateAudioChannels(gAudioChannels, gAudioUnk50DF0, dt);
+    UpdateAudioChannels(gAudioChannels, gSoundStates, dt);
 
     if (!gAudioPaused) {
         f32 step = dt * 4.0f;
@@ -492,7 +494,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         gAudioFade.SwitchTo(gAudioEngine->GetOutputMode());
 
     UpdateAudio(&gAudioFade, dt);
-    gAudioUnk50DF0->Update(frameTime, gAudioUnk50DDD);
+    gSoundStates->Update(frameTime, gListenerMoved);
     gVoiceList->Update(frameTime);
     gAudioPlayers->Update(dt);
     gAudioEngine->UpdateSounds(frameTime);
@@ -505,12 +507,12 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         f32 b;
         [[gnu::nodebug]] f32 a;
         if (!(slot->mFlags & 0x80)) {
-            UpdateSlotSounds(slot, AudioFrame{gAudioUnk50DF0->mFrame}, gAudioUnk50DF0, (u8*)gAudioChannels + 0x150,
-                             gAudioUnk33080, dt);
+            UpdateSlotSounds(slot, AudioFrame{gSoundStates->mFrame}, gSoundStates, (u8*)gAudioChannels + 0x150,
+                             gListenerPos, dt);
             a = kSlotPanA;
             b = kSlotPanB;
         } else {
-            UpdateSlotSoundsFixed(slot, gAudioUnk50DF0, (u8*)gAudioChannels + 0x150, gAudioUnk33080);
+            UpdateSlotSoundsFixed(slot, gSoundStates, (u8*)gAudioChannels + 0x150, gListenerPos);
             a = 0.0f;
             b = 0.0f;
         }
@@ -527,7 +529,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         engine->UpdateStep3();  // cold
     else
         nn::os::SignalLightEvent(engine->mWorkerEvent.mPtr->event());
-    gAudioUnk50DF0->mFrame = 0;
+    gSoundStates->mFrame = 0;
 
     AudioChannelTable* table = (AudioChannelTable*)gAudioChannels;
     for (AudioChannelEntry *e = table->mEntries, *end = e + table->mCount; e != end; e++) {

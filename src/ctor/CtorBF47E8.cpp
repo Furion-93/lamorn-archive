@@ -59,14 +59,14 @@ void InitBF47E8(ObjBF47E8* self, u8* a1, u64 a2) {
     u32 t2 = (u32)(m6);
     if (!((v6 != 0x0u)))  // cold
         t2 = (u32)((u32)((u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
-    u64 m103;
+    u32 m103;
     if (t2 == 0) {
         m103 = m4;
     } else {
         At<void*>(loc0, 0x0) = (u8*)self + 0x20;
         u64 m95;
-        u64 l0 = m4;
-        u64 l1 = 0x0;
+        u32 l0 = m4;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(locC, 0x0) = 0x0;
@@ -133,7 +133,7 @@ void InitBF47E8(ObjBF47E8* self, u8* a1, u64 a2) {
                         m38 = r3;
                     } else {
                         u64 m25;
-                        u64 l2 = (u64)(u32)r3;
+                        u32 l2 = (u64)(u32)r3;
                         for (;;) {
                             u64 r4 = Fn_ReadIdGuid16D604((locC + 0x0), a1);
                             u32 v23 = self->mUnk30;

@@ -1,4 +1,5 @@
 // A string view of a C string together with its FNV-1a hash (as HashedString597B00). Names are guesses.
+#include "util/Opaque.h"
 #include "util/String.h"
 
 struct HashedCStr6D7B60 {
@@ -26,7 +27,7 @@ HashedCStr6D7B60 MakeHashedCStr6D7B60(const char* str) {
     s32 n = (s32)len;
     if (n > 0) {
         const u8* p = (const u8*)str;
-        u32 left = n;
+        u32 left = Opaque(n);
 #pragma nounroll
         do {
             hash = (hash ^ *p++) * 0x01000193;

@@ -28,7 +28,7 @@ u64 Get3EF3A4(Obj3EF3A4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
         return (u64)self;
     } else {
         u64 v0 = self->mUnk00;
-        u64 t0 = (u64)((u64)a1 & 0x1FFFFull);
+        u64 t0 = (u32)a1 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)&((Stride<16>*)(v0))[t0]);
         u8* t2 = (u8*)((u64)(t1) + 0x570128ull);
         u8* v1 = At<u8*>(t2, 0);
@@ -169,8 +169,8 @@ u64 Get3EF3A4(Obj3EF3A4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                         u32 v22 = At<u32>((void*)m51, 0);
                         if ((u32)(v22 + 1) != 0) {
                             u64 v23 = self->mUnk08;  // cold
-                            u64 t18 = (u64)((u64)v22 & 0x1FFFFull);  // cold
-                            u8* t19 = (u8*)((u64)(v23 + (t18 << 4)));  // cold
+                            u64 t18 = (u32)v22 & 0x1FFFFu;  // cold
+                            u8* t19 = (u8*)((u64)&((u8 (*)[16])(v23))[t18]);  // cold
                             u8* t20 = (u8*)((u64)(t19) + 0x570160ull);  // cold
                             u64 v24 = At<u64>(t20, 0);  // cold
                             if (v24 == 0) {  // cold

@@ -39,7 +39,7 @@ Ret656310 Fn_7100656310(Obj656310* self, u64 a1) __asm__("Fn_7100656310");
 
 // 0x7100656310
 Ret656310 Fn_7100656310(Obj656310* self, u64 a1) {
-    alignas(4) u8 loc4[0xC];
+    alignas(1) u8 loc4[0xC];
     Ret656310 ret;
     u32 v0 = self->mUnk6C;
     if ((u32)(v0 + 1) != 0) {
@@ -63,6 +63,7 @@ Ret656310 Fn_7100656310(Obj656310* self, u64 a1) {
         return ret;
     }
     if (At<u8>(self->mUnk30, 0x5D) != 0) {
+        asm("" : "+r"(a1));
         Floats3f r4 = Fn_710020E3A0(a1, self->mUnk20, 0xFFFFFFFF, 0xFFFFFFFF, 0.0f);
         At<f32>(loc4, 0) = r4.f0;
         At<f32>(loc4, 0x4) = r4.f1;

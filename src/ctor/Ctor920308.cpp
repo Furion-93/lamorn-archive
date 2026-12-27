@@ -42,7 +42,7 @@ void Fn_7100920308(Obj920308* self, u64 a1, Arg2_920308* a2) __asm__("Fn_7100920
 // 0x7100920308
 void Fn_7100920308(Obj920308* self, u64 a1, Arg2_920308* a2) {
     alignas(4) u8 loc4[0xC];
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk18 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk18 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);

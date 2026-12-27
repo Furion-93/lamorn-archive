@@ -43,7 +43,6 @@ void InitD529FC(ObjD529FC* self) {
         u64 v13 = self->mUnk20;  // warm 1
         u64 r3 = ((u64 (*)(u64))VtableEntry(v13, 0x8))(v13);  // warm 1
     }
-    u64 t16 = (u64)self + (u64)At<u32>(self, -4);
-    u32 t17 = (__atomic_store_n(&At<u64>(At<u64>(G_710182CAF0, 0), 0x18), t16, __ATOMIC_RELEASE), 0u);
+    u32 t17 = (__atomic_store_n(&At<u64>(At<u64>(G_710182CAF0, 0), 0x18), (((u64)((u8*)((u64)self) + (u64)((u64)At<u32>(self, -4))))), __ATOMIC_RELEASE), 0u);
 
 }

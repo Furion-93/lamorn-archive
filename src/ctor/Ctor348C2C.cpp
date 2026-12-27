@@ -90,7 +90,7 @@ u32 Init348C2C(Obj348C2C* self, u8* a1, f32 f0) {
                     m86 = a1;
                 } else {
                     u32 v13 = self->mUnkDC;
-                    u64 t4 = (u64)((u64)v13 & 0x1FFFFull);
+                    u64 t4 = (u32)v13 & 0x1FFFFu;
                     u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                     u64 v14 = At<u64>((void*)t6, 0x0);
                     u64 v15 = At<u64>((void*)v14, 0x0);

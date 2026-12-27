@@ -34,7 +34,7 @@ void InitCDA2B4(ObjCDA2B4* self, u8* a1, u8* a2) {
         return;
     }
     u32 v2 = self->mUnk140;
-    u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)];
+    u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)];
     u64 v3 = At<u64>(t4, 0);
     u64 v4 = At<u64>(v3, 0);
     ((void (*)(u64))At<u64>(v4, 0x10))(v3);
@@ -42,7 +42,7 @@ void InitCDA2B4(ObjCDA2B4* self, u8* a1, u8* a2) {
     u32 v6 = At<u32>(r1, 0x88);
     if ((v6 - 1) <= 1) {
         u32 v7 = self->mUnk148;  // cold
-        u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v7 & 0x1FFFFull)];  // cold
+        u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v7 & 0x1FFFFu)];  // cold
         u64 v8 = At<u64>(t8, 0);  // cold
         u64 v10 = At<u64>(At<u64>(v8, 0), 0x10);  // cold
         ((void (*)(u64))v10)(v8);  // cold

@@ -119,7 +119,7 @@ u64 Fn_71006096D8(Obj6096D8* self, Arg1_6096D8* a1) {
     } else {
         u64 t12 = (u64)((u64)(frame + 0x8) | 4);  // warm 10
         u64 m32;  // warm 10
-        u64 l4 = (u64)t2;  // warm 10
+        u32 l4 = (u64)t2;  // warm 10
         for (;;) {  // warm 10
             u32 v20 = (u32)a1->mUnk29;
             At<u32>(frame, 0x1C) = 0;

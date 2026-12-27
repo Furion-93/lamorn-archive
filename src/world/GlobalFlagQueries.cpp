@@ -1,4 +1,6 @@
-// Queries on objects that the world's global parameter set links by handle. Names are guesses.
+// Two questions about the player: whether the gun (0x48DC4314) is stopped, by either of the two flags that the script
+// function AllowShooting reads, or the 0xFB450C40 component blocks it. Names are guesses.
+#include "game/PlayerAim.h"
 #include "world/ObjectTable.h"
 
 namespace {
@@ -8,15 +10,9 @@ struct WorldGlobals {
     const ParamUser* mGlobal;  // 0x6F0268
 };
 
-struct FlagObject48DC {
-    u8 unk000[0x3D6];
-    u8 mFlagA;  // 0x3D6
-    u8 mFlagB;  // 0x3D7
-};
-
-struct FlagObjectFB45 {
+struct Blocker {
     u8 unk0000[0x2309];
-    u8 mFlag;  // 0x2309
+    u8 mBlocks;  // 0x2309
 };
 
 // ParamSet::Get without the cold hint
@@ -39,11 +35,11 @@ bool IsGlobalFlagBSet(ObjectTable* world) {
     const ParamSet* globals = ((const WorldGlobals*)world)->mGlobal->mParams;
     if (!globals)
         return false;
-    WorldObject* a = world->Find(GetParam(globals, 0x48DC4314), 0x48DC4314);
-    if (a && ((FlagObject48DC*)a)->mFlagB)
+    WorldObject* gun = world->Find(GetParam(globals, kPlayerGunClass), kPlayerGunClass);
+    if (gun && ((PlayerGunState*)gun)->mUnk3D7)
         return true;
-    WorldObject* b = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
-    if (b && ((FlagObjectFB45*)b)->mFlag)
+    WorldObject* blocker = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
+    if (blocker && ((Blocker*)blocker)->mBlocks)
         return true;
     return false;
 }
@@ -53,11 +49,11 @@ bool IsAnyGlobalFlagSet(ObjectTable* world) {
     const ParamSet* globals = ((const WorldGlobals*)world)->mGlobal->mParams;
     if (!globals)
         return false;
-    WorldObject* a = world->Find(GetParam(globals, 0x48DC4314), 0x48DC4314);
-    if (a && (((FlagObject48DC*)a)->mFlagA || ((FlagObject48DC*)a)->mFlagB))
+    WorldObject* gun = world->Find(GetParam(globals, kPlayerGunClass), kPlayerGunClass);
+    if (gun && (((PlayerGunState*)gun)->mUnk3D6 || ((PlayerGunState*)gun)->mUnk3D7))
         return true;
-    WorldObject* b = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
-    if (b && ((FlagObjectFB45*)b)->mFlag)
+    WorldObject* blocker = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
+    if (blocker && ((Blocker*)blocker)->mBlocks)
         return true;
     return false;
 }

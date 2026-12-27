@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 void Fn_71008A9134(u64, u64, u32, void*) __asm__("Fn_71008A9134");
@@ -48,7 +49,7 @@ u64 Init8A8FF4(Obj8A8FF4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     if ((u32)(v5 + 1) == 0) {
         m8 = (u64)self;
     } else {
-        u8* t2 = (u8*)((Stride<16>*)(u64)a1 + ((u64)v5 & 0x1FFFFull));
+        u8* t2 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v5 & 0x1FFFFu));
         u64 t3 = (u64)(t2) + 0x570160ull;
         u64 v6 = At<u64>(t3, 0);
         u64 m6;

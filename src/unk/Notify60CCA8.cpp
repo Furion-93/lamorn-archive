@@ -32,20 +32,19 @@ struct Obj60CCA8 {
     void NotifyEngaged();  // 0x710060CCA8
 };
 
-// m: block order only (the original puts the shared ret after the "bit 6" block).
 // 0x710060CCA8
 void Obj60CCA8::NotifyEngaged() {
     Owner60CCA8* o = mOwner;
     bool busy = false;
     if (o->mBusy) {
-        if (mBits & 0x40)  // count 1
-            busy = true;  // count 1
+        if (mBits & 0x40)  // count 10
+            busy = true;
         else
-            busy = mHeld;  // count 1
+            busy = mHeld;  // count 100
     }
     bool flag = false;
     if ((mKind & 0xF8) == 0xD8)
-        flag = o->mEngaged != 0 || busy;  // count 10
-    if (mTargetB)
-        mTargetB->Set(mValueB, flag);
+        flag = o->mEngaged != 0 || busy;  // count 100
+    if (mTargetB)  // count 100
+        mTargetB->Set(mValueB, flag);  // count 100000
 }

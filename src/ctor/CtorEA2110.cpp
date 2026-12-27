@@ -18,7 +18,7 @@ struct ObjEA2110;
 Floats2f InitEA2110(ObjEA2110* self, u64 a1, u8* a2, u8* a3);
 
 // 0x7100EA2110
-Floats2f InitEA2110(ObjEA2110* self, u64 a1, u8* a2, u8* a3) {
+[[gnu::cold]] Floats2f InitEA2110(ObjEA2110* self, u64 a1, u8* a2, u8* a3) {
     alignas(8) u8 loc8[8];
     f32 v0 = At<f32>(a2, 0x50);
     f32 v1 = At<f32>(a2, 0x70);
@@ -29,25 +29,27 @@ Floats2f InitEA2110(ObjEA2110* self, u64 a1, u8* a2, u8* a3) {
         goto tail0;
     }
     {
-        u32 v2 = At<u8>(a2, 0x34);
-        f32 m0;
-        f32 m2;
-        if (v2 == 0) {
-            Floats3f r1 = ((Floats3f (*)(void*, void*, u64))VtableEntry(a3, 0x88))(a3, self, a1);
-            m0 = r1.f0;
+        u32 v2 = At<u8>(a2, 0x34);  // cold
+        f32 m0;  // cold
+        f32 m2;  // cold
+        if (v2 == 0) {  // cold
+            Floats3f r1 = ((Floats3f (*)(void*, void*, u64))VtableEntry(a3, 0x88))(a3, self, a1);  // cold
+            m0 = r1.f0;  // cold
             m2 = r1.f2;
         } else {
-            f32 v5 = At<f32>(a2, 0x28);
-            f32 v6 = At<f32>(a2, 0x30);
-            m0 = v5;
+            f32 v5 = At<f32>(a2, 0x28);  // cold
+            f32 v6 = At<f32>(a2, 0x30);  // cold
+            m0 = v5;  // cold
             m2 = v6;
         }
-        f32 t0 = m0 - At<f32>(a2, 0x54);
-        f32 t1 = m2 - At<f32>(a2, 0x74);
-        At<f32>(loc8, 0) = t0;
-        At<f32>(loc8, 0x4) = t1;
-        u64 r2 = IsLongEnough2A87950(loc8);
-        if ((((u32)r2 >> 0) & 1) != 0) {
+        f32 x54 = At<f32>(a2, 0x54);  // cold
+        f32 y74 = At<f32>(a2, 0x74);  // cold
+        f32 t0 = m0 - x54;  // cold
+        f32 t1 = m2 - y74;  // cold
+        At<f32>(loc8, 0) = t0;  // cold
+        At<f32>(loc8, 0x4) = t1;  // cold
+        u64 r2 = IsLongEnough2A87950(loc8);  // cold
+        if ((((u32)r2 >> 0) & 1) != 0) {  // cold
             goto tail0;
         }
         At<u64>(loc8, 0) = FloatBits(1.0f);
@@ -55,8 +57,9 @@ Floats2f InitEA2110(ObjEA2110* self, u64 a1, u8* a2, u8* a3) {
     }
     tail0:;
     {
-        u64 r3 = Normalize2D2C0158(loc8);
+        Normalize2D2C0158(loc8);
     }
     tail1:;
+    asm volatile("" ::: "memory");
     return {At<f32>(loc8, 0), At<f32>(loc8, 0x4)};
 }

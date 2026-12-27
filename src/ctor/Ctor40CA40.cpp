@@ -15,59 +15,43 @@ struct Obj40CA40 {
 u64 Fn_710040CA40(Obj40CA40* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_710040CA40");
 
 // 0x710040CA40
-u64 Fn_710040CA40(Obj40CA40* self, u64 a1, u64 a2, f32 f0) {
-    if (!((u64)a1 == (u64)a2)) {
-        u64 m4;
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
+[[gnu::cold]] u64 Fn_710040CA40(Obj40CA40* self, u64 a1, u64 a2, f32 f0) {
+    if (a1 != a2) {
         u64 l2 = a1;
-        for (;;) {
-            f32 r0 = Fn_7100019F00((u8*)l2 + 0x30);
-            if ((u64)((u8*)l2 + 0x48) != (u64)a2) {
-                l0 = r0;
-                l1 = 0;
-                l2 = (u64)(u8*)l2 + 0x48;
-                continue;
-            }
-            m4 = 0;
-            break;
-        }
+        do {
+            Fn_7100019F00((u8*)l2 + 0x30);
+            l2 = l2 + 0x48;
+            asm volatile("" : "+r"(l2) : : "memory");
+        } while (l2 != a2);
         u64 v0 = self->mUnk08;
-        u64 t0 = (u64)((u64)a1 - v0);
-        u64 t3 = (u64)((s64)t0 / 72);
+        u64 idx = (u64)((s64)(a1 - v0) / 72);
         u64 v1 = (u64)(s32)self->mUnk00;
-        u64 t4 = (u64)(v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x48u);
-        u64 m24;
-        if (t4 != (u64)a2) {
-            u64 t5 = (u64)(v0 + t3 * 0x48ull);
-            u64 t6 = (u64)(t5 + 0x30ull);
-            u64 l3 = m4;
-            u64 l4 = a2;
-            u64 l5 = t6;
-            u64 l6 = t3;
-            for (;;) {
-                RawMemcpy((u8*)l5 - 0x30, l4, 0x30);
-                ConstructAssetRef(l5, (u8*)l4 + 0x30);
-                u64 v2 = At<u64>((void*)l4, 0x40);
-                At<u64>((void*)l4, 0x40) = 0;
-                At<u64>((void*)l5, 0x10) = v2;
-                u64 r3 = ((u64 (*)(void*))Fn_7100019F00)((u8*)l4 + 0x30);
-                u64 v3 = self->mUnk08;
-                u64 v4 = (u64)(s32)self->mUnk00;
-                u8* t7 = (u8*)((u64)(v3 + (u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x48u));
-                if ((u8*)((u8*)l4 + 0x48) == t7) {
-                    break;
+        u64 m = idx;
+        if (a2 != v0 + (s64)(s32)(u32)v1 * 0x48) {
+            u64 from = a2;  // warm 1
+            u64 to = v0 + idx * 0x48ull + 0x30;  // warm 1
+            for (;;) {  // warm 1
+                RawMemcpy((u8*)to - 0x30, from, 0x30);  // warm 1
+                void* ref = (u8*)from + 0x30;  // warm 1
+                ConstructAssetRef(to, ref);  // warm 1
+                u64 w = At<u64>(from, 0x40);  // warm 1
+                At<u64>(from, 0x40) = 0;  // warm 1
+                At<u64>(to, 0x10) = w;  // warm 1
+                Fn_7100019F00((u8*)from + 0x30);  // warm 1
+                u64 v3 = self->mUnk08;  // warm 1
+                from = from + 0x48;  // warm 1
+                idx = idx + 1;  // warm 1
+                asm volatile("" : "+r"(from), "+r"(idx) : : "memory");  // warm 1
+                u64 v4 = (u64)(s32)self->mUnk00;  // warm 1
+                if (from != v3 + (s64)(s32)(u32)v4 * 0x48) {  // warm 1
+                    to = to + 0x48;  // cold
+                    continue;  // cold
                 }
-                l3 = r3;
-                l4 = (u64)(u8*)l4 + 0x48;
-                l5 = (u64)(u8*)l5 + 0x48;
-                l6 = (u64)(u8*)l6 + 0x1;
+                break;  // warm 1
             }
-            m24 = (u64)(u8*)l6 + 0x1;
-        } else {
-            m24 = t3;
+            m = idx;  // warm 1
         }
-        self->mUnk00 = (u32)m24;
+        self->mUnk00 = (u32)m;
     }
     return a1;
 }

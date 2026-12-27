@@ -128,7 +128,6 @@ void ReserveArenaPod32_205340(ArenaPodArray32_205340* a, u64 count);  // 0x71002
 
 void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count);  // 0x7100205214
 
-// m: mArenaBuf read through x0, add operands swapped, lsl/mov swapped before the copy loop
 // the same with a zero-size check
 // 0x7100205214
 [[gnu::cold]] void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count) {  // hot
@@ -150,7 +149,7 @@ void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count);  // 0x71002
     u32* src = a->mData;
     if (a->mCount != 0) {
         s64 left = Opaque(a->mCount * (s64)4);  // warm 2
-        u32* dst = data;  // warm 2
+        u32* dst = Opaque(data);  // warm 2
 #pragma nounroll
         do {  // warm 2
             *dst++ = *src++;  // warm 2
@@ -183,7 +182,6 @@ struct ArenaPairArray11F5E4 {
 
 void ReserveArenaPairs11F5E4(ArenaPairArray11F5E4* a, u64 count);  // 0x710011F5E4
 
-// m: mArenaBuf read through x0, add operands swapped, lsl/mov swapped before the copy loop
 // the same for 16-byte items (arena buffers aligned to 4)
 // 0x710011F5E4
 [[gnu::cold]] void ReserveArenaPairs11F5E4(ArenaPairArray11F5E4* a, u64 count) {  // hot
@@ -205,7 +203,7 @@ void ReserveArenaPairs11F5E4(ArenaPairArray11F5E4* a, u64 count);  // 0x710011F5
     Pair16_11F5E4* src = a->mData;
     if (a->mCount != 0) {
         s64 left = Opaque(a->mCount * (s64)16);  // warm 2
-        Pair16_11F5E4* dst = data;  // warm 2
+        Pair16_11F5E4* dst = Opaque(data);  // warm 2
 #pragma nounroll
         do {  // warm 2
             *dst++ = *src++;  // warm 2

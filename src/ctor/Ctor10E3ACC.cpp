@@ -10,7 +10,7 @@ struct Obj10E3ACC {
 u32 Get10E3ACC(Obj10E3ACC* self, u8* a1);
 
 // 0x71010E3ACC
-u32 Get10E3ACC(Obj10E3ACC* self, u8* a1) {
+[[gnu::cold]] u32 Get10E3ACC(Obj10E3ACC* self, u8* a1) {
     u64 v0 = self->mUnk08;
     u32 v1 = At<u32>(a1, 0);
     u64 v2 = At<u64>(v0, 0xA8);
@@ -30,7 +30,9 @@ u32 Get10E3ACC(Obj10E3ACC* self, u8* a1) {
             u64 t4 = l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));  // warm
             u64 t5 = (u64)&((f32*)(l0))[t2];  // warm
             u32 v4 = At<u32>(t5, 0);  // warm
-            u64 t6 = (v4 < v1) ? t4 : t2;  // warm
+            u64 t6 = t2;
+            if ((v4 < v1))
+                t6 = t4;  // cold
             u64 t7 = (u64)((v4 < v1) ? (u64)((u8*)t5 + 0x4) : l0);  // warm
             again = (s64)t6 > (s64)0;  // warm
             m0 = t7;  // warm

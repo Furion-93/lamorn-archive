@@ -1,53 +1,53 @@
-// Lets a value (+0x114) decay towards 0 over dt (factor 0.01^(dt / 0.05)), snapping to 0 once it is
-// within 1e-5, and hands the change per second as a (0, change, 0) vector to the object that
-// Fn_71000F4770 finds for the key. Names are guesses.
+// OmegaGriever_AdjustAlcoveJumpRotation: lets an offset in height fade out: each step takes 0.01^(dt / 0.05) of it away (all
+// of it when less than 1e-5 is left) and gives that to the entity's object as a speed upwards. Names are guesses, except
+// that of the script function.
 #include <arm_neon.h>
 
 #include "types.h"
 
-struct ObjA297A8 {
+struct OmegaGriever {
     u8 _00[0x20];
-    u64 mId;     // 0x20
+    u64 mEntity;  // 0x20
     u8 _28[0x114 - 0x28];
-    f32 mValue;  // 0x114
+    f32 mHeightOffset;  // 0x114
 };
 
-struct VecA297A8 {
+struct Velocity {
     f32 x, y, z;
 };
 
-extern const f32 kEpsA297A8 __asm__("g_71013BEEAC");     // 1e-5
-extern const f32 kStepA297A8 __asm__("g_71013BEA00");    // 0.05
-extern const f32 kFactorA297A8 __asm__("g_71013BE8F8");  // 0.00999999
+extern const f32 kEpsilon __asm__("g_71013BEEAC");   // 1e-5
+extern const f32 kFadeTime __asm__("g_71013BEA00");  // 0.05
+extern const f32 kFactor __asm__("g_71013BE8F8");      // 0.00999999
 extern "C" float powf(float, float);
-u8* FindA297A8(u8* key, u64 id, u64 mode) __asm__("Fn_71000F4770");
-void* ApplyA297A8(u8* target, VecA297A8* v) __asm__("_Z10InitA29898P9ObjA29898Ph");
+u8* FindMovingObject(u8* world, u64 id, u64 mode) __asm__("Fn_71000F4770");
+void* AddVelocity(u8* object, Velocity* v) __asm__("_Z10InitA29898P9ObjA29898Ph");
 
-void DecayA297A8(ObjA297A8* self, u8* key, f32 dt) __asm__("fn_7100A297A8");
+void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) __asm__("fn_7100A297A8");
 // M: register choice only (equiv EQUAL, 100 % covered)
 // 0x7100A297A8
-void DecayA297A8(ObjA297A8* self, u8* key, f32 dt) { // hot 1000
-    if (__builtin_fabsf(dt) < kEpsA297A8)
+void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
+    if (__builtin_fabsf(dt) < kEpsilon)
         return;
-    if (__builtin_fabsf(self->mValue) < kEpsA297A8)
+    if (__builtin_fabsf(self->mHeightOffset) < kEpsilon)
         return;
-    u8* target = FindA297A8(key, self->mId, 0xFFFFFFFF);
-    if (!target)
+    u8* object = FindMovingObject(world, self->mEntity, 0xFFFFFFFF);
+    if (!object)
         return;
-    f32 r = dt / kStepA297A8;
-    f32 cur = self->mValue;
-    f32 p = powf(kFactorA297A8, r);
-    f32 t = 1.0f - p;
-    f32 next = cur + (0.0f - cur) * t;
-    f32 inv = vget_lane_f32(vrecpe_f32(vset_lane_f32(dt, vdup_n_f32(1.0f), 0)), 0);
-    f32 now = self->mValue;
-    f32 delta = now - next;
-    bool snap = __builtin_fabsf(now - next) < kEpsA297A8;
-    f32 change = snap ? delta : next;
-    VecA297A8 v;
-    v.x = change * 0.0f * inv;
-    v.y = change * inv;
-    self->mValue = snap ? 0.0f : delta;
+    f32 steps = dt / kFadeTime;
+    f32 offset = self->mHeightOffset;
+    f32 factor = powf(kFactor, steps);
+    f32 part = 1.0f - factor;
+    f32 taken = offset + (0.0f - offset) * part;
+    f32 perSecond = vget_lane_f32(vrecpe_f32(vset_lane_f32(dt, vdup_n_f32(1.0f), 0)), 0);
+    f32 now = self->mHeightOffset;
+    f32 delta = now - taken;
+    bool snap = __builtin_fabsf(now - taken) < kEpsilon;
+    f32 change = snap ? delta : taken;
+    Velocity v;
+    v.x = change * 0.0f * perSecond;
+    v.y = change * perSecond;
+    self->mHeightOffset = snap ? 0.0f : delta;
     v.z = v.x;
-    ApplyA297A8(target + 0x10, &v);
+    AddVelocity(object + 0x10, &v);
 }

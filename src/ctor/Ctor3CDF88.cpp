@@ -114,7 +114,7 @@ u32 Init3CDF88(Obj3CDF88* self, u8* a1) {
                 u32 m21;
                 if ((((u32)m1 >> 0) & 1) == 0) {
                     u32 m19;
-                    u64 l2 = (u64)(u64)self;
+                    u32 l2 = (u64)(u64)self;
                     u64 l3 = (u64)v4;
                     u64 l4 = v7;
                     for (;;) {
@@ -371,7 +371,7 @@ u32 Init3CDF88(Obj3CDF88* self, u8* a1) {
                     u64 t21 = (u64)(s32)v61;
                     u64 v62 = At<u64>((void*)v58, 0x10);
                     u32 t22 = (u32)((u32)t21 + v60);
-                    u64 m29;
+                    u32 m29;
                     u64 l7 = 0x0;
                     u64 l8 = 0x0;
                     for (;;) {
@@ -429,7 +429,7 @@ u32 Init3CDF88(Obj3CDF88* self, u8* a1) {
                     u32 m49;
                     if ((((u32)m29 >> 0) & 1) == 0) {
                         u32 m47;
-                        u64 l9 = 0x1;
+                        u32 l9 = 0x1;
                         u64 l10 = (u64)v59;
                         u64 l11 = v62;
                         for (;;) {

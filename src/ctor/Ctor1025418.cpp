@@ -30,76 +30,80 @@ void Init1025418(Obj1025418* self, u64 a1, u8* a2);
 void Init1025418(Obj1025418* self, u64 a1, u8* a2) {
     alignas(8) u8 loc8[0x48];
     u32 v0 = At<u8>(a2, 0);
-    if (v0 == 2) {
-        u32 v1 = At<u32>(a2, 0x8);
-        void* m1;
-        if ((v1 >> 24) != 1) {
-            m1 = self;
-        } else {
-            self->mUnkCC = (u8)(v1 & 0x7Fu);
-            m1 = self;
-        }
-        Fn_7101030710((u8*)m1 + 0x80, a1, (u64)At<u32>(m1, 0x18), a2);
-        return;
-    }
-    if (v0 == 1) {
-        u32 t2 = (u32)__builtin_bswap32(At<u32>(a2, 0x8));
-        u32 v4 = self->mUnkBC;
-        u64 m6;
-        if (v4 != (u32)(u8)t2) {
-            m6 = (u64)self;
-        } else {
-            u32 v5 = self->mUnkBE;
-            u64 m5;
-            if (v5 != (u32)(u8)(t2 >> 16)) {
-                m5 = (u64)self;
+    switch (v0) {
+        case 0: {
+            At<u32>(self, 0xBC) = (u32)__builtin_bswap32(At<u32>(a2, 0x8));
+            u32 v13 = self->mUnkD4;
+            u64 m7;
+            if (v13 != 0) {
+                m7 = (u64)self;
             } else {
-                u32 v6 = self->mUnkBF;
-                u64 m4;
-                if (v6 != (t2 >> 24)) {
-                    m4 = (u64)self;
-                } else {
-                    u32 v7 = self->mUnkD4;
-                    u64 m3;
-                    if (v7 != 0) {
-                        m3 = (u64)self;
-                    } else {
-                        u8* v8 = (u8*)self->mUnk20;
-                        At<u32>(loc8, 0x10) = self->mUnk18;
-                        u64 v10 = At<u64>(v8, 0x38);
-                        At<u8>(loc8, 0x44) = 1;
-                        RawMemcpy(loc8 + 0x14, v10, 0x30, a2);
-                        u64 r2 = Fn_71010252E8(self, a1, loc8 + 0x10);
-                        m3 = r2;
-                    }
-                    m4 = m3;
-                }
-                m5 = m4;
+                u8* v14 = (u8*)self->mUnk20;
+                u32 v15 = self->mUnk18;
+                At<u32>(loc8, 0x10) = v15;
+                u64 v16 = At<u64>(v14, 0x38);
+                At<u8>(loc8, 0x44) = 1;
+                RawMemcpy(loc8 + 0x14, v16, 0x30, a2);
+                At<u64>(loc8, 0) = 0xD07;
+                At<u64>(loc8, 0x8) = 0;
+                Fn_71010251DC(self, a1, (u64)v15, loc8);
+                u64 r6 = Fn_7101025258(self, a1, loc8 + 0x10);
+                m7 = r6;
             }
-            m6 = m5;
+            break;
         }
-        return;
-    }
-    if (v0 != 0) {
-        Fn_7101030710((u8*)self + 0x80, a1, (u64)self->mUnk18, a2);
-        return;
-    }
-    At<u32>(self, 0xBC) = (u32)__builtin_bswap32(At<u32>(a2, 0x8));
-    u32 v13 = self->mUnkD4;
-    u64 m7;
-    if (v13 != 0) {
-        m7 = (u64)self;
-    } else {
-        u8* v14 = (u8*)self->mUnk20;
-        u32 v15 = self->mUnk18;
-        At<u32>(loc8, 0x10) = v15;
-        u64 v16 = At<u64>(v14, 0x38);
-        At<u8>(loc8, 0x44) = 1;
-        RawMemcpy(loc8 + 0x14, v16, 0x30, a2);
-        At<u64>(loc8, 0) = 0xD07;
-        At<u64>(loc8, 0x8) = 0;
-        Fn_71010251DC(self, a1, (u64)v15, loc8);
-        u64 r6 = Fn_7101025258(self, a1, loc8 + 0x10);
-        m7 = r6;
+        case 2: {
+            u32 v1 = At<u32>(a2, 0x8);
+            void* m1;
+            if ((v1 >> 24) != 1) {
+                m1 = self;
+            } else {
+                self->mUnkCC = (u8)(v1 & 0x7Fu);
+                m1 = self;
+            }
+            Fn_7101030710((u8*)m1 + 0x80, a1, (u64)At<u32>(m1, 0x18), a2);
+            return;
+        }
+        case 1: {
+            u32 t2 = (u32)__builtin_bswap32(At<u32>(a2, 0x8));
+            u32 v4 = self->mUnkBC;
+            u64 m6;
+            if (v4 != (u32)(u8)t2) {
+                m6 = (u64)self;
+            } else {
+                u32 v5 = self->mUnkBE;
+                u64 m5;
+                if (v5 != (u32)(u8)(t2 >> 16)) {
+                    m5 = (u64)self;
+                } else {
+                    u32 v6 = self->mUnkBF;
+                    u64 m4;
+                    if (v6 != (t2 >> 24)) {
+                        m4 = (u64)self;
+                    } else {
+                        u32 v7 = self->mUnkD4;
+                        u64 m3;
+                        if (v7 != 0) {
+                            m3 = (u64)self;
+                        } else {
+                            u8* v8 = (u8*)self->mUnk20;
+                            At<u32>(loc8, 0x10) = self->mUnk18;
+                            u64 v10 = At<u64>(v8, 0x38);
+                            At<u8>(loc8, 0x44) = 1;
+                            RawMemcpy(loc8 + 0x14, v10, 0x30, a2);
+                            u64 r2 = Fn_71010252E8(self, a1, loc8 + 0x10);
+                            m3 = r2;
+                        }
+                        m4 = m3;
+                    }
+                    m5 = m4;
+                }
+                m6 = m5;
+            }
+            return;
+        }
+        default:  // cold
+            Fn_7101030710((u8*)self + 0x80, a1, (u64)self->mUnk18, a2);  // cold
+            return;  // cold
     }
 }

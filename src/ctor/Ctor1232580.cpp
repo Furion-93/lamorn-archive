@@ -211,7 +211,7 @@ void Fn_7101232580(Obj1232580* self, u8* a1) {
                 u32 v39 = At<u32>((void*)m65, 0x0);
                 f32 t40 = __builtin_fabsf(m57);
                 f32 v40 = G_71013BEE0C;
-                u64 t41 = (u64)((u64)v39 & 0x1FFFFull);
+                u64 t41 = (u32)v39 & 0x1FFFFu;
                 u64 t43 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t41];
                 u64 v41 = At<u64>((void*)t43, 0x0);
                 u32 m78;

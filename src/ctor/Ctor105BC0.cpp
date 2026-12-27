@@ -34,7 +34,7 @@ u32 Init105BC0(Obj105BC0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     u32 v1 = At<u32>(G_710196786C, 0);
     u32 t0 = (u32)(v1 + 0x1u);
     At<u32>(G_710196786C, 0) = t0;
-    u64 m26;
+    u32 m26;
     if ((u32)(v0 + 0x1u) == 0) {
         m26 = 0xFFFFFFFF;
     } else {
@@ -50,16 +50,16 @@ u32 Init105BC0(Obj105BC0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             f32 l6 = f6;
             f32 l7 = f7;
             f32 l8 = 3.4028234663852886e+38f;
-            u64 l9 = (u64)(u64)self;
-            u64 l10 = (u64)(u64)a1;
-            u64 l11 = (u64)(u64)a2;
+            u32 l9 = (u64)(u64)self;
+            u32 l10 = (u64)(u64)a1;
+            u32 l11 = (u64)(u64)a2;
             u64 l12 = 0xFFFFFFFF;
-            u64 l13 = (u64)v0;
-            u64 l14 = a3;
-            u64 l15 = a4;
-            u64 l16 = a5;
-            u64 l17 = a6;
-            u64 l18 = a7;
+            u32 l13 = (u64)v0;
+            u32 l14 = a3;
+            u32 l15 = a4;
+            u32 l16 = a5;
+            u32 l17 = a6;
+            u32 l18 = a7;
             for (;;) {
                 u32 t1 = (u32)((u32)l13 & 0x1FFFFu);
                 u64 t2 = (u64)(((u64)t1 & 0xFFFFFFFF) << 4);
@@ -147,16 +147,16 @@ u32 Init105BC0(Obj105BC0* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             f32 l25 = f6;
             f32 l26 = f7;
             f32 l27 = 3.4028234663852886e+38f;
-            u64 l28 = (u64)(u64)self;
-            u64 l29 = (u64)(u64)a1;
-            u64 l30 = (u64)(u64)a2;
+            u32 l28 = (u64)(u64)self;
+            u32 l29 = (u64)(u64)a1;
+            u32 l30 = (u64)(u64)a2;
             u64 l31 = 0xFFFFFFFF;
-            u64 l32 = (u64)v0;
-            u64 l33 = a3;
-            u64 l34 = a4;
-            u64 l35 = a5;
-            u64 l36 = a6;
-            u64 l37 = a7;
+            u32 l32 = (u64)v0;
+            u32 l33 = a3;
+            u32 l34 = a4;
+            u32 l35 = a5;
+            u32 l36 = a6;
+            u32 l37 = a7;
             for (;;) {
                 u32 t13 = (u32)((u32)l32 & 0x1FFFFu);
                 u64 t14 = (u64)(((u64)t13 & 0xFFFFFFFF) << 4);

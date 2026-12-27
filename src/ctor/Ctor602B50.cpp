@@ -3,7 +3,7 @@
 #include "util/RawMemory.h"
 
 extern u8 Vtable_7101772A08[] __asm__("g_7101772A08");
-extern ENGINE_API u8 G_7101822E00[] __asm__("g_7101822E00") __attribute__((aligned(8)));
+extern ENGINE_API u8 Got_7101822E00[];  // GOT entry 0x7101822E00
 void Fn_7100602BE0(u64) __asm__("Fn_7100602BE0");
 void Fn_7100602E28(void*, u32, u32, u64, u64, void*, u64) __asm__("Fn_7100602E28");
 u64 AllocGameMemory(u32, u32, u32, u64) __asm__("_Z15AllocGameMemoryijiPi");
@@ -21,7 +21,7 @@ u32 Init602B50(Obj602B50* self, u64 a1, u32 a2) {
     At<u16>(r0, 0x28) = 0;
     At<void*>(r0, 0) = Vtable_7101772A08;
     At<u64>(r0, 0x8) = 0;
-    u64 v0 = At<u64>(G_7101822E00, 0);
+    u64 v0 = (u64)Got_7101822E00;
     Fn_7100602E28((u8*)r0 + 0x30, 0, (u64)(u32)a2, v0, r0, self, a1);
     Fn_7100602BE0(r0);
     return 0;

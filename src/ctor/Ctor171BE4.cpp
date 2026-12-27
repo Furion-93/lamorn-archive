@@ -67,7 +67,7 @@ u64 Init171BE4(Obj171BE4* self, u8* a1, u64 a2, u8* a3, u8* a4) {
                     At<void*>(loc8, 0x0) = (loc1C + 0x24);
                     At<void*>(loc8, 0x8) = (loc1C + 0x18);
                     u32 m16;
-                    u64 l0 = 0x0;
+                    u32 l0 = 0x0;
                     for (;;) {
                         u64 t1 = (u64)((u8*)self + 0x2FC) + ((u64)(s32)(u32)l0 << 2);
                         u64 v7 = (u64)(s32)At<u32>((void*)t1, 0x0);
@@ -317,7 +317,7 @@ u64 Init171BE4(Obj171BE4* self, u8* a1, u64 a2, u8* a3, u8* a4) {
                 At<void*>(loc8, 0x0) = (loc1C + 0x24);
                 At<void*>(loc8, 0x8) = (loc1C + 0x18);
                 u32 m54;
-                u64 l1 = (u64)v4;
+                u32 l1 = (u64)v4;
                 for (;;) {
                     u64 t88 = (u64)&((f32*)((u8*)self + 0x2FC))[(u64)(s32)(u32)l1];
                     u64 v85 = (u64)(s32)At<u32>((void*)t88, 0x0);

@@ -42,7 +42,7 @@ u64 Fn_71006D7BB4(Obj6D7BB4* self, u8* a1) {
     u64 t0 = (u64)(a1) + 0x6F0260ull;
     u64 v0 = At<u64>((void*)t0, 0x0);
     u32 v1 = self->mUnk18;
-    u64 t1 = (u64)((u64)v1 & 0x1FFFFull);
+    u64 t1 = (u32)v1 & 0x1FFFFu;
     u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
     u64 v2 = At<u64>((void*)t3, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x0);
@@ -246,7 +246,7 @@ u64 Fn_71006D7BB4(Obj6D7BB4* self, u8* a1) {
         m59 = m51;
     }
     u32 v55 = self->mUnk18;
-    u64 t32 = (u64)((u64)v55 & 0x1FFFFull);
+    u64 t32 = (u32)v55 & 0x1FFFFu;
     u64 t34 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t32];
     u64 v56 = At<u64>((void*)t34, 0x0);
     u64 v57 = At<u64>((void*)v56, 0x0);
@@ -324,7 +324,7 @@ u64 Fn_71006D7BB4(Obj6D7BB4* self, u8* a1) {
     }
     self->mUnk94 = (u8)m72;
     u32 v74 = self->mUnk1C;
-    u64 t72 = (u64)((u64)v74 & 0x1FFFFull);
+    u64 t72 = (u32)v74 & 0x1FFFFu;
     u64 t74 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t72];
     u64 v75 = At<u64>((void*)t74, 0x0);
     u64 v76 = At<u64>((void*)v75, 0x0);

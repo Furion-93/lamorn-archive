@@ -8,35 +8,36 @@ inline void* operator new(size_t, void* p) noexcept {
 
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
-struct Quat2AA020 {
+struct Quat {
     f32 x, y, z, w;
 };
 
-extern const Quat2AA020 kIdentity2AA020 __asm__("g_71013C3324");  // 0x71013C3324
+extern const Quat kIdentity __asm__("g_71013C3324");  // 0x71013C3324
 
-struct KeyedRef2AA020 {
+struct KeyedRef {
     u64 mKey;
     RefCounted* mObj;
 
-    KeyedRef2AA020() : mKey(0), mObj(&gEmptyKeyedObject) { mObj->AddRef(); }
-    ~KeyedRef2AA020() {
+    KeyedRef() : mKey(0), mObj(&gEmptyKeyedObject) { mObj->AddRef(); }
+    ~KeyedRef() {
         if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             mObj->Destroy();  // cold
     }
 };
 
 template <class T>
-struct Vector2AA020 {
+struct Vector {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     T* mData;       // 0x08
 };
 
-void ReserveRefs2AA020(void* vec, u64 cap) __asm__("_Z23ReserveHeapShared120FE0P12PolicyVectorI10TSharedPtrIvE10HeapPolicyEm");
+void ReserveRefs(void* vec, u64 cap) __asm__(
+    "_Z23ReserveHeapShared120FE0P12PolicyVectorI10TSharedPtrIvE10HeapPolicyEm");
 
-struct Pose2AA020 {
-    Quat2AA020 mA;  // 0x00
-    Quat2AA020 mB;  // 0x10
+struct Pose {
+    Quat mA;  // 0x00
+    Quat mB;  // 0x10
     bool mOn;       // 0x20
 
     [[gnu::always_inline]] void Reset() {
@@ -47,12 +48,12 @@ struct Pose2AA020 {
 };
 
 template <class T>
-struct Channel2AA020 {
-    Vector2AA020<T> mRefs;  // 0x00
+struct Channel {
+    Vector<T> mRefs;  // 0x00
     u32 mWanted;            // 0x10
-    Pose2AA020 mBase;       // 0x14
-    Pose2AA020 mBlendA;     // 0x38
-    Pose2AA020 mBlendB;     // 0x5C
+    Pose mBase;       // 0x14
+    Pose mBlendA;     // 0x38
+    Pose mBlendB;     // 0x5C
 
     [[gnu::always_inline]] void Reset(bool full) {
         if (full) {
@@ -67,7 +68,7 @@ struct Channel2AA020 {
             s64 count = mRefs.mCount;
             if (count != (s64)n) {
                 if ((u64)count < n) {
-                    ReserveRefs2AA020(&mRefs, n);  // cold
+                    ReserveRefs(&mRefs, n);  // cold
                     s64 add = (s64)n - mRefs.mCount;  // cold
                     T* d = mRefs.mData + mRefs.mCount;  // cold
                     #pragma nounroll
@@ -85,11 +86,11 @@ struct Channel2AA020 {
         mBlendB.Reset();
     }
 };
-static_assert(sizeof(Channel2AA020<KeyedRef2AA020>) == 0x80);
+static_assert(sizeof(Channel<KeyedRef>) == 0x80);
 
-struct Transform2AA020 {
-    Quat2AA020 mRot;   // 0x00
+struct Transform {
+    Quat mRot;   // 0x00
     f32 mDir[4];       // 0x10
-    Quat2AA020 mRot2;  // 0x20
+    Quat mRot2;  // 0x20
 };
 

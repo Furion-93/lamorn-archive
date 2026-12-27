@@ -97,7 +97,7 @@ u64 Fn_710044DAB4(Obj44DAB4* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f
         }
         m235 = m17;
     } else {
-        u64 t13 = (u64)((u64)t0 & 0x1FFFFull);
+        u64 t13 = (u32)t0 & 0x1FFFFu;
         u64 t14 = (u64)((Stride<16>*)(u64)a1 + t13);
         u64 t15 = (u64)((u8*)t14) + 0x570160ull;
         u64 v13 = At<u64>((void*)t15, 0x0);

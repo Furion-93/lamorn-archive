@@ -54,7 +54,7 @@ u64 Init7F8468(Obj7F8468* self, u64 a1, u8* a2) {
     if ((u32)(v6 + 1) == 0) {
         m39 = (u64)self;
     } else {
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v7 = At<u64>(t10, 0);
         u64 m34;

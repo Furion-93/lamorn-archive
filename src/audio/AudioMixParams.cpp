@@ -45,7 +45,7 @@ struct TimedFades {
 
 f32 GainToDb(f32 gain);                                            // 0x710019F210
 void ApplyMixParams(f32 level, void* applied, const void* params);  // 0x710019EFFC
-void StartSoundState(AudioUnk50DF0* states, s32 id);               // 0x710019F3A8
+void StartSoundState(SoundStates* states, s32 id);               // 0x710019F3A8
 void OnTimedFadesRemoved(TimedFades* fades);                       // 0x710019F2F8
 
 // a gain in dB (-96 dB at most)
@@ -104,7 +104,7 @@ void OnTimedFadesRemoved(TimedFades* fades) {
 }
 
 // 0x710019F3A8
-void StartSoundState(AudioUnk50DF0* states, s32 id) {
+void StartSoundState(SoundStates* states, s32 id) {
     for (s32 i = 0; i < 20; i++) {
         AudioSoundState& s = states->mSounds[i];
         if (s.mActive && s.mId == (u32)id) {

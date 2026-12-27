@@ -552,7 +552,7 @@ Floats2f Init6A1C50(Obj6A1C50* self, u8* a1, f32 f0) {
         u32 v60 = At<u32>((void*)t48, 0x0);
         Fn_71006A22B8((u8*)self + 0x38, a1, (u64)v60, 0xFFFFFFFF, (u64)v58, 0.0f, 3.4028234663852886e+38f);
         u32 v61 = self->mUnk16C;
-        u64 t49 = (u64)((u64)v61 & 0x1FFFFull);
+        u64 t49 = (u32)v61 & 0x1FFFFu;
         u64 t51 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t49];
         u64 v62 = At<u64>((void*)t51, 0x0);
         u64 v63 = At<u64>((void*)v62, 0x0);

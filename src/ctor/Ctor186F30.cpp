@@ -76,7 +76,7 @@ Vec3_186F30 Fn_7100186F30(Obj186F30* self, u8* a1) {
         goto tail2;  // cold
     }
     {
-        u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v5 & 0x1FFFFull)));
+        u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v5 & 0x1FFFFu)));
         u64 v6 = At<u64>(t6 + (u64)0x570160ull, 0x0);
         if (v6 == 0) {
             m24 = (u64)self;  // cold

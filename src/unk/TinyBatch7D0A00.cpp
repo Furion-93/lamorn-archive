@@ -1,5 +1,5 @@
 // Small leaf functions found by next.py (round 7). Names are guesses.
-#include "nn/Result.h"
+#include "fs/File.h"
 
 // --- 0x71007D0A00: two packed keys match when bits 11..28 are equal and both have bit 30 set
 bool KeysMatch7D0A00(const u32* a, const u32* b);  // 0x71007D0A00
@@ -58,25 +58,7 @@ Entry4A2FB0* Owner4A2FB0::Find(s32 id) {  // hot 10000
     return nullptr;
 }
 
-// --- 0x71005D9FD0: flushes a file (the handle's low 3 bits are flags) and maps the result
-namespace nn::fs {
-struct FileHandle {
-    void* handle;
-};
-Result FlushFile(FileHandle handle);
-}  // namespace nn::fs
-
-// the result goes over as the nn::Result it is (zero-extended to a register)
-u32 ResultCategoryOf(nn::Result result) __asm__("_Z17GetResultCategoryj");  // 0x71002263C0
-
-struct File5D9FD0 {
-    u64 mHandle;  // 0x00
-
-    u32 Flush();  // 0x71005D9FD0
-};
-
 // 0x71005D9FD0
-u32 File5D9FD0::Flush() {
-    nn::fs::FileHandle h{(void*)(mHandle & ~7ull)};
-    return ResultCategoryOf(nn::fs::FlushFile(h));
+u32 DiskFile::Flush() {
+    return ResultCategoryOf(nn::fs::FlushFile(GetHandle()));
 }

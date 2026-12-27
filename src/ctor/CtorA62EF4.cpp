@@ -89,7 +89,7 @@ void InitA62EF4(ObjA62EF4* self, u64 a1, u8* a2, u64 a3, u64 a4) {
         f32 l2 = v9;
         f32 l3 = v7;
         u64 l4 = m2;
-        u64 l5 = 0x0;
+        u32 l5 = 0x0;
         for (;;) {
             u64 v11 = (u64)(s32)At<u32>(loc8, 0x8);
             f32 m67;
@@ -112,10 +112,10 @@ void InitA62EF4(ObjA62EF4* self, u64 a1, u8* a2, u64 a3, u64 a4) {
                 u64 t16 = (u64)(v11 << 2);
                 u64 t17 = (u64)(v12 + (v11 << 2));
                 f32 t18 = l2 + t12;
-                u64 m21;
+                u32 m21;
                 u64 m19;
                 f32 l6 = -3.4028234663852886e+38f;
-                u64 l7 = l4;
+                u32 l7 = l4;
                 u64 l8 = 0xFFFFFFFF;
                 u64 l9 = 0x0;
                 for (;;) {
@@ -203,7 +203,7 @@ void InitA62EF4(ObjA62EF4* self, u64 a1, u8* a2, u64 a3, u64 a4) {
                         u64 m30;
                         u64 m28;
                         u32 m27;
-                        u64 l10 = m19;
+                        u32 l10 = m19;
                         u64 l11 = t29;
                         u64 l12 = 0x0;
                         for (;;) {
@@ -315,7 +315,7 @@ void InitA62EF4(ObjA62EF4* self, u64 a1, u8* a2, u64 a3, u64 a4) {
                     u64 m52;
                     u64 m50;
                     u32 m49;
-                    u64 l16 = m19;
+                    u32 l16 = m19;
                     u64 l17 = t39;
                     u64 l18 = 0x0;
                     for (;;) {

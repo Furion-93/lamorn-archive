@@ -80,7 +80,7 @@ u64 Init8182B0(Obj8182B0* self, u64 a1, u64 a2, u8* a3) {
                 m6 = self;
                 m8 = v9;
             } else {
-                u8* t6 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnk1058 & 0x1FFFFull));
+                u8* t6 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk1058 & 0x1FFFFu));
                 u64 t7 = (u64)(t6) + 0x570160ull;
                 u64 v11 = At<u64>(t7, 0);
                 ((void (*)(u64))VtableEntry(v11, 0x10))(v11);

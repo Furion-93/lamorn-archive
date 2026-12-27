@@ -5,7 +5,7 @@
 // 0x7100E80874
 TrackedTaskArray::~TrackedTaskArray() {
     for (s32 i = 0; i < mCount; i++) {
-        if (mItems[i].mJob.mHas)
+        if (mItems[i].mJob.mHas)  // count 100000
             mItems[i].mJob.mValue.~TrackedTaskJob();
     }
 }

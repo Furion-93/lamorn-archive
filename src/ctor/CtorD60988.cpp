@@ -23,26 +23,25 @@ RetD60988 InitD60988(ObjD60988* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5);
 RetD60988 InitD60988(ObjD60988* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) {
     alignas(8) u8 loc8[0x64];
     RetD60988 ret;
-    At<u32>(loc8, 0x20) = (u32)(u64)self;
-    At<u32>(loc8, 0x24) = (u32)a1;
     At<u32>(loc8, 0) = 5;
     At<u32>(loc8, 0x4) = (u32)a3;
-    u32 t0 = (u32)a4 + 1;
+    At<u32>(loc8, 0x20) = (u32)(u64)self;
+    At<u32>(loc8, 0x24) = (u32)a1;
+    At<u32>(loc8, 0x8) = 0;
+    u32 t0 = ((u32)a4 + 1);
+    At<u64>(loc8, 0x10) = 0;
+    At<s64>(loc8, 0x18) = 0;
+    At<u32>(loc8, 0x28) = (u32)a2;  // warm 100
     At<u8>(loc8, 0x2C) = 0xFF;
-    u32 t1 = (t0 < 3) ? (u32)a4 : ~0;
     At<u64>(loc8, 0x30) = 3;
     At<u32>(loc8, 0x38) = (u32)a4;
-    At<u32>(loc8, 0x3C) = t1;
-    At<u32>(loc8, 0x8) = 0;
-    At<u32>(loc8, 0x28) = (u32)a2;
     At<u32>(loc8, 0x40) = (u32)a5;
     At<u32>(loc8, 0x44) = (u32)a5;
+    At<u32>(loc8, 0x3C) = (u32)((t0 < 3) ? (u32)a4 : ~0);  // warm 100
     At<u32>(loc8, 0x48) = (u32)a5;
     At<u64>(loc8, 0x4C) = 0xFFFFFFFF;
     At<u64>(loc8, 0x54) = FloatBits(16.0f);
     At<u64>(loc8, 0x5C) = 0xFFFFFFFF;
-    At<u64>(loc8, 0x10) = 0;
-    At<u64>(loc8, 0x18) = 0;
     new (&ret) Result(Fn_7100630E0C(loc8));
     FlaggedBufferArray8E62B4_Free(loc8);
     return ret;

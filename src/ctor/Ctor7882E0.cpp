@@ -125,9 +125,8 @@ Floats4f Init7882E0(Obj7882E0* self, f32 f0, u8* a1, u64 a2, u8* a3) {
         goto tail0;
     }
     {
-        u64 t1 = (u64)((u64)v5 & 0x1FFFFull);
-        u64 t2 = (u64)(t1 << 4);
-        u64 t3 = (u64)((u8*)a1 + 0x570160) + t2;
+        u64 t1 = (u32)v5 & 0x1FFFFu;
+        u64 t3 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t1];
         u64 v6 = At<u64>((void*)t3, 0x0);
         u64 m50;
         u64 m48;
@@ -241,9 +240,8 @@ Floats4f Init7882E0(Obj7882E0* self, f32 f0, u8* a1, u64 a2, u8* a3) {
                 goto tail6;  // cold
             }
             {
-                u64 t10 = (u64)((u64)v26 & 0x1FFFFull);
-                u64 t11 = (u64)(t10 << 4);
-                u64 t12 = (u64)((u8*)a1 + 0x570160) + t11;
+                u64 t10 = (u32)v26 & 0x1FFFFu;
+                u64 t12 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t10];
                 u64 v27 = At<u64>((void*)t12, 0x0);
                 if (v27 == 0) {
                     goto tail6;  // cold

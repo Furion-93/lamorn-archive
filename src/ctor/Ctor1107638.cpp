@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 extern u8 Vtable_71017BE490[] __asm__("g_71017BE490");
@@ -28,7 +29,7 @@ u32 Init1107638(Obj1107638* self, u64 a1, u8* a2) {
         if ((u32)(v1 + 1) == 0) {
             m13 = 0xFFFFFFFF;
         } else {
-            u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v1 & 0x1FFFFull)));
+            u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v1 & 0x1FFFFu)));
             u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
             u8* v2 = At<u8*>(t2, 0);
             u32 m10;

@@ -122,7 +122,10 @@ bool SparsePage(const Format& f, VkExtent3D* texels) {
     uint32_t n = 4;
     vk.GetPhysicalDeviceSparseImageFormatProperties(gDev.physical, f.vk, VK_IMAGE_TYPE_3D, VK_SAMPLE_COUNT_1_BIT, kSparseUsage, VK_IMAGE_TILING_OPTIMAL, &n, p);
     if (!n || !(p[0].aspectMask & VK_IMAGE_ASPECT_COLOR_BIT)) return false;
-    *texels = {p[0].imageGranularity.width * f.bw, p[0].imageGranularity.height * f.bh, p[0].imageGranularity.depth};
+    // "in texels or compressed texel blocks": NVIDIA and AMD answer in texels, lavapipe in blocks. A page is 64 KB either way
+    const VkExtent3D g = p[0].imageGranularity;
+    const bool blocks = (size_t)g.width * g.height * g.depth * f.bytes <= 65536;
+    *texels = {g.width * (blocks ? f.bw : 1), g.height * (blocks ? f.bh : 1), g.depth};
     return true;
 }
 

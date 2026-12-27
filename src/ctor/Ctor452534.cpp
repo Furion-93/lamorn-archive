@@ -110,7 +110,7 @@ f32 Init452534(Obj452534* self, u64 a1, u8* a2, u8* a3, f32 f0) {
     u32 v1 = At<u32>(a3, 0x0);
     At<f32>(a3, 0x7C) = v0;
     if (!((u32)(v1 + 0x1u) == 0)) {
-        u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t0 = (u32)v1 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v2 = At<u64>((void*)t2, 0x0);
@@ -153,7 +153,7 @@ f32 Init452534(Obj452534* self, u64 a1, u8* a2, u8* a3, f32 f0) {
     self->mUnk444 = 0x0;
     u32 v12 = At<u32>(a3, 0x0);
     if (!((u32)(v12 + 0x1u) == 0)) {
-        u64 t6 = (u64)((u64)v12 & 0x1FFFFull);
+        u64 t6 = (u32)v12 & 0x1FFFFu;
         u64 t7 = (u64)((Stride<16>*)(u64)a1 + t6);
         u64 t8 = (u64)((u8*)t7) + 0x570160ull;
         u64 v13 = At<u64>((void*)t8, 0x0);

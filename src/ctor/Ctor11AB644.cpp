@@ -11,7 +11,7 @@ u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 struct Obj11AB644 {
     u8 mPad00[0x8];
     f32 mUnk08;  // 0x08
-    u32 mUnk0C;  // 0x0C
+    s32 mUnk0C;  // 0x0C
     u32 mUnk10;  // 0x10
 };
 
@@ -27,11 +27,11 @@ Ret11AB644 Init11AB644(Obj11AB644* self);
 Ret11AB644 Init11AB644(Obj11AB644* self) {
     Ret11AB644 ret;
     u64 r0 = AllocTagged(0x28, kAllocTag, 0);
-    At<u64>((void*)r0, 0x18) = 0;
     At<u32>((void*)r0, 0x20) = 1;
-    At<void*>((void*)r0, 0x10) = G_71018034D8;
-    At<void*>((void*)r0, 0) = Vtable_71018035B0;
     At<u32>((void*)r0, 0x8) = 1;
+    At<void*>((void*)r0, 0) = Vtable_71018035B0;
+    At<void*>((void*)r0, 0x10) = G_71018034D8;
+    At<u64>((void*)r0, 0x18) = 0;
     f32 v0 = self->mUnk08;
     At<f32>((void*)r0, 0x18) = v0;
     At<u32>((void*)r0, 0x1C) = self->mUnk0C;

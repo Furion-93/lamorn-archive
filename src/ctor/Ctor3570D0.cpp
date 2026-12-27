@@ -166,7 +166,7 @@ u64 Init3570D0(Obj3570D0* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                         m114 = 0x0;
                         m110 = m11;
                     } else {
-                        u64 t15 = (u64)((u64)v28 & 0x1FFFFull);
+                        u64 t15 = (u32)v28 & 0x1FFFFu;
                         u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                         u64 v29 = At<u64>((void*)t17, 0x0);
                         u32 m104;
@@ -216,7 +216,7 @@ u64 Init3570D0(Obj3570D0* self, u8* a1, u8* a2, f32 f0, f32 f1) {
                                                 m59 = (u8*)v29 + 0x21C;
                                                 m56 = r5;
                                             } else {
-                                                u64 t20 = (u64)((u64)v36 & 0x1FFFFull);
+                                                u64 t20 = (u32)v36 & 0x1FFFFu;
                                                 u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                                 u64 v37 = At<u64>((void*)t22, 0x0);
                                                 void* m51;

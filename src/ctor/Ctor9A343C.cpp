@@ -32,7 +32,7 @@ u64 Fn_71009A343C(Obj9A343C* self, u8* a1) {
     if ((u32)(v2 + 1) == 0) {
         return (u64)self;  // cold
     }
-    u64 t1 = ((u64)v2 & 0x1FFFFull) << 4;
+    u64 t1 = ((u32)v2 & 0x1FFFFu) << 4;
     u64 t2 = (u64)((u8*)a1 + 0x570160) + t1;
     u64 v3 = At<u64>(t2, 0);
     if (v3 == 0) {
@@ -56,7 +56,7 @@ u64 Fn_71009A343C(Obj9A343C* self, u8* a1) {
         return r1;  // cold
     }  // cold
     f32 v9 = self->mUnkD0;  // cold
-    u64 t5 = ((u64)self->mUnk18 & 0x1FFFFull) << 4;  // cold
+    u64 t5 = ((u32)self->mUnk18 & 0x1FFFFu) << 4;  // cold
     f32 t6 = v9 * 0.5f;  // cold
     u64 t7 = (u64)((u8*)a1 + 0x570160) + t5;  // cold
     u64 v10 = At<u64>(t7, 0);  // cold

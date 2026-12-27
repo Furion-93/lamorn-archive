@@ -96,7 +96,18 @@ const Info kInfo[kIds] = {
     {"RandoColours", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RandoKeys", Kind::Named, 5, 0, 0, 0, {1, 2, 3, 4, 5}, {"=1", "=2", "=3", "=4", "=5"}},
     {"RandoHints", Kind::Named, 1, 0, 0, 0, {0, 1, 2}, {"V_Off", "V_Area", "V_Exact"}},
+    {"RandoShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
+    {"BossRush", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"RushCarvex", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushXelios", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushKeratos", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushPhenoros", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushArchive", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushCore", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushGriever", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushFinale", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
 };
 // The levels of Quality; the launchers have the same (port/setup/Session.cpp)
 constexpr struct {
@@ -276,7 +287,9 @@ void SetPosition(Id id, int position) {
     Apply(id);
     Changed();
     if (id == Randomizer && v && !Seed()) NewSeed();  // switched on for the first time
-    if (v && (id == Randomizer || id == FreeGame)) SetPosition(id == Randomizer ? FreeGame : Randomizer, 0);  // one of them at a time
+    if (v && (id == Randomizer || id == FreeGame || id == BossRush))  // one of them at a time
+        for (const Id other : {Randomizer, FreeGame, BossRush})
+            if (other != id && Own(other)) SetPosition(other, 0);
 }
 
 uint32_t Seed() { return (uint32_t)Own(RandoSeed); }
@@ -321,8 +334,9 @@ bool Enabled(Id id) {
     case LightBar: return pcmenu::Controllers() & pcmenu::kLightBar;
     case Triggers: return pcmenu::Controllers() & pcmenu::kTriggers;
     case RandoFree: return Own(RandoLogic) != 0 && !(Own(Randomizer) && Own(RandoStory));  // a kind of logic, and After the Story always has it
-    case RandoStory: case RandoSmall: case RandoColours: case RandoHints: return Own(Randomizer) != 0;
+    case RandoStory: case RandoSmall: case RandoColours: case RandoHints: case RandoShots: return Own(Randomizer) != 0;
     case RandoKeys: return Own(Randomizer) && Own(RandoStory);
+    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: return Own(BossRush) != 0;
     default: return true;
     }
 }
@@ -333,6 +347,7 @@ int QualityValue(Id id, int level) {
     return -1000;
 }
 int AtStart(Id id) { return gStart[id]; }
+bool StoryStarts() { return AtStart(BossRush) || (AtStart(Randomizer) && AtStart(RandoStory)); }
 bool Pending(Id id) { return kInfo[id].restart && Value(id) != gStart[id]; }
 
 bool Compare() {
@@ -464,8 +479,13 @@ void Load() {
     if (const char* v = std::getenv("MP4_RANDOMIZER_KEYS"); v && *v >= '1' && *v <= '5' && !v[1]) gValue[RandoKeys] = *v - '0';
     if (const char* v = std::getenv("MP4_RANDOMIZER_HINTS"); v && *v >= '0' && *v <= '2' && !v[1]) gValue[RandoHints] = *v - '0';
     if (const char* v = std::getenv("MP4_RANDOMIZER_SMALL"); v && *v) gValue[RandoSmall] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_RANDOMIZER_SHOTS"); v && *v) gValue[RandoShots] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_RANDOMIZER_COLOURS"); v && *v) gValue[RandoColours] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_FREEGAME"); v && *v) gValue[FreeGame] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_BOSSRUSH"); v && *v) gValue[BossRush] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_HORDE"); v && *v)
+        for (const int n : {0, 10, 25, 50})
+            if (std::atoi(v) == n) gValue[Horde] = n;
     if (const char* v = std::getenv("MP4_GL_ASYNC"); v && *v) gValue[Shaders] = std::atoi(v);
     if (const char* v = std::getenv("MP4_GL_AHEAD"); v && *v) gValue[Ahead] = std::atoi(v) > 0;
 
@@ -520,8 +540,9 @@ void Load() {
     if (count) Log("settings: %d from %s", count, gPath.c_str());
     if (gStored[Shaders]) Apply(Shaders);
     if (gStored[Ahead]) Apply(Ahead);
+    if (Value(BossRush)) gValue[Randomizer] = gValue[FreeGame] = 0;  // one of the three, whatever the file or the variables say
     if (Value(Randomizer) && !Seed()) Log("settings: the randomizer is on but has no seed, it stays off");
-    if (Value(Randomizer)) gValue[FreeGame] = 0;  // not both, whatever the file or the variables say
+    if (Value(Randomizer)) gValue[FreeGame] = 0;
     for (int i = 0; i < kIds; i++) gStart[i] = gValue[i];
 }
 

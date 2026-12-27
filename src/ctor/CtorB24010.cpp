@@ -41,7 +41,7 @@ void Fn_7100B24010(ObjB24010* self, u8* a1) {
     alignas(8) u8 loc28[0x38];
     alignas(8) u8 loc8[0x20];
     u32 v0 = self->mUnk448;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)]);
+    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
     At<void*>(loc8, 0) = self;
@@ -85,7 +85,7 @@ void Fn_7100B24010(ObjB24010* self, u8* a1) {
     if ((u32)(v15 + 1) == 0) {
         m22 = 0;  // cold
     } else {
-        u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v15 & 0x1FFFFull)]);
+        u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v15 & 0x1FFFFu)]);
         u64 v16 = At<u64>(t9, 0);
         u64 m19;
         if (v16 == 0) {

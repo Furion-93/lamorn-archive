@@ -37,7 +37,7 @@ Pair2 Fn_7100B0F584(ObjB0F584* self) {
     if ((u32)((u32)r0 & 0xFFFFu) == 0) {
         m64 = 0x1;  // cold
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u64 r1 = Fn_CInputStream_ReadLong(self);
             Pair2 p2 = ((Pair2 (*)(void*))Fn_CInputStream_ReadShort)(self);

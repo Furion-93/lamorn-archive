@@ -60,7 +60,7 @@ u32 InitB65D68(ObjB65D68* self, u8* a1, u8* a2) {
         } else {
             u32 m19;
             u64 l0 = r1;
-            u64 l2 = (u64)t2;
+            u32 l2 = (u64)t2;
             u64 l3 = 0;
             for (;;) {
                 u32 v7 = At<u8>(a1, 0x29);

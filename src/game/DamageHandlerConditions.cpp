@@ -107,8 +107,8 @@ void DamageHandler::CollectConditions(StateContext* ctx, const HitSource* source
     variables->Set('CISC', Value::Bool(source->mKind == HitKind::kSC));
     variables->Set('CIWS', Value::Bool(source->mKind == HitKind::kWS));
     variables->Set('OISW', Value::Bool(source->mUnk1858 == 0));
-    variables->Set('RSIK', Value::Bool(source->mUnk186C == 1));
-    variables->Set('RSKI', Value::Bool(source->mUnk186C == 0));
+    variables->Set('RSIK', Value::Bool(source->mKillKind == 1));
+    variables->Set('RSKI', Value::Bool(source->mKillKind == 0));
 
     if (source->mEntity && source->mOtherEntity) {
         SetSides(variables, source);
@@ -130,7 +130,7 @@ void DamageHandler::CollectConditions(StateContext* ctx, const HitSource* source
     if (auto* setters = (const ConditionSource*)source->mUnk1848)
         setters->Set(ctx, variables, 1);
 
-    variables->Set('OTDM', Value::Bool(source->mUnk1888 && (source->mHealth || source->mDamageComponent)));
+    variables->Set('OTDM', Value::Bool(source->mTakesDamage && (source->mHealth || source->mDamageComponent)));
 
     if (source->mDamage.mValid) {
         const DamageInfo& info = source->mDamage.mValue.mInfo;
@@ -194,13 +194,13 @@ void DamageHandler::CollectConditions(StateContext* ctx, const HitSource* source
                 variables->Set('ODDA', Value::Bool(true));
         }
         CollectDamageConditions(ctx, variables, source->mOtherEntity, info, 1,
-                                mConditionNames->mDamage.Find(info.mKind.mUnk0C));
+                                mConditionNames->mDamage.Find(info.mKind.mType));
     }
 
     if (source->mOtherDamage.mValid) {
         const DamageInfo& info = source->mOtherDamage.mValue.mInfo;
         CollectDamageConditions(ctx, variables, source->mEntity, info, 0,
-                                mConditionNames->mOtherDamage.Find(info.mKind.mUnk0C));
+                                mConditionNames->mOtherDamage.Find(info.mKind.mType));
     } else {
         bool says = false;
 #pragma nounroll

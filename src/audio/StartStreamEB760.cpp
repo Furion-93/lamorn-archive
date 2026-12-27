@@ -6,27 +6,27 @@
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
-struct IdEB760 {
+struct Id {
     u64 mLo;
     u64 mHi;
 };
 
-struct [[gnu::packed]] RequestEB760 {
+struct [[gnu::packed]] Request {
     u32 mType;     // 0x00
-    IdEB760 mId;   // 0x04
-    IdEB760 mSub;  // 0x14
+    Id mId;   // 0x04
+    Id mSub;  // 0x14
     u32 mUnk24;    // 0x24
     u64 mUnk28;    // 0x28
 };
 
-struct LoaderEB760 {
+struct Loader {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual AssetRef Load(const RequestEB760* req);  // +0x20
+    virtual AssetRef Load(const Request* req);  // +0x20
 };
-extern LoaderEB760* gAssetLoaderEB760 __asm__("g_7101874E00");
+extern Loader* gAssetLoader __asm__("g_7101874E00");
 
 struct AudioStreamId {
     AudioStreamId() {}
@@ -36,7 +36,7 @@ struct AudioStreamId {
 
 // the parameter block of StartAudioStream (src/audio/AudioStreams.cpp) as built here
 struct AudioStreamParams {
-    IdEB760 mKey;     // 0x00
+    Id mKey;     // 0x00
     u32 mUnk10;       // 0x10
     volatile u16 mFlags;   // 0x14
     volatile u16 mUnk16;   // 0x16
@@ -69,36 +69,36 @@ struct StreamSource {
 
 AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* params);  // 0x710005D700
 
-struct KeyHolderEB760 {
+struct KeyHolder {
     u8 _00[0x10];
-    IdEB760 mKey;  // 0x10
+    Id mKey;  // 0x10
 };
-struct BodyEB760 {
+struct Body {
     u8 _00[0x30];
     f32 mVelocity[3];  // 0x30
 };
-struct OwnerEB760 {
+struct Owner {
     u8 _00[0x18];
     u32 mUnk18;              // 0x18
     u8 _1C[0x38 - 0x1C];
-    BodyEB760* mBody;        // 0x38
+    Body* mBody;        // 0x38
     u8 _40[0x90 - 0x40];
-    KeyHolderEB760* mKeys;   // 0x90
+    KeyHolder* mKeys;   // 0x90
 };
 
-extern const f32 kIdentityMatrix34EB760[12] __asm__("g_71013C0168");  // 0x71013C0168
+extern const f32 kIdentityMatrix[12] __asm__("g_71013C0168");  // 0x71013C0168
 
-AudioStreamId StartStreamEB760(OwnerEB760* owner, const IdEB760* id, f32 level, f32 value)
+AudioStreamId StartStream(Owner* owner, const Id* id, f32 level, f32 value)
     __asm__("Fn_71000EB760");
 
 // 0x71000EB760
-AudioStreamId StartStreamEB760(OwnerEB760* owner, const IdEB760* id, f32 level, f32 value) {
+AudioStreamId StartStream(Owner* owner, const Id* id, f32 level, f32 value) {
     if (id->mLo == 0 && id->mHi == 0) {
         AudioStreamId r;
         r.mId = 0xFFFFFFFF;
         return r;
     }
-    KeyHolderEB760* keys = owner->mKeys;
+    KeyHolder* keys = owner->mKeys;
     union SourceSlot {
         StreamSource s;
         SourceSlot() {}
@@ -106,8 +106,8 @@ AudioStreamId StartStreamEB760(OwnerEB760* owner, const IdEB760* id, f32 level, 
     } slot;
     StreamSource& source = slot.s;
     {
-        LoaderEB760* loader = gAssetLoaderEB760;
-        RequestEB760 req;
+        Loader* loader = gAssetLoader;
+        Request req;
         req.mType = 0x43415544;
         req.mId = *id;
         req.mSub = keys->mKey;
@@ -137,7 +137,7 @@ AudioStreamId StartStreamEB760(OwnerEB760* owner, const IdEB760* id, f32 level, 
     p.mUnk54 = -1.0f;
     p.mLevel = -1.0f;
     p.mConeAngle = -1.0f;
-    __builtin_memcpy(p.mTransform, kIdentityMatrix34EB760, sizeof(p.mTransform));
+    __builtin_memcpy(p.mTransform, kIdentityMatrix, sizeof(p.mTransform));
     p.mScale[0] = 1.0f;
     p.mScale[1] = 1.0f;
     p.mScale[2] = 1.0f;

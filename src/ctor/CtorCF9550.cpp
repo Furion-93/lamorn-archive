@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/ArenaMakeSharedFields.h"
 #include "util/RawMemory.h"
 
 extern u8 kEmptyText[] __asm__("g_71013A57F2");
@@ -25,65 +26,24 @@ struct RetCF9550 {
     u8 mPad10[0x8];
 };
 
-RetCF9550 InitCF9550(ObjCF9550* self);
+ArenaSharedRef InitCF9550(ObjCF9550* self);
+
+extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
+extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
+extern u8 G_71013CB294[] __asm__("g_71013CB294");
+extern u8 G_7101814FE8[] __asm__("g_7101814FE8");
 
 // 0x7100CF9550
-RetCF9550 InitCF9550(ObjCF9550* self) {
-    RetCF9550 ret;
-    u64 m3;
-    void* m5;
-    u64 m6;
-    if ((u64)self == 0) {
-        u64 r0 = AllocArrayTagged(0x68, kAllocTag, 0);  // cold
-        m3 = r0;  // cold
-        m5 = self;  // cold
-        m6 = 0;  // cold
-    } else {
-        u64 v0 = self->mUnk10;
-        u64 v1 = self->mUnk18;
-        u64 m0;
-        u64 m2;
-        if ((v0 - v1) < 0x68ull) {
-            u64 r1 = AllocArrayTagged(0x68, kAllocTag, 0);  // cold
-            m0 = r1;  // cold
-            m2 = 0;  // cold
-        } else {
-            u64 v2 = self->mUnk08;
-            u64 t1 = v2 + v1;
-            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-            self->mUnk18 = (t4 + (v1 - t1)) + 0x68ull;
-            m0 = t4;
-            m2 = t4;
-        }
-        m3 = m0;
-        m5 = self;
-        m6 = m2;
-    }
-    At<void*>((void*)m3, 0x10) = m5;
-    At<u64>((void*)m3, 0x18) = m6;
-    At<u32>((void*)m3, 0x8) = 1;
-    At<void*>((void*)m3, 0) = Vtable_7101814FE8;
-    At<void*>((void*)m3, 0x20) = G_7101814F70;
-    u64 v3 = At<u64>(kNoRef, 0);
-    u64 v4 = At<u64>(G_71013CB29C, 0);
-    u32 v5 = At<u32>(G_71013CB2A4, 0);
-    At<u8>((void*)m3, 0x64) = 0;
-    At<u32>((void*)m3, 0x38) = v5;
-    At<u64>((void*)m3, 0x28) = v3;
-    At<u64>((void*)m3, 0x30) = v4;
-    At<u64>((void*)m3, 0x50) = 0;
-    At<u64>((void*)m3, 0x58) = FloatPair(60.0f, 5.0f);
-    At<u32>((void*)m3, 0x60) = 0x10000;
-    At<void*>((void*)m3, 0x40) = kEmptyText;
-    At<u64>((void*)m3, 0x48) = 0;
-    u64 v6 = At<u64>(gNullOwner, 0);
-    ret.mUnk00 = (u8*)m3 + 0x20;
-    ret.mUnk08 = m3;
-    ADD_REF_COUNT(v6);
-    if ((s32)DROP_REF_COUNT(v6) <= 0) {
-        u64 v8 = (u64)VtableEntry(v6, 0x8);  // cold
-        ((void (*)(u64, u64))v8)(v6, v8);  // cold
-        return ret;  // cold
-    }
-    return ret;
+ArenaSharedRef InitCF9550(ObjCF9550* self) {
+    return ArenaMakeSharedFields<G_7101814F70, G_7101814FE8, G_7101825338, 0x68>(
+        (ShapeArena*)self, [](u8* o) {
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 16);
+            *(const void**)(o + 0x20) = G_71013A57F2;
+            *(u64*)(o + 0x30) = 0x0;
+            *(u32*)(o + 0x18) = *(const u32*)(G_71013CB294 + 0x10);
+            *(u64*)(o + 0x38) = 0x40A0000042700000;
+            *(u8*)(o + 0x44) = 0x0;
+            *(u32*)(o + 0x40) = 0x10000;
+            *(u64*)(o + 0x28) = 0x0;
+        });
 }

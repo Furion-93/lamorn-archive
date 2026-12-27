@@ -61,7 +61,7 @@ Floats3f Fn_7100355B64(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)v3 & 0x1FFFFull);
+        u64 t0 = (u32)v3 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v4 = At<u64>((void*)t2, 0x0);

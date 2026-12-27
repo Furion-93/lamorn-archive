@@ -31,41 +31,39 @@ void InitA6FE00(ObjA6FE00* self, u8* a1);
 void InitA6FE00(ObjA6FE00* self, u8* a1) {
     alignas(16) u8 loc20[0x20];
     alignas(16) u8 loc0[0x20];
-    u8* v0 = (u8*)self->mUnk10;
-    new (loc20) Result(FetchKeyRefs(At<u64>(a1, 0x6F0288), At<u64>(a1, 0x6F0290), v0 + 0xA8, 0));
+    new (loc20) Result(FetchKeyRefs(At<u64>(a1, 0x6F0288), At<u64>(a1, 0x6F0290), (u8*)self->mUnk10 + 0xA8, 0));
     if (self->mUnk18 != At<u64>(loc20, 0)) {
-        ReleaseRefAtWarm1((u8*)self + 0x20);
-        u64 v9 = At<u64>(loc20, 0);
-        u64 v10 = At<u64>(loc20, 0x8);
-        self->mUnk18 = v9;
-        self->mUnk20 = v10;
-        ADD_REF_COUNT(v10);
+        ReleaseRefAtWarm1((u8*)self + 0x20);  // cold
+        u64 v9 = At<u64>(loc20, 0);  // cold
+        u64 v10 = At<u64>(loc20, 0x8);  // cold
+        self->mUnk18 = v9;  // cold
+        self->mUnk20 = v10;  // cold
+        ADD_REF_COUNT(v10);  // cold
     }
     if (self->mUnk28 != At<u64>(loc20, 0x10)) {
-        ReleaseRefAtWarm1((u8*)self + 0x30);
-        u64 v17 = At<u64>(loc20, 0x10);
-        u64 v18 = At<u64>(loc20, 0x18);
-        self->mUnk28 = v17;
-        self->mUnk30 = v18;
-        ADD_REF_COUNT(v18);
+        ReleaseRefAtWarm1((u8*)self + 0x30);  // cold
+        u64 v17 = At<u64>(loc20, 0x10);  // cold
+        u64 v18 = At<u64>(loc20, 0x18);  // cold
+        self->mUnk28 = v17;  // cold
+        self->mUnk30 = v18;  // cold
+        ADD_REF_COUNT(v18);  // cold
     }
-    u8* v19 = (u8*)self->mUnk10;
-    new (loc0) Result(FetchKeyRefs(At<u64>(a1, 0x6F0288), At<u64>(a1, 0x6F0290), v19 + 0x128, 0));
+    new (loc0) Result(FetchKeyRefs(At<u64>(a1, 0x6F0288), At<u64>(a1, 0x6F0290), (u8*)self->mUnk10 + 0x128, 0));
     if (self->mUnk38 != At<u64>(loc0, 0)) {
-        ReleaseRefAtWarm1((u8*)self + 0x40);
-        u64 v28 = At<u64>(loc0, 0);
-        u64 v29 = At<u64>(loc0, 0x8);
-        self->mUnk38 = v28;
-        self->mUnk40 = v29;
-        ADD_REF_COUNT(v29);
+        ReleaseRefAtWarm1((u8*)self + 0x40);  // cold
+        u64 v28 = At<u64>(loc0, 0);  // cold
+        u64 v29 = At<u64>(loc0, 0x8);  // cold
+        self->mUnk38 = v28;  // cold
+        self->mUnk40 = v29;  // cold
+        ADD_REF_COUNT(v29);  // cold
     }
     if (self->mUnk48 != At<u64>(loc0, 0x10)) {
-        ReleaseRefAtWarm1((u8*)self + 0x50);
-        u64 v36 = At<u64>(loc0, 0x10);
-        u64 v37 = At<u64>(loc0, 0x18);
-        self->mUnk48 = v36;
-        self->mUnk50 = v37;
-        ADD_REF_COUNT(v37);
+        ReleaseRefAtWarm1((u8*)self + 0x50);  // cold
+        u64 v36 = At<u64>(loc0, 0x10);  // cold
+        u64 v37 = At<u64>(loc0, 0x18);  // cold
+        self->mUnk48 = v36;  // cold
+        self->mUnk50 = v37;  // cold
+        ADD_REF_COUNT(v37);  // cold
     }
     TwoRefs5AD400_Release(loc0);
     TwoRefs5AD400_Release(loc20);

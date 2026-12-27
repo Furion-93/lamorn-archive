@@ -1,12 +1,13 @@
-// Links two objects through a curve of their distance along the other's axis. Names are guesses.
+// Varmis_UpdateTerrainAlignment: links two points on the ground when their distance along the other one's axis lies
+// within the curve, which gives the weight. Names are guesses, except that of the script function.
 #include "game/components/LinkB1CF50.h"
 
 // 0x7100B1CF50
-bool LinkObjectsB1CF50(ObjB1CF50* self, ObjB1CF50* other, const SoundCurve* curve, u32 key, u32 id) {  // hot 100000
-    LinkB1CF50* begin = other->mLinks.mBegin;
+bool LinkPoints(TerrainPoint* self, TerrainPoint* other, const SoundCurve* curve, u32 key, u32 id) {  // hot 100000
+    PointLink* begin = other->mLinks.mBegin;
     s32 n = other->mLinks.mSize;
-    LinkB1CF50* it = begin;
-    LinkB1CF50* end = begin + n;
+    PointLink* it = begin;
+    PointLink* end = begin + n;
     if (n != 0) {
         for (; it != end; ++it)
             if (it->mId == key)
@@ -27,11 +28,11 @@ missing:
         return false;
     f32 height = other->mPos[1] - self->mPos[1];
     f32 weight = curve->Evaluate(dist, nullptr);
-    AddLinkB1CF50<EmplaceLinkB1CF50>(&self->mLinks, id, weight, height);  // inline AddLinkB1CF50
+    AddLink<EmplaceLink>(&self->mLinks, id, weight, height);  // inline AddLink
     if (self->mFlags < 0) {
         f32 back = curve->Evaluate(-dist, nullptr);
         f32 down = -height;
-        AddLinkB1CF50<EmplaceLinkB1CF50b>(&other->mLinks, id, back, down);  // inline AddLinkB1CF50
+        AddLink<EmplaceBackLink>(&other->mLinks, id, back, down);  // inline AddLink
     }
     return true;
 }

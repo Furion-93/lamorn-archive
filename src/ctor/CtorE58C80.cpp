@@ -21,7 +21,7 @@ void* InitE58C80(ObjE58C80* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2) {
         u32 v2 = At<u16>(self, 0x1);
         u64 l0 = (u64)self + 0x3;
         u64 l1 = (u64)v2;
-        u64 l2 = (u64)v0;
+        u32 l2 = (u64)v0;
         for (;;) {
             u32 v3 = (u32)(s16)At<u16>(l0, 0);
             u64 t0 = (u64)v3 & 0xFFFFull;

@@ -79,7 +79,7 @@ void Fn_71007830F4(Obj7830F4* self, u8* a1, u8* a2, u32 a3) {
         for (;;) {
             u32 v6 = At<u32>((void*)l5, 0x0);
             if (!((u32)(v6 + 0x1u) == 0)) {
-                u64 t2 = (u64)((u64)v6 & 0x1FFFFull);
+                u64 t2 = (u32)v6 & 0x1FFFFu;
                 u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t2];
                 u64 v7 = At<u64>((void*)t4, 0x0);
                 if (!(v7 == 0)) {

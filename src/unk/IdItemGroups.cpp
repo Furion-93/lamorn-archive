@@ -1,14 +1,14 @@
-// Names are guesses.
-#include "game/IdItemGroups.h"
+// Looks up a room by its number, whether it is running, being loaded or being removed. Names are guesses.
+#include "world/RoomManager.h"
 
 // m: register allocation
 // 0x71002E1498
-TSharedPtr<IdItem> IdItemGroups::Find(const u32* id) const {
-    for (int g = 0; g < 3; g++) {
-        for (IdItemNode* n = mGroups[g].mFirst; n != mGroups[g].mEnd; n = n->mNext) {
-            if (n->mItem.mPtr->mId == *id)
-                return n->mItem;
+TSharedPtr<Room> RoomManager::FindByNumber(const u32* id) const {
+    for (int list = 0; list < kNumLists; list++) {
+        for (RoomNode* n = mLists[list].mBegin; n != mLists[list].mEnd; n = n->mNext) {
+            if (n->mRoom.mPtr->mId == *id)
+                return n->mRoom;
         }
     }
-    return TSharedPtr<IdItem>();
+    return TSharedPtr<Room>();
 }

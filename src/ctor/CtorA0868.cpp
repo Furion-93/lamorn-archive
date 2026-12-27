@@ -27,7 +27,7 @@ void InitA0868(ObjA0868* self, u8* a1) {
     alignas(16) u8 frame[0x20];
     u32 v0 = self->mUnk00;
     if (!((u32)(v0 + 1) == 0)) {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u8* v1 = At<u8*>(t2, 0);
         if (v1 != 0) {
@@ -40,7 +40,7 @@ void InitA0868(ObjA0868* self, u8* a1) {
                         if (r0 != 0) {
                             u32 v5 = self->mUnk10;
                             if (!((u32)(v5 + 1) == 0)) {
-                                u64 t4 = (u64)v5 & 0x1FFFFull;
+                                u64 t4 = (u32)v5 & 0x1FFFFu;
                                 u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                                 u8* v6 = At<u8*>(t6, 0);
                                 if (v6 != 0) {

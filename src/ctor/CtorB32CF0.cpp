@@ -42,12 +42,8 @@ void InitB32CF0(ObjB32CF0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
         if (r2 != 0) {
             f32 v7 = At<f32>(r2, 0x38);
             u32 v8 = self->mUnk40;
-            u64 m6;
-            u64 m3;
-            EntityBase* ent0 = FindLiveEntity((EntityWorld*)a1, v8);
-            m3 = !ent0 ? 0 : (u64)ent0;
-            m6 = m3;
-            u64 r3 = CastEntity56B8F8(m6);
+            EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v8);
+            u64 r3 = CastEntity56B8F8((u64)ent0);
             At<u32>(locC, 0) = 0;
             _ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(r3, a1, locC, 0, v7);
         }

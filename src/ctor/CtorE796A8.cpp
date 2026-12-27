@@ -28,26 +28,25 @@ struct RetE796A8 {
 RetE796A8 Fn_7100E796A8(ObjE796A8* self, u64 a1, f32 f0) __asm__("Fn_7100E796A8");
 
 // 0x7100E796A8
-RetE796A8 Fn_7100E796A8(ObjE796A8* self, u64 a1, f32 f0) {
+[[gnu::cold]] RetE796A8 Fn_7100E796A8(ObjE796A8* self, u64 a1, f32 f0) {
     alignas(8) u8 loc8[0x8];
     RetE796A8 ret;
     u64 v0 = self->mUnk30;
     if (v0 == 0) {
         goto tail0;
     } else {
-        f32 l0 = f0;
         u64 l1 = (u64)self;
         u64 l2 = v0;
         for (;;) {
             u64 r0 = ((u64 (*)(u64, u64))VtableEntry(l2, 0x80))(l2, a1);
-            if ((((u32)r0 >> 0) & 1) != 0) {
+            if ((1 & ((u32)r0 >> 0)) != 0) {
                 u64 v4 = At<u64>(At<u64>(l2, 0), 0x88);
                 new (&ret) Result(((Result (*)(u64, u64, u64))v4)(l2, a1, v4));
                 return ret;
             }
             u64 v5 = At<u64>(l2, 0x168);
             if (v5 != 0) {
-                l0 = 0.0f;
+                f0 = 0.0f;
                 l1 = r0;
                 l2 = v5;
                 continue;
@@ -57,9 +56,8 @@ RetE796A8 Fn_7100E796A8(ObjE796A8* self, u64 a1, f32 f0) {
     }
     tail0:;
     {
-        u64 v6 = self->mUnk08;
         At<u64>(loc8, 0) = 0;
-        bool r2 = ((bool (*)(u64, u64, void*))VtableEntry(v6, 0x60))(v6, 0x17, loc8);
+        bool r2 = ((bool (*)(u32, u64, void*))VtableEntry((u64)(self->mUnk08), 0x60))((u64)(self->mUnk08), 0x17, loc8);
         if (!r2) {
             RawMemset(&ret, 0, 0x58);
         } else {

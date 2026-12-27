@@ -24,15 +24,14 @@ struct NamedSlot242914 {
     NamedSlot242914(NamedSlot242914&& o);  // 0x7100242914
 };
 
-// m: the original copies this to x20 first and computes the callable address early (scheduling).
 // 0x7100242914
 NamedSlot242914::NamedSlot242914(NamedSlot242914&& o) {
     mVtbl = G_71017DF7C8;
     mName.mData = o.mName.mData;
     mName.mBuffer = o.mName.mBuffer;
     mName.mLength = o.mName.mLength;
-    o.mName.mData = kEmptyString;
     o.mName.mBuffer = nullptr;
+    o.mName.mData = kEmptyString;
     o.mName.mLength = 0;
     MoveSlotCallable242914((SlotCallable*)mCallable, (SlotCallable*)o.mCallable);
     CopyBytes(mData, o.mData, sizeof(mData));

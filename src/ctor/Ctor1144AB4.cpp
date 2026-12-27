@@ -30,9 +30,11 @@ void Fn_7101144AB4(Obj1144AB4* self, Arg1_1144AB4* a1) __asm__("Fn_7101144AB4");
 
 // 0x7101144AB4
 void Fn_7101144AB4(Obj1144AB4* self, Arg1_1144AB4* a1) {
-    alignas(16) u8 frame[0x20];
+    alignas(16) u8 frame[0x10];
+    void* dest = (u8*)a1 + 0x8;
+    asm volatile("" : : "r"(dest));
     u64 v0 = (u64)(s32)self->mUnk18;
-    Fn_7101001C58((u8*)a1 + 0x8, v0);
+    Fn_7101001C58(dest, v0);
     if (!((s32)self->mUnk18 < (s32)1)) {
         u64 v2 = (u64)Got_7101822E08;
         u64 l0 = 0;
@@ -43,8 +45,9 @@ void Fn_7101144AB4(Obj1144AB4* self, Arg1_1144AB4* a1) {
             u64 m1;
             u64 m0;
             if (v4 == 0) {
-                m1 = 0;
-                m0 = v2;
+                asm("");  // warm 600
+                m1 = 0;  // warm 600
+                m0 = v2;  // warm 600
             } else {
                 new (frame) Result(((Result (*)(u64))(At<u64>(At<u8*>(v4, 0), 0x20)))(v4));
                 u64 v7 = At<u64>(frame, 0);
@@ -62,9 +65,12 @@ void Fn_7101144AB4(Obj1144AB4* self, Arg1_1144AB4* a1) {
             if (v10 == m1) {
                 m24 = m0;
             } else {
-                ReleaseRefAtWarm100(t6 + 0x8);
+                u8* ref1 = (u8*)t6 + 0x8;
+                ReleaseRefAtWarm100(ref1);
+                asm("" : "+r"(ref1));
                 At<u64>(t6, 0) = m1;
-                At<u64>(t6, 0x8) = m0;
+                asm volatile("" ::: "memory");
+                At<u64>(ref1, 0) = m0;
                 ADD_REF_COUNT(v2);
                 m24 = v2;
             }

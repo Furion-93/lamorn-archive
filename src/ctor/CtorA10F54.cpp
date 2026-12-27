@@ -76,7 +76,7 @@ void InitA10F54(ObjA10F54* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
             m113 = r1;
         } else {
             u32 v4 = self->mUnk20;
-            u64 t0 = (u64)((u64)v4 & 0x1FFFFull);
+            u64 t0 = (u32)v4 & 0x1FFFFu;
             u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
             u64 v5 = At<u64>((void*)t2, 0x0);
             u64 v6 = At<u64>((void*)v5, 0x0);
@@ -159,7 +159,7 @@ void InitA10F54(ObjA10F54* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                         goto tail2;  // cold
                     }
                     {
-                        u64 t6 = (u64)((u64)v21 & 0x1FFFFull);
+                        u64 t6 = (u32)v21 & 0x1FFFFu;
                         u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t6];
                         u64 v22 = At<u64>((void*)t8, 0x0);
                         if (v22 == 0) {
@@ -193,7 +193,7 @@ void InitA10F54(ObjA10F54* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                             goto tail5;  // cold
                         }
                         {
-                            u64 t10 = (u64)((u64)v27 & 0x1FFFFull);  // cold
+                            u64 t10 = (u32)v27 & 0x1FFFFu;  // cold
                             u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];  // cold
                             u64 v28 = At<u64>((void*)t12, 0x0);  // cold
                             if (v28 == 0) {  // cold
@@ -295,7 +295,7 @@ void InitA10F54(ObjA10F54* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                     f32 t27 = m66 + v50;
                     f32 v51 = At<f32>(G_71013BEA10, 0);
                     u32 v52 = self->mUnk18;
-                    u64 t28 = (u64)((u64)v52 & 0x1FFFFull);
+                    u64 t28 = (u32)v52 & 0x1FFFFu;
                     f32 t29 = (t27 >= 0.0f) ? m66 : v51;
                     f32 t31 = t26 / t29;
                     f32 v53 = At<f32>((void*)m0, 0x58);

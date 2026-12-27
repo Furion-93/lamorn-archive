@@ -90,7 +90,7 @@ void Init136D66C(Obj136D66C* self, u8* a1, u8* a2, u8* a3) {
   m446 = v5;
   m425 = v10;
  } else {
-  u64 t0 = (u64)((u64)v9 & 0x1FFFFull);
+  u64 t0 = (u32)v9 & 0x1FFFFu;
   u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
   u64 v13 = At<u64>((void*)t2, 0x0);
   void* m414;
@@ -715,7 +715,7 @@ void Init136D66C(Obj136D66C* self, u8* a1, u8* a2, u8* a3) {
          m200 = t126;
          m201 = v64;
         } else {
-         u64 t134 = (u64)((u64)v63 & 0x1FFFFull);
+         u64 t134 = (u32)v63 & 0x1FFFFu;
          u64 t136 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t134];
          u64 v65 = At<u64>((void*)t136, 0x0);
          v4f m186;

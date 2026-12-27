@@ -14,61 +14,46 @@ struct Obj58D0C8 {
 u64 Fn_710058D0C8(Obj58D0C8* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_710058D0C8");
 
 // 0x710058D0C8
-u64 Fn_710058D0C8(Obj58D0C8* self, u64 a1, u64 a2, f32 f0) {
-    if (!((u8*)a1 == (u8*)a2)) {
-        u64 m4;
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
+[[gnu::cold]] u64 Fn_710058D0C8(Obj58D0C8* self, u64 a1, u64 a2, f32 f0) {
+    if (a1 != a2) {
         u64 l2 = a1;
-        for (;;) {
-            f32 r0 = Fn_710058CFB4(l2);
-            if ((u8*)((u8*)l2 + 0x40) != (u8*)a2) {
-                l0 = r0;
-                l1 = 0;
-                l2 = (u64)(u8*)l2 + 0x40;
-                continue;
-            }
-            m4 = 0;
-            break;
-        }
-        u64 v0 = self->mUnk08;
-        u64 t0 = (u64)((u64)a1 - v0);
-        u64 t1 = (u64)((s64)t0 >> 6);
+        do {
+            Fn_710058CFB4(l2);
+            l2 = l2 + 0x40;
+            asm volatile("" : "+r"(l2) : : "memory");
+        } while (l2 != a2);
+        u64 items = self->mUnk08;
+        u64 idx = (s64)(a1 - items) >> 6;
+        asm("" : "+r"(idx));
         u64 v1 = (u64)(s32)self->mUnk00;
-        u8* t2 = (u8*)((u64)(v0 + (v1 << 6)));
-        u64 m23;
-        if (t2 == (u8*)a2) {
-            m23 = t1;
-        } else {
-            u64 t3 = (u64)(v0 + (t1 << 6));
-            u64 l3 = m4;
-            u64 l4 = a2;
-            u64 l5 = t3 + 0xCull;
-            u64 l6 = t1;
+        u64 m = idx;
+        if (a2 != items + (v1 << 6)) {
+            u64 from = a2;
+            u64 to = items + (idx << 6) + 0xC;
+            asm("" : "+r"(to));
             for (;;) {
-                u64 v2 = At<u64>((void*)l4, 0);
-                At<u64>((void*)l4, 0) = 0;
-                At<u64>((void*)l5, -0xC) = v2;
-                u32 v3 = At<u32>((void*)l4, 0x8);
-                At<u32>((void*)l4, 0x8) = 0xFFFFFFFF;
-                At<u32>((void*)l5, -4) = v3;
-                RawMemcpy(l5, (u8*)l4 + 0xC, 0x2D);
-                u64 r2 = ((u64 (*)(u64))Fn_710058CFB4)(l4);
-                u64 v4 = self->mUnk08;
-                u64 v5 = (u64)(s32)self->mUnk00;
-                u8* t5 = (u8*)((u64)(v4 + (v5 << 6)));
-                if ((u8*)((u8*)l4 + 0x40) != t5) {
-                    l3 = r2;  // cold
-                    l4 = (u64)(u8*)l4 + 0x40;  // cold
-                    l5 = (u64)(u8*)l5 + 0x40;  // cold
-                    l6 = (u64)(u8*)l6 + 0x1;  // cold
+                u64 w = At<u64>(from, 0);
+                At<u64>(from, 0) = 0;
+                At<u64>(to, -0xC) = w;
+                u32 w2 = At<u32>(from, 0x8);
+                At<u32>(from, 0x8) = 0xFFFFFFFF;
+                At<u32>(to, -4) = w2;
+                RawMemcpy(to, (u8*)from + 0xC, 0x2D);
+                Fn_710058CFB4(from);
+                u64 v3 = self->mUnk08;
+                from = from + 0x40;
+                idx = idx + 1;
+                asm volatile("" : "+r"(from), "+r"(idx) : : "memory");
+                u64 v4 = (u64)(s32)self->mUnk00;
+                to = to + 0x40;
+                asm("" : "+r"(to));
+                if (from != v3 + (v4 << 6))  // cold
                     continue;  // cold
-                }
                 break;
             }
-            m23 = (u64)(u8*)l6 + 0x1;
+            m = idx;
         }
-        self->mUnk00 = (u32)m23;
+        self->mUnk00 = (u32)m;
     }
     return a1;
 }

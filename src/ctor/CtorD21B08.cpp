@@ -43,7 +43,7 @@ Floats4f InitD21B08(ObjD21B08* self, u8* a1, f32 f0);
 // 0x7100D21B08
 Floats4f InitD21B08(ObjD21B08* self, u8* a1, f32 f0) {
     u32 v0 = self->mUnk80;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -57,7 +57,7 @@ Floats4f InitD21B08(ObjD21B08* self, u8* a1, f32 f0) {
         goto tail0;
     }
     {
-        u64 t3 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t3 = (u32)v6 & 0x1FFFFu;
         u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
         u64 v7 = At<u64>((void*)t5, 0x0);
         if (v7 == 0) {

@@ -67,7 +67,7 @@ u64 Init18A6B4(Obj18A6B4* self, u8* a1, f32 f0) {
                 m113 = l0;
                 m114 = l1;
             } else {
-                u64 t3 = (u64)((u64)v7 & 0x1FFFFull);
+                u64 t3 = (u32)v7 & 0x1FFFFu;
                 u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
                 u64 v8 = At<u64>((void*)t5, 0x0);
                 f32 m105;

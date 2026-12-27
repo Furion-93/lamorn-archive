@@ -53,7 +53,7 @@ u32 Init17BE00(Obj17BE00* self, u32 a1, u64 a2, f32 f0) {
         u64 l5 = 0;
         u64 l6 = 0;
         u64 l7 = (u64)m1;
-        u64 l8 = 0;
+        u32 l8 = 0;
         for (;;) {
             u8* v1 = (u8*)self->mUnk08;  // cold
             u64 t6 = (u64)(s64)(s32)(u32)l4 * (u64)(s64)(s32)0x70u;  // cold

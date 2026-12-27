@@ -62,7 +62,7 @@ void Init362950(Obj362950* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     alignas(16) u8 frame[0x2F0];
     u64 v0 = self->mUnk10;
     u32 v1 = At<u32>((void*)v0, 0x50);
-    u64 m47;
+    u32 m47;
     if (v1 != 0) {
         u64 v2 = At<u64>((void*)v0, 0x58);
         u64 m28;

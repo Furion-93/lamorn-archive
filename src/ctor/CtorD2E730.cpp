@@ -433,7 +433,7 @@ u64 InitD2E730(ObjD2E730* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
         }
         m204 = m179;
         u32 v37 = self->mUnk88;
-        u64 t32 = (u64)((u64)v37 & 0x1FFFFull);
+        u64 t32 = (u32)v37 & 0x1FFFFu;
         u64 t34 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t32];
         u64 v38 = At<u64>((void*)t34, 0x0);
         u64 v39 = At<u64>((void*)v38, 0x0);
@@ -450,7 +450,7 @@ u64 InitD2E730(ObjD2E730* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
             goto tail10;  // cold
         }
         {
-            u64 t35 = (u64)((u64)v41 & 0x1FFFFull);
+            u64 t35 = (u32)v41 & 0x1FFFFu;
             u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
             u64 v42 = At<u64>((void*)t37, 0x0);
             if (v42 == 0) {

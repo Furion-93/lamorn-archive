@@ -42,14 +42,11 @@ Ret9B6D30 Fn_71009B6D30(Obj9B6D30* self, u64 a1, Arg2_9B6D30* a2) {
     }
     u64 v0 = At<u64>(gLoader, 0);
     u64 r2 = Fn_71009B6DF4();
-    u64 v1 = a2->mUnk00;
-    u64 v2 = a2->mUnk08;
     At<u32>(loc0, 0) = (u32)r2;
     At<void*>(loc0, 0x4) = self;
     At<u64>(loc0, 0xC) = a1;
+    At<Words<0x10>>(loc0, 0x14) = At<Words<0x10>>(a2, 0x0);
     At<u64>(loc0, 0x28) = 0;
-    At<u64>(loc0, 0x14) = v1;
-    At<u64>(loc0, 0x1C) = v2;
     new (loc30) Result(((Result (*)(u64, void*))VtableEntry(v0, 0x20))(v0, loc0));
     Fn_71009B6E00(&ret, loc30);
     Fn_7100019F00(loc30);

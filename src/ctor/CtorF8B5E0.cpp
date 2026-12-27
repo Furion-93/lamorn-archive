@@ -41,15 +41,17 @@ void InitF8B5E0(ObjF8B5E0* self, u8* a1) {
     u32 v0 = At<u32>(loc18, 0);
     u32 v1 = At<u32>(loc18, 0x4);
     new (loc18) Result(Fn_71006B9CA4(3));
-    u32 v2 = At<u32>(a1, 0);
     u64 v3 = At<u64>(loc18, 0);
+    u32 v2 = At<u32>(a1, 0);
     new (loc18) Result(MakeValue((u64)v2));
+    self->mUnk00 = 0x8F3BE47E8;
+    self->mUnk08 = (u32)v3;
+    self->mUnk0C = (u32)(v3 >> 32);
     self->mUnk18 = v0;
     self->mUnk1C = v1;
-    self->mUnk08 = (u32)v3;
-    self->mUnk00 = 0x8F3BE47E8;
-    self->mUnk0C = (u32)(v3 >> 32);
     u64 v4 = At<u64>(loc18, 0);
+    self->mUnk10 = (u32)v4;
+    self->mUnk14 = (u32)(v4 >> 32);
     self->mUnk20 = v0;
     self->mUnk24 = v1;
     self->mUnk28 = v0;
@@ -60,6 +62,4 @@ void InitF8B5E0(ObjF8B5E0* self, u8* a1) {
     self->mUnk3C = v1;
     self->mUnk40 = v0;
     self->mUnk44 = v1;
-    self->mUnk10 = (u32)v4;
-    self->mUnk14 = (u32)(v4 >> 32);
 }

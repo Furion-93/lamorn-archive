@@ -103,7 +103,7 @@ u64 Fn_71003E1C10(Obj3E1C10* self, u8* a1) {
                 u64 t10 = (u64)(v12 + (v12 << 2));  // cold
                 u64 t11 = (u64)(t10 << 4);  // cold
                 u64 m18;  // cold
-                u64 l3 = m11;  // cold
+                u32 l3 = m11;  // cold
                 u8* l4 = (u8*)(v11);  // cold
                 u8* e5 = (u8*)((u64)(l4 + (t11)));
                 for (;;) {  // cold
@@ -163,12 +163,12 @@ u64 Fn_71003E1C10(Obj3E1C10* self, u8* a1) {
     } else {
         At<void*>(frame, 0x10) = (frame + 0x48);
         u64 m97;
-        u64 l6 = m36;
+        u32 l6 = m36;
         u64 l7 = (u64)(u64)(frame + 0x40);
         u64 l8 = (u64)(u64)(frame + 0x30);
         u64 l9 = (u64)(u64)G_71013BF994;
         u64 l10 = (u64)t2;
-        u64 l11 = 0x0;
+        u32 l11 = 0x0;
         u64 l12 = (u64)(u64)(frame + 0x20);
         for (;;) {
             u32 v20 = (u32)At<u8>(a1, 0x29);

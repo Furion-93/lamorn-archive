@@ -70,7 +70,7 @@ u64 Fn_710073B0B0(Obj73B0B0* self, u64 a1, Arg2_73B0B0* a2, Arg3_73B0B0* a3, u64
                 m52 = l8;  // warm
                 m53 = l9;  // warm
             } else {
-                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[((u64)v2 & 0x1FFFFull)]);  // warm
+                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[((u32)v2 & 0x1FFFFu)]);  // warm
                 u64 v3 = At<u64>(t3, 0);  // warm
                 u64 m46;  // warm
                 u64 m47;  // warm

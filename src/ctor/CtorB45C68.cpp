@@ -12,16 +12,15 @@ struct ObjB45C68 {
     u64 mUnk08;  // 0x08
 };
 
-u64 GetB45C68(ObjB45C68* self, u8* a1, u8* a2);
+u32 GetB45C68(ObjB45C68* self, u8* a1, u8* a2);
 
 // 0x7100B45C68
-u64 GetB45C68(ObjB45C68* self, u8* a1, u8* a2) {
+u32 GetB45C68(ObjB45C68* self, u8* a1, u8* a2) {
     u64 v0 = self->mUnk08;
     u32 v1 = At<u8>(v0, 0x1E);
     u64 m30;
     if (v1 != 0) {
-        u64 t0 = (u64)(a1) + 0x6F0268ull;  // cold
-        u64 v3 = At<u64>(At<u64>(t0, 0), 0x20);  // cold
+        u64 v3 = At<u64>(At<u64>((u64)((u64)(a1) + 0x6F0268ull), 0), 0x20);  // cold
         u64 m28;  // cold
         if (v3 == 0) {  // cold
             m28 = 0;  // cold
@@ -29,15 +28,10 @@ u64 GetB45C68(ObjB45C68* self, u8* a1, u8* a2) {
             u64 v4 = At<u64>(a2, 0x20);  // cold
             u64 v5 = At<u64>(v3, 0x38);  // cold
             u64 v6 = At<u64>(v4, 0x38);  // cold
-            f32 v7 = At<f32>(v5, 0x3C);  // cold
-            f32 v8 = At<f32>(v6, 0x3C);  // cold
-            f32 t1 = v8 - v7;  // cold
-            f32 v9 = At<f32>(v6, 0x44);  // cold
-            f32 t2 = v9 - At<f32>(v5, 0x44);  // cold
-            f32 v11 = At<f32>(v0, 0x18);  // cold
-            f32 t5 = __builtin_elementwise_fma(t2, t2, __builtin_elementwise_fma(t1, t1, 0.0f));  // cold
+            f32 t1 = At<f32>(v6, 0x3C) - At<f32>(v5, 0x3C);  // cold
             u64 m26;  // cold
-            if (!(t5 >= (v11 * v11))) {  // cold
+            f32 t2 = At<f32>(v6, 0x44) - At<f32>(v5, 0x44);  // cold
+            if (!((__builtin_elementwise_fma(t2, t2, __builtin_elementwise_fma(t1, t1, 0.0f))) >= (At<f32>(v0, 0x18) * At<f32>(v0, 0x18)))) {  // cold
                 m26 = 0;  // cold
             } else {  // cold
                 u64 r0 = Fn_7100A976DC(v3, a1);  // cold
@@ -46,16 +40,14 @@ u64 GetB45C68(ObjB45C68* self, u8* a1, u8* a2) {
                     m24 = r0;  // cold
                 } else {  // cold
                     u64 v12 = At<u64>(v3, 0x38);  // cold
-                    f32 v13 = At<f32>(v12, 0x8);  // cold
-                    f32 r1 = Fn_7100B45DE0(v13, At<f32>(v12, 0x28), t1, t2);  // cold
-                    f32 v15 = At<f32>(kRadToDeg, 0);  // cold
-                    f32 t6 = r1 * v15;  // cold
+                    f32 r1 = Fn_7100B45DE0(At<f32>(v12, 0x8), At<f32>(v12, 0x28), t1, t2);  // cold
+                    f32 t6 = r1 * At<f32>(kRadToDeg, 0);  // cold
                     f32 t7 = __builtin_fabsf(t6);  // cold
                     u32 t8 = (t7 <= 45.0f) ? 2 : ~0;  // cold
                     u32 m22;  // cold
                     if (t7 >= 135.0f) {  // cold
-                        Fn_7100B45E0C(r0, a1, 1);  // cold
                         m22 = 1;  // cold
+                        Fn_7100B45E0C(r0, a1, 1);  // cold
                     } else {  // cold
                         u32 m16;  // cold
                         if ((t6 > 45.0f) ? t6 < 135.0f : 0) {  // cold

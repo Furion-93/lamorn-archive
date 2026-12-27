@@ -15,7 +15,6 @@ struct Quat113A7C {
 
 Quat113A7C RotationToQuat113A7C(const Rotation113A7C& m);  // 0x7100113A7C
 
-// M: index arithmetic is shared (CSE) differently from the original, as in RotationToQuat
 // 0x7100113A7C
 Quat113A7C RotationToQuat113A7C(const Rotation113A7C& m) {
     const f32* r = &m.m[0][0];  // r[row * 3 + column]
@@ -30,7 +29,7 @@ Quat113A7C RotationToQuat113A7C(const Rotation113A7C& m) {
         return {w, h * (r[7] - r[5]), h * (r[2] - r[6]), h * (r[3] - r[1])};
     }
     u32 big = r[4] > r[0];
-    u32 i = r[8] > r[big * 4] ? 2 : big;
+    s32 i = r[8] > r[big * 4] ? 2 : big;
     s32 j = kNextAxis[i];
     s32 k = kNextAxis[j];
     f32 t = r[i * 4] - (r[j * 4] + r[k * 4]) + 1.0f;

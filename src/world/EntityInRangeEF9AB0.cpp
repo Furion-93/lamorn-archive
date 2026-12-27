@@ -1,51 +1,25 @@
-// Tests whether the entity linked from an object (handle at +0x120) is alive, has the expected kind
-// of node and lies within a radius of the object. Names are guesses.
-#include "game/EntityWorld.h"
+// Ambush_ShouldAmbush, Ambush_ShouldWatch, Ambush_ShouldGoDormant: whether the target of an enemy is active and not
+// farther away than a distance. Names are guesses, except those of the script functions.
+#include "ai/AiEntity.h"
 
-struct PlacementEF9AB0 {
-    u8 _00[0x3C];
-    f32 mPos[3];  // 0x3C
-};
-
-struct NodeEF9AB0 {
-    u8 _00[0x1C];
-    u8 mKind;                  // 0x1C, bits 3..7
-    u8 _1D[0x38 - 0x1D];
-    PlacementEF9AB0* mPlacement;  // 0x38
-};
-
-struct LinkedEntityEF9AB0 {
-    u8 _00[0x18];
-    u32 mHandle;       // 0x18
-    u8 mFlags;         // 0x1C, bits 1..2 hold the state (2 = alive)
-    u8 _1D[3];
-    NodeEF9AB0* mNode;  // 0x20
-};
-
-struct ObjectEF9AB0 {
-    u8 _00[0x20];
-    NodeEF9AB0* mNode;  // 0x20
-    u8 _28[0x120 - 0x28];
-    u32 mLinkHandle;  // 0x120
-};
-
-bool LinkInRangeEF9AB0(EntityWorld* world, const ObjectEF9AB0* obj, f32 radius);  // 0x7100EF9AB0
+bool IsTargetInRange(EntityWorld* world, const Targeting* targeting,
+                     f32 distance) __asm__("_Z17LinkInRangeEF9AB0P11EntityWorldPK12ObjectEF9AB0f");  // 0x7100EF9AB0
 
 // 0x7100EF9AB0
-bool LinkInRangeEF9AB0(EntityWorld* world, const ObjectEF9AB0* obj, f32 radius) {
-    u32 handle = obj->mLinkHandle;
-    if (handle == 0xFFFFFFFF)
+bool IsTargetInRange(EntityWorld* world, const Targeting* targeting, f32 distance) {
+    u32 handle = targeting->mTarget;
+    if (handle == kNoHandle)
         return false;
-    LinkedEntityEF9AB0* e = (LinkedEntityEF9AB0*)world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return false;
-    NodeEF9AB0* node = e->mNode;
-    if (!node || (node->mKind & 0xF8) != 0xD8)
+    AiEntity* target = EntityOf(e);
+    if (!target || !IsActive(target))
         return false;
-    const f32* a = node->mPlacement->mPos;
-    const f32* b = obj->mNode->mPlacement->mPos;
+    const f32* a = &target->mTransform->mPos.x;
+    const f32* b = &targeting->mEntity->mTransform->mPos.x;
     f32 dx = b[0] - a[0];
     f32 dy = b[1] - a[1];
     f32 dz = b[2] - a[2];
-    return dx * dx + dy * dy + dz * dz <= radius * radius;
+    return dx * dx + dy * dy + dz * dz <= distance * distance;
 }

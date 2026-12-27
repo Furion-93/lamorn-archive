@@ -5,9 +5,7 @@
 #include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
@@ -49,7 +47,10 @@ u64 Fn_71007BDDE8(Obj7BDDE8* self, u64 a1, u32 a2, u64 a3, f32 f0) {
             u32 t0 = At<u32>(r0, 0x38) - 1;  // cold
             At<u32>(r0, 0x38) = t0;  // cold
             u32 v2 = At<u8>(r0, 0x3C);  // cold
-            u8* t1 = (u8*)((u64)((v2 == 0) ? (u64)((u64)r0 + 0x40) : (u64)((u64)r0 + 0x188)));  // cold
+            u64 p40 = (u64)r0 + 0x40;  // cold
+            u64 p188 = (u64)r0 + 0x188;  // cold
+            asm("" : "+r"(p40), "+r"(p188));  // cold
+            u8* t1 = (u8*)(v2 == 0 ? p40 : p188);  // cold
             At<u32>(t1, 0) = At<u32>(t1, 0) - 1;  // cold
         }
         u8* r1 = (u8*)FindEntity4EA0D0(v0, a1);  // cold
@@ -116,7 +117,8 @@ u64 Fn_71007BDDE8(Obj7BDDE8* self, u64 a1, u32 a2, u64 a3, f32 f0) {
                     v4f t5 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
                     f64 v19 = G_71013BF2E0;
                     v4f t6 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t4, vdupq_n_f32(0), 0), 0), t5, 0);
-                    v4f t7 = vcombine_f32(vget_low_f32(vmaxq_f32(t6, vreinterpretq_f32_f64(vsetq_lane_f64(v19, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                    v4f m7 = vmaxq_f32(t6, vreinterpretq_f32_f64(vsetq_lane_f64(v19, vdupq_n_f64(0), 0)));
+                    v4f t7 = vcombine_f32(vget_low_f32(m7), vdup_n_f32(0));
                     v4f t8 = vcombine_f32(vrsqrte_f32(vget_low_f32(t7)), vdup_n_f32(0));
                     v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t8)), vdup_n_f32(0));
                     v4f t10 = vcombine_f32(vrsqrts_f32(vget_low_f32(t7), vget_low_f32(t9)), vdup_n_f32(0));

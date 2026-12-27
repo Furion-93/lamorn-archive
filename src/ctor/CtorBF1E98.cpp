@@ -28,10 +28,11 @@ void InitBF1E98(ObjBF1E98* self, u64 a1);
 // 0x7100BF1E98
 void InitBF1E98(ObjBF1E98* self, u64 a1) {
     alignas(8) u8 loc0[0x20];
-    u8* v0 = (u8*)self->mUnk30;
+    u8* v0 = (u8*)self->mUnk30 + 0x68;
+    asm("" : "+r"(v0));
     u64 r0 = Fn_710036306C(a1);
     u64 r1 = Fn_7100363080(a1);
-    new (loc0) Result(FetchKeyRefs(r0, r1, v0 + 0x68, self));
+    new (loc0) Result(FetchKeyRefs(r0, r1, v0, self));
     if (self->mUnk1D8 != At<u64>(loc0, 0)) {
         if ((s32)DROP_REF_COUNT(self->mUnk1E0) <= 0) {  // warm 10
             u64 v4 = self->mUnk1E0;  // cold

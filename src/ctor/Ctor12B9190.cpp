@@ -59,8 +59,11 @@ void Fn_71012B9190(Obj12B9190* self, Arg1_12B9190* a1) {
     At<u64>(a1, 0x1C) = v3;
     u64 v7 = self->mUnk30;
     At<Copy4<12>>(a1, 0x38) = At<Copy4<12>>(self, 0x38);
+    asm volatile("" : : "r"(self));
     a1->mUnk30 = v7;
-    Fn_71005F2330((u8*)a1 + 0x48, (u8*)self + 0x48);
+    u8* from = (u8*)self + 0x48;
+    asm("" : "+r"(from));
+    Fn_71005F2330((u8*)a1 + 0x48, from);
     u64 v9 = self->mUnk78;
     a1->mUnk80 = self->mUnk80;
     a1->mUnk78 = v9;

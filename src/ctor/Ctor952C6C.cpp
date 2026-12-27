@@ -162,8 +162,8 @@ u32 Fn_7100952C6C(Obj952C6C* self, u8* a1, u64 a2, u64 a3, u8* a4, f32 f0) {
                         }
                     }
                     u32 v14 = self->mUnk38;
-                    u64 t7 = (u64)((u64)v14 & 0x1FFFFull);
-                    u64 t8 = (u64)((u64)(u64)a1 + (t7 << 4));
+                    u64 t7 = (u32)v14 & 0x1FFFFu;
+                    u64 t8 = (u64)&((u8 (*)[16])((u64)a1))[t7];
                     u64 t9 = (u64)((u8*)t8) + 0x570160ull;
                     u64 v15 = At<u64>((void*)t9, 0x0);
                     u64 v16 = At<u64>(loc8, 0x8);

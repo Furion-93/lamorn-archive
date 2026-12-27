@@ -29,12 +29,12 @@ Ret1134BF0 Init1134BF0(Obj1134BF0* self);
 Ret1134BF0 Init1134BF0(Obj1134BF0* self) {
     Ret1134BF0 ret;
     u64 r0 = AllocTagged(0x30, kAllocTag, 0);
-    At<u64>((void*)r0, 0x28) = 0;
     At<u32>((void*)r0, 0x8) = 1;
     At<void*>((void*)r0, 0) = Vtable_71017F6410;
     At<void*>((void*)r0, 0x10) = G_71017F6360;
     At<u64>((void*)r0, 0x18) = 0;
     At<u64>((void*)r0, 0x20) = 0;
+    At<u64>((void*)r0, 0x28) = 0;
     u64 v0 = self->mUnk08;
     At<u32>((void*)r0, 0x20) = self->mUnk10;
     At<u64>((void*)r0, 0x18) = v0;

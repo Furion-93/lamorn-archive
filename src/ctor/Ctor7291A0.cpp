@@ -29,17 +29,17 @@ u64 Init7291A0(Obj7291A0* self);
 // 0x71007291A0
 u64 Init7291A0(Obj7291A0* self) {
     u8* v0 = (u8*)self->mUnk00;
-    u64 m2;
+    u8* m2;
     if (v0 == 0) {
-        u64 r0 = AllocTagged(0x100, kAllocTag, 0);
-        m2 = r0;
+        u8* r0 = (u8*)(AllocTagged(0x100, kAllocTag, 0));  // cold
+        m2 = r0;  // cold
     } else {
-        u64 v1 = At<u64>(v0, 0x8);
-        u64 v2 = At<u64>(v0, 0x18);
-        u64 t0 = v1 + v2;
+        u8* v1 = (u8*)(At<u64>(v0, 0x8));
+        u8* v2 = (u8*)(At<u64>(v0, 0x18));
+        u64 t0 = (u64)(v1 + (u64)v2);
         u64 t3 = (t0 + 0x3Full) & 0xFFFFFFFFFFFFFFC0ull;
-        At<u64>(v0, 0x18) = (t3 + (v2 - t0)) + 0x100ull;
-        m2 = t3;
+        At<u64>(v0, 0x18) = (((u64)((u8*)(t3) + (u64)(((u64)v2 - t0))))) + 0x100ull;
+        m2 = (u8*)(t3);
     }
     At<void*>((void*)m2, 0) = Vtable_71017BDA60;
     At<u8>((void*)m2, 0x8) = (u8)((u32)self->mUnk40);
@@ -61,13 +61,13 @@ u64 Init7291A0(Obj7291A0* self) {
     At<u32>((void*)m2, 0x48) = 0;
     At<u8>((void*)m2, 0x4C) = 0;
     At<u32>((void*)m2, 0x50) = 0;
+    At<u64>((void*)m2, 0x40) = FloatPair(0.0f, -1.0f);
     At<u64>((void*)m2, 0x68) = 0;
     At<u64>((void*)m2, 0x70) = 0;
-    At<void*>((void*)m2, 0x78) = (u8*)m2 + 0x58;
+    At<void*>((void*)m2, 0x78) = (u8*)(m2 + 0x58);
     At<u8>((void*)m2, 0x98) = 0;
     At<u64>((void*)m2, 0x38) = 0;
-    At<u64>((void*)m2, 0x40) = FloatPair(0.0f, -1.0f);
-    RawMemset((u8*)m2 + 0xA0, 0, 0x48);
-    Fn_71007292AC(m2);
-    return m2;
+    RawMemset((u8*)(m2 + 0xA0), 0, 0x48);
+    Fn_71007292AC((u64)m2);
+    return (u64)m2;
 }

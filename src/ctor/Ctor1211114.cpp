@@ -252,7 +252,7 @@ bool Fn_7101211114(Obj1211114* self, u8* a1) {
                 goto tail16;
             }
             {
-                u64 t24 = (u64)((u64)v33 & 0x1FFFFull);
+                u64 t24 = (u32)v33 & 0x1FFFFu;
                 u64 t25 = (u64)((Stride<16>*)(u64)a1 + t24);
                 u64 t26 = (u64)((u8*)t25) + 0x570160ull;
                 u64 v34 = At<u64>((void*)t26, 0x0);
@@ -484,7 +484,7 @@ bool Fn_7101211114(Obj1211114* self, u8* a1) {
                     goto tail36;
                 }
                 {
-                    u64 t51 = (u64)((u64)v62 & 0x1FFFFull);
+                    u64 t51 = (u32)v62 & 0x1FFFFu;
                     u64 t53 = (u64)&((Elem10*)((u8*)m66 + 0x570160))[t51];
                     u64 v63 = At<u64>((void*)t53, 0x0);
                     if (v63 == 0) {
@@ -519,7 +519,7 @@ bool Fn_7101211114(Obj1211114* self, u8* a1) {
                     if ((u32)(v71 + 0x1u) == 0) {
                         goto tail37;
                     } else {
-                        u64 t55 = (u64)((u64)v71 & 0x1FFFFull);
+                        u64 t55 = (u32)v71 & 0x1FFFFu;
                         u64 t57 = (u64)&((Elem10*)((u8*)m66 + 0x570160))[t55];
                         u64 v72 = At<u64>((void*)t57, 0x0);
                         if (v72 == 0) {
@@ -598,7 +598,7 @@ bool Fn_7101211114(Obj1211114* self, u8* a1) {
                                             if ((u32)(v84 + 0x1u) == 0) {
                                                 goto tail37;
                                             } else {
-                                                u64 t64 = (u64)((u64)v84 & 0x1FFFFull);
+                                                u64 t64 = (u32)v84 & 0x1FFFFu;
                                                 u64 t66 = (u64)&((Elem10*)((u8*)m66 + 0x570160))[t64];
                                                 u64 v85 = At<u64>((void*)t66, 0x0);
                                                 if (v85 == 0) {
@@ -666,7 +666,7 @@ bool Fn_7101211114(Obj1211114* self, u8* a1) {
                                     if ((u32)(v96 + 0x1u) == 0) {
                                         goto tail36;
                                     } else {
-                                        u64 t69 = (u64)((u64)v96 & 0x1FFFFull);
+                                        u64 t69 = (u32)v96 & 0x1FFFFu;
                                         u64 t71 = (u64)&((Elem10*)((u8*)m66 + 0x570160))[t69];
                                         u64 v97 = At<u64>((void*)t71, 0x0);
                                         if (v97 == 0) {

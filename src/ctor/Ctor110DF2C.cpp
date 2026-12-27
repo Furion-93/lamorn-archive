@@ -39,7 +39,7 @@ void Init110DF2C(Obj110DF2C* self, u64 a1, u8* a2) {
             u32 v10 = self->mUnk5C;
             if ((u32)(v10 + 1) == 0) {
             } else {
-                u64 t4 = (u64)((u64)v10 & 0x1FFFFull);
+                u64 t4 = (u32)v10 & 0x1FFFFu;
                 u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
                 u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
                 u64 v11 = At<u64>(t6, 0);
@@ -86,7 +86,7 @@ void Init110DF2C(Obj110DF2C* self, u64 a1, u8* a2) {
                 u32 v26 = self->mUnk5C;
                 if ((u32)(v26 + 1) == 0) {
                 } else {
-                    u64 t15 = (u64)((u64)v26 & 0x1FFFFull);
+                    u64 t15 = (u32)v26 & 0x1FFFFu;
                     u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
                     u8* t17 = (u8*)((u64)(t16) + 0x570160ull);
                     u64 v27 = At<u64>(t17, 0);
@@ -132,7 +132,7 @@ void Init110DF2C(Obj110DF2C* self, u64 a1, u8* a2) {
                     u32 v43 = self->mUnk5C;
                     if ((u32)(v43 + 1) == 0) {
                     } else {
-                        u64 t23 = (u64)((u64)v43 & 0x1FFFFull);
+                        u64 t23 = (u32)v43 & 0x1FFFFu;
                         u64 t24 = (u64)((Stride<16>*)(u64)a1 + t23);
                         u8* t25 = (u8*)((u64)(t24) + 0x570160ull);
                         u64 v44 = At<u64>(t25, 0);

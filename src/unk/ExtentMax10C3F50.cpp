@@ -1,70 +1,63 @@
-// Largest extent of an id-34 entry, depending on three config flags (work3). Names are guesses.
-#include "types.h"
+// How large something of the kind 0x34 is: its width, its height or the larger of the two, as the settings say; the
+// height can be made comparable to the width with the picture's aspect. Class 0x8633A644, not known. Names are guesses.
+#include "camera/View.h"
 
-f32 GetAspect10C3F50(const void* view) __asm__("Fn_710027EF54");  // --- 0x710027EF54
-
-struct IdEntry10C3F50 {
+struct SizedItem {
     u8 _00[0x18];
-    u8 mActive;  // 0x18
+    u8 mIsActive;  // 0x18
     u8 _19[0x1B];
-    f32 m34;     // 0x34
-    f32 m38;     // 0x38
+    f32 mLeft;    // 0x34
+    f32 mBottom;  // 0x38
     u8 _3C[4];
-    f32 m40;     // 0x40
-    f32 m44;     // 0x44
+    f32 mRight;  // 0x40
+    f32 mTop;    // 0x44
 };
 
-struct IdSlotOwner76E104 {
-    IdEntry10C3F50* Find(s32 id);  // 0x710076E104
+struct ItemList {
+    SizedItem* Find(s32 kind) __asm__("_ZN17IdSlotOwner76E1044FindEi");  // 0x710076E104
 };
 
-struct Config10C3F50 {
+struct SizeSettings {
     u8 _00[8];
-    u8 mUseA;      // 0x08
-    u8 mUseB;      // 0x09
-    u8 mAspect;    // 0x0A
+    u8 mUsesWidth;     // 0x08
+    u8 mUsesHeight;    // 0x09
+    u8 mScalesHeight;  // 0x0A
 };
 
-struct View10C3F50 {
-    u8 _00[0x6F0298];
-    const void* mView;  // 0x6F0298
-};
-
-struct Obj10C3F50 {
+struct SizeSource {
     u8 _00[8];
-    Config10C3F50* mConfig;  // 0x08
+    SizeSettings* mSettings;  // 0x08
     u8 _10[8];
-    f32 mExtent;             // 0x18
+    f32 mSize;  // 0x18
 };
 
-static inline f32 Max10C3F50(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
+static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
 
-void UpdateExtent10C3F50(Obj10C3F50* o, View10C3F50* view, IdSlotOwner76E104* owner);  // 0x71010C3F50
+void UpdateSize(SizeSource* self, const void* world, ItemList* items) __asm__(
+    "_Z19UpdateExtent10C3F50P10Obj10C3F50P11View10C3F50P17IdSlotOwner76E104");  // 0x71010C3F50
 
 // 0x71010C3F50
 // m: the two argument movs before the Find call are swapped
-[[gnu::cold]] void UpdateExtent10C3F50(Obj10C3F50* o, View10C3F50* view, IdSlotOwner76E104* owner) {  // hot
-    IdEntry10C3F50* e = owner->Find(0x34);
-    if (!e || !e->mActive)
+[[gnu::cold]] void UpdateSize(SizeSource* self, const void* world, ItemList* items) {  // hot
+    SizedItem* item = items->Find(0x34);
+    if (!item || !item->mIsActive)
         return;
-    Config10C3F50* cfg = o->mConfig;
-    f32 v;
-    if (cfg->mUseA) {
-        v = Max10C3F50(0.0f, e->m40 - e->m34);
+    SizeSettings* settings = self->mSettings;
+    f32 size;
+    if (settings->mUsesWidth) {
+        size = Max(0.0f, item->mRight - item->mLeft);
     } else {
-        v = 0.0f;  // cold
+        size = 0.0f;  // cold
     }
-    if (cfg->mUseB) {
-        f32 h;
-        if (cfg->mAspect) {
-            f32 a = GetAspect10C3F50(view->mView);
-            h = a * (e->m44 - e->m38);
-        } else {  // cold
-            h = e->m44 - e->m38;  // cold
+    if (settings->mUsesHeight) {
+        f32 height;
+        if (settings->mScalesHeight) {
+            f32 aspect = GetAspect(MainViewOf(world));
+            height = aspect * (item->mTop - item->mBottom);
+        } else {                                  // cold
+            height = item->mTop - item->mBottom;  // cold
         }
-        v = Max10C3F50(v, h);
+        size = Max(size, height);
     }
-    o->mExtent = v;
+    self->mSize = size;
 }

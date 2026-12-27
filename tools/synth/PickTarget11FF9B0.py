@@ -7,8 +7,8 @@
 # the projection inside the depth range or not; else Fn_710096A710 valid or not). GetTypeId functions and
 # the target sort run natively:
 #   tools/synthsnap.py 0x71011FF9B0 tools/synth/PickTarget11FF9B0.py
-#   tools/equiv.py 0x71011FF9B0 --real --no-step-in --native 0x7100ECB84C,0x7101238F48,0x71012013FC,0x7100B5A8F0 \
-#       --max-insns 200000 --max-calls 400
+#   MP4_EQUIV_POINTEE_AT=0x71001B2110=12 tools/equiv.py 0x71011FF9B0 --real --no-step-in --native \
+#       0x7100ECB84C,0x7101238F48,0x71012013FC,0x7100B5A8F0 --max-insns 200000 --max-calls 400
 import os
 import random
 import struct

@@ -52,7 +52,7 @@ u64 Init2F5A4C(Obj2F5A4C* self, u64 a1, u8* a2) {
                 u64 v12 = (u64)(s32)At<u32>((void*)v1, 0x194);
                 u32 v13 = self->mUnk18;
                 u64 m3;
-                u64 m4;
+                u32 m4;
                 u64 m1;
                 if ((u64)((u8*)v11 + 0x1) > v12) {
                     u32 t5 = (u32)((u32)v12 << 1);  // warm 10
@@ -89,7 +89,7 @@ u64 Init2F5A4C(Obj2F5A4C* self, u64 a1, u8* a2) {
                 At<u64>(frame, 0x8) = v18;
                 At<u64>(frame, 0x10) = v19;
                 At<u32>(frame, 0x18) = v20;
-                u64 m7;
+                u32 m7;
                 u64 m5;
                 if ((s32)(u32)m3 >= (s32)(u32)m4) {
                     u32 t9 = (u32)((u32)m4 << 1);

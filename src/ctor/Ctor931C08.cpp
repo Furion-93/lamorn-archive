@@ -43,7 +43,7 @@ Ret931C08 Get931C08(Obj931C08* self, u64 a1, u64 a2) {
             u32 v3 = self->mUnkC8;
             if ((u32)(v3 + 1) == 0) {
             } else {
-                u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v3 & 0x1FFFFull)));
+                u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v3 & 0x1FFFFu)));
                 u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
                 u64 v4 = At<u64>(t2, 0);
                 if (v4 != 0) {
@@ -82,7 +82,7 @@ Ret931C08 Get931C08(Obj931C08* self, u64 a1, u64 a2) {
     u32 v16 = self->mUnkC8;
     if ((u32)(v16 + 1) == 0) {
     } else {
-        u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v16 & 0x1FFFFull)));
+        u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v16 & 0x1FFFFu)));
         u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
         u64 v17 = At<u64>(t6, 0);
         if (v17 != 0) {

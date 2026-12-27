@@ -1,34 +1,33 @@
-// Point lookup in a 2D blend space: the point is normalized into [0, 1]^2, a small BSP tree of
-// directed lines finds its triangle, and the barycentric weights (edge cross products times the
-// stored inverse areas) pick the result: all three corners, an edge (the two corners with a weight
-// at or above 2^-16, weighted by the distance to the other one) or a single corner. With mapping on,
-// the corners are also written as mapped ids with the weights of equal ids added. Returns false when
-// a weight is not finite. Names are guesses.
+// Which animations a blend space with two parameters mixes at a point, and how much of each: the point is brought into
+// [0, 1]^2, a small tree of lines finds the triangle around it, and the weights of the three corners (edge cross
+// products times the stored inverse area) decide: all three corners count, or an edge (the two corners with a weight of
+// at least 2^-16, weighted by the distance to the other one), or one corner. With mMapIds the corners are also given as
+// mapped ids, the weights of equal ids added. False when a weight is not finite. Names are guesses.
 #include "types.h"
 #include "util/FastMath.h"
 
-struct BlendSpace2DE628BC {
+struct BlendSpace2D {
     u8 mUnk0[8];
-    const u8* mMap;    // 0x08, mapped ids at +4
-    f32 mMin[2];       // 0x10
-    f32 mScale[2];     // 0x18
-    u16 mPointsOffset; // 0x20, f32 pairs
-    u16 mAreasOffset;  // 0x22, inverse triangle areas
+    const u8* mMap;     // 0x08, mapped ids at +4
+    f32 mMin[2];        // 0x10
+    f32 mScale[2];      // 0x18
+    u16 mPointsOffset;  // 0x20, f32 pairs
+    u16 mAreasOffset;   // 0x22, inverse triangle areas
     u8 mUnk24[4];
-    u8 mNodes[1];      // 0x28, 4 bytes each
+    u8 mNodes[1];  // 0x28, 4 bytes each
 };
 
-struct BlendWeightsE628BC {
-    u8 mCount;    // 0x00
-    u8 mIds[3];   // 0x01
-    f32 mW[3];    // 0x04
+struct BlendWeights {
+    u8 mCount;   // 0x00
+    u8 mIds[3];  // 0x01
+    f32 mW[3];   // 0x04
 };
 
-struct BlendResultE628BC {
-    BlendWeightsE628BC mDirect;  // 0x00
-    BlendWeightsE628BC mMapped;  // 0x10
+struct BlendResult {
+    BlendWeights mDirect;  // 0x00
+    BlendWeights mMapped;  // 0x10
     u8 mUnk20[0xC];
-    u32 mMapIds;                 // 0x2C
+    u32 mMapIds;  // 0x2C
 };
 
 static inline f32 Clamp01(f32 x) {
@@ -37,13 +36,12 @@ static inline f32 Clamp01(f32 x) {
     return x;
 }
 
-static inline u32 SignBit(f32 x) {
-    return __builtin_bit_cast(u32, x) >> 31;
-}
+static inline u32 SignBit(f32 x) { return __builtin_bit_cast(u32, x) >> 31; }
 
-bool LookupE628BC(const BlendSpace2DE628BC* self, BlendResultE628BC* out, const f32* p);  // 0x7100E628BC
+bool FindBlend(const BlendSpace2D* self, BlendResult* out,
+               const f32* p) __asm__("_Z12LookupE628BCPK18BlendSpace2DE628BCP17BlendResultE628BCPKf");  // 0x7100E628BC
 
-static inline bool Corner(const BlendSpace2DE628BC* self, BlendResultE628BC* out, u8 id) {
+static inline bool Corner(const BlendSpace2D* self, BlendResult* out, u8 id) {
     out->mDirect.mIds[0] = id;
     out->mDirect.mCount = 1;
     out->mDirect.mW[0] = 1.0f;
@@ -57,9 +55,9 @@ static inline bool Corner(const BlendSpace2DE628BC* self, BlendResultE628BC* out
     return true;
 }
 
-// M: 0x4E0 vs 0x48C bytes; equiv REAL-EQUAL (tools/synth/LookupE628BC.py), other schedule
+// M: 0x4E0 vs 0x48C bytes; equiv REAL-EQUAL (tools/synth/BlendSpace2DE628BC.py), other schedule
 // 0x7100E628BC
-bool LookupE628BC(const BlendSpace2DE628BC* self, BlendResultE628BC* out, const f32* p) {
+bool FindBlend(const BlendSpace2D* self, BlendResult* out, const f32* p) {
     f32 u = Clamp01((p[0] - self->mMin[0]) * self->mScale[0]);
     f32 v = Clamp01((p[1] - self->mMin[1]) * self->mScale[1]);
     const u8* base = (const u8*)self;
@@ -104,7 +102,7 @@ bool LookupE628BC(const BlendSpace2DE628BC* self, BlendResultE628BC* out, const 
         if (out->mMapIds) {
             const u8* map = self->mMap + 4;
             u8 m0 = map[i0], m1 = map[i1], m2 = map[i2];
-            BlendWeightsE628BC& r = out->mMapped;
+            BlendWeights& r = out->mMapped;
             r.mW[0] = w0;
             r.mW[1] = 0.0f;
             r.mW[2] = 0.0f;
@@ -155,7 +153,7 @@ bool LookupE628BC(const BlendSpace2DE628BC* self, BlendResultE628BC* out, const 
     if (out->mMapIds) {
         const u8* map = self->mMap + 4;
         u8 ma = map[a], mb = map[b];
-        BlendWeightsE628BC& r = out->mMapped;
+        BlendWeights& r = out->mMapped;
         r.mW[0] = t;
         r.mW[1] = 0.0f;
         r.mIds[0] = ma;

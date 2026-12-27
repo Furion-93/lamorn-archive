@@ -417,7 +417,7 @@ u32 Init26D140(Obj26D140* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5) {
             m213 = m188;  // warm 1
             goto tail13;  // warm 1
         } else {
-            u64 t18 = (u64)((u64)v38 & 0x1FFFFull);
+            u64 t18 = (u32)v38 & 0x1FFFFu;
             u64 t19 = (u64)((Stride<16>*)(u64)a1 + t18);
             u64 t20 = (u64)((u8*)t19) + 0x570160ull;
             u64 v39 = At<u64>((void*)t20, 0x0);
@@ -625,7 +625,7 @@ u32 Init26D140(Obj26D140* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5) {
                 m535 = m423;  // warm 1
                 goto tail21;  // warm 1
             }
-            u64 t35 = (u64)((u64)v62 & 0x1FFFFull);
+            u64 t35 = (u32)v62 & 0x1FFFFu;
             u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
             u64 v63 = At<u64>((void*)t37, 0x0);
             if (v63 == 0) {

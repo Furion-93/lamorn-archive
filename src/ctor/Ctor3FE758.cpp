@@ -95,8 +95,8 @@ u64 Fn_71003FE758(Obj3FE758* self, u8* a1) {
             if ((u32)(v8 + 0x1u) == 0) {
                 return (u64)(u64)self;
             } else {
-                u64 t11 = (u64)((u64)v8 & 0x1FFFFull);
-                u64 t12 = (u64)((u64)(u64)a1 + (t11 << 4));
+                u64 t11 = (u32)v8 & 0x1FFFFu;
+                u64 t12 = (u64)&((u8 (*)[16])((u64)a1))[t11];
                 u64 t13 = (u64)((u8*)t12) + 0x570160ull;
                 u64 v9 = At<u64>((void*)t13, 0x0);
                 if (v9 == 0) {

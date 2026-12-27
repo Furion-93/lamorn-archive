@@ -57,7 +57,7 @@ Floats3f Fn_7100B61368(ObjB61368* self, Arg1_B61368* a1, Arg2_B61368* a2) {
         goto tail0;  // cold
     }
     {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v3 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v3 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v4 = At<u64>(t2, 0);
         if (v4 == 0) {

@@ -1,8 +1,7 @@
-// Switches on the entries of a list whose id matches a key (and, when asked, switches the others off).
-// Names are guesses.
+// Switches on the objects of a list that have a certain id and, when asked, the others off. Names are guesses.
 #include "types.h"
 
-class SwitchableB26E1C {
+class Switchable {
 public:
     virtual void Unk000();
     virtual void Unk008();
@@ -20,7 +19,7 @@ public:
     virtual void Unk068();
     virtual void Unk070();
     virtual void Unk078();
-    virtual void SetActive(bool active);  // +0x80
+    virtual void SetActive(bool isActive);  // +0x80
     virtual void Unk088();
     virtual void Unk090();
     virtual void Unk098();
@@ -41,32 +40,33 @@ public:
     virtual const u32* GetId();  // +0x110
 };
 
-struct SwitchEntryB26E1C {
-    SwitchableB26E1C* mObj;  // 0x00
+struct SwitchEntry {
+    Switchable* mObject;  // 0x00
     u64 mUnk08;
 };
 
-struct SwitchListB26E1C {
+struct SwitchList {
     u8 _00[0xA0];
     s32 mCount;                 // 0xA0
     s32 mCapacity;              // 0xA4
-    SwitchEntryB26E1C* mData;   // 0xA8
+    SwitchEntry* mEntries;   // 0xA8
 
-    void Activate(const u32* id, bool exclusive);  // 0x7100B26E1C
+    void SwitchOn(const u32* id, bool switchesOthersOff)
+        __asm__("_ZN16SwitchListB26E1C8ActivateEPKjb");  // 0x7100B26E1C
 };
 
 // Status M: clang unswitches the loop on the flag and merges the two calls into SetActive(match).
 // 0x7100B26E1C
-void SwitchListB26E1C::Activate(const u32* id, bool exclusive) {
+void SwitchList::SwitchOn(const u32* id, bool switchesOthersOff) {
     if (mCount == 0)
         return;
-    SwitchEntryB26E1C* it = mData;
-    SwitchEntryB26E1C* end = it + mCount;
+    SwitchEntry* it = mEntries;
+    SwitchEntry* end = it + mCount;
 #pragma nounroll
     for (; it != end; ++it) {  // hot
-        if (*it->mObj->GetId() == *id)  // warm 1
-            it->mObj->SetActive(true);  // cold
-        else if (exclusive)  // warm 1
-            it->mObj->SetActive(false);  // warm 1
+        if (*it->mObject->GetId() == *id)  // warm 1
+            it->mObject->SetActive(true);  // cold
+        else if (switchesOthersOff)  // warm 1
+            it->mObject->SetActive(false);  // warm 1
     }
 }

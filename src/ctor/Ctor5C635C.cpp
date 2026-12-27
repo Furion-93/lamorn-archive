@@ -19,14 +19,14 @@ struct Arg1_5C635C {
 f32 Fn_71005C635C(Obj5C635C* self, Arg1_5C635C* a1) __asm__("Fn_71005C635C");
 
 // 0x71005C635C
-f32 Fn_71005C635C(Obj5C635C* self, Arg1_5C635C* a1) {
+[[gnu::cold]] f32 Fn_71005C635C(Obj5C635C* self, Arg1_5C635C* a1) {
     u64 v0 = (u64)(s32)a1->mUnk00;
     if ((u32)v0 == 0) {
-        u64 v1 = self->mUnk38;
-        u64 v2 = (u64)(s32)self->mUnk30;
-        u64 t0 = v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u;
+        u64 v1 = self->mUnk38;  // cold
+        u64 v2 = (u64)(s32)self->mUnk30;  // cold
+        u64 t0 = v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u;  // cold
         u64 m6;
-        if ((s32)(u32)v2 < (s32)1) {
+        if ((s32)(u32)v2 < (s32)1) {  // cold
             m6 = v1;
         } else {
             u64 t1 = (u64)&((f32*)(v2))[v2];

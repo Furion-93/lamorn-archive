@@ -46,8 +46,8 @@ void Fn_7100309840(Obj309840* self, u64 a1, Arg2_309840* a2) {
         At<u32>(loc4, 0) = 0;  // warm 300
         Fn_71004F0028(m15, a1, a2, v9 + 0x1C, loc4, At<f32>(v9, 0x78));  // warm 300
     }
-    u64 v11 = a2->mUnk00;
     u32 v12 = a2->mUnk08;
+    u64 v11 = a2->mUnk00;
     self->mUnk98 = v11;
     u32 v13 = self->mUnkA4;
     self->mUnkA0 = v12;

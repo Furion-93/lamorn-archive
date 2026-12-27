@@ -65,7 +65,7 @@ u32 GetE584(ObjE584* self, u64 a1, u8* a2, u64 a3) {
                     }
                     return 0xFFFFFFFF;
                 }
-                u64 m0;
+                u32 m0;
                 u64 l3 = 0;
                 u64 l4 = (u64)v4 + 0x28;
                 u64 l5 = 1;

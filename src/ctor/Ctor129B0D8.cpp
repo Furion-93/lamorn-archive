@@ -56,8 +56,8 @@ Floats3f Init129B0D8(Obj129B0D8* self, u8* a1, u8* a2, f32 f0) {
         u64 m7;
         f32 l0 = f0;
         f32 l1 = v0;
-        f32 l2 = v2;
         f32 l3 = v1;
+        f32 l2 = v2;
         u64 l4 = (u64)self;
         u64 l5 = v4;
         for (;;) {

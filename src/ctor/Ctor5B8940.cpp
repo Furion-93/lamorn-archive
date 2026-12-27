@@ -62,7 +62,7 @@ void Init5B8940(Obj5B8940* self, u8* a1, u8* a2) {
     u32 t1 = (u32)(u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
     u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
     At<u32>(frame, 0x1C) = t2;
-    u64 m85;
+    u32 m85;
     if (t2 == 0) {
         m85 = m4;
     } else {
@@ -221,7 +221,7 @@ void Init5B8940(Obj5B8940* self, u8* a1, u8* a2) {
                                 u64 t11 = (u64)((u64)(s64)(s32)(u32)t10 * (u64)(s64)(s32)0xD0u);
                                 u64 m29;
                                 u64 m28;
-                                u64 l2 = m19;
+                                u32 l2 = m19;
                                 u64 l3 = t11;
                                 u64 l4 = v33;
                                 for (;;) {
@@ -291,7 +291,7 @@ void Init5B8940(Obj5B8940* self, u8* a1, u8* a2) {
                         if (m41 != 0) {
                             u64 t13 = (u64)(s32)m41;
                             u64 t14 = (u64)((u64)(s64)(s32)(u32)t13 * (u64)(s64)(s32)0xD0u);
-                            u64 l5 = m38;
+                            u32 l5 = m38;
                             u64 l6 = t14;
                             u64 l7 = m40;
                             for (;;) {
@@ -324,9 +324,9 @@ void Init5B8940(Obj5B8940* self, u8* a1, u8* a2) {
                         m68 = m53;
                     } else {
                         u64 m64;
-                        u64 l8 = m53;
-                        u64 l9 = m54;
-                        u64 l10 = (u64)m23;
+                        u32 l8 = m53;
+                        u32 l9 = m54;
+                        u32 l10 = (u64)m23;
                         for (;;) {
                             u32 v46 = self->mUnk160;
                             u32 v47 = self->mUnk164;

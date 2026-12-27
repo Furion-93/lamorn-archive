@@ -776,7 +776,7 @@ u64 Fn_7100364550(Obj364550* self, u64 a1, u64 a2, f32 f0) {
   m167 = m112;
  } else {
   u32 v107 = self->mUnkDC;
-  u64 t63 = (u64)((u64)v107 & 0x1FFFFull);
+  u64 t63 = (u32)v107 & 0x1FFFFu;
   u64 t64 = (u64)((Stride<16>*)(u64)a1 + t63);
   u64 t65 = (u64)((u8*)t64) + 0x570160ull;
   u64 v108 = At<u64>((void*)t65, 0x0);

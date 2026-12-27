@@ -274,7 +274,7 @@ void Fn_71004436BC(Obj4436BC* self, u8* a1, u32 a2, u32 a3) {
             for (;;) {
                 u32 v47 = At<u32>((void*)l9, 0x0);
                 if (!((u32)(v47 + 0x1u) == 0)) {
-                    u64 t29 = (u64)((u64)v47 & 0x1FFFFull);
+                    u64 t29 = (u32)v47 & 0x1FFFFu;
                     u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
                     u64 v48 = At<u64>((void*)t31, 0x0);
                     if (!(v48 == 0)) {

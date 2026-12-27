@@ -58,7 +58,7 @@ u32 Get788BC0(Obj788BC0* self, u8* a1) {
     if ((u32)(v5 + 1) == 0) {
         m54 = 0;
     } else {
-        u8* t9 = (u8*)((u64)((u64)self + (((u64)v5 & 0x1FFFFull) << 4)));
+        u8* t9 = (u8*)((u64)((u64)self + (((u32)v5 & 0x1FFFFu) << 4)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v6 = At<u64>(t10, 0);
         u32 m48;

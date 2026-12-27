@@ -71,7 +71,7 @@ u64 Init72B900(Obj72B900* self, u64 a1, u64 a2, u64 a3) {
             if ((u32)(v9 + 1) == 0) {
                 m23 = 0;  // cold
             } else {
-                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v9 & 0x1FFFFull)));
+                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v9 & 0x1FFFFu)));
                 u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
                 u64 v10 = At<u64>(t10, 0);
                 u32 m21;

@@ -116,7 +116,7 @@ u64 InitEA894(ObjEA894* self, u8* a1, f32 f0) {
         if (!(v8 == 0)) {
             u32 v9 = self->mUnkCC;
             if (!((u32)(v9 + 0x1u) == 0)) {
-                u64 t1 = (u64)((u64)v9 & 0x1FFFFull);
+                u64 t1 = (u32)v9 & 0x1FFFFu;
                 u64 t2 = (u64)((Stride<16>*)(u64)a1 + t1);
                 u64 t3 = (u64)((u8*)t2) + 0x570160ull;
                 u64 v10 = At<u64>((void*)t3, 0x0);
@@ -384,8 +384,8 @@ u64 InitEA894(ObjEA894* self, u8* a1, f32 f0) {
                             m108 = r14;
                             break;
                         } else {
-                            u64 t37 = (u64)((u64)v80 & 0x1FFFFull);
-                            u64 t38 = (u64)((u64)(u64)a1 + (t37 << 4));
+                            u64 t37 = (u32)v80 & 0x1FFFFu;
+                            u64 t38 = (u64)&((u8 (*)[16])((u64)a1))[t37];
                             u64 t39 = (u64)((u8*)t38) + 0x570160ull;
                             u64 v81 = At<u64>((void*)t39, 0x0);
                             if (v81 == 0) {

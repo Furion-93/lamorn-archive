@@ -48,7 +48,7 @@ Ret20C730 Init20C730(Obj20C730* self, u8* a1) {
     if ((u32)((u32)(u64)(u64)self + 0x1u) == 0) {
         goto tail0;
     } else {
-        u64 t0 = (u64)((u64)(u64)self & 0x1FFFFull);
+        u64 t0 = (u32)(u64)self & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v0 = At<u64>((void*)t2, 0x0);
         if (v0 == 0) {
@@ -125,7 +125,7 @@ Ret20C730 Init20C730(Obj20C730* self, u8* a1) {
                                 m14 = (u64)(u64)self;
                                 goto tail8;
                             } else {
-                                u64 t9 = (u64)((u64)v9 & 0x1FFFFull);
+                                u64 t9 = (u32)v9 & 0x1FFFFu;
                                 u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                                 u64 v10 = At<u64>((void*)t11, 0x0);
                                 if (v10 == 0) {
@@ -217,7 +217,7 @@ Ret20C730 Init20C730(Obj20C730* self, u8* a1) {
                                     m42 = m14;
                                     goto tail5;
                                 }
-                                u64 t18 = (u64)((u64)v17 & 0x1FFFFull);
+                                u64 t18 = (u32)v17 & 0x1FFFFu;
                                 u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
                                 u64 v18 = At<u64>((void*)t20, 0x0);
                                 if (v18 == 0) {

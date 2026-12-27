@@ -433,8 +433,8 @@ u64 Init490134(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, O
             u64 t26 = (u64)((u8*)v35) + ((u64)(s32)t25 << 2);
             u32 v36 = At<u32>((void*)t26, 0x0);
             u32 v37 = self->mUnk90;
-            u64 t27 = (u64)((u64)v37 & 0x1FFFFull);
-            u64 t28 = (u64)((u64)a1 + (t27 << 4));
+            u64 t27 = (u32)v37 & 0x1FFFFu;
+            u64 t28 = (u64)&((u8 (*)[16])(a1))[t27];
             u64 t29 = (u64)((u8*)t28) + 0x570160ull;
             u64 v38 = At<u64>((void*)t29, 0x0);
             u64 v39 = At<u64>((void*)v38, 0x0);
@@ -843,7 +843,7 @@ u64 Init490134(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, O
                 m356 = r23.f3;
                 m357 = xj23_0;
             } else {
-                u64 t74 = (u64)((u64)v103 & 0x1FFFFull);
+                u64 t74 = (u32)v103 & 0x1FFFFu;
                 u64 t76 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t74];
                 u64 v104 = At<u64>((void*)t76, 0x0);
                 f32 m344;
@@ -893,7 +893,7 @@ u64 Init490134(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, O
                                 m323 = r24;
                             } else {
                                 u32 v109 = self->mUnk9C;
-                                u64 t78 = (u64)((u64)v109 & 0x1FFFFull);
+                                u64 t78 = (u32)v109 & 0x1FFFFu;
                                 u64 t80 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t78];
                                 u64 v110 = At<u64>((void*)t80, 0x0);
                                 u64 v111 = At<u64>((void*)v110, 0x0);
@@ -978,7 +978,7 @@ u64 Init490134(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, O
             if ((u32)(v120 + 0x1u) == 0) {
                 m423 = r27;
             } else {
-                u64 t82 = (u64)((u64)v120 & 0x1FFFFull);
+                u64 t82 = (u32)v120 & 0x1FFFFu;
                 u64 t84 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t82];
                 u64 v121 = At<u64>((void*)t84, 0x0);
                 u64 m414;
@@ -1004,7 +1004,7 @@ u64 Init490134(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, O
                                 m389 = r28;
                             } else {
                                 u32 v126 = self->mUnk90;
-                                u64 t86 = (u64)((u64)v126 & 0x1FFFFull);
+                                u64 t86 = (u32)v126 & 0x1FFFFu;
                                 u64 t88 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t86];
                                 u64 v127 = At<u64>((void*)t88, 0x0);
                                 u64 v128 = At<u64>((void*)v127, 0x0);

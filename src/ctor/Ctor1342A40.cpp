@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/HeapFreeSel.h"
 #include "util/RawMemory.h"
 
@@ -22,7 +23,7 @@ struct Obj1342A40 {
 void Init1342A40(Obj1342A40* self, f32 f0);
 
 // 0x7101342A40
-void Init1342A40(Obj1342A40* self, f32 f0) {
+[[gnu::cold]] void Init1342A40(Obj1342A40* self, f32 f0) {
     u64 v0 = self->mUnk40;
     u64 v1 = (u64)(s32)self->mUnk38;
     u64 m5;
@@ -30,25 +31,16 @@ void Init1342A40(Obj1342A40* self, f32 f0) {
         m5 = v0;
     } else {
         u64 l2 = v0;
-        u64 l3 = v1 << 4;
-        for (;;) {
-            Fn_710054FB5C(l2);
-            u64 t1 = l3 - 0x10ull;
-            if (l3 == 0x10ull) {
-                break;
-            }
-            l2 = (u64)l2 + 0x10;
-            l3 = t1;
+        u64 end0 = (u64)((u64)(v0) + (v1 << 4));
+        for (; l2 != end0; l2 += 0x10) {  // cold
+            Fn_710054FB5C(l2);  // cold
         }
         m5 = self->mUnk40;
     }
-    if (self->mUnk30 != m5) {
-        if (m5 != 0) {
-            HeapFree((void*)m5);
-        }
-    } else {
-        At<void*>(self, 0x30) = (u8*)self + 0x28;
-    }
+    if ((u64)(self->mUnk30) == (u64)m5)
+    At<void*>(self, 0x30) = (u8*)self + 0x28;  // warm 500
+    else if (m5)  // warm 500
+    HeapFree((void*)m5);  // warm 10
     u64 v10 = self->mUnk20;
     u64 v11 = (u64)(s32)self->mUnk18;
     u64 m17;
@@ -57,24 +49,15 @@ void Init1342A40(Obj1342A40* self, f32 f0) {
     } else {
         u64 t7 = (u64)(s64)(s32)(u32)v11 * (u64)(s64)(s32)0x68u;
         u64 l5 = v10;
-        u64 l6 = t7;
-        for (;;) {
-            DestroyOwner7B8448(l5);
-            u64 t8 = l6 - 0x68ull;
-            if (l6 == 0x68ull) {
-                break;
-            }
-            l5 = (u64)l5 + 0x68;
-            l6 = t8;
+        u64 end1 = (u64)((u64)(v10) + (t7));
+        for (; l5 != end1; l5 += 0x68) {  // cold
+            DestroyOwner7B8448(l5);  // cold
         }
         m17 = self->mUnk20;
     }
-    if (self->mUnk10 != m17) {
-        if (m17 != 0) {
-            HeapFree((void*)m17);
-        }
-    } else {
-        At<void*>(self, 0x10) = (u8*)self + 0x8;
-    }
-    HeapFreeSel(self);  // inline HeapFreeSel
+    if ((u64)(self->mUnk10) == (u64)m17)
+    At<void*>(self, 0x10) = (u8*)self + 0x8;  // warm 500
+    else if (m17)  // warm 500
+    HeapFree((void*)m17);  // warm 10
+    HeapFreeNonNull(self);
 }

@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/HeapOwner.h"
 #include "util/InlineRelease.h"
@@ -28,8 +29,8 @@ void Init1105E10(Obj1105E10* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         m24 = v0;
     } else {
         u64 l9 = v0;
-        u64 l11 = v1 << 4;
-        u64 l12 = (u64)((u64)v0 + 0x8);
+        u64 l11 = Opaque(v1 << 4);
+        u64 l12 = Opaque((u64)((u64)v0 + 0x8));
         for (;;) {
             u64 nl12 = (u64)((u64)l12 + 0x10);
             u32 v2 = (u32)At<u8>((void*)l12, -8);

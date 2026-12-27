@@ -90,7 +90,7 @@ u64 Init29FC90(Obj29FC90* self, u8* a1, f32 f0) {
                 m10 = v10 & 0xFFFFFFFFull;
             }
             u32 v14 = At<u32>(a1, -0x10);
-            u64 m14;
+            u32 m14;
             if (v14 >= (u32)m10) {
                 m14 = m10;
             } else {

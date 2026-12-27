@@ -62,7 +62,7 @@ Pair2 Init832680(Obj832680* self) {
     u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
     if (!(t2 == 0)) {
         u64 l0 = m4;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(frame, 0x1C) = 0x0;
@@ -249,8 +249,8 @@ Pair2 Init832680(Obj832680* self) {
                             u64 m33;
                             u64 m34;
                             u64 m30;
-                            u64 l2 = m24;
-                            u64 l3 = (u64)m27;
+                            u32 l2 = m24;
+                            u32 l3 = (u64)m27;
                             for (;;) {
                                 Pair2 p6 = Fn_7100C9F488(self, 0x0, 0x0);
                                 u64 r6 = p6.x;

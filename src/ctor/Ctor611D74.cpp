@@ -4,8 +4,8 @@
 extern u8 Vtable_71017D0C18[] __asm__("g_71017D0C18");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 void Fn_7100611E00(void*, u64) __asm__("Fn_7100611E00");
-u64 Fn_7100611ED4(void*, u64) __asm__("Fn_7100611ED4");
-void RawMemset(void*, int, u64) __asm__("memset");
+u64 Fn_7100611ED4(void*, s64) __asm__("Fn_7100611ED4");
+u64 RawMemset(void*, int, s32) __asm__("memset");
 
 struct Obj611D74 {
     void* mVtable;  // 0x00
@@ -36,7 +36,7 @@ u64 Fn_7100611D74(Obj611D74* self, u64 a1) {
     self->mUnk38 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk40 = 0;
     self->mUnk44 = 0;
-    self->mUnk48 = 0;
+    self->mUnk48 = 0;  // warm 100
     __builtin_memset((u8*)self + 0x70, 0, 0x10);
     self->mUnk80 = (u8*)self + 0x50;
     u8* early3 = (u8*)self + 0x140;

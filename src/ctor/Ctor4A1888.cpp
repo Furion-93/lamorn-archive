@@ -29,7 +29,7 @@ u64 Fn_71004A1888(Obj4A1888* self, u64 a1, u64 a2) {
         u64 v3 = (u64)VtableEntry(r3, 0x88);  // warm 1
         return ((u64 (*)(u64, u64))v3)(r3, v3);  // warm 1
     }
-    u64 t0 = (u64)((u64)a1 & 0x1FFFFull);
+    u64 t0 = (u32)a1 & 0x1FFFFu;
     u64 t1 = (u64)((Stride<16>*)(u64)a2 + t0);
     u8* t2 = (u8*)((u64)(t1 + (0x570ull << 12)));
     u64 v4 = At<u64>(t2 + (u64)0x160ull, 0x0);

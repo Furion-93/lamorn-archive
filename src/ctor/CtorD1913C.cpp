@@ -73,7 +73,7 @@ u64 InitD1913C(ObjD1913C* self, u8* a1, u8* a2, f32 f0) {
     if ((u32)(v0 + 0x1u) == 0) {
         m180 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m173;
@@ -154,7 +154,7 @@ u64 InitD1913C(ObjD1913C* self, u8* a1, u8* a2, f32 f0) {
                         if ((u32)(v12 + 0x1u) == 0) {
                             m140 = r0;
                         } else {
-                            u64 t12 = (u64)((u64)v12 & 0x1FFFFull);
+                            u64 t12 = (u32)v12 & 0x1FFFFu;
                             u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
                             u64 v13 = At<u64>((void*)t14, 0x0);
                             u64 m130;
@@ -211,7 +211,7 @@ u64 InitD1913C(ObjD1913C* self, u8* a1, u8* a2, f32 f0) {
                                                 }
                                                 u32 v27 = At<u32>((void*)m22, 0x0);
                                                 f32 v28 = At<f32>((void*)v1, 0x19C);
-                                                u64 t17 = (u64)((u64)v27 & 0x1FFFFull);
+                                                u64 t17 = (u32)v27 & 0x1FFFFu;
                                                 u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
                                                 u64 v29 = At<u64>((void*)t19, 0x0);
                                                 u64 v30 = At<u64>((void*)v29, 0x38);

@@ -28,7 +28,7 @@ Ret9A4650 Fn_71009A4650(Obj9A4650* self, u64 a1) __asm__("Fn_71009A4650");
 // 0x71009A4650
 Ret9A4650 Fn_71009A4650(Obj9A4650* self, u64 a1) {
     Ret9A4650 ret;
-    u64 m29;
+    u32 m29;
     if ((u32)((u32)a1 + 1) == 0) {
         ret.mUnk0C = 0;
         m29 = (u64)self;
@@ -59,13 +59,13 @@ Ret9A4650 Fn_71009A4650(Obj9A4650* self, u64 a1) {
                 f32 l0 = 3.4028234663852886e+38f;
                 u64 l1 = (u64)self;
                 u64 l2 = v4;
-                u64 l3 = 0;
-                u64 l4 = 0;
+                u32 l3 = 0;
+                u32 l4 = 0;
                 u64 l5 = 0;
                 u64 l6 = 0;
                 for (;;) {
                 cont0:;
-                    u64 l7 = l1;
+                    u32 l7 = l1;
                     u64 l8 = l2;
                     u64 l9 = t7 + l2;
                     for (;;) {

@@ -5,7 +5,7 @@ extern u8 G_7100BF13F8[] __asm__("g_7100BF13F8");
 extern u8 Vtable_71017C9120[] __asm__("g_71017C9120");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 void Fn_710046DA50(void*) __asm__("Fn_710046DA50");
-u64 Fn_710077F630(void*, u64) __asm__("Fn_710077F630");
+u64 Fn_710077F630(void*, s64) __asm__("Fn_710077F630");
 
 struct Obj77F5C4 {
     void* mVtable;  // 0x00
@@ -45,11 +45,10 @@ u64 Fn_710077F5C4(Obj77F5C4* self, u64 a1) {
     self->mUnk78 = 0;
     Fn_710046DA50((u8*)self + 0x80);
     self->mUnkC0 = 0;
-    u64 v0 = self->mUnk30;
     self->mUnkB0 = 0;
     self->mUnkB8 = 0;
     self->mUnk98 = 0;
     self->mUnkA0 = 0;
     self->mUnkA8 = 0;
-    return Fn_710077F630((u8*)self + 0xC4, v0);
+    return Fn_710077F630((u8*)self + 0xC4, (u64)(self->mUnk30));
 }

@@ -23,7 +23,7 @@ u32 Get219200(Obj219200* self, u64 a1, u64 a2, u8* a3) {
     if ((u32)(v0 + 1) == 0) {
         m6 = 0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u8* v1 = At<u8*>(t2, 0);

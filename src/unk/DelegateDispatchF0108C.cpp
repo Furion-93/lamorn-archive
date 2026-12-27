@@ -1,5 +1,6 @@
 // Dispatch of a message to the delegate list for its kind, then to the catch-all list 0. Names are
 // guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 struct DelegateListPP {
@@ -25,6 +26,6 @@ struct DispatcherF0108C {
 void DispatcherF0108C::Dispatch(void* sender, MessageF0108C* msg) {  // hot 100000
     if (DelegateListPP* list = mLists[msg->mKind])  // hot
         list->Invoke(sender, msg);  // warm 999
-    if (DelegateListPP* list = mLists[0])
+    if (DelegateListPP* list = Opaque(mLists)[0])
         list->Invoke(sender, msg);  // warm 999
 }

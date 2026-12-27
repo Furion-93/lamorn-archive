@@ -256,7 +256,7 @@ void Fn_71002E1558(Obj2E1558* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                                                     m70 = l38;
                                                     m71 = l39;
                                                 } else {
-                                                    u64 t4 = (u64)((u64)v16 & 0x1FFFFull);
+                                                    u64 t4 = (u32)v16 & 0x1FFFFu;
                                                     u64 t6 = (u64)&((Elem10*)((u8*)l39))[t4];
                                                     u64 v17 = At<u64>((void*)t6, 0x0);
                                                     u64 m57;
@@ -651,7 +651,7 @@ void Fn_71002E1558(Obj2E1558* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 
                                                 m193 = l61;
                                                 m194 = l62;
                                             } else {
-                                                u64 t27 = (u64)((u64)v56 & 0x1FFFFull);
+                                                u64 t27 = (u32)v56 & 0x1FFFFu;
                                                 u64 t29 = (u64)&((Elem10*)((u8*)l62))[t27];
                                                 u64 v57 = At<u64>((void*)t29, 0x0);
                                                 u64 m180;

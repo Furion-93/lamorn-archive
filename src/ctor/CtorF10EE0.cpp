@@ -26,9 +26,10 @@ RetF10EE0 Fn_7100F10EE0(ObjF10EE0* self, Arg1_F10EE0* a1) {
     RetF10EE0 ret;
     u64 v0 = self->mUnk30;
     ret.mUnk00 = At<u64>((void*)v0, 0x8);
-    u64 v2 = At<u64>((void*)v0, 0x10);
+    u64 v2 = At<u64>((void*)v0, 0x10);  // warm 1
     ret.mUnk08 = v2;
     ret.mUnk10 = At<u64>((void*)v0, 0x18);
+    asm volatile("" ::: "memory");
     u64 m4;
     if (v2 != 0) {
         ADD_REF_COUNT(v2);  // cold
@@ -46,16 +47,15 @@ RetF10EE0 Fn_7100F10EE0(ObjF10EE0* self, Arg1_F10EE0* a1) {
     u64 l0 = (u64)((u64)v6 + 0x18);
     u64 l1 = t4 << 4;
     for (;;) {
+        asm("" : "+r"(l1));
         if (At<u32>((void*)l0, -0x18) == v7) {
             Fn_String_aSERKS_(&ret, l0);  // cold
             return ret;  // cold
         }
-        u64 t6 = l1 - 0x30ull;
-        if (l1 != 0x30ull) {
-            l0 = (u64)((u64)l0 + 0x30);  // warm 10
-            l1 = t6;  // warm 10
-            continue;  // warm 10
-        }
+        l0 += 0x30;
+        l1 -= 0x30;
+        if (l1 != 0)
+            continue;
         return ret;
     }
 }

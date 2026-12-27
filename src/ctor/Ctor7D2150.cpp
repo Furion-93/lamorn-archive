@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 struct Elem10 {
@@ -27,7 +28,7 @@ void Init7D2150(Obj7D2150* self, u8* a1) {
         u32 v1 = self->mUnk134;
         if ((u32)(v1 + 1) == 0) {
         } else {
-            u64 t1 = (u64)v1 & 0x1FFFFull;
+            u64 t1 = (u32)v1 & 0x1FFFFu;
             u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
             u64 v2 = At<u64>(t3, 0);
             if (v2 != 0) {
@@ -42,7 +43,7 @@ void Init7D2150(Obj7D2150* self, u8* a1) {
                             u32 v7 = At<u32>(v2, 0x27C);
                             if ((u32)(v7 + 1) == 0) {
                             } else {
-                                u64 t5 = (u64)v7 & 0x1FFFFull;
+                                u64 t5 = (u32)v7 & 0x1FFFFu;
                                 u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
                                 u64 v8 = At<u64>(t7, 0);
                                 if (v8 != 0) {
@@ -52,10 +53,7 @@ void Init7D2150(Obj7D2150* self, u8* a1) {
                                         } else {
                                             u64 v11 = At<u64>(v8, 0x20);
                                             if (v11 != 0) {
-                                                At<u32>(loc8, 0) = At<u32>(v11, 0x18);  // warm 300
-                                                u64 v13 = At<u64>(v11, 0x38);  // warm 300
-                                                At<u8>(loc8, 0x34) = 1;  // warm 300
-                                                RawMemcpy(loc8 + 0x4, v13, 0x30);  // warm 300
+                                                new (loc8) SourceTransform(At<u32>(v11, 0x18), At<u64>(v11, 0x38));  // warm 300
                                                 SendStateFrom(self, 0xAA211D07, a1, loc8);  // warm 300
                                             }
                                         }

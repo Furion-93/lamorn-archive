@@ -242,7 +242,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
         m82 = 0x0;
         m80 = m49;
     } else {
-        u64 t58 = (u64)((u64)v22 & 0x1FFFFull);
+        u64 t58 = (u32)v22 & 0x1FFFFu;
         u64 t59 = (u64)((Stride<16>*)(u64)a1 + t58);
         u64 t60 = (u64)((u8*)t59) + 0x570160ull;
         u64 v23 = At<u64>((void*)t60, 0x0);
@@ -303,7 +303,7 @@ u64 Init586410(Obj586410* self, u64 a1, f32 f0) {
     if ((u32)(v30 + 0x1u) == 0) {
         m109 = m84;
     } else {
-        u64 t62 = (u64)((u64)v30 & 0x1FFFFull);
+        u64 t62 = (u32)v30 & 0x1FFFFu;
         u64 t63 = (u64)((Stride<16>*)(u64)a1 + t62);
         u64 t64 = (u64)((u8*)t63) + 0x570160ull;
         u64 v31 = At<u64>((void*)t64, 0x0);

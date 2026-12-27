@@ -62,7 +62,7 @@ void Init8E54C0(Obj8E54C0* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5, f32 f0)
                         if ((u32)(v9 + 1) == 0) {
                             m6 = 0;
                         } else {
-                            u64 t2 = (u64)((u64)v9 & 0x1FFFFull);
+                            u64 t2 = (u32)v9 & 0x1FFFFu;
                             u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a5 + 0x570160))[t2]);
                             u8* v10 = At<u8*>(t4, 0);
                             u64 m4;

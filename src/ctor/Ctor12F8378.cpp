@@ -31,7 +31,7 @@ void Fn_71012F8378(Obj12F8378* self, Arg1_12F8378* a1) __asm__("Fn_71012F8378");
 
 // 0x71012F8378
 void Fn_71012F8378(Obj12F8378* self, Arg1_12F8378* a1) {
-    alignas(16) u8 frame[0x20];
+    alignas(16) u8 frame[0x10];
     Fn_71012F58E4((u8*)self + 0x8, (u8*)a1 + 0x8);
     u64 v0 = (u64)(s32)self->mUnk1E0;
     Fn_710125E904((u8*)a1 + 0x1D0, v0);
@@ -46,8 +46,9 @@ void Fn_71012F8378(Obj12F8378* self, Arg1_12F8378* a1) {
             u64 m1;
             u64 m0;
             if (v4 == 0) {
-                m1 = 0;
-                m0 = v2;
+                asm("");  // count 300
+                m1 = 0;  // count 300
+                m0 = v2;  // count 300
             } else {
                 new (frame) Result(((Result (*)(u64))VtableEntry(v4, 0x20))(v4));
                 u64 v7 = At<u64>(frame, 0);
@@ -65,9 +66,12 @@ void Fn_71012F8378(Obj12F8378* self, Arg1_12F8378* a1) {
             if (v10 == m1) {
                 m24 = m0;
             } else {
-                ReleaseRefAt(t6 + 0x8);
+                u8* ref1 = (u8*)t6 + 0x8;
+                ReleaseRefAt(ref1);
+                asm("" : "+r"(ref1));
                 At<u64>(t6, 0) = m1;
-                At<u64>(t6, 0x8) = m0;
+                asm volatile("" ::: "memory");
+                At<u64>(ref1, 0) = m0;
                 ADD_REF_COUNT(v2);
                 m24 = v2;
             }

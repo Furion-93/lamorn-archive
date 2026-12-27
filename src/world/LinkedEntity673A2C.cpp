@@ -1,43 +1,37 @@
-// Follows an entity link: the own handle (+0xB4) to an entity of one type, whose handle at +0x38 leads
-// to an entity of another type. Names are guesses.
-#include "game/EntityWorld.h"
+// UsePoint_...: the point that an entity uses, through the component that has it; and the phase of a health. Names are
+// guesses, except that of the script component.
+#include "ai/AiEntity.h"
 
 struct EntityTable;
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
-EntityBase* CastEntity673A64(EntityBase* e);                         // 0x7100673A64
-EntityBase* CastEntity673AAC(EntityBase* e);                         // 0x7100673AAC
+EntityBase* FindAlive(EntityTable* table,
+                      u64 handle) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
+EntityBase* CastPointUser(EntityBase* e) __asm__("_Z16CastEntity673A64P10EntityBase");  // 0x7100673A64
+EntityBase* CastUsePoint(EntityBase* e) __asm__("_Z16CastEntity673AACP10EntityBase");   // 0x7100673AAC
 
-struct LinkHolder673A2C {
+struct UsePointAction {
     u8 unk00[0xB4];
-    u32 mHandle;  // 0xB4
+    u32 mPointUser;  // 0xB4
 };
 
-struct LinkedEntity673A64 {
+struct UsePointUser {
     u8 unk00[0x38];
-    u32 mLinkHandle;  // 0x38
+    u32 mPoint;  // 0x38
 };
 
-EntityBase* FollowLink673A2C(LinkHolder673A2C* self, EntityWorld* world);  // 0x7100673A2C
+EntityBase* GetUsedPoint(UsePointAction* self, EntityWorld* world) __asm__(
+    "_Z16FollowLink673A2CP16LinkHolder673A2CP11EntityWorld");  // 0x7100673A2C
 
 // m: clang keeps the world in x19 and adds 0x38 twice
 // 0x7100673A2C
-EntityBase* FollowLink673A2C(LinkHolder673A2C* self, EntityWorld* world) {
-    LinkedEntity673A64* first = (LinkedEntity673A64*)CastEntity673A64(
-        FindAliveEntity31DF70((EntityTable*)((u8*)world + 0x38), self->mHandle));
-    return CastEntity673AAC(FindAliveEntity31DF70((EntityTable*)((u8*)world + 0x38), first->mLinkHandle));
+EntityBase* GetUsedPoint(UsePointAction* self, EntityWorld* world) {
+    UsePointUser* user = (UsePointUser*)CastPointUser(FindAlive((EntityTable*)((u8*)world + 0x38), self->mPointUser));
+    return CastUsePoint(FindAlive((EntityTable*)((u8*)world + 0x38), user->mPoint));
 }
 
-struct TypedHolder71B978 {
-    u8 unk00[0x88];
-    EntityBase* mEntity;  // 0x88
-};
-
-u32 TypedHandle71B978(TypedHolder71B978* self);  // 0x710071B978
-
-// the handle of the held entity when it has type 0xA6491363, else 0
+// the phase of a health, 0 for one without phases
 // 0x710071B978
-u32 TypedHandle71B978(TypedHolder71B978* self) {
-    if (self->mEntity->GetTypeId() == 0xA6491363)
-        return self->mEntity->mHandle;
+u32 GetHealthPhase(AiHealthHolder* holder) {
+    if (holder->mHealth->GetType() == kPhasedHealthClass)
+        return holder->mHealth->mPhase;
     return 0;  // cold
 }

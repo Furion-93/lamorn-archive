@@ -389,7 +389,7 @@ u32 Fn_71002A1370(Obj2A1370* self, u8* a1) {
                                 m147 = l3;
                             } else {
                                 u64 v68 = At<u64>(frame, 0x0);
-                                u64 t35 = (u64)((u64)v67 & 0x1FFFFull);
+                                u64 t35 = (u32)v67 & 0x1FFFFu;
                                 u64 t37 = (u64)&((Elem10*)((u8*)v68))[t35];
                                 u64 v69 = At<u64>((void*)t37, 0x0);
                                 u64 m145;

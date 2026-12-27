@@ -35,26 +35,25 @@ struct Obj9D71AC {
 void Fn_71009D71AC(Obj9D71AC* self) __asm__("Fn_71009D71AC");
 
 // 0x71009D71AC
-void Fn_71009D71AC(Obj9D71AC* self) {
-    __builtin_memset((u8*)self + 0x0, 0, 0x30);
+void Fn_71009D71AC(Obj9D71AC* self) {  // hot 1000
+    __builtin_memset((u8*)self + 0x0, 0, 0x30);  // cold
     __builtin_memset((u8*)self + 0x88, 0, 5);
     self->mUnk90 = 0;
-    __builtin_memset((u8*)self + 0x74, 0, 0x10);
     self->mUnk30 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk38 = 0;
     u64 v0 = At<u64>(kNoRef, 0);
-    u64 v1 = At<u64>(kNoRef, 0x8);
-    u32 v2 = At<u32>(kNoRef, 0x10);
+    s64 v1 = At<u64>(kNoRef, 0x8);
     self->mUnk40 = 0;
+    u32 v2 = At<u32>(kNoRef, 0x10);  // warm 100
     self->mUnk48 = v0;
-    self->mUnk50 = v1;
-    self->mUnk58 = v2;
-    At<u64>(self, 0x5C) = v0;
+    self->mUnk50 = v1;  // warm 1
+    __builtin_memset((u8*)self + 0x74, 0, 0x10);
+    self->mUnk58 = v2;  // warm 100
     At<u64>(self, 0x64) = v1;
+    At<u64>(self, 0x5C) = v0;
     self->mUnk6C = v2;
-    self->mUnk70 = 0xFFFFFFFF;
+    self->mUnk70 = 0xFFFFFFFF;  // cold
     __builtin_memset((u8*)self + 0x118, 0, 0x10);
     self->mUnk128 = (u8*)self + 0x94;
-    At<u32>(self, 0x133) = 0;
-    self->mUnk130 = 0;
+    __builtin_memset((u8*)self + 0x130, 0, 7);
 }

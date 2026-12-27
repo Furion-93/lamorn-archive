@@ -48,9 +48,8 @@ Floats3f Get2E3E50(Obj2E3E50* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2) {
                 m37 = 0.0f;
                 m38 = 0.0f;
             } else {
-                u64 t1 = (u64)v2 & 0x1FFFFull;
-                u64 t2 = t1 << 4;
-                u8* t3 = (u8*)((u64)((u8*)self + 0x570160) + t2);
+                u64 t1 = (u32)v2 & 0x1FFFFu;
+                u8* t3 = (u8*)&((u8 (*)[16])((u8*)self + 0x570160))[t1];
                 u8* v3 = At<u8*>(t3, 0);
                 u64 m31;
                 f32 m27;

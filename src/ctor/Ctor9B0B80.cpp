@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 void Fn_71000C3ED4(u64, u64, void*, void*, f32) __asm__("Fn_71000C3ED4");
@@ -20,11 +21,7 @@ void Init9B0B80(Obj9B0B80* self, u64 a1);
 
 // 0x71009B0B80
 void Init9B0B80(Obj9B0B80* self, u64 a1) {
-    alignas(8) u8 loc8[0x38];
-    u8* v0 = (u8*)self->mUnk20;
-    At<u32>(loc8, 0) = self->mUnk18;
-    u64 v2 = At<u64>(v0, 0x38);
-    At<u8>(loc8, 0x34) = 1;
-    RawMemcpy(loc8 + 0x4, v2, 0x30);
+    alignas(4) u8 loc8[0x38];
+    new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
     Fn_71000C3ED4(self->mUnk80, a1, self, loc8, self->mUnk3F8);
 }

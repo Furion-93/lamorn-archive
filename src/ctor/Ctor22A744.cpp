@@ -19,14 +19,14 @@ u64 Init22A744(Obj22A744* self, u8* a1, u8* a2);
 // 0x710022A744
 u64 Init22A744(Obj22A744* self, u8* a1, u8* a2) {
     alignas(4) u8 locC[0x4];
-    u64 t0 = (u64)((u64)self->mUnkC4 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnkC4 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
     u8* v4 = At<u8*>((void*)v1, 0x30);
     u8* t3 = (u8*)((u64)((((u32)At<u8>((void*)v1, 0x20C)) == 0) ? (u64)(v4 + 0x54) : (u64)((u8*)v1 + 0x208)));
     f32 v7 = At<f32>(t3, 0);
-    u64 t4 = (u64)((u64)self->mUnkC4 & 0x1FFFFull);
+    u64 t4 = (u32)self->mUnkC4 & 0x1FFFFu;
     u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
     u64 v8 = At<u64>(t6, 0);
     u64 r1 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v8, 0), 0x10)))(v8);
@@ -37,7 +37,7 @@ u64 Init22A744(Obj22A744* self, u8* a1, u8* a2) {
         m15 = 0;
         m13 = r1;
     } else {
-        u64 t7 = (u64)((u64)v11 & 0x1FFFFull);
+        u64 t7 = (u32)v11 & 0x1FFFFu;
         u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);
         u64 v12 = At<u64>(t9, 0);
         u64 m11;
@@ -87,7 +87,7 @@ u64 Init22A744(Obj22A744* self, u8* a1, u8* a2) {
         u8* v18 = At<u8*>((void*)m15, 0xA8);
         u64 v19 = At<u64>(a2, 0x220);
         u64 m43;
-        u64 l0 = m13;
+        u32 l0 = m13;
         u64 l1 = v19;
         for (;;) {
             u64 v20 = At<u64>((void*)l1, 0);
@@ -124,7 +124,7 @@ u64 Init22A744(Obj22A744* self, u8* a1, u8* a2) {
                             u64 t17 = (u64)((u64)((u8*)a2 + 0x10) + (t12 << 3));
                             if (!((u8*)t12 == (u8*)t14)) {
                                 u8* v26 = (u8*)((u64)(s32)At<u32>(a2, 0x8));
-                                u64 m20;
+                                u32 m20;
                                 if ((u8*)t14 == v26) {
                                     m20 = t12;
                                 } else {
@@ -157,7 +157,7 @@ u64 Init22A744(Obj22A744* self, u8* a1, u8* a2) {
                                 m29 = v29;
                             } else {
                                 u8* v30 = (u8*)((u64)(s32)At<u32>(a2, 0x210));
-                                u64 m28;
+                                u32 m28;
                                 u64 m27;
                                 if ((u8*)t14 == v30) {
                                     m28 = t12;

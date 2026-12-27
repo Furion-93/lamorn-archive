@@ -29,7 +29,7 @@ u64 Fn_71005365FC(Obj5365FC* self, u64 a1, u64 a2) {
         m20 = r0;
     } else {
         u64 m16;
-        u64 l0 = 0;
+        u32 l0 = 0;
         for (;;) {  // warm
             u64 r1 = CInputStream_ReadLong(a1);  // warm
             u64 r2 = CInputStream_ReadShort(a1);  // warm

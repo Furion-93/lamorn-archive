@@ -187,9 +187,8 @@ u64 InitCB5B10(ObjCB5B10* self, u8* a1, u8* a2, u8* a3) {
                     if ((u32)(v22 + 0x1u) == 0) {
                         goto tail0;
                     }
-                    u64 t4 = (u64)((u64)v22 & 0x1FFFFull);
-                    u64 t5 = (u64)(t4 << 4);
-                    u64 t6 = (u64)((u8*)m8) + t5;
+                    u64 t4 = (u32)v22 & 0x1FFFFu;
+                    u64 t6 = (u64)&((u8 (*)[16])((u8*)m8))[t4];
                     u64 v23 = At<u64>((void*)t6, 0x0);
                     if (v23 == 0) {
                         goto tail0;
@@ -404,9 +403,8 @@ u64 InitCB5B10(ObjCB5B10* self, u8* a1, u8* a2, u8* a3) {
                                     if ((u32)(v53 + 0x1u) == 0) {
                                         goto tail10;
                                     }
-                                    u64 t11 = (u64)((u64)v53 & 0x1FFFFull);
-                                    u64 t12 = (u64)(t11 << 4);
-                                    u64 t13 = (u64)((u8*)m28) + t12;
+                                    u64 t11 = (u32)v53 & 0x1FFFFu;
+                                    u64 t13 = (u64)&((u8 (*)[16])((u8*)m28))[t11];
                                     u64 v54 = At<u64>((void*)t13, 0x0);
                                     if (v54 == 0) {
                                         goto tail10;
@@ -797,9 +795,8 @@ u64 InitCB5B10(ObjCB5B10* self, u8* a1, u8* a2, u8* a3) {
                                         if ((u32)(v102 + 0x1u) == 0) {
                                             goto tail24;
                                         }
-                                        u64 t20 = (u64)((u64)v102 & 0x1FFFFull);
-                                        u64 t21 = (u64)(t20 << 4);
-                                        u64 t22 = (u64)((u8*)m134) + t21;
+                                        u64 t20 = (u32)v102 & 0x1FFFFu;
+                                        u64 t22 = (u64)&((u8 (*)[16])((u8*)m134))[t20];
                                         u64 v103 = At<u64>((void*)t22, 0x0);
                                         if (v103 == 0) {
                                             goto tail24;
@@ -1134,9 +1131,8 @@ u64 InitCB5B10(ObjCB5B10* self, u8* a1, u8* a2, u8* a3) {
                                 if ((u32)(v147 + 0x1u) == 0) {
                                     goto tail36;
                                 }
-                                u64 t30 = (u64)((u64)v147 & 0x1FFFFull);
-                                u64 t31 = (u64)(t30 << 4);
-                                u64 t32 = (u64)((u8*)m240) + t31;
+                                u64 t30 = (u32)v147 & 0x1FFFFu;
+                                u64 t32 = (u64)&((u8 (*)[16])((u8*)m240))[t30];
                                 u64 v148 = At<u64>((void*)t32, 0x0);
                                 if (v148 == 0) {
                                     goto tail36;

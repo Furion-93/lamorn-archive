@@ -1,5 +1,4 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-// M: equiv.py 100 % / 100 %, 0 different; only a stack address passed to String::String differs (no difference with it executed).
 #include "types.h"
 #include "util/InlineRelease.h"
 #include "util/PlacementNew.h"
@@ -13,8 +12,8 @@ struct Result {
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 void Fn_71005F2330(void*, void*) __asm__("Fn_71005F2330");
 u64 Free(u64) __asm__("_Z4FreePv");
-void ConstructString(void*, u64, u64) __asm__("_ZN6StringC1EPKcm");
-u64 Fn_String_aSEOS_(void*, void*) __asm__("_ZN6StringaSEOS_");
+void ConstructString(void*, u64, u64, void*) __asm__("_ZN6StringC1EPKcm");
+u32 Fn_String_aSEOS_(void*, void*) __asm__("_ZN6StringaSEOS_");
 
 struct Obj10F7860 {
     u8 mPad00[0x38];
@@ -33,13 +32,16 @@ struct Arg1_10F7860 {
     f32 mUnk60;  // 0x60
 };
 
-u64 Fn_71010F7860(Obj10F7860* self, Arg1_10F7860* a1) __asm__("Fn_71010F7860");
+void Fn_71010F7860(Obj10F7860* self, Arg1_10F7860* a1) __asm__("Fn_71010F7860");
 
 // 0x71010F7860
-u64 Fn_71010F7860(Obj10F7860* self, Arg1_10F7860* a1) {
+void Fn_71010F7860(Obj10F7860* self, Arg1_10F7860* a1) {
     alignas(16) u8 loc20[0x10];
     alignas(8) u8 loc8[0x18];
-    Fn_71005F2330((u8*)a1 + 0x8, (u8*)self + 0x8);
+    u8 loc7;
+    u8* from = (u8*)self + 0x8;
+    asm("" : "+r"(from));
+    Fn_71005F2330((u8*)a1 + 0x8, from);
     u64 v0 = self->mUnk38;
     u64 v1 = (u64)Got_7101822E08;
     u64 m1;
@@ -72,23 +74,13 @@ u64 Fn_71010F7860(Obj10F7860* self, Arg1_10F7860* a1) {
     if (v0 != 0) {
         ReleaseRefAtCold((u8*)loc20 + 0x8);
     }
-    ConstructString(loc8, self->mUnk48, 0xFFFFFFFFFFFFFFFF);
-    u64 r6 = Fn_String_aSEOS_((u8*)a1 + 0x48, loc8);
+    ConstructString(loc8, self->mUnk48, 0xFFFFFFFFFFFFFFFF, &loc7);
+    Fn_String_aSEOS_((u8*)a1 + 0x48, loc8);
     u64 v18 = At<u64>(loc8, 0x8);
-    u64 m21;
     if (v18 != 0) {
-        u32 t20 = __atomic_fetch_sub(&At<u32>(v18, 0x8), 1, __ATOMIC_ACQ_REL);  // warm 1
-        u64 m19;  // warm 1
-        if ((t20 != 1) != 0) {  // warm 1
-            m19 = r6;  // warm 4
-        } else {  // warm 1
-            u64 r7 = Free(At<u64>(loc8, 0x8));  // warm 5
-            m19 = r7;  // warm 5
+        if (__atomic_fetch_sub(&At<u32>(v18, 0x8), 1, __ATOMIC_ACQ_REL) == 1) {  // warm 1
+            Free(At<u64>(loc8, 0x8));  // warm 1
         }
-        m21 = m19;  // warm 1
-    } else {
-        m21 = r6;
     }
     a1->mUnk60 = self->mUnk60;
-    return m21;
 }

@@ -30,14 +30,14 @@ void Init1026D64(Obj1026D64* self);
 
 // 0x7101026D64
 void Init1026D64(Obj1026D64* self) {
-    self->mUnk48 = 0;
-    self->mUnk52 = 0;
     self->mVtable = Vtable_71017DD030;
     self->mUnk08 = 0;
     At<Copy4<20>>(self, 0x10) = At<Copy4<20>>(kNoRef, 0);
     self->mUnk28 = 0;
     self->mUnk30 = 0;
-    self->mUnk50 = 0x101;
     self->mUnk38 = 0;
     self->mUnk40 = 0;
+    self->mUnk50 = 0x101;
+    self->mUnk48 = 0;
+    self->mUnk52 = 0;
 }

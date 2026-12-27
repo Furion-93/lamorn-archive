@@ -23,43 +23,35 @@ u64 InitD2E0DC(ObjD2E0DC* self, u64 a1, u8* a2);
 u64 InitD2E0DC(ObjD2E0DC* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
     if ((s32)v0 > (s32)0x41434D4Fu) {
-        if ((s32)v0 > (s32)0x5844454Bu) {
-            if (v0 != 0x5844454Cu) {
-                return Fn_710042FD18(self, a1);
+        switch (v0) {
+            case 0x56D28F99: {
+                u32 v1 = self->mUnk40;
+                u32 m6;
+                u64 m4;
+                if (((v1 >> 0) & 1) == 0) {
+                    m6 = v1;
+                    m4 = (u64)self;
+                } else {
+                    u64 r7 = CEntityComponent_SendState(self, (u64)At<u32>(G_7101AC6228, 0), a1);
+                    m6 = self->mUnk40;
+                    m4 = r7;
+                }
+                self->mUnk40 = m6 & 0xFFFFFFFEu;
+                return m4;
             }
-            return (u64)self;
+            case 0x5844454C:  // 'XDEL'  // cold
+                return (u64)self;  // cold
+            case 0x49434D50:  // 'ICMP'  // cold
+                return Node55868C_ClearPending(self, a1);  // cold
+            case 0x49435456:  // 'ICTV'  // cold
+                return HandleICTV(self, a1);  // cold
+            case 0x41434D50:  // 'ACMP'  // cold
+                return ActivateObject3C29A0(self, a1);  // cold
+            case 0x41435456:  // 'ACTV'  // cold
+                return HandleACTV(self, a1);  // cold
+            default:  // cold
+                return Fn_710042FD18(self, a1);  // cold
         }
-        if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self, a1);
-            }
-            if (v0 == 0x41435456u) {
-                return HandleACTV(self, a1);
-            }
-            if (v0 != 0x49434D50u) {
-                return Fn_710042FD18(self, a1);
-            }
-            return Node55868C_ClearPending(self, a1);
-        }
-        if (v0 != 0x56D28F99u) {
-            if (v0 != 0x49435456u) {
-                return Fn_710042FD18(self, a1);
-            }
-            return HandleICTV(self, a1);
-        }
-        u32 v1 = self->mUnk40;
-        u32 m6;
-        u64 m4;
-        if (((v1 >> 0) & 1) == 0) {
-            m6 = v1;
-            m4 = (u64)self;
-        } else {
-            u64 r7 = CEntityComponent_SendState(self, (u64)At<u32>(G_7101AC6228, 0), a1);
-            m6 = self->mUnk40;
-            m4 = r7;
-        }
-        self->mUnk40 = m6 & 0xFFFFFFFEu;
-        return m4;
     }
     if (v0 != 0xCEA3D576u) {
         if ((v0 == 0x9A552147u) || (v0 == 0x995EC436u)) {

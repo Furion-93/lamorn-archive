@@ -41,7 +41,7 @@ GAME void __wrap_Fn_710074DB30(u8* sender, u8* world, u8* content);
 GAME void __real_Fn_7100241B50(u8* queue, u8* ctx, u8* message);  // every message
 GAME void __wrap_Fn_7100241B50(u8* queue, u8* ctx, u8* message);
 GAME void Fn_710034AC44(const u32* sound, float volume);  // times its other volumes; from any thread
-const char* mp4x_window_instead(const u8* sender, const char* text);  // Randomizer.cpp
+const char* mp4x_window_instead(const u8* sender, const u8* world, const char* text);  // Randomizer.cpp
 }
 
 namespace {
@@ -183,7 +183,7 @@ extern "C" GAME void mp4x_dismiss(u8* world, u8* content) {
 void __wrap_Fn_710074DB30(u8* sender, u8* world, u8* content) {
     tDrop = tLine.starts && tLine.radio && !Read();
     alignas(16) u8 changed[kContentSize];
-    if (const char* text = mp4x_window_instead(sender, At<const char*>(content, kContentText))) {  // the content belongs to the room: a copy
+    if (const char* text = mp4x_window_instead(sender, world, At<const char*>(content, kContentText))) {  // the content belongs to the room: a copy
         std::memcpy(changed, content, sizeof changed);
         At<const char*>(changed, kContentText) = text;
         At<u64>(changed, kContentText + 8) = At<u64>(changed, kContentText + 16) = 0;  // whose memory, and how long

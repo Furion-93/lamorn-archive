@@ -28,39 +28,37 @@ void InitC522C4(ObjC522C4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     u64 v1 = (u64)(s32)self->mUnk50;
     u64 m23;
     if ((u32)v1 != 0) {
-        u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x18u;
-        u64 l10 = v0;
+        u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x18u;  // cold
+        u64 l10 = v0;  // cold
         for (;;) {
-            u64 v2 = At<u64>(l10, 0x8);
-            if (v2 != 0) {
-                u32 t1 = __atomic_fetch_sub(&At<u32>(v2, 0x8), 1, __ATOMIC_ACQ_REL);
-                if ((t1 != 1) == 0) {
+            u64 v2 = At<u64>(l10, 0x8);  // cold
+            if (v2 != 0) {  // cold
+                u32 t1 = __atomic_fetch_sub(&At<u32>(v2, 0x8), 1, __ATOMIC_ACQ_REL);  // cold
+                if ((t1 != 1) == 0) {  // cold
                     Free(At<u64>(l10, 0x8));
                 }
             }
-            if ((u64)((u64)l10 + 0x18) == t0) {
+            if ((u64)((u64)l10 + 0x18) == t0) {  // cold
                 break;
             }
+            asm volatile("" : : "r"(self));
             l10 = (u64)l10 + 0x18;
         }
-        m23 = self->mUnk58;
+        m23 = self->mUnk58;  // cold
     } else {
         m23 = v0;
     }
-    if (self->mUnk48 != m23) {
-        if (m23 != 0) {
-            HeapFreeSel((void*)m23);  // inline HeapFreeSel
-        }
-    } else {
+    if ((u64)(self->mUnk48) == (u64)m23)
         At<void*>(self, 0x48) = (u8*)self + 0x40;
-    }
+    else if (m23)
+        HeapFree((void*)m23);  // cold
     u64 v12 = self->mUnk30;
     if (v12 != 0) {
-        u32 t10 = __atomic_fetch_sub(&At<u32>(v12, 0x8), 1, __ATOMIC_ACQ_REL);
-        if ((t10 != 1) != 0) {
+        u32 t10 = __atomic_fetch_sub(&At<u32>(v12, 0x8), 1, __ATOMIC_ACQ_REL);  // cold
+        if ((t10 != 1) != 0) {  // cold
             return;
         }
-        Free(self->mUnk30);
-        return;
+        Free(self->mUnk30);  // cold
+        return;  // cold
     }
 }

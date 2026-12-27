@@ -129,8 +129,8 @@ u32 Get2B9020(Obj2B9020* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0) {
                             goto tail3;
                         }
                         {
-                            u64 t8 = (u64)((u64)v11 & 0x1FFFFull);
-                            u64 t9 = (u64)((u64)(u64)self + (t8 << 4));
+                            u64 t8 = (u32)v11 & 0x1FFFFu;
+                            u64 t9 = (u64)&((u8 (*)[16])((u64)self))[t8];
                             u64 t10 = (u64)((u8*)t9) + 0x570160ull;
                             u64 v12 = At<u64>((void*)t10, 0x0);
                             u64 m42;
@@ -506,8 +506,8 @@ u32 Get2B9020(Obj2B9020* self, u8* a1, u8* a2, u8* a3, u8* a4, f32 f0) {
                     goto tail15;
                 }
                 {
-                    u64 t73 = (u64)((u64)v83 & 0x1FFFFull);
-                    u64 t74 = (u64)((u64)(u64)self + (t73 << 4));
+                    u64 t73 = (u32)v83 & 0x1FFFFu;
+                    u64 t74 = (u64)&((u8 (*)[16])((u64)self))[t73];
                     u64 t75 = (u64)((u8*)t74) + 0x570160ull;
                     u64 v84 = At<u64>((void*)t75, 0x0);
                     u64 m302;

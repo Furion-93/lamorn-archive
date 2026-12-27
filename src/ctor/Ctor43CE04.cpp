@@ -217,7 +217,7 @@ Ret43CE04 Get43CE04(Obj43CE04* self, u8* a1, f32 f0) {
                                 m15 = r1;
                                 goto tail2;
                             } else {
-                                u64 t12 = (u64)((u64)v30 & 0x1FFFFull);
+                                u64 t12 = (u32)v30 & 0x1FFFFu;
                                 u64 t13 = (u64)((Stride<16>*)(u64)a1 + t12);
                                 u64 t14 = (u64)((u8*)t13) + 0x570160ull;
                                 u64 v31 = At<u64>((void*)t14, 0x0);
@@ -308,7 +308,7 @@ Ret43CE04 Get43CE04(Obj43CE04* self, u8* a1, f32 f0) {
                     if ((u32)(v47 + 0x1u) == 0) {
                         goto tail19;
                     } else {
-                        u64 t16 = (u64)((u64)v47 & 0x1FFFFull);
+                        u64 t16 = (u32)v47 & 0x1FFFFu;
                         u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
                         u64 v48 = At<u64>((void*)t18, 0x0);
                         if (v48 == 0) {
@@ -329,7 +329,7 @@ Ret43CE04 Get43CE04(Obj43CE04* self, u8* a1, f32 f0) {
                                         if ((u32)(v52 + 0x1u) == 0) {
                                             goto tail19;
                                         } else {
-                                            u64 t20 = (u64)((u64)v52 & 0x1FFFFull);
+                                            u64 t20 = (u32)v52 & 0x1FFFFu;
                                             u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                             u64 v53 = At<u64>((void*)t22, 0x0);
                                             if (v53 == 0) {

@@ -34,6 +34,5 @@ u32 Get10F7DAC(Obj10F7DAC* self, u64 a1) {
     }
     f32 r3 = EvaluateCurveAt(((u8*)self->mUnk08) + 0x8, 0, m20);
     f32 v9 = At<f32>(self->mUnk08, 0x60);
-    u32 t1 = (u32)((!(r3 < v9)) ? 0 : (r1 >= v9));
-    return t1;
+    return r1 >= v9 && r3 < v9;
 }

@@ -21,10 +21,11 @@ u64 Init6A1698(Obj6A1698* self, u64 a1, u64 a2, u32 a3);
 
 // 0x71006A1698
 u64 Init6A1698(Obj6A1698* self, u64 a1, u64 a2, u32 a3) {
-    alignas(16) u8 frame[0x20];
+    alignas(8) u8 loc10[0x10];
+    alignas(8) u8 loc0[0x10];
     u64 r0 = AllocTagged(0x168, kAllocTag, 0);
-    At<void*>((void*)r0, 0) = Vtable_71017BA610;
     At<u32>((void*)r0, 0x8) = 1;
+    At<void*>((void*)r0, 0) = Vtable_71017BA610;
     RawMemcpy((u8*)r0 + 0x18, kIdentity, 0x30);
     At<u32>((void*)r0, 0x50) = 0;
     At<u64>((void*)r0, 0x48) = 0xFFFFFFFF;
@@ -52,41 +53,29 @@ u64 Init6A1698(Obj6A1698* self, u64 a1, u64 a2, u32 a3) {
     At<u64>((void*)r0, 0x130) = 0;
     At<u64>((void*)r0, 0x138) = 0;
     RawMemset((u8*)r0 + 0xDC, 0, 0x45);
-    At<void*>(frame, 0x10) = (u8*)r0 + 0x10;
-    At<u64>(frame, 0x18) = r0;
+    At<void*>(loc10, 0x0) = (u8*)r0 + 0x10;
+    At<u64>(loc10, 0x8) = r0;
     u64 r3 = AllocGameMemory(0x128, 1, 6, 0);
     At<void*>((void*)r3, 0) = Vtable_71017BA640;
     Init6A1884((u8*)r3 + 0x8, a1);
     At<void*>((void*)r3, 0x118) = (u8*)r0 + 0x10;
     At<u64>((void*)r3, 0x120) = r0;
     ADD_REF_COUNT(r0);
-    At<u64>(frame, 0x8) = r3;
-    At<u8>(frame, 0) = 1;
+    At<u64>(loc0, 0x8) = r3;
+    At<u8>(loc0, 0x0) = 1;
     u64 r5 = AllocGameMemory(0x1A8, 1, 6, 0);
     u32 t4 = (u32)((u32)a3 & 1);
-    Fn_71006A19EC(r5, self, (frame + 0), (frame + 0x10), a2, (u64)t4, a1);
-    if (((u32)At<u8>(frame, 0)) != 0) {
-        u64 v1 = At<u64>(frame, 0x8);
-        if (v1 != 0) {
-            ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x8)))(v1);
+    Fn_71006A19EC(r5, self, (loc0), (loc10), a2, (u64)t4, a1);
+    if (((u32)At<u8>(loc0, 0x0)) != 0) {
+        u64 v1 = At<u64>(loc0, 0x8);  // cold
+        if (v1 != 0) {  // cold
+            ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x8)))(v1);  // cold
         }
     }
-    u8* v4 = At<u8*>(frame, 0x18);
-    u32 m7;
-    for (;;) {
-        u32 t5 = __atomic_load_n((u32*)(v4 + 0x8), __ATOMIC_ACQUIRE);
-        u32 t6 = (u32)(t5 - 1);
-        u32 t7 = t5;
-        u32 t8 = (u32)!__atomic_compare_exchange_n((u32*)(v4 + 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t8 != 0) {
-            continue;
-        }
-        m7 = t6;
-        break;
-    }
-    if ((s32)m7 <= 0) {
-        u64 v5 = At<u64>(frame, 0x18);
-        ((void (*)(u64))(At<u64>(At<u8*>((void*)v5, 0), 0x8)))(v5);
+    u8* v4 = At<u8*>(loc10, 0x8);
+    if ((s32)DROP_REF_COUNT(v4) <= 0) {
+        u64 v5 = At<u64>(loc10, 0x8);  // cold
+        ((void (*)(u64))(At<u64>(At<u8*>((void*)v5, 0), 0x8)))(v5);  // cold
     }
     return r5;
 }

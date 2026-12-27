@@ -404,8 +404,8 @@ u64 InitB3F39C(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, ObjB3F39C* self, u8* a1) 
         if ((u32)(v63 + 0x1u) == 0) {
             return m119;
         } else {
-            u64 t38 = (u64)((u64)v63 & 0x1FFFFull);
-            u64 t39 = (u64)((u64)(u64)m17 + (t38 << 4));
+            u64 t38 = (u32)v63 & 0x1FFFFu;
+            u64 t39 = (u64)&((u8 (*)[16])((u64)m17))[t38];
             u64 t40 = (u64)((u8*)t39) + 0x570160ull;
             u64 v64 = At<u64>((void*)t40, 0x0);
             if (v64 == 0) {
@@ -592,8 +592,8 @@ u64 InitB3F39C(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, ObjB3F39C* self, u8* a1) 
             if ((u32)(v95 + 0x1u) == 0) {
                 return v89;
             } else {
-                u64 t75 = (u64)((u64)v95 & 0x1FFFFull);
-                u64 t76 = (u64)((u64)(u64)m17 + (t75 << 4));
+                u64 t75 = (u32)v95 & 0x1FFFFu;
+                u64 t76 = (u64)&((u8 (*)[16])((u64)m17))[t75];
                 u64 t77 = (u64)((u8*)t76) + 0x570160ull;
                 u64 v96 = At<u64>((void*)t77, 0x0);
                 if (v96 == 0) {

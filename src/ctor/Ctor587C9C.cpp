@@ -97,7 +97,7 @@ u64 Init587C9C(Obj587C9C* self, u8* a1) {
                             At<u64>(loc8, 0x8) = 0x0;
                             Fn_ReserveAppResUnk90s83BE68((loc8 + 0x0), (u64)(u32)r2);
                             u64 m32;
-                            u64 l0 = (u64)(u32)r2;
+                            u32 l0 = (u64)(u32)r2;
                             for (;;) {
                                 new ((loc8 + 0x18)) Result(Fn_71005883CC(self, a1));
                                 u32 v7 = (u32)At<u8>(loc8, 0x28);
@@ -254,7 +254,7 @@ u64 Init587C9C(Obj587C9C* self, u8* a1) {
                 } else {
                     u64 m169;
                     f32 l1 = r21;
-                    u64 l2 = (u64)m148;
+                    u32 l2 = (u64)m148;
                     for (;;) {
                         u64 r22 = Fn_7100587C9C(self, a1);
                         u64 m161;
@@ -302,7 +302,7 @@ u64 Init587C9C(Obj587C9C* self, u8* a1) {
                 if (!((u32)v35 == 0)) {
                     u64 v36 = At<u64>((void*)r20, 0x28);
                     u64 t15 = (u64)(v35 << 3);
-                    u64 l3 = m178;
+                    u32 l3 = m178;
                     u64 l4 = v36;
                     u64 l5 = t15;
                     for (;;) {

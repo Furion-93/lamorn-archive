@@ -3,7 +3,9 @@
 #include "util/RawMemory.h"
 
 extern u8 kNoRef[] __asm__("g_71013CB294");
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 
 struct Obj929E6C {
     u8 mPad00[0xA8];
@@ -29,7 +31,7 @@ u64 Fn_7100929E6C(Obj929E6C* self) {
         m0 = v3;  // cold
         m1 = (v2 == 0);  // cold
     } else {
-        u64 v4 = At<u64>(gNullOwner, 0);
+        u64 v4 = (u64)Got_7101822E08;
         m2 = (u8*)v4 + 0x8;
         m0 = v4;
         m1 = 1;

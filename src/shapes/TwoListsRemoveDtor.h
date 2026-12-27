@@ -23,25 +23,30 @@
 // member: void (void* self)
 // refs: Vtbl Remove _ _
 // param Remove: void (void*, void*)
-// keep: mismatch
 //
 // DeletingTwoListsRemove.h without the free (the complete-object destructor): the nodes of the list
 // at +0x28 lose their back pointer and are erased, those of the list at +0x10 (next pointer at
-// NextOff) are removed one by one. Status M: the original spills the list pointer inside the remove
-// loop and reloads it after the call (EraseAllList10.h has the same difference).
+// NextOff) are removed one by one. The first list was never filled in training, the second one rarely:
+// only with these counts the list pointer is spilled inside the remove loop.
 #include "shapes/DeletingTwoLists.h"
+
+[[gnu::always_inline]] inline void TwoListsEraseAllCold(ListRaw* list) {  // hot 100000
+    ListIter it = {list->head, list};
+    while (it.node)  // cold
+        it = TwoListsEraseA(list, it);  // cold
+}
 
 template <u8* Vtbl, void (*Remove)(void*, void*), u64 NextOff>
 [[gnu::always_inline]] inline void TwoListsRemoveDtor(void* self) {  // hot 100000
     TwoLists* o = (TwoLists*)self;
     o->vtable = Vtbl;
-    for (TwoListsNode* n = (TwoListsNode*)o->list28.head; n; n = n->next)  // warm 1
-        n->owner = nullptr;  // warm 1
-    TwoListsEraseAllA(&o->list28);
-    TwoListsEraseAllA(&o->list28);
-    for (u8* n = (u8*)o->list10.head; n;) {  // warm 2
-        u8* next = *(u8**)(n + NextOff);  // warm 2
-        Remove(&o->list10, n);  // warm 2
-        n = next;  // warm 2
+    for (TwoListsNode* n = (TwoListsNode*)o->list28.head; n; n = n->next)  // cold
+        n->owner = nullptr;  // cold
+    TwoListsEraseAllCold(&o->list28);
+    TwoListsEraseAllCold(&o->list28);
+    for (u8* n = (u8*)o->list10.head; n;) {  // warm 1
+        u8* next = *(u8**)(n + NextOff);  // warm 1
+        Remove(&o->list10, n);  // warm 1
+        n = next;  // warm 1
     }
 }

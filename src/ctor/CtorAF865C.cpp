@@ -39,8 +39,9 @@ void InitAF865C(ObjAF865C* self, u8* a1) {
     At<void*>(a1, 0x18) = G_71013BF994;
     At<u64>(a1, 0x20) = 0;
     At<u64>(a1, 0x28) = 0;
-    self->mUnk30 = At<u64>(a1, 0x30);
-    At<Copy8<16>>(self, 0x38) = At<Copy8<16>>(a1, 0x38);
+    At<u64>(self, 0x30) = At<u64>(a1, 0x30);
+    At<u64>(self, 0x38) = At<u64>(a1, 0x38);
+    At<u64>(self, 0x40) = At<u64>(a1, 0x40);
     At<void*>(a1, 0x30) = G_71013BF994;
     At<u64>(a1, 0x38) = 0;
     At<u64>(a1, 0x40) = 0;

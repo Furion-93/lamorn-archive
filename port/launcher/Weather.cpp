@@ -28,6 +28,8 @@ GAME void __real__Z10Init138890P9Obj138890PhS1_S1_S1_(u8* self, u8* context, u8*
 GAME void __wrap__Z10Init138890P9Obj138890PhS1_S1_S1_(u8* self, u8* context, u8* effect, u8* to, u8* other);
 GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);
 GAME void mp4x_weather_cover(u8* world, const double* at);
+bool mp4x_outside();
+GAME bool mp4x_ground(u8* world, const float from[3], float length, float* height);
 // the first hit from `start` along `direction` in the level's collision; *found: there is one
 GAME bool GameRaycast(u8** world, const float* start, const float* direction, float* hit, bool* found, float length)
     __asm__("_Z13RaycastBD1638P11WorldBD1638PK10Vec3BD1638S3_PS1_Pbf");
@@ -91,16 +93,19 @@ void Draw(u8* context) {
     if (gNext.sun > 0) port::nvn::DrawLightShafts(commands, gNext.view, kSun, gNext.sun);
 }
 
+bool gOutside = false;
+
 }  // namespace
+
+bool mp4x_outside() { return gOutside; }
 
 // each step of the world she is in (FreeGame.cpp). room: the GUID, null while it changes; valley: she is in one of the zone Sol Valley
 void GAME mp4x_weather(const u8* room, bool valley, bool paused, long long ms) {
     static long long last = 0;
-    static bool outside = false;
     if (paused) return last = ms, port::weather::Hold();
     gValley = valley;
-    if (room || !valley) outside = valley && !Roofed(room);
-    port::weather::Update(last ? (float)(ms - last) * 0.001f : 0.0f, outside, mp4x_scene_runs());
+    if (room || !valley) gOutside = valley && !Roofed(room);
+    port::weather::Update(last ? (float)(ms - last) * 0.001f : 0.0f, gOutside, mp4x_scene_runs());
     last = ms;
 }
 
@@ -114,6 +119,7 @@ static bool RayDown(void* world, const float from[3], float length, float* heigh
     *height = hit[1];
     return true;
 }
+bool GAME mp4x_ground(u8* world, const float from[3], float length, float* height) { return RayDown(world, from, length, height); }  // Horde.inc
 void GAME mp4x_weather_cover(u8* world, const double* at) {
     const float p[3] = {(float)at[0], (float)at[1], (float)at[2]};
     port::weather::UpdateCover(p, RayDown, world);

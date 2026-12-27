@@ -13,10 +13,12 @@ u64 Init132585C(Obj132585C* self, u64 a1, u8* a2, u64 a3, u64 a4);
 
 // 0x710132585C
 u64 Init132585C(Obj132585C* self, u64 a1, u8* a2, u64 a3, u64 a4) {
-    alignas(16) u8 frame[0x40];
-    Fn_memcpy(frame + 0x10, At<u64>(a2, 0x38), 0x30);
+    alignas(16) u8 loc10[0x30];
+    alignas(4) u8 locC[0x4];
+    alignas(8) u8 loc0[0xC];
+    Fn_memcpy(loc10, At<u64>(a2, 0x38), 0x30);
     f32 r1 = Fn_710060A848(a2);
-    At<f32>(frame, 0xC) = r1;
-    AimSetup(self, a1, frame + 0x10, frame + 0xC, a4);
+    At<f32>(locC, 0x0) = r1;
+    AimSetup(self, a1, loc10, locC, a4);
     return Fn_7100795034(self, a1, a2, a4, 0.0f);
 }

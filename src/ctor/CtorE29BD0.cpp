@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -18,7 +19,7 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
 
 // 0x7100E29BD0
 void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
+                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {  // hot
     u64 v0 = self->mUnk10;
     self->mUnk00 = gArrayVtable;
     u64 v1 = (u64)(s32)self->mUnk08;
@@ -29,16 +30,16 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
         u8* t0 = (u8*)(v0 + (v1 << 4));
         u8* l11 = (u8*)(v0);
         for (;;) {
-            u64 v2 = At<u64>(l11, 0x8);
-            if ((s32)DROP_REF_COUNT(v2) <= 0) {
-                u64 v3 = At<u64>(l11, 0x8);  // warm 300
-                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 300
-                u64 y0 = p0.y;  // warm 300
+            u64 v2 = At<u64>(l11, 0x8);  // count 100000
+            if ((s32)DROP_REF_COUNT(v2) <= 0) {  // count 100000
+                u64 v3 = At<u64>(l11, 0x8);
+                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);
+                u64 y0 = p0.y;
             }
             if ((u8*)(l11 + 0x10) == t0) {
-                break;
+                break;  // count 100000
             }
-            l11 = l11 + 0x10;
+            l11 = Opaque(l11 + 0x10);  // count 100000
         }
         u64 v6 = self->mUnk10;
         m20 = v6;
@@ -52,14 +53,14 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     if (m20 != 0) {
         u64 v10 = At<u64>((u8*)v7 + (u64)(((m20 - v8) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);  // cold
         u64 t9 = (v10 == 0) ? v9 : v10;  // cold
-        u64 m27;  // cold
-        u64 m28;  // cold
-        u64 m29;  // cold
+        u64 m27;
+        u64 m28;
+        u64 m29;
         if (t9 == 0) {  // cold
             m27 = v8;
             m28 = v7;
             m29 = v9;
-        } else {  // cold
+        } else {
             ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, m20);
             u64 v13 = At<u64>(G_710182C348, 0x10);
             u64 v14 = At<u64>(G_710182C348, 0);
@@ -68,9 +69,9 @@ void InitE29BD0(ObjE29BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
             m28 = v13;
             m29 = v15;
         }
-        m36 = m27;  // cold
-        m37 = m28;  // cold
-        m38 = m29;  // cold
+        m36 = m27;
+        m37 = m28;
+        m38 = m29;
     } else {
         m36 = v8;
         m37 = v7;

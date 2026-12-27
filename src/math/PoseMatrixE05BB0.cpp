@@ -1,18 +1,12 @@
-// The 3x4 matrix of a pose: translation from its position, rotation from its quaternion (stored as
-// {w, x, y, z} right after the position). Names are guesses.
-#include "math/Transform.h"
+// The matrix of a pose (rotation and position) of the physics. Names are guesses.
+#include "physics/Physics.h"
 
-struct PoseE05BB0 {
-    f32 mPos[3];  // 0x00
-    f32 mRot[4];  // 0x0C, w x y z
-};
+phys::Matrix MatrixOfPose(const phys::Pose* pose) __asm__("_Z16PoseMatrixE05BB0PK10PoseE05BB0");  // 0x7100E05BB0
 
-Matrix34 PoseMatrixE05BB0(const PoseE05BB0* pose);  // 0x7100E05BB0
-
+// phys::ToMatrix with its products in another order
 // 0x7100E05BB0
-Matrix34 PoseMatrixE05BB0(const PoseE05BB0* pose) {
-    Matrix34 r;
-    f32 w = pose->mRot[0], x = pose->mRot[1], y = pose->mRot[2], z = pose->mRot[3];
+phys::Matrix MatrixOfPose(const phys::Pose* pose) {
+    f32 w = pose->mRot.w, x = pose->mRot.x, y = pose->mRot.y, z = pose->mRot.z;
     f32 x2 = x + x;
     f32 y2 = y + y;
     f32 z2 = z + z;
@@ -25,8 +19,9 @@ Matrix34 PoseMatrixE05BB0(const PoseE05BB0* pose) {
     f32 xz = x2 * z;
     f32 yz = y2 * z;
     f32 zz = z * z2;
-    r = Matrix34{{{(1.0f - yy) - zz, xy - wz, xz + wy, pose->mPos[0]},
-                  {xy + wz, (1.0f - xx) - zz, yz - wx, pose->mPos[1]},
-                  {xz - wy, wx + yz, (1.0f - xx) - yy, pose->mPos[2]}}};
+    phys::Matrix r;
+    r = phys::Matrix{{{(1.0f - yy) - zz, xy - wz, xz + wy, pose->mPos.x},
+                      {xy + wz, (1.0f - xx) - zz, yz - wx, pose->mPos.y},
+                      {xz - wy, wx + yz, (1.0f - xx) - yy, pose->mPos.z}}};
     return r;
 }

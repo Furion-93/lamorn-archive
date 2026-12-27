@@ -90,7 +90,7 @@ u64 Fn_71001D0374(Obj1D0374* self, u8* a1, u8* a2) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v7 = At<u64>((void*)t7, 0x0);
@@ -749,8 +749,8 @@ u64 Fn_71001D0374(Obj1D0374* self, u8* a1, u8* a2) {
                 goto tail25;
             }
             {
-                u64 t169 = (u64)((u64)v87 & 0x1FFFFull);
-                u64 t170 = (u64)((u64)(u64)a1 + (t169 << 4));
+                u64 t169 = (u32)v87 & 0x1FFFFu;
+                u64 t170 = (u64)&((u8 (*)[16])((u64)a1))[t169];
                 u64 t171 = (u64)((u8*)t170) + 0x570160ull;
                 u64 v88 = At<u64>((void*)t171, 0x0);
                 if (v88 == 0) {

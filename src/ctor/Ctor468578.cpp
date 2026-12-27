@@ -2,9 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70");
-extern u8 G_71013C2E78[] __asm__("g_71013C2E78");
-extern u8 G_71013C2E80[] __asm__("g_71013C2E80");
+extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70") __attribute__((aligned(8)));
 u64 RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj468578 {
@@ -54,31 +52,32 @@ u64 Init468578(Obj468578* self);
 u64 Init468578(Obj468578* self) {
     self->mUnk00 = 0;
     u64 v0 = At<u64>(kEmptyBoundsC, 0);
-    u64 v1 = At<u64>(G_71013C2E78, 0);
-    u64 v2 = At<u64>(G_71013C2E80, 0);
+    u64 v1 = At<u64>(kEmptyBoundsC, 0x8);
+    u64 v2 = At<u64>(kEmptyBoundsC, 0x10);
     At<u64>(self, 0x4) = 0;
+    At<u64>(self, 0x14) = v0;
     At<u64>(self, 0xC) = 0;
+    At<u64>(self, 0x1C) = v1;
     self->mUnk30 = 0;
+    At<u64>(self, 0x24) = v2;
     self->mUnk38 = 0;
     self->mUnkA0 = 0;
     self->mUnkD8 = 0;
-    self->mUnk108 = 0;
-    At<u64>(self, 0x24) = v2;
-    At<u64>(self, 0x14) = v0;
     self->mUnkA8 = 2;
-    self->mUnk118 = 2;
-    self->mUnk180 = 2;
-    self->mUnk1E8 = 2;
-    self->mUnk250 = 2;
-    At<u64>(self, 0x1C) = v1;
+    self->mUnk108 = 0;
     self->mUnk110 = 4;
+    self->mUnk118 = 2;
     self->mUnk148 = 0;
     self->mUnk178 = 0;
+    self->mUnk180 = 2;
     self->mUnk1B0 = 0;
     self->mUnk1E0 = 0;
+    self->mUnk1E8 = 2;
     self->mUnk218 = 0;
     self->mUnk248 = 0;
+    self->mUnk250 = 2;
     self->mUnk280 = 0;
+    asm volatile("" : : "r"(self));
     self->mUnk2B0 = 0;
     return RawMemset((u8*)self + 0x2B8, 0, 0x58);
 }

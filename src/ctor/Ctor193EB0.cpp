@@ -76,7 +76,7 @@ Floats3f Fn_7100193EB0(Obj193EB0* self, Arg1_193EB0* a1) {
             m24 = (u64)self;  // cold
             goto tail0;  // cold
         }
-        u8* t7 = (u8*)((u64)((u64)self + (((u64)v6 & 0x1FFFFull) << 4)));
+        u8* t7 = (u8*)((u64)((u64)self + (((u32)v6 & 0x1FFFFu) << 4)));
         u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
         u64 v7 = At<u64>(t8, 0);
         if (v7 == 0) {

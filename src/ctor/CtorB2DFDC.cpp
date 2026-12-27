@@ -535,7 +535,7 @@ u64 Fn_7100B2DFDC(ObjB2DFDC* self, u64 a1) {
         if ((u32)(v103 + 0x1u) == 0) {
             m377 = m305;
         } else {
-            u64 t65 = (u64)((u64)v103 & 0x1FFFFull);
+            u64 t65 = (u32)v103 & 0x1FFFFu;
             u64 t66 = (u64)((Stride<16>*)(u64)a1 + t65);
             u64 t67 = (u64)((u8*)t66) + 0x570160ull;
             u64 v104 = At<u64>((void*)t67, 0x0);
@@ -628,7 +628,7 @@ u64 Fn_7100B2DFDC(ObjB2DFDC* self, u64 a1) {
             m406 = r0;
             goto tail0;
         } else {
-            u64 t74 = (u64)((u64)v113 & 0x1FFFFull);
+            u64 t74 = (u32)v113 & 0x1FFFFu;
             u64 t75 = (u64)((Stride<16>*)(u64)a1 + t74);
             u64 t76 = (u64)((u8*)t75) + 0x570160ull;
             u64 v114 = At<u64>((void*)t76, 0x0);

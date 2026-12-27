@@ -9,7 +9,7 @@ struct Result {
 };
 
 u64 FindLinkOfType(void*, void*, u64, u64) __asm__("Fn_7100321464");
-void Fn_7100752750() __asm__("Fn_7100752750");
+void Fn_7100752750(void*) __asm__("Fn_7100752750");
 void Fn_7100752754(u64, void*, u64) __asm__("Fn_7100752754");
 Result Fn_71007527F0(void*, void*) __asm__("Fn_71007527F0");
 void Fn_7100752844(void*) __asm__("Fn_7100752844");
@@ -63,5 +63,5 @@ void Fn_7100752628(Obj752628* self, u8* a1) {
     Fn_7100752844(loc10);
     Fn_7100752754(self->mUnk80, a1, (u64)((self->mUnk1C & 0xF8u) == 0xD8u));
     Obj752784_Notify(self);
-    Fn_7100752750();
+    Fn_7100752750(loc18);
 }

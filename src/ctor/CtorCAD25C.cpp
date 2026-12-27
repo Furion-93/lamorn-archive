@@ -104,7 +104,7 @@ u64 Fn_7100CAD25C(ObjCAD25C* self, u8* a1) {
     if ((u32)(v5 + 0x1u) == 0) {
         m420 = (u64)(u64)self;
     } else {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         u64 m393;
@@ -225,7 +225,7 @@ u64 Fn_7100CAD25C(ObjCAD25C* self, u8* a1) {
                                         tail3:;
                                         u32 v26 = At<u32>((void*)m55, 0x0);
                                         if (!((u32)(v26 + 0x1u) == 0)) {
-                                            u64 t20 = (u64)((u64)v26 & 0x1FFFFull);
+                                            u64 t20 = (u32)v26 & 0x1FFFFu;
                                             u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                             u64 v27 = At<u64>((void*)t22, 0x0);
                                             if (!(v27 == 0)) {

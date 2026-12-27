@@ -62,7 +62,7 @@ void Fn_7100CD1F44(ObjCD1F44* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                                 if (At<u64>(t4, 0x128) != 0) {
                                     u32 v12 = At<u32>((u8*)self->mUnk30, 0x44);
                                     if (v12 == 0x1344B4AAu) {
-                                        u64 t5 = (u64)self->mUnk38 & 0x1FFFFull;  // warm 300
+                                        u64 t5 = (u32)self->mUnk38 & 0x1FFFFu;  // warm 300
                                         u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t5]);  // warm 300
                                         u64 v14 = At<u64>(t7, 0);  // warm 300
                                         ((void (*)(u64))VtableEntry(v14, 0x10))(v14);  // warm 300
@@ -108,7 +108,7 @@ void Fn_7100CD1F44(ObjCD1F44* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                                         DestroyHashedCStr(frame);  // warm 300
                                     } else {
                                         if (At<u32>(r1, 0x264) == v12) {
-                                            u64 t16 = (u64)self->mUnk38 & 0x1FFFFull;
+                                            u64 t16 = (u32)self->mUnk38 & 0x1FFFFu;
                                             u8* t18 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t16]);
                                             u64 v29 = At<u64>(t18, 0);
                                             ((void (*)(u64))VtableEntry(v29, 0x10))(v29);

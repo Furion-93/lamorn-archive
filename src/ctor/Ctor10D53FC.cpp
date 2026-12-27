@@ -23,7 +23,7 @@ u64 Fn_71010D5788(void*, void*) __asm__("Fn_71010D5788");
 u64 CastEntity575D28(u64) __asm__("_Z16CastEntity575D28P10EntityBase");
 u64 FindAliveEntity31DF70(void*, u64) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");
 u64 HandleOwner29D47C_Resolve(u64, void*) __asm__("_ZN17HandleOwner29D47C7ResolveEP11EntityWorld");
-u64 HandleResolver_Resolve(u64, void*) __asm__("_ZN14HandleResolver7ResolveEP11EntityWorld");
+u32 HandleResolver_Resolve(u64, void*) __asm__("_ZN14HandleResolver7ResolveEP11EntityWorld");
 Floats3f Mtx34MulPoint(void*, void*) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
 u64 RawMemcpy(void*, void*, u64) __asm__("memcpy");
 
@@ -47,21 +47,21 @@ u64 Init10D53FC(Obj10D53FC* self, u8* a1, f32 f0);
 
 // 0x71010D53FC
 u64 Init10D53FC(Obj10D53FC* self, u8* a1, f32 f0) {
-    alignas(8) u8 loc8[0x48];
-    u32 v0 = self->mUnkF8;
-    u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v0);
+    alignas(4) u8 loc8C[0x3C];
+    alignas(8) u8 loc80[0xC];
+    u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)(u32)(self->mUnkF8));
     u64 r1 = CastEntity575D28(r0);
     u8* early1 = (u8*)self + 0x58;
-    u64 r2 = HandleResolver_Resolve(r1, a1);
+    u32 r2 = HandleResolver_Resolve(r1, a1);
     u8* r3 = (u8*)HandleOwner29D47C_Resolve(r1, a1);
     u64 v1 = At<u64>(r3, 0xA8);
-    Fn_710029D500(early1, a1, (u64)(u32)r2, v1);
+    Fn_710029D500(early1, a1, (u64)r2, v1);
     u64 r5 = Fn_71010D559C(self, a1);
-    new (loc8 + 0xC) Result(Fn_7100EEC45C(r5));
-    u64 r7 = Fn_7100213190(loc8 + 0xC, (u8*)self + 0x18);
+    new (loc8C) Result(Fn_7100EEC45C(r5));
+    u64 r7 = Fn_7100213190(loc8C, (u8*)self + 0x18);
     u64 m7;
     if ((((u32)r7 >> 0) & 1) == 0) {
-        u64 r8 = RawMemcpy((u8*)self + 0x18, loc8 + 0xC, 0x3C);  // cold
+        u64 r8 = RawMemcpy((u8*)self + 0x18, loc8C, 0x3C);  // cold
         u32 v2 = self->mUnkF4;  // cold
         u64 m5;  // cold
         if (v2 == 0) {  // cold
@@ -73,25 +73,24 @@ u64 Init10D53FC(Obj10D53FC* self, u8* a1, f32 f0) {
                 m3 = r8;  // warm 1
             } else {
                 Floats3f r9 = Mtx34MulPoint((u8*)self + 0x18, (u8*)self + 0xE8);  // warm 2
-                At<f32>(loc8, 0) = r9.f0;  // warm 2
-                At<f32>(loc8, 0x4) = r9.f1;  // warm 2
-                At<f32>(loc8, 0x8) = r9.f2;  // warm 2
-                u64 r10 = Fn_71010D55D4(self, a1, loc8);  // warm 2
+                At<f32>(loc80, 0x0) = r9.f0;  // warm 2
+                At<f32>(loc80, 0x4) = r9.f1;  // warm 2
+                At<f32>(loc80, 0x8) = r9.f2;  // warm 2
+                u64 r10 = Fn_71010D55D4(self, a1, loc80);  // warm 2
                 u64 m1;  // warm 2
                 if ((((u32)r10 >> 0) & 1) == 0) {  // warm 2
                     self->mUnkE4 = 0;  // warm 2
                     self->mUnkF4 = 0;  // warm 2
                     m1 = r10;  // warm 2
                 } else {
-                    u64 r11 = Fn_71010D563C(self, a1, loc8);  // warm 3
+                    u64 r11 = Fn_71010D563C(self, a1, loc80);  // warm 3
                     if ((((u32)r11 >> 0) & 1) == 0) {  // warm 3
                         self->mUnkE4 = 0;  // warm 3
                         self->mUnkF4 = 0;  // warm 3
                     } else {
-                        u64 v5 = At<u64>(loc8, 0);  // warm 4
-                        self->mUnkD8 = v5;  // warm 4
                         u32 v6 = self->mUnkE4;  // warm 4
-                        self->mUnkE0 = At<u32>(loc8, 0x8);  // warm 4
+                        self->mUnkD8 = At<u64>(loc80, 0x0);  // warm 4
+                        self->mUnkE0 = At<u32>(loc80, 0x8);  // warm 4
                         if (v6 == 0) {  // warm 4
                             self->mUnkE4 = 1;  // warm 4
                         }
@@ -106,8 +105,7 @@ u64 Init10D53FC(Obj10D53FC* self, u8* a1, f32 f0) {
     } else {
         m7 = r7;
     }
-    f32 v8 = self->mUnk108;
-    f32 t0 = v8 - f0;
+    f32 t0 = self->mUnk108 - f0;
     self->mUnk108 = t0;
     u64 m16;
     if (!(t0 <= 0.0f)) {

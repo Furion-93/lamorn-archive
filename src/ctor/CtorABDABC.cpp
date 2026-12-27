@@ -59,7 +59,7 @@ u64 Fn_7100ABDABC(ObjABDABC* self, u8* a1, u64 a2) {
             m22 = (u64)(u64)self;  // cold
         } else {
             u32 v0 = self->mUnk154;  // warm 1
-            u64 t0 = (u64)((u64)v0 & 0x1FFFFull);  // warm 1
+            u64 t0 = (u32)v0 & 0x1FFFFu;  // warm 1
             u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];  // warm 1
             u64 v1 = At<u64>((void*)t2, 0x0);  // warm 1
             u64 v2 = At<u64>((void*)v1, 0x0);  // warm 1
@@ -76,7 +76,7 @@ u64 Fn_7100ABDABC(ObjABDABC* self, u8* a1, u64 a2) {
                     goto tail0;  // warm 1
                 }
                 {
-                    u64 t3 = (u64)((u64)v4 & 0x1FFFFull);  // warm 1
+                    u64 t3 = (u32)v4 & 0x1FFFFu;  // warm 1
                     u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];  // warm 1
                     u64 v5 = At<u64>((void*)t5, 0x0);  // warm 1
                     if (v5 == 0) {  // warm 1
@@ -122,7 +122,7 @@ u64 Fn_7100ABDABC(ObjABDABC* self, u8* a1, u64 a2) {
                 At<f32>(loc20, 0x8) = t12;  // warm 1
                 Fn_DirtyVecHolder53E3D4_SetVec((u8*)r1 + 0x10, (loc20 + 0x0));  // warm 1
                 u32 v15 = self->mUnk144;  // warm 1
-                u64 t13 = (u64)((u64)v15 & 0x1FFFFull);  // warm 1
+                u64 t13 = (u32)v15 & 0x1FFFFu;  // warm 1
                 u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];  // warm 1
                 u64 v16 = At<u64>((void*)t15, 0x0);  // warm 1
                 u64 v17 = At<u64>((void*)v16, 0x0);  // warm 1
@@ -144,8 +144,8 @@ u64 Fn_7100ABDABC(ObjABDABC* self, u8* a1, u64 a2) {
             goto tail3;  // warm 1
         }
         {
-            u64 t16 = (u64)((u64)v19 & 0x1FFFFull);
-            u64 t17 = (u64)((u64)(u64)a1 + (t16 << 4));
+            u64 t16 = (u32)v19 & 0x1FFFFu;
+            u64 t17 = (u64)&((u8 (*)[16])((u64)a1))[t16];
             u64 t18 = (u64)((u8*)t17) + 0x570160ull;
             u64 v20 = At<u64>((void*)t18, 0x0);
             if (v20 == 0) {
@@ -309,8 +309,8 @@ u64 Fn_7100ABDABC(ObjABDABC* self, u8* a1, u64 a2) {
                                         At<f32>(loc8, 0x8) = t58;
                                         new ((loc20 + 0x0)) Result(Fn_LookAt12CDEC((loc14 + 0x0), (loc8 + 0x0), G_71013BFA88, 1.9073486328125e-06f));
                                         u32 v39 = self->mUnk144;
-                                        u64 t59 = (u64)((u64)v39 & 0x1FFFFull);
-                                        u64 t60 = (u64)((u64)(u64)a1 + (t59 << 4));
+                                        u64 t59 = (u32)v39 & 0x1FFFFu;
+                                        u64 t60 = (u64)&((u8 (*)[16])((u64)a1))[t59];
                                         u64 t61 = (u64)((u8*)t60) + 0x570160ull;
                                         u64 v40 = At<u64>((void*)t61, 0x0);
                                         u64 v41 = At<u64>((void*)v40, 0x0);

@@ -68,7 +68,7 @@ Floats3f Get438930(Obj438930* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
         if ((u32)(v4 + 1) == 0) {
             goto tail0;
         }
-        u8* t8 = (u8*)((u64)((u64)self + (((u64)v4 & 0x1FFFFull) << 4)));
+        u8* t8 = (u8*)((u64)((u64)self + (((u32)v4 & 0x1FFFFu) << 4)));
         u8* t9 = (u8*)((u64)(t8) + 0x570160ull);
         u64 v5 = At<u64>(t9, 0);
         if (v5 == 0) {

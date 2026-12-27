@@ -40,6 +40,7 @@ void Fn_7100698A9C(Obj698A9C* self, Arg1_698A9C* a1, Arg2_698A9C* a2) {
     alignas(4) u8 loc3C[4];
     u32 v0 = self->mUnkE8;
     if (!((u32)(v0 + 1) != 0)) {
+        asm volatile("" : : "r"(self));
         u64 v1 = self->mUnkC8;
         u32 m20;
         if (v1 == 0) {
@@ -51,15 +52,14 @@ void Fn_7100698A9C(Obj698A9C* self, Arg1_698A9C* a1, Arg2_698A9C* a2) {
             if ((u32)r0 != 0) {
                 u32 v6 = a2->mUnk00;  // cold
                 self->mUnkE8 = v6;  // cold
-                u64 v7 = self->mUnk48;  // cold
                 u32 m6;  // cold
+                u64 v7 = self->mUnk48;  // cold
                 if (v7 == 0) {  // cold
                     m6 = v6;  // cold
                 } else {
                     u32 t0 = (u32)(((u32)self->mUnk1C) & 0xF8u);  // cold
-                    u8* v9 = At<u8*>(v7, 0);  // cold
                     u32 t1 = (u32)((((u32)(v6 + 1) != 0) ? t0 == 0xD8u : 0) ? 1 : 0);  // cold
-                    ((u64 (*)(u64, void*, u64))At<u64>(v9, 0x10))(v7, (u8*)self + 0x40, (u64)t1);  // cold
+                    ((u64 (*)(u64, void*, u64))At<u64>(At<u8*>(v7, 0), 0x10))(v7, (u8*)self + 0x40, (u64)t1);  // cold
                     m6 = self->mUnkE8;  // cold
                 }
                 m13 = m6;  // cold

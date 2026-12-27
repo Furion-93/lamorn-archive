@@ -22,16 +22,18 @@ void Fn_7100718690(Obj718690* self, u64 a1, Arg2_718690* a2, u64 a3, u64 a4, u64
 
 // 0x7100718690
 void Fn_7100718690(Obj718690* self, u64 a1, Arg2_718690* a2, u64 a3, u64 a4, u64 a5) {
-    alignas(16) u8 frame[0x30];
+    alignas(16) u8 loc20[0x10];
+    alignas(16) u8 loc10[0x10];
+    alignas(8) u8 loc0[0x10];
     CEntityComponent_SendState(self, (u64)a4 & 0xFFFFFFFFull, a1);
     Pair2 p1 = MakeQuery(self, (u64)a5 & 0xFFFFFFFFull, 0xA62A133D);
-    At<u64>(frame, 0x20) = p1.x;
-    At<u64>(frame, 0x28) = p1.y;
-    Pair2 p2 = FindEntry50B01C(frame + 0x20);
+    At<u64>(loc20, 0x0) = p1.x;
+    At<u64>(loc20, 0x8) = p1.y;
+    Pair2 p2 = FindEntry50B01C(loc20);
     u64 y2 = p2.y;
-    At<u64>(frame, 0x10) = p2.x;
-    At<u64>(frame, 0x18) = y2;
-    Pair2 p3 = QueryEnd(frame + 0x20);
+    At<u64>(loc10, 0x0) = p2.x;
+    At<u64>(loc10, 0x8) = y2;
+    Pair2 p3 = QueryEnd(loc20);
     u64 y3 = p3.y;
     if (y2 != y3) {
         u64 v0 = (u64)Got_7101822E08;
@@ -42,18 +44,19 @@ void Fn_7100718690(Obj718690* self, u64 a1, Arg2_718690* a2, u64 a3, u64 a4, u64
             u32 v3 = At<u32>(v1, 0x8);
             if (v3 == 0x1344B4AAu || v3 == v2) {
                 ADD_REF_COUNT(v0);  // warm 10
-                At<u64>(frame, 0) = 0;  // warm 10
-                At<u64>(frame, 0x8) = v0;  // warm 10
+                At<u64>(loc0, 0x0) = 0;  // warm 10
+                At<u64>(loc0, 0x8) = v0;  // warm 10
                 ADD_REF_COUNT(v0);  // warm 10
-                FireConnection(self, a1, l0, frame, a3);  // warm 10
-                ReleaseRefAtWarm1((u8*)frame + 0x8);  // warm 10
+                FireConnection(self, a1, l0, loc0, a3);  // warm 10
+                ReleaseRefAtWarm1((u8*)(loc0 + 0x8));  // warm 10
                 ReleaseRef((void*)v0);  // warm 10
             }
-            FilteredIterator_Next(frame + 0x10);
-            u64 v10 = At<u64>(frame, 0x18);
+            FilteredIterator_Next(loc10);
+            u64 v10 = At<u64>(loc10, 0x8);
             if (v10 == y3) {
                 break;
             }
+            asm volatile("" : : "r"(self));
             l0 = v10;
         }
     }

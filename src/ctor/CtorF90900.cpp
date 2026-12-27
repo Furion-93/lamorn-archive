@@ -95,9 +95,8 @@ alignas(4) u8 locB4[0xB4];
 u32 v0 = self->mUnkCC;
 self->mUnk513 = 0x0;
 if (!((u32)(v0 + 0x1u) == 0)) {
-u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
-u64 t1 = (u64)(t0 << 4);
-u64 t2 = (u64)((u8*)a1 + 0x570160) + t1;
+u64 t0 = (u32)v0 & 0x1FFFFu;
+u64 t2 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t0];
 u64 v1 = At<u64>((void*)t2, 0x0);
 if (!(v1 == 0)) {
 u32 v2 = At<u32>((void*)v1, 0x18);

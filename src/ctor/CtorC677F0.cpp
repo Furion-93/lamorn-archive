@@ -5,7 +5,7 @@
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 G_71017EC0A0[] __asm__("g_71017EC0A0");
 extern u8 Vtable_71017EC110[] __asm__("g_71017EC110");
-extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");
 u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
 
 struct ObjC677F0 {
@@ -29,55 +29,43 @@ RetC677F0 InitC677F0(ObjC677F0* self) {
     RetC677F0 ret;
     At<u64>(frame, 0x8) = 0;
     At<void*>(frame, 0) = self;
-    u64 m2;
-    if ((u64)self == 0) {
-        u64 r0 = AllocArrayTagged(0x48, kAllocTag, 0);  // cold
-        m2 = r0;  // cold
+    u8* m2;
+    if ((u64)self != 0 && self->mUnk10 - self->mUnk18 >= 0x48ull) {
+        u8* cur = (u8*)self->mUnk08 + self->mUnk18;
+        u8* p = (u8*)(((u64)cur + 7) & ~7ull);
+        m2 = p;
+        At<u64>(frame, 0x8) = (u64)p;
+        self->mUnk18 = (u64)(p + 0x48) + (self->mUnk18 - (u64)cur);
     } else {
-        u64 v0 = self->mUnk10;
-        u64 v1 = self->mUnk18;
-        u64 m0;
-        if ((v0 - v1) < 0x48ull) {
-            u64 r1 = AllocArrayTagged(0x48, kAllocTag, 0);  // cold
-            m0 = r1;  // cold
-        } else {
-            u64 v2 = self->mUnk08;
-            u64 t1 = v2 + v1;
-            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-            At<u64>(frame, 0x8) = t4;
-            self->mUnk18 = (t4 + (v1 - t1)) + 0x48ull;
-            m0 = t4;
-        }
-        m2 = m0;
+        m2 = (u8*)AllocArrayTagged(0x48, kAllocTag, 0);  // count 151
     }
-    At<u32>((void*)m2, 0x8) = 1;
-    At<void*>((void*)m2, 0) = Vtable_71017EC110;
-    u64 v3 = At<u64>(frame, 0);
-    u64 v4 = At<u64>(frame, 0x8);
-    At<u64>((void*)m2, 0x18) = 0;
-    At<u64>((void*)m2, 0x10) = v3;
-    if (v4 != 0) {
-        if (v4 == (u64)((frame + 0))) {  // cold
-            At<void*>((void*)m2, 0x18) = (u8*)m2 + 0x10;  // cold
-        } else {
-            At<void*>(frame, 0x8) = (frame + 0);  // cold
-            At<u64>((void*)m2, 0x18) = v4;  // cold
-        }
+    At<u32>(m2, 0x8) = 1;
+    At<void*>(m2, 0) = Vtable_71017EC110;
+    u8* holder = m2 + 0x10;
+    At<u64>(holder, 0) = At<u64>(frame, 0);
+    At<u64>(holder, 0x8) = 0;
+    u8* buffer = At<u8*>(frame, 0x8);
+    if (buffer == nullptr) {
+        At<void*>(frame, 0x8) = frame;  // count 888
+    } else if (buffer == frame) {  // count 112
+        At<void*>(holder, 0x8) = holder;  // count 31
     } else {
-        At<void*>(frame, 0x8) = (frame + 0);
+        At<void*>(frame, 0x8) = frame;  // count 81
+        At<void*>(holder, 0x8) = buffer;  // count 81
     }
-    At<void*>((void*)m2, 0x30) = kEmptyOwner;
-    At<u64>((void*)m2, 0x28) = 0;
-    At<void*>((void*)m2, 0x20) = G_71017EC0A0;
+    At<void*>(m2, 0x30) = kEmptyOwner;
+    At<u64>(m2, 0x28) = 0;
+    At<void*>(m2, 0x20) = G_71017EC0A0;
     ADD_REF_COUNT(kEmptyOwner);
-    At<void*>((void*)m2, 0x40) = kEmptyOwner;
-    At<u64>((void*)m2, 0x38) = 0;
+    At<void*>(m2, 0x40) = kEmptyOwner;
+    At<u64>(m2, 0x38) = 0;
     ADD_REF_COUNT(kEmptyOwner);
-    ret.mUnk00 = (u8*)m2 + 0x20;
-    ret.mUnk08 = m2;
+    ret.mUnk00 = m2 + 0x20;
+    ret.mUnk08 = (u64)m2;
+    asm volatile("" ::: "memory");
     ADD_REF_COUNT(kEmptyOwner);
     if ((s32)DROP_REF_COUNT(kEmptyOwner) <= 0) {
-        u64 r2 = ((u64 (*)(void*))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner);  // cold
+        u64 r2 = ((u64 (*)(void*))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner);  // count 1
     }
     return ret;
 }

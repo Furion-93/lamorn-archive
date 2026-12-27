@@ -19,6 +19,8 @@ struct Ret6D8D60 {
 
 Ret6D8D60 Fn_71006D8D60(Obj6D8D60* self) __asm__("Fn_71006D8D60");
 
+extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
+
 // 0x71006D8D60
 Ret6D8D60 Fn_71006D8D60(Obj6D8D60* self) {
     Ret6D8D60 ret;
@@ -31,12 +33,12 @@ Ret6D8D60 Fn_71006D8D60(Obj6D8D60* self) {
     At<u32>(r0, 0x50) = 1;
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
-    u64 v0 = At<u64>(gNullOwner, 0);
-    __atomic_add_fetch(&At<u32>(v0, 0x8), 1, __ATOMIC_ACQ_REL);
-    u32 m3 = __atomic_sub_fetch(&At<u32>(v0, 0x8), 1, __ATOMIC_ACQ_REL);
+    __asm__ volatile("" ::: "memory");
+    __atomic_add_fetch(&At<u32>(kEmptyOwner, 0x8), 1, __ATOMIC_ACQ_REL);
+    u32 m3 = __atomic_sub_fetch(&At<u32>(kEmptyOwner, 0x8), 1, __ATOMIC_ACQ_REL);
     if ((s32)m3 <= 0) {
-        u64 v2 = At<u64>(At<u64>(v0, 0), 0x8);  // cold
-        ((void (*)(u64, u64))v2)(v0, v2);  // cold
+        u64 v2 = At<u64>(At<u64>(kEmptyOwner, 0), 0x8);  // cold
+        ((void (*)(void*, u64))v2)(kEmptyOwner, v2);  // cold
         return ret;  // cold
     }
     return ret;

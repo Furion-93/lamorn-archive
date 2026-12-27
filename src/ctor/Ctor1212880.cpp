@@ -161,7 +161,7 @@ u32 Get1212880(Obj1212880* self, u8* a1) {
             }
             m242 = m27;
         } else {
-            u64 t10 = (u64)((u64)v15 & 0x1FFFFull);
+            u64 t10 = (u32)v15 & 0x1FFFFu;
             u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
             u64 v24 = At<u64>((void*)t12, 0x0);
             u32 m235;

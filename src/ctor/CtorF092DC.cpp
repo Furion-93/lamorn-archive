@@ -45,7 +45,7 @@ u64 GetF092DC(ObjF092DC* self, u8* a1) {
             if ((u32)(v5 + 0x1u) == 0) {
                 return r0;
             } else {
-                u64 t1 = (u64)((u64)v5 & 0x1FFFFull);
+                u64 t1 = (u32)v5 & 0x1FFFFu;
                 u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
                 u64 v6 = At<u64>((void*)t3, 0x0);
                 if (v6 == 0) {
@@ -117,7 +117,7 @@ u64 GetF092DC(ObjF092DC* self, u8* a1) {
                                 if ((u32)(v16 + 0x1u) == 0) {
                                     return r0;
                                 } else {
-                                    u64 t13 = (u64)((u64)v16 & 0x1FFFFull);
+                                    u64 t13 = (u32)v16 & 0x1FFFFu;
                                     u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                                     u64 v17 = At<u64>((void*)t15, 0x0);
                                     if (v17 == 0) {
@@ -214,7 +214,7 @@ u64 GetF092DC(ObjF092DC* self, u8* a1) {
                                     if ((u32)(v32 + 0x1u) == 0) {
                                         return v26;
                                     } else {
-                                        u64 t25 = (u64)((u64)v32 & 0x1FFFFull);
+                                        u64 t25 = (u32)v32 & 0x1FFFFu;
                                         u64 t27 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t25];
                                         u64 v33 = At<u64>((void*)t27, 0x0);
                                         if (v33 == 0) {

@@ -1,5 +1,5 @@
-// Starts an audio stream for a source with default parameters (identity transform, the owner's key).
-// Names are guesses.
+// Plays a sound asset without a place: default parameters, the identity as transform and the asset file of the owner's
+// entity as key. Names are guesses.
 #include "math/Transform.h"
 #include "main/Module.h"
 #include "util/Heap.h"
@@ -19,25 +19,25 @@ struct AudioStreamParams {
             HeapFree(mBuffer);  // cold
     }
 
-    u64 mKey[2];      // 0x00
-    u32 mUnk10;       // 0x10
+    u64 mKey[2];          // 0x00
+    u32 mUnk10;           // 0x10
     volatile u32 mFlags;  // 0x14
-    f32 mUnk18;       // 0x18
-    u32 mFlags1C;     // 0x1C
-    u32 mSeed;        // 0x20
-    u8 mHasSeed;      // 0x24
+    f32 mUnk18;           // 0x18
+    u32 mFlags1C;         // 0x1C
+    u32 mSeed;            // 0x20
+    u8 mHasSeed;          // 0x24
     u8 unk25[3];
-    f32 mUnk28[8];    // 0x28
-    f32 mUnk48;       // 0x48
-    f32 mUnk4C;       // 0x4C
-    f32 mRadius;      // 0x50
-    f32 mUnk54;       // 0x54
-    f32 mLevel;       // 0x58
-    f32 mConeAngle;   // 0x5C
+    f32 mUnk28[8];        // 0x28
+    f32 mUnk48;           // 0x48
+    f32 mUnk4C;           // 0x4C
+    f32 mRadius;          // 0x50
+    f32 mUnk54;           // 0x54
+    f32 mLevel;           // 0x58
+    f32 mConeAngle;       // 0x5C
     Matrix34 mTransform;  // 0x60
-    f32 mScale[4];    // 0x90
-    u64 mUnkA0;       // 0xA0
-    void* mBuffer;    // 0xA8
+    f32 mScale[4];        // 0x90
+    u64 mUnkA0;           // 0xA0
+    void* mBuffer;        // 0xA8
 };
 static_assert(sizeof(AudioStreamParams) == 0xB0);
 
@@ -48,26 +48,27 @@ struct StreamSource {
 
 AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* params);  // 0x710005D700
 
-struct StreamKeyHolder7F3F80 {
+struct StreamKeyHolder {
     u8 unk00[0x10];
     u64 mKey[2];  // 0x10
 };
-struct StreamOwnerObj7F3F80 {
+struct StreamOwnerObj {
     u8 unk00[0x18];
-    u32 mUnk18;                        // 0x18
+    u32 mUnk18;              // 0x18
     u8 unk1C[0x74];
-    StreamKeyHolder7F3F80* mKeys;      // 0x90
+    StreamKeyHolder* mKeys;  // 0x90
 };
-struct StreamStarter7F3F80 {
+struct StreamStarter {
     u8 unk00[0x20];
-    StreamOwnerObj7F3F80* mOwner;  // 0x20
+    StreamOwnerObj* mOwner;  // 0x20
 };
 
-AudioStreamId StartDefaultStream7F3F80(StreamStarter7F3F80* s, StreamSource* source);  // 0x71007F3F80
+AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source)
+    __asm__("_Z24StartDefaultStream7F3F80P19StreamStarter7F3F80P12StreamSource");  // 0x71007F3F80
 
 // M: block layout of the inactive return and the pairing of the default stores differ
 // 0x71007F3F80
-AudioStreamId StartDefaultStream7F3F80(StreamStarter7F3F80* s, StreamSource* source) {
+AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source) {
     if (!source->mActive) {
         AudioStreamId id;
         id.mId = 0xFFFFFFFF;
@@ -99,7 +100,7 @@ AudioStreamId StartDefaultStream7F3F80(StreamStarter7F3F80* s, StreamSource* sou
     p.mScale[3] = 1.0f;
     p.mUnkA0 = 0;
     p.mBuffer = nullptr;
-    StreamOwnerObj7F3F80* owner = s->mOwner;
+    StreamOwnerObj* owner = s->mOwner;
     p.mKey[0] = owner->mKeys->mKey[0];
     p.mKey[1] = owner->mKeys->mKey[1];
     p.mUnk10 = owner->mUnk18;

@@ -55,7 +55,7 @@ void Fn_71002113D4(Obj2113D4* self, u64 a1, u64 a2) __asm__("Fn_71002113D4");
 void Fn_71002113D4(Obj2113D4* self, u64 a1, u64 a2) {
     alignas(16) u8 frame[0x40];
     if (!((u32)((u32)a2 + 0x1u) == 0)) {
-        u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+        u64 t0 = (u32)a2 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v0 = At<u64>((void*)t2, 0x0);

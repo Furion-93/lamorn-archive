@@ -43,7 +43,7 @@ u64 Init4043D4(Obj4043D4* self, u32 a1, u32 a2, u32 a3, u64 a4, u8* a5, u64 a6, 
     u32 t1 = (u32)__builtin_bswap32(m2);
     u32 t2 = m2;
     if (!(v6 != 0)) {
-        t2 = (u32)(((u32)((u32)(m2) >> 24 | ((u32)(m2) >> 8 & 0xFF00) | ((u32)(m2) << 8 & 0xFF0000) | (u32)(m2) << 24)));  // cold
+        t2 = (u32)(((u32)((u32)(m2) >> 24 | ((u32)(m2) >> 8 & 0xFF00) | ((u32)(m2) << 8 & 0xFF0000) | (u32)(m2) << 24)));
     }
     u64 t3 = (u64)(s32)t2;
     Pair2 p2 = Fn_71004045E0((u8*)self + 0x30, t3);
@@ -54,27 +54,27 @@ u64 Init4043D4(Obj4043D4* self, u32 a1, u32 a2, u32 a3, u64 a4, u8* a5, u64 a6, 
         m8 = r2;
     } else {
         u64 m5;
-        u64 l0 = y2;
-        u64 l1 = (u64)t2;
+        u32 l0 = y2;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = At<u32>(self, 0x30);
             u32 v8 = At<u32>(self, 0x34);
             u32 m4;
             if ((s32)v7 >= (s32)v8) {
-                u64 t6 = (u64)(s32)((v8 == 0) ? 4 : (v8 << 1));  // cold
-                Fn_71004045E0((u8*)self + 0x30, t6);  // cold
-                m4 = At<u32>(self, 0x30);  // cold
+                u64 t6 = (u64)(s32)((v8 == 0) ? 4 : (v8 << 1));  // count 10
+                Fn_71004045E0((u8*)self + 0x30, t6);  // count 10
+                m4 = At<u32>(self, 0x30);  // count 10
             } else {
                 m4 = v7;
             }
-            u64 v10 = self->mUnk38;
-            At<u32>(self, 0x30) = m4 + 1;
-            u64 t8 = v10 + (u64)(s64)(s32)m4 * (u64)(s64)(s32)0x18u;
-            Pair2 p4 = Fn_71004048F4(t8, a4, a5, a6);
-            u64 r4 = p4.x;
-            u64 y4 = p4.y;
-            u32 t9 = (u32)l1 - 1;
-            if ((u32)l1 != 1) {
+            u64 v10 = self->mUnk38;  // count 100000
+            At<u32>(self, 0x30) = m4 + 1;  // count 100000
+            u64 t8 = v10 + (u64)(s64)(s32)m4 * (u64)(s64)(s32)0x18u;  // count 100000
+            Pair2 p4 = Fn_71004048F4(t8, a4, a5, a6);  // count 100000
+            u64 r4 = p4.x;  // count 100000
+            u64 y4 = p4.y;  // count 100000
+            u32 t9 = (u32)l1 - 1;  // count 100000
+            if ((u32)l1 != 1) {  // count 100000
                 l0 = y4;
                 l1 = (u64)t9;
                 continue;

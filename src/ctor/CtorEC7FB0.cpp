@@ -2,6 +2,7 @@
 // Status M: frame layout and register choice differ. Hand-made states (tools/synth/CtorEC7FB0.py, equiv
 // --real --no-step-in --native 0x710034ACF4) cover the cold branch too: REAL-EQUAL, 100 %; wrong scaling,
 // direction or argument order is caught (DIFFERENT), a swapped value in the stack buffer weakly.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -27,14 +28,14 @@ u32 InitEC7FB0(f32 f0, ObjEC7FB0* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, 
     alignas(8) u8 loc18[0xC];
     alignas(4) u8 locC[0xC];
     f32 t0 = __builtin_fabsf(f0);
-    f32 v0 = At<f32>(kEpsilon, 0);
     u32 v1 = At<u8>(a3, 0x30);
+    f32 v0 = At<f32>(kEpsilon, 0);
     u64 m5;
     if ((t0 < v0) ? v1 != 0 : 0) {
         u64 r0 = Get41BAD0(self, a1, a2, a4, a3, a6, At<f32>(a4, 0x14));  // cold
         u32 m0;  // cold
         if ((((u32)r0 >> 0) & 1) == 0) {  // cold
-            m0 = 0;  // cold
+            m0 = Opaque(0);  // cold
         } else {
             f32 v3 = At<f32>(a6, 0);  // warm 1
             f32 v4 = At<f32>(a6, 0x4);  // warm 1

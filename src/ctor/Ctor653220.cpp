@@ -42,7 +42,7 @@ u64 Init653220(Obj653220* self, u64 a1, u64 a2) {
         u64 t11 = (u64)((u64)((u64)self + 0xC) + t5 * 0xCull);
         if (t5 != t6) {
             u64 v5 = (u64)(s32)self->mUnk08;
-            u64 m4;
+            u32 m4;
             if (t6 != v5) {
                 u64 t12 = (u64)((u64)self + t5 * 0xCull);  // warm
                 u64 t13 = (u64)((u64)((u64)self + 0xC) + t6 * 0xCull);  // warm

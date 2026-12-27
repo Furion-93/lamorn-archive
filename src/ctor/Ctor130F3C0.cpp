@@ -13,7 +13,7 @@ u32 Get130F3C0(Obj130F3C0* self, u8* a1) {
     u32 r0 = ((u32 (*)(void*))v1)(a1);
     u64 m7;
     if ((u32)r0 != 0x3F069BE4u) {
-        m7 = 0;  // cold
+        // the original leaves the value unset here  // cold
     } else {
         u64 v2 = At<u64>(a1, 0);
         u64 v3 = At<u64>(v2, 0xA0);
@@ -27,5 +27,7 @@ u32 Get130F3C0(Obj130F3C0* self, u8* a1) {
         m7 = (u64)t2;
     }
     u32 t3 = (u32)(((u32)r0 == 0x3F069BE4u) ? 1 : 0);
-    return t3 & (u32)m7;
+    auto op0 = t3;
+    asm("" : "+r"(op0));
+    return op0 & (u32)m7;
 }

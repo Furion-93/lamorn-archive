@@ -3,47 +3,48 @@
 // negative handles go through the op list (0x7100E56A68). Names are guesses.
 #include "types.h"
 
-struct OpHostE56A68;
-bool RunOpsE56A68(OpHostE56A68* self, u16 key, u32 arg);  // 0x7100E56A68
+struct OpHost;
+bool RunOps(OpHost* self, u16 key, u32 arg) __asm__("_Z12RunOpsE56A68P12OpHostE56A68tj");  // 0x7100E56A68
 
-struct Page59D384 {
+struct Page {
     u32 mHeader;
     f32 mItems[1];  // 0x04
 };
 
-struct Table59D384 {
+struct Table {
     u8 _00[0x30];
-    Page59D384** mGroups[8];  // 0x30
+    Page** mGroups[8];  // 0x30
 };
 
-struct Ctx59D384 {
+struct Ctx {
     u8 _00[0x16];
     u16 mTableOffset;  // 0x16, from the context
 };
 
-struct Value59D384 {
+struct Value {
     f32 mValue;
     f32 mVelocity;
 };
 
-struct Obj59D384 {
+struct Obj {
     u8 _0000[0xF64];
-    Value59D384 mValue;  // 0xF64
+    Value mValue;  // 0xF64
     u8 _0F6C[0x25EC - 0xF6C];
     s32 mSlot;  // 0x25EC
 
-    void Approach(Ctx59D384* ctx, f32 rate, const Value59D384* target);  // 0x710059D384
+    void Approach(Ctx* ctx, f32 rate,
+                  const Value* target) __asm__("_ZN9Obj59D3848ApproachEP9Ctx59D384fPK11Value59D384");  // 0x710059D384
 };
 
 // 0x710059D384
-void Obj59D384::Approach(Ctx59D384* ctx, f32 rate, const Value59D384* target) {
+void Obj::Approach(Ctx* ctx, f32 rate, const Value* target) {
     f32 t = target->mValue;
     f32 cur = mValue.mValue;
     f32 step = rate * 4.0f;
     f32 v;
     if (!(step >= __builtin_fabsf(t - cur))) {
         v = cur + step * (t - cur >= 0.0f ? 1.0f : -1.0f);  // cold
-        mValue.mValue = v;  // cold
+        mValue.mValue = v;                                  // cold
     } else {
         mValue = *target;
         v = mValue.mValue;
@@ -54,12 +55,12 @@ void Obj59D384::Approach(Ctx59D384* ctx, f32 rate, const Value59D384* target) {
         return;
     u8* table = (u8*)ctx + ctx->mTableOffset;
     if (slot < 0) {
-        RunOpsE56A68((OpHostE56A68*)table, slot, __builtin_bit_cast(u32, v));  // cold
-        return;  // cold
+        RunOps((OpHost*)table, slot, __builtin_bit_cast(u32, v));  // cold
+        return;                                                    // cold
     }
     u32 h = slot;
-    Page59D384** pages = ((Table59D384*)table)->mGroups[(h >> 21) & 7];
+    Page** pages = ((Table*)table)->mGroups[(h >> 21) & 7];
     u32 i = (h >> 6) & 0x3FF;
-    Page59D384* page = pages[h & 0x3F];
+    Page* page = pages[h & 0x3F];
     page->mItems[i] = v;
 }

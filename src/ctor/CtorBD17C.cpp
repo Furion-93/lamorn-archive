@@ -113,7 +113,7 @@ u64 InitBD17C(ObjBD17C* self, u8* a1, f32 f0) {
                         m319 = l2;
                         m307 = 0x0;
                     } else {
-                        u64 t0 = (u64)((u64)v8 & 0x1FFFFull);
+                        u64 t0 = (u32)v8 & 0x1FFFFu;
                         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
                         u64 v9 = At<u64>((void*)t2, 0x0);
                         u64 m297;
@@ -611,7 +611,7 @@ u64 InitBD17C(ObjBD17C* self, u8* a1, f32 f0) {
                                             tail7:;
                                             u32 v121 = At<u32>((void*)m78, 0x0);
                                             if (!((u32)(v121 + 0x1u) == 0)) {
-                                                u64 t83 = (u64)((u64)v121 & 0x1FFFFull);
+                                                u64 t83 = (u32)v121 & 0x1FFFFu;
                                                 u64 t85 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t83];
                                                 u64 v122 = At<u64>((void*)t85, 0x0);
                                                 if (!(v122 == 0)) {

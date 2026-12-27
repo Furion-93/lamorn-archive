@@ -25,7 +25,7 @@ u64 Fn_7100D0125C(ObjD0125C* self, u64 a1) {
             m29 = (u64)self;
             m31 = 0;
         } else {
-            u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)v1 & 0x1FFFFull));
+            u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v1 & 0x1FFFFu));
             u64 t2 = (u64)(t1) + 0x570160ull;
             u64 v2 = At<u64>(t2, 0);
             u64 m21;

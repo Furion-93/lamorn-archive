@@ -2,7 +2,9 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 void ConstructRefItemsDA3F40(void*, void*) __asm__("_ZN14RefItemsDA3F40C2EOS_");
 
 struct ObjDA3E2C {
@@ -55,7 +57,7 @@ void Fn_7100DA3E2C(ObjDA3E2C* self, Arg1_DA3E2C* a1) {
     self->mUnk08 = a1->mUnk08;
     self->mUnk00 = v0;
     self->mUnk10 = a1->mUnk10;
-    u64 v4 = At<u64>(gNullOwner, 0);
+    u64 v4 = (u64)Got_7101822E08;
     self->mUnk18 = a1->mUnk18;
     a1->mUnk10 = 0;
     a1->mUnk18 = v4;

@@ -31,21 +31,23 @@ struct Arg2_E4B43C {
     u64 mUnk20;  // 0x20
 };
 
-u32 Fn_7100E4B43C(ObjE4B43C* self, u64 a1, Arg2_E4B43C* a2) __asm__("Fn_7100E4B43C");
+bool Fn_7100E4B43C(ObjE4B43C* self, u64 a1, Arg2_E4B43C* a2) __asm__("Fn_7100E4B43C");
 
 // 0x7100E4B43C
-u32 Fn_7100E4B43C(ObjE4B43C* self, u64 a1, Arg2_E4B43C* a2) {
-    alignas(16) u8 frame[0x90];
-    new (frame + 0x60) Result(Fn_7100E4C1FC(a2));
-    new (frame + 0x30) Result(Mtx34Mul5712F8(frame + 0x60, (u8*)self + 0x10));
+[[gnu::cold]] bool Fn_7100E4B43C(ObjE4B43C* self, u64 a1, Arg2_E4B43C* a2) {
+    alignas(16) u8 loc60[0x30];
+    alignas(16) u8 loc30[0x30];
+    alignas(16) u8 loc0[0x30];
+    new (loc60) Result(Fn_7100E4C1FC(a2));
+    new (loc30) Result(Mtx34Mul5712F8(loc60, (u8*)self + 0x10));
     u64 v0 = (u64)(s32)self->mUnk00;
     u64 v1 = a2->mUnk20;
     u64 t0 = v1 + (u64)(s64)(s32)(u32)v0 * (u64)(s64)(s32)0x88u;
-    Fn_7100E4A250(t0, frame + 0x30);
+    Fn_7100E4A250(t0, loc30);
     u64 v2 = (u64)(s32)self->mUnk04;
-    u64 v3 = a2->mUnk20;
-    u64 t1 = v3 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x88u;
-    f32 r3 = RawMemcpy(t1 + 8, frame + 0x30, 0x30);
+    u8* v3 = (u8*)(a2->mUnk20);
+    u64 t1 = (u64)(v3 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x88u);
+    f32 r3 = RawMemcpy(t1 + 8, loc30, 0x30);
     u64 v4 = (u64)(s32)self->mUnk08;
     u64 v5 = a2->mUnk20;
     u64 t3 = v5 + (u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x88u;
@@ -63,15 +65,15 @@ u32 Fn_7100E4B43C(ObjE4B43C* self, u64 a1, Arg2_E4B43C* a2) {
         u64 v11 = (u64)(s32)self->mUnk0C;
         u64 v12 = a2->mUnk20;
         u64 t5 = v12 + (u64)(s64)(s32)(u32)v11 * (u64)(s64)(s32)0x88u;
-        new (frame) Result(InvertMatrix34(t5 + 8));
+        new (loc0) Result(InvertMatrix34(t5 + 8));
         u64 v13 = self->mUnk48;
-        bool r8 = ((bool (*)(u64, u64, void*, void*))VtableEntry(v13, 0x10))(v13, a1, a2, frame);
+        bool r8 = ((bool (*)(u64, u64, void*, void*))VtableEntry(v13, 0x10))(v13, a1, a2, loc0);
         bool m0;
         if (!r8) {
             m0 = 0;
         } else {
             u64 v16 = self->mUnk50;
-            bool r9 = ((bool (*)(u64, u64, void*, void*))VtableEntry(v16, 0x10))(v16, a1, a2, frame);
+            bool r9 = ((bool (*)(u64, u64, void*, void*))VtableEntry(v16, 0x10))(v16, a1, a2, loc0);
             m0 = r9;
         }
         m1 = m0;

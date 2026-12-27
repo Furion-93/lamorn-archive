@@ -71,7 +71,7 @@ u64 Fn_71004280E8(Obj4280E8* self, u8* a1, u64 a2) {
         u64 m74;
         u64 l0 = m4;
         u64 l1 = 0xFFFFFFFFFFFFFFFF;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(locC, 0x0) = 0x0;

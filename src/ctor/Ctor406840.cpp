@@ -76,8 +76,8 @@ u32 Fn_7100406840(Obj406840* self, u8* a1) {
             if ((u32)(v5 + 0x1u) == 0) {
                 goto tail1;
             } else {
-                u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
-                u64 t6 = (u64)((u64)(u64)self + (t5 << 4));
+                u64 t5 = (u32)v5 & 0x1FFFFu;
+                u64 t6 = (u64)&((u8 (*)[16])((u64)self))[t5];
                 u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                 u64 v6 = At<u64>((void*)t7, 0x0);
                 u64 m12;
@@ -178,8 +178,8 @@ u32 Fn_7100406840(Obj406840* self, u8* a1) {
         if ((u32)(v16 + 0x1u) == 0) {
             goto tail10;
         } else {
-            u64 t14 = (u64)((u64)v16 & 0x1FFFFull);
-            u64 t15 = (u64)((u64)(u64)self + (t14 << 4));
+            u64 t14 = (u32)v16 & 0x1FFFFu;
+            u64 t15 = (u64)&((u8 (*)[16])((u64)self))[t14];
             u64 t16 = (u64)((u8*)t15) + 0x570160ull;
             u64 v17 = At<u64>((void*)t16, 0x0);
             if (v17 == 0) {
@@ -277,8 +277,8 @@ u32 Fn_7100406840(Obj406840* self, u8* a1) {
             if ((u32)(v29 + 0x1u) == 0) {
                 goto tail21;
             } else {
-                u64 t23 = (u64)((u64)v29 & 0x1FFFFull);
-                u64 t24 = (u64)((u64)(u64)self + (t23 << 4));
+                u64 t23 = (u32)v29 & 0x1FFFFu;
+                u64 t24 = (u64)&((u8 (*)[16])((u64)self))[t23];
                 u64 t25 = (u64)((u8*)t24) + 0x570160ull;
                 u64 v30 = At<u64>((void*)t25, 0x0);
                 if (v30 == 0) {
@@ -371,8 +371,8 @@ u32 Fn_7100406840(Obj406840* self, u8* a1) {
                 if ((u32)(v42 + 0x1u) == 0) {
                     goto tail31;
                 } else {
-                    u64 t32 = (u64)((u64)v42 & 0x1FFFFull);
-                    u64 t33 = (u64)((u64)(u64)self + (t32 << 4));
+                    u64 t32 = (u32)v42 & 0x1FFFFu;
+                    u64 t33 = (u64)&((u8 (*)[16])((u64)self))[t32];
                     u64 t34 = (u64)((u8*)t33) + 0x570160ull;
                     u64 v43 = At<u64>((void*)t34, 0x0);
                     if (v43 == 0) {

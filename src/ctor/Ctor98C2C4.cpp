@@ -27,7 +27,7 @@ void Init98C2C4(Obj98C2C4* self, u8* a1) {
     u64 y1 = p1.y;
     if (!((s32)(u32)r0 < (s32)1)) {
         u64 l0 = y1;
-        u64 l1 = (u64)(u32)r0;
+        u32 l1 = (u64)(u32)r0;
         for (;;) {
             u32 v1 = At<u8>(a1, 0x29);
             At<u32>(loc8, 0) = 0;

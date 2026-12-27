@@ -21,7 +21,7 @@ u32 Init159430(Obj159430* self, u8* a1, f32 f0) {
     u32 t0 = (u32)(v0 & 3);
     if (!((t0 == 0) ? v0 == 0 : 1)) {
         u64 v1 = self->mUnk08;
-        u64 m41;
+        u32 m41;
         u64 m39;
         f32 l0 = f0;
         u64 l1 = (u64)self;

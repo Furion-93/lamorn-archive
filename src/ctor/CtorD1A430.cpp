@@ -54,7 +54,7 @@ void InitD1A430(ObjD1A430* self, u64 a1, u64 a2, f32 f0) {
     u64 t3 = v4 + (v5 << 6);
     if (m4 != t3) {
         u64 l3 = (u64)self;
-        u64 l5 = a2;
+        u32 l5 = a2;
         u64 l6 = m4;
         for (;;) {
             At<u64>(loc8, 0x38) = 0;

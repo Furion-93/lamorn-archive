@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -27,15 +28,15 @@ u64 GetEE88F8(ObjEE88F8* self) {
     u32 m0;
     if ((t0 == 0xD8u) ? (u32)(v3 + 1) != 0 : 0) {
         u32 v4 = self->mUnk84;
-        u32 t1 = (u32)(((u32)(v4 + 1) != 0) ? 1 : 0);
+        u32 t1 = (s32)(((u32)(v4 + 1) != 0) ? 1 : 0);
         m0 = t1;
     } else {
-        m0 = 0;
+        m0 = Opaque(0);
     }
-    u64 v5 = self->mUnk48;
-    if (v5 == 0) {
+    u64 v5 = self->mUnk48;  // warm 1
+    if (v5 == 0) {  // cold
         return v5;  // cold
     }
     u64 v7 = At<u64>(At<u64>(v5, 0), 0x10);
-    return ((u64 (*)(u64, void*, u64, u64))v7)(v5, early0, (u64)m0, v7);
+    return ((u64 (*)(u64, void*, u32, u64))v7)(v5, early0, (u64)m0, v7);
 }

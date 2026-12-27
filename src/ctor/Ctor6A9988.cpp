@@ -71,7 +71,7 @@ void Fn_71006A9988(Obj6A9988* self, u8* a1, u64 a2, u64 a3, u64 a4, Arg5_6A9988*
                             m7 = 0;  // cold
                         } else {
                             u64 v10 = At<u64>(frame, 0x8);
-                            u64 t2 = (u64)((u64)m0 & 0x1FFFFull);
+                            u64 t2 = (u32)m0 & 0x1FFFFu;
                             u64 t4 = (u64)((u8*)v10) + (t2 << 4);
                             u64 v11 = At<u64>((void*)t4, 0);
                             u64 m5;
@@ -140,7 +140,7 @@ void Fn_71006A9988(Obj6A9988* self, u8* a1, u64 a2, u64 a3, u64 a4, Arg5_6A9988*
                         m16 = 0;  // cold
                     } else {
                         u64 v26 = At<u64>(frame, 0x8);
-                        u64 t6 = (u64)((u64)m9 & 0x1FFFFull);
+                        u64 t6 = (u32)m9 & 0x1FFFFu;
                         u64 t8 = (u64)((u8*)v26) + (t6 << 4);
                         u64 v27 = At<u64>((void*)t8, 0);
                         u64 m14;

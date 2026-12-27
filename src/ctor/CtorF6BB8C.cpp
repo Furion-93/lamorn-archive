@@ -31,7 +31,7 @@ void Fn_7100F6BB8C(ObjF6BB8C* self, u64 a1) {
             u64 r2 = Fn_7100F253D0(r1);
             if (r2 != 0) {
                 if (At<u64>(r2, 0x158) != 0) {
-                    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnk88 & 0x1FFFFull));
+                    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk88 & 0x1FFFFu));
                     u64 t2 = (u64)(t1) + 0x570160ull;
                     u64 v3 = At<u64>(t2, 0);
                     ((void (*)(u64))VtableEntry(v3, 0x10))(v3);

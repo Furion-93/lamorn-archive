@@ -1,5 +1,5 @@
-// Destructors of string containers: a heap array of strings with an inline heap free, and a named
-// arena array of strings. Names are guesses.
+// Destructors of string containers: a heap array of strings with an inline heap free, and a text with
+// an arena array of strings. Names are guesses.
 #include "unk/ArenaVector.h"
 
 extern const char kEmptyString[];  // 0x71013BF994
@@ -43,20 +43,21 @@ HeapStringArray::~HeapStringArray() {
     HeapFree(data);
 }
 
-struct NamedStringList {
-    u64 unk00;
-    HeapString mName;              // 0x08
+// a text (mostly the key of one) with some more strings; the messages for the player have one, see ui/HudMessage.h
+struct TextWithStrings {
+    const void* mVtable;
+    HeapString mText;              // 0x08
     ArenaVector<String> mStrings;  // 0x20
 
-    [[gnu::always_inline]] ~NamedStringList() {}
+    [[gnu::always_inline]] ~TextWithStrings() {}
 };
 
 // keeps the placeholder symbol: generated thunks (src/auto, src/shapes) call it as Fn_71000C4DC4
-void DestroyNamedStringList(NamedStringList* list) __asm__("Fn_71000C4DC4");
+void DestroyTextWithStrings(TextWithStrings* text) __asm__("Fn_71000C4DC4");
 
 // 0x71000C4DC4
-void DestroyNamedStringList(NamedStringList* list) {
-    list->~NamedStringList();
+void DestroyTextWithStrings(TextWithStrings* text) {
+    text->~TextWithStrings();
 }
 
 namespace {

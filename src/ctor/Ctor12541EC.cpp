@@ -40,9 +40,9 @@ Ret12541EC Init12541EC(Obj12541EC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3)
         m22 = vsetq_lane_f32(f2, vdupq_n_f32(0), 0);
     } else {
         u32 v2 = self->mUnk88;
-        u64 t1 = (u64)v2 & 0x1FFFFull;
+        u64 t1 = (u32)v2 & 0x1FFFFu;
         u8* v4 = At<u8*>((u8*)self->mUnk20, 0x38);
-        u8* t2 = (u8*)((u64)((u64)a1 + (t1 << 4)));
+        u8* t2 = (u8*)((u64)&((u8 (*)[16])(a1))[t1]);
         u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
         u64 v5 = At<u64>(t3, 0);
         f32 v6 = At<f32>(v4, 0x3C);

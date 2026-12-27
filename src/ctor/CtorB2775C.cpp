@@ -91,9 +91,8 @@ u64 Fn_7100B2775C(ObjB2775C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
                         m247 = a1;
                         m239 = (u64)(u64)self;
                     } else {
-                        u64 t1 = (u64)((u64)v5 & 0x1FFFFull);
-                        u64 t2 = (u64)(t1 << 4);
-                        u64 t3 = (u64)((u8*)a1 + 0x570160) + t2;
+                        u64 t1 = (u32)v5 & 0x1FFFFu;
+                        u64 t3 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t1];
                         u64 v6 = At<u64>((void*)t3, 0x0);
                         f32 m207;
                         f32 m208;
@@ -229,9 +228,8 @@ u64 Fn_7100B2775C(ObjB2775C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
                                         f32 m114;
                                         u64 m115;
                                         if ((u32)(v14 + 0x1u) != 0) {
-                                            u64 t10 = (u64)((u64)v14 & 0x1FFFFull);  // warm 4
-                                            u64 t11 = (u64)(t10 << 4);  // warm 4
-                                            u64 t12 = (u64)((u8*)a1 + 0x570160) + t11;  // warm 4
+                                            u64 t10 = (u32)v14 & 0x1FFFFu;  // warm 4
+                                            u64 t12 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t10];  // warm 4
                                             u64 v15 = At<u64>((void*)t12, 0x0);  // warm 4
                                             f32 m85;  // warm 4
                                             f32 m86;  // warm 4

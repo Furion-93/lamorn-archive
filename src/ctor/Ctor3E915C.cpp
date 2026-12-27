@@ -207,7 +207,7 @@ void Init3E915C(Obj3E915C* self, u8* a1) {
         m86 = m74;
         m87 = m75;
     }
-    u64 m144;
+    u32 m144;
     if (t5 == 0) {
         m144 = m86;
     } else {
@@ -215,7 +215,7 @@ void Init3E915C(Obj3E915C* self, u8* a1) {
         u64 m126;
         u64 l3 = m86;
         u64 l4 = m87;
-        u64 l5 = (u64)t5;
+        u32 l5 = (u64)t5;
         for (;;) {
             u32 v29 = (u32)At<u8>(a1, 0x29);
             At<u8>(loc10, 0xC) = 0x0;

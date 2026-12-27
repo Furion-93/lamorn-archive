@@ -11,10 +11,10 @@ struct Obj6E1FBC {
 void Fn_71006E1FBC(Obj6E1FBC* self, u64 a1) __asm__("Fn_71006E1FBC");
 
 // 0x71006E1FBC
-void Fn_71006E1FBC(Obj6E1FBC* self, u64 a1) {
+void Fn_71006E1FBC(Obj6E1FBC* self, u64 a1) {  // hot
     u32 v0 = self->mUnkD8;
     if (v0 > 3) {
-        return;  // cold
+        return;
     }
     switch (v0) {
     case 0:
@@ -32,11 +32,13 @@ void Fn_71006E1FBC(Obj6E1FBC* self, u64 a1) {
         break;
     case 2:
         {
-            Fn_71006F3AB4(self, a1, 3);
+            Fn_71006F3AB4(self, a1, 3);  // cold
         }
-        break;
-    case 3:
-        break;
+        break;  // cold
+    case 3:  // cold
+        break;  // cold
+    default:
+        __builtin_unreachable();
     }
-    Fn_71006F3AB4(self, a1, 4);
+    Fn_71006F3AB4(self, a1, 4);  // cold
 }

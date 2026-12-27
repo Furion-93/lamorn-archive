@@ -24,24 +24,18 @@ void Init1749AC(Obj1749AC* self, u8* a1);
 void Init1749AC(Obj1749AC* self, u8* a1) {
     alignas(8) u8 loc8[0x18];
     Floats3d r0 = SubD4D3D0((u8*)self + 0x40, (u8*)self + 0x110);
-    f32 v0 = At<f32>(a1, 0);
-    f32 v1 = At<f32>(a1, 0x4);
-    f64 t0 = (f64)v0;
-    f64 t1 = (f64)v1;
-    f32 v2 = At<f32>(a1, 0x8);
-    f64 t2 = __builtin_fabs(r0.f0 - t0);
-    f64 t3 = (f64)v2;
-    f64 t4 = __builtin_fabs(r0.f1 - t1);
-    f64 t5 = __builtin_fabs(r0.f2 - t3);
-    if (!(((t2 < 2.220446049250313e-16) ? t4 < 2.220446049250313e-16 : 0) ? t5 < 2.220446049250313e-16 : 0)) {
-        At<f64>(loc8, 0x10) = t3;
+    f64 t0 = (f64)At<f32>(a1, 0);
+    f64 t1 = (f64)At<f32>(a1, 0x4);
+    f64 t3 = (f64)At<f32>(a1, 0x8);
+    if (!((((__builtin_fabs(r0.f0 - t0)) < 2.220446049250313e-16) ? (__builtin_fabs(r0.f1 - (f64)((f64)At<f32>(a1, 0x4)))) < 2.220446049250313e-16 : 0) ? (__builtin_fabs(r0.f2 - t3)) < 2.220446049250313e-16 : 0)) {
         At<f64>(loc8, 0) = t0;
         At<f64>(loc8, 0x8) = t1;
+        At<f64>(loc8, 0x10) = t3;
         Floats3d r1 = AddD4D3B0(loc8, (u8*)self + 0x110);
         u64 v3 = self->mUnk08;
+        self->mUnk08 = v3 | 8;
         self->mUnk40 = r1.f0;
         self->mUnk48 = r1.f1;
         self->mUnk50 = r1.f2;
-        self->mUnk08 = v3 | 8;
     }
 }

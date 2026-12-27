@@ -58,18 +58,18 @@ u32 Fn_710101D2A4(Obj101D2A4* self, Arg1_101D2A4* a1, Arg2_101D2A4* a2) {
     u64 t5 = (u64)(((((s32)(u32)v2 >= (s32)v4) ? (s32)(u32)v2 < (s32)0xCu : 0) ? v4 < 0xCu : 0) ? (u64)t3 : 0xFFFFFFFFull);
     u64 t7 = (u64)&((u64*)(v8))[t5];
     u8* t8 = (u8*)(t7 + 4);
-    u64 m36;
+    u32 m36;
     v4f fin;
     v4f l0 = vcombine_f32(vget_low_f32(vreinterpretq_f32_u32(vdupq_n_u32(0xD368D4A5u))), vdup_n_f32(0));
     u64 l1 = 0xD368D4A5;
-    u64 l2 = v7 - 2;
+    u32 l2 = v7 - 2;
     for (;;) {
         f32 t9 = (f32)(s32)(u32)l2;
         v4f m23;
         u64 m26;
         v4f l3 = l0;
         u64 l4 = l1;
-        u64 l5 = 0xFFFFFFFE;
+        u32 l5 = 0xFFFFFFFE;
         for (;;) {
             u32 t10 = v6 + (u32)l5;
             u32 t11 = (u32)(((s32)t10 < (s32)(u32)l2) ? t10 : (u32)l2);

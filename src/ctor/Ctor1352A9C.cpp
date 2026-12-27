@@ -424,7 +424,7 @@ u64 Init1352A9C(Obj1352A9C* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6
         if ((u32)(v64 + 0x1u) == 0) {
             m114 = m72;
         } else {
-            u64 t101 = (u64)((u64)v64 & 0x1FFFFull);
+            u64 t101 = (u32)v64 & 0x1FFFFu;
             u64 t102 = (u64)((Stride<16>*)(u64)a1 + t101);
             u64 t103 = (u64)((u8*)t102) + 0x570160ull;
             u64 v65 = At<u64>((void*)t103, 0x0);

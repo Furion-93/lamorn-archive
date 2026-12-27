@@ -339,7 +339,7 @@ void InitBFAC54(ObjBFAC54* self, u64 a1, f32 f0) {
     if ((u32)(v35 + 0x1u) == 0) {
         m91 = m64;
     } else {
-        u64 t37 = (u64)((u64)v35 & 0x1FFFFull);
+        u64 t37 = (u32)v35 & 0x1FFFFu;
         u64 t38 = (u64)((Stride<16>*)(u64)a1 + t37);
         u64 t39 = (u64)((u8*)t38) + 0x570160ull;
         u64 v36 = At<u64>((void*)t39, 0x0);
@@ -439,7 +439,7 @@ void InitBFAC54(ObjBFAC54* self, u64 a1, f32 f0) {
     if ((u32)(v46 + 0x1u) == 0) {
         m118 = m91;
     } else {
-        u64 t49 = (u64)((u64)v46 & 0x1FFFFull);
+        u64 t49 = (u32)v46 & 0x1FFFFu;
         u64 t50 = (u64)((Stride<16>*)(u64)a1 + t49);
         u64 t51 = (u64)((u8*)t50) + 0x570160ull;
         u64 v47 = At<u64>((void*)t51, 0x0);
@@ -537,7 +537,7 @@ void InitBFAC54(ObjBFAC54* self, u64 a1, f32 f0) {
     }
     u32 v58 = At<u32>((void*)m130, 0x0);
     if (!((u32)(v58 + 0x1u) == 0)) {
-        u64 t61 = (u64)((u64)v58 & 0x1FFFFull);
+        u64 t61 = (u32)v58 & 0x1FFFFu;
         u64 t62 = (u64)((Stride<16>*)(u64)a1 + t61);
         u64 t63 = (u64)((u8*)t62) + 0x570160ull;
         u64 v59 = At<u64>((void*)t63, 0x0);

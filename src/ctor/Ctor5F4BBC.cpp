@@ -337,7 +337,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     if ((u32)(v30 + 0x1u) == 0) {
         m77 = m10;
     } else {
-        u64 t33 = (u64)((u64)v30 & 0x1FFFFull);
+        u64 t33 = (u32)v30 & 0x1FFFFu;
         u64 t34 = (u64)((Stride<16>*)(u64)a1 + t33);
         u64 t35 = (u64)((u8*)t34) + 0x570160ull;
         u64 v31 = At<u64>((void*)t35, 0x0);
@@ -437,7 +437,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     if ((u32)(v41 + 0x1u) == 0) {
         m104 = m77;
     } else {
-        u64 t45 = (u64)((u64)v41 & 0x1FFFFull);
+        u64 t45 = (u32)v41 & 0x1FFFFu;
         u64 t46 = (u64)((Stride<16>*)(u64)a1 + t45);
         u64 t47 = (u64)((u8*)t46) + 0x570160ull;
         u64 v42 = At<u64>((void*)t47, 0x0);
@@ -535,7 +535,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     u32 v52 = At<u32>((void*)m114, 0x0);
     u64 m127;
     if ((u32)(v52 + 0x1u) != 0) {
-        u64 t57 = (u64)((u64)v52 & 0x1FFFFull);
+        u64 t57 = (u32)v52 & 0x1FFFFu;
         u64 t58 = (u64)((Stride<16>*)(u64)a1 + t57);
         u64 t59 = (u64)((u8*)t58) + 0x570160ull;
         u64 v53 = At<u64>((void*)t59, 0x0);
@@ -635,7 +635,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     if ((u32)(v61 + 0x1u) == 0) {
         m154 = m127;
     } else {
-        u64 t69 = (u64)((u64)v61 & 0x1FFFFull);
+        u64 t69 = (u32)v61 & 0x1FFFFu;
         u64 t70 = (u64)((Stride<16>*)(u64)a1 + t69);
         u64 t71 = (u64)((u8*)t70) + 0x570160ull;
         u64 v62 = At<u64>((void*)t71, 0x0);
@@ -732,7 +732,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     }
     u32 v72 = At<u32>((void*)m164, 0x0);
     if ((u32)(v72 + 0x1u) != 0) {
-        u64 t81 = (u64)((u64)v72 & 0x1FFFFull);
+        u64 t81 = (u32)v72 & 0x1FFFFu;
         u64 t82 = (u64)((Stride<16>*)(u64)a1 + t81);
         u64 t83 = (u64)((u8*)t82) + 0x570160ull;
         u64 v73 = At<u64>((void*)t83, 0x0);
@@ -968,7 +968,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     }
     u32 v103 = At<u32>((void*)m221, 0x0);
     if (!((u32)(v103 + 0x1u) == 0)) {
-        u64 t109 = (u64)((u64)v103 & 0x1FFFFull);
+        u64 t109 = (u32)v103 & 0x1FFFFu;
         u64 t110 = (u64)((Stride<16>*)(u64)a1 + t109);
         u64 t111 = (u64)((u8*)t110) + 0x570160ull;
         u64 v104 = At<u64>((void*)t111, 0x0);
@@ -1044,7 +1044,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     }
     u32 v114 = At<u32>((void*)m244, 0x0);
     if (!((u32)(v114 + 0x1u) == 0)) {
-        u64 t121 = (u64)((u64)v114 & 0x1FFFFull);
+        u64 t121 = (u32)v114 & 0x1FFFFu;
         u64 t122 = (u64)((Stride<16>*)(u64)a1 + t121);
         u64 t123 = (u64)((u8*)t122) + 0x570160ull;
         u64 v115 = At<u64>((void*)t123, 0x0);
@@ -1070,7 +1070,7 @@ u64 Init5F4BBC(Obj5F4BBC* self, u8* a1, f32 f0) {
     }
     u32 v120 = self->mUnkAC;
     if (!((u32)(v120 + 0x1u) == 0)) {
-        u64 t125 = (u64)((u64)v120 & 0x1FFFFull);
+        u64 t125 = (u32)v120 & 0x1FFFFu;
         u64 t126 = (u64)((Stride<16>*)(u64)a1 + t125);
         u64 t127 = (u64)((u8*)t126) + 0x570160ull;
         u64 v121 = At<u64>((void*)t127, 0x0);

@@ -105,7 +105,7 @@ void Init224564(Obj224564* self, u64 a1, u8* a2, u64 a3, f32 f0) {
         if ((u32)(v11 + 0x1u) == 0) {
             m27 = 0x0;
         } else {
-            u64 t4 = (u64)((u64)v11 & 0x1FFFFull);
+            u64 t4 = (u32)v11 & 0x1FFFFu;
             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v12 = At<u64>((void*)t6, 0x0);

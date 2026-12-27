@@ -56,8 +56,7 @@ void InitADC1DC(ObjADC1DC* self, u8* a1, u64 a2) {
             self->mUnk20C = 0;
             At<void*>(self, 0x180) = a1;
             self->mUnk118 = 1;
-            u32 v3 = At<u32>(v0, 0x18);
-            Fn_7100ADC33C((u8*)self + 0x80, (u8*)self + 0x110, a2, (u64)v3);
+            Fn_7100ADC33C((u8*)self + 0x80, (u8*)self + 0x110, a2, (u64)At<u32>(v0, 0x18));
         }
         u64 v4 = (u64)(s32)At<u32>(self, 0x80);
         u64 m10;
@@ -74,8 +73,8 @@ void InitADC1DC(ObjADC1DC* self, u8* a1, u64 a2) {
             At<u64>(frame, 0x28) = v5;  // cold
             At<u64>(frame, 0x30) = v6;  // cold
             At<u32>(frame, 0x38) = v7;  // cold
-            At<u64>(frame, 0x3C) = v5;  // cold
             At<u64>(frame, 0x44) = v6;  // cold
+            At<u64>(frame, 0x3C) = v5;  // cold
             At<u32>(frame, 0x4C) = v7;  // cold
             u64 r1 = RawMemcpy(self, frame, 0x50);  // cold
             At<u64>(self, 0x54) = 0;  // cold

@@ -37,7 +37,7 @@ u64 Fn_71001BB15C(Obj1BB15C* self, u64 a1) {
         if ((u32)(v1 + 1) == 0) {
             return r0;
         }
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v1 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v1 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v2 = At<u64>(t2, 0);
         if (v2 == 0) {

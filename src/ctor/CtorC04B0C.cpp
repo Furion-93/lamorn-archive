@@ -41,7 +41,7 @@ void Fn_7100C04B0C(ObjC04B0C* self, u8* a1) {
     self->mUnk6D0 = 0;
     if ((u32)(v0 + 1) == 0) {
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         if (v1 != 0) {
@@ -75,7 +75,7 @@ void Fn_7100C04B0C(ObjC04B0C* self, u8* a1) {
                                         u32 v12 = self->mUnk90;
                                         if ((u32)(v12 + 1) == 0) {
                                         } else {
-                                            u64 t7 = (u64)v12 & 0x1FFFFull;
+                                            u64 t7 = (u32)v12 & 0x1FFFFu;
                                             u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);
                                             u64 v13 = At<u64>(t9, 0);
                                             if (v13 != 0) {

@@ -30,11 +30,11 @@ void InitDBCC04(ObjDBCC04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
         u8* t0 = (u8*)(v0 + (v1 << 4));
         u8* l11 = (u8*)(v0);
         for (;;) {
-            u64 v2 = At<u64>(l11, 0x8);
-            if ((s32)DROP_REF_COUNT(v2) <= 0) {
-                u64 v3 = At<u64>(l11, 0x8);  // warm 300
-                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 300
-                u64 y0 = p0.y;  // warm 300
+            u64 v2 = At<u64>(l11, 0x8);  // count 100000
+            if ((s32)DROP_REF_COUNT(v2) <= 0) {  // count 100000
+                u64 v3 = At<u64>(l11, 0x8);
+                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);
+                u64 y0 = p0.y;
             }
             if ((u8*)(l11 + 0x10) != t0) {
                 l11 = l11 + 0x10;
@@ -54,13 +54,13 @@ void InitDBCC04(ObjDBCC04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     if (m20 != 0) {
         u64 v10 = At<u64>((u8*)v7 + (u64)(((m20 - v8) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);  // cold
         u64 t9 = (v10 == 0) ? v9 : v10;  // cold
-        u64 m27;  // cold
-        u64 m28;  // cold
-        u64 m29;  // cold
+        u64 m27;
+        u64 m28;
+        u64 m29;
         if (t9 == 0) {  // cold
-            m27 = v8;  // cold
-            m28 = v7;  // cold
-            m29 = v9;  // cold
+            m27 = v8;
+            m28 = v7;
+            m29 = v9;
         } else {
             ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, m20);
             u64 v13 = At<u64>(G_710182C348, 0x10);
@@ -70,9 +70,9 @@ void InitDBCC04(ObjDBCC04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
             m28 = v13;
             m29 = v15;
         }
-        m36 = m27;  // cold
-        m37 = m28;  // cold
-        m38 = m29;  // cold
+        m36 = m27;
+        m37 = m28;
+        m38 = m29;
     } else {
         m36 = v8;
         m37 = v7;
@@ -81,7 +81,7 @@ void InitDBCC04(ObjDBCC04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     u64 v16 = At<u64>((u8*)m37 + (u64)((((u64)self - m36) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);
     u64 t14 = (v16 == 0) ? m38 : v16;
     if (t14 == 0) {
-        return;  // cold
+        return;
     }
     u64 v18 = At<u64>(At<u64>(t14, 0), 0x30);
     ((u64 (*)(u64, void*, u64))v18)(t14, self, v18);

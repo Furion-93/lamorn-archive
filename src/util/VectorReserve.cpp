@@ -12,12 +12,14 @@ void Free(void* ptr);  // 0x7100002A38
 
 // operator new[] / Free
 struct HeapPolicy {
-    static void* Alloc(u64 size) { return size ? operator new[](size, "NA(0)", nullptr) : nullptr; }
+    static void* AllocUnchecked(u64 size) { return operator new[](size, "NA(0)", nullptr); }
+    static void* Alloc(u64 size) { return size ? AllocUnchecked(size) : nullptr; }
     static void Release(void* data) { Free(data); }
 };
 // AllocTagged / Free
 struct TaggedPolicy {
-    static void* Alloc(u64 size) { return size ? AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr; }
+    static void* AllocUnchecked(u64 size) { return AllocTagged(size, 2, 1, 8, "NA(0)", "uint8"); }
+    static void* Alloc(u64 size) { return size ? AllocUnchecked(size) : nullptr; }
     static void Release(void* data) { Free(data); }
 };
 
@@ -28,6 +30,8 @@ struct PolicyVector {
     T* mData;       // 0x08
 
     static T* Allocate(u64 cap) { return (T*)Policy::Alloc(cap * sizeof(T)); }
+    static T* AllocateBytes(u64 bytes) { return (T*)Policy::Alloc(bytes); }
+    static T* AllocateUnchecked(u64 bytes) { return (T*)Policy::AllocUnchecked(bytes); }
     static void Release(T* data) { Policy::Release(data); }
 };
 
@@ -37,50 +41,205 @@ typedef PolicyVector<TSharedPtr<void>, TaggedPolicy> TaggedSharedVector;
 void ReserveHeapShared0171A0(HeapSharedVector* vec, u64 cap);  // 0x71000171A0
 
 // 0x71000171A0
-void ReserveHeapShared0171A0(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared0171A0(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared064124(HeapSharedVector* vec, u64 cap);  // 0x7100064124
 
 // 0x7100064124
-void ReserveHeapShared064124(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared064124(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 100
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 100
+            new (dst) T(static_cast<T&&>(*src));  // count 100
+        old = vec->mData;  // count 100
+        if (vec->mCount != 0) {  // count 100
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 100
+                it->~T();  // count 100
+            old = vec->mData;  // count 100
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared080134(HeapSharedVector* vec, u64 cap);  // 0x7100080134
 
 // 0x7100080134
-void ReserveHeapShared080134(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared080134(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->AllocateUnchecked(cap * sizeof(T));  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared0D7C98(HeapSharedVector* vec, u64 cap);  // 0x71000D7C98
 
 // 0x71000D7C98
-void ReserveHeapShared0D7C98(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared0D7C98(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                    it->mOwner->Destroy();  // cold
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared107824(HeapSharedVector* vec, u64 cap);  // 0x7100107824
 
 // 0x7100107824
-void ReserveHeapShared107824(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared107824(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->AllocateUnchecked(cap * sizeof(T));  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                    it->mOwner->Destroy();  // cold
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared112244(HeapSharedVector* vec, u64 cap);  // 0x7100112244
 
 // 0x7100112244
-void ReserveHeapShared112244(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared112244(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                it->~T();  // count 50000
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap);  // 0x7100120FE0
 
 // 0x7100120FE0
-void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                    it->mOwner->Destroy();  // cold
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap);  // 0x71001BADCC
@@ -93,36 +252,141 @@ void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap) {
 void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap);  // 0x710007F3AC
 
 // 0x710007F3AC
-void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                    it->mOwner->Destroy();  // cold
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveTaggedShared0C3644(TaggedSharedVector* vec, u64 cap);  // 0x71000C3644
 
 // 0x71000C3644
-void ReserveTaggedShared0C3644(TaggedSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveTaggedShared0C3644(TaggedSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                it->~T();  // count 50000
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveTaggedShared1053A8(TaggedSharedVector* vec, u64 cap);  // 0x71001053A8
 
 // 0x71001053A8
-void ReserveTaggedShared1053A8(TaggedSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveTaggedShared1053A8(TaggedSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                it->~T();  // count 50000
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveTaggedShared1054D0(TaggedSharedVector* vec, u64 cap);  // 0x71001054D0
 
 // 0x71001054D0
-void ReserveTaggedShared1054D0(TaggedSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveTaggedShared1054D0(TaggedSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                it->~T();  // count 50000
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveTaggedShared13EFE0(TaggedSharedVector* vec, u64 cap);  // 0x710013EFE0
 
 // 0x710013EFE0
-void ReserveTaggedShared13EFE0(TaggedSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveTaggedShared13EFE0(TaggedSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->AllocateUnchecked(cap * sizeof(T));  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap);  // 0x710043DE5C
@@ -665,17 +929,41 @@ void TripleArrays::Reserve(u64 cap) {
     ReserveElements<Blob40>(&mBlobs, cap);
 }
 
+// AllocGameMemory with the byte count passed in a 64-bit register (no truncation before the call)
+void* AllocGameMemoryWide(u64 size, u32 flags, s32 pool, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
+
 // AllocGameMemory / FreeStreamBuffer
 struct GameMemoryPolicy7 {
-    static void* Alloc(u64 size) { return AllocGameMemory((s32)size, 1, 7, nullptr); }
+    static void* Alloc(u64 size) { return AllocGameMemoryWide(size, 1, 7, nullptr); }
     static void Release(void* data) { FreeStreamBuffer((const u8*)data); }
 };
 
 void ReserveGameShared(PolicyVector<TSharedPtr<void>, GameMemoryPolicy7>* vec, u64 cap);  // 0x71001E48B0
 
 // 0x71001E48B0
-void ReserveGameShared(PolicyVector<TSharedPtr<void>, GameMemoryPolicy7>* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveGameShared(PolicyVector<TSharedPtr<void>, GameMemoryPolicy7>* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 50000
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 50000
+            new (dst) T(static_cast<T&&>(*src));  // count 50000
+        old = vec->mData;  // count 50000
+        if (vec->mCount != 0) {  // count 50000
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
+                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                    it->mOwner->Destroy();  // cold
+            old = vec->mData;  // count 50000
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 // up to eight records inline; past that they move into a heap vector for good
@@ -941,13 +1229,63 @@ void ReserveTaggedPairs(PolicyVector<PlainPair16, TaggedInlinePolicy>* vec, u64 
 void ReserveTaggedWords(PolicyVector<u32, TaggedInlinePolicy>* vec, u64 cap);          // 0x71001C1DA4
 
 // 0x71001BCA0C
-void ReserveTaggedPairs(PolicyVector<PlainPair16, TaggedInlinePolicy>* vec, u64 cap) {
-    ReserveElements<PlainPair16>(vec, cap);
+void ReserveTaggedPairs(PolicyVector<PlainPair16, TaggedInlinePolicy>* vec, u64 cap) {  // hot 1000
+    typedef PlainPair16 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 300
+    if (u64 bytes = cap * sizeof(T))  // count 300
+        data = vec->AllocateBytes(bytes);  // count 298
+    else  // count 300
+        data = nullptr;  // count 2
+    T* old = vec->mData;  // count 300
+    if (vec->mCount != 0) {  // count 300
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    if (old != nullptr)  // count 300
+        vec->Release(old);  // count 5
+    vec->mData = data;  // count 300
+    vec->mCapacity = (s32)cap;  // count 300
 }
 
 // 0x71001C1DA4
-void ReserveTaggedWords(PolicyVector<u32, TaggedInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u32>(vec, cap);
+void ReserveTaggedWords(PolicyVector<u32, TaggedInlinePolicy>* vec, u64 cap) {  // hot 100000
+    typedef u32 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // cold
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // cold
+            new (dst) T(static_cast<T&&>(*src));  // cold
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // cold
+                it->~T();  // cold
+            old = vec->mData;  // cold
+        }
+    }
+    if (old != nullptr)  // count 50000
+        vec->Release(old);  // count 100
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void PushOwnedBlock(PolicyVector<OwnedHeapPtr, TaggedPolicy>* vec, OwnedHeapPtr&& value);  // 0x71000BC144
@@ -980,38 +1318,182 @@ void ReserveHeapU32(PolicyVector<u32, HeapInlinePolicy>* vec, u64 cap);       //
 void ReserveHeapU64(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap);       // 0x710028A12C
 
 // 0x71001D963C
-void ReserveTaggedBytes(PolicyVector<u8, TaggedInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u8>(vec, cap);
+void ReserveTaggedBytes(PolicyVector<u8, TaggedInlinePolicy>* vec, u64 cap) {  // hot 1000
+    typedef u8 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 300
+    T* old = vec->mData;  // count 300
+    if (vec->mCount != 0) {  // count 300
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    if (old != nullptr)  // count 300
+        vec->Release(old);  // count 100
+    vec->mData = data;  // count 300
+    vec->mCapacity = (s32)cap;  // count 300
 }
 
 // 0x71000A068C
-void ReserveHeapU16(PolicyVector<u16, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u16>(vec, cap);
+void ReserveHeapU16(PolicyVector<u16, HeapInlinePolicy>* vec, u64 cap) {  // hot 1000
+    typedef u16 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 300
+    if (u64 bytes = cap * sizeof(T))  // count 300
+        data = vec->AllocateBytes(bytes);  // count 300
+    else  // count 300
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 300
+    if (vec->mCount != 0) {  // count 300
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    if (old != nullptr)  // count 300
+        vec->Release(old);  // count 5
+    vec->mData = data;  // count 300
+    vec->mCapacity = (s32)cap;  // count 300
 }
 
 // 0x71002983EC
-void ReserveHeapU32(PolicyVector<u32, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u32>(vec, cap);
+void ReserveHeapU32(PolicyVector<u32, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
+    typedef u32 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 1
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 1
+                it->~T();  // count 1
+            old = vec->mData;  // count 1
+        }
+    }
+    if (old != nullptr)  // count 50000
+        vec->Release(old);  // count 100
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 // 0x710028A12C
-void ReserveHeapU64(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u64>(vec, cap);
+void ReserveHeapU64(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
+    typedef u64 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 100
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 100
+            new (dst) T(static_cast<T&&>(*src));  // count 100
+        old = vec->mData;  // count 100
+        if (vec->mCount != 0) {  // count 100
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 100
+                it->~T();  // count 100
+            old = vec->mData;  // count 100
+        }
+    }
+    if (old != nullptr)  // count 50000
+        vec->Release(old);  // count 100
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveHeapU64_16CDA4(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap);  // 0x710016CDA4
 void ReserveHeapU64_3DD598(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap);  // 0x71003DD598
 
-// M: same code as ReserveHeapU64
 // 0x710016CDA4
-void ReserveHeapU64_16CDA4(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u64>(vec, cap);
+void ReserveHeapU64_16CDA4(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
+    typedef u64 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // cold
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // cold
+            new (dst) T(static_cast<T&&>(*src));  // cold
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // cold
+                it->~T();  // cold
+            old = vec->mData;  // cold
+        }
+    }
+    if (old != nullptr)  // count 50000
+        vec->Release(old);  // count 100
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
-// M: same code as ReserveHeapU64
 // 0x71003DD598
-void ReserveHeapU64_3DD598(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<u64>(vec, cap);
+void ReserveHeapU64_3DD598(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
+    typedef u64 T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;  // count 50000
+    if (u64 bytes = cap * sizeof(T))  // count 50000
+        data = vec->AllocateBytes(bytes);  // count 50000
+    else  // count 50000
+        data = nullptr;  // cold
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // cold
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // cold
+            new (dst) T(static_cast<T&&>(*src));  // cold
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // cold
+                it->~T();  // cold
+            old = vec->mData;  // cold
+        }
+    }
+    if (old != nullptr)  // count 50000
+        vec->Release(old);  // count 100
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void ReserveTaggedUncheckedBytes(PolicyVector<u8, TaggedUncheckedPolicy>* vec, u64 cap);  // 0x7100E41F8C
@@ -1105,8 +1587,6 @@ void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {
 }
 
 void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-// AllocGameMemory with the byte count passed in a 64-bit register (no truncation before the call)
-void* AllocGameMemoryWide(u64 size, u32 flags, s32 pool, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
 
 // AllocGameMemory / FreeGameMemory with the given pool id (the reserves below write the body out for
 // the cold markers)
@@ -2163,8 +2643,28 @@ void ReserveHeapShared847F70(HeapSharedVector* vec, u64 cap);  // 0x7100847F70
 // M: like ReserveHeapShared0171A0 (spills around the Destroy call in the original)
 
 // 0x7100847F70
-void ReserveHeapShared847F70(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared847F70(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data = vec->Allocate(cap);  // count 50000
+    T* old = vec->mData;  // count 50000
+    if (vec->mCount != 0) {  // count 50000
+        T* dst = data;  // count 100
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 100
+            new (dst) T(static_cast<T&&>(*src));  // count 100
+        old = vec->mData;  // count 100
+        if (vec->mCount != 0) {  // count 100
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 100
+                it->~T();  // count 100
+            old = vec->mData;  // count 100
+        }
+    }
+    vec->Release(old);  // count 50000
+    vec->mData = data;  // count 50000
+    vec->mCapacity = (s32)cap;  // count 50000
 }
 
 void InsertTaggedU32EC6C88(PolicyVector<u32, TaggedPolicy>* vec, u32* pos, const u32& value);  // 0x7100EC6C88

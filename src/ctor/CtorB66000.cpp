@@ -70,9 +70,8 @@ void Fn_7100B66000(ObjB66000* self, u8* a1, f32 f0) {
         u32 v1 = self->mUnkE4;
         if (!((u32)(v1 + 0x1u) == 0)) {
             u32 v2 = self->mUnkE0;
-            u64 t0 = (u64)((u64)v2 & 0x1FFFFull);
-            u64 t1 = (u64)(t0 << 4);
-            u64 t2 = (u64)((u8*)a1 + 0x570160) + t1;
+            u64 t0 = (u32)v2 & 0x1FFFFu;
+            u64 t2 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t0];
             u64 v3 = At<u64>((void*)t2, 0x0);
             u64 v4 = At<u64>((void*)v3, 0x0);
             u64 v5 = At<u64>((void*)v4, 0x10);
@@ -291,9 +290,8 @@ void Fn_7100B66000(ObjB66000* self, u8* a1, f32 f0) {
                                 goto tail17;
                             }
                             {
-                                u64 t40 = (u64)((u64)v54 & 0x1FFFFull);
-                                u64 t41 = (u64)(t40 << 4);
-                                u64 t42 = (u64)((u8*)a1 + 0x570160) + t41;
+                                u64 t40 = (u32)v54 & 0x1FFFFu;
+                                u64 t42 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t40];
                                 u64 v55 = At<u64>((void*)t42, 0x0);
                                 if (v55 == 0) {
                                     goto tail17;
@@ -319,18 +317,16 @@ void Fn_7100B66000(ObjB66000* self, u8* a1, f32 f0) {
                             Fn_TargetPointOwner_SetTarget(r9, (frame + 0x10));
                             Fn_71004ED474(r9, 0.0f);
                             u32 v58 = self->mUnkE8;
-                            u64 t44 = (u64)((u64)v58 & 0x1FFFFull);
-                            u64 t45 = (u64)(t44 << 4);
-                            u64 t46 = (u64)((u8*)a1 + 0x570160) + t45;
+                            u64 t44 = (u32)v58 & 0x1FFFFu;
+                            u64 t46 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t44];
                             u64 v59 = At<u64>((void*)t46, 0x0);
                             u64 v60 = At<u64>((void*)v59, 0x0);
                             u64 v61 = At<u64>((void*)v60, 0x10);
                             ((void (*)(u64))v61)(v59);
                             u32 v62 = self->mUnkE0;
-                            u64 t47 = (u64)((u64)v62 & 0x1FFFFull);
+                            u64 t47 = (u32)v62 & 0x1FFFFu;
                             u64 v63 = At<u64>((void*)v59, 0xA8);
-                            u64 t48 = (u64)(t47 << 4);
-                            u64 t49 = (u64)((u8*)a1 + 0x570160) + t48;
+                            u64 t49 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t47];
                             u64 v64 = At<u64>((void*)t49, 0x0);
                             u64 v65 = At<u64>((void*)v64, 0x0);
                             u64 v66 = At<u64>((void*)v65, 0x10);

@@ -6,7 +6,7 @@ extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 Vtable_71017B0D18[] __asm__("g_71017B0D18");
 void ReadHeader(void*, void*) __asm__("Fn_71000FE854");
 void Fn_710036D114(void*, void*) __asm__("Fn_710036D114");
-void Fn_7100616FF4(u64, void*) __asm__("Fn_7100616FF4");
+NOCAPTURE void Fn_7100616FF4(u64, void*) __asm__("Fn_7100616FF4");
 void ConstructAllocFlagsScope(void*, u32) __asm__("_ZN15AllocFlagsScopeC1Et");
 void DestroyAllocFlagsScope(void*) __asm__("_ZN15AllocFlagsScopeD1Ev");
 void CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
@@ -27,37 +27,39 @@ Ret616ED0 Init616ED0(Obj616ED0* self, u8* a1) __asm__("_Z10CreateLmapv");
 
 // 0x7100616ED0
 Ret616ED0 Init616ED0(Obj616ED0* self, u8* a1) {
-    alignas(16) u8 frame[0x50];
+    u64 m11;
+    alignas(1) u8 loc4E[0x2];
+    asm volatile("" ::: "memory");
+    alignas(16) u8 loc20[0x2E];
+    alignas(16) u8 loc0[0x20];
     Ret616ED0 ret;
-    u64 r0 = GetThreadAllocFlagsOutline();
-    ConstructAllocFlagsScope(frame + 0x4E, (u64)((u32)r0 | 0x400u));
-    u32 v0 = At<u32>(a1, 0x38);
+    asm volatile("" ::: "memory");
+    u64 r0 = GetThreadAllocFlagsOutline();  // warm 1
+    ConstructAllocFlagsScope(loc4E, (u64)((u32)r0 | 0x400u));
     u32 m10;
-    if (v0 == 0) {
-        u64 r2 = PeekLongAEDB68(a1);  // cold
-        m10 = (u32)__builtin_bswap32((u32)r2);  // cold
+    if ((u64)(At<u32>(a1, 0x38)) == 0) {
+        m10 = (u32)__builtin_bswap32((u32)(u64)(PeekLongAEDB68(a1)));  // cold
     } else {
         u32 v1 = At<u8>(a1, 0x29);
-        At<u32>(frame, 0x20) = 0;
+        At<u32>(loc20, 0x0) = 0;
         u32 m6;
         if (v1 == 0) {
-            CInputStream_Read(a1, frame + 0x20, 4, 1);  // cold
+            CInputStream_Read(a1, loc20, 4, 1);  // cold
             u32 v2 = At<u32>(a1, 0x38);  // cold
-            u32 v3 = At<u32>(frame, 0x20);  // cold
+            u32 v3 = At<u32>(loc20, 0x0);  // cold
             m6 = (v2 == 0) ? ((u32)__builtin_bswap32(v3)) : v3;  // cold
         } else {
             m6 = At<u32>(At<u8*>(a1, 0x20) + (u64)At<u64>(a1, 0x8), 0x0);
         }
         m10 = m6;
     }
-    u64 m11;
     u32 m13;
     if (m10 != 0x4D524652u) {
         m11 = 0;  // cold
         m13 = 0;  // cold
     } else {
-        Fn_710036D114(frame + 0x20, a1);
-        ReadHeader(frame, a1);
+        Fn_710036D114(loc20, a1);
+        ReadHeader(loc0, a1);
         u64 r6 = AllocTagged(0x50, kAllocTag, 0);
         Fn_7100616FF4(r6, a1);
         u64 r8 = AllocTagged(0x10, kAllocTag, 0);
@@ -68,6 +70,6 @@ Ret616ED0 Init616ED0(Obj616ED0* self, u8* a1) {
     }
     ret.mUnk08 = m11;
     ret.mUnk00 = (u8)m13;
-    DestroyAllocFlagsScope(frame + 0x4E);
+    DestroyAllocFlagsScope(loc4E);
     return ret;
 }

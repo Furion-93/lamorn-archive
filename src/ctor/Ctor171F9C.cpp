@@ -70,7 +70,7 @@ u32 Fn_7100171F9C(Obj171F9C* self, u8* a1, u8* a2, u8* a3) {
             u64 t0 = (u64)(v2 + (u64)(s64)(s32)(u32)l3 * (u64)(s64)(s32)0x48u);
             u32 v3 = At<u32>(self, 0x2F4);
             u32 v4 = At<u32>((void*)t0, 0x38);
-            u64 m18;
+            u32 m18;
             u64 m19;
             u32 m17;
             if ((s32)v3 >= (s32)v4) {

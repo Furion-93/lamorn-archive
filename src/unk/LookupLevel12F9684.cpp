@@ -18,21 +18,20 @@ struct Tables12F9684 {
 
 bool LookupLevel12F9684(Tables12F9684* t, s32 key, s32* index, s32* value);  // 0x71012F9684
 
-// M: the original keeps the threshold loop unrotated with its table load inside and the step count check as subs
 // 0x71012F9684
-bool LookupLevel12F9684(Tables12F9684* t, s32 key, s32* index, s32* value) {
-    for (*index = 0; *index < t->mKeyCount && t->mKeys[*index] != key; ++*index) {  // warm 10
-    }  // warm 10
+bool LookupLevel12F9684(Tables12F9684* t, s32 key, s32* index, s32* value) {  // hot 2
+    for (*index = 0; *index < t->mKeyCount && t->mKeys[*index] != key; ++*index) {
+    }
     s32 i = *index;
     if (i != t->mKeyCount) {
         s32 last = t->mStepCount - 1;
         if (last >= 0) {
-            u64 n = (u32)last;  // count 400
-            u64 j = 0;  // count 400
-            for (; j != n; j++)  // count 400
-                if (i <= t->mSteps[j])  // count 400
-                    break;
-            *value = t->mValues[j];  // count 400
+            u64 n = (u32)last;
+            u64 j = 0;
+            for (; j != n; j++)
+                if (i <= t->mSteps[j])
+                    break;  // count 100
+            *value = t->mValues[j];
         }
     }
     return *(volatile s32*)value < t->mLimit;

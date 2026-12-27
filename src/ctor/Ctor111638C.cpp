@@ -48,7 +48,7 @@ u64 Init111638C(Obj111638C* self, u8* a1, u8* a2) {
         goto tail0;  // cold
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -399,8 +399,8 @@ u64 Init111638C(Obj111638C* self, u8* a1, u8* a2) {
             if ((u32)(v44 + 0x1u) == 0) {
                 m258 = xj4_0;
             } else {
-                u64 t150 = (u64)((u64)v44 & 0x1FFFFull);
-                u64 t151 = (u64)((u64)(u64)a1 + (t150 << 4));
+                u64 t150 = (u32)v44 & 0x1FFFFu;
+                u64 t151 = (u64)&((u8 (*)[16])((u64)a1))[t150];
                 u64 t152 = (u64)((u8*)t151) + 0x570160ull;
                 u64 v47 = At<u64>((void*)t152, 0x0);
                 u64 m235;

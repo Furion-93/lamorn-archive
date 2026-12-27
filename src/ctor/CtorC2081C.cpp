@@ -22,32 +22,27 @@ void GetC2081C(ObjC2081C* self, u64 a1, u8* a2);
 // 0x7100C2081C
 void GetC2081C(ObjC2081C* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {  // warm 10
-                Node55868C_ClearPending(self);
-                return;
-            }  // warm 10
-            if (v0 != 0x49435456u) {
-                Fn_710042FD18();
-                return;
-            }
-            HandleICTV(self);
-            return;
-        }
-        if (v0 == 0x41434D50u) {
-            ActivateObject3C29A0(self);
-            return;
-        }
-        if (v0 != 0x41435456u) {
-            Fn_710042FD18();
-            return;
-        }
-        HandleACTV(self);
-        return;
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'  // cold
+            HandleACTV(self);  // cold
+            return;  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            HandleICTV(self);  // cold
+            return;  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            ActivateObject3C29A0(self);  // cold
+            return;  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            Node55868C_ClearPending(self);  // cold
+            return;  // cold
+        case 0x5844454C:  // 'XDEL'
+            break;
+        default:  // cold
+            Fn_710042FD18();  // cold
+            return;  // cold
     }
-    u32 v1 = self->mUnk1C;
-    u32 v2 = self->mUnk38;
+        u32 v1 = self->mUnk1C;
+        u32 v2 = self->mUnk38;
     if ((v1 & 0xF8u) == 0xD8u && v2 != 0) {
         ActiveList43F518_SetActive((u8*)self + 0x40, a1, self, 0);
         return;

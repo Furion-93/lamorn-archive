@@ -148,7 +148,7 @@ u64 Init12383A4(Obj12383A4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6
     if ((u32)(v17 + 1) == 0) {
         return m13;
     }
-    u64 t9 = (u64)((u64)v17 & 0x1FFFFull);
+    u64 t9 = (u32)v17 & 0x1FFFFu;
     u64 t10 = (u64)&((Stride<16>*)(m14))[t9];
     u64 t11 = (u64)((u8*)t10) + 0x570160ull;
     u64 v18 = At<u64>((void*)t11, 0);

@@ -2,6 +2,7 @@
 // A Vulkan 1.3 renderer behind the OpenGL functions the NVN backend calls (nvn/NvnGl.cpp: Gl glr). It implements the
 // part of OpenGL 4.5 that file uses, with the meaning it relies on; it is no general OpenGL. MP4_GPU=vulkan.
 #include <SDL.h>
+#include <cstdint>
 
 namespace port::vk {
 
@@ -13,6 +14,10 @@ void* GetProc(const char* name);  // "glDrawArrays..."; null: not implemented
 // Is the pipeline for a draw with the state as it is there? If not, a thread makes it: the caller may leave the draw out
 // and ask again in the next picture; a draw all the same waits for it.
 bool PipelineReady(unsigned mode);
+// Is everything there by now that PipelineReady said no to since the last ForgetMissing?
+bool MissingReady();
+void SetSlowCompile(int ms);  // tests: MP4_VKSLOWCOMPILE from now on
+void ForgetMissing();
 // A draw was left out because this program (glCreateProgram) is not linked yet: its link goes before those nothing has asked for
 void HurryProgram(unsigned program, bool effect);
 // A draw with this linked program comes soon: its shaders are compiled before what can wait. raster: what the vertex shader is
@@ -20,6 +25,8 @@ void HurryProgram(unsigned program, bool effect);
 void PrepareProgram(unsigned program, unsigned raster);
 void DrawableSize(int* w, int* h);  // of the window; the picture framebuffer 0 holds follows it
 void Swap(int interval);            // shows framebuffer 0; interval as SDL_GL_SetSwapInterval
+bool KeepAwake(bool menu, uint64_t draws);  // after each picture shown, draws: since the start; did the card get work? (Awake.h)
+void LogClocks(const char* why);  // the card's clocks go to the log in a moment (NVIDIA only); `why` must stay
 void Stop();                        // waits for the GPU and stores the pipeline cache
 
 }  // namespace port::vk

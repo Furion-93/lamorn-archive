@@ -22,7 +22,7 @@ struct Obj9ACC44 {
 void Get9ACC44(Obj9ACC44* self, u64 a1, u32 a2);
 
 // 0x71009ACC44
-void Get9ACC44(Obj9ACC44* self, u64 a1, u32 a2) {
+[[gnu::cold]] void Get9ACC44(Obj9ACC44* self, u64 a1, u32 a2) {
     if ((self->mUnk1C & 0xF8u) != 0xD8u) {
         return;
     }
@@ -54,8 +54,10 @@ void Get9ACC44(Obj9ACC44* self, u64 a1, u32 a2) {
             TimersAF3534_Clear(m19, a1);  // warm 300
         }
         m24 = ((u8*)self->mUnk30) + 0x38;
+        asm("" : "+r"(m24));
     } else {
         m24 = ((u8*)self->mUnk30) + 0x8;
+        asm("" : "+r"(m24));
     }
     Fn_71009ACD5C(m19, m24);
 }

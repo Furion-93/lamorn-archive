@@ -13,20 +13,19 @@ struct Obj8E63BC {
     u64 mUnk08;  // 0x08
 };
 
-u64 Fn_71008E63BC(Obj8E63BC* self, u64 a1) __asm__("Fn_71008E63BC");
+void Fn_71008E63BC(Obj8E63BC* self, u64 a1) __asm__("Fn_71008E63BC");
 
 // 0x71008E63BC
-u64 Fn_71008E63BC(Obj8E63BC* self, u64 a1) {
+void Fn_71008E63BC(Obj8E63BC* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnk04;
-    u64 m10;
     if (v0 >= (u64)a1) {
-        m10 = (u64)self;
     } else {
         u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
         u64 t1 = t0 << 3;
         u64 m2;
         if (t1 == 0) {
-            m2 = 0;  // cold
+            asm("");  // warm 10
+            m2 = 0;  // warm 10
         } else {
             u64 r0 = AllocArrayTagged(t1, kAllocTag, 0);
             m2 = r0;
@@ -36,7 +35,7 @@ u64 Fn_71008E63BC(Obj8E63BC* self, u64 a1) {
         u64 m5;
         u64 m4;
         if ((u32)v2 != 0) {
-            u8* t2 = (u8*)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x18u);  // cold
+            u8* t2 = (u8*)((u64)&((Words<0x18>*)v1)[(s32)(u32)v2]);  // cold
             u64 l0 = v1;  // cold
             u64 l1 = m2;  // cold
             for (;;) {  // cold
@@ -45,7 +44,7 @@ u64 Fn_71008E63BC(Obj8E63BC* self, u64 a1) {
                 u64 v5 = At<u64>(l0, 0x10);  // cold
                 At<u8>(l0, 0) = 0;  // cold
                 At<u64>(l1, 0x10) = v5;  // cold
-                if ((u8*)((u64)l0 + 0x18) != t2) {  // cold
+                if ((u64)(((u64)l0 + 0x18)) != (u64)t2) {  // cold
                     l0 = (u64)l0 + 0x18;  // cold
                     l1 = (u64)l1 + 0x18;  // cold
                     continue;
@@ -60,12 +59,11 @@ u64 Fn_71008E63BC(Obj8E63BC* self, u64 a1) {
             m5 = 0;
             m4 = v1;
         }
-        u64 t3 = m4 + (u64)(s64)(s32)(u32)m5 * (u64)(s64)(s32)0x18u;
+        u64 t3 = (u64)&((Words<0x18>*)m4)[(s32)(u32)m5];
         Init8E6490(m4, t3);
-        u64 r2 = Free(self->mUnk08);
+        Free(self->mUnk08);
         self->mUnk08 = m2;
         self->mUnk04 = (u32)a1;
-        m10 = r2;
+        return;
     }
-    return m10;
 }

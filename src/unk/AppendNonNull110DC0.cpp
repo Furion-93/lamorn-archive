@@ -30,29 +30,27 @@ struct PtrOwner110DC0 {
 
 void AppendNonNull110DC0(PtrOwner110DC0* self, PtrSpan110DC0* items);  // 0x7100110DC0
 
-// m: the two argument immediates of AllocGameMemory are set in the other order (as in
-// ReserveGameU64Pool21)
 // 0x7100110DC0
 void AppendNonNull110DC0(PtrOwner110DC0* self, PtrSpan110DC0* items) {
     u64 n = 0;
 #pragma nounroll
     for (u64 *p = items->mData, *e = p + items->mCount; p != e; ++p)
-        if (*p)
+        if (*p)  // count 3000
             ++n;
     PtrVector110DC0* vec = &self->mPtrs;
     u64 cap = vec->mCount + n;
     if (cap > (u64)(s64)vec->mCapacity) {
-        u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);
-        u64* old = vec->mData;
-        if (vec->mCount != 0) {
-            u64* src = old;  // cold
-            u64* end = old + vec->mCount;  // cold
-            u64* dst = data;  // cold
+        u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);  // count 100000
+        u64* old = vec->mData;  // count 100000
+        if (vec->mCount != 0) {  // count 100000
+            u64* src = old;
+            u64* end = old + vec->mCount;
+            u64* dst = data;
 #pragma nounroll
-            do  // cold
-                *dst++ = *src;  // cold
-            while (++src != end);  // cold
-            old = vec->mData;  // cold
+            do
+                *dst++ = *src;
+            while (++src != end);
+            old = vec->mData;
         }
         FreeGameMemory(old);
         vec->mData = data;

@@ -52,7 +52,7 @@ void Init765AF0(Obj765AF0* self, u8* a1, u64 a2, u8* a3, u64 a4, u8* a5, f32 f0)
         f32 l0 = f0;
         u64 l1 = (u64)(u64)self;
         u64 l2 = v1;
-        u64 l3 = (u64)v0;
+        u32 l3 = (u64)v0;
         u64 l4 = v1;
         for (;;) {
             cont0:;

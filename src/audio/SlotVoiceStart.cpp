@@ -2,14 +2,6 @@
 // Names are guesses.
 #include "audio/SlotVoice.h"
 
-// gAudioSlotCount and gAudioSlots addressed as one object
-struct AudioSlotTable {
-    s32 mCount;
-    u8 unk04[4];
-    AudioSlot mSlots[1];
-};
-extern AudioSlotTable gAudioSlotTable __asm__("gAudioSlotCount");
-
 extern AudioPlayerList* gAudioPlayers;  // 0x7101833078
 
 // the sound source of a resource, from the players' cache

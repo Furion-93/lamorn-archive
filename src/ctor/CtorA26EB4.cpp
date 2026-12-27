@@ -42,6 +42,10 @@ void Fn_7100A26EB4(ObjA26EB4* self, u64 a1) {
     self->mUnk80 = 0;
     RawMemcpy((u8*)self + 0x84, kIdentity, 0x30);
     RawMemcpy((u8*)self + 0xB4, kIdentity, 0x30);
-    RawMemset((u8*)self + 0xE8, 0, 0x91);
-    At<u16>(self, 0x179) = 0x701;
+    u8* rest = (u8*)self + 0xE8;
+    asm volatile("" : : "r"(rest));
+    u8* field1 = (u8*)self + 0x179;
+    asm volatile("" : : "r"(field1));
+    RawMemset(rest, 0, 0x91);
+    At<u16>(field1, 0) = 0x701;
 }

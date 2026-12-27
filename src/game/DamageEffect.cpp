@@ -46,11 +46,11 @@ bool DamageKind::Has(s32 filter) const {
 
 // a response without filter objects
 [[gnu::always_inline]] inline bool DamageResponse::Source::Fits(const DamageKind& kind) const {
-    if (mHasListId && !kind.mLists.Has(mListId.mId))
+    if (mHasProperty && !kind.mProperties.Has(mProperty.mId))
         return false;
-    if (mHasUnk0C && kind.mUnk0C.mId != mUnk0C.mId)
+    if (mHasType && kind.mType.mId != mType.mId)
         return false;
-    if (mHasUnk04 && kind.mUnk04 != mUnk04)
+    if (mHasDealer && kind.mDealer != mDealer)
         return false;
     return !mHasFlagFilter || kind.HasInline(mFlagFilter);
 }
@@ -58,7 +58,7 @@ bool DamageKind::Has(s32 filter) const {
 // 0x7100247D70
 DamageEffect DamageResponses::GetEffect(StateContext* ctx, const EntityInfo* entity, const DamageKind& kind,
                                         const DamageResponseList::Source& source) const {
-    EnumRef unk04 = kind.GetUnk04Id();
+    EnumRef dealer = kind.GetDealerId();
     DamageLists flags = kind.GetFlagIds();
 #pragma nounroll
     for (s64 i = 0; i < source.mCount; i++) {
@@ -67,7 +67,7 @@ DamageEffect DamageResponses::GetEffect(StateContext* ctx, const EntityInfo* ent
             if (!response.Fits(kind))
                 continue;
         } else {
-            if (!GetResponse(i).mFilter.Fits(kind, unk04, flags))
+            if (!GetResponse(i).mFilter.Fits(kind, dealer, flags))
                 continue;
             if (!DamageFilter3::Fits(ctx, entity, &GetResponse(i).mValue))
                 continue;

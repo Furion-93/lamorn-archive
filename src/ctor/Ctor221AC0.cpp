@@ -142,7 +142,7 @@ void Fn_7100221AC0(Obj221AC0* self, u8* a1, u8* a2) {
                 if ((u32)(v7 + 0x1u) == 0) {
                     m541 = r0;
                 } else {
-                    u64 t2 = (u64)((u64)v7 & 0x1FFFFull);
+                    u64 t2 = (u32)v7 & 0x1FFFFu;
                     u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t2];
                     u64 v8 = At<u64>((void*)t4, 0x0);
                     u64 m529;
@@ -303,7 +303,7 @@ void Fn_7100221AC0(Obj221AC0* self, u8* a1, u8* a2) {
                                                     }
                                                     u32 v36 = At<u32>((void*)m34, 0x0);
                                                     if (!((u32)(v36 + 0x1u) == 0)) {
-                                                        u64 t27 = (u64)((u64)v36 & 0x1FFFFull);
+                                                        u64 t27 = (u32)v36 & 0x1FFFFu;
                                                         u64 t29 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t27];
                                                         u64 v37 = At<u64>((void*)t29, 0x0);
                                                         if (!(v37 == 0)) {
@@ -384,7 +384,7 @@ void Fn_7100221AC0(Obj221AC0* self, u8* a1, u8* a2) {
                                                     }
                                                     u32 v53 = At<u32>((void*)m62, 0x0);
                                                     if (!((u32)(v53 + 0x1u) == 0)) {
-                                                        u64 t40 = (u64)((u64)v53 & 0x1FFFFull);
+                                                        u64 t40 = (u32)v53 & 0x1FFFFu;
                                                         u64 t42 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t40];
                                                         u64 v54 = At<u64>((void*)t42, 0x0);
                                                         if (!(v54 == 0)) {
@@ -638,7 +638,7 @@ void Fn_7100221AC0(Obj221AC0* self, u8* a1, u8* a2) {
                                                 if (!(v84 != v82)) {  // cold
                                                     u32 v85 = self->mUnk178;  // cold
                                                     if (!((u32)(v85 + 0x1u) == 0)) {  // cold
-                                                        u64 t67 = (u64)((u64)v85 & 0x1FFFFull);  // cold
+                                                        u64 t67 = (u32)v85 & 0x1FFFFu;  // cold
                                                         u64 t69 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t67];  // cold
                                                         u64 v86 = At<u64>((void*)t69, 0x0);  // cold
                                                         if (!(v86 == 0)) {  // cold

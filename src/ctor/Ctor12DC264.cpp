@@ -33,7 +33,7 @@ struct Obj12DC264 {
 void Init12DC264(Obj12DC264* self);
 
 // 0x71012DC264
-void Init12DC264(Obj12DC264* self) {
+void Init12DC264(Obj12DC264* self) {  // hot
     if (self->mUnk68 != 0) {
         u64 v1 = self->mUnk70;
         if (v1 != 0) {
@@ -41,35 +41,35 @@ void Init12DC264(Obj12DC264* self) {
         }
     }
     if (self->mUnk60 != 0) {
-        u64 v5 = self->mUnk48;  // count 400
-        if (v5 != 0) {  // count 400
-            RemoveSlotEntry(v5, (u64)self->mUnk58, (u64)self->mUnk5C);
+        u64 v5 = self->mUnk48;  // cold
+        if (v5 != 0) {  // cold
+            RemoveSlotEntry(v5, (u64)self->mUnk58, (u64)self->mUnk5C);  // cold
         }
-        ReleaseRefAt((u8*)self + 0x50);  // count 400
+        ReleaseRefAt((u8*)self + 0x50);  // cold
     }
-    u64 v12 = self->mUnk40;
-    if (v12 != 0) {
-        self->mUnk40 = 0;
-        ((void (*)(u64))VtableEntry(v12, 0x8))(v12);
+    u64 v12 = self->mUnk40;  // cold
+    if (v12 != 0) {  // cold
+        At<u64>(self, 0x40) = 0;  // count 197
+        ((void (*)(u64))VtableEntry(v12, 0x8))(v12);  // count 1
     }
-    u64 v15 = self->mUnk38;
-    if (v15 != 0) {
-        self->mUnk38 = 0;
-        ((void (*)(u64))VtableEntry(v15, 0x8))(v15);
+    u64 v15 = self->mUnk38;  // count 100000
+    if (v15 != 0) {  // count 100000
+        self->mUnk38 = 0;  // count 194
+        ((void (*)(u64))VtableEntry(v15, 0x8))(v15);  // count 194
     }
-    self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v19 = self->mUnk30;
-        if (v19 != 0) {
-            ((void (*)(u64))VtableEntry(v19, 0x8))(v19);
-        }
-    }
-    if (self->mUnk08 != 0) {
-        u64 v23 = self->mUnk10;
-        if (v23 != 0) {
-            DestroySharedArrays(v23);
-            HeapFreeSel((void*)v23);  // inline HeapFreeSel
+    self->mVtable = Vtable_71017BDA60;  // cold
+    if (self->mUnk28 != 0) {  // cold
+        u64 v19 = self->mUnk30;  // count 100
+        if (v19 != 0) {  // count 100
+            ((void (*)(u64))VtableEntry(v19, 0x8))(v19);  // cold
         }
     }
-    HeapFree(self);
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v23 = self->mUnk10;  // count 191
+        if (v23 != 0) {  // count 191
+            DestroySharedArrays(v23);  // count 188
+            HeapFreeSel((void*)v23);  // count 188
+        }
+    }
+    HeapFreeSel(self);
 }

@@ -5,27 +5,27 @@
 // ids are hashes the game fills in at start-up (bss). Names are guesses.
 #include "ui/SendStateFrom.h"
 
-extern const u32 gState1BBAF4_00 __asm__("g_71018C53BC");
-extern const u32 gState1BBAF4_01 __asm__("g_71018C53C0");
-extern const u32 gState1BBAF4_02 __asm__("g_71018C53C4");
-extern const u32 gState1BBAF4_03 __asm__("g_71018C53C8");
-extern const u32 gState1BBAF4_04 __asm__("g_71018C53CC");
-extern const u32 gState1BBAF4_05 __asm__("g_71018C53D0");
-extern const u32 gState1BBAF4_06 __asm__("g_71018C53D4");
-extern const u32 gState1BBAF4_07 __asm__("g_71018C53D8");
-extern const u32 gState1BBAF4_08 __asm__("g_71018C53DC");
-extern const u32 gState1BBAF4_09 __asm__("g_71018C53E0");
-extern const u32 gState1BBAF4_10 __asm__("g_71018C53E4");
-extern const u32 gState1BBAF4_11 __asm__("g_71018C53E8");
-extern const u32 gState1BBAF4_12 __asm__("g_71018C53EC");
-extern const u32 gState1BBAF4_13 __asm__("g_71018C53F0");
-extern const u32 gGroup1BBAF4_A __asm__("g_71018C53FC");   // entries 0-2
-extern const u32 gGroup1BBAF4_B __asm__("g_71018C5400");   // entries 3-5
-extern const u32 gGroup1BBAF4_C __asm__("g_71018C5404");   // entries 6-13
-extern const u32 gCommon1BBAF4 __asm__("g_71018C5408");    // entries 0-6
-extern const u32 gExtra1BBAF4 __asm__("g_71018C540C");     // entries 6, 9-13
+extern const u32 gState00 __asm__("g_71018C53BC");
+extern const u32 gState01 __asm__("g_71018C53C0");
+extern const u32 gState02 __asm__("g_71018C53C4");
+extern const u32 gState03 __asm__("g_71018C53C8");
+extern const u32 gState04 __asm__("g_71018C53CC");
+extern const u32 gState05 __asm__("g_71018C53D0");
+extern const u32 gState06 __asm__("g_71018C53D4");
+extern const u32 gState07 __asm__("g_71018C53D8");
+extern const u32 gState08 __asm__("g_71018C53DC");
+extern const u32 gState09 __asm__("g_71018C53E0");
+extern const u32 gState10 __asm__("g_71018C53E4");
+extern const u32 gState11 __asm__("g_71018C53E8");
+extern const u32 gState12 __asm__("g_71018C53EC");
+extern const u32 gState13 __asm__("g_71018C53F0");
+extern const u32 gStateGroupA __asm__("g_71018C53FC");  // entries 0-2
+extern const u32 gStateGroupB __asm__("g_71018C5400");  // entries 3-5
+extern const u32 gStateGroupC __asm__("g_71018C5404");  // entries 6-13
+extern const u32 gStateCommon __asm__("g_71018C5408");  // entries 0-6
+extern const u32 gStateExtra __asm__("g_71018C540C");   // entries 6, 9-13
 
-[[gnu::always_inline]] static inline void SendState1BBAF4(CEntityComponent* self, StateContext* ctx, u32 state) {
+[[gnu::always_inline]] static inline void SendOneState(CEntityComponent* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
     EntityInfo* entity = self->mEntity;
     sender.sender = self->mId;
@@ -45,42 +45,92 @@ extern const u32 gExtra1BBAF4 __asm__("g_71018C540C");     // entries 6, 9-13
     }
 }
 
-void FireIndexStates1BBAF4(CEntityComponent* self, StateContext* ctx, u32 index);  // 0x71001BBAF4
+void SendStatesOf(CEntityComponent* self, StateContext* ctx,
+                  u32 index) __asm__("_Z21FireIndexStates1BBAF4P16CEntityComponentP12StateContextj");
 
 // M: equiv INCONCLUSIVE with only '? stack argument' notes for x3 + 0x10 (past the 16-byte ConnectionArgs, as in
 // FireFlagStates47C298): generated inputs 95 % / 93 %, hand-made states (tools/synth/FireIndexStates1BBAF4.py,
 // --real --no-step-in) 92 % / 94 %; a missing extra state, a wrong own state and a wrong common state are DIFFERENT
 // 0x71001BBAF4
-void FireIndexStates1BBAF4(CEntityComponent* self, StateContext* ctx, u32 index) {
+void SendStatesOf(CEntityComponent* self, StateContext* ctx, u32 index) {
     const u32* own;
     const u32* group;
     bool common = true;
     switch (index) {
-    case 0: own = &gState1BBAF4_00; group = &gGroup1BBAF4_A; break;
-    case 1: own = &gState1BBAF4_01; group = &gGroup1BBAF4_A; break;
-    case 2: own = &gState1BBAF4_02; group = &gGroup1BBAF4_A; break;
-    case 3: own = &gState1BBAF4_03; group = &gGroup1BBAF4_B; break;
-    case 4: own = &gState1BBAF4_04; group = &gGroup1BBAF4_B; break;
-    case 5: own = &gState1BBAF4_05; group = &gGroup1BBAF4_B; break;
-    case 6: own = &gState1BBAF4_06; group = &gGroup1BBAF4_C; break;
-    case 7: own = &gState1BBAF4_07; group = &gGroup1BBAF4_C; common = false; break;
-    case 8: own = &gState1BBAF4_08; group = &gGroup1BBAF4_C; common = false; break;
-    case 9: own = &gState1BBAF4_09; group = &gGroup1BBAF4_C; common = false; break;
-    case 10: own = &gState1BBAF4_10; group = &gGroup1BBAF4_C; common = false; break;
-    case 11: own = &gState1BBAF4_11; group = &gGroup1BBAF4_C; common = false; break;
-    case 12: own = &gState1BBAF4_12; group = &gGroup1BBAF4_C; common = false; break;
-    case 13: own = &gState1BBAF4_13; group = &gGroup1BBAF4_C; common = false; break;
-    default: return;
+    case 0:
+        own = &gState00;
+        group = &gStateGroupA;
+        break;
+    case 1:
+        own = &gState01;
+        group = &gStateGroupA;
+        break;
+    case 2:
+        own = &gState02;
+        group = &gStateGroupA;
+        break;
+    case 3:
+        own = &gState03;
+        group = &gStateGroupB;
+        break;
+    case 4:
+        own = &gState04;
+        group = &gStateGroupB;
+        break;
+    case 5:
+        own = &gState05;
+        group = &gStateGroupB;
+        break;
+    case 6:
+        own = &gState06;
+        group = &gStateGroupC;
+        break;
+    case 7:
+        own = &gState07;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    case 8:
+        own = &gState08;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    case 9:
+        own = &gState09;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    case 10:
+        own = &gState10;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    case 11:
+        own = &gState11;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    case 12:
+        own = &gState12;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    case 13:
+        own = &gState13;
+        group = &gStateGroupC;
+        common = false;
+        break;
+    default:
+        return;
     }
-    // entries 0-6 send their own state, the group state, then the common one; 7-13 their own and the group's
     if (common) {
-        SendState1BBAF4(self, ctx, *own);
-        SendState1BBAF4(self, ctx, *group);
-        SendState1BBAF4(self, ctx, gCommon1BBAF4);
+        SendOneState(self, ctx, *own);
+        SendOneState(self, ctx, *group);
+        SendOneState(self, ctx, gStateCommon);
     } else {
-        SendState1BBAF4(self, ctx, *own);
-        SendState1BBAF4(self, ctx, *group);
+        SendOneState(self, ctx, *own);
+        SendOneState(self, ctx, *group);
     }
     if ((1u << index) & 0x3E40)
-        SendState1BBAF4(self, ctx, gExtra1BBAF4);
+        SendOneState(self, ctx, gStateExtra);
 }

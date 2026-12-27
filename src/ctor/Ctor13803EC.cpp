@@ -23,7 +23,9 @@ void Init13803EC(Obj13803EC* self, u8* a1, u64 a2) {
     Fn_7100108120(self, gNullType, 0);
     self->mVtable = Vtable_7101783DD8;
     u32 v0 = At<u32>(a1, 0);
+    u8* field1 = (u8*)self + 0x20;
+    asm volatile("" : : "r"(field1));
     Fn_7100289C90(frame);
-    ConstructAssetTask((u8*)self + 0x20, (u64)v0, a2, frame);
+    ConstructAssetTask(field1, (u64)v0, a2, frame);
     Flags10AD44_Set(self, (u64)self->mUnk28);
 }

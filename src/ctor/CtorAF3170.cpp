@@ -92,7 +92,7 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
         if ((u32)(v7 + 0x1u) == 0) {
             return (u64)(u64)self;
         } else {
-            u64 t9 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t9 = (u32)v7 & 0x1FFFFu;
             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
             u64 v8 = At<u64>((void*)t11, 0x0);
             if (v8 == 0) {
@@ -123,7 +123,7 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
                                 if ((u32)(v15 + 0x1u) == 0) {
                                     return r1;
                                 } else {
-                                    u64 t13 = (u64)((u64)v15 & 0x1FFFFull);
+                                    u64 t13 = (u32)v15 & 0x1FFFFu;
                                     u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                                     u64 v16 = At<u64>((void*)t15, 0x0);
                                     if (v16 == 0) {
@@ -201,7 +201,7 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
                                                         if ((u32)(v26 + 0x1u) == 0) {
                                                             return r1;
                                                         } else {
-                                                            u64 t26 = (u64)((u64)v26 & 0x1FFFFull);
+                                                            u64 t26 = (u32)v26 & 0x1FFFFu;
                                                             u64 t28 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t26];
                                                             u64 v27 = At<u64>((void*)t28, 0x0);
                                                             if (v27 == 0) {
@@ -235,7 +235,7 @@ u64 InitAF3170(ObjAF3170* self, u8* a1) {
                                                                                     m57 = 0x0;
                                                                                     m55 = r3;
                                                                                 } else {
-                                                                                    u64 t30 = (u64)((u64)v34 & 0x1FFFFull);
+                                                                                    u64 t30 = (u32)v34 & 0x1FFFFu;
                                                                                     u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
                                                                                     u64 v35 = At<u64>((void*)t32, 0x0);
                                                                                     u64 m49;

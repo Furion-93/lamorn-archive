@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
@@ -29,7 +30,7 @@ Ret822320 Get822320(Obj822320* self, u64 a1);
 // 0x7100822320
 Ret822320 Get822320(Obj822320* self, u64 a1) {
     Ret822320 ret;
-    u64 r0 = ResolveTargetDF31EC16(a1, (u64)At<u32>(self->mUnk20, 0x18));
+    u64 r0 = ResolveTargetDF31EC16(Opaque(a1), (u64)At<u32>(self->mUnk20, 0x18));
     if (r0 == 0) {
         RawMemcpy(&ret, At<u64>(self->mUnk20, 0x38), 0x30);
         return ret;

@@ -60,7 +60,7 @@ Pair2 Fn_71005A09A4(Obj5A09A4* self) {
     u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
     if (!(t2 == 0)) {
         u64 l0 = m4;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc8, 0x14) = 0x0;
@@ -175,8 +175,8 @@ Pair2 Fn_71005A09A4(Obj5A09A4* self) {
                         u64 m23;
                         u64 m24;
                         u64 m20;
-                        u64 l2 = m14;
-                        u64 l3 = (u64)m17;
+                        u32 l2 = m14;
+                        u32 l3 = (u64)m17;
                         for (;;) {
                             Pair2 p4 = Fn_InitCA2CF8(self, 0x0, 0x0);
                             u64 r4 = p4.x;

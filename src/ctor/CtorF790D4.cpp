@@ -24,7 +24,7 @@ Pair2 Fn_7100F790D4(ObjF790D4* self) {
     if ((u32)(r0 & 0xFFFFu) == 0) {
         m36 = 1;
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u32 r1 = CInputStream_ReadLong(self);
             Pair2 p2 = ((Pair2 (*)(void*))CInputStream_ReadShort)(self);

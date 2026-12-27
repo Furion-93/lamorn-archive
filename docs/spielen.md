@@ -39,6 +39,7 @@ MP4_ROMFS=/pfad/zum/dump/romfs MP4_SAVE=~/mp4/save MP4_CACHE=~/mp4/cache build/x
 | `MP4_SAVE` | Ordner für Spielstände (`save:`) | `save` |
 | `MP4_CACHE` | Cache-Speicher des Spiels | `cache` |
 | `MP4_SHADERCACHE` | Shader-Caches des Ports (übersetztes GLSL, gelinkte Programme) | `<MP4_CACHE>/../shadercache`, ohne `MP4_CACHE` neben `MP4_SAVE` |
+| `MP4_MODS` | Ordner mit Mods ([gegner-mods.md](gegner-mods.md)), `0` = keine | `mods` |
 | `MP4_WIDTH`, `MP4_HEIGHT` | Fenstergröße beim Start | 1920 × 1080 |
 | `MP4_FULLSCREEN` | im Vollbild starten | aus |
 
@@ -82,7 +83,9 @@ Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertausch
 beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
 
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
-Es geht nur eins von beiden: Freies Spiel schaltet den Randomizer aus und umgekehrt. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
+**Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
+**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Darunter lässt sich jeder Boss einzeln ein- und ausschalten. Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
+Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
 **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter. Im Original gibt es das nicht.

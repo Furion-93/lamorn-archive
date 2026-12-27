@@ -67,7 +67,7 @@ u64 Fn_71012A70C4(Obj12A70C4* self, Arg1_12A70C4* a1) {
         goto tail2;  // cold
     }
     {
-        u64 t5 = (u64)v5 & 0x1FFFFull;
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u8* t7 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t5]);
         u64 v6 = At<u64>(t7, 0);
         if (v6 == 0) {
@@ -94,7 +94,7 @@ u64 Fn_71012A70C4(Obj12A70C4* self, Arg1_12A70C4* a1) {
         if ((u32)(v13 + 1) == 0) {
             goto tail2;  // cold
         }
-        u64 t9 = (u64)v13 & 0x1FFFFull;
+        u64 t9 = (u32)v13 & 0x1FFFFu;
         u8* t11 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t9]);
         u8* v14 = At<u8*>(t11, 0);
         if (v14 == 0) {

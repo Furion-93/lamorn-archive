@@ -21,31 +21,28 @@ struct Obj101DDD0 {
 void Init101DDD0(Obj101DDD0* self);
 
 // 0x710101DDD0
-void Init101DDD0(Obj101DDD0* self) {
+void Init101DDD0(Obj101DDD0* self) {  // hot
     u64 v0 = self->mUnk140;
     self->mVtable = Vtable_71017DC060;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
-        if (t4 != 0) {  // warm 1
-            ((u64 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
+        u64 t4 = (u64)HeapOwner((void*)v0);  // count 197
+        if (t4 != 0) {  // count 197
+            ((u64 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // count 194
         }
     }
-    u64 v7 = self->mUnk130;
-    if (v7 != 0) {
-        self->mUnk130 = 0;  // warm 1
-        u64 t9 = (u64)HeapOwner((void*)v7);  // warm 1
-        u64 m17;  // warm 1
-        if (t9 == 0) {  // warm 1
-            m17 = v7;
-        } else {  // warm 1
-            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);
-            m17 = p1.y;
+    u64 v7 = self->mUnk130;  // count 100000
+    if (v7 != 0) {  // count 100000
+        self->mUnk130 = 0;  // count 191
+        u64 t9 = (u64)HeapOwner((void*)v7);  // count 191
+        if (t9 == 0) {  // count 191
+        } else {
+            ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);  // count 188
         }
     }
-    ReleaseRefAtWarm1((u8*)self + 0xD0);
-    if ((s32)DROP_REF_COUNT(self->mUnkC0) <= 0) {
-        u64 v19 = self->mUnkC0;  // cold
-        ((void (*)(u64))VtableEntry(v19, 0x8))(v19);  // cold
-        return;  // cold
+    ReleaseRefAtWarm1((u8*)self + 0xD0);  // count 100000
+    if ((s32)DROP_REF_COUNT(self->mUnkC0) <= 0) {  // count 100000
+        u64 v19 = self->mUnkC0;  // count 185
+        ((void (*)(u64))VtableEntry(v19, 0x8))(v19);  // count 185
+        return;  // count 185
     }
 }

@@ -154,7 +154,7 @@ u64 InitB868A4(ObjB868A4* self, u8* a1, f32 f0) {
                     At<u64>(loc0, 0x0) = l5;
                     u64 m15;
                     u64 m16;
-                    u64 l12 = l4;
+                    u32 l12 = l4;
                     u64 l13 = v13;
                     u64 l14 = t6;
                     for (;;) {
@@ -199,9 +199,9 @@ u64 InitB868A4(ObjB868A4* self, u8* a1, f32 f0) {
                             u64 t8 = (u64)(v19 << 3);
                             u32 m24;
                             u64 m22;
-                            u64 l15 = m15;
-                            u64 l16 = m16;
-                            u64 l17 = 0x0;
+                            u32 l15 = m15;
+                            u32 l16 = m16;
+                            u32 l17 = 0x0;
                             u64 l18 = v20;
                             u64 l19 = t8;
                             for (;;) {

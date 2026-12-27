@@ -98,7 +98,7 @@ u64 Fn_7100F85190(ObjF85190* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         m160 = v8;
         m161 = v9;
     } else {
-        u64 t8 = (u64)((u64)v10 & 0x1FFFFull);
+        u64 t8 = (u32)v10 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v11 = At<u64>((void*)t10, 0x0);
@@ -303,8 +303,8 @@ u64 Fn_7100F85190(ObjF85190* self, u8* a1, f32 f0, f32 f1, f32 f2) {
             self->mUnk64 = 0x0;
             m213 = r1;
         } else {
-            u64 t45 = (u64)((u64)v38 & 0x1FFFFull);
-            u64 t46 = (u64)((u64)(u64)m171 + (t45 << 4));
+            u64 t45 = (u32)v38 & 0x1FFFFu;
+            u64 t46 = (u64)&((u8 (*)[16])((u64)m171))[t45];
             u64 t47 = (u64)((u8*)t46) + 0x570160ull;
             u64 v39 = At<u64>((void*)t47, 0x0);
             u64 m205;

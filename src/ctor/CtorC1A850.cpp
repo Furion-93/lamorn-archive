@@ -43,7 +43,7 @@ f32 InitC1A850(ObjC1A850* self, u64 a1) {
     f32 m28;
     u64 m33;
     if (!(v4 < m0)) {
-        u64 t3 = (u64)((u64)self->mUnkC0 & 0x1FFFFull);
+        u64 t3 = (u32)self->mUnkC0 & 0x1FFFFu;
         u64 t4 = (u64)((Stride<16>*)(u64)a1 + t3);
         u64 t5 = (u64)((u8*)t4) + 0x570160ull;
         u64 v6 = At<u64>((void*)t5, 0);
@@ -106,7 +106,7 @@ f32 InitC1A850(ObjC1A850* self, u64 a1) {
             }
             m26 = m20;
         }
-        u64 t26 = (u64)((u64)self->mUnkC0 & 0x1FFFFull);
+        u64 t26 = (u32)self->mUnkC0 & 0x1FFFFu;
         u64 t27 = (u64)((Stride<16>*)(u64)a1 + t26);
         u64 t28 = (u64)((u8*)t27) + 0x570160ull;
         u64 v18 = At<u64>((void*)t28, 0);

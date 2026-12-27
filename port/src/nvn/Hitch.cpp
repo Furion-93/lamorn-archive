@@ -15,6 +15,7 @@
 #include <string>
 #include <thread>
 
+#include "../vk/VkGl.h"
 #include "port/Pause.h"
 #include "port/Port.h"
 
@@ -27,7 +28,8 @@ using Clock = std::chrono::steady_clock;
 constexpr const char* kNames[kHitchCauses] = {"shader translation", "program link", "cached programs", "program store", "texture upload",
                                               "ASTC decoding",      "texture read-back", "region read-back", "storage read-back",
                                               "wait before read-back", "buffer copies", "storage buffers", "GPU wait",
-                                              "draws",              "pipelines", "submit", "graphics memory", "display wait", "file reads", "game code / other"};
+                                              "draws",              "pipelines", "submit", "graphics memory", "picture held for programs", "display wait", "file reads", "saving", "game code / other"};
+constexpr double kGpuSlowMs = 12;
 constexpr int kMaxLines = 2000;  // a limit below the usual frame time would log every frame
 constexpr double kSummarySeconds = 10, kPlaySummarySeconds = 30;
 constexpr double kPlayLimitMs = 25;  // one and a half images at 60 Hz: the display showed one twice
@@ -250,6 +252,7 @@ static void EndFrame(bool* begin, bool* end) {
             port::Log("hitch: frame %llu at %.1f s%s took %.1f ms: %s%s%s", (unsigned long long)f.frame, Seconds(gLogStart, now),
                       LoadingScreen() ? " (loading screen)" : "", Ms(f.ns), Parts(f.own, 1).c_str(), Any(f.other) ? "; other threads: " : "",
                       Any(f.other) ? Parts(f.other, 1).c_str() : "");
+            if (Ms(f.own[kHitchReadWait].ns + f.own[kHitchGpuWait].ns) > kGpuSlowMs) vk::LogClocks("the image waited for it");  // awake, or saving power?
             if (++gLines == kMaxLines) port::Log("hitch: %d slow frames logged, from here on only the summaries", kMaxLines);
         }
     }

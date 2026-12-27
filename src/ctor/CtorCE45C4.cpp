@@ -146,9 +146,8 @@ u64 InitCE45C4(ObjCE45C4* self, u8* a1, u8* a2, f32 f0) {
             At<u32>((void*)t10, 0x14) = v19;
             u32 v24 = At<u32>((void*)t5, 0x7C);
             if (!((u32)(v24 + 0x1u) == 0)) {
-                u64 t11 = (u64)((u64)v24 & 0x1FFFFull);
-                u64 t12 = (u64)(t11 << 4);
-                u64 t13 = (u64)((u8*)m3) + t12;
+                u64 t11 = (u32)v24 & 0x1FFFFu;
+                u64 t13 = (u64)&((u8 (*)[16])((u8*)m3))[t11];
                 u64 v25 = At<u64>((void*)t13, 0x0);
                 if (!(v25 == 0)) {
                     u32 v26 = At<u32>((void*)v25, 0x18);
@@ -210,9 +209,8 @@ u64 InitCE45C4(ObjCE45C4* self, u8* a1, u8* a2, f32 f0) {
                                 }
                                 u32 v34 = At<u32>((void*)m26, 0x0);
                                 if (!((u32)(v34 + 0x1u) == 0)) {
-                                    u64 t23 = (u64)((u64)v34 & 0x1FFFFull);
-                                    u64 t24 = (u64)(t23 << 4);
-                                    u64 t25 = (u64)((u8*)m3) + t24;
+                                    u64 t23 = (u32)v34 & 0x1FFFFu;
+                                    u64 t25 = (u64)&((u8 (*)[16])((u8*)m3))[t23];
                                     u64 v35 = At<u64>((void*)t25, 0x0);
                                     if (!(v35 == 0)) {
                                         u32 v36 = At<u32>((void*)v35, 0x18);

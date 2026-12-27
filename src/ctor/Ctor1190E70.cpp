@@ -28,18 +28,21 @@ void Fn_7101190E70(Obj1190E70* self, u64 a1) __asm__("Fn_7101190E70");
 
 // 0x7101190E70
 void Fn_7101190E70(Obj1190E70* self, u64 a1) {
-    Fn_710050D16C(self, a1);
+    Fn_710050D16C(self, a1);  // cold
     self->mVtable = Vtable_7101800AD8;
-    self->mUnk18 = G_7101800B80;
-    Fn_710076C06C((u8*)self + 0x20, (u8*)self + 0x18);
+    self->mUnk18 = (Vtable_7101800AD8 + 0xA8);
+    auto rhs = 0x18;
+    auto lhs = (u8*)self;
+    Fn_710076C06C((u8*)self + 0x20, rhs + lhs);
     u8* v0 = (u8*)self->mUnk08;
-    self->mUnk78 = 0;
-    self->mUnk68 = 0;
-    self->mUnk70 = 0;
-    self->mUnk58 = 0;
-    self->mUnk60 = 0;
+    asm volatile("" ::: "memory");
     self->mUnk48 = 0;
     self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;  // warm 100
+    self->mUnk68 = 0;
+    self->mUnk70 = 0;
+    self->mUnk78 = 0;
     Fn_710076C098((u8*)self + 0x80, v0 + 0x98);
     self->mUnkF8 = 0;
 }

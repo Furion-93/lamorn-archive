@@ -22,33 +22,33 @@ f32 Fn_71012CBBB4(Obj12CBBB4* self, u64 a1, u32 a2) __asm__("Fn_71012CBBB4");
 f32 Fn_71012CBBB4(Obj12CBBB4* self, u64 a1, u32 a2) {
     // frame: entry sp - 0x90
     alignas(4) u8 loc24[0x1C];
-    alignas(8) u8 loc18[0xC];
+    alignas(4) u8 loc18[0xC];
     alignas(4) u8 locC[0xC];
-    u64 r0 = Fn_71012C84B4(self, a1);
-    u64 v0 = At<u64>(r0, 0xA8);
-    u32 v1 = At<u32>(v0, 0x18);
+    u8* r0 = (u8*)(Fn_71012C84B4(self, a1));
+    u8* v0 = (u8*)(At<u64>(r0, 0xA8));
+    u64 v1 = At<u32>(v0, 0x18);
     f32 m4;
+    asm("" : "+r"(v0));
     if (v1 != 2) {
-        m4 = 1.0f;
+        asm("");  // count 1000
+        m4 = 1.0f;  // count 1000
     } else {
         u64 r1 = Fn_71012C6B60(self, a1);
         u64 r2 = Fn_71005C51F4(r1);
-        u64 r3 = AcceptedBy72669C(r2, (u64)(u32)a2, loc24, 0);
+        u8* r3 = (u8*)(AcceptedBy72669C(r2, (u64)(u32)a2, loc24, 0));
         f32 m0;
-        if (r3 == 0) {
+        if ((u64)r3 == 0) {
             m0 = 1.0f;
         } else {
             At<u64>(loc18, 0) = At<u64>(r3, 0x10);
             At<u32>(loc18, 0x8) = At<u32>(r3, 0x18);
-            u64 v4 = (u64)(s32)At<u32>(v0, 0x18);
-            u64 t0 = (u64)((u64)((u64)v0 + 0x18) + (u64)(s64)(s32)(u32)v4 * (u64)(s64)(s32)0x58u);
+            u64 t0 = (((u64)(v0 + 0x18)) + (u64)(s64)(s32)(u32)((u64)(s32)At<u32>(v0, 0x18)) * (u64)(s64)(s32)0x58u);
             Floats3f r4 = LocalPoint2BAD3C_WorldPoint(t0 - 0x50ull);
-            u64 r5 = Target12C8C94Fn(self, a1);
-            u64 v5 = At<u64>(r5, 0x38);
-            f32 v6 = At<f32>(v5, 0x44);
-            f32 v7 = At<f32>(v5, 0x3C);
+            u8* r5 = (u8*)(Target12C8C94Fn(self, a1));
+            u8* v5 = (u8*)(At<u64>(r5, 0x38));
+            At<f32>(locC, 0) = r4.f0 - At<f32>(v5, 0x3C);
             f32 t2 = r4.f1 - At<f32>(v5, 0x40);
-            At<f32>(locC, 0) = r4.f0 - v7;
+            f32 v6 = At<f32>(v5, 0x44);
             At<f32>(locC, 0x4) = t2;
             At<f32>(locC, 0x8) = r4.f2 - v6;
             f32 r6 = Vec3Length(locC);

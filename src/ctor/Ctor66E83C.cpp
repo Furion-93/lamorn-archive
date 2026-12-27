@@ -72,7 +72,7 @@ Pair2 Fn_710066E83C(Obj66E83C* self) {
         u64 l0 = m8;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(locC, 0x0) = 0x0;
@@ -215,10 +215,10 @@ Pair2 Fn_710066E83C(Obj66E83C* self) {
                         u64 m49;
                         u64 m52;
                         u64 m53;
-                        u64 l4 = m42;
+                        u32 l4 = m42;
                         u64 l5 = t9;
                         u64 l6 = t11;
-                        u64 l7 = (u64)m48;
+                        u32 l7 = (u64)m48;
                         for (;;) {
                             Pair2 p4 = Fn_7100154340(self);
                             u64 r4 = p4.x;
@@ -305,10 +305,10 @@ Pair2 Fn_710066E83C(Obj66E83C* self) {
                         u64 m80;
                         u64 m83;
                         u64 m84;
-                        u64 l8 = m73;
+                        u32 l8 = m73;
                         u64 l9 = t23;
                         u64 l10 = t25;
-                        u64 l11 = (u64)m79;
+                        u32 l11 = (u64)m79;
                         for (;;) {
                             Pair2 p6 = Fn_7100154340(self);
                             u64 r6 = p6.x;
@@ -478,10 +478,10 @@ Pair2 Fn_710066E83C(Obj66E83C* self) {
                         u64 m148;
                         u64 m151;
                         u64 m152;
-                        u64 l12 = m141;
+                        u32 l12 = m141;
                         u64 l13 = t46;
                         u64 l14 = t48;
-                        u64 l15 = (u64)m147;
+                        u32 l15 = (u64)m147;
                         for (;;) {
                             Pair2 p10 = Fn_InitCA2A80(self);
                             u64 r10 = p10.x;

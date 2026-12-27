@@ -62,7 +62,7 @@ Floats3f Fn_71006A9EB0(Obj6A9EB0* self, u8* a1, u8* a2) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (v1 == 0) {
@@ -92,7 +92,7 @@ Floats3f Fn_71006A9EB0(Obj6A9EB0* self, u8* a1, u8* a2) {
             m270 = r0;
             goto tail0;
         }
-        u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t4 = (u32)v6 & 0x1FFFFu;
         u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
         u64 v7 = At<u64>((void*)t6, 0x0);
         if (v7 == 0) {
@@ -155,7 +155,7 @@ Floats3f Fn_71006A9EB0(Obj6A9EB0* self, u8* a1, u8* a2) {
         if (!(v24 == 0)) {
             u32 v25 = self->mUnk118;
             if (!((u32)(v25 + 0x1u) == 0)) {
-                u64 t9 = (u64)((u64)v25 & 0x1FFFFull);
+                u64 t9 = (u32)v25 & 0x1FFFFu;
                 u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                 u64 v26 = At<u64>((void*)t11, 0x0);
                 if (!(v26 == 0)) {
@@ -383,7 +383,7 @@ Floats3f Fn_71006A9EB0(Obj6A9EB0* self, u8* a1, u8* a2) {
                 m220 = t67;
                 m232 = xj5_0;
             } else {
-                u64 t68 = (u64)((u64)v70 & 0x1FFFFull);
+                u64 t68 = (u32)v70 & 0x1FFFFu;
                 u64 t70 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t68];
                 u64 v71 = At<u64>((void*)t70, 0x0);
                 f32 m212;

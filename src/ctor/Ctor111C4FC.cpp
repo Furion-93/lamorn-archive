@@ -39,6 +39,7 @@ void Init111C4FC(Obj111C4FC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                 u64 l27 = v3 << 4;
                 u64 l28 = (u64)((u64)v2 + 0x8);
                 for (;;) {
+                    asm("" : "+r"(l27));
                     u64 nl28 = (u64)((u64)l28 + 0x10);
                     u32 v4 = (u32)At<u8>((void*)l28, -8);
                     u64 m11;
@@ -52,40 +53,40 @@ void Init111C4FC(Obj111C4FC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                             Pair2 p0 = ((Pair2 (*)(u64, u64))v7)(v5, l25);  // warm 10
                             m5 = p0.y;  // warm 10
                         }
-                        m11 = m5;  // warm 10
+                        m11 = m5;
                     } else {
-                        m11 = l25;
+                        m11 = l25;  // warm 10
                     }
                     u64 t2 = l27 - 0x10ull;
                     if (l27 == 0x10ull) {
                         break;
                     }
-                    l25 = m11;
-                    l27 = t2;
-                    l28 = nl28;
+                    l25 = m11;  // count 197
+                    l27 = t2;  // count 197
+                    l28 = nl28;  // count 197
                 }
-                m24 = At<u64>((void*)l10, 0x10);
+                m24 = At<u64>((void*)l10, 0x10);  // count 197
             }
-            if (m24 != 0) {
-                HeapFree((void*)m24);
+            if (m24 != 0) {  // count 197
+                HeapFree((void*)m24);  // count 197
             }
             if ((u64)((u64)l10 + 0x18) == t0) {
                 break;
             }
-            u64 nl10 = (u64)((u64)l10 + 0x18);
-            l10 = nl10;
+            u64 nl10 = (u64)((u64)l10 + 0x18);  // count 197
+            l10 = nl10;  // count 197
         }
-        m49 = self->mUnk20;  // warm 1
+        m49 = self->mUnk20;  // count 100000
     } else {
-        m49 = v0;
+        m49 = v0;  // count 197
     }
     if (m49 != 0) {
         HeapFree((void*)m49);  // cold
     }
     self->mVtable = Vtable_71017E3790;
     if ((s32)DROP_REF_COUNT(self->mUnk10) <= 0) {
-        u64 v23 = self->mUnk10;
-        ((void (*)(u64))(At<u64>(At<u8*>((void*)v23, 0), 0x8)))(v23);
+        u64 v23 = self->mUnk10;  // cold
+        ((void (*)(u64))(At<u64>(At<u8*>((void*)v23, 0), 0x8)))(v23);  // cold
         return;
     }
 }

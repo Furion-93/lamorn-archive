@@ -22,9 +22,12 @@ void Fn_71005B1238(Obj5B1238* self) __asm__("Fn_71005B1238");
 
 // 0x71005B1238
 void Fn_71005B1238(Obj5B1238* self) {
+    asm volatile("" : : "r"(Vtable_71017CD5F8));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_71017CD5F8;
     self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     Fn_710053A430((u8*)self + 0x18);
     Fn_71005B12A0((u8*)self + 0x700);
     self->mUnk718 = 0;

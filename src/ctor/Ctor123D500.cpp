@@ -81,7 +81,7 @@ u64 Fn_710123D500(Obj123D500* self, u8* a1) {
     if ((u32)(v6 + 0x1u) == 0) {
         m107 = 0x0;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v7 = At<u64>((void*)t10, 0x0);
         u64 m102;
@@ -222,7 +222,7 @@ u64 Fn_710123D500(Obj123D500* self, u8* a1) {
                                             if ((u32)(v28 + 0x1u) == 0) {  // warm 13
                                                 m58 = 0x0;  // warm 13
                                             } else {
-                                                u64 t30 = (u64)((u64)v28 & 0x1FFFFull);  // warm 14
+                                                u64 t30 = (u32)v28 & 0x1FFFFu;  // warm 14
                                                 u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];  // warm 14
                                                 u64 v29 = At<u64>((void*)t32, 0x0);  // warm 14
                                                 u64 m55;  // warm 14

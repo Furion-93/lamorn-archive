@@ -427,9 +427,8 @@ u64 Init2347F4(Obj2347F4* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 }
                                 {
                                     u64 v50 = At<u64>(frame, 0x3B8);  // cold
-                                    u64 t28 = (u64)((u64)v49 & 0x1FFFFull);  // cold
-                                    u64 t29 = (u64)(t28 << 4);  // cold
-                                    u64 t30 = (u64)((u8*)v50) + t29;  // cold
+                                    u64 t28 = (u32)v49 & 0x1FFFFu;  // cold
+                                    u64 t30 = (u64)&((u8 (*)[16])((u8*)v50))[t28];  // cold
                                     u64 v51 = At<u64>((void*)t30, 0x0);  // cold
                                     if (v51 == 0) {  // cold
                                         goto tail5;  // cold

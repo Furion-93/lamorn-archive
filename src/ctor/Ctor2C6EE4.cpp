@@ -87,7 +87,7 @@ Ret2C6EE4 Init2C6EE4(Obj2C6EE4* self, u8* a1) {
                 ret.mUnk0C = 0x1;
             }
         } else {
-            u64 t4 = (u64)((u64)v1 & 0x1FFFFull);
+            u64 t4 = (u32)v1 & 0x1FFFFu;
             u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
             u64 v14 = At<u64>((void*)t6, 0x0);
             if (v14 == 0) {

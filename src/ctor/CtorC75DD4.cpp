@@ -141,7 +141,7 @@ u64 InitC75DD4(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, ObjC75DD4* self, u8* a1, 
                 goto tail0;
             }
             {
-                u64 t21 = (u64)((u64)v15 & 0x1FFFFull);
+                u64 t21 = (u32)v15 & 0x1FFFFu;
                 u64 t22 = (u64)((Stride<16>*)(u64)a1 + t21);
                 u64 t23 = (u64)((u8*)t22) + 0x570160ull;
                 u64 v16 = At<u64>((void*)t23, 0x0);
@@ -375,8 +375,8 @@ u64 InitC75DD4(f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, ObjC75DD4* self, u8* a1, 
             if ((u32)(v53 + 0x1u) == 0) {
                 m201 = xj4_0;
             } else {
-                u64 t102 = (u64)((u64)v53 & 0x1FFFFull);
-                u64 t103 = (u64)((u64)(u64)a1 + (t102 << 4));
+                u64 t102 = (u32)v53 & 0x1FFFFu;
+                u64 t103 = (u64)&((u8 (*)[16])((u64)a1))[t102];
                 u64 t104 = (u64)((u8*)t103) + 0x570160ull;
                 u64 v58 = At<u64>((void*)t104, 0x0);
                 u64 m178;

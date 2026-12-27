@@ -80,8 +80,8 @@ Floats4f Get23DB30(Obj23DB30* self, u8* a1, u8* a2) {
                         m6 = t1;
                     }
                     u32 v11 = At<u32>((void*)m6, 0x0);
-                    u64 t2 = (u64)((u64)v11 & 0x1FFFFull);
-                    u64 t3 = (u64)((u64)(u64)self + (t2 << 4));
+                    u64 t2 = (u32)v11 & 0x1FFFFu;
+                    u64 t3 = (u64)&((u8 (*)[16])((u64)self))[t2];
                     u64 t4 = (u64)((u8*)t3) + 0x570160ull;
                     u64 v12 = At<u64>((void*)t4, 0x0);
                     u64 v13 = At<u64>((void*)v12, 0x38);
@@ -216,8 +216,8 @@ Floats4f Get23DB30(Obj23DB30* self, u8* a1, u8* a2) {
                     m64 = t10;
                 }
                 u32 v41 = At<u32>((void*)m64, 0x0);
-                u64 t11 = (u64)((u64)v41 & 0x1FFFFull);
-                u64 t12 = (u64)((u64)(u64)self + (t11 << 4));
+                u64 t11 = (u32)v41 & 0x1FFFFu;
+                u64 t12 = (u64)&((u8 (*)[16])((u64)self))[t11];
                 u64 t13 = (u64)((u8*)t12) + 0x570160ull;
                 u64 v42 = At<u64>((void*)t13, 0x0);
                 u64 v43 = At<u64>((void*)v42, 0x38);

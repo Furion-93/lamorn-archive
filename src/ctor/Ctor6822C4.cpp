@@ -17,7 +17,7 @@ struct Arg2_6822C4 {
 u64 Fn_71006822C4(Obj6822C4* self, u64 a1, Arg2_6822C4* a2) __asm__("Fn_71006822C4");
 
 // 0x71006822C4
-u64 Fn_71006822C4(Obj6822C4* self, u64 a1, Arg2_6822C4* a2) {
+[[gnu::cold]] u64 Fn_71006822C4(Obj6822C4* self, u64 a1, Arg2_6822C4* a2) {
     u64 v0 = self->mUnk08;
     u64 t0 = (u64)a1 - v0;
     u64 t1 = (s64)t0 >> 2;

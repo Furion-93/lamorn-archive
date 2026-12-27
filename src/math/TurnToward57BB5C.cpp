@@ -1,11 +1,9 @@
-// Turns a rotation toward a linked entity's aim matrix: after the base update (Init57BE54), resolves the
-// entity behind +0x48 (type 0xCEA32A41), asks it for its aim matrix (Fn_710029E548) and slerps from the
-// owner's world rotation toward it by 1 - pow(base, dt / period); the rotation (translation 0) goes to
-// out+0x0C. Names are guesses.
+// Turns the player to where they shall stand to use something: after the update of the base (0x710057BE54) the player's
+// rotation goes a part of the way to the rotation of the place that the interaction has for them, the longer the step
+// the further. See PickAimTarget29E060.cpp for the interactions. Names are guesses.
 // Status M: register choice and scheduling differ (1 - pow is kept across the first RotationToQuat call
 // differently). Hand-made states (tools/synth/TurnToward57BB5C.py, equiv --real --no-step-in --native
-// 0x7100088B58): REAL-EQUAL, 100 %/100 % in 12 states; broken lines in the slerp weights, the matrix and
-// the aim copy are caught.
+// 0x7100088B58).
 #include <arm_neon.h>
 
 #include "game/EntityWorld.h"
@@ -15,37 +13,39 @@ extern "C" f64 acos(f64);
 extern "C" f64 sin(f64);
 extern "C" f32 powf(f32, f32);
 
-extern const f32 kTurnBase57BB5C __asm__("g_71013BE8F8");    // 0x71013BE8F8
-extern const f32 kTurnPeriod57BB5C __asm__("g_71013BE9F4");  // 0x71013BE9F4
+extern const f32 kPartLeft __asm__("g_71013BE8F8");    // 0x71013BE8F8
+extern const f32 kPartLeftTime __asm__("g_71013BE9F4");  // 0x71013BE9F4
+
+static constexpr u32 kInteractionClass = 0xCEA32A41;
 
 struct QuatWXYZ {
     f32 w, x, y, z;
 };
 
-struct Owner57BB5C {
+struct PlayerEntity {
     u8 _00[0x38];
     const Matrix34* mWorld;  // 0x38
 };
 
-struct Self57BB5C {
+struct InteractionMove {
     u8 _00[0x20];
-    Owner57BB5C* mOwner;  // 0x20
+    PlayerEntity* mPlayer;  // 0x20
     u8 _28[0x20];
-    u32 mTarget;  // 0x48
+    u32 mInteraction;  // 0x48
 };
 
-struct Out57BB5C {
+struct MoveResult {
     u8 _00[0xC];
-    Matrix34 mRot;  // 0x0C
+    Matrix34 mRotation;  // 0x0C, position 0
 };
 
 QuatWXYZ RotationToQuat(const Matrix34& m);  // 0x7100088B58
-void Init57BE54(Self57BB5C* self, EntityWorld* world, Out57BB5C* out, f32 dt)
+void UpdateBase(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt)
     __asm__("_Z10Init57BE54P9Obj57BE54mPhd");
-Matrix34 AimMatrix57BB5C(EntityBase* e, EntityWorld* world, Owner57BB5C* owner) __asm__("Fn_710029E548");
+Matrix34 GetPlace(EntityBase* interaction, EntityWorld* world, PlayerEntity* player) __asm__("Fn_710029E548");
 
 // the rotation of a unit quaternion, translation 0
-[[gnu::always_inline]] static inline Matrix34 QuatToMatrix57BB5C(f32 w, f32 x, f32 y, f32 z) {
+[[gnu::always_inline]] static inline Matrix34 ToMatrix(f32 w, f32 x, f32 y, f32 z) {
     f32 x2 = x + x;
     f32 y2 = y + y;
     f32 z2 = z + z;
@@ -63,27 +63,27 @@ Matrix34 AimMatrix57BB5C(EntityBase* e, EntityWorld* world, Owner57BB5C* owner) 
              {xz - wy, wx + yz, 1.0f - xx - yy, 0.0f}}};
 }
 
-void TurnToward57BB5C(Self57BB5C* self, EntityWorld* world, Out57BB5C* out, f32 dt) __asm__("Fn_710057BB5C");
+void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt) __asm__("Fn_710057BB5C");
 
 // 0x710057BB5C
-void TurnToward57BB5C(Self57BB5C* self, EntityWorld* world, Out57BB5C* out, f32 dt) {
-    Init57BE54(self, world, out, dt);
-    u32 handle = self->mTarget;
+void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt) {
+    UpdateBase(self, world, out, dt);
+    u32 handle = self->mInteraction;
     if (handle == 0xFFFFFFFF)
         return;
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0xCEA32A41)
+    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != kInteractionClass)
         return;
-    Owner57BB5C* owner = self->mOwner;
-    Matrix34 aim = AimMatrix57BB5C(e, world, owner);
-    f32 t = 1.0f - powf(kTurnBase57BB5C, dt / kTurnPeriod57BB5C);
-    QuatWXYZ a = RotationToQuat(*owner->mWorld);
+    PlayerEntity* player = self->mPlayer;
+    Matrix34 place = GetPlace(e, world, player);
+    f32 t = 1.0f - powf(kPartLeft, dt / kPartLeftTime);
+    QuatWXYZ a = RotationToQuat(*player->mWorld);
     float32x4_t qa = {a.w, a.x, a.y, a.z};
     Matrix34 rot;
     for (int i = 0; i < 3; i++) {
-        rot.m[i][0] = aim.m[i][0];
-        rot.m[i][1] = aim.m[i][1];
-        rot.m[i][2] = aim.m[i][2];
+        rot.m[i][0] = place.m[i][0];
+        rot.m[i][1] = place.m[i][1];
+        rot.m[i][2] = place.m[i][2];
         rot.m[i][3] = 0.0f;
     }
     QuatWXYZ b = RotationToQuat(rot);
@@ -113,5 +113,5 @@ void TurnToward57BB5C(Self57BB5C* self, EntityWorld* world, Out57BB5C* out, f32 
     e2 = vmul_f32(e2, vrsqrts_f32(sum, vmul_f32(e2, e2)));
     v = vmulxq_lane_f32(v, e2, 0);
     f32 w = vgetq_lane_f32(v, 0), x = vgetq_lane_f32(v, 1), y = vgetq_lane_f32(v, 2), z = vgetq_lane_f32(v, 3);
-    out->mRot = QuatToMatrix57BB5C(w, x, y, z);
+    out->mRotation = ToMatrix(w, x, y, z);
 }

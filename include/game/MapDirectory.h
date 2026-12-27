@@ -27,6 +27,27 @@ template <typename Key>
     return first == end || id < first->mId ? nullptr : first;
 }
 
+// the same, in the form that the functions have which do nothing else
+template <typename Key>
+[[gnu::always_inline]] inline Key* LookUpSortedKey(Key* keys, s32 count, const u32& id) {
+    Key* end = keys + count;
+    Key* first = keys;
+    if (count > 0) {
+        s64 len = ((u64)end - (u64)keys) / sizeof(Key);
+        do {
+            s64 half = (u64)len >> 1;
+            Key* mid = first + half;
+            if (mid->mId < id) {
+                first = ++mid;
+                len -= half + 1;
+            } else {
+                len = half;
+            }
+        } while (len > 0);
+    }
+    return end == first || id < first->mId ? nullptr : first;
+}
+
 // something that can be announced, one for a reference of the enum 693d2add
 struct MapEntry {
     String mText;       // 0x00, of the announcement
@@ -91,10 +112,10 @@ struct MapItem {
     u8 mUnk90[0x30];  // 0x90
     f32 mUnkC0;       // 0xC0
     u32 mUnkC4;       // 0xC4
-    bool mUnkC8;      // 0xC8
+    bool mIsListed;   // 0xC8, the scan visor takes it as something known
 };
 SIZE_ASSERT(MapItem, 0xD0);
-OFFSET_ASSERT(MapItem, mUnkC8, 0xC8);
+OFFSET_ASSERT(MapItem, mIsListed, 0xC8);
 
 extern const char kInvalidText[] __asm__("g_71013AB410");  // 0x71013AB410, "<INVALID>"
 extern const EnumRef kEmptyPlace __asm__("g_71013CB294");  // 0x71013CB294, the empty reference
@@ -110,7 +131,7 @@ extern const EnumRef kEmptyPlace __asm__("g_71013CB294");  // 0x71013CB294, the 
     __builtin_memset(&mUnk70, 0, sizeof(mUnk70) + sizeof(mUnk90));
     mUnkC0 = 1.0f;
     mUnkC4 = 0xFFFFFFFF;
-    mUnkC8 = false;
+    mIsListed = false;
 }
 
 struct MapTab {
@@ -124,7 +145,8 @@ struct MapPosition {
     s32 mItem;  // 0x04
 };
 
-// how much of a place is known, from 0 to 1
+// how much of a place is known, from 0 to 1. For what can be scanned it is how far that has got, see
+// world/PickTarget11FF9B0.cpp.
 struct MapKnowledge {
     f32 mAmount;
     u32 _04;
@@ -134,6 +156,8 @@ struct MapDirectory {
     static constexpr s32 kNumTabs = 10;
 
     MapEntry* FindEntry(const EnumRef& entry) __asm__("_ZN11Owner7C20804FindEPKj");  // 0x71007C2080
+    // a value of MapEntryStates, kReset for an entry that is not in the table
+    s32 GetState(const EnumRef& entry) __asm__("_ZN11Owner47D3384FindEPKj");  // 0x710047D338
     // the references of all entries in that state; free `out->mData` afterwards
     struct EntryList {
         s32 mCount;
@@ -159,6 +183,12 @@ struct MapDirectory {
     [[gnu::always_inline]] bool IsKnown(const EnumRef& place) const {
         EnumRef* key = FindSortedKey(mKnownPlaces, mNumKnown, place.mId);
         return key && mKnowledge && mKnowledge[key - mKnownPlaces].mAmount == 1.0f;
+    }
+
+    // `missing` for a place that is not in the table
+    [[gnu::always_inline]] f32 GetKnowledge(const EnumRef& place, f32 missing) const {
+        EnumRef* key = FindSortedKey(mKnownPlaces, mNumKnown, place.mId);
+        return key && mKnowledge ? mKnowledge[key - mKnownPlaces].mAmount : missing;
     }
 
     u8 _0000[8];
@@ -195,6 +225,11 @@ struct ItemCounts {
         s32 mCount;
         u32 _04;
     };
+    // what is chosen for some enum values, for example the look of a character (a guess)
+    struct Choice {
+        EnumRef mValue;  // 0x00
+        u8 _14[0x14];
+    };
     // functions that want to know about a change
     struct Listener {
         struct Target;
@@ -205,6 +240,8 @@ struct ItemCounts {
     };
 
     u32 Get(const EnumRef& item) const __asm__("_ZN11Table68211C4FindEPKj");  // 0x710068211C, 0 when it is missing
+    // 0x7100A16B14, the empty choice when there is none
+    const Choice* GetChoice(const EnumRef& key) const __asm__("_ZNK17SortedTableA16B144FindEPKj");
 
     // null when it is missing
     [[gnu::always_inline]] Count* Find(const EnumRef& item) const {
@@ -232,11 +269,6 @@ struct ItemCounts {
     EnumRef* mItems;       // 0x58, sorted
     u8 _60[8];
     Count* mCounts;        // 0x68, parallel to mItems
-    // what is chosen for some enum values, for example the look of a character (a guess)
-    struct Choice {
-        EnumRef mValue;  // 0x00
-        u8 _14[0x14];
-    };
     // null when there is none
     [[gnu::always_inline]] const Choice* FindChoice(const EnumRef& key) const {
         EnumRef* found = FindSortedKey(mChoiceKeys, mNumChoices, key.mId);

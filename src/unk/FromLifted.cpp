@@ -1,17 +1,26 @@
 // Lifted functions (tools/lift_equal.py) that match once edited by hand: moved out of src/lifted,
-// which is generated. Register by register code; names are placeholders.
+// which is generated. The functions that work with files are plain code now (names are guesses); the other two are
+// still register by register, with placeholders as names.
 #include "types.h"
 #pragma clang diagnostic ignored "-Weverything"
+#include "fs/File.h"
 #include "util/Opaque.h"
+
+namespace nn::fs {
+struct DirectoryHandle {
+    void* handle;
+};
+enum OpenDirectoryMode {
+    OpenDirectoryMode_Directory = 1,
+    OpenDirectoryMode_File = 2,
+    OpenDirectoryMode_All = 3,
+};
+Result OpenDirectory(DirectoryHandle* out, const char* path, int mode);
+Result GetDirectoryEntryCount(s64* out, DirectoryHandle handle);
+}  // namespace nn::fs
+
 void C_71000AD608(...) __asm__("Fn_71000AD608");
 void C_7100F31DA4(...) __asm__("_Z11ClearF31DA4P11ArrayF31DA4");
-void C_71002263C0(...) __asm__("_Z17GetResultCategoryj");
-void C_710138DC30(...) __asm__("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm");
-void C_710138DBD0(...) __asm__("_ZN2nn2fs13OpenDirectoryEPNS0_15DirectoryHandleEPKci");
-void C_7100483794(...) __asm__("Fn_7100483794");
-void C_710138DC40(...) __asm__("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE");
-void C_710138DBF0(...) __asm__("_ZN2nn2fs22GetDirectoryEntryCountEPlNS0_15DirectoryHandleE");
-void C_710138DC60(...) __asm__("_ZN2nn2fs11GetFileSizeEPlNS0_10FileHandleE");
 void C_71000CA358(...) __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");
 void C_7100DD4270(...) __asm__("Fn_7100DD4270");
 
@@ -65,175 +74,70 @@ void F_7100F325AC(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
 }
 
 // 0x7100226370
-void F_7100226370(u64 x0, u64 x1) __asm__("Fn_7100226370");
-void F_7100226370(u64 x0, u64 x1) {
-    u64 x8, x19;
-    alignas(8) u8 L_8[8];
-    x8 = *(u64*)((u8*)x1);
-    x19 = x0;
-    x0 = (u64)(L_8 + 0);
-    *(u64*)(L_8) = (u64)0;
-    x1 = x8 & 0xFFFFFFFFFFFFFFF8ULL;
-    x0 = ((u32 (*)(u64, u64))C_710138DC30)(x0, x1);
-    if (!(x19)) goto L_30;
-    x8 = *(u64*)(L_8);
-    *(u64*)((u8*)x19) = (u64)x8;
-    L_30:;
-    x0 = (u32)((u32)x0);
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    return;
+u32 ReadFile(size_t* outRead, const DiskFile* file, s64 offset, void* buffer, size_t size) __asm__("Fn_7100226370");
+u32 ReadFile(size_t* outRead, const DiskFile* file, s64 offset, void* buffer, size_t size) {
+    size_t read = 0;
+    nn::Result result = nn::fs::ReadFile(&read, file->GetHandle(), offset, buffer, size);
+    if (outRead)
+        *outRead = read;
+    return ResultCategoryOf(result);
 }
 
-// 0x7100373160
-void F_7100373160(u64 x0, u64 x1, u32 p2) __asm__("Fn_7100373160");
-void F_7100373160(u64 x0, u64 x1, u32 p2) {
-    u32 t0, t1, t2;
-    u64 x8, x19;
-    alignas(8) u8 L_8[8];
-    u64 x2 = (u64)p2;
-    t0 = (u32)((u32)x2) & 0xFFULL;
-    x8 = (u32)((u32)((u32)x2) & 0xFFULL);
-    x19 = x0;
-    x0 = (u64)(L_8 + 0);
-    t1 = (u32)((u32)x8);
-    x8 = (u32)(0x2ULL);
-    x8 = (u32)(((u32)t1 != (u32)(u32)1LL) ? (u32)((u32)x8) + 1 : (u32)((u32)x8));
-    t2 = (u32)((u32)x2) & 0xFFULL;
-    x2 = (u32)(((u32)t2 != (u32)0) ? (u32)((u32)x8) : (u32)(0) + 1);
-    x0 = ((u32 (*)(u64, u64, u32))C_710138DBD0)(x0, x1, (u32)x2);
-    x8 = *(u64*)(L_8);
-    x0 = (u32)((u32)x0);
-    *(u64*)((u8*)x19) = (u64)x8;
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    return;
+// 0x7100373160, what is wanted of the directory: its directories, its files or everything
+u32 OpenDirectory(nn::fs::DirectoryHandle* directory, const char* path, u8 wanted) __asm__("Fn_7100373160");
+u32 OpenDirectory(nn::fs::DirectoryHandle* directory, const char* path, u8 wanted) {
+    int mode = wanted == 0 ? nn::fs::OpenDirectoryMode_Directory
+                           : wanted == 1 ? nn::fs::OpenDirectoryMode_File : nn::fs::OpenDirectoryMode_All;
+    nn::fs::DirectoryHandle opened;
+    nn::Result result = nn::fs::OpenDirectory(&opened, path, mode);
+    *directory = opened;
+    return ResultCategoryOf(result);
 }
+
+struct WriterWithHead {
+    u8 _00[0x30];
+    PathFile mFile;  // 0x30
+};
 
 // 0x7100483724
-void F_7100483724(u8* p0, u8* p1, u8* p2, u8* p3) __asm__("Fn_7100483724");
-[[gnu::cold]] void F_7100483724(u8* p0, u8* p1, u8* p2, u8* p3) {
-    u64 x22, x19, x20, x21, x8, x4;
-    u32 t0;
-    alignas(4) u8 L_34[4];
-    u64 x0 = (u64)p0;
-    u64 x1 = (u64)p1;
-    u64 x2 = (u64)p2;
-    u64 x3 = (u64)p3;
-    x22 = x0;
-    x0 = (u64)((u8*)x0 + 48);
-    x19 = x3;
-    x20 = x2;
-    x21 = x1;
-    x0 = ((u32 (*)(u8*, u8*, u8*, u8*))C_7100483794)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3);
-    t0 = (u32)((u32)x0) & 0xFFULL;
-    if (((u32)t0 != (u32)0)) goto L_5C;
-    x8 = *(u64*)((u8*)x22 + 272);
-    x4 = (u64)(L_34 + 0);
-    x1 = x21;
-    x2 = x20;
-    x3 = x19;
-    *(u32*)(L_34) = (u32)0;
-    x0 = x8 & 0xFFFFFFFFFFFFFFF8ULL;
-    x0 = ((u32 (*)(u8*, u8*, u8*, u8*, u8*))C_710138DC40)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3, (u8*)x4);
-    x0 = (u32)((u32)x0);
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    L_5C:;
-    return;
+u8 WriteFile(WriterWithHead* writer, s64 offset, const void* data, size_t size) __asm__("Fn_7100483724");
+[[gnu::cold]] u8 WriteFile(WriterWithHead* writer, s64 offset, const void* data, size_t size) {
+    return writer->mFile.Write(offset, data, size);
 }
 
 // 0x7100583F90
-void F_7100583F90(u64 x0, u64 x1) __asm__("Fn_7100583F90");
-void F_7100583F90(u64 x0, u64 x1) {
-    u64 x19, x8;
-    alignas(8) u8 L_8[8];
-    x1 = *(u64*)((u8*)x1);
-    x19 = x0;
-    x0 = (u64)(L_8 + 0);
-    x0 = ((u32 (*)(u64, u64))C_710138DBF0)(x0, x1);
-    x8 = *(u64*)(L_8);
-    x0 = (u32)((u32)x0);
-    *(u64*)((u8*)x19) = (u64)x8;
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    return;
+u32 GetEntryCount(s64* count, const nn::fs::DirectoryHandle* directory) __asm__("Fn_7100583F90");
+u32 GetEntryCount(s64* count, const nn::fs::DirectoryHandle* directory) {
+    s64 found;
+    nn::Result result = nn::fs::GetDirectoryEntryCount(&found, *directory);
+    *count = found;
+    return ResultCategoryOf(result);
 }
 
 // 0x710071C710
-void F_710071C710(u64 x0, u64 x1) __asm__("Fn_710071C710");
-void F_710071C710(u64 x0, u64 x1) {
-    u64 x8, x19;
-    alignas(8) u8 L_8[8];
-    x8 = *(u64*)((u8*)x1);
-    x19 = x0;
-    x0 = (u64)(L_8 + 0);
-    x1 = x8 & 0xFFFFFFFFFFFFFFF8ULL;
-    x0 = ((u32 (*)(u64, u64))C_710138DC60)(x0, x1);
-    x8 = *(u64*)(L_8);
-    x0 = (u32)((u32)x0);
-    *(u64*)((u8*)x19) = (u64)x8;
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    return;
+u32 GetFileSize(s64* size, const DiskFile* file) __asm__("Fn_710071C710");
+u32 GetFileSize(s64* size, const DiskFile* file) {
+    s64 found;
+    nn::Result result = nn::fs::GetFileSize(&found, file->GetHandle());
+    *size = found;
+    return ResultCategoryOf(result);
 }
 
 // 0x7100B79CA0
-void F_7100B79CA0(u8* p0, u8* p1, u8* p2, u8* p3) __asm__("Fn_7100B79CA0");
-[[gnu::cold]] void F_7100B79CA0(u8* p0, u8* p1, u8* p2, u8* p3) {
-    u64 x19, x20, x21, x22, x8, x4;
-    u32 t0;
-    alignas(4) u8 L_34[4];
-    u64 x0 = (u64)p0;
-    u64 x1 = (u64)p1;
-    u64 x2 = (u64)p2;
-    u64 x3 = (u64)p3;
-    x19 = x3;
-    x20 = x2;
-    x21 = x1;
-    x22 = x0;
-    x0 = ((u32 (*)(u8*, u8*, u8*, u8*))C_7100483794)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3);
-    t0 = (u32)((u32)x0) & 0xFFULL;
-    if (((u32)t0 != (u32)0)) goto L_58;
-    x8 = *(u64*)((u8*)x22 + 224);
-    x4 = (u64)(L_34 + 0);
-    x1 = x21;
-    x2 = x20;
-    x3 = x19;
-    *(u32*)(L_34) = (u32)0;
-    x0 = x8 & 0xFFFFFFFFFFFFFFF8ULL;
-    x0 = ((u32 (*)(u8*, u8*, u8*, u8*, u8*))C_710138DC40)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3, (u8*)x4);
-    x0 = (u32)((u32)x0);
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    L_58:;
-    return;
+u8 WriteFile(PathFile* file, s64 offset, const void* data, size_t size) __asm__("Fn_7100B79CA0");
+[[gnu::cold]] u8 WriteFile(PathFile* file, s64 offset, const void* data, size_t size) {
+    return file->Write(offset, data, size);
 }
 
+struct WriterWithVtable {
+    void* vtable;
+    PathFile mFile;  // 0x08
+};
+
 // 0x7100D3D4C4
-void F_7100D3D4C4(u8* p0, u8* p1, u8* p2, u8* p3) __asm__("Fn_7100D3D4C4");
-[[gnu::cold]] void F_7100D3D4C4(u8* p0, u8* p1, u8* p2, u8* p3) {
-    u64 x22, x19, x20, x21, x8, x4;
-    u32 t0;
-    alignas(4) u8 L_34[4];
-    u64 x0 = (u64)p0;
-    u64 x1 = (u64)p1;
-    u64 x2 = (u64)p2;
-    u64 x3 = (u64)p3;
-    x22 = x0;
-    x0 = (u64)((u8*)x0 + 8);
-    x19 = x3;
-    x20 = x2;
-    x21 = x1;
-    x0 = ((u32 (*)(u8*, u8*, u8*, u8*))C_7100483794)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3);
-    t0 = (u32)((u32)x0) & 0xFFULL;
-    if (((u32)t0 != (u32)0)) goto L_5C;
-    x8 = *(u64*)((u8*)x22 + 232);
-    x4 = (u64)(L_34 + 0);
-    x1 = x21;
-    x2 = x20;
-    x3 = x19;
-    *(u32*)(L_34) = (u32)0;
-    x0 = x8 & 0xFFFFFFFFFFFFFFF8ULL;
-    x0 = ((u32 (*)(u8*, u8*, u8*, u8*, u8*))C_710138DC40)((u8*)x0, (u8*)x1, (u8*)x2, (u8*)x3, (u8*)x4);
-    x0 = (u32)((u32)x0);
-    x0 = ((u64 (*)(u64))C_71002263C0)((u64)(u32)x0);
-    L_5C:;
-    return;
+u8 WriteFile(WriterWithVtable* writer, s64 offset, const void* data, size_t size) __asm__("Fn_7100D3D4C4");
+[[gnu::cold]] u8 WriteFile(WriterWithVtable* writer, s64 offset, const void* data, size_t size) {
+    return writer->mFile.Write(offset, data, size);
 }
 
 // 0x7100F9C7C4

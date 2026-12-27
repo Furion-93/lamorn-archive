@@ -100,7 +100,7 @@ Ret7AA274 Fn_71007AA274(Obj7AA274* self, u64 a1) {
     u64 m77;
     if (v7 != 0) {
         u32 v8 = self->mUnk74;
-        u64 t4 = (u64)((u64)v8 & 0x1FFFFull);
+        u64 t4 = (u32)v8 & 0x1FFFFu;
         u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
         u64 t6 = (u64)((u8*)t5) + 0x570160ull;
         u64 v9 = At<u64>((void*)t6, 0x0);

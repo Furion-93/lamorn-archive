@@ -41,7 +41,7 @@ u64 InitF4E49C(ObjF4E49C* self, u8* a1, f32 f0) {
             if ((u32)(v4 + 1) == 0) {
                 m8 = l1;
             } else {
-                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)]);
+                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)]);
                 u8* v5 = At<u8*>(t3, 0);
                 u64 m7;
                 if (v5 == 0) {

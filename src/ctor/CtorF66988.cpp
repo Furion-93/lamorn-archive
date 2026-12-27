@@ -60,7 +60,7 @@ void InitF66988(ObjF66988* self, u8* a1) {
         }
     } else {
         u32 v7 = self->mUnk88;
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v7 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v7 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v8 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v8, 0x10))(v8);

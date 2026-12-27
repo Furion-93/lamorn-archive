@@ -321,7 +321,7 @@ u64 Get122E160(Obj122E160* self, u8* a1) {
                                             goto tail12;
                                         }
                                         {
-                                            u64 t24 = (u64)((u64)v44 & 0x1FFFFull);
+                                            u64 t24 = (u32)v44 & 0x1FFFFu;
                                             u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                                             u64 v45 = At<u64>((void*)t26, 0x0);
                                             if (v45 == 0) {

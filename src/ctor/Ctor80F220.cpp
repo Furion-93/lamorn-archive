@@ -27,7 +27,7 @@ void Init80F220(Obj80F220* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
             u64 v2 = At<u64>((void*)l17, 0x28);
             __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 0x1u, __ATOMIC_ACQ_REL);
             u64 m56;
-            u64 m57;
+            u32 m57;
             u64 m55;
             u64 m52;
             u64 m61;

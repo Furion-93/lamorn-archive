@@ -99,7 +99,7 @@ u64 Fn_7100485B24(Obj485B24* self, u64 a1, u64 a2) {
             if ((u32)(v9 + 1) == 0) {
                 m72 = r2;
             } else {
-                u64 t8 = (u64)v9 & 0x1FFFFull;
+                u64 t8 = (u32)v9 & 0x1FFFFu;
                 u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + t8));
                 u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
                 u64 v10 = At<u64>(t10, 0);

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern ENGINE_API u8 Got_7101822E08[];
 
 struct Obj6C7F54 {
     u8 mPad00[0xA8];
@@ -28,19 +28,18 @@ u64 Fn_71006C7F54(Obj6C7F54* self, u64 a1) {
         m0 = v3;  // cold
         m1 = (v2 == 0);  // cold
     } else {
-        u64 v4 = At<u64>(gNullOwner, 0);
+        u64 v4 = (u64)Got_7101822E08;
         m2 = (u8*)v4 + 0x8;
         m0 = v4;
         m1 = 1;
     }
     __atomic_add_fetch((u32*)((u8*)m2), 1, __ATOMIC_ACQ_REL);
     u32 m6;
-    u32 t7 = __atomic_sub_fetch((u32*)((u8*)m0 + 0x8), 1, __ATOMIC_ACQ_REL);
+    u64 t7 = __atomic_sub_fetch((u32*)((u8*)m0 + 0x8), 1, __ATOMIC_ACQ_REL);
     m6 = t7;
     u64 m11;
     if ((s32)m6 <= 0) {
-        u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>(m0, 0), 0x8)))(m0);  // warm 1
-        m11 = r0;  // warm 1
+        m11 = (u64)(((u64 (*)(u64))(At<u64>(At<u8*>(m0, 0), 0x8)))(m0));  // warm 1
     } else {
         m11 = m0;
     }
@@ -55,7 +54,7 @@ u64 Fn_71006C7F54(Obj6C7F54* self, u64 a1) {
         __atomic_add_fetch((u32*)((u8*)v10 + 0x8), 1, __ATOMIC_ACQ_REL);
         u64 r1 = ((u64 (*)(u64, u64))(At<u64>(At<u8*>(v9, 0), 0x60)))(v9, a1);
         u32 m15;
-        u32 t16 = __atomic_sub_fetch((u32*)((u8*)v10 + 0x8), 1, __ATOMIC_ACQ_REL);
+        u32 t16 = __atomic_sub_fetch((u32*)(0x8 + (u8*)v10), 1, __ATOMIC_ACQ_REL);
         m15 = t16;
         if ((s32)m15 <= 0) {
             u64 v14 = (u64)VtableEntry(v10, 0x8);  // warm 1

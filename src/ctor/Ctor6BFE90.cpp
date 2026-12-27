@@ -158,7 +158,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                     f32 l0 = m2;
                     u64 l1 = (u64)(u64)self;
                     u64 l2 = 0x0;
-                    u64 l3 = 0x1;
+                    u32 l3 = 0x1;
                     for (;;) {
                         f32 m76;
                         u64 m77;
@@ -179,7 +179,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                                 if ((u32)(v10 + 0x1u) == 0) {
                                     m64 = r0;
                                 } else {
-                                    u64 t4 = (u64)((u64)v10 & 0x1FFFFull);
+                                    u64 t4 = (u32)v10 & 0x1FFFFu;
                                     u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                                     u64 v11 = At<u64>((void*)t6, 0x0);
                                     u64 m23;
@@ -425,7 +425,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                                         m181 = l6;
                                         m182 = l7;
                                     } else {
-                                        u64 t22 = (u64)((u64)v39 & 0x1FFFFull);
+                                        u64 t22 = (u32)v39 & 0x1FFFFu;
                                         u64 t24 = (u64)&((Elem10*)((u8*)m126 + 0x570160))[t22];
                                         u64 v40 = At<u64>((void*)t24, 0x0);
                                         f32 m172;
@@ -651,7 +651,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                 f32 l12 = m343;
                 u64 l13 = (u64)(u64)self;
                 u64 l14 = 0x0;
-                u64 l15 = 0x1;
+                u32 l15 = 0x1;
                 for (;;) {
                     f32 m417;
                     u64 m418;
@@ -672,7 +672,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                             if ((u32)(v59 + 0x1u) == 0) {
                                 m405 = r9;
                             } else {
-                                u64 t30 = (u64)((u64)v59 & 0x1FFFFull);
+                                u64 t30 = (u32)v59 & 0x1FFFFu;
                                 u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
                                 u64 v60 = At<u64>((void*)t32, 0x0);
                                 u64 m364;
@@ -728,7 +728,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                                 if ((u32)(v67 + 0x1u) == 0) {
                                     m399 = m364;
                                 } else {
-                                    u64 t36 = (u64)((u64)v67 & 0x1FFFFull);
+                                    u64 t36 = (u32)v67 & 0x1FFFFu;
                                     u64 t38 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t36];
                                     u64 v68 = At<u64>((void*)t38, 0x0);
                                     u64 m393;
@@ -940,7 +940,7 @@ void Init6BFE90(Obj6BFE90* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4,
                                     m522 = l18;
                                     m523 = l19;
                                 } else {
-                                    u64 t48 = (u64)((u64)v88 & 0x1FFFFull);
+                                    u64 t48 = (u32)v88 & 0x1FFFFu;
                                     u64 t50 = (u64)&((Elem10*)((u8*)m467 + 0x570160))[t48];
                                     u64 v89 = At<u64>((void*)t50, 0x0);
                                     f32 m513;

@@ -33,7 +33,7 @@ u64 Init1366C38(Obj1366C38* self, u64 a1, f32 f0) {
     f32 v4 = G_71013BEE04;
     f32 v5 = G_71013BE478;
     f32 t3 = t2 * v4;
-    u64 t4 = (u64)self->mUnk84 & 0x1FFFFull;
+    u64 t4 = (u32)self->mUnk84 & 0x1FFFFu;
     u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + t4));
     f32 t6 = __builtin_bit_cast(f32, (u32)(t3 != t3 ? 0 : t3 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t3 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t3));
     f32 t7 = (f32)__builtin_bit_cast(s32, t6);

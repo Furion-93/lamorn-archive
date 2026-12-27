@@ -190,7 +190,7 @@ u32 Init6DE018(Obj6DE018* self, u8* a1, u8* a2, u32 a3) {
                 if ((u32)(v29 + 0x1u) == 0) {
                     m81 = G_71013CB294;
                 } else {
-                    u64 t18 = (u64)((u64)v29 & 0x1FFFFull);
+                    u64 t18 = (u32)v29 & 0x1FFFFu;
                     u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
                     u64 v30 = At<u64>((void*)t20, 0x0);
                     void* m73;

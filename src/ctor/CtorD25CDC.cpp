@@ -180,8 +180,8 @@ u64 InitD25CDC(ObjD25CDC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             if ((u32)(v12 + 0x1u) == 0) {
                 m38 = r1;
             } else {
-                u64 t2 = (u64)((u64)v12 & 0x1FFFFull);
-                u64 t3 = (u64)((u64)(u64)a1 + (t2 << 4));
+                u64 t2 = (u32)v12 & 0x1FFFFu;
+                u64 t3 = (u64)&((u8 (*)[16])((u64)a1))[t2];
                 u64 t4 = (u64)((u8*)t3) + 0x570160ull;
                 u64 v13 = At<u64>((void*)t4, 0x0);
                 u64 m35;

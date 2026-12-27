@@ -72,7 +72,7 @@ void Init33DF54(Obj33DF54* self, u8* a1) {
         self->mUnk04 = t3;
     }
     if (!((s32)t2 < (s32)1)) {
-        u64 l5 = (u64)t2;
+        u32 l5 = (u64)t2;
         for (;;) {
             u32 v19 = At<u8>(a1, 0x29);
             At<u16>(loc1C, 0) = 0;

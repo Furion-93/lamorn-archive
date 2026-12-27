@@ -58,7 +58,7 @@ Pair2 Fn_71007B8074(Obj7B8074* self) {
         u64 l0 = m4;
         u64 l1 = 0;
         u64 l2 = 1;
-        u64 l3 = (u64)t2;
+        u32 l3 = (u64)t2;
         for (;;) {
             u32 v7 = self->mUnk29;
             At<u32>(locC, 0) = 0;

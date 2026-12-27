@@ -34,14 +34,14 @@ OFFSET_ASSERT(ChannelFadeTable, mUnk2A18, 0x2A18);
 
 struct MixFades;
 struct TimedFades;
-void UpdateMixFades(MixFades* fades, AudioUnk50DF0* states, f32 dt);  // 0x710019EDD0
+void UpdateMixFades(MixFades* fades, SoundStates* states, f32 dt);  // 0x710019EDD0
 void UpdateTimedFades(f32 dt, TimedFades* fades);                     // 0x710019EBA8
 
 // 0x710019EA10
-AudioChannelMask UpdateAudioChannels(void* channels, AudioUnk50DF0* unk, f32 dt) {  // hot 100000
+AudioChannelMask UpdateAudioChannels(void* channels, SoundStates* states, f32 dt) {  // hot 100000
     ChannelFadeTable* table = (ChannelFadeTable*)channels;
     AudioChannelMask changed = {};
-    UpdateMixFades((MixFades*)table->mUnk150, unk, dt);
+    UpdateMixFades((MixFades*)table->mUnk150, states, dt);
     UpdateTimedFades(dt, (TimedFades*)table->mUnk2A18);
     #pragma nounroll
     for (ChannelFadeEntry *e = table->mEntries, *end = e + table->mCount; e != end; e++) {

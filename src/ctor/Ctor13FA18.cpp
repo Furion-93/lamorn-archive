@@ -95,7 +95,7 @@ u64 Fn_710013FA18(Obj13FA18* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     if ((u32)(v5 + 0x1u) == 0) {
         m359 = (u64)(u64)self;
     } else {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         u64 m326;
@@ -182,7 +182,7 @@ u64 Fn_710013FA18(Obj13FA18* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                             if ((u32)(v17 + 0x1u) == 0) {
                                 goto tail2;  // warm 3
                             }
-                            u64 t14 = (u64)((u64)v17 & 0x1FFFFull);
+                            u64 t14 = (u32)v17 & 0x1FFFFu;
                             u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t14];
                             u64 v18 = At<u64>((void*)t16, 0x0);
                             if (v18 == 0) {

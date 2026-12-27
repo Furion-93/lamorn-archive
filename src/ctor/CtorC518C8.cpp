@@ -42,7 +42,7 @@ void InitC518C8(ObjC518C8* self, u8* a1) {
     u32 t2 = (v6 != 0) ? m2 : t1;
     if (t2 != 0) {
         u64 l0 = m0;
-        u64 l1 = (u64)t2;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = At<u8>(a1, 0x29);
             At<u32>(frame, 0xC) = 0;

@@ -32,24 +32,24 @@ void InitF69664(ObjF69664* self);
 void InitF69664(ObjF69664* self) {
     u64 v0 = self->mUnk198;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
-        if (t4 != 0) {  // warm 1
-            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
+        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 10
+        if (t4 != 0) {  // warm 10
+            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // warm 1
         }
     }
     u64 v7 = self->mUnkA8;
     self->mUnk80 = G_71017C4320;
     u64 m23;
     if (v7 != 0) {
-        u64 t9 = (u64)HeapOwner((void*)v7);
-        u64 m17;
-        if (t9 == 0) {
+        u64 t9 = (u64)HeapOwner((void*)v7);  // warm 10
+        u64 m17;  // warm 10
+        if (t9 == 0) {  // warm 10
             m17 = v7;
-        } else {
+        } else {  // warm 10
             Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);
             m17 = p1.y;
         }
-        m23 = m17;
+        m23 = m17;  // warm 10
     } else {
         m23 = v7;
     }
@@ -64,18 +64,18 @@ void InitF69664(ObjF69664* self) {
     self->mUnk48 = 0;
     self->mVtable = Vtable_71017BDA60;
     if (self->mUnk28 != 0) {
-        u64 v18 = self->mUnk30;
-        if (v18 != 0) {
+        u64 v18 = self->mUnk30;  // warm 1
+        if (v18 != 0) {  // warm 1
             Pair2 p3 = ((Pair2 (*)(u64, u64))VtableEntry(v18, 0x8))(v18, m29);
             u64 y3 = p3.y;
         }
     }
     if (self->mUnk08 != 0) {
-        u64 v22 = self->mUnk10;  // warm 1
-        if (v22 != 0) {  // warm 1
-            DestroySharedArrays(v22);
-            u64 t14 = (u64)HeapOwner((void*)v22);
-            if (t14 != 0) {
+        u64 v22 = self->mUnk10;  // warm 10
+        if (v22 != 0) {  // warm 10
+            DestroySharedArrays(v22);  // warm 10
+            u64 t14 = (u64)HeapOwner((void*)v22);  // warm 10
+            if (t14 != 0) {  // warm 10
                 ((void (*)(u64, u64))VtableEntry(t14, 0x30))(t14, v22);
             }
         }

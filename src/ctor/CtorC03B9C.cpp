@@ -99,7 +99,7 @@ void InitC03B9C(ObjC03B9C* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
     }
     if (((u32)self->mUnkC8) != 0) {
         if (self->mUnkC4 == 1) {
-            u64 t4 = (u64)((u64)self->mUnk88 & 0x1FFFFull);
+            u64 t4 = (u32)self->mUnk88 & 0x1FFFFu;
             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v16 = At<u64>((void*)t6, 0);

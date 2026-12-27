@@ -260,7 +260,7 @@ void* Init79E08(Obj79E08* self, u8* a1) {
         m49 = self;
     }
     u32 v55 = At<u32>(a1, 0x18);
-    u64 t14 = (u64)((u64)v55 & 0x1FFFFull);
+    u64 t14 = (u32)v55 & 0x1FFFFu;
     u64 t15 = (u64)((u64)((u64)m49 + 0x570128) + (t14 << 4));
     u64 v56 = At<u64>((void*)t15, 0x0);
     if (!(v56 == 0)) {

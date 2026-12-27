@@ -56,21 +56,21 @@ struct EntityHandle {
 
 struct DamageSource {
     // other: one more entity (see mOthers), kNoEntity: none
-    DamageSource(EntityHandle component, EntityHandle entity, const u32* other, u32 unk94);  // 0x710026665C
+    DamageSource(EntityHandle component, EntityHandle entity, const u32* other, u32 ignoresStep);  // 0x710026665C
     // no other one, inline
     [[gnu::always_inline]] DamageSource(u32 component, u32 entity)
-        : mComponent(component), mEntity(entity), mUnk90(1), mUnk94(0) {}
+        : mComponent(component), mEntity(entity), mIsApplied(1), mIgnoresStep(0) {}
     [[gnu::always_inline]] DamageSource(u32 component, u32 entity, const SmallArray<u32, 25>& others)
-        : mComponent(component), mEntity(entity), mOthers(others), mUnk90(1), mUnk94(0) {}
+        : mComponent(component), mEntity(entity), mOthers(others), mIsApplied(1), mIgnoresStep(0) {}
 
     u32 mComponent;               // 0x00, handle
     u32 mEntity;                  // 0x04, handle
     SmallArray<u32, 25> mOthers;  // 0x08, handles
-    s32 mUnk90;                   // 0x90, 1
-    u32 mUnk94;                   // 0x94
+    s32 mIsApplied;               // 0x90, 1: the damage is dealt and told, 0: only what would become of it is wanted
+    u32 mIgnoresStep;             // 0x94, 0: PartHealth::FindHitParts takes the way of the last step as well
 };
 SIZE_ASSERT(DamageSource, 0x98);
-OFFSET_ASSERT(DamageSource, mUnk90, 0x90);
+OFFSET_ASSERT(DamageSource, mIsApplied, 0x90);
 template <>
 void SmallArray<u32, 25>::Insert(const u32* at, const u32* first,
                                  const u32* last) __asm__("Fn_7100265674");  // 0x7100265674
@@ -80,12 +80,27 @@ extern const EnumRef kNoRef __asm__("g_71013CB294");     // 0x71013CB294, the em
 extern const f32 kAsGoodAsZero __asm__("g_71013BEEAC");  // 0x71013BEEAC, 0.00001
 
 struct DamageKind {
+    // Who does the damage. 0x7100304CD4 sets one condition for each (ODMN, ODEL, ODSA, ODPL, ODBD, ODEN, ODDF) and ODAI
+    // for the first two. What they do fits three of the names: only the player's hits on others make 0x710026EB80 give
+    // feedback, everything that kills itself uses kEnvironment, and after kDeathFall the player takes no more damage
+    // (CDamageComponent::mTookDeathFall). The others are guesses from the letters.
+    enum Dealer : s32 {
+        kNobody = -1,  // the damage does nothing
+        kMinion = 0,
+        kElite = 1,
+        kSA = 2,  // not known
+        kPlayer = 3,
+        kBuddy = 4,
+        kEnvironment = 5,
+        kDeathFall = 6,
+    };
+
     // from the constructor of DamageInfo with properties (0x710046CB0C) and the script functions
     enum Flags : s32 {
         kInstantKill = 1 << 0,
         kKill = 1 << 1,
         kHasRadius = 1 << 2,       // DamageInfo::mRadius is more than 0
-        kUnk8 = 1 << 3,            // no hit: the entity does it to itself or falls too deep
+        kUnk8 = 1 << 3,            // no hit: the entity does it to itself or falls too deep; ODIF
         kIsOverTime = 1 << 6,      // comes from a DamageOverTime
         kStartsOverTime = 1 << 7,  // DamageInfo::mOverTime is there
         kNoAmount = 1 << 8,
@@ -94,25 +109,25 @@ struct DamageKind {
         kKillSelf = kKill | kUnk8,                // ProcessDamage_KillSelf
     };
 
-    [[gnu::always_inline]] DamageKind(s32 unk04, s32 flags, const EnumRef& unk0C, const EnumRef& unk128,
+    [[gnu::always_inline]] DamageKind(s32 dealer, s32 flags, const EnumRef& type, const EnumRef& unk128,
                                       const DamageLists& lists, s32 unk13C = 2, s32 unk140 = 0)
         : mAmountMask(0),
-          mUnk04(unk04),
+          mDealer(dealer),
           mFlags(flags),
-          mUnk0C(unk0C),
-          mLists(lists),
+          mType(type),
+          mProperties(lists),
           mUnk128(unk128),
           mUnk13C(unk13C),
           mUnk140(unk140) {}
 
     // without lists
-    [[gnu::always_inline]] DamageKind(s32 unk04, s32 flags, const DamageAmounts& amounts, const EnumRef& unk0C,
+    [[gnu::always_inline]] DamageKind(s32 dealer, s32 flags, const DamageAmounts& amounts, const EnumRef& type,
                                       const EnumRef& unk128)
         : mAmountMask(amounts.GetMask()),
-          mUnk04(unk04),
+          mDealer(dealer),
           mFlags(flags),
-          mUnk0C(unk0C),
-          mLists(),
+          mType(type),
+          mProperties(),
           mUnk128(unk128),
           mUnk13C(2),
           mUnk140(0) {}
@@ -154,39 +169,39 @@ struct DamageKind {
         }
     }
     DamageLists GetFlagIds() const;  // 0x71002481C0, mFlags as a set of ids
-    // mUnk04 as an id
-    [[gnu::always_inline]] EnumRef GetUnk04Id() const {
-        switch (mUnk04) {
-        case 0:
+    // mDealer as an id
+    [[gnu::always_inline]] EnumRef GetDealerId() const {
+        switch (mDealer) {
+        case kMinion:
             return {0xF459976D, {}};
-        case 1:
+        case kElite:
             return {0x755AC836, {}};
-        case 2:
+        case kSA:
             return {0x6AEE9FB1, {}};
-        case 3:
+        case kPlayer:
             return {0xD096B119, {}};
-        case 4:
+        case kBuddy:
             return {0x601C56DE, {}};
-        case 5:
+        case kEnvironment:
             return {0x58474E3E, {}};
-        case 6:
+        case kDeathFall:
             return {0xC136EA79, {}};
         default:
             return kNoRef;
         }
     }
 
-    u16 mAmountMask;  // 0x00, bit n: DamageAmounts::mValues[n] is more than 0
-    s32 mUnk04;       // 5 for the functions above, -1: the damage does nothing
-    s32 mFlags;       // 0x08
-    EnumRef mUnk0C;
-    DamageLists mLists;  // 0x020
+    u16 mAmountMask;          // 0x00, bit n: DamageAmounts::mValues[n] is more than 0
+    s32 mDealer;              // 0x04, a Dealer
+    s32 mFlags;               // 0x08
+    EnumRef mType;            // 0x00C, a guess
+    DamageLists mProperties;  // 0x020, the name is from the script function OtherDamageHasProperty
     EnumRef mUnk128;
     s32 mUnk13C;
     s32 mUnk140;
 };
 SIZE_ASSERT(DamageKind, 0x148);
-OFFSET_ASSERT(DamageKind, mLists, 0x20);
+OFFSET_ASSERT(DamageKind, mProperties, 0x20);
 
 // shared pointer with a move assignment, which TSharedPtr leaves out
 struct MovablePtr : TSharedPtr<void> {
@@ -227,14 +242,14 @@ struct DamageInfoProps {
                noAmount << 8;
     }
 
-    EnumRef mUnk000;
+    EnumRef mType;
     EnumRef mUnk014;
     DamageAmounts mAmounts;  // 0x028, with mHasAmounts
     u8 _03C[4];
-    DamageLists mLists;                       // 0x040
-    MadeObject<ObjectMaker>::Source mUnk148;  // DamageInfo::mUnk440
-    MadeObject<ObjectMaker>::Source mUnk158;  // DamageInfo::mUnk450
-    f32 mUnk168[3];
+    DamageLists mProperties;                          // 0x040
+    MadeObject<ObjectMaker>::Source mObstacleFilter;  // DamageInfo::mObstacleFilter
+    MadeObject<ObjectMaker>::Source mAreaFilter;      // DamageInfo::mAreaFilter
+    f32 mDirection[3];
     u8 _174[4];
     DamageOverTimeProps mOverTime;  // 0x178, with mHasOverTime
     s32 mUnk328;
@@ -242,18 +257,18 @@ struct DamageInfoProps {
     f32 mTotalAmount;  // 0x330, without mHasAmounts
     s32 mUnk334;
     f32 mRadius;  // 0x338
-    s32 mUnk33C;
-    f32 mUnk340;
-    f32 mUnk344;
-    s32 mUnk348;
-    f32 mUnk34C;
-    f32 mUnk350;
+    s32 mObstacleMode;
+    f32 mAreaRadius;
+    f32 mPushSpeed;  // 0x344
+    s32 mDirectionMode;
+    f32 mDirectionFactor;
+    f32 mUpward;
     f32 mUnk354;  // with mHasUnk354
     f32 mUnk358;
     u8 _35C[4];
     bool mHasAmounts;  // 0x360
-    bool mUnk361;
-    bool mUnk362;
+    bool mCancelsMotion;
+    bool mIsSideways;
     bool mHasUnk354;      // 0x363
     bool mIsInstantKill;  // 0x364
     bool mIsKill;         // 0x365
@@ -296,10 +311,22 @@ struct DamageInfo {
         bool mValid;  // 0x1F8
     };
 
+    // how the direction in which the damage pushes is found (0x7100625220)
+    enum DirectionMode : s32 {
+        kFromSource = 0,          // from the source to the target
+        kInSourceSpace = 1,       // mDirection, turned like the source
+        kInTargetSpace = 2,       // mDirection, turned like the target
+        kInWorldSpace = 3,        // mDirection as it is
+        kFromSourcePlus = 4,      // from the source to the target times mDirectionFactor, plus mDirection
+        kFromOwner = 5,           // from another entity that the source belongs to (a guess) to the target
+        kLikeSource = 6,          // what 0x71001B9490 finds for the source
+        kLikeSourceSideways = 7,  // the same with mIsSideways
+    };
+
     DamageInfo();  // 0x710042BFA4
-    DamageInfo(f32 amount, s32 unk04, s32 flags, const EnumRef& unk0C, const EnumRef& unk128,
+    DamageInfo(f32 amount, s32 dealer, s32 flags, const EnumRef& type, const EnumRef& unk128,
                const DamageLists& lists);  // 0x710085FF40
-    DamageInfo(s32 unk04, s32 flags, const DamageAmounts& amounts, const EnumRef& unk0C,
+    DamageInfo(s32 dealer, s32 flags, const DamageAmounts& amounts, const EnumRef& type,
                const EnumRef& unk128);  // 0x7100792178
     // from the value of a message; scene: EntityWorld::mUnk6F0288
     DamageInfo(const DamageInfoProps& props, void* scene, CEntityComponent* component);  // 0x710046CB0C
@@ -314,38 +341,38 @@ struct DamageInfo {
     using Shapes = SmallArray<TSharedPtr<void>, 1>;
     void SetShapes(const Shapes& shapes);  // 0x7100306824
 
-    DamageAmounts mAmounts;                   // 0x000
-    OptionalPlace mPlace;                     // 0x014
-    Shapes mShapes;                           // 0x048, those of the collider that was hit
-    DamageKind mKind;                         // 0x080
-    OptionalOverTime mOverTime;               // 0x1C8
-    s32 mUnk3C8;
-    f32 mUnk3CC[3];
-    f32 mUnk3D8;
-    f32 mTotalAmount;  // 0x3DC, all of mAmounts
-    f32 mRadius;       // 0x3E0, more than 0: others in this distance are damaged as well (DamageArea)
-    f32 mUnk3E4;       // another radius, the larger one counts
-    f32 mUnk3E8;
-    f32 mUnk3EC;
+    DamageAmounts mAmounts;      // 0x000
+    OptionalPlace mPlace;        // 0x014
+    Shapes mShapes;              // 0x048, those of the collider that was hit
+    DamageKind mKind;            // 0x080
+    OptionalOverTime mOverTime;  // 0x1C8
+    s32 mDirectionMode;          // 0x3C8, a DirectionMode
+    f32 mDirection[3];           // 0x3CC
+    f32 mDirectionFactor;        // 0x3D8, for kFromSourcePlus
+    f32 mTotalAmount;            // 0x3DC, all of mAmounts
+    f32 mRadius;                 // 0x3E0, more than 0: others in this distance are damaged as well (DamageArea)
+    f32 mAreaRadius;             // 0x3E4, a guess: another radius, the larger of the two counts
+    f32 mPushSpeed;  // 0x3E8, in the direction of mDirectionMode (0x71007F3584), 0: the damage does not push
+    f32 mUpward;  // 0x3EC, with mIsSideways: how much of the direction goes up, 0: none, 1: all
     f32 mUnk3F0;
-    s32 mUnk3F4;
-    s32 mUnk3F8;  // -1 or DamageOverTime::mComponent
-    s32 mPart;  // 0x3FC, a guess: of the entity that is hit
-    OptionalPlace mUnk400;
-    OptionalFloat mUnk434;
-    MovablePtr mUnk440;
-    MovablePtr mUnk450;
-    bool mUnk460;
-    bool mUnk461;  // HitDamage::mUnkBB1
-    bool mUnk462;
-    bool mUnk463;
+    s32 mObstacleMode;        // 0x3F4, a guess, for DamageArea: 1: nothing between the two stops the damage
+    s32 mSourceComponent;     // 0x3F8, handle, whose entity the damage comes from, -1: not known
+    s32 mPart;                // 0x3FC, a guess: of the entity that is hit
+    OptionalPlace mHitPlace;  // 0x400
+    OptionalFloat mUnk434;    // for 0x710095D350, which divides it by a value of the target
+    MovablePtr mObstacleFilter;  // 0x440, a guess, for DamageArea: what can stop the damage
+    MovablePtr mAreaFilter;      // 0x450, a guess, for DamageArea: what it looks for
+    bool mIsUnchanged;           // 0x460, false: an instant kill or a DamageModifier has made something else of it
+    bool mDealsZero;  // 0x461, even without an amount it is dealt, HitDamage::mDealsZero
+    bool mCancelsMotion;  // 0x462, before it pushes, the target loses the speed against that direction (0x71007F3584)
+    bool mIsSideways;  // 0x463, the damage pushes to the side of the direction on which the target is
     FixedArray<u32, 16> mUnk464;
 };
 SIZE_ASSERT(DamageInfo, 0x4A8);
 OFFSET_ASSERT(DamageInfo, mKind, 0x80);
-OFFSET_ASSERT(DamageInfo, mUnk3C8, 0x3C8);
+OFFSET_ASSERT(DamageInfo, mDirectionMode, 0x3C8);
 OFFSET_ASSERT(DamageInfo, mTotalAmount, 0x3DC);
-OFFSET_ASSERT(DamageInfo, mUnk440, 0x440);
+OFFSET_ASSERT(DamageInfo, mObstacleFilter, 0x440);
 OFFSET_ASSERT(DamageInfo, mUnk464, 0x464);
 
 // where an entity was; the same as a SenderInfo (ui/Component.h)
@@ -564,4 +591,4 @@ struct DamageResult {
 SIZE_ASSERT(DamageResult, 0x138);
 
 extern const u32 kNoHandle __asm__("g_71013CE3C4");        // 0x71013CE3C4, no other entity for DamageSource
-const EnumRef& GetDamageUnk0C() __asm__("Fn_7100791E20");  // 0x7100791E20, always the same
+const EnumRef& GetDefaultDamageType() __asm__("Fn_7100791E20");  // 0x7100791E20, a guess

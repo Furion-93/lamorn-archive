@@ -42,7 +42,7 @@ u32 Fn_71008E21A4(Obj8E21A4* self, u8* a1) __asm__("Fn_71008E21A4");
 u32 Fn_71008E21A4(Obj8E21A4* self, u8* a1) {
     alignas(16) u8 frame[0x6120];
     u32 v0 = self->mUnk78;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -76,7 +76,7 @@ u32 Fn_71008E21A4(Obj8E21A4* self, u8* a1) {
                                 m64 = 0x0;
                                 break;
                             } else {
-                                u64 t4 = (u64)((u64)v11 & 0x1FFFFull);
+                                u64 t4 = (u32)v11 & 0x1FFFFu;
                                 u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                                 u64 v12 = At<u64>((void*)t6, 0x0);
                                 if (v12 == 0) {
@@ -221,7 +221,7 @@ u32 Fn_71008E21A4(Obj8E21A4* self, u8* a1) {
                             m64 = 0x0;
                             break;
                         } else {
-                            u64 t17 = (u64)((u64)v38 & 0x1FFFFull);
+                            u64 t17 = (u32)v38 & 0x1FFFFu;
                             u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
                             u64 v39 = At<u64>((void*)t19, 0x0);
                             if (v39 == 0) {

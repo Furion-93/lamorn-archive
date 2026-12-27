@@ -57,10 +57,10 @@ const InputState* GameFlowState::GetInput(s32 slot) {
 }
 
 // 0x7100D356EC
-void GameFlowState::Unk30(void* arg, s32 slot) {
+void GameFlowState::SetInput(const InputState* input, s32 slot) {
     s32 childSlot = 0;
     if (IGameFlowState* child = FindChild(slot, &childSlot))
-        child->Unk30(arg, childSlot);
+        child->SetInput(input, childSlot);
 }
 
 // 0x7100D357DC
@@ -86,11 +86,11 @@ s32 GameFlowState::GetSlotKind(s32 slot) {
 }
 
 // 0x7100D3592C
-void GameFlowState::Unk48(s32 slot) {
+void GameFlowState::StopVibration(s32 slot) {
     for (s32 i = 0; i < 2; i++) {
         IGameFlowState* child = mChildren.mItems[i].mPtr;
         if (slot < child->GetSlotCount())
-            return child->Unk48(slot);
+            return child->StopVibration(slot);
         slot -= child->GetSlotCount();
     }
 }
@@ -102,11 +102,11 @@ void GameFlowState::EndStep() {
 }
 
 // 0x7100D35A0C
-void GameFlowState::Unk58(s32 slot, void* a, void* b) {
+void GameFlowState::AddVibration(s32 slot, void* left, void* right) {
     for (s32 i = 0; i < 2; i++) {
         IGameFlowState* child = mChildren.mItems[i].mPtr;
         if (slot < child->GetSlotCount())
-            return child->Unk58(slot, a, b);
+            return child->AddVibration(slot, left, right);
         slot -= child->GetSlotCount();
     }
 }
@@ -119,10 +119,10 @@ void GameFlowState::Unk60(s32 slot, void* a, s32 b, void* c) {
 }
 
 // 0x7100D35B2C
-void GameFlowState::Unk68(s32 slot, s32 a, s32 b) {
+void GameFlowState::SetVibrationMixModes(s32 slot, s32 left, s32 right) {
     s32 childSlot = 0;
     if (IGameFlowState* child = FindChild(slot, &childSlot))
-        child->Unk68(childSlot, a, b);
+        child->SetVibrationMixModes(childSlot, left, right);
 }
 
 // 0x7100D35B88

@@ -25,6 +25,7 @@ static u32 g_seed;                       /* 0 = off */
 static int g_logic_on=1;                 /* ini randomizer_logic, menu 'PRTo' */
 static int g_free_on=0;                  /* ini randomizer_free, menu 'PRTq': logic by what each place needs (free_fill) */
 static int g_start_valley=0;              /* ini randomizer_start_valley, menu 'PRTt': Vi-O-La suit + Vi-O-La from the start */
+static int g_spread_on=0;                /* with small crystals: single items nobody needs lie in few of them (spread) */
 static int g_story_on=0;                 /* the port's "After the Story": free order that reckons with its start (story_reqs). Off: rounds of before; 1: rounds from before
                                              it knew what opens the shrines; 2: that too; 3: and items she needs may lie in crystals that the map shows */
 static int g_open_on=0;                  /* ini randomizer_open, menu 'PRTr': open world (base camp scenes without story step, item slots by what they need) */
@@ -409,6 +410,20 @@ static int pb_fix(const u32* keys, int n, int* slotc, u32 seed){
   if(npb){ int q=pbs[xs(&x)%(u32)npb]; u8 t=g_pk[c]; g_pk[c]=g_pk[q]; g_pk[q]=t; return 1; }
   for(int s=0;s<n;s++) if(slotc[s]==4){ slotc[s]=g_pk[c]; g_pk[c]=4; return 1; }   /* every power bomb in slots that need one */
   return -1; }
+/* With the crystals of 6 nearly all places are in Sol Valley, and so would be nine of ten items that the fill leaves to chance: those nobody needs, with
+   logic off all of them. Those that came to lie in a crystal get another place: any that is no crystal, or one of SPREAD_CRYSTALS drawn from all
+   of them: about half of them then lie in the other areas. What was there takes theirs. Only expansions and crystals trade with them and never a power bomb, so what can be reached stays */
+#define SPREAD_CRYSTALS 150
+static void spread(int n, int* slotc, u32 seed){
+  static int at[MAXP], cand[MAXE+MAXP]; int k=0, nc=0; u32 x=seed*0x9e3779b1u^0x7f4a7c15u; if(!x) x=1;
+  #define SPREAD_FREE(c) ((c)<NKIND && (c)!=4)
+  for(int s=0;s<n;s++) if(SPREAD_FREE(slotc[s])) cand[nc++]=s;
+  for(int p=0;p<g_np;p++){ if(g_po[p]>=K_CRYS0) at[k++]=p; else if(SPREAD_FREE(g_pk[p])) cand[nc++]=n+p; }
+  for(int i=0;i<SPREAD_CRYSTALS && k;i++){ int j=(int)(xs(&x)%(u32)k); if(SPREAD_FREE(g_pk[at[j]])) cand[nc++]=n+at[j]; at[j]=at[--k]; }
+  #undef SPREAD_FREE
+  for(int p=0;p<g_np && nc;p++){ int c=g_pk[p]; if(g_po[p]<K_CRYS0 || c<NKIND || (g_logic_on && c_bit(c))) continue;
+    int j=(int)(xs(&x)%(u32)nc), l=cand[j]; cand[j]=cand[--nc];
+    if(l<n){ g_pk[p]=(u8)slotc[l]; slotc[l]=c; } else { g_pk[p]=g_pk[l-n]; g_pk[l-n]=(u8)c; } } }
 static void mix_fill(const u32* keys, int n, u32 seed){
   if(n>MAXE) n=MAXE; memcpy(g_keys,keys,sizeof(u32)*(size_t)n); g_nkeys=n;
   if(g_np<0){ places_load(); if(g_story_on && g_nreq) story_reqs(); }
@@ -429,6 +444,7 @@ static void mix_fill(const u32* keys, int n, u32 seed){
   if(q!=npool) LOG("randomizer: %d content(s) left over (cannot happen)\n",npool-q);
   if(g_logic_on){ int f=pb_fix(keys,n,slotc,seed); if(f>0) LOG("randomizer: logic: a power bomb expansion moved to a place that needs none\n");
     else if(f<0) LOG("randomizer: logic: no place for a power bomb that needs none\n"); } }
+  if(g_spread_on && g_c6_on && g_np>0) spread(n,slotc,seed);
   for(int s=0;s<n;s++) add(keys[s], slotc[s]>=NKIND? g_keys[slotc[s]-NKIND] : CMARK|(u32)slotc[s]);
   memcpy(g_slotc,slotc,sizeof(int)*(size_t)n);
   RC_FILLED();

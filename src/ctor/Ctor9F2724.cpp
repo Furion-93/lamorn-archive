@@ -26,7 +26,7 @@ Pair2 Fn_71009F2724(Obj9F2724* self) {
         m48 = 1;
         m47 = 0;
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u32 r1 = CInputStream_ReadLong(self);
             u64 r2 = CInputStream_ReadShort(self);

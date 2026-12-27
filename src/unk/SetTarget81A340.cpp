@@ -1,5 +1,6 @@
 // Stores a target index and resets a blend factor, then tells the listener whether an active object
 // now has a target. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 struct Listener81A340 {
@@ -22,11 +23,10 @@ struct Targeter81A340 {
     void SetTarget(void* unused, s32 target);  // 0x710081A340
 };
 
-// M: clang tests the target first in the ccmp chain and keeps the listener in x8
 // 0x710081A340
 void Targeter81A340::SetTarget(void* unused, s32 target) {
-    mTarget = target;
+    mTarget = Opaque(target);
     mBlend = 0.5f;
     if (Listener81A340* l = mListener)
-        l->Changed(mSource, (mState & 0xF8) == 0xD8 && target != -1);
+        l->Changed(mSource, (mState & 0xF8) == 0xD8 && Opaque(target) != -1);
 }

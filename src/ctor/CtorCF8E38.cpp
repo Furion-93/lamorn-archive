@@ -20,24 +20,24 @@ struct ObjCF8E38 {
 Floats3f InitCF8E38(ObjCF8E38* self, u8* a1, u8* a2);
 
 // 0x7100CF8E38
-Floats3f InitCF8E38(ObjCF8E38* self, u8* a1, u8* a2) {
+[[gnu::cold]] Floats3f InitCF8E38(ObjCF8E38* self, u8* a1, u8* a2) {
     // frame: entry sp - 0x40
-    alignas(4) u8 loc4[0xC];
-    f32 v0 = At<f32>(a2, 0xC);
-    f32 v1 = At<f32>(a2, 0x1C);
+    alignas(4) u8 loc4[0xC];  // cold
     f32 v2 = At<f32>(a1, 0);
-    f32 v3 = At<f32>(a1, 0x4);
+    f32 m2;  // warm 1
+    f32 v0 = At<f32>(a2, 0xC);
+    f32 v1 = At<f32>(a2, 0x1C);  // warm 100
     f32 v4 = At<f32>(a2, 0x2C);
-    f32 v5 = At<f32>(a1, 0x8);
+    f32 v3 = At<f32>(a1, 0x4);
+    f32 m1;
     At<f32>(loc4, 0) = v0 - v2;
+    f32 v5 = At<f32>(a1, 0x8);
     At<f32>(loc4, 0x4) = v1 - v3;
     At<f32>(loc4, 0x8) = v4 - v5;
     Floats3f r0 = Vec3Length(loc4);
     u64 v6 = self->mUnk08;
-    f32 v7 = At<f32>(v6, 0x98);
-    f32 m0;
-    f32 m1;
-    f32 m2;
+    [[gnu::nodebug]] f32 v7 = At<f32>(v6, 0x98);
+    f32 m0;  // warm 100
     if (!(r0.f0 > v7)) {
         m0 = 0.0f;  // cold
         m1 = 0.0f;  // cold
@@ -47,7 +47,9 @@ Floats3f InitCF8E38(ObjCF8E38* self, u8* a1, u8* a2) {
         f32 t4 = (r0.f0 - v7) * r1;
         Floats3f r2 = SafeNormalized(loc4);
         m0 = t4 * r2.f0;
-        m1 = t4 * r2.f1;
+        auto lhs = t4;  // warm 100
+        auto rhs = r2.f1;
+        m1 = lhs * rhs;
         m2 = t4 * r2.f2;
     }
     return {m0, m1, m2};

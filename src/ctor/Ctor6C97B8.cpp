@@ -44,14 +44,14 @@ Floats3f Init6C97B8(Obj6C97B8* self, u8* a1, f32 f0);
 Floats3f Init6C97B8(Obj6C97B8* self, u8* a1, f32 f0) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x10);
     ((void (*)(u64))v3)(v1);
     u32 v4 = self->mUnk1C;
-    u64 t3 = (u64)((u64)v4 & 0x1FFFFull);
+    u64 t3 = (u32)v4 & 0x1FFFFu;
     u64 v5 = At<u64>((void*)v1, 0x20);
     u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
     u64 v6 = At<u64>((void*)t5, 0x0);

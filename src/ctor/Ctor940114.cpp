@@ -113,7 +113,7 @@ u64 Fn_7100940114(Obj940114* self, u64 a1) {
         goto tail0;  // warm 1
     }
     {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v8 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v8 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v9 = At<u64>(t2, 0);
         if (v9 == 0) {

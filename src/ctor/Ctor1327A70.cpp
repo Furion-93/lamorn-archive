@@ -29,57 +29,52 @@ struct Obj1327A70 {
 u64 Init1327A70(Obj1327A70* self, u8* a1, f32 f0);
 
 // 0x7101327A70
-u64 Init1327A70(Obj1327A70* self, u8* a1, f32 f0) {
+[[gnu::cold]] u64 Init1327A70(Obj1327A70* self, u8* a1, f32 f0) {
     alignas(16) u8 frame[0x20];
-    u64 t0 = (u64)(a1) + 0x6F0268ull;
-    u64 v0 = At<u64>(t0, 0);
-    u64 v1 = At<u64>(v0, 0x20);
+    u64 v1 = At<u64>((At<u64>(((u64)(a1) + 0x6F0268ull), 0)), 0x20);
     void* m12;
     u32 m13;
     u64 m10;
     if (v1 == 0) {
-        Fn_7101328A0C(self, a1, 0x68ECF9FE, 0.0f);
-        u64 r1 = Fn_7101328A0C(self, a1, 0x8397A442, 0.0f);
-        m12 = self;
-        m13 = 0;
-        m10 = r1;
+        Fn_7101328A0C(self, a1, 0x68ECF9FE, 0.0f);  // cold
+        u64 r1 = Fn_7101328A0C(self, a1, 0x8397A442, 0.0f);  // cold
+        m12 = self;  // cold
+        m13 = 0;  // cold
+        m10 = r1;  // cold
     } else {
         u64 r2 = Fn_71007A5040(v1, a1);
         void* m8;
         u32 m9;
         u64 m6;
         if (r2 == 0) {
-            Fn_7101328A0C(self, a1, 0x68ECF9FE, 0.0f);
-            u64 r4 = Fn_7101328A0C(self, a1, 0x8397A442, 0.0f);
-            m8 = self;
-            m9 = 0;
-            m6 = r4;
+            Fn_7101328A0C(self, a1, 0x68ECF9FE, 0.0f);  // cold
+            u64 r4 = Fn_7101328A0C(self, a1, 0x8397A442, 0.0f);  // cold
+            m8 = self;  // cold
+            m9 = 0;  // cold
+            m6 = r4;  // cold
         } else {
-            u32 v2 = At<u8>(r2, 0x1B4);
-            void* m4;
+            u32 v2 = At<u8>(r2, 0x1B4);  // cold
+            void* m4;  // cold
             u32 m5;
             u64 m2;
-            if (v2 == 0) {
-                Fn_7101328A0C(self, a1, 0x68ECF9FE, 0.0f);
-                u64 r6 = Fn_7101328A0C(self, a1, 0x8397A442, 0.0f);
-                m4 = self;
-                m5 = 0;
-                m2 = r6;
+            if (v2 == 0) {  // cold
+                Fn_7101328A0C(self, a1, 0x68ECF9FE, 0.0f);  // cold
+                u64 r6 = Fn_7101328A0C(self, a1, 0x8397A442, 0.0f);  // cold
+                m4 = self;  // cold
+                m5 = 0;  // cold
+                m2 = r6;  // cold
             } else {
-                u32 v3 = self->mUnkC5;
+                u32 v3 = self->mUnkC5;  // cold
                 u64 m0;
-                if (v3 == 0) {
-                    u64 r7 = Fn_7101327FF0(self, a1);
-                    m0 = r7;
+                if (v3 == 0) {  // cold
+                    u64 r7 = Fn_7101327FF0(self, a1);  // cold
+                    m0 = r7;  // cold
                 } else {
                     new (frame) Result(Fn_71013280C8(a1, f0));
                     Fn_710132825C(self, a1, frame);
                     Floats3f r10 = Fn_71013284A8(self, a1, frame);
                     u64 r11 = Fn_7101328788(self, a1, frame, r10.f0, r10.f1, r10.f2);
-                    u32 v4 = At<u8>(frame, 0x18);
-                    u32 v5 = At<u8>(frame, 0x1A);
-                    u32 t1 = (u32)((v4 != 0 && v5 != 0) ? 1 : 0);
-                    self->mUnkC4 = (u8)t1;
+                    self->mUnkC4 = (u8)(u32)((u32)(((u32)(At<u8>(frame, 0x18)) != 0 && (u32)(At<u8>(frame, 0x1A)) != 0) ? 1 : 0));
                     m0 = r11;
                 }
                 m4 = self;

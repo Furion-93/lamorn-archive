@@ -19,7 +19,7 @@ u32 Get5C4328(Obj5C4328* self, u64 a1);
 u32 Get5C4328(Obj5C4328* self, u64 a1) {
     u32 v0 = self->mUnk158;
     if ((u32)(v0 + 1) != 0) {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));  // cold
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));  // cold
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);  // cold
         u64 v1 = At<u64>(t2, 0);  // cold
         u64 m3;  // cold
@@ -57,7 +57,7 @@ u32 Get5C4328(Obj5C4328* self, u64 a1) {
             m22 = 0;  // cold
             m20 = (u64)self;  // cold
         } else {
-            u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v5 & 0x1FFFFull)));
+            u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v5 & 0x1FFFFu)));
             u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
             u64 v6 = At<u64>(t7, 0);
             u32 m19;

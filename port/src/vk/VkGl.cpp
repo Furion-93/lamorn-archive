@@ -1309,6 +1309,9 @@ void Swap(int interval) {
 }
 
 bool PipelineReady(unsigned mode) { return Prepared(mode); }
+bool MissingReady() { return LeftOutReady(); }
+void SetSlowCompile(int ms) { gDev.slowCompile = ms, gDev.cacheControl = false; }
+void ForgetMissing() { ForgetLeftOut(); }
 void HurryProgram(unsigned program, bool effect) {
     const auto p = ProgramOf(program, false);
     if (p && p->job) HurryLink(p->job, effect);

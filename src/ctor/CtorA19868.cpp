@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -17,16 +18,17 @@ void* InitA19868(ObjA19868* self, u8* a1) {
     alignas(8) u8 loc18[8];
     void* m0;
     if ((u64)self == (u64)a1) {
-        m0 = self;
+        m0 = self;  // warm 1
     } else {
         Fn_7100A198D0(self);
-        At<u64>(loc18, 0) = self->mUnk18;
-        u64 v2 = At<u64>(a1, 0x18);
+        asm volatile("" ::: "memory");
+        At<u64>(loc18, 0) = self->mUnk18;  // warm 100
         u64 l0 = At<u64>(a1, 0x10);
-        for (;;) {
+        u64 v2 = At<u64>(a1, 0x18);
+        for (;;) {  // warm 1
             if (l0 != v2) {
-                Fn_7100A1991C(self, loc18, (u8*)l0 + 0x10);
-                l0 = At<u64>(l0, 0x8);
+                Fn_7100A1991C(self, loc18, (u8*)l0 + 0x10);  // cold
+                l0 = Opaque(At<u64>(l0, 0x8));  // cold
                 continue;
             } else {
                 break;

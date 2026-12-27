@@ -24,7 +24,9 @@ u64 Init128F350(Obj128F350* self, u64 a1, f32 f0, u64 a2) {
         return r0;
     }
     self->mUnk100 = FloatPair(12.0f, 10.0f);
+    u8* field1 = (u8*)self + 0x40;
+    asm volatile("" : : "r"(field1));
     self->mUnk108 = FloatBits(0.005f);
     f32 r1 = Fn_7101208218(r0);
-    return Init12165F0(a1, v0, (u8*)self + 0x40, a2, r1, At<f32>(r0, 0x384), f0);
+    return Init12165F0(a1, v0, field1, a2, r1, At<f32>(r0, 0x384), f0);
 }

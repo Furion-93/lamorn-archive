@@ -16,7 +16,7 @@ struct Obj1B3E64 {
 u64 Fn_71001B3E64(Obj1B3E64* self, u64 a1, f32 f0) __asm__("Fn_71001B3E64");
 
 // 0x71001B3E64
-u64 Fn_71001B3E64(Obj1B3E64* self, u64 a1, f32 f0) {
+[[gnu::cold]] u64 Fn_71001B3E64(Obj1B3E64* self, u64 a1, f32 f0) {
     const SoundCurve* curve = (const SoundCurve*)((u8*)self->mUnk30 + 0x58);
     return Fn_71001B3F50(self, a1, curve->Evaluate(f0, nullptr));
 }

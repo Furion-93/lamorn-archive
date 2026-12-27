@@ -38,7 +38,7 @@ Floats3f Fn_71002C76A0(Obj2C76A0* self, Arg1_2C76A0* a1, f32 f0) {
         goto tail0;  // cold
     }
     {
-        u8* t1 = (u8*)((u64)((u64)self + (((u64)v0 & 0x1FFFFull) << 4)));
+        u8* t1 = (u8*)((u64)((u64)self + (((u32)v0 & 0x1FFFFu) << 4)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u8* v1 = At<u8*>(t2, 0);
         if (v1 == 0) {

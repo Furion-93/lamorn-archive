@@ -66,7 +66,7 @@ void Fn_71002A6FF0(Obj2A6FF0* self, u8* a1, u8* a2, u64 a3, u8* a4, u64 a5) {
             if (!(v4 != v2)) {
                 u32 v5 = At<u32>(a4, 0x34);
                 if (!((u32)(v5 + 0x1u) == 0)) {
-                    u64 t2 = (u64)((u64)v5 & 0x1FFFFull);
+                    u64 t2 = (u32)v5 & 0x1FFFFu;
                     u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t2];
                     u64 v6 = At<u64>((void*)t4, 0x0);
                     if (!(v6 == 0)) {
@@ -160,7 +160,7 @@ void Fn_71002A6FF0(Obj2A6FF0* self, u8* a1, u8* a2, u64 a3, u8* a4, u64 a5) {
                                                 m37 = 0x0;
                                                 goto tail1;
                                             }
-                                            u64 t11 = (u64)((u64)v21 & 0x1FFFFull);
+                                            u64 t11 = (u32)v21 & 0x1FFFFu;
                                             u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                                             u64 v22 = At<u64>((void*)t13, 0x0);
                                             if (!(v22 == 0)) {

@@ -1,10 +1,10 @@
-// The length of one entry (virtual +0x70, seconds) of an owner's table in frames at 60 per second; 0
-// for an index outside the table or an empty slot. Names are guesses.
+// The speed of an animation, as its virtual function +0x70 gives it, times 60 (units per frame to units per second, a
+// guess); 0 when there is no such animation. For OG_ForwardLocomotion. Names are guesses.
 #include "types.h"
 
-struct Owner9A0EE8;
+struct AnimationSet;
 
-struct Entry9A0EE8 {
+struct Animation {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -19,29 +19,33 @@ struct Entry9A0EE8 {
     virtual void Unk58();
     virtual void Unk60();
     virtual void Unk68();
-    virtual f32 Seconds(Owner9A0EE8* owner);  // +0x70
+    virtual f32 GetSpeed(AnimationSet* set);  // +0x70
 };
 
-struct Table9A0EE8 {
+struct AnimationTable {
     u8 _00[0x3C];
-    u16 count;               // 0x3C
+    u16 mCount;  // 0x3C
     u8 _3E[0xA];
-    Entry9A0EE8** entries;  // 0x48
+    Animation** mAnimations;  // 0x48
 };
 
-struct Owner9A0EE8 {
+struct AnimationSet {
     u64 _00;
-    Table9A0EE8* table;  // 0x08
+    AnimationTable* mTable;  // 0x08
 
-    f32 Frames(s32 index);  // 0x71009A0EE8
+    f32 GetSpeedOf(s32 index) __asm__("_ZN11Owner9A0EE86FramesEi");  // 0x71009A0EE8
 };
 
 // 0x71009A0EE8
-f32 Owner9A0EE8::Frames(s32 index) {
-    if (index < 0 || index >= table->count)
+f32 AnimationSet::GetSpeedOf(s32 index) {
+    if (index < 0)
         return 0.0f;
-    Entry9A0EE8* e = table->entries[index];
-    if (!e)
+    s32 count = mTable->mCount;
+    asm("" : "+r"(count));
+    if (count <= index)
         return 0.0f;
-    return e->Seconds(this) * 60.0f;
+    Animation* animation = mTable->mAnimations[index];
+    if (!animation)
+        return 0.0f;
+    return animation->GetSpeed(this) * 60.0f;
 }

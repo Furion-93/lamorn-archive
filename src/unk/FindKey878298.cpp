@@ -27,9 +27,8 @@ struct KeyTable878298 {
 };
 
 // the index is the entry count when nothing matches (and 0 for an empty table)
-// M: loop rotation and the duplicated return tails differ
 // 0x7100878298
-OptIndex878298 KeyTable878298::Find(const Key878298* key) const {
+OptIndex878298 KeyTable878298::Find(const Key878298* key) const {  // hot 1
     u32 n = mCount;
     u32 index = 0;
     bool found = false;
@@ -39,14 +38,14 @@ OptIndex878298 KeyTable878298::Find(const Key878298* key) const {
             u64 i = 0;
             do {
                 if (e->mKey->a == key->a && e->mKey->b == key->b) {
-                    index = (u32)i;  // warm 10
-                    found = true;  // warm 10
-                    break;  // warm 10
+                    index = (u32)i;
+                    found = true;
+                    break;
                 }
-                i++;
-                e++;
+                i++;  // count 3000
+                e++;  // count 3000
             } while (i != n);
         }
     }
-    return {index, found};
+    return {index, found};  // cold
 }

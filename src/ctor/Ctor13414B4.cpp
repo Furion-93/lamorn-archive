@@ -97,7 +97,7 @@ u64 Init13414B4(Obj13414B4* self, u8* a1, f32 f0) {
         if ((u32)(v7 + 0x1u) == 0) {
             m244 = (u64)(u64)self;
         } else {
-            u64 t9 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t9 = (u32)v7 & 0x1FFFFu;
             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
             u64 v8 = At<u64>((void*)t11, 0x0);
             u64 m238;
@@ -177,7 +177,7 @@ u64 Init13414B4(Obj13414B4* self, u8* a1, f32 f0) {
                             if ((u32)(v18 + 0x1u) == 0) {
                                 m215 = r0;
                             } else {
-                                u64 t21 = (u64)((u64)v18 & 0x1FFFFull);
+                                u64 t21 = (u32)v18 & 0x1FFFFu;
                                 u64 t23 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t21];
                                 u64 v19 = At<u64>((void*)t23, 0x0);
                                 u64 m211;

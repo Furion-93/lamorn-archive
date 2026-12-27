@@ -69,7 +69,7 @@ u32 Fn_7100D1FDB0(ObjD1FDB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
             if ((u32)(v5 + 1) == 0) {
                 goto tail1;
             } else {
-                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v5 & 0x1FFFFull)]);
+                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v5 & 0x1FFFFu)]);
                 u8* v6 = At<u8*>(t3, 0);
                 if (v6 == 0) {
                     goto tail1;
@@ -129,7 +129,7 @@ u32 Fn_7100D1FDB0(ObjD1FDB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                                 if ((u32)(v14 + 1) == 0) {
                                     goto tail1;
                                 } else {
-                                    u64 t10 = (u64)v14 & 0x1FFFFull;
+                                    u64 t10 = (u32)v14 & 0x1FFFFu;
                                     u8* t12 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t10]);
                                     u64 v15 = At<u64>(t12, 0);
                                     if (v15 == 0) {

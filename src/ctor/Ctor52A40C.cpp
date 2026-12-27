@@ -120,7 +120,7 @@ void Init52A40C(Obj52A40C* self, u8* a1) {
         At<u32>(self, 0xC) = t5;
     }
     if ((s32)(u32)t4 >= (s32)1) {
-        u64 l4 = (u64)t5;
+        u32 l4 = (u64)t5;
         for (;;) {
             Fn_710052A85C(frame, 4, a1);
             Fn_710052A720((u8*)self + 0x8, frame);

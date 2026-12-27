@@ -68,7 +68,7 @@ u32 Fn_7100CDEB7C(ObjCDEB7C* self, u64 a1, u64 a2) {
             u64 r4 = DestroyObject301C94(frame + 0x50);
             return r4;
         } else {
-            u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnkD78 & 0x1FFFFull)));
+            u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnkD78 & 0x1FFFFu)));
             u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
             u64 v7 = At<u64>(t6, 0);
             u64 r5 = ((u64 (*)(u64))VtableEntry(v7, 0x10))(v7);

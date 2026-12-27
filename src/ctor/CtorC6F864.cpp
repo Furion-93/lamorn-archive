@@ -41,15 +41,9 @@ f32 Fn_7100C6F864(ObjC6F864* self, u64 a1) {
             f32 r1 = EvaluateCurveRaw(v4 + 0x8, 0, t0);
             u32 v5 = (u32)(s8)At<u8>(v4, 0x32);
             f32 m22;
-            if (v5 == 1) {
-                f32 v6 = At<f32>(v4, 0x28);  // cold
-                f32 v7 = At<f32>(v4, 0x2C);  // cold
-                f32 t2 = ((v6 - r1) >= 0.0f) ? v6 : r1;  // cold
-                f32 t4 = ((t2 - v7) >= 0.0f) ? v7 : t2;  // cold
-                m22 = t4;  // cold
-            } else {
-                f32 m16;
-                if (v5 == 2) {
+            switch ((s32)v5) {
+                case 2: {
+                    f32 m16;
                     f32 v8 = At<f32>(v4, 0x28);  // cold
                     f32 v9 = At<f32>(v4, 0x2C);  // cold
                     f32 t5 = v9 - v8;  // cold
@@ -60,7 +54,7 @@ f32 Fn_7100C6F864(ObjC6F864* self, u64 a1) {
                         f32 m5;
                         if (r1 > (v9 + 1.1920928955078125e-07f)) {
                             f32 t8 = (r1 - v9) / t5;  // cold
-                            u32 t9 = t8 != t8 ? 0 : t8 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t8 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t8;  // cold
+                            u32 t9 = (s32)t8;  // cold
                             f32 t11 = (f32)(s32)(t9 + 1);  // cold
                             f32 t12 = __builtin_elementwise_fma(-t5, t11, r1);  // cold
                             m5 = t12;  // cold
@@ -70,7 +64,7 @@ f32 Fn_7100C6F864(ObjC6F864* self, u64 a1) {
                                 m1 = r1;
                             } else {
                                 f32 t15 = (r1 - v8) / t5;
-                                u32 t16 = t15 != t15 ? 0 : t15 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t15 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t15;
+                                u32 t16 = (s32)t15;
                                 u32 t17 = (u32)(((s32)(t16 - 0) < 0) ? -t16 : t16);
                                 f32 t19 = (f32)(s32)(t17 + 1);
                                 f32 t20 = __builtin_elementwise_fma(t5, t19, r1);
@@ -81,10 +75,23 @@ f32 Fn_7100C6F864(ObjC6F864* self, u64 a1) {
                         m10 = m5;
                     }
                     m16 = m10;  // cold
-                } else {
-                    m16 = r1;
+                    m22 = m16;
+                    break;
                 }
-                m22 = m16;
+                case 1: {
+                    f32 v6 = At<f32>(v4, 0x28);  // cold
+                    f32 v7 = At<f32>(v4, 0x2C);  // cold
+                    f32 t2 = ((v6 - r1) >= 0.0f) ? v6 : r1;  // cold
+                    f32 t4 = ((t2 - v7) >= 0.0f) ? v7 : t2;  // cold
+                    m22 = t4;  // cold
+                    break;
+                }
+                default: {
+                    f32 m16;
+                    m16 = r1;
+                    m22 = m16;
+                    break;
+                }
             }
             u64 v10 = self->mUnk28;
             f32 m24;

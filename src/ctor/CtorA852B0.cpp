@@ -56,7 +56,7 @@ RetA852B0 Fn_7100A852B0(ObjA852B0* self, u8* a1, Arg2_A852B0* a2) {
             m96 = 1;
             m94 = (u64)self;
         } else {
-            u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
             u64 v2 = At<u64>(t2, 0);
             u32 m89;
@@ -137,7 +137,7 @@ RetA852B0 Fn_7100A852B0(ObjA852B0* self, u8* a1, Arg2_A852B0* a2) {
                                                 if ((u32)(v10 + 1) == 0) {
                                                     m5 = 0;
                                                 } else {
-                                                    u64 t14 = (u64)((u64)v10 & 0x1FFFFull);
+                                                    u64 t14 = (u32)v10 & 0x1FFFFu;
                                                     u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                                                     u64 v11 = At<u64>(t16, 0);
                                                     u64 m3;

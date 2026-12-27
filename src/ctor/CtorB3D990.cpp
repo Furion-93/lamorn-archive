@@ -23,37 +23,31 @@ u64 InitB3D990(ObjB3D990* self, u64 a1, u8* a2);
 // 0x7100B3D990
 u64 InitB3D990(ObjB3D990* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 != 0x625A8A2Cu) {
-                if (v0 == 0x49434D50u) {
-                    return Node55868C_ClearPending(self);
-                }
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                }
-                return HandleICTV(self);
+    switch (v0) {
+        case 0xC3C0CE3A:  // cold
+            return Fn_7100B3DADC(self, a1);  // cold
+        case 0x625A8A2C:  // cold
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
+                return (u64)self;  // cold
+            }  // cold
+            return Fn_7100B3DC48(self, a1);  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            return Node55868C_ClearPending(self);  // cold
+        case 0x5844454C: {  // 'XDEL'
+            u64 v2 = self->mUnk48;
+            if (v2 != 0) {
+                ((void (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
             }
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-                return (u64)self;
-            }
-            return Fn_7100B3DC48(self, a1);
+            self->mUnk48 = 0;
+            return Sound5EA7AC_Stop(self);
         }
-        if (v0 != 0xC3C0CE3Au) {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
-            }
-            if (v0 != 0x41435456u) {
-                return Fn_710042FD18(self);
-            }
-            return HandleACTV(self);
-        }
-        return Fn_7100B3DADC(self, a1);
+        default:  // cold
+            return Fn_710042FD18(self);  // cold
     }
-    u64 v2 = self->mUnk48;
-    if (v2 != 0) {
-        ((void (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
-    }
-    self->mUnk48 = 0;
-    return Sound5EA7AC_Stop(self);
 }

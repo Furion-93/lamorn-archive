@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
@@ -10,10 +11,10 @@ struct Result {
 
 extern u8 Vtable_7101775078[] __asm__("g_7101775078");
 extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
-u64 AllocGameMemory(u64, u64, u64, u64) __asm__("_Z15AllocGameMemoryijiPi");
-void ConstructRecordB63290(void*, u64, u64) __asm__("_ZN12RecordB63290C1EPKm");
+u64 AllocGameMemory(u64, u64, u32, u64) __asm__("_Z15AllocGameMemoryijiPi");
+void ConstructRecordB63290(void*, u64, s32) __asm__("_ZN12RecordB63290C1EPKm");
 void AcquireReadLock(void*) __asm__("_ZN2nn2os15AcquireReadLockEPNS0_20ReaderWriterLockTypeE");
-void ReleaseReadLock(void*) __asm__("_ZN2nn2os15ReleaseReadLockEPNS0_20ReaderWriterLockTypeE");
+NOCAPTURE void ReleaseReadLock(void*) __asm__("_ZN2nn2os15ReleaseReadLockEPNS0_20ReaderWriterLockTypeE");
 
 struct ObjB63080 {
     u8 mPad00[0x38];
@@ -33,32 +34,33 @@ struct RetB63080 {
 RetB63080 InitB63080(ObjB63080* self, u32 a1);
 
 // 0x7100B63080
-RetB63080 InitB63080(ObjB63080* self, u32 a1) {  // hot 100000
+[[gnu::cold]] RetB63080 InitB63080(ObjB63080* self, u32 a1) {  // hot 100000
+    u64 m49;
     RetB63080 ret;
     AcquireReadLock((u8*)self + 0x8);
     u64 v0 = self->mUnk40;
     u64 v1 = (u64)(s32)self->mUnk38;
     u64 t0 = (u64)&((Stride<16>*)(v0))[v1];
     u8* m11;
-    if ((s32)(u32)v1 < (s32)1) {
+    auto lhs = (s32)(u32)v1;
+    auto rhs = (s32)1;
+    if (rhs > lhs) {
         m11 = (u8*)(v0);
     } else {
         u64 m5;
-        u64 l0 = v1 & 0xFFFFFFFFFFFFFFFull;
+        u64 l0 = Opaque(v1 & 0xFFFFFFFFFFFFFFFull);
         u64 l1 = 0;
         u64 l2 = v0;
         bool again;
 #pragma nounroll
         do {  // warm
             u64 t2 = l0 >> 1;  // warm
-            u64 t3 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l0 >> 1));  // warm
-            u64 t4 = l0 + t3;  // warm
             u64 t5 = (u64)&((Stride<16>*)(l2))[t2];  // warm
             u32 v2 = At<u32>((void*)t5, 0xC);  // warm
             u64 t6 = t5 + 0x10ull;  // warm
-            u64 t7 = (u64)((v2 < (u32)a1) ? t4 : t2);  // warm
+            u64 t7 = (u64)((v2 < (u32)a1) ? (u64)(l0 + ((u64)(0xFFFFFFFFFFFFFFFFull ^ (l0 >> 1)))) : t2);  // warm
+            again = (s64)(u64)((u64)((v2 < (u32)a1) ? (u64)(l0 + ((u64)(0xFFFFFFFFFFFFFFFFull ^ (l0 >> 1)))) : t2)) > (s64)0;  // warm
             u64 t8 = (u64)((v2 < (u32)a1) ? t6 : l2);  // warm
-            again = (s64)t7 > (s64)0;  // warm
             m5 = t8;  // warm
             l0 = t7;  // warm
             l1 = t2;  // warm
@@ -97,24 +99,19 @@ RetB63080 InitB63080(ObjB63080* self, u32 a1) {  // hot 100000
         u64 v7 = self->mUnk80;
         u64 v8 = (u64)(s32)self->mUnk78;
         u64 t17 = (u64)(v7 + (u64)(s64)(s32)(u32)v8 * (u64)(s64)(s32)0x28u);
-        u64 m49;
-        if ((s32)(u32)v8 < (s32)1) {
+        if ((s32)(u32)v8 <= (s32)0) {
             m49 = v7;
         } else {
-            u64 t18 = (u64)&((f32*)(v8))[v8];
-            u64 t19 = t18 << 3;
-            u64 t20 = (u64)(((unsigned __int128)(u64)t19 * (unsigned __int128)(u64)0xCCCCCCCCCCCCCCCDull) >> 64);
+            u64 t20 = (u64)(((unsigned __int128)(u64)(((u64)&((f32*)(v8))[v8]) << 3) * (unsigned __int128)(u64)0xCCCCCCCCCCCCCCCDull) >> 64);
             u64 m42;
             u64 l3 = t20 >> 5;
             u64 l4 = 0;
             u64 l5 = v7;
             for (;;) {
                 u64 t22 = l3 >> 1;
-                u64 t23 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-                u64 t24 = l3 + t23;
                 u64 t25 = l5 + t22 * 0x28ull;
                 u32 v9 = At<u32>((void*)t25, 0);
-                u64 t26 = (u64)((v9 < (u32)a1) ? t24 : t22);
+                u64 t26 = (u64)((v9 < (u32)a1) ? (l3 + ((u64)(0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1)))) : t22);
                 u64 t27 = (u64)((v9 < (u32)a1) ? (u64)((u64)t25 + 0x28) : l5);
                 if ((s64)t26 > (s64)0) {
                     l3 = t26;
@@ -150,7 +147,7 @@ RetB63080 InitB63080(ObjB63080* self, u32 a1) {  // hot 100000
         }
         tail4:;
         {
-            ReleaseReadLock((u8*)self + 0x48);
+            ReleaseReadLock(0x48 + (u8*)self);
             At<u64>(&ret, 0x0) = 0;
             At<void*>(&ret, 0x8) = kEmptyOwner;
             ADD_REF_COUNT(kEmptyOwner);

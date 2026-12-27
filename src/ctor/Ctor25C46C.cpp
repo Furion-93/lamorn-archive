@@ -87,7 +87,7 @@ u32 Fn_710025C46C(Obj25C46C* self, u64 a1) {
             goto tail2;
         }
         {
-            u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
+            u64 t5 = (u32)v6 & 0x1FFFFu;
             u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v7 = At<u64>((void*)t7, 0x0);
@@ -190,7 +190,7 @@ u32 Fn_710025C46C(Obj25C46C* self, u64 a1) {
                 goto tail14;
             }
             {
-                u64 t15 = (u64)((u64)v20 & 0x1FFFFull);
+                u64 t15 = (u32)v20 & 0x1FFFFu;
                 u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
                 u64 t17 = (u64)((u8*)t16) + 0x570160ull;
                 u64 v21 = At<u64>((void*)t17, 0x0);
@@ -287,7 +287,7 @@ u32 Fn_710025C46C(Obj25C46C* self, u64 a1) {
                     goto tail25;
                 }
                 {
-                    u64 t24 = (u64)((u64)v34 & 0x1FFFFull);
+                    u64 t24 = (u32)v34 & 0x1FFFFu;
                     u64 t25 = (u64)((Stride<16>*)(u64)a1 + t24);
                     u64 t26 = (u64)((u8*)t25) + 0x570160ull;
                     u64 v35 = At<u64>((void*)t26, 0x0);
@@ -389,7 +389,7 @@ u32 Fn_710025C46C(Obj25C46C* self, u64 a1) {
                         goto tail36;
                     }
                     {
-                        u64 t34 = (u64)((u64)v51 & 0x1FFFFull);
+                        u64 t34 = (u32)v51 & 0x1FFFFu;
                         u64 t35 = (u64)((Stride<16>*)(u64)a1 + t34);
                         u64 t36 = (u64)((u8*)t35) + 0x570160ull;
                         u64 v52 = At<u64>((void*)t36, 0x0);
@@ -486,7 +486,7 @@ u32 Fn_710025C46C(Obj25C46C* self, u64 a1) {
                             goto tail47;
                         }
                         {
-                            u64 t43 = (u64)((u64)v65 & 0x1FFFFull);
+                            u64 t43 = (u32)v65 & 0x1FFFFu;
                             u64 t44 = (u64)((Stride<16>*)(u64)a1 + t43);
                             u64 t45 = (u64)((u8*)t44) + 0x570160ull;
                             u64 v66 = At<u64>((void*)t45, 0x0);

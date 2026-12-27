@@ -74,7 +74,7 @@ Pair2 Fn_710061A914(Obj61A914* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32
         u64 l0 = m4;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(frame, 0x1C) = 0x0;
@@ -221,10 +221,10 @@ Pair2 Fn_710061A914(Obj61A914* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32
                                 u64 m21;
                                 u64 m22;
                                 u64 m18;
-                                u64 l4 = m14;
+                                u32 l4 = m14;
                                 u64 l5 = t9;
                                 u64 l6 = t11;
-                                u64 l7 = (u64)m17;
+                                u32 l7 = (u64)m17;
                                 for (;;) {
                                     Pair2 p5 = Fn_710054CB84(self);
                                     u64 r5 = p5.x;
@@ -416,10 +416,10 @@ Pair2 Fn_710061A914(Obj61A914* self, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32
                         u64 m41;
                         u64 m42;
                         u64 m38;
-                        u64 l8 = m34;
+                        u32 l8 = m34;
                         u64 l9 = t23;
                         u64 l10 = t25;
-                        u64 l11 = (u64)m37;
+                        u32 l11 = (u64)m37;
                         for (;;) {
                             Pair2 p11 = Fn_710054C6A4(self);
                             u64 r11 = p11.x;

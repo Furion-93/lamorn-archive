@@ -50,7 +50,7 @@ void Fn_7100856DB8(Obj856DB8* self, u8* a1) {
         for (;;) {
             u32 v7 = At<u32>(frame, 0x60);
             if (!((u32)(v7 + 1) == 0)) {
-                u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v7 & 0x1FFFFull)];
+                u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v7 & 0x1FFFFu)];
                 u64 v8 = At<u64>(t6, 0);
                 if (v8 != 0) {
                     if (At<u32>(v8, 0x18) == v7) {

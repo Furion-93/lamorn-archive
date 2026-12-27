@@ -121,7 +121,7 @@ u32 Fn_7100EC9F04(ObjEC9F04* self, u8* a1, u64 a2, u8* a3, u8* a4, f32 f0) {
                                     if ((u64)m0 == 0xFFFFFFFFull) {
                                         continue;
                                     } else {
-                                        u64 t2 = (u64)((u64)m0 & 0x1FFFFull);
+                                        u64 t2 = (u32)m0 & 0x1FFFFu;
                                         u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570128))[t2];
                                         u64 v18 = At<u64>((void*)t4, 0x0);
                                         if (v18 == 0) {
@@ -267,7 +267,7 @@ u32 Fn_7100EC9F04(ObjEC9F04* self, u8* a1, u64 a2, u8* a3, u8* a4, f32 f0) {
                                         if ((u64)m12 == 0xFFFFFFFFull) {
                                             continue;
                                         } else {
-                                            u64 t14 = (u64)((u64)m12 & 0x1FFFFull);
+                                            u64 t14 = (u32)m12 & 0x1FFFFu;
                                             u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570128))[t14];
                                             u64 v41 = At<u64>((void*)t16, 0x0);
                                             if (v41 == 0) {

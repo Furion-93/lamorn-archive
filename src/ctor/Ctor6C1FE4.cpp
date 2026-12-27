@@ -51,7 +51,7 @@ void Fn_71006C1FE4(Obj6C1FE4* self, u8* a1, u8* a2) {
         if (v4 != 0) {
             u32 v5 = self->mUnk178;
             if (!((u32)(v5 + 0x1u) == 0)) {
-                u64 t4 = (u64)((u64)v5 & 0x1FFFFull);
+                u64 t4 = (u32)v5 & 0x1FFFFu;
                 u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                 u64 v6 = At<u64>((void*)t6, 0x0);
                 if (!(v6 == 0)) {
@@ -97,7 +97,7 @@ void Fn_71006C1FE4(Obj6C1FE4* self, u8* a1, u8* a2) {
                                                 break;
                                             }
                                         } else {
-                                            u64 t10 = (u64)((u64)v14 & 0x1FFFFull);
+                                            u64 t10 = (u32)v14 & 0x1FFFFu;
                                             u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
                                             u64 v15 = At<u64>((void*)t12, 0x0);
                                             if (v15 == 0) {

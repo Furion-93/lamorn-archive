@@ -24,30 +24,19 @@ u64 Init9A7120(Obj9A7120* self, u64 a1) {
     At<void*>(v0, 0) = Vtable_71017BB690;
     At<u64>(v0, 0xC) = 0xFFFFFFFF00000000;
     At<u32>(v0, 0x14) = 0xFFFFFFFF;
-    u64 r1 = CInputStream_ReadShort(self);
-    u32 t0 = (u32)r1 & 0xFFFFu;
-    if (!((u32)((u32)r1 & 0xFFFFu) == 0)) {
-        u64 l0 = (u64)t0;
-        for (;;) {
-            u64 r2 = CInputStream_ReadLong(self);
-            u64 r3 = CInputStream_ReadShort(self);
-            if ((u32)r2 == 0x234988CFu) {
-                ReadU32Pair(frame, self);
-                At<u64>(v0, 0x10) = At<u64>(frame, 0);
+    for (u32 n = (u16)CInputStream_ReadShort(self); n != 0; --n) {
+        u64 r2 = CInputStream_ReadLong(self);
+        u64 r3 = CInputStream_ReadShort(self);
+        if ((u32)r2 == 0x234988CFu) {
+            ReadU32Pair(frame, self);
+            At<u64>(v0, 0x10) = At<u64>(frame, 0);
+        } else {
+            if ((u32)r2 != 0xB3FC970Au) {
+                CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);
             } else {
-                if ((u32)r2 != 0xB3FC970Au) {
-                    CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);  // cold
-                } else {
-                    u64 r6 = Fn_71005523C4(self);
-                    At<u32>(v0, 0xC) = (u32)r6;
-                }
+                u64 r6 = Fn_71005523C4(self);
+                At<u32>(v0, 0xC) = (u32)r6;
             }
-            u32 t2 = (u32)l0 - 1;
-            if ((u32)l0 != 1) {
-                l0 = (u64)t2;
-                continue;
-            }
-            break;
         }
     }
     return v0;

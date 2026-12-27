@@ -45,7 +45,7 @@ u64 Init55D42C(Obj55D42C* self, u64 a1, f32 f0) {
         goto tail0;  // cold
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -91,7 +91,7 @@ u64 Init55D42C(Obj55D42C* self, u64 a1, f32 f0) {
         if ((u32)(v7 + 0x1u) == 0) {
             m112 = m28;
         } else {
-            u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t4 = (u32)v7 & 0x1FFFFu;
             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v8 = At<u64>((void*)t6, 0x0);
@@ -143,7 +143,7 @@ u64 Init55D42C(Obj55D42C* self, u64 a1, f32 f0) {
         At<u64>(frame, 0x0) = v17;
         u32 v19 = self->mUnk460;
         At<u32>(frame, 0x8) = v18;
-        u64 t8 = (u64)((u64)v19 & 0x1FFFFull);
+        u64 t8 = (u32)v19 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v20 = At<u64>((void*)t10, 0x0);
@@ -213,7 +213,7 @@ u64 Init55D42C(Obj55D42C* self, u64 a1, f32 f0) {
         goto tail3;  // warm 5
     }
     {
-        u64 t15 = (u64)((u64)v37 & 0x1FFFFull);
+        u64 t15 = (u32)v37 & 0x1FFFFu;
         u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
         u64 t17 = (u64)((u8*)t16) + 0x570160ull;
         u64 v38 = At<u64>((void*)t17, 0x0);
@@ -258,7 +258,7 @@ u64 Init55D42C(Obj55D42C* self, u64 a1, f32 f0) {
         goto tail6;  // warm 10
     }
     {
-        u64 t19 = (u64)((u64)v43 & 0x1FFFFull);
+        u64 t19 = (u32)v43 & 0x1FFFFu;
         u64 t20 = (u64)((Stride<16>*)(u64)a1 + t19);
         u64 t21 = (u64)((u8*)t20) + 0x570160ull;
         u64 v44 = At<u64>((void*)t21, 0x0);

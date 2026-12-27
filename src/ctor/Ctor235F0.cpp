@@ -210,8 +210,8 @@ void Fn_71000235F0(Obj235F0* self, u8* a1, u8* a2, u8* a3) {
                 u32 v20 = (u32)At<u16>((void*)v9, 0x1E);
                 if (v20 != 0) {
                     u32 t14 = (u32)(0x14u - v20);  // cold
-                    u64 l2 = m27;  // cold
-                    u64 l3 = (u64)t14;  // cold
+                    u32 l2 = m27;  // cold
+                    u32 l3 = (u64)t14;  // cold
                     for (;;) {  // cold
                         u64 t15 = (u64)((u64)((u64)v9 + 0x20) + ((u64)(u32)(u32)l3 << 4));  // cold
                         u64 v21 = At<u64>((void*)t15, 0x0);  // cold
@@ -336,7 +336,7 @@ void Fn_71000235F0(Obj235F0* self, u8* a1, u8* a2, u8* a3) {
             u32 v46 = self->mUnk40;
             if (!(v46 == 0)) {
                 u64 l4 = (u64)((u64)self + 0x68);
-                u64 l5 = 0x0;
+                u32 l5 = 0x0;
                 u64 l6 = (u64)v46;
                 for (;;) {
                     u64 v47 = At<u64>((void*)l4, -0x18);

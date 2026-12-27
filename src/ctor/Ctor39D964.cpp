@@ -25,7 +25,7 @@ void Init39D964(Obj39D964* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnkA0;
     u64 v1 = (u64)(s32)self->mUnkA4;
     u64 m11;
-    u64 m10;
+    u32 m10;
     if ((u64)((u8*)v0 + 0x1) <= v1) {
         m11 = v0;
         m10 = (u64)(u32)v1;
@@ -64,7 +64,7 @@ void Init39D964(Obj39D964* self, u64 a1) {
         m11 = (u64)v12;
         m10 = (u64)v0 + 0x1;
     }
-    u64 m14;
+    u32 m14;
     if ((s32)(u32)m11 >= (s32)(u32)m10) {
         u32 t9 = (u32)(((u32)m10 == 0) ? 4 : ((u32)m10 << 1));
         u64 t10 = (u64)(s32)t9;

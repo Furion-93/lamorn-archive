@@ -38,6 +38,12 @@ constexpr u64 FloatPair(f32 first, f32 second) {
 // keeps the stores in front of it apart from those behind it, as the original has them
 #define KEEP_STORE_ORDER() asm volatile("" ::: "memory")
 
+// N bytes that are copied in one go, as the assignment of a whole struct does
+template <u64 N>
+struct Words {
+    u32 mData[N / 4];
+};
+
 // two registers of a result
 struct Pair2 {
     u64 x, y;

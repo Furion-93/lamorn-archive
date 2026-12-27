@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/InlineRelease.h"
 #include "util/RawMemory.h"
@@ -53,7 +54,7 @@ void Init903BD0(Obj903BD0* self, u8* a1) {
             At<u32>(r2, 0x8) = 1;
             At<void*>(r2, 0) = Vtable_7101809EE0;
             At<u64>(r2, 0x10) = r1;
-            m6 = r2;
+            m6 = Opaque(r2);
         }
         u64 v3 = self->mUnk38;  // warm 300
         u64 m16;  // warm 300

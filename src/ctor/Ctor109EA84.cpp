@@ -9,7 +9,7 @@ struct Result {
 };
 
 extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
-Result Fn_710109EB90() __asm__("Fn_710109EB90");
+Result Fn_710109EB90() __asm__("Fn_710109EB90") NOCAPTURE;
 
 struct Obj109EA84 {
     u8 mPad00[0x8];
@@ -36,8 +36,8 @@ Ret109EA84 Init109EA84(Obj109EA84* self) {
     Ret109EA84 ret;
     new (frame) Result(Fn_710109EB90());
     u32 v0 = self->mUnk18;
-    u64 v1 = self->mUnk08;
     u64 v2 = self->mUnk10;
+    u64 v1 = self->mUnk08;
     u64 v3 = At<u64>(frame, 0);
     u64 v4 = At<u64>(frame, 0x8);
     At<u32>(v3, 0x18) = v0;
@@ -63,7 +63,7 @@ Ret109EA84 Init109EA84(Obj109EA84* self) {
     if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
         u64 v12 = At<u64>(frame, 0x8);  // warm 1
         u64 v14 = At<u64>(At<u64>(v12, 0), 0x8);  // warm 1
-        ((void (*)(u64, u64, f32))v14)(v12, v14, 0.0f);  // warm 1
+        ((void (*)(u64, u64))v14)(v12, v14);  // warm 1
         return ret;  // warm 1
     }
     return ret;

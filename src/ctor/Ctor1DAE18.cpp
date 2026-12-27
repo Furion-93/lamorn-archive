@@ -35,7 +35,7 @@ struct Obj1DAE18 {
 u32 Fn_71001DAE18(Obj1DAE18* self, u8* a1) __asm__("Fn_71001DAE18");
 
 // 0x71001DAE18
-u32 Fn_71001DAE18(Obj1DAE18* self, u8* a1) {
+u32 Fn_71001DAE18(Obj1DAE18* self, u8* a1) {  // hot
     alignas(8) u8 loc78[0x48];
     alignas(8) u8 loc68[0x10];
     alignas(8) u8 loc38[0x30];
@@ -46,7 +46,7 @@ u32 Fn_71001DAE18(Obj1DAE18* self, u8* a1) {
         u32 v1 = self->mUnk22E;
         u32 v2 = self->mUnk280;
         u32 m28;
-        if ((v1 | v2) != 0) {
+        if (v1 != 0 || v2 != 0) {
             m28 = 0;
         } else {
             u8* t1 = (u8*)((u64)(a1) + 0x6F0268ull);
@@ -105,7 +105,8 @@ u32 Fn_71001DAE18(Obj1DAE18* self, u8* a1) {
                                     u64 r4 = ((u64 (*)(u64, void*, void*, u64))v21)(v18, a1, loc78, 0);
                                     u32 m0;
                                     if ((((u32)r4 >> 0) & 1) == 0) {
-                                        m0 = 1;
+                                        asm("");  // cold
+                                        m0 = 1;  // cold
                                     } else {
                                         m0 = 0;
                                     }

@@ -37,66 +37,54 @@ u64 Init98EFFC(Obj98EFFC* self, u64 a1, u8* a2);
 u64 Init98EFFC(Obj98EFFC* self, u64 a1, u8* a2) {
     alignas(16) u8 frame[0x30];
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x62E799F9u) {
-        if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
-            } else {
-                if (v0 == 0x41435456u) {
-                    return HandleACTV(self);
-                } else {
-                    if (v0 != 0x49434D50u) {
-                        return Fn_710042FD18(self);
-                    } else {
-                        return Node55868C_ClearPending(self);
-                    }
+    switch (v0) {
+        case 0x5844454C:  // 'XDEL'  // cold
+            return Fn_710098F238(self, a1);  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            return Node55868C_ClearPending(self);  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x62E799F9: {
+            u64 v1 = At<u64>(a2, 0x48);
+            u32 v2 = self->mUnk88;
+            u32 v3 = At<u8>(v1, 0x8);
+            self->mUnkE0 = (u8)v3;
+            if ((v3 == 0) ? (u32)(v2 + 1) == 0 : 0) {
+                u64 v4 = self->mUnk48;
+                if (v4 != 0) {
+                    ((void (*)(u64, void*, u32))VtableEntry(v4, 0x10))(v4, (u8*)self + 0x40, 0);
                 }
-            }
-        } else {
-            if (v0 != 0x5844454Cu) {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleICTV(self);
-                }
-            } else {
-                return Fn_710098F238(self, a1);
-            }
-        }
-    } else {
-        u64 v1 = At<u64>(a2, 0x48);
-        u32 v2 = self->mUnk88;
-        u32 v3 = At<u8>(v1, 0x8);
-        self->mUnkE0 = (u8)v3;
-        if ((v3 == 0) ? (u32)(v2 + 1) == 0 : 0) {
-            u64 v4 = self->mUnk48;
-            if (v4 != 0) {
-                ((void (*)(u64, void*, u32))VtableEntry(v4, 0x10))(v4, (u8*)self + 0x40, 0);
-            }
-            u64 v7 = self->mUnk20;
-            new (frame) Result(Fn_710098F1B0(v7));
-            Fn_memcpy((u8*)self + 0xB0, frame, 0x30);
-            return MatrixOwner2857D8_SetMatrix(v7, (u8*)self + 0xB0);
-        } else {
-            u32 t0 = self->mUnk1C & 0xF8u;
-            u64 v9 = self->mUnk48;
-            u64 m1;
-            if (v9 == 0) {
-                m1 = v9;
-            } else {
-                u64 v10 = At<u64>(v9, 0);
-                u32 t1 = t0 == 0xD8u;
-                u64 r11 = ((u64 (*)(u64, void*, u32))At<u64>(v10, 0x10))(v9, (u8*)self + 0x40, (u64)t1);
-                m1 = r11;
-            }
-            if (t0 != 0xD8u) {
-                u64 v12 = self->mUnk20;
-                new (frame) Result(Fn_710098F1B0(v12));
+                u64 v7 = self->mUnk20;
+                new (frame) Result(Fn_710098F1B0(v7));
                 Fn_memcpy((u8*)self + 0xB0, frame, 0x30);
-                return MatrixOwner2857D8_SetMatrix(v12, (u8*)self + 0xB0);
+                return MatrixOwner2857D8_SetMatrix(v7, (u8*)self + 0xB0);
             } else {
-                return m1;
+                u32 t0 = self->mUnk1C & 0xF8u;
+                u64 v9 = self->mUnk48;
+                u64 m1;
+                if (v9 == 0) {
+                    m1 = v9;
+                } else {
+                    u64 v10 = At<u64>(v9, 0);
+                    u32 t1 = t0 == 0xD8u;
+                    u64 r11 = ((u64 (*)(u64, void*, u32))At<u64>(v10, 0x10))(v9, (u8*)self + 0x40, (u64)t1);
+                    m1 = r11;
+                }
+                if (t0 != 0xD8u) {
+                    u64 v12 = self->mUnk20;
+                    new (frame) Result(Fn_710098F1B0(v12));
+                    Fn_memcpy((u8*)self + 0xB0, frame, 0x30);
+                    return MatrixOwner2857D8_SetMatrix(v12, (u8*)self + 0xB0);
+                } else {
+                    return m1;
+                }
             }
         }
+        default:  // cold
+            return Fn_710042FD18(self);  // cold
     }
 }

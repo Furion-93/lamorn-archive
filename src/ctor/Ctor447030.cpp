@@ -41,8 +41,8 @@ Floats3f Fn_7100447030(Obj447030* self, u64 a1) {
         goto tail0;  // cold
     }
     {
-        u64 t0 = (u64)((u64)a1 & 0x1FFFFull);
-        u64 t1 = (u64)((u64)(u64)self + (t0 << 4));
+        u64 t0 = (u32)a1 & 0x1FFFFu;
+        u64 t1 = (u64)&((u8 (*)[16])((u64)self))[t0];
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v0 = At<u64>((void*)t2, 0x0);
         if (v0 == 0) {

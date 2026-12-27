@@ -7,7 +7,7 @@ struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-extern ENGINE_API u8 G_7101783D58[] __asm__("g_7101783D58");
+extern u8 G_7101783D58[] __asm__("g_7101783D58");
 extern u8 Vtable_71017D99D0[] __asm__("g_71017D99D0");
 Floats4f Fn_7100019F00(void*) __asm__("Fn_7100019F00");
 
@@ -35,9 +35,10 @@ void Init10048AC(Obj10048AC* self) {
     if (!((s32)self->mUnkB8 < (s32)1)) {
         u64 l5 = 0;
         for (;;) {
-            u8* t0 = (u8*)((u64)((u64)((u64)self + 0xC0) + (l5 << 4)));
-            if ((s32)DROP_REF_COUNT(At<u64>(t0, 0x8)) <= 0) {
-                u64 v2 = At<u64>(t0, 0x8);  // warm 10
+            u8* ref = (u8*)((u64)((u64)((u64)self + 0xC0) + (l5 << 4))) + 0x8;
+            if ((s32)DROP_REF_COUNT(At<u64>(ref, 0)) <= 0) {
+                asm("" : "+r"(ref));  // warm 10
+                u64 v2 = At<u64>(ref, 0);  // warm 10
                 Pair2 p1 = ((Pair2 (*)(u64))(At<u64>(At<u8*>(v2, 0), 0x8)))(v2);  // warm 10
                 u64 y1 = p1.y;  // warm 10
             }

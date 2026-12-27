@@ -34,7 +34,7 @@ u32 InitF139DC(ObjF139DC* self, u8* a1, u8* a2, u64 a3);
 // 0x7100F139DC
 u32 InitF139DC(ObjF139DC* self, u8* a1, u8* a2, u64 a3) {
     alignas(16) u8 frame[0xC0];
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk88 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk88 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);

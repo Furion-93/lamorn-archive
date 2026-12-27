@@ -41,7 +41,7 @@ Floats4f Fn_71005EFCBC(Obj5EFCBC* self, u8* a1, u64 a2) __asm__("Fn_71005EFCBC")
 Floats4f Fn_71005EFCBC(Obj5EFCBC* self, u8* a1, u64 a2) {
     alignas(16) u8 frame[0x30];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t1 = (u64)((Stride<16>*)(u64)a2 + t0);
     u64 t2 = (u64)((u8*)t1) + 0x570160ull;
     u64 v1 = At<u64>((void*)t2, 0x0);

@@ -52,8 +52,8 @@ void InitF22104(ObjF22104* self, u8* a1) {
         u64 v7 = (u64)Got_7101822E08;
         u32 m35;
         u32 m34;
-        u64 l2 = 0;
-        u64 l3 = 0;
+        u32 l2 = 0;
+        u32 l3 = 0;
         u64 l4 = 0;
         for (;;) {
             u64 v8 = self->mUnk98;
@@ -119,7 +119,7 @@ void InitF22104(ObjF22104* self, u8* a1) {
                                 u64 l5 = m13;  // warm 1
                                 for (;;) {  // warm 1
                                     u64 v33 = At<u64>((void*)l5, 0x60);  // warm 1
-                                    u64 m14;  // warm 1
+                                    u32 m14;  // warm 1
                                     if (v33 == 0) {  // warm 1
                                         m14 = v33;  // warm 1
                                     } else {

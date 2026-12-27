@@ -21,15 +21,15 @@ void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c);  // 0x71003C7CC0
 
 // M: clang merges the restart path into the shared frame store; the original keeps it separate (stp)
 // 0x71003C7CC0
-void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c) {
+[[gnu::cold]] void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c) {
     s32 tick = c->mTick + 1;
     c->mTick = tick >= c->mPeriod ? 0 : tick;
     s32 frame = c->mFrame;
     s32 next = frame + 1;
     if (c->mFlags & 1) {
         if (c->mLimit <= frame) {
-            c->mFlags |= 4;
             c->mFrame = c->mRestart;
+            c->mFlags |= 4;
             return;
         }
     } else if (c->mLast <= frame) {

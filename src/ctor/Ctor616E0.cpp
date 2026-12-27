@@ -306,7 +306,7 @@ void Fn_71000616E0(Obj616E0* self, f32 f0) {
                                     At<u16>((void*)l24, 0x0) = (u16)v15;
                                     u32 v17 = At<u32>(frame, 0x50);
                                     u64 v18 = At<u64>(frame, 0x48);
-                                    u64 m89;
+                                    u32 m89;
                                     u64 m85;
                                     u32 m88;
                                     u32 m86;

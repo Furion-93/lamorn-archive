@@ -82,7 +82,7 @@ void Fn_71002215F8(Obj2215F8* self, u64 a1, f32 f0) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v6 = At<u64>((void*)t7, 0x0);
@@ -183,7 +183,7 @@ void Fn_71002215F8(Obj2215F8* self, u64 a1, f32 f0) {
             goto tail11;
         }
         {
-            u64 t19 = (u64)((u64)v21 & 0x1FFFFull);
+            u64 t19 = (u32)v21 & 0x1FFFFu;
             u64 t20 = (u64)((Stride<16>*)(u64)a1 + t19);
             u64 t21 = (u64)((u8*)t20) + 0x570160ull;
             u64 v22 = At<u64>((void*)t21, 0x0);

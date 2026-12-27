@@ -143,7 +143,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                     u64 t8 = (u64)(t6 + 0x4ull);
                     u64 m26;
                     u64 m22;
-                    u64 m24;
+                    u32 m24;
                     u64 m23;
                     if (t7 == t8) {
                         m26 = v14;  // cold
@@ -178,7 +178,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                     }
                     u64 t14 = (u64)(m26 + (m22 << 3));
                     At<u32>((void*)v13, 0x130) = (u32)m24;
-                    u64 m30;
+                    u32 m30;
                     if (t14 == (u64)((u64)v14 + 0x8)) {
                         m30 = m23;
                     } else {
@@ -226,7 +226,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                             u64 t23 = (u64)(t21 + 0x4ull);
                             u64 m44;
                             u64 m40;
-                            u64 m42;
+                            u32 m42;
                             u64 m41;
                             if (t22 == t23) {
                                 m44 = v14;  // cold
@@ -261,7 +261,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                             }
                             u64 t29 = (u64)(m44 + (m40 << 3));
                             At<u32>((void*)v13, 0x130) = (u32)m42;
-                            u64 m48;
+                            u32 m48;
                             if (t29 == (u64)((u64)l12 + 0x8)) {
                                 m48 = m41;
                             } else {
@@ -329,7 +329,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                         u64 t38 = (u64)(t36 + 0x4ull);
                         u64 m68;
                         u64 m64;
-                        u64 m66;
+                        u32 m66;
                         u64 m65;
                         if (t37 == t38) {
                             m68 = v38;  // cold
@@ -364,7 +364,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                         }
                         u64 t44 = (u64)(m68 + (m64 << 3));
                         At<u32>((void*)v13, 0x130) = (u32)m66;
-                        u64 m72;
+                        u32 m72;
                         if (t44 == (u64)((u64)v38 + 0x8)) {
                             m72 = m65;
                         } else {
@@ -412,7 +412,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                                 u64 t53 = (u64)(t51 + 0x4ull);
                                 u64 m86;
                                 u64 m82;
-                                u64 m84;
+                                u32 m84;
                                 u64 m83;
                                 if (t52 == t53) {
                                     m86 = v38;  // cold
@@ -447,7 +447,7 @@ u32 Init617A7C(Obj617A7C* self, u8* a1, f32 f0) {
                                 }
                                 u64 t59 = (u64)(m86 + (m82 << 3));
                                 At<u32>((void*)v13, 0x130) = (u32)m84;
-                                u64 m90;
+                                u32 m90;
                                 if (t59 == (u64)((u64)l20 + 0x8)) {
                                     m90 = m83;
                                 } else {

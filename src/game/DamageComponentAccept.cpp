@@ -21,7 +21,7 @@ bool AllowsDamage(EntityBase* entity) __asm__("Fn_7100385AD8");  // 0x7100385AD8
 
 // 0x7100383F48
 bool CDamageComponent::AcceptsDamage(StateContext* ctx, const DamageSource& source, const DamageInfo& info) {
-    if (mUnk97C)
+    if (mTookDeathFall)
         return false;
     typedef bool (ValueListener::Target::*Function)(StateContext*, EntityHandle, const DamageInfo&);
     EntityHandle component = {source.mComponent};

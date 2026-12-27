@@ -1,111 +1,116 @@
-// Resolves the links of every item of a set: each link names its target by GUID; the target is the item
-// whose data has that GUID, and the link takes the target's id. Links that already have an id keep it
-// unless `force` is 1. With `init` 1, items of type 0x749749F1 are then set up with the list of GUIDs
-// (Init2E06AC). Names are guesses.
+// Links entities that were created together: a link names the component it leads to by its GUID in the asset, and gets
+// the handle of the one that was made from it. A link that has a handle already keeps it, unless all are to be resolved
+// anew. Names are guesses.
 #include "types.h"
 
-struct Guid2E0420 {
+struct AssetGuid {
+    bool operator==(const AssetGuid& other) const { return lo == other.lo && hi == other.hi; }
+
     u64 lo, hi;
 };
+extern const AssetGuid kNoGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-extern const Guid2E0420 kNullGuid2E0420 __asm__("g_71013CE3B0");  // 0x71013CE3B0
+static constexpr u32 kNoHandle = 0xFFFFFFFF;
+static constexpr u32 kEntityClass = 0x749749F1;
 
-struct [[gnu::packed]] LinkB2E0420 {
-    u32 _00;
-    Guid2E0420 mTarget;  // 0x04
-    u32 mId;             // 0x14
+// what is sent on (Connection in ui/Component.h)
+struct ConnectionLink {
+    u64 _00;
+    AssetGuid mTarget;  // 0x08
+    u32 mHandle;   // 0x18
+    u8 _1C[0x40 - 0x1C];
+};
+struct [[gnu::packed]] EntityLink {
+    u32 mKind;
+    AssetGuid mTarget;  // 0x04
+    u32 mHandle;   // 0x14
     u8 _18[0x30 - 0x18];
 };
 
-struct LinkA2E0420 {
-    u64 _00;
-    Guid2E0420 mTarget;  // 0x08
-    u32 mId;             // 0x18
-    u8 _1C[0x40 - 0x1C];
-};
-
-struct Data2E0420 {
+struct SpawnedDef {
     u8 _00[0x10];
-    Guid2E0420 mGuid;       // 0x10
+    AssetGuid mGuid;  // 0x10
     u8 _20[0x30 - 0x20];
-    s32 mNumLinksA;         // 0x30
-    LinkA2E0420* mLinksA;   // 0x38
+    s32 mNumConnections;           // 0x30
+    ConnectionLink* mConnections;  // 0x38
     u8 _40[0x50 - 0x40];
-    s32 mNumLinksB;         // 0x50
-    LinkB2E0420* mLinksB;   // 0x58
+    s32 mNumLinks;       // 0x50
+    EntityLink* mLinks;  // 0x58
 };
 
-struct Item2E0420 {
+struct SpawnedObject {
     virtual void Unk00();
     virtual void Unk08();
     virtual u32 GetTypeId();  // +0x10
+
     u64 _08;
-    Data2E0420* mData;  // 0x10
-    u32 mId;            // 0x18
+    SpawnedDef* mDef;  // 0x10
+    u32 mHandle;       // 0x18
 };
 
-struct ItemSet2E0420 {
+struct SpawnedObjects {
     s32 mCount;  // 0x00
     u8 _04[0xA0 - 0x4];
-    Item2E0420** mItems;  // 0xA0
+    SpawnedObject** mData;  // 0xA0
 };
 
-struct GuidSpan2E0420 {
-    Guid2E0420* mData;
-    s64 mSize;
+// the GUIDs of the objects, in the same order
+struct GuidSpan {
+    [[gnu::always_inline]] AssetGuid* end() const { return mData + mCount; }
+    // the end when it is not there
+    [[gnu::always_inline]] AssetGuid* Find(const AssetGuid& guid) const {
+        AssetGuid* it = mData;
+        for (; it != end(); ++it)
+            if (*it == guid)
+                break;
+        return it;
+    }
+
+    AssetGuid* mData;
+    s64 mCount;
 };
 
-void Init2E0420(Item2E0420* item, ItemSet2E0420* set, GuidSpan2E0420* guids) __asm__("_Z10Init2E06ACP9Obj2E06ACPhS1_");
-
-void ResolveLinks2E0420(ItemSet2E0420* self, u32 force, u32 init) __asm__("fn_71002E0420");
-
-static inline bool operator==(const Guid2E0420& a, const Guid2E0420& b) {
-    return a.lo == b.lo && a.hi == b.hi;
-}
-
-static inline Guid2E0420* FindGuid2E0420(const GuidSpan2E0420& s, const Guid2E0420& g) {
-    Guid2E0420* it = s.mData;
-    Guid2E0420* end = s.mData + s.mSize;
-    for (; it != end; ++it)
-        if (*it == g)
-            break;
-    return it;
-}
+void ResolveInEntity(SpawnedObject* entity, SpawnedObjects* objects, GuidSpan* guids)
+    __asm__("_Z10Init2E06ACP9Obj2E06ACPhS1_");  // 0x71002E06AC
 
 template <class Link>
-static inline void Resolve2E0420(ItemSet2E0420* self, const GuidSpan2E0420& guids, Link* links, s32 n, u16 force) {
-    for (Link* l = links; l != links + n; ++l) {
-        if (force != 1 && l->mId != 0xFFFFFFFF)
+[[gnu::always_inline]] static inline void Resolve(SpawnedObjects* objects, const GuidSpan& guids, Link* links,
+                                                  s32 count, u16 mode) {
+    for (Link* link = links; link != links + count; ++link) {
+        if (mode != 1 && link->mHandle != kNoHandle)
             continue;
-        if (l->mTarget == kNullGuid2E0420)
+        if (link->mTarget == kNoGuid)
             continue;
-        Guid2E0420* it = FindGuid2E0420(guids, l->mTarget);
-        if (it == guids.mData + guids.mSize)
+        AssetGuid* found = guids.Find(link->mTarget);
+        if (found == guids.end())
             continue;
-        l->mId = self->mItems[it - guids.mData]->mId;
+        link->mHandle = objects->mData[found - guids.mData]->mHandle;
     }
 }
 
+// `mode` is that of the spawn parameters, with 1 every link is resolved; entities have more to resolve
+void ResolveLinks(SpawnedObjects* objects, u32 mode, u32 doesEntities) __asm__("fn_71002E0420");  // 0x71002E0420
+
 // M: equiv INCONCLUSIVE without notes, 97 % / 88 % covered (--force 0x71002E04F0:0). clang unswitches
-// the `force` test out of both link loops; the original tests it on every link
+// the `mode` test out of both link loops; the original tests it on every link
 // 0x71002E0420
-void ResolveLinks2E0420(ItemSet2E0420* self, u32 force, u32 init) {
-    s32 n = self->mCount;  // hot
-    Guid2E0420 keys[n];
-    for (s32 i = 0; i < n; i++)
-        keys[i] = self->mItems[i]->mData->mGuid;  // count 10000
-    GuidSpan2E0420 guids = {keys, n};
-    for (s64 i = 0; i < self->mCount; i++) {
-        Item2E0420* item = self->mItems[i];
-        if (!item)
+void ResolveLinks(SpawnedObjects* objects, u32 mode, u32 doesEntities) {
+    s32 count = objects->mCount;  // hot
+    AssetGuid ids[count];
+    for (s32 i = 0; i < count; i++)
+        ids[i] = objects->mData[i]->mDef->mGuid;  // count 10000
+    GuidSpan guids = {ids, count};
+    for (s64 i = 0; i < objects->mCount; i++) {
+        SpawnedObject* object = objects->mData[i];
+        if (!object)
             continue;
-        Data2E0420* d = item->mData;
-        if (d->mNumLinksA != 0)
-            Resolve2E0420(self, guids, d->mLinksA, d->mNumLinksA, force);
-        d = item->mData;
-        if (d->mNumLinksB != 0)
-            Resolve2E0420(self, guids, d->mLinksB, d->mNumLinksB, force);
-        if (init == 1 && item->GetTypeId() == 0x749749F1)
-            Init2E0420(item, self, &guids);
+        SpawnedDef* def = object->mDef;
+        if (def->mNumConnections != 0)
+            Resolve(objects, guids, def->mConnections, def->mNumConnections, mode);
+        def = object->mDef;
+        if (def->mNumLinks != 0)
+            Resolve(objects, guids, def->mLinks, def->mNumLinks, mode);
+        if (doesEntities == 1 && object->GetTypeId() == kEntityClass)
+            ResolveInEntity(object, objects, &guids);
     }
 }

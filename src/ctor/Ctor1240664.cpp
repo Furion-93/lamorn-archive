@@ -93,7 +93,7 @@ u64 Get1240664(Obj1240664* self, u8* a1, u64 a2, f32 f0) {
             m368 = a1;
             m365 = 1.0f;
         } else {
-            u64 t8 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t8 = (u32)v7 & 0x1FFFFu;
             u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
             u64 v8 = At<u64>((void*)t10, 0x0);
             f32 m356;
@@ -184,7 +184,7 @@ u64 Get1240664(Obj1240664* self, u8* a1, u64 a2, f32 f0) {
                                     if ((u32)(v22 + 0x1u) == 0) {  // warm 1
                                         m125 = 1.0f;  // warm 1
                                     } else {
-                                        u64 t20 = (u64)((u64)v22 & 0x1FFFFull);  // warm 1
+                                        u64 t20 = (u32)v22 & 0x1FFFFu;  // warm 1
                                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];  // warm 1
                                         u64 v23 = At<u64>((void*)t22, 0x0);  // warm 1
                                         f32 m117;  // warm 1
@@ -387,7 +387,7 @@ u64 Get1240664(Obj1240664* self, u8* a1, u64 a2, f32 f0) {
                                         if ((u32)(v55 + 0x1u) == 0) {  // warm 1
                                             m241 = 1.0f;  // warm 1
                                         } else {
-                                            u64 t55 = (u64)((u64)v55 & 0x1FFFFull);  // warm 1
+                                            u64 t55 = (u32)v55 & 0x1FFFFu;  // warm 1
                                             u64 t57 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t55];  // warm 1
                                             u64 v56 = At<u64>((void*)t57, 0x0);  // warm 1
                                             f32 m233;  // warm 1

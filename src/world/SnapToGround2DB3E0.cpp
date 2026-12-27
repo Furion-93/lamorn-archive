@@ -8,53 +8,54 @@
 #include "audio/AudioVec.h"
 #include "util/Heap.h"
 
-extern const f32 kFlatNormal2DB3E0;  // 0x71013BEEAC, 1e-5
+extern const f32 kFlatNormal __asm__("kFlatNormal2DB3E0");  // 0x71013BEEAC, 1e-5
 
-struct Box2DB3E0 {
+struct Box {
     AudioVec3 min, max;
 };
 
 template <typename T>
-struct HeapArray2DB3E0 {
+struct HeapArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     T* mData;       // 0x08
-    HeapArray2DB3E0() : mCount(0), mCapacity(0), mData(nullptr) {}
-    ~HeapArray2DB3E0() { HeapFree(mData); }
+    HeapArray() : mCount(0), mCapacity(0), mData(nullptr) {}
+    ~HeapArray() { HeapFree(mData); }
 };
 
-struct Tri2DB3E0 {
+struct Tri {
     s32 a, b, c;
     u32 unk;
 };
 
-struct GroundSource2DB3E0 {
+struct GroundSource {
     virtual void Unk00();
     virtual void Unk08();
     virtual bool IsLoaded();  // 0x10
     virtual bool IsReady();   // 0x18
 };
 
-struct Ground2DB3E0 {
+struct Ground {
     u8 _00[0x10];
-    GroundSource2DB3E0* mSource;  // 0x10
+    GroundSource* mSource;  // 0x10
 };
 
-s32 GatherTriangles2DB71C(Ground2DB3E0* self, const Box2DB3E0* box, HeapArray2DB3E0<AudioVec3>* verts,
-                          HeapArray2DB3E0<Tri2DB3E0>* tris) __asm__("Fn_71002DB71C");
+s32 GatherTriangles(Ground* self, const Box* box, HeapArray<AudioVec3>* verts,
+                    HeapArray<Tri>* tris) __asm__("Fn_71002DB71C");
 
-bool SnapToGround2DB3E0(Ground2DB3E0* self, AudioVec3* p);  // 0x71002DB3E0
+bool SnapToGround(Ground* self,
+                  AudioVec3* p) __asm__("_Z18SnapToGround2DB3E0P12Ground2DB3E0P9AudioVec3");  // 0x71002DB3E0
 
 // 0x71002DB3E0
-bool SnapToGround2DB3E0(Ground2DB3E0* self, AudioVec3* p) {
+bool SnapToGround(Ground* self, AudioVec3* p) {
     if (!self->mSource || !self->mSource->IsLoaded() || !self->mSource->IsReady())
         return false;
-    Box2DB3E0 box = {{p->x - 1.0f, p->y - 1.0f, p->z - 1.0f}, {p->x + 1.0f, p->y + 1.0f, p->z + 1.0f}};
-    HeapArray2DB3E0<AudioVec3> verts;
-    HeapArray2DB3E0<Tri2DB3E0> tris;
-    s32 n = GatherTriangles2DB71C(self, &box, &verts, &tris);
+    Box box = {{p->x - 1.0f, p->y - 1.0f, p->z - 1.0f}, {p->x + 1.0f, p->y + 1.0f, p->z + 1.0f}};
+    HeapArray<AudioVec3> verts;
+    HeapArray<Tri> tris;
+    s32 n = GatherTriangles(self, &box, &verts, &tris);
     for (s32 i = 0; i < n; i++) {
-        const Tri2DB3E0& t = tris.mData[i];
+        const Tri& t = tris.mData[i];
         const AudioVec3& a = verts.mData[t.a];
         const AudioVec3& b = verts.mData[t.b];
         const AudioVec3& c = verts.mData[t.c];
@@ -77,7 +78,7 @@ bool SnapToGround2DB3E0(Ground2DB3E0* self, AudioVec3* p) {
         } else {
             normal = {0.0f, 0.0f, 0.0f};
         }
-        if (__builtin_fabsf(normal.y) < kFlatNormal2DB3E0) {
+        if (__builtin_fabsf(normal.y) < kFlatNormal) {
             p->y = a.y;
         } else {
             f32 d = (px - a.x) * normal.x + (p->y - a.y) * normal.y + (pz - a.z) * normal.z;

@@ -186,8 +186,8 @@ Floats3f Fn_7100625220(Obj625220* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1) 
                 m117 = t44;
             }
             u32 v36 = At<u32>((void*)m117, 0x0);
-            u64 t45 = (u64)((u64)v36 & 0x1FFFFull);
-            u64 t46 = (u64)((u64)(u64)self + (t45 << 4));
+            u64 t45 = (u32)v36 & 0x1FFFFu;
+            u64 t46 = (u64)&((u8 (*)[16])((u64)self))[t45];
             u64 t47 = (u64)((u8*)t46) + 0x570160ull;
             u64 v37 = At<u64>((void*)t47, 0x0);
             u64 v38 = At<u64>((void*)v37, 0x38);

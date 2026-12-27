@@ -13,64 +13,28 @@ u64 Fn_71008F3C00(Obj8F3C00* self, u64 a1) __asm__("Fn_71008F3C00");
 // 0x71008F3C00
 u64 Fn_71008F3C00(Obj8F3C00* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnk00;
-    u64 m5;
-    if ((u32)v0 == 0) {
-        m5 = 0;  // cold
-    } else {
-        u64 v1 = self->mUnk08;
-        u64 t0 = (u64)(s64)(s32)(u32)v0 * (u64)(s64)(s32)0x258u;
-        u64 m0;
-        u64 l0 = (u64)self;
-        u64 l1 = a1;
+    if ((u32)v0 != 0) {
+        u64 items = self->mUnk08;
+        u64 size = (u64)(s64)(s32)(u32)v0 * (u64)(s64)(s32)0x258u;
+        asm("" : "+r"(size));
+        u64 k0, k1, left, p;
+        again:
+        k0 = At<u64>(a1, 0);
+        k1 = At<u64>(a1, 0x8);
+        left = size;
+        p = items;
         for (;;) {
-        cont0:;
-            u64 v2 = At<u64>(l1, 0);
-            u64 v3 = At<u64>(l1, 0x8);
-            u64 l2 = v1;
-            u64 l3 = t0;
-            for (;;) {
-                u64 v4 = At<u64>(l2, 0);
-                if (v4 != v2) {
-                    u64 t1 = l3 - 0x258ull;
-                    if (l3 == 0x258ull) {
-                        m0 = 0;  // cold
-                        goto brk0;  // cold
-                    } else {
-                        u64 nl2 = (u64)l2 + 0x258;
-                        u64 nl3 = t1;
-                        l2 = nl2;
-                        l3 = nl3;
-                        continue;
-                    }
-                } else {
-                    if (At<u64>(l2, 0x8) != v3) {
-                        u64 t2 = l3 - 0x258ull;
-                        if (l3 == 0x258ull) {
-                            m0 = 0;  // cold
-                            goto brk0;  // cold
-                        } else {
-                            u64 nl2 = (u64)l2 + 0x258;  // warm 10
-                            u64 nl3 = t2;  // warm 10
-                            l2 = nl2;  // warm 10
-                            l3 = nl3;  // warm 10
-                            continue;  // warm 10
-                        }
-                    } else {
-                        u32 v6 = At<u32>(l2, 0x2C);
-                        if (v6 == 1) {
-                            m0 = l2;  // cold
-                            goto brk0;  // cold
-                        } else {
-                            l0 = l2;
-                            l1 = (u64)l2 + 0xA0;
-                            goto cont0;
-                        }
-                    }
-                }
+            if (At<u64>(p, 0) == k0 && At<u64>(p, 0x8) == k1) {
+                if (At<u32>(p, 0x2C) == 1)
+                    return p;
+                a1 = p + 0xA0;
+                goto again;
             }
+            p = p + 0x258;
+            left = left - 0x258;
+            if (left == 0)
+                break;
         }
-        brk0:;
-        m5 = m0;
     }
-    return m5;
+    return 0;
 }

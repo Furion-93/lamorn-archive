@@ -52,7 +52,7 @@ u64 Init93182C(Obj93182C* self, u8* a1, u64 a2, u64 a3, f32 f0) {
         m209 = a1;
         m207 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)a3 & 0x1FFFFull);
+        u64 t0 = (u32)a3 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v0 = At<u64>((void*)t2, 0x0);
         f32 m198;
@@ -193,7 +193,7 @@ u64 Init93182C(Obj93182C* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                             m174 = m26;  // warm 1
                             m177 = m29;  // warm 1
                         } else {
-                            u64 t18 = (u64)((u64)v9 & 0x1FFFFull);
+                            u64 t18 = (u32)v9 & 0x1FFFFu;
                             u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
                             u64 v18 = At<u64>((void*)t20, 0x0);
                             f32 m168;
@@ -682,8 +682,8 @@ u64 Init93182C(Obj93182C* self, u8* a1, u64 a2, u64 a3, f32 f0) {
         }
         m356 = m207;  // warm 1
     } else {
-        u64 t95 = (u64)((u64)v70 & 0x1FFFFull);
-        u64 t96 = (u64)((u64)(u64)m209 + (t95 << 4));
+        u64 t95 = (u32)v70 & 0x1FFFFu;
+        u64 t96 = (u64)&((u8 (*)[16])((u64)m209))[t95];
         u64 t97 = (u64)((u8*)t96) + 0x570160ull;
         u64 v74 = At<u64>((void*)t97, 0x0);
         u64 m349;

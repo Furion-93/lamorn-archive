@@ -481,7 +481,7 @@ void Init304CD4(Obj304CD4* self, u64 a1, u8* a2, u64 a3, u8* a4, u32 a5, u32 a6)
         u32 v101 = At<u32>((void*)m135, 0x0);
         if (!((u32)(v101 + 0x1u) == 0)) {
             u64 v102 = At<u64>(loc8, 0x8);
-            u64 t57 = (u64)((u64)v101 & 0x1FFFFull);
+            u64 t57 = (u32)v101 & 0x1FFFFu;
             u64 t58 = (u64)&((Stride<16>*)(v102))[t57];
             u64 t59 = (u64)((u8*)t58) + 0x570160ull;
             u64 v103 = At<u64>((void*)t59, 0x0);

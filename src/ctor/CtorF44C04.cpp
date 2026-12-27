@@ -23,48 +23,51 @@ u64 InitF44C04(ObjF44C04* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     alignas(16) u8 frame[0x10];
     u32 v0 = At<u32>(a2, 0x40);
     if ((s32)v0 <= (s32)0x41435455u) {
-        if (v0 == 0x9AA9BD64u) {
-            u32 t0 = self->mUnk1C & 0xF8u;
-            u64 m0;
-            if (t0 != 0xD8u) {
-                m0 = (u64)self;
-            } else {
-                u8* v2 = At<u8*>(a2, 0x48);
-                At<u32>(frame, 0) = 0;
-                At<void*>(frame, 0x8) = v2 + 0x8;
-                u64 r0 = Fn_710086BCB4(self, a1, frame);
-                m0 = r0;
-            }
-            return m0;
+        switch (v0) {
+            case 0x41434D50: {  // 'ACMP'  // cold
+                u32 v4 = self->mUnk1C;  // cold
+                u32 t1 = v4 & 0xF8u;  // cold
+                u64 v5 = self->mUnk20;  // cold
+                u32 t2 = v4 | 8;  // cold
+                self->mUnk1C = (u8)t2;  // cold
+                u32 m1;  // cold
+                if (v5 != (u64)self) {  // cold
+                    m1 = t2;  // cold
+                } else {  // cold
+                    u32 t3 = v4 | 0x18u;  // cold
+                    self->mUnk1C = (u8)t3;  // cold
+                    m1 = t3;  // cold
+                }  // cold
+                if ((t1 == 0xD8u) != ((m1 & 0xF8u) == 0xD8u)) {  // cold
+                    u64 v7 = At<u64>((u8*)self->mUnk00, 0x38);  // cold
+                    return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v7)(self, a1, a2, v7, a4, a5, a6, a7);  // cold
+                }  // cold
+                return (u64)self;  // cold
+            }  // cold
+            case 0x9AA9BD64: {  // cold
+                u32 t0 = self->mUnk1C & 0xF8u;  // cold
+                u64 m0;  // cold
+                if (t0 != 0xD8u) {  // cold
+                    m0 = (u64)self;  // cold
+                } else {  // cold
+                    u8* v2 = At<u8*>(a2, 0x48);  // cold
+                    At<u32>(frame, 0) = 0;  // cold
+                    At<void*>(frame, 0x8) = v2 + 0x8;  // cold
+                    u64 r0 = Fn_710086BCB4(self, a1, frame);  // cold
+                    m0 = r0;  // cold
+                }  // cold
+                return m0;  // cold
+            }  // cold
+            case 0x27543781: {  // cold
+                u8* v3 = At<u8*>(a2, 0x48);  // cold
+                At<u32>(frame, 0) = 0;  // cold
+                At<void*>(frame, 0x8) = v3 + 0x8;  // cold
+                u64 r1 = Fn_710086BCB4(self, a1, frame);  // cold
+                return r1;  // cold
+            }  // cold
+            default:  // cold
+                return (u64)self;  // cold
         }
-        if (v0 == 0x27543781u) {
-            u8* v3 = At<u8*>(a2, 0x48);
-            At<u32>(frame, 0) = 0;
-            At<void*>(frame, 0x8) = v3 + 0x8;
-            u64 r1 = Fn_710086BCB4(self, a1, frame);
-            return r1;
-        }
-        if (v0 != 0x41434D50u) {
-            return (u64)self;
-        }
-        u32 v4 = self->mUnk1C;
-        u32 t1 = v4 & 0xF8u;
-        u64 v5 = self->mUnk20;
-        u32 t2 = v4 | 8;
-        self->mUnk1C = (u8)t2;
-        u32 m1;
-        if (v5 != (u64)self) {
-            m1 = t2;
-        } else {
-            u32 t3 = v4 | 0x18u;
-            self->mUnk1C = (u8)t3;
-            m1 = t3;
-        }
-        if ((t1 == 0xD8u) != ((m1 & 0xF8u) == 0xD8u)) {
-            u64 v7 = At<u64>((u8*)self->mUnk00, 0x38);
-            return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v7)(self, a1, a2, v7, a4, a5, a6, a7);
-        }
-        return (u64)self;
     }
     if ((s32)v0 > (s32)0x49435455u) {
         if (v0 == 0x49435456u) {

@@ -11,14 +11,15 @@ void Fn_710125E4E4(Obj125E4E4* self, u64 a1, u64 a2, u64 a3) __asm__("Fn_710125E
 // 0x710125E4E4
 void Fn_710125E4E4(Obj125E4E4* self, u64 a1, u64 a2, u64 a3) {
     if (!((u64)((u8*)self + 0x4) > (u64)a1)) {
-        if (!((u64)a3 == (u64)a2)) {
+        if (a3 != a2) {
             u64 v0 = (u64)(s32)self->mUnk00;
+            asm("" : "+r"(a2));
             u64 t0 = (u64)a3 - (u64)a2;
             u64 t1 = (u64)((u64)((u8*)self + 0x4) + (v0 << 3));
             if (!(t1 < (u64)a1)) {
                 if (!(t1 == (u64)a1)) {
-                    u64 t3 = (s64)t0 >> 3;
-                    u8* l0 = (u8*)(((u64)self + (v0 << 3)) - 4);
+                    u64 t3 = (u64)((Words<0x8>*)a3 - (Words<0x8>*)a2);
+                    u8* l0 = (u8*)(((u64)&((Words<0x8>*)(u64)self)[v0]) - 4);
                     for (;;) {
                         u64 v1 = At<u64>(l0, 0);
                         u64 t5 = (u64)&((u64*)(l0))[t3];

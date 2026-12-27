@@ -19,7 +19,7 @@ struct Obj650980 {
 Floats3f Get650980(Obj650980* self);
 
 // 0x7100650980
-Floats3f Get650980(Obj650980* self) {
+[[gnu::cold]] Floats3f Get650980(Obj650980* self) {
     f32 v0 = self->mUnk00;
     f32 v1 = At<f32>(kRadToDeg, 0);
     f32 t0 = v0 * v1;

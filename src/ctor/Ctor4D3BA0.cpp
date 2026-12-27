@@ -77,8 +77,8 @@ void Init4D3BA0(Obj4D3BA0* self, u64 a1, u8* a2, u8* a3, f32 f0) {
         m46 = t0;
         m42 = t1;
     } else {
-        u64 t3 = (u64)((u64)v7 & 0x1FFFFull);
-        u64 t4 = (u64)((u64)a1 + (t3 << 4));
+        u64 t3 = (u32)v7 & 0x1FFFFu;
+        u64 t4 = (u64)&((u8 (*)[16])(a1))[t3];
         u64 t5 = (u64)((u8*)t4) + 0x570160ull;
         u64 v8 = At<u64>((void*)t5, 0x0);
         void* m39;

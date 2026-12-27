@@ -20,7 +20,7 @@ struct Arg1_12130EC {
 f32 Fn_71012130EC(Obj12130EC* self, Arg1_12130EC* a1, f32 f0) __asm__("Fn_71012130EC");
 
 // 0x71012130EC
-f32 Fn_71012130EC(Obj12130EC* self, Arg1_12130EC* a1, f32 f0) {
+[[gnu::cold]] f32 Fn_71012130EC(Obj12130EC* self, Arg1_12130EC* a1, f32 f0) {
     u32 v0 = self->mUnkE0;
     u32 v1 = self->mUnkE4;
     u32 t0 = v1 | v0;
@@ -42,9 +42,11 @@ f32 Fn_71012130EC(Obj12130EC* self, Arg1_12130EC* a1, f32 f0) {
         } else {
             u64 t3 = (u64)&((f32*)(v8))[v8];
             u64 t4 = t3 << 2;
+            asm volatile("" : "+r"(t4));
             u64 t5 = (u64)(((unsigned __int128)(u64)t4 * (unsigned __int128)(u64)0xCCCCCCCCCCCCCCCDull) >> 64);
             u64 m1;
             u64 l0 = v7;
+            asm volatile("" ::: "memory");
             u64 l1 = t5 >> 4;
             for (;;) {
                 u64 t7 = l1 >> 1;

@@ -159,7 +159,7 @@ Ret11FB70C Init11FB70C(Obj11FB70C* self, u64 a1) {
         ret.mUnk0C = 0x1;
         m206 = (u64)(u64)self;
     } else {
-        u64 t29 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t29 = (u32)v6 & 0x1FFFFu;
         u64 t30 = (u64)((Stride<16>*)(u64)a1 + t29);
         u64 t31 = (u64)((u8*)t30) + 0x570160ull;
         u64 v10 = At<u64>((void*)t31, 0x0);

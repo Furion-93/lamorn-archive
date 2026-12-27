@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 u64 Fn_71000C3ED4(u64, u64, void*, void*, f32) __asm__("Fn_71000C3ED4");
@@ -24,39 +25,27 @@ void InitFCA4F0(ObjFCA4F0* self, u64 a1);
 
 // 0x7100FCA4F0
 void InitFCA4F0(ObjFCA4F0* self, u64 a1) {
-    alignas(8) u8 loc8[0x38];
+    alignas(4) u8 loc8[0x38];
     u64 v0 = self->mUnkD0;
     u64 m0;
     if (v0 == 0) {
         m0 = (u64)self;
     } else {
-        u8* v1 = (u8*)self->mUnk20;
-        At<u32>(loc8, 0) = self->mUnk18;
         f32 v3 = self->mUnkB8;
-        u64 v4 = At<u64>(v1, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        RawMemcpy(loc8 + 0x4, v4, 0x30);
+        new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
         u64 r1 = Fn_71000C3ED4(v0, a1, self, loc8, v3);
         m0 = r1;
     }
     u64 v5 = self->mUnkD8;
     if (v5 != 0) {
-        u8* v6 = (u8*)self->mUnk20;
-        At<u32>(loc8, 0) = self->mUnk18;
         f32 v8 = self->mUnkBC;
-        u64 v9 = At<u64>(v6, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        RawMemcpy(loc8 + 0x4, v9, 0x30);
+        new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
         u64 r3 = Fn_71000C3ED4(v5, a1, self, loc8, v8);
     }
     u64 v10 = self->mUnkE0;
     if (v10 != 0) {
-        u8* v11 = (u8*)self->mUnk20;
-        At<u32>(loc8, 0) = self->mUnk18;
         f32 v13 = self->mUnkC0;
-        u64 v14 = At<u64>(v11, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        RawMemcpy(loc8 + 0x4, v14, 0x30);
+        new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
         u64 r5 = Fn_71000C3ED4(v10, a1, self, loc8, v13);
     }
 

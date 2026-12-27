@@ -26,108 +26,79 @@ void InitFFDE34(ObjFFDE34* self, u64 a1, u8* a2);
 // 0x7100FFDE34
 void InitFFDE34(ObjFFDE34* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x41434D4Fu) {
-        if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
-                ActivateObject3C29A0(self);
+    switch (v0) {
+        case 0xE9454731:
+            Fn_7100FFE064(self, a1, a2);
+            break;
+        case 0x56A047E9: {
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
             }
-            if (v0 == 0x41435456u) {
-                HandleACTV(self);
-                return;
-            }
-            if (v0 != 0x49434D50u) {
-                Fn_710042FD18();
-                return;
-            }
-            Node55868C_ClearPending(self);
+            u32 v3 = self->mUnk38;
+            u32 t2 = v3 + 1;
+            u8* v4 = (u8*)self->mUnk30;
+            self->mUnk38 = t2;
+            u32 t3 = (u32)(((s32)t2 >= (s32)At<u32>(v4, 0x18)) ? 0 : v3 + 1);
+            self->mUnk38 = t3;
             return;
         }
-        if ((s32)v0 > (s32)0x5844454Bu) {
-            if (v0 == 0x5844454Cu) {
+        case 0xB7CF1B5A:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
             }
-            if (v0 != 0x6FA51263u) {
-                Fn_710042FD18();
+            self->mUnk41 = 0;
+            return;
+        case 0x49434D50:  // 'ICMP'
+            Node55868C_ClearPending(self);
+            return;
+        case 0xF8F379F2:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
             }
+            self->mUnk3C = 0;
+            return;
+        case 0x6FA51263:
             if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
             }
             self->mUnk40 = 0;
             return;
-        }
-        if (v0 == 0x49435456u) {
+        case 0xE5CE2374:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
+                return;
+            }
+            self->mUnk38 = 0;
+            return;
+        case 0x49435456:  // 'ICTV'
             HandleICTV(self);
             return;
-        }
-        if (v0 != 0x56A047E9u) {
-            Fn_710042FD18();
-            return;
-        }
-        if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-            return;
-        }
-        u32 v3 = self->mUnk38;
-        u32 t2 = v3 + 1;
-        u8* v4 = (u8*)self->mUnk30;
-        self->mUnk38 = t2;
-        u32 t3 = (u32)(((s32)t2 >= (s32)At<u32>(v4, 0x18)) ? 0 : v3 + 1);
-        self->mUnk38 = t3;
-        return;
-    }
-    if ((s32)v0 <= (s32)0xE5CE2373u) {
-        if (v0 == 0x83E0A447u) {
+        case 0x83E0A447:
             if ((self->mUnk1C & 0xF8u) == 0xD8u) {
                 self->mUnk41 = 1;
             }
             return;
-        }
-        if (v0 == 0xABD53EFDu) {
+        case 0xABD53EFD:
             if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
             }
             self->mUnk40 = 1;
             return;
-        }
-        if (v0 != 0xB7CF1B5Au) {
-            Fn_710042FD18();
+        case 0x41434D50:  // 'ACMP'
+            ActivateObject3C29A0(self);
             return;
-        }
-        if ((self->mUnk1C & 0xF8u) != 0xD8u) {
+        case 0x41435456:  // 'ACTV'
+            HandleACTV(self);
             return;
-        }
-        self->mUnk41 = 0;
-        return;
-    }
-    if ((s32)v0 > (s32)0xF7F8C213u) {
-        if (v0 == 0xF7F8C214u) {
+        case 0xF7F8C214:
             if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
             }
             Fn_7100FFE504(self, a1);
             return;
-        }
-        if (v0 != 0xF8F379F2u) {
+        case 0x5844454C:  // 'XDEL'
+            return;
+        default:
             Fn_710042FD18();
             return;
-        }
-        if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-            return;
-        }
-        self->mUnk3C = 0;
-        return;
     }
-    if (v0 == 0xE5CE2374u) {
-        if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-            return;
-        }
-        self->mUnk38 = 0;
-        return;
-    }
-    if (v0 != 0xE9454731u) {
-        Fn_710042FD18();
-        return;
-    }
-    Fn_7100FFE064(self, a1, a2);
 }

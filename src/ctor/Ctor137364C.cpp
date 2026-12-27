@@ -31,7 +31,7 @@ u64 Init137364C(Obj137364C* self, u8* a1) {
         if ((u32)(v1 + 1) == 0) {
             m38 = (u64)self;
         } else {
-            u64 t0 = (u64)v1 & 0x1FFFFull;
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
             u64 v2 = At<u64>(t2, 0);
             u64 m35;
@@ -94,7 +94,7 @@ u64 Init137364C(Obj137364C* self, u8* a1) {
                             if ((u32)(v13 + 1) == 0) {
                                 m23 = r0;
                             } else {
-                                u64 t12 = (u64)v13 & 0x1FFFFull;
+                                u64 t12 = (u32)v13 & 0x1FFFFu;
                                 u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                                 u64 v14 = At<u64>(t14, 0);
                                 u64 m21;

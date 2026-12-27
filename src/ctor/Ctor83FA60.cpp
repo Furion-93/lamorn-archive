@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 extern u8 Vtable_7101819640[] __asm__("g_7101819640");
@@ -27,27 +28,15 @@ void Fn_710083FA60(Obj83FA60* self) __asm__("Fn_710083FA60");
 void Fn_710083FA60(Obj83FA60* self) {
     self->mVtable = Vtable_7101819640;
     ConstructObj83FB64((u8*)self + 0x8);
+    Words<0x14>& d1D0_1 = At<Words<0x14>>(self, 0x1D0);
     u64 r1 = GetNoRef();
-    u32 v0 = At<u32>(r1, 0x10);
-    u64 v1 = At<u64>(r1, 0);
-    u64 v2 = At<u64>(r1, 0x8);
-    self->mUnk1E0 = v0;
-    self->mUnk1D0 = v1;
-    self->mUnk1D8 = v2;
+    d1D0_1 = At<Words<0x14>>(r1, 0x0);
+    Words<0x14>& d1E4_2 = At<Words<0x14>>(self, 0x1E4);
     u64 r2 = GetNoRef();
-    u32 v3 = At<u32>(r2, 0x10);
-    u64 v4 = At<u64>(r2, 0);
-    u64 v5 = At<u64>(r2, 0x8);
-    At<u64>(self, 0x1E4) = v4;
-    At<u64>(self, 0x1EC) = v5;
-    self->mUnk1F4 = v3;
+    d1E4_2 = At<Words<0x14>>(r2, 0x0);
+    Words<0x14>& d1F8_3 = At<Words<0x14>>(self, 0x1F8);
     u64 r3 = GetNoRef();
-    u32 v6 = At<u32>(r3, 0x10);
-    u64 v7 = At<u64>(r3, 0);
-    u64 v8 = At<u64>(r3, 0x8);
-    self->mUnk1F8 = v7;
-    self->mUnk200 = v8;
-    self->mUnk208 = v6;
+    d1F8_3 = At<Words<0x14>>(r3, 0x0);
     At<u64>(self, 0x20C) = 1;
-    self->mUnk214 = 0;
+    Opaque(self)->mUnk214 = 0;
 }

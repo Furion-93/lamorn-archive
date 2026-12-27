@@ -1,159 +1,158 @@
-// Update of an oriented trigger box that blends along its local z axis: while the player (or the
-// fallback transform) is inside, the position along z (0..1) goes through the shaping (curve, sqrt or
-// linear) into +0x130 and to the targets (ApplyBlendToTargets0C3ED4.cpp); entering, leaving and
-// crossing either end of the range send states. Names are guesses.
+// A trigger box that gives its targets a value from 0 to 1 by how far the player has come through it, along z. A curve
+// or a square root can shape the value. States are sent when the player enters or leaves the box, and when the value
+// reaches one of its ends. Without a player the place of the audio listener counts. Names are guesses.
+// Status M: block layout and registers
 #include "audio/Curve.h"
+#include "math/Vectors.h"
 #include "util/FastMath.h"
+#include "world/TargetList.h"
 
-extern const u32 kStateAtLow0C39B0 __asm__("g_71013BE808");
-extern const u32 kStateAtHigh0C39B0 __asm__("g_71013BE9CC");
+static constexpr u32 kEntered = 0x03E42003;
+static constexpr u32 kLeft = 0x4AF3F171;
+extern const u32 kReachedLow __asm__("g_71013BE808");   // 0x71013BE808
+extern const u32 kReachedHigh __asm__("g_71013BE9CC");  // 0x71013BE9CC
 
-struct BoxSettings0C39B0 {
+struct BoxSettings {
+    enum : s32 { kCurve = 0, kSquareRoot = 1 };
+
     u8 _00[8];
     SoundCurve mCurve;  // 0x08
-    s32 mShaping;       // 0x38: 0 curve, 1 sqrt, else linear
+    s32 mShape;         // 0x38, else the value is taken as it is
 };
 
-struct Mtx0C39B0 {
-    f32 m[3][4];
+struct Pose {
+    Matrix34 mMatrix;  // 0x00
+    u8 _30[0xC];
+    AudioVec3 mPos;  // 0x3C
 };
-
-struct Transform0C39B0 {
-    u8 _00[0x3C];
-    f32 mPos[3];  // 0x3C
-};
-
-struct PlayerPose0C39B0 {
+struct PosedEntity {
     u8 _00[0x38];
-    Transform0C39B0* mTransform;  // 0x38
+    Pose* mPose;  // 0x38
 };
-
-struct Pose0C39B0 {
-    u8 _00[0x38];
-    Mtx0C39B0* mMatrix;  // 0x38
-};
-
-struct Player0C39B0 {
+struct Player {
     u8 _00[0x20];
-    PlayerPose0C39B0* mPose;  // 0x20
+    PosedEntity* mEntity;  // 0x20
 };
-
-struct World0C39B0 {
+struct GameWorld {
     u8 _000000[0x6F0268];
-    Player0C39B0* mPlayer;  // 0x6F0268
+    Player* mPlayer;  // 0x6F0268
 };
 
-struct BlendCtx0C39B0 {
-    u32 mId;
-    Mtx0C39B0 mMatrix;  // 0x04
-    bool mValid;        // 0x34
-};
+struct BlendBox {
+    // is the point in the box?
+    bool Contains(const AudioVec3& point) const;
+    // where it is along z, 0 and 1 are the ends of the box
+    f32 GetPlaceAlong(const AudioVec3& point) const;
 
-struct BoxBlend0C39B0 {
+    void Update(EntityWorld* world) __asm__("fn_71000C39B0");  // 0x71000C39B0
+
     u8 _000[0x18];
-    u32 mId;                       // 0x018
+    u32 mId;  // 0x018
     u8 _01C[0x20 - 0x1C];
-    Pose0C39B0* mPose;             // 0x020
+    PosedEntity* mEntity;  // 0x020
     u8 _028[0x30 - 0x28];
-    BoxSettings0C39B0* mSettings;  // 0x030
+    BoxSettings* mSettings;  // 0x030
     u8 _038[0x8A - 0x38];
-    bool mInside;                  // 0x08A
-    bool mPending;                 // 0x08B
-    Mtx0C39B0 mBox;                // 0x08C
-    f32 mHalf[3];                  // 0x0BC
+    bool mIsPlayerInside;  // 0x08A
+    bool mNeedsRefresh;    // 0x08B
+    Matrix34 mBox;         // 0x08C
+    AudioVec3 mHalfSize;   // 0x0BC
     u8 _0C8[0x128 - 0xC8];
-    void* mTargets;                // 0x128
-    f32 mValue;                    // 0x130
+    BlendTargetList* mTargets;  // 0x128
+    f32 mValue;                 // 0x130
 };
+OFFSET_ASSERT(BlendBox, mValue, 0x130);
 
-void SendState0C39B0(BoxBlend0C39B0* self, u32 state, World0C39B0* world)
+void SendState(BlendBox* self, u32 state, EntityWorld* world)
     __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");
-void ApplyBlend0C39B0(void* targets, World0C39B0* world, BoxBlend0C39B0* self, BlendCtx0C39B0* ctx, f32 v)
-    __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");
-void* DefaultOwner0C39B0() __asm__("Fn_71000C4478");
-const Mtx0C39B0* MatrixOf0C39B0(void* owner) __asm__("Fn_71005869A8");
-void Flush0C39B0(BoxBlend0C39B0* self, World0C39B0* world) __asm__("Fn_7100819470");
+struct AudioListenerState;
+AudioListenerState* GetAudioListener() __asm__("Fn_71000C4478");              // 0x71000C4478
+const Matrix34* GetMatrix(AudioListenerState* listener) __asm__("Fn_71005869A8");  // 0x71005869A8
+void Refresh(BlendBox* self, EntityWorld* world) __asm__("Fn_7100819470");  // 0x7100819470
 
-void BoxBlend0C39B0Update(BoxBlend0C39B0* self, World0C39B0* world) __asm__("fn_71000C39B0");
+[[gnu::always_inline]] inline bool BlendBox::Contains(const AudioVec3& point) const {
+    const f32 margin = 0.0f;
+    const Matrix34& b = mBox;
+    f32 dx = point.x - b.m[0][3];
+    f32 dy = point.y - b.m[1][3];
+    f32 dz = point.z - b.m[2][3];
+    return __builtin_fabsf(b.m[0][0] * dx + b.m[1][0] * dy + b.m[2][0] * dz) - (mHalfSize.x + margin) <= 0.0f &&
+           __builtin_fabsf(b.m[0][1] * dx + b.m[1][1] * dy + b.m[2][1] * dz) - (mHalfSize.y + margin) <= 0.0f &&
+           __builtin_fabsf(b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) - (mHalfSize.z + margin) <= 0.0f;
+}
+
+[[gnu::always_inline]] inline f32 BlendBox::GetPlaceAlong(const AudioVec3& point) const {
+    const Matrix34& b = mBox;
+    f32 dx = point.x - b.m[0][3];
+    f32 dy = point.y - b.m[1][3];
+    f32 dz = point.z - b.m[2][3];
+    return (b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) / mHalfSize.z * 0.5f + 0.5f;
+}
+
+[[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
+    if (PosedEntity* player = ((GameWorld*)world)->mPlayer->mEntity)
+        return player->mPose->mPos;
+    const Matrix34* m = GetMatrix(GetAudioListener());  // cold
+    return {m->m[0][3], m->m[1][3], m->m[2][3]};     // cold
+}
 
 // 0x71000C39B0
-void BoxBlend0C39B0Update(BoxBlend0C39B0* self, World0C39B0* world) {
-    if (self->mPending) {
-        Flush0C39B0(self, world);  // cold
-        self->mPending = false;  // cold
+void BlendBox::Update(EntityWorld* world) {
+    if (mNeedsRefresh) {
+        Refresh(this, world);   // cold
+        mNeedsRefresh = false;  // cold
     }
-    f32 px, py, pz;
-    if (PlayerPose0C39B0* pose = world->mPlayer->mPose) {
-        Transform0C39B0* t = pose->mTransform;
-        px = t->mPos[0];
-        py = t->mPos[1];
-        pz = t->mPos[2];
-    } else {
-        const Mtx0C39B0* m = MatrixOf0C39B0(DefaultOwner0C39B0());  // cold
-        px = m->m[0][3];  // cold
-        py = m->m[1][3];  // cold
-        pz = m->m[2][3];  // cold
-    }
-    const f32 margin = 0.0f;
-    Mtx0C39B0& b = self->mBox;
-    f32 dx = px - b.m[0][3];
-    f32 dy = py - b.m[1][3];
-    f32 dz = pz - b.m[2][3];
-    bool inside = __builtin_fabsf(b.m[0][0] * dx + b.m[1][0] * dy + b.m[2][0] * dz) - (self->mHalf[0] + margin) <= 0.0f &&
-                  __builtin_fabsf(b.m[0][1] * dx + b.m[1][1] * dy + b.m[2][1] * dz) - (self->mHalf[1] + margin) <= 0.0f &&
-                  __builtin_fabsf(b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) - (self->mHalf[2] + margin) <= 0.0f;
-    if (!inside && !self->mInside)
+    AudioVec3 player = GetPlayerPos(world);
+    bool isInside = Contains(player);
+    if (!isInside && !mIsPlayerInside)
         return;
-    if (inside && !self->mInside) {
-        SendState0C39B0(self, 0x03E42003, world);
-        self->mInside = true;
+    if (isInside && !mIsPlayerInside) {
+        SendState(this, kEntered, world);
+        mIsPlayerInside = true;
     }
-    dx = px - b.m[0][3];
-    dy = py - b.m[1][3];
-    dz = pz - b.m[2][3];
-    f32 t = (b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) / self->mHalf[2] * 0.5f + 0.5f;
-    BoxSettings0C39B0* s = self->mSettings;
-    f32 old = self->mValue;
-    f32 hi, v;
-    [[gnu::nodebug]] f32 lo;
-    if (s->mShaping == 0) {
-        v = s->mCurve.Evaluate(t, nullptr);
-        self->mValue = v;
-        if (u32 n = s->mCurve.mCount) {
-            CurveKey* keys = (CurveKey*)s->mCurve.mKeys;
-            lo = keys[0].x;
-            hi = keys[n - 1].x;
+    f32 place = GetPlaceAlong(player);
+    BoxSettings* settings = mSettings;
+    f32 old = mValue;
+    f32 high, value;
+    [[gnu::nodebug]] f32 low;
+    if (settings->mShape == BoxSettings::kCurve) {
+        value = settings->mCurve.Evaluate(place, nullptr);
+        mValue = value;
+        // the places where the curve starts and ends, not its values there; the original does the same
+        if (u32 count = settings->mCurve.mCount) {
+            CurveKey* keys = (CurveKey*)settings->mCurve.mKeys;
+            low = keys[0].x;
+            high = keys[count - 1].x;
         } else {
-            lo = 0.0f;
-            hi = 0.0f;
+            low = 0.0f;
+            high = 0.0f;
         }
     } else {
-        lo = 0.0f;
-        hi = 1.0f;
-        v = t;
-        if (s->mShaping == 1) {
-            f32 c = lo - t >= 0.0f ? lo : t;
-            c = c + -1.0f >= 0.0f ? hi : c;
-            v = 0.0f;
-            if (c > 0.0f)
-                v = c * FastRsqrt(c);
+        low = 0.0f;
+        high = 1.0f;
+        value = place;
+        if (settings->mShape == BoxSettings::kSquareRoot) {
+            f32 clamped = vec::Clamp(place, low, high);
+            value = 0.0f;
+            if (clamped > 0.0f)
+                value = clamped * FastRsqrt(clamped);
         }
-        self->mValue = v;
+        mValue = value;
     }
-    if (void* targets = self->mTargets) {
-        BlendCtx0C39B0 ctx;
-        ctx.mId = self->mId;
-        __builtin_memcpy(&ctx.mMatrix, self->mPose->mMatrix, sizeof(Mtx0C39B0));
-        ctx.mValid = true;
-        ApplyBlend0C39B0(targets, world, self, &ctx, v);
+    if (mTargets) {
+        EntityPlace source;
+        source.mId = mId;
+        __builtin_memcpy(&source.mMatrix, &mEntity->mPose->mMatrix, sizeof(Matrix34));
+        source.mHasMatrix = true;
+        ApplyBlend(mTargets, world, this, &source, value);
     }
-    f32 now = self->mValue;
-    if (now <= lo && old > lo)
-        SendState0C39B0(self, kStateAtLow0C39B0, world);
-    else if (now >= hi && old < hi)
-        SendState0C39B0(self, kStateAtHigh0C39B0, world);
-    if (!inside && self->mInside) {
-        SendState0C39B0(self, 0x4AF3F171, world);
-        self->mInside = false;
+    f32 now = mValue;
+    if (now <= low && old > low)
+        SendState(this, kReachedLow, world);
+    else if (now >= high && old < high)
+        SendState(this, kReachedHigh, world);
+    if (!isInside && mIsPlayerInside) {
+        SendState(this, kLeft, world);
+        mIsPlayerInside = false;
     }
 }

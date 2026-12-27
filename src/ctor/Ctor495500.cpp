@@ -30,7 +30,7 @@ u32 Fn_7100495500(Obj495500* self, u8* a1, u8* a2, u64 a3) {
     u32 v0 = (u32)At<u8>(a1, 0x29);
     At<u32>(frame, 0x10) = 0x0;
     u32 m7;
-    u64 m6;
+    u32 m6;
     u64 m4;
     if (v0 == 0) {
         u64 r0 = Fn_CInputStream_Read(a1, (frame + 0x10), 0x4, 0x0);

@@ -19,17 +19,17 @@ struct Arg2_127A304 {
 void Fn_710127A304(Obj127A304* self, u8* a1, Arg2_127A304* a2) __asm__("Fn_710127A304");
 
 // 0x710127A304
-void Fn_710127A304(Obj127A304* self, u8* a1, Arg2_127A304* a2) {
+void Fn_710127A304(Obj127A304* self, u8* a1, Arg2_127A304* a2) {  // hot
     alignas(4) u8 locC[4];
     u64 v0 = a2->mUnk00;
     if (v0 == 0) {
         return;
     }
     u32 v1 = At<u32>(v0, 0x8);
-    u64 v2 = self->mUnkAE0;
+    s64 v2 = self->mUnkAE0;
     if (v1 == 0x33EA5CB6u && v2 != 0) {
         u64 t0 = (u64)(a1) + 0x6F0268ull;  // cold
-        u64 v3 = At<u64>(t0, 0);  // cold
+        u8* v3 = (u8*)(At<u64>(t0, 0));  // cold
         u64 v4 = At<u64>(v3, 0x20);  // cold
         if (v4 == 0) {  // cold
             return;
@@ -40,9 +40,7 @@ void Fn_710127A304(Obj127A304* self, u8* a1, Arg2_127A304* a2) {
         if (v5 == 0) {
             return;
         }
-        u32 v6 = At<u32>(v0, 0xC);
-        f32 t1 = (f32)(s32)(u32)r0;
-        Fn_7100827F8C(v5 + 0x3F8, (u64)v6, t1);
+        Fn_7100827F8C(v5 + 0x3F8, (u32)(u64)(At<u32>(v0, 0xC)), (f32)((f32)(s32)(u32)r0));
         return;
     }
 }

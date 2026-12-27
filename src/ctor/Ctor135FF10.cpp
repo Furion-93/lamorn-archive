@@ -98,7 +98,7 @@ void Fn_710135FF10(Obj135FF10* self, u8* a1) {
                                 m22 = JUNK_X(2);  // warm 10
                                 goto tail9;  // warm 10
                             } else {
-                                u64 t5 = (u64)((u64)v12 & 0x1FFFFull);
+                                u64 t5 = (u32)v12 & 0x1FFFFu;
                                 u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
                                 u64 v13 = At<u64>((void*)t7, 0x0);
                                 if (v13 == 0) {
@@ -335,7 +335,7 @@ void Fn_710135FF10(Obj135FF10* self, u8* a1) {
                                 m107 = JUNK_X(2);
                                 goto tail26;
                             } else {
-                                u64 t28 = (u64)((u64)v53 & 0x1FFFFull);
+                                u64 t28 = (u32)v53 & 0x1FFFFu;
                                 u64 t30 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t28];
                                 u64 v54 = At<u64>((void*)t30, 0x0);
                                 if (v54 == 0) {

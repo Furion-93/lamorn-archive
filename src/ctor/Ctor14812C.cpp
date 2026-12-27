@@ -1416,7 +1416,7 @@ u64 Fn_710014812C(Obj14812C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                     m731 = m658;
                 } else {
                     u64 v282 = At<u64>(loc8, 0x18);
-                    u64 t195 = (u64)((u64)v281 & 0x1FFFFull);
+                    u64 t195 = (u32)v281 & 0x1FFFFu;
                     u64 t197 = (u64)&((Elem10*)((u8*)v282))[t195];
                     u64 v283 = At<u64>((void*)t197, 0x0);
                     u64 m718;
@@ -1468,7 +1468,7 @@ u64 Fn_710014812C(Obj14812C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                                     u64 v288 = At<u64>(loc8, 0x30);
                                     u64 v289 = At<u64>(loc8, 0x18);
                                     u32 v290 = At<u32>((void*)v288, 0xC);
-                                    u64 t199 = (u64)((u64)v290 & 0x1FFFFull);
+                                    u64 t199 = (u32)v290 & 0x1FFFFu;
                                     u64 t201 = (u64)&((Elem10*)((u8*)v289))[t199];
                                     u64 v291 = At<u64>((void*)t201, 0x0);
                                     u64 v292 = At<u64>((void*)v291, 0x0);

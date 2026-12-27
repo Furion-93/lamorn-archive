@@ -162,6 +162,7 @@ inline void APIENTRY DrawArrays(GLenum mode, GLint first, GLsizei n) {
     Get<PFNGLDRAWARRAYSINSTANCEDBASEINSTANCEPROC>("glDrawArraysInstancedBaseInstance")(mode, first, n, 1, 0);
 }
 inline void APIENTRY UseProgram(GLuint id) { Get<PFNGLUSEPROGRAMPROC>("glUseProgram")(gProgram = id); }
+inline void APIENTRY Uniform1i(GLint at, GLint v) { Get<PFNGLPROGRAMUNIFORM1IPROC>("glProgramUniform1i")(gProgram, at, v); }
 inline void APIENTRY Uniform1ui(GLint at, GLuint v) { Get<PFNGLPROGRAMUNIFORM1UIPROC>("glProgramUniform1ui")(gProgram, at, v); }
 inline void APIENTRY Uniform2f(GLint at, GLfloat x, GLfloat y) { Get<PFNGLPROGRAMUNIFORM2FPROC>("glProgramUniform2f")(gProgram, at, x, y); }
 
@@ -170,7 +171,7 @@ inline void* Proc(const char* name) {
     P(GenTextures) P(DeleteTextures) P(ActiveTexture) P(BindTexture) P(TexParameteri) P(TexImage2D) P(TexStorage2D) P(TexStorage2DMultisample)
     P(GetTexImage) P(BindImageTexture) P(BindBuffer) P(BindBufferBase) P(BufferData) P(GetBufferSubData) P(BindVertexArray) P(DeleteVertexArrays)
     P(EnableVertexAttribArray) P(DisableVertexAttribArray) P(VertexAttribPointer) P(BindFramebuffer) P(FramebufferTexture2D)
-    P(CheckFramebufferStatus) P(ClearColor) P(Clear) P(DrawArrays) P(UseProgram) P(Uniform1ui) P(Uniform2f)
+    P(CheckFramebufferStatus) P(ClearColor) P(Clear) P(DrawArrays) P(UseProgram) P(Uniform1i) P(Uniform1ui) P(Uniform2f)
 #undef P
     if (!std::strcmp(name, "glGenBuffers")) name = "glCreateBuffers";
     if (!std::strcmp(name, "glGenVertexArrays")) name = "glCreateVertexArrays";

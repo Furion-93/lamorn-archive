@@ -21,7 +21,7 @@ u32 Get7C3888(Obj7C3888* self, u8* a1, u64 a2) {
     if ((u32)((u32)a2 + 1) == 0) {
         return (u64)self;  // cold
     } else {
-        u64 t0 = (u64)a2 & 0x1FFFFull;
+        u64 t0 = (u32)a2 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u8* v0 = At<u8*>(t2, 0);
         if (v0 == 0) {
@@ -81,7 +81,7 @@ u32 Get7C3888(Obj7C3888* self, u8* a1, u64 a2) {
                         if ((u32)(v9 + 1) == 0) {
                             return (u64)self;  // cold
                         } else {
-                            u64 t12 = (u64)v9 & 0x1FFFFull;
+                            u64 t12 = (u32)v9 & 0x1FFFFu;
                             u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                             u64 v10 = At<u64>(t14, 0);
                             if (v10 == 0) {

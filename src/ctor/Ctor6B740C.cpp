@@ -40,24 +40,24 @@ void Init6B740C(Obj6B740C* self) {
     }
     u64 v9 = self->mUnk40;
     if (v9 != 0) {
-        self->mUnk40 = 0;  // cold
-        ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // cold
+        self->mUnk40 = 0;  // count 197
+        ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // count 197
     }
-    u64 v12 = self->mUnk38;
-    if (v12 != 0) {
-        self->mUnk38 = 0;  // count 400
-        ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // count 400
+    u64 v12 = self->mUnk38;  // count 100000
+    if (v12 != 0) {  // count 100000
+        self->mUnk38 = 0;  // count 194
+        ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // count 194
     }
     self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v16 = self->mUnk30;
-        if (v16 != 0) {
-            ((u64 (*)(u64))VtableEntry(v16, 0x8))(v16);
+    if (self->mUnk28 != 0) {  // warm 1
+        u64 v16 = self->mUnk30;  // warm 1
+        if (v16 != 0) {  // warm 1
+            ((u64 (*)(u64))VtableEntry(v16, 0x8))(v16);  // warm 1
         }
     }
-    if (self->mUnk08 != 0) {
-        u64 v20 = self->mUnk10;
-        if (v20 == 0) {
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v20 = self->mUnk10;  // count 191
+        if (v20 == 0) {  // count 191
             return;
         }
         DestroySharedArrays(v20);

@@ -1,69 +1,69 @@
-// Like SendFirstLinkedCB1610 (Fn_7100153C3C on the first linked entity of kind g_71019E9AD0), but ids 0
-// and 2 first fire state g_71019E99B8 / g_71019E99BC of the sender when Fn_71006FA0D8 allows it.
-// Names are guesses.
+// The script function GunChargeLoop: while the player holds a charged shot the arm shakes. With the control beam the
+// gun tells the others when the charging starts and when it ends. Only that name is the original's.
 #include "ui/SendStateFrom.h"
-#include "world/FirstLinked.h"
+#include "world/GunArm.h"
 
-extern u32 g_71019E9AD0;  // 0x71019E9AD0
-extern const u32 kParamDefault;  // 0x71013CE3C0
+extern const u32 kParamDefault;  // 0x71013CE3C0, no handle
 
-extern StateId gStateStart6F9EE4 __asm__("g_71019E99B8");  // 0x71019E99B8
-extern StateId gStateEnd6F9EE4 __asm__("g_71019E99BC");    // 0x71019E99BC
+extern StateId gStateControlBeamCharging __asm__("g_71019E99B8");  // 0x71019E99B8
+extern StateId gStateControlBeamReleased __asm__("g_71019E99BC");  // 0x71019E99BC
 
 void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
 
-struct Entity6F9EE4 {
+// AnimateLoop, but called and not jumped to
+void AnimateLoopAndReturn(void* animator, LinkWorldFL* world, u32 message, void* arg, s32 slot, f32 value)
+    __asm__("Fn_7100153C3C");  // 0x7100153C3C
+
+struct Entity {
     u8 _00[0x18];
-    u32 mId;  // 0x18
+    u32 mHandle;  // 0x18
 };
 
-struct Sender6F9EE4 : LinkEntityFL {
+// the player's gun, see PlayerGun, as a component
+struct ChargingGun : LinkEntityFL {
     u8 _1D[0x20 - 0x1D];
-    Entity6F9EE4* mEntity;  // 0x20
+    Entity* mOwner;  // 0x20
 };
 
-struct Target6F9EE4 : LinkEntityFL {
-    u8 _1D[0x48 - 0x1D];
-    void** mHandle;  // 0x48
-};
+// whether PlayerGunProps::mControlBeam is more than 0
+bool HasControlBeam(ChargingGun* self, LinkWorldFL* world) __asm__("Fn_71006FA0D8");  // 0x71006FA0D8
 
-bool MaySend6F9EE4(Sender6F9EE4* self, LinkWorldFL* world) __asm__("Fn_71006FA0D8");
-void Send6F9EE4(void* target, LinkWorldFL* world, u32 id, void* arg, s32 slot, f32 value)
-    __asm__("Fn_7100153C3C");
+void GunChargeLoop(ChargingGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+    __asm__("_Z21SendFirstLinked6F9EE4P12Sender6F9EE4P11LinkWorldFLjPvf");  // 0x71006F9EE4
 
-void SendFirstLinked6F9EE4(Sender6F9EE4* self, LinkWorldFL* world, u32 id, void* arg, f32 value);  // 0x71006F9EE4
-
-// m: only the order of the two id compares differs (the original tests 2 first but lays out case 0 first)
+// m: only the order of the two compares differs (the original tests 2 first but lays out case 0 first)
 // 0x71006F9EE4
-void SendFirstLinked6F9EE4(Sender6F9EE4* self, LinkWorldFL* world, u32 id, void* arg, f32 value) {
-    if (LinkEntityFL* e = FindFirstLinked(self, world, g_71019E9AD0, 0x327E6E8A, 0x0C7DA72D)) {
-        void** handle = static_cast<Target6F9EE4*>(e)->mHandle;
-        switch (id) {
-        case 0:
-            if (MaySend6F9EE4(self, world)) {  // warm
+void GunChargeLoop(ChargingGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+    if (GunArm* arm = FindGunArm((PlayerGun*)self, world)) {
+        void** animator = arm->mAnimator;
+        switch (message) {
+        case kEnterState:
+            if (HasControlBeam(self, world)) {  // warm
                 SenderInfo sender;  // warm
-                Entity6F9EE4* entity = self->mEntity;  // warm
-                const u32* from = &kParamDefault;  // warm
-                if (entity)  // warm
-                    from = &entity->mId;  // cold
-                sender.sender = *from;  // warm
+                Entity* owner = self->mOwner;  // warm
+                const u32* handle = &kParamDefault;  // warm
+                if (owner)  // warm
+                    handle = &owner->mHandle;  // cold
+                sender.sender = *handle;  // warm
                 sender.valid = false;  // warm
-                SendStateFrom((CEntityComponent*)self, gStateStart6F9EE4, (StateContext*)world, &sender);  // warm
+                SendStateFrom((CEntityComponent*)self, gStateControlBeamCharging, (StateContext*)world,  // warm
+                              &sender);  // warm
             }
             break;
-        case 2:
-            if (MaySend6F9EE4(self, world)) {  // warm
+        case kLeaveState:
+            if (HasControlBeam(self, world)) {  // warm
                 SenderInfo sender;  // warm
-                Entity6F9EE4* entity = self->mEntity;  // warm
-                const u32* from = &kParamDefault;  // warm
-                if (entity)  // warm
-                    from = &entity->mId;  // cold
-                sender.sender = *from;  // warm
+                Entity* owner = self->mOwner;  // warm
+                const u32* handle = &kParamDefault;  // warm
+                if (owner)  // warm
+                    handle = &owner->mHandle;  // cold
+                sender.sender = *handle;  // warm
                 sender.valid = false;  // warm
-                SendStateFrom((CEntityComponent*)self, gStateEnd6F9EE4, (StateContext*)world, &sender);  // warm
+                SendStateFrom((CEntityComponent*)self, gStateControlBeamReleased, (StateContext*)world,  // warm
+                              &sender);  // warm
             }
             break;
         }
-        Send6F9EE4(*handle, world, id, arg, -1, value);
+        AnimateLoopAndReturn(*animator, world, message, arg, -1, value);
     }
 }

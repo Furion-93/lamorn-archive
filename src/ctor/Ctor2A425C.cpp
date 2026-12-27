@@ -86,7 +86,7 @@ u64 Fn_71002A425C(Obj2A425C* self, u8* a1) {
     if ((u32)(v5 + 0x1u) == 0) {
         m317 = (u64)(u64)self;
     } else {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         u64 m287;
@@ -174,7 +174,7 @@ u64 Fn_71002A425C(Obj2A425C* self, u8* a1) {
                                 m163 = 0.0f;
                                 m164 = r0;
                             } else {
-                                u64 t14 = (u64)((u64)v17 & 0x1FFFFull);
+                                u64 t14 = (u32)v17 & 0x1FFFFu;
                                 u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t14];
                                 u64 v18 = At<u64>((void*)t16, 0x0);
                                 f32 m145;

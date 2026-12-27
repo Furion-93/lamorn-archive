@@ -34,7 +34,7 @@ Floats2f Init12FE754(Obj12FE754* self, u8* a1, u64 a2, u64 a3, u8* a4, f32 f0, f
             m51 = f0;  // cold
             m52 = f1;  // cold
         } else {  // cold
-            u64 t0 = (u64)v1 & 0x1FFFFull;  // cold
+            u64 t0 = (u32)v1 & 0x1FFFFu;  // cold
             u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);  // cold
             u8* v2 = At<u8*>(t2, 0);  // cold
             f32 m46;  // cold
@@ -111,7 +111,7 @@ Floats2f Init12FE754(Obj12FE754* self, u8* a1, u64 a2, u64 a3, u8* a4, f32 f0, f
                                 m24 = f0;  // cold
                                 m25 = f1;  // cold
                             } else {  // cold
-                                u64 t12 = (u64)v11 & 0x1FFFFull;  // cold
+                                u64 t12 = (u32)v11 & 0x1FFFFu;  // cold
                                 u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);  // cold
                                 u8* v12 = At<u8*>(t14, 0);  // cold
                                 f32 m20;  // cold

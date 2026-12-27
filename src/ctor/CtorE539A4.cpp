@@ -20,13 +20,13 @@ f32 GetE539A4(ObjE539A4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
 
 // 0x7100E539A4
 f32 GetE539A4(ObjE539A4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-              f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
+              f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {  // hot 2
     u32 v0 = self->mUnk20;
     f32 m13;
     u64 m14;
     if ((s32)v0 < (s32)2) {
-        m13 = 0.0f;  // cold
-        m14 = (u64)self;  // cold
+        m13 = 0.0f;
+        m14 = (u64)self;
     } else {
         u64 v1 = self->mUnk28;
         f32 m4;
@@ -57,15 +57,15 @@ f32 GetE539A4(ObjE539A4* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
             f32 t2 = l8 + r0.f0;
             u32 t3 = (u32)l11 + 1;
             if ((s32)t3 < (s32)(v4 - 1)) {
-                l0 = r0.f0;
-                l1 = r0.f1;
-                l2 = r0.f2;
-                l3 = r0.f3;
-                l8 = t2;
-                l9 = 0;
-                l10 = (u64)l10 + 0x8;
-                l11 = (u64)t3;
-                continue;
+                l0 = r0.f0;  // count 100
+                l1 = r0.f1;  // count 100
+                l2 = r0.f2;  // count 100
+                l3 = r0.f3;  // count 100
+                l8 = t2;  // count 100
+                l9 = 0;  // count 100
+                l10 = (u64)l10 + 0x8;  // count 100
+                l11 = (u64)t3;  // count 100
+                continue;  // count 100
             }
             m4 = t2;
             m5 = 0;

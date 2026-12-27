@@ -110,7 +110,7 @@ u64 GetC0E938(ObjC0E938* self, u8* a1) {
                         m123 = (u64)(u64)self;
                     } else {
                         u32 v20 = self->mUnkDC;
-                        u64 t9 = (u64)((u64)v20 & 0x1FFFFull);
+                        u64 t9 = (u32)v20 & 0x1FFFFu;
                         u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                         u64 v21 = At<u64>((void*)t11, 0x0);
                         u64 v22 = At<u64>((void*)v21, 0x0);
@@ -171,7 +171,7 @@ u64 GetC0E938(ObjC0E938* self, u8* a1) {
                         if ((u32)(v30 + 0x1u) == 0) {
                             m79 = v29;
                         } else {
-                            u64 t17 = (u64)((u64)v30 & 0x1FFFFull);
+                            u64 t17 = (u32)v30 & 0x1FFFFu;
                             u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
                             u64 v31 = At<u64>((void*)t19, 0x0);
                             f32 m73;
@@ -208,7 +208,7 @@ u64 GetC0E938(ObjC0E938* self, u8* a1) {
                                                 if ((u32)(v38 + 0x1u) == 0) {
                                                     m42 = v29;
                                                 } else {
-                                                    u64 t21 = (u64)((u64)v38 & 0x1FFFFull);
+                                                    u64 t21 = (u32)v38 & 0x1FFFFu;
                                                     u64 t23 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t21];
                                                     u64 v39 = At<u64>((void*)t23, 0x0);
                                                     f32 m36;
@@ -320,7 +320,7 @@ u64 GetC0E938(ObjC0E938* self, u8* a1) {
                             goto tail5;
                         }
                         {
-                            u64 t46 = (u64)((u64)v60 & 0x1FFFFull);
+                            u64 t46 = (u32)v60 & 0x1FFFFu;
                             u64 t48 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t46];
                             u64 v61 = At<u64>((void*)t48, 0x0);
                             if (v61 == 0) {
@@ -408,7 +408,7 @@ u64 GetC0E938(ObjC0E938* self, u8* a1) {
                             if ((u32)(v72 + 0x1u) == 0) {
                                 m116 = r6;
                             } else {
-                                u64 t55 = (u64)((u64)v72 & 0x1FFFFull);
+                                u64 t55 = (u32)v72 & 0x1FFFFu;
                                 u64 t57 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t55];
                                 u64 v73 = At<u64>((void*)t57, 0x0);
                                 u64 m114;

@@ -82,10 +82,10 @@ u64 Fn_71005C6C0C(Obj5C6C0C* self, Arg1_5C6C0C* a1) {
         m9 = m4;
     }
     u64 m20;
-    u64 l2 = (u64)self;
+    u32 l2 = (u64)self;
     u64 l3 = m5;
     u64 l4 = m7;
-    u64 l5 = (u64)m8;
+    u32 l5 = (u64)m8;
     u64 l6 = m9;
     for (;;) {
         if ((u32)l5 == 0) {

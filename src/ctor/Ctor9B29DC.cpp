@@ -40,7 +40,7 @@ void Init9B29DC(Obj9B29DC* self, u8* a1) {
                 m8 = l0;
                 goto tail0;
             } else {
-                u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);
+                u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);
                 u64 v3 = At<u64>(t2, 0);
                 if (v3 == 0) {
                     m8 = l0;

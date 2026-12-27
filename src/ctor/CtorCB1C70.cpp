@@ -59,7 +59,7 @@ u32 Fn_7100CB1C70(ObjCB1C70* self) {
         if ((u32)(v7 + 1) == 0) {
             return (u64)self;  // cold
         } else {
-            u64 t11 = (u64)((u8*)((u64)self + (((u64)v7 & 0x1FFFFull) << 4))) + 0x570160ull;
+            u64 t11 = (u64)((u8*)((u64)self + (((u32)v7 & 0x1FFFFu) << 4))) + 0x570160ull;
             u64 v8 = At<u64>(t11, 0);
             if (v8 == 0) {
                 return (u64)self;  // cold

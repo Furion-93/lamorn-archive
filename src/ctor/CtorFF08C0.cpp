@@ -16,7 +16,7 @@ struct ObjFF08C0 {
 u64 Fn_7100FF08C0(ObjFF08C0* self, u64 a1, f32 f0) __asm__("Fn_7100FF08C0");
 
 // 0x7100FF08C0
-u64 Fn_7100FF08C0(ObjFF08C0* self, u64 a1, f32 f0) {
+[[gnu::cold]] u64 Fn_7100FF08C0(ObjFF08C0* self, u64 a1, f32 f0) {
     alignas(4) u8 locC[4];
     alignas(4) u8 loc8[4];
     alignas(8) u8 loc0[8];
@@ -39,23 +39,24 @@ u64 Fn_7100FF08C0(ObjFF08C0* self, u64 a1, f32 f0) {
             u64 l0 = v2;
             u64 l1 = v0 << 3;
             u64 l2 = v2;
+#pragma nounroll
             for (;;) {
                 if (At<f32>(l2, 0) > f0) {
-                    At<f32>(loc0, 0) = f0;
-                    At<u32>(loc0, 0x4) = (u32)a1;
-                    u64 r2 = InitFF0BF0((u8*)self + 0x210, l0, loc0);
-                    m4 = r2;
+                    At<f32>(loc0, 0) = f0;  // cold
+                    At<u32>(loc0, 0x4) = (u32)a1;  // cold
+                    u64 r2 = InitFF0BF0((u8*)self + 0x210, l0, loc0);  // cold
+                    m4 = r2;  // cold
                     break;
                 } else {
-                    u64 t1 = l1 - 8;
-                    if (l1 == 8) {
+                    l2 += 0x8;
+                    l0 += 0x8;
+                    asm("" : "+r"(l2), "+r"(l0), "+r"(l1));
+                    l1 -= 0x8;
+                    if (l1 == 0) {
                         u64 r3 = Fn_7100FF0A04((u8*)self + 0x210, loc8, locC);
                         m4 = r3;
                         break;
                     }
-                    l0 = (u64)l0 + 0x8;
-                    l1 = t1;
-                    l2 = (u64)l2 + 0x8;
                 }
             }
             m10 = m4;

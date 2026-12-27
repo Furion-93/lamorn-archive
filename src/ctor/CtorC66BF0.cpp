@@ -65,7 +65,7 @@ Pair2 InitC66BF0(ObjC66BF0* self) {
         u64 m38;
         u64 l0 = m4;
         u64 l1 = 0x1;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;

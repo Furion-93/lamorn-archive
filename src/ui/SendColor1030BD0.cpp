@@ -1,16 +1,15 @@
-// Sends a state with four bytes (taken in the order 2, 3, 0, 1) as the connection argument: the
-// value object is copied into a new counted holder (vtable 0x71017DE138) that the arguments own;
-// the sender carries only the component id. Names are guesses.
+// Component 0x0CE6F658: sends a state with four bytes, in the order 2, 3, 0, 1, as its value. The sender has no
+// reference. Whether they are a colour is a guess, as are the names.
 #include "ui/SendStateFrom.h"
 
 void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
-void SendStateWithArgs(CEntityComponent* self, StateId state, StateContext* ctx,
-                       SenderInfo* sender, ConnectionArgs* args);  // 0x71004066E8
+void SendStateWithArgs(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender,
+                       ConnectionArgs* args);  // 0x71004066E8
 
-extern u8 vt_71017DFBF0[] __asm__("vt_71017DFBF0");  // 0x71017DFBF0
-extern u8 vt_71017DE138[] __asm__("vt_71017DE138");  // 0x71017DE138
+extern u8 gColorValueVtbl[] __asm__("vt_71017DFBF0");  // 0x71017DFBF0
+extern u8 gColorBlockVtbl[] __asm__("vt_71017DE138");  // 0x71017DE138
 
-struct Value1030BD0 {
+struct ColorValue {
     struct Fields {
         u32 mA;  // 0x00
         u32 mB;  // 0x04
@@ -18,48 +17,48 @@ struct Value1030BD0 {
         u32 mD;  // 0x0C
         u32 mE;  // 0x10
     };
-    void* mVtable;  // 0x00
-    Fields mF;      // 0x08
+    void* mVtable;   // 0x00
+    Fields mFields;  // 0x08
 
-    Value1030BD0() __asm__("_ZN10Obj10444ECC1Ev");  // 0x71010444EC
+    ColorValue() __asm__("_ZN10Obj10444ECC1Ev");  // 0x71010444EC
 };
-void ValueDtor1030BD0(Value1030BD0* self) __asm__("Fn_710014D92C");  // 0x710014D92C
+void DestroyValue(ColorValue* self) __asm__("Fn_710014D92C");  // 0x710014D92C
 
-struct Holder1030BD0 {
-    void* mVtable;          // 0x00
-    s32 mRefCount;          // 0x08
-    Value1030BD0 mValue;    // 0x10
+struct ColorBlock {
+    void* mVtable;      // 0x00
+    s32 mRefCount;      // 0x08
+    ColorValue mValue;  // 0x10
 };
 
 // ConnectionArgs as plain slots: the empty reference it starts with is dropped at once
-struct ArgsSlots1030BD0 {
+struct ArgsSlots {
     void* target;       // 0x00
     RefCounted* owner;  // 0x08
 };
 
-void SendColor1030BD0(StateContext* ctx, CEntityComponent* self, StateId state,
-                      const u8* bytes);  // 0x7101030BD0
+void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state,
+                        const u8* bytes) __asm__("_Z16SendColor1030BD0P12StateContextP16CEntityComponent7StateIdPKh");
 
 // M: the holder init keeps a dead copy of the new pointer (mov x8, x0), so registers shift
 // 0x7101030BD0
-void SendColor1030BD0(StateContext* ctx, CEntityComponent* self, StateId state, const u8* bytes) {
+void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state, const u8* bytes) {
     SenderInfo sender;
     sender.sender = self->mId;
     sender.valid = false;
-    Value1030BD0 value;
-    value.mF.mA = bytes[2];
-    value.mF.mB = bytes[3];
-    value.mF.mC = bytes[0];
-    value.mF.mD = bytes[1];
-    value.mF.mE = 0;
-    Holder1030BD0* h = (Holder1030BD0*)operator new(sizeof(Holder1030BD0), "NA(0)", nullptr);
-    h->mRefCount = 1;
-    h->mValue.mVtable = vt_71017DFBF0;
-    h->mVtable = vt_71017DE138;
-    h->mValue.mF = value.mF;
-    ArgsSlots1030BD0 args;
-    args.target = &h->mValue;
-    args.owner = (RefCounted*)h;
+    ColorValue value;
+    value.mFields.mA = bytes[2];
+    value.mFields.mB = bytes[3];
+    value.mFields.mC = bytes[0];
+    value.mFields.mD = bytes[1];
+    value.mFields.mE = 0;
+    ColorBlock* block = (ColorBlock*)operator new(sizeof(ColorBlock), "NA(0)", nullptr);
+    block->mRefCount = 1;
+    block->mValue.mVtable = gColorValueVtbl;
+    block->mVtable = gColorBlockVtbl;
+    block->mValue.mFields = value.mFields;
+    ArgsSlots args;
+    args.target = &block->mValue;
+    args.owner = (RefCounted*)block;
     RefCounted* empty = &gNullResourceDirect;
     asm("" : "+r"(empty));
     empty->AddRef();
@@ -68,5 +67,5 @@ void SendColor1030BD0(StateContext* ctx, CEntityComponent* self, StateId state, 
     SendStateWithArgs(self, state, ctx, &sender, (ConnectionArgs*)&args);
     if (__atomic_sub_fetch(&args.owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         args.owner->Destroy();  // cold
-    ValueDtor1030BD0(&value);
+    DestroyValue(&value);
 }

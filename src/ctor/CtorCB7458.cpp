@@ -99,7 +99,7 @@ u32 GetCB7458(ObjCB7458* self, u8* a1) {
             }
             m118 = m16;
         } else {
-            u64 t8 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t8 = (u32)v7 & 0x1FFFFu;
             u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
             u64 v9 = At<u64>((void*)t10, 0x0);
             u32 m114;
@@ -274,7 +274,7 @@ u32 GetCB7458(ObjCB7458* self, u8* a1) {
                                         }
                                         m87 = m49;
                                     } else {
-                                        u64 t20 = (u64)((u64)v28 & 0x1FFFFull);
+                                        u64 t20 = (u32)v28 & 0x1FFFFu;
                                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                         u64 v30 = At<u64>((void*)t22, 0x0);
                                         u32 m84;

@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -20,15 +21,15 @@ struct ObjCA616C {
 Floats4f Fn_7100CA616C(ObjCA616C* self, f32 f0, f32 f1, f32 f2, f32 f3) __asm__("Fn_7100CA616C");
 
 // 0x7100CA616C
-Floats4f Fn_7100CA616C(ObjCA616C* self, f32 f0, f32 f1, f32 f2, f32 f3) {
+Floats4f Fn_7100CA616C(ObjCA616C* self, f32 f0, f32 f1, f32 f2, f32 f3) {  // hot 100000
     alignas(16) u8 loc10[0x10];
-    alignas(16) u8 loc0[0x10];
+    alignas(4) u8 loc0[0x10];
     u64 v0 = self->mUnk60;
+    f32 m15;
     u32 v1 = At<u32>(v0, 0);
     f32 m13;
     f32 m14;
-    f32 m15;
-    f32 m16;
+    f32 m16;  // warm 1
     u64 m21;
     if (v1 == 0) {
         m13 = 0.0f;  // cold
@@ -38,22 +39,21 @@ Floats4f Fn_7100CA616C(ObjCA616C* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         m21 = (u64)self;  // cold
     } else {
         u64 v2 = At<u64>(v0, 0x170);
-        At<u64>(loc0, 0) = v0;
         At<u64>(loc0, 0x8) = 0;
-        At<u64>(loc10, 0) = v0;
+        At<u64>(loc0, 0) = v0;
         At<u64>(loc10, 0x8) = v2;
+        At<u64>(loc10, 0) = v0;
         u64 r0 = Init2A11D0(loc0, loc10);
-        f32 v3 = At<f32>(v2, 0x8);
+        f32 m6;
         u64 t0 = (u64)((u64)((u64)v0 + 0x16C) - v2);
         f32 v4 = At<f32>(v2, 0);
         f32 v5 = At<f32>(v2, 0x4);
         u64 t1 = (u64)(((s64)t0 > (s64)0xCull) ? 0xCull : 0xFFFFFFFFFFFFFEA4ull);
-        u64 t2 = v2 + t1;
-        u64 v6 = At<u64>(v0, 0x178);
-        f32 m6;
+        f32 v3 = At<f32>(v2, 0x8);
+        u64 t2 = Opaque(v2) + t1;
         f32 m7;
         f32 m8;
-        if (t2 == v6) {
+        if (t2 == At<u64>(v0, 0x178)) {
             m6 = v4;
             m7 = v5;
             m8 = v3;
@@ -72,7 +72,7 @@ Floats4f Fn_7100CA616C(ObjCA616C* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                 f32 v9 = At<f32>(l3, 0x8);
                 u64 t5 = (u64)(((u64)((u64)l3 + 0xC) == (u64)((u64)v0 + 0x16C)) ? (u64)((u64)v0 + 0x4) : (u64)((u64)l3 + 0xC));
                 f32 t6 = l2 + v9;
-                if (t5 != v6) {
+                if (t5 != At<u64>(v0, 0x178)) {
                     l0 = t4;
                     l1 = t3;
                     l2 = t6;

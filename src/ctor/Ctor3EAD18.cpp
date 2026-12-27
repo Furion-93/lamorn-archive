@@ -198,8 +198,8 @@ u64 Init3EAD18(Obj3EAD18* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
         }
         return m41;
     } else {
-        u64 t25 = (u64)((u64)v12 & 0x1FFFFull);
-        u64 t26 = (u64)((u64)(u64)a1 + (t25 << 4));
+        u64 t25 = (u32)v12 & 0x1FFFFu;
+        u64 t26 = (u64)&((u8 (*)[16])((u64)a1))[t25];
         u64 t27 = (u64)((u8*)t26) + 0x570160ull;
         u64 v23 = At<u64>((void*)t27, 0x0);
         if (v23 == 0) {

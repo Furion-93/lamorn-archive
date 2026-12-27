@@ -16,7 +16,7 @@ struct Obj787F30;
 u64 Init787F30(Obj787F30* self, u64 a1);
 
 // 0x7100787F30
-u64 Init787F30(Obj787F30* self, u64 a1) {
+u64 Init787F30(Obj787F30* self, u64 a1) {  // hot
     alignas(8) u8 loc8[8];
     At<u64>(loc8, 0) = 0;
     Fn_7100788034(a1, loc8);
@@ -30,26 +30,26 @@ u64 Init787F30(Obj787F30* self, u64 a1) {
     u64 r1 = CInputStream_ReadShort(self);
     u32 t0 = (u32)r1 & 0xFFFFu;
     if (!((u32)((u32)r1 & 0xFFFFu) == 0)) {
-        u64 l0 = (u64)t0;
-        for (;;) {  // warm
-            u32 r2 = CInputStream_ReadLong(self);  // warm
-            u64 r3 = CInputStream_ReadShort(self);  // warm
-            if (r2 != 0x234988CFu) {  // warm
-                if (r2 != 0xBE6281FBu) {  // warm
+        u32 l0 = (u64)t0;
+        for (;;) {
+            u32 r2 = CInputStream_ReadLong(self);  // count 100000
+            u64 r3 = CInputStream_ReadShort(self);  // count 100000
+            if (r2 != 0x234988CFu) {  // count 100000
+                if (r2 != 0xBE6281FBu) {
                     CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);  // cold
                 } else {
-                    u32 r5 = CInputStream_ReadBool(self);  // warm
-                    At<u8>(v0, 0xC) = (u8)(r5 & 1);  // warm
+                    u32 r5 = CInputStream_ReadBool(self);  // count 100000
+                    At<u8>(v0, 0xC) = (u8)(r5 & 1);  // count 100000
                 }
             } else {
-                Fn_71007880BC(self, 1);  // warm
+                Fn_71007880BC(self, 1);  // count 100000
             }
-            u32 t3 = (u32)l0 - 1;  // warm
-            if ((u32)l0 != 1) {  // warm
-                l0 = (u64)t3;  // cold
-                continue;  // cold
+            u32 t3 = (u32)l0 - 1;  // count 100000
+            if ((u32)l0 != 1) {  // count 100000
+                l0 = (u64)t3;  // count 100000
+                continue;  // count 100000
             }
-            break;  // warm
+            break;  // count 100000
         }
     }
     return v0;

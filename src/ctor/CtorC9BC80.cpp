@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/ArenaMakeSharedFields.h"
 #include "util/RawMemory.h"
 
 extern u8 kEmptyText[] __asm__("g_71013A57F2");
@@ -22,56 +23,18 @@ struct RetC9BC80 {
     u8 mPad10[0x8];
 };
 
-RetC9BC80 InitC9BC80(ObjC9BC80* self);
+ArenaSharedRef InitC9BC80(ObjC9BC80* self);
+
+extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
+extern u8 G_71013A57F2[] __asm__("g_71013A57F2");
+extern u8 G_71018069E8[] __asm__("g_71018069E8");
 
 // 0x7100C9BC80
-RetC9BC80 InitC9BC80(ObjC9BC80* self) {
-    RetC9BC80 ret;
-    u64 m3;
-    void* m5;
-    u64 m6;
-    if ((u64)self == 0) {
-        u64 r0 = AllocArrayTagged(0x40, kAllocTag, 0);  // cold
-        m3 = r0;  // cold
-        m5 = self;  // cold
-        m6 = 0;  // cold
-    } else {
-        u64 v0 = self->mUnk10;
-        u64 v1 = self->mUnk18;
-        u64 m0;
-        u64 m2;
-        if ((v0 - v1) < 0x40ull) {
-            u64 r1 = AllocArrayTagged(0x40, kAllocTag, 0);  // cold
-            m0 = r1;  // cold
-            m2 = 0;  // cold
-        } else {
-            u64 v2 = self->mUnk08;
-            u64 t1 = v2 + v1;
-            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-            self->mUnk18 = (t4 + (v1 - t1)) + 0x40ull;
-            m0 = t4;
-            m2 = t4;
-        }
-        m3 = m0;
-        m5 = self;
-        m6 = m2;
-    }
-    At<u64>((void*)m3, 0x38) = 0;
-    At<u32>((void*)m3, 0x8) = 1;
-    At<void*>((void*)m3, 0) = Vtable_71018069E8;
-    At<void*>((void*)m3, 0x20) = G_71018069B0;
-    At<void*>((void*)m3, 0x10) = m5;
-    At<u64>((void*)m3, 0x18) = m6;
-    At<void*>((void*)m3, 0x28) = kEmptyText;
-    At<u64>((void*)m3, 0x30) = 0;
-    u64 v3 = At<u64>(gNullOwner, 0);
-    ret.mUnk00 = (u8*)m3 + 0x20;
-    ret.mUnk08 = m3;
-    ADD_REF_COUNT(v3);
-    if ((s32)DROP_REF_COUNT(v3) <= 0) {
-        u64 v5 = (u64)VtableEntry(v3, 0x8);  // cold
-        ((void (*)(u64, u64))v5)(v3, v5);  // cold
-        return ret;  // cold
-    }
-    return ret;
+[[gnu::cold]] ArenaSharedRef InitC9BC80(ObjC9BC80* self) {
+    return ArenaMakeSharedFields<G_71018069B0, G_71018069E8, G_7101825338, 0x40>(
+        (ShapeArena*)self, [](u8* o) {
+            *(const void**)(o + 0x8) = G_71013A57F2;
+            *(u64*)(o + 0x18) = 0x0;
+            *(u64*)(o + 0x10) = 0x0;
+        });
 }

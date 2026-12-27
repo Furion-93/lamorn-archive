@@ -59,6 +59,8 @@ struct {
     std::string value;
     int percent = -1;
 } gRunning;  // of Progress
+std::atomic<int> gClock{0};             // of Clock
+std::atomic<double> gClockAt{-10};
 std::atomic<const char*> gHeld{nullptr};  // of Hold
 Font gFont;
 std::atomic<int> gState{0};            // of the font: 0 not asked for, 1 being read, 2 there, 3 failed
@@ -258,6 +260,8 @@ void Progress(const char* key, const std::string& value, int percent) {
     gRunning.key = key;
     if (key) gRunning.value = value, gRunning.percent = percent;
 }
+
+void Clock(double seconds) { gClock = (int)seconds, gClockAt = Now(); }
 
 void Hold(const char* key) { gHeld = key; }
 bool Ready() { return gState == 2; }
@@ -553,24 +557,31 @@ bool NextHelp(int width, int height, const Picture** picture, float* alpha) {
     return true;
 }
 
-// The line of Progress; `free`: no message shows
+// The line of Progress, else the clock; `free`: no message shows
 bool NextProgress(int width, int height, bool free, double now, const Picture** picture, float* alpha) {
     static bool made = false;           // its picture is the one in gShown
-    static std::string value;           // that is in it
+    static std::string shown;           // that is in it
     static double since = 0, last = 0, madeAt = 0;  // it shows since (0: not); it was there last
-    const bool runs = gRunning.key && settings::Value(settings::Messages);
+    const bool progress = gRunning.key && settings::Value(settings::Messages), clock = !progress && now - gClockAt < 1, runs = progress || clock;
     if (!free || (!runs && (!made || now - last > kFade))) return made = false, since = 0, false;
     if (runs) {
         if (!since) since = now - 0.1;  // images can be seconds apart while loading: the first one already shows something
         last = now;
-        if (!made || Resized(width, height) || (value != gRunning.value && now - madeAt > 0.2)) {  // drawing the letters takes some ms
-            const std::string text = Text(gRunning.key, GameLanguage());
+        std::string value = gRunning.value;
+        const int percent = clock ? -1 : gRunning.percent;
+        if (clock) {
+            const int s = gClock;
+            value = std::to_string(s / 60) + (s % 60 < 10 ? ":0" : ":") + std::to_string(s % 60);
+        }
+        if (!made || Resized(width, height) || (shown != value && now - madeAt > 0.2)) {  // drawing the letters takes some ms
+            const std::string text = clock ? "%" : Text(gRunning.key, GameLanguage());
             auto with = [&](const std::string& v) {
                 const size_t at = text.find('%');
                 return at == text.npos ? text : std::string(text).replace(at, 1, v);
             };
-            Remake(with(gRunning.value), width, height, gRunning.percent < 0, gRunning.percent, with(gRunning.percent >= 0 ? "100 %" : "0000"));
-            value = gRunning.value, madeAt = now, made = true;
+            Remake(with(value), width, height, percent < 0, percent, with(percent >= 0 ? "100 %" : clock ? "00:00" : "0000"));
+            if (clock) gShown.corner = false, gShown.low = true;  // the bike has its speed at the lower right
+            shown = value, madeAt = now, made = true;
         }
     }
     *picture = &gShown;
@@ -620,7 +631,7 @@ bool Next(int width, int height, const Picture** picture, float* alpha) {
     }
     const uint32_t newest = gNumber.load();
     if (width < 64 || height < 64) return false;
-    if (gState == 0 && (newest || gRunning.key || gHeld || gOpen || quick::Open() || photo::HelpShows())) ReadFont();
+    if (gState == 0 && (newest || gRunning.key || gClockAt > 0 || gHeld || gOpen || quick::Open() || photo::HelpShows())) ReadFont();
     if (gState != 2) return false;
     static const char* held = nullptr;
     if (const char* key = gHeld) {

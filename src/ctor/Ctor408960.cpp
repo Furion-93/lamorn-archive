@@ -29,12 +29,14 @@ struct Arg1_408960 {
 Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2) __asm__("Fn_7100408960");
 
 // 0x7100408960
-Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2) {
+Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2) {  // hot 1000000
     u64 v0 = self->mUnk08;
+    u8* curve = (u8*)v0 + 0x8;
+    asm("" : "+r"(curve));
     u32 v1 = At<u32>(v0, 0x18);
-    f32 m0;
     f32 m1;
     f32 m2;
+    f32 m0;
     if (v1 == 0) {
         m0 = 0.0f;
         m1 = 0.0f;
@@ -50,7 +52,7 @@ Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2)
         m1 = v3;
         m2 = v3 - v4;
     }
-    Floats3f r0 = Fn_7100243DD4((u8*)v0 + 0x8, (u8*)self + 0x18, m0, m1, f2);
+    Floats3f r0 = Fn_7100243DD4(curve, (u8*)self + 0x18, m0, m1, f2);
     u32 v5 = At<u32>(v0, 0x18);
     f32 m4;
     if (v5 == 0) {
@@ -62,17 +64,19 @@ Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2)
         u64 t6 = (u64)((u8*)v6) + t5;
         m4 = At<f32>(t6, 0);
     }
-    f32 r1 = EvaluateCurveRaw((u8*)v0 + 0x8, 0, m4, r0.f1, r0.f2);
+    f32 r1 = EvaluateCurveRaw(curve, 0, m4, r0.f1, r0.f2);
     u32 v8 = (u32)(s8)At<u8>(v0, 0x32);
     f32 m22;
-    if (v8 == 1) {
-        f32 v9 = At<f32>(v0, 0x28);  // cold
-        f32 v10 = At<f32>(v0, 0x2C);  // cold
-        f32 t8 = ((v9 - r1) >= 0.0f) ? v9 : r1;  // cold
-        m22 = ((t8 - v10) >= 0.0f) ? v10 : t8;  // cold
-    } else {
-        f32 m17;
-        if (v8 == 2) {
+    switch ((s32)v8) {
+        case 1: {
+            f32 v9 = At<f32>(v0, 0x28);  // warm 10
+            f32 v10 = At<f32>(v0, 0x2C);  // warm 10
+            f32 t8 = ((v9 - r1) >= 0.0f) ? v9 : r1;  // warm 10
+            m22 = ((t8 - v10) >= 0.0f) ? v10 : t8;  // warm 10
+            break;
+        }
+        case 2: {
+            f32 m17;
             f32 v11 = At<f32>(v0, 0x28);  // warm 1
             f32 v12 = At<f32>(v0, 0x2C);  // warm 1
             f32 t11 = v12 - v11;  // warm 1
@@ -83,17 +87,17 @@ Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2)
                 f32 t12 = v12 + 1.1920928955078125e-07f;  // warm 2
                 f32 m9;  // warm 2
                 if (r1 > t12) {  // warm 2
-                    f32 t14 = (r1 - v12) / t11;  // warm 2
-                    u32 t15 = t14 != t14 ? 0 : t14 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t14 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t14;  // warm 2
-                    f32 t17 = (f32)(s32)(t15 + 1);  // warm 2
-                    m9 = __builtin_elementwise_fma(-t11, t17, r1);  // warm 2
+                    f32 t14 = (r1 - v12) / t11;  // cold
+                    u32 t15 = (s32)t14;  // cold
+                    f32 t17 = (f32)(s32)(t15 + 1);  // cold
+                    m9 = __builtin_elementwise_fma(-t11, t17, r1);  // cold
                 } else {
                     f32 m6;  // warm 3
                     if (!(r1 < (v11 + -1.1920928955078125e-07f))) {  // warm 3
                         m6 = r1;  // warm 3
                     } else {
                         f32 t21 = (r1 - v11) / t11;  // warm 4
-                        u32 t22 = t21 != t21 ? 0 : t21 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t21 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t21;  // warm 4
+                        u32 t22 = (s32)t21;  // warm 4
                         u32 t23 = (u32)(((s32)(t22 - 0) < 0) ? -t22 : t22);  // warm 4
                         f32 t25 = (f32)(s32)(t23 + 1);  // warm 4
                         m6 = __builtin_elementwise_fma(t11, t25, r1);  // warm 4
@@ -103,10 +107,15 @@ Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2)
                 m13 = m9;  // warm 6
             }
             m17 = m13;  // warm 7
-        } else {
-            m17 = r1;
+            m22 = m17;
+            break;
         }
-        m22 = m17;
+        default: {
+            f32 m17;
+            m17 = r1;
+            m22 = m17;
+            break;
+        }
     }
     f32 t27 = __builtin_fabsf(m22);
     f32 v13 = a1->mUnkA8;
@@ -135,11 +144,11 @@ Floats4f Fn_7100408960(Obj408960* self, Arg1_408960* a1, f32 f0, f32 f1, f32 f2)
             f32 m28;
             f32 m29;
             if (r0.f0 < v13) {
-                f32 t30 = v13 - r0.f0;  // warm 11
-                f32 t32 = m2 + (t30 / m22);  // warm 11
-                self->mUnk28 = t32;  // warm 11
-                m28 = t32;  // warm 11
-                m29 = t30;  // warm 11
+                f32 t30 = v13 - r0.f0;  // warm 10
+                f32 t32 = m2 + (t30 / m22);  // warm 10
+                self->mUnk28 = t32;  // warm 10
+                m28 = t32;  // warm 10
+                m29 = t30;  // warm 10
             } else {
                 m28 = m22;
                 m29 = v13;

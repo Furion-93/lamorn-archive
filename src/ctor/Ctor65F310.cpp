@@ -72,7 +72,7 @@ u64 Fn_710065F310(Obj65F310* self, u8* a1, u32 a2) {
     if ((u32)(v0 + 0x1u) == 0) {
         return 0x0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m52;
@@ -161,7 +161,7 @@ u64 Fn_710065F310(Obj65F310* self, u8* a1, u32 a2) {
                         m41 = l0;
                         goto tail4;
                     } else {
-                        u64 t9 = (u64)((u64)v16 & 0x1FFFFull);
+                        u64 t9 = (u32)v16 & 0x1FFFFu;
                         u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                         u64 v17 = At<u64>((void*)t11, 0x0);
                         if (v17 == 0) {

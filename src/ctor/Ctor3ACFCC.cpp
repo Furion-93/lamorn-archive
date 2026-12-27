@@ -51,7 +51,7 @@ struct Arg1_3ACFCC {
 void Fn_71003ACFCC(Obj3ACFCC* self, Arg1_3ACFCC* a1) __asm__("Fn_71003ACFCC");
 
 // 0x71003ACFCC
-void Fn_71003ACFCC(Obj3ACFCC* self, Arg1_3ACFCC* a1) {
+void Fn_71003ACFCC(Obj3ACFCC* self, Arg1_3ACFCC* a1) {  // hot 100000
     alignas(16) u8 frame[0x10];
     self->mVtable = Vtable_71017BDA60;
     self->mUnk08 = (u8)((u32)a1->mUnk40);
@@ -72,43 +72,37 @@ void Fn_71003ACFCC(Obj3ACFCC* self, Arg1_3ACFCC* a1) {
     self->mVtable = Vtable_71017C5A00;
     self->mUnk48 = 0xFFFFFFFF;
     u32 v8 = At<u32>(v7, 0x50);
-    u64 v9 = At<u64>(v7, 0x40);
     u64 v10 = At<u64>(v7, 0x48);
-    self->mUnk58 = v9;
+    self->mUnk58 = (u64)(At<u64>(v7, 0x40));
     self->mUnk60 = v10;
     self->mUnk68 = v8;
     self->mUnk6C = 0xFFFFFFFF;
     u64 v11 = At<u64>(v7, 0x30);
     u64 m19;
-    u64 m10;
     if (v11 == 0) {
-        At<u8>(frame, 0) = 0;  // cold
-        At<u64>(frame, 0x8) = 0;  // cold
-        m19 = 0;  // cold
-        m10 = (u64)((u64)v7 + 0x30);  // cold
+        At<u8>(frame, 0) = 0;  // count 5
+        At<u64>(frame, 0x8) = 0;  // count 5
+        m19 = 0;  // count 5
     } else {
-        new (frame) Result(((Result (*)(u64, void*))VtableEntry(v11, 0x28))(v11, v7 + 0x30));
-        u32 v14 = At<u8>(frame, 0);
-        u64 m0;
-        if (v14 == 0) {
-            m0 = 0;  // cold
+        new (frame) Result(((Result (*)(u64, void*))VtableEntry(v11, 0x28))(v11, v7 + 0x30));  // count 50000
+        u32 v14 = At<u8>(frame, 0);  // count 50000
+        if (v14 == 0) {  // count 50000
+            m19 = 0;
         } else {
-            u64 v15 = At<u64>(frame, 0x8);
-            At<u8>(frame, 0) = 0;
-            m0 = v15;
+            u64 v15 = At<u64>(frame, 0x8);  // count 50000
+            At<u8>(frame, 0) = 0;  // count 50000
+            m19 = v15;  // count 50000
         }
-        m19 = m0;
-        m10 = 0;
     }
-    u64 v16 = self->mUnk50;
-    if (v16 != m19) {
-        self->mUnk50 = m19;
-        if (v16 != 0) {
-            ((u64 (*)(u64, u64))VtableEntry(v16, 0x8))(v16, m10);
-            if (At<u8>(frame, 0) != 0) {
-                u64 v20 = At<u64>(frame, 0x8);  // cold
-                if (v20 != 0) {
-                    ((u64 (*)(u64))VtableEntry(v20, 0x8))(v20);  // cold
+    u64 v16 = self->mUnk50;  // count 50000
+    if (v16 != m19) {  // count 50000
+        self->mUnk50 = m19;  // count 50000
+        if (v16 != 0) {  // count 50000
+            ((u64 (*)(u64))VtableEntry(v16, 0x8))(v16);  // count 50000
+            if (At<u8>(frame, 0) != 0) {  // count 50000
+                u64 v20 = At<u64>(frame, 0x8);  // count 5
+                if (v20 != 0) {  // count 5
+                    ((u64 (*)(u64))VtableEntry(v20, 0x8))(v20);  // count 5
                 }
             }
         }

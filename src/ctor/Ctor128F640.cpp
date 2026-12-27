@@ -99,7 +99,7 @@ u32 Fn_710128F640(Obj128F640* self, u64 a1) {
             goto tail10;
         }
         {
-            u64 t9 = (u64)v13 & 0x1FFFFull;
+            u64 t9 = (u32)v13 & 0x1FFFFu;
             u8* t10 = (u8*)((u64)((Stride<16>*)(u64)a1 + t9));
             u8* t11 = (u8*)((u64)(t10) + 0x570160ull);
             u64 v14 = At<u64>(t11, 0);

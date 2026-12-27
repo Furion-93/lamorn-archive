@@ -131,7 +131,7 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
   if (!(v4 == 0)) {
    u32 v5 = self->mUnkF8;
    if (!((u32)(v5 + 0x1u) == 0)) {
-    u64 t1 = (u64)((u64)v5 & 0x1FFFFull);
+    u64 t1 = (u32)v5 & 0x1FFFFu;
     u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
     u64 v6 = At<u64>((void*)t3, 0x0);
     if (!(v6 == 0)) {
@@ -171,7 +171,7 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
          u32 v18 = self->mUnkD4;
          self->mUnk2A0 = 0x0;
          if (!((u32)(v18 + 0x1u) == 0)) {
-          u64 t9 = (u64)((u64)v18 & 0x1FFFFull);
+          u64 t9 = (u32)v18 & 0x1FFFFu;
           u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
           u64 v19 = At<u64>((void*)t11, 0x0);
           if (!(v19 == 0)) {
@@ -218,8 +218,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
       if ((u32)(v26 + 0x1u) == 0) {
        goto tail4;
       } else {
-       u64 t14 = (u64)((u64)v26 & 0x1FFFFull);
-       u64 t15 = (u64)((u64)(u64)a1 + (t14 << 4));
+       u64 t14 = (u32)v26 & 0x1FFFFu;
+       u64 t15 = (u64)&((u8 (*)[16])((u64)a1))[t14];
        u64 t16 = (u64)((u8*)t15) + 0x570160ull;
        u64 v27 = At<u64>((void*)t16, 0x0);
        u32 m220;
@@ -337,8 +337,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
      if ((u32)(v45 + 0x1u) == 0) {
       goto tail2;
      } else {
-      u64 t23 = (u64)((u64)v45 & 0x1FFFFull);
-      u64 t24 = (u64)((u64)(u64)a1 + (t23 << 4));
+      u64 t23 = (u32)v45 & 0x1FFFFu;
+      u64 t24 = (u64)&((u8 (*)[16])((u64)a1))[t23];
       u64 t25 = (u64)((u8*)t24) + 0x570160ull;
       u64 v46 = At<u64>((void*)t25, 0x0);
       if (v46 == 0) {
@@ -503,7 +503,7 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
             m307 = 0x2;
             goto tail34;
            } else {
-            u64 t35 = (u64)((u64)v69 & 0x1FFFFull);
+            u64 t35 = (u32)v69 & 0x1FFFFu;
             u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
             u64 v70 = At<u64>((void*)t37, 0x0);
             if (v70 == 0) {
@@ -780,8 +780,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
           Fn_7100D29128(self, a1);
           u32 v121 = self->mUnkEC;
           if (!((u32)(v121 + 0x1u) == 0)) {
-           u64 t57 = (u64)((u64)v121 & 0x1FFFFull);
-           u64 t58 = (u64)((u64)(u64)a1 + (t57 << 4));
+           u64 t57 = (u32)v121 & 0x1FFFFu;
+           u64 t58 = (u64)&((u8 (*)[16])((u64)a1))[t57];
            u64 t59 = (u64)((u8*)t58) + 0x570160ull;
            u64 v122 = At<u64>((void*)t59, 0x0);
            if (!(v122 == 0)) {
@@ -957,8 +957,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
           Fn_7100D29128(self, a1);
           u32 v159 = self->mUnkEC;
           if (!((u32)(v159 + 0x1u) == 0)) {
-           u64 t84 = (u64)((u64)v159 & 0x1FFFFull);
-           u64 t85 = (u64)((u64)(u64)a1 + (t84 << 4));
+           u64 t84 = (u32)v159 & 0x1FFFFu;
+           u64 t85 = (u64)&((u8 (*)[16])((u64)a1))[t84];
            u64 t86 = (u64)((u8*)t85) + 0x570160ull;
            u64 v160 = At<u64>((void*)t86, 0x0);
            if (!(v160 == 0)) {
@@ -1044,8 +1044,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
      if (!((u32)(v176 + 0x1u) != 0)) {
       u32 v177 = self->mUnkDC;
       if (!((u32)(v177 + 0x1u) == 0)) {
-       u64 t99 = (u64)((u64)v177 & 0x1FFFFull);
-       u64 t100 = (u64)((u64)(u64)a1 + (t99 << 4));
+       u64 t99 = (u32)v177 & 0x1FFFFu;
+       u64 t100 = (u64)&((u8 (*)[16])((u64)a1))[t99];
        u64 t101 = (u64)((u8*)t100) + 0x570160ull;
        u64 v178 = At<u64>((void*)t101, 0x0);
        if (!(v178 == 0)) {
@@ -1133,8 +1133,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
        goto tail53;
       }
       {
-       u64 t113 = (u64)((u64)v203 & 0x1FFFFull);
-       u64 t114 = (u64)((u64)(u64)a1 + (t113 << 4));
+       u64 t113 = (u32)v203 & 0x1FFFFu;
+       u64 t114 = (u64)&((u8 (*)[16])((u64)a1))[t113];
        u64 t115 = (u64)((u8*)t114) + 0x570160ull;
        u64 v204 = At<u64>((void*)t115, 0x0);
        if (v204 == 0) {
@@ -1207,8 +1207,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
       goto tail56;
      }
      {
-      u64 t125 = (u64)((u64)v222 & 0x1FFFFull);
-      u64 t126 = (u64)((u64)(u64)a1 + (t125 << 4));
+      u64 t125 = (u32)v222 & 0x1FFFFu;
+      u64 t126 = (u64)&((u8 (*)[16])((u64)a1))[t125];
       u64 t127 = (u64)((u8*)t126) + 0x570160ull;
       u64 v223 = At<u64>((void*)t127, 0x0);
       if (v223 == 0) {
@@ -1491,8 +1491,8 @@ void Init135E82C(Obj135E82C* self, u8* a1, f32 f0) {
            m1205 = 0x2;
            goto tail70;
           } else {
-           u64 t179 = (u64)((u64)v295 & 0x1FFFFull);
-           u64 t180 = (u64)((u64)(u64)a1 + (t179 << 4));
+           u64 t179 = (u32)v295 & 0x1FFFFu;
+           u64 t180 = (u64)&((u8 (*)[16])((u64)a1))[t179];
            u64 t181 = (u64)((u8*)t180) + 0x570160ull;
            u64 v296 = At<u64>((void*)t181, 0x0);
            if (v296 == 0) {

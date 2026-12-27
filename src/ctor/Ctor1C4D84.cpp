@@ -29,7 +29,7 @@ u32 Fn_71001C4D84(Obj1C4D84* self, u8* a1) __asm__("Fn_71001C4D84");
 
 // 0x71001C4D84
 u32 Fn_71001C4D84(Obj1C4D84* self, u8* a1) {
-    u64 t0 = (u64)((u64)self->mUnk54 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnk54 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
@@ -39,7 +39,7 @@ u32 Fn_71001C4D84(Obj1C4D84* self, u8* a1) {
         goto tail0;
     }
     {
-        u64 t3 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t3 = (u32)v4 & 0x1FFFFu;
         u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t3]);
         u64 v5 = At<u64>(t5, 0);
         if (v5 == 0) {
@@ -83,7 +83,7 @@ u32 Fn_71001C4D84(Obj1C4D84* self, u8* a1) {
             goto tail3;  // cold
         }
         {
-            u64 t13 = (u64)((u64)v21 & 0x1FFFFull);
+            u64 t13 = (u32)v21 & 0x1FFFFu;
             u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t13]);
             u64 v22 = At<u64>(t15, 0);
             if (v22 == 0) {
@@ -115,7 +115,7 @@ u32 Fn_71001C4D84(Obj1C4D84* self, u8* a1) {
             m17 = 0;
         }
         tail5:;
-        u64 t17 = (u64)((u64)self->mUnk48 & 0x1FFFFull);
+        u64 t17 = (u32)self->mUnk48 & 0x1FFFFu;
         u8* t19 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t17]);
         u64 v28 = At<u64>(t19, 0);
         u64 v30 = (u64)VtableEntry(v28, 0x10);

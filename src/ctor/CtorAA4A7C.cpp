@@ -51,7 +51,7 @@ u64 InitAA4A7C(ObjAA4A7C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
  if ((u32)(v0 + 0x1u) == 0) {
   m491 = (u64)(u64)self;
  } else {
-  u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+  u64 t0 = (u32)v0 & 0x1FFFFu;
   u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
   u64 v1 = At<u64>((void*)t2, 0x0);
   u64 m466;
@@ -126,7 +126,7 @@ u64 InitAA4A7C(ObjAA4A7C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
         m326 = v8;
         m335 = m5;
        } else {
-        u64 t4 = (u64)((u64)v14 & 0x1FFFFull);
+        u64 t4 = (u32)v14 & 0x1FFFFu;
         u64 t6 = (u64)&((Elem10*)((u8*)m7))[t4];
         u64 v15 = At<u64>((void*)t6, 0x0);
         f32 m314;

@@ -88,7 +88,7 @@ u64 Fn_710098FD10(Obj98FD10* self, Arg1_98FD10* a1, Arg2_98FD10* a2, u32 a3, f32
         f32 t10 = At<f32>(kTwoPi, 0) / t9;
         f32 l0 = t9;
         f32 l1 = 0.0f;
-        u64 l2 = (u64)t8;
+        u32 l2 = (u64)t8;
         for (;;) {
             f32 r4 = FastCos66BB40(l1);
             f32 t11 = r4 * f0;

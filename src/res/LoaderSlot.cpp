@@ -20,8 +20,10 @@ bool SetLoaderSlot(void* slot, const SharedHandle* value) {
     GrowSlotKeys(slot, 1);
     s32* items = reinterpret_cast<s32*>(static_cast<u8*>(slot) + 0x10);
     GrowSlotItems(items, (s64)*items + 1);
+    {
     u32 key = static_cast<AssetSource*>(value->mObject)->Unk80();
     PushSlotKey(slot, &key);
+    }
     struct {
         SharedControl* mControl;
         void* mObject;

@@ -125,7 +125,7 @@ void Fn_710092CE9C(Obj92CE9C* self, u64 a1, u8* a2) {
     u32 v17 = At<u32>((void*)m26, 0x38);
     At<u64>((void*)m26, 0x4C) = v16;
     if (!((u32)(v17 + 0x1u) == 0)) {
-        u64 t5 = (u64)((u64)v17 & 0x1FFFFull);
+        u64 t5 = (u32)v17 & 0x1FFFFu;
         u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v18 = At<u64>((void*)t7, 0x0);

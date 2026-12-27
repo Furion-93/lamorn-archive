@@ -70,8 +70,8 @@ u64 Fn_7100540DC0(Obj540DC0* self, Arg1_540DC0* a1, u64 a2, f32 f0) {
         m23 = (u64)self;  // cold
         goto tail2;  // cold
     } else {
-        u64 t5 = (u64)v4 & 0x1FFFFull;
-        u8* t6 = (u8*)((u64)((u64)self + (t5 << 4)));
+        u64 t5 = (u32)v4 & 0x1FFFFu;
+        u8* t6 = (u8*)((u64)&((u8 (*)[16])(self))[t5]);
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v5 = At<u64>(t7, 0);
         if (v5 == 0) {

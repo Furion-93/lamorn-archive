@@ -27,7 +27,7 @@ u64 Fn_7100089E38(Obj89E38* self, u8* a1, Arg2_89E38* a2) {
         m31 = 0;  // cold
         m29 = (u64)self;  // cold
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);

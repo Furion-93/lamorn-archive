@@ -237,9 +237,8 @@ u64 Init1CDB60(Obj1CDB60* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                         m61 = m20;
                                     } else {
                                         u64 v29 = At<u64>(loc8, 0x0);
-                                        u64 t21 = (u64)((u64)v24 & 0x1FFFFull);
-                                        u64 t22 = (u64)(t21 << 4);
-                                        u64 t23 = (u64)((u8*)v29) + t22;
+                                        u64 t21 = (u32)v24 & 0x1FFFFu;
+                                        u64 t23 = (u64)&((u8 (*)[16])((u8*)v29))[t21];
                                         u64 v30 = At<u64>((void*)t23, 0x0);
                                         u64 m57;
                                         u64 m58;

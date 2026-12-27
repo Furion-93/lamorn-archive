@@ -15,8 +15,11 @@ enum Id {
     Volume, Background, BikeRadio, Radio, SubtitleSize, Speakers,
     MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
     PauseAway, Language, SkipScenes, Switch2,
-    Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints,
+    Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
+    Horde,     // so many enemies at once in Sol Valley, 0: as in the game
+    BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
+    RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale,  // its bosses, as in the story
     kIds
 };
 enum class Kind { Switch, Named, Slider, Number /* 0..last, 0: none yet; set by a row of its own */ };
@@ -44,6 +47,7 @@ uint32_t Seed();                        // RandoSeed as it is; 0: none
 void NewSeed();                         // a random one
 int QualityValue(Id id, int level);     // the value of a setting at a level; -1000: does not belong to it
 int AtStart(Id id);                     // the value this run started with, for those that need a restart
+bool StoryStarts();                    // a new game of this run begins after the story (launcher/StoryStart.cpp)
 bool Pending(Id id);                    // changed, but the running game still uses the old value
 void Reset(Id id);
 

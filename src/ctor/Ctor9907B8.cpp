@@ -13,7 +13,7 @@ struct Result {
 };
 
 extern u8 kEmptyText[] __asm__("g_71013A57F2");
-Pair2 Fn_71007C4644(u64, void*, u64, u64) __asm__("Fn_71007C4644") NOCAPTURE;
+Pair2 Fn_71007C4644(u64, u64, u64, u64) __asm__("Fn_71007C4644") NOCAPTURE;
 void Fn_7100B17244(void*, u64, u64) __asm__("Fn_7100B17244");
 Pair2 Free(u64) __asm__("_Z4FreePv");
 Result Fn_MakeString(void*) __asm__("_Z10MakeStringPKc") NOCAPTURE;
@@ -30,33 +30,17 @@ void Fn_71009907B8(Obj9907B8* self, u64 a1, u64 a2) {
     alignas(8) u8 loc8[0x18];
     self->mUnk88 = 1;
     new (loc8) Result(Fn_MakeString(kEmptyText));
-    Pair2 p1 = Fn_71007C4644(JUNK_X(0), loc8, a1, a2);
-    u64 r1 = p1.x;
+    Pair2 p1 = Fn_71007C4644(JUNK_X(0), (u64)(loc8), a1, a2);
     u64 y1 = p1.y;
     u64 v0 = At<u64>(loc8, 0x8);
     u64 m14;
     if (v0 != 0) {
-        u32 m2;  // cold
-        for (;;) {  // cold
-            u32 t0 = __atomic_load_n(&At<u32>(v0, 0x8), __ATOMIC_ACQUIRE);
-            u32 t1 = t0 - 1;
-            u32 t2 = t0;
-            u32 t3 = (u32)!__atomic_compare_exchange_n(&At<u32>(v0, 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t3 != 0) {
-                continue;
-            }
-            m2 = (u32)(t0 != 1);
-            break;
-        }
-        u64 m8;  // cold
-        if (m2 != 0) {  // cold
-            m8 = y1;
-        } else {  // cold
+        if ((u32)(DROP_REF_COUNT(v0) != 0) != 0) {  // cold
+            m14 = y1;
+        } else {
             Pair2 p2 = Free(At<u64>(loc8, 0x8));
-            u64 r2 = p2.x;
-            m8 = p2.y;
+            m14 = p2.y;
         }
-        m14 = m8;  // cold
     } else {
         m14 = y1;
     }

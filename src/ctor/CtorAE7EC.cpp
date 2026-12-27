@@ -137,7 +137,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                 u64 t38 = (u64)((u64)(s64)(s32)(u32)v14 * (u64)(s64)(s32)0x258u);  // cold
                 u32 m6;  // cold
                 u64 m4;  // cold
-                u64 l0 = m0;  // cold
+                u32 l0 = m0;  // cold
                 u64 l1 = (u64)m3;  // cold
                 u64 l2 = (u64)((u64)v15 + 0x10);  // cold
                 u64 l3 = t38;  // cold
@@ -265,7 +265,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                                 u64 t59 = (u64)(v33 + (v33 << 1));  // cold
                                 u64 t60 = (u64)(t59 << 4);  // cold
                                 u64 m21;  // cold
-                                u64 l4 = m14;  // cold
+                                u32 l4 = m14;  // cold
                                 u64 l5 = v34;  // cold
                                 u64 l6 = m16;  // cold
                                 u64 l7 = t60;  // cold
@@ -341,7 +341,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                         m46 = m41;  // cold
                         m44 = m37;  // cold
                     }
-                    u64 m50;  // cold
+                    u32 m50;  // cold
                     u64 m48;  // cold
                     if ((s32)(u32)m47 >= (s32)m46) {  // cold
                         u32 t68 = (u32)(m46 << 1);  // cold
@@ -532,7 +532,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                                 u64 t132 = (u64)(v73 + (v73 << 1));  // cold
                                 u64 t133 = (u64)(t132 << 4);  // cold
                                 u64 m68;  // cold
-                                u64 l9 = m61;  // cold
+                                u32 l9 = m61;  // cold
                                 u64 l10 = v74;  // cold
                                 u64 l11 = m63;  // cold
                                 u64 l12 = t133;  // cold
@@ -608,7 +608,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                         m93 = m88;  // cold
                         m91 = m84;  // cold
                     }
-                    u64 m97;  // cold
+                    u32 m97;  // cold
                     u64 m95;  // cold
                     if ((s32)(u32)m94 >= (s32)m93) {  // cold
                         u32 t141 = (u32)(m93 << 1);  // cold
@@ -730,8 +730,8 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                 u64 t185 = (u64)((u64)(s64)(s32)(u32)v99 * (u64)(s64)(s32)0x258u);  // cold
                 u32 m125;  // cold
                 u64 m123;  // cold
-                u64 l14 = m119;  // cold
-                u64 l15 = (u64)m122;  // cold
+                u32 l14 = m119;  // cold
+                u32 l15 = (u64)m122;  // cold
                 u64 l16 = (u64)((u64)v100 + 0x10);  // cold
                 u64 l17 = t185;  // cold
                 for (;;) {  // cold
@@ -858,7 +858,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                                 u64 t206 = (u64)(v118 + (v118 << 1));  // cold
                                 u64 t207 = (u64)(t206 << 4);  // cold
                                 u64 m140;  // cold
-                                u64 l18 = m133;  // cold
+                                u32 l18 = m133;  // cold
                                 u64 l19 = v119;  // cold
                                 u64 l20 = m135;  // cold
                                 u64 l21 = t207;  // cold
@@ -934,7 +934,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                         m165 = m160;  // cold
                         m163 = m156;  // cold
                     }
-                    u64 m169;  // cold
+                    u32 m169;  // cold
                     u64 m167;  // cold
                     if ((s32)(u32)m166 >= (s32)m165) {  // cold
                         u32 t215 = (u32)(m165 << 1);  // cold
@@ -1125,7 +1125,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                                 u64 t279 = (u64)(v158 + (v158 << 1));  // cold
                                 u64 t280 = (u64)(t279 << 4);  // cold
                                 u64 m187;  // cold
-                                u64 l23 = m180;  // cold
+                                u32 l23 = m180;  // cold
                                 u64 l24 = v159;  // cold
                                 u64 l25 = m182;  // cold
                                 u64 l26 = t280;  // cold
@@ -1201,7 +1201,7 @@ u64 InitAE7EC(ObjAE7EC* self, u64 a1, u64 a2, u8* a3, u8* a4) {
                         m212 = m207;
                         m210 = m203;
                     }
-                    u64 m216;
+                    u32 m216;
                     u64 m214;
                     if ((s32)(u32)m213 >= (s32)m212) {
                         u32 t288 = (u32)(m212 << 1);  // cold

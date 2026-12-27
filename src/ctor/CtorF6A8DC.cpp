@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/Heap.h"
 #include "util/RawMemory.h"
 
@@ -22,8 +23,8 @@ struct ObjF6A8DC {
 void InitF6A8DC(ObjF6A8DC* self);
 
 // 0x7100F6A8DC
-void InitF6A8DC(ObjF6A8DC* self) {
-    Floats4f r0 = DestroyObj7217B4((u8*)self + 0x38);
+[[gnu::cold]] void InitF6A8DC(ObjF6A8DC* self) {
+    DestroyObj7217B4((u8*)self + 0x38);
     u64 v0 = self->mUnk30;
     u64 v1 = (u64)(s32)self->mUnk28;
     u64 m17;
@@ -46,16 +47,13 @@ void InitF6A8DC(ObjF6A8DC* self) {
         }
         m17 = self->mUnk30;
     }
-    if (((u8*)self->mUnk20) != (u8*)m17) {
-        if (m17 != 0) {
-            HeapFree((void*)m17);  // cold
-        }
-    } else {
-        At<void*>(self, 0x20) = (u8*)self + 0x18;
-    }
+    if ((u64)(self->mUnk20) == (u64)m17)
+    At<void*>(self, 0x20) = (u8*)self + 0x18;  // warm 500
+    else if (m17)  // warm 500
+    HeapFree((void*)m17);  // warm 10
     if ((s32)DROP_REF_COUNT(self->mUnk10) <= 0) {
         u64 v15 = self->mUnk10;
         ((void (*)(u64))VtableEntry(v15, 0x8))(v15);
     }
-    HeapFree(self);
+    HeapFreeNonNull(self);
 }

@@ -21,14 +21,14 @@ u64 Fn_71002CF338(Obj2CF338* self, u8* a1) __asm__("Fn_71002CF338");
 // 0x71002CF338
 u64 Fn_71002CF338(Obj2CF338* self, u8* a1) {
     u32 v0 = self->mUnkB4;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)]);
+    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)]);
     u64 v1 = At<u64>(t2, 0);
     u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);
     u32 v4 = At<u32>(v1, 0x38);
     if ((u32)(v4 + 1) == 0) {
         return r0;
     } else {
-        u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)]);
+        u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)]);
         u64 v5 = At<u64>(t5, 0);
         if (v5 == 0) {
             return r0;
@@ -59,7 +59,7 @@ u64 Fn_71002CF338(Obj2CF338* self, u8* a1) {
                             m33 = 0;
                             m31 = r2;
                         } else {
-                            u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v11 & 0x1FFFFull)]);
+                            u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v11 & 0x1FFFFu)]);
                             u64 v12 = At<u64>(t10, 0);
                             u64 m25;
                             u64 m23;

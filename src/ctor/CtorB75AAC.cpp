@@ -95,7 +95,7 @@ u32 Fn_7100B75AAC(ObjB75AAC* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
             m91 = 0x1;
         } else {
             u64 v4 = (u64)(s32)At<u32>(a1, 0x0);
-            u64 m66;
+            u32 m66;
             f32 m56;
             f32 m57;
             f32 m58;
@@ -155,8 +155,8 @@ u32 Fn_7100B75AAC(ObjB75AAC* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                         u32 m9;
                         u64 m7;
                         f32 l19 = l3;
-                        u64 l20 = l11;
-                        u64 l21 = 0x0;
+                        u32 l20 = l11;
+                        u32 l21 = 0x0;
                         u64 l22 = v7;
                         u64 l23 = t5;
                         for (;;) {
@@ -439,14 +439,14 @@ u32 Fn_7100B75AAC(ObjB75AAC* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                     f32 l42 = l25;
                     f32 l43 = l26;
                     f32 l44 = l27;
-                    u64 l45 = l28;
+                    u32 l45 = l28;
                     u64 l46 = v20;
                     u64 l47 = t14;
-                    u64 l48 = l36;
-                    u64 l49 = l37;
-                    u64 l50 = l38;
-                    u64 l51 = l39;
-                    u64 l52 = l40;
+                    u32 l48 = l36;
+                    u32 l49 = l37;
+                    u32 l50 = l38;
+                    u32 l51 = l39;
+                    u32 l52 = l40;
                     for (;;) {
                         u64 v21 = At<u64>((void*)l46, 0x0);
                         u64 v22 = At<u64>((void*)v21, 0x0);
@@ -487,10 +487,10 @@ u32 Fn_7100B75AAC(ObjB75AAC* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                             u64 t16 = (u64)(v26 << 3);
                             u32 m151;
                             u64 m148;
-                            u64 l53 = m141;
-                            u64 l54 = m142;
+                            u32 l53 = m141;
+                            u32 l54 = m142;
                             u64 l55 = t16;
-                            u64 l56 = 0x0;
+                            u32 l56 = 0x0;
                             u64 l57 = v27;
                             for (;;) {
                                 u64 v28 = At<u64>((void*)l57, 0x0);

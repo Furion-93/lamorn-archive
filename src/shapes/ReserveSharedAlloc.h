@@ -4,14 +4,12 @@
 // refs: Alloc _ _
 // param Alloc: void (ArenaSharedArray*, TSharedPtr<void>**, u64)
 // profile: hot
-// keep: mismatch
 //
 // ReserveArenaShared (src/util/ArenaPodReserve.cpp) with the allocation out of line (Alloc, one per
 // element type) and the old buffer given to the global Free: the elements are moved over (the old
 // ones left on the shared empty object and released). Names are guesses. `// profile: hot` keeps the
-// latch out of the cold Destroy block (the original branches back to it). Status M: the latch
-// branches back conditionally, the original conditionally out (it took leaving as the likelier
-// edge); no count or loop spelling changes that.
+// latch out of the cold Destroy block (the original branches back to it). The release
+// loop ran less than once per call (`// count 5` of 10): leaving it is the likelier edge.
 #include "util/RefCounted.h"
 #include "util/SharedPtr.h"
 
@@ -37,32 +35,29 @@ template <void (*Alloc)(ArenaSharedArray*, TSharedPtr<void>**, u64)>
     Alloc(a, &data, count * 16);
     TSharedPtr<void>* src = a->mData;
     if (a->mCount != 0) {
-        TSharedPtr<void>* end = src + a->mCount;  // cold
-        TSharedPtr<void>* dst = data;  // cold
+        TSharedPtr<void>* end = src + a->mCount;  // count 10
+        TSharedPtr<void>* dst = data;  // count 10
 #pragma nounroll
-        for (TSharedPtr<void>* p = src; p != end; p++, dst++) {  // cold
-            dst->mPtr = p->mPtr;  // cold
-            dst->mOwner = p->mOwner;  // cold
-            p->mPtr = nullptr;  // cold
-            p->mOwner = &gEmptyKeyedObject;  // cold
-            p->mOwner->AddRef();  // cold
+        for (TSharedPtr<void>* p = src; p != end; p++, dst++) {  // count 10
+            dst->mPtr = p->mPtr;  // count 10
+            dst->mOwner = p->mOwner;  // count 10
+            p->mPtr = nullptr;  // count 10
+            p->mOwner = &gEmptyKeyedObject;  // count 10
+            p->mOwner->AddRef();  // count 10
         }
-        TSharedPtr<void>* p = a->mData;  // cold
-        TSharedPtr<void>* e = p + a->mCount;  // cold
-        if (e != p) {  // cold
+        TSharedPtr<void>* p = a->mData;  // count 10
+        TSharedPtr<void>* e = p + a->mCount;  // count 10
 #pragma nounroll
-            do {
-                if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 5
-                    p->mOwner->Destroy();  // cold
-                p++;  // warm 5
-            } while (p != e);  // warm 5
+        for (; p != e; p++) {  // count 5
+            if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 5
+                p->mOwner->Destroy();  // cold
         }
-        src = a->mData;  // cold
+        src = a->mData;  // count 10
     }
     if (a->mArenaBuf == src)
         a->mArenaBuf = a;
     else
-        Free(src);  // warm 1
+        Free(src);  // count 100
     a->mData = data;
     a->mCapacity = count;
 }

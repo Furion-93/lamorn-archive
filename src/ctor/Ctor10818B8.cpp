@@ -21,7 +21,7 @@ void Init10818B8(Obj10818B8* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                  f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u32 v0 = self->mUnkA0;
     u64 v1 = At<u64>(gNullOwner, 0);
-    u64 l16 = (u64)v0;
+    u32 l16 = (u64)v0;
     for (;;) {
         u64 m37;
         u32 m38;

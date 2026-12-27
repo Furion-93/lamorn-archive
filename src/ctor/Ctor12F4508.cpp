@@ -18,11 +18,15 @@ u64 Fn_71012F4508(Obj12F4508* self) __asm__("Fn_71012F4508");
 u64 Fn_71012F4508(Obj12F4508* self) {
     u64 v1 = self->mUnk2B0;
     if (self->mUnk268 != 0 && v1 != 0) {
+        u64 e = (u64)self + 0x2AC;
+        u64 s = (u64)self + 0x26C;
         u64 v2 = self->mUnk2B8;
         u64 l0 = v1;
         do {
-            u64 t0 = (u64)(((u64)((u8*)l0 + 0x4) == (u64)((u8*)self + 0x2AC)) ? (u64)((u8*)self + 0x26C) : (u64)((u8*)l0 + 0x4));
-            l0 = t0;
+            l0 += 0x4;
+            asm("" : "+r"(l0));
+            if (l0 == e)
+                l0 = s;
         } while (l0 != v2);
     }
     DestroyBufferArray9363E8((u8*)self + 0x18);

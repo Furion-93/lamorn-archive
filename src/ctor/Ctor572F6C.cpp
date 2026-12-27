@@ -107,7 +107,7 @@ u32 Get572F6C(Obj572F6C* self, u64 a1) {
                         if ((u32)(v20 + 1) == 0) {
                             m39 = 0;
                         } else {
-                            u64 t16 = (u64)((u64)v20 & 0x1FFFFull);
+                            u64 t16 = (u32)v20 & 0x1FFFFu;
                             u64 t17 = (u64)((Stride<16>*)(u64)a1 + t16);
                             u64 t18 = (u64)((u8*)t17) + 0x570160ull;
                             u64 v21 = At<u64>((void*)t18, 0);

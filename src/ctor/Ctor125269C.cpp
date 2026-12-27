@@ -33,9 +33,9 @@ u32 Get125269C(Obj125269C* self, u64 a1, f32 f0) {
         m35 = f0;  // cold
         m39 = v3;  // cold
     } else {
-        u32 v4 = self->mUnk94;
+        u32 v4 = self->mUnk94;  // count 3000
         f32 m32;
-        if ((u32)(v4 + 1) == 0) {
+        if ((u32)(v4 + 1) == 0) {  // count 3000
             m32 = 0.0f;
         } else {
             u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v4 & 0x1FFFFull)));

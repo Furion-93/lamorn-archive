@@ -63,7 +63,7 @@ u64 Fn_71007D0E50(Obj7D0E50* self, u8* a1, u64 a2) {
     } else {
         u64 m264;
         u64 l0 = m4;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(loc4, 0x0) = 0x0;

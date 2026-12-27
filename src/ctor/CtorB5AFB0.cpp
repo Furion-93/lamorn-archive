@@ -73,7 +73,7 @@ u64 InitB5AFB0(ObjB5AFB0* self, u8* a1) {
     }
     Free(m0);
     u32 v7 = self->mUnk90;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v7 & 0x1FFFFull)]);
+    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v7 & 0x1FFFFu)]);
     u64 v8 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v8, 0x10))(v8);
     u8* v11 = At<u8*>(v8, 0x260);
@@ -97,7 +97,7 @@ u64 InitB5AFB0(ObjB5AFB0* self, u8* a1) {
             l1 = t5;
         }
     }
-    u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk9C & 0x1FFFFull)]);
+    u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk9C & 0x1FFFFu)]);
     u64 v19 = At<u64>(t8, 0);
     u8* v20 = At<u8*>(v19, 0);
     Floats2f r10 = ((Floats2f (*)(u64))At<u64>(v20, 0x10))(v19);

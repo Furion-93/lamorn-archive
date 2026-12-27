@@ -18,9 +18,12 @@ void Fn_71007285E8(Obj7285E8* self) __asm__("Fn_71007285E8");
 
 // 0x71007285E8
 void Fn_71007285E8(Obj7285E8* self) {
+    asm volatile("" : : "r"(Vtable_710180DE60));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_710180DE60;
     self->mUnk08 = FloatBits(1.0f);
+    asm volatile("" : : "r"(self));
     InitIdRef55854C((u8*)self + 0x18);
     self->mUnk4C = 0;
     self->mUnk48 = 0x101;

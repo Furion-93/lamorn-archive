@@ -24,13 +24,13 @@ struct Arg1_F11778 {
 u64 Fn_7100F11778(ObjF11778* self, Arg1_F11778* a1, u64 a2) __asm__("Fn_7100F11778");
 
 // 0x7100F11778
-u64 Fn_7100F11778(ObjF11778* self, Arg1_F11778* a1, u64 a2) {
+[[gnu::cold]] u64 Fn_7100F11778(ObjF11778* self, Arg1_F11778* a1, u64 a2) {
     u32 v0 = a1->mUnk10;
     u64 m14;
-    if (v0 > 3) {
-        m14 = 0;
-    } else {
+    if (v0 <= 3) {
         u64 m7;
+        u64 node;
+        u8* root;
         switch (v0) {
         case 0:
             {
@@ -57,46 +57,46 @@ u64 Fn_7100F11778(ObjF11778* self, Arg1_F11778* a1, u64 a2) {
             break;
         case 2:
             {
-                u64 v4 = a1->mUnk00;
-                u64 r3 = AllocArrayTagged(0x48, kAllocTag, 0);
-                At<u64>((void*)r3, 0) = 0;
-                At<u64>((void*)r3, 0x8) = 0;
-                At<u64>((void*)r3, 0x10) = v4;
-                At<u32>((void*)r3, 0x18) = 1;
-                RawMemcpy((u8*)r3 + 0x1C, a2, 0x2C);
-                At<u64>((void*)v4, 0) = r3;
-                if (!((u8*)v4 != ((u8*)self->mUnk08))) {
-                    self->mUnk08 = r3;
+                u8* parent = (u8*)a1->mUnk00;
+                node = AllocArrayTagged(0x48, kAllocTag, 0);
+                At<u64>((void*)node, 0) = 0;
+                At<u64>((void*)node, 0x8) = 0;
+                At<u64>((void*)node, 0x10) = (u64)parent;
+                At<u32>((void*)node, 0x18) = 1;
+                RawMemcpy((u8*)node + 0x1C, a2, 0x2C);
+                At<u64>(parent, 0) = node;
+                root = (u8*)self + 8;
+                if (parent == (u8*)self->mUnk08) {
+                    At<u64>(root, 0) = node;
                 }
-                u32 v6 = self->mUnk04;
-                u32 t1 = (u32)(v6 + 1);
-                self->mUnk04 = t1;
-                RBTreeInsertFixup((u8*)self + 0x8, r3);
-                m7 = r3;
             }
-            break;
+            goto link;
         case 3:
             {
-                u64 v7 = a1->mUnk00;
-                u64 r6 = AllocArrayTagged(0x48, kAllocTag, 0);
-                At<u64>((void*)r6, 0) = 0;
-                At<u64>((void*)r6, 0x8) = 0;
-                At<u64>((void*)r6, 0x10) = v7;
-                At<u32>((void*)r6, 0x18) = 1;
-                RawMemcpy((u8*)r6 + 0x1C, a2, 0x2C);
-                At<u64>((void*)v7, 0x8) = r6;
-                if (!((u8*)v7 != ((u8*)self->mUnk10))) {
-                    self->mUnk10 = r6;
+                u8* parent = (u8*)a1->mUnk00;
+                node = AllocArrayTagged(0x48, kAllocTag, 0);
+                At<u64>((void*)node, 0) = 0;
+                At<u64>((void*)node, 0x8) = 0;
+                At<u64>((void*)node, 0x10) = (u64)parent;
+                At<u32>((void*)node, 0x18) = 1;
+                RawMemcpy((u8*)node + 0x1C, a2, 0x2C);
+                At<u64>(parent, 0x8) = node;
+                root = (u8*)self + 8;
+                if (parent == (u8*)self->mUnk10) {
+                    self->mUnk10 = node;
                 }
-                u32 v9 = self->mUnk04;
-                u32 t2 = (u32)(v9 + 1);
-                self->mUnk04 = t2;
-                RBTreeInsertFixup((u8*)self + 0x8, r6);
-                m7 = r6;
             }
+            link:
+            self->mUnk04 = self->mUnk04 + 1;
+            RBTreeInsertFixup(root, node);
+            m7 = node;
             break;
+        default:
+            __builtin_unreachable();
         }
         m14 = m7;
+    } else {
+        m14 = 0;
     }
     return m14;
 }

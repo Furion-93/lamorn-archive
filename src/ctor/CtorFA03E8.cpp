@@ -31,12 +31,12 @@ u32 Fn_7100FA03E8(ObjFA03E8* self, u64 a1) {
             } else {
                 u32 v2 = self->mUnkF0;
                 u32 m76;
-                u64 m77;
+                u32 m77;
                 if ((u32)(v2 + 1) == 0) {
                     m76 = 1;
                     m77 = 0;
                 } else {
-                    u64 t1 = (u64)((u64)v2 & 0x1FFFFull);
+                    u64 t1 = (u32)v2 & 0x1FFFFu;
                     u64 t2 = (u64)((Stride<16>*)(u64)a1 + t1);
                     u8* t3 = (u8*)((u64)((u8*)t2) + 0x570160ull);
                     u64 v3 = At<u64>(t3, 0);

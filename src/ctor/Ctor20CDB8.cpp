@@ -153,7 +153,7 @@ void Init20CDB8(Obj20CDB8* self, u8* a1, f32 f0) {
   if ((u32)(v6 + 0x1u) == 0) {
    m52 = (u64)(u64)self;
   } else {
-   u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
+   u64 t5 = (u32)v6 & 0x1FFFFu;
    u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
    u64 t7 = (u64)((u8*)t6) + 0x570160ull;
    u64 v7 = At<u64>((void*)t7, 0x0);
@@ -1093,8 +1093,8 @@ void Init20CDB8(Obj20CDB8* self, u8* a1, f32 f0) {
  tail34:;
  u32 v160 = At<u32>((void*)m265, 0x0);
  if (!((u32)(v160 + 0x1u) == 0)) {
-  u64 t155 = (u64)((u64)v160 & 0x1FFFFull);
-  u64 t156 = (u64)((u64)(u64)m86 + (t155 << 4));
+  u64 t155 = (u32)v160 & 0x1FFFFu;
+  u64 t156 = (u64)&((u8 (*)[16])((u64)m86))[t155];
   u64 t157 = (u64)((u8*)t156) + 0x570160ull;
   u64 v161 = At<u64>((void*)t157, 0x0);
   if (!(v161 == 0)) {

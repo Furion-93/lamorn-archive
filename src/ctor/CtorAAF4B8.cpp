@@ -52,7 +52,7 @@ u64 Fn_7100AAF4B8(ObjAAF4B8* self, u8* a1, Arg2_AAF4B8* a2) {
         self->mUnk100 = v7;  // cold
         return (u64)self;  // cold
     }
-    u64 t0 = (u64)v2 & 0x1FFFFull;
+    u64 t0 = (u32)v2 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v9 = At<u64>(t2, 0);
     u64 m22;
@@ -100,7 +100,7 @@ u64 Fn_7100AAF4B8(ObjAAF4B8* self, u8* a1, Arg2_AAF4B8* a2) {
     if ((u32)(v20 + 1) == 0) {
         return m22;  // cold
     }
-    u64 t4 = (u64)v20 & 0x1FFFFull;
+    u64 t4 = (u32)v20 & 0x1FFFFu;
     u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
     u64 v21 = At<u64>(t6, 0);
     if (v21 == 0) {

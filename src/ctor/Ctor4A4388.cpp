@@ -54,7 +54,6 @@ u64 Init4A4388(Obj4A4388* self, u8* a1, u8* a2, f32 f0);
 
 // 0x71004A4388
 u64 Init4A4388(Obj4A4388* self, u8* a1, u8* a2, f32 f0) {
-    // frame: entry sp - 0x420
     alignas(8) u8 loc8[0x60];
     alignas(8) u8 loc68[0x350];
     u32 v0 = At<u32>(a2, 0x40);
@@ -63,28 +62,29 @@ u64 Init4A4388(Obj4A4388* self, u8* a1, u8* a2, f32 f0) {
     u64 m1257;
     if (v0 != 0xD509F1D3u) {
         if ((s32)v0 <= (s32)0x49434D4Fu) {
-            if (v0 != 0x83F7A927u) {
-                if (v0 == 0x41434D50u) {
+            switch (v0) {
+                case 0x83F7A927: {
+                    self->mUnk38 = 0x0;
+                    self->mUnk40 = 0x0;
+                    self->mUnk88 = 0x0;
+                    m1257 = (u64)(u64)self;
+                    goto tail0;
+                }
+                case 0x41435456: {  // 'ACTV'
+                    u64 v5 = At<u64>(loc8, 0x50);
+                    u64 v6 = At<u64>(loc8, 0x40);
+                    return Fn_7100507A34(v5, a1, v6);
+                }
+                case 0x41434D50: {  // 'ACMP'
                     u64 v1 = At<u64>(loc8, 0x50);
                     u64 v2 = At<u64>(loc8, 0x40);
                     return Fn_ActivateObject3C29A0(v1, a1, v2);
-                } else {
-                    if (v0 != 0x41435456u) {
-                        u64 v3 = At<u64>(loc8, 0x50);
-                        u64 v4 = At<u64>(loc8, 0x40);
-                        return Fn_710042FD18(v3);
-                    } else {
-                        u64 v5 = At<u64>(loc8, 0x50);
-                        u64 v6 = At<u64>(loc8, 0x40);
-                        return Fn_7100507A34(v5, a1, v6);
-                    }
                 }
-            } else {
-                self->mUnk38 = 0x0;
-                self->mUnk40 = 0x0;
-                self->mUnk88 = 0x0;
-                m1257 = (u64)(u64)self;
-                goto tail0;
+                default: {
+                    u64 v3 = At<u64>(loc8, 0x50);
+                    u64 v4 = At<u64>(loc8, 0x40);
+                    return Fn_710042FD18(v3);
+                }
             }
         } else {
             if (v0 == 0x5844454Cu) {

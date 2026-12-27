@@ -69,7 +69,7 @@ u32 Get122C0DC(Obj122C0DC* self, u64 a1) {
         m118 = 0;
         m119 = m16;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u8* t10 = (u8*)((u64)((u8*)t9) + 0x570160ull);
         u64 v7 = At<u64>(t10, 0);

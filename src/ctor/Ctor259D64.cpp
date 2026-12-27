@@ -323,7 +323,7 @@ Floats3f Fn_7100259D64(Obj259D64* self, u64 a1, u8* a2) {
         m88 = t107;
         m91 = 100.0f;
     } else {
-        u64 t109 = (u64)((u64)v13 & 0x1FFFFull);
+        u64 t109 = (u32)v13 & 0x1FFFFu;
         u64 t110 = (u64)((Stride<16>*)(u64)a1 + t109);
         u64 t111 = (u64)((u8*)t110) + 0x570160ull;
         u64 v14 = At<u64>((void*)t111, 0x0);

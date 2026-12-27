@@ -53,7 +53,7 @@ u64 Get244DF8(Obj244DF8* self, u64 a1) {
         if ((u32)(v7 + 1) == 0) {
             return (u64)self;
         }
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v7 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v7 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v8 = At<u64>(t10, 0);
         if (v8 == 0) {

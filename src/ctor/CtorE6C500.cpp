@@ -17,7 +17,7 @@ struct ObjE6C500 {
 void Fn_7100E6C500(ObjE6C500* self, u64 a1) __asm__("Fn_7100E6C500");
 
 // 0x7100E6C500
-void Fn_7100E6C500(ObjE6C500* self, u64 a1) {
+[[gnu::cold]] void Fn_7100E6C500(ObjE6C500* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnk04;
     if (!(v0 >= (u64)a1)) {
         Pair2 p0 = AllocArrayTagged((u64)a1 << 3, kAllocTag, 0);

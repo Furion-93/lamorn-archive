@@ -28,7 +28,7 @@ u32 Fn_71012D59DC(Obj12D59DC* self, u8* a1) __asm__("Fn_71012D59DC");
 u32 Fn_71012D59DC(Obj12D59DC* self, u8* a1) {
     alignas(4) u8 loc14[0xC];
     alignas(4) u8 loc4[0x10];
-    u64 t0 = (u64)((u64)self->mUnk18 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnk18 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
@@ -61,7 +61,7 @@ u32 Fn_71012D59DC(Obj12D59DC* self, u8* a1) {
                         m1 = 0;
                     } else {
                         Floats3f r2 = Fn_71005C8ED8(self, v7, a1);
-                        u64 t7 = (u64)((u64)self->mUnk18 & 0x1FFFFull);
+                        u64 t7 = (u32)self->mUnk18 & 0x1FFFFu;
                         u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);
                         u64 v9 = At<u64>(t9, 0);
                         ((void (*)(u64))(At<u64>(At<u8*>(v9, 0), 0x10)))(v9);

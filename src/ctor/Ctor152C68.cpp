@@ -72,7 +72,7 @@ Ret152C68 Fn_7100152C68(Obj152C68* self, u64 a1, Arg2_152C68* a2, Arg3_152C68* a
     At<u64>(&ret, 0x0) = 0;
     ret.mUnk08 = 0;
     u32 t12 = (u32)(((s32)t6 < (s32)m2) ? t6 : m2);
-    u64 m34;
+    u32 m34;
     if (t12 != 0) {
         u64 t13 = (u64)((u64)((s64)(u64)((u64)t12 << 32) >> 32) << 1);
         u64 r0 = AllocArrayTagged(t13, kAllocTag, 0);
@@ -83,7 +83,7 @@ Ret152C68 Fn_7100152C68(Obj152C68* self, u64 a1, Arg2_152C68* a2, Arg3_152C68* a
             m26 = r0;
         } else {
             u64 m16;
-            u64 l0 = (u64)t12;
+            u32 l0 = (u64)t12;
             for (;;) {
                 u32 v10 = a3->mUnk00;
                 u64 m3;

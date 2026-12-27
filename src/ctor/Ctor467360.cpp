@@ -72,7 +72,7 @@ u32 Get467360(Obj467360* self, u64 a1, u8* a2) {
             if ((u32)(v10 + 1) == 0) {
                 return 0;  // cold
             } else {
-                u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v10 & 0x1FFFFull)));
+                u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v10 & 0x1FFFFu)));
                 u8* t12 = (u8*)((u64)(t11) + 0x570160ull);
                 u64 v11 = At<u64>(t12, 0);
                 if (v11 == 0) {

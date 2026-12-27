@@ -65,7 +65,7 @@ void Fn_710002A8F4(Obj2A8F4* self, u8* a1, f32 f0) {
     if ((u32)(v2 + 0x1u) == 0) {
      goto tail1;
     } else {
-     u64 t1 = (u64)((u64)v2 & 0x1FFFFull);
+     u64 t1 = (u32)v2 & 0x1FFFFu;
      u64 t3 = (u64)&((Elem10*)((u8*)l7))[t1];
      u64 v3 = At<u64>((void*)t3, 0x0);
      if (v3 == 0) {

@@ -4,6 +4,20 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## Noch nicht veröffentlicht
+
+- **Boss-Rush**, eine neue Spielart: alle acht Bosse nacheinander mit voller Ausrüstung, Uhr und Bestzeiten. Du wählst, welche Bosse
+  kommen. Eigene Spielstände. In Testläufen erschien jeder Boss mit seiner Szene; nicht jeder Kampf wurde bis zum Sieg gespielt
+- **Wüstenhorden:** bis zu 50 Gegner gleichzeitig im Sol-Tal, ab Werk aus
+- **Mods für die Gegner der Wüste:** ändern, wie oft sie kommen und wie stark sie sind, oder Gegner aus anderen Räumen einsetzen
+  ([docs/gegner-mods.md](docs/gegner-mods.md))
+- **Randomizer:** progressive Schüsse (ab Werk aus), Verbesserungen besser auf die Gebiete verteilt, zwei Schreine einer Sorte geben
+  nicht mehr denselben Fund, der Ball springt mit jeder Bombe
+- **Behoben:** kein Absturz mehr mit Mesa-Treibern seit den Spiegelungen, kein langes Stocken an der Bossarena der Volt-Schmiede,
+  Szenen warten mit Vulkan auf ihre Grafik, statt zu springen
+- **Dekompilation:** 4.924 Funktionen mehr stimmen Byte für Byte (jetzt 70.601). Schaden, Steuerung, Ton, Animation, Effekte und
+  weitere Bereiche haben lesbare Namen
+
 ## v0.2.1 (26.12.2026)
 
 Der ganze Randomizer für alle: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.1).

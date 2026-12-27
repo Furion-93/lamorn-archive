@@ -26,7 +26,6 @@ struct HybridU32List3E00 {
     HybridU32List3E00(HybridU32List3E00&& o);  // 0x7100003E00
 };
 
-// m: the item count is loaded with ldr instead of ldrsw (LLVM 19 proves it positive).
 // 0x7100003E00
 HybridU32List3E00::HybridU32List3E00(HybridU32List3E00&& o) {  // hot
     mUnk00 = o.mUnk00;
@@ -35,8 +34,9 @@ HybridU32List3E00::HybridU32List3E00(HybridU32List3E00&& o) {  // hot
     mOnHeap = o.mOnHeap;
     o.mUnk18 = 0;
     o.mOnHeap = 0;
-    s32 count = o.mInlineCount;
-    mInlineCount = count;
+    s64 count = o.mInlineCount;
+    asm("" : : "r"(count));
+    mInlineCount = (s32)count;
     if (count > 0) {
         u32* dst = mInline;  // warm 10
         const u32* src = o.mInline;  // warm 10

@@ -39,7 +39,7 @@ void Fn_7100A89A1C(ObjA89A1C* self, u8* a1) {
             if ((u32)(v3 + 1) == 0) {
                 m6 = 0;
             } else {
-                u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v3 & 0x1FFFFull)];
+                u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v3 & 0x1FFFFu)];
                 u64 v4 = At<u64>(t3, 0);
                 u64 m3;
                 if (v4 == 0) {

@@ -146,7 +146,7 @@ u32 Get10D8110(Obj10D8110* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6,
         u64 l25 = (u64)self->mUnkE0 + 0x8;  // cold
         for (;;) {  // cold
             u64 v24 = At<u64>(l25, 0);  // cold
-            u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnkE8 & 0x1FFFFull)]);  // cold
+            u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnkE8 & 0x1FFFFu)]);  // cold
             u64 v25 = At<u64>(t10, 0);  // cold
             ((void (*)(u64))VtableEntry(v25, 0x10))(v25);  // cold
             u8* v28 = At<u8*>(v24, 0);  // cold

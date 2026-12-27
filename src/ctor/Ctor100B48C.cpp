@@ -267,22 +267,37 @@ void Init100B48C(Obj100B48C* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                 }
             }
         } else {
-            if ((s32)v0 > (s32)0x41435455u) {
-                if (v0 == 0x41435456u) {
-                    u64 v49 = self->mUnk00;
-                    u64 v50 = At<u64>((void*)v49, 0x38);
-                    ((u64 (*)(void*, void*, void*, u64, u64, u64, u64, u64))v50)(self, a1, a2, v50, a4, a5, a6, a7);
-                    return;
-                } else {
-                    if (v0 != 0x475532A5u) {
+            switch (v0) {
+                case 0x41434D50: {  // 'ACMP'
+                    u32 v52 = (u32)self->mUnk1C;
+                    u32 t17 = (u32)(v52 & 0xF8u);
+                    u64 v53 = self->mUnk20;
+                    u32 t18 = (u32)(v52 | 0x8u);
+                    self->mUnk1C = (u8)t18;
+                    u32 m38;
+                    if (v53 != (u64)(u64)self) {
+                        m38 = t18;
+                    } else {
+                        u32 t19 = (u32)(v52 | 0x18u);
+                        self->mUnk1C = (u8)t19;
+                        m38 = t19;
+                    }
+                    u32 t20 = (u32)(m38 & 0xF8u);
+                    u32 t21 = (u32)((t17 == 0xD8u) ? 1 : 0);
+                    u32 t22 = (u32)((t20 == 0xD8u) ? 1 : 0);
+                    if (t21 != t22) {
+                        u64 v54 = self->mUnk00;
+                        u64 v55 = At<u64>((void*)v54, 0x38);
+                        ((u64 (*)(void*, void*, void*, u64, u64, u64, u64, u64))v55)(self, a1, a2, v55, a4, a5, a6, a7);
                         return;
                     } else {
-                        Fn_71004E09B8(self, a1, 0x0);
                         return;
                     }
                 }
-            } else {
-                if (v0 == 0x3DACAD24u) {
+                case 0x475532A5:
+                    Fn_71004E09B8(self, a1, 0x0);
+                    return;
+                case 0x3DACAD24: {
                     u32 v51 = self->mUnk38;
                     if ((s32)v51 > (s32)0x0u) {
                         return;
@@ -290,36 +305,15 @@ void Init100B48C(Obj100B48C* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                         Fn_71005BB390(self, a1);
                         return;
                     }
-                } else {
-                    if (v0 != 0x41434D50u) {
-                        return;
-                    } else {
-                        u32 v52 = (u32)self->mUnk1C;
-                        u32 t17 = (u32)(v52 & 0xF8u);
-                        u64 v53 = self->mUnk20;
-                        u32 t18 = (u32)(v52 | 0x8u);
-                        self->mUnk1C = (u8)t18;
-                        u32 m38;
-                        if (v53 != (u64)(u64)self) {
-                            m38 = t18;
-                        } else {
-                            u32 t19 = (u32)(v52 | 0x18u);
-                            self->mUnk1C = (u8)t19;
-                            m38 = t19;
-                        }
-                        u32 t20 = (u32)(m38 & 0xF8u);
-                        u32 t21 = (u32)((t17 == 0xD8u) ? 1 : 0);
-                        u32 t22 = (u32)((t20 == 0xD8u) ? 1 : 0);
-                        if (t21 != t22) {
-                            u64 v54 = self->mUnk00;
-                            u64 v55 = At<u64>((void*)v54, 0x38);
-                            ((u64 (*)(void*, void*, void*, u64, u64, u64, u64, u64))v55)(self, a1, a2, v55, a4, a5, a6, a7);
-                            return;
-                        } else {
-                            return;
-                        }
-                    }
                 }
+                case 0x41435456: {  // 'ACTV'
+                    u64 v49 = self->mUnk00;
+                    u64 v50 = At<u64>((void*)v49, 0x38);
+                    ((u64 (*)(void*, void*, void*, u64, u64, u64, u64, u64))v50)(self, a1, a2, v50, a4, a5, a6, a7);
+                    return;
+                }
+                default:  // cold
+                    return;  // cold
             }
         }
     } else {

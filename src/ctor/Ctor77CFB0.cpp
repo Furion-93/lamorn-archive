@@ -69,7 +69,7 @@ u64 Init77CFB0(Obj77CFB0* self, u8* a1) {
                 u64 r1 = GameVariableTable_Add(At<u64>(t11, 0), ((u8*)self->mUnk30) + 0x14, -v1);
                 m27 = r1;
             } else {
-                u8* t13 = (u8*)((u64)((u64)a1 + (((u64)v12 & 0x1FFFFull) << 4)));
+                u8* t13 = (u8*)((u64)((u64)a1 + (((u32)v12 & 0x1FFFFu) << 4)));
                 u8* t14 = (u8*)((u64)(t13) + 0x570160ull);
                 u64 v17 = At<u64>(t14, 0);
                 u64 m24;

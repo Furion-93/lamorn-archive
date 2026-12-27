@@ -19,7 +19,7 @@ void Init1F8690(f32 f0, f32 f1, f32 f2, Obj1F8690* self, u8* a1) {
     u64 v0 = (u64)(s32)self->mUnkE8;
     u64 v1 = (u64)(s32)self->mUnkEC;
     u64 m3;
-    u64 m4;
+    u32 m4;
     u64 m1;
     if ((u64)((u8*)v0 + 0x1) <= v1) {
         m3 = v0;
@@ -51,7 +51,7 @@ void Init1F8690(f32 f0, f32 f1, f32 f2, Obj1F8690* self, u8* a1) {
     f32 m8;
     f32 m6;
     f32 m5;
-    u64 m11;
+    u32 m11;
     if ((s32)(u32)m3 >= (s32)(u32)m4) {
         At<f32>(frame, 0x8) = v6;
         At<f32>(frame, 0xC) = v4;

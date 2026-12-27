@@ -246,7 +246,7 @@ u64 Fn_7100AB6D90(ObjAB6D90* self, u64 a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v25 + 0x1u) == 0) {
         m81 = m55;
     } else {
-        u64 t23 = (u64)((u64)v25 & 0x1FFFFull);
+        u64 t23 = (u32)v25 & 0x1FFFFu;
         u64 t24 = (u64)((Stride<16>*)(u64)a1 + t23);
         u64 t25 = (u64)((u8*)t24) + 0x570160ull;
         u64 v26 = At<u64>((void*)t25, 0x0);

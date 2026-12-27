@@ -245,8 +245,8 @@ u64 InitB59BE4(ObjB59BE4* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                             u64 v22 = self->mUnkD0;
                             u64 t5 = (u64)(v21 << 3);
                             u32 m45;
-                            u64 l2 = m40;
-                            u64 l3 = 0x0;
+                            u32 l2 = m40;
+                            u32 l3 = 0x0;
                             u64 l4 = v22;
                             u64 l5 = t5;
                             for (;;) {
@@ -496,8 +496,8 @@ u64 InitB59BE4(ObjB59BE4* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
                                             u32 m141;
                                             u64 m142;
                                             u64 m139;
-                                            u64 l13 = m132;
-                                            u64 l14 = 0x0;
+                                            u32 l13 = m132;
+                                            u32 l14 = 0x0;
                                             u64 l15 = v59;
                                             u64 l16 = t57;
                                             for (;;) {

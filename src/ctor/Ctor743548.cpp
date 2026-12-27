@@ -16,7 +16,7 @@ struct Obj743548 {
 u64 Get743548(Obj743548* self, u8* a1, u64 a2);
 
 // 0x7100743548
-u64 Get743548(Obj743548* self, u8* a1, u64 a2) {
+[[gnu::cold]] u64 Get743548(Obj743548* self, u8* a1, u64 a2) {  // hot
     u32 v0 = self->mUnk00;
     u64 v1 = self->mUnk08;
     u64 m6;
@@ -31,23 +31,23 @@ u64 Get743548(Obj743548* self, u8* a1, u64 a2) {
         u64 l1 = (u64)v0;
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 t0 = l1 >> 1;  // warm
-            u64 t3 = l0 + t0 * 0x14ull;  // warm
-            u32 v3 = At<u32>(t3, 0);  // warm
-            u64 t4 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t0;  // warm
-            u64 t5 = (u64)((v3 < v2) ? (u64)((u8*)t3 + 0x14) : l0);  // warm
-            again = (s64)t4 > (s64)0;  // warm
-            m0 = t5;  // warm
-            l0 = t5;  // warm
-            l1 = t4;  // warm
-        } while (again);  // warm
+        do {
+            u64 t0 = l1 >> 1;  // count 100000
+            u64 t3 = l0 + t0 * 0x14ull;  // count 100000
+            u32 v3 = At<u32>(t3, 0);  // count 100000
+            u64 t4 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t0;  // count 100000
+            u64 t5 = (u64)((v3 < v2) ? (u64)((u8*)t3 + 0x14) : l0);  // count 100000
+            again = (s64)t4 > (s64)0;  // count 100000
+            m0 = t5;
+            l0 = t5;
+            l1 = t4;
+        } while (again);  // count 100000
         m6 = m0;
         m7 = a1;
     }
-    u64 v4 = self->mUnk18;
-    u64 t7 = v4 + ((m6 - v1) << 2);
-    u8* early0 = (u8*)self + 0x10;
-    Init743668(self, m6, m7);
-    return Fn_7100743B34(early0, t7, a2);
+    u64 v4 = self->mUnk18;  // count 100000
+    u8* early0 = (u8*)self + 0x10;  // count 100000
+    u64 t7 = v4 + ((m6 - v1) << 2);  // count 100000
+    Init743668(self, m6, m7);  // count 100000
+    return Fn_7100743B34(early0, t7, a2);  // count 100000
 }

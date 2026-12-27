@@ -19,34 +19,34 @@ Floats4f Fn_710070DBD0(Obj70DBD0* self) __asm__("Fn_710070DBD0");
 // 0x710070DBD0
 Floats4f Fn_710070DBD0(Obj70DBD0* self) {
     f32 v0 = self->mUnk08;
+    f32 v3 = self->mUnk04;
     f32 v1 = self->mUnk0C;
     v4f t0 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-    f32 v2 = self->mUnk00;
-    f32 v3 = self->mUnk04;
     f32 t1 = v1 - v3;
-    f32 t2 = v0 - v2;
-    v4f m0;
+    f32 t2 = v0 - (f32)(self->mUnk00);
+    f32 m0;
     if (!(t2 > 0.0f)) {
-        m0 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
+        m0 = 0.0f;  // cold
     } else {
         v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t2, vdupq_n_f32(0), 0), 0), t0, 0);
         v4f t4 = vcombine_f32(vrecpe_f32(vget_low_f32(t3)), vdup_n_f32(0));
         v4f t5 = vcombine_f32(vrecps_f32(vget_low_f32(t4), vget_low_f32(t3)), vdup_n_f32(0));
         v4f t6 = vcombine_f32(vmul_f32(vget_low_f32(t4), vget_low_f32(t5)), vdup_n_f32(0));
-        v4f t7 = vcombine_f32(vrecps_f32(vget_low_f32(t6), vget_low_f32(t3)), vdup_n_f32(0));
-        m0 = vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t7)), vdup_n_f32(0));
+        v4f t7 = vcombine_f32(vrecps_f32(vget_low_f32(t6), vget_low_f32(t3)), vdup_n_f32(0));  // cold
+        m0 = vgetq_lane_f32(vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t7)), vdup_n_f32(0)), 0);  // cold
     }
-    v4f m3;
+    f32 m3;
     if (!(t1 > 0.0f)) {
-        m3 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));
+        m3 = 0.0f;
     } else {
         v4f t9 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t1, vdupq_n_f32(0), 0), 0), t0, 0);
         v4f t10 = vcombine_f32(vrecpe_f32(vget_low_f32(t9)), vdup_n_f32(0));
         v4f t11 = vcombine_f32(vrecps_f32(vget_low_f32(t10), vget_low_f32(t9)), vdup_n_f32(0));
         v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t10), vget_low_f32(t11)), vdup_n_f32(0));
         v4f t13 = vcombine_f32(vrecps_f32(vget_low_f32(t12), vget_low_f32(t9)), vdup_n_f32(0));
-        m3 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t13)), vdup_n_f32(0));
+        m3 = vgetq_lane_f32(vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t13)), vdup_n_f32(0)), 0);
     }
-    f32 t15 = -(v2 * vgetq_lane_f32(m0, 0));
-    return {t15, -(v3 * vgetq_lane_f32(m3, 0)), vgetq_lane_f32(m0, 0), vgetq_lane_f32(m3, 0)};
+    auto rhs = m0;
+    auto lhs = (f32)(self->mUnk00);
+    return {(-(lhs * rhs)), -(v3 * m3), m0, m3};
 }

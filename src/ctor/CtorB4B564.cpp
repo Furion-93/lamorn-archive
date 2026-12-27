@@ -39,7 +39,7 @@ u64 InitB4B564(ObjB4B564* self, u8* a1) {
     if (((r2 >> 0) & 1) == 0) {
         return QueueUpdate((u8*)a1 + 0x38, self, 0);  // cold
     }
-    u64 t2 = (u64)((u8*)((u64)a1 + (((u64)self->mUnk38 & 0x1FFFFull) << 4))) + 0x570160ull;
+    u64 t2 = (u64)((u8*)((u64)a1 + (((u32)self->mUnk38 & 0x1FFFFu) << 4))) + 0x570160ull;
     u64 v2 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v2, 0x10))(v2);
     u32 r5 = CountOf(v2);

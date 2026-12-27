@@ -20,7 +20,7 @@ void Init10D8ABC(Obj10D8ABC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                  f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
 // 0x71010D8ABC
-void Init10D8ABC(Obj10D8ABC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+[[gnu::cold]] void Init10D8ABC(Obj10D8ABC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
                  f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u64 v0 = self->mUnk120;
     self->mVtable = Vtable_71017EDCE0;

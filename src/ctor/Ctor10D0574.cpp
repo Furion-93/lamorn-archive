@@ -30,7 +30,7 @@ u64 Init10D0574(Obj10D0574* self, u64 a1, u32 a2, u64 a3, f32 f0) {
         self->mUnk13C = 0;
         self->mUnk48 = 0;
         At<u8>(r0, 0x344) = (u8)(At<u8>(r0, 0x344) & 0xFCu);
-        u8* t4 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnk18 & 0x1FFFFull));
+        u8* t4 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk18 & 0x1FFFFu));
         u64 t5 = (u64)(t4) + 0x570160ull;
         u64 v7 = At<u64>(t5, 0);
         ((void (*)(u64))VtableEntry(v7, 0x10))(v7);
@@ -54,7 +54,7 @@ u64 Init10D0574(Obj10D0574* self, u64 a1, u32 a2, u64 a3, f32 f0) {
                 self->mUnk13C = 1;
                 u32 t9 = At<u8>(r0, 0x344) & 0xFCu;
                 At<u8>(r0, 0x344) = (u8)(t9 | (t1 ^ 1));
-                u8* t12 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnk18 & 0x1FFFFull));
+                u8* t12 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk18 & 0x1FFFFu));
                 u64 t13 = (u64)(t12) + 0x570160ull;
                 u64 v17 = At<u64>(t13, 0);
                 ((void (*)(u64))VtableEntry(v17, 0x10))(v17);

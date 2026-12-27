@@ -174,7 +174,7 @@ Ret2C7420 Fn_71002C7420(Obj2C7420* self, u8* a1, f32 f0) {
                 goto tail11;  // cold
             }
             {
-                u64 t7 = (u64)((u64)v19 & 0x1FFFFull);
+                u64 t7 = (u32)v19 & 0x1FFFFu;
                 u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
                 u64 v20 = At<u64>((void*)t9, 0x0);
                 if (v20 == 0) {
@@ -199,7 +199,7 @@ Ret2C7420 Fn_71002C7420(Obj2C7420* self, u8* a1, f32 f0) {
                 if ((u32)(v25 + 0x1u) == 0) {
                     goto tail11;  // cold
                 }
-                u64 t11 = (u64)((u64)v25 & 0x1FFFFull);
+                u64 t11 = (u32)v25 & 0x1FFFFu;
                 u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                 u64 v26 = At<u64>((void*)t13, 0x0);
                 if (v26 == 0) {

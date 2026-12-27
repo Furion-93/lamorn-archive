@@ -90,7 +90,7 @@ Floats3f Fn_71001B7970(Obj1B7970* self, Arg1_1B7970* a1) {
         goto tail2;
     }
     {
-        u8* t6 = (u8*)((u64)((u64)self + (((u64)v4 & 0x1FFFFull) << 4)));
+        u8* t6 = (u8*)((u64)((u64)self + (((u32)v4 & 0x1FFFFu) << 4)));
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v5 = At<u64>(t7, 0);
         if (v5 == 0) {

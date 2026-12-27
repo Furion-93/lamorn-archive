@@ -39,7 +39,7 @@ u64 Get1BB030(Obj1BB030* self, u8* a1) {
     if ((u32)(v12 + 1) == 0) {
         return r2;
     }
-    u64 t3 = (u64)((u64)m1 + (((u64)v12 & 0x1FFFFull) << 4)) + 0x570160ull;
+    u64 t3 = (u64)((u64)m1 + (((u32)v12 & 0x1FFFFu) << 4)) + 0x570160ull;
     u64 v13 = At<u64>(t3, 0);
     if (v13 == 0) {
         return r2;

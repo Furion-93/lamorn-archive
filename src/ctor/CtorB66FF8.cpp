@@ -71,7 +71,7 @@ void InitB66FF8(ObjB66FF8* self, u8* a1) {
             if ((u32)(v5 + 1) == 0) {
                 m14 = 0;
             } else {
-                u8* t2 = (u8*)((u64)((u64)a1 + (((u64)v5 & 0x1FFFFull) << 4)));
+                u8* t2 = (u8*)((u64)((u64)a1 + (((u32)v5 & 0x1FFFFu) << 4)));
                 u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
                 u64 v6 = At<u64>(t3, 0);
                 u64 m11;
@@ -156,7 +156,7 @@ void InitB66FF8(ObjB66FF8* self, u8* a1) {
             if ((u32)(v18 + 1) == 0) {
                 m47 = 0;
             } else {
-                u8* t8 = (u8*)((u64)((u64)a1 + (((u64)v18 & 0x1FFFFull) << 4)));
+                u8* t8 = (u8*)((u64)((u64)a1 + (((u32)v18 & 0x1FFFFu) << 4)));
                 u8* t9 = (u8*)((u64)(t8) + 0x570160ull);
                 u64 v19 = At<u64>(t9, 0);
                 u64 m44;

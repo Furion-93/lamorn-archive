@@ -59,7 +59,7 @@ RetF1693C InitF1693C(ObjF1693C* self, u64 a1, u32 a2, u8* a3) {
     At<u64>(locC, 0xC) = At<u64>(loc0, 0);
     new ((loc0 + 0)) Result(Owner6374C0_GetValue(self, a1, (locC + 0), 4));
     At<u64>(locC, 0x24) = At<u64>(loc0, 0);
-    u64 m15;
+    u32 m15;
     if ((u32)m6 != 5) {
         m15 = m6;
     } else {

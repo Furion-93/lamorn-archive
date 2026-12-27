@@ -181,7 +181,7 @@ u32 Fn_710071B9CC(Obj71B9CC* self, u8* a1, u8* a2) {
                     m44 = a1;
                     goto tail13;
                 } else {
-                    u64 t19 = (u64)((u64)v25 & 0x1FFFFull);
+                    u64 t19 = (u32)v25 & 0x1FFFFu;
                     u64 t21 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t19];
                     u64 v26 = At<u64>((void*)t21, 0x0);
                     if (v26 == 0) {
@@ -257,7 +257,7 @@ u32 Fn_710071B9CC(Obj71B9CC* self, u8* a1, u8* a2) {
                                         m44 = a1;
                                         goto tail13;
                                     } else {
-                                        u64 t28 = (u64)((u64)v34 & 0x1FFFFull);
+                                        u64 t28 = (u32)v34 & 0x1FFFFu;
                                         u64 t30 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t28];
                                         u64 v35 = At<u64>((void*)t30, 0x0);
                                         if (v35 == 0) {

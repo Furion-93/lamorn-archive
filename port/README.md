@@ -84,7 +84,7 @@ port::Initialize(config);
 port::Shutdown();
 ```
 
-Umgebungsvariablen: `MP4_GPU` (`gl` Standard, `vulkan`, `cpu`), `MP4_ROMFS`, `MP4_SAVE`, `MP4_CACHE`, `MP4_SHADERCACHE`
+Umgebungsvariablen: `MP4_GPU` (`gl` Standard, `vulkan`, `cpu`), `MP4_ROMFS`, `MP4_SAVE`, `MP4_CACHE`, `MP4_MODS`, `MP4_SHADERCACHE`
 (Shader-Caches des Ports, getrennt vom Cache-Speicher des Spiels; Standard `<MP4_CACHE>/../shadercache`,
 ohne `MP4_CACHE` `shadercache` neben dem Save-Ordner), `MP4_WIDTH`, `MP4_HEIGHT` (Fenstergröße beim Start;
 ungültige Werte werden ignoriert und geloggt), `MP4_RESOLUTION` (Auflösung, in der das Spiel zeichnet: `0` Standard, wie das
@@ -98,7 +98,7 @@ bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `2`, `4`: so viel mehr Pixe
 `MP4_FPS` (`60` Standard; `90`, `120` wie auf der Switch 2, `144`; `0` ohne Grenze), `MP4_LOAD_FPS` (Grenze in Ladebildschirmen: `240` Standard, `120`, `0` wie `MP4_FPS`), `MP4_NOAUDIO`, `MP4_VOLUME` (0…1), `MP4_NOVIDEO`, `MP4_KEYS` (Datei mit der Tastenbelegung), `MP4_ASTC` (`gpu` erzwingt den Decoder auf der Grafikkarte, Standard ohne eigene ASTC-Unterstützung; `decode` den CPU-Decoder, `native`
 den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
 Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HANDHELD` (Handheld-Modus),
-`MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)),
+`MP4_HORDE=0…50`, `MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)), `MP4_BOSSRUSH=1` (siehe [Boss-Rush](#boss-rush)),
 `MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
@@ -151,6 +151,33 @@ wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spi
 `src/pcmenu/FreeGame.cpp`, `src/pcmenu/FreeGame.inc` (nur Stellen und Zahlen), `launcher/FreeGame.cpp`, geprüft von `test/FreeGameTest.cpp`
 (mit einem Ordner als Argument auch gegen die echten Pakete).
 
+## Boss-Rush
+
+Schalter **Boss-Rush** auf der Seite „Spielmodus“ (`BossRush`, Anfangswert `MP4_BOSSRUSH`), gilt ab dem nächsten Start und schaltet Freies Spiel und Randomizer aus.
+**Neues Spiel** beginnt dann einen Lauf: Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in der Reihenfolge der Geschichte (Carvex,
+Xelios, Keratos, Phenoros, zweimal Sylux in der Volt-Schmiede, Omega-Griever, Sylux im Finale). Nach einem Sieg sind Raketen und Schuss-Munition wieder voll, der Schaden bleibt. Eine Niederlage kostet 30 Sekunden, der Kampf beginnt
+mit voller Energie von vorn. Die Uhr unten in der Mitte läuft nur, solange man Samus steuert, nicht in Pausen, Szenen und beim Laden. Am Ende stehen die Zeiten der Kämpfe und die Bestzeit.
+**Bossauswahl:** Unter dem Schalter steht jeder Boss mit „Ein“ oder „Aus“ (`RushCarvex` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
+ihre eigene Bestzeit.
+Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er ist bei jedem Start leer bis auf die Bestzeiten (`best.txt`), die anderen Spielstände bleiben unberührt.
+`launcher/BossRush.cpp`, geprüft von `test/BossRushTest.cpp`. Zum Testen: `MP4X_BOSSRUSH=volt,ice` nimmt nur diese Bosse in dieser Reihenfolge, mit `MP4X_BOSSRUSH_FORCE=<n>` zählen
+Samus' Treffer n-fach (dann ohne Bestzeit).
+
+## Wüstenhorden
+
+Seite „Spielmodus“ der PC-Einstellungen, Aus, 10, 25 oder 50 (`Horde`, Anfangswert `MP4_HORDE`). Es wirkt sofort und in jeder Spielart: im gewöhnlichen
+Spiel, mit „Freies Spiel“, im Randomizer und nach der Story. Im Sol-Tal kommen dann ohne Ende Gegner nach, bis zu so viele gleichzeitig um Samus herum: Reiter,
+solange sie auf der Vi-O-La fährt, Grievers zu Fuß (als Rudel an einer Stelle, das auf dem Radar steht und angreift, sobald man näher kommt; höchstens 25). Nach zweieinhalb Minuten Nachschub wechselt die Art; Pausen dazwischen dauern ein paar Sekunden.
+Dauert ein Bild länger als 45 ms, kommt kein Nachschub, bis es wieder schneller geht; auf einem langsamen Rechner werden es also weniger. Mit gesetztem `MP4_HORDE`
+gilt diese Grenze nicht (für Tests). In Gebieten, unter einem Dach und beim Kampf um ein Kopfgeld bleibt alles wie sonst. `launcher/Horde.inc`.
+
+## Mods
+
+Ordner in `mods` neben dem Spiel (`MP4_MODS`: anderer Ort, `0`: keine) ändern die Begegnungen im Sol-Tal: wie oft und wann sie kommen, wie stark ihre
+Gegner sind, und mit Räumen aus `tools/encounter.py` auch, welche Gegner es sind. Anleitung: [docs/gegner-mods.md](../docs/gegner-mods.md).
+`port/Mods.h`, `src/pcmenu/Mods.cpp` (lesen), `src/pcmenu/Overlay.cpp` (Räume und Dateien in das Patch-Paket), `launcher/Encounters.cpp` (Werte zur
+Laufzeit), geprüft von `test/ModsTest.cpp`. Zum Testen: `MP4X_ENCOUNTER=<0…11>` lässt nur diese Begegnung kommen.
+
 ## Randomizer
 
 Eingeschaltet wird er in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh) des Spiels,
@@ -163,8 +190,8 @@ Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und
   Beim ersten Einschalten kommt von selbst ein Seed. Einen bestimmten gibt man in der Zeile „Seed“ ein: bestätigen, Ziffern tippen oder mit dem
   Steuerkreuz einstellen (links/rechts wählt die Stelle, hoch/runter die Ziffer), noch mal bestätigen; B oder Esc bricht ab. Möglich ist 1 bis 9999999,
   wie in mp4-recomp. Zurücksetzen schaltet den Randomizer aus, der Seed bleibt stehen.
-- `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
-  steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`, `RandoStory`, `RandoKeys`, `RandoSmall`, `RandoColours`, `RandoHints`) und geht vor.
+- `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
+  steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`, `RandoStory`, `RandoKeys`, `RandoSmall`, `RandoColours`, `RandoHints`, `RandoShots`) und geht vor.
 - `randomizer_places.txt` erstellt der Launcher beim Installieren, und vor jedem Spielstart, falls sie fehlt, aus den installierten Spieldateien
   (`setup/Places.cpp`, etwa eine Sekunde). Läuft schon eine Randomizer-Runde ohne Liste, wartet er damit, bis der Randomizer aus ist; eine eigene Liste
   ersetzt er nie. Wer `mp4` ohne Launcher startet, erzeugt sie mit `tools/mp4ui/rando_places.py` aus mp4-recomp
@@ -201,8 +228,14 @@ Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und
 - Die Seite „Mission“ im Pausemenü (grüne Energie, Teleporter-Schlüssel, Mech-Teile) ist vom ersten Moment an da; das Spiel selbst zeigt sie erst im Lauf der Story.
 - Der Altar des Vermächtnisses in Fury Green nimmt grüne Kristalle in jeder Runde an, denn dort liegen mehrere Orte: Kommt man mit Kristallen, ist er gleich bereit („Interagieren“). Kommt man
   ohne, beginnt seine erste Szene von selbst, sobald man vor ihm steht. Das Spiel verlangt dafür einen Scan der Statue daneben und bleibt sonst stumm.
+- „Progressive Schüsse“ (ab Werk aus): Fire, Ice und Thunder Shot gibt es je dreimal. Der erste Fund gibt den Schuss, der zweite lädt ihn auf, der dritte ist der Super-Schuss, egal, wo sie
+  liegen. An den Orten der Runde ändert das nichts, auch Seed und Prüfcode bleiben; in `randomizer_spoiler.txt` gelten die drei Namen eines Elements als derselbe Fund.
+- Von zwei Schreinen derselben Art gibt der erste, den man schafft, den Fund am Platz des aufgeladenen Schusses und der zweite den am Platz des Super-Schusses, auch wenn man
+  diese Schüsse schon von woanders hat.
 - „Kleine Kristalle“ (ab Werk aus): Auch die 907 Kristalle zu 6 im Sol Valley sind Orte. Es gibt nicht mehr zu finden, nur mehr Verstecke: Die
   meisten Erweiterungen liegen dann in ihnen. Derselbe Seed ergibt eine andere Runde und einen anderen Prüfcode. Nötiges liegt auch hier nie mit Logik.
+  Damit nicht auch fast alle Verbesserungen (aufgeladene und Super-Schüsse, Control-Beam-Boost und -Upgrade, Legacy Suit) in der Wüste landen, kommen für sie je Runde nur 150 der Kristalle
+  infrage; etwa die Hälfte liegt so in den anderen Gebieten. Eine Runde, zu der es schon einen Spielstand gibt, behält ihre Verteilung.
   Auf der globalen Karte des Sol-Tals steht dann an jedem Kristall mit einem Einzel-Gegenstand das gelbe Gegenstands-Symbol, bis man ihn hat. Ein Feld der Karte fasst
   eine Markierung: Eigene bleiben stehen, und liegen zwei Kristalle im selben Feld, erscheint der zweite nach dem ersten. In Schreinen liegt der Punkt über dem Raum darunter.
 - „Kristallfarben“ (ab Werk aus): Die Kristalle zeigen, was in ihnen steckt: Violett ein Einzel-Gegenstand, Gelb eine Erweiterung,

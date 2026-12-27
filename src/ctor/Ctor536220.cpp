@@ -42,7 +42,7 @@ u32 Fn_7100536220(Obj536220* self, Arg1_536220* a1, Arg2_536220* a2, u64 a3) {
     u32 v0 = (u32)a1->mUnk29;
     At<u32>(frame, 0x10) = 0;
     u32 m7;
-    u64 m6;
+    u32 m6;
     if (v0 == 0) {
         CInputStream_Read(a1, frame + 0x10, 4, 0);
         m7 = At<u32>(frame, 0x10);

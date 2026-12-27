@@ -33,7 +33,7 @@ void Fn_71005C8B30(Obj5C8B30* self, u8* a1, u8* a2, f32 f0) __asm__("Fn_71005C8B
 void Fn_71005C8B30(Obj5C8B30* self, u8* a1, u8* a2, f32 f0) {
     alignas(16) u8 frame[0xB0];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -50,7 +50,7 @@ void Fn_71005C8B30(Obj5C8B30* self, u8* a1, u8* a2, f32 f0) {
     f32 v10 = At<f32>((void*)v7, 0x44);
     u32 v11 = self->mUnk1C;
     f32 v12 = At<f32>(a1, 0x8);
-    u64 t5 = (u64)((u64)v11 & 0x1FFFFull);
+    u64 t5 = (u32)v11 & 0x1FFFFu;
     f32 t7 = v12 - v10;
     u64 t8 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t5];
     u64 v13 = At<u64>((void*)t8, 0x0);

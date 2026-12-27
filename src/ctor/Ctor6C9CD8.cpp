@@ -193,7 +193,7 @@ void Init6C9CD8(Obj6C9CD8* self, u8* a1, f32 f0) {
         }
         m34 = m31;
     }
-    u8* t12 = (u8*)((u64)((u64)a1 + (((u64)self->mUnk18 & 0x1FFFFull) << 4)));
+    u8* t12 = (u8*)((u64)((u64)a1 + (((u32)self->mUnk18 & 0x1FFFFu) << 4)));
     u8* t13 = (u8*)((u64)(t12) + 0x570160ull);
     u64 v19 = At<u64>(t13, 0);
     u64 v21 = (u64)VtableEntry(v19, 0x10);

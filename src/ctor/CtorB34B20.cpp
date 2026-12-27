@@ -68,7 +68,7 @@ u64 Fn_7100B34B20(ObjB34B20* self, u8* a1) {
                     goto tail1;
                 }
                 {
-                    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)]);
+                    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)]);
                     u64 v5 = At<u64>(t4, 0);
                     if (v5 == 0) {
                         goto tail1;

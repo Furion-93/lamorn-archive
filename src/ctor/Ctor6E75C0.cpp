@@ -42,7 +42,7 @@ u32 Fn_71006E75C0(Obj6E75C0* self, Arg1_6E75C0* a1, Arg2_6E75C0* a2, u64 a3) {
     u32 v0 = (u32)a1->mUnk29;
     At<u32>(frame, 0x10) = 0;
     u32 m7;
-    u64 m6;
+    u32 m6;
     u64 m4;
     if (v0 == 0) {
         u64 r0 = CInputStream_Read(a1, frame + 0x10, 4, 0);  // cold

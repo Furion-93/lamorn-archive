@@ -384,7 +384,7 @@ void Init635590(Obj635590* self, u64 a1) {
     }
     u32 v81 = At<u32>((void*)m176, 0x0);
     if ((u32)(v81 + 0x1u) != 0) {
-        u64 t43 = (u64)((u64)v81 & 0x1FFFFull);
+        u64 t43 = (u32)v81 & 0x1FFFFu;
         u64 t44 = (u64)((Stride<16>*)(u64)a1 + t43);
         u64 t45 = (u64)((u8*)t44) + 0x570160ull;
         u64 v82 = At<u64>((void*)t45, 0x0);

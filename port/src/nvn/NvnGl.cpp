@@ -6194,6 +6194,7 @@ constexpr int kDepthEqual = 3;
 struct MissingNow {
     int draws = 0;
     std::vector<LinkJobRef> jobs;  // of their programs, as far as they still link
+    std::vector<GLuint> links;     // programs that the driver (or VkShader.cpp) links in threads of its own
 } gMissingNow;
 std::atomic<bool> gMenuOpen{false};    // MenuOpen
 std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
@@ -6238,11 +6239,17 @@ bool HoldPicture() {
     most = std::max(most, missing.draws);
     const auto start = std::chrono::steady_clock::now();
     double ms = 0;
+    const auto links = [](GLuint id) {
+        GLint done = GL_TRUE;
+        glf.GetProgramiv(id, 0x91B1 /*GL_COMPLETION_STATUS_KHR*/, &done);
+        return !done;
+    };
     do {
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
         ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     } while (ms < kStepMs && ((gVulkan && !vk::MissingReady()) ||
-                              std::any_of(missing.jobs.begin(), missing.jobs.end(), [](const LinkJobRef& j) { return !j->done.load(); })));
+                              std::any_of(missing.jobs.begin(), missing.jobs.end(), [](const LinkJobRef& j) { return !j->done.load(); }) ||
+                              std::any_of(missing.links.begin(), missing.links.end(), links)));
     spent += ms + std::clamp((double)(now - lastMissing), 0.0, 50.0);  // the image itself takes time too
     lastMissing = SteadyMs();
     gPicturesHeld++;
@@ -6695,6 +6702,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
         if (OnEarlierDepth(g) || DrawsDepth(g)) {
             gMissingNow.draws++;
             if (p->job) gMissingNow.jobs.push_back(p->job);
+            else gMissingNow.links.push_back(p->id);
         }
         port::LogOnce("gl-draw-linking", "gl: a draw left out while its program links in the background (MP4_GL_ASYNC=0: wait)");
         return;

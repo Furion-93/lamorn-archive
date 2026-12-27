@@ -314,7 +314,7 @@ u64 Fn_71000E7B20(ObjE7B20* self, u64 a1, u8* a2, u8* a3, u32 a4, u32 a5, f32 f0
                                 void* m41;
                                 u64 l5 = t15;
                                 u64 l6 = (u64)v61;
-                                u64 l7 = 0x0;
+                                u32 l7 = 0x0;
                                 for (;;) {
                                     u64 v62 = At<u64>((void*)l5, -0x18);
                                     u64 t16 = (u64)&((Stride<16>*)(l2))[(u64)(s32)(u32)l7];

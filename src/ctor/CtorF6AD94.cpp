@@ -184,7 +184,7 @@ u64 Fn_7100F6AD94(ObjF6AD94* self, u8* a1) {
         m98 = m90;
         return (u64)m98;
     }
-    u8* t33 = (u8*)((u64)((u64)a1 + (((u64)self->mUnk88 & 0x1FFFFull) << 4)));
+    u8* t33 = (u8*)((u64)((u64)a1 + (((u32)self->mUnk88 & 0x1FFFFu) << 4)));
     u8* t34 = (u8*)((u64)(t33) + 0x570160ull);
     u64 v43 = At<u64>(t34, 0);
     ((void (*)(u64, f32, f32))VtableEntry(v43, 0x10))(v43, t1, v3);

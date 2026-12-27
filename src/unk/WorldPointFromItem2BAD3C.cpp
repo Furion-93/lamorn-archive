@@ -33,10 +33,8 @@ struct LocalPoint2BAD3C {
     Vec3f WorldPoint() const;  // 0x71002BAD3C
 };
 
-// M: the original's miss path branches to the shared epilogue after the call; clang duplicates the
-// return
 // 0x71002BAD3C
-Vec3f LocalPoint2BAD3C::WorldPoint() const {
+[[gnu::cold]] Vec3f LocalPoint2BAD3C::WorldPoint() const {  // hot
     Vec3f r;
     Item2BAD3C* found = nullptr;
     u32 id = mId;
@@ -44,12 +42,12 @@ Vec3f LocalPoint2BAD3C::WorldPoint() const {
         ItemList2BAD3C* list = mList;
         Item2BAD3C** it = list->mItems;
         Item2BAD3C** end = it + list->mCount;
-        for (; it != end; ++it) {
-            if ((*it)->mId == id) {
-                found = *it;
-                break;
-            }
-        }
+        for (; it != end; ++it) {  // count 100000
+            if ((*it)->mId == id) {  // count 100000
+                found = *it;  // count 100000
+                break;  // count 100000
+            }  // count 100000
+        }  // count 100000
     }
     if (found)
         r = Mtx34MulPoint(found->mFrame, mLocal);

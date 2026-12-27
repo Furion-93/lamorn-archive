@@ -40,7 +40,7 @@ Pair2 Fn_7100863214(Obj863214* self) {
         u64 m73;
         u64 l0 = 1;
         u64 l1 = 0;
-        u64 l2 = 0;
+        u32 l2 = 0;
         for (;;) {
             u32 v0 = self->mUnk29;
             At<u32>(frame, 0x28) = 0;

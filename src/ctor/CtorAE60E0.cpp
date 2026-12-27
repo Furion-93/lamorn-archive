@@ -74,7 +74,7 @@ void Fn_7100AE60E0(ObjAE60E0* self, u8* a1, u8* a2) {
     if (!(t2 == 0)) {
         At<void*>(loc0, 0x0) = (u8*)self + 0x40;
         At<void*>(frame, 0x8) = (u8*)self + 0x8;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(frame, 0x18) = 0x0;
@@ -235,7 +235,7 @@ void Fn_7100AE60E0(ObjAE60E0* self, u8* a1, u8* a2) {
                             u64 r6 = p6.x;
                             u64 y6 = p6.y;
                             if (!((u32)r6 == 0)) {
-                                u64 l5 = (u64)(u32)r6;
+                                u32 l5 = (u64)(u32)r6;
                                 for (;;) {
                                     u32 v41 = self->mUnk18;
                                     u32 v42 = self->mUnk1C;

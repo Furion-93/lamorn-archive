@@ -85,7 +85,7 @@ u32 Fn_71003C2818(Obj3C2818* self, u64 a1) {
                     break;
                 }
             } else {
-                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v10 & 0x1FFFFull)));
+                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v10 & 0x1FFFFu)));
                 u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
                 u8* v11 = At<u8*>(t10, 0);
                 if (v11 == 0) {

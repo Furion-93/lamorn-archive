@@ -38,12 +38,12 @@ struct DamageFilter1 {
     explicit DamageFilter1(const Source& source) __asm__("_ZN13DamageFilter1C2ERKNS_6SourceE");  // 0x710034B5A4
     [[gnu::always_inline]] DamageFilter1(DamageFilter1&&) = default;
 
-    // each of the objects that are there has to agree; unk04, flags: those of the kind as ids
-    [[gnu::always_inline]] bool Fits(const DamageKind& kind, const EnumRef& unk04, const DamageLists& flags) const {
-        return (!mValues[0].mObject || mValues[0].mObject->FitsSet(kind.mLists)) &&
-               (!mValues[1].mObject || mValues[1].mObject->FitsId(kind.mUnk0C)) &&
+    // each of the objects that are there has to agree; dealer, flags: those of the kind as ids
+    [[gnu::always_inline]] bool Fits(const DamageKind& kind, const EnumRef& dealer, const DamageLists& flags) const {
+        return (!mValues[0].mObject || mValues[0].mObject->FitsSet(kind.mProperties)) &&
+               (!mValues[1].mObject || mValues[1].mObject->FitsId(kind.mType)) &&
                (!mValues[2].mObject || mValues[2].mObject->FitsId(kind.mUnk128)) &&
-               (!mValues[3].mObject || mValues[3].mObject->FitsId(unk04)) &&
+               (!mValues[3].mObject || mValues[3].mObject->FitsId(dealer)) &&
                (!mValues[4].mObject || mValues[4].mObject->FitsSet(flags));
     }
 
@@ -58,16 +58,16 @@ struct DamageResponse {
         DamageValue::Source mValue;  // 0x50
         f32 mMaxHealth;
         u8 _64[4];
-        EnumRef mListId;            // 0x68, has to be in the first of the kind's lists
-        EnumRef mUnk0C;             // 0x7C, DamageKind::mUnk0C
+        EnumRef mProperty;          // 0x68, has to be in DamageKind::mProperties
+        EnumRef mType;              // 0x7C, DamageKind::mType
         DamageEffectProps mEffect;  // 0x90
-        s32 mUnk04;                 // 0xCC, DamageKind::mUnk04
+        s32 mDealer;                // 0xCC, DamageKind::mDealer
         s32 mFlagFilter;            // 0xD0, a DamageKind::FlagFilter
         // false: mFilter and mValue decide; true: those of the fields above that are there
         bool mIsSimple;       // 0xD4
-        bool mHasListId;      // 0xD5
-        bool mHasUnk0C;       // 0xD6
-        bool mHasUnk04;       // 0xD7
+        bool mHasProperty;    // 0xD5
+        bool mHasType;        // 0xD6
+        bool mHasDealer;      // 0xD7
         bool mHasFlagFilter;  // 0xD8
     };
 
@@ -191,12 +191,13 @@ struct ScriptValue {
     enum : u32 {
         kTypeEnum = 0x61C42463,
         kTypeBool = 0x2CABA333,
+        kTypeId = 0x7406E2B9,  // an id from a table (a guess)
     };
 
     void* vtable;
     u32 mType;  // 0x08
     union {
-        u32 mId;     // 0x0C, kTypeEnum
+        u32 mId;     // 0x0C, kTypeEnum and kTypeId
         bool mBool;  // 0x0C, kTypeBool
     };
 };
@@ -423,11 +424,11 @@ struct DamageFilterProps {
     DamageFilter3::Source m3;  // 0x058
     DamageFilter2::Source m2;  // 0x070
     // the values that let a damage through, each with an mAny… below
-    DamageLists mUnk0Cs;  // 0x0A0, ids for DamageKind::mUnk0C
-    Values mUnk04s;       // 0x1A8, DamageKind::mUnk04
+    DamageLists mTypes;   // 0x0A0, ids for DamageKind::mType
+    Values mDealers;      // 0x1A8, DamageKind::mDealer
     Values mModes;        // 0x1C8, DamageOutcome::mMode
     Values mUnk20s;       // 0x1E8, DamageOutcome::mUnk20
-    DamageLists mLists;   // 0x208, one of them has to be in DamageKind::mLists
+    DamageLists mProperties;  // 0x208, one of them has to be in DamageKind::mProperties
     Values mFates;        // 0x310, DamageOutcome::mFate
     Values mParts;        // 0x330, names of parts that belong to the source
     Values mFlagFilters;  // 0x350, DamageKind::FlagFilter
@@ -437,18 +438,18 @@ struct DamageFilterProps {
     // false: m1 to m3 decide; true: the fields from 0xA0 on
     bool mIsSimple;        // 0x37C
     bool mHasSenderPlace;  // 0x37D
-    bool mAnyUnk0C;        // 0x37E
-    bool mExcludesUnk0Cs;  // 0x37F, mUnk0Cs are those that are not let through
-    bool mAnyUnk04;        // 0x380
+    bool mAnyType;         // 0x37E
+    bool mExcludesTypes;   // 0x37F, mTypes are those that are not let through
+    bool mAnyDealer;       // 0x380
     bool mAnyMode;         // 0x381
     bool mAnyUnk20;        // 0x382
-    bool mAnyList;         // 0x383
+    bool mAnyProperty;     // 0x383
     bool mAnyFate;         // 0x384
     bool mAnyPart;         // 0x385, asked for without mIsSimple as well
     bool mAnyFlag;         // 0x386
     bool mSendsAmount;     // 0x387
 };
-OFFSET_ASSERT(DamageFilterProps, mLists, 0x208);
+OFFSET_ASSERT(DamageFilterProps, mProperties, 0x208);
 OFFSET_ASSERT(DamageFilterProps, mIsSimple, 0x37C);
 OFFSET_ASSERT(DamageFilterProps, mSendsAmount, 0x387);
 
@@ -571,7 +572,7 @@ public:
     void InstantKillSelf(StateContext* ctx);  // 0x71003064C0
     void KillSelf(StateContext* ctx);         // 0x7100F4168C
     void DamageSelf8(StateContext* ctx);      // 0x7100F41818, of the unknown kind 8
-    [[gnu::always_inline]] void DamageSelf(StateContext* ctx, f32 amount, s32 flags, s32 unk04);
+    [[gnu::always_inline]] void DamageSelf(StateContext* ctx, f32 amount, s32 flags, s32 dealer);
 
     // script functions
     void ProcessDamage_KillSelf(StateContext* ctx, ScriptArgs args);                // 0x7100F41684
@@ -646,7 +647,7 @@ public:
     u32 mHealthHolder;                         // 0x970, handle
     u32 mDamageHandler;                        // 0x974, handle
     u32 mDamageParts;                          // 0x978, handle
-    bool mUnk97C;
+    bool mTookDeathFall;   // 0x97C, DamageKind::kDeathFall was not blocked: no more damage until it is activated again
     bool mDamageDisabled;  // 0x97D, no damage is processed
 };
 OFFSET_ASSERT(CDamageComponent, mResponses, 0x418);
@@ -815,16 +816,53 @@ struct DamageActor {
 
     // kNoSet: back to the default
     void SetDamageResponse(StateContext* ctx, const u32* id);  // 0x7100738840
+    // the same for the component mResponder instead of the parts: what the actor does now chooses the set
+    void ChangeResponseSet(StateContext* ctx, const EnumRef* id) __asm__(
+        "_Z15SetAction7387ACP14CtrlView7387ACP11World7387ACPK11DefaultId20");  // 0x71007387AC
+    // kNoSet: mWantedSet, and if that is empty too the set of the props
+    void ApplyResponseSet(StateContext* ctx, const EnumRef* id) __asm__(
+        "_ZN10Ctrl83CDB45ApplyEP11World83CDB4PK11DefaultId20");  // 0x710083CDB4
+    // sends an id to those who listen for `event`, nothing for the empty one
+    void FireId(StateContext* ctx, u32 event, const EnumRef* id) __asm__("Fn_71007AF554");  // 0x71007AF554
     // script functions
     void SNA_RestorePrimaryDamageResponse(StateContext* ctx, ScriptArgs args);  // 0x7100CE0B98
     void SNA_UseAlternateDamageResponse(StateContext* ctx, ScriptArgs args);    // 0x7100CE0E34
 
-    u8 _000[0xD78];
+    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+
+    struct Props {
+        u8 _00[0x1C];
+        EnumRef mResponseSet;  // 0x1C
+    };
+
+    u8 _000[0x1C];
+    u8 mFlags;  // 0x01C, see TPropsComponent::IsActive
+    u8 _01D[0x30 - 0x1D];
+    Props* mProps;  // 0x030
+    u8 _038[0xC3C - 0x38];
+    EnumRef mSet;      // 0xC3C
+    EnumRef mLastSet;  // 0xC50
+    u8 _C64[0xCB4 - 0xC64];
+    EnumRef mForcedSet;   // 0xCB4, while it is there the others wait
+    EnumRef mWantedSet;   // 0xCC8, the newest one that is no kNoSet
+    EnumRef mAppliedSet;  // 0xCDC, only while the actor is not active
+    u8 _CF0[0xD78 - 0xCF0];
     u32 mDamage;  // 0xD78, handle of the CDamageComponent
     u8 _D7C[0xD88 - 0xD7C];
     u32 mDamageParts;  // 0xD88, handle of the DamagePartsComponent
-    u8 _D8C[0xE30 - 0xD8C];
+    u32 mResponder;    // 0xD8C, handle of a DamageResponder
+    u8 _D90[0xDBC - 0xD90];
+    u32 mUnkDBC_0 : 12;  // 0xDBC
+    u32 mHasNewSet : 1;  // the last call of ChangeResponseSet was with another set
+    u32 mUnkDBC_13 : 19;
+    u8 _DC0[4];
+    u8 mIsSetHeld : 1;  // 0xDC4, the others wait
+    u8 mUnkDC4_1 : 7;
+    u8 _DC5[0xE30 - 0xDC5];
     s32 mNumParts;        // 0xE30
     const u8* mPartList;  // 0xE38, indices of the parts
 };
+OFFSET_ASSERT(DamageActor, mSet, 0xC3C);
+OFFSET_ASSERT(DamageActor, mAppliedSet, 0xCDC);
+OFFSET_ASSERT(DamageActor, mResponder, 0xD8C);
 OFFSET_ASSERT(DamageActor, mPartList, 0xE38);

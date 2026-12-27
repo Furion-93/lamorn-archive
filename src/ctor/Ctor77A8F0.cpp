@@ -43,7 +43,7 @@ u32 Fn_710077A8F0(Obj77A8F0* self, Arg1_77A8F0* a1, Arg2_77A8F0* a2, u64 a3) {
     u32 v0 = (u32)a1->mUnk29;
     At<u32>(frame, 0x10) = 0;
     u32 m7;
-    u64 m6;
+    u32 m6;
     u64 m4;
     u64 m5;
     if (v0 == 0) {
@@ -96,7 +96,7 @@ u32 Fn_710077A8F0(Obj77A8F0* self, Arg1_77A8F0* a1, Arg2_77A8F0* a2, u64 a3) {
                 u64 t4 = (u64)(s64)(s32)(u32)t3 * (u64)(s64)(s32)0x2C0u;  // cold
                 u64 m13;  // cold
                 u64 m12;  // cold
-                u64 l0 = m4;  // cold
+                u32 l0 = m4;  // cold
                 u64 l1 = v8;  // cold
                 u64 l2 = t4;  // cold
                 for (;;) {  // cold
@@ -156,7 +156,7 @@ u32 Fn_710077A8F0(Obj77A8F0* self, Arg1_77A8F0* a1, Arg2_77A8F0* a2, u64 a3) {
         if (m37 != 0) {
             u64 t6 = (u64)(s32)m37;  // cold
             u64 t7 = (u64)(s64)(s32)(u32)t6 * (u64)(s64)(s32)0x2C0u;  // cold
-            u64 l3 = m34;  // cold
+            u32 l3 = m34;  // cold
             u64 l4 = m36;  // cold
             u64 l5 = t7;  // cold
             for (;;) {  // cold

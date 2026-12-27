@@ -21,7 +21,7 @@ u32 Fn_710024AD7C(f32 f0, Obj24AD7C* self, u64 a1, u64 a2, Arg3_24AD7C* a3) __as
 u32 Fn_710024AD7C(f32 f0, Obj24AD7C* self, u64 a1, u64 a2, Arg3_24AD7C* a3) {
     alignas(16) u8 frame[0x50];
     u32 v0 = self->mUnk38;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);

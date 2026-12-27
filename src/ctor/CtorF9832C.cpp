@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern u8 Vtable_71017CE868[] __asm__("g_71017CE868");
-void Fn_71011D5CCC() __asm__("Fn_71011D5CCC");
+void Fn_71011D5CCC(void*) __asm__("Fn_71011D5CCC");
 
 struct ObjF9832C {
     void* mVtable;  // 0x00
@@ -20,7 +20,7 @@ void Fn_7100F9832C(ObjF9832C* self) __asm__("Fn_7100F9832C");
 // 0x7100F9832C
 void Fn_7100F9832C(ObjF9832C* self) {
     self->mVtable = Vtable_71017CE868;
-    Fn_71011D5CCC();
+    Fn_71011D5CCC((u8*)self + 0x8);
     self->mUnk170 = 0;
     self->mUnk178 = 0;
     self->mUnk160 = 0;

@@ -26,6 +26,7 @@ void Fn_71004361E4(Obj4361E4* self, u64 a1) __asm__("Fn_71004361E4");
 void Fn_71004361E4(Obj4361E4* self, u64 a1) {
     alignas(8) u8 loc8[8];
     if ((self->mUnk1C & 0xF8u) != 0xD8u) {
+        asm volatile("" ::: "memory");
         return;
     }
     u32 v1 = self->mUnk2B0;

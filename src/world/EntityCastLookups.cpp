@@ -16,13 +16,13 @@ EntityBase* CastEntity714480(EntityBase* e);  // 0x7100714480
 EntityBase* FindCastEntity7142E0(const ParamSet& params, EntityWorld* world);  // 0x71007142E0
 
 // 0x71007142E0
-EntityBase* FindCastEntity7142E0(const ParamSet& params, EntityWorld* world) {  // hot
+EntityBase* FindCastEntity7142E0(const ParamSet& params, EntityWorld* world) {
     u32 handle = params.Lookup(0x81519976);
     if (handle == 0xFFFFFFFF)
-        return nullptr;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
-        return CastEntity714480(nullptr);  // cold
+        return nullptr;
+    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 1
+    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 1
+        return CastEntity714480(nullptr);
     return CastEntity714480(e);
 }
 

@@ -41,7 +41,7 @@ u64 InitA0D244(ObjA0D244* self, u8* a1, u64 a2) {
         u64 r0 = ((u64 (*)(u64, void*, u64))VtableEntry(v3, 0xA0))(v3, a1, a2);
         m52 = r0;
     } else {
-        u64 t2 = (u64)v0 & 0x1FFFFull;
+        u64 t2 = (u32)v0 & 0x1FFFFu;
         u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t2]);
         u64 v6 = At<u64>(t4, 0);
         u64 m49;
@@ -83,7 +83,7 @@ u64 InitA0D244(ObjA0D244* self, u8* a1, u64 a2) {
                         u64 r5 = ((u64 (*)(u64, void*, u64))v30)(v28, a1, a2);
                         m40 = r5;
                     } else {
-                        u64 t14 = (u64)self->mUnkDC & 0x1FFFFull;
+                        u64 t14 = (u32)self->mUnkDC & 0x1FFFFu;
                         u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                         u64 v32 = At<u64>(t16, 0);
                         u64 v34 = (u64)VtableEntry(v32, 0x10);
@@ -97,7 +97,7 @@ u64 InitA0D244(ObjA0D244* self, u8* a1, u64 a2) {
                         if ((u32)(v35 + 1) == 0) {
                             m31 = 0;  // cold
                         } else {
-                            u8* t19 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v35 & 0x1FFFFull)]);
+                            u8* t19 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v35 & 0x1FFFFu)]);
                             u64 v36 = At<u64>(t19, 0);
                             u64 m23;
                             if (v36 == 0) {

@@ -64,7 +64,7 @@ u32 Init6CB36C(Obj6CB36C* self, u8* a1, u8* a2) {
                         u64 l4 = (u64)(u64)self;
                         u64 l5 = 0x258;
                         u64 l6 = 0x0;
-                        u64 l7 = (u64)v7;
+                        u32 l7 = (u64)v7;
                         for (;;) {
                             u64 t1 = (u64)(l3 * l5);
                             u64 v8 = At<u64>(a2, 0x8);
@@ -85,11 +85,11 @@ u32 Init6CB36C(Obj6CB36C* self, u8* a1, u8* a2) {
                                 u64 v12 = At<u64>((void*)t4, 0x250);
                                 u64 t5 = (u64)&((Stride<16>*)(v12))[v11];
                                 At<u64>(frame, 0x28) = t5;
-                                u64 l8 = y2;
+                                u32 l8 = y2;
                                 u64 l9 = v12;
                                 u64 l10 = l4;
-                                u64 l11 = l5;
-                                u64 l12 = l6;
+                                u32 l11 = l5;
+                                u32 l12 = l6;
                                 for (;;) {
                                 cont2:;
                                     u64 v13 = (u64)(s32)At<u32>((void*)l10, 0x0);

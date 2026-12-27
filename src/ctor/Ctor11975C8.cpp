@@ -1,7 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-u64 Fn_7101197618(void*, u64, u64) __asm__("Fn_7101197618");
+NOCAPTURE u64 Fn_7101197618(void*, u64, u64) __asm__("Fn_7101197618");
 void BuildNodeMatrix(void*, u64,
                      void*) __asm__("_Z15BuildNodeMatrixP16OptionalMatrix34P15TransformSourcePK13TransformNode");
 
@@ -17,7 +17,6 @@ u64 Fn_71011975C8(Obj11975C8* self, u64 a1, u64 a2) __asm__("Fn_71011975C8");
 // 0x71011975C8
 u64 Fn_71011975C8(Obj11975C8* self, u64 a1, u64 a2) {
     self->mUnkC0 = 1;
-    u8* v0 = (u8*)self->mUnk08;
-    BuildNodeMatrix((u8*)self + 0x68, a1, v0 + 0x50);
-    return Fn_7101197618(self, a1, a2);
+    BuildNodeMatrix((u8*)self + 0x68, a1, (u8*)((u8*)self->mUnk08) + 0x50);  // warm 100
+    return Fn_7101197618(self, a1, a2);  // cold
 }

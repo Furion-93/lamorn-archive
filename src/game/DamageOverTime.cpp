@@ -44,17 +44,17 @@ extern const void* const vt_ConditionOwner[] __asm__("g_71017BFA88");  // 0x7101
 }
 
 // 0x710046D428
-[[gnu::cold]] DamageOverTime::DamageOverTime(const DamageOverTimeProps& props, const EnumRef& unk13C, u32 component,
+[[gnu::cold]] DamageOverTime::DamageOverTime(const DamageOverTimeProps& props, const EnumRef& type, u32 component,
                                              s32 flags)
     : mAmounts(props.mAmounts),
       mComponent(component),
-      mUnk018(props.mUnk160),
+      mSharedId(props.mSharedId),
       mAmount(props.mAmount),
-      mLists(props.mLists),
+      mProperties(props.mProperties),
       mFlags((flags & ~(DamageKind::kIsOverTime | DamageKind::kStartsOverTime)) | DamageKind::kIsOverTime),
-      mUnk13C(unk13C),
+      mType(type),
       mUnk150(props.mUnk014),
-      mUnk164(1.0f),
+      mPushSpeed(1.0f),
       mHasCurve(props.mHasCurve),
       mCurve(props.mCurve),
       mElapsed(0.0f),
@@ -63,12 +63,12 @@ extern const void* const vt_ConditionOwner[] __asm__("g_71017BFA88");  // 0x7101
       mAmountsLeft{},
       mAmountLeft(0.0f),
       mIsStarted(false),
-      mUnk1D0(props.mRepeats ? props.mNumRepeats : 0),
+      mStartRepeats(props.mRepeats ? props.mNumRepeats : 0),
       mNumRepeats(props.mRepeats ? props.mNumRepeats : 0),
       mRepeatInterval(props.mRepeats ? props.mRepeatInterval : 0.0f),
       mWholeAmounts(props.mWholeAmounts),
       mCheckEntity(props.mCheckEntity),
-      mUnk1DE(false),
+      mCancelsMotion(false),
       mIsActive(true) {
     if (props.mHasAmounts)
         mAmount = mAmounts.GetTotal();
@@ -217,7 +217,7 @@ bool DamageOverTime::Apply(EntityWorld* world, const ParamSet* target) {
             amounts.Add(mAmountsLeft);                     // cold
             mAmountsLeft = {};                             // cold
         }
-        info = DamageInfo(5, mFlags, amounts, mUnk13C, mUnk150);  // cold
+        info = DamageInfo(DamageKind::kEnvironment, mFlags, amounts, mType, mUnk150);  // cold
     } else {
         f32 amount = mAmount;
         if (mHasCurve)
@@ -230,12 +230,12 @@ bool DamageOverTime::Apply(EntityWorld* world, const ParamSet* target) {
             amount += mAmountLeft;  // cold
             mAmountLeft = 0.0f;     // cold
         }
-        info = DamageInfo(amount, 5, mFlags, mUnk13C, mUnk150, mLists);  // cold
+        info = DamageInfo(amount, DamageKind::kEnvironment, mFlags, mType, mUnk150, mProperties);  // cold
     }
-    info.mUnk3F8 = mComponent;  // cold
-    info.mUnk3E8 = mUnk164;     // cold
+    info.mSourceComponent = mComponent;  // cold
+    info.mPushSpeed = mPushSpeed;        // cold
     info.mUnk434 = mUnk168;     // cold
-    info.mUnk462 = mUnk1DE;     // cold
+    info.mCancelsMotion = mCancelsMotion;  // cold
 
     if (EntityBase* entity = FindEntity6877DC(*target, world)) {  // cold
         HealthResult result;                                      // cold

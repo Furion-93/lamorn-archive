@@ -23,35 +23,31 @@ struct ObjE8AEF0 {
 void InitE8AEF0(ObjE8AEF0* self);
 
 // 0x7100E8AEF0
-void InitE8AEF0(ObjE8AEF0* self) {
+void InitE8AEF0(ObjE8AEF0* self) {  // hot
     self->mVtable = Vtable_71017B8300;
     u32 m1 = DROP_REF_COUNT(self->mUnk70);
-    u64 m6;
-    if ((s32)m1 <= 0) {
-        u64 v1 = self->mUnk70;  // cold
-        u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
-        m6 = r0;  // cold
-    } else {
-        m6 = (u64)self;
+    if ((s32)m1 <= 0) {  // count 197
+        u64 v1 = self->mUnk70;  // count 197
+        ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // count 194
     }
     self->mVtable = G_7101784038 + 0x10;
     if ((s32)DROP_REF_COUNT(self->mUnk58) > 0) {
     } else {
         u64 v5 = self->mUnk58;
-        u64 r1 = ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);
+        ((void (*)(u64))VtableEntry(v5, 0x8))(v5);
     }
     self->mVtable = G_7101784060 + 0x10;
     if (self->mUnk28 != 0) {
-        u64 r2 = Fn_7100155824(self);
+        Fn_7100155824(self);  // cold
     }
-    if ((s32)DROP_REF_COUNT(self->mUnk40) <= 0) {
-        u64 v10 = self->mUnk40;  // cold
-        u64 r3 = ((u64 (*)(u64))VtableEntry(v10, 0x8))(v10);  // cold
+    if ((s32)DROP_REF_COUNT(self->mUnk40) <= 0) {  // count 185
+        u64 v10 = self->mUnk40;  // count 185
+        ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // count 185
     }
-    if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {
-        u64 v14 = self->mUnk30;  // cold
-        u64 v16 = At<u64>(At<u64>(v14, 0), 0x8);  // cold
-        ((u64 (*)(u64, u64))v16)(v14, v16);  // cold
-        return;  // cold
+    if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {  // count 185
+        u64 v14 = self->mUnk30;  // count 185
+        u64 v16 = At<u64>(At<u64>(v14, 0), 0x8);  // count 185
+        ((u64 (*)(u64, u64))v16)(v14, v16);  // count 185
+        return;  // count 185
     }
 }

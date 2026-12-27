@@ -19,7 +19,7 @@ struct Obj3474D8 {
 Floats3f Fn_71003474D8(Obj3474D8* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_71003474D8");
 
 // 0x71003474D8
-Floats3f Fn_71003474D8(Obj3474D8* self, u64 a1, u64 a2, f32 f0) {  // hot 100000
+[[gnu::cold]] Floats3f Fn_71003474D8(Obj3474D8* self, u64 a1, u64 a2, f32 f0) {
     u64 v0 = (u64)(s32)self->mUnk4C;
     f32 m5;
     if ((u32)v0 == 0) {
@@ -27,28 +27,22 @@ Floats3f Fn_71003474D8(Obj3474D8* self, u64 a1, u64 a2, f32 f0) {  // hot 100000
     } else {
         f32 m0;
         f32 l0 = 0.0f;
-        u64 l1 = (u64)self + 0x50;
-        u64 l2 = v0 << 2;
-        for (;;) {
-            u64 t1 = l2 - 4;
-            f32 t2 = l0 + At<f32>(l1, 0);
-            if (l2 != 4) {
-                l0 = t2;  // cold
-                l1 = (u64)l1 + 0x4;  // cold
-                l2 = t1;  // cold
-                continue;  // cold
-            }
-            m0 = t2;
-            break;
-        }
+        f32* p = (f32*)((u8*)self + 0x50);
+        f32* e = p + v0;
+#pragma nounroll
+        do {  // warm 10
+            l0 = l0 + *p;  // warm 10
+            ++p;  // warm 10
+        } while (p != e);  // warm 10
+        m0 = l0;
         m5 = m0 * G_71013BEC88;
     }
     f32 r0 = HistoryPush1243C94(self, a1, a2, f0);
     f32 t4 = r0 * 40.0f;
     u64 v3 = (u64)(s32)self->mUnk78;
     u64 t6 = (u64)((u8*)self + 0x78) + (v3 << 2);
-    f32 v4 = At<f32>(t6, 0);
     f32 t7 = ((1.0f - t4) >= 0.0f) ? t4 : 1.0f;
+    f32 v4 = At<f32>(t6, 0);
     f32 t8 = 1.0f - t7;
     [[gnu::nodebug]] f32 t9 = v4 * t8;
     return {__builtin_elementwise_fma(t7, m5, t9), t8, v4};

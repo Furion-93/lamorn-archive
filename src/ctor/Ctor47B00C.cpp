@@ -80,7 +80,7 @@ void Init47B00C(Obj47B00C* self, u64 a1, u32 a2, u64 a3, u64 a4, u64 a5) {
                         if ((u32)(v7 + 0x1u) == 0) {
                             m34 = 0x0;
                         } else {
-                            u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
+                            u64 t4 = (u32)v7 & 0x1FFFFu;
                             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
                             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
                             u64 v8 = At<u64>((void*)t6, 0x0);

@@ -48,7 +48,7 @@ void Init107454(Obj107454* self, u8* a1, u32 a2) {
     if ((u32)(v1 + 1) == 0) {
         return;
     }
-    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk38 & 0x1FFFFull)]);
+    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk38 & 0x1FFFFu)]);
     u64 v3 = At<u64>(t4, 0);
     ((void (*)(u64))VtableEntry(v3, 0x10))(v3);
     u64 v6 = At<u64>(v3, 0x1B8);

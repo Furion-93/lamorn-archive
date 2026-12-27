@@ -55,26 +55,26 @@ void CDamageComponent::ProcessDamage_EnableDamageProcessing(StateContext* ctx, S
 
 // --- damage
 
-[[gnu::always_inline]] inline void CDamageComponent::DamageSelf(StateContext* ctx, f32 amount, s32 flags, s32 unk04) {
+[[gnu::always_inline]] inline void CDamageComponent::DamageSelf(StateContext* ctx, f32 amount, s32 flags, s32 dealer) {
     OptionalDamagePlaces places(MakeDamagePlaces(mEntity, (const Matrix34*)mEntity->ref, mEntity));
     ProcessDamage(ctx, DamageSource({mId}, {GetEntityId()}, &kNoHandle, 0),
-                  DamageInfo(amount, unk04, flags, GetDamageUnk0C(), kNoRef, DamageLists()),
+                  DamageInfo(amount, dealer, flags, GetDefaultDamageType(), kNoRef, DamageLists()),
                   static_cast<OptionalDamagePlaces&&>(places));
 }
 
 // 0x71003064C0
 [[gnu::cold]] void CDamageComponent::InstantKillSelf(StateContext* ctx) {
-    DamageSelf(ctx, 1.0f, DamageKind::kInstantKillSelf, 5);
+    DamageSelf(ctx, 1.0f, DamageKind::kInstantKillSelf, DamageKind::kEnvironment);
 }
 
 // 0x7100F4168C
 [[gnu::cold]] void CDamageComponent::KillSelf(StateContext* ctx) {
-    DamageSelf(ctx, 1.0f, DamageKind::kKillSelf, 5);
+    DamageSelf(ctx, 1.0f, DamageKind::kKillSelf, DamageKind::kEnvironment);
 }
 
 // 0x7100F41818
 [[gnu::cold]] void CDamageComponent::DamageSelf8(StateContext* ctx) {
-    DamageSelf(ctx, 10.0f, 8, 6);
+    DamageSelf(ctx, 10.0f, DamageKind::kUnk8, DamageKind::kDeathFall);
 }
 
 // 0x7100F41684

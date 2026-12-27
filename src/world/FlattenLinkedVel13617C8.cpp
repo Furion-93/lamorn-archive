@@ -2,52 +2,52 @@
 // record dirty when it changes) and counts a timer down to zero. Names are guesses.
 #include "game/EntityWorld.h"
 
-struct Vec3_13617C8 {
+struct Vec3 {
     f32 x, y, z;
 };
 
-struct Record13617C8 {
-    u32 mHandle;          // 0x00
+struct Record {
+    u32 mHandle;  // 0x00
     u8 unk04[0x14];
-    u64 mDirty;           // 0x18
+    u64 mDirty;  // 0x18
     u8 unk20[0x94];
-    Vec3_13617C8 mVelocity;  // 0xB4
+    Vec3 mVelocity;  // 0xB4
 };
 
-static inline Record13617C8* FindRecord13617C8(EntityWorld* world, const EntityBase* e) {
+static inline Record* FindRecord(EntityWorld* world, const EntityBase* e) {
     RecordTable* table = world->mRecords;
     if (table == nullptr)
         return nullptr;
     u32 handle = e->mLinkHandle;
     if (handle == 0xFFFFFFFF)
         return nullptr;
-    Record13617C8* r = (Record13617C8*)table->mRecords[handle & 0x7FF];
+    Record* r = (Record*)table->mRecords[handle & 0x7FF];
     if (r == nullptr || r->mHandle != handle)
         return nullptr;
     return r;
 }
 
-static inline bool Near13617C8(const Vec3_13617C8& a, const Vec3_13617C8& b) {
+static inline bool Near(const Vec3& a, const Vec3& b) {
     const f32 eps = 1.1920929e-7f;
     return __builtin_fabsf(a.x - b.x) < eps && __builtin_fabsf(a.y - b.y) < eps && __builtin_fabsf(a.z - b.z) < eps;
 }
 
-struct Self13617C8 {
-    void Update(EntityWorld* world, f32 dt);
+struct Self {
+    void Update(EntityWorld* world, f32 dt) __asm__("_ZN11Self13617C86UpdateEP11EntityWorldf");
 
     u8 unk00[0xE0];
     u32 mTracked;  // 0xE0
     u8 unkE4[0x20C - 0xE4];
-    f32 mTimer;    // 0x20C
+    f32 mTimer;  // 0x20C
 };
 
 // 0x71013617C8
-void Self13617C8::Update(EntityWorld* world, f32 dt) {  // hot 1
+void Self::Update(EntityWorld* world, f32 dt) {  // hot 1
     EntityBase* e = FindTypedEntityOnce(world, mTracked, 0x21C57D2B);
-    Record13617C8* r = FindRecord13617C8(world, e);
+    Record* r = FindRecord(world, e);
     if (r != nullptr) {
-        Vec3_13617C8 flat = {r->mVelocity.x, 0.0f, r->mVelocity.z};
-        if (!Near13617C8(r->mVelocity, flat)) {
+        Vec3 flat = {r->mVelocity.x, 0.0f, r->mVelocity.z};
+        if (!Near(r->mVelocity, flat)) {
             r->mVelocity = flat;
             r->mDirty |= 0x400;
         }

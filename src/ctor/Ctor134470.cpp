@@ -169,7 +169,7 @@ u32 Fn_7100134470(Obj134470* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a
                                                     continue;
                                                 } else {
                                                     u64 v20 = At<u64>(a3, 0x8);
-                                                    u64 m16;
+                                                    u32 m16;
                                                     if ((s32)(u32)v6 < (s32)0x1u) {
                                                         m16 = 0xFFFFFFFFFFFFFFFF;
                                                     } else {
@@ -394,7 +394,7 @@ u32 Fn_7100134470(Obj134470* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5, u64 a
         u32 t43 = (u32)(v41 - 0x1u);
         u64 t44 = (u64)(v42 + (u64)(u64)(u32)t43 * (u64)(u64)(u32)0x790u);
         u32 v44 = At<u32>((void*)t44, 0x770);
-        u64 m113;
+        u32 m113;
         if ((s32)v44 < (s32)0x1u) {
             m113 = 0xFFFFFFFFFFFFFFFF;  // cold
         } else {

@@ -13,8 +13,8 @@ struct ObjCFE2D0 {
 u32 InitCFE2D0(ObjCFE2D0* self, u8* a1);
 
 // 0x7100CFE2D0
-u32 InitCFE2D0(ObjCFE2D0* self, u8* a1) {
-    alignas(16) u8 frame[0x20];
+u32 InitCFE2D0(ObjCFE2D0* self, u8* a1) {  // hot
+    alignas(4) u8 frame[0x20];
     u64 v1 = At<u64>(a1, 0x8);
     At<u64>(frame, 0) = At<u64>(a1, 0);
     At<u64>(frame, 0x8) = v1;
@@ -22,39 +22,24 @@ u32 InitCFE2D0(ObjCFE2D0* self, u8* a1) {
     At<u64>(frame, 0x10) = v2;
     u64 m3;
     if (v1 != 0) {
-        ADD_REF_COUNT(v1);
-        m3 = At<u64>(a1, 0x10);
+        ADD_REF_COUNT(v1);  // cold
+        m3 = At<u64>(a1, 0x10);  // cold
     } else {
         m3 = v2;
     }
-    u32 m7;
-    if ((s32)(u32)m3 < (s32)1) {
-        m7 = 0x811C9DC5;
-    } else {
-        u64 v4 = At<u64>(a1, 0);
-        u32 m4;
-        u64 l0 = 0x811C9DC5;
-        u64 l1 = v4;
-        u64 l2 = m3;
-        for (;;) {
-            u32 v5 = At<u8>(l1, 0);
-            u32 t4 = (u32)l2 - 1;
-            u32 t6 = ((u32)l0 ^ v5) * 0x1000193u;
-            if ((u32)l2 != 1) {
-                l0 = (u64)t6;
-                l1 = (u64)l1 + 0x1;
-                l2 = (u64)t4;
-                continue;
-            }
-            m4 = t6;
-            break;
-        }
-        m7 = m4;
+    u32 m7 = 0x811C9DC5;  // count 50000000
+    if ((s32)(u32)m3 >= 1) {  // count 50000000
+        u8* p = At<u8*>(a1, 0);  // count 50000000
+        u32 n = (u32)m3;  // count 50000000
+#pragma nounroll
+        do {  // count 50000000
+            m7 = (m7 ^ *p++) * 0x1000193u;  // count 50000000
+        } while (--n != 0);  // count 50000000
     }
-    u64 v6 = self->mUnk08;
-    At<u32>(frame, 0x18) = m7;
-    u64 r0 = FindIdInSlot(v6, (u64)m7);
-    u32 t7 = (u32)(((u64)(r0 & 0xFF00000000ull) != 0) ? (u32)r0 : ~0);
-    DestroyHashedCStr(frame);
-    return t7;
+    u64 v6 = self->mUnk08;  // count 50000000
+    At<u32>(frame, 0x18) = m7;  // count 50000000
+    u64 r0 = FindIdInSlot(v6, (u64)m7);  // count 50000000
+    u32 t7 = (u32)(((u64)(r0 & 0xFF00000000ull) != 0) ? (u32)r0 : ~0);  // count 50000000
+    DestroyHashedCStr(frame);  // count 50000000
+    return t7;  // count 50000000
 }

@@ -22,9 +22,8 @@ u64 Init482C58(Obj482C58* self, u8* a1) {
     u32 v0 = self->mUnk44;
     if ((u32)(v0 + 1) != 0) {
         At<void*>(frame, 0x8) = self;  // cold
-        u64 t0 = (u64)v0 & 0x1FFFFull;  // cold
-        u64 t1 = t0 << 4;  // cold
-        u8* t2 = (u8*)((u64)((u8*)a1 + 0x570160) + t1);  // cold
+        u64 t0 = (u32)v0 & 0x1FFFFu;  // cold
+        u8* t2 = (u8*)&((u8 (*)[16])((u8*)a1 + 0x570160))[t0];  // cold
         u64 v1 = At<u64>(t2, 0);  // cold
         u64 m3;  // cold
         if (v1 == 0) {  // cold
@@ -57,9 +56,8 @@ u64 Init482C58(Obj482C58* self, u8* a1) {
             if ((u32)(v6 + 1) == 0) {  // cold
                 m12 = 0;  // cold
             } else {
-                u64 t5 = (u64)v6 & 0x1FFFFull;  // cold
-                u64 t6 = t5 << 4;  // cold
-                u8* t7 = (u8*)((u64)((u8*)a1 + 0x570160) + t6);  // cold
+                u64 t5 = (u32)v6 & 0x1FFFFu;  // cold
+                u8* t7 = (u8*)&((u8 (*)[16])((u8*)a1 + 0x570160))[t5];  // cold
                 u64 v7 = At<u64>(t7, 0);  // cold
                 u64 m9;  // cold
                 if (v7 == 0) {  // cold
@@ -95,9 +93,8 @@ u64 Init482C58(Obj482C58* self, u8* a1) {
         if ((u32)(v10 + 1) == 0) {
             m40 = 0;  // cold
         } else {
-            u64 t9 = (u64)v10 & 0x1FFFFull;
-            u64 t10 = t9 << 4;
-            u8* t11 = (u8*)((u64)((u8*)a1 + 0x570160) + t10);
+            u64 t9 = (u32)v10 & 0x1FFFFu;
+            u8* t11 = (u8*)&((u8 (*)[16])((u8*)a1 + 0x570160))[t9];
             u8* v11 = At<u8*>(t11, 0);
             u32 m37;
             if (v11 == 0) {
@@ -121,9 +118,8 @@ u64 Init482C58(Obj482C58* self, u8* a1) {
                             m30 = 0;  // cold
                             m28 = (u64)self;  // cold
                         } else {
-                            u64 t13 = (u64)v14 & 0x1FFFFull;
-                            u64 t14 = t13 << 4;
-                            u8* t15 = (u8*)((u64)((u8*)a1 + 0x570160) + t14);
+                            u64 t13 = (u32)v14 & 0x1FFFFu;
+                            u8* t15 = (u8*)&((u8 (*)[16])((u8*)a1 + 0x570160))[t13];
                             u64 v15 = At<u64>(t15, 0);
                             u32 m27;
                             u64 m25;

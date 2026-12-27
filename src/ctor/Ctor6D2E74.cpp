@@ -33,7 +33,7 @@ void Fn_71006D2E74(Obj6D2E74* self, u64 a1, f32 f0) {
             if (v4 == 0) {
                 Fn_710052E0A0(v5, a1, (u64)v3);
             } else {
-                Fn_710052DF80(v5, a1, (u64)v3);
+                Fn_710052DF80(v5, a1, (u64)v3);  // count 100000
             }
             Fn_71006D2F98(self->mUnkC0, a1, (u64)v3, (u64)At<u8>(At<u64>(l2, 0x28), 0x394));
             Fn_71006D3008(self->mUnkC0, (u64)v3, 0);

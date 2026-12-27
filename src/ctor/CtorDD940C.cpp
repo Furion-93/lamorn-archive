@@ -33,22 +33,22 @@ struct Arg3_DD940C {
 u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, Arg3_DD940C* a3) __asm__("Fn_7100DD940C");
 
 // 0x7100DD940C
-u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, Arg3_DD940C* a3) {
-    self->mUnk0A = 0;
+[[gnu::cold]] u64 Fn_7100DD940C(ObjDD940C* self, u64 a1, u64 a2, Arg3_DD940C* a3) {
+    self->mUnk00 = gBaseVtbl;
     self->mUnk08 = 4;
+    self->mUnk0A = 0;
     self->mUnk0C = 0xFFFFFFFF;
     self->mUnk10 = (u32)a1;
     self->mUnk14 = FloatBits(1.0f);
-    self->mUnk00 = gBaseVtbl;
     u64 v0 = a3->mUnk00;
     u64 v1 = a3->mUnk08;
     self->mUnk00 = Vtable_7101787AF8;
+    self->mUnk18 = v0;
+    self->mUnk20 = v1;
     self->mUnk28 = 0;
     self->mUnk2C = 0;
     self->mUnk30 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
-    self->mUnk18 = v0;
-    self->mUnk20 = v1;
     return Fn_7100DD9460(self, a2);
 }

@@ -22,7 +22,7 @@ u64 Fn_71005212E8(Obj5212E8* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         m32 = (u64)kNoRef;
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         u64 m29;
@@ -50,7 +50,7 @@ u64 Fn_71005212E8(Obj5212E8* self, u8* a1) {
                         if ((u32)(v6 + 1) == 0) {
                             m17 = (u64)kNoRef;
                         } else {
-                            u64 t4 = (u64)v6 & 0x1FFFFull;
+                            u64 t4 = (u32)v6 & 0x1FFFFu;
                             u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                             u64 v7 = At<u64>(t6, 0);
                             u64 m15;

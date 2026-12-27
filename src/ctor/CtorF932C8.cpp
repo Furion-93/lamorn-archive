@@ -31,14 +31,14 @@ RetF932C8 InitF932C8(ObjF932C8* self, u8* a1);
 RetF932C8 InitF932C8(ObjF932C8* self, u8* a1) {
     RetF932C8 ret;
     u32 v0 = self->mUnk54;
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     u8* v2 = At<u8*>(v1, 0);
     ((void (*)(u64))At<u64>(v2, 0x10))(v1);
     u32 v4 = At<u32>(v1, 0x38);
     if ((u32)(v4 + 1) != 0) {
-        u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)]);
+        u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)]);
         u8* v5 = At<u8*>(t5, 0);
         if (v5 == 0) {
             ret.mUnk0C = 0;

@@ -59,7 +59,7 @@ RetAA54D0 InitAA54D0(ObjAA54D0* self, u8* a1) {
         } else {
             u32 v0 = At<u32>(loc8, 0x10);
             u64 l0 = y8;
-            u64 l1 = (u64)(u32)r4;
+            u32 l1 = (u64)(u32)r4;
             u64 l2 = (u64)v0;
             for (;;) {
                 u32 v1 = At<u32>(loc8, 0x14);

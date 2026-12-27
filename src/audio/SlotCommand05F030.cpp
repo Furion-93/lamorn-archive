@@ -23,7 +23,7 @@ struct AudioCommand {
     u8 unk08[0x30];
 };
 struct AudioCommandArray {
-    void Reserve(s64 capacity);  // 0x71008B51EC
+    void Reserve(s64 capacity) __asm__("_ZN17AudioCommandArray7ReserveEl");  // 0x71008B51EC
     s32 mCount;
     s32 mCapacity;
     AudioCommand* mData;
@@ -32,23 +32,15 @@ extern AudioCommandArray gAudioCommands;  // 0x7101850C60, filled under the mute
 extern u8 gAudioCommandMutex[];           // 0x7101850C80, nn::os::MutexType
 extern nn::os::ThreadType* gAudioThread;  // 0x7101850DD0
 
-// gAudioSlotCount (0x7101833118) and gAudioSlots behind it
-struct AudioSlotTable05F030 {
-    s32 mCount;
-    u32 unk04;
-    AudioSlot mSlots[1];
-};
-extern AudioSlotTable05F030 gAudioSlotTable05F030 __asm__("gAudioSlotCount");
-
-void RunSlotCommand05F030(const u32* handle, u32 command) __asm__("fn_710005F030");
+void RunSlotCommand(const u32* handle, u32 command) __asm__("fn_710005F030");
 
 // 0x710005F030
-void RunSlotCommand05F030(const u32* handle, u32 command) {  // hot
+void RunSlotCommand(const u32* handle, u32 command) {  // hot
     if (nn::os::GetCurrentThread() == gAudioThread) {
         u32 id = *handle;
         if (id == 0xFFFFFFFF)
             return;
-        AudioSlot* slot = &gAudioSlotTable05F030.mSlots[id & 0x7F];
+        AudioSlot* slot = &gAudioSlotTable.mSlots[id & 0x7F];
         if ((u32)slot->mId != id)
             return;
         switch (command) {

@@ -92,7 +92,7 @@ u64 Init6ABE7C(Obj6ABE7C* self, u8* a1, u64 a2, f32 f0) {
             if ((u32)(v9 + 1) == 0) {
                 m63 = 0;
             } else {
-                u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v9 & 0x1FFFFull)]);
+                u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v9 & 0x1FFFFu)]);
                 u64 v10 = At<u64>(t8, 0);
                 u64 m55;
                 if (v10 == 0) {

@@ -2,7 +2,9 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 u64 ProvideF6(void*, u64, f32) __asm__("Fn_71002C3AA0");
 
 struct Obj2C3970 {
@@ -28,7 +30,7 @@ Ret2C3970 Init2C3970(Obj2C3970* self, f32 f0);
 Ret2C3970 Init2C3970(Obj2C3970* self, f32 f0) {
     alignas(16) u8 frame[0x10];
     Ret2C3970 ret;
-    u64 v0 = At<u64>(gNullOwner, 0);
+    u64 v0 = (u64)Got_7101822E08;
     ret.mUnk00 = 0;
     ret.mUnk08 = v0;
     ADD_REF_COUNT(v0);

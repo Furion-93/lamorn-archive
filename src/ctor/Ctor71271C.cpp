@@ -44,7 +44,7 @@ struct Arg1_71271C {
 u64 Fn_710071271C(Obj71271C* self, Arg1_71271C* a1) __asm__("Fn_710071271C");
 
 // 0x710071271C
-u64 Fn_710071271C(Obj71271C* self, Arg1_71271C* a1) {
+u64 Fn_710071271C(Obj71271C* self, Arg1_71271C* a1) {  // hot 1000000
     self->mUnk08 = 0;
     self->mUnk00 = FloatPair(0.0f, 1.0f);
     u64 v0 = a1->mUnk00;
@@ -55,8 +55,8 @@ u64 Fn_710071271C(Obj71271C* self, Arg1_71271C* a1) {
     At<u64>(self, 0x2C) = v2;
     DamageCurve((u8*)self + 0x40, (u8*)a1 + 0x20);
     DamageCurve((u8*)self + 0x70, (u8*)a1 + 0x50);
-    u64 v5 = At<u64>(G_71013D583C, 0x10);
     u64 v6 = At<u64>(G_71013D583C, 0x18);
+    u64 v5 = At<u64>(G_71013D583C, 0x10);
     self->mUnkA0 = a1->mUnk80;
     f32 v7 = a1->mUnk84;
     At<u64>(self, 0xB4) = v6;
@@ -83,8 +83,8 @@ u64 Fn_710071271C(Obj71271C* self, Arg1_71271C* a1) {
     u32 v11 = a1->mUnk95;
     f32 m6;
     if (v11 != 0) {
-        f32 r3 = Fn_710046DB10((u8*)self + 0x70);  // warm 1
-        m6 = r3;  // warm 1
+        f32 r3 = Fn_710046DB10((u8*)self + 0x70);  // count 400
+        m6 = r3;  // count 400
     } else {
         m6 = 0.0f;
     }

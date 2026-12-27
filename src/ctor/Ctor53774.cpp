@@ -26,7 +26,7 @@ void Init53774(Obj53774* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u
 void Init53774(Obj53774* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u64 a7, u32 a8, u8* a9, u32 a10) {
     alignas(16) u8 loc20[0x660];
     alignas(16) u8 loc10[0x10];
-    u64 m108;
+    u32 m108;
     if ((u32)(u32)(u64)a10 != 0) {
         At<u8>(loc20, 0x508) = 0x0;
         At<u16>(loc20, 0x4D8) = 0x2;
@@ -139,7 +139,7 @@ void Init53774(Obj53774* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u
                 u32 v19 = (u32)At<u16>((void*)v8, 0x1E);
                 if (v19 != 0) {
                     u32 t4 = (u32)(0x14u - v19);
-                    u64 l2 = (u64)t4;
+                    u32 l2 = (u64)t4;
                     for (;;) {
                         u64 t5 = (u64)((u64)((u64)v8 + 0x20) + ((u64)(u32)(u32)l2 << 4));
                         u64 v20 = At<u64>((void*)t5, 0x0);
@@ -246,7 +246,7 @@ void Init53774(Obj53774* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u
             u32 v40 = At<u32>(a5, 0x0);
             if (!(v40 == 0)) {
                 u64 l3 = (u64)((u64)a5 + 0x28);
-                u64 l4 = 0x0;
+                u32 l4 = 0x0;
                 u64 l5 = (u64)v40;
                 for (;;) {
                     u64 v41 = At<u64>((void*)l3, -0x18);
@@ -278,7 +278,7 @@ void Init53774(Obj53774* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u
             At<u32>(loc20, 0x58) = v45;
             u32 v46 = At<u32>(a9, 0x0);
             if (!(v46 == 0)) {
-                u64 l6 = 0x0;
+                u32 l6 = 0x0;
                 u64 l7 = (u64)((u64)a9 + 0x28);
                 u64 l8 = (u64)v46;
                 for (;;) {

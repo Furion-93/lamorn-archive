@@ -194,7 +194,7 @@ void Init4DC944(Obj4DC944* self, u8* a1) {
             if ((u32)(v26 + 0x1u) == 0) {
                 m138 = y0;
             } else {
-                u64 t23 = (u64)((u64)v26 & 0x1FFFFull);
+                u64 t23 = (u32)v26 & 0x1FFFFu;
                 u64 t25 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t23];
                 u64 v27 = At<u64>((void*)t25, 0x0);
                 u64 m134;
@@ -295,7 +295,7 @@ void Init4DC944(Obj4DC944* self, u8* a1) {
                                         m107 = (u32)((s32)t14 > (s32)0x0u);  // warm 7
                                         m89 = t14;  // warm 7
                                     } else {
-                                        u64 t35 = (u64)((u64)v43 & 0x1FFFFull);
+                                        u64 t35 = (u32)v43 & 0x1FFFFu;
                                         u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
                                         u64 v45 = At<u64>((void*)t37, 0x0);
                                         u32 m82;
@@ -500,7 +500,7 @@ void Init4DC944(Obj4DC944* self, u8* a1) {
             }
             u32 v73 = At<u32>((void*)m152, 0x0);
             if (!((u32)(v73 + 0x1u) == 0)) {
-                u64 t63 = (u64)((u64)v73 & 0x1FFFFull);
+                u64 t63 = (u32)v73 & 0x1FFFFu;
                 u64 t65 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t63];
                 u64 v74 = At<u64>((void*)t65, 0x0);
                 if (!(v74 == 0)) {

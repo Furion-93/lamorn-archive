@@ -460,7 +460,7 @@ u64 Fn_71006134D4(Obj6134D4* self, u64 a1) {
         if ((u32)(v98 + 0x1u) == 0) {
             m154 = m125;
         } else {
-            u64 t18 = (u64)((u64)v98 & 0x1FFFFull);
+            u64 t18 = (u32)v98 & 0x1FFFFu;
             u64 t19 = (u64)((Stride<16>*)(u64)a1 + t18);
             u64 t20 = (u64)((u8*)t19) + 0x570160ull;
             u64 v99 = At<u64>((void*)t20, 0x0);

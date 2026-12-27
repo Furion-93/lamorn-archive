@@ -23,7 +23,7 @@ void Fn_710127369C(Obj127369C* self, u64 a1, u64 a2) __asm__("Fn_710127369C");
 
 // 0x710127369C
 void Fn_710127369C(Obj127369C* self, u64 a1, u64 a2) {
-    alignas(8) u8 loc8[0x18];
+    alignas(4) u8 loc8[0x18];
     new (loc8) Result(ResolveValueIdA61F04(self, a1, a2));
     u32 v0 = At<u32>(loc8, 0);
     if (!((u32)(v0 + 1) == 0)) {

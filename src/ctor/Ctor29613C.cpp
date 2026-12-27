@@ -129,7 +129,7 @@ u64 Fn_710029613C(Obj29613C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
     if ((u32)(v6 + 0x1u) == 0) {
         m140 = a1;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v7 = At<u64>((void*)t10, 0x0);
         if (!(v7 == 0)) {
@@ -227,7 +227,7 @@ u64 Fn_710029613C(Obj29613C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                             Fn_Init29666C((u8*)self + 0x68, a1, v0, v14, a2, f0);  // warm 4
                             Fn_Init29666C((u8*)self + 0x1B4, a1, v0, v14, a3, f0);  // warm 4
                         } else {
-                            u64 t24 = (u64)((u64)v29 & 0x1FFFFull);
+                            u64 t24 = (u32)v29 & 0x1FFFFu;
                             u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                             u64 v30 = At<u64>((void*)t26, 0x0);
                             if (v30 == 0) {

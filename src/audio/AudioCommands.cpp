@@ -57,14 +57,6 @@ struct AudioCommandArray {
     AudioCommand* mData;
 };
 
-// gAudioSlotCount (0x7101833118) and gAudioSlots (0x7101833120) as one object
-struct AudioSlotTable {
-    s32 mCount;
-    u8 unk04[4];
-    AudioSlot mSlots[128];
-};
-extern AudioSlotTable gAudioSlotTable __asm__("gAudioSlotCount");
-
 static inline bool IsFinite(f32 v) {
     u32 bits = __builtin_bit_cast(u32, v);
     return (~bits & 0x7F800000) != 0;

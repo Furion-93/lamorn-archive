@@ -103,7 +103,7 @@ Floats3f Fn_7100AEB1CC(ObjAEB1CC* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, 
             f32 m0;
             f32 m1;
             f32 m2;
-            u64 m8;
+            u32 m8;
             if (!(v13 > G_71013BEE50)) {
                 m0 = 0.0f;
                 m1 = 0.0f;

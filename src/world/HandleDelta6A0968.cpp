@@ -1,63 +1,62 @@
-// The signed distance of the tracked object (handle at 0x110, type 0xF0240D23) from a reference value:
-// its value for the given key minus mBase, negated when mInvert is set; a negative result counts only
-// when the object wraps (its owner's flag), and then has the wrap length added. Names are guesses.
-#include "world/ObjectTable.h"
+// ScriptedPath_IsTargetWithinLength: how far ahead on a path the target is, seen from the follower and in its
+// direction. On a closed path a target behind it counts as one round ahead; else there is no result. Names are guesses,
+// except that of the script function.
+#include "ai/AiEntity.h"
 
-struct OptF32_6A0968 {
+struct OptionalF32 {
     f32 mValue;
     u8 mHas;  // tested as a whole byte
 };
 
-struct Wrap6A0968 {
+struct PathProps {
     u8 _00[0x40];
-    bool mWraps;  // 0x40
+    bool mIsClosed;  // 0x40
 };
 
-struct Tracked6A0968 : WorldObject {
-    u8 _20[0x30 - 0x20];
-    Wrap6A0968* mWrap;  // 0x30
+struct PathComponent : AiComponent {
+    PathProps* mProps;  // 0x30
     u8 _38[0x168 - 0x38];
-    f32 mWrapLength;    // 0x168
+    f32 mLength;  // 0x168
 };
 
-struct Self6A0968 {
+struct PathFollower {
     u8 _00[8];
-    u32 mKey;       // 0x08
+    u32 mTarget;  // 0x08
     u8 _0C[0x100 - 0x0C];
-    s32 mInvert;    // 0x100
+    s32 mIsBackward;  // 0x100
     u8 _104[0x110 - 0x104];
-    u32 mHandle;    // 0x110
-    f32 mBase;      // 0x114
+    u32 mPath;      // 0x110
+    f32 mPosition;  // 0x114
 };
 
-OptF32_6A0968 ValueOf6A0A50(Tracked6A0968* obj, u32 key) __asm__("Fn_71006A0A50");
+OptionalF32 GetPositionOnPath(PathComponent* path, u32 target) __asm__("Fn_71006A0A50");
 
-OptF32_6A0968 HandleDelta6A0968(const Self6A0968* self, ObjectTable* table) __asm__("fn_71006A0968");
+OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) __asm__("fn_71006A0968");
 
 // 0x71006A0968
-OptF32_6A0968 HandleDelta6A0968(const Self6A0968* self, ObjectTable* table) {
-    OptF32_6A0968 r;
+OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) {
+    OptionalF32 r;
     r.mHas = false;
-    u32 handle = self->mHandle;  // hot
+    u32 handle = self->mPath;  // hot
     if (handle == 0xFFFFFFFF)
         return r;  // cold
-    WorldObject* o = table->mSlots[handle & 0x1FFFF].mObject;
-    if (!o || o->mId != handle || (o->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return r;  // cold
-    if (o->GetTypeHash() != 0xF0240D23)
+    if (e->GetTypeId() != kSplinePathClass)
         return r;  // cold
-    Tracked6A0968* obj = (Tracked6A0968*)o;
-    OptF32_6A0968 v = ValueOf6A0A50(obj, self->mKey);
-    if (!v.mHas)
+    PathComponent* path = (PathComponent*)e;
+    OptionalF32 there = GetPositionOnPath(path, self->mTarget);
+    if (!there.mHas)
         return r;  // cold
-    f32 d = v.mValue - self->mBase;
-    d = self->mInvert == 0 ? d : -d;
-    if (d < 0.0f) {
-        if (!obj->mWrap->mWraps)  // cold
-            return r;  // cold
-        d = d + obj->mWrapLength;  // cold
+    f32 distance = there.mValue - self->mPosition;
+    distance = self->mIsBackward == 0 ? distance : -distance;
+    if (distance < 0.0f) {
+        if (!path->mProps->mIsClosed)         // cold
+            return r;                         // cold
+        distance = distance + path->mLength;  // cold
     }
-    r.mValue = d;
+    r.mValue = distance;
     r.mHas = true;
     return r;
 }

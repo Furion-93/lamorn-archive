@@ -24,7 +24,7 @@ u32 Fn_71002C6DC0(Obj2C6DC0* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         return 4;  // cold
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         u32 m22;
@@ -53,7 +53,7 @@ u32 Fn_71002C6DC0(Obj2C6DC0* self, u8* a1) {
                         if ((u32)(v8 + 1) == 0) {
                             m8 = (u64)At<u32>(v7, 0x4E0);  // cold
                         } else {
-                            u64 t4 = (u64)v8 & 0x1FFFFull;
+                            u64 t4 = (u32)v8 & 0x1FFFFu;
                             u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                             u64 v10 = At<u64>(t6, 0);
                             u64 m6;

@@ -67,7 +67,7 @@ Pair2 InitC72480(ObjC72480* self) {
         u64 l0 = m4;
         u64 l1 = 0x0;
         u64 l2 = 0x1;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc18, 0x0) = 0x0;

@@ -57,7 +57,7 @@ Floats3f Get1016398(Obj1016398* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                 m27 = l3;
                 m29 = l5;
             } else {
-                u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v3 & 0x1FFFFull)]);
+                u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v3 & 0x1FFFFu)]);
                 u8* v4 = At<u8*>(t4, 0);
                 f32 m18;
                 f32 m19;

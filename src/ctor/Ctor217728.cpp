@@ -44,7 +44,7 @@ void Init217728(Obj217728* self, u64 a1, f32 f0) {
     u32 v0 = self->mUnk724;
     if ((u32)(v0 + 0x1u) != 0) {
         u32 v1 = self->mUnk80;
-        u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t0 = (u32)v1 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v2 = At<u64>((void*)t2, 0x0);
@@ -258,7 +258,7 @@ void Init217728(Obj217728* self, u64 a1, f32 f0) {
                 } else {
                     u32 v59 = self->mUnk84;
                     if (!((u32)(v59 + 0x1u) == 0)) {
-                        u64 t36 = (u64)((u64)v59 & 0x1FFFFull);
+                        u64 t36 = (u32)v59 & 0x1FFFFu;
                         u64 t37 = (u64)((Stride<16>*)(u64)a1 + t36);
                         u64 t38 = (u64)((u8*)t37) + 0x570160ull;
                         u64 v60 = At<u64>((void*)t38, 0x0);
@@ -307,7 +307,7 @@ void Init217728(Obj217728* self, u64 a1, f32 f0) {
             } else {
                 u32 v71 = self->mUnk84;
                 if (!((u32)(v71 + 0x1u) == 0)) {
-                    u64 t48 = (u64)((u64)v71 & 0x1FFFFull);
+                    u64 t48 = (u32)v71 & 0x1FFFFu;
                     u64 t49 = (u64)((Stride<16>*)(u64)a1 + t48);
                     u64 t50 = (u64)((u8*)t49) + 0x570160ull;
                     u64 v72 = At<u64>((void*)t50, 0x0);

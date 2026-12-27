@@ -295,7 +295,7 @@ void Init13443AC(Obj13443AC* self, u8* a1, f32 f0) {
  }
  u32 v16 = self->mUnk628;
  At<f32>(loc0, 0x0) = f0;
- u64 t8 = (u64)((u64)v16 & 0x1FFFFull);
+ u64 t8 = (u32)v16 & 0x1FFFFu;
  u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
  u64 v17 = At<u64>((void*)t10, 0x0);
  u64 v18 = At<u64>((void*)v17, 0x0);
@@ -386,7 +386,7 @@ void Init13443AC(Obj13443AC* self, u8* a1, f32 f0) {
    f32 t70 = vgetq_lane_f32(t62, 1);
    At<f32>(loc0, 0xC) = t70;
    if (!((u32)(v32 + 0x1u) == 0)) {
-    u64 t71 = (u64)((u64)v32 & 0x1FFFFull);
+    u64 t71 = (u32)v32 & 0x1FFFFu;
     u64 t73 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t71];
     u64 v35 = At<u64>((void*)t73, 0x0);
     if (!(v35 == 0)) {
@@ -534,7 +534,7 @@ void Init13443AC(Obj13443AC* self, u8* a1, f32 f0) {
    }
    u32 v71 = At<u32>((void*)l6, 0x50);
    if (!((u32)(v71 + 0x1u) == 0)) {
-    u64 t89 = (u64)((u64)v71 & 0x1FFFFull);
+    u64 t89 = (u32)v71 & 0x1FFFFu;
     u64 t91 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t89];
     u64 v72 = At<u64>((void*)t91, 0x0);
     if (!(v72 == 0)) {
@@ -884,7 +884,7 @@ void Init13443AC(Obj13443AC* self, u8* a1, f32 f0) {
    f32 v161 = self->mUnkA8;
    if (!(!(v161 > 0.0f))) {
     u32 v162 = self->mUnk638;
-    u64 t142 = (u64)((u64)v162 & 0x1FFFFull);
+    u64 t142 = (u32)v162 & 0x1FFFFu;
     u64 t144 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t142];
     u64 v163 = At<u64>((void*)t144, 0x0);
     u64 v164 = At<u64>((void*)v163, 0x0);
@@ -892,7 +892,7 @@ void Init13443AC(Obj13443AC* self, u8* a1, f32 f0) {
     ((void (*)(u64, f32, f32, f32, f32, f32, f32, f32, f32))v165)(v163, JUNK_S(0), JUNK_S(1), JUNK_S(2), JUNK_S(3), JUNK_S(4), JUNK_S(5), JUNK_S(6), JUNK_S(7));
     u32 v166 = At<u32>((void*)v163, 0x120);
     if (!((u32)(v166 + 0x1u) == 0)) {
-     u64 t145 = (u64)((u64)v166 & 0x1FFFFull);
+     u64 t145 = (u32)v166 & 0x1FFFFu;
      u64 t147 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t145];
      u64 v167 = At<u64>((void*)t147, 0x0);
      if (!(v167 == 0)) {

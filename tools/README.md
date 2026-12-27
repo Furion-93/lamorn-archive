@@ -52,6 +52,17 @@ Run them from the root of the repository with the Python of the virtual environm
 | `coldsearch.py` | Search the `// cold` / `// warm` markers that make a function's block layout match (greedy, CPU only); `--counts` searches exact counts and moves variables to the top of the function; `--loops` tries how often each loop runs, `--list <file>` works through many functions |
 | `refit.py` | Try small source changes on every hand-written function that does not match yet (CPU only) |
 | `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only) |
+| `blockfit.py` | Search the block counts of functions that have the original's blocks in another order, and write a loop's two tests as one (CPU only; fast in src/lifted, `--find` lists candidates) |
+| `switchfit.py` | Turn trees of `if (id > C)` / `if (id == C)` in hand-written files into the readable `switch` they were (FourCC comments, cases in the original's order), and try which cases are rare (CPU only; `--write` keeps matches, `--closer` also improvements) |
+| `rarefit.py` | Lifted functions with a `ret` before their last block (`Reserve` and the like): marks everything behind it as rare and writes loops with real pointers; `--closer`, then `rewrite.py` |
+| `liftfix.py` | Lifted functions: surplus call arguments, `operator new`, binary searches, loops over element pointers, bitfield loads, rare `?:`, blocks behind the function, blocks that only set constants, searches in a ParamSet, counts for the blocks behind the `ret`, rare blocks in loops, the inlined HeapFree, the order of stores, functions without a value and stack buffers aligned to 4 rewritten the way the source had them; `--closer`, then `rarefit.py` / `rewrite.py` |
+| `liftcfg.py` | Module of `liftfix.py`: control flow of lifted code (`lookup`, `behind`) |
+| `liftmem.py` | Module of `liftfix.py`: `aside`, `heap`, `stores`, `joined`, `late`, `eager`, `pairs`, `twins`, `nothing` |
+| `liftloop.py` | Module of `liftfix.py`: `whole` (a loop with one test instead of two), `once` (the same, counts kept), `field` (a loop's pointer at the element) |
+| `liftbits.py` | Module of `liftfix.py`: `widths`, `zeros`, `stays`, `sides`, `truths`, `apart`, `down` (signs, widths and comparisons of single values) |
+| `liftmore.py` | Module of `liftfix.py`: `inside`, `outside`, `formed`, `known`, `pin`, `null`, `gives`, `more`, `around`, `lanes`, `swapped` (one kind of remaining difference each) |
+| `liftaim.py` | Module of `liftfix.py`: `aim` varies only the source lines behind the differing instructions (line table of clang); `--where unk,util` also for hand-written code |
+| `lifttype.py` | Module of `liftfix.py`: `typed`, `turned` (registers that hold pointers as pointers, addresses formed once) |
 | `propfit.py` | Find the loop spelling and the case counts that make a property block loader match (CPU only) |
 | `sigfit.py` | Fit the argument widths of src/ctor functions (CPU only) |
 | `framefit.py` | Give a generated function's `frame[]` array (tools/gen_ctor.py) the original's place on the stack |
@@ -152,6 +163,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | | |
 |---|---|
 | `package.py` | Puts the Windows or Linux build together for players: the launcher (port/setup), the program and on Windows its DLLs |
+| `encounter.py` | Encounters of Sol Valley's desert: lists them and their enemies, builds mods with other settings or enemies of other rooms from `config/encounters/*.toml` (`docs/gegner-mods.md`) |
 | `appimage.py` | Makes the AppImage of the Linux build for players: launcher (port/setup), mp4, SDL2 and FFmpeg in one file |
 | `flatpak.py` | Makes the Flatpak of the Linux build for players: launcher (port/setup), mp4, SDL2 and FFmpeg in one bundle |
 

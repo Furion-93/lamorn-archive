@@ -43,8 +43,8 @@ u64 InitC50FC4(ObjC50FC4* self, u8* a1) {
         m20 = (u64)self;
     } else {
         u64 m17;
-        u64 l0 = (u64)self;
-        u64 l1 = (u64)t2;
+        u32 l0 = (u64)self;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = At<u8>(a1, 0x29);
             At<u32>(frame, 0xC) = 0;

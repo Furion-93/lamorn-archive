@@ -133,7 +133,7 @@ u32 Init127C438(Obj127C438* self, u64 a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2
         m21 = v4;  // cold
         m22 = v5;  // cold
     } else {
-        u64 t21 = (u64)v3 & 0x1FFFFull;
+        u64 t21 = (u32)v3 & 0x1FFFFu;
         u8* t22 = (u8*)((u64)((Stride<16>*)(u64)a1 + t21));
         u8* t23 = (u8*)((u64)(t22) + 0x570160ull);
         u64 v6 = At<u64>(t23, 0);

@@ -37,7 +37,7 @@ u32 Fn_7100A66FF0(ObjA66FF0* self, u64 a1) {
             m27 = 1;
             m19 = 0;
         } else {
-            u64 t3 = (u64)self->mUnkE0 & 0x1FFFFull;
+            u64 t3 = (u32)self->mUnkE0 & 0x1FFFFu;
             u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + t3));
             u8* t5 = (u8*)((u64)(t4) + 0x570160ull);
             u64 v4 = At<u64>(t5, 0);

@@ -25,40 +25,37 @@ struct Obj777578 {
 void Fn_7100777578(Obj777578* self, u64 a1) __asm__("Fn_7100777578");
 
 // 0x7100777578
-void Fn_7100777578(Obj777578* self, u64 a1) {
+[[gnu::cold]] void Fn_7100777578(Obj777578* self, u64 a1) {  // hot
     alignas(16) u8 frame[0x10];
     Fn_7100777640(self, a1);
     self->mUnk20 = 0;
     self->mVtable = Vtable_71017FA9E0;
-    u64 v0 = self->mUnk08;
+    u8* v0 = (u8*)(self->mUnk08);
     self->mUnk18 = 0;
     u64 v1 = (u64)(s32)At<u32>(v0, 0x18);
     Fn_71007776F4((u8*)self + 0x18, v1);
-    u64 v2 = self->mUnk08;
+    u8* v2 = (u8*)(self->mUnk08);
     if (!((s32)At<u32>(v2, 0x18) < (s32)1)) {
+        s64 l1 = 0;
         u64 l0 = 0;
-        u64 l1 = 0;
-        u64 l2 = v2;
+        u8* l2 = v2;
         for (;;) {
-            new (frame) Result(Fn_71006576A8(At<u64>(l2, 0x20) + l0));
-            if (At<u64>(frame, 0x8) != 0) {
-                Fn_7100777680((u8*)self + 0x18, frame);
+            new (frame) Result(Fn_71006576A8(At<u64>(l2, 0x20) + l0));  // count 100000
+            if (At<u64>(frame, 0x8) != 0) {  // count 100000
+                Fn_7100777680((u8*)self + 0x18, frame);  // count 100000
             }
-            if (At<u8>(frame, 0) != 0) {
-                u64 v7 = At<u64>(frame, 0x8);
-                if (v7 != 0) {
-                    ((void (*)(u64))VtableEntry(v7, 0x8))(v7);
+            if (At<u8>(frame, 0) != 0) {  // count 100000
+                u8* v7 = (u8*)(At<u64>(frame, 0x8));  // count 100000
+                if ((u64)v7 != 0) {  // count 100000
+                    ((void (*)(u64))VtableEntry(v7, 0x8))((u64)v7);  // count 100000
                 }
             }
-            u64 v10 = self->mUnk08;
-            u64 v11 = (u64)(s32)At<u32>(v10, 0x18);
-            if ((s64)(u64)((u8*)l1 + 0x1) < (s64)v11) {
-                l0 = (u64)l0 + 0x10;
-                l1 = (u64)l1 + 0x1;
-                l2 = v10;
-                continue;
-            }
-            break;
+            l2 = (u8*)self->mUnk08;
+            l1 = l1 + 1;
+            l0 = l0 + 0x10;
+            asm volatile("" : "+r"(l0), "+r"(l1) : : "memory");
+            if ((s64)l1 >= (s64)(s32)At<u32>(l2, 0x18))
+                break;
         }
     }
 }

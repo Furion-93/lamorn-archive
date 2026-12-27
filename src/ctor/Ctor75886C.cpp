@@ -76,7 +76,7 @@ void Fn_710075886C(Obj75886C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                         m2 = 0xFFFFFFFF;
                     } else {
                         u32 v6 = self->mUnk18;
-                        u64 t0 = (u64)((u64)v6 & 0x1FFFFull);
+                        u64 t0 = (u32)v6 & 0x1FFFFu;
                         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
                         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
                         u64 v7 = At<u64>((void*)t2, 0x0);
@@ -112,7 +112,7 @@ void Fn_710075886C(Obj75886C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                             u64 t6 = (u64)(t5 + 0x20ull);
                             Floats3f r9 = Fn_LocalPoint2BAD3C_WorldPoint(t6);
                             u32 v18 = self->mUnk18;
-                            u64 t7 = (u64)((u64)v18 & 0x1FFFFull);
+                            u64 t7 = (u32)v18 & 0x1FFFFu;
                             u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
                             u64 t9 = (u64)((u8*)t8) + 0x570160ull;
                             u64 v19 = At<u64>((void*)t9, 0x0);
@@ -185,7 +185,7 @@ void Fn_710075886C(Obj75886C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         m43 = a1;
     } else {
         u32 v29 = self->mUnk18;
-        u64 t41 = (u64)((u64)v29 & 0x1FFFFull);
+        u64 t41 = (u32)v29 & 0x1FFFFu;
         u64 t43 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t41];
         u64 v30 = At<u64>((void*)t43, 0x0);
         u64 v31 = At<u64>((void*)v30, 0x0);
@@ -195,7 +195,7 @@ void Fn_710075886C(Obj75886C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         u64 r12 = Fn_7100771D14(v33, a1);
         if (r12 == 0) {
             u32 v34 = self->mUnk18;
-            u64 t44 = (u64)((u64)v34 & 0x1FFFFull);
+            u64 t44 = (u32)v34 & 0x1FFFFu;
             u64 t46 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t44];
             u64 v35 = At<u64>((void*)t46, 0x0);
             u64 v36 = At<u64>((void*)v35, 0x0);
@@ -225,7 +225,7 @@ void Fn_710075886C(Obj75886C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             u32 v41 = At<u32>((void*)r12, 0xCF8);
             if (!(v41 == 0x2u)) {
                 u32 v42 = self->mUnk18;
-                u64 t47 = (u64)((u64)v42 & 0x1FFFFull);
+                u64 t47 = (u32)v42 & 0x1FFFFu;
                 u64 t49 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t47];
                 u64 v43 = At<u64>((void*)t49, 0x0);
                 u64 v44 = At<u64>((void*)v43, 0x0);

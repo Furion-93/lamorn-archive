@@ -27,7 +27,7 @@ u64 Fn_7100920110(Obj920110* self, u64 a1, u64 a2) {
     }
     u32 v0 = self->mUnk18;
     u32 v1 = At<u32>(r0, 0x10);
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v2 = At<u64>(t2, 0);
     u64 r1 = ((u64 (*)(u64))VtableEntry(v2, 0x10))(v2);

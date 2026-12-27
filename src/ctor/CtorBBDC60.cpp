@@ -33,17 +33,17 @@ u64 InitBBDC60(ObjBBDC60* self);
 // 0x7100BBDC60
 u64 InitBBDC60(ObjBBDC60* self) {
     u8* v0 = (u8*)self->mUnk00;
-    u64 m2;
+    u8* m2;
     if (v0 == 0) {
-        u64 r0 = AllocTagged(0x80, kAllocTag, 0);  // cold
+        u8* r0 = (u8*)(AllocTagged(0x80, kAllocTag, 0));  // cold
         m2 = r0;  // cold
     } else {
-        u64 v1 = At<u64>(v0, 0x8);
-        u64 v2 = At<u64>(v0, 0x18);
-        u64 t0 = v1 + v2;
+        u8* v1 = (u8*)(At<u64>(v0, 0x8));
+        u8* v2 = (u8*)(At<u64>(v0, 0x18));
+        u64 t0 = (u64)(v1 + (u64)v2);
         u64 t3 = (t0 + 0x3Full) & 0xFFFFFFFFFFFFFFC0ull;
-        At<u64>(v0, 0x18) = (t3 + (v2 - t0)) + 0x80ull;
-        m2 = t3;
+        At<u64>(v0, 0x18) = (((u64)((u8*)(t3) + (u64)(((u64)v2 - t0))))) + 0x80ull;
+        m2 = (u8*)(t3);
     }
     At<void*>(m2, 0) = Vtable_71017BDA60;
     At<u8>(m2, 0x8) = (u8)((u32)self->mUnk40);
@@ -61,15 +61,15 @@ u64 InitBBDC60(ObjBBDC60* self) {
     self->mUnk50 = 0;
     u8* v10 = At<u8*>(m2, 0x30);
     At<void*>(m2, 0) = Vtable_71017DD420;
-    u64 v11 = At<u64>(v10, 0x8);
-    if (v11 == 0) {
+    u8* v11 = (u8*)(At<u64>(v10, 0x8));
+    if ((u64)v11 == 0) {
         At<u8>(m2, 0x38) = 0;  // warm 1
         At<u64>(m2, 0x40) = 0;  // warm 1
     } else {
-        new ((u8*)m2 + 0x38) Result(((Result (*)(u64, void*))VtableEntry(v11, 0x28))(v11, v10 + 0x8));
+        new ((u8*)(m2 + 0x38)) Result(((Result (*)(u64, void*))VtableEntry(v11, 0x28))((u64)v11, v10 + 0x8));
     }
     At<u64>(m2, 0x48) = 0;
     At<u64>(m2, 0x50) = 0;
     At<u32>(m2, 0x58) = FloatBits(1.0f);
-    return m2;
+    return (u64)m2;
 }

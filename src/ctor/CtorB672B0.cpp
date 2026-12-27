@@ -20,48 +20,32 @@ u64 InitB672B0(ObjB672B0* self, u64 a1, u8* a2);
 // 0x7100B672B0
 u64 InitB672B0(ObjB672B0* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x41435455u) {
-        if ((s32)v0 <= (s32)0x5844454Bu) {
-            if (v0 == 0x41435456u) {
-                return HandleACTV(self);
-            }
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            }
-            if (v0 != 0x49435456u) {
-                return Fn_710042FD18();
-            }
-            return HandleICTV(self);
-        }
-        if (v0 != 0x5844454Cu) {
-            if (v0 != 0x71DFEC46u) {
-                return Fn_710042FD18();
-            }
-            self->mUnk39 = 1;
+    switch (v0) {
+        case 0xF6FE5C0A:
+            self->mUnk38 = 0;
             return (u64)self;
-        }
-        return (u64)self;
+        case 0x5844454C:  // 'XDEL'  // cold
+            return (u64)self;  // cold
+        case 0x3210E99D:  // cold
+            self->mUnk38 = 1;  // cold
+            return (u64)self;  // cold
+        case 0xB18E275B:  // cold
+            self->mUnk39 = 0;  // cold
+            return (u64)self;  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        case 0x71DFEC46:  // cold
+            self->mUnk39 = 1;  // cold
+            return (u64)self;  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            return Node55868C_ClearPending(self);  // cold
+        case 0x359A075B:  // cold
+            return Fn_7100B673CC(self, a1, At<u64>(a2, 0x48));  // cold
+        default:  // cold
+            return Fn_710042FD18();  // cold
     }
-    if ((s32)v0 > (s32)0x3210E99Cu) {
-        if (v0 != 0x3210E99Du) {
-            if (v0 == 0x359A075Bu) {
-                return Fn_7100B673CC(self, a1, At<u64>(a2, 0x48));
-            }
-            if (v0 != 0x41434D50u) {
-                return Fn_710042FD18();
-            }
-            return ActivateObject3C29A0(self);
-        }
-        self->mUnk38 = 1;
-        return (u64)self;
-    }
-    if (v0 != 0xF6FE5C0Au) {
-        if (v0 != 0xB18E275Bu) {
-            return Fn_710042FD18();
-        }
-        self->mUnk39 = 0;
-        return (u64)self;
-    }
-    self->mUnk38 = 0;
-    return (u64)self;
 }

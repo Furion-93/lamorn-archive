@@ -7,27 +7,27 @@
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
-struct IdEB320 {
+struct Id {
     u64 mLo;
     u64 mHi;
 };
 
-struct [[gnu::packed]] RequestEB320 {
+struct [[gnu::packed]] Request {
     u32 mType;     // 0x00
-    IdEB320 mId;   // 0x04
-    IdEB320 mSub;  // 0x14
+    Id mId;   // 0x04
+    Id mSub;  // 0x14
     u32 mUnk24;    // 0x24
     u64 mUnk28;    // 0x28
 };
 
-struct LoaderEB320 {
+struct Loader {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual AssetRef Load(const RequestEB320* req);  // +0x20
+    virtual AssetRef Load(const Request* req);  // +0x20
 };
-extern LoaderEB320* gAssetLoaderEB320 __asm__("g_7101874E00");
+extern Loader* gAssetLoader __asm__("g_7101874E00");
 
 struct AudioStreamId {
     AudioStreamId() {}
@@ -37,7 +37,7 @@ struct AudioStreamId {
 
 // the parameter block of StartAudioStream (src/audio/AudioStreams.cpp) as built here
 struct AudioStreamParams {
-    IdEB320 mKey;     // 0x00
+    Id mKey;     // 0x00
     u32 mUnk10;       // 0x10
     volatile u16 mFlags;   // 0x14
     volatile u16 mUnk16;   // 0x16
@@ -70,34 +70,34 @@ struct StreamSource {
 
 AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* params);  // 0x710005D700
 
-struct KeyHolderEB320 {
+struct KeyHolder {
     u8 _00[0x10];
-    IdEB320 mKey;  // 0x10
+    Id mKey;  // 0x10
 };
-struct BodyEB320 {
+struct Body {
     u8 _00[0x30];
     f32 mVelocity[3];  // 0x30
 };
-struct OwnerEB320 {
+struct Owner {
     u8 _00[0x18];
     u32 mUnk18;              // 0x18
     u8 _1C[0x38 - 0x1C];
-    BodyEB320* mBody;        // 0x38
+    Body* mBody;        // 0x38
     u8 _40[0x90 - 0x40];
-    KeyHolderEB320* mKeys;   // 0x90
+    KeyHolder* mKeys;   // 0x90
 };
 
-AudioStreamId StartPositionalStreamEB320(OwnerEB320* owner, const f32* pos, const IdEB320* id, f32 level)
+AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const Id* id, f32 level)
     __asm__("Fn_71000EB320");
 
 // 0x71000EB320
-AudioStreamId StartPositionalStreamEB320(OwnerEB320* owner, const f32* pos, const IdEB320* id, f32 level) {
+AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const Id* id, f32 level) {
     if (id->mLo == 0 && id->mHi == 0) {
         AudioStreamId r;  // cold
         r.mId = 0xFFFFFFFF;  // cold
         return r;  // cold
     }
-    KeyHolderEB320* keys = owner->mKeys;
+    KeyHolder* keys = owner->mKeys;
     union SourceSlot {
         StreamSource s;
         SourceSlot() {}
@@ -105,8 +105,8 @@ AudioStreamId StartPositionalStreamEB320(OwnerEB320* owner, const f32* pos, cons
     } slot;
     StreamSource& source = slot.s;
     {
-        LoaderEB320* loader = gAssetLoaderEB320;
-        RequestEB320 req;
+        Loader* loader = gAssetLoader;
+        Request req;
         req.mType = 0x43415544;
         req.mId = *id;
         req.mSub = keys->mKey;

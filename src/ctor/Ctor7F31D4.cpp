@@ -111,7 +111,7 @@ u32 Get7F31D4(Obj7F31D4* self, u8* a1, u8* a2) {
         if ((u32)(v9 + 0x1u) == 0) {
             goto tail0;
         }
-        u64 t5 = (u64)((u64)v9 & 0x1FFFFull);
+        u64 t5 = (u32)v9 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v10 = At<u64>((void*)t7, 0x0);
         if (v10 == 0) {
@@ -166,7 +166,7 @@ u32 Get7F31D4(Obj7F31D4* self, u8* a1, u8* a2) {
             if ((u32)(v20 + 0x1u) == 0) {
                 goto tail3;
             }
-            u64 t12 = (u64)((u64)v20 & 0x1FFFFull);
+            u64 t12 = (u32)v20 & 0x1FFFFu;
             u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
             u64 v21 = At<u64>((void*)t14, 0x0);
             if (v21 == 0) {
@@ -241,7 +241,7 @@ u32 Get7F31D4(Obj7F31D4* self, u8* a1, u8* a2) {
                 if ((u32)(v26 + 0x1u) == 0) {
                     goto tail6;  // cold
                 } else {
-                    u64 t16 = (u64)((u64)v26 & 0x1FFFFull);
+                    u64 t16 = (u32)v26 & 0x1FFFFu;
                     u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
                     u64 v27 = At<u64>((void*)t18, 0x0);
                     if (v27 == 0) {
@@ -273,7 +273,7 @@ u32 Get7F31D4(Obj7F31D4* self, u8* a1, u8* a2) {
                     if ((u32)(v31 + 0x1u) == 0) {
                         goto tail8;
                     } else {
-                        u64 t20 = (u64)((u64)v31 & 0x1FFFFull);
+                        u64 t20 = (u32)v31 & 0x1FFFFu;
                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                         u64 v32 = At<u64>((void*)t22, 0x0);
                         if (v32 == 0) {

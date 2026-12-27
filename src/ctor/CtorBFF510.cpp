@@ -61,7 +61,7 @@ RetBFF510 GetBFF510(ObjBFF510* self, u8* a1, f32 f0) {
     tail0:;
     {
         u32 v2 = self->mUnkB4;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);
+        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);
         u64 v3 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v3, 0x10))(v3);
         u32 v6 = At<u32>(v3, 0x38);
@@ -90,7 +90,7 @@ RetBFF510 GetBFF510(ObjBFF510* self, u8* a1, f32 f0) {
         }
         tail4:;
         {
-            u64 t7 = (u64)self->mUnk94 & 0x1FFFFull;
+            u64 t7 = (u32)self->mUnk94 & 0x1FFFFu;
             u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);
             u64 v18 = At<u64>(t9, 0);
             u8* v19 = At<u8*>(v18, 0);
@@ -101,7 +101,7 @@ RetBFF510 GetBFF510(ObjBFF510* self, u8* a1, f32 f0) {
                 goto tail9;
             }
             {
-                u64 t10 = (u64)v21 & 0x1FFFFull;
+                u64 t10 = (u32)v21 & 0x1FFFFu;
                 u8* t12 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t10]);
                 u8* v22 = At<u8*>(t12, 0);
                 if (v22 == 0) {

@@ -66,7 +66,7 @@ u64 InitC00A80(ObjC00A80* self, u64 a1) {
             if ((u32)(v9 + 1) == 0) {
                 m13 = m2;
             } else {
-                u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v9 & 0x1FFFFull)));
+                u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v9 & 0x1FFFFu)));
                 u8* t5 = (u8*)((u64)(t4) + 0x570160ull);
                 u64 v10 = At<u64>(t5, 0);
                 u64 m11;

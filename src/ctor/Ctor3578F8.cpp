@@ -39,7 +39,7 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
     u64 m20;
     if (v2 == 0 && v1 != 0) {
         u32 v3 = self->mUnk18;
-        u64 t0 = (u64)v3 & 0x1FFFFull;
+        u64 t0 = (u32)v3 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v4 = At<u64>(t2, 0);
@@ -94,7 +94,7 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
                 m14 = r5;
             } else {
                 u32 v17 = self->mUnk18;
-                u64 t11 = (u64)v17 & 0x1FFFFull;
+                u64 t11 = (u32)v17 & 0x1FFFFu;
                 u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t11]);
                 u64 v18 = At<u64>(t13, 0);
                 u8* v19 = At<u8*>(v18, 0);
@@ -107,7 +107,7 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
                     m10 = r8;
                 } else {
                     u32 v21 = self->mUnk18;
-                    u64 t14 = (u64)v21 & 0x1FFFFull;
+                    u64 t14 = (u32)v21 & 0x1FFFFu;
                     u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                     u64 v22 = At<u64>(t16, 0);
                     u8* v23 = At<u8*>(v22, 0);

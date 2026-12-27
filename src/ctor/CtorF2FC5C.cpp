@@ -14,15 +14,17 @@ void InitF2FC5C(ObjF2FC5C* self, u64 a1, u8* a2);
 // 0x7100F2FC5C
 void InitF2FC5C(ObjF2FC5C* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0xC);
-    if (v0 == 0x4F7Eu) {
-        Fn_7100F2FC38(self, a1, a2);
-        return;
-    }
-    if (v0 == 0x4E69u) {
-        self->mUnk19D = (u8)(At<u32>(a2, 0x8) == 1);
-    } else {
-        if (v0 == 0x4E43u) {
+    switch (v0) {
+        case 0x4E43:
             self->mUnk19D = (u8)(At<u32>(a2, 0x8) == 2);
-        }
+            break;
+        case 0x4F7E:
+            Fn_7100F2FC38(self, a1, a2);
+            return;
+        case 0x4E69:
+            self->mUnk19D = (u8)(At<u32>(a2, 0x8) == 1);
+            break;
+        default:
+            break;
     }
 }

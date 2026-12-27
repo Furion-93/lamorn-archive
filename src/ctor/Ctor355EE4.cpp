@@ -83,7 +83,7 @@ f32 Fn_7100355EE4(Obj355EE4* self, u64 a1) {
         tail1:;
         {
             u32 v12 = self->mUnkDC;
-            u64 t4 = (u64)((u64)v12 & 0x1FFFFull);
+            u64 t4 = (u32)v12 & 0x1FFFFu;
             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v13 = At<u64>((void*)t6, 0x0);

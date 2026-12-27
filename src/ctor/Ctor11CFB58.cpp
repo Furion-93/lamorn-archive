@@ -34,17 +34,17 @@ void Init11CFB58(Obj11CFB58* self);
 
 // 0x71011CFB58
 void Init11CFB58(Obj11CFB58* self) {
-    At<u64>(self, 0x2C) = 0x100000000;
-    At<u64>(self, 0x34) = 0x1000001;
+    self->mUnk10 = 0;
     self->mUnk00 = kEmptyText;
+    At<u64>(self, 0x2C) = 0x100000000;
     self->mUnk08 = 0;
     self->mUnk3C = 0;
+    At<Copy4<20>>(self, 0x18) = At<Copy4<20>>(kNoRef, 0);
+    At<u64>(self, 0x34) = 0x1000001;
+    self->mUnk40 = 5;
     self->mUnk4C = 0;
     self->mUnk6C = 0;
     At<u64>(self, 0x64) = 0;
-    At<Copy4<20>>(self, 0x18) = At<Copy4<20>>(kNoRef, 0);
-    self->mUnk10 = 0;
-    self->mUnk40 = 5;
     At<u64>(self, 0x44) = FloatBits(1.0f);
     self->mUnk50 = FloatPair(1.5f, 0.5f);
     self->mUnk58 = FloatPair(2.0f, 1.0f);

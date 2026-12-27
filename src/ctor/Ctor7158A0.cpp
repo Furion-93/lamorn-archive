@@ -43,7 +43,7 @@ void Init7158A0(Obj7158A0* self, u8* a1) {
             do {  // warm
                 u32 v4 = At<u32>(loc8, 0x60);  // warm
                 if (!((u32)(v4 + 1) == 0)) {  // warm
-                    u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)];  // warm
+                    u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)];  // warm
                     u64 v5 = At<u64>(t3, 0);  // warm
                     if (v5 != 0) {  // warm
                         if (At<u32>(v5, 0x18) == v4) {  // warm

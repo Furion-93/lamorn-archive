@@ -34,7 +34,7 @@ u32 GetF81C80(ObjF81C80* self, u64 a1) {
         f32 v1 = At<f32>(kEpsilon, 0);
         u32 m14;
         if (!(t0 < v1)) {
-            u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnkDC & 0x1FFFFull)));
+            u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnkDC & 0x1FFFFu)));
             u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
             u64 v3 = At<u64>(t3, 0);
             ((void (*)(u64, f32, f32))(At<u64>(At<u8*>(v3, 0), 0x10)))(v3, t0, v1);

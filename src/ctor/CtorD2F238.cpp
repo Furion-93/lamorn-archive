@@ -238,7 +238,7 @@ u64 InitD2F238(ObjD2F238* self, u64 a1, f32 f0) {
                     m33 = vsetq_lane_f32(l0, vdupq_n_f32(0), 0);
                     m34 = l1;
                 } else {
-                    u64 t6 = (u64)((u64)v30 & 0x1FFFFull);
+                    u64 t6 = (u32)v30 & 0x1FFFFu;
                     u64 t8 = (u64)&((Elem10*)((u8*)v29 + 0x570160))[t6];
                     u64 v31 = At<u64>((void*)t8, 0x0);
                     v4f m31;

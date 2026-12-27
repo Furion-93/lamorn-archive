@@ -75,7 +75,7 @@ u64 InitD593D4(ObjD593D4* self) {
             u64 v5 = (u64)(s32)At<u32>((void*)v0, 0x238);
             u64 v6 = (u64)(s32)At<u32>((void*)v0, 0x23C);
             u64 m11;
-            u64 m12;
+            u32 m12;
             u64 m13;
             u64 m9;
             if ((u64)((u64)v5 + 0x1) > v6) {
@@ -106,7 +106,7 @@ u64 InitD593D4(ObjD593D4* self) {
                 m13 = (u64)((u64)v0 + 0x238);
                 m9 = (u64)self;
             }
-            u64 m20;
+            u32 m20;
             u64 m21;
             u64 m18;
             if ((s32)(u32)m11 >= (s32)(u32)m12) {

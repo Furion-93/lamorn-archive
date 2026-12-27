@@ -1,99 +1,80 @@
-// Resolves the owner's id references, remembers the first object linked under kind g_7101967864 and
-// link type 0x25D40AC3 (FirstLinked.h) at +0xA0 and, when it is a live entity of type 0xC04D4753,
-// passes it to Fn_7100593DFC and tells the component at +0x48 whether it is active. An active owner
-// then notifies the scene's listener. Names are guesses.
+// A component starts: it looks up the object that it is linked to, passes the default value to it when it is there, and
+// tells its own handler whether it is ready: active and linked. When it is active, a listener of its entity's scene
+// hears of it. Names are guesses.
 #include "world/FirstLinked.h"
 
-extern u32 g_7101967864;  // 0x7101967864
-extern u8 g_71013CB294;   // 0x71013CB294
+static constexpr u32 kLinkType = 0x25D40AC3;
+static constexpr u32 kLinkedClass = 0xC04D4753;
+extern u32 g_7101967864;  // 0x7101967864, 0xD264B925, the kind of the link
+extern u8 g_71013CB294;   // 0x71013CB294, the default value
 
-struct ComponentC4F304 {
+struct ReadyHandler {
     virtual void V00();
     virtual void V08();
-    virtual void SetActive(void* slot, bool active);  // +0x10
+    virtual void OnReady(void* slot, bool isReady);  // +0x10
 };
 
-struct ListenerC4F304 {
+struct StartListener {
     virtual void V00();
     virtual void V08();
     virtual void V10();
     virtual void V18();
     virtual void V20();
     virtual void V28();
-    virtual void OnActivated(void* objects, void* owner, s32 arg);  // +0x30
+    virtual void OnStarted(void* objects, void* component, s32 arg);  // +0x30
 };
 
-struct SceneC4F304 {
+struct ListenerOwner {
     u8 _00[0x20];
-    ListenerC4F304* mListener;  // 0x20
+    StartListener* mListener;  // 0x20
 };
-struct Scene38C4F304 {
+struct SceneData {
     u8 _00[0x38];
-    SceneC4F304* mScene;  // 0x38
+    ListenerOwner* mOwner;  // 0x38
 };
-struct Scene88C4F304 {
+struct SceneCalls {
     u8 _00[0x88];
-    Scene38C4F304* mNext;  // 0x88
+    SceneData* mData;  // 0x88
 };
-struct Scene90C4F304 {
+struct EntityScene {
     u8 _00[0x90];
-    Scene88C4F304* mNext;  // 0x90
+    SceneCalls* mCalls;  // 0x90
 };
 
-struct OwnerC4F304 : LinkEntityFL {
-    u8 _1D[0x20 - 0x1D];
-    Scene90C4F304* mScene;         // 0x20
-    u8 _28[0x40 - 0x28];
-    u8 mSlot[8];                   // 0x40
-    ComponentC4F304* mComponent;   // 0x48
-    u8 _50[0xA0 - 0x50];
-    u32 mLinked;                   // 0xA0
+struct LinkedStarter : LinkEntityFL {
+    void Start(LinkWorldFL* world) __asm__("_Z20ActivateLinkedC4F304P11OwnerC4F304P11LinkWorldFL");  // 0x7100C4F304
 
     bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+
+    u8 _1D[0x20 - 0x1D];
+    EntityScene* mEntity;  // 0x20
+    u8 _28[0x40 - 0x28];
+    u8 mHandlerSlot[8];      // 0x40
+    ReadyHandler* mHandler;  // 0x48
+    u8 _50[0xA0 - 0x50];
+    u32 mLinked;  // 0xA0, -1 for none
 };
 
-void ResolveHandlesC4F304(OwnerC4F304* self, LinkWorldFL* world)
+void ResolveHandles(LinkedStarter* self, LinkWorldFL* world)
     __asm__("_ZN12GuidRefOwner14ResolveHandlesEP11GuidIdWorld");
-void PassC4F304(LinkEntityFL* target, LinkWorldFL* world, s32 mode, const void* info) __asm__("Fn_7100593DFC");
+void PassValue(LinkEntityFL* target, LinkWorldFL* world, s32 mode, const void* value) __asm__("Fn_7100593DFC");
 
 // 0x7100C4F304
-void ActivateLinkedC4F304(OwnerC4F304* self, LinkWorldFL* world) {
-    ResolveHandlesC4F304(self, world);
-    LinkQueryFL q;
-    q.mObjects = world->mObjects;
-    q.mList = &self->mOwner->mLinks;
-    q.mSelf = self;
-    q.mObjects2 = world->mObjects;
-    q.mKind = g_7101967864;
-    q.mUnk28 = 0;
-    q.mType = 0x25D40AC3;
-    q.mFilter = 0;
-    LinkIterFL it;
-    LinkListFL* l = q.mList;
-    u8* data = l->mData;
-    s32 count = l->mCount;
-    it.mCur = data;
-    it.mEnd = data + count * 0x30;
-    it.mQuery = &q;
-    it.mState.mUnk18 = 0;
-    it.mState.mUnk20 = 0xFFFFFFFF;
-    it.mState.mHandle = 0xFFFFFFFF;
-    it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
-    if (count != 0)
-        AdvanceLinkFL(&q, &it, it.mEnd, &it.mState);
-    u32 handle = it.mCur != it.mEnd ? it.mState.mHandle : 0xFFFFFFFF;
-    self->mLinked = handle;
+void LinkedStarter::Start(LinkWorldFL* world) {
+    ResolveHandles(this, world);
+    u32 handle = FindFirstLinkedHandle(this, world, g_7101967864, kLinkType);
+    mLinked = handle;
     if (handle != 0xFFFFFFFF) {
-        LinkEntityFL* e = world->mSlots[handle & 0x1FFFF].mObject;
-        if (e && e->mId == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == 0xC04D4753) {
-            PassC4F304(e, world, 1, &g_71013CB294);
-            if (self->mComponent)
-                self->mComponent->SetActive(self->mSlot, self->IsActive() & (self->mLinked != 0xFFFFFFFF));
+        LinkEntityFL* linked = world->mSlots[handle & 0x1FFFF].mObject;
+        if (linked && linked->mId == handle && (linked->mFlags & 6) == 2 && linked->GetTypeId() == kLinkedClass) {
+            PassValue(linked, world, 1, &g_71013CB294);
+            if (mHandler)
+                mHandler->OnReady(mHandlerSlot, IsActive() & (mLinked != 0xFFFFFFFF));
         }
     }
-    if (!self->IsActive())
+    if (!IsActive())
         return;
-    ListenerC4F304* listener = self->mScene->mNext->mNext->mScene->mListener;
+    StartListener* listener = mEntity->mCalls->mData->mOwner->mListener;
     TAIL_NEXT();
-    listener->OnActivated(world->mObjects, self, 0);
+    listener->OnStarted(world->mObjects, this, 0);
 }

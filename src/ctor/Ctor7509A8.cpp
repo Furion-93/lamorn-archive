@@ -63,8 +63,8 @@ Ret7509A8 Init7509A8(Obj7509A8* self, u8* a1) {
     At<u64>((void*)r0, 0x78) = v7;
     At<u64>((void*)r0, 0x80) = v8;
     At<u64>((void*)r0, 0x88) = v9;
-    u32 v10 = (u32)At<u8>((void*)m4, 0x31);
     u32 v11 = (u32)At<u8>((void*)m4, 0x30);
+    u32 v10 = (u32)At<u8>((void*)m4, 0x31);
     u32 v12 = (u32)At<u8>((void*)m4, 0x32);
     u32 v13 = (u32)At<u8>((void*)m4, 0x33);
     u32 v14 = (u32)At<u8>((void*)m4, 0x34);

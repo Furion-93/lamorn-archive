@@ -21,8 +21,43 @@ u32 InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
 // 0x7100F0CE4C
 u32 InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 <= (s32)0x49434D4Fu) {
-        if (v0 == 0x41434D50u) {
+    switch (v0) {
+        case 0x5844454C: {  // 'XDEL'
+            u64 v13 = self->mUnk48;
+            u64 m2;
+            if (v13 == 0) {
+                m2 = v13;
+            } else {
+                u64 r4 = ((u64 (*)(u64, void*))VtableEntry(v13, 0x8))(v13, (u8*)self + 0x40);
+                m2 = r4;
+            }
+            u32 v16 = self->mUnk80;
+            self->mUnk48 = 0;
+            if (v16 == 0) {
+                return m2;
+            } else {
+                return Fn_7100F0D9F0(self, a1);
+            }
+        }
+        case 0x49435456: {  // 'ICTV'
+            u64 v12 = At<u64>(self->mUnk00, 0x38);
+            return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v12)(self, a1, a2, v12, a4, a5, a6, a7);
+        }
+        case 0x49434D50: {  // 'ICMP'
+            u32 v7 = self->mUnk1C;
+            u32 t7 = v7 & 0xF8u;
+            self->mUnk1C = (u8)(v7 & 0xFFFFFFF7u);
+            if (!(self->mUnk20 != (u64)self)) {
+                self->mUnk1C = (u8)(v7 & 0xFFFFFFE7u);
+            }
+            if (t7 == 0xD8u) {
+                u64 v10 = At<u64>(self->mUnk00, 0x38);
+                return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v10)(self, a1, a2, v10, a4, a5, a6, a7);
+            } else {
+                return (u64)self;
+            }
+        }
+        case 0x41434D50: {  // 'ACMP'
             u32 v1 = self->mUnk1C;
             u32 t0 = v1 & 0xF8u;
             u64 v2 = self->mUnk20;
@@ -42,53 +77,12 @@ u32 InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             } else {
                 return (u64)self;
             }
-        } else {
-            if (v0 != 0x41435456u) {
-                return (u64)self;
-            } else {
-                u64 v6 = At<u64>(self->mUnk00, 0x38);
-                return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v6)(self, a1, a2, v6, a4, a5, a6, a7);
-            }
         }
-    } else {
-        if (v0 == 0x49434D50u) {
-            u32 v7 = self->mUnk1C;
-            u32 t7 = v7 & 0xF8u;
-            self->mUnk1C = (u8)(v7 & 0xFFFFFFF7u);
-            if (!(self->mUnk20 != (u64)self)) {
-                self->mUnk1C = (u8)(v7 & 0xFFFFFFE7u);
-            }
-            if (t7 == 0xD8u) {
-                u64 v10 = At<u64>(self->mUnk00, 0x38);
-                return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v10)(self, a1, a2, v10, a4, a5, a6, a7);
-            } else {
-                return (u64)self;
-            }
-        } else {
-            if (v0 == 0x49435456u) {
-                u64 v12 = At<u64>(self->mUnk00, 0x38);
-                return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v12)(self, a1, a2, v12, a4, a5, a6, a7);
-            } else {
-                if (v0 != 0x5844454Cu) {
-                    return (u64)self;
-                } else {
-                    u64 v13 = self->mUnk48;
-                    u64 m2;
-                    if (v13 == 0) {
-                        m2 = v13;
-                    } else {
-                        u64 r4 = ((u64 (*)(u64, void*))VtableEntry(v13, 0x8))(v13, (u8*)self + 0x40);
-                        m2 = r4;
-                    }
-                    u32 v16 = self->mUnk80;
-                    self->mUnk48 = 0;
-                    if (v16 == 0) {
-                        return m2;
-                    } else {
-                        return Fn_7100F0D9F0(self, a1);
-                    }
-                }
-            }
+        case 0x41435456: {  // 'ACTV'
+            u64 v6 = At<u64>(self->mUnk00, 0x38);
+            return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v6)(self, a1, a2, v6, a4, a5, a6, a7);
         }
+        default:
+            return (u64)self;
     }
 }

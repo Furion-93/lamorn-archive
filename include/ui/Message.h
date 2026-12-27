@@ -2,6 +2,7 @@
 // A message as a component's HandleMessage (vtable slot 6) gets it, and the handlers every component falls
 // back to. FireConnection (src/ui/FireConnection.cpp) builds it. The generic message ids are four letters,
 // the others hashes (tools/assets/known/msgs_*.tsv). Names are guesses.
+#include "memory/Alloc.h"
 #include "ui/Component.h"
 
 // the payload object behind a message: one value after the vtable

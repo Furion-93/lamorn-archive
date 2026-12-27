@@ -119,7 +119,7 @@ RetC57F28 InitC57F28(ObjC57F28* self) {
                 u32 v15 = At<u32>(l5, 0x10);
                 At<u32>(frame, 0x2C8) = v15;
                 u32 v16 = At<u32>(frame, 0x4);
-                u64 m8;
+                u32 m8;
                 u64 m6;
                 u64 m7;
                 if ((s32)(u32)l7 >= (s32)v16) {
@@ -309,7 +309,7 @@ RetC57F28 InitC57F28(ObjC57F28* self) {
         m56 = m52;
     }
     u64 v47 = At<u64>(frame, 0x2A8);
-    u64 m60;
+    u32 m60;
     if (v47 != 0) {
         u64 v48 = At<u64>(G_710182C348, 0x10);  // cold
         u64 v49 = At<u64>(G_710182C348, 0);  // cold

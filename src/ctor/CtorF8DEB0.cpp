@@ -54,7 +54,7 @@ u64 InitF8DEB0(ObjF8DEB0* self, u8* a1, f32 f0) {
     At<f32>(loc8, 0x24) = t2;
     Floats3f r1 = SafeNormalized(loc8 + 0x1C);
     u32 v8 = self->mUnk74;
-    u64 t3 = (u64)v8 & 0x1FFFFull;
+    u64 t3 = (u32)v8 & 0x1FFFFu;
     u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t3]);
     u64 v9 = At<u64>(t5, 0);
     u8* v10 = At<u8*>(v9, 0);
@@ -129,7 +129,7 @@ u64 InitF8DEB0(ObjF8DEB0* self, u8* a1, f32 f0) {
             u32 v25 = self->mUnk78;
             At<f32>(loc8, 0x34) = m1;
             At<f32>(loc8, 0x44) = m2;
-            u64 t30 = (u64)v25 & 0x1FFFFull;
+            u64 t30 = (u32)v25 & 0x1FFFFu;
             At<f32>(loc8, 0x54) = m0;
             u8* t32 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t30]);
             u64 v26 = At<u64>(t32, 0);

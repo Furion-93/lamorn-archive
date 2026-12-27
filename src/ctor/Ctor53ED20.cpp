@@ -29,7 +29,7 @@ u64 Get53ED20(Obj53ED20* self, u64 a1, f32 f0) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)a1 & 0x1FFFFull);
+        u64 t0 = (u32)a1 & 0x1FFFFu;
         u64 t1 = (u64)((u64)((u64)self + 0x570160) + (t0 << 4));
         u64 v0 = At<u64>((void*)t1, 0x0);
         if (v0 == 0) {
@@ -156,9 +156,8 @@ u64 Get53ED20(Obj53ED20* self, u64 a1, f32 f0) {
                     m20 = r1;
                     goto tail7;
                 }
-                u64 t9 = (u64)((u64)v15 & 0x1FFFFull);
-                u64 t10 = (u64)(t9 << 4);
-                u64 t11 = (u64)((u8*)self + 0x570160) + t10;
+                u64 t9 = (u32)v15 & 0x1FFFFu;
+                u64 t11 = (u64)&((u8 (*)[16])((u8*)self + 0x570160))[t9];
                 u64 v16 = At<u64>((void*)t11, 0x0);
                 if (v16 == 0) {
                     m20 = r1;

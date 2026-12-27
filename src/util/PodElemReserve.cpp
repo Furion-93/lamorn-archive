@@ -3,23 +3,12 @@
 #include "memory/Alloc.h"
 #include "memory/ThreadAlloc.h"
 #include "util/Heap.h"
+#include "util/PodElemReserve.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
-
-// CheckZero: a zero-byte request gives a null buffer instead of an allocation
-template <u64 Size, bool CheckZero>
+// CheckZero: a request for no bytes leaves the array without memory
+template <u64 Size, bool CheckZero = false>
 [[gnu::always_inline]] inline void ReservePodElems(PodElemArray<Size>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
@@ -44,71 +33,103 @@ template <u64 Size, bool CheckZero>
 void ReservePodElems3EC268(PodElemArray<0x20>* a, u64 count);  // 0x71003EC268
 
 // 0x71003EC268
-void ReservePodElems3EC268(PodElemArray<0x20>* a, u64 count) {
-    ReservePodElems<0x20, true>(a, count);
+void ReservePodElems3EC268(PodElemArray<0x20>* a, u64 count) {  // hot 100000
+    struct Elem {
+        struct {
+            u32 mWords[5];
+        } mUnk00;
+        u32 mUnk14, mUnk18;
+        u8 mUnk1C, mUnk1D, mUnk1E;
+    };
+    if ((u64)a->mCapacity >= count)
+        return;
+    Elem* data;  // count 50000
+    if (count * sizeof(Elem) == 0)  // count 50000
+        data = nullptr;  // cold
+    else  // count 50000
+        data = (Elem*)operator new[](count * sizeof(Elem), "NA(0)", nullptr);  // count 50000
+    Elem* src = (Elem*)a->mData;  // count 50000
+    if (a->mCount != 0) {  // count 50000
+        Elem* dst = data;  // cold
+        Elem* end = src + a->mCount;  // cold
+        do {  // cold
+            Elem* d = dst++;  // cold
+            Elem* e = src++;  // cold
+            d->mUnk00 = e->mUnk00;  // cold
+            d->mUnk14 = e->mUnk14;  // cold
+            d->mUnk18 = e->mUnk18;  // cold
+            d->mUnk1C = e->mUnk1C;  // cold
+            d->mUnk1D = e->mUnk1D;  // cold
+            d->mUnk1E = e->mUnk1E;  // cold
+        } while (src != end);  // cold
+        src = (Elem*)a->mData;  // cold
+    }
+    Free(src);  // count 50000
+    a->mData = (PodElem<0x20>*)data;  // count 50000
+    a->mCapacity = count;  // count 50000
 }
 
 void ReservePodElems4DAA24(PodElemArray<0x94>* a, u64 count);  // 0x71004DAA24
 
 // 0x71004DAA24
 void ReservePodElems4DAA24(PodElemArray<0x94>* a, u64 count) {
-    ReservePodElems<0x94, false>(a, count);
+    ReservePodElems<0x94>(a, count);
 }
 
 void ReservePodElems6330E4(PodElemArray<0x24>* a, u64 count);  // 0x71006330E4
 
 // 0x71006330E4
 void ReservePodElems6330E4(PodElemArray<0x24>* a, u64 count) {
-    ReservePodElems<0x24, false>(a, count);
+    ReservePodElems<0x24>(a, count);
 }
 
 void ReservePodElems537A70(PodElemArray<0x28>* a, u64 count);  // 0x7100537A70
 
 // 0x7100537A70
 void ReservePodElems537A70(PodElemArray<0x28>* a, u64 count) {
-    ReservePodElems<0x28, false>(a, count);
+    ReservePodElems<0x28>(a, count);
 }
 
 void ReservePodElems44A080(PodElemArray<0x28>* a, u64 count);  // 0x710044A080
 
 // 0x710044A080
 void ReservePodElems44A080(PodElemArray<0x28>* a, u64 count) {
-    ReservePodElems<0x28, false>(a, count);
+    ReservePodElems<0x28>(a, count);
 }
 
 void ReservePodElems3EC1C0(PodElemArray<0x70>* a, u64 count);  // 0x71003EC1C0
 
 // 0x71003EC1C0
 void ReservePodElems3EC1C0(PodElemArray<0x70>* a, u64 count) {
-    ReservePodElems<0x70, false>(a, count);
+    ReservePodElems<0x70>(a, count);
 }
 
 void ReservePodElems3D5888(PodElemArray<0x14>* a, u64 count);  // 0x71003D5888
 
 // 0x71003D5888
-void ReservePodElems3D5888(PodElemArray<0x14>* a, u64 count) {
-    ReservePodElems<0x14, true>(a, count);
+void ReservePodElems3D5888(PodElemArray<0x14>* a, u64 count) {  // hot 100000
+    ReserveEmptyPodElems<0x14>(a, count);  // inline ReserveEmptyPodElems
 }
 
 void ReservePodElems3D5728(PodElemArray<0x38>* a, u64 count);  // 0x71003D5728
 
 // 0x71003D5728
 void ReservePodElems3D5728(PodElemArray<0x38>* a, u64 count) {
-    ReservePodElems<0x38, false>(a, count);
+    ReservePodElems<0x38>(a, count);
 }
 
 void ReservePodElems5D5F50(PodElemArray<0x18>* a, u64 count);  // 0x71005D5F50
 
 // 0x71005D5F50
-void ReservePodElems5D5F50(PodElemArray<0x18>* a, u64 count) {
-    ReservePodElems<0x18, true>(a, count);
+void ReservePodElems5D5F50(PodElemArray<0x18>* a, u64 count) {  // hot 100000
+    ReserveEmptyPodElems<0x18>(a, count);  // inline ReserveEmptyPodElems
 }
 
 void ReservePodElems33E524(PodElemArray<0x18>* a, u64 count);  // 0x710033E524
 
 // 0x710033E524
-void ReservePodElems33E524(PodElemArray<0x18>* a, u64 count) {
-    ReservePodElems<0x18, true>(a, count);
+void ReservePodElems33E524(PodElemArray<0x18>* a, u64 count) {  // hot 100000
+    ReserveFilledPodElems<0x18>(a, count);  // inline ReserveFilledPodElems
 }
 
 void ReservePodElems65385C(PodElemArray<0xC>* a, u64 count);  // 0x710065385C
@@ -128,8 +149,8 @@ void ReservePodElems6537BC(PodElemArray<0xC>* a, u64 count) {  // hot
 void ReservePodElems587B70(PodElemArray<0x1C>* a, u64 count);  // 0x7100587B70
 
 // 0x7100587B70
-void ReservePodElems587B70(PodElemArray<0x1C>* a, u64 count) {
-    ReservePodElems<0x1C, false>(a, count);
+void ReservePodElems587B70(PodElemArray<0x1C>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x1C>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems35BC68(PodElemArray<0xC>* a, u64 count);  // 0x710035BC68
@@ -142,120 +163,120 @@ void ReservePodElems35BC68(PodElemArray<0xC>* a, u64 count) {  // hot
 void ReservePodElems70D360(PodElemArray<0x20>* a, u64 count);  // 0x710070D360
 
 // 0x710070D360
-void ReservePodElems70D360(PodElemArray<0x20>* a, u64 count) {
-    ReservePodElems<0x20, true>(a, count);
+void ReservePodElems70D360(PodElemArray<0x20>* a, u64 count) {  // hot 100000
+    ReserveEmptyPodElems<0x20>(a, count);  // inline ReserveEmptyPodElems
 }
 
 void ReservePodElems5DBDE4(PodElemArray<0x20>* a, u64 count);  // 0x71005DBDE4
 
 // 0x71005DBDE4
-void ReservePodElems5DBDE4(PodElemArray<0x20>* a, u64 count) {
-    ReservePodElems<0x20, true>(a, count);
+void ReservePodElems5DBDE4(PodElemArray<0x20>* a, u64 count) {  // hot 100000
+    ReserveEmptyPodElems<0x20>(a, count);  // inline ReserveEmptyPodElems
 }
 
 void ReservePodElems4B779C(PodElemArray<0x14>* a, u64 count);  // 0x71004B779C
 
 // 0x71004B779C
 void ReservePodElems4B779C(PodElemArray<0x14>* a, u64 count) {
-    ReservePodElems<0x14, false>(a, count);
+    ReservePodElems<0x14>(a, count);
 }
 
 void ReservePodElems3682AC(PodElemArray<0x14>* a, u64 count);  // 0x71003682AC
 
 // 0x71003682AC
-void ReservePodElems3682AC(PodElemArray<0x14>* a, u64 count) {
-    ReservePodElems<0x14, false>(a, count);
+void ReservePodElems3682AC(PodElemArray<0x14>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x14>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems2E73B8(PodElemArray<0x14>* a, u64 count);  // 0x71002E73B8
 
 // 0x71002E73B8
 void ReservePodElems2E73B8(PodElemArray<0x14>* a, u64 count) {
-    ReservePodElems<0x14, false>(a, count);
+    ReservePodElems<0x14>(a, count);
 }
 
 void ReservePodElems64ECA4(PodElemArray<0xC>* a, u64 count);  // 0x710064ECA4
 
 // 0x710064ECA4
-void ReservePodElems64ECA4(PodElemArray<0xC>* a, u64 count) {
-    ReservePodElems<0xC, false>(a, count);
+void ReservePodElems64ECA4(PodElemArray<0xC>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0xC>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems62785C(PodElemArray<0x18>* a, u64 count);  // 0x710062785C
 
 // 0x710062785C
-void ReservePodElems62785C(PodElemArray<0x18>* a, u64 count) {
-    ReservePodElems<0x18, false>(a, count);
+void ReservePodElems62785C(PodElemArray<0x18>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x18>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems5FCC94(PodElemArray<0xC>* a, u64 count);  // 0x71005FCC94
 
 // 0x71005FCC94
-void ReservePodElems5FCC94(PodElemArray<0xC>* a, u64 count) {
-    ReservePodElems<0xC, false>(a, count);
+void ReservePodElems5FCC94(PodElemArray<0xC>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0xC>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems449FE8(PodElemArray<0x18>* a, u64 count);  // 0x7100449FE8
 
 // 0x7100449FE8
-void ReservePodElems449FE8(PodElemArray<0x18>* a, u64 count) {
-    ReservePodElems<0x18, false>(a, count);
+void ReservePodElems449FE8(PodElemArray<0x18>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x18>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems3D59F4(PodElemArray<0xC>* a, u64 count);  // 0x71003D59F4
 
 // 0x71003D59F4
-void ReservePodElems3D59F4(PodElemArray<0xC>* a, u64 count) {
-    ReservePodElems<0xC, false>(a, count);
+void ReservePodElems3D59F4(PodElemArray<0xC>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0xC>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems3452B4(PodElemArray<0xC>* a, u64 count);  // 0x71003452B4
 
 // 0x71003452B4
-void ReservePodElems3452B4(PodElemArray<0xC>* a, u64 count) {
-    ReservePodElems<0xC, false>(a, count);
+void ReservePodElems3452B4(PodElemArray<0xC>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0xC>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems685438(PodElemArray<0x8>* a, u64 count) __asm__("Fn_7100685438");  // 0x7100685438
 
 // 0x7100685438
-void ReservePodElems685438(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+[[gnu::cold]] void ReservePodElems685438(PodElemArray<0x8>* a, u64 count) {
+    ReserveRarePodElems<0x8>(a, count);  // inline ReserveRarePodElems
 }
 
 void ReservePodElems66265C(PodElemArray<0x8>* a, u64 count);  // 0x710066265C
 
 // 0x710066265C
-void ReservePodElems66265C(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+[[gnu::cold]] void ReservePodElems66265C(PodElemArray<0x8>* a, u64 count) {
+    ReserveRareFilledPodElems<0x8>(a, count);  // inline ReserveRareFilledPodElems
 }
 
 void ReservePodElems5F40D4(PodElemArray<0xC>* a, u64 count);  // 0x71005F40D4
 
 // 0x71005F40D4
 void ReservePodElems5F40D4(PodElemArray<0xC>* a, u64 count) {
-    ReservePodElems<0xC, false>(a, count);
+    ReservePodElems<0xC>(a, count);
 }
 
 void ReservePodElems5B076C(PodElemArray<0x18>* a, u64 count);  // 0x71005B076C
 
 // 0x71005B076C
 void ReservePodElems5B076C(PodElemArray<0x18>* a, u64 count) {
-    ReservePodElems<0x18, false>(a, count);
+    ReservePodElems<0x18>(a, count);
 }
 
 void ReservePodElems57AB9C(PodElemArray<0x8>* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
 
 // 0x710057AB9C
-void ReservePodElems57AB9C(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+[[gnu::cold]] void ReservePodElems57AB9C(PodElemArray<0x8>* a, u64 count) {
+    ReserveRarePodElems<0x8>(a, count);  // inline ReserveRarePodElems
 }
 
 void ReservePodElems44CF64(PodElemArray<0x8>* a, u64 count);  // 0x710044CF64
 
 // 0x710044CF64
-void ReservePodElems44CF64(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+[[gnu::cold]] void ReservePodElems44CF64(PodElemArray<0x8>* a, u64 count) {
+    ReserveRareFilledPodElems<0x8>(a, count);  // inline ReserveRareFilledPodElems
 }
 
 void ReservePodElems3D84C8(PodElemArray<0x4>* a, u64 count);  // 0x71003D84C8
@@ -285,29 +306,29 @@ void ReservePodElems3D84C8(PodElemArray<0x4>* a, u64 count) {  // hot 1000
 void ReservePodElems3BD06C(PodElemArray<0x8>* a, u64 count);  // 0x71003BD06C
 
 // 0x71003BD06C
-void ReservePodElems3BD06C(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+[[gnu::cold]] void ReservePodElems3BD06C(PodElemArray<0x8>* a, u64 count) {
+    ReserveRarePodElems<0x8>(a, count);  // inline ReserveRarePodElems
 }
 
 void ReservePodElems67F638(PodElemArray<0x8>* a, u64 count);  // 0x710067F638
 
 // 0x710067F638
-void ReservePodElems67F638(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+void ReservePodElems67F638(PodElemArray<0x8>* a, u64 count) {  // hot 100000
+    ReserveFilledPodElems<0x8>(a, count);  // inline ReserveFilledPodElems
 }
 
 void ReservePodElems6487A8(PodElemArray<0x2>* a, u64 count);  // 0x71006487A8
 
 // 0x71006487A8
-void ReservePodElems6487A8(PodElemArray<0x2>* a, u64 count) {
-    ReservePodElems<0x2, true>(a, count);
+void ReservePodElems6487A8(PodElemArray<0x2>* a, u64 count) {  // hot 100000
+    ReserveEmptyPodElems<0x2>(a, count);  // inline ReserveEmptyPodElems
 }
 
 void ReservePodElems609944(PodElemArray<0x8>* a, u64 count);  // 0x7100609944
 
 // 0x7100609944
-void ReservePodElems609944(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, true>(a, count);
+[[gnu::cold]] void ReservePodElems609944(PodElemArray<0x8>* a, u64 count) {
+    ReserveCheckedPodElems<0x8>(a, count);  // inline ReserveCheckedPodElems
 }
 
 void ReservePodElems609C44(PodElemArray<0x4>* a, u64 count);  // 0x7100609C44
@@ -320,127 +341,155 @@ void ReservePodElems609C44(PodElemArray<0x4>* a, u64 count) {  // hot
 void ReservePodElems3F3A1C(PodElemArray<0x8>* a, u64 count);  // 0x71003F3A1C
 
 // 0x71003F3A1C
-void ReservePodElems3F3A1C(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+void ReservePodElems3F3A1C(PodElemArray<0x8>* a, u64 count) {  // hot 1000
+    typedef PodElem<0x8> T;
+    if ((u64)a->mCapacity >= count)
+        return;
+    T* data = (T*)operator new[](count * sizeof(T), "NA(0)", nullptr);  // count 300
+    T* src = a->mData;  // count 300
+    if (a->mCount != 0) {  // count 300
+        T* dst = data;  // cold
+#pragma clang loop unroll(disable)
+        for (s64 left = a->mCount * (s32)sizeof(T); left != 0; left -= sizeof(T))  // cold
+            *dst++ = *src++;  // cold
+        src = a->mData;  // cold
+    }
+    Free(src);  // count 300
+    a->mData = data;  // count 300
+    a->mCapacity = count;  // count 300
 }
 
 void ReservePodElems3E216C(PodElemArray<0x8>* a, u64 count);  // 0x71003E216C
 
 // 0x71003E216C
-void ReservePodElems3E216C(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+void ReservePodElems3E216C(PodElemArray<0x8>* a, u64 count) {  // hot 1000
+    typedef PodElem<0x8> T;
+    if ((u64)a->mCapacity >= count)
+        return;
+    T* data = (T*)operator new[](count * sizeof(T), "NA(0)", nullptr);  // count 300
+    T* src = a->mData;  // count 300
+    if (a->mCount != 0) {  // count 300
+        T* dst = data;  // cold
+#pragma clang loop unroll(disable)
+        for (s64 left = a->mCount * (s32)sizeof(T); left != 0; left -= sizeof(T))  // cold
+            *dst++ = *src++;  // cold
+        src = a->mData;  // cold
+    }
+    Free(src);  // count 300
+    a->mData = data;  // count 300
+    a->mCapacity = count;  // count 300
 }
 
 void ReservePodElems62A6A4(PodElemArray<0x4>* a, u64 count);  // 0x710062A6A4
 
 // 0x710062A6A4
-void ReservePodElems62A6A4(PodElemArray<0x4>* a, u64 count) {
-    ReservePodElems<0x4, false>(a, count);
+void ReservePodElems62A6A4(PodElemArray<0x4>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x4>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems60A080(PodElemArray<0x10>* a, u64 count);  // 0x710060A080
 
 // 0x710060A080
-void ReservePodElems60A080(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+void ReservePodElems60A080(PodElemArray<0x10>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x10>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems580F1C(PodElemArray<0x2>* a, u64 count);  // 0x7100580F1C
 
 // 0x7100580F1C
-void ReservePodElems580F1C(PodElemArray<0x2>* a, u64 count) {
-    ReservePodElems<0x2, false>(a, count);
+void ReservePodElems580F1C(PodElemArray<0x2>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x2>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems52A8DC(PodElemArray<0x10>* a, u64 count);  // 0x710052A8DC
 
 // 0x710052A8DC
-void ReservePodElems52A8DC(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+void ReservePodElems52A8DC(PodElemArray<0x10>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x10>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems4189CC(PodElemArray<0x10>* a, u64 count);  // 0x71004189CC
 
 // 0x71004189CC
-void ReservePodElems4189CC(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+void ReservePodElems4189CC(PodElemArray<0x10>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x10>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems418948(PodElemArray<0x2>* a, u64 count);  // 0x7100418948
 
 // 0x7100418948
-void ReservePodElems418948(PodElemArray<0x2>* a, u64 count) {
-    ReservePodElems<0x2, false>(a, count);
+void ReservePodElems418948(PodElemArray<0x2>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x2>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems35140C(PodElemArray<0x2>* a, u64 count);  // 0x710035140C
 
 // 0x710035140C
-void ReservePodElems35140C(PodElemArray<0x2>* a, u64 count) {
-    ReservePodElems<0x2, false>(a, count);
+void ReservePodElems35140C(PodElemArray<0x2>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x2>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems34519C(PodElemArray<0x10>* a, u64 count);  // 0x710034519C
 
 // 0x710034519C
-void ReservePodElems34519C(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+void ReservePodElems34519C(PodElemArray<0x10>* a, u64 count) {  // hot 100000
+    ReserveUncheckedPodElems<0x10>(a, count);  // inline ReserveUncheckedPodElems
 }
 
 void ReservePodElems6B937C(PodElemArray<0x10>* a, u64 count);  // 0x71006B937C
 
 // 0x71006B937C
 void ReservePodElems6B937C(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+    ReservePodElems<0x10>(a, count);
 }
 
 void ReservePodElems6900E0(PodElemArray<0x8>* a, u64 count) __asm__("Fn_71006900E0");  // 0x71006900E0
 
 // 0x71006900E0
 void ReservePodElems6900E0(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+    ReservePodElems<0x8>(a, count);
 }
 
 void ReservePodElems502A58(PodElemArray<0x10>* a, u64 count);  // 0x7100502A58
 
 // 0x7100502A58
 void ReservePodElems502A58(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+    ReservePodElems<0x10>(a, count);
 }
 
 void ReservePodElems40FA30(PodElemArray<0x8>* a, u64 count);  // 0x710040FA30
 
 // 0x710040FA30
 void ReservePodElems40FA30(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+    ReservePodElems<0x8>(a, count);
 }
 
 void ReservePodElems3F7F50(PodElemArray<0x8>* a, u64 count);  // 0x71003F7F50
 
 // 0x71003F7F50
 void ReservePodElems3F7F50(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+    ReservePodElems<0x8>(a, count);
 }
 
 void ReservePodElems35E860(PodElemArray<0x8>* a, u64 count) __asm__("Fn_710035E860");  // 0x710035E860
 
 // 0x710035E860
 void ReservePodElems35E860(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+    ReservePodElems<0x8>(a, count);
 }
 
 void ReservePodElems2D3C18(PodElemArray<0x8>* a, u64 count) __asm__("Fn_71002D3C18");  // 0x71002D3C18
 
 // 0x71002D3C18
 void ReservePodElems2D3C18(PodElemArray<0x8>* a, u64 count) {
-    ReservePodElems<0x8, false>(a, count);
+    ReservePodElems<0x8>(a, count);
 }
 
 void ReservePodElems2A9828(PodElemArray<0x10>* a, u64 count);  // 0x71002A9828
 
 // 0x71002A9828
 void ReservePodElems2A9828(PodElemArray<0x10>* a, u64 count) {
-    ReservePodElems<0x10, false>(a, count);
+    ReservePodElems<0x10>(a, count);
 }
 
 

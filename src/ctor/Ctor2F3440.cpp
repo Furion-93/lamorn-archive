@@ -78,7 +78,7 @@ u32 Get2F3440(Obj2F3440* self, u8* a1) {
             goto tail3;
         }
         {
-            u64 t4 = (u64)((u64)v9 & 0x1FFFFull);
+            u64 t4 = (u32)v9 & 0x1FFFFu;
             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v10 = At<u64>((void*)t6, 0x0);
@@ -338,7 +338,7 @@ u32 Get2F3440(Obj2F3440* self, u8* a1) {
                 goto tail15;
             }
             {
-                u64 t38 = (u64)((u64)v46 & 0x1FFFFull);
+                u64 t38 = (u32)v46 & 0x1FFFFu;
                 u64 t40 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t38];
                 u64 v47 = At<u64>((void*)t40, 0x0);
                 if (v47 == 0) {
@@ -419,7 +419,7 @@ u32 Get2F3440(Obj2F3440* self, u8* a1) {
                     m235 = m180;
                     goto tail15;
                 }
-                u64 t47 = (u64)((u64)v55 & 0x1FFFFull);
+                u64 t47 = (u32)v55 & 0x1FFFFu;
                 u64 t49 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t47];
                 u64 v56 = At<u64>((void*)t49, 0x0);
                 if (v56 == 0) {

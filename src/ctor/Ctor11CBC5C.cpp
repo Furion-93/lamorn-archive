@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -137,7 +138,7 @@ void Fn_71011CBC5C(Obj11CBC5C* self) {
     self->mUnkC8 = 0x7F7FFFFFFF7FFFFF;
     self->mUnkD0 = 0;
     self->mUnkD2 = 0;
-    self->mUnkD8 = kEmptyText;
+    self->mUnkD8 = Opaque(kEmptyText);
     self->mUnkE0 = 0;
     self->mUnkE8 = 0;
     self->mUnkF0 = 0;
@@ -158,8 +159,8 @@ void Fn_71011CBC5C(Obj11CBC5C* self) {
     self->mUnk158 = 0;
     self->mUnk160 = 0;
     self->mUnk168 = 0;
-    self->mUnk170 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk178 = 0;
+    self->mUnk170 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk17A = 0;
     self->mUnk180 = 0;
     self->mUnk188 = 0;
@@ -171,7 +172,7 @@ void Fn_71011CBC5C(Obj11CBC5C* self) {
     self->mUnk1B0 = 0;
     self->mUnk1B8 = 0;
     self->mUnk1C0 = 0;
-    self->mUnk1C8 = 0;
+    self->mUnk1C8 = 0;  // warm 1
     self->mUnk1D0 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk1D8 = 0;
     self->mUnk1DA = 0;
@@ -199,10 +200,10 @@ void Fn_71011CBC5C(Obj11CBC5C* self) {
     self->mUnk288 = 0;
     self->mUnk290 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk298 = 0;
-    self->mUnk29A = 0;
+    self->mUnk29A = 0;  // warm 100
     self->mUnk2A0 = 0;
     self->mUnk2A8 = 0x3200000000;
     self->mUnk2B0 = 0;
-    At<u64>(self, 0x2B4) = 0x100000000;
+    At<s64>(self, 0x2B4) = 0x100000000;
     self->mUnk2BC = 1;
 }

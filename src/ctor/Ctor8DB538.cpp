@@ -35,7 +35,7 @@ u32 Init8DB538(Obj8DB538* self, u8* a1) {
     if (v6 != 0) {
         m7 = 0;  // cold
     } else {
-        u64 t2 = (u64)((u8*)((u64)a1 + (((u64)self->mUnk158 & 0x1FFFFull) << 4))) + 0x570160ull;
+        u64 t2 = (u64)((u8*)((u64)a1 + (((u32)self->mUnk158 & 0x1FFFFu) << 4))) + 0x570160ull;
         u64 v8 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v8, 0x10))(v8);
         m7 = At<u8>(At<u64>(v8, 0x30), 0x65) == 0;
@@ -43,7 +43,7 @@ u32 Init8DB538(Obj8DB538* self, u8* a1) {
     self->mUnk13F = (u8)m7;
     u32 v13 = self->mUnk20;
     if ((u32)(v13 + 1) != 0) {
-        u64 t6 = (u64)((u8*)((u64)a1 + (((u64)self->mUnk158 & 0x1FFFFull) << 4))) + 0x570160ull;  // cold
+        u64 t6 = (u64)((u8*)((u64)a1 + (((u32)self->mUnk158 & 0x1FFFFu) << 4))) + 0x570160ull;  // cold
         u64 v15 = At<u64>(t6, 0);  // cold
         ((void (*)(u64))VtableEntry(v15, 0x10))(v15);  // cold
         Fn_710009B0B8((u8*)self + 0x18, a1, At<u64>(At<u64>(v15, 0x20), 0x38));  // cold

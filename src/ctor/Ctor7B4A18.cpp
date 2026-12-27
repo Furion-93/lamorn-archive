@@ -50,7 +50,7 @@ u32 Init7B4A18(Obj7B4A18* self, u64 a1, u8* a2, u64 a3) {
             u32 m7;
             u32 m9;
             u64 l0 = y3;
-            u64 l1 = 0;
+            u32 l1 = 0;
             u64 l2 = v9 << 4;
             u64 l3 = 0;
             u64 l4 = (u64)v10 + 0x8;

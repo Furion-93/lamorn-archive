@@ -32,9 +32,9 @@ Floats4f Get2D73F0(Obj2D73F0* self, u8* a1) {
     f32 t1 = v0 - v2;
     f32 t2 = v4 - v5;
     f32 t5 = __builtin_elementwise_fma(t2, t2, __builtin_elementwise_fma(t1, t1, t0 * t0));
-    v4f m0;
+    f32 m0;
     if (!(t5 > v6)) {
-        m0 = vsetq_lane_f32(1.0f, vdupq_n_f32(0), 0);  // cold
+        m0 = 1.0f;  // cold
     } else {
         v4f t6 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
         v4f t7 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t5, vdupq_n_f32(0), 0), 0), t6, 0);
@@ -42,11 +42,11 @@ Floats4f Get2D73F0(Obj2D73F0* self, u8* a1) {
         v4f t9 = vcombine_f32(vrecps_f32(vget_low_f32(t8), vget_low_f32(t7)), vdup_n_f32(0));
         v4f t10 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t9)), vdup_n_f32(0));
         v4f t11 = vcombine_f32(vrecps_f32(vget_low_f32(t10), vget_low_f32(t7)), vdup_n_f32(0));
-        m0 = vcombine_f32(vmul_f32(vget_low_f32(t10), vget_low_f32(t11)), vdup_n_f32(0));
+        m0 = vgetq_lane_f32(vcombine_f32(vmul_f32(vget_low_f32(t10), vget_low_f32(t11)), vdup_n_f32(0)), 0);
     }
-    f32 t13 = t1 * vgetq_lane_f32(m0, 0);
-    f32 t14 = t0 * vgetq_lane_f32(m0, 0);
-    f32 t15 = t2 * vgetq_lane_f32(m0, 0);
+    f32 t13 = t1 * m0;
+    f32 t14 = t0 * m0;
+    f32 t15 = t2 * m0;
     [[gnu::nodebug]] f32 t16 = v3 * t14;
     return {t13, t14, t15, __builtin_elementwise_fma(v5, t15, __builtin_elementwise_fma(v2, t13, t16))};
 }

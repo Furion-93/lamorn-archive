@@ -129,8 +129,8 @@ u64 Fn_7100924EE0(Obj924EE0* self, u8* a1, f32 f0) {
                 if ((u32)(v9 + 0x1u) == 0) {
                     m121 = (u64)(u64)self;
                 } else {
-                    u64 t6 = (u64)((u64)v9 & 0x1FFFFull);
-                    u64 t7 = (u64)((u64)(u64)a1 + (t6 << 4));
+                    u64 t6 = (u32)v9 & 0x1FFFFu;
+                    u64 t7 = (u64)&((u8 (*)[16])((u64)a1))[t6];
                     u64 t8 = (u64)((u8*)t7) + 0x570160ull;
                     u64 v10 = At<u64>((void*)t8, 0x0);
                     u64 m98;
@@ -292,7 +292,7 @@ u64 Fn_7100924EE0(Obj924EE0* self, u8* a1, f32 f0) {
                         m370 = l5;
                         m371 = l6;
                     } else {
-                        u64 t40 = (u64)((u64)v42 & 0x1FFFFull);
+                        u64 t40 = (u32)v42 & 0x1FFFFu;
                         u64 t42 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t40];
                         u64 v43 = At<u64>((void*)t42, 0x0);
                         f32 m351;

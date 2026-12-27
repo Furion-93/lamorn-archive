@@ -42,7 +42,7 @@ u64 Fn_710052824C(Obj52824C* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
             m31 = 0;  // cold
             m29 = (u64)self;  // cold
         } else {
-            u64 t0 = (u64)((u64)v3 & 0x1FFFFull);
+            u64 t0 = (u32)v3 & 0x1FFFFu;
             u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
             u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
             u64 v4 = At<u64>(t2, 0);
@@ -94,7 +94,7 @@ u64 Fn_710052824C(Obj52824C* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 m62 = 1;  // warm 1
                 m59 = m29;  // warm 1
             } else {
-                u64 t4 = (u64)((u64)v10 & 0x1FFFFull);
+                u64 t4 = (u32)v10 & 0x1FFFFu;
                 u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + t4));
                 u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
                 u64 v11 = At<u64>(t6, 0);

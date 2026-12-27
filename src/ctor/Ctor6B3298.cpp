@@ -1177,7 +1177,7 @@ Pair2 Fn_71006B3298(Obj6B3298* self) {
           At<u64>(loc8, 0x0) = t91;
           At<u64>(loc8, 0x8) = t89;
           u64 m476;
-          u64 l16 = (u64)v85;
+          u32 l16 = (u64)v85;
           for (;;) {
            Pair2 p25 = Fn_71005459A8(self);
            u64 r25 = p25.x;
@@ -1238,8 +1238,8 @@ Pair2 Fn_71006B3298(Obj6B3298* self) {
           At<u64>(loc8, 0x0) = t104;
           At<u64>(loc8, 0x8) = t102;
           u64 m496;
-          u64 l17 = m50;
-          u64 l18 = (u64)v93;
+          u32 l17 = m50;
+          u32 l18 = (u64)v93;
           for (;;) {
            Pair2 p26 = Fn_71005459A8(self);
            u64 r26 = p26.x;
@@ -1290,8 +1290,8 @@ Pair2 Fn_71006B3298(Obj6B3298* self) {
           At<u64>(loc8, 0x0) = t117;
           At<u64>(loc8, 0x8) = t115;
           u64 m538;
-          u64 l19 = m532;
-          u64 l20 = (u64)t114;
+          u32 l19 = m532;
+          u32 l20 = (u64)t114;
           for (;;) {
            Pair2 p27 = Fn_71005459A8(self);
            u64 r27 = p27.x;

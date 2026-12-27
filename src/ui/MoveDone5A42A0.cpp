@@ -1,48 +1,48 @@
-// A component that moves to a target position: once it is there (each axis within 0.0001), it calls
-// its listeners and sends the arrival state; when its timer runs past the limit first, it sends the
-// timeout state. Either way the move is reset. M: the shared reset tail is merged into the other
-// path than in the original (EQUAL). Names are guesses.
+// Whether a component that moves to a point has arrived (within 0.0001 on each axis) or has taken too long. It then
+// sends the state for that and ends the move; on arrival its listeners are called too. Names are guesses. M: the shared
+// reset tail is merged into the other path than in the original (EQUAL).
 #include "ui/Component.h"
 
-struct ListenerList7644A4;
-void CallListeners7644A4(ListenerList7644A4* list, void* a, u32 b);  // 0x71007644A4
+struct ArrivalListeners;
+void CallListeners(ArrivalListeners* list, void* a,
+                   u32 b) __asm__("_Z19CallListeners7644A4P18ListenerList7644A4Pvj");  // 0x71007644A4
 
-extern const u32 g_71013BEA44 __asm__("g_71013BEA44");  // 0x71013BEA44, state: arrived
-extern const f32 g_71013BEE0C __asm__("g_71013BEE0C");  // 0x71013BEE0C, 0.0001
-extern const u32 g_71013BE948 __asm__("g_71013BE948");  // 0x71013BE948, state: timed out
+extern const u32 kStateArrived __asm__("g_71013BEA44");   // 0x71013BEA44, state: arrived
+extern const f32 kSmall __asm__("g_71013BEE0C");          // 0x71013BEE0C, 0.0001
+extern const u32 kStateTimedOut __asm__("g_71013BE948");  // 0x71013BE948, state: timed out
 
-struct Target5A42A0 {
+struct Placement {
     u8 _00[0x3C];
     f32 x, y, z;  // 0x3C
 };
-struct EntityRef5A42A0 {
+struct PlacedEntity {
     u8 _00[0x18];
-    u32 mId;                  // 0x18
+    u32 mId;  // 0x18
     u8 _1C[0x38 - 0x1C];
-    Target5A42A0* mTarget;    // 0x38
+    Placement* mPlacement;  // 0x38
 };
-struct Limit5A42A0 {
+struct MoverProps {
     u8 _00[0x3C];
-    f32 mLimit;  // 0x3C
+    f32 mTimeLimit;  // 0x3C
 };
 
-struct Mover5A42A0 : CEntityComponent {
+struct Mover : CEntityComponent {
     u8 _28[8];
-    Limit5A42A0* mLimit;           // 0x30
+    MoverProps* mProps;  // 0x30
     u8 _38[0xC0 - 0x38];
-    ListenerList7644A4* mListeners;  // 0xC0
+    ArrivalListeners* mListeners;  // 0xC0
     u8 _C8[0xD8 - 0xC8];
-    f32 mX, mY, mZ;                // 0xD8
-    bool mMoving;                  // 0xE4
-    u64 mE8;                       // 0xE8
-    u32 mF0;                       // 0xF0
-    s32 mF4;                       // 0xF4
-    f32 mTime;                     // 0xF8
+    f32 mTargetX, mTargetY, mTargetZ;  // 0xD8
+    bool mMoving;                      // 0xE4
+    u64 mE8;                           // 0xE8
+    u32 mF0;                           // 0xF0
+    s32 mF4;                           // 0xF4
+    f32 mMoveTime;                     // 0xF8
     u8 _FC;
-    bool mFD;                      // 0xFD
+    bool mFD;  // 0xFD
 
     void Finish(u32 state, StateContext* ctx) {
-        mTime = 0.0f;
+        mMoveTime = 0.0f;
         mE8 = 0;
         mF0 = 0;
         mF4 = -1;
@@ -51,26 +51,28 @@ struct Mover5A42A0 : CEntityComponent {
     }
 };
 
-void MoveDone5A42A0(Mover5A42A0* self, StateContext* ctx) __asm__("fn_71005A42A0");
+void CheckMove(Mover* self, StateContext* ctx) __asm__("fn_71005A42A0");
 
-static inline f32 Abs5A42A0(f32 v) { return __builtin_fabsf(v); }
+static inline f32 Abs(f32 v) { return __builtin_fabsf(v); }
 
 // 0x71005A42A0
-void MoveDone5A42A0(Mover5A42A0* self, StateContext* ctx) {
+void CheckMove(Mover* self, StateContext* ctx) {
     if (self->mMoving) {  // hot
-        EntityRef5A42A0* ref = (EntityRef5A42A0*)self->mEntity;
-        Target5A42A0* t = ref->mTarget;
-        if (Abs5A42A0(self->mX - t->x) < g_71013BEE0C &&
-            Abs5A42A0(self->mY - t->y) < g_71013BEE0C &&  // cold
-            Abs5A42A0(self->mZ - t->z) < g_71013BEE0C) {  // cold
-            CallListeners7644A4((ListenerList7644A4*)&self->mListeners, ctx, ref->mId);  // cold
-            self->mMoving = false;  // cold
-            self->Finish(g_71013BEA44, ctx);  // cold
-            return;  // cold
+        PlacedEntity* entity = (PlacedEntity*)self->mEntity;
+        Placement* at = entity->mPlacement;
+        // clang-format off
+        if (Abs(self->mTargetX - at->x) < kSmall &&
+            Abs(self->mTargetY - at->y) < kSmall &&  // cold
+            Abs(self->mTargetZ - at->z) < kSmall) {  // cold
+            // clang-format on
+            CallListeners((ArrivalListeners*)&self->mListeners, ctx, entity->mId);  // cold
+            self->mMoving = false;                                                  // cold
+            self->Finish(kStateArrived, ctx);                                       // cold
+            return;                                                                 // cold
         }
     }
-    if (self->mTime >= self->mLimit->mLimit) {
-        self->mMoving = false;  // cold
-        self->Finish(g_71013BE948, ctx);  // cold
+    if (self->mMoveTime >= self->mProps->mTimeLimit) {
+        self->mMoving = false;              // cold
+        self->Finish(kStateTimedOut, ctx);  // cold
     }
 }

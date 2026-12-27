@@ -88,8 +88,8 @@ f32 Fn_7100062AC0(Obj62AC0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2
         f32 m113;
         u64 m114;
         if ((u32)(v5 + 0x1u) != 0) {
-            u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
-            u64 t6 = (u64)((u64)(u64)self + (t5 << 4));
+            u64 t5 = (u32)v5 & 0x1FFFFu;
+            u64 t6 = (u64)&((u8 (*)[16])((u64)self))[t5];
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v6 = At<u64>((void*)t7, 0x0);
             f32 m82;
@@ -322,8 +322,8 @@ f32 Fn_7100062AC0(Obj62AC0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2
         f32 m235;
         u64 m236;
         if ((u32)(v30 + 0x1u) != 0) {
-            u64 t15 = (u64)((u64)v30 & 0x1FFFFull);
-            u64 t16 = (u64)((u64)(u64)self + (t15 << 4));
+            u64 t15 = (u32)v30 & 0x1FFFFu;
+            u64 t16 = (u64)&((u8 (*)[16])((u64)self))[t15];
             u64 t17 = (u64)((u8*)t16) + 0x570160ull;
             u64 v31 = At<u64>((void*)t17, 0x0);
             f32 m205;
@@ -545,8 +545,8 @@ f32 Fn_7100062AC0(Obj62AC0* self, u8* a1, u64 a2, u8* a3, f32 f0, f32 f1, f32 f2
         tail10:;
         u32 v53 = At<u32>((void*)m262, 0x0);
         if ((u32)(v53 + 0x1u) != 0) {
-            u64 t31 = (u64)((u64)v53 & 0x1FFFFull);
-            u64 t32 = (u64)((u64)(u64)self + (t31 << 4));
+            u64 t31 = (u32)v53 & 0x1FFFFu;
+            u64 t32 = (u64)&((u8 (*)[16])((u64)self))[t31];
             u64 t33 = (u64)((u8*)t32) + 0x570160ull;
             u64 v54 = At<u64>((void*)t33, 0x0);
             u64 m271;

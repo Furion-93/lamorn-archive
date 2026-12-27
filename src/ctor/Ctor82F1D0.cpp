@@ -15,14 +15,12 @@ struct Ret82F1D0 {
     u8 mPad0[0x18];
 };
 
-Ret82F1D0 Init82F1D0(Obj82F1D0* self, u64 a1, u64 a2, u64 a3, f32 f0);
+Ret82F1D0 Init82F1D0(u32 self, u32 a1, u32 a2, u64 a3, f32 f0) __asm__("_Z10Init82F1D0P9Obj82F1D0mmmf");
 
 // 0x710082F1D0
-Ret82F1D0 Init82F1D0(Obj82F1D0* self, u64 a1, u64 a2, u64 a3, f32 f0) {
+Ret82F1D0 Init82F1D0(u32 self, u32 a1, u32 a2, u64 a3, f32 f0) {
     Ret82F1D0 ret;
-    u32 t0 = (u32)(((u32)a1 == 2) ? 1 : 0);
-    u32 t2 = (u32)(((u32)a1 == 1) ? 1 : (t0 << 1));
-    u32 t3 = (u32)(((u32)a1 == 0) ? (u32)a1 : t2);
-    new (&ret) Result(Fn_710082F790((u64)t3, (u64)(u32)(u64)self, (u64)(u32)a1, (u64)(u32)a2, a3, f0));
+    u32 t3 = (u32)((a1 == 0) ? a1 : (u32)((u32)((a1 == 1) ? 1 : ((u32)((u32)((a1 == 2) ? 1 : 0)) << 1))));
+    new (&ret) Result(Fn_710082F790((u64)t3, self, (u64)a1, (u64)a2, a3, f0));
     return ret;
 }

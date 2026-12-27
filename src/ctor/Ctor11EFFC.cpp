@@ -317,7 +317,7 @@ void Init11EFFC(Obj11EFFC* self, u8* a1, u8* a2) {
         self->mUnk54 = m38;
     }
     if (!(m38 == 0)) {
-        u64 l4 = (u64)m38;
+        u32 l4 = (u64)m38;
         for (;;) {
             Fn_7100144F8C((frame + 0x10), a1);
             u32 v73 = self->mUnk50;

@@ -138,7 +138,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                                     u32 t11 = (u32)(((s32)v24 < (s32)0x8u) ? v24 : 0x8u);  // cold
                                     if (!(t11 == 0)) {  // cold
                                         u64 t12 = (u64)(s32)t11;  // cold
-                                        u64 l0 = 0x0;  // cold
+                                        u32 l0 = 0x0;  // cold
                                         u64 l1 = 0x0;  // cold
                                         u64 l2 = t12;  // cold
                                         for (;;) {  // cold
@@ -310,7 +310,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                                 u32 t42 = (u32)(((s32)v69 < (s32)0x8u) ? v69 : 0x8u);  // cold
                                 if (!(t42 == 0)) {  // cold
                                     u64 t43 = (u64)(s32)t42;  // cold
-                                    u64 l3 = 0x0;  // cold
+                                    u32 l3 = 0x0;  // cold
                                     u64 l4 = 0x0;  // cold
                                     u64 l5 = t43;  // cold
                                     for (;;) {  // cold
@@ -487,7 +487,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                                 u32 t73 = (u32)(((s32)v116 < (s32)0x8u) ? v116 : 0x8u);  // cold
                                 if (!(t73 == 0)) {  // cold
                                     u64 t74 = (u64)(s32)t73;  // cold
-                                    u64 l6 = 0x0;  // cold
+                                    u32 l6 = 0x0;  // cold
                                     u64 l7 = 0x0;  // cold
                                     u64 l8 = t74;  // cold
                                     for (;;) {  // cold
@@ -659,7 +659,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                             u32 t104 = (u32)(((s32)v161 < (s32)0x8u) ? v161 : 0x8u);  // cold
                             if (!(t104 == 0)) {  // cold
                                 u64 t105 = (u64)(s32)t104;  // cold
-                                u64 l9 = 0x0;  // cold
+                                u32 l9 = 0x0;  // cold
                                 u64 l10 = 0x0;  // cold
                                 u64 l11 = t105;  // cold
                                 for (;;) {  // cold
@@ -834,7 +834,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                         u32 t135 = (u32)(((s32)v207 < (s32)0x8u) ? v207 : 0x8u);  // cold
                         if (!(t135 == 0)) {  // cold
                             u64 t136 = (u64)(s32)t135;  // cold
-                            u64 l12 = 0x0;  // cold
+                            u32 l12 = 0x0;  // cold
                             u64 l13 = 0x0;  // cold
                             u64 l14 = t136;  // cold
                             for (;;) {  // cold
@@ -1007,7 +1007,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                             u32 t166 = (u32)(((s32)v253 < (s32)0x8u) ? v253 : 0x8u);  // cold
                             if (!(t166 == 0)) {  // cold
                                 u64 t167 = (u64)(s32)t166;  // cold
-                                u64 l15 = 0x0;  // cold
+                                u32 l15 = 0x0;  // cold
                                 u64 l16 = 0x0;  // cold
                                 u64 l17 = t167;  // cold
                                 for (;;) {  // cold
@@ -1189,7 +1189,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                                 u32 t197 = (u32)(((s32)v302 < (s32)0x8u) ? v302 : 0x8u);  // cold
                                 if (!(t197 == 0)) {  // cold
                                     u64 t198 = (u64)(s32)t197;  // cold
-                                    u64 l18 = 0x0;  // cold
+                                    u32 l18 = 0x0;  // cold
                                     u64 l19 = 0x0;  // cold
                                     u64 l20 = t198;  // cold
                                     for (;;) {  // cold
@@ -1361,7 +1361,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                             u32 t228 = (u32)(((s32)v347 < (s32)0x8u) ? v347 : 0x8u);  // cold
                             if (!(t228 == 0)) {  // cold
                                 u64 t229 = (u64)(s32)t228;  // cold
-                                u64 l21 = 0x0;  // cold
+                                u32 l21 = 0x0;  // cold
                                 u64 l22 = 0x0;  // cold
                                 u64 l23 = t229;  // cold
                                 for (;;) {  // cold
@@ -1538,7 +1538,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                             u32 t259 = (u32)(((s32)v394 < (s32)0x8u) ? v394 : 0x8u);  // cold
                             if (!(t259 == 0)) {  // cold
                                 u64 t260 = (u64)(s32)t259;  // cold
-                                u64 l24 = 0x0;  // cold
+                                u32 l24 = 0x0;  // cold
                                 u64 l25 = 0x0;  // cold
                                 u64 l26 = t260;  // cold
                                 for (;;) {  // cold
@@ -1710,7 +1710,7 @@ void Fn_710102BD7C(Obj102BD7C* self, u64 a1, u32 a2) {
                         u32 t290 = (u32)(((s32)v439 < (s32)0x8u) ? v439 : 0x8u);
                         if (!(t290 == 0)) {
                             u64 t291 = (u64)(s32)t290;
-                            u64 l27 = 0x0;
+                            u32 l27 = 0x0;
                             u64 l28 = 0x0;
                             u64 l29 = t291;
                             for (;;) {

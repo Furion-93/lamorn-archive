@@ -44,7 +44,7 @@ u32 Init6B770C(Obj6B770C* self, u8* a1) {
             Fn_7100710E44(self);
         }
         u32 v2 = self->mUnk48;
-        u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);
+        u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);
         u64 v3 = At<u64>(t3, 0);
         u8* v4 = At<u8*>(v3, 0);
         ((void (*)(u64))At<u64>(v4, 0x10))(v3);
@@ -63,7 +63,7 @@ u32 Init6B770C(Obj6B770C* self, u8* a1) {
             }
         }
         u32 v10 = self->mUnk48;
-        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v10 & 0x1FFFFull)]);
+        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v10 & 0x1FFFFu)]);
         u64 v11 = At<u64>(t6, 0);
         u8* v12 = At<u8*>(v11, 0);
         ((void (*)(u64))At<u64>(v12, 0x10))(v11);

@@ -194,8 +194,8 @@ u64 InitD20794(f32 f0, f32 f1, f32 f2, f32 f3, ObjD20794* self, u8* a1) {
                 m64 = 0x0;  // cold
                 m62 = (u64)(u64)self;  // cold
             } else {
-                u64 t18 = (u64)((u64)v15 & 0x1FFFFull);
-                u64 t19 = (u64)((u64)(u64)a1 + (t18 << 4));
+                u64 t18 = (u32)v15 & 0x1FFFFu;
+                u64 t19 = (u64)&((u8 (*)[16])((u64)a1))[t18];
                 u64 t20 = (u64)((u8*)t19) + 0x570160ull;
                 u64 v16 = At<u64>((void*)t20, 0x0);
                 u64 m57;

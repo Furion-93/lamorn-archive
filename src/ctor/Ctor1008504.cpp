@@ -15,9 +15,12 @@ u64 Fn_7101008504(Obj1008504* self) __asm__("Fn_7101008504");
 
 // 0x7101008504
 u64 Fn_7101008504(Obj1008504* self) {
+    asm volatile("" : : "r"(Vtable_71017DA318));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_71017DA318;
     self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     Settings76BBA4_Reset((u8*)self + 0x18);
     return Fn_71011D8AD8((u8*)self + 0x54);
 }

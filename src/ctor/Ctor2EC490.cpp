@@ -89,7 +89,7 @@ u32 Get2EC490(Obj2EC490* self, u64 a1, u64 a2, u8* a3, f32 f0) {
             goto tail2;
         }
         {
-            u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
+            u64 t5 = (u32)v6 & 0x1FFFFu;
             u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v7 = At<u64>((void*)t7, 0x0);

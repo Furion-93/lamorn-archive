@@ -122,7 +122,7 @@ void Init1271B60(Obj1271B60* self, u8* a1, u64 a2, u8* a3, f32 f0) {
       {
        u32 v6 = self->mUnk1060;
        if (!((u32)(v6 + 0x1u) == 0)) {
-        u64 t6 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t6 = (u32)v6 & 0x1FFFFu;
         u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t6];
         u64 v7 = At<u64>((void*)t8, 0x0);
         if (!(v7 == 0)) {
@@ -183,7 +183,7 @@ void Init1271B60(Obj1271B60* self, u8* a1, u64 a2, u8* a3, f32 f0) {
             tail3:;
             u32 v15 = At<u32>((void*)m11, 0x0);
             if (!((u32)(v15 + 0x1u) == 0)) {
-             u64 t15 = (u64)((u64)v15 & 0x1FFFFull);
+             u64 t15 = (u32)v15 & 0x1FFFFu;
              u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
              u64 v16 = At<u64>((void*)t17, 0x0);
              if (!(v16 == 0)) {
@@ -444,8 +444,8 @@ void Init1271B60(Obj1271B60* self, u8* a1, u64 a2, u8* a3, f32 f0) {
         tail5:;
         u32 v62 = At<u32>((void*)m119, 0x0);
         if (!((u32)(v62 + 0x1u) == 0)) {
-         u64 t55 = (u64)((u64)v62 & 0x1FFFFull);
-         u64 t56 = (u64)((u64)(u64)a1 + (t55 << 4));
+         u64 t55 = (u32)v62 & 0x1FFFFu;
+         u64 t56 = (u64)&((u8 (*)[16])((u64)a1))[t55];
          u64 t57 = (u64)((u8*)t56) + 0x570160ull;
          u64 v63 = At<u64>((void*)t57, 0x0);
          if (!(v63 == 0)) {

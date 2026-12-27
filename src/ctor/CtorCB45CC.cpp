@@ -129,7 +129,7 @@ u64 Fn_7100CB45CC(ObjCB45CC* self, u64 a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v9 + 1) == 0) {
         m31 = m8;
     } else {
-        u8* t10 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v9 & 0x1FFFFull)));
+        u8* t10 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v9 & 0x1FFFFu)));
         u8* t11 = (u8*)((u64)(t10) + 0x570160ull);
         u64 v10 = At<u64>(t11, 0);
         u64 m29;

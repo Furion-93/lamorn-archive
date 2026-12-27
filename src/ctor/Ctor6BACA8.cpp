@@ -129,7 +129,7 @@ u64 Fn_71006BACA8(Obj6BACA8* self, u8* a1) {
             u32 v7 = At<u32>((void*)m10, 0x0);
             u32 m62;
             u64 m39;
-            u64 m63;
+            u32 m63;
             u64 m24;
             u64 m48;
             if ((u32)(v7 + 0x1u) == 0) {
@@ -138,8 +138,8 @@ u64 Fn_71006BACA8(Obj6BACA8* self, u8* a1) {
                 goto tail4;
             }
             {
-                u64 t7 = (u64)((u64)v7 & 0x1FFFFull);
-                u64 t8 = (u64)((u64)(u64)a1 + (t7 << 4));
+                u64 t7 = (u32)v7 & 0x1FFFFu;
+                u64 t8 = (u64)&((u8 (*)[16])((u64)a1))[t7];
                 u64 t9 = (u64)((u8*)t8) + 0x570160ull;
                 u64 v8 = At<u64>((void*)t9, 0x0);
                 if (v8 == 0) {

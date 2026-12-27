@@ -21,19 +21,19 @@ void Init136C124(Obj136C124* self, u8* a1);
 
 // 0x710136C124
 void Init136C124(Obj136C124* self, u8* a1) {
-    alignas(8) u8 loc28[0x8];
-    alignas(8) u8 loc8[0x20];
-    PruneEntries406FE8(self);
-    At<void*>(loc8, 0) = self;
+    auto* keep = a1;
+    alignas(4) u8 loc28[0x8];
+    alignas(4) u8 loc8[0x20];
+    PruneEntries406FE8(self);  // warm 100
+    u8* v0 = At<u8*>((u64)((keep) + 0x6F0270ull), 0);
+    At<void*>(loc8, 0) = self;  // cold
     At<void*>(loc8, 0x8) = G_710136C1C0;
-    u64 t0 = (u64)(a1) + 0x6F0270ull;
-    u8* v0 = At<u8*>(t0, 0);
-    At<u64>(loc8, 0x10) = 0;
+    At<u64>(loc8, 0x10) = 0;  // cold
     At<u64>(loc8, 0x18) = 0;
     new (loc28) Result(Fn_71009F2358(v0 + 0x8, loc8));
-    u64 v1 = At<u64>(loc28, 0);
-    At<u64>(loc28, 0) = 0;
+    u64 v1 = At<u64>(loc28, 0);  // warm 100
     u64 v2 = self->mUnk38;
+    At<u64>(loc28, 0) = 0;  // cold
     if (v2 != v1) {
         self->mUnk38 = v1;  // cold
         if (v2 != 0) {  // cold
@@ -41,7 +41,7 @@ void Init136C124(Obj136C124* self, u8* a1) {
             u64 v5 = At<u64>(loc28, 0);
             if (v5 != 0) {
                 At<u64>(loc28, 0) = 0;
-                ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);
+                ((u64 (*)(s64))VtableEntry(v5, 0x8))(v5);
             }
         }
     }

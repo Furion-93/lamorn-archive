@@ -272,7 +272,7 @@ u32 InitCFEDFC(ObjCFEDFC* self, u64 a1) {
                         At<f32>(loc8, 0x2C) = vgetq_lane_f32(m59, 0);  // warm 1
                         At<f32>(loc8, 0x30) = m55;  // warm 1
                         At<f32>(loc8, 0x34) = m56;  // warm 1
-                        u64 t60 = (u64)((u64)v28 & 0x1FFFFull);  // warm 1
+                        u64 t60 = (u32)v28 & 0x1FFFFu;  // warm 1
                         u64 t61 = (u64)((Stride<16>*)(u64)a1 + t60);  // warm 1
                         u64 t62 = (u64)((u8*)t61) + 0x570160ull;  // warm 1
                         u64 v29 = At<u64>((void*)t62, 0x0);  // warm 1
@@ -475,7 +475,7 @@ u32 InitCFEDFC(ObjCFEDFC* self, u64 a1) {
                     At<f32>(loc8, 0x2C) = vgetq_lane_f32(m98, 0);
                     At<f32>(loc8, 0x30) = m94;
                     At<f32>(loc8, 0x34) = m95;
-                    u64 t108 = (u64)((u64)v55 & 0x1FFFFull);
+                    u64 t108 = (u32)v55 & 0x1FFFFu;
                     u64 t109 = (u64)((Stride<16>*)(u64)a1 + t108);
                     u64 t110 = (u64)((u8*)t109) + 0x570160ull;
                     u64 v56 = At<u64>((void*)t110, 0x0);

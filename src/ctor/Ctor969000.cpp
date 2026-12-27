@@ -820,7 +820,7 @@ u64 Fn_7100969000(Obj969000* self, u8* a1) {
                                                 if (!((u32)t88 < 0x8u)) {  // warm 34
                                                     u64 l44 = m149;  // warm 34
                                                     u64 l45 = m150;  // warm 34
-                                                    u64 l46 = (u64)m151;  // warm 34
+                                                    u32 l46 = (u64)m151;  // warm 34
                                                     for (;;) {  // warm 34
                                                         u32 v104 = (u32)At<u8>((void*)l45, 0x0);  // warm 34
                                                         u32 t92 = (u32)((u32)l46 - 0x8u);  // warm 34

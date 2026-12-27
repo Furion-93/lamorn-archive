@@ -46,7 +46,7 @@ u64 InitFB177C(ObjFB177C* self, u8* a1, u32 a2, u8* a3) {
             if ((u32)(v4 + 0x1u) == 0) {
                 m6 = 0x0;
             } else {
-                u64 t1 = (u64)((u64)v4 & 0x1FFFFull);
+                u64 t1 = (u32)v4 & 0x1FFFFu;
                 u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
                 u64 v5 = At<u64>((void*)t3, 0x0);
                 u64 m3;

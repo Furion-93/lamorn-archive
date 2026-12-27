@@ -97,7 +97,7 @@ void Fn_710062FF80(Obj62FF80* self, u8* a1, u8* a2, f32 f0) {
     if ((u32)(v5 + 0x1u) == 0) {
         m67 = self;
     } else {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t8 = (u32)v5 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)self + 0x570160))[t8];
         u64 v6 = At<u64>((void*)t10, 0x0);
         if (!(v6 == 0)) {
@@ -179,7 +179,7 @@ void Fn_710062FF80(Obj62FF80* self, u8* a1, u8* a2, f32 f0) {
                                 m44 = 0x1;  // cold
                                 m41 = r1;  // cold
                             } else {
-                                u64 t23 = (u64)((u64)v23 & 0x1FFFFull);
+                                u64 t23 = (u32)v23 & 0x1FFFFu;
                                 u64 t25 = (u64)&((Elem10*)((u8*)self + 0x570160))[t23];
                                 u64 v24 = At<u64>((void*)t25, 0x0);
                                 u32 m40;

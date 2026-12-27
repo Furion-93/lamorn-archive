@@ -53,7 +53,7 @@ u32 Fn_71004D3944(Obj4D3944* self, u64 a1) {
                     At<f32>(loc4, 0) = r1.f0;
                     At<f32>(loc4, 0x4) = r1.f1;
                     At<f32>(loc4, 0x8) = r1.f2;
-                    u64 t0 = (u64)v4 & 0x1FFFFull;
+                    u64 t0 = (u32)v4 & 0x1FFFFu;
                     u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
                     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
                     u64 v5 = At<u64>(t2, 0);
@@ -63,7 +63,7 @@ u32 Fn_71004D3944(Obj4D3944* self, u64 a1) {
                 }
                 m53 = m4;
             } else {
-                u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v2 & 0x1FFFFull)));
+                u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v2 & 0x1FFFFu)));
                 u8* t5 = (u8*)((u64)(t4) + 0x570160ull);
                 u64 v8 = At<u64>(t5, 0);
                 f32 m38;
@@ -119,7 +119,7 @@ u32 Fn_71004D3944(Obj4D3944* self, u64 a1) {
                     At<f32>(loc4, 0) = r5.f0;
                     At<f32>(loc4, 0x4) = r5.f1;
                     At<f32>(loc4, 0x8) = r5.f2;
-                    u64 t8 = (u64)v21 & 0x1FFFFull;
+                    u64 t8 = (u32)v21 & 0x1FFFFu;
                     u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + t8));
                     u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
                     u64 v22 = At<u64>(t10, 0);

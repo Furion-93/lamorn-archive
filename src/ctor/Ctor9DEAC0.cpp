@@ -22,7 +22,7 @@ u64 Init9DEAC0(Obj9DEAC0* self, u8* a1) {
     alignas(16) u8 frame[0x20];
     u64 r0 = Fn_71009DEBE0(self, a1);
     if ((((u32)r0 >> 0) & 1) == 0) {
-        u8* t1 = (u8*)((u64)((u64)((u64)a1 + 0x38) + (((u64)self->mUnk18 & 0x1FFFFull) << 4)));  // cold
+        u8* t1 = (u8*)((u64)((u64)((u64)a1 + 0x38) + (((u32)self->mUnk18 & 0x1FFFFu) << 4)));  // cold
         u64 t2 = (u64)(t1) + 0x570128ull;  // cold
         u64 v1 = At<u64>(t2, 0);  // cold
         ((void (*)(u64))VtableEntry(v1, 0x10))(v1);  // cold

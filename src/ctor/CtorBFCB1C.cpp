@@ -24,7 +24,7 @@ u64 GetBFCB1C(ObjBFCB1C* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         return (u64)self;
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         if (v1 == 0) {
@@ -46,7 +46,7 @@ u64 GetBFCB1C(ObjBFCB1C* self, u8* a1) {
                         if ((u32)(v6 + 1) == 0) {
                             m3 = 0;  // cold
                         } else {
-                            u64 t4 = (u64)v6 & 0x1FFFFull;
+                            u64 t4 = (u32)v6 & 0x1FFFFu;
                             u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                             u8* v7 = At<u8*>(t6, 0);
                             u64 m2;
@@ -75,7 +75,7 @@ u64 GetBFCB1C(ObjBFCB1C* self, u8* a1) {
                         if ((u32)(v11 + 1) == 0) {
                             return r0;
                         } else {
-                            u64 t8 = (u64)v11 & 0x1FFFFull;
+                            u64 t8 = (u32)v11 & 0x1FFFFu;
                             u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
                             u8* v12 = At<u8*>(t10, 0);
                             if (v12 == 0) {
@@ -100,7 +100,7 @@ u64 GetBFCB1C(ObjBFCB1C* self, u8* a1) {
                                                 } else {
                                                     u32 v17 = At<u16>(v15, 0x8C);
                                                     if (((v17 >> 8) & 1) != 0) {
-                                                        u64 t12 = (u64)self->mUnkD8 & 0x1FFFFull;  // cold
+                                                        u64 t12 = (u32)self->mUnkD8 & 0x1FFFFu;  // cold
                                                         u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);  // cold
                                                         u64 v19 = At<u64>(t14, 0);  // cold
                                                         u8* v20 = At<u8*>(v19, 0);  // cold

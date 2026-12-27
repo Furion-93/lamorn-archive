@@ -30,7 +30,7 @@ struct Arg1_10E7C34 {
 u64 Fn_71010E7C34(Obj10E7C34* self, Arg1_10E7C34* a1) __asm__("Fn_71010E7C34");
 
 // 0x71010E7C34
-u64 Fn_71010E7C34(Obj10E7C34* self, Arg1_10E7C34* a1) {
+[[gnu::cold]] u64 Fn_71010E7C34(Obj10E7C34* self, Arg1_10E7C34* a1) {
     alignas(8) u8 loc8[0x18];
     alignas(1) u8 loc3F[1];
     ConstructString(loc8, self->mUnk08, 0xFFFFFFFFFFFFFFFF, loc3F);
@@ -39,7 +39,7 @@ u64 Fn_71010E7C34(Obj10E7C34* self, Arg1_10E7C34* a1) {
     if (v1 != 0) {
         u32 t0 = __atomic_fetch_sub(&At<u32>(v1, 0x8), 1, __ATOMIC_ACQ_REL);  // cold
         if ((t0 != 1) == 0) {  // cold
-            Free(At<u64>(loc8, 0x8));  // cold
+            Free(At<u64>(loc8, 0x8));
         }
     }
     u64 v3 = (u64)(s32)self->mUnk30;
@@ -52,28 +52,28 @@ u64 Fn_71010E7C34(Obj10E7C34* self, Arg1_10E7C34* a1) {
         u64 m14;
         u64 l0 = 0;
         for (;;) {
-            u64 t4 = l0 + (l0 << 1);
-            u64 t5 = (u64)((u8*)self->mUnk38) + (t4 << 3);
-            ConstructString(loc8, At<u64>(t5, 0), 0xFFFFFFFFFFFFFFFF, loc3F);
-            u64 v7 = a1->mUnk38;
-            u64 r5 = Fn_String_aSEOS_(v7 + (t4 << 3), loc8);
-            u64 v8 = At<u64>(loc8, 0x8);
+            u64 t4 = l0 + (l0 << 1);  // count 10
+            u64 t5 = (u64)((u8*)self->mUnk38) + (t4 << 3);  // count 10
+            ConstructString(loc8, At<u64>(t5, 0), 0xFFFFFFFFFFFFFFFF, loc3F);  // count 10
+            u64 v7 = a1->mUnk38;  // count 10
+            u64 r5 = Fn_String_aSEOS_(v7 + (t4 << 3), loc8);  // count 10
+            u64 v8 = At<u64>(loc8, 0x8);  // count 10
             u64 m12;
-            if (v8 != 0) {
-                u32 t7 = __atomic_fetch_sub(&At<u32>(v8, 0x8), 1, __ATOMIC_ACQ_REL);
+            if (v8 != 0) {  // count 10
+                u32 t7 = __atomic_fetch_sub(&At<u32>(v8, 0x8), 1, __ATOMIC_ACQ_REL);  // cold
                 u64 m10;
-                if ((t7 != 1) != 0) {
+                if ((t7 != 1) != 0) {  // cold
                     m10 = r5;
                 } else {
-                    u64 r6 = Free(At<u64>(loc8, 0x8));
-                    m10 = r6;
+                    u64 r6 = Free(At<u64>(loc8, 0x8));  // cold
+                    m10 = r6;  // cold
                 }
                 m12 = m10;
             } else {
                 m12 = r5;
             }
-            u64 v10 = (u64)(s32)self->mUnk30;
-            if ((s64)(u64)((u64)l0 + 0x1) < (s64)v10) {
+            u64 v10 = (u64)(s32)self->mUnk30;  // cold
+            if ((s64)(u64)((u64)l0 + 0x1) < (s64)v10) {  // cold
                 l0 = (u64)((u64)l0 + 0x1);
                 continue;
             } else {

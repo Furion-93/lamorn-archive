@@ -46,7 +46,7 @@ void InitC24FE8(ObjC24FE8* self, u8* a1, u64 a2) {
     } else {
         u32 v2 = self->mUnk38;
         u8* v3 = (u8*)self->mUnk20;
-        u64 t2 = (u64)((u64)v2 & 0x1FFFFull);
+        u64 t2 = (u32)v2 & 0x1FFFFu;
         u8* t3 = (u8*)((u64)((Stride<16>*)(u64)a1 + t2));
         u8* t4 = (u8*)((u64)(t3) + 0x570160ull);
         u64 v4 = At<u64>(t4, 0);

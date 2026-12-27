@@ -344,8 +344,8 @@ u64 Get28D5D4(Obj28D5D4* self, u8* a1, u8* a2, u64 a3) {
   goto tail2;
  }
  {
-  u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
-  u64 t6 = (u64)((u64)a1 + (t5 << 4));
+  u64 t5 = (u32)v5 & 0x1FFFFu;
+  u64 t6 = (u64)&((u8 (*)[16])(a1))[t5];
   u64 t7 = (u64)((u8*)t6) + 0x570160ull;
   u64 v6 = At<u64>((void*)t7, 0x0);
   if (v6 == 0) {
@@ -505,7 +505,7 @@ u64 Get28D5D4(Obj28D5D4* self, u8* a1, u8* a2, u64 a3) {
   if ((u32)(v25 + 0x1u) == 0) {
    m79 = m61;
   } else {
-   u64 t22 = (u64)((u64)v25 & 0x1FFFFull);
+   u64 t22 = (u32)v25 & 0x1FFFFu;
    u64 t24 = (u64)&((Elem10*)((u8*)m66 + 0x570160))[t22];
    u64 v26 = At<u64>((void*)t24, 0x0);
    u64 m77;
@@ -620,7 +620,7 @@ u64 Get28D5D4(Obj28D5D4* self, u8* a1, u8* a2, u64 a3) {
    m109 = m99;
    goto tail7;
   }
-  u64 t31 = (u64)((u64)v38 & 0x1FFFFull);
+  u64 t31 = (u32)v38 & 0x1FFFFu;
   u64 t33 = (u64)&((Elem10*)((u8*)m101))[t31];
   u64 v39 = At<u64>((void*)t33, 0x0);
   if (v39 == 0) {
@@ -762,8 +762,8 @@ u64 Get28D5D4(Obj28D5D4* self, u8* a1, u8* a2, u64 a3) {
   if ((u32)(v54 + 0x1u) == 0) {
    m158 = m138;
   } else {
-   u64 t40 = (u64)((u64)v54 & 0x1FFFFull);
-   u64 t41 = (u64)((u64)(u64)m143 + (t40 << 4));
+   u64 t40 = (u32)v54 & 0x1FFFFu;
+   u64 t41 = (u64)&((u8 (*)[16])((u64)m143))[t40];
    u64 t42 = (u64)((u8*)t41) + 0x570160ull;
    u64 v55 = At<u64>((void*)t42, 0x0);
    u64 m156;

@@ -60,7 +60,7 @@ u64 InitF63880(ObjF63880* self, u8* a1, f32 f0) {
         }
     }
     u32 v8 = self->mUnkB4;
-    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v8 & 0x1FFFFull)]);
+    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v8 & 0x1FFFFu)]);
     u64 v9 = At<u64>(t4, 0);
     u64 r2 = ((u64 (*)(u64))VtableEntry(v9, 0x10))(v9);
     u32 v12 = At<u32>(v9, 0x38);
@@ -69,7 +69,7 @@ u64 InitF63880(ObjF63880* self, u8* a1, f32 f0) {
         self->mUnk3D0 = 0;
         m41 = r2;
     } else {
-        u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v12 & 0x1FFFFull)]);
+        u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v12 & 0x1FFFFu)]);
         u64 v13 = At<u64>(t7, 0);
         u64 m34;
         if (v13 == 0) {

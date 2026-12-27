@@ -65,8 +65,8 @@ u32 InitC90548(ObjC90548* self, u8* a1, u8* a2, u8* a3) {
             u32 m44;
             u32 m45;
             u64 l0 = t1;
-            u64 l1 = 0x0;
-            u64 l2 = 0x0;
+            u32 l1 = 0x0;
+            u32 l2 = 0x0;
             u64 l3 = (u64)((u64)v10 + 0x8);
             for (;;) {
                 u64 v11 = At<u64>((void*)l3, 0x0);

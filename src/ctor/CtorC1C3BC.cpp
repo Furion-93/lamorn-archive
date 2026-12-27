@@ -24,53 +24,43 @@ u64 InitC1C3BC(ObjC1C3BC* self, u8* a1, u8* a2);
 // 0x7100C1C3BC
 u64 InitC1C3BC(ObjC1C3BC* self, u8* a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            } else {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleICTV(self);
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'
+            return HandleACTV(self);
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x41434D50:  // 'ACMP'
+            return ActivateObject3C29A0(self);
+        case 0x49434D50:  // 'ICMP'
+            return Node55868C_ClearPending(self);
+        case 0x5844454C: {  // 'XDEL'
+            u32 v1 = self->mUnkAC;
+            if ((u32)(v1 + 1) != 0) {
+                u64 t0 = (u64)(a1) + 0x6F0268ull;
+                u64 v3 = At<u64>(At<u64>(t0, 0), 0x830);
+                if (v3 != 0) {
+                    ((void (*)(u64, u64))VtableEntry(v3, 0x20))(v3, (u64)v1);
                 }
+                self->mUnkAC = 0xFFFFFFFF;
             }
-        } else {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
+            u64 v6 = self->mUnkA0;
+            if (v6 != 0) {
+                self->mUnkA0 = 0;
+                Fn_710030C370(v6);
+                FreeGameMemory(v6);
+            }
+            u64 v7 = self->mUnk48;
+            u64 m7;
+            if (v7 == 0) {
+                m7 = v7;
             } else {
-                if (v0 != 0x41435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleACTV(self);
-                }
+                u64 r9 = ((u64 (*)(u64, void*))VtableEntry(v7, 0x8))(v7, (u8*)self + 0x40);
+                m7 = r9;
             }
+            self->mUnk48 = 0;
+            return m7;
         }
-    } else {
-        u32 v1 = self->mUnkAC;
-        if ((u32)(v1 + 1) != 0) {
-            u64 t0 = (u64)(a1) + 0x6F0268ull;
-            u64 v3 = At<u64>(At<u64>(t0, 0), 0x830);
-            if (v3 != 0) {
-                ((void (*)(u64, u64))VtableEntry(v3, 0x20))(v3, (u64)v1);
-            }
-            self->mUnkAC = 0xFFFFFFFF;
-        }
-        u64 v6 = self->mUnkA0;
-        if (v6 != 0) {
-            self->mUnkA0 = 0;
-            Fn_710030C370(v6);
-            FreeGameMemory(v6);
-        }
-        u64 v7 = self->mUnk48;
-        u64 m7;
-        if (v7 == 0) {
-            m7 = v7;
-        } else {
-            u64 r9 = ((u64 (*)(u64, void*))VtableEntry(v7, 0x8))(v7, (u8*)self + 0x40);
-            m7 = r9;
-        }
-        self->mUnk48 = 0;
-        return m7;
+        default:
+            return Fn_710042FD18(self);
     }
 }

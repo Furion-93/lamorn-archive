@@ -73,11 +73,11 @@ void Fn_7100A083FC(ObjA083FC* self) __asm__("Fn_7100A083FC");
 void Fn_7100A083FC(ObjA083FC* self) {
     self->mUnk00 = 0;
     At<u64>(self, 0x4) = 0x10001000001;
-    self->mUnk0C = 0;
-    self->mUnk10 = 0;
+    self->mUnk0C = 0;  // warm 1
+    self->mUnk10 = 0;  // warm 1
     self->mUnk18 = 0;
-    self->mUnk20 = 0;
-    self->mUnk28 = 0;
+    self->mUnk20 = 0;  // warm 100
+    self->mUnk28 = 0;  // warm 100
     self->mUnk30 = 0x7F7FFFFFFF7FFFFF;
     self->mUnk38 = 0;
     self->mUnk3A = 0;
@@ -96,12 +96,13 @@ void Fn_7100A083FC(ObjA083FC* self) {
     self->mUnk98 = 0x7F7FFFFFFF7FFFFF;
     self->mUnkA0 = 0;
     self->mUnkA2 = 0;
+    At<u16>(self, 0xD0) = 0;
+    At<u8>(self, 0xD2) = 0;
     self->mUnkA8 = 0;
     self->mUnkB0 = 0;
     self->mUnkB8 = 0;
     self->mUnkC0 = 0;
     self->mUnkC8 = 0x7F7FFFFFFF7FFFFF;
-    __builtin_memset((u8*)self + 0xD0, 0, 3);
     self->mUnkD8 = 0;
     self->mUnkE0 = 0;
     self->mUnkE8 = 0;
@@ -115,7 +116,7 @@ void Fn_7100A083FC(ObjA083FC* self) {
     self->mUnk120 = 0;
     self->mUnk128 = 0;
     self->mUnk130 = 0x7F7FFFFFFF7FFFFF;
-    self->mUnk138 = 0;
+    self->mUnk138 = 0;  // warm 1
     self->mUnk13A = 0;
     self->mUnk140 = 0;
     self->mUnk148 = 0;

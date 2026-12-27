@@ -60,7 +60,7 @@ u64 Fn_7100671494(Obj671494* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                 m17 = r0;  // warm 10
                 goto tail0;  // warm 10
             } else {  // warm 10
-                u64 t2 = ((u64)v5 & 0x1FFFFull) << 4;  // warm 10
+                u64 t2 = ((u32)v5 & 0x1FFFFu) << 4;  // warm 10
                 u8* t3 = (u8*)((u64)((u8*)a1 + 0x570160) + t2);  // warm 10
                 u64 v6 = At<u64>(t3, 0);  // warm 10
                 if (v6 == 0) {  // warm 10
@@ -81,7 +81,7 @@ u64 Fn_7100671494(Obj671494* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                                 m17 = r1;  // warm 10
                                 goto tail0;  // warm 10
                             } else {  // warm 10
-                                u64 t6 = ((u64)self->mUnk88 & 0x1FFFFull) << 4;  // warm 10
+                                u64 t6 = ((u32)self->mUnk88 & 0x1FFFFu) << 4;  // warm 10
                                 u8* t7 = (u8*)((u64)((u8*)a1 + 0x570160) + t6);  // warm 10
                                 u64 v12 = At<u64>(t7, 0);  // warm 10
                                 u64 v14 = (u64)VtableEntry(v12, 0x10);  // warm 10

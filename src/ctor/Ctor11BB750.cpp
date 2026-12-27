@@ -98,7 +98,7 @@ u32 Get11BB750(Obj11BB750* self, u8* a1, u8* a2, u64 a3, u8* a4, u64 a5, u64 a6,
                                                 continue;
                                             }
                                         } else {
-                                            u64 t1 = (u64)((u64)v6 & 0x1FFFFull);
+                                            u64 t1 = (u32)v6 & 0x1FFFFu;
                                             u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
                                             u64 v7 = At<u64>((void*)t3, 0x0);
                                             if (v7 == 0) {
@@ -216,7 +216,7 @@ u32 Get11BB750(Obj11BB750* self, u8* a1, u8* a2, u64 a3, u8* a4, u64 a5, u64 a6,
                                                                     continue;
                                                                 }
                                                             } else {
-                                                                u64 t13 = (u64)((u64)v16 & 0x1FFFFull);
+                                                                u64 t13 = (u32)v16 & 0x1FFFFu;
                                                                 u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                                                                 u64 v17 = At<u64>((void*)t15, 0x0);
                                                                 if (v17 == 0) {
@@ -366,7 +366,7 @@ u32 Get11BB750(Obj11BB750* self, u8* a1, u8* a2, u64 a3, u8* a4, u64 a5, u64 a6,
                                             continue;
                                         }
                                     } else {
-                                        u64 t17 = (u64)((u64)v28 & 0x1FFFFull);
+                                        u64 t17 = (u32)v28 & 0x1FFFFu;
                                         u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
                                         u64 v29 = At<u64>((void*)t19, 0x0);
                                         if (v29 == 0) {
@@ -484,7 +484,7 @@ u32 Get11BB750(Obj11BB750* self, u8* a1, u8* a2, u64 a3, u8* a4, u64 a5, u64 a6,
                                                                 continue;
                                                             }
                                                         } else {
-                                                            u64 t29 = (u64)((u64)v38 & 0x1FFFFull);
+                                                            u64 t29 = (u32)v38 & 0x1FFFFu;
                                                             u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
                                                             u64 v39 = At<u64>((void*)t31, 0x0);
                                                             if (v39 == 0) {

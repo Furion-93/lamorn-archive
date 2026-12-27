@@ -97,7 +97,7 @@ f32 Get255D50(Obj255D50* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t5 = (u32)v4 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v5 = At<u64>((void*)t7, 0x0);
         if (v5 == 0) {
@@ -264,7 +264,7 @@ f32 Get255D50(Obj255D50* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1) {
                 if ((u32)(v27 + 0x1u) == 0) {
                     m94 = 1.0f;
                 } else {
-                    u64 t36 = (u64)((u64)v27 & 0x1FFFFull);
+                    u64 t36 = (u32)v27 & 0x1FFFFu;
                     u64 t38 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t36];
                     u64 v28 = At<u64>((void*)t38, 0x0);
                     f32 m81;

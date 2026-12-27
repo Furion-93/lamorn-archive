@@ -73,7 +73,7 @@ Pair2 Fn_710054C6A4(Obj54C6A4* self) {
         u64 m138;
         u64 l0 = m8;
         u64 l1 = 0x0;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(frame, 0xC) = 0x0;

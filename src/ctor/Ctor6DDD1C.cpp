@@ -30,7 +30,7 @@ u64 Fn_71006DDD1C(Obj6DDD1C* self, u8* a1, u32 a2, f32 f0) __asm__("Fn_71006DDD1
 u64 Fn_71006DDD1C(Obj6DDD1C* self, u8* a1, u32 a2, f32 f0) {
     alignas(4) u8 loc4[0x1C];
     u32 v0 = self->mUnk08;
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     u8* v2 = At<u8*>(v1, 0);
@@ -69,7 +69,7 @@ u64 Fn_71006DDD1C(Obj6DDD1C* self, u8* a1, u32 a2, f32 f0) {
                     m32 = 0;  // cold
                     m31 = 0;  // cold
                 } else {
-                    u64 t4 = (u64)self->mUnk08 & 0x1FFFFull;
+                    u64 t4 = (u32)self->mUnk08 & 0x1FFFFu;
                     u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                     u64 v14 = At<u64>(t6, 0);
                     u8* v15 = At<u8*>(v14, 0);

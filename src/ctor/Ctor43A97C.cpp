@@ -63,7 +63,7 @@ Pair2 Fn_710043A97C(Obj43AFD8* self) {
         u64 l0 = m4;
         u64 l1 = 0x0;
         u64 l2 = 0x1;
-        u64 l3 = (u64)t2;
+        u32 l3 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(frame, 0xC) = 0x0;
@@ -261,7 +261,7 @@ Pair2 Fn_710043B3F0(Obj43AFD8* self) {
         u64 l0 = m4;
         u64 l1 = 0x0;
         u64 l2 = 0x1;
-        u64 l3 = (u64)t2;
+        u32 l3 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(frame, 0xC) = 0x0;

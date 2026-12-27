@@ -5,17 +5,11 @@
 #include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
-extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 Floats4f Fn_71001DD7C4(void*, f32) __asm__("Fn_71001DD7C4");
 u64 ResolveParamObject062890(u64, void*) __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");
@@ -39,12 +33,11 @@ Floats4f Init1DD63C(Obj1DD63C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32
 Floats4f Init1DD63C(Obj1DD63C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     f32 v0 = self->mUnk1E4;
     Floats4f r0 = Fn_71001DD7C4(self, v0);
-    u64 xj0_0 = JUNK_X(0);
     u32 v1 = self->mUnk04;
-    f32 m42;
-    f32 m41;
     f32 m37;
     f32 m36;
+    f32 m42;
+    f32 m41;
     if (((v1 >> 0) & 1) == 0) {
         m42 = r0.f2;
         m41 = r0.f3;
@@ -54,10 +47,10 @@ Floats4f Init1DD63C(Obj1DD63C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32
         f32 v2 = self->mUnk0C;
         f32 t0 = __builtin_fabsf(v2);
         f32 v3 = At<f32>(kEpsilon, 0);
-        f32 m28;
-        f32 m27;
         f32 m23;
         f32 m22;
+        f32 m28;
+        f32 m27;
         if (t0 < v3) {
             m28 = r0.f2;
             m27 = r0.f3;
@@ -103,7 +96,9 @@ Floats4f Init1DD63C(Obj1DD63C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32
                     v4f t8 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
                     f64 v18 = At<f64>(kRsqrtMin, 0);
                     v4f t9 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t7, vdupq_n_f32(0), 0), 0), t8, 0);
-                    v4f t10 = vcombine_f32(vget_low_f32(vmaxq_f32(t9, vreinterpretq_f32_f64(vsetq_lane_f64(v18, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+                    v4f t10 =
+                        vcombine_f32(vget_low_f32(vmaxq_f32(t9,
+                                                            vreinterpretq_f32_f64(vsetq_lane_f64(v18, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                     v4f t11 = vcombine_f32(vrsqrte_f32(vget_low_f32(t10)), vdup_n_f32(0));
                     v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t11)), vdup_n_f32(0));
                     v4f t13 = vcombine_f32(vrsqrts_f32(vget_low_f32(t10), vget_low_f32(t12)), vdup_n_f32(0));

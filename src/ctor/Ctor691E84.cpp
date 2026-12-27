@@ -167,7 +167,7 @@ void Fn_7100691E84(Obj691E84* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 
                     for (;;) {  // warm 1
                         u32 v34 = At<u32>(frame, 0x70);  // warm 1
                         if (!((u32)(v34 + 1) == 0)) {  // warm 1
-                            u8* t8 = (u8*)((u64)((u64)a1 + (((u64)v34 & 0x1FFFFull) << 4)));  // warm 1
+                            u8* t8 = (u8*)((u64)((u64)a1 + (((u32)v34 & 0x1FFFFu) << 4)));  // warm 1
                             u8* t9 = (u8*)((u64)(t8) + 0x570160ull);  // warm 1
                             u64 v35 = At<u64>(t9, 0);  // warm 1
                             if (v35 != 0) {  // warm 1

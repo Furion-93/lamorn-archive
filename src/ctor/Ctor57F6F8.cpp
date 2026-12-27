@@ -47,8 +47,8 @@ u64 Fn_710057F6F8(Obj57F6F8* self, Arg1_57F6F8* a1, u64 a2) {
                 m11 = r0;
             } else {
                 u64 m4;
-                u64 l0 = r0;
-                u64 l1 = 0;
+                u32 l0 = r0;
+                u32 l1 = 0;
                 for (;;) {
                     u64 t0 = (u64)(s32)(u32)l1;
                     u8* t1 = (u8*)((u64)(frame + 0xC) + (u64)(s32)(u32)l1);

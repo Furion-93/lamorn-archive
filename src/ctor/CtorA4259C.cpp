@@ -58,9 +58,9 @@ u64 InitA4259C(ObjA4259C* self, u64 a1) {
     } else {
         u64 m20;
         u64 l0 = v10;
-        u64 l1 = (u64)m2;
-        u64 l2 = (u64)m4;
-        u64 l3 = (u64)m6;
+        u32 l1 = (u64)m2;
+        u32 l2 = (u64)m4;
+        u32 l3 = (u64)m6;
         for (;;) {
             u64 r2 = Fn_7100A4272C(l0);
             u32 m13;

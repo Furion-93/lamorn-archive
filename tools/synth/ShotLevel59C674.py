@@ -1,5 +1,5 @@
-# Entry states for b5::ShotLevel59C674 (0x710059C674), hand-made: an ActionMap (sorted 0x14-byte keys,
-# 0x18-byte values) behind ctx->+0x10->+0x08->+0x7F5F0 that holds some of the five slot actions of the
+# Entry states for PlayerGun::ChooseProjectile (0x710059C674), hand-made: a GameVariableTable (sorted 0x14-byte keys,
+# 0x18-byte values) behind ctx->+0x10->+0x08->+0x7F5F0 that holds some of the five variables of the
 # owner's names (+0x30, slots at +0xC0 every 0x28 bytes) with levels around the thresholds 1/10/15/20,
 # a missing value array, the empty-name hash in a slot, the charge at +0x27C below or above 2, the held
 # kind +0x1F4 of 0..9 and modes 0..9.

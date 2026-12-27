@@ -75,7 +75,7 @@ Pair2 Fn_71003DED34(Obj3DED34* self) {
         u64 l0 = m8;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc4, 0x4) = 0x0;

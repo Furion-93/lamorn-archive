@@ -45,11 +45,23 @@ void Init3744C4(Obj3744C4* self, u64 a1) {
     Fn_71003756CC((u64)self + 0xA270ull, r0);
     Fn_710037464C((u64)self + 0xA280ull, r0);
     u64 v0 = self->mUnk1C0;
-    At<u64>(loc0, 0) = At<u32>(r0, 0x30) == 0 ? (u64)__builtin_bswap64(v0) : v0;
+    alignas(8) u8 memv0[8];
+    if (At<u32>(r0, 0x30) != 0) {
+        At<u64>(memv0, 0) = v0;
+    } else {  // cold
+        At<u64>(memv0, 0) = (u64)__builtin_bswap64(v0);  // cold
+    }
+    At<u64>(loc0, 0) = At<u64>(memv0, 0);
     COutputStream_Write(r0, loc0, 8);
     Fn_71003745F8(r0, (u64)self->mUnk1C8);
     COutputStream_WriteBool(r0, (u64)self->mUnk08);
     u32 v4 = self->mUnk0C;
-    At<u32>(locC, 0) = At<u32>(r0, 0x30) == 0 ? (u32)__builtin_bswap32(v4) : v4;
+    alignas(8) u8 memv4[8];
+    if (At<u32>(r0, 0x30) != 0) {
+        At<u32>(memv4, 0) = v4;
+    } else {  // cold
+        At<u32>(memv4, 0) = (u32)__builtin_bswap32(v4);  // cold
+    }
+    At<u32>(locC, 0) = At<u32>(memv4, 0);
     COutputStream_Write(r0, locC, 4);
 }

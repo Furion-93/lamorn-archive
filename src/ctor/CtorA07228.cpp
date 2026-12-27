@@ -75,7 +75,9 @@ void Fn_7100A07228(ObjA07228* self) {
     At<Copy4<20>>(self, 0xEC) = At<Copy4<20>>(r10, 0);
     u64 r11 = GetNoRef();
     At<Copy4<20>>(self, 0x100) = At<Copy4<20>>(r11, 0);
+    u8* last = (u8*)self + 0x114;
+    asm volatile("" : : "r"(last));
     u64 r12 = GetNoRef();
-    At<Copy4<20>>(self, 0x114) = At<Copy4<20>>(r12, 0);
+    At<Copy4<20>>(last, 0) = At<Copy4<20>>(r12, 0);
     self->mUnk128 = FloatBits(1.0f);
 }

@@ -63,20 +63,18 @@ void InitB637C4(ObjB637C4* self, u64 a1, u8* a2) {
         if ((s32)v0 <= (s32)0xEE692D20u) {
             u32 m6;
             if ((s32)v0 > (s32)0xDA05FF61u) {
-                if (v0 != 0xDA05FF62u) {
-                    if (v0 != 0xDEC3902Bu) {
-                        if (v0 != 0xE8E74E83u) {
-                            Fn_710042FD18(self, a1);
-                            return;
-                        } else {
-                            u32 v1 = (u32)self->mUnk1C;
-                            u32 t0 = (u32)(v1 & 0xF8u);
-                            if (!(t0 != 0xD8u)) {
-                                self->mUnk238 = 0x1;
-                            }
+                switch (v0) {
+                    case 0xDA05FF62: {
+                        u32 v4 = (u32)self->mUnk1C;
+                        u32 t2 = (u32)(v4 & 0xF8u);
+                        if (t2 != 0xD8u) {
                             goto tail0;
+                        } else {
+                            m6 = 0x1;
+                            goto tail2;
                         }
-                    } else {
+                    }
+                    case 0xDEC3902B: {
                         u32 v2 = (u32)self->mUnk1C;
                         u32 t1 = (u32)(v2 & 0xF8u);
                         if (!(t1 != 0xD8u)) {
@@ -86,15 +84,17 @@ void InitB637C4(ObjB637C4* self, u64 a1, u8* a2) {
                         }
                         goto tail0;
                     }
-                } else {
-                    u32 v4 = (u32)self->mUnk1C;  // count 400
-                    u32 t2 = (u32)(v4 & 0xF8u);  // count 400
-                    if (t2 != 0xD8u) {  // count 400
-                        goto tail0;
-                    } else {  // count 400
-                        m6 = 0x1;
-                        goto tail2;
-                    }
+                    case 0xE8E74E83: {  // cold
+                        u32 v1 = (u32)self->mUnk1C;  // cold
+                        u32 t0 = (u32)(v1 & 0xF8u);  // cold
+                        if (!(t0 != 0xD8u)) {  // cold
+                            self->mUnk238 = 0x1;  // cold
+                        }  // cold
+                        goto tail0;  // cold
+                    }  // cold
+                    default:
+                        Fn_710042FD18(self, a1);
+                        return;
                 }
             } else {
                 if ((s32)v0 <= (s32)0xC5E6157Fu) {

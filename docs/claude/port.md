@@ -570,6 +570,10 @@ Read this before changing anything under port/.
   done. Only where the device has sparseResidencyImage3D and reads 0 from unbound pages (residencyNonResidentStrict; lavapipe
   does it without saying so), else the volumes take all of their memory. Volt Forge, right after loading (2026-12-24):
   4336 -> 1056 MiB of device memory; lavapipe itself held 7.7 GB before, 1.0 GB now. MP4_GPUMEM=<s> lists what takes it.
+  The page size (imageGranularity) comes in texels from NVIDIA and AMD, in blocks from lavapipe: SparsePage tells them apart by
+  the page's 64 KB. Until 2026-12-26 it took texels for blocks, so real cards never had sparse volumes. RTX card, entering the
+  Volt Forge: longest frame 3483 -> 134 ms, about 3 GB less memory, same frame rate. Cards without them (AMD's iGPU has none
+  for BC6H) upload one page of zeros for all empty pages.
 - Compressed cube maps are uploaded through a 2D array view: glCompressedTextureSubImage3D on a cube fills only face 0
   on NVIDIA.
 - Passthrough geometry shaders (SPH bit 24) have no OUT: the code only sets per-primitive outputs (the layer), the
@@ -805,7 +809,7 @@ Read this before changing anything under port/.
   wrapper does it itself. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
   around the game's camera, in first person only. MP4X_PHOTO=1 logs these boxes.
 - "Subtitle Size" (Hud.cpp): everything low in the middle belongs to the subtitle while a text was drawn there in the last 0.2 s.
-- Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoKeys, RandoSmall, RandoColours, RandoHints, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
+- Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoKeys, RandoSmall, RandoColours, RandoHints, RandoShots, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
   passes a copy of the message with another item's key. Expansions need randomizer_places.txt: pickups (Fn_71006F4600 with its calls of
   GameVariableTable::SetMaximum and AddToVariable) and tanks (Fn_7100370E78). A component's GUID is at *(component + 0x10) + 0x10 (the key
   Fn_71002111F8 registers), so no search for its load id.
@@ -847,6 +851,9 @@ Read this before changing anything under port/.
   Which units of a room load is asked of the table itself (_Z10Init3918D0..., one unit): it gets a copy of the table with the values of kShown, or the rooms come as in the
   middle of the story (invisible walls, of the type b4361e7b with a DCLN; other enemies). Not for Base Camp. Checked against a real finished game: the same units everywhere but at the altar and in the prologue.
   Places of scenes have a sign: Looks.cpp AddSigns puts an entity with an effect into the room, HideSigns puts it out once the item is taken (message 0x49435456).
+  The Morph Ball's jump (X in the ball) is an inventory entry of its own, 2E121D77: field 7F366660 of the player tuning 9007569F,
+  loaded to +0x7E8, read by ShouldSpringBallJump (Ctor1231874.cpp). The game's scene gives it with both bombs, so ShowMission
+  adds it as soon as she has either one.
   The pause menu's page "Mission" (keys, green energy, mech parts) shows with the inventory entry 3527BBE6, one part per point: ShowMission in Randomizer.cpp keeps it at 3 in every round, and the
   count of keys (8ECA68DA) at what the save knows.
   Altar of Legacy (fg_3050, every round of the randomizer): units of the room with 7a2e9b6d == 0 have the first scene, those with == 1 the deposit, so the choice falls when the room loads. ReadyAltar
@@ -860,9 +867,25 @@ Read this before changing anything under port/.
   StoryLogic: a round from before (its flags and seed are in a save) is filled the way of its time: 0 PlaceCrystal trades the crystal with one of kPlaces, 1 without the shrines, 2 without the crystals. New rules need a new number and flag.
   g_story_on 3 (Round::kInCrystals, only with small crystals): items she needs may lie in the crystals of the desert (rooms "RoomTile") as well, since the map marks them. few_crystals gives each fill
   12 of the 691 to choose from, else nearly everything would lie there; on average 3 needed items do. Those of 350 need a power bomb, a power bomb never counts as reachable in a crystal (it gets no mark).
+  Spread (g_spread_on, Round::kSpread, with small crystals only): after the fill, single items nobody needs that lie in crystals trade places (spread in rando_core.inc). Spreads: not for a seed
+  that a save has without the flag. Nothing that can be reached changes: they trade only with expansions and crystals, never a power bomb.
+  Progressive shots (RandoShots -> sProgressive, Round::kShotStages): the fill stays, only what is given changes (StageOf, ContentNow). An entry of sTaken then holds how many of the three she had
+  after it (Held), so Reconcile works as before and a place that gives twice gives the same one. sLocations has all three as the first one (FoundAs). SaveOf leaves the flag out.
+  Shrines (AskAltar): both altars of a kind fire a CVariableReaderComponent on the charged shot (kMsgFire): 0 gives it, 1 gives the super shot. In a round that says nothing about the
+  shrines, one of the two places was lost, so the value is that of "the charged shot's place has given" while the altar asks.
   Tests: StoryRounds in RandomizerTest ("story <folder with randomizer_places.txt> <seeds>" for the real places).
   The desert (FreeGame.cpp Mix, LeaveBehind): the encounter director has one place for the encounters 0 to 11 and frees it when the enemies have fallen, or minutes after she rode
   away. LeaveBehind ends one (slot + 0x61, the game's own way out) whose nearest enemy is 250 m away and was nearer before, or grievers when she rides off before they came. Grievers keep the 15 areas of the game (encounter + 0x48, + 0x50): in others none comes out, seen in the game; Free Roam still lifts that. On foot the game brings nothing else (encounter + 0x74 riding, + 0x75 on foot). An encounter in one slot holds back the other: Mix takes out the sniper's scenes (20, 21, 22, 24), the last of which is open at the end of the story. The slot has its place as a matrix at + 0x14; director + 0x1D8: she is on foot. States of a slot: 1 to 4 it runs, 5 it goes, 6 pause, 7 waiting.
+  Hordes (Horde.inc, settings::Horde, MP4_HORDE; each step of the director, in every kind of game): while an encounter of 3 to 11 runs, its own spawner (component DE522669, kHordes by GUID) is called
+  directly: Fn_71002DD480(spawner, world, {id -1, 3 x 4 matrix, valid}, list, -1) makes its enemy at that place; its limit of living ones (config + 0x98) is raised first. The enemies belong to the encounter's
+  room and go with it; the room's "all have fallen" (slot + 0x60, delay + 0x50) is held back until the wave is over. Grievers move to the walkable ground of the encounter (15 m) wherever they are made. Not used: gullbats (sit until she comes near) and broodlings (a swarm without health). All times there are the game's seconds, so a slow computer does not cut a wave short.
+  50 riders need about 24,000 of the world's 98,304 components. Tests: FreeGameTest.
+  Mods (port/Mods.h, src/pcmenu/Mods.cpp, launcher/Encounters.cpp, tools/encounter.py, tools/assets/enemies.py; user text docs/gegner-mods.md). How the director draws one: not used
+  elsewhere, areas -> stage (+ 0x20) -> conditions (+ 0x28, count in the second int) -> riding / on foot -> + 0x76 with a volume "no riders" near her -> highest + 0x60 -> by weight
+  (+ 0x70) -> a place. Nothing found: state 7, again after 10 s. Riders wait for the room variable 98382a5a.. == 0 besides their own. Encounters.cpp writes the numbers of the mods right
+  before the director and takes them back right after it, because Mix compares + 0x20 with the game's. A spawner (DE522669): links 0F8FDF4E are its templates (every entity of one, each a
+  group of its own), C632F96E makes one, 0A6B2115 the most at once. A copy has to send A7E8A08C to it, otherwise the encounter never ends; 101D2090 (dead) does not count it down.
+  A connection on the life state D1C0E907 without a filter crashes. An asset can be in the zone's package and newer in the patch package: numbers of entities are those of the patch.
   The seed row of the menu is an action row: pcmenu::EditSeed is a capture (Input.cpp, number kBinds), keys come through KeyPressed, the
   controller's buttons through MapPad, the game gets nothing meanwhile. RandoSeed (Kind::Number) is a uint32 in an int: read it with Seed().
   What a place really gives is told by the place's own window: all pickups, tanks and scenes send it with a text key Acquire_*, not within the taking but
@@ -874,6 +897,13 @@ Read this before changing anything under port/.
   The round of each save slot is a tail of save.bin (struct Tail): added after _Z10Init92C2A0 has written the buffer, read before
   Fn_710071E520. Not behind a slot: the reader (Fn_710071E88C) parses slot after slot from one stream and writes each anew. Set by saving
   (_Z10Init8F7564), copying (Fn_7100EC8F90) and deleting (Fn_7100EC8F4C), compared when a slot is loaded (Fn_7100978FEC).
+- Boss rush (settings::BossRush, MP4_BOSSRUSH; launcher/BossRush.cpp, called from FreeGame.cpp's wrap of UpdateSaveRequests): a new game starts as in After the Story (settings::StoryStarts), without a
+  randomizer round. GoTo takes her to a room without a door: Fn_710082AF84 (the room a save starts in), RequestSave with 1|4 (keep that room, only in memory), then session (state+0x7F5D0) +0x4F8 = 3, the
+  game's own "last checkpoint"; idle is -1. So "last checkpoint" after a defeat leads to the boss too. The game also saves by
+  itself when she enters an arena; "last checkpoint" brings that back, with the energy she had then, and no hook of ours sees it. A defeat is told by her energy (item 97FB12A6), 0 from her end until then; so is a save loaded in the middle of a fight (mp4x_bossrush_loaded, from StoryStart.cpp). A boss is a line in kBosses: his setting, his room, the variable it sets when he is beaten (component F05BC9C3 of the room, told 0FAF75F3 with the value as payload) and the last value; next: a second room of the fight
+  (Flare Pool: fp_4021 inside him; finale: ct_2020 sets b93fc29a to 1, ct_2030 subspace to 2 and 3, ct_2020 to 4 at the end). begins/state: a component told to send that state once she is there and in control, for the power core, where Sylux comes when she takes a chip that is gone after the story
+  (its timer 0c8222a7 has "elapsed", 8B072938). StoryStart.cpp's Places give nothing in this mode. The variable is looked at in scenes too, since they set it. Which bosses come: settings RushCarvex.., read with
+  each new game. The best time of a run is kept at its last win, as the finale may never give her back. Port.cpp gives the mode its own save folder, emptied at the start. The clock is message::Clock. Tests: BossRushTest.
 - Free Roam (settings::FreeGame, MP4_FREEGAME; page "Game Mode"; freegame::On() is the value at the start, settings::AtStart): two halves.
   src/pcmenu/FreeGame.cpp gives Overlay.cpp the numbers of FreeGame.inc (package, offset, from, to), all of a package or none; six places are changed twice, in
   the order of the file. They are the switches open_ice_chip and open_early_mech of mp4-recomp (runtime/): change both together. The table of the patch
@@ -1119,6 +1149,16 @@ Read this before changing anything under port/.
     left out first. A state that decides about the variant or FrontKey has to be in LookAhead::Takes. MP4_VKANNOUNCE=0: off.
     With MP4_HITCHLOG and details the log has `a submit has N new programs` and `drawing waited N ms for ...`, with what was missing, how
     long ago it was hurried (-1: never) and the open work of the threads (now + links + later).
+  - HoldPicture (NvnGl.cpp, both renderers): at a cut of a scene the picture before stays while objects have no program, at most 3 s per view, then
+    what is there is shown. Its log line: `the picture stood still for N ms`. It waits in steps of up to 60 ms, for links and for pipelines
+    (vk::MissingReady: what PipelineReady said no to). Until 2026-12-27 it did not look at the pipelines: every image came back after 2 ms, the
+    scene ran 1.2 s unseen, jumped and was shown with holes (Fury Green, the plant boss of fg_3080, RTX card, first time seen). In the hitch log
+    these waits were `program link 60 ms`, now `picture held for programs`; saving has its own name as well.
+  - KeepAwake (Awake.h/.cpp): while the pause menu or the map hides the world (gl::MenuOpen from FreeGame.cpp, fewer than 3/4 of the usual draws) the card
+    fills a buffer for about 3 ms per image, at most 3 minutes. Reason: in a log of an RTX 4080 SUPER about 5 images of 35 to 50 ms followed each time a
+    menu closed, all of it "wait before read-back": the same images need 5 to 10 times as long, as with lowered clocks. That it is the clocks is a guess
+    until a log shows it: after such an image and after a menu the log has `the graphics card runs at N of N MHz ... (P8)` (LogClocks, NVIDIA's nvml).
+    MP4_VK_AWAKE=<ms>, 0: off; default only on discrete cards. A save station: 205 draws in play, 108 on the map.
   - MP4_VKSLOWCOMPILE=<ms>: each shader takes that much longer to compile (with MP4_VKLIBRARY=1): a driver without its cache, on
     lavapipe. There 30 ms, 12 threads, entering a world: 27 waits, 1196 ms, the longest 134 ms before; 11, 327 ms, 61 ms with the look ahead.
     The pipeline time on lavapipe itself says little: vkCreateGraphicsPipelines waits there for the picture before.
@@ -1140,6 +1180,9 @@ Read this before changing anything under port/.
   them). MP4_MINGW_CLANG compiles with clang for x86_64-w64-mingw32 against the same libstdc++ (13-posix through
   -nostdinc++ and its include folders, -femulated-tls like GCC). clang 18 ignores --gcc-install-dir for MinGW: until 2026-12-22 such a
   build took 13-win32's headers and mp4.exe crashed at its start; x86link.py now stops then. A build/port-win from before must be made anew.
+  The tests need a build of their own without MP4PORT_GAME_ABI: same command with `-B build/port-win-tests`, without that option and
+  the build type. The GitHub check only compiles and links them (no OpenGL 4.5 in Wine there). Wine 9 may stop with "free(): invalid
+  pointer" before the program starts because of the environment: `env -i PATH=$PATH HOME=$HOME WINEPREFIX=... /usr/lib/wine/wine64`.
 - Paths: Config strings are UTF-8 (on Windows ConfigFromEnvironment reads the environment with _wgetenv); port::HostPath turns
   one into a std::filesystem::path for streams and std::filesystem (wide on Windows), Utf8Path back. fs/ has its own Utf8().
   learned.json: `x86link.py --learn` after a full tools/build.py.

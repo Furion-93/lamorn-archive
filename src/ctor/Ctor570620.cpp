@@ -41,7 +41,7 @@ u64 Fn_7100570620(Obj570620* self, u8* a1) {
     if ((u32)(v0 + 0x1u) == 0) {
         m98 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m92;
@@ -117,7 +117,7 @@ u64 Fn_7100570620(Obj570620* self, u8* a1) {
                         if ((u32)(v9 + 0x1u) == 0) {
                             m67 = (u64)(u64)self;
                         } else {
-                            u64 t9 = (u64)((u64)v9 & 0x1FFFFull);
+                            u64 t9 = (u32)v9 & 0x1FFFFu;
                             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                             u64 v10 = At<u64>((void*)t11, 0x0);
                             u64 m60;
@@ -136,7 +136,7 @@ u64 Fn_7100570620(Obj570620* self, u8* a1) {
                                         m46 = (u64)(u64)self;
                                     } else {
                                         u32 v13 = At<u32>((void*)v10, 0x5EC);
-                                        u64 t13 = (u64)((u64)v13 & 0x1FFFFull);
+                                        u64 t13 = (u32)v13 & 0x1FFFFu;
                                         u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                                         u64 v14 = At<u64>((void*)t15, 0x0);
                                         u64 v15 = At<u64>((void*)v14, 0x0);

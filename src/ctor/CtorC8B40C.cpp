@@ -60,7 +60,7 @@ u64 InitC8B40C(ObjC8B40C* self, u8* a1) {
         u64 l0 = m4;
         u64 l1 = 0x65DCE9EA;
         u64 l2 = 0xEF115624;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(loc10, 0x0) = 0x0;

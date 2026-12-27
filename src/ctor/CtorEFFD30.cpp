@@ -39,8 +39,8 @@ void InitEFFD30(ObjEFFD30* self) {
     At<u64>(loc20, 0x8) = v2;
     ADD_REF_COUNT(v2);
     if ((s32)DROP_REF_COUNT(At<u64>(loc20, 0x8)) <= 0) {
-        u64 v4 = At<u64>(loc20, 0x8);  // warm 1
-        ((void (*)(u64))VtableEntry(v4, 0x8))(v4);  // warm 1
+        u64 v4 = At<u64>(loc20, 0x8);  // count 1
+        ((void (*)(u64))VtableEntry(v4, 0x8))(v4);  // count 1
     }
     u64 r2 = Fn_71005077AC();
     At<u32>(loc1C, 0) = (u32)r2;
@@ -53,19 +53,19 @@ void InitEFFD30(ObjEFFD30* self) {
     At<u64>(loc20, 0x8) = v8;
     ADD_REF_COUNT(v2);
     if ((s32)DROP_REF_COUNT(At<u64>(loc8, 0x8)) <= 0) {
-        u64 v10 = At<u64>(loc8, 0x8);  // cold
-        ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // cold
+        u64 v10 = At<u64>(loc8, 0x8);  // count 2
+        ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // count 2
     }
     u64 r5 = AllocTagged(0x28, kAllocTag, 0);
     Fn_7100A14A20(r5, loc30, loc20);
     u64 v13 = At<u64>(loc20, 0x8);
     self->mUnk00 = r5;
     if ((s32)DROP_REF_COUNT(v13) <= 0) {
-        u64 v14 = At<u64>(loc20, 0x8);  // cold
-        ((u64 (*)(u64))VtableEntry(v14, 0x8))(v14);  // cold
+        u64 v14 = At<u64>(loc20, 0x8);  // count 4
+        ((u64 (*)(u64))VtableEntry(v14, 0x8))(v14);  // count 4
     }
     if ((s32)DROP_REF_COUNT(At<u64>(loc30, 0x8)) <= 0) {
-        u64 v18 = At<u64>(loc30, 0x8);  // warm 1
-        ((u64 (*)(u64))VtableEntry(v18, 0x8))(v18);  // warm 1
+        u64 v18 = At<u64>(loc30, 0x8);  // count 3
+        ((u64 (*)(u64))VtableEntry(v18, 0x8))(v18);  // count 3
     }
 }

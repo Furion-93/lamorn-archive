@@ -45,7 +45,7 @@ u32 Get10CE6F0(Obj10CE6F0* self, u64 a1) {
             m53 = 0;
         } else {  // warm 10
             f32 v9 = At<f32>((u8*)self->mUnk08, 0x1A8);
-            u64 t4 = (u64)((u64)self->mUnk18 & 0x1FFFFull);
+            u64 t4 = (u32)self->mUnk18 & 0x1FFFFu;
             u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + t4));
             f32 t6 = v9 * v9;
             u8* t7 = (u8*)((u64)(t5) + 0x570160ull);

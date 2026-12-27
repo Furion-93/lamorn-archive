@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 u32 Fn_7100F020B0(u64) __asm__("Fn_7100F020B0");
@@ -21,11 +22,11 @@ void GetFE5D34(ObjFE5D34* self, u64 a1, u64 a2, u64 a3) {
     u32 v1 = self->mUnk50;
     if (t0 == 0xD8u && v1 != 0) {
         u32 r0 = Fn_7100F020B0(a3);
-        u32 t1 = (u32)r0 | 4;
+        u32 t1 = Opaque((u32)r0 | 4);
         if (t1 == 7) {
             Fn_7100FE5878(self, a1);
         }
-        u64 t2 = (u64)a2 & 0xFFFFFFFFull;
+        u32 t2 = (u64)a2 & 0xFFFFFFFFull;
         Fn_71010307DC((u8*)self + 0x38, a1, t2, a3);
         return;
     }

@@ -35,7 +35,7 @@ void Fn_710095D71C(Obj95D71C* self, u8* a1) {
                 if ((u32)(v3 + 1) == 0) {
                     m6 = l0;
                 } else {
-                    u64 v4 = At<u64>(((u8*)((u64)a1 + (((u64)v3 & 0x1FFFFull) << 4))) + (u64)0x570160ull, 0x0);
+                    u64 v4 = At<u64>(((u8*)((u64)a1 + (((u32)v3 & 0x1FFFFu) << 4))) + (u64)0x570160ull, 0x0);
                     u64 m5;
                     if (v4 == 0) {
                         m5 = l0;

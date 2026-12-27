@@ -103,8 +103,11 @@ static void PushEvent(EventQueue& queue, const Event& event) {
 
 // 0x7100970580
 [[gnu::noinline]] InputState::InputState(const InputState& other)
-    : mHeader(other.mHeader), mPoints(other.mPoints), mButtons(other.mButtons),
-      mUnk450(other.mUnk450), mUnk464(other.mUnk464) {}
+    : mHeader(other.mHeader),
+      mPoints(other.mPoints),
+      mButtons(other.mButtons),
+      mMotions(other.mMotions),
+      mUnk464(other.mUnk464) {}
 
 // --- GameFlowState --------------------------------------------------------------------------------
 
@@ -244,7 +247,7 @@ void GameFlow::Update(EventQueue& queue, f32 step) {
     for (s32 slot = 0; slot < count; slot++) {
         const InputState* input;
         if (mState->GetSlotStatus(slot) == 5 ||
-            (input = mState->GetInput(slot), !input->mHeader.mActive && !input->mHeader.mPressed)) {
+            (input = mState->GetInput(slot), !input->mHeader.mActive && !input->mHeader.mDisconnected)) {
             *mMessages.mData[slot].mData = GameFlowMessage(GameFlowInput(step, slot, mState), 0, GameFlowMessage::Inline());
         } else {
             *mMessages.mData[slot].mData = GameFlowMessage(GameFlowInput(step, slot, mState), 0, GameFlowMessage::Inline());

@@ -24,7 +24,7 @@ u64 Fn_7100CD2D8C(ObjCD2D8C* self, u8* a1, f32 f0) {
         m32 = 0.0f;
         m33 = (u64)self;
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
         f32 m25;
@@ -124,7 +124,7 @@ u64 Fn_7100CD2D8C(ObjCD2D8C* self, u8* a1, f32 f0) {
             m81 = 0.0f;
             m84 = m33;
         } else {
-            u8* t14 = (u8*)((u64)((u64)a1 + (((u64)v16 & 0x1FFFFull) << 4)));
+            u8* t14 = (u8*)((u64)((u64)a1 + (((u32)v16 & 0x1FFFFu) << 4)));
             u8* t15 = (u8*)((u64)(t14) + 0x570160ull);
             u64 v17 = At<u64>(t15, 0);
             f32 m75;

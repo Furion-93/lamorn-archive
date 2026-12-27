@@ -60,7 +60,7 @@ void InitD2416C(ObjD2416C* self, u8* a1) {
     new (frame) Result(Fn_71001DE28C(frame + 0x220));
     u64 v7 = At<u64>(frame, 0x110);
     u64 v8 = At<u64>(frame, 0x118);
-    u64 m3;
+    u32 m3;
     u32 m4;
     if (v7 == v8) {
         m3 = 0;  // cold

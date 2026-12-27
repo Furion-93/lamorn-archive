@@ -3,7 +3,7 @@
 #include "util/RawMemory.h"
 
 u64 GetWord(u64) __asm__("Fn_71005DD790");
-u64 Fn_7100E8CB24(u64) __asm__("Fn_7100E8CB24");
+u64 Fn_7100E8CB24(s32) __asm__("Fn_7100E8CB24");
 u64 Fn_71011FC110(u64) __asm__("Fn_71011FC110");
 u64 CastEntity64F548(u64) __asm__("_Z16CastEntity64F548P10EntityBase");
 u64 FindKind7AA90231(void*, u64) __asm__("_Z16FindKind7AA90231P11ObjectTablem");
@@ -20,10 +20,10 @@ struct Arg2_1377374 {
 void Fn_7101377374(Obj1377374* self, u8* a1, Arg2_1377374* a2) __asm__("Fn_7101377374");
 
 // 0x7101377374
-void Fn_7101377374(Obj1377374* self, u8* a1, Arg2_1377374* a2) {
+[[gnu::cold]] void Fn_7101377374(Obj1377374* self, u8* a1, Arg2_1377374* a2) {
+    u64 m8;
     u64 t0 = (u64)(a1) + 0x6F0298ull;
-    u64 r0 = GetWord(At<u64>(t0, 0));
-    u64 r1 = Fn_7100E8CB24(r0);
+    u64 r1 = Fn_7100E8CB24((u64)(GetWord(At<u64>(t0, 0))));
     u64 r2 = FindKind7AA90231(a1, (u64)a2->mUnk00);
     u64 m49;
     if (r2 == 0) {
@@ -41,17 +41,15 @@ void Fn_7101377374(Obj1377374* self, u8* a1, Arg2_1377374* a2) {
             } else {
                 u64 v3 = At<u64>(r1, 0x8);
                 u64 m22;
-                u64 l0 = 0xFFFFFFFF;
                 u64 l1 = v3;
+                u32 l0 = 0xFFFFFFFF;
                 for (;;) {
-                    u64 r4 = FindKind7AA90231(a1, (u64)At<u32>(l1, 0));
                     u64 m15;
+                    u64 r4 = FindKind7AA90231(a1, (u64)At<u32>(l1, 0));
                     if (r4 == 0) {
                         m15 = l0;
                     } else {
-                        u64 r5 = ((u64 (*)(u64))VtableEntry(r4, 0xE8))(r4);
-                        u64 m8;
-                        if ((((u32)r5 >> 0) & 1) == 0) {
+                        if ((((u32)(u64)(((u64 (*)(u64))VtableEntry(r4, 0xE8))(r4)) >> 0) & 1) == 0) {
                             m8 = l0;
                         } else {
                             u64 r6 = Fn_71011FC110(r3);
@@ -68,8 +66,7 @@ void Fn_7101377374(Obj1377374* self, u8* a1, Arg2_1377374* a2) {
                         m15 = m8;
                     }
                     u64 v10 = At<u64>(r1, 0x8);
-                    u64 v11 = (u64)(s32)At<u32>(r1, 0);
-                    if ((u64)((u8*)l1 + 0x4) != (v10 + (v11 << 2))) {
+                    if ((u64)((u8*)l1 + 0x4) != ((u64)&((Words<0x4>*)v10)[(u64)((u64)(s32)At<u32>(r1, 0))])) {
                         l0 = m15;
                         l1 = (u64)l1 + 0x4;
                         continue;

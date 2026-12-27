@@ -1,5 +1,6 @@
 // "Free Roam" (port/FreeGame.h). The packages: changes all or none, once with two changes at one place. The running side, launcher/FreeGame.cpp, with
 // a world made here in place of the game's: a shot of choice, chips at save stations, goals, journeys, crystals, the desert's encounters.
+#include <array>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -79,6 +80,12 @@ bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, 
 extern "C" GAME void __wrap_fn_7100135F98(u8*, u8*, u8*, void*, const void*, const void*);
 u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8*, float seconds) { return sUpdates++, (u64)(seconds * 100); }
 void __real__Z11Init1266C0CP10Obj1266C0CPhf(u8*, u8*, float) {}
+static std::vector<std::array<float, 3>> sSpawned;
+u32 SpawnHere(u8*, u8*, const void* place, void*, u64) {
+    const float* m = (const float*)place + 1;
+    return sSpawned.push_back({m[3], m[7], m[11]}), 1;
+}
+void FreeGameMemory(void*) {}
 static float* ValueOf(u8* inventory, const u8* key) { return &At<float>(At<u8*>(inventory, 0x60) + (key - At<u8*>(inventory, 0x50)) / 20 * 24, 0); }
 void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8* inventory, const u8* key, u64 capacity) { ValueOf(inventory, key)[3] = (float)(u32)capacity; }
 void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8* inventory, const u8* key, u64 amount) { ValueOf(inventory, key)[0] = (float)(u32)amount; }
@@ -121,6 +128,8 @@ static bool sScene;
 bool mp4x_scene_runs() { return sScene; }
 void mp4x_memo(u8*) {}
 void mp4x_story_frame(u8*) {}
+void mp4x_bossrush_frame(u8*, float) {}
+float mp4x_bossrush_force() { return 1; }
 static std::vector<std::pair<int, Mark>> sCrystals;  // of the randomizer: what mp4x_crystal_mark says
 int mp4x_crystal_mark(const u8*, int i, float* at) {
     if (i >= (int)sCrystals.size()) return 0;
@@ -159,7 +168,7 @@ struct Being {
     std::vector<u8> entity = std::vector<u8>(0x100), room = std::vector<u8>(0x40);
     std::vector<std::vector<u8>> parts;
     std::vector<u32> types, handles;
-    u64 vtable[12] = {};
+    u64 vtable[16] = {};
     float health[4] = {};
     Being(u8* world, u32 first, u32 marks, float most) {
         types = {kDamage, kHealth, kMarks}, parts.assign(3, std::vector<u8>(0xA0));
@@ -168,7 +177,7 @@ struct Being {
             At<u32>(parts[i].data(), kHandle) = handles[i], At<u8*>(parts[i].data(), 0x20) = entity.data();
             At<u8*>(world, kComponents + 16 * (size_t)(first + i)) = parts[i].data();
         }
-        vtable[0x48 / 8] = (u64)&MaxOf;
+        vtable[0x48 / 8] = vtable[0x78 / 8] = (u64)&MaxOf;
         At<u64*>(health, 0) = vtable, health[2] = most;
         At<u8*>(parts[1].data(), 0x88) = reinterpret_cast<u8*>(health), At<u32>(parts[2].data(), 0x38) = marks;
         At<u32*>(entity.data(), 0xF0) = types.data(), At<u32*>(entity.data(), 0xB0) = handles.data(), At<int>(entity.data(), 0xE8) = 3;
@@ -1049,6 +1058,92 @@ int main(int argc, char** argv) {
         encounters = before, director.swap(common);
         for (size_t i = 0; i < 12; i++) At<u8*>(list.data(), 0x28 * i) = &encounters[0x100 * i];
         for (u32 i = 200; i < 223; i++) At<u8*>(w, kComponents + 16 * (size_t)i) = nullptr;
+    }
+
+    {  // the setting Horde
+        gHunt = -1;
+        const auto had = encounters;
+        const auto common = director;
+        const Guid arena("00112233445566778899aabbccddeeff");
+        std::memcpy(encounters.data() + 0x700, arena.bytes, 16);
+        At<int>(director.data(), 0xC8) = 2, At<float>(director.data(), 0x238) = 40;
+        At<u32>(director.data(), 0xCC) = 4, At<int>(director.data(), 0xD4) = 7, At<u8>(director.data(), 0x1D8) = 0;
+        std::vector<u8> samus(0x100), component(0x40), spawner(0x80), info(0x20), config(0x100), place(0x80);
+        u8* const player = At<u8*>(w, kPlayer);
+        At<u8*>(w, kPlayer) = component.data(), At<u8*>(component.data(), 0x20) = samus.data(), At<u8*>(samus.data(), 0x38) = place.data();
+        At<float>(place.data(), 0x28) = 1, At<float>(place.data(), 0x3C) = 1000, At<float>(place.data(), 0x44) = 2000;  // she looks along z
+        std::vector<Being> foes;
+        std::vector<std::vector<u8>> places(20, std::vector<u8>(0x80));
+        foes.reserve(20);
+        for (int i = 0; i < 20; i++) {
+            Being& b = foes.emplace_back(w, 200 + 4 * i, 0x20, 100);
+            std::memcpy(&b.room[kRoomGuid], arena.bytes, 16), At<u8*>(b.entity.data(), 0x38) = places[(size_t)i].data();
+            At<float>(places[(size_t)i].data(), 0x3C) = i < 4 ? 1050.0f : 9000.0f, At<float>(places[(size_t)i].data(), 0x44) = 2000;
+        }
+        auto there = [&](int n) { for (int i = 0; i < 20; i++) At<u8*>(w, kComponents + 16 * (size_t)(201 + 4 * i)) = i < n ? foes[(size_t)i].Health() : nullptr; };
+        std::memcpy(&info[0x10], Guid("c24bbcea9ff4d205bf01aa11378aa204").bytes, 16);
+        At<u32>(spawner.data(), kHandle) = 0x40000 + 199, At<u8>(spawner.data(), kState) = 0xDB, At<u8*>(spawner.data(), 0x20) = foes[0].entity.data();
+        At<u8*>(spawner.data(), 0x10) = info.data(), At<u8*>(spawner.data(), 0x30) = config.data(), At<int>(config.data(), 0x98) = 7;
+        At<u8*>(w, kComponents + 16 * 199) = spawner.data();
+        const Guid desert("1946abd6ef907f4db53bbf78739e35bc");
+        auto open = [&](bool outside) { mp4x_weather(desert.bytes, outside, false, 1000000); };
+        auto run = [&](float seconds = 1) { gHorde.frame = 0, RunHorde(director.data(), w, seconds); };
+        open(true), there(4);
+        run();
+        CHECK(sSpawned.empty() && !gHorde.director && At<float>(director.data(), 0x238) == 40);  // off
+        port::settings::SetPosition(port::settings::Horde, 1);
+        CHECK(port::settings::Value(port::settings::Horde) == 10 && !port::settings::Pending(port::settings::Horde));
+        const int areas = At<int>(&encounters[0x900], 0x48);
+        const u32 heavy = At<u32>(&encounters[0x700], 0x70), light = At<u32>(&encounters[0], 0x70);
+        for (int i = 0; i < 40; i++) run();
+        CHECK(sSpawned.size() >= 38 && At<int>(config.data(), 0x98) == 100 && At<float>(director.data(), 0x238) == kHordePause && !At<int>(&encounters[0x900], 0x48));
+        for (const auto& at : sSpawned) {
+            const float x = at[0] - 1000, z = at[2] - 2000, away = std::hypot(x, z);
+            CHECK(away > 69 && away < 111 && at[1] == 4.5f && z < away * 0.6f);  // on the ground at 3, not right before her eyes
+        }
+        CHECK(At<u32>(&encounters[0x700], 0x70) == 1000 && At<u32>(&encounters[0], 0x70) == 1);
+        size_t so = sSpawned.size();
+        At<u8>(director.data(), 0x1D8) = 1, run();
+        CHECK(sSpawned.size() == so + 1 && std::hypot(sSpawned.back()[0] - 1000, sSpawned.back()[2] - 2000) < 46);  // on foot
+        so++, open(false), run();
+        CHECK(sSpawned.size() == so);  // under a roof
+        open(true), gHorde.mean = 0.1f, run();
+        CHECK(sSpawned.size() == so && gHorde.slow == 1);  // too slow
+        gHorde.mean = 0;
+        gHunt = 0, run(), gHunt = -1;
+        CHECK(sSpawned.size() == so);  // the fight for a bounty
+        for (int i = 4; i < 10; i++) At<float>(places[(size_t)i].data(), 0x3C) = 1060;
+        there(10), run();
+        CHECK(sSpawned.size() == so);  // as many as set
+        At<float>(foes[9].health, 8) = 0, run();
+        CHECK(sSpawned.size() == ++so);
+        At<float>(foes[9].health, 8) = 100;  // one of them has fallen
+        // left behind: as many as may live, but far away
+        for (int i = 2; i < 10; i++) At<float>(places[(size_t)i].data(), 0x3C) = 9000;
+        there(18), run();
+        CHECK(sSpawned.size() == so && !At<u8>(director.data(), 0xCC + 0x61));
+        run(5);
+        CHECK(!At<u8>(director.data(), 0xCC + 0x61));
+        run(6);
+        CHECK(At<u8>(director.data(), 0xCC + 0x61) == 1);
+        // the room says that its own ones have fallen: it stays for the others
+        At<u8>(director.data(), 0xCC + 0x61) = 0, At<u8>(director.data(), 0xCC + 0x60) = 1, At<float>(director.data(), 0xCC + 0x50) = 2, there(10), run();
+        CHECK(!At<u8>(director.data(), 0xCC + 0x60) && !At<float>(director.data(), 0xCC + 0x50) && !At<u8>(director.data(), 0xCC + 0x61) && gHorde.held);
+        so = sSpawned.size();
+        // one kind comes for a while only
+        At<u8>(director.data(), 0xCC + 0x61) = 0, there(4), gHorde.since = gHorde.time - kWave, run();
+        CHECK(sSpawned.size() == so && !At<u8>(director.data(), 0xCC + 0x61));
+        there(0), run();  // all have fallen
+        CHECK(At<u8>(director.data(), 0xCC + 0x61) == 1);
+        At<u8>(director.data(), 0xCC + 0x61) = 0, there(4), gHorde.since = gHorde.time - kWave - kWaveEnd, run();
+        CHECK(At<u8>(director.data(), 0xCC + 0x61) == 1);
+        At<u8>(director.data(), 0xCC + 0x61) = 0;
+        port::settings::SetPosition(port::settings::Horde, 0), run();
+        CHECK(At<u8>(director.data(), 0xCC + 0x61) == 1);
+        CHECK(!gHorde.director && At<float>(director.data(), 0x238) == 40 && At<int>(&encounters[0x900], 0x48) == areas);
+        CHECK(At<u32>(&encounters[0x700], 0x70) == heavy && At<u32>(&encounters[0], 0x70) == light);
+        encounters = had, director = common, At<u8*>(w, kPlayer) = player;
+        for (u32 i = 199; i < 283; i++) At<u8*>(w, kComponents + 16 * (size_t)i) = nullptr;
     }
 
     auto weight = [&](size_t i) { return At<u32>(&encounters[0x100 * i], 0x70); };

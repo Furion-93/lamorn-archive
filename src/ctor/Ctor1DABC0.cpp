@@ -98,7 +98,7 @@ u64 Fn_71001DABC0(Obj1DABC0* self, u8* a1) {
                     m16 = r1;
                     goto tail10;
                 } else {
-                    u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v16 & 0x1FFFFull)];
+                    u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v16 & 0x1FFFFu)];
                     u64 v17 = At<u64>(t12, 0);
                     if (v17 == 0) {
                         m16 = r1;

@@ -25,23 +25,23 @@ void Init11594E0(Obj11594E0* self);
 void Init11594E0(Obj11594E0* self) {
     u64 v0 = self->mUnk70;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
-        if (t4 != 0) {  // warm 1
-            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // cold
+        u64 t4 = (u64)HeapOwner((void*)v0);  // count 4
+        if (t4 != 0) {  // count 4
+            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // count 4
         }
     }
     u64 v7 = self->mUnk30;
     u64 m23;
     if (v7 != 0) {
-        u64 t9 = (u64)HeapOwner((void*)v7);  // warm 1
-        u64 m17;  // warm 1
-        if (t9 == 0) {  // warm 1
-            m17 = v7;  // cold
-        } else {  // warm 1
-            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);  // cold
-            m17 = p1.y;  // cold
+        u64 t9 = (u64)HeapOwner((void*)v7);  // count 3
+        u64 m17;  // count 3
+        if (t9 == 0) {  // count 3
+            m17 = v7;  // count 3
+        } else {
+            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);  // count 3
+            m17 = p1.y;  // count 3
         }
-        m23 = m17;  // warm 1
+        m23 = m17;  // count 3
     } else {
         m23 = v7;
     }
@@ -56,10 +56,13 @@ void Init11594E0(Obj11594E0* self) {
         }
     }
     self->mVtable = Vtable_71017E3790;
-    ReleaseRefAtCold((u8*)self + 0x10);
+    if ((s32)DROP_REF_COUNT(At<u64>((u8*)self + 0x10, 0)) <= 0) {
+        u64 rel0 = At<u64>((u8*)self + 0x10, 0);  // count 2
+        ((void (*)(u64))VtableEntry(rel0, 0x8))(rel0);  // count 2
+    }
     u64 t18 = (u64)HeapOwner(self);
     if (t18 == 0) {
-        return;  // cold
+        return;  // count 1
     }
     u64 v27 = At<u64>(At<u64>(t18, 0), 0x30);
     ((u64 (*)(u64, void*, u64))v27)(t18, self, v27);

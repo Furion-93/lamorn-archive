@@ -375,7 +375,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
        goto tail16;
       }
       {
-       u64 t41 = (u64)((u64)v37 & 0x1FFFFull);
+       u64 t41 = (u32)v37 & 0x1FFFFu;
        u64 t42 = (u64)((Stride<16>*)(u64)a1 + t41);
        u64 t43 = (u64)((u8*)t42) + 0x570160ull;
        u64 v38 = At<u64>((void*)t43, 0x0);
@@ -429,7 +429,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
           if ((u32)(v46 + 0x1u) == 0) {
            goto tail24;
           }
-          u64 t45 = (u64)((u64)v46 & 0x1FFFFull);
+          u64 t45 = (u32)v46 & 0x1FFFFu;
           u64 t46 = (u64)((Stride<16>*)(u64)a1 + t45);
           u64 t47 = (u64)((u8*)t46) + 0x570160ull;
           u64 v47 = At<u64>((void*)t47, 0x0);
@@ -598,7 +598,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
        if ((u32)(v72 + 0x1u) == 0) {
         goto tail30;
        }
-       u64 t71 = (u64)((u64)v72 & 0x1FFFFull);
+       u64 t71 = (u32)v72 & 0x1FFFFu;
        u64 t72 = (u64)((Stride<16>*)(u64)a1 + t71);
        u64 t73 = (u64)((u8*)t72) + 0x570160ull;
        u64 v73 = At<u64>((void*)t73, 0x0);
@@ -748,7 +748,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
        goto tail38;
       }
       {
-       u64 t80 = (u64)((u64)v96 & 0x1FFFFull);
+       u64 t80 = (u32)v96 & 0x1FFFFu;
        u64 t81 = (u64)((Stride<16>*)(u64)a1 + t80);
        u64 t82 = (u64)((u8*)t81) + 0x570160ull;
        u64 v97 = At<u64>((void*)t82, 0x0);
@@ -802,7 +802,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
           if ((u32)(v105 + 0x1u) == 0) {
            goto tail46;
           }
-          u64 t84 = (u64)((u64)v105 & 0x1FFFFull);
+          u64 t84 = (u32)v105 & 0x1FFFFu;
           u64 t85 = (u64)((Stride<16>*)(u64)a1 + t84);
           u64 t86 = (u64)((u8*)t85) + 0x570160ull;
           u64 v106 = At<u64>((void*)t86, 0x0);
@@ -971,7 +971,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
        if ((u32)(v131 + 0x1u) == 0) {
         goto tail52;
        }
-       u64 t110 = (u64)((u64)v131 & 0x1FFFFull);
+       u64 t110 = (u32)v131 & 0x1FFFFu;
        u64 t111 = (u64)((Stride<16>*)(u64)a1 + t110);
        u64 t112 = (u64)((u8*)t111) + 0x570160ull;
        u64 v132 = At<u64>((void*)t112, 0x0);
@@ -1224,7 +1224,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
        goto tail59;
       }
       {
-       u64 t132 = (u64)((u64)v179 & 0x1FFFFull);
+       u64 t132 = (u32)v179 & 0x1FFFFu;
        u64 t133 = (u64)((Stride<16>*)(u64)a1 + t132);
        u64 t134 = (u64)((u8*)t133) + 0x570160ull;
        u64 v180 = At<u64>((void*)t134, 0x0);
@@ -1278,7 +1278,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
           if ((u32)(v188 + 0x1u) == 0) {
            goto tail67;
           }
-          u64 t136 = (u64)((u64)v188 & 0x1FFFFull);
+          u64 t136 = (u32)v188 & 0x1FFFFu;
           u64 t137 = (u64)((Stride<16>*)(u64)a1 + t136);
           u64 t138 = (u64)((u8*)t137) + 0x570160ull;
           u64 v189 = At<u64>((void*)t138, 0x0);
@@ -1447,7 +1447,7 @@ u64 GetF73700(ObjF73700* self, u64 a1, u64 a2, u8* a3, u8* a4, u64 a5, u64 a6, u
        if ((u32)(v214 + 0x1u) == 0) {
         goto tail73;
        }
-       u64 t162 = (u64)((u64)v214 & 0x1FFFFull);
+       u64 t162 = (u32)v214 & 0x1FFFFu;
        u64 t163 = (u64)((Stride<16>*)(u64)a1 + t162);
        u64 t164 = (u64)((u8*)t163) + 0x570160ull;
        u64 v215 = At<u64>((void*)t164, 0x0);

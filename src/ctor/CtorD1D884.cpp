@@ -102,7 +102,7 @@ void Fn_7100D1D884(ObjD1D884* self, u8* a1) {
             m146 = 0.0f;
             m145 = -1.0f;
         } else {
-            u64 t9 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t9 = (u32)v7 & 0x1FFFFu;
             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
             u64 v8 = At<u64>((void*)t11, 0x0);
             void* m138;

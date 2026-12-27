@@ -120,9 +120,8 @@ u32 Fn_71001FCAEC(Obj1FCAEC* self, u8* a1) {
         goto tail2;
     }
     {
-        u64 t9 = (u64)((u64)v14 & 0x1FFFFull);
-        u64 t10 = (u64)(t9 << 4);
-        u64 t11 = (u64)((u8*)a1 + 0x570160) + t10;
+        u64 t9 = (u32)v14 & 0x1FFFFu;
+        u64 t11 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t9];
         u64 v15 = At<u64>((void*)t11, 0x0);
         if (v15 == 0) {
             goto tail2;
@@ -212,10 +211,9 @@ u32 Fn_71001FCAEC(Obj1FCAEC* self, u8* a1) {
                 m123 = l3;  // warm 1
                 m126 = l4;  // warm 1
             } else {
-                u64 t32 = (u64)((u64)v39 & 0x1FFFFull);  // warm 1
-                u64 t33 = (u64)(t32 << 4);  // warm 1
+                u64 t32 = (u32)v39 & 0x1FFFFu;  // warm 1
                 u64 v40 = At<u64>(loc8, 0x0);  // warm 1
-                u64 t34 = (u64)((u8*)v40) + t33;  // warm 1
+                u64 t34 = (u64)&((u8 (*)[16])((u8*)v40))[t32];  // warm 1
                 u64 v41 = At<u64>((void*)t34, 0x0);  // warm 1
                 f32 m110;  // warm 1
                 u64 m113;  // warm 1

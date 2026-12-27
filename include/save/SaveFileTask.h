@@ -16,7 +16,9 @@ public:
         kStart = 0,         // opens the file
         kCreating = 1,      // because there was none
         kLoading = 2,
-        kSaving = 5,        // 3 and 4 are treated the same way
+        kCopying = 3,       // a game goes from one slot to another one, then the file is written
+        kErasing = 4,       // a slot is emptied, then the file is written
+        kSaving = 5,
         kResetting = 6,     // then on with kCreating
         kCreateFailed = 7,
         kLoadFailed = 8,
@@ -40,6 +42,11 @@ public:
     bool IsCreating() const __asm__("Fn_7100A54EB0");       // 0x7100A54EB0
     bool IsSaving() const __asm__("Fn_7100A54EC0");         // 0x7100A54EC0
     bool HasLoadFailed() const __asm__("Fn_7100A54EA0");    // 0x7100A54EA0
+    // GameStart::kNoSlot stands for the slot of the running game. The games of the slots 0 to 2 can have a second one
+    // three slots further, `both` includes it.
+    void CopySlot(GameState* state, u32 from, u32 to, bool both) __asm__("Fn_7100EC88F4");  // 0x7100EC88F4
+    void EraseSlot(GameState* state, u32 slot, bool both) __asm__("Fn_7100EC8A44");         // 0x7100EC8A44
+    void Reset() __asm__("Fn_7100EC8B0C");                                                  // 0x7100EC8B0C
     // starts to write the file when its content is not up to date, else returns false
     bool SaveIfChanged(GameState* state) __asm__("Fn_710092BD48");  // 0x710092BD48
 

@@ -13,13 +13,13 @@ struct Obj12C30E0 {
 u32 Get12C30E0(Obj12C30E0* self, u64 a1);
 
 // 0x71012C30E0
-u32 Get12C30E0(Obj12C30E0* self, u64 a1) {
+[[gnu::cold]] u32 Get12C30E0(Obj12C30E0* self, u64 a1) {
     u32 v0 = self->mUnk20;
     u64 m31;
     u64 m23;
     EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, 0xBCEDD586u);
     if (!ent0) {
-        m23 = 0;  // cold
+        m23 = 0;
     } else {
         u64 m15 = (u64)ent0;
         m23 = m15;

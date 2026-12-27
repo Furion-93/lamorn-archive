@@ -76,9 +76,8 @@ u64 Init8C245C(Obj8C245C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 }
                 m28 = m21;
                 u32 v6 = self->mUnk18;
-                u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
-                u64 t5 = (u64)(t4 << 4);
-                u64 t6 = (u64)((u8*)a1 + 0x570160) + t5;
+                u64 t4 = (u32)v6 & 0x1FFFFu;
+                u64 t6 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t4];
                 u64 v7 = At<u64>((void*)t6, 0x0);
                 u64 v8 = At<u64>((void*)v7, 0x0);
                 u64 v9 = At<u64>((void*)v8, 0x10);
@@ -119,9 +118,8 @@ u64 Init8C245C(Obj8C245C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                         m37 = m31;  // cold
                     } else {
                         u32 v14 = self->mUnk18;
-                        u64 t7 = (u64)((u64)v14 & 0x1FFFFull);
-                        u64 t8 = (u64)(t7 << 4);
-                        u64 t9 = (u64)((u8*)a1 + 0x570160) + t8;
+                        u64 t7 = (u32)v14 & 0x1FFFFu;
+                        u64 t9 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t7];
                         u64 v15 = At<u64>((void*)t9, 0x0);
                         u64 v16 = At<u64>((void*)v15, 0x0);
                         u64 v17 = At<u64>((void*)v16, 0x10);
@@ -168,9 +166,8 @@ u64 Init8C245C(Obj8C245C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                             m50 = m44;
                         } else {
                             u32 v26 = self->mUnk18;
-                            u64 t10 = (u64)((u64)v26 & 0x1FFFFull);
-                            u64 t11 = (u64)(t10 << 4);
-                            u64 t12 = (u64)((u8*)a1 + 0x570160) + t11;
+                            u64 t10 = (u32)v26 & 0x1FFFFu;
+                            u64 t12 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t10];
                             u64 v27 = At<u64>((void*)t12, 0x0);
                             u64 v28 = At<u64>((void*)v27, 0x0);
                             u64 v29 = At<u64>((void*)v28, 0x10);
@@ -194,9 +191,8 @@ u64 Init8C245C(Obj8C245C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                         f32 m70;
                         if (v35 == 0.0f) {
                             u32 v36 = self->mUnk18;
-                            u64 t13 = (u64)((u64)v36 & 0x1FFFFull);
-                            u64 t14 = (u64)(t13 << 4);
-                            u64 t15 = (u64)((u8*)a1 + 0x570160) + t14;
+                            u64 t13 = (u32)v36 & 0x1FFFFu;
+                            u64 t15 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t13];
                             u64 v37 = At<u64>((void*)t15, 0x0);
                             u64 v38 = At<u64>((void*)v37, 0x0);
                             u64 v39 = At<u64>((void*)v38, 0x10);
@@ -234,9 +230,8 @@ u64 Init8C245C(Obj8C245C* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                                 m63 = m57;
                             } else {
                                 u32 v47 = self->mUnk18;
-                                u64 t16 = (u64)((u64)v47 & 0x1FFFFull);
-                                u64 t17 = (u64)(t16 << 4);
-                                u64 t18 = (u64)((u8*)a1 + 0x570160) + t17;
+                                u64 t16 = (u32)v47 & 0x1FFFFu;
+                                u64 t18 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t16];
                                 u64 v48 = At<u64>((void*)t18, 0x0);
                                 u64 v49 = At<u64>((void*)v48, 0x0);
                                 u64 v50 = At<u64>((void*)v49, 0x10);

@@ -176,7 +176,7 @@ u64 Fn_71006AEB64(Obj6AEB64* self, u64 a1, u8* a2, u64 a3, u8* a4) {
    goto tail3;
   }
   {
-   u64 t32 = (u64)((u64)v22 & 0x1FFFFull);
+   u64 t32 = (u32)v22 & 0x1FFFFu;
    u64 t33 = (u64)((Stride<16>*)(u64)a1 + t32);
    u64 t34 = (u64)((u8*)t33) + 0x570160ull;
    u64 v23 = At<u64>((void*)t34, 0x0);

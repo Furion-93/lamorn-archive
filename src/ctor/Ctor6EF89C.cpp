@@ -19,7 +19,7 @@ u32 Get6EF89C(Obj6EF89C* self, u8* a1, u8* a2) {
     if ((u32)(v0 + 1) == 0) {
         return (u64)self;  // cold
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u8* v1 = At<u8*>(t2, 0);
         if (v1 == 0) {
@@ -81,7 +81,7 @@ u32 Get6EF89C(Obj6EF89C* self, u8* a1, u8* a2) {
                         if ((u32)(v10 + 1) == 0) {
                             return (u64)self;  // warm 1
                         } else {
-                            u64 t12 = (u64)v10 & 0x1FFFFull;
+                            u64 t12 = (u32)v10 & 0x1FFFFu;
                             u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                             u64 v11 = At<u64>(t14, 0);
                             if (v11 == 0) {

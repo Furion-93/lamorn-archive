@@ -66,7 +66,7 @@ void Fn_7100003028(Obj3028* self, u64 a1, f32 f0) {
             if ((u32)(v9 + 0x1u) == 0) {
                 m12 = 0.0f;
             } else {
-                u64 t3 = (u64)((u64)v9 & 0x1FFFFull);
+                u64 t3 = (u32)v9 & 0x1FFFFu;
                 u64 t4 = (u64)((Stride<16>*)(u64)a1 + t3);
                 u64 t5 = (u64)((u8*)t4) + 0x570160ull;
                 u64 v10 = At<u64>((void*)t5, 0x0);
@@ -181,7 +181,7 @@ void Fn_7100003028(Obj3028* self, u64 a1, f32 f0) {
             At<u8>(self, 0x958) = (u8)v41;
             m69 = v40;
         } else {
-            u64 t20 = (u64)((u64)v31 & 0x1FFFFull);
+            u64 t20 = (u32)v31 & 0x1FFFFu;
             u64 t21 = (u64)((Stride<16>*)(u64)a1 + t20);
             u64 t22 = (u64)((u8*)t21) + 0x570160ull;
             u64 v42 = At<u64>((void*)t22, 0x0);

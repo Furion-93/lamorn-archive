@@ -52,7 +52,7 @@ u64 Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) {
     if (v4 == v5) {
         m16 = r1;
     } else {
-        u64 t5 = (u64)((u64)self->mUnk90 & 0x1FFFFull);
+        u64 t5 = (u32)self->mUnk90 & 0x1FFFFu;
         u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + t5));
         u64 v7 = At<u64>(t6 + (u64)0x570160ull, 0x0);
         u64 r2 = ((u64 (*)(u64))(At<u64>(At<u8*>(v7, 0), 0x10)))(v7);

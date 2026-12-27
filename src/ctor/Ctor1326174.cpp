@@ -79,7 +79,7 @@ u64 Init1326174(Obj1326174* self, u64 a1, u64 a2, u64 a3) {
     if ((u32)(v7 + 1) == 0) {
         m30 = r2;
     } else {
-        u8* t12 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v7 & 0x1FFFFull)));
+        u8* t12 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v7 & 0x1FFFFu)));
         u8* t13 = (u8*)((u64)(t12) + 0x570160ull);
         u8* v8 = At<u8*>(t13, 0);
         u64 m28;

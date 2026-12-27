@@ -321,7 +321,7 @@ u32 Get2DA594(Obj2DA594* self, u8* a1, u64 a2, u64 a3, u64 a4, f32 f0) {
                             goto tail23;
                         }
                         {
-                            u64 t12 = (u64)((u64)v28 & 0x1FFFFull);
+                            u64 t12 = (u32)v28 & 0x1FFFFu;
                             u64 t14 = (u64)&((Elem10*)((u8*)l9))[t12];
                             u64 v29 = At<u64>((void*)t14, 0x0);
                             if (v29 == 0) {
@@ -403,7 +403,7 @@ u32 Get2DA594(Obj2DA594* self, u8* a1, u64 a2, u64 a3, u64 a4, f32 f0) {
                                     goto tail26;
                                 }
                                 {
-                                    u64 t26 = (u64)((u64)v48 & 0x1FFFFull);
+                                    u64 t26 = (u32)v48 & 0x1FFFFu;
                                     u64 t28 = (u64)&((Elem10*)((u8*)l9))[t26];
                                     u64 v49 = At<u64>((void*)t28, 0x0);
                                     if (v49 == 0) {

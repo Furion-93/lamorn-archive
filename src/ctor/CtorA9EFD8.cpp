@@ -128,7 +128,7 @@ u64 Fn_7100A9EFD8(ObjA9EFD8* self, u64 a1) {
         if ((u32)(v17 + 1) == 0) {
             m56 = m14;
         } else {
-            u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v17 & 0x1FFFFull)));
+            u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v17 & 0x1FFFFu)));
             u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
             u64 v18 = At<u64>(t6, 0);
             u64 m52;

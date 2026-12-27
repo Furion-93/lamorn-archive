@@ -215,7 +215,7 @@ void Fn_7100B230DC(ObjB230DC* self, u8* a1) {
             for (;;) {
                 u32 v43 = At<u32>((void*)l10, 0x0);
                 if (!((u32)(v43 + 0x1u) == 0)) {
-                    u64 t27 = (u64)((u64)v43 & 0x1FFFFull);
+                    u64 t27 = (u32)v43 & 0x1FFFFu;
                     u64 t29 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t27];
                     u64 v44 = At<u64>((void*)t29, 0x0);
                     if (!(v44 == 0)) {
@@ -276,7 +276,7 @@ void Fn_7100B230DC(ObjB230DC* self, u8* a1) {
                                     tail1:;
                                     u32 v52 = At<u32>((void*)m116, 0x0);
                                     if (!((u32)(v52 + 0x1u) == 0)) {
-                                        u64 t36 = (u64)((u64)v52 & 0x1FFFFull);
+                                        u64 t36 = (u32)v52 & 0x1FFFFu;
                                         u64 t38 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t36];
                                         u64 v53 = At<u64>((void*)t38, 0x0);
                                         if (!(v53 == 0)) {

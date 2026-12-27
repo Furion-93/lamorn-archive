@@ -65,7 +65,7 @@ Pair2 InitC74E30(ObjC74E30* self) {
         u64 m46;
         u64 l0 = m4;
         u64 l1 = 0x1;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;

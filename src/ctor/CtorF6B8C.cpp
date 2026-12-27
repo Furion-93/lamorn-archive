@@ -25,7 +25,7 @@ u64 Fn_71000F6B8C(ObjF6B8C* self) {
         u64 v2 = (u64)(s32)At<u32>((void*)t0, 0xA4);
         u64 v3 = (u64)(s32)At<u32>((void*)t0, 0xA0);
         u64 m7;
-        u64 m8;
+        u32 m8;
         u64 m9;
         if ((u64)((u64)v3 + 0x1) > v2) {
             At<void*>(frame, 0) = (u8*)t0 + 0xA4;
@@ -54,7 +54,7 @@ u64 Fn_71000F6B8C(ObjF6B8C* self) {
             m9 = t0;
         }
         u64 m18;
-        u64 m16;
+        u32 m16;
         u64 m17;
         if ((s32)(u32)m7 >= (s32)(u32)m8) {
             u32 t5 = (u32)((u32)m8 << 1);

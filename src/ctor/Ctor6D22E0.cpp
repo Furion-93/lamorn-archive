@@ -18,15 +18,15 @@ void Get6D22E0(Obj6D22E0* self) {
     u64 v0 = self->mUnk18;
     u64 m11;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // cold
-        u64 m5;  // cold
-        if (t4 == 0) {  // cold
-            m5 = v0;  // cold
-        } else {  // cold
-            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // cold
-            m5 = p0.y;  // cold
+        u64 t4 = (u64)HeapOwner((void*)v0);  // count 1
+        u64 m5;
+        if (t4 == 0) {  // count 1
+            m5 = v0;
+        } else {
+            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
+            m5 = p0.y;
         }
-        m11 = m5;  // cold
+        m11 = m5;
     } else {
         m11 = v0;
     }
@@ -36,16 +36,16 @@ void Get6D22E0(Obj6D22E0* self) {
     if ((u32)v8 == 0) {
         m20 = v7;
     } else {
-        u64 t5 = v7 + (v8 << 4);  // cold
-        u64 l1 = m11;  // cold
-        u64 l2 = v7;  // cold
-        for (;;) {  // cold
-            u32 m13 = DROP_REF_COUNT(At<u64>(l2, 0x8));
+        u64 t5 = v7 + (v8 << 4);
+        u64 l1 = m11;
+        u64 l2 = v7;
+        for (;;) {
+            u32 m13 = DROP_REF_COUNT(At<u64>(l2, 0x8));  // count 100000
             u64 m15;
-            if ((s32)m13 <= 0) {
-                u64 v10 = At<u64>(l2, 0x8);
-                Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(v10, 0x8))(v10, l1);
-                m15 = p1.y;
+            if ((s32)m13 <= 0) {  // count 100000
+                u64 v10 = At<u64>(l2, 0x8);  // count 100
+                Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(v10, 0x8))(v10, l1);  // count 100
+                m15 = p1.y;  // count 100
             } else {
                 m15 = l1;
             }
@@ -56,11 +56,11 @@ void Get6D22E0(Obj6D22E0* self) {
             }
             break;
         }
-        m20 = self->mUnk08;  // cold
+        m20 = self->mUnk08;  // count 100
     }
     if (m20 != 0) {
-        u64 t14 = (u64)HeapOwner((void*)m20);
-        if (t14 == 0) {
+        u64 t14 = (u64)HeapOwner((void*)m20);  // cold
+        if (t14 == 0) {  // cold
             return;
         }
         u64 v19 = At<u64>(At<u64>(t14, 0), 0x30);

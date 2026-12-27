@@ -4,6 +4,20 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## Not released yet
+
+- **Boss rush**, a new way to play: all eight bosses one after another with full equipment, a clock and best times. You choose which
+  bosses come. It has its own saves. In test runs every boss appeared with its scene; not every fight was played to a victory
+- **Desert hordes:** up to 50 enemies at once in Sol Valley, off by default
+- **Mods for the enemies of the desert:** change how often they come and how strong they are, or put in enemies from other rooms
+  ([docs/gegner-mods.md](docs/gegner-mods.md), German)
+- **Randomizer:** progressive shots (off by default), upgrades spread better over the areas, two shrines of one kind no longer give the
+  same find, the ball jumps with either bomb
+- **Fixes:** no crash with Mesa drivers since the reflections, no long stop at the boss arena of Volt Forge, scenes wait for their
+  graphics with Vulkan instead of jumping
+- **Decompilation:** 4,924 more functions match byte for byte (70,601 now). Damage, player control, sound, animation, effects and other
+  areas have readable names
+
 ## v0.2.1 (2026-12-26)
 
 The whole Randomizer for everyone: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.2.1).

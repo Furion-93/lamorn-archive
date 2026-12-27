@@ -29,30 +29,33 @@ Floats3f Fn_710130D500(Obj130D500* self, Arg1_130D500* a1) {
     u64 r0 = FindParamEntity7BE030(a1, self);
     f32 m10;
     f32 m11;
+    asm volatile("" ::: "memory");  // warm 1
     f32 m12;
     if (r0 == 0) {
         goto tail0;
     }
     {
-        Floats3f r1 = EntityPosition(r0);
+        Floats3f r1 = EntityPosition(r0);  // warm 100
         u64 xj1_0 = JUNK_X(0);
-        f32 t0 = __builtin_fabsf(r1.f0);
         f32 v0 = At<f32>(kPushStep, 0);
-        if (!(!(t0 < v0))) {
-            if (!(!(__builtin_fabsf(r1.f1) < v0))) {
+        if (!(!((__builtin_fabsf(r1.f0)) < At<f32>(kPushStep, 0)))) {
+            auto rhs = v0;
+            asm volatile("" ::: "memory");
+            auto lhs = __builtin_fabsf(r1.f1);
+            if (!(!(lhs < rhs))) {
                 if (!(!(__builtin_fabsf(r1.f2) < v0))) {
                     goto tail0;
                 }
             }
         }
         m10 = r1.f0;
-        m11 = r1.f1;
+        m11 = r1.f1;  // warm 100
         m12 = r1.f2;
-        goto tail1;
+        goto tail1;  // warm 100
     }
     tail0:;
     {
-        u64 v1 = a1->mUnk38;
+        u64 v1 = a1->mUnk38;  // warm 100
         f32 v2 = At<f32>(v1, 0x18);
         f32 v3 = At<f32>(v1, 0x28);
         m10 = At<f32>(v1, 0x8);

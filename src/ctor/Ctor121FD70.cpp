@@ -80,8 +80,8 @@ u64 Get121FD70(Obj121FD70* self, u8* a1) {
             goto tail3;
         }
         {
-            u64 t6 = (u64)((u64)v6 & 0x1FFFFull);
-            u64 t7 = (u64)((u64)(u64)self + (t6 << 4));
+            u64 t6 = (u32)v6 & 0x1FFFFu;
+            u64 t7 = (u64)&((u8 (*)[16])((u64)self))[t6];
             u64 t8 = (u64)((u8*)t7) + 0x570160ull;
             u64 v7 = At<u64>((void*)t8, 0x0);
             if (v7 == 0) {
@@ -190,8 +190,8 @@ u64 Get121FD70(Obj121FD70* self, u8* a1) {
             if ((u32)(v21 + 0x1u) == 0) {
                 goto tail0;
             }
-            u64 t15 = (u64)((u64)v21 & 0x1FFFFull);
-            u64 t16 = (u64)((u64)(u64)self + (t15 << 4));
+            u64 t15 = (u32)v21 & 0x1FFFFu;
+            u64 t16 = (u64)&((u8 (*)[16])((u64)self))[t15];
             u64 t17 = (u64)((u8*)t16) + 0x570160ull;
             u64 v22 = At<u64>((void*)t17, 0x0);
             if (v22 == 0) {

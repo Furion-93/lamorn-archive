@@ -153,8 +153,8 @@ u64 Fn_71008BABCC(Obj8BABCC* self, u8* a1, f32 f0, f32 f1, f32 f2) {
             At<u64>(loc0, 0x18) = vgetq_lane_u64(vreinterpretq_u64_f32(m14), 1);  // warm 6
             f32 v38 = At<f32>((void*)v37, 0x194);  // warm 6
             u32 v39 = self->mUnk44;  // warm 6
-            u64 t2 = (u64)((u64)v39 & 0x1FFFFull);  // warm 6
-            u64 t3 = (u64)((u64)(u64)a1 + (t2 << 4));  // warm 6
+            u64 t2 = (u32)v39 & 0x1FFFFu;  // warm 6
+            u64 t3 = (u64)&((u8 (*)[16])((u64)a1))[t2];  // warm 6
             f32 t4 = v7 + v38;  // warm 6
             At<f32>(loc24, 0x94) = t4;  // warm 6
             u64 t5 = (u64)((u8*)t3) + 0x570160ull;  // warm 6
@@ -363,8 +363,8 @@ u64 Fn_71008BABCC(Obj8BABCC* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         u32 v54 = self->mUnk44;
         f32 t38 = v7 - m13;
         f32 t39 = m13 * 0.0f;
-        u64 t40 = (u64)((u64)v54 & 0x1FFFFull);
-        u64 t41 = (u64)((u64)(u64)a1 + (t40 << 4));
+        u64 t40 = (u32)v54 & 0x1FFFFu;
+        u64 t41 = (u64)&((u8 (*)[16])((u64)a1))[t40];
         f32 t42 = m12 - t39;
         u64 t43 = (u64)((u8*)t41) + 0x570160ull;
         u64 v55 = At<u64>((void*)t43, 0x0);

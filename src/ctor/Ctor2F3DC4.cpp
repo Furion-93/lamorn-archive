@@ -57,7 +57,7 @@ u32 Fn_71002F3DC4(Obj2F3DC4* self, u8* a1, Arg2_2F3DC4* a2, Arg3_2F3DC4* a3) {
             if ((u32)(v3 + 1) == 0) {
                 m6 = 0;
             } else {
-                u64 t1 = (u64)((u64)v3 & 0x1FFFFull);
+                u64 t1 = (u32)v3 & 0x1FFFFu;
                 u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t1]);
                 u64 v4 = At<u64>(t3, 0);
                 u64 m3;

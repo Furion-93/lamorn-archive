@@ -511,7 +511,7 @@ void Fn_71007B65BC(Obj7B65BC* self, u8* a1, u64 a2) {
                     goto tail4;  // warm 1
                 }
                 {
-                    u64 t22 = (u64)((u64)v73 & 0x1FFFFull);  // warm 1
+                    u64 t22 = (u32)v73 & 0x1FFFFu;  // warm 1
                     u64 t24 = (u64)&((Elem10*)((u8*)v72 + 0x570160))[t22];  // warm 1
                     u64 v74 = At<u64>((void*)t24, 0x0);  // warm 1
                     if (v74 == 0) {  // warm 1

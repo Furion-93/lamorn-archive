@@ -37,7 +37,7 @@ u64 Fn_7100CDAC7C(ObjCDAC7C* self, u8* a1, u64 a2) {
         At<u64>(frame, 0x20) = v2;
         u32 v4 = self->mUnk13C;
         At<u32>(frame, 0x28) = v3;
-        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)];
+        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)];
         u64 v5 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v5, 0x10))(v5);
         u64 r2 = HandleResolver_Resolve(v5, a1);
@@ -73,7 +73,7 @@ u64 Fn_7100CDAC7C(ObjCDAC7C* self, u8* a1, u64 a2) {
             if (v17 == 0) {
                 m10 = r4;
             } else {
-                u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk134 & 0x1FFFFull)];
+                u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk134 & 0x1FFFFu)];
                 u64 v19 = At<u64>(t9, 0);
                 ((void (*)(u64))VtableEntry(v19, 0x10))(v19);
                 u64 r6 = Fn_7100802D8C(v19, a1);

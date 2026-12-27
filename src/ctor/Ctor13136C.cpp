@@ -152,7 +152,7 @@ u64 Init13136C(Obj13136C* self, u8* a1, u8* a2, u32 a3) {
                     u32 v20 = (u32)At<u16>((void*)v0, 0x1E);  // cold
                     if (v20 != 0) {  // cold
                         u32 t10 = (u32)(0x14u - v20);  // cold
-                        u64 l3 = (u64)t10;  // cold
+                        u32 l3 = (u64)t10;  // cold
                         for (;;) {  // cold
                             u64 t11 = (u64)((u64)((u64)v0 + 0x20) + ((u64)(u32)(u32)l3 << 4));  // cold
                             u64 v21 = At<u64>((void*)t11, 0x0);  // cold
@@ -229,7 +229,7 @@ u64 Init13136C(Obj13136C* self, u8* a1, u8* a2, u32 a3) {
                 u32 v34 = (u32)At<u16>((void*)v0, 0x1E);
                 if (v34 != 0) {
                     u32 t26 = (u32)(0x14u - v34);  // cold
-                    u64 l7 = (u64)t26;  // cold
+                    u32 l7 = (u64)t26;  // cold
                     for (;;) {  // cold
                         u64 t27 = (u64)((u64)((u64)v0 + 0x20) + ((u64)(u32)(u32)l7 << 4));  // cold
                         u64 v35 = At<u64>((void*)t27, 0x0);  // cold

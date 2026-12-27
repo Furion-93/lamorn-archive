@@ -13,7 +13,7 @@ struct Obj100B38C {
 void Fn_710100B38C(Obj100B38C* self, u64 a1, u8* a2) __asm__("Fn_710100B38C");
 
 // 0x710100B38C
-void Fn_710100B38C(Obj100B38C* self, u64 a1, u8* a2) {
+[[gnu::cold]] void Fn_710100B38C(Obj100B38C* self, u64 a1, u8* a2) {
     u64 v0 = (u64)(s32)self->mUnk1C;
     u64 t0 = (u64)(v0 - (u64)((u8*)a2 + 0x1));
     if (t0 <= (u64)a2) {
@@ -40,11 +40,10 @@ void Fn_710100B38C(Obj100B38C* self, u64 a1, u8* a2) {
                 l1 = t7;
             }
         }
-        u8* v5 = (u8*)self->mUnk10;
+        u64 p = self->mUnk10 - 1;
         u64 v6 = (u64)(s32)self->mUnk18;
-        u64 t12 = (u64)(v5 - 1) + v6;
-        u64 t13 = (u64)((((u64)((u64)(v5 - 1) + v6) < (u64)(v5 - 1))) ? t12 : (u64)(v5 - 1));
-        self->mUnk10 = t13;
+        u64 s = p + v6;
+        self->mUnk10 = s < v6 ? s : p;
     } else {
         if ((u64)a2 != 0) {
             u64 l2 = (u64)a2;
@@ -52,8 +51,8 @@ void Fn_710100B38C(Obj100B38C* self, u64 a1, u8* a2) {
                 u64 v7 = self->mUnk00;
                 u64 v8 = self->mUnk08;
                 u64 t14 = l2 + v8;
-                u64 v9 = (u64)(s32)self->mUnk18;
                 u64 t15 = t14 - 1;
+                u64 v9 = (u64)(s32)self->mUnk18;
                 u64 t16 = (u64)(((s64)t15 < (s64)v9) ? 0 : v9);
                 u64 t17 = (u64)(((s64)t15 < (s64)0) ? v9 : -t16);
                 u64 t19 = (u64)(((s64)t14 < (s64)v9) ? 0 : v9);

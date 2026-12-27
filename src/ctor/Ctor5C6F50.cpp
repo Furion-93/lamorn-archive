@@ -83,8 +83,8 @@ u32 Get5C6F50(Obj5C6F50* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                 } else {
                     u64 t10 = (u64)(a1) + 0x6F0260ull;
                     u64 v10 = At<u64>((void*)t10, 0x0);
-                    u64 t11 = (u64)((u64)v0 & 0x1FFFFull);
-                    u64 t12 = (u64)((u64)(u64)a1 + (t11 << 4));
+                    u64 t11 = (u32)v0 & 0x1FFFFu;
+                    u64 t12 = (u64)&((u8 (*)[16])((u64)a1))[t11];
                     u64 t13 = (u64)((u8*)t12) + 0x570160ull;
                     u64 v11 = At<u64>((void*)t13, 0x0);
                     u64 m59;
@@ -342,7 +342,7 @@ u32 Get5C6F50(Obj5C6F50* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                             u64 l15 = m98;
                             for (;;) {
                                 u32 v28 = At<u32>((void*)l10, 0x0);
-                                u64 t24 = (u64)((u64)v28 & 0x1FFFFull);
+                                u64 t24 = (u32)v28 & 0x1FFFFu;
                                 u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                                 u64 v29 = At<u64>((void*)t26, 0x0);
                                 u64 v30 = At<u64>((void*)v29, 0x0);

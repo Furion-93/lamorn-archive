@@ -67,7 +67,7 @@ Pair2 Fn_71004A6554(Obj4A6554* self) {
         u64 l0 = m8;
         u64 l1 = 0x0;
         u64 l2 = 0x1;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc1C, 0x0) = 0x0;
@@ -252,7 +252,7 @@ Pair2 Fn_71004A6554(Obj4A6554* self) {
                         u64 m78;  // cold
                         u64 m81;  // cold
                         u64 m82;  // cold
-                        u64 l6 = m71;  // cold
+                        u32 l6 = m71;  // cold
                         u64 l7 = t16;  // cold
                         u64 l8 = t14;  // cold
                         for (;;) {  // cold

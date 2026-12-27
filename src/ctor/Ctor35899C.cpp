@@ -38,14 +38,14 @@ Floats3f Fn_710035899C(Obj35899C* self, u8* a1, u8* a2, f32 f0) {
     f32 m61;
     f32 l0 = f0;
     u64 l1 = (u64)(u64)self;
-    u64 l2 = 0x0;
+    u32 l2 = 0x0;
     u64 l3 = 0x0;
     u64 l4 = v0;
     for (;;) {
         if (l4 == 0) {
             u64 v1 = self->mUnk30;
             u32 v2 = At<u32>((void*)v1, 0x7C0);
-            u64 m43;
+            u32 m43;
             u64 m18;
             u64 m31;
             void* m29;
@@ -75,10 +75,10 @@ Floats3f Fn_710035899C(Obj35899C* self, u8* a1, u8* a2, f32 f0) {
                     u64 t5 = (u64)(t4 >> 4);
                     u64 m2;
                     u32 m0;
-                    u64 l5 = l1;
+                    u32 l5 = l1;
                     u64 l6 = v6;
                     u64 l7 = t5;
-                    u64 l8 = l3;
+                    u32 l8 = l3;
                     for (;;) {
                         u64 t6 = (u64)(l7 >> 1);
                         u64 t7 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l7 >> 1));

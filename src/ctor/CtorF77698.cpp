@@ -28,7 +28,8 @@ struct ObjF77698 {
 u64 Fn_7100F77698(ObjF77698* self, u64 a1) __asm__("Fn_7100F77698");
 
 // 0x7100F77698
-u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
+[[gnu::cold]] u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
+    u64 m4;
     self->mUnk128 = 0x7F7FFFFF7F7FFFFF;
     self->mUnk130 = 0xFFFFFFFF;
     self->mUnk134 = 0;
@@ -38,7 +39,6 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
         m1 = a1;
     } else {
         Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v0, 0x28))(v0);
-        u64 r0 = p0.x;
         m1 = p0.y;
     }
     u64 v3 = self->mUnkD8;
@@ -47,11 +47,9 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
         m3 = m1;
     } else {
         Pair2 p1 = ((Pair2 (*)(u64))VtableEntry(v3, 0x28))(v3);
-        u64 r1 = p1.x;
         m3 = p1.y;
     }
     u64 v6 = self->mUnkF8;
-    u64 m4;
     u64 m5;
     if (v6 == 0) {
         m4 = v6;
@@ -61,20 +59,19 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
         m4 = p2.x;
         m5 = p2.y;
     }
-    u64 v9 = (u64)(s32)self->mUnkC8;
     u64 m11;
     u64 m12;
+    u64 v9 = (u64)(s32)self->mUnkC8;
     if ((u32)v9 == 0) {
         m11 = m4;
         m12 = m5;
     } else {
-        u64 v10 = self->mUnkD0;
         u64 m8;
         u64 m9;
-        u64 l0 = m4;
         u64 l1 = m5;
+        u64 v10 = self->mUnkD0;
         u64 l2 = v10;
-        u64 l3 = v9 << 4;
+        u64 endl3 = (u64)(v10) + (v9 << 4);
         for (;;) {  // warm
             u64 v11 = At<u64>(l2, 0);  // warm 10
             u64 m6;  // warm 10
@@ -87,39 +84,34 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
                 m6 = p3.x;  // warm 10
                 m7 = p3.y;  // warm 10
             }
-            u64 t1 = l3 - 0x10ull;  // warm 10
-            if (l3 == 0x10ull) {  // warm 10
+            if ((u64)l2 + 0x10 == endl3) {  // warm 10
                 m8 = m6;  // warm 10
                 m9 = m7;  // warm 10
                 break;  // warm 10
             }
-            l0 = m6;  // warm 10
+            m4 = m6;  // warm 10
             l1 = m7;  // warm 10
             l2 = (u64)l2 + 0x10;  // warm 10
-            l3 = t1;  // warm 10
         }
         m11 = m8;
         m12 = m9;
     }
-    u64 v14 = (u64)(s32)self->mUnkE8;
     u64 m18;
     u64 m19;
-    if ((u32)v14 == 0) {
+    if ((u32)(u64)((u64)(s32)self->mUnkE8) == 0) {
         m18 = m11;
         m19 = m12;
     } else {
         u64 v15 = self->mUnkF0;
         u64 m15;
         u64 m16;
-        u64 l4 = m11;
+        u64 l7 = (u64)(s32)self->mUnkE8 << 4;
+        asm("" : "+r"(l7));
         u64 l5 = m12;
-        u64 l6 = v15;
-        u64 l7 = v14 << 4;
         for (;;) {
-            u64 nl6 = (u64)l6 + 0x10;
-            u64 v16 = At<u64>(l6, 0);
             u64 m13;
             u64 m14;
+            u64 v16 = At<u64>(v15, 0);
             if (v16 == 0) {
                 m13 = v16;
                 m14 = l5;
@@ -128,16 +120,15 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
                 m13 = p4.x;
                 m14 = p4.y;
             }
-            u64 t3 = l7 - 0x10ull;
-            if (l7 == 0x10ull) {
+            v15 = v15 + 0x10;
+            l7 = l7 - 0x10;
+            if (l7 == 0) {
                 m15 = m13;
                 m16 = m14;
                 break;
             }
-            l4 = m13;
+            m11 = m13;
             l5 = m14;
-            l6 = nl6;
-            l7 = t3;
         }
         m18 = m15;
         m19 = m16;
@@ -147,14 +138,13 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
     if ((u32)v19 == 0) {
         m25 = m18;
     } else {
-        u64 v20 = self->mUnk110;
-        u64 m22;
-        u64 l8 = m18;
         u64 l9 = m19;
-        u64 l10 = v20;
+        u64 m22;
         u64 l11 = v19 << 4;
+        asm("" : "+r"(l11));
+        u64 v20 = self->mUnk110;
+        u64 l10 = v20;
         for (;;) {
-            u64 nl10 = (u64)l10 + 0x10;
             u64 v21 = At<u64>(l10, 0);
             u64 m20;
             u64 m21;
@@ -166,15 +156,13 @@ u64 Fn_7100F77698(ObjF77698* self, u64 a1) {
                 m20 = p5.x;
                 m21 = p5.y;
             }
-            u64 t5 = l11 - 0x10ull;
-            if (l11 == 0x10ull) {
+            l10 = l10 + 0x10;
+            l11 = l11 - 0x10;
+            if (l11 == 0) {
                 m22 = m20;
                 break;
             }
-            l8 = m20;
             l9 = m21;
-            l10 = nl10;
-            l11 = t5;
         }
         m25 = m22;
     }

@@ -70,7 +70,7 @@ u32 Get792050(Obj792050* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                     break;
                 }
             } else {
-                u64 t2 = (u64)((u64)v2 & 0x1FFFFull);
+                u64 t2 = (u32)v2 & 0x1FFFFu;
                 u64 t4 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t2];
                 u64 v3 = At<u64>((void*)t4, 0x0);
                 if (v3 == 0) {
@@ -201,7 +201,7 @@ u32 Get792050(Obj792050* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                                         }
                                     } else {
                                         u32 v12 = At<u32>((void*)v3, 0xA0);
-                                        u64 t13 = (u64)((u64)v12 & 0x1FFFFull);
+                                        u64 t13 = (u32)v12 & 0x1FFFFu;
                                         u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                                         u64 v13 = At<u64>((void*)t15, 0x0);
                                         u64 v14 = At<u64>((void*)v13, 0x0);

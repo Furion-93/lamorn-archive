@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern u8 G_7100614DE0[] __asm__("g_7100614DE0");
-extern ENGINE_API u8 G_7100AF4AF4[] __asm__("g_7100AF4AF4");
+extern u8 G_7100AF4AF4[] __asm__("g_7100AF4AF4");
 extern u8 Vtable_710181B448[] __asm__("g_710181B448");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 u64 RawMemset(void*, int, u64) __asm__("memset");
@@ -40,24 +40,24 @@ u64 Fn_7100B1DEB4(ObjB1DEB4* self, u64 a1) {
     ComponentBaseCtor(self, a1);
     self->mUnk13C = 0;
     self->mVtable = Vtable_710181B448;
-    self->mUnk70 = G_7100614DE0;
-    self->mUnk78 = 0;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
-    self->mUnkD0 = 0xFFFFFFFF;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
     self->mUnk68 = self;
+    self->mUnk70 = G_7100614DE0;
+    self->mUnk78 = 0;
     self->mUnk80 = 0;
     self->mUnk88 = 0;
     self->mUnk90 = 0;
     self->mUnk98 = 0;
     self->mUnkA0 = 0;
     self->mUnkA8 = self;
-    self->mUnkC0 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnkC8 = 0xFFFFFFFFFFFFFFFF;
     self->mUnkB0 = G_7100AF4AF4;
     self->mUnkB8 = 0;
+    self->mUnkC0 = 0xFFFFFFFFFFFFFFFF;
+    self->mUnkC8 = 0xFFFFFFFFFFFFFFFF;
+    self->mUnkD0 = 0xFFFFFFFF;
     return RawMemset((u8*)self + 0xD8, 0, 0x44);
 }

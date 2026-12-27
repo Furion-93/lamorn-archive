@@ -84,7 +84,7 @@ void Fn_7100BA0E74(ObjBA0E74* self, Arg1_BA0E74* a1) {
         self->mUnk04 = t3;
     }
     if ((s32)t2 >= (s32)1) {
-        u64 l5 = (u64)t2;
+        u32 l5 = (u64)t2;
         for (;;) {
             u32 v19 = (u32)a1->mUnk29;
             At<u32>(loc1C, 0) = 0;

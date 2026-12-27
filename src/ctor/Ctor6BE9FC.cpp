@@ -52,7 +52,7 @@ u32 Fn_71006BE9FC(Obj6BE9FC* self, u8* a1, Arg2_6BE9FC* a2) {
     alignas(4) u8 locC[0x8];
     alignas(4) u8 loc8[0x4];
     u32 v0 = self->mUnk94;
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     u8* v2 = At<u8*>(v1, 0);
@@ -105,7 +105,7 @@ u32 Fn_71006BE9FC(Obj6BE9FC* self, u8* a1, Arg2_6BE9FC* a2) {
             m1 = JUNK_S(1);
         }
         u32 v21 = self->mUnk9C;
-        u64 t8 = (u64)v21 & 0x1FFFFull;
+        u64 t8 = (u32)v21 & 0x1FFFFu;
         u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
         u64 v22 = At<u64>(t10, 0);
         u8* v23 = At<u8*>(v22, 0);

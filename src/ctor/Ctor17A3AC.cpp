@@ -20,7 +20,7 @@ u64 Fn_710017A3AC(Obj17A3AC* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnk2B0;
     u64 v1 = (u64)(s32)self->mUnk2B4;
     u64 m38;
-    u64 m35;
+    u32 m35;
     u64 m34;
     u64 m33;
     u64 m37;
@@ -164,7 +164,7 @@ u64 Fn_710017A3AC(Obj17A3AC* self, u64 a1) {
         m33 = (u64)self;
         m37 = (u64)self + 0x2A8;
     }
-    u64 m45;
+    u32 m45;
     u64 m43;
     u64 m44;
     if ((s32)(u32)m38 >= (s32)(u32)m35) {

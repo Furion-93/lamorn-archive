@@ -92,7 +92,7 @@ void InitC08F80(ObjC08F80* self, u64 a1) {
             }
         }
         u32 v20 = self->mUnk110;
-        u64 t7 = (u64)((u64)v20 & 0x1FFFFull);
+        u64 t7 = (u32)v20 & 0x1FFFFu;
         u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
         u64 t9 = (u64)((u8*)t8) + 0x570160ull;
         u64 v21 = At<u64>((void*)t9, 0x0);

@@ -38,15 +38,37 @@ struct TFixedArray {
 struct InputPoint {
     void Reset() { *this = InputPoint{0.0f, 0.0f, 1.0f, 1.0f}; }
 
-    f32 mX;       // 0x00
-    f32 mY;       // 0x04
-    f32 mScaleX;  // 0x08, 1.0
-    f32 mScaleY;  // 0x0C, 1.0
+    [[gnu::always_inline]] void Set(f32 value) {
+        mChange = value - mValue;
+        mValue = value;
+    }
+    f32 GetLastValue() const { return mValue - mChange; }
+
+    f32 mChange;  // 0x00, since the last step
+    f32 mValue;   // 0x04
+    f32 mUnk08;   // 0x08, 1.0
+    f32 mUnk0C;   // 0x0C, 1.0
 };
 
-// one byte, the low three bits are a state
+// a button: one byte, the low three bits are its state
 struct InputBit {
+    enum : u8 {
+        kHeld = 1,
+        kPressed = 2,   // went down since the last step
+        kReleased = 4,  // went up since the last step
+    };
+
     void Reset() { mState = 0; }
+    // the state of a new step
+    [[gnu::always_inline]] void Set(bool isDown) {
+        u8 old = *(u8*)this;
+        bool wasDown = old & kHeld;
+        *(u8*)this = (old & 0xF8) | (isDown ? kHeld : 0) | (isDown && !wasDown ? kPressed : 0) |
+                     (!isDown && wasDown ? kReleased : 0);
+    }
+    bool IsHeld() const { return mState & kHeld; }
+    bool IsPressed() const { return mState & kPressed; }
+    bool IsReleased() const { return mState & kReleased; }
 
     u8 mState : 3;
     u8 mUnk : 5;
@@ -84,23 +106,29 @@ struct InputPointArray {
 
 // 0x470 bytes
 struct InputState {
-    InputState() : mHeader(), mPoints(0), mButtons(0xB8), mUnk450(14), mUnk464(5) {}
+    InputState() : mHeader(), mPoints(0), mButtons(0xB8), mMotions(14), mUnk464(5) {}
     InputState(const InputState& other);  // 0x7100970580
     // the copy constructor's body, for the callers that have it inline (GameFlowMessage's constructor)
     struct InlineCopy {};
     [[gnu::always_inline]] InputState(const InputState& other, InlineCopy)
-        : mHeader(other.mHeader), mPoints(other.mPoints), mButtons(other.mButtons), mUnk450(other.mUnk450),
+        : mHeader(other.mHeader),
+          mPoints(other.mPoints),
+          mButtons(other.mButtons),
+          mMotions(other.mMotions),
           mUnk464(other.mUnk464) {}
 
     struct Header {
-        u8 mActive;   // 0x00
-        u8 mPressed;  // 0x01
-        u8 mUnk02[14];
+        u8 mActive;           // 0x00, the controller is there
+        u8 mDisconnected;     // 0x01, it was there in the last step
+        bool mIsLeftMoving;   // 0x02, the SDK does not call the motion sensor at rest
+        bool mIsRightMoving;  // 0x03
+        u8 mUnk04[8];
+        u32 mMotions;  // 0x0C, bits 1-14 are InputState::mMotions
     };
     Header mHeader;                        // 0x00
-    InputPointArray mPoints;            // 0x10
-    TFixedArray<InputBit, 0xB8> mButtons;  // 0x394
-    TFixedArray<InputBit, 14> mUnk450;     // 0x450
+    InputPointArray mPoints;               // 0x10, by InputAxis (input/InputId.h)
+    TFixedArray<InputBit, 0xB8> mButtons;  // 0x394, by InputId
+    TFixedArray<InputBit, 14> mMotions;    // 0x450, jerks and turns of the motion sensors
     TFixedArray<InputBit, 5> mUnk464;      // 0x464
 };
 SIZE_ASSERT(InputState, 0x470);
@@ -117,32 +145,32 @@ public:
     virtual void BeginStep(const f32& step) = 0;                   // +0x18
     virtual s32 GetSlotCount() = 0;                                // +0x20
     virtual const InputState* GetInput(s32 slot) = 0;              // +0x28
-    virtual void Unk30(void* arg, s32 slot) = 0;                   // +0x30
+    virtual void SetInput(const InputState* input, s32 slot) = 0;  // +0x30
     virtual s32 GetSlotStatus(s32 slot) = 0;                       // +0x38, 5 = idle
     virtual s32 GetSlotKind(s32 slot) = 0;                         // +0x40
-    virtual void Unk48(s32 slot) = 0;                              // +0x48
+    virtual void StopVibration(s32 slot) = 0;                      // +0x48
     virtual void EndStep() = 0;                                    // +0x50
-    virtual void Unk58(s32 slot, void* a, void* b) = 0;            // +0x58
+    virtual void AddVibration(s32 slot, void* left, void* right) = 0;  // +0x58
     virtual void Unk60(s32 slot, void* a, s32 b, void* c) = 0;     // +0x60
-    virtual void Unk68(s32 slot, s32 a, s32 b) = 0;                // +0x68
+    virtual void SetVibrationMixModes(s32 slot, s32 left, s32 right) = 0;  // +0x68
     virtual void Unk70(s32 slot) = 0;                              // +0x70
     virtual void Unk78(s32 slot) = 0;                              // +0x78
 };
 
-#define GAME_FLOW_STATE_OVERRIDES                           \
-    bool Init() override;                                   \
-    void BeginStep(const f32& step) override;               \
-    s32 GetSlotCount() override;                            \
-    const InputState* GetInput(s32 slot) override;          \
-    void Unk30(void* arg, s32 slot) override;               \
-    s32 GetSlotStatus(s32 slot) override;                   \
-    s32 GetSlotKind(s32 slot) override;                     \
-    void Unk48(s32 slot) override;                          \
-    void EndStep() override;                                \
-    void Unk58(s32 slot, void* a, void* b) override;        \
-    void Unk60(s32 slot, void* a, s32 b, void* c) override; \
-    void Unk68(s32 slot, s32 a, s32 b) override;            \
-    void Unk70(s32 slot) override;                          \
+#define GAME_FLOW_STATE_OVERRIDES                                      \
+    bool Init() override;                                              \
+    void BeginStep(const f32& step) override;                          \
+    s32 GetSlotCount() override;                                       \
+    const InputState* GetInput(s32 slot) override;                     \
+    void SetInput(const InputState* input, s32 slot) override;         \
+    s32 GetSlotStatus(s32 slot) override;                              \
+    s32 GetSlotKind(s32 slot) override;                                \
+    void StopVibration(s32 slot) override;                             \
+    void EndStep() override;                                           \
+    void AddVibration(s32 slot, void* left, void* right) override;     \
+    void Unk60(s32 slot, void* a, s32 b, void* c) override;            \
+    void SetVibrationMixModes(s32 slot, s32 left, s32 right) override; \
+    void Unk70(s32 slot) override;                                     \
     void Unk78(s32 slot) override;
 IGameFlowState* CreateGameFlowState(class App* app);  // 0x710096F4DC
 
@@ -254,19 +282,26 @@ static_assert(sizeof(VibrationNodes) == 0x1830);
 // vibration timer and thread
 class InputDevices : public IGameFlowState {
 public:
+    enum ConsoleState : s32 {
+        kDocked = 0,
+        kHandheldAlone = 1,
+        kHandheldWithOthers = 2,  // further controllers are connected
+    };
+
     explicit InputDevices(class App* app);  // 0x710096FB28
     GAME_FLOW_STATE_OVERRIDES
 
     class App* mApp;           // 0x08
-    s32 mUnk10 = 1;            // 0x10
-    s32 mUnk14 = 1;            // 0x14
-    u32 mUnk18 = 0;            // 0x18
-    u8 mUnk1C = 1;             // 0x1C
-    u8 mUnk1D = 1;             // 0x1D
-    u8 mUnk1E = 1;             // 0x1E
-    u8 mUnk1F = 0;             // 0x1F
-    u8 mUnk20 = 0;             // 0x20
-    s32 mUnk24 = -1;           // 0x24
+    s32 mNeededControllers = 1;  // 0x10
+    s32 mUnk14 = 1;              // 0x14, 1: BeginStep looks after the choice of the controllers
+    f32 mTooFewTime = 0.0f;      // 0x18, seconds with fewer controllers than needed
+    // whether the system's window asks for the controller; without it the one that is used becomes the first
+    bool mAsksForController = true;   // 0x1C
+    bool mAsksWhenJoined = true;      // 0x1D, when another one joins a handheld console
+    bool mAsksWhenTooFew = true;      // 0x1E
+    bool mIsAsking = false;           // 0x1F, until 0x7100D352A0 has shown the window
+    bool mWasHandheldActive = false;  // 0x20, the first slot in the last step
+    s32 mConsoleState = -1;           // 0x24, a ConsoleState
     InputSlots mSlots;         // 0x28
     u8 mUnk283C[0xA78];        // 0x283C
     // separate members, not arrays: the constructor is unrolled
@@ -417,7 +452,7 @@ SIZE_ASSERT(GameFlowState, 0x4A0);
 struct GameFlowInputHead {
     f32 mStep;               // 0x00
     s32 mSlot;               // 0x04
-    s32 mKind;               // 0x08, 5 = no state
+    s32 mKind;               // 0x08, 0..2 with inputs, 5 = no state
 };
 struct GameFlowInput : GameFlowInputHead {
     [[gnu::always_inline]] GameFlowInput(f32 step, s32 slot, IGameFlowState* state)

@@ -169,7 +169,7 @@ void InitD5D430(ObjD5D430* self, u8* a1, u64 a2, u32 a3, f32 f0) {
                         u32 t27 = (u32)((u32)t26 & 0x3u);
                         if ((u32)((u32)t26 & 0x3u) == 0) {
                             if ((u32)t26 >= 0x4u) {
-                                u64 l6 = (u64)(u32)t26;
+                                u32 l6 = (u64)(u32)t26;
                                 u64 l7 = m24;
                                 u64 l8 = m25;
                                 for (;;) {

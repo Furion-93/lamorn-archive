@@ -50,7 +50,7 @@ struct Obj892BA4 {
 u64 Fn_7100892BA4(Obj892BA4* self, u64 a1) __asm__("Fn_7100892BA4");
 
 // 0x7100892BA4
-u64 Fn_7100892BA4(Obj892BA4* self, u64 a1) {
+u64 Fn_7100892BA4(Obj892BA4* self, u64 a1) {  // hot 100000
     alignas(16) u8 frame[0x10];
     ComponentBaseCtor(self, a1);
     self->mVtable = Vtable_710181E9B0;
@@ -83,40 +83,35 @@ u64 Fn_7100892BA4(Obj892BA4* self, u64 a1) {
     u64 v8 = (u64)(s32)At<u32>(v7, 0x30);
     u64 m23;
     if ((u32)v8 != 0) {
-        u64 v9 = At<u64>(v7, 0x38);  // cold
-        u64 m16;  // cold
-        u64 l0 = v9;  // cold
-        u64 l1 = v8 << 4;  // cold
-        for (;;) {  // cold
-            u64 nl0 = (u64)l0 + 0x10;
-            new (frame) Result(MakeOptional58BB90(l0));  // cold
-            u64 r5 = Fn_7100619240((u8*)self + 0x90, frame);  // cold
-            u32 v10 = At<u8>(frame, 0);  // cold
-            u64 m10;  // cold
-            if (v10 != 0) {  // cold
+        u64 v9 = At<u64>(v7, 0x38);  // count 1
+        u64 m16;  // count 1
+        u64 l0 = v9;  // count 1
+        u64 l1 = v8 << 4;  // count 1
+#pragma nounroll
+        do {  // count 1
+            new (frame) Result(MakeOptional58BB90(l0));  // count 1
+            u64 r5 = Fn_7100619240((u8*)self + 0x90, frame);  // count 1
+            u32 v10 = At<u8>(frame, 0);  // count 1
+            u64 m10;  // count 1
+            if (v10 != 0) {  // count 1
                 u64 v11 = At<u64>(frame, 0x8);  // cold
                 u64 m4;  // cold
                 if (v11 == 0) {  // cold
                     m4 = v11;  // cold
                 } else {
-                    u64 r6 = ((u64 (*)(u64))VtableEntry(v11, 0x8))(v11);  // warm 1
-                    m4 = r6;  // warm 1
+                    u64 r6 = ((u64 (*)(u64))VtableEntry(v11, 0x8))(v11);  // cold
+                    m4 = r6;  // cold
                 }
-                m10 = m4;  // warm 1
+                m10 = m4;  // cold
             } else {
-                m10 = r5;  // warm 1
+                m10 = r5;  // cold
             }
-            u64 t1 = l1 - 0x10ull;  // warm 1
-            if (l1 == 0x10ull) {  // warm 1
-                m16 = m10;  // warm 1
-                break;
-            } else {
-                l0 = nl0;  // warm 1
-                l1 = t1;  // warm 1
-                continue;
-            }
-        }
-        m23 = m16;  // warm 1
+            m16 = m10;  // count 1
+            l0 += 0x10;  // count 1
+            asm("" : "+r"(l0), "+r"(l1));  // count 1
+            l1 -= 0x10;  // count 1
+        } while (l1 != 0);  // count 1
+        m23 = m16;  // count 1
     } else {
         m23 = r3;
     }

@@ -6,8 +6,7 @@ AllocSize MeasureValueDescs(CInputStream& in);  // 0x71003A5BD4
 
 AllocSize MeasureValueDescLists70FB34(CInputStream& in);  // 0x710070FB34
 
-// a counted list of value descriptor lists, each appended with its alignment (m: the two rare
-// blocks, empty list and stream read, are placed the other way round)
+// a counted list of value descriptor lists, each appended with its alignment
 // 0x710070FB34
 AllocSize MeasureValueDescLists70FB34(CInputStream& in) {
     s32 count = in.ReadLongInline();  // inline ReadLongInline
@@ -15,8 +14,8 @@ AllocSize MeasureValueDescLists70FB34(CInputStream& in) {
     u64 size = 0;
 #pragma nounroll
     for (s32 i = 0; i < count; i++) {
-        AllocSize s = MeasureValueDescs(in);
-        if (s.mSize != 0) {
+        AllocSize s = MeasureValueDescs(in);  // count 100000
+        if (s.mSize != 0) {  // count 100000
             align = align > s.mAlign ? align : s.mAlign;
             size = ((size + s.mAlign - 1) & -s.mAlign) + s.mSize;
         }

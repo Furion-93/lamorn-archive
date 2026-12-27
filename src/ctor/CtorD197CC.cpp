@@ -53,7 +53,7 @@ void InitD197CC(ObjD197CC* self, u8* a1, u8* a2, u8* a3, f32 f0) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnk48;
     if (!((u32)(v0 + 0x1u) == 0)) {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (!(v1 == 0)) {
@@ -119,7 +119,7 @@ void InitD197CC(ObjD197CC* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                         }
                         u32 v12 = At<u32>((void*)m11, 0x0);
                         if (!((u32)(v12 + 0x1u) == 0)) {
-                            u64 t12 = (u64)((u64)v12 & 0x1FFFFull);
+                            u64 t12 = (u32)v12 & 0x1FFFFu;
                             u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
                             u64 v13 = At<u64>((void*)t14, 0x0);
                             if (!(v13 == 0)) {
@@ -149,7 +149,7 @@ void InitD197CC(ObjD197CC* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                                                     m15 = t17;
                                                 }
                                                 u32 v24 = At<u32>((void*)m15, 0x0);
-                                                u64 t18 = (u64)((u64)v24 & 0x1FFFFull);
+                                                u64 t18 = (u32)v24 & 0x1FFFFu;
                                                 u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
                                                 u64 v25 = At<u64>((void*)t20, 0x0);
                                                 u64 v26 = At<u64>((void*)v25, 0x38);

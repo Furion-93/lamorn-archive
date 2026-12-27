@@ -84,7 +84,7 @@ void Fn_71005DC0B8(Obj5DC0B8* self, u8* a1) {
         Fn_CallbackHolder3B00CC_AddCallback(r2, (frame + 0x0));
     }
     u32 v1 = self->mUnk110;
-    u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+    u64 t0 = (u32)v1 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v2 = At<u64>((void*)t2, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x0);

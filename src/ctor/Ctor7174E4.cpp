@@ -68,7 +68,7 @@ Pair2 Fn_71007174E4(Obj7174E4* self) {
         u64 l0 = m4;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = (u64)t2;
+        u32 l3 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(locC, 0x0) = 0x0;

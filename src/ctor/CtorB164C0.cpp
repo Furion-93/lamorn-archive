@@ -40,7 +40,7 @@ u64 InitB164C0(ObjB164C0* self, u8* a1);
 u64 InitB164C0(ObjB164C0* self, u8* a1) {
     alignas(8) u8 loc0[0x20];
     u32 v0 = self->mUnkC0;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)]);
+    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
     At<void*>(loc0, 0) = self;
@@ -59,7 +59,7 @@ u64 InitB164C0(ObjB164C0* self, u8* a1) {
     At<u64>(loc0, 0x18) = 0;
     Fn_7100B166B0(v1, loc0);
     u32 v4 = self->mUnkC4;
-    u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)]);
+    u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)]);
     u64 v5 = At<u64>(t5, 0);
     ((void (*)(u64))VtableEntry(v5, 0x10))(v5);
     At<void*>(loc0, 0) = self;
@@ -95,7 +95,7 @@ u64 InitB164C0(ObjB164C0* self, u8* a1) {
     if ((u32)(v9 + 1) == 0) {
         m6 = m0;
     } else {
-        u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v9 & 0x1FFFFull)]);
+        u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v9 & 0x1FFFFu)]);
         u64 v10 = At<u64>(t8, 0);
         u64 m5;
         if (v10 == 0) {

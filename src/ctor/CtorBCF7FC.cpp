@@ -20,32 +20,26 @@ void GetBCF7FC(ObjBCF7FC* self, u8* a1, u8* a2);
 // 0x7100BCF7FC
 void GetBCF7FC(ObjBCF7FC* self, u8* a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5E4591F1u) {
-        if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
-                ActivateObject3C29A0(self, a1);
-                return;
-            }
-            if (v0 == 0x41435456u) {
-                HandleACTV(self, a1);
-                return;
-            }
-            if (v0 != 0x49434D50u) {
-                Fn_710042FD18(self, a1);
-                return;
-            }
-            Node55868C_ClearPending(self, a1);
+    switch (v0) {
+        case 0x5844454C:  // 'XDEL'
             return;
-        }
-        if (v0 != 0x5844454Cu) {
-            if (v0 != 0x49435456u) {
-                Fn_710042FD18(self, a1);
-                return;
-            }
-            HandleICTV(self, a1);
-            return;
-        }
-        return;
+        case 0x49434D50:  // 'ICMP'  // cold
+            Node55868C_ClearPending(self, a1);  // cold
+            return;  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            HandleICTV(self, a1);  // cold
+            return;  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            ActivateObject3C29A0(self, a1);  // cold
+            return;  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            HandleACTV(self, a1);  // cold
+            return;  // cold
+        case 0x5E4591F1:  // cold
+            break;  // cold
+        default:  // cold
+            Fn_710042FD18(self, a1);  // cold
+            return;  // cold
     }
     if ((self->mUnk1C & 0xF8u) != 0xD8u) {
         return;

@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 extern u64 G_7101822E08 __asm__("g_7101822E08");
@@ -26,10 +27,7 @@ void InitA61C74(ObjA61C74* self, u64 a1, u8* a2) {
     } else {
         u64 v1 = self->mUnk20;
         u32 v2 = self->mUnk18;
-        u64 v3 = At<u64>(v1, 0x38);
-        At<u32>(loc8, 0x10) = v2;
-        At<u8>(loc8, 0x44) = 1;
-        RawMemcpy(loc8 + 0x14, v3, 0x30);
+        new (loc8 + 0x10) SourceTransform(v2, At<u64>(v1, 0x38));
         u32 v4 = G_7101A39970;
         u64 v5 = G_7101822E08;
         ADD_REF_COUNT(v5);

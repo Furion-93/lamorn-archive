@@ -68,7 +68,7 @@ u64 Fn_7100CAB950(ObjCAB950* self, u64 a1, u64 a2) {
         if ((u32)(v6 + 1) == 0) {
             m97 = (u64)self;
         } else {
-            u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+            u64 t8 = (u32)v6 & 0x1FFFFu;
             u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + t8));
             u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
             u64 v7 = At<u64>(t10, 0);
@@ -156,7 +156,7 @@ u64 Fn_7100CAB950(ObjCAB950* self, u64 a1, u64 a2) {
             if ((u32)(v21 + 1) == 0) {
                 m231 = (u64)self;
             } else {
-                u64 t23 = (u64)((u64)v21 & 0x1FFFFull);
+                u64 t23 = (u32)v21 & 0x1FFFFu;
                 u8* t24 = (u8*)((u64)((Stride<16>*)(u64)a1 + t23));
                 u8* t25 = (u8*)((u64)(t24) + 0x570160ull);
                 u64 v22 = At<u64>(t25, 0);

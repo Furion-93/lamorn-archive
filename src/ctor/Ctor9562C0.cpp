@@ -58,7 +58,7 @@ u64 Fn_71009562C0(Obj9562C0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                     m34 = l8;  // warm
                     m35 = l9;  // warm
                 } else {
-                    u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v3 & 0x1FFFFull)));  // warm
+                    u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v3 & 0x1FFFFu)));  // warm
                     u8* t3 = (u8*)((u64)(t2) + 0x570160ull);  // warm
                     u64 v4 = At<u64>(t3, 0);  // warm
                     u64 m28;  // warm

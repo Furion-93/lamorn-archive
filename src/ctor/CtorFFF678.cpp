@@ -16,9 +16,12 @@ void Fn_7100FFF678(ObjFFF678* self) __asm__("Fn_7100FFF678");
 
 // 0x7100FFF678
 void Fn_7100FFF678(ObjFFF678* self) {
+    asm volatile("" : : "r"(Vtable_71017D9260));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_71017D9260;
     self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     Fn_71006C1C00((u8*)self + 0x18);
     self->mUnk1C = 0;
 }

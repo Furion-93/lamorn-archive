@@ -116,7 +116,7 @@ void Get12D64FC(Obj12D64FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
             u32 t12 = (u32)((t11 < 0x2u) ? 1 : 0);
             self->mUnk81 = (u8)t12;
             u32 v10 = self->mUnk24;
-            u64 t13 = (u64)((u64)v10 & 0x1FFFFull);
+            u64 t13 = (u32)v10 & 0x1FFFFu;
             u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
             u64 v11 = At<u64>((void*)t15, 0x0);
             u64 v12 = At<u64>((void*)v11, 0x0);
@@ -128,7 +128,7 @@ void Get12D64FC(Obj12D64FC* self, u8* a1, u8* a2, u8* a3, u8* a4) {
                 goto tail4;
             }
             {
-                u64 t16 = (u64)((u64)v14 & 0x1FFFFull);
+                u64 t16 = (u32)v14 & 0x1FFFFu;
                 u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
                 u64 v15 = At<u64>((void*)t18, 0x0);
                 if (v15 == 0) {

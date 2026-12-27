@@ -4,7 +4,13 @@
 
 extern u8 Vtable_7101782D10[] __asm__("g_7101782D10");
 extern u8 G_7101822F10[] __asm__("g_7101822F10") __attribute__((aligned(8)));
+extern ENGINE_API u8 Got_7101822F10[];  // GOT entry 0x7101822F10
+extern ENGINE_API u8 Got_7101822F10[];  // GOT entry 0x7101822F10
+extern ENGINE_API u8 Got_7101822F10[];  // GOT entry 0x7101822F10
 extern u8 gBaseVtable[] __asm__("g_7101822F28") __attribute__((aligned(8)));
+extern ENGINE_API u8 Got_7101822F28[];  // GOT entry 0x7101822F28
+extern ENGINE_API u8 Got_7101822F28[];  // GOT entry 0x7101822F28
+extern ENGINE_API u8 Got_7101822F28[];  // GOT entry 0x7101822F28
 extern ENGINE_API u8 Got_71018231A0[];  // GOT entry 0x71018231A0
 void Fn_7100D9DFC0(void*, void*) __asm__("Fn_7100D9DFC0");
 u64 Fn_7100D9E078(void*, void*) __asm__("Fn_7100D9E078");
@@ -23,13 +29,13 @@ u64 Init1EBCF4(Obj1EBCF4* self, u8* a1);
 
 // 0x71001EBCF4
 u64 Init1EBCF4(Obj1EBCF4* self, u8* a1) {
-    self->mVtable = At<u8*>(gBaseVtable, 0) + 0x10;
+    self->mVtable = (u8*)Got_7101822F28 + 0x10;
     u64 v1 = At<u64>(a1, 0x8);
     u64 v2 = At<u64>(a1, 0x10);
     u64 v3 = At<u64>(a1, 0x18);
     self->mUnk10 = v2;
     self->mUnk18 = v3;
-    u8* v4 = At<u8*>(G_7101822F10, 0);
+    u8* v4 = (u8*)Got_7101822F10;
     self->mVtable = Vtable_7101782D10;
     self->mUnk08 = v1;
     self->mUnk20 = v4 + 0x10;

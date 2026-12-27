@@ -73,7 +73,7 @@ u64 Fn_71005BC5B4(Obj5BC5B4* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f
         u64 l0 = m4;
         u64 l1 = m5;
         u64 l2 = 0x15A54A50;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         u64 l4 = 0x35A228BB;
         u64 l5 = 0x33710194;
         for (;;) {

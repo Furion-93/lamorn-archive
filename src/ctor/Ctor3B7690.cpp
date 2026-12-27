@@ -248,7 +248,7 @@ u32 Init3B7690(Obj3B7690* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5) {
                                     goto tail8;
                                 }
                                 {
-                                    u64 t19 = (u64)((u64)v32 & 0x1FFFFull);
+                                    u64 t19 = (u32)v32 & 0x1FFFFu;
                                     u64 t21 = (u64)&((Elem10*)((u8*)v12 + 0x570160))[t19];
                                     u64 v33 = At<u64>((void*)t21, 0x0);
                                     if (v33 == 0) {

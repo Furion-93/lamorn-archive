@@ -170,7 +170,7 @@ void Fn_71002BAEF0(Obj2BAEF0* self, u64 a1, u8* a2, f64 f0) {
                 goto tail4;
             }
             {
-                u64 t5 = (u64)((u64)v11 & 0x1FFFFull);
+                u64 t5 = (u32)v11 & 0x1FFFFu;
                 u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
                 u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                 u64 v12 = At<u64>((void*)t7, 0x0);
@@ -2993,9 +2993,8 @@ void Fn_71002BAEF0(Obj2BAEF0* self, u64 a1, u8* a2, f64 f0) {
                 m1321 = m1208;
                 goto tail57;
             }
-            u64 t289 = (u64)((u64)v355 & 0x1FFFFull);
-            u64 t290 = (u64)(t289 << 4);
-            u64 t291 = (u64)((u8*)m1208 + 0x570160) + t290;
+            u64 t289 = (u32)v355 & 0x1FFFFu;
+            u64 t291 = (u64)&((u8 (*)[16])((u8*)m1208 + 0x570160))[t289];
             u64 v356 = At<u64>((void*)t291, 0x0);
             if (v356 == 0) {
                 m1326 = m1213;
@@ -3052,9 +3051,8 @@ void Fn_71002BAEF0(Obj2BAEF0* self, u64 a1, u8* a2, f64 f0) {
         tail53:;
         {
             u32 v365 = At<u32>((void*)m1224, 0x110);
-            u64 t293 = (u64)((u64)v365 & 0x1FFFFull);
-            u64 t294 = (u64)(t293 << 4);
-            u64 t295 = (u64)((u8*)m1223) + t294;
+            u64 t293 = (u32)v365 & 0x1FFFFu;
+            u64 t295 = (u64)&((u8 (*)[16])((u8*)m1223))[t293];
             u64 v366 = At<u64>((void*)t295, 0x0);
             u64 v367 = At<u64>((void*)v366, 0x0);
             u64 v368 = At<u64>((void*)v367, 0x10);

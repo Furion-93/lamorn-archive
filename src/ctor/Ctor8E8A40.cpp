@@ -10,7 +10,7 @@ struct Obj8E8A40;
 void* Fn_71008E8A40(Obj8E8A40* self, u64 a1, u64 a2) __asm__("Fn_71008E8A40");
 
 // 0x71008E8A40
-void* Fn_71008E8A40(Obj8E8A40* self, u64 a1, u64 a2) {
+[[gnu::cold]] void* Fn_71008E8A40(Obj8E8A40* self, u64 a1, u64 a2) {
     void* m4;
     if ((u64)self != (u64)a1) {
         u64 l0 = (u64)self;  // warm 1
@@ -23,15 +23,7 @@ void* Fn_71008E8A40(Obj8E8A40* self, u64 a1, u64 a2) {
                 At<u64>(l1, 0x8) = At<u64>(l0, 0x8);  // warm 1
                 u64 v3 = At<u64>(l0, 0x10);  // warm 1
                 At<u64>(l1, 0x10) = v3;  // warm 1
-                for (;;) {  // warm 1
-                    u32 t0 = __atomic_load_n(&At<u32>(v3, 0x8), __ATOMIC_ACQUIRE);  // warm 1
-                    u32 t1 = t0 + 1;  // warm 1
-                    u32 t2 = t0;  // warm 1
-                    u32 t3 = (u32)!__atomic_compare_exchange_n(&At<u32>(v3, 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm 1
-                    if (t3 == 0) {  // warm 1
-                        break;  // warm 1
-                    }
-                }
+                ADD_REF_COUNT(v3);  // warm 1
                 u64 v4 = At<u64>(l0, 0x18);  // warm 1
                 At<void*>(l1, 0) = gRefValueVtbl;  // warm 1
                 At<u64>(l1, 0x18) = v4;  // warm 1
@@ -40,7 +32,7 @@ void* Fn_71008E8A40(Obj8E8A40* self, u64 a1, u64 a2) {
             }
             if ((u64)((u8*)l0 + 0x30) == (u64)a1) {  // warm 1
                 break;  // warm 1
-            }  // warm 1
+            }
             l0 = (u64)l0 + 0x30;  // warm 1
             l1 = (u64)l1 + 0x30;  // warm 1
         }

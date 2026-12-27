@@ -38,7 +38,7 @@ u64 InitB5BBB0(ObjB5BBB0* self, u8* a1) {
     alignas(16) u8 frame[0x40];
     self->mUnkE0 = 0xFFFFFFFF;
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     u8* v2 = At<u8*>(v1, 0);
@@ -59,7 +59,7 @@ u64 InitB5BBB0(ObjB5BBB0* self, u8* a1) {
             new (frame + 0x10) Result(Pose1B7C1C_GetMatrix(r2));
             Fn_71004D18A0(frame + 0x10);
             u32 v6 = self->mUnk18;
-            u64 t3 = (u64)v6 & 0x1FFFFull;
+            u64 t3 = (u32)v6 & 0x1FFFFu;
             f32 v7 = At<f32>(frame, 0x18);
             f32 v8 = At<f32>(frame, 0x28);
             f32 v9 = At<f32>(frame, 0x38);

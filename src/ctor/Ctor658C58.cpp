@@ -30,11 +30,11 @@ Floats2f Fn_7100658C58(Obj658C58* self, f32 f0, f32 f1) {
     f32 r1 = ((f32 (*)(f32, f32))DbToGain658CD0)(At<f32>(v2, 0x44), r0.f1);
     f32 v4 = self->mUnkAC;
     self->mUnkB0 = r1;
-    v4f m0;
-    v4f m1;
+    f32 m0;
+    f32 m1;
     if (!(r1 > v4)) {
-        m0 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0)));  // cold
-        m1 = vsetq_lane_f32(v4, vdupq_n_f32(0), 0);  // cold
+        m0 = vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))), 0);  // cold
+        m1 = v4;  // cold
     } else {
         v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
         v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(r1 - v4, vdupq_n_f32(0), 0), 0), t2, 0);
@@ -42,9 +42,9 @@ Floats2f Fn_7100658C58(Obj658C58* self, f32 f0, f32 f1) {
         v4f t5 = vcombine_f32(vrecps_f32(vget_low_f32(t4), vget_low_f32(t3)), vdup_n_f32(0));
         v4f t6 = vcombine_f32(vmul_f32(vget_low_f32(t4), vget_low_f32(t5)), vdup_n_f32(0));
         v4f t7 = vcombine_f32(vrecps_f32(vget_low_f32(t6), vget_low_f32(t3)), vdup_n_f32(0));
-        m0 = vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t7)), vdup_n_f32(0));
-        m1 = t7;
+        m0 = vgetq_lane_f32(vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t7)), vdup_n_f32(0)), 0);
+        m1 = vgetq_lane_f32(t7, 0);
     }
-    self->mUnkB4 = vgetq_lane_f32(m0, 0);
-    return {vgetq_lane_f32(m0, 0), vgetq_lane_f32(m1, 0)};
+    self->mUnkB4 = m0;
+    return {m0, m1};
 }

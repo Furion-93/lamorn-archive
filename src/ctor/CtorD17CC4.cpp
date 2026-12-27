@@ -194,7 +194,7 @@ u64 InitD17CC4(ObjD17CC4* self, u64 a1, u8* a2, u8* a3) {
                         u32 v27 = (u32)At<u16>((void*)v16, 0x1E);
                         if (v27 != 0) {
                             u32 t10 = (u32)(0x14u - v27);
-                            u64 l2 = (u64)t10;
+                            u32 l2 = (u64)t10;
                             for (;;) {
                                 u64 t11 = (u64)((u64)((u64)v16 + 0x20) + ((u64)(u32)(u32)l2 << 4));
                                 u64 v28 = At<u64>((void*)t11, 0x0);
@@ -279,7 +279,7 @@ u64 InitD17CC4(ObjD17CC4* self, u64 a1, u8* a2, u8* a3) {
                     u32 v40 = (u32)At<u16>((void*)v16, 0x1E);
                     if (v40 != 0) {
                         u32 t20 = (u32)(0x14u - v40);
-                        u64 l5 = (u64)t20;
+                        u32 l5 = (u64)t20;
                         for (;;) {
                             u64 t21 = (u64)((u64)((u64)v16 + 0x20) + ((u64)(u32)(u32)l5 << 4));
                             u64 v41 = At<u64>((void*)t21, 0x0);
@@ -358,7 +358,7 @@ u64 InitD17CC4(ObjD17CC4* self, u64 a1, u8* a2, u8* a3) {
                 u32 v55 = self->mUnk118;
                 if (!(v55 == 0)) {
                     u64 l6 = (u64)((u64)self + 0x140);
-                    u64 l7 = 0x0;
+                    u32 l7 = 0x0;
                     u64 l8 = (u64)v55;
                     for (;;) {
                         u64 v56 = At<u64>((void*)l6, -0x18);
@@ -391,7 +391,7 @@ u64 InitD17CC4(ObjD17CC4* self, u64 a1, u8* a2, u8* a3) {
                 u32 v61 = self->mUnk38;
                 if (!(v61 == 0)) {
                     u64 l9 = (u64)((u64)self + 0x60);
-                    u64 l10 = 0x0;
+                    u32 l10 = 0x0;
                     u64 l11 = (u64)v61;
                     for (;;) {
                         u64 v62 = At<u64>((void*)l9, -0x18);

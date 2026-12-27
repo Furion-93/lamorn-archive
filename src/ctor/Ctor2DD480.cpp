@@ -352,9 +352,8 @@ u32 Fn_71002DD480(Obj2DD480* self, u8* a1, u64 a2, u8* a3, u64 a4) {
        goto tail1;
       }
       u64 v56 = At<u64>(frame, 0x48);
-      u64 t38 = (u64)((u64)v55 & 0x1FFFFull);
-      u64 t39 = (u64)(t38 << 4);
-      u64 t40 = (u64)((u8*)v56) + t39;
+      u64 t38 = (u32)v55 & 0x1FFFFu;
+      u64 t40 = (u64)&((u8 (*)[16])((u8*)v56))[t38];
       u64 v57 = At<u64>((void*)t40, 0x0);
       if (v57 == 0) {
        goto tail1;
@@ -675,9 +674,8 @@ u32 Fn_71002DD480(Obj2DD480* self, u8* a1, u64 a2, u8* a3, u64 a4) {
        m97 = v140;
       } else {
        u64 v141 = At<u64>(frame, 0x48);
-       u64 t65 = (u64)((u64)v140 & 0x1FFFFull);
-       u64 t66 = (u64)(t65 << 4);
-       u64 t67 = (u64)((u8*)v141) + t66;
+       u64 t65 = (u32)v140 & 0x1FFFFu;
+       u64 t67 = (u64)&((u8 (*)[16])((u8*)v141))[t65];
        u64 v142 = At<u64>((void*)t67, 0x0);
        u32 m96;
        if (v142 == 0) {

@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
@@ -26,7 +27,7 @@ u64 Fn_7101324098(Obj1324098* self, u64 a1, u32 a2, u64 a3, f32 f0) {
     u32 v0 = self->mUnk18;
     u64 m28;
     u64 m21;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, 0x228A335Du);
+    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, Opaque(0x228A335Du));
     if (!ent0) {
         m21 = 0;  // cold
     } else {

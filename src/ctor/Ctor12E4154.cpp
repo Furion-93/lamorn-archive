@@ -1,7 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_71013D69BC[] __asm__("g_71013D69BC");
 u64 Init12E438C(void*, u64) __asm__("_Z11Init12E438CP10Obj12E438CPh");
 
 struct Obj12E4154 {
@@ -14,32 +13,18 @@ struct Obj12E4154 {
 u64 Fn_71012E4154(Obj12E4154* self, u64 a1) __asm__("Fn_71012E4154");
 
 // 0x71012E4154
-u64 Fn_71012E4154(Obj12E4154* self, u64 a1) {
-    u32 v0 = self->mUnk50;
-    if (v0 > 5) {
-        goto tail0;
-    } else {
-        switch (v0) {
-        case 0:
-        case 3:
-        case 5:
-            {
-                return Init12E438C(self, a1);
-            }
-        case 1:
-        case 2:
-            {
-                goto tail0;
-            }
-        case 4:
-            {
-                self->mUnk34 = 0;  // cold
-                return Init12E438C(self, a1);  // cold
-            }
-        }
+u64 Fn_71012E4154(Obj12E4154* self, u64 a1) {  // hot
+    switch (self->mUnk50) {
+    case 0:
+    case 3:
+    case 5:
+        return Init12E438C(self, a1);
+    case 1:
+    case 2:
+        break;
+    case 4:
+        self->mUnk34 = 0;
+        return Init12E438C(self, a1);
     }
-    tail0:;
-    {
-        return (u64)self;
-    }
+    return (u64)self;
 }

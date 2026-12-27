@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 
 extern u8 Vtable_71017CB848[] __asm__("g_71017CB848");
 void RawMemset(void*, int, u64) __asm__("memset");
@@ -28,20 +29,21 @@ void Fn_7100660168(Obj660168* self) __asm__("Fn_7100660168");
 
 // 0x7100660168
 void Fn_7100660168(Obj660168* self) {
+    auto* keep = Opaque(self);
     self->mVtable = Vtable_71017CB848;
-    u8* early1 = (u8*)self + 0x14;
+    u8* early1 = (u8*)keep + 0x14;
     RawMemset((u8*)self + 0x8, 0, 0xF8);
-    self->mUnkA8 = early1;
-    self->mUnkF0 = (u8*)self + 0xBC;
-    self->mUnk114 = 10.0f;
-    self->mUnk118 = 100.0f;
-    self->mUnkE0 = 0;
-    self->mUnkE8 = 0;
-    self->mUnk11C = 0.5f;
-    self->mUnk120 = 100.0f;
-    self->mUnk110 = 0;
-    self->mUnk124 = 0x10101;
-    self->mUnk128 = 0;
-    self->mUnk100 = 0;
-    self->mUnk108 = 0;
+    keep->mUnkA8 = early1;
+    keep->mUnkE0 = 0;
+    keep->mUnkE8 = 0;
+    keep->mUnkF0 = (u8*)keep + 0xBC;
+    keep->mUnk100 = 0;
+    keep->mUnk108 = 0;
+    keep->mUnk110 = 0;
+    keep->mUnk114 = 10.0f;
+    keep->mUnk118 = 100.0f;
+    keep->mUnk11C = 0.5f;
+    keep->mUnk120 = 100.0f;
+    keep->mUnk124 = 0x10101;
+    keep->mUnk128 = 0;
 }

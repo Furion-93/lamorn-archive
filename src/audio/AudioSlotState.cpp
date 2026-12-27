@@ -222,8 +222,8 @@ void UpdateSlotPan(AudioSlot* slot, f32 occlusionTime, f32 gainTime, f32 dt) {
 }
 
 // 0x7100283C20: the levels of a slot that plays without voices (flag 0x80): one per sound state
-void UpdateSlotSoundsFixed(AudioSlot* slot, AudioUnk50DF0* unk, void* channels, void* unk33080) {
-    const AudioVec3* listener = (const AudioVec3*)unk33080;
+void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels, void* listenerPos) {
+    const AudioVec3* listener = (const AudioVec3*)listenerPos;
     AudioMixTable* table = (AudioMixTable*)channels;
     u16 flags = slot->mFlags58;
     OptionalPos pos;
@@ -242,7 +242,7 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, AudioUnk50DF0* unk, void* channels, 
         soundFlags |= 0x180;
     slot->mSoundFlags = soundFlags;
     for (u64 i = 0; i < 20; i++) {
-        AudioSoundState* sound = &unk->mSounds[i];
+        AudioSoundState* sound = &states->mSounds[i];
         if (sound->mActive) {
             u8 channel = slot->mChannel;
             f32 level = 0.0f;

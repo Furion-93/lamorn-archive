@@ -1,18 +1,17 @@
-// A value from Fn_71002F8B58: from the override settings at +0x2638 when +0x2664 is set, else from the
-// data's settings at +0x11C, blended towards the ones at +0x148 by the data's curve at blend factor
-// +0x2668. In mode 5 it is scaled by the distance of `offset` against the data's reference distance
-// (len / sqrt(ref^2 + len^2)). Then every filter in the list at +0x158 may change it, the first one
-// returning true ends the pass. Names are guesses.
+// A value of a component in the given direction: from its override settings when they are on, else from the settings of
+// its properties, blended by a curve towards a second set. In the modes 0..3 and 5 it shrinks near the reference
+// distance (len / sqrt(ref^2 + len^2)). Then every filter in the list may change it; the first one that returns true
+// ends the pass. What the value is, is not known; the sound curve type is the only link to sound. Names are guesses.
 #include "audio/Curve.h"
 #include "util/FastMath.h"
 
-struct Ctx358E38;
+struct Ctx;
 
-struct Vec358E38 {
+struct Vec {
     f32 x, y, z;
 };
 
-struct Data358E38 {
+struct Props {
     u8 _00[0x11C];
     u8 mBase[0x148 - 0x11C];    // 0x11C
     u8 mTarget[0x178 - 0x148];  // 0x148
@@ -21,22 +20,22 @@ struct Data358E38 {
     f32 mRefDistance;           // 0xDBC
 };
 
-struct Filter358E38;
-struct FilterEntry358E38 {
-    u64 mUnk00;
-    Filter358E38* mObject;                               // 0x08
-    bool (Filter358E38::*mFilter)(Ctx358E38*, f32*);    // 0x10
-    u64 mUnk20;
+struct Filter;
+struct FilterEntry {
+    u64 _00;
+    Filter* mObject;                               // 0x08
+    bool (Filter::*mFilter)(Ctx*, f32*);    // 0x10
+    u64 _20;
 };
-static_assert(sizeof(FilterEntry358E38) == 0x28);
+static_assert(sizeof(FilterEntry) == 0x28);
 
-struct Self358E38 {
+struct BlendedComponent {
     u8 _00[0x30];
-    Data358E38* mData;  // 0x30
+    Props* mProps;                  // 0x30
     u8 _38[0x158 - 0x38];
     s32 mFilterCount;               // 0x158
     u8 _15C[4];
-    FilterEntry358E38* mFilters;    // 0x160
+    FilterEntry* mFilters;          // 0x160
     u8 mFiltering;                  // 0x168
     u8 _169[0xEF8 - 0x169];
     u32 mMode;                      // 0xEF8
@@ -47,12 +46,12 @@ struct Self358E38 {
     f32 mBlend;                     // 0x2668
 };
 
-extern const f32 kMinLength358E38 __asm__("g_71013BEA00");  // 0.05
+extern const f32 kMinLength __asm__("g_71013BEA00");  // 0.05
 
-f32 SettingValue358E38(Self358E38* self, Ctx358E38* ctx, const void* settings) __asm__("Fn_71002F8B58");
+f32 SettingValue(BlendedComponent* self, Ctx* ctx, const void* settings) __asm__("Fn_71002F8B58");
 
 // SoundCurve::Evaluate, kept inline in the cold blend path
-[[gnu::always_inline]] static inline f32 EvaluateCurve358E38(const SoundCurve* curve, f32 x) {
+[[gnu::always_inline]] static inline f32 EvaluateCurve(const SoundCurve* curve, f32 x) {
     f32 y = EvaluateCurveRaw(curve, x, nullptr);
     s32 mode = curve->mOutMode;
     if (mode == 1) {
@@ -76,35 +75,35 @@ f32 SettingValue358E38(Self358E38* self, Ctx358E38* ctx, const void* settings) _
     return y;
 }
 
-f32 BlendedValue358E38(Self358E38* self, Ctx358E38* ctx, const Vec358E38* offset) __asm__("fn_7100358E38");
+f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec* offset) __asm__("fn_7100358E38");
 
 // M: block order and register choice differ; equiv 0 different (84 %)
 // 0x7100358E38
-f32 BlendedValue358E38(Self358E38* self, Ctx358E38* ctx, const Vec358E38* offset) {
+f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec* offset) {
     f32 value;
     if (self->mUseOverride) {
-        value = SettingValue358E38(self, ctx, self->mOverride);  // cold
+        value = SettingValue(self, ctx, self->mOverride);  // cold
     } else {
-        Data358E38* data = self->mData;
-        value = SettingValue358E38(self, ctx, data->mBase);
+        Props* props = self->mProps;
+        value = SettingValue(self, ctx, props->mBase);
         f32 blend = self->mBlend;
         if (blend > 0.0f) {
-            f32 target = SettingValue358E38(self, ctx, data->mTarget);  // cold
-            f32 w = EvaluateCurve358E38(&data->mBlendCurve, blend);  // cold
+            f32 target = SettingValue(self, ctx, props->mTarget);  // cold
+            f32 w = EvaluateCurve(&props->mBlendCurve, blend);  // cold
             value = value + (target - value) * w;  // cold
         }
     }
     u32 mode = self->mMode;
     if (mode == 5 || mode <= 3) {
         f32 len = FastSqrt(offset->y * offset->y + offset->x * offset->x + offset->z * offset->z);
-        if (len > kMinLength358E38) {
-            f32 ref = self->mData->mRefDistance;
+        if (len > kMinLength) {
+            f32 ref = self->mProps->mRefDistance;
             f32 len2 = len * len;
             f32 ref2 = ref * ref;
             value = value * (len / FastSqrt(ref2 + len2));
         }
     }
-    FilterEntry358E38* it = self->mFilters;
+    FilterEntry* it = self->mFilters;
     self->mFiltering = 1;
     __asm__ volatile("" ::: "memory");  // the original reads the list again for the first test
     for (; it != self->mFilters + self->mFilterCount; ++it) {

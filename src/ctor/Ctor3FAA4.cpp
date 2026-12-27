@@ -621,8 +621,8 @@ u32 Fn_710003FAA4(Obj3FAA4* self, u8* a1, u64 a2) {
     At<u32>(frame, 0x2E9) = 0x0;
     At<u16>(frame, 0x2EE) = 0x1;
     if (!((u32)((u32)a2 + 0x1u) == 0)) {
-     u64 t39 = (u64)((u64)a2 & 0x1FFFFull);
-     u64 t40 = (u64)((u64)(u64)a1 + (t39 << 4));
+     u64 t39 = (u32)a2 & 0x1FFFFu;
+     u64 t40 = (u64)&((u8 (*)[16])((u64)a1))[t39];
      u64 t41 = (u64)((u8*)t40) + 0x570160ull;
      u64 v78 = At<u64>((void*)t41, 0x0);
      if (!(v78 == 0)) {

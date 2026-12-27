@@ -17,116 +17,110 @@ struct Obj284920 {
 u32 Fn_7100284920(Obj284920* self, u8* a1) __asm__("Fn_7100284920");
 
 // 0x7100284920
-u32 Fn_7100284920(Obj284920* self, u8* a1) {
-    u64 v0 = self->mUnk30;
+[[gnu::cold]] u32 Fn_7100284920(Obj284920* self, u8* a1) {  // hot
     u8* v1 = (u8*)self->mUnk38;
     void* m2;
-    if ((u8*)v0 == v1) {
+    if ((u8*)(u64)(self->mUnk30) == v1) {
         m2 = a1;
         goto tail0;
     } else {
-        u8* v2 = At<u8*>(a1, 0);
-        u64 l0 = v0;
+        u64 l0 = (u64)(self->mUnk30);
         for (;;) {
-            u64 v3 = At<u64>(l0, 0x10);
-            u64 v4 = At<u64>(v3, 0x78);
-            u64 t1 = (u64)((u64)((u64)v4 + 0xC8));
-            if (!((v4 != 0)))  // cold
-                t1 = (u64)((u64)((u64)(v3 + 0x3CD0ull)));  // cold
-            if (At<u8*>(t1, 0) == v2) {
+            u64 v3 = At<u64>(l0, 0x10);  // count 100000
+            u64 t1 = (u64)((u64)((u64)At<u64>(v3, 0x78) + 0xC8));  // count 100000
+            if (!((At<u64>(v3, 0x78) != 0)))  // count 100000
+                t1 = (u64)((u64)((u64)(0x3CD0ull + v3)));  // cold
+            if (At<u8*>(t1, 0) == At<u8*>(a1, 0)) {  // cold
                 if (At<u8*>(t1, 0x8) != At<u8*>(a1, 0x8)) {
-                    goto tail1;
+                    goto tail1;  // count 100000
                 } else {
-                    return 1;
+                    return 1;  // count 100000
                 }
             } else {
-                goto tail1;
+                goto tail1;  // count 100000
             }
             tail1:;
             {
-                u64 v8 = At<u64>(l0, 0x8);
-                if ((u8*)v8 != v1) {
-                    l0 = v8;
-                    continue;
+                u64 v8 = At<u64>(l0, 0x8);  // count 100000
+                if ((u8*)v8 != v1) {  // count 100000
+                    l0 = v8;  // count 100000
+                    continue;  // count 100000
                 }
-                m2 = a1;
-                goto tail0;
+                m2 = a1;  // count 100000
+                goto tail0;  // count 100000
             }
         }
     }
     tail0:;
     {
-        u8* v9 = (u8*)self->mUnk570;
-        u64 v10 = self->mUnk568;
-        if ((u8*)v10 == v9) {
-            goto tail4;
+        u8* v9 = (u8*)self->mUnk570;  // count 100
+        if ((u8*)(u64)(self->mUnk568) == v9) {  // count 100
+            goto tail4;  // count 100
         } else {
-            u8* v11 = At<u8*>(m2, 0);
-            u64 l1 = v10;
-            for (;;) {
-                u64 v12 = At<u64>(l1, 0x10);
-                u64 v13 = At<u64>(v12, 0x78);
-                u64 t3 = (u64)((u64)((u64)v13 + 0xC8));
-                if (!((v13 != 0)))  // cold
-                    t3 = (u64)((u64)((u64)(v12 + 0x3CD0ull)));  // cold
-                if (At<u8*>(t3, 0) == v11) {
-                    if (At<u8*>(t3, 0x8) != At<u8*>(m2, 0x8)) {
-                        goto tail5;
+            u8* v11 = At<u8*>(m2, 0);  // count 100
+            u64 l1 = (u64)(self->mUnk568);  // count 100
+            for (;;) {  // count 100
+                u64 v13 = At<u64>(At<u64>(l1, 0x10), 0x78);  // count 100
+                u64 t3 = (u64)((u64)((u64)v13 + 0xC8));  // count 100
+                if (!((v13 != 0)))  // count 100
+                    t3 = (u64)((u64)((u64)(At<u64>(l1, 0x10) + 0x3CD0ull)));  // count 100
+                if (At<u8*>(t3, 0) == v11) {  // count 100
+                    if (At<u8*>(t3, 0x8) != At<u8*>(m2, 0x8)) {  // count 3000
+                        goto tail5;  // count 100
                     } else {
-                        return 1;
+                        return 1;  // count 100
                     }
                 } else {
-                    goto tail5;
+                    goto tail5;  // count 100
                 }
                 tail5:;
                 {
-                    u64 v17 = At<u64>(l1, 0x8);
-                    if ((u8*)v17 != v9) {
-                        l1 = v17;
-                        continue;
+                    u64 v17 = At<u64>(l1, 0x8);  // count 100000
+                    if ((u8*)v17 != v9) {  // count 100000
+                        l1 = v17;  // count 100
+                        continue;  // count 100
                     }
-                    goto tail4;
+                    goto tail4;  // count 100
                 }
             }
         }
         tail4:;
         {
-            u8* v18 = (u8*)self->mUnkAA8;
-            u64 v19 = self->mUnkAA0;
-            if ((u8*)v19 == v18) {
-                goto tail8;
+            u8* v18 = (u8*)self->mUnkAA8;  // count 100
+            u64 v19 = self->mUnkAA0;  // count 100
+            if ((u8*)v19 == v18) {  // count 100
+                goto tail8;  // count 100
             } else {
-                u8* v20 = At<u8*>(m2, 0);
-                u64 l2 = v19;
-                for (;;) {
-                    u64 v21 = At<u64>(l2, 0x10);
-                    u64 v22 = At<u64>(v21, 0x78);
-                    u64 t5 = (u64)((u64)((u64)v22 + 0xC8));
-                    if (!((v22 != 0)))  // cold
-                        t5 = (u64)((u64)((u64)(v21 + 0x3CD0ull)));  // cold
-                    if (At<u8*>(t5, 0) == v20) {
-                        if (At<u8*>(t5, 0x8) != At<u8*>(m2, 0x8)) {
-                            goto tail9;
+                for (;;) {  // count 100
+                    u64 v21 = At<u64>(v19, 0x10);  // count 100
+                    u64 t5 = (u64)((u64)((u64)At<u64>(v21, 0x78) + 0xC8));  // count 100
+                    if (!((At<u64>(v21, 0x78) != 0)))  // count 100
+                        t5 = (u64)((u64)((s64)(v21 + 0x3CD0ull)));  // count 1
+                    if (At<u8*>(t5, 0) == At<u8*>(m2, 0)) {  // count 1
+                        if (At<u8*>(t5, 0x8) != At<u8*>(m2, 0x8)) {  // count 100
+                            goto tail9;  // count 100
                         } else {
-                            return 1;
+                            return 1;  // count 100
                         }
                     } else {
-                        goto tail9;
+                        goto tail9;  // count 100
                     }
                     tail9:;
                     {
-                        u64 v26 = At<u64>(l2, 0x8);
-                        if ((u8*)v26 != v18) {
-                            l2 = v26;
-                            continue;
+                        u64 v26 = At<u64>(v19, 0x8);  // count 3000
+                        auto lhs = (u8*)v26;  // count 3000
+                        auto rhs = v18;  // count 3000
+                        if (lhs != rhs) {  // count 3000
+                            v19 = v26;  // count 100
+                            continue;  // count 100
                         }
-                        goto tail8;
+                        goto tail8;  // count 100
                     }
                 }
             }
             tail8:;
             {
-                return 0;
+                return 0;  // count 100
             }
         }
     }

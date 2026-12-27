@@ -1,33 +1,33 @@
-// Returns the time left at +0x24 minus the durations of all segments after the current one (clamped to 0).
-// Names are guesses.
+// CarvexCore_ShouldPhaseChangeOnClose: what is left of the current phase of a health: the health that is left without
+// that of the phases after it, at least 0. Names are guesses, except that of the script function.
 #include "types.h"
 
-struct Segments7016F4 {
+struct PhasedHealthProps {
     u8 _00[0x18];
-    s32 mCount;       // 0x18
-    f32* mDurations;  // 0x20
+    s32 mPhaseCount;    // 0x18
+    f32* mPhaseHealth;  // 0x20
 };
 
-struct Player7016F4 {
+struct PhasedHealth {
     u8 _00[8];
-    Segments7016F4* mSegments;  // 0x08
+    PhasedHealthProps* mProps;  // 0x08
     u8 _10[8];
-    s32 mCurrent;  // 0x18
+    s32 mPhase;  // 0x18
     u8 _1C[8];
-    f32 mTime;  // 0x24
+    f32 mHealth;  // 0x24
 
-    f32 GetRemaining();  // 0x71007016F4
+    f32 GetHealthInPhase() __asm__("_ZN12Player7016F412GetRemainingEv");  // 0x71007016F4
 };
 
 // m: register choice for the segment pointer and the loop counter
 // 0x71007016F4
-f32 Player7016F4::GetRemaining() { // hot
-    f32 sum = 0.0f;
-    Segments7016F4* segs = mSegments;
-    s32 cur = mCurrent;
+f32 PhasedHealth::GetHealthInPhase() {  // hot
+    f32 later = 0.0f;
+    PhasedHealthProps* props = mProps;
+    s32 phase = mPhase;
 #pragma nounroll
-    for (s32 i = cur + 1; i < segs->mCount; i++)
-        sum += segs->mDurations[i];
-    f32 r = mTime - sum;
-    return r >= 0.0f ? r : 0.0f;
+    for (s32 i = phase + 1; i < props->mPhaseCount; i++)
+        later += props->mPhaseHealth[i];
+    f32 left = mHealth - later;
+    return left >= 0.0f ? left : 0.0f;
 }

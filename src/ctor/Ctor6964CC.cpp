@@ -81,7 +81,7 @@ u64 Fn_71006964CC(Obj6964CC* self, Arg1_6964CC* a1, Arg2_6964CC* a2, f32 f0) {
         m16 = r0;
         goto tail2;
     } else {
-        u8* t7 = (u8*)((u64)((u64)a1 + (((u64)v9 & 0x1FFFFull) << 4)));
+        u8* t7 = (u8*)((u64)((u64)a1 + (((u32)v9 & 0x1FFFFu) << 4)));
         u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
         u64 v10 = At<u64>(t8, 0);
         if (v10 == 0) {

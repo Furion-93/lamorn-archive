@@ -83,7 +83,7 @@ void Fn_7100473548(Obj473548* self, Arg1_473548* a1) {
         self->mUnk04 = t3;
     }
     if ((s32)t2 >= (s32)1) {
-        u64 l4 = (u64)t2;
+        u32 l4 = (u64)t2;
         for (;;) {
             Fn_7100473700(frame + 0x28, a1);
             u32 v19 = self->mUnk00;

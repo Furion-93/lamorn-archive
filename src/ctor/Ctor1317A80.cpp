@@ -111,7 +111,9 @@ void Fn_7101317A80(Obj1317A80* self, u8* a1) {
             f32 v25 = At<f32>(v24, 0x18);
             f32 v26 = At<f32>(v24, 0x1C);
             f32 r13 = RandomRangeF(v16, v25, v26);
-            f32 t17 = r13 * v23;
+            auto op0 = v23;
+            asm("" : "+w"(op0));
+            f32 t17 = r13 * op0;
             At<u32>(locC, 0) = 0;
             At<f32>(loc10, 0) = t17;
             Floats4f r14 = EulerQuat9225A0(locC, loc10, loc14, r13, t17);
@@ -133,6 +135,7 @@ void Fn_7101317A80(Obj1317A80* self, u8* a1) {
             f32 t20 = -v31;
             At<f32>(loc0, 0x8) = t20;
             Floats3f r17 = QuatRotate(loc18, loc0);
+            asm volatile("" : : "r"(self));
             f32 v32 = At<f32>(r10, 0x24);
             f32 t21 = r11 * r17.f0;
             f32 t22 = r11 * r17.f1;

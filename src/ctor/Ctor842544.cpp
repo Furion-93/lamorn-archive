@@ -81,7 +81,7 @@ u32 Get842544(Obj842544* self, u64 a1, u8* a2) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t5 = (u32)v6 & 0x1FFFFu;
         u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v7 = At<u64>((void*)t7, 0x0);
@@ -182,7 +182,7 @@ u32 Get842544(Obj842544* self, u64 a1, u8* a2) {
         goto tail9;
     }
     {
-        u64 t14 = (u64)((u64)v18 & 0x1FFFFull);
+        u64 t14 = (u32)v18 & 0x1FFFFu;
         u64 t15 = (u64)((Stride<16>*)(u64)a1 + t14);
         u64 t16 = (u64)((u8*)t15) + 0x570160ull;
         u64 v19 = At<u64>((void*)t16, 0x0);

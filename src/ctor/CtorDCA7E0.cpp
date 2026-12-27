@@ -43,7 +43,7 @@ u32 InitDCA7E0(ObjDCA7E0* self) {
     }
     u32 t0 = __atomic_load_n(&At<u32>(self, 0x378), __ATOMIC_ACQUIRE);
     if (t0 != 0) {
-        u64 l0 = m8;
+        u32 l0 = m8;
         for (;;) {  // warm
             u32 t1 = (__atomic_store_n((u8*)((u8*)self + 0x343), 1, __ATOMIC_RELEASE), 0u);  // warm 10
             LockMutex((u8*)self + 0x298);  // warm 10
@@ -65,7 +65,7 @@ u32 InitDCA7E0(ObjDCA7E0* self) {
                 for (;;) {  // warm 10
                     u64 r5 = GetMemoryPoolState(At<u64>(l1, 0));  // warm 10
                     u64 m33;  // warm 10
-                    u64 m34;  // warm 10
+                    u32 m34;  // warm 10
                     u64 m32;  // warm 10
                     if ((u32)r5 != 1) {  // warm 10
                         u64 v7 = self->mUnk330;  // warm 10
@@ -122,12 +122,12 @@ u32 InitDCA7E0(ObjDCA7E0* self) {
                 m47 = m35;  // warm 10
             }
             if (self->mUnk2E8 != 0) {  // warm 10
-                u64 l4 = m47;  // warm 10
+                u32 l4 = m47;  // warm 10
                 u64 l5 = self->mUnk2F0;  // warm 10
                 for (;;) {  // warm 10
                     u64 r6 = GetMemoryPoolState(At<u64>(l5, 0));  // warm 10
                     u64 m66;  // warm 10
-                    u64 m67;  // warm 10
+                    u32 m67;  // warm 10
                     u64 m65;  // warm 10
                     if ((u32)r6 != 3) {  // warm 10
                         u64 v18 = self->mUnk2F0;  // warm 10

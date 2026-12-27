@@ -140,7 +140,7 @@ void Fn_7100A9BA94(ObjA9BA94* self, u8* a1) {
     At<u64>(loc28, 0x18) = 0x0;
     Fn_7100622D80(r2, (loc28 + 0x0), 0x1);
     u32 v8 = self->mUnkD80;
-    u64 t8 = (u64)((u64)v8 & 0x1FFFFull);
+    u64 t8 = (u32)v8 & 0x1FFFFu;
     u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
     u64 v9 = At<u64>((void*)t10, 0x0);
     u64 v10 = At<u64>((void*)v9, 0x0);
@@ -152,7 +152,7 @@ void Fn_7100A9BA94(ObjA9BA94* self, u8* a1) {
     At<u64>(loc28, 0x18) = 0x0;
     Fn_71005FE218(v9, (loc28 + 0x0), 0x5);
     u32 v12 = self->mUnkD98;
-    u64 t11 = (u64)((u64)v12 & 0x1FFFFull);
+    u64 t11 = (u32)v12 & 0x1FFFFu;
     u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
     u64 v13 = At<u64>((void*)t13, 0x0);
     u64 v14 = At<u64>((void*)v13, 0x0);
@@ -423,7 +423,7 @@ void Fn_7100A9BA94(ObjA9BA94* self, u8* a1) {
         m106 = v76;
     } else {
         u64 v77 = At<u64>(loc8, 0x18);
-        u64 t22 = (u64)((u64)v75 & 0x1FFFFull);
+        u64 t22 = (u32)v75 & 0x1FFFFu;
         u64 t24 = (u64)&((Elem10*)((u8*)v77))[t22];
         u64 v78 = At<u64>((void*)t24, 0x0);
         u64 m102;
@@ -457,7 +457,7 @@ void Fn_7100A9BA94(ObjA9BA94* self, u8* a1) {
     At<u64>(loc28, 0x18) = 0x0;
     Fn_71008B1498(r42, (loc28 + 0x0));
     u32 v81 = self->mUnkD9C;
-    u64 t26 = (u64)((u64)v81 & 0x1FFFFull);
+    u64 t26 = (u32)v81 & 0x1FFFFu;
     u64 t28 = (u64)&((Elem10*)((u8*)m106))[t26];
     u64 v82 = At<u64>((void*)t28, 0x0);
     u64 v83 = At<u64>((void*)v82, 0x0);

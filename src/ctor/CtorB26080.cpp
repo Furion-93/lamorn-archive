@@ -37,7 +37,7 @@ u64 InitB26080(ObjB26080* self, u64 a1);
 // 0x7100B26080
 u64 InitB26080(ObjB26080* self, u64 a1) {
     alignas(16) u8 frame[0x80];
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk18 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk18 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);

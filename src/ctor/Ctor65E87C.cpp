@@ -17,7 +17,7 @@ struct Arg2_65E87C {
 u64 Fn_710065E87C(Obj65E87C* self, u64 a1, Arg2_65E87C* a2) __asm__("Fn_710065E87C");
 
 // 0x710065E87C
-u64 Fn_710065E87C(Obj65E87C* self, u64 a1, Arg2_65E87C* a2) {
+[[gnu::cold]] u64 Fn_710065E87C(Obj65E87C* self, u64 a1, Arg2_65E87C* a2) {
     u64 v0 = self->mUnk08;
     u64 t0 = (u64)a1 - v0;
     u64 t1 = (s64)t0 >> 2;

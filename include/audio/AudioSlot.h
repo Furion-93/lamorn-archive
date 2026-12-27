@@ -428,6 +428,26 @@ OFFSET_ASSERT(SlotVoice::Owner, mSharedLimit, 0x268);
 extern s32 gAudioSlotCount;     // 0x7101833118
 extern AudioSlot gAudioSlots[];  // 0x7101833120
 
+// both as one object: some functions reach the slots from the address of the count
+struct AudioSlotTable {
+    s32 mCount;
+    u8 unk04[4];
+    AudioSlot mSlots[128];  // the low 7 bits of a handle are the index
+};
+extern AudioSlotTable gAudioSlotTable __asm__("gAudioSlotCount");  // 0x7101833118
+
+void FinishAudioSlot(const u32* handle);  // 0x71000A3E40
+
+// whether the slot of a handle still plays: not reused and not asked to stop (flag 0x10, set by AudioSlot::Stop)
+[[gnu::always_inline]] inline bool IsSlotPlayingInline(const u32* id) {
+    u32 handle = *id;
+    if (handle == 0xFFFFFFFF)
+        return false;
+    if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId != handle)
+        return false;
+    return (gAudioSlotTable.mSlots[handle & 0x7F].mFlags & 0x10) == 0;
+}
+
 OFFSET_ASSERT(AudioSlot, mFlags58, 0x58);
 OFFSET_ASSERT(AudioSlot, mLevel, 0x94);
 OFFSET_ASSERT(AudioSlot, mTransform, 0xD0);
@@ -440,9 +460,6 @@ OFFSET_ASSERT(AudioSlot, mVoices, 0x1D8);
 static_assert(__builtin_offsetof(AudioSlot, mVoiceVec.mBegin) == 0x1D8);
 static_assert(__builtin_offsetof(AudioSlot, mTimers.mBegin) == 0x190);
 OFFSET_ASSERT(AudioSlot, mGain, 0x200);
-
-extern s32 gAudioSlotCount;     // 0x7101833118
-extern AudioSlot gAudioSlots[];  // 0x7101833120
 
 // 0x1A8 bytes
 struct SoundShape;
@@ -468,14 +485,16 @@ struct AudioSoundState {
 };
 SIZE_ASSERT(AudioSoundState, 0x1A8);
 
+// The 20 sound states (AudioSoundStates.cpp). The struct keeps its old name, which is part of its symbols.
 struct AudioUnk50DF0 : HeapObject {
     ~AudioUnk50DF0();                  // 0x71008B7E0C
-    void Update(f32 dt, bool unk);     // 0x710054E670
+    void Update(f32 dt, bool listenerMoved);  // 0x710054E670
 
     AudioSoundState mSounds[20];       // 0x00
     u32 mFrame;                        // 0x2120
 };
-extern AudioUnk50DF0* gAudioUnk50DF0;  // 0x7101850DF0
+using SoundStates = AudioUnk50DF0;
+extern SoundStates* gSoundStates __asm__("gAudioUnk50DF0");  // 0x7101850DF0
 OFFSET_ASSERT(AudioSlot, mChannel, 0x54);
 OFFSET_ASSERT(AudioSlot, mBuffer110, 0x110);
 OFFSET_ASSERT(AudioSlot, unk12C, 0x12C);

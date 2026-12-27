@@ -59,7 +59,7 @@ void Fn_7100ACE6C0(ObjACE6C0* self, u64 a1, u64 a2) {  // hot
                             u32 v6 = self->mUnk284;
                             if ((u32)(v6 + 1) == 0) {
                             } else {
-                                u8* t7 = (u8*)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull));
+                                u8* t7 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu));
                                 u64 t8 = (u64)(t7) + 0x570160ull;
                                 u64 v7 = At<u64>(t8, 0);
                                 if (v7 != 0) {

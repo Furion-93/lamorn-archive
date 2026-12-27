@@ -57,7 +57,7 @@ u64 Get3EBE50(Obj3EBE50* self, u64 a1, u8* a2) {
     if ((u32)(v7 + 1) == 0) {
         m29 = 0;
     } else {
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v7 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v7 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v8 = At<u64>(t10, 0);
         u64 m26;

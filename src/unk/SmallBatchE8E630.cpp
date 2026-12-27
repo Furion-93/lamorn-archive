@@ -64,20 +64,21 @@ Vec3dD4D3D0 SubD4D3D0(const Vec3dD4D3D0* a, const Vec3dD4D3D0* b) {
     return {a->x - b->x, a->y - b->y, a->z - b->z};
 }
 
-struct Key8F79C8 {
-    u64 w[2];
+struct LevelId {
+    u64 mWords[2];
 };
 
-struct Entry8F79C8 {
-    Key8F79C8 mKey;       // 0x00
-    s32 mIndex;           // 0x10, -1
-    ConnectionArgs mArgs; // 0x18
+// the same as GameStart (game/GameVariables.h), made from a level
+struct GameStartInLevel {
+    LevelId mLevel;              // 0x00
+    s32 mSaveSlot;               // 0x10, -1: not from a save file
+    ConnectionArgs mCheckpoint;  // 0x18, none
 
-    Entry8F79C8(const Key8F79C8& key);  // 0x71008F79C8
+    explicit GameStartInLevel(const LevelId& level) __asm__("_ZN11Entry8F79C8C1ERK9Key8F79C8");
 };
 
 // 0x71008F79C8
-Entry8F79C8::Entry8F79C8(const Key8F79C8& key) : mKey(key), mIndex(-1) {}
+GameStartInLevel::GameStartInLevel(const LevelId& level) : mLevel(level), mSaveSlot(-1) {}
 
 struct SlotE4114C {
     u8 _00[0x20];

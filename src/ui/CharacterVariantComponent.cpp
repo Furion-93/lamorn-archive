@@ -603,7 +603,7 @@ void CCharacterVariantComponent::OnLinksResolved(StateContext* ctx) {
 }
 
 // 0x7100FA2044
-void CCharacterVariantComponent::OnVariableChanged(const GameVariableRef* variable, f32 now, f32 old) {
+void CCharacterVariantComponent::OnVariableChanged(const GameVariableRef* variable, f32 now, f32 old) {  // hot 1
 #pragma nounroll
     for (const VariantOfVariable *it = mProps->mVariants.mData, *end = it + mProps->mVariants.mCount;; it++) {
         if (it == end)

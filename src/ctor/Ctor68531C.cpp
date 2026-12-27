@@ -32,7 +32,7 @@ u32 Init68531C(Obj68531C* self, u64 a1, u64 a2) {
     self->mUnkA8 = (u32)a2;
     u64 r0 = Fn_71006854CC(self, a1);
     if (!((((u32)r0 >> 0) & 1) == 0)) {
-        u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnkB4 & 0x1FFFFull));
+        u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnkB4 & 0x1FFFFu));
         u64 t2 = (u64)(t1) + 0x570160ull;
         u64 v1 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v1, 0x10))(v1);

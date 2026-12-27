@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -37,7 +38,7 @@ u64 InitC1FDD4(ObjC1FDD4* self, u64 a1);
 
 // 0x7100C1FDD4
 u64 InitC1FDD4(ObjC1FDD4* self, u64 a1) {
-    alignas(8) u8 loc8[0x38];
+    alignas(4) u8 loc8[0x38];
     GuidRefOwner_ResolveHandles(self, a1);
     self->mUnkB8 = 0;
     self->mUnkC0 = 0;
@@ -113,15 +114,11 @@ u64 InitC1FDD4(ObjC1FDD4* self, u64 a1) {
                 }
                 m23 = m18;
             }
-            u8* v10 = (u8*)self->mUnk20;
             u32 v11 = self->mUnk18;
             f32 t22 = 0.0f - m23;
-            u64 v12 = At<u64>(v10, 0x38);
-            At<u32>(loc8, 0) = v11;
-            At<u8>(loc8, 0x34) = 1;
             f32 t23 = (t22 >= 0.0f) ? 0.0f : m23;
             f32 t25 = ((t23 + -1.0f) >= 0.0f) ? 1.0f : t23;
-            RawMemcpy(loc8 + 0x4, v12, 0x30);
+            new (loc8) SourceTransform(v11, At<u64>((u8*)self->mUnk20, 0x38));
             u64 r6 = Fn_71000C3ED4((u8*)self + 0xB8, a1, self, loc8, t25);
             m32 = r6;
         }

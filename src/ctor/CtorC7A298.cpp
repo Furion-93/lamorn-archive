@@ -30,26 +30,26 @@ void GetC7A298(ObjC7A298* self, u64 a1, f32 f0) {
         for (;;) {
             u32 t1 = (u32)l4 - 1;
             if ((s32)(u32)l4 < (s32)1) {
-                m2 = 0;  // cold
+                m2 = 0;
                 break;
             }
             u64 t2 = (u64)&((f32*)(At<u64>(v0, 0x20)))[(u64)(u32)l3];
             f32 t3 = l2 + At<f32>(t2, 0);
             if (!(t3 >= v1)) {
-                l2 = t3;
-                l3 = (u64)l3 - 1;
-                l4 = (u64)t1;
-                continue;
+                l2 = t3;  // count 100
+                l3 = (u64)l3 - 1;  // count 100
+                l4 = (u64)t1;  // count 100
+                continue;  // count 100
             }
             m2 = t1;
             break;
         }
-        if ((s32)m2 <= (s32)self->mUnk18) {
+        if ((s32)m2 <= (s32)self->mUnk18) {  // count 100
             break;
         }
-        f32 r0 = Fn_710086C0EC(self, a1);
-        l0 = r0;
-        l1 = 0;
+        f32 r0 = Fn_710086C0EC(self, a1);  // count 100
+        l0 = r0;  // count 100
+        l1 = 0;  // count 100
     }
 
 }

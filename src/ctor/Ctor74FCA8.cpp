@@ -52,7 +52,7 @@ u64 Init74FCA8(Obj74FCA8* self, u8* a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) 
         if ((u32)(v3 + 1) == 0) {
             m79 = v0;
         } else {
-            u64 t2 = (u64)v3 & 0x1FFFFull;
+            u64 t2 = (u32)v3 & 0x1FFFFu;
             u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t2]);
             u8* v4 = At<u8*>(t4, 0);
             u64 m73;
@@ -119,7 +119,7 @@ u64 Init74FCA8(Obj74FCA8* self, u8* a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) 
                             if ((u32)(v13 + 1) == 0) {
                                 m53 = v0;
                             } else {
-                                u64 t14 = (u64)v13 & 0x1FFFFull;
+                                u64 t14 = (u32)v13 & 0x1FFFFu;
                                 u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                                 u64 v14 = At<u64>(t16, 0);
                                 u64 m49;
@@ -143,7 +143,7 @@ u64 Init74FCA8(Obj74FCA8* self, u8* a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) 
                                                 m37 = v0;
                                             } else {
                                                 u32 v18 = self->mUnk1058;
-                                                u64 t20 = (u64)v18 & 0x1FFFFull;
+                                                u64 t20 = (u32)v18 & 0x1FFFFu;
                                                 u8* t22 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t20]);
                                                 u64 v19 = At<u64>(t22, 0);
                                                 ((void (*)(u64))VtableEntry(v19, 0x10))(v19);

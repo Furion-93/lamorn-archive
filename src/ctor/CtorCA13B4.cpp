@@ -68,7 +68,7 @@ Pair2 Fn_7100CA13B4(ObjCA13B4* self) {
         u64 l0 = m8;
         u64 l1 = 0x0;
         u64 l2 = 0x1;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc1C, 0x0) = 0x0;
@@ -175,7 +175,7 @@ Pair2 Fn_7100CA13B4(ObjCA13B4* self) {
                     u64 m49;  // cold
                     u64 m52;  // cold
                     u64 m53;  // cold
-                    u64 l4 = m42;  // cold
+                    u32 l4 = m42;  // cold
                     u64 l5 = t12;  // cold
                     u64 l6 = t10;  // cold
                     for (;;) {  // cold
@@ -275,7 +275,7 @@ Pair2 Fn_7100CA13B4(ObjCA13B4* self) {
                         u64 m79;
                         u64 m82;
                         u64 m83;
-                        u64 l7 = m72;
+                        u32 l7 = m72;
                         u64 l8 = t26;
                         u64 l9 = t24;
                         for (;;) {

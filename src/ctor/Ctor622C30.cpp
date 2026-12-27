@@ -49,7 +49,7 @@ u64 Fn_7100622C30(Obj622C30* self, u64 a1) {
         At<u64>(loc10, 0x18) = 0;
         CallbackHolder3B00CC_AddCallback(r0, loc10);
     }
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk40 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk40 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v2 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>(v2, 0), 0x10)))(v2);

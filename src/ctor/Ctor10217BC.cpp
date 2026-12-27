@@ -558,8 +558,8 @@ u64 Init10217BC(Obj10217BC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6
     if ((u32)(v89 + 0x1u) == 0) {
         m90 = m61;
     } else {
-        u64 t9 = (u64)((u64)v89 & 0x1FFFFull);
-        u64 t10 = (u64)((u64)a1 + (t9 << 4));
+        u64 t9 = (u32)v89 & 0x1FFFFu;
+        u64 t10 = (u64)&((u8 (*)[16])(a1))[t9];
         u64 t11 = (u64)((u8*)t10) + 0x570160ull;
         u64 v90 = At<u64>((void*)t11, 0x0);
         u64 m88;

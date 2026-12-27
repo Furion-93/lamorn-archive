@@ -30,7 +30,7 @@ u64 Fn_7100C216C0(ObjC216C0* self, u64 a1, f32 f0) {
         if ((u32)(v2 + 1) == 0) {
             m42 = (u64)self;
         } else {
-            u64 t1 = (u64)v2 & 0x1FFFFull;
+            u64 t1 = (u32)v2 & 0x1FFFFu;
             u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + t1));
             u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
             u64 v3 = At<u64>(t3, 0);

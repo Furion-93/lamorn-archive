@@ -24,7 +24,7 @@ struct Ret129400 {
 Ret129400 Init129400(Obj129400* self, u64 a1);
 
 // 0x7100129400
-Ret129400 Init129400(Obj129400* self, u64 a1) {
+Ret129400 Init129400(Obj129400* self, u64 a1) {  // hot
     Ret129400 ret;
     u64 v0 = self->mUnk00;
     u32 v1 = self->mUnk08;
@@ -36,9 +36,9 @@ Ret129400 Init129400(Obj129400* self, u64 a1) {
         u64 l0 = (u64)(u8*)v0 + 0x8;
         u64 l1 = (u64)v1;
         for (;;) {
-            u64 t0 = l1 - 1;
-            u64 nl0 = (u64)(u8*)l0 + 0x1C;
-            if (At<u32>((void*)l0, -8) != 0) {
+            u64 t0 = l1 - 1;  // cold
+            u64 nl0 = (u64)(u8*)l0 + 0x1C;  // cold
+            if (At<u32>((void*)l0, -8) != 0) {  // count 100000
                 if (l1 != 1) {
                     l0 = nl0;
                     l1 = t0;
@@ -47,19 +47,19 @@ Ret129400 Init129400(Obj129400* self, u64 a1) {
                 m1 = 0;
                 break;
             }
-            m1 = At<u32>((void*)l0, 0);
-            break;
+            m1 = At<u32>((void*)l0, 0);  // count 100000
+            break;  // count 100000
         }
         m4 = m1;
     }
-    u8* v4 = (u8*)G_710182E4F0;
-    u32 m11;
-    if (v4 == 0) {
+    u8* v4 = (u8*)G_710182E4F0;  // count 100000
+    u32 m11;  // count 100000
+    if (v4 == 0) {  // count 100000
         m11 = 0xFFFFFFFF;
     } else {
-        u32 r0 = Fn_710010F870(At<u64>(v4, 0x3010), v0, (u64)v1);
-        m11 = r0;
+        u32 r0 = Fn_710010F870(At<u64>(v4, 0x3010), v0, (u64)v1);  // count 100000
+        m11 = r0;  // count 100000
     }
-    new (&ret) Result(Fn_710015B4A0((u64)m4, (u64)m11, a1));
-    return ret;
+    new (&ret) Result(Fn_710015B4A0((u64)m4, (u64)m11, a1));  // count 100000
+    return ret;  // count 100000
 }

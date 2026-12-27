@@ -157,7 +157,7 @@ u64 Fn_7100A6803C(ObjA6803C* self, u64 a1, u32 a2) {
         }
         u32 v29 = self->mUnk38;
         self->mUnk258 = m10;
-        u64 t28 = (u64)((u64)v29 & 0x1FFFFull);
+        u64 t28 = (u32)v29 & 0x1FFFFu;
         u8* t29 = (u8*)((u64)((Stride<16>*)(u64)a1 + t28));
         u8* t30 = (u8*)((u64)(t29) + 0x570160ull);
         u64 v30 = At<u64>(t30, 0);

@@ -59,7 +59,7 @@ u32 Fn_71009FDE20(Obj9FDE20* self) {
         if ((u32)(v7 + 1) == 0) {
             m44 = 0;  // cold
         } else {
-            u8* t10 = (u8*)((u64)((u64)self + (((u64)v7 & 0x1FFFFull) << 4)));
+            u8* t10 = (u8*)((u64)((u64)self + (((u32)v7 & 0x1FFFFu) << 4)));
             u8* t11 = (u8*)((u64)(t10) + 0x570160ull);
             u64 v8 = At<u64>(t11, 0);
             u32 m38;

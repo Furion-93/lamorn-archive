@@ -24,53 +24,38 @@ u64 Init1368EBC(Obj1368EBC* self, u64 a1, u8* a2);
 // 0x7101368EBC
 u64 Init1368EBC(Obj1368EBC* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x49434D4Fu) {
-        if ((s32)v0 <= (s32)0x5036B9CEu) {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            }
-            if (v0 != 0x49435456u) {
-                return Fn_710042FD18();
-            }
-            return HandleICTV(self);
-        }
-        if (v0 == 0x5036B9CFu) {
-            return Fn_7101369020(self, a1, At<u64>(a2, 0x48));
-        }
-        if (v0 == 0x5844454Cu) {
-            return (u64)self;
-        }
-        if (v0 != 0x5AE08545u) {
-            return Fn_710042FD18();
-        }
-        u64 v2 = At<u64>(a2, 0x48);
-        u64 v3 = self->mUnk30;
-        u32 v4 = self->mUnk38;
-        u32 v5 = At<u32>(v2, 0x8);
-        u32 v6 = At<u32>(v3, 0x18);
-        u32 t0 = (u32)(((s32)v5 > (s32)1) ? v5 : 0 + 1);
-        u32 t1 = v4 + t0;
-        self->mUnk38 = t1 - (v6 == 0 ? 0 : t1 / v6) * v6;
-        self->mUnk3C = 0;
-        return Fn_710136964C(self, a1);
-    }
-    if ((s32)v0 <= (s32)0x23842441u) {
-        if (v0 == 0xB3136713u) {
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'
+            return HandleACTV(self);
+        case 0x5AE08545: {
+            u64 v2 = At<u64>(a2, 0x48);
+            u64 v3 = self->mUnk30;
+            u32 v4 = self->mUnk38;
+            u32 v5 = At<u32>(v2, 0x8);
+            u32 v6 = At<u32>(v3, 0x18);
+            u32 t0 = (u32)(((s32)v5 > (s32)1) ? v5 : 0 + 1);
+            u32 t1 = v4 + t0;
+            self->mUnk38 = t1 - (v6 == 0 ? 0 : t1 / v6) * v6;
+            self->mUnk3C = 0;
             return Fn_710136964C(self, a1);
         }
-        if (v0 != 0xB9FA982Au) {
-            return Fn_710042FD18();
-        }
-        return Fn_710136913C(self, a1, At<u64>(a2, 0x48));
+        case 0xB9FA982A:
+            return Fn_710136913C(self, a1, At<u64>(a2, 0x48));
+        case 0x49435456:  // 'ICTV'
+            return HandleICTV(self);
+        case 0x23842442:
+            return Fn_7101368FF4(self, a1, At<u64>(a2, 0x48));
+        case 0x41434D50:  // 'ACMP'
+            return ActivateObject3C29A0(self);
+        case 0x5036B9CF:
+            return Fn_7101369020(self, a1, At<u64>(a2, 0x48));
+        case 0x5844454C:  // 'XDEL'
+            return (u64)self;
+        case 0xB3136713:
+            return Fn_710136964C(self, a1);
+        case 0x49434D50:  // 'ICMP'
+            return Node55868C_ClearPending(self);
+        default:  // cold
+            return Fn_710042FD18();  // cold
     }
-    if (v0 == 0x23842442u) {
-        return Fn_7101368FF4(self, a1, At<u64>(a2, 0x48));
-    }
-    if (v0 == 0x41434D50u) {
-        return ActivateObject3C29A0(self);
-    }
-    if (v0 != 0x41435456u) {
-        return Fn_710042FD18();
-    }
-    return HandleACTV(self);
 }

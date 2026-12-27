@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 f32 SphereA081F0_SignedDistance(void*, void*) __asm__("_ZNK12SphereA081F014SignedDistanceEPKf");
@@ -14,13 +15,13 @@ struct Obj765DCC {
 u32 Get765DCC(Obj765DCC* self, u8* a1, f32 f0, f32 f1);
 
 // 0x7100765DCC
-u32 Get765DCC(Obj765DCC* self, u8* a1, f32 f0, f32 f1) {
+[[gnu::cold]] u32 Get765DCC(Obj765DCC* self, u8* a1, f32 f0, f32 f1) {
     u32 v1 = At<u8>(self->mUnk30, 0x1D9);
     u32 m4;
     f32 m3;
     if (v1 == 0) {
-        m4 = 0;  // cold
-        m3 = f1;  // cold
+        m4 = 0;
+        m3 = f1;
     } else {
         u64 t0 = (u64)(a1) + 0x6F0268ull;
         u64 v3 = At<u64>(At<u64>(t0, 0), 0x20);
@@ -37,7 +38,7 @@ u32 Get765DCC(Obj765DCC* self, u8* a1, f32 f0, f32 f1) {
             if ((!(t1 > 4.0f)) ? !(r1 < t1) : 0) {
                 m0 = 0;
             } else {
-                m0 = 1;
+                m0 = Opaque(1);
             }
             m2 = m0;
             m1 = 4.0f;

@@ -159,7 +159,7 @@ m253 = f4;
 m254 = f5;
 m255 = f6;
 } else {
-u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+u64 t0 = (u32)v0 & 0x1FFFFu;
 u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
 u64 v1 = At<u64>((void*)t2, 0x0);
 f32 m225;

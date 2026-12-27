@@ -43,7 +43,7 @@ struct HitSource {
     [[gnu::always_inline]] HitSource(const OptionalHitDamage& damage, const OptionalHitDamage& otherDamage,
                                      const EntityInfo* entity, const EntityInfo* otherEntity, HitSide side,
                                      HitSide otherSide, HitSide otherSideAround, HitSide otherFrontOrBack, HitKind kind,
-                                     u32 component, u32 otherComponent, f32 ignoreTime, bool unk1888)
+                                     u32 component, u32 otherComponent, f32 ignoreTime, bool takesDamage)
         : mDamage(damage),
           mOtherDamage(otherDamage),
           mEntity(entity),
@@ -53,14 +53,14 @@ struct HitSource {
           mOtherSide(otherSide),
           mOtherSideAround(otherSideAround),
           mOtherFrontOrBack(otherFrontOrBack),
-          mUnk186C(-1),
+          mKillKind(-1),
           mKind(kind),
-          mUnk1874(-1),
-          mUnk1878(-1),
+          mSourceComponent(-1),
+          mOtherSourceComponent(-1),
           mComponent(component),
           mOtherComponent(otherComponent),
           mIgnoreTime(ignoreTime),
-          mUnk1888(unk1888) {}
+          mTakesDamage(takesDamage) {}
     // a damage that is not from a collision
     [[gnu::always_inline]] HitSource(const HitDamage& damage, const DamageSource& source, const EntityInfo* entity,
                                      const EntityInfo* otherEntity, HitSide side, HitSide otherSide,
@@ -74,14 +74,14 @@ struct HitSource {
           mOtherSide(otherSide),
           mOtherSideAround(otherSideAround),
           mOtherFrontOrBack(otherFrontOrBack),
-          mUnk186C(-1),
+          mKillKind(-1),
           mKind(HitKind::kED),
-          mUnk1874(-1),
-          mUnk1878(-1),
+          mSourceComponent(-1),
+          mOtherSourceComponent(-1),
           mComponent(-1),
           mOtherComponent(-1),
           mIgnoreTime(0.0f),
-          mUnk1888(false) {}
+          mTakesDamage(false) {}
     HitSource(const HitSource& other);
     // the components mHealth ... mOtherUnk1850 (src/world/EntityRefs2FF104.cpp)
     void FindComponents(StateContext* ctx) __asm__("_ZN16EntityRefs2FF1047ResolveEP11EntityWorld");  // 0x71002FF104
@@ -102,17 +102,17 @@ struct HitSource {
     HitSide mOtherSide;                   // and the other way round
     HitSide mOtherSideAround;             // the same without top and under, or what DamageHandler::mGetSide says
     HitSide mOtherFrontOrBack;            // the same with these two only
-    s32 mUnk186C;                         // 1: RSIK, 0: RSKI
+    s32 mKillKind;                        // 1: instant kill (RSIK), 0: kill (RSKI), -1: none
     HitKind mKind;                        // 0x1870
-    s32 mUnk1874;                         // for DamageInfo::mUnk3F8, -1: none
-    s32 mUnk1878;
+    s32 mSourceComponent;                 // for DamageInfo::mSourceComponent, -1: none
+    s32 mOtherSourceComponent;            // the same for the damage of HitPair::mFirst
     u32 mComponent;       // handle
     u32 mOtherComponent;  // 0x1880, handle
     f32 mIgnoreTime;      // for DamageHandler::Ignore
-    bool mUnk1888;
+    bool mTakesDamage;    // a guess, with a health or damage component: OTDM
 };
 SIZE_ASSERT(HitSource, 0x1890);
-OFFSET_ASSERT(HitSource, mUnk1874, 0x1874);
+OFFSET_ASSERT(HitSource, mSourceComponent, 0x1874);
 OFFSET_ASSERT(HitSource, mOtherComponent, 0x1880);
 
 // a component that takes part in collisions
@@ -179,13 +179,13 @@ HitSide GetHitSide(StateContext* ctx, const EntityInfo* entity, const EntityInfo
 
 // a half with a damage that only has HitHalf::mFlags
 HitHalf MakeHitHalf(EntityHandle entity, u64 flags, EntityHandle otherComponent);  // 0x7100302A90
-// the damage with the flags of a half; unk3F8: for damages that have none
-HitDamage WithHitFlags(const HitDamage& damage, u64 flags, const s32& unk3F8);  // 0x7100306388
+// the damage with the flags of a half; sourceComponent: for damages that have none
+HitDamage WithHitFlags(const HitDamage& damage, u64 flags, const s32& sourceComponent);  // 0x7100306388
 
-[[gnu::always_inline]] inline DamageInfo AddFlags(const DamageInfo& info, s32 flags, s32 unk3F8) {
+[[gnu::always_inline]] inline DamageInfo AddFlags(const DamageInfo& info, s32 flags, s32 sourceComponent) {
     DamageInfo result(info);
     result.mKind.mFlags |= flags;
-    if (result.mUnk3F8 == -1)
-        result.mUnk3F8 = unk3F8;
+    if (result.mSourceComponent == -1)
+        result.mSourceComponent = sourceComponent;
     return result;
 }

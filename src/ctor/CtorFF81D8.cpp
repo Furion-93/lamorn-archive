@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
@@ -9,10 +10,10 @@ struct Result {
 };
 
 Result FetchKeyRefs(u64, u64, void*, void*) __asm__("Fn_71003B8780");
-void Fn_71006B7570(u64) __asm__("Fn_71006B7570");
-void Fn_7100F4F864(u64, u64) __asm__("Fn_7100F4F864");
+u64 Fn_71006B7570(u64) __asm__("Fn_71006B7570");
+void Fn_7100F4F864(u64, u32) __asm__("Fn_7100F4F864");
 Result Fn_7100FF8730(void*, void*) __asm__("Fn_7100FF8730");
-void TwoRefs5AD400_Release(void*) __asm__("_ZN13TwoRefs5AD4007ReleaseEv");
+u64 TwoRefs5AD400_Release(void*) __asm__("_ZN13TwoRefs5AD4007ReleaseEv");
 
 struct ObjFF81D8 {
     u8 mPad00[0x30];
@@ -31,11 +32,13 @@ void Fn_7100FF81D8(ObjFF81D8* self, Arg1_FF81D8* a1) __asm__("Fn_7100FF81D8");
 
 // 0x7100FF81D8
 void Fn_7100FF81D8(ObjFF81D8* self, Arg1_FF81D8* a1) {
-    alignas(16) u8 loc10[0x20];
+    alignas(1) u8 loc10[0x20];
     alignas(8) u8 loc8[0x8];
     u64 v0 = a1->mUnk6F0288;
     u64 v1 = a1->mUnk6F0290;
-    new (loc10) Result(FetchKeyRefs(v0, v1, ((u8*)self->mUnk30) + 0x18, self));
+    auto rhs = 0x18;
+    auto lhs = ((u8*)self->mUnk30);
+    new (loc10) Result(FetchKeyRefs(Opaque(v0), v1, rhs + lhs, self));
     new (loc8) Result(Fn_7100FF8730(loc10, loc10 + 0x10));
     u64 v3 = At<u64>(loc8, 0);
     At<u64>(loc8, 0) = 0;
@@ -52,13 +55,12 @@ void Fn_7100FF81D8(ObjFF81D8* self, Arg1_FF81D8* a1) {
         }
     }
     Fn_7100F4F864(self->mUnk40, 1);
-    u64 v7 = self->mUnk40;
-    At<u32>(v7, 0x124) = FloatBits(120.0f);
-    u64 v8 = self->mUnk30;
+    At<u32>((u64)(self->mUnk40), 0x124) = FloatBits(120.0f);
     u64 v9 = self->mUnk40;
+    u64 v8 = self->mUnk30;
     At<f32>(v9, 0x128) = At<f32>(v8, 0x98);
-    u64 v11 = self->mUnk30;
     u64 v12 = self->mUnk40;
+    u64 v11 = self->mUnk30;
     f32 v13 = At<f32>(v11, 0x9C);
     At<f32>(v12, 0x12C) = v13;
     At<u32>(self->mUnk40, 0x138) = FloatBits(2.0f);

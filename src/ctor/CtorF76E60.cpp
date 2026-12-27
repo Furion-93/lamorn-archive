@@ -38,7 +38,7 @@ u64 Fn_7100F76E60(ObjF76E60* self, u8* a1, u64 a2) {
         self->mUnk84 = 0;
         CEntityComponent_SendState(self, 0x8A12E2F6, a1);
         u32 v0 = self->mUnk80;
-        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)];
+        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
         u64 v1 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
         At<void*>(frame, 0) = self;
@@ -52,7 +52,7 @@ u64 Fn_7100F76E60(ObjF76E60* self, u8* a1, u64 a2) {
         At<u64>(frame, 0x18) = 0;
         Fn_71002BEEA8(v1, frame);
         u32 v4 = self->mUnk7C;
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)];
+        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)];
         u64 v5 = At<u64>(t5, 0);
         ((void (*)(u64))VtableEntry(v5, 0x10))(v5);
         u64 r5 = LinkedValueOwner_UpdateLinkedValue(v5, a1);
@@ -63,7 +63,7 @@ u64 Fn_7100F76E60(ObjF76E60* self, u8* a1, u64 a2) {
             m0 = (u64)self;
         } else {
             u32 v8 = self->mUnk78;
-            u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v8 & 0x1FFFFull)];
+            u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v8 & 0x1FFFFu)];
             u64 v9 = At<u64>(t8, 0);
             ((void (*)(u64))VtableEntry(v9, 0x10))(v9);
             u64 r7 = StateOf(v9);
@@ -71,7 +71,7 @@ u64 Fn_7100F76E60(ObjF76E60* self, u8* a1, u64 a2) {
             u64 v12 = self->mUnk30;
             At<f32>(r8, 0x148) = At<f32>(v12, 0x8);
             CEntityComponent_SendState(self, 0xE9B98C2E, a1);
-            u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk80 & 0x1FFFFull)];
+            u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk80 & 0x1FFFFu)];
             u64 v15 = At<u64>(t11, 0);
             u64 v16 = At<u64>(v15, 0);
             ((void (*)(u64))At<u64>(v16, 0x10))(v15);
@@ -85,7 +85,7 @@ u64 Fn_7100F76E60(ObjF76E60* self, u8* a1, u64 a2) {
             At<u64>(frame, 0x10) = 0;
             At<u64>(frame, 0x18) = 0;
             Fn_71004F06F4(v15, frame);
-            u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk7C & 0x1FFFFull)];
+            u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk7C & 0x1FFFFu)];
             u64 v19 = At<u64>(t14, 0);
             u64 v20 = At<u64>(v19, 0);
             ((void (*)(u64))At<u64>(v20, 0x10))(v19);

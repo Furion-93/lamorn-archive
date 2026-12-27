@@ -114,7 +114,7 @@ u32 Get1230264(Obj1230264* self, u8* a1, u64 a2, u8* a3) {
                     if ((u32)(v9 + 0x1u) == 0) {
                         goto tail0;
                     }
-                    u64 t7 = (u64)((u64)v9 & 0x1FFFFull);
+                    u64 t7 = (u32)v9 & 0x1FFFFu;
                     u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
                     u64 t9 = (u64)((u8*)t8) + 0x570160ull;
                     u64 v10 = At<u64>((void*)t9, 0x0);
@@ -241,7 +241,7 @@ u32 Get1230264(Obj1230264* self, u8* a1, u64 a2, u8* a3) {
                         m52 = v25;
                         m53 = t12;
                     }
-                    u64 m147;
+                    u32 m147;
                     if ((u32)(m63 + 0x1u) == 0) {
                         goto tail11;
                     }

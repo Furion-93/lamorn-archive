@@ -107,7 +107,7 @@ u64 Fn_71011FBAB0(Obj11FBAB0* self, u8* a1, u8* a2) {
             goto tail2;  // warm 1
         }
         {
-            u64 t5 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t5 = (u32)v7 & 0x1FFFFu;
             u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v8 = At<u64>((void*)t7, 0x0);
@@ -620,7 +620,7 @@ u64 Fn_71011FBAB0(Obj11FBAB0* self, u8* a1, u8* a2) {
                         u32 m174;
                         u64 l22 = 0xFFFFFFFF;
                         u64 l23 = v85;
-                        u64 l24 = 0x0;
+                        u32 l24 = 0x0;
                         for (;;) {
                             u32 v86 = (u32)At<u8>((void*)l23, 0x0);
                             u32 t76 = (u32)((u32)l22 + 0x1u);

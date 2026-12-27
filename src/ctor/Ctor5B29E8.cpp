@@ -43,7 +43,7 @@ u64 Fn_71005B29E8(Obj5B29E8* self, u8* a1, f32 f0, f32 f1) {
             if ((u32)(v2 + 1) == 0) {  // warm 10
                 m9 = l2;  // warm 10
             } else {
-                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);  // warm 10
+                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);  // warm 10
                 u64 v3 = At<u64>(t3, 0);  // warm 10
                 u64 m8;  // warm 10
                 if (v3 == 0) {  // warm 10

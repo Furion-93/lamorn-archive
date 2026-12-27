@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "game/EntityLookup.h"
 #include "util/InlineRelease.h"
 #include "util/RawMemory.h"

@@ -26,71 +26,71 @@ struct Obj76FB30 {
     u64 mUnkB0;  // 0xB0
 };
 
-u64 Init76FB30(Obj76FB30* self);
+void Init76FB30(Obj76FB30* self);
 
 // 0x710076FB30
-u64 Init76FB30(Obj76FB30* self) {
-    if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-        return (u64)self;
+[[gnu::cold]] void Init76FB30(Obj76FB30* self) {  // hot
+    if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 1001
+        return;
     }
-    f32 v1 = self->mUnk88;
-    f32 v2 = self->mUnk8C;
-    if (!(!(v1 > v2))) {
+    f32 v1 = self->mUnk88;  // count 801
+    f32 v2 = self->mUnk8C;  // count 801
+    if (!(!(v1 > v2))) {  // count 801
         if (v2 >= 0.0f) {
-            if (!((u32)(self->mUnk9C & 0xFFFFFFBFu) != 0)) {
-                self->mUnk9C = 0;
+            if (!((u32)(self->mUnk9C & 0xFFFFFFBFu) != 0)) {  // count 44
+                self->mUnk9C = 0;  // count 36
             }
         }
     }
-    f32 v4 = self->mUnk90;
-    if (!(!(v1 < v4))) {
+    f32 v4 = self->mUnk90;  // count 513
+    if (!(!(v1 < v4))) {  // count 513
         if (v4 <= 0.0f) {
-            u32 t1 = self->mUnk9C & 0xFFFFFFBFu;
-            if (t1 == 1) {
-                self->mUnk9C = (u8)t1;
+            u32 t1 = self->mUnk9C & 0xFFFFFFBFu;  // count 19
+            if (t1 == 1) {  // count 19
+                self->mUnk9C = (u8)t1;  // count 15
             }
         }
     }
-    u64 v6 = self->mUnk80;
-    At<u32>(self, 0x88) = 0;
-    if (v6 != 0) {
-        ((void (*)(u64, f32, f32))VtableEntry(v6, 0x60))(v6, 0.0f, v4);
+    u64 v6 = self->mUnk80;  // count 328
+    At<u32>(self, 0x88) = 0;  // count 328
+    if (v6 != 0) {  // count 328
+        ((void (*)(u64, f32, f32))VtableEntry(v6, 0x60))(v6, 0.0f, v4);  // count 55
     }
-    u32 t2 = self->mUnk9C & 0xC0u;
-    u8* v10 = (u8*)self->mUnk30;
-    self->mUnk9C = (u8)(t2 | 1);
-    self->mUnkA8 = At<f32>(v10, 0x9C);
-    u64 v12 = At<u64>(v10, 0x68);
-    u64 m10;
-    if (v12 != 0) {
-        u64 r1 = QueryOrDefault(v10 + 0x68);
-        m10 = r1;
+    u32 t2 = self->mUnk9C & 0xC0u;  // count 263
+    u8* v10 = (u8*)self->mUnk30;  // count 263
+    self->mUnk9C = (u8)(t2 | 1);  // count 263
+    self->mUnkA8 = At<f32>(v10, 0x9C);  // count 263
+    u64 v12 = At<u64>(v10, 0x68);  // count 263
+    u64 m10;  // count 263
+    if (v12 != 0) {  // count 263
+        u64 r1 = QueryOrDefault(v10 + 0x68);  // count 29
+        m10 = r1;  // count 29
     } else {
         m10 = 0;
     }
-    u64 v13 = self->mUnkB0;
-    u64 m14;
-    if (v13 != m10) {
-        self->mUnkB0 = m10;
-        u64 m12;
-        if (v13 == 0) {
+    u64 v13 = self->mUnkB0;  // count 168
+    u64 m14;  // count 168
+    if (v13 != m10) {  // count 168
+        self->mUnkB0 = m10;  // count 86
+        u64 m12;  // count 86
+        if (v13 == 0) {  // count 86
             m12 = m10;
         } else {
-            ((void (*)(u64, f32, f32))VtableEntry(v13, 0x8))(v13, JUNK_S(0), JUNK_S(1));
-            m12 = self->mUnkB0;
+            ((void (*)(u64, f32, f32))VtableEntry(v13, 0x8))(v13, JUNK_S(0), JUNK_S(1));  // count 69
+            m12 = self->mUnkB0;  // count 69
         }
         m14 = m12;
     } else {
         m14 = m10;
     }
     if (m14 != 0) {
-        f32 v18 = At<f32>((u8*)self->mUnk30, 0x9C);
-        ((void (*)(u64, f32, f32))VtableEntry(m14, 0x28))(m14, v18, JUNK_S(1));
-        u64 v21 = self->mUnkB0;
-        ((void (*)(u64, f32))VtableEntry(v21, 0x38))(v21, self->mUnkA8);
-        u64 v25 = self->mUnkB0;
-        u64 v28 = (u64)VtableEntry(v25, 0x30);
-        return ((u64 (*)(u64, u64, f32))v28)(v25, v28, self->mUnkA8);
+        f32 v18 = At<f32>((u8*)self->mUnk30, 0x9C);  // count 23
+        ((void (*)(u64, f32, f32))VtableEntry(m14, 0x28))(m14, v18, JUNK_S(1));  // count 23
+        u64 v21 = self->mUnkB0;  // count 23
+        ((void (*)(u64, f32))VtableEntry(v21, 0x38))(v21, self->mUnkA8);  // count 23
+        u64 v25 = self->mUnkB0;  // count 23
+        u64 v28 = (u64)VtableEntry(v25, 0x30);  // count 23
+        ((u64 (*)(u64, u64, f32))v28)(v25, v28, self->mUnkA8);  // count 23
+        return;  // count 23
     }
-    return m14;
 }

@@ -2,6 +2,7 @@
 #include <arm_neon.h>
 
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 typedef float32x4_t v4f;

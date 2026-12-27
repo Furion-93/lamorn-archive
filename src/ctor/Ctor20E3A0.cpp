@@ -219,8 +219,8 @@ Floats3f Fn_710020E3A0(Obj20E3A0* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                 goto tail9;
             }
             {
-                u64 t15 = (u64)((u64)v18 & 0x1FFFFull);
-                u64 t16 = (u64)((u64)(u64)self + (t15 << 4));
+                u64 t15 = (u32)v18 & 0x1FFFFu;
+                u64 t16 = (u64)&((u8 (*)[16])((u64)self))[t15];
                 u64 t17 = (u64)((u8*)t16) + 0x570160ull;
                 u64 v19 = At<u64>((void*)t17, 0x0);
                 u64 m51;
@@ -473,8 +473,8 @@ Floats3f Fn_710020E3A0(Obj20E3A0* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                 goto tail26;
             }
             {
-                u64 t41 = (u64)((u64)v55 & 0x1FFFFull);
-                u64 t42 = (u64)((u64)(u64)self + (t41 << 4));
+                u64 t41 = (u32)v55 & 0x1FFFFu;
+                u64 t42 = (u64)&((u8 (*)[16])((u64)self))[t41];
                 u64 t43 = (u64)((u8*)t42) + 0x570160ull;
                 u64 v56 = At<u64>((void*)t43, 0x0);
                 u64 m206;
@@ -558,8 +558,8 @@ Floats3f Fn_710020E3A0(Obj20E3A0* self, u8* a1, u64 a2, u64 a3, f32 f0) {
         goto tail32;  // cold
     }
     {
-        u64 t49 = (u64)((u64)a3 & 0x1FFFFull);
-        u64 t50 = (u64)((u64)(u64)m318 + (t49 << 4));
+        u64 t49 = (u32)a3 & 0x1FFFFu;
+        u64 t50 = (u64)&((u8 (*)[16])((u64)m318))[t49];
         u64 t51 = (u64)((u8*)t50) + 0x570160ull;
         u64 v65 = At<u64>((void*)t51, 0x0);
         if (v65 == 0) {

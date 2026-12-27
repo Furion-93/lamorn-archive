@@ -5,7 +5,7 @@
 #include "util/RawMemory.h"
 typedef float32x4_t v4f;
 
-extern ENGINE_API u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
+extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 u64 Fn_71008200C0(void*, void*, f32) __asm__("Fn_71008200C0");
@@ -23,6 +23,7 @@ u64 Get81FFA0(Obj81FFA0* self, u8* a1, u8* a2, u8* a3, u64 a4, f32 f0) {
         m18 = 0.0f;
     } else {
         u32 v1 = At<u16>(a3, 0x2D8);
+        asm volatile("" ::: "memory");
         f32 m12;
         if (((v1 >> 4) & 1) != 0) {
             m12 = 0.0f;
@@ -32,13 +33,12 @@ u64 Get81FFA0(Obj81FFA0* self, u8* a1, u8* a2, u8* a3, u64 a4, f32 f0) {
             f32 m6;
             if ((!(t1 < v2)) ? (v1 & 0x20u) != 0 : 0) {
                 u64 v3 = At<u64>(a3, 0x20);  // cold
-                u64 v4 = At<u64>(a1, 0x38);  // cold
                 f32 v5 = At<f32>(a2, 0);  // cold
+                u64 v4 = At<u64>(a1, 0x38);  // cold
                 u64 v6 = At<u64>(v3, 0x38);  // cold
                 f32 v7 = At<f32>(v4, 0x3C);  // cold
-                f32 v8 = At<f32>(v4, 0x40);  // cold
                 f32 v9 = At<f32>(v6, 0x3C);  // cold
-                f32 t3 = At<f32>(v6, 0x40) - v8;  // cold
+                f32 t3 = At<f32>(v6, 0x40) - At<f32>(v4, 0x40);  // cold
                 f32 v11 = At<f32>(v4, 0x44);  // cold
                 f32 t4 = v9 - v7;  // cold
                 f32 v12 = At<f32>(v6, 0x44);  // cold
@@ -62,9 +62,9 @@ u64 Get81FFA0(Obj81FFA0* self, u8* a1, u8* a2, u8* a3, u64 a4, f32 f0) {
                     v4f t18 = vcombine_f32(vmul_f32(vget_low_f32(t15), vget_low_f32(t17)), vdup_n_f32(0));
                     m0 = t8 * vgetq_lane_f32(t18, 0);
                 }
-                f32 t20 = v5 - m0;  // cold
                 f32 v14 = At<f32>(a2, 0x4);  // cold
-                f32 t21 = (t20 >= 0.0f) ? v5 : m0;  // cold
+                f32 t20 = v5 - m0;  // cold
+                f32 t21 = !((t20 >= 0.0f)) ? m0 : v5;  // cold
                 f32 t23 = ((t21 - v14) >= 0.0f) ? v14 : t21;  // cold
                 f32 r0 = Fn_7100820114(a4, ((t23 - v5) / f0) * 100.0f, 100.0f, t23);  // cold
                 m6 = r0;  // cold

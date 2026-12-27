@@ -20,17 +20,19 @@ constexpr struct {
 bool MixesCrystal() { return sStory && !g_story_on; }  // the Psychic Crystal is a thing of the round, but not one of the core's
 bool JustCrystals(u32 what) { return IS_CMARK(what) && (int)(what & 15) >= K_CRYS0; }
 
+u32 FoundAs(u32 what) { const u32* const shots = IS_CMARK(what) ? nullptr : ShotsWith(what); return shots ? shots[0] : what; }  // progressive: any of the three is the shot
+
 [[gnu::noinline]] void FindLocations() {
     sLocations.clear();
     const auto scene = [](u32 item, int index) {
         const auto* zone = std::find_if(std::begin(kSceneZones), std::end(kSceneZones), [&](const auto& z) { return z.item == item; });
-        if (const u32 what = InPlaceOf(item); !JustCrystals(what)) sLocations.push_back({item, what, item, zone == std::end(kSceneZones) ? -1 : zone->zone, index, true});
+        if (const u32 what = FoundAs(InPlaceOf(item)); !JustCrystals(what)) sLocations.push_back({item, what, item, zone == std::end(kSceneZones) ? -1 : zone->zone, index, true});
     };
     for (int s = 0; s < g_nkeys; s++) scene(g_keys[s], s);
     if (MixesCrystal()) scene(kCrystal, -1);
     for (int p = 0; p < g_np; p++) {
         const int content = g_pk[p];
-        const u32 what = content < NKIND ? CMARK | (u32)content : g_keys[content - NKIND];
+        const u32 what = content < NKIND ? CMARK | (u32)content : FoundAs(g_keys[content - NKIND]);
         if (JustCrystals(what)) continue;
         const std::string name = g_pname[p], area = name.substr(0, name.find(" / "));
         const auto* zone = std::find(std::begin(kZoneNames), std::end(kZoneNames), area);
@@ -91,7 +93,10 @@ int OrderOf(u32 item) {  // of the original; -1: nothing one needs to go on
             if (const int bit = l < n ? lt_index(g_keys[l]) : -1; bit >= 0) scenes |= 1u << bit;
         };
         for (int l = 0; l < count; l++) {
-            content[(size_t)l] = l < n ? g_slotc[l] : g_pk[l - n];
+            const int c = l < n ? g_slotc[l] : g_pk[l - n];
+            content[(size_t)l] = c;
+            for (int i = 0; c >= NKIND && i < n; i++)
+                if (g_keys[i] == FoundAs(c_key(c))) content[(size_t)l] = NKIND + i;
             if (const int i = number[(size_t)l]; i >= 0 && now.found[(size_t)i]) open(l);
         }
         int bomb = -1;  // the first power bomb expansion on the way: needed too, if nothing else is in reach
@@ -164,7 +169,7 @@ int HintLevel() { return port::settings::Value(port::settings::RandoHints); }
         std::lock_guard guard(sTakenLock);
         for (const Location& l : sLocations) {
             bool found = sTaken.contains(l.place);  // an item she has was found, also where a save from before this list says nothing
-            for (int i = 0; !found && !IS_CMARK(l.what) && i < ItemCount(); i++) found = ItemAt(i) == l.what && now.items[(size_t)i];
+            for (int i = 0; !found && !IS_CMARK(l.what) && !ShotsWith(l.what) && i < ItemCount(); i++) found = ItemAt(i) == l.what && now.items[(size_t)i];
             now.found.push_back(found);
         }
     }

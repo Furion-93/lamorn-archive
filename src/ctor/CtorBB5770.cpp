@@ -90,8 +90,8 @@ u64 InitBB5770(ObjBB5770* self, u8* a1) {
     u32 t8 = (u32)(((m11 >> 8) & 0x00FF00FF) | ((m11 & 0x00FF00FF) << 8));
     u32 t9 = (u32)((v11 != 0) ? m11 : t8);
     if (t9 != 0) {
-        u64 l0 = m9;
-        u64 l1 = (u64)t9;
+        u32 l0 = m9;
+        u32 l1 = (u64)t9;
         for (;;) {
             u32 v12 = (u32)self->mUnk29;
             At<u32>(frame, 0) = 0;

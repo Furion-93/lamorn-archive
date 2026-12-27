@@ -171,7 +171,7 @@ u32 Init255120(Obj255120* self) {
                         if ((u32)(v26 + 0x1u) == 0) {
                             m36 = 0x0;
                         } else {
-                            u64 t26 = (u64)((u64)v26 & 0x1FFFFull);
+                            u64 t26 = (u32)v26 & 0x1FFFFu;
                             u64 t28 = (u64)&((Elem10*)((u8*)self + 0x570160))[t26];
                             u64 v27 = At<u64>((void*)t28, 0x0);
                             u64 m33;

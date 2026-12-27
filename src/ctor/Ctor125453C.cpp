@@ -64,7 +64,7 @@ u64 Init125453C(Obj125453C* self, u8* a1) {
             goto tail1;  // cold
         }
         {
-            u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+            u64 t0 = (u32)v0 & 0x1FFFFu;
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
             u64 t2 = (u64)((u8*)t1) + 0x570160ull;
             u64 v1 = At<u64>((void*)t2, 0x0);
@@ -100,7 +100,7 @@ u64 Init125453C(Obj125453C* self, u8* a1) {
             m108 = a1;  // cold
             goto tail4;  // cold
         } else {
-            u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+            u64 t4 = (u32)v6 & 0x1FFFFu;
             u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
             u64 v7 = At<u64>((void*)t6, 0x0);
             if (v7 == 0) {
@@ -126,7 +126,7 @@ u64 Init125453C(Obj125453C* self, u8* a1) {
                             goto tail4;  // cold
                         } else {
                             u32 v12 = self->mUnk98;
-                            u64 t8 = (u64)((u64)v12 & 0x1FFFFull);
+                            u64 t8 = (u32)v12 & 0x1FFFFu;
                             u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
                             u64 v13 = At<u64>((void*)t10, 0x0);
                             u64 v14 = At<u64>((void*)v13, 0x0);

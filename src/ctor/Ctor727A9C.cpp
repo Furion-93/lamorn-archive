@@ -124,7 +124,7 @@ u64 Fn_7100727A9C(Obj727A9C* self, u64 a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v12 + 1) == 0) {
         m42 = m16;
     } else {
-        u8* t14 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v12 & 0x1FFFFull)));
+        u8* t14 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v12 & 0x1FFFFu)));
         u8* t15 = (u8*)((u64)(t14) + 0x570160ull);
         u64 v13 = At<u64>(t15, 0);
         u64 m40;

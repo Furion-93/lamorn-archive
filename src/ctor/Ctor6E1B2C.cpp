@@ -32,7 +32,7 @@ u32 Fn_71006E1B2C(Obj6E1B2C* self, u64 a1) {
         m23 = m15;
     }
     m31 = m23;
-    u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk8C & 0x1FFFFull)));
+    u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk8C & 0x1FFFFu)));
     u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
     u64 v7 = At<u64>(t6, 0);
     ((void (*)(u64))(At<u64>(At<u8*>(v7, 0), 0x10)))(v7);

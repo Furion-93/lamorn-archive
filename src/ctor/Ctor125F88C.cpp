@@ -106,10 +106,9 @@ void Init125F88C(Obj125F88C* self, u8* a1) {
  tail1:;
  u32 v5 = At<u32>((void*)m7, 0x0);
  if (!((u32)(v5 + 0x1u) == 0)) {
-  u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
-  u64 t6 = (u64)(t5 << 4);
+  u64 t5 = (u32)v5 & 0x1FFFFu;
   At<void*>(loc0, 0x58) = (u8*)a1 + 0x570160;
-  u64 t7 = (u64)((u8*)a1 + 0x570160) + t6;
+  u64 t7 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t5];
   u64 v6 = At<u64>((void*)t7, 0x0);
   if (!(v6 == 0)) {
    u32 v7 = At<u32>((void*)v6, 0x18);
@@ -289,9 +288,8 @@ void Init125F88C(Obj125F88C* self, u8* a1) {
        u64 v20 = At<u64>(loc0, 0x50);
        u64 v21 = At<u64>(loc0, 0x58);
        u32 v22 = At<u32>((void*)v20, 0x60);
-       u64 t17 = (u64)((u64)v22 & 0x1FFFFull);
-       u64 t18 = (u64)(t17 << 4);
-       u64 t19 = (u64)((u8*)v21) + t18;
+       u64 t17 = (u32)v22 & 0x1FFFFu;
+       u64 t19 = (u64)&((u8 (*)[16])((u8*)v21))[t17];
        u64 v23 = At<u64>((void*)t19, 0x0);
        u64 v24 = At<u64>((void*)v23, 0x0);
        u64 v25 = At<u64>((void*)v24, 0x10);
@@ -692,10 +690,9 @@ void Init125F88C(Obj125F88C* self, u8* a1) {
              }
              u32 v72 = At<u32>((void*)l13, 0x70);
              At<f32>(loc64, 0x234) = m88;
-             u64 t110 = (u64)((u64)v72 & 0x1FFFFull);
+             u64 t110 = (u32)v72 & 0x1FFFFu;
              u64 v73 = At<u64>(loc0, 0x58);
-             u64 t111 = (u64)(t110 << 4);
-             u64 t112 = (u64)((u8*)v73) + t111;
+             u64 t112 = (u64)&((u8 (*)[16])((u8*)v73))[t110];
              u64 v74 = At<u64>((void*)t112, 0x0);
              u64 v75 = At<u64>((void*)v74, 0x0);
              u64 v76 = At<u64>((void*)v75, 0x10);

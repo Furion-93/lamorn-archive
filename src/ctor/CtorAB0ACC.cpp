@@ -86,8 +86,8 @@ u64 Fn_7100AB0ACC(ObjAB0ACC* self, u8* a1) {
                         if (!(v11 != v10)) {
                             u32 v12 = At<u32>(loc8, 0x188);
                             if (!((u32)(v12 + 0x1u) == 0)) {
-                                u64 t1 = (u64)((u64)v12 & 0x1FFFFull);
-                                u64 t2 = (u64)((u64)(u64)a1 + (t1 << 4));
+                                u64 t1 = (u32)v12 & 0x1FFFFu;
+                                u64 t2 = (u64)&((u8 (*)[16])((u64)a1))[t1];
                                 u64 t3 = (u64)((u8*)t2) + l1;
                                 u64 v13 = At<u64>((void*)t3, 0x0);
                                 if (!(v13 == 0)) {

@@ -138,7 +138,7 @@ u64 InitC329F4(ObjC329F4* self, u64 a1, f32 f0) {
     if ((u32)(v12 + 1) == 0) {
         m139 = m26;
     } else {
-        u8* t7 = (u8*)((u64)&((Stride<16>*)(m27))[((u64)v12 & 0x1FFFFull)]);
+        u8* t7 = (u8*)((u64)&((Stride<16>*)(m27))[((u32)v12 & 0x1FFFFu)]);
         u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
         u64 v13 = At<u64>(t8, 0);
         u64 m116;

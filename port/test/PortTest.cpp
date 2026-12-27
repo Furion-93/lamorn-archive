@@ -1,5 +1,6 @@
 // Smoke test for the replacement layer: file access, input, audio rendering and the NVN CPU
 // backend (driven through nvnBootstrapLoader like the game's nvnLoadCProcs).
+#include "../src/vk/Awake.h"
 #include "../launcher/SceneClock.h"
 #include "nn/account.h"
 #include "nn/audio.h"
@@ -771,6 +772,26 @@ static void TestSceneClock() {
 }
 
 // Loading screens: few draws while files are read; not a menu, not music alone, not a film
+// When the graphics card gets work of its own: while a menu hides the world
+static void TestAwakeRule() {
+    port::vk::AwakeRule r;
+    double now = 0;
+    const auto run = [&](double seconds, int draws, bool menu) {
+        int on = 0;
+        for (double end = now + seconds; now < end; now += 1 / 90.0) on += r.Next(now, (uint64_t)draws, menu);
+        return on;
+    };
+    CHECK(run(5, 40, true) == 0);         // a menu before anything was played
+    CHECK(run(10, 205, false) == 0);      // the game, then the map: numbers of a save station
+    CHECK(run(1, 215, true) == 0);        // it opens, the world is still there
+    const int map = run(10, 108, true);
+    CHECK(map >= 899 && map <= 901);
+    CHECK(run(10, 100, false) == 0);      // an empty room is no menu
+    CHECK(run(10, 300, false) == 0);
+    const int left = run(200, 90, true);  // left in a menu: the card may sleep
+    CHECK(left > 179 * 90 && left < 181 * 90);
+}
+
 static void TestLoadWatch() {
     using port::nvn::gl::LoadWatch;
     LoadWatch w;
@@ -912,6 +933,7 @@ int main(int, char**) {
     TestGameStep();
     TestSceneClock();
     TestLoadWatch();
+    TestAwakeRule();
     std::filesystem::path root = TestRoot();
     std::filesystem::remove_all(root);
     port::Config config = port::ConfigFromEnvironment();

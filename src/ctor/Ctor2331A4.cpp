@@ -233,7 +233,7 @@ Pair2 Fn_71002331A4(Obj2331A4* self, u8* a1, f32 f0) {
         m278 = (G_71013C19FC + 0x8);
         m277 = G_71013C19FC;
     } else {
-        u64 t17 = (u64)((u64)v33 & 0x1FFFFull);
+        u64 t17 = (u32)v33 & 0x1FFFFu;
         u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
         u64 v34 = At<u64>((void*)t19, 0x0);
         void* m252;
@@ -315,7 +315,7 @@ Pair2 Fn_71002331A4(Obj2331A4* self, u8* a1, f32 f0) {
                             m164 = (G_71013C19FC + 0x8);  // warm 9
                             m163 = G_71013C19FC;  // warm 9
                         } else {
-                            u64 t26 = (u64)((u64)v43 & 0x1FFFFull);  // warm 10
+                            u64 t26 = (u32)v43 & 0x1FFFFu;  // warm 10
                             u64 t28 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t26];  // warm 10
                             u64 v44 = At<u64>((void*)t28, 0x0);  // warm 10
                             void* m149;  // warm 10

@@ -26,15 +26,14 @@ void InitE29924(ObjE29924* self) {
     self->mUnk10 = gU16ParamSub2Vtbl;
     if (v0 != 0) {
         u32 t0 = __atomic_fetch_sub(&At<u32>(v0, 0x8), 1, __ATOMIC_ACQ_REL);  // warm 1
-        u32 m2 = t0 != 1;  // warm 1
-        if (m2 == 0) {  // warm 1
+        if ((u32)(t0 != 1) == 0) {  // warm 1
             u64 v1 = self->mUnk30;
             if (v1 != 0) {
-                u64 v2 = At<u64>(G_710182C348, 0);
-                u8* v3 = At<u8*>(G_710182C348, 0x10);
-                u64 v4 = At<u64>(v3 + (u64)(((v1 - v2) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);
-                u64 v5 = At<u64>(G_710182C368, 0);
-                u64 t8 = (v4 == 0) ? v5 : v4;
+                u64 v4 = At<u64>(At<u8*>(G_710182C348, 0x10) + (u64)(((v1 - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull), 0x0);
+                u64 t8;
+                t8 = At<u64>(G_710182C368, 0);
+                if (v4 != 0)
+                    t8 = v4;
                 if (t8 != 0) {
                     u64 v6 = At<u64>(t8, 0);
                     ((void (*)(u64, u64))At<u64>(v6, 0x30))(t8, v1);
@@ -60,8 +59,7 @@ void InitE29924(ObjE29924* self) {
             m34 = v9;
             m35 = v11;
         } else {  // warm 10
-            u64 v13 = At<u64>(t13, 0);
-            u64 v14 = At<u64>(v13, 0x30);
+            u64 v14 = At<u64>(At<u64>(t13, 0), 0x30);
             ((void (*)(u64, u64))v14)(t13, v8);
             u64 v15 = At<u64>(G_710182C348, 0x10);
             u64 v16 = At<u64>(G_710182C348, 0);

@@ -223,7 +223,7 @@ u64 Get5B6C14(Obj5B6C14* self, u8* a1) {
                                             m325 = l4;
                                             m326 = l5;
                                         } else {
-                                            u64 t8 = (u64)((u64)v28 & 0x1FFFFull);
+                                            u64 t8 = (u32)v28 & 0x1FFFFu;
                                             u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
                                             u64 v29 = At<u64>((void*)t10, 0x0);
                                             u64 m303;
@@ -337,7 +337,7 @@ u64 Get5B6C14(Obj5B6C14* self, u8* a1) {
                                                                 m246 = l4;
                                                                 m247 = l5;
                                                             } else {
-                                                                u64 t17 = (u64)((u64)v37 & 0x1FFFFull);
+                                                                u64 t17 = (u32)v37 & 0x1FFFFu;
                                                                 u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
                                                                 u64 v38 = At<u64>((void*)t19, 0x0);
                                                                 u64 m225;
@@ -827,7 +827,7 @@ u64 Get5B6C14(Obj5B6C14* self, u8* a1) {
                                             m768 = l20;
                                             m775 = l21;
                                         } else {
-                                            u64 t58 = (u64)((u64)v94 & 0x1FFFFull);
+                                            u64 t58 = (u32)v94 & 0x1FFFFu;
                                             u64 t60 = (u64)&((Elem10*)((u8*)m381 + 0x570160))[t58];
                                             u64 v95 = At<u64>((void*)t60, 0x0);
                                             u64 m752;
@@ -1455,7 +1455,7 @@ u64 Get5B6C14(Obj5B6C14* self, u8* a1) {
                                             m1200 = l41;
                                             m1207 = l42;
                                         } else {
-                                            u64 t127 = (u64)((u64)v169 & 0x1FFFFull);
+                                            u64 t127 = (u32)v169 & 0x1FFFFu;
                                             u64 t129 = (u64)&((Elem10*)((u8*)m813 + 0x570160))[t127];
                                             u64 v170 = At<u64>((void*)t129, 0x0);
                                             u64 m1184;
@@ -2097,7 +2097,7 @@ u64 Get5B6C14(Obj5B6C14* self, u8* a1) {
                                             m1560 = l62;
                                             m1563 = l64;
                                         } else {
-                                            u64 t196 = (u64)((u64)v244 & 0x1FFFFull);
+                                            u64 t196 = (u32)v244 & 0x1FFFFu;
                                             u64 t198 = (u64)&((Elem10*)((u8*)m381 + 0x570160))[t196];
                                             u64 v245 = At<u64>((void*)t198, 0x0);
                                             u64 m1544;
@@ -2536,7 +2536,7 @@ u64 Get5B6C14(Obj5B6C14* self, u8* a1) {
                                             m1918 = l79;
                                             m1908 = 0x0;
                                         } else {
-                                            u64 t243 = (u64)((u64)v315 & 0x1FFFFull);
+                                            u64 t243 = (u32)v315 & 0x1FFFFu;
                                             u64 t245 = (u64)&((Elem10*)((u8*)m1601 + 0x570160))[t243];
                                             u64 v316 = At<u64>((void*)t245, 0x0);
                                             u64 m1899;

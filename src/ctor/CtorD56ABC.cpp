@@ -26,27 +26,28 @@ void* InitD56ABC(ObjD56ABC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6
     } else {
         u64 v0 = self->mUnk08;  // warm 1
         u64 v1 = (u64)(s32)self->mUnk00;  // warm 1
-        u64 m20;  // warm 1
-        if ((u32)v1 == 0) {  // warm 1
+        u64 m20;
+        if ((u32)v1 == 0) {
             m20 = v0;
-        } else {  // warm 1
+        } else {
             u64 t0 = v0 + (v1 << 4);
             u64 l11 = v0;
-            for (;;) {
-                if ((s32)DROP_REF_COUNT(At<u64>(l11, 0x8)) <= 0) {
-                    u64 v3 = At<u64>(l11, 0x8);  // warm 300
-                    Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // warm 300
-                    u64 y0 = p0.y;  // warm 300
-                }
-                if ((u64)((u64)l11 + 0x10) == t0) {
-                    break;
-                }
-                l11 = (u64)l11 + 0x10;
-            }
+#pragma nounroll
+            for (;;) {  // cold
+                if ((s32)DROP_REF_COUNT(At<u64>(l11, 0x8)) <= 0) {  // cold
+                    u64 v3 = At<u64>(l11, 0x8);  // cold
+                    Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // cold
+                    u64 y0 = p0.y;  // cold
+                }  // cold
+                if ((u64)((u64)l11 + 0x10) == t0) {  // cold
+                    break;  // cold
+                }  // cold
+                l11 = (u64)l11 + 0x10;  // cold
+            }  // cold
             m20 = self->mUnk08;
         }
         self->mUnk00 = 0;  // warm 1
-        if (m20 != 0) {  // warm 1
+        if (m20 != 0) {
             HeapFree((void*)m20);  // cold
         }
         self->mUnk00 = At<u32>(a1, 0);  // warm 1

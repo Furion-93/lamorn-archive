@@ -41,8 +41,8 @@ u64 Init30B874(Obj30B874* self, u8* a1, f32 f0) {
         m0 = t2;
     }
     u32 v5 = At<u32>((void*)m0, 0x0);
-    u64 t3 = (u64)((u64)v5 & 0x1FFFFull);
-    u64 t4 = (u64)((u64)(u64)a1 + (t3 << 4));
+    u64 t3 = (u32)v5 & 0x1FFFFu;
+    u64 t4 = (u64)&((u8 (*)[16])((u64)a1))[t3];
     u64 t5 = (u64)((u8*)t4) + 0x570160ull;
     u64 v6 = At<u64>((void*)t5, 0x0);
     u64 v7 = At<u64>((void*)v6, 0x38);
@@ -62,7 +62,7 @@ u64 Init30B874(Obj30B874* self, u8* a1, f32 f0) {
         m6 = r0;
     }
     u32 v12 = At<u32>((void*)t0, 0x0);
-    u64 m30;
+    u32 m30;
     void* m29;
     u64 m28;
     if (v12 != 0) {
@@ -99,7 +99,7 @@ u64 Init30B874(Obj30B874* self, u8* a1, f32 f0) {
                     m9 = r1;
                 }
                 u32 v21 = (u32)At<u8>((void*)t6, 0x1F8);
-                u64 m12;
+                u32 m12;
                 u64 m11;
                 if (v21 == 0) {
                     m12 = m10;
@@ -204,7 +204,7 @@ u64 Init30B874(Obj30B874* self, u8* a1, f32 f0) {
         u64 m40;
         f32 l5 = m31;
         f32 l6 = m32;
-        u64 l7 = m28;
+        u32 l7 = m28;
         u64 l8 = (u64)((u64)t0 + 0x4);
         for (;;) {
             u64 v30 = (u64)(s32)At<u32>((void*)l8, 0x0);

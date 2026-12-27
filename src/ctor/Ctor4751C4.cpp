@@ -42,9 +42,9 @@ u32 Fn_71004751C4(Obj4751C4* self, u64 a1, u32 a2, u64 a3, u64 a4) {
                 u32 v2 = self->mUnk20;
                 u32 v3 = self->mUnk24;
                 u64 t1 = (u64)(s32)v3;
-                u64 m8;
+                u32 m8;
                 u32 m10;
-                u64 m9;
+                u32 m9;
                 if ((s32)(u32)t1 >= (s32)v2) {
                     m8 = (u64)v2;
                     m10 = v1;
@@ -110,7 +110,7 @@ u32 Fn_71004751C4(Obj4751C4* self, u64 a1, u32 a2, u64 a3, u64 a4) {
                         m33 = m10;
                     } else {
                         u64 t8 = (u64)(s32)(u32)m8;
-                        u64 m28;
+                        u32 m28;
                         u64 l3 = t8;
                         for (;;) {
                             u64 v10 = self->mUnk18;
@@ -122,7 +122,7 @@ u32 Fn_71004751C4(Obj4751C4* self, u64 a1, u32 a2, u64 a3, u64 a4) {
                                 if (t10 == 0) {
                                     At<u8>((void*)t9, 0x8) = 0x0;
                                 } else {
-                                    u64 l4 = (u64)t10;
+                                    u32 l4 = (u64)t10;
                                     for (;;) {
                                         u32 t11 = __atomic_load_n((u32*)((u8*)v12 + 0x4), __ATOMIC_ACQUIRE);
                                         if (t11 != (u32)l4) {
@@ -286,10 +286,10 @@ u32 Fn_71004751C4(Obj4751C4* self, u64 a1, u32 a2, u64 a3, u64 a4) {
                         if ((u64)((u64)a4 & 0xFF00000000ull) == 0) {
                             u64 t35 = (u64)(t33 << 4);
                             u64 t36 = (u64)(t33 + 0x1ull);
-                            u64 m49;
+                            u32 m49;
                             u64 l5 = t35;
                             u64 l6 = t36;
-                            u64 l7 = (u64)v32;
+                            u32 l7 = (u64)v32;
                             u64 l8 = (u64)t34;
                             for (;;) {
                                 u64 v35 = self->mUnk18;
@@ -362,7 +362,7 @@ u32 Fn_71004751C4(Obj4751C4* self, u64 a1, u32 a2, u64 a3, u64 a4) {
                             u64 t51 = (u64)(t33 + 0x1ull);
                             u32 m59;
                             u64 l9 = t50;
-                            u64 l10 = (u64)v32;
+                            u32 l10 = (u64)v32;
                             u64 l11 = (u64)t34;
                             u64 l12 = t51;
                             for (;;) {

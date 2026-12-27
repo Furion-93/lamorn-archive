@@ -1,17 +1,21 @@
 // Serves the patch package with our menus in it (PcMenu.h), and with other looks of the randomizer's places (Looks.cpp).
+// Rooms of mods (port/Mods.h) take the same way.
 // The package stores the two scenes and the text table of the menus uncompressed; the changed ones, and the rooms, go behind its last asset and its table of contents points there, as tools/assets/pak.py does with a file. New assets make that table longer (AddAssets).
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <mutex>
+#include <set>
 #include <tuple>
 
 #include "Font.h"
 #include "Package.h"
 #include "Pages.h"
 #include "port/FreeGame.h"
+#include "port/Mods.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
 
@@ -136,7 +140,85 @@ void AddMenus(std::ifstream& f, const Bytes& toc, Overlay* o, uint64_t* at) {
     }
 }
 
-// The menus and the looks of the randomizer's places: each of them can fail alone
+// The assets the rooms of the mods need, out of the packages that have them
+std::vector<NewAsset> ModAssets(const std::filesystem::path& romfs, const Bytes& patch) {
+    std::vector<NewAsset> out;
+    std::set<Bytes> have;
+    for (const Asset& a : Assets(patch)) have.insert(a.guid);
+    std::map<std::string, std::vector<Bytes>> wanted;
+    for (const mods::Extra& x : mods::All().extras)
+        if (have.insert(x.guid).second) wanted[x.package].push_back(x.guid);
+    for (const auto& [name, guids] : wanted) {
+        std::ifstream f(romfs / HostPath(name), std::ios::binary);
+        Require((bool)f, ("there is no package " + name).c_str());
+        const Bytes toc = ReadContents(f);
+        std::map<Bytes, Asset> assets;
+        for (Asset& a : Assets(toc)) assets.emplace(a.guid, a);
+        for (const Bytes& guid : guids) {
+            const auto it = assets.find(guid);
+            Require(it != assets.end(), ("an asset is not in " + name).c_str());
+            NewAsset a{toc.substr(it->second.entry, 60), {}, ReadPart(f, it->second.offset, it->second.stored)};
+            if (const size_t about = FindAbout(toc, guid)) a.about = toc.substr(about, 4 + Get<uint32_t>(toc, about));
+            out.push_back(std::move(a));
+        }
+    }
+    return out;
+}
+std::vector<std::pair<size_t, Bytes>> ModRooms(const Bytes& toc) {
+    std::vector<std::pair<size_t, Bytes>> out;
+    for (const mods::Room& room : mods::All().rooms) {
+        const auto assets = Assets(toc);
+        const auto a = std::find_if(assets.begin(), assets.end(), [&](const Asset& x) { return x.type == "ROOM" && x.guid == room.guid; });
+        std::ifstream f(HostPath(room.file), std::ios::binary);
+        f.seekg(0, std::ios::end);
+        const auto size = (int64_t)f.tellg();
+        Require(a != assets.end() && size > 64 && size < (256 << 20), ("not a room of this package: " + room.file).c_str());
+        Bytes data = ReadPart(f, 0, (uint64_t)size);
+        Require(!data.compare(0, 4, "RFRM") && !data.compare(20, 4, "ROOM"), ("no room: " + room.file).c_str());
+        out.emplace_back(a->entry, std::move(data));
+    }
+    return out;
+}
+
+// Puts rooms and new assets into the overlay; on an error it is as before
+void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, Bytes>> rooms, const std::vector<NewAsset>& added, Overlay* o, uint64_t* at) {
+    const auto before = o->parts;
+    const uint64_t was = *at;
+    try {
+        for (auto& [entry, room] : rooms) {
+            // the sizes and "not compressed": a room of a mod can be of another size than the one it replaces
+            o->parts.emplace_back((int64_t)entry + 52, Pack((uint64_t)0));
+            Append(o, at, entry, std::move(room));
+        }
+        if (added.empty()) return;
+        // the table of contents as it is now; from here on it is one part
+        Bytes now = toc;
+        std::vector<std::pair<int64_t, Bytes>> parts;
+        for (auto& [to, bytes] : o->parts) {
+            if (to >= (int64_t)toc.size()) parts.emplace_back(to, std::move(bytes));
+            else Require(to + bytes.size() <= toc.size(), "a part over the end of the table"), now.replace((size_t)to, bytes.size(), bytes);
+        }
+        Bytes contents = AddAssets(f, now, added, at, &parts);
+        // changes of an asset that made room for the longer table go with it
+        std::map<Bytes, uint64_t> places;
+        for (const Asset& a : Assets(contents)) places[a.guid] = a.offset;
+        std::vector<std::pair<int64_t, Bytes>> moved;
+        for (const Asset& a : Assets(now)) {
+            if (places[a.guid] == a.offset) continue;
+            for (const auto& [to, bytes] : parts)
+                if (to >= (int64_t)a.offset && to + bytes.size() <= a.offset + a.stored) moved.emplace_back((int64_t)(places[a.guid] + (uint64_t)to - a.offset), bytes);
+        }
+        std::erase_if(parts, [&](const auto& p) { return p.first < (int64_t)contents.size(); });
+        for (auto& part : moved) parts.push_back(std::move(part));
+        parts.emplace_back(0, std::move(contents));
+        o->parts = std::move(parts);
+    } catch (...) {  // rooms that name an effect no package has would crash the game
+        o->parts = before, *at = was;
+        throw;
+    }
+}
+
+// The menus, the looks of the randomizer's places and the mods: each of them can fail alone
 std::shared_ptr<const Overlay> Make(const std::string& path, bool menus) {
     std::ifstream f(HostPath(path), std::ios::binary);
     const Bytes toc = ReadContents(f);
@@ -154,39 +236,44 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus) {
         }
     }
     // conditions of rooms and of the table of contents, at their own places; never with the randomizer, whose looks can move that table
-    if (auto changes = freegame::Changes("z_198_nxpatch.pak.patch", f); !changes.empty()) {
-        o->parts.insert(o->parts.begin(), std::make_move_iterator(changes.begin()), std::make_move_iterator(changes.end()));
-        o->parts.emplace_back(4, Pack(at - 32));
-        o->size = (int64_t)at;
-        return o;
+    auto changes = freegame::Changes("z_198_nxpatch.pak.patch", f);
+    const bool changed = !changes.empty();
+    o->parts.insert(o->parts.begin(), std::make_move_iterator(changes.begin()), std::make_move_iterator(changes.end()));
+    std::vector<std::pair<size_t, Bytes>> rooms;
+    std::vector<NewAsset> added;
+    if (!changed) {
+        try {
+            rooms = ChangedRooms(f, toc, path, &added);
+        } catch (const std::exception& e) {
+            rooms.clear(), added.clear();
+            Log("looks: every place looks as in the original: %s", e.what());
+        }
+    }
+    if (const mods::Mods& mods = mods::All(); !mods.rooms.empty()) {
+        try {
+            auto more = ModRooms(toc);
+            auto extras = ModAssets(HostPath(path).parent_path().parent_path(), toc);  // an asset both need comes once
+            std::erase_if(extras, [&](const NewAsset& x) { return std::any_of(added.begin(), added.end(), [&](const NewAsset& a) { return !a.entry.compare(4, 16, x.entry, 4, 16); }); });
+            auto both = rooms;
+            for (auto& room : more) {
+                std::erase_if(both, [&](const auto& r) { return r.first == room.first; });
+                both.push_back(std::move(room));
+            }
+            const size_t count = extras.size();
+            for (const NewAsset& a : added) extras.push_back(a);
+            AddRooms(f, toc, std::move(both), extras, o.get(), &at);
+            Log("mods: %zu rooms and %zu assets are in the game", mods.rooms.size(), count);
+            rooms.clear(), added.clear();
+        } catch (const std::exception& e) {
+            Log("mods: the rooms stay the game's own: %s", e.what());
+        }
     }
     try {
-        std::vector<NewAsset> added;
-        auto rooms = ChangedRooms(f, toc, path, &added);
-        const auto before = o->parts;
-        const uint64_t was = at;
-        try {
-            for (auto& [entry, room] : rooms) Append(o.get(), &at, entry, std::move(room));
-            if (!added.empty()) {
-                // the table of contents as it is now; from here on it is one part
-                Bytes now = toc;
-                std::vector<std::pair<int64_t, Bytes>> parts;
-                for (auto& [to, bytes] : o->parts) {
-                    if (to >= (int64_t)toc.size()) parts.emplace_back(to, std::move(bytes));
-                    else Require(to + bytes.size() <= toc.size(), "a part over the end of the table"), now.replace((size_t)to, bytes.size(), bytes);
-                }
-                Bytes contents = AddAssets(f, now, added, &at, &parts);
-                parts.emplace_back(0, std::move(contents));
-                o->parts = std::move(parts);
-            }
-        } catch (...) {  // rooms that name an effect no package has would crash the game
-            o->parts = before, at = was;
-            throw;
-        }
+        if (!rooms.empty()) AddRooms(f, toc, std::move(rooms), added, o.get(), &at);
     } catch (const std::exception& e) {
         Log("looks: every place looks as in the original: %s", e.what());
     }
-    if (at == end) return nullptr;
+    if (at == end && !changed) return nullptr;
     o->parts.emplace_back(4, Pack(at - 32));
     o->size = (int64_t)at;
     return o;

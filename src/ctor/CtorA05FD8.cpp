@@ -33,8 +33,8 @@ void Fn_7100A05FD8(ObjA05FD8* self) {
     self->mVtable = Vtable_710181DE50;
     self->mUnk48 = G_71013A7969;
     self->mUnk50 = 0;
-    u64 v0 = At<u64>(kNoRef, 0);
     u64 v1 = At<u64>(kNoRef, 0x8);
+    u64 v0 = At<u64>(kNoRef, 0);
     u32 v2 = At<u32>(kNoRef, 0x10);
     self->mUnk08 = v0;
     self->mUnk10 = v1;

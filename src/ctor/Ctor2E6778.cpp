@@ -27,8 +27,8 @@ void Init2E6778(Obj2E6778* self, u8* a1) {
     At<u32>(loc8, 0) = 0;
     u32 m6;
     if (v0 == 0) {
-        CInputStream_Read(a1, loc8, 4, 0);  // cold
-        m6 = At<u32>(loc8, 0);  // cold
+        CInputStream_Read(a1, loc8, 4, 0);  // count 5
+        m6 = At<u32>(loc8, 0);  // count 5
     } else {
         u8* v2 = At<u8*>(a1, 0x20);
         u8* v3 = At<u8*>(a1, 0x8);
@@ -38,14 +38,20 @@ void Init2E6778(Obj2E6778* self, u8* a1) {
         m6 = v4;
     }
     u32 v6 = At<u32>(a1, 0x38);
-    u32 m7 = v6 == 0 ? (u32)__builtin_bswap32(m6) : m6;
+    alignas(8) u8 memm6[8];
+    if (v6 != 0) {
+        At<u32>(memm6, 0) = m6;
+    } else {  // cold
+        At<u32>(memm6, 0) = (u32)__builtin_bswap32(m6);  // cold
+    }
+    u32 m7 = At<u32>(memm6, 0);
     self->mUnk00 = m7;
     u32 v7 = At<u8>(a1, 0x29);
     At<u32>(locC, 0) = 0;
     u32 m14;
     if (v7 == 0) {
-        CInputStream_Read(a1, locC, 4, 0);  // cold
-        m14 = At<u32>(locC, 0);  // cold
+        CInputStream_Read(a1, locC, 4, 0);  // count 5
+        m14 = At<u32>(locC, 0);  // count 5
     } else {
         u8* v9 = At<u8*>(a1, 0x20);
         u8* v10 = At<u8*>(a1, 0x8);
@@ -55,7 +61,13 @@ void Init2E6778(Obj2E6778* self, u8* a1) {
         m14 = v11;
     }
     u32 v13 = At<u32>(a1, 0x38);
-    u32 m15 = v13 == 0 ? (u32)__builtin_bswap32(m14) : m14;
+    alignas(8) u8 memm14[8];
+    if (v13 != 0) {
+        At<u32>(memm14, 0) = m14;
+    } else {  // cold
+        At<u32>(memm14, 0) = (u32)__builtin_bswap32(m14);  // cold
+    }
+    u32 m15 = At<u32>(memm14, 0);
     self->mUnk04 = m15;
     self->mUnk08 = 0;
     self->mUnk10 = 0;

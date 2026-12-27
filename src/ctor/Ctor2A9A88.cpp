@@ -46,7 +46,7 @@ u32 Init2A9A88(Obj2A9A88* self, u8* a1, u64 a2) {
             u64 v5 = (u64)(s32)self->mUnk110;
             u64 v6 = (u64)(s32)self->mUnk114;
             u64 m5;
-            u64 m3;
+            u32 m3;
             u64 m4;
             if ((u64)((u64)v5 + 0x1) > v6) {
                 u32 t5 = (u32)((u32)v6 << 1);  // cold
@@ -74,7 +74,7 @@ u32 Init2A9A88(Obj2A9A88* self, u8* a1, u64 a2) {
                 m3 = v6;
                 m4 = (u64)((u64)v3 + 0x8);
             }
-            u64 m7;
+            u32 m7;
             u64 m6;
             if ((s32)(u32)m5 >= (s32)(u32)m3) {
                 u32 t9 = (u32)((u32)m3 << 1);  // cold

@@ -28,39 +28,29 @@ u64 Init8F2E10(Obj8F2E10* self, u64 a1, u8* a2);
 // 0x71008F2E10
 u64 Init8F2E10(Obj8F2E10* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x41434D4Fu) {
-        if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
-            }
-            if (v0 == 0x41435456u) {
-                return HandleACTV(self);
-            }
-            if (v0 != 0x49434D50u) {
-                return Fn_710042FD18(self);
-            }
-            return Node55868C_ClearPending(self);
-        }
-        if (v0 != 0x5844454Cu) {
-            if (v0 != 0x49435456u) {
-                return Fn_710042FD18(self);
-            }
-            return HandleICTV(self);
-        }
-        return Fn_71008F2F6C(self, a1);
+    switch (v0) {
+        case 0xB20BFB90:  // count 100
+            return Fn_71008F3294(self, a1);  // count 100
+        case 0x5844454C:  // 'XDEL'
+            return Fn_71008F2F6C(self, a1);
+        case 0xDD0C5F50:  // count 100
+            return Fn_71008F30C0(self, a1);  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            return Node55868C_ClearPending(self);  // count 100
+        case 0xCEAB111B: {  // count 100
+            u64 r8 = Registrant8F2FE4_Unregister(self, self->mUnk38);  // count 100
+            self->mUnkE4 = 0;  // count 100
+            self->mUnk94 = 0xFFFFFFFF;  // count 100
+            self->mUnk9C = 0xFFFFFFFF;  // count 100
+            return r8;  // count 100
+        }  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            return HandleICTV(self);  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            return ActivateObject3C29A0(self);  // count 100
+        case 0x41435456:  // 'ACTV'  // count 100
+            return HandleACTV(self);  // count 100
+        default:  // count 100
+            return Fn_710042FD18(self);  // count 100
     }
-    if (v0 != 0xB20BFB90u) {
-        if (v0 != 0xDD0C5F50u) {
-            if (v0 != 0xCEAB111Bu) {
-                return Fn_710042FD18(self);
-            }
-            u64 r8 = Registrant8F2FE4_Unregister(self, self->mUnk38);
-            self->mUnkE4 = 0;
-            self->mUnk94 = 0xFFFFFFFF;
-            self->mUnk9C = 0xFFFFFFFF;
-            return r8;
-        }
-        return Fn_71008F30C0(self, a1);
-    }
-    return Fn_71008F3294(self, a1);
 }

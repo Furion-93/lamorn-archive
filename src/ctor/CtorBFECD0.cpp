@@ -67,7 +67,7 @@ u64 Fn_7100BFECD0(ObjBFECD0* self, u8* a1) {
                     if ((u32)r1 != 0xC0366DC7u) {
                         m4 = r1;
                     } else {
-                        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnkB4 & 0x1FFFFull)]);
+                        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnkB4 & 0x1FFFFu)]);
                         u64 v7 = At<u64>(t6, 0);
                         ((void (*)(u64))VtableEntry(v7, 0x10))(v7);
                         u64 r3 = Fn_71003D9C68(v7, a1, v1);
@@ -94,12 +94,12 @@ u64 Fn_7100BFECD0(ObjBFECD0* self, u8* a1) {
                             At<f32>(loc8, 0) = v16;
                             At<f32>(loc8, 0x4) = v17;
                             new (loc24) Result(QuatPosToMatrix285734(loc14, loc8));
-                            u64 t7 = (u64)self->mUnkA8 & 0x1FFFFull;
+                            u64 t7 = (u32)self->mUnkA8 & 0x1FFFFu;
                             u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);
                             u64 v19 = At<u64>(t9, 0);
                             ((void (*)(u64))VtableEntry(v19, 0x10))(v19);
                             Fn_7100216650(v19, a1, loc24, 1, 0, 0);
-                            u64 t10 = (u64)self->mUnkB8 & 0x1FFFFull;
+                            u64 t10 = (u32)self->mUnkB8 & 0x1FFFFu;
                             u8* t12 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t10]);
                             u64 v23 = At<u64>(t12, 0);
                             ((void (*)(u64))VtableEntry(v23, 0x10))(v23);

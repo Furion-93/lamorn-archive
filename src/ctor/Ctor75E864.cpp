@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 extern u8 G_71019E098C[] __asm__("g_71019E098C");

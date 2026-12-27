@@ -11,7 +11,8 @@ struct Obj11A997C {
 u64 Fn_71011A997C(Obj11A997C* self) __asm__("Fn_71011A997C");
 
 // 0x71011A997C
-u64 Fn_71011A997C(Obj11A997C* self) {
-    f32 v0 = self->mUnk10;
-    return Fn_71011A998C((u8*)self + 0xC8, v0);
+u64 Fn_71011A997C(Obj11A997C* self) {  // hot 100000
+    auto lhs = (u8*)self;
+    auto rhs = 0xC8;
+    return Fn_71011A998C(lhs + rhs, (f32)(self->mUnk10));
 }

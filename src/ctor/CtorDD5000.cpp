@@ -29,30 +29,28 @@ void Fn_7100DD5000(ObjDD5000* self, f32 f0, f32 f1) __asm__("Fn_7100DD5000");
 // 0x7100DD5000
 void Fn_7100DD5000(ObjDD5000* self, f32 f0, f32 f1) {
     alignas(4) u8 loc4[0x2C];
-    u32 v0 = self->mUnk16;
+    u64 v0 = self->mUnk16;
     f32 m0;
     if (v0 != 3) {
         new (loc4) Result(InitB89580(f0, f1));
-        if (!((u64)((u64)self + 0x5C) == (u64)(loc4))) {
+        if (!(((u64)((u8*)self + 0x5C)) == (u64)(loc4))) {
             u64 v1 = (u64)(s32)At<u32>(loc4, 0);
             self->mUnk5C = (u32)v1;
             if ((u32)v1 != 0) {
-                u64 t0 = v1 << 3;
-                RawMemcpy((u8*)self + 0x60, loc4 + 0x4, t0);
+                RawMemcpy((u8*)self + 0x60, loc4 + 0x4, (u64)(v1 << 3));
             }
         }
         m0 = f0;
     } else {
         f32 v2 = self->mUnkCC;
-        u8* early0 = (u8*)self + 0x60;
         f32 r2 = EvaluatePoints((u8*)self + 0x5C, v2);
+        u8* early0 = (u8*)self + 0x60;
         new (loc4) Result(Fn_7100DD1BB0(v2, r2, f0, f1));
-        if (!((u64)((u64)self + 0x5C) == (u64)(loc4))) {
-            u64 v3 = (u64)(s32)At<u32>(loc4, 0);
+        if (!(((u64)((u8*)self + 0x5C)) == (u64)(loc4))) {
+            u64 v3 = (u64)(s64)At<s32>(loc4, 0);
             self->mUnk5C = (u32)v3;
             if ((u32)v3 != 0) {
-                u64 t1 = v3 << 3;
-                RawMemcpy(early0, loc4 + 0x4, t1);
+                RawMemcpy(early0, loc4 + 0x4, (u64)(v3 << 3));
             }
         }
         f32 v4 = self->mUnkCC;

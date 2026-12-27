@@ -629,8 +629,8 @@ f32 Fn_71008C3738(Obj8C3738* self, u8* a1, u8* a2) {
                             u32 v138 = At<u32>(frame, 0x108);  // cold
                             u32 v139 = At<u32>(a2, 0x1C);  // cold
                             if (!(((u32)(v138 + 0x1u) != 0) ? v138 == v139 : 1)) {  // cold
-                                u64 t164 = (u64)((u64)v138 & 0x1FFFFull);  // cold
-                                u64 t165 = (u64)((u64)(u64)a1 + (t164 << 4));  // cold
+                                u64 t164 = (u32)v138 & 0x1FFFFu;  // cold
+                                u64 t165 = (u64)&((u8 (*)[16])((u64)a1))[t164];  // cold
                                 u64 t166 = (u64)((u8*)t165) + 0x570160ull;  // cold
                                 u64 v140 = At<u64>((void*)t166, 0x0);  // cold
                                 if (!(v140 == 0)) {  // cold

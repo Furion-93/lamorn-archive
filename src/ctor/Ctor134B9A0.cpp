@@ -33,7 +33,7 @@ void Init134B9A0(Obj134B9A0* self, u8* a1) {
     if (v3 != 0) {
         u32 v4 = self->mUnkD0;
         if (!((u32)(v4 + 1) == 0)) {
-            u8* t2 = (u8*)((u64)((u64)a1 + (((u64)v4 & 0x1FFFFull) << 4)));
+            u8* t2 = (u8*)((u64)((u64)a1 + (((u32)v4 & 0x1FFFFu) << 4)));
             u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
             u8* v5 = At<u8*>(t3, 0);
             if (v5 != 0) {

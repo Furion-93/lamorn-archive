@@ -32,9 +32,9 @@ void Init1144D70(Obj1144D70* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         u64 l11 = v0;
         for (;;) {
             if ((s32)DROP_REF_COUNT(At<u64>(l11, 0x8)) <= 0) {
-                u64 v3 = At<u64>(l11, 0x8);
-                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);
-                u64 y0 = p0.y;
+                u64 v3 = At<u64>(l11, 0x8);  // count 100000
+                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);  // count 100000
+                u64 y0 = p0.y;  // count 100000
             }
             if ((u8*)((u64)l11 + 0x10) != t0) {
                 l11 = (u64)l11 + 0x10;

@@ -271,7 +271,7 @@ u64 InitBE3768(ObjBE3768* self, u64 a1, f32 f0) {
         }
         u32 v22 = At<u32>((void*)m46, 0x0);
         if (!((u32)(v22 + 0x1u) == 0)) {
-            u64 t26 = (u64)((u64)v22 & 0x1FFFFull);
+            u64 t26 = (u32)v22 & 0x1FFFFu;
             u64 t27 = (u64)((Stride<16>*)(u64)a1 + t26);
             u64 t28 = (u64)((u8*)t27) + 0x570160ull;
             u64 v23 = At<u64>((void*)t28, 0x0);
@@ -318,7 +318,7 @@ u64 InitBE3768(ObjBE3768* self, u64 a1, f32 f0) {
             }
         }
     } else {
-        u64 t30 = (u64)((u64)v18 & 0x1FFFFull);
+        u64 t30 = (u32)v18 & 0x1FFFFu;
         u64 t31 = (u64)((Stride<16>*)(u64)a1 + t30);
         u64 t32 = (u64)((u8*)t31) + 0x570160ull;
         u64 v28 = At<u64>((void*)t32, 0x0);
@@ -373,7 +373,7 @@ u64 InitBE3768(ObjBE3768* self, u64 a1, f32 f0) {
             }
             u32 v32 = At<u32>((void*)m76, 0x0);
             if (!((u32)(v32 + 0x1u) == 0)) {
-                u64 t41 = (u64)((u64)v32 & 0x1FFFFull);
+                u64 t41 = (u32)v32 & 0x1FFFFu;
                 u64 t42 = (u64)((Stride<16>*)(u64)a1 + t41);
                 u64 t43 = (u64)((u8*)t42) + 0x570160ull;
                 u64 v33 = At<u64>((void*)t43, 0x0);
@@ -472,7 +472,7 @@ u64 InitBE3768(ObjBE3768* self, u64 a1, f32 f0) {
                 }
                 u32 v42 = At<u32>((void*)m107, 0x0);
                 if (!((u32)(v42 + 0x1u) == 0)) {
-                    u64 t53 = (u64)((u64)v42 & 0x1FFFFull);
+                    u64 t53 = (u32)v42 & 0x1FFFFu;
                     u64 t54 = (u64)((Stride<16>*)(u64)a1 + t53);
                     u64 t55 = (u64)((u8*)t54) + 0x570160ull;
                     u64 v43 = At<u64>((void*)t55, 0x0);
@@ -572,7 +572,7 @@ u64 InitBE3768(ObjBE3768* self, u64 a1, f32 f0) {
                     }
                     u32 v52 = At<u32>((void*)m138, 0x0);
                     if (!((u32)(v52 + 0x1u) == 0)) {
-                        u64 t66 = (u64)((u64)v52 & 0x1FFFFull);
+                        u64 t66 = (u32)v52 & 0x1FFFFu;
                         u64 t67 = (u64)((Stride<16>*)(u64)a1 + t66);
                         u64 t68 = (u64)((u8*)t67) + 0x570160ull;
                         u64 v53 = At<u64>((void*)t68, 0x0);
@@ -677,7 +677,7 @@ u64 InitBE3768(ObjBE3768* self, u64 a1, f32 f0) {
                         }
                         u32 v66 = At<u32>((void*)m169, 0x0);
                         if (!((u32)(v66 + 0x1u) == 0)) {
-                            u64 t79 = (u64)((u64)v66 & 0x1FFFFull);
+                            u64 t79 = (u32)v66 & 0x1FFFFu;
                             u64 t80 = (u64)((Stride<16>*)(u64)a1 + t79);
                             u64 t81 = (u64)((u8*)t80) + 0x570160ull;
                             u64 v67 = At<u64>((void*)t81, 0x0);

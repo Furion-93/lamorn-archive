@@ -162,7 +162,7 @@ void InitA19F54(ObjA19F54* self, u64 a1, u64 a2, u8* a3) {
                                                             u32 v21 = At<u32>((void*)l0, 0x0);
                                                             if ((u32)r6 == v21) {
                                                                 u32 v22 = self->mUnk1058;
-                                                                u64 t3 = (u64)((u64)v22 & 0x1FFFFull);
+                                                                u64 t3 = (u32)v22 & 0x1FFFFu;
                                                                 u64 t4 = (u64)((Stride<16>*)(u64)a1 + t3);
                                                                 u64 t5 = (u64)((u8*)t4) + 0x570160ull;
                                                                 u64 v23 = At<u64>((void*)t5, 0x0);
@@ -364,7 +364,7 @@ void InitA19F54(ObjA19F54* self, u64 a1, u64 a2, u8* a3) {
                                                             u32 v53 = At<u32>((void*)l2, 0x0);
                                                             if ((u32)r15 == v53) {
                                                                 u32 v54 = self->mUnk1058;
-                                                                u64 t15 = (u64)((u64)v54 & 0x1FFFFull);
+                                                                u64 t15 = (u32)v54 & 0x1FFFFu;
                                                                 u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
                                                                 u64 t17 = (u64)((u8*)t16) + 0x570160ull;
                                                                 u64 v55 = At<u64>((void*)t17, 0x0);

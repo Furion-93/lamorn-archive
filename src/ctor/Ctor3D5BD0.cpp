@@ -72,29 +72,28 @@ u64 Init3D5BD0(Obj3D5BD0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     u32 v0 = At<u32>(a2, 0x40);
     u64 m153;
     if ((s32)v0 > (s32)0x6993E32Au) {
-        if (v0 != 0x73263FA4u) {
-            if (v0 != 0x6993E32Bu) {
-                if (v0 != 0x69BACC10u) {
-                    return Fn_710042FD18(self, a1);
+        switch (v0) {
+            case 0x73263FA4: {
+                u32 v2 = (u32)self->mUnk1C;
+                u32 t0 = (u32)(v2 & 0xF8u);
+                if (t0 != 0xD8u) {
+                    m153 = (u64)(u64)self;
+                    goto tail0;
                 } else {
-                    u64 v1 = At<u64>(a2, 0x48);
-                    return Fn_71003D88C0(self, a1, v1);
+                    u32 v3 = (u32)self->mUnk320;
+                    u32 t1 = (u32)(v3 | 0x10u);
+                    self->mUnk320 = (u8)t1;
+                    return Fn_71003D6628(self, a1);
                 }
-            } else {
-                return Fn_71003D82F0(self);
             }
-        } else {
-            u32 v2 = (u32)self->mUnk1C;
-            u32 t0 = (u32)(v2 & 0xF8u);
-            if (t0 != 0xD8u) {
-                m153 = (u64)(u64)self;
-                goto tail0;
-            } else {
-                u32 v3 = (u32)self->mUnk320;
-                u32 t1 = (u32)(v3 | 0x10u);
-                self->mUnk320 = (u8)t1;
-                return Fn_71003D6628(self, a1);
-            }
+            case 0x6993E32B:  // count 100
+                return Fn_71003D82F0(self);  // count 100
+            case 0x69BACC10: {  // count 100
+                u64 v1 = At<u64>(a2, 0x48);  // count 100
+                return Fn_71003D88C0(self, a1, v1);  // count 100
+            }  // count 100
+            default:  // count 100
+                return Fn_710042FD18(self, a1);  // count 100
         }
     } else {
         if ((s32)v0 <= (s32)0x49434D4Fu) {

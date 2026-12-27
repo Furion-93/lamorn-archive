@@ -449,8 +449,8 @@ Floats4f Fn_7100D121DC(ObjD121DC* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, 
         goto tail0;  // cold
     }
     {
-        u64 t102 = (u64)((u64)v54 & 0x1FFFFull);
-        u64 t103 = (u64)((u64)(u64)a1 + (t102 << 4));
+        u64 t102 = (u32)v54 & 0x1FFFFu;
+        u64 t103 = (u64)&((u8 (*)[16])((u64)a1))[t102];
         u64 t104 = (u64)((u8*)t103) + 0x570160ull;
         u64 v55 = At<u64>((void*)t104, 0x0);
         if (v55 == 0) {

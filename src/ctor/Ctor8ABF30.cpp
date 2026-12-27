@@ -55,7 +55,7 @@ void Fn_71008ABF30(Obj8ABF30* self, u8* a1) {
                     if ((u32)(v6 + 1) == 0) {  // warm 10
                         m7 = l4;  // warm 10
                     } else {
-                        u8* t4 = (u8*)((u64)&((Elem10*)(early2))[((u64)v6 & 0x1FFFFull)]);  // warm 10
+                        u8* t4 = (u8*)((u64)&((Elem10*)(early2))[((u32)v6 & 0x1FFFFu)]);  // warm 10
                         u64 v7 = At<u64>(t4, 0);  // warm 10
                         u64 m6;  // warm 10
                         if (v7 == 0) {  // warm 10

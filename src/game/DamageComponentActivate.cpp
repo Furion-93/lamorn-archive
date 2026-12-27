@@ -105,7 +105,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
     if (mRecent.mPtr)
         mRecent->Clear();
     EndAllOverTime(ctx, this, &mOnOverTimeEnd, &mOverTime);
-    mUnk97C = false;
+    mTookDeathFall = false;
     ResetResponses();
 }
 

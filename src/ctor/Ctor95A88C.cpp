@@ -42,8 +42,8 @@ void Init95A88C(Obj95A88C* self, u8* a1, u8* a2) {
     if (!((v6 != 0)))  // cold
         t2 = (u32)((u32)((u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8))));  // cold
     if (t2 != 0) {
-        u64 l0 = m4;
-        u64 l1 = (u64)t2;
+        u32 l0 = m4;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = At<u8>(a1, 0x29);
             At<u32>(loc28, 0) = 0;

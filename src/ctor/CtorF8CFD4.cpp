@@ -29,47 +29,47 @@ void InitF8CFD4(ObjF8CFD4* self);
 void InitF8CFD4(ObjF8CFD4* self) {
     u64 v0 = self->mUnk110;
     if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);
-        if (t4 != 0) {
-            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
+        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 10
+        if (t4 != 0) {  // warm 10
+            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // warm 1
         }
     }
     u64 v7 = self->mUnk50;
     if (v7 != 0) {
-        u64 t9 = (u64)HeapOwner((void*)v7);
-        if (t9 != 0) {
-            ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);
+        u64 t9 = (u64)HeapOwner((void*)v7);  // warm 10
+        if (t9 != 0) {  // warm 10
+            ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v7);  // warm 1
         }
     }
     u64 v14 = self->mUnk40;
     u64 m35;
     if (v14 != 0) {
-        u64 t14 = (u64)HeapOwner((void*)v14);
-        u64 m29;
-        if (t14 == 0) {
+        u64 t14 = (u64)HeapOwner((void*)v14);  // warm 10
+        u64 m29;  // warm 10
+        if (t14 == 0) {  // warm 10
             m29 = v14;
-        } else {
+        } else {  // warm 10
             Pair2 p2 = ((Pair2 (*)(u64, u64))VtableEntry(t14, 0x30))(t14, v14);
             m29 = p2.y;
         }
-        m35 = m29;
+        m35 = m29;  // warm 10
     } else {
         m35 = v14;
     }
     self->mVtable = Vtable_71017BDA60;
     if (self->mUnk28 != 0) {
-        u64 v22 = self->mUnk30;
-        if (v22 != 0) {
+        u64 v22 = self->mUnk30;  // warm 1
+        if (v22 != 0) {  // warm 1
             Pair2 p3 = ((Pair2 (*)(u64, u64))VtableEntry(v22, 0x8))(v22, m35);
             u64 y3 = p3.y;
         }
     }
     if (self->mUnk08 != 0) {
-        u64 v26 = self->mUnk10;
-        if (v26 != 0) {
-            DestroySharedArrays(v26);
-            u64 t19 = (u64)HeapOwner((void*)v26);
-            if (t19 != 0) {
+        u64 v26 = self->mUnk10;  // warm 10
+        if (v26 != 0) {  // warm 10
+            DestroySharedArrays(v26);  // warm 10
+            u64 t19 = (u64)HeapOwner((void*)v26);  // warm 10
+            if (t19 != 0) {  // warm 10
                 ((void (*)(u64, u64))VtableEntry(t19, 0x30))(t19, v26);
             }
         }
@@ -78,6 +78,6 @@ void InitF8CFD4(ObjF8CFD4* self) {
     if (t24 == 0) {
         return;
     }
-    u64 v38 = At<u64>(At<u64>(t24, 0), 0x30);  // cold
-    ((u64 (*)(u64, void*, u64))v38)(t24, self, v38);  // cold
+    u64 v38 = At<u64>(At<u64>(t24, 0), 0x30);
+    ((u64 (*)(u64, void*, u64))v38)(t24, self, v38);
 }

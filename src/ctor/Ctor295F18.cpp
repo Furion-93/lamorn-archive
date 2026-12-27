@@ -64,7 +64,7 @@ u64 Init295F18(Obj295F18* self, u8* a1, f32 f0) {
         m48 = a1;
         m46 = (u64)self;
     } else {
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v7 = At<u64>(t10, 0);
         void* m41;
@@ -167,7 +167,7 @@ u64 Init295F18(Obj295F18* self, u8* a1, f32 f0) {
     if ((u32)(v23 + 1) == 0) {
         m90 = m46;
     } else {
-        u8* t24 = (u8*)((u64)((u64)m48 + (((u64)v23 & 0x1FFFFull) << 4)));
+        u8* t24 = (u8*)((u64)((u64)m48 + (((u32)v23 & 0x1FFFFu) << 4)));
         u8* t25 = (u8*)((u64)(t24) + 0x570160ull);
         u64 v24 = At<u64>(t25, 0);
         u64 m84;

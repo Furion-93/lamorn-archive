@@ -123,11 +123,12 @@ struct LimitOwnerFF13C4 {
 
 int ClampToLimitFF13C4(LimitOwnerFF13C4* self, void* unused, bool second, f32* value);  // 0x7100FF13C4
 
-// m: the original selects between the two field addresses instead of their offsets
 // 0x7100FF13C4
 int ClampToLimitFF13C4(LimitOwnerFF13C4* self, void* unused, bool second, f32* value) {
     LimitsFF13C4* limits = self->mLimits;
-    const f32* p = second ? &limits->mMinB : &limits->mMinA;
+    const f32* p = &limits->mMinA;
+    if (second)
+        p = &limits->mMinB;  // cold
     f32 limit = *p;
     f32 v = *value;
     *value = v - limit >= 0.0f ? v : limit;
@@ -318,13 +319,12 @@ struct StateListEA0178 {
 
 int CountActiveEA0178(const StateListEA0178* list);  // 0x7100EA0178
 
-// m: the original compares with >= 2 and does not duplicate the return
 // 0x7100EA0178
 [[gnu::cold]] int CountActiveEA0178(const StateListEA0178* list) {
     int n = 0;
 #pragma nounroll
     for (s32 i = 0; i < list->mCount; i++) {
-        if (list->mEntries[i].mState >= 2)
+        if (list->mEntries[i].mState >= 2)  // count 100000
             n++;  // cold
     }
     return n;

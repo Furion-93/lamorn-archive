@@ -40,7 +40,7 @@ u64 Fn_710058E5E8(Obj58E5E8* self, u8* a1, u32 a2, u64 a3, u8* a4, f32 f0, f32 f
     u64 v1 = (u64)(s32)At<u32>((void*)v0, 0x50);
     At<u64>(loc8, 0x8) = a3;
     At<void*>(loc8, 0x10) = a4;
-    u64 m98;
+    u32 m98;
     f32 m81;
     f32 m82;
     f32 m83;

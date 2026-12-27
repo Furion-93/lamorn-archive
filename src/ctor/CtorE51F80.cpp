@@ -30,29 +30,30 @@ void InitE51F80(ObjE51F80* self, u64 a1) {  // hot 100000
     self->mVtable = kSubStreamVtableC;
     u64 v0 = self->mUnk68;
     if (v0 != 0) {
-        self->mUnk68 = 0;  // warm 1
-        At<u64>(frame, 0x18) = v0;  // warm 1
-        Fn_71003D1518(v0);  // warm 1
-        u64 v1 = At<u64>(frame, 0x18);  // warm 1
-        u64 t4 = (u64)HeapOwner((void*)v1);  // warm 1
-        if (t4 != 0) {  // warm 1
-            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v1);
-            u64 y1 = p1.y;
+        self->mUnk68 = 0;  // count 2
+        At<u64>(frame, 0x18) = v0;  // count 2
+        Fn_71003D1518(v0);  // count 2
+        u64 v1 = At<u64>(frame, 0x18);  // count 2
+        u64 t4 = (u64)HeapOwner((void*)v1);  // count 2
+        if (t4 != 0) {  // count 2
+            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v1);  // count 2
+            u64 y1 = p1.y;  // count 2
         }
     }
-    ReleaseRefAt((u8*)self + 0x58);
+    if ((s32)DROP_REF_COUNT(At<u64>((u8*)self + 0x58, 0)) <= 0) {
+        u64 rel0 = At<u64>((u8*)self + 0x58, 0);  // count 400
+        ((void (*)(u64))VtableEntry(rel0, 0x8))(rel0);  // count 400
+    }
     self->mVtable = Vtable_71017737E0;
     if (self->mUnk28 != 0) {
         u32 v13 = self->mUnk2A;  // warm 300
         u64 v14 = self->mUnk20;  // warm 300
         if (v13 != 0) {  // warm 300
-            FreeGameMemory(v14);  // cold
-        } else {  // warm 300
-            if (v14 != 0) {
-                u64 t13 = (u64)HeapOwner((void*)v14);
-                if (t13 != 0) {
-                    ((void (*)(u64, u64))VtableEntry(t13, 0x30))(t13, v14);
-                }
+            FreeGameMemory(v14);  // count 1
+        } else if (v14 != 0) {
+            u64 t13 = (u64)HeapOwner((void*)v14);
+            if (t13 != 0) {
+                ((void (*)(u64, u64))VtableEntry(t13, 0x30))(t13, v14);
             }
         }
     }

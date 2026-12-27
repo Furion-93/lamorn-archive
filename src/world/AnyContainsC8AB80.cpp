@@ -1,169 +1,141 @@
-// Whether the source's position lies in a shape of any listed entity (lists at +0x6F0178, as in
-// PickAimTarget29E060.cpp): the position is the translation of the source's record (vtable +0x20) or,
-// without one, of its optional block; every node whose handle at +0x38 names a live entity of type
-// 0x97E65DDD is tested with each of the entity's shapes (Fn_71000F43E0, frame from the node's owner).
-// Names are guesses.
-// Status U: 120 differences (loop and block layout; PGO markers make it worse). Generated equiv INCONCLUSIVE 73 %,
-// 0 different; synth states (tools/synth/AnyContainsC8AB80.py, --real --no-step-in) REAL-EQUAL 100 % / 98 %.
-// Breaks: type hash and the hit return DIFFERENT, block z from the wrong row only INCONCLUSIVE, a dropped
-// frame field (mUnk38) not caught (the frame buffer is not compared at the stubbed call).
-#include "game/EntityWorld.h"
+// Is an object inside one of the volumes of the world's list? The list holds the colliders by groups; each collider has
+// several shapes. An object without a place counts as outside. Names are guesses.
+// Status M: loop and block layout; the original has the end of the list twice. Synth states
+// (tools/synth/AnyContainsC8AB80.py, --real --no-step-in): 0 different at 100 % / 98 %, only notes on the stack word
+// behind the position. A dropped frame field (mUnk38) would not be caught there.
+#include "audio/AudioVec.h"
+#include "game/EntityLookup.h"
+#include "math/Transform.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-struct Vec3C8AB80 {
-    f32 x, y, z;
+static constexpr u32 kColliderClass = 0x97E65DDD;
+
+struct PlacedRecord {
+    u8 _00[0x38];
+    OptionalMatrix34 mMatrix;  // 0x38
 };
 
-struct MtxC8AB80 {
-    f32 m[3][4];
+struct PlacedObject {
+    virtual void V00();
+    virtual void V08();
+    virtual void V10();
+    virtual void V18();
+    virtual PlacedRecord* GetRecord();  // +0x20
+
+    OptionalMatrix34 GetMatrix() __asm__("_ZN12Source3D8CF05BlockEv");  // 0x71003D8CF0
 };
 
-struct OptionalMtxC8AB80 {
-    MtxC8AB80 mMtx;  // 0x00
-    bool mHas;       // 0x30
+// where the entity of a collider is
+struct EntityFrame {
+    Matrix34 mMatrix;  // 0x00
+    u64 mUnk30;
+    u32 mUnk38;
 };
-
-struct RecordC8AB80 {
-    u8 unk00[0x38];
-    MtxC8AB80 mMtx;  // 0x38
-    bool mHas;       // 0x68
-};
-
-struct SourceC8AB80 {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual RecordC8AB80* GetPlaced();  // +0x20
-
-    OptionalMtxC8AB80 Block() __asm__("_ZN12Source3D8CF05BlockEv");  // 0x71003D8CF0
-};
-
-struct FrameSourceC8AB80 {
-    u8 mMatrix[0x30];  // 0x00
-    u64 mUnk30;        // 0x30
-    u32 mUnk38;        // 0x38
-};
-
-struct FrameC8AB80 {
-    u8 mMatrix[0x30];    // 0x00
-    u64 mUnk30;          // 0x30
-    u32 mUnk38;          // 0x38
-    Vec3C8AB80 mUnk3C;   // 0x3C
-
-    __attribute__((no_builtin("memcpy"))) explicit FrameC8AB80(const FrameSourceC8AB80* src) {
-        memcpy(mMatrix, src->mMatrix, sizeof(mMatrix));
-        mUnk30 = src->mUnk30;
-        mUnk38 = src->mUnk38;
-        mUnk3C = {0.0f, 0.0f, 0.0f};
+struct ShapeFrame {
+    explicit ShapeFrame(const EntityFrame* entity) {
+        CopyBytes(&mMatrix, &entity->mMatrix, sizeof(mMatrix));
+        mUnk30 = entity->mUnk30;
+        mUnk38 = entity->mUnk38;
+        mOffset = {0.0f, 0.0f, 0.0f};
     }
+
+    Matrix34 mMatrix;  // 0x00
+    u64 mUnk30;
+    u32 mUnk38;
+    AudioVec3 mOffset;  // 0x3C
 };
 
-struct ShapeEntryC8AB80 {
+struct ShapeEntry {
     void* mShape;
-    u64 unk08;
+    u64 _08;
+};
+struct Collider {
+    const ShapeEntry* begin() const { return mShapes; }
+    const ShapeEntry* end() const { return mShapes + mNumShapes; }
+
+    u8 _00[0x108];
+    s32 mNumShapes;  // 0x108
+    u8 _10C[0x2C];
+    ShapeEntry* mShapes;  // 0x138
+};
+bool ShapeContains(const AudioVec3* point, void* shape, const ShapeFrame* frame) __asm__("Fn_71000F43E0");
+
+struct VolumeEntity {
+    u8 _00[0x38];
+    EntityFrame* mFrame;  // 0x38
+};
+struct Volume {
+    u8 _00[0x20];
+    VolumeEntity* mEntity;  // 0x20
+    u8 _28[0x10];
+    u32 mCollider;  // 0x38
+    u8 _3C[0xC];
+    Volume* mNext;  // 0x48
+};
+struct VolumeList {
+    u8 _00[0x10];
+    Volume* mFirst;  // 0x10
+};
+struct VolumeGroup {
+    VolumeList* mList;
+    u64 _08;
+};
+struct VolumeGroups {
+    const VolumeGroup* begin() const { return mGroups; }
+    const VolumeGroup* end() const { return mGroups + mCount; }
+
+    u8 _00[0x250];
+    s32 mCount;            // 0x250
+    VolumeGroup* mGroups;  // 0x258
+};
+struct VolumeWorld {
+    u8 _000000[0x6F0178];
+    VolumeGroups* mVolumes;  // 0x6F0178
 };
 
-struct ShapeOwnerC8AB80 {
-    u8 unk00[0x108];
-    s32 mCount;                  // 0x108
-    u8 unk10C[0x2C];
-    ShapeEntryC8AB80* mEntries;  // 0x138
-};
+[[gnu::always_inline]] static inline bool GetPos(PlacedObject* object, AudioVec3* pos) {
+    PlacedRecord* record = object->GetRecord();
+    if (record && record->mMatrix.mValid) {
+        const Matrix34& m = record->mMatrix.mMatrix;
+        *pos = {m.m[0][3], m.m[1][3], m.m[2][3]};
+        return true;
+    }
+    OptionalMatrix34 matrix = object->GetMatrix();
+    if (!matrix.mValid)
+        return false;
+    *pos = {matrix.mMatrix.m[0][3], matrix.mMatrix.m[1][3], matrix.mMatrix.m[2][3]};
+    return true;
+}
 
-bool EntryContainsC8AB80(const Vec3C8AB80* point, void* shape, const FrameC8AB80* frame) __asm__("Fn_71000F43E0");
+[[gnu::always_inline]] static inline bool Contains(const Volume* volume, EntityWorld* world, const AudioVec3* pos) {
+    const Collider* collider = (const Collider*)FindTypedEntityEven(world, volume->mCollider, kColliderClass);
+    if (!collider)
+        return false;
+    ShapeFrame frame(volume->mEntity->mFrame);
+    for (const ShapeEntry& entry : *collider) {
+        if (ShapeContains(pos, entry.mShape, &frame))
+            return true;
+    }
+    return false;
+}
 
-struct OwnerC8AB80 {
-    u8 unk00[0x38];
-    FrameSourceC8AB80* mFrame;  // 0x38
-};
-
-struct NodeC8AB80 {
-    u8 unk00[0x20];
-    OwnerC8AB80* mOwner;  // 0x20
-    u8 unk28[0x10];
-    u32 mHandle;          // 0x38
-    u8 unk3C[0xC];
-    NodeC8AB80* mNext;    // 0x48
-};
-
-struct HeadC8AB80 {
-    u8 unk00[0x10];
-    NodeC8AB80* mFirst;  // 0x10
-};
-
-struct BucketC8AB80 {
-    HeadC8AB80* mHead;
-    u64 unk08;
-};
-
-struct ListsC8AB80 {
-    u8 unk00[0x250];
-    s32 mCount;               // 0x250
-    BucketC8AB80* mBuckets;   // 0x258
-};
-
-struct ObjC8AB80;
+bool IsInAnyVolume(void* unused, EntityWorld* world, PlacedObject* object)
+    __asm__("_Z17AnyContainsC8AB80P9ObjC8AB80P11EntityWorldP12SourceC8AB80");  // 0x7100C8AB80
 
 // 0x7100C8AB80
-__attribute__((no_builtin("memcpy"))) bool AnyContainsC8AB80(ObjC8AB80*, EntityWorld* world, SourceC8AB80* src) {
-    f32 x, y, z;
-    RecordC8AB80* rec = src->GetPlaced();
-    if (rec && rec->mHas) {
-        x = rec->mMtx.m[0][3];
-        y = rec->mMtx.m[1][3];
-        z = rec->mMtx.m[2][3];
-    } else {
-        OptionalMtxC8AB80 b = src->Block();
-        if (!b.mHas)
-            return false;
-        x = b.mMtx.m[0][3];
-        y = b.mMtx.m[1][3];
-        z = b.mMtx.m[2][3];
-    }
-    Vec3C8AB80 pos = {x, y, z};
-    ListsC8AB80* lists = *(ListsC8AB80**)((u8*)world + 0x6F0178);
-    s32 n = lists->mCount;
-    if (n == 0)
+bool IsInAnyVolume(void* unused, EntityWorld* world, PlacedObject* object) {
+    AudioVec3 pos;
+    if (!GetPos(object, &pos))
         return false;
-    BucketC8AB80* b = lists->mBuckets;
-    BucketC8AB80* end = b + n;
-    NodeC8AB80* node = nullptr;
-    for (; b != end; ++b) {
-        if (b->mHead && (node = b->mHead->mFirst))
-            break;
-    }
-    if (b == end)
-        return false;
-    NodeC8AB80** link = &b->mHead->mFirst;
-    for (;;) {
-        NodeC8AB80* cur = node;
-        node = *(cur ? &cur->mNext : link);
-        bool last = false;
-        if (!node) {
-            for (;;) {
-                if (++b == end) {
-                    last = true;
-                    break;
-                }
-                if (b->mHead && (node = b->mHead->mFirst)) {
-                    link = &b->mHead->mFirst;
-                    break;
-                }
-            }
+    for (const VolumeGroup& group : *((VolumeWorld*)world)->mVolumes) {
+        if (!group.mList)
+            continue;
+        for (Volume *volume = group.mList->mFirst, *next; volume; volume = next) {
+            next = volume->mNext;
+            if (Contains(volume, world, &pos))
+                return true;
         }
-        u32 h = cur->mHandle;
-        EntityBase* e;
-        if (h != 0xFFFFFFFF && (e = world->mEntries[h & 0x1FFFF].mEntity) && e->mHandle == h &&
-            (e->mFlags & 6) == 2 && e->GetTypeId() == 0x97E65DDD) {
-            FrameC8AB80 frame(cur->mOwner->mFrame);
-            ShapeOwnerC8AB80* so = (ShapeOwnerC8AB80*)e;
-            for (ShapeEntryC8AB80 *it = so->mEntries, *se = it + so->mCount; it != se; ++it)
-                if (EntryContainsC8AB80(&pos, it->mShape, &frame))
-                    return true;
-        }
-        if (last)
-            return false;
     }
+    return false;
 }

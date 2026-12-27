@@ -109,7 +109,7 @@ void Fn_71009F7FC0(Obj9F7FC0* self, u8* a1) {
                     m28 = l0;
                     m29 = l1;
                 } else {
-                    u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v19 & 0x1FFFFull)]);
+                    u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v19 & 0x1FFFFu)]);
                     u8* v20 = At<u8*>(t9, 0);
                     u64 m26;
                     u64 m27;

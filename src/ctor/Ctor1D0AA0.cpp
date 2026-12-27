@@ -326,7 +326,7 @@ u64 Init1D0AA0(Obj1D0AA0* self, u8* a1, u8* a2) {
         }
         {
             u64 v36 = self->mUnk08;
-            u64 t45 = (u64)((u64)v35 & 0x1FFFFull);
+            u64 t45 = (u32)v35 & 0x1FFFFu;
             u64 t46 = (u64)&((Stride<16>*)(v36))[t45];
             u64 t47 = (u64)((u8*)t46) + 0x570160ull;
             u64 v37 = At<u64>((void*)t47, 0x0);

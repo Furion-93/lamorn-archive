@@ -100,7 +100,7 @@ u64 Fn_71003D4A70(Obj3D4A70* self, Arg1_3D4A70* a1) {
         u64 m24;
         u64 l3 = m15;
         u64 l4 = m16;
-        u64 l5 = (u64)t2;
+        u32 l5 = (u64)t2;
         for (;;) {
             u32 v13 = (u32)a1->mUnk29;
             At<u32>(loc1C, 0) = 0;

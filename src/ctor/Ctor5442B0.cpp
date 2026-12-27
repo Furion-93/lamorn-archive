@@ -58,8 +58,8 @@ u64 Fn_71005442B0(Obj5442B0* self, Arg1_5442B0* a1) {
         m40 = m4;
     } else {
         u64 m32;
-        u64 l0 = m4;
-        u64 l1 = (u64)t2;
+        u32 l0 = m4;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)a1->mUnk29;
             At<u32>(locC, 0) = 0;

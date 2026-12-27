@@ -67,6 +67,7 @@ void ResetAudioSlots() {
     gAudioSlotCount = 0;
 }
 
+// made by GetAudioUnkDC8298.cpp; what it is for is not known
 struct AudioUnk33068 : HeapObject {
     ~AudioUnk33068();  // 0x7100DC8B88
 
@@ -84,7 +85,7 @@ struct AudioUnk33068 : HeapObject {
         HeapFree(mBuffer08);  // cold
 }
 
-extern AudioUnk33068* gAudioUnk33068;   // 0x7101833068
+extern AudioUnk33068* gAudioObject68 __asm__("gAudioUnk33068");  // 0x7101833068
 extern VoiceList* gVoiceList;           // 0x7101833070
 extern AudioPlayerList* gAudioPlayers;  // 0x7101833078
 
@@ -96,9 +97,11 @@ static inline void DeleteGlobal(T*& global) {
     }
 }
 
+void DestroyAudioObject68() __asm__("_Z20DestroyAudioUnk33068v");
+
 // 0x7100DC7D74
-void DestroyAudioUnk33068() {
-    DeleteGlobal(gAudioUnk33068);
+void DestroyAudioObject68() {
+    DeleteGlobal(gAudioObject68);
 }
 
 // 0x7100DC7F5C
@@ -122,25 +125,31 @@ void DestroyAudioPlayers() {  // hot 1
     }
 }
 
+void DestroySoundStates() __asm__("_Z20DestroyAudioUnk50DF0v");
+
 // 0x7100DC814C
-void DestroyAudioUnk50DF0() {  // hot 1
-    if (auto* p = gAudioUnk50DF0) {
-        gAudioUnk50DF0 = nullptr;
+void DestroySoundStates() {  // hot 1
+    if (auto* p = gSoundStates) {
+        gSoundStates = nullptr;
         delete p;
     }
 }
 
-extern u64 gAudioUnk513A8;    // 0x71018513A8
-extern void* gAudioUnk513A0;  // 0x71018513A0
+// the engine as the streams and as the memory pools see it
+extern u64 gStreamEngine __asm__("gAudioUnk513A8");   // 0x71018513A8
+extern void* gPoolEngine __asm__("gAudioUnk513A0");  // 0x71018513A0
+
+void ClearStreamEngine() __asm__("_Z18ClearAudioUnk513A8v");
+void SetPoolEngine(void* engine) __asm__("_Z16SetAudioUnk513A0Pv");
 
 // 0x7100DCEC20
-void ClearAudioUnk513A8() {
-    gAudioUnk513A8 = 0;
+void ClearStreamEngine() {
+    gStreamEngine = 0;
 }
 
 // 0x71008B4D48
-void SetAudioUnk513A0(void* p) {
-    gAudioUnk513A0 = p;
+void SetPoolEngine(void* engine) {
+    gPoolEngine = engine;
 }
 
 // 0x7100DD1E14

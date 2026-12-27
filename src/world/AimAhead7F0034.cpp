@@ -6,18 +6,18 @@
 
 bool CanNormalizeVec(const AudioVec3* v);  // 0x7100490D48
 
-struct Mover7F0034;
-struct Aimer77F2B0;
-void AimAt7F0034(const AudioVec3* target, Mover7F0034* self, const AudioVec3* up)
-    __asm__("_Z11AimAt77F2B0PK9AudioVec3P11Aimer77F2B0S1_");
+struct Mover;
+struct Aimer;
+void AimAt(const AudioVec3* target, Mover* self,
+           const AudioVec3* up) __asm__("_Z11AimAt77F2B0PK9AudioVec3P11Aimer77F2B0S1_");
 
-struct Tracked7F0034;
-AudioVec3 PredictOwner7F0034(Tracked7F0034* other) __asm__("Fn_71007F0134");
-AudioVec3 PredictMover7F0034(const Mover7F0034* mover) __asm__("_ZNK11Mover7F01407PredictEv");
+struct Tracked;
+AudioVec3 PredictOwner(Tracked* other) __asm__("Fn_71007F0134");
+AudioVec3 PredictMover(const Mover* mover) __asm__("_ZNK11Mover7F01407PredictEv");
 
-extern const AudioVec3 kUnitY7F0034 __asm__("g_71013BFA88");  // {0, 1, 0}
+extern const AudioVec3 kUnitY __asm__("g_71013BFA88");  // {0, 1, 0}
 
-struct Controller7F0034 {
+struct Controller {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -28,16 +28,19 @@ struct Controller7F0034 {
     virtual void SetLength(f32 length);  // 0x38
 };
 
-struct Aim7F0034 {
+struct Aim {
     u8 unk00[0x18];
-    Controller7F0034* mController;  // 0x18
+    Controller* mController;  // 0x18
 };
+
+void AimAhead(Aim* self, f32 distance, void* unused, Tracked* other,
+              Mover* mover) __asm__("_Z14AimAhead7F0034P9Aim7F0034fPvP13Tracked7F0034P11Mover7F0034");
 
 // M: s10 / s11 swapped for the predicted x and y
 // 0x71007F0034
-void AimAhead7F0034(Aim7F0034* self, f32 distance, void* unused, Tracked7F0034* other, Mover7F0034* mover) {
-    AudioVec3 from = PredictOwner7F0034(other);
-    AudioVec3 to = PredictMover7F0034(mover);
+void AimAhead(Aim* self, f32 distance, void* unused, Tracked* other, Mover* mover) {
+    AudioVec3 from = PredictOwner(other);
+    AudioVec3 to = PredictMover(mover);
     AudioVec3 dir = {to.x - from.x, to.y - from.y, to.z - from.z};
     f32 length = 0.0f;
     if (CanNormalizeVec(&dir))
@@ -46,5 +49,5 @@ void AimAhead7F0034(Aim7F0034* self, f32 distance, void* unused, Tracked7F0034* 
     f32 offset = self->mController->Offset(distance);
     AudioVec3 back = {offset * dir.x, offset * dir.y, offset * dir.z};
     AudioVec3 target = {to.x - back.x, to.y - back.y, to.z - back.z};
-    AimAt7F0034(&target, mover, &kUnitY7F0034);
+    AimAt(&target, mover, &kUnitY);
 }

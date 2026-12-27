@@ -20,32 +20,18 @@ void Fn_71009AA71C(Obj9AA71C* self, u64 a1, u64 a2, u64 a3, f32 f0) {
     u32 v0 = self->mUnk00;
     At<u32>(frame, 0x8) = (u32)a1 - 4;
     u64 t1 = (u64)a2 + (u64)(u32)a3;
-    At<u64>(frame, 0x10) = 0;
     At<void*>(frame, 0) = (u8*)self + 0x4;
-    At<u8>(frame, 0x30) = 0;
-    At<u32>(frame, 0x34) = 0;
-    At<u32>(frame, 0x38) = (u32)a3;
+    At<u64>(frame, 0x10) = 0;
     At<u32>(frame, 0x18) = v0;
     At<u64>(frame, 0x20) = a2;
     At<u64>(frame, 0x28) = t1;
-    u64 m15;
-    if ((u32)a3 == 0) {
-        m15 = (u64)((u64)self + 0x4);
-    } else {
-        u64 m4;
-        f32 l0 = f0;
-        u64 l1 = (u64)self + 0x4;
-        for (;;) {
-            f32 r0 = UnpackStep(frame, 0xA000);
-            u64 xj0_0 = JUNK_X(0);
-            if (At<u32>(frame, 0x38) != 0) {
-                l0 = r0;
-                l1 = xj0_0;
-                continue;
-            }
-            m4 = xj0_0;
-            break;
-        }
-        m15 = m4;
+    At<u8>(frame, 0x30) = 0;
+    At<u32>(frame, 0x34) = 0;
+    At<u32>(frame, 0x38) = (u32)a3;
+    if ((u32)a3 != 0) {
+        do {
+            UnpackStep(frame, 0xA000);
+            __builtin_arm_yield();
+        } while (At<u32>(frame, 0x38) != 0);
     }
 }

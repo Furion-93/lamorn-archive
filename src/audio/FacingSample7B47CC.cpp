@@ -1,28 +1,28 @@
-// Records how much the direction from an object to another one points down (0..1, scaled), in the
-// object's next sample slot. Names are guesses.
+// Notes how far the direction from an enemy to another object points down (0 up .. 1 down, times a scale) in the next
+// of its two samples; the script node VFBCore_TelegraphAndCacheStunNetTime uses it. Not sound. Names are guesses.
 #include "audio/SoundShape.h"
 
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
-struct Placement7B47CC {
+struct Placement {
     u8 _00[0x3C];
     AudioVec3 mPos;  // 0x3C
 };
 
-struct Body7B47CC {
+struct Body {
     u8 _00[0x38];
-    Placement7B47CC* mPlacement;  // 0x38
+    Placement* mPlacement;  // 0x38
 };
 
-struct Located7B47CC {
+struct Located {
     u8 _00[0x20];
-    Body7B47CC* mBody;  // 0x20
+    Body* mBody;  // 0x20
 };
 
-struct Samples7B47CC {
-    s32 mCount;       // 0x00
-    f32 mValues[2];   // 0x04
-    s32 mState;       // 0x0C
+struct Samples {
+    s32 mCount;      // 0x00
+    f32 mValues[2];  // 0x04
+    s32 mState;      // 0x0C
 
     void Push(f32 v) {
         mValues[mCount] = v;
@@ -31,17 +31,18 @@ struct Samples7B47CC {
     }
 };
 
-struct FacingSampler7B47CC : Located7B47CC {
+struct StunNetSampler : Located {
     u8 _28[0x94 - 0x28];
-    Samples7B47CC mSamples;  // 0x94
+    Samples mSamples;  // 0x94
     u8 _A4[4];
-    u8 mActive;       // 0xA8
+    u8 mActive;        // 0xA8
 
-    void Sample(const Located7B47CC* other, f32 scale);  // 0x71007B47CC
+    void Sample(const Located* other, f32 scale)
+        __asm__("_ZN19FacingSampler7B47CC6SampleEPK13Located7B47CCf");  // 0x71007B47CC
 };
 
 // 0x71007B47CC
-void FacingSampler7B47CC::Sample(const Located7B47CC* other, f32 scale) {
+void StunNetSampler::Sample(const Located* other, f32 scale) {
     if (!mActive)
         return;
     const AudioVec3& a = other->mBody->mPlacement->mPos;
@@ -51,6 +52,6 @@ void FacingSampler7B47CC::Sample(const Located7B47CC* other, f32 scale) {
     AudioVec3 d = {a.x - b.x, a.y - b.y, dz};
     NormalizedSafe(&n, &d);
     f32 down = n.x * 0.0f + n.y * -1.0f + n.z * 0.0f;
-    f32 prod1 = (down + 1.0f) * 0.5f;
-    mSamples.Push(prod1 * scale);
+    f32 share = (down + 1.0f) * 0.5f;
+    mSamples.Push(share * scale);
 }

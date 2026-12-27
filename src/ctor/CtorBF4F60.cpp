@@ -126,8 +126,8 @@ RetBF4F60 InitBF4F60(ObjBF4F60* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f3
                 m60 = (u64)(u64)G_7101825338;
                 m62 = 0x0;
             } else {
-                u64 t9 = (u64)((u64)v7 & 0x1FFFFull);
-                u64 t10 = (u64)((u64)(u64)a1 + (t9 << 4));
+                u64 t9 = (u32)v7 & 0x1FFFFu;
+                u64 t10 = (u64)&((u8 (*)[16])((u64)a1))[t9];
                 u64 t11 = (u64)((u8*)t10) + 0x570160ull;
                 u64 v8 = At<u64>((void*)t11, 0x0);
                 f32 m41;

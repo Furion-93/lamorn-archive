@@ -133,6 +133,7 @@ Process Play(std::wstring* problem, std::wstring* note = nullptr) {
     set(L"MP4_ROMFS", gGame / "romfs");
     set(L"MP4_SAVE", gGame / "save");
     set(L"MP4_CACHE", gGame / "cache");
+    if (!GetEnvironmentVariableW(L"MP4_MODS", nullptr, 0)) set(L"MP4_MODS", gGame / "mods");
     set(L"MP4X_LAUNCHER", L"1");
     const path log = LogFile();
     const Process p = Start(&log);

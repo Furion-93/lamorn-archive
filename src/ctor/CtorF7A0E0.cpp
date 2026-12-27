@@ -18,13 +18,13 @@ void InitF7A0E0(ObjF7A0E0* self, u64 a1);
 // 0x7100F7A0E0
 void InitF7A0E0(ObjF7A0E0* self, u64 a1) {
     u64 r0 = AllocTagged(0x20, kAllocTag, 0);
-    At<u64>(r0, 0x10) = 0;
-    At<void*>(r0, 0) = Vtable_71017750A8;
-    At<u64>(r0, 0x8) = 0;
+    At<u64>((void*)r0, 0x10) = 0;
+    At<u64>((void*)r0, 0x8) = 0;
+    At<void*>((void*)r0, 0) = Vtable_71017750A8;
     InitResourceListA((u8*)r0 + 0x8, 0x20);
-    At<void*>(r0, 0) = Vtable_71017CC660;
-    At<u64>(r0, 0x10) = 0x100000001;
-    At<u64>(r0, 0x18) = a1;
+    At<void*>((void*)r0, 0) = Vtable_71017CC660;
+    At<u64>((void*)r0, 0x10) = 0x100000001;
+    At<u64>((void*)r0, 0x18) = a1;
     self->mUnk00 = r0;
     self->mUnk08 = a1;
 }

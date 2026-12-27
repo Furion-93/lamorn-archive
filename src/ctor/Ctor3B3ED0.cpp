@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
@@ -19,47 +20,10 @@ struct Obj3B3ED0;
 void Init3B3ED0(Obj3B3ED0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u8* a7);
 
 // 0x71003B3ED0
-void Init3B3ED0(Obj3B3ED0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u8* a7) {
+void Init3B3ED0(Obj3B3ED0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u8* a7) {  // hot
     alignas(16) u8 loc40[0x30];
     alignas(16) u8 loc0[0x40];
-    u64 v0 = At<u64>(a1, 0xF0);
-    u64 v1 = (u64)(s32)At<u32>(a1, 0xE8);
-    u64 m9;
-    if ((u32)v1 == 0) {
-        u64 m0;  // warm 300
-        if (v0 == (v0 + (v1 << 2))) {  // warm 300
-            m0 = (u64)kNoParam;
-        } else {
-            m0 = At<u64>(a1, 0xB0) + (v0 - v0);
-        }
-        m9 = m0;  // warm 300
-    } else {
-        u64 m3;
-        u64 l0 = v0;
-        u64 l1 = v1 << 2;
-        for (;;) {
-            u64 t7 = l1 - 4;
-            u64 nl0 = (u64)l0 + 0x4;
-            if (At<u32>(l0, 0) == 0x664F43DFu) {
-                if (l0 == (v0 + (v1 << 2))) {
-                    m3 = (u64)kNoParam;
-                    break;
-                } else {
-                    m3 = At<u64>(a1, 0xB0) + (l0 - v0);
-                    break;
-                }
-            } else {
-                if (l1 == 4) {
-                    m3 = (u64)kNoParam;
-                    break;
-                }
-                l0 = nl0;
-                l1 = t7;
-            }
-        }
-        m9 = m3;
-    }
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)self, At<u32>(m9, 0), 0x664F43DFu);
+    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)self, ((const ParamSet*)(a1))->GetCounted(0x664F43DFu), 0x664F43DFu);  // inline GetCounted
     if (ent0) {
         u64 v6 = (u64)ent0;
         u32 v11 = At<u8>(a7, 0x38);

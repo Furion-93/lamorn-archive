@@ -284,7 +284,7 @@ u64 Init814860(Obj814860* self, u64 a1, f32 f0) {
           m266 = l15;
           m267 = l16;
          } else {
-          u64 t17 = (u64)((u64)v39 & 0x1FFFFull);
+          u64 t17 = (u32)v39 & 0x1FFFFu;
           u64 t19 = (u64)&((Elem10*)((u8*)l14))[t17];
           u64 v40 = At<u64>((void*)t19, 0x0);
           u64 m239;

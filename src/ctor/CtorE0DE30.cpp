@@ -1,3 +1,4 @@
+// build-flags: -O2
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
@@ -25,14 +26,14 @@ struct ObjE0DE30 {
 u32 InitE0DE30(ObjE0DE30* self, u64 a1, u64 a2, u8* a3);
 
 // 0x7100E0DE30
-u32 InitE0DE30(ObjE0DE30* self, u64 a1, u64 a2, u8* a3) {
+u32 InitE0DE30(ObjE0DE30* self, u64 a1, u64 a2, u8* a3) {  // hot 1000000
     alignas(4) u8 locC[4];
     u64 v0 = self->mUnk18;
     At<u32>(locC, 0) = 0;
     ((void (*)(u64, u64, u64, void*))VtableEntry(v0, 0x28))(v0, a1, a2, locC);
     u32 v3 = self->mUnk24;
     u32 t0 = v3 - 1;
-    f32 v4 = self->mUnk34;
+    f32 v4 = At<volatile f32>(self, 0x34);
     f32 v5 = self->mUnk2C;
     f32 v6 = self->mUnk30;
     f32 v7 = At<f32>(locC, 0);
@@ -65,38 +66,31 @@ u32 InitE0DE30(ObjE0DE30* self, u64 a1, u64 a2, u8* a3) {
     }
     f32 t7 = m3 - v5;
     f32 t8 = v6 * t7;
-    u32 t9 = t8 != t8 ? 0 : t8 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t8 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t8;
+    u32 t9 = (s32)t8;
     u32 t10 = (u32)(((s32)t0 < (s32)t9) ? t0 : t9);
     u32 t11 = (u32)(((s32)t9 < 0) ? 0 : t10);
-    if (((t11 >> 31) & 1) != 0) {
-        u64 v10 = self->mUnk40;
-        u64 t12 = (u64)(v10 + ((u64)(s32)t11 << 4));
-        u64 v11 = At<u64>(t12, 0);
-        u64 v12 = At<u64>(t12, 0x8);
-        At<u64>(a3, 0) = v11;
-        At<u64>(a3, 0x8) = v12;
+    if ((s32)t11 < 0 || (s32)t0 <= (s32)t11) {
+        u64 v13 = self->mUnk40;
+        u64 t13 = v13 + ((u64)(s32)t11 << 4);
+        u64 v14 = At<u64>(t13, 0);
+        u64 v15 = At<u64>(t13, 0x8);
+        At<u64>(a3, 0) = v14;
+        At<u64>(a3, 0x8) = v15;
     } else {
-        if ((s32)t0 <= (s32)t11) {
-            u64 v13 = self->mUnk40;
-            u64 t13 = (u64)(v13 + ((u64)(s32)t11 << 4));
-            u64 v14 = At<u64>(t13, 0);
-            u64 v15 = At<u64>(t13, 0x8);
-            At<u64>(a3, 0) = v14;
-            At<u64>(a3, 0x8) = v15;
-        } else {
-            f32 t14 = (f32)(s32)t11;
-            f32 t15 = __builtin_elementwise_fma(-t14, v4, t7);
-            u64 v16 = self->mUnk40;
-            u64 t16 = (u64)(v16 + ((u64)(u32)t11 << 4));
-            u64 t18 = (u64)(v16 + ((u64)(u32)(t11 + 1) << 4));
-            f32 t19 = v6 * t15;
-            f32 t21 = ((0.0f - t19) >= 0.0f) ? 0.0f : t19;
-            Floats4f r1 = Lerp4(t16, t18, ((t21 + -1.0f) >= 0.0f) ? 1.0f : t21, 1.0f);
-            At<f32>(a3, 0) = r1.f0;
-            At<f32>(a3, 0x4) = r1.f1;
-            At<f32>(a3, 0x8) = r1.f2;
-            At<f32>(a3, 0xC) = r1.f3;
-        }
+        f32 t14 = (f32)(s32)t11;
+        f32 t15 = __builtin_elementwise_fma(-t14, v4, t7);
+        u64 v16 = self->mUnk40;
+        u64 t16 = (u64)(v16 + ((u64)(u32)t11 << 4));
+        asm("" : "+r"(t16));
+        u64 t18 = (u64)(v16 + ((u64)(u32)(t11 + 1) << 4));
+        asm("" : "+r"(t18));
+        f32 t19 = v6 * t15;
+        f32 t21 = ((0.0f - t19) >= 0.0f) ? 0.0f : t19;
+        Floats4f r1 = Lerp4(t16, t18, ((t21 + -1.0f) >= 0.0f) ? 1.0f : t21, 1.0f);
+        At<f32>(a3, 0) = r1.f0;
+        At<f32>(a3, 0x4) = r1.f1;
+        At<f32>(a3, 0x8) = r1.f2;
+        At<f32>(a3, 0xC) = r1.f3;
     }
     return 1;
 }

@@ -51,7 +51,7 @@ u64 InitD10208(ObjD10208* self, u64 a1, u8* a2, f32 f0) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -149,7 +149,7 @@ u64 InitD10208(ObjD10208* self, u64 a1, u8* a2, f32 f0) {
         m140 = 0.0f;
         m149 = m29;
     } else {
-        u64 t9 = (u64)((u64)v13 & 0x1FFFFull);
+        u64 t9 = (u32)v13 & 0x1FFFFu;
         u64 t10 = (u64)((Stride<16>*)(u64)a1 + t9);
         u64 t11 = (u64)((u8*)t10) + 0x570160ull;
         u64 v14 = At<u64>((void*)t11, 0x0);
@@ -507,7 +507,7 @@ u64 InitD10208(ObjD10208* self, u64 a1, u8* a2, f32 f0) {
         } else {
             u32 v74 = self->mUnk88;
             f32 v75 = At<f32>(self, 0x4C);
-            u64 t122 = (u64)((u64)v74 & 0x1FFFFull);
+            u64 t122 = (u32)v74 & 0x1FFFFu;
             f32 v76 = At<f32>(self, 0x5C);
             u64 t123 = (u64)((Stride<16>*)(u64)a1 + t122);
             f32 t124 = t109 - v75;

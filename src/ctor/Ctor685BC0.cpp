@@ -125,8 +125,8 @@ u64 Fn_7100685BC0(Obj685BC0* self, u8* a1, u64 a2, u8* a3, u64 a4, u64 a5) {
         u64 r9 = Fn_Init687060(self, m6);  // cold
         m31 = r9;  // cold
     } else {
-        u64 t2 = (u64)((u64)v24 & 0x1FFFFull);
-        u64 t3 = (u64)((u64)(u64)m6 + (t2 << 4));
+        u64 t2 = (u32)v24 & 0x1FFFFu;
+        u64 t3 = (u64)&((u8 (*)[16])((u64)m6))[t2];
         u64 t4 = (u64)((u8*)t3) + 0x570160ull;
         u64 v25 = At<u64>((void*)t4, 0x0);
         u64 m29;

@@ -47,7 +47,7 @@ void Fn_710075A9C8(Obj75A9C8* self, u64 a1) {
             u32 v10 = self->mUnk150;
             if ((u32)(v10 + 1) == 0) {
             } else {
-                u64 t11 = (u64)v10 & 0x1FFFFull;
+                u64 t11 = (u32)v10 & 0x1FFFFu;
                 u8* t12 = (u8*)((u64)((Stride<16>*)(u64)a1 + t11));
                 u8* t13 = (u8*)((u64)(t12) + 0x570160ull);
                 u64 v11 = At<u64>(t13, 0);

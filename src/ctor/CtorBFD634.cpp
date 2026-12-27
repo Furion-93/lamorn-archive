@@ -24,7 +24,7 @@ u64 Fn_7100BFD634(ObjBFD634* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         return (u64)self;  // cold
     }
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     if (v1 == 0) {
@@ -45,7 +45,7 @@ u64 Fn_7100BFD634(ObjBFD634* self, u8* a1) {
     if ((u32)(v6 + 1) == 0) {
         return r0;
     }
-    u64 t4 = (u64)v6 & 0x1FFFFull;
+    u64 t4 = (u32)v6 & 0x1FFFFu;
     u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
     u64 v7 = At<u64>(t6, 0);
     if (v7 == 0) {
@@ -66,7 +66,7 @@ u64 Fn_7100BFD634(ObjBFD634* self, u8* a1) {
     if ((u32)(v12 + 1) == 0) {
         return r1;
     }
-    u64 t8 = (u64)v12 & 0x1FFFFull;
+    u64 t8 = (u32)v12 & 0x1FFFFu;
     u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
     u8* v13 = At<u8*>(t10, 0);
     if (v13 == 0) {

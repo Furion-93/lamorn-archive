@@ -74,7 +74,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
     for (s32 i = 0; i < 3; i++)
         AssignText(mUnknownItem.mTexts[i], item.mTexts[i]);
     mUnknownItem.mUnk70.CopyFrom(item.mUnk70);
-    memcpy(mUnknownItem.mUnk90, item.mUnk90, offsetof(MapItem, mUnkC8) + 1 - offsetof(MapItem, mUnk90));
+    memcpy(mUnknownItem.mUnk90, item.mUnk90, offsetof(MapItem, mIsListed) + 1 - offsetof(MapItem, mUnk90));
 }
 
 [[gnu::always_inline]] inline void CHintSystem::RestoreRedirectedItems(EntityWorld* world) {

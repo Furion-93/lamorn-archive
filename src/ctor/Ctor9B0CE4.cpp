@@ -46,7 +46,7 @@ u64 Init9B0CE4(Obj9B0CE4* self, u8* a1) {
             Fn_71009B0E98(self, a1);
         }
         u32 v3 = self->mUnk70;
-        u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v3 & 0x1FFFFull)]);
+        u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v3 & 0x1FFFFu)]);
         u64 v4 = At<u64>(t3, 0);
         ((void (*)(u64))VtableEntry(v4, 0x10))(v4);
         At<void*>(loc0, 0x20) = self;
@@ -68,7 +68,7 @@ u64 Init9B0CE4(Obj9B0CE4* self, u8* a1) {
                 }
             }
         }
-        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk64 & 0x1FFFFull)]);
+        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk64 & 0x1FFFFu)]);
         u64 v15 = At<u64>(t6, 0);
         ((void (*)(u64))VtableEntry(v15, 0x10))(v15);
         At<void*>(loc0, 0) = self;

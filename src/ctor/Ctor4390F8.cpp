@@ -43,7 +43,7 @@ void Init4390F8(Obj4390F8* self, u8* a1, u8* a2, u8* a3, u64 a4) {
             m23 = v5;
             m24 = v5;
         } else {
-            u8* t3 = (u8*)((u64)((u64)a1 + (((u64)v2 & 0x1FFFFull) << 4)));
+            u8* t3 = (u8*)((u64)((u64)a1 + (((u32)v2 & 0x1FFFFu) << 4)));
             u8* t4 = (u8*)((u64)(t3) + 0x570160ull);
             u8* v6 = At<u8*>(t4, 0);
             u64 m17;

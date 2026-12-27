@@ -52,7 +52,7 @@ u32 Init30A5D4(Obj30A5D4* self, u64 a1, u8* a2) {
     At<f32>(loc8, 0x4) = t3 * v5;
     At<f32>(loc8, 0x8) = t3 * v3;
     NormalizedSafe(loc8 + 0x30, loc8);
-    u64 t7 = (u64)self->mUnkB0 & 0x1FFFFull;
+    u64 t7 = (u32)self->mUnkB0 & 0x1FFFFu;
     u8* t8 = (u8*)((u64)((Stride<16>*)(u64)a1 + t7));
     u8* t9 = (u8*)((u64)(t8) + 0x570160ull);
     u64 v7 = At<u64>(t9, 0);

@@ -8,7 +8,7 @@ struct Result {
     u8 mData[0x18];
 };
 
-extern u8 gNullOwner[] __asm__("g_7101822E08");
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 
 struct Obj6D9154 {
     u32 mUnk00;  // 0x00
@@ -37,23 +37,23 @@ void Init6D9154(Obj6D9154* self, u8* a1) {
     alignas(16) u8 frame[0x10];
     At<u32>(a1, 0) = self->mUnk00;
     u64 v1 = self->mUnk08;
-    u64 v2 = At<u64>(gNullOwner, 0);
+    u64 v2 = (u64)Got_7101822E08;
     u64 m12;
     u64 m11;
     u64 m8;
     if (v1 == 0) {
-        m12 = 0;  // cold
-        m11 = v2;  // cold
-        m8 = (u64)self;  // cold
+        m12 = 0;  // count 1
+        m11 = v2;  // count 1
+        m8 = (u64)self;  // count 1
     } else {
-        new ((frame + 0)) Result(((Result (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x20)))(v1));
-        u64 v5 = At<u64>(frame, 0);
-        u64 v6 = At<u64>(frame, 0x8);
-        At<u64>(frame, 0) = 0;
-        At<u64>(frame, 0x8) = v2;
-        m12 = v5;
-        m11 = v6;
-        m8 = 0;
+        new ((frame + 0)) Result(((Result (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x20)))(v1));  // count 999
+        u64 v5 = At<u64>(frame, 0);  // count 999
+        u64 v6 = At<u64>(frame, 0x8);  // count 999
+        At<u64>(frame, 0) = 0;  // count 999
+        At<u64>(frame, 0x8) = v2;  // count 999
+        m12 = v5;  // count 999
+        m11 = v6;  // count 999
+        m8 = 0;  // count 999
     }
     __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 1, __ATOMIC_ACQ_REL);
     u64 v7 = At<u64>(a1, 0x8);
@@ -69,15 +69,15 @@ void Init6D9154(Obj6D9154* self, u8* a1) {
         m22 = t5;
         u64 m31;
         if ((s32)m22 <= 0) {
-            u64 v9 = At<u64>(a1, 0x10);  // warm 1
-            u64 r1 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v9, 0), 0x8)))(v9);  // warm 1
-            m31 = r1;  // warm 1
+            u64 v9 = At<u64>(a1, 0x10);  // count 3
+            u64 r1 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v9, 0), 0x8)))(v9);  // count 3
+            m31 = r1;  // count 3
         } else {
             m31 = m8;
         }
-        At<u64>(a1, 0x8) = m12;
+        At<u64>(a1, 0x08) = m12;
         At<u64>(a1, 0x10) = m11;
-        __atomic_add_fetch((u32*)((u8*)v2 + 0x8), 1, __ATOMIC_ACQ_REL);
+        ADD_REF_COUNT(v2);
         m56 = v2;
         m52 = m31;
     }
@@ -86,10 +86,10 @@ void Init6D9154(Obj6D9154* self, u8* a1) {
     m65 = t13;
     u64 m74;
     if ((s32)m65 <= 0) {
-        u64 r2 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)m56, 0), 0x8)))(m56);  // warm 1
-        m74 = r2;  // warm 1
+        u64 r2 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)m56, 0), 0x8)))(m56);  // count 5
+        m74 = r2;  // count 5
     } else {
-        m74 = m52;
+        m74 = m52;  // count 4
     }
     u64 m114;
     if (v1 == 0) {
@@ -101,11 +101,11 @@ void Init6D9154(Obj6D9154* self, u8* a1) {
         m86 = t17;
         u64 m95;
         if ((s32)m86 <= 0) {
-            u64 v15 = At<u64>(frame, 0x8);  // warm 1
-            u64 r3 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v15, 0), 0x8)))(v15);  // warm 1
-            m95 = r3;  // warm 1
+            u64 v15 = At<u64>(frame, 0x8);  // count 2
+            u64 r3 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v15, 0), 0x8)))(v15);  // count 2
+            m95 = r3;  // count 2
         } else {
-            m95 = m74;
+            m95 = m74;  // count 6
         }
         m114 = m95;
     }

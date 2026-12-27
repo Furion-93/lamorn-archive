@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 extern u8 kEmptyText[] __asm__("g_71013A57F2");
@@ -39,7 +40,6 @@ void Fn_71008FF518(Obj8FF518* self) __asm__("Fn_71008FF518");
 
 // 0x71008FF518
 void Fn_71008FF518(Obj8FF518* self) {
-    self->mUnk58 = 0;
     self->mVtable = Vtable_71017C7060;
     self->mUnk08 = 0;
     self->mUnk10 = 0;
@@ -47,6 +47,7 @@ void Fn_71008FF518(Obj8FF518* self) {
     self->mUnk20 = 0;
     self->mUnk28 = 0;
     self->mUnk30 = kEmptyText;
+    self->mUnk58 = 0;
     self->mUnk38 = 0;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
@@ -63,7 +64,8 @@ void Fn_71008FF518(Obj8FF518* self) {
     self->mUnk118 = FloatPair(300.0f, 240.0f);
     self->mUnk120 = FloatBits(1.0f);
     self->mUnk128 = FloatBits(1.0f);
-    At<u64>(self, 0x12C) = 0;
-    At<u32>(self, 0x133) = 0;
+    u8* far0 = Opaque((u8*)self + 0x12C);
+    At<u64>(far0, 0) = 0;
+    At<u32>(far0, 0x7) = 0;
     self->mUnk137 = 1;
 }

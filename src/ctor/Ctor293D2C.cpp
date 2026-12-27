@@ -139,7 +139,7 @@ void Init293D2C(Obj293D2C* self, u8* a1, f32 f0) {
                     }
                     u32 v12 = At<u32>((void*)m9, 0x0);
                     if (!((u32)(v12 + 0x1u) == 0)) {
-                        u64 t8 = (u64)((u64)v12 & 0x1FFFFull);
+                        u64 t8 = (u32)v12 & 0x1FFFFu;
                         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
                         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
                         u64 v13 = At<u64>((void*)t10, 0x0);
@@ -636,8 +636,8 @@ void Init293D2C(Obj293D2C* self, u8* a1, f32 f0) {
                 }
                 u32 v148 = At<u32>((void*)m94, 0x0);
                 if (!((u32)(v148 + 0x1u) == 0)) {
-                    u64 t151 = (u64)((u64)v148 & 0x1FFFFull);
-                    u64 t152 = (u64)((u64)(u64)a1 + (t151 << 4));
+                    u64 t151 = (u32)v148 & 0x1FFFFu;
+                    u64 t152 = (u64)&((u8 (*)[16])((u64)a1))[t151];
                     u64 t153 = (u64)((u8*)t152) + 0x570160ull;
                     u64 v149 = At<u64>((void*)t153, 0x0);
                     if (!(v149 == 0)) {

@@ -67,7 +67,7 @@ u64 Init68C234(Obj68C234* self, u8* a1, u64 a2) {
     } else {
         u64 m55;
         u64 l0 = m4;
-        u64 l1 = (u64)t2;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(loc10, 0x0) = 0x0;

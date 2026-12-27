@@ -19,26 +19,22 @@ u32 InitCA9E38(ObjCA9E38* self, u8* a1, u8* a2);
 // 0x7100CA9E38
 u32 InitCA9E38(ObjCA9E38* self, u8* a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            }
-            if (v0 != 0x49435456u) {
-                return Fn_710042FD18();
-            }
-            return HandleICTV(self);
-        }
-        if (v0 == 0x41434D50u) {
-            return ActivateObject3C29A0(self);
-        }
-        if (v0 != 0x41435456u) {
-            return Fn_710042FD18();
-        }
-        return HandleACTV(self);
+    switch (v0) {
+        case 0x5844454C:  // 'XDEL'
+            break;
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            return Node55868C_ClearPending(self);  // cold
+        default:  // cold
+            return Fn_710042FD18();  // cold
     }
-    u8* t0 = (u8*)((u64)(At<u8*>(At<u8*>(a1, 0x10), 0x8)) + 0x81C20ull);
-    u64 v3 = At<u64>(t0, 0);
+        u8* t0 = (u8*)((u64)(At<u8*>(At<u8*>(a1, 0x10), 0x8)) + 0x81C20ull);
+        u64 v3 = At<u64>(t0, 0);
     if (v3 == 0) {
         return (u64)self;
     }

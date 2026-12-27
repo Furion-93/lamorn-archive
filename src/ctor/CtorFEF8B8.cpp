@@ -21,6 +21,6 @@ void InitFEF8B8(ObjFEF8B8* self) {
     InlineBufRelease((u8*)self + 0xA0);
     InlineBufRelease((u8*)self + 0x70);
     InlineBufRelease((u8*)self + 0x38);
-    ReleaseRefAt((u8*)self + 0x20);
+    ReleaseRefAtWarm1((u8*)self + 0x20);
     HeapFreeNonNull(self);
 }

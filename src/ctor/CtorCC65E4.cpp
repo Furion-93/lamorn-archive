@@ -97,7 +97,7 @@ u64 InitCC65E4(ObjCC65E4* self, u8* a1, u64 a2, f32 f0) {
  if ((u32)(v5 + 0x1u) == 0) {
   m735 = (u64)(u64)self;
  } else {
-  u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+  u64 t5 = (u32)v5 & 0x1FFFFu;
   u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
   u64 v6 = At<u64>((void*)t7, 0x0);
   u64 m704;
@@ -127,7 +127,7 @@ u64 InitCC65E4(ObjCC65E4* self, u8* a1, u64 a2, f32 f0) {
       if ((u32)(v11 + 0x1u) == 0) {
        m596 = r0;
       } else {
-       u64 t9 = (u64)((u64)v11 & 0x1FFFFull);
+       u64 t9 = (u32)v11 & 0x1FFFFu;
        u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
        u64 v12 = At<u64>((void*)t11, 0x0);
        u64 m575;
@@ -155,7 +155,7 @@ u64 InitCC65E4(ObjCC65E4* self, u8* a1, u64 a2, f32 f0) {
            if ((u32)(v16 + 0x1u) == 0) {
             m493 = r0;
            } else {
-            u64 t13 = (u64)((u64)v16 & 0x1FFFFull);
+            u64 t13 = (u32)v16 & 0x1FFFFu;
             u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
             u64 v17 = At<u64>((void*)t15, 0x0);
             u64 m473;
@@ -234,7 +234,7 @@ u64 InitCC65E4(ObjCC65E4* self, u8* a1, u64 a2, f32 f0) {
                 if ((u32)(v27 + 0x1u) == 0) {
                  m393 = r1;
                 } else {
-                 u64 t22 = (u64)((u64)v27 & 0x1FFFFull);
+                 u64 t22 = (u32)v27 & 0x1FFFFu;
                  u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
                  u64 v28 = At<u64>((void*)t24, 0x0);
                  u64 m373;
@@ -441,7 +441,7 @@ u64 InitCC65E4(ObjCC65E4* self, u8* a1, u64 a2, f32 f0) {
                           tail6:;
                           {
                            u32 v54 = At<u32>((void*)v17, 0x80);
-                           u64 t76 = (u64)((u64)v54 & 0x1FFFFull);
+                           u64 t76 = (u32)v54 & 0x1FFFFu;
                            u64 t78 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t76];
                            u64 v55 = At<u64>((void*)t78, 0x0);
                            u64 v56 = At<u64>((void*)v55, 0x0);
@@ -716,7 +716,7 @@ u64 InitCC65E4(ObjCC65E4* self, u8* a1, u64 a2, f32 f0) {
                           }
                           {
                            u32 v98 = At<u32>((void*)v17, 0x80);
-                           u64 t180 = (u64)((u64)v98 & 0x1FFFFull);
+                           u64 t180 = (u32)v98 & 0x1FFFFu;
                            u64 t182 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t180];
                            u64 v99 = At<u64>((void*)t182, 0x0);
                            u64 v100 = At<u64>((void*)v99, 0x0);

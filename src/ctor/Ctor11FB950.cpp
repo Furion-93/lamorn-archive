@@ -51,7 +51,7 @@ f32 Get11FB950(Obj11FB950* self, u64 a1) {
         m41 = 0.0f;
         m42 = (u64)self;
     } else {
-        u8* t9 = (u8*)((u64)((u64)a1 + (((u64)v6 & 0x1FFFFull) << 4)));
+        u8* t9 = (u8*)((u64)((u64)a1 + (((u32)v6 & 0x1FFFFu) << 4)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v7 = At<u64>(t10, 0);
         f32 m34;

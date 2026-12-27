@@ -31,7 +31,7 @@ u64 Fn_7100463520(Obj463520* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         m2 = vsetq_lane_f32(f2, vdupq_n_f32(0), 0);
         m3 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnk40 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk40 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v2 = At<u64>(t2, 0);
         u64 r0 = ((u64 (*)(u64))VtableEntry(v2, 0x10))(v2);

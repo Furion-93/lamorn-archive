@@ -1,32 +1,33 @@
-// Stores a new listener position in the audio globals when the caller is active (+8 == 1) and raises
-// the "moved" flag when it changed. Names are guesses.
+// Sets the listener position of the audio system while the caller is active, and the flag that says whether it moved.
+// Names are guesses.
 #include "types.h"
 
-struct Vec3_69DE60 {
+struct Vec3 {
     f32 x, y, z;
 };
 
-extern Vec3_69DE60 gListenerPos69DE60 __asm__("g_7101833080");  // 0x7101833080
-extern u8 gListenerMoved69DE60 __asm__("g_7101850DDD");          // 0x7101850DDD
+extern Vec3 gListenerPos __asm__("g_7101833080");  // 0x7101833080
+extern u8 gListenerMoved __asm__("g_7101850DDD");          // 0x7101850DDD
 
-struct Listener69DE60 {
+struct Listener {
     u8 _00[8];
     s32 mActive;  // 0x08
 };
 
-void SetListenerPos69DE60(const Listener69DE60* self, const Vec3_69DE60* pos);  // 0x710069DE60
+void SetListenerPos(const Listener* self, const Vec3* pos)
+    __asm__("_Z20SetListenerPos69DE60PK14Listener69DE60PK11Vec3_69DE60");  // 0x710069DE60
 
 // 0x710069DE60
-void SetListenerPos69DE60(const Listener69DE60* self, const Vec3_69DE60* pos) {  // hot
+void SetListenerPos(const Listener* self, const Vec3* pos) {  // hot
     if (self->mActive != 1)
         return;
     bool moved;  // count 5
-    if (gListenerPos69DE60.x == pos->x &&  // count 5
-        gListenerPos69DE60.y == pos->y && gListenerPos69DE60.z == pos->z) {  // count 1
+    if (gListenerPos.x == pos->x &&  // count 5
+        gListenerPos.y == pos->y && gListenerPos.z == pos->z) {  // count 1
         moved = false;  // count 1
     } else {
-        gListenerPos69DE60 = *pos;  // count 4
+        gListenerPos = *pos;  // count 4
         moved = true;  // count 4
     }
-    gListenerMoved69DE60 = moved;  // count 5
+    gListenerMoved = moved;  // count 5
 }

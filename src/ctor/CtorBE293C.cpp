@@ -140,7 +140,7 @@ u64 InitBE293C(ObjBE293C* self, u64 a1, u64 a2, f32 f0) {
     if ((u32)(v17 + 1) != 0) {
         At<void*>(frame, 0x10) = self;
         At<void*>(frame, 0x18) = G_7100BE2ADC;
-        u64 t6 = (u64)((u64)v17 & 0x1FFFFull);
+        u64 t6 = (u32)v17 & 0x1FFFFu;
         u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + t6));
         At<u64>(frame, 0x20) = 0;
         At<u64>(frame, 0x28) = 0;

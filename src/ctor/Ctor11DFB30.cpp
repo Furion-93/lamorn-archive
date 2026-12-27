@@ -26,7 +26,7 @@ u64 Fn_71011DFB30(Obj11DFB30* self, Arg1_11DFB30* a1) {
     u64 v2 = (u64)(s32)At<u32>(r0, 0x34);
     u64 t0 = (u64)&((f32*)(v1))[v2];
     u64 r1 = FindSortedU32_1DFA80(v1, t0, (u8*)a1 + 0x18);
-    u64 m4;
+    u32 m4;
     if ((u8*)t0 == (u8*)r1) {
         m4 = (u64)(u32)v2;
     } else {

@@ -40,7 +40,7 @@ u64 Fn_7100605990(Obj605990* self, u8* a1) {
             void* m6;  // cold
             u64 l0 = (u64)self;  // cold
             u64 l1 = (u64)((u64)a1 - 0x50);  // cold
-            u64 l2 = (u64)v0;  // cold
+            u32 l2 = (u64)v0;  // cold
             for (;;) {  // cold
                 u64 l3 = l0;  // cold
                 u64 l4 = l0;  // cold

@@ -21,7 +21,7 @@ u64 Init9320A8(Obj9320A8* self, u8* a1) {
     u64 v0 = (u64)(s32)self->mUnk68;
     u64 v1 = (u64)(s32)self->mUnk6C;
     u64 m7;
-    u64 m8;
+    u32 m8;
     if ((u64)((u64)v0 + 0x1) > v1) {
         u32 t0 = (u32)v1 << 1;  // cold
         u64 t2 = (u64)(s32)((t0 > 1) ? t0 : 0 + 1);  // cold
@@ -42,7 +42,7 @@ u64 Init9320A8(Obj9320A8* self, u8* a1) {
         m7 = v0;
         m8 = v1;
     }
-    u64 m15;
+    u32 m15;
     if ((s32)(u32)m7 >= (s32)(u32)m8) {
         u32 t5 = (u32)(((u32)m8 == 0) ? 4 : ((u32)m8 << 1));  // cold
         u64 t6 = (u64)(s32)t5;  // cold

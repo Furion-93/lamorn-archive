@@ -16,40 +16,40 @@ struct Arg1_5F07E0 {
 void Fn_71005F07E0(Obj5F07E0* self, Arg1_5F07E0* a1, f32 f0) __asm__("Fn_71005F07E0");
 
 // 0x71005F07E0
-void Fn_71005F07E0(Obj5F07E0* self, Arg1_5F07E0* a1, f32 f0) {
+[[gnu::cold]] void Fn_71005F07E0(Obj5F07E0* self, Arg1_5F07E0* a1, f32 f0) {  // hot
     u32 v0 = a1->mUnk28;
     if (v0 != 0) {
-        u64 v1 = a1->mUnk30;  // cold
-        u64 l2 = v1;  // cold
-        u64 l3 = (u64)v0;  // cold
-        u64 l4 = v1;  // cold
-        for (;;) {  // warm 1
-            u64 v2 = At<u64>(l2, 0x8);  // warm 1
-            u64 m4;  // warm 1
-            u64 m3;  // warm 1
-            u64 m2;  // warm 1
-            if (v2 == (u64)self) {  // warm 1
-                Fn_7100D5083C((u8*)a1 + 0x28, l2);  // cold
-                u64 v3 = a1->mUnk30;  // cold
-                u32 v4 = a1->mUnk28;  // cold
-                m4 = v3;  // cold
-                m3 = (u64)v4;  // cold
-                m2 = l2;  // cold
+        u64 v1 = a1->mUnk30;  // count 100
+        u64 l2 = v1;  // count 100
+        u32 l3 = (u64)v0;  // count 100
+        u64 l4 = v1;  // count 100
+        for (;;) {  // count 100
+            u64 v2 = At<u64>(l2, 0x8);  // count 100
+            u64 m4;
+            u64 m3;
+            u64 m2;
+            if (v2 == (u64)self) {  // count 100
+                Fn_7100D5083C((u8*)a1 + 0x28, l2);  // count 1
+                u64 v3 = a1->mUnk30;  // count 1
+                u32 v4 = a1->mUnk28;  // count 1
+                m4 = v3;  // count 1
+                m3 = (u64)v4;  // count 1
+                m2 = l2;  // count 1
             } else {
-                m4 = l4;  // warm 1
-                m3 = l3;  // warm 1
-                m2 = (u64)l2 + 0x10;  // warm 1
+                m4 = l4;  // count 100
+                m3 = l3;  // count 100
+                m2 = (u64)l2 + 0x10;  // count 100
             }
-            u64 t0 = (u64)(m4 + ((u64)(s32)(u32)m3 << 4));  // warm 1
-            if (m2 == t0) {  // warm 1
-                break;  // warm 1
+            u64 t0 = (u64)(m4 + ((u64)(s32)(u32)m3 << 4));  // count 100
+            if (m2 == t0) {  // count 100
+                break;  // count 100
             }
-            u64 nl2 = m2;  // cold
-            u64 nl3 = m3;  // cold
-            u64 nl4 = m4;  // cold
-            l2 = nl2;  // cold
-            l3 = nl3;  // cold
-            l4 = nl4;  // cold
+            u64 nl2 = m2;  // count 100
+            u64 nl3 = m3;  // count 100
+            u64 nl4 = m4;  // count 100
+            l2 = nl2;  // count 100
+            l3 = nl3;  // count 100
+            l4 = nl4;  // count 100
         }
     }
 }

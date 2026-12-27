@@ -30,7 +30,7 @@ u32 Fn_7100C69E88(ObjC69E88* self, u8* a1) {
         m7 = v0;
     } else {
         u32 v1 = self->mUnk18;
-        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v1 & 0x1FFFFull)];
+        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v1 & 0x1FFFFu)];
         u64 v2 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v2, 0x10))(v2);
         u64 v5 = At<u64>(v2, 0x20);
@@ -53,7 +53,7 @@ u32 Fn_7100C69E88(ObjC69E88* self, u8* a1) {
             u64 r2 = Fn_71005EBEE0(a1);
             u32 v11 = self->mUnk18;
             At<u32>(frame, 0x48) = At<u32>(r2, 0);
-            u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v11 & 0x1FFFFull)];
+            u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v11 & 0x1FFFFu)];
             u64 v13 = At<u64>(t5, 0);
             u64 v14 = At<u64>(v13, 0);
             ((void (*)(u64))At<u64>(v14, 0x10))(v13);

@@ -36,7 +36,7 @@ Pair2 Fn_71007F5824(Obj7F5824* self) {
     if ((u32)(r0 & 0xFFFFu) == 0) {
         m53 = 1;
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u32 v0 = self->mUnk29;
             At<u32>(loc2C, 0) = 0;

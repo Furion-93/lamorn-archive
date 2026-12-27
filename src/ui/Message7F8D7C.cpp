@@ -1,13 +1,13 @@
 // build-flags: -fno-jump-tables
-// A component's message handler (messages 1..6; enabled components only). 1: unless already on, fires its
-// 0x8A1BEC43 connections and starts its target (handle +0x88, type 0xC9EEBC83, Fn_71007FA198), then lets go of
-// the target (clears its owner when that is this component) and tells the owner object (off). 2: restarts the
-// target (Init7F9A48), fires 0xA9D82964; with config +0x31 the source entity's name entry (tag 4) up to its
-// last '_' goes as a shared string event (0xE4BB2385 from 0x71013D1724) to every entity the source lists and
-// 0xA7E67AC2 is fired; then it updates the manager behind the world (config +0x34 / +0x32), the world's flag (config +0x35) and
-// tells the owner object (on). 5: Fn_71007F9918 and the world's flag set. 6: posts event 0x01AD64DF to what
-// Fn_7100602430 finds, then as 5. (Jump tables are off so that the compiled code has no data without an
-// original address.) Names are guesses.
+// A component that is taken into use and let go of again (messages 1, 2, 5 and 6, only while it is active). It belongs
+// to a target of type 0xC9EEBC83.
+//   begin: starts the target anew, says so, sends the name of what set it off (without its last part, "a_b_c" becomes
+//     "a_b_") to all entities that this one lists, updates the session and tells the listener.
+//   end: says so and stops the target unless it is idle already, lets go of it and tells the listener.
+//   release: lets go of the target; before that an entity may get the event 0x01AD64DF.
+// What it is in the game is not known; all names are guesses.
+// (Jump tables are off so that the compiled code has no data without an original address.)
+//
 // Status M: hand-made states (tools/synth/Message7F8D7C.py, equiv --real --no-step-in --native
 // 0x7100FC6628,0x7100843F6C; the event handler copies the events into a sink) cover 86 % / 85 % without
 // differences (only weak notes on stack bytes past the connection arguments); all executed mutants differ.
@@ -20,66 +20,66 @@
 void* operator new(size_t size, const char* tag, void* heap);    // 0x710001B840
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-struct Comp7F8D7C;
-void Start7F8D7C(EntityBase* target, EntityWorld* world, u32 id) __asm__("Fn_71007FA198");
-void Restart7F8D7C(EntityBase* target, EntityWorld* world, u32 id) __asm__("_Z10Init7F9A48P9Obj7F9A48Phm");
-void Step7F9918(Comp7F8D7C* self, EntityWorld* world) __asm__("Fn_71007F9918");
-u32 Find602430(EntityWorld* world, Comp7F8D7C* self, u32 handle) __asm__("Fn_7100602430");
-void ManagerA7F9868(void* mgr, const void* key, bool on) __asm__("Fn_71007F9868");
-void ManagerB7F98A4(void* mgr, const void* key, bool on) __asm__("Fn_71007F98A4");
+struct UsableComponent;
+void StartTarget(EntityBase* target, EntityWorld* world, u32 id) __asm__("Fn_71007FA198");
+void RestartTarget(EntityBase* target, EntityWorld* world, u32 id) __asm__("_Z10Init7F9A48P9Obj7F9A48Phm");
+void ReleaseTarget(UsableComponent* self, EntityWorld* world) __asm__("Fn_71007F9918");
+u32 FindReceiver(EntityWorld* world, UsableComponent* self, u32 handle) __asm__("Fn_7100602430");
+void AddSessionKey(void* session, const void* key, bool on) __asm__("Fn_71007F9868");
+void ReplaceSessionKey(void* session, const void* key, bool on) __asm__("Fn_71007F98A4");
 
-extern const u32 kNameEvent7F8D7C __asm__("g_71013D1724");  // 0xE4BB2385
-extern u8 gStringBlockVtbl7F8D7C[] __asm__("g_71017D3BF0");
-extern u8 gStringValueVtbl7F8D7C[] __asm__("g_71017E0378");
+extern const u32 kNameEvent __asm__("g_71013D1724");  // 0xE4BB2385
+extern u8 gStringBlockVtbl[] __asm__("g_71017D3BF0");
+extern u8 gStringValueVtbl[] __asm__("g_71017E0378");
 
-struct Owner7F8D7C {
+struct ValueListener {
     virtual void V00();
     virtual void V08();
     virtual void Notify(void* ctx, bool on);  // +0x10
 };
 
-struct Config7F8D7C {
+struct UsableProps {
     u8 _00[8];
-    u8 mKey[0x28];   // 0x08
+    u8 mKey[0x28];  // 0x08
     u8 _30;
     bool mSendName;  // 0x31
     bool mWatch;     // 0x32
     u8 _33;
-    bool mManage;    // 0x34
-    u8 mWorldFlag;   // 0x35
+    bool mManage;   // 0x34
+    u8 mWorldFlag;  // 0x35
 };
 
-struct Comp7F8D7C : CEntityComponent {
+struct UsableComponent : CEntityComponent {
     u8 _28[8];
-    Config7F8D7C* mConfig;  // 0x30
+    UsableProps* mProps;  // 0x30
     u8 _38[8];
-    u8 mOwnerCtx[8];        // 0x40
-    Owner7F8D7C* mOwner;    // 0x48
+    u8 mListenerSource[8];     // 0x40
+    ValueListener* mListener;  // 0x48
     u8 _50[0x88 - 0x50];
-    u32 mTarget;            // 0x88
-    u32 mUnk8C;             // 0x8C
-    bool mOn;               // 0x90
-    u8 mUnk91;              // 0x91
-    u8 mUnk92;              // 0x92
+    u32 mTarget;   // 0x88
+    u32 mUnk8C;    // 0x8C
+    bool mIsIdle;  // 0x90
+    u8 mUnk91;     // 0x91
+    u8 mUnk92;     // 0x92
 };
-static_assert(__builtin_offsetof(Comp7F8D7C, mUnk92) == 0x92);
+static_assert(__builtin_offsetof(UsableComponent, mUnk92) == 0x92);
 
 // the source entity's name entries and listed entities
-struct NameBlock7F8D7C {
+struct NameValue {
     u8 _00[0x18];
     String mName;  // 0x18
 };
-struct NameEntry7F8D7C {
+struct SourceProperty {
     u8 _00[8];
-    u32 mTag;               // 0x08, 4: the name
+    u32 mTag;  // 0x08, 4: the name
     u8 _0C[4];
-    NameBlock7F8D7C* mBlock;  // 0x10
+    NameValue* mBlock;  // 0x10
 };
-struct NameSlot7F8D7C {
-    NameEntry7F8D7C* mEntry;
+struct PropertySlot {
+    SourceProperty* mEntry;
     u64 _08;
 };
-struct Source7F8D7C {
+struct SourceEntity {
     virtual void V00();
     virtual void V08();
     virtual u32 GetTypeId();
@@ -96,40 +96,38 @@ struct Source7F8D7C {
     virtual void V68();
     virtual s32 Kind();  // +0x70
     u8 _08[0x1D0 - 8];
-    s32 mNameCount;            // 0x1D0
-    NameSlot7F8D7C* mNames;    // 0x1D8
+    s32 mNameCount;        // 0x1D0
+    PropertySlot* mNames;  // 0x1D8
     u8 _1E0[0x6B8 - 0x1E0];
-    s32 mListCount;            // 0x6B8
-    u32* mList;                // 0x6C0
+    s32 mListCount;  // 0x6B8
+    u32* mList;      // 0x6C0
 };
 
-struct Manager7F8D7C {
+struct SessionPart {
     u8 _000[0x1E0];
-    u32 mKind;     // 0x1E0
+    u32 mKind;  // 0x1E0
     u8 _1E4[0x1F8 - 0x1E4];
-    u32 mCount;    // 0x1F8
+    u32 mCount;  // 0x1F8
     u8 _1FC[4];
-    u32 mSub;      // 0x200
+    u32 mSub;  // 0x200
     u8 _204[0x218 - 0x204];
-    u32 mUnk218;   // 0x218
+    u32 mUnk218;  // 0x218
     u8 _21C[0x274 - 0x21C];
-    u8 mUnk274;    // 0x274
+    u8 mUnk274;  // 0x274
     u8 _275[0x288 - 0x275];
-    u8 mUnk288;    // 0x288
+    u8 mUnk288;  // 0x288
 };
-struct Viewer7F8D7C {
+struct Viewer {
     u8 _00[8];
     struct {
         u8 _00[0x70];
         u32 mHandle;  // 0x70
-    }* mBody;  // 0x08
+    }* mBody;         // 0x08
 };
 
-[[gnu::always_inline]] inline u8* WorldAt7F8D7C(EntityWorld* world, u64 off) {
-    return (u8*)world + off;
-}
+[[gnu::always_inline]] inline u8* WorldAt(EntityWorld* world, u64 off) { return (u8*)world + off; }
 
-[[gnu::always_inline]] inline void Fire7F8D7C(Comp7F8D7C* self, EntityWorld* ctx, u32 state) {
+[[gnu::always_inline]] inline void SendOneState(UsableComponent* self, EntityWorld* ctx, u32 state) {
     SenderInfo sender;
     sender.sender = self->mId;
     sender.valid = true;
@@ -145,34 +143,34 @@ struct Viewer7F8D7C {
     }
 }
 
-[[gnu::always_inline]] inline void ReleaseBuffer7F8D7C(StringBuffer* b) {
+[[gnu::always_inline]] inline void ReleaseBuffer(StringBuffer* b) {
     if (__atomic_sub_fetch(&b->refCount, 1, __ATOMIC_SEQ_CST) == 0)
         HeapFree(b);
 }
 
-[[gnu::always_inline]] inline void Post7F8D7C(Comp7F8D7C* self, const SharedPayloadEvent& e) {
+[[gnu::always_inline]] inline void PostEvent(UsableComponent* self, const SharedPayloadEvent& e) {
     EventHandlerSlot* h = ((EventPostOwner*)self->mEntity)->mHandler;
     (h->mObject->*h->mHandler)(e);
 }
 
 // a shared pointer to the new block's value (moved out: the temporary ends on the null owner at once)
-[[gnu::always_inline]] inline TSharedPtr<void> Adopt7F8D7C(u8* block) {
+[[gnu::always_inline]] inline TSharedPtr<void> AdoptBlock(u8* block) {
     TSharedPtr<void> made(block + 0x10, (RefCounted*)block, TSharedPtr<void>::AdoptTag{});
     return (TSharedPtr<void>&&)made;
 }
 
 // the source's name up to its last '_' as a shared string event to every entity it lists
-[[gnu::always_inline]] inline void SendName7F8D7C(Comp7F8D7C* self, EntityWorld* world, u32 source) {
+[[gnu::always_inline]] inline void SendSourceName(UsableComponent* self, EntityWorld* world, u32 source) {
     if (source == 0xFFFFFFFF)
         return;
-    Source7F8D7C* src = (Source7F8D7C*)FindAliveEntity(world, source);
+    SourceEntity* src = (SourceEntity*)FindAliveEntity(world, source);
     if (!src || src->Kind() != 1)
         return;
     s64 n = src->mNameCount;
     if (!n)
         return;
-    NameSlot7F8D7C* slot = src->mNames;
-    NameSlot7F8D7C* end = slot + n;
+    PropertySlot* slot = src->mNames;
+    PropertySlot* end = slot + n;
     while (slot->mEntry->mTag != 4) {
         if (++slot == end)
             return;
@@ -200,11 +198,11 @@ struct Viewer7F8D7C {
             nd[cut] = 0;
             if (buf != nb) {
                 if (buf)
-                    ReleaseBuffer7F8D7C(buf);
+                    ReleaseBuffer(buf);
                 __atomic_add_fetch(&nb->refCount, 1, __ATOMIC_SEQ_CST);
             }
             buf = nb;
-            ReleaseBuffer7F8D7C(nb);
+            ReleaseBuffer(nb);
             data = nd;
             len = cut;
             break;
@@ -214,104 +212,106 @@ struct Viewer7F8D7C {
         __atomic_add_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST);
     u8* block = (u8*)operator new(0x38, "NA(0)", nullptr);
     *(size_t*)(block + 0x28) = len;
-    *(u8**)block = gStringBlockVtbl7F8D7C;
+    *(u8**)block = gStringBlockVtbl;
     *(const char**)(block + 0x18) = data;
     *(StringBuffer**)(block + 0x20) = buf;
     *(s32*)(block + 8) = 1;
-    *(u8**)(block + 0x10) = gStringValueVtbl7F8D7C;
+    *(u8**)(block + 0x10) = gStringValueVtbl;
     block[0x30] = 1;
     {
-        TSharedPtr<void> payload = Adopt7F8D7C(block);
+        TSharedPtr<void> payload = AdoptBlock(block);
         if (s64 m = src->mListCount) {
             for (u32 *it = src->mList, *last = it + m; it != last; it++) {
-                SharedPayloadEvent e(self->mId, *it, self->mId, kNameEvent7F8D7C, payload);
-                Post7F8D7C(self, e);
+                SharedPayloadEvent e(self->mId, *it, self->mId, kNameEvent, payload);
+                PostEvent(self, e);
             }
         }
     }
     if (buf)
-        ReleaseBuffer7F8D7C(buf);
+        ReleaseBuffer(buf);
 }
 
-void Message7F8D7C(Comp7F8D7C* self, EntityWorld* world, u32 msg, u32 source) __asm__("fn_71007F8D7C");
+enum UseMessage { kEnd = 1, kBegin = 2, kRelease = 5, kTellAndRelease = 6 };
+
+void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) __asm__("fn_71007F8D7C");
 
 // 0x71007F8D7C
-void Message7F8D7C(Comp7F8D7C* self, EntityWorld* world, u32 msg, u32 source) {
+void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
     if ((self->mFlags & 0xF8) != 0xD8)
         return;
     switch (msg) {
-    case 1: {
-        if (!self->mOn) {
-            Fire7F8D7C(self, world, 0x8A1BEC43);
-            if (EntityBase* t = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83))
-                Start7F8D7C(t, world, self->mId);
-            self->mOn = true;
+    case kEnd: {
+        if (!self->mIsIdle) {
+            SendOneState(self, world, 0x8A1BEC43);
+            if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83))
+                StartTarget(target, world, self->mId);
+            self->mIsIdle = true;
         }
-        if (EntityBase* t = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83)) {
-            if (*(u32*)((u8*)t + 0x80) == self->mId)
-                *(u32*)((u8*)t + 0x80) = 0xFFFFFFFF;
+        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83)) {
+            if (*(u32*)((u8*)target + 0x80) == self->mId)
+                *(u32*)((u8*)target + 0x80) = 0xFFFFFFFF;
         }
         self->mTarget = 0xFFFFFFFF;
         self->mUnk8C = 0xFFFFFFFF;
-        if (Owner7F8D7C* o = self->mOwner)
-            o->Notify(self->mOwnerCtx, false);
+        if (ValueListener* listener = self->mListener)
+            listener->Notify(self->mListenerSource, false);
         return;
     }
-    case 2: {
-        if (EntityBase* t = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83))
-            Restart7F8D7C(t, world, self->mId);
-        Fire7F8D7C(self, world, 0xA9D82964);
-        if (self->mConfig->mSendName) {
-            SendName7F8D7C(self, world, source);
-            Fire7F8D7C(self, world, 0xA7E67AC2);
+    case kBegin: {
+        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83))
+            RestartTarget(target, world, self->mId);
+        SendOneState(self, world, 0xA9D82964);
+        if (self->mProps->mSendName) {
+            SendSourceName(self, world, source);
+            SendOneState(self, world, 0xA7E67AC2);
         }
-        Config7F8D7C* cfg = self->mConfig;
-        Manager7F8D7C* mgr = *(Manager7F8D7C**)(*(u8**)(*(u8**)((u8*)world + 0x10) + 8) + 0x7F5D0);
-        if (cfg->mManage) {
-            if (mgr->mKind == 0x1344B4AA && mgr->mCount == 0)
-                ManagerA7F9868(&mgr->mSub, cfg->mKey, true);
+        UsableProps* props = self->mProps;
+        SessionPart* session = *(SessionPart**)(*(u8**)(*(u8**)((u8*)world + 0x10) + 8) + 0x7F5D0);
+        if (props->mManage) {
+            if (session->mKind == 0x1344B4AA && session->mCount == 0)
+                AddSessionKey(&session->mSub, props->mKey, true);
             else
-                ManagerB7F98A4(&mgr->mSub, cfg->mKey, true);
-        } else if (cfg->mWatch) {
-            if (!(mgr->mKind == 0x1344B4AA && mgr->mCount == 0)) {
-                u32 cur = (*(Viewer7F8D7C**)WorldAt7F8D7C(world, 0x6F0298))->mBody->mHandle;
-                u32 target = self->mTarget;
-                if (mgr->mSub != 0) {
-                    if (mgr->mUnk218 == 0)
-                        mgr->mUnk218 = 1;
+                ReplaceSessionKey(&session->mSub, props->mKey, true);
+        } else if (props->mWatch) {
+            if (!(session->mKind == 0x1344B4AA && session->mCount == 0)) {
+                u32 viewed = (*(Viewer**)WorldAt(world, 0x6F0298))->mBody->mHandle;
+                u32 own = self->mTarget;
+                if (session->mSub != 0) {
+                    if (session->mUnk218 == 0)
+                        session->mUnk218 = 1;
                 }
-                if (cur != target) {
-                    mgr->mUnk274 = 0;
-                    mgr->mUnk288 = 1;
+                if (viewed != own) {
+                    session->mUnk274 = 0;
+                    session->mUnk288 = 1;
                 }
             }
         }
-        if (u8* o = *(u8**)WorldAt7F8D7C(world, 0x6F02E8))
-            o[0xA6A9] = self->mConfig->mWorldFlag;
-        self->mOn = false;
+        if (u8* scene = *(u8**)WorldAt(world, 0x6F02E8))
+            scene[0xA6A9] = self->mProps->mWorldFlag;
+        self->mIsIdle = false;
         self->mUnk91 = 0;
         self->mUnk92 = 0;
-        if (Owner7F8D7C* o = self->mOwner)
-            o->Notify(self->mOwnerCtx, true);
+        if (ValueListener* listener = self->mListener)
+            listener->Notify(self->mListenerSource, true);
         return;
     }
-    case 6: {
-        u32 r = Find602430(world, self, self->mTarget);
-        if (r == 0xFFFFFFFF)
-            goto step;
-        {
+    case kTellAndRelease: {
+        u32 receiver = FindReceiver(world, self, self->mTarget);
+        if (receiver == 0xFFFFFFFF) {
+            ReleaseTarget(self, world);
+        } else {
             TSharedPtr<void> empty;
-            SharedPayloadEvent e(self->mId, r, self->mTarget, 0x01AD64DF, empty);
-            Post7F8D7C(self, e);
+            SharedPayloadEvent e(self->mId, receiver, self->mTarget, 0x01AD64DF, empty);
+            PostEvent(self, e);
         }
-        goto flag;
+        if (u8* scene = *(u8**)WorldAt(world, 0x6F02E8))
+            scene[0xA6A9] = 1;
+        return;
     }
-    case 5:
-    step:
-        Step7F9918(self, world);
-    flag:
-        if (u8* o = *(u8**)WorldAt7F8D7C(world, 0x6F02E8))
-            o[0xA6A9] = 1;
+    case kRelease:
+        ReleaseTarget(self, world);
+        if (u8* scene = *(u8**)WorldAt(world, 0x6F02E8))
+            scene[0xA6A9] = 1;
         return;
     }
 }

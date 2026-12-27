@@ -257,8 +257,8 @@ u32 Init33940(Obj33940* self, u8* a1, u8* a2, u64 a3, u8* a4) {
         f32 v23 = At<f32>(G_71013BE538, 0);
         u32 m46;
         f32 l0 = t142;
-        u64 l1 = 0x22;
-        u64 l2 = (u64)t148;
+        u32 l1 = 0x22;
+        u32 l2 = (u64)t148;
         for (;;) {
             f32 v24 = At<f32>(frame, 0x0);
             f32 v25 = At<f32>(frame, 0x4);

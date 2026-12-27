@@ -17,59 +17,35 @@ void GetFE2590(ObjFE2590* self, u64 a1, u8* a2);
 // 0x7100FE2590
 void GetFE2590(ObjFE2590* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x39A702CFu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                Node55868C_ClearPending(self);
-                return;
-            }
-            if (v0 == 0x49435456u) {
-                HandleICTV(self);
-                return;
-            }
-            if (v0 != 0x5844454Cu) {
-                Fn_710042FD18();
-                return;
-            }
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'
+            HandleACTV(self);
             return;
-        }
-        if (v0 == 0x39A702D0u) {
+        case 0xFF14F34:
+        case 0x5844454C:  // 'XDEL'
+        case 0xA6736788:
+        case 0xE000E781:
+        case 0xFADF0A3D:
+            return;
+        case 0x8C581850:
+            Fn_7100FE26A0(self, a1, At<u64>(a2, 0x48));
+            return;
+        case 0x39A702D0:
             Fn_7100FE27F8(self, a1);
             return;
-        }
-        if (v0 == 0x41434D50u) {
+        case 0x41434D50:  // 'ACMP'
             ActivateObject3C29A0(self);
             return;
-        }
-        if (v0 != 0x41435456u) {
+        case 0x49434D50:  // 'ICMP'
+            Node55868C_ClearPending(self);
+            return;
+        case 0x49435456:  // 'ICTV'
+            HandleICTV(self);
+            return;
+        case 0xB2FB2B17:
+            break;
+        default:
             Fn_710042FD18();
             return;
-        }
-        HandleACTV(self);
-        return;
-    }
-    if ((s32)v0 > (s32)0xE000E780u) {
-        if (v0 == 0xE000E781u) {
-            return;
-        }
-        if (v0 == 0xFADF0A3Du) {
-            return;
-        }
-        if (v0 != 0xFF14F34u) {
-            Fn_710042FD18();
-            return;
-        }
-        return;
-    }
-    if (v0 == 0x8C581850u) {
-        Fn_7100FE26A0(self, a1, At<u64>(a2, 0x48));
-        return;
-    }
-    if (v0 == 0xA6736788u) {
-        return;
-    }
-    if (v0 != 0xB2FB2B17u) {
-        Fn_710042FD18();
-        return;
     }
 }

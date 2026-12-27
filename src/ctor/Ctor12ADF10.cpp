@@ -28,11 +28,11 @@ Ret12ADF10 Init12ADF10(Obj12ADF10* self);
 Ret12ADF10 Init12ADF10(Obj12ADF10* self) {
     Ret12ADF10 ret;
     u64 r0 = AllocTagged(0x28, kAllocTag, 0);
-    At<u64>((void*)r0, 0x18) = 0;
     At<u32>((void*)r0, 0x8) = 1;
     At<void*>((void*)r0, 0) = Vtable_7101813D50;
-    At<u64>((void*)r0, 0x1E) = 0;
     At<void*>((void*)r0, 0x10) = G_7101813CA8;
+    At<u64>((void*)r0, 0x18) = 0;
+    At<u64>((void*)r0, 0x1E) = 0;
     u32 v0 = self->mUnk10;
     At<u64>((void*)r0, 0x18) = self->mUnk08;
     At<u32>((void*)r0, 0x20) = v0;
@@ -41,10 +41,9 @@ Ret12ADF10 Init12ADF10(Obj12ADF10* self) {
     ADD_REF_COUNT(r0);
     ret.mUnk00 = (u8*)r0 + 0x10;
     ret.mUnk08 = r0;
-    KEEP_STORE_ORDER();
     ADD_REF_COUNT(kEmptyOwner);
-    u32 m5 = DROP_REF_COUNT(kEmptyOwner);
-    u64 m6;
+    u64 m5 = DROP_REF_COUNT(kEmptyOwner);
+    u32 m6;
     if ((s32)m5 <= 0) {
         u64 r1 = ((u64 (*)(void*))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner);  // cold
         m6 = r1;  // cold

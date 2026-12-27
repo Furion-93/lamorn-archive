@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -26,6 +27,6 @@ void Fn_7100F19908(ObjF19908* self, u64 a1) {
     u64 v1 = At<u64>(kIdentityQuat, 0x8);
     self->mUnk50 = 0;
     self->mUnk58 = 0;
-    At<u64>(self, 0x3C) = v0;
-    At<u64>(self, 0x44) = v1;
+    At<u64>(Opaque(self), 0x3C) = v0;
+    At<u64>(Opaque(self), 0x44) = v1;
 }

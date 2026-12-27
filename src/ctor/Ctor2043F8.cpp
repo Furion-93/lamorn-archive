@@ -380,7 +380,7 @@ Pair2 Fn_71002043F8(Obj2043F8* self, u8* a1, u8* a2) {
                                                             goto tail10;
                                                         } else {
                                                             u64 v49 = At<u64>(loc0, 0x10);
-                                                            u64 t22 = (u64)((u64)v48 & 0x1FFFFull);
+                                                            u64 t22 = (u32)v48 & 0x1FFFFu;
                                                             u64 t24 = (u64)&((Elem10*)((u8*)v49))[t22];
                                                             u64 v50 = At<u64>((void*)t24, 0x0);
                                                             if (v50 == 0) {
@@ -1111,7 +1111,7 @@ Pair2 Fn_71002043F8(Obj2043F8* self, u8* a1, u8* a2) {
                             m503 = l22;
                             m504 = l23;
                         } else {
-                            u64 t102 = (u64)((u64)v160 & 0x1FFFFull);
+                            u64 t102 = (u32)v160 & 0x1FFFFu;
                             u64 t104 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t102];
                             u64 v161 = At<u64>((void*)t104, 0x0);
                             u64 m494;
@@ -1454,7 +1454,7 @@ Pair2 Fn_71002043F8(Obj2043F8* self, u8* a1, u8* a2) {
                 m690 = l30;
                 m691 = JUNK_X(1);
             } else {
-                u64 t141 = (u64)((u64)v211 & 0x1FFFFull);
+                u64 t141 = (u32)v211 & 0x1FFFFu;
                 u64 t143 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t141];
                 u64 v212 = At<u64>((void*)t143, 0x0);
                 u64 m685;

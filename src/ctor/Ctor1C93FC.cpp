@@ -716,7 +716,7 @@ u64 Fn_71001C93FC(Obj1C93FC* self, u64 a1) {
     At<u32>(self, 0x28E8) = t83;
     u32 v121 = self->mUnk284C;
     if (!((u32)(v121 + 0x1u) == 0)) {
-        u64 t84 = (u64)((u64)v121 & 0x1FFFFull);
+        u64 t84 = (u32)v121 & 0x1FFFFu;
         u64 t85 = (u64)&((Stride<16>*)(m126))[t84];
         u64 t86 = (u64)((u8*)t85) + 0x570160ull;
         u64 v122 = At<u64>((void*)t86, 0x0);

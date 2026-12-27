@@ -1,34 +1,30 @@
-// Maps a value through the enum table of the target of an object's linked entity (work3). Names are
-// guesses.
-#include "game/EntityWorld.h"
+// SNAC_SetArmElementalType and others: the number of a named variable in the model of the nanite arms, from the table
+// of its animation. Names are guesses, except that of the script function.
+#include "ai/NaniteArms.h"
 
-struct OptionalU32 {
-    u32 value;
-    bool has;
+struct OptionalIndex {
+    u32 mValue;
+    bool mHas;
 };
 struct EnumMapTable;
-struct TargetUser54BCE0;
 
-OptionalU32 FindEnumValue(const EnumMapTable* t, u32 value);  // 0x71002788CC
-EntityBase* CastEntity54BD10(EntityBase* e);  // 0x710054BD10
-void* GetTarget54BCE0(TargetUser54BCE0* u, EntityWorld* world);  // 0x710054BCE0
+OptionalIndex FindEnumValue(const EnumMapTable* table, u32 name);                   // 0x71002788CC
+EntityBase* CastModel(EntityBase* e) __asm__("_Z16CastEntity54BD10P10EntityBase");  // 0x710054BD10
+void* GetAnimation(EntityBase* model,
+                   EntityWorld* world) __asm__("_Z15GetTarget54BCE0P16TargetUser54BCE0P11EntityWorld");  // 0x710054BCE0
 
-struct OwnerA620DC {
-    u8 unk00[0x1050];
-    u32 mEntity;  // 0x1050
-};
-
-OptionalU32 TargetEnumA620DC(OwnerA620DC* o, EntityWorld* world, u32 value);  // 0x7100A620DC
+OptionalIndex FindArmVariable(NaniteArms* self, EntityWorld* world,
+                              u32 name) __asm__("_Z16TargetEnumA620DCP11OwnerA620DCP11EntityWorldj");
 
 // 0x7100A620DC
-OptionalU32 TargetEnumA620DC(OwnerA620DC* o, EntityWorld* world, u32 value) {
-    u32 handle = o->mEntity;
-    EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
-        e = nullptr;  // cold
-    u8* target = (u8*)GetTarget54BCE0((TargetUser54BCE0*)CastEntity54BD10(e), world);
-    if (!target)
+OptionalIndex FindArmVariable(NaniteArms* self, EntityWorld* world, u32 name) {
+    u32 handle = self->mModel;
+    EntityBase* model;
+    if (handle == kNoHandle || !(model = world->mEntries[handle & 0x1FFFF].mEntity) || model->mHandle != handle ||
+        !IsAlive(model))
+        model = nullptr;  // cold
+    u8* animation = (u8*)GetAnimation(CastModel(model), world);
+    if (!animation)
         return {0, false};
-    return FindEnumValue((const EnumMapTable*)(target + 0x3F8), value);
+    return FindEnumValue((const EnumMapTable*)(animation + 0x3F8), name);
 }

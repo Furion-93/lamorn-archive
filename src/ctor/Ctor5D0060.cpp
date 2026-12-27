@@ -98,8 +98,8 @@ Ret5D0060 Fn_71005D0060(Obj5D0060* self, u8* a1) {
             Fn_memcpy(&ret, v9, 0x30);  // warm 8
             return ret;  // warm 8
         } else {
-            u64 t9 = (u64)((u64)v8 & 0x1FFFFull);  // warm 9
-            u64 t10 = (u64)((u64)(u64)self + (t9 << 4));  // warm 9
+            u64 t9 = (u32)v8 & 0x1FFFFu;  // warm 9
+            u64 t10 = (u64)&((u8 (*)[16])((u64)self))[t9];  // warm 9
             u64 t11 = (u64)((u8*)t10) + 0x570160ull;  // warm 9
             u64 v10 = At<u64>((void*)t11, 0x0);  // warm 9
             if (v10 == 0) {  // warm 9
@@ -374,8 +374,8 @@ Ret5D0060 Fn_71005D0060(Obj5D0060* self, u8* a1) {
                 Fn_memcpy(&ret, v90, 0x30);  // warm 28
                 return ret;  // warm 28
             } else {
-                u64 t58 = (u64)((u64)v89 & 0x1FFFFull);
-                u64 t59 = (u64)((u64)(u64)self + (t58 << 4));
+                u64 t58 = (u32)v89 & 0x1FFFFu;
+                u64 t59 = (u64)&((u8 (*)[16])((u64)self))[t58];
                 u64 t60 = (u64)((u8*)t59) + 0x570160ull;
                 u64 v91 = At<u64>((void*)t60, 0x0);
                 if (v91 == 0) {

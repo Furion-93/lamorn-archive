@@ -1,137 +1,115 @@
-// OG_ForwardLocomotion script binding. Per-mode update: mode 1 scales the target entity's setting by the source's rate
-// over its frame count, mode 2 resets it to 1; then (when a channel is set) the signed angle to a
-// linked object, shaped by a curve and clamped, goes to the channel, and the target gets the final
-// update. Names are guesses.
-#include "game/EntityWorld.h"
+// OG_ForwardLocomotion: how the Omega Griever runs forward: mode 1 (each frame) plays the animation at the speed of its
+// movement and turns the body towards the target by a variable of the model: the angle to it, weakened by a curve and
+// limited; mode 2 (the end) sets the normal playing speed. Then the animation's own function runs in each mode. Names
+// are guesses, except that of the script function.
+#include "ai/AiEntity.h"
 #include "util/FastMath.h"
 
-struct KindObject5ADAFC;
-struct HandleOwner5ADAFC;
-EntityBase* CastEntity5F0D4C(EntityBase* e);  // 0x71005F0D4C
-KindObject5ADAFC* FindLinkedKind5ADAFC(HandleOwner5ADAFC* owner, EntityWorld* world);  // 0x71005ADAFC
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
+f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk) __asm__("_Z15EvaluateCurveAtPKvfS0_");  // 0x7100018B48
 
 struct Vec3f;
-f32 AngleBetween(const Vec3f& a, const Vec3f& b);  // 0x71002570E8
+f32 AngleBetween(const Vec3f& a, const Vec3f& b) __asm__("_Z12AngleBetweenRK5Vec3fS1_");  // 0x71002570E8
 
-struct RangedSetting {
-    void Set(f32 v);  // 0x7100438240
+struct AnimatedModel {
+    void SetPlaySpeed(f32 speed) __asm__("_ZN13RangedSetting3SetEf");  // 0x7100438240
 };
 
-struct Owner9A0AE4;
-f32 FramesOf9A0AE4(Owner9A0AE4* owner, s32 index, void* unk) __asm__("_ZN11Owner9A0EE86FramesEi");
+struct AnimationSet;
+f32 GetSpeedOfAnimation(AnimationSet* set, s32 index, void* unk) __asm__("_ZN11Owner9A0EE86FramesEi");
 
-struct Timing9A0AE4 {
+struct AnimationState {
     u8 _00[8];
-    Owner9A0AE4* mOwner;  // 0x08
+    AnimationSet* mOwner;  // 0x08
     u8 _10[0x654 - 0x10];
     u8 mUnk654[0x6F4 - 0x654];  // 0x654
     s32 mIndex;                 // 0x6F4
 };
 
-Timing9A0AE4* TimingOf9A0AE4(EntityBase* e) __asm__("Fn_7100490D3C");
-f32 Rate9A0AE4(EntityBase* e, EntityWorld* world) __asm__("Fn_71009A0EBC");
-void* ChannelsOf9A0AE4(EntityBase* e) __asm__("Fn_71005F4A6C");
-void SetChannel9A0AE4(void* channels, u32 channel, f32 value) __asm__("Fn_7100503840");
-void* StateOf9A0AE4(EntityBase* e) __asm__("Fn_71004EB700");
-void Finish9A0AE4(void* state, EntityWorld* world, u32 mode, void* arg, s32 unk, f32 dt) __asm__("Fn_7100153C3C");
+AnimationState* GetAnimationState(EntityBase* e) __asm__("Fn_7100490D3C");
+f32 GetSpeed(EntityBase* e, EntityWorld* world) __asm__("Fn_71009A0EBC");
+void* GetVariables(EntityBase* e) __asm__("Fn_71005F4A6C");
+void SetVariable(void* variables, u32 variable, f32 value) __asm__("Fn_7100503840");
+void* GetAnimation(EntityBase* e) __asm__("Fn_71004EB700");
+void RunAnimation(void* state, EntityWorld* world, u32 mode, void* arg, s32 unk, f32 dt) __asm__("Fn_7100153C3C");
 
-extern f32 gMinFrames9A0AE4 __asm__("g_71013BEEAC");   // 0x71013BEEAC
-extern f32 gAngleScale9A0AE4 __asm__("g_71013BE4D4");  // 0x71013BE4D4
+extern f32 kMinSpeed __asm__("g_71013BEEAC");  // 0x71013BEEAC
+extern f32 kRadToDeg __asm__("g_71013BE4D4");  // 0x71013BE4D4
 
-struct Mtx9A0AE4 {
-    f32 m[12];
-};
-
-struct Node9A0AE4 {
-    u8 _00[0x3C];
-    f32 x, y, z;  // 0x3C
-};
-
-struct Linked9A0AE4 {
-    u8 _00[0x38];
-    Node9A0AE4* mNode;  // 0x38
-};
-
-struct Body9A0AE4 {
-    u8 _00[0x38];
-    Mtx9A0AE4* mXf;  // 0x38
-};
-
-struct Tuning9A0AE4 {
+struct LocomotionProps {
     u8 _00[0x2B0];
     u8 mCurve[0x31C - 0x2B0];  // 0x2B0
     f32 mLimit;                // 0x31C
-    bool mUseCurve;            // 0x320
+    bool mUsesCurve;           // 0x320
 };
 
-struct Self9A0AE4 {
+struct OmegaGriever {
     u8 _00[0x20];
-    Body9A0AE4* mBody;      // 0x20
+    AiEntity* mEntity;  // 0x20
     u8 _28[8];
-    Tuning9A0AE4* mTuning;  // 0x30
+    LocomotionProps* mProps;  // 0x30
     u8 _38[0xD0 - 0x38];
-    u32 mTarget;            // 0xD0
-    u32 mSource;            // 0xD4
-    u32 mLink;              // 0xD8
+    u32 mModel;       // 0xD0
+    u32 mNavigation;  // 0xD4
+    u32 mTargeting;   // 0xD8
     u8 _DC[0x12C - 0xDC];
-    u32 mChannel;           // 0x12C
+    u32 mTurnVariable;  // 0x12C
 };
 
-struct V3_9A0AE4 {
+struct Direction {
     f32 x, y, z;
 };
 
-void ForwardLocomotion9A0AE4(Self9A0AE4* self, EntityWorld* world, u32 mode, void* arg, f32 dt);  // 0x71009A0AE4
+void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* arg,
+                       f32 dt) __asm__("_Z23ForwardLocomotion9A0AE4P10Self9A0AE4P11EntityWorldjPvf");  // 0x71009A0AE4
 
 // W: one more callee-saved float (d11) shifts the frame; equiv 100 % covered, 0 different, inconclusive
 // only on stack bytes past the vector that AngleBetween reads
 // 0x71009A0AE4
-void ForwardLocomotion9A0AE4(Self9A0AE4* self, EntityWorld* world, u32 mode, void* arg, f32 dt) { // hot
+void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* arg, f32 dt) {  // hot
     if (mode == 1) {
         EntityEntry* table = world->mEntries;
-        if (EntityBase* target = FindTypedEntityOnceIn(table, self->mTarget, 0xBCA078F7)) {
-            Timing9A0AE4* t = TimingOf9A0AE4(target);
-            f32 frames = FramesOf9A0AE4(t->mOwner, t->mIndex, t->mUnk654);
-            if (!(__builtin_fabsf(frames) < gMinFrames9A0AE4)) {
-                if (EntityBase* source = FindTypedEntityOnceIn(table, self->mSource, 0x228A335D))
-                    ((RangedSetting*)target)->Set(Rate9A0AE4(source, world) * FastRecip(frames));
+        if (EntityBase* model = FindTypedEntityOnceIn(table, self->mModel, kAnimatedModelClass)) {
+            AnimationState* animation = GetAnimationState(model);
+            f32 speed = GetSpeedOfAnimation(animation->mOwner, animation->mIndex, animation->mUnk654);
+            if (!(__builtin_fabsf(speed) < kMinSpeed)) {
+                if (EntityBase* navigation = FindTypedEntityOnceIn(table, self->mNavigation, kNavigationClass))
+                    ((AnimatedModel*)model)->SetPlaySpeed(GetSpeed(navigation, world) * FastRecip(speed));
             }
         }
-        if (self->mChannel != 0xFFFFFFFF) {
-            u32 link = self->mLink;
+        if (self->mTurnVariable != kNoHandle) {
+            u32 handle = self->mTargeting;
             EntityBase* e;
-            if (link == 0xFFFFFFFF || !(e = world->mEntries[link & 0x1FFFF].mEntity) || e->mHandle != link ||
-                (e->mFlags & 6) != 2)
+            if (handle == kNoHandle || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
+                !IsAlive(e))
                 e = nullptr;  // cold
-            Linked9A0AE4* linked = (Linked9A0AE4*)FindLinkedKind5ADAFC((HandleOwner5ADAFC*)CastEntity5F0D4C(e), world);
+            AiEntity* target = FindTarget((Targeting*)CastTargeting(e), world);
             f32 angle;
-            if (linked) {
-                const Mtx9A0AE4& m = *self->mBody->mXf;
-                const Node9A0AE4* n = linked->mNode;
-                V3_9A0AE4 d = {n->x - m.m[3], 0.0f, n->z - m.m[11]};
-                V3_9A0AE4 fwd = {m.m[2], m.m[6], m.m[10]};
-                f32 side = m.m[0] * d.x + m.m[4] * d.y + m.m[8] * d.z;
+            if (target) {
+                const f32* m = &self->mEntity->mTransform->m[0][0];
+                const AiTransform* there = target->mTransform;
+                Direction d = {there->mPos.x - m[3], 0.0f, there->mPos.z - m[11]};
+                Direction fwd = {m[2], m[6], m[10]};
+                f32 side = m[0] * d.x + m[4] * d.y + m[8] * d.z;
                 f32 a = AngleBetween((const Vec3f&)d, (const Vec3f&)fwd);
-                angle = (side >= 0.0f ? a : -a) * gAngleScale9A0AE4;
+                angle = (side >= 0.0f ? a : -a) * kRadToDeg;
             } else {
                 angle = 0.0f;
             }
             f32 scale = 1.0f;
-            if (self->mTuning->mUseCurve)
-                scale = EvaluateCurveAt(self->mTuning->mCurve, __builtin_fabsf(angle), nullptr);
-            f32 limit = self->mTuning->mLimit;
-            f32 v = angle * scale;
-            v = -limit - v >= 0.0f ? -limit : v;
-            v = v - limit >= 0.0f ? limit : v;
-            EntityBase* target = world->mEntries[self->mTarget & 0x1FFFF].mEntity;
-            target->GetTypeId();
-            SetChannel9A0AE4(ChannelsOf9A0AE4(target), self->mChannel, v);
+            if (self->mProps->mUsesCurve)
+                scale = EvaluateCurveAt(self->mProps->mCurve, __builtin_fabsf(angle), nullptr);
+            f32 limit = self->mProps->mLimit;
+            f32 turn = angle * scale;
+            turn = -limit - turn >= 0.0f ? -limit : turn;
+            turn = turn - limit >= 0.0f ? limit : turn;
+            EntityBase* model = world->mEntries[self->mModel & 0x1FFFF].mEntity;
+            model->GetTypeId();
+            SetVariable(GetVariables(model), self->mTurnVariable, turn);
         }
     } else if (mode == 2) {
-        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xBCA078F7))
-            ((RangedSetting*)target)->Set(1.0f);
+        if (EntityBase* model = FindTypedEntityOnce(world, self->mModel, kAnimatedModelClass))
+            ((AnimatedModel*)model)->SetPlaySpeed(1.0f);
     }
-    if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xBCA078F7))
-        Finish9A0AE4(StateOf9A0AE4(target), world, mode, arg, -1, dt);
+    if (EntityBase* model = FindTypedEntityOnce(world, self->mModel, kAnimatedModelClass))
+        RunAnimation(GetAnimation(model), world, mode, arg, -1, dt);
 }

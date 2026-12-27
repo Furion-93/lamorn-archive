@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/Heap.h"
 #include "util/RawMemory.h"
 
@@ -24,40 +25,40 @@ struct ObjF534F8 {
 void InitF534F8(ObjF534F8* self);
 
 // 0x7100F534F8
-void InitF534F8(ObjF534F8* self) {
+void InitF534F8(ObjF534F8* self) {  // hot
     u64 v0 = self->mUnk50;
     if (v0 != 0) {
-        self->mUnk50 = 0;  // cold
-        ((void (*)(u64))VtableEntry(v0, 0x8))(v0);  // cold
+        self->mUnk50 = 0;  // count 197
+        ((void (*)(u64))VtableEntry(v0, 0x8))(v0);  // count 197
     }
-    u64 v3 = self->mUnk48;
-    if (v3 != 0) {
-        self->mUnk48 = 0;
-        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);
+    u64 v3 = self->mUnk48;  // count 100000
+    if (v3 != 0) {  // count 100000
+        self->mUnk48 = 0;  // count 194
+        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);  // count 194
     }
-    u64 v6 = self->mUnk40;
-    if (v6 != 0) {
-        self->mUnk40 = 0;
-        ((void (*)(u64))VtableEntry(v6, 0x8))(v6);
+    u64 v6 = self->mUnk40;  // count 100000
+    if (v6 != 0) {  // count 100000
+        self->mUnk40 = 0;  // count 191
+        ((void (*)(u64))VtableEntry(v6, 0x8))(v6);  // count 191
     }
-    u64 v9 = self->mUnk38;
-    if (v9 != 0) {
-        self->mUnk38 = 0;  // count 400
-        ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // count 400
+    u64 v9 = self->mUnk38;  // count 100000
+    if (v9 != 0) {  // count 100000
+        self->mUnk38 = 0;  // count 188
+        ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // count 188
     }
-    self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v13 = self->mUnk30;  // count 400
-        if (v13 != 0) {  // count 400
-            ((void (*)(u64))VtableEntry(v13, 0x8))(v13);
+    self->mVtable = Vtable_71017BDA60;  // count 100000
+    if (self->mUnk28 != 0) {  // count 100000
+        u64 v13 = self->mUnk30;  // count 176
+        if (v13 != 0) {  // count 176
+            ((void (*)(u64))VtableEntry(v13, 0x8))(v13);  // count 173
         }
     }
-    if (self->mUnk08 != 0) {
-        u64 v17 = self->mUnk10;  // count 400
-        if (v17 != 0) {  // count 400
-            DestroySharedArrays(v17);
-            HeapFree((void*)v17);
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v17 = self->mUnk10;  // count 185
+        if (v17 != 0) {  // count 185
+            DestroySharedArrays(v17);  // count 182
+            HeapFree((void*)v17);  // count 182
         }
     }
-    HeapFree(self);
+    HeapFreeNonNull(self);
 }

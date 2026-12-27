@@ -100,7 +100,7 @@ HitParts PartHealth::FindHitParts(StateContext* ctx, const DamageSource& source,
     Point to = from;
     f32 size = 0.0f;
     Mover* mover = FindMover(entity, ctx);
-    if (mover && source.mUnk94 == 0) {
+    if (mover && source.mIgnoresStep == 0) {
         const Mover::State* state = mover->GetState(ctx);
         to = {(f32)(state->mPosition[0] - state->mStep[0]), (f32)(state->mPosition[1] - state->mStep[1]),
               (f32)(state->mPosition[2] - state->mStep[2])};

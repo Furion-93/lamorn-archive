@@ -407,8 +407,8 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
         f32 m190;
         f32 m191;
         if ((u32)(v17 + 0x1u) != 0) {
-            u64 t46 = (u64)((u64)v17 & 0x1FFFFull);
-            u64 t47 = (u64)((u64)(u64)m83 + (t46 << 4));
+            u64 t46 = (u32)v17 & 0x1FFFFu;
+            u64 t47 = (u64)&((u8 (*)[16])((u64)m83))[t46];
             u64 t48 = (u64)((u8*)t47) + 0x570160ull;
             u64 v18 = At<u64>((void*)t48, 0x0);
             f32 m165;
@@ -497,7 +497,7 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
             m191 = f0;
         }
         u32 v27 = At<u32>((void*)m82, 0x4C);
-        u64 t51 = (u64)((u64)v27 & 0x1FFFFull);
+        u64 t51 = (u32)v27 & 0x1FFFFu;
         u64 t53 = (u64)&((Elem10*)((u8*)m83 + 0x570160))[t51];
         u64 v28 = At<u64>((void*)t53, 0x0);
         u64 v29 = At<u64>((void*)v28, 0x0);
@@ -528,7 +528,7 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
         }
         u32 v34 = At<u32>((void*)m82, 0x4C);
         At<void*>(loc58, 0xE0) = G_71017BDB50;
-        u64 t56 = (u64)((u64)v34 & 0x1FFFFull);
+        u64 t56 = (u32)v34 & 0x1FFFFu;
         u64 t58 = (u64)&((Elem10*)((u8*)m83 + 0x570160))[t56];
         u64 v35 = At<u64>((void*)t58, 0x0);
         u64 v36 = At<u64>((void*)v35, 0x0);
@@ -538,7 +538,7 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
         f32 t59 = __builtin_fabsf(v38);
         f32 v39 = At<f32>(G_71013BEEAC, 0);
         u32 v40 = At<u32>((void*)m82, 0x48);
-        u64 t60 = (u64)((u64)v40 & 0x1FFFFull);
+        u64 t60 = (u32)v40 & 0x1FFFFu;
         f32 v41 = At<f32>((void*)v35, 0x124);
         u64 t62 = (u64)&((Elem10*)((u8*)m83 + 0x570160))[t60];
         u64 v42 = At<u64>((void*)t62, 0x0);
@@ -621,7 +621,7 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
                     m513 = 0.0f;
                     m523 = l4;
                 } else {
-                    u64 t67 = (u64)((u64)v55 & 0x1FFFFull);
+                    u64 t67 = (u32)v55 & 0x1FFFFu;
                     u64 t69 = (u64)&((Elem10*)((u8*)m83 + 0x570160))[t67];
                     u64 v56 = At<u64>((void*)t69, 0x0);
                     f32 m497;
@@ -681,7 +681,7 @@ u64 Init5CCB3C(Obj5CCB3C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
                                             m250 = vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v66), vcreate_u64(v67)));
                                         } else {
                                             u32 v68 = At<u32>((void*)m82, 0x48);
-                                            u64 t71 = (u64)((u64)v68 & 0x1FFFFull);
+                                            u64 t71 = (u32)v68 & 0x1FFFFu;
                                             u64 t73 = (u64)&((Elem10*)((u8*)m83 + 0x570160))[t71];
                                             u64 v69 = At<u64>((void*)t73, 0x0);
                                             u64 v70 = At<u64>((void*)v69, 0x0);

@@ -251,7 +251,7 @@ Ret11270BC Fn_71011270BC(Obj11270BC* self, u8* a1, u8* a2, u8* a3) {
                 if ((u32)(v20 + 0x1u) == 0) {
                     m28 = l7;
                 } else {
-                    u64 t9 = (u64)((u64)v20 & 0x1FFFFull);
+                    u64 t9 = (u32)v20 & 0x1FFFFu;
                     u64 t11 = (u64)&((Elem10*)((u8*)m8 + 0x570160))[t9];
                     u64 v21 = At<u64>((void*)t11, 0x0);
                     u64 m27;

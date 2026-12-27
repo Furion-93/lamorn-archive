@@ -19,18 +19,20 @@ u64 Init1C064C(Obj1C064C* self, u8* a1, u64 a2, u32 a3);
 
 // 0x71001C064C
 u64 Init1C064C(Obj1C064C* self, u8* a1, u64 a2, u32 a3) {
-    alignas(16) u8 frame[0x20];
+    alignas(16) u8 loc10[0x10];
+    alignas(16) u8 loc0[0x10];
     u64 r0 = AllocGameMemory(0x58, 1, 6, 0);
     ConstructTransformSlot(r0);
-    At<u64>(frame, 0x10) = r0;
+    At<u64>(loc10, 0x0) = r0;
     At<void*>(r0, 0) = Vtable_7101784E00;
     At<u64>(r0, 0x44) = FloatPair(1.0f, 1.0f);
     At<u64>(r0, 0x4C) = FloatPair(1.0f, 1.0f);
     u64 r2 = AllocTagged(0x18, kAllocTag, 0);
     At<u64>(r2, 0x10) = r0;
     At<void*>(r2, 0) = Vtable_7101784E48;
-    At<u64>(frame, 0x18) = r2;
+    At<u64>(loc10, 0x8) = r2;
     At<u32>(r2, 0x8) = 1;
+    asm volatile("" : : "r"(self));
     u64 r3 = AllocGameMemory(0x30, 1, 6, 0);
     At<void*>(r3, 0) = Vtable_7101784E78;
     At<void*>(r3, 0x8) = ((u8*)((u64)Got_7101823BD8)) + 0x10;
@@ -38,18 +40,18 @@ u64 Init1C064C(Obj1C064C* self, u8* a1, u64 a2, u32 a3) {
     At<u64>(r3, 0x20) = r0;
     At<u64>(r3, 0x28) = r2;
     ADD_REF_COUNT(r2);
-    At<u64>(frame, 0x8) = r3;
-    At<u8>(frame, 0) = 1;
+    At<u64>(loc0, 0x8) = r3;
+    At<u8>(loc0, 0x0) = 1;
     u64 r5 = AllocGameMemory(0xB0, 1, 6, 0);
-    Fn_71001C0830(r5, self, frame, a1, frame + 0x10, a2, (u64)((u32)a3 & 1));
-    if (At<u8>(frame, 0) != 0) {
-        u64 v2 = At<u64>(frame, 0x8);  // cold
+    Fn_71001C0830(r5, self, loc0, a1, loc10, a2, (u64)((u32)a3 & 1));
+    if (At<u8>(loc0, 0x0) != 0) {
+        u64 v2 = At<u64>(loc0, 0x8);  // cold
         if (v2 != 0) {  // cold
             ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // cold
         }
     }
-    if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x18)) <= 0) {
-        u64 v6 = At<u64>(frame, 0x18);  // cold
+    if ((s32)DROP_REF_COUNT(At<u64>(loc10, 0x8)) <= 0) {
+        u64 v6 = At<u64>(loc10, 0x8);  // cold
         ((void (*)(u64))VtableEntry(v6, 0x8))(v6);  // cold
     }
     return r5;

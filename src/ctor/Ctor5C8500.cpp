@@ -122,7 +122,7 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                 u64 v9 = At<u64>((void*)m28, 0x1C8);  // warm 1
                 if (l2 == v9) {  // warm 1
                     u32 v10 = At<u32>((void*)m28, 0xC0);  // warm 1
-                    u64 t5 = (u64)((u64)v10 & 0x1FFFFull);  // warm 1
+                    u64 t5 = (u32)v10 & 0x1FFFFu;  // warm 1
                     u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);  // warm 1
                     u64 t7 = (u64)((u8*)t6) + 0x570160ull;  // warm 1
                     u64 v11 = At<u64>((void*)t7, 0x0);  // warm 1
@@ -166,7 +166,7 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
             m47 = m38;  // warm 1
         } else {
             u32 v20 = At<u32>((void*)m28, 0xC0);
-            u64 t10 = (u64)((u64)v20 & 0x1FFFFull);
+            u64 t10 = (u32)v20 & 0x1FFFFu;
             u64 t11 = (u64)((Stride<16>*)(u64)a1 + t10);
             u64 t12 = (u64)((u8*)t11) + 0x570160ull;
             u64 v21 = At<u64>((void*)t12, 0x0);
@@ -206,7 +206,7 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
             f32 v34 = At<f32>((void*)v32, 0x78);  // warm 1
             if (t17 >= v34) {  // warm 1
                 u32 v35 = self->mUnk18;  // warm 1
-                u64 t18 = (u64)((u64)v35 & 0x1FFFFull);  // warm 1
+                u64 t18 = (u32)v35 & 0x1FFFFu;  // warm 1
                 u64 t19 = (u64)((Stride<16>*)(u64)a1 + t18);  // warm 1
                 u64 t20 = (u64)((u8*)t19) + 0x570160ull;  // warm 1
                 u64 v36 = At<u64>((void*)t20, 0x0);  // warm 1
@@ -237,8 +237,8 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                 f32 v44 = At<f32>((void*)v42, 0x78);  // warm 1
                 if (t24 >= v44) {  // warm 1
                     u32 v45 = self->mUnk18;  // warm 1
-                    u64 t25 = (u64)((u64)v45 & 0x1FFFFull);  // warm 1
-                    u64 t26 = (u64)((u64)(u64)a1 + (t25 << 4));  // warm 1
+                    u64 t25 = (u32)v45 & 0x1FFFFu;  // warm 1
+                    u64 t26 = (u64)&((u8 (*)[16])((u64)a1))[t25];  // warm 1
                     u64 t27 = (u64)((u8*)t26) + 0x570160ull;  // warm 1
                     u64 v46 = At<u64>((void*)t27, 0x0);  // warm 1
                     u64 v47 = At<u64>((void*)v46, 0x0);  // warm 1
@@ -264,8 +264,8 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                     f32 v54 = At<f32>((void*)v52, 0x78);  // warm 1
                     if (t28 >= v54) {  // warm 1
                         u32 v55 = self->mUnk18;  // warm 1
-                        u64 t29 = (u64)((u64)v55 & 0x1FFFFull);  // warm 1
-                        u64 t30 = (u64)((u64)(u64)a1 + (t29 << 4));  // warm 1
+                        u64 t29 = (u32)v55 & 0x1FFFFu;  // warm 1
+                        u64 t30 = (u64)&((u8 (*)[16])((u64)a1))[t29];  // warm 1
                         u64 t31 = (u64)((u8*)t30) + 0x570160ull;  // warm 1
                         u64 v56 = At<u64>((void*)t31, 0x0);  // warm 1
                         u64 v57 = At<u64>((void*)v56, 0x0);  // warm 1
@@ -292,8 +292,8 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                         f32 v64 = At<f32>((void*)v62, 0x78);  // warm 1
                         if (t33 >= v64) {  // warm 1
                             u32 v65 = self->mUnk18;  // warm 1
-                            u64 t34 = (u64)((u64)v65 & 0x1FFFFull);  // warm 1
-                            u64 t35 = (u64)((u64)(u64)a1 + (t34 << 4));  // warm 1
+                            u64 t34 = (u32)v65 & 0x1FFFFu;  // warm 1
+                            u64 t35 = (u64)&((u8 (*)[16])((u64)a1))[t34];  // warm 1
                             u64 t36 = (u64)((u8*)t35) + 0x570160ull;  // warm 1
                             u64 v66 = At<u64>((void*)t36, 0x0);  // warm 1
                             u64 v67 = At<u64>((void*)v66, 0x0);  // warm 1
@@ -319,8 +319,8 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                             f32 v74 = At<f32>((void*)v72, 0x78);  // warm 1
                             if (t37 >= v74) {  // warm 1
                                 u32 v75 = self->mUnk18;  // warm 1
-                                u64 t38 = (u64)((u64)v75 & 0x1FFFFull);  // warm 1
-                                u64 t39 = (u64)((u64)(u64)a1 + (t38 << 4));  // warm 1
+                                u64 t38 = (u32)v75 & 0x1FFFFu;  // warm 1
+                                u64 t39 = (u64)&((u8 (*)[16])((u64)a1))[t38];  // warm 1
                                 u64 t40 = (u64)((u8*)t39) + 0x570160ull;  // warm 1
                                 u64 v76 = At<u64>((void*)t40, 0x0);  // warm 1
                                 u64 v77 = At<u64>((void*)v76, 0x0);  // warm 1
@@ -348,7 +348,7 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                                 case 2:
                                 {
                                     u32 v82 = self->mUnk18;
-                                    u64 t41 = (u64)((u64)v82 & 0x1FFFFull);
+                                    u64 t41 = (u32)v82 & 0x1FFFFu;
                                     u64 t43 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t41];
                                     u64 v83 = At<u64>((void*)t43, 0x0);
                                     u64 v84 = At<u64>((void*)v83, 0x0);
@@ -438,7 +438,7 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
                                 case 1:
                                 {
                                     u32 v96 = self->mUnk18;
-                                    u64 t70 = (u64)((u64)v96 & 0x1FFFFull);
+                                    u64 t70 = (u32)v96 & 0x1FFFFu;
                                     u64 t72 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t70];
                                     u64 v97 = At<u64>((void*)t72, 0x0);
                                     u64 v98 = At<u64>((void*)v97, 0x0);
@@ -575,8 +575,8 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
         u32 v121 = (u32)self->mUnk6C;
         if (!(v121 != 0)) {
             u32 v122 = self->mUnk18;
-            u64 t106 = (u64)((u64)v122 & 0x1FFFFull);
-            u64 t107 = (u64)((u64)(u64)m174 + (t106 << 4));
+            u64 t106 = (u32)v122 & 0x1FFFFu;
+            u64 t107 = (u64)&((u8 (*)[16])((u64)m174))[t106];
             u64 t108 = (u64)((u8*)t107) + 0x570160ull;
             u64 v123 = At<u64>((void*)t108, 0x0);
             u64 v124 = At<u64>((void*)v123, 0x0);
@@ -595,8 +595,8 @@ f32 Fn_71005C8500(Obj5C8500* self, u8* a1, f32 f0) {
         self->mUnk6C = 0x0;
     }
     u32 v130 = self->mUnk20;
-    u64 t110 = (u64)((u64)v130 & 0x1FFFFull);
-    u64 t111 = (u64)((u64)(u64)m174 + (t110 << 4));
+    u64 t110 = (u32)v130 & 0x1FFFFu;
+    u64 t111 = (u64)&((u8 (*)[16])((u64)m174))[t110];
     u64 t112 = (u64)((u8*)t111) + 0x570160ull;
     u64 v131 = At<u64>((void*)t112, 0x0);
     u64 v132 = At<u64>((void*)v131, 0x0);

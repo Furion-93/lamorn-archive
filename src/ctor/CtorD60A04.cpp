@@ -22,26 +22,26 @@ struct RetD60A04 {
     u8 mPad0[0x18];
 };
 
-RetD60A04 InitD60A04(ObjD60A04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6);
+RetD60A04 InitD60A04(ObjD60A04* self, u32 a1, u32 a2, u32 a3, u32 a4, u64 a5, u32 a6) __asm__("_Z10InitD60A04P9ObjD60A04mmmmmm");
 
 // 0x7100D60A04
-RetD60A04 InitD60A04(ObjD60A04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6) {
-    alignas(8) u8 loc18[0x68];
+RetD60A04 InitD60A04(ObjD60A04* self, u32 a1, u32 a2, u32 a3, u32 a4, u64 a5, u32 a6) {
+    alignas(4) u8 loc18[0x68];
     alignas(16) u8 loc0[0x18];
     RetD60A04 ret;
     At<u32>(loc18, 0x20) = (u32)(u64)self;
     At<u32>(loc18, 0x24) = (u32)a1;
-    At<u32>(loc18, 0x8) = 0;
     u32 t1 = (((u32)a3 + 1) < 3) ? (u32)a3 : ~0;
     At<u32>(loc18, 0) = 1;
     At<u32>(loc18, 0x4) = (u32)a2;
+    At<u32>(loc18, 0x8) = 0;
+    At<u64>(loc18, 0x10) = 0;
+    At<u64>(loc18, 0x18) = 0;
     At<u32>(loc18, 0x28) = 1;
+    At<u8>(loc18, 0x2C) = 0xFF;  // warm 1
     At<u64>(loc18, 0x30) = 1;
     At<u32>(loc18, 0x38) = (u32)a3;
     At<u32>(loc18, 0x3C) = t1;
-    At<u8>(loc18, 0x2C) = 0xFF;
-    At<u64>(loc18, 0x10) = 0;
-    At<u64>(loc18, 0x18) = 0;
     At<u32>(loc18, 0x40) = (u32)a4;
     At<u32>(loc18, 0x44) = (u32)a4;
     At<u32>(loc18, 0x48) = (u32)a4;
@@ -51,7 +51,6 @@ RetD60A04 InitD60A04(ObjD60A04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u6
     ReserveBuffers(loc18 + 0x10, 1);
     InitFlaggedBuffer(loc0, a5, (u64)(u32)a6);
     Pair2 p2 = PushBuffer(loc18 + 0x10, loc0);
-    u64 r2 = p2.x;
     u64 y2 = p2.y;
     u32 v0 = At<u8>(loc0, 0);
     u64 m5;
@@ -62,15 +61,14 @@ RetD60A04 InitD60A04(ObjD60A04* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u6
             m3 = v1;
         } else {  // cold
             u8* v2 = At<u8*>(G_710182C348, 0x10);
-            u64 t5 = (u64)(v2) + (((v1 - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull);
+            u64 t5 = (u64)&((u64*)v2)[(v1 - At<u64>(G_710182C348, 0)) >> 20];
+            u64 m1;
             u64 v4 = At<u64>(t5, 0);
             u64 t6 = (v4 == 0) ? G_710182C368 : v4;
-            u64 m1;
             if (t6 == 0) {
                 m1 = v1;
             } else {
                 Pair2 p3 = ((Pair2 (*)(u64, u64))VtableEntry(t6, 0x30))(t6, v1);
-                u64 r3 = p3.x;
                 m1 = p3.y;
             }
             m3 = m1;

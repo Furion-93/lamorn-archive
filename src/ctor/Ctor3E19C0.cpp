@@ -85,7 +85,7 @@ void Fn_71003E19C0(Obj3E19C0* self, Arg1_3E19C0* a1) {
         self->mUnk04 = t3;
     }
     if (!((s32)t2 < (s32)1)) {
-        u64 l5 = (u64)t2;
+        u32 l5 = (u64)t2;
         for (;;) {
             u32 v19 = (u32)a1->mUnk29;
             At<u32>(locC, 0x1C) = 0;

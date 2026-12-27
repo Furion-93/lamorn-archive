@@ -424,7 +424,7 @@ u64 Fn_71005D31D8(Obj5D31D8* self, u64 a1, u32 a2, u8* a3, u8* a4, f32 f0) {
         At<void*>(loc8, 0x0) = (u8*)v56 + 0x4B0080;
         At<void*>(loc8, 0x10) = (u8*)v56 + 0x90060;
         At<u64>(loc8, 0x18) = t31;
-        u64 m122;
+        u32 m122;
         u64 m121;
         f32 l11 = f0;
         u64 l12 = (u64)(u64)self;
@@ -586,9 +586,9 @@ u64 Fn_71005D31D8(Obj5D31D8* self, u64 a1, u32 a2, u8* a3, u8* a4, f32 f0) {
            u64 m108;
            u32 m112;
            f32 l17 = l11;
-           u64 l18 = l12;
+           u32 l18 = l12;
            u64 l19 = (u64)m99;
-           u64 l20 = l13;
+           u32 l20 = l13;
            u64 l21 = m100;
            for (;;) {
             u64 m104;

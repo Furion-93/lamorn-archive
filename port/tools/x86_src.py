@@ -311,11 +311,12 @@ PORT = {
         ('                out[i] = clip->mFixed[i];\n',
          '                { out[i] = clip->mFixed[i]; for (auto& row : out[i].m) for (f32& v : row) if (v != v) v = 0.0f; }\n')],
     'src/world/CameraFrustum153878.cpp': [
-        ('void CameraFrustum153878(Self153878* self, World153878* world) __asm__("fn_7100153878");\n',
-         'void CameraFrustum153878(Self153878* self, World153878* world) __asm__("fn_7100153878"); '
+        ('void UpdateMainView(MainView* self, EntityWorld* world) __asm__("fn_7100153878");\n',
+         'void UpdateMainView(MainView* self, EntityWorld* world) __asm__("fn_7100153878"); '
          'extern "C" f32 mp4x_view_angle(const void* rig, const void* world, const void* object, f32 angle); '
          'extern "C" f32 mp4x_view_aspect(const void* world, const void* object, f32 aspect);\n'),
-        ('    fov = fov + o->mFov;\n', '    fov = mp4x_view_angle(self, world, o, fov + o->mFov); aspect = mp4x_view_aspect(world, o, aspect);\n')],
+        ('    fov = fov + entity->mFov;\n',
+         '    fov = mp4x_view_angle(self, world, entity, fov + entity->mFov); aspect = mp4x_view_aspect(world, entity, aspect);\n')],
     # what lies over the picture (the red of a hit) is drawn from a camera of its own, but with the projection of the main one
     'src/ctor/Ctor3323E4.cpp': [
         ('void Fn_71003323E4(Obj3323E4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5) __asm__("Fn_71003323E4");\n',

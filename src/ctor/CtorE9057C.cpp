@@ -30,7 +30,7 @@ u64 InitE9057C(ObjE9057C* self, u8* a1, u8* a2) {
         m13 = r0;
         m15 = 0;
     } else {
-        u8* t2 = (u8*)((u64)((u64)a1 + (((u64)v3 & 0x1FFFFull) << 4)));
+        u8* t2 = (u8*)((u64)((u64)a1 + (((u32)v3 & 0x1FFFFu) << 4)));
         u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
         u64 v4 = At<u64>(t3, 0);
         u64 m9;

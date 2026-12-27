@@ -11,16 +11,12 @@ struct RetD5BBCC {
     u8 mPad0[0x18];
 };
 
-RetD5BBCC Fn_7100D5BBCC(ObjD5BBCC* self, u64 a1) __asm__("Fn_7100D5BBCC");
+RetD5BBCC Fn_7100D5BBCC(ObjD5BBCC* self, u32 a1) __asm__("Fn_7100D5BBCC");
 
 // 0x7100D5BBCC
-RetD5BBCC Fn_7100D5BBCC(ObjD5BBCC* self, u64 a1) {
+[[gnu::cold]] RetD5BBCC Fn_7100D5BBCC(ObjD5BBCC* self, u32 a1) {
     RetD5BBCC ret;
-    if ((u32)a1 > 8) {
-        RawMemcpy(&ret, kIdentity44, 0x40);
-        return ret;
-    }
-    switch ((u32)a1) {
+    switch (a1) {
     case 0:
         {
             Mat44D5BCB4_SetFrom34(&ret, (u8*)self + 0xA0);
@@ -64,6 +60,11 @@ RetD5BBCC Fn_7100D5BBCC(ObjD5BBCC* self, u64 a1) {
     case 8:
         {
             RawMemcpy(&ret, (u8*)self + 0x1E0, 0x40);
+            return ret;
+        }
+    default:
+        {
+            RawMemcpy(&ret, kIdentity44, 0x40);
             return ret;
         }
     }

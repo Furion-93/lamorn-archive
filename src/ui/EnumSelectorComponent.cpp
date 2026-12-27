@@ -193,7 +193,7 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
 }
 
 // 0x7100920CA8
-[[gnu::noinline]] void CEnumSelectorComponent::SelectLowest(StateContext* ctx) {
+[[gnu::cold]] [[gnu::noinline]] void CEnumSelectorComponent::SelectLowest(StateContext* ctx) {
     s32 lowest = 0x7FFFFFFF;
     for (RBNode* node = mValues.mTree.leftmost; node; node = RBTreeNext(&mValues.mTree, node)) {
         s32 index = EnumValueMap::ValueOf(node).mIndex;
@@ -204,7 +204,7 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
 }
 
 // 0x710038BABC
-s32 CEnumSelectorComponent::GetSelectedValue() {
+[[gnu::cold]] s32 CEnumSelectorComponent::GetSelectedValue() {
     if (!mValues.Contains(mIndex))
         return 0;
     return EnumValueMap::ValueOf(Values()->FindAgain(mIndex).mNode).mValue;

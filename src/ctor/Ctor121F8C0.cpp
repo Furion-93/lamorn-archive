@@ -93,8 +93,8 @@ u32 Fn_710121F8C0(Obj121F8C0* self, u8* a1, u8* a2) {
     if ((u32)(v5 + 0x1u) == 0) {
         m148 = 0xFFFFFFFF;
     } else {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
-        u64 t9 = (u64)((u64)(u64)self + (t8 << 4));
+        u64 t8 = (u32)v5 & 0x1FFFFu;
+        u64 t9 = (u64)&((u8 (*)[16])((u64)self))[t8];
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v6 = At<u64>((void*)t10, 0x0);
         u32 m143;

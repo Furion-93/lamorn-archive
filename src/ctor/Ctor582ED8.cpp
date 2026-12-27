@@ -69,7 +69,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
             goto tail0;
         }
         {
-            u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
             u64 t2 = (u64)((u8*)t1) + 0x570160ull;
             u64 v2 = At<u64>((void*)t2, 0x0);
@@ -110,7 +110,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
         if ((u32)(v5 + 0x1u) == 0) {
             m52 = m12;
         } else {
-            u64 t4 = (u64)((u64)v5 & 0x1FFFFull);
+            u64 t4 = (u32)v5 & 0x1FFFFu;
             u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v6 = At<u64>((void*)t6, 0x0);
@@ -158,7 +158,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                 goto tail3;
             }
             {
-                u64 t8 = (u64)((u64)v11 & 0x1FFFFull);
+                u64 t8 = (u32)v11 & 0x1FFFFu;
                 u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
                 u64 t10 = (u64)((u8*)t9) + 0x570160ull;
                 u64 v12 = At<u64>((void*)t10, 0x0);
@@ -306,7 +306,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                                         goto tail20;
                                     }
                                     {
-                                        u64 t13 = (u64)((u64)v35 & 0x1FFFFull);
+                                        u64 t13 = (u32)v35 & 0x1FFFFu;
                                         u64 t14 = (u64)((Stride<16>*)(u64)a1 + t13);
                                         u64 t15 = (u64)((u8*)t14) + 0x570160ull;
                                         u64 v36 = At<u64>((void*)t15, 0x0);
@@ -340,7 +340,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                                         goto tail23;
                                     }
                                     {
-                                        u64 t17 = (u64)((u64)v42 & 0x1FFFFull);
+                                        u64 t17 = (u32)v42 & 0x1FFFFu;
                                         u64 t18 = (u64)((Stride<16>*)(u64)a1 + t17);
                                         u64 t19 = (u64)((u8*)t18) + 0x570160ull;
                                         u64 v43 = At<u64>((void*)t19, 0x0);
@@ -401,7 +401,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                                     goto tail27;
                                 }
                                 {
-                                    u64 t22 = (u64)((u64)v53 & 0x1FFFFull);
+                                    u64 t22 = (u32)v53 & 0x1FFFFu;
                                     u64 t23 = (u64)((Stride<16>*)(u64)a1 + t22);
                                     u64 t24 = (u64)((u8*)t23) + 0x570160ull;
                                     u64 v54 = At<u64>((void*)t24, 0x0);
@@ -435,7 +435,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                                     goto tail30;
                                 }
                                 {
-                                    u64 t26 = (u64)((u64)v60 & 0x1FFFFull);
+                                    u64 t26 = (u32)v60 & 0x1FFFFu;
                                     u64 t27 = (u64)((Stride<16>*)(u64)a1 + t26);
                                     u64 t28 = (u64)((u8*)t27) + 0x570160ull;
                                     u64 v61 = At<u64>((void*)t28, 0x0);
@@ -499,7 +499,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                                 goto tail34;
                             }
                             {
-                                u64 t31 = (u64)((u64)v72 & 0x1FFFFull);
+                                u64 t31 = (u32)v72 & 0x1FFFFu;
                                 u64 t32 = (u64)((Stride<16>*)(u64)a1 + t31);
                                 u64 t33 = (u64)((u8*)t32) + 0x570160ull;
                                 u64 v73 = At<u64>((void*)t33, 0x0);
@@ -533,7 +533,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                                 goto tail37;
                             }
                             {
-                                u64 t35 = (u64)((u64)v79 & 0x1FFFFull);
+                                u64 t35 = (u32)v79 & 0x1FFFFu;
                                 u64 t36 = (u64)((Stride<16>*)(u64)a1 + t35);
                                 u64 t37 = (u64)((u8*)t36) + 0x570160ull;
                                 u64 v80 = At<u64>((void*)t37, 0x0);
@@ -594,7 +594,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                             goto tail41;
                         }
                         {
-                            u64 t40 = (u64)((u64)v90 & 0x1FFFFull);
+                            u64 t40 = (u32)v90 & 0x1FFFFu;
                             u64 t41 = (u64)((Stride<16>*)(u64)a1 + t40);
                             u64 t42 = (u64)((u8*)t41) + 0x570160ull;
                             u64 v91 = At<u64>((void*)t42, 0x0);
@@ -628,7 +628,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                             goto tail44;
                         }
                         {
-                            u64 t44 = (u64)((u64)v97 & 0x1FFFFull);
+                            u64 t44 = (u32)v97 & 0x1FFFFu;
                             u64 t45 = (u64)((Stride<16>*)(u64)a1 + t44);
                             u64 t46 = (u64)((u8*)t45) + 0x570160ull;
                             u64 v98 = At<u64>((void*)t46, 0x0);
@@ -694,7 +694,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                         goto tail48;
                     }
                     {
-                        u64 t50 = (u64)((u64)v109 & 0x1FFFFull);
+                        u64 t50 = (u32)v109 & 0x1FFFFu;
                         u64 t51 = (u64)((Stride<16>*)(u64)a1 + t50);
                         u64 t52 = (u64)((u8*)t51) + 0x570160ull;
                         u64 v110 = At<u64>((void*)t52, 0x0);
@@ -728,7 +728,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                         goto tail51;
                     }
                     {
-                        u64 t54 = (u64)((u64)v116 & 0x1FFFFull);
+                        u64 t54 = (u32)v116 & 0x1FFFFu;
                         u64 t55 = (u64)((Stride<16>*)(u64)a1 + t54);
                         u64 t56 = (u64)((u8*)t55) + 0x570160ull;
                         u64 v117 = At<u64>((void*)t56, 0x0);
@@ -768,7 +768,7 @@ u64 Fn_7100582ED8(Obj582ED8* self, u64 a1, u64 a2) {
                 goto tail54;
             }
             {
-                u64 t59 = (u64)((u64)v122 & 0x1FFFFull);
+                u64 t59 = (u32)v122 & 0x1FFFFu;
                 u64 t60 = (u64)((Stride<16>*)(u64)a1 + t59);
                 u64 t61 = (u64)((u8*)t60) + 0x570160ull;
                 u64 v123 = At<u64>((void*)t61, 0x0);

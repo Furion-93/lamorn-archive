@@ -57,7 +57,7 @@ Vec3_5417D8 Fn_71005417D8(Obj5417D8* self, u8* a1, u64 a2, u64 a3) {
             m18 = (u64)self;
         } else {
             u32 v6 = At<u32>(m1, 0);
-            u64 t3 = (u64)v6 & 0x1FFFFull;
+            u64 t3 = (u32)v6 & 0x1FFFFu;
             u8* t4 = (u8*)((u64)a1 + (t3 << 4));
             u64 t5 = (u64)(t4) + 0x570160ull;
             u64 v7 = At<u64>(t5, 0);

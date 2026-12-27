@@ -53,7 +53,7 @@ u64 Init4AA564(Obj4AA564* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5) {
     if ((u32)(v0 + 0x1u) == 0) {
         m201 = (u64)(u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m195;
@@ -190,7 +190,7 @@ u64 Init4AA564(Obj4AA564* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5) {
                                         m136 = v20;
                                         m137 = 1.0f;
                                     } else {
-                                        u64 t23 = (u64)((u64)v26 & 0x1FFFFull);
+                                        u64 t23 = (u32)v26 & 0x1FFFFu;
                                         u64 t25 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t23];
                                         u64 v27 = At<u64>((void*)t25, 0x0);
                                         f32 m129;
@@ -339,7 +339,7 @@ u64 Init4AA564(Obj4AA564* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5) {
                                                         if ((u32)(v46 + 0x1u) == 0) {
                                                             m81 = m20;
                                                         } else {
-                                                            u64 t60 = (u64)((u64)v46 & 0x1FFFFull);
+                                                            u64 t60 = (u32)v46 & 0x1FFFFu;
                                                             u64 t62 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t60];
                                                             u64 v47 = At<u64>((void*)t62, 0x0);
                                                             f32 m73;

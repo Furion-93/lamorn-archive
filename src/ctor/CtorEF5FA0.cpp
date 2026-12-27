@@ -1,7 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern u8 G_71013CFB98[] __asm__("g_71013CFB98");
 
 struct ObjEF5FA0;
 
@@ -65,6 +64,8 @@ void* Fn_7100EF5FA0(ObjEF5FA0* self, u64 a1) {
             {
                 return (u8*)self + 0x3F0;
             }
+        default:
+            __builtin_unreachable();
         }
     }
     tail0:;

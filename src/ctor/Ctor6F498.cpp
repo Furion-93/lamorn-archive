@@ -174,7 +174,7 @@ Floats3f Fn_710006F498(Obj6F498* self, u8* a1, f32 f0) {
                 m141 = JUNK_S(1);
                 m142 = JUNK_S(2);
             } else {
-                u64 t5 = (u64)((u64)v13 & 0x1FFFFull);
+                u64 t5 = (u32)v13 & 0x1FFFFu;
                 u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
                 u64 v14 = At<u64>((void*)t7, 0x0);
                 u64 m135;

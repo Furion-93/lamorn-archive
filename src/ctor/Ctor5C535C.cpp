@@ -47,7 +47,7 @@ u64 Init5C535C(Obj5C535C* self, u8* a1) {
         Fn_71005C5AF0(self);
         u8* v0 = (u8*)self->mUnk30;
         if (At<u64>(v0, 0x18) != 0) {
-            u8* t1 = (u8*)((u64)((u64)a1 + (((u64)self->mUnkD8 & 0x1FFFFull) << 4)));  // warm 1
+            u8* t1 = (u8*)((u64)((u64)a1 + (((u32)self->mUnkD8 & 0x1FFFFu) << 4)));  // warm 1
             u64 v3 = At<u64>(t1 + (u64)0x570160ull, 0x0);  // warm 1
             u8* v4 = At<u8*>(v3, 0);  // warm 1
             ((void (*)(u64))At<u64>(v4, 0x10))(v3);  // warm 1
@@ -83,7 +83,7 @@ u64 Init5C535C(Obj5C535C* self, u8* a1) {
         if ((u32)(v11 + 1) == 0) {
             m18 = m4;
         } else {
-            u8* t4 = (u8*)((u64)((u64)a1 + (((u64)v11 & 0x1FFFFull) << 4)));
+            u8* t4 = (u8*)((u64)((u64)a1 + (((u32)v11 & 0x1FFFFu) << 4)));
             u64 v12 = At<u64>(t4 + (u64)0x570160ull, 0x0);
             u64 m16;
             if (v12 == 0) {

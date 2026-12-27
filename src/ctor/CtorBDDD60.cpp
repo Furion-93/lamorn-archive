@@ -144,9 +144,9 @@ u64 InitBDDD60(ObjBDDD60* self, u8* a1) {
         u64 m27;
         u64 m25;
         u64 l2 = m23;
-        u64 l3 = m24;
+        u32 l3 = m24;
         u64 l4 = 0x0;
-        u64 l5 = (u64)v16;
+        u32 l5 = (u64)v16;
         for (;;) {
             u64 v17 = At<u64>((void*)v15, 0xF0);
             u64 t12 = (u64)&((f32*)((u8*)v17))[l4];
@@ -202,8 +202,8 @@ u64 InitBDDD60(ObjBDDD60* self, u8* a1) {
     u32 v25 = At<u32>((void*)m33, 0x0);
     u64 m43;
     if ((u32)(v25 + 0x1u) != 0) {
-        u64 t15 = (u64)((u64)v25 & 0x1FFFFull);
-        u64 t16 = (u64)((u64)(u64)m32 + (t15 << 4));
+        u64 t15 = (u32)v25 & 0x1FFFFu;
+        u64 t16 = (u64)&((u8 (*)[16])((u64)m32))[t15];
         u64 t17 = (u64)((u8*)t16) + 0x570160ull;
         u64 v26 = At<u64>((void*)t17, 0x0);
         u64 m41;

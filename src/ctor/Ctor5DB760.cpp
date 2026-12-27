@@ -33,7 +33,7 @@ u64 Fn_71005DB760(Obj5DB760* self, u8* a1, u64 a2, f32 f0) {
     if ((u32)((u32)a2 + 0x1u) == 0) {
         m189 = 0x0;
     } else {
-        u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+        u64 t0 = (u32)a2 & 0x1FFFFu;
         u64 t1 = (u64)((u64)((u64)a1 + 0x570160) + (t0 << 4));
         u64 v0 = At<u64>((void*)t1, 0x0);
         u64 m180;
@@ -120,7 +120,7 @@ u64 Fn_71005DB760(Obj5DB760* self, u8* a1, u64 a2, f32 f0) {
                             if ((u32)(v13 + 0x1u) == 0) {
                                 m135 = 0x0;
                             } else {
-                                u64 t11 = (u64)((u64)v13 & 0x1FFFFull);
+                                u64 t11 = (u32)v13 & 0x1FFFFu;
                                 u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                                 u64 v14 = At<u64>((void*)t13, 0x0);
                                 u64 m127;
@@ -185,7 +185,7 @@ u64 Fn_71005DB760(Obj5DB760* self, u8* a1, u64 a2, f32 f0) {
                                                                         if ((u32)(v26 + 0x1u) == 0) {
                                                                             m51 = 0x0;
                                                                         } else {
-                                                                            u64 t16 = (u64)((u64)v26 & 0x1FFFFull);
+                                                                            u64 t16 = (u32)v26 & 0x1FFFFu;
                                                                             u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
                                                                             u64 v27 = At<u64>((void*)t18, 0x0);
                                                                             u32 m44;

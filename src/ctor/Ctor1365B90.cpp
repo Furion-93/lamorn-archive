@@ -33,7 +33,7 @@ u64 Fn_7101365B90(Obj1365B90* self, u64 a1, u64 a2, f32 f0) {
         return (u64)self;
     }
     if ((u32)a2 == 1) {
-        u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnk44 & 0x1FFFFull));  // cold
+        u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk44 & 0x1FFFFu));  // cold
         u64 t2 = (u64)(t1) + 0x570160ull;  // cold
         u64 v2 = At<u64>(t2, 0);  // cold
         Floats3f r0 = ((Floats3f (*)(u64))VtableEntry(v2, 0x10))(v2);  // cold

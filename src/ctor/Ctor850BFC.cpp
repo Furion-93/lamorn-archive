@@ -85,8 +85,8 @@ void Init850BFC(Obj850BFC* self, u8* a1, u64 a2) {
     if (!(t2 == 0)) {
         At<void*>(frame, 0x8) = (u8*)self + 0x8;
         u64 v7 = (u64)Got_7101822E08;
-        u64 l0 = m4;
-        u64 l1 = 0x0;
+        u32 l0 = m4;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v8 = (u32)At<u8>(a1, 0x29);
             At<u32>(frame, 0x10) = 0x0;
@@ -170,8 +170,8 @@ void Init850BFC(Obj850BFC* self, u8* a1, u64 a2) {
                             u64 r9 = p9.x;
                             u64 y9 = p9.y;
                             if (!((u32)r9 == 0)) {
-                                u64 l2 = y9;
-                                u64 l3 = (u64)(u32)r9;
+                                u32 l2 = y9;
+                                u32 l3 = (u64)(u32)r9;
                                 for (;;) {
                                     u32 v23 = self->mUnk198;
                                     u32 v24 = self->mUnk19C;

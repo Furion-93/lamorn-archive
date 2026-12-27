@@ -171,8 +171,8 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                     goto tail9;
                 }
                 {
-                    u64 t6 = (u64)((u64)v27 & 0x1FFFFull);
-                    u64 t7 = (u64)((u64)(u64)a1 + (t6 << 4));
+                    u64 t6 = (u32)v27 & 0x1FFFFu;
+                    u64 t7 = (u64)&((u8 (*)[16])((u64)a1))[t6];
                     u64 t8 = (u64)((u8*)t7) + 0x570160ull;
                     u64 v28 = At<u64>((void*)t8, 0x0);
                     if (v28 == 0) {
@@ -271,8 +271,8 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                     if ((u32)(v45 + 0x1u) == 0) {
                         goto tail12;
                     }
-                    u64 t11 = (u64)((u64)v45 & 0x1FFFFull);
-                    u64 t12 = (u64)((u64)(u64)a1 + (t11 << 4));
+                    u64 t11 = (u32)v45 & 0x1FFFFu;
+                    u64 t12 = (u64)&((u8 (*)[16])((u64)a1))[t11];
                     u64 t13 = (u64)((u8*)t12) + 0x570160ull;
                     u64 v46 = At<u64>((void*)t13, 0x0);
                     if (v46 == 0) {
@@ -326,9 +326,8 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                     if ((u32)(v63 + 0x1u) == 0) {
                         goto tail12;
                     }
-                    u64 t15 = (u64)((u64)v63 & 0x1FFFFull);
-                    u64 t16 = (u64)(t15 << 4);
-                    u64 t17 = (u64)((u8*)a1 + 0x570160) + t16;
+                    u64 t15 = (u32)v63 & 0x1FFFFu;
+                    u64 t17 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t15];
                     u64 v64 = At<u64>((void*)t17, 0x0);
                     if (v64 == 0) {
                         goto tail12;
@@ -353,9 +352,8 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                         m23 = m22;
                     } else {
                         u32 v70 = At<u32>((void*)v1, 0x8);
-                        u64 t19 = (u64)((u64)v70 & 0x1FFFFull);
-                        u64 t20 = (u64)(t19 << 4);
-                        u64 t21 = (u64)((u8*)a1 + 0x570160) + t20;
+                        u64 t19 = (u32)v70 & 0x1FFFFu;
+                        u64 t21 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t19];
                         u64 v71 = At<u64>((void*)t21, 0x0);
                         m23 = v71;
                     }
@@ -462,8 +460,8 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                     if ((u32)(v102 + 0x1u) == 0) {
                         goto tail12;
                     }
-                    u64 t73 = (u64)((u64)v102 & 0x1FFFFull);
-                    u64 t74 = (u64)((u64)(u64)a1 + (t73 << 4));
+                    u64 t73 = (u32)v102 & 0x1FFFFu;
+                    u64 t74 = (u64)&((u8 (*)[16])((u64)a1))[t73];
                     u64 t75 = (u64)((u8*)t74) + 0x570160ull;
                     u64 v103 = At<u64>((void*)t75, 0x0);
                     if (v103 == 0) {
@@ -566,10 +564,10 @@ void* InitE8D2CC(ObjE8D2CC* self, u8* a1, f32 f0, f32 f1) {
                 At<f32>(frame, 0x1C) = v122;
                 u64 t78 = (u64)((v134 == 0x0ull) ? t77 : (u64)((u64)v134 + 0x18));
                 u32 v135 = At<u32>((void*)t78, 0x0);
-                u64 t79 = (u64)((u64)v135 & 0x1FFFFull);
+                u64 t79 = (u32)v135 & 0x1FFFFu;
                 At<u64>(frame, 0x0) = (u64)__builtin_bit_cast(u32, v125);
                 At<u64>(frame, 0x8) = 0x0;
-                u64 t80 = (u64)((u64)(u64)a1 + (t79 << 4));
+                u64 t80 = (u64)&((u8 (*)[16])((u64)a1))[t79];
                 u64 t81 = (u64)((u8*)t80) + 0x570160ull;
                 u64 v136 = At<u64>((void*)t81, 0x0);
                 u64 r0 = Fn_FindPreferredTarget(v136, a1);

@@ -19,21 +19,21 @@ struct Obj752B14 {
 f32 Fn_7100752B14(Obj752B14* self, f32 f0) __asm__("Fn_7100752B14");
 
 // 0x7100752B14
-f32 Fn_7100752B14(Obj752B14* self, f32 f0) {
+f32 Fn_7100752B14(Obj752B14* self, f32 f0) {  // hot
     f32 t0 = self->mUnkA4 + f0;
     f32 m17;
     u64 m25;
     if (t0 >= 0.0f) {
-        m17 = 1.0f;  // cold
-        m25 = (u64)self;  // cold
+        m17 = 1.0f;
+        m25 = (u64)self;
     } else {
         f32 m0;
         u64 m8;
         if (!(t0 <= -95.0f)) {
-            f32 r0 = powf(10.0f, t0 * G_71013BEA00);  // cold
-            u64 xj0_0 = JUNK_X(0);  // cold
-            m0 = r0;  // cold
-            m8 = xj0_0;  // cold
+            f32 r0 = powf(10.0f, t0 * G_71013BEA00);  // count 197
+            u64 xj0_0 = JUNK_X(0);  // count 197
+            m0 = r0;
+            m8 = xj0_0;
         } else {
             m0 = 0.0f;
             m8 = (u64)self;
@@ -41,14 +41,14 @@ f32 Fn_7100752B14(Obj752B14* self, f32 f0) {
         m17 = m0;
         m25 = m8;
     }
-    f32 v2 = At<f32>(G_7101826964, 0);
-    f32 v3 = At<f32>(G_7101826964, 0x8);
-    u64 v4 = G_7101850DF8;
-    f32 m33;
-    if (v4 == 0) {
-        m33 = 0.0f;  // cold
+    f32 v2 = At<f32>(G_7101826964, 0);  // count 100000
+    f32 v3 = At<f32>(G_7101826964, 0x8);  // count 100000
+    u64 v4 = G_7101850DF8;  // count 100000
+    f32 m33;  // count 100000
+    if (v4 == 0) {  // count 100000
+        m33 = 0.0f;
     } else {
-        m33 = At<f32>(v4, 0x390) * At<f32>(v4, 0x394);
+        m33 = At<f32>(v4, 0x390) * At<f32>(v4, 0x394);  // count 100000
     }
-    return (m17 * (v2 * v3)) * m33;
+    return (m17 * (v2 * v3)) * m33;  // count 100000
 }

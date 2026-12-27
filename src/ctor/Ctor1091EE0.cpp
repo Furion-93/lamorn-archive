@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/InlineRelease.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -38,7 +39,7 @@ void Fn_7101091EE0(Obj1091EE0* self, Arg1_1091EE0* a1) __asm__("Fn_7101091EE0");
 
 // 0x7101091EE0
 void Fn_7101091EE0(Obj1091EE0* self, Arg1_1091EE0* a1) {
-    alignas(16) u8 frame[0x20];
+    alignas(16) u8 frame[0x10];
     Fn_71011D5CE4((u8*)self + 0x8, (u8*)a1 + 0x8);
     u64 v0 = (u64)(s32)self->mUnk20;
     Fn_7100F5D144((u8*)a1 + 0x10, v0);
@@ -53,8 +54,9 @@ void Fn_7101091EE0(Obj1091EE0* self, Arg1_1091EE0* a1) {
             u64 m1;
             u64 m0;
             if (v4 == 0) {
-                m1 = 0;
-                m0 = v2;
+                asm("");  // warm 300
+                m1 = 0;  // warm 300
+                m0 = v2;  // warm 300
             } else {
                 new (frame) Result(((Result (*)(u64))VtableEntry(v4, 0x20))(v4));
                 u64 v7 = At<u64>(frame, 0);
@@ -72,12 +74,12 @@ void Fn_7101091EE0(Obj1091EE0* self, Arg1_1091EE0* a1) {
             if (v10 == m1) {
                 m24 = m0;
             } else {
-                if ((s32)DROP_REF_COUNT(At<u64>(t6, 0x8)) <= 0) {
-                    u64 v12 = At<u64>(t6, 0x8);
-                    ((void (*)(u64))VtableEntry(v12, 0x8))(v12);
-                }
+                u8* ref1 = (u8*)t6 + 0x8;
+                ReleaseRefAt(ref1);
+                asm("" : "+r"(ref1));
                 At<u64>(t6, 0) = m1;
-                At<u64>(t6, 0x8) = m0;
+                asm volatile("" ::: "memory");
+                At<u64>(ref1, 0) = m0;
                 ADD_REF_COUNT(v2);
                 m24 = v2;
             }

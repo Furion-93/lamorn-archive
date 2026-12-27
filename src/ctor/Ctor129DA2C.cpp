@@ -81,7 +81,7 @@ u32 Fn_710129DA2C(Obj129DA2C* self, u8* a1) {
     if ((u32)(v6 + 0x1u) == 0) {
         m143 = 0x0;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v7 = At<u64>((void*)t10, 0x0);
         u32 m137;
@@ -123,7 +123,7 @@ u32 Fn_710129DA2C(Obj129DA2C* self, u8* a1) {
                                 if ((u32)(v17 + 0x1u) == 0) {
                                     m50 = 0x0;
                                 } else {
-                                    u64 t12 = (u64)((u64)v17 & 0x1FFFFull);
+                                    u64 t12 = (u32)v17 & 0x1FFFFu;
                                     u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
                                     u64 v18 = At<u64>((void*)t14, 0x0);
                                     u32 m43;
@@ -218,7 +218,7 @@ u32 Fn_710129DA2C(Obj129DA2C* self, u8* a1) {
                                     if ((u32)(v33 + 0x1u) == 0) {
                                         m92 = 0x0;
                                     } else {
-                                        u64 t20 = (u64)((u64)v33 & 0x1FFFFull);
+                                        u64 t20 = (u32)v33 & 0x1FFFFu;
                                         u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                         u64 v34 = At<u64>((void*)t22, 0x0);
                                         u32 m85;

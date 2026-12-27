@@ -459,7 +459,7 @@ void Init5D9FF0(Obj5D9FF0* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 m152;
         f32 m153;
         if ((u32)(v39 + 0x1u) != 0) {
-            u64 t31 = (u64)((u64)v39 & 0x1FFFFull);
+            u64 t31 = (u32)v39 & 0x1FFFFu;
             u64 t32 = (u64)&((Stride<16>*)(m29))[t31];
             u64 t33 = (u64)((u8*)t32) + 0x570160ull;
             u64 v40 = At<u64>((void*)t33, 0x0);

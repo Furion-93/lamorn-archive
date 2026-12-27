@@ -134,8 +134,8 @@ Floats3f Init2560E0(Obj2560E0* self, u64 a1, u8* a2, f32 f0, f32 f1) {
   m611 = vsetq_lane_f32(v6, vdupq_n_f32(0), 0);
   m621 = (u64)(u64)self;
  } else {
-  u64 t5 = (u64)((u64)v7 & 0x1FFFFull);
-  u64 t6 = (u64)((u64)a1 + (t5 << 4));
+  u64 t5 = (u32)v7 & 0x1FFFFu;
+  u64 t6 = (u64)&((u8 (*)[16])(a1))[t5];
   u64 t7 = (u64)((u8*)t6) + 0x570160ull;
   u64 v8 = At<u64>((void*)t7, 0x0);
   v4f m575;

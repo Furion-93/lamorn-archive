@@ -101,7 +101,7 @@ u64 GetCD8CBC(ObjCD8CBC* self, u8* a1) {
                 if ((u32)(v21 + 1) == 0) {
                     m94 = l3;
                 } else {
-                    u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v21 & 0x1FFFFull)]);
+                    u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v21 & 0x1FFFFu)]);
                     u64 v22 = At<u64>(t13, 0);
                     u64 m86;
                     if (v22 == 0) {

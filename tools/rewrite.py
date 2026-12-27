@@ -476,8 +476,35 @@ def sources(want):
     return out
 
 
+def line_now(path, start, addr):
+    """the definition's line now: a match written before in the same file may have moved it"""
+    with open(path, encoding='utf-8') as f:
+        lines = f.read().split('\n')
+    if 'lifted' in path.split(os.sep):
+        heads = [i for i, x in enumerate(lines) if x.startswith('// 0x%X' % addr)]
+        return next(j for j in range(heads[0] + 1, heads[0] + 6) if lines[j].endswith('{') or '{  //' in lines[j])
+    heads = [i for i, x in enumerate(lines) if re.match(r'\s*//\s*0x%X\b' % addr, x, re.I)]
+    for i in heads:
+        j = i + 1
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        if j < len(lines) and refit.pgo.body_counts(lines, j):
+            return j
+    return start
+
+
+def opened(cls, path, start, addr):
+    for again in range(4):  # another function of the file may be written between the two reads
+        try:
+            return cls(path, line_now(path, start, addr), refit._W['by'][addr], refit._W)
+        except ValueError:
+            if again == 3:
+                raise
+            time.sleep(0.2)
+
+
 def _work(path, start, addr, seconds, max_score):
-    t = Rewriter(path, start, refit._W['by'][addr], refit._W)
+    t = opened(Rewriter, path, start, addr)
     try:
         first, best, state = t.run(seconds, max_score)
     finally:
@@ -507,8 +534,9 @@ def apply(path, old, new, outer, need):
         text = text.replace(was + nl, now + nl)
     if need and 'util/Opaque.h' not in text:
         text = text.replace('#include', INCLUDE + nl + '#include', 1)
-    with open(path, 'w', encoding='utf-8', newline='') as f:
+    with open(path + '.new', 'w', encoding='utf-8', newline='') as f:
         f.write(text)
+    os.replace(path + '.new', path)  # the workers read the file meanwhile
     return True
 
 

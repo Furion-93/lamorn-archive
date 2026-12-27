@@ -13,12 +13,12 @@ u32 GetEE9620(ObjEE9620* self, u64 a1);
 u32 GetEE9620(ObjEE9620* self, u64 a1) {
     u32 v0 = self->mUnk38;
     u32 m84;
-    u64 m85;
+    u32 m85;
     if ((u32)(v0 + 1) == 0) {
         m84 = 0;
         m85 = 0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u8* t2 = (u8*)((u64)((u8*)t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);

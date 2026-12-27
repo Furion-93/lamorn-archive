@@ -24,10 +24,10 @@ struct RetEF523C {
     u8 mPad0[0x18];
 };
 
-RetEF523C GetEF523C(ObjEF523C* self, u64 a1, u64 a2, u64 a3);
+RetEF523C GetEF523C(ObjEF523C* self, u32 a1, u64 a2, u32 a3) __asm__("_Z9GetEF523CP9ObjEF523Cmmm");
 
 // 0x7100EF523C
-RetEF523C GetEF523C(ObjEF523C* self, u64 a1, u64 a2, u64 a3) {
+RetEF523C GetEF523C(ObjEF523C* self, u32 a1, u64 a2, u32 a3) {
     RetEF523C ret;
     bool r0 = Fn_71009568DC(a2, 0xA54DA096);
     if (!r0) {
@@ -41,18 +41,18 @@ RetEF523C GetEF523C(ObjEF523C* self, u64 a1, u64 a2, u64 a3) {
                     return ret;
                 }
                 u64 r5 = Fn_7100EB99F8(a2);
-                new (&ret) Result(Fn_7100EF5484(self, (u64)(u32)a1, r5, (u64)(u32)a3));
+                new (&ret) Result(Fn_7100EF5484(self, (u64)a1, r5, (u64)a3));
                 return ret;
             }
             u64 r7 = Fn_7100EB93C8(a2);
-            new (&ret) Result(Fn_7100EF5414(self, (u64)(u32)a1, r7, (u64)(u32)a3));
+            new (&ret) Result(Fn_7100EF5414(self, (u64)a1, r7, (u64)a3));
             return ret;
         }
         u64 r9 = Fn_7100EB8E54(a2);
-        new (&ret) Result(Fn_7100EF53D0(self, (u64)(u32)a1, r9));
+        new (&ret) Result(Fn_7100EF53D0(self, (u64)a1, r9));
         return ret;
     }
     u64 r11 = Fn_7100EB89A4(a2);
-    new (&ret) Result(Fn_7100EF538C(self, (u64)(u32)a1, r11));
+    new (&ret) Result(Fn_7100EF538C(self, (u64)a1, r11));
     return ret;
 }

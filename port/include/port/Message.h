@@ -26,6 +26,9 @@ bool GameText(const std::string& key, std::u16string* text);  // false: not one 
 // Only for whoever calls Next
 void Progress(const char* key, const std::string& value = "", int percent = -1);
 
+// A clock in the same corner, for as long as it is called: gone after a second without. Any thread
+void Clock(double seconds);
+
 // The only line while the game stands still, also with settings::Messages off; null: it goes on. Any thread
 void Hold(const char* key);
 bool Ready();  // the font is there

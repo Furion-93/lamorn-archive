@@ -21,16 +21,19 @@ struct OwnerF0153C {
     f32 SnapOffset(s32 level, f32 key);  // 0x7100F0153C
 };
 
-// m: block layout only (the original places the found block after the ret; markers had no effect)
 // 0x7100F0153C
 [[gnu::cold]] f32 OwnerF0153C::SnapOffset(s32 level, f32 key) {
     EntryF0153C** it = mEntries;
-    for (EntryF0153C** end = it + mCount; it != end; ++it) {
+    EntryF0153C** end = it + mCount;
+    if (it != end) {
+    do {
         EntryF0153C* e = *it;  // cold
         if (e && e->mKey == key) {  // cold
             f32 v = e->mValue;  // cold
             return v - SnapToGrid1947C4(e->mTrack, level, v);  // cold
         }
+        ++it;
+    } while (it != end);
     }
     return 0.0f;
 }

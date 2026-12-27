@@ -365,7 +365,7 @@ Ret22245C Fn_710022245C(Obj22245C* self, u64 a1, u64 a2, u64 a3) {
                         m92 = m65;
                         goto tail23;
                     } else {
-                        u64 t54 = (u64)((u64)v55 & 0x1FFFFull);
+                        u64 t54 = (u32)v55 & 0x1FFFFu;
                         u64 t55 = (u64)((Stride<16>*)(u64)a1 + t54);
                         u64 t56 = (u64)((u8*)t55) + 0x570160ull;
                         u64 v56 = At<u64>((void*)t56, 0x0);

@@ -46,7 +46,7 @@ void Fn_7100597F08(Obj597F08* self, u8* a1, u64 a2) {
     f32 t0 = r0 * r1.f0;
     f32 t1 = r0 * r1.f1;
     f32 t2 = r0 * r1.f2;
-    u64 t3 = (u64)self->mUnkC0 & 0x1FFFFull;
+    u64 t3 = (u32)self->mUnkC0 & 0x1FFFFu;
     f32 t4 = v2 * t0;
     f32 t5 = v2 * t1;
     f32 t6 = v2 * t2;
@@ -70,7 +70,7 @@ void Fn_7100597F08(Obj597F08* self, u8* a1, u64 a2) {
     At<f32>(loc8, 0x4) = r4.f1;
     At<f32>(loc8, 0x8) = r4.f2;
     Floats2f r5 = Fn_7100598040(self, loc8);
-    u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnkBC & 0x1FFFFull)];
+    u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnkBC & 0x1FFFFu)];
     u64 v11 = At<u64>(t14, 0);
     ((void (*)(u64))VtableEntry(v11, 0x10))(v11);
     u64 v14 = At<u64>(v11, 0x260);

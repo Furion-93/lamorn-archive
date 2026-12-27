@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
@@ -22,8 +23,8 @@ u32 Init86E180(Obj86E180* self, u8* a1);
 
 // 0x710086E180
 u32 Init86E180(Obj86E180* self, u8* a1) {
-    alignas(8) u8 loc0[0x8];
-    alignas(8) u8 loc8[0xA8];
+    alignas(4) u8 loc0[0x8];
+    alignas(4) u8 loc8[0xA8];
     u8* t0 = (u8*)((u64)(At<u8*>(At<u8*>(a1, 0x10), 0x8)) + 0x7F5D0ull);
     u8* v2 = At<u8*>(t0, 0);
     u32 v3 = At<u32>(v2, 0x218);
@@ -46,11 +47,7 @@ u32 Init86E180(Obj86E180* self, u8* a1) {
                 At<u64>(loc8, 0x38) = 0;
                 At<void*>(loc8, 0x40) = kEmptyOwner;
                 ADD_REF_COUNT(kEmptyOwner);
-                u8* v7 = (u8*)self->mUnk20;
-                At<u32>(loc8, 0) = self->mUnk18;
-                u64 v9 = At<u64>(v7, 0x38);
-                At<u8>(loc8, 0x34) = 1;
-                RawMemcpy(loc8 + 0x4, v9, 0x30);
+                new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
                 FireConnection(self, a1, l1, loc8 + 0x38, loc8);
                 u8* v10 = At<u8*>(loc8, 0x40);
                 u32 m3;

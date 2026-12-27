@@ -81,7 +81,7 @@ void Fn_710024AFF0(Obj24AFF0* self, u64 a1, u32 a2, u32 a3, f32 f0) {
     u32 v9 = self->mUnk38;
     f32 v10 = At<f32>((void*)t8, 0x0);
     f32 v11 = At<f32>((void*)t8, 0x4);
-    u64 t9 = (u64)((u64)v9 & 0x1FFFFull);
+    u64 t9 = (u32)v9 & 0x1FFFFu;
     f32 v12 = At<f32>((void*)t8, 0x10);
     f32 v13 = At<f32>((void*)t8, 0x14);
     u64 t10 = (u64)((Stride<16>*)(u64)a1 + t9);

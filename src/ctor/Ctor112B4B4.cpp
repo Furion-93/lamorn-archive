@@ -102,7 +102,7 @@ Ret112B4B4 Init112B4B4(Obj112B4B4* self, u8* a1, u8* a2, u64 a3) {
         m122 = 0x0;  // cold
         m119 = (u64)(u64)self;  // cold
     } else {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t8 = (u32)v5 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v6 = At<u64>((void*)t10, 0x0);
         u32 m114;
@@ -153,7 +153,7 @@ Ret112B4B4 Init112B4B4(Obj112B4B4* self, u8* a1, u8* a2, u64 a3) {
                                 if ((u32)(v13 + 0x1u) == 0) {  // cold
                                     m41 = 0x0;  // cold
                                 } else {
-                                    u64 t12 = (u64)((u64)v13 & 0x1FFFFull);  // cold
+                                    u64 t12 = (u32)v13 & 0x1FFFFu;  // cold
                                     u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];  // cold
                                     u64 v14 = At<u64>((void*)t14, 0x0);  // cold
                                     u64 m34;  // cold
@@ -308,7 +308,7 @@ Ret112B4B4 Init112B4B4(Obj112B4B4* self, u8* a1, u8* a2, u64 a3) {
                                 m64 = v49;
                             }
                             u32 v52 = At<u32>((void*)v6, 0x38);
-                            u64 t36 = (u64)((u64)v52 & 0x1FFFFull);
+                            u64 t36 = (u32)v52 & 0x1FFFFu;
                             u64 t38 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t36];
                             u64 v53 = At<u64>((void*)t38, 0x0);
                             u64 v54 = At<u64>((void*)v53, 0x0);

@@ -37,7 +37,7 @@ bool IsFlatFilter(const MixerFilter* f) {
 
 // 0x7100DCC0B4: a filter below the Nyquist frequency
 bool IsValidFilter(const MixerFilter* f, u32 sampleRate) {
-    return (f->mFrequency < (f32)(sampleRate >> 1)) & (f->mType < 11);
+    return (f->mType < 11) & (f->mFrequency < (f32)(sampleRate >> 1));
 }
 
 // 0x7100181040: merge f into a filter of the voice: 0 different kinds, 1 replaced (or nothing to

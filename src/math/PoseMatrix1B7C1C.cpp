@@ -1,23 +1,16 @@
-// The 3x4 matrix of a pose: rotation from its quaternion, translation from its double precision
-// position relative to a double precision origin. Names are guesses.
-#include "math/Transform.h"
+// Where a body of the physics is after the last step, as a matrix. The position is kept in f64, the matrix has it
+// relative to an origin. Names are guesses.
+#include "physics/Physics.h"
 
-struct Pose1B7C1C {
-    u8 _0[0x28];
-    f64 mPos[3];     // 0x28
-    f32 mRot[4];     // 0x40, w x y z
-    u8 _50[0x120 - 0x50];
-    f64 mOrigin[3];  // 0x120
-
-    Matrix34 GetMatrix() const;  // 0x71001B7C1C
-};
+phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
 
 // m: instruction scheduling differs.
 // 0x71001B7C1C
-Matrix34 Pose1B7C1C::GetMatrix() const {
-    Matrix34 r;
-    r.m[0][3] = (f32)(mPos[0] - mOrigin[0]);
-    f32 w = mRot[0], x = mRot[1], y = mRot[2], z = mRot[3];
+phys::Matrix GetMatrix(const phys::Body* body) {
+    const phys::MotionState& now = body->mNow;
+    phys::Matrix r;
+    r.m[0][3] = (f32)(now.mPos[0] - now.mOrigin[0]);
+    f32 w = now.mRot.w, x = now.mRot.x, y = now.mRot.y, z = now.mRot.z;
     f32 x2 = x + x;
     f32 y2 = y + y;
     f32 z2 = z + z;
@@ -36,10 +29,10 @@ Matrix34 Pose1B7C1C::GetMatrix() const {
     r.m[1][0] = xy + wz;
     r.m[1][1] = 1.0f - xx - zz;
     r.m[1][2] = yz - wx;
-    r.m[1][3] = (f32)(mPos[1] - mOrigin[1]);
+    r.m[1][3] = (f32)(now.mPos[1] - now.mOrigin[1]);
     r.m[2][0] = xz - wy;
     r.m[2][1] = wx + yz;
     r.m[2][2] = 1.0f - xx - yy;
-    r.m[2][3] = (f32)(mPos[2] - mOrigin[2]);
+    r.m[2][3] = (f32)(now.mPos[2] - now.mOrigin[2]);
     return r;
 }

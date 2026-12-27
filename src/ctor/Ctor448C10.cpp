@@ -81,7 +81,7 @@ u32 Get448C10(Obj448C10* self, u8* a1) {
     if ((u32)(v6 + 0x1u) == 0) {
         m274 = 0x0;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v7 = At<u64>((void*)t10, 0x0);
         u32 m270;
@@ -334,7 +334,7 @@ u32 Get448C10(Obj448C10* self, u8* a1) {
                                         }
                                         m240 = m75;
                                     } else {
-                                        u64 t61 = (u64)((u64)v35 & 0x1FFFFull);
+                                        u64 t61 = (u32)v35 & 0x1FFFFu;
                                         u64 t63 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t61];
                                         u64 v49 = At<u64>((void*)t63, 0x0);
                                         u32 m237;

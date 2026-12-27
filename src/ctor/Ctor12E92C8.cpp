@@ -25,7 +25,7 @@ void Init12E92C8(Obj12E92C8* self, u8* a1, u8* a2);
 // 0x71012E92C8
 void Init12E92C8(Obj12E92C8* self, u8* a1, u8* a2) {
     alignas(4) u8 loc4[0xC];
-    u64 t0 = (u64)((u64)self->mUnk18 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnk18 & 0x1FFFFu;
     u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);

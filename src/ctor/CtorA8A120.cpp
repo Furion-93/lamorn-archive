@@ -79,7 +79,7 @@ u64 GetA8A120(ObjA8A120* self, u8* a1, u8* a2) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t5 = (u32)v4 & 0x1FFFFu;
         u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v5 = At<u64>((void*)t7, 0x0);

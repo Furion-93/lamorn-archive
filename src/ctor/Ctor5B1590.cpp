@@ -58,7 +58,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
     if ((u32)(v0 + 0x1u) == 0) {
         m31 = 0x0;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -103,7 +103,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
     u32 m175;
     if ((u32)(v7 + 0x1u) == 0) {
         u32 v10 = self->mUnk18;
-        u64 t5 = (u64)((u64)v10 & 0x1FFFFull);
+        u64 t5 = (u32)v10 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v11 = At<u64>((void*)t7, 0x0);
         u64 v12 = At<u64>((void*)v11, 0x0);
@@ -121,7 +121,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
         if ((u32)(v18 + 0x1u) == 0) {
             m67 = 0x0;
         } else {
-            u64 t8 = (u64)((u64)v18 & 0x1FFFFull);
+            u64 t8 = (u32)v18 & 0x1FFFFu;
             u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
             u64 v19 = At<u64>((void*)t10, 0x0);
             u64 m63;
@@ -243,7 +243,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
         u32 m170;
         if (t4 != 0) {
             u32 v50 = self->mUnk18;
-            u64 t39 = (u64)((u64)v50 & 0x1FFFFull);
+            u64 t39 = (u32)v50 & 0x1FFFFu;
             u64 t41 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t39];
             u64 v51 = At<u64>((void*)t41, 0x0);
             u64 v52 = At<u64>((void*)v51, 0x0);
@@ -261,7 +261,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
             if ((u32)(v58 + 0x1u) == 0) {
                 m102 = 0x0;
             } else {
-                u64 t42 = (u64)((u64)v58 & 0x1FFFFull);
+                u64 t42 = (u32)v58 & 0x1FFFFu;
                 u64 t44 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t42];
                 u64 v59 = At<u64>((void*)t44, 0x0);
                 u64 m98;
@@ -380,7 +380,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
             m170 = 0x1;
         } else {
             u32 v90 = self->mUnk18;
-            u64 t73 = (u64)((u64)v90 & 0x1FFFFull);
+            u64 t73 = (u32)v90 & 0x1FFFFu;
             u64 t75 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t73];
             u64 v91 = At<u64>((void*)t75, 0x0);
             u64 v92 = At<u64>((void*)v91, 0x0);
@@ -406,7 +406,7 @@ void Fn_71005B1590(Obj5B1590* self, u8* a1, f32 f0) {
             if ((u32)(v99 + 0x1u) == 0) {
                 m163 = 0x0;
             } else {
-                u64 t76 = (u64)((u64)v99 & 0x1FFFFull);
+                u64 t76 = (u32)v99 & 0x1FFFFu;
                 u64 t78 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t76];
                 u64 v100 = At<u64>((void*)t78, 0x0);
                 u64 m158;

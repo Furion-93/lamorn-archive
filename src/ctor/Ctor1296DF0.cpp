@@ -62,7 +62,7 @@ u64 Fn_7101296DF0(Obj1296DF0* self, u8* a1) {
         u64 v2 = self->mUnkB0;
         u64 m8;
         u64 m9;
-        u64 l0 = m4;
+        u32 l0 = m4;
         u64 l1 = m5;
         u64 l2 = v2;
         u64 l3 = v1 << 3;
@@ -98,7 +98,7 @@ u64 Fn_7101296DF0(Obj1296DF0* self, u8* a1) {
     self->mUnkA8 = 0;
     if ((u32)v6 != 0) {
         u64 t2 = v6 << 3;
-        u64 l4 = m11;
+        u32 l4 = m11;
         u64 l5 = m12;
         u64* l6 = (u64*)(self->mUnkC0);
         u64* e6 = l6 + v6;
@@ -147,7 +147,7 @@ u64 Fn_7101296DF0(Obj1296DF0* self, u8* a1) {
         u64 t4 = (u64)(s32)r9;
         OwnedArray639DA4_Reserve((u8*)self + 0xA8, t4);
         if (!((s32)r9 < (s32)1)) {
-            u64 l8 = (u64)r9;
+            u32 l8 = (u64)r9;
             for (;;) {
                 At<u64>(frame, 0) = 0;
                 Fn_7100A9F1EC((u8*)self + 0xA8, frame);

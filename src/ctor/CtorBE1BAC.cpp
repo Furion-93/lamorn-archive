@@ -214,7 +214,7 @@ u64 InitBE1BAC(ObjBE1BAC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
         m162 = m49;
         m161 = m48;
     } else {
-        u64 t9 = (u64)((u64)v12 & 0x1FFFFull);
+        u64 t9 = (u32)v12 & 0x1FFFFu;
         u64 t10 = (u64)((Stride<16>*)(u64)a1 + t9);
         u64 t11 = (u64)((u8*)t10) + 0x570160ull;
         u64 v13 = At<u64>((void*)t11, 0x0);
@@ -337,7 +337,7 @@ u64 InitBE1BAC(ObjBE1BAC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             if ((u32)(v27 + 0x1u) == 0) {
                 m318 = m161;
             } else {
-                u64 t21 = (u64)((u64)v27 & 0x1FFFFull);
+                u64 t21 = (u32)v27 & 0x1FFFFu;
                 u64 t22 = (u64)((Stride<16>*)(u64)a1 + t21);
                 u64 t23 = (u64)((u8*)t22) + 0x570160ull;
                 u64 v28 = At<u64>((void*)t23, 0x0);
@@ -515,7 +515,7 @@ u64 InitBE1BAC(ObjBE1BAC* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 if ((u32)(v54 + 0x1u) == 0) {
                     m475 = v48;
                 } else {
-                    u64 t37 = (u64)((u64)v54 & 0x1FFFFull);
+                    u64 t37 = (u32)v54 & 0x1FFFFu;
                     u64 t38 = (u64)((Stride<16>*)(u64)a1 + t37);
                     u64 t39 = (u64)((u8*)t38) + 0x570160ull;
                     u64 v55 = At<u64>((void*)t39, 0x0);

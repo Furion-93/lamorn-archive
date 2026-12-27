@@ -18,7 +18,7 @@ struct Arg2_1198048 {
 u64 Fn_7101198048(Obj1198048* self, u64 a1, Arg2_1198048* a2) __asm__("Fn_7101198048");
 
 // 0x7101198048
-u64 Fn_7101198048(Obj1198048* self, u64 a1, Arg2_1198048* a2) {
+[[gnu::cold]] u64 Fn_7101198048(Obj1198048* self, u64 a1, Arg2_1198048* a2) {
     u64 v0 = self->mUnk08;
     u64 t1 = (u64)(((__int128)(s64)((u64)a1 - v0) * (__int128)(s64)0x2AAAAAAAAAAAAAABull) >> 64);
     u64 t3 = ((s64)t1 >> 1) + (t1 >> 63);
@@ -31,9 +31,9 @@ u64 Fn_7101198048(Obj1198048* self, u64 a1, Arg2_1198048* a2) {
         u64 l0 = t3 - t4;
         u64 l1 = (t4 + (t4 << 1)) << 2;
         for (;;) {
-            u64 v3 = self->mUnk08;
+            u8* v3 = (u8*)(self->mUnk08);
             u64 t10 = l0 + 1;
-            u64 t11 = v3 + l1;
+            u8* t11 = v3 + l1;
             u64 v4 = At<u64>(t11, -0xC);
             u32 v5 = At<u32>(t11, -4);
             At<u64>(t11, 0) = v4;
@@ -46,9 +46,9 @@ u64 Fn_7101198048(Obj1198048* self, u64 a1, Arg2_1198048* a2) {
             break;
         }
     }
-    u64 v6 = self->mUnk08;
+    u8* v6 = (u8*)(self->mUnk08);
     u64 t12 = t3 + (t3 << 1);
-    u64 t13 = v6 + (t12 << 2);
+    u8* t13 = v6 + (t12 << 2);
     u64 v7 = a2->mUnk00;
     At<u32>(t13, 0x8) = a2->mUnk08;
     At<u64>(t13, 0) = v7;

@@ -1,5 +1,6 @@
 // Drops every entry of the owner's entry vector (+0x40) whose bit 1 of the flag byte is clear
 // (Fn_7100406FE8, called before an update, see src/shapes/UpdateOrDefer.h).
+#include "util/Opaque.h"
 #include "types.h"
 
 // same layout as in src/util/VectorReserve.cpp
@@ -64,7 +65,7 @@ void PruneAndFinishC4883C(EntryUserC4883C* self, u64 a1) {
 #pragma nounroll
         do {
             if (!(it->mFlag & 2))  // warm 10
-                it = owner->mEntries.Erase(it, it + 1);  // cold
+                it = owner->mEntries.Erase(Opaque(it), Opaque(it) + 1);  // cold
             else
                 ++it;  // warm 10
         } while (it != owner->mEntries.mData + owner->mEntries.mCount);  // warm 10

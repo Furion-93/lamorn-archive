@@ -63,7 +63,7 @@ void InitC7FD00(ObjC7FD00* self, u8* a1, u64 a2) {
     u32 t2 = (u32)((v6 != 0x0u) ? m6 : t1);
     if (!(t2 == 0)) {
         u64 l1 = a2;
-        u64 l2 = (u64)t2;
+        u32 l2 = (u64)t2;
         u64 l3 = (u64)(u64)(u8*)self + 0x38;
         u64 l4 = (u64)(u64)(u8*)self + 0x58;
         u64 l5 = (u64)(u64)(frame + 0x10);

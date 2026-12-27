@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/InlineBufRelease.h"
 #include "util/Heap.h"
 #include "util/RawMemory.h"
 
@@ -27,12 +28,7 @@ void Fn_71004F0B70(Obj4F0B70* self) {
     Fn_71004F0C74(self, loc8);
     u8* v0 = At<u8*>(loc8, 0x58);
     if (v0 != 0) {
-        HeapFree(v0);  // cold
+        HeapFree(v0);  // warm 10
     }
-    u64 v7 = At<u64>(loc8, 0x18);
-    if (At<u64>(loc8, 0x8) != v7) {
-        if (v7 != 0) {
-            HeapFree((void*)v7);  // cold
-        }
-    }
+    InlineBufRelease(loc8);
 }

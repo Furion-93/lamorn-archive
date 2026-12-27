@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -41,7 +42,7 @@ u64 Init72327C(Obj72327C* self, u64 a1, u8* a2) {
     if ((u32)(v0 + 1) == 0) {
         m18 = (u64)self;
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u8* v1 = At<u8*>(t2, 0);

@@ -25,7 +25,7 @@ struct Obj1355C7C {
 u64 Init1355C7C(Obj1355C7C* self, u64 a1, f32 f0);
 
 // 0x7101355C7C
-u64 Init1355C7C(Obj1355C7C* self, u64 a1, f32 f0) {
+[[gnu::cold]] u64 Init1355C7C(Obj1355C7C* self, u64 a1, f32 f0) {
     u64 r0 = Fn_7101356A6C((u8*)self + 0x4C8, f0);
     if (!((((u32)r0 >> 0) & 1) == 0)) {
         u32 v0 = self->mUnk4FC;
@@ -33,7 +33,7 @@ u64 Init1355C7C(Obj1355C7C* self, u64 a1, f32 f0) {
         u64 m3;
         EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v0);
         if (!ent0) {
-            m3 = 0;  // cold
+            m3 = 0;
         } else {
             u64 m1;
             m1 = (u64)ent0;
@@ -51,10 +51,10 @@ u64 Init1355C7C(Obj1355C7C* self, u64 a1, f32 f0) {
     if (!(v5 > 0.0f)) {
         m28 = r2;
     } else {
-        u32 t4 = v5 != v5 ? 0 : v5 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : v5 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)v5;
+        u32 t4 = (s32)v5;
         f32 t5 = v5 - f0;
         f32 t7 = ((0.0f - t5) >= 0.0f) ? 0.0f : t5;
-        u32 t8 = t7 != t7 ? 0 : t7 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t7 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t7;
+        u32 t8 = (s32)t7;
         self->mUnk504 = t7;
         f32 m15;
         u64 m18;
@@ -77,21 +77,26 @@ u64 Init1355C7C(Obj1355C7C* self, u64 a1, f32 f0) {
     }
     u32 v7 = self->mUnk500;
     u64 m38;
-    if ((v7 | 2) != 2) {
-        m38 = m28;
-    } else {
-        f32 t10 = self->mUnk508 - f0;
-        f32 t12 = ((0.0f - t10) >= 0.0f) ? 0.0f : t10;
-        self->mUnk508 = t12;
-        u64 m33;
-        if (!(t12 == 0.0f)) {
-            m33 = m28;
-        } else {
-            self->mUnk500 = 1;
-            u64 r5 = CEntityComponent_SendState(self, 0x8D8A87EA, a1);
-            m33 = r5;
+    switch (v7) {
+        case 0: case 2: {
+            f32 t10 = self->mUnk508 - f0;
+            f32 t12 = ((0.0f - t10) >= 0.0f) ? 0.0f : t10;
+            self->mUnk508 = t12;
+            u64 m33;
+            if (!(t12 == 0.0f)) {
+                m33 = m28;
+            } else {
+                self->mUnk500 = 1;
+                u64 r5 = CEntityComponent_SendState(self, 0x8D8A87EA, a1);
+                m33 = r5;
+            }
+            m38 = m33;
+            break;
         }
-        m38 = m33;
+        default: {
+            m38 = m28;
+            break;
+        }
     }
     f32 v10 = self->mUnk50C;
     f32 v11 = At<f32>((u8*)self->mUnk30, 0x5C);

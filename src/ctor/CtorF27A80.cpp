@@ -50,6 +50,8 @@ void* InitF27A80(ObjF27A80* self, u64 a1) {
                 m0 = (u8*)self + 0x4;  // cold
             }
             break;
+        default:
+            __builtin_unreachable();
         }
         At<u32>(m0, 0) = 0;  // cold
         m1 = m0;  // cold

@@ -96,7 +96,7 @@ Ret112AAC8 Init112AAC8(Obj112AAC8* self, u64 a1, u8* a2) {
         ret.mUnk0C = 0x0;
         m100 = (u64)(u64)self;
     } else {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t8 = (u32)v5 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v6 = At<u64>((void*)t10, 0x0);

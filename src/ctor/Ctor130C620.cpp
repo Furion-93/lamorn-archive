@@ -107,7 +107,7 @@ u64 Fn_710130C620(Obj130C620* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 
                     goto tail5;
                 }
                 {
-                    u64 t0 = (u64)((u64)v9 & 0x1FFFFull);
+                    u64 t0 = (u32)v9 & 0x1FFFFu;
                     u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
                     u64 t2 = (u64)((u8*)t1) + 0x570160ull;
                     u64 v10 = At<u64>((void*)t2, 0x0);

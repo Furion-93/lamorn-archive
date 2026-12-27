@@ -35,7 +35,7 @@ u64 Fn_710070F510(Obj70F510* self, Arg1_70F510* a1) {
         goto tail0;  // warm 1
     }
     {
-        u8* t1 = (u8*)((u64)((u64)a1 + (((u64)v0 & 0x1FFFFull) << 4)));
+        u8* t1 = (u8*)((u64)((u64)a1 + (((u32)v0 & 0x1FFFFu) << 4)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
         if (v1 == 0) {

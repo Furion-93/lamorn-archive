@@ -111,7 +111,7 @@ u64 InitD1F6B4(ObjD1F6B4* self, u8* a1, f32 f0) {
                             if ((u32)(v15 + 1) == 0) {
                                 m27 = r1;
                             } else {
-                                u8* t16 = (u8*)((u64)&((Elem10*)(early1))[((u64)v15 & 0x1FFFFull)]);
+                                u8* t16 = (u8*)((u64)&((Elem10*)(early1))[((u32)v15 & 0x1FFFFu)]);
                                 u64 v16 = At<u64>(t16, 0);
                                 u64 m25;
                                 if (v16 == 0) {

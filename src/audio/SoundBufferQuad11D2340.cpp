@@ -1,22 +1,23 @@
-// Destroys four small sound buffers of one object, last member first. Names are guesses.
+// Destroys the four curves of an object, last one first. Names are guesses.
 #include "types.h"
 
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
+struct Curve;
+void DestroyCurve(Curve* curve) __asm__("Fn_710029F348");  // 0x710029F348
 
-struct SoundBufferQuad11D2340 {
-    u8 mFirst[0x48];   // 0x00
+struct FourCurves {
+    u8 mFirst[0x48];   // 0x00, a curve (0x30) and something else
     u8 mSecond[0x30];  // 0x48
-    u8 mThird[0x48];   // 0x78
+    u8 mThird[0x48];   // 0x78, the same
     u8 mFourth[0x30];  // 0xC0
 };
 
-void DestroySoundBufferQuad11D2340(SoundBufferQuad11D2340* self);  // 0x71011D2340
+void DestroyFourCurves(FourCurves* self)
+    __asm__("_Z29DestroySoundBufferQuad11D2340P22SoundBufferQuad11D2340");  // 0x71011D2340
 
 // 0x71011D2340
-void DestroySoundBufferQuad11D2340(SoundBufferQuad11D2340* self) {
-    DestroySoundSmallBuffer((SoundSmallBuffer*)self->mFourth);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)self->mThird);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)self->mSecond);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)self->mFirst);
+void DestroyFourCurves(FourCurves* self) {
+    DestroyCurve((Curve*)self->mFourth);
+    DestroyCurve((Curve*)self->mThird);
+    DestroyCurve((Curve*)self->mSecond);
+    DestroyCurve((Curve*)self->mFirst);
 }

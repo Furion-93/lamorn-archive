@@ -48,7 +48,7 @@ u32 Fn_7100600A2C(Obj600A2C* self, u8* a1, u64 a2, u8* a3) __asm__("Fn_7100600A2
 u32 Fn_7100600A2C(Obj600A2C* self, u8* a1, u64 a2, u8* a3) {
     alignas(16) u8 frame[0x150];
     u32 v0 = self->mUnk8C;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -76,7 +76,7 @@ u32 Fn_7100600A2C(Obj600A2C* self, u8* a1, u64 a2, u8* a3) {
                 goto tail0;
             }
             {
-                u64 t3 = (u64)((u64)v6 & 0x1FFFFull);
+                u64 t3 = (u32)v6 & 0x1FFFFu;
                 u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
                 u64 v7 = At<u64>((void*)t5, 0x0);
                 if (v7 == 0) {
@@ -242,7 +242,7 @@ u32 Fn_7100600A2C(Obj600A2C* self, u8* a1, u64 a2, u8* a3) {
                     m29 = 0x0;
                 }
                 u64 m46;
-                u64 m47;
+                u32 m47;
                 u64 m45;
                 if ((s32)m29 > (s32)(u32)m24) {
                     u64 v30 = At<u64>(frame, 0xD8);

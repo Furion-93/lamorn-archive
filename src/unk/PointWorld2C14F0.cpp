@@ -51,14 +51,14 @@ Vec3f FramePoints2C14F0::WorldPoint(s32 index) const {
     return mPoints[index].WorldPoint();
 }
 
-// m: the original loads all three local floats before the selects
 // 0x71002C00B8
 Vec3f FramePoint2C14F0::WorldPoint() const {
     BigIdObject* item = mList->Find(mId);  // hot
     Vec3f world;
     if (item)
         world = Mtx34MulPoint(item->mFrame, mLocal);
-    return item ? world : mLocal;
+    f32 x = mLocal.x, y = mLocal.y, z = mLocal.z;
+    return Vec3f{item ? world.x : x, item ? world.y : y, item ? world.z : z};
 }
 
 // M: like WorldPoint(index), the original recomputes the element address after the call
@@ -86,11 +86,13 @@ Vec3f PointAtTime2C1E24(const FramePoints2C14F0* self, s32 time) {
         return Vec3f{0.0f, 0.0f, 0.0f};
     const FrameKey2C1E24* keys = *(const FrameKey2C1E24* const*)((const u8*)self + 0x578);
     const FrameKey2C1E24* found = &kNoFrameKey2C1E24;
-    for (const FrameKey2C1E24* k = keys; k != keys + count; k++) {
+    const FrameKey2C1E24* k = keys;
+    while (k != keys + count) {
         if (k->mTime >= time) {
             found = k;  // cold
             break;  // cold
         }
+        k++;
     }
     u64 key = *(const u64*)found;  // the pair in one load
     if ((s32)key < 0)

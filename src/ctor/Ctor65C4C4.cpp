@@ -20,7 +20,7 @@ u64 Fn_710065C4C4(Obj65C4C4* self, u64 a1, u64 a2) {
         if ((u32)(v0 + 1) == 0) {
             m8 = (u64)self;
         } else {
-            u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull));
+            u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu));
             u64 t2 = (u64)(t1) + 0x570160ull;
             u64 v1 = At<u64>(t2, 0);
             u64 m6;
@@ -57,7 +57,7 @@ u64 Fn_710065C4C4(Obj65C4C4* self, u64 a1, u64 a2) {
         if ((u32)((u32)a2 + 1) == 0) {
             return m8;
         }
-        u8* t5 = (u8*)((Stride<16>*)(u64)a1 + ((u64)a2 & 0x1FFFFull));
+        u8* t5 = (u8*)((Stride<16>*)(u64)a1 + ((u32)a2 & 0x1FFFFu));
         u64 t6 = (u64)(t5) + 0x570160ull;
         u64 v6 = At<u64>(t6, 0);
         if (v6 == 0) {

@@ -156,7 +156,7 @@ Floats4f Init136F260(Obj136F260* self, u8* a1, u8* a2, u8* a3, f32 f0) {
         m46 = 0.0f;
         m45 = 0.0f;
     } else {
-        u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t0 = (u32)v1 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
         u64 v2 = At<u64>((void*)t2, 0x0);
         void* m43;
@@ -375,7 +375,7 @@ Floats4f Init136F260(Obj136F260* self, u8* a1, u8* a2, u8* a3, f32 f0) {
         m147 = 0x0;
         m146 = 0x0;
     } else {
-        u64 t18 = (u64)((u64)v31 & 0x1FFFFull);
+        u64 t18 = (u32)v31 & 0x1FFFFu;
         u64 t20 = (u64)&((Elem10*)((u8*)m47 + 0x570160))[t18];
         u64 v32 = At<u64>((void*)t20, 0x0);
         f32 m132;
@@ -531,7 +531,7 @@ Floats4f Init136F260(Obj136F260* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                         if ((u32)(v56 + 0x1u) == 0) {
                             m107 = 0x0;  // warm 4
                         } else {
-                            u64 t30 = (u64)((u64)v56 & 0x1FFFFull);
+                            u64 t30 = (u32)v56 & 0x1FFFFu;
                             u64 t32 = (u64)&((Elem10*)((u8*)m47 + 0x570160))[t30];
                             u64 v57 = At<u64>((void*)t32, 0x0);
                             u64 m100;

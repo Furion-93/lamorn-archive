@@ -241,8 +241,8 @@ u64 Fn_7100000310(Obj310* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 f3, 
             goto tail5;  // warm 1
         }
         {
-            u64 t23 = (u64)((u64)v31 & 0x1FFFFull);  // warm 1
-            u64 t24 = (u64)((u64)(u64)a1 + (t23 << 4));  // warm 1
+            u64 t23 = (u32)v31 & 0x1FFFFu;  // warm 1
+            u64 t24 = (u64)&((u8 (*)[16])((u64)a1))[t23];  // warm 1
             u64 t25 = (u64)((u8*)t24) + 0x570160ull;  // warm 1
             u64 v32 = At<u64>((void*)t25, 0x0);  // warm 1
             if (v32 == 0) {  // warm 1

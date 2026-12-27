@@ -3,7 +3,7 @@
 #include "util/RawMemory.h"
 
 extern u8 Vtable_71017BBE30[] __asm__("g_71017BBE30");
-void RawMemset(void*, int, u64) __asm__("memset");
+u64 RawMemset(void*, int, u64) __asm__("memset");
 
 struct ObjEBA740 {
     void* mVtable;  // 0x00
@@ -36,15 +36,10 @@ void InitEBA740(ObjEBA740* self) {
     self->mUnkE8 = 8;
     RawMemset((u8*)self + 0xEC, 0xFF, 0x44);
     self->mUnk130 = 8;
+    u8* tail = (u8*)self + 0x174;
+    asm("" : "+r"(tail));
     RawMemset((u8*)self + 0x134, 0xFF, 0x44);
-    At<u64>(self, 0x1BC) = FloatPair(0.0625f, 0.2f);
-    At<u64>(self, 0x1B4) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x1AC) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x1A4) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x19C) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x194) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x18C) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x184) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x17C) = 0xFFFFFFFFFFFFFFFF;
     self->mUnk178 = 8;
+    __builtin_memset(tail + 0x8, 0xFF, 0x40);
+    At<u64>(self, 0x1BC) = FloatPair(0.0625f, 0.2f);
 }

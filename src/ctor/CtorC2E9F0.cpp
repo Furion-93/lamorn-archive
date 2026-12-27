@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/InlineRelease.h"
 #include "util/RawMemory.h"
 
@@ -54,12 +55,8 @@ void InitC2E9F0(ObjC2E9F0* self, u8* a1) {
                 m4 = m0;
                 m3 = a1;
             }
-            u8* v5 = (u8*)self->mUnk20;
             u32 v6 = At<u32>(m4, 0);
-            At<u32>(loc8, 0) = self->mUnk18;
-            u64 v8 = At<u64>(v5, 0x38);
-            At<u8>(loc8, 0x34) = 1;
-            Floats4f r1 = RawMemcpy(loc8 + 0x4, v8, 0x30);
+            new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
             At<u64>(loc8, 0x38) = 0;
             At<void*>(loc8, 0x40) = kEmptyOwner;
             ADD_REF_COUNT(kEmptyOwner);

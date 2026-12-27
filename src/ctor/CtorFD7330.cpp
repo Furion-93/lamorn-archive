@@ -18,22 +18,20 @@ struct ObjFD7330 {
     u32 mUnk08;  // 0x08
 };
 
-u64 Fn_7100FD7330(ObjFD7330* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_7100FD7330");
+bool Fn_7100FD7330(ObjFD7330* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_7100FD7330");
 
 // 0x7100FD7330
-u64 Fn_7100FD7330(ObjFD7330* self, u64 a1, u64 a2, f32 f0) {
+[[gnu::cold]] bool Fn_7100FD7330(ObjFD7330* self, u64 a1, u64 a2, f32 f0) {  // hot 1000000
     alignas(16) u8 frame[0x90];
     u32 v0 = self->mUnk08;
     u32 t0 = (v0 > 1) ? v0 : 0 + 1;
     u64 r0 = CurveIsSet(a1);
-    u64 m19;
     if ((u32)r0 == 0) {
-        m19 = r0;
+        return false;
     } else {
         u64 r1 = CurveIsSet(a2);
-        u64 m13;
         if ((u32)r1 == 0) {
-            m13 = r1;
+            return false;
         } else {
             v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
             f32 t3 = (f32)(u32)(t0 - 1);
@@ -62,9 +60,8 @@ u64 Fn_7100FD7330(ObjFD7330* self, u64 a1, u64 a2, f32 f0) {
                 f32 t18 = t17 + -1.0f;
                 [[gnu::nodebug]] f32 t19 = t17 * 255.0f;
                 f32 t20 = (t18 >= 0.0f) ? 255.0f : t19;
-                u32 t21 = t20 != t20 ? 0 : t20 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t20 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t20;
-                u64 t22 = (u64)(v3) + l1;
-                At<u8>(t22, 0) = (u8)t21;
+                u32 t21 = (s32)t20;
+                ((u8*)(v3))[l1] = (u8)t21;
                 if ((u64)t0 != (u64)((u8*)l1 + 0x1)) {
                     l0 = 255.0f;
                     l1 = (u64)l1 + 0x1;
@@ -73,9 +70,7 @@ u64 Fn_7100FD7330(ObjFD7330* self, u64 a1, u64 a2, f32 f0) {
                     break;
                 }
             }
-            m13 = 1;
+            return true;
         }
-        m19 = m13;
     }
-    return m19;
 }

@@ -38,7 +38,7 @@ void Init38200(Obj38200* self, f32 f0) {
     alignas(16) u8 loc30[0xB0];
     alignas(16) u8 loc0[0x30];
     u64 v0 = self->mUnk4010;
-    u64 m159;
+    u32 m159;
     if (v0 == 0) {
         m159 = (u64)(u64)self;  // cold
     } else {
@@ -332,7 +332,7 @@ void Init38200(Obj38200* self, f32 f0) {
                             u64 t56 = (u64)(((unsigned __int128)(u64)t55 * (unsigned __int128)(u64)0x4EC4EC4EC4EC4EC5ull) >> 64);
                             u64 t57 = (u64)(t56 >> 4);
                             u64 m25;
-                            u64 l4 = 0x0;
+                            u32 l4 = 0x0;
                             u64 l5 = (u64)((u64)self + 0x1E194);
                             u64 l6 = t57;
                             for (;;) {

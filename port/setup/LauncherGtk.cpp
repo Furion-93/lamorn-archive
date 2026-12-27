@@ -143,6 +143,7 @@ pid_t Play(std::string* problem, std::string* note = nullptr) {
     setup::sfs::rename(gGame / "log.txt", gGame / "log-previous.txt", ec);
     Variables v = {{"MP4_MAIN", (gGame / "exefs" / "main").string()}, {"MP4_ROMFS", (gGame / "romfs").string()},
                    {"MP4_SAVE", (gGame / "save").string()}, {"MP4_CACHE", (gGame / "cache").string()}};
+    if (!g_getenv("MP4_MODS")) v.push_back({"MP4_MODS", (gGame / "mods").string()});
     // WSL draws in software without this; the Flatpak's OpenGL does not see WSL's libraries
     if (!gFlatpak && access("/dev/dxg", F_OK) == 0 && !g_getenv("GALLIUM_DRIVER")) v.push_back({"GALLIUM_DRIVER", "d3d12"});
     int error = 0;

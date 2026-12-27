@@ -18,48 +18,32 @@ void Get100393C(Obj100393C* self, u8* a1, u8* a2);
 // 0x710100393C
 void Get100393C(Obj100393C* self, u8* a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0x41435455u) {
-        if ((s32)v0 > (s32)0x49435455u) {
-            if (v0 == 0x49435456u) {
-                HandleICTV(self);
-                return;
-            }
-            if (v0 != 0x5844454Cu) {
-                Fn_710042FD18(self);
-                return;
-            }
+    switch (v0) {
+        case 0xB2121559:
+            Fn_7101003A78(self, a1);
+            break;
+        case 0x49434D50:  // 'ICMP'
+            Node55868C_ClearPending(self);
             return;
-        }
-        if (v0 == 0x41435456u) {
+        case 0x41434D50:  // 'ACMP'
+            ActivateObject3C29A0(self);
+            return;
+        case 0x5844454C:  // 'XDEL'
+            return;
+        case 0x8E9573A8:
+            QueueUpdate((u8*)a1 + 0x38, self, 0);
+            return;
+        case 0x41435456:  // 'ACTV'
             HandleACTV(self);
             return;
-        }
-        if (v0 != 0x49434D50u) {
-            Fn_710042FD18(self);
-            return;
-        }
-        Node55868C_ClearPending(self);
-        return;
-    }
-    if ((s32)v0 > (s32)0x1A049267u) {
-        if (v0 == 0x1A049268u) {
+        case 0x1A049268:
             Fn_7101003A40(self, a1);
             return;
-        }
-        if (v0 != 0x41434D50u) {
+        case 0x49435456:  // 'ICTV'
+            HandleICTV(self);
+            return;
+        default:
             Fn_710042FD18(self);
             return;
-        }
-        ActivateObject3C29A0(self);
-        return;
     }
-    if (v0 == 0x8E9573A8u) {
-        QueueUpdate((u8*)a1 + 0x38, self, 0);
-        return;
-    }
-    if (v0 != 0xB2121559u) {
-        Fn_710042FD18(self);
-        return;
-    }
-    Fn_7101003A78(self, a1);
 }

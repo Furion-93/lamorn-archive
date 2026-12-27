@@ -40,25 +40,25 @@ void Init9E8D00(Obj9E8D00* self, u64 a1, u64 a2) {
                 if ((u64)((u8*)l0 + 0x38) == (u64)a2) {
                     break;
                 }
+                asm volatile("" : : "r"(self));
                 l0 = (u64)l0 + 0x38;
             }
             m6 = self;
         } else {
             m6 = self;
         }
-        if (!((s64)t0 < (s64)0x39ull)) {
-            u64 t6 = t0 >> 3;
-            u64 t7 = (u64)(((unsigned __int128)(u64)t6 * (unsigned __int128)(u64)0x2492492492492493ull) >> 64);
+        if ((s64)t0 >= 0x39) {
+            u64 l2 = (u64)(((unsigned __int128)(u64)(t0 >> 3) * (unsigned __int128)(u64)0x2492492492492493ull) >> 64);
             u64 l1 = a1;
-            u64 l2 = t7;
             for (;;) {
                 Fn_71009E8E30(m6, l1, l2);
-                if (l2 > 2) {
-                    l1 = (u64)l1 - 0x38;
-                    l2 = (u64)l2 - 1;
-                    continue;
-                }
-                break;
+                u64 n = l2;
+                l2 = l2 - 1;
+                asm("" : "+r"(l2));
+                l1 = l1 - 0x38;
+                asm("" : "+r"(l1));
+                if (n <= 2)
+                    break;
             }
         }
     }

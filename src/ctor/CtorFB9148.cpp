@@ -34,15 +34,15 @@ void Fn_7100FB9148(ObjFB9148* self, Arg1_FB9148* a1) __asm__("Fn_7100FB9148");
 void Fn_7100FB9148(ObjFB9148* self, Arg1_FB9148* a1) {
     self->mUnk00 = a1->mUnk00;
     self->mUnk08 = a1->mUnk08;
-    At<Copy8<16>>(self, 0x10) = At<Copy8<16>>(a1, 0x10);
+    At<u64>(self, 0x10) = At<u64>(a1, 0x10);
     At<void*>(a1, 0) = Vtable_71013BF994;
     a1->mUnk08 = 0;
     a1->mUnk10 = 0;
+    At<u64>(self, 0x18) = At<u64>(a1, 0x18);
     self->mUnk20 = a1->mUnk20;
     self->mUnk28 = a1->mUnk28;
     a1->mUnk18 = Vtable_71013BF994;
     a1->mUnk20 = 0;
     a1->mUnk28 = 0;
-    At<u64>(self, 0x3F) = At<u64>(a1, 0x3F);
-    At<Copy8<16>>(self, 0x30) = At<Copy8<16>>(a1, 0x30);
+    __builtin_memcpy((u8*)self + 0x30, (u8*)a1 + 0x30, 0x17);
 }

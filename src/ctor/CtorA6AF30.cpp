@@ -59,7 +59,7 @@ u64 Fn_7100A6AF30(ObjA6AF30* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                     m34 = l8;
                     m35 = l9;
                 } else {
-                    u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v3 & 0x1FFFFull)]);
+                    u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v3 & 0x1FFFFu)]);
                     u64 v4 = At<u64>(t3, 0);
                     u64 m28;
                     u64 m29;

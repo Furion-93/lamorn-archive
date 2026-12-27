@@ -17,10 +17,11 @@ struct ObjF85634 {
 void InitF85634(ObjF85634* self, u64 a1);
 
 // 0x7100F85634
-void InitF85634(ObjF85634* self, u64 a1) {
+[[gnu::cold]] void InitF85634(ObjF85634* self, u64 a1) {
     ReleaseRefAt((u8*)self + 0x40);
     ReleaseRefAt((u8*)self + 0x30);
     u64 v8 = self->mUnk20;
+    asm("" : "+r"(v8));
     u64 v9 = (u64)(s32)self->mUnk18;
     if ((u32)v9 != 0) {
         u64 t8 = v8 + (v9 << 4);

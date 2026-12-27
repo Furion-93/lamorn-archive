@@ -69,7 +69,7 @@ u64 InitD225E0(ObjD225E0* self, u64 a1) {
             } else {
                 u32 v3 = self->mUnkDC;
                 if (!((u32)(v3 + 1) == 0)) {
-                    u64 t0 = (u64)v3 & 0x1FFFFull;
+                    u64 t0 = (u32)v3 & 0x1FFFFu;
                     u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
                     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
                     u8* v4 = At<u8*>(t2, 0);

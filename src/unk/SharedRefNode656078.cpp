@@ -26,11 +26,13 @@ void InitSharedRefNode656078(SharedRefNode656078* n, u32 id, void* unused, const
     n->mRef.mPtr = ref.mPtr;
     n->mRef.mOwner = ref.mOwner;
     n->mRef.mOwner->AddRef();
+    asm volatile("" : : "r"(n));
     n->mUnk2C = 0;
-    n->mUnk2E = 0;
-    n->mUnk30 = -1;
     n->mId = id;
     n->mUnk2C = 0;
+    asm volatile("" : : "r"(n));
+    n->mUnk2E = 0;
+    n->mUnk30 = -1;
     n->mUnk2E = 0;
     n->mUnk30 = -1;
 }

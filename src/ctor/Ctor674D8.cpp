@@ -158,7 +158,7 @@ Floats4f Fn_71000674D8(Obj674D8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3, f
         m191 = m59;
         m196 = m64;
     } else {
-        u64 t15 = (u64)((u64)v13 & 0x1FFFFull);
+        u64 t15 = (u32)v13 & 0x1FFFFu;
         u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
         u64 t17 = (u64)((u8*)t16) + 0x570160ull;
         u64 v14 = At<u64>((void*)t17, 0x0);

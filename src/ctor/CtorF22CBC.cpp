@@ -17,7 +17,7 @@ struct ObjF22CBC {
 void Fn_7100F22CBC(ObjF22CBC* self, u64 a1) __asm__("Fn_7100F22CBC");
 
 // 0x7100F22CBC
-void Fn_7100F22CBC(ObjF22CBC* self, u64 a1) {
+[[gnu::cold]] void Fn_7100F22CBC(ObjF22CBC* self, u64 a1) {  // hot
     u64 v0 = (u64)(s32)self->mUnk04;
     if (!(v0 >= (u64)a1)) {
         u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
@@ -33,20 +33,20 @@ void Fn_7100F22CBC(ObjF22CBC* self, u64 a1) {
             u64 t2 = v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x18u;
             u64 l0 = r0;
             u64 l1 = v1;
-            for (;;) {
-                At<u64>(l0, 0) = At<u64>(l1, 0);
-                At<u64>(l0, 0x8) = At<u64>(l1, 0x8);
-                At<u64>(l1, 0) = 0;
-                At<void*>(l1, 0x8) = kEmptyOwner;
-                ADD_REF_COUNT(kEmptyOwner);
-                At<u8>(l0, 0x10) = (u8)At<u8>(l1, 0x10);
-                if ((u64)l1 + 0x18 != t2) {
-                    l0 = (u64)l0 + 0x18;
-                    l1 = (u64)l1 + 0x18;
-                    continue;
-                }
-                break;
-            }
+            for (;;) {  // count 100000
+                At<u64>(l0, 0) = At<u64>(l1, 0);  // count 100000
+                At<u64>(l0, 0x8) = At<u64>(l1, 0x8);  // count 100000
+                At<u64>(l1, 0) = 0;  // count 100000
+                At<void*>(l1, 0x8) = kEmptyOwner;  // count 100000
+                ADD_REF_COUNT(kEmptyOwner);  // count 100000
+                At<u8>(l0, 0x10) = (u8)At<u8>(l1, 0x10);  // count 100000
+                if ((u64)l1 + 0x18 != t2) {  // count 100000
+                    l0 = (u64)l0 + 0x18;  // count 100000
+                    l1 = (u64)l1 + 0x18;  // count 100000
+                    continue;  // count 100000
+                }  // count 100000
+                break;  // count 100000
+            }  // count 100000
             u64 v6 = self->mUnk08;
             u64 v7 = (u64)(s32)self->mUnk00;
             u64 m10;
@@ -55,10 +55,10 @@ void Fn_7100F22CBC(ObjF22CBC* self, u64 a1) {
             } else {
                 u64 t7 = v6 + (u64)(s64)(s32)(u32)v7 * (u64)(s64)(s32)0x18u;
                 u64 l3 = v6;
-                do {
-                    ReleaseRefAtWarm1((u8*)l3 + 0x8);
-                    l3 = (u64)l3 + 0x18;
-                } while (l3 != t7);
+                do {  // count 100000
+                    ReleaseRefAtWarm1((u8*)l3 + 0x8);  // count 100000
+                    l3 = (u64)l3 + 0x18;  // count 100000
+                } while (l3 != t7);  // count 100000
                 m10 = self->mUnk08;
             }
             m12 = m10;

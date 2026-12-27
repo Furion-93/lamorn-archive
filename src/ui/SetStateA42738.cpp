@@ -1,128 +1,128 @@
 // build-flags: -fno-jump-tables
-// State change of a sequenced component (states 1..13 at +0x2A1, the previous one at +0x2A2): each state
-// fires its connections (state ids at 0x7101AC0CD0..), resets or starts the slots of the 0xA17D5F1F entity,
-// lets the 0x8FD0BA5E entity fire one of its states with this component's view, or hands on to the
-// component's own steps (Fn_7100D29xxx, Fn_7100B53xxx). Names are guesses.
-// (Jump tables are off so that the compiled code has no data without an original address.)
+// The boss Varmis (component 0xA1C91362; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
+// to 13. Each state has steps of its own: it sends a state, resets or starts the slots of a component 0xA17D5F1F, lets
+// one of two effects (components 0x8FD0BA5E) start at its place, or calls further functions that are known by their
+// address only. The phase counts up during the fight. Names are guesses, except that of the boss. (Jump tables are off
+// so that the compiled code has no data without an original address.)
 #include "game/EntityWorld.h"
 #include "audio/SoundShape.h"
 #include "ui/Component.h"
 
-struct Comp42738;
-void StepB53CB4(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100B53CB4");
-void StepB31CFC(Comp42738* self, EntityWorld* ctx, u32 mode) __asm__("Fn_7100B31CFC");
-void StepA423E4(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100A423E4");
-void StepD29304(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100D29304");
-void StepD29388(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100D29388");
-void StepD292CC(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100D292CC");
-void StepD29128(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100D29128");
-void StepB53D94(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100B53D94");
-void StepB53E7C(Comp42738* self, EntityWorld* ctx) __asm__("Fn_7100B53E7C");
-void Step135FAB0(Comp42738* self, EntityWorld* ctx) __asm__("Fn_710135FAB0");
-void StepB39600(Comp42738* self, u32 mode) __asm__("Fn_7100B39600");
-const u8* LinkedRef9D46CC(Comp42738* self, EntityWorld* world)
-    __asm__("_ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld");  // 0x71009D46CC
-void OnMsgB49CE8(EntityBase* owner, EntityWorld* world, void* msg)
-    __asm__("_ZN11OwnerB49CE85OnMsgEP11EntityWorldP9MsgB49CE8");  // 0x7100B49CE8
-struct Matrix34_42738 {
+struct CVarmisComponent;
+void StepB53CB4(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53CB4");
+void StepB31CFC(CVarmisComponent* self, EntityWorld* ctx, u32 mode) __asm__("Fn_7100B31CFC");
+void StepA423E4(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100A423E4");
+void StepD29304(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29304");
+void StepD29388(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29388");
+void StepD292CC(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D292CC");
+void StepD29128(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29128");
+void StepB53D94(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53D94");
+void StepB53E7C(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53E7C");
+void Step135FAB0(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_710135FAB0");
+void StepB39600(CVarmisComponent* self, u32 mode) __asm__("Fn_7100B39600");
+const u8* GetArenaTransform(CVarmisComponent* self, EntityWorld* world) __asm__(
+    "_ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld");  // 0x71009D46CC
+void StartGatePart(EntityBase* owner, EntityWorld* world,
+                     void* msg) __asm__("_ZN11OwnerB49CE85OnMsgEP11EntityWorldP9MsgB49CE8");  // 0x7100B49CE8
+struct Mtx34 {
     f32 m[3][4];
 };
-Matrix34_42738 LookAt42738(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
-extern const AudioVec3 kUnitY42738 __asm__("g_71013BFA88");  // {0, 1, 0}
+Mtx34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
+             f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
+extern const AudioVec3 kUnitY __asm__("g_71013BFA88");                       // {0, 1, 0}
 
 // the states fired (variables) and the 0x8FD0BA5E entity's states (constants)
-extern u32 gStateStart42738 __asm__("g_7101AC0CD0");
-extern u32 gStateArm42738 __asm__("g_7101AC0CE4");
-extern u32 gStateAim42738 __asm__("g_7101AC0CE8");
-extern u32 gStateEnd42738 __asm__("g_7101AC0CEC");
-extern const u32 kViewState42738 __asm__("g_71013D700C");
-extern const u32 kOpenState42738 __asm__("g_71013D7014");
-extern const u32 kCloseState42738 __asm__("g_71013D7018");
+extern u32 gStateHidden __asm__("g_7101AC0CD0");
+extern u32 gStateArmed __asm__("g_7101AC0CE4");
+extern u32 gStateAimed __asm__("g_7101AC0CE8");
+extern u32 gStateOver __asm__("g_7101AC0CEC");
+extern const u32 kEffectAtPlace __asm__("g_71013D700C");
+extern const u32 kEffectOn __asm__("g_71013D7014");
+extern const u32 kEffectOff __asm__("g_71013D7018");
 
 // a slot of the 0xA17D5F1F entity (0x68 bytes; the slots start at +0xCC, the count is at +0xC8)
-struct Slot42738 {
-    s32 mKind;       // 0x00
+struct GateSlot {
+    s32 mKind;  // 0x00
     u8 _04[0x44];
-    bool mOn;        // 0x48
-    bool mStarted;   // 0x49
+    bool mOn;       // 0x48
+    bool mStarted;  // 0x49
     u8 _4A[2];
-    f32 mValue;      // 0x4C
-    f32 mTime;       // 0x50
+    f32 mValue;  // 0x4C
+    f32 mTime;   // 0x50
     u8 _54[0xC];
-    u16 mFlags;      // 0x60
+    u16 mFlags;  // 0x60
     u8 _62[6];
 };
-static_assert(sizeof(Slot42738) == 0x68);
+static_assert(sizeof(GateSlot) == 0x68);
 
-struct Params42738 {
+struct GateProps {
     u8 _00[0x88];
     f32 mValue;  // 0x88
 };
-struct Slots42738 {
+struct Gates {
     u8 _000[0x30];
-    Params42738* mParams;   // 0x30
+    GateProps* mParams;  // 0x30
     u8 _038[0xC8 - 0x38];
-    s32 mCount;             // 0xC8
-    Slot42738 mSlots[2];    // 0xCC
+    s32 mCount;          // 0xC8
+    GateSlot mSlots[2];  // 0xCC
     u8 _19C[0x250 - 0x19C];
-    u32 mUnk250;            // 0x250
+    u32 mUnk250;  // 0x250
 };
 
-struct Config42738 {
+struct VarmisProps {
     u8 _000[0xD0];
-    f32 mUnkD0;     // 0xD0
-    s32 mLast;      // 0xD4
+    f32 mUnkD0;      // 0xD0
+    s32 mLastPhase;  // 0xD4
     u8 _0D8[0x10C - 0xD8];
-    f32 mUnk10C;    // 0x10C
+    f32 mUnk10C;  // 0x10C
 };
 
-struct Viewer42738 {
+struct Player {
     u8 _00[0x38];
     struct {
         u8 _00[0x3C];
         AudioVec3 mPos;  // 0x3C
-    }* mPlacement;  // 0x38
+    }* mPlacement;       // 0x38
 };
 
-struct Comp42738 : CEntityComponent {
+struct CVarmisComponent : CEntityComponent {
     u8 _28[8];
-    Config42738* mConfig;     // 0x030
+    VarmisProps* mProps;  // 0x030
     u8 _038[0xD4 - 0x38];
-    u32 mSlotsHandle;         // 0x0D4, 0xA17D5F1F
-    u32 mUnkD8;               // 0x0D8
-    u32 mTarget;              // 0x0DC, 0x8FD0BA5E
+    u32 mGates;        // 0x0D4, 0xA17D5F1F
+    u32 mUnkD8;        // 0x0D8
+    u32 mFirstEffect;  // 0x0DC, 0x8FD0BA5E
     u8 _0E0[0xC];
-    u32 mOther;               // 0x0EC, 0x8FD0BA5E
+    u32 mSecondEffect;  // 0x0EC, 0x8FD0BA5E
     u8 _0F0[0x194 - 0xF0];
-    f32 mView[3][4];          // 0x194
+    f32 mTransform[3][4];  // 0x194
     u8 _1C4[0x254 - 0x1C4];
-    AudioVec3 mAim;           // 0x254
+    AudioVec3 mPlace;  // 0x254
     u8 _260[0x270 - 0x260];
-    f32 mUnk270;              // 0x270
-    f32 mUnk274;              // 0x274
+    f32 mUnk270;  // 0x270
+    f32 mUnk274;  // 0x274
     u8 _278[8];
-    f32 mUnk280;              // 0x280
-    f32 mTimer;               // 0x284
-    u32 mUnk288;              // 0x288
+    f32 mUnk280;  // 0x280
+    f32 mTimer;   // 0x284
+    u32 mUnk288;  // 0x288
     u8 _28C[4];
-    s32 mStep;                // 0x290
+    s32 mPhase;  // 0x290
     u8 _294[4];
-    bool mUnk298;             // 0x298
+    bool mUnk298;  // 0x298
     u8 _299;
-    bool mUnk29A;             // 0x29A
-    bool mArmed;              // 0x29B
+    bool mUnk29A;  // 0x29A
+    bool mArmed;   // 0x29B
     u8 _29C[3];
-    bool mAimed;              // 0x29F
+    bool mAimed;  // 0x29F
     u8 _2A0;
-    u8 mState;                // 0x2A1
-    u8 mPrevState;            // 0x2A2
+    u8 mState;      // 0x2A1
+    u8 mPrevState;  // 0x2A2
 };
-static_assert(__builtin_offsetof(Comp42738, mView) == 0x194);
-static_assert(__builtin_offsetof(Comp42738, mPrevState) == 0x2A2);
+static_assert(__builtin_offsetof(CVarmisComponent, mTransform) == 0x194);
+static_assert(__builtin_offsetof(CVarmisComponent, mPrevState) == 0x2A2);
 
 // fires the connections of `state` with `sender`
-[[gnu::always_inline]] inline void Fire42738(CEntityComponent* self, EntityWorld* ctx, u32 state, SenderInfo* sender) {
+[[gnu::always_inline]] inline void FireState(CEntityComponent* self, EntityWorld* ctx, u32 state, SenderInfo* sender) {
     ConnectionArgs args(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {
@@ -134,20 +134,20 @@ static_assert(__builtin_offsetof(Comp42738, mPrevState) == 0x2A2);
     }
 }
 
-// this component sends `state` (with its own view)
-[[gnu::always_inline]] inline void SendSelf42738(Comp42738* self, EntityWorld* ctx, u32 state) {
+// the component sends `state` in its own name
+[[gnu::always_inline]] inline void SendAsSelf(CVarmisComponent* self, EntityWorld* ctx, u32 state) {
     SenderInfo sender;
     sender.sender = self->mId;
     sender.valid = true;
     memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
-    Fire42738(self, ctx, state, &sender);
+    FireState(self, ctx, state, &sender);
 }
 
 // the 0xA17D5F1F entity's slots back to idle
-[[gnu::always_inline]] inline void ResetSlots42738(EntityWorld* world, u32 handle) {
-    if (Slots42738* e = (Slots42738*)FindTypedEntityOnce(world, handle, 0xA17D5F1F)) {
+[[gnu::always_inline]] inline void ResetGates(EntityWorld* world, u32 handle) {
+    if (Gates* e = (Gates*)FindTypedEntityOnce(world, handle, 0xA17D5F1F)) {
         for (s32 i = 0; i < e->mCount; i++) {
-            Slot42738& s = e->mSlots[i];
+            GateSlot& s = e->mSlots[i];
             s.mTime = -1.0f;
             s.mStarted = false;
             s.mFlags = 0;
@@ -156,7 +156,7 @@ static_assert(__builtin_offsetof(Comp42738, mPrevState) == 0x2A2);
     }
 }
 
-[[gnu::always_inline]] inline void StartSlot42738(Slots42738* e, Slot42738* s, EntityWorld* world) {
+[[gnu::always_inline]] inline void StartGate(Gates* e, GateSlot* s, EntityWorld* world) {
     s32 kind = s->mKind;
     s->mStarted = true;
     if ((u32)(kind - 1) < 3) {
@@ -166,11 +166,11 @@ static_assert(__builtin_offsetof(Comp42738, mPrevState) == 0x2A2);
     } else if (kind == 4) {
         *(u8*)&s->mFlags = 1;
         s->mTime = 5.0f;
-        OnMsgB49CE8((EntityBase*)e, world, s);
+        StartGatePart((EntityBase*)e, world, s);
     }
 }
 
-[[gnu::always_inline]] inline void ToState3_42738(Comp42738* self) {
+[[gnu::always_inline]] inline void GoToState3(CVarmisComponent* self) {
     u8 cur = self->mState;
     if (cur != 3) {
         self->mPrevState = cur;
@@ -178,8 +178,8 @@ static_assert(__builtin_offsetof(Comp42738, mPrevState) == 0x2A2);
     }
 }
 
-void SetStateA42738(Comp42738* self, EntityWorld* ctx, u8 state) __asm__("fn_7100A42738");
-void SetStateA42738(Comp42738* self, EntityWorld* ctx, u8 state) {  // hot
+void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) __asm__("fn_7100A42738");
+void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
     u8 cur = self->mState;
     if (cur == state)
         return;
@@ -191,37 +191,37 @@ void SetStateA42738(Comp42738* self, EntityWorld* ctx, u8 state) {  // hot
             self->mUnk29A = false;
             StepB31CFC(self, ctx, 1);
             StepA423E4(self, ctx);
-            self->mUnk280 = self->mConfig->mUnk10C;
+            self->mUnk280 = self->mProps->mUnk10C;
         }
         self->mArmed = false;
-        ResetSlots42738(ctx, self->mSlotsHandle);
-        SendSelf42738(self, ctx, gStateStart42738);
+        ResetGates(ctx, self->mGates);
+        SendAsSelf(self, ctx, gStateHidden);
         return;
     case 2: {
-        Slots42738* e = (Slots42738*)FindTypedEntityOnce(ctx, self->mSlotsHandle, 0xA17D5F1F);
+        Gates* e = (Gates*)FindTypedEntityOnce(ctx, self->mGates, 0xA17D5F1F);
         if (!e) {
-            ToState3_42738(self);
+            GoToState3(self);
             return;
         }
-        if (self->mStep > self->mConfig->mLast) {
-            Slot42738* s = &e->mSlots[1];
+        if (self->mPhase > self->mProps->mLastPhase) {
+            GateSlot* s = &e->mSlots[1];
             if (s->mStarted)
                 return;
-            StartSlot42738(e, s, ctx);
+            StartGate(e, s, ctx);
         } else {
             for (s32 i = 0; i < e->mCount; i++) {
-                Slot42738* s = &e->mSlots[i];
+                GateSlot* s = &e->mSlots[i];
                 if (!s->mStarted)
-                    StartSlot42738(e, s, ctx);
+                    StartGate(e, s, ctx);
             }
         }
         return;
     }
     case 4: {
-        Config42738* cfg = self->mConfig;
-        if (self->mStep <= cfg->mLast) {
-            if (self->mStep == cfg->mLast)
-                self->mTimer = cfg->mUnkD0;
+        VarmisProps* props = self->mProps;
+        if (self->mPhase <= props->mLastPhase) {
+            if (self->mPhase == props->mLastPhase)
+                self->mTimer = props->mUnkD0;
             StepD29304(self, ctx);
         }
         StepD29388(self, ctx);
@@ -229,21 +229,21 @@ void SetStateA42738(Comp42738* self, EntityWorld* ctx, u8 state) {  // hot
     }
     case 6:
         self->mArmed = true;
-        SendSelf42738(self, ctx, gStateArm42738);
+        SendAsSelf(self, ctx, gStateArmed);
         if (self->mTimer > 0.0f)
             StepD292CC(self, ctx);
         self->mTimer = 1.5f;
         return;
     case 7: {
         self->mAimed = true;
-        SendSelf42738(self, ctx, gStateAim42738);
-        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mTarget, 0x8FD0BA5E)) {
+        SendAsSelf(self, ctx, gStateAimed);
+        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mFirstEffect, 0x8FD0BA5E)) {
             self->mUnk270 = self->mUnk274;
-            if (self->mStep >= 1) {
-                Viewer42738* v = *(Viewer42738**)(*(u8**)((u8*)ctx + 0x6F0268) + 0x20);
+            if (self->mPhase >= 1) {
+                Player* v = *(Player**)(*(u8**)((u8*)ctx + 0x6F0268) + 0x20);
                 if (v) {
-                    Matrix34_42738 m = LookAt42738(&self->mAim, &v->mPlacement->mPos, &kUnitY42738, 1.9073486e-06f);
-                    memcpy(self->mView, &m, 0x30);
+                    Mtx34 m = LookAt(&self->mPlace, &v->mPlacement->mPos, &kUnitY, 1.9073486e-06f);
+                    memcpy(self->mTransform, &m, 0x30);
                 }
             }
             SenderInfo sender;
@@ -251,39 +251,39 @@ void SetStateA42738(Comp42738* self, EntityWorld* ctx, u8 state) {  // hot
             sender.valid = true;
             f32* ref = (f32*)sender.ref;
             for (s32 r = 0; r < 3; r++) {
-                ref[r * 4 + 0] = self->mView[r][0];
-                ref[r * 4 + 1] = self->mView[r][1];
-                ref[r * 4 + 2] = self->mView[r][2];
+                ref[r * 4 + 0] = self->mTransform[r][0];
+                ref[r * 4 + 1] = self->mTransform[r][1];
+                ref[r * 4 + 2] = self->mTransform[r][2];
             }
-            ref[3] = self->mAim.x;
-            ref[7] = self->mAim.y;
-            ref[11] = self->mAim.z;
-            Fire42738((CEntityComponent*)t, ctx, kViewState42738, &sender);
+            ref[3] = self->mPlace.x;
+            ref[7] = self->mPlace.y;
+            ref[11] = self->mPlace.z;
+            FireState((CEntityComponent*)t, ctx, kEffectAtPlace, &sender);
         }
-        memcpy(self->mView, LinkedRef9D46CC(self, ctx), 0x30);
+        memcpy(self->mTransform, GetArenaTransform(self, ctx), 0x30);
         return;
     }
     case 8:
         StepB53D94(self, ctx);
-        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mOther, 0x8FD0BA5E)) {
+        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, 0x8FD0BA5E)) {
             SenderInfo sender;
             sender.valid = false;
             sender.sender = *(u32*)((u8*)t + 0x80);
-            Fire42738((CEntityComponent*)t, ctx, kOpenState42738, &sender);
+            FireState((CEntityComponent*)t, ctx, kEffectOn, &sender);
         }
         return;
     case 9:
         StepD29128(self, ctx);
-        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mOther, 0x8FD0BA5E)) {
+        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, 0x8FD0BA5E)) {
             SenderInfo sender;
             sender.valid = false;
             sender.sender = *(u32*)((u8*)t + 0x80);
-            Fire42738((CEntityComponent*)t, ctx, kCloseState42738, &sender);
+            FireState((CEntityComponent*)t, ctx, kEffectOff, &sender);
         }
         return;
     case 10:
         if (self->mUnkD8 == 0xFFFFFFFF) {
-            memcpy(self->mView, LinkedRef9D46CC(self, ctx), 0x30);
+            memcpy(self->mTransform, GetArenaTransform(self, ctx), 0x30);
             Step135FAB0(self, ctx);
         }
         StepB53E7C(self, ctx);
@@ -294,15 +294,15 @@ void SetStateA42738(Comp42738* self, EntityWorld* ctx, u8 state) {  // hot
         self->mUnk298 = false;
         return;
     case 12: {
-        ResetSlots42738(ctx, self->mSlotsHandle);
+        ResetGates(ctx, self->mGates);
         if (self->mPrevState != 13)
-            SendSelf42738(self, ctx, gStateEnd42738);
-        Config42738* cfg = self->mConfig;
+            SendAsSelf(self, ctx, gStateOver);
+        VarmisProps* props = self->mProps;
         self->mUnkD8 = 0xFFFFFFFF;
-        s32 step = self->mStep;
-        s32 last = cfg->mLast;
+        s32 step = self->mPhase;
+        s32 last = props->mLastPhase;
         if (step <= last) {
-            self->mStep = 1;
+            self->mPhase = 1;
             if (self->mArmed)
                 self->mUnk288 = 0;
             return;

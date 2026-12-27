@@ -87,7 +87,7 @@ u64 Get738A70(Obj738A70* self, u64 a1, u8* a2) {
     u64 m17;
     u64 m14;
     if ((u32)(v4 + 0x1u) != 0) {
-        u64 t6 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t6 = (u32)v4 & 0x1FFFFu;
         u64 t7 = (u64)((Stride<16>*)(u64)a1 + t6);
         u64 t8 = (u64)((u8*)t7) + 0x570160ull;
         u64 v5 = At<u64>((void*)t8, 0x0);
@@ -183,7 +183,7 @@ u64 Get738A70(Obj738A70* self, u64 a1, u8* a2) {
         goto tail7;
     }
     {
-        u64 t16 = (u64)((u64)v12 & 0x1FFFFull);
+        u64 t16 = (u32)v12 & 0x1FFFFu;
         u64 t17 = (u64)((Stride<16>*)(u64)a1 + t16);
         u64 t18 = (u64)((u8*)t17) + 0x570160ull;
         u64 v13 = At<u64>((void*)t18, 0x0);
@@ -352,7 +352,7 @@ u64 Get738A70(Obj738A70* self, u64 a1, u8* a2) {
                     u32 v32 = At<u32>((void*)m80, 0x0);
                     u64 m106;
                     if ((u32)(v32 + 0x1u) != 0) {
-                        u64 t37 = (u64)((u64)v32 & 0x1FFFFull);
+                        u64 t37 = (u32)v32 & 0x1FFFFu;
                         u64 t38 = (u64)((Stride<16>*)(u64)a1 + t37);
                         u64 t39 = (u64)((u8*)t38) + 0x570160ull;
                         u64 v33 = At<u64>((void*)t39, 0x0);
@@ -471,7 +471,7 @@ u64 Get738A70(Obj738A70* self, u64 a1, u8* a2) {
                 u32 v45 = At<u32>((void*)m137, 0x0);
                 u64 m163;
                 if ((u32)(v45 + 0x1u) != 0) {
-                    u64 t47 = (u64)((u64)v45 & 0x1FFFFull);
+                    u64 t47 = (u32)v45 & 0x1FFFFu;
                     u64 t48 = (u64)((Stride<16>*)(u64)a1 + t47);
                     u64 t49 = (u64)((u8*)t48) + 0x570160ull;
                     u64 v46 = At<u64>((void*)t49, 0x0);
@@ -595,7 +595,7 @@ u64 Get738A70(Obj738A70* self, u64 a1, u8* a2) {
                 u32 v58 = At<u32>((void*)m194, 0x0);
                 u64 m220;
                 if ((u32)(v58 + 0x1u) != 0) {
-                    u64 t57 = (u64)((u64)v58 & 0x1FFFFull);
+                    u64 t57 = (u32)v58 & 0x1FFFFu;
                     u64 t58 = (u64)((Stride<16>*)(u64)a1 + t57);
                     u64 t59 = (u64)((u8*)t58) + 0x570160ull;
                     u64 v59 = At<u64>((void*)t59, 0x0);

@@ -102,7 +102,7 @@ Floats2f Get5AC7C4(Obj5AC7C4* self, u8* a1, u8* a2) {
         goto tail2;  // warm 1
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         if (v6 == 0) {
@@ -252,7 +252,7 @@ Floats2f Get5AC7C4(Obj5AC7C4* self, u8* a1, u8* a2) {
                     u64 v31 = At<u64>((void*)t16, 0x0);  // warm 1
                     u64 v32 = At<u64>((void*)v31, 0x8);  // warm 1
                     u32 v33 = At<u32>((void*)v32, 0x8);  // warm 1
-                    u64 t17 = (u64)((u64)v33 & 0x1FFFFull);  // warm 1
+                    u64 t17 = (u32)v33 & 0x1FFFFu;  // warm 1
                     u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];  // warm 1
                     u64 v34 = At<u64>((void*)t19, 0x0);  // warm 1
                     u64 v35 = At<u64>((void*)v34, 0x38);  // warm 1

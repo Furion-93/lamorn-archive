@@ -77,7 +77,7 @@ void Init75B30C(Obj75B30C* self, u64 a1, u64 a2) {
         Fn_710075B728((u8*)self + 0x268, (loc8 + 0x0));
         Fn_710075B7F4((loc8 + 0x0));
         if (!((u32)((u32)a2 + 0x1u) == 0)) {
-            u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+            u64 t0 = (u32)a2 & 0x1FFFFu;
             u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
             u64 t2 = (u64)((u8*)t1) + 0x570160ull;
             u64 v4 = At<u64>((void*)t2, 0x0);
@@ -253,7 +253,7 @@ void Init75B30C(Obj75B30C* self, u64 a1, u64 a2) {
                     Fn_710075B728((u8*)self + 0x268, (loc8 + 0x0));
                     Fn_710075B7F4((loc8 + 0x0));
                     if (!((u32)((u32)a2 + 0x1u) == 0)) {
-                        u64 t15 = (u64)((u64)a2 & 0x1FFFFull);
+                        u64 t15 = (u32)a2 & 0x1FFFFu;
                         u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
                         u64 t17 = (u64)((u8*)t16) + 0x570160ull;
                         u64 v54 = At<u64>((void*)t17, 0x0);
@@ -427,7 +427,7 @@ void Init75B30C(Obj75B30C* self, u64 a1, u64 a2) {
                     Fn_710075B728((u8*)self + 0x268, (loc8 + 0x0));
                     Fn_710075B7F4((loc8 + 0x0));
                     if (!((u32)((u32)a2 + 0x1u) == 0)) {
-                        u64 t30 = (u64)((u64)a2 & 0x1FFFFull);
+                        u64 t30 = (u32)a2 & 0x1FFFFu;
                         u64 t31 = (u64)((Stride<16>*)(u64)a1 + t30);
                         u64 t32 = (u64)((u8*)t31) + 0x570160ull;
                         u64 v102 = At<u64>((void*)t32, 0x0);

@@ -272,7 +272,7 @@ u64 Init575EA0(Obj575EA0* self, u8* a1) {
         m136 = 0x0;
         m133 = 0x0;
        } else {
-        u64 t30 = (u64)((u64)v46 & 0x1FFFFull);
+        u64 t30 = (u32)v46 & 0x1FFFFu;
         u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
         u64 v47 = At<u64>((void*)t32, 0x0);
         u64 m125;
@@ -1108,7 +1108,7 @@ u64 Init575EA0(Obj575EA0* self, u8* a1) {
     m708 = m621;
     m700 = m616;
    } else {
-    u64 t154 = (u64)((u64)v163 & 0x1FFFFull);
+    u64 t154 = (u32)v163 & 0x1FFFFu;
     u64 t155 = (u64)&((Stride<16>*)(m515))[t154];
     u64 t156 = (u64)((u8*)t155) + 0x570160ull;
     u64 v165 = At<u64>((void*)t156, 0x0);

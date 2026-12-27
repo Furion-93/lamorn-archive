@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -29,26 +30,20 @@ void Fn_7100955938(Obj955938* self, Arg1_955938* a1) __asm__("Fn_7100955938");
 // 0x7100955938
 void Fn_7100955938(Obj955938* self, Arg1_955938* a1) {
     alignas(8) u8 loc8[0x18];
-    Floats3d r0 = SubD4D3D0((u8*)self + 0x18, (u8*)self + 0x110);
-    f32 v0 = a1->mUnk00;
-    f32 v1 = a1->mUnk04;
-    f64 t0 = (f64)v0;
-    f64 t1 = (f64)v1;
-    f32 v2 = a1->mUnk08;
-    f64 t2 = __builtin_fabs(r0.f0 - t0);
-    f64 t3 = (f64)v2;
-    f64 t4 = __builtin_fabs(r0.f1 - t1);
-    f64 t5 = __builtin_fabs(r0.f2 - t3);
-    if (((t2 < 2.220446049250313e-16) ? t4 < 2.220446049250313e-16 : 0) ? t5 < 2.220446049250313e-16 : 0) {
+    Floats3d r0 = SubD4D3D0(0x18 + (u8*)self, (u8*)self + 0x110);
+    f64 t0 = (f64)a1->mUnk00;
+    f64 t1 = (f64)a1->mUnk04;
+    f64 t3 = (f64)Opaque(a1)->mUnk08;  // warm 100
+    if ((((__builtin_fabs(r0.f0 - t0)) < 2.220446049250313e-16) ? (__builtin_fabs(r0.f1 - (f64)((f64)a1->mUnk04))) < 2.220446049250313e-16 : 0) ? (__builtin_fabs(r0.f2 - t3)) < 2.220446049250313e-16 : 0) {
     } else {
-        At<f64>(loc8, 0x10) = t3;
         At<f64>(loc8, 0) = t0;
         At<f64>(loc8, 0x8) = t1;
+        At<f64>(loc8, 0x10) = t3;  // warm 100
         Floats3d r1 = AddD4D3B0(loc8, (u8*)self + 0x110);
         u64 v3 = self->mUnk08;
-        self->mUnk18 = r1.f0;
-        self->mUnk20 = r1.f1;
-        self->mUnk28 = r1.f2;
         self->mUnk08 = v3 | 2;
+        self->mUnk18 = r1.f0;
+        self->mUnk20 = r1.f1;  // warm 1
+        self->mUnk28 = r1.f2;
     }
 }

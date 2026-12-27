@@ -26,16 +26,16 @@ struct RetCF7370 {
 RetCF7370 InitCF7370(ObjCF7370* self, u8* a1);
 
 // 0x7100CF7370
-RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
+[[gnu::cold]] RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     alignas(16) u8 frame[0x40];
     RetCF7370 ret;
     u64 r0 = AllocTagged(0x90, kAllocTag, 0);
     u64 v0 = At<u64>(a1, 0);
     u64 v1 = At<u64>(a1, 0x8);
     ADD_REF_COUNT(v1);
-    At<u64>(r0, 0x10) = v1;
     At<void*>(r0, 0) = Vtable_71017E3790;
     At<u64>(r0, 0x8) = v0;
+    At<u64>(r0, 0x10) = v1;
     ADD_REF_COUNT(v1);
     u64 v2 = At<u64>(r0, 0x8);
     At<void*>(r0, 0) = Vtable_7101813318;
@@ -49,8 +49,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     u64 m4;
     if (v3 != 0) {
         At<u64>(frame, 0x8) = v2;  // cold
-        At<u64>(frame, 0x18) = v1;  // cold
         At<u64>(frame, 0x10) = r0;  // cold
+        At<u64>(frame, 0x18) = v1;  // cold
         new ((u8*)r0 + 0x20) Result(Fn_71011C5E34((u8*)v2 + 0x8));  // cold
         u64 v5 = At<u64>(frame, 0x8);  // cold
         u64 v6 = At<u64>(frame, 0x10);  // cold
@@ -70,8 +70,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     u64 m9;
     u64 m8;
     if (m6 != 0) {
-        At<u64>(frame, 0x18) = m4;  // cold
         At<u64>(frame, 0x10) = m7;  // cold
+        At<u64>(frame, 0x18) = m4;  // cold
         new ((u8*)m7 + 0x30) Result(Fn_71011C5E34((u8*)m5 + 0x18));  // cold
         u64 v10 = At<u64>(frame, 0x18);  // cold
         m9 = At<u64>(frame, 0x10);  // cold
@@ -93,8 +93,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     u64 m10;
     if (v12 != 0) {
         At<u64>(frame, 0x8) = v11;  // cold
-        At<u64>(frame, 0x18) = m8;  // cold
         At<u64>(frame, 0x10) = m9;  // cold
+        At<u64>(frame, 0x18) = m8;  // cold
         new ((u8*)m9 + 0x48) Result(Fn_71011C5E34((u8*)v11 + 0x30));  // cold
         u64 v14 = At<u64>(frame, 0x8);  // cold
         u64 v15 = At<u64>(frame, 0x10);  // cold
@@ -114,8 +114,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     u64 m15;
     u64 m14;
     if (m12 != 0) {
-        At<u64>(frame, 0x18) = m10;  // cold
         At<u64>(frame, 0x10) = m13;  // cold
+        At<u64>(frame, 0x18) = m10;  // cold
         new ((u8*)m13 + 0x58) Result(Fn_71011C5E34((u8*)m11 + 0x40));  // cold
         u64 v19 = At<u64>(frame, 0x18);  // cold
         m15 = At<u64>(frame, 0x10);  // cold
@@ -137,8 +137,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     u64 m16;
     if (v21 != 0) {
         At<u64>(frame, 0x8) = v20;  // cold
-        At<u64>(frame, 0x18) = m14;  // cold
         At<u64>(frame, 0x10) = m15;  // cold
+        At<u64>(frame, 0x18) = m14;  // cold
         new ((u8*)m15 + 0x70) Result(Fn_71011C5E34((u8*)v20 + 0x58));  // cold
         u64 v23 = At<u64>(frame, 0x8);  // cold
         u64 v24 = At<u64>(frame, 0x10);  // cold
@@ -158,8 +158,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
     u64 m21;
     u64 m20;
     if (m18 != 0) {
-        At<u64>(frame, 0x18) = m16;  // cold
         At<u64>(frame, 0x10) = m19;  // cold
+        At<u64>(frame, 0x18) = m16;  // cold
         new ((u8*)m19 + 0x80) Result(Fn_71011C5E34((u8*)m17 + 0x68));  // cold
         u64 v28 = At<u64>(frame, 0x18);  // cold
         m21 = At<u64>(frame, 0x10);  // cold
@@ -170,8 +170,8 @@ RetCF7370 InitCF7370(ObjCF7370* self, u8* a1) {  // hot 100000
         m21 = m19;
         m20 = m16;
     }
-    ret.mUnk08 = m21;
     ret.mUnk00 = 1;
+    ret.mUnk08 = m21;
     if ((s32)DROP_REF_COUNT(v1) <= 0) {
         ((void (*)(u64))VtableEntry(m20, 0x8))(m20);  // warm 1
     }

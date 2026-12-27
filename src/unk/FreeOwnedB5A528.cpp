@@ -1,5 +1,6 @@
 // Destroys a {count, -, data} array of 0x28-byte entries whose optional owned object (flag +0x18,
 // pointer +0x20) is deleted through vtable +0x08, then frees the buffer. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -25,10 +26,9 @@ struct ArrayB5A528 {
 
 void FreeArrayB5A528(ArrayB5A528* a);  // 0x7100B5A528
 
-// m: block layout only (the loop latch ends with b.eq out + b back)
 // 0x7100B5A528
 void FreeArrayB5A528(ArrayB5A528* a) {  // hot
-    EntryB5A528* e = a->mData;
+    EntryB5A528* e = Opaque(a->mData);
     s32 count = a->mCount;
     if (count) {
         s64 left = count * (s32)sizeof(EntryB5A528);
@@ -38,7 +38,7 @@ void FreeArrayB5A528(ArrayB5A528* a) {  // hot
                 if (e->mObj)  // warm 400
                     e->mObj->Delete();  // warm 400
             }
-            e++;
+            e++;  // count 100000
         } while ((left -= sizeof(EntryB5A528)) != 0);
     }
     Free(a->mData);

@@ -52,9 +52,11 @@ void Fn_7100FCAC84(ObjFCAC84* self) {
     u32 v6 = At<u32>(r6, 0x10);
     At<Copy8<16>>(self, 0xF0) = At<Copy8<16>>(r6, 0);
     self->mUnk100 = v6;
+    u8* last = (u8*)self + 0x104;
+    asm volatile("" : : "r"(last));
     u64 r7 = GetNoRef();
     u32 v9 = At<u32>(r7, 0x10);
-    At<Copy8<16>>(self, 0x104) = At<Copy8<16>>(r7, 0);
+    At<Copy8<16>>(last, 0) = At<Copy8<16>>(r7, 0);
     self->mUnk138 = 0;
     self->mUnk128 = 0;
     self->mUnk130 = 0;

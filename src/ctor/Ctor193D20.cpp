@@ -1,10 +1,11 @@
+// build-flags: -falign-loops=16
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 extern u8 kIdentity[] __asm__("g_71013C0168");
-extern u8 kNoParam[] __asm__("g_71013CE3C0");
 extern u8 G_710190F798[] __asm__("g_710190F798");
 extern u8 G_710190F7C8[] __asm__("g_710190F7C8") __attribute__((aligned(8)));
 u64 Fn___cxa_guard_acquire(void*) __asm__("__cxa_guard_acquire");
@@ -20,7 +21,7 @@ struct Ret193D20 {
 Ret193D20 Fn_7100193D20(Obj193D20* self) __asm__("Fn_7100193D20");
 
 // 0x7100193D20
-Ret193D20 Fn_7100193D20(Obj193D20* self) {
+Ret193D20 Fn_7100193D20(Obj193D20* self) {  // hot
     Ret193D20 ret;
     u8* t0 = (u8*)((u64)(self) + 0x6F0268ull);
     u8* v1 = At<u8*>(At<u8*>(t0, 0), 0x20);
@@ -28,44 +29,7 @@ Ret193D20 Fn_7100193D20(Obj193D20* self) {
     if (v1 == 0) {
         m69 = kIdentity;  // cold
     } else {
-        u64 v2 = At<u64>(v1, 0xF0);
-        u64 v3 = (u64)(s32)At<u32>(v1, 0xE8);
-        u64 m11;
-        if ((u32)v3 == 0) {
-            u64 m0;
-            if (v2 == (v2 + (v3 << 2))) {
-                m0 = (u64)kNoParam;  // cold
-            } else {
-                m0 = At<u64>(v1, 0xB0) + (v2 - v2);
-            }
-            m11 = m0;
-        } else {
-            u64 m4;
-            u64 l0 = v2;
-            u64 l1 = v3 << 2;
-            for (;;) {
-                u64 t8 = l1 - 4;
-                u64 nl0 = (u64)l0 + 0x4;
-                if (At<u32>(l0, 0) == 0x97E16E10u) {
-                    if (l0 == (v2 + (v3 << 2))) {
-                        m4 = (u64)kNoParam;  // cold
-                        break;
-                    } else {
-                        m4 = At<u64>(v1, 0xB0) + (l0 - v2);  // cold
-                        break;  // cold
-                    }
-                } else {
-                    if (l1 == 4) {
-                        m4 = (u64)kNoParam;
-                        break;
-                    }
-                    l0 = nl0;
-                    l1 = t8;
-                }
-            }
-            m11 = m4;
-        }
-        u32 v7 = At<u32>(m11, 0);
+        u32 v7 = ((const ParamSet*)(v1))->GetCounted(0x97E16E10u);  // inline GetCounted
         void* m63;
         void* m57;
         EntityBase* ent0 = FindTypedEntityTwiceOnce((EntityWorld*)self, v7, 0x97E16E10u);
@@ -94,7 +58,7 @@ Ret193D20 Fn_7100193D20(Obj193D20* self) {
             }
             m33 = m27;
             m39 = m33;
-            m45 = m39;
+            m45 = m39;  // count 574
             m51 = m45;
             m57 = m51;
         }

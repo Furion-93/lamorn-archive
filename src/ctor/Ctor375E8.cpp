@@ -108,7 +108,7 @@ void Init375E8(Obj375E8* self) {
                             At<u32>(frame, 0x908) = 0x0;
                             At<u32>(frame, 0x0) = 0x1;
                             u64 l7 = (u64)v15;
-                            u64 l8 = 0x1;
+                            u32 l8 = 0x1;
                             for (;;) {
                                 u32 t4 = (u32)((u32)l8 - 0x1u);
                                 u64 t5 = (u64)&((u64*)((frame + 0x8)))[(u64)(s32)t4];

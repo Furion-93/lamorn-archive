@@ -29,7 +29,7 @@ u64 Fn_71004831A4(Obj4831A4* self, u8* a1, f32 f0) __asm__("Fn_71004831A4");
 u64 Fn_71004831A4(Obj4831A4* self, u8* a1, f32 f0) {
     alignas(16) u8 frame[0x90];
     u32 v0 = self->mUnkCC;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -77,7 +77,7 @@ u64 Fn_71004831A4(Obj4831A4* self, u8* a1, f32 f0) {
         m52 = t4;  // cold
         m57 = r0;  // cold
     } else {
-        u64 t5 = (u64)((u64)v21 & 0x1FFFFull);
+        u64 t5 = (u32)v21 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v22 = At<u64>((void*)t7, 0x0);
         u64 m44;

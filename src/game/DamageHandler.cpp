@@ -25,10 +25,10 @@ enum : u32 { kFilterHitNumber = 0x0CEAE520 };
 }
 
 // 0x71002FFEA8
-[[gnu::noinline]] void DamageHandler::FireHitConnections(StateContext* ctx, s32 unk) {  // hot
-    if (unk < 0)
+[[gnu::noinline]] void DamageHandler::FireHitConnections(StateContext* ctx, s32 number) {  // hot
+    if (number < 0)
         return;
-    if (!IsHitNumber(unk))  // warm 1
+    if (!IsHitNumber(number))  // warm 1
         return;
     FilteredConnectionQuery query = MakeConnectionQueryInline(this, kStateHit, kFilterHitNumber);  // warm 1
     FilteredConnectionIter it = BeginConnections(&query);  // warm 1
@@ -36,7 +36,7 @@ enum : u32 { kFilterHitNumber = 0x0CEAE520 };
 #pragma nounroll
     for (; it.mConnection != end; it.Next()) {  // warm 1
         Connection* connection = it.mConnection;  // warm 1
-        if (((MessageValue*)connection->filter)->i == unk) {  // warm 1
+        if (((MessageValue*)connection->filter)->i == number) {  // warm 1
             ConnectionArgs args;  // warm 1
             SenderInfo sender;  // warm 1
             sender.sender = mId;  // warm 1
@@ -57,18 +57,18 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
         return;
     u64 flags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
     if (flags == 1) {
-        if (mConditions.mReaction.mUnk00)
+        if (mConditions.mReaction.mMakesHalves)
             Copy(second, MakeHitHalf({GetIdOf(source->mEntity)}, 1, {source->mOtherComponent}));  // cold
         return;                                                                                   // cold
     }
     EntityHandle entity = {GetIdOf(source->mEntity)};
     bool hasDamage = source->mDamage.mValid;
-    *second =
-        HitHalf(entity,
-                hasDamage ? WithHitFlags(source->mDamage.mValue, flags, source->mUnk1874)
-                          : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mUnk1874)),  // cold
-                flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mUnk0C : kNoRef,
-                {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
+    *second = HitHalf(
+        entity,
+        hasDamage ? WithHitFlags(source->mDamage.mValue, flags, source->mSourceComponent)
+                  : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mSourceComponent)),  // cold
+        flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
+        {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
 }
 
 // a component of type 0xC0AF4F1D that can be killed; its name is not known
@@ -169,7 +169,7 @@ void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
     if (source.mComponent != 0xFFFFFFFF)
         other = source.mComponent;
 
-    if (hit->mSecond.mFlags & HitHalf::kUnk3) {
+    if (hit->mSecond.mFlags & HitHalf::kDealsDamage) {
         OnDamageOutcome onApply;
         if (mProps->mUnk50) {
             if (Unk3175DF36* component = CastUnk3175DF36(FindLiveEntity((EntityWorld*)ctx, mUnk1F88)))
@@ -217,8 +217,8 @@ HitPair DamageHandler::Hit(StateContext* ctx, const HitRules* rules, HitSource s
             ApplyHalves(ctx, source, &hit, place, unk);
     }
 
-    FireHitConnections(ctx, mConditions.mReaction.mUnk04);
-    s32 state = mConditions.mReaction.mUnk08;
+    FireHitConnections(ctx, mConditions.mReaction.mHitNumber);
+    s32 state = mConditions.mReaction.mState;
     if (state >= -1 && state <= 4) {
 #pragma nounroll
         for (Listener& listener : mListeners)

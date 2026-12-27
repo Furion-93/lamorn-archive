@@ -28,7 +28,7 @@ u64 Fn_71009D39F4(Obj9D39F4* self, u64 a1, u64 a2) {
         m22 = r0;
     } else {
         u64 m18;
-        u64 l0 = 0;
+        u32 l0 = 0;
         for (;;) {
             u32 r1 = CInputStream_ReadLong(a1);
             u64 r2 = CInputStream_ReadShort(a1);
@@ -40,7 +40,7 @@ u64 Fn_71009D39F4(Obj9D39F4* self, u64 a1, u64 a2) {
                     m10 = r3;
                 } else {
                     u64 m3;
-                    u64 l1 = (u64)(u32)r3;
+                    u32 l1 = (u64)(u32)r3;
                     for (;;) {
                         u64 r4 = ReadEnum62B340(a1);
                         u32 v1 = self->mUnk38;

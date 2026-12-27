@@ -74,7 +74,7 @@ void Init33DDA0(Obj33DDA0* self, u8* a1) {
         self->mUnk04 = t3;
     }
     if (!((s32)t2 < (s32)1)) {
-        u64 l4 = (u64)t2;
+        u32 l4 = (u64)t2;
         for (;;) {
             ReadGuid((frame + 0), a1);
             u32 v20 = self->mUnk00;

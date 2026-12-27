@@ -33,7 +33,7 @@
         return;
     DamageSource source({msg->sender.sender}, {GetEntityId()}, &kNoHandle, 0);
     DamageInfo info(*(const DamageInfoProps*)&value->u, ((EntityWorld*)ctx)->mUnk6F0288, this);
-    info.mUnk400 = *(const OptionalPlace*)msg->sender.ref;
+    info.mHitPlace = *(const OptionalPlace*)msg->sender.ref;
     ProcessDamage(ctx, source, info, OptionalDamagePlaces(MakeDamagePlaces(msg->sender, mEntity)));
 }
 

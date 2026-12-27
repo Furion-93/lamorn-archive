@@ -38,7 +38,7 @@ void Init57BE54(Obj57BE54* self, u64 a1, u8* a2, f64 f0) {
     u32 v0 = self->mUnk48;
     At<f64>(frame, 0x30) = f0;
     if (!((u32)(v0 + 1) == 0)) {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
         if (v1 != 0) {

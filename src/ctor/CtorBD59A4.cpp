@@ -130,7 +130,7 @@ RetBD59A4 InitBD59A4(ObjBD59A4* self, u64 a1, u32 a2, u8* a3) {
             goto tail5;  // warm 5
         }
         {
-            u64 t7 = (u64)((u64)v13 & 0x1FFFFull);
+            u64 t7 = (u32)v13 & 0x1FFFFu;
             u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
             u64 t9 = (u64)((u8*)t8) + 0x570160ull;
             u64 v14 = At<u64>((void*)t9, 0x0);
@@ -190,7 +190,7 @@ RetBD59A4 InitBD59A4(ObjBD59A4* self, u64 a1, u32 a2, u8* a3) {
             goto tail8;  // warm 10
         }
         {
-            u64 t13 = (u64)((u64)v22 & 0x1FFFFull);
+            u64 t13 = (u32)v22 & 0x1FFFFu;
             u64 t14 = (u64)((Stride<16>*)(u64)a1 + t13);
             u64 t15 = (u64)((u8*)t14) + 0x570160ull;
             u64 v23 = At<u64>((void*)t15, 0x0);
@@ -248,7 +248,7 @@ RetBD59A4 InitBD59A4(ObjBD59A4* self, u64 a1, u32 a2, u8* a3) {
             goto tail11;  // warm 15
         }
         {
-            u64 t18 = (u64)((u64)v30 & 0x1FFFFull);
+            u64 t18 = (u32)v30 & 0x1FFFFu;
             u64 t19 = (u64)((Stride<16>*)(u64)a1 + t18);
             u64 t20 = (u64)((u8*)t19) + 0x570160ull;
             u64 v31 = At<u64>((void*)t20, 0x0);

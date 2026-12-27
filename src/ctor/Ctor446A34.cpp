@@ -70,7 +70,7 @@ u64 Init446A34(Obj446A34* self, u8* a1) {
     if ((u32)(v6 + 1) == 0) {
         m60 = r1;
     } else {
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u8* v7 = At<u8*>(t10, 0);
         u64 m53;

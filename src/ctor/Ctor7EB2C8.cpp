@@ -235,8 +235,8 @@ void Init7EB2C8(Obj7EB2C8* self, u8* a1, u8* a2, f32 f0) {
                                 u64 v32 = At<u64>(a1, 0x6F0298);
                                 u64 v33 = At<u64>((void*)v32, 0x8);
                                 u32 v34 = At<u32>((void*)v33, 0x8);
-                                u64 t8 = (u64)((u64)v34 & 0x1FFFFull);
-                                u64 t9 = (u64)((u64)(u64)a1 + (t8 << 4));
+                                u64 t8 = (u32)v34 & 0x1FFFFu;
+                                u64 t9 = (u64)&((u8 (*)[16])((u64)a1))[t8];
                                 u64 t10 = (u64)((u8*)t9) + 0x570160ull;
                                 u64 v35 = At<u64>((void*)t10, 0x0);
                                 f32 v36 = At<f32>(G_71013BEB64, 0);

@@ -285,7 +285,7 @@ u64 Init4B7128(Obj4B7128* self, u8* a1, u64 a2) {
         u64 m71;
         u64 l3 = m64;
         u64 l4 = (u64)v51;
-        u64 l5 = (u64)m48;
+        u32 l5 = (u64)m48;
         for (;;) {
             u64 r10 = Fn_71003986D8(self, a1, JUNK_S(0));
             u64 r11 = Fn_LazyObjectOwner_Get(self, (u64)(u32)a2, 0xFFFF);

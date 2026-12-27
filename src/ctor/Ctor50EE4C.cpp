@@ -115,7 +115,7 @@ u64 Init50EE4C(Obj50EE4C* self, u64 a1) {
                         self->mUnk218 = v16;  // warm 1
                         At<u64>(self, 0x20C) = v16;  // warm 1
                         if (!((u32)(v19 + 1) == 0)) {  // warm 1
-                            u64 t7 = (u64)((u64)v19 & 0x1FFFFull);  // warm 1
+                            u64 t7 = (u32)v19 & 0x1FFFFu;  // warm 1
                             u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);  // warm 1
                             u64 t9 = (u64)((u8*)t8) + 0x570160ull;  // warm 1
                             u64 v20 = At<u64>((void*)t9, 0);  // warm 1
@@ -161,7 +161,7 @@ u64 Init50EE4C(Obj50EE4C* self, u64 a1) {
             self->mUnk218 = v27;
             At<u64>(self, 0x20C) = v27;
             if (!((u32)(v30 + 1) == 0)) {
-                u64 t12 = (u64)((u64)v30 & 0x1FFFFull);
+                u64 t12 = (u32)v30 & 0x1FFFFu;
                 u64 t13 = (u64)((Stride<16>*)(u64)a1 + t12);
                 u64 t14 = (u64)((u8*)t13) + 0x570160ull;
                 u64 v31 = At<u64>((void*)t14, 0);

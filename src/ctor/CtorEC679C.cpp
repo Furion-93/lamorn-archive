@@ -29,7 +29,9 @@ void Fn_7100EC679C(ObjEC679C* self, Arg1_EC679C* a1) {
     self->mUnk04 = (u32)v1;
     u32 v2 = a1->mUnk00;
     u32 v3 = a1->mUnk04;
-    if ((v2 | v3) != 0) {
+    auto op0 = v2;
+    asm("" : "+r"(op0));
+    if ((op0 | v3) != 0) {
         u64 m4;
         u32 m6;
         if ((u32)v1 == 0) {
@@ -48,16 +50,14 @@ void Fn_7100EC679C(ObjEC679C* self, Arg1_EC679C* a1) {
             u64 l0 = m4;
             u64 l1 = t1;
             u64 l2 = v5;
-            for (;;) {  // warm 10
-                u64 t2 = l1 - 1;  // count 400
-                At<u8>(l0, 0) = (u8)At<u8>(l2, 0);  // count 400
-                if (l1 == 1) {  // count 400
-                    break;  // warm 10
-                }
-                l0 = (u64)l0 + 0x1;  // cold
-                l1 = t2;  // cold
-                l2 = (u64)l2 + 0x1;  // cold
-            }
+#pragma nounroll
+            do {  // warm 10
+                u64 t2 = l1 - 1;  // warm 10
+                At<u8>(l0, 0) = (u8)At<u8>(l2, 0);  // warm 10
+                l0 = (u64)l0 + 0x1;  // warm 10
+                l1 = t2;  // warm 10
+                l2 = (u64)l2 + 0x1;  // warm 10
+            } while (l1 != 0);  // warm 10
         }
     }
 }

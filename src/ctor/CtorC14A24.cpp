@@ -105,7 +105,7 @@ u64 GetC14A24(ObjC14A24* self, u64 a1) {
                 goto tail7;
             }
             {
-                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v13 & 0x1FFFFull)));  // warm 1
+                u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v13 & 0x1FFFFu)));  // warm 1
                 u8* t10 = (u8*)((u64)(t9) + 0x570160ull);  // warm 1
                 u64 v14 = At<u64>(t10, 0);  // warm 1
                 if (v14 == 0) {  // warm 1

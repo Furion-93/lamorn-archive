@@ -31,7 +31,7 @@ void Fn_7100ACD88C(ObjACD88C* self, u8* a1, u32 a2, f32 f0) {
     if (At<u32>(frame, 0) != 0) {
         u64 v1 = At<u64>(frame, 0x8);
         u32 t0 = (u32)(((u32)a2 == 1) ? 1 : 0);
-        u64 l0 = v1;
+        u8* l0 = (u8*)(v1);
         for (;;) {
             u64 r1 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)At<u32>(l0, 0));
             u32 v3 = At<u8>(r1, 0x188);
@@ -41,7 +41,7 @@ void Fn_7100ACD88C(ObjACD88C* self, u8* a1, u32 a2, f32 f0) {
             u64 v4 = At<u64>(frame, 0x8);
             u64 v5 = (u64)(s32)At<u32>(frame, 0);
             if ((u64)l0 + 0x4 != (v4 + (v5 << 2))) {
-                l0 = (u64)((u64)l0 + 0x4);
+                l0 = (u8*)((u64)((u64)l0 + 0x4));
                 continue;
             }
             break;
@@ -49,7 +49,7 @@ void Fn_7100ACD88C(ObjACD88C* self, u8* a1, u32 a2, f32 f0) {
     }
     FindLinksOfType(self, (u8*)a1 + 0x38, 0x80C5D099, 0x862D63F4, frame);
     if (At<u32>(frame, 0) != 0) {
-        u64 l1 = At<u64>(frame, 0x8);  // warm
+        u8* l1 = (u8*)(At<u64>(frame, 0x8));  // warm
         for (;;) {  // warm
             u64 r6 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)At<u32>(l1, 0));  // warm 10
             ((void (*)(u64, void*, f32))VtableEntry(r6, 0x80))(r6, a1, f0);  // warm 10
@@ -58,12 +58,12 @@ void Fn_7100ACD88C(ObjACD88C* self, u8* a1, u32 a2, f32 f0) {
             if ((u64)((u64)l1 + 0x4) == (v11 + (v12 << 2))) {  // warm 10
                 break;  // warm 10
             }
-            l1 = (u64)((u64)l1 + 0x4);  // warm 10
+            l1 = (u8*)((u64)((u64)l1 + 0x4));  // warm 10
         }
     }
     FindLinksOfType(self, (u8*)a1 + 0x38, 0x4A6A6E7D, 0xB85D6790, frame);
     if (At<u32>(frame, 0) != 0) {
-        u64 l2 = At<u64>(frame, 0x8);  // warm
+        u8* l2 = (u8*)(At<u64>(frame, 0x8));  // warm
         for (;;) {  // warm
             u64 r9 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)At<u32>(l2, 0));  // warm 10
             Fn_71000CEA94(r9, a1, f0);  // warm 10
@@ -72,7 +72,7 @@ void Fn_7100ACD88C(ObjACD88C* self, u8* a1, u32 a2, f32 f0) {
             if ((u64)((u64)l2 + 0x4) == (v16 + (v17 << 2))) {  // warm 10
                 break;  // warm 10
             }
-            l2 = (u64)((u64)l2 + 0x4);  // warm 10
+            l2 = (u8*)((u64)((u64)l2 + 0x4));  // warm 10
         }
     }
     FindLinksOfType(self, (u8*)a1 + 0x38, 0xB09CB61B, 0x6302BBB3, frame);
@@ -81,17 +81,19 @@ void Fn_7100ACD88C(ObjACD88C* self, u8* a1, u32 a2, f32 f0) {
     u64 m61;
     if (v19 != 0) {
         u64 m54;  // cold
-        u64 l3 = v18;  // cold
+        u8* l3 = (u8*)(v18);  // cold
         for (;;) {  // cold
             u64 r12 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)At<u32>(l3, 0));  // cold
             Fn_7100ACDB54(r12, a1, f0, JUNK_S(1), JUNK_S(2));  // cold
             u64 v21 = At<u64>(frame, 0x8);  // cold
             u64 v22 = (u64)(s32)At<u32>(frame, 0);  // cold
             if ((u64)((u64)l3 + 0x4) == (v21 + (v22 << 2))) {  // cold
-                m54 = v21;  // cold
-                break;
+                asm("");  // warm 1
+                m54 = v21;  // warm 1
+                break;  // warm 1
             }
-            l3 = (u64)((u64)l3 + 0x4);  // cold
+            asm("");  // cold
+            l3 = (u8*)((u64)((u64)l3 + 0x4));  // cold
         }
         m61 = m54;  // cold
     } else {

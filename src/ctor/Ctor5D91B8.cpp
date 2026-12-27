@@ -1,12 +1,11 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/ReserveArenaMoveDtorHeap.h"
 #include "util/RawMemory.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 Fn_71005D92EC(u64, u64) __asm__("Fn_71005D92EC");
-u64 Free(u64) __asm__("_Z4FreePv");
+u64 Fn_71005D92EC(void*, void*) __asm__("Fn_71005D92EC");
 u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
-u64 DestroyDtor5D9350(u64) __asm__("_ZN2b510Dtor5D9350D1Ev");
+u64 DestroyDtor5D9350(void*) __asm__("_ZN2b510Dtor5D9350D1Ev");
 
 struct Obj5D91B8 {
     u64 mUnk00;  // 0x00
@@ -16,154 +15,44 @@ struct Obj5D91B8 {
     u64 mUnk18;  // 0x18
 };
 
-u64 Fn_71005D91B8(Obj5D91B8* self, u64 a1) __asm__("Fn_71005D91B8");
+void Fn_71005D91B8(Obj5D91B8* self, u64 a1) __asm__("Fn_71005D91B8");
 
 // 0x71005D91B8
-u64 Fn_71005D91B8(Obj5D91B8* self, u64 a1) {
-    u64 v0 = (u64)(s32)self->mUnk14;
-    u64 m42;
-    if (v0 >= (u64)a1) {
-        m42 = (u64)self;
-    } else {
-        u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
-        u64 t1 = t0 << 4;
-        u64 v1 = self->mUnk08;
-        u64 m14;
-        u64 m12;
-        if (v1 != 0) {
-            u64 m2;  // cold
-            u64 m0;  // cold
-            if (t1 == 0) {  // cold
-                m2 = 0;  // cold
-                m0 = t1;  // cold
-            } else {
-                u64 r0 = AllocArrayTagged(t1, kAllocTag, 0);  // cold
-                m2 = r0;  // cold
-                m0 = r0;  // cold
-            }
-            m14 = m2;  // cold
-            m12 = m0;  // cold
-        } else {
-            u8* v2 = (u8*)self->mUnk00;
-            u64 m11;
-            u64 m9;
-            if (v2 == 0) {
-                u64 m5;  // cold
-                u64 m3;  // cold
-                if (t1 == 0) {  // cold
-                    m5 = 0;  // cold
-                    m3 = t1;  // cold
-                } else {
-                    u64 r1 = AllocArrayTagged(t1, kAllocTag, 0);  // cold
-                    m5 = r1;  // cold
-                    m3 = r1;  // cold
-                }
-                m11 = m5;  // cold
-                m9 = m3;  // cold
-            } else {
-                u64 v3 = At<u64>(v2, 0x10);
-                u64 v4 = At<u64>(v2, 0x18);
-                u64 t2 = v3 - v4;
-                u64 m8;
-                u64 m6;
-                if (t2 < t1) {
-                    u64 r2 = AllocArrayTagged(t1, kAllocTag, 0);  // cold
-                    m8 = r2;  // cold
-                    m6 = r2;  // cold
-                } else {
-                    u64 v5 = At<u64>(v2, 0x8);
-                    u64 t3 = v5 + v4;
-                    u64 t4 = t3 + 7;
-                    u64 t5 = v4 - t3;
-                    u64 t6 = t4 & 0xFFFFFFFFFFFFFFF8ull;
-                    u64 t7 = t5 + t1;
-                    u64 t8 = t7 + t6;
-                    At<u64>(v2, 0x18) = t8;
-                    self->mUnk08 = t6;
-                    m8 = t6;
-                    m6 = t1;
-                }
-                m11 = m8;
-                m9 = m6;
-            }
-            m14 = m11;
-            m12 = m9;
+[[gnu::cold]] void Fn_71005D91B8(Obj5D91B8* self, u64 a1) {  // hot 1000000
+    ArenaBlobVec<0x30>* v = (ArenaBlobVec<0x30>*)self;
+    if ((u64)(s64)v->capacity >= a1)
+        return;
+    size_t bytes = a1 * 0x30;
+    void* buf;
+    ShapeArena* arena;
+    if (!v->holder.buffer && (arena = v->holder.arena) && arena->capacity - arena->used >= bytes) {
+        u8* cur = arena->base + arena->used;
+        u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
+        buf = p;
+        arena->used = (uintptr_t)(p + bytes) + (arena->used - (uintptr_t)cur);
+        v->holder.buffer = buf;
+    } else
+        buf = bytes ? operator new[](bytes, "NA(0)", nullptr) : nullptr;  // warm 450000
+    u8* old = (u8*)v->data;
+    if (v->size) {
+        u8* dst = (u8*)buf;  // warm 200000
+        u8* end = old + (s64)v->size * 0x30;  // warm 200000
+#pragma clang loop unroll(disable)
+        for (; old != end; old += 0x30, dst += 0x30)
+            Fn_71005D92EC(dst, old);  // warm 200000
+        old = (u8*)v->data;  // warm 200000
+        if (s32 n = v->size) {  // warm 200000
+            u8* last = old + (s64)n * 0x30;  // warm 200000
+#pragma clang loop unroll(disable)
+            for (; old != last; old += 0x30)
+                DestroyDtor5D9350(old);  // warm 200000
+            old = (u8*)v->data;  // warm 200000
         }
-        u64 v6 = self->mUnk18;
-        u64 v7 = (u64)(s32)self->mUnk10;
-        u64 m39;
-        u64 m37;
-        if ((u32)v7 != 0) {
-            u64 t9 = v7 + (v7 << 1);  // cold
-            u64 t10 = t9 << 4;  // cold
-            u64 m19;  // cold
-            u64 l0 = m12;  // cold
-            u64 l1 = v6;  // cold
-            u64 l2 = m14;  // cold
-            u64 l3 = t10;  // cold
-            for (;;) {  // cold
-                u64 nl1 = (u64)l1 + 0x30;
-                u64 nl2 = (u64)l2 + 0x30;
-                u64 r3 = Fn_71005D92EC(l2, l1);  // cold
-                u64 t11 = l3 - 0x30ull;  // cold
-                if (l3 == 0x30ull) {  // cold
-                    m19 = r3;  // cold
-                    break;
-                }
-                u64 nl0 = r3;  // cold
-                u64 nl3 = t11;  // cold
-                l0 = nl0;  // cold
-                l1 = nl1;  // cold
-                l2 = nl2;  // cold
-                l3 = nl3;  // cold
-            }
-            u64 v8 = self->mUnk18;  // cold
-            u64 v9 = (u64)(s32)self->mUnk10;  // cold
-            u64 m35;  // cold
-            u64 m33;  // cold
-            if ((u32)v9 == 0) {  // cold
-                m35 = v8;  // cold
-                m33 = m19;  // cold
-            } else {
-                u64 t12 = v9 + (v9 << 1);  // cold
-                u64 t13 = t12 << 4;  // cold
-                u64 m26;  // cold
-                u64 l4 = m19;  // cold
-                u8* l5 = (u8*)(v8);  // cold
-                u8* e6 = (u8*)((u64)(l5 + (t13)));
-                for (;;) {  // cold
-                    u8* nl5 = l5 + 0x30;
-                    u64 r4 = DestroyDtor5D9350((u64)l5);  // cold
-                    if (nl5 == e6) {  // cold
-                        m26 = r4;  // cold
-                        break;
-                    }
-                    u64 nl4 = r4;  // cold
-                    l4 = nl4;  // cold
-                    l5 = nl5;  // cold
-                }
-                u64 v10 = self->mUnk18;  // cold
-                m35 = v10;  // cold
-                m33 = m26;  // cold
-            }
-            m39 = m35;  // cold
-            m37 = m33;  // cold
-        } else {
-            m39 = v6;
-            m37 = m12;
-        }
-        u64 v11 = self->mUnk08;
-        u64 m40;
-        if (v11 != m39) {
-            u64 r5 = Free(m39);  // cold
-            m40 = r5;  // cold
-        } else {
-            At<void*>(self, 0x8) = self;
-            m40 = m37;
-        }
-        self->mUnk18 = m14;
-        self->mUnk14 = (u32)a1;
-        m42 = m40;
     }
-    return m42;
+    if (v->holder.buffer == old)
+        v->holder.buffer = v;
+    else
+        Free(old);  // warm 500000
+    v->data = (PushBlob<0x30>*)buf;
+    v->capacity = a1;
 }

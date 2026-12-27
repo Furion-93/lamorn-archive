@@ -106,7 +106,7 @@ Pair2 Init42AB60(Obj42AB60* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6
         u64 l4 = m8;
         u64 l5 = m9;
         u64 l6 = m10;
-        u64 l7 = 0x0;
+        u32 l7 = 0x0;
         u64 l8 = m11;
         u64 l9 = m12;
         u64 l10 = m13;
@@ -497,9 +497,9 @@ Pair2 Init42AB60(Obj42AB60* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6
                 } else {
                     u64 m201;
                     u64 m202;
-                    u64 l13 = m177;
-                    u64 l14 = m178;
-                    u64 l15 = (u64)m92;
+                    u32 l13 = m177;
+                    u32 l14 = m178;
+                    u32 l15 = (u64)m92;
                     for (;;) {
                         u32 v43 = self->mUnk10;
                         u32 v44 = self->mUnk14;

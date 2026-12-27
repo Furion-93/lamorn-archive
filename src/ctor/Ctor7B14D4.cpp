@@ -68,7 +68,7 @@ Pair2 Fn_71007B14D4(Obj7B14D4* self) {
         u64 l0 = m4;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc4, 0x0) = 0x0;
@@ -247,10 +247,10 @@ Pair2 Fn_71007B14D4(Obj7B14D4* self) {
                         u64 m42;
                         u64 m45;
                         u64 m46;
-                        u64 l4 = m34;
+                        u32 l4 = m34;
                         u64 l5 = t21;
                         u64 l6 = t23;
-                        u64 l7 = (u64)m37;
+                        u32 l7 = (u64)m37;
                         for (;;) {
                             Pair2 p7 = Fn_7100D2EF3C(self);
                             u64 r7 = p7.x;

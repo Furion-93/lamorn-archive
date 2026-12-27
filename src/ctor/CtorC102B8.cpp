@@ -31,7 +31,7 @@ u32 Fn_7100C102B8(ObjC102B8* self, u8* a1) {
     if (((u32)(v0 + 1) != 0) ? (u32)(v1 + 1) != 0 : 1) {
         m49 = 0;  // cold
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u8* v2 = At<u8*>(t2, 0);
         void* m11;
@@ -97,7 +97,7 @@ u32 Fn_7100C102B8(ObjC102B8* self, u8* a1) {
         if ((u32)(v10 + 1) == 0) {
             m47 = 0;  // cold
         } else {
-            u64 t4 = (u64)v10 & 0x1FFFFull;
+            u64 t4 = (u32)v10 & 0x1FFFFu;
             u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
             u64 v11 = At<u64>(t6, 0);
             u64 m39;
@@ -130,7 +130,7 @@ u32 Fn_7100C102B8(ObjC102B8* self, u8* a1) {
             }
             m47 = m39;
         }
-        u64 t8 = (u64)self->mUnk16C & 0x1FFFFull;
+        u64 t8 = (u32)self->mUnk16C & 0x1FFFFu;
         u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
         u64 v19 = At<u64>(t10, 0);
         u8* v20 = At<u8*>(v19, 0);

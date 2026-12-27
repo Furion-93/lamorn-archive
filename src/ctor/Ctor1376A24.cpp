@@ -100,8 +100,8 @@ u64 Get1376A24(Obj1376A24* self, u8* a1, u64 a2, u8* a3) {
         if ((u32)(v6 + 0x1u) == 0) {
             m152 = (u64)(u64)self;
         } else {
-            u64 t6 = (u64)((u64)v6 & 0x1FFFFull);
-            u64 t7 = (u64)((u64)(u64)a1 + (t6 << 4));
+            u64 t6 = (u32)v6 & 0x1FFFFu;
+            u64 t7 = (u64)&((u8 (*)[16])((u64)a1))[t6];
             u64 t8 = (u64)((u8*)t7) + 0x570160ull;
             u64 v7 = At<u64>((void*)t8, 0x0);
             u64 m146;

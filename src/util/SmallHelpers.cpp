@@ -1,4 +1,5 @@
 // Small leaf helpers that the generators could not express. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 inline void* operator new(size_t, void* ptr) noexcept {
@@ -307,7 +308,7 @@ void MakeClampedDC42B0(ResultD5ADE4* out, RangeDC42B0* range, float from, float 
     from = lo - from >= 0.0f ? lo : from;
     to = from - to >= 0.0f ? from : to;
     to = to - hi >= 0.0f ? hi : to;
-    new (out) ResultD5ADE4(MakeD5ADE4(range->mA, range->mB, from, to));
+    new (out) ResultD5ADE4(MakeD5ADE4(Opaque(range)->mA, range->mB, from, to));
 }
 
 struct ItemE5D4 {

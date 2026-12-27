@@ -21,67 +21,69 @@ struct Obj8D1DBC {
 Floats3f Fn_71008D1DBC(Obj8D1DBC* self, u32 a1, u32 a2) __asm__("Fn_71008D1DBC");
 
 // 0x71008D1DBC
-Floats3f Fn_71008D1DBC(Obj8D1DBC* self, u32 a1, u32 a2) {
+[[gnu::cold]] Floats3f Fn_71008D1DBC(Obj8D1DBC* self, u32 a1, u32 a2) {  // hot
+    f32 m56;
+    f32 m38;
+    f32 m57;
     u64 v0 = self->mUnkA8;
     f32 m55;
-    f32 m56;
-    f32 m57;
-    if ((u32)a2 != 0) {
-        f32 m19;  // cold
-        f32 m20;  // cold
-        f32 m21;  // cold
-        u64 m27;  // cold
-        if ((u32)a2 != 1) {  // cold
-            goto tail0;  // cold
+    auto rhs = 0;
+    auto lhs = (u32)a2;
+    if (lhs != rhs) {
+        f32 m19;
+        f32 m20;
+        f32 m21;
+        u64 m27;
+        if ((u32)a2 != 1) {
+            goto tail0;
         }
         {
-            u64 v1 = At<u64>(v0, 0x8);  // cold
-            if (v1 == 0) {  // cold
-                goto tail0;  // cold
+            u64 v1 = At<u64>(v0, 0x8);  // count 191
+            if (v1 == 0) {  // count 191
+                goto tail0;
             }
-            u32 v2 = At<u32>(v1, 0x10);  // cold
-            f32 m0;  // cold
-            f32 m1;  // cold
-            f32 m2;  // cold
-            u64 m8;  // cold
-            if ((s32)v2 <= (s32)(u32)a1) {  // cold
-                m0 = 0.0f;  // cold
-                m1 = 1.0f;  // cold
-                m2 = 0.0f;  // cold
-                m8 = (u64)self;  // cold
+            u32 v2 = At<u32>(v1, 0x10);  // count 188
+            f32 m0;  // count 188
+            f32 m1;
+            f32 m2;
+            u64 m8;  // count 188
+            if ((s32)v2 <= (s32)(u32)a1) {  // count 188
+                m0 = 0.0f;
+                m1 = 1.0f;
+                m2 = 0.0f;
+                m8 = (u64)self;
             } else {
-                u64 t0 = v1 + (u64)(u32)a1 * (u64)(u32)0x28u;  // cold
-                Floats3f r0 = FrameDir2C1138_WorldDir(t0 + 0x18ull);  // cold
-                u64 xj0_0 = JUNK_X(0);  // cold
-                m0 = r0.f0;  // cold
-                m1 = r0.f1;  // cold
-                m2 = r0.f2;  // cold
-                m8 = xj0_0;  // cold
+                u64 t0 = v1 + (u64)(u32)a1 * (u64)(u32)0x28u;  // count 185
+                Floats3f r0 = FrameDir2C1138_WorldDir(t0 + 0x18ull);  // count 185
+                u64 xj0_0 = JUNK_X(0);  // count 185
+                m0 = r0.f0;
+                m1 = r0.f1;
+                m2 = r0.f2;
+                m8 = xj0_0;
             }
-            m19 = m0;  // cold
-            m20 = m1;  // cold
-            m21 = m2;  // cold
-            m27 = m8;  // cold
-            goto tail1;  // cold
+            m19 = m0;
+            m20 = m1;
+            m21 = m2;
+            m27 = m8;
+            goto tail1;
         }
         tail0:;
         {
-            m19 = 0.0f;  // cold
-            m20 = 1.0f;  // cold
-            m21 = 0.0f;  // cold
-            m27 = (u64)self;  // cold
+            m19 = 0.0f;
+            m20 = 1.0f;
+            m21 = 0.0f;
+            m27 = (u64)self;
         }
         tail1:;
-        m55 = m19;  // cold
-        m56 = m20;  // cold
-        m57 = m21;  // cold
+        m55 = m19;
+        m56 = m20;
+        m57 = m21;
     } else {
-        u32 v3 = At<u32>(v0, 0x18);
+        u32 v3 = At<s32>(v0, 0x18);
         f32 m37;
-        f32 m38;
         f32 m39;
         u64 m45;
-        if ((s32)v3 <= (s32)(u32)a1) {
+        if ((s32)v3 <= (s32)(u32)a1) {  // cold
             m37 = 0.0f;
             m38 = 1.0f;
             m39 = 0.0f;

@@ -69,7 +69,7 @@ private:
 
 // an own or linked component of type 0x6027B2CE that is told about damage
 struct DamageWatcher {
-    // component: DamageInfo::mUnk3F8
+    // component: DamageInfo::mSourceComponent
     void OnDamage(EntityWorld* world, const DamageInfo& info, u32 component) __asm__("Fn_7100678714");  // 0x7100678714
 };
 DamageWatcher* CastToDamageWatcher(EntityBase* entity) __asm__("Fn_7100269F8C");  // 0x7100269F8C, null: it is not one

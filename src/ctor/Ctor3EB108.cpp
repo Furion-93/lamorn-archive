@@ -570,7 +570,7 @@ void Fn_71003EB108(Obj3EB108* self, u64 a1, u8* a2) {
         m449 = 0x0;
     } else {
         u64 v80 = At<u64>(loc0, 0x10);
-        u64 t36 = (u64)((u64)v79 & 0x1FFFFull);
+        u64 t36 = (u32)v79 & 0x1FFFFu;
         u64 t37 = (u64)&((Stride<16>*)(v80))[t36];
         u64 t38 = (u64)((u8*)t37) + 0x570160ull;
         u64 v81 = At<u64>((void*)t38, 0x0);
@@ -744,7 +744,7 @@ void Fn_71003EB108(Obj3EB108* self, u64 a1, u8* a2) {
                 m560 = l17;
                 m561 = l19;
             } else {
-                u64 t43 = (u64)((u64)v106 & 0x1FFFFull);
+                u64 t43 = (u32)v106 & 0x1FFFFu;
                 u64 t45 = (u64)&((Elem10*)((u8*)v105 + 0x570160))[t43];
                 u64 v107 = At<u64>((void*)t45, 0x0);
                 u64 m539;

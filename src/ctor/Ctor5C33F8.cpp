@@ -22,7 +22,7 @@ u64 Fn_71005C33F8(Obj5C33F8* self, u64 a1, u64 a2, u64 a3) {
     if ((u32)((u32)a1 + 1) == 0) {
         m102 = (u64)self;
     } else {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a3 + ((u64)a1 & 0x1FFFFull)));
+        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a3 + ((u32)a1 & 0x1FFFFu)));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v0 = At<u64>(t2, 0);
         u64 m93;

@@ -23,68 +23,46 @@ u64 Init8A101C(Obj8A101C* self, u64 a1, u8* a2);
 u64 Init8A101C(Obj8A101C* self, u64 a1, u8* a2) {
     alignas(4) u8 loc1C[4];
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0xEADA60AAu) {
-        if ((s32)v0 <= (s32)0x49434D4Fu) {
-            if ((s32)v0 <= (s32)0xCC953A1Eu) {
-                if (v0 == 0x923BABB6u) {
-                    return (u64)self;
-                } else {
-                    if (v0 == 0xB9F6E589u) {
-                        return (u64)self;
-                    } else {
-                        return Fn_710042FD18(self);
-                    }
-                }
+    switch (v0) {
+        case 0x5844454C: {  // 'XDEL'
+            u64 v3 = self->mUnk48;
+            u64 m2;
+            if (v3 == 0) {
+                m2 = v3;
             } else {
-                if (v0 == 0xCC953A1Fu) {
-                    u32 t0 = self->mUnk1C & 0xF8u;
-                    u64 m0;
-                    if (t0 != 0xD8u) {
-                        m0 = (u64)self;
-                    } else {
-                        u64 v2 = At<u64>(a2, 0x48);
-                        At<u8>(loc1C, 0) = 0;
-                        u64 r1 = Fn_71008A1360(self, a1, (u8*)a2 + 0x8, v2, loc1C);
-                        m0 = r1;
-                    }
-                    return m0;
-                } else {
-                    if (v0 == 0x41434D50u) {
-                        return ActivateObject3C29A0(self);
-                    } else {
-                        if (v0 != 0x41435456u) {
-                            return Fn_710042FD18(self);
-                        } else {
-                            return HandleACTV(self);
-                        }
-                    }
-                }
+                u64 r8 = ((u64 (*)(u64, void*))VtableEntry(v3, 0x8))(v3, (u8*)self + 0x40);
+                m2 = r8;
             }
-        } else {
-            if (v0 != 0x5844454Cu) {
-                if (v0 == 0x49434D50u) {
-                    return Node55868C_ClearPending(self);
-                } else {
-                    if (v0 != 0x49435456u) {
-                        return Fn_710042FD18(self);
-                    } else {
-                        return HandleICTV(self);
-                    }
-                }
-            } else {
-                u64 v3 = self->mUnk48;
-                u64 m2;
-                if (v3 == 0) {
-                    m2 = v3;
-                } else {
-                    u64 r8 = ((u64 (*)(u64, void*))VtableEntry(v3, 0x8))(v3, (u8*)self + 0x40);
-                    m2 = r8;
-                }
-                self->mUnk48 = 0;
-                return m2;
-            }
+            self->mUnk48 = 0;
+            return m2;
         }
-    } else {
-        return Fn_71008A119C(self, a1, a2, At<u64>(a2, 0x48));
+        case 0x923BABB6:  // cold
+        case 0xB9F6E589:  // cold
+            return (u64)self;  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0xCC953A1F: {  // cold
+            u32 t0 = self->mUnk1C & 0xF8u;  // cold
+            u64 m0;  // cold
+            if (t0 != 0xD8u) {  // cold
+                m0 = (u64)self;  // cold
+            } else {  // cold
+                u64 v2 = At<u64>(a2, 0x48);  // cold
+                At<u8>(loc1C, 0) = 0;  // cold
+                u64 r1 = Fn_71008A1360(self, a1, (u8*)a2 + 0x8, v2, loc1C);  // cold
+                m0 = r1;  // cold
+            }  // cold
+            return m0;  // cold
+        }  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            return Node55868C_ClearPending(self);  // cold
+        case 0xEADA60AA:  // cold
+            return Fn_71008A119C(self, a1, a2, At<u64>(a2, 0x48));  // cold
+        default:  // cold
+            return Fn_710042FD18(self);  // cold
     }
 }

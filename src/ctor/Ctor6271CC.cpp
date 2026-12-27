@@ -54,10 +54,10 @@ f32 Fn_71006271CC(Obj6271CC* self, u64 a1, u8* a2, u64 a3) {
         u64 t4 = (u64)(t3 >> 4);
         u64 m6;
         u32 m5;
-        u64 l0 = (u64)(u64)self;
+        u32 l0 = (u64)(u64)self;
         u64 l1 = v3;
         u64 l2 = t4;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u64 t5 = (u64)(l2 >> 1);
             u64 t6 = (u64)(l1 + t5 * 0x18ull);
@@ -211,7 +211,7 @@ f32 Fn_71006271CC(Obj6271CC* self, u64 a1, u8* a2, u64 a3) {
     }
     tail4:;
     f32 m131;
-    u64 m132;
+    u32 m132;
     if (m33 == t11) {
         goto tail13;
     }
@@ -346,7 +346,7 @@ f32 Fn_71006271CC(Obj6271CC* self, u64 a1, u8* a2, u64 a3) {
         }
         u64 v40 = (u64)(s32)self->mUnk7E8;
         u64 v41 = (u64)(s32)self->mUnk7EC;
-        u64 m97;
+        u32 m97;
         u64 m92;
         if ((u64)((u64)v40 + 0x1) > v41) {
             u64 t49 = (u64)((u64)((u64)v40 + 0x1) << 2);

@@ -81,8 +81,8 @@ void Fn_71006BB1AC(Obj6BB1AC* self, u8* a1) {
         if ((u32)(v6 + 1) == 0) {
             goto tail0;
         }
-        u64 t6 = (u64)((u64)v6 & 0x1FFFFull);
-        u64 t7 = (u64)((u64)a1 + (t6 << 4));
+        u64 t6 = (u32)v6 & 0x1FFFFu;
+        u64 t7 = (u64)&((u8 (*)[16])(a1))[t6];
         u64 t8 = (u64)((u8*)t7) + 0x570160ull;
         u64 v7 = At<u64>((void*)t8, 0);
         if (v7 == 0) {

@@ -131,7 +131,7 @@ u64 Init5BA7DC(Obj5BA7DC* self, u8* a1, u8* a2) {
     if ((u32)(v18 + 0x1u) == 0) {
         m94 = m34;
     } else {
-        u64 t10 = (u64)((u64)v18 & 0x1FFFFull);
+        u64 t10 = (u32)v18 & 0x1FFFFu;
         u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
         u64 v19 = At<u64>((void*)t12, 0x0);
         u64 m58;
@@ -172,7 +172,7 @@ u64 Init5BA7DC(Obj5BA7DC* self, u8* a1, u8* a2) {
         if ((u32)(v26 + 0x1u) == 0) {
             m88 = m58;
         } else {
-            u64 t14 = (u64)((u64)v26 & 0x1FFFFull);
+            u64 t14 = (u32)v26 & 0x1FFFFu;
             u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t14];
             u64 v27 = At<u64>((void*)t16, 0x0);
             u64 m82;

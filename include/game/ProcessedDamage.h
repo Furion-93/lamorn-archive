@@ -246,11 +246,11 @@ OFFSET_ASSERT(HitConditions, mBuckets, 0xA50);
 
 // what else the rule that applies says
 struct HitReaction {
-    bool mUnk00;  // even a hit without flags has a half
+    bool mMakesHalves;  // even a hit without flags has a half
     bool mUnk01;
     bool mUnk02;
-    s32 mUnk04;  // for DamageHandler::FireHitConnections
-    s32 mUnk08;  // for the listeners of the DamageHandler
+    s32 mHitNumber;  // for DamageHandler::FireHitConnections
+    s32 mState;      // for the listeners of the DamageHandler, they are called for -1 to 4
 };
 extern const u8 vt_HitConditionSet[] __asm__("g_71017CCD78");  // 0x71017CCD78
 
@@ -260,10 +260,10 @@ struct HitConditionSet {
         : vtable(vt_HitConditionSet), mConditions(other.mConditions), mReaction(other.mReaction) {}
 
     [[gnu::always_inline]] void Clear() {
-        mReaction.mUnk00 = false;
+        mReaction.mMakesHalves = false;
         mReaction.mUnk01 = false;
-        mReaction.mUnk04 = -1;
-        mReaction.mUnk08 = -2;
+        mReaction.mHitNumber = -1;
+        mReaction.mState = -2;
         mReaction.mUnk02 = false;
         mConditions.Clear();
     }
@@ -272,7 +272,9 @@ struct HitConditionSet {
     [[gnu::always_inline]] void Reset() { Slot<void>(0x18)(this); }               // 0x710083ED78, Clear
     [[gnu::always_inline]] u64 GetFirstFlags() { return Slot<u64>(0x28)(this); }  // 0x7100324CDC, for HitPair::mFirst
     [[gnu::always_inline]] u64 GetFlags() { return Slot<u64>(0x30)(this); }       // 0x7100C14E30, for HitPair::mSecond
-    [[gnu::always_inline]] bool GetUnk00() { return Slot<bool>(0x38)(this); }     // 0x7100F89758, HitReaction::mUnk00
+    [[gnu::always_inline]] bool GetMakesHalves() {
+        return Slot<bool>(0x38)(this);
+    }  // 0x7100F89758, HitReaction::mMakesHalves
 
     const void* vtable;
     HitConditions mConditions;  // 0x008
@@ -289,7 +291,7 @@ OFFSET_ASSERT(HitConditionSet, mReaction, 0xD70);
 
 // the component of type kTypeDamageHandler
 struct DamageHandler : CEntityComponent {
-    using Listener = Delegate<void(StateContext* ctx, s32 unk)>;
+    using Listener = Delegate<void(StateContext* ctx, s32 state)>;
 
     struct Props {
         struct Part {
@@ -315,7 +317,7 @@ struct DamageHandler : CEntityComponent {
         s32 mIndex;  // 0x20, of the rule, -1: none
     };
 
-    // names of conditions for the types of damage (DamageKind::mUnk0C)
+    // names of conditions for the types of damage (DamageKind::mType)
     struct ConditionNames {
         struct Name {
             u32 mName;
@@ -406,10 +408,14 @@ struct DamageHandler : CEntityComponent {
     // names
     void CollectUnkC0AF4F1DConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
                                       u32 side) __asm__("_Z10Init3047B0P9Obj3047B0mPhS1_m");  // 0x71003047B0
-    // those of a damage; entity: the one that takes it; type: the condition for DamageKind::mUnk0C
+    // those of a damage; entity: the one that takes it; type: the condition for DamageKind::mType
     void CollectDamageConditions(StateContext* ctx, HitVariableSet* variables, const EntityInfo* entity,
                                  const DamageInfo& info, u32 side,
                                  u32 type) __asm__("_Z10Init304CD4P9Obj304CD4mPhmS1_jj");  // 0x7100304CD4
+
+    // script functions, about the damage of mLastOther
+    bool OtherDamageHasProperty(StateContext* ctx, ScriptArgs args);  // 0x7100F88B40
+    bool OtherHasDamage(StateContext* ctx, ScriptArgs args);          // 0x7100F88C00
 
     void Ignore(u32 handle, f32 time);  // 0x7100305C9C
     void StopIgnoring(u32 handle);      // 0x7100305D18
@@ -424,9 +430,9 @@ struct DamageHandler : CEntityComponent {
         return FindIgnored(handle) != mIgnored.mItems + mIgnored.mCount;
     }
 
-    // unk: the number of the connections, less than 0: none
-    void FireHitConnections(StateContext* ctx, s32 unk);  // 0x71002FFEA8
-    // calls mListeners with HitReaction::mUnk08
+    // number: that of the connections, less than 0: none
+    void FireHitConnections(StateContext* ctx, s32 number);  // 0x71002FFEA8
+    // calls mListeners with HitReaction::mState
     void TellListeners(StateContext* ctx) __asm__("Fn_7100F88180");  // 0x7100F88180
     // keeps the hit unless it is there or there are too many
     static void AddHit(HeapItems<HitPair>* hits, StateContext* ctx,
@@ -446,8 +452,10 @@ struct DamageHandler : CEntityComponent {
     HeapItems<HitVariables::Value> mExtraValues;  // 0xF50, more variables, see Conditions::mExtra
     HeapItems<HitPair> mHits;     // 0xF60
     HeapItems<Ignored> mIgnored;  // 0xF70
-    u8 _F80[0x1DD8 - 0xF80];
-    HitSide mUnk1DD8;  // HitSource::mOtherSideAround of the last hit
+    // of the entity that has hit last (a guess); the script functions OtherDamageHasProperty (0x7100F88B40) and
+    // OtherHasDamage (0x7100F88C00) ask for its mDamageProperties
+    HitHalf mLastOther;  // 0xF80
+    HitSide mLastSide;   // HitSource::mOtherSideAround of the last hit
     Delegate<HitSide(StateContext* ctx, const EntityInfo* entity, const EntityInfo* otherEntity)> mGetSide;  // 0x1DE0
     u8 _1E00[0x1E20 - 0x1E00];
     HeapItems<Delegate<bool(StateContext* ctx)>> mUnk1E20;  // does one of them say yes? OCBP
@@ -749,8 +757,8 @@ OFFSET_ASSERT(DamageWorldState, mHitEffects, 0x840);
 [[gnu::always_inline]] static inline void FillDamagePlaces(const EntityInfo* from, const DamageInfo& info,
                                                            const EntityInfo* target, OptionalDamagePlaces* places) {
     const Matrix34* place = (const Matrix34*)from->ref;
-    if (info.mUnk400.mValid)
-        place = &info.mUnk400.mMatrix;
+    if (info.mHitPlace.mValid)
+        place = &info.mHitPlace.mMatrix;
     DamagePlaces& to = places->mValue;
     to.mCount = 3;
     to.mPlaces[0].mEntity = from->id;

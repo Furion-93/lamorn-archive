@@ -167,7 +167,7 @@ u64 Fn_7100CC1D98(ObjCC1D98* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v15 + 0x1u) == 0) {
         m92 = m4;
     } else {
-        u64 t11 = (u64)((u64)v15 & 0x1FFFFull);
+        u64 t11 = (u32)v15 & 0x1FFFFu;
         u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
         u64 v16 = At<u64>((void*)t13, 0x0);
         u64 m87;
@@ -313,7 +313,7 @@ u64 Fn_7100CC1D98(ObjCC1D98* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                             if ((u32)(v38 + 0x1u) == 0) {
                                 m64 = m23;
                             } else {
-                                u64 t39 = (u64)((u64)v38 & 0x1FFFFull);
+                                u64 t39 = (u32)v38 & 0x1FFFFu;
                                 u64 t41 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t39];
                                 u64 v39 = At<u64>((void*)t41, 0x0);
                                 u64 m61;

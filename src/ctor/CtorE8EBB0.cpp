@@ -8,9 +8,7 @@ struct Floats2f {
     f32 f0, f1;
 };
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern const f32 G_71013BE960 __asm__("g_71013BE960");
-extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
 
 struct ObjE8EBB0 {
@@ -24,10 +22,10 @@ Floats2f Fn_7100E8EBB0(ObjE8EBB0* self) __asm__("Fn_7100E8EBB0");
 Floats2f Fn_7100E8EBB0(ObjE8EBB0* self) {
     f32 v0 = self->mUnk00;
     f32 v1 = self->mUnk04;
-    u32 t0 = __builtin_bit_cast(u32, v1);
     u32 t1 = __builtin_bit_cast(u32, v0);
-    u32 t2 = t0 & 0x7F800000u;
     u32 t3 = 0x7F800000u & ~ t1;
+    u32 t0 = __builtin_bit_cast(u32, v1);
+    u32 t2 = t0 & 0x7F800000u;
     if (t3 == 0 || t2 == 0x7F800000u) {
         return Floats2f{v0, v1};
     }
@@ -78,6 +76,7 @@ Floats2f Fn_7100E8EBB0(ObjE8EBB0* self) {
         f32 t36 = v1 / t22;
         f32 t37 = -1.0f - t36;
         f32 t38 = (t35 >= 0.0f) ? -1.0f : t34;
+        asm volatile("" ::: "memory");
         f32 t39 = t38 + -1.0f;
         f32 t40 = (t39 >= 0.0f) ? 1.0f : t38;
         f32 t41 = (t37 >= 0.0f) ? -1.0f : t36;

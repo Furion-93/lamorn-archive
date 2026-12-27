@@ -1,33 +1,33 @@
-// True when an active entry (flag +0x34) with the given id (+0x14) is in the owner's entry array.
-// Names are guesses.
+// Griever_RoleExists: whether one of the Grievers in the group has a role now. Names are guesses, except that of the
+// script function.
 #include "types.h"
 
-struct Entry1264000 {
+struct GrieverSlot {
     u8 mUnk00[0x14];
-    u32 mId;       // 0x14
+    u32 mRole;  // 0x14
     u8 mUnk18[0x1C];
-    u8 mActive;    // 0x34
+    u8 mIsUsed;  // 0x34
     u8 mUnk35[3];
 };
-static_assert(sizeof(Entry1264000) == 0x38);
+static_assert(sizeof(GrieverSlot) == 0x38);
 
-struct Owner1264000 {
+struct GrieverGroup {
     u8 mUnk00[0x80];
-    s32 mCount;                // 0x80
+    s32 mCount;  // 0x80
     u8 mUnk84[0x260 - 0x84];
-    Entry1264000* mEntries;    // 0x260
+    GrieverSlot* mSlots;  // 0x260
 
-    bool HasActive(const u32& id);  // 0x7101264000
+    bool HasRole(const u32& role) __asm__("_ZN12Owner12640009HasActiveERKj");  // 0x7101264000
 };
 
 // M: loop induction differs (the original counts the remaining entries down and keeps ~index);
 // the asm keeps the found index test like the original
 // 0x7101264000
-bool Owner1264000::HasActive(const u32& id) {
+bool GrieverGroup::HasRole(const u32& role) {
     s32 found = -1;
     s32 count = mCount;
     for (s32 i = 0; i < count; i++) {
-        if (mEntries[i].mActive && mEntries[i].mId == id) {
+        if (mSlots[i].mIsUsed && mSlots[i].mRole == role) {
             found = i;
             break;
         }

@@ -200,7 +200,7 @@ u32 Fn_7100C112DC(ObjC112DC* self, u64 a1, u8* a2) {
         }
         {
             u32 v28 = self->mUnkB8;
-            u64 t23 = (u64)((u64)v28 & 0x1FFFFull);
+            u64 t23 = (u32)v28 & 0x1FFFFu;
             u64 t24 = (u64)((Stride<16>*)(u64)a1 + t23);
             u64 t25 = (u64)((u8*)t24) + 0x570160ull;
             u64 v29 = At<u64>((void*)t25, 0x0);
@@ -286,7 +286,7 @@ u32 Fn_7100C112DC(ObjC112DC* self, u64 a1, u8* a2) {
                     m187 = v49;
                 } else {
                     u32 v52 = self->mUnkB0;
-                    u64 t39 = (u64)((u64)v52 & 0x1FFFFull);
+                    u64 t39 = (u32)v52 & 0x1FFFFu;
                     u64 t40 = (u64)((Stride<16>*)(u64)a1 + t39);
                     u64 t41 = (u64)((u8*)t40) + 0x570160ull;
                     u64 v53 = At<u64>((void*)t41, 0x0);

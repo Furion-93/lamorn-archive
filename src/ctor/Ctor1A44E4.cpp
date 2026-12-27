@@ -43,7 +43,7 @@ u64 Init1A44E4(Obj1A44E4* self, u8* a1) {
         return QueueUpdate((u8*)a1 + 0x38, self, 0);  // cold
     } else {
         u32 v0 = self->mUnk38;
-        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)];
+        u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
         u64 v1 = At<u64>(t2, 0);
         ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
         At<void*>(frame, 0) = self;
@@ -76,7 +76,7 @@ u64 Init1A44E4(Obj1A44E4* self, u8* a1) {
             AddOnUnkB8(r7, frame);  // warm 1
         }
         Fn_71001A490C(self, a1);
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk38 & 0x1FFFFull)];
+        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk38 & 0x1FFFFu)];
         u64 v6 = At<u64>(t5, 0);
         u64 v8 = At<u64>(At<u64>(v6, 0), 0x10);
         ((void (*)(u64))v8)(v6);

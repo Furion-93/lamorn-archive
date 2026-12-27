@@ -1,26 +1,27 @@
-// A float of the live audio slot a handle names (0x7100664DD4 reads it); 0 for a stale or empty
-// handle. Names are guesses.
+// How long the sound of an audio slot handle plays already: the time of the slot's first voice, 0 when the slot is
+// gone. Names are guesses.
 #include "types.h"
 
-struct Slot664D9C {
+// the audio slots, seen from the address of their count (audio/AudioSlot.h)
+struct SlotEntry {
     u8 _00[8];
-    s32 mHandle;   // 0x08
+    s32 mHandle;  // 0x08, the start of the AudioSlot
     u8 _0C[0x3B8 - 0x0C];
 };
+extern SlotEntry gSlotEntries[128] __asm__("gAudioSlotCount");  // 0x7101833118
 
-extern Slot664D9C gSlots664D9C[128] __asm__("gAudioSlotCount");  // 0x7101833118
+struct AudioSlot;
+f32 GetSlotPlayTime(AudioSlot* slot) __asm__("Fn_7100664DD4");  // 0x7100664DD4
 
-f32 SlotValue664DD4(s32* handle) __asm__("Fn_7100664DD4");
-
-f32 SlotValue664D9C(const s32* handle);  // 0x7100664D9C
+f32 GetPlayTime(const s32* handle) __asm__("_Z15SlotValue664D9CPKi");  // 0x7100664D9C
 
 // 0x7100664D9C
-f32 SlotValue664D9C(const s32* handle) {
+f32 GetPlayTime(const s32* handle) {
     s32 h = *handle;
     if (h == -1)
         return 0.0f;
-    Slot664D9C* s = &gSlots664D9C[h & 0x7F];
+    SlotEntry* s = &gSlotEntries[h & 0x7F];
     if (s->mHandle != h)
         return 0.0f;
-    return SlotValue664DD4(&s->mHandle);
+    return GetSlotPlayTime((AudioSlot*)&s->mHandle);
 }

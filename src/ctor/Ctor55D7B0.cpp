@@ -27,7 +27,7 @@ void Init55D7B0(Obj55D7B0* self, u64 a1, u8* a2, f32 f0) {
             u64 v8 = (u64)(s32)At<u32>(v1, 0x194);
             u32 v9 = self->mUnk18;
             u64 m3;
-            u64 m4;
+            u32 m4;
             if ((u64)((u8*)v7 + 0x1) > v8) {
                 u32 t4 = (u32)v8 << 1;  // cold
                 u32 t5 = (t4 > 1) ? t4 : 0 + 1;  // cold
@@ -60,7 +60,7 @@ void Init55D7B0(Obj55D7B0* self, u64 a1, u8* a2, f32 f0) {
             At<u64>(frame, 0x8) = v14;
             At<u64>(frame, 0x10) = v15;
             At<u32>(frame, 0x18) = v16;
-            u64 m7;
+            u32 m7;
             if ((s32)(u32)m3 >= (s32)(u32)m4) {
                 u32 t8 = (u32)m4 << 1;  // cold
                 u32 t9 = (u32)(((u32)m4 == 0) ? 4 : t8);  // cold

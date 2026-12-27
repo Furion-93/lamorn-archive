@@ -1,9 +1,10 @@
-// Biquad coefficients of a filter in Q2.14 fixed point (saturated), for a DSP effect. Names are guesses.
+// The biquad filter effect of an effect rack: its coefficients in Q2.14 fixed point (saturated) and its gain in 16.16.
+// Names are guesses.
 #include "audio/SlotVoice.h"
 
 bool ComputeBiquad(const MixerFilter* filter, f32* coeffs, u32 rate);  // 0x710012AD74
 
-struct BiquadQ14_7DBD30 {
+struct BiquadEffect {
     const void* mVt;      // 0x00
     u16 mUnk08;           // 0x08
     u8 _0A[2];
@@ -16,10 +17,11 @@ struct BiquadQ14_7DBD30 {
     u32 mRate;            // 0x90
 };
 
-[[gnu::noinline]] void UpdateBiquadQ14_7DBD30(BiquadQ14_7DBD30* self);  // 0x71007DBD30
+[[gnu::noinline]] void UpdateBiquad(BiquadEffect* self)
+    __asm__("_Z22UpdateBiquadQ14_7DBD30P16BiquadQ14_7DBD30");  // 0x71007DBD30
 
 // 0x71007DBD30
-void UpdateBiquadQ14_7DBD30(BiquadQ14_7DBD30* self) {  // hot
+void UpdateBiquad(BiquadEffect* self) {  // hot
     f32 c[5] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
     ComputeBiquad(&self->mFilter, c, self->mRate);
     f32 lo;
@@ -111,34 +113,38 @@ void UpdateBiquadQ14_7DBD30(BiquadQ14_7DBD30* self) {  // hot
     }
 }
 
-struct BiquadParams7DBD30 {
+struct BiquadParams {
     u8 _00[8];
     MixerFilter mFilter;  // 0x08
     f32 mGainDb;          // 0x18
 };
-f32 DbToGain658CD0(f32 db);  // 0x7100658CD0
+f32 DbToGain(f32 db) __asm__("_Z14DbToGain658CD0f");  // 0x7100658CD0
 
-[[gnu::always_inline]] inline void SetBiquadQ14_7DBD30Inline(BiquadQ14_7DBD30* self, const BiquadParams7DBD30* params, u32 rate) {
+[[gnu::always_inline]] inline void SetBiquadInline(BiquadEffect* self, const BiquadParams* params, u32 rate) {
     self->mFilter = params->mFilter;
-    self->mGain = (s32)(DbToGain658CD0(params->mGainDb) * 65536.0f);
+    self->mGain = (s32)(DbToGain(params->mGainDb) * 65536.0f);
     self->mRate = rate;
-    UpdateBiquadQ14_7DBD30(self);
+    UpdateBiquad(self);
 }
+
+void SetBiquad(BiquadEffect* self, const BiquadParams* params, u32 rate)
+    __asm__("_Z19SetBiquadQ14_7DBD30P16BiquadQ14_7DBD30PK18BiquadParams7DBD30j");
 
 // 0x7100DCFDCC
-void SetBiquadQ14_7DBD30(BiquadQ14_7DBD30* self, const BiquadParams7DBD30* params, u32 rate) {
-    SetBiquadQ14_7DBD30Inline(self, params, rate);
+void SetBiquad(BiquadEffect* self, const BiquadParams* params, u32 rate) {
+    SetBiquadInline(self, params, rate);
 }
 
-extern u8 G_7101786D48[] __asm__("g_7101786D48");  // vtable (+0x10)
+extern u8 gBiquadEffectVtbl[] __asm__("g_7101786D48");  // vtable (+0x10)
 
-void InitBiquadQ14_7DBD30(BiquadQ14_7DBD30* self, const BiquadParams7DBD30* params, u32 rate) __asm__("fn_71007DBB18");
+void InitBiquad(BiquadEffect* self, const BiquadParams* params, u32 rate)
+    __asm__("fn_71007DBB18");
 // 0x71007DBB18
-void InitBiquadQ14_7DBD30(BiquadQ14_7DBD30* self, const BiquadParams7DBD30* params, u32 rate) {
+void InitBiquad(BiquadEffect* self, const BiquadParams* params, u32 rate) {
     self->mUnk08 = 0x300;
     self->mUnk0C = 0;
-    self->mVt = G_7101786D48;
+    self->mVt = gBiquadEffectVtbl;
     for (s16& c : self->mCoeffs)
         c = 0;
-    SetBiquadQ14_7DBD30Inline(self, params, rate);
+    SetBiquadInline(self, params, rate);
 }

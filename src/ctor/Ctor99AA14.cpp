@@ -20,7 +20,7 @@ u32 Fn_710099AA14(Obj99AA14* self, u8* a1) __asm__("Fn_710099AA14");
 
 // 0x710099AA14
 u32 Fn_710099AA14(Obj99AA14* self, u8* a1) {
-    u64 t0 = (u64)((u64)self->mUnkD8 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnkD8 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
@@ -35,7 +35,7 @@ u32 Fn_710099AA14(Obj99AA14* self, u8* a1) {
         if ((u32)(v9 + 1) == 0) {
             m31 = 0;
         } else {
-            u64 t4 = (u64)((u64)v9 & 0x1FFFFull);
+            u64 t4 = (u32)v9 & 0x1FFFFu;
             u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
             u64 v10 = At<u64>(t6, 0);
             u32 m24;

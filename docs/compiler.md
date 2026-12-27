@@ -1663,3 +1663,538 @@ nur, was danach bytegleich ist. Was am häufigsten half:
   Tabelle mit Abständen an (`ldrsw x8, [x9, x8, lsl #2]`, `src/ui/SystemStateWatcherStates.cpp`).
 - **Konstanten im Speicher bleiben Ladebefehle:** `At<f32>(G_71013B…, 0)` durch die Zahl zu ersetzen, macht es fast immer
   schlechter. clang baut die Zahl dann mit `mov`/`movk`/`fmov`.
+
+## Schleifen, deren Test doppelt dasteht (`tools/blockfit.py`, 25.12.2026)
+
+Tausende Funktionen enden im Original so:
+
+```
+    cbnz x19, body      ; Test vor der Schleife
+out: ... ret
+body: ...
+    cbz  x19, out       ; derselbe Test am Ende
+    b    body
+```
+
+Wer beide Tests einzeln hinschreibt (`if (x19) do { … } while (x19)`, so übersetzt `lift.py`), bekommt am Ende immer
+`cbnz x19, body; b out`, egal mit welchen Zählern. Im Original stand dort eine gewöhnliche `while`-Schleife: clang
+verdoppelt deren Test beim Drehen, und beide Kopien erben dasselbe Gewicht. Läuft die Schleife im Training selten, ist
+„verlassen“ auch am Ende der wahrscheinlichere Weg, und genau dann entsteht `cbz out; b body`.
+
+- **Zeigerschleife:** `while (x19) { …; x19 = x19->next; }`, der Rumpf bekommt `// cold` oder `// count 100`.
+- **Zählschleife:** `cmp w21, #1; b.ge` davor und `subs w21, w21, #1; b.eq` am Ende ist
+  `for (s32 i = 0; i < n; i++)`. Rückwärts zählt erst clang.
+- **`return x0 & 1` als `u32`** setzt das `and` vor den Epilog, mit `bool` als Rückgabetyp steht es wie im Original dahinter.
+
+`blockfit.py` baut diese Formen selbst und sucht dazu die Zähler der Blöcke. Es übersetzt nur die eine Funktion statt der
+ganzen Datei und kann dadurch auch in `src/lifted` hunderte Varianten je Funktion prüfen.
+
+## `switch`, Handle-Index, frühes `return`, Zähler (25.12.2026)
+
+- **Weit auseinanderliegende Konstanten** (Nachrichten-Ids, FourCCs), die als Baum aus `cmp`/`b.hi`/`b.eq` verglichen
+  werden, waren ein `switch`. Als geschachtelte `if (id > C)` faltet clang `> C` mit `== C + 1`, der Baum sieht dann
+  anders aus. Kommt ein Fall fast immer, prüft clang ihn zuerst: die übrigen Fälle bekommen `// cold` oder `// count 100`.
+  `tools/switchfit.py` baut aus solchen Bäumen den `switch`, `lift.py` mit `vary` 32.
+- **Handle-Index:** `and x8, x8, #0x1ffff; lsl x8, x8, #4` ist ein Feldzugriff auf 16 Byte große Einträge mit einem
+  `u32`-Index: `table[(u32)h & 0x1FFFF]`. Ausgeschrieben als `(h & 0x1FFFF) << 4` macht clang daraus ein `ubfiz`.
+- **Frühes `return` vor dem Stackframe** (`cmp; b.hs ret`, das `ret` steht hinter dem Rumpf): der Eintritt bekommt
+  `// hot 100000`, der Rumpf danach `// count 50000`, seltene Teile `// cold`. Ohne diese Zähler zieht clang den ersten Test
+  mit dem folgenden zusammen (`ccmp`) oder setzt `ret` gleich dahinter. Beispiele: `include/util/PodElemReserve.h`,
+  `src/shapes/AttachListener.h`.
+- **`subs w22, w22, #1` statt `subs x22, x22, #1`:** der Zähler war `u32`. `u64` mit `(u32)` bei jeder Benutzung
+  bleibt ein 64-Bit-Register.
+- **`add x0, x8, #4` statt `orr x0, x8, #4`** für ein Feld eines Stack-Objekts: das Objekt ist nur auf 4 ausgerichtet
+  (`u32` und `f32`). Mit `alignas(8)` weiß clang, dass das Bit frei ist. `lift.py`: `vary` 64.
+- **Adresse des Feldes vor den Werten** (`add x0, x0, #0x88; str x1, [sp, #0x10]; mov w8, #2`): sie
+  steht im Original in einer eigenen Variable davor: `void* queue = owner->mQueue; Op op = {listener, 2}; Push(queue, &op);`.
+- **Offen: `cmp w9, #0; b.le`**, wo wir `cmp w9, #1; b.lt` bekommen (rund 100 Funktionen). Es entsteht aus Schleifen mit
+  `s32`-Zähler, deren Startwert geladen wird: `for (s32 i = a->mCount; i < 1; i++)`.
+
+## Seltene Blöcke hinter dem `ret` (`tools/rarefit.py`, 26.12.2026)
+
+`Reserve(v, n)` kehrt sofort zurück, wenn der Platz reicht, und hat die Schleifen, die alte Elemente umziehen, hinter dem
+`ret`. Sie waren im Training selten. Rund 5000 offene Funktionen in `src/lifted` haben so ein `ret` in der Mitte.
+
+- **Zähler:** Eintritt `// hot 100000`, Hauptweg `// count 50000`, alles hinter dem `ret` `// cold` oder `// count 5`.
+  Steht das `ret` gleich hinter dem ersten Test (`b.lo; ret`), sind es `// hot 1000` und `// count 300`.
+- **Schleifenende als Zeiger:** `mov w9, #0x18; smaddl x8, w8, w9, x0` mit `cmp x0, x8` am Ende entsteht nur aus echten
+  Zeigern (`T *end = p + n; p != end`). Mit Adressen als `u64` zählt clang die Bytes rückwärts (`subs x8, x8, #0x18`).
+  `rarefit.py` schreibt beides und setzt die Zähler. Was dann noch 1 bis 8 Abweichungen hat, schließt oft `rewrite.py`.
+- **`#pragma nounroll`** an Schleifen, deren Zähler so hoch ist wie der Block davor: sonst schält clang einen Durchlauf ab.
+- **Ein Block nur aus `data = nullptr;` hat keinen Befehl**, sein Zähler wirkt nicht. Stattdessen bekommen die Zeilen der
+  Anforderung etwas weniger (49200 statt 50000), der Rest fällt auf den leeren Block.
+- **Eingebettete Freigabe:** `if (old != nullptr) Release(old);  // count 100` schiebt das `HeapFree` zu den seltenen Blöcken.
+- **`cmp w8, #1; csinc w8, w8, wzr, hi`** ist `__builtin_elementwise_max((u32)n, 1u)`.
+- **Vorlagen mit `// inline <Name>`:** auch schließende `}` und unmarkierte Zeilen zählen. Sie brauchen den Zähler ihres
+  Blocks, sonst gelten sie als häufig. Marker in Funktionen, die in einer `.cpp` in der Klasse stehen, wirken nicht.
+
+## Aufrufe, Suchschleifen und Elementzeiger in übersetztem Code (`tools/liftfix.py`, 26.12.2026)
+
+- **Überzählige Argumente:** `lift.py` reicht weiter, was in `x1` bis `x7` steht. Ein `mov x1, x19` vor einem Aufruf, das
+  nur bei uns vorkommt, stammt daher. Weglassen ist nur erlaubt, wenn die gerufene Funktion das Register nie liest
+  (`intarg.py`) oder (virtuelle Aufrufe) ein früherer Aufruf es zerstört hat. Ist es noch der eigene Parameter, zählt nur
+  Byte-Gleichheit als Beleg. Nach jedem Lauf darf `lostargs.py --few` keine neuen Aufrufe nennen: byte-gleicher Code kann im
+  x86-Build trotzdem Müll übergeben.
+- **`operator new` über die Adresse** mit acht Argumenten: als echtes `operator new(size, name, nullptr)` geschrieben und
+  danach überall die Kopie (`x21 = x0;`) benutzt, stimmt die `make_shared`-Familie.
+- **Binäre Suche** (`eor x, x, x, lsr #1`): `if (kleiner) { it = mid; len = len + ~half; } else { len = half; }` mit eigenen
+  Schleifenvariablen, nicht zwei `?:`.
+- **Elementzeiger:** `for (it = p, end = p + n; it != end; ++it)` mit `T (*it)` bzw. `u8 (*it)[Size]` gibt `lsl`/`subs`
+  und zählt die Bytes herunter. Zähler aus Ganzzahlen, auch mit Vorzeichen, geben hier `neg`/`adds`.
+
+## Blöcke hinter dem `ret` nach Häufigkeit, die Suche im ParamSet (26.12.2026)
+
+- **Blöcke hinter dem `ret` stehen nach fallender Häufigkeit.** Der erste dort lief am öftesten, der letzte am
+  seltensten. Die Sprungmarken im angehobenen Code (`L_108`, `L_11C`) sind die Abstände im Original, die Reihenfolge
+  lässt sich also ablesen: bei drei Blöcken `// count 3`, `// count 2`, `// count 1`. Alles davor bleibt ohne
+  Markierung, auch die Funktion selbst (`liftfix.py --only behind`). Ein gleich aussehender Block, den das Original
+  an Ort und Stelle lässt (`b.gt` darüber hinweg), bekommt keine Markierung.
+- **Die Suche nach einem Namen im ParamSet** (`ldrsw n; cbz; lsl; ...; subs; b.ne`) steckt in über tausend offenen
+  Funktionen. Sie trifft als Schleife über `const u32*`, mit gezählter Schleife, einem leeren Block für die leere
+  Menge und dem Standardwert als seltenem Block:
+
+  ```cpp
+  if (n != 0) {
+      for (; it != end; ++it)  // count 10000
+          if (*it == key)  // count 10000
+              break;
+  } else {
+      asm("");  // cold
+  }
+  const u32* r;
+  if (it == end)
+      r = &kParamDefault;  // count 1 (Rang hinter dem ret)
+  else
+      r = &values[it - keys];
+  ```
+
+  `GetCounted` in `src/unk/ParamSet.h` ist dasselbe mit `?:` statt `if`; dort steht der Standardwert vor dem `ret`.
+  In angehobenem Code setzt `liftfix.py --only lookup` diese Form ein (Modul `tools/liftcfg.py`). Zählerformen wie
+  `e = n * 4; e -= 4; if (e != 0)` kommen in keiner passenden Funktion vor.
+- **`ret` statt `b` auf das gemeinsame `ret`**: Unser `ret` wird in den Block hinter dem Ende kopiert. `return Opaque(x0);`
+  verhindert das, wo der Wert in diesem Block neu entsteht (`mov x0, xzr; b zurück`).
+- **Puffer auf dem Stapel mit Ausrichtung 4** (`add x3, sp, #4` statt `mov x3, sp`; auch `add x0, x8, #4` statt `orr`):
+  Ein einziger 8-Byte-Zugriff hebt die Ausrichtung des Puffers auf 8 an, auch über einen Typ mit `aligned(4)`. Die
+  Quelle schrieb zwei `u32`, die der Compiler wieder zu einem `stur x8` zusammenfasst (`liftfix.py --only stack`). Ein Puffer von 8 Byte wird nur zu 4, wenn
+  der Code nichts dahinter anfasst und seine Adresse nicht weitergibt; sonst zeigt `equiv.py` Abweichungen.
+- **Eine Anweisung ein paar Zeilen höher oder tiefer** entscheidet oft über die letzten zwei bis zwölf Befehle, ebenso
+  `Opaque()` um eine Kopie, die ihr Register behalten soll (`liftfix.py --only order`; zählt nur als Treffer).
+
+## Reihenfolge der Speicherbefehle, HeapFree und seltene Blöcke in Schleifen (26.12.2026)
+
+- **`str w19, [x20, #20]; str x8, [x20, #24]` heißt oft: die Quelle schrieb den zweiten Wert zuerst.** Der Scheduler
+  dreht benachbarte Speicherbefehle. Welcher Wert länger lebt, entscheidet aber schon vorher über `x19`/`x20`. In den
+  Reserve-Funktionen stand `mData = data; mCapacity = count;`; in der Reihenfolge des Maschinencodes geschrieben sind
+  beide Register in der ganzen Funktion vertauscht (`liftfix.py --only stores`).
+- **HeapFree eingebaut** (`include/util/Heap.h`): Die Suche nach dem Besitzer eines Blocks muss ein einziger Ausdruck
+  sein, `regions->table[(p - regions->base) >> 20]`. Als Folge `x8 = p - x8; x8 >>= 17; x8 &= ...` geschrieben, wählt
+  clang andere Register. Steckte in 471 offenen Funktionen (`liftfix.py --only heap`).
+- **Seltener Block in einer Schleife** (`b.eq hinaus; Schritt; b.ne oben; ...; hinaus: Aufruf; b Schritt`): der eigene
+  Weg der Schleife `// count 10000`, der Block daneben ohne Markierung oder `// count 1`, dazu `// hot` am Kopf und meist
+  `[[gnu::cold]]` (`liftfix.py --only aside`).
+- **Kopf `// hot 100000`, die Blöcke hinter dem `ret` mit `// count 1, 2, ...` und davor nichts:** Die Blöcke vor dem
+  `ret` bekommen ihre Häufigkeit dann aus den Schätzungen von clang, nicht aus einem festen Zähler. Das ergibt eine
+  andere Reihenfolge als `// count 50000` auf jeder Zeile und als `// cold` (jetzt auch in `--only behind`).
+- **`(a | b) ? 1 : 0`** in einem Ausdruck statt über eine Zwischenvariable (`--only joined`).
+- **`mov w21, w0; ...; sxtw x2, w21`**: Die Quelle hielt ein `s32` und erweiterte es erst am Aufruf. Bei uns zieht clang
+  das `sxtw` nach vorn; `(s64)(s32)Opaque((u32)x21)` an der Verwendung verhindert es (`--only late`).
+- **Ein geladener Wert geht sofort in den Puffer** auf dem Stapel, auch wenn der Maschinencode den Speicherbefehl später
+  zeigt; der Puffer hat oft die Ausrichtung 4 (`--only eager`).
+- **Schleifen, die `{u32, u32}` kopieren**: Zieladresse erst nach dem Laden, die Schleife ohne Zähler, der leere Fall
+  `// cold` mit `Opaque((u32)0)` (`--only pairs`).
+- **Überzählige Argumente vor einem `f32`** und bei Aufrufen, die `u8*` liefern, findet `--only args` jetzt auch.
+- **Funktionen ohne Rückgabewert**: `return x0;` hält einen Rest in `x0` am Leben und verschiebt Register und Blöcke.
+  `--only nothing` stellt auf `void` um, aber nur, wenn die Funktion damit trifft: sonst fehlt der Beleg.
+- **`b.ge hinaus; b oben` am Ende einer Zählschleife** hinter dem `ret`: eine Schleife mit einem einzigen Test, auch wenn
+  der Test im Maschinencode zweimal steht (siehe „Schleifen, deren Test doppelt dasteht“). `liftfix.py --only whole` baut
+  sie auch für `s64`-Zähler mit nachgeladener Grenze, mitlaufende Zeiger (`i * 16`) und Bytezähler
+  (`lsl x23, x8, #2; ...; subs x23, x23, #4` ist `it != end`).
+- **`subs` vor dem `add` des Zeigers:** Der Zeiger der Schleife zeigt auf den Anfang des Elements, der Abstand des Felds
+  (`+ 56`) steht erst an der Verwendung (`--only field`).
+- **`orr x8, x8, x9` statt `orr x8, x9, x8`:** `Opaque(x9) | Opaque(x8)`, beide Operanden und vertauscht. Ein
+  `mov w0, #1`, das vor den Vergleichen steht, braucht `Opaque((u32)1)` (`--only twins`).
+
+## Vorlagen in `src/shapes`: eine Änderung, viele Funktionen (26.12.2026)
+
+Sieben Vorlagen mit `keep: mismatch` treffen jetzt (91 Funktionen). Was gefehlt hat:
+
+- **Zwei seltene Schleifen, von denen eine nie lief:** `TwoListsRemoveDtor.h` und `ListClearOwners.h`. `// cold` und
+  `// warm 1` sind nicht austauschbar: Eine Schleife mit Zähler 0 beeinflusst die Register der anderen nicht mehr.
+- **Reihenfolge der Schleifenkante** (`b.eq hinaus; b oben`): `for (; p != e; p++)` und ein Zähler, der kleiner ist als der
+  des Blocks davor (`// count 5` von `// count 10`), also weniger als ein Durchlauf je Aufruf (`ReserveSharedAlloc.h`).
+- **Reihenfolge der Zuweisungen:** `MakeSharedTwoRefs.h` brauchte nur Zähler, Kontroll-vtable, Objekt-vtable.
+- **Kopierter Test hinter `rev`** (`rev w1, w1; cbnz w1`): Was LLVM hier selbst verdoppelt hatte, steht in
+  `ReadSharedPtrList.h` ausdrücklich zweimal, der gedrehte Wert in `Opaque`. Der Puffer für `Read` hat einen eigenen
+  Gültigkeitsbereich, damit er sich den Platz auf dem Stapel mit dem Ergebnis teilt.
+
+Zum Ausprobieren den Rumpf der Vorlage in die erste Funktion schreiben und die Zähler der Blöcke dort durchprobieren.
+
+## GOT-Einträge, Nullblöcke und der Block im `if` (26.12.2026)
+
+- **Ein GOT-Eintrag ist eine Konstante:** `*(u64*)G_7101822E08` ist die Adresse eines Objekts, dessen Sichtbarkeit nicht
+  `hidden` ist. Als `(u64)Got_7101822E08` geschrieben (`extern ENGINE_API u8 Got_7101822E08[];`) rechnet clang ihr `+ 8` in
+  jeder Runde der `ldaxr`-Schleife neu aus (`add x9, x8, #8`), genau wie das Original. `lift.py` schreibt die Form selbst.
+- **Reihenfolge der Operanden** in `orr/and/add w8, w8, w9`: ein Wert ist aus einem breiteren Bitfeld gelesen.
+  `(u32)(*(u16*)p & 0xFF)` wird wieder ein `ldrb`, dreht aber die Reihenfolge (`liftfix.py --only bits`).
+- **Gespiegeltes `csel`** in übersetztem Code: zwei `return`, das seltene mit `// cold`. Dafür muss die Funktion `u32`
+  zurückgeben, nicht `u64` (`--only rare`).
+- **`cmp w9, #0; b.le`, wo wir `cmp w9, #1; b.lt` haben:** Der Zielblock steht hinter der Funktion und wird mit `goto`
+  erreicht. Steht er im `if` selbst (`if (n < 1) { … }`), stimmt der Vergleich, oft auch der Rest (`--only inline`).
+- **`mov x0, xzr; b zurück` als eigener Block:** Ein Block, der nur Konstanten setzt, besteht im IR bloß aus einem `phi`.
+  Er bekommt kein Gewicht aus dem Profil und wird in den Vorgänger gezogen. `Opaque((u64)0)` hält ihn getrennt; danach
+  legen `// cold` und `// count` die Reihenfolge fest (`--only zero`). Das ist ein Hilfsmittel für übersetzten Code: in
+  von Hand geschriebenem Code genügt meist `x = nullptr;  // cold`.
+- **Leerer Block, zu dem `cbz x0` springt** (`b zurück` und sonst nichts): Dort stand `x0 = 0`; das `mov` fällt weg, weil
+  `x0` schon null ist. Auch hier hilft `Opaque((u64)0)`.
+- **Reihenfolge der Operanden ohne Bitfeld:** LLVM stellt Umwandlungen (`zext` von `cset`) nach hinten. `Opaque()` um den
+  ersten Operanden gibt ihm denselben Rang wie jedem anderen Wert (`--only first`).
+- **`(n - i) * Größe` gegen `n * Größe - i * Größe`** in Schleifen über den Rest eines Felds: `it = p + i, end = p + n`
+  gibt die zweite Form. Dass der doppelt benutzte Shift in `sub`/`add` gefaltet wird, passiert nur mit `-Os`, also mit
+  `[[gnu::cold]]` (`--only loops`).
+- **Sprung statt Aufruf am Ende**, obwohl die Adresse einer lokalen Variablen weitergegeben wurde: `TAIL_NEXT()`
+  (`include/prefix.h`) vor dem letzten Aufruf (`--only tail`).
+- **`fmov s2, #1.0` vor dem `fcmp`:** Die Auswahl `c ? a : 1.0f` steht im Quelltext direkt hinter dem Vergleich, die
+  Speicherzugriffe danach (`--only select`).
+- **Argumente zu viel:** Bei fertigen Funktionen (O) und Importen sagt der Name, wie viele Argumente sie nehmen.
+  `liftfix.py` nutzt das jetzt neben `intarg.py`.
+
+## Zeiger als Zeiger (27.12.2026)
+
+`lift.py` rechnet in `u64`. Für clang ist `x8 + 16` dann eine Zahl und der Speicherbefehl daneben eine andere Adresse. Mit
+`(u64)((u8*)x8 + 16)`, geladen und gespeichert als `u8*`, ist beides dieselbe. `liftfix.py --only turned,typed`
+(`tools/lifttype.py`) stellt um; von 113 Funktionen, in denen ein Speicherbefehl mit Vor-Inkrement fehlte, passten danach 61.
+
+- **`mov x10, x8; ...; str x11, [x10, #0x10]!`** ist eine Adresse, die einmal gebildet wird: `x10 = x8 + 16; ...; *x10 = v`.
+  Als Kopie mit späterer Erhöhung geschrieben (`x10 = x8; *(x10 + 16) = v; x10 = x10 + 16`), wandert die Addition in den
+  seltenen Block, der sie braucht, und die Register davor sind vertauscht.
+- **Ladebefehle gehören vor ihre erste Verwendung.** Die Hälften eines `ldp` stehen im Maschinencode, wo der Scheduler sie
+  hingestellt hat, nicht wo die Quelle las.
+- **Eine Konstante, die nur gespeichert wird, gehört in den Speicherbefehl.** Eine eigene Variable dafür bekommt durch `-g`
+  einen Platz in der Reihenfolge.
+- **`str w10, [x8, #8]; str x9, [x8]`** (Zähler vor der Vtable) ist so gemeint: die Basisklasse setzt den Zähler auf 1, erst
+  danach kommt die Vtable.
+
+**Schleifen mit `b.eq raus; b oben`** haben einen einzigen Test am Anfang, auch wenn davor `if (n)` zu stehen scheint
+(`liftfix.py --only once`). Diese Sprungrichtung verlangt, dass Verlassen wahrscheinlicher ist als Weitermachen: Der Test hat
+die Häufigkeit 20, der Rumpf 10, ein seltener Block darin 1, Hinweg und Ausgang je 5.
+
+Zählt so eine Schleife herunter und testet den Stand vor dem Zählen (`t = n; n = n - 1; if (t == 1)`), heißt der Test am Anfang
+`(n + 1) == 1`, nicht `n == 1`. Zwölf Funktionen liefen sonst endlos; gemerkt hat es erst `equiv.py`, denn der Code sah näher
+am Original aus. Auch sonst ist die Form mit einem Test nur dann dasselbe, wenn der Test vor der Schleife dieselbe Zahl prüft:
+`liftfix.py --closer` nur mit anschließendem `equiv.py`.
+
+**Erst vergleichen, dann verknüpfen (27.12.2026).** `orr w8, w8, w9; cmp w8, #0` mit den Operanden in Lesereihenfolge ist
+`(a != 0) | (b != 0)`, `a || b` oder zwei Abfragen nacheinander. Aus `(a | b) != 0` macht clang `orr w8, w9, w8`. Eine ganze
+Kette davon ist eine Schleife `r &= a[i] == 0` (0x7100198BC0). `liftfix.py --only truths,apart`.
+
+**Restbytes, die auf 0 laufen:** `n = n - 8` wird zu `neg; ...; adds`. Mit `n = Opaque(n) - 8` bleibt es bei `lsl; ...; subs`,
+und der Befehl steht, wo er geschrieben ist (`liftfix.py --only down`).
+
+## Einzelne Befehle (27.12.2026)
+
+Was in fast passenden Funktionen übrig bleibt, hat meist eine von wenigen Ursachen. `liftfix.py --only
+inside,outside,formed,known,null,gives,more,around,lanes,swapped` (`tools/liftmore.py`) probiert sie durch.
+
+- **Der Platz eines Blocks entscheidet über die Form des Vergleichs.** `cmp w8, #0; b.le` und `cmp w8, #1; b.lt` prüfen
+  dasselbe. Die zweite Form entsteht, wenn clang die Bedingung umdreht, und das hängt davon ab, ob der Block im `if` steht oder
+  über `goto` hinter der Funktion erreicht wird. Die Bedingung selbst umzuschreiben (`if (n > 0) {} else goto L;`) ändert nichts.
+- **`add x0, x19, #8; ldr x8, [x0]`** statt `mov x0, x19; ldr x8, [x0, #8]!`: Die Adresse ist ein fertiger Wert
+  (`x0 = Opaque(x19 + 8)`), nicht eine Kopie, die später erhöht wird.
+- **`ldrsw x22, [x1]` statt `ldr w22, [x1]`**: Steht danach `if (n >= 1)`, weiß clang, dass die Zahl positiv ist, und macht aus
+  der Vorzeichen- eine Nullerweiterung. Wird der Wert vor dem Vergleich einmal gelesen, bleibt `ldrsw`:
+  `asm("" : : "r"(n));`. Mit `"+r"(n)` geht das Wissen verloren, und die Reihenfolge am Schleifenende ändert sich.
+- **`mov x0, x19` am Ende einer `void`-Funktion**: Sie gibt ihr Objekt zurück (`operator=`), auch wenn kein Aufrufer es liest.
+- **`mov w0, wzr` statt `mov x0, xzr`**: Der Rückgabetyp ist `u32` oder `bool`, kein Zeiger.
+- **Ein `mov w2, wzr` vor einem Aufruf**, das bei uns fehlt, ist ein weiteres Argument 0.
+- **`csel w9, w9, w10, ne`** beim Lesen aus einem Datenstrom (`native ? raw : __builtin_bswap32(raw)`): In den fertigen
+  und gleichwertigen Funktionen haben 322 von 330 solchen Stellen `ne`. Bei uns kommt `eq` heraus, wenn das Tauschen in einem eigenen
+  `if` steht; der getauschte Wert gehört hinter `Opaque()` in ein `?:`.
+- **Operanden von `fmul`, `fadd`, `add`, `cmp x, x`** folgen der Reihenfolge, in der die Werte entstehen. Hilft Vertauschen
+  nicht, hilft eine Barriere auf einen der beiden.
+- **Adressen, die vor einem Aufruf gebildet werden** (`mov x20, x0; ...; add x0, x0, #24; ...; add x22, x20, #0x24; bl memset`):
+  Jede Adresse ist eine eigene Variable, dahinter steht eine Barriere, die sie nur liest: `asm volatile("" : : "r"(p));`. Ohne
+  sie rechnet clang mit `x0` weiter oder bildet die zweite Adresse erst nach dem Aufruf (`src/shapes/NewSharedZeroed.h`).
+- **`cmp w8, w1; b.le` statt `b.ls`** nach `i < 0 || i >= n` mit `u16 n`: `n` ist eine `s32`-Variable, deren Wert clang nicht
+  mehr als positiv kennt (`s32 n = table->count; asm("" : "+r"(n));`).
+- **Drei `ldr s` vor den `fcsel`** bei `item ? world : local`: die drei Felder zuerst in Variablen lesen und mit
+  `asm("" : : "w"(x), "w"(y), "w"(z));` halten.
+
+## Gezielt suchen (27.12.2026)
+
+Die Regeln oben laufen über die ganze Funktion. `liftfix.py --only aim` (`tools/liftaim.py`) fragt clang, welche Quellzeilen
+hinter den abweichenden Befehlen stehen (`-S`, Angaben `.loc`), und ändert nur dort etwas: die Zeilen selbst, ihre Nachbarn und
+die Stellen, an denen ihre Operanden gesetzt werden. Bringt nichts einen Treffer, geht die Suche von Fassungen mit gleich
+vielen, aber anderen Unterschieden aus weiter: Manche Funktionen brauchen zwei Änderungen, von denen jede allein nichts bringt.
+
+Der Lauf vom 27.12.2026 über 2.127 Funktionen in `src/lifted`, höchstens 24 Sekunden je Funktion, 282 Treffer:
+
+| Unterschiede vorher | Funktionen | Treffer |
+|---|---|---|
+| 1–3 | 568 | 98 (17 %) |
+| 4–5 | 564 | 89 (16 %) |
+| 6–8 | 676 | 76 (11 %) |
+| 9–14 | 305 | 16 (5 %), nur ein Teil der Liste gelaufen |
+| über 14 | 14 | 3 |
+
+In handgeschriebenem Code (`src/unk`, `util`, `math`, `res`, `render`) waren es 5 von 276.
+
+- **Am häufigsten hilft eine Barriere, die einen Wert nur liest**, direkt hinter der Zeile, die ihn setzt:
+  `asm volatile("" : : "r"(x));`. Sie hält Reihenfolge und Register fest. Ohne `volatile` wirkt sie seltener.
+- **`asm volatile("" : "+r"(x));`** nimmt clang zusätzlich das Wissen über den Wert. Nötig ist das, wo er zwei Schritte zu einem
+  Befehl zusammenzieht (`add x8, x8, w1, sxtw #1` statt `sxtw x8, w1; add x8, x8, x8, lsl #1`).
+- Eine Barriere belegt, dass der Code gleich ist, nicht wie die Quelle aussah. Wer eine solche Funktion lesbar macht, sollte zuerst
+  die natürliche Form ohne Barriere versuchen.
+- Für das Probieren reichen der erste Eintrag des Profils und die Deklarationen, die die Funktion benutzt: gleicher Code in 60
+  von 60 Stichproben, aber ein Drittel schneller. Ohne Profil war er in 29 von 60 anders, mit vorübersetztem `prefix.h` in 25.
+
+## Entwürfe in src/ctor von M auf O (26.12.2026)
+
+Erste Runde: 175 Entwürfe matchen. Was mehreren davon fehlte:
+
+- **`[[gnu::cold]]` an der Definition** (optsize) bringt mindestens 2.800 der 7.334 offenen Entwürfe außerhalb von PR 1691
+  näher ans Original. Zum Match reicht es allein selten, meist fehlt danach noch die Blockreihenfolge.
+- **`std::lower_bound`-Schleifen** (`eor x, x, x, lsr #1` und zwei `csel`): Ohne optsize macht select-opt aus einem der
+  `csel` einen Sprung. Mit `[[gnu::cold]]` bleiben beide; den Rest erledigen Zähler an den Blöcken. 251 von 311
+  solchen Entwürfen kamen damit näher.
+- **Kopie einer ganzen Struktur** (`ldp x10, x9` / `stp x10, x9` / `str w8`): eine Zuweisung, keine einzelnen Felder.
+  Steht das Ziel vor dem Aufruf, der die Quelle liefert, entsteht auch das frühe `add x20, x19, #off`:
+
+  ```cpp
+  Words<0x14>& d = At<Words<0x14>>(self, 0x1C8);
+  u8* r = GetNoRef();
+  d = At<Words<0x14>>(r, 0);
+  ```
+
+- **Zwischenwerte mit einer Verwendung** gehören oft direkt in den Ausdruck; ein eigener Name ändert die Reihenfolge der
+  Ladebefehle.
+- **Offen:** Schleifen in der Form von `std::remove_if` (0x71009FEB20, 0x71007138D0, 0x7100FC4C50): Es fehlt ein zweites
+  `ret`. Eine von Hand geschriebene Fassung war weiter weg als der Entwurf.
+
+### Zweite Runde
+
+183 weitere Entwürfe matchen. Die Ursachen, nach Häufigkeit in den verbliebenen Entwürfen:
+
+- **Referenzzähler als CAS-Schleife** (über 200 Entwürfe): Load, Compare-Exchange und Sprung zurück ergeben
+  `b #8 / clrex / ldar / ldaxr / cmp`. Im Original steht `ldaxr / sub / stlxr / cbnz`, also `DROP_REF_COUNT(x)` oder
+  `ADD_REF_COUNT(x)`. Aus `alt != 1` wird `DROP_REF_COUNT(x) != 0`. Das spart je Stelle rund 6 Befehle Abstand.
+- **Eingebettete Suche in `ParamSet`** (rund 150): ausgeschriebene Schleife mit `kNoParam`. Ersetzen durch
+  `((const ParamSet*)v)->GetCounted(0xHASHu);  // inline GetCounted`.
+- **Reste aus x0/x1** in Entwürfen: `p1.y` aus einem `Pair2`-Aufruf, ein zweites Argument an einen Destruktor
+  (`(v, v2)`), ein Rückgabewert aus dem, was zuletzt in x0 stand. Der Aufruf gibt `void` zurück, das Argument fehlt im
+  Original.
+- **Falsche Breiten**: Parameter und Rückgabewerte als `u64`, die 32 Bit (`mov w20, w2`) oder `bool` sind. Ketten wie
+  `(((u32)r >> 0) & 1) == 0` verschwinden, sobald die aufgerufene Funktion `bool` liefert.
+- **Schleifen `for (;;)` mit Abbruch am Ende**: als `for (; it != end; it += n)` schreiben. Zählt der Entwurf Bytes
+  herunter (`l3 -= 0x40`), hat das Original einen Endzeiger: `lsl` + `subs` statt `neg` + `adds`.
+- **Gleiche Gewichte in der ganzen Schleife** (`// count 3000` oder `// warm 10` auf jeder Zeile) mit
+  `[[gnu::cold]]` an der Funktion, zum Beispiel bei den Summen über Teile (0x710117F858 und drei Nachbarn).
+- **Register oder Spill**: Liegt ein Block unter etwa 5/16384 der Häufigkeit des Eintritts, spillt LLVM, statt ein
+  gesichertes Register zu nehmen. Dann braucht die Funktion `// hot 1000000` und die seltene Schleife `// warm 1`.
+- **Vorlagen aus `src/shapes/` in anderen Größen** (`ReserveArenaMoveVDtor<Move, 0x70>`) und Objekte aus der Arena
+  (`ArenaMakeSharedFields`): Dort entscheidet die Reihenfolge der konstanten Felder.
+- **Vergleiche**: Die Reihenfolge in `cmp` hängt an Seite und Zeigertyp. `(u8*)it == (u8*)end` und
+  `(u64)end == (u64)it` ergeben verschiedenen Code.
+- **GOT oder direkt**: `ENGINE_API` fehlt oder steht zu viel, auch bei benannten Symbolen wie `kEmptyText`.
+
+**Offen:** `stp x8, xzr, [x0]` gefolgt von `add x0, x0, #0x18` (0x7101008504, 0x7100FFF678, 0x71005B1238): Clang bildet hier
+den Speicherbefehl mit Nachinkrement. `std::remove_if` als natürliche Schleife liegt weiter weg als der Entwurf; eine von
+elf Stellen (0x71008297F0) matcht über die Reihenfolge im Vergleich.
+
+### Dritte Runde
+
+Die häufigsten Ursachen, jede an vielen Entwürfen bestätigt:
+
+- **Umgedrehte Schleifen** (rund 950 Entwürfe): `if (c) { for (;;) { …; if (!c) break; } }` und
+  `do { …; again = c; } while (again)` sind das Ergebnis der Schleifendrehung, nicht der Quelltext. Zurück zu
+  `while (c) { …; }`. Erkennbar am Ende einer seltenen Schleife hinter dem `ret`: Original `b.eq raus; b schleife`,
+  Entwurf `b.ne schleife; b raus`. LLVM dreht die Schleife erst nach dem Einlesen des Profils und gibt Eintritt und
+  Rücksprung dabei dieselben Gewichte. In der ausgeschriebenen Form bilden Eintritt, Rücksprung und die zwei Ausgänge
+  vier unbekannte Kanten in einem Ring; der Profil-Lader löst sie nicht auf und die Sprünge haben gar keine Gewichte.
+- **Umrechnung f32 → s32** (rund 260 Entwürfe): `v != v ? 0 : v <= -0x1p31 ? … : v >= 0x1p31 ? … : (s32)v` ist ein
+  einzelnes `fcvtzs`, also `(s32)v`. Das spart 5 bis 30 Punkte je Funktion.
+- **Rang seltener Blöcke**: Die Blöcke hinter dem `ret` stehen nach fallender Häufigkeit. Mit `// cold` haben alle 0 und
+  die Reihenfolge ist Zufall; jeder seltene Zweig bekommt sein eigenes `// count n`, der erste das höchste. Ein Zweig, der
+  nur einen Wert benennt (`m = v;`), trägt kein Gewicht: dort `asm("");` oder das Gewicht über den Gegenzweig.
+- **Ein `frame` für alles**: Je Adresse, die weitergereicht wird, stand im Original ein eigenes lokales Objekt
+  (`alignas(8) u8 loc10[0x10]`), das erste deklarierte liegt am höchsten. `{0, gNullOwner}` ist ein Objekt von 0x10 Byte.
+- **Adresse aus der GOT**: `At<u64>(gNullOwner, 0)` ist `(u64)Got_7101822E08` mit
+  `extern ENGINE_API u8 Got_7101822E08[];`.
+- **`switch` statt `if`-Kette**: `ldrsb` vor `cmp #1`/`cmp #2` kommt von `switch ((s32)v)`, `orr w8, w8, #2; cmp w8, #2`
+  von `switch (v) { case 0: case 2: … }`.
+- **Register plus Register**: `[x9, x23]` statt `[x23, x9]` verlangt Zeigerarithmetik, `*(u8*)((u8*)p + i)` statt
+  `At<u8>((u64)p + i, 0)`.
+- **Eigener Rückgabetyp**: Ein überzähliges `mov w0, w0` am Ende heißt, dass die Funktion `u32` oder `void` liefert, nicht
+  `u64`. Ebenso `mov w4, w0` statt `mov x4, x0`: der Parameter ist `u32`.
+- **`aligned` an `extern`-Deklarationen**: Ohne `__attribute__((aligned(4)))` faltet clang das `add` nicht in den
+  Ladebefehl.
+- **Benachbarte Kopien**: `__builtin_memcpy(…, 0xD)` neben einem `u64`-Feld davor ist eine Kopie von 0x15 Byte.
+- **Eigener Zeiger auf ein Teilobjekt**: `add x20, x19, #0x14C` vor `str xzr, [x20]` (oder ein gesichertes Register nur
+  dafür) heißt, dass die Adresse zuerst berechnet wird: `u8* p = Opaque((u8*)self + 0x14C); At<u64>(p, 0) = 0;`. Das trifft
+  8-Byte-Felder auf nicht durch 8 teilbaren, weiten Abständen und eingebettete Konstruktoren.
+- **Einzelne Bytes**: Überlappende `str w8, [x0, #5]` sind zusammengefasste `u8`-Felder. Jedes Byte einzeln schreiben.
+- **Leere Struktur als Argument**: Bleibt ein Argumentregister im Original ungesetzt, wo der Entwurf `mov x3, xzr` hat,
+  steht dort ein leerer Typ (`struct EmptyTag {};`). Umgekehrt zeigt `str x8, [x0], #8` vor einem Aufruf ohne Argumente,
+  dass `self + 8` übergeben wird; 0x7100F9832C löschte ohne das Argument die eigene Vtable.
+
+### Vierte Runde
+
+- **Zeiger statt Zahl**: Ein Parameter oder eine geladene Basis, die eine Adresse ist, muss `void*` oder `u8*` heißen, auch
+  in der `extern`-Deklaration des Aufgerufenen. Mit `u64` sortiert LLVM die Summanden um (`add x0, x24, x8` statt
+  `x8, x24`) und Schleifenzeiger werden zu Zahlen.
+- **Einfügen in ein Array**: `Array::Insert` ist `for (s64 j = n - index - 1; j >= 0; --j) { Move(p + 1, p); Destroy(p); }`
+  hinter `if ((u32)(n + 1) > capacity) Grow(…);`, mit `s32 n = self->mUnk00` ohne Umweg über `u64`. Das gibt `mvn`/`cmn`
+  und `adds; b.hs`.
+- **Abwärts zählende Schleifen** (`n -= sizeof(T)`) sind meist `for (; p != end; ++p)`: `lsl; subs` statt `neg; adds`.
+- **Vtable vor der ersten Null**: Steht `adrp`/`add` der Vtable vor dem ersten `str xzr`, helfen
+  `asm volatile("" : : "r"(Vtable_X));` davor und `asm volatile("" ::: "memory");` zwischen der Null und der Vtable.
+  `asm volatile("" : : "r"(self));` vor dem nächsten Aufruf verhindert `str x8, [x0], #0x18`.
+- **Ergebnis über x8** (`make_shared`): `asm volatile("" ::: "memory");` nach dem letzten Schreiben in `ret`, vor dem
+  Hochzählen am Besitzer. Adressen, die der Konstruktor bekommt, stehen im Original oft schon vor der Allokation fest.
+- **Nicht gesetzter Wert**: `u32 value; if (p != 0) value = …; return (p != 0) & value;` lässt den Wert auf dem anderen Weg
+  absichtlich offen. Ein überzähliges `mov w8, wzr` im Entwurf zeigt das.
+- **Byte-Tausch beim Lesen**: `csel …, ne` und eine ungewöhnliche Reihenfolge der `rev`-Blöcke kommen von einer Variablen im
+  Speicher: `alignas(4) u8 word[4]; if (native) At<u32>(word, 0) = v; else At<u32>(word, 0) = __builtin_bswap32(v);`.
+- **Bereichsprüfung andersherum**: `if (x - lo <= n) { häufig } else { selten }` und die umgedrehte Form ergeben
+  verschiedene Vergleiche. Bei `cmp`/`ccmp` mit falscher Bedingung zuerst den bejahten Fall schreiben.
+- **Symbolart**: `adrp; add` ist ein eigenes, verstecktes Symbol, `adrp; ldr` über die GOT verlangt `ENGINE_API`. Ein
+  falsches `ENGINE_API` verschiebt die ganze Befehlsfolge.
+
+### Fünfte Runde
+
+- **`switch` prüft den Bereich zweimal**: `if (v > 3) return; switch (v) { … }` ohne `default` gibt neben `b.hi` ein
+  überzähliges `ccmp w8, #3, #2, ls`. Entweder `default: __builtin_unreachable();` oder die Prüfung streichen und den Zweig
+  als `default` schreiben. Dabei muss `default` wirklich dasselbe tun wie der gestrichene Zweig.
+- **Kein `asm` in Funktionen mit Sprungtabelle**: Schon eine leere Barriere lässt LLVM die Tabelle nicht mehr packen
+  (`ldrsw`/`lsl #2` statt `ldrb`). `mov w8, w3` vor der Tabelle heißt, dass der Parameter `u32` ist (sonst `and x8, x3`).
+- **Einfügen in einen Baum an zwei Seiten** (0x71010296B8, 0x71011DFF00, 0x7100F11778): Beide Fälle laufen über `goto link;`
+  in ein gemeinsames Ende (`Count + 1`, `RBTreeInsertFixup(root, node)`), `root` wird vor dem Vergleich gesetzt.
+- **Aufruf über einen gebundenen Delegaten** (`ccmp x12, #0, #4, ne; cset w12, eq; cbnz`):
+  `u32 null = ((adj == 0) | (((adj & 1) | fn) == 0)) ? 1 : 0; asm("" : "+r"(null)); if (fn == 0) { … }`, die Funktion `// hot`
+  und ein gemeinsamer Aufrufblock `// cold`.
+- **Zweige ohne Gewicht**: `goto`, `return 0` und Zweige, die nur Konstanten zuweisen, tragen kein Gewicht. `asm("");` mit
+  dem Kommentar in der Zeile davor gibt dem Zweig seine Häufigkeit. Oft ist die Funktion eigentlich `void`.
+- **Puffer vergrößern** (`Reserve`): `void`, früher Ausstieg leer und ohne Gewicht, der Null-Zweig der Allokation
+  `asm("");  // warm 10`, der ganze Umzug mit einem einzigen Gewicht.
+- **Restbytes abwärts zählen** (`subs xN, xN, #K`): `#pragma nounroll do { …; it += K; asm("" : "+r"(it), "+r"(left));
+  left -= K; } while (left != 0);`. Eine Barriere auf den Zähler am Schleifenanfang verhindert `neg` + `adds`.
+- **`b.eq raus; b schleife` am Schleifenende**: Vorlauf, Rumpf und Ausgang brauchen denselben Zähler, oder der Ausgang muss
+  häufiger sein als der Rücksprung (`asm("");  // count 1` gegen `asm("");  // cold`).
+- **Reihenfolge der Argumente**: `u8* from = a + 0x10; asm volatile("" : : "r"(from)); u8* to = b + 0x10; RawMemcpy(to, from, n);`.
+- **Nachinkrement vor dem Laden** (`ldr x9, [x8, #8]!`): die Adresse des Feldes als eigene Variable, Barriere zwischen den
+  beiden Zugriffen.
+- **Reihenfolge seltener Blöcke**: der erste `// warm 1` oder `// warm 10`, der zweite `// cold`.
+- **`mov w0, w0` zwischen zwei Aufrufen**: Der erste liefert `u32`, der zweite nimmt `u64`.
+- **Kein Kommentar zwischen `// 0x…` und der Funktion**: Sonst findet `tools/pgo.py` die Markierungen nicht, und zwar ohne
+  Warnung (0x7100F0818C).
+- **Zwei Ladebefehle vertauscht, alle Vergleiche gedreht**: Es genügt, die beiden Variablen in der anderen Reihenfolge
+  einzulesen (0x7100B05BD4, 0x7101160F48).
+
+### Sechste Runde
+
+- **Ein Bit als eigener Typ** (`cset w9, eq; tst w9, w8; csel x0, x10, xzr, ne`): zwei Bedingungen als `unsigned _BitInt(1)`
+  verknüpfen, `(unsigned _BitInt(1))(id == 0x3F) & (unsigned _BitInt(1))word ? comp : 0`, mit einer Barriere auf `word`. Mit
+  `u32` oder `bool` dreht clang den Vergleich oder macht `ccmp` daraus (0x7100DA2078, 0x7100DA20B4, 0x7100F0502C).
+- **`mov x0, xzr` vor dem ersten Vergleich**: Das Ergebnis ist eine Variable mit undurchsichtigem Startwert, `u64 r = 0;
+  asm("" : "+r"(r));`, und alle Zweige enden in einem gemeinsamen `return r;` (0x7100E56B70).
+- **`cmp x20, x21; b.ne` statt `subs`**: typisierter Zeiger und Endzeiger, `do { …; ++p; } while (p != e);` oder
+  `for (; p != e; ++p)`. Rückwärts zählende Entwürfe sind oft nur falsch gelesen (0x71003474D8, 0x7101295C60).
+- **Reihenfolge im Schleifenschritt**: erst alle Zeiger weiterrücken, dann `asm("" : "+r"(left), "+r"(from), "+r"(to));`, dann
+  den Rest verringern. Muss ein Feld danach neu geladen werden, gehört `"memory"` in die Barriere (0x7100FF08C0, 0x7100726E28).
+- **Seltener Block hinter der Schleife**: `[[gnu::cold]]` an der Funktion und ein Zähler in jeder Zeile, 1000 für den
+  Rahmen, 10000 für die Schleife, 3000 für den seltenen Block (0x710004E234, 0x7100022B6C, 0x710032FD34, 0x71000CA3EC).
+- **Leerer Block vor dem seltenen Block**: Der Null-Zweig aus `FindLiveEntityRare` ist `// cold`. Steht er im Original vor einem
+  anderen seltenen Block, bekommt dieser `// warm 1` (0x71013562E8).
+- **Nachschlagen einer Spielfigur**: `EntityBase* e = FindLiveEntityRare(world, id);` und `e` direkt übergeben. Die
+  Zwischenvariablen aus dem Entwurf verschieben den Null-Block (0x7100B32CF0).
+- **Schleifen ohne Wirkung** (Ringpuffer abgehen) streicht clang. `asm("" : "+r"(it));` nach dem Weiterrücken hält sie, Anfang
+  und Ende stehen in Variablen mit Barriere (0x71012F4508, 0x7100D209D0).
+- **Adresse aus der GOT**: `ldr x, [x, #off]` auf einer Seite ab 0x71018xxxxx ist die Adresse eines Symbols, kein Feld:
+  `extern ENGINE_API u8 Got_<ADDR>[];` (0x71001EBC98, 0x71003DE408).
+- **Argument, das niemand setzt**: Fehlt das `mov w2, wzr` des Entwurfs im Original, kommt der Wert aus dem Register oder ist das
+  Ergebnis des Aufrufs davor (0x7100368A3C, 0x7101295C60).
+- **`mov w20, w2` im Prolog**: Der Parameter ist `u32`, und zwar in der Definition, in der Deklaration (`__asm__` hält den Namen)
+  und in jedem Funktionszeiger, an den er weitergeht (0x7100DF2F4C, 0x7100DFA3E8, 0x7100DF083C).
+- **Puffer auf dem Stack** beginnen beim ersten benutzten Byte, 0xC große mit `alignas(4)`. Zwei Objekte sind zwei Felder, nicht
+  eines mit Offset (0x71001BFF58, 0x71003ACCA0, 0x710098A3E8).
+- **`NOCAPTURE` an der Deklaration** eines Aufrufs mit `sret` gibt den Sprung statt des Aufrufs am Ende zurück (0x71012BCCE0,
+  0x71011742D0, 0x71010A8A40, 0x710109EA84).
+- **Alte Barrieren prüfen**: Eine Speicherbarriere aus einem früheren Durchgang kann selbst der Fehler sein (0x71012439A0).
+- *Offen:* `csel w2, wzr, w8, ne` (0x710047C1EC, 0x7100DB1310), `b` auf ein `ret` statt `ret` (0x71007E2B68) und die vertauschten
+  Register in der `lower_bound`-Schleife von 0x71004765D8.
+
+### Siebte Runde
+
+- **Schleife mit neu geladenem Endwert** (`Array::erase(first, last)`): Die Schritte der Schleifenvariablen, die im Original vor
+  dem Laden stehen, kommen in eine Barriere, `asm volatile("" : "+r"(from), "+r"(idx) : : "memory");`, der letzte Zeigerschritt
+  dahinter. Verglichen wird mit der schon weitergerückten Variablen (0x710089146C, 0x71009DA754, 0x7100F00DC4).
+- **Undurchsichtige Basis vor dem festen Offset**: `u64 q = (u64)self + n * K; asm("" : "+r"(q)); to = q + 8;`. Sonst zieht clang
+  den Offset in die Rechnung. Dasselbe trennt zwei gleiche Adressrechnungen (0x71008E99B8, 0x7100406C14).
+- **Reihenfolge der Operanden** bei `fadd`, `fmul` und `add`: Links steht der früher geladene Wert. Ein Argument kommt mit
+  `asm("" : "+w"(f0));` in der ersten Zeile nach links (0x710109D3F0), eine Konstante wird in der Schleife noch einmal geladen
+  statt vor ihr (0x71007C93DC), ein Schleifenwert bekommt die Barriere nach dem geladenen Wert (0x7100754080).
+- **Adresse eines Arguments vor einem früheren Aufruf** (`add x21, x20, #0x40` vor dem `bl`): Zeiger in eine Variable mit Barriere
+  vor diesem Aufruf (0x7100BF1E98, 0x7100E32AA4). Mehrere solche Zeiger stehen in der Reihenfolge des Originals (0x71006ADE0C).
+- **Zeiger, die nach dem Aufruf berechnet werden sollen**, stehen als eigene Variable direkt vor ihrer Benutzung, nicht im
+  Argument (0x710006D8A0).
+- **Schreiben über einen fernen Zeiger** (`add x8, x19, #0x147; str wzr, [x8]`): `u8* far0 = (u8*)self + 0x147;` mit Barriere, dann
+  `At<u32>(far0, 0) = 0;`. Bei zwei Zeigern zählt, welcher zuerst entsteht (0x71009929B8, 0x71010A7964, 0x71008FF518).
+- **Prüfsummenschleife** (`ldrb w, [x8], #1; subs w9, w9, #1`): `do { h = (h ^ *p++) * K; } while (--n != 0);` mit
+  `#pragma nounroll` davor (0x7100CFE2D0, 0x71009926A0).
+- **`sxtw` statt `uxtw` am Tabellenindex**: Barriere auf den `u32`-Index nach der Bereichsprüfung, sonst weiß clang, dass er
+  nicht negativ ist (0x710016CB20).
+- **Vergleich vor dem Laden der Konstante**: das Ergebnis in eine `u32`-Variable mit Barriere (0x71013469DC).
+- **Kein Startwert statt 0**: Ein überzähliges `mov w, wzr` verschwindet, wenn die Variable im ungenutzten Zweig ohne Wert bleibt
+  (0x7100DC2694).
+- **Zwei Bedingungen aus einem Wort**: beide Masken in benannte Variablen vor dem `if` (0x71003EFC60, 0x7100DE5E1C).
+- **Zwei `return` je Zweig** statt eines gemeinsamen Endes (0x710126EDEC). Fehlt ein erwartetes `mov w1, #1`, ist der Aufruf oft eine
+  andere Funktion als angenommen (0x7100A95FE0).
+- **Falsche Breiten aus früheren Durchgängen**: `u32`-Zähler, `lsl #2` statt `lsl #3` oder eine Kopie als `u32` zuerst prüfen. Danach
+  passt schlichtes C++ mit typisierten Zeigern oft sofort.
+
+### Achte Runde
+
+- **Reihenfolge der Deklarationen**: Stehen mehrere Werte ohne Startwert untereinander (`f32 m17; f32 m16; ...`) und werden erst in den
+  Zweigen gesetzt, legt ihre Reihenfolge die Reihenfolge der phi-Werte fest und damit die Register. Bei bis zu vier Werten alle
+  Reihenfolgen probieren (0x71005C3640, 0x71001DD63C).
+- **Zwischenwert als `f32` statt `v4f`**: Liest jeder Leser nur `vgetq_lane_f32(m, 0)`, gehört der Wert als `f32` deklariert. Als Vektor lädt
+  clang die 1.0 oder 0.0 aus dem Konstantenbereich statt mit `fmov`/`movi` (0x71002D73F0, 0x71007D6394, 0x7100658C58, 0x7100CCD870).
+- **Vertauschte Operanden am `cmp`**: `if (end - it != 0)` oder die Seiten im Quelltext tauschen (0x7100F00CF4, 0x7100FBBE88,
+  0x7101277580). Vertauschte Wenn/Sonst-Zweige mit umgekehrter Bedingung ändern Register und Reihenfolge (0x710119027C).
+- **Rückwärts zählende Schleifen über Bytes**: `u64 left = n << 2;` mit Barriere, dann `#pragma nounroll do { ...; left -= 4; } while (left != 0);`
+  (0x71011249B0, 0x7100C283E8). Suchschleife mit `sub`, `cbz` statt `subs`: nach dem Zeigerschritt
+  `asm volatile("" : "+r"(p), "+r"(left));`, die Schritte `// count 10`, der Rumpf höher (0x7100EE98EC).
+- **Barriere auf der Variablen selbst**, nicht auf einer Kopie (`u64 l6 = l5; asm(l6)`), sonst entsteht ein weiteres Register (0x71007412F8).
+- **Kalte Funktion**: `[[gnu::cold]]` an der Definition verhindert, dass clang den Schluss mit `ret` verdoppelt (0x71009ACC44). Ist
+  dagegen `// hot` gesetzt und die Blockfolge falsch, hilft das Weglassen (0x71004A1ED8).
+- **`cmp #5; b.hs` statt `cmp #4; b.hi`**: als `switch` mit Bereich schreiben, `case 0x54 ... 0x71:` (0x71012B533C, 0x7100189A60).
+- **`mov w8, w0` statt `and x8, x0, #0xffffffff`**: Die aufgerufene Funktion gibt `u32` zurück, nicht `u64`. Der Tabellenzugriff als
+  typisiertes Feld hält `lsl #5` im `add` (0x7100ADCA88).
+- **alloca**: clang rundet selbst; `__builtin_alloca(size)` statt `(size + 15) & ~15` (0x710098E1A8, 0x710098E3D0, 0x7101276524).
+- **Flags pro Datei** passen öfter als gedacht. In dieser Runde: `-mllvm -sink-common-insts=false` (0x7100EF27A8, 0x7100EF2628),
+  `-falign-loops=16` (0x7100D4ED00, 0x7100193D20), `-mllvm -disable-constant-hoisting` bei großen Offsets wie 0x23624
+  (0x7101348BD4, 0x7100C283E8), `-O2` (0x7100E0DE30), `-fno-builtin-memset` (0x7100A1AF64). Danach alte Barrieren wieder entfernen.
+
+### Neunte Runde
+
+- **Rückgabetyp zuerst prüfen**: Viele Entwürfe geben Werte zurück, die nur zufällig noch im Register stehen (`Floats3f {f0, f1, f2}`,
+  `u64 m`). Als `void` verschwinden überzählige `mov` und `fmov`, und oft passt die Funktion sofort (0x7100FDE778, 0x7100AA7B00,
+  0x71006CE2D0, 0x71005786DC, 0x7100B67D44).
+- **Barriere direkt hinter der Definition eines Werts**, auch nur lesend: `asm volatile("" : : "r"(v));`. Sie hält das Laden oder
+  Rechnen an seinem Platz und behebt falsche Reihenfolge und falsche Register. Als Parameter kommt sie in die erste Zeile
+  (0x71006F8360, 0x7100B16D00, 0x71004C4254, 0x7100F85634, 0x7100F9A13C, 0x71008854B4, 0x7100C4621C, 0x7100686CD0).
+- **Barriere auf dem ersten Operanden** vor `|`, `&`, `^` oder einem Vergleich behebt vertauschte Operanden an `orr`, `and`, `cmp`
+  (0x71007C5104, 0x710060DF30, 0x71008AACB4, 0x71012611A0).
+- **Vorhandene Barriere um eine Zeile verschieben**: Hinter statt vor der Adressrechnung passt 0x71009C6B74, ähnlich 0x71009F7444
+  und 0x71008C4114.
+- **`std::remove`**: `find_if` und Rest schlicht mit `goto found` und `goto done` schreiben. Der Fall „nicht gefunden“ steht hinter der
+  Schleife: `it = end;` mit Barriere, dann `goto done;` (0x7100EC3190).
+- **Tabellenindex mit `sxtw`**: `s32 i = (s32)t;` mit Barriere nach der Bereichsprüfung, dann `table[i]` (0x71000AD010).
+- **Zwei Adressen, von denen eine gewählt wird**: beide in eine Barriere, `asm volatile("" : "+r"(a), "+r"(b));` (0x7100F8312C).
+- **Kopie mit krummer Länge** (`ldp` und `ldur` überlappend): `__builtin_memcpy(to, from, 0x17);` (0x7100FB9148).
+- **`str` und sofort wieder `ldr` um einen Aufruf**: `volatile u64 tmp = a1;` vor dem Aufruf, `a1 = tmp;` danach. Das andere Argument
+  wird vorher in eine eigene Variable geladen (0x710058A29C).
+- **`mov x2, x8` überzählig**: Das nächste Argument (`(u8*)a2 + 4`) vor dem Aufruf in eine Variable legen (0x71004D185C).
+- **Fehler in alten Entwürfen**: `(s32)a < (u32)1` vergleicht ohne Vorzeichen (0x7100DD54EC), `u32` hält einen Zeiger
+  (0x7100C4621C). Solche Stellen zuerst mit dem Original vergleichen, dann erst an der Form arbeiten.
+- *Offen:* `b.eq` und `b.ne` am Schleifenende (0x71009F90AC, 0x7100769350, 0x7100A03614), `csel` mit `wzr` und umgekehrter Bedingung
+  (0x7100F76440, 0x7100DB1310), `sxtw` nach `mov` (0x7100F9B130).

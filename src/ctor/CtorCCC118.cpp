@@ -20,34 +20,29 @@ void InitCCC118(ObjCCC118* self, u64 a1, u8* a2);
 // 0x7100CCC118
 void InitCCC118(ObjCCC118* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                Node55868C_ClearPending(self);
-                return;
-            }
-            if (v0 != 0x49435456u) {
-                Fn_710042FD18(self);
-                return;
-            }
-            HandleICTV(self);
-            return;
-        }
-        if (v0 == 0x41434D50u) {
-            ActivateObject3C29A0(self);
-            return;
-        }
-        if (v0 != 0x41435456u) {
-            Fn_710042FD18(self);
-            return;
-        }
-        HandleACTV(self);
-        return;
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'  // count 100
+            HandleACTV(self);  // count 100
+            return;  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            HandleICTV(self);  // count 100
+            return;  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            ActivateObject3C29A0(self);  // count 100
+            return;  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            Node55868C_ClearPending(self);  // count 100
+            return;  // count 100
+        case 0x5844454C:  // 'XDEL'
+            break;
+        default:  // count 100
+            Fn_710042FD18(self);  // count 100
+            return;  // count 100
     }
-    u64 v1 = self->mUnk38;
+        u64 v1 = self->mUnk38;
     if (v1 != 0) {
-        self->mUnk38 = 0;  // warm 300
-        ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // warm 300
+        self->mUnk38 = 0;
+        ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);
     }
     u64 v5 = At<u64>(self->mUnk20, 0x90);
     u64 v6 = At<u64>(v5, 0x4038);
@@ -58,7 +53,7 @@ void InitCCC118(ObjCCC118* self, u64 a1, u8* a2) {
         ((u64 (*)(u64, void*))VtableEntry(v11, 0x38))(v11, self);
     }
     if ((s32)DROP_REF_COUNT(v6) <= 0) {
-        ((void (*)(u64))VtableEntry(v6, 0x8))(v6);  // cold
-        return;  // cold
+        ((void (*)(u64))VtableEntry(v6, 0x8))(v6);
+        return;
     }
 }

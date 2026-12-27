@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 void RawMemset(void*, int, u64) __asm__("memset");
@@ -24,7 +25,8 @@ void InitDAB2EC(ObjDAB2EC* self) {
     self->mUnk64 = 0;
     self->mUnkC8 = 0;
     self->mUnk122 = 0;
-    RawMemset((u8*)self + 0xD0, 0, 0x50);
-    At<u64>(self, 0x124) = 0;
+    u8* p;
+    RawMemset((u8*)self + 0xD0, 0, (p = Opaque((u8*)self + 0x124), 0x50));
+    At<u64>(p, 0) = 0;
     self->mUnk12C = 3;
 }

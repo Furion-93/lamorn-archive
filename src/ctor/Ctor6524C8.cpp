@@ -182,8 +182,8 @@ void Init6524C8(Obj6524C8* self, u8* a1, f32 f0) {
                 m96 = 0.0f;
                 m97 = 0.0f;
             } else {
-                u64 t7 = (u64)((u64)v12 & 0x1FFFFull);
-                u64 t8 = (u64)((u64)(u64)a1 + (t7 << 4));
+                u64 t7 = (u32)v12 & 0x1FFFFu;
+                u64 t8 = (u64)&((u8 (*)[16])((u64)a1))[t7];
                 u64 t9 = (u64)((u8*)t8) + 0x570160ull;
                 u64 v13 = At<u64>((void*)t9, 0x0);
                 u64 m90;
@@ -470,7 +470,7 @@ void Init6524C8(Obj6524C8* self, u8* a1, f32 f0) {
                 goto tail0;
             }
             {
-                u64 t32 = (u64)((u64)v50 & 0x1FFFFull);
+                u64 t32 = (u32)v50 & 0x1FFFFu;
                 u64 t34 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t32];
                 u64 v51 = At<u64>((void*)t34, 0x0);
                 if (v51 == 0) {
@@ -608,7 +608,7 @@ void Init6524C8(Obj6524C8* self, u8* a1, f32 f0) {
                 m282 = 0.0f;
                 m283 = 0.0f;
             } else {
-                u64 t39 = (u64)((u64)v63 & 0x1FFFFull);
+                u64 t39 = (u32)v63 & 0x1FFFFu;
                 u64 t41 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t39];
                 u64 v64 = At<u64>((void*)t41, 0x0);
                 f32 m269;
@@ -825,7 +825,7 @@ void Init6524C8(Obj6524C8* self, u8* a1, f32 f0) {
                 m564 = l20;
                 m565 = l21;
             } else {
-                u64 t48 = (u64)((u64)v76 & 0x1FFFFull);
+                u64 t48 = (u32)v76 & 0x1FFFFu;
                 u64 t50 = (u64)&((Elem10*)((u8*)l20))[t48];
                 u64 v77 = At<u64>((void*)t50, 0x0);
                 u64 m536;
@@ -1685,7 +1685,7 @@ void Init6524C8(Obj6524C8* self, u8* a1, f32 f0) {
                 if ((u32)(v157 + 0x1u) == 0) {
                     m886 = l44;
                 } else {
-                    u64 t94 = (u64)((u64)v157 & 0x1FFFFull);
+                    u64 t94 = (u32)v157 & 0x1FFFFu;
                     u64 t96 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t94];
                     u64 v158 = At<u64>((void*)t96, 0x0);
                     u64 m870;

@@ -61,15 +61,14 @@ struct Delegate3 {
 bool DelegateEquals(const Delegate3* a, const Delegate3* b);  // 0x71006F799C
 
 // 0x71006F799C
-// M: block order (the original shares one ret for the false results)
-bool DelegateEquals(const Delegate3* a, const Delegate3* b) {
+bool DelegateEquals(const Delegate3* a, const Delegate3* b) {  // hot
     if (a->mFn != b->mFn)
         return false;
-    if (a->mFunc != b->mFunc)
-        return false;
+    if (a->mFunc != b->mFunc)  // count 100
+        return false;  // count 100
     if (a->mFunc)
         return true;
-    return a->mObj == b->mObj;
+    return a->mObj == b->mObj;  // count 100
 }
 
 class SlotTarget4;

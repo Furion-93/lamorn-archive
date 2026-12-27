@@ -80,7 +80,7 @@ u32 Fn_71000EB120(ObjEB120* self, Arg1_EB120* a1, u64 a2) {
                 if ((u32)(v6 + 1) == 0) {
                     m108 = 1;
                 } else {
-                    u64 t8 = (u64)v6 & 0x1FFFFull;
+                    u64 t8 = (u32)v6 & 0x1FFFFu;
                     u8* t10 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t8]);
                     u64 v7 = At<u64>(t10, 0);
                     u32 m100;
@@ -143,7 +143,7 @@ u32 Fn_71000EB120(ObjEB120* self, Arg1_EB120* a1, u64 a2) {
                                     u32 v18 = At<u32>(m24, 0);
                                     u32 m65;
                                     if ((u32)(v18 + 1) != 0) {
-                                        u64 t20 = (u64)v18 & 0x1FFFFull;
+                                        u64 t20 = (u32)v18 & 0x1FFFFu;
                                         u8* t22 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t20]);
                                         u64 v19 = At<u64>(t22, 0);
                                         u32 m57;

@@ -100,7 +100,7 @@ u32 GetC5DDF4(ObjC5DDF4* self, u8* a1, u8* a2, u8* a3) {
         if ((u32)(v5 + 0x1u) == 0) {
             goto tail0;
         }
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         if (v6 == 0) {
@@ -455,7 +455,7 @@ u32 GetC5DDF4(ObjC5DDF4* self, u8* a1, u8* a2, u8* a3) {
                             m59 = a2;
                             goto tail11;
                         } else {
-                            u64 t52 = (u64)((u64)v56 & 0x1FFFFull);
+                            u64 t52 = (u32)v56 & 0x1FFFFu;
                             u64 t54 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t52];
                             u64 v57 = At<u64>((void*)t54, 0x0);
                             if (v57 == 0) {
@@ -492,7 +492,7 @@ u32 GetC5DDF4(ObjC5DDF4* self, u8* a1, u8* a2, u8* a3) {
                                                     m59 = a2;
                                                     goto tail11;
                                                 } else {
-                                                    u64 t56 = (u64)((u64)v64 & 0x1FFFFull);
+                                                    u64 t56 = (u32)v64 & 0x1FFFFu;
                                                     u64 t58 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t56];
                                                     u64 v65 = At<u64>((void*)t58, 0x0);
                                                     if (v65 == 0) {

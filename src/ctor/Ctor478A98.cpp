@@ -23,16 +23,17 @@ void Init478A98(Obj478A98* self);
 // 0x7100478A98
 void Init478A98(Obj478A98* self) {  // hot 100000
     alignas(4) u8 locC[4];
-    alignas(8) u8 loc0[0xC];
-    u32 v0 = (u32)self->mUnk29;
-    At<u32>(loc0, 0x8) = 0;
+    alignas(4) u8 loc0[0x8];
+    alignas(4) u8 loc0b[0x4];
     u64 m0;
+    u32 v0 = (u32)self->mUnk29;
+    At<u32>(loc0b, 0x0) = 0;
     u32 m2;
     if (v0 == 0) {
         At<void*>(loc0, 0) = self;  // cold
-        CInputStream_Read((u64)self, (loc0 + 0x8), 4, 0);  // cold
+        CInputStream_Read((u64)self, (loc0b), 4, 0);  // cold
         u64 v1 = At<u64>(loc0, 0);  // cold
-        u32 v2 = At<u32>(loc0, 0x8);  // cold
+        u64 v2 = At<u32>(loc0b, 0x0);  // cold
         m0 = v1;  // cold
         m2 = v2;  // cold
     } else {

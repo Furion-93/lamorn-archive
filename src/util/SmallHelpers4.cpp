@@ -100,8 +100,11 @@ void* PoolSliceDCE244::Write(size_t offset, const void* src, size_t size) {
     }
     {
         PoolBufferDCE244* buffer = mBuffer;
-        nn::os::MutexType* mutex = gAudioUnk513A0->mutex();
         dst = buffer->mBase + (mOffset + offset);
+        asm("" : "+r"(dst));
+        nn::os::MutexType* mutex = gAudioUnk513A0->mutex();
+        asm volatile("" : : "r"(mutex));
+        asm volatile("" : : "r"(mutex));
         nn::os::LockMutex(mutex);
         nn::audio::CopyMemoryPoolData(&buffer->mPool, dst, src, size);
         nn::os::UnlockMutex(mutex);

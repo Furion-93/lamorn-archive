@@ -63,7 +63,7 @@ void Init9CCAC8(Obj9CCAC8* self, u64 a1, u8* a2) {
                     At<u8>(loc58, 0x90) = 0;
                     At<void*>(loc58, 0x50) = G_71017F3AB0;
                     At<u64>(loc58, 0x58) = v6;
-                    u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnkE0 & 0x1FFFFull)));
+                    u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnkE0 & 0x1FFFFu)));
                     u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
                     u64 v8 = At<u64>(t6, 0);
                     u8* v9 = At<u8*>(v8, 0);

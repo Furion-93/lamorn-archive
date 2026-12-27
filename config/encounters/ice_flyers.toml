@@ -1,0 +1,12 @@
+# The flyers of the ice belt in the desert, in place of the gullbats
+name = "Ice flyers"
+
+[[encounter]]
+number = 0
+
+[[encounter.enemy]]
+spawner = "all"
+room = "ib_1020_frozenGate"
+entity = 1162
+most = 3
+height = 1.0

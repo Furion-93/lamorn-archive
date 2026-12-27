@@ -333,7 +333,7 @@ void Init623028(Obj623028* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                 for (;;) {
                     u32 v41 = At<u32>(frame, 0xC0);
                     if (!((u32)(v41 + 0x1u) == 0)) {
-                        u64 t19 = (u64)((u64)v41 & 0x1FFFFull);
+                        u64 t19 = (u32)v41 & 0x1FFFFu;
                         u64 t21 = (u64)&((Elem10*)((u8*)v40 + 0x570160))[t19];
                         u64 v42 = At<u64>((void*)t21, 0x0);
                         if (!(v42 == 0)) {

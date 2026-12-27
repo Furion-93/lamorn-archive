@@ -110,18 +110,16 @@ f32 InitAB3DDC(ObjAB3DDC* self, u64 a1, u8* a2, f32 f0) {
                     }
                 }
             } else {
-                if (v0 != 0x5844454Cu) {
-                    if (v0 == 0x49434D50u) {
-                        return Fn_Node55868C_ClearPending(self, a1, a2);
-                    } else {
-                        if (v0 != 0x49435456u) {
-                            goto tail0;
-                        } else {
-                            return Fn_71005072C4(self);
-                        }
+                switch (v0) {
+                    case 0x5844454C:  // 'XDEL'
+                        return Fn_7100AB4594(self);
+                    case 0x49435456:  // 'ICTV'
+                        return Fn_71005072C4(self);
+                    case 0x49434D50:  // 'ICMP'  // cold
+                        return Fn_Node55868C_ClearPending(self, a1, a2);  // cold
+                    default: {
+                        goto tail0;
                     }
-                } else {
-                    return Fn_7100AB4594(self);
                 }
             }
         } else {

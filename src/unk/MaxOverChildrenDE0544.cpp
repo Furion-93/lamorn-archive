@@ -1,44 +1,44 @@
-// Appends the object's own id (+0x28) to a u32 list, then asks every child of the object at +0x10
-// (virtual +0x150) with the list and returns the largest answer, -1 without children. Names are guesses.
+// Adds the id of a resource of an effect to a list and asks everything below it to do the same; the answer is the
+// largest one from below, -1 when there is nothing. What the number says is not known. Names are guesses.
 #include "types.h"
 
-struct U32Vector298544;
-void ReserveExtraU32_298544(U32Vector298544* vec, u64 n);  // 0x7100298544
-void PushBackU32_298388(U32Vector298544* vec, const void* value) __asm__("Fn_7100298388");
+struct IdVector;
+void ReserveMoreIds(IdVector* ids, u64 count) __asm__("_Z22ReserveExtraU32_298544P15U32Vector298544m");  // 0x7100298544
+void PushId(IdVector* ids, const void* id) __asm__("Fn_7100298388");
 
-struct ChildDE0544 {
-    void** mVtable;
-
-    s32 Query(U32Vector298544* vec, u32 a, void* b) {
-        return ((s32(*)(ChildDE0544*, U32Vector298544*, u32, void*))mVtable[0x150 / 8])(this, vec, a, b);
+struct EffectResource {
+    s32 CollectIds(IdVector* ids, u32 a, void* b) {
+        return ((s32(*)(EffectResource*, IdVector*, u32, void*))mVtbl[0x150 / 8])(this, ids, a, b);
     }
+
+    void** mVtbl;
 };
 
-struct ChildrenDE0544 {
-    u8 unk00[0x18];
-    s32 mCount;              // 0x18
-    ChildDE0544** mItems;    // 0x20
+struct ResourceList {
+    u8 _00[0x18];
+    s32 mCount;               // 0x18
+    EffectResource** mItems;  // 0x20
 };
 
-struct ObjDE0544 {
-    u8 unk00[0x10];
-    ChildrenDE0544* mChildren;  // 0x10
-    u8 unk18[0x10];
-    u32 mId;                    // 0x28
+struct ResourceGroup {
+    u8 _00[0x10];
+    ResourceList* mChildren;  // 0x10
+    u8 _18[0x10];
+    u32 mId;  // 0x28
 };
 
-s32 MaxOverChildrenDE0544(ObjDE0544* self, U32Vector298544* vec, u32 a, void* b) __asm__("Fn_7100DE0544");
+s32 CollectIdsOfGroup(ResourceGroup* self, IdVector* ids, u32 a, void* b) __asm__("Fn_7100DE0544");
 
 // m: the original lays the loop out after the return
 // 0x7100DE0544
-s32 MaxOverChildrenDE0544(ObjDE0544* self, U32Vector298544* vec, u32 a, void* b) {  // hot
-    ReserveExtraU32_298544(vec, 1);
-    PushBackU32_298388(vec, &self->mId);
-    ChildrenDE0544* children = self->mChildren;
-    s32 best = -1;
+s32 CollectIdsOfGroup(ResourceGroup* self, IdVector* ids, u32 a, void* b) {  // hot
+    ReserveMoreIds(ids, 1);
+    PushId(ids, &self->mId);
+    ResourceList* children = self->mChildren;
+    s32 largest = -1;
     for (s64 i = 0; i < children->mCount; i++) {
-        s32 r = children->mItems[i]->Query(vec, a, b);  // cold
-        best = best > r ? best : r;  // cold
+        s32 answer = children->mItems[i]->CollectIds(ids, a, b);  // cold
+        largest = largest > answer ? largest : answer;            // cold
     }
-    return best;
+    return largest;
 }

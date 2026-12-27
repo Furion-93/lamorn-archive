@@ -5,28 +5,27 @@
 #include "audio/SoundShape.h"
 #include "util/Product.h"
 
-
-struct BoxNode1FA9D8 {
-    f32 mMin[3];   // 0x00
-    f32 mMax[3];   // 0x0C
-    s32 mFirst;    // 0x18
-    s16 mCount;    // 0x1C
-    u16 mLeaf;     // 0x1E
+struct BoxNode {
+    f32 mMin[3];  // 0x00
+    f32 mMax[3];  // 0x0C
+    s32 mFirst;   // 0x18
+    s16 mCount;   // 0x1C
+    u16 mLeaf;    // 0x1E
 };
 
-struct BoxItem1FA9D8 {
+struct BoxItem {
     f32 mMin[3];  // 0x00
     f32 mMax[3];  // 0x0C
 };
 
-struct BoxTree1FA9D8 {
-    u8 mPad0[0x10];
-    BoxNode1FA9D8* mNodes;  // 0x10
-    u8 mPad18[0x8];
-    BoxItem1FA9D8* mItems;  // 0x20
+struct BoxTree {
+    u8 _00[0x10];
+    BoxNode* mNodes;  // 0x10
+    u8 _18[8];
+    BoxItem* mItems;  // 0x20
 };
 
-struct NodeStack1FA9D8 {
+struct NodeStack {
     s32 mCount;
     s32 mItems[100];
 };
@@ -44,25 +43,25 @@ static inline f32 SqrtApprox(f32 x) {
     return x * vget_lane_f32(e, 0);
 }
 
-static inline f32 CenterDistSq(const BoxNode1FA9D8& n, const AudioVec3* p) {
+static inline f32 CenterDistSq(const BoxNode& n, const AudioVec3* p) {
     f32 dx = Product(n.mMin[0] + n.mMax[0], 0.5f) - p->x;
     f32 dy = Product(n.mMin[1] + n.mMax[1], 0.5f) - p->y;
     f32 dz = Product(n.mMin[2] + n.mMax[2], 0.5f) - p->z;
     return dx * dx + dy * dy + dz * dz;
 }
 
-s32 FindBox1FA9D8(BoxTree1FA9D8* tree, const AudioVec3* p) __asm__("Fn_71001FA9D8");  // 0x71001FA9D8
+s32 FindBox(BoxTree* tree, const AudioVec3* p) __asm__("Fn_71001FA9D8");  // 0x71001FA9D8
 
 // 0x71001FA9D8
-s32 FindBox1FA9D8(BoxTree1FA9D8* tree, const AudioVec3* p) {
-    BoxNode1FA9D8* nodes = tree->mNodes;
-    BoxItem1FA9D8* items = tree->mItems;
+s32 FindBox(BoxTree* tree, const AudioVec3* p) {
+    BoxNode* nodes = tree->mNodes;
+    BoxItem* items = tree->mItems;
 
-    NodeStack1FA9D8 stack;
+    NodeStack stack;
     stack.mCount = 1;
     stack.mItems[0] = 0;
     do {
-        BoxNode1FA9D8& n = nodes[stack.mItems[--stack.mCount]];
+        BoxNode& n = nodes[stack.mItems[--stack.mCount]];
         if (!(p->x >= n.mMin[0] && p->x <= n.mMax[0]))
             continue;
         if (!(p->y >= n.mMin[1] && p->y <= n.mMax[1]))
@@ -86,11 +85,11 @@ s32 FindBox1FA9D8(BoxTree1FA9D8* tree, const AudioVec3* p) {
     f32 bmax[3] = {1e10f, 1e10f, 1e10f};
     f32 best = 1e10f;
     s32 found = 0;
-    NodeStack1FA9D8 near;
+    NodeStack near;
     near.mCount = 1;
     near.mItems[0] = 0;
     do {
-        BoxNode1FA9D8& n = nodes[near.mItems[--near.mCount]];
+        BoxNode& n = nodes[near.mItems[--near.mCount]];
         float32x4_t nlo = vld1q_f32(n.mMin);
         float32x4_t nhi = {n.mMax[0], n.mMax[1], n.mMax[2], 0.0f};
         float32x4_t blo = vld1q_f32(bmin);
@@ -114,7 +113,7 @@ s32 FindBox1FA9D8(BoxTree1FA9D8* tree, const AudioVec3* p) {
             }
         } else if (n.mCount >= 1) {
             for (s64 i = n.mFirst; i < n.mFirst + (s64)(u16)n.mCount; i++) {
-                const BoxItem1FA9D8& it = items[i];
+                const BoxItem& it = items[i];
                 if (p->x >= it.mMin[0] && p->x <= it.mMax[0] && p->y >= it.mMin[1] &&
                     p->y <= it.mMax[1] && p->z >= it.mMin[2] && p->z <= it.mMax[2])
                     return (s32)i;

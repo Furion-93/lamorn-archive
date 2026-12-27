@@ -182,8 +182,8 @@ void Init423780(Obj423780* self, u64 a1) {
                             u64 v22 = self->mUnk170;
                             u64 t20 = (u64)(v21 << 3);
                             u32 m39;
-                            u64 l2 = m30;
-                            u64 l3 = 0x0;
+                            u32 l2 = m30;
+                            u32 l3 = 0x0;
                             u64 l4 = v22;
                             u64 l5 = t20;
                             for (;;) {
@@ -281,8 +281,8 @@ void Init423780(Obj423780* self, u64 a1) {
                             u64 v40 = self->mUnk170;
                             u64 t26 = (u64)(v39 << 3);
                             u32 m95;
-                            u64 l8 = m86;
-                            u64 l9 = 0x0;
+                            u32 l8 = m86;
+                            u32 l9 = 0x0;
                             u64 l10 = v40;
                             u64 l11 = t26;
                             for (;;) {
@@ -358,7 +358,7 @@ void Init423780(Obj423780* self, u64 a1) {
             self->mUnk48 = v54;
             if (v53 != 0) {
                 u64 l12 = 0x0;
-                u64 l13 = v52;
+                u32 l13 = v52;
                 for (;;) {
                     u32 v55 = self->mUnk36C;
                     u32 t29 = (u32)(v55 >> ((u32)l12 & 31));
@@ -404,8 +404,8 @@ void Init423780(Obj423780* self, u64 a1) {
                                             u64 v67 = self->mUnk170;
                                             u64 t34 = (u64)(v66 << 3);
                                             u32 m169;
-                                            u64 l16 = m160;
-                                            u64 l17 = 0x0;
+                                            u32 l16 = m160;
+                                            u32 l17 = 0x0;
                                             u64 l18 = v67;
                                             u64 l19 = t34;
                                             for (;;) {

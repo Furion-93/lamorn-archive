@@ -314,9 +314,8 @@ u64 Fn_7100CBBBBC(ObjCBBBBC* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f
                 m117 = l5;
                 m118 = l6;
             } else {
-                u64 t73 = (u64)((u64)v32 & 0x1FFFFull);
-                u64 t74 = (u64)(t73 << 4);
-                u64 t75 = (u64)((u8*)self + 0x570160) + t74;
+                u64 t73 = (u32)v32 & 0x1FFFFu;
+                u64 t75 = (u64)&((u8 (*)[16])((u8*)self + 0x570160))[t73];
                 u64 v33 = At<u64>((void*)t75, 0x0);
                 f32 m106;
                 f32 m107;

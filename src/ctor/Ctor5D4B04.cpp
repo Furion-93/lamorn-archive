@@ -106,7 +106,7 @@ void Fn_71005D4B04(Obj5D4B04* self, u8* a1, u8* a2) {
                     u64 v7 = At<u64>((void*)l1, 0x0);
                     u64 v8 = At<u64>((void*)l1, 0x8);
                     u64 v9 = At<u64>((void*)l1, 0x10);
-                    u64 m2;
+                    u32 m2;
                     if (v8 == 0) {
                         m2 = l0;
                     } else {

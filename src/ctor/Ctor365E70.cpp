@@ -25,8 +25,8 @@ Ret365E70 Init365E70(Obj365E70* self, u64 a1, u64 a2, u8* a3) {
     u64 v0 = (u64)(s32)At<u32>(a3, 0x4);
     At<u32>(frame, 0xC) = (u32)v0;
     u64 m5;
-    u64 m116;
-    u64 m110;
+    u32 m116;
+    u32 m110;
     if ((u32)v0 == 0) {
         m5 = 0;  // cold
         goto tail0;  // cold

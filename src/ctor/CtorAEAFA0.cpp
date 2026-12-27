@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
@@ -73,7 +74,7 @@ void Fn_7100AEAFA0(ObjAEAFA0* self, u64 a1) {
                     u8* v13 = At<u8*>(At<u8*>(v1, 0x20), 0x38);
                     f32 v14 = At<f32>(v13, 0);
                     f32 v15 = At<f32>(v13, 0x10);
-                    f32 v16 = At<f32>(v13, 0x20);
+                    f32 v16 = At<f32>(Opaque(v13), 0x20);
                     u8* v17 = At<u8*>(r1, 0x30);
                     At<f32>(loc1C, 0) = v14;
                     At<f32>(loc1C, 0x4) = v15;

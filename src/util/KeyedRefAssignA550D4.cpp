@@ -9,14 +9,13 @@ struct KeyedRefA550D4 {
     KeyedRefA550D4& operator=(const KeyedRefA550D4& other);  // 0x7100A550D4
 };
 
-// Status M: clang shrink-wraps the equal-key return; the original saves this in x19 up front.
 // 0x7100A550D4
 KeyedRefA550D4& KeyedRefA550D4::operator=(const KeyedRefA550D4& other) {
     if (mKey != other.mKey) {
-        mRef.ReleaseRef();  // inline ReleaseRef
-        mKey = other.mKey;
-        mRef.mPtr = other.mRef.mPtr;
-        mRef.mPtr->AddRef();
+        mRef.ReleaseRef();  // inline ReleaseRef  // count 100
+        mKey = other.mKey;  // count 100
+        mRef.mPtr = other.mRef.mPtr;  // count 100
+        mRef.mPtr->AddRef();  // count 100
     }
-    return *this;  // hot
+    return *this;
 }

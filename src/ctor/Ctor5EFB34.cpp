@@ -75,8 +75,8 @@ u32 Fn_71005EFB34(Obj5EFB34* self, Arg1_5EFB34* a1, Arg2_5EFB34* a2) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)v5 & 0x1FFFFull;
-        u8* t6 = (u8*)((u64)((u64)self + (t5 << 4)));
+        u64 t5 = (u32)v5 & 0x1FFFFu;
+        u8* t6 = (u8*)((u64)&((u8 (*)[16])(self))[t5]);
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v6 = At<u64>(t7, 0);
         if (v6 == 0) {

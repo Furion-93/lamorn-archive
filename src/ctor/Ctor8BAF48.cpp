@@ -101,7 +101,7 @@ u64 Fn_71008BAF48(Obj8BAF48* self, u8* a1, f32 f0) {
     u32 v3 = self->mUnk40;
     self->mUnk68 = v1;
     At<void*>(loc0, 0x50) = (u8*)a1 + 0x570160;
-    u64 t0 = (u64)((u64)v3 & 0x1FFFFull);
+    u64 t0 = (u32)v3 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v4 = At<u64>((void*)t2, 0x0);
     u64 v5 = At<u64>((void*)v4, 0x0);
@@ -1535,7 +1535,7 @@ u64 Fn_71008BAF48(Obj8BAF48* self, u8* a1, f32 f0) {
                 f32 t314 = m569 + m579;
                 u32 v264 = self->mUnk48;
                 u64 t315 = (u64)(v20 + l4 * 0x1A8ull);
-                u64 t316 = (u64)((u64)v264 & 0x1FFFFull);
+                u64 t316 = (u32)v264 & 0x1FFFFu;
                 v4f t317 = vsetq_lane_f32(vgetq_lane_f32(m578, 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                 u64 v265 = At<u64>(loc0, 0x50);
                 f32 t318 = t312 + v263;

@@ -69,7 +69,7 @@ Floats3f Fn_710020BB84(Obj20BB84* self, u8* a1, u64 a2, u32 a3, u64 a4, u8* a5, 
     At<void*>(frame, 0x8) = (u8*)a5 + 0x90;
     At<u64>(frame, 0x10) = (u64)(u64)a1;
     u64 v1 = (u64)(s32)At<u32>((void*)v0, 0x50);
-    u64 m140;
+    u32 m140;
     f32 m128;
     f32 m129;
     f32 m130;
@@ -103,7 +103,7 @@ Floats3f Fn_710020BB84(Obj20BB84* self, u8* a1, u64 a2, u32 a3, u64 a4, u8* a5, 
                 u64 m45;
                 u64 m53;
                 u64 m58;
-                u64 m57;
+                u32 m57;
                 u64 m54;
                 u64 m56;
                 u64 m55;
@@ -354,7 +354,7 @@ Floats3f Fn_710020BB84(Obj20BB84* self, u8* a1, u64 a2, u32 a3, u64 a4, u8* a5, 
                     if (m58 != 0xFFFFFFFFull) {
                         u64 l9 = m54;
                         u64 l10 = m56;
-                        u64 l11 = (u64)t8;
+                        u32 l11 = (u64)t8;
                         for (;;) {
                             u64 m59;
                             u64 m62;
@@ -406,10 +406,10 @@ Floats3f Fn_710020BB84(Obj20BB84* self, u8* a1, u64 a2, u32 a3, u64 a4, u8* a5, 
                         u32 m85;
                         if (m65 != m55) {
                             u32 m78;
-                            u64 l12 = m63;
+                            u32 l12 = m63;
                             u64 l13 = m65;
                             u64 l14 = m68;
-                            u64 l15 = (u64)m67;
+                            u32 l15 = (u64)m67;
                             for (;;) {
                                 u64 m70;
                                 u64 m73;
@@ -838,7 +838,7 @@ Floats3f Fn_710020BB84(Obj20BB84* self, u8* a1, u64 a2, u32 a3, u64 a4, u8* a5, 
     f32 m338;
     f32 m339;
     f32 m340;
-    u64 m342;
+    u32 m342;
     if (v83 != 0) {
         u64 v84 = At<u64>(G_710182C348, 0x10);  // warm 1
         u64 v85 = At<u64>(G_710182C348, 0);  // warm 1

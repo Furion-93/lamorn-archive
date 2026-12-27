@@ -3,8 +3,8 @@
 #include "util/Heap.h"
 #include "util/RawMemory.h"
 
-u64 Fn_7100607CC4(u64) __asm__("Fn_7100607CC4");
-u64 Init608430(u64) __asm__("_Z10Init608430P9Obj608430");
+s32 Fn_7100607CC4(u64) __asm__("Fn_7100607CC4");
+u64 Init608430(s32) __asm__("_Z10Init608430P9Obj608430");
 
 struct Obj607C00 {
     u8 mPad00[0x8];
@@ -20,31 +20,27 @@ struct Obj607C00 {
 void Init607C00(Obj607C00* self);
 
 // 0x7100607C00
-void Init607C00(Obj607C00* self) {
+[[gnu::cold]] void Init607C00(Obj607C00* self) {
     if (self->mUnk08 != 0) {
         At<u64>(self, 0x8) = 0;
     }
-    u64 v1 = self->mUnk40;
-    if (v1 != 0) {
-        Init608430(v1);  // cold
+    if ((u64)(self->mUnk40) != 0) {
+        Init608430((u64)(self->mUnk40));  // cold
         self->mUnk40 = 0;  // cold
     }
     if ((s32)self->mUnk28 >= (s32)1) {
         u64 l1 = 0;
         for (;;) {  // warm
-            u64 t0 = (u64)&((u64*)(self->mUnk30))[l1];  // warm
-            Fn_7100607CC4(At<u64>(t0, 0));  // warm
-            u64 v5 = (u64)(s32)self->mUnk28;  // warm
-            if ((s64)(u64)((u8*)l1 + 0x1) >= (s64)v5) {  // warm
+            Fn_7100607CC4(At<u64>((u64)((u64)&((u64*)(self->mUnk30))[l1]), 0));  // warm
+            if ((s64)(u64)((u8*)l1 + 0x1) >= (s64)(u64)((u64)(s32)self->mUnk28)) {  // warm
                 break;  // warm
             }
             l1 = (u64)l1 + 0x1;  // cold
         }
     }
     Fn_7100607CC4(self->mUnk38);
-    u8* v7 = (u8*)self->mUnk30;
-    if (v7 != 0) {
-        HeapFree(v7);  // warm 1
+    if ((u8*)((u8*)self->mUnk30) != 0) {
+        HeapFree((u8*)((u8*)self->mUnk30));  // warm 1
         return;  // warm 1
     }
 }

@@ -15,7 +15,7 @@ struct ObjDB2DE0 {
 void Fn_7100DB2DE0(ObjDB2DE0* self, u64 a1) __asm__("Fn_7100DB2DE0");
 
 // 0x7100DB2DE0
-void Fn_7100DB2DE0(ObjDB2DE0* self, u64 a1) {
+[[gnu::cold]] void Fn_7100DB2DE0(ObjDB2DE0* self, u64 a1) {
     u64 v0 = self->mUnk30;
     if (v0 != 0) {
         self->mUnk30 = 0;  // cold
@@ -36,8 +36,10 @@ void Fn_7100DB2DE0(ObjDB2DE0* self, u64 a1) {
     } else {
         m14 = v3;
     }
-    if (m14 != 0) {
-        HeapFreeSel((void*)m14);  // inline HeapFreeSel
-        return;
+    if (m14 == 0) {
+        asm("");  // count 1001
+        return;  // count 1001
     }
+    HeapFreeSel((void*)m14);  // inline HeapFreeSel
+    return;
 }

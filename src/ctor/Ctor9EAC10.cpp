@@ -24,7 +24,7 @@ void Init9EAC10(Obj9EAC10* self, u8* a1, u64 a2) {
     u32 v0 = At<u16>(a1, 0x8C);
     if (!(((v0 >> 3) & 1) == 0)) {
         if (!((u32)((u32)a2 + 1) == 0)) {
-            u64 t0 = (u64)a2 & 0x1FFFFull;
+            u64 t0 = (u32)a2 & 0x1FFFFu;
             u8* t2 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t0]);
             u8* v1 = At<u8*>(t2, 0);
             if (v1 != 0) {
@@ -36,7 +36,7 @@ void Init9EAC10(Obj9EAC10* self, u8* a1, u64 a2) {
                             if (!(((v5 >> 3) & 1) != 0)) {
                                 u32 v6 = At<u32>(a1, 0x1B8);
                                 if (!((u32)(v6 + 1) == 0)) {
-                                    u64 t4 = (u64)v6 & 0x1FFFFull;
+                                    u64 t4 = (u32)v6 & 0x1FFFFu;
                                     u8* t6 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t4]);
                                     u8* v7 = At<u8*>(t6, 0);
                                     if (v7 != 0) {
@@ -69,7 +69,7 @@ void Init9EAC10(Obj9EAC10* self, u8* a1, u64 a2) {
                                                                     if ((u32)(v13 + 1) == 0) {  // warm 10
                                                                         m6 = 0;  // warm 10
                                                                     } else {
-                                                                        u64 t9 = (u64)v13 & 0x1FFFFull;  // warm 10
+                                                                        u64 t9 = (u32)v13 & 0x1FFFFu;  // warm 10
                                                                         u8* t11 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t9]);  // warm 10
                                                                         u64 v14 = At<u64>(t11, 0);  // warm 10
                                                                         u64 m3;  // warm 10

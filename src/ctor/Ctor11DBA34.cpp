@@ -11,8 +11,15 @@ void Fn_71011DBA34(Obj11DBA34* self) __asm__("Fn_71011DBA34");
 
 // 0x71011DBA34
 void Fn_71011DBA34(Obj11DBA34* self) {
-    At<u16>(self, 0x9) = 0;
-    self->mUnk04 = 0x1010101;
-    self->mUnk00 = 0x1010101;
-    At<u32>(self, 0x5) = 0x1000100;
+    At<u8>(self, 0) = 1;
+    At<u8>(self, 1) = 1;
+    At<u8>(self, 2) = 1;
+    At<u8>(self, 3) = 1;
+    At<u8>(self, 4) = 1;
+    At<u8>(self, 5) = 0;
+    At<u8>(self, 6) = 1;
+    At<u8>(self, 7) = 0;
+    At<u8>(self, 8) = 1;
+    At<u8>(self, 9) = 0;
+    At<u8>(self, 10) = 0;
 }

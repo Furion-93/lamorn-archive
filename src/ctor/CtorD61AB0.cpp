@@ -7,20 +7,20 @@ struct ObjD61AB0;
 Pair2 GetD61AB0(ObjD61AB0* self, u64 a1, u64 a2, u64 a3, u8* a4);
 
 // 0x7100D61AB0
-Pair2 GetD61AB0(ObjD61AB0* self, u64 a1, u64 a2, u64 a3, u8* a4) {
-    u64 t0 = (u64)a2 - (u64)self;
+[[gnu::cold]] Pair2 GetD61AB0(ObjD61AB0* self, u64 a1, u64 a2, u64 a3, u8* a4) {
     u64 m12;
     u64 m13;
-    if ((s64)t0 < (s64)1) {
-        m12 = (u64)self;
+    if ((s64)(u64)((u64)a2 - (u64)self) < (s64)1) {
         m13 = a1;
+        m12 = (u64)self;
     } else {
-        u64 t1 = t0 >> 2;
+        u64 t1 = (u64)((u64)a2 - (u64)self) >> 2;
         u64 v0 = At<u64>(a4, 0);
         u32 v1 = At<u16>(v0, 0);
         u64 m6;
         u64 m7;
         u64 l0 = (u64)self;
+        asm volatile("" ::: "memory");
         u64 l1 = a1;
         u64 l2 = t1;
         for (;;) {
@@ -32,7 +32,7 @@ Pair2 GetD61AB0(ObjD61AB0* self, u64 a1, u64 a2, u64 a3, u8* a4) {
                 m1 = (u32)(v1 < v2);
             } else {
                 u32 t4 = At<u8>(v0, 0x2) & 1;
-                u32 t5 = At<u8>(t3, 0x2) & 1;
+                u64 t5 = At<u8>(t3, 0x2) & 1;
                 m1 = (u32)(t4 < t5);
             }
             u64 m4;
@@ -43,10 +43,10 @@ Pair2 GetD61AB0(ObjD61AB0* self, u64 a1, u64 a2, u64 a3, u8* a4) {
                 m2 = l0;
                 m3 = l1;
             } else {
+                m3 = (l1 + t2 * 0x30ull) + 0x30ull;
                 u64 t9 = l2 + (~t2);
                 m4 = t9;
                 m2 = t3 + 4;
-                m3 = (l1 + t2 * 0x30ull) + 0x30ull;
             }
             if ((s64)m4 > (s64)0) {
                 l0 = m2;

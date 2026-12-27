@@ -23,11 +23,10 @@ u64 Fn_7100EC42CC(ObjEC42CC* self, u64 a1, u32 a2) {
             return Fn_7100EC4BA8(self, a1, t0);  // warm 300
         }
         u64 v1 = self->mUnk10;
-        u32 t1 = (u32)a2 & 1;
-        At<u64>(loc8, 0x10) = v1;
         At<u64>(loc8, 0) = v1;
         At<u64>(loc8, 0x8) = v0;
-        u64 r1 = Fn_7100EC49BC(self, loc8, (u64)a1 - v0, (u64)t1);
+        At<u64>(loc8, 0x10) = v1;
+        u64 r1 = Fn_7100EC49BC(self, loc8, (u64)a1 - v0, (u64)(u32)((u32)a2 & 1));
         return r1;
     }
     return (u64)self;

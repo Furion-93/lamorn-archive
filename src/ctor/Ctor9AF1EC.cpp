@@ -94,8 +94,8 @@ void Fn_71009AF1EC(Obj9AF1EC* self, u8* a1) {
     if ((v0 != 0x0u) ? v1 == 0x0u : 0) {
         u32 v2 = self->mUnk88;  // cold
         self->mUnk7A0 = 0x0;  // cold
-        u64 t0 = (u64)((u64)v2 & 0x1FFFFull);  // cold
-        u64 t1 = (u64)((u64)a1 + (t0 << 4));  // cold
+        u64 t0 = (u32)v2 & 0x1FFFFu;  // cold
+        u64 t1 = (u64)&((u8 (*)[16])(a1))[t0];  // cold
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;  // cold
         u64 v3 = At<u64>((void*)t2, 0x0);  // cold
         u64 v4 = At<u64>((void*)v3, 0x0);  // cold

@@ -240,9 +240,9 @@ void Init48E7A0(Obj48E7A0* self, u8* a1) {
     void* m68;
     if (v29 != 0) {
         u64 v30 = At<u64>(a1, 0x1A0);
-        u64 m62;
+        u32 m62;
         f32 m58;
-        u64 m61;
+        u32 m61;
         if (v30 == 0) {
             m62 = 0xFFFFFFFF;
             m58 = 0.0f;
@@ -457,9 +457,9 @@ void Init48E7A0(Obj48E7A0* self, u8* a1) {
                             u64 v79 = self->mUnk170;
                             u64 t45 = (u64)(v78 << 3);
                             u32 m108;
-                            u64 l6 = m99;
-                            u64 l7 = m100;
-                            u64 l8 = 0x0;
+                            u32 l6 = m99;
+                            u32 l7 = m100;
+                            u32 l8 = 0x0;
                             u64 l9 = v79;
                             u64 l10 = t45;
                             for (;;) {
@@ -575,9 +575,9 @@ void Init48E7A0(Obj48E7A0* self, u8* a1) {
                             u64 v97 = self->mUnk170;
                             u64 t51 = (u64)(v96 << 3);
                             u32 m167;
-                            u64 l17 = m158;
-                            u64 l18 = m159;
-                            u64 l19 = 0x0;
+                            u32 l17 = m158;
+                            u32 l18 = m159;
+                            u32 l19 = 0x0;
                             u64 l20 = v97;
                             u64 l21 = t51;
                             for (;;) {
@@ -657,7 +657,7 @@ void Init48E7A0(Obj48E7A0* self, u8* a1) {
             At<u64>(self, 0x48) = v111;
             if (v110 != 0) {
                 u64 l22 = 0x0;
-                u64 l23 = v109;
+                u32 l23 = v109;
                 for (;;) {
                     u32 v112 = self->mUnk36C;
                     u32 t54 = (u32)(v112 >> ((u32)l22 & 31));
@@ -707,9 +707,9 @@ void Init48E7A0(Obj48E7A0* self, u8* a1) {
                                             u64 v124 = self->mUnk170;
                                             u64 t59 = (u64)(v123 << 3);
                                             u32 m244;
-                                            u64 l26 = m235;
-                                            u64 l27 = m236;
-                                            u64 l28 = 0x0;
+                                            u32 l26 = m235;
+                                            u32 l27 = m236;
+                                            u32 l28 = 0x0;
                                             u64 l29 = v124;
                                             u64 l30 = t59;
                                             for (;;) {

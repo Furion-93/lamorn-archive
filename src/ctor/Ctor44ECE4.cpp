@@ -270,7 +270,7 @@ u64 Fn_710044ECE4(Obj44ECE4* self, u8* a1, u8* a2, u64 a3) {
                     m33 = l5;  // warm 1
                     m34 = (u64)v47;  // warm 1
                 } else {
-                    u64 t45 = (u64)((u64)v47 & 0x1FFFFull);  // warm 1
+                    u64 t45 = (u32)v47 & 0x1FFFFu;  // warm 1
                     u64 t47 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t45];  // warm 1
                     u64 v48 = At<u64>((void*)t47, 0x0);  // warm 1
                     u64 m32;  // warm 1
@@ -344,7 +344,7 @@ u64 Fn_710044ECE4(Obj44ECE4* self, u8* a1, u8* a2, u64 a3) {
                 if ((u32)(v54 + 0x1u) == 0) {
                     m41 = l8;
                 } else {
-                    u64 t52 = (u64)((u64)v54 & 0x1FFFFull);
+                    u64 t52 = (u32)v54 & 0x1FFFFu;
                     u64 t54 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t52];
                     u64 v55 = At<u64>((void*)t54, 0x0);
                     u64 m40;

@@ -21,34 +21,25 @@ u64 GetFA0ABC(ObjFA0ABC* self, u64 a1, u8* a2);
 // 0x7100FA0ABC
 u64 GetFA0ABC(ObjFA0ABC* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 <= (s32)0x49434D4Fu) {
-        if (v0 == 0x90BB9A0Eu) {
+    switch (v0) {
+        case 0x49435456:  // 'ICTV'
+            return HandleICTV(self);
+        case 0x41435456:  // 'ACTV'
+            return HandleACTV(self);
+        case 0x5844454C: {  // 'XDEL'
+            u64 r6 = GetTableEntry(At<u64>(self->mUnk20, 0x90), 0xD);
+            u64 v5 = At<u64>(At<u64>(r6, 0), 0x38);
+            return ((u64 (*)(u64, void*, u64))v5)(r6, self, v5);
+        }
+        case 0x49434D50:  // 'ICMP'
+            return Node55868C_ClearPending(self);
+        case 0x90BB9A0E:
             return Fn_7100FA0CD4(self, a1);
-        }
-        if (v0 == 0x41434D50u) {
-            return ActivateObject3C29A0(self);
-        }
-        if (v0 != 0x41435456u) {
-            return Fn_710042FD18(self);
-        }
-        return HandleACTV(self);
-    }
-    if ((s32)v0 > (s32)0x4CAA4455u) {
-        if (v0 == 0x4CAA4456u) {
+        case 0x4CAA4456:
             return Fn_7100FA0BFC(self, At<u64>(a2, 0x48));
-        }
-        if (v0 != 0x5844454Cu) {
+        case 0x41434D50:  // 'ACMP'
+            return ActivateObject3C29A0(self);
+        default:
             return Fn_710042FD18(self);
-        }
-        u64 r6 = GetTableEntry(At<u64>(self->mUnk20, 0x90), 0xD);
-        u64 v5 = At<u64>(At<u64>(r6, 0), 0x38);
-        return ((u64 (*)(u64, void*, u64))v5)(r6, self, v5);
     }
-    if (v0 == 0x49434D50u) {
-        return Node55868C_ClearPending(self);
-    }
-    if (v0 != 0x49435456u) {
-        return Fn_710042FD18(self);
-    }
-    return HandleICTV(self);
 }

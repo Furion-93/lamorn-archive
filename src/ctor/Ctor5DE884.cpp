@@ -214,7 +214,7 @@ u64 Init5DE884(Obj5DE884* self, u8* a1, u8* a2) {
                             u64 t11 = (u64)((u64)(s64)(s32)(u32)t10 * (u64)(s64)(s32)0x330u);
                             u64 m59;
                             u64 m58;
-                            u64 l3 = m47;
+                            u32 l3 = m47;
                             u64 l4 = v30;
                             u64 l5 = t11;
                             for (;;) {
@@ -283,7 +283,7 @@ u64 Init5DE884(Obj5DE884* self, u8* a1, u8* a2) {
                     if (m90 != 0) {
                         u64 t13 = (u64)(s32)m90;
                         u64 t14 = (u64)((u64)(s64)(s32)(u32)t13 * (u64)(s64)(s32)0x330u);
-                        u64 l6 = m85;
+                        u32 l6 = m85;
                         u64 l7 = m88;
                         u64 l8 = t14;
                         for (;;) {
@@ -316,9 +316,9 @@ u64 Init5DE884(Obj5DE884* self, u8* a1, u8* a2) {
                     m141 = m114;
                 } else {
                     u64 m134;
-                    u64 l9 = m114;
+                    u32 l9 = m114;
                     u64 l10 = m115;
-                    u64 l11 = (u64)m53;
+                    u32 l11 = (u64)m53;
                     for (;;) {
                         u32 v40 = self->mUnk18;
                         u32 v41 = self->mUnk1C;

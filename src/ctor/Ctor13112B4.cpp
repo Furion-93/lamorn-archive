@@ -108,7 +108,7 @@ u64 Init13112B4(Obj13112B4* self, u8* a1, u64 a2) {
         if ((u32)(v5 + 0x1u) == 0) {
             m92 = (u64)(u64)self;
         } else {
-            u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+            u64 t5 = (u32)v5 & 0x1FFFFu;
             u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v6 = At<u64>((void*)t7, 0x0);
@@ -204,7 +204,7 @@ u64 Init13112B4(Obj13112B4* self, u8* a1, u64 a2) {
             tail3:;
             u32 v18 = At<u32>((void*)m116, 0x0);
             if (!((u32)(v18 + 0x1u) == 0)) {
-                u64 t17 = (u64)((u64)v18 & 0x1FFFFull);
+                u64 t17 = (u32)v18 & 0x1FFFFu;
                 u64 t18 = (u64)((Stride<16>*)(u64)a1 + t17);
                 u64 t19 = (u64)((u8*)t18) + 0x570160ull;
                 u64 v19 = At<u64>((void*)t19, 0x0);
@@ -337,9 +337,8 @@ u64 Init13112B4(Obj13112B4* self, u8* a1, u64 a2) {
             u64 v58 = At<u64>((void*)v57, 0x30);
             ((void (*)(u64, f32))v58)(m315, 0.0f);
             u32 v59 = self->mUnk88;
-            u64 t21 = (u64)((u64)v59 & 0x1FFFFull);
-            u64 t22 = (u64)(t21 << 4);
-            u64 t23 = (u64)((u8*)a1 + 0x570160) + t22;
+            u64 t21 = (u32)v59 & 0x1FFFFu;
+            u64 t23 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t21];
             u64 v60 = At<u64>((void*)t23, 0x0);
             u64 v61 = At<u64>((void*)v60, 0x0);
             u64 v62 = At<u64>((void*)v61, 0x10);
@@ -425,9 +424,8 @@ u64 Init13112B4(Obj13112B4* self, u8* a1, u64 a2) {
             if ((u32)(v74 + 0x1u) == 0) {
                 m388 = m323;
             } else {
-                u64 t33 = (u64)((u64)v74 & 0x1FFFFull);
-                u64 t34 = (u64)(t33 << 4);
-                u64 t35 = (u64)((u8*)a1 + 0x570160) + t34;
+                u64 t33 = (u32)v74 & 0x1FFFFu;
+                u64 t35 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t33];
                 u64 v75 = At<u64>((void*)t35, 0x0);
                 u64 m376;
                 if (v75 == 0) {

@@ -159,8 +159,8 @@ Ret5E319C Init5E319C(Obj5E319C* self, u8* a1, u32 a2) {
             m94 = r0;  // cold
         } else {
             u32 v43 = self->mUnk88;
-            u64 t19 = (u64)((u64)v43 & 0x1FFFFull);
-            u64 t20 = (u64)((u64)(u64)a1 + (t19 << 4));
+            u64 t19 = (u32)v43 & 0x1FFFFu;
+            u64 t20 = (u64)&((u8 (*)[16])((u64)a1))[t19];
             u64 t21 = (u64)((u8*)t20) + 0x570160ull;
             u64 v44 = At<u64>((void*)t21, 0x0);
             u64 v45 = At<u64>((void*)v44, 0x0);

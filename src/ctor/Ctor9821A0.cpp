@@ -67,7 +67,7 @@ u32 Init9821A0(Obj9821A0* self, u8* a1, f32 f0) {
   goto tail0;
  }
  {
-  u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+  u64 t0 = (u32)v0 & 0x1FFFFu;
   u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
   u64 t2 = (u64)((u8*)t1) + 0x570160ull;
   u64 v1 = At<u64>((void*)t2, 0x0);
@@ -100,14 +100,14 @@ u32 Init9821A0(Obj9821A0* self, u8* a1, f32 f0) {
  f32 v6 = At<f32>((void*)m32, 0x444);
  At<f32>((void*)m32, 0x448) = v6;
  u32 v7 = self->mUnk18;
- u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
+ u64 t4 = (u32)v7 & 0x1FFFFu;
  u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
  u64 v8 = At<u64>((void*)t6, 0x0);
  u64 v9 = At<u64>((void*)v8, 0x0);
  u64 v10 = At<u64>((void*)v9, 0x10);
  ((void (*)(u64, f32))v10)(v8, v6);
  u32 v11 = self->mUnk1C;
- u64 t7 = (u64)((u64)v11 & 0x1FFFFull);
+ u64 t7 = (u32)v11 & 0x1FFFFu;
  u64 v12 = At<u64>((void*)v8, 0x20);
  u64 v13 = At<u64>((void*)v12, 0x38);
  u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
@@ -121,7 +121,7 @@ u32 Init9821A0(Obj9821A0* self, u8* a1, f32 f0) {
   goto tail3;
  }
  {
-  u64 t10 = (u64)((u64)v17 & 0x1FFFFull);
+  u64 t10 = (u32)v17 & 0x1FFFFu;
   u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
   u64 v18 = At<u64>((void*)t12, 0x0);
   if (v18 == 0) {
@@ -219,7 +219,7 @@ u32 Init9821A0(Obj9821A0* self, u8* a1, f32 f0) {
   m74 = 0.0f;
  } else {
   u32 v34 = self->mUnk18;
-  u64 t38 = (u64)((u64)v34 & 0x1FFFFull);
+  u64 t38 = (u32)v34 & 0x1FFFFu;
   u64 t40 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t38];
   u64 v35 = At<u64>((void*)t40, 0x0);
   u64 v36 = At<u64>((void*)v35, 0x0);
@@ -874,7 +874,7 @@ u32 Init9821A0(Obj9821A0* self, u8* a1, f32 f0) {
   f32 v117 = At<f32>((void*)m79, 0x218);
   At<f32>(self, 0x50) = v117;
   u32 v118 = self->mUnk18;
-  u64 t157 = (u64)((u64)v118 & 0x1FFFFull);
+  u64 t157 = (u32)v118 & 0x1FFFFu;
   At<u64>(frame, 0x10) = vgetq_lane_u64(vreinterpretq_u64_f32(t72), 0);
   At<u64>(frame, 0x18) = vgetq_lane_u64(vreinterpretq_u64_f32(t72), 1);
   u64 t159 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t157];
@@ -1264,14 +1264,14 @@ u32 Init9821A0(Obj9821A0* self, u8* a1, f32 f0) {
     u64 v165 = At<u64>((void*)m32, 0x588);
     if (!(v165 != 0)) {
      u32 v166 = self->mUnk18;
-     u64 t313 = (u64)((u64)v166 & 0x1FFFFull);
+     u64 t313 = (u32)v166 & 0x1FFFFu;
      u64 t315 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t313];
      u64 v167 = At<u64>((void*)t315, 0x0);
      u64 v168 = At<u64>((void*)v167, 0x0);
      u64 v169 = At<u64>((void*)v168, 0x10);
      ((void (*)(u64, f32, f32, f32, f32, f32, f32, f32, f32))v169)(v167, v161, t308, t307, t303, t298, t299, vgetq_lane_f32(m613, 0), m614);
      u32 v170 = At<u32>((void*)v167, 0xD8);
-     u64 t316 = (u64)((u64)v170 & 0x1FFFFull);
+     u64 t316 = (u32)v170 & 0x1FFFFu;
      u64 t318 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t316];
      u64 v171 = At<u64>((void*)t318, 0x0);
      u64 v172 = At<u64>((void*)v171, 0x0);

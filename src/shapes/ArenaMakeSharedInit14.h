@@ -4,13 +4,13 @@
 // refs: ObjVtbl CtrlVtbl Init Null _ _
 // param Init: data8
 // attrs: cold
-// keep: mismatch
 //
 // ArenaMakeShared.h for a 0x40-byte block whose object is initialized from a constant 0x14-byte value
 // (Init, at +0x28), padded with a zero u32; the shared null control is a plain global here.
-// Names are guesses. Status M: the original stores the returned {object, control} after the object
-// fields and after materializing the null control (scheduling only).
+// Names are guesses. The returned {object, control} is stored after the object fields and after the
+// address of the null control's count (barrier and Opaque: scheduling only).
 #include "shapes/ArenaMakeShared.h"
+#include "util/Opaque.h"
 
 struct ArenaInit14 {
     u64 a;
@@ -41,11 +41,13 @@ template <u8* ObjVtbl, u8* CtrlVtbl, u8* Init, u8* Null>
     *(u64*)(block + 0x30) = init->b;
     *(u32*)(block + 0x38) = init->c;
     *(u32*)(block + 0x3C) = 0;
-    ArenaSharedRef r;
-    r.object = block + 0x20;
-    r.control = block;
+    asm volatile("" ::: "memory");
     ArenaSharedNull* null = (ArenaSharedNull*)Null;
-    __atomic_add_fetch(&null->refs, 1, __ATOMIC_ACQ_REL);
+    s32* refs = Opaque(&null->refs);
+    ArenaSharedRef r;
+    r.object = Opaque(block + 0x20);
+    r.control = block;
+    __atomic_add_fetch(refs, 1, __ATOMIC_ACQ_REL);
     if (__atomic_sub_fetch(&null->refs, 1, __ATOMIC_ACQ_REL) <= 0)
         null->Dispose();  // cold
     return r;

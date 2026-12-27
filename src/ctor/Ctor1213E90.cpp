@@ -81,7 +81,7 @@ f32 Fn_7101213E90(Obj1213E90* self, u8* a1) {
     if ((u32)(v5 + 0x1u) == 0) {
         m43 = 0.0f;
     } else {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t8 = (u32)v5 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)self + 0x570160))[t8];
         u64 v6 = At<u64>((void*)t10, 0x0);
         f32 m41;
@@ -140,7 +140,7 @@ f32 Fn_7101213E90(Obj1213E90* self, u8* a1) {
                                                 break;
                                             }
                                         } else {
-                                            u64 t12 = (u64)((u64)v16 & 0x1FFFFull);
+                                            u64 t12 = (u32)v16 & 0x1FFFFu;
                                             u64 t14 = (u64)&((Elem10*)((u8*)self + 0x570160))[t12];
                                             u64 v19 = At<u64>((void*)t14, 0x0);
                                             if (v19 == 0) {

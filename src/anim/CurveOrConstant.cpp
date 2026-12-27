@@ -6,7 +6,7 @@ struct CurveOrConstant {
     SoundCurve mCurve;  // 0x10
     f32 mConstant;      // 0x40
     u8 unk44[0x17];
-    u8 mUseCurve;       // 0x5B
+    u8 mUseCurve;  // 0x5B
 };
 
 struct CurveOrConstantRef {
@@ -18,8 +18,8 @@ struct CurveOrConstantRef {
 
 // 0x7100003310
 f32 CurveOrConstantRef::Evaluate(f32 x) const {
-    CurveOrConstant* v = mValue;
-    if (!v->mUseCurve)
-        return v->mConstant;  // hot
-    return v->mCurve.Evaluate(x, nullptr);
+    const CurveOrConstant* value = mValue;
+    if (!value->mUseCurve)
+        return value->mConstant;  // hot
+    return value->mCurve.Evaluate(x, nullptr);
 }

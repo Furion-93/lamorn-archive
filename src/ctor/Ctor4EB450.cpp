@@ -78,7 +78,7 @@ f32 Fn_71004EB450(Obj4EB450* self, u8* a1) {
         } else {
             u8* t5 = (u8*)((u64)(a1) + 0x6F02E0ull);
             f32 v11 = At<f32>(At<u8*>(t5, 0), 0x4);
-            u64 t6 = (u64)self->mUnk88 & 0x1FFFFull;
+            u64 t6 = (u32)self->mUnk88 & 0x1FFFFu;
             f32 t7 = v9 + v11;
             self->mUnkA4 = t7;
             u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t6]);
@@ -141,7 +141,7 @@ f32 Fn_71004EB450(Obj4EB450* self, u8* a1) {
                 m25 = r3;
             }
             f32 t23 = vgetq_lane_f32(m28, 0) * m25;
-            u8* t26 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk88 & 0x1FFFFull)]);
+            u8* t26 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk88 & 0x1FFFFu)]);
             u64 v25 = At<u64>(t26, 0);
             u64 v27 = (u64)VtableEntry(v25, 0x10);
             ((void (*)(u64, f32, f32, f32, f32))v27)(v25, m25, JUNK_S(1), JUNK_S(2), vgetq_lane_f32(m28, 0));

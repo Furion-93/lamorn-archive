@@ -70,8 +70,8 @@ u64 Fn_7100002DF8(Obj2DF8* self, u8* a1, f32 f0) {
             goto tail0;
         }
         {
-            u64 t9 = (u64)((u64)v8 & 0x1FFFFull);
-            u64 t10 = (u64)((u64)(u64)a1 + (t9 << 4));
+            u64 t9 = (u32)v8 & 0x1FFFFu;
+            u64 t10 = (u64)&((u8 (*)[16])((u64)a1))[t9];
             u64 t11 = (u64)((u8*)t10) + 0x570160ull;
             u64 v9 = At<u64>((void*)t11, 0x0);
             u64 m127;

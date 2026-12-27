@@ -38,13 +38,13 @@ void Fn_71010221EC(Obj10221EC* self, f32 f0) {
     f32 t3 = -v6;
     f32 t5 = ((t3 - t2) >= 0.0f) ? t3 : t2;
     f32 t6 = t5 - v6;
-    f32 t7 = __builtin_fabsf(v4);
     f32 t8 = (t6 >= 0.0f) ? v6 : t5;
     self->mUnk84 = t8;
     self->mUnk88 = t8;
     f32 v7 = At<f32>(v3, 0x1B0);
     f32 m7;
     f32 m8;
+    f32 t7 = __builtin_fabsf(v4);
     if (!(t7 < v7)) {
         m7 = t8;
         m8 = v4;
@@ -68,7 +68,7 @@ void Fn_71010221EC(Obj10221EC* self, f32 f0) {
     f32 m15;
     if (!(m8 < 0.0f)) {
         u64 v10 = self->mUnk30;
-        f32 t10 = (t9 >= 0.0f) ? t9 : 0.0f;
+        f32 t10 = (t9 >= 0.0f) ? t9 : 0.0f;  // cold
         self->mUnk8C = t10;
         f32 v11 = At<f32>(v10, 0x19C);
         f32 m13;
@@ -76,13 +76,13 @@ void Fn_71010221EC(Obj10221EC* self, f32 f0) {
             m13 = t10;
         } else {
             self->mUnk8C = v11;
-            At<u64>(self, 0x84) = 0;
+            At<u64>(self, 0x84) = 0;  // warm 100
             m13 = v11;
         }
         m15 = m13;
     } else {
-        u64 v12 = self->mUnk30;
         f32 t11 = (t9 >= 0.0f) ? 0.0f : t9;
+        u64 v12 = self->mUnk30;
         self->mUnk8C = t11;
         f32 t12 = -At<f32>(v12, 0x19C);
         f32 m14;

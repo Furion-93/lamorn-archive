@@ -29,7 +29,7 @@ void Get12779DC(Obj12779DC* self, u8* a1, u64 a2, u64 a3) {
     if ((u32)(v2 + 1) == 0) {
         return;
     }
-    u64 t1 = (u64)v2 & 0x1FFFFull;
+    u64 t1 = (u32)v2 & 0x1FFFFu;
     u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t1]);
     u8* v3 = At<u8*>(t3, 0);
     if (v3 == 0) {
@@ -90,7 +90,7 @@ void Get12779DC(Obj12779DC* self, u8* a1, u64 a2, u64 a3) {
     if ((u32)(v12 + 1) == 0) {
         return;
     }
-    u64 t13 = (u64)v12 & 0x1FFFFull;
+    u64 t13 = (u32)v12 & 0x1FFFFu;
     u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t13]);
     u64 v13 = At<u64>(t15, 0);
     if (v13 == 0) {

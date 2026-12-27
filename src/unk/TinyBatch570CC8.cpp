@@ -1,4 +1,5 @@
 // Small leaf functions found by next.py (round 5). Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 // --- 0x7100570CC8: advances a cursor by a gap (+0x20) and a size (+0x1C), keeping the old position
@@ -83,12 +84,11 @@ struct Holder6AD160 {
     Value6AD160 ValueOr() const;  // 0x71006AD160
 };
 
-// M: clang merges the two memcpy tail calls into one with a selected source; the original keeps two.
 // 0x71006AD160
 Value6AD160 Holder6AD160::ValueOr() const {
     Value6AD160 v;
     if (mHasValue)
-        CopyBytes6AD160(&v, &mValue, sizeof(v));
+        CopyBytes6AD160(Opaque(&v), &mValue, sizeof(v));
     else
         CopyBytes6AD160(&v, &kDefault6AD160, sizeof(v));
     return v;

@@ -33,7 +33,7 @@ u64 Fn_710045AC20(Obj45AC20* self, u64 a1, u32 a2) {
         u8* t5 = (u8*)((u64)(v7) + (t4 << 2));
         m33 = At<u32>(t5, 0);
     }
-    u64 t6 = (u64)((u64)self->mUnk3C & 0x1FFFFull);
+    u64 t6 = (u32)self->mUnk3C & 0x1FFFFu;
     u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + t6));
     u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
     u64 v10 = At<u64>(t8, 0);

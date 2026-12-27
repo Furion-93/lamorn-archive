@@ -404,9 +404,9 @@ Shared109A870 MakeShared109A870();  // 0x710109A870
 Shared109A870 MakeShared109A870() {
     Block109A870* block = (Block109A870*)operator new(0x28, "NA(0)", nullptr);
     block->mRefCount = 1;
+    block->mVtbl = gVtblBlock109A870;
     block->mObj.mVtbl = gVtblObj109A870;
     InitMember109A870(&block->mObj.mUnk08);
-    block->mVtbl = gVtblBlock109A870;
     block->mObj.mUnk10 = 0.1f;
     return {&block->mObj, block};
 }
@@ -711,14 +711,13 @@ struct Shared104E610 {
 
 Shared104E610 MakeShared104E610();  // 0x710104E610
 
-// m: scheduling of the id address and the block vtable store
 // 0x710104E610
 Shared104E610 MakeShared104E610() {
     Block104E610* block = (Block104E610*)operator new(0x20, "NA(0)", nullptr);
     block->mRefCount = 1;
     *(void* volatile*)&block->mVtbl = gVtblBlock104E610;
     block->mObj.mVtbl = gVtblObj104E610;
-    InitId5C6904(Opaque(&block->mObj.mId), -1, kName104E610);
+    InitId5C6904(&block->mObj.mId, -1, kName104E610);
     block->mObj.mFlag = 1;
     return {&block->mObj, block};
 }
@@ -783,14 +782,13 @@ struct Shared1089DA0 {
 
 Shared1089DA0 MakeShared1089DA0();  // 0x7101089DA0
 
-// m: scheduling of the id address and the block vtable store (as 0x710104E610)
 // 0x7101089DA0
 Shared1089DA0 MakeShared1089DA0() {
     Block1089DA0* block = (Block1089DA0*)operator new(0x28, "NA(0)", nullptr);
     block->mRefCount = 1;
     *(void* volatile*)&block->mVtbl = gVtblBlock1089DA0;
     block->mObj.mVtbl = gVtblObj1089DA0;
-    InitId5C6904(Opaque(&block->mObj.mId), -1, kName104E610);
+    InitId5C6904(&block->mObj.mId, -1, kName104E610);
     block->mObj.mUnk0C = 0;
     block->mObj.mUnk10 = 0;
     return {&block->mObj, block};
@@ -927,14 +925,13 @@ struct Shared1128710 {
 
 Shared1128710 MakeShared1128710();  // 0x7101128710
 
-// m: scheduling of the id address and the block vtable store (as 0x710104E610)
 // 0x7101128710
 Shared1128710 MakeShared1128710() {
     Block1128710* block = (Block1128710*)operator new(0x28, "NA(0)", nullptr);
     block->mRefCount = 1;
     *(void* volatile*)&block->mVtbl = gVtblBlock1128710;
     block->mObj.mVtbl = gVtblObj1128710;
-    InitId5C6904(Opaque(&block->mObj.mId), -1, kName104E610);
+    InitId5C6904(&block->mObj.mId, -1, kName104E610);
     block->mObj.mUnk0C = 0;
     block->mObj.mUnk10 = 0;
     block->mObj.mUnk14 = 0;
@@ -1079,14 +1076,13 @@ struct Shared10D8F70 {
 
 Shared10D8F70 MakeShared10D8F70();  // 0x71010D8F70
 
-// m: base register of the block vtable store and the add/adrp order differ
 // 0x71010D8F70
 Shared10D8F70 MakeShared10D8F70() {
     Block10D8F70* block = (Block10D8F70*)operator new(0x48, "NA(0)", nullptr);
     block->mRefCount = 1;
     block->mVtbl = gVtblBlock10D8F70;
     block->mObj.mVtbl = gVtblObj10D8F70;
-    InitIdPair5989FC(Opaque((IdPair5989FC*)block->mObj.mIds));
+    InitIdPair5989FC(((IdPair5989FC*)block->mObj.mIds));
     block->mObj.mUnk34 = 0;
     return {&block->mObj, block};
 }

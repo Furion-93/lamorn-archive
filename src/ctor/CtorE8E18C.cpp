@@ -14,7 +14,7 @@ struct ObjE8E18C {
 u64 GetE8E18C(ObjE8E18C* self, u8* a1);
 
 // 0x7100E8E18C
-u64 GetE8E18C(ObjE8E18C* self, u8* a1) {
+[[gnu::cold]] u64 GetE8E18C(ObjE8E18C* self, u8* a1) {
     u64 v0 = self->mUnk38;
     u64 v1 = (u64)(s32)self->mUnk30;
     u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u;
@@ -33,17 +33,17 @@ u64 GetE8E18C(ObjE8E18C* self, u8* a1) {
         u64 l1 = t3 >> 4;
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 t5 = l1 >> 1;  // warm
-            u64 t8 = l0 + t5 * 0x14ull;  // warm
-            u32 v3 = At<u32>(t8, 0);  // warm
-            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;  // warm
-            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);  // warm
-            again = (s64)t9 > (s64)0;  // warm
-            m0 = t10;  // warm
-            l0 = t10;  // warm
-            l1 = t9;  // warm
-        } while (again);  // warm
+        do {
+            u64 t5 = l1 >> 1;
+            u64 t8 = l0 + t5 * 0x14ull;
+            u32 v3 = At<u32>(t8, 0);
+            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;
+            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);
+            again = (s64)t9 > (s64)0;
+            m0 = t10;
+            l0 = t10;
+            l1 = t9;
+        } while (again);
         m7 = m0;
         m6 = a1;
     }
@@ -51,11 +51,11 @@ u64 GetE8E18C(ObjE8E18C* self, u8* a1) {
         return (u64)self + 0xA8;
     }
     if (At<u32>(m6, 0) >= At<u32>(m7, 0)) {
-        u64 v6 = self->mUnk48;
-        if (v6 == 0) {
+        u64 v6 = self->mUnk48;  // cold
+        if (v6 == 0) {  // cold
             return (u64)self + 0xA8;
         }
-        return v6 + ((m7 - v0) >> 2) * 0xCCCCCCCCCCCCCCD0ull;
+        return v6 + ((m7 - v0) >> 2) * 0xCCCCCCCCCCCCCCD0ull;  // cold
     }
     return (u64)self + 0xA8;
 }

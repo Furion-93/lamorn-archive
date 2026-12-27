@@ -17,24 +17,25 @@ struct Arg2_4D185C {
 Pair2 Fn_71004D185C(Obj4D185C* self, u64 a1, Arg2_4D185C* a2, f32 f0, f32 f1, f32 f2, f32 f3) __asm__("Fn_71004D185C");
 
 // 0x71004D185C
-Pair2 Fn_71004D185C(Obj4D185C* self, u64 a1, Arg2_4D185C* a2, f32 f0, f32 f1, f32 f2, f32 f3) {
-    u32 v0 = a2->mUnk4C;
-    u64 m7;
-    u64 m6;
-    u64 m5;
-    if (v0 == 0) {
-        u32 v1 = a2->mUnk00;
-        m7 = FloatBits(100.0f);
-        m6 = (u64)v1;
-        m5 = 0xFFFFFFFF;
+[[gnu::cold]] Pair2 Fn_71004D185C(Obj4D185C* self, u64 a1, Arg2_4D185C* a2, f32 f0, f32 f1, f32 f2, f32 f3) {
+    u32 v0 = a2->mUnk4C;  // count 1000
+    u64 m5;  // count 1000
+    u64 m6;  // count 1000
+    u64 m7;  // count 1000
+    if (v0 == 0) {  // count 1000
+        u32 v1 = a2->mUnk00;  // count 300
+        m7 = FloatBits(100.0f);  // count 300
+        m6 = (u64)v1;  // count 300
+        m5 = 0xFFFFFFFF;  // count 300
     } else {
-        Pair2 p0 = FindQuery(self, a1, At<u64>(self->mUnk00, 0x90), (u8*)a2 + 0x4, f0, f1, f2, f3);
-        u64 r0 = p0.x;
-        u64 y0 = p0.y;
-        u64 t0 = r0 >> 32;
-        m7 = r0 & 0xFFFFFFFFull;
-        m6 = t0;
-        m5 = y0;
+        u8* q = (u8*)a2 + 0x4;  // count 1000
+        Pair2 p0 = FindQuery(self, a1, At<u64>(self->mUnk00, 0x90), q, f0, f1, f2, f3);  // count 1000
+        u64 r0 = p0.x;  // count 1000
+        u64 y0 = p0.y;  // count 1000
+        u64 t0 = r0 >> 32;  // count 1000
+        m7 = r0 & 0xFFFFFFFFull;  // count 1000
+        m6 = t0;  // count 1000
+        m5 = y0;  // count 1000
     }
-    return Pair2{(m7 | (m6 << 32)), m5};
+    return Pair2{(m7 | (m6 << 32)), m5};  // count 1000
 }

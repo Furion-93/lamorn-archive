@@ -49,7 +49,7 @@ struct HeapD4C614 {
 };
 
 // 0x7100D4C614
-void* AllocateD4C614(HeapD4C614* self, u64 size, u64 align, u32 flags, u32 tag, void* info) {
+void* AllocateD4C614(HeapD4C614* self, u64 size, u64 align, u32 flags, u32 tag, void* info) {  // hot 2
     if (!self->mProvider)
         return nullptr;
     AllocatorD4C614* found = nullptr;
@@ -67,9 +67,9 @@ void* AllocateD4C614(HeapD4C614* self, u64 size, u64 align, u32 flags, u32 tag, 
             p = self->mOnOom(self->mOnOomArg, size, align, flags, self)  // cold
                     ? a->Allocate(size, align, flags, tag, info)  // cold
                     : nullptr;  // cold
-        done:  // cold
+        done:
             if (self->mLocked)  // cold
-                UnlockD4C614(&self->mMutex);  // cold
+                UnlockD4C614(&self->mMutex);  // count 3000
         }
     }
     return p;

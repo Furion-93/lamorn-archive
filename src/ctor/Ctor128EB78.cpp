@@ -83,7 +83,7 @@ u64 Fn_710128EB78(Obj128EB78* self, u8* a1) {
     if ((u32)(v6 + 1) == 0) {
         return (u64)self;
     }
-    u64 t8 = (u64)v6 & 0x1FFFFull;
+    u64 t8 = (u32)v6 & 0x1FFFFu;
     u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
     u64 v7 = At<u64>(t10, 0);
     if (v7 == 0) {
@@ -130,7 +130,7 @@ u64 Fn_710128EB78(Obj128EB78* self, u8* a1) {
                 m16 = t17;
             }
             u32 v25 = At<u32>(m16, 0);
-            u64 t18 = (u64)v25 & 0x1FFFFull;
+            u64 t18 = (u32)v25 & 0x1FFFFu;
             u8* v26 = At<u8*>(v20, 0x38);
             f32 v27 = At<f32>(v26, 0x3C);
             f32 v28 = At<f32>(v26, 0x40);

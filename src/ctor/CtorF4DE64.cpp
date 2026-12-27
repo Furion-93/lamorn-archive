@@ -210,7 +210,7 @@ u64 InitF4DE64(ObjF4DE64* self, u8* a1, f32 f0) {
                                             break;  // warm 1
                                         }
                                     } else {
-                                        u64 t12 = (u64)((u64)v27 & 0x1FFFFull);  // warm 1
+                                        u64 t12 = (u32)v27 & 0x1FFFFu;  // warm 1
                                         u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];  // warm 1
                                         u64 v29 = At<u64>((void*)t14, 0x0);  // warm 1
                                         if (v29 == 0) {  // warm 1

@@ -414,9 +414,8 @@ u64 Init290BD0(Obj290BD0* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5, f32 f0, 
                                             goto tail13;
                                         } else {
                                             u64 v60 = At<u64>(loc0, 0x0);
-                                            u64 t18 = (u64)((u64)v59 & 0x1FFFFull);
-                                            u64 t19 = (u64)(t18 << 4);
-                                            u64 t20 = (u64)((u8*)v60) + t19;
+                                            u64 t18 = (u32)v59 & 0x1FFFFu;
+                                            u64 t20 = (u64)&((u8 (*)[16])((u8*)v60))[t18];
                                             u64 v61 = At<u64>((void*)t20, 0x0);
                                             if (v61 == 0) {
                                                 goto tail13;

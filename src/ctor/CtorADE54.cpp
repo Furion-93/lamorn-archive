@@ -208,7 +208,7 @@ u64 Fn_71000ADE54(ObjADE54* self, u8* a1, u8* a2, u8* a3, u32 a4, f32 f0, f32 f1
                     u32 t8 = (u32)(0x14u - v25);  // cold
                     u64 m44;  // cold
                     u64 m47;  // cold
-                    u64 l2 = (u64)t8;  // cold
+                    u32 l2 = (u64)t8;  // cold
                     for (;;) {  // cold
                         u64 t9 = (u64)((u64)((u64)v14 + 0x20) + ((u64)(u32)(u32)l2 << 4));  // cold
                         u64 v26 = At<u64>((void*)t9, 0x0);  // cold
@@ -326,7 +326,7 @@ u64 Fn_71000ADE54(ObjADE54* self, u8* a1, u8* a2, u8* a3, u32 a4, f32 f0, f32 f1
                 f32 m90;
                 f32 m91;
                 f32 l3 = v39;
-                u64 l4 = m74;
+                u32 l4 = m74;
                 u64 l5 = t21;
                 u64 l6 = v38;
                 for (;;) {
@@ -367,7 +367,7 @@ u64 Fn_71000ADE54(ObjADE54* self, u8* a1, u8* a2, u8* a3, u32 a4, f32 f0, f32 f1
                 f32 m99;
                 f32 m100;
                 f32 l7 = m95;
-                u64 l8 = m74;
+                u32 l8 = m74;
                 u64 l9 = v38;
                 u64 l10 = t24;
                 for (;;) {

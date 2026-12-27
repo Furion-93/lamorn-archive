@@ -1,8 +1,11 @@
 // OpenGL backend test: drives NVN through the proc table like the game (device, pools, textures,
 // samplers, buffers, a program of two Maxwell shaders, command buffers) on an OpenGL 4.5 context
 // without a window (GlContext.h), then reads the render target back.
+#define SDL_MAIN_HANDLED  // the test has its own main
 #include "nn/fs.h"
 #include "nvn/nvn_port.h"
+#include "../src/vk/Awake.h"
+#include "../src/vk/VkGl.h"
 #include "port/Port.h"
 #include "port/Settings.h"
 
@@ -3499,7 +3502,7 @@ static void Run() {
             nvnWindowBuilderSetTextures(&builder, 1, windowTextures);
             CHECK(nvnWindowInitialize(&window, &builder));
             auto present = [&] { nvnQueuePresentTexture(&queue, &window, 0); };
-            levelPresent = [&queue, show = nvnQueuePresentTexture] { show(&queue, &window, 0); };
+            levelPresent = [show = nvnQueuePresentTexture] { show(&queue, &window, 0); };
             const std::string glslCache = std::getenv("MP4_GLSLCACHE") ? std::getenv("MP4_GLSLCACHE") : "1";
             SetHitchLog(0);
             present(), present();
@@ -4427,6 +4430,37 @@ static void Run() {
                 CHECK(first == 1 && second == 0 && third == 0 && last == 3);  // never colors without depth or the reverse
                 CHECK(DepthDrawsLeftOut() - depth0 == (uint64_t)waited);
                 CHECK(frame() == 3);
+                // Vulkan: a cut of a scene to an object whose shaders the driver has yet to compile. The picture before stays until then,
+                // and the scene must not run ahead meanwhile: few images, not one every 2 ms
+                if (const char* gpu = std::getenv("MP4_TEST_GPU"); gpu && std::string(gpu) == "vulkan") {
+                    unsigned fbo = 0, color = 0;
+                    reinterpret_cast<void (*)(int, unsigned*)>(GlProc("glCreateFramebuffers"))(1, &fbo);
+                    reinterpret_cast<void (*)(unsigned, int, unsigned*)>(GlProc("glCreateTextures"))(0x0DE1, 1, &color);
+                    reinterpret_cast<void (*)(unsigned, int, unsigned, int, int)>(GlProc("glTextureStorage2D"))(color, 1, 0x8058, 8, 8);
+                    reinterpret_cast<void (*)(unsigned, unsigned, unsigned, int)>(GlProc("glNamedFramebufferTexture"))(fbo, 0x8CE0, color, 0);
+                    SetPresentTarget(fbo, 8, 8);
+                    SetSlowCompile(100);
+                    shader(7, 0.5625f);
+                    const uint64_t held = PicturesHeld();
+                    const auto start = std::chrono::steady_clock::now();
+                    int images = 0;
+                    for (last = 0; images < 1000 && last != 3; images++) SceneRuns(), last = frame();
+                    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+                    std::printf("a scene's cut to an object without shaders: %d images in %.0f ms, %d not shown\n", images, ms, (int)(PicturesHeld() - held));
+                    CHECK(last == 3 && ms >= 90 && PicturesHeld() - held >= 1 && images < ms / 8);
+                    SetSlowCompile(0);
+                    SetPresentTarget(0, 0, 0);
+                    // the card's own work while the pictures are nearly empty, as in a menu
+                    SetEnv("MP4_VK_AWAKE", "3");
+                    uint64_t draws = 0;
+                    const auto kept = [&](int count, int each, bool menu) {
+                        int n = 0;
+                        for (int i = 0; i < count; i++) n += port::vk::KeepAwake(menu, draws += (uint64_t)each);
+                        return n;
+                    };
+                    CHECK(kept(300, 400, false) == 0 && kept(30, 210, true) == 30 && kept(10, 400, false) == 0 && kept(5, 380, true) == 0);
+                    CHECK(frame() == 3);
+                }
                 nvnDepthStencilStateSetDepthWriteEnable(&tds, 1);
                 nvnDepthStencilStateSetDepthFunc(&tds, 8);
                 out1 = DrawsLeftOut();

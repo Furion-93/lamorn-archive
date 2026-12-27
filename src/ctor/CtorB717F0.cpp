@@ -326,7 +326,7 @@ u64 InitB717F0(ObjB717F0* self, u8* a1, u8* a2) {
                                         u64 m39;
                                         if ((u32)t32 >= 0x8u) {
                                             u64 l18 = m35;
-                                            u64 l19 = (u64)(u32)t32;
+                                            u32 l19 = (u64)(u32)t32;
                                             u64 l20 = m36;
                                             for (;;) {
                                                 u32 v57 = (u32)At<u8>((void*)l20, 0x0);

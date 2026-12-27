@@ -1,3 +1,4 @@
+// build-flags: -falign-loops=16
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
@@ -20,22 +21,6 @@ u64 GetD4ED00(ObjD4ED00* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
 u64 GetD4ED00(ObjD4ED00* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
               f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
     u64 m4;
-    f32 l0 = f0;
-    f32 l1 = f1;
-    f32 l2 = f2;
-    f32 l3 = f3;
-    f32 l4 = f4;
-    f32 l5 = f5;
-    f32 l6 = f6;
-    f32 l7 = f7;
-    u64 l8 = (u64)self;
-    u64 l9 = a1;
-    u64 l10 = a2;
-    u64 l11 = a3;
-    u64 l12 = a4;
-    u64 l13 = a5;
-    u64 l14 = a6;
-    u64 l15 = a7;
     for (;;) {
         ((void (*)(void*))At<u64>(self->mUnk00, 0x30))(self);
         ((void (*)(void*))At<u64>(self->mUnk00, 0x40))(self);
@@ -43,19 +28,7 @@ u64 GetD4ED00(ObjD4ED00* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
         ((void (*)(void*))At<u64>(self->mUnk00, 0x50))(self);
         u64 r4 = ((u64 (*)(void*))At<u64>(self->mUnk00, 0x68))(self);
         if ((((u32)r4 >> 0) & 1) == 0) {
-            Floats4f r5 = YieldThread();
-            f32 nl0 = r5.f0;
-            f32 nl1 = r5.f1;
-            f32 nl2 = r5.f2;
-            f32 nl3 = r5.f3;
-            u64 nl8 = 0;
-            u64 nl9 = 0;
-            l0 = nl0;
-            l1 = nl1;
-            l2 = nl2;
-            l3 = nl3;
-            l8 = nl8;
-            l9 = nl9;
+            YieldThread();
             continue;
         } else {
             u8 t0 = __atomic_load_n((u8*)((u8*)self + 0x148), __ATOMIC_ACQUIRE);
@@ -63,19 +36,7 @@ u64 GetD4ED00(ObjD4ED00* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u
                 m4 = r4;
                 break;
             } else {
-                Floats4f r6 = WaitLightEvent((u8*)self + 0x1A8);
-                f32 nl0 = r6.f0;
-                f32 nl1 = r6.f1;
-                f32 nl2 = r6.f2;
-                f32 nl3 = r6.f3;
-                u64 nl8 = 0;
-                u64 nl9 = 0;
-                l0 = nl0;
-                l1 = nl1;
-                l2 = nl2;
-                l3 = nl3;
-                l8 = nl8;
-                l9 = nl9;
+                WaitLightEvent((u8*)self + 0x1A8);
                 continue;
             }
         }

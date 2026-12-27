@@ -45,7 +45,7 @@ add_library(mp4port STATIC
     src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
-    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/FreeGame.cpp
+    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/FreeGame.cpp
     src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -87,7 +87,7 @@ endif()
 set(MP4PORT_GLSLANG_LIBS "")
 if(MP4PORT_VULKAN AND EXISTS "${GLSLANG_DIR}/lib/libglslang.a" AND EXISTS "${MP4PORT_VULKAN_DIR}/headers/include/vulkan/vulkan.h")
     target_sources(mp4port PRIVATE src/vk/VkDevice.cpp src/vk/VkDraw.cpp src/vk/VkFormats.cpp src/vk/VkGl.cpp
-                                   src/vk/VkObjects.cpp src/vk/VkShader.cpp src/vk/VkSwap.cpp)
+                                   src/vk/VkObjects.cpp src/vk/VkShader.cpp src/vk/VkSwap.cpp src/vk/Awake.cpp)
     target_include_directories(mp4port SYSTEM PRIVATE "${MP4PORT_VULKAN_DIR}/headers/include" "${GLSLANG_DIR}/include")
     foreach(name glslang glslang-default-resource-limits MachineIndependent GenericCodeGen OSDependent SPIRV glslang MachineIndependent)
         if(EXISTS "${GLSLANG_DIR}/lib/lib${name}.a")
@@ -200,7 +200,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart SaveSlots Looks)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks Mods)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)
@@ -208,7 +208,7 @@ if(MP4PORT_TESTS)
         set_tests_properties(mp4port_${name}_test PROPERTIES
                              ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")
     endforeach()
-    target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp launcher/Weather.cpp)
+    target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp launcher/Weather.cpp launcher/Encounters.cpp)
     add_test(NAME mp4port_looks_models_test COMMAND mp4port_looks_test models)
     add_test(NAME mp4port_looks_crystals_test COMMAND mp4port_looks_test crystals)
     set_tests_properties(mp4port_audio_test PROPERTIES RUN_SERIAL TRUE)  # real time: beside other tests the mixer comes too late

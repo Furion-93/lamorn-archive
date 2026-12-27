@@ -171,7 +171,7 @@ void Fn_7100829E58(Obj829E58* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
         At<u32>((void*)m17, 0x408) = 0xFFFFFFFF;
         At<u64>((void*)m17, 0x484) = 0x3E80000000000000;
         u32 v18 = self->mUnk94;
-        u64 t13 = (u64)((u64)v18 & 0x1FFFFull);
+        u64 t13 = (u32)v18 & 0x1FFFFu;
         u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
         u64 v19 = At<u64>((void*)t15, 0x0);
         u64 v20 = At<u64>((void*)v19, 0x0);
@@ -190,7 +190,7 @@ void Fn_7100829E58(Obj829E58* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
             m76 = xj2_0;
             goto tail6;
         } else {
-            u64 t16 = (u64)((u64)v22 & 0x1FFFFull);
+            u64 t16 = (u32)v22 & 0x1FFFFu;
             u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
             u64 v23 = At<u64>((void*)t18, 0x0);
             if (v23 == 0) {

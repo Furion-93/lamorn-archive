@@ -1,4 +1,4 @@
-// The object at 0x7101833110 (gUnk33110): a table of 0xA4-byte entries, each with a bit in two masks.
+// The channels of the audio system (0x7101833110): a table of 0xA4-byte entries, each with a bit in two masks.
 // Names are guesses.
 #include "util/Heap.h"
 
@@ -41,8 +41,10 @@ OFFSET_ASSERT(AudioChannelTable, mBuffer2A20, 0x2A20);
 }
 OFFSET_ASSERT(AudioChannelTable, mMaskB, 0x2A48);
 
+void ClearChannelFlags(void* data) __asm__("_Z14AudioUnkDDA5B0Pv");
+
 // 0x7100DDA5B0: clear every entry's flags (but 0x10) and its bits
-void AudioUnkDDA5B0(void* data) {
+void ClearChannelFlags(void* data) {
     AudioChannelTable* table = (AudioChannelTable*)data;
     for (AudioChannelEntry& e : *table) {
         if ((e.mFlags & ~0x10) == 0)
@@ -64,12 +66,12 @@ void DestroyAudioChannels() {  // hot 1
     }
 }
 
-AudioChannelEntry* FindAudioChannel71C418(u8 id);  // 0x710071C418
+AudioChannelEntry* FindAudioChannel(u8 id) __asm__("_Z22FindAudioChannel71C418h");  // 0x710071C418
 
 // the entry of a channel id (unk10 maps ids to entry indices, 0xFF = none); null for id 0
 // m: the original sets the null result before the first test and shares the final ret.
 // 0x710071C418
-AudioChannelEntry* FindAudioChannel71C418(u8 id) {
+AudioChannelEntry* FindAudioChannel(u8 id) {
     AudioChannelEntry* e = nullptr;
     if (id) {
         AudioChannelTable* table = gAudioChannels;

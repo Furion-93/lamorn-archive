@@ -25,45 +25,27 @@ struct RetF1CF80 {
 RetF1CF80 InitF1CF80(ObjF1CF80* self);
 
 // 0x7100F1CF80
-RetF1CF80 InitF1CF80(ObjF1CF80* self) {
+RetF1CF80 InitF1CF80(ObjF1CF80* self) {  // hot
     RetF1CF80 ret;
     u64 v0 = self->mUnk1538;
     u64 v1 = self->mUnk1540;
     u64 v2 = self->mUnk1548;
-    u64 m0;
-    if (v0 != 0) {
-        m0 = v2 & 1;  // cold
-        goto tail0;  // cold
-    } else {
-        u64 t1 = v2 & 1;
-        u32 t3 = (u32)((v2 == 0 || (t1 | v1) == 0) ? 1 : 0);
-        if (v1 != 0) {
-            m0 = t1;  // cold
-            goto tail0;  // cold
-        } else {
-            u64 v3 = self->mUnk1550;
-            if (t3 == 0 || v3 != 0) {
-                m0 = t1;  // cold
-                goto tail0;  // cold
-            } else {
+    if (v0 == 0) {
+        u32 null = ((v2 == 0) | (((v2 & 1) | v1) == 0)) ? 1 : 0;
+        asm("" : "+r"(null));
+        if (v1 == 0) {
+            u64 rest = self->mUnk1550;
+            if ((null == 0) | (rest != 0)) {} else {
                 ret.mUnkBB8 = 0;
                 return ret;
             }
         }
     }
-    tail0:;
     {
-        u64 t4 = (u64)(self) + 0x1598ull;
-        u32 v4 = At<u8>(t4, 0);
-        u64 t5 = (u64)(v0 + (u64)((s64)v2 >> 1));
-        u64 m3;
-        if (m0 == 0) {
-            m3 = v1;
-        } else {
-            u64 t6 = (u64)((u8*)At<u64>(t5, 0)) + v1;
-            m3 = At<u64>(t6, 0);
-        }
-        new (&ret) Result(((Result (*)(u64, u64, u64))m3)(t5, (u64)v4, m3));
-        return ret;
+        u32 arg = At<u8>(self, 0x1598);  // cold
+        u64 t1 = v0 + (u64)((s64)v2 >> 1);  // cold
+        u64 m0 = (v2 & 1) == 0 ? v1 : At<u64>(At<u8*>(t1, 0) + v1, 0);  // cold
+        new (&ret) Result(((Result (*)(u64, u64, u64))m0)(t1, (u64)arg, m0));  // cold
+        return ret;  // cold
     }
 }

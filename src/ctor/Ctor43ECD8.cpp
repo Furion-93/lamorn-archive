@@ -157,8 +157,8 @@ void Fn_710043ECD8(Obj43ECD8* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
     if ((u32)(v8 + 0x1u) == 0) {
         m23 = (u64)(u64)a1;
     } else {
-        u64 t8 = (u64)((u64)v8 & 0x1FFFFull);
-        u64 t9 = (u64)((u64)a1 + (t8 << 4));
+        u64 t8 = (u32)v8 & 0x1FFFFu;
+        u64 t9 = (u64)&((u8 (*)[16])(a1))[t8];
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v9 = At<u64>((void*)t10, 0x0);
         u64 m21;
@@ -238,8 +238,8 @@ void Fn_710043ECD8(Obj43ECD8* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
             if ((u32)(v20 + 0x1u) == 0) {
                 m47 = y1;
             } else {
-                u64 t13 = (u64)((u64)v20 & 0x1FFFFull);
-                u64 t14 = (u64)((u64)(u64)a1 + (t13 << 4));
+                u64 t13 = (u32)v20 & 0x1FFFFu;
+                u64 t14 = (u64)&((u8 (*)[16])((u64)a1))[t13];
                 u64 t15 = (u64)((u8*)t14) + 0x570160ull;
                 u64 v21 = At<u64>((void*)t15, 0x0);
                 u64 m41;

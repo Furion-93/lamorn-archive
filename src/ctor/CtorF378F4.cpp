@@ -20,9 +20,12 @@ void Fn_7100F378F4(ObjF378F4* self) __asm__("Fn_7100F378F4");
 
 // 0x7100F378F4
 void Fn_7100F378F4(ObjF378F4* self) {
+    asm volatile("" : : "r"(Vtable_71017C4E88));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_71017C4E88;
     self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     Fn_71011D1360((u8*)self + 0x18);
     self->mUnk48 = FloatPair(0.1f, 10.0f);
     self->mUnk50 = FloatPair(0.5f, 8.0f);

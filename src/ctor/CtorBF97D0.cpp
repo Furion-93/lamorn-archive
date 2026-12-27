@@ -27,7 +27,7 @@ void Fn_7100BF97D0(ObjBF97D0* self, u64 a1) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnk60;
     if ((u32)(v0 + 1) == 0) {
-        return;  // cold
+        return;
     }
     At<u64>(frame, 0) = self->mUnk90;
     At<u32>(frame, 0x8) = self->mUnk98;
@@ -37,10 +37,10 @@ void Fn_7100BF97D0(ObjBF97D0* self, u64 a1) {
     u64 m23;
     EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v3, 0x228A335Du);
     if (!ent0) {
-        m23 = 0;  // cold
+        m23 = 0;
     } else {
-        u64 m15 = (u64)ent0;  // cold
-        m23 = m15;  // cold
+        u64 m15 = (u64)ent0;
+        m23 = m15;
     }
     m31 = m23;
     u32 v9 = self->mUnk168;

@@ -52,7 +52,7 @@ u32 InitF1376C(ObjF1376C* self, u8* a1, f32 f0) {
             goto tail0;  // cold
         }
         {
-            u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+            u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
             u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
             u64 v1 = At<u64>(t2, 0);
             if (v1 == 0) {
@@ -149,7 +149,7 @@ u32 InitF1376C(ObjF1376C* self, u8* a1, f32 f0) {
             u32 v25 = self->mUnk84;
             v4f t23 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v22), vcreate_u64(v23))), 0), t21, 0);
             f32 v26 = self->mUnkD8;
-            u8* t26 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v25 & 0x1FFFFull)]);
+            u8* t26 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v25 & 0x1FFFFu)]);
             u64 v27 = At<u64>(t26, 0);
             f32 t27 = t4 * vgetq_lane_f32(vcombine_f32(vrecpe_f32(vget_low_f32(t23)), vdup_n_f32(0)), 0);
             f32 t29 = ((t27 - v26) >= 0.0f) ? v26 : t27;
@@ -171,7 +171,7 @@ u32 InitF1376C(ObjF1376C* self, u8* a1, f32 f0) {
                 goto tail8;  // cold
             }
             {
-                u8* t35 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v32 & 0x1FFFFull)]);
+                u8* t35 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v32 & 0x1FFFFu)]);
                 u64 v33 = At<u64>(t35, 0);
                 if (v33 == 0) {
                     goto tail8;  // cold

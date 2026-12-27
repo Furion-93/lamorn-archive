@@ -32,7 +32,7 @@ u32 Fn_7100CD81C8(ObjCD81C8* self, u64 a1) __asm__("Fn_7100CD81C8");
 u32 Fn_7100CD81C8(ObjCD81C8* self, u64 a1) {
     alignas(16) u8 frame[0xB0];
     u32 v0 = self->mUnk4C;
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);

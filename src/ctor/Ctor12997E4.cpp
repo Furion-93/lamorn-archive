@@ -29,15 +29,12 @@ Ret12997E4 Init12997E4(Obj12997E4* self, u8* a1);
 // 0x71012997E4
 Ret12997E4 Init12997E4(Obj12997E4* self, u8* a1) {
     Ret12997E4 ret;
-    u32 v0 = self->mUnk48;
-    u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v0);
+    u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)(u32)(self->mUnk48));
     u64 r1 = CastEntity3000AC(r0);
     if (r1 == 0) {
-        u64 v1 = At<u64>(kEmptyBoundsC, 0);
-        u64 v2 = At<u64>(kEmptyBoundsC, 0x8);
         u64 v3 = At<u64>(kEmptyBoundsC, 0x10);
-        ret.mUnk00 = v1;
-        ret.mUnk08 = v2;
+        ret.mUnk00 = At<u64>(kEmptyBoundsC, 0);
+        ret.mUnk08 = At<u64>(kEmptyBoundsC, 0x8);
         ret.mUnk10 = v3;
         return ret;
     }

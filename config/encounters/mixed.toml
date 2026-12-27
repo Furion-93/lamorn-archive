@@ -1,0 +1,28 @@
+# Different enemies in one encounter, others alone, and settings without a new enemy
+name = "Mixed desert"
+
+# Gullbats, one group in three of them flyers of the ice belt; more often, also while Samus walks
+[[encounter]]
+number = 0
+weight = 60
+foot = true
+
+[[encounter.enemy]]
+spawner = [1, 2]              # group 1 of 3, the game takes one of them each time
+room = "ib_1020_frozenGate"
+entity = 1162
+most = 2
+
+# The riders that the game never uses, from the beginning
+[[encounter]]
+number = 8
+stages = "all"
+story = false
+areas = "all"
+weight = 60
+damage = 0.5
+
+# Grievers that take twice as much
+[[encounter]]
+number = 9
+health = 2.0

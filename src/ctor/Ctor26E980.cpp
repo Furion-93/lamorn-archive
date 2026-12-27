@@ -81,30 +81,37 @@ u32 Fn_710026E980(Obj26E980* self, u64 a1) {
         At<u64>(frame, 0x2C) = 0;
     }
     u32 v8 = self->mUnk1C;
-    if (v8 == 1) {
-        At<u32>(frame, 0x8) = 0xF7DDFE0E;
-        At<u64>(frame, 0xC) = 0;
-        At<u64>(frame, 0x14) = 0;
-    } else {
-        if (v8 != 0) {
-            if (v8 != 2) {
-                u64 v9 = At<u64>(kNoRef, 0);
-                u64 v10 = At<u64>(kNoRef, 0x8);
-                u32 v11 = At<u32>(kNoRef, 0x10);
-                At<u64>(frame, 0x8) = v9;
-                At<u64>(frame, 0x10) = v10;
-                At<u32>(frame, 0x18) = v11;
-            } else {
-                At<u32>(frame, 0x8) = 0x8CCE1CC4;
-                At<u64>(frame, 0xC) = 0;
-                At<u64>(frame, 0x14) = 0;
-            }
-        } else {
-            At<u32>(frame, 0x8) = 0xBB0E3004;
+    switch (v8) {
+        case 0: {  // cold
+            At<u32>(frame, 0x8) = 0xBB0E3004;  // cold
+            At<u64>(frame, 0xC) = 0;  // cold
+            At<u64>(frame, 0x14) = 0;  // cold
+            u64 r0 = AcceptAll26EAF0(frame + 0x38, frame + 0x20, frame + 0x8, a1);  // cold
+            return (u32)r0 & 1;  // cold
+        }  // cold
+        case 1: {
+            At<u32>(frame, 0x8) = 0xF7DDFE0E;
             At<u64>(frame, 0xC) = 0;
             At<u64>(frame, 0x14) = 0;
+            u64 r0 = AcceptAll26EAF0(frame + 0x38, frame + 0x20, frame + 0x8, a1);
+            return (u32)r0 & 1;
         }
+        case 2: {  // cold
+            At<u32>(frame, 0x8) = 0x8CCE1CC4;  // cold
+            At<u64>(frame, 0xC) = 0;  // cold
+            At<u64>(frame, 0x14) = 0;  // cold
+            u64 r0 = AcceptAll26EAF0(frame + 0x38, frame + 0x20, frame + 0x8, a1);  // cold
+            return (u32)r0 & 1;  // cold
+        }  // cold
+        default: {  // cold
+            u64 v9 = At<u64>(kNoRef, 0);  // cold
+            u64 v10 = At<u64>(kNoRef, 0x8);  // cold
+            u32 v11 = At<u32>(kNoRef, 0x10);  // cold
+            At<u64>(frame, 0x8) = v9;  // cold
+            At<u64>(frame, 0x10) = v10;  // cold
+            At<u32>(frame, 0x18) = v11;  // cold
+            u64 r0 = AcceptAll26EAF0(frame + 0x38, frame + 0x20, frame + 0x8, a1);  // cold
+            return (u32)r0 & 1;  // cold
+        }  // cold
     }
-    u64 r0 = AcceptAll26EAF0(frame + 0x38, frame + 0x20, frame + 0x8, a1);
-    return (u32)r0 & 1;
 }

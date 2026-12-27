@@ -61,7 +61,7 @@ Floats2f Fn_710049ECF0(Obj49ECF0* self, u8* a1) {
         goto tail3;
     }
     {
-        u64 t5 = (u64)((u64)v9 & 0x1FFFFull);
+        u64 t5 = (u32)v9 & 0x1FFFFu;
         u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
         u64 t7 = (u64)((u8*)t6) + 0x570160ull;
         u64 v10 = At<u64>((void*)t7, 0x0);
@@ -146,7 +146,7 @@ Floats2f Fn_710049ECF0(Obj49ECF0* self, u8* a1) {
         tail7:;
         {
             u32 v24 = At<u32>((void*)m56, 0xC0);
-            u64 t12 = (u64)((u64)v24 & 0x1FFFFull);
+            u64 t12 = (u32)v24 & 0x1FFFFu;
             u64 t13 = (u64)((Stride<16>*)(u64)a1 + t12);
             u64 t14 = (u64)((u8*)t13) + 0x570160ull;
             u64 v25 = At<u64>((void*)t14, 0x0);
@@ -363,7 +363,7 @@ Floats2f Fn_710049ECF0(Obj49ECF0* self, u8* a1) {
                                                     m180 = m124;
                                                     m183 = l7;
                                                 } else {
-                                                    u64 t30 = (u64)((u64)v52 & 0x1FFFFull);
+                                                    u64 t30 = (u32)v52 & 0x1FFFFu;
                                                     u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
                                                     u64 v53 = At<u64>((void*)t32, 0x0);
                                                     f32 m163;

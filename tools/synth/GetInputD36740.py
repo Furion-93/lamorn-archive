@@ -1,4 +1,5 @@
-# Entry states for InputState::GetInput: every input id 0..0xC0 with all axes positive, negative, and zero or not a
+# Entry states for GetInputValue (src/input/InputStateAxes.cpp): every input id 0..0xC0 with all axes positive,
+# negative, and zero or not a
 # number, every button byte different, and a device type (+8) out of range now and then.
 #   tools/synthsnap.py 0x7100D36740 tools/synth/GetInputD36740.py
 #   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x7100D36740 --real --no-step-in

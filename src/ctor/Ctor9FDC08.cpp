@@ -24,19 +24,11 @@ void Fn_71009FDC08(Obj9FDC08* self) {
     self->mVtable = Vtable_710180D0D0;
     Ranges79EB20_Init((u8*)self + 0x8);
     Ranges79EB20_Init((u8*)self + 0xD8);
+    Words<0x14>& d1A8_1 = At<Words<0x14>>(self, 0x1A8);
     u64 r2 = GetNoRef();
-    u32 v0 = At<u32>(r2, 0x10);
-    u64 v1 = At<u64>(r2, 0);
-    u64 v2 = At<u64>(r2, 0x8);
-    self->mUnk1B8 = v0;
-    self->mUnk1A8 = v1;
-    self->mUnk1B0 = v2;
+    d1A8_1 = At<Words<0x14>>(r2, 0x0);
+    Words<0x14>& d1BC_2 = At<Words<0x14>>(self, 0x1BC);
     u64 r3 = GetNoRef();
-    u32 v3 = At<u32>(r3, 0x10);
-    u64 v4 = At<u64>(r3, 0);
-    u64 v5 = At<u64>(r3, 0x8);
-    self->mUnk1CC = v3;
+    d1BC_2 = At<Words<0x14>>(r3, 0x0);
     self->mUnk1D0 = FloatBits(25.0f);
-    At<u64>(self, 0x1BC) = v4;
-    At<u64>(self, 0x1C4) = v5;
 }

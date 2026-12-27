@@ -16,21 +16,21 @@ struct Obj133BC70 {
 void Init133BC70(Obj133BC70* self);
 
 // 0x710133BC70
-void Init133BC70(Obj133BC70* self) {
+void Init133BC70(Obj133BC70* self) {  // hot
     DestroyLocalArrays595974((u8*)self + 0x430);
     DestroyLocalArrays595974((u8*)self + 0x2F0);
     DestroyLocalArrays595974((u8*)self + 0x1B0);
     DestroyLocalArrays595974((u8*)self + 0x70);
     u64 v0 = self->mUnk60;
     if (v0 != 0) {
-        u32 t0 = __atomic_fetch_sub(&At<u32>(v0, 0x8), 1, __ATOMIC_ACQ_REL);  // warm 1
-        if ((t0 != 1) == 0) {  // warm 1
-            u8* v1 = (u8*)self->mUnk60;  // warm 1
-            if (v1 != 0) {  // warm 1
-                HeapFree(v1);  // warm 1
+        u32 t0 = __atomic_fetch_sub(&At<u32>(v0, 0x8), 1, __ATOMIC_ACQ_REL);  // count 194
+        if ((t0 != 1) == 0) {  // count 194
+            u8* v1 = (u8*)self->mUnk60;  // count 188
+            if (v1 != 0) {  // count 188
+                HeapFree(v1);
             }
         }
     }
-    InlineBufRelease((u8*)self + 0x18);
-    HeapFreeSel(self);  // inline HeapFreeSel
+    InlineBufRelease((u8*)self + 0x18);  // count 100000
+    HeapFreeSel(self);  // inline HeapFreeSel  // count 100000
 }

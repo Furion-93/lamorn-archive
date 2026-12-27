@@ -109,7 +109,7 @@ u64 Fn_7100CE9CA0(ObjCE9CA0* self, u64 a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v8 + 1) == 0) {
         m33 = m7;
     } else {
-        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v8 & 0x1FFFFull)));
+        u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v8 & 0x1FFFFu)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v9 = At<u64>(t10, 0);
         u64 m31;

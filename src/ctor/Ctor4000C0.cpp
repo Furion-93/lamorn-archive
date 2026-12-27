@@ -110,7 +110,7 @@ u64 Get4000C0(Obj4000C0* self, u8* a1, f32 f0) {
     if ((u32)(v5 + 0x1u) == 0) {
         m148 = (u64)(u64)self;
     } else {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         u64 m143;
@@ -315,7 +315,7 @@ u64 Get4000C0(Obj4000C0* self, u8* a1, f32 f0) {
                                     goto tail10;
                                 }
                                 {
-                                    u64 t24 = (u64)((u64)v44 & 0x1FFFFull);
+                                    u64 t24 = (u32)v44 & 0x1FFFFu;
                                     u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                                     u64 v45 = At<u64>((void*)t26, 0x0);
                                     if (v45 == 0) {
@@ -531,7 +531,7 @@ u64 Get4000C0(Obj4000C0* self, u8* a1, f32 f0) {
                                     goto tail16;
                                 }
                                 {
-                                    u64 t45 = (u64)((u64)v78 & 0x1FFFFull);
+                                    u64 t45 = (u32)v78 & 0x1FFFFu;
                                     u64 t47 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t45];
                                     u64 v79 = At<u64>((void*)t47, 0x0);
                                     if (v79 == 0) {

@@ -7,6 +7,7 @@
 | [einrichtung.md](einrichtung.md) | Dump, Compiler und Umgebung einrichten |
 | [arbeitsablauf.md](arbeitsablauf.md) | eine Funktion finden, schreiben und prüfen; Status in `functions.csv` |
 | [spielen.md](spielen.md) | PC-Version bauen, starten, verpacken; Tasten und Variablen |
+| [gegner-mods.md](gegner-mods.md) | Gegner der Wüste anpassen und neue einsetzen (PC-Version) |
 | [hybrid-build.md](hybrid-build.md) | dekompilierte Funktionen in das Original-`main` einsetzen |
 
 **Nachschlagen**

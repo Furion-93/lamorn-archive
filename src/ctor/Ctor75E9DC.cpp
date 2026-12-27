@@ -23,27 +23,20 @@ u64 Get75E9DC(Obj75E9DC* self, u64 a1);
 
 // 0x710075E9DC
 u64 Get75E9DC(Obj75E9DC* self, u64 a1) {
-    u64 v0 = self->mUnk20;
-    f32 v1 = self->mUnk114;
-    u64 v2 = At<u64>(v0, 0x38);
-    f32 v3 = At<f32>(v2, 0x44);
-    f32 v4 = At<f32>(v2, 0x3C);
-    f32 v5 = At<f32>(v2, 0x40);
-    f32 t0 = v1 - v4;
-    f32 t1 = self->mUnk118 - v5;
-    f32 v7 = self->mUnk11C;
+    u64 v2 = At<u64>((u64)(self->mUnk20), 0x38);
+    f32 t0 = self->mUnk114 - At<f32>(v2, 0x3C);
+    f32 t1 = self->mUnk118 - At<f32>(v2, 0x40);
     f32 t2 = t0 * t0;
-    f32 t3 = v7 - v3;
-    [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
+    f32 t3 = self->mUnk11C - At<f32>(v2, 0x44);
+    f32 t4 = __builtin_elementwise_fma(t1, t1, t2);
     f32 t5 = __builtin_elementwise_fma(t3, t3, t4);
     f32 m0;
     if (!(t5 > 0.0f)) {
         m0 = 0.0f;
     } else {
         v4f t6 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-        f64 v8 = At<f64>(kRsqrtMin, 0);
         v4f t7 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t5, vdupq_n_f32(0), 0), 0), t6, 0);
-        v4f t8 = vcombine_f32(vget_low_f32(vmaxq_f32(t7, vreinterpretq_f32_f64(vsetq_lane_f64(v8, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
+        v4f t8 = vcombine_f32(vget_low_f32(vmaxq_f32(t7, vreinterpretq_f32_f64(vsetq_lane_f64(At<f64>(kRsqrtMin, 0), vdupq_n_f64(0), 0)))), vdup_n_f32(0));
         v4f t9 = vcombine_f32(vrsqrte_f32(vget_low_f32(t8)), vdup_n_f32(0));
         v4f t10 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t9)), vdup_n_f32(0));
         v4f t11 = vcombine_f32(vrsqrts_f32(vget_low_f32(t8), vget_low_f32(t10)), vdup_n_f32(0));

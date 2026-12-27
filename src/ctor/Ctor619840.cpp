@@ -160,7 +160,7 @@ u64 Init619840(Obj619840* self, u64 a1) {
             Fn_7100619DCC(r0, (loc8 + 0x28));
         }
     } else {
-        u64 t16 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t16 = (u32)v6 & 0x1FFFFu;
         u64 t17 = (u64)((Stride<16>*)(u64)a1 + t16);
         u64 t18 = (u64)((u8*)t17) + 0x570160ull;
         u64 v24 = At<u64>((void*)t18, 0x0);
@@ -450,7 +450,7 @@ u64 Init619840(Obj619840* self, u64 a1) {
     }
     u32 v103 = At<u32>((void*)m153, 0x0);
     if ((u32)(v103 + 0x1u) != 0) {
-        u64 t61 = (u64)((u64)v103 & 0x1FFFFull);
+        u64 t61 = (u32)v103 & 0x1FFFFu;
         u64 t62 = (u64)((Stride<16>*)(u64)a1 + t61);
         u64 t63 = (u64)((u8*)t62) + 0x570160ull;
         u64 v104 = At<u64>((void*)t63, 0x0);

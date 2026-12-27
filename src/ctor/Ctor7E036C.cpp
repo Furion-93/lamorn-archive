@@ -99,7 +99,7 @@ V2_7E036C Fn_71007E036C(Obj7E036C* self, u8* a1) {
         goto tail2;  // cold
     }
     {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         if (v6 == 0) {
@@ -197,7 +197,7 @@ V2_7E036C Fn_71007E036C(Obj7E036C* self, u8* a1) {
             goto tail6;
         }
         {
-            u64 t14 = (u64)((u64)v19 & 0x1FFFFull);
+            u64 t14 = (u32)v19 & 0x1FFFFu;
             u64 t16 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t14];
             u64 v20 = At<u64>((void*)t16, 0x0);
             if (v20 == 0) {

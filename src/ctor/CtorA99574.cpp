@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -31,9 +32,9 @@ void InitA99574(ObjA99574* self, u64 a1, u8* a2, u32 a3, u8* a4, u8* a5, u32 a6,
     u32 v0 = At<u32>(a2, 0x8);
     At<u64>(self, 0x34) = At<u64>(a2, 0);
     self->mUnk3C = v0;
-    self->mUnk40 = (u32)a3;
-    u64 v2 = At<u64>(a4, 0);
+    self->mUnk40 = (u32)Opaque(a3);
     u64 v3 = At<u64>(a4, 0x8);
+    u64 v2 = At<u64>(a4, 0);
     At<u64>(self, 0x44) = v2;
     At<u64>(self, 0x4C) = v3;
     At<Copy8<16>>(self, 0x54) = At<Copy8<16>>(a5, 0);

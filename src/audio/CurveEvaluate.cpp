@@ -26,7 +26,8 @@ static inline const CurveKey* Keys(const SoundCurve* curve) {
 
 // the value of x before the first or after the last key: 1 = linear, 2 = repeat, 3 = repeat with offset,
 // 4 = oscillate
-template <bool kInline> [[gnu::always_inline]] static inline f32 EvaluateOutsideT(const SoundCurve* curve, f32 x, bool before) {
+template <bool kInline>
+[[gnu::always_inline]] static inline f32 EvaluateOutsideT(const SoundCurve* curve, f32 x, bool before) {
     s32 n = curve->mCount;
     if (n == 0)
         return 0.0f;
@@ -41,15 +42,9 @@ template <bool kInline> [[gnu::always_inline]] static inline f32 EvaluateOutside
     f32 frac = (f32)modf((double)((x - from) / (end - first)), &cycles);
     f32 offset = (end - first) * __builtin_fabsf(frac);
     f32 count = __builtin_fabsf((f32)cycles) + 1.0f;
-    f32 at = offset;
-    f32 odd;
-    f32 alt;
+    f32 at = offset;  // the place inside the keys that x stands for
     if (!before) {
         u8 mode = curve->mPostMode;
-        if (mode == 2 || mode == 3) {
-            at = first + offset;
-            goto evaluate;
-        }
         if (mode == 1) {
             const CurveKey* k = keys;
             if (keys[last].mFlags & 1) {
@@ -60,11 +55,11 @@ template <bool kInline> [[gnu::always_inline]] static inline f32 EvaluateOutside
                 return k[last].y;
             return k[last].y + ((x - end) * keys[last].mOut[1]) / keys[last].mOut[0];
         }
-        if (mode != 4)
-            goto evaluate;
-        odd = fmodf(count, 2.0f);
-        alt = end - offset;
-        at = first + offset;
+        if (mode >= 2 && mode <= 4)
+            at = first + offset;
+        // every other cycle runs backwards
+        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kMinFrameTime))
+            at = end - offset;
     } else {
         u8 mode = curve->mPreMode;
         if (mode == 1) {
@@ -77,19 +72,11 @@ template <bool kInline> [[gnu::always_inline]] static inline f32 EvaluateOutside
                 return k[0].y;
             return k[0].y - ((first - x) * keys[0].mIn[1]) / keys[0].mIn[0];
         }
-        if (mode == 2 || mode == 3) {
+        if (mode >= 2 && mode <= 4)
             at = end - offset;
-            goto evaluate;
-        }
-        if (mode != 4)
-            goto evaluate;
-        odd = fmodf(count, 2.0f);
-        alt = first + offset;
-        at = end - offset;
+        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kMinFrameTime))
+            at = first + offset;
     }
-    if (!(__builtin_fabsf(odd) < kMinFrameTime))
-        at = alt;
-evaluate:
     f32 y;
     [[clang::always_inline]] y = curve->Evaluate(at, nullptr);
     if (!before) {
@@ -129,58 +116,52 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
             return keys[last].y;
         return EvaluateOutsideT<true>(curve, x, false);
     }
-    // i: the key after x
-    s32 i;
+    // the key after x: try the cached segment and its neighbours first
+    s32 i = -1;
     s32 seg = cache->mSegment;
-    if (seg == -1)
-        goto search;
-    if (seg < last && x > keys[seg].x) {
-        i = seg + 1;
-        if (keys[i].x == x) {
-            cache->mSegment = i;
-            return Keys(curve)[(s16)i].y;
-        }
-        if (keys[i].x < x)
-            goto search;
-        goto found;
-    }
-    if (seg > 0 && x < keys[seg].x) {
-        f32 prev = keys[seg - 1].x;
-        if (x <= prev) {
-            if (prev != x)
-                goto search;
-        } else if (prev != x) {
-            i = seg;
-            goto found;
-        }
-        cache->mSegment = seg - 1;
-        return Keys(curve)[(s16)(seg - 1)].y;
-    }
-search : {
-    s32 lo = 0;
-    s32 hi = last;
-    do {
-        s32 mid = (hi + lo) >> 1;
-        if (x < keys[mid].x) {
-            hi = mid - 1;
-        } else if (x <= keys[mid].x) {
-            if (hi + lo < 2) {
-                cache->mSegment = 0;
-                return Keys(curve)[mid].y;
+    if (seg != -1) {
+        if (seg < last && x > keys[seg].x) {
+            f32 next = keys[seg + 1].x;
+            if (next == x) {
+                cache->mSegment = seg + 1;
+                return Keys(curve)[(s16)(seg + 1)].y;
             }
-            if ((u32)mid == n) {
-                cache->mSegment = 0;
-                return Keys(curve)[last].y;
+            if (!(next < x))
+                i = seg + 1;
+        } else if (seg > 0 && x < keys[seg].x) {
+            f32 prev = keys[seg - 1].x;
+            if (prev == x) {
+                cache->mSegment = seg - 1;
+                return Keys(curve)[(s16)(seg - 1)].y;
             }
-            lo = mid;
-            break;
-        } else {
-            lo = mid + 1;
+            if (!(x <= prev))
+                i = seg;
         }
-    } while (lo <= hi);
-    i = lo;
-}
-found : {
+    }
+    if (i < 0) {
+        s32 lo = 0;
+        s32 hi = last;
+        do {
+            s32 mid = (hi + lo) >> 1;
+            if (x < keys[mid].x) {
+                hi = mid - 1;
+            } else if (x <= keys[mid].x) {
+                if (hi + lo < 2) {
+                    cache->mSegment = 0;
+                    return Keys(curve)[mid].y;
+                }
+                if ((u32)mid == n) {
+                    cache->mSegment = 0;
+                    return Keys(curve)[last].y;
+                }
+                lo = mid;
+                break;
+            } else {
+                lo = mid + 1;
+            }
+        } while (lo <= hi);
+        i = lo;
+    }
     s32 s = i - 1;
     if (s != cache->mNext) {
         s16 k = (s16)s;
@@ -244,5 +225,4 @@ found : {
         return p->y0 + (p->c + (p->b + p->a * t) * t) * t;
     }
     return Keys(curve)[cache->mSegment].y;
-}
 }

@@ -1,74 +1,78 @@
-// Computes an "active" flag from an object's state and passes it to a listener. Layout only from this
-// function; names are guesses.
+// The ticker of the Text component (type 38acaaf1): it runs only while something of the text changes. Names are
+// guesses.
 #include "types.h"
 
-struct Info18B3F4 {
-    u8 pad00[0x221];
-    u8 m221;
+struct TextProps {
+    u8 _000[0x221];
+    bool mFollowsHandles;  // 0x221, mHandles are looked at every tick
 };
 
-struct FlagsHolder18B3F4 {
-    u8 pad00[0xBC];
-    u8 mUnkBits : 6;  // 0xBC
-    u8 mActive : 1;
+// the text that is drawn, see src/game/FontText7D81D8.cpp
+struct TextNode {
+    u8 _00[0xBC];
+    u8 mUnkBC : 6;     // 0xBC
+    u8 mAnimated : 1;
 };
 
-class Listener18B3F4 {
+struct TextComponent;
+class TickSignal {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* source, bool active);  // +0x10
+    virtual void V0();
+    virtual void Remove(void* ticker);
+    virtual void SetActive(void* ticker, bool active);  // +0x10
+};
+// the start of the Ticker in ui/Ticker.h
+struct TextTicker {
+    void* mNext;
+    TickSignal* mSignal;  // 0x08, null when not added
 };
 
-struct Owner18B3F4 {
-    u8 pad00[0x30];
-    Info18B3F4* mInfo;  // 0x30
-    u8 pad38[0x40 - 0x38];
-    u8 mSource[8];  // 0x40
-    Listener18B3F4* mListener;  // 0x48
-    u8 pad50[0xC0 - 0x50];
-    FlagsHolder18B3F4** mHolder;  // 0xC0
-    u8 padC8[0xE0 - 0xC8];
-    void* mE0;
-    u8 padE8[0x2FB - 0xE8];
-    u8 m2FB;
-    u8 pad2FC[0x31C - 0x2FC];
-    s32 mSlots[6];  // 0x31C
-    u8 m334;
-    u8 pad335[0x340 - 0x335];
-    u8 m340;
-    u8 pad341[0x358 - 0x341];
-    f32 m358;
-    f32 m35C;
+struct TextComponent {
+    u8 _000[0x30];
+    TextProps* mProps;    // 0x030
+    u8 _038[8];
+    TextTicker mTicker;   // 0x040
+    u8 _050[0xC0 - 0x50];
+    TextNode** mNode;     // 0x0C0
+    u8 _0C8[0xE0 - 0xC8];
+    u64 mKeyLength;       // 0x0E0, of the text's key
+    u8 _0E8[0x2FB - 0xE8];
+    u8 mRevealFlags;      // 0x2FB, 8: the text appears letter by letter
+    u8 _2FC[0x31C - 0x2FC];
+    s32 mHandles[6];      // 0x31C, -1 for none
+    bool mMayAnimate;     // 0x334
+    u8 _335[0x340 - 0x335];
+    bool mRevealDone;     // 0x340
+    u8 _341[0x358 - 0x341];
+    f32 mTimeLeft[2];     // 0x358
 };
-static_assert(offsetof(Owner18B3F4, m35C) == 0x35C);
+static_assert(offsetof(TextComponent, mTimeLeft) == 0x358);
 
-void NotifyActive18B3F4(Owner18B3F4* o, bool enable);  // 0x710018B3F4
+void UpdateTicker(TextComponent* text, bool active) __asm__("_Z18NotifyActive18B3F4P11Owner18B3F4b");
 
-// m: the original sets the result register before each slot compare and orders the blocks differently.
+// Turns the ticker off when the component is not active or nothing changes: no handle to follow, all letters shown, no
+// time left and no animated text.
+// m: the original sets the result register before each handle's compare and orders the blocks differently.
 // 0x710018B3F4
-void NotifyActive18B3F4(Owner18B3F4* o, bool enable) {  // hot
-    bool active = false;
-    if (enable) {
-        if (o->mInfo->m221) {
-            if (o->mSlots[0] != -1 || o->mSlots[1] != -1 || o->mSlots[2] != -1 || o->mSlots[3] != -1 ||
-                o->mSlots[4] != -1 || o->mSlots[5] != -1) {
-                active = true;
-                goto notify;
-            }
-        }
-        if ((o->m2FB & 8) && !o->m340 && o->mE0) {
-            active = true;
-        } else if (o->m358 > 0.0f || o->m35C > 0.0f) {
-            active = true;
-        } else if (o->m334) {
-            if (FlagsHolder18B3F4** h = o->mHolder)  // cold
-                if (FlagsHolder18B3F4* f = *h)  // cold
-                    active = f->mActive;  // cold
+void UpdateTicker(TextComponent* text, bool active) {  // hot
+    bool tick = false;
+    if (active) {
+        const s32* handles = text->mHandles;
+        if (text->mProps->mFollowsHandles &&
+            (handles[0] != -1 || handles[1] != -1 || handles[2] != -1 || handles[3] != -1 || handles[4] != -1 ||
+             handles[5] != -1)) {
+            tick = true;
+        } else if ((text->mRevealFlags & 8) && !text->mRevealDone && text->mKeyLength) {
+            tick = true;
+        } else if (text->mTimeLeft[0] > 0.0f || text->mTimeLeft[1] > 0.0f) {
+            tick = true;
+        } else if (text->mMayAnimate) {
+            if (TextNode** node = text->mNode)  // cold
+                if (*node)                      // cold
+                    tick = (*node)->mAnimated;  // cold
         }
     }
-notify:
-    if (!o->mListener)
+    if (!text->mTicker.mSignal)
         return;  // cold
-    o->mListener->Notify(o->mSource, active);
+    text->mTicker.mSignal->SetActive(&text->mTicker, tick);
 }

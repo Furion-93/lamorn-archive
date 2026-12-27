@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 u64 Fn_71000C3ED4(u64, u64, void*, void*, f32) __asm__("Fn_71000C3ED4");
@@ -24,7 +25,7 @@ u64 InitBE2CE4(ObjBE2CE4* self, u64 a1);
 
 // 0x7100BE2CE4
 u64 InitBE2CE4(ObjBE2CE4* self, u64 a1) {
-    alignas(8) u8 loc8[0x38];
+    alignas(4) u8 loc8[0x38];
     u32 t0 = (u32)(((u32)self->mUnk1C) & 0xF8u);
     u64 m0;
     if (t0 != 0xD8u) {
@@ -50,11 +51,7 @@ u64 InitBE2CE4(ObjBE2CE4* self, u64 a1) {
         } else {
             u64 v10 = self->mUnk90;
             f32 r3 = Obj58F28C_Ratio(self, a1);
-            u8* v11 = (u8*)self->mUnk20;
-            At<u32>(loc8, 0) = self->mUnk18;
-            u64 v13 = At<u64>(v11, 0x38);
-            At<u8>(loc8, 0x34) = 1;
-            RawMemcpy(loc8 + 0x4, v13, 0x30);
+            new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
             u64 r5 = Fn_71000C3ED4(v10, a1, self, loc8, r3);
             m4 = r5;
         }

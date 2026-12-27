@@ -143,8 +143,8 @@ u64 Fn_71008265B4(Obj8265B4* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
         m35 = m33;
         return m35;
     } else {
-        u64 t7 = (u64)((u64)v0 & 0x1FFFFull);
-        u64 t8 = (u64)((u64)(u64)a1 + (t7 << 4));
+        u64 t7 = (u32)v0 & 0x1FFFFu;
+        u64 t8 = (u64)&((u8 (*)[16])((u64)a1))[t7];
         u64 t9 = (u64)((u8*)t8) + 0x570160ull;
         u64 v22 = At<u64>((void*)t9, 0x0);
         if (v22 == 0) {

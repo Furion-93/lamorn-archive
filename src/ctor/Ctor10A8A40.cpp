@@ -9,7 +9,7 @@ struct Result {
 };
 
 extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
-Result Fn_71010A8BB0() __asm__("Fn_71010A8BB0");
+Result Fn_71010A8BB0() __asm__("Fn_71010A8BB0") NOCAPTURE;
 
 struct Obj10A8A40 {
     u8 mPad00[0x8];
@@ -48,9 +48,9 @@ Ret10A8A40 Init10A8A40(Obj10A8A40* self) {
     Ret10A8A40 ret;
     new (frame) Result(Fn_71010A8BB0());
     u32 v0 = self->mUnk18;
-    u64 v1 = self->mUnk08;
     u64 v2 = self->mUnk10;
-    u64 v3 = At<u64>(frame, 0);
+    u64 v1 = self->mUnk08;
+    u8* v3 = (u8*)(At<u64>(frame, 0));
     u64 v4 = At<u64>(frame, 0x8);
     At<u32>(v3, 0x18) = v0;
     At<u64>(v3, 0x8) = v1;
@@ -60,23 +60,13 @@ Ret10A8A40 Init10A8A40(Obj10A8A40* self) {
     At<u32>(v3, 0x2C) = self->mUnk2C;
     At<u64>(v3, 0x1C) = v6;
     At<u64>(v3, 0x24) = v5;
-    u32 v8 = self->mUnk40;
-    u64 v9 = self->mUnk30;
-    u64 v10 = self->mUnk38;
-    At<u32>(v3, 0x40) = v8;
-    At<u64>(v3, 0x30) = v9;
-    At<u64>(v3, 0x38) = v10;
+    At<Words<0x14>>(v3, 0x30) = At<Words<0x14>>(self, 0x30);
     u64 v11 = At<u64>(self, 0x4C);
     u64 v12 = At<u64>(self, 0x44);
     At<u32>(v3, 0x54) = self->mUnk54;
     At<u64>(v3, 0x44) = v12;
     At<u64>(v3, 0x4C) = v11;
-    u32 v14 = self->mUnk68;
-    u64 v15 = self->mUnk58;
-    u64 v16 = self->mUnk60;
-    At<u32>(v3, 0x68) = v14;
-    At<u64>(v3, 0x58) = v15;
-    At<u64>(v3, 0x60) = v16;
+    At<Words<0x14>>(v3, 0x58) = At<Words<0x14>>(self, 0x58);
     u64 v17 = At<u64>(self, 0x74);
     u64 v18 = At<u64>(self, 0x6C);
     At<u32>(v3, 0x7C) = self->mUnk7C;
@@ -88,7 +78,7 @@ Ret10A8A40 Init10A8A40(Obj10A8A40* self) {
     f32 v23 = self->mUnk8C;
     At<f32>(v3, 0x8C) = v23;
     ADD_REF_COUNT(v4);
-    ret.mUnk00 = v3;
+    ret.mUnk00 = (u64)v3;
     ret.mUnk08 = v4;
     ADD_REF_COUNT(kEmptyOwner);
     u32 m5 = DROP_REF_COUNT(kEmptyOwner);
@@ -100,9 +90,8 @@ Ret10A8A40 Init10A8A40(Obj10A8A40* self) {
         m7 = (u64)kEmptyOwner;
     }
     if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
-        u64 v27 = At<u64>(frame, 0x8);  // warm 1
-        u64 v29 = (u64)VtableEntry(v27, 0x8);  // warm 1
-        ((void (*)(u64, u64, f32))v29)(v27, v29, 0.0f);  // warm 1
+        u64 v29 = (u64)VtableEntry(At<u64>(frame, 0x8), 0x8);  // warm 1
+        ((void (*)(u64, u64))v29)(At<u64>(frame, 0x8), v29);  // warm 1
         return ret;  // warm 1
     }
     return ret;

@@ -27,7 +27,7 @@ u64 Fn_71004E9CB4(Obj4E9CB4* self, u8* a1, u64 a2) {
     if ((((u32)a2 >> 0) & 1) != 0) {
         u32 v0 = self->mUnkC8;
         At<void*>(frame, 0x8) = self;
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
         u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
         u64 v1 = At<u64>(t2, 0);
@@ -50,7 +50,7 @@ u64 Fn_71004E9CB4(Obj4E9CB4* self, u8* a1, u64 a2) {
         m40 = 0;
         m38 = m7;
     } else {
-        u64 t3 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t3 = (u32)v5 & 0x1FFFFu;
         u8* t4 = (u8*)((u64)((Stride<16>*)(u64)a1 + t3));
         u8* t5 = (u8*)((u64)(t4) + 0x570160ull);
         u64 v6 = At<u64>(t5, 0);

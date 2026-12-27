@@ -61,10 +61,9 @@ u64 InitC0EE74(ObjC0EE74* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             f32 v0 = At<f32>(self, 0x444);  // count 400
             At<u32>(self, 0x444) = 0x0;  // count 400
             u32 v1 = self->mUnkC8;  // count 400
-            u64 t0 = (u64)((u64)v1 & 0x1FFFFull);  // count 400
+            u64 t0 = (u32)v1 & 0x1FFFFu;  // count 400
             self->mUnk448 = v0;  // count 400
-            u64 t1 = (u64)(t0 << 4);  // count 400
-            u64 t2 = (u64)((u8*)a1 + 0x570160) + t1;  // count 400
+            u64 t2 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t0];  // count 400
             u64 v2 = At<u64>((void*)t2, 0x0);  // count 400
             u64 v3 = At<u64>((void*)v2, 0x0);  // count 400
             u64 v4 = At<u64>((void*)v3, 0x10);  // count 400
@@ -73,9 +72,8 @@ u64 InitC0EE74(ObjC0EE74* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             u64 v6 = At<u64>((void*)v5, 0x0);  // count 400
             At<u64>((void*)v6, 0x4E0) = 0x0;  // count 400
             u32 v7 = self->mUnkC8;  // count 400
-            u64 t3 = (u64)((u64)v7 & 0x1FFFFull);  // count 400
-            u64 t4 = (u64)(t3 << 4);  // count 400
-            u64 t5 = (u64)((u8*)a1 + 0x570160) + t4;  // count 400
+            u64 t3 = (u32)v7 & 0x1FFFFu;  // count 400
+            u64 t5 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t3];  // count 400
             u64 v8 = At<u64>((void*)t5, 0x0);  // count 400
             u64 v9 = At<u64>((void*)v8, 0x0);  // count 400
             u64 v10 = At<u64>((void*)v9, 0x10);  // count 400
@@ -121,9 +119,8 @@ u64 InitC0EE74(ObjC0EE74* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             } else {
                 u32 v21 = self->mUnkC8;
                 self->mUnk550 = 0x1;
-                u64 t10 = (u64)((u64)v21 & 0x1FFFFull);
-                u64 t11 = (u64)(t10 << 4);
-                u64 t12 = (u64)((u8*)a1 + 0x570160) + t11;
+                u64 t10 = (u32)v21 & 0x1FFFFu;
+                u64 t12 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t10];
                 u64 v22 = At<u64>((void*)t12, 0x0);
                 u64 v23 = At<u64>((void*)v22, 0x0);
                 u64 v24 = At<u64>((void*)v23, 0x10);
@@ -139,10 +136,9 @@ u64 InitC0EE74(ObjC0EE74* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 u32 v28 = self->mUnkC8;
                 self->mUnk438 = r5.f0;
                 self->mUnk43C = r5.f1;
-                u64 t14 = (u64)((u64)v28 & 0x1FFFFull);
+                u64 t14 = (u32)v28 & 0x1FFFFu;
                 self->mUnk440 = r5.f2;
-                u64 t15 = (u64)(t14 << 4);
-                u64 t16 = (u64)((u8*)a1 + 0x570160) + t15;
+                u64 t16 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t14];
                 u64 v29 = At<u64>((void*)t16, 0x0);
                 u64 v30 = At<u64>((void*)v29, 0x0);
                 u64 v31 = At<u64>((void*)v30, 0x10);
@@ -206,8 +202,8 @@ u64 InitC0EE74(ObjC0EE74* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             m61 = t31;
         } else {
             u32 v44 = self->mUnkD0;
-            u64 t33 = (u64)((u64)v44 & 0x1FFFFull);
-            u64 t34 = (u64)((u64)(u64)a1 + (t33 << 4));
+            u64 t33 = (u32)v44 & 0x1FFFFu;
+            u64 t34 = (u64)&((u8 (*)[16])((u64)a1))[t33];
             u64 t35 = (u64)((u8*)t34) + 0x570160ull;
             u64 v45 = At<u64>((void*)t35, 0x0);
             u64 v46 = At<u64>((void*)v45, 0x0);
@@ -245,9 +241,9 @@ u64 InitC0EE74(ObjC0EE74* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         }
         f32 v59 = At<f32>((void*)m67, 0x44);
         u32 v60 = self->mUnkD8;
-        u64 t39 = (u64)((u64)v60 & 0x1FFFFull);
+        u64 t39 = (u32)v60 & 0x1FFFFu;
         f32 v61 = self->mUnk440;
-        u64 t40 = (u64)((u64)(u64)a1 + (t39 << 4));
+        u64 t40 = (u64)&((u8 (*)[16])((u64)a1))[t39];
         f32 t41 = v61 - v59;
         u64 t42 = (u64)((u8*)t40) + 0x570160ull;
         u64 v62 = At<u64>((void*)t42, 0x0);

@@ -71,7 +71,7 @@ u64 Fn_7101364540(Obj1364540* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     alignas(4) u8 loc14[0xCC];
     alignas(8) u8 loc8[0xC];
     u32 v0 = self->mUnkD8;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -79,70 +79,73 @@ u64 Fn_7101364540(Obj1364540* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     Floats4f r0 = ((Floats4f (*)(u64))v3)(v1);
     u64 v4 = At<u64>((void*)v1, 0x2E8);
     u64 r1 = Fn_710019195C(v4, a1, (u64)(u32)a2, a3, f0, r0.f1, r0.f2, r0.f3);
-    if ((u32)a2 == 0x2u) {
-        u32 v5 = self->mUnkE4;
-        u64 m6;
-        u64 m3;
-        EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v5);
-        if (!ent0) {
-            m3 = 0x0;
-        } else {
-            u64 m1;
-            u64 m0;
-            u64 v6 = (u64)ent0;
-            m0 = v6;
-            m1 = m0;
-            m3 = m1;
-        }
-        m6 = m3;
-        u64 r2 = Fn_CastEntity61E1A4(m6);
-        At<u32>((void*)r2, 0x108) = 0x1;
-        new ((loc14 + 0x9C)) Result(Fn_Get1364D04(self, a1, 0x0));
-        f32 v9 = At<f32>(loc14, 0xA8);
-        f32 v10 = At<f32>(loc14, 0xB8);
-        At<f32>(loc14, 0x30) = v9;
-        At<f32>(loc14, 0x34) = v10;
-        f32 v11 = At<f32>(loc14, 0xC8);
-        At<f32>(loc14, 0x38) = v11;
-        f32 r4 = Fn_7100533D90(a1, (loc14 + 0x30));
-        u64 xj4_0 = JUNK_X(0);
-        f32 v12 = G_71013BEF18;
-        f32 t7 = r4 + -3.0f;
-        f32 t8 = __builtin_fabsf(t7);
-        u64 m20;
-        if (t8 < v12) {
-            m20 = xj4_0;
-        } else {
-            u64 v13 = self->mUnk20;
-            f32 t9 = 3.0f - r4;
-            u64 v14 = At<u64>((void*)v13, 0x38);
-            f32 t10 = t9 * 0.0f;
-            At<f32>(loc14, 0x20) = t10;
-            At<f32>(loc14, 0x24) = t9;
-            At<f32>(loc14, 0x28) = t10;
-            new ((loc14 + 0x6C)) Result(Fn_Translated80FA14(v14, (loc14 + 0x20)));
-            u32 v15 = self->mUnkE4;
-            u64 m14;
-            u64 m11;
-            EntityBase* ent1 = FindLiveEntityRare((EntityWorld*)a1, v15);
-            if (!ent1) {
-                m11 = 0x0;
+    switch (a2) {
+        case 0:
+            return Fn_7101364DA8(self, a1);
+        case 2: {
+            u32 v5 = self->mUnkE4;
+            u64 m6;
+            u64 m3;
+            EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v5);
+            if (!ent0) {
+                m3 = 0x0;
             } else {
-                u64 m9;
-                u64 m8;
-                u64 v16 = (u64)ent1;
-                m8 = v16;
-                m9 = m8;
-                m11 = m9;
+                u64 m1;
+                u64 m0;
+                u64 v6 = (u64)ent0;
+                m0 = v6;
+                m1 = m0;
+                m3 = m1;
             }
-            m14 = m11;
-            u64 r6 = Fn_CastEntity61E1A4(m14);
-            u64 r7 = Fn_7100216650(r6, a1, (loc14 + 0x6C), 0x1, 0x0, 0x0);
-            m20 = r7;
+            m6 = m3;
+            u64 r2 = Fn_CastEntity61E1A4(m6);
+            At<u32>((void*)r2, 0x108) = 0x1;
+            new ((loc14 + 0x9C)) Result(Fn_Get1364D04(self, a1, 0x0));
+            f32 v9 = At<f32>(loc14, 0xA8);
+            f32 v10 = At<f32>(loc14, 0xB8);
+            At<f32>(loc14, 0x30) = v9;
+            At<f32>(loc14, 0x34) = v10;
+            f32 v11 = At<f32>(loc14, 0xC8);
+            At<f32>(loc14, 0x38) = v11;
+            f32 r4 = Fn_7100533D90(a1, (loc14 + 0x30));
+            u64 xj4_0 = JUNK_X(0);
+            f32 v12 = G_71013BEF18;
+            f32 t7 = r4 + -3.0f;
+            f32 t8 = __builtin_fabsf(t7);
+            u64 m20;
+            if (t8 < v12) {
+                m20 = xj4_0;
+            } else {
+                u64 v13 = self->mUnk20;
+                f32 t9 = 3.0f - r4;
+                u64 v14 = At<u64>((void*)v13, 0x38);
+                f32 t10 = t9 * 0.0f;
+                At<f32>(loc14, 0x20) = t10;
+                At<f32>(loc14, 0x24) = t9;
+                At<f32>(loc14, 0x28) = t10;
+                new ((loc14 + 0x6C)) Result(Fn_Translated80FA14(v14, (loc14 + 0x20)));
+                u32 v15 = self->mUnkE4;
+                u64 m14;
+                u64 m11;
+                EntityBase* ent1 = FindLiveEntityRare((EntityWorld*)a1, v15);
+                if (!ent1) {
+                    m11 = 0x0;
+                } else {
+                    u64 m9;
+                    u64 m8;
+                    u64 v16 = (u64)ent1;
+                    m8 = v16;
+                    m9 = m8;
+                    m11 = m9;
+                }
+                m14 = m11;
+                u64 r6 = Fn_CastEntity61E1A4(m14);
+                u64 r7 = Fn_7100216650(r6, a1, (loc14 + 0x6C), 0x1, 0x0, 0x0);
+                m20 = r7;
+            }
+            return m20;
         }
-        return m20;
-    } else {
-        if ((u32)a2 == 0x1u) {
+        case 1: {
             u64 v19 = self->mUnk20;
             u64 v20 = At<u64>((void*)v19, 0x38);
             u64 r8 = Fn_Frame4D173C_HasLengthXZ(v20);
@@ -301,12 +304,8 @@ u64 Fn_7101364540(Obj1364540* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 m72 = r30;
             }
             return m72;
-        } else {
-            if ((u32)a2 != 0) {
-                return r1;
-            } else {
-                return Fn_7101364DA8(self, a1);
-            }
         }
+        default:
+            return r1;
     }
 }

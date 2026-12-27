@@ -130,7 +130,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
         m1168 = f2;
         m1169 = f3;
     } else {
-        u64 t5 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
         u64 v6 = At<u64>((void*)t7, 0x0);
         u64 m1136;
@@ -681,7 +681,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                                     goto tail8;
                                 }
                                 {
-                                    u64 t98 = (u64)((u64)v49 & 0x1FFFFull);
+                                    u64 t98 = (u32)v49 & 0x1FFFFu;
                                     u64 t100 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t98];
                                     u64 v50 = At<u64>((void*)t100, 0x0);
                                     if (v50 == 0) {
@@ -781,7 +781,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                                 u32 v63 = At<u32>((void*)m242, 0x0);
                                 f32 t104 = __builtin_fabsf(m222);
                                 f32 v64 = At<f32>(G_71013BEE0C, 0);
-                                u64 t105 = (u64)((u64)v63 & 0x1FFFFull);
+                                u64 t105 = (u32)v63 & 0x1FFFFu;
                                 u64 t107 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t105];
                                 u64 v65 = At<u64>((void*)t107, 0x0);
                                 f32 m246;
@@ -950,7 +950,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                             goto tail15;  // warm 9
                         }
                         {
-                            u64 t125 = (u64)((u64)v75 & 0x1FFFFull);
+                            u64 t125 = (u32)v75 & 0x1FFFFu;
                             u64 t127 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t125];
                             u64 v76 = At<u64>((void*)t127, 0x0);
                             if (v76 == 0) {
@@ -1756,7 +1756,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                             m974 = m297;
                             m959 = m508;
                         } else {
-                            u64 t220 = (u64)((u64)v131 & 0x1FFFFull);
+                            u64 t220 = (u32)v131 & 0x1FFFFu;
                             u64 t222 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t220];
                             u64 v132 = At<u64>((void*)t222, 0x0);
                             u64 m943;
@@ -1885,7 +1885,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                                                     m605 = m544;
                                                     m598 = r10;
                                                 } else {
-                                                    u64 t230 = (u64)((u64)v144 & 0x1FFFFull);
+                                                    u64 t230 = (u32)v144 & 0x1FFFFu;
                                                     u64 t232 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t230];
                                                     u64 v145 = At<u64>((void*)t232, 0x0);
                                                     u32 m595;
@@ -2005,7 +2005,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                                                     m669 = m605;
                                                     m662 = m598;
                                                 } else {
-                                                    u64 t239 = (u64)((u64)v158 & 0x1FFFFull);
+                                                    u64 t239 = (u32)v158 & 0x1FFFFu;
                                                     u64 t241 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t239];
                                                     u64 v159 = At<u64>((void*)t241, 0x0);
                                                     u32 m659;
@@ -2131,7 +2131,7 @@ void Fn_710063B188(Obj63B188* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                                                         goto tail49;  // warm 23
                                                     }
                                                     {
-                                                        u64 t248 = (u64)((u64)v172 & 0x1FFFFull);
+                                                        u64 t248 = (u32)v172 & 0x1FFFFu;
                                                         u64 t250 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t248];
                                                         u64 v173 = At<u64>((void*)t250, 0x0);
                                                         if (v173 == 0) {

@@ -16,7 +16,7 @@ struct ObjBDE560 {
 u64 GetBDE560(ObjBDE560* self, u64 a1, f32 f0);
 
 // 0x7100BDE560
-u64 GetBDE560(ObjBDE560* self, u64 a1, f32 f0) {
+[[gnu::cold]] u64 GetBDE560(ObjBDE560* self, u64 a1, f32 f0) {
     const SoundCurve* curve = (const SoundCurve*)((u8*)self->mUnk30 + 0x18);
     return Fn_71000684E0(self, a1, curve->Evaluate(f0, nullptr));
 }

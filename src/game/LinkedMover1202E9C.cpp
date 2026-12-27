@@ -1,18 +1,18 @@
 // build-flags: -fno-builtin-memcpy
-// The message handler of a component that follows a linked entity. Message 0 (activate): marks the
-// 0x5148C30E entity when the component waits in state 4, finds whether its 0x97EE0FEA link is ready (the
-// times and limits follow from that), finds the target through the 0xF29B7124 entity's link and its
-// 0xB207AB0E entity, resets the state and measures the distance to the target. Message 1 (update): in state
-// 0 the start delay runs down; when it is over the 0x21C57D2B entity's record is reset, the transform of the
-// target is taken (turned to face away from the owner, on the ground plane, with a point 3 below), the
-// target is told to start, the component's 0x71019E0980 connections fire, the owner's body is stopped when
-// it still moves, the 0x5148C30E entity is woken and the linked list gets a callback; in the other states
-// the generic update runs. Message 2: the 0x5148C30E entity is released. Names are guesses.
+// The message handler of the script flow GrappleHandSubflow. Message 0 (enter): tells the first person view when the
+// component waits in state 4, finds whether the 0x97EE0FEA component is ready (the times and limits follow from that),
+// takes the target from the lock-on and its 0xB207AB0E entity, resets the state and measures the distance to the
+// target. Message 1 (update): in state 0 the start delay runs down; when it is over the mover's record is reset, the
+// transform of the target is taken (turned to face away from the owner, on the ground plane, with a point 3 below), the
+// target is told to start, the 0x71019E0980 connections fire, the owner's body is stopped when it still moves, the
+// first person view is woken and the linked list gets a callback; in the other states the generic update runs.
+// Message 2 (leave): the first person view is released. Names are guesses.
 // Status M: hand-made states (tools/synth/LinkedMover1202E9C.py, equiv --real --no-step-in with the type
 // functions native): REAL-EQUAL at 93 % / 92 % in 64 states, 20/24 mutations noticed.
 #include "audio/AudioVec.h"
 #include "util/Product.h"
 #include "game/EntityWorld.h"
+#include "game/PlayerAim.h"
 #include "ui/Component.h"
 #include "unk/ParamSet.h"
 
@@ -29,92 +29,86 @@ AudioVec3 LinkedPosition1202E9C(EntityWorld* world, u32 handle) __asm__("_Z20Lin
 void Start6DF444(void* obj, StateContext* ctx, void* entity) __asm__("Fn_71006DF444");
 void Reset1202E9C(void* obj, StateContext* ctx) __asm__("Fn_7100AD76F8");
 void* OwnerBody1202E9C(StateContext* ctx, const ParamSet* params) __asm__("Fn_7100CAC660");
-void* FindParamLinked1202E9C(const ParamSet* params, StateContext* ctx)
-    __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
+void* FindParamLinked1202E9C(const ParamSet* params,
+                             StateContext* ctx) __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
 void PrepareList1202E9C(void* list) __asm__("Fn_7100B58154");
-struct Callback1202E9C {
+struct Callback {
     void* mSelf;
     void (*mFn)(void*);
     u64 m10, m18;
 };
-void AddCallback1202E9C(void* list, Callback1202E9C* cb) __asm__("Fn_7100A907A8");
+void AddCallback1202E9C(void* list, Callback* cb) __asm__("Fn_7100A907A8");
 void OnLinked1202E9C(void* self) __asm__("Fn_7101204D88");
 
 extern const f32 kReadyDelay1202E9C __asm__("g_71013BE4A8");
 extern const f32 kRangeAdd1202E9C __asm__("g_71013BED4C");
 extern u32 gStartState1202E9C __asm__("g_71019E0980");
 
-constexpr u32 kWakeType = 0x5148C30E;
-constexpr u32 kRecordType = 0x21C57D2B;
 constexpr u32 kTargetType = 0xB207AB0E;
 constexpr u32 kLinkType = 0x97EE0FEA;
-constexpr u32 kPathType = 0xF29B7124;
 
-struct Watched1202E9C {
+struct Watched {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Notify(void* from, u32 a);  // 0x10
 };
-struct Body1202E9C {
+struct Body {
     u8 _00[0x18];
-    u64 mFlags;          // 0x18
+    u64 mFlags;  // 0x18
     u8 _20[0x64];
     AudioVec3 mVelocity;  // 0x84
 };
 
-struct Comp1202E9C : CEntityComponent {
+struct GrappleHand : CEntityComponent {
     u8 _28[0x10];
-    s32 m38;                 // 0x38
+    s32 m38;  // 0x38
     u8 _3C[0x44];
-    u8 m80[8];               // 0x80
-    Watched1202E9C* mWatched;  // 0x88
+    u8 m80[8];          // 0x80
+    Watched* mWatched;  // 0x88
     u8 _90[0x40];
-    u32 mState;              // 0xD0
-    u32 mTarget;             // 0xD4
+    u32 mState;   // 0xD0
+    u32 mTarget;  // 0xD4
     u8 _D8[8];
-    f32 mXform[3][4];        // 0xE0
+    f32 mXform[3][4];  // 0xE0
     u8 _110[4];
-    AudioVec3 mBelow;        // 0x114
+    AudioVec3 mBelow;  // 0x114
     u8 _120[8];
-    u8 m128;                 // 0x128
-    u8 mArmed;               // 0x129
+    u8 m128;    // 0x128
+    u8 mArmed;  // 0x129
     u8 _12A[0x12];
-    f32 mDelayMax;           // 0x13C
-    f32 mDelay;              // 0x140
-    f32 m144, m148;          // 0x144
+    f32 mDelayMax;   // 0x13C
+    f32 mDelay;      // 0x140
+    f32 m144, m148;  // 0x144
     u8 _14C[0x10];
-    u8 m15C;                 // 0x15C
-    u8 mLinkReady;           // 0x15D
+    u8 m15C;        // 0x15C
+    u8 mLinkReady;  // 0x15D
     u8 _15E[0x22];
-    void* mMover;            // 0x180
-    u16 m188;                // 0x188
-    u8 m18A;                 // 0x18A
+    void* mMover;  // 0x180
+    u16 m188;      // 0x188
+    u8 m18A;       // 0x18A
     u8 _18B[0x71];
-    u8 mListening;           // 0x1FC
+    u8 mListening;  // 0x1FC
     u8 _1FD[0x17];
-    f32 mRange;              // 0x214
-    u32 m218;                // 0x218
+    f32 mRange;  // 0x214
+    u32 m218;    // 0x218
 };
 
-struct Record1202E9C {
+struct Record {
     u32 mHandle;
     u8 _04[0xC];
     u8 mData[1];  // 0x10
 };
 
-static inline const ParamSet* Params(const CEntityComponent* c) {
-    return (const ParamSet*)c->mEntity;
-}
-static inline const u8* Ref(const CEntityComponent* c) {
-    return c->mEntity->ref;
-}
+static inline const ParamSet* Params(const CEntityComponent* c) { return (const ParamSet*)c->mEntity; }
+static inline const u8* Ref(const CEntityComponent* c) { return c->mEntity->ref; }
 
-void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) __asm__("Fn_7101202E9C");
-void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
+void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) __asm__("Fn_7101202E9C");
+void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     const ParamSet* params = Params(self);
     EntityWorld* world = (EntityWorld*)ctx;
     if (msg == 2) {
-        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kWakeType), kWakeType)) {
+        if (EntityBase* e =
+                FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass)) {
             Wake75F4C0(e, ctx, 1);
             *((u8*)e + 0x3A8) = 0;
         }
@@ -131,7 +125,7 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mDelay = left;
         if (left != 0.0f)
             return;
-        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kRecordType), kRecordType)) {
+        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kMoverClass2), kMoverClass2)) {
             RecordTable* table = world->mRecords;
             u32 h = e->mLinkHandle;
             if (table && h != 0xFFFFFFFF) {
@@ -190,7 +184,7 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mXform[2][0] = 0.0f * n.y - 1.0f * n.x;
         self->mXform[1][0] = 0.0f * n.x - 0.0f * n.z;
         self->mXform[0][0] = 1.0f * n.z - 0.0f * n.y;
-        if (Body1202E9C* body = (Body1202E9C*)OwnerBody1202E9C(ctx, params)) {
+        if (Body* body = (Body*)OwnerBody1202E9C(ctx, params)) {
             AudioVec3& v = body->mVelocity;
             if (!(__builtin_fabsf(v.x) < 1.1920929e-07f && __builtin_fabsf(v.y) < 1.1920929e-07f &&
                   __builtin_fabsf(v.z) < 1.1920929e-07f)) {
@@ -198,11 +192,12 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
                 body->mFlags |= 0x40;
             }
         }
-        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kWakeType), kWakeType))
+        if (EntityBase* e =
+                FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
             Wake75F4C0(e, ctx, 1);
         if (void* linked = FindParamLinked1202E9C(Params(self), ctx)) {
             void* list = (u8*)linked + 0x98;
-            Callback1202E9C cb = {self, OnLinked1202E9C, 0, 0};
+            Callback cb = {self, OnLinked1202E9C, 0, 0};
             PrepareList1202E9C(list);
             AddCallback1202E9C(list, &cb);
             self->mListening = 1;
@@ -213,7 +208,8 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
         return;
 
     if (self->mState == 4 && self->mArmed) {
-        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kWakeType), kWakeType))
+        if (EntityBase* e =
+                FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
             *((u8*)e + 0x3A8) = 1;
     } else {
         self->mArmed = 0;
@@ -227,8 +223,8 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
     self->m148 = -1.0f;
     self->mDelayMax = delay;
     self->mDelay = delay;
-    if (EntityBase* p = FindTypedEntityTwiceOnce(world, params->GetCounted(kPathType), kPathType)) {
-        u32 h = *(u32*)((u8*)p + 0x124);
+    if (EntityBase* p = FindTypedEntityTwiceOnce(world, params->GetCounted(kLockOnClass), kLockOnClass)) {
+        u32 h = ((LockOn*)p)->mOrbitTarget;
         if (h != 0xFFFFFFFF) {
             EntityBase* q = FindAliveEntity(world, h);
             const ParamSet* qp;
@@ -238,7 +234,7 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
             }
         }
     }
-    if (Watched1202E9C* w = self->mWatched)
+    if (Watched* w = self->mWatched)
         w->Notify(self->m80, 1);
     if (self->mState != 0)
         self->mState = 0;
@@ -258,8 +254,8 @@ void Handle1202E9C(Comp1202E9C* self, StateContext* ctx, u32 msg, f32 dt) {
     self->mRange = lsq > 0.0f ? Product(lsq, FastRsqrt(lsq)) + kRangeAdd1202E9C : kRangeAdd1202E9C;
     self->m218 = 0;
 }
-static_assert(__builtin_offsetof(Comp1202E9C, mBelow) == 0x114);
-static_assert(__builtin_offsetof(Comp1202E9C, m144) == 0x144);
-static_assert(__builtin_offsetof(Comp1202E9C, mMover) == 0x180);
-static_assert(__builtin_offsetof(Comp1202E9C, mListening) == 0x1FC);
-static_assert(__builtin_offsetof(Comp1202E9C, mRange) == 0x214);
+static_assert(__builtin_offsetof(GrappleHand, mBelow) == 0x114);
+static_assert(__builtin_offsetof(GrappleHand, m144) == 0x144);
+static_assert(__builtin_offsetof(GrappleHand, mMover) == 0x180);
+static_assert(__builtin_offsetof(GrappleHand, mListening) == 0x1FC);
+static_assert(__builtin_offsetof(GrappleHand, mRange) == 0x214);

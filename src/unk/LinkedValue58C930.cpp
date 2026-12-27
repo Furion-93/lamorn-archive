@@ -35,16 +35,15 @@ struct Source58C930 {
 
 Optional58C930 LinkedValue58C930(const Params58C930* params, EntityWorld* world);  // 0x710058C930
 
-// m: block order: the original moves the found and empty-set checks of the search to the end
 // 0x710058C930
-Optional58C930 LinkedValue58C930(const Params58C930* params, EntityWorld* world) {  // hot
+Optional58C930 LinkedValue58C930(const Params58C930* params, EntityWorld* world) {  // hot 2
     u32 handle = params->GetCounted(0x3F069BE4);  // inline GetCounted
     Optional58C930 r;
     Source58C930* e;
     if (handle == 0xFFFFFFFF ||
         !(e = (Source58C930*)world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
         (e->mFlags & 6) != 2 || e->GetTypeId() != 0x3F069BE4) {
-        r.mHas = false;  // cold
+        r.mHas = false;
     } else {
         r.mValue = e->GetValue(world);
         r.mHas = true;

@@ -52,12 +52,12 @@ u64 InitC2F920(ObjC2F920* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
         f32 l7 = f7;  // cold
         u64 l8 = (u64)(u64)self;  // cold
         u64 l9 = v2;  // cold
-        u64 l10 = a2;  // cold
-        u64 l11 = a3;  // cold
-        u64 l12 = a4;  // cold
-        u64 l13 = a5;  // cold
-        u64 l14 = a6;  // cold
-        u64 l15 = a7;  // cold
+        u32 l10 = a2;  // cold
+        u32 l11 = a3;  // cold
+        u32 l12 = a4;  // cold
+        u32 l13 = a5;  // cold
+        u32 l14 = a6;  // cold
+        u32 l15 = a7;  // cold
         u64 l16 = (u64)v1;  // cold
         u64 l17 = v2;  // cold
         for (;;) {  // cold
@@ -187,7 +187,7 @@ u64 InitC2F920(ObjC2F920* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
         m207 = m27;
     } else {
         u64 m202;
-        u64 l19 = m27;
+        u32 l19 = m27;
         u64 l20 = m28;
         u64 l21 = m20;
         for (;;) {
@@ -616,7 +616,7 @@ u64 InitC2F920(ObjC2F920* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                         At<u64>(loc8, 0x10) = v98;
                                         u64 v99 = (u64)(s32)At<u32>((void*)v98, 0x108);
                                         u32 m102;
-                                        u64 m103;
+                                        u32 m103;
                                         if ((u32)v99 == 0) {
                                             m102 = 0x0;  // cold
                                             m103 = v99;  // cold
@@ -927,7 +927,7 @@ u64 InitC2F920(ObjC2F920* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                 At<u64>(loc8, 0x10) = v149;
                                 u64 v150 = (u64)(s32)At<u32>((void*)v149, 0x108);
                                 u32 m141;
-                                u64 m142;
+                                u32 m142;
                                 if ((u32)v150 == 0) {
                                     m141 = 0x0;  // cold
                                     m142 = v150;  // cold
@@ -1242,7 +1242,7 @@ u64 InitC2F920(ObjC2F920* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                     At<u64>(loc8, 0x10) = v203;
                                     u64 v204 = (u64)(s32)At<u32>((void*)v203, 0x108);
                                     u32 m180;
-                                    u64 m181;
+                                    u32 m181;
                                     if ((u32)v204 == 0) {
                                         m180 = 0x0;  // cold
                                         m181 = v204;  // cold

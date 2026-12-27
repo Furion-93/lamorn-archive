@@ -199,7 +199,7 @@ u32 Fn_71002C18D8(Obj2C18D8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                         u32 t27 = (u32)((u32)v5 - 0x1u);
                         f32 v13 = G_71013BE54C;
                         f32 l4 = m12;
-                        u64 l5 = (u64)(u32)a1;
+                        u32 l5 = (u64)(u32)a1;
                         for (;;) {
                             u32 t28 = (u32)((u32)l5 + 0x1u);
                             Floats3f r5 = Fn_FramePoints2C14F0_WorldPoint(self, (u64)t28);

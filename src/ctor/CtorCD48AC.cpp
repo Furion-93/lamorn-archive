@@ -241,8 +241,8 @@ u32 Fn_7100CD48AC(ObjCD48AC* self, u8* a1) {
                         goto tail25;
                     }
                     {
-                        u64 t23 = (u64)((u64)v59 & 0x1FFFFull);
-                        u64 t24 = (u64)((u64)(u64)a1 + (t23 << 4));
+                        u64 t23 = (u32)v59 & 0x1FFFFu;
+                        u64 t24 = (u64)&((u8 (*)[16])((u64)a1))[t23];
                         u64 t25 = (u64)((u8*)t24) + 0x570160ull;
                         u64 v60 = At<u64>((void*)t25, 0x0);
                         if (v60 == 0) {

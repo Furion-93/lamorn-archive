@@ -26,18 +26,21 @@ Floats3f Fn_7100686CD0(Obj686CD0* self) __asm__("Fn_7100686CD0");
 
 // 0x7100686CD0
 Floats3f Fn_7100686CD0(Obj686CD0* self) {
+    f32 m2;
     u32 v0 = self->mUnk350;
-    u32 v1 = self->mUnk2C0;
     f32 m0;
     f32 m1;
-    f32 m2;
-    u64 m4;
+    u32 v1 = self->mUnk2C0;
     if (v0 != 0 && v1 != 0) {
         f32 v2 = self->mUnk34C;  // cold
+        asm volatile("" : : "r"(self));  // cold
         f32 v3 = self->mUnk348;  // cold
+        asm volatile("" : : "r"(self));  // cold
         f32 t0 = self->mUnk344 - self->mUnk2B4;  // cold
+        asm("" : "+w"(t0));  // cold
         f32 v6 = self->mUnk2B8;  // cold
         f32 v7 = self->mUnk2BC;  // cold
+        asm volatile("" : : "w"(v7));  // cold
         f32 t1 = v3 - v6;  // cold
         f32 t2 = v2 - v7;  // cold
         f32 r0 = GetFrameTime();  // cold
@@ -53,12 +56,10 @@ Floats3f Fn_7100686CD0(Obj686CD0* self) {
         m0 = t10;  // cold
         m1 = t11;  // cold
         m2 = t2 * vgetq_lane_f32(t9, 0);  // cold
-        m4 = 0;  // cold
     } else {
         m0 = 0.0f;
         m1 = 0.0f;
         m2 = 0.0f;
-        m4 = (u64)self;
     }
     return {m0, m1, m2};
 }

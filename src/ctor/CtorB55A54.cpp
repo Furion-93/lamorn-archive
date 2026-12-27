@@ -469,7 +469,7 @@ Pair2 Fn_7100B55A54(ObjB55A54* self) {
                         u64 l6 = m101;
                         u64 l7 = t18;
                         u64 l8 = t20;
-                        u64 l9 = (u64)m104;
+                        u32 l9 = (u64)m104;
                         for (;;) {
                             Pair2 p10 = Fn_71012795F0(self);
                             u64 r10 = p10.x;

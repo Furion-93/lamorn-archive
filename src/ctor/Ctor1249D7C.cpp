@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 struct Obj1249D7C {
@@ -13,6 +14,7 @@ void Fn_7101249D7C(Obj1249D7C* self) __asm__("Fn_7101249D7C");
 
 // 0x7101249D7C
 void Fn_7101249D7C(Obj1249D7C* self) {
-    At<u64>(self, 0x524) = self->mUnk608;
+    u8* p = Opaque((u8*)self + 0x524);
+    At<u64>(p, 0) = self->mUnk608;
     self->mUnk52C = FloatBits(0.2f);
 }

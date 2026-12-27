@@ -14,10 +14,11 @@ void InitB8DD9C(ObjB8DD9C* self);
 
 // 0x7100B8DD9C
 void InitB8DD9C(ObjB8DD9C* self) {
-    alignas(8) u8 loc8[0x18];
+    alignas(4) u8 loc8b[0x8];
+    alignas(8) u8 loc8[0x10];
+    At<u64>(loc8b, 0x0) = self->mUnk18;
     u64 v0 = self->mUnk10;
-    At<u64>(loc8, 0x10) = self->mUnk18;
-    At<void*>(loc8, 0) = (loc8 + 0x10);
+    At<void*>(loc8, 0) = (loc8b);
     At<u64>(loc8, 0x8) = 1;
     AppendNonNull110DC0(v0, loc8);
 }

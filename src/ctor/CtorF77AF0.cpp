@@ -200,8 +200,8 @@ u64 Fn_7100F77AF0(ObjF77AF0* self, u8* a1, u8* a2) {
                                     m91 = 0x0;  // cold
                                     m89 = r1;  // cold
                                 } else {
-                                    u64 t15 = (u64)((u64)v27 & 0x1FFFFull);  // cold
-                                    u64 t16 = (u64)((u64)(u64)m58 + (t15 << 4));  // cold
+                                    u64 t15 = (u32)v27 & 0x1FFFFu;  // cold
+                                    u64 t16 = (u64)&((u8 (*)[16])((u64)m58))[t15];  // cold
                                     u64 t17 = (u64)((u8*)t16) + 0x570160ull;  // cold
                                     u64 v28 = At<u64>((void*)t17, 0x0);  // cold
                                     u64 m83;  // cold

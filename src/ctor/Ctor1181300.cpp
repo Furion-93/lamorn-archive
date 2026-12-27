@@ -13,53 +13,29 @@ struct Obj1181300 {
 
 f32 Get1181300(Obj1181300* self);
 
+struct Item117F858 {
+    u64 mUnk00;
+    u64 mObject;
+};
+
 // 0x7101181300
-f32 Get1181300(Obj1181300* self) {
+[[gnu::cold]] f32 Get1181300(Obj1181300* self) {
     u64 v0 = self->mUnk08;
     u64 r0 = ((u64 (*)(u64))VtableEntry(v0, 0x60))(v0);
     u64 v3 = (u64)(s32)At<u32>(r0, 0);
-    f32 m26;
-    u64 v4 = At<u64>(r0, 0x8);
-    u8* e1 = (u8*)((u64)((u8*)v4 + (v3 << 4)));
-    if ((u8*)v4 == e1) {
-        m26 = 0.0f;  // cold
-    } else {
-        f32 m18;
-        f32 l0 = 0.0f;
-        u8* l2 = (u8*)(v4);
-        for (;;) {
-            u64 v5 = At<u64>(l2, 0x8);
-            u64 r1 = ((u64 (*)(u64))VtableEntry(v5, 0x20))(v5);
-            u64 r2 = ((u64 (*)(u64))VtableEntry(r1, 0xA0))(r1);
-            f32 m11;
-            if ((((u32)r2 >> 0) & 1) == 0) {
-                m11 = l0;
-            } else {
-                u64 v10 = At<u64>(l2, 0x8);
-                u64 r3 = ((u64 (*)(u64))VtableEntry(v10, 0x20))(v10);
-                u64 r4 = ((u64 (*)(u64))VtableEntry(r3, 0xB8))(r3);
-                f32 m4;
-                if ((((u32)r4 >> 0) & 1) == 0) {
-                    m4 = l0;
-                } else {
-                    u64 v15 = At<u64>(l2, 0x8);
-                    u64 r5 = ((u64 (*)(u64))VtableEntry(v15, 0x20))(v15);
-                    f32 r6 = ((f32 (*)(u64))VtableEntry(r5, 0xD0))(r5);
-                    u64 xj6_0 = JUNK_X(0);
-                    m4 = ((l0 - r6) >= 0.0f) ? l0 : r6;
-                }
-                m11 = m4;
+    Item117F858* item = (Item117F858*)At<u64>(r0, 0x8);
+    Item117F858* end = item + v3;
+    f32 total = 0.0f;
+    for (; item != end; ++item) {
+        u64 p = ((u64 (*)(u64))VtableEntry(item->mObject, 0x20))(item->mObject);  // count 3000
+        if (((u64 (*)(u64))VtableEntry(p, 0xA0))(p) & 1) {  // count 3000
+            u64 q = ((u64 (*)(u64))VtableEntry(item->mObject, 0x20))(item->mObject);  // count 3000
+            if (((u64 (*)(u64))VtableEntry(q, 0xB8))(q) & 1) {  // count 3000
+                u64 o = ((u64 (*)(u64))VtableEntry(item->mObject, 0x20))(item->mObject);  // count 3000
+                f32 v = ((f32 (*)(u64))VtableEntry(o, 0xD0))(o);  // count 3000
+                total = ((total - v) >= 0.0f) ? total : v;  // count 3000
             }
-            u8* nl2 = l2 + 0x10;
-            if (nl2 != e1) {
-                l0 = m11;
-                l2 = nl2;
-                continue;
-            }
-            m18 = m11;
-            break;
         }
-        m26 = m18;
     }
-    return m26;
+    return total;
 }

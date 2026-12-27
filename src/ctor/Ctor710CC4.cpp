@@ -25,7 +25,7 @@ u64 Init710CC4(Obj710CC4* self, u8* a1);
 u64 Init710CC4(Obj710CC4* self, u8* a1) {
     u32 v0 = self->mUnk18;
     self->mUnk92 = 0;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)]);
+    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
     u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)At<u32>(v1, 0xDC) & 0x1FFFFull)]);
@@ -34,7 +34,7 @@ u64 Init710CC4(Obj710CC4* self, u8* a1) {
     u64 v9 = At<u64>(At<u8*>(v5, 0xA8), 0x8);
     u64 m0;
     if (v9 != 0) {
-        u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk18 & 0x1FFFFull)]);  // warm 10
+        u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk18 & 0x1FFFFu)]);  // warm 10
         u64 v11 = At<u64>(t8, 0);  // warm 10
         ((void (*)(u64))VtableEntry(v11, 0x10))(v11);  // warm 10
         u64 r3 = Fn_7100710E10(At<u64>(At<u8*>(v11, 0x20), 0x90));  // warm 10
@@ -54,7 +54,7 @@ u64 Init710CC4(Obj710CC4* self, u8* a1) {
         m18 = 0;  // cold
         m16 = m0;  // cold
     } else {
-        u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v17 & 0x1FFFFull)]);
+        u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v17 & 0x1FFFFu)]);
         u64 v18 = At<u64>(t13, 0);
         u64 m14;
         u64 m12;

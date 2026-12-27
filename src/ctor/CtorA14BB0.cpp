@@ -137,7 +137,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
             m8 = f4;
         } else {
             u32 v15 = self->mUnk48;
-            u64 t9 = (u64)((u64)v15 & 0x1FFFFull);
+            u64 t9 = (u32)v15 & 0x1FFFFu;
             u64 t10 = (u64)((Stride<16>*)(u64)a1 + t9);
             u64 t11 = (u64)((u8*)t10) + 0x570160ull;
             u64 v16 = At<u64>((void*)t11, 0x0);
@@ -164,7 +164,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
     {
         u32 v1 = self->mUnk48;
         u32 v2 = self->mUnk4C;
-        u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t0 = (u32)v1 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v3 = At<u64>((void*)t2, 0x0);
@@ -230,7 +230,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
             m45 = m26;
             goto tail1;
         }
-        u64 t12 = (u64)((u64)v20 & 0x1FFFFull);
+        u64 t12 = (u32)v20 & 0x1FFFFu;
         u64 t13 = (u64)((Stride<16>*)(u64)a1 + t12);
         u64 t14 = (u64)((u8*)t13) + 0x570160ull;
         u64 v21 = At<u64>((void*)t14, 0x0);
@@ -359,7 +359,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
     tail4:;
     {
         u32 v41 = At<u32>((void*)m104, 0xC0);
-        u64 t21 = (u64)((u64)v41 & 0x1FFFFull);
+        u64 t21 = (u32)v41 & 0x1FFFFu;
         u64 t22 = (u64)((Stride<16>*)(u64)a1 + t21);
         u64 t23 = (u64)((u8*)t22) + 0x570160ull;
         u64 v42 = At<u64>((void*)t23, 0x0);
@@ -434,7 +434,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
         u32 v62 = (u32)self->mUnk50;
         if (!(v62 == 0)) {
             u32 v63 = self->mUnk48;
-            u64 t35 = (u64)((u64)v63 & 0x1FFFFull);
+            u64 t35 = (u32)v63 & 0x1FFFFu;
             u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
             u64 v64 = At<u64>((void*)t37, 0x0);
             u64 v65 = At<u64>((void*)v64, 0x0);
@@ -549,7 +549,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
             u64 m191;
             if (v85 != 0) {
                 u32 v86 = self->mUnk48;
-                u64 t51 = (u64)((u64)v86 & 0x1FFFFull);
+                u64 t51 = (u32)v86 & 0x1FFFFu;
                 u64 t53 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t51];
                 u64 v87 = At<u64>((void*)t53, 0x0);
                 u64 v88 = At<u64>((void*)v87, 0x0);
@@ -602,7 +602,7 @@ u64 InitA14BB0(ObjA14BB0* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4) 
         u64 m217;
         if (v94 != 0) {
             u32 v95 = self->mUnk48;
-            u64 t54 = (u64)((u64)v95 & 0x1FFFFull);
+            u64 t54 = (u32)v95 & 0x1FFFFu;
             u64 t56 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t54];
             u64 v96 = At<u64>((void*)t56, 0x0);
             u64 v97 = At<u64>((void*)v96, 0x0);

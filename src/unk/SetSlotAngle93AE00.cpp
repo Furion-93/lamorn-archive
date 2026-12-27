@@ -1,23 +1,15 @@
-// Stores an angle wrapped into [0, 2pi) in the slot of an id. Names are guesses.
-#include "types.h"
+// SNAC_SetArmParamAlignmentOffsetAngle: sets the angle at which a nanite arm lines up, wrapped into 0..2 pi. Names are
+// guesses, except that of the script function.
+#include "ai/NaniteArms.h"
 
-struct Slot93AE58 {
-    s32 mId;
-    f32 mAngle;  // 0x04
-    u8 mUnk08[4];
-};
-
-struct SlotOwner93AE58;
-
-Slot93AE58* FindOrAddSlot93AE58(SlotOwner93AE58* self, s32 id);  // 0x710093AE58
-
-void SetSlotAngle93AE00(SlotOwner93AE58* self, s32 id, const f32* angle);  // 0x710093AE00
+void SetAlignmentOffsetAngle(NaniteArms* self, s32 arm,
+                             const f32* angle) __asm__("_Z18SetSlotAngle93AE00P15SlotOwner93AE58iPKf");
 
 // 0x710093AE00
-[[gnu::cold]] void SetSlotAngle93AE00(SlotOwner93AE58* self, s32 id, const f32* angle) {
-    if (Slot93AE58* slot = FindOrAddSlot93AE58(self, id)) {
+[[gnu::cold]] void SetAlignmentOffsetAngle(NaniteArms* self, s32 arm, const f32* angle) {
+    if (ArmAlignment* alignment = FindOrAddAlignment(self, arm)) {
         f32 a = *angle;
         f32 r = a - (f32)(s32)(a * 0.159154937f) * 6.28318548f;
-        slot->mAngle = r < 0.0f ? r + 6.28318548f : r;
+        alignment->mOffsetAngle = r < 0.0f ? r + 6.28318548f : r;
     }
 }

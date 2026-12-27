@@ -54,7 +54,7 @@ u64 InitCFF19C(ObjCFF19C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
         m31 = 0x0;  // cold
         m29 = r0;  // cold
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -107,7 +107,7 @@ u64 InitCFF19C(ObjCFF19C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
         m64 = 0x0;  // warm 1
         m62 = m29;  // warm 1
     } else {
-        u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t4 = (u32)v6 & 0x1FFFFu;
         u64 t5 = (u64)((Stride<16>*)(u64)a1 + t4);
         u64 t6 = (u64)((u8*)t5) + 0x570160ull;
         u64 v7 = At<u64>((void*)t6, 0x0);
@@ -160,7 +160,7 @@ u64 InitCFF19C(ObjCFF19C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
         m97 = 0x0;  // warm 1
         m95 = m62;  // warm 1
     } else {
-        u64 t8 = (u64)((u64)v12 & 0x1FFFFull);
+        u64 t8 = (u32)v12 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v13 = At<u64>((void*)t10, 0x0);
@@ -246,8 +246,8 @@ u64 InitCFF19C(ObjCFF19C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
                     m161 = m95;
                 } else {
                     u32 v34 = self->mUnkC8;
-                    u64 t15 = (u64)((u64)v34 & 0x1FFFFull);
-                    u64 t16 = (u64)((u64)(u64)a1 + (t15 << 4));
+                    u64 t15 = (u32)v34 & 0x1FFFFu;
+                    u64 t16 = (u64)&((u8 (*)[16])((u64)a1))[t15];
                     u64 t17 = (u64)((u8*)t16) + 0x570160ull;
                     u64 v35 = At<u64>((void*)t17, 0x0);
                     u64 v36 = At<u64>((void*)v35, 0x0);
@@ -307,10 +307,10 @@ u64 InitCFF19C(ObjCFF19C* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3, 
                         f32 v51 = At<f32>(loc8, 0x10);
                         f32 v52 = At<f32>(loc8, 0x14);
                         u32 v53 = (u32)At<u8>((void*)v39, 0xE0);
-                        u64 m113;
+                        u32 m113;
                         u64 l0 = 0x0;
                         u64 l1 = (u64)((u64)v39 + 0x28);
-                        u64 l2 = (u64)v53;
+                        u32 l2 = (u64)v53;
                         u64 l3 = 0x0;
                         for (;;) {
                             if ((((u32)l2 >> 0) & 1) == 0) {

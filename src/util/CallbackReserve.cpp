@@ -44,63 +44,63 @@ void ReserveCallbacks60C5EC(CallbackArray* a, u64 count);  // 0x710060C5EC
 void ReserveCallbacks5F5AF0(CallbackArray* a, u64 count);  // 0x71005F5AF0
 
 // 0x7100532C18
-void ReserveCallbacks532C18(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks532C18(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x71006F8104
-void ReserveCallbacks6F8104(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks6F8104(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x710067E228
-void ReserveCallbacks67E228(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks67E228(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x71006394A8
-void ReserveCallbacks6394A8(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks6394A8(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x710063608C
-void ReserveCallbacks63608C(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks63608C(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x7100619EC8
-void ReserveCallbacks619EC8(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks619EC8(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x71005C5C40
-void ReserveCallbacks5C5C40(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks5C5C40(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x7100532DC0
-void ReserveCallbacks532DC0(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks532DC0(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x71005329A4
-void ReserveCallbacks5329A4(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks5329A4(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x710049E078
-void ReserveCallbacks49E078(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks49E078(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x7100447AB0
-void ReserveCallbacks447AB0(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks447AB0(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x71002ED508
-void ReserveCallbacks2ED508(CallbackArray* a, u64 count) {
-    ReserveEmptyCallbacks<true>(a, count);
+void ReserveCallbacks2ED508(CallbackArray* a, u64 count) {  // hot 100000
+    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
 }
 
 // 0x71006F8540

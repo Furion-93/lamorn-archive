@@ -79,7 +79,7 @@ Ret41FA40 Fn_710041FA40(Obj41FA40* self) {
         RawMemcpy(&ret, kIdentity, 0x30);  // cold
         return ret;  // cold
     }
-    u64 t9 = (u64)v7 & 0x1FFFFull;
+    u64 t9 = (u32)v7 & 0x1FFFFu;
     u8* t11 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t9]);
     u64 v8 = At<u64>(t11, 0);
     if (v8 == 0) {
@@ -153,7 +153,7 @@ Ret41FA40 Fn_710041FA40(Obj41FA40* self) {
         RawMemcpy(&ret, kIdentity, 0x30);  // cold
         return ret;  // cold
     }
-    u64 t21 = (u64)v20 & 0x1FFFFull;
+    u64 t21 = (u32)v20 & 0x1FFFFu;
     u8* t23 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t21]);
     u64 v21 = At<u64>(t23, 0);
     if (v21 == 0) {

@@ -34,19 +34,19 @@ void Fn_71008189E8(Obj8189E8* self, u64 a1) __asm__("Fn_71008189E8");
 void Fn_71008189E8(Obj8189E8* self, u64 a1) {
     Fn_710050D16C(self, a1);
     self->mVtable = Vtable_71017FE620;
-    self->mUnk18 = G_71017FE690;
+    self->mUnk18 = (Vtable_71017FE620 + 0x70);
     InitWatcher50D1AC((u8*)self + 0x20, (u8*)self + 0x18);
     self->mUnk40 = 0;
     self->mUnk44 = 0;
     self->mUnk48 = 0;
-    self->mUnk70 = (u8*)self + 0x50;
     self->mUnk60 = 0;
     self->mUnk68 = 0;
+    self->mUnk70 = (u8*)self + 0x50;
     RawMemcpy((u8*)self + 0x78, kIdentity, 0x30);
     At<u64>(self, 0xB4) = 0;
     u64 v0 = At<u64>(kUnitScale, 0);
     u32 v1 = At<u32>(kUnitScale, 0x8);
-    At<u64>(self, 0xB9) = 0;
     self->mUnkA8 = v0;
     self->mUnkB0 = v1;
+    At<u64>(self, 0xB9) = 0;
 }

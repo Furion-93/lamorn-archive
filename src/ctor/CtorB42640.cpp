@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 u64 Fn_7100B42744(u64, u64) __asm__("Fn_7100B42744");
@@ -22,7 +23,7 @@ u64 Fn_7100B42640(ObjB42640* self, u64 a1) {
     if ((u32)(v0 + 1) == 0) {
         return CEntityComponent_SendState(self, 0xFADEBED5, a1);
     }
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     if (v1 == 0) {
@@ -41,11 +42,7 @@ u64 Fn_7100B42640(ObjB42640* self, u64 a1) {
     }
     u8* r6 = (u8*)Fn_7100B42744(v1, a1);
     if (r6 != 0) {
-        u8* v6 = At<u8*>(r6, 0x20);  // cold
-        At<u32>(loc8, 0) = At<u32>(r6, 0x18);  // cold
-        u64 v8 = At<u64>(v6, 0x38);  // cold
-        At<u8>(loc8, 0x34) = 1;  // cold
-        RawMemcpy(loc8 + 0x4, v8, 0x30);  // cold
+        new (loc8) SourceTransform(At<u32>(r6, 0x18), At<u64>(At<u8*>(r6, 0x20), 0x38));  // cold
         u64 r8 = SendStateFrom(self, 0xFADEBED5, a1, loc8);  // cold
         return r8;  // cold
     }

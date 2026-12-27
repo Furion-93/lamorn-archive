@@ -40,7 +40,7 @@ u32 Fn_7100C0A5C0(ObjC0A5C0* self, u8* a1) {
         m47 = 0;
     } else {
         u8* v1 = (u8*)self->mUnk20;
-        u64 t0 = (u64)self->mUnk94 & 0x1FFFFull;
+        u64 t0 = (u32)self->mUnk94 & 0x1FFFFu;
         u8* v3 = At<u8*>(v1, 0x38);
         u8* v4 = (u8*)self->mUnk30;
         f32 v5 = At<f32>(frame, 0);
@@ -103,7 +103,7 @@ u32 Fn_7100C0A5C0(ObjC0A5C0* self, u8* a1) {
             if (!(t12 > t13)) {
                 u32 m20;
                 if (m8 != 0) {
-                    u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk9C & 0x1FFFFull)]);
+                    u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk9C & 0x1FFFFu)]);
                     u64 v22 = At<u64>(t16, 0);
                     u64 v24 = (u64)VtableEntry(v22, 0x10);
                     ((void (*)(u64, f32, f32, f32, f32))v24)(v22, v16, v17, t12, t13);

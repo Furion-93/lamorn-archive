@@ -18,41 +18,41 @@ AllocSize Fn_7100B1F744(CInputStream& in) {
     AllocSize sum;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x37F02395:  // cold
-            acc = Fn_7100B1F950(&acc, in);  // cold
-            break;  // cold
-        case 0x600D7A27:  // cold
-            acc = Fn_710081DE00(&acc, in);  // cold
-            break;  // cold
-        case 0x2C3038C2:  // cold
-            acc = Fn_71007C5680(&acc, in, size);  // cold
-            break;  // cold
-        case 0xA4B9C1DD:  // cold
-            acc = Fn_71007C5680(&acc, in, size);  // cold
-            break;  // cold
-        case 0x481744EC:  // cold
-            acc = Fn_71007C5680(&acc, in, size);  // cold
-            break;  // cold
-        case 0x8A1A4FF3:  // cold
-            acc = Fn_7100B1FA10(&acc, in);  // cold
-            break;  // cold
-        case 0xD3CEE1BC:  // cold
-            r = Fn_7100B1F8F0(in);  // cold
-            sum.mAlign = acc.mAlign;  // cold
-            if (r.mSize != 0) {  // cold
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {  // cold
+        u32 id = in.ReadLong();  // count 3000
+        u16 size = in.ReadShort();  // count 3000
+        switch (id) {  // count 3000
+        case 0x37F02395:
+            acc = Fn_7100B1F950(&acc, in);
+            break;
+        case 0x600D7A27:
+            acc = Fn_710081DE00(&acc, in);
+            break;
+        case 0x2C3038C2:
+            acc = Fn_71007C5680(&acc, in, size);
+            break;
+        case 0xA4B9C1DD:
+            acc = Fn_71007C5680(&acc, in, size);
+            break;
+        case 0x481744EC:
+            acc = Fn_71007C5680(&acc, in, size);
+            break;
+        case 0x8A1A4FF3:
+            acc = Fn_7100B1FA10(&acc, in);
+            break;
+        case 0xD3CEE1BC:
+            r = Fn_7100B1F8F0(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // count 10
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // count 10
+            } else {
                 sum.mSize = acc.mSize;
             }
-            acc = sum;  // cold
-            break;  // cold
-        default:  // cold
-            in.Skip(size);  // cold
-            break;  // cold
+            acc = sum;
+            break;
+        default:
+            in.Skip(size);  // count 3000
+            break;  // count 3000
         }
     }
     return acc;

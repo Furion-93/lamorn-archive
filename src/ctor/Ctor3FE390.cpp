@@ -32,7 +32,7 @@ u32 Fn_71003FE390(Obj3FE390* self, u64 a1, u64 a2, u64 a3, Arg4_3FE390* a4) {
         if ((u32)(v1 + 1) == 0) {
             return 1;
         } else {
-            u64 t0 = (u64)v1 & 0x1FFFFull;
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u8* t2 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t0]);
             u8* v2 = At<u8*>(t2, 0);
             u32 m95;
@@ -101,7 +101,7 @@ u32 Fn_71003FE390(Obj3FE390* self, u64 a1, u64 a2, u64 a3, Arg4_3FE390* a4) {
                             if ((u32)(v11 + 1) == 0) {
                                 m71 = 1;
                             } else {
-                                u64 t12 = (u64)v11 & 0x1FFFFull;
+                                u64 t12 = (u32)v11 & 0x1FFFFu;
                                 u8* t14 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t12]);
                                 u64 v12 = At<u64>(t14, 0);
                                 u32 m65;

@@ -38,20 +38,12 @@ u64 GetF3F6D0(ObjF3F6D0* self, u8* a1) {  // hot 100000
             u64 r1 = Fn_7100F3F6D0(self, At<u64>(frame, 0));
             u64 v4 = At<u64>(frame, 0x8);
             u32 m1;
-            bool again;
-#pragma nounroll
-            do {  // warm
-                u32 t5 = __atomic_load_n(&At<u32>(v4, 0x8), __ATOMIC_ACQUIRE);  // warm
-                u32 t6 = t5 - 1;  // warm
-                u32 t7 = t5;  // warm
-                u32 t8 = (u32)!__atomic_compare_exchange_n(&At<u32>(v4, 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm
-                again = t8 != 0;  // warm
-                m1 = t6;  // warm
-            } while (again);  // warm
+            m1 = __atomic_sub_fetch(&At<u32>(v4, 0x8), 1, __ATOMIC_ACQ_REL);
             if ((s32)m1 <= 0) {
                 u64 v5 = At<u64>(frame, 0x8);  // cold
                 ((void (*)(u64, u64))VtableEntry(v5, 0x8))(v5, r1);  // cold
             }
+            asm volatile("" ::: "memory");
             m13 = r1;
         }
         m19 = m13;

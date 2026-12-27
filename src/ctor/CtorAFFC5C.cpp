@@ -40,54 +40,51 @@ void Fn_7100AFFC5C(ObjAFFC5C* self, Arg1_AFFC5C* a1, Arg2_AFFC5C* a2, Arg3_AFFC5
 
 // 0x7100AFFC5C
 void Fn_7100AFFC5C(ObjAFFC5C* self, Arg1_AFFC5C* a1, Arg2_AFFC5C* a2, Arg3_AFFC5C* a3) {
-    alignas(16) u8 frame[0x50];
+    alignas(16) u8 loc30[0x20];
+    alignas(16) u8 loc0[0x30];
     if (a2->mUnk18 != 0) {
         Fn_7100019F00(a2);  // cold
     }
     a2->mUnk18 = 0;
-    if (a1->mUnk00 == 0) {
-        if (a1->mUnk08 != 0) {
-            u64 v3 = self->mUnk20;  // warm 1
-            u64 v4 = At<u64>(gLoader, 0);  // warm 1
-            u64 r1 = ContextOf(v3);  // warm 1
-            InitEntry534318(frame, 0x47454E50, a1, r1, 0);  // warm 1
-            new (frame + 0x30) Result(LoadAsset6DCDA8(v4, frame));  // warm 1
-            Fn_7100AFFD80(a2, frame + 0x30);  // warm 1
-            if (At<u8>(frame, 0x48) != 0) {
-                Fn_7100019F00(frame + 0x30);  // warm 1
-            }
-            if (a2->mUnk18 != 0) {
-                At<u64>(frame, 0) = 0x200000001;  // warm 1
-                u32 r6 = GetMask();  // warm 1
-                u64 r7 = Fn_71006DCB30(a2, frame, 0, 0, 0, (u64)r6, 0.0f);  // warm 1
-                u64 v7 = a3->mUnk00;  // warm 1
-                if (v7 != r7) {  // warm 1
-                    a3->mUnk00 = r7;  // warm 1
-                    if (v7 != 0) {
-                        ((u64 (*)(u64))VtableEntry(v7, 0x8))(v7);  // warm 1
-                    }
+    if (a1->mUnk00 != 0) {
+        u64 v11 = At<u64>(gLoader, 0);
+        u64 r9 = ContextOf((u64)(self->mUnk20));
+        InitEntry534318(loc0, 0x47454E50, a1, r9, 0);
+        new (loc30) Result(LoadAsset6DCDA8(v11, loc0));
+        Fn_7100AFFD80(a2, loc30);
+        if (At<u8>(loc30, 0x18) != 0) {
+            Fn_7100019F00(loc30);
+        }
+        if (a2->mUnk18 != 0) {
+            At<u64>(loc0, 0x0) = 0x200000001;
+            u32 r14 = GetMask();
+            u64 r15 = Fn_71006DCB30(a2, loc0, 0, 0, 0, (u64)r14, 0.0f);
+            u64 v14 = a3->mUnk00;
+            if (v14 != r15) {
+                a3->mUnk00 = r15;  // count 1
+                if (v14 != 0) {  // count 1
+                    ((u64 (*)(u64))VtableEntry(v14, 0x8))(v14);  // count 1
                 }
             }
         }
-    } else {
-        u64 v10 = self->mUnk20;
-        u64 v11 = At<u64>(gLoader, 0);
-        u64 r9 = ContextOf(v10);
-        InitEntry534318(frame, 0x47454E50, a1, r9, 0);
-        new (frame + 0x30) Result(LoadAsset6DCDA8(v11, frame));
-        Fn_7100AFFD80(a2, frame + 0x30);
-        if (At<u8>(frame, 0x48) != 0) {
-            Fn_7100019F00(frame + 0x30);
+    } else if (a1->mUnk08 != 0) {
+        u64 v4 = At<u64>(gLoader, 0);  // cold
+        u64 r1 = ContextOf((u64)(self->mUnk20));  // cold
+        InitEntry534318(loc0, 0x47454E50, a1, r1, 0);  // cold
+        new (loc30) Result(LoadAsset6DCDA8(v4, loc0));  // cold
+        Fn_7100AFFD80(a2, loc30);  // cold
+        if (At<u8>(loc30, 0x18) != 0) {  // cold
+            Fn_7100019F00(loc30);  // cold
         }
-        if (a2->mUnk18 != 0) {
-            At<u64>(frame, 0) = 0x200000001;
-            u32 r14 = GetMask();
-            u64 r15 = Fn_71006DCB30(a2, frame, 0, 0, 0, (u64)r14, 0.0f);
-            u64 v14 = a3->mUnk00;
-            if (v14 != r15) {
-                a3->mUnk00 = r15;  // warm 1
-                if (v14 != 0) {
-                    ((u64 (*)(u64))VtableEntry(v14, 0x8))(v14);  // warm 1
+        if (a2->mUnk18 != 0) {  // cold
+            At<u64>(loc0, 0x0) = 0x200000001;  // cold
+            u32 r6 = GetMask();  // cold
+            u64 r7 = Fn_71006DCB30(a2, loc0, 0, 0, 0, (u64)r6, 0.0f);  // cold
+            u64 v7 = a3->mUnk00;  // cold
+            if (v7 != r7) {  // cold
+                a3->mUnk00 = r7;  // cold
+                if (v7 != 0) {  // cold
+                    ((u64 (*)(u64))VtableEntry(v7, 0x8))(v7);  // cold
                 }
             }
         }

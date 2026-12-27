@@ -76,10 +76,10 @@ u64 InitC14914(ObjC14914* self, u64 a1, u8* a2) {
     if ((s32)(u32)v10 >= (s32)self->mUnkF64) {
         return r2;  // warm 1
     }
+    u64 v12 = self->mUnkF68;
     u32 t4 = (u32)((u32)v10 + 1);
     self->mUnkF60 = t4;
-    u64 t5 = (u64)((u64)a2 + 0x1CB0ull);
-    u64 v12 = self->mUnkF68;
+    u64 t5 = (u64)(a2 + 0x1CB0ull);
     u64 t6 = (u64)(v12 + (u64)(s64)(s32)(u32)v10 * (u64)(s64)(s32)0x1CD8u);
     ConstructHitHalf(t6, a2);
     ConstructHitHalf(t6 + 0xE58ull, (u8*)a2 + 0xE58);

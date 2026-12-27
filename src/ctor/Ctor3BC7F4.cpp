@@ -71,7 +71,7 @@ void Init3BC7F4(Obj3BC7F4* self, u8* a1) {
         self->mUnk04 = t3;
     }
     if (!((s32)t2 < (s32)1)) {
-        u64 l4 = (u64)t2;
+        u32 l4 = (u64)t2;
         for (;;) {
             Fn_71003BC98C(loc28, a1);
             u32 v19 = self->mUnk00;

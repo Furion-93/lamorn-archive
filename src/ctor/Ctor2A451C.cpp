@@ -176,7 +176,7 @@ void Fn_71002A451C(Obj2A451C* self, u8* a1, f32 f0) {
                     m74 = -2.0f;
                     m75 = r0;
                 } else {
-                    u64 t20 = (u64)((u64)v20 & 0x1FFFFull);
+                    u64 t20 = (u32)v20 & 0x1FFFFu;
                     u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                     u64 v21 = At<u64>((void*)t22, 0x0);
                     f32 m65;
@@ -364,7 +364,7 @@ void Fn_71002A451C(Obj2A451C* self, u8* a1, f32 f0) {
                 }
                 u32 v49 = At<u32>((void*)m115, 0x0);
                 if (!((u32)(v49 + 0x1u) == 0)) {
-                    u64 t47 = (u64)((u64)v49 & 0x1FFFFull);
+                    u64 t47 = (u32)v49 & 0x1FFFFu;
                     u64 t49 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t47];
                     u64 v50 = At<u64>((void*)t49, 0x0);
                     if (!(v50 == 0)) {

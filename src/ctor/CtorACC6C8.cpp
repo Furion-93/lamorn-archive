@@ -76,7 +76,7 @@ u64 InitACC6C8(ObjACC6C8* self, u8* a1) {
         return QueueUpdate((u8*)a1 + 0x38, self, 0);
     } else {
         Fn_7100ACC834(self, a1);
-        u8* t9 = (u8*)((u64)((u64)a1 + (((u64)self->mUnk38 & 0x1FFFFull) << 4)));
+        u8* t9 = (u8*)((u64)((u64)a1 + (((u32)self->mUnk38 & 0x1FFFFu) << 4)));
         u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
         u64 v8 = At<u64>(t10, 0);
         u64 r3 = ((u64 (*)(u64))VtableEntry(v8, 0x10))(v8);

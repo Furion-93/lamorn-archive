@@ -48,7 +48,7 @@ u64 Fn_7100AA9A4C(ObjAA9A4C* self, u64 a1, f32 f0) {
         f32 m6;
         f32 l0 = f0;
         f32 l1 = 0.0f;
-        u64 l2 = (u64)self;
+        u32 l2 = (u64)self;
         u64 l3 = v2;
         for (;;) {
             u64 r0 = GetAA9C2C((u8*)self + 0x2D0, l3);
@@ -117,7 +117,7 @@ u64 Fn_7100AA9A4C(ObjAA9A4C* self, u64 a1, f32 f0) {
             f32 t9 = v10 * 5.0f;
             f32 t10 = v11 * 5.0f;
             f32 l7 = v9;
-            u64 l8 = (u64)t7;
+            u32 l8 = (u64)t7;
             for (;;) {
                 u64 v12 = At<u64>(frame, 0x48);
                 u64 v13 = (u64)(s32)At<u32>(frame, 0x40);

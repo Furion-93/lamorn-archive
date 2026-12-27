@@ -15,7 +15,8 @@ extern const EnumRef kUnk13CFD4C __asm__("g_71013CFD4C");  // 0x71013CFD4C
 // the original has the constructors and the destructor of the damage inline
 HitHalf MakeHitHalf(EntityHandle entity, u64 flags, EntityHandle otherComponent) {
     return HitHalf(entity,
-                   HitDamage(DamageInfo(-1, HitHalf::GetDamageFlags(flags), DamageAmounts{}, kUnk13CFD4C, kNoRef)),
+                   HitDamage(DamageInfo(DamageKind::kNobody, HitHalf::GetDamageFlags(flags), DamageAmounts{},
+                                        kUnk13CFD4C, kNoRef)),
                    flags, kNoRef, otherComponent, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
 }
 

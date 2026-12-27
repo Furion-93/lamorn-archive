@@ -181,9 +181,9 @@ Pair2 Init5A2B70(Obj5A2B70* self) {
                             u64 t11 = (u64)(t10 + ((u64)(u32)m17 << 4));
                             u64 m18;
                             u64 m22;
-                            u64 l3 = m14;
+                            u32 l3 = m14;
                             u64 l4 = t11;
-                            u64 l5 = (u64)m17;
+                            u32 l5 = (u64)m17;
                             for (;;) {
                                 Pair2 p4 = Fn_7100154340(self);
                                 u64 r4 = p4.x;
@@ -318,9 +318,9 @@ Pair2 Init5A2B70(Obj5A2B70* self) {
                         u64 t32 = (u64)(t31 + (u64)(u64)(u32)m41 * (u64)(u64)(u32)0x70u);  // cold
                         u64 m42;  // cold
                         u64 m46;  // cold
-                        u64 l8 = m38;  // cold
+                        u32 l8 = m38;  // cold
                         u64 l9 = t32;  // cold
-                        u64 l10 = (u64)m41;  // cold
+                        u32 l10 = (u64)m41;  // cold
                         for (;;) {  // cold
                             Pair2 p7 = Fn_Init477240(self);  // cold
                             u64 r7 = p7.x;  // cold

@@ -9,30 +9,25 @@ struct ObjD69A60;
 u32 Fn_7100D69A60(ObjD69A60* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_7100D69A60");
 
 // 0x7100D69A60
-u32 Fn_7100D69A60(ObjD69A60* self, u64 a1, u64 a2, f32 f0) {
-    alignas(16) u8 frame[0x50];
-    At<u32>(frame, 0xC) = 0;
-    u64 m25;
+[[gnu::cold]] u32 Fn_7100D69A60(ObjD69A60* self, u64 a1, u64 a2, f32 f0) {
+    alignas(4) u8 locC[0x44];
+    alignas(8) u8 loc0[0xC];
+    At<u32>(locC, 0x0) = 0;
+    u32 k = (u32)(u64)self;
+    asm("" : "+r"(k));
+    u64 n;
     if ((u32)(u64)self == 0) {
-        m25 = 0xFFFFFFFFFFFFFFFF;
+        n = 0xFFFFFFFFFFFFFFFF;  // cold
     } else {
-        u64 t0 = (u64)((u64)a1 + ((u64)(s32)(u32)(u64)self << 3));
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
-        u64 l2 = a1;
-        for (;;) {
-            f32 r0 = InitD69AD0(frame + 0xC, (u64)At<u32>(l2, 0), (u64)At<u32>(l2, 0x4), a2);
-            if ((u64)((u8*)l2 + 0x8) != t0) {
-                l0 = r0;
-                l1 = 0;
-                l2 = (u64)l2 + 0x8;
-                continue;
-            }
-            break;
-        }
-        u8* v2 = (u8*)((u64)(s32)At<u32>(frame, 0xC));
-        m25 = (u64)v2 - 1;
+        u64 end = a1 + ((u64)(s64)(s32)k << 3);
+        u64 p = a1;
+        do {
+            u32 x = At<u32>(p, 0);
+            u32 y = At<u32>(p, 0x4);
+            p = p + 8;
+            InitD69AD0(locC, x, y, a2);
+        } while (p != end);
+        n = (u64)(s32)At<u32>(locC, 0x0) - 1;
     }
-    u8* t1 = (u8*)((u64)((u64)(frame + 0xC) + (m25 << 1)));
-    return (u32)At<u16>(t1, 0x4);
+    return (u32)At<u16>(&((u16*)locC)[n], 0x4);
 }

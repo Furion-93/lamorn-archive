@@ -66,7 +66,7 @@ Pair2 InitC93160(ObjC93160* self) {
         u64 m36;
         u64 l0 = m4;
         u64 l1 = 0x1;
-        u64 l2 = (u64)t2;
+        u32 l2 = (u64)t2;
         u64 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;

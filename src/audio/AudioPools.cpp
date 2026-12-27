@@ -55,7 +55,7 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
     return true;
 }
 
-extern AudioEngine* gAudioUnk513A0;  // 0x71018513A0, the engine that owns the pools
+extern AudioEngine* gPoolEngine __asm__("gAudioUnk513A0"); // 0x71018513A0, the engine that owns the pools
 
 // something owned (or only referenced) by AudioPoolBuffer's base; slot 1 deletes it
 class AudioPoolTarget {
@@ -109,11 +109,11 @@ public:
     // profile: _ZN15AudioPoolBufferD2Ev
     ~AudioPoolBuffer() {
         if (mBuffer) {
-            if (gAudioUnk513A0) {
+            if (gPoolEngine) {
                 if (__atomic_load_n(&mPool.mState, __ATOMIC_ACQUIRE) == 1)
-                    gAudioUnk513A0->ReleasePool(&mPool);
+                    gPoolEngine->ReleasePool(&mPool);
                 else
-                    gAudioUnk513A0->DetachPoolNow(&mPool);  // warm 1
+                    gPoolEngine->DetachPoolNow(&mPool);  // warm 1
             } else {  // warm 500
                 __atomic_store_n(&mPool.mState, 0, __ATOMIC_RELEASE);  // warm 500
             }

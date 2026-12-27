@@ -171,8 +171,8 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
         goto tail0;  // warm 1
     }
     {
-        u64 t0 = (u64)((u64)v8 & 0x1FFFFull);
-        u64 t1 = (u64)((u64)(u64)a1 + (t0 << 4));
+        u64 t0 = (u32)v8 & 0x1FFFFu;
+        u64 t1 = (u64)&((u8 (*)[16])((u64)a1))[t0];
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v9 = At<u64>((void*)t2, 0x0);
         if (v9 == 0) {
@@ -267,7 +267,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                             if ((u32)(v22 + 0x1u) == 0) {
                                 goto tail7;
                             }
-                            u64 t11 = (u64)((u64)v22 & 0x1FFFFull);
+                            u64 t11 = (u32)v22 & 0x1FFFFu;
                             u64 t13 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t11];
                             u64 v23 = At<u64>((void*)t13, 0x0);
                             if (v23 == 0) {
@@ -289,7 +289,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                                 goto tail7;
                             }
                             u32 v28 = At<u32>((void*)v23, 0x110);
-                            u64 t15 = (u64)((u64)v28 & 0x1FFFFull);
+                            u64 t15 = (u32)v28 & 0x1FFFFu;
                             u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
                             u64 v29 = At<u64>((void*)t17, 0x0);
                             u64 v30 = At<u64>((void*)v29, 0x0);
@@ -447,8 +447,8 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                         tail17:;
                         u32 v60 = self->mUnkC8;
                         if (!((u32)(v60 + 0x1u) == 0)) {
-                            u64 t21 = (u64)((u64)v60 & 0x1FFFFull);
-                            u64 t22 = (u64)((u64)(u64)a1 + (t21 << 4));
+                            u64 t21 = (u32)v60 & 0x1FFFFu;
+                            u64 t22 = (u64)&((u8 (*)[16])((u64)a1))[t21];
                             u64 t23 = (u64)((u8*)t22) + 0x570160ull;
                             u64 v61 = At<u64>((void*)t23, 0x0);
                             if (!(v61 == 0)) {
@@ -511,8 +511,8 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
             if ((u32)(v72 + 0x1u) == 0) {
                 goto tail20;
             }
-            u64 t27 = (u64)((u64)v72 & 0x1FFFFull);
-            u64 t28 = (u64)((u64)(u64)a1 + (t27 << 4));
+            u64 t27 = (u32)v72 & 0x1FFFFu;
+            u64 t28 = (u64)&((u8 (*)[16])((u64)a1))[t27];
             u64 t29 = (u64)((u8*)t28) + 0x570160ull;
             u64 v73 = At<u64>((void*)t29, 0x0);
             if (v73 == 0) {
@@ -664,7 +664,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                                     if ((u32)(v107 + 0x1u) == 0) {  // warm 1
                                         goto tail38;  // warm 1
                                     }
-                                    u64 t62 = (u64)((u64)v107 & 0x1FFFFull);  // warm 1
+                                    u64 t62 = (u32)v107 & 0x1FFFFu;  // warm 1
                                     u64 t64 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t62];  // warm 1
                                     u64 v108 = At<u64>((void*)t64, 0x0);  // warm 1
                                     if (v108 == 0) {  // warm 1
@@ -686,7 +686,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                                         goto tail38;  // warm 1
                                     }
                                     u32 v113 = At<u32>((void*)v108, 0x110);  // warm 1
-                                    u64 t66 = (u64)((u64)v113 & 0x1FFFFull);  // warm 1
+                                    u64 t66 = (u32)v113 & 0x1FFFFu;  // warm 1
                                     u64 t68 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t66];  // warm 1
                                     u64 v114 = At<u64>((void*)t68, 0x0);  // warm 1
                                     u64 v115 = At<u64>((void*)v114, 0x0);  // warm 1
@@ -846,8 +846,8 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                                 if ((u32)(v145 + 0x1u) == 0) {  // warm 1
                                     break;
                                 } else {
-                                    u64 t72 = (u64)((u64)v145 & 0x1FFFFull);  // warm 1
-                                    u64 t73 = (u64)((u64)(u64)a1 + (t72 << 4));  // warm 1
+                                    u64 t72 = (u32)v145 & 0x1FFFFu;  // warm 1
+                                    u64 t73 = (u64)&((u8 (*)[16])((u64)a1))[t72];  // warm 1
                                     u64 t74 = (u64)((u8*)t73) + 0x570160ull;  // warm 1
                                     u64 v146 = At<u64>((void*)t74, 0x0);  // warm 1
                                     if (v146 == 0) {  // warm 1
@@ -911,7 +911,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                 goto tail50;
             }
             {
-                u64 t78 = (u64)((u64)v154 & 0x1FFFFull);
+                u64 t78 = (u32)v154 & 0x1FFFFu;
                 u64 t80 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t78];
                 u64 v155 = At<u64>((void*)t80, 0x0);
                 if (v155 == 0) {
@@ -938,7 +938,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                     goto tail55;  // warm 1
                 }
                 {
-                    u64 t82 = (u64)((u64)v160 & 0x1FFFFull);
+                    u64 t82 = (u32)v160 & 0x1FFFFu;
                     u64 t84 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t82];
                     u64 v161 = At<u64>((void*)t84, 0x0);
                     if (v161 == 0) {
@@ -1149,7 +1149,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                             goto tail66;
                         }
                         {
-                            u64 t100 = (u64)((u64)v188 & 0x1FFFFull);
+                            u64 t100 = (u32)v188 & 0x1FFFFu;
                             u64 t102 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t100];
                             u64 v189 = At<u64>((void*)t102, 0x0);
                             if (v189 == 0) {
@@ -1554,7 +1554,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                             if ((u32)(v309 + 0x1u) == 0) {
                                 goto tail81;
                             }
-                            u64 t200 = (u64)((u64)v309 & 0x1FFFFull);
+                            u64 t200 = (u32)v309 & 0x1FFFFu;
                             u64 t202 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t200];
                             u64 v310 = At<u64>((void*)t202, 0x0);
                             if (v310 == 0) {
@@ -1576,7 +1576,7 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                                 goto tail81;
                             }
                             u32 v315 = At<u32>((void*)v310, 0x110);
-                            u64 t204 = (u64)((u64)v315 & 0x1FFFFull);
+                            u64 t204 = (u32)v315 & 0x1FFFFu;
                             u64 t206 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t204];
                             u64 v316 = At<u64>((void*)t206, 0x0);
                             u64 v317 = At<u64>((void*)v316, 0x0);
@@ -1734,8 +1734,8 @@ u64 InitF72140(ObjF72140* self, u8* a1, f32 f0) {
                         tail91:;
                         u32 v347 = self->mUnkC8;
                         if (!((u32)(v347 + 0x1u) == 0)) {
-                            u64 t210 = (u64)((u64)v347 & 0x1FFFFull);
-                            u64 t211 = (u64)((u64)(u64)a1 + (t210 << 4));
+                            u64 t210 = (u32)v347 & 0x1FFFFu;
+                            u64 t211 = (u64)&((u8 (*)[16])((u64)a1))[t210];
                             u64 t212 = (u64)((u8*)t211) + 0x570160ull;
                             u64 v348 = At<u64>((void*)t212, 0x0);
                             if (!(v348 == 0)) {

@@ -92,7 +92,7 @@ f64 Fn_71002572C0(Obj2572C0* self, u8* a1, f64 f0) {
         m632 = f0;
         m642 = (u64)(u64)self;
     } else {
-        u64 t5 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t5 = (u32)v4 & 0x1FFFFu;
         u64 t7 = (u64)&((Elem10*)((u8*)self + 0x570160))[t5];
         u64 v5 = At<u64>((void*)t7, 0x0);
         f64 m602;
@@ -276,7 +276,7 @@ f64 Fn_71002572C0(Obj2572C0* self, u8* a1, f64 f0) {
                                                 m258 = 0.0f;
                                                 m263 = xj3_0;
                                             } else {
-                                                u64 t29 = (u64)((u64)v33 & 0x1FFFFull);
+                                                u64 t29 = (u32)v33 & 0x1FFFFu;
                                                 u64 t31 = (u64)&((Elem10*)((u8*)self + 0x570160))[t29];
                                                 u64 v34 = At<u64>((void*)t31, 0x0);
                                                 v4f m241;
@@ -507,7 +507,7 @@ f64 Fn_71002572C0(Obj2572C0* self, u8* a1, f64 f0) {
                                                                             m147 = 0.0f;
                                                                             m152 = r5;
                                                                         } else {
-                                                                            u64 t74 = (u64)((u64)v52 & 0x1FFFFull);
+                                                                            u64 t74 = (u32)v52 & 0x1FFFFu;
                                                                             u64 t76 = (u64)&((Elem10*)((u8*)self + 0x570160))[t74];
                                                                             u64 v53 = At<u64>((void*)t76, 0x0);
                                                                             f32 m132;

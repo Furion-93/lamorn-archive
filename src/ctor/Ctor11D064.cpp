@@ -30,7 +30,7 @@ u64 Fn_710011D064(Obj11D064* self, u64 a1, u64 a2, f32 f0) {  // hot 100000
             m9 = (u64)self;
             goto tail0;
         } else {
-            u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v1 & 0x1FFFFull)));
+            u8* t2 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v1 & 0x1FFFFu)));
             u8* t3 = (u8*)((u64)(t2) + 0x570160ull);
             u64 v2 = At<u64>(t3, 0);
             if (v2 == 0) {

@@ -32,18 +32,19 @@ void Fn_7100E9A110(ObjE9A110* self, Arg1_E9A110* a1) __asm__("Fn_7100E9A110");
 void Fn_7100E9A110(ObjE9A110* self, Arg1_E9A110* a1) {
     InitIdHandle(self, 0x34);
     self->mUnk10 = (u64)a1;
-    self->mVtable = Vtable_71017B9388;
+    self->mVtable = Vtable_71017B9388;  // cold
     u64 v0 = At<u64>(kEmptyBoundsC, 0);
     u64 v1 = At<u64>(kEmptyBoundsC, 0x8);
-    u32 v2 = a1->mUnk0C;
+    u32 v2 = a1->mUnk0C;  // warm 100
     u64 v3 = At<u64>(kEmptyBoundsC, 0x10);
-    __builtin_memset((u8*)self + 0x50, 0, 0x10);
+    asm volatile("" ::: "memory");
     self->mUnk18 = 0;
-    __builtin_memset((u8*)self + 0x1C, 0, 0x10);
     self->mUnk30 = 0;
     At<u64>(self, 0x34) = v0;
+    __builtin_memset((u8*)self + 0x1C, 0, 0x10);
     At<u64>(self, 0x3C) = v1;
-    At<u64>(self, 0x44) = v3;
+    At<u64>(self, 0x44) = v3;  // cold
     self->mUnk4C = (u16)v2;
     self->mUnk60 = 0;
+    __builtin_memset((u8*)self + 0x50, 0, 0x10);
 }

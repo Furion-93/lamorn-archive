@@ -202,7 +202,7 @@ void Init6686B8(Obj6686B8* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
         m542 = f7;
         m545 = (u64)(u64)self;
     } else {
-        u64 t30 = (u64)((u64)v15 & 0x1FFFFull);
+        u64 t30 = (u32)v15 & 0x1FFFFu;
         u64 t32 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t30];
         u64 v16 = At<u64>((void*)t32, 0x0);
         f32 m505;
@@ -333,7 +333,7 @@ void Init6686B8(Obj6686B8* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                                 goto tail7;
                             }
                             {
-                                u64 t39 = (u64)((u64)v28 & 0x1FFFFull);
+                                u64 t39 = (u32)v28 & 0x1FFFFu;
                                 u64 t41 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t39];
                                 u64 v29 = At<u64>((void*)t41, 0x0);
                                 if (v29 == 0) {
@@ -425,7 +425,7 @@ void Init6686B8(Obj6686B8* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
                                     if ((u32)(v42 + 0x1u) == 0) {
                                         m127 = r3;
                                     } else {
-                                        u64 t48 = (u64)((u64)v42 & 0x1FFFFull);
+                                        u64 t48 = (u32)v42 & 0x1FFFFu;
                                         u64 t50 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t48];
                                         u64 v43 = At<u64>((void*)t50, 0x0);
                                         u64 m114;
@@ -1035,8 +1035,8 @@ void Init6686B8(Obj6686B8* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3,
     if ((u32)(v100 + 0x1u) == 0) {
         m684 = m545;
     } else {
-        u64 t199 = (u64)((u64)v100 & 0x1FFFFull);
-        u64 t200 = (u64)((u64)(u64)m553 + (t199 << 4));
+        u64 t199 = (u32)v100 & 0x1FFFFu;
+        u64 t200 = (u64)&((u8 (*)[16])((u64)m553))[t199];
         u64 t201 = (u64)((u8*)t200) + 0x570160ull;
         u64 v101 = At<u64>((void*)t201, 0x0);
         u64 m657;

@@ -2,9 +2,8 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 kSegmentBase[] __asm__("g_71013BFD50");
+extern u8 kSegmentBase[] __asm__("g_71013BFD50");
 extern u8 kIdentityQuat[] __asm__("g_71013CE3CC");
-extern u8 G_71013CE3D4[] __asm__("g_71013CE3D4");
 void ConstructRecord5F88A0(void*) __asm__("_ZN12Record5F88A0C1Ev");
 
 struct ObjA74DF0 {
@@ -35,7 +34,7 @@ void InitA74DF0(ObjA74DF0* self) {
     ConstructRecord5F88A0(self);
     self->mUnk8C = 0;
     u64 v0 = At<u64>(kIdentityQuat, 0);
-    u64 v1 = At<u64>(G_71013CE3D4, 0);
+    u64 v1 = At<u64>(kIdentityQuat, 0x8);
     self->mUnk20 = 0;
     self->mUnk28 = 0;
     self->mUnk30 = 0;

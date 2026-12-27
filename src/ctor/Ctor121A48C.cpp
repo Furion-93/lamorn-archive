@@ -87,7 +87,7 @@ u32 Fn_710121A48C(Obj121A48C* self, u8* a1) {
             u32 t8 = (u32)((v8 != 0x0u) ? 1 : 0);
             m111 = t8;
         } else {
-            u64 t9 = (u64)((u64)v7 & 0x1FFFFull);
+            u64 t9 = (u32)v7 & 0x1FFFFu;
             u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
             u64 v9 = At<u64>((void*)t11, 0x0);
             u32 m104;
@@ -194,7 +194,7 @@ u32 Fn_710121A48C(Obj121A48C* self, u8* a1) {
                                         u32 t27 = (u32)((v30 != 0x0u) ? 1 : 0);
                                         m62 = t27;
                                     } else {
-                                        u64 t28 = (u64)((u64)v29 & 0x1FFFFull);
+                                        u64 t28 = (u32)v29 & 0x1FFFFu;
                                         u64 t30 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t28];
                                         u64 v31 = At<u64>((void*)t30, 0x0);
                                         u32 m56;
@@ -336,7 +336,7 @@ u32 Fn_710121A48C(Obj121A48C* self, u8* a1) {
                 u32 t46 = (u32)((v53 != 0x0u) ? 1 : 0);
                 m224 = t46;
             } else {
-                u64 t47 = (u64)((u64)v52 & 0x1FFFFull);
+                u64 t47 = (u32)v52 & 0x1FFFFu;
                 u64 t49 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t47];
                 u64 v54 = At<u64>((void*)t49, 0x0);
                 u32 m217;
@@ -443,7 +443,7 @@ u32 Fn_710121A48C(Obj121A48C* self, u8* a1) {
                                             u32 t65 = (u32)((v75 != 0x0u) ? 1 : 0);
                                             m175 = t65;
                                         } else {
-                                            u64 t66 = (u64)((u64)v74 & 0x1FFFFull);
+                                            u64 t66 = (u32)v74 & 0x1FFFFu;
                                             u64 t68 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t66];
                                             u64 v76 = At<u64>((void*)t68, 0x0);
                                             u32 m169;

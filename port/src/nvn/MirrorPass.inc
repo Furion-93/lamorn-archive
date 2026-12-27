@@ -120,14 +120,15 @@ void MirrorBefore(GpuState& g, const void* target, bool first, bool after) {
 }
 void MirrorBind(GpuState& g, GLuint unit) {
     const bool on = gMirrorOn && gMirror.target && g.targets.numColors && g.targets.colors[0].texture == gMirror.target && port::settings::Value(port::settings::Reflections);
-    const GLuint none = NullTexture(2, false, false, false);
-    static GLuint off = 0;
-    if (!off) {
+    // Off: an empty texture for each place, none shared with another place of the draw (NullTexture). PassSampler skips the sRGB decoding, texelFetch
+    // knows no sampler: one texture would need two views in one draw, and Mesa 25.2 frees the first and goes on using it (crash in the draw)
+    static GLuint off[4] = {};
+    if (!off[0]) {
         static const float zero[8][4] = {};
-        glf.CreateTextures(GL_TEXTURE_2D, 1, &off);
-        glf.TextureStorage2D(off, 1, GL_RGBA32F, 8, 1);
-        glf.TextureSubImage2D(off, 0, 0, 0, 8, 1, GL_RGBA, GL_FLOAT, zero);
+        glf.CreateTextures(GL_TEXTURE_2D, 4, off);
+        for (const GLuint id : off) glf.TextureStorage2D(id, 1, GL_RGBA32F, 8, 1), glf.TextureSubImage2D(id, 0, 0, 0, 8, 1, GL_RGBA, GL_FLOAT, zero);
     }
-    const GLuint textures[4] = {on ? gMirror.set : off, on ? gMirror.depth.texture : none, on ? gMirror.texLight.texture : none, on ? gMirror.soft.texture : none};
+    const GLuint made[4] = {gMirror.set, gMirror.depth.texture, gMirror.texLight.texture, gMirror.soft.texture};
+    const GLuint* const textures = on ? made : off;
     for (GLuint i = 0; i < 4; i++) glf.BindTextureUnit(unit + i, textures[i]), glf.BindSampler(unit + i, PassSampler());
 }

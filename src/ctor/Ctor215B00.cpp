@@ -98,7 +98,7 @@ u64 Init215B00(Obj215B00* self, u8* a1, f32 f0) {
     goto tail1;
    }
    {
-    u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+    u64 t0 = (u32)v1 & 0x1FFFFu;
     u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
     u64 t2 = (u64)((u8*)t1) + 0x570160ull;
     u64 v2 = At<u64>((void*)t2, 0x0);
@@ -469,10 +469,10 @@ u64 Init215B00(Obj215B00* self, u8* a1, f32 f0) {
         }
         u32 v41 = self->mUnkCC;
         f32 v42 = self->mUnk190;
-        u64 t138 = (u64)((u64)v41 & 0x1FFFFull);
+        u64 t138 = (u32)v41 & 0x1FFFFu;
         f32 v43 = self->mUnk1A0;
         f32 v44 = self->mUnk1B0;
-        u64 t139 = (u64)((u64)(u64)a1 + (t138 << 4));
+        u64 t139 = (u64)&((u8 (*)[16])((u64)a1))[t138];
         At<f32>(frame, 0x34) = v42;
         At<f32>(frame, 0x38) = v43;
         At<f32>(frame, 0x3C) = v44;
@@ -792,8 +792,8 @@ u64 Init215B00(Obj215B00* self, u8* a1, f32 f0) {
    goto tail20;
   }
   {
-   u64 t267 = (u64)((u64)v64 & 0x1FFFFull);
-   u64 t268 = (u64)((u64)(u64)a1 + (t267 << 4));
+   u64 t267 = (u32)v64 & 0x1FFFFu;
+   u64 t268 = (u64)&((u8 (*)[16])((u64)a1))[t267];
    u64 t269 = (u64)((u8*)t268) + 0x570160ull;
    u64 v65 = At<u64>((void*)t269, 0x0);
    if (v65 == 0) {

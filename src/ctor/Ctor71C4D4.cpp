@@ -24,7 +24,7 @@ struct Obj71C4D4 {
 u64 Fn_710071C4D4(Obj71C4D4* self, u8* a1) __asm__("Fn_710071C4D4");
 
 // 0x710071C4D4
-u64 Fn_710071C4D4(Obj71C4D4* self, u8* a1) {
+u64 Fn_710071C4D4(Obj71C4D4* self, u8* a1) {  // hot
     alignas(8) u8 loc18[8];
     if (self->mUnk80 == 0) {
         u64 r0 = AllocTagged(0xD8, kAllocTag, 0);
@@ -32,6 +32,7 @@ u64 Fn_710071C4D4(Obj71C4D4* self, u8* a1) {
         At<u8>((void*)r0, 0x4) = 0;
         At<u32>((void*)r0, 0x8) = 0;
         At<void*>((void*)r0, 0xD0) = (u8*)r0 + 0xC;
+        asm volatile("" ::: "memory");
         At<u64>(loc18, 0) = r0;
         At<u64>((void*)r0, 0xC0) = 0;
         At<u64>((void*)r0, 0xC8) = 0;

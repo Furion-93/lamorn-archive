@@ -34,7 +34,7 @@ u32 InitD99BD0(ObjD99BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
     } else {
         u32 v1 = self->mUnkA8;
         u64 v2 = (u64)(s32)self->mUnkF0;
-        u64 m22;
+        u32 m22;
         if ((u32)v2 != 0) {
             u64 v3 = self->mUnkF8;
             u64 v4 = G_7101822FC8;
@@ -58,7 +58,7 @@ u32 InitD99BD0(ObjD99BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             u64 l14 = a5;
             u64 l15 = a6;
             u64 l16 = a7;
-            u64 l17 = 0x18;
+            u32 l17 = 0x18;
             for (;;) {
                 u32 v5 = At<u32>((void*)l11, 0x0);
                 u64 m14;
@@ -93,7 +93,7 @@ u32 InitD99BD0(ObjD99BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                         } else {
                             u64 v9 = At<u64>((void*)l11, 0x10);
                             u64 t2 = (u64)(v7 << 3);
-                            u64 m5;
+                            u32 m5;
                             u64 m4;
                             f32 l18 = l0;
                             f32 l19 = l1;
@@ -104,16 +104,16 @@ u32 InitD99BD0(ObjD99BD0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                             f32 l24 = l6;
                             f32 l25 = l7;
                             u64 l26 = l8;
-                            u64 l27 = l9;
+                            u32 l27 = l9;
                             u64 l28 = 0x0;
                             u64 l29 = t2;
                             u64 l30 = (u64)(u64)(u8*)v9 + 0x4;
-                            u64 l31 = l12;
-                            u64 l32 = l13;
-                            u64 l33 = l14;
-                            u64 l34 = l15;
-                            u64 l35 = l16;
-                            u64 l36 = v9;
+                            u32 l31 = l12;
+                            u32 l32 = l13;
+                            u32 l33 = l14;
+                            u32 l34 = l15;
+                            u32 l35 = l16;
+                            u32 l36 = v9;
                             for (;;) {
                                 u32 v10 = At<u32>((void*)l30, -0x4);
                                 u32 t3 = (u32)(v10 + 0x1u);

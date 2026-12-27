@@ -32,7 +32,7 @@ f32 InitE95850(ObjE95850* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         m42 = f3;
     } else {
         u32 v1 = self->mUnk18;
-        u64 m9;
+        u32 m9;
         if ((s32)v1 < (s32)1) {
             m9 = (u64)v1;
         } else {
@@ -81,8 +81,8 @@ f32 InitE95850(ObjE95850* self, f32 f0, f32 f1, f32 f2, f32 f3) {
         f32 m31;
         f32 m32;
         u64 l3 = 0;
-        u64 l4 = (u64)v9;
-        u64 l5 = 0;
+        u32 l4 = (u64)v9;
+        u32 l5 = 0;
         for (;;) {
             u32 t10 = (u32)l5 + 1;
             u64 v14 = self->mUnk30;
@@ -119,7 +119,7 @@ f32 InitE95850(ObjE95850* self, f32 f0, f32 f1, f32 f2, f32 f3) {
                 } else {
                     f32 m11;
                     f32 m12;
-                    u64 l6 = (u64)(v17 + (u32)l5);
+                    u32 l6 = (u64)(v17 + (u32)l5);
                     for (;;) {
                         u32 v18 = self->mUnk28;
                         u32 t25 = (u32)(v18 == 0 ? 0 : ((s32)(u32)l6 == (u32)1 << 31 && (s32)v18 == -1) ? (s32)(u32)l6 : (s32)(u32)l6 / (s32)v18);

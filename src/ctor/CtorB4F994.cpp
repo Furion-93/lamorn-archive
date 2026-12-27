@@ -24,41 +24,26 @@ struct ObjB4F994 {
 u64 InitB4F994(ObjB4F994* self, f32 f0);
 
 // 0x7100B4F994
-u64 InitB4F994(ObjB4F994* self, f32 f0) {
+u64 InitB4F994(ObjB4F994* self, f32 f0) {  // hot 100000
     self->mVtable = Vtable_71017B76D0;
-    if (self->mUnkC0 != 0) {
-        for (;;) {  // warm
-            Fn_71002E3D3C((u8*)self + 0x88);  // cold
-            u64 xj0_0 = JUNK_X(0);  // cold
-            if (self->mUnkC0 == 0) {  // cold
-                break;  // cold
-            } else {
-                continue;  // cold
-            }
-        }
+    u8* queue = (u8*)self + 0x88;
+    while (self->mUnkC0 != 0) {  // cold
+        Fn_71002E3D3C(queue);  // cold
     }
-    u64 v2 = self->mUnkA8;
-    if (v2 != 0) {
-        u64 l3 = v2;
-        u64 l4 = (u64)self + 0xA8;
-        bool again;
-#pragma nounroll
-        do {  // warm
-            Fn_7100B4FA78(l4, l3);  // warm
-            HeapFreeSel((void*)l3);  // inline HeapFreeSel  // warm
-            u64 v9 = At<u64>(l4, 0);  // warm
-            again = v9 != 0;  // warm
-            l3 = v9;  // warm
-        } while (again);  // warm
+    u8* l4 = (u8*)self + 0xA8;
+    u8* l3;
+    while ((l3 = At<u8*>(l4, 0)) != nullptr) {  // count 1
+        Fn_7100B4FA78((u64)l4, (u64)l3);  // count 1
+        HeapFreeSel((void*)l3);  // inline HeapFreeSel  // count 1
     }
-    u64 v10 = self->mUnk48;
-    u64 m39;
-    if (v10 == 0) {
+    u8* v10 = (u8*)(self->mUnk48);  // count 50000
+    u8* m39;  // count 50000
+    if ((u64)v10 == 0) {  // count 50000
         m39 = v10;
     } else {
-        u64 r3 = ((u64 (*)(u64, void*))VtableEntry(v10, 0x8))(v10, (u8*)self + 0x40);
-        m39 = r3;
+        u8* r3 = (u8*)(((u64 (*)(u64, void*))VtableEntry(v10, 0x8))((u64)v10, (u8*)self + 0x40));  // count 50000
+        m39 = r3;  // count 50000
     }
-    self->mUnk48 = 0;
-    return m39;
+    self->mUnk48 = 0;  // count 50000
+    return (u64)m39;  // count 50000
 }

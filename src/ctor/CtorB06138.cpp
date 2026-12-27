@@ -26,52 +26,35 @@ u64 InitB06138(ObjB06138* self, u64 a1, u8* a2);
 // 0x7100B06138
 u64 InitB06138(ObjB06138* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 > (s32)0xE3AB7EEDu) {
-        if ((s32)v0 > (s32)0x41434D4Fu) {
-            if ((s32)v0 > (s32)0x49434D4Fu) {
-                if (v0 != 0x5844454Cu) {
-                    if (v0 == 0x49434D50u) {
-                        return Node55868C_ClearPending(self);
-                    }
-                    if (v0 != 0x49435456u) {
-                        return Fn_710042FD18();
-                    }
-                    return HandleICTV(self);
-                }
-                return Fn_7100B06274(self);
-            }
-            if (v0 != 0x424CC6E4u) {
-                if (v0 == 0x41434D50u) {
-                    return ActivateObject3C29A0(self);
-                }
-                if (v0 != 0x41435456u) {
-                    return Fn_710042FD18();
-                }
-                return HandleACTV(self);
-            }
-            self->mUnk5AC = FloatBits(0.5f);
-            return (u64)self;
-        }
-        if (v0 != 0xE3AB7EEEu) {
-            if (v0 == 0xBD3EDA9u) {
-                self->mUnk5A9 = 1;
-                return (u64)self;
-            }
-            if (v0 != 0x405241EEu) {
-                return Fn_710042FD18();
-            }
-            return Fn_7100B0630C(self, a1);
-        }
-        self->mUnk691 = 1;
-        return (u64)self;
+    switch (v0) {
+        case 0xB004178F:  // count 100
+            self->mUnk692 = 1;  // count 100
+            return (u64)self;  // count 100
+        case 0xE3AB7EEE:  // count 100
+            self->mUnk691 = 1;  // count 100
+            return (u64)self;  // count 100
+        case 0x424CC6E4:  // count 100
+            self->mUnk5AC = FloatBits(0.5f);  // count 100
+            return (u64)self;  // count 100
+        case 0x5844454C:  // 'XDEL'  // count 100
+            return Fn_7100B06274(self);  // count 100
+        case 0xDCA9D4D2:  // count 100
+            self->mUnk693 = 1;  // count 100
+            return (u64)self;  // count 100
+        case 0x405241EE:  // count 100
+            return Fn_7100B0630C(self, a1);  // count 100
+        case 0x41435456:  // 'ACTV'
+            return HandleACTV(self);
+        case 0x49435456:  // 'ICTV'  // count 100
+            return HandleICTV(self);  // count 100
+        case 0xBD3EDA9:  // count 100
+            self->mUnk5A9 = 1;  // count 100
+            return (u64)self;  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            return ActivateObject3C29A0(self);  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            return Node55868C_ClearPending(self);  // count 100
+        default:  // count 100
+            return Fn_710042FD18();  // count 100
     }
-    if (v0 != 0xB004178Fu) {
-        if (v0 != 0xDCA9D4D2u) {
-            return Fn_710042FD18();
-        }
-        self->mUnk693 = 1;
-        return (u64)self;
-    }
-    self->mUnk692 = 1;
-    return (u64)self;
 }

@@ -293,7 +293,7 @@ void Fn_7100092300(Obj92300* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5) {
                 m102 = m21;
             } else {
                 u64 v68 = At<u64>((void*)v20, 0x20);
-                u64 m60;
+                u32 m60;
                 if (v68 == 0) {
                     m60 = (u64)t29;
                 } else {

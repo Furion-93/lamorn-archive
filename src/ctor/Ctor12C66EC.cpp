@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 extern u8 Vtable_71018157D8[] __asm__("g_71018157D8");
@@ -44,5 +45,6 @@ void Fn_71012C66EC(Obj12C66EC* self, u64 a1) {
     self->mUnkBC8 = 0;
     self->mUnkBD0 = 0;
     At<u64>(self, 0xBD4) = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0xBDC) = 0xFFFFFFFF;
+    u8* far0 = Opaque((u8*)self + 0xBDC);
+    At<u64>(far0, 0) = 0xFFFFFFFF;
 }

@@ -30,7 +30,7 @@ Floats3f Fn_7100354E14(Obj354E14* self, u8* a1) __asm__("Fn_7100354E14");
 Floats3f Fn_7100354E14(Obj354E14* self, u8* a1) {
     alignas(16) u8 frame[0x10];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -199,14 +199,14 @@ Floats3f Fn_7100354E14(Obj354E14* self, u8* a1) {
                 m72 = m65;
             }
             u32 v40 = self->mUnk18;
-            u64 t24 = (u64)((u64)v40 & 0x1FFFFull);
+            u64 t24 = (u32)v40 & 0x1FFFFu;
             u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
             u64 v41 = At<u64>((void*)t26, 0x0);
             u64 v42 = At<u64>((void*)v41, 0x0);
             u64 v43 = At<u64>((void*)v42, 0x10);
             ((void (*)(u64))v43)(v41);
             u32 v44 = At<u32>((void*)v41, 0xC8);
-            u64 t27 = (u64)((u64)v44 & 0x1FFFFull);
+            u64 t27 = (u32)v44 & 0x1FFFFu;
             u64 t29 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t27];
             u64 v45 = At<u64>((void*)t29, 0x0);
             u64 v46 = At<u64>((void*)v45, 0x0);
@@ -247,14 +247,14 @@ Floats3f Fn_7100354E14(Obj354E14* self, u8* a1) {
         m90 = m80;
     }
     u32 v57 = self->mUnk18;
-    u64 t32 = (u64)((u64)v57 & 0x1FFFFull);
+    u64 t32 = (u32)v57 & 0x1FFFFu;
     u64 t34 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t32];
     u64 v58 = At<u64>((void*)t34, 0x0);
     u64 v59 = At<u64>((void*)v58, 0x0);
     u64 v60 = At<u64>((void*)v59, 0x10);
     ((void (*)(u64, f32, f32))v60)(v58, 0.0f, 0.0f);
     u32 v61 = At<u32>((void*)v58, 0xC8);
-    u64 t35 = (u64)((u64)v61 & 0x1FFFFull);
+    u64 t35 = (u32)v61 & 0x1FFFFu;
     u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
     u64 v62 = At<u64>((void*)t37, 0x0);
     u64 v63 = At<u64>((void*)v62, 0x0);

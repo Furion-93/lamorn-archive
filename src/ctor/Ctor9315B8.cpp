@@ -53,67 +53,45 @@ u64 Init9315B8(Obj9315B8* self, u8* a1) {
     }
     u64 v10 = (u64)(s32)self->mUnkE8;
     u64 m16;
-    if ((u32)v10 != 0) {
-        u64 v11 = self->mUnkF0;
-        u64 t0 = v11 + (v10 << 4);
-        u64 m14;
-        u64 l0 = m4;
-        u64 l1 = v11;
-        for (;;) {  // warm
-            u8* v12 = At<u8*>(l1, 0);  // warm
-            u64 m12;  // warm
-            if (v12 == 0) {  // warm
-                m12 = l0;  // warm
+    u64 v11 = self->mUnkF0;  // cold
+    u64 t0 = v11 + (v10 << 4);  // cold
+    u64 l0 = m4;
+    u64 l1 = v11;
+    while ((u64)(l1) != (u64)(t0)) {
+        u8* v12 = At<u8*>(l1, 0);  // cold
+        u64 m12;  // cold
+        if (v12 == 0) {  // cold
+            m12 = l0;
+        } else {
+            At<u32>(loc0, 0) = At<u32>(v12, 0x8);  // cold
+            asm volatile("" : : "r"(self));  // cold
+            u8* t1 = (u8*)((u64)(a1) + 0x6F0260ull);  // cold
+            new (loc20) Result(IdItemGroups_Find(At<u64>(t1, 0), loc0));  // cold
+            u64 v15 = At<u64>(loc20, 0);  // cold
+            u64 m6;  // cold
+            if (v15 == 0) {  // cold
+                m6 = v15;
             } else {
-                At<u32>(loc0, 0) = At<u32>(v12, 0x8);  // warm
-                u8* t1 = (u8*)((u64)(a1) + 0x6F0260ull);  // warm
-                new (loc20) Result(IdItemGroups_Find(At<u64>(t1, 0), loc0));  // warm
-                u64 v15 = At<u64>(loc20, 0);  // warm
-                u64 m6;  // warm
-                if (v15 == 0) {  // warm
-                    m6 = v15;  // warm
-                } else {
-                    At<void*>(loc0, 0) = self;  // warm
-                    At<void*>(loc0, 0x8) = G_71008C2DF4;  // warm
-                    At<u64>(loc0, 0x10) = 0;  // warm
-                    At<u64>(loc0, 0x18) = 0;  // warm
-                    u64 r5 = RemoveListener597DEC(v15, loc0);  // warm
-                    m6 = r5;  // warm
-                }
-                u8* v16 = At<u8*>(loc20, 0x8);  // warm
-                u32 m9;  // warm
-                for (;;) {  // warm
-                    u32 t2 = __atomic_load_n(&At<u32>(v16, 0x8), __ATOMIC_ACQUIRE);  // warm
-                    u32 t3 = t2 - 1;  // warm
-                    u32 t4 = t2;  // warm
-                    u32 t5 = (u32)!__atomic_compare_exchange_n(&At<u32>(v16, 0x8), &t4, t3, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);  // warm
-                    if (t5 == 0) {  // warm
-                        m9 = t3;  // warm
-                        break;  // warm
-                    }
-                }
-                u64 m10;  // warm
-                if ((s32)m9 <= 0) {  // warm
-                    u64 v17 = At<u64>(loc20, 0x8);  // warm
-                    u64 r6 = ((u64 (*)(u64))VtableEntry(v17, 0x8))(v17);  // warm
-                    m10 = r6;  // warm
-                } else {
-                    m10 = m6;  // warm
-                }
-                m12 = m10;  // warm
+                At<void*>(loc0, 0) = self;  // cold
+                At<void*>(loc0, 0x8) = G_71008C2DF4;  // cold
+                At<u64>(loc0, 0x10) = 0;  // cold
+                At<u64>(loc0, 0x18) = 0;  // cold
+                u64 r5 = RemoveListener597DEC(v15, loc0);  // cold
+                m6 = r5;  // cold
             }
-            if ((u64)((u8*)l1 + 0x10) == t0) {  // warm
-                m14 = m12;  // warm
-                break;  // warm
+            u8* v16 = At<u8*>(loc20, 0x8);  // cold
+            if ((s32)DROP_REF_COUNT(v16) <= 0) {  // cold
+                u64 v17 = At<u64>(loc20, 0x8);  // cold
+                u64 r6 = ((u64 (*)(u64))VtableEntry(v17, 0x8))(v17);  // cold
+                m12 = r6;  // cold
             } else {
-                l0 = m12;  // cold
-                l1 = (u64)l1 + 0x10;  // cold
-                continue;  // cold
+                asm volatile("" ::: "memory");
+                m12 = m6;
             }
         }
-        m16 = m14;
-    } else {
-        m16 = m4;
+        l0 = m12;  // cold
+        l1 = (u64)l1 + 0x10;  // cold
     }
+    m16 = l0;
     return m16;
 }

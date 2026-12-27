@@ -457,8 +457,8 @@ u32 GetB55450(ObjB55450* self, u8* a1, u8* a2, u64 a3, f32 f0, f32 f1, f32 f2, f
             if ((u32)(v34 + 0x1u) == 0) {
                 goto tail14;
             } else {
-                u64 t14 = (u64)((u64)v34 & 0x1FFFFull);
-                u64 t15 = (u64)((u64)(u64)a1 + (t14 << 4));
+                u64 t14 = (u32)v34 & 0x1FFFFu;
+                u64 t15 = (u64)&((u8 (*)[16])((u64)a1))[t14];
                 u64 t16 = (u64)((u8*)t15) + 0x570160ull;
                 u64 v35 = At<u64>((void*)t16, 0x0);
                 if (v35 == 0) {

@@ -43,8 +43,7 @@ void Fn_7100867970(Obj867970* self, u64 a1, u8* a2, Arg3_867970* a3) {
             u8* l1 = (u8*)(v5);
             u8* e0 = (u8*)((u64)(l1 + (t1 << 3)));
             for (;;) {
-                u32 v7 = At<u32>(l1, 0);
-                if (v7 != v6) {
+                if (At<u32>(l1, 0) != v6) {
                     if (l1 + 0x18 != e0) {  // warm 10
                         l1 = l1 + 0x18;  // cold
                         continue;
@@ -57,10 +56,12 @@ void Fn_7100867970(Obj867970* self, u64 a1, u8* a2, Arg3_867970* a3) {
         }
         At<void*>(frame, 0) = (u8*)r0 + 0x10;
         At<u64>(frame, 0x8) = r0;
+        u8* arg = (u8*)a2 + 0x8;
+        asm volatile("" : : "r"(arg));
         __atomic_add_fetch((u32*)((u8*)r0 + 0x8), 1, __ATOMIC_ACQ_REL);
-        SendStateWithArgs(self, 0x2399032, a1, (u8*)a2 + 0x8, (frame + 0));
+        SendStateWithArgs(self, 0x2399032, a1, arg, (frame + 0));
         u8* v9 = At<u8*>(frame, 0x8);
-        u32 m11;
+        u64 m11;
         u32 t9 = __atomic_sub_fetch((u32*)(v9 + 0x8), 1, __ATOMIC_ACQ_REL);
         m11 = t9;
         if ((s32)m11 <= 0) {

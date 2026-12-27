@@ -26,7 +26,7 @@ u64 Get9AF910(Obj9AF910* self, u8* a1, u64 a2, u64 a3, u64 a4) {
     if ((u32)(v0 + 1) == 0) {
         return 3;
     }
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>(t2, 0);
     if (v1 == 0) {
@@ -52,7 +52,7 @@ u64 Get9AF910(Obj9AF910* self, u8* a1, u64 a2, u64 a3, u64 a4) {
     if (v9 == 0) {
         return 3;
     }
-    u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)self->mUnk88 & 0x1FFFFull)];
+    u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk88 & 0x1FFFFu)];
     u64 v11 = At<u64>(t8, 0);
     u64 v12 = At<u64>(v11, 0);
     ((void (*)(u64))At<u64>(v12, 0x10))(v11);

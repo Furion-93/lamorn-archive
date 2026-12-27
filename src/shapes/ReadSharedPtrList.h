@@ -5,7 +5,6 @@
 // param ReadCount: u32 (ResetVec*, CInputStream&, void**, u32)
 // param Grow: void (ResetVec*, s64)
 // profile: hot 2 // inline ReadSharedPtrList
-// keep: mismatch
 //
 // Reads a list of shared pointers by id: the count (the vector is reset when it changes, see
 // ReadCountReset.h), then per element a u32 id and the object loaded for it (id 0: empty), appended
@@ -14,23 +13,50 @@
 // Profile: the loop body runs many times per call (`// count`), so the shared null owner and the 4 of
 // the growth step stay in callee-saved registers; the growth is rarer than the release of the loaded
 // object, which is rarer than the function's entry (`hot 2`), and the epilogue comes last.
-// Status m: the original also copies the `cbnz` on the id into the byte swap block (tail duplication
-// in block placement); no profile found that makes LLVM 19 do that.
+// The test of the id stands twice, behind the byte swap as well: LLVM copied it there (tail duplication).
 #include "game/PropertyStream.h"
 #include "shapes/ReadCountReset.h"
+#include "util/Opaque.h"
 #include "util/SharedPtr.h"
 
 struct SharedObject;
 
 TSharedPtr<SharedObject> LookupSharedById(CInputStream& in, u32 id, void* ctx) __asm__("Fn_71002EDCB0");
 
+inline TSharedPtr<SharedObject> ReadSharedById(CInputStream& in, void* ctx) {
+    u32 id;
+    {
+        u32 value = 0;
+        if (!in.mInMemory)
+            goto read;
+        id = *(const u32*)(in.mData + in.mPos);
+        in.mPos += 4;
+        in.mTotalRead += 4;
+        goto loaded;
+    read:
+        in.Read(&value, 4, 0);  // inline-cold
+        id = value;  // inline-cold
+    }
+loaded:
+    if (in.mNativeOrder == 0)
+        goto swap;
+    if (id == 0)
+        goto empty;
+found:
+    return LookupSharedById(in, id, ctx);
+swap:
+    id = Opaque(__builtin_bswap32(id));  // inline-cold
+    if (id != 0)  // inline-cold
+        goto found;  // inline-cold
+empty:
+    return TSharedPtr<SharedObject>();  // inline-cold
+}
+
 template <u32 (*ReadCount)(ResetVec*, CInputStream&, void**, u32), void (*Grow)(ResetVec*, s64)>
 inline void ReadSharedPtrList(ResetVec* v, CInputStream& in, void* ctx) {
     u32 n = ReadCount(v, in, (void**)ctx, v->mCount);
     for (u32 i = 0; i != n; i++) {
-        u32 id = ReadLongSwapLoaded(in);  // count 10000 // inline ReadLongSwapLoaded
-        TSharedPtr<SharedObject> found = id == 0 ? TSharedPtr<SharedObject>()  // cold
-                                                 : LookupSharedById(in, id, ctx);  // count 10000
+        TSharedPtr<SharedObject> found = ReadSharedById(in, ctx);  // count 10000 // inline ReadSharedById
         // a copy, moved into the new element
         SharedObject* ptr = found.mPtr;  // count 10000
         RefCounted* owner = found.mOwner;  // count 10000

@@ -98,9 +98,11 @@ void Fn_71009B6978(Obj9B6978* self) {
     u32 v6 = At<u32>(r8, 0x10);
     At<Copy8<16>>(self, 0x1B8) = At<Copy8<16>>(r8, 0);
     self->mUnk1C8 = v6;
+    u8* field1 = (u8*)self + 0x1CC;
+    asm volatile("" : : "r"(field1));
     u8* r9 = (u8*)GetNoRef();
     u32 v9 = At<u32>(r9, 0x10);
-    At<Copy8<16>>(self, 0x1CC) = At<Copy8<16>>(r9, 0);
+    At<Copy8<16>>(field1, 0) = At<Copy8<16>>(r9, 0);
     self->mUnk1DC = v9;
     u8* r10 = (u8*)GetNoRef();
     u32 v12 = At<u32>(r10, 0x10);

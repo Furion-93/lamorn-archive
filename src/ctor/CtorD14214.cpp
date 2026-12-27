@@ -136,7 +136,7 @@ void Fn_7100D14214(ObjD14214* self, u64 a1) {
         }
         m42 = m36;
     }
-    u64 t41 = (u64)self->mUnk58 & 0x1FFFFull;
+    u64 t41 = (u32)self->mUnk58 & 0x1FFFFu;
     u8* t42 = (u8*)((u64)((Stride<16>*)(u64)a1 + t41));
     u8* t43 = (u8*)((u64)(t42) + 0x570160ull);
     u64 v25 = At<u64>(t43, 0);

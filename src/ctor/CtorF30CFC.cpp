@@ -26,9 +26,13 @@ void Fn_7100F30CFC(ObjF30CFC* self) __asm__("Fn_7100F30CFC");
 
 // 0x7100F30CFC
 void Fn_7100F30CFC(ObjF30CFC* self) {
-    self->mUnk08 = 0;
-    self->mVtable = Vtable_71017C4340;
+    u8* vt = (u8*)Vtable_71017C4340;
+    asm volatile("" : : "r"(vt));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
+    self->mVtable = vt;
+    self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     ResetValueRange((u8*)self + 0x18);
     ResetValueRange((u8*)self + 0x48);
     self->mUnk78 = 0x3F30122C3B172937;

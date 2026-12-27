@@ -24,7 +24,7 @@ u64 Init1B3D48(Obj1B3D48* self, u64 a1, f32 f0) {
     if ((u32)(v0 + 1) == 0) {
         return (u64)self;
     }
-    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull));
+    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu));
     u64 t2 = (u64)(t1) + 0x570160ull;
     u64 v1 = At<u64>(t2, 0);
     if (v1 == 0) {

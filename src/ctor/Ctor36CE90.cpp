@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 gTickToSeconds[] __asm__("g_710182A050") __attribute__((aligned(8)));
+extern u8 gTickToSeconds[] __asm__("g_710182A050") __attribute__((aligned(8)));
 u64 UnpackStep(void*, u64) __asm__("_Z10UnpackStepP12PackUnpackerj");
 u64 GetSystemTick() __asm__("_ZN2nn2os13GetSystemTickEv");
 
@@ -14,7 +14,7 @@ struct Obj36CE90 {
 void Get36CE90(Obj36CE90* self, u64 a1);
 
 // 0x710036CE90
-void Get36CE90(Obj36CE90* self, u64 a1) {
+void Get36CE90(Obj36CE90* self, u64 a1) {  // hot 1000000
     u64 r0 = GetSystemTick();
     u32 v0 = self->mUnk38;
     if (v0 != 0) {

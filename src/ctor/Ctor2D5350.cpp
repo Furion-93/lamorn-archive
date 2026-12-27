@@ -76,7 +76,7 @@ u32 Fn_71002D5350(Obj2D5350* self, u8* a1, u8* a2, u32 a3) {
     if ((u32)(v5 + 0x1u) == 0) {
         m93 = 0x0;
     } else {
-        u64 t8 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t8 = (u32)v5 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)self + 0x570128))[t8];
         u64 v6 = At<u64>((void*)t10, 0x0);
         u32 m86;
@@ -158,7 +158,7 @@ u32 Fn_71002D5350(Obj2D5350* self, u8* a1, u8* a2, u32 a3) {
                             m54 = 0x0;
                             m52 = r0;
                         } else {
-                            u64 t20 = (u64)((u64)v16 & 0x1FFFFull);
+                            u64 t20 = (u32)v16 & 0x1FFFFu;
                             u64 t22 = (u64)&((Elem10*)((u8*)self + 0x570128))[t20];
                             u64 v17 = At<u64>((void*)t22, 0x0);
                             u64 m47;

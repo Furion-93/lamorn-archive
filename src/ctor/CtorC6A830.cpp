@@ -22,7 +22,7 @@ u64 InitC6A830(ObjC6A830* self, u8* a1);
 u64 InitC6A830(ObjC6A830* self, u8* a1) {
     alignas(16) u8 frame[0x20];
     u32 v0 = self->mUnk18;
-    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)];
+    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
     u64 v1 = At<u64>(t2, 0);
     u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);
     u32 v4 = At<u32>(v1, 0xE4);
@@ -30,7 +30,7 @@ u64 InitC6A830(ObjC6A830* self, u8* a1) {
     if ((u32)(v4 + 1) == 0) {
         m16 = r0;
     } else {
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v4 & 0x1FFFFull)];
+        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)];
         u64 v5 = At<u64>(t5, 0);
         u64 m13;
         if (v5 == 0) {

@@ -24,47 +24,36 @@ void InitBD7138(ObjBD7138* self, u64 a1, u8* a2);
 // 0x7100BD7138
 void InitBD7138(ObjBD7138* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 <= (s32)0x41434D4Fu) {
-            if (v0 != 0xE703B5ECu) {
-                if (v0 != 0xDBE433F7u) {
-                    Fn_710042FD18(self);
-                    return;
-                }
-                if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                    self->mUnk9AC = 0;
-                }
-                return;
-            }
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                self->mUnk9AC = 1;
-            }
-            return;
-        }
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                Node55868C_ClearPending(self);
-                return;
-            }
-            if (v0 != 0x49435456u) {
-                Fn_710042FD18(self);
-                return;
-            }
-            HandleICTV(self);
-            return;
-        }
-        if (v0 == 0x41434D50u) {
-            ActivateObject3C29A0(self);
-            return;
-        }
-        if (v0 != 0x41435456u) {
-            Fn_710042FD18(self);
-            return;
-        }
-        HandleACTV(self);
-        return;
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'  // count 100
+            HandleACTV(self);  // count 100
+            return;  // count 100
+        case 0xE703B5EC:  // count 100
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
+                self->mUnk9AC = 1;  // count 100
+            }  // count 100
+            return;  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            HandleICTV(self);  // count 100
+            return;  // count 100
+        case 0xDBE433F7:  // count 100
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
+                self->mUnk9AC = 0;  // count 100
+            }  // count 100
+            return;  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            ActivateObject3C29A0(self);  // count 100
+            return;  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            Node55868C_ClearPending(self);  // count 100
+            return;  // count 100
+        case 0x5844454C:  // 'XDEL'
+            break;
+        default:  // count 100
+            Fn_710042FD18(self);  // count 100
+            return;  // count 100
     }
-    u64 v3 = self->mUnk38;
+        u64 v3 = self->mUnk38;
     if (v3 != 0) {
         self->mUnk38 = 0;
         ((void (*)(u64))VtableEntry(v3, 0x8))(v3);

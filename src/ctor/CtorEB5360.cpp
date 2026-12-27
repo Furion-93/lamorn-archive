@@ -29,48 +29,37 @@ u64 InitEB5360(ObjEB5360* self, u64 a1) {
     At<u64>(v0, 0x20) = 0;
     At<u64>(v0, 0x28) = 0;
     At<u32>(v0, 0x30) = 0;
-    u64 r1 = CInputStream_ReadShort(self);
-    u32 t0 = (u32)r1 & 0xFFFFu;
-    if (!((u32)((u32)r1 & 0xFFFFu) == 0)) {
-        u64 l0 = (u64)t0;
-        for (;;) {
-            u32 r2 = CInputStream_ReadLong(self);
-            u64 r3 = CInputStream_ReadShort(self);
-            if ((s32)r2 <= (s32)0x234988CEu) {
-                if (r2 == 0xBE6281FBu) {
-                    u32 r4 = CInputStream_ReadBool(self);
-                    At<u8>(v0, 0xC) = (u8)(r4 & 1);
+    for (u32 n = (u16)CInputStream_ReadShort(self); n != 0; --n) {
+        u32 r2 = CInputStream_ReadLong(self);
+        u64 r3 = CInputStream_ReadShort(self);
+        if ((s32)r2 <= (s32)0x234988CEu) {
+            if (r2 == 0xBE6281FBu) {
+                u32 r4 = CInputStream_ReadBool(self);
+                At<u8>(v0, 0xC) = (u8)(r4 & 1);
+            } else {
+                if (r2 != 0xC1548E82u) {
+                    CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);
                 } else {
-                    if (r2 != 0xC1548E82u) {
+                    u32 r6 = CInputStream_ReadLong(self);
+                    At<u32>(v0, 0x28) = r6;
+                }
+            }
+        } else {
+            if (r2 == 0x234988CFu) {
+                Fn_71007880BC(self, 1);
+            } else {
+                if (r2 == 0x2F5AEFAEu) {
+                    u32 r8 = CInputStream_ReadLong(self);
+                    At<u32>(v0, 0x30) = r8;
+                } else {
+                    if (r2 != 0x585DDF38u) {
                         CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);
                     } else {
-                        u32 r6 = CInputStream_ReadLong(self);
-                        At<u32>(v0, 0x28) = r6;
-                    }
-                }
-            } else {
-                if (r2 == 0x234988CFu) {
-                    Fn_71007880BC(self, 1);
-                } else {
-                    if (r2 == 0x2F5AEFAEu) {
-                        u32 r8 = CInputStream_ReadLong(self);
-                        At<u32>(v0, 0x30) = r8;
-                    } else {
-                        if (r2 != 0x585DDF38u) {
-                            CInputStream_ReadBuffered(self, 0, r3 & 0xFFFFull);
-                        } else {
-                            u32 r10 = CInputStream_ReadLong(self);
-                            At<u32>(v0, 0x2C) = r10;
-                        }
+                        u32 r10 = CInputStream_ReadLong(self);
+                        At<u32>(v0, 0x2C) = r10;
                     }
                 }
             }
-            u32 t4 = (u32)l0 - 1;
-            if ((u32)l0 != 1) {
-                l0 = (u64)t4;
-                continue;
-            }
-            break;
         }
     }
     return v0;

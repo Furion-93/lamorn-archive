@@ -513,8 +513,8 @@ u32 Init61CD68(Obj61CD68* self, u8* a1, u8* a2, u64 a3) {
         u64 v90 = self->mUnk08;
         u32 v91 = (u32)At<u8>((void*)v90, 0x210);
         if (v91 != 0) {
-            u64 t76 = (u64)((u64)v79 & 0x1FFFFull);  // cold
-            u64 t77 = (u64)((u64)(u64)a1 + (t76 << 4));  // cold
+            u64 t76 = (u32)v79 & 0x1FFFFu;  // cold
+            u64 t77 = (u64)&((u8 (*)[16])((u64)a1))[t76];  // cold
             u64 t78 = (u64)((u8*)t77) + 0x570160ull;  // cold
             u64 v92 = At<u64>((void*)t78, 0x0);  // cold
             u64 v93 = At<u64>((void*)v92, 0x0);  // cold

@@ -14,7 +14,7 @@ struct Obj106CA24 {
 u32 Fn_710106CA24(Obj106CA24* self, u8* a1) __asm__("Fn_710106CA24");
 
 // 0x710106CA24
-u32 Fn_710106CA24(Obj106CA24* self, u8* a1) {
+[[gnu::cold]] u32 Fn_710106CA24(Obj106CA24* self, u8* a1) {
     u64 v0 = self->mUnk90;
     u64 v1 = (u64)(s32)self->mUnk88;
     u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u;
@@ -33,17 +33,17 @@ u32 Fn_710106CA24(Obj106CA24* self, u8* a1) {
         u64 l1 = t3 >> 4;
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 t5 = l1 >> 1;  // warm
-            u64 t8 = l0 + t5 * 0x14ull;  // warm
-            u32 v3 = At<u32>(t8, 0);  // warm
-            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;  // warm
-            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);  // warm
-            again = (s64)t9 > (s64)0;  // warm
-            m0 = t10;  // warm
-            l0 = t10;  // warm
-            l1 = t9;  // warm
-        } while (again);  // warm
+        do {
+            u64 t5 = l1 >> 1;
+            u64 t8 = l0 + t5 * 0x14ull;
+            u32 v3 = At<u32>(t8, 0);
+            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;
+            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);
+            again = (s64)t9 > (s64)0;
+            m0 = t10;
+            l0 = t10;
+            l1 = t9;
+        } while (again);
         m7 = m0;
         m6 = a1;
     }
@@ -55,13 +55,13 @@ u32 Fn_710106CA24(Obj106CA24* self, u8* a1) {
         u32 v5 = At<u32>(m7, 0);
         u32 m12;
         if (v4 >= v5) {
-            u8* v6 = (u8*)self->mUnkA0;
-            u32 m9;
-            if (v6 == 0) {
+            u8* v6 = (u8*)self->mUnkA0;  // cold
+            u32 m9;  // cold
+            if (v6 == 0) {  // cold
                 m9 = 0x494E564C;
             } else {
-                u64 t14 = (u64)(v6) + (((m7 - v0) >> 2) * 0x99999999999999A0ull);
-                m9 = At<u32>(t14, 0);
+                u64 t14 = (u64)(v6) + (((m7 - v0) >> 2) * 0x99999999999999A0ull);  // cold
+                m9 = At<u32>(t14, 0);  // cold
             }
             m12 = m9;
         } else {

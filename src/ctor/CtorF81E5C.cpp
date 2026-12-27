@@ -40,7 +40,7 @@ void InitF81E5C(ObjF81E5C* self, u8* a1, u64 a2) {
     alignas(4) u8 loc14[0xC];
     u8* r0 = (u8*)CastEnumRef(a2);
     if (r0 != 0) {
-        u64 t0 = (u64)self->mUnkC8 & 0x1FFFFull;
+        u64 t0 = (u32)self->mUnkC8 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         ((void (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
@@ -74,7 +74,7 @@ void InitF81E5C(ObjF81E5C* self, u8* a1, u64 a2) {
                     At<f32>(loc14, 0x4) = t10;
                     At<f32>(loc14, 0x8) = t11;
                     At<Copy4<12>>(loc8, 0) = At<Copy4<12>>(loc14, 0);
-                    u64 t12 = (u64)self->mUnkDC & 0x1FFFFull;
+                    u64 t12 = (u32)self->mUnkDC & 0x1FFFFu;
                     u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                     u64 v19 = At<u64>(t14, 0);
                     u64 v22 = (u64)VtableEntry(v19, 0x10);

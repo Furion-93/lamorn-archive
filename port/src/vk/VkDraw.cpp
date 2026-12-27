@@ -753,6 +753,9 @@ void StoreNowAndThen() {
     last = Clock::now();
 }
 
+// What the draws left out since ForgetMissing wait for
+std::vector<std::shared_ptr<Line>> gMissing;
+
 // wait false: one the driver has to compile is made by a thread; *ready says whether it is there
 VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topology, bool wait = true, bool* ready = nullptr) {
     const State& g = gState;
@@ -850,7 +853,15 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
         }
     }
     if (ready) *ready = false;
-    if (!wait) return VK_NULL_HANDLE;
+    if (!wait) {
+        if (prog.parts && !prog.partsFail) {
+            gMissing.push_back(prog.parts->Front(FrontKey(k)));
+            gMissing.push_back({prog.parts, &prog.parts->pixel});
+        } else {
+            gMissing.push_back(held);
+        }
+        return VK_NULL_HANDLE;
+    }
     DrawWaits drawWaits("a whole pipeline");  // also for a thread
     int waits = Line::kWaits;
     if (l.state.compare_exchange_strong(waits, Line::kRuns)) {  // no thread has begun with it
@@ -1224,6 +1235,11 @@ bool Prepared(GLenum mode) {
     if (t.w && t.h) PipelineFor(*g.program, t, Topology(mode), false, &ready);
     return ready;
 }
+
+bool LeftOutReady() {
+    return std::all_of(gMissing.begin(), gMissing.end(), [](const std::shared_ptr<Line>& l) { return l->state == Line::kDone; });
+}
+void ForgetLeftOut() { gMissing.clear(); }
 
 // false: another thread has begun with it
 static bool MakeCompute(Line& l, VkShaderModule module, VkPipelineLayout layout) {

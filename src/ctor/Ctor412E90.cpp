@@ -45,11 +45,11 @@ u64 Init412E90(Obj412E90* self, u8* a1, f32 f0);
 // 0x7100412E90
 u64 Init412E90(Obj412E90* self, u8* a1, f32 f0) {
     alignas(16) u8 frame[0x10];
-    u64 t0 = (u64)((u64)self->mUnk18 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnk18 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
-    u64 t3 = (u64)((u64)self->mUnk1C & 0x1FFFFull);
+    u64 t3 = (u32)self->mUnk1C & 0x1FFFFu;
     u8* v5 = At<u8*>((void*)v1, 0x20);
     u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t3]);
     u64 v6 = At<u64>(t5, 0);
@@ -63,7 +63,7 @@ u64 Init412E90(Obj412E90* self, u8* a1, f32 f0) {
     if ((u32)(v11 + 1) == 0) {
         m125 = r2;
     } else {
-        u64 t9 = (u64)((u64)v11 & 0x1FFFFull);
+        u64 t9 = (u32)v11 & 0x1FFFFu;
         u8* t11 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t9]);
         u64 v12 = At<u64>(t11, 0);
         u64 m114;
@@ -90,7 +90,7 @@ u64 Init412E90(Obj412E90* self, u8* a1, f32 f0) {
                         if ((u32)(v17 + 1) == 0) {
                             m70 = r3;
                         } else {
-                            u64 t13 = (u64)((u64)v17 & 0x1FFFFull);
+                            u64 t13 = (u32)v17 & 0x1FFFFu;
                             u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t13]);
                             u64 v18 = At<u64>(t15, 0);
                             u64 m60;

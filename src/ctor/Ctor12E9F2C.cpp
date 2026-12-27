@@ -94,7 +94,7 @@ void Init12E9F2C(Obj12E9F2C* self, u8* a1, u64 a2) {
                         }
                         u32 v8 = At<u32>(l4, 0x18);
                         if (!((u32)(v8 + 1) == 0)) {
-                            u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v8 & 0x1FFFFull)]);
+                            u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v8 & 0x1FFFFu)]);
                             u8* v9 = At<u8*>(t7, 0);
                             if (v9 != 0) {
                                 if (At<u32>(v9, 0x18) == v8) {

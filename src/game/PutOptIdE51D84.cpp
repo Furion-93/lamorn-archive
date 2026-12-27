@@ -9,19 +9,18 @@ struct TargetE51D84 {
 
 void PutOptIdE51D84(TargetE51D84* const* ref, COutputStream* out);  // 0x7100E51D84
 
-// M: the byte-order select is csel ..., eq instead of the original ne (docs/compiler.md, Byte-Swap)
 // 0x7100E51D84
 void PutOptIdE51D84(TargetE51D84* const* ref, COutputStream* out) {
     if (!*ref) {
-        out->WriteBool(false);
-        return;
+        out->WriteBool(false);  // cold
+        return;  // cold
     }
     out->WriteBool(true);
     u32 id = (*ref)->mId;
     u32 v;
     if (out->mNativeOrder != 0)
-        v = id;
+        v = id;  // cold
     else
-        v = __builtin_bswap32(id);  // cold
+        v = __builtin_bswap32(id);
     out->Write(&v, 4);
 }

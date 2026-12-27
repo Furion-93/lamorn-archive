@@ -124,7 +124,7 @@ u64 Get115D604(Obj115D604* self, u8* a1, u8* a2) {
                             m20 = l2;
                             goto tail4;
                         } else {
-                            u64 t10 = (u64)((u64)v21 & 0x1FFFFull);
+                            u64 t10 = (u32)v21 & 0x1FFFFu;
                             u64 t11 = (u64)((u64)((u64)a1 + 0x570160) + (t10 << 4));
                             u64 v22 = At<u64>((void*)t11, 0x0);
                             if (v22 == 0) {
@@ -252,9 +252,8 @@ u64 Get115D604(Obj115D604* self, u8* a1, u8* a2) {
                                                     m20 = y4;
                                                     goto tail4;
                                                 } else {
-                                                    u64 t19 = (u64)((u64)v38 & 0x1FFFFull);
-                                                    u64 t20 = (u64)(t19 << 4);
-                                                    u64 t21 = (u64)((u8*)a1 + 0x570160) + t20;
+                                                    u64 t19 = (u32)v38 & 0x1FFFFu;
+                                                    u64 t21 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t19];
                                                     u64 v39 = At<u64>((void*)t21, 0x0);
                                                     if (v39 == 0) {
                                                         m20 = y4;

@@ -84,8 +84,8 @@ void Init505B78(Obj505B78* self, u8* a1) {
         if ((u32)(v7 + 0x1u) == 0) {
             m10 = 0x0;
         } else {
-            u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
-            u64 t5 = (u64)((u64)(u64)m2 + (t4 << 4));
+            u64 t4 = (u32)v7 & 0x1FFFFu;
+            u64 t5 = (u64)&((u8 (*)[16])((u64)m2))[t4];
             u64 t6 = (u64)((u8*)t5) + 0x570160ull;
             u64 v8 = At<u64>((void*)t6, 0x0);
             u64 m8;
@@ -117,8 +117,8 @@ void Init505B78(Obj505B78* self, u8* a1) {
         if ((u32)(v12 + 0x1u) == 0) {
             m18 = 0x0;
         } else {
-            u64 t8 = (u64)((u64)v12 & 0x1FFFFull);
-            u64 t9 = (u64)((u64)(u64)m2 + (t8 << 4));
+            u64 t8 = (u32)v12 & 0x1FFFFu;
+            u64 t9 = (u64)&((u8 (*)[16])((u64)m2))[t8];
             u64 t10 = (u64)((u8*)t9) + 0x570160ull;
             u64 v13 = At<u64>((void*)t10, 0x0);
             u64 m16;

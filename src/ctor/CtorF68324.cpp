@@ -162,7 +162,7 @@ u32 Fn_7100F68324(ObjF68324* self, u8* a1, u8* a2, f32 f0) {
                                             m25 = t11;
                                             goto tail4;
                                         }
-                                        u64 t12 = (u64)((u64)v24 & 0x1FFFFull);
+                                        u64 t12 = (u32)v24 & 0x1FFFFu;
                                         u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t12];
                                         u64 v25 = At<u64>((void*)t14, 0x0);
                                         if (v25 == 0) {

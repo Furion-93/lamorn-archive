@@ -119,7 +119,7 @@ void Fn_71002E9B0C(Obj2E9B0C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
     if ((u32)(v2 + 0x1u) == 0) {
         m33 = 0x0;  // cold
     } else {
-        u64 t51 = (u64)((u64)v2 & 0x1FFFFull);
+        u64 t51 = (u32)v2 & 0x1FFFFu;
         u64 t52 = (u64)((Stride<16>*)(u64)a1 + t51);
         u64 t53 = (u64)((u8*)t52) + 0x570160ull;
         u64 v3 = At<u64>((void*)t53, 0x0);
@@ -208,12 +208,12 @@ void Fn_71002E9B0C(Obj2E9B0C* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3) {
                     f32 v21 = At<f32>((void*)v16, 0x13C);
                     u32 v22 = self->mUnk4C;
                     f32 t82 = v20 + v20;
-                    u64 t83 = (u64)((u64)v22 & 0x1FFFFull);
+                    u64 t83 = (u32)v22 & 0x1FFFFu;
                     f32 t84 = v19 + v19;
                     f32 t85 = v18 * t81;
                     f32 t86 = v17 * t81;
                     f32 t87 = t81 * v19;
-                    u64 t88 = (u64)((u64)(u64)a1 + (t83 << 4));
+                    u64 t88 = (u64)&((u8 (*)[16])((u64)a1))[t83];
                     f32 t89 = v17 * t82;
                     u64 t90 = (u64)((u8*)t88) + 0x570160ull;
                     u64 v23 = At<u64>((void*)t90, 0x0);

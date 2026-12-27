@@ -19,9 +19,12 @@ void Fn_71012967F8(Obj12967F8* self) __asm__("Fn_71012967F8");
 
 // 0x71012967F8
 void Fn_71012967F8(Obj12967F8* self) {
+    asm volatile("" : : "r"(Vtable_7101811BE0));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_7101811BE0;
     self->mUnk08 = 0;
+    asm volatile("" : : "r"(self));
     ClearWord((u8*)self + 0x18);
     self->mUnk20 = FloatPair(2.5f, 0.1f);
     self->mUnk28 = 0x19;

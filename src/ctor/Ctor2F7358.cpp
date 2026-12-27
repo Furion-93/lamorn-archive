@@ -60,7 +60,7 @@ u64 Init2F7358(Obj2F7358* self, u8* a1, u32 a2, u64 a3, f32 f0);
 // 0x71002F7358
 u64 Init2F7358(Obj2F7358* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     alignas(16) u8 frame[0x10];
-    u64 t0 = (u64)((u64)self->mUnkC8 & 0x1FFFFull);
+    u64 t0 = (u32)self->mUnkC8 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
@@ -125,7 +125,7 @@ u64 Init2F7358(Obj2F7358* self, u8* a1, u32 a2, u64 a3, f32 f0) {
                 f32 v26 = G_71013BEF24;  // warm 1
                 At<f32>((void*)v5, 0x4D0) = __builtin_fabsf(v25);  // warm 1
                 f32 r8 = Fn_71002F7BC4(self, a1, (u64)(u32)m2, self->mUnk4B4 * v26);  // warm 1
-                u64 t12 = (u64)((u64)self->mUnkC8 & 0x1FFFFull);  // warm 1
+                u64 t12 = (u32)self->mUnkC8 & 0x1FFFFu;  // warm 1
                 u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);  // warm 1
                 u64 v29 = At<u64>(t14, 0);  // warm 1
                 ((void (*)(u64))(At<u64>(At<u8*>((void*)v29, 0), 0x10)))(v29);  // warm 1
@@ -166,7 +166,7 @@ u64 Init2F7358(Obj2F7358* self, u8* a1, u32 a2, u64 a3, f32 f0) {
             u64 v43 = At<u64>(t20, 0);
             u64 r12 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v43, 0), 0x70)))(v43);
             if ((((u32)r12 >> 0) & 1) != 0) {
-                u64 t21 = (u64)((u64)self->mUnkDC & 0x1FFFFull);  // warm 1
+                u64 t21 = (u32)self->mUnkDC & 0x1FFFFu;  // warm 1
                 u32 v47 = self->mUnk394;  // warm 1
                 u8* t23 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t21]);  // warm 1
                 u64 v48 = At<u64>(t23, 0);  // warm 1
@@ -197,7 +197,7 @@ u64 Init2F7358(Obj2F7358* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     u64 v59 = At<u64>(t26, 0);
     u64 v61 = (u64)VtableEntry(v59, 0x178);
     ((void (*)(u64, void*, u32, u64, f32))v61)(v59, a1, (u64)(u32)a2, a3, f0);
-    u64 t27 = (u64)((u64)self->mUnkC8 & 0x1FFFFull);
+    u64 t27 = (u32)self->mUnkC8 & 0x1FFFFu;
     u8* t29 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t27]);
     u64 v63 = At<u64>(t29, 0);
     Floats4f r17 = ((Floats4f (*)(u64))(At<u64>(At<u8*>((void*)v63, 0), 0x10)))(v63);

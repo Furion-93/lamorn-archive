@@ -56,11 +56,10 @@ struct ListB26DA0 {
 
 void ResetMatchingB26DA0(ListB26DA0* list, const u32* id);  // 0x7100B26DA0
 
-// m: block order only (the original puts the reset call before the epilogue)
 // 0x7100B26DA0
-void ResetMatchingB26DA0(ListB26DA0* list, const u32* id) {  // hot
+void ResetMatchingB26DA0(ListB26DA0* list, const u32* id) {
 #pragma nounroll
     for (EntryB26DA0 *it = list->mEntries, *end = it + list->mCount; it != end; ++it)
-        if (it->mObj->GetDesc()->mId == *id)
-            it->mObj->Reset(0);  // warm 300
+        if (it->mObj->GetDesc()->mId == *id)  // count 100000
+            it->mObj->Reset(0);
 }

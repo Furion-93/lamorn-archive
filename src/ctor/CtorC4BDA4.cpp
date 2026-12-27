@@ -19,34 +19,30 @@ u64 InitC4BDA4(ObjC4BDA4* self, u64 a1, u8* a2);
 // 0x7100C4BDA4
 u64 InitC4BDA4(ObjC4BDA4* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x41435455u) {
-            if (v0 != 0x49434D50u) {
-                if (v0 == 0x49435456u) {
-                    return HandleICTV(self);
-                }
-                if (v0 != 0x41435456u) {
-                    return Fn_710042FD18(self);
-                }
-                return HandleACTV(self);
-            }
+    switch (v0) {
+        case 0x41434D50:  // 'ACMP'  // cold
+            return ActivateObject3C29A0(self);  // cold
+        case 0x49434D50:  // 'ICMP'
             return Node55868C_ClearPending(self);
-        }
-        if (v0 != 0x41434D50u) {
-            return Fn_710042FD18(self);
-        }
-        return ActivateObject3C29A0(self);
+        case 0x41435456:  // 'ACTV'  // cold
+            return HandleACTV(self);  // cold
+        case 0x49435456:  // 'ICTV'  // cold
+            return HandleICTV(self);  // cold
+        case 0x5844454C: {  // 'XDEL'  // cold
+            u64 v1 = self->mUnk48;  // cold
+            if (v1 != 0) {  // cold
+                self->mUnk48 = 0;  // cold
+                ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
+            }  // cold
+            u64 v4 = self->mUnk50;  // cold
+            if (v4 != 0) {  // cold
+                self->mUnk50 = 0;  // cold
+                u64 v6 = At<u64>(At<u64>(v4, 0), 0x8);  // cold
+                return ((u64 (*)(u64, u64))v6)(v4, v6);  // cold
+            }  // cold
+            return v4;  // cold
+        }  // cold
+        default:  // cold
+            return Fn_710042FD18(self);  // cold
     }
-    u64 v1 = self->mUnk48;
-    if (v1 != 0) {
-        self->mUnk48 = 0;
-        ((void (*)(u64))VtableEntry(v1, 0x8))(v1);
-    }
-    u64 v4 = self->mUnk50;
-    if (v4 != 0) {
-        self->mUnk50 = 0;
-        u64 v6 = At<u64>(At<u64>(v4, 0), 0x8);
-        return ((u64 (*)(u64, u64))v6)(v4, v6);
-    }
-    return v4;
 }

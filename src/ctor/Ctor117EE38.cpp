@@ -2,6 +2,7 @@
 #include "types.h"
 #include "util/InlineBufRelease.h"
 #include "util/InlineRelease.h"
+#include "util/RawMemory.h"
 
 extern u8 Vtable_71017FEB28[] __asm__("g_71017FEB28");
 
@@ -24,13 +25,17 @@ void Init117EE38(Obj117EE38* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
     u64 v0 = self->mUnk68;
     self->mVtable = Vtable_71017FEB28;
     u64 v1 = (u64)(s32)self->mUnk60;
-    if ((u32)v1 != 0) {
-        u64 t0 = v0 + (v1 << 4);
-        u64 l11 = v0;
-        do {
-            ReleaseRefAtWarm1((u8*)l11 + 0x8);
-            l11 = (u64)l11 + 0x10;
-        } while (l11 != t0);
+    if ((u32)v1 != 0) {  // count 1000
+        u64* it = (u64*)v0;  // count 1000
+        u64* end = it + v1 * 2;  // count 1000
+#pragma nounroll
+        do {  // count 1000
+            if ((s32)DROP_REF_COUNT(it[1]) <= 0) {  // count 1000
+                u64 ref = it[1];  // count 500
+                ((void (*)(u64))VtableEntry(ref, 0x8))(ref);  // count 500
+            }
+            it += 2;  // count 1000
+        } while (it != end);  // count 1000
     }
     InlineBufRelease((u8*)self + 0x50);
     ReleaseRefAtWarm1((u8*)self + 0x38);

@@ -29,7 +29,7 @@ u32 InitCAC6D0(ObjCAC6D0* self, u64 a1) {
     if ((u32)((u32)a1 + 0x1u) == 0) {
         m230 = 0xFFFFFFFF;
     } else {
-        u64 t0 = (u64)((u64)a1 & 0x1FFFFull);
+        u64 t0 = (u32)a1 & 0x1FFFFu;
         u64 t2 = (u64)&((Elem10*)((u8*)self + 0x570160))[t0];
         u64 v0 = At<u64>((void*)t2, 0x0);
         u32 m227;
@@ -107,7 +107,7 @@ u32 InitCAC6D0(ObjCAC6D0* self, u64 a1) {
                         if ((u32)(v9 + 0x1u) == 0) {
                             m214 = 0xFFFFFFFF;
                         } else {
-                            u64 t12 = (u64)((u64)v9 & 0x1FFFFull);
+                            u64 t12 = (u32)v9 & 0x1FFFFu;
                             u64 t14 = (u64)&((Elem10*)((u8*)self + 0x570160))[t12];
                             u64 v10 = At<u64>((void*)t14, 0x0);
                             u32 m209;
@@ -192,7 +192,7 @@ u32 InitCAC6D0(ObjCAC6D0* self, u64 a1) {
                                                         }
                                                         m179 = 0xFFFFFFFF;
                                                     } else {
-                                                        u64 t26 = (u64)((u64)v27 & 0x1FFFFull);
+                                                        u64 t26 = (u32)v27 & 0x1FFFFu;
                                                         u64 t28 = (u64)&((Elem10*)((u8*)self + 0x570160))[t26];
                                                         u64 v35 = At<u64>((void*)t28, 0x0);
                                                         u32 m174;

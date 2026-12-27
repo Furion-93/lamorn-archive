@@ -76,7 +76,7 @@ void Init1DDEF4(Obj1DDEF4* self, u8* a1) {
         new (frame) Result(Fn_71001DE28C(frame + 0x220));
         u8* v17 = At<u8*>(frame, 0x110);
         u8* v18 = At<u8*>(frame, 0x118);
-        u64 m7;
+        u32 m7;
         u32 m8;
         if (v17 == v18) {
             m7 = 0;  // cold

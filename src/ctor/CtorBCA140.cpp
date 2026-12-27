@@ -4,8 +4,8 @@
 
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern u8 Vtable_71017BDA60[] __asm__("g_71017BDA60");
-extern ENGINE_API u8 Vtable_71017C4A18[] __asm__("g_71017C4A18");
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern u8 Vtable_71017C4A18[] __asm__("g_71017C4A18");
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 void RawMemset(void*, int, u64) __asm__("memset");
 
@@ -28,18 +28,18 @@ u64 InitBCA140(ObjBCA140* self);
 
 // 0x7100BCA140
 u64 InitBCA140(ObjBCA140* self) {
-    u64 v0 = self->mUnk00;
-    u64 m2;
-    if (v0 == 0) {
-        u64 r0 = AllocTagged(0x100, kAllocTag, 0);  // cold
+    u8* v0 = (u8*)(self->mUnk00);
+    u8* m2;
+    if ((u64)v0 == 0) {
+        u8* r0 = (u8*)(AllocTagged(0x100, kAllocTag, 0));  // cold
         m2 = r0;  // cold
     } else {
-        u64 v1 = At<u64>(v0, 0x8);
-        u64 v2 = At<u64>(v0, 0x18);
-        u64 t0 = v1 + v2;
+        u8* v1 = (u8*)(At<u64>(v0, 0x8));
+        u8* v2 = (u8*)(At<u64>(v0, 0x18));
+        u64 t0 = (u64)(v1 + (u64)v2);
         u64 t3 = (t0 + 0x3Full) & 0xFFFFFFFFFFFFFFC0ull;
-        At<u64>(v0, 0x18) = (t3 + (v2 - t0)) + 0x100ull;
-        m2 = t3;
+        At<u64>(v0, 0x18) = (((u64)((u8*)(t3) + (u64)(((u64)v2 - t0))))) + 0x100ull;
+        m2 = (u8*)(t3);
     }
     At<void*>(m2, 0) = Vtable_71017BDA60;
     At<u8>(m2, 0x8) = (u8)self->mUnk40;
@@ -59,7 +59,7 @@ u64 InitBCA140(ObjBCA140* self) {
     At<u64>(m2, 0x40) = 0;
     At<u64>(m2, 0x48) = 0;
     At<u64>(m2, 0x50) = 0;
-    u64 v10 = At<u64>(gNullOwner, 0);
+    u64 v10 = (u64)Got_7101822E08;
     At<u64>(m2, 0x58) = v10;
     ADD_REF_COUNT(v10);
     At<u64>(m2, 0x60) = 0;
@@ -67,6 +67,6 @@ u64 InitBCA140(ObjBCA140* self) {
     ADD_REF_COUNT(v10);
     At<u32>(m2, 0xCC) = 0;
     At<u32>(m2, 0x70) = 0xFFFFFFFF;
-    RawMemset((u8*)m2 + 0x78, 0, 0x51);
-    return m2;
+    RawMemset((u8*)(m2 + 0x78), 0, 0x51);
+    return (u64)m2;
 }

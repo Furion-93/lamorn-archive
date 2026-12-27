@@ -359,8 +359,8 @@ u32 Init135CCC8(Obj135CCC8* self, u8* a1, u8* a2, u8* a3, f32 f0, f32 f1, f32 f2
         if ((u32)(v73 + 0x1u) == 0) {
          break;
         } else {
-         u64 t17 = (u64)((u64)v73 & 0x1FFFFull);
-         u64 t18 = (u64)((u64)(u64)a1 + (t17 << 4));
+         u64 t17 = (u32)v73 & 0x1FFFFu;
+         u64 t18 = (u64)&((u8 (*)[16])((u64)a1))[t17];
          u64 t19 = (u64)((u8*)t18) + 0x570160ull;
          u64 v74 = At<u64>((void*)t19, 0x0);
          if (v74 == 0) {

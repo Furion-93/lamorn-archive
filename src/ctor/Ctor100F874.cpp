@@ -8,7 +8,7 @@ struct Result {
     u8 mData[0x18];
 };
 
-extern ENGINE_API u8 G_710100F918[] __asm__("g_710100F918");
+extern u8 G_710100F918[] __asm__("g_710100F918");
 extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70");
 extern u8 Vtable_71017DACD8[] __asm__("g_71017DACD8");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
@@ -61,6 +61,7 @@ void Fn_710100F874(Obj100F874* self, u64 a1) {
     self->mVtable = Vtable_71017DACD8;
     self->mUnk70 = G_710100F918;
     self->mUnk78 = 0;
+    asm volatile("" ::: "memory");
     self->mUnkB8 = 0xFFFFFFFF;
     self->mUnk40 = 0;
     self->mUnk48 = 0;

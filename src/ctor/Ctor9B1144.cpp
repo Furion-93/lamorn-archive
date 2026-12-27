@@ -209,7 +209,7 @@ u64 Init9B1144(Obj9B1144* self, u8* a1) {
         goto tail5;  // cold
     }
     {
-        u64 t37 = (u64)((u64)v23 & 0x1FFFFull);
+        u64 t37 = (u32)v23 & 0x1FFFFu;
         u64 t38 = (u64)((Stride<16>*)(u64)a1 + t37);
         u64 t39 = (u64)((u8*)t38) + 0x570160ull;
         u64 v24 = At<u64>((void*)t39, 0x0);

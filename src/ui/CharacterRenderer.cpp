@@ -2,10 +2,10 @@
 // src/ui/CharacterRendererLoad.cpp, Tick in src/anim/ApplyRootMotion114D460.cpp.
 #include "ui/CharacterRenderer.h"
 
-#include "game/IdItemGroups.h"
 #include "ui/ComponentLinks.h"
 #include "ui/ModelNodeDesc.h"
 #include "util/Opaque.h"
+#include "world/RoomManager.h"
 
 extern u8 vt_CharacterNodes[] __asm__("g_71017F8B58");  // 0x71017F8B58
 
@@ -224,11 +224,11 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
     if (mIsUnloaded)
         return;  // cold
     if (AnimatedCharacter* character = mCharacter) {
-        // the level keeps the character until its effects have ended, but without the nodes
+        // the room keeps the character until its effects have ended, but without the nodes
         if (HasEffectsLeft(character)) {
-            const IdItemGroups* levels = *(const IdItemGroups**)((u8*)ctx + 0x6F0260);
-            IdItem* level = FindItem(levels, ((ModelWorld*)owner->mEntity->calls)->mId).mPtr;
-            CharacterList* left = level ? level->mLeftBehind : nullptr;
+            const RoomManager* rooms = RoomsOf((EntityWorld*)ctx);
+            Room* room = FindRoomByNumber(rooms, ((Room*)owner->mEntity->calls)->mId).mPtr;
+            CharacterList* left = room ? room->mLeftBehind : nullptr;
             if (left) {
                 if (mCharacter->mNodes)
                     ClearNodes(mCharacter->GetNodes());

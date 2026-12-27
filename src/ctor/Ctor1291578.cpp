@@ -119,7 +119,7 @@ f32 Fn_7101291578(Obj1291578* self, u8* a1) {
                     m125 = l9;
                     m119 = 0x0;
                 } else {
-                    u64 t0 = (u64)((u64)v6 & 0x1FFFFull);
+                    u64 t0 = (u32)v6 & 0x1FFFFu;
                     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
                     u64 v7 = At<u64>((void*)t2, 0x0);
                     u64 m110;

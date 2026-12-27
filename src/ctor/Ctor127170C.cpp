@@ -15,7 +15,7 @@ u32 Get127170C(Obj127170C* self, u8* a1, u64 a2);
 
 // 0x710127170C
 u32 Get127170C(Obj127170C* self, u8* a1, u64 a2) {
-    u64 t0 = (u64)((u64)a2 & 0x1FFFFull);
+    u64 t0 = (u32)a2 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u8* v1 = At<u8*>(At<u8*>(t2, 0), 0x20);
     u64 v2 = At<u64>(v1, 0xF0);

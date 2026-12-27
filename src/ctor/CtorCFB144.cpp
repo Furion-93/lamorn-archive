@@ -149,8 +149,8 @@ void InitCFB144(ObjCFB144* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3)
                 goto tail6;
             }
             {
-                u64 t20 = (u64)((u64)v12 & 0x1FFFFull);
-                u64 t21 = (u64)((u64)(u64)a1 + (t20 << 4));
+                u64 t20 = (u32)v12 & 0x1FFFFu;
+                u64 t21 = (u64)&((u8 (*)[16])((u64)a1))[t20];
                 u64 t22 = (u64)((u8*)t21) + 0x570160ull;
                 u64 v13 = At<u64>((void*)t22, 0x0);
                 if (v13 == 0) {
@@ -204,8 +204,8 @@ void InitCFB144(ObjCFB144* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2, f32 f3)
             f32 v26 = G_71013BE478;
             u32 v27 = self->mUnk90;
             f32 t28 = t27 * v25;
-            u64 t29 = (u64)((u64)v27 & 0x1FFFFull);
-            u64 t30 = (u64)((u64)(u64)a1 + (t29 << 4));
+            u64 t29 = (u32)v27 & 0x1FFFFu;
+            u64 t30 = (u64)&((u8 (*)[16])((u64)a1))[t29];
             f32 t31 = __builtin_bit_cast(f32, (u32)(t28 != t28 ? 0 : t28 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t28 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t28));
             f32 t32 = (f32)__builtin_bit_cast(s32, t31);
             f32 t33 = __builtin_elementwise_fma(-(t32), v26, t27);

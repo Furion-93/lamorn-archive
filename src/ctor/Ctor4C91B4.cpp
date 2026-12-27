@@ -80,7 +80,7 @@ Pair2 Init4C91B4(Obj4C91B4* self, u8* a1, u8* a2) {
         u64 m288;
         u64 m289;
         u64 l0 = m8;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(loc8, 0x0) = 0x0;

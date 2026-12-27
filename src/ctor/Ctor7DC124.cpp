@@ -73,7 +73,7 @@ Pair2 Fn_71007DC124(Obj7DC124* self) {
         u64 m227;
         u64 l0 = m8;
         u64 l1 = 0x1;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = 0xA593A666;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
@@ -237,9 +237,9 @@ Pair2 Fn_71007DC124(Obj7DC124* self) {
                         At<u64>(frame, 0x0) = t11;
                         u64 m49;
                         u64 m53;
-                        u64 l4 = m42;
+                        u32 l4 = m42;
                         u64 l5 = t9;
-                        u64 l6 = (u64)m48;
+                        u32 l6 = (u64)m48;
                         for (;;) {
                             Pair2 p5 = Fn_7100154340(self);
                             u64 r5 = p5.x;
@@ -339,9 +339,9 @@ Pair2 Fn_71007DC124(Obj7DC124* self) {
                             At<u64>(frame, 0x0) = t25;
                             u64 m92;
                             u64 m96;
-                            u64 l7 = m85;
+                            u32 l7 = m85;
                             u64 l8 = t23;
-                            u64 l9 = (u64)m91;
+                            u32 l9 = (u64)m91;
                             for (;;) {
                                 Pair2 p8 = Fn_7100154340(self);
                                 u64 r8 = p8.x;

@@ -68,7 +68,7 @@ Pair2 Fn_7100503BC4(Obj503BC4* self) {
         u64 l0 = m4;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         u64 l4 = 0xDBE10078;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
@@ -239,9 +239,9 @@ Pair2 Fn_7100503BC4(Obj503BC4* self) {
                             u64 m33;
                             u64 m31;
                             u64 m28;
-                            u64 l5 = m20;
+                            u32 l5 = m20;
                             u64 l6 = 0x1;
-                            u64 l7 = (u64)m23;
+                            u32 l7 = (u64)m23;
                             u64 l8 = 0x0;
                             for (;;) {
                                 Pair2 p6 = Fn_MeasureValueDescs(self);

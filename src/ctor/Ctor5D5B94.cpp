@@ -55,7 +55,7 @@ Pair2 Fn_71005D5B94(Obj5D5B94* self) {
         u64 l0 = m4;
         u64 l1 = 0;
         u64 l2 = 1;
-        u64 l3 = 0;
+        u32 l3 = 0;
         for (;;) {
             u32 v7 = self->mUnk29;
             At<u32>(frame, 0x18) = 0;

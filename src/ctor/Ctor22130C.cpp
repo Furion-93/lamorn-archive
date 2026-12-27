@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -53,12 +54,8 @@ void Fn_710022130C(Obj22130C* self, u8* a1) {
             Fn_710045AD40(v2, a1, (u64)self->mUnk180);
             IsCandidate(a1, At<u64>(v2, 0x20));
         }
-        u8* v9 = (u8*)self->mUnk20;
         u32 v10 = G_71019DEC6C;
-        At<u32>(loc8, 0) = self->mUnk18;
-        u64 v12 = At<u64>(v9, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        RawMemcpy(loc8 + 0x4, v12, 0x30);
+        new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
         At<u64>(loc8, 0x38) = 0;
         At<void*>(loc8, 0x40) = kEmptyOwner;
         ADD_REF_COUNT(kEmptyOwner);
@@ -95,12 +92,8 @@ void Fn_710022130C(Obj22130C* self, u8* a1) {
             u64 v18 = At<u64>(loc8, 0x40);
             ((void (*)(u64))VtableEntry(v18, 0x8))(v18);
         }
-        u8* v21 = (u8*)self->mUnk20;
         u32 v22 = G_71019DEC60;
-        At<u32>(loc8, 0) = self->mUnk18;
-        u64 v24 = At<u64>(v21, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        Floats2f r6 = RawMemcpy(loc8 + 0x4, v24, 0x30);
+        new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
         At<u64>(loc8, 0x38) = 0;
         At<void*>(loc8, 0x40) = kEmptyOwner;
         ADD_REF_COUNT(kEmptyOwner);

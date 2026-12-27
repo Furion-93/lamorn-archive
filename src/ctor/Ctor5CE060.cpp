@@ -64,7 +64,7 @@ Floats4f Fn_71005CE060(Obj5CE060* self, u32 a1, u8* a2, u8* a3, u8* a4, f32 f0, 
 Floats4f Fn_71005CE060(Obj5CE060* self, u32 a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f1, f32 f2) {
  alignas(16) u8 frame[0x140];
  u32 v0 = At<u32>(a3, 0xC8);
- u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+ u64 t0 = (u32)v0 & 0x1FFFFu;
  u64 t2 = (u64)&((Elem10*)((u8*)self + 0x570160))[t0];
  u64 v1 = At<u64>((void*)t2, 0x0);
  u64 v2 = At<u64>((void*)v1, 0x0);
@@ -481,7 +481,7 @@ Floats4f Fn_71005CE060(Obj5CE060* self, u32 a1, u8* a2, u8* a3, u8* a4, f32 f0, 
      goto tail19;
     }
     u32 v62 = At<u32>(a3, 0xC8);
-    u64 t98 = (u64)((u64)v62 & 0x1FFFFull);
+    u64 t98 = (u32)v62 & 0x1FFFFu;
     u64 t100 = (u64)&((Elem10*)((u8*)self + 0x570160))[t98];
     u64 v63 = At<u64>((void*)t100, 0x0);
     u64 v64 = At<u64>((void*)v63, 0x0);
@@ -878,7 +878,7 @@ Floats4f Fn_71005CE060(Obj5CE060* self, u32 a1, u8* a2, u8* a3, u8* a4, f32 f0, 
      goto tail29;
     }
     u32 v130 = At<u32>(a3, 0xC8);
-    u64 t210 = (u64)((u64)v130 & 0x1FFFFull);
+    u64 t210 = (u32)v130 & 0x1FFFFu;
     u64 t212 = (u64)&((Elem10*)((u8*)self + 0x570160))[t210];
     u64 v131 = At<u64>((void*)t212, 0x0);
     u64 v132 = At<u64>((void*)v131, 0x0);

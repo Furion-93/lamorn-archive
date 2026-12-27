@@ -32,7 +32,7 @@ struct ObjE9CB2C {
 void Fn_7100E9CB2C(ObjE9CB2C* self, u8* a1, u64 a2, u64 a3) __asm__("Fn_7100E9CB2C");
 
 // 0x7100E9CB2C
-void Fn_7100E9CB2C(ObjE9CB2C* self, u8* a1, u64 a2, u64 a3) {
+[[gnu::cold]] void Fn_7100E9CB2C(ObjE9CB2C* self, u8* a1, u64 a2, u64 a3) {
     alignas(4) u8 loc4[0xC];
     alignas(8) u8 loc28[8];
     u32 r0 = ValuesE9029C_Get(a2, 0);
@@ -50,10 +50,10 @@ void Fn_7100E9CB2C(ObjE9CB2C* self, u8* a1, u64 a2, u64 a3) {
         At<f32>(loc4, 0x8) = r4.f2;
         u32 v1 = At<u32>(v0, 0x88);
         if (v1 == 1) {
-            AimAt77F2B0(loc4, a3, G_71013BFA88, r4.f0, r4.f1, r4.f2, r4.f3, JUNK_S(4), JUNK_S(5), JUNK_S(6));
+            AimAt77F2B0(loc4, a3, G_71013BFA88, r4.f0, r4.f1, r4.f2, r4.f3, JUNK_S(4), JUNK_S(5), JUNK_S(6));  // cold
         } else {
-            if (v1 == 0) {
-                Fn_710050C7B0(loc4, a3, G_71013BFA88, r4.f0, r4.f1, r4.f2, r4.f3, JUNK_S(4), JUNK_S(5), JUNK_S(6));
+            if (v1 == 0) {  // count 1
+                Fn_710050C7B0(loc4, a3, G_71013BFA88, r4.f0, r4.f1, r4.f2, r4.f3, JUNK_S(4), JUNK_S(5), JUNK_S(6));  // cold
             }
         }
     }

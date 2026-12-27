@@ -151,7 +151,7 @@ u64 Fn_710054BDDC(Obj54BDDC* self, u8* a1, f32 f0) {
     {
         f32 l3 = m0;
         u64 l4 = m8;
-        u64 l5 = m12;
+        u32 l5 = m12;
         for (;;) {
         cont1:;
             u32 v7 = At<u32>(G_710182C840, 0x8);

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 Vtable_71017B8D58[] __asm__("g_71017B8D58");  // "8AP"
+extern u8 Vtable_71017B8D58[] __asm__("g_71017B8D58");  // "8AP"
 void InitIdHandle(void*, u64) __asm__("_Z12InitIdHandleP8IdHandlej");
 
 struct ObjA7B950 {
@@ -27,8 +27,8 @@ void Fn_7100A7B950(ObjA7B950* self, u64 a1) __asm__("Fn_7100A7B950");
 // 0x7100A7B950
 void Fn_7100A7B950(ObjA7B950* self, u64 a1) {
     InitIdHandle(self, 0x2E);
-    self->mUnk20 = FloatPair(0.0f, 1.0f);
     self->mVtable = Vtable_71017B8D58;
+    self->mUnk20 = FloatPair(0.0f, 1.0f);
     self->mUnk10 = a1;
     self->mUnk18 = 0xFFFFFFFF;
     self->mUnk28 = 0;

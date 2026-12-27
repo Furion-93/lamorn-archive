@@ -38,9 +38,9 @@ Ret5210C0 Fn_71005210C0(Obj5210C0* self, u8* a1) {
         for (;;) {
             u64 v3 = At<u64>(l0, 0x10);
             if (At<u64>(v3, 0x10) == v2) {
-                if (At<u64>(v3, 0x18) != At<u64>(a1, 0x8)) {  // warm 10
+                if (At<u64>(v3, 0x18) != At<u64>(a1, 0x8)) {
                     goto tail1;
-                } else {  // warm 10
+                } else {
                     u64 v7 = At<u64>(l0, 0x18);
                     ADD_REF_COUNT(v7);
                     ret.mUnk00 = v3;
@@ -52,8 +52,8 @@ Ret5210C0 Fn_71005210C0(Obj5210C0* self, u8* a1) {
             }
             tail1:;
             {
-                u64 v8 = At<u64>(l0, 0x8);
-                if (v8 != v1) {
+                u64 v8 = At<u64>(l0, 0x8);  // count 100000
+                if (v8 != v1) {  // count 100000
                     l0 = v8;
                     continue;
                 }
@@ -77,29 +77,29 @@ Ret5210C0 Fn_71005210C0(Obj5210C0* self, u8* a1) {
             u64 v11 = At<u64>(m10, 0);
             void* m23;
             u64 l1 = v10;
-            for (;;) {  // warm
-                u64 v12 = At<u64>(l1, 0x10);  // cold
-                if (At<u64>(v12, 0x10) == v11) {  // cold
-                    if (At<u64>(v12, 0x18) != At<u64>(m10, 0x8)) {  // cold
-                        goto tail5;  // cold
+            for (;;) {
+                u64 v12 = At<u64>(l1, 0x10);
+                if (At<u64>(v12, 0x10) == v11) {
+                    if (At<u64>(v12, 0x18) != At<u64>(m10, 0x8)) {
+                        goto tail5;
                     } else {
-                        u64 v16 = At<u64>(l1, 0x18);  // cold
-                        ret.mUnk00 = v12;  // cold
-                        At<u64>(&ret, 0x8) = v16;  // cold
-                        m23 = (u8*)v16 + 0x8;  // cold
-                        break;  // cold
+                        u64 v16 = At<u64>(l1, 0x18);
+                        ret.mUnk00 = v12;
+                        At<u64>(&ret, 0x8) = v16;
+                        m23 = (u8*)v16 + 0x8;
+                        break;
                     }
                 } else {
-                    goto tail5;  // cold
+                    goto tail5;
                 }
-                tail5:;  // cold
+                tail5:;
                 {
-                    u64 v17 = At<u64>(l1, 0x8);  // cold
-                    if (v17 != v9) {  // cold
-                        l1 = v17;  // cold
-                        continue;  // cold
+                    u64 v17 = At<u64>(l1, 0x8);  // count 100000
+                    if (v17 != v9) {  // count 100000
+                        l1 = v17;
+                        continue;
                     }
-                    goto tail4;  // cold
+                    goto tail4;
                 }
             }
             m33 = m23;

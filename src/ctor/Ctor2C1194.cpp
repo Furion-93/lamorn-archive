@@ -45,7 +45,7 @@ f32 Fn_71002C1194(Obj2C1194* self, u8* a1, u8* a2, u64 a3, u64 a4, f32 f0) {
     alignas(16) u8 frame[0xE0];
     u32 v0 = self->mUnk10;
     f32 m190;
-    u64 m192;
+    u32 m192;
     if (v0 == 0) {
         m190 = f0;
         m192 = (u64)(u64)self;
@@ -214,7 +214,7 @@ f32 Fn_71002C1194(Obj2C1194* self, u8* a1, u8* a2, u64 a3, u64 a4, f32 f0) {
                                         f32 m33;
                                         u64 m34;
                                         f32 l4 = t14;
-                                        u64 l5 = (u64)(u32)a3;
+                                        u32 l5 = (u64)(u32)a3;
                                         u64 l6 = t22;
                                         u64 l7 = t19;
                                         for (;;) {

@@ -77,9 +77,8 @@ u64 InitEE81C(ObjEE81C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
       u32 v6 = At<u32>((void*)l0, 0x0);
       if (!((u32)(v6 + 0x1u) == 0)) {
        u64 v7 = At<u64>(loc8, 0x0);
-       u64 t0 = (u64)((u64)v6 & 0x1FFFFull);
-       u64 t1 = (u64)(t0 << 4);
-       u64 t2 = (u64)((u8*)v7) + t1;
+       u64 t0 = (u32)v6 & 0x1FFFFu;
+       u64 t2 = (u64)&((u8 (*)[16])((u8*)v7))[t0];
        u64 v8 = At<u64>((void*)t2, 0x0);
        if (!(v8 == 0)) {
         u32 v9 = At<u32>((void*)v8, 0x18);
@@ -382,9 +381,8 @@ u64 InitEE81C(ObjEE81C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
             u32 v72 = At<u32>((void*)m60, 0x0);
             if (!((u32)(v72 + 0x1u) == 0)) {
              u64 v73 = At<u64>(loc8, 0x0);
-             u64 t70 = (u64)((u64)v72 & 0x1FFFFull);
-             u64 t71 = (u64)(t70 << 4);
-             u64 t72 = (u64)((u8*)v73) + t71;
+             u64 t70 = (u32)v72 & 0x1FFFFu;
+             u64 t72 = (u64)&((u8 (*)[16])((u8*)v73))[t70];
              u64 v74 = At<u64>((void*)t72, 0x0);
              if (!(v74 == 0)) {
               u32 v75 = At<u32>((void*)v74, 0x18);
@@ -677,8 +675,8 @@ u64 InitEE81C(ObjEE81C* self, u8* a1, u8* a2, u8* a3, f32 f0) {
    if (!(v137 == 0)) {
     u32 v138 = At<u32>((void*)m133, 0x1C0);
     if (!((u32)(v138 + 0x1u) == 0)) {
-     u64 t137 = (u64)((u64)v138 & 0x1FFFFull);
-     u64 t138 = (u64)((u64)(u64)m132 + (t137 << 4));
+     u64 t137 = (u32)v138 & 0x1FFFFu;
+     u64 t138 = (u64)&((u8 (*)[16])((u64)m132))[t137];
      u64 t139 = (u64)((u8*)t138) + 0x570160ull;
      u64 v139 = At<u64>((void*)t139, 0x0);
      if (!(v139 == 0)) {

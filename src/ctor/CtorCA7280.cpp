@@ -16,16 +16,16 @@ struct RetCA7280 {
     u8 mPad10[0x8];
 };
 
-RetCA7280 Fn_7100CA7280(ObjCA7280* self) __asm__("Fn_7100CA7280");
+RetCA7280 Fn_7100CA7280(u32 value) __asm__("Fn_7100CA7280");
 
 // 0x7100CA7280
-RetCA7280 Fn_7100CA7280(ObjCA7280* self) {
+RetCA7280 Fn_7100CA7280(u32 value) {
     RetCA7280 ret;
     u64 r0 = AllocTagged(0x28, kAllocTag, 0);
     At<void*>((void*)r0, 0) = Vtable_710180A7D8;
     At<u32>((void*)r0, 0x8) = 1;
     At<void*>((void*)r0, 0x10) = G_710180A670;
-    At<u32>((void*)r0, 0x18) = (u32)(u64)(u64)self;
+    At<u32>((void*)r0, 0x18) = value;
     At<u64>((void*)r0, 0x1C) = 0;
     At<u32>((void*)r0, 0x24) = 1;
     u64 v0 = (u64)Got_7101822E08;

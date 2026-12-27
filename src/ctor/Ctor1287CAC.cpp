@@ -194,8 +194,8 @@ u32 Fn_7101287CAC(Obj1287CAC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5) {
                 goto tail8;
             }
             {
-                u64 t21 = (u64)((u64)v16 & 0x1FFFFull);
-                u64 t22 = (u64)((u64)(u64)a1 + (t21 << 4));
+                u64 t21 = (u32)v16 & 0x1FFFFu;
+                u64 t22 = (u64)&((u8 (*)[16])((u64)a1))[t21];
                 u64 t23 = (u64)((u8*)t22) + 0x570160ull;
                 u64 v17 = At<u64>((void*)t23, 0x0);
                 if (v17 == 0) {
@@ -408,8 +408,8 @@ u32 Fn_7101287CAC(Obj1287CAC* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5) {
             if ((u32)(v45 + 0x1u) == 0) {
                 goto tail11;
             }
-            u64 t55 = (u64)((u64)v45 & 0x1FFFFull);
-            u64 t56 = (u64)((u64)(u64)a1 + (t55 << 4));
+            u64 t55 = (u32)v45 & 0x1FFFFu;
+            u64 t56 = (u64)&((u8 (*)[16])((u64)a1))[t55];
             u64 t57 = (u64)((u8*)t56) + 0x570160ull;
             u64 v46 = At<u64>((void*)t57, 0x0);
             if (v46 == 0) {

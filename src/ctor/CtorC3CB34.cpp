@@ -18,45 +18,35 @@ struct ObjC3CB34 {
 u64 InitC3CB34(ObjC3CB34* self, u64 a1, u8* a2);
 
 // 0x7100C3CB34
-u64 InitC3CB34(ObjC3CB34* self, u64 a1, u8* a2) {
+u64 InitC3CB34(ObjC3CB34* self, u64 a1, u8* a2) {  // hot 2
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
-            } else {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleICTV(self);
-                }
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'
+            return HandleACTV(self);
+        case 0x49435456:  // 'ICTV'
+            return HandleICTV(self);
+        case 0x41434D50:  // 'ACMP'
+            return ActivateObject3C29A0(self);
+        case 0x49434D50:  // 'ICMP'
+            return Node55868C_ClearPending(self);
+        case 0x5844454C: {  // 'XDEL'
+            u64 v1 = self->mUnk80;  // count 3000
+            if (v1 != 0) {  // count 3000
+                self->mUnk80 = 0;  // count 100
+                ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // count 100
             }
-        } else {
-            if (v0 == 0x41434D50u) {
-                return ActivateObject3C29A0(self);
+            u64 v4 = self->mUnk48;
+            u64 m2;
+            if (v4 == 0) {
+                m2 = v4;
             } else {
-                if (v0 != 0x41435456u) {
-                    return Fn_710042FD18(self);
-                } else {
-                    return HandleACTV(self);
-                }
+                u64 r7 = ((u64 (*)(u64, void*))VtableEntry(v4, 0x8))(v4, (u8*)self + 0x40);  // count 3000
+                m2 = r7;  // count 3000
             }
+            self->mUnk48 = 0;
+            return m2;
         }
-    } else {
-        u64 v1 = self->mUnk80;
-        if (v1 != 0) {
-            self->mUnk80 = 0;
-            ((void (*)(u64))VtableEntry(v1, 0x8))(v1);
-        }
-        u64 v4 = self->mUnk48;
-        u64 m2;
-        if (v4 == 0) {
-            m2 = v4;
-        } else {
-            u64 r7 = ((u64 (*)(u64, void*))VtableEntry(v4, 0x8))(v4, (u8*)self + 0x40);
-            m2 = r7;
-        }
-        self->mUnk48 = 0;
-        return m2;
+        default:
+            return Fn_710042FD18(self);
     }
 }

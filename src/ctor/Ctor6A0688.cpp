@@ -26,7 +26,7 @@ void Fn_71006A0688(Obj6A0688* self, u64 a1) __asm__("Fn_71006A0688");
 void Fn_71006A0688(Obj6A0688* self, u64 a1) {
     Fn_710050D16C(self, a1);
     self->mVtable = Vtable_7101800940;
-    self->mUnk18 = G_71018009B8;
+    self->mUnk18 = (Vtable_7101800940 + 0x78);
     Fn_71005577F8((u8*)self + 0x20, (u8*)self + 0x18);
     At<u64>(self, 0x75) = 0;
     self->mUnk68 = 0;

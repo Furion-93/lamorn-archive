@@ -37,7 +37,7 @@ u64 Fn_7100F927F0(ObjF927F0* self, u8* a1, u64 a2, f32 f0) {
             if ((u32)(v2 + 1) == 0) {
                 m15 = l1;
             } else {
-                u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)];
+                u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)];
                 u64 v3 = At<u64>(t3, 0);
                 u64 m13;
                 if (v3 == 0) {

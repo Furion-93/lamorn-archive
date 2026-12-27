@@ -8,60 +8,60 @@
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
 
-extern const f32 kTiny476B6C __asm__("g_71013BEF18");          // 1e-3
-extern const f32 kGraphDegToRad;                               // 0x71013BEF24
-extern const f32 kAngleScale476B6C __asm__("g_71013BE4D4");
+extern const f32 kTiny __asm__("g_71013BEF18");  // 1e-3
+extern const f32 kGraphDegToRad;                 // 0x71013BEF24
+extern const f32 kAngleScale __asm__("g_71013BE4D4");
 
-struct AngleOwner6F6DF0;
-void CopyAngle6F6DF0(AngleOwner6F6DF0* self);  // 0x71006F6DF0
-AudioVec3 Direction47717C(EntityBase* target, EntityWorld* world, u64 a2) __asm__("_Z9Get47717CP9Obj47717Cmm");
-void Step476E58(void* self, EntityWorld* world, f32 dt) __asm__("Fn_7100476E58");
+struct AngleOwner;
+void CopyAngle(AngleOwner* self) __asm__("_Z15CopyAngle6F6DF0P16AngleOwner6F6DF0");  // 0x71006F6DF0
+AudioVec3 Direction(EntityBase* target, EntityWorld* world, u64 a2) __asm__("_Z9Get47717CP9Obj47717Cmm");
+void Step(void* self, EntityWorld* world, f32 dt) __asm__("Fn_7100476E58");
 
-struct Curves476B6C {
+struct Curves {
     u8 _00[0x68];
     SoundCurve mCurve;  // 0x68
 };
 
-struct Turn476B6C {
+struct Turn {
     u8 _00[0x20];
-    u8* mFrame;              // 0x20, transform at +0x38
+    u8* mFrame;  // 0x20, transform at +0x38
     u8 _28[8];
-    Curves476B6C* mCurves;   // 0x30
+    Curves* mCurves;  // 0x30
     u8 _38[0x80 - 0x38];
-    u32 mActor;              // 0x80
+    u32 mActor;  // 0x80
     u8 _84[4];
-    u32 mOwner;              // 0x88
+    u32 mOwner;  // 0x88
     u8 _8C[4];
-    u32 mTarget;             // 0x90
+    u32 mTarget;  // 0x90
     u8 _94[0xF8 - 0x94];
-    f32 mTime;               // 0xF8
+    f32 mTime;  // 0xF8
     u8 _FC[0x138 - 0xFC];
-    f32 mTurnTime;           // 0x138
-    bool mFrozen;            // 0x13C
+    f32 mTurnTime;  // 0x138
+    bool mFrozen;   // 0x13C
 };
 
-static inline EntityBase* At476B6C(EntityWorld* world, u32 handle) {
+static inline EntityBase* At(EntityWorld* world, u32 handle) {
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
     e->GetTypeId();
     return e;
 }
 
-void TurnTrack476B6C(Turn476B6C* self, EntityWorld* world, f32 dt) __asm__("fn_7100476B6C");
+void TurnTrack(Turn* self, EntityWorld* world, f32 dt) __asm__("fn_7100476B6C");
 
 // 0x7100476B6C
-void TurnTrack476B6C(Turn476B6C* self, EntityWorld* world, f32 dt) {
-    EntityBase* owner = At476B6C(world, self->mOwner);
+void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
+    EntityBase* owner = At(world, self->mOwner);
     if (*((u8*)owner + 0x550)) {
         if (!self->mFrozen) {
-            CopyAngle6F6DF0((AngleOwner6F6DF0*)At476B6C(world, self->mActor));
+            CopyAngle((AngleOwner*)At(world, self->mActor));
             self->mFrozen = true;
             self->mTurnTime = 0.0f;
         }
     } else {
         self->mFrozen = false;
-        EntityBase* target = At476B6C(world, self->mTarget);
+        EntityBase* target = At(world, self->mTarget);
         if (*(s32*)((u8*)target + 0x110) == 1) {
-            AudioVec3 want = Direction47717C(target, world, 1);
+            AudioVec3 want = Direction(target, world, 1);
             const f32* frame = *(const f32**)(self->mFrame + 0x38);
             AudioVec3 h = {frame[2], 0.0f, frame[10]};
             AudioVec3 n = {0.0f, 0.0f, 0.0f};
@@ -69,19 +69,19 @@ void TurnTrack476B6C(Turn476B6C* self, EntityWorld* world, f32 dt) {
                 float32x4_t q = LoadVec4(&h);
                 n = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
             }
-            if (__builtin_fabsf(n.x - want.x) < kTiny476B6C && __builtin_fabsf(n.y - want.y) < kTiny476B6C &&
-                __builtin_fabsf(n.z - want.z) < kTiny476B6C) {
+            if (__builtin_fabsf(n.x - want.x) < kTiny && __builtin_fabsf(n.y - want.y) < kTiny &&
+                __builtin_fabsf(n.z - want.z) < kTiny) {
                 self->mTurnTime = 0.0f;
             } else {
                 self->mTurnTime += dt;
                 f32 y = self->mCurves->mCurve.Evaluate(self->mTurnTime, nullptr);
                 f32 angle = y * kGraphDegToRad;
-                EntityBase* actor = At476B6C(world, self->mActor);
+                EntityBase* actor = At(world, self->mActor);
                 f32* out = **(f32***)((u8*)actor + 0x2E8);
-                out[9] = angle * kAngleScale476B6C;
+                out[9] = angle * kAngleScale;
             }
         }
     }
-    Step476E58(self, world, dt);
+    Step(self, world, dt);
     self->mTime += dt;
 }

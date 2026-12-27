@@ -40,7 +40,7 @@ u64 Fn_710062F070(Obj62F070* self, u8* a1) {
             void* m6;
             u64 l0 = v5;
             u64 l1 = (u64)v6 - 0x50;
-            u64 l2 = (u64)v0;
+            u32 l2 = (u64)v0;
             for (;;) {
                 u64 l3 = l0;
                 u64 l4 = l0;

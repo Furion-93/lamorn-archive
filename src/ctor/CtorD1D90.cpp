@@ -20,7 +20,7 @@ u64 InitD1D90(ObjD1D90* self, u64 a1) {
     u64 v0 = (u64)(s32)self->mUnk10;
     u64 v1 = (u64)(s32)self->mUnk14;
     u64 m26;
-    u64 m23;
+    u32 m23;
     u64 m22;
     u64 m21;
     u64 m25;
@@ -164,7 +164,7 @@ u64 InitD1D90(ObjD1D90* self, u64 a1) {
         m21 = m12;
         m25 = m16;
     }
-    u64 m29;
+    u32 m29;
     u64 m27;
     u64 m28;
     if ((s32)(u32)m26 >= (s32)(u32)m23) {

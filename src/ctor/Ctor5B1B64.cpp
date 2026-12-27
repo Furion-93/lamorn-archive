@@ -59,14 +59,14 @@ Floats4f Fn_71005B1B64(Obj5B1B64* self, u8* a1, u8* a2, f32 f0, u8* a3, u32 a4) 
     alignas(8) u8 loc48[0x108];
     u32 v0 = self->mUnk18;
     At<u32>(locC, 0x0) = (u32)a4;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x10);
     ((void (*)(u64))v3)(v1);
     u32 v4 = self->mUnk1C;
-    u64 t3 = (u64)((u64)v4 & 0x1FFFFull);
+    u64 t3 = (u32)v4 & 0x1FFFFu;
     u64 v5 = At<u64>((void*)v1, 0x20);
     u64 t5 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t3];
     u64 v6 = At<u64>((void*)t5, 0x0);
@@ -248,7 +248,7 @@ Floats4f Fn_71005B1B64(Obj5B1B64* self, u8* a1, u8* a2, f32 f0, u8* a3, u32 a4) 
         m128 = v30;
         m131 = vsetq_lane_f32(t11, vdupq_n_f32(0), 0);
     } else {
-        u64 t42 = (u64)((u64)v31 & 0x1FFFFull);
+        u64 t42 = (u32)v31 & 0x1FFFFu;
         u64 t44 = (u64)&((Elem10*)((u8*)a2 + 0x570160))[t42];
         u64 v32 = At<u64>((void*)t44, 0x0);
         f32 m116;
@@ -449,7 +449,7 @@ Floats4f Fn_71005B1B64(Obj5B1B64* self, u8* a1, u8* a2, f32 f0, u8* a3, u32 a4) 
     f32 t65 = v56 + t64;
     f32 v58 = At<f32>((void*)v55, 0x44);
     u32 v59 = self->mUnk20;
-    u64 t66 = (u64)((u64)v59 & 0x1FFFFull);
+    u64 t66 = (u32)v59 & 0x1FFFFu;
     At<f32>(locC, 0x14) = v58;
     f32 t68 = -(vgetq_lane_f32(m131, 0) * t61);
     f32 t69 = __builtin_elementwise_fma(t63, t10, t68);

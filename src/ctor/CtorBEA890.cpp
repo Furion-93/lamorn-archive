@@ -266,8 +266,8 @@ u64 GetBEA890(ObjBEA890* self, u8* a1, u8* a2, u8* a3, u64 a4) {
         if ((u32)(v37 + 0x1u) == 0) {
             m136 = (u64)(u64)self;
         } else {
-            u64 t54 = (u64)((u64)v37 & 0x1FFFFull);
-            u64 t55 = (u64)((u64)(u64)self + (t54 << 4));
+            u64 t54 = (u32)v37 & 0x1FFFFu;
+            u64 t55 = (u64)&((u8 (*)[16])((u64)self))[t54];
             u64 t56 = (u64)((u8*)t55) + 0x570160ull;
             u64 v38 = At<u64>((void*)t56, 0x0);
             u64 m126;

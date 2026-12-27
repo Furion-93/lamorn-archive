@@ -361,7 +361,7 @@ u64 Init69E248(Obj69E248* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                             goto tail0;
                         }
                         {
-                            u64 t40 = (u64)((u64)v38 & 0x1FFFFull);
+                            u64 t40 = (u32)v38 & 0x1FFFFu;
                             u64 t42 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t40];
                             u64 v39 = At<u64>((void*)t42, 0x0);
                             if (v39 == 0) {

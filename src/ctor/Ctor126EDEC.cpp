@@ -15,19 +15,16 @@ struct Obj126EDEC {
 u32 Get126EDEC(Obj126EDEC* self, f32 f0);
 
 // 0x710126EDEC
-u32 Get126EDEC(Obj126EDEC* self, f32 f0) {
-    u32 v0 = self->mUnkC3C;
-    u32 m1;
-    u32 m3;
+[[gnu::cold]] u32 Get126EDEC(Obj126EDEC* self, f32 f0) {
+    u32 v0 = self->mUnkC3C;  // cold
     if (v0 != 0x1344B4AAu) {
-        u32 v1 = self->mUnkC00;
-        m1 = 3;
-        m3 = (u32)(v1 != 0x1344B4AAu);
+        u32 v1 = self->mUnkC00;  // cold
+        return v1 != 0x1344B4AAu ? 4 : 3;  // cold
     } else {
-        f32 v2 = self->mUnkDE8;
         u32 v3 = self->mUnkDBC;
-        m1 = 1;
-        m3 = (u32)((u32)((v2 == 0.0f) & (v3 >> 6)) != 0);
+        f32 v2 = self->mUnkDE8;
+        u32 eq = v2 == 0.0f;
+        asm("" : "+r"(eq));
+        return (eq & (v3 >> 6)) != 0 ? 2 : 1;
     }
-    return (m3 != 0) ? m1 + 1 : m1;
 }

@@ -1,77 +1,91 @@
-// InputDevices::BeginStep: updates the input states of the nine controller slots. For every active slot the
-// pad's raw data (per slot 0x28 bytes at +0x2860, two 0x60-byte records at +0x2B78, the mask words at +0x283C,
-// the axis block at +0x3238) is turned into button states (held / pressed / released in the low three bits of
-// each byte) and point values (value and its change since the last step); afterwards, depending on the mode
-// (+0x14, +0x1C), the slot whose buttons were pressed becomes the first one (AssignSlot), or the slot selection
-// is asked for (vtable +0x48) when more controllers are connected than allowed or none was pressed for 5 s.
-// Names are guesses.
-// Status M: 4528 bytes against 4444 (layout, AssignSlot inlined once as the original). equiv with hand-made
-// states (tools/synth/InputDevicesBeginStep.py, --real --max-insns 30000): REAL-EQUAL 99 %/98 %; --mutate 24:
-// 22 different, 2 not caught (single button bits of the pressed check that the states never set).
+// InputDevices::BeginStep: turns what the SDK says about the nine controllers into their input states (every button as
+// held / pressed / released, every axis as its value and its change), and looks after the choice of the controller:
+// either the slot whose buttons were pressed becomes the first one, or mIsAsking is set for 0x7100D352A0, which shows
+// the system's window for controllers: when one joins a handheld console or when there were too few for 5 seconds.
+// 0x7100182E28 has read the raw states. Names are guesses. Status M: 4528 bytes against 4444 (layout, AssignSlot
+// inlined once as the original). equiv with hand-made states: tools/synth/InputDevicesBeginStep.py, --real --max-insns
+// 30000.
 #include "game/GameFlowInput.h"
+#include "input/InputId.h"
 
-struct PadData181430 {
+// the buttons and sticks of the SDK (nn::hid::NpadFullKeyState and the like)
+struct PadData {
     u8 _00[8];
-    u64 mBits[2];  // 0x08, indexed by the button table
+    u64 mButtons[2];  // 0x08, the second word are the sticks
     u8 _18[0xC];
-    bool mUp24;    // 0x24
-    bool mUp25;    // 0x25
+    bool mIsLeftAtRest;   // 0x24, IsSixAxisSensorAtRest
+    bool mIsRightAtRest;  // 0x25
     u8 _26[2];
 };
-static_assert(sizeof(PadData181430) == 0x28);
+SIZE_ASSERT(PadData, 0x28);
 
-struct PadHalf181430 {
+// nn::hid::SixAxisSensorState
+struct MotionSensorState {
+    enum : u32 {
+        kConnected = 1,
+        kInterpolated = 2,
+    };
+
     u8 _00[0x58];
-    u32 mFlags;  // 0x58
+    u32 mAttributes;  // 0x58
     u8 _5C[4];
 };
-static_assert(sizeof(PadHalf181430) == 0x60);
+SIZE_ASSERT(MotionSensorState, 0x60);
 
-struct PadAxes181430 {
-    u32 mHeader;      // 0x00
+// nn::hid::NpadStyleSet
+enum PadStyle : u32 {
+    kStyleProController = 1,
+    kStyleHandheld = 2,
+    kStyleJoyConPair = 4,
+};
+
+// what ReadMotion makes of the two sensor states: [0] is the left or only sensor, [1] the right one
+struct PadMotion {
+    u32 mMotions;  // 0x00, see InputState::Header
     u8 _04[0x38];
-    f32 mValues[34];  // 0x3C
+    f32 mAcceleration[2][3];     // 0x3C
+    f32 mAngularVelocity[2][3];  // 0x54
+    struct {
+        f32 mRoll;
+        f32 mPitch;
+    } mTilt[2];                  // 0x6C
+    f32 mGravity[2][3];          // 0x7C
+    f32 mAccelerationLength[2];  // 0x94
+    f32 mAccelerationUp[2];      // 0x9C
+    f32 mPointer[2][2];          // 0xA4
+    f32 mPointerTurn[2][2];      // 0xB4
     u8 _C4[0x124 - 0xC4];
 };
-static_assert(sizeof(PadAxes181430) == 0x124);
+SIZE_ASSERT(PadMotion, 0x124);
+OFFSET_ASSERT(PadMotion, mPointerTurn, 0xB4);
 
-struct App181430 {
+struct AppOperationMode {
+    enum : s8 { kHandheld = 0, kConsole = 1 };  // nn::oe::OperationMode
+
     u8 _00[8];
     s8 mMode;  // 0x08
 };
 
-// the button of every entry of 0x71013BF018 (169 bit indices into PadData181430::mBits, -1: none)
-extern const s32 kButtonBits181430[0xA9] __asm__("g_71013BF018");
-extern const f32 kStickScaleA181430 __asm__("g_71013BED28");
-extern const f32 kStickScaleB181430 __asm__("g_71013BEEA8");
+// the bit of every button from kInputLeftStickY on in PadData::mButtons, -1 without one
+constexpr s32 kNumButtonBits = 0xA9;
+extern const s32 kButtonBits[kNumButtonBits] __asm__("g_71013BF018");
+extern const f32 kLeftStickScale __asm__("g_71013BED28");
+extern const f32 kRightStickScale __asm__("g_71013BEEA8");
 
-void FinishHidInit181430(InputDevices* self) __asm__("Fn_7100182E28");
-void ReadPad181430(PadAxes181430* axes, PadHalf181430* a, PadHalf181430* b, f32 step) __asm__("Fn_7100183104");
-void ReadStick181430(PadData181430* pad, InputState* st, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, f32 scale)
-    __asm__("Fn_710018258C");
-u32 ReadTouch181430(InputState* st) __asm__("Fn_7100182B14");
+void ReadControllers(InputDevices* self) __asm__("Fn_7100182E28");
+void ReadMotion(PadMotion* motion, MotionSensorState* left, MotionSensorState* right,
+                f32 step) __asm__("Fn_7100183104");
+// one stick: its two axes and the buttons that it counts as in the four directions
+void ReadStick(PadData* pad, InputState* state, u32 xAxis, u32 left, u32 right, u32 yAxis, u32 down, u32 up,
+               f32 scale) __asm__("Fn_710018258C");
+u32 IsAnythingUsed(InputState* state) __asm__("Fn_7100182B14");
 
-[[gnu::always_inline]] static inline void Press(InputBit& b, bool down) {
-    u8 s = *(u8*)&b;
-    bool held = s & 1;
-    *(u8*)&b = (s & 0xF8) | (down ? 1 : 0) | (down && !held ? 2 : 0) | (!down && held ? 4 : 0);
-}
-
-[[gnu::always_inline]] static inline void SetPoint(InputPoint& p, f32 v) {
-    p.mX = v - p.mY;
-    p.mY = v;
-}
-
-// a button of 0xF..0x2C was pressed in this step
-[[gnu::always_inline]] static inline bool AnyPressed(InputState* st) {
-    for (s32 k = 0xF; k <= 0x2C; k++)
-        if (*(u8*)&st->mButtons.mItems[k] & 2)
+// a button or a stick was pressed in this step
+[[gnu::always_inline]] static inline bool IsAnyPressed(InputState* state) {
+    for (s32 i = kInputLeftStickY; i <= kButtonRightStick; i++)
+        if (state->mButtons.mItems[i].IsPressed())
             return true;
     return false;
-}
-
-[[gnu::always_inline]] static inline u8& Byte181430(InputDevices* self, u32 off) {
-    return *((u8*)self + off);
 }
 
 // AssignSlot, inlined
@@ -93,168 +107,172 @@ u32 ReadTouch181430(InputState* st) __asm__("Fn_7100182B14");
 
 // 0x7100181430
 void InputDevices::BeginStep(const f32& step) {
-    FinishHidInit181430(this);
-    u32* masks = (u32*)((u8*)this + 0x283C);
-    PadData181430* pads = (PadData181430*)((u8*)this + 0x2860);
-    PadHalf181430* halves = (PadHalf181430*)((u8*)this + 0x2B78);
-    PadAxes181430* axes = (PadAxes181430*)((u8*)this + 0x3238);
+    ReadControllers(this);
+    u32* styles = (u32*)((u8*)this + 0x283C);
+    PadData* pads = (PadData*)((u8*)this + 0x2860);
+    MotionSensorState* sensors = (MotionSensorState*)((u8*)this + 0x2B78);
+    PadMotion* motions = (PadMotion*)((u8*)this + 0x3238);
 
-    s32 pressed = -1;
-    s32 last = -1;
-    u32 count = 0;
-    bool firstPressed = false;
-    u32 others = 0;
+    s32 pressedSlot = -1;
+    s32 lastActive = -1;
+    u32 numActive = 0;
+    bool isHandheldPressed = false;
+    u32 numOthers = 0;
     for (s32 i = 0; i < 9; i++) {
-        InputState* st = &mSlots.mStates.mItems[i];
-        u8 active = st->mHeader.mActive;
-        InputBit* btn = st->mButtons.mItems;
-        Press(btn[0x8B], active != 0);
+        InputState* state = &mSlots.mStates.mItems[i];
+        u8 active = state->mHeader.mActive;
+        InputBit* buttons = state->mButtons.mItems;
+        buttons[kButtonActive].Set(active != 0);
         if (!active)
             continue;
-        PadData181430* pad = &pads[i];
-        PadHalf181430* a = &halves[i * 2];
-        PadHalf181430* b = &halves[i * 2 + 1];
-        PadAxes181430* ax = &axes[i];
-        ReadPad181430(ax, a, b, step);
-        bool up24 = !pad->mUp24;
-        bool up25 = !pad->mUp25;
-        Press(btn[0x8D], up24);
-        Press(btn[0x8E], up25);
-        Press(btn[0x8F], a->mFlags & 1);
-        Press(btn[0x90], b->mFlags & 1);
-        Press(btn[0x91], (a->mFlags >> 1) & 1);
-        Press(btn[0x92], (b->mFlags >> 1) & 1);
-        st->mHeader.mUnk02[1] = up25;
-        st->mHeader.mUnk02[0] = up24;
-        InputPoint* pt = st->mPoints.mItems;
-        SetPoint(pt[0x34], 0.0f);
-        Press(btn[0x93], masks[i] & 1);
-        Press(btn[0x9C], false);
-        Press(btn[0xB0], false);
-        Press(btn[0xB1], false);
-        Press(btn[0xA3], false);
-        SetPoint(pt[0x35], 0.0f);
-        Press(btn[0xB4], false);
-        Press(btn[0x94], (masks[i] >> 1) & 1);
-        Press(btn[0xB5], false);
-        SetPoint(pt[0x36], 1.0f);
-        SetPoint(pt[0x37], 1.0f);
-        u32* header = (u32*)&st->mHeader.mUnk02[10];
-        *header = ax->mHeader;
-        ReadStick181430(pad, st, 0, 0x14, 0x13, 1, 0x11, 0x10, kStickScaleA181430);
-        ReadStick181430(pad, st, 2, 0x1A, 0x19, 3, 0x17, 0x16, kStickScaleB181430);
-        for (s32 k = 0; k < 0xA9; k++) {
-            s32 bit = kButtonBits181430[k];
+        PadData* pad = &pads[i];
+        MotionSensorState* left = &sensors[i * 2];
+        MotionSensorState* right = &sensors[i * 2 + 1];
+        PadMotion* motion = &motions[i];
+        ReadMotion(motion, left, right, step);
+
+        bool isLeftMoving = !pad->mIsLeftAtRest;
+        bool isRightMoving = !pad->mIsRightAtRest;
+        buttons[kButtonLeftMotionMoving].Set(isLeftMoving);
+        buttons[kButtonRightMotionMoving].Set(isRightMoving);
+        buttons[kButtonLeftMotionConnected].Set(left->mAttributes & MotionSensorState::kConnected);
+        buttons[kButtonRightMotionConnected].Set(right->mAttributes & MotionSensorState::kConnected);
+        buttons[kButtonLeftMotionGuessed].Set(left->mAttributes & MotionSensorState::kInterpolated);
+        buttons[kButtonRightMotionGuessed].Set(right->mAttributes & MotionSensorState::kInterpolated);
+        state->mHeader.mIsRightMoving = isRightMoving;
+        state->mHeader.mIsLeftMoving = isLeftMoving;
+
+        InputPoint* axes = state->mPoints.mItems;
+        axes[kAxisZero34].Set(0.0f);
+        buttons[kButtonIsProController].Set(styles[i] & kStyleProController);
+        buttons[0x9C].Set(false);
+        buttons[kButtonUnkB0].Set(false);
+        buttons[kButtonUnkB1].Set(false);
+        buttons[0xA3].Set(false);
+        axes[kAxisZero35].Set(0.0f);
+        buttons[kButtonUnkB4].Set(false);
+        buttons[kButtonIsHandheld].Set(styles[i] & kStyleHandheld);
+        buttons[kButtonUnkB5].Set(false);
+        axes[kAxisOne36].Set(1.0f);
+        axes[kAxisOne37].Set(1.0f);
+        state->mHeader.mMotions = motion->mMotions;
+
+        ReadStick(pad, state, kAxisLeftStickX, kInputLeftStickLeft, kInputLeftStickRight, kAxisLeftStickY,
+                  kInputLeftStickDown, kInputLeftStickUp, kLeftStickScale);
+        ReadStick(pad, state, kAxisRightStickX, kInputRightStickLeft, kInputRightStickRight, kAxisRightStickY,
+                  kInputRightStickDown, kInputRightStickUp, kRightStickScale);
+        for (s32 k = 0; k < kNumButtonBits; k++) {
+            s32 bit = kButtonBits[k];
             if (bit == -1)
                 continue;
-            Press(btn[0xF + k], (pad->mBits[bit / 64] >> (bit % 64)) & 1);
+            buttons[kInputLeftStickY + k].Set((pad->mButtons[bit / 64] >> (bit % 64)) & 1);
         }
-        u32 h = *header;
+        u32 flags = state->mHeader.mMotions;
         for (s32 k = 0; k < 14; k++)
-            Press(st->mUnk450.mItems[k], (h >> (k + 1)) & 1);
-        const f32* v = ax->mValues;  // mValues[n] is at 0x3C + 4n
-        SetPoint(pt[0x0E], v[0]);
-        SetPoint(pt[0x0F], v[1]);
-        SetPoint(pt[0x10], v[2]);
-        SetPoint(pt[0x1D], v[3]);
-        SetPoint(pt[0x1E], v[4]);
-        SetPoint(pt[0x1F], v[5]);
-        SetPoint(pt[0x11], v[6]);
-        SetPoint(pt[0x12], v[7]);
-        SetPoint(pt[0x13], -v[8]);
-        SetPoint(pt[0x20], v[9]);
-        SetPoint(pt[0x21], v[10]);
-        SetPoint(pt[0x22], -v[11]);
-        SetPoint(pt[0x15], v[12]);
-        SetPoint(pt[0x14], v[13]);
-        SetPoint(pt[0x24], v[14]);
-        SetPoint(pt[0x23], v[15]);
-        SetPoint(pt[0x16], v[26]);
-        SetPoint(pt[0x17], v[27]);
-        SetPoint(pt[0x25], v[28]);
-        SetPoint(pt[0x26], v[29]);
-        SetPoint(pt[0x04], v[30]);
-        SetPoint(pt[0x05], v[31]);
-        SetPoint(pt[0x06], v[32]);
-        SetPoint(pt[0x07], v[33]);
-        SetPoint(pt[0x18], v[16]);
-        SetPoint(pt[0x19], v[17]);
-        SetPoint(pt[0x1A], v[18]);
-        SetPoint(pt[0x1B], v[22]);
-        SetPoint(pt[0x1C], v[24]);
-        SetPoint(pt[0x27], v[19]);
-        SetPoint(pt[0x28], v[20]);
-        SetPoint(pt[0x29], v[21]);
-        SetPoint(pt[0x2A], v[23]);
-        SetPoint(pt[0x2B], v[25]);
-        SetPoint(pt[0x2C], v[30]);
-        SetPoint(pt[0x2D], v[31]);
-        SetPoint(pt[0x2E], v[32]);
-        SetPoint(pt[0x2F], v[33]);
-        SetPoint(pt[0x30], v[26]);
-        SetPoint(pt[0x31], v[27]);
-        SetPoint(pt[0x32], v[28]);
-        SetPoint(pt[0x33], v[29]);
-        Press(btn[0x8C], ReadTouch181430(st) & 1);
+            state->mMotions.mItems[k].Set((flags >> (k + 1)) & 1);
+
+        axes[kAxisLeftAccelX].Set(motion->mAcceleration[0][0]);
+        axes[kAxisLeftAccelY].Set(motion->mAcceleration[0][1]);
+        axes[kAxisLeftAccelZ].Set(motion->mAcceleration[0][2]);
+        axes[kAxisRightAccelX].Set(motion->mAcceleration[1][0]);
+        axes[kAxisRightAccelY].Set(motion->mAcceleration[1][1]);
+        axes[kAxisRightAccelZ].Set(motion->mAcceleration[1][2]);
+        axes[kAxisLeftGyroX].Set(motion->mAngularVelocity[0][0]);
+        axes[kAxisLeftGyroY].Set(motion->mAngularVelocity[0][1]);
+        axes[kAxisLeftGyroZ].Set(-motion->mAngularVelocity[0][2]);
+        axes[kAxisRightGyroX].Set(motion->mAngularVelocity[1][0]);
+        axes[kAxisRightGyroY].Set(motion->mAngularVelocity[1][1]);
+        axes[kAxisRightGyroZ].Set(-motion->mAngularVelocity[1][2]);
+        axes[kAxisLeftRoll].Set(motion->mTilt[0].mRoll);
+        axes[kAxisLeftPitch].Set(motion->mTilt[0].mPitch);
+        axes[kAxisRightRoll].Set(motion->mTilt[1].mRoll);
+        axes[kAxisRightPitch].Set(motion->mTilt[1].mPitch);
+        axes[kAxisLeftPointerX].Set(motion->mPointer[0][0]);
+        axes[kAxisLeftPointerY].Set(motion->mPointer[0][1]);
+        axes[kAxisRightPointerX].Set(motion->mPointer[1][0]);
+        axes[kAxisRightPointerY].Set(motion->mPointer[1][1]);
+        axes[kAxisLeftPointerTurnX].Set(motion->mPointerTurn[0][0]);
+        axes[kAxisLeftPointerTurnY].Set(motion->mPointerTurn[0][1]);
+        axes[kAxisRightPointerTurnX].Set(motion->mPointerTurn[1][0]);
+        axes[kAxisRightPointerTurnY].Set(motion->mPointerTurn[1][1]);
+        axes[kAxisLeftGravityX].Set(motion->mGravity[0][0]);
+        axes[kAxisLeftGravityY].Set(motion->mGravity[0][1]);
+        axes[kAxisLeftGravityZ].Set(motion->mGravity[0][2]);
+        axes[kAxisLeftAccelLength].Set(motion->mAccelerationLength[0]);
+        axes[kAxisLeftAccelUp].Set(motion->mAccelerationUp[0]);
+        axes[kAxisRightGravityX].Set(motion->mGravity[1][0]);
+        axes[kAxisRightGravityY].Set(motion->mGravity[1][1]);
+        axes[kAxisRightGravityZ].Set(motion->mGravity[1][2]);
+        axes[kAxisRightAccelLength].Set(motion->mAccelerationLength[1]);
+        axes[kAxisRightAccelUp].Set(motion->mAccelerationUp[1]);
+        axes[kAxisLeftPointerTurnXCopy].Set(motion->mPointerTurn[0][0]);
+        axes[kAxisLeftPointerTurnYCopy].Set(motion->mPointerTurn[0][1]);
+        axes[kAxisRightPointerTurnXCopy].Set(motion->mPointerTurn[1][0]);
+        axes[kAxisRightPointerTurnYCopy].Set(motion->mPointerTurn[1][1]);
+        axes[kAxisLeftPointerXCopy].Set(motion->mPointer[0][0]);
+        axes[kAxisLeftPointerYCopy].Set(motion->mPointer[0][1]);
+        axes[kAxisRightPointerXCopy].Set(motion->mPointer[1][0]);
+        axes[kAxisRightPointerYCopy].Set(motion->mPointer[1][1]);
+        buttons[kButtonAnyUsed].Set(IsAnythingUsed(state) & 1);
+
         if (mUnk14 != 1)
             continue;
-        if (mUnk1C) {
+        if (mAsksForController) {
             if (i == 0) {
-                if (AnyPressed(st))
-                    firstPressed = true;
+                if (IsAnyPressed(state))
+                    isHandheldPressed = true;
             } else {
-                others++;
+                numOthers++;
             }
         } else if (i != mSlots.mOrder[0]) {
-            if (AnyPressed(st))
-                pressed = i;
+            if (IsAnyPressed(state))
+                pressedSlot = i;
         }
-        last = i;
-        count++;
+        lastActive = i;
+        numActive++;
     }
 
-    u8 oldFirst = mUnk20;
-    u8 first = mSlots.mStates.mItems[0].mHeader.mActive;
-    mUnk20 = first;
-    s32 oldMode = mUnk24;
-    s8 appMode = ((App181430*)mApp)->mMode;
-    s32 mode;
-    if (appMode == 1) {
-        mode = 0;
-        mUnk24 = mode;
-    } else if (appMode == 0) {
-        mode = others != 0 ? 2 : 1;
-        mUnk24 = mode;
+    bool wasHandheldActive = mWasHandheldActive;
+    bool isHandheldActive = mSlots.mStates.mItems[0].mHeader.mActive;
+    mWasHandheldActive = isHandheldActive;
+    s32 oldState = mConsoleState;
+    s8 operationMode = ((AppOperationMode*)mApp)->mMode;
+    s32 consoleState;
+    if (operationMode == AppOperationMode::kConsole) {
+        consoleState = kDocked;
+        mConsoleState = consoleState;
+    } else if (operationMode == AppOperationMode::kHandheld) {
+        consoleState = numOthers != 0 ? kHandheldWithOthers : kHandheldAlone;
+        mConsoleState = consoleState;
     } else {
-        mode = oldMode;
+        consoleState = oldState;
     }
     if (mUnk14 != 1)
         return;
-    if (!mUnk1C) {
-        if (pressed != -1)
-            return AssignSlot(0, pressed);
-        if (count == 1 && last != -1 && mSlots.mOrder[0] != last)
-            AssignSlotInline(this, 0, last);
+    if (!mAsksForController) {
+        if (pressedSlot != -1)
+            return AssignSlot(0, pressedSlot);
+        if (numActive == 1 && lastActive != -1 && mSlots.mOrder[0] != lastActive)
+            AssignSlotInline(this, 0, lastActive);
         return;
     }
-    f32& timer = *(f32*)&mUnk18;
-    if (mUnk1D) {
-        bool joined = first && mode == 2;
-        if (others > 1 || (joined && oldMode == 0) || (joined && !oldFirst) || (mode == 2 && firstPressed) ||
-            (joined && oldMode == 1))
-            mUnk1F = 1;
+    if (mAsksWhenJoined) {
+        bool hasBoth = isHandheldActive && consoleState == kHandheldWithOthers;
+        if (numOthers > 1 || (hasBoth && oldState == kDocked) || (hasBoth && !wasHandheldActive) ||
+            (consoleState == kHandheldWithOthers && isHandheldPressed) || (hasBoth && oldState == kHandheldAlone))
+            mIsAsking = true;
     }
-    if (mUnk1E && count < (u32)mUnk10) {
-        timer = step + timer;
-        if (!(timer < 5.0f)) {
-            timer = 0.0f;
-            mUnk1F = 1;
+    if (mAsksWhenTooFew && numActive < (u32)mNeededControllers) {
+        mTooFewTime = step + mTooFewTime;
+        if (!(mTooFewTime < 5.0f)) {
+            mTooFewTime = 0.0f;
+            mIsAsking = true;
         }
     } else {
-        timer = 0.0f;
+        mTooFewTime = 0.0f;
     }
-    if (mUnk1F)
-        return Unk48(0);
-    if (count == 1 && last != -1)
-        AssignSlot(0, last);
+    if (mIsAsking)
+        return StopVibration(0);
+    if (numActive == 1 && lastActive != -1)
+        AssignSlot(0, lastActive);
 }

@@ -674,7 +674,7 @@ void Init949C80(Obj949C80* self, u64 a1, f32 f0) {
     }
     u32 v89 = At<u32>((void*)m169, 0x0);
     if ((u32)(v89 + 0x1u) != 0) {
-        u64 t73 = (u64)((u64)v89 & 0x1FFFFull);
+        u64 t73 = (u32)v89 & 0x1FFFFu;
         u64 t74 = (u64)((Stride<16>*)(u64)a1 + t73);
         u64 t75 = (u64)((u8*)t74) + 0x570160ull;
         u64 v90 = At<u64>((void*)t75, 0x0);

@@ -67,7 +67,7 @@ u64 InitC70C3C(ObjC70C3C* self, u8* a1, u8* a2) {
     } else {
         u64 m187;
         u64 l0 = m8;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)At<u8>(a1, 0x29);
             At<u32>(frame, 0x8) = 0x0;

@@ -38,10 +38,9 @@ static inline bool IsBusy(const Obj67322C* o) {
     return o->mOwner->mBusy;
 }
 
-// m: block order only (the original places the "counter set" block before the final ret).
 // 0x710067322C
 void Obj67322C::NotifyBusy() {
     bool busy = IsBusy(this);  // inline IsBusy
     if (mTargetA)
-        mTargetA->Set(mValueA, busy);
+        mTargetA->Set(mValueA, busy);  // count 3000
 }

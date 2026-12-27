@@ -38,14 +38,15 @@ u64 Fn_710052E500(Obj52E500* self, u32 a1) {
     u64 t0 = (u64)(At<u64>(self->mUnk28, 0x30) + ((u64)(u32)a1 << 4));
     u64 v2 = At<u64>(t0, 0);
     u64 v3 = At<u64>(t0, 0x8);
+    asm("" : "+r"(v2), "+r"(v3));
     if ((v2 | v3) == 0) {
         return Fn_7100532FAC((u8*)self + 0x30);  // cold
     }
+    u64 v6 = At<u64>(gLoader, 0);
     At<u64>(loc8, 0x4) = v2;
     At<u64>(loc8, 0xC) = v3;
     u64 v4 = self->mUnk08;
     u64 v5 = self->mUnk10;
-    u64 v6 = At<u64>(gLoader, 0);
     At<u32>(loc8, 0) = 0x52535443;
     At<u64>(loc8, 0x28) = 0;
     At<u64>(loc8, 0x14) = v4;

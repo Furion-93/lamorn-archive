@@ -28,7 +28,7 @@ void Fn_7100BFD328(ObjBFD328* self, u8* a1) {
     u32 v0 = self->mUnk134;
     if ((u32)(v0 + 1) == 0) {
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         if (v1 != 0) {
@@ -46,7 +46,7 @@ void Fn_7100BFD328(ObjBFD328* self, u8* a1) {
                             u32 v7 = self->mUnkE0;
                             if ((u32)(v7 + 1) == 0) {
                             } else {
-                                u64 t4 = (u64)((u64)v7 & 0x1FFFFull);
+                                u64 t4 = (u32)v7 & 0x1FFFFu;
                                 u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                                 u64 v8 = At<u64>(t6, 0);
                                 if (v8 != 0) {

@@ -145,7 +145,7 @@ void Fn_71012CD160(Obj12CD160* self, u64 a1, Arg2_12CD160* a2, f32 f0, f32 f1, f
             }
             f32 t33 = 1.0f / t14;
             u32 v15 = self->mUnkC0;
-            u64 t34 = (u64)v15 & 0x1FFFFull;
+            u64 t34 = (u32)v15 & 0x1FFFFu;
             u8* t35 = (u8*)((u64)((Stride<16>*)(u64)a1 + t34));
             u8* t36 = (u8*)((u64)(t35) + 0x570160ull);
             u64 v16 = At<u64>(t36, 0);

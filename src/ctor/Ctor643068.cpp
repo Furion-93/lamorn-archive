@@ -25,9 +25,10 @@ void Fn_7100643068(Obj643068* self, u8* a1) __asm__("Fn_7100643068");
 
 // 0x7100643068
 void Fn_7100643068(Obj643068* self, u8* a1) {
-    alignas(8) u8 loc8[0xA8];
-    new (loc8 + 0x68) Result(Fn_710061577C(self, (u8*)a1 + 0x38, 0x8F846A83, 0x7CDFBC83, 0));
-    new (loc8) Result(Fn_71007195F0(loc8 + 0x68));
+    alignas(4) u8 loc8b[0x40];
+    alignas(8) u8 loc8[0x68];
+    new (loc8b) Result(Fn_710061577C(self, (u8*)a1 + 0x38, 0x8F846A83, 0x7CDFBC83, 0));
+    new (loc8) Result(Fn_71007195F0(loc8b));
     u64 v0 = At<u64>(loc8, 0);
     u64 v1 = At<u64>(loc8, 0x8);
     void* m14;
@@ -36,19 +37,19 @@ void Fn_7100643068(Obj643068* self, u8* a1) {
     } else {
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 r2 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)At<u32>(loc8, 0x60));  // warm
-            u64 r3 = CastEntity643310(r2);  // warm
-            if (r3 != 0) {  // warm
-                u64 r4 = Fn_7100643148(r3, (u8*)self + 0x18);  // warm
-                if ((((u32)r4 >> 0) & 1) != 0) {  // warm
-                    u32 v3 = self->mUnk40;  // warm
-                    self->mUnk40 = v3 + 1;  // warm
+        do {
+            u64 r2 = Fn_710033F0D8((u8*)a1 + 0x38, (u64)At<u32>(loc8, 0x60));
+            u64 r3 = CastEntity643310(r2);
+            if (r3 != 0) {
+                u64 r4 = Fn_7100643148(r3, (u8*)self + 0x18);
+                if ((((u32)r4 >> 0) & 1) != 0) {
+                    u64 v3 = self->mUnk40;  // cold
+                    self->mUnk40 = v3 + 1;  // cold
                 }
             }
-            Advance(At<u64>(loc8, 0x10), loc8, At<u64>(loc8, 0x8), loc8 + 0x18);  // warm
-            again = At<u64>(loc8, 0) != At<u64>(loc8, 0x8);  // warm
-        } while (again);  // warm
+            Advance(At<u64>(loc8, 0x10), loc8, At<u64>(loc8, 0x8), loc8 + 0x18);
+            again = At<u64>(loc8, 0) != At<u64>(loc8, 0x8);
+        } while (again);
         m14 = self;
     }
     if (At<u32>(m14, 0x40) == 0) {

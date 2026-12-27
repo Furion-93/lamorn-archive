@@ -57,7 +57,7 @@ u64 Init85F7D0(Obj85F7D0* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 m40 = l8;
                 m41 = l9;
             } else {
-                u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v2 & 0x1FFFFull)]);
+                u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);
                 u64 v3 = At<u64>(t4, 0);
                 u64 m34;
                 u64 m35;

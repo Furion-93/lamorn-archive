@@ -411,7 +411,7 @@ void Init64E7B8(Obj64E7B8* self, u8* a1) {
                             m50 = m45;
                         }
                         u32 v64 = At<u32>(loc18, 0x4);
-                        u64 m55;
+                        u32 m55;
                         u64 m53;
                         u64 m54;
                         u64 m52;

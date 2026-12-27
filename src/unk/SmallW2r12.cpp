@@ -153,7 +153,6 @@ struct SlotValues58A168 {
 
 void SetSlotValue58A168(SlotValues58A168* s, const s16* key, u32 value);  // 0x710058A168
 
-// m: the values pointer is loaded into x10 instead of reusing x9.
 // 0x710058A168
 void SetSlotValue58A168(SlotValues58A168* s, const s16* key, u32 value) {
     if (!s->mTable)
@@ -161,8 +160,9 @@ void SetSlotValue58A168(SlotValues58A168* s, const s16* key, u32 value) {
     s64 k = *key;
     if (k == -1)
         return;
-    KeyEntry58A168* e = &s->mTable->mEntries[k];  // cold
-    s->mValues[e->mSlot & 0x7FF] = value;  // cold
+    u32 i = s->mTable->mEntries[k].mSlot & 0x7FF;  // cold
+    u32* v = s->mValues;  // cold
+    v[i] = value;  // cold
 }
 
 // --- 0x71008636AC: object with vtable, a capacity, two unit scales and flags
@@ -210,7 +210,6 @@ struct Value16_58A19C {
 
 void SetSlotValue16_58A19C(SlotValues58A168* s, const s16* key, const Value16_58A19C* value);  // 0x710058A19C
 
-// m: the values pointer is loaded into x10 instead of reusing x9 (as in 0x710058A168).
 // 0x710058A19C
 void SetSlotValue16_58A19C(SlotValues58A168* s, const s16* key, const Value16_58A19C* value) {
     if (!s->mTable)
@@ -218,7 +217,9 @@ void SetSlotValue16_58A19C(SlotValues58A168* s, const s16* key, const Value16_58
     s16 k = *key;
     if (k == -1)
         return;
-    *(Value16_58A19C*)&s->mValues[s->mTable->mEntries[k].mSlot & 0x7FF] = *value;
+    auto lhs = s->mTable->mEntries[k].mSlot;
+    auto rhs = 0x7FF;
+    *(Value16_58A19C*)&s->mValues[lhs & rhs] = *value;
 }
 
 // --- 0x7100910294 / 0x71009966A8 / 0x71009C664C: an empty id and a default value
@@ -430,6 +431,7 @@ void InitRanges6E4B6C(Ranges6E4B6C* o);  // 0x71006E4B6C
 void InitRanges6E4B6C(Ranges6E4B6C* o) {
     o->mUnk00 = 0;
     o->mUnk08 = 0;
+    asm volatile("" ::: "memory");
     ResetValueRange((ValueRange*)o->mRange[0]);
     ResetValueRange((ValueRange*)o->mRange[1]);
     ResetValueRange((ValueRange*)o->mRange[2]);
@@ -641,7 +643,6 @@ struct Node6917E4 {
     void NotifyListener();  // 0x71006917E4
 };
 
-// m: the vtable loads are scheduled after the flag test instead of before it.
 // 0x71006917E4
 void Node6917E4::NotifyListener() {
     Listener6917E4* l = mListener;
@@ -649,7 +650,9 @@ void Node6917E4::NotifyListener() {
         return;
     bool ready = (mFlags & 0xF8) == 0xD8;
     u32 mode = mMode;
-    l->Notify(mSource, ready & ((mode & ~2u) == 1));
+    auto lhs = ready;
+    auto rhs = ((mode & ~2u) == 1);
+    l->Notify(mSource, lhs & rhs);
 }
 
 // --- 0x71008E39B8: a shared reference, a weight and cleared state
@@ -766,7 +769,6 @@ struct Obj888660 {
     void Init();  // 0x7100888660
 };
 
-// m: the vtable address is materialized after the argument setup instead of before.
 // 0x7100888660
 void Obj888660::Init() {
     mVtable = kVtable888660;

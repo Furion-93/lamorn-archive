@@ -58,7 +58,7 @@ Ret1126B7C Init1126B7C(Obj1126B7C* self, u8* a1, u64 a2) {
     u64 t0 = (u64)(a1) + 0x6F0268ull;
     u64 v0 = At<u64>((void*)t0, 0x0);
     u64 v1 = At<u64>((void*)v0, 0x20);
-    u64 m201;
+    u32 m201;
     if (v1 == 0) {
         m201 = (u64)(u64)self;
     } else {

@@ -863,8 +863,8 @@ Ret59BCEC Init59BCEC(Obj59BCEC* self, u8* a1, u32 a2, u8* a3, f32 f0, f32 f1) {
       if ((u32)(v95 + 0x1u) == 0) {
        goto tail27;
       } else {
-       u64 t75 = (u64)((u64)v95 & 0x1FFFFull);
-       u64 t76 = (u64)((u64)(u64)a1 + (t75 << 4));
+       u64 t75 = (u32)v95 & 0x1FFFFu;
+       u64 t76 = (u64)&((u8 (*)[16])((u64)a1))[t75];
        u64 t77 = (u64)((u8*)t76) + 0x570160ull;
        u64 v96 = At<u64>((void*)t77, 0x0);
        if (v96 == 0) {
@@ -960,8 +960,8 @@ Ret59BCEC Init59BCEC(Obj59BCEC* self, u8* a1, u32 a2, u8* a3, f32 f0, f32 f1) {
         goto tail36;
        }
        {
-        u64 t84 = (u64)((u64)v109 & 0x1FFFFull);
-        u64 t85 = (u64)((u64)(u64)a1 + (t84 << 4));
+        u64 t84 = (u32)v109 & 0x1FFFFu;
+        u64 t85 = (u64)&((u8 (*)[16])((u64)a1))[t84];
         u64 t86 = (u64)((u8*)t85) + 0x570160ull;
         u64 v110 = At<u64>((void*)t86, 0x0);
         if (v110 == 0) {

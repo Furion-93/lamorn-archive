@@ -62,7 +62,7 @@ void Fn_710084DD6C(Obj84DD6C* self, u64 a1, f32 f0) {
         }
         u32 v8 = At<u32>(m11, 0);  // cold
         if (!((u32)(v8 + 1) == 0)) {  // cold
-            u64 t9 = (u64)v8 & 0x1FFFFull;
+            u64 t9 = (u32)v8 & 0x1FFFFu;
             u8* t10 = (u8*)((u64)((Stride<16>*)(u64)a1 + t9));
             u8* t11 = (u8*)((u64)(t10) + 0x570160ull);
             u8* v9 = At<u8*>(t11, 0);

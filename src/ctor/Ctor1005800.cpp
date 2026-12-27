@@ -26,42 +26,34 @@ struct Obj1005800 {
 void Init1005800(Obj1005800* self);
 
 // 0x7101005800
-void Init1005800(Obj1005800* self) {
+void Init1005800(Obj1005800* self) {  // hot
     u64 v0 = self->mUnk40;
     self->mUnk5C = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
-    u64 m11;
-    if (v0 != 0) {
-        u64 t4 = (u64)HeapOwner((void*)v0);  // cold
-        u64 m5;  // cold
-        if (t4 == 0) {  // cold
-            m5 = v0;
-        } else {  // cold
-            Pair2 p0 = ((Pair2 (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);
-            m5 = p0.y;
+    if (v0 != 0) {  // warm 1
+        u64 t4 = (u64)HeapOwner((void*)v0);  // warm 1
+        if (t4 == 0) {  // warm 1
+        } else {
+            ((void (*)(u64, u64))VtableEntry(t4, 0x30))(t4, v0);  // count 197
         }
-        self->mUnk40 = 0;  // cold
-        m11 = m5;  // cold
-    } else {
-        m11 = v0;
+        self->mUnk40 = 0;  // warm 1
     }
-    self->mUnk58 = 0;
-    self->mVtable = Vtable_71017BDA60;
-    if (self->mUnk28 != 0) {
-        u64 v8 = self->mUnk30;  // cold
-        if (v8 != 0) {  // cold
-            Pair2 p1 = ((Pair2 (*)(u64, u64))VtableEntry(v8, 0x8))(v8, m11);
-            u64 y1 = p1.y;
+    self->mUnk58 = 0;  // count 100000
+    self->mVtable = Vtable_71017BDA60;  // count 100000
+    if (self->mUnk28 != 0) {  // count 100000
+        u64 v8 = self->mUnk30;  // count 179
+        if (v8 != 0) {  // count 179
+            ((void (*)(u64))VtableEntry(v8, 0x8))(v8);  // count 176
         }
     }
-    if (self->mUnk08 != 0) {
-        u64 v12 = self->mUnk10;  // warm 1
-        if (v12 != 0) {  // warm 1
-            DestroySharedArrays(v12);
-            u64 t9 = (u64)HeapOwner((void*)v12);
-            if (t9 != 0) {
-                ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v12);
+    if (self->mUnk08 != 0) {  // count 100000
+        u64 v12 = self->mUnk10;  // count 188
+        if (v12 != 0) {  // count 188
+            DestroySharedArrays(v12);  // count 185
+            u64 t9 = (u64)HeapOwner((void*)v12);  // count 185
+            if (t9 != 0) {  // count 185
+                ((void (*)(u64, u64))VtableEntry(t9, 0x30))(t9, v12);  // count 185
             }
         }
     }

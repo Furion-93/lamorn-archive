@@ -252,8 +252,30 @@ void Init124C0E4(Obj124C0E4* self, u8* a1, u8* a2, f32 f0) {
                                 m106 = 0x0;
                             } else {
                                 u32 v55 = At<u32>((void*)r8, 0x2B0);
-                                if (v55 != 0x2u) {
-                                    if (v55 == 0x4u) {
+                                switch (v55) {
+                                    case 2: {
+                                        u32 t28 = (u32)(v55 - 0x4u);
+                                        if (t28 >= 0x3u) {
+                                            u32 v71 = At<u32>((void*)r8, 0x2D4);
+                                            u64 v72 = At<u64>((void*)r8, 0x2C4);
+                                            u64 v73 = At<u64>((void*)r8, 0x2CC);
+                                            At<u32>((void*)v0, 0x20E8) = v71;
+                                            At<u64>((void*)v0, 0x20E0) = v73;
+                                            At<u64>((void*)v0, 0x20D8) = v72;
+                                        } else {
+                                            u64 v74 = At<u64>(G_71013CB294, 0);
+                                            u64 v75 = At<u64>(G_71013CB294, 0x8);
+                                            u32 v76 = At<u32>(G_71013CB294, 0x10);
+                                            At<u64>((void*)v0, 0x20D8) = v74;
+                                            At<u64>((void*)v0, 0x20E0) = v75;
+                                            At<u32>((void*)v0, 0x20E8) = v76;
+                                        }
+                                        u32 v77 = (u32)At<u16>((void*)r8, 0x2D8);
+                                        u32 t29 = (u32)(v77 & 0x1u);
+                                        m106 = t29;
+                                        break;
+                                    }
+                                    case 4: {
                                         u32 t26 = (u32)(v55 - 0x4u);
                                         if (t26 >= 0x3u) {
                                             u32 v56 = At<u32>((void*)r8, 0x2D4);
@@ -270,54 +292,46 @@ void Init124C0E4(Obj124C0E4* self, u8* a1, u8* a2, f32 f0) {
                                             At<u64>((void*)v0, 0x20E0) = v60;
                                             At<u32>((void*)v0, 0x20E8) = v61;
                                         }
-                                    } else {
-                                        if (v55 != 0x6u) {
-                                            u64 v62 = At<u64>(G_71013CB294, 0);
-                                            u64 v63 = At<u64>(G_71013CB294, 0x8);
-                                            u32 v64 = At<u32>(G_71013CB294, 0x10);
-                                            At<u64>((void*)v0, 0x20D8) = v62;
-                                            At<u64>((void*)v0, 0x20E0) = v63;
-                                            At<u32>((void*)v0, 0x20E8) = v64;
-                                        } else {
-                                            u32 t27 = (u32)(v55 - 0x4u);
-                                            if (t27 >= 0x3u) {
-                                                u32 v65 = At<u32>((void*)r8, 0x2D4);
-                                                u64 v66 = At<u64>((void*)r8, 0x2C4);
-                                                u64 v67 = At<u64>((void*)r8, 0x2CC);
-                                                At<u32>((void*)v0, 0x20E8) = v65;
-                                                At<u64>((void*)v0, 0x20E0) = v67;
-                                                At<u64>((void*)v0, 0x20D8) = v66;
-                                            } else {
-                                                u64 v68 = At<u64>(G_71013CB294, 0);
-                                                u64 v69 = At<u64>(G_71013CB294, 0x8);
-                                                u32 v70 = At<u32>(G_71013CB294, 0x10);
-                                                At<u64>((void*)v0, 0x20D8) = v68;
-                                                At<u64>((void*)v0, 0x20E0) = v69;
-                                                At<u32>((void*)v0, 0x20E8) = v70;
-                                            }
-                                        }
+                                        u32 v77 = (u32)At<u16>((void*)r8, 0x2D8);
+                                        u32 t29 = (u32)(v77 & 0x1u);
+                                        m106 = t29;
+                                        break;
                                     }
-                                } else {
-                                    u32 t28 = (u32)(v55 - 0x4u);
-                                    if (t28 >= 0x3u) {
-                                        u32 v71 = At<u32>((void*)r8, 0x2D4);
-                                        u64 v72 = At<u64>((void*)r8, 0x2C4);
-                                        u64 v73 = At<u64>((void*)r8, 0x2CC);
-                                        At<u32>((void*)v0, 0x20E8) = v71;
-                                        At<u64>((void*)v0, 0x20E0) = v73;
-                                        At<u64>((void*)v0, 0x20D8) = v72;
-                                    } else {
-                                        u64 v74 = At<u64>(G_71013CB294, 0);
-                                        u64 v75 = At<u64>(G_71013CB294, 0x8);
-                                        u32 v76 = At<u32>(G_71013CB294, 0x10);
-                                        At<u64>((void*)v0, 0x20D8) = v74;
-                                        At<u64>((void*)v0, 0x20E0) = v75;
-                                        At<u32>((void*)v0, 0x20E8) = v76;
+                                    case 6: {
+                                        u32 t27 = (u32)(v55 - 0x4u);
+                                        if (t27 >= 0x3u) {
+                                            u32 v65 = At<u32>((void*)r8, 0x2D4);
+                                            u64 v66 = At<u64>((void*)r8, 0x2C4);
+                                            u64 v67 = At<u64>((void*)r8, 0x2CC);
+                                            At<u32>((void*)v0, 0x20E8) = v65;
+                                            At<u64>((void*)v0, 0x20E0) = v67;
+                                            At<u64>((void*)v0, 0x20D8) = v66;
+                                        } else {
+                                            u64 v68 = At<u64>(G_71013CB294, 0);
+                                            u64 v69 = At<u64>(G_71013CB294, 0x8);
+                                            u32 v70 = At<u32>(G_71013CB294, 0x10);
+                                            At<u64>((void*)v0, 0x20D8) = v68;
+                                            At<u64>((void*)v0, 0x20E0) = v69;
+                                            At<u32>((void*)v0, 0x20E8) = v70;
+                                        }
+                                        u32 v77 = (u32)At<u16>((void*)r8, 0x2D8);
+                                        u32 t29 = (u32)(v77 & 0x1u);
+                                        m106 = t29;
+                                        break;
+                                    }
+                                    default: {
+                                        u64 v62 = At<u64>(G_71013CB294, 0);
+                                        u64 v63 = At<u64>(G_71013CB294, 0x8);
+                                        u32 v64 = At<u32>(G_71013CB294, 0x10);
+                                        At<u64>((void*)v0, 0x20D8) = v62;
+                                        At<u64>((void*)v0, 0x20E0) = v63;
+                                        At<u32>((void*)v0, 0x20E8) = v64;
+                                        u32 v77 = (u32)At<u16>((void*)r8, 0x2D8);
+                                        u32 t29 = (u32)(v77 & 0x1u);
+                                        m106 = t29;
+                                        break;
                                     }
                                 }
-                                u32 v77 = (u32)At<u16>((void*)r8, 0x2D8);
-                                u32 t29 = (u32)(v77 & 0x1u);
-                                m106 = t29;
                             }
                             m111 = m106;
                         }

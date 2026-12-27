@@ -16,12 +16,12 @@ void* Memcpy(void* dst, const void* src, size_t n) __asm__("memcpy");
 void InsertionSortF47BF0(EntryF47BF0* first, EntryF47BF0* last) __asm__("fn_7100F47BF0");
 
 // 0x7100F47BF0
-void InsertionSortF47BF0(EntryF47BF0* first, EntryF47BF0* last) {
+[[gnu::cold]] void InsertionSortF47BF0(EntryF47BF0* first, EntryF47BF0* last) {
     if (first == last)
         return;
     for (EntryF47BF0* i = first + 1; i != last; ++i) {
-        EntryF47BF0* j = i - 1;  // cold
-        if (i->mKey < j->mKey) {  // cold
+        EntryF47BF0* j = i - 1;
+        if (i->mKey < j->mKey) {
             EntryF47BF0 t = *i;
             EntryF47BF0* k = j;
             j = i;

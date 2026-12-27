@@ -28,7 +28,7 @@ void InitF6A68(ObjF6A68* self) {
     u64 v2 = (u64)(s32)At<u32>((void*)t0, 0x94);
     u64 v3 = (u64)(s32)At<u32>((void*)t0, 0x90);
     u64 m3;
-    u64 m4;
+    u32 m4;
     u64 m5;
     if ((u64)((u8*)v3 + 0x1) > v2) {
         At<void*>(frame, 0) = (u8*)t0 + 0x94;
@@ -57,7 +57,7 @@ void InitF6A68(ObjF6A68* self) {
         m5 = t0;
     }
     u64 m10;
-    u64 m8;
+    u32 m8;
     u64 m9;
     if ((s32)(u32)m3 >= (s32)(u32)m4) {
         u32 t5 = (u32)((u32)m4 << 1);

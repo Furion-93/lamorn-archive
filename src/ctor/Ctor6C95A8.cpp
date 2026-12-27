@@ -219,7 +219,7 @@ u32 Init6C95A8(Obj6C95A8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                                     m44 = l15;  // warm
                                 } else {
                                     u64 v17 = At<u64>(frame, 0x8);  // warm
-                                    u64 t14 = (u64)((u64)v16 & 0x1FFFFull);  // warm
+                                    u64 t14 = (u32)v16 & 0x1FFFFu;  // warm
                                     u64 t16 = (u64)&((Elem10*)((u8*)v17))[t14];  // warm
                                     u64 v18 = At<u64>((void*)t16, 0x0);  // warm
                                     u64 m37;  // warm

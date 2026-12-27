@@ -18,7 +18,6 @@ struct InlineVec125E144 {
 
 void MoveInlineVec125E144(InlineVec125E144* self, InlineVec125E144* o);  // 0x710125E144
 
-// m: the copy loop's source and destination pointer registers are swapped
 // 0x710125E144
 void MoveInlineVec125E144(InlineVec125E144* self, InlineVec125E144* o) {
     self->m00 = o->m00;
@@ -27,9 +26,14 @@ void MoveInlineVec125E144(InlineVec125E144* self, InlineVec125E144* o) {
     o->mExternal = 0;
     s32 n = o->mCount;
     self->mCount = n;
+    s64 i = 0;
+    if (i < n) {
 #pragma clang loop vectorize(disable) unroll(disable)
-    for (s64 i = 0; i < n; i++)
+    do {
         self->mInline[i] = o->mInline[i];
+        i++;
+    } while (i < n);
+    }
     o->mCount = 0;
     self->m60 = o->m60;
     self->m64 = o->m64;

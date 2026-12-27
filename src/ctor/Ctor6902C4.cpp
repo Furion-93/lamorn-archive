@@ -60,7 +60,7 @@ u64 Init6902C4(Obj6902C4* self, u8* a1) {
     if ((u32)(v6 + 1) == 0) {
         return QueueUpdate((u8*)a1 + 0x38, self, 0);
     }
-    u64 t10 = (u64)((u8*)((u64)a1 + (((u64)v6 & 0x1FFFFull) << 4))) + 0x570160ull;
+    u64 t10 = (u64)((u8*)((u64)a1 + (((u32)v6 & 0x1FFFFu) << 4))) + 0x570160ull;
     u64 v7 = At<u64>(t10, 0);
     ((void (*)(u64))VtableEntry(v7, 0x10))(v7);
     u64 r3 = CountOf(v7);

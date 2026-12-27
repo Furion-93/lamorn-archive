@@ -117,7 +117,7 @@ alignas(16) u8 locA0[0x490];
 alignas(4) u8 loc74[0x2C];
 alignas(16) u8 loc0[0x74];
 u32 v0 = self->mUnkC8;
-u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+u64 t0 = (u32)v0 & 0x1FFFFu;
 u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
 u64 v1 = At<u64>((void*)t2, 0x0);
 u64 v2 = At<u64>((void*)v1, 0x0);

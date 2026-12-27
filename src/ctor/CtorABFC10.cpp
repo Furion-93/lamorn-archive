@@ -3,8 +3,8 @@
 #include "util/RawMemory.h"
 
 f32 Fn_710076B078(void*) __asm__("Fn_710076B078");
-u64 Fn_7100ABFC74(void*) __asm__("Fn_7100ABFC74");
-u64 Fn_7100ABFF78(void*, u64) __asm__("Fn_7100ABFF78");
+u32 Fn_7100ABFC74(void*) __asm__("Fn_7100ABFC74");
+u32 Fn_7100ABFF78(void*, u64) __asm__("Fn_7100ABFF78");
 
 struct ObjABFC10 {
     u8 mPad00[0x20];
@@ -16,41 +16,26 @@ struct ObjABFC10 {
 u64 Fn_7100ABFC10(ObjABFC10* self, f32 f0) __asm__("Fn_7100ABFC10");
 
 // 0x7100ABFC10
-u64 Fn_7100ABFC10(ObjABFC10* self, f32 f0) {
-    if (self->mUnk38 != 0) {
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
-        for (;;) {
-            f32 r0 = Fn_710076B078(self);
-            if (self->mUnk38 == 0) {
-                break;
-            } else {
-                l0 = r0;
-                l1 = 0;
-                continue;
-            }
-        }
+u64 Fn_7100ABFC10(ObjABFC10* self, f32 f0) {  // hot
+    while (self->mUnk38 != 0) {
+        Fn_710076B078(self);  // cold
     }
-    u64 r1 = Fn_7100ABFC74((u8*)self + 0x20);
-    u64 v2 = self->mUnk20;
-    u64 m25;
+    Fn_7100ABFC74((u8*)self + 0x20);  // count 100000
+    u64 v2 = self->mUnk20;  // count 100000
+    u64 m25;  // count 100000
     if (v2 != 0) {
-        u64 m18;
         u64 l2 = v2;
         for (;;) {
             u64 v3 = At<u64>(l2, 0x8);
             u64 r2 = Fn_7100ABFF78((u8*)self + 0x20, l2);
             if (v3 == 0) {
-                m18 = r2;
+                m25 = r2;
                 break;
-            } else {
-                l2 = v3;
-                continue;
             }
+            l2 = v3;
         }
-        m25 = m18;
     } else {
-        m25 = r1;
+        m25 = ({ register u64 j_ __asm__("x0"); __asm__ volatile("" : "=r"(j_)); j_; });
     }
-    return m25;
+    return ({ register u64 j_ __asm__("x0"); __asm__ volatile("" : "=r"(j_)); j_; });  // count 100000
 }

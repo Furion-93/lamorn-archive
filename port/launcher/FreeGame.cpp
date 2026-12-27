@@ -21,6 +21,7 @@
 
 #include "port/FreeGame.h"
 #include "port/Message.h"
+#include "nvn/nvn_port.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
 #include "port/SaveCopies.h"
@@ -64,6 +65,13 @@ GAME void mp4x_memo(u8* world);                               // Memo.cpp
 int mp4x_crystal_mark(const u8* world, int i, float* at);     // Randomizer.cpp
 GAME void mp4x_story_frame(u8* world);                        // StoryStart.cpp
 bool mp4x_story_on();                                         // there
+GAME bool mp4x_paused(const u8* world);                       // for BossRush.cpp
+GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
+float mp4x_bossrush_force();
+GAME void mp4x_encounters_begin(u8* director, bool hunting);  // Encounters.cpp
+GAME void mp4x_encounters_end();
+GAME bool mp4x_encounters_harder();
+GAME float mp4x_encounter_factor(const u8* room, bool player);
 GAME void mp4x_rando_frame(const u8* world);                       // Randomizer.cpp
 GAME u32 Fn_7100F3F4C4();                                    // type of a room door
 GAME u32 _ZNK22CEnumSelectorComponent7GetTypeEv();
@@ -76,6 +84,10 @@ extern const u8 kNoRef[20] __asm__("g_71013CB294");
 GAME void mp4x_bike_radio(u8* world, long long ms);  // BikeRadio.cpp
 GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);  // Weather.cpp
 GAME void mp4x_weather_cover(u8* world, const double* at);                            // also
+GAME u32 SpawnHere(u8* spawner, u8* world, const void* place, void* made, u64 from) __asm__("Fn_71002DD480");
+GAME void FreeGameMemory(void* memory) __asm__("_Z4FreePv");
+bool mp4x_outside();                                                                   // Weather.cpp: under the open sky of the valley
+GAME bool mp4x_ground(u8* world, const float from[3], float length, float* height);  // also
 GAME bool mp4x_first_ammo(u8* component, u8* world, const u8* message);  // the same
 GAME bool mp4x_more_crystals(u8* component, u8* world, u8* message);  // called by Randomizer.cpp, which has the inventory's messages
 // the window of terrain tiles around the camera, two classes with three lookups each
@@ -628,6 +640,14 @@ float Grown(const u8* world, const u8* entity) {
     if (gTarget != ~0u)
         if (const u8* damage = ComponentOf(world, entity, kDamage); damage && At<u32>(damage, kHandle) == gTarget) tough *= gTargetTough;
     return 1 / tough;
+}
+// what a mod says about the encounter this enemy belongs to (Encounters.cpp)
+float OfEncounter(const u8* world, const u8* entity) {
+    const bool player = entity && entity == PlayerEntity(world);
+    const u8* foe = !player ? entity : tHit.to == entity ? tHit.by : nullptr;
+    if (!foe || !(player ? FromFoe(world, foe) : IsFoe(world, foe))) return 1;
+    const u8* room = At<u8*>(foe, 0x90);
+    return mp4x_encounter_factor(room ? room + kRoomGuid : nullptr, player);
 }
 void Grow(const u8* world) {
     const int late = Late(world);
@@ -1346,6 +1366,8 @@ void GAME LeaveBehind(u8* director, u8* world) {
     }
 }
 
+#include "Horde.inc"
+
 // ============================================================================ each frame
 
 [[gnu::noinline]] void Greet() {
@@ -1426,7 +1448,10 @@ int mp4x_finds_of(const char* text, u32* items, int most) {
     return n;
 }
 
+bool mp4x_paused(const u8* world) { return PauseOpen(world); }
+
 u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
+    port::nvn::gl::MenuOpen(PauseOpen(world));
     if (Shared(world) && Position(world)) {
         mp4x_bike_radio(world, Ms());
         const u8* room = Room(world);
@@ -1441,6 +1466,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         if (freegame::On()) Greet();
         mp4x_memo(world);
         mp4x_story_frame(world);
+        mp4x_bossrush_frame(world, seconds);
         if (!freegame::Active()) MarkCrystals(world);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
@@ -1454,7 +1480,10 @@ void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
     if (freegame::Active()) Mix(director, world, false), PayFights(director, world);
     else if (mp4x_story_on()) Mix(director, world, true), LeaveBehind(director, world);
+    if (Shared(world)) RunHorde(director, world, seconds);
+    mp4x_encounters_begin(director, freegame::Active() && gHunt >= 0);
     __real__Z11Init1266C0CP10Obj1266C0CPhf(director, world, seconds);
+    mp4x_encounters_end();
 }
 
 void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* holder, u8* world, const u8* places, bool flag, float health) {
@@ -1465,7 +1494,7 @@ void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* ho
 bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(u8* component, u8* world, const u8* source, const u8* info) {
     const bool accepted = __real__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(component, world, source, info);
     tHit = {};
-    if (!accepted || !gLate) return accepted;
+    if (!accepted || (!gLate && !mp4x_encounters_harder())) return accepted;
     const u32 from = At<u32>(source, 0);
     const u8* by = (from & 0x1FFFF) < kComponentCount ? At<u8*>(world, kComponents + 16 * (size_t)(from & 0x1FFFF)) : nullptr;
     if (by && At<u32>(by, kHandle) == from) tHit = {At<u8*>(component, 0x20), At<u8*>(by, 0x20)};
@@ -1473,7 +1502,9 @@ bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSource
 }
 float __wrap__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(u8* world, const u8* entity, const u8* responses) {
     const float factor = __real__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(world, entity, responses);
-    return freegame::Active() ? factor * Grown(world, entity) : factor;
+    const float mods = mp4x_encounters_harder() ? OfEncounter(world, entity) : 1;
+    if (const float force = mp4x_bossrush_force(); force > 1 && entity && entity != PlayerEntity(world)) return factor * force;  // a test
+    return mods * (freegame::Active() ? factor * Grown(world, entity) : factor);
 }
 
 // asks for a line: 0 it is said, 1 it waits its turn, 2 not now; the game's rooms take a 2 as it is

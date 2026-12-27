@@ -26,7 +26,7 @@ u64 Init958140(Obj958140* self, u64 a1) {
     u64 r1 = CInputStream_ReadShort(self);
     u32 t0 = (u32)((u32)r1 & 0xFFFFu);
     if (!((u32)((u32)r1 & 0xFFFFu) == 0)) {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u32 r2 = CInputStream_ReadLong(self);
             u64 r3 = CInputStream_ReadShort(self);

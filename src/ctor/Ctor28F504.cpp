@@ -131,9 +131,8 @@ Floats3f Init28F504(Obj28F504* self, u8* a1, u8* a2, u8* a3, u32 a4) {
    m306 = a1;
    m297 = m14;
   } else {
-   u64 t6 = (u64)((u64)v5 & 0x1FFFFull);
-   u64 t7 = (u64)(t6 << 4);
-   u64 t8 = (u64)((u8*)a1 + 0x570160) + t7;
+   u64 t6 = (u32)v5 & 0x1FFFFu;
+   u64 t8 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t6];
    u64 v6 = At<u64>((void*)t8, 0x0);
    void* m277;
    v4f m261;
@@ -286,9 +285,8 @@ Floats3f Init28F504(Obj28F504* self, u8* a1, u8* a2, u8* a3, u32 a4) {
            m97 = 0.0f;
            m99 = r3;
           } else {
-           u64 t15 = (u64)((u64)v20 & 0x1FFFFull);
-           u64 t16 = (u64)(t15 << 4);
-           u64 t17 = (u64)((u8*)a1 + 0x570160) + t16;
+           u64 t15 = (u32)v20 & 0x1FFFFu;
+           u64 t17 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t15];
            u64 v21 = At<u64>((void*)t17, 0x0);
            f32 m86;
            u64 m88;
@@ -828,8 +826,8 @@ Floats3f Init28F504(Obj28F504* self, u8* a1, u8* a2, u8* a3, u32 a4) {
     }
     u32 v50 = At<u32>((void*)m452, 0x0);
     f32 v51 = At<f32>((void*)m333, 0x4);
-    u64 t156 = (u64)((u64)v50 & 0x1FFFFull);
-    u64 t157 = (u64)((u64)(u64)m335 + (t156 << 4));
+    u64 t156 = (u32)v50 & 0x1FFFFu;
+    u64 t157 = (u64)&((u8 (*)[16])((u64)m335))[t156];
     u64 t158 = (u64)((u8*)t157) + 0x570160ull;
     u64 v52 = At<u64>((void*)t158, 0x0);
     u64 v53 = At<u64>((void*)v52, 0x38);

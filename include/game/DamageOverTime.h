@@ -34,6 +34,17 @@ public:
 
 // one amount for each of five kinds of damage
 struct DamageAmounts {
+    // the names are those of the sounds that the player's reaction to a hit (0x7100F7BDF4) takes for mValues[1] to
+    // mValues[4]; the first one is the only one left in its table (0x71018F9E88)
+    enum Kind : s32 {
+        kPhysical = 0,
+        kFire = 1,
+        kIce = 2,
+        kLightning = 3,
+        kLava = 4,
+        kNumKinds,
+    };
+
     void Add(const DamageAmounts& other) __asm__("Fn_7100F04C80");           // 0x7100F04C80
     bool Equals(const DamageAmounts& other) const __asm__("Fn_7100F04C10");  // 0x7100F04C10
     // bit n: mValues[n] is more than 0
@@ -52,7 +63,7 @@ struct DamageAmounts {
         return total;
     }
 
-    f32 mValues[5];
+    f32 mValues[kNumKinds];  // by Kind
 };
 const DamageAmounts& GetNoDamageAmounts() __asm__("Fn_7100349F30");  // 0x7100349F30
 
@@ -134,9 +145,9 @@ struct DamageConditions : HeapItems<TSharedPtr<DamageCondition>> {
 struct DamageOverTimeProps {
     DamageAmounts mAmounts;  // 0x000, with mHasAmounts
     EnumRef mUnk014;
-    DamageLists mLists;       // 0x028
+    DamageLists mProperties;  // 0x028
     DamageCurveProps mCurve;  // 0x130
-    EnumRef mUnk160;
+    EnumRef mSharedId;
     u8 _174[0x188 - 0x174];
     s32 mNumConditions;  // 0x188
     s32 mUnk18C;
@@ -154,8 +165,8 @@ struct DamageOverTimeProps {
 SIZE_ASSERT(DamageOverTimeProps, 0x1B0);
 
 struct DamageOverTime {
-    // unk13C: DamageInfoProps::mUnk000; flags: DamageKind::Flags
-    DamageOverTime(const DamageOverTimeProps& props, const EnumRef& unk13C, u32 component, s32 flags);  // 0x710046D428
+    // type: DamageInfoProps::mType; flags: DamageKind::Flags
+    DamageOverTime(const DamageOverTimeProps& props, const EnumRef& type, u32 component, s32 flags);    // 0x710046D428
     DamageOverTime(const DamageOverTime& other);                                                        // 0x71005B3CFC
     DamageOverTime(DamageOverTime&& other);                                                             // 0x710060B584
     DamageOverTime& operator=(const DamageOverTime& other) __asm__("Fn_71005B3964");                    // 0x71005B3964
@@ -166,7 +177,7 @@ struct DamageOverTime {
     [[gnu::always_inline]] void Destroy() {
         mConditions.~DamageConditions();
         mCurve.Destroy();
-        mLists.~DamageLists();
+        mProperties.~DamageLists();
     }
 
     // false: it is over
@@ -180,11 +191,11 @@ struct DamageOverTime {
         if (other) {
             mAmounts = other->mAmounts;
             mAmount = other->mAmount;
-            mLists = other->mLists;
+            mProperties = other->mProperties;
             mFirstInterval = other->mFirstInterval;
         }
-        if (mUnk1D0 >= 1) {
-            mNumRepeats = mUnk1D0;
+        if (mStartRepeats >= 1) {
+            mNumRepeats = mStartRepeats;
             if (mTimeLeft > mFirstInterval)
                 mTimeLeft = mFirstInterval;
         }
@@ -195,13 +206,13 @@ struct DamageOverTime {
 
     DamageAmounts mAmounts;  // 0x000, for targets with a CHealthComponent
     u32 mComponent;          // 0x014, handle, who does the damage
-    EnumRef mUnk018;
+    EnumRef mSharedId;       // 0x018, a guess: one with the same id starts again instead of running twice
     f32 mAmount;         // 0x02C, for the other ones
-    DamageLists mLists;  // 0x030
+    DamageLists mProperties;  // 0x030
     s32 mFlags;          // 0x138, see DamageKind
-    EnumRef mUnk13C;
+    EnumRef mType;
     EnumRef mUnk150;
-    f32 mUnk164;
+    f32 mPushSpeed;  // 0x164, this one and the next: as in the DamageInfo
     OptionalFloat mUnk168;
     bool mHasCurve;              // 0x170
     DamageCurve mCurve;          // 0x178, factor of the amounts at mElapsed
@@ -211,12 +222,12 @@ struct DamageOverTime {
     DamageAmounts mAmountsLeft;  // 0x1B4, not applied yet because of mWholeAmounts
     f32 mAmountLeft;             // 0x1C8, the same
     bool mIsStarted;             // 0x1CC, applied once
-    s32 mUnk1D0;                 // like mNumRepeats at first
+    s32 mStartRepeats;           // 0x1D0, mNumRepeats at the start
     s32 mNumRepeats;             // 0x1D4, how many times it is applied after the first one
     f32 mRepeatInterval;         // 0x1D8
     bool mWholeAmounts;          // 0x1DC, small amounts add up first
     bool mCheckEntity;           // 0x1DD
-    bool mUnk1DE;
+    bool mCancelsMotion;         // 0x1DE, as in the DamageInfo
     DamageConditions mConditions;  // 0x1E0
     bool mIsActive;                // 0x1F0
 };

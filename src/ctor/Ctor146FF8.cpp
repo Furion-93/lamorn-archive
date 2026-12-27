@@ -76,8 +76,8 @@ u64 Fn_7100146FF8(Obj146FF8* self, u8* a1, f32 f0) {
     if (At<u32>((void*)m8, 0x8) == 1) {
         u32 v16 = At<u32>((void*)m10, 0);
         f32 v17 = At<f32>(gListenerPos, 0);
-        u64 t6 = (u64)((u64)v16 & 0x1FFFFull);
-        u8* t7 = (u8*)((u64)((u64)(u64)m8 + (t6 << 4)));
+        u64 t6 = (u32)v16 & 0x1FFFFu;
+        u8* t7 = (u8*)((u64)&((u8 (*)[16])((u64)m8))[t6]);
         u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
         u8* v19 = At<u8*>(At<u8*>(t8, 0), 0x38);
         f32 v20 = At<f32>(v19, 0x3C);

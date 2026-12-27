@@ -66,7 +66,7 @@ u32 GetC0F228(ObjC0F228* self, u64 a1, u8* a2, u8* a3, u8* a4, u8* a5, f32 f0) {
     tail0:;
     {
         u32 v4 = self->mUnkDC;
-        u64 t2 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t2 = (u32)v4 & 0x1FFFFu;
         u64 t3 = (u64)((Stride<16>*)(u64)a1 + t2);
         u64 t4 = (u64)((u8*)t3) + 0x570160ull;
         u64 v5 = At<u64>((void*)t4, 0x0);

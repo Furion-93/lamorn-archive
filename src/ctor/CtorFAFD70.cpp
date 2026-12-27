@@ -105,7 +105,7 @@ u64 Fn_7100FAFD70(ObjFAFD70* self, u8* a1, f32 f0) {
                                 if ((u32)(v11 + 1) == 0) {
                                     m49 = r3;
                                 } else {
-                                    u64 t10 = (u64)v11 & 0x1FFFFull;
+                                    u64 t10 = (u32)v11 & 0x1FFFFu;
                                     u8* t12 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t10]);
                                     u64 v12 = At<u64>(t12, 0);
                                     u64 m38;

@@ -209,7 +209,7 @@ u32 Init9CC354(Obj9CC354* self, u64 a1, u8* a2) {
             if ((u32)(v28 + 0x1u) == 0) {
                 m66 = m35;
             } else {
-                u64 t3 = (u64)((u64)v28 & 0x1FFFFull);
+                u64 t3 = (u32)v28 & 0x1FFFFu;
                 u64 t4 = (u64)((Stride<16>*)(u64)a1 + t3);
                 u64 t5 = (u64)((u8*)t4) + 0x570160ull;
                 u64 v29 = At<u64>((void*)t5, 0x0);

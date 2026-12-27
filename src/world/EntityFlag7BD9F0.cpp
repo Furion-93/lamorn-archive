@@ -1,52 +1,36 @@
-// Flag queries on the component (+0x20) of an alive entity found by handle. Names are guesses.
-#include "game/EntityWorld.h"
+// Two questions about the entity behind the handle of a component. Names are guesses, except those of the script
+// functions.
+#include "ai/IceBeltBoss.h"
 
-struct FlagComponent7BD9F0 {
-    u8 unk00[0x8C];
-    u16 mFlags;  // 0x8C
-};
+bool IsPlayer(u64 handle, EntityWorld* world) __asm__("_Z16EntityFlag7BD9F0mP11EntityWorld");
 
-bool EntityFlag7BD9F0(u64 handle, EntityWorld* world);  // 0x71007BD9F0
-
-// bit 7 of the component flags
+// ..._TargetIsPlayer: whether it is the player: bit 7 of the entity's flags at +0x8C
 // 0x71007BD9F0
-bool EntityFlag7BD9F0(u64 handle, EntityWorld* world) {
-    if ((u32)handle == 0xFFFFFFFF)
+bool IsPlayer(u64 handle, EntityWorld* world) {
+    if ((u32)handle == kNoHandle)
         return false;
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != (u32)handle || (e->mFlags & 6) != 2)
+    if (!e || e->mHandle != (u32)handle || !IsAlive(e))
         return false;
-    FlagComponent7BD9F0* c = *(FlagComponent7BD9F0**)((u8*)e + 0x20);
-    if (!c)
+    AiEntity* entity = EntityOf(e);
+    if (!entity)
         return false;
-    return (c->mFlags >> 7) & 1;
+    return (*(u16*)((u8*)entity + 0x8C) >> 7) & 1;
 }
 
-struct HandlePair810680 {
-    u32 mFirst;
-    u32 mSecond;
-};
-
-struct PairSelector810680 {
-    u8 unk00[0x69C];
-    u8 mUseSecond;  // 0x69C
-};
-
-void* SelectedComponent810680(PairSelector810680* self, EntityWorld* world, const HandlePair810680* pair);  // 0x7100810680
-
-// the component (+0x20) of the alive entity behind one handle of the pair
+// IceBeltBoss_UpdateIceCreate: the entity of an ice wall, in the form of the wall that counts now
 // M: clang sinks the two handle loads into one load of a selected address
 // 0x7100810680
-void* SelectedComponent810680(PairSelector810680* self, EntityWorld* world, const HandlePair810680* pair) {
+AiEntity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wall) {
     u32 handle;
-    if (self->mUseSecond)
-        handle = pair->mSecond;  // cold
+    if (self->mUsesSecondWalls)
+        handle = wall->mSecond;  // cold
     else
-        handle = pair->mFirst;
-    if (handle == 0xFFFFFFFF)
+        handle = wall->mFirst;
+    if (handle == kNoHandle)
         return nullptr;
     EntityBase* e = FindAliveEntity(world, handle);
     if (!e)
         return nullptr;
-    return *(void**)((u8*)e + 0x20);
+    return EntityOf(e);
 }

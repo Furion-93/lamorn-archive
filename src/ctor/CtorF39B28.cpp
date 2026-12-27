@@ -15,11 +15,10 @@ struct ObjF39B28 {
 u64 Fn_7100F39B28(ObjF39B28* self, u64 a1) __asm__("Fn_7100F39B28");
 
 // 0x7100F39B28
-u64 Fn_7100F39B28(ObjF39B28* self, u64 a1) {
+[[gnu::cold]] u64 Fn_7100F39B28(ObjF39B28* self, u64 a1) {  // hot 1000000
     u64 v0 = (u64)(s32)self->mUnk04;
     u64 m11;
     if (v0 >= (u64)a1) {
-        m11 = (u64)self;
     } else {
         u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
         u64 r0 = AllocArrayTagged(t0 << 3, kAllocTag, 0);
@@ -34,52 +33,50 @@ u64 Fn_7100F39B28(ObjF39B28* self, u64 a1) {
             u64 l1 = r0;
             bool again;
 #pragma nounroll
-            do {  // warm
-                At<u64>(l1, 0) = At<u64>(l0, 0);  // warm
-                At<u8>(l1, 0x8) = (u8)At<u8>(l0, 0x8);  // warm
-                At<u64>(l1, 0x10) = At<u64>(l0, 0x10);  // warm
-                At<u8>(l0, 0x8) = 0;  // warm
-                again = (u8*)((u64)l0 + 0x18) != t2;  // warm
-                l0 = (u64)l0 + 0x18;  // warm
-                l1 = (u64)l1 + 0x18;  // warm
-            } while (again);  // warm
+            do {  // warm 100
+                At<u64>(l1, 0) = At<u64>(l0, 0);  // warm 100
+                At<u8>(l1, 0x8) = (u8)At<u8>(l0, 0x8);  // warm 100
+                At<u64>(l1, 0x10) = At<u64>(l0, 0x10);  // warm 100
+                At<u8>(l0, 0x8) = 0;  // warm 100
+                again = (u8*)((u64)l0 + 0x18) != t2;  // warm 100
+                l0 = (u64)l0 + 0x18;  // warm 100
+                l1 = (u64)l1 + 0x18;  // warm 100
+            } while (again);  // warm 100
             u64 v6 = self->mUnk08;
             u64 v7 = (u64)(s32)self->mUnk00;
-            u64 m5;
             if ((u32)v7 == 0) {
-                m5 = v6;
+                m6 = v6;
             } else {
                 u64 l2 = v6;
-                u64 l3 = (v7 + (v7 << 1)) << 3;
+                u64 l3 = (((u64)((u8*)((v7 << 1)) + (u64)(v7)))) << 3;
                 u64 l4 = (u64)v6 + 0x10;
-                for (;;) {
-                    u64 nl4 = (u64)l4 + 0x18;
-                    u32 v8 = At<u8>(l4, -8);
-                    u64 m2;
-                    if (v8 != 0) {
-                        u64 v9 = At<u64>(l4, 0);
-                        u64 m1;
-                        if (v9 == 0) {
-                            m1 = v9;
-                        } else {
-                            u64 r1 = ((u64 (*)(u64))VtableEntry(v9, 0x8))(v9);
-                            m1 = r1;
+#pragma nounroll
+                for (;;) {  // warm 100
+                    asm("" : "+r"(l3));  // warm 100
+                    u64 nl4 = (u64)l4 + 0x18;  // warm 100
+                    u32 v8 = At<u8>(l4, -8);  // warm 100
+                    u64 m2;  // warm 100
+                    if (v8 != 0) {  // warm 100
+                        u64 v9 = At<u64>(l4, 0);  // warm 1
+                        if (v9 == 0) {  // warm 1
+                            m2 = 0;  // warm 1
+                        } else {  // warm 1
+                            u64 r1 = ((u64 (*)(u64))VtableEntry(v9, 0x8))(v9);  // warm 1
+                            m2 = r1;  // warm 1
                         }
-                        m2 = m1;
-                    } else {
-                        m2 = l2;
+                    } else {  // warm 100
+                        m2 = l2;  // warm 100
                     }
-                    u64 t5 = l3 - 0x18ull;
-                    if (l3 == 0x18ull) {
-                        break;
+                    u64 t5 = l3 - 0x18ull;  // warm 100
+                    if (l3 == 0x18ull) {  // warm 100
+                        break;  // warm 100
                     }
-                    l2 = m2;
-                    l3 = t5;
-                    l4 = nl4;
+                    l2 = m2;  // warm 100
+                    l3 = t5;  // warm 100
+                    l4 = nl4;  // warm 100
                 }
-                m5 = self->mUnk08;
+                m6 = self->mUnk08;
             }
-            m6 = m5;
         }
         u64 r2 = Free(m6);
         self->mUnk08 = r0;

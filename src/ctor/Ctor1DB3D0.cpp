@@ -39,7 +39,7 @@ u32 Init1DB3D0(Obj1DB3D0* self, u8* a1, u64 a2, u64 a3, f32 f0) {
                 if (!(f0 > 0.0f)) {
                     m33 = (u64)(u32)a2;
                 } else {
-                    u64 t4 = (u64)a3 & 0x1FFFFull;
+                    u64 t4 = (u32)a3 & 0x1FFFFu;
                     At<u64>(frame, 0x8) = v6;
                     u8* t6 = (u8*)((u64)&((Elem10*)((u8*)self + 0x570160))[t4]);
                     u64 v8 = At<u64>(t6, 0);

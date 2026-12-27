@@ -18,7 +18,7 @@ u32 Fn_71006854CC(Obj6854CC* self, u64 a1) __asm__("Fn_71006854CC");
 
 // 0x71006854CC
 u32 Fn_71006854CC(Obj6854CC* self, u64 a1) {
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)self->mUnkA8 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnkA8 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);

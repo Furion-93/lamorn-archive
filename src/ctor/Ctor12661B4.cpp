@@ -84,7 +84,7 @@ u64 Fn_71012661B4(Obj12661B4* self, u64 a1, u32 a2, u64 a3, f32 f0) {
             } else {
                 u32 v9 = self->mUnk144;  // cold
                 self->mUnk763 = 1;  // cold
-                u64 t9 = (u64)v9 & 0x1FFFFull;  // cold
+                u64 t9 = (u32)v9 & 0x1FFFFu;  // cold
                 u8* t10 = (u8*)((u64)((Stride<16>*)(u64)a1 + t9));  // cold
                 u8* t11 = (u8*)((u64)(t10) + 0x570160ull);  // cold
                 u64 v10 = At<u64>(t11, 0);  // cold
@@ -102,7 +102,7 @@ u64 Fn_71012661B4(Obj12661B4* self, u64 a1, u32 a2, u64 a3, f32 f0) {
         m42 = m35;
     }
     u32 v13 = At<u32>(m42, 0x140);
-    u8* t15 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v13 & 0x1FFFFull)));
+    u8* t15 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v13 & 0x1FFFFu)));
     u8* t16 = (u8*)((u64)(t15) + 0x570160ull);
     u64 v14 = At<u64>(t16, 0);
     u64 v16 = (u64)VtableEntry(v14, 0x10);

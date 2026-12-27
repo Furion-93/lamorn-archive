@@ -27,7 +27,7 @@ void Fn_71001033F0(Obj1033F0* self) {
     u64 v2 = (u64)(s32)At<u32>(t0, 0x80);
     u64 v3 = (u64)(s32)At<u32>(t0, 0x84);
     u64 m7;
-    u64 m8;
+    u32 m8;
     if ((u64)((u64)v2 + 0x1) > v3) {
         u32 t1 = (u32)v3 << 1;  // cold
         u64 t3 = (u64)(s32)((t1 > 1) ? t1 : 0 + 1);  // cold
@@ -49,7 +49,7 @@ void Fn_71001033F0(Obj1033F0* self) {
         m8 = v3;
     }
     u64 m15;
-    u64 m16;
+    u32 m16;
     if ((s32)(u32)m7 >= (s32)(u32)m8) {
         At<void*>(frame, 0x8) = t0 + 0x80;  // cold
         u32 t6 = (u32)(((u32)m8 == 0) ? 4 : ((u32)m8 << 1));  // cold

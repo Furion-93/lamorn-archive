@@ -52,7 +52,7 @@ RetF15E20 InitF15E20(ObjF15E20* self, u64 a1, u32 a2, u8* a3) {
     }
     new ((loc0 + 0)) Result(Fn_7100F16B90(self, a1, (locC + 0)));
     At<u64>(locC, 0xC) = At<u64>(loc0, 0);
-    u64 m15;
+    u32 m15;
     if ((u32)m6 != 5) {
         m15 = m6;
     } else {

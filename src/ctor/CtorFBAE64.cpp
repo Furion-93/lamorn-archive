@@ -138,56 +138,57 @@ Floats3f Fn_7100FBAE64(ObjFBAE64* self, u32 a1, f32 f0, f32 f1, f32 f2) {
                     }
                 }
             } else {
-                if ((u32)a1 == 0xAu) {
-                    f32 v10 = self->mUnkA4;
-                    if (v2 == v10) {
-                        m6 = v10;
+                switch (a1) {
+                    case 0x40: {  // cold
+                        u32 v12 = self->mUnkB4;  // cold
+                        if (((v12 >> 0) & 1) != 0) {  // cold
+                            m6 = r0.f0;  // cold
+                            m7 = r0.f1;  // cold
+                            m9 = r0.f2;  // cold
+                            m17 = xj0_0;  // cold
+                            goto tail0;  // cold
+                        } else {  // cold
+                            if (self->mUnk1C0 == 0) {  // cold
+                                m6 = r0.f0;  // cold
+                                m7 = r0.f1;  // cold
+                                m9 = r0.f2;  // cold
+                                m17 = xj0_0;  // cold
+                                goto tail0;  // cold
+                            } else {  // cold
+                                return Fn_7100FBB3D4(self, (u8*)self + 0x1C0);  // cold
+                            }  // cold
+                        }  // cold
+                    }  // cold
+                    case 0xA: {  // cold
+                        f32 v10 = self->mUnkA4;  // cold
+                        if (v2 == v10) {  // cold
+                            m6 = v10;  // cold
+                            m7 = r0.f1;  // cold
+                            m9 = r0.f2;  // cold
+                            m17 = xj0_0;  // cold
+                            goto tail0;  // cold
+                        } else {  // cold
+                            return Fn_7100FBB70C(self, v10);  // cold
+                        }  // cold
+                    }  // cold
+                    case 0x13: {  // cold
+                        f32 v11 = self->mUnkA8;  // cold
+                        if (v3 == v11) {  // cold
+                            m6 = v11;  // cold
+                            m7 = r0.f1;  // cold
+                            m9 = r0.f2;  // cold
+                            m17 = xj0_0;  // cold
+                            goto tail0;  // cold
+                        } else {  // cold
+                            return Fn_7100FBB7D0(self, v11);  // cold
+                        }  // cold
+                    }  // cold
+                    default: {
+                        m6 = r0.f0;
                         m7 = r0.f1;
                         m9 = r0.f2;
                         m17 = xj0_0;
                         goto tail0;
-                    } else {
-                        return Fn_7100FBB70C(self, v10);
-                    }
-                } else {
-                    if ((u32)a1 == 0x13u) {
-                        f32 v11 = self->mUnkA8;
-                        if (v3 == v11) {
-                            m6 = v11;
-                            m7 = r0.f1;
-                            m9 = r0.f2;
-                            m17 = xj0_0;
-                            goto tail0;
-                        } else {
-                            return Fn_7100FBB7D0(self, v11);
-                        }
-                    } else {
-                        if ((u32)a1 != 0x40u) {
-                            m6 = r0.f0;
-                            m7 = r0.f1;
-                            m9 = r0.f2;
-                            m17 = xj0_0;
-                            goto tail0;
-                        } else {
-                            u32 v12 = self->mUnkB4;
-                            if (((v12 >> 0) & 1) != 0) {
-                                m6 = r0.f0;
-                                m7 = r0.f1;
-                                m9 = r0.f2;
-                                m17 = xj0_0;
-                                goto tail0;
-                            } else {
-                                if (self->mUnk1C0 == 0) {
-                                    m6 = r0.f0;
-                                    m7 = r0.f1;
-                                    m9 = r0.f2;
-                                    m17 = xj0_0;
-                                    goto tail0;
-                                } else {
-                                    return Fn_7100FBB3D4(self, (u8*)self + 0x1C0);
-                                }
-                            }
-                        }
                     }
                 }
             }

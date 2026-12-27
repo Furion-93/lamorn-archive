@@ -55,6 +55,7 @@ void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8*, const u
 void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8*, const u8*, u64) {}
 void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
+void mp4x_bossrush_loaded(bool) {}
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { return sSent.push_back(state), 0; }
 
 int main() {

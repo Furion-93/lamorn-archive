@@ -61,6 +61,8 @@ struct GameVariableTable {
     void SetMaximum(const GameVariableRef& variable, s32 value);  // 0x7100370D30
     s32 GetMaximum(const GameVariableRef& variable) const;        // 0x71004DB13C, rounded; 0 without the variable
     s32 GetHighestMaximum(const GameVariableRef& variable) const;  // 0x7100EC7694, the same way
+    s32 GetValue(const GameVariableRef& variable) const __asm__("_ZN11Owner7BBE1C4FindEPKj");       // 0x71007BBE1C, too
+    f32 GetExactValue(const GameVariableRef& variable) const __asm__("_ZN11Table59C9E84FindEPKj");  // 0x710059C9E8
 
     // null without the variable
     [[gnu::always_inline]] GameVariable* Find(const GameVariableRef& variable) const {
@@ -81,6 +83,14 @@ struct GameVariableTable {
         if (first == end || variable.mId < first->mId || !mValues)
             return nullptr;
         return &mValues[first - keys];
+    }
+    bool IsSet(const GameVariableRef& variable) const __asm__("_Z16IsPositive5339D0P11Table5339D0PKj");  // 0x71005339D0
+    // not the empty reference, in the table and more than 0: how the game stores that the player has an item
+    [[gnu::always_inline]] bool IsSetInline(const GameVariableRef& variable) const {
+        if (variable.IsNone())
+            return false;
+        const GameVariable* found = Find(variable);
+        return found && found->mValue > 0.0f;
     }
     [[gnu::always_inline]] s32 GetValueInline(const GameVariableRef& variable) const {
         f32 rounded = 0.5f;
@@ -131,33 +141,59 @@ struct GameStart {
     Checkpoint mCheckpoint;        // 0x18
 };
 
+// begins with a text; the rest is not known
+struct TextSlot {
+    explicit TextSlot(const char* text) : mText(text), mUnk08() {}
+
+    const char* mText;  // 0x00
+    u64 mUnk08[4];
+};
+SIZE_ASSERT(TextSlot, 0x28);
+
+// What belongs to the player and not to one game: every state has a copy, and it is written in front of the games of a
+// save file, between the tags 'SYST' and 'SYND'.
+struct SystemData {
+    u32 mLastSlot;                // 0x0000, the slot of the save file that was used last
+    u8 _0004[0x25B0 - 4];
+};
+SIZE_ASSERT(SystemData, 0x25B0);
+
 struct GameState {
-    u8 _00[4];
-    u8 mSaveData[0x7F54F];          // 0x00004, the state as it is written to a save file
+    static constexpr u32 kSaveDataSize = 0x7F54F;
+
+    u32 mSaveDataSize;              // 0x00000
+    u8 mSaveData[kSaveDataSize];    // 0x00004, the state as it is written to a save file
     u32 mSaveVersion;               // 0x7F554
     GameStart mStart;               // 0x7F558
     u64 mLevel[2];                  // 0x7F580, id of the level's asset, or of a movie's
     s32 mLevelTag;                  // 0x7F590, of the module that knows the level
-    u8 _7F594[0x7F5D0 - 0x7F594];
+    u32 mSavedLevel[4];             // 0x7F594, the one that is written to the save data
+    TextSlot mUnk7F5A8;             // 0x7F5A8
     GameSession* mSession;          // 0x7F5D0
     RoomTable* mRooms;              // 0x7F5D8
     class RefCounted* mRoomsOwner;  // 0x7F5E0
-    u8 _7F5E8[0x7F5F0 - 0x7F5E8];
+    void* mUnk7F5E8;                // 0x7F5E8
     GameVariableTable* mVariables;  // 0x7F5F0
-    u8 _7F5F8[0x7F61C - 0x7F5F8];
-    GameVariableRef mDifficulty;    // 0x7F61C, of another enum
-    u8 _7F630[0x81C08 - 0x7F630];
+    u64 mUnk7F5F8[2];               // 0x7F5F8
+    GameVariableRef mChosenDifficulty;  // 0x7F608, of another enum; the damage factors are for it
+    GameVariableRef mDifficulty;    // 0x7F61C, of the same enum
+    TextSlot mUnk7F630;             // 0x7F630
+    SystemData mSystemData;         // 0x7F658
     ItemCounts* mItemCounts;        // 0x81C08
-    u8 _81C10[0x81C20 - 0x81C10];
+    class RefCounted* mItemCountsOwner;  // 0x81C10
+    bool mHasMapDirectory;          // 0x81C18
     MapDirectory* mMapDirectory;    // 0x81C20
-    u8 _81C28[2];
+    bool mUnk81C28;                 // 0x81C28
+    bool mReadFailed;               // 0x81C29, the save data could not be used (a guess)
     bool mSaveSkipped;              // 0x81C2A, see CWorld::RequestSave
     bool mUnk81C2B;                 // 0x81C2B
 };
 OFFSET_ASSERT(GameState, mStart, 0x7F558);
 OFFSET_ASSERT(GameState, mLevel, 0x7F580);
+OFFSET_ASSERT(GameState, mSavedLevel, 0x7F594);
 OFFSET_ASSERT(GameState, mSession, 0x7F5D0);
 OFFSET_ASSERT(GameState, mVariables, 0x7F5F0);
+OFFSET_ASSERT(GameState, mDifficulty, 0x7F61C);
 OFFSET_ASSERT(GameState, mItemCounts, 0x81C08);
 OFFSET_ASSERT(GameState, mSaveSkipped, 0x81C2A);
 GameVariableTable* GetVariables(GameState* state) __asm__("Fn_710027F348");  // 0x710027F348

@@ -113,12 +113,12 @@ ProcessedDamage CDamageComponent::EvaluateDamage(StateContext* ctx, const Damage
             {
                 DamageInfo killing(changed);
                 killing.mKind.mFlags |= (hit.mValue.mSecond.mFlags & (HitHalf::kInstantKill | HitHalf::kKill)) >> 17;
-                if (killing.mUnk3F8 == -1)
-                    killing.mUnk3F8 = source.mComponent;
+                if (killing.mSourceComponent == -1)
+                    killing.mSourceComponent = source.mComponent;
                 changed = killing;
             }
             u64 flags = hit.mValue.mSecond.mFlags;
-            hurts = (flags & (HitHalf::kUnk6 | HitHalf::kInstantKill | HitHalf::kKill)) != 0;
+            hurts = (flags & (HitHalf::kDamagesHealth | HitHalf::kInstantKill | HitHalf::kKill)) != 0;
             hurtsShield = (flags & (HitHalf::kDamagesShield | HitHalf::kEmptiesShield)) != 0;
         }
     }

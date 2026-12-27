@@ -23,7 +23,7 @@ struct Obj12409D4 {
 void Fn_71012409D4(Obj12409D4* self, u8* a1) __asm__("Fn_71012409D4");
 
 // 0x71012409D4
-void Fn_71012409D4(Obj12409D4* self, u8* a1) {
+[[gnu::cold]] void Fn_71012409D4(Obj12409D4* self, u8* a1) {  // hot
     alignas(4) u8 locC[0x4];
     alignas(4) u8 loc8[0x4];
     u64 v0 = self->mUnk90;
@@ -43,15 +43,15 @@ void Fn_71012409D4(Obj12409D4* self, u8* a1) {
         u64 l0 = v0;
         u64 l1 = t3 >> 4;
         for (;;) {
-            u64 t5 = l1 >> 1;
-            u64 t6 = 0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1);
-            u64 t8 = l0 + t5 * 0x14ull;
-            u32 v3 = At<u32>(t8, 0);
-            u64 t9 = t5;
-            if (v3 < v2)  // warm 100
-                t9 = (u64)((u64)((u64)(l1 + t6)));  // warm 100
-            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);
-            if ((s64)t9 > (s64)0) {
+            u64 t5 = l1 >> 1;  // count 100000
+            u64 t6 = 0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1);  // count 100000
+            u64 t8 = l0 + t5 * 0x14ull;  // count 100000
+            u32 v3 = At<u32>(t8, 0);  // count 100000
+            u64 t9 = t5;  // count 100000
+            if (v3 < v2)  // count 100000
+                t9 = (u64)((u64)((u64)(l1 + t6)));
+            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);  // count 100000
+            if ((s64)t9 > (s64)0) {  // count 100000
                 l0 = t10;
                 l1 = t9;
                 continue;
@@ -62,13 +62,13 @@ void Fn_71012409D4(Obj12409D4* self, u8* a1) {
         m7 = m0;
         m6 = a1;
     }
-    if (t0 != m7) {
-        if (At<u32>(m6, 0) >= At<u32>(m7, 0)) {
-            u64 v6 = self->mUnkA0;
-            if (v6 != 0) {
-                u64 t13 = v6 + ((m7 - v0) >> 2) * 0x3333333333333340ull;
-                new (locC) Result(StartDefaultStream7F3F80(self, t13));
-                new (loc8) Result(StartDefaultStream7F3F80(self, t13 + 0x20ull));
+    if (t0 != m7) {  // count 100000
+        if (At<u32>(m6, 0) >= At<u32>(m7, 0)) {  // count 100000
+            u64 v6 = self->mUnkA0;  // cold
+            if (v6 != 0) {  // cold
+                u64 t13 = v6 + ((m7 - v0) >> 2) * 0x3333333333333340ull;  // cold
+                new (locC) Result(StartDefaultStream7F3F80(self, t13));  // cold
+                new (loc8) Result(StartDefaultStream7F3F80(self, t13 + 0x20ull));  // cold
             }
         }
     }

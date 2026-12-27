@@ -32,10 +32,10 @@ void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3);
 void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3) {
     alignas(16) u8 frame[0x30];
     self->mUnk18 = 0;
-    RawMemcpy(frame, (u64)((u64)a3 + 0x48), 0x30);
-    u64 r1 = FindKind7AA90231(a1, (u64)At<u32>(a3, 0));
-    if (r1 != 0) {
-        u64 r2 = ((u64 (*)(u64, u64))VtableEntry(r1, 0xA8))(r1, a1);
+    RawMemcpy(frame, ((u64)a3 + 0x48), 0x30);
+    u8* r1 = (u8*)(FindKind7AA90231(a1, (u64)At<u32>(a3, 0)));
+    if ((u64)r1 != 0) {
+        u64 r2 = ((u64 (*)(u64, u64))VtableEntry(r1, 0xA8))((u64)r1, a1);
         RawMemcpy(frame, r2, 0x30);
     }
     Floats4f r4 = Fn_7100E99770(a1, a2, frame, a3);
@@ -46,6 +46,8 @@ void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3) {
     f32 v5 = At<f32>(a3, 0x74);
     u32 v6 = self->mUnk20;
     At<f32>(frame, 0x8) = v5;
+    u8* field1 = (u8*)a3 + 0x48;
+    asm volatile("" : : "r"(field1));
     if (v6 != 0) {
         f32 l0 = v3;
         f32 l1 = v4;
@@ -53,12 +55,12 @@ void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3) {
         f32 l3 = r4.f3;
         u64 l4 = self->mUnk28;
         for (;;) {
-            u64 v8 = At<u64>(l4, 0);
+            u8* v8 = (u8*)(At<u64>(l4, 0));
             u64 v10 = (u64)VtableEntry(v8, 0x18);
-            Floats4f r5 = ((Floats4f (*)(u64, u64, u64, void*, f32, f32, f32))v10)(v8, a1, a2, a3, l0, l1, l2);
-            u64 v11 = self->mUnk28;
+            Floats4f r5 = ((Floats4f (*)(u64, u64, u64, void*, f32, f32, f32))v10)((u64)v8, a1, a2, a3, l0, l1, l2);
+            u8* v11 = (u8*)(self->mUnk28);
             u64 v12 = (u64)(s32)self->mUnk20;
-            if ((u64)l4 + 0x10 != (v11 + (v12 << 4))) {
+            if ((u64)l4 + 0x10 != ((u64)(v11 + (v12 << 4)))) {
                 l0 = r5.f0;
                 l1 = r5.f1;
                 l2 = r5.f2;
@@ -69,8 +71,8 @@ void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3) {
             break;
         }
     }
-    ProjectTranslationE99800(frame, (u8*)a3 + 0x48);
-    Floats4f r7 = Fn_7100E99770(a1, a2, (u8*)a3 + 0x48, a3);
+    ProjectTranslationE99800(frame, field1);
+    Floats4f r7 = Fn_7100E99770(a1, a2, field1, a3);
     u32 v13 = self->mUnk40;
     self->mUnk30 = 0;
     f32 v14 = At<f32>(a3, 0x54);
@@ -86,14 +88,14 @@ void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3) {
         f32 l8 = r7.f3;
         u64 l9 = self->mUnk48;
         for (;;) {
-            u64 v18 = At<u64>(l9, 0);
+            u8* v18 = (u8*)(At<u64>(l9, 0));
             u64 v20 = (u64)VtableEntry(v18, 0x18);
-            Floats4f r8 = ((Floats4f (*)(u64, u64, u64, void*, f32, f32))v20)(v18, a1, a2, a3, l5, l6);
+            Floats4f r8 = ((Floats4f (*)(u64, u64, u64, void*, f32, f32))v20)((u64)v18, a1, a2, a3, l5, l6);
             u64 v21 = (u64)(s32)At<u32>(self, 0x30);
-            u8* t1 = (u8*)((u64)((u64)((u64)self + 0x40) + (v21 << 4)));
-            u64 v22 = At<u64>(t1, 0x8);
+            u8* t1 = (u8*)((((u64)((u8*)self + 0x40)) + (v21 << 4)));
+            u8* v22 = (u8*)(At<u64>(t1, 0x8));
             u64 v23 = (u64)(s32)At<u32>(t1, 0);
-            if ((u64)l9 + 0x10 != (v22 + (v23 << 4))) {
+            if ((u64)l9 + 0x10 != ((u64)(v22 + (v23 << 4)))) {
                 l5 = r8.f0;
                 l6 = r8.f1;
                 l7 = r8.f2;
@@ -104,5 +106,5 @@ void InitE995F0(ObjE995F0* self, u64 a1, u64 a2, u8* a3) {
             break;
         }
     }
-    SnapToAxisE99860(frame, (u8*)a3 + 0x48);
+    SnapToAxisE99860(frame, field1);
 }

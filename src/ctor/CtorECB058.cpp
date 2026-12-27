@@ -39,7 +39,7 @@ u32 Fn_7100ECB058(ObjECB058* self, f32 f0) {
         u32 m81;
         u32 m82;
         u32 m80;
-        u64 m83;
+        u32 m83;
         u32 m147;
         u32 m78;
         if ((s32)v2 >= (s32)v1) {
@@ -184,7 +184,7 @@ u32 Fn_7100ECB058(ObjECB058* self, f32 f0) {
             u64 t15 = (u64)&((Stride<16>*)(v20))[t14];
             u64 t16 = (u64)(t15 + 0x8ull);
             u64 m41;
-            u64 l4 = (u64)v2;
+            u32 l4 = (u64)v2;
             u64 l5 = t16;
             u64 l6 = 0x0;
             for (;;) {

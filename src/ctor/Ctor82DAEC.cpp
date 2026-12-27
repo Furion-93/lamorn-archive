@@ -23,45 +23,34 @@ void Fn_710082DAEC(Obj82DAEC* self) __asm__("Fn_710082DAEC");
 
 // 0x710082DAEC
 void Fn_710082DAEC(Obj82DAEC* self) {
-    alignas(16) u8 frame[0x450];
+    alignas(16) u8 loc10[0x440];
+    alignas(16) u8 loc0[0x10];
     self->mUnk00 = 0;
-    InitNodePool(frame + 0x10);
-    At<u64>(frame, 0) = 0;
-    At<void*>(frame, 0x8) = kEmptyOwner;
+    InitNodePool(loc10);
+    At<u64>(loc0, 0x0) = 0;
+    At<void*>(loc0, 0x8) = kEmptyOwner;
     ADD_REF_COUNT(kEmptyOwner);
-    AddShared(frame + 0x10, 0x18, frame);
-    u64 v0 = At<u64>(frame, 0x8);
-    u32 m3;
-    for (;;) {
-        u32 t4 = __atomic_load_n(&At<u32>(v0, 0x8), __ATOMIC_ACQUIRE);
-        u32 t5 = t4 - 1;
-        u32 t6 = t4;
-        u32 t7 = (u32)!__atomic_compare_exchange_n(&At<u32>(v0, 0x8), &t6, t5, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t7 != 0) {
-            continue;
-        }
-        m3 = t5;
-        break;
-    }
-    if ((s32)m3 <= 0) {
-        u64 v1 = At<u64>(frame, 0x8);
-        ((void (*)(u64))VtableEntry(v1, 0x8))(v1);
+    AddShared(loc10, 0x18, loc0);
+    u64 v0 = At<u64>(loc0, 0x8);
+    if ((s32)DROP_REF_COUNT(v0) <= 0) {
+        u64 v1 = At<u64>(loc0, 0x8);  // cold
+        ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
     }
     u64 r3 = Fn_710082DBF0();
-    new (frame) Result(BuildBlock(frame + 0x10, r3, 0, 0));
-    u64 v4 = At<u64>(frame, 0);
-    At<u64>(frame, 0) = 0;
+    new (loc0) Result(BuildBlock(loc10, r3, 0, 0));
+    u64 v4 = At<u64>(loc0, 0x0);
+    At<u64>(loc0, 0x0) = 0;
     u64 v5 = self->mUnk00;
     if (v5 != v4) {
-        self->mUnk00 = v4;
-        if (v5 != 0) {
-            ((void (*)(u64))VtableEntry(v5, 0x8))(v5);
-            u64 v8 = At<u64>(frame, 0);
-            if (v8 != 0) {
-                At<u64>(frame, 0) = 0;
-                ((void (*)(u64))VtableEntry(v8, 0x8))(v8);
+        self->mUnk00 = v4;  // count 1
+        if (v5 != 0) {  // count 1
+            ((void (*)(u64))VtableEntry(v5, 0x8))(v5);  // count 1
+            u64 v8 = At<u64>(loc0, 0x0);  // count 1
+            if (v8 != 0) {  // count 1
+                At<u64>(loc0, 0x0) = 0;  // count 1
+                ((void (*)(u64))VtableEntry(v8, 0x8))(v8);  // count 1
             }
         }
     }
-    NodePool_Clear(frame + 0x10);
+    NodePool_Clear(loc10);
 }

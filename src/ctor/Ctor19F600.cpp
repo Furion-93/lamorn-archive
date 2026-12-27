@@ -43,7 +43,7 @@ u64 Init19F600(Obj19F600* self, u8* a1, f32 f0) {
     alignas(4) u8 loc4[0x1C];
     Fn_71001A0910(self, a1, f0);
     u32 v0 = self->mUnk98;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -67,7 +67,7 @@ u64 Init19F600(Obj19F600* self, u8* a1, f32 f0) {
             m18 = r2;
         } else {
             u32 v9 = self->mUnk98;
-            u64 t3 = (u64)((u64)v9 & 0x1FFFFull);
+            u64 t3 = (u32)v9 & 0x1FFFFu;
             u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
             u64 v10 = At<u64>((void*)t5, 0x0);
             u64 v11 = At<u64>((void*)v10, 0x0);
@@ -243,7 +243,7 @@ u64 Init19F600(Obj19F600* self, u8* a1, f32 f0) {
         At<f32>(self, 0x134) = t28;
         m47 = m21;
     } else {
-        u64 t29 = (u64)((u64)v38 & 0x1FFFFull);
+        u64 t29 = (u32)v38 & 0x1FFFFu;
         u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
         u64 v40 = At<u64>((void*)t31, 0x0);
         u64 m45;

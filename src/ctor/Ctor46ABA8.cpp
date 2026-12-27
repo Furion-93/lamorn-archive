@@ -73,7 +73,7 @@ void Init46ABA8(Obj46ABA8* self, u8* a1) {
         self->mUnk04 = (u32)t4;
     }
     if (!((s32)t2 < (s32)1)) {
-        u64 l3 = (u64)t2;
+        u32 l3 = (u64)t2;
         for (;;) {
             Fn_710046AD6C(locC, a1);
             u32 v21 = self->mUnk00;

@@ -69,7 +69,7 @@ u32 InitB9AECC(ObjB9AECC* self, u8* a1, u64 a2, u8* a3) {
     ((void (*)(u64, void*, u64, void*))v18)(v16, a1, (u64)(u32)a2, loc20);
     u32 v19 = self->mUnk4F;
     void* m8;
-    u64 m6;
+    u32 m6;
     if (((v19 >> 6) & 1) == 0) {
         u64 v20 = At<u64>(a1, 0x8);  // warm 1
         u8* v21 = At<u8*>(v20, 0);  // warm 1

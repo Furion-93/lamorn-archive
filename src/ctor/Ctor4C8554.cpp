@@ -39,14 +39,14 @@ u64 Fn_71004C8554(f32 f0, Obj4C8554* self, u8* a1, u8* a2, u32 a3, u8* a4, u8* a
     alignas(8) u8 frame[0x48];
     alignas(8) u8 loc18[0x8];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x10);
     ((void (*)(u64))v3)(v1);
     u32 v4 = self->mUnk18;
-    u64 t3 = (u64)((u64)v4 & 0x1FFFFull);
+    u64 t3 = (u32)v4 & 0x1FFFFu;
     u64 v5 = At<u64>((void*)v1, 0x20);
     u64 v6 = At<u64>((void*)v5, 0x38);
     f32 v7 = At<f32>((void*)v1, 0x444);
@@ -299,7 +299,7 @@ u64 Fn_71004C8554(f32 f0, Obj4C8554* self, u8* a1, u8* a2, u32 a3, u8* a4, u8* a
                     m120 = t66;
                 } else {
                     u32 v49 = self->mUnk18;
-                    u64 t72 = (u64)((u64)v49 & 0x1FFFFull);
+                    u64 t72 = (u32)v49 & 0x1FFFFu;
                     v4f t73 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t66, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0x0ull), vcreate_u64(0x0ull))), 0);
                     At<u64>(frame, 0x0) = (u64)__builtin_bit_cast(u32, t66);
                     At<u64>(frame, 0x8) = 0x0;
@@ -313,7 +313,7 @@ u64 Fn_71004C8554(f32 f0, Obj4C8554* self, u8* a1, u8* a2, u32 a3, u8* a4, u8* a
                     At<u64>(frame, 0x28) = 0x0;
                     ((void (*)(u64, f32, f32, f32))v52)(v50, vgetq_lane_f32(t73, 0), t68, t66);
                     u32 v53 = At<u32>((void*)v50, 0xC8);
-                    u64 t76 = (u64)((u64)v53 & 0x1FFFFull);
+                    u64 t76 = (u32)v53 & 0x1FFFFu;
                     u64 t78 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t76];
                     u64 v54 = At<u64>((void*)t78, 0x0);
                     u64 v55 = At<u64>((void*)v54, 0x0);

@@ -39,8 +39,8 @@ u32 Fn_7100601BD0(Obj601BD0* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 f
 u32 Fn_7100601BD0(Obj601BD0* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 f3) {
     alignas(16) u8 frame[0x20];
     u32 v0 = At<u32>(a1, 0x120);
-    u64 m307;
-    u64 m308;
+    u32 m307;
+    u32 m308;
     f32 m286;
     f32 m287;
     f32 m292;
@@ -53,8 +53,8 @@ u32 Fn_7100601BD0(Obj601BD0* self, u8* a1, u64 a2, f32 f0, f32 f1, f32 f2, f32 f
         m292 = f2;  // cold
         m293 = vsetq_lane_f32(f3, vdupq_n_f32(0), 0);  // cold
     } else {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
-        u64 t1 = (u64)((u64)(u64)self + (t0 << 4));
+        u64 t0 = (u32)v0 & 0x1FFFFu;
+        u64 t1 = (u64)&((u8 (*)[16])((u64)self))[t0];
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
         u64 m284;

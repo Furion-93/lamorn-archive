@@ -1,4 +1,4 @@
-#include "types.h"
+#include "effect/ElectricSystem.h"
 
 bool TestFlagsE7D128(void* self, u32 flags) __asm__("Fn_7100E7D128");  // 0x7100E7D128
 
@@ -9,55 +9,34 @@ bool TestFlagsE7D128(void* self, u32 flags) {
     return false;
 }
 
-struct ObjE08400 {
-    u8 _00[0xCC];
-    u32 mFlags;
-    u8 _D0[0x210 - 0xD0];
-    u8 mState;
-};
-
-bool TestE08400(ObjE08400* self) __asm__("Fn_7100E08400");  // 0x7100E08400
+// The same virtual function (0x80) of the three kinds of particle effects: two bits of the state and one of the kind.
+// What it asks is not known.
+bool TestSwoosh(Swoosh* self) __asm__("Fn_7100E08400");                // 0x7100E08400
+bool TestElectric(ElectricSystem* self) __asm__("Fn_7100E1FFF4");      // 0x7100E1FFF4
+bool TestGenerator(ParticleGenerator* self) __asm__("Fn_7100DED050");  // 0x7100DED050
 
 // 0x7100E08400
-bool TestE08400(ObjE08400* self) {
-    u32 flags = self->mFlags;
-    if (!(flags & 0x10)) return false;  // cold
-    if (!(self->mState & 0x10)) return false;
-    return (flags >> 5) & 1;
+bool TestSwoosh(Swoosh* self) {
+    u32 state = self->mState;
+    if (!(state & ParticleSystem::kUnk4)) return false;  // cold
+    if (!(self->mMode & Swoosh::kIsNear)) return false;
+    return (state >> 5) & 1;  // kUnk5
 }
-
-struct ObjE1FFF4 {
-    u8 _00[0xCC];
-    u32 mFlags;
-    u8 _D0[0x558 - 0xD0];
-    u16 mState;
-};
-
-bool TestE1FFF4(ObjE1FFF4* self) __asm__("Fn_7100E1FFF4");  // 0x7100E1FFF4
 
 // 0x7100E1FFF4
-bool TestE1FFF4(ObjE1FFF4* self) {
-    u32 flags = self->mFlags;
-    if (!(flags & 0x10)) return false;  // cold
-    if (!(self->mState & 0x40)) return false;
-    return (flags >> 5) & 1;
+bool TestElectric(ElectricSystem* self) {
+    u32 state = self->mState;
+    if (!(state & ParticleSystem::kUnk4)) return false;  // cold
+    if (!(self->mFlags & ElectricSystem::kUnk6)) return false;
+    return (state >> 5) & 1;  // kUnk5
 }
 
-struct ObjDED050 {
-    u8 _00[0xCC];
-    u32 mFlags;
-    u8 _D0[0x270 - 0xD0];
-    u16 mState;
-};
-
-bool TestDED050(ObjDED050* self) __asm__("Fn_7100DED050");  // 0x7100DED050
-
 // 0x7100DED050
-bool TestDED050(ObjDED050* self) {
-    u32 flags = self->mFlags;
-    if (!(flags & 0x10)) return false;  // cold
-    if (!(self->mState & 0x10)) return false;
-    return (flags >> 5) & 1;
+bool TestGenerator(ParticleGenerator* self) {
+    u32 state = self->mState;
+    if (!(state & ParticleSystem::kUnk4)) return false;  // cold
+    if (!(self->mFlags & ParticleGenerator::kUnk4)) return false;
+    return (state >> 5) & 1;  // kUnk5
 }
 
 // the answer to a query: 1 when it asks for bit 1 and the object has the flag, else bit 0 - 1

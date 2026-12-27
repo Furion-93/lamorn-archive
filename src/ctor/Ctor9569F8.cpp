@@ -1,8 +1,9 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_71013BF994[] __asm__("g_71013BF994");
-void RawMemset(void*, int, u64) __asm__("memset");
+u64 RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj9569F8 {
     u64 mUnk00;  // 0x00
@@ -38,10 +39,7 @@ void Fn_71009569F8(Obj9569F8* self, Arg1_9569F8* a1, u64 a2, u64 a3, u64 a4, u64
 
 // 0x71009569F8
 void Fn_71009569F8(Obj9569F8* self, Arg1_9569F8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, f32 f0) {
-    u64 v0 = a1->mUnk00;
-    u64 v1 = a1->mUnk08;
-    self->mUnk00 = v0;
-    self->mUnk08 = v1;
+    At<Words<0x10>>(self, 0x0) = At<Words<0x10>>(a1, 0x0);
     self->mUnk10 = (u32)a2;
     self->mUnk18 = G_71013BF994;
     self->mUnk20 = 0;
@@ -51,12 +49,14 @@ void Fn_71009569F8(Obj9569F8* self, Arg1_9569F8* a1, u64 a2, u64 a3, u64 a4, u64
     self->mUnk38 = a4;
     self->mUnk40 = a5;
     self->mUnk48 = (u16)(u32)a6;
-    RawMemset((u8*)self + 0x4C, 0, 0x55);
-    self->mUnkA8 = 0;
+    auto rhs = 0x4C;
+    auto lhs = (u8*)self;  // warm 1
+    RawMemset(lhs + rhs, 0, 0x55);
+    self->mUnkA8 = 0;  // warm 1
     self->mUnkB0 = 0;
     self->mUnkB8 = 0;
     self->mUnkC0 = 0;
-    self->mUnkC8 = 0;
+    self->mUnkC8 = 0;  // warm 100
     self->mUnkD0 = 0;
     self->mUnkD8 = 0;
 }

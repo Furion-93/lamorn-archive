@@ -240,7 +240,7 @@ u64 InitCA94A0(ObjCA94A0* self, u8* a1) {
             if ((u32)(v25 + 0x1u) == 0) {
                 m96 = l12;
             } else {
-                u64 t22 = (u64)((u64)v25 & 0x1FFFFull);
+                u64 t22 = (u32)v25 & 0x1FFFFu;
                 u64 t24 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t22];
                 u64 v26 = At<u64>((void*)t24, 0x0);
                 u64 m95;

@@ -32,24 +32,16 @@ void Fn_71013562E8(Obj13562E8* self, u64 a1) {
     alignas(16) u8 loc10[0x20];
     alignas(8) u8 loc8[0x8];
     u32 v0 = self->mUnk4EC;
-    u64 m6;
-    u64 m3;
-    EntityBase* ent0 = FindLiveEntity((EntityWorld*)a1, v0);
-    m3 = !ent0 ? 0 : (u64)ent0;
-    m6 = m3;
-    u64 r0 = Fn_7100924510(m6);
+    EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v0);
+    u64 r0 = Fn_7100924510((u64)ent0);
     At<void*>(loc10, 0) = self;
     At<void*>(loc10, 0x8) = G_71013567FC;
     At<u64>(loc10, 0x10) = 0;
     At<u64>(loc10, 0x18) = 0;
     IdCallbackOwner40DB38_Add(r0, loc10, 1);
     u32 v4 = self->mUnk4F4;
-    u64 m14;
-    u64 m11;
-    EntityBase* ent1 = FindLiveEntity((EntityWorld*)a1, v4);
-    m11 = !ent1 ? 0 : (u64)ent1;
-    m14 = m11;
-    u64 r2 = Fn_7100B24BFC(m14);
+    EntityBase* ent1 = FindLiveEntityRare((EntityWorld*)a1, v4);
+    u64 r2 = Fn_7100B24BFC((u64)ent1);
     At<u64>(loc10, 0x10) = 0;
     At<void*>(loc10, 0) = self;
     At<void*>(loc10, 0x8) = G_7101356914;
@@ -59,13 +51,13 @@ void Fn_71013562E8(Obj13562E8* self, u64 a1) {
     At<u64>(loc8, 0) = 0;
     u64 v9 = self->mUnkC8;
     if (v9 != v8) {
-        self->mUnkC8 = v8;  // cold
-        if (v9 != 0) {  // cold
-            ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // cold
-            u64 v12 = At<u64>(loc8, 0);  // cold
+        self->mUnkC8 = v8;  // warm 1
+        if (v9 != 0) {  // warm 1
+            ((void (*)(u64))VtableEntry(v9, 0x8))(v9);  // warm 1
+            u64 v12 = At<u64>(loc8, 0);  // warm 1
             if (v12 != 0) {
-                At<u64>(loc8, 0) = 0;  // cold
-                ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // cold
+                At<u64>(loc8, 0) = 0;  // warm 1
+                ((u64 (*)(u64))VtableEntry(v12, 0x8))(v12);  // warm 1
             }
         }
     }

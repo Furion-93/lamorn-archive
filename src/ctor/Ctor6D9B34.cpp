@@ -70,7 +70,7 @@ Pair2 Fn_71006D9B34(Obj6D9B34* self) {
     u32 t2 = (u32)((v6 != 0x0u) ? m16 : t1);
     if (!(t2 == 0)) {
         u64 l0 = m8;
-        u64 l1 = 0x0;
+        u32 l1 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(frame, 0x1C) = 0x0;
@@ -340,8 +340,8 @@ Pair2 Fn_71006D9B34(Obj6D9B34* self) {
                         At<u64>(frame, 0x8) = t17;
                         At<u64>(frame, 0x10) = t18;
                         u64 m71;
-                        u64 l2 = m60;
-                        u64 l3 = (u64)m67;
+                        u32 l2 = m60;
+                        u32 l3 = (u64)m67;
                         for (;;) {
                             Pair2 p10 = Fn_7100154340(self, (JUNK_X(1)), (JUNK_X(2)));
                             u64 r10 = p10.x;
@@ -428,8 +428,8 @@ Pair2 Fn_71006D9B34(Obj6D9B34* self) {
                         At<u64>(frame, 0x8) = t29;
                         At<u64>(frame, 0x10) = t30;
                         u64 m103;
-                        u64 l4 = m92;
-                        u64 l5 = (u64)m99;
+                        u32 l4 = m92;
+                        u32 l5 = (u64)m99;
                         for (;;) {
                             Pair2 p12 = Fn_7100154340(self, (JUNK_X(1)), (JUNK_X(2)));
                             u64 r12 = p12.x;

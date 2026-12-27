@@ -7,7 +7,7 @@ struct Copy8 {
     u64 mData[N / 8];
 };
 
-extern ENGINE_API u8 G_7100FFF910[] __asm__("g_7100FFF910");
+extern u8 G_7100FFF910[] __asm__("g_7100FFF910");
 extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70");
 extern u8 Vtable_71017D9288[] __asm__("g_71017D9288");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
@@ -38,6 +38,8 @@ void Fn_7100FFF8AC(ObjFFF8AC* self, u64 a1) __asm__("Fn_7100FFF8AC");
 // 0x7100FFF8AC
 void Fn_7100FFF8AC(ObjFFF8AC* self, u64 a1) {
     ComponentBaseCtor(self, a1);
+    u8* vt = (u8*)G_7100FFF910;
+    asm("" : "+r"(vt));
     self->mVtable = Vtable_71017D9288;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
@@ -46,10 +48,10 @@ void Fn_7100FFF8AC(ObjFFF8AC* self, u64 a1) {
     self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk80 = 0;
-    At<Copy8<24>>(self, 0x88) = At<Copy8<24>>(kEmptyBoundsC, 0);
     self->mUnkB0 = 0;
-    self->mUnk70 = G_7100FFF910;
+    self->mUnk70 = vt;
     self->mUnk78 = 0;
+    At<Copy8<24>>(self, 0x88) = At<Copy8<24>>(kEmptyBoundsC, 0);
     self->mUnkA0 = 0;
     self->mUnkA8 = 0;
     self->mUnkB8 = 0;

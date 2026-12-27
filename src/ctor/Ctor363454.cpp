@@ -18,7 +18,7 @@ struct Obj363454 {
 u64 Get363454(Obj363454* self, u8* a1);
 
 // 0x7100363454
-u64 Get363454(Obj363454* self, u8* a1) {
+[[gnu::cold]] u64 Get363454(Obj363454* self, u8* a1) {
     u64 v0 = self->mUnk88;
     u64 v1 = (u64)(s32)self->mUnk80;
     u64 t0 = (u64)(v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u);
@@ -28,42 +28,38 @@ u64 Get363454(Obj363454* self, u8* a1) {
         m7 = v0;
         m6 = a1;
     } else {
-        u64 t1 = (u64)&((f32*)(v1))[v1];
         u32 v2 = At<u32>(a1, 0);
-        u64 t2 = t1 << 2;
-        u64 t3 = (u64)(((unsigned __int128)(u64)t2 * (unsigned __int128)(u64)0xCCCCCCCCCCCCCCCDull) >> 64);
+        u64 t3 = (u64)(((unsigned __int128)(u64)(((u64)&((f32*)(v1))[v1]) << 2) * (unsigned __int128)(u64)0xCCCCCCCCCCCCCCCDull) >> 64);
         u64 m0;
         u64 l0 = v0;
         u64 l1 = t3 >> 4;
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 t5 = l1 >> 1;  // warm
-            u64 t6 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1));  // warm
-            u64 t7 = l1 + t6;  // warm
-            u8* t8 = (u8*)(l0 + t5 * 0x14ull);  // warm
-            u32 v3 = At<u32>(t8, 0);  // warm
-            u64 t9 = (u64)((v3 < v2) ? t7 : t5);  // warm
-            u64 t10 = (u64)((v3 < v2) ? (u64)(t8 + 0x14) : l0);  // warm
-            again = (s64)t9 > (s64)0;  // warm
-            m0 = t10;  // warm
-            l0 = t10;  // warm
-            l1 = t9;  // warm
-        } while (again);  // warm
+        do {
+            u64 t5 = l1 >> 1;
+            u8* t8 = (u8*)(l0 + t5 * 0x14ull);
+            u32 v3 = At<u32>(t8, 0);
+            u64 t9 = (u64)((v3 < v2) ? (l1 + ((u64)(0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1)))) : t5);
+            u64 t10 = (u64)((v3 < v2) ? (u64)(t8 + 0x14) : l0);
+            again = (s64)t9 > (s64)0;
+            m0 = t10;
+            l0 = t10;
+            l1 = t9;
+        } while (again);
         m7 = m0;
         m6 = a1;
     }
     u64 m14;
     if (t0 == m7) {
-        m14 = (u64)(u8*)self + 0x108;
+        m14 = (u64)(u8*)self + 0x108;  // cold
     } else {
         u32 v4 = At<u32>((void*)m6, 0);
         u32 v5 = At<u32>((void*)m7, 0);
         u64 m11;
         if (v4 >= v5) {
-            u64 v6 = self->mUnk98;
+            u64 v6 = self->mUnk98;  // cold
             u64 m9;
-            if (v6 == 0) {
+            if (v6 == 0) {  // cold
                 m9 = (u64)(u8*)self + 0x108;
             } else {
                 u64 t12 = (u64)((s64)(m7 - v0) >> 2);
@@ -71,17 +67,16 @@ u64 Get363454(Obj363454* self, u8* a1) {
             }
             m11 = m9;
         } else {
-            m11 = (u64)(u8*)self + 0x108;
+            m11 = (u64)(u8*)self + 0x108;  // count 100000
         }
         m14 = m11;
     }
-    u32 v7 = G_71013CB294;
     u32 v8 = At<u32>((void*)m14, 0x28);
-    if (v8 == v7) {
-        if (At<u32>((void*)m14, 0x3C) != v8) {
-            return GetE8E18C(self, (u8*)m14 + 0x3C);
+    if (v8 == (u32)(G_71013CB294)) {
+        if (At<u32>((void*)m14, 0x3C) != v8) {  // cold
+            return GetE8E18C(self, (u8*)m14 + 0x3C);  // count 100000
         }
-        return (u64)(u8*)m14 + 0x50;
+        return (u64)(u8*)m14 + 0x50;  // count 100000
     }
     return Get3B8A84(self, (u8*)m14 + 0x28);
 }

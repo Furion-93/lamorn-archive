@@ -360,7 +360,7 @@ u64 Fn_710002B60C(Obj2B60C* self, u8* a1, f32 f0) {
                     if ((u32)(v75 + 0x1u) == 0) {
                         m94 = l10;
                     } else {
-                        u64 t57 = (u64)((u64)v75 & 0x1FFFFull);
+                        u64 t57 = (u32)v75 & 0x1FFFFu;
                         u64 t59 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t57];
                         u64 v76 = At<u64>((void*)t59, 0x0);
                         u64 m93;

@@ -1,57 +1,60 @@
-// Components that send a state when a condition holds (work3, round 3). Names are guesses.
+// Three components that send a state on a condition: while a timer runs, when one is still due (component 0x5650B971),
+// and while a linked component is in mode 1. Names are guesses.
+#include "game/EntityWorld.h"
 #include "ui/Component.h"
+#include "util/Opaque.h"
 
-struct TimedComponentF5E2B0 : CEntityComponent {
+struct RunningComponent : CEntityComponent {
     u8 unk28[0xEAC];
     f32 mTimer;  // 0xED4
 };
 
-void SendIfRunningF5E2B0(TimedComponentF5E2B0* self, StateContext* ctx, bool send);  // 0x7100F5E2B0
+void SendIfRunning(RunningComponent* self, StateContext* ctx,
+                   bool send) __asm__("_Z19SendIfRunningF5E2B0P20TimedComponentF5E2B0P12StateContextb");
 
-// m: the original puts the send block after the return
 // 0x7100F5E2B0
-[[gnu::cold]] void SendIfRunningF5E2B0(TimedComponentF5E2B0* self, StateContext* ctx, bool send) {
-    if ((self->mFlags & 0xF8) == 0xD8 && self->mTimer > 0.0f && send)
+[[gnu::cold]] void SendIfRunning(RunningComponent* self, StateContext* ctx, bool send) {
+    if ((self->mFlags & 0xF8) == 0xD8 && self->mTimer > 0.0f && Opaque(send))
         self->SendState(0xB005125C, ctx);
 }
 
-extern u32 g_71019D9400;  // 0x71019D9400
+extern u32 gPendingState __asm__("g_71019D9400");  // 0x71019D9400
 
-struct PendingComponent11FC0D8 : CEntityComponent {
+struct PendingComponent : CEntityComponent {
     u8 unk28[0x598];
     u8 mPending;  // 0x5C0
 };
 
-void SendPending11FC0D8(PendingComponent11FC0D8* self, StateContext* ctx);  // 0x71011FC0D8
+void SendPending(PendingComponent* self,
+                 StateContext* ctx) __asm__("_Z18SendPending11FC0D8P23PendingComponent11FC0D8P12StateContext");
 
 // 0x71011FC0D8
-void SendPending11FC0D8(PendingComponent11FC0D8* self, StateContext* ctx) {
+void SendPending(PendingComponent* self, StateContext* ctx) {
     if (!self->mPending)
         return;
-    self->SendState(g_71019D9400, ctx);
+    self->SendState(gPendingState, ctx);
     self->mPending = 0;
 }
 
-#include "game/EntityWorld.h"
+extern u32 gLinkedModeState __asm__("g_710192BC98");  // 0x710192BC98
 
-extern u32 g_710192BC98;  // 0x710192BC98
-
-struct LinkedModeEntityFA89B0 {
+struct LinkedModeComponent {
     u8 unk00[0x1C0];
     s32 mMode;  // 0x1C0
 };
 
-struct LinkedComponentFA89B0 : CEntityComponent {
+struct ModeFollower : CEntityComponent {
     u8 unk28[0x10];
-    u32 mLinkHandle;  // 0x38
+    u32 mLinked;  // 0x38
 };
 
-void SendIfLinkedModeFA89B0(LinkedComponentFA89B0* self, StateContext* ctx);  // 0x7100FA89B0
+void SendIfLinkedMode(ModeFollower* self,
+                      StateContext* ctx) __asm__("_Z22SendIfLinkedModeFA89B0P21LinkedComponentFA89B0P12StateContext");
 
 // 0x7100FA89B0
-void SendIfLinkedModeFA89B0(LinkedComponentFA89B0* self, StateContext* ctx) {
-    EntityBase* e = ((EntityWorld*)ctx)->mEntries[self->mLinkHandle & 0x1FFFF].mEntity;
+void SendIfLinkedMode(ModeFollower* self, StateContext* ctx) {
+    EntityBase* e = ((EntityWorld*)ctx)->mEntries[self->mLinked & 0x1FFFF].mEntity;
     (void)e->GetTypeId();
-    if (((LinkedModeEntityFA89B0*)e)->mMode == 1)
-        self->SendState(g_710192BC98, ctx);  // cold
+    if (((LinkedModeComponent*)e)->mMode == 1)
+        self->SendState(gLinkedModeState, ctx);  // cold
 }

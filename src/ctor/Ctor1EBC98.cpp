@@ -4,7 +4,7 @@
 
 extern u8 Vtable_7101782D10[] __asm__("g_7101782D10");
 extern u8 gIntParamClass[] __asm__("g_71018231A0") __attribute__((aligned(8)));
-extern u8 kVertexValuesShader[] __asm__("g_71018231E8") __attribute__((aligned(8)));
+extern ENGINE_API u8 Got_71018231E8[];
 void Fn_7100108120(void*, u64, u64) __asm__("Fn_7100108120");
 
 struct Obj1EBC98 {
@@ -22,8 +22,9 @@ struct Obj1EBC98 {
 void Init1EBC98(Obj1EBC98* self);
 
 // 0x71001EBC98
-void Init1EBC98(Obj1EBC98* self) {
-    Fn_7100108120(self, At<u64>(kVertexValuesShader, 0), 0);
+void Init1EBC98(Obj1EBC98* self) {  // hot 1000000
+    Fn_7100108120(self, (u64)Got_71018231E8, 0);
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_7101782D10;
     u8* v1 = At<u8*>(gIntParamClass, 0);
     self->mUnk30 = 0;

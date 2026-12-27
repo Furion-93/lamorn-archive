@@ -145,7 +145,7 @@ RetB9DAC0 InitB9DAC0(ObjB9DAC0* self, u8* a1, u64 a2, u64 a3) {
     if (!(m13 == 0)) {
         u64 l3 = m22;
         u64 l4 = m23;
-        u64 l5 = (u64)m13;
+        u32 l5 = (u64)m13;
         for (;;) {
             u32 v14 = (u32)At<u8>(a1, 0x29);
             At<u32>(frame, 0x38) = 0x0;
@@ -258,7 +258,7 @@ RetB9DAC0 InitB9DAC0(ObjB9DAC0* self, u8* a1, u64 a2, u64 a3) {
         At<u64>(frame, 0x68) = r11;
         At<u32>(frame, 0x64) = m47;
         if (!((s32)m47 < (s32)0x1u)) {
-            u64 l6 = (u64)m47;
+            u32 l6 = (u64)m47;
             for (;;) {
                 Fn_7100144F8C((frame + 0x38), a1);
                 u32 v33 = At<u32>(frame, 0x60);

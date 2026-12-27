@@ -94,7 +94,7 @@ void Fn_7100FAB400(ObjFAB400* self, u64 a1, u64 a2, u8* a3, f32 f0) {
                     if ((u32)(v17 + 0x1u) == 0) {
                         m45 = 0x0;
                     } else {
-                        u64 t6 = (u64)((u64)v17 & 0x1FFFFull);
+                        u64 t6 = (u32)v17 & 0x1FFFFu;
                         u64 t7 = (u64)((Stride<16>*)(u64)a1 + t6);
                         u64 t8 = (u64)((u8*)t7) + 0x570160ull;
                         u64 v18 = At<u64>((void*)t8, 0x0);

@@ -133,7 +133,7 @@ m1237 = f1;
 m1238 = f2;
 m1239 = f3;
 } else {
-u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+u64 t0 = (u32)v0 & 0x1FFFFu;
 At<void*>(loc0, 0x70) = (u8*)a1 + 0x570160;
 u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
 u64 v1 = At<u64>((void*)t2, 0x0);

@@ -171,8 +171,8 @@ u32 Fn_71001CBC40(Obj1CBC40* self, u8* a1) {
             m346 = m64;
             m342 = m61;
         } else {
-            u64 t22 = (u64)((u64)v6 & 0x1FFFFull);
-            u64 t23 = (u64)((u64)(u64)self + (t22 << 4));
+            u64 t22 = (u32)v6 & 0x1FFFFu;
+            u64 t23 = (u64)&((u8 (*)[16])((u64)self))[t22];
             u64 t24 = (u64)((u8*)t23) + 0x570160ull;
             u64 v16 = At<u64>((void*)t24, 0x0);
             u32 m337;

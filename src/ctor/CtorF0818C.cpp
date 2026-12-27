@@ -95,48 +95,48 @@ static_assert(__builtin_offsetof(Self0818C, mEnabled) == 0x114);
 
 void Rebuild0818C(Self0818C* self, World0818C* world) __asm__("Fn_7100F0818C");
 
-// 0x7100F0818C
 // equiv: REAL-EQUAL 100/100 % (tools/synth/Effects0818C.py); a broken count check comes out DIFFERENT
-void Rebuild0818C(Self0818C* self, World0818C* world) {
-    if ((self->mFlags & 0xF8) != 0xD8)
+// 0x7100F0818C
+void Rebuild0818C(Self0818C* self, World0818C* world) {  // hot
+    if ((self->mFlags & 0xF8) != 0xD8)  // count 1001
         return;
-    if (self->mRes.mHas)  // cold
+    if (self->mRes.mHas)  // count 801
         DestroyRes0818C(&self->mRes);  // cold
-    self->mRes.mHas = false;
-    ClearInstances0818C(&self->mInstances);
-    s32 count = self->mCount;
-    if (count < 1 || !self->mEnabled)
+    self->mRes.mHas = false;  // count 641
+    ClearInstances0818C(&self->mInstances);  // count 641
+    s32 count = self->mCount;  // count 641
+    if (count < 1 || !self->mEnabled)  // count 641
         return;
-    u64 a = self->mAsset->mA, b = self->mAsset->mB;
-    if (!(b | a))
+    u64 a = self->mAsset->mA, b = self->mAsset->mB;  // count 410
+    asm("" : "+r"(a), "+r"(b));  // count 410
+    if (!(a | b))  // count 410
         return;
-    {
-        EffectRes0818C res = FindRes0818C(a, b, GetContext0818C(self->mParams));
-        AssignRes0818C(&self->mRes, &res);
-        if (res.mHas)
-            DestroyRes0818C(&res);
+    {  // count 410
+        EffectRes0818C res = FindRes0818C(a, b, GetContext0818C(self->mParams));  // count 328
+        AssignRes0818C(&self->mRes, &res);  // count 328
+        if (res.mHas)  // count 328
+            DestroyRes0818C(&res);  // count 263
     }
-    if (!self->mRes.mHas)
+    if (!self->mRes.mHas)  // count 210
         return;
-    u64 key = 0x0000000200000001ull;
-    ResizeInstances0818C(&self->mInstances, count);
-    s64 i = 0;
+    u64 key = 0x0000000200000001ull;  // count 168
+    ResizeInstances0818C(&self->mInstances, count);  // count 168
+    s64 i = 0;  // count 168
 #pragma nounroll
     do {
-        void* inst = CreateInstance0818C(&self->mRes, &key, nullptr, 0, nullptr, DefaultLayer0818C(), 0.0f);
-        SetInstance0818C(&self->mInstances.mData[i], inst);
-        Mtx0818C m = TransformMatrix0818C(&self->mTransforms[i]);
-        SharedCtx0818C* ctx = *(SharedCtx0818C**)(world->mShared + 0x820);
-        if (ctx)  // warm 20
-            __atomic_add_fetch(&ctx->mRefCount, 1, __ATOMIC_SEQ_CST);  // warm 20
-        Instance0818C* obj = self->mInstances.mData[i].mInstance;
-        const void* params = self->mParams;
-        Placement0818C place;
-        place.mValid = true;
-        memcpy(&place.mMatrix, &m, 0x30);
-        obj->Start(params, world, 0, &ctx, count, 0, &place);
-        if (ctx)
+        void* inst = CreateInstance0818C(&self->mRes, &key, nullptr, 0, nullptr, DefaultLayer0818C(), 0.0f);  // count 135
+        SetInstance0818C(&self->mInstances.mData[i], inst);  // count 135
+        Mtx0818C m = TransformMatrix0818C(&self->mTransforms[i]);  // count 135
+        SharedCtx0818C* ctx = *(SharedCtx0818C**)(world->mShared + 0x820);  // count 135
+        if (ctx)  // count 135
+            __atomic_add_fetch(&ctx->mRefCount, 1, __ATOMIC_SEQ_CST);  // count 44
+        Instance0818C* obj = self->mInstances.mData[i].mInstance;  // count 108
+        const void* params = self->mParams;  // count 108
+        Placement0818C place;  // count 108
+        place.mValid = true;  // count 108
+        memcpy(&place.mMatrix, &m, 0x30);  // count 108
+        obj->Start(params, world, 0, &ctx, count, 0, &place);  // count 108
+        if (ctx)  // count 108
             ReleaseCtx0818C(ctx);
     } while (++i != count);
-
 }

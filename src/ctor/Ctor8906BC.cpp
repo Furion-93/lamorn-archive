@@ -67,31 +67,34 @@ u64 Fn_71008906BC(Obj8906BC* self, u64 a1, f32 f0) {
     u64 r2 = CurveKeys(m9);
     if (At<u32>(r2, 0x10) != 0) {
         u32 t2 = m8 & 0xFFu;
-        if (t2 == 2) {
-            f32 r3 = EvaluateCurveAt(m9, 0, f0);
-            return Fn_7100EFD864(self, 0x19, r3);
-        }
-        if (t2 == 1) {
-            f32 r5 = EvaluateCurveAt(m9, 0, f0);
-            if (self->mUnk1B0 == 0) {
-                return 0;
+        switch (t2) {
+            case 0: {
+                f32 r7 = EvaluateCurveAt(m9, 0, f0);
+                if (self->mUnk1B0 == 0) {
+                    return 0;
+                }
+                if (self->mUnk1A9 == 0) {
+                    return 0;
+                }
+                return Fn_7100B88B6C((u64)self->mUnk18, 0x19, (u8*)self + 0x1C8, r7);
             }
-            if (self->mUnk1A9 == 0) {
-                return 0;
+            case 2: {
+                f32 r3 = EvaluateCurveAt(m9, 0, f0);
+                return Fn_7100EFD864(self, 0x19, r3);
             }
-            return Fn_7100B88B94((u64)self->mUnk18, 0x19, (u8*)self + 0x1C8, r5);
+            case 1: {
+                f32 r5 = EvaluateCurveAt(m9, 0, f0);
+                if (self->mUnk1B0 == 0) {
+                    return 0;
+                }
+                if (self->mUnk1A9 == 0) {
+                    return 0;
+                }
+                return Fn_7100B88B94((u64)self->mUnk18, 0x19, (u8*)self + 0x1C8, r5);
+            }
+            default:
+                return r2;
         }
-        if (t2 != 0) {
-            return r2;
-        }
-        f32 r7 = EvaluateCurveAt(m9, 0, f0);
-        if (self->mUnk1B0 == 0) {
-            return 0;
-        }
-        if (self->mUnk1A9 == 0) {
-            return 0;
-        }
-        return Fn_7100B88B6C((u64)self->mUnk18, 0x19, (u8*)self + 0x1C8, r7);
     }
     return r2;
 }

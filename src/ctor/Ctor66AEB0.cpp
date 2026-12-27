@@ -275,7 +275,7 @@ void Init66AEB0(Obj66AEB0* self, u64 a1) {
                             f32 l11 = l0;
                             f32 l12 = 0.0f;
                             u64 l13 = l1;
-                            u64 l14 = 0x0;
+                            u32 l14 = 0x0;
                             u64 l15 = v46;
                             for (;;) {
                                 u64 v47 = At<u64>((void*)l15, 0x0);

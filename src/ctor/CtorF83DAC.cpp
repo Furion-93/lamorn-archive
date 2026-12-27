@@ -206,7 +206,7 @@ u32 Fn_7100F83DAC(ObjF83DAC* self, u8* a1) {
                                     self->mUnk4B8 = 0x2;
                                 }
                                 u32 v58 = self->mUnkC8;
-                                u64 t24 = (u64)((u64)v58 & 0x1FFFFull);
+                                u64 t24 = (u32)v58 & 0x1FFFFu;
                                 u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                                 u64 v59 = At<u64>((void*)t26, 0x0);
                                 u64 v60 = At<u64>((void*)v59, 0x0);
@@ -232,7 +232,7 @@ u32 Fn_7100F83DAC(ObjF83DAC* self, u8* a1) {
                                 At<u64>(loc14, 0x5C) = 0xFFFFFFFFFFFFFFFF;
                                 At<u64>(loc14, 0x4C) = 0xFFFFFFFFFFFFFFFF;
                                 At<u64>(loc14, 0x54) = 0xFFFFFFFFFFFFFFFF;
-                                u64 t28 = (u64)((u64)v68 & 0x1FFFFull);
+                                u64 t28 = (u32)v68 & 0x1FFFFu;
                                 u64 t30 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t28];
                                 u64 v69 = At<u64>((void*)t30, 0x0);
                                 u64 v70 = At<u64>((void*)v69, 0x0);

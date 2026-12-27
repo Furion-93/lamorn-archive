@@ -160,7 +160,7 @@ u64 InitDBD58C(ObjDBD58C* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f1, 
                                     u64 t32 = (u64)&((u16*)(v36))[v35];
                                     At<u64>(loc8, 0x0) = t32;
                                     u64 m38;
-                                    u64 l0 = m8;
+                                    u32 l0 = m8;
                                     u64 l1 = v36;
                                     for (;;) {
                                         u32 v37 = At<u32>(a3, 0x3B4);
@@ -192,7 +192,7 @@ u64 InitDBD58C(ObjDBD58C* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f1, 
                                                 u64 t35 = (u64)(v42 + (u64)(u64)(u32)v43 * (u64)(u64)(u32)0x60u);
                                                 u64 t36 = (u64)(t35 + 0x28ull);
                                                 u64 l2 = 0x0;
-                                                u64 l3 = 0x0;
+                                                u32 l3 = 0x0;
                                                 u64 l4 = t36;
                                                 for (;;) {
                                                     u64 v46 = At<u64>((void*)l4, -0x18);

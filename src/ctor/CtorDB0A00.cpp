@@ -22,7 +22,7 @@ u64 Fn_7100DB0A00(ObjDB0A00* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) {
     alignas(16) u8 frame[0x40];
     u8 t0 = __atomic_load_n((u8*)(G_7101832A50 + 0x8), __ATOMIC_ACQUIRE);
     u64 m14;
-    u64 m17;
+    u32 m17;
     u64 m18;
     u64 m19;
     u64 m15;

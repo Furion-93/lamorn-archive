@@ -73,7 +73,7 @@ Vec3_4A9FB0 Fn_71004A9FB0(Obj4A9FB0* self, Arg1_4A9FB0* a1) {
         goto tail2;  // cold
     }
     {
-        u8* t6 = (u8*)((u64)((u64)self + (((u64)v5 & 0x1FFFFull) << 4)));
+        u8* t6 = (u8*)((u64)((u64)self + (((u32)v5 & 0x1FFFFu) << 4)));
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v6 = At<u64>(t7, 0);
         if (v6 == 0) {

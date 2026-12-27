@@ -83,8 +83,8 @@ Floats3f Fn_71003BF5C0(Obj3BF5C0* self, Arg1_3BF5C0* a1, f32 f0) {
         goto tail2;  // cold
     }
     {
-        u64 t5 = (u64)v4 & 0x1FFFFull;
-        u8* t6 = (u8*)((u64)((u64)self + (t5 << 4)));
+        u64 t5 = (u32)v4 & 0x1FFFFu;
+        u8* t6 = (u8*)((u64)&((u8 (*)[16])(self))[t5]);
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v5 = At<u64>(t7, 0);
         if (v5 == 0) {

@@ -34,7 +34,7 @@ Pair2 Fn_710086ED34(Obj86ED34* self) {
     if ((u32)((u32)r0 & 0xFFFFu) == 0) {
         m41 = 1;
     } else {
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u32 v0 = self->mUnk29;
             At<u32>(frame, 0x2C) = 0;

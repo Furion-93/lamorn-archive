@@ -236,8 +236,8 @@ void Init792AA4(Obj792AA4* self, u8* a1, f32 f0) {
             u32 t19 = (u32)(v28 & 0xF8u);
             if (!(t19 != 0xD8u)) {
                 u32 v29 = self->mUnk8C;
-                u64 t20 = (u64)((u64)v29 & 0x1FFFFull);
-                u64 t21 = (u64)((u64)(u64)a1 + (t20 << 4));
+                u64 t20 = (u32)v29 & 0x1FFFFu;
+                u64 t21 = (u64)&((u8 (*)[16])((u64)a1))[t20];
                 u64 t22 = (u64)((u8*)t21) + 0x570160ull;
                 u64 v30 = At<u64>((void*)t22, 0x0);
                 u64 v31 = At<u64>((void*)v30, 0x0);

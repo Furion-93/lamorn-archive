@@ -35,7 +35,7 @@ u64 Fn_7100AFA1E4(ObjAFA1E4* self, u64 a1, u64 a2) {
         m243 = r0;
     } else {
         u64 m234;
-        u64 l0 = (u64)t0;
+        u32 l0 = (u64)t0;
         for (;;) {
             u64 r1 = Fn_CInputStream_ReadLong(a1);
             u64 r2 = Fn_CInputStream_ReadShort(a1);

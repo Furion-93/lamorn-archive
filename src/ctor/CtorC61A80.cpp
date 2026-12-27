@@ -37,38 +37,34 @@ RetC61A80 InitC61A80(ObjC61A80* self, u8* a1) {
     u8* v2 = At<u8*>(r0, 0x8);
     At<u64>(r0, 0x18) = 0;
     u64 v3 = (u64)(s32)At<u32>(v2, 0x18);
-    u64 r1 = (u64)Init41E1E0((u8*)r0 + 0x18, v3);
+    Init41E1E0((u8*)r0 + 0x18, v3);
     u64 v4 = (u64)(s32)At<u32>(r0, 0x18);
-    u64 m13;
-    if ((u32)v4 == 0) {
-        m13 = r1;
-    } else {
+    if ((u32)v4 != 0) {
         u8* v5 = At<u8*>(r0, 0x8);
         u32 v6 = At<u32>(v5, 0x18);
-        u64 m10;
-        if (v6 == 0) {
-            m10 = r1;
-        } else {
+        asm volatile("" : : "r"(v6));
+        if (v6 != 0) {
             u64 v7 = At<u64>(r0, 0x20);
             u64 t8 = (u64)(s32)v6;
             u64 v8 = At<u64>(v5, 0x20);
-            u64 m4;
             u64 l0 = v7;
             u64 l1 = v8;
             u64 l2 = (t8 << 4) - 0x10ull;
+            asm("" : "+r"(l2));
             u64 l3 = (v4 << 4) - 0x10ull;
             for (;;) {
                 u64 nl1 = (u64)((u64)l1 + 0x10);
                 u64 nl0 = (u64)((u64)l0 + 0x10);
                 u64 nl2 = (u64)((u64)l2 - 0x10);
+                asm("" : "+r"(nl2));
                 u64 nl3 = (u64)((u64)l3 - 0x10);
-                u64 r2 = (u64)Fn_710041E0D4(l0, l1);
+                asm("" : "+r"(nl3));
+                Fn_710041E0D4(l0, l1);
                 if (l3 == 0) {
-                    m4 = r2;
                     break;
                 } else {
+                    asm("" : "+r"(l2));
                     if (l2 == 0) {
-                        m4 = r2;
                         break;
                     }
                     l0 = nl0;
@@ -77,9 +73,7 @@ RetC61A80 InitC61A80(ObjC61A80* self, u8* a1) {
                     l3 = nl3;
                 }
             }
-            m10 = m4;
         }
-        m13 = m10;
     }
     ret.mUnk08 = r0;
     ret.mUnk00 = 1;

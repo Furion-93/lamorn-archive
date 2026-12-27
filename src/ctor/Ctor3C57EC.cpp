@@ -69,8 +69,8 @@ u64 Fn_71003C57EC(Obj3C57EC* self, u8* a1) {
         goto tail0;  // cold
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
-        u64 t1 = (u64)((u64)a1 + (t0 << 4));
+        u64 t0 = (u32)v0 & 0x1FFFFu;
+        u64 t1 = (u64)&((u8 (*)[16])(a1))[t0];
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
         if (v1 == 0) {
@@ -140,7 +140,7 @@ u64 Fn_71003C57EC(Obj3C57EC* self, u8* a1) {
         goto tail3;  // cold
     }
     {
-        u64 t4 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t4 = (u32)v6 & 0x1FFFFu;
         u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
         u64 v7 = At<u64>((void*)t6, 0x0);
         if (v7 == 0) {
@@ -186,7 +186,7 @@ u64 Fn_71003C57EC(Obj3C57EC* self, u8* a1) {
         At<f32>(loc18, 0x238) = r3.f0;
         At<f32>(loc18, 0x23C) = r3.f1;
         At<f32>(loc18, 0x240) = r3.f2;
-        u64 t9 = (u64)((u64)v16 & 0x1FFFFull);
+        u64 t9 = (u32)v16 & 0x1FFFFu;
         u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
         u64 v17 = At<u64>((void*)t11, 0x0);
         u64 v18 = At<u64>((void*)v17, 0x0);
@@ -238,8 +238,8 @@ u64 Fn_71003C57EC(Obj3C57EC* self, u8* a1) {
         if ((u32)(v27 + 0x1u) == 0) {
             m53 = m24;
         } else {
-            u64 t15 = (u64)((u64)v27 & 0x1FFFFull);
-            u64 t16 = (u64)((u64)(u64)m26 + (t15 << 4));
+            u64 t15 = (u32)v27 & 0x1FFFFu;
+            u64 t16 = (u64)&((u8 (*)[16])((u64)m26))[t15];
             u64 t17 = (u64)((u8*)t16) + 0x570160ull;
             u64 v28 = At<u64>((void*)t17, 0x0);
             u64 m46;

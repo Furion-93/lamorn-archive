@@ -33,7 +33,7 @@ struct Arg1_72A010 {
 void Fn_710072A010(Obj72A010* self, Arg1_72A010* a1, u64 a2) __asm__("Fn_710072A010");
 
 // 0x710072A010
-void Fn_710072A010(Obj72A010* self, Arg1_72A010* a1, u64 a2) {
+void Fn_710072A010(Obj72A010* self, Arg1_72A010* a1, u64 a2) {  // hot 1000000
     alignas(16) u8 frame[0x10];
     u32 v0 = a1->mUnk29;
     At<u32>(frame, 0) = 0;
@@ -44,17 +44,22 @@ void Fn_710072A010(Obj72A010* self, Arg1_72A010* a1, u64 a2) {
     } else {
         u8* v2 = (u8*)a1->mUnk20;
         u64 v3 = a1->mUnk08;
-        u64 t0 = (u64)(v2) + v3;
-        u32 v4 = At<u32>(t0, 0);
+        u32 v4 = *(u32*)((u8*)(v2) + v3);
         At<void*>(a1, 0x8) = (u8*)v3 + 0x4;
         At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x4;
         m6 = v4;
     }
-    u32 t2 = (a1->mUnk38 != 0) ? m6 : ((u32)__builtin_bswap32(m6));
+    alignas(4) u8 memm6[4];
+    if (a1->mUnk38 != 0) {
+        At<u32>(memm6, 0) = m6;
+    } else {  // cold
+        At<u32>(memm6, 0) = (u32)__builtin_bswap32(m6);  // cold
+    }
+    u32 t2 = At<u32>(memm6, 0);
     if (t2 == 0) {
-        At<u64>(frame, 0) = 0;  // warm 1
-        At<void*>(frame, 0x8) = kEmptyOwner;  // warm 1
-        ADD_REF_COUNT(kEmptyOwner);  // warm 1
+        At<u64>(frame, 0) = 0;  // count 5000
+        At<void*>(frame, 0x8) = kEmptyOwner;  // count 5000
+        ADD_REF_COUNT(kEmptyOwner);  // count 5000
     } else {
         new (frame) Result(LookupSharedById(a1, (u64)t2, a2));
     }
@@ -64,17 +69,20 @@ void Fn_710072A010(Obj72A010* self, Arg1_72A010* a1, u64 a2) {
     u64 v9 = self->mUnk00;
     u64 m16;
     if (v9 != v7) {
-        if ((s32)DROP_REF_COUNT(self->mUnk08) <= 0) {  // warm 10
-            u64 v11 = self->mUnk08;  // warm 1
-            ((void (*)(u64))VtableEntry(v11, 0x8))(v11);  // warm 1
+        if ((s32)DROP_REF_COUNT(self->mUnk08) <= 0) {  // warm 10000
+            u64 v11 = self->mUnk08;  // count 400
+            ((void (*)(u64))VtableEntry(v11, 0x8))(v11);  // count 400
         }
-        self->mUnk00 = v7;  // warm 10
-        self->mUnk08 = v8;  // warm 10
-        ADD_REF_COUNT(kEmptyOwner);  // warm 10
-        m16 = (u64)kEmptyOwner;  // warm 10
+        self->mUnk00 = v7;  // warm 10000
+        self->mUnk08 = v8;  // warm 10000
+        ADD_REF_COUNT(kEmptyOwner);  // warm 10000
+        m16 = (u64)kEmptyOwner;  // warm 10000
     } else {
         m16 = v8;
     }
     ReleaseRefWarm1((void*)m16);
-    ReleaseRefAtWarm1((u8*)frame + 0x8);
+    if ((s32)DROP_REF_COUNT(At<u64>((u8*)frame + 0x8, 0)) <= 0) {
+        u64 rel0 = At<u64>((u8*)frame + 0x8, 0);  // count 1
+        ((void (*)(u64))VtableEntry(rel0, 0x8))(rel0);  // count 1
+    }
 }

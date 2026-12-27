@@ -1,4 +1,4 @@
-// The 20 sound states at gAudioUnk50DF0 (0x7101850DF0): optional entries that fade in when they start
+// The 20 sound states (gSoundStates, 0x7101850DF0): optional entries that fade in when they start
 // and out when they are released, blend between parameter sets and report every frame which of them
 // changed (the bit mask at 0x2120, read by the slot updates in UpdateAudioSystem). The audioslots
 // branch calls the entry AudioSoundState; this file keeps its own view of it. Names are guesses.
@@ -106,14 +106,15 @@ static_assert(sizeof(SoundStateSlot) == 0x1A8);
 
 bool RefreshSoundState(SoundState* state);  // 0x710054E9F0, true when it changed
 
+// (the struct keeps its old name, which is part of its symbols)
 struct AudioUnk50DF0 : HeapObject {
     ~AudioUnk50DF0();               // 0x71008B7E0C
-    void Update(f32 dt, bool unk);  // 0x710054E670
+    void Update(f32 dt, bool listenerMoved);  // 0x710054E670
 
     // states that need no update this frame: no tracks, shape mode, and not taken from the listener
-    // (only checked when `unk` is set)
-    static bool IsIdle(SoundState* s, bool unk) {
-        return s->mTracks.mCount == 0 && s->mShapeMode && (!unk || s->mLevelMode != 1);
+    // (that only counts when the listener moved)
+    static bool IsIdle(SoundState* s, bool listenerMoved) {
+        return s->mTracks.mCount == 0 && s->mShapeMode && (!listenerMoved || s->mLevelMode != 1);
     }
 
     SoundStateSlot mStates[20];  // 0x00
@@ -132,71 +133,59 @@ AudioUnk50DF0::~AudioUnk50DF0() {
 }
 
 // 0x710054E670
-void AudioUnk50DF0::Update(f32 dt, bool unk) {
+void AudioUnk50DF0::Update(f32 dt, bool listenerMoved) {
     for (u64 i = 0; i < 20; i++) {
         SoundStateSlot* slot = &mStates[i];
         if (!slot->mActive)
             continue;
         SoundState* s = &slot->mValue;
         f32 level = s->mLevel;
-        bool changed;
+        bool changed = false;
         if (!s->mReleased) {
-            u8 blending = s->mBlending;
+            // move on in the blend to the target parameters; when there is none, start the next one
+            bool blending = s->mBlending;
+            bool blendRuns = blending;
             if (blending) {
                 s->mBlendTime += dt;  // cold
                 if (s->mBlendDuration <= s->mBlendTime) {  // cold
                     memcpy(&s->mParams, &s->mTarget, sizeof(SoundStateParams));  // cold
                     s->mBlending = 0;  // cold
-                    goto next;  // cold
-                }
-            } else {
-            next:
-                if (s->mHasNext) {
-                    memcpy(&s->mTarget, &s->mNext, sizeof(SoundStateParams));  // cold
-                    s->mHasNext = 0;  // cold
-                    f32 duration = s->mNextDuration;  // cold
-                    s->mBlending = 1;  // cold
-                    s->mNextDuration = 0.0f;  // cold
-                    s->mBlendTime = 0.0f;  // cold
-                    s->mBlendDuration = duration;  // cold
+                    blendRuns = false;  // cold
                 }
             }
+            if (!blendRuns && s->mHasNext) {
+                memcpy(&s->mTarget, &s->mNext, sizeof(SoundStateParams));  // cold
+                s->mHasNext = 0;  // cold
+                f32 duration = s->mNextDuration;  // cold
+                s->mBlending = 1;  // cold
+                s->mNextDuration = 0.0f;  // cold
+                s->mBlendTime = 0.0f;  // cold
+                s->mBlendDuration = duration;  // cold
+            }
+            // fade in within a quarter of a second
             f32 next = level + dt * 4.0f;
             if (next > 1.0f)
                 next = 1.0f;
             s->mLevel = next;
-            if (!blending && level == next)
-                goto idle;
-            changed = RefreshSoundState(s);
-            if (!s->mReleased)
-                goto check;
+            if (blending || level != next)
+                changed = RefreshSoundState(s);
         } else {
             f32 next = level;
             if (level > 0.0f) {
                 next = Max(0.0f, level + dt * -4.0f);
                 s->mLevel = next;
             }
-            if (level != next) {
+            if (level != next)
                 changed = RefreshSoundState(s);
-                if (!s->mReleased)
-                    goto check;
-            } else {
-                changed = false;
-            }
         }
-        if (s->mLevel <= 0.0f) {
+        if (s->mReleased && s->mLevel <= 0.0f) {
+            // faded out
             if (slot->mActive)
                 s->Destroy<false>();
             slot->mActive = 0;
-            goto mark;
-        }
-    check:
-        if (changed)
-            goto mark;
-    idle:
-        if (IsIdle(s, unk))
+        } else if (!changed && IsIdle(s, listenerMoved)) {
             continue;
-    mark:
+        }
         (&mChanged)[i >> 5] |= 1u << (i & 31);
     }
 }

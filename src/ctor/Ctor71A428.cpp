@@ -84,7 +84,7 @@ u64 Init71A428(Obj71A428* self, u64 a1, f32 f0) {
                 m31 = JUNK_X(1);
                 m30 = l1;
             } else {
-                u64 t8 = (u64)((u64)v2 & 0x1FFFFull);
+                u64 t8 = (u32)v2 & 0x1FFFFu;
                 u64 t10 = (u64)&((Elem10*)((u8*)t7))[t8];
                 u64 v3 = At<u64>((void*)t10, 0x0);
                 f32 m20;
@@ -192,7 +192,7 @@ u64 Init71A428(Obj71A428* self, u64 a1, f32 f0) {
                 m66 = m31;
                 m65 = m30;
             } else {
-                u64 t13 = (u64)((u64)v9 & 0x1FFFFull);
+                u64 t13 = (u32)v9 & 0x1FFFFu;
                 u64 t15 = (u64)&((Elem10*)((u8*)t7))[t13];
                 u64 v10 = At<u64>((void*)t15, 0x0);
                 f32 m56;

@@ -11,16 +11,16 @@ struct Obj1898A0;
 u64 Fn_71001898A0(Obj1898A0* self) __asm__("Fn_71001898A0");
 
 // 0x71001898A0
-u64 Fn_71001898A0(Obj1898A0* self) {
+u64 Fn_71001898A0(Obj1898A0* self) {  // hot 100000
     u64 v0 = G_710182FB50;
     u64 m4;
     if (v0 == 0) {
-        u64 r0 = AllocTagged(0x1C088, kAllocTag, 0);
-        ConstructRegistry(r0);
-        G_710182FB50 = r0;
-        m4 = r0;
+        u64 r0 = AllocTagged(0x1C088, kAllocTag, 0);  // cold
+        ConstructRegistry(r0);  // cold
+        G_710182FB50 = r0;  // cold
+        m4 = r0;  // cold
     } else {
-        m4 = v0;  // cold
+        m4 = v0;
     }
-    return m4;
+    return m4;  // cold
 }

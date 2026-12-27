@@ -26,29 +26,24 @@ void InitBE44E0(ObjBE44E0* self, u64 a1, u8* a2);
 // 0x7100BE44E0
 void InitBE44E0(ObjBE44E0* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {  // cold
-                Node55868C_ClearPending(self);  // cold
-                return;  // cold
-            }  // cold
-            if (v0 != 0x49435456u) {  // cold
-                Fn_710042FD18(self);  // cold
-                return;  // cold
-            }  // cold
-            HandleICTV(self);  // cold
-            return;  // cold
-        }
-        if (v0 == 0x41434D50u) {  // warm 1
-            ActivateObject3C29A0(self);  // cold
-            return;  // cold
-        }  // warm 1
-        if (v0 != 0x41435456u) {  // cold
-            Fn_710042FD18(self);  // cold
-            return;  // cold
-        }  // cold
-        HandleACTV(self);  // cold
-        return;  // cold
+    switch (v0) {
+        case 0x41435456:  // 'ACTV'  // count 100
+            HandleACTV(self);  // count 100
+            return;  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            HandleICTV(self);  // count 100
+            return;  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            ActivateObject3C29A0(self);  // count 100
+            return;  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            Node55868C_ClearPending(self);  // count 100
+            return;  // count 100
+        case 0x5844454C:  // 'XDEL'
+            break;
+        default:  // count 100
+            Fn_710042FD18(self);  // count 100
+            return;  // count 100
     }
     if (self->mUnk90 != 0) {
         u64 v2 = self->mUnk78;

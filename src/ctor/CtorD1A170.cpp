@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "game/EntityLookup.h"
 #include "util/InlineRelease.h"
 #include "util/RawMemory.h"
@@ -131,12 +132,8 @@ void InitD1A170(ObjD1A170* self, u8* a1, u64 a2) {
             At<u64>(loc8, 0x38) = 0;
             At<u64>(loc8, 0x40) = v21;
             ADD_REF_COUNT(v21);
-            u8* v22 = At<u8*>(m74, 0x20);
             u32 v23 = At<u32>(m74, 0x18);
-            At<u8>(loc8, 0x34) = 1;
-            At<u32>(loc8, 0) = v23;
-            u64 v24 = At<u64>(v22, 0x38);
-            RawMemcpy(loc8 + 0x4, v24, 0x30);
+            new (loc8) SourceTransform(v23, At<u64>(At<u8*>(m74, 0x20), 0x38));
             u8* v25 = At<u8*>(l5, 0x20);
             if (At<u32>(v25, 0x8) == (u32)a2) {
                 FireConnection(m74, a1, l5, loc8 + 0x38, loc8);

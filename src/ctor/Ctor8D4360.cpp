@@ -57,8 +57,8 @@ u64 Fn_71008D4360(Obj8D4360* self, Arg1_8D4360* a1) {
         m24 = m4;
     } else {
         u64 m20;
-        u64 l0 = m4;
-        u64 l1 = (u64)t2;
+        u32 l0 = m4;
+        u32 l1 = (u64)t2;
         for (;;) {
             u32 v7 = (u32)a1->mUnk29;
             At<u32>(frame, 0xC) = 0;

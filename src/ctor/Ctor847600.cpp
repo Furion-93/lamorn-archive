@@ -1,14 +1,15 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "shapes/RegisterTableSet.h"
 #include "util/RawMemory.h"
 
-u64 Fn_7100847800(void*) __asm__("Fn_7100847800");
-u64 Fn_7100847870(void*) __asm__("Fn_7100847870");
-u64 Fn_71008478E0(void*) __asm__("Fn_71008478E0");
-u64 Fn_7100847950(void*) __asm__("Fn_7100847950");
-u64 Fn_71008479C0(void*) __asm__("Fn_71008479C0");
-u64 Fn_7100847A30(void*) __asm__("Fn_7100847A30");
-u64 Fn_7100847AA0(void*) __asm__("Fn_7100847AA0");
+s32 Fn_7100847800(void*) __asm__("Fn_7100847800");
+s32 Fn_7100847870(void*) __asm__("Fn_7100847870");
+s32 Fn_71008478E0(void*) __asm__("Fn_71008478E0");
+s32 Fn_7100847950(void*) __asm__("Fn_7100847950");
+s32 Fn_71008479C0(void*) __asm__("Fn_71008479C0");
+s32 Fn_7100847A30(void*) __asm__("Fn_7100847A30");
+s32 Fn_7100847AA0(void*) __asm__("Fn_7100847AA0");
 void BeginPoints847790(void*) __asm__("_Z17BeginPoints847790P21OptionalRecordBuilder");
 
 struct Obj847600;
@@ -25,98 +26,53 @@ struct Arg1_847600 {
 void Fn_7100847600(Obj847600* self, Arg1_847600* a1) __asm__("Fn_7100847600");
 
 // 0x7100847600
-void Fn_7100847600(Obj847600* self, Arg1_847600* a1) {
+void Fn_7100847600(Obj847600* self, Arg1_847600* a1) {  // hot
+    RegisterTableInfo* info = (RegisterTableInfo*)a1;
     BeginPoints847790(self);
-    a1->mUnk00 = 0x3D;
-    u64 l0 = 0;
-    for (;;) {
-        if ((u32)l0 > 7) {
-            l0 = (u64)((u32)l0 + 1);
-            continue;
-        }
-        switch ((u32)l0) {
+    info->mKind = 0x3D;
+    for (u32 i = 0;; i++) {
+        s32* count;
+        switch (i) {
         case 0:
-            {
-                At<u32>((u8*)a1->mUnk20, 0) = a1->mUnk04;
-                u64 r1 = Fn_7100847800(self);
-                At<u32>((u8*)a1->mUnk10, 0) = (u32)r1;
-                u32 v4 = At<u32>((u8*)a1->mUnk10, 0);
-                u32 v5 = a1->mUnk04;
-                a1->mUnk04 = v5 + v4;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[0] = info->mTotal;
+            info->mCounts[0] = Fn_7100847800(self);
+            count = &info->mCounts[0];
+            break;
         case 1:
-            {
-                At<u32>((u8*)a1->mUnk20, 0x4) = a1->mUnk04;
-                u64 r2 = Fn_7100847870(self);
-                At<u32>((u8*)a1->mUnk10, 0x4) = (u32)r2;
-                u32 v10 = At<u32>((u8*)a1->mUnk10, 0x4);
-                u32 v11 = a1->mUnk04;
-                a1->mUnk04 = v11 + v10;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[1] = info->mTotal;
+            info->mCounts[1] = Fn_7100847870(self);
+            count = &info->mCounts[1];
+            break;
         case 2:
-            {
-                At<u32>((u8*)a1->mUnk20, 0x8) = a1->mUnk04;
-                u64 r3 = Fn_71008478E0(self);
-                At<u32>((u8*)a1->mUnk10, 0x8) = (u32)r3;
-                u32 v16 = At<u32>((u8*)a1->mUnk10, 0x8);
-                u32 v17 = a1->mUnk04;
-                a1->mUnk04 = v17 + v16;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[2] = info->mTotal;
+            info->mCounts[2] = Fn_71008478E0(self);
+            count = &info->mCounts[2];
+            break;
         case 3:
-            {
-                At<u32>((u8*)a1->mUnk20, 0xC) = a1->mUnk04;
-                u64 r4 = Fn_7100847950(self);
-                At<u32>((u8*)a1->mUnk10, 0xC) = (u32)r4;
-                u32 v22 = At<u32>((u8*)a1->mUnk10, 0xC);
-                u32 v23 = a1->mUnk04;
-                a1->mUnk04 = v23 + v22;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[3] = info->mTotal;
+            info->mCounts[3] = Fn_7100847950(self);
+            count = &info->mCounts[3];
+            break;
         case 4:
-            {
-                At<u32>((u8*)a1->mUnk20, 0x10) = a1->mUnk04;
-                u64 r5 = Fn_71008479C0(self);
-                At<u32>((u8*)a1->mUnk10, 0x10) = (u32)r5;
-                u32 v28 = At<u32>((u8*)a1->mUnk10, 0x10);
-                u32 v29 = a1->mUnk04;
-                a1->mUnk04 = v29 + v28;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[4] = info->mTotal;
+            info->mCounts[4] = Fn_71008479C0(self);
+            count = &info->mCounts[4];
+            break;
         case 5:
-            {
-                At<u32>((u8*)a1->mUnk20, 0x14) = a1->mUnk04;
-                u64 r6 = Fn_7100847A30(self);
-                At<u32>((u8*)a1->mUnk10, 0x14) = (u32)r6;
-                u32 v34 = At<u32>((u8*)a1->mUnk10, 0x14);
-                u32 v35 = a1->mUnk04;
-                a1->mUnk04 = v35 + v34;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[5] = info->mTotal;
+            info->mCounts[5] = Fn_7100847A30(self);
+            count = &info->mCounts[5];
+            break;
         case 6:
-            {
-                At<u32>((u8*)a1->mUnk20, 0x18) = a1->mUnk04;
-                u64 r7 = Fn_7100847AA0(self);
-                At<u32>((u8*)a1->mUnk10, 0x18) = (u32)r7;
-                u32 v40 = At<u32>((u8*)a1->mUnk10, 0x18);
-                u32 v41 = a1->mUnk04;
-                a1->mUnk04 = v41 + v40;
-                l0 = (u64)((u32)l0 + 1);
-                continue;
-            }
+            info->mFirsts[6] = info->mTotal;
+            info->mCounts[6] = Fn_7100847AA0(self);
+            count = &info->mCounts[6];
+            break;
         case 7:
-            {
-                goto brk0;
-            }
+            return;
+        default:
+            continue;  // cold
         }
+        info->mTotal += *count;
     }
-    brk0:;
 }

@@ -83,7 +83,7 @@ u64 Init3AFD08(Obj3AFD08* self, u8* a1) {
     if ((u32)(v11 + 1) == 0) {
         m49 = m4;
     } else {
-        u64 t8 = (u64)((u64)v11 & 0x1FFFFull);
+        u64 t8 = (u32)v11 & 0x1FFFFu;
         u64 t9 = (u64)((Stride<16>*)(u64)a1 + t8);
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v12 = At<u64>((void*)t10, 0);

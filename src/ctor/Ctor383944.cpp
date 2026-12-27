@@ -157,7 +157,7 @@ u64 Init383944(Obj383944* self, u8* a1, u8* a2) {
                     return Fn_7100385968(v17, a1, (u8*)self + 0x100);
                 }
             } else {
-                u64 t24 = (u64)((u64)v10 & 0x1FFFFull);
+                u64 t24 = (u32)v10 & 0x1FFFFu;
                 u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                 u64 v24 = At<u64>((void*)t26, 0x0);
                 if (v24 == 0) {

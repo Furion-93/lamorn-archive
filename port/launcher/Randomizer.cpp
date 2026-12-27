@@ -79,7 +79,7 @@ GAME void __wrap_Fn_710071E520(u8* saves);
 bool mp4x_tell_find(u32 item, int amount);  // FreeGame.cpp, these three
 const char* mp4x_find_text(u32 item, int amount);
 int mp4x_finds_of(const char* text, u32* items, int most);
-const char* mp4x_window_instead(const u8* sender, const char* text);  // for Radio.cpp
+const char* mp4x_window_instead(const u8* sender, const u8* world, const char* text);  // for Radio.cpp
 int mp4x_crystal_mark(const u8* world, int i, float* at);  // for FreeGame.cpp
 GAME void mp4x_give_place(u8* world, u32 item);  // these: for StoryStart.cpp
 GAME void mp4x_give_prologue(u8* world);
@@ -241,6 +241,26 @@ struct Location {
 };
 std::vector<Location> sLocations;  // only read once the game runs
 u32 ItemOf(u32 what) { return IS_CMARK(what) ? kind_key((int)(what & 15)) : what; }
+
+// Progressive shots (setting RandoShots): what the round has as a shot of an element, a charged or a super one gives the next she lacks of the three, in this
+// order. The places stay those of the round, so the logic holds: whichever she finds first, it is the shot the ways need.
+constexpr int kStages = 3;
+constexpr u32 kShots[][kStages] = {{0x85d8c2f7, 0xdc796cf2, 0xc7b3e474}, {0x2b036471, 0x27b44297, 0xcf2cac34}, {0x8a59534f, 0xb0d89471, 0x13e8a6bd}};
+bool sProgressive = false;  // as sLocations
+const u32* ShotsWith(u32 item) {  // the three, null: it is none of them, or they are single items as all others
+    if (sProgressive)
+        for (const auto& shots : kShots)
+            if (std::find(std::begin(shots), std::end(shots), item) != std::end(shots)) return shots;
+    return nullptr;
+}
+// How far she has got with it: what an entry of TakenList holds and is compared with
+int Held(const u8* inventory, u32 item) {
+    const u32* const shots = ShotsWith(item);
+    if (!shots) return Find(inventory, item).capacity;
+    int held = 0;
+    for (int i = 0; i < kStages; i++) held += Find(inventory, shots[i]).capacity > 0;
+    return held;
+}
 const char* Named(u32 item) {
     for (int i = 0; i < K_CRYS0; i++)
         if (g_kind[i].key == item) return g_kind[i].name;
@@ -254,7 +274,7 @@ TakenList sTaken;  // of the running game
     if (sTaken.empty()) return;
     const auto check = [&](u32 place, u32 item) {
         const auto entry = sTaken.find(place);
-        if (entry == sTaken.end() || (u32)Find(inventory, item).capacity >= entry->second) return;
+        if (entry == sTaken.end() || (u32)Held(inventory, item) >= entry->second) return;
         port::Log("randomizer: %s is lost again, its place has it", Named(item));
         sTaken.erase(entry);
     };
@@ -272,6 +292,26 @@ TakenList sTaken;  // of the running game
 [[gnu::noinline]] void Remember(u32 place, u32 capacity) {
     std::lock_guard guard(sTakenLock);
     sTaken[place] = capacity;
+}
+
+// What this place gives now, where the round has `item`. The game can tell it twice (capacity and amount) or give it again: then it is the same one
+[[gnu::noinline]] u32 StageOf(const u8* inventory, u32 place, u32 item) {
+    const u32* const shots = ShotsWith(item);
+    if (!shots) return item;
+    Reconcile(inventory);
+    std::lock_guard guard(sTakenLock);
+    if (const auto entry = sTaken.find(place); entry != sTaken.end()) return shots[std::clamp((int)entry->second, 1, kStages) - 1];
+    for (int i = 0; i < kStages; i++)
+        if (!Find(inventory, shots[i]).capacity) return shots[i];
+    return shots[kStages - 1];
+}
+int ContentNow(const u8* inventory, u32 place, int content) {  // the same for a content as in g_pk
+    if (content < NKIND || !ShotsWith(c_key(content))) return content;
+    const u32 item = StageOf(inventory, place, c_key(content));
+    for (int i = 0; i < g_nkeys; i++)
+        if (g_keys[i] == item) content = NKIND + i;
+    port::Log("randomizer: progressive, this one is %s", c_name(content));
+    return content;
 }
 
 // GAME, here and below: MinGW's GCC 13 stops at a Windows function that calls the game's (choose_baseaddr, docs/claude/port.md)
@@ -296,7 +336,7 @@ const u8* Swap(const u8* component, const u8* world, const u8* message, u8* chan
     u32 entry = 0;
     while (entry < count && g_tab[1 + 3 * entry] != from) entry++;
     if (entry == count) return message;
-    const u32 to = g_tab[2 + 3 * entry];
+    const u32 to = StageOf(InventoryOf(world), from, g_tab[2 + 3 * entry]);
     const int kind = IS_CMARK(to) ? (int)(to & 15) : -1;  // an expansion in the place of an item
     const Stock stock = Find(InventoryOf(world), kind < 0 ? to : kind_key(kind));
     if (!stock.key) {
@@ -380,8 +420,9 @@ Taking Take(const u8* pickup, const u8* world) {
     const bool expansion = t.step == amount && amount > 0 && (t.key == g_kind[0].key || t.key == g_kind[1].key);
     const bool counter = !t.step && amount == 1 && (t.key == g_kind[4].key || t.key == g_kind[5].key);
     if (!expansion && !counter) return t;
-    const int content = ContentOf(pickup, name_of(t.key));
+    int content = ContentOf(pickup, name_of(t.key));
     if (content < 0) return t;
+    content = ContentNow(InventoryOf(world), guid_h(At<u8*>(pickup, kInfo) + kInfoGuid), content);
     if (Find(InventoryOf(world), c_key(content)).key)
         t.content = content, t.place = guid_h(At<u8*>(pickup, kInfo) + kInfoGuid), t.other = c_key(content) != t.key || (expansion && c_cap(content) != t.step);
     else port::Log("randomizer: the inventory has no %s, the pickup stays as it is", c_name(content));
@@ -393,15 +434,18 @@ Taking Take(const u8* pickup, const u8* world) {
     return t;
 }
 
-void RememberWith(const u8* inventory, u32 place, u32 item) { Remember(place, (u32)Find(inventory, item).capacity); }  // after it was given
+void RememberWith(const u8* inventory, u32 place, u32 item) {  // after it was given
+    if (!ShotsWith(item) || !HasGiven(place)) Remember(place, (u32)Held(inventory, item));  // given again, it stays the shot it was
+}
 
 // True: the tank's place gave something else, the energy stays as it is
 bool TakeTank(const u8* component, const u8* world, const u8* message) {
     if (g_np <= 0 || !Active(component) || At<u32>(message, kKey) != g_kind[K_TANK].key || At<int>(message, kValue) != 100) return false;
-    const int content = ContentOf(component, g_kind[K_TANK].name);
+    int content = ContentOf(component, g_kind[K_TANK].name);
     if (content == K_TANK) ExpectWindow(TextOf(K_TANK), nullptr);
     if (content < 0 || content == K_TANK) return false;
     u8* const inventory = InventoryOf(world);
+    content = ContentNow(inventory, guid_h(At<u8*>(component, kInfo) + kInfoGuid), content);
     const Stock stock = Find(inventory, c_key(content));
     if (!stock.key) {
         port::Log("randomizer: the inventory has no %s, the energy tank stays as it is", c_name(content));
@@ -419,8 +463,12 @@ void RememberTank(const u8* component, const u8* world, const u8* message) {
     if (g_np <= 0 || !Active(component) || At<u32>(message, kKey) != g_kind[K_TANK].key || At<int>(message, kValue) != 100) return;
     if (const int p = PlaceOf(component); p >= 0 && g_pk[p] == K_TANK) RememberWith(InventoryOf(world), guid_h(g_pg[p]), g_kind[K_TANK].key);
 }
+// The first ones of the shrines, see ShowAltar: their places are remembered even if they only give crystals
+constexpr u32 kFirstOfTwo[] = {kShots[0][1], kShots[1][1], kShots[2][1]};
+bool IsFirstOfTwo(u32 item) { return std::find(std::begin(kFirstOfTwo), std::end(kFirstOfTwo), item) != std::end(kFirstOfTwo); }
 void RememberScene(const u8* component, const u8* world, u32 item) {
     if (!Active(component)) return;
+    if (const u32 what = IsFirstOfTwo(item) && g_tab[0] ? InPlaceOf(item) : 0; IS_CMARK(what) && (int)(what & 15) >= K_CRYS0) Remember(item, 0);
     for (const Location& l : sLocations)
         if (l.scene && l.place == item) RememberWith(InventoryOf(world), item, ItemOf(l.what));
 }
@@ -433,9 +481,11 @@ GAME bool TakeCrystal(const u8* component, const u8* world, const u8* message) {
     int kind = K_CRYS0;
     while (kind < NKIND && g_kind[kind].amt != At<int>(message, kValue)) kind++;
     if (kind == NKIND || !g_nk[kind]) return false;  // thousands of small ones: no place, nothing in the log
-    const int content = ContentOf(component, g_kind[kind].name);
+    int content = ContentOf(component, g_kind[kind].name);
     if (content < 0 || content == kind) return false;
     u8* const inventory = InventoryOf(world);
+    const u32 place = guid_h(At<u8*>(component, kInfo) + kInfoGuid);
+    content = ContentNow(inventory, place, content);  // given already: one she has
     const Stock stock = Find(inventory, c_key(content));
     if (!stock.key) {
         port::Log("randomizer: the inventory has no %s, the crystal stays as it is", c_name(content));
@@ -445,7 +495,6 @@ GAME bool TakeCrystal(const u8* component, const u8* world, const u8* message) {
         port::Log("randomizer: you have %s already, the crystal gives its crystals", c_name(content));
         return false;
     }
-    const u32 place = guid_h(At<u8*>(component, kInfo) + kInfoGuid);
     if (content < K_CRYS0) {
         Reconcile(inventory);
         if (HasGiven(place)) {
@@ -469,7 +518,8 @@ using port::slots::StateOf;
 
 struct Round {
     enum : u32 { kUsed = 1, kLogic = 2, kFree = 4 /* free order, only with kLogic */, kFreeRoam = 8 /* port/FreeGame.h, no round */, kStory = 16, kSmall = 32 /* the crystals of 6 are places; both only with kUsed */,
-                 kStoryLogic = 64 /* g_story_on: with kStory, kLogic and kFree */, kShrines = 128 /* g_story_on is 2: with kStoryLogic */, kInCrystals = 256 /* it is 3: with kShrines and kSmall */ };
+                 kStoryLogic = 64 /* g_story_on: with kStory, kLogic and kFree */, kShrines = 128 /* g_story_on is 2: with kStoryLogic */, kInCrystals = 256 /* it is 3: with kShrines and kSmall */,
+                 kShotStages = 512 /* sProgressive */, kSpread = 1024 /* g_spread_on: with kSmall */ };
     u32 flags = 0;  // without kUsed: no round
     u32 seed = 0;   // 0: from randomizer.txt
     char code[8] = {};
@@ -502,14 +552,16 @@ Round Now() {
     Round r;
     if (port::freegame::Active()) r.flags = Round::kFreeRoam;
     if (!g_tab[0] && g_np <= 0) return r;
-    r.flags |= Round::kUsed | (g_seed && g_logic_on ? Round::kLogic | (g_free_on ? Round::kFree : 0) : 0) | (sStory ? Round::kStory : 0) | (g_story_on && g_free_on ? Round::kStoryLogic | (g_story_on > 1 ? Round::kShrines : 0) | (g_story_on > 2 ? Round::kInCrystals : 0) : 0) | (g_seed && g_c6_on ? Round::kSmall : 0), r.seed = g_seed;
+    r.flags |= Round::kUsed | (g_seed && g_logic_on ? Round::kLogic | (g_free_on ? Round::kFree : 0) : 0) | (sStory ? Round::kStory : 0) | (g_story_on && g_free_on ? Round::kStoryLogic | (g_story_on > 1 ? Round::kShrines : 0) | (g_story_on > 2 ? Round::kInCrystals : 0) : 0) | (g_seed && g_c6_on ? Round::kSmall : 0) |
+               (sProgressive ? Round::kShotStages : 0) | (g_seed && g_c6_on && g_spread_on ? Round::kSpread : 0), r.seed = g_seed;
     rando_code(r.code);
     return r;
 }
-std::string NameOf(const Round& r, const std::string& freeOrder = "free order", const std::string& story = "after the story", const std::string& small = "small crystals") {
+std::string NameOf(const Round& r, const std::string& freeOrder = "free order", const std::string& story = "after the story", const std::string& small = "small crystals",
+                   const std::string& shots = "progressive shots") {
     if (!r.Is()) return r.flags & Round::kFreeRoam ? "Free Roam" : "no randomizer";
     const std::string code(r.code, strnlen(r.code, sizeof r.code));
-    return (r.seed ? "Seed " + std::to_string(r.seed) + ", " + code : "randomizer.txt, " + code) + ((r.flags & (Round::kFree | Round::kStoryLogic)) == Round::kFree ? ", " + freeOrder : "") + (r.flags & Round::kStory ? ", " + story : "") + (r.flags & Round::kSmall ? ", " + small : "");
+    return (r.seed ? "Seed " + std::to_string(r.seed) + ", " + code : "randomizer.txt, " + code) + ((r.flags & (Round::kFree | Round::kStoryLogic)) == Round::kFree ? ", " + freeOrder : "") + (r.flags & Round::kStory ? ", " + story : "") + (r.flags & Round::kSmall ? ", " + small : "") + (r.flags & Round::kShotStages ? ", " + shots : "");
 }
 bool HasSlot(const u8* saves, u64 slot) { return At<u8*>(saves, kSlots + kSlotSize * (u32)slot + kSlotPointer) != nullptr; }
 
@@ -546,7 +598,7 @@ std::string SlotName(u32 state) { return "save slot " + std::to_string(state % p
     if (shown && told == saved) return;
     told = saved, shown = true;
     if (!saved.flags) port::message::Show("R_MsgRandoNone");
-    else port::message::Show(now.flags ? "R_MsgRandoOther" : "R_MsgRandoOff", NameOf(saved, port::message::InGameLanguage("RandoFree"), port::message::InGameLanguage("RandoStory"), port::message::InGameLanguage("RandoSmall")));
+    else port::message::Show(now.flags ? "R_MsgRandoOther" : "R_MsgRandoOff", NameOf(saved, port::message::InGameLanguage("RandoFree"), port::message::InGameLanguage("RandoStory"), port::message::InGameLanguage("RandoSmall"), port::message::InGameLanguage("RandoShots")));
 }
 
 [[gnu::noinline]] void ReadTail(const u8* saves) {
@@ -681,7 +733,7 @@ constexpr uint32_t kItemColour = 0xC040FF, kExpansionColour = 0xFFE020;
     return signs;
 }
 
-std::vector<u32> sSpotItems;  // what the crystals of port::looks::Spots() have in them
+std::vector<std::pair<u32, u32>> sSpotItems;  // what the crystals of port::looks::Spots() have in them, and their place as in TakenList
 
 [[gnu::noinline]] void GiveLooks(bool colours) {
     std::vector<port::looks::Place> places;
@@ -699,7 +751,7 @@ std::vector<u32> sSpotItems;  // what the crystals of port::looks::Spots() have 
             crystals.push_back({Guid(g_pg[p]), content < NKIND ? kExpansionColour : kItemColour});
         if (g_c6_on && g_po[p] >= K_CRYS0 && content >= NKIND) {  // two can share a field of the map, the first one gets it: what she needs goes in front
             spots.insert(c_bit(content) ? spots.begin() : spots.end(), {Guid(g_pg[p])});
-            sSpotItems.insert(c_bit(content) ? sSpotItems.begin() : sSpotItems.end(), c_key(content));
+            sSpotItems.insert(c_bit(content) ? sSpotItems.begin() : sSpotItems.end(), {c_key(content), guid_h(g_pg[p])});
         }
         const bool model = balls && g_vhave[NKIND] && (everywhere || IsBall(content));
         if (g_po[p] >= K_CRYS0 || (!model && (content == g_po[p] || !g_vhave[look]))) continue;
@@ -724,6 +776,9 @@ namespace {
 // more of this entry in the inventory; in a round it is there from the start.
 constexpr u32 kMissionPage = 0x3527BBE6, kKeyCount = 0x8ECA68DA;
 constexpr int kMissionParts = 3;
+// The jump of the Morph Ball is an entry of its own. The scene in the Garden of Remembrance gives it with the two bombs, and no place of the round has it:
+// it comes with whichever bomb she finds first
+constexpr u32 kBallJump = 0x2E121D77, kBombs[] = {0x76C90C76, 0x9DD86C1F};
 
 GAME void AtLeast(u8* inventory, u32 item, int amount) {
     const Stock stock = Find(inventory, item);
@@ -732,11 +787,17 @@ GAME void AtLeast(u8* inventory, u32 item, int amount) {
     _ZN17GameVariableTable8SetValueERK15GameVariableRefi(inventory, stock.key, (u32)amount);
 }
 
+[[gnu::noinline]] GAME void BallJump(u8* inventory) {
+    for (u32 bomb : kBombs)
+        if (Find(inventory, bomb).capacity > 0) AtLeast(inventory, kBallJump, 1);
+}
+
 // noinline: inlined, it makes MinGW's GCC 13 stop at mix_fill of the core (choose_baseaddr, docs/claude/port.md)
 [[gnu::noinline]] GAME void ShowMission(const u8* world) {
     u8* inventory = g_tab[0] ? const_cast<u8*>(InventoryOf(world)) : nullptr;
     if (!inventory) return;
     AtLeast(inventory, kMissionPage, kMissionParts);
+    BallJump(inventory);
     u32 keys = 0;
     int goal = 0;
     if (mp4x_story_keys(world, &keys, &goal)) AtLeast(inventory, kKeyCount, std::popcount(keys));  // after the story the bosses' keys are variables
@@ -746,14 +807,25 @@ GAME void AtLeast(u8* inventory, u32 item, int amount) {
 
 GAME void mp4x_rando_frame(const u8* world) { ShowMission(world), ListFrame(world); }
 
+[[gnu::noinline]] void NoteShots() {
+    port::Log("randomizer: progressive shots, each find of an element gives the next of its three");
+    if (FILE* f = Open((sFolder + "randomizer_spoiler.txt").c_str(), "a")) {
+        std::fprintf(f, "\nProgressive shots: Fire Shot, charged Fire Shot and Super Fire Shot above are the same find, so are those of Ice and Thunder.\n"
+                        "The first one gives the shot, the second one charges it, the third one is the super shot.\n");
+        std::fclose(f);
+    }
+}
+
 // Before the game's threads start: afterwards the table only is read. Seed 0: only randomizer.txt, if there is one. freeOrder: only with logic
-void StartRandomizer(const std::string& folder, u32 seed, bool logic, bool freeOrder = false, bool story = false, bool colours = false, bool small = false, int storyLogic = 0) {
+void StartRandomizer(const std::string& folder, u32 seed, bool logic, bool freeOrder = false, bool story = false, bool colours = false, bool small = false, int storyLogic = 0, bool shots = false,
+                     bool spread = false) {
     sFolder = folder;
     sStory = story, g_open_on = g_start_valley = story;
     sCrystalAt = kCrystal;
     g_tab[0] = 0;
     g_story_on = story && logic ? std::min(storyLogic, small ? 3 : 2) : 0;
-    g_logic_on = logic, g_free_on = logic && (freeOrder || g_story_on), g_c6_on = small;
+    g_logic_on = logic, g_free_on = logic && (freeOrder || g_story_on), g_c6_on = small, g_spread_on = spread;
+    sProgressive = false;
     g_np = 0;       // no places: with randomizer.txt, or without a file of them
     g_seed = seed;
     port::looks::Set({});
@@ -780,8 +852,22 @@ void StartRandomizer(const std::string& folder, u32 seed, bool logic, bool freeO
         from_seed(seed);
     }
     if (story && !g_story_on) PlaceCrystal(seed, logic);
+    if ((sProgressive = shots)) NoteShots();
     FindLocations();
     GiveLooks(colours);
+}
+
+// Whether one of the saves belongs to a round of this seed that `is` says yes to
+template <class F>
+[[gnu::noinline]] bool SaveOf(const std::filesystem::path& saves, u32 seed, F is) {
+    for (const char* name : {"save.bin", "slots_4_to_10.bin"}) {
+        std::ifstream file(saves / name, std::ios::binary);
+        const std::string bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        const std::string number((const char*)&seed, sizeof seed);
+        for (size_t at = bytes.find(number, sizeof(u32)); at != bytes.npos; at = bytes.find(number, at + 1))
+            if (is(At<u32>(bytes.data(), at - sizeof(u32)) & ~(u32)Round::kShotStages)) return true;  // progressive or not, its places are the same
+    }
+    return false;
 }
 
 // The logic of "After the Story" for this seed (g_story_on): the newest one, but as long as one of the saves belongs to a round with an older
@@ -790,19 +876,22 @@ void StartRandomizer(const std::string& folder, u32 seed, bool logic, bool freeO
     constexpr int kOlder = 3;
     const int newest = small ? 3 : 2;  // the third is about small crystals
     const u32 round = Round::kUsed | Round::kLogic | Round::kStory | (small ? Round::kSmall : 0u);
-    const u32 marks[kOlder][2] = {{round | (freeOrder ? Round::kFree : 0u), seed}, {round | Round::kFree | Round::kStoryLogic, seed}, {round | Round::kFree | Round::kStoryLogic | Round::kShrines, seed}};
+    const u32 marks[kOlder] = {round | (freeOrder ? Round::kFree : 0u), round | Round::kFree | Round::kStoryLogic, round | Round::kFree | Round::kStoryLogic | Round::kShrines};
     for (int logic = 0; logic < newest; logic++)
-        for (const char* name : {"save.bin", "slots_4_to_10.bin"}) {
-            std::ifstream file(saves / name, std::ios::binary);
-            const std::string bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-            if (bytes.find(std::string((const char*)marks[logic], sizeof marks[logic])) != std::string::npos) return logic;
-        }
+        if (SaveOf(saves, seed, [&](u32 flags) { return flags == marks[logic]; })) return logic;
     return newest;
+}
+
+// With small crystals the items nobody needs are spread (g_spread_on), but not in a round that one of the saves had before
+[[gnu::noinline]] bool Spreads(const std::filesystem::path& saves, u32 seed, bool logic, bool story) {
+    const u32 mask = Round::kLogic | Round::kStory, is = (logic ? Round::kLogic : 0u) | (story ? Round::kStory : 0u);
+    return !SaveOf(saves, seed, [&](u32 flags) { return flags < Round::kSpread && flags & Round::kUsed && flags & Round::kSmall && (flags & mask) == is; });
 }
 
 void mp4x_start_randomizer() {
     namespace settings = port::settings;  // port::Initialize has loaded them, with the environment variables as start values
     const bool on = settings::Value(settings::Randomizer) != 0, logic = settings::Value(settings::RandoLogic) != 0, freeOrder = settings::Value(settings::RandoFree) != 0;
+    if (settings::AtStart(settings::BossRush)) return;
     if (!on && settings::Stored(settings::Randomizer)) return port::Log("randomizer: off in the PC settings");  // randomizer.txt too
     std::filesystem::path save = port::HostPath(port::GetConfig().savePath).lexically_normal();
     if (!save.has_filename()) save = save.parent_path();
@@ -811,8 +900,10 @@ void mp4x_start_randomizer() {
     const int storyLogic = story ? StoryLogic(port::HostPath(port::GetConfig().savePath), settings::Seed(), freeOrder, settings::Value(settings::RandoSmall) != 0) : 0;
     static constexpr const char* kNew[] = {"the start in Sol Valley", "what opens the shrines", "items in the crystals of the map"};
     if (story && storyLogic < (settings::Value(settings::RandoSmall) ? 3 : 2)) port::Log("randomizer: a save belongs to this seed from before the logic knew %s: the round stays as it was. A new seed has the new logic", kNew[storyLogic]);
+    const bool small = settings::Value(settings::RandoSmall) != 0, spread = on && small && Spreads(port::HostPath(port::GetConfig().savePath), settings::Seed(), logic, settings::Value(settings::RandoStory) != 0);
+    if (on && small && !spread) port::Log("randomizer: a save belongs to this seed from before the items were spread: the round stays as it was");
     StartRandomizer(folder.empty() ? "./" : folder + "/", on ? settings::Seed() : 0, logic, freeOrder, on && settings::Value(settings::RandoStory) != 0,
-                    settings::Value(settings::RandoColours) != 0, settings::Value(settings::RandoSmall) != 0, storyLogic);
+                    settings::Value(settings::RandoColours) != 0, small, storyLogic, on && settings::Value(settings::RandoShots) != 0, spread);
 }
 
 // With "small crystals" a thousand crystals are places: those with a single item go on the map. What the mark of number i has to be: 1 there
@@ -822,14 +913,17 @@ int mp4x_crystal_mark(const u8* world, int i, float* at) {
     if (i < 0 || i >= (int)std::min(spots.size(), sSpotItems.size())) return 0;
     if (!spots[i].known) return -1;
     std::memcpy(at, spots[i].at, sizeof spots[i].at);
-    const Stock stock = Find(InventoryOf(world), sSpotItems[i]);
+    const auto& [item, place] = sSpotItems[i];
+    const u8* const inventory = InventoryOf(world);
+    if (ShotsWith(item)) return !HasGiven(place) && Held(inventory, item) < kStages ? 1 : 2;
+    const Stock stock = Find(inventory, item);
     return stock.key && !stock.capacity ? 1 : 2;
 }
 
 // The place of an item the game gives in a scene, when there is no scene (StoryStart.cpp)
 void mp4x_give_place(u8* world, u32 item) {
     u8* const inventory = InventoryOf(world);
-    const u32 to = InPlaceOf(item);
+    const u32 to = StageOf(inventory, item, InPlaceOf(item));
     if (to == kCrystal) {
         for (u32 part : kCrystalParts)
             if (const Stock stock = Find(inventory, part); stock.key) {
@@ -859,11 +953,46 @@ void mp4x_give_prologue(u8* world) {
     for (int p = 0; p < g_np; p++)
         if (!std::memcmp(g_pg[p], kPlace, 16)) content = g_pk[p];
     u8* const inventory = InventoryOf(world);
+    content = ContentNow(inventory, guid_h(kPlace), content);
     if (const Stock stock = Find(inventory, c_key(content)); stock.key) {
         Add(inventory, stock, content);
         if (g_np > 0) RememberWith(inventory, guid_h(kPlace), c_key(content));
     }
 }
+
+namespace {
+// Two shrines give a charged and a super shot, whichever is done first the charged one. Their altars tell it by the charged shot in the inventory. In a round she
+// can have that from anywhere, or both shrines can be done without it: one of the two places would never give what it has. So they are told whether the first one has given.
+struct Altar {
+    u32 item = 0;      // the charged shot it asks for
+    float amount = 0;  // what the inventory has of it
+};
+thread_local Altar tAltar;  // while one asks
+
+float* AmountOf(u8* inventory, u32 item) {
+    const u8* key = At<u8*>(inventory, kKeys);
+    for (int i = 0; i < At<int>(inventory, kCount); i++)
+        if (At<u32>(key, i * kKeySize) == item) return &At<float>(At<u8*>(inventory, kValues), i * kValueSize);
+    return nullptr;
+}
+
+GAME bool AskAltar(u8* component, u8* world, u8* message, float a, float b, u64* result) {
+    if (!g_tab[0] || At<u32>(message, kMessageId) != 0x691E9503 || !Active(component)) return false;
+    const u32 item = At<u32>(At<u8*>(component, kProperties), kPickupKey);
+    if (!IsFirstOfTwo(item)) return false;
+    u8* const inventory = InventoryOf(world);
+    float* amount = AmountOf(inventory, item);
+    if (!amount) return false;
+    const Altar before = tAltar;
+    tAltar = {item, *amount};
+    *amount = HasGiven(item);
+    port::Log("randomizer: a shrine asks, it is the %s one of its kind", *amount ? "second" : "first");
+    *result = __real__ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message(component, world, message, a, b);
+    *AmountOf(inventory, item) = tAltar.amount;  // it has given meanwhile: SetVariable below
+    tAltar = before;
+    return true;
+}
+}  // namespace
 
 u64 __wrap__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(u8* component, u8* world, const u8* message) {
     if (mp4x_first_ammo(component, world, message)) return 0;
@@ -876,11 +1005,14 @@ u64 __wrap__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageVa
 
 u64 __wrap__ZN24CVariableReaderComponent11SetVariableEP12StateContextP12MessageValue(u8* component, u8* world, const u8* message) {
     alignas(8) u8 changed[kMessageSize];
-    return __real__ZN24CVariableReaderComponent11SetVariableEP12StateContextP12MessageValue(component, world, Swap(component, world, message, changed, false));
+    message = Swap(component, world, message, changed, false);
+    const u64 result = __real__ZN24CVariableReaderComponent11SetVariableEP12StateContextP12MessageValue(component, world, message);
+    if (tAltar.item && At<u32>(message, kKey) == tAltar.item) tAltar.amount = *AmountOf(InventoryOf(world), tAltar.item);
+    return result;
 }
 
 // Every find of the rooms opens a window about what the game has there: the text to show instead, nullptr: that one. Sender: ours have none
-const char* mp4x_window_instead(const u8* sender, const char* text) {
+const char* mp4x_window_instead(const u8* sender, const u8* world, const char* text) {
     if (!sender || !text || std::strncmp(text, "Acquire_", 8)) return nullptr;
     const char* instead = nullptr;
     if (!TakeWindow(text, &instead) && g_tab[0]) {  // a scene; it can give two items with one window
@@ -896,7 +1028,7 @@ const char* mp4x_window_instead(const u8* sender, const char* text) {
         for (int i = 0; i < n; i++)
             for (u32 e = 0; e < g_tab[0]; e++) {
                 if (g_tab[1 + 3 * e] != items[i]) continue;
-                const u32 to = g_tab[2 + 3 * e];
+                const u32 to = StageOf(InventoryOf(world), items[i], g_tab[2 + 3 * e]);
                 const int kind = IS_CMARK(to) ? (int)(to & 15) : -1;
                 const u32 key = kind < 0 ? to : kind_key(kind);
                 const int amount = kind < 0 ? 0 : g_kind[kind].cap ? g_kind[kind].cap : g_kind[kind].amt;
@@ -920,6 +1052,7 @@ u64 __wrap__ZN24CVariableReaderComponent12AddToMaximumEP12StateContextP12Message
 }
 
 u64 __wrap__ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message(u8* component, u8* world, u8* message, float a, float b) {
+    if (u64 result; AskAltar(component, world, message, a, b, &result)) return result;
     return TakeCrystal(component, world, message) || mp4x_more_crystals(component, world, message) ? 0 : __real__ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message(component, world, message, a, b);
 }
 

@@ -330,6 +330,11 @@ bool Initialize(const Config& config) {
     HidReadKeyFile();
     settings::Load();
     profiles::Start();
+    if (settings::AtStart(settings::BossRush)) {  // its games are over with the run: they get a folder of their own, empty at each start
+        gConfig.savePath = SiblingFolder(gConfig.savePath, "save_bossrush");
+        std::error_code ec;
+        for (const char* file : {"save.bin", "slots_4_to_10.bin"}) std::filesystem::remove(HostPath(gConfig.savePath) / file, ec);
+    }
     if (settings::Stored(settings::Language)) gConfig.language = settings::LanguageCode();
     gConfig.switch2 = settings::Value(settings::Switch2) != 0;
     gConfig.handheld = settings::Value(settings::Mode) != 0;

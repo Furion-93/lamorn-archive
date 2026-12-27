@@ -1,13 +1,13 @@
-// Rebuilds an object's data from its config (+0x30: count +0x18, 0x330-byte entries +0x20): a new shared data
-// block (vtable 0x71017C6D20, 0x68 bytes) replaces the old one (+0x38), the owned list (+0x48) and the block's
-// seven arrays are reserved for the entry count (moving their elements), then every entry is added by kind
-// (+0x328 / +0x32A: two kinds through Fn_7100F45BC8 / Fn_71007B9CFC, two built in place with their curves, one
-// of them optionally from the entry's curve with halved keys, +0x32B), its key goes sorted into the key list
-// with the kind and index alongside, and an entry with a name (+0x3C) gets an object (Fn_71003ECBAC) in the
-// owned list. Last the block goes into the world's list sorted by the config's +0x28. Names are guesses.
+// Builds the tracks of a rumble player (component RumbleFilePlayer, nn::hid's VibrationPlayer) from its properties: new
+// shared data replaces the old, its lists are reserved for the number of entries, then every entry becomes a track of
+// one of four kinds: 0 and 1 play a vibration file (mFromFile), 2 and 3 only curves; the other flag (mB32A) chooses
+// within each pair. Kind 2 can take the entry's first curve with halved values in place of its third. The entry's key
+// goes sorted into the key list, with the kind and the index of the track beside it, and an entry with a file gets a
+// loaded asset. Last the data goes into the world's list of rumble players, sorted by the player's order. Names are
+// guesses.
 // Status M: REAL-EQUAL, 99 % / 95 %, 192 hand-made states (186 count), 23 of 24 mutants differ, the other is not
-// executed. In the game the block's arrays are fresh (zeroed by memset), so their element moves, the frees and the growth
-// of the reference list never run (69 % / 66 % without them); half of the states reach them artificially, with a
+// executed. In the game the block's arrays are fresh (zeroed by memset), so their element moves, the frees and the
+// growth of the reference list never run (69 % / 66 % without them); half of the states reach them artificially, with a
 // stubbed Destroy of the shared empty object that fills the arrays.
 //   tools/synthsnap.py 0x71007B8990 tools/synth/Rebuild7B8990.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71007B8990 --real --no-step-in
@@ -19,38 +19,38 @@ void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 extern "C" void* memset(void* dst, int c, size_t n);
 void Free(void* ptr);  // 0x7100002A38
 
-struct Curve7B8990;
-void CopyCurve7B8990(void* dst, const void* src) __asm__("Fn_710013FF44");
-void DeleteOwned7B8990(void* owner) __asm__("Fn_71007B9C80");
-void MoveD7B8990(void* dst, void* src) __asm__("Fn_71007BA10C");
-void DestroyD7B8990(void* e) __asm__("Fn_71007B9D78");
-void MoveE7B8990(void* dst, void* src) __asm__("Fn_71007B9C10");
-void DestroySmallBuffer7B8990(void* b) __asm__("Fn_710029F348");
-void MoveF7B8990(void* dst, void* src) __asm__("Fn_71007BA244");
-void DestroyF7B8990(void* e) __asm__("_Z13Destroy7B9B60P13Buffers7B9B60");
-void MoveG7B8990(void* dst, void* src) __asm__("Fn_71007BA550");
-void DestroyG7B8990(void* e) __asm__("_ZN13Buffers7B9BB07DestroyEv");
-void GrowOwned7B8990(void* a, s64 cap) __asm__("Fn_71007B9EBC");
-void GrowF7B8990(void* a, s64 cap) __asm__("Fn_71007BA040");
-void GrowG7B8990(void* a, s64 cap) __asm__("Fn_71007B9F74");
-void AddD7B8990(void* a, const void* name, const void* c0, const void* c1, const void* c2) __asm__("Fn_7100F45BC8");
-void AddE7B8990(void* a, const void* name, const void* c) __asm__("Fn_71007B9CFC");
-void InsertKey7B8990(void* a, void* at, const void* key) __asm__("Fn_71004E6234");
-void InitOwned7B8990(void* obj, void* ctx, const void* name, void* sink) __asm__("Fn_71003ECBAC");
-const void* CurveKeys7B8990(void* curve) __asm__("Fn_71007B9780");
-void CopyKeys7B8990(void* dst, const void* src) __asm__("_Z10Init14008CP9Obj14008CPh");
-u32 CurveA7B8990(void* curve) __asm__("_Z9Get7B9784P9Obj7B9784");
-u32 CurveB7B8990(void* curve) __asm__("Fn_71007B978C");
-void BuildSmall7B8990(void* out, const void* keys, s32 mode, u32 a, u32 b, f32 lo, f32 hi) __asm__("Fn_7100275680");
-void SetFromSmall7B8990(void* curve, const void* small) __asm__("Fn_71007B9794");
-void InsertFloats7B8990(void* a, void* at, s32 n, const f32* v, u64 z) __asm__("Fn_71005C79BC");
-void InsertShared7B8990(void* a, void* at, s32 n, const void* v, u64 z) __asm__("_Z10Init7B987CP9Obj7B987CmmPhmmmmffffffff");
+struct Curve;
+void CopyCurve(void* dst, const void* src) __asm__("Fn_710013FF44");
+void DeleteAsset(void* asset) __asm__("Fn_71007B9C80");
+void MoveTrack0(void* dst, void* src) __asm__("Fn_71007BA10C");
+void DestroyTrack0(void* e) __asm__("Fn_71007B9D78");
+void MoveTrack1(void* dst, void* src) __asm__("Fn_71007B9C10");
+void DestroyCurve(void* b) __asm__("Fn_710029F348");
+void MoveTrack2(void* dst, void* src) __asm__("Fn_71007BA244");
+void DestroyTrack2(void* e) __asm__("_Z13Destroy7B9B60P13Buffers7B9B60");
+void MoveTrack3(void* dst, void* src) __asm__("Fn_71007BA550");
+void DestroyTrack3(void* e) __asm__("_ZN13Buffers7B9BB07DestroyEv");
+void GrowAssets(void* a, s64 cap) __asm__("Fn_71007B9EBC");
+void GrowTracks2(void* a, s64 cap) __asm__("Fn_71007BA040");
+void GrowTracks3(void* a, s64 cap) __asm__("Fn_71007B9F74");
+void AddTrack0(void* a, const void* name, const void* c0, const void* c1, const void* c2) __asm__("Fn_7100F45BC8");
+void AddTrack1(void* a, const void* name, const void* c) __asm__("Fn_71007B9CFC");
+void InsertKey(void* a, void* at, const void* key) __asm__("Fn_71004E6234");
+void InitAsset(void* asset, void* loader, const void* file, void* key) __asm__("Fn_71003ECBAC");
+const void* CurveKeys(void* curve) __asm__("Fn_71007B9780");
+void CopyKeys(void* dst, const void* src) __asm__("_Z10Init14008CP9Obj14008CPh");
+u32 CurveValueA(void* curve) __asm__("_Z9Get7B9784P9Obj7B9784");
+u32 CurveValueB(void* curve) __asm__("Fn_71007B978C");
+void MakeCurve(void* out, const void* keys, s32 mode, u32 a, u32 b, f32 lo, f32 hi) __asm__("Fn_7100275680");
+void AssignCurve(void* curve, const void* src) __asm__("Fn_71007B9794");
+void InsertFloats(void* a, void* at, s32 n, const f32* v, u64 z) __asm__("Fn_71005C79BC");
+void InsertShared(void* a, void* at, s32 n, const void* v, u64 z) __asm__("_Z10Init7B987CP9Obj7B987CmmPhmmmmffffffff");
 
-extern u8 gDataVtbl7B8990[] __asm__("g_71017C6D20");
-extern void* gOwnedCtx7B8990 __asm__("g_7101874E00");
+extern u8 gRumbleDataVtbl[] __asm__("g_71017C6D20");
+extern void* gAssetLoader __asm__("g_7101874E00");
 
 // a curve with its keys (as Curve523AE4): default empty, frees heap keys
-struct LocalCurve7B8990 {
+struct LocalCurve {
     u64 m00;
     void* mInline;
     u32 mCount;
@@ -60,16 +60,16 @@ struct LocalCurve7B8990 {
     f32 mMax;
     u16 mFlags;
     u8 mMode;
-    LocalCurve7B8990()
+    LocalCurve()
         : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-__FLT_MAX__),
           mMax(__FLT_MAX__), mFlags(0), mMode(0) {}
-    ~LocalCurve7B8990() {
+    ~LocalCurve() {
         if (mInline != mKeys && mKeys)
             HeapFree(mKeys);
     }
 };
 
-struct KeyList7B8990 {
+struct KeyList {
     u8 _00[8];
     void* mInline;  // 0x08
     s32 mCount;     // 0x10
@@ -78,111 +78,131 @@ struct KeyList7B8990 {
     u8 _20[0x38];
 };
 
-struct Entry7B8990 {
-    u32 mKey;            // 0x000
+// a curve as a member
+struct CurveData {
+    u8 _00[0x20];
+    f32 mMin;  // 0x20
+    f32 mMax;  // 0x24
+    u8 _28[2];
+    s8 mMode;  // 0x2A
+    u8 _2B[5];
+};
+static_assert(sizeof(CurveData) == 0x30);
+
+struct Key20 {
+    u8 b[0x14];
+};
+
+struct RumbleEntry {
+    u32 mKey;               // 0x000
     u8 _004[0x10];
-    u8 mHead0[0x14];     // 0x014
-    u8 mHead1[0x14];     // 0x028
-    u8 mName[0x10];      // 0x03C (two words, unaligned)
+    Key20 mId0;             // 0x014
+    Key20 mId1;             // 0x028
+    u8 mFile[0x10];         // 0x03C (asset id, unaligned)
     u8 _04C[4];
-    u8 mCurve[0x20];     // 0x050
-    f32 mLo;             // 0x070
-    f32 mHi;             // 0x074
-    u8 _078[2];
-    s8 mMode;            // 0x07A
-    u8 _07B[0x320 - 0x7B];
-    f32 mF320;           // 0x320
-    f32 mF324;           // 0x324
-    bool mB328;          // 0x328
-    u8 mB329;            // 0x329
-    bool mB32A;          // 0x32A
-    bool mB32B;          // 0x32B
+    CurveData mCurves[15];  // 0x050: 0..3 only kind 2, 4 and 5 kinds 0 and 2, 6..13 kind 3, 14 every kind
+    f32 mF320;              // 0x320
+    f32 mF324;              // 0x324
+    bool mFromFile;         // 0x328
+    u8 mB329;               // 0x329
+    bool mB32A;             // 0x32A
+    bool mHalveCurve;       // 0x32B
     u8 _32C[4];
 };
-static_assert(sizeof(Entry7B8990) == 0x330);
-#define AT7B8990(e, off) ((u8*)(e) + (off))
+static_assert(sizeof(RumbleEntry) == 0x330);
 
-struct Config7B8990 {
+struct RumbleProps {
     u8 _00[0x18];
-    s32 mCount;            // 0x18
+    s32 mCount;             // 0x18
     u8 _1C[4];
-    Entry7B8990* mEntries;  // 0x20
-    f32 mOrder;            // 0x28
+    RumbleEntry* mEntries;  // 0x20
+    f32 mOrder;             // 0x28
 };
 
 template <typename T>
-struct Arr7B8990 {
+struct Arr {
     s32 mCount;
     s32 mCapacity;
     T* mData;
 };
-struct Rec14_7B8990 {
-    u8 b[0x14];
-};
 template <int N>
-struct Blob7B8990 {
+struct Blob {
     u8 b[N];
 };
 
-struct Data7B8990 {
-    Arr7B8990<Rec14_7B8990> mKeys;     // 0x00
-    Arr7B8990<u64> mRefs;              // 0x10
-    u64 m20;                           // 0x20
-    Arr7B8990<Blob7B8990<0xA0>> mD;    // 0x28
-    Arr7B8990<Blob7B8990<0x40>> mE;    // 0x38
-    Arr7B8990<Blob7B8990<0x188>> mF;   // 0x48
-    Arr7B8990<Blob7B8990<0x1E8>> mG;   // 0x58
+// a track of kind 2 (7 curves) or 3 (9 curves)
+template <int N>
+struct CurveTrack {
+    Key20 mId0;            // 0x00
+    Key20 mId1;            // 0x14
+    CurveData mCurves[N];  // 0x28
+    f32 mF320;             // the values of the entry
+    f32 mF324;
+    u8 mB329;
+    u8 _pad[7];
 };
-static_assert(sizeof(Data7B8990) == 0x68);
+static_assert(sizeof(CurveTrack<7>) == 0x188 && sizeof(CurveTrack<9>) == 0x1E8);
 
-struct Placement7B8990 {
+struct RumbleData {
+    Arr<Key20> mKeys;             // 0x00
+    Arr<u64> mTracks;             // 0x10
+    u64 m20;                      // 0x20
+    Arr<Blob<0xA0>> mTracks0;     // 0x28
+    Arr<Blob<0x40>> mTracks1;     // 0x38
+    Arr<CurveTrack<7>> mTracks2;  // 0x48
+    Arr<CurveTrack<9>> mTracks3;  // 0x58
+};
+static_assert(sizeof(RumbleData) == 0x68);
+
+struct EntityView {
     u8 _00[0x90];
-    u8* mSink;  // 0x90
+    u8* mAssetFile;  // 0x90
 };
 
-struct Self7B8990 {
+struct RumbleFilePlayer {
     u8 _00[0x20];
-    Placement7B8990* mPlacement;  // 0x20
+    EntityView* mEntity;           // 0x20
     u8 _28[8];
-    Config7B8990* mConfig;        // 0x30
-    TSharedPtr<Data7B8990> mData;  // 0x38
-    Arr7B8990<void*> mOwned;      // 0x48
+    RumbleProps* mProps;           // 0x30
+    TSharedPtr<RumbleData> mData;  // 0x38
+    Arr<void*> mAssets;            // 0x48
 };
 
-struct Sorted7B8990 {
+struct PlayerList {
     u8 _00[0x30];
-    s32 mCount;  // 0x30
+    s32 mCount;      // 0x30
     u8 _34[4];
-    f32* mKeys;  // 0x38
-    u8 mValues[8];  // 0x40
+    f32* mKeys;      // 0x38
+    u8 mValues[8];   // 0x40
     u8* mValueData;  // 0x48, 0x10 bytes per value
 };
 
-[[gnu::always_inline]] inline void FreeIf7B8990(void* p) {
+[[gnu::always_inline]] inline void FreeIf(void* p) {
     if (p)
         HeapFree(p);
 }
 
-[[gnu::always_inline]] inline s32 NewCap7B8990(s32 cap) {
+[[gnu::always_inline]] inline s32 NewCap(s32 cap) {
     return cap == 0 ? 4 : cap * 2;
 }
 
-void Rebuild7B8990(Self7B8990* self, u8* world) __asm__("Fn_71007B8990");
+void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) __asm__("Fn_71007B8990");
 
 // 0x71007B8990
-void Rebuild7B8990(Self7B8990* self, u8* world) {
+void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
     {
         u8* block = (u8*)operator new(0x78, "NA(0)", nullptr);
         *(s32*)(block + 8) = 1;
-        *(u8**)block = gDataVtbl7B8990;
+        *(u8**)block = gRumbleDataVtbl;
         memset(block + 0x10, 0, 0x68);
         self->mData.MoveFrom(
-            TSharedPtr<Data7B8990>((Data7B8990*)(block + 0x10), (RefCounted*)block, TSharedPtr<Data7B8990>::AdoptTag{}));
+            TSharedPtr<RumbleData>((RumbleData*)(block + 0x10), (RefCounted*)block,
+                                   TSharedPtr<RumbleData>::AdoptTag{}));
     }
-    // the owned list
+    // the assets
     {
-        s32 n = self->mConfig->mCount;
-        Arr7B8990<void*>& a = self->mOwned;
+        s32 n = self->mProps->mCount;
+        Arr<void*>& a = self->mAssets;
         if ((u32)a.mCapacity < (u32)n) {
             void** p = (void**)operator new[]((s64)n * 8, "NA(0)", nullptr);
             void** old = a.mData;
@@ -192,20 +212,20 @@ void Rebuild7B8990(Self7B8990* self, u8* world) {
                     old[i] = nullptr;
                 }
                 for (s64 i = 0; i < a.mCount; i++)
-                    DeleteOwned7B8990(&old[i]);
+                    DeleteAsset(&old[i]);
                 old = a.mData;
             }
-            FreeIf7B8990(old);
+            FreeIf(old);
             a.mData = p;
             a.mCapacity = n;
         }
     }
-    Data7B8990* d = self->mData.mPtr;
+    RumbleData* d = self->mData.mPtr;
     {
-        s32 n = self->mConfig->mCount;
+        s32 n = self->mProps->mCount;
         if ((u32)d->mKeys.mCapacity < (u32)n) {
-            Rec14_7B8990* p = (Rec14_7B8990*)operator new[]((s64)n * 0x14, "NA(0)", nullptr);
-            Rec14_7B8990* old = d->mKeys.mData;
+            Key20* p = (Key20*)operator new[]((s64)n * 0x14, "NA(0)", nullptr);
+            Key20* old = d->mKeys.mData;
             if (s64 c = d->mKeys.mCount) {
                 for (s64 i = 0; i < c; i++)
                     p[i] = old[i];
@@ -215,141 +235,141 @@ void Rebuild7B8990(Self7B8990* self, u8* world) {
             d->mKeys.mData = p;
             d->mKeys.mCapacity = n;
         }
-        if ((u32)d->mRefs.mCapacity < (u32)n) {
+        if ((u32)d->mTracks.mCapacity < (u32)n) {
             u64* p = (u64*)operator new[]((s64)n * 8, "NA(0)", nullptr);
-            u64* old = d->mRefs.mData;
-            if (s64 c = d->mRefs.mCount) {
+            u64* old = d->mTracks.mData;
+            if (s64 c = d->mTracks.mCount) {
                 for (s64 i = 0; i < c; i++)
                     p[i] = old[i];
-                old = d->mRefs.mData;
+                old = d->mTracks.mData;
             }
-            FreeIf7B8990(old);
-            d->mRefs.mData = p;
-            d->mRefs.mCapacity = n;
+            FreeIf(old);
+            d->mTracks.mData = p;
+            d->mTracks.mCapacity = n;
         }
     }
-#define RESERVE7B8990(arr, size, move, destroy)                                                  \
-    {                                                                                            \
-        Data7B8990* dd = self->mData.mPtr;                                                       \
-        s32 n = self->mConfig->mCount;                                                           \
-        if ((u32)dd->arr.mCapacity < (u32)n) {                                                   \
-            u8* p = (u8*)operator new[]((s64)n * (size), "NA(0)", nullptr);                      \
-            u8* old = (u8*)dd->arr.mData;                                                        \
-            if (s64 c = dd->arr.mCount) {                                                        \
-                for (s64 i = 0; i < c; i++)                                                      \
-                    move(p + i * (size), old + i * (size));                                      \
-                old = (u8*)dd->arr.mData;                                                        \
-                for (s64 i = 0, m = dd->arr.mCount; i < m; i++)                                  \
-                    destroy(old + i * (size));                                                   \
-                old = (u8*)dd->arr.mData;                                                        \
-            }                                                                                    \
-            FreeIf7B8990(old);                                                                   \
-            dd->arr.mData = (decltype(dd->arr.mData))p;                                          \
-            dd->arr.mCapacity = n;                                                               \
-        }                                                                                        \
+#define RESERVE_TRACKS(arr, size, move, destroy)                                                  \
+    {                                                                                             \
+        RumbleData* dd = self->mData.mPtr;                                                        \
+        s32 n = self->mProps->mCount;                                                             \
+        if ((u32)dd->arr.mCapacity < (u32)n) {                                                    \
+            u8* p = (u8*)operator new[]((s64)n * (size), "NA(0)", nullptr);                       \
+            u8* old = (u8*)dd->arr.mData;                                                         \
+            if (s64 c = dd->arr.mCount) {                                                         \
+                for (s64 i = 0; i < c; i++)                                                       \
+                    move(p + i * (size), old + i * (size));                                       \
+                old = (u8*)dd->arr.mData;                                                         \
+                for (s64 i = 0, m = dd->arr.mCount; i < m; i++)                                   \
+                    destroy(old + i * (size));                                                    \
+                old = (u8*)dd->arr.mData;                                                         \
+            }                                                                                     \
+            FreeIf(old);                                                                          \
+            dd->arr.mData = (decltype(dd->arr.mData))p;                                           \
+            dd->arr.mCapacity = n;                                                                \
+        }                                                                                         \
     }
-#define DESTROY_E7B8990(x) DestroySmallBuffer7B8990((x) + 0x10)
-    RESERVE7B8990(mD, 0xA0, MoveD7B8990, DestroyD7B8990)
-    RESERVE7B8990(mE, 0x40, MoveE7B8990, DESTROY_E7B8990)
-    RESERVE7B8990(mF, 0x188, MoveF7B8990, DestroyF7B8990)
-    RESERVE7B8990(mG, 0x1E8, MoveG7B8990, DestroyG7B8990)
+#define DESTROY_TRACK1(x) DestroyCurve((x) + 0x10)
+    RESERVE_TRACKS(mTracks0, 0xA0, MoveTrack0, DestroyTrack0)
+    RESERVE_TRACKS(mTracks1, 0x40, MoveTrack1, DESTROY_TRACK1)
+    RESERVE_TRACKS(mTracks2, 0x188, MoveTrack2, DestroyTrack2)
+    RESERVE_TRACKS(mTracks3, 0x1E8, MoveTrack3, DestroyTrack3)
 
-    Config7B8990* cfg = self->mConfig;
-    if (s32 n = cfg->mCount) {
-        for (Entry7B8990 *e = cfg->mEntries, *end = e + n; e != end; e++) {
+    RumbleProps* props = self->mProps;
+    if (s32 n = props->mCount) {
+        for (RumbleEntry *e = props->mEntries, *end = e + n; e != end; e++) {
             u32 kind;
             u32 index;
-            Data7B8990* dd = self->mData.mPtr;
-            if (e->mB328) {
+            RumbleData* dd = self->mData.mPtr;
+            if (e->mFromFile) {
                 if (!e->mB32A) {
-                    index = dd->mD.mCount;
-                    AddD7B8990(&dd->mD, e->mName, AT7B8990(e, 0x110), AT7B8990(e, 0x140), AT7B8990(e, 0x2F0));
+                    index = dd->mTracks0.mCount;
+                    AddTrack0(&dd->mTracks0, e->mFile, &e->mCurves[4], &e->mCurves[5], &e->mCurves[14]);
                     kind = 0;
                 } else {
-                    index = dd->mE.mCount;
-                    AddE7B8990(&dd->mE, e->mName, AT7B8990(e, 0x2F0));
+                    index = dd->mTracks1.mCount;
+                    AddTrack1(&dd->mTracks1, e->mFile, &e->mCurves[14]);
                     kind = 1;
                 }
             } else if (e->mB32A) {
-                Arr7B8990<Blob7B8990<0x1E8>>& g = dd->mG;
+                Arr<CurveTrack<9>>& g = dd->mTracks3;
                 if (g.mCount >= g.mCapacity)
-                    GrowG7B8990(&g, NewCap7B8990(g.mCapacity));
+                    GrowTracks3(&g, NewCap(g.mCapacity));
                 index = g.mCount;
                 g.mCount = index + 1;
-                u8* r = g.mData[(s32)index].b;
-                __builtin_memcpy(r, e->mHead0, 0x14);
-                __builtin_memcpy(r + 0x14, e->mHead1, 0x14);
+                CurveTrack<9>* r = &g.mData[(s32)index];
+                __builtin_memcpy(&r->mId0, &e->mId0, 0x14);
+                __builtin_memcpy(&r->mId1, &e->mId1, 0x14);
                 f32 f320 = e->mF320;
                 f32 f324 = e->mF324;
                 u8 b329 = e->mB329;
-                CopyCurve7B8990(r + 0x28, AT7B8990(e, 0x170));
-                CopyCurve7B8990(r + 0x58, AT7B8990(e, 0x1A0));
-                CopyCurve7B8990(r + 0x88, AT7B8990(e, 0x1D0));
-                CopyCurve7B8990(r + 0xB8, AT7B8990(e, 0x200));
-                CopyCurve7B8990(r + 0xE8, AT7B8990(e, 0x230));
-                CopyCurve7B8990(r + 0x118, AT7B8990(e, 0x260));
-                CopyCurve7B8990(r + 0x148, AT7B8990(e, 0x290));
-                CopyCurve7B8990(r + 0x178, AT7B8990(e, 0x2C0));
-                CopyCurve7B8990(r + 0x1A8, AT7B8990(e, 0x2F0));
-                *(f32*)(r + 0x1D8) = f320;
-                *(f32*)(r + 0x1DC) = f324;
-                r[0x1E0] = b329;
+                CopyCurve(&r->mCurves[0], &e->mCurves[6]);
+                CopyCurve(&r->mCurves[1], &e->mCurves[7]);
+                CopyCurve(&r->mCurves[2], &e->mCurves[8]);
+                CopyCurve(&r->mCurves[3], &e->mCurves[9]);
+                CopyCurve(&r->mCurves[4], &e->mCurves[10]);
+                CopyCurve(&r->mCurves[5], &e->mCurves[11]);
+                CopyCurve(&r->mCurves[6], &e->mCurves[12]);
+                CopyCurve(&r->mCurves[7], &e->mCurves[13]);
+                CopyCurve(&r->mCurves[8], &e->mCurves[14]);
+                r->mF320 = f320;
+                r->mF324 = f324;
+                r->mB329 = b329;
                 kind = 3;
             } else {
-                LocalCurve7B8990 local;
-                const void* c2 = AT7B8990(e, 0xB0);
-                const void* c3 = AT7B8990(e, 0xE0);
-                if (e->mB32B) {
-                    void* curve = e->mCurve;
-                    KeyList7B8990 keys;
-                    CopyKeys7B8990(&keys, CurveKeys7B8990(curve));
+                LocalCurve local;
+                const void* curve2 = &e->mCurves[2];
+                const void* curve3 = &e->mCurves[3];
+                if (e->mHalveCurve) {
+                    CurveData* curve = &e->mCurves[0];
+                    KeyList keys;
+                    CopyKeys(&keys, CurveKeys(curve));
                     for (s32 k = 0; k < keys.mCount; k++)
                         *(f32*)(keys.mData + 0x1C * k + 4) *= 0.5f;
-                    f32 lo = e->mLo;
-                    f32 hi = e->mHi;
-                    s32 mode = e->mMode;
-                    u32 a = CurveA7B8990(curve);
-                    u32 b = CurveB7B8990(curve);
-                    Blob7B8990<0x30> small;
-                    BuildSmall7B8990(&small, &keys, mode, a, b, lo, hi);
-                    SetFromSmall7B8990(&local, &small);
-                    DestroySmallBuffer7B8990(&small);
+                    f32 lo = curve->mMin;
+                    f32 hi = curve->mMax;
+                    s32 mode = curve->mMode;
+                    u32 a = CurveValueA(curve);
+                    u32 b = CurveValueB(curve);
+                    Blob<0x30> small;
+                    MakeCurve(&small, &keys, mode, a, b, lo, hi);
+                    AssignCurve(&local, &small);
+                    DestroyCurve(&small);
                     if (keys.mData != keys.mInline)
                         Free(keys.mData);
-                    c2 = &local;
-                    c3 = AT7B8990(e, 0x80);
+                    curve2 = &local;
+                    curve3 = &e->mCurves[1];
                 }
-                Data7B8990* d2 = self->mData.mPtr;
-                Arr7B8990<Blob7B8990<0x188>>& f = d2->mF;
+                RumbleData* d2 = self->mData.mPtr;
+                Arr<CurveTrack<7>>& f = d2->mTracks2;
                 if (f.mCount >= f.mCapacity)
-                    GrowF7B8990(&f, NewCap7B8990(f.mCapacity));
+                    GrowTracks2(&f, NewCap(f.mCapacity));
                 index = f.mCount;
                 f.mCount = index + 1;
-                u8* r = f.mData[(s32)index].b;
-                __builtin_memcpy(r, e->mHead0, 0x14);
+                CurveTrack<7>* r = &f.mData[(s32)index];
+                __builtin_memcpy(&r->mId0, &e->mId0, 0x14);
                 f32 f320 = e->mF320;
                 f32 f324 = e->mF324;
                 u8 b329 = e->mB329;
-                __builtin_memcpy(r + 0x14, e->mHead1, 0x14);
-                CopyCurve7B8990(r + 0x28, e->mCurve);
-                CopyCurve7B8990(r + 0x58, AT7B8990(e, 0x80));
-                CopyCurve7B8990(r + 0x88, c2);
-                CopyCurve7B8990(r + 0xB8, c3);
-                CopyCurve7B8990(r + 0xE8, AT7B8990(e, 0x110));
-                CopyCurve7B8990(r + 0x118, AT7B8990(e, 0x140));
-                CopyCurve7B8990(r + 0x148, AT7B8990(e, 0x2F0));
-                *(f32*)(r + 0x178) = f320;
-                *(f32*)(r + 0x17C) = f324;
-                r[0x180] = b329;
+                __builtin_memcpy(&r->mId1, &e->mId1, 0x14);
+                CopyCurve(&r->mCurves[0], &e->mCurves[0]);
+                CopyCurve(&r->mCurves[1], &e->mCurves[1]);
+                CopyCurve(&r->mCurves[2], curve2);
+                CopyCurve(&r->mCurves[3], curve3);
+                CopyCurve(&r->mCurves[4], &e->mCurves[4]);
+                CopyCurve(&r->mCurves[5], &e->mCurves[5]);
+                CopyCurve(&r->mCurves[6], &e->mCurves[14]);
+                r->mF320 = f320;
+                r->mF324 = f324;
+                r->mB329 = b329;
                 kind = 2;
             }
             // the key, sorted, with the kind and index alongside
-            Data7B8990* kd = self->mData.mPtr;
-            Rec14_7B8990* first = kd->mKeys.mData;
-            Rec14_7B8990* pos = first;
+            RumbleData* kd = self->mData.mPtr;
+            Key20* first = kd->mKeys.mData;
+            Key20* pos = first;
             for (s64 c = kd->mKeys.mCount; c > 0;) {
                 s64 half = (u64)c >> 1;
-                Rec14_7B8990* mid = pos + half;
+                Key20* mid = pos + half;
                 if (*(u32*)mid < e->mKey) {
                     pos = mid + 1;
                     c = c - half - 1;
@@ -357,16 +377,16 @@ void Rebuild7B8990(Self7B8990* self, u8* world) {
                     c = half;
                 }
             }
-            u64* at = kd->mRefs.mData + (pos - first);
-            InsertKey7B8990(&kd->mKeys, pos, e);
+            u64* at = kd->mTracks.mData + (pos - first);
+            InsertKey(&kd->mKeys, pos, e);
             {
-                Arr7B8990<u64>& r = kd->mRefs;
+                Arr<u64>& r = kd->mTracks;
                 s64 cnt = r.mCount;
                 u64 v = (u64)kind | (u64)index << 32;
                 u64* data = r.mData;
                 s64 i = at - data;
                 if (cnt + 1 > r.mCapacity) {
-                    s64 cap = NewCap7B8990(r.mCapacity);
+                    s64 cap = NewCap(r.mCapacity);
                     while (cap < cnt + 1)
                         cap *= 2;
                     u64* p = cap * 8 ? (u64*)operator new[](cap * 8, "NA(0)", nullptr) : nullptr;
@@ -386,27 +406,27 @@ void Rebuild7B8990(Self7B8990* self, u8* world) {
                 }
                 r.mCount = r.mCount + 1;
             }
-            // a named entry gets an owned object
-            void* ctx = gOwnedCtx7B8990;
-            u8* sink = self->mPlacement->mSink;
-            void* obj = nullptr;
+            // an entry with a file gets a loaded asset
+            void* loader = gAssetLoader;
+            u8* assetFile = self->mEntity->mAssetFile;
+            void* asset = nullptr;
             u64 n0, n1;
-            __builtin_memcpy(&n0, e->mName, 8);
-            __builtin_memcpy(&n1, e->mName + 8, 8);
+            __builtin_memcpy(&n0, e->mFile, 8);
+            __builtin_memcpy(&n1, e->mFile + 8, 8);
             if (n0 || n1) {
-                obj = operator new(0x20, "NA(0)", nullptr);
-                InitOwned7B8990(obj, ctx, e->mName, sink + 0x10);
+                asset = operator new(0x20, "NA(0)", nullptr);
+                InitAsset(asset, loader, e->mFile, assetFile + 0x10);
             }
-            Arr7B8990<void*>& o = self->mOwned;
+            Arr<void*>& o = self->mAssets;
             if (o.mCount >= o.mCapacity)
-                GrowOwned7B8990(&o, NewCap7B8990(o.mCapacity));
+                GrowAssets(&o, NewCap(o.mCapacity));
             s32 oc = o.mCount;
             o.mCount = oc + 1;
-            o.mData[oc] = obj;
+            o.mData[oc] = asset;
         }
     }
-    f32 order = self->mConfig->mOrder;
-    Sorted7B8990* list = *(Sorted7B8990**)(world + 0x6F02D8);
+    f32 order = self->mProps->mOrder;
+    PlayerList* list = *(PlayerList**)(world + 0x6F02D8);
     f32* keys = list->mKeys;
     f32* pos = keys;
     for (s64 c = list->mCount; c > 0;) {
@@ -420,6 +440,6 @@ void Rebuild7B8990(Self7B8990* self, u8* world) {
         }
     }
     u8* vat = list->mValueData + (pos - keys) * 0x10;
-    InsertFloats7B8990(&list->mCount, pos, 1, &order, 0);
-    InsertShared7B8990(list->mValues, vat, 1, &self->mData, 0);
+    InsertFloats(&list->mCount, pos, 1, &order, 0);
+    InsertShared(list->mValues, vat, 1, &self->mData, 0);
 }

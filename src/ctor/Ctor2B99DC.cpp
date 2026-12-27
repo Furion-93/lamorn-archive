@@ -90,7 +90,7 @@ void Init2B99DC(Obj2B99DC* self, u8* a1, u64 a2, f32 f0) {
                 if (!(v0 != 0)) {
                     self->mUnk556 = 0x1;
                     u32 v1 = self->mUnkC8;
-                    u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+                    u64 t0 = (u32)v1 & 0x1FFFFu;
                     u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
                     u64 t2 = (u64)((u8*)t1) + 0x570160ull;
                     u64 v2 = At<u64>((void*)t2, 0x0);
@@ -132,7 +132,7 @@ void Init2B99DC(Obj2B99DC* self, u8* a1, u64 a2, f32 f0) {
                     }
                 }
                 u32 v19 = self->mUnkC8;
-                u64 t10 = (u64)((u64)v19 & 0x1FFFFull);
+                u64 t10 = (u32)v19 & 0x1FFFFu;
                 u64 t12 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t10];
                 u64 v20 = At<u64>((void*)t12, 0x0);
                 u64 v21 = At<u64>((void*)v20, 0x0);
@@ -145,7 +145,7 @@ void Init2B99DC(Obj2B99DC* self, u8* a1, u64 a2, f32 f0) {
                 At<u64>((void*)v24, 0x4F8) = 0x0;
                 At<u64>((void*)v24, 0x4F0) = 0x0;
                 u32 v25 = self->mUnkDC;
-                u64 t13 = (u64)((u64)v25 & 0x1FFFFull);
+                u64 t13 = (u32)v25 & 0x1FFFFu;
                 u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                 u64 v26 = At<u64>((void*)t15, 0x0);
                 u64 v27 = At<u64>((void*)v26, 0x0);
@@ -196,8 +196,8 @@ void Init2B99DC(Obj2B99DC* self, u8* a1, u64 a2, f32 f0) {
             if (!(v35 != 0)) {
                 u32 v36 = self->mUnkE4;
                 if (!((u32)(v36 + 0x1u) == 0)) {
-                    u64 t31 = (u64)((u64)v36 & 0x1FFFFull);
-                    u64 t32 = (u64)((u64)(u64)a1 + (t31 << 4));
+                    u64 t31 = (u32)v36 & 0x1FFFFu;
+                    u64 t32 = (u64)&((u8 (*)[16])((u64)a1))[t31];
                     u64 t33 = (u64)((u8*)t32) + 0x570160ull;
                     u64 v37 = At<u64>((void*)t33, 0x0);
                     if (!(v37 == 0)) {
@@ -288,8 +288,8 @@ void Init2B99DC(Obj2B99DC* self, u8* a1, u64 a2, f32 f0) {
             f32 v63 = At<f32>((void*)v62, 0xA4);
             u32 v64 = self->mUnkC8;
             self->mUnk556 = 0x0;
-            u64 t40 = (u64)((u64)v64 & 0x1FFFFull);
-            u64 t41 = (u64)((u64)(u64)a1 + (t40 << 4));
+            u64 t40 = (u32)v64 & 0x1FFFFu;
+            u64 t41 = (u64)&((u8 (*)[16])((u64)a1))[t40];
             self->mUnk49C = v63;
             u64 t42 = (u64)((u8*)t41) + 0x570160ull;
             u64 v65 = At<u64>((void*)t42, 0x0);

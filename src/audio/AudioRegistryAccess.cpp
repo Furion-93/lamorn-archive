@@ -8,15 +8,15 @@ struct RegistryUser {
     AudioRegistryOwner* mOwner;
     u8 mLock[0x20];  // nn::os::ReaderWriterLockType
 };
-typedef RegistryUser<0x1B8> AudioRegistry1B8;
-typedef RegistryUser<0x1C8> AudioRegistry1C8;
+typedef RegistryUser<0x1B8> RegistryUserA;
+typedef RegistryUser<0x1C8> RegistryUserB;
 
-bool RemoveDCDF78(AudioRegistry1B8* self, u64 handle) __asm__("Fn_7100DCDF78");
-bool ContainsDCDFF8(AudioRegistry1C8* self, u64 handle) __asm__("Fn_7100DCDFF8");
-bool ContainsDCE078(AudioRegistry1B8* self, u64 handle) __asm__("Fn_7100DCE078");
+bool Remove(RegistryUserA* self, u64 handle) __asm__("Fn_7100DCDF78");
+bool Contains(RegistryUserB* self, u64 handle) __asm__("Fn_7100DCDFF8");
+bool Contains(RegistryUserA* self, u64 handle) __asm__("Fn_7100DCE078");
 
 // 0x7100DCDF78
-bool RemoveDCDF78(AudioRegistry1B8* self, u64 handle) {  // hot
+bool Remove(RegistryUserA* self, u64 handle) {  // hot
     nn::os::ReaderWriterLockType* lock = (nn::os::ReaderWriterLockType*)self->mLock;
     nn::os::AcquireWriteLock(lock);
     AudioRegistry* registry = nullptr;
@@ -27,7 +27,7 @@ bool RemoveDCDF78(AudioRegistry1B8* self, u64 handle) {  // hot
 }
 
 // 0x7100DCDFF8
-bool ContainsDCDFF8(AudioRegistry1C8* self, u64 handle) {  // hot
+bool Contains(RegistryUserB* self, u64 handle) {  // hot
     nn::os::ReaderWriterLockType* lock = (nn::os::ReaderWriterLockType*)self->mLock;
     nn::os::AcquireReadLock(lock);
     AudioRegistry* registry = nullptr;
@@ -38,7 +38,7 @@ bool ContainsDCDFF8(AudioRegistry1C8* self, u64 handle) {  // hot
 }
 
 // 0x7100DCE078
-bool ContainsDCE078(AudioRegistry1B8* self, u64 handle) {  // hot
+bool Contains(RegistryUserA* self, u64 handle) {  // hot
     nn::os::ReaderWriterLockType* lock = (nn::os::ReaderWriterLockType*)self->mLock;
     nn::os::AcquireReadLock(lock);
     AudioRegistry* registry = nullptr;

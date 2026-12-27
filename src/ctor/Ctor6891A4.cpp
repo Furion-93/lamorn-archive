@@ -62,7 +62,7 @@ u32 Init6891A4(Obj6891A4* self, u64 a1, u8* a2, f32 f0) {
         m0 = 0;
     } else {
         u32 v11 = self->mUnk134;
-        u64 t6 = (u64)((u64)v11 & 0x1FFFFull);
+        u64 t6 = (u32)v11 & 0x1FFFFu;
         u8* t7 = (u8*)((u64)((Stride<16>*)(u64)a1 + t6));
         u8* t8 = (u8*)((u64)(t7) + 0x570160ull);
         u64 v12 = At<u64>(t8, 0);

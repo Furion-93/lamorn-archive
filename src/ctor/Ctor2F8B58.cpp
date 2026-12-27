@@ -151,7 +151,7 @@ Floats3f Fn_71002F8B58(Obj2F8B58* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2) 
     u32 v13 = At<u32>((void*)v3, 0x7AC);
     u64 m55;
     u64 m66;
-    u64 m76;
+    u32 m76;
     if (v13 == 0x1344B4AAu) {
         m55 = m28;
         goto tail2;

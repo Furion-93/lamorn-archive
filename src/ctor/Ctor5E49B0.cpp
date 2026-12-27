@@ -20,7 +20,7 @@ u32 Get5E49B0(Obj5E49B0* self, u8* a1, u8* a2) {
     u32 v2 = At<u32>(r0, 0x18);
     u8* r1 = (u8*)Fn_71005E4AFC((u8*)a1 + 0x38, 6);
     u64 v3 = (u64)(s32)At<u32>(r1, 0);
-    u64 m25;
+    u32 m25;
     if ((u32)v3 == 0) {
         m25 = 0;
     } else {

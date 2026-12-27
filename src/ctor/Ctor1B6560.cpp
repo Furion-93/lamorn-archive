@@ -334,7 +334,7 @@ void Init1B6560(Obj1B6560* self, u8* a1, f32 f0) {
     tail3:;
     u32 v53 = At<u32>((void*)m191, 0x0);
     if (!((u32)(v53 + 0x1u) == 0)) {
-        u64 t35 = (u64)((u64)v53 & 0x1FFFFull);
+        u64 t35 = (u32)v53 & 0x1FFFFu;
         u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
         u64 v54 = At<u64>((void*)t37, 0x0);
         if (!(v54 == 0)) {
@@ -643,7 +643,7 @@ void Init1B6560(Obj1B6560* self, u8* a1, f32 f0) {
                                         tail14:;
                                         u32 v127 = At<u32>((void*)m301, 0x0);
                                         if (!((u32)(v127 + 0x1u) == 0)) {
-                                            u64 t53 = (u64)((u64)v127 & 0x1FFFFull);
+                                            u64 t53 = (u32)v127 & 0x1FFFFu;
                                             u64 t55 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t53];
                                             u64 v128 = At<u64>((void*)t55, 0x0);
                                             if (!(v128 == 0)) {

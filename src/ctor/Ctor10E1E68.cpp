@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 void _ZN10SmallArrayI15GameVariableRefLi32EE13MoveToHeapForEm(void*,
                                                               u64) __asm__("_ZN10SmallArrayI15GameVariableRefLi32EE13MoveToHeapForEm");
@@ -19,24 +20,20 @@ u64 Fn_71010E1E68(Obj10E1E68* self, u64 a1, u64 a2, u64 a3) __asm__("Fn_71010E1E
 // 0x71010E1E68
 u64 Fn_71010E1E68(Obj10E1E68* self, u64 a1, u64 a2, u64 a3) {
     u64 v0 = self->mUnk2A0;
-    u64 t0 = (u64)a1 - v0;
-    u64 t1 = (s64)t0 >> 2;
-    u64 t2 = t1 * 0xCCCCCCCCCCCCCCCDull;
-    u64 t3 = (u64)a3 - (u64)a2;
-    u64 t4 = (s64)t3 >> 2;
-    u64 t5 = t4 * 0xCCCCCCCCCCCCCCCDull;
+    s64 t2 = (Words<0x14>*)a1 - (Words<0x14>*)v0;
+    u64 t5 = (u64)((Words<0x14>*)a3 - (Words<0x14>*)a2);
     u64 v1 = (u64)(s32)self->mUnk00;
     u64 t6 = v1 + (u64)(s32)(u32)t5;
     self->mUnk00 = (u32)t6;
     _ZN10SmallArrayI15GameVariableRefLi32EE13MoveToHeapForEm(self, t6);
     u32 v2 = self->mUnk04;
     if (v2 == 0) {
-        u64 t7 = (u64)((u64)((u8*)self + 0x8) + t2 * 0x14ull);
+        u64 t7 = (u64)&((Words<0x14>*)((u8*)self + 0x8))[t2];
         u64 t8 = t7 + 4;
         return Fn_71010E1F28((u8*)self + 0x8, t8, a2, a3);
     }
     u64 v3 = self->mUnk298;
-    u64 t9 = v3 + t2 * 0x14ull;
+    u64 t9 = (u64)&((Words<0x14>*)v3)[t2];
     u64 r2 = Fn_71010E1FD0((u8*)self + 0x290, t9, t5, a2);
     u64 v4 = self->mUnk298;
     self->mUnk2A0 = v4;

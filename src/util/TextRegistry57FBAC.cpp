@@ -1,8 +1,7 @@
-// Registers a text source with a registry (under its mutex): a source is added once (by its 16-byte key);
-// then every string of the source's table for the current language and region (falling back to the
-// language's default region) is hashed by its name (CRC-32 without the final inversion) and, when the hash
-// is new, inserted into the sorted hash map together with a copy of the UTF-16 text and the source's key.
-// Called from Init57EE30. Names are guesses.
+// The texts of the game in the current language, found by the CRC-32 of their key. A text file comes with one table for
+// each language and region (they are MSBT files: labels, which name the texts, and the texts themselves). Adding a file
+// copies every text of the right table whose key is not known yet. 0x710057EE30 reads a file and adds it. Names are
+// guesses.
 // M: equiv (generated inputs) INCONCLUSIVE without notes, 85 % / 82 % covered; breaks are caught.
 #include "util/Heap.h"
 #include "util/Mutex.h"
@@ -12,41 +11,41 @@ void Free(void* ptr);  // 0x7100002A38
 void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-extern const u32 gLanguage57FBAC __asm__("g_7101825004");  // 0x7101825004
-extern const u32 gRegion57FBAC __asm__("g_7101825008");    // 0x7101825008
-extern const u32 kCrcTable57FBAC[256] __asm__("g_71013C416C");  // 0x71013C416C
-extern const u16 kEmpty57FBAC[] __asm__("g_71013BF992");    // 0x71013BF992, u""
-extern const u16 kInvalid57FBAC[] __asm__("g_71013CED44");  // 0x71013CED44, u"<I..."
-extern const s32 kTerm57FBAC[3] __asm__("g_71013CEDC0");    // 0x71013CEDC0, -1 -2 -4 per character size
+extern const u32 gRegion __asm__("g_7101825004");    // 0x7101825004, see GetLanguageRegion
+extern const u32 gLanguage __asm__("g_7101825008");  // 0x7101825008, see GetLanguage
+extern const u32 kCrcTable[256] __asm__("g_71013C416C");  // 0x71013C416C
+extern const u16 kEmptyText16[] __asm__("g_71013BF992");    // 0x71013BF992, u""
+extern const u16 kInvalidIndex[] __asm__("g_71013CED44");  // 0x71013CED44, u"<Invalid Index>"
+extern const s32 kTerminatorSize[3] __asm__("g_71013CEDC0");    // 0x71013CEDC0, negative, by mEncoding
 
-// UTF-16 text with a shared, reference counted buffer
-struct TextBuf57FBAC {
+// the buffer of a UTF-16 text, shared and counted
+struct Text16Buffer {
     u64 mCapacity;  // 0x00, in characters
     s32 mRefs;      // 0x08
     u32 _0C;
-    u16 mData[1];   // 0x10
+    u16 mData[1];  // 0x10
 };
 
-struct Text57FBAC {
+struct Text16 {
     const u16* mData;
-    TextBuf57FBAC* mBuf;  // 0x08
-    s64 mLength;          // 0x10
+    Text16Buffer* mBuf;  // 0x08
+    s64 mLength;         // 0x10
 
-    static TextBuf57FBAC* Alloc(u64 capacity) {
-        TextBuf57FBAC* buf = (TextBuf57FBAC*)operator new[](capacity * 2 + 0x10, "NA(0)", nullptr);
+    static Text16Buffer* Alloc(u64 capacity) {
+        Text16Buffer* buf = (Text16Buffer*)operator new[](capacity * 2 + 0x10, "NA(0)", nullptr);
         buf->mCapacity = capacity;
         buf->mRefs = 1;
         return buf;
     }
     // n copies of c
-    Text57FBAC(s64 n, u16 c) {
+    Text16(s64 n, u16 c) {
         if (n == 0) {
-            mData = kEmpty57FBAC;
+            mData = kEmptyText16;
             mBuf = nullptr;
             mLength = 0;
             return;
         }
-        TextBuf57FBAC* buf = Alloc(n + 1);
+        Text16Buffer* buf = Alloc(n + 1);
         u16* data = buf->mData;
         data[0] = 0;
 #pragma nounroll
@@ -57,11 +56,11 @@ struct Text57FBAC {
         mBuf = buf;
         mLength = n;
     }
-    Text57FBAC(const u16* data, TextBuf57FBAC* buf, s64 length) : mData(data), mBuf(buf), mLength(length) {}
-    Text57FBAC(const Text57FBAC& other) : mData(other.mData), mBuf(other.mBuf), mLength(other.mLength) {
+    Text16(const u16* data, Text16Buffer* buf, s64 length) : mData(data), mBuf(buf), mLength(length) {}
+    Text16(const Text16& other) : mData(other.mData), mBuf(other.mBuf), mLength(other.mLength) {
         __atomic_add_fetch(&mBuf->mRefs, 1, __ATOMIC_SEQ_CST);
     }
-    ~Text57FBAC() {
+    ~Text16() {
         if (mBuf && __atomic_sub_fetch(&mBuf->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
             HeapFree(mBuf);
     }
@@ -81,7 +80,7 @@ struct Text57FBAC {
                 } while (capacity < need);
             }
         }
-        TextBuf57FBAC* buf = Alloc(capacity);
+        Text16Buffer* buf = Alloc(capacity);
         u16* data = buf->mData;
         if (mLength != 0) {
 #pragma nounroll
@@ -89,7 +88,7 @@ struct Text57FBAC {
                 data[i] = mData[i];
         }
         data[mLength] = 0;
-        if (TextBuf57FBAC* old = mBuf) {
+        if (Text16Buffer* old = mBuf) {
             if (__atomic_sub_fetch(&old->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
                 Free(old);
         }
@@ -103,24 +102,26 @@ struct Text57FBAC {
     }
 };
 
-struct Key57FBAC {
+// GUID of a text file
+struct TextFileId {
     u64 a, b;
 };
 
-struct Record57FBAC {
-    Text57FBAC mText;  // 0x00
-    Key57FBAC mKey;    // 0x18
+struct TextRecord {
+    Text16 mText;      // 0x00
+    TextFileId mFile;  // 0x18, where it is from
 
-    Record57FBAC(const Text57FBAC& text, const Key57FBAC& key) : mText(text), mKey(key) {}
-    Record57FBAC(Record57FBAC&& other) : mText(other.mText.mData, other.mText.mBuf, other.mText.mLength), mKey(other.mKey) {
-        other.mText.mData = kEmpty57FBAC;
+    TextRecord(const Text16& text, const TextFileId& file) : mText(text), mFile(file) {}
+    TextRecord(TextRecord&& other)
+        : mText(other.mText.mData, other.mText.mBuf, other.mText.mLength), mFile(other.mFile) {
+        other.mText.mData = kEmptyText16;
         other.mText.mBuf = nullptr;
         other.mText.mLength = 0;
     }
 };
-static_assert(sizeof(Record57FBAC) == 0x28);
+static_assert(sizeof(TextRecord) == 0x28);
 
-struct KeyVector57FBAC {
+struct HashVector {
     s32 mCount;
     s32 mCapacity;
     u32* mData;  // 0x08
@@ -128,99 +129,104 @@ struct KeyVector57FBAC {
     void Grow2(u64 n) __asm__("_ZN13U32GrowVector5Grow2Em");  // 0x7100059E90
 };
 
-struct RecordArray57FBAC {
+struct TextRecordVector {
     s32 mCount;
     s32 mCapacity;
-    Record57FBAC* mData;  // 0x08
+    TextRecord* mData;  // 0x08
 };
 
-struct SourceVector57FBAC {
+struct TextFileIdVector {
     s32 mCount;
     s32 mCapacity;
-    Key57FBAC* mData;  // 0x08
+    TextFileId* mData;  // 0x08
 };
 
-void ReserveKeys57FBAC(KeyVector57FBAC* self, size_t capacity) __asm__("_ZN11ConfigArray7ReserveEm");  // 0x7100647B74
-void ReserveRecords57FBAC(RecordArray57FBAC* self, u64 capacity) __asm__("Fn_7100580718");  // 0x7100580718
-void GrowRecords57FBAC(RecordArray57FBAC* self) __asm__("Fn_71005809D0");  // 0x71005809D0, room for one more
-void ReserveSources57FBAC(SourceVector57FBAC* self, u64 capacity) __asm__("fn_710058067C");  // 0x710058067C
+void ReserveHashes(HashVector* self, size_t capacity) __asm__("_ZN11ConfigArray7ReserveEm");  // 0x7100647B74
+void ReserveRecords(TextRecordVector* self, u64 capacity) __asm__("Fn_7100580718");  // 0x7100580718
+void GrowRecords(TextRecordVector* self) __asm__("Fn_71005809D0");  // 0x71005809D0, room for one more
+void ReserveFiles(TextFileIdVector* self, u64 capacity) __asm__("fn_710058067C");  // 0x710058067C
 
-struct StringEntry57FBAC {
-    const s32* mData;  // count, then the offset of each string
+// a block of the file
+struct TextBlock {
+    const s32* mData;  // of the texts: the count, then the offset of each one
     u32 _08;
-    u32 mSize;  // 0x0C, the end of the last string
+    u32 mSize;  // 0x0C
     u64 _10;
 };
 
-struct StringTable57FBAC {
+struct TextTable {
     u8 _00[0x10];
-    s8 mCharKind;  // 0x10, 0..2: 1, 2 or 4 bytes
+    s8 mEncoding;  // 0x10, 0 to 2: UTF-8, UTF-16, UTF-32
     u8 _11[7];
-    StringEntry57FBAC* mEntries;  // 0x18
-    u8 _20[4];
-    s32 mEntry;  // 0x24, -1: none
+    TextBlock* mBlocks;  // 0x18
+    s32 mLabelBlock;     // 0x20
+    s32 mTextBlock;      // 0x24, -1: none
 
-    const u16* Text(s64 i) const {
-        if (mEntry == -1)
+    const u16* GetText(s64 i) const {
+        if (mTextBlock == -1)
             return nullptr;
-        const s32* data = mEntries[mEntry].mData;
+        const s32* data = mBlocks[mTextBlock].mData;
         if (i >= data[0])
             return nullptr;
         return (const u16*)((const u8*)data + (u32)data[i + 1]);
     }
-    s32 Length(s64 i) const {
-        if (mEntry == -1)
+    // in characters, without the end
+    s32 GetLength(s64 i) const {
+        if (mTextBlock == -1)
             return -1;
-        const s32* data = mEntries[mEntry].mData;
+        const s32* data = mBlocks[mTextBlock].mData;
         if (i >= data[0])
             return -1;
-        if ((u32)mCharKind > 2)
+        if ((u32)mEncoding > 2)
             return -1;
-        s32 end = i + 1 < data[0] ? data[i + 2] : mEntries[mEntry].mSize;
-        return (end - data[i + 1] + kTerm57FBAC[mCharKind]) >> 1;
+        s32 end = i + 1 < data[0] ? data[i + 2] : mBlocks[mTextBlock].mSize;
+        return (end - data[i + 1] + kTerminatorSize[mEncoding]) >> 1;
     }
 };
 
-struct NameBuf57FBAC {
+struct NameBuffer {
     void* unk00;
     s32 refCount;  // 0x08
 };
 
-struct Name57FBAC {
+struct Name {
     const char* mData;
-    NameBuf57FBAC* mBuf;  // 0x08
-    u64 mLength;         // 0x10
+    NameBuffer* mBuf;  // 0x08
+    u64 mLength;       // 0x10
 
-    ~Name57FBAC() {
+    ~Name() {
         if (mBuf && __atomic_sub_fetch(&mBuf->refCount, 1, __ATOMIC_SEQ_CST) == 0)
             HeapFree(mBuf);
     }
 };
 
-struct TextSource57FBAC {
-    Key57FBAC mKey;                   // 0x00
-    StringTable57FBAC* mTables[72];   // 0x10, language * 12 + region
+struct TextFile {
+    enum { kNumLanguages = 12 };
 
-    StringTable57FBAC* Table(u32 language, u32 region) {
-        s32 i = language * 12 + region;
+    TextFileId mId;          // 0x00
+    TextTable* mTables[72];  // 0x10, region * kNumLanguages + language
+
+    // that of the main language of the region when there is none for this one
+    TextTable* GetTable(u32 region, u32 language) {
+        s32 i = region * kNumLanguages + language;
         if (!mTables[i]) {
-            switch (language) {
-            case 0:
+            switch (region) {
+            case 0:  // Japan: Japanese
                 i = 0;
                 break;
-            case 1:
+            case 1:  // Americas, Europe and the unused region 3: English
             case 2:
             case 3:
-                i = language * 12 | 1;
+                i = region * kNumLanguages | 1;
                 break;
-            case 4:
-                i = 57;
+            case 4:  // China: simplified Chinese
+                i = 4 * kNumLanguages + 9;
                 break;
-            case 5:
-                i = 71;
+            case 5:  // Korea: Korean
+                i = 5 * kNumLanguages + 11;
                 break;
-            default:
-                i = 13;
+            default:  // English of the Americas
+                i = 1 * kNumLanguages + 1;
                 break;
             }
         }
@@ -228,16 +234,19 @@ struct TextSource57FBAC {
     }
 };
 
-Name57FBAC NameOf57FBAC(TextSource57FBAC* source, u32 language, u32 region, u32 i) __asm__("_Z10Init5804E0P9Obj5804E0mmm");  // 0x71005804E0
+// the label of a text
+Name GetTextKey(TextFile* file, u32 region, u32 language, u32 i)
+    __asm__("_Z10Init5804E0P9Obj5804E0mmm");  // 0x71005804E0
 
-struct TextRegistry57FBAC {
-    KeyVector57FBAC mHashes;        // 0x00
-    RecordArray57FBAC mRecords;     // 0x10
+struct TextRegistry {
+    HashVector mHashes;         // 0x00
+    TextRecordVector mRecords;  // 0x10
     u8 _20[8];
-    SourceVector57FBAC mSources;    // 0x28
-    nn::os::MutexType mMutex;       // 0x38
+    TextFileIdVector mFiles;   // 0x28
+    nn::os::MutexType mMutex;  // 0x38
 
-    Record57FBAC* Find(u32 hash) {
+    // null when there is none with that key
+    TextRecord* Find(u32 hash) {
         u32* first = mHashes.mData;
         u32* end = first + mHashes.mCount;
         s64 len = end - first;
@@ -267,10 +276,10 @@ struct TextRegistry57FBAC {
             capacity = next;
             next <<= 1;
         } while (capacity < need);
-        ReserveKeys57FBAC(&mHashes, capacity);
-        ReserveRecords57FBAC(&mRecords, capacity);
+        ReserveHashes(&mHashes, capacity);
+        ReserveRecords(&mRecords, capacity);
     }
-    void Insert(u32 hash, Record57FBAC&& record) {
+    void Insert(u32 hash, TextRecord&& record) {
         u32* first = mHashes.mData;
         s64 n = mHashes.mCount;
         u32* it = first;
@@ -286,7 +295,7 @@ struct TextRegistry57FBAC {
             }
         }
         s64 idx = it - first;
-        Record57FBAC* slot = mRecords.mData + idx;
+        TextRecord* slot = mRecords.mData + idx;
         if ((u32)(n + 1) > (u32)mHashes.mCapacity)
             mHashes.Grow2(1);
 #pragma nounroll
@@ -297,34 +306,34 @@ struct TextRegistry57FBAC {
         s64 vidx = slot - mRecords.mData;
         s64 m = mRecords.mCount;
         if ((u32)(m + 1) > (u32)mRecords.mCapacity)
-            GrowRecords57FBAC(&mRecords);
+            GrowRecords(&mRecords);
 #pragma nounroll
         for (s64 i = m - 1; i >= vidx; i--) {
-            new (&mRecords.mData[i + 1]) Record57FBAC(static_cast<Record57FBAC&&>(mRecords.mData[i]));
-            mRecords.mData[i].mText.~Text57FBAC();
+            new (&mRecords.mData[i + 1]) TextRecord(static_cast<TextRecord&&>(mRecords.mData[i]));
+            mRecords.mData[i].mText.~Text16();
         }
-        new (&mRecords.mData[vidx]) Record57FBAC(static_cast<Record57FBAC&&>(record));
+        new (&mRecords.mData[vidx]) TextRecord(static_cast<TextRecord&&>(record));
         mRecords.mCount++;
     }
 
-    void Register(TextSource57FBAC* source) __asm__("Fn_710057FBAC");  // 0x710057FBAC
+    void Add(TextFile* file) __asm__("Fn_710057FBAC");  // 0x710057FBAC
 };
 
 // 0x710057FBAC
-void TextRegistry57FBAC::Register(TextSource57FBAC* source) {
+void TextRegistry::Add(TextFile* file) {
     nn::os::LockMutex(&mMutex);
-    Key57FBAC key = source->mKey;
-    Key57FBAC* it = mSources.mData;
-    Key57FBAC* end = it + mSources.mCount;
+    TextFileId id = file->mId;
+    TextFileId* it = mFiles.mData;
+    TextFileId* end = it + mFiles.mCount;
 #pragma nounroll
     for (; it != end; ++it) {
-        if (key.a == it->a && key.b == it->b)
+        if (id.a == it->a && id.b == it->b)
             break;
     }
     if (it == end) {
         {
-            u64 need = (s64)mSources.mCount + 1;
-            u64 capacity = (u64)(s64)mSources.mCapacity;
+            u64 need = (s64)mFiles.mCount + 1;
+            u64 capacity = (u64)(s64)mFiles.mCapacity;
             if (need > capacity) {
                 u64 doubled = capacity * 2;
                 u64 next = doubled > 1 ? doubled : 1;
@@ -333,39 +342,39 @@ void TextRegistry57FBAC::Register(TextSource57FBAC* source) {
                     capacity = next;
                     next <<= 1;
                 } while (capacity < need);
-                ReserveSources57FBAC(&mSources, capacity);
+                ReserveFiles(&mFiles, capacity);
             }
-            if (mSources.mCount >= mSources.mCapacity)
-                ReserveSources57FBAC(&mSources, mSources.mCapacity ? mSources.mCapacity * 2 : 4);
-            mSources.mData[mSources.mCount++] = key;
+            if (mFiles.mCount >= mFiles.mCapacity)
+                ReserveFiles(&mFiles, mFiles.mCapacity ? mFiles.mCapacity * 2 : 4);
+            mFiles.mData[mFiles.mCount++] = id;
         }
-        u32 language = gLanguage57FBAC;
-        u32 region = gRegion57FBAC;
-        StringTable57FBAC* table = source->Table(language, region);
-        if (table && table->mEntry != -1) {
-            s32 count = table->mEntries[table->mEntry].mData[0];
+        u32 region = gRegion;
+        u32 language = gLanguage;
+        TextTable* table = file->GetTable(region, language);
+        if (table && table->mTextBlock != -1) {
+            s32 count = table->mBlocks[table->mTextBlock].mData[0];
 #pragma nounroll
             for (s64 i = 0; i < count; i++) {
-                Name57FBAC name = NameOf57FBAC(source, language, region, i);
+                Name name = GetTextKey(file, region, language, i);
                 u32 hash = 0xFFFFFFFF;
 #pragma nounroll
                 for (const char* p = name.mData; *p; p++)
-                    hash = kCrcTable57FBAC[(hash ^ (u8)*p) & 0xFF] ^ (hash >> 8);
+                    hash = kCrcTable[(hash ^ (u8)*p) & 0xFF] ^ (hash >> 8);
                 if (Find(hash))
                     continue;
-                StringTable57FBAC* t = source->Table(language, region);
+                TextTable* t = file->GetTable(region, language);
                 const u16* text = nullptr;
                 if (t) {
-                    text = t->Text(i);
+                    text = t->GetText(i);
                     if (!text)
-                        text = kInvalid57FBAC;
+                        text = kInvalidIndex;
                 }
-                t = source->Table(language, region);
-                s32 len = t ? t->Length(i) : 0;
+                t = file->GetTable(region, language);
+                s32 len = t ? t->GetLength(i) : 0;
                 Reserve(mHashes.mCount + 1);
-                Text57FBAC copy(len, 'X');
+                Text16 copy(len, 'X');
                 copy.Assign(text, len);
-                Insert(hash, Record57FBAC(copy, key));
+                Insert(hash, TextRecord(copy, id));
             }
         }
     }

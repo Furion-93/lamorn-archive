@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 u64 Fn_7100590400(void*, u64, void*, u64) __asm__("Fn_7100590400");
@@ -29,10 +30,7 @@ u64 Fn_710074FB84(Obj74FB84* self, u64 a1) {
     if (t0 == 0xD8u) {
         u8* v1 = (u8*)self->mUnk20;
         u32 v2 = self->mUnk18;
-        At<u32>(loc8, 0) = v2;
-        u64 v3 = At<u64>(v1, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        RawMemcpy(loc8 + 0x4, v3, 0x30);
+        new (loc8) SourceTransform(v2, At<u64>(v1, 0x38));
         u8* v4 = At<u8*>(v1, 0x90);
         f32 v5 = self->mUnk3C;
         f32 v6 = self->mUnk40;

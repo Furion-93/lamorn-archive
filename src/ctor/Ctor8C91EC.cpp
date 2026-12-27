@@ -14,7 +14,7 @@ struct Obj8C91EC {
 u32 Fn_71008C91EC(Obj8C91EC* self, u8* a1) __asm__("Fn_71008C91EC");
 
 // 0x71008C91EC
-u32 Fn_71008C91EC(Obj8C91EC* self, u8* a1) {
+[[gnu::cold]] u32 Fn_71008C91EC(Obj8C91EC* self, u8* a1) {
     u64 v0 = self->mUnk30;
     u64 v1 = (u64)(s32)self->mUnk28;
     u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u;
@@ -33,17 +33,17 @@ u32 Fn_71008C91EC(Obj8C91EC* self, u8* a1) {
         u64 l1 = t3 >> 4;
         bool again;
 #pragma nounroll
-        do {  // warm
-            u64 t5 = l1 >> 1;  // warm
-            u64 t8 = l0 + t5 * 0x14ull;  // warm
-            u32 v3 = At<u32>(t8, 0);  // warm
-            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;  // warm
-            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);  // warm
-            again = (s64)t9 > (s64)0;  // warm
-            m0 = t10;  // warm
-            l0 = t10;  // warm
-            l1 = t9;  // warm
-        } while (again);  // warm
+        do {
+            u64 t5 = l1 >> 1;
+            u64 t8 = l0 + t5 * 0x14ull;
+            u32 v3 = At<u32>(t8, 0);
+            u64 t9 = (v3 < v2) ? (l1 + (0xFFFFFFFFFFFFFFFFull ^ (l1 >> 1))) : t5;
+            u64 t10 = (u64)((v3 < v2) ? (u64)((u8*)t8 + 0x14) : l0);
+            again = (s64)t9 > (s64)0;
+            m0 = t10;
+            l0 = t10;
+            l1 = t9;
+        } while (again);
         m7 = m0;
         m6 = a1;
     }
@@ -51,13 +51,13 @@ u32 Fn_71008C91EC(Obj8C91EC* self, u8* a1) {
         return 0;
     }
     if (At<u32>(m6, 0) >= At<u32>(m7, 0)) {
-        u8* v6 = (u8*)self->mUnk40;
-        if (v6 == 0) {
+        u8* v6 = (u8*)self->mUnk40;  // cold
+        if (v6 == 0) {  // cold
             return 0;
         }
-        u64 t12 = (s64)(m7 - v0) >> 2;
-        u64 t14 = (u64)(v6) + (t12 * 0x999999999999999Aull);
-        return At<u8>(t14, 0) != 0;
+        u64 t12 = (s64)(m7 - v0) >> 2;  // cold
+        u64 t14 = (u64)(v6) + (t12 * 0x999999999999999Aull);  // cold
+        return At<u8>(t14, 0) != 0;  // cold
     }
     return 0;
 }

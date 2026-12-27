@@ -32,7 +32,7 @@ u32 Fn_7100714F08(Obj714F08* self, u32 a1, f32 f0) {
             u64 v3 = At<u64>(v1, 0x68);
             u32 m26;
             f32 l0 = f0;
-            u64 l1 = (u64)self;
+            u32 l1 = (u64)self;
             u64 l2 = 0;
             for (;;) {  // warm 10
                 u8* t0 = (u8*)((u64)&((u64*)(v3 + 0x4))[l2]);  // warm 10
@@ -50,9 +50,9 @@ u32 Fn_7100714F08(Obj714F08* self, u32 a1, f32 f0) {
                     m4 = 0xFFFFFFFF;  // warm 10
                 } else {
                     u32 m1;  // warm
-                    u64 l3 = 0xFFFFFFFF;  // warm
+                    u32 l3 = 0xFFFFFFFF;  // warm
                     u64 l4 = (u64)m0 + 0x1;  // warm
-                    u64 l5 = (u64)v7;  // warm
+                    u32 l5 = (u64)v7;  // warm
                     for (;;) {  // warm
                         u32 t2 = (u32)l5 ^ ((u32)l3 & 0xFFu);  // warm 10
                         u8* t3 = (u8*)((u64)&((f32*)(kCrcTable))[(u64)(u32)t2]);  // warm 10

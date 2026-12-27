@@ -57,7 +57,32 @@ enum : u32 {
     kFilterBool = 0x0A78C2DD,
     kFilterMessageKind = 0xB4D92C46,
     kFilterReference = 0xA62A133D,
+    kFilterNumber = 0x0CEAE520,  // an index or a value
 };
+
+// the id of a reference that names nothing
+static constexpr u32 kNoReference = 0x1344B4AA;
+
+// the filter of a connection with the property kFilterReference: the id it is meant for
+[[gnu::always_inline]] inline u32 GetReference(const Connection* conn) {
+    struct Reference {
+        void* vtable;
+        u32 mId;  // 0x08
+    };
+    return ((const Reference*)conn->filter)->mId;
+}
+
+struct ConnectionFilter {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual u32 GetProperty();  // +0x10
+};
+
+// the property of a connection's filter, 0 without one
+[[gnu::always_inline]] inline u32 GetFilterProperty(const Connection* conn) {
+    ConnectionFilter* filter = (ConnectionFilter*)conn->filter;
+    return filter ? filter->GetProperty() : 0;
+}
 
 // MakeConnectionQuery, inline
 [[gnu::always_inline]] inline FilteredConnectionQuery MakeConnectionQueryInline(CEntityComponent* self, u32 state,
@@ -72,5 +97,14 @@ enum : u32 {
     query->mList = (ConnectionList*)((u8*)self->mDef + 0x20);
     query->mState = state;
     query->mFilterProperty = filterProperty;
+    return BeginConnections(query);
+}
+
+// the same with the state and the property written in one go, as the original does for a state that is not fixed
+[[gnu::always_inline]] inline FilteredConnectionIter BeginConnectionsOfAny(CEntityComponent* self, u32 state,
+                                                                           u32 filterProperty,
+                                                                           FilteredConnectionQuery* query) {
+    query->mList = (ConnectionList*)((u8*)self->mDef + 0x20);
+    *(u64*)&query->mState = (u64)filterProperty << 32 | state;
     return BeginConnections(query);
 }

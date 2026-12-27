@@ -100,7 +100,7 @@ void Fn_71007869A4(Obj7869A4* self, u64 a1, u64 a2, Arg3_7869A4* a3, f32 f0, f32
     }
     u32 v20 = self->mUnk110;
     At<u32>(loc2C, 0x68) = self->mUnk1D0;
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v20 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v20 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v22 = At<u64>(t2, 0);
     Floats4f r2 = ((Floats4f (*)(u64))VtableEntry(v22, 0x10))(v22);

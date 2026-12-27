@@ -18,6 +18,7 @@ bool Fn_710109D3F0(Obj109D3F0* self, u64 a1, f32 f0) __asm__("Fn_710109D3F0");
 // 0x710109D3F0
 bool Fn_710109D3F0(Obj109D3F0* self, u64 a1, f32 f0) {
     alignas(4) u8 locC[0x4];
+    asm("" : "+w"(f0));
     Floats3f r0 = SafeNormalized((u64)self);
     f32 v0 = At<f32>(kNearlyEqualEps, 0);
     bool m22;

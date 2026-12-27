@@ -104,8 +104,8 @@ u32 Fn_71003D1588(Obj3D1588* self, u8* a1) {
             goto tail2;
         }
         {
-            u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
-            u64 t6 = (u64)((u64)a1 + (t5 << 4));
+            u64 t5 = (u32)v6 & 0x1FFFFu;
+            u64 t6 = (u64)&((u8 (*)[16])(a1))[t5];
             u64 t7 = (u64)((u8*)t6) + 0x570160ull;
             u64 v7 = At<u64>((void*)t7, 0x0);
             if (v7 == 0) {

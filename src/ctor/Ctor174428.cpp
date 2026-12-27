@@ -42,9 +42,8 @@ u64 Fn_7100174428(Obj174428* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
     At<f32>(loc18, 0x10) = f3;
     At<f32>(loc18, 0x14) = f4;
     At<f32>(loc18, 0x18) = f5;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
-    u64 t1 = (u64)(t0 << 4);
-    u64 t2 = (u64)((u8*)a1 + 0x570160) + t1;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
+    u64 t2 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x10);
@@ -58,9 +57,8 @@ u64 Fn_7100174428(Obj174428* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
         goto tail0;  // cold
     }
     {
-        u64 t3 = (u64)((u64)v4 & 0x1FFFFull);
-        u64 t4 = (u64)(t3 << 4);
-        u64 t5 = (u64)((u8*)a1 + 0x570160) + t4;
+        u64 t3 = (u32)v4 & 0x1FFFFu;
+        u64 t5 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t3];
         u64 v5 = At<u64>((void*)t5, 0x0);
         if (v5 == 0) {
             m0 = r0;  // cold
@@ -182,9 +180,8 @@ u64 Fn_7100174428(Obj174428* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 f
                     v4f t65 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t64, vdupq_n_f32(0), 0), 0), t58, 0);
                     f64 v19 = At<f64>(G_71013BF2E0, 0);
                     u32 v20 = self->mUnk18;
-                    u64 t66 = (u64)((u64)v20 & 0x1FFFFull);
-                    u64 t67 = (u64)(t66 << 4);
-                    u64 t68 = (u64)((u8*)a1 + 0x570160) + t67;
+                    u64 t66 = (u32)v20 & 0x1FFFFu;
+                    u64 t68 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t66];
                     u64 v21 = At<u64>((void*)t68, 0x0);
                     v4f t69 = vcombine_f32(vget_low_f32(vmaxq_f32(t65, vreinterpretq_f32_f64(vsetq_lane_f64(v19, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
                     v4f t70 = vcombine_f32(vrsqrte_f32(vget_low_f32(t69)), vdup_n_f32(0));

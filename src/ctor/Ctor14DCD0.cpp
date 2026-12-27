@@ -165,7 +165,7 @@ u32 Init14DCD0(Obj14DCD0* self) {
         if (!(m19 >= v6)) {
             u64 l3 = m17;
             u64 l4 = v7;
-            u64 l5 = (u64)m19;
+            u32 l5 = (u64)m19;
             u64 l6 = 0x0;
             for (;;) {
                 u32 t21 = (u32)((u32)l5 - (u32)l6);

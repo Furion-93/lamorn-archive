@@ -18,8 +18,7 @@ void Fn_7100E46120(ObjE46120* self, u64 a1, u64 a2) __asm__("Fn_7100E46120");
 // 0x7100E46120
 void Fn_7100E46120(ObjE46120* self, u64 a1, u64 a2) {
     self->mUnk08 = 0;
-    u64 t1 = (s64)((u64)a2 - (u64)a1) >> 2;
-    u64 t2 = t1 * 0xEEEEEEEEEEEEEEEFull;
+    u64 t2 = (u32)((Words<0x3C>*)a2 - (Words<0x3C>*)a1);
     self->mUnk00 = (u32)t2;
     self->mUnk04 = (u32)t2;
     if (!((s32)(u32)t2 < (s32)1)) {

@@ -1471,7 +1471,7 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         for (;;) {
             u32 v211 = At<u32>((void*)l20, 0x0);
             if (!((u32)(v211 + 0x1u) == 0)) {
-                u64 t190 = (u64)((u64)v211 & 0x1FFFFull);
+                u64 t190 = (u32)v211 & 0x1FFFFu;
                 u64 t192 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t190];
                 u64 v212 = At<u64>((void*)t192, 0x0);
                 if (!(v212 == 0)) {
@@ -1548,7 +1548,7 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         for (;;) {
             u32 v227 = At<u32>((void*)l30, 0x0);
             if (!((u32)(v227 + 0x1u) == 0)) {
-                u64 t199 = (u64)((u64)v227 & 0x1FFFFull);
+                u64 t199 = (u32)v227 & 0x1FFFFu;
                 u64 t201 = (u64)&((Elem10*)((u8*)m542 + 0x570160))[t199];
                 u64 v228 = At<u64>((void*)t201, 0x0);
                 if (!(v228 == 0)) {
@@ -1609,7 +1609,7 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
             if ((u32)(v240 + 0x1u) == 0) {
                 m583 = 0x0;
             } else {
-                u64 t206 = (u64)((u64)v240 & 0x1FFFFull);
+                u64 t206 = (u32)v240 & 0x1FFFFu;
                 u64 t208 = (u64)&((Elem10*)((u8*)m542 + 0x570160))[t206];
                 u64 v241 = At<u64>((void*)t208, 0x0);
                 u64 m580;
@@ -1660,8 +1660,8 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         m608 = 0.0f;
         m609 = 0.0f;
     } else {
-        u64 t211 = (u64)((u64)v244 & 0x1FFFFull);
-        u64 t212 = (u64)((u64)(u64)m542 + (t211 << 4));
+        u64 t211 = (u32)v244 & 0x1FFFFu;
+        u64 t212 = (u64)&((u8 (*)[16])((u64)m542))[t211];
         u64 t213 = (u64)((u8*)t212) + 0x570160ull;
         u64 v245 = At<u64>((void*)t213, 0x0);
         f32 m605;
@@ -1764,8 +1764,8 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         if (!(v259 == v260)) {
             u32 v261 = At<u32>(frame, 0x68);
             if (!((u32)(v261 + 0x1u) == 0)) {
-                u64 t219 = (u64)((u64)v261 & 0x1FFFFull);
-                u64 t220 = (u64)((u64)(u64)m542 + (t219 << 4));
+                u64 t219 = (u32)v261 & 0x1FFFFu;
+                u64 t220 = (u64)&((u8 (*)[16])((u64)m542))[t219];
                 u64 t221 = (u64)((u8*)t220) + 0x570160ull;
                 u64 v262 = At<u64>((void*)t221, 0x0);
                 if (!(v262 == 0)) {
@@ -1956,8 +1956,8 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         if (!(v294 == v295)) {
             u32 v296 = At<u32>(frame, 0x68);
             if (!((u32)(v296 + 0x1u) == 0)) {
-                u64 t273 = (u64)((u64)v296 & 0x1FFFFull);
-                u64 t274 = (u64)((u64)(u64)m542 + (t273 << 4));
+                u64 t273 = (u32)v296 & 0x1FFFFu;
+                u64 t274 = (u64)&((u8 (*)[16])((u64)m542))[t273];
                 u64 t275 = (u64)((u8*)t274) + 0x570160ull;
                 u64 v297 = At<u64>((void*)t275, 0x0);
                 if (!(v297 == 0)) {
@@ -2146,8 +2146,8 @@ void InitFDBE58(ObjFDBE58* self, u8* a1, f32 f0, f32 f1, f32 f2) {
         if (!(v325 == v326)) {
             u32 v327 = At<u32>(frame, 0x68);
             if (!((u32)(v327 + 0x1u) == 0)) {
-                u64 t323 = (u64)((u64)v327 & 0x1FFFFull);
-                u64 t324 = (u64)((u64)(u64)m542 + (t323 << 4));
+                u64 t323 = (u32)v327 & 0x1FFFFu;
+                u64 t324 = (u64)&((u8 (*)[16])((u64)m542))[t323];
                 u64 t325 = (u64)((u8*)t324) + 0x570160ull;
                 u64 v328 = At<u64>((void*)t325, 0x0);
                 if (!(v328 == 0)) {

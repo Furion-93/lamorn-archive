@@ -110,7 +110,7 @@ void Fn_7100CFDC54(ObjCFDC54* self, u8* a1, f32 f0, f32 f1, f32 f2, f32 f3, f32 
     At<f32>(loc4, 0) = vgetq_lane_f32(m15, 0);
     At<f32>(loc4, 0x4) = m12;
     At<f32>(loc4, 0x8) = m14;
-    u8* t25 = (u8*)((u64)((u64)a1 + (((u64)v10 & 0x1FFFFull) << 4)));
+    u8* t25 = (u8*)((u64)((u64)a1 + (((u32)v10 & 0x1FFFFu) << 4)));
     u8* t26 = (u8*)((u64)(t25) + 0x570160ull);
     u64 v11 = At<u64>(t26, 0);
     u64 v13 = (u64)VtableEntry(v11, 0x10);

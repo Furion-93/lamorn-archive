@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 void Fn_71005F2330(void*, void*) __asm__("Fn_71005F2330");
@@ -29,10 +30,10 @@ void Fn_71011CC010(Obj11CC010* self, Arg1_11CC010* a1) __asm__("Fn_71011CC010");
 // 0x71011CC010
 void Fn_71011CC010(Obj11CC010* self, Arg1_11CC010* a1) {
     Fn_71005F2330(a1, self);
-    Fn_71006465A0((u8*)a1 + 0x30, (u8*)self + 0x30);
+    Fn_71006465A0(Opaque((u8*)a1 + 0x30), (u8*)self + 0x30);
     u32 v0 = self->mUnk60;
-    u64 v1 = self->mUnk50;
     u64 v2 = self->mUnk58;
+    u64 v1 = self->mUnk50;
     a1->mUnk60 = v0;
     a1->mUnk50 = v1;
     a1->mUnk58 = v2;

@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
@@ -151,13 +152,9 @@ void Fn_7100751CD0(Obj751CD0* self, u64 a1) {
                 }
             }
         }
-        u8* v44 = (u8*)self->mUnk20;
         self->mUnk124 = 0;
         u32 v45 = G_71018ECDB4;
-        At<u32>(loc8, 0) = self->mUnk18;
-        u64 v47 = At<u64>(v44, 0x38);
-        At<u8>(loc8, 0x34) = 1;
-        RawMemcpy(loc8 + 0x4, v47, 0x30);
+        new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
         At<u64>(loc8, 0x38) = 0;
         At<void*>(loc8, 0x40) = kEmptyOwner;
         ADD_REF_COUNT(kEmptyOwner);

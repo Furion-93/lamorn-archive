@@ -387,7 +387,7 @@ Ret86F80C Init86F80C(Obj86F80C* self, u64 a1) {
         for (;;) {
         cont10:;
             bool l22 = l20;
-            u64 l23 = l21;
+            u32 l23 = l21;
             for (;;) {
                 u32 v29 = At<u32>((void*)v27, 0x8);
                 bool m162;

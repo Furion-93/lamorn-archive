@@ -1,54 +1,55 @@
-// Whether an object's slot entry (found by handle in a 2048-entry table of a large owner) is in state
-// 1; without the table mode or the object's own flag every object passes. Names are guesses.
+// ..._ResetStunnedTime, Hover_ShouldLand: whether the physics body of an enemy is active: its entry in the table of the
+// physics is in state 1. While the physics is off, all count that don't have their own flag. Names are guesses, except
+// those of the script functions.
 #include "types.h"
 #include "util/Opaque.h"
 
-struct SlotEntry6DE320 {
-    u32 mHandle;      // 0x000
+struct BodyRecord {
+    u32 mHandle;  // 0x000
     u8 unk004[0x148];
-    s32 mState;       // 0x14C
+    s32 mState;  // 0x14C
 };
 
-struct SlotTable6DE320 {
+struct BodyTable {
     u8 unk00[0x10];
-    SlotEntry6DE320* mEntries[0x800];  // 0x10, indexed by handle & 0x7FF
+    BodyRecord* mEntries[0x800];  // 0x10, indexed by handle & 0x7FF
 };
 
-struct SlotObj6DE320 {
+struct BodyUser {
     u8 unk000[0x140];
-    u32 mHandle;   // 0x140
+    u32 mHandle;  // 0x140
     u8 unk144[0x7C];
-    s32 mForce;    // 0x1C0
+    s32 mIsAlwaysTested;  // 0x1C0
 };
 
-struct SlotSystem6DE320 {
-    SlotTable6DE320* mTable;  // 0x000
+struct Physics {
+    BodyTable* mTable;  // 0x000
     u8 unk008[0x66C - 8];
-    s32 mMode;                // 0x66C
+    s32 mIsOn;  // 0x66C
 };
 
-struct SlotOwner6DE320 {
+struct PhysicsWorld {
     u8 unk000[0x6F02B8];
-    SlotSystem6DE320 mSlots;  // 0x6F02B8
+    Physics mPhysics;  // 0x6F02B8
 
-    bool IsActive(const SlotObj6DE320* obj);  // 0x71006DE320
+    bool IsBodyActive(const BodyUser* user) __asm__("_ZN15SlotOwner6DE3208IsActiveEPK13SlotObj6DE320");  // 0x71006DE320
 };
 
 // 0x71006DE320
-bool SlotOwner6DE320::IsActive(const SlotObj6DE320* obj) {
-    SlotSystem6DE320* slots = Opaque(&mSlots);
-    if (slots->mMode == 0) {
-        if (obj->mForce == 0)  // cold
-            return true;  // cold
+bool PhysicsWorld::IsBodyActive(const BodyUser* user) {
+    Physics* physics = Opaque(&mPhysics);
+    if (physics->mIsOn == 0) {
+        if (user->mIsAlwaysTested == 0)  // cold
+            return true;                 // cold
     }
-    SlotTable6DE320* table = slots->mTable;
+    BodyTable* table = physics->mTable;
     if (!table)
         return false;
-    u32 handle = obj->mHandle;
+    u32 handle = user->mHandle;
     if (handle == 0xFFFFFFFF)
         return false;
-    SlotEntry6DE320* e = table->mEntries[handle & 0x7FF];
-    if (!e || e->mHandle != handle)
+    BodyRecord* record = table->mEntries[handle & 0x7FF];
+    if (!record || record->mHandle != handle)
         return false;
-    return e->mState == 1;
+    return record->mState == 1;
 }

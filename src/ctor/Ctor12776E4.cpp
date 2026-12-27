@@ -34,7 +34,7 @@ u32 Get12776E4(Obj12776E4* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v2 + 1) == 0) {
         return 0;
     }
-    u64 t1 = (u64)v2 & 0x1FFFFull;
+    u64 t1 = (u32)v2 & 0x1FFFFu;
     u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t1]);
     u8* v3 = At<u8*>(t3, 0);
     if (v3 == 0) {
@@ -97,7 +97,7 @@ u32 Get12776E4(Obj12776E4* self, u8* a1, u32 a2, u64 a3, f32 f0) {
     if ((u32)(v12 + 1) == 0) {
         return 0;
     }
-    u64 t13 = (u64)v12 & 0x1FFFFull;
+    u64 t13 = (u32)v12 & 0x1FFFFu;
     u8* t15 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t13]);
     u64 v13 = At<u64>(t15, 0);
     if (v13 == 0) {
@@ -117,7 +117,7 @@ u32 Get12776E4(Obj12776E4* self, u8* a1, u32 a2, u64 a3, f32 f0) {
         return 0;
     }
     u32 v17 = self->mUnk1058;
-    u64 t19 = (u64)v17 & 0x1FFFFull;
+    u64 t19 = (u32)v17 & 0x1FFFFu;
     u8* t21 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t19]);
     u64 v18 = At<u64>(t21, 0);
     ((void (*)(u64))VtableEntry(v18, 0x10))(v18);

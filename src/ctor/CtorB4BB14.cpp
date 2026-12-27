@@ -31,7 +31,7 @@ u32 GetB4BB14(ObjB4BB14* self, u64 a1) {
             m9 = m6;
         }
         m12 = m9;  // cold
-        u8* t5 = (u8*)((Stride<16>*)(u64)a1 + ((u64)self->mUnk18 & 0x1FFFFull));  // cold
+        u8* t5 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk18 & 0x1FFFFu));  // cold
         u64 t6 = (u64)(t5) + 0x570160ull;  // cold
         u64 v9 = At<u64>(t6, 0);  // cold
         ((void (*)(u64))VtableEntry(v9, 0x10))(v9);  // cold

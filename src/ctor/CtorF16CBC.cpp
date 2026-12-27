@@ -31,7 +31,7 @@ RetF16CBC InitF16CBC(ObjF16CBC* self, u8* a1) {
         m29 = (u64)kNoRef;  // cold
         m28 = (u64)self;  // cold
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         u64 m27;
@@ -69,7 +69,7 @@ RetF16CBC InitF16CBC(ObjF16CBC* self, u8* a1) {
                             m15 = (u64)kNoRef;
                             m13 = r0;
                         } else {
-                            u64 t4 = (u64)v6 & 0x1FFFFull;
+                            u64 t4 = (u32)v6 & 0x1FFFFu;
                             u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                             u64 v7 = At<u64>(t6, 0);
                             u64 m12;

@@ -1,26 +1,24 @@
-// Stores an enabled flag (+0x38) and, when it changed on an active object (+0x1C & 0xF8 == 0xD8),
-// applies it to the handles of its list (+0x40). Names are guesses.
-#include "types.h"
+// A switch for a list of objects: when it is changed while it is active itself, it switches all of them. Names are
+// guesses.
+#include "world/TargetList.h"
 
-struct HandleList755CE8;
-struct World755CE8;
-void ApplyToHandles755CE8(HandleList755CE8* list, World755CE8* world, bool flag);  // 0x7100755CE8
+struct ListSwitch {
+    void Set(EntityWorld* world, s32 isOn) __asm__("_ZN9Obj755CAC10SetEnabledEP11World755CE8i");  // 0x7100755CAC
 
-struct Obj755CAC {
+    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+
     u8 _00[0x1C];
-    u8 mKind;  // 0x1C
+    u8 mFlags;  // 0x1C, as EntityBase::mFlags
     u8 _1D[0x1B];
-    bool mEnabled;  // 0x38
+    bool mIsOn;  // 0x38
     u8 _39[7];
-    u8 mHandles[0x10];  // 0x40, HandleList755CE8
-
-    void SetEnabled(World755CE8* world, s32 enabled);  // 0x7100755CAC
+    HandleList mTargets;  // 0x40
 };
 
 // 0x7100755CAC
-void Obj755CAC::SetEnabled(World755CE8* world, s32 enabled) {
-    bool old = mEnabled;
-    mEnabled = enabled == 1;
-    if (old != (enabled == 1) && (mKind & 0xF8) == 0xD8)
-        ApplyToHandles755CE8((HandleList755CE8*)mHandles, world, enabled == 1);
+void ListSwitch::Set(EntityWorld* world, s32 isOn) {
+    bool wasOn = mIsOn;
+    mIsOn = isOn == 1;
+    if (wasOn != (isOn == 1) && IsActive())
+        SetAllEnabled(&mTargets, world, isOn == 1);
 }

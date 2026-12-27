@@ -56,7 +56,7 @@ u64 Init246F50(Obj246F50* self, u64 a1) {
         if ((u32)(v7 + 1) == 0) {
             m47 = (u64)self;
         } else {
-            u64 t11 = (u64)((u8*)((u64)self + (((u64)v7 & 0x1FFFFull) << 4))) + 0x570160ull;
+            u64 t11 = (u64)((u8*)((u64)self + (((u32)v7 & 0x1FFFFu) << 4))) + 0x570160ull;
             u64 v8 = At<u64>(t11, 0);
             u64 m43;
             if (v8 == 0) {

@@ -28,7 +28,7 @@ Floats4f Init13027F0(f32 f0, Obj13027F0* self, u64 a1, u8* a2, u8* a3) {
     alignas(16) u8 frame[0x20];
     u32 v0 = self->mUnkDC;
     At<u32>(frame, 0x1C) = 0;
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v0 & 0x1FFFFull)));
+    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));
     u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);

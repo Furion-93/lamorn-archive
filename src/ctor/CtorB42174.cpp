@@ -19,50 +19,32 @@ u64 GetB42174(ObjB42174* self, u64 a1, u8* a2);
 // 0x7100B42174
 u64 GetB42174(ObjB42174* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 <= (s32)0x3683DD3Bu) {
-        if ((s32)v0 > (s32)0xEDC58AB9u) {
-            if (v0 != 0x27D637Fu) {
-                if (v0 == 0xEDC58ABAu) {
-                    return Fn_71009C81E8(self, a1, (u8*)a2 + 0x8);
-                }
-                if (v0 != 0x1E789885u) {
-                    return Fn_710042FD18();
-                }
-                return Fn_7100B422C0(self, a1);
-            }
-            return Fn_710068A308(self, a1, 0, (u8*)a2 + 0x8);
-        }
-        if (v0 != 0xC07E2F65u) {
-            if (v0 != 0xACB64A10u) {
-                if (v0 != 0x9289060Eu) {
-                    return Fn_710042FD18();
-                }
-                return Fn_7100B422F0(self, a1);
-            }
-            return Fn_710068A308(self, a1, 6, (u8*)a2 + 0x8);
-        }
-        return Fn_710068A308(self, a1, 5, (u8*)a2 + 0x8);
+    switch (v0) {
+        case 0x3683DD3C:
+            return Fn_710068A308(self, a1, 7, (u8*)a2 + 0x8);
+        case 0xC07E2F65:  // count 100
+            return Fn_710068A308(self, a1, 5, (u8*)a2 + 0x8);  // count 100
+        case 0x5844454C:  // 'XDEL'  // count 100
+            return (u64)self;  // count 100
+        case 0x27D637F:  // count 100
+            return Fn_710068A308(self, a1, 0, (u8*)a2 + 0x8);  // count 100
+        case 0xACB64A10:  // count 100
+            return Fn_710068A308(self, a1, 6, (u8*)a2 + 0x8);  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            return Node55868C_ClearPending(self);  // count 100
+        case 0x41435456:  // 'ACTV'  // count 100
+            return HandleACTV(self);  // count 100
+        case 0x1E789885:  // count 100
+            return Fn_7100B422C0(self, a1);  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            return ActivateObject3C29A0(self);  // count 100
+        case 0x9289060E:  // count 100
+            return Fn_7100B422F0(self, a1);  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            return HandleICTV(self);  // count 100
+        case 0xEDC58ABA:  // count 100
+            return Fn_71009C81E8(self, a1, (u8*)a2 + 0x8);  // count 100
+        default:  // count 100
+            return Fn_710042FD18();  // count 100
     }
-    if ((s32)v0 > (s32)0x49434D4Fu) {
-        if (v0 != 0x5844454Cu) {
-            if (v0 != 0x49434D50u) {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18();
-                }
-                return HandleICTV(self);
-            }
-            return Node55868C_ClearPending(self);
-        }
-        return (u64)self;
-    }
-    if (v0 != 0x3683DD3Cu) {
-        if (v0 == 0x41434D50u) {
-            return ActivateObject3C29A0(self);
-        }
-        if (v0 != 0x41435456u) {
-            return Fn_710042FD18();
-        }
-        return HandleACTV(self);
-    }
-    return Fn_710068A308(self, a1, 7, (u8*)a2 + 0x8);
 }

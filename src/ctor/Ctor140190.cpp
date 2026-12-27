@@ -169,7 +169,7 @@ Pair2 Fn_7100140190(Obj140190* self, u8* a1) {
             if ((u32)(v25 + 0x1u) == 0) {
                 goto tail0;
             }
-            u64 t15 = (u64)((u64)v25 & 0x1FFFFull);
+            u64 t15 = (u32)v25 & 0x1FFFFu;
             u64 t17 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t15];
             u64 v26 = At<u64>((void*)t17, 0x0);
             if (v26 == 0) {
@@ -259,7 +259,7 @@ Pair2 Fn_7100140190(Obj140190* self, u8* a1) {
                     m43 = r3;
                     goto tail14;
                 }
-                u64 t24 = (u64)((u64)v39 & 0x1FFFFull);
+                u64 t24 = (u32)v39 & 0x1FFFFu;
                 u64 t26 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t24];
                 u64 v40 = At<u64>((void*)t26, 0x0);
                 if (v40 == 0) {
@@ -362,7 +362,7 @@ Pair2 Fn_7100140190(Obj140190* self, u8* a1) {
                 goto tail21;
             }
             {
-                u64 t34 = (u64)((u64)v53 & 0x1FFFFull);
+                u64 t34 = (u32)v53 & 0x1FFFFu;
                 u64 t36 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t34];
                 u64 v54 = At<u64>((void*)t36, 0x0);
                 if (v54 == 0) {

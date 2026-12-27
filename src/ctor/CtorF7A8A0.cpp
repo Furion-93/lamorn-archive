@@ -37,7 +37,7 @@ u64 Fn_7100F7A8A0(ObjF7A8A0* self, u8* a1) {
             void* m4;
             u64 l0 = (u64)self;
             u64 l1 = (u64)(u8*)a1 - 0x50;
-            u64 l2 = (u64)v0;
+            u32 l2 = (u64)v0;
             for (;;) {
                 u64 l3 = l0;
                 u64 l4 = l0;

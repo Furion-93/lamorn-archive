@@ -1,53 +1,39 @@
-// Index of an object's slot: the typed handle of its first linked entity (0 when out of range); without
-// that entity the count of the second linked entity minus one (0 when out of range). Names are guesses.
-#include "game/EntityWorld.h"
+// IceBeltBoss_SelectNextAttack, IceBeltBoss_IsAttack: which of the attack lists the boss uses: that of the phase of its
+// health; without a health the number of the component at +0xC8, which counts from 1. 0 when there is no such list.
+// Names are guesses, except those of the script functions.
+#include "ai/IceBeltBoss.h"
 
-struct TypedHolder71B978;
-u32 TypedHandle71B978(TypedHolder71B978* self);  // 0x710071B978
-
-struct Limits8D2E80 {
-    u8 _000[0x1F0];
-    s32 mCount;  // 0x1F0
+static constexpr u32 kStageCounterClass = 0xE7C5BA34;  // a guess
+struct StageCounter : AiComponent {
+    u8 _30[0x98 - 0x30];
+    s32 mStage;  // 0x98
 };
 
-struct Owner8D2E80 {
-    u8 _00[0x30];
-    Limits8D2E80* mLimits;  // 0x30
-    u8 _38[0xC8 - 0x38];
-    u32 mSecond;  // 0xC8
-    u32 mFirst;   // 0xCC
-};
-
-struct Counted8D2E80 {
-    u8 _00[0x98];
-    s32 mCount;  // 0x98
-};
-
-static inline EntityBase* FindAliveTyped8D2E80(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == 0xFFFFFFFF)
+static inline EntityBase* FindComponent(EntityWorld* world, u32 handle, u32 type) {
+    if (handle == kNoHandle)
         return nullptr;
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == type)
+    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type)
         return e;
     return nullptr;
 }
 
-s32 SlotIndex8D2E80(Owner8D2E80* self, EntityWorld* world);  // 0x71008D2E80
+s32 GetPhaseIndex(IceBeltBoss* self, EntityWorld* world) __asm__("_Z15SlotIndex8D2E80P11Owner8D2E80P11EntityWorld");
 
 // 0x71008D2E80
-s32 SlotIndex8D2E80(Owner8D2E80* self, EntityWorld* world) {  // hot
-    if (EntityBase* e = FindAliveTyped8D2E80(world, self->mFirst, 0x91E6BDC4)) {
-        s32 i = (s32)TypedHandle71B978((TypedHolder71B978*)e);
-        if (i >= 0 &&
-            i < self->mLimits->mCount)
-            return i;
+s32 GetPhaseIndex(IceBeltBoss* self, EntityWorld* world) {  // hot
+    if (EntityBase* health = FindComponent(world, self->mHealthHolder, kHealthHolderClass)) {
+        s32 phase = (s32)GetHealthPhase((AiHealthHolder*)health);
+        if (phase >= 0 &&
+            phase < self->mProps->mPhaseCount)
+            return phase;
         return 0;
     }
-    if (EntityBase* e = FindAliveTyped8D2E80(world, self->mSecond, 0xE7C5BA34)) {
-        s32 n = ((Counted8D2E80*)e)->mCount;
-        if (n >= 1 &&
-            n <= self->mLimits->mCount)
-            return n - 1;
+    if (EntityBase* counter = FindComponent(world, self->mStageCounter, kStageCounterClass)) {
+        s32 stage = ((StageCounter*)counter)->mStage;
+        if (stage >= 1 &&
+            stage <= self->mProps->mPhaseCount)
+            return stage - 1;
     }
     return 0;
 }

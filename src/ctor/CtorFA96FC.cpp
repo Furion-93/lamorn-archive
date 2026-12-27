@@ -52,7 +52,7 @@ u64 InitFA96FC(ObjFA96FC* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f1, 
    goto tail0;
   }
   {
-   u64 t1 = (u64)((u64)v2 & 0x1FFFFull);
+   u64 t1 = (u32)v2 & 0x1FFFFu;
    u64 t2 = (u64)((Stride<16>*)(u64)a1 + t1);
    u64 t3 = (u64)((u8*)t2) + 0x570160ull;
    u64 v3 = At<u64>((void*)t3, 0x0);
@@ -170,7 +170,7 @@ u64 InitFA96FC(ObjFA96FC* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f1, 
     u64 l13 = 0x30;
     u64 l14 = 0xC;
     u64 l15 = (u64)(u64)G_71013C0168;
-    u64 l16 = 0x0;
+    u32 l16 = 0x0;
     u64 l17 = (u64)((u64)a3 + 0x4);
     u64 l18 = (u64)(u64)vla0;
     for (;;) {
@@ -187,7 +187,7 @@ u64 InitFA96FC(ObjFA96FC* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f0, f32 f1, 
      u64 t26 = (u64)(l18 + (t21 << 4));
      u64 m236;
      u64 m234;
-     u64 m233;
+     u32 m233;
      u64 m231;
      u64 m228;
      u64 m229;

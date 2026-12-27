@@ -53,7 +53,7 @@ RetBD58C8 InitBD58C8(ObjBD58C8* self, u64 a1, u32 a2, u8* a3) {
     }
     new ((loc0 + 0)) Result(Owner6374C0_GetValue(self, a1, (locC + 0), 0));
     At<u64>(locC, 0x4) = At<u64>(loc0, 0);
-    u64 m15;
+    u32 m15;
     if ((u32)m6 != 5) {
         m15 = m6;
     } else {

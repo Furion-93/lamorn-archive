@@ -58,7 +58,7 @@ f32 Fn_71001A11A0(Obj1A11A0* self, u8* a1, u64 a2, u64 a3, u8* a4, f32 f0, f32 f
     u32 v1 = self->mUnk30;
     u32 t1 = (u32)((t0 < (u32)a3) ? t0 : (u32)a3);
     u64 m208;
-    u64 m240;
+    u32 m240;
     f32 m224;
     f32 m193;
     f32 m225;
@@ -166,8 +166,8 @@ f32 Fn_71001A11A0(Obj1A11A0* self, u8* a1, u64 a2, u64 a3, u8* a4, f32 f0, f32 f
             f32 l3 = f2;
             f32 l4 = v16;
             f32 l5 = v16;
-            u64 l6 = (u64)(u64)self;
-            u64 l7 = (u64)t19;
+            u32 l6 = (u64)(u64)self;
+            u32 l7 = (u64)t19;
             for (;;) {
                 At<f32>(loc0, 0x8) = l4;
                 At<f32>(loc2C, 0x8C) = l0;

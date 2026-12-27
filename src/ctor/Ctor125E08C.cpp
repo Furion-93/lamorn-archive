@@ -37,7 +37,7 @@ u64 Fn_710125E08C(Obj125E08C* self, u64 a1, u64 a2, f32 f0) {
         if (t2 == (u64)a2) {
             m21 = t1;
         } else {
-            u64 t3 = (u64)((u64)self + (t1 << 7));
+            u64 t3 = (u64)((u64)&((Words<0x80>*)(u64)self)[t1]);
             u64 t4 = (u64)(t3 + 0x10ull);
             u64 l3 = m4;
             u64 l4 = a2;
@@ -48,17 +48,18 @@ u64 Fn_710125E08C(Obj125E08C* self, u64 a1, u64 a2, f32 f0) {
                 MoveInlineVec125E144(l5, (u8*)l4 + 0x8);
                 u64 r2 = ((u64 (*)(u64))Free)(At<u64>((void*)l4, 0x70));
                 u64 v4 = (u64)(s32)self->mUnk00;
+                l4 = l4 + 0x80;
+                l6 = l6 + 0x1;
+                asm volatile("" : "+r"(l4), "+r"(l6) : : "memory");
                 u64 t5 = (u64)((u64)((u8*)self + 0x8) + (v4 << 7));
-                if ((u64)((u8*)l4 + 0x80) != t5) {
+                l5 = l5 + 0x80;
+                if ((u64)((u8*)l4) != t5) {
                     l3 = r2;
-                    l4 = (u64)(u8*)l4 + 0x80;
-                    l5 = (u64)(u8*)l5 + 0x80;
-                    l6 = (u64)(u8*)l6 + 0x1;
                     continue;
                 }
                 break;
             }
-            m21 = (u64)(u8*)l6 + 0x1;
+            m21 = l6;
         }
         self->mUnk00 = (u32)m21;
     }

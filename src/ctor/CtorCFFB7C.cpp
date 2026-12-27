@@ -116,7 +116,7 @@ u32 Fn_7100CFFB7C(ObjCFFB7C* self, u8* a1) {
         tail4:;
         {
             u32 v15 = At<u32>((void*)m12, 0xC0);
-            u64 t7 = (u64)((u64)v15 & 0x1FFFFull);
+            u64 t7 = (u32)v15 & 0x1FFFFu;
             u64 t8 = (u64)((Stride<16>*)(u64)a1 + t7);
             u64 t9 = (u64)((u8*)t8) + 0x570160ull;
             u64 v16 = At<u64>((void*)t9, 0x0);
@@ -172,7 +172,7 @@ u32 Fn_7100CFFB7C(ObjCFFB7C* self, u8* a1) {
                 goto tail9;
             }
             u32 v26 = self->mUnk20;
-            u64 t18 = (u64)((u64)v26 & 0x1FFFFull);
+            u64 t18 = (u32)v26 & 0x1FFFFu;
             u64 t20 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t18];
             u64 v27 = At<u64>((void*)t20, 0x0);
             u64 v28 = At<u64>((void*)v27, 0x0);
@@ -195,7 +195,7 @@ u32 Fn_7100CFFB7C(ObjCFFB7C* self, u8* a1) {
                 m32 = t22;
             }
             u32 v35 = self->mUnk18;
-            u64 t23 = (u64)((u64)v35 & 0x1FFFFull);
+            u64 t23 = (u32)v35 & 0x1FFFFu;
             u64 t25 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t23];
             u64 v36 = At<u64>((void*)t25, 0x0);
             u64 v37 = At<u64>((void*)v36, 0x0);

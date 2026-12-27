@@ -1642,7 +1642,7 @@ void Fn_7100267580(Obj267580* self, u64 a1, u8* a2, u64 a3, u8* a4, u64 a5, u64 
      }
      {
       u64 v142 = At<u64>(frame, 0x1748);
-      u64 t86 = (u64)((u64)v141 & 0x1FFFFull);
+      u64 t86 = (u32)v141 & 0x1FFFFu;
       u64 t87 = (u64)&((Stride<16>*)(v142))[t86];
       u64 t88 = (u64)((u8*)t87) + 0x570160ull;
       u64 v143 = At<u64>((void*)t88, 0x0);

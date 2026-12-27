@@ -311,7 +311,7 @@ struct DelegateArrayOwner931E1C {
 void DelegateArrayOwner931E1C::InvokeAll(void* a, void* b) {
 #pragma nounroll
     for (Delegate931E1C *it = mData, *end = it + mCount; it != end; ++it)
-        (it->mObj->*it->mFn)(a, b);  // hot
+        (it->mObj->*it->mFn)(a, b);  // count 3000
 }
 
 // --- a 2D table of delegate lists (rows of 0x48 bytes, columns of 0x18 bytes, heads at +0x170)

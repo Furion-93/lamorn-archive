@@ -123,11 +123,11 @@ u32 Fn_71003AD2A0(Obj3AD2A0* self, u64 a1, u64 a2, f32 f0) {
             u64 m103;
             u64 m104;
             u64 l3 = (u64)((u64)v19 + 0x6F0180);
-            u64 l4 = (u64)((u64)v19 + 0x90000);
+            u32 l4 = (u64)((u64)v19 + 0x90000);
             u64 l5 = (u64)((u64)v19 + 0x4B0080);
             u64 l6 = (u64)((u64)v19 + 0x90060);
             u64 l7 = (u64)((u64)v19 + 0x4B0088);
-            u64 l8 = (u64)t21;
+            u32 l8 = (u64)t21;
             u64 l9 = v18;
             for (;;) {
                 u64 v20 = At<u64>((void*)l9, 0x0);
@@ -227,7 +227,7 @@ u32 Fn_71003AD2A0(Obj3AD2A0* self, u64 a1, u64 a2, f32 f0) {
                                         u32 m34;
                                         if (l10 != m31) {
                                             u32 m32;  // cold
-                                            u64 l12 = 0x0;  // cold
+                                            u32 l12 = 0x0;  // cold
                                             u64 l13 = l10;  // cold
                                             for (;;) {  // cold
                                                 u64 v32 = At<u64>((void*)l13, 0x8);  // cold

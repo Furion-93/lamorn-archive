@@ -185,7 +185,7 @@ u64 Init7574EC(Obj7574EC* self, u8* a1, f32 f0) {
             m108 = 0x0;
             m106 = m74;
         } else {
-            u64 t3 = (u64)((u64)v14 & 0x1FFFFull);
+            u64 t3 = (u32)v14 & 0x1FFFFu;
             u64 t4 = (u64)((Stride<16>*)(u64)a1 + t3);
             u64 t5 = (u64)((u8*)t4) + 0x570160ull;
             u64 v15 = At<u64>((void*)t5, 0x0);

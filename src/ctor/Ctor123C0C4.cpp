@@ -227,7 +227,7 @@ void Init123C0C4(Obj123C0C4* self, u8* a1, f32 f0) {
         u32 v25 = At<u32>((void*)m222, 0x0);
         if ((u32)(v25 + 0x1u) == 0) {
         } else {
-            u64 t17 = (u64)((u64)v25 & 0x1FFFFull);
+            u64 t17 = (u32)v25 & 0x1FFFFu;
             u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
             u64 v26 = At<u64>((void*)t19, 0x0);
             if (v26 == 0) {
@@ -324,7 +324,7 @@ void Init123C0C4(Obj123C0C4* self, u8* a1, f32 f0) {
                                         u32 v44 = At<u32>((void*)m252, 0x0);
                                         if ((u32)(v44 + 0x1u) == 0) {
                                         } else {
-                                            u64 t26 = (u64)((u64)v44 & 0x1FFFFull);
+                                            u64 t26 = (u32)v44 & 0x1FFFFu;
                                             u64 t28 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t26];
                                             u64 v45 = At<u64>((void*)t28, 0x0);
                                             if (v45 == 0) {
@@ -415,7 +415,7 @@ void Init123C0C4(Obj123C0C4* self, u8* a1, f32 f0) {
                                     self->mUnk170 = 0x0;
                                     if ((u32)(v64 + 0x1u) == 0) {
                                     } else {
-                                        u64 t37 = (u64)((u64)v64 & 0x1FFFFull);
+                                        u64 t37 = (u32)v64 & 0x1FFFFu;
                                         u64 t39 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t37];
                                         u64 v65 = At<u64>((void*)t39, 0x0);
                                         if (v65 == 0) {

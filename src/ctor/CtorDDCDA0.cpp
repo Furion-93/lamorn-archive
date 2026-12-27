@@ -81,7 +81,7 @@ void InitDDCDA0(ObjDDCDA0* self, u8* a1, u8* a2, u64 a3) {
                 m24 = l1;
             } else {
                 u64 m21;
-                u64 l2 = 0;
+                u32 l2 = 0;
                 u64 l3 = t9;
                 u64 l4 = l1;
                 for (;;) {
@@ -124,7 +124,7 @@ void InitDDCDA0(ObjDDCDA0* self, u8* a1, u8* a2, u64 a3) {
                         }
                         if (!(t4 < 7)) {
                             u64 l6 = m9;
-                            u64 l7 = (u64)m10;
+                            u32 l7 = (u64)m10;
                             u64 l8 = m11;
                             for (;;) {
                                 u32 v11 = (u32)At<u8>((void*)l6, 0);

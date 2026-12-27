@@ -276,9 +276,9 @@ void Fn_7100CF5198(ObjCF5198* self, u8* a1, u64 a2, u64 a3, f32 f0) {
     f32 v27 = At<f32>((void*)v20, 0x40);
     u32 v28 = self->mUnkA8;
     f32 t68 = v23 + t66;
-    u64 t69 = (u64)((u64)v28 & 0x1FFFFull);
+    u64 t69 = (u32)v28 & 0x1FFFFu;
     f32 t70 = v27 + t65;
-    u64 t71 = (u64)((u64)(u64)a1 + (t69 << 4));
+    u64 t71 = (u64)&((u8 (*)[16])((u64)a1))[t69];
     At<f32>(loc14, 0x8) = t68;
     At<f32>(loc14, 0x0) = t67;
     At<f32>(loc14, 0x4) = t70;
@@ -292,7 +292,7 @@ void Fn_7100CF5198(ObjCF5198* self, u8* a1, u64 a2, u64 a3, f32 f0) {
    tail5:;
   }
   u32 v32 = self->mUnkA0;
-  u64 t73 = (u64)((u64)v32 & 0x1FFFFull);
+  u64 t73 = (u32)v32 & 0x1FFFFu;
   u64 t75 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t73];
   u64 v33 = At<u64>((void*)t75, 0x0);
   u64 v34 = At<u64>((void*)v33, 0x0);
@@ -300,7 +300,7 @@ void Fn_7100CF5198(ObjCF5198* self, u8* a1, u64 a2, u64 a3, f32 f0) {
   ((void (*)(u64, f32, f32, f32, f32, f32, f32, f32, f32))v35)(v33, JUNK_S(0), JUNK_S(1), JUNK_S(2), JUNK_S(3), JUNK_S(4), JUNK_S(5), JUNK_S(6), JUNK_S(7));
   u32 v36 = At<u32>((void*)v33, 0x120);
   if (!((u32)(v36 + 0x1u) == 0)) {
-   u64 t76 = (u64)((u64)v36 & 0x1FFFFull);
+   u64 t76 = (u32)v36 & 0x1FFFFu;
    u64 t78 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t76];
    u64 v37 = At<u64>((void*)t78, 0x0);
    if (!(v37 == 0)) {
@@ -414,7 +414,7 @@ void Fn_7100CF5198(ObjCF5198* self, u8* a1, u64 a2, u64 a3, f32 f0) {
         tail6:;
         {
          u32 v48 = self->mUnk98;
-         u64 t104 = (u64)((u64)v48 & 0x1FFFFull);
+         u64 t104 = (u32)v48 & 0x1FFFFu;
          f32 v49 = At<f32>((void*)v6, 0x8);
          f32 v50 = At<f32>((void*)v6, 0x18);
          f32 v51 = At<f32>((void*)v6, 0x28);
@@ -692,8 +692,8 @@ void Fn_7100CF5198(ObjCF5198* self, u8* a1, u64 a2, u64 a3, f32 f0) {
   At<f32>(self, 0x684) = t212;
  }
  u32 v76 = self->mUnk98;
- u64 t213 = (u64)((u64)v76 & 0x1FFFFull);
- u64 t214 = (u64)((u64)(u64)a1 + (t213 << 4));
+ u64 t213 = (u32)v76 & 0x1FFFFu;
+ u64 t214 = (u64)&((u8 (*)[16])((u64)a1))[t213];
  u64 t215 = (u64)((u8*)t214) + 0x570160ull;
  u64 v77 = At<u64>((void*)t215, 0x0);
  u64 v78 = At<u64>((void*)v77, 0x0);

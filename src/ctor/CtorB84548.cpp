@@ -35,9 +35,9 @@ void InitB84548(ObjB84548* self, u64 a1, u8* a2, u8* a3, u64 a4) {
             u64 v7 = self->mUnkF8;
             At<u64>(frame, 0) = a1;
             At<u64>(frame, 0x8) = v7;
-            u32 v8 = At<u32>((void*)v7, 0x28);
-            u32 v9 = At<u32>((void*)v7, 0x20);
+            u32 v8 = At<u64>((void*)v7, 0x28);
             u64 v10 = At<u64>(a2, 0);
+            u32 v9 = At<u32>((void*)v7, 0x20);
             At<u64>(frame, 0x20) = 0;
             At<u64>(frame, 0x28) = 0;
             u32 t0 = (u32)(((u32)a4 < v8) ? (u32)a4 : v8);

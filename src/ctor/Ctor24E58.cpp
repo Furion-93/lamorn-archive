@@ -234,8 +234,8 @@ u64 Init24E58(Obj24E58* self, f32 f0) {
                 u64 v47 = At<u64>((void*)v32, 0x188);
                 u64 t7 = (u64)((v47 == 0x0ull) ? (u64)((u64)v32 + 0x8) : (u64)((u64)v47 + 0x18));
                 u32 v48 = At<u32>((void*)t7, 0x0);
-                u64 t8 = (u64)((u64)v48 & 0x1FFFFull);
-                u64 t9 = (u64)((u64)(u64)self + (t8 << 4));
+                u64 t8 = (u32)v48 & 0x1FFFFu;
+                u64 t9 = (u64)&((u8 (*)[16])((u64)self))[t8];
                 u64 t10 = (u64)((u8*)t9) + 0x570160ull;
                 u64 v49 = At<u64>((void*)t10, 0x0);
                 u32 v50 = (u32)At<u8>((void*)v49, 0x1F8);

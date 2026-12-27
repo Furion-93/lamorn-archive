@@ -38,7 +38,7 @@ Pair2 Fn_710072BF14(Obj72BF14* self) {
         u64 m13;
         u64 l0 = 0;
         u64 l1 = 1;
-        u64 l2 = (u64)t0;
+        u32 l2 = (u64)t0;
         for (;;) {
             u32 v0 = self->mUnk29;
             At<u32>(loc28, 0) = 0;

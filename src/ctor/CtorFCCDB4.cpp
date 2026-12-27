@@ -16,9 +16,12 @@ u64 Fn_7100FCCDB4(ObjFCCDB4* self) __asm__("Fn_7100FCCDB4");
 
 // 0x7100FCCDB4
 u64 Fn_7100FCCDB4(ObjFCCDB4* self) {
+    asm volatile("" : : "r"(Vtable_71017D4510));
     self->mUnk10 = 0;
+    asm volatile("" ::: "memory");
     self->mVtable = Vtable_71017D4510;
     self->mUnk08 = FloatBits(1.0f);
+    asm volatile("" : : "r"(self));
     ResetValueRange((u8*)self + 0x18);
     ResetValueRange((u8*)self + 0x48);
     return RawMemset((u8*)self + 0x78, 0, 0x52);

@@ -17,14 +17,14 @@ Floats4f Get11FE0DC(Obj11FE0DC* self);
 Floats4f Get11FE0DC(Obj11FE0DC* self) {
     u64 v0 = self->mUnk10;
     f32 v1 = At<f32>((void*)v0, 0x1F8C);
-    f32 m4;
-    f32 m5;
     f32 m6;
+    f32 m5;
+    f32 m4;
     if (v1 > 0.0f) {
         u32 v2 = At<u32>((void*)v0, 0x1F9C);  // cold
-        f32 m0;  // cold
-        f32 m1;  // cold
         f32 m2;  // cold
+        f32 m1;  // cold
+        f32 m0;  // cold
         if (v2 > 1) {  // cold
             m0 = 0.0f;  // cold
             m1 = 0.0f;  // cold

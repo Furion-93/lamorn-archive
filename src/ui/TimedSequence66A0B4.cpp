@@ -1,95 +1,103 @@
-// Update of a timed component with five phases: it waits for the longer of two curves (phase 0), an
-// optional delay (1) and a third curve (2), fires the connections of state 0x403F0F53, then waits until its
-// two effects and three audio slots are done (3) and fires state 0x14B087AC; at the end it either moves to
-// phase 4 or queues an update. Names are guesses.
-// M: equiv INCONCLUSIVE at 100 % with one weak note (FireConnection reads past the arguments into the frame record).
+// A sequence of phases in time, e.g. for something that is shown and hidden again: intro, wait, outro. After the outro
+// it sends one state, and another one as soon as its two effects and three sounds have ended too. Names are guesses. M:
+// equiv INCONCLUSIVE at 100 % with one weak note (FireConnection reads past the arguments into the frame record).
 #include "ui/Component.h"
 
-struct CurveKey66A0B4 {
+struct CurveKey {
     f32 mTime;
     u8 _04[0x18];
 };
-struct Curve66A0B4 {
+struct TimeCurve {
     u8 _00[8];
-    s32 mCount;             // 0x08
+    s32 mCount;  // 0x08
     u8 _0C[4];
-    CurveKey66A0B4* mKeys;  // 0x10
+    CurveKey* mKeys;  // 0x10
     u8 _18[0x18];
 };
-struct Desc66A0B4 {
+struct SequenceProps {
     u8 _00[0x10];
-    Curve66A0B4 mIntroA;   // 0x10
-    Curve66A0B4 mIntroB;   // 0x40
-    Curve66A0B4 mOutro;    // 0x70
+    TimeCurve mFirstIntro;   // 0x10
+    TimeCurve mSecondIntro;  // 0x40
+    TimeCurve mOutro;        // 0x70
     u8 _A0[0x1B8 - 0xA0];
-    f32 mDelay;            // 0x1B8
+    f32 mDelay;  // 0x1B8
     u8 _1BC[0x1D5 - 0x1BC];
-    bool mQueueAtEnd;      // 0x1D5
+    bool mLeavesAtEnd;  // 0x1D5
     u8 _1D6;
-    bool mUseDelay;        // 0x1D7
+    bool mUseDelay;  // 0x1D7
 };
-struct Effect66A0B4 {
+struct SequenceEffect {
     u8 _00[0x54];
     u16 mFlags;  // 0x54, bit 1: done
 };
-struct AudioSlot66A0B4 {
+struct AudioSlot {
     u8 _00[8];
     s32 mHandle;  // 0x08
     u8 _0C[0x56];
-    u16 mFlags;   // 0x62, bit 4: done
+    u16 mFlags;  // 0x62, bit 4: done
     u8 _64[0x3B8 - 0x64];
 };
-extern AudioSlot66A0B4 gSlots66A0B4[128] __asm__("gAudioSlotCount");  // 0x7101833118
+extern AudioSlot gAudioSlots[128] __asm__("gAudioSlotCount");  // 0x7101833118
 
-struct TimedSequence66A0B4 : CEntityComponent {
+enum SequencePhase {
+    kPhaseIntro,     // until the longer of the two first curves is over
+    kPhaseWait,      // a fixed time, or until someone moves it on
+    kPhaseOutro,     // until the last curve is over
+    kPhaseDraining,  // until the effects and sounds have ended
+    kPhaseDone,
+};
+static constexpr u32 kStateOutroOver = 0x403F0F53;
+static constexpr u32 kStateAllOver = 0x14B087AC;
+
+struct TimedSequence : CEntityComponent {
     u8 _28[8];
-    Desc66A0B4* mDesc;        // 0x30
+    SequenceProps* mProps;  // 0x30
     u8 _38[0x1F8 - 0x38];
-    Effect66A0B4* mEffectA;   // 0x1F8
-    Effect66A0B4* mEffectB;   // 0x200
+    SequenceEffect* mFirstEffect;   // 0x1F8
+    SequenceEffect* mSecondEffect;  // 0x200
     u8 _208[0x2B8 - 0x208];
-    s32 mSlotB;               // 0x2B8
+    s32 mSecondSound;  // 0x2B8
     u8 _2BC[0x2E0 - 0x2BC];
-    s32 mSlotA;               // 0x2E0
+    s32 mFirstSound;  // 0x2E0
     u8 _2E4[0x308 - 0x2E4];
-    s32 mSlotC;               // 0x308
-    u32 mPhase;               // 0x30C
+    s32 mThirdSound;  // 0x308
+    u32 mPhase;       // 0x30C
     u8 _310[4];
-    f32 mTime;                // 0x314
+    f32 mTime;  // 0x314
 };
 
-void SetPhase66A5A8(TimedSequence66A0B4* self, StateContext* ctx, u32 phase) __asm__("Fn_710066A5A8");  // 0x710066A5A8
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
+void SetPhase(TimedSequence* self, StateContext* ctx, u32 phase) __asm__("Fn_710066A5A8");  // 0x710066A5A8
+void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");                // 0x71006BAB18
 
-static inline f32 Duration66A0B4(const Curve66A0B4* c) {
+static inline f32 Duration(const TimeCurve* c) {
     s32 n = c->mCount;
     if (n == 0)
         return 0.0f;
     return c->mKeys[n - 1].mTime - c->mKeys[0].mTime;
 }
 
-static inline bool SlotBusy66A0B4(s32 h) {
+static inline bool IsSoundPlaying(s32 h) {
     if (h == -1)
         return false;
-    AudioSlot66A0B4* s = &gSlots66A0B4[h & 0x7F];
+    AudioSlot* s = &gAudioSlots[h & 0x7F];
     return s->mHandle == h && !(s->mFlags & 0x10);
 }
 
-static inline bool Done66A0B4(const TimedSequence66A0B4* self) {
-    if (self->mEffectA && !(self->mEffectA->mFlags & 2))
+static inline bool IsEverythingDone(const TimedSequence* self) {
+    if (self->mFirstEffect && !(self->mFirstEffect->mFlags & 2))
         return false;
-    if (self->mEffectB && !(self->mEffectB->mFlags & 2))
+    if (self->mSecondEffect && !(self->mSecondEffect->mFlags & 2))
         return false;
-    if (SlotBusy66A0B4(self->mSlotA))
+    if (IsSoundPlaying(self->mFirstSound))
         return false;
-    if (SlotBusy66A0B4(self->mSlotB))
+    if (IsSoundPlaying(self->mSecondSound))
         return false;
-    if (SlotBusy66A0B4(self->mSlotC))
+    if (IsSoundPlaying(self->mThirdSound))
         return false;
     return true;
 }
 
-static inline void Fire66A0B4(TimedSequence66A0B4* self, StateContext* ctx, u32 state) {
+static inline void SendOneState(TimedSequence* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
     sender.sender = self->mId;
     memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
@@ -103,52 +111,52 @@ static inline void Fire66A0B4(TimedSequence66A0B4* self, StateContext* ctx, u32 
     }
 }
 
-static inline void Finish66A0B4(TimedSequence66A0B4* self, StateContext* ctx) {
-    if (!self->mDesc->mQueueAtEnd)
-        SetPhase66A5A8(self, ctx, 4);
+static inline void EndSequence(TimedSequence* self, StateContext* ctx) {
+    if (!self->mProps->mLeavesAtEnd)
+        SetPhase(self, ctx, kPhaseDone);
     else
         QueueUpdate((u8*)ctx + 0x38, self, nullptr);
 }
 
-void UpdateTimedSequence66A0B4(TimedSequence66A0B4* self, StateContext* ctx, f32 dt) __asm__("fn_710066A0B4");  // 0x710066A0B4
+void UpdateSequence(TimedSequence* self, StateContext* ctx, f32 dt) __asm__("fn_710066A0B4");  // 0x710066A0B4
 
 // 0x710066A0B4
-void UpdateTimedSequence66A0B4(TimedSequence66A0B4* self, StateContext* ctx, f32 dt) {
+void UpdateSequence(TimedSequence* self, StateContext* ctx, f32 dt) {
     f32 t = self->mTime + dt;
     self->mTime = t;
     switch (self->mPhase) {
-    case 0: {
-        Desc66A0B4* d = self->mDesc;
-        f32 a = Duration66A0B4(&d->mIntroA);
-        f32 b = Duration66A0B4(&d->mIntroB);
+    case kPhaseIntro: {
+        SequenceProps* d = self->mProps;
+        f32 a = Duration(&d->mFirstIntro);
+        f32 b = Duration(&d->mSecondIntro);
         if (t < (a - b >= 0.0f ? a : b))
             return;
-        SetPhase66A5A8(self, ctx, 1);
+        SetPhase(self, ctx, kPhaseWait);
         return;
     }
-    case 1: {
-        Desc66A0B4* d = self->mDesc;
+    case kPhaseWait: {
+        SequenceProps* d = self->mProps;
         if (!d->mUseDelay || t < d->mDelay)
             return;
-        SetPhase66A5A8(self, ctx, 2);
+        SetPhase(self, ctx, kPhaseOutro);
         return;
     }
-    case 2:
-        if (t < Duration66A0B4(&self->mDesc->mOutro))
+    case kPhaseOutro:
+        if (t < Duration(&self->mProps->mOutro))
             return;
-        Fire66A0B4(self, ctx, 0x403F0F53);
-        if (!Done66A0B4(self)) {
-            SetPhase66A5A8(self, ctx, 3);
+        SendOneState(self, ctx, kStateOutroOver);
+        if (!IsEverythingDone(self)) {
+            SetPhase(self, ctx, kPhaseDraining);
             return;
         }
-        self->SendState(0x14B087AC, ctx);
-        Finish66A0B4(self, ctx);
+        self->SendState(kStateAllOver, ctx);
+        EndSequence(self, ctx);
         return;
-    case 3:
-        if (!Done66A0B4(self))
+    case kPhaseDraining:
+        if (!IsEverythingDone(self))
             return;
-        Fire66A0B4(self, ctx, 0x14B087AC);
-        Finish66A0B4(self, ctx);
+        SendOneState(self, ctx, kStateAllOver);
+        EndSequence(self, ctx);
         return;
     }
 }

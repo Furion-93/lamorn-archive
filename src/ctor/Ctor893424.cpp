@@ -60,7 +60,7 @@ u64 Get893424(Obj893424* self, u64 a1, f32 f0) {
         goto tail0;
     }
     {
-        u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
         u64 t2 = (u64)((u8*)t1) + 0x570160ull;
         u64 v1 = At<u64>((void*)t2, 0x0);
@@ -156,7 +156,7 @@ u64 Get893424(Obj893424* self, u64 a1, f32 f0) {
                 goto tail8;
             }
             {
-                u64 t10 = (u64)((u64)v12 & 0x1FFFFull);
+                u64 t10 = (u32)v12 & 0x1FFFFu;
                 u64 t11 = (u64)((Stride<16>*)(u64)a1 + t10);
                 u64 t12 = (u64)((u8*)t11) + 0x570160ull;
                 u64 v13 = At<u64>((void*)t12, 0x0);
@@ -194,7 +194,7 @@ u64 Get893424(Obj893424* self, u64 a1, f32 f0) {
             }
             tail10:;
             u32 v21 = self->mUnk13C;
-            u64 t14 = (u64)((u64)v21 & 0x1FFFFull);
+            u64 t14 = (u32)v21 & 0x1FFFFu;
             u64 t15 = (u64)((Stride<16>*)(u64)a1 + t14);
             u64 t16 = (u64)((u8*)t15) + 0x570160ull;
             u64 v22 = At<u64>((void*)t16, 0x0);
@@ -391,7 +391,7 @@ u64 Get893424(Obj893424* self, u64 a1, f32 f0) {
             goto tail19;
         }
         {
-            u64 t28 = (u64)((u64)v54 & 0x1FFFFull);
+            u64 t28 = (u32)v54 & 0x1FFFFu;
             u64 t29 = (u64)((Stride<16>*)(u64)a1 + t28);
             u64 t30 = (u64)((u8*)t29) + 0x570160ull;
             u64 v55 = At<u64>((void*)t30, 0x0);
@@ -485,7 +485,7 @@ u64 Get893424(Obj893424* self, u64 a1, f32 f0) {
                 goto tail27;
             }
             {
-                u64 t37 = (u64)((u64)v66 & 0x1FFFFull);
+                u64 t37 = (u32)v66 & 0x1FFFFu;
                 u64 t38 = (u64)((Stride<16>*)(u64)a1 + t37);
                 u64 t39 = (u64)((u8*)t38) + 0x570160ull;
                 u64 v67 = At<u64>((void*)t39, 0x0);
@@ -523,7 +523,7 @@ u64 Get893424(Obj893424* self, u64 a1, f32 f0) {
             }
             tail29:;
             u32 v75 = self->mUnk13C;
-            u64 t41 = (u64)((u64)v75 & 0x1FFFFull);
+            u64 t41 = (u32)v75 & 0x1FFFFu;
             u64 t42 = (u64)((Stride<16>*)(u64)a1 + t41);
             u64 t43 = (u64)((u8*)t42) + 0x570160ull;
             u64 v76 = At<u64>((void*)t43, 0x0);

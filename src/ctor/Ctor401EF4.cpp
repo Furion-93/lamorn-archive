@@ -244,7 +244,7 @@ u64 Fn_7100401EF4(Obj401EF4* self, u64 a1, u64 a2, u64 a3, f32 f0) {
     if ((u32)(v30 + 0x1u) == 0) {
         m90 = m49;
     } else {
-        u64 t24 = (u64)((u64)v30 & 0x1FFFFull);
+        u64 t24 = (u32)v30 & 0x1FFFFu;
         u64 t25 = (u64)((Stride<16>*)(u64)a1 + t24);
         u64 t26 = (u64)((u8*)t25) + 0x570160ull;
         u64 v31 = At<u64>((void*)t26, 0x0);

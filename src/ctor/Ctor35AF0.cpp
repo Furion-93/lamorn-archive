@@ -85,8 +85,8 @@ void Fn_7100035AF0(Obj35AF0* self, u8* a1) {
         goto tail2;  // cold
     }
     {
-        u64 t1 = (u64)((u64)v4 & 0x1FFFFull);
-        u64 t2 = (u64)((u64)(u64)a1 + (t1 << 4));
+        u64 t1 = (u32)v4 & 0x1FFFFu;
+        u64 t2 = (u64)&((u8 (*)[16])((u64)a1))[t1];
         u64 t3 = (u64)((u8*)t2) + 0x570160ull;
         u64 v6 = At<u64>((void*)t3, 0x0);
         if (v6 == 0) {

@@ -1,58 +1,57 @@
 // build-flags: -fno-builtin-memcpy
-// Takes a blend input (optionally through the converter at +0x48): an all-zero input deactivates the
-// component, otherwise its last word (clamped to 0..1) is the blend and the length of its first three
-// the scale. Both go to the target lists at +0x50 and +0x58; a change of the active state fires the
-// connections of state 0xAFAA3CE0 (active) or 0xC6E92B93 (inactive). Names are guesses.
-#include "ui/Component.h"
+// Passes on an input of six numbers, e.g. a direction and a blend: the last number (0 to 1) goes to one list of
+// targets, the length of the first three to another. While all of the first five are 0 it is inactive; it sends a state
+// when that changes. A converter may change the input first. Names are guesses.
+#include "ui/BlendTargets.h"
 #include "util/FastMath.h"
 
-struct BlendInputBD1310 {
+struct BlendInput {
     f32 v[6];
 };
 
-struct ConverterBD1310 {
+static constexpr u32 kStateActive = 0xAFAA3CE0;
+static constexpr u32 kStateInactive = 0xC6E92B93;
+
+struct InputConverter {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual BlendInputBD1310 Convert(StateContext* ctx, const BlendInputBD1310* in);  // +0x18
+    virtual BlendInput Convert(StateContext* ctx, const BlendInput* in);  // +0x18
 };
 
-struct TargetListBD1310;
+extern const f32 kSmall __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
 
-void ApplyBlendBD1310(TargetListBD1310* list, StateContext* ctx, void* obj, SenderInfo* sender, f32 blend)
-    __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");
-
-extern const f32 kZeroEpsBD1310 __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
-
-struct ComponentBD1310 : CEntityComponent {
+struct BlendInputComponent : CEntityComponent {
     u8 _28[0x48 - 0x28];
-    ConverterBD1310* mConverter;  // 0x48
-    TargetListBD1310* mBlendTargets;  // 0x50
-    TargetListBD1310* mScaleTargets;  // 0x58
-    f32 mBlend;   // 0x60
-    f32 mScale;   // 0x64
-    bool mActive;  // 0x68
+    InputConverter* mConverter;    // 0x48
+    BlendTargets* mBlendTargets;   // 0x50
+    BlendTargets* mLengthTargets;  // 0x58
+    f32 mBlend;                    // 0x60
+    f32 mLength;                   // 0x64
+    bool mActive;                  // 0x68
 
-    void Update(StateContext* ctx, const BlendInputBD1310* in);
+    void Update(StateContext* ctx,
+                const BlendInput* in) __asm__("_ZN15ComponentBD13106UpdateEP12StateContextPK16BlendInputBD1310");
 };
 
-[[gnu::always_inline]] static inline void MakeSenderBD1310(ComponentBD1310* self, SenderInfo* sender) {
+[[gnu::always_inline]] static inline void FillSender(BlendInputComponent* self, SenderInfo* sender) {
     EntityInfo* e = self->mEntity;
     sender->sender = self->mId;
     sender->valid = true;
     memcpy(sender->ref, e->ref, sizeof(sender->ref));
 }
 
-[[gnu::always_inline]] static inline void ApplyBD1310(ComponentBD1310* self, TargetListBD1310* l, StateContext* ctx, f32 value) {
+[[gnu::always_inline]] static inline void ApplyAsSelf(BlendInputComponent* self, BlendTargets* l, StateContext* ctx,
+                                                      f32 value) {
     SenderInfo sender;
-    MakeSenderBD1310(self, &sender);
-    ApplyBlendBD1310(l, ctx, self, &sender, value);
+    FillSender(self, &sender);
+    ApplyBlend(l, ctx, self, &sender, value);
 }
 
-[[gnu::always_inline]] static inline void SendStateBD1310(ComponentBD1310* self, u32 state, StateContext* ctx) {
+[[gnu::always_inline]] static inline void SendOneState(BlendInputComponent* self, u32 state, StateContext* ctx) {
     ConnectionArgs args(ConnectionArgs::Direct{});
     SenderInfo sender;
-    MakeSenderBD1310(self, &sender);
+    FillSender(self, &sender);
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {
 #pragma nounroll
@@ -63,48 +62,50 @@ struct ComponentBD1310 : CEntityComponent {
     }
 }
 
-static inline f32 Clamp01BD1310(f32 x) {
+static inline f32 Clamp01(f32 x) {
     x = 0.0f - x >= 0.0f ? 0.0f : x;
     return x - 1.0f >= 0.0f ? 1.0f : x;
 }
 
 // M: the cold blocks (blend targets, firing) are ordered differently (equiv EQUAL, 100 % coverage)
 // 0x7100BD1310
-void ComponentBD1310::Update(StateContext* ctx, const BlendInputBD1310* in) {  // hot
+void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // hot
     if ((mFlags & 0xF8) != 0xD8)
         return;
-    BlendInputBD1310 v = *in;
+    BlendInput input = *in;
     if (mConverter)
-        v = mConverter->Convert(ctx, &v);
-    f32 eps = kZeroEpsBD1310;
+        input = mConverter->Convert(ctx, &input);
+    f32 eps = kSmall;
     bool active;
     u32 state;
     f32 blend;
-    f32 scale;
-    if (__builtin_fabsf(v.v[0]) < eps &&
-        __builtin_fabsf(v.v[1]) < eps && __builtin_fabsf(v.v[2]) < eps &&  // cold
-        __builtin_fabsf(v.v[3]) < eps && __builtin_fabsf(v.v[4]) < eps) {  // cold
-        blend = 0.0f;  // cold
-        scale = 0.0f;  // cold
-        active = false;  // cold
-        state = 0xC6E92B93;  // cold
-        mBlend = 0.0f;  // cold
+    f32 length;
+    // clang-format off
+    if (__builtin_fabsf(input.v[0]) < eps &&
+        __builtin_fabsf(input.v[1]) < eps && __builtin_fabsf(input.v[2]) < eps &&  // cold
+        __builtin_fabsf(input.v[3]) < eps && __builtin_fabsf(input.v[4]) < eps) {  // cold
+        // clang-format on
+        blend = 0.0f;            // cold
+        length = 0.0f;           // cold
+        active = false;          // cold
+        state = kStateInactive;  // cold
+        mBlend = 0.0f;           // cold
     } else {
-        scale = 0.0f;
-        state = 0xAFAA3CE0;
-        blend = Clamp01BD1310(v.v[5]);
+        length = 0.0f;
+        state = kStateActive;
+        blend = Clamp01(input.v[5]);
         mBlend = blend;
-        if (mScaleTargets)
-            scale = FastSqrt(v.v[1] * v.v[1] + v.v[0] * v.v[0] + v.v[2] * v.v[2]);
+        if (mLengthTargets)
+            length = FastSqrt(input.v[1] * input.v[1] + input.v[0] * input.v[0] + input.v[2] * input.v[2]);
         active = true;
     }
-    mScale = scale;
-    if (TargetListBD1310* l = mBlendTargets)
-        ApplyBD1310(this, l, ctx, blend);  // cold
-    if (TargetListBD1310* l = mScaleTargets)
-        ApplyBD1310(this, l, ctx, mScale);
+    mLength = length;
+    if (BlendTargets* l = mBlendTargets)
+        ApplyAsSelf(this, l, ctx, blend);  // cold
+    if (BlendTargets* l = mLengthTargets)
+        ApplyAsSelf(this, l, ctx, mLength);
     if (mActive != active) {
-        mActive = active;  // cold
-        SendStateBD1310(this, state, ctx);  // cold
+        mActive = active;                // cold
+        SendOneState(this, state, ctx);  // cold
     }
 }

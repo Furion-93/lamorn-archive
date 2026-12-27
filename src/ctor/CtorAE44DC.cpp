@@ -134,8 +134,8 @@ u32 Fn_7100AE44DC(ObjAE44DC* self, u8* a1, u32 a2) {
             goto tail1;
         }
         {
-            u64 t0 = (u64)((u64)v17 & 0x1FFFFull);
-            u64 t1 = (u64)((u64)(u64)a1 + (t0 << 4));
+            u64 t0 = (u32)v17 & 0x1FFFFu;
+            u64 t1 = (u64)&((u8 (*)[16])((u64)a1))[t0];
             u64 t2 = (u64)((u8*)t1) + 0x570160ull;
             u64 v18 = At<u64>((void*)t2, 0x0);
             if (v18 == 0) {
@@ -1917,7 +1917,7 @@ u32 Fn_7100AE44DC(ObjAE44DC* self, u8* a1, u32 a2) {
             if ((u32)(v206 + 0x1u) == 0) {
                 goto tail0;
             }
-            u64 t344 = (u64)((u64)v206 & 0x1FFFFull);
+            u64 t344 = (u32)v206 & 0x1FFFFu;
             u64 t346 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t344];
             u64 v207 = At<u64>((void*)t346, 0x0);
             if (v207 == 0) {
@@ -1965,7 +1965,7 @@ u32 Fn_7100AE44DC(ObjAE44DC* self, u8* a1, u32 a2) {
                     goto tail76;
                 } else {
                     u32 v214 = self->mUnk98;
-                    u64 t348 = (u64)((u64)v214 & 0x1FFFFull);
+                    u64 t348 = (u32)v214 & 0x1FFFFu;
                     u64 t350 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t348];
                     u64 v215 = At<u64>((void*)t350, 0x0);
                     u64 v216 = At<u64>((void*)v215, 0x0);
@@ -2161,7 +2161,7 @@ u32 Fn_7100AE44DC(ObjAE44DC* self, u8* a1, u32 a2) {
                                     m587 = l70;
                                     m588 = l71;
                                 } else {
-                                    u64 t379 = (u64)((u64)v245 & 0x1FFFFull);
+                                    u64 t379 = (u32)v245 & 0x1FFFFu;
                                     u64 t381 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t379];
                                     u64 v246 = At<u64>((void*)t381, 0x0);
                                     [[gnu::nodebug]] f32 m562;

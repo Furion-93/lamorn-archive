@@ -31,9 +31,9 @@ Ret165698 Fn_7100165698(Obj165698* self) {
     At<u64>((void*)r0, 0x24) = 0;
     At<u64>((void*)r0, 0x2C) = 0;
     At<u16>((void*)r0, 0x34) = 0;
-    At<u64>((void*)r0, 0x38) = 0;
     At<u32>((void*)r0, 0x44) = 0;
     At<void*>((void*)r0, 0) = Vtable_7101775930;
+    At<u64>((void*)r0, 0x38) = 0;
     u64 v1 = (u64)Got_7101822E08;
     At<u16>((void*)r0, 0x40) = 0;
     At<u64>((void*)r0, 0x48) = 0;

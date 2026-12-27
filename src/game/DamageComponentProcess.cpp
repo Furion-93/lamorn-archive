@@ -56,13 +56,13 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     DamageHandler* handler = (DamageHandler*)FindTypedEntityOnce((EntityWorld*)ctx, mDamageHandler, kTypeDamageHandler);
     if (!handler)
         return;
-    s32 unk = hit.mTail.mUnk24;
+    s32 unk = hit.mTail.mState;
     if (unk >= -1 && unk <= 4) {
 #pragma nounroll
         for (DamageHandler::Listener& listener : handler->mListeners)
             (listener.mSelf->*listener.mFunction)(ctx, unk);
     }
-    handler->mUnk1DD8 = hit.mTail.mSide;
+    handler->mLastSide = hit.mTail.mSide;
     handler->OnHit(ctx, hit.mSecond, hit);
     handler->OnHitEnd(ctx, hit);
 }
@@ -95,7 +95,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     HealthHolder* holder = FindHealthHolder(this, ctx, {source.mEntity});
     if (!holder)
         return;
-    if (mUnk97C && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & 0x80)) {
+    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & 0x80)) {
         DamageWorldState* state = GetDamageState(ctx);
         state->mHealthLoss = amount;
         state->mPlaces = places;
@@ -118,16 +118,16 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
 #pragma nounroll
     for (DamageOverTime& running : mOverTime) {
         if (running.mComponent == component ||
-            (!running.mUnk018.IsNone() && running.mUnk018.mId == overTime.mValue.mUnk018.mId)) {
+            (!running.mSharedId.IsNone() && running.mSharedId.mId == overTime.mValue.mSharedId.mId)) {
             running.Restart(overTime.mValid ? &overTime.mValue : nullptr);
             return true;
         }
     }
     OverTimeCopy copy(overTime.mValue);
     copy.mValue.mComponent = component;
-    copy.mValue.mUnk164 = damage.mInfo.mUnk3E8;
+    copy.mValue.mPushSpeed = damage.mInfo.mPushSpeed;
     copy.mValue.mUnk168 = damage.mInfo.mUnk434;
-    copy.mValue.mUnk1DE = damage.mInfo.mUnk462;
+    copy.mValue.mCancelsMotion = damage.mInfo.mCancelsMotion;
     StartOverTime(ctx, copy.mValue);
     return false;
 }
@@ -227,13 +227,13 @@ DamageResult CDamageComponent::ProcessDamage(StateContext* ctx, const DamageSour
     if (!damage.mIsProcessed)
         return DamageResult();
     DamageOutcome& outcome = damage.mOutcome;
-    if (source.mUnk90 == 0)
+    if (source.mIsApplied == 0)
         return DamageResult(static_cast<DamageOutcome&&>(outcome));
 
     if (damage.mHit.mValid)
         TellHandler(ctx, damage.mHit.mValue);
-    if (outcome.mMode != DamageEffect::kBlocked && damage.mInfo.mKind.mUnk04 == 6)
-        mUnk97C = true;
+    if (outcome.mMode != DamageEffect::kBlocked && damage.mInfo.mKind.mDealer == DamageKind::kDeathFall)
+        mTookDeathFall = true;
     if (!places.mValid)
         FillPlaces(ctx, source, damage.mInfo, &places);
 

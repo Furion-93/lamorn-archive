@@ -83,7 +83,7 @@ u64 Fn_7100CFCF78(ObjCFCF78* self, u8* a1, u8* a2) {
     if ((u32)(v6 + 0x1u) == 0) {
         m109 = (u64)(u64)self;
     } else {
-        u64 t8 = (u64)((u64)v6 & 0x1FFFFull);
+        u64 t8 = (u32)v6 & 0x1FFFFu;
         u64 t10 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t8];
         u64 v7 = At<u64>((void*)t10, 0x0);
         u64 m101;
@@ -169,7 +169,7 @@ u64 Fn_7100CFCF78(ObjCFCF78* self, u8* a1, u8* a2) {
                             u32 v20 = At<u32>((void*)m26, 0x0);
                             u64 m61;
                             if ((u32)(v20 + 0x1u) != 0) {
-                                u64 t20 = (u64)((u64)v20 & 0x1FFFFull);
+                                u64 t20 = (u32)v20 & 0x1FFFFu;
                                 u64 t22 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t20];
                                 u64 v21 = At<u64>((void*)t22, 0x0);
                                 u64 m33;

@@ -13,7 +13,7 @@ struct Obj8C83F8 {
 u64 Fn_71008C83F8(Obj8C83F8* self, u8* a1) __asm__("Fn_71008C83F8");
 
 // 0x71008C83F8
-u64 Fn_71008C83F8(Obj8C83F8* self, u8* a1) {
+[[gnu::cold]] u64 Fn_71008C83F8(Obj8C83F8* self, u8* a1) {
     u64 v0 = self->mUnk08;
     u64 v1 = (u64)(s32)self->mUnk00;
     u8* t0 = (u8*)(v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x14u);
@@ -53,9 +53,9 @@ u64 Fn_71008C83F8(Obj8C83F8* self, u8* a1) {
         return 0;
     }
     if (At<u32>(m6, 0) >= At<u32>(m7, 0)) {
-        u64 v6 = self->mUnk18;
-        u64 t12 = (s64)(m7 - v0) >> 2;
-        return v6 + t12 * 0x999999999999999Aull;
+        u64 v6 = self->mUnk18;  // cold
+        u64 t12 = (s64)(m7 - v0) >> 2;  // cold
+        return v6 + t12 * 0x999999999999999Aull;  // cold
     }
     return 0;
 }

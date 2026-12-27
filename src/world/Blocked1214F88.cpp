@@ -1,144 +1,56 @@
-// Whether an entity's way is free: not while busy (+0x1A8) or held (+0x1BB). Its 0x0A6893AB target must be alive
-// with a known id (+0x30 +0x38) whose weight in the view's table (ctx +0x7F5F0, sorted ids at +0x50, weights of
-// 0x18 bytes at +0x60) is above zero. When Fn_7100092E60 allows it, the 0x21C57D2B record's contacts are checked
-// first: a contact object (Get121FD70) that counts (material A, or not B / C and deeper than the limit; with
-// +0x1B4 its record decides, Get28F0E0) and is not linked to a 0x70156B52 object frees the way unless its flags
-// hit the entity's mask (+0x80); if every such contact is masked the way is blocked. Otherwise (and when no
-// contact decided) the 0x647EFCCA shape (a kind-7 shape is inflated into a new box shape first) is swept from the
-// entity's (or its 0x0AB8E103 anchor's) transform 20 units along a fixed direction (Fn_7100091E70): no hit, no
-// contacts or only contacts that block mean blocked. Returns !blocked. Names are guesses.
+// Whether the way of an entity is free. It is while the entity is busy or held, and when its target (parameter
+// 0x0A6893AB) has no weight in the view's table. Else the ground decides: what its body stands on, or, when that says
+// nothing, what its shape (0x647EFCCA; a box is made shorter) hits when it is swept down by 20 from where it is or from
+// its anchor (0x0AB8E103). Ground on the layers mFreeLayers does not count. Names are guesses.
 // Status M: equiv REAL-EQUAL (87 % / 89 %, MP4_EQUIV_INTRET=1) with tools/synth/Blocked1214F88.py; 7 of 7 break
 // tests caught.
 #include "game/EntityWorld.h"
+#include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-void* operator new(size_t size, const char* tag, void* heap);
+using phys::BoxShape;
+using phys::CastResult;
+using phys::Contact;
+using phys::ContactPair;
+using phys::Matrix;
+using phys::MotionState;
+using phys::Shape;
+using phys::Vec3;
 
-extern const f32 kDepth1214F88 __asm__("g_71013BE978");      // 0x71013BE978
-extern const f32 kInflateX1214F88 __asm__("g_71013BE734");   // 0x71013BE734
-extern const f32 kInflateZ1214F88 __asm__("g_71013BE718");   // 0x71013BE718
-extern const f32 kSweepDepth1214F88 __asm__("g_71013BE8B0"); // 0x71013BE8B0
-extern const f32 kSweepDir1214F88[3] __asm__("g_71013BFA94"); // 0x71013BFA94
-extern const u32 gMaterialA1214F88 __asm__("g_71019C343C");  // 0x71019C343C
-extern const u32 gMaterialB1214F88 __asm__("g_71019C3464");  // 0x71019C3464
-extern const u32 gMaterialC1214F88 __asm__("g_71019C3450");  // 0x71019C3450
-extern const u8 gShapeBaseVtbl1214F88[] __asm__("g_710179F3D8");  // 0x710179F3D8
-extern const u8 gBoxCtrlVtbl1214F88[] __asm__("g_71017BF728");    // 0x71017BF728
-extern const u8 gBoxVtbl1214F88[] __asm__("g_71017BF7B0");        // 0x71017BF7B0
-extern const char kTag1214F88[] __asm__("g_71013B3A56");          // "NA(0)"
+extern const f32 kInset __asm__("g_71013BE734");             // 0x71013BE734, 0.8
+extern const f32 kMinusInset __asm__("g_71013BE718");        // 0x71013BE718, -0.8
+extern const f32 kMinWallUp __asm__("g_71013BE8B0");         // 0x71013BE8B0, minus the cosine of 45 degrees
+extern const u8 gShapeVtable[] __asm__("g_710179F3D8");      // 0x710179F3D8
+extern const u8 gSharedBoxVtable[] __asm__("g_71017BF728");  // 0x71017BF728
+extern const u8 gBoxVtable[] __asm__("g_71017BF7B0");        // 0x71017BF7B0
+extern const char kTag[] __asm__("g_71013B3A56");            // "NA(0)"
 
-struct Mtx1214F88 {
-    f32 m[3][4];
-};
-
-// a contact half: the first unless it has no id
-struct Half1214F88 {
-    u8 _00[8];
-    f32 mA[2];       // 0x08
-    u8 _10[0x0C];
-    u32 mMaterial;   // 0x1C
-    u8 _20[8];
-    u32 mFlags;      // 0x28
-    u8 _2C[4];
-    s32 mId;         // 0x30
-    u8 _34[4];
-    f32 mB[2];       // 0x38
-    u8 _40[4];
-    u8 mUseB;        // 0x44
-    u8 _45[3];
-};
-static_assert(sizeof(Half1214F88) == 0x48);
-
-struct Contact1214F88 {
-    Half1214F88 mHalf[2];
-};
-
-template <typename T, s32 N>
-struct HybridVec1214F88 {
-    s32 mCount;         // 0x00
-    u8 mOnHeap;         // 0x04
-    u8 pad05[3];
-    s32 mInlineCount;   // 0x08
-    T mInline[N];       // 0x0C
-    u8 padInline[4];
-    s32 mHeapCount;
-    s32 mHeapCapacity;
-    T* mHeapData;
-    T* mItems;
-
-    [[gnu::always_inline]] void Init() {
-        mCount = 0;
-        mOnHeap = 0;
-        mInlineCount = 0;
-        mHeapCount = 0;
-        mHeapCapacity = 0;
-        mHeapData = nullptr;
-        mItems = mInline;
-    }
-};
-struct Range1214F88 {
-    s32 mFirst;
-    s32 mLast;
-};
-struct Packed1214F88 {
-    f32 v[3];
-};
-struct Hits1214F88 {
-    HybridVec1214F88<Range1214F88, 4> mRanges;        // 0x000
-    HybridVec1214F88<Contact1214F88, 16> mContacts;   // 0x048
-    HybridVec1214F88<Packed1214F88, 48> mNormals;     // 0x970
-    s32 mLast;                                        // 0xBD8
-};
-static_assert(__builtin_offsetof(Hits1214F88, mContacts) == 0x48);
-static_assert(__builtin_offsetof(Hits1214F88, mNormals) == 0x970);
-
-struct Shape1214F88 {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual s32 Kind();  // +0x20
-    u32 m08;
-    u32 mId;             // 0x0C
-    u64 m10;             // 0x10
-    u64 m18;             // 0x18
-    u32 m20;             // 0x20
-    f32 mMin[2];         // 0x24
-    f32 mMinZ;           // 0x2C
-    f32 mMaxX;           // 0x30
-    f32 mMaxY;           // 0x34
-    f32 mMaxZ;           // 0x38
-    u32 m3C;
-    u32 m40;             // 0x40
-};
-
-// the inflated box: a shared control block with the shape behind it
-struct Box1214F88 {
-    const void* mCtrlVtbl;  // 0x00
-    s32 mRefCount;          // 0x08
+// a box shape with the control block of its shared pointer
+struct SharedBox {
+    const void* mCtrlVtable;  // 0x00
+    s32 mRefCount;            // 0x08
     u8 _0C[4];
-    const void* mVtbl;      // 0x10
-    s32 m18;                // 0x18
-    u32 mId;                // 0x1C
-    u64 m20;                // 0x20
-    u64 m28;                // 0x28
-    u32 m30;                // 0x30
-    f32 mBox[6];            // 0x34
-    f32 m4C;                // 0x4C
-    u32 m50;                // 0x50
-    u8 m54;                 // 0x54
+    const void* mVtable;     // 0x10, the shape: see phys::BoxShape
+    u32 mBody;               // 0x18
+    u32 mEntity;             // 0x1C
+    phys::Surface mSurface;  // 0x20
+    Vec3 mMin;               // 0x34
+    Vec3 mMax;               // 0x40
+    f32 mEdgeRadius;         // 0x4C
+    u32 mUnk50;              // 0x50
+    u8 mUnk54;               // 0x54
 };
+static_assert(sizeof(SharedBox) == 0x58);
 
-struct Holder1214F88 {
+// the entity of parameter 0x647EFCCA
+struct ShapeEntity {
     u8 _00[0x38];
-    Shape1214F88* mShape;   // 0x38
-    RefCounted* mOwner;     // 0x40
+    TSharedPtr<Shape> mShape;  // 0x38
 };
 
-struct Ent1214F88 {
+struct Entity {
     virtual void V00();
     virtual void V08();
     virtual u32 GetTypeId();   // +0x10
@@ -155,22 +67,22 @@ struct Ent1214F88 {
     virtual void V68();
     virtual void V70();
     virtual void V78();
-    virtual u8* Records(EntityWorld* world);  // +0x80
+    virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
 };
 
-struct Params1214F88 {
+struct Params {
     u8 _00[0x38];
-    Mtx1214F88* mTransform;  // 0x38
+    Matrix* mTransform;  // 0x38
     u8 _40[0xB0 - 0x40];
-    u32* mValues;            // 0xB0
+    u32* mValues;  // 0xB0
     u8 _B8[0xC8 - 0xB8];
-    s32 mCount2;             // 0xC8
+    s32 mCount2;  // 0xC8
     u8 _CC[4];
-    u32* mKeys2;             // 0xD0
+    u32* mKeys2;  // 0xD0
     u8 _D8[0xE8 - 0xD8];
-    s32 mCount;              // 0xE8
+    s32 mCount;  // 0xE8
     u8 _EC[4];
-    u32* mKeys;              // 0xF0
+    u32* mKeys;  // 0xF0
 
     const u32& Get(u32 key) const {
         const u32* result = &kParamDefault;
@@ -196,258 +108,222 @@ struct Params1214F88 {
     }
 };
 
-struct Self1214F88 {
+struct Self {
     u8 _000[0x20];
-    Params1214F88* mParams;  // 0x020
+    Params* mParams;  // 0x020
     u8 _028[0x60 - 0x28];
-    void* mFilterA;          // 0x060
+    u64 mBodyGroups;  // 0x060
     u8 _068[8];
-    void* mFilterB;          // 0x070
+    u64 mCollidesWith;  // 0x070
     u8 _078[8];
-    u32 mMask;               // 0x080
+    u32 mFreeLayers;  // 0x080, of ground that does not count
     u8 _084[0x1A8 - 0x84];
-    s32 mBusy;               // 0x1A8
+    s32 mBusy;  // 0x1A8
     u8 _1AC[0x1B4 - 0x1AC];
-    u8 mByRecord;            // 0x1B4
+    bool mUsesBodyTest;  // 0x1B4
     u8 _1B5[0x1BB - 0x1B5];
-    u8 mHeld;                // 0x1BB
+    bool mIsHeld;  // 0x1BB
 };
 
-struct ContactObj1214F88 {
-    u8 _00[0xC];
-    f32 mDepth;     // 0x0C
-    u8 _10[0x0C];
-    u32 mMaterial;  // 0x1C
-    u8 _20[8];
-    u32 mFlags;     // 0x28
-    u8 _2C[8];
-    u32 mLink;      // 0x34
-};
-
-struct Record1214F88 {
-    u32 mHandle;            // 0x000
-    u8 _004[0xC];
-    u8 mInfo[0x210];        // 0x010
-    s32 mCount;             // 0x220
-    u8 _224[0xB40 - 0x224];
-    u8* mEntries;           // 0xB40, 0x90 each
-};
-
-struct Weight1214F88 {
+struct Weight {
     f32 mWeight;
     u8 _04[0x14];
 };
-struct Key1214F88 {
+struct WeightKey {
     u32 mKey;
     u8 _04[0x10];
 };
-struct WeightTable1214F88 {
+struct WeightTable {
     u8 _00[0x48];
-    s32 mCount;            // 0x48
+    s32 mCount;  // 0x48
     u8 _4C[4];
-    Key1214F88* mKeys;     // 0x50, sorted
+    WeightKey* mKeys;  // 0x50, sorted
     u8 _58[8];
-    Weight1214F88* mWeights;  // 0x60
+    Weight* mWeights;  // 0x60
 };
-struct ViewFlags1214F88 {
+struct ViewFlags {
     u8 _00[0x98];
     u8 mFlags;  // 0x98
 };
-struct View1214F88 {
+struct View {
     u8 _000[0x1A0];
-    ViewFlags1214F88* mFlags;  // 0x1A0
+    ViewFlags* mFlags;  // 0x1A0
 };
-struct CtxInner1214F88 {
+struct ContextInner {
     u8 _00[8];
     u8* mTables;
 };
-struct Ctx1214F88 {
+struct Context {
     u8 _00[0x10];
-    CtxInner1214F88* mInner;
+    ContextInner* mInner;
 };
 
-bool AllowContacts1214F88(EntityWorld* world) __asm__("Fn_7100092E60");
-ContactObj1214F88* ContactOf1214F88(EntityWorld* world, u8* entry) __asm__("_Z10Get121FD70P10Obj121FD70Ph");
-bool Counts1214F88(void* info, const void* contact) __asm__("_Z9Get28F0E0P9Obj28F0E0Ph");
-void EnsureScene1214F88(EntityWorld* world) __asm__("Fn_710017316C");
-u32 Sweep1214F88(void* scene, void* shape, const Mtx1214F88* at, void* filterB, void* filterA, s32 mask,
-                 const f32* dir, f32* length, Hits1214F88* hits) __asm__("Fn_7100091E70");
+bool HasContacts(EntityWorld* world) __asm__("Fn_7100092E60");  // 0x7100092E60
+// the side of the pair that is not the entity's
+Contact* GetOtherSide(EntityWorld* world, ContactPair* pair) __asm__("_Z10Get121FD70P10Obj121FD70Ph");
+void CreatePhysics(EntityWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
+phys::CastState CastShape(phys::World* world, Shape* shape, const Matrix* from, u64 collidesWith, u64 bodyGroups,
+                          u32 ignored, const Vec3* dir, f32* distance, CastResult* result) __asm__("Fn_7100091E70");
 
-bool Blocked1214F88(Self1214F88* self, EntityWorld* world) __asm__("fn_7101214F88");
+bool IsWayFree(Self* self, EntityWorld* world) __asm__("fn_7101214F88");
 
-static inline Ent1214F88* Typed1214F88(EntityWorld* world, u32 h, u32 type) {
-    return (Ent1214F88*)FindTypedEntity(world, h, type);
+static inline Entity* FindTyped(EntityWorld* world, u32 handle, u32 type) {
+    return (Entity*)FindTypedEntity(world, handle, type);
 }
 
-static inline u8* TablesOf1214F88(EntityWorld* world) {
-    return ((Ctx1214F88*)world)->mInner->mTables;
+static inline u8* GetTables(EntityWorld* world) { return ((Context*)world)->mInner->mTables; }
+
+static inline phys::World*& PhysicsOf(EntityWorld* world) { return *(phys::World**)((u8*)world + 0x6F02B8); }
+
+// the weight of the id in the sorted table is above zero
+[[gnu::always_inline]] static inline bool HasWeight(const WeightTable* table, u32 id) {
+    const WeightKey* begin = table->mKeys;
+    const WeightKey* end = begin + table->mCount;
+    const WeightKey* it = begin;
+    if (table->mCount > 0) {
+        s64 len = (u64)((char*)end - (char*)begin) / sizeof(WeightKey);
+        do {
+            s64 half = (u64)len >> 1;
+            const WeightKey* mid = it + half;
+            bool less = mid->mKey < id;
+            len = less ? len - half - 1 : half;
+            it = less ? mid + 1 : it;
+        } while (len > 0);
+    }
+    return !(it == end || id < it->mKey || !table->mWeights || !(table->mWeights[it - begin].mWeight > 0.0f));
 }
 
-static inline void** SceneSlot1214F88(EntityWorld* world) {
-    return (void**)((u8*)world + 0x6F02B8);
+[[gnu::always_inline]] static inline bool IsWalkable(const Contact* contact) {
+    u32 type = contact->mSurface.mType;
+    if (type == phys::gSurfaceWalkable.mType)
+        return true;
+    if (type == phys::gSurfaceNotWalkableA.mType || type == phys::gSurfaceNotWalkableB.mType)
+        return false;
+    return contact->mNormal.y > phys::kMinFloorUp;
+}
+
+enum class Ground { kUnknown, kCounts, kFree };
+
+// what the body of the entity stands on
+[[gnu::always_inline]] static inline Ground GetGround(Self* self, EntityWorld* world) {
+    EntityBase* entity = FindTypedEntity(world, self->mParams->Get(0x21C57D2B), 0x21C57D2B);
+    if (!entity)
+        return Ground::kUnknown;
+    phys::World* physics = PhysicsOf(world);
+    if (!physics)
+        return Ground::kUnknown;
+    phys::Body* body = physics->Find(entity->mLinkHandle);
+    if (!body || body->mNow.mHits.mContacts.mCount == 0)
+        return Ground::kUnknown;
+    bool hasFree = false;
+    for (ContactPair *it = body->mNow.mHits.mContacts.mData, *end = it + body->mNow.mHits.mContacts.mCount; it != end;
+         ++it) {
+        Contact* contact = GetOtherSide(world, it);
+        if (!contact)
+            continue;
+        bool isFloor = self->mUsesBodyTest ? phys::IsFloor(&body->mNow, contact) : IsWalkable(contact);
+        EntityBase* other = contact->mEntity != phys::kNoHandle ? FindAliveEntity(world, contact->mEntity) : nullptr;
+        const Params* params = other ? *(const Params**)((u8*)other + 0x20) : nullptr;
+        if (params && params->Get(0x70156B52) != phys::kNoHandle)
+            return Ground::kUnknown;
+        if (!isFloor)
+            continue;
+        if (!(contact->mSurface.mLayers & self->mFreeLayers))
+            return Ground::kCounts;
+        hasFree = true;
+    }
+    return hasFree ? Ground::kFree : Ground::kUnknown;
+}
+
+// the box, shorter by 0.8 at the front and at the back
+[[gnu::always_inline]] static inline void Shorten(TSharedPtr<Shape>* shape) {
+    BoxShape* box = (BoxShape*)shape->mPtr;
+    u32 entity = box->mEntity;
+    Vec3 min = {box->mMin.x + 0.0f, box->mMin.y + 0.0f, box->mMin.z + kInset};
+    Vec3 max = {box->mMax.x, box->mMax.y, box->mMax.z + kMinusInset};
+    u32 unk50 = *(u32*)((u8*)box + 0x40);
+    SharedBox* made = (SharedBox*)operator new(sizeof(SharedBox), kTag, nullptr);
+    made->mVtable = gShapeVtable;
+    made->mRefCount = 1;
+    made->mBody = phys::kNoHandle;
+    made->mEntity = entity;
+    made->mCtrlVtable = gSharedBoxVtable;
+    made->mVtable = gBoxVtable;
+    made->mMin = min;
+    made->mMax = max;
+    made->mEdgeRadius = 1.0f;
+    made->mUnk50 = unk50;
+    made->mUnk54 = 0;
+    made->mSurface = box->mSurface;
+    shape->MoveFrom(TSharedPtr<Shape>((Shape*)&made->mVtable, (RefCounted*)made, TSharedPtr<Shape>::AdoptTag{}));
 }
 
 // 0x7101214F88
-bool Blocked1214F88(Self1214F88* self, EntityWorld* world) {
-    if (self->mBusy != 0 || self->mHeld != 0)
+bool IsWayFree(Self* self, EntityWorld* world) {
+    if (self->mBusy != 0 || self->mIsHeld)
         return true;
-    u32 th = self->mParams->Get(0x0A6893AB);
-    Ent1214F88* target = Typed1214F88(world, th, 0x0A6893AB);
+    Entity* target = FindTyped(world, self->mParams->Get(0x0A6893AB), 0x0A6893AB);
     if (!target)
         return true;
     u32 id = *(u32*)(*(u8**)((u8*)target + 0x30) + 0x38);
     if (id == 0x1344B4AA)
         return true;
-    WeightTable1214F88* wt = *(WeightTable1214F88**)(TablesOf1214F88(world) + 0x7F5F0);
+    if (!HasWeight(*(WeightTable**)(GetTables(world) + 0x7F5F0), id))
+        return true;
+    if (HasContacts(world)) {
+        Ground ground = GetGround(self, world);
+        if (ground == Ground::kCounts)
+            return true;
+        if (ground == Ground::kFree)
+            return false;
+    }
+    if (!self->mBodyGroups || !self->mCollidesWith)
+        return false;
+
+    phys::World* physics = PhysicsOf(world);
+    if (!physics) {
+        CreatePhysics(world);
+        physics = PhysicsOf(world);
+    }
+    phys::Body* body;
     {
-        Key1214F88* begin = wt->mKeys;
-        Key1214F88* end = begin + wt->mCount;
-        Key1214F88* it = begin;
-        if (wt->mCount > 0) {
-            s64 len = (u64)((char*)end - (char*)begin) / sizeof(Key1214F88);
-            do {
-                s64 half = (u64)len >> 1;
-                Key1214F88* mid = it + half;
-                bool less = mid->mKey < id;
-                len = less ? len - half - 1 : half;
-                it = less ? mid + 1 : it;
-            } while (len > 0);
-        }
-        if (it == end || id < it->mKey || !wt->mWeights || !(wt->mWeights[it - begin].mWeight > 0.0f))
+        u32 handle = self->mParams->Get(0x21C57D2B);
+        if (handle == phys::kNoHandle)
+            handle = self->mParams->Get2(0x0FBBDACD);
+        EntityBase* entity = handle != phys::kNoHandle ? FindAliveEntity(world, handle) : nullptr;
+        body = entity && ((Entity*)entity)->GetTypeId2() == 0x0FBBDACD ? ((Entity*)entity)->GetBody(world) : nullptr;
+    }
+    ShapeEntity* shapeEntity = (ShapeEntity*)FindTyped(world, self->mParams->Get(0x647EFCCA), 0x647EFCCA);
+    if (!shapeEntity)
+        return false;
+    TSharedPtr<Shape> shape(shapeEntity->mShape);
+    if (shape.mPtr && shape.mPtr->GetKind() == Shape::kBox)
+        Shorten(&shape);
+    Params* params = self->mParams;
+    f32 distance = 20.0f;
+    CastResult result;
+    Matrix from;
+    memcpy(&from, params->mTransform, sizeof(from));
+    if (EntityBase* anchor = FindTypedEntity(world, params->Get(0x0AB8E103), 0x0AB8E103))
+        memcpy(&from, (u8*)anchor + 0x60, sizeof(from));
+    if (CastShape(physics, shape.mPtr, &from, self->mCollidesWith, self->mBodyGroups, phys::kNoHandle, &phys::kDown,
+                  &distance, &result) == phys::kFree)
+        return false;
+    ViewFlags* flags = (*(View**)(GetTables(world) + 0x7F5D0))->mFlags;
+    bool isStrict = flags && (flags->mFlags & 0x60);
+    for (ContactPair *it = result.mContacts.mData, *end = it + result.mContacts.mCount; it != end; ++it) {
+        Contact* contact = it->mSides[0].mBody != phys::kNoHandle ? &it->mSides[0] : &it->mSides[1];
+        const Vec3& normal = contact->mHasFaceNormal ? contact->mFaceNormal : contact->mNormal;
+        u32 type = contact->mSurface.mType;
+        if (type == phys::gSurfaceNotWalkableB.mType)
+            continue;
+        if (!(type == phys::gSurfaceWalkable.mType || type == phys::gSurfaceNotWalkableA.mType ||
+              !(normal.y < kMinWallUp)))
+            continue;
+        bool isFloor = phys::IsFloor(&body->mNow, contact);
+        bool isFree = (contact->mSurface.mLayers & self->mFreeLayers) != 0;
+        if (isStrict ? isFloor && !isFree : !isFloor || !isFree)
             return true;
     }
-    if (AllowContacts1214F88(world)) {
-        Ent1214F88* re = Typed1214F88(world, self->mParams->Get(0x21C57D2B), 0x21C57D2B);
-        RecordTable* rt;
-        u32 link;
-        Record1214F88* rec;
-        if (re && (rt = world->mRecords) && (link = ((EntityBase*)re)->mLinkHandle) != 0xFFFFFFFF &&
-            (rec = (Record1214F88*)rt->mRecords[link & 0x7FF]) && rec->mHandle == link && rec->mCount != 0) {
-            bool any = false;
-            for (u8 *en = rec->mEntries, *ee = en + rec->mCount * 0x90; en != ee; en += 0x90) {
-                ContactObj1214F88* c = ContactOf1214F88(world, en);
-                if (!c)
-                    continue;
-                bool counts;
-                if (self->mByRecord) {
-                    counts = Counts1214F88(rec->mInfo, c);
-                } else {
-                    u32 m = c->mMaterial;
-                    if (m == gMaterialA1214F88)
-                        counts = true;
-                    else if (m == gMaterialB1214F88 || m == gMaterialC1214F88)
-                        counts = false;
-                    else
-                        counts = c->mDepth > kDepth1214F88;
-                }
-                EntityBase* le = c->mLink != 0xFFFFFFFF ? FindAliveEntity(world, c->mLink) : nullptr;
-                const Params1214F88* lp = le ? *(const Params1214F88**)((u8*)le + 0x20) : nullptr;
-                if (lp && lp->Get(0x70156B52) != 0xFFFFFFFF)
-                    goto sweep;
-                if (!counts)
-                    continue;
-                if (!(c->mFlags & self->mMask))
-                    return true;
-                any = true;
-            }
-            if (any)
-                return false;
-        }
-    }
-sweep:
-    if (!self->mFilterA || !self->mFilterB)
-        return false;
-    {
-        void* scene = *SceneSlot1214F88(world);
-        if (!scene) {
-            EnsureScene1214F88(world);
-            scene = *SceneSlot1214F88(world);
-        }
-        u8* records;
-        {
-            u32 h = self->mParams->Get(0x21C57D2B);
-            if (h == 0xFFFFFFFF)
-                h = self->mParams->Get2(0x0FBBDACD);
-            EntityBase* e = h != 0xFFFFFFFF ? FindAliveEntity(world, h) : nullptr;
-            records = e && ((Ent1214F88*)e)->GetTypeId2() == 0x0FBBDACD ? ((Ent1214F88*)e)->Records((EntityWorld*)world)
-                                                                       : nullptr;
-        }
-        Ent1214F88* se = Typed1214F88(world, self->mParams->Get(0x647EFCCA), 0x647EFCCA);
-        if (!se)
-            return false;
-        Holder1214F88* sh = (Holder1214F88*)se;
-        TSharedPtr<Shape1214F88> shape(*(TSharedPtr<Shape1214F88>*)&sh->mShape);
-        if (shape.mPtr && shape.mPtr->Kind() == 7) {
-            Shape1214F88* s = shape.mPtr;
-            u32 sid = s->mId;
-            f32 x0 = s->mMin[0] + 0.0f, y0 = s->mMin[1] + 0.0f, z0 = s->mMinZ + kInflateX1214F88;
-            f32 x1 = s->mMaxX, y1 = s->mMaxY, z1 = s->mMaxZ + kInflateZ1214F88;
-            u32 m40 = s->m40;
-            Box1214F88* b = (Box1214F88*)operator new(0x58, kTag1214F88, nullptr);
-            b->mVtbl = gShapeBaseVtbl1214F88;
-            b->mRefCount = 1;
-            b->m18 = -1;
-            b->mId = sid;
-            b->mCtrlVtbl = gBoxCtrlVtbl1214F88;
-            b->mVtbl = gBoxVtbl1214F88;
-            b->mBox[0] = x0;
-            b->mBox[1] = y0;
-            b->mBox[2] = z0;
-            b->mBox[3] = x1;
-            b->mBox[4] = y1;
-            b->mBox[5] = z1;
-            b->m4C = 1.0f;
-            b->m50 = m40;
-            b->m54 = 0;
-            b->m30 = s->m20;
-            b->m20 = s->m10;
-            b->m28 = s->m18;
-            shape.MoveFrom(TSharedPtr<Shape1214F88>((Shape1214F88*)&b->mVtbl, (RefCounted*)b,
-                                                    TSharedPtr<Shape1214F88>::AdoptTag{}));
-        }
-        Params1214F88* prm = self->mParams;
-        f32 length = 20.0f;
-        Hits1214F88 hits;
-        hits.mRanges.Init();
-        hits.mContacts.Init();
-        hits.mNormals.Init();
-        hits.mLast = -1;
-        Mtx1214F88 at;
-        memcpy(&at, prm->mTransform, sizeof(at));
-        if (EntityBase* an = FindTypedEntity(world, prm->Get(0x0AB8E103), 0x0AB8E103))
-            memcpy(&at, (u8*)an + 0x60, sizeof(at));
-        bool blocked = true;
-        if (Sweep1214F88(scene, shape.mPtr, &at, self->mFilterB, self->mFilterA, -1, kSweepDir1214F88, &length, &hits)) {
-            ViewFlags1214F88* vf = (*(View1214F88**)(TablesOf1214F88(world) + 0x7F5D0))->mFlags;
-            bool strict = vf && (vf->mFlags & 0x60);
-            for (Contact1214F88 *c = hits.mContacts.mItems, *ce = c + hits.mContacts.mCount; c != ce; ++c) {
-                Half1214F88* h = c->mHalf[0].mId != -1 ? &c->mHalf[0] : &c->mHalf[1];
-                const f32* v = h->mUseB ? h->mB : h->mA;
-                u32 m = h->mMaterial;
-                if (m == gMaterialC1214F88)
-                    continue;
-                if (!(m == gMaterialA1214F88 || m == gMaterialB1214F88 || !(v[1] < kSweepDepth1214F88)))
-                    continue;
-                bool counted = Counts1214F88(records + 0x10, h);
-                if (strict) {
-                    if (!counted)
-                        continue;
-                    if (!(h->mFlags & self->mMask)) {
-                        blocked = false;
-                        break;
-                    }
-                } else {
-                    if (!counted || !(h->mFlags & self->mMask)) {
-                        blocked = false;
-                        break;
-                    }
-                }
-            }
-        }
-        HeapFree(hits.mNormals.mHeapData);
-        HeapFree(hits.mContacts.mHeapData);
-        HeapFree(hits.mRanges.mHeapData);
-        return !blocked;
-    }
+    return false;
 }
-static_assert(__builtin_offsetof(Shape1214F88, m40) == 0x40);

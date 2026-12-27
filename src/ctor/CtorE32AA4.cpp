@@ -33,12 +33,15 @@ void InitE32AA4(ObjE32AA4* self, u64 a1, u64 a2);
 
 // 0x7100E32AA4
 void InitE32AA4(ObjE32AA4* self, u64 a1, u64 a2) {
+
     alignas(8) u8 loc8[0x18];
     Fn_7100DBA468(self, a1, 0);
     self->mVtable = Vtable_71017B0F68;
+    u8* slot = (u8*)self + 0x40;
+    asm volatile("" : : "r"(slot));
     ConstructAssetRef(loc8, a2);
     At<u64>(loc8, 0x10) = 0;
-    Fn_7100E32B58((u8*)self + 0x40, loc8);
+    Fn_7100E32B58(slot, loc8);
     Fn_7100019F00(loc8);
     self->mUnk70 = 0;
     self->mUnk78 = 0;

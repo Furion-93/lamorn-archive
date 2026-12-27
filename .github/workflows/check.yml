@@ -144,3 +144,10 @@ jobs:
           cmake --build build/port-win
           python3 tools/ci_check.py launcher --target windows
           python3 tools/package.py --launcher
+      - name: Tests for Windows, compiled and linked only
+        if: ${{ !cancelled() }}
+        run: |
+          # the build above has none (MP4PORT_GAME_ABI); no build type = no optimization, which is all this needs
+          cmake -S port -B build/port-win-tests -G Ninja -DMP4PORT_FFMPEG=OFF -DCMAKE_EXE_LINKER_FLAGS=-s \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/mingw-w64.cmake" -DMP4_MINGW_CLANG=clang++-18
+          cmake --build build/port-win-tests -- -k 0

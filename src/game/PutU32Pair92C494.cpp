@@ -1,28 +1,28 @@
-// Writes two u32s (in the stream's byte order) to an output stream. 5 identical copies (D). Names are
-// guesses.
+// Writes two numbers (in the stream's byte order) to an output stream, used for the head of the save file. 5 identical
+// copies (D). Names are guesses.
 #include "game/OutputStream.h"
 
-struct U32Pair92C494 {
-    u32 a;  // 0x00
-    u32 b;  // 0x04
+struct U32Pair {
+    u32 mFirst;   // 0x00
+    u32 mSecond;  // 0x04
 };
 
-void PutU32Pair92C494(const U32Pair92C494* p, COutputStream* out) __asm__("Fn_710092C494");
+void WriteU32Pair(const U32Pair* pair, COutputStream* out) __asm__("Fn_710092C494");
 
 // 0x710092C494
-void PutU32Pair92C494(const U32Pair92C494* p, COutputStream* out) {
-    u32 vb;
-    u32 a = p->a;
-    u32 va;
+void WriteU32Pair(const U32Pair* pair, COutputStream* out) {
+    u32 secondOut;
+    u32 first = pair->mFirst;
+    u32 firstOut;
     if (out->mNativeOrder != 0)
-        va = a;
+        firstOut = first;
     else
-        va = __builtin_bswap32(a);  // cold
-    out->Write(&va, 4);
-    u32 b = p->b;
+        firstOut = __builtin_bswap32(first);  // cold
+    out->Write(&firstOut, 4);
+    u32 second = pair->mSecond;
     if (out->mNativeOrder != 0)
-        vb = b;
+        secondOut = second;
     else
-        vb = __builtin_bswap32(b);  // cold
-    out->Write(&vb, 4);
+        secondOut = __builtin_bswap32(second);  // cold
+    out->Write(&secondOut, 4);
 }

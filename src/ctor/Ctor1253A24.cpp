@@ -39,7 +39,7 @@ u64 Get1253A24(Obj1253A24* self, u8* a1, u8* a2) {
     u32 v0 = At<u32>((void*)t0, 0x0);
     if (v0 == 0) {
         u32 v1 = self->mUnk98;
-        u64 t1 = (u64)((u64)v1 & 0x1FFFFull);
+        u64 t1 = (u32)v1 & 0x1FFFFu;
         u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
         u64 v2 = At<u64>((void*)t3, 0x0);
         u64 v3 = At<u64>((void*)v2, 0x0);
@@ -108,7 +108,7 @@ u64 Get1253A24(Obj1253A24* self, u8* a1, u8* a2) {
                 goto tail2;
             }
             {
-                u64 t9 = (u64)((u64)v14 & 0x1FFFFull);
+                u64 t9 = (u32)v14 & 0x1FFFFu;
                 u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                 u64 v15 = At<u64>((void*)t11, 0x0);
                 if (v15 == 0) {

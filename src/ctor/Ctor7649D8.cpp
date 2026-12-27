@@ -30,7 +30,7 @@ Floats3f Fn_71007649D8(Obj7649D8* self, u8* a1) {
         goto tail0;  // warm 1
     }
     {
-        u64 t2 = (u64)((u8*)((u64)a1 + (((u64)v0 & 0x1FFFFull) << 4))) + 0x570160ull;
+        u64 t2 = (u64)((u8*)((u64)a1 + (((u32)v0 & 0x1FFFFu) << 4))) + 0x570160ull;
         u64 v1 = At<u64>(t2, 0);
         if (v1 == 0) {
             m8 = (u64)self;  // cold

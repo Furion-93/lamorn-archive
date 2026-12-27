@@ -3,40 +3,40 @@
 // forced) it sends the state of the new direction, then fires the connections of the threshold state
 // whose condition (==, !=, >, >=, <, <= with a tolerance of 1) holds for the current value, limited
 // to the range between the two values unless forced; finally it sends a state when the current value
-// is at one of two limits. Names are guesses.
+// is at one of two props. Names are guesses.
 // Cold (optsize: the float constants come from the literal pool as in the original). The direction's
 // state is looked up through a switch on addresses (a relative lookup table in both), and the limit
 // state's SendState is shared through a pointer to the constant.
 // Status M: block layout (the original puts the direction change and the threshold loop out of line).
 #include "ui/Component.h"
 
-struct CompareInfo23DD70 {
+enum ComparisonKind { kEqual, kNotEqual, kGreater, kGreaterEqual, kLess, kLessEqual };
+
+// the filter of a connection: the value of the component against another one
+struct Comparison {
     u8 _00[8];
-    u32 kind;    // 0x08, 0 ==, 1 !=, 2 >, 3 >=, 4 <, 5 <=
-    f32 value;   // 0x0C
+    u32 kind;   // 0x08
+    f32 value;  // 0x0C
 };
 
-struct CompareEntity23DD70 {
-    u8 _00[0x18];
-    u32 id;  // 0x18
-};
-
-struct Limits23DD70 {
+struct RangeProps {
     u8 _00[0x20];
     f32 low;   // 0x20
     f32 high;  // 0x24
 };
 
+enum Direction { kAtTarget, kGoingDown, kGoingUp };
+
 struct RangeComponent : CEntityComponent {
     u8 _28[0x30 - 0x28];
-    Limits23DD70* mLimits;  // 0x30
+    RangeProps* mProps;  // 0x30
     u8 _38[0xC8 - 0x38];
-    f32 mCurrent;  // 0xC8
-    f32 mTarget;   // 0xCC
-    u32 mDir;      // 0xD0, 0 at the target, 1 down, 2 up
+    f32 mCurrent;    // 0xC8
+    f32 mTarget;     // 0xCC
+    u32 mDirection;  // 0xD0
 };
 
-static const u32 kStateThreshold = 0x53FB60BF;
+static const u32 kStateCompares = 0x53FB60BF;
 static const u32 kStateAtTarget = 0x9DD7CF6F;  // 0x71013BECEC
 static const u32 kStateDown = 0xA2E7DFB1;      // 0x71013BEA24
 static const u32 kStateUp = 0x60BEE329;        // 0x71013BEC94
@@ -51,8 +51,7 @@ static inline Connection* FindConnection(Connection* it, Connection* end, u32 st
 }
 
 // CEntityComponent::SendState, inlined
-[[gnu::always_inline]] static inline void SendStateInline(CEntityComponent* self, const u32& state,
-                                                          StateContext* ctx) {
+[[gnu::always_inline]] static inline void SendStateInline(CEntityComponent* self, const u32& state, StateContext* ctx) {
     SenderInfo sender;
     sender.sender = self->mId;
     sender.valid = true;
@@ -67,71 +66,71 @@ static inline Connection* FindConnection(Connection* it, Connection* end, u32 st
     }
 }
 
-static inline const u32& DirState(u32 dir) {
-    switch (dir) {
-    case 0:
+static inline const u32& GetDirectionState(u32 direction) {
+    switch (direction) {
+    case kAtTarget:
         return kStateAtTarget;
-    case 1:
+    case kGoingDown:
         return kStateDown;
-    case 2:
+    case kGoingUp:
         return kStateUp;
     }
     __builtin_unreachable();
 }
 
-void UpdateRange23DD70(RangeComponent* self, StateContext* ctx, u32 force);  // 0x710023DD70
+void UpdateValue(RangeComponent* self, StateContext* ctx,
+                 u32 force) __asm__("_Z17UpdateRange23DD70P14RangeComponentP12StateContextj");
 
 // 0x710023DD70
-[[gnu::cold]] void UpdateRange23DD70(RangeComponent* self, StateContext* ctx, u32 force) {
+[[gnu::cold]] void UpdateValue(RangeComponent* self, StateContext* ctx, u32 force) {
     f32 cur = self->mCurrent;
     f32 target = self->mTarget;
-    u32 dir = !(target < cur) ? 2 : 1;
+    u32 direction = !(target < cur) ? kGoingUp : kGoingDown;
     bool atTarget = __builtin_fabsf(target - cur) < 0.01f;
     if (atTarget)
-        dir = 0;
-    if (force || dir != self->mDir) {
-        self->mDir = dir;
-        SendStateInline(self, DirState(dir), ctx);
-        atTarget = self->mDir == 0;
+        direction = kAtTarget;
+    if (force || direction != self->mDirection) {
+        self->mDirection = direction;
+        SendStateInline(self, GetDirectionState(direction), ctx);
+        atTarget = self->mDirection == kAtTarget;
     }
     if (!force && atTarget)
         return;
     ComponentDef* def = self->mDef;
-    Connection* conn = FindConnection(def->connections, def->connections + def->numConnections, kStateThreshold);
+    Connection* conn = FindConnection(def->connections, def->connections + def->numConnections, kStateCompares);
     Connection* end = def->connections + def->numConnections;
-    for (; conn != end;
-         conn = FindConnection(conn + 1, def->connections + def->numConnections, kStateThreshold)) {
-        CompareInfo23DD70* info = *(CompareInfo23DD70**)((u8*)conn + 0x20);
+    for (; conn != end; conn = FindConnection(conn + 1, def->connections + def->numConnections, kStateCompares)) {
+        Comparison* comparison = (Comparison*)conn->filter;
         f32 a = self->mCurrent;
-        f32 v = info->value;
+        f32 wanted = comparison->value;
         if (!force) {
             f32 b = self->mTarget;
-            f32 lo = b < a ? b : a;
-            if (v < lo && !(__builtin_fabsf(lo - v) < 1.0f))
+            f32 low = b < a ? b : a;
+            if (wanted < low && !(__builtin_fabsf(low - wanted) < 1.0f))
                 continue;
-            f32 hi = b < a ? a : b;
-            if (v > hi && !(__builtin_fabsf(hi - v) < 1.0f))
+            f32 high = b < a ? a : b;
+            if (wanted > high && !(__builtin_fabsf(high - wanted) < 1.0f))
                 continue;
         }
         bool fire;
-        switch (info->kind) {
-        case 0:
-            fire = __builtin_fabsf(a - v) < 1.0f;
+        switch (comparison->kind) {
+        case kEqual:
+            fire = __builtin_fabsf(a - wanted) < 1.0f;
             break;
-        case 1:
-            fire = !(__builtin_fabsf(a - v) < 1.0f);
+        case kNotEqual:
+            fire = !(__builtin_fabsf(a - wanted) < 1.0f);
             break;
-        case 2:
-            fire = a > v && !(__builtin_fabsf(a - v) < 1.0f);
+        case kGreater:
+            fire = a > wanted && !(__builtin_fabsf(a - wanted) < 1.0f);
             break;
-        case 3:
-            fire = !(a < v) || __builtin_fabsf(v - a) < 1.0f;
+        case kGreaterEqual:
+            fire = !(a < wanted) || __builtin_fabsf(wanted - a) < 1.0f;
             break;
-        case 4:
-            fire = a < v && !(__builtin_fabsf(a - v) < 1.0f);
+        case kLess:
+            fire = a < wanted && !(__builtin_fabsf(a - wanted) < 1.0f);
             break;
-        case 5:
-            fire = !(a > v) || __builtin_fabsf(v - a) < 1.0f;
+        case kLessEqual:
+            fire = !(a > wanted) || __builtin_fabsf(wanted - a) < 1.0f;
             break;
         default:
             continue;
@@ -140,16 +139,16 @@ void UpdateRange23DD70(RangeComponent* self, StateContext* ctx, u32 force);  // 
             continue;
         SenderInfo sender;
         sender.valid = false;
-        sender.sender = ((CompareEntity23DD70*)self->mEntity)->id;
+        sender.sender = self->mEntity->id;
         ConnectionArgs args;
         FireConnection(self, ctx, conn, &args, &sender);
     }
-    Limits23DD70* limits = self->mLimits;
+    RangeProps* props = self->mProps;
     f32 a = self->mCurrent;
     const u32* state;
-    if (__builtin_fabsf(a - limits->low) < 1e-5f)
+    if (__builtin_fabsf(a - props->low) < 1e-5f)
         state = &kStateAtLow;
-    else if (__builtin_fabsf(a - limits->high) < 1e-5f)
+    else if (__builtin_fabsf(a - props->high) < 1e-5f)
         state = &kStateAtHigh;
     else
         return;

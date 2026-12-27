@@ -26,7 +26,7 @@ u32 Fn_71012A3E28(Obj12A3E28* self, u8* a1) __asm__("Fn_71012A3E28");
 // 0x71012A3E28
 u32 Fn_71012A3E28(Obj12A3E28* self, u8* a1) {
     u32 v0 = self->mUnkA0;
-    u64 t0 = (u64)v0 & 0x1FFFFull;
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
     u64 v1 = At<u64>(t2, 0);
     u8* v2 = At<u8*>(v1, 0);
@@ -37,7 +37,7 @@ u32 Fn_71012A3E28(Obj12A3E28* self, u8* a1) {
     if ((u32)(v4 + 1) == 0) {
         m25 = 0;  // cold
     } else {
-        u64 t3 = (u64)v4 & 0x1FFFFull;
+        u64 t3 = (u32)v4 & 0x1FFFFu;
         u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t3]);
         u8* v5 = At<u8*>(t5, 0);
         u32 m22;

@@ -1,7 +1,8 @@
 #pragma once
-// A message for the player, on one of several channels of the screen: a text with a sound for some seconds. Every
-// component that listens to the scene gets it, then the game's own queue. The hint system both sends and shows them.
-// Names are guesses.
+// A message for the player, on one of several channels of the screen: a text with a sound for some seconds. There are
+// three worlds that run side by side (EntityWorld +8). The components of the sender's own world that listen get a
+// message at once; for the other two worlds it waits in a queue until their turn (src/world/NotifyListenersBB4A50.cpp).
+// The hint system both sends and shows them. Names are guesses.
 #include "game/MapDirectory.h"
 #include "ui/Component.h"
 
@@ -30,10 +31,11 @@ struct HudMessage {
     union {
         String mText;      // 0x40, a text key; destroyed by DestroyBody
     };
-    void* mUnk58;          // 0x58
-    void* mUnk60;          // 0x60
-    s64 mNumUnk70;         // 0x68
-    void* mUnk70;          // 0x70
+    // more strings, see TextWithStrings in src/unk/StringArrays.cpp; what they are for is not known
+    void* mArena;           // 0x58
+    void* mArenaData;       // 0x60
+    s64 mStringCount;       // 0x68, the capacity in the upper half
+    void* mStrings;         // 0x70
     Guid mSound;           // 0x78
     EnumRef mSource;       // 0x88, of the enum a6e00afa
     u32 mChannel;          // 0x9C
@@ -76,10 +78,10 @@ extern u8 vt_HudMessage100[] __asm__("g_71017E05A8");             // a float val
     mText.mData = kEmptyText;
     mText.mBuffer = nullptr;
     mText.mLength = 0;
-    mUnk58 = nullptr;
-    mUnk60 = nullptr;
-    mNumUnk70 = 0;
-    mUnk70 = nullptr;
+    mArena = nullptr;
+    mArenaData = nullptr;
+    mStringCount = 0;
+    mStrings = nullptr;
     __builtin_memset(&mSound, 0, sizeof(mSound));
     mSource = kNoRef;
     mChannel = 0;
@@ -119,9 +121,33 @@ struct HintContext {
     HudMessageScene* mScene;  // 0x30
 };
 
+// messages that wait for one world, a ring buffer
+struct HudMessageRing {
+    struct Iterator {
+        HudMessageRing* mRing;  // 0x00
+        u64 mIndex;             // 0x08, counted from the first message
+    };
+
+    // takes `count` messages out; the result points behind them
+    Iterator Erase(Iterator at, u64 count) __asm__("Fn_7100082674");  // 0x7100082674
+
+    HudMessage* mMessages;  // 0x00
+    u64 mHead;              // 0x08
+    u64 mTail;              // 0x10
+    s32 mCapacity;          // 0x18
+    s32 mCount;             // 0x1C
+};
+SIZE_ASSERT(HudMessageRing, 0x20);
+
+// for all worlds; at 0x2D8 of the game's session
 struct HudMessageQueue {
+    // for the worlds other than the sender's
     void Push(StateContext* ctx, HudMessage* message) __asm__("Fn_7100241B50");  // 0x7100241B50
+    // the next message for that world, removed from its ring
+    HudMessage Pop(StateContext* ctx) __asm__("_Z9Init82584P8Obj82584Ph");  // 0x7100082584
+
+    HudMessageRing mRings[3];  // 0x00, for the worlds 1, 3 and 2
 };
 
-// to all listeners, then into the game's queue
+// to the listeners of the own world, then into the queue for the others
 void PostHudMessage(StateContext* ctx, HudMessage* message) __asm__("Fn_7100241AD0");  // 0x7100241AD0

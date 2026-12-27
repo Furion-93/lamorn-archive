@@ -22,7 +22,7 @@ u32 Fn_710093FD8C(Obj93FD8C* self, u64 a1) {
         m117 = 1;
     } else {
         u64 v3 = self->mUnk00;
-        u8* t2 = (u8*)((u64)&((Stride<16>*)(v3))[((u64)v2 & 0x1FFFFull)]);
+        u8* t2 = (u8*)((u64)&((Stride<16>*)(v3))[((u32)v2 & 0x1FFFFu)]);
         u64 t3 = (u64)(t2) + 0x570160ull;
         u64 v4 = At<u64>(t3, 0);
         u64 m99;

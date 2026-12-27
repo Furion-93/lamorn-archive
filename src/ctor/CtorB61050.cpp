@@ -150,7 +150,7 @@ u64 Fn_7100B61050(ObjB61050* self, u8* a1) {
                             At<f32>(frame, 0x44) = t40;
                             RawMemcpy(frame + 0xC, v8, 0x2C);
                             u32 v25 = self->mUnkA8;
-                            u64 t41 = (u64)v25 & 0x1FFFFull;
+                            u64 t41 = (u32)v25 & 0x1FFFFu;
                             u8* t43 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t41]);
                             u64 v26 = At<u64>(t43, 0);
                             u8* v27 = At<u8*>(v26, 0);

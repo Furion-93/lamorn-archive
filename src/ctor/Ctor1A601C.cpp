@@ -97,8 +97,8 @@ void Fn_71001A601C(Obj1A601C* self, u8* a1) {
     tail1:;
     {
         u32 v12 = At<u32>((void*)m7, 0x0);
-        u64 t6 = (u64)((u64)v12 & 0x1FFFFull);
-        u64 t7 = (u64)((u64)(u64)a1 + (t6 << 4));
+        u64 t6 = (u32)v12 & 0x1FFFFu;
+        u64 t7 = (u64)&((u8 (*)[16])((u64)a1))[t6];
         u64 t8 = (u64)((u8*)t7) + 0x570160ull;
         u64 v13 = At<u64>((void*)t8, 0x0);
         u64 v14 = At<u64>((void*)v13, 0x38);
@@ -182,8 +182,8 @@ void Fn_71001A601C(Obj1A601C* self, u8* a1) {
     tail9:;
     {
         u32 v34 = At<u32>((void*)m34, 0x0);
-        u64 t15 = (u64)((u64)v34 & 0x1FFFFull);
-        u64 t16 = (u64)((u64)(u64)m22 + (t15 << 4));
+        u64 t15 = (u32)v34 & 0x1FFFFu;
+        u64 t16 = (u64)&((u8 (*)[16])((u64)m22))[t15];
         u64 t17 = (u64)((u8*)t16) + 0x570160ull;
         u64 v35 = At<u64>((void*)t17, 0x0);
         u64 v36 = At<u64>((void*)v35, 0x38);

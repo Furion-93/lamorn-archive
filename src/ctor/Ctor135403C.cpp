@@ -27,7 +27,7 @@ u32 Fn_710135403C(Obj135403C* self, u64 a1, Arg2_135403C* a2, f32 f0) __asm__("F
 u32 Fn_710135403C(Obj135403C* self, u64 a1, Arg2_135403C* a2, f32 f0) {
     alignas(16) u8 frame[0xC0];
     u32 v1 = At<u32>((u8*)self->mUnk30, 0x18);
-    u64 m20;
+    u32 m20;
     if ((s32)v1 < (s32)1) {
         m20 = 0;
     } else {

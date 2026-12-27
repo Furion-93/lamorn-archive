@@ -6,7 +6,7 @@
 typedef float32x4_t v4f;
 
 extern const f64 G_71013BF2E0 __asm__("g_71013BF2E0");
-u32 Fn_710056D6E0(void*, void*, f32) __asm__("Fn_710056D6E0");
+bool Fn_710056D6E0(void*, void*, f32) __asm__("Fn_710056D6E0");
 u64 FindEntity1B7B20(u64, void*) __asm__("_Z16FindEntity1B7B20RK8ParamSetP11EntityWorld");
 u64 Init85E010(void*, void*) __asm__("_Z10Init85E010P9Obj85E010Ph");
 
@@ -23,8 +23,8 @@ u64 Fn_710085DEEC(Obj85DEEC* self, u8* a1) __asm__("Fn_710085DEEC");
 u64 Fn_710085DEEC(Obj85DEEC* self, u8* a1) {
     alignas(4) u8 loc4[0xC];
     u32 r0 = Fn_710056D6E0(self, a1, 3.0f);
-    u64 v0 = self->mUnk20;
     u32 t0 = (u32)(((u32)((u32)r0 & 1) != 0) ? 7 : 0x17u);
+    u64 v0 = self->mUnk20;
     self->mUnkF54 = t0;
     u64 r1 = FindEntity1B7B20(v0, a1);
     u64 m40;
@@ -32,8 +32,8 @@ u64 Fn_710085DEEC(Obj85DEEC* self, u8* a1) {
         m40 = r1;
     } else {
         u8* t1 = (u8*)((u64)(a1) + 0x6F02B8ull);
-        u64 v1 = At<u64>(t1, 0);
         u64 m34;
+        u64 v1 = At<u64>(t1, 0);
         if (v1 == 0) {
             m34 = r1;
         } else {
@@ -71,17 +71,17 @@ u64 Fn_710085DEEC(Obj85DEEC* self, u8* a1) {
                             v4f t10 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t9)), vdup_n_f32(0));
                             v4f t11 = vcombine_f32(vrsqrts_f32(vget_low_f32(t8), vget_low_f32(t10)), vdup_n_f32(0));
                             v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t11)), vdup_n_f32(0));
+                            u64 m4;
                             v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t12)), vdup_n_f32(0));
                             v4f t14 = vcombine_f32(vrsqrts_f32(vget_low_f32(t8), vget_low_f32(t13)), vdup_n_f32(0));
                             v4f t15 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t14)), vdup_n_f32(0));
-                            u64 m4;
                             if (!((t5 * vgetq_lane_f32(t15, 0)) >= 0.25f)) {
                                 m4 = r1;
                             } else {
                                 u64 r2 = Init85E010(a1, loc4);
                                 if ((((u32)r2 >> 0) & 1) != 0) {
-                                    u32 t17 = (u32)(((u32)((u32)r0 & 1) != 0) ? 8 : 0x18u);
-                                    self->mUnkF54 = t17;
+                                    u32 t17 = (u32)(((u32)((u32)r0 & 1) != 0) ? 8 : 0x18u);  // cold
+                                    self->mUnkF54 = t17;  // cold
                                 }
                                 m4 = r2;
                             }

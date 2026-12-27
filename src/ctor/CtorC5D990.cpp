@@ -110,8 +110,8 @@ u64 GetC5D990(ObjC5D990* self, u8* a1, u64 a2, u64 a3) {
             }
             m91 = m21;  // warm 8
         } else {
-            u64 t8 = (u64)((u64)v7 & 0x1FFFFull);
-            u64 t9 = (u64)((u64)(u64)a1 + (t8 << 4));
+            u64 t8 = (u32)v7 & 0x1FFFFu;
+            u64 t9 = (u64)&((u8 (*)[16])((u64)a1))[t8];
             u64 t10 = (u64)((u8*)t9) + 0x570160ull;
             u64 v11 = At<u64>((void*)t10, 0x0);
             u32 m87;

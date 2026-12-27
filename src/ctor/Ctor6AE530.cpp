@@ -62,7 +62,7 @@ Floats2f Fn_71006AE530(Obj6AE530* self, u8* a1, Arg2_6AE530* a2, Arg3_6AE530* a3
             goto tail0;  // cold
         }
         {
-            u64 t0 = (u64)v4 & 0x1FFFFull;
+            u64 t0 = (u32)v4 & 0x1FFFFu;
             u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
             u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
             u64 v5 = At<u64>(t2, 0);

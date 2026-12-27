@@ -628,7 +628,7 @@ u64 Fn_710029C738(Obj29C738* self, u8* a1, f32 f0) {
     goto tail9;
    }
    {
-    u64 t68 = (u64)((u64)v92 & 0x1FFFFull);
+    u64 t68 = (u32)v92 & 0x1FFFFu;
     u64 t70 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t68];
     u64 v93 = At<u64>((void*)t70, 0x0);
     if (v93 == 0) {

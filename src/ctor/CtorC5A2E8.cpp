@@ -28,7 +28,7 @@ void InitC5A2E8(ObjC5A2E8* self) {
     f32 l2 = r0.f2;
     f32 l3 = r0.f3;
     u64 l4 = 0;
-    u64 l5 = 0;
+    u32 l5 = 0;
     for (;;) {
         self->mUnkA0 = (u32)l5;
         u64 m34;

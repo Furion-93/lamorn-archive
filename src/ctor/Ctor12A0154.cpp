@@ -18,12 +18,10 @@ void Fn_71012A0154(Obj12A0154* self, u64 a1) __asm__("Fn_71012A0154");
 // 0x71012A0154
 void Fn_71012A0154(Obj12A0154* self, u64 a1) {
     u64 v0 = self->mUnk08;
-    u64 v1 = (u64)(s32)self->mUnk00;
-    u64 t0 = (u64)(v0 + (v1 << 2));
-    u64 r0 = FindSortedU32(v0, t0, a1);
+    u64 r0 = FindSortedU32(v0, ((u64)((u64)&((Words<0x4>*)v0)[((u64)(s32)self->mUnk00)])), a1);
     u64 v2 = self->mUnk08;
-    u64 v3 = (u64)(s32)self->mUnk00;
-    u64 t1 = (u64)(v2 + (v3 << 2));
+    u64 t1 = (u64)((u64)&((Words<0x4>*)v2)[((u64)(s32)self->mUnk00)]);
+    asm("" : "+r"(t1));
     if (t1 != r0) {
         u64 t3 = (u64)((s64)(r0 - v2) >> 2);
         u64 m7;
@@ -31,43 +29,41 @@ void Fn_71012A0154(Obj12A0154* self, u64 a1) {
             m7 = t3;
         } else {
             u64 l0 = t3;
+            asm("" : "+r"(l0));
             for (;;) {
                 u64 t4 = (u64)((u64)((u8*)v2 + 0x4) + (l0 << 2));
+                asm("" : "+r"(t4));
+                l0 = l0 + 0x1;
+                asm volatile("" : "+r"(l0) : : "memory");
                 At<u32>((void*)t4, -4) = At<u32>((void*)t4, 0);
-                u64 v5 = self->mUnk08;
-                u64 v6 = (u64)(s32)self->mUnk00;
-                u64 t6 = (u64)(v5 + (v6 << 2));
-                if ((t4 + 4) != t6) {
-                    l0 = (u64)(u8*)l0 + 0x1;
+                if ((t4 + 4) != ((u64)((u64)&((Words<0x4>*)(u64)(self->mUnk08))[((u64)(s32)self->mUnk00)]))) {
                     continue;
                 }
                 break;
             }
-            m7 = (u64)(u8*)l0 + 0x1;
+            m7 = l0;
         }
         self->mUnk00 = (u32)m7;
         u64 v7 = self->mUnk18;
-        u64 v8 = (u64)(s32)self->mUnk10;
-        u64 t7 = (u64)(v7 + (t3 << 2));
-        u64 t8 = (u64)(v7 + (v8 << 2));
+        u64 t7 = (u64)((u64)&((Words<0x4>*)v7)[t3]);
+        u64 t8 = (u64)((u64)&((Words<0x4>*)v7)[((u64)(s32)self->mUnk10)]);
+        asm("" : "+r"(t8));
         u64 m14;
         if (t8 == (t7 + 4)) {
             m14 = t3;
         } else {
             u64 l1 = t3;
             for (;;) {
-                u64 t10 = (u64)((u64)((u8*)v7 + 0x4) + (l1 << 2));
+                u64 t10 = (u64)(((u64)((u8*)((u64)((u8*)v7 + 0x4)) + (u64)((l1 << 2)))));
                 At<u32>((void*)t10, -4) = At<u32>((void*)t10, 0);
-                u64 v10 = self->mUnk18;
-                u64 v11 = (u64)(s32)self->mUnk10;
-                u64 t12 = (u64)(v10 + (v11 << 2));
-                if ((t10 + 4) != t12) {
-                    l1 = (u64)(u8*)l1 + 0x1;
+                l1 = l1 + 0x1;
+                asm("" : "+r"(l1));
+                if ((t10 + 4) != ((u64)((u64)&((Words<0x4>*)(u64)(self->mUnk18))[((u64)(s32)self->mUnk10)]))) {
                     continue;
                 }
                 break;
             }
-            m14 = (u64)(u8*)l1 + 0x1;
+            m14 = l1;
         }
         self->mUnk10 = (u32)m14;
     }

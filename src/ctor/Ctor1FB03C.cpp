@@ -54,7 +54,7 @@ u32 Init1FB03C(Obj1FB03C* self, u64 a1, u64 a2, u8* a3, f32 f0) {
     if ((u32)(v6 + 1) == 0) {
         return (u64)self;
     }
-    u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v6 & 0x1FFFFull)));
+    u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu)));
     u8* t10 = (u8*)((u64)(t9) + 0x570160ull);
     u64 v7 = At<u64>(t10, 0);
     if (v7 == 0) {

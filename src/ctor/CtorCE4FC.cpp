@@ -108,7 +108,7 @@ u64 Fn_71000CE4FC(ObjCE4FC* self, Arg1_CE4FC* a1) {
     if ((u32)(v13 + 1) == 0) {
         m29 = m6;
     } else {
-        u64 t22 = (u64)((u8*)((u64)a1 + (((u64)v13 & 0x1FFFFull) << 4))) + 0x570160ull;
+        u64 t22 = (u64)((u8*)((u64)a1 + (((u32)v13 & 0x1FFFFu) << 4))) + 0x570160ull;
         u64 v14 = At<u64>(t22, 0);
         u64 m27;
         if (v14 == 0) {

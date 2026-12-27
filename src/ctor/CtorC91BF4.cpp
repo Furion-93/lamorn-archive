@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 u64 BuildNodeMatrix(void*, u64,
@@ -14,8 +15,10 @@ struct ObjC91BF4 {
 u64 InitC91BF4(ObjC91BF4* self, u64 a1);
 
 // 0x7100C91BF4
-u64 InitC91BF4(ObjC91BF4* self, u64 a1) {
-    u8* v0 = (u8*)self->mUnk08;
-    self->mUnk7C = 1;
-    return BuildNodeMatrix((u8*)self + 0x48, a1, v0 + 0x40);
+u64 InitC91BF4(ObjC91BF4* self, u64 a1) {  // hot 1000
+    auto* keep = Opaque(self);
+    auto lhs = (u8*)self;
+    auto rhs = 0x48;
+    keep->mUnk7C = 1;
+    return BuildNodeMatrix(rhs + Opaque(lhs), a1, (u8*)((u8*)Opaque(self)->mUnk08) + 0x40);
 }

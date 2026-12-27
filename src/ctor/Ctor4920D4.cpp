@@ -131,8 +131,8 @@ void Init4920D4(Obj4920D4* self, u8* a1) {
                             goto tail3;  // cold
                         }
                         {
-                            u64 t1 = (u64)((u64)v12 & 0x1FFFFull);  // cold
-                            u64 t2 = (u64)((u64)(u64)a1 + (t1 << 4));  // cold
+                            u64 t1 = (u32)v12 & 0x1FFFFu;  // cold
+                            u64 t2 = (u64)&((u8 (*)[16])((u64)a1))[t1];  // cold
                             u64 t3 = (u64)((u8*)t2) + 0x570160ull;  // cold
                             u64 v13 = At<u64>((void*)t3, 0x0);  // cold
                             if (v13 == 0) {  // cold
@@ -241,8 +241,8 @@ void Init4920D4(Obj4920D4* self, u8* a1) {
             m147 = a1;
             m146 = (u64)(u64)a1;
         } else {
-            u64 t10 = (u64)((u64)v23 & 0x1FFFFull);
-            u64 t11 = (u64)((u64)(u64)a1 + (t10 << 4));
+            u64 t10 = (u32)v23 & 0x1FFFFu;
+            u64 t11 = (u64)&((u8 (*)[16])((u64)a1))[t10];
             u64 t12 = (u64)((u8*)t11) + 0x570160ull;
             u64 v24 = At<u64>((void*)t12, 0x0);
             void* m138;
@@ -343,8 +343,8 @@ void Init4920D4(Obj4920D4* self, u8* a1) {
                                                 goto tail9;  // cold
                                             }
                                             {
-                                                u64 t15 = (u64)((u64)v38 & 0x1FFFFull);  // cold
-                                                u64 t16 = (u64)((u64)(u64)a1 + (t15 << 4));  // cold
+                                                u64 t15 = (u32)v38 & 0x1FFFFu;  // cold
+                                                u64 t16 = (u64)&((u8 (*)[16])((u64)a1))[t15];  // cold
                                                 u64 t17 = (u64)((u8*)t16) + 0x570160ull;  // cold
                                                 u64 v39 = At<u64>((void*)t17, 0x0);  // cold
                                                 if (v39 == 0) {  // cold
@@ -467,7 +467,7 @@ void Init4920D4(Obj4920D4* self, u8* a1) {
     tail13:;
     u32 v49 = At<u32>((void*)m162, 0x0);
     if (!((u32)(v49 + 0x1u) == 0)) {
-        u64 t24 = (u64)((u64)v49 & 0x1FFFFull);
+        u64 t24 = (u32)v49 & 0x1FFFFu;
         u64 t26 = (u64)&((Elem10*)((u8*)m155 + 0x570160))[t24];
         u64 v50 = At<u64>((void*)t26, 0x0);
         if (!(v50 == 0)) {
@@ -500,7 +500,7 @@ void Init4920D4(Obj4920D4* self, u8* a1) {
                                     u64 t29 = (u64)((u8*)v58) + (l8 << 2);
                                     u32 v59 = At<u32>((void*)t29, 0x0);
                                     if (!((u32)(v59 + 0x1u) == 0)) {
-                                        u64 t30 = (u64)((u64)v59 & 0x1FFFFull);
+                                        u64 t30 = (u32)v59 & 0x1FFFFu;
                                         u64 t32 = (u64)&((Elem10*)((u8*)m155 + 0x570160))[t30];
                                         u64 v60 = At<u64>((void*)t32, 0x0);
                                         if (!(v60 == 0)) {

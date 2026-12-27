@@ -32,31 +32,31 @@ struct Arg1_689E84 {
 void* Fn_7100689E84(Obj689E84* self, Arg1_689E84* a1) __asm__("Fn_7100689E84");
 
 // 0x7100689E84
-void* Fn_7100689E84(Obj689E84* self, Arg1_689E84* a1) {
+void* Fn_7100689E84(Obj689E84* self, Arg1_689E84* a1) {  // hot
     self->mUnk00 = a1->mUnk00;
     u64 v1 = self->mUnk08;
     u64 v2 = a1->mUnk08;
     if (v1 != v2) {
-        ReleaseRefAtWarm1((u8*)self + 0x10);
-        self->mUnk08 = a1->mUnk08;
-        u64 v9 = (u64)Got_7101822E08;
-        self->mUnk10 = a1->mUnk10;
-        a1->mUnk08 = 0;
-        a1->mUnk10 = v9;
-        ADD_REF_COUNT(v9);
+        ReleaseRefAtWarm1((u8*)self + 0x10);  // count 188
+        self->mUnk08 = a1->mUnk08;  // count 188
+        u64 v9 = (u64)Got_7101822E08;  // count 188
+        self->mUnk10 = a1->mUnk10;  // count 188
+        a1->mUnk08 = 0;  // count 188
+        a1->mUnk10 = v9;  // count 188
+        ADD_REF_COUNT(v9);  // count 185
     }
-    u64 v10 = self->mUnk18;
-    u64 v11 = a1->mUnk18;
-    if (v10 != v11) {
-        ReleaseRefAtWarm1((u8*)self + 0x20);
-        self->mUnk18 = a1->mUnk18;
-        u64 v17 = a1->mUnk20;
-        u64 v18 = (u64)Got_7101822E08;
-        self->mUnk20 = v17;
-        a1->mUnk18 = 0;
-        a1->mUnk20 = v18;
-        ADD_REF_COUNT(v18);
+    u64 v10 = self->mUnk18;  // count 100000
+    u64 v11 = a1->mUnk18;  // count 100000
+    if (v10 != v11) {  // count 100000
+        ReleaseRefAtWarm1((u8*)self + 0x20);  // count 170
+        self->mUnk18 = a1->mUnk18;  // count 170
+        u64 v17 = a1->mUnk20;  // count 170
+        u64 v18 = (u64)Got_7101822E08;  // count 170
+        self->mUnk20 = v17;  // count 170
+        a1->mUnk18 = 0;  // count 170
+        a1->mUnk20 = v18;  // count 170
+        ADD_REF_COUNT(v18);  // count 167
     }
-    self->mUnk28 = (u8)a1->mUnk28;
-    return self;
+    self->mUnk28 = (u8)a1->mUnk28;  // count 100000
+    return self;  // count 100000
 }

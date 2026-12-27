@@ -35,7 +35,7 @@ u64 Fn_7100B25578(ObjB25578* self, u8* a1) {
     if ((u32)(v1 + 1) == 0) {
         return r1;
     }
-    u64 t0 = (u64)v1 & 0x1FFFFull;
+    u64 t0 = (u32)v1 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v2 = At<u64>(t2, 0);
     if (v2 == 0) {

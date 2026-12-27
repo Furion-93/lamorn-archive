@@ -403,7 +403,7 @@ void Init126CBF0(Obj126CBF0* self, u64 a1, u64 a2, u8* a3) {
                 }
                 f32 v19 = At<f32>(a3, 0x3C);
                 u32 v20 = self->mUnk444;
-                u64 t150 = (u64)((u64)v20 & 0x1FFFFull);
+                u64 t150 = (u32)v20 & 0x1FFFFu;
                 f32 t151 = m59 + v19;
                 u64 t152 = (u64)((Stride<16>*)(u64)a1 + t150);
                 u64 t153 = (u64)((u8*)t152) + 0x570160ull;

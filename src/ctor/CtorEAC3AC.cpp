@@ -17,10 +17,10 @@ struct Arg1_EAC3AC {
     u64 mUnk08;  // 0x08
 };
 
-u64 Fn_7100EAC3AC(ObjEAC3AC* self, Arg1_EAC3AC* a1) __asm__("Fn_7100EAC3AC");
+void Fn_7100EAC3AC(ObjEAC3AC* self, Arg1_EAC3AC* a1) __asm__("Fn_7100EAC3AC");
 
 // 0x7100EAC3AC
-u64 Fn_7100EAC3AC(ObjEAC3AC* self, Arg1_EAC3AC* a1) {
+[[gnu::cold]] void Fn_7100EAC3AC(ObjEAC3AC* self, Arg1_EAC3AC* a1) {
     u32 v0 = a1->mUnk00;
     self->mUnk00 = v0;
     u64 v1 = (u64)(s32)a1->mUnk04;
@@ -28,10 +28,9 @@ u64 Fn_7100EAC3AC(ObjEAC3AC* self, Arg1_EAC3AC* a1) {
     self->mUnk04 = (u32)v1;
     u32 v2 = a1->mUnk00;
     u32 v3 = a1->mUnk04;
+    asm("" : "+r"(v2), "+r"(v3));
     u32 t0 = (u32)(v2 | v3);
-    u64 m16;
     if (t0 == 0) {
-        m16 = (u64)self;
     } else {
         u64 m4;
         u32 m6;
@@ -45,34 +44,28 @@ u64 Fn_7100EAC3AC(ObjEAC3AC* self, Arg1_EAC3AC* a1) {
             m6 = v4;
         }
         self->mUnk08 = m4;
-        u64 m10;
         if (m6 == 0) {
-            m10 = m4;
         } else {
             u64 v5 = a1->mUnk08;
             u64 t2 = (u64)(s32)m6;
             u64 l0 = m4;
             u64 l1 = t2;
             u64 l2 = v5;
-            for (;;) {
-                u64 v6 = At<u64>((void*)l2, 0);
-                u64 v7 = At<u64>((void*)l2, 0x8);
-                u64 t3 = l1 - 1;
-                At<u64>((void*)l0, 0) = v6;
-                At<u64>((void*)l0, 0x8) = v7;
-                if (l1 == 1) {
-                    break;
-                }
-                u64 nl0 = (u64)(u8*)l0 + 0x10;  // cold
-                u64 nl1 = t3;  // cold
-                u64 nl2 = (u64)(u8*)l2 + 0x10;  // cold
-                l0 = nl0;  // cold
-                l1 = nl1;  // cold
-                l2 = nl2;  // cold
+            bool more = true;  // warm 10
+            while (more) {  // warm 10
+                u64 v6 = At<u64>((void*)l2, 0);  // warm 10
+                u64 v7 = At<u64>((void*)l2, 0x8);  // warm 10
+                u64 t3 = l1 - 1;  // warm 10
+                At<u64>((void*)l0, 0) = v6;  // warm 10
+                At<u64>((void*)l0, 0x8) = v7;  // warm 10
+                more = !(l1 == 1);  // warm 10
+                u64 nl0 = (u64)(u8*)l0 + 0x10;  // warm 10
+                u64 nl1 = t3;  // warm 10
+                u64 nl2 = (u64)(u8*)l2 + 0x10;  // warm 10
+                l0 = nl0;  // warm 10
+                l1 = nl1;  // warm 10
+                l2 = nl2;  // warm 10
             }
-            m10 = (u64)(u8*)l0 + 0x10;
         }
-        m16 = m10;
     }
-    return m16;
 }

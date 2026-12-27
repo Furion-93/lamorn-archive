@@ -68,7 +68,7 @@ u64 InitAF4AF4(ObjAF4AF4* self, u64 a1, f32 f0) {
                 m17 = l1;
             }
             u32 v9 = At<u8>(l2, 0x4);
-            u64 m23;
+            u32 m23;
             u64 m22;
             if (v9 == 0) {
                 u64 v10 = (u64)(s32)self->mUnk13C;

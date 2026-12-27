@@ -89,7 +89,7 @@ static constexpr u32 kTypeText = 0x38ACAAF1;
         (l->mTarget->*l->mFunction)(ctx, message);
         l = next;
     }
-    ((HudMessageQueue*)GetState(ctx)->mSession->mMessages)->Push(ctx, message);
+    GetState(ctx)->mSession->mMessages.Push(ctx, message);
 }
 
 // the enabled flag (and, when the component is the entity itself, the active one) on or off

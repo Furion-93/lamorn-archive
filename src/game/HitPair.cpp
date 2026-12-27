@@ -11,21 +11,21 @@
 extern const u32 kUnk18B0604 __asm__("g_71018B0604");
 
 // 0x7100302DB0 (M, equiv: EQUAL): register choice
-[[gnu::cold]] HitHalf::HitHalf(EntityHandle entity, const HitDamage& damage, u64 flags, const EnumRef& otherUnk0C,
+[[gnu::cold]] HitHalf::HitHalf(EntityHandle entity, const HitDamage& damage, u64 flags, const EnumRef& otherDamageType,
                                EntityHandle otherComponent, EntityHandle unkDEC, const OptionalPlace& place,
                                const OptionalValue<Position>& position)
     : mDamage(damage),
-      mUnkBB8(damage.mInfo.mKind.mUnk0C),
-      mUnkCC0(damage.mInfo.mKind.mLists),
+      mDamageType(damage.mInfo.mKind.mType),
+      mDamageProperties(damage.mInfo.mKind.mProperties),
       mFlags(flags),
       mEntity(entity.mValue),
       mUnkDEC(unkDEC.mValue),
       mPlace(place),
       mPosition(position),
       mUnkE34(kUnk18B0604),
-      mOtherUnk0C(otherUnk0C),
+      mOtherDamageType(otherDamageType),
       mOtherComponent(otherComponent.mValue),
-      mUnkE50(false) {}
+      mIsHandled(false) {}
 
 // 0x71001A6800 (M, equiv: EQUAL): block order
 [[gnu::cold]] HitHalf::HitHalf(const HitHalf& other) = default;

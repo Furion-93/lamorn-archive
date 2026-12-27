@@ -411,35 +411,56 @@ u64 InitFF0CB8(ObjFF0CB8* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
             }
             return (u64)(u64)m98;
         } else {
-            if ((s32)v0 > (s32)0x41435455u) {
-                if (v0 == 0x41435456u) {
+            switch (v0) {
+                case 0x41434D50: {  // 'ACMP'
+                    u32 v76 = (u32)self->mUnk1C;
+                    u32 t42 = (u32)(v76 & 0xF8u);
+                    u64 v77 = self->mUnk20;
+                    u32 t43 = (u32)(v76 | 0x8u);
+                    self->mUnk1C = (u8)t43;
+                    u32 m105;
+                    if (v77 != (u64)(u64)self) {
+                        m105 = t43;
+                    } else {
+                        u32 t44 = (u32)(v76 | 0x18u);
+                        self->mUnk1C = (u8)t44;
+                        m105 = t44;
+                    }
+                    u32 t45 = (u32)(m105 & 0xF8u);
+                    u32 t46 = (u32)((t42 == 0xD8u) ? 1 : 0);
+                    u32 t47 = (u32)((t45 == 0xD8u) ? 1 : 0);
+                    if (t46 != t47) {
+                        u64 v78 = self->mUnk00;
+                        u64 v79 = At<u64>((void*)v78, 0x38);
+                        return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v79)(self, a1, a2, v79, a4, a5, a6, a7);
+                    } else {
+                        return (u64)(u64)self;
+                    }
+                }
+                case 0x49434D50: {  // 'ICMP'
+                    u32 v70 = (u32)self->mUnk1C;
+                    u32 t38 = (u32)(v70 & 0xFFFFFFF7u);
+                    u32 t39 = (u32)(v70 & 0xF8u);
+                    self->mUnk1C = (u8)t38;
+                    u64 v71 = self->mUnk20;
+                    if (!(v71 != (u64)(u64)self)) {
+                        u32 t40 = (u32)(v70 & 0xFFFFFFE7u);
+                        self->mUnk1C = (u8)t40;
+                    }
+                    if (t39 != 0xD8u) {
+                        return (u64)(u64)self;
+                    } else {
+                        u64 v72 = self->mUnk00;
+                        u64 v73 = At<u64>((void*)v72, 0x38);
+                        return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v73)(self, a1, a2, v73, a4, a5, a6, a7);
+                    }
+                }
+                case 0x41435456: {  // 'ACTV'
                     u64 v68 = self->mUnk00;
                     u64 v69 = At<u64>((void*)v68, 0x38);
                     return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v69)(self, a1, a2, v69, a4, a5, a6, a7);
-                } else {
-                    if (v0 != 0x49434D50u) {
-                        return (u64)(u64)self;
-                    } else {
-                        u32 v70 = (u32)self->mUnk1C;
-                        u32 t38 = (u32)(v70 & 0xFFFFFFF7u);
-                        u32 t39 = (u32)(v70 & 0xF8u);
-                        self->mUnk1C = (u8)t38;
-                        u64 v71 = self->mUnk20;
-                        if (!(v71 != (u64)(u64)self)) {
-                            u32 t40 = (u32)(v70 & 0xFFFFFFE7u);
-                            self->mUnk1C = (u8)t40;
-                        }
-                        if (t39 != 0xD8u) {
-                            return (u64)(u64)self;
-                        } else {
-                            u64 v72 = self->mUnk00;
-                            u64 v73 = At<u64>((void*)v72, 0x38);
-                            return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v73)(self, a1, a2, v73, a4, a5, a6, a7);
-                        }
-                    }
                 }
-            } else {
-                if (v0 == 0x40B87E16u) {
+                case 0x40B87E16: {
                     u32 v74 = (u32)self->mUnk1C;
                     u32 t41 = (u32)(v74 & 0xF8u);
                     if (!(t41 != 0xD8u)) {
@@ -447,35 +468,9 @@ u64 InitFF0CB8(ObjFF0CB8* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                         At<u8>((void*)v75, 0xD14) = 0x1;
                     }
                     return (u64)(u64)self;
-                } else {
-                    if (v0 != 0x41434D50u) {
-                        return (u64)(u64)self;
-                    } else {
-                        u32 v76 = (u32)self->mUnk1C;
-                        u32 t42 = (u32)(v76 & 0xF8u);
-                        u64 v77 = self->mUnk20;
-                        u32 t43 = (u32)(v76 | 0x8u);
-                        self->mUnk1C = (u8)t43;
-                        u32 m105;
-                        if (v77 != (u64)(u64)self) {
-                            m105 = t43;
-                        } else {
-                            u32 t44 = (u32)(v76 | 0x18u);
-                            self->mUnk1C = (u8)t44;
-                            m105 = t44;
-                        }
-                        u32 t45 = (u32)(m105 & 0xF8u);
-                        u32 t46 = (u32)((t42 == 0xD8u) ? 1 : 0);
-                        u32 t47 = (u32)((t45 == 0xD8u) ? 1 : 0);
-                        if (t46 != t47) {
-                            u64 v78 = self->mUnk00;
-                            u64 v79 = At<u64>((void*)v78, 0x38);
-                            return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v79)(self, a1, a2, v79, a4, a5, a6, a7);
-                        } else {
-                            return (u64)(u64)self;
-                        }
-                    }
                 }
+                default:
+                    return (u64)(u64)self;
             }
         }
     }

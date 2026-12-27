@@ -88,7 +88,7 @@ u64 InitBE2F38(ObjBE2F38* self, u64 a1) {
     if ((u32)(v15 + 1) == 0) {
         m55 = m10;
     } else {
-        u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v15 & 0x1FFFFull)));
+        u8* t11 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v15 & 0x1FFFFu)));
         u8* t12 = (u8*)((u64)(t11) + 0x570160ull);
         u64 v16 = At<u64>(t12, 0);
         u64 m49;

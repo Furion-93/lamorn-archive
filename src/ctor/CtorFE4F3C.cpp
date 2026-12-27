@@ -31,47 +31,51 @@ void InitFE4F3C(ObjFE4F3C* self, u64 a1, u64 a2, u64 a3) {
     u32 v1 = self->mUnk128;
     if (t0 == 0xD8u && v1 != 0) {
         u64 r0 = Fn_7100F020B0(a3);
-        if ((u32)r0 == 3) {
-            Fn_7100FE4D28(self, a1);
-            u64 t1 = (u64)a2 & 0xFFFFFFFFull;
-            Fn_71010307DC((u8*)self + 0x38, a1, t1, a3);
-            return;
-        }
-        if ((u32)r0 == 7) {
-            Fn_7100FE4D28(self, a1);
-            u64 t2 = (u64)a2 & 0xFFFFFFFFull;
-            Fn_71010307DC((u8*)self + 0x38, a1, t2, a3);
-            return;
-        }
-        if ((u32)r0 != 6) {
-            u64 t3 = (u64)a2 & 0xFFFFFFFFull;
-            Fn_71010307DC((u8*)self + 0x38, a1, t3, a3);
-            return;
-        }
-        u64 t4 = (u64)a2 & 0xFFFFFFFFull;
-        Fn_71010307DC((u8*)self + 0x38, a1, t4, a3);
-        u64 r7 = ValueF020C4(a3);
-        u64 v2 = self->mUnk30;
-        u32 v3 = At<u8>(v2, 0x1A);
-        if (v3 != 0) {
-            if (!((((u32)r7 >> 7) & 1) == 0)) {
-                u64 v4 = self->mUnk130;
-                u32 v5 = At<u32>(v4, 0x4);
-                u32 t5 = v5 - 1;
-                At<u32>(v4, 0x8) = 0;
-                At<u32>(v4, 0xC) = t5;
+        switch ((u32)r0) {
+            case 6: {
+                u64 t4 = (u64)a2 & 0xFFFFFFFFull;
+                Fn_71010307DC((u8*)self + 0x38, a1, t4, a3);
+                u64 r7 = ValueF020C4(a3);
+                u64 v2 = self->mUnk30;
+                u32 v3 = At<u8>(v2, 0x1A);
+                if (v3 != 0) {
+                    if (!((((u32)r7 >> 7) & 1) == 0)) {
+                        u64 v4 = self->mUnk130;
+                        u32 v5 = At<u32>(v4, 0x4);
+                        u32 t5 = v5 - 1;
+                        At<u32>(v4, 0x8) = 0;
+                        At<u32>(v4, 0xC) = t5;
+                    }
+                }
+                u32 v6 = self->mUnk120;
+                if (v6 == 8) {
+                    return;
+                }
+                u32 t6 = (u32)r7 >> (v6 & 31);
+                if (((t6 >> 0) & 1) == 0) {
+                    return;
+                }
+                Fn_7100FE4C90(self, a1);
+                Fn_7100FE4D60(self, a1);
+                return;
+            }
+            case 3: {
+                Fn_7100FE4D28(self, a1);
+                u64 t1 = (u64)a2 & 0xFFFFFFFFull;
+                Fn_71010307DC((u8*)self + 0x38, a1, t1, a3);
+                return;
+            }
+            case 7: {
+                Fn_7100FE4D28(self, a1);
+                u64 t2 = (u64)a2 & 0xFFFFFFFFull;
+                Fn_71010307DC((u8*)self + 0x38, a1, t2, a3);
+                return;
+            }
+            default: {
+                u64 t3 = (u64)a2 & 0xFFFFFFFFull;
+                Fn_71010307DC((u8*)self + 0x38, a1, t3, a3);
+                return;
             }
         }
-        u32 v6 = self->mUnk120;
-        if (v6 == 8) {
-            return;
-        }
-        u32 t6 = (u32)r7 >> (v6 & 31);
-        if (((t6 >> 0) & 1) == 0) {
-            return;
-        }
-        Fn_7100FE4C90(self, a1);
-        Fn_7100FE4D60(self, a1);
-        return;
     }
 }

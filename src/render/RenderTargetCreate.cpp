@@ -1,5 +1,6 @@
 // CreateRenderTarget (called by InitRenderTarget, src/render/RenderTarget.cpp) and the RenderTarget
 // constructor. Names are guesses.
+#include "util/Opaque.h"
 #include "render/RenderTarget.h"
 
 class IDevice;
@@ -52,6 +53,6 @@ TargetHandle CreateRenderTarget(const RenderSetupHandle& setup) {
 [[gnu::noinline]] void SendTargetCreate(RenderTarget* target) {
     RenderCommand* cmd = new ("NA(0)", nullptr) TargetCommand(kRenderCmd_TargetCreate, target->mHandle);
     ShutdownDevice((IDevice**)&cmd);
-    if (cmd)
-        delete cmd;  // cold
+    if (Opaque(cmd))
+        delete Opaque(cmd);  // cold
 }

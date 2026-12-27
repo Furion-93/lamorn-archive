@@ -36,7 +36,7 @@ Pair2 Fn_7100E80CAC(ObjE80CAC* self, u8* a1) {
         m4 = t2;
     } else {
         u32 m2;
-        u64 l0 = (u64)t2;
+        u32 l0 = (u64)t2;
         for (;;) {
             u32 t3 = (u32)((u32)l0 + (0xC40u << 12));
             u32 t4 = (u32)((u32)l0 & 0xFF0000FFu);
@@ -67,7 +67,7 @@ Pair2 Fn_7100E80CAC(ObjE80CAC* self, u8* a1) {
         m11 = t14;
     } else {
         u32 m9;
-        u64 l1 = (u64)t14;
+        u32 l1 = (u64)t14;
         for (;;) {
             u32 t15 = (u32)((u32)l1 + 0xC400u);
             u32 t16 = (u32)((u32)l1 & 0xFFFF0000u);
@@ -100,8 +100,8 @@ Pair2 Fn_7100E80CAC(ObjE80CAC* self, u8* a1) {
     } else {
         u32 m16;
         u32 m15;
-        u64 l2 = (u64)t25;
-        u64 l3 = 0x0;
+        u32 l2 = (u64)t25;
+        u32 l3 = 0x0;
         for (;;) {
             u32 t26 = (u32)((u32)l2 + 0xE8u);
             u32 t27 = (u32)((u32)l3 + 0x1u);
@@ -166,11 +166,11 @@ Pair2 Fn_7100E80CAC(ObjE80CAC* self, u8* a1) {
         u32 m36;  // cold
         u64 m37;  // cold
         u32 m41;  // cold
-        u64 l4 = (u64)(u64)self;  // cold
+        u32 l4 = (u64)(u64)self;  // cold
         u64 l5 = (u64)v9;  // cold
-        u64 l6 = (u64)m24;  // cold
+        u32 l6 = (u64)m24;  // cold
         u64 l7 = (u64)v7;  // cold
-        u64 l8 = (u64)t32;  // cold
+        u32 l8 = (u64)t32;  // cold
         for (;;) {  // cold
             u32 t43 = (u32)((u32)l7 + 0x1u);  // cold
             u32 t44 = (u32)(t43 & 0xFFu);  // cold
@@ -267,7 +267,7 @@ Pair2 Fn_7100E80CAC(ObjE80CAC* self, u8* a1) {
     u32 v16 = (u32)At<u8>(a1, 0x0);
     u32 t62 = (u32)(v16 + m42);
     u32 t63 = (u32)(t62 & 0xFFu);
-    u64 m49;
+    u32 m49;
     u32 m50;
     if (t63 < 0xDu) {
         m49 = m43;

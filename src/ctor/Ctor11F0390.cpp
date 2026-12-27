@@ -110,9 +110,11 @@ Ret11F0390 Init11F0390(Obj11F0390* self, u8* a1, u8* a2) {
     alignas(8) u8 loc18[0x8];
     alignas(8) u8 loc0[0x18];
     Ret11F0390 ret;
+    asm volatile("" ::: "memory");
     Init102F898(&ret);
     f32 v0 = At<f32>(a1, 0);
     f32 v1 = G_71013BEF24;
+    asm("" : "+w"(v0), "+w"(v1));
     f32 t0 = v0 * v1;
     f32 t1 = At<f32>(a2, 0) * v1;
     f32 r1 = FastCos66BB40(t0);
@@ -161,14 +163,14 @@ Ret11F0390 Init11F0390(Obj11F0390* self, u8* a1, u8* a2) {
     ret.mUnk30 = v24;
     ret.mUnk38 = v25;
     u32 v27 = self->mUnk20;
-    u32 v28 = self->mUnk24;
+    u32 v28 = self->mUnk24;  // warm 1
     ret.mUnk40 = v27;
     ret.mUnk44 = v28;
-    u64 v29 = self->mUnk30;
     u64 v30 = self->mUnk38;
+    u64 v29 = self->mUnk30;
     ret.mUnk84 = v26;
     f32 v31 = self->mUnk64;
-    f32 v32 = self->mUnk68;
+    f32 v32 = self->mUnk68;  // cold
     ret.mUnkB0 = v31;
     ret.mUnkB4 = v32;
     f32 v33 = self->mUnk74;
@@ -187,12 +189,9 @@ Ret11F0390 Init11F0390(Obj11F0390* self, u8* a1, u8* a2) {
     ret.mUnkEC = v37;
     ret.mUnk88 = v39;
     ret.mUnk90 = v38;
-    u64 v40 = At<u64>(self, 0x54);
-    u64 v41 = At<u64>(self, 0x5C);
     f32 v42 = self->mUnkC8;
     f32 v43 = self->mUnkCC;
-    ret.mUnk98 = v40;
-    ret.mUnkA0 = v41;
+    At<Words<0x10>>(&ret, 0x98) = At<Words<0x10>>(self, 0x54);
     ret.mUnkF0 = v42;
     ret.mUnkF4 = v43;
     u32 v44 = self->mUnk6C;

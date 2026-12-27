@@ -284,7 +284,7 @@ u32 InitB73AB0(ObjB73AB0* self, u8* a1, u8* a2) {
         u32 v46 = (u32)At<u16>((void*)m27, 0xA);
         u64 t38 = (u64)((u64)(u64)m27 + (u64)v46);
         u32 t39 = (u32)(v45 + 0x1u);
-        u64 l4 = (u64)t39;
+        u32 l4 = (u64)t39;
         u64 l5 = t23;
         u64 l6 = t38;
         for (;;) {
@@ -319,7 +319,7 @@ u32 InitB73AB0(ObjB73AB0* self, u8* a1, u8* a2) {
         u64 v53 = (u64)(s32)At<u32>((void*)m26, 0x0);
         u64 v54 = (u64)(s32)At<u32>((void*)m26, 0x4);
         u64 m47;
-        u64 m46;
+        u32 m46;
         if ((u64)((u64)v53 + 0x1) > v54) {
             u64 t45 = (u64)((u64)((u64)v53 + 0x1) << 3);
             u64 r8 = Fn__ZnamPKcPv(t45, G_71013B3A56, 0x0);
@@ -364,7 +364,7 @@ u32 InitB73AB0(ObjB73AB0* self, u8* a1, u8* a2) {
             m47 = v53;
             m46 = (u64)(u32)v54;
         }
-        u64 m50;
+        u32 m50;
         if ((s32)(u32)m47 >= (s32)(u32)m46) {
             u32 t53 = (u32)((u32)m46 << 1);
             u32 t54 = (u32)(((u32)m46 == 0x0u) ? 0x4u : t53);

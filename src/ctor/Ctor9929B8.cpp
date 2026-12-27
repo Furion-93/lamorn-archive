@@ -37,8 +37,12 @@ void Fn_71009929B8(Obj9929B8* self) {
     self->mUnk38 = 0;
     self->mUnk40 = 0;
     Ranges93E0C0_Init((u8*)self + 0x78);
-    At<u32>(self, 0x147) = 0;
     self->mUnk138 = FloatBits(20.0f);
     self->mUnk140 = FloatBits(0.1f);
-    At<u16>(self, 0x14B) = 1;
+    u8* flags = (u8*)self + 0x14B;
+    asm("" : "+r"(flags));
+    u8* far0 = (u8*)self + 0x147;
+    asm("" : "+r"(far0));
+    At<u32>(far0, 0) = 0;
+    At<u16>(flags, 0) = 1;
 }

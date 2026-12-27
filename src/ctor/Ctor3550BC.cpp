@@ -63,15 +63,15 @@ Ret3550BC Fn_71003550BC(Obj3550BC* self, u64 a1, f32 f0) {
         m23 = 0;  // cold
     } else {
         u64 m7 = (u64)ent0;
-        m23 = m7;
+        m23 = m7;  // warm 1
     }
     m31 = m23;
     u32 v12 = self->mUnk3BC;
     void* m34;
     u64 m33;
     if (v12 != 0) {
-        u64 v14 = At<u64>(self->mUnk20, 0x38);  // cold
         m34 = (u8*)self + 0x3B0;  // cold
+        u64 v14 = At<u64>(self->mUnk20, 0x38);  // cold
         m33 = v14;  // cold
     } else {
         u64 v16 = At<u64>(self->mUnk20, 0x38);

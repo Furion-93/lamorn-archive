@@ -38,7 +38,7 @@ u32 Fn_7100210BC0(Obj210BC0* self, u64 a1) {
                 At<u32>(frame, 0x8) = 0xFFFFFFFF;
                 CollectTyped(r1, self, 0x7AA90231, frame);
                 u32 v3 = At<u32>(frame, 0x8);
-                u64 m0;
+                u32 m0;
                 if ((u32)(v3 + 1) == 0) {
                     u64 r3 = Fn_710021108C(self, r1);
                     m0 = r3;

@@ -252,7 +252,7 @@ void Fn_7100AD9DA4(ObjAD9DA4* self, u64 a1) {
             goto tail16;
         }
         {
-            u64 t23 = (u64)((u64)v34 & 0x1FFFFull);
+            u64 t23 = (u32)v34 & 0x1FFFFu;
             u64 t24 = (u64)((Stride<16>*)(u64)a1 + t23);
             u64 t25 = (u64)((u8*)t24) + 0x570160ull;
             u64 v35 = At<u64>((void*)t25, 0x0);

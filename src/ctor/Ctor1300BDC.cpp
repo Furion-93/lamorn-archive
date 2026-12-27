@@ -77,7 +77,7 @@ Ret1300BDC Init1300BDC(Obj1300BDC* self, u64 a1, u8* a2, u64 a3) {
         m33 = (u64)self;  // cold
         goto tail2;  // cold
     } else {
-        u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u64)v4 & 0x1FFFFull)));
+        u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v4 & 0x1FFFFu)));
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v5 = At<u64>(t7, 0);
         f32 m16;

@@ -1,62 +1,12 @@
-// Gathers per-instance parameters into rows of four floats: a list of copy ops (source slot and
-// offset, destination row and column) for 1, 3, 1 and 4 floats runs once per row. Names are guesses.
-#include "memory/SmallAllocator.h"
+// Gathers rows of four floats for the material of an effect (render/MaterialParams.h): a program of copies for one,
+// three, one and four floats runs once for every particle. Names are guesses.
 #include "game/InputStream.h"
+#include "memory/SmallAllocator.h"
+#include "render/MaterialParams.h"
 
 void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
-struct ParamRow {
-    f32 v[4];
-};
-
-struct ParamRows {
-    ParamRow* mData;  // 0x00
-    s32 mCount;       // 0x08
-    s32 mCapacity;    // 0x0C
-
-    void Resize(s32 count) {
-        if (mCapacity < count) {
-            s32 got = 0;
-            ParamRow* data = (ParamRow*)AllocGameMemory(count * (s32)sizeof(ParamRow), 1, 0xF, &got);
-            ParamRow* old = mData;
-            mCapacity = got >> 4;
-            if (old) {
-                CopyMemory(data, old, (s64)(mCount << 4));
-                FreeStreamBuffer((const u8*)old);
-            }
-            mData = data;
-        }
-        for (s64 i = mCount; i < count; i++)
-            mData[i] = ParamRow();
-        mCount = count;
-    }
-};
-
-struct ParamCopyOp {
-    u32 mSource;  // bits 0-10: float index, bits 26-28: source slot
-    u8 mRow;      // 0x04
-    u8 mColumn;   // 0x05
-    u8 unk06[6];
-
-    const f32* Src(const u8* const* slots) const {
-        return (const f32*)slots[(mSource >> 26) & 7] + (mSource & 0x7FF);
-    }
-};
-
-struct ParamCopyProgram {
-    u8 unk00[0x20];
-    const ParamCopyOp* mOps;  // 0x20
-    u8 unk28[0x10];
-    u8 mScalars;              // 0x38
-    u8 mVec3s;                // 0x39
-    u8 mScalars2;             // 0x3A
-    u8 mVec4s;                // 0x3B
-};
-
-struct ParamSources {
-    u8 unk00[0x18];
-    const u8* mSlots[8];  // 0x18, slot 4 is the current instance
-};
+namespace {
 
 struct Vec3Bits {
     u32 v[3];
@@ -65,30 +15,51 @@ struct Vec4Bits {
     u64 v[2];
 };
 
-void GatherParams(const ParamCopyProgram* prog, ParamSources* src, const s32* instances, s32 instanceCount, s32 rowsPerInstance, u32 rowStride, s32 instanceStride, const u8* instanceData, ParamRows* out);  // 0x71001D442C
+inline void Resize(ParamRows* rows, s32 count) {
+    if (rows->mCapacity < count) {
+        s32 size = 0;
+        ParamRow* data = (ParamRow*)AllocGameMemory(count * (s32)sizeof(ParamRow), 1, 0xF, &size);
+        ParamRow* old = rows->mData;
+        rows->mCapacity = size >> 4;
+        if (old) {
+            CopyMemory(data, old, (s64)(rows->mCount << 4));
+            FreeStreamBuffer((const u8*)old);
+        }
+        rows->mData = data;
+    }
+    for (s64 i = rows->mCount; i < count; i++)
+        rows->mData[i] = ParamRow();
+    rows->mCount = count;
+}
+
+// the next `count` copies of the program
+template <class T>
+inline const ParamCopyOp* Copy(const ParamCopyOp* op, const u8& count, ParamRow* rows, const GraphContext* ctx) {
+    for (u32 i = 0; i < count; i++, op++)
+        *(T*)&rows[op->mRow].v[op->mColumn] = *(const T*)op->mSource.In(ctx->mTables[op->mSource.Table()]);
+    return op;
+}
+
+}  // namespace
 
 // 0x71001D442C
-void GatherParams(const ParamCopyProgram* prog, ParamSources* src, const s32* instances, s32 instanceCount,
-                  s32 rowsPerInstance, u32 rowStride, s32 instanceStride, const u8* instanceData, ParamRows* out) {
-    s32 rowsPerBlock = rowsPerInstance * rowStride;
-    out->Resize(rowsPerBlock * instanceCount);
-    for (s64 i = 0; i < instanceCount; i++) {
-        src->mSlots[4] = instanceData + (u64)(u32)(instances[i] * instanceStride * rowsPerInstance) * 4;
-        if (rowsPerInstance < 1)
+void GatherParamRows(const ParamRowProgram* program, GraphContext* ctx, const s32* groups, s32 count,
+                     s32 numGroupParticles, u32 rowsPerParticle, s32 stride, const f32* values, ParamRows* out) {
+    s32 rowsPerGroup = numGroupParticles * rowsPerParticle;
+    Resize(out, rowsPerGroup * count);
+    for (s64 i = 0; i < count; i++) {
+        ctx->mTables[4] = (f32*)values + (u32)(groups[i] * stride * numGroupParticles);
+        if (numGroupParticles < 1)
             continue;
-        ParamRow* rows = out->mData + (u32)(rowsPerBlock * (s32)i);
-        for (s32 j = 0; j != rowsPerInstance; j++) {
-            const ParamCopyOp* op = prog->mOps;
-            for (u32 k = 0; k < prog->mScalars; k++, op++)
-                rows[op->mRow].v[op->mColumn] = *op->Src(src->mSlots);
-            for (u32 k = 0; k < prog->mVec3s; k++, op++)
-                *(Vec3Bits*)&rows[op->mRow].v[op->mColumn] = *(const Vec3Bits*)op->Src(src->mSlots);
-            for (u32 k = 0; k < prog->mScalars2; k++, op++)
-                rows[op->mRow].v[op->mColumn] = *op->Src(src->mSlots);
-            for (u32 k = 0; k < prog->mVec4s; k++, op++)
-                *(Vec4Bits*)&rows[op->mRow].v[op->mColumn] = *(const Vec4Bits*)op->Src(src->mSlots);
-            rows += rowStride;
-            src->mSlots[4] += instanceStride * 4;
+        ParamRow* rows = out->mData + (u32)(rowsPerGroup * (s32)i);
+        for (s32 j = 0; j != numGroupParticles; j++) {
+            const ParamCopyOp* op = program->mOps;
+            op = Copy<f32>(op, program->mNumFloats, rows, ctx);
+            op = Copy<Vec3Bits>(op, program->mNumVec3s, rows, ctx);
+            op = Copy<f32>(op, program->mNumFloats2, rows, ctx);
+            Copy<Vec4Bits>(op, program->mNumVec4s, rows, ctx);
+            rows += rowsPerParticle;
+            ctx->mTables[4] += stride;
         }
     }
 }

@@ -296,8 +296,8 @@ u32 Get229994(Obj229994* self, u8* a1, u8* a2) {
                     goto tail22;
                 }
                 u32 v49 = self->mUnkC8;
-                u64 t22 = (u64)((u64)v49 & 0x1FFFFull);
-                u64 t23 = (u64)((u64)(u64)m60 + (t22 << 4));
+                u64 t22 = (u32)v49 & 0x1FFFFu;
+                u64 t23 = (u64)&((u8 (*)[16])((u64)m60))[t22];
                 u64 t24 = (u64)((u8*)t23) + 0x570160ull;
                 u64 v50 = At<u64>((void*)t24, 0x0);
                 u64 v51 = At<u64>((void*)v50, 0x0);

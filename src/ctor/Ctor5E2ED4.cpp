@@ -61,7 +61,7 @@ void Init5E2ED4(Obj5E2ED4* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5, u8* a6)
             self->mUnk764 = v1;  // cold
             At<u64>(self, 0x75C) = v2;  // cold
         } else {
-            u64 t1 = (u64)((u64)a3 & 0x1FFFFull);
+            u64 t1 = (u32)a3 & 0x1FFFFu;
             u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t1]);
             u8* v3 = At<u8*>(t3, 0);
             if (v3 == 0) {
@@ -98,7 +98,7 @@ void Init5E2ED4(Obj5E2ED4* self, u8* a1, u8* a2, u64 a3, u64 a4, u8* a5, u8* a6)
                             u32 v17 = self->mUnk8C;
                             if ((u32)(v17 + 1) == 0) {
                             } else {
-                                u64 t5 = (u64)((u64)v17 & 0x1FFFFull);
+                                u64 t5 = (u32)v17 & 0x1FFFFu;
                                 u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t5]);
                                 u64 v18 = At<u64>(t7, 0);
                                 if (v18 != 0) {

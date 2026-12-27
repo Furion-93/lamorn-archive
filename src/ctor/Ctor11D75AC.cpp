@@ -69,7 +69,9 @@ void Fn_71011D75AC(Obj11D75AC* self, Arg1_11D75AC* a1) {
     } else {
         m52 = m10;
     }
-    ReleaseRefCold((void*)m52);
+    if ((s32)DROP_REF_COUNT(m52) <= 0) {
+        ((void (*)(u64))VtableEntry(m52, 0x8))(m52);  // warm 1
+    }
     if (v0 != 0) {
         ReleaseRefAtCold((u8*)frame + 0x8);
     }

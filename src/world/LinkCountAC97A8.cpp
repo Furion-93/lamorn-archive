@@ -1,35 +1,25 @@
-// Whether an object's count exceeds the handle of its linked entity's typed target (work3). Names are
-// guesses.
-#include "game/EntityWorld.h"
+// Whether the nanite arms have a phase after the current one: the number at +0x614 is above the phase of the health
+// + 1. Names are guesses.
+#include "ai/NaniteArms.h"
 
-struct TypedHolder71B978;
-EntityBase* CastEntity56B8F8(EntityBase* e);  // 0x710056B8F8
-u32 TypedHandle71B978(TypedHolder71B978* self);  // 0x710071B978
-
-struct OwnerAC97A8 {
-    u8 _00[0x600];
-    u32 mEntity;  // 0x600
-    u8 _604[0x10];
-    s32 mCount;   // 0x614
-};
-
-bool CountAboveAC97A8(OwnerAC97A8* o, EntityWorld* world);  // 0x7100AC97A8
+bool HasNextPhase(NaniteArms* self, EntityWorld* world) __asm__("_Z16CountAboveAC97A8P11OwnerAC97A8P11EntityWorld");
 
 // M: the two rare blocks at the end are in the other order; add operands swapped
 // 0x7100AC97A8
-bool CountAboveAC97A8(OwnerAC97A8* o, EntityWorld* world) {
-    if (o->mCount < 1)
+bool HasNextPhase(NaniteArms* self, EntityWorld* world) {
+    if (self->mPhaseCount < 1)
         return false;  // warm 2
-    u32 handle = o->mEntity;
+    u32 handle = self->mHealthHolder;
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2) {
-        e = nullptr;  // warm 1
+    if (handle == kNoHandle || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
+        !IsAlive(e)) {
+        e = nullptr;           // warm 1
         __asm__ volatile("");  // warm 1
     }
-    TypedHolder71B978* h = (TypedHolder71B978*)CastEntity56B8F8(e);
-    s32 n = o->mCount;
-    u32 inv = ~TypedHandle71B978(h);
-    asm("" : "+r"(inv));
-    return (s32)(n + inv) > 0;
+    AiHealthHolder* health = (AiHealthHolder*)CastHealthHolder(e);
+    s32 count = self->mPhaseCount;
+    // count - (phase + 1), the way the original computes it
+    u32 minusNext = ~GetHealthPhase(health);
+    asm("" : "+r"(minusNext));
+    return (s32)(count + minusNext) > 0;
 }

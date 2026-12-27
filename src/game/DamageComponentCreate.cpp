@@ -18,7 +18,7 @@ CDamageComponent* CreateDamageComponent(ComponentCreateDesc* desc);  // 0x710034
       mHealthHolder(0xFFFFFFFF),
       mDamageHandler(0xFFFFFFFF),
       mDamageParts(0xFFFFFFFF),
-      mUnk97C(false),
+      mTookDeathFall(false),
       mDamageDisabled(false) {}
 
 // 0x710034ADB0

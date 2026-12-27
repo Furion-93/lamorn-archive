@@ -4,9 +4,10 @@
 
 const u32* ParamUserUnk18(const ParamUser* self);  // 0x7100567C50
 
-// M: the original keeps the default address in x9 and the field address in x10
 // 0x7100567C50
 const u32* ParamUserUnk18(const ParamUser* self) {
     const ParamSet* p = self->mParams;
-    return p ? &p->mUnk18 : &kParamDefault;
+    if (p)
+        return &p->mUnk18;  // cold
+    return &kParamDefault;
 }

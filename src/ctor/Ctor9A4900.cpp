@@ -28,7 +28,7 @@ u64 Get9A4900(Obj9A4900* self, u8* a1, u64 a2) {
         if ((u32)((u32)a2 + 1) == 0) {
             return r0;
         }
-        u64 t1 = (u64)a2 & 0x1FFFFull;
+        u64 t1 = (u32)a2 & 0x1FFFFu;
         u64 t3 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t1];
         u64 v0 = At<u64>(t3, 0);
         if (v0 == 0) {
@@ -51,7 +51,7 @@ u64 Get9A4900(Obj9A4900* self, u8* a1, u64 a2) {
                 return r1;
             }
             Fn_71006B56B8((u8*)self + 0x18, a1, t0);
-            u64 t5 = (u64)self->mUnk278 & 0x1FFFFull;
+            u64 t5 = (u32)self->mUnk278 & 0x1FFFFu;
             u64 t7 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t5];
             u64 v8 = At<u64>(t7, 0);
             u64 v9 = At<u64>(v8, 0);

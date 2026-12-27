@@ -1,49 +1,34 @@
-// The nearest ancestor of a type (walking its parents) that the other type derives from; an empty
-// key when either type is unknown or the chain ends. Names are guesses.
-#include "types.h"
+// The smallest room that two rooms are both part of. Names are guesses.
+#include "res/TypeRegistry.h"
 
-struct GuidKey74CBCC {
-    u64 lo, hi;
-} __attribute__((packed, aligned(4)));
-
-struct TypeEntry74CBCC {
-    u32 mUnk00;
-    u32 mId;  // 0x04
-    u32 mUnk08;
-    GuidKey74CBCC mParent;  // 0x0C
-};
-
-struct TypeRegistry74CBCC;
-
-TypeEntry74CBCC* FindType74CBCC(TypeRegistry74CBCC* reg, const GuidKey74CBCC* type)
-    __asm__("_Z14FindType74CC90P18TypeRegistry0D9714PK13GuidKey0D9714");  // 0x710074CC90
-bool IsDerived74CBCC(TypeRegistry74CBCC* reg, const GuidKey74CBCC* type, const GuidKey74CBCC* base)
-    __asm__("_Z15IsDerived0D9714P18TypeRegistry0D9714PK13GuidKey0D9714S3_");  // 0x71000D9714
-
-struct Key74CBCC {
+// an id as it is returned, in two registers
+struct RoomKeyValue {
     u64 lo, hi;
 };
 
-Key74CBCC CommonBase74CBCC(TypeRegistry74CBCC* reg, const GuidKey74CBCC* type, const GuidKey74CBCC* other);  // 0x710074CBCC
+// the empty id when one of them is not known or they have nothing in common; `room` itself does not count, `other` does
+// not either
+RoomKeyValue FindCommonRoom(RoomRegistry* registry, const RoomKey* room, const RoomKey* other)
+    __asm__("_Z16CommonBase74CBCCP18TypeRegistry74CBCCPK13GuidKey74CBCCS3_");
 
 // 0x710074CBCC
-Key74CBCC CommonBase74CBCC(TypeRegistry74CBCC* reg, const GuidKey74CBCC* type, const GuidKey74CBCC* other) {
-    TypeEntry74CBCC* a = FindType74CBCC(reg, type);
-    TypeEntry74CBCC* b = FindType74CBCC(reg, other);
-    Key74CBCC r = {0, 0};
+RoomKeyValue FindCommonRoom(RoomRegistry* registry, const RoomKey* room, const RoomKey* other) {
+    RoomInfo* a = registry->Find(room);
+    RoomInfo* b = registry->Find(other);
+    RoomKeyValue common = {0, 0};
     if (a && b) {
-        GuidKey74CBCC cur = a->mParent;
-        while (cur.lo || cur.hi) {
-            if (IsDerived74CBCC(reg, other, &cur)) {
-                r = {cur.lo, cur.hi};
+        RoomKey ancestor = a->mParent;
+        while (ancestor.lo || ancestor.hi) {
+            if (IsPartOf(registry, other, &ancestor)) {
+                common = {ancestor.lo, ancestor.hi};
                 break;
             }
-            TypeEntry74CBCC* e = FindType74CBCC(reg, &cur);
-            if (!e)
-                cur = {0, 0};  // cold
+            RoomInfo* info = registry->Find(&ancestor);
+            if (!info)
+                ancestor = {0, 0};  // cold
             else
-                cur = e->mParent;
+                ancestor = info->mParent;
         }
     }
-    return r;
+    return common;
 }

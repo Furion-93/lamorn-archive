@@ -78,7 +78,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
     alignas(4) u8 loc28[0x4];
     alignas(4) u8 loc2C[0x24];
     u32 v0 = self->mUnk18;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -98,7 +98,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
             m0 = r0;
             goto tail0;
         }
-        u64 t3 = (u64)((u64)v5 & 0x1FFFFull);
+        u64 t3 = (u32)v5 & 0x1FFFFu;
         u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
         u64 v6 = At<u64>((void*)t5, 0x0);
         if (v6 == 0) {
@@ -157,7 +157,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                     goto tail7;
                 }
                 {
-                    u64 t7 = (u64)((u64)v18 & 0x1FFFFull);
+                    u64 t7 = (u32)v18 & 0x1FFFFu;
                     u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t7];
                     u64 v19 = At<u64>((void*)t9, 0x0);
                     u64 m11;
@@ -196,7 +196,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                 u32 t11 = (u32)((v26 == 0x0u) ? 0x0u : v27);
                 u32 t12 = (u32)(t11 & 0xFFu);
                 u32 v28 = self->mUnk18;
-                u64 t13 = (u64)((u64)v28 & 0x1FFFFull);
+                u64 t13 = (u32)v28 & 0x1FFFFu;
                 u64 t15 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t13];
                 u64 v29 = At<u64>((void*)t15, 0x0);
                 u64 v30 = At<u64>((void*)v29, 0x0);
@@ -240,7 +240,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                     tail12:;
                     {
                         u32 v39 = self->mUnk18;
-                        u64 t16 = (u64)((u64)v39 & 0x1FFFFull);
+                        u64 t16 = (u32)v39 & 0x1FFFFu;
                         u64 t18 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t16];
                         u64 v40 = At<u64>((void*)t18, 0x0);
                         u64 v41 = At<u64>((void*)v40, 0x0);
@@ -306,14 +306,14 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                 }
                 tail11:;
                 u32 v56 = self->mUnk18;
-                u64 t35 = (u64)((u64)v56 & 0x1FFFFull);
+                u64 t35 = (u32)v56 & 0x1FFFFu;
                 u64 t37 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t35];
                 u64 v57 = At<u64>((void*)t37, 0x0);
                 u64 v58 = At<u64>((void*)v57, 0x0);
                 u64 v59 = At<u64>((void*)v58, 0x10);
                 ((void (*)(u64, u64, f32))v59)(v57, m68, JUNK_S(0));
                 u32 v60 = At<u32>((void*)v57, 0xC8);
-                u64 t38 = (u64)((u64)v60 & 0x1FFFFull);
+                u64 t38 = (u32)v60 & 0x1FFFFu;
                 u64 t40 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t38];
                 u64 v61 = At<u64>((void*)t40, 0x0);
                 u64 v62 = At<u64>((void*)v61, 0x0);
@@ -423,21 +423,21 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                     m100 = v79;
                 }
                 u32 v81 = self->mUnk18;
-                u64 t63 = (u64)((u64)v81 & 0x1FFFFull);
+                u64 t63 = (u32)v81 & 0x1FFFFu;
                 u64 t65 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t63];
                 u64 v82 = At<u64>((void*)t65, 0x0);
                 u64 v83 = At<u64>((void*)v82, 0x0);
                 u64 v84 = At<u64>((void*)v83, 0x10);
                 ((void (*)(u64, f32))v84)(v82, m100);
                 u32 v85 = At<u32>((void*)v82, 0xC8);
-                u64 t66 = (u64)((u64)v85 & 0x1FFFFull);
+                u64 t66 = (u32)v85 & 0x1FFFFu;
                 u64 t68 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t66];
                 u64 v86 = At<u64>((void*)t68, 0x0);
                 u64 v87 = At<u64>((void*)v86, 0x0);
                 u64 v88 = At<u64>((void*)v87, 0x10);
                 ((void (*)(u64))v88)(v86);
                 u32 v89 = self->mUnk18;
-                u64 t69 = (u64)((u64)v89 & 0x1FFFFull);
+                u64 t69 = (u32)v89 & 0x1FFFFu;
                 u64 v90 = At<u64>((void*)v86, 0x2E8);
                 f64 v91 = At<f64>(a2, 0x0);
                 f32 v92 = At<f32>(a2, 0x8);
@@ -450,7 +450,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                 u64 v96 = At<u64>((void*)v95, 0x10);
                 ((void (*)(u64, f64))v96)(v94, v91);
                 u32 v97 = At<u32>((void*)v94, 0xDC);
-                u64 t72 = (u64)((u64)v97 & 0x1FFFFull);
+                u64 t72 = (u32)v97 & 0x1FFFFu;
                 u64 t74 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t72];
                 u64 v98 = At<u64>((void*)t74, 0x0);
                 u64 v99 = At<u64>((void*)v98, 0x0);
@@ -476,7 +476,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                     f32 m265;
                     if (v104 == 0) {
                         u32 v105 = self->mUnk18;
-                        u64 t75 = (u64)((u64)v105 & 0x1FFFFull);
+                        u64 t75 = (u32)v105 & 0x1FFFFu;
                         u64 t77 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t75];
                         u64 v106 = At<u64>((void*)t77, 0x0);
                         u64 v107 = At<u64>((void*)v106, 0x0);
@@ -1156,7 +1156,7 @@ u64 Get10CECC4(Obj10CECC4* self, u8* a1, u8* a2, f32 f0) {
                     m285 = m265;
                 }
                 u32 v168 = self->mUnk18;
-                u64 t362 = (u64)((u64)v168 & 0x1FFFFull);
+                u64 t362 = (u32)v168 & 0x1FFFFu;
                 u64 t364 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t362];
                 u64 v169 = At<u64>((void*)t364, 0x0);
                 u64 v170 = At<u64>((void*)v169, 0x0);

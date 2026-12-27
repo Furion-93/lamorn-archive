@@ -47,28 +47,28 @@ public:
     Ctx7A5630* mCtx;  // 0x20
 };
 
-// m: the owner tests are merged into a ccmp (the original branches to the shared return, then cbnz)
 // 0x71007A5630
-void Obj7A5630::Link(Node7A5630* node) {
+void Obj7A5630::Link(Node7A5630* node) {  // hot 100000
     Mgr7A5630* m = mCtx->mMgr;
     Owner7A5630* old = node->mOwner;
     if (old == &m->mOwner)
         return;
-    if (old != nullptr)
-        old->Remove(node);  // cold
-    node->mOwner = &m->mOwner;
-    Node7A5630* s = &m->mSentinel;
-    node->mPrev2 = s;
-    node->mNext2 = s->mNext2;
-    s->mNext2 = node;
-    node->mNext2->mPrev2 = node;
-    if (m->mDeferred) {
-        Change7A5630 c = {node, 2};
-        QueueChange7A5630(m->mQueue, &c);  // cold
-        return;  // cold
+    if (old != nullptr)  // count 50000
+        old->Remove(node);  // count 1
+    node->mOwner = &m->mOwner;  // count 50000
+    Node7A5630* s = &m->mSentinel;  // count 50000
+    node->mPrev2 = s;  // count 50000
+    node->mNext2 = s->mNext2;  // count 50000
+    s->mNext2 = node;  // count 50000
+    node->mNext2->mPrev2 = node;  // count 50000
+    if (m->mDeferred) {  // count 50000
+        void* queue = m->mQueue;  // count 2
+        Change7A5630 c = {node, 2};  // count 2
+        QueueChange7A5630(queue, &c);  // count 2
+        return;  // count 2
     }
-    node->mPrev = s;
-    node->mNext = s->mNext;
-    s->mNext = node;
-    node->mNext->mPrev = node;
+    node->mPrev = s;  // count 50000
+    node->mNext = s->mNext;  // count 50000
+    s->mNext = node;  // count 50000
+    node->mNext->mPrev = node;  // count 50000
 }

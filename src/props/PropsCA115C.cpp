@@ -22,12 +22,12 @@ struct PropsCA115C {
 void Fn_7100CA115C(PropsCA115C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CA115C");
 
 // 0x7100CA115C
-void Fn_7100CA115C(PropsCA115C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void Fn_7100CA115C(PropsCA115C* p, CInputStream& in, const LooseDataScope& scope) {  // hot
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();  // cold
-        u16 size = in.ReadShort();  // cold
-        switch (id) {  // cold
+        u32 id = in.ReadLong();  // count 3000
+        u16 size = in.ReadShort();  // count 3000
+        switch (id) {  // count 3000
         case 0x8455D3E9:
             Fn_71003628D0(&p->mUnk00, in, scope);
             break;

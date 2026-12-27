@@ -30,7 +30,7 @@ u64 Fn_710127A6BC(Obj127A6BC* self, u8* a1, u32 a2, u32 a3, u64 a4) __asm__("Fn_
 // 0x710127A6BC
 u64 Fn_710127A6BC(Obj127A6BC* self, u8* a1, u32 a2, u32 a3, u64 a4) {
     u32 v0 = self->mUnkC54;
-    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)v0 & 0x1FFFFull)];
+    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
     u64 v1 = At<u64>(t2, 0);
     ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
     u64 v4 = self->mUnk20;

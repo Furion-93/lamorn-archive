@@ -53,7 +53,7 @@ void Fn_7100CDDF60(ObjCDDF60* self, u8* a1, f32 f0) {
     u32 v0 = self->mUnk484;
     if (v0 != 0) {
         u32 v1 = self->mUnk44C;
-        u64 t0 = (u64)v1 & 0x1FFFFull;
+        u64 t0 = (u32)v1 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v2 = At<u64>(t2, 0);
         u8* v3 = At<u8*>(v2, 0);
@@ -64,7 +64,7 @@ void Fn_7100CDDF60(ObjCDDF60* self, u8* a1, f32 f0) {
         if (v5 != 1) {
             u32 v6 = self->mUnk468;
             if (!((u32)(v6 + 1) == 0)) {
-                u64 t3 = (u64)v6 & 0x1FFFFull;
+                u64 t3 = (u32)v6 & 0x1FFFFu;
                 u8* t5 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t3]);
                 u8* v7 = At<u8*>(t5, 0);
                 if (v7 != 0) {

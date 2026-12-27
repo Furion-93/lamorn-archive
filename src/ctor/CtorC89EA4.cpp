@@ -165,7 +165,7 @@ u64 GetC89EA4(ObjC89EA4* self, u64 a1, u8* a2) {
                 goto tail7;
             }
             {
-                u64 t15 = (u64)((u64)v18 & 0x1FFFFull);
+                u64 t15 = (u32)v18 & 0x1FFFFu;
                 u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
                 u64 t17 = (u64)((u8*)t16) + 0x570160ull;
                 u64 v19 = At<u64>((void*)t17, 0x0);

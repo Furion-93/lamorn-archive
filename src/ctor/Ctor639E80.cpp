@@ -182,7 +182,7 @@ u32 Get639E80(Obj639E80* self, u64 a1, u8* a2, u8* a3) {
                     m90 = r3;
                     m91 = y3;
                 } else {
-                    u64 t5 = (u64)((u64)v24 & 0x1FFFFull);
+                    u64 t5 = (u32)v24 & 0x1FFFFu;
                     u64 t6 = (u64)((Stride<16>*)(u64)a1 + t5);
                     u64 t7 = (u64)((u8*)t6) + 0x570160ull;
                     u64 v25 = At<u64>((void*)t7, 0x0);

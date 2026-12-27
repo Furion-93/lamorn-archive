@@ -55,7 +55,7 @@ f32 Fn_71006A22B8(Obj6A22B8* self, u64 a1, u64 a2, u64 a3, u64 a4, f32 f0, f32 f
     At<void*>(frame, 0x10) = (u8*)self + 0x4;
     At<u8>(frame, 0x18) = 0;
     if (!((u32)((u32)a2 + 1) == 0)) {
-        u64 t4 = (u64)((u64)a2 & 0x1FFFFull);
+        u64 t4 = (u32)a2 & 0x1FFFFu;
         u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + t4));
         u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
         u8* v0 = At<u8*>(t6, 0);

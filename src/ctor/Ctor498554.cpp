@@ -219,7 +219,7 @@ u64 Fn_7100498554(Obj498554* self, u64 a1) {
         u64 m56;
         u32 m57;
         if ((u32)(v28 + 0x1u) != 0) {
-            u64 t25 = (u64)((u64)v28 & 0x1FFFFull);  // warm 8
+            u64 t25 = (u32)v28 & 0x1FFFFu;  // warm 8
             u64 t26 = (u64)((Stride<16>*)(u64)a1 + t25);  // warm 8
             u64 t27 = (u64)((u8*)t26) + 0x570160ull;  // warm 8
             u64 v29 = At<u64>((void*)t27, 0x0);  // warm 8

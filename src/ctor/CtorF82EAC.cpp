@@ -52,7 +52,7 @@ u64 InitF82EAC(ObjF82EAC* self, u8* a1, u8* a2) {
     self->mUnk55C = 0x0;
     Fn_71007261CC(self, a1, (u64)v0, (loc38 + 0x4), (loc38 + 0x0), (u8*)self + 0x55C);
     u32 v1 = self->mUnkC8;
-    u64 t0 = (u64)((u64)v1 & 0x1FFFFull);
+    u64 t0 = (u32)v1 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v2 = At<u64>((void*)t2, 0x0);
     u64 v3 = At<u64>((void*)v2, 0x0);
@@ -236,7 +236,7 @@ u64 InitF82EAC(ObjF82EAC* self, u8* a1, u8* a2) {
                 if ((u32)(v22 + 0x1u) == 0) {
                     m62 = 0x0;  // cold
                 } else {
-                    u64 t45 = (u64)((u64)v22 & 0x1FFFFull);
+                    u64 t45 = (u32)v22 & 0x1FFFFu;
                     u64 t47 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t45];
                     u64 v23 = At<u64>((void*)t47, 0x0);
                     u64 m54;

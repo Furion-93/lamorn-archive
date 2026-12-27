@@ -247,33 +247,33 @@ void Init126DA6C(Obj126DA6C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a
                         goto tail10;
                     }
                 } else {
-                    if (v0 == 0xB4875B01u) {
-                        u32 v26 = (u32)self->mUnk1C;
-                        u32 t12 = (u32)(v26 & 0xF8u);
-                        if (t12 != 0xD8u) {
-                            goto tail10;
-                        } else {
-                            u32 v27 = self->mUnkD60;
-                            if (v27 == 0) {
+                    switch (v0) {
+                        case 0xC0F48324:  // cold
+                            return (void)Fn_7100CDE418(self, a1);  // cold
+                            return;  // cold
+                        case 0xB4875B01: {
+                            u32 v26 = (u32)self->mUnk1C;
+                            u32 t12 = (u32)(v26 & 0xF8u);
+                            if (t12 != 0xD8u) {
                                 goto tail10;
                             } else {
-                                m213 = 0x0;
-                                goto tail1;
+                                u32 v27 = self->mUnkD60;
+                                if (v27 == 0) {
+                                    goto tail10;
+                                } else {
+                                    m213 = 0x0;
+                                    goto tail1;
+                                }
                             }
                         }
-                    } else {
-                        if (v0 == 0xBAE8E27Du) {
-                            u64 v28 = At<u64>(a2, 0x48);
-                            return (void)Fn_7100CDE4B8(self, a1, v28);
-                            return;
-                        } else {
-                            if (v0 != 0xC0F48324u) {
-                                goto tail10;
-                            } else {
-                                return (void)Fn_7100CDE418(self, a1);
-                                return;
-                            }
-                        }
+                        case 0xBAE8E27D: {  // cold
+                            u64 v28 = At<u64>(a2, 0x48);  // cold
+                            return (void)Fn_7100CDE4B8(self, a1, v28);  // cold
+                            return;  // cold
+                        }  // cold
+                        default: {  // cold
+                            goto tail10;  // cold
+                        }  // cold
                     }
                 }
             } else {

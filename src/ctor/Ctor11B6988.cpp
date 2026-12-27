@@ -32,7 +32,7 @@ u64 Init11B6988(Obj11B6988* self, u8* a1, u64 a2, u64 a3, u8* a4) {
         if ((u32)(v1 + 1) == 0) {
             m44 = (u64)self;
         } else {
-            u64 t0 = (u64)v1 & 0x1FFFFull;
+            u64 t0 = (u32)v1 & 0x1FFFFu;
             u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
             u8* v2 = At<u8*>(t2, 0);
             u64 m40;
@@ -101,7 +101,7 @@ u64 Init11B6988(Obj11B6988* self, u8* a1, u64 a2, u64 a3, u8* a4) {
                                 m27 = 0;
                                 m25 = (u64)self;
                             } else {
-                                u64 t12 = (u64)v12 & 0x1FFFFull;
+                                u64 t12 = (u32)v12 & 0x1FFFFu;
                                 u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                                 u64 v13 = At<u64>(t14, 0);
                                 u64 m24;

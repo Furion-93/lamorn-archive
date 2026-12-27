@@ -261,6 +261,10 @@ int main(int, char**) {
         CHECK(Value(RandoKeys) == 5 && !Enabled(RandoKeys) && Value(RandoHints) == 1 && Enabled(RandoHints));  // keys: only After the Story
         SetPosition(RandoStory, 1), SetPosition(RandoKeys, 1), SetPosition(RandoHints, 2);
         CHECK(Enabled(RandoKeys) && Value(RandoKeys) == 2 && !Pending(RandoKeys) && Value(RandoHints) == 2 && !Pending(RandoHints));
+        CHECK(!Value(RandoShots) && Enabled(RandoShots));
+        SetPosition(RandoShots, 1);
+        CHECK(Value(RandoShots) == 1 && Pending(RandoShots));
+        SetPosition(RandoShots, 0);
         SetPosition(RandoStory, 0), SetPosition(RandoKeys, 4), SetPosition(RandoHints, 1);
         CHECK(Value(RandoFree) == 1 && Pending(RandoFree) && Enabled(RandoFree));
         SetPosition(RandoLogic, 0);

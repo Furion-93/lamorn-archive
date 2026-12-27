@@ -53,7 +53,7 @@ u64 Init1A1EB8(Obj1A1EB8* self, u8* a1, u8* a2, f32 f0) {
         } else {
             u64 m19;
             f32 l1 = f0;
-            u64 l2 = (u64)self;
+            u32 l2 = (u64)self;
             u64 l3 = 0;
             u64 l4 = (u64)v0;
             for (;;) {

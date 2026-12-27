@@ -308,7 +308,7 @@ Pair2 Fn_71007BE714(Obj7BE714* self) {
                     u64 l4 = m43;
                     u64 l5 = t9;
                     u64 l6 = t11;
-                    u64 l7 = (u64)m49;
+                    u32 l7 = (u64)m49;
                     for (;;) {
                         Pair2 p4 = Fn_7100154340(self);
                         u64 r4 = p4.x;

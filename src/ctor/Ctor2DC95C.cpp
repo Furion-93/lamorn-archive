@@ -220,7 +220,7 @@ void Fn_71002DC95C(Obj2DC95C* self, u8* a1, u8* a2) {
                                                                         if ((u32)(v23 + 0x1u) == 0) {
                                                                             goto tail11;
                                                                         }
-                                                                        u64 t34 = (u64)((u64)v23 & 0x1FFFFull);
+                                                                        u64 t34 = (u32)v23 & 0x1FFFFu;
                                                                         f32 v34 = self->mUnkE8;
                                                                         u64 t36 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t34];
                                                                         u64 v35 = At<u64>((void*)t36, 0x0);
@@ -392,7 +392,7 @@ void Fn_71002DC95C(Obj2DC95C* self, u8* a1, u8* a2) {
                                                                             if ((u32)(v23 + 0x1u) == 0) {
                                                                                 goto tail20;
                                                                             }
-                                                                            u64 t63 = (u64)((u64)v23 & 0x1FFFFull);
+                                                                            u64 t63 = (u32)v23 & 0x1FFFFu;
                                                                             f32 v62 = self->mUnkE8;
                                                                             u64 t65 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t63];
                                                                             u64 v63 = At<u64>((void*)t65, 0x0);

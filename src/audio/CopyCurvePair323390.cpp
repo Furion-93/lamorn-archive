@@ -1,12 +1,11 @@
-// Returns a copy of a pair of curves (0x30 bytes each: keys with a small inline buffer, value range)
-// plus a word: both curves are default constructed, then assigned from the source (the assignment
-// frees a heap key buffer and copies through Fn_710013FF44). Callers: 3. Names are guesses.
+// Copy of two curves and a word, a parameter that several components have (types 0xE459DFE7, 0x48B9723D, 0x23956FEA,
+// 0x343A47F7). Names are guesses.
 #include "util/Heap.h"
 
-struct Curve323390;
-void CopyCurve323390(Curve323390* dst, const Curve323390* src) __asm__("Fn_710013FF44");  // 0x710013FF44
+struct Curve;
+void CopyCurve(Curve* dst, const Curve* src) __asm__("Fn_710013FF44");  // 0x710013FF44
 
-struct Curve323390 {
+struct Curve {
     u64 m00;        // 0x00
     void* mInline;  // 0x08, this when the keys use the inline buffer
     u32 mCount;     // 0x10
@@ -17,30 +16,32 @@ struct Curve323390 {
     u16 mFlags;     // 0x28
     u8 mMode;       // 0x2A
 
-    Curve323390()
+    Curve()
         : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-__FLT_MAX__),
           mMax(__FLT_MAX__), mFlags(0), mMode(0) {}
 };
-static_assert(sizeof(Curve323390) == 0x30);
+static_assert(sizeof(Curve) == 0x30);
 
-struct CurvePair323390 {
-    Curve323390 mA;  // 0x00
-    Curve323390 mB;  // 0x30
+struct CurvePair {
+    Curve mA;        // 0x00
+    Curve mB;        // 0x30
     u32 mUnk60 = 0;  // 0x60
 };
 
+CurvePair CopyCurvePair(const CurvePair* src) __asm__("_Z19CopyCurvePair323390PK15CurvePair323390");
+
 // 0x7100323390
-CurvePair323390 CopyCurvePair323390(const CurvePair323390* src) {  // hot
-    CurvePair323390 r;
-    // Curve323390::operator=, written out: the profile markers only act in the function itself
+CurvePair CopyCurvePair(const CurvePair* src) {  // hot
+    CurvePair r;
+    // Curve::operator=, written out: the profile markers only act in the function itself
     if (r.mA.mInline != r.mA.mKeys)
         HeapFree(r.mA.mKeys);
     r.mA.mInline = &r.mA;
-    CopyCurve323390(&r.mA, &src->mA);
+    CopyCurve(&r.mA, &src->mA);
     if (r.mB.mKeys != r.mB.mInline)
         HeapFree(r.mB.mKeys);  // cold
     r.mB.mInline = &r.mB;
-    CopyCurve323390(&r.mB, &src->mB);
+    CopyCurve(&r.mB, &src->mB);
     r.mUnk60 = src->mUnk60;
     return r;
 }

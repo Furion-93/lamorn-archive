@@ -15,10 +15,10 @@ struct Obj101C52C {
     u32 mUnk450;  // 0x450
 };
 
-u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) __asm__("Fn_710101C52C");
+u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u32 a2) __asm__("Fn_710101C52C");
 
 // 0x710101C52C
-u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
+[[gnu::cold]] u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u32 a2) {
     u32 v0 = self->mUnk450;
     u32 m6;
     u32 m153;
@@ -29,7 +29,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
     {
         u64 v1 = self->mUnk08;
         u64 v2 = At<u64>((void*)v1, 0x88);
-        bool r0 = Fn_Get101CAEC((u8*)self + 0x30, (u8*)v2 + 0x18, a1, (u64)(u32)a2);
+        bool r0 = Fn_Get101CAEC((u8*)self + 0x30, (u8*)v2 + 0x18, a1, (u64)a2);
         if (!r0) {
             goto tail1;
         } else {
@@ -54,7 +54,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
         {
             u64 v4 = self->mUnk08;
             u64 v5 = At<u64>((void*)v4, 0x88);
-            bool r1 = Fn_Get101CAEC((u8*)self + 0x88, (u8*)v5 + 0x18, a1, (u64)(u32)a2);
+            bool r1 = Fn_Get101CAEC((u8*)self + 0x88, (u8*)v5 + 0x18, a1, (u64)a2);
             if (!r1) {
                 goto tail5;
             } else {
@@ -79,7 +79,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
             {
                 u64 v7 = self->mUnk08;
                 u64 v8 = At<u64>((void*)v7, 0x88);
-                bool r2 = Fn_Get101CAEC((u8*)self + 0xE0, (u8*)v8 + 0x18, a1, (u64)(u32)a2);
+                bool r2 = Fn_Get101CAEC((u8*)self + 0xE0, (u8*)v8 + 0x18, a1, (u64)a2);
                 if (!r2) {
                     goto tail9;
                 } else {
@@ -104,7 +104,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                 {
                     u64 v10 = self->mUnk08;
                     u64 v11 = At<u64>((void*)v10, 0x88);
-                    bool r3 = Fn_Get101CAEC((u8*)self + 0x138, (u8*)v11 + 0x18, a1, (u64)(u32)a2);
+                    bool r3 = Fn_Get101CAEC((u8*)self + 0x138, (u8*)v11 + 0x18, a1, (u64)a2);
                     if (!r3) {
                         goto tail13;
                     } else {
@@ -129,7 +129,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                     {
                         u64 v13 = self->mUnk08;
                         u64 v14 = At<u64>((void*)v13, 0x88);
-                        bool r4 = Fn_Get101CAEC((u8*)self + 0x190, (u8*)v14 + 0x18, a1, (u64)(u32)a2);
+                        bool r4 = Fn_Get101CAEC((u8*)self + 0x190, (u8*)v14 + 0x18, a1, (u64)a2);
                         if (!r4) {
                             goto tail17;
                         } else {
@@ -154,7 +154,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                         {
                             u64 v16 = self->mUnk08;
                             u64 v17 = At<u64>((void*)v16, 0x88);
-                            bool r5 = Fn_Get101CAEC((u8*)self + 0x1E8, (u8*)v17 + 0x18, a1, (u64)(u32)a2);
+                            bool r5 = Fn_Get101CAEC((u8*)self + 0x1E8, (u8*)v17 + 0x18, a1, (u64)a2);
                             if (!r5) {
                                 goto tail21;
                             } else {
@@ -179,7 +179,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                             {
                                 u64 v19 = self->mUnk08;
                                 u64 v20 = At<u64>((void*)v19, 0x88);
-                                bool r6 = Fn_Get101CAEC((u8*)self + 0x240, (u8*)v20 + 0x18, a1, (u64)(u32)a2);
+                                bool r6 = Fn_Get101CAEC((u8*)self + 0x240, (u8*)v20 + 0x18, a1, (u64)a2);
                                 if (!r6) {
                                     goto tail25;
                                 } else {
@@ -204,7 +204,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                                 {
                                     u64 v22 = self->mUnk08;
                                     u64 v23 = At<u64>((void*)v22, 0x88);
-                                    bool r7 = Fn_Get101CAEC((u8*)self + 0x298, (u8*)v23 + 0x18, a1, (u64)(u32)a2);
+                                    bool r7 = Fn_Get101CAEC((u8*)self + 0x298, (u8*)v23 + 0x18, a1, (u64)a2);
                                     if (!r7) {
                                         goto tail29;
                                     } else {
@@ -229,7 +229,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                                     {
                                         u64 v25 = self->mUnk08;
                                         u64 v26 = At<u64>((void*)v25, 0x88);
-                                        bool r8 = Fn_Get101CAEC((u8*)self + 0x2F0, (u8*)v26 + 0x18, a1, (u64)(u32)a2);
+                                        bool r8 = Fn_Get101CAEC((u8*)self + 0x2F0, (u8*)v26 + 0x18, a1, (u64)a2);
                                         if (!r8) {
                                             goto tail33;
                                         } else {
@@ -254,7 +254,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                                         {
                                             u64 v28 = self->mUnk08;
                                             u64 v29 = At<u64>((void*)v28, 0x88);
-                                            bool r9 = Fn_Get101CAEC((u8*)self + 0x348, (u8*)v29 + 0x18, a1, (u64)(u32)a2);
+                                            bool r9 = Fn_Get101CAEC((u8*)self + 0x348, (u8*)v29 + 0x18, a1, (u64)a2);
                                             if (!r9) {
                                                 goto tail37;
                                             } else {
@@ -279,7 +279,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                                             {
                                                 u64 v31 = self->mUnk08;
                                                 u64 v32 = At<u64>((void*)v31, 0x88);
-                                                bool r10 = Fn_Get101CAEC((u8*)self + 0x3A0, (u8*)v32 + 0x18, a1, (u64)(u32)a2);
+                                                bool r10 = Fn_Get101CAEC((u8*)self + 0x3A0, (u8*)v32 + 0x18, a1, (u64)a2);
                                                 if (!r10) {
                                                     goto tail41;
                                                 } else {
@@ -302,7 +302,7 @@ u32 Fn_710101C52C(Obj101C52C* self, u64 a1, u64 a2) {
                                                 {
                                                     u64 v34 = self->mUnk08;
                                                     u64 v35 = At<u64>((void*)v34, 0x88);
-                                                    bool r11 = Fn_Get101CAEC((u8*)self + 0x3F8, (u8*)v35 + 0x18, a1, (u64)(u32)a2);
+                                                    bool r11 = Fn_Get101CAEC((u8*)self + 0x3F8, (u8*)v35 + 0x18, a1, (u64)a2);
                                                     if (!(!r11)) {
                                                         goto tail44;
                                                     }

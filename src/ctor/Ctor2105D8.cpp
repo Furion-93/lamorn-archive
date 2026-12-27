@@ -25,16 +25,17 @@ u64 Fn_71002105D8(Obj2105D8* self) {
         ((void (*)(u64))VtableEntry(v0, 0x1C8))(v0);
         ((void (*)(u64))VtableEntry(v0, 0x1E0))(v0);
         Pair2 p3 = ((Pair2 (*)(u64))VtableEntry(v0, 0x1D0))(v0);
-        u64 r3 = p3.x;
         Fn_71001F6D2C(v0, p3.y);
     }
     for (;;) {
-        u32 v7 = self->mUnk14;
-        if (self->mUnk10 == v7) {
+        s32 v7 = At<volatile s32>(self, 0x14);
+        if (v7 == self->mUnk10) {
             break;
         }
-        u32 v9 = self->mUnk14;  // warm 1
-        u32 v10 = self->mUnk14;  // warm 1
+        asm volatile("" : : "r"(self));  // warm 1
+        [[maybe_unused]] u32 v9 = At<volatile u32>(self, 0x14);  // warm 1
+        u32 v10 = At<volatile u32>(self, 0x14);  // warm 1
+        asm volatile("" ::: "memory");  // warm 1
         self->mUnk14 = (v10 + 1) & 7;  // warm 1
     }
     u64 v11 = self->mUnk00;

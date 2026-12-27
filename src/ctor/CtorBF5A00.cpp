@@ -31,31 +31,21 @@ void InitBF5A00(ObjBF5A00* self, u64 a1, u8* a2, f32 f0) {
     alignas(16) u8 frame[0x10];
     u32 v0 = At<u32>(a2, 0x40);
     if ((s32)v0 > (s32)0x41435455u) {
-        if ((s32)v0 <= (s32)0x5844454Bu) {
-            if (v0 == 0x41435456u) {
-                Fn_7100507A34(self, a1);
+        switch (v0) {
+            case 0x5844454C:  // 'XDEL'
                 return;
-            } else {
-                if (v0 == 0x49434D50u) {
-                    Fn_Node55868C_ClearPending(self, a1);
-                    return;
-                } else {
-                    if (v0 != 0x49435456u) {
-                        Fn_710042FD18(self, a1);
-                        return;
-                    } else {
-                        Fn_71005072C4(self, a1);
-                        return;
-                    }
-                }
-            }
-        } else {
-            if (v0 != 0x5844454Cu) {
-                Fn_710042FD18(self, a1);
-                return;
-            } else {
-                return;
-            }
+            case 0x49435456:  // 'ICTV'  // cold
+                Fn_71005072C4(self, a1);  // cold
+                return;  // cold
+            case 0x41435456:  // 'ACTV'  // cold
+                Fn_7100507A34(self, a1);  // cold
+                return;  // cold
+            case 0x49434D50:  // 'ICMP'  // cold
+                Fn_Node55868C_ClearPending(self, a1);  // cold
+                return;  // cold
+            default:  // cold
+                Fn_710042FD18(self, a1);  // cold
+                return;  // cold
         }
     } else {
         if (v0 != 0xEE6DE1EDu) {

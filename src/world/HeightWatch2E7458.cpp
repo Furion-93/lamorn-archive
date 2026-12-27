@@ -134,9 +134,9 @@ void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) {
         u32 target = self->mTarget;
         if (target == 0xFFFFFFFF)
             return;
-        DamageEntity(
-            world, self, {target}, DamageSource({self->mId}, {*UserKey2E7458(self)}, &kNoHandle, 0),
-            DamageInfo(1.0f, 5, DamageKind::kInstantKillSelf, GetDamageUnk0C(), DefaultHash2E7458(), DamageLists()));
+        DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey2E7458(self)}, &kNoHandle, 0),
+                     DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kInstantKillSelf, GetDefaultDamageType(),
+                                DefaultHash2E7458(), DamageLists()));
         return;
     }
     if (p->mSendState && drop > p->mStateDrop)
@@ -153,9 +153,9 @@ void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) {
         return LandDone2E7458(faller);
     }
     u32 target = self->mTarget;
-    DamageEntity(
-        world, self, {target}, DamageSource({self->mId}, {*UserKey2E7458(self)}, &kNoHandle, 0),
-        DamageInfo(1.0f, 5, DamageKind::kKillSelf, GetDamageUnk0C(), DefaultHash2E7458(), self->mParams->mLists));
+    DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey2E7458(self)}, &kNoHandle, 0),
+                 DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kKillSelf, GetDefaultDamageType(),
+                            DefaultHash2E7458(), self->mParams->mLists));
     if (self->mParams->mNotify && self->mTrigger != 0xFFFFFFFF) {
         u32 trigger = self->mTrigger;
         DamagePlace sender;

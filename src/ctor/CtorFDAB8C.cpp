@@ -195,22 +195,33 @@ u64 InitFDAB8C(ObjFDAB8C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                 return ((u64 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v22)(self, a1, a2, v22, a4, a5, a6, a7);
             }
         } else {
-            if (v0 == 0x5844454Cu) {
-                u64 v23 = self->mUnk48;
-                u64 m105;
-                if (v23 == 0) {
-                    m105 = v23;
-                } else {
-                    u64 v24 = At<u64>((void*)v23, 0x0);
-                    u64 v25 = At<u64>((void*)v24, 0x8);
-                    u64 r6 = ((u64 (*)(u64, void*))v25)(v23, (u8*)self + 0x40);
-                    m105 = r6;
+            switch (v0) {
+                case 0x66A0EDEF: {
+                    u32 v30 = (u32)self->mUnk1C;
+                    u32 t24 = (u32)(v30 & 0xF8u);
+                    if (t24 != 0xD8u) {
+                        m123 = (u64)(u64)self;
+                        goto tail7;
+                    } else {
+                        return Fn_CSystemStateWatcher_FireSelection(self, a1, f0, f1, f2, f3, f4, f5, f6, f7);
+                    }
                 }
-                self->mUnk48 = 0x0;
-                m123 = m105;
-                goto tail7;
-            } else {
-                if (v0 == 0x5D6AF221u) {
+                case 0x5844454C: {  // 'XDEL'
+                    u64 v23 = self->mUnk48;
+                    u64 m105;
+                    if (v23 == 0) {
+                        m105 = v23;
+                    } else {
+                        u64 v24 = At<u64>((void*)v23, 0x0);
+                        u64 v25 = At<u64>((void*)v24, 0x8);
+                        u64 r6 = ((u64 (*)(u64, void*))v25)(v23, (u8*)self + 0x40);
+                        m105 = r6;
+                    }
+                    self->mUnk48 = 0x0;
+                    m123 = m105;
+                    goto tail7;
+                }
+                case 0x5D6AF221: {
                     u32 v26 = (u32)self->mUnk1C;
                     u32 t22 = (u32)(v26 & 0xF8u);
                     if (t22 != 0xD8u) {
@@ -226,21 +237,11 @@ u64 InitFDAB8C(ObjFDAB8C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, 
                         }
                         return Fn_CSystemStateWatcher_SendGraphicsModeState(self, a1);
                     }
-                } else {
-                    if (v0 != 0x66A0EDEFu) {
-                        m123 = (u64)(u64)self;
-                        goto tail7;
-                    } else {
-                        u32 v30 = (u32)self->mUnk1C;
-                        u32 t24 = (u32)(v30 & 0xF8u);
-                        if (t24 != 0xD8u) {
-                            m123 = (u64)(u64)self;
-                            goto tail7;
-                        } else {
-                            return Fn_CSystemStateWatcher_FireSelection(self, a1, f0, f1, f2, f3, f4, f5, f6, f7);
-                        }
-                    }
                 }
+                default: {  // cold
+                    m123 = (u64)(u64)self;  // cold
+                    goto tail7;  // cold
+                }  // cold
             }
         }
         tail7:;

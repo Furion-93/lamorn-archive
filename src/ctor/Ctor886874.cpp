@@ -67,7 +67,7 @@ u32 Fn_7100886874(Obj886874* self, u64 a1) {
         goto tail2;
     }
     {
-        u64 t5 = (u64)v5 & 0x1FFFFull;
+        u64 t5 = (u32)v5 & 0x1FFFFu;
         u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + t5));
         u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
         u64 v6 = At<u64>(t7, 0);
@@ -161,7 +161,7 @@ u32 Fn_7100886874(Obj886874* self, u64 a1) {
                 goto tail11;
             }
             {
-                u64 t15 = (u64)v21 & 0x1FFFFull;
+                u64 t15 = (u32)v21 & 0x1FFFFu;
                 u8* t16 = (u8*)((u64)((Stride<16>*)(u64)a1 + t15));
                 u8* t17 = (u8*)((u64)(t16) + 0x570160ull);
                 u64 v22 = At<u64>(t17, 0);

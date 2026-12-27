@@ -19,7 +19,7 @@ u32 Get10944EC(Obj10944EC* self, u8* a1) {
     if (v1 != 0x1344B4AAu) {
         u8* r0 = (u8*)Fn_71005E4AFC((u8*)a1 + 0x38, 0xF);
         u64 v2 = (u64)(s32)At<u32>(r0, 0);
-        u64 m28;
+        u32 m28;
         if ((u32)v2 == 0) {
             m28 = 0;
         } else {

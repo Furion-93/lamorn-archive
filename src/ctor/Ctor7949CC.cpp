@@ -163,7 +163,7 @@ f32 Init7949CC(Obj7949CC* self, u8* a1, u8* a2, u8* a3, f32 f0) {
             m151 = 0.0f;
             m148 = 0.0f;
         } else {
-            u64 t17 = (u64)((u64)v32 & 0x1FFFFull);
+            u64 t17 = (u32)v32 & 0x1FFFFu;
             u64 t19 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t17];
             u64 v33 = At<u64>((void*)t19, 0x0);
             u32 m142;
@@ -401,7 +401,7 @@ f32 Init7949CC(Obj7949CC* self, u8* a1, u8* a2, u8* a3, f32 f0) {
             }
             m402 = a2;
         } else {
-            u64 t33 = (u64)((u64)v54 & 0x1FFFFull);
+            u64 t33 = (u32)v54 & 0x1FFFFu;
             u64 t35 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t33];
             u64 v59 = At<u64>((void*)t35, 0x0);
             void* m379;
@@ -690,7 +690,7 @@ f32 Init7949CC(Obj7949CC* self, u8* a1, u8* a2, u8* a3, f32 f0) {
                                     Fn_memcpy((u8*)self + 0x208, v136, 0x30);
                                     u32 v137 = At<u32>((void*)v59, 0x18);
                                     if (!((u32)(v137 + 0x1u) == 0)) {
-                                        u64 t98 = (u64)((u64)v137 & 0x1FFFFull);
+                                        u64 t98 = (u32)v137 & 0x1FFFFu;
                                         u64 v138 = At<u64>(loc0, 0x0);
                                         u64 t100 = (u64)&((Elem10*)((u8*)v138))[t98];
                                         u64 v139 = At<u64>((void*)t100, 0x0);

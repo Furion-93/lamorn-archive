@@ -10,8 +10,10 @@ void Fn_7100CE1180(ObjCE1180* self, u64 a1) __asm__("Fn_7100CE1180");
 
 // 0x7100CE1180
 void Fn_7100CE1180(ObjCE1180* self, u64 a1) {
-    alignas(16) u8 frame[0x10];
-    At<u64>(frame, 0x4) = 0x100000009;
-    At<u32>(frame, 0xC) = 0;
-    CallDelegateSlot(self, a1, frame + 0x4);
+    struct {
+        u32 mKind = 9;
+        u32 mOn = 1;
+        u32 mUnk08 = 0;
+    } args;
+    CallDelegateSlot(self, a1, &args);
 }

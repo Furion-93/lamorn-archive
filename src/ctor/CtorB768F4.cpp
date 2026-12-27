@@ -328,8 +328,8 @@ u64 InitB768F4(ObjB768F4* self, u8* a1) {
             }
         }
         u32 v43 = self->mUnkD0;
-        u64 t8 = (u64)((u64)v43 & 0x1FFFFull);
-        u64 t9 = (u64)((u64)(u64)a1 + (t8 << 4));
+        u64 t8 = (u32)v43 & 0x1FFFFu;
+        u64 t9 = (u64)&((u8 (*)[16])((u64)a1))[t8];
         u64 t10 = (u64)((u8*)t9) + 0x570160ull;
         u64 v44 = At<u64>((void*)t10, 0x0);
         u64 v45 = At<u64>((void*)v44, 0x0);

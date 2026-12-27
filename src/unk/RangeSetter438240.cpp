@@ -1,19 +1,19 @@
-// A setting that only accepts values in [0, 10] (the value is clamped again on store). Names are
-// guesses.
+// OG_ForwardLocomotion: sets the speed at which a model plays its animation, 0 to 10; other values are ignored. Names
+// are guesses, except that of the script function.
 #include "types.h"
 
-struct RangedSetting {
+struct AnimatedModel {
     u8 mUnk00[0x480];
-    f32 mValue;  // 0x480
+    f32 mPlaySpeed;  // 0x480
 
-    void Set(f32 v);  // 0x7100438240
+    void SetPlaySpeed(f32 speed) __asm__("_ZN13RangedSetting3SetEf");  // 0x7100438240
 };
 
 // 0x7100438240
-void RangedSetting::Set(f32 v) {
-    if (v >= 0.0f && v <= 10.0f) {
-        f32 c = 0.0f - v >= 0.0f ? 0.0f : v;
-        c = c + -10.0f >= 0.0f ? 10.0f : c;
-        mValue = c;
+void AnimatedModel::SetPlaySpeed(f32 speed) {
+    if (speed >= 0.0f && speed <= 10.0f) {
+        f32 limited = 0.0f - speed >= 0.0f ? 0.0f : speed;
+        limited = limited + -10.0f >= 0.0f ? 10.0f : limited;
+        mPlaySpeed = limited;
     }
 }

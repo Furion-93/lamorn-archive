@@ -53,14 +53,14 @@ u32 Get520ED8(Obj520ED8* self, u8* a1) {
         m17 = 0x1;
     } else {
         u64 v3 = (u64)(s32)At<u32>((void*)r1, 0x70);
-        u64 m16;
+        u32 m16;
         if ((u32)v3 == 0) {
             m16 = 0x1;
         } else {
             u64 v4 = At<u64>((void*)r1, 0xC0);
             u64 t3 = (u64)(v4 + (u64)(s64)(s32)(u32)v3 * (u64)(s64)(s32)0x18u);
             u64 m14;
-            u64 l0 = y1;
+            u32 l0 = y1;
             u64 l1 = v4;
             u64 l2 = 0x1;
             for (;;) {
@@ -74,7 +74,7 @@ u32 Get520ED8(Obj520ED8* self, u8* a1) {
                         break;
                     }
                 } else {
-                    u64 t4 = (u64)((u64)v5 & 0x1FFFFull);
+                    u64 t4 = (u32)v5 & 0x1FFFFu;
                     u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t4];
                     u64 v6 = At<u64>((void*)t6, 0x0);
                     if (v6 == 0) {

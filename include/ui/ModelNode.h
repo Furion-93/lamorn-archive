@@ -398,7 +398,7 @@ void SetModelColors(const ImageRenderer* self, ModelColors* colors);
 
 // a table of the world with a slot for each model that has a switch and each character
 void FreeSlot(void* table, s32* slot) __asm__("Fn_7100313B4C");  // 0x7100313B4C
-struct ModelWorld {
+struct ModelWorld {  // the room, see world/RoomManager.h
     u8 _0000[0xC];
     u32 mId;  // 0x0C
     u8 _0010[0x1C08 - 0x10];

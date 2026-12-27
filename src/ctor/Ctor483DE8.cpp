@@ -210,7 +210,7 @@ u32 Fn_7100483DE8(Obj483DE8* self, u8* a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a
                             m123 = l20;
                             m124 = l21;
                         } else {
-                            u64 t14 = (u64)((u64)v16 & 0x1FFFFull);
+                            u64 t14 = (u32)v16 & 0x1FFFFu;
                             u64 t16 = (u64)&((Elem10*)((u8*)self + 0x570160))[t14];
                             u64 v17 = At<u64>((void*)t16, 0x0);
                             f32 m84;

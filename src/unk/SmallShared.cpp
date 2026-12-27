@@ -1,5 +1,6 @@
 // Small helpers with many exact copies (found with dupes.py: one decompilation covers the group).
 // Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
@@ -59,12 +60,11 @@ void PushBack65CF6C(List65CF6C* list, ListNode65CF6C* node) {
         list->mTail = node;
 }
 
-// --- 0x7100D33A44 (11 exact copies): unlink a node from the list it is in (m: clang pairs the two
-// link loads; the original reloads the next link after the cold store)
+// --- 0x7100D33A44 (11 exact copies): unlink a node from the list it is in
 void Unlink65CF6C(ListNode65CF6C* node);  // 0x7100D33A44
 
 // 0x7100D33A44
-void Unlink65CF6C(ListNode65CF6C* node) {
+void Unlink65CF6C(ListNode65CF6C* node) {  // hot
     if (List65CF6C* list = node->mList) {
         if (list->mHead == node)
             list->mHead = node->mLink.mNext;
@@ -73,10 +73,10 @@ void Unlink65CF6C(ListNode65CF6C* node) {
         list->mCount--;
         if (node->mLink.mPrev)
             node->mLink.mPrev->mLink.mNext = node->mLink.mNext;  // cold
-        if (node->mLink.mNext)
-            node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;  // cold
-        node->mLink = {};
-        node->mList = nullptr;
+        if (node->mLink.mNext)  // cold
+            node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;  // count 100
+        node->mLink = {};  // count 100
+        Opaque(node)->mList = nullptr;  // count 100
     }
 }
 

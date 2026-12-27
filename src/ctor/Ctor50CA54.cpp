@@ -69,7 +69,7 @@ Pair2 Fn_710050CA54(Obj50CA54* self) {
         u64 l0 = m8;
         u64 l1 = 0x1;
         u64 l2 = 0x0;
-        u64 l3 = 0x0;
+        u32 l3 = 0x0;
         for (;;) {
             u32 v7 = (u32)self->mUnk29;
             At<u32>(loc38, 0x0) = 0x0;

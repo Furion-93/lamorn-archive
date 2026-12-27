@@ -20,7 +20,10 @@ Floats4d GetE53590(ObjE53590* self);
 Floats4d GetE53590(ObjE53590* self) {
     f64 v0 = self->mUnk00;
     f64 v1 = self->mUnk08;
-    f64 v2 = At<f64>(G_71013BF540, 0);
+    f64 k = At<f64>(G_71013BF540, 0);
+    f64 x = v0 * k;
+    f64 y = v1 * k;
     f64 v3 = self->mUnk10;
-    return {v0 * v2, v1 * v2, v3 * v2, v3};
+    asm("" : "+w"(k));
+    return {x, y, v3 * k, v3};
 }

@@ -162,9 +162,9 @@ u32 Init117FA50(Obj117FA50* self, u64 a1, u32 a2, u64 a3) {
         u64 v28 = At<u64>((void*)r10, 0x8);
         u64 t10 = (u64)(v27 << 4);
         u32 m30;
-        u64 l0 = y10;
+        u32 l0 = y10;
         u64 l1 = t10;
-        u64 l2 = 0x0;
+        u32 l2 = 0x0;
         u64 l3 = (u64)(u64)(u8*)v28 + 0x8;
         for (;;) {
             u64 v29 = At<u64>((void*)l3, 0x0);

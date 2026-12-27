@@ -34,7 +34,7 @@ u64 Fn_71007AEC28(Obj7AEC28* self, u8* a1) {
     if ((u32)(v0 + 1) == 0) {
         m25 = (u64)self;
     } else {
-        u64 t0 = (u64)v0 & 0x1FFFFull;
+        u64 t0 = (u32)v0 & 0x1FFFFu;
         u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         u64 m24;
@@ -80,7 +80,7 @@ u64 Fn_71007AEC28(Obj7AEC28* self, u8* a1) {
                                     if ((u32)(v11 + 1) == 0) {
                                         m10 = frame + 0x48;  // cold
                                     } else {
-                                        u64 t4 = (u64)v11 & 0x1FFFFull;
+                                        u64 t4 = (u32)v11 & 0x1FFFFu;
                                         u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
                                         u8* v12 = At<u8*>(t6, 0);
                                         void* m8;

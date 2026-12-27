@@ -26,16 +26,16 @@ struct Obj3C0E7C {
 u64 Init3C0E7C(Obj3C0E7C* self, u64 a1);
 
 // 0x71003C0E7C
-u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
-    u64 v0 = self->mUnk10;
+[[gnu::cold]] u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {  // hot
+    u8* v0 = (u8*)(self->mUnk10);
     u64 m4;
     u64 m5;
-    if (v0 == 0) {
-        m4 = v0;
+    if ((u64)v0 == 0) {
+        m4 = (u64)v0;
         m5 = a1;
     } else {
         self->mUnk10 = 0;
-        Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v0, 0))(v0);
+        Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v0, 0))((u64)v0);
         m4 = p0.x;
         m5 = p0.y;
     }
@@ -43,54 +43,53 @@ u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
         self->mUnk08 = 0;  // cold
     }
     u32 v4 = (u32)(s16)self->mUnk1E;
+    asm volatile("" : : "r"(v4));
     u64 m14;
     if ((s32)v4 < (s32)1) {
         m14 = m4;
     } else {
         u64 m11;
-        u64 l0 = m4;
         u64 l1 = m5;
         u64 l2 = 0;
         u64 l3 = (u64)v4;
         for (;;) {
-            u64 v5 = self->mUnk28;
-            u8* t0 = (u8*)((u64)&((u64*)(v5))[l2]);
-            u64 v6 = At<u64>(t0, 0);
+            u8* v5 = (u8*)(self->mUnk28);  // count 100000
+            u8* t0 = (u8*)((u64)&((u64*)((u64)v5))[l2]);  // count 100000
+            u8* v6 = (u8*)(At<u64>(t0, 0));  // count 100000
             u64 m10;
             u64 m8;
             u64 m9;
-            if (v6 == 0) {
-                m10 = l3;
-                m8 = v6;
-                m9 = l1;
+            if ((u64)v6 == 0) {  // count 100000
+                m10 = l3;  // count 100000
+                m8 = (u64)v6;  // count 100000
+                m9 = l1;  // count 100000
             } else {
-                u8* t1 = (u8*)((u64)&((u64*)(v5))[l2]);
-                At<u64>(t1, 0) = 0;
-                u32 v7 = At<u32>(v6, 0x8);
-                At<u32>(v6, 0x8) = v7 - 1;
+                u8* t1 = (u8*)((u64)&((u64*)((u64)v5))[l2]);  // count 100000
+                At<u64>(t1, 0) = 0;  // count 100000
+                u32 v7 = At<u32>(v6, 0x8);  // count 100000
+                At<u32>(v6, 0x8) = v7 - 1;  // count 100000
                 u64 m6;
                 u64 m7;
-                if ((s32)v7 <= (s32)1) {
-                    Pair2 p1 = ((Pair2 (*)(u64))VtableEntry(v6, 0x8))(v6);
-                    m6 = p1.x;
-                    m7 = p1.y;
+                if ((s32)v7 <= (s32)1) {  // count 100000
+                    Pair2 p1 = ((Pair2 (*)(u64))VtableEntry(v6, 0x8))((u64)v6);  // count 3000
+                    m6 = p1.x;  // count 3000
+                    m7 = p1.y;  // count 3000
                 } else {
-                    m6 = v6;
-                    m7 = l1;
+                    m6 = (u64)v6;  // count 100000
+                    m7 = l1;  // count 100000
                 }
-                m10 = (u64)self->mUnk1E;
-                m8 = m6;
-                m9 = m7;
+                m10 = (u64)self->mUnk1E;  // count 100000
+                m8 = m6;  // count 100000
+                m9 = m7;  // count 100000
             }
-            if ((s64)(u64)((u64)l2 + 0x1) < (s64)(u64)(s16)(u32)m10) {
-                l0 = m8;
-                l1 = m9;
-                l2 = (u64)l2 + 0x1;
-                l3 = m10;
-                continue;
+            if ((s64)((u64)l2 + 0x1) < (s64)(u64)(s16)(u32)m10) {
+                l1 = m9;  // count 100000
+                l2 = (u64)l2 + 0x1;  // count 100000
+                l3 = m10;  // count 100000
+                continue;  // count 100000
             } else {
-                m11 = m8;
-                break;
+                m11 = m8;  // count 100000
+                break;  // count 100000
             }
         }
         m14 = m11;
@@ -98,8 +97,9 @@ u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
     u64 v11 = self->mUnk70;
     u64 m17;
     if (v11 != 0) {
+        asm("");  // cold
         self->mUnk70 = 0;  // cold
-        u64 r2 = FreeGameMemory((u64)((u64)v11 - 8));  // cold
+        u64 r2 = FreeGameMemory(((u64)v11 - 8));  // cold
         m17 = r2;  // cold
     } else {
         m17 = m14;
@@ -108,7 +108,7 @@ u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
     u64 m19;
     if (v12 != 0) {
         self->mUnk68 = 0;  // cold
-        u64 r3 = FreeGameMemory((u64)((u64)v12 - 8));  // cold
+        u64 r3 = FreeGameMemory(((u64)v12 - 8));  // cold
         m19 = r3;  // cold
     } else {
         m19 = m17;
@@ -120,8 +120,8 @@ u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
     } else {
         self->mUnk48 = 0;
         ResetChainNext(v13);
-        u64 r5 = FreeGameMemory(v13);
-        m21 = r5;
+        u8* r5 = (u8*)(FreeGameMemory(v13));
+        m21 = (u64)r5;
     }
     u64 v14 = self->mUnk50;
     u64 m23;
@@ -130,8 +130,8 @@ u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
     } else {
         self->mUnk50 = 0;
         ResetChainNext(v14);
-        u64 r7 = FreeGameMemory(v14);
-        m23 = r7;
+        u8* r7 = (u8*)(FreeGameMemory(v14));
+        m23 = (u64)r7;
     }
     u64 v15 = self->mUnk30;
     u64 m25;
@@ -140,12 +140,12 @@ u64 Init3C0E7C(Obj3C0E7C* self, u64 a1) {
     } else {
         self->mUnk30 = 0;
         ResetChainNext(v15);
-        u64 r9 = FreeGameMemory(v15);
-        m25 = r9;
+        u8* r9 = (u8*)(FreeGameMemory(v15));
+        m25 = (u64)r9;
     }
     u64 v16 = self->mUnk38;
     if (v16 == 0) {
-        return m25;  // cold
+        return m25;
     } else {
         self->mUnk38 = 0;
         ResetChainNext(v16);

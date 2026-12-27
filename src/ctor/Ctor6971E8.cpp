@@ -165,8 +165,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
    tail9:;
    u32 v12 = At<u32>((void*)m24, 0x0);
    if (!((u32)(v12 + 0x1u) == 0)) {
-    u64 t7 = (u64)((u64)v12 & 0x1FFFFull);
-    u64 t8 = (u64)((u64)(u64)a1 + (t7 << 4));
+    u64 t7 = (u32)v12 & 0x1FFFFu;
+    u64 t8 = (u64)&((u8 (*)[16])((u64)a1))[t7];
     u64 t9 = (u64)((u8*)t8) + 0x570160ull;
     u64 v13 = At<u64>((void*)t9, 0x0);
     if (!(v13 == 0)) {
@@ -250,8 +250,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
   tail11:;
   u32 v26 = At<u32>((void*)m126, 0x0);
   if ((u32)(v26 + 0x1u) != 0) {
-   u64 t17 = (u64)((u64)v26 & 0x1FFFFull);
-   u64 t18 = (u64)((u64)(u64)a1 + (t17 << 4));
+   u64 t17 = (u32)v26 & 0x1FFFFu;
+   u64 t18 = (u64)&((u8 (*)[16])((u64)a1))[t17];
    u64 t19 = (u64)((u8*)t18) + 0x570160ull;
    u64 v27 = At<u64>((void*)t19, 0x0);
    if (!(v27 == 0)) {
@@ -429,8 +429,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
   goto tail17;
  }
  {
-  u64 t58 = (u64)((u64)v53 & 0x1FFFFull);
-  u64 t59 = (u64)((u64)(u64)a1 + (t58 << 4));
+  u64 t58 = (u32)v53 & 0x1FFFFu;
+  u64 t59 = (u64)&((u8 (*)[16])((u64)a1))[t58];
   u64 t60 = (u64)((u8*)t59) + 0x570160ull;
   u64 v54 = At<u64>((void*)t60, 0x0);
   if (v54 == 0) {
@@ -623,9 +623,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
   u32 v82 = At<u32>((void*)m323, 0x0);
   u64 m555;
   if ((u32)(v82 + 0x1u) != 0) {
-   u64 t76 = (u64)((u64)v82 & 0x1FFFFull);
-   u64 t77 = (u64)(t76 << 4);
-   u64 t78 = (u64)((u8*)a1 + 0x570160) + t77;
+   u64 t76 = (u32)v82 & 0x1FFFFu;
+   u64 t78 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t76];
    u64 v83 = At<u64>((void*)t78, 0x0);
    if (v83 == 0) {
     goto tail27;
@@ -703,9 +702,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
         if ((u32)(v94 + 0x1u) == 0) {
          goto tail27;
         } else {
-         u64 t85 = (u64)((u64)v94 & 0x1FFFFull);
-         u64 t86 = (u64)(t85 << 4);
-         u64 t87 = (u64)((u8*)a1 + 0x570160) + t86;
+         u64 t85 = (u32)v94 & 0x1FFFFu;
+         u64 t87 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t85];
          u64 v95 = At<u64>((void*)t87, 0x0);
          if (v95 == 0) {
           goto tail27;
@@ -870,8 +868,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
       m384 = m365;
       goto tail55;
      } else {
-      u64 t96 = (u64)((u64)v114 & 0x1FFFFull);
-      u64 t97 = (u64)((u64)(u64)a1 + (t96 << 4));
+      u64 t96 = (u32)v114 & 0x1FFFFu;
+      u64 t97 = (u64)&((u8 (*)[16])((u64)a1))[t96];
       u64 t98 = (u64)((u8*)t97) + 0x570160ull;
       u64 v115 = At<u64>((void*)t98, 0x0);
       if (v115 == 0) {
@@ -972,8 +970,8 @@ void Init6971E8(Obj6971E8* self, u8* a1, u8* a2, u8* a3, u64 a4, u64 a5, u8* a6)
       if ((u32)(v127 + 0x1u) == 0) {
        m515 = m384;
       } else {
-       u64 t105 = (u64)((u64)v127 & 0x1FFFFull);
-       u64 t106 = (u64)((u64)(u64)a1 + (t105 << 4));
+       u64 t105 = (u32)v127 & 0x1FFFFu;
+       u64 t106 = (u64)&((u8 (*)[16])((u64)a1))[t105];
        u64 t107 = (u64)((u8*)t106) + 0x570160ull;
        u64 v128 = At<u64>((void*)t107, 0x0);
        u64 m506;

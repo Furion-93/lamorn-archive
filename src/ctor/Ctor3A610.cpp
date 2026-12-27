@@ -66,8 +66,8 @@ u32 Init3A610(Obj3A610* self, u8* a1, u8* a2, u64 a3, u8* a4) {
         f32 v7 = At<f32>(G_71013BE538, 0);
         u32 m0;
         f32 l0 = t3;
-        u64 l1 = 0x22;
-        u64 l2 = (u64)t10;
+        u32 l1 = 0x22;
+        u32 l2 = (u64)t10;
         for (;;) {
             f32 v8 = At<f32>(loc20, 0x0);
             f32 v9 = At<f32>(loc20, 0x4);

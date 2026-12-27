@@ -143,9 +143,8 @@ RetB3F9DC Fn_7100B3F9DC(ObjB3F9DC* self, u8* a1, u8* a2) {
   goto tail2;
  }
  {
-  u64 t5 = (u64)((u64)v6 & 0x1FFFFull);
-  u64 t6 = (u64)(t5 << 4);
-  u64 t7 = (u64)((u8*)a1 + 0x570160) + t6;
+  u64 t5 = (u32)v6 & 0x1FFFFu;
+  u64 t7 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t5];
   u64 v7 = At<u64>((void*)t7, 0x0);
   if (v7 == 0) {
    goto tail2;
@@ -502,9 +501,8 @@ RetB3F9DC Fn_7100B3F9DC(ObjB3F9DC* self, u8* a1, u8* a2) {
         goto tail12;  // cold
        }
        {
-        u64 t135 = (u64)((u64)v56 & 0x1FFFFull);
-        u64 t136 = (u64)(t135 << 4);
-        u64 t137 = (u64)((u8*)a1 + 0x570160) + t136;
+        u64 t135 = (u32)v56 & 0x1FFFFu;
+        u64 t137 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t135];
         u64 v57 = At<u64>((void*)t137, 0x0);
         if (v57 == 0) {
          goto tail12;  // cold
@@ -856,9 +854,8 @@ RetB3F9DC Fn_7100B3F9DC(ObjB3F9DC* self, u8* a1, u8* a2) {
        if ((u32)(v95 + 0x1u) == 0) {
         m123 = 0xFFFFFFFF;  // cold
        } else {
-        u64 t232 = (u64)((u64)v95 & 0x1FFFFull);
-        u64 t233 = (u64)(t232 << 4);
-        u64 t234 = (u64)((u8*)a1 + 0x570160) + t233;
+        u64 t232 = (u32)v95 & 0x1FFFFu;
+        u64 t234 = (u64)&((u8 (*)[16])((u8*)a1 + 0x570160))[t232];
         u64 v96 = At<u64>((void*)t234, 0x0);
         u32 m117;
         if (v96 == 0) {

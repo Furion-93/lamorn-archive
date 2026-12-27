@@ -95,7 +95,7 @@ u32 Fn_710022A9A4(Obj22A9A4* self, u64 a1, Arg2_22A9A4* a2) {
             f32 t6 = v7 - v8;
             f32 v9 = At<f32>((void*)m5, 0);
             f32 v10 = a2->mUnk04;
-            u64 t7 = (u64)((u64)self->mUnkC8 & 0x1FFFFull);
+            u64 t7 = (u32)self->mUnkC8 & 0x1FFFFu;
             f32 t8 = v9 - v10;
             u8* t9 = (u8*)((u64)((Stride<16>*)(u64)a1 + t7));
             v4f t10 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t6, vdupq_n_f32(0), 0), 0), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))), 0);

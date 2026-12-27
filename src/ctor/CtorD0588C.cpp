@@ -41,7 +41,7 @@ u64 GetD0588C(ObjD0588C* self, u8* a1);
 u64 GetD0588C(ObjD0588C* self, u8* a1) {
     alignas(8) u8 loc48[0x38];
     u32 v0 = self->mUnk34;
-    u64 t0 = (u64)((u64)v0 & 0x1FFFFull);
+    u64 t0 = (u32)v0 & 0x1FFFFu;
     u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
     u64 v1 = At<u64>((void*)t2, 0x0);
     u64 v2 = At<u64>((void*)v1, 0x0);
@@ -56,7 +56,7 @@ u64 GetD0588C(ObjD0588C* self, u8* a1) {
         goto tail0;  // cold
     }
     {
-        u64 t3 = (u64)((u64)v4 & 0x1FFFFull);
+        u64 t3 = (u32)v4 & 0x1FFFFu;
         u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
         u64 v5 = At<u64>((void*)t5, 0x0);
         if (v5 == 0) {
@@ -126,7 +126,7 @@ u64 GetD0588C(ObjD0588C* self, u8* a1) {
                     }
                     {
                         u32 v20 = self->mUnk3C;
-                        u64 t9 = (u64)((u64)v20 & 0x1FFFFull);
+                        u64 t9 = (u32)v20 & 0x1FFFFu;
                         u64 t11 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t9];
                         u64 v21 = At<u64>((void*)t11, 0x0);
                         u64 v22 = At<u64>((void*)v21, 0x0);
@@ -246,7 +246,7 @@ u64 GetD0588C(ObjD0588C* self, u8* a1) {
                             goto tail12;
                         }
                         {
-                            u64 t29 = (u64)((u64)v38 & 0x1FFFFull);
+                            u64 t29 = (u32)v38 & 0x1FFFFu;
                             u64 t31 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t29];
                             u64 v39 = At<u64>((void*)t31, 0x0);
                             if (v39 == 0) {

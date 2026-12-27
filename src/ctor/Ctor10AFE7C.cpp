@@ -30,13 +30,13 @@ Ret10AFE7C Init10AFE7C(Obj10AFE7C* self);
 Ret10AFE7C Init10AFE7C(Obj10AFE7C* self) {
     Ret10AFE7C ret;
     u64 r0 = AllocTagged(0x38, kAllocTag, 0);
-    At<u64>((void*)r0, 0x28) = 0;
     At<u32>((void*)r0, 0x8) = 1;
     At<void*>((void*)r0, 0) = Vtable_71017EA608;
-    At<u8>((void*)r0, 0x30) = 0;
+    At<void*>((void*)r0, 0x10) = G_71017EA570;
     At<u64>((void*)r0, 0x18) = 0;
     At<u64>((void*)r0, 0x20) = 0;
-    At<void*>((void*)r0, 0x10) = G_71017EA570;
+    At<u64>((void*)r0, 0x28) = 0;
+    At<u8>((void*)r0, 0x30) = 0;
     u32 v0 = self->mUnk10;
     At<u64>((void*)r0, 0x18) = self->mUnk08;
     At<u32>((void*)r0, 0x20) = v0;

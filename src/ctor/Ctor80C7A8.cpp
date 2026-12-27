@@ -3,10 +3,7 @@
 #include "util/RawMemory.h"
 
 extern u8 Vtable_71017B6D08[] __asm__("g_71017B6D08");
-extern u8 G_71017B6DD8[] __asm__("g_71017B6DD8");
-extern u8 G_71017B6E18[] __asm__("g_71017B6E18");
-extern u8 G_71017B6E48[] __asm__("g_71017B6E48");
-void Fn_710080C8BC(void*, u64, u64) __asm__("Fn_710080C8BC");
+void Fn_710080C8BC(void*, u64, u32) __asm__("Fn_710080C8BC");
 u64 RenderWorkerCall80C860(void*, u64, u64, u32) __asm__("_Z22RenderWorkerCall80C860PvS_S_j");
 void RawMemset(void*, int, u64) __asm__("memset");
 
@@ -30,14 +27,16 @@ void Fn_710080C7A8(Obj80C7A8* self, u64 a1, u64 a2, u32 a3, u32 a4) {
     self->mUnk10 = 0;
     self->mVtable = Vtable_71017B6D08;
     self->mUnk08 = 0;
-    self->mUnk28 = G_71017B6E48;
-    self->mUnk18 = G_71017B6DD8;
-    self->mUnk20 = G_71017B6E18;
+    self->mUnk18 = (Vtable_71017B6D08 + 0xD0);
+    self->mUnk20 = (Vtable_71017B6D08 + 0x110);
+    self->mUnk28 = (Vtable_71017B6D08 + 0x140);
     RawMemset((u8*)self + 0x30, 0, 0x130);
+    u8* field1 = (u8*)self + 0x160;
+    asm volatile("" : : "r"(field1));
     u64 r1 = RenderWorkerCall80C860((u8*)self + 0x30, a1, a2, (u64)(u32)a3);
-    Fn_710080C8BC((u8*)self + 0x160, r1, (u64)(u32)a4);
+    Fn_710080C8BC(field1, r1, a4);
     self->mUnk278 = a1;
     self->mUnk280 = a2;
-    At<void*>(self, 0x8) = (u8*)self + 0x160;
+    At<void*>(self, 0x8) = field1;
     self->mUnk10 = 0;
 }

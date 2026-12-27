@@ -263,7 +263,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    Fn_ParamIndices_Load78CFC8(self, m25);
    u32 v17 = self->mUnk94;
    if (!((u32)(v17 + 0x1u) == 0)) {
-    u64 t11 = (u64)((u64)v17 & 0x1FFFFull);
+    u64 t11 = (u32)v17 & 0x1FFFFu;
     u64 t12 = (u64)((Stride<16>*)(u64)a1 + t11);
     u64 t13 = (u64)((u8*)t12) + 0x570160ull;
     u64 v18 = At<u64>((void*)t13, 0x0);
@@ -457,7 +457,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
      u64 v89 = At<u64>((void*)v86, 0x160);
      if (!(v89 == 0)) {
       u32 v90 = self->mUnk88;
-      u64 t67 = (u64)((u64)v90 & 0x1FFFFull);
+      u64 t67 = (u32)v90 & 0x1FFFFu;
       u64 t68 = (u64)((Stride<16>*)(u64)a1 + t67);
       u64 t69 = (u64)((u8*)t68) + 0x570160ull;
       u64 v91 = At<u64>((void*)t69, 0x0);
@@ -658,7 +658,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    tail10:;
    u32 v118 = At<u32>((void*)m360, 0x0);
    if (!((u32)(v118 + 0x1u) == 0)) {
-    u64 t81 = (u64)((u64)v118 & 0x1FFFFull);
+    u64 t81 = (u32)v118 & 0x1FFFFu;
     u64 t82 = (u64)((Stride<16>*)(u64)a1 + t81);
     u64 t83 = (u64)((u8*)t82) + 0x570160ull;
     u64 v119 = At<u64>((void*)t83, 0x0);
@@ -732,7 +732,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    tail12:;
    u32 v128 = At<u32>((void*)m426, 0x0);
    if (!((u32)(v128 + 0x1u) == 0)) {
-    u64 t90 = (u64)((u64)v128 & 0x1FFFFull);
+    u64 t90 = (u32)v128 & 0x1FFFFu;
     u64 t91 = (u64)((Stride<16>*)(u64)a1 + t90);
     u64 t92 = (u64)((u8*)t91) + 0x570160ull;
     u64 v129 = At<u64>((void*)t92, 0x0);
@@ -819,7 +819,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    tail14:;
    u32 v138 = At<u32>((void*)m492, 0x0);
    if (!((u32)(v138 + 0x1u) == 0)) {
-    u64 t99 = (u64)((u64)v138 & 0x1FFFFull);
+    u64 t99 = (u32)v138 & 0x1FFFFu;
     u64 t100 = (u64)((Stride<16>*)(u64)a1 + t99);
     u64 t101 = (u64)((u8*)t100) + 0x570160ull;
     u64 v139 = At<u64>((void*)t101, 0x0);
@@ -874,7 +874,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    }
    u32 v151 = self->mUnkA4;
    if (!((u32)(v151 + 0x1u) == 0)) {
-    u64 t103 = (u64)((u64)v151 & 0x1FFFFull);
+    u64 t103 = (u32)v151 & 0x1FFFFu;
     u64 t104 = (u64)((Stride<16>*)(u64)a1 + t103);
     u64 t105 = (u64)((u8*)t104) + 0x570160ull;
     u64 v152 = At<u64>((void*)t105, 0x0);
@@ -948,7 +948,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    tail16:;
    u32 v161 = At<u32>((void*)m633, 0x0);
    if (!((u32)(v161 + 0x1u) == 0)) {
-    u64 t112 = (u64)((u64)v161 & 0x1FFFFull);
+    u64 t112 = (u32)v161 & 0x1FFFFu;
     u64 t113 = (u64)((Stride<16>*)(u64)a1 + t112);
     u64 t114 = (u64)((u8*)t113) + 0x570160ull;
     u64 v162 = At<u64>((void*)t114, 0x0);
@@ -974,7 +974,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    }
    u32 v167 = self->mUnk90;
    if (!((u32)(v167 + 0x1u) == 0)) {
-    u64 t116 = (u64)((u64)v167 & 0x1FFFFull);
+    u64 t116 = (u32)v167 & 0x1FFFFu;
     u64 t117 = (u64)((Stride<16>*)(u64)a1 + t116);
     u64 t118 = (u64)((u8*)t117) + 0x570160ull;
     u64 v168 = At<u64>((void*)t118, 0x0);
@@ -1018,7 +1018,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
      goto tail19;
     }
     {
-     u64 t120 = (u64)((u64)v176 & 0x1FFFFull);
+     u64 t120 = (u32)v176 & 0x1FFFFu;
      u64 t121 = (u64)((Stride<16>*)(u64)a1 + t120);
      u64 t122 = (u64)((u8*)t121) + 0x570160ull;
      u64 v177 = At<u64>((void*)t122, 0x0);
@@ -1058,7 +1058,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
       goto tail23;
      }
      {
-      u64 t124 = (u64)((u64)v181 & 0x1FFFFull);
+      u64 t124 = (u32)v181 & 0x1FFFFu;
       u64 t125 = (u64)((Stride<16>*)(u64)a1 + t124);
       u64 t126 = (u64)((u8*)t125) + 0x570160ull;
       u64 v182 = At<u64>((void*)t126, 0x0);
@@ -1105,7 +1105,7 @@ u64 Init78BF0C(Obj78BF0C* self, u8* a1, f32 f0) {
    }
    tail18:;
    u32 v186 = self->mUnk88;
-   u64 t128 = (u64)((u64)v186 & 0x1FFFFull);
+   u64 t128 = (u32)v186 & 0x1FFFFu;
    u64 t129 = (u64)((Stride<16>*)(u64)a1 + t128);
    u64 t130 = (u64)((u8*)t129) + 0x570160ull;
    u64 v187 = At<u64>((void*)t130, 0x0);

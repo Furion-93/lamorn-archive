@@ -508,7 +508,7 @@ void Init5FDAA8(Obj5FDAA8* self, u64 a1, f32 f0) {
             goto tail4;  // cold
         }
         {
-            u64 t15 = (u64)((u64)v144 & 0x1FFFFull);
+            u64 t15 = (u32)v144 & 0x1FFFFu;
             u64 t16 = (u64)((Stride<16>*)(u64)a1 + t15);
             u64 t17 = (u64)((u8*)t16) + 0x570160ull;
             u64 v145 = At<u64>((void*)t17, 0x0);

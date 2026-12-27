@@ -214,7 +214,7 @@ Floats2f Fn_71000E76A0(ObjE76A0* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u
                 u32 t13 = (u32)(0x14u - v23);  // cold
                 u32 v24 = (u32)self->mUnk26;  // cold
                 u32 t14 = (u32)(-v24);  // cold
-                u64 l6 = (u64)t13;  // cold
+                u32 l6 = (u64)t13;  // cold
                 for (;;) {  // cold
                     u64 t15 = (u64)((u64)((u64)a2 + 0x20) + ((u64)(u32)(u32)l6 << 4));  // cold
                     u32 t16 = (u32)(t14 + (u32)l6);  // cold
@@ -246,7 +246,7 @@ Floats2f Fn_71000E76A0(ObjE76A0* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u
     u64 m120;
     f32 m105;
     f32 m106;
-    u64 m109;
+    u32 m109;
     if ((u32)(v29 & 0xFu) != 0) {
         u64 m60;  // cold
         if (((v29 >> 3) & 1) == 0) {  // cold
@@ -422,7 +422,7 @@ Floats2f Fn_71000E76A0(ObjE76A0* self, u8* a1, u8* a2, u8* a3, u8* a4, u8* a5, u
                 u32 t41 = (u32)(0x14u - v60);  // cold
                 u32 v61 = (u32)self->mUnk226;  // cold
                 u32 t42 = (u32)(-v61);  // cold
-                u64 l10 = (u64)t41;  // cold
+                u32 l10 = (u64)t41;  // cold
                 for (;;) {  // cold
                     u64 t43 = (u64)((u64)((u64)a3 + 0x20) + ((u64)(u32)(u32)l10 << 4));  // cold
                     u32 t44 = (u32)(t42 + (u32)l10);  // cold

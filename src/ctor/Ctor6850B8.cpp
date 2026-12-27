@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
@@ -31,7 +32,7 @@ void Fn_71006850B8(Obj6850B8* self, u64 a1, u64 a2) {
             CEntityComponent_SendState(self, 0xD93B382C, a1);  // warm 10
             return;  // warm 10
         }  // warm 10
-        if ((u32)a2 == 3) {
+        if ((u32)Opaque(a2) == 3) {
             u32 v1 = self->mUnk50;
             u64 m6;
             u64 m3;

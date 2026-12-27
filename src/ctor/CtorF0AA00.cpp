@@ -19,7 +19,7 @@ void GetF0AA00(ObjF0AA00* self, u8* a1);
 // 0x7100F0AA00
 void GetF0AA00(ObjF0AA00* self, u8* a1) {
     u32 t0 = self->mUnk1C & 0xF8u;
-    u64 m39;
+    u32 m39;
     if (t0 != 0xD8u) {
         m39 = (u64)self;
         goto tail0;
@@ -48,7 +48,7 @@ void GetF0AA00(ObjF0AA00* self, u8* a1) {
             {
                 u8* v8 = At<u8*>(a1, 0x6F0178);
                 u64 v9 = (u64)(s32)At<u32>(v8, 0x1D0);
-                u64 m34;
+                u32 m34;
                 if ((u32)v9 == 0) {
                     m34 = 0xFFFFFFFF;
                 } else {

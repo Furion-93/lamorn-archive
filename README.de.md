@@ -176,6 +176,12 @@ Im Ordner `save` des Spiels, ältere Stände in `save_backup`. Unter „Spielst�
 `MP4` daneben.
 </details>
 
+<details><summary><b>Kann ich meinen Spielstand von der Switch verwenden?</b></summary>
+
+Ja. Beende das Spiel und kopiere die `save.bin` von deiner Switch in den Ordner `save` des Spiels. Sie ersetzt die Spielstände auf den Plätzen 1
+bis 3; sichere deshalb vorher eine `save.bin`, die dort schon liegt.
+</details>
+
 <details><summary><b>Wie aktualisiere ich?</b></summary>
 
 Windows: das neue Paket über das alte entpacken. Linux: das neue AppImage in denselben Ordner legen und das alte entfernen. Spieldateien,

@@ -173,6 +173,12 @@ In the folder `save` of the game; `save_backup` holds older states. The launcher
 folder is `MP4` next to it.
 </details>
 
+<details><summary><b>Can I use my save from the Switch?</b></summary>
+
+Yes. Close the game and copy the `save.bin` from your Switch into the folder `save` of the game. It replaces the saves in slots 1 to 3, so keep
+a copy of a `save.bin` that is already there.
+</details>
+
 <details><summary><b>How do I update?</b></summary>
 
 Windows: extract the new package over the old one. Linux: put the new AppImage into the same folder and remove the old one. Game files, saves

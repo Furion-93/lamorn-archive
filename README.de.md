@@ -27,7 +27,7 @@ du am Code arbeiten, geht es [hier](#loslegen) weiter.
 | | |
 |---|---|
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
-| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Noch nicht gespielt: Ice Belt, Great Mines und die übrigen Bosse |
+| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Im Boss-Rush sind alle zehn Bosse erschienen, aber nicht jeder Kampf wurde gewonnen. Noch nicht gespielt: Ice Belt und Great Mines |
 | Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
 | Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): Testversionen für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 
@@ -46,7 +46,8 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
 - Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
-- Sol-Tal mit wechselndem Wetter (Wolken, Staub, Sandstürme, Gewitter), Tageszeiten mit wandernden Schatten und Sonnenstrahlen
+- Sol-Tal mit wechselndem Wetter (Wolken, Staub, Sandstürme, Gewitter), dazu Sonnenstrahlen
+- Tageszeit im Sol-Tal: Tag, Abend, Nacht, Morgen oder ein wechselnder Tag, mit Sternen, Mond und Schatten, die mitwandern
 - Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
 
 **Steuerung**
@@ -56,15 +57,22 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Einstellbar: Mausgeschwindigkeit, Vibration, tote Zone der Sticks
 
 **Komfort**
-- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal
+- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal, ebenso der Film vor dem Titelbild
 - Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
 - Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
 - Fotomodus mit freier Kamera und Bildschirmfotos als PNG
 - Laden ohne Bildratengrenze; Pause, wenn du das Fenster wechselst oder der Controller ausfällt
 - Funksprüche hören, nur lesen oder abschalten, mit Protokoll zum Nachlesen
-- Eine Seite für die Vi-O-La: Designs ohne amiibo, Lack, Fahrprofile, Fahrtenbuch und ein Radio mit weiteren Stücken aus dem Spiel oder eigener Musik
-- 40 Erfolge für die Geschichte des Originals
-- Schwierigkeitsgrad Schwer von Anfang an
+- 40 Erfolge für die Geschichte des Originals, mit einer Seite für Fortschritt und Datum; ein vorhandener Spielstand bekommt, was er schon
+  erreicht hat
+- Schwierigkeitsgrad Schwer von Anfang an, auch in einem laufenden Spiel
+
+**Vi-O-La** (eigene Seite im Pausemenü)
+- Alle acht Designs von Anfang an, ohne amiibo; Lack und Lichter in Farben deiner Wahl, dazu eine Lichtspur
+- Fahrverhalten wendig, ruhig oder driftend; Kamera nah, weit, sehr weit oder aus Samus' Augen; das Tempolimit lässt sich abschalten
+- Radio mit allen Titeln von Anfang an, 31 weiteren Stücken aus dem Spiel oder eigener Musik, auch in zufälliger Reihenfolge
+- Fahrtenbuch mit Strecke, Fahrzeit und Höchsttempo
+- Herausforderungen im Sol-Tal: fünf Strecken mit Geist, Bestzeiten und Medaillen, dazu Belohnungen für Sprünge, Drifts und Gegnerserien
 
 **Barrierefreiheit**
 - Filter für drei Arten von Farbenblindheit, Gamma, Kontrast und Farbstärke
@@ -78,8 +86,12 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
   - **Nach der Story:** Start im Sol-Tal mit allen Gebieten offen; besiege die Bosse für ihre Schlüssel und öffne den Chrono-Turm mit 1 bis
     5 davon
   - **Kleine Kristalle** können auch Gegenstände enthalten, die Weltkarte markiert die mit einem Einzel-Gegenstand; **Kristallfarben** zeigen, was drin ist.
-- **Boss-Rush:** bis zu zehn Bosse nacheinander mit voller Ausrüstung, gegen die Uhr
-- **Sol-Tal:** Herausforderungen auf der Vi-O-La und Horden mit bis zu 50 Gegnern
+  - **Progressive Schüsse:** Jeden der drei Elementschüsse gibt es dreimal, mit jedem Fund wird er stärker
+- **Boss-Rush:** bis zu zehn Bosse deiner Wahl nacheinander, mit voller Ausrüstung, gegen die Uhr und deine Bestzeit. Dazu ein Raum zum
+  Ausruhen, ein Neustart im Pausemenü und eigene Spielstände
+- **Wüstenhorden:** bis zu 50 Gegner gleichzeitig im Sol-Tal, mit jeder Spielweise
+- **Mods für die Gegner der Wüste:** wie oft sie kommen, wie stark sie sind, oder Gegner aus anderen Räumen
+  ([docs/gegner-mods.md](docs/gegner-mods.md))
 
 **Launcher**
 - Prüft deinen Dump, richtet das Spiel ein und startet es

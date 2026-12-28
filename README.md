@@ -26,7 +26,7 @@ instead, see [Getting started](#getting-started).
 | | |
 |---|---|
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
-| PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. Not played yet: Ice Belt, Great Mines and the other bosses |
+| PC version | Test version. The first level, Chrono Tower and Volt Forge have been played to their end, Fury Green in part, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. In the boss rush all ten bosses have appeared, but not every fight was won. Not played yet: Ice Belt and Great Mines |
 | Graphics | OpenGL is the default. Vulkan can be chosen and has run on a real graphics card (RTX 4080 SUPER), but is not fully checked there yet |
 | Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): test versions for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
@@ -45,25 +45,33 @@ console; what changes is up to you.
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
 - Upscaling with AMD FSR 1 for slower graphics cards
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
-- Sol Valley with changing weather (clouds, dust, sandstorms, thunderstorms), a time of day with moving shadows, and light shafts of the sun
+- Sol Valley with changing weather (clouds, dust, sandstorms, thunderstorms), and light shafts of the sun
+- Time of day in Sol Valley: day, evening, night, morning or a changing day, with stars, a moon and shadows that move along
 - Four quality levels and a search for the best one on your PC; F4 compares with the original picture
 
 **Controls**
 - Mouse and keyboard, in the menus too; keys and controller buttons can be reassigned
 - Switch, Xbox and PlayStation controllers with matching symbols in texts and menus
 - Aiming by motion sensor if the controller has one; trigger resistance on the DualSense
-- Adjustable: mouse speed, vibration, dead zone of the sticks
+- Adjustable: mouse speed, vibration, sensitivity and dead zone of the sticks
+- The game's own options for camera and aiming on one page
 
 **Quality of life**
-- Every cutscene can be skipped, even the first time
+- Every cutscene can be skipped, even the first time, and so can the film before the title
 - Ten save slots instead of three, plus automatic backups that the launcher can restore
 - Quick menu over the running game and up to four settings profiles, for example for TV and laptop
 - Photo mode with a free camera, and screenshots as PNG
 - Loading without a frame rate limit; the game pauses when you switch windows or the controller drops out
 - Radio messages: listen, only read or turn off, with a log to read them again
-- A page for the Vi-O-La: designs without amiibo, paint, riding profiles, logbook, and a radio with more pieces of the game or your own music
-- 40 achievements for the original story
-- Difficulty Hard from the start
+- 40 achievements for the original story, with a page that shows progress and date; an existing save gets what it has already reached
+- Difficulty Hard from the start, also in a running game
+
+**Vi-O-La** (a page of its own in the pause menu)
+- All eight designs from the start, without amiibo; paint and lights in colors of your choice, and a trail of light
+- Handling agile, steady or drifting; camera close, far, very far or through Samus' eyes; the speed limit can be switched off
+- Radio with all tracks from the start, 31 more pieces of the game or your own music, also in random order
+- Logbook with distance, riding time and top speed
+- Challenges in Sol Valley: five courses with a ghost, best times and medals, and rewards for jumps, drifts and rows of enemies
 
 **Accessibility**
 - Filters for three kinds of color blindness, gamma, contrast and saturation
@@ -77,8 +85,12 @@ console; what changes is up to you.
   - **After the Story:** start in Sol Valley with all areas open, beat the bosses for their keys, and open the Chrono Tower with 1 to 5
     of them
   - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside.
-- **Boss rush:** up to ten bosses one after another with full equipment, against the clock
-- **Sol Valley:** challenges on the Vi-O-La and hordes of up to 50 enemies
+  - **Progressive shots:** each of the three elemental shots is there three times and gets stronger with each find
+- **Boss rush:** up to ten bosses of your choice one after another, with full equipment, against the clock and your best time. It has a
+  room to rest in between, a restart in the pause menu and saves of its own
+- **Desert hordes:** up to 50 enemies at once in Sol Valley, together with any way to play
+- **Mods for the enemies of the desert:** how often they come, how strong they are, or enemies from other rooms
+  ([docs/gegner-mods.md](docs/gegner-mods.md), German)
 
 **Launcher**
 - Checks your dump, sets the game up and starts it

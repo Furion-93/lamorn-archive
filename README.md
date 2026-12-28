@@ -132,6 +132,8 @@ State of v0.3.0:
 
 - **First start and new areas:** the picture can stutter while shaders are compiled. A bar shows the progress, later visits are smoother
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
+- **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
+  version there
 - **Vulkan** is not fully checked. If something looks wrong, go back to OpenGL in the launcher
 - **Controllers:** those of the Switch 2 are not supported yet. Switch controllers and the DualSense still need tests with real ones
 - **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot

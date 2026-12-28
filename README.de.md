@@ -134,6 +134,8 @@ Stand v0.3.0:
   flüssiger
 - **Nicht durchgespielt:** Ice Belt, Great Mines und mehrere Bosse sind ungetestet, du kannst dort also hängen bleiben. Heb Kopien deiner
   Spielstände auf
+- **Linux in WSL** (unter Windows): Das Spiel stürzt auf dem Weg ins erste Level ab, in Mesas Grafiktreiber für WSL. Nimm dort die
+  Windows-Version
 - **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, stell im Launcher auf OpenGL zurück
 - **Controller:** Die der Switch 2 gehen noch nicht. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
 - **Wenig Hardware getestet:** meist ein PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr

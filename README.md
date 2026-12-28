@@ -11,6 +11,16 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 > dumps, keys or downloads of the game are not answered. The project is unofficial and not connected to Nintendo or Retro
 > Studios.
 
+## Quick start: play on PC
+
+1. Download the package for Windows or Linux from the [releases](https://github.com/Furion-93/lamorn-archive/releases) and put it
+   into a folder of its own.
+2. Start `Launcher.exe` (Linux: make the AppImage executable, then start it) and choose the folder of your own extracted game.
+3. **Install**, then **Play**.
+
+This is a test version. Look at the [known problems](#known-problems) first; common questions are in the [FAQ](#faq). To work on the code
+instead, see [Getting started](#getting-started).
+
 ## State
 
 | | |
@@ -97,10 +107,74 @@ python -m venv .venv
 The first `check.py` compiles all of the source and compares it with the original, which takes a while. With the name of a
 function it checks only that one.
 
-**Playing:** download the package from the [releases](https://github.com/Furion-93/lamorn-archive/releases), or build it as in
-[docs/spielen.md](docs/spielen.md) (German, the commands stand on their own). Put it into a folder of its own, start the
-launcher and choose your dump. If something goes wrong, "Error report" in the
-launcher saves the log and system data without files of the game.
+**Playing:** see the [quick start](#quick-start-play-on-pc). To build the package yourself, see [docs/spielen.md](docs/spielen.md)
+(German, the commands stand on their own).
+
+## Known problems
+
+State of v0.2.1:
+
+- **Linux with Mesa drivers** (usual for AMD and Intel cards): the game can crash after the title menu. Fixed in the source, not in a
+  release yet
+- **First start and new areas:** the picture can stutter while shaders are compiled. A bar shows the progress, later visits are smoother
+- **Volt Forge:** a stop of a few seconds at the boss arena. Fixed in the source, not in a release yet
+- **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
+- **Vulkan** is not fully checked. If something looks wrong, go back to OpenGL in the launcher
+- **Controllers:** those of the Switch 2 are not supported yet. Switch controllers and the DualSense still need tests with real ones
+- **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot
+
+Something else? Open an [issue](https://github.com/Furion-93/lamorn-archive/issues) and attach the launcher's "Error report". It holds no
+game files, but look through it first.
+
+## FAQ
+
+<details><summary><b>Which version of the game do I need?</b></summary>
+
+The Switch 1 version with the matching update, merged when extracting. The launcher checks it and tells you if it does not fit. The
+Switch 2 version does not work.
+</details>
+
+<details><summary><b>Can I use an NSP or XCI file?</b></summary>
+
+Not directly. The launcher needs the extracted folders `exefs` (with `main`) and `romfs` side by side. Please understand that there is no
+help here with dumps or keys.
+</details>
+
+<details><summary><b>Why does Windows warn me about the launcher?</b></summary>
+
+The programs are not signed, and Windows does not know them yet. Compare your download with `SHA256SUMS.txt` in the release, then decide
+for yourself. You can also build everything from the source.
+</details>
+
+<details><summary><b>What does my PC need?</b></summary>
+
+A processor with AVX2 and FMA, a graphics card with OpenGL 4.5, and on Linux glibc 2.38 or newer (such as Ubuntu 24.04) with GTK 3. 16 GB of
+memory are a good idea: test runs without a graphics card used up to about 13 GB. If your dump lies on another drive, the launcher copies it, about 27 GB.
+</details>
+
+<details><summary><b>Where are my saves?</b></summary>
+
+In the folder `save` of the game; `save_backup` holds older states. The launcher can restore them under "Saves". With the AppImage, the game's
+folder is `MP4` next to it.
+</details>
+
+<details><summary><b>How do I update?</b></summary>
+
+Windows: extract the new package over the old one. Linux: put the new AppImage into the same folder and remove the old one. Game files, saves
+and settings stay. The launcher does not look for updates and downloads nothing.
+</details>
+
+<details><summary><b>How is this different from a recompilation?</b></summary>
+
+A static recompilation translates the machine code of the game automatically. Here the game exists as C++ source that people can read, compare with
+the original and change; the PC version is built from it. Parts of it were written by tools and are still hard to read.
+</details>
+
+<details><summary><b>Was AI used?</b></summary>
+
+Yes. A large part of the code was written with Claude Code. Every function is compared with the original; about a third of the code matches byte
+for byte so far, the rest can still contain errors.
+</details>
 
 ## Where to go on
 
@@ -117,5 +191,19 @@ launcher saves the log and system data without files of the game.
 `src/ctor`, `src/props` and `src/lifted` was written by tools and is not very readable yet. A large part of the code was
 written with Claude Code; `CLAUDE.md` holds its rules.
 
-License: `port/` and `tools/` are under the MIT license. For the decompiled code in `src/` and `include/` none is granted, since it
+## Credits
+
+- **Retro Studios and Nintendo** for the game. This project is unofficial and not connected to them
+- **[Ryujinx](https://git.ryujinx.app), [Mesa](https://gitlab.freedesktop.org/mesa/mesa), [tegra_swizzle](https://github.com/ScanMountGoat/tegra_swizzle) and [NVIDIA's open-gpu-doc](https://github.com/NVIDIA/open-gpu-doc):**
+  the sound, shaders and textures of the PC version follow them
+- **yuzu, envytools and deko3d:** references for how the hardware behaves, none of their code is included
+- **[AMD FSR 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR)** for upscaling and the **SMAA** method (Jimenez et al.) for edge smoothing
+- **[zstd](https://github.com/facebook/zstd), SDL, FFmpeg and LLVM:** libraries and compiler
+- **Ghidra, Capstone and Unicorn:** tools to study and compare the code
+
+Exact sources and licenses: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## License
+
+`port/` and `tools/` are under the MIT license. For the decompiled code in `src/` and `include/` none is granted, since it
 is derived from the game. See [LICENSE.md](LICENSE.md).

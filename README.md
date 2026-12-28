@@ -45,7 +45,7 @@ console; what changes is up to you.
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
 - Upscaling with AMD FSR 1 for slower graphics cards
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
-- Sol Valley with changing weather (clouds, dust, sandstorms, thunderstorms) and light shafts of the sun
+- Sol Valley with changing weather (clouds, dust, sandstorms, thunderstorms), a time of day with moving shadows, and light shafts of the sun
 - Four quality levels and a search for the best one on your PC; F4 compares with the original picture
 
 **Controls**
@@ -61,13 +61,15 @@ console; what changes is up to you.
 - Photo mode with a free camera, and screenshots as PNG
 - Loading without a frame rate limit; the game pauses when you switch windows or the controller drops out
 - Radio messages: listen, only read or turn off, with a log to read them again
-- Vi-O-La radio with all tracks from the start, without amiibo
+- A page for the Vi-O-La: designs without amiibo, paint, riding profiles, logbook, and a radio with more pieces of the game or your own music
+- 40 achievements for the original story
+- Difficulty Hard from the start
 
 **Accessibility**
 - Filters for three kinds of color blindness, gamma, contrast and saturation
 - Size of subtitles, messages and HUD, and the opacity of the HUD
 
-**New ways to play** (optional, one of the two at a time)
+**New ways to play** (optional; Free Roam, Randomizer and boss rush one at a time)
 - **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
   open goals, a shot of your choice and bounties in Sol Valley
 - **Randomizer:** swaps suits, beams, abilities and expansions by a seed. With logic on, nothing you need comes later than in the original.
@@ -75,6 +77,8 @@ console; what changes is up to you.
   - **After the Story:** start in Sol Valley with all areas open, beat the bosses for their keys, and open the Chrono Tower with 1 to 5
     of them
   - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside.
+- **Boss rush:** up to ten bosses one after another with full equipment, against the clock
+- **Sol Valley:** challenges on the Vi-O-La and hordes of up to 50 enemies
 
 **Launcher**
 - Checks your dump, sets the game up and starts it
@@ -112,12 +116,9 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.2.1:
+State of v0.3.0:
 
-- **Linux with Mesa drivers** (usual for AMD and Intel cards): the game can crash after the title menu. Fixed in the source, not in a
-  release yet
 - **First start and new areas:** the picture can stutter while shaders are compiled. A bar shows the progress, later visits are smoother
-- **Volt Forge:** a stop of a few seconds at the boss arena. Fixed in the source, not in a release yet
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Vulkan** is not fully checked. If something looks wrong, go back to OpenGL in the launcher
 - **Controllers:** those of the Switch 2 are not supported yet. Switch controllers and the DualSense still need tests with real ones

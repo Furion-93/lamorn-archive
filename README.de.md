@@ -46,7 +46,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
 - Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
-- Sol-Tal mit wechselndem Wetter (Wolken, Staub, Sandstürme, Gewitter) und Sonnenstrahlen
+- Sol-Tal mit wechselndem Wetter (Wolken, Staub, Sandstürme, Gewitter), Tageszeiten mit wandernden Schatten und Sonnenstrahlen
 - Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
 
 **Steuerung**
@@ -62,13 +62,15 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Fotomodus mit freier Kamera und Bildschirmfotos als PNG
 - Laden ohne Bildratengrenze; Pause, wenn du das Fenster wechselst oder der Controller ausfällt
 - Funksprüche hören, nur lesen oder abschalten, mit Protokoll zum Nachlesen
-- Vi-O-La-Radio mit allen Titeln von Anfang an, ohne amiibo
+- Eine Seite für die Vi-O-La: Designs ohne amiibo, Lack, Fahrprofile, Fahrtenbuch und ein Radio mit weiteren Stücken aus dem Spiel oder eigener Musik
+- 40 Erfolge für die Geschichte des Originals
+- Schwierigkeitsgrad Schwer von Anfang an
 
 **Barrierefreiheit**
 - Filter für drei Arten von Farbenblindheit, Gamma, Kontrast und Farbstärke
 - Größe von Untertiteln, Meldungen und HUD, dazu die Deckkraft des HUDs
 
-**Neue Spielweisen** (freiwillig, immer nur eine von beiden)
+**Neue Spielweisen** (freiwillig; von Freiem Spiel, Randomizer und Boss-Rush immer nur eins)
 - **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
   globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
 - **Randomizer:** vertauscht Anzüge, Strahlen, Fähigkeiten und Erweiterungen nach einem Seed. Mit Logik kommt nichts Nötiges später als im
@@ -76,6 +78,8 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
   - **Nach der Story:** Start im Sol-Tal mit allen Gebieten offen; besiege die Bosse für ihre Schlüssel und öffne den Chrono-Turm mit 1 bis
     5 davon
   - **Kleine Kristalle** können auch Gegenstände enthalten, die Weltkarte markiert die mit einem Einzel-Gegenstand; **Kristallfarben** zeigen, was drin ist.
+- **Boss-Rush:** bis zu zehn Bosse nacheinander mit voller Ausrüstung, gegen die Uhr
+- **Sol-Tal:** Herausforderungen auf der Vi-O-La und Horden mit bis zu 50 Gegnern
 
 **Launcher**
 - Prüft deinen Dump, richtet das Spiel ein und startet es
@@ -112,13 +116,10 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.2.1:
+Stand v0.3.0:
 
-- **Linux mit Mesa-Treibern** (üblich bei AMD- und Intel-Karten): Das Spiel kann nach dem Titelmenü abstürzen. Im Quellcode behoben,
-  noch nicht in einem Release
 - **Erster Start und neue Gebiete:** Das Bild kann ruckeln, solange Shader übersetzt werden. Ein Balken zeigt den Stand, später läuft es
   flüssiger
-- **Volt Forge:** An der Boss-Arena bleibt das Bild ein paar Sekunden stehen. Im Quellcode behoben, noch nicht in einem Release
 - **Nicht durchgespielt:** Ice Belt, Great Mines und mehrere Bosse sind ungetestet, du kannst dort also hängen bleiben. Heb Kopien deiner
   Spielstände auf
 - **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, stell im Launcher auf OpenGL zurück

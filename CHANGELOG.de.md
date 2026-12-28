@@ -4,7 +4,9 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## Noch nicht veröffentlicht
+## v0.3.0 (28.12.2026)
+
+Boss-Rush, eine Garage für die Vi-O-La und Erfolge: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.3.0).
 
 **Neue Spielarten**
 - **Boss-Rush:** zehn Bosse nacheinander mit voller Ausrüstung, Uhr und Bestzeiten. Du wählst, welche kommen. Er beginnt gleich beim ersten

@@ -4,7 +4,9 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## Not released yet
+## v0.3.0 (2026-12-28)
+
+Boss rush, a garage for the Vi-O-La and achievements: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.3.0).
 
 **New ways to play**
 - **Boss rush:** ten bosses one after another with full equipment, a clock and best times. You choose which come. It starts right at the

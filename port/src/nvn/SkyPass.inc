@@ -4,6 +4,7 @@ void Sky(GpuState& g, const SkyCmd& c) {
     static const char* const kFragment = R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
+layout(binding = 2) uniform sampler2D heights;  // daytime::Relief
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
 layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
 layout(location = 7) uniform float bx; layout(location = 8) uniform float by; layout(location = 9) uniform float bz;
@@ -14,6 +15,8 @@ layout(location = 17) uniform float amount; layout(location = 18) uniform float 
 layout(location = 19) uniform float groundR; layout(location = 20) uniform float groundG; layout(location = 21) uniform float groundB;
 layout(location = 22) uniform float skyR; layout(location = 23) uniform float skyG; layout(location = 24) uniform float skyB;
 layout(location = 25) uniform float dusk; layout(location = 26) uniform float night;
+layout(location = 27) uniform float ex; layout(location = 28) uniform float ey; layout(location = 29) uniform float ez;
+layout(location = 30) uniform float midX; layout(location = 31) uniform float midZ;  // of the heights
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 float Hash(ivec3 p) {
@@ -39,6 +42,31 @@ vec3 Stars(vec3 dir, float pixel) {  // on the faces of a cube, one cell in six 
     float bright = (0.08 + 0.92 * pow(k, 6.0)) * (0.85 + 0.15 * sin(time * (1.5 + 3.0 * h) + h * 400.0));
     return mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.70), h * 5.8) * bright * exp(-dot(to, to) / (size * size));
 }
+const vec3 kPainted = vec3(-0.788, 0.342, 0.512);  // found by comparing: with it the shadows below cover those of the game, also of single pillars
+float Land(vec2 at) {  // the height there, between the middles of four cells
+    vec2 p = at / 6.0 - 0.5, c = floor(p), f = p - c;
+    vec4 h = textureGather(heights, (c + 1.0) / 256.0);  // over the edge it begins again, as the cells do
+    return mix(mix(h.w, h.z, f.x), mix(h.x, h.y, f.x), f.y);
+}
+float Lit(vec3 from, vec3 to) {  // how much of a light in that direction gets there
+    float level = max(length(to.xz), 0.02), open = 1.0, r = 8.0;  // r: meters over the ground; the first cells are the place itself
+    vec2 way = to.xz / level;
+    float rise = to.y / level;
+    for (int i = 0; i < 44; i++) {
+        vec2 at = from.xz + way * r;
+        if (max(abs(at.x - midX), abs(at.y - midZ)) > 750.0) break;
+        open = min(open, (from.y + 1.0 + rise * r - Land(at)) / (0.8 + r * 0.03) + 0.5);
+        if (open <= 0.0) return 0.0;
+        r += 3.0 + r * 0.06;
+    }
+    return smoothstep(0.0, 1.0, open);
+}
+vec3 Place(vec2 at) {  // from her eye to what is seen there
+    float d = textureLod(depths, at * vec2(partX, partY), 0).r;
+    vec2 p = at * 2.0 - 1.0;
+    return (vec3(rx, ry, rz) * p.x + vec3(ux, uy, uz) * p.y - vec3(bx, by, bz)) * depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0);
+}
+vec3 Nearer(vec3 a, vec3 b) { return dot(a, a) < dot(b, b) ? a : b; }  // of two neighbours the one on the same thing
 void main() {
     vec4 was = textureLod(before, pos, 0);
     float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
@@ -85,6 +113,22 @@ void main() {
         c = mix(c, mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.70, 0.36), red), 1.0 - smoothstep(0.024, 0.0275, away));
     } else {
         float dist = gun ? 1.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0) * far;
+        if (!gun) {
+            vec3 eye = vec3(ex, ey, ez), place = eye + dir * dist;
+            float a = Lit(place, sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z + 0.45)));
+            // the light painted on the land has shadows of its own, from one and the same sun: those out, ours in
+            float edge = 1.0 - smoothstep(500.0, 740.0, max(abs(place.x - midX), abs(place.z - midZ)));  // Relief knows no more
+            const vec3 kShade = vec3(0.63, 0.40, 0.35);  // measured: what the game leaves of the light
+            // heights every 6 m say nothing about a steep wall: it keeps its light. What stands on the ground near by, she herself, goes with the ground
+            vec2 texel = 1.0 / vec2(textureSize(before, 0));
+            vec3 here = dir * dist, across = Nearer(Place(pos + vec2(texel.x, 0.0)) - here, here - Place(pos - vec2(texel.x, 0.0)));
+            vec3 along = Nearer(Place(pos + vec2(0.0, texel.y)) - here, here - Place(pos - vec2(0.0, texel.y))), n = cross(across, along);
+            float over = place.y - Land(place.xz), stands = smoothstep(-2.0, -0.5, over) * (1.0 - smoothstep(3.0, 5.0, over)) * (1.0 - smoothstep(15.0, 30.0, dist));
+            edge *= max(smoothstep(0.45, 0.75, abs(n.y) / max(length(n), 1e-9)), stands) * (1.0 - smoothstep(2.5, 5.0, abs(over)));  // nor about a ledge
+            float b = Lit(place, kPainted), strong = smoothstep(0.0, 0.07, abs(sun.y));
+            vec3 shade = mix(kShade, vec3(0.62), max(dusk, night));
+            c *= mix(vec3(1.0), min(mix(shade, vec3(1.0), mix(0.6, a, strong)) / mix(kShade, vec3(1.0), b), vec3(2.6)), edge);
+        }
         float distant = 1.0 - exp(-dist / 2500.0);
         // cold and strong colours near by: lamps, crystals, shots, the bike's light. The desert has none
         float shines = smoothstep(0.10, 0.35, max(c.g, c.b) - c.r) * smoothstep(0.55, 0.75, full) * exp(-dist / 90.0);
@@ -129,11 +173,30 @@ void main() {
     glf.Disable(GL_SCISSOR_TEST);
     glf.Disable(GL_FRAMEBUFFER_SRGB);
     glf.ProgramUniform1i(program, 0, 0);
+    static GLuint land = 0, nearest = 0;
+    static uint32_t version = 0;
+    static float middle[2] = {};
+    static std::vector<float> heights((size_t)(daytime::Relief::kSize * daytime::Relief::kSize), daytime::Relief::kNone);
+    const bool fresh = !land;
+    if (fresh) {
+        glf.CreateTextures(GL_TEXTURE_2D, 1, &land);
+        glf.TextureStorage2D(land, 1, GL_R32F, daytime::Relief::kSize, daytime::Relief::kSize);
+        glf.CreateSamplers(1, &nearest);
+        glf.SamplerParameteri(nearest, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glf.SamplerParameteri(nearest, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
+    if (daytime::ReliefNow(&version, &heights, middle) || fresh) {
+        glf.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        glf.TextureSubImage2D(land, 0, 0, 0, daytime::Relief::kSize, daytime::Relief::kSize, GL_RED, GL_FLOAT, heights.data());
+    }
     const auto& e = c.view;
     const auto& k = c.sky;
     const float values[] = {e.right[0], e.right[1], e.right[2], e.up[0], e.up[1], e.up[2], e.back[0], e.back[1], e.back[2], e.depthA, e.depthB, part[0], part[1],
-                            k.sun[0], k.sun[1], k.sun[2], k.amount, k.time, k.ground[0], k.ground[1], k.ground[2], k.sky[0], k.sky[1], k.sky[2], k.dusk, k.night};
+                            k.sun[0], k.sun[1], k.sun[2], k.amount, k.time, k.ground[0], k.ground[1], k.ground[2], k.sky[0], k.sky[1], k.sky[2], k.dusk, k.night, e.eye[0], e.eye[1], e.eye[2], middle[0], middle[1]};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
+    glf.BindTextureUnit(2, land);
+    glf.BindSampler(2, nearest);
     PassDraw(program, copy, r, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();

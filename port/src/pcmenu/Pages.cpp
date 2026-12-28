@@ -58,6 +58,13 @@ std::vector<Category> Make() {
     for (int n = 0; n < (int)c.size(); n++)
         if (c[(size_t)n].parent == "GameMode") modes.push_back({Row::Go, n, c[(size_t)n].key, c[(size_t)n].key});
     modes.push_back(kRestart);
+    std::vector<Entry> all;
+    const char* const heads[achievements::kGroups] = {"AchStory", "AchCollect", "AchSpecial"};
+    for (int n = 0; n < achievements::kRows; n++) {
+        if (n && (n == 1 || achievements::Of(n - 1).group != achievements::Of(n - 2).group)) all.push_back(Head(heads[achievements::Of(n - 1).group]));
+        all.push_back({Row::Action, kAchRow + n, AchKey(n), AchKey(n)});
+    }
+    c.push_back({"Achievements", all});
     std::vector<Entry> log;
     for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
     c.push_back({"RadioLog", log});
@@ -165,6 +172,7 @@ const std::vector<std::vector<Entry>>& BikePages() {
 
 std::string TitleKey(int row) { return "Title" + std::to_string(row); }
 std::string LogKey(int row) { return "Log" + std::to_string(row); }
+std::string AchKey(int row) { return "Ach" + std::to_string(row); }
 std::string ListKey(int row) { return "Found" + std::to_string(row); }
 std::string ValueKey(Row row, int n) {
     char s[24];
@@ -258,6 +266,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
+    for (int row = 0; row < achievements::kRows; row++) put(LabelKey(AchKey(row)), "-", kLabel), put(TipKey(AchKey(row), false), "-", kTip), put(TipKey(AchKey(row), true), "-", kTip);
     for (int row = 0; row < kTitleRows; row++) put(LabelKey(TitleKey(row)), "-", kLabel);
     for (int row = 0; row < kListRows; row++) put(LabelKey(ListKey(row)), "-", kLabel), put(TipKey(ListKey(row), false), "-", kTip);
     // the map's second line of buttons: picture 0x89 is the right stick pressed; the colour of what is not possible now, as the game writes it

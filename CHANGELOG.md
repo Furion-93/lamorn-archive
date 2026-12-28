@@ -18,6 +18,8 @@ What changed for players and for people who work on the code. The newest changes
 - **Hard** can be chosen from the start, for a new game and in a running one
 - **Randomizer:** progressive shots (off by default), upgrades spread better over the areas, two shrines of one kind no longer give the
   same find, the ball jumps with either bomb
+- **Achievements:** 40 for the story of the original, with a page in the PC Settings. What an existing save already has is unlocked when you
+  load it. Free Roam, Randomizer, boss rush and "After the Story" do not count. Those for bosses were not earned in real play yet
 
 **A page for the Vi-O-La in the pause menu**
 - All eight designs from the start, paint and glow in colors of your choice, a trail of light, riding profiles, four more cameras, and the
@@ -26,7 +28,8 @@ What changed for players and for people who work on the code. The newest changes
 - **Logbook** with distance, time and top speed
 
 **Picture and menus**
-- **Time of day in Sol Valley:** changing, or always day, evening, night or morning. Off by default. Shadows of rocks do not move with it
+- **Time of day in Sol Valley:** changing, or always day, evening, night or morning. Off by default. The shadows of rocks
+  and dunes move with the sun and the moon
 - **Weather in Sol Valley:** no noise on the far mountains, and sand and rain no longer jump while you ride
 - **Vulkan** makes the shaders of a new room in a better order, so what is missing should appear sooner. Not measured on a real graphics
   card yet
@@ -40,7 +43,7 @@ What changed for players and for people who work on the code. The newest changes
 - After a fast travel from the save station in Sol Valley its music no longer goes on for good
 
 **Decompilation**
-- 5,602 more functions match byte for byte (71,279 now)
+- 5,652 more functions match byte for byte (71,329 now)
 - Most of the areas of the code have readable names and types now: world, drawing, physics, loading, scripts, damage, player control, sound,
   animation, effects and others. Most of the names are guesses
 

@@ -394,7 +394,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. Auf der Vi-O-La kommen Regen und Sand der Fahrt entgegen. `launcher/Weather.cpp`, `src/core/Weather.cpp` (Ablauf, Ton), `src/nvn/WeatherPass.inc` (Bild).
 - **Tageszeit im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original ist in der Wüste immer derselbe Nachmittag. „Wechselnd“ lässt in 40 Minuten einen Tag vergehen: Die Sonne
   wandert, es gibt Abendrot, eine Nacht mit Sternen, Milchstraße und Mond und einen Morgen; Tag, Abend, Nacht und Morgen bleiben stehen. Wolken und Staub vom Wetter und die
-  Sonnenstrahlen richten sich danach. Lampen, Kristalle und Schüsse leuchten auch nachts. Die Schatten der Felsen sind fest im Level und wandern nicht mit. Nur das Bild:
+  Sonnenstrahlen richten sich danach. Lampen, Kristalle und Schüsse leuchten auch nachts. Die Schatten von Felsen und Dünen wandern mit (bis etwa 700 m um
+  Samus): die gemalten des Originals werden herausgerechnet und neue eingesetzt; steile Wände behalten ihr Licht. Nur das Bild:
   Gegner und Spielstand bleiben, wie sie sind. `src/core/DayTime.cpp` (Ablauf), `src/nvn/SkyPass.inc` (Bild).
 - **Schwer** ist immer sofort wählbar (ohne Schalter), für ein neues Spiel und im laufenden unter „Schwierigkeitsgrad anpassen“. Im Original muss man das
   Spiel dafür einmal abgeschlossen haben.
@@ -417,6 +418,12 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
     und Serien ab drei Gegnern, die von der Vi-O-La aus binnen je 8 Sekunden fallen: fünf Kristalle für jede neue Stufe. Jede Belohnung gibt es einmal, sie
     steht im Spielstand; Zeiten, Weiten und die Fahrten liegen je Platz unter `challenges/` daneben. Die Seite zeigt alle Bestwerte.
     `src/core/Challenges.cpp`, `src/core/Challenges.inc` (Strecken), `launcher/Challenges.inc`.
+  - **Erfolge** (PC-Einstellungen, Seite „Erfolge“, im Titel- und im Pausemenü): 40 Stück, nur mit Inhalten des Originals. 14 zur Geschichte,
+    13 fürs Sammeln (Tanks, Erweiterungen, Kristalle, Items und Scans in Prozent wie im Spiel), 13 mit Bedingung (Boss ohne Schaden, ohne
+    Raketen und Munition, mit höchstens 30 Energie, in 3 Minuten; die Geschichte unbesiegt, auf Schwer, in 10 oder 7 Stunden, mit höchstens
+    50 % der Items). Acht verraten etwas über die Geschichte und stehen bis dahin als „???“ da. Sie gehören dem Spieler, nicht dem
+    Spielstand: `achievements.txt` neben dem Spielstand. Freies Spiel, Randomizer, Boss-Rush und „Nach der Story“ zählen nicht, bis in dem
+    Platz ein neues Spiel beginnt; mit den Wüstenhorden ruht die Zählung nur. `src/core/Achievements.cpp`, `launcher/Achievements.inc`.
 - **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal. "Alle Titel": die fünf Titel des Spiels von Anfang an; im
   Original braucht es ein amiibo, zwei Titel den Abschluss des Spiels. "Mit Spielmusik": dazu 31 Stücke aus allen Gebieten, benannt nach dem
   Gebiet mit einer Nummer (im Spiel haben sie keine Namen). Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus,

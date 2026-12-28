@@ -1,86 +1,81 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -fno-builtin-memcpy
+// Like WithSlotValueF15314 (src/world/SlotListValueF15314.cpp): entry 1 becomes the slot value, entry 2
+// gets tag 4 and, when its value is 0, the value of Fn_7100737018. Names are guesses.
 #include "types.h"
-#include "util/PlacementNew.h"
-#include "util/RawMemory.h"
 
-// a result built where the caller says (x8); its size does not matter
-struct Result {
-    u8 mData[0x18];
+struct EntityWorld;
+
+struct TaggedValueBD53AC {
+    u32 mValue;  // 0x0
+    u32 mTag;    // 0x4
+    TaggedValueBD53AC() {}
+    TaggedValueBD53AC(u32 value, u32 tag) : mValue(value), mTag(tag) {}
+    ~TaggedValueBD53AC() {}
 };
 
-u64 SourceValue(void*, u64) __asm__("Fn_71002C6DC0");
-Result Fn_7100F16B90(void*, u64, void*) __asm__("Fn_7100F16B90");
+struct HandleOwner5D27A0;
+struct Slot5D27A0;
 
-struct ObjF15E20;
+TaggedValueBD53AC Fn_7100F16B90(HandleOwner5D27A0* owner, EntityWorld* world, const Slot5D27A0* slots)
+    __asm__("Fn_7100F16B90");
+u32 SourceValue(HandleOwner5D27A0* owner, EntityWorld* world) __asm__("Fn_71002C6DC0");
 
-struct RetF15E20 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u8 mPad8[0x10];
+struct TaggedListBD53AC {
+    s32 mCount;                       // 0x00
+    TaggedValueBD53AC mItems[8];      // 0x04
+
+    TaggedListBD53AC() {}
+    TaggedListBD53AC(const TaggedListBD53AC& o) : mCount(o.mCount) {
+        s64 n = mCount;
+        if (n != 0) {
+            TaggedValueBD53AC* d = mItems;
+            const TaggedValueBD53AC* s = o.mItems;
+#pragma clang loop unroll(disable)
+            do {
+                d->mValue = s->mValue;  // count 4
+                d->mTag = s->mTag;
+                d++;
+                s++;
+            } while (--n);
+        }
+    }
 };
 
-RetF15E20 InitF15E20(ObjF15E20* self, u64 a1, u32 a2, u8* a3);
+struct KeyedTaggedListBD53AC {
+    u32 mKey;               // 0x00
+    TaggedListBD53AC mList;  // 0x04
+
+    KeyedTaggedListBD53AC() {}
+    KeyedTaggedListBD53AC(u32 key, const TaggedListBD53AC& list) : mKey(key), mList(list) {}
+};
+
+KeyedTaggedListBD53AC WithSlotValuesF15E20(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
+                                           const KeyedTaggedListBD53AC* src) __asm__("_Z10InitF15E20P9ObjF15E20mjPh");
 
 // 0x7100F15E20
-RetF15E20 InitF15E20(ObjF15E20* self, u64 a1, u32 a2, u8* a3) {
-    alignas(4) u8 locC[0x44];
-    alignas(8) u8 loc0[0xC];
-    RetF15E20 ret;
-    u64 v0 = (u64)(s32)At<u32>(a3, 0x4);
-    At<u32>(locC, 0) = (u32)v0;
-    u64 m6;
-    if ((u32)v0 == 0) {
-        m6 = 0;
-    } else {
-        u64 l0 = (u64)(u8*)a3 + 0x8;
-        u64 l1 = v0;
-        u64 l2 = (u64)(locC + 0x4);
-        for (;;) {
-            u32 v1 = At<u32>((void*)l0, 0);
-            u32 v2 = At<u32>((void*)l0, 0x4);
-            u64 t0 = (u64)(l1 - 1);
-            At<u32>((void*)l2, 0) = v1;
-            At<u32>((void*)l2, 0x4) = v2;
-            if (l1 == 1) {
-                break;
-            }
-            l0 = (u64)(u8*)l0 + 0x8;
-            l1 = t0;
-            l2 = (u64)(u8*)l2 + 0x8;
-        }
-        m6 = (u64)At<u32>(locC, 0x14);
+KeyedTaggedListBD53AC WithSlotValuesF15E20(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
+                                           const KeyedTaggedListBD53AC* src) {  // hot 1
+    TaggedListBD53AC list(src->mList);
+    u32 v2 = list.mItems[2].mValue;
+    list.mItems[1] = Fn_7100F16B90(owner, world, (const Slot5D27A0*)&list);
+    TaggedListBD53AC* at = &list;
+    if (v2 == 5)
+        v2 = SourceValue(owner, world);
+    list.mItems[2] = TaggedValueBD53AC(v2, 4);
+    KeyedTaggedListBD53AC out;
+    out.mKey = key;
+    s64 n = at->mCount;
+    out.mList.mCount = n;
+    if (n != 0) {
+        const TaggedValueBD53AC* s = at->mItems;
+        TaggedValueBD53AC* d = out.mList.mItems;
+#pragma clang loop unroll(disable)
+        do {
+            d->mValue = s->mValue;  // count 4
+            d->mTag = s->mTag;
+            d++;
+            s++;
+        } while (--n);
     }
-    new ((loc0 + 0)) Result(Fn_7100F16B90(self, a1, (locC + 0)));
-    At<u64>(locC, 0xC) = At<u64>(loc0, 0);
-    u32 m15;
-    if ((u32)m6 != 5) {
-        m15 = m6;
-    } else {
-        u64 r1 = SourceValue(self, a1);
-        m15 = (u64)(u32)r1;
-    }
-    u64 t1 = (u64)((u64)(u32)m15 | 0x400000000ull);
-    At<u64>(locC, 0x14) = t1;
-    u64 v5 = (u64)(s32)At<u32>(locC, 0);
-    ret.mUnk00 = (u32)a2;
-    ret.mUnk04 = (u32)v5;
-    if (!((u32)v5 == 0)) {
-        u64 l3 = (u64)(u8*)&ret + 0x8;
-        u64 l4 = v5;
-        u64 l5 = (u64)(locC + 0x4);
-        for (;;) {
-            u32 v6 = At<u32>((void*)l5, 0);
-            u32 v7 = At<u32>((void*)l5, 0x4);
-            u64 t2 = (u64)(l4 - 1);
-            At<u32>((void*)l3, 0) = v6;
-            At<u32>((void*)l3, 0x4) = v7;
-            if (l4 == 1) {
-                break;
-            }
-            l3 = (u64)(u8*)l3 + 0x8;
-            l4 = t2;
-            l5 = (u64)(u8*)l5 + 0x8;
-        }
-    }
-    return ret;
+    return out;
 }

@@ -417,11 +417,13 @@ struct Numbers {  // the questions name slots by the entry of their row: the rea
 
 // ============================================================================ interface
 
+static int gSeen;
 u32 StateOf(u32 entry) { return (u32)(gRow[entry % kRows] + (entry < (u32)kRows ? 0 : kSlots)); }
 void Changed(u32 entry, bool current) {
     if (entry >= 2 * kRows) return;
     gKnown[StateOf(entry)] = false;
     if (!current) return;
+    gSeen++;
     if (gLast != (int)StateOf(entry)) Log("slots: the game goes on in slot %u%s", StateOf(entry) % kSlots + 1, entry < (u32)kRows ? "" : ", automatic save");
     gLast = (int)StateOf(entry);
 }
@@ -472,6 +474,7 @@ void AfterWrite(u8* saves) {
 }
 
 int Slot() { return gLast < 0 ? -1 : gLast % kSlots; }
+int Seen() { return gSeen; }
 int SlotInRow(int row) { return gRow[(size_t)row] + 1; }
 const char* MarkInRow(int row) {
     const u32 slot = (u32)gRow[(size_t)row];

@@ -46,7 +46,7 @@ add_library(mp4port STATIC
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
     src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/FreeGame.cpp
-    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
+    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # what makes the GLSL: a change of one of these files makes the translations on disk void

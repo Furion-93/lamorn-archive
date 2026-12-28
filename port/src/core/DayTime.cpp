@@ -5,6 +5,7 @@
 #include <cmath>
 #include <iterator>
 #include <mutex>
+#include <utility>
 
 #include "port/Settings.h"
 
@@ -25,6 +26,9 @@ float Around(float angle) { return angle < -180 ? angle + 360 : angle > 180 ? an
 
 std::mutex gLock;
 Sky gSky;
+std::vector<float> gHeights;
+float gMiddle[2] = {};
+uint32_t gReliefVersion = 0;
 
 }  // namespace
 
@@ -64,6 +68,82 @@ Sky Clock::Now() const {
         s.ground[i] = light(kGround), s.sky[i] = light(kSky);
     }
     return s;
+}
+
+Relief::Relief() : mHeight((size_t)(kSize * kSize)), mCell((size_t)(kSize * kSize * 2)) { Forget(); }
+
+void Relief::Forget() {
+    std::fill(mHeight.begin(), mHeight.end(), kNone);
+    std::fill(mCell.begin(), mCell.end(), INT_MIN);
+    mX = mZ = INT_MIN;
+}
+
+bool Relief::Step(const float at[3], Ray ray, void* world, int rays) {
+    static const std::vector<std::pair<int, int>> order = [] {  // from the middle outward
+        std::vector<std::pair<int, int>> all;
+        for (int z = -kSize / 2; z < kSize / 2; z++)
+            for (int x = -kSize / 2; x < kSize / 2; x++) all.push_back({x, z});
+        std::stable_sort(all.begin(), all.end(), [](auto a, auto b) { return a.first * a.first + a.second * a.second < b.first * b.first + b.second * b.second; });
+        return all;
+    }();
+    const int cx = (int)std::floor(at[0] / kCell), cz = (int)std::floor(at[2] / kCell);
+    bool changed = false;
+    const auto ask = [&](size_t i, int x, int z) {
+        const float from[3] = {((float)x + 0.5f) * kCell, at[1] + kAbove, ((float)z + 0.5f) * kCell};
+        float height = kNone;
+        if (!ray(world, from, kLength, &height)) height = kNone;
+        changed |= mHeight[i] != height;
+        mHeight[i] = height, mCell[2 * i] = x, mCell[2 * i + 1] = z;
+    };
+    const auto index = [](int x, int z) { return (size_t)((z & (kSize - 1)) * kSize + (x & (kSize - 1))); };
+    bool whole = true;
+    for (const auto& [dx, dz] : order) {
+        if (cx == mX && cz == mZ) break;
+        const int x = cx + dx, z = cz + dz;
+        const size_t i = index(x, z);
+        if (mCell[2 * i] == x && mCell[2 * i + 1] == z) continue;
+        if (rays > 0) {
+            rays--, ask(i, x, z);
+            continue;
+        }
+        whole = false;
+        if (mHeight[i] != kNone) mHeight[i] = kNone, changed = true;  // what it held is somewhere else
+    }
+    if (whole) mX = cx, mZ = cz;
+    for (int n = std::min(rays, 6); n > 0; n--) {  // the land is loaded while she rides
+        const auto& [dx, dz] = order[(size_t)mAgain];
+        mAgain = (mAgain + 1) % (int)order.size();
+        ask(index(cx + dx, cz + dz), cx + dx, cz + dz);
+    }
+    return changed;
+}
+
+void UpdateRelief(const float at[3], Relief::Ray ray, void* world) {
+    static Relief relief;
+    static bool used = false, changed = false;
+    static int steps = 0;
+    if (gSky.amount <= 0) {  // written by this thread only
+        if (used) relief.Forget();
+        used = false;
+        return;
+    }
+    used = true;
+    changed |= relief.Step(at, ray, world, 24);
+    if (!changed || ++steps % 8) return;
+    changed = false;
+    std::lock_guard lock(gLock);
+    gHeights = relief.Heights();
+    gMiddle[0] = at[0], gMiddle[1] = at[2];
+    gReliefVersion++;
+}
+
+bool ReliefNow(uint32_t* version, std::vector<float>* heights, float middle[2]) {
+    std::lock_guard lock(gLock);
+    if (*version == gReliefVersion) return false;
+    *version = gReliefVersion;
+    *heights = gHeights;
+    middle[0] = gMiddle[0], middle[1] = gMiddle[1];
+    return true;
 }
 
 void Update(float seconds, bool outside) {

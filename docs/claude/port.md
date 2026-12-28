@@ -791,6 +791,10 @@ Read this before changing anything under port/.
 - "Time of Day in Sol Valley" (port/DayTime.h, SkyPass.inc, command OpSky): a pass of our own before the weather's, over the finished picture. Sky is depth 1 (the far mountains
   are level with a depth of their own, about 10 km away), it is dyed and keeps the game's clouds: they are pale, the sky is violet. Everything else is dyed too, except cold strong
   colours near by (lamps, crystals, shots: the desert has none). Colours come from DayTime.cpp; the weather gets them as Shown::light, which fills its 32 uniforms: no more fit there.
+  Shadows of the land: daytime::Relief holds heights around her (256x256 cells of 6 m, 24 of the game's rays per image, the nearest first, a few again for land loaded later); the pass
+  walks over them towards the sun (Lit). The game's own shadows are painted, from a sun at (-0.788, 0.342, 0.512), 33 degrees from -x towards +z and 20 high (found by comparing pictures);
+  they leave 63/40/35 % of red/green/blue. The same walk towards that sun says where they are, and the pass divides by it. Overhangs count as solid to the ground: heights only.
+  Steep walls (slope from the depth) keep the painted light: with heights every 6 m they got hard upright seams.
 - Always on, without a setting (Build.cpp): UnlockHard (title, new game), UnlockHardInGame (options of the pause menu, variable 0xF19B0CAF) and OpenDesigns (pause menu, page "amiibo", 8832ea4d C4357). The designs: the choice is the enum variable
   0xDEEC41D3, which the bike in universeRoom reads by itself; each design has a switch (05dd288e) that a gate (9340932c) sets from boolean variables (one per 50 km), and a second
   set of seven for name and picture. The switches start on and lose their gates. The heading MenuTitle_amiibo is changed in ChangeText (PcMenu.cpp).
@@ -812,6 +816,11 @@ Read this before changing anything under port/.
   counts when the way since the last step goes through it; Ghost, Feats (jump, drift), Row; LightsFor gives gates, the beam over the next one and the ghost, drawn by the pass of the trail (TrailPass.inc, factor `wide`).
   launcher/Challenges.inc, part of FreeGame.cpp, runs it each step, marks the starts on the map (symbol 14, once per start of the game) and pays. What was paid are bits of kHunts, a
   variable of the save nothing in the game reads: 0-5 bounties, 6-15 medals (2 per course), 16-19 jump, 20-23 drift, 24-27 row, 30 the first ammo. Records and ghosts: challenges/ beside the save.
+- Achievements (port/Achievements.h). The core (src/core/Achievements.cpp) takes a Snapshot each step and knows nothing of the game: a fight begins with the room of a boss that is not beaten and
+  ends with his variable; falling energy, missiles or shot ammo between two steps is damage or use. launcher/Achievements.inc, part of FreeGame.cpp, fills it: what changes seldom once a second and
+  with a change of the boss's room. Numbers of the game found here: "SCANS" is known entries (value 1 in the table at +0x148) / 127 of the logbook's tabs 0-9, the 1328 of tab 10 are never shown;
+  "ITEMS" is a list of 46 items with weights in the pause menu's room 87d3f1d9 (property 5dedc36a), capacity / limit * weight over 126. Difficulty ids at the state's 0x7F608 (now) and 0x7F61C (the
+  one rewards go by): f67bff7f normal, 269a4475 casual, 1844b328 hard. The page is a list of rows like RandoList (PcMenu.cpp, AchText), kAchRow; a new one: Id, kInfos, Step, two texts R_Ach_, R_AchT_.
   A ray from above her meets the bike, so the height for jumps comes from two rays 3 m beside it. The courses were laid on a scan of the ground (rays down every 4 m); a new one
   needs that again: walls of a few metres do not show in a grid of 20 m. Test: MP4X_DARE=1 logs place, height and direction each step and keeps encounters away.
   While a race runs the director starts no new encounter (its pause, +0x238, is long for the call), except with Horde.

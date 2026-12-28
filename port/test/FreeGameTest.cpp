@@ -164,6 +164,7 @@ void mp4x_story_frame(u8*) {}
 void mp4x_bossrush_frame(u8*, float) {}
 float mp4x_bossrush_force() { return 1; }
 bool mp4x_bossrush_on() { return false; }
+BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
 static bool sFight = true, sRun = false;
 static int sAgain = -1;
@@ -357,6 +358,43 @@ void TestDayTime() {
     CHECK(clock.Now().amount == 0);
 }
 
+// the land around her, for its shadows: a wall 60 m high behind x < -40, nothing beyond z < -300
+void TestRelief() {
+    using port::daytime::Relief;
+    static Relief relief;
+    static int rays;
+    static float wall;
+    const auto ray = [](void*, const float from[3], float length, float* height) {
+        rays++;
+        if (from[2] < -300) return false;
+        *height = from[0] < -40 ? wall : 1.0f;
+        return from[1] - length < *height && from[1] > *height;
+    };
+    const auto height = [&](float x, float z) {
+        const auto cell = [](float v) { return (size_t)((int)std::floor(v / Relief::kCell) & (Relief::kSize - 1)); };
+        return relief.Heights()[cell(z) * Relief::kSize + cell(x)];
+    };
+    const float at[3] = {1, 2, 1}, on[3] = {300, 2, 1};
+    rays = 0, wall = 60;
+    CHECK(relief.Step(at, ray, nullptr, 1000) && rays == 1000 && height(1, 1) == 1 && height(-50, 0) == 60 && height(500, 0) == Relief::kNone);
+    for (int i = 0; i < 65; i++) relief.Step(at, ray, nullptr, 1000);
+    CHECK(height(500, 0) == 1 && height(-700, 700) == 60 && height(0, -310) == Relief::kNone);
+    rays = 0;
+    CHECK(!relief.Step(at, ray, nullptr, 1000) && rays == 6);  // all is known, a few again
+    // on: what lies behind the edge is not taken for what is new ahead
+    relief.Step(on, ray, nullptr, 10);
+    CHECK(height(1000, 0) == Relief::kNone && height(-50, 0) == 60);
+    for (int i = 0; i < 20; i++) relief.Step(on, ray, nullptr, 1000);
+    CHECK(height(1000, 0) == 1 && height(-50, 0) == 60);
+    // a part of the land that is loaded later is found
+    wall = 70;
+    bool changed = false;
+    for (int i = 0; i < 11000; i++) changed |= relief.Step(on, ray, nullptr, 24);
+    CHECK(changed && height(-50, 0) == 70);
+    relief.Forget();
+    CHECK(height(1, 1) == Relief::kNone);
+}
+
 // the weather of Sol Valley (port/Weather.h, launcher/Weather.cpp)
 void TestWeather() {
     using namespace port::weather;
@@ -465,11 +503,97 @@ void TestWeather() {
 }
 
 // more titles on the bike's radio: the two places without a title take them in turn
+// The core of the achievements (src/core/Achievements.cpp)
+static void TestAchievements() {
+    using namespace port::achievements;
+    const auto has = [](const std::vector<int>& v, int id) { return std::find(v.begin(), v.end(), id) != v.end(); };
+    // the percent of the inventory as the game shows it, measured: 10 at the start, 29 with all missiles, 34 with all shot ammo, 17 with all power bombs
+    Part parts[kCounted];
+    const auto part = [&](uint32_t item) -> Part& {
+        for (int i = 0; i < kCounted; i++) if (kItemsCounted[i].item == item) return parts[i];
+        std::abort();
+    };
+    for (int i = 0; i < kCounted; i++) parts[i] = {0, 1};
+    for (uint32_t item : {0x0CEA6A79u, 0xA4496BE3u, 0x2321A964u, 0x258F04FDu, 0xDECD0606u, 0x6AE304FEu, 0x2673BC07u, 0x53235D1Cu, 0x089F2B1Cu, 0x744F5299u}) part(item).now = 1;
+    part(0x97FB12A6) = {99, 1499}, part(0x49519C06) = {10, 250}, part(0xA6D529A3) = {10, 530}, part(0x2D6C3CA0) = {1, 4}, part(0x84C7B9F4) = {0, 8}, part(0x8ECA68DA) = {0, 5};
+    CHECK((int)Percent(parts) == 10);
+    const auto with = [&](uint32_t item) { const Part old = part(item); part(item).now = part(item).most; const int p = (int)Percent(parts); part(item) = old; return p; };
+    CHECK(with(0x49519C06) == 29 && with(0xA6D529A3) == 34 && with(0x97FB12A6) == 21 && with(0x84C7B9F4) == 17 && with(0x2D6C3CA0) == 13 && with(0x85D8C2F7) == 11);
+    for (Part& p : parts) p.now = p.most;
+    CHECK(Percent(parts) == 100);
+
+    Book book;
+    Snapshot s;
+    s.slot = 1, s.seconds = 5, s.energy = 99, s.missiles = 10;
+    s.tanks = {99, 1499}, s.missileRoom = {10, 250}, s.scansOf = 127, s.creaturesOf = 53, s.loreOf = 27;
+    const auto step = [&](double t = 0.1) { s.seconds += t; return book.Step(s, t); };
+    CHECK(step().empty() && book.How(kTanks).now == 0 && book.How(kTanks).of == 14 && book.How(kScans).unit == Progress::kPercent);
+    // Aberax counts for the story, but for nothing special
+    s.boss = kBossAberax, step(), s.boss = -1, s.beaten = 1;
+    CHECK(step() == std::vector<int>{kAberax} && step().empty());
+    // without damage, with missiles; again after a defeat; quick or not
+    s.boss = kBossCarvex, step(), step(), s.missiles--, step(), s.beaten |= 1 << kBossCarvex;
+    auto got = step();
+    CHECK(has(got, kCarvex) && has(got, kUntouched) && has(got, kFast) && !has(got, kNoAmmo) && !has(got, kNarrow));
+    s.boss = kBossArchive, step(), s.energy = 0;
+    for (int i = 0; i < 8; i++) step();
+    s.energy = 99, step(), s.energy = 25, step(200), s.beaten |= 1 << kBossArchive;
+    got = step();
+    CHECK(has(got, kArchive) && has(got, kNoAmmo) && has(got, kNarrow) && !has(got, kUntouchable) && book.How(kUntouchable).now == 1);
+    // four more without damage: five different ones. A room that has been left does not count, nor another save with more bosses in it
+    s.energy = 99;
+    for (int b : {(int)kBossXelios, (int)kBossKeratos, (int)kBossPhenoros}) s.boss = b, step(), s.beaten |= 1u << b, step();
+    CHECK(book.How(kUntouchable).now == 4 && !book.Has(kUntouchable));
+    s.boss = kBossCore, step(), s.slot = 2, s.beaten |= 1 << kBossCore, step();
+    CHECK(book.How(kUntouchable).now == 4 && book.Has(kCore));
+    s.boss = kBossGriever, step(), s.beaten |= 1 << kBossGriever;
+    CHECK(has(step(), kUntouchable));
+    // the end, seen from the start or not: slot 1 had a defeat, slot 2 was not seen from its start
+    s.items = 60, s.beaten |= 1 << kBossFinale, s.seconds = 8 * 3600;
+    got = step();
+    CHECK(has(got, kFinish) && has(got, kUnder10) && !has(got, kUnder7) && !has(got, kUndefeated) && !has(got, kLight) && !has(got, kHard));
+    // a new game in the same slot; what was finished before says nothing about it
+    s = {}, s.slot = 2, s.energy = 99, s.seconds = 3, s.finished = true;
+    CHECK(step().empty());
+    s.seconds = 5 * 3600, s.beaten = 1 << kBossFinale, s.hard = true, s.items = 100, s.scans = s.scansOf = 127;
+    got = step();
+    CHECK(has(got, kUndefeated) && has(got, kUnder7) && has(got, kHard) && has(got, kPerfect) && has(got, kItems) && has(got, kScansHalf) && has(got, kScans));
+    // enemies
+    for (int i = 0; i < 8; i++) book.Fell(10 + 2 * i);
+    CHECK(!has(step(), kChain));
+    for (int i = 0; i < 5; i++) book.Fell(100 + i);
+    CHECK(has(step(), kChain) && book.How(kHunter).now == 13);
+    // another mode: nothing counts until a new game
+    book.Other(3), s = {}, s.slot = 3, s.seconds = 900, s.energy = 99, s.shots = 3;
+    CHECK(step().empty() && !book.Counts(3) && !book.Has(port::achievements::kShots));
+    s.seconds = 5, s.shots = 0, step();
+    CHECK(book.Counts(3));
+    // the file, with a line of a newer version
+    CHECK(book.Changed() && !book.Changed());
+    std::stringstream file;
+    book.Write(file), file << "done Unknown 5\nnonsense\n";
+    Book again;
+    again.Read(file);
+    CHECK(again.Done() == book.Done() && again.Has(kPerfect) && !again.Has(port::achievements::kShots) && again.How(kUntouchable).now == 5 && again.How(kHunter).now == 13 && again.Counts(3) && again.Knows(1) && again.Date(kPerfect).size() == 10);
+    std::stringstream out;
+    again.Write(out);
+    CHECK(out.str().find("done Unknown 5") != std::string::npos);
+    // each has its texts, and those that tell of the story do not before
+    for (int lang = 0; lang < port::pcmenu::kLangs; lang++)
+        for (int row = 0; row < kRows; row++) {
+            const port::achievements::Line line = LineOf(row, lang);
+            CHECK(!line.label.empty() && !line.value.empty() && !line.tip.empty() && (row && Of(row - 1).secret) == (line.label == "???"));
+            if (row) CHECK(port::pcmenu::Text((std::string("R_Ach_") + Of(row - 1).key).c_str(), (port::pcmenu::Lang)lang) && port::pcmenu::Text((std::string("R_AchT_") + Of(row - 1).key).c_str(), (port::pcmenu::Lang)lang));
+        }
+}
+
 // the bike's logbook and its changing design (launcher/BikeLog.cpp)
 static int sDesignSets, sSlot = 3;
 static u8* sDesignValue;
 namespace port::slots {
 int Slot() { return sSlot; }
+int Seen() { return 0; }
+const char* MarkOf(uint32_t) { return nullptr; }
 }
 extern "C" GAME void Fn_71008C84A4(u8*, const void* key, const void* value) {
     CHECK(*(const u32*)key == 0xDEEC41D3);
@@ -959,7 +1083,7 @@ int main(int argc, char** argv) {
             for (int l = 0; l < kLangs; l++) CHECK(Text(e.label.c_str(), (Lang)l));
         }
         for (const auto& page : Pages(true))
-            for (const auto& e : page) CHECK(e.row != Row::Action || e.n < kGoalsRow);
+            for (const auto& e : page) CHECK(e.row != Row::Action || e.n < kGoalsRow || e.n >= kAchRow);
     }
 
     // ---- the running side
@@ -1147,11 +1271,13 @@ int main(int argc, char** argv) {
     }
     TestRadioTitles(w);
     TestChallenges();
+    TestAchievements();
     TestBikeLog(w);
     TestBikeTune(w);
     TestCover();
     TestWeather();
     TestDayTime();
+    TestRelief();
 
     // a save station: the shot of a chip that was found, then a word about journeys
     g.Enter(kStations[1]);  // Volt Forge

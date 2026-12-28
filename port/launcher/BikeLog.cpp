@@ -98,7 +98,12 @@ std::filesystem::path File() { return port::HostPath(port::GetConfig().savePath)
     std::lock_guard lock(gLock);
     if (!gRead) Read();
     Kept& k = gSlots[slot];
-    if (metres < 50 && k.metres >= 50) k = {};  // a new game
+    static int seen = 0;
+    if (metres < 50 && k.metres >= 50) {  // a new game; before its first save the slot is still the one played before
+        if (port::slots::Seen() == seen) return void(gNow = {metres, seconds, top});
+        k = {};
+    }
+    seen = port::slots::Seen();
     k.metres = std::max(k.metres, metres), k.seconds += seconds, k.top = std::max(k.top, top);
     gNow = {metres, k.seconds, k.top};
     if (write) Write();

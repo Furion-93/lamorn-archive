@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 u64 FindLinkedKind5ADAFC(u64, u64) __asm__("_Z20FindLinkedKind5ADAFCP17HandleOwner5ADAFCP11EntityWorld");
@@ -20,58 +22,45 @@ u32 Fn_7100F64794(ObjF64794* self, u64 a1) __asm__("Fn_7100F64794");
 
 // 0x7100F64794
 u32 Fn_7100F64794(ObjF64794* self, u64 a1) {
-    u64 t0 = (u32)self->mUnkE0 & 0x1FFFFu;
-    u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
-    u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
-    u64 v1 = At<u64>(t2, 0);
-    ((void (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
-    u64 r1 = FindLinkedKind5ADAFC(v1, a1);
-    u64 m35;
-    if (r1 != 0) {
-        u32 v4 = self->mUnk1E0;
-        u32 m24;
-        if (v4 != 0) {
-            u32 t3 = v4 - 1;  // cold
-            u8* v5 = (u8*)self->mUnk390;  // cold
-            u64 t4 = (u64)(s64)(s32)t3 * (u64)(s64)(s32)0x28u;  // cold
-            u8* t5 = (u8*)((u64)(v5) + t4);  // cold
-            u64 v6 = At<u64>(t5, 0);  // cold
-            u32 m13;  // cold
-            if (v6 == 0) {  // cold
-                m13 = 0;
-            } else {  // cold
-                f32 r2 = ((f32 (*)(u64))(At<u64>(At<u8*>(v6, 0), 0x100)))(v6);
-                u8* v9 = (u8*)self->mUnk20;
-                u8* v10 = At<u8*>(r1, 0x38);
-                u8* v11 = At<u8*>(v9, 0x38);
-                f32 v12 = At<f32>(v10, 0x3C);
-                f32 v13 = At<f32>(v10, 0x44);
-                f32 t6 = At<f32>(v11, 0x3C) - v12;
-                f32 t7 = At<f32>(v11, 0x44) - v13;
-                [[gnu::nodebug]] f32 t8 = __builtin_elementwise_fma(t6, t6, 0.0f);
-                f32 t9 = __builtin_elementwise_fma(t7, t7, t8);
-                f32 r3 = ParamSize2A1930(a1, r1, 0, t6, t7);
-                f32 t10 = r2 + r3;
-                f32 t11 = t10 + 1.1920928955078125e-07f;
-                [[gnu::nodebug]] f32 t12 = t11 * t11;
-                u32 m3;
-                if (!(t9 <= t12)) {
-                    m3 = 0;
-                } else {
-                    f32 t13 = t10 + -0.25f;
-                    f32 t15 = ((0.0f - t13) >= 0.0f) ? 0.0f : t13;
-                    u32 m0 = !(t9 >= (t15 * t15)) ? 0 : 1;
-                    m3 = m0;
+    EntityBase* e = ((EntityWorld*)a1)->mEntries[self->mUnkE0 & 0x1FFFF].mEntity;
+    e->GetTypeId();
+    u64 other = FindLinkedKind5ADAFC((u64)e, a1);
+    u64 near;
+    if (other != 0) {
+        u32 number = self->mUnk1E0;
+        bool hit = false;
+        if (number != 0) {
+            u32 index = number - 1;  // cold
+            u8* items = (u8*)self->mUnk390;  // cold
+            u8* item = items + (s64)(s32)index * 0x28;  // cold
+            u64 kind = At<u64>(item, 0);  // cold
+            if (kind != 0) {  // cold
+                f32 reach = ((f32 (*)(u64))(At<u64>(At<u8*>(kind, 0), 0x100)))(kind);
+                u8* owner = (u8*)self->mUnk20;
+                u8* to = At<u8*>(other, 0x38);
+                u8* from = At<u8*>(owner, 0x38);
+                f32 dx = At<f32>(from, 0x3C) - At<f32>(to, 0x3C);
+                f32 dz = At<f32>(from, 0x44) - At<f32>(to, 0x44);
+                [[gnu::nodebug]] f32 xx = __builtin_elementwise_fma(dx, dx, 0.0f);
+                f32 distance = __builtin_elementwise_fma(dz, dz, xx);
+                f32 size = reach + ParamSize2A1930(a1, other, 0, dx, dz);
+                f32 outer = size + 1.1920928955078125e-07f;
+                [[gnu::nodebug]] f32 outerSquare = outer * outer;
+                if (distance <= outerSquare) {
+                    f32 inner = size + -0.25f;
+                    f32 low = ((0.0f - inner) >= 0.0f) ? 0.0f : inner;
+                    hit = distance >= low * low;
                 }
-                m13 = m3;
             }
-            m24 = m13;  // cold
-        } else {
-            m24 = 0;
         }
-        m35 = (u64)m24;
+        if (hit)
+            near = 1;
+        else
+            near = Opaque(0u);
+    } else {
+        asm("" : "=r"(near));  // cold
     }
-    u32 t17 = r1 != 0;
-    u32 t18 = t17 & (u32)m35;
-    return t18;
+    u32 has = (other != 0);
+    asm("" : "+r"(has));
+    return (has & (u32)near);
 }

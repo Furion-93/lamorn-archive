@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -45,63 +47,47 @@ struct ObjB5AFB0 {
 u64 InitB5AFB0(ObjB5AFB0* self, u8* a1);
 
 // 0x7100B5AFB0
-u64 InitB5AFB0(ObjB5AFB0* self, u8* a1) {
+[[gnu::cold]] u64 InitB5AFB0(ObjB5AFB0* self, u8* a1) {  // hot
     alignas(16) u8 frame[0x10];
     PruneEntries406FE8(self);
-    u64 r1 = ParamsB5B144_Load(self);
-    if ((((u32)r1 >> 0) & 1) == 0) {
-        return QueueUpdate((u8*)a1 + 0x38, self, 0);  // cold
-    }
-    u8* v0 = (u8*)self->mUnk30;
-    new (frame) Result(Fn_7100AAA6E0(a1, self->mUnk20, v0 + 0x20));
-    u64 m0;
-    if ((u64)((u64)self + 0x2C0) == (u64)(frame)) {
-        m0 = At<u64>(frame, 0x8);  // cold
+    if ((ParamsB5B144_Load(self) & 1) == 0)
+        return QueueUpdate(a1 + 0x38, self, 0);  // cold
+    new (frame) Result(Fn_7100AAA6E0(a1, self->mUnk20, (u8*)self->mUnk30 + 0x20));
+    u64 rest;
+    if ((u64)self + 0x2C0 == (u64)frame) {
+        rest = At<u64>(frame, 8);  // cold
     } else {
-        u64 v3 = self->mUnk2C8;
         self->mUnk2C0 = 0;
-        Free(v3);
-        u32 v4 = At<u32>(frame, 0);
-        u32 v5 = At<u32>(frame, 0x4);
-        self->mUnk2C0 = v4;
-        u64 v6 = At<u64>(frame, 0x8);
-        self->mUnk2C4 = v5;
+        Free(self->mUnk2C8);
+        self->mUnk2C0 = At<u32>(frame, 0);
+        u64 data = At<u64>(frame, 8);
+        self->mUnk2C4 = At<u32>(frame, 4);
         At<u64>(frame, 0) = 0;
-        At<u64>(frame, 0x8) = 0;
-        self->mUnk2C8 = v6;
-        m0 = 0;
+        At<u64>(frame, 8) = 0;
+        self->mUnk2C8 = data;
+        rest = 0;
     }
-    Free(m0);
-    u32 v7 = self->mUnk90;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v7 & 0x1FFFFu)]);
-    u64 v8 = At<u64>(t2, 0);
-    ((void (*)(u64))VtableEntry(v8, 0x10))(v8);
-    u8* v11 = At<u8*>(v8, 0x260);
-    u64 v12 = At<u64>(v11, 0xF8);
-    u64 v14 = (u64)(s32)At<u32>((u8*)self->mUnk30, 0x50);
-    SoundVoiceHeap_Reserve((u8*)self + 0x2F8, v14);
-    u8* v15 = (u8*)self->mUnk30;
-    u64 v16 = (u64)(s32)At<u32>(v15, 0x50);
-    if ((u32)v16 != 0) {
-        u64 l0 = At<u64>(v15, 0x58);
-        u64 l1 = (v16 + (v16 << 1)) << 3;
-        for (;;) {
-            u64 r8 = LookupName632F00(v12, l0, 3);
-            At<u32>(frame, 0) = (u32)r8;
+    Free(rest);
+    u32 ownerId = self->mUnk90;
+    u64 owner = At<u64>(&((Elem10*)(a1 + 0x570160))[ownerId & 0x1FFFF], 0);
+    ((EntityBase*)owner)->GetTypeId();
+    u64 names = At<u64>(At<u8*>(owner, 0x260), 0xF8);
+    SoundVoiceHeap_Reserve((u8*)self + 0x2F8, (u64)(s32)At<u32>((u8*)self->mUnk30, 0x50));
+    struct Name {
+        u8 mData[0x18];
+    };
+    u8* params = (u8*)self->mUnk30;
+    s32 count = At<s32>(params, 0x50);
+    if (count != 0) {
+        Name* it = At<Name*>(params, 0x58);
+        Name* end = it + count;
+        do {
+            At<u32>(frame, 0) = (u32)LookupName632F00(names, (u64)it++, 3);
             PushSlot((u8*)self + 0x2F8, frame);
-            u64 t5 = l1 - 0x18ull;
-            if (l1 == 0x18ull) {
-                break;
-            }
-            l0 = (u64)l0 + 0x18;
-            l1 = t5;
-        }
+        } while (it != end);
     }
-    u8* t8 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk9C & 0x1FFFFu)]);
-    u64 v19 = At<u64>(t8, 0);
-    u8* v20 = At<u8*>(v19, 0);
-    Floats2f r10 = ((Floats2f (*)(u64))At<u64>(v20, 0x10))(v19);
-    SetBlend(v19, 0.0f, r10.f1);
-    u64 r12 = Fn_7100B5B394(self, a1);
-    return r12;
+    u64 blended = At<u64>(&((Elem10*)(a1 + 0x570160))[self->mUnk9C & 0x1FFFF], 0);
+    Floats2f range = ((Floats2f (*)(u64))At<u64>(At<u8*>(blended, 0), 0x10))(blended);
+    SetBlend(blended, 0.0f, range.f1);
+    return Fn_7100B5B394(self, a1);
 }

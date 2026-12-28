@@ -89,7 +89,7 @@ Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einan
 gespeichert wurde.
 
 **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter. Im Original gibt es das nicht.
-**Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen.
+**Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen. Die Schatten der Felsen wandern mit der Sonne.
 
 ## Paket mit Launcher (Windows und Linux)
 

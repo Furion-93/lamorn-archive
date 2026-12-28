@@ -2,57 +2,52 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-
 u64 Fn_7100D97FF8(u64) __asm__("Fn_7100D97FF8");
 u64 Fn_7100D98000(u64) __asm__("Fn_7100D98000");
-void HolderD97F8C_WriteSpan(void*, void*, void*, u64, u64) __asm__("_ZN12HolderD97F8C9WriteSpanEmPK10SpanD97F8C");
+void HolderD97F8C_WriteSpan(void*, void*, void*) __asm__("_ZN12HolderD97F8C9WriteSpanEmPK10SpanD97F8C");
 u64 MaskedChildSet_Find(u64, u64) __asm__("_ZN14MaskedChildSet4FindEi");
 
 struct ObjD97E90 {
     u64 mUnk00;  // 0x00
 };
 
-u32 InitD97E90(ObjD97E90* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5);
+bool InitD97E90(ObjD97E90* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5);
 
 // 0x7100D97E90
-u32 InitD97E90(ObjD97E90* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5) {
+bool InitD97E90(ObjD97E90* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5) {
     alignas(16) u8 frame[0x10];
-    u64 r0 = MaskedChildSet_Find(a3, (u64)At<u32>(a4, 0x4));
-    u64 m23;
-    if (r0 != 0) {
-        u64 r1 = Fn_7100D97FF8(r0);
-        u64 r2 = Fn_7100D98000(r0);
-        u32 v1 = At<u32>(r1, 0);
-        u32 t0 = v1 - 5;
-        u32 v2 = At<u32>(r2, 0);
-        u32 m10;
-        if ((v1 == v2) ? ((u32)(t0 + 4) < t0) : 0) {
-            u64 v3 = self->mUnk00;
-            At<u32>(frame, 0) = v1;
-            At<u64>(frame, 0x4) = 0;
-            u64 v4 = At<u64>(a5, 0);
-            At<u32>(frame, 0xC) = 0;
-            ((void (*)(u64, u64, void*))VtableEntry(v3, 0x38))(v3, v4, frame);
-            u8* v7 = At<u8*>(a5, 0);
-            u64 v8 = At<u64>(r1, 0x8);
-            u64 v9 = (u64)(s32)At<u32>(r1, 0);
-            At<u64>(frame, 0) = v8;
-            At<u64>(frame, 0x8) = v9;
-            HolderD97F8C_WriteSpan(self, v7 + 0x2, frame, JUNK_X(3), JUNK_X(4));
-            u8* v10 = At<u8*>(a5, 0);
-            u64 v11 = At<u64>(r2, 0x8);
-            u64 v12 = (u64)(s32)At<u32>(r2, 0);
-            At<u64>(frame, 0) = v11;
-            At<u64>(frame, 0x8) = v12;
-            HolderD97F8C_WriteSpan(self, v10 + 0x4, frame, JUNK_X(3), JUNK_X(4));
-            m10 = 1;
+    u64 child = MaskedChildSet_Find(a3, (u64)At<u32>(a4, 0x4));
+    u64 ok;
+    if (child != 0) {
+        u64 first = Fn_7100D97FF8(child);
+        u64 second = Fn_7100D98000(child);
+        u32 size = At<u32>(first, 0);
+        if (size != At<u32>(second, 0) || (u32)(size - 5) < 0xFFFFFFFC) {
+            ok = 0;
         } else {
-            m10 = 0;
+            u64 target = self->mUnk00;
+            At<u32>(frame, 0) = size;
+            At<u64>(frame, 0x4) = 0;
+            At<u32>(frame, 0xC) = 0;
+            ((void (*)(u64, u64, void*))VtableEntry(target, 0x38))(target, At<u64>(a5, 0), frame);
+            {
+                u8* to = At<u8*>(a5, 0) + 0x2;
+                u64 data = At<u64>(first, 0x8);
+                s64 length = At<s32>(first, 0);
+                At<u64>(frame, 0) = data;
+                At<s64>(frame, 0x8) = length;
+                HolderD97F8C_WriteSpan(self, to, frame);
+            }
+            {
+                u8* to = At<u8*>(a5, 0) + 0x4;
+                u64 data = At<u64>(second, 0x8);
+                s64 length = At<s32>(second, 0);
+                At<u64>(frame, 0) = data;
+                At<s64>(frame, 0x8) = length;
+                HolderD97F8C_WriteSpan(self, to, frame);
+            }
+            ok = 1;
         }
-        m23 = (u64)m10;
     }
-    return (r0 != 0) & (u32)m23;
+    return (child != 0) & (u32)ok;
 }

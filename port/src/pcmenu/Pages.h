@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "port/Achievements.h"
 #include "port/Profiles.h"
 #include "Texts.h"
 #include "port/FreeGame.h"
@@ -32,8 +33,8 @@ constexpr int kTitleRows = 25;  // of the bike's list of titles: 24 at a time an
 constexpr int kDareRows = 8;  // the records of port/Challenges.h: a time for each course, then three feats
 constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas
 enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kDesignRow = kListRow + kListRows, kTitlesRow, kKmRow, kTimeRow, kSpeedRow, kDareRow /* courses, jump, drift, row */, kTitleRow = kDareRow + kDareRows,
-       kActions = kTitleRow + kTitleRows };
-constexpr int kPages = 15;  // the list of categories, then the categories
+       kAchRow = kTitleRow + kTitleRows, kActions = kAchRow + achievements::kRows };
+constexpr int kPages = 16;  // the list of categories, then the categories
 
 enum class Row { Head, Setting, Bind, Action, Go };
 struct Entry {
@@ -57,6 +58,7 @@ inline std::string LabelKey(const std::string& s) { return "Port_" + s; }
 inline std::string TipKey(const std::string& s, bool title) { return "Port_" + s + (title ? "_TipT" : "_TipP"); }
 std::string LogKey(int row);  // Entry::label and tip of a row of "RadioLog"
 std::string ListKey(int row);  // and of "RandoList"
+std::string AchKey(int row);  // and of "Achievements"
 std::string TitleKey(int row);  // and of the titles of the radio
 std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar
 bool ValueOf(const std::string& key, Row* row, int* n);

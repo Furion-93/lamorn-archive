@@ -145,6 +145,7 @@ bool GAME mp4x_ground(u8* world, const float from[3], float length, float* heigh
 void GAME mp4x_weather_cover(u8* world, const double* at) {
     const float p[3] = {(float)at[0], (float)at[1], (float)at[2]};
     port::weather::Move(p);
+    port::daytime::UpdateRelief(p, RayDown, world);
     port::weather::UpdateCover(p, RayDown, world);
 }
 

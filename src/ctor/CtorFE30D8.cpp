@@ -21,62 +21,37 @@ struct ObjFE30D8 {
 void InitFE30D8(ObjFE30D8* self, u64 a1, u8* a2);
 
 // 0x7100FE30D8
-void InitFE30D8(ObjFE30D8* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x49435456:  // 'ICTV'  // cold
-            HandleICTV(self);  // cold
-            break;  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            HandleACTV(self);  // cold
-            return;  // cold
-        case 0x78D127A2: {  // cold
-            u32 t1 = self->mUnk1C & 0xF8u;  // cold
-            u64 m5;  // cold
-            if (t1 != 0xD8u) {  // cold
-                m5 = (u64)self;  // cold
-            } else {  // cold
-                u32 v4 = self->mUnk88;  // cold
-                u64 m4;  // cold
-                if (v4 == 0) {  // cold
-                    m4 = (u64)self;  // cold
-                } else {  // cold
-                    u64 r6 = HolderFE3A9C_Reset(self);  // cold
-                    self->mUnk88 = 0;  // cold
-                    m4 = r6;  // cold
-                }  // cold
-                m5 = m4;  // cold
-            }  // cold
-            return;  // cold
-        }  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            Node55868C_ClearPending(self);  // cold
-            return;  // cold
-        case 0xB31AE5E3: {  // cold
-            u32 t0 = self->mUnk1C & 0xF8u;  // cold
-            u64 m2;  // cold
-            if (t0 != 0xD8u) {  // cold
-                m2 = (u64)self;  // cold
-            } else {  // cold
-                u32 v2 = self->mUnk88;  // cold
-                u64 m0;  // cold
-                if (v2 != 0) {  // cold
-                    m0 = (u64)self;  // cold
-                } else {  // cold
-                    u64 r0 = Fn_7100FE393C(self, a1);  // cold
-                    self->mUnk88 = 1;  // cold
-                    m0 = r0;  // cold
-                }  // cold
-                m2 = m0;  // cold
-            }  // cold
-            return;  // cold
-        }  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            ActivateObject3C29A0(self);  // cold
-            return;  // cold
-        case 0x5844454C:  // 'XDEL'  // cold
-            Fn_7100FE3238(self);  // cold
-            return;  // cold
+[[gnu::cold]] void InitFE30D8(ObjFE30D8* self, u64 a1, u8* a2) {
+    switch (At<u32>(a2, 0x40)) {
+        case 0x49435456:  // 'ICTV'
+            HandleICTV(self);
+            break;
+        case 0x41435456:  // 'ACTV'
+            HandleACTV(self);
+            return;
+        case 0x78D127A2: {
+            if ((self->mUnk1C & 0xF8) == 0xD8 && self->mUnk88 != 0) {
+                HolderFE3A9C_Reset(self);
+                self->mUnk88 = 0;
+            }
+            return;
+        }
+        case 0x49434D50:  // 'ICMP'
+            Node55868C_ClearPending(self);
+            return;
+        case 0xB31AE5E3: {
+            if ((self->mUnk1C & 0xF8) == 0xD8 && self->mUnk88 == 0) {
+                Fn_7100FE393C(self, a1);
+                self->mUnk88 = 1;
+            }
+            return;
+        }
+        case 0x41434D50:  // 'ACMP'
+            ActivateObject3C29A0(self);
+            return;
+        case 0x5844454C:  // 'XDEL'
+            Fn_7100FE3238(self);
+            return;
         default:
             Fn_710042FD18(self);
             return;

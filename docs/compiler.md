@@ -2406,3 +2406,67 @@ Die häufigsten Ursachen, jede an vielen Entwürfen bestätigt:
   mit `__builtin_memcpy(&slot, a2, 12)`, nur einer setzt `set = true` (0x71004EFF20).
 - *Noch offen:* `b.ne` hinaus und `b` zurück am Ende einer Schleife, wo wir `b.eq` zurück bekommen (0x71010DA194,
   0x71010DDE84).
+
+### Vierzehnte Runde
+
+50 Funktionen. Der größte Fund ist die Schleife mit Byte-Zähler.
+
+- *`lsl x24, x8, #2` vor der Schleife, `add x23, x23, #4` / `subs x24, x24, #4` / `b.ne` am Ende:* Das ist kein
+  Zähler im Quelltext, sondern ein gewöhnlicher Zeigerbereich. LLVM macht aus dem Endzeiger selbst den Byte-Zähler.
+  Wer den Zähler von Hand schreibt (`left = count << 2`), bekommt `mov w9, #4` / `sub` oder `neg` / `adds`:
+
+  ```cpp
+  u32* it = (u32*)self->mUnk98;
+  EntityEntry* table = ((EntityWorld*)a1)->mEntries;
+  for (u32* end = it + (s32)self->mUnk90; it != end; ++it) {
+      EntityBase* e = FindLiveEntityIn(table, *it);
+      if (!e || At<u64>(e, 0x20) == 0)
+          continue;
+      ...
+  }
+  ```
+
+  Fehlschläge gehen mit `continue` weiter, nicht mit einer Kopie des Schleifenendes je Zweig. Steht `it` vor `table`,
+  bekommt der Zeiger das kleinere Register. Meist gehört `[[gnu::cold]]` an die Funktion, und der Rückgabetyp ist
+  `void` (0x7100F927F0, 0x7100F9B130, 0x7100F4E198, 0x710085F7D0, 0x7100A6AF30, 0x7100EC9530, 0x7100596640).
+- *Der Zeiger wird erst nach dem Aufruf erhöht, direkt vor `subs`:* `it++` steht im Argument des ersten Aufrufs, die
+  Schleife ist ein `do … while (it != end)` (0x7100B5AFB0).
+- *Suche mit eigenem Byte-Zähler und `mov it, end` beim Fehlschlag:* Hier steht der Zähler doch im Quelltext:
+
+  ```cpp
+  Entry* end = it + count;
+  if (count) {
+      s64 left = count * (s32)sizeof(Entry);  // count 100
+      while (it->mKey != key) {
+          ++it;
+          left -= sizeof(Entry);
+          if (!left) {
+              it = end;
+              break;
+          }
+      }
+  }
+  flag = it != end;
+  ```
+
+  Zwei Fehlschläge davor ordnen sich nach fallendem Zähler, `// count 500` und `// count 200` (0x7100703F5C,
+  0x7100F2C520, 0x7100F2C598, 0x7100F2C610, 0x7100F2C698, 0x7100F2CE20).
+- *`[[gnu::cold]]` zusammen mit Marken:* Die Funktion wird auf Größe übersetzt, die Marken ordnen trotzdem die Blöcke.
+  Kurze Enden (`and` / `ret`) werden dann nicht in jeden Zweig kopiert, der Sprung zum gemeinsamen Ende bleibt.
+- *Leerer Block, nur `b` zum gemeinsamen Ende:* Ein Wert bleibt auf diesem Weg ungesetzt. Als Quelltext
+  `else { asm("" : "=r"(flag));  // cold }` (0x7100DC2488, 0x7100DC25C0, 0x7100F64794).
+- *`and w3, w19, #1` in der Schleife, obwohl davor schon `and w24, w2, #1` steht:* Der Parameter ist ein `bool` und
+  geht auch als `bool` in den Aufruf. Mit `u32` und `& 1` wird nur einmal maskiert (0x710085F7D0). Ein
+  `bool`-Parameter gibt auch `tst` / `fcsel ne` statt `cmp` (0x710080E650).
+- *Zwei `str` derselben Zahl in Nachbarfelder statt `stp`:* `asm("" : "+w"(sum));` dazwischen (0x7100A171F4).
+- *`mov x0, x19` am Ende einer Zuweisung:* Die Funktion gibt `self` zurück (0x7100961728, 0x7100A2A608).
+- *Rückgabe von 16 Byte mit Sprung in die gerufene Funktion:* Rückgabetyp `unsigned __int128`. Mit einem Struct aus
+  zwei `u64` bleibt der Aufruf ein `bl` (0x7100762C9C).
+- *Rückgabe `Wert | 1 << 32` und im leeren Fall ein unbestimmtes unteres Wort:* ein Struct `{u32 mValue; bool mHas;}`,
+  im leeren Fall wird nur `mHas` gesetzt (0x71008D3A60).
+- *Schleife, die ein Paar aus dem Aufruf wieder hineingibt:* `Pair2 at = {first, (u64)self};` und
+  `at = F(self, at.x, at.y);`, bis `at.x` null ist (0x710099DFBC).
+- *`x0` oder `w0` als Operand vorn (`add w22, w0, w22`):* Die gerufene Funktion ist mit `s32` statt `u64`
+  deklariert. Die Umwandlung nach dem Aufruf vertauscht sonst die Reihenfolge (0x71008D3A60).
+- *Sprungketten:* Die `case` stehen in der Reihenfolge der Aufrufe im Original (0x7100FE30D8, 0x7100FCCBB8,
+  0x7100FE43D8, 0x7100974B3C).

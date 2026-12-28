@@ -1,4 +1,7 @@
 #pragma once
+#include <climits>
+#include <cstdint>
+#include <vector>
 // "Time of Day in Sol Valley" of the PC settings: the game's desert has one and the same afternoon. Here the sun moves, evening and night come, with
 // stars and a moon. Only the picture: the light of the level is baked, so shadows of rocks stay where they are. launcher/Weather.cpp says where
 // Samus is and draws, src/nvn/SkyPass.inc is the picture.
@@ -26,8 +29,30 @@ private:
     float mAngle = 60, mOpen = 0, mTime = 0;
 };
 
+// The land around her as heights, from the game's own rays: what stands between a place and the sun throws its shadow there, also from outside the picture.
+// The cells stay at their places in the world, as those of weather::Cover do
+class Relief {
+public:
+    static constexpr int kSize = 256;      // a power of two
+    static constexpr float kCell = 6;        // meters: 768 in each direction
+    static constexpr float kAbove = 500, kLength = 900;  // a ray starts this far above her
+    static constexpr float kNone = -1e9f;    // not known, or nothing there
+    using Ray = bool (*)(void* world, const float from[3], float length, float* height);
+    Relief();
+    void Forget();
+    bool Step(const float at[3], Ray ray, void* world, int rays);  // the nearest unknown cells first, then all again, slowly. true: one changed
+    const std::vector<float>& Heights() const { return mHeight; }
+
+private:
+    std::vector<float> mHeight;
+    std::vector<int> mCell;  // two each: which one of the world; INT_MIN: none
+    int mAgain = 0, mX = INT_MIN, mZ = INT_MIN;  // the middle, once all is known around it
+};
+
 // The running game. Update: the thread that steps the world; Current: any other, false: nothing to draw
 void Update(float seconds, bool outside);
 bool Current(Sky* sky);
+void UpdateRelief(const float at[3], Relief::Ray ray, void* world);  // after Update; does nothing without a time of day
+bool ReliefNow(uint32_t* version, std::vector<float>* heights, float middle[2]);  // false: still that version
 
 }  // namespace port::daytime

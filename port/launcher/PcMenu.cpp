@@ -352,6 +352,8 @@ bool OurOption(u8* message, u8* world) {
             EditSeed();
         } else if (n == kNewSeedRow) {
             settings::NewSeed();
+        } else if (n >= kAchRow) {
+            return true;  // only to be read
         } else if (n >= kTitleRow) {
             PressTitle(n - kTitleRow);
         } else if (n == kTitlesRow) {
@@ -470,6 +472,7 @@ std::u16string Value(Row row, int n) {
             return Fitted(s, lang);
         }
         if (n == kNewSeedRow) return u"";
+        if (n >= kAchRow) return Fitted(port::achievements::LineOf(n - kAchRow, lang).value, lang);
         if (n >= kDesignRow) return BikeValue(n, lang);
         if (n >= kLogRow) return u"";  // LogText, ListText
         if (n == kGoalsRow) return u"";
@@ -687,6 +690,18 @@ bool ListText(const std::string& key, std::u16string* out) {
     return false;
 }
 
+// the page of the achievements: label and description of a row
+bool AchText(const std::string& key, std::u16string* out) {
+    if (key.compare(0, 8, "Port_Ach") || key.size() < 9 || key[8] < '0' || key[8] > '9') return false;
+    size_t digits = 0;
+    const int row = std::stoi(key.substr(8), &digits);
+    const std::string end = key.substr(8 + digits);
+    const Lang lang = Language();
+    const port::achievements::Line line = port::achievements::LineOf(row, lang);
+    *out = Fitted(end.empty() ? line.label : end == "_TipP" ? Wrap(line.tip, lang) : line.tip, lang);
+    return true;
+}
+
 void Upper(std::u16string* s) {
     for (char16_t& c : *s)
         if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xF6) || (c >= 0xF8 && c <= 0xFC)) {
@@ -703,7 +718,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         *out = LogText(part, n, in);
         return true;
     }
-    if (ListText(key, out)) return true;
+    if (ListText(key, out) || AchText(key, out)) return true;
     if (!BikeSource(key).empty()) return *out = in, true;
     if (key == "HUD_ViolaSpeedLimitedArea") return *out = settings::Value(settings::BikeLimit) ? in : u"", true;
     if (const int title = TitleRowOf(key); title >= 0) {

@@ -18,6 +18,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Schwer** ist von Anfang an wählbar, für ein neues und in einem laufenden Spiel
 - **Randomizer:** progressive Schüsse (ab Werk aus), Verbesserungen besser auf die Gebiete verteilt, zwei Schreine einer Sorte geben
   nicht mehr denselben Fund, der Ball springt mit jeder Bombe
+- **Erfolge:** 40 für die Geschichte des Originals, mit einer Seite in den PC-Einstellungen. Was ein vorhandener Spielstand schon erreicht
+  hat, wird beim Laden freigeschaltet. Freies Spiel, Randomizer, Boss-Rush und „Nach der Story“ zählen nicht. Die Boss-Erfolge wurden noch
+  nicht im echten Spiel errungen
 
 **Eine Seite für die Vi-O-La im Pausemenü**
 - Alle acht Designs von Anfang an, Lack und Leuchtfarbe nach Wahl, Lichtspur, Fahrprofile, vier weitere Kameras, und das Tempolimit lässt
@@ -27,7 +30,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Fahrtenbuch** mit Strecke, Zeit und Höchsttempo
 
 **Bild und Menüs**
-- **Tageszeit im Sol-Tal:** wechselnd oder immer Tag, Abend, Nacht oder Morgen. Ab Werk aus. Die Schatten der Felsen wandern nicht mit
+- **Tageszeit im Sol-Tal:** wechselnd oder immer Tag, Abend, Nacht oder Morgen. Ab Werk aus. Die Schatten der Felsen und
+  Dünen wandern mit Sonne und Mond
 - **Wetter im Sol-Tal:** kein Rauschen mehr auf den fernen Bergen, Sand und Regen springen beim Fahren nicht mehr
 - **Vulkan** erstellt die Shader eines neuen Raums in besserer Reihenfolge, Fehlendes sollte also früher erscheinen. Auf einer echten
   Grafikkarte noch nicht gemessen
@@ -41,7 +45,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - Nach einer Schnellreise von der Speicherstation im Sol-Tal läuft deren Musik nicht mehr endlos weiter
 
 **Dekompilation**
-- 5.602 Funktionen mehr stimmen Byte für Byte (jetzt 71.279)
+- 5.652 Funktionen mehr stimmen Byte für Byte (jetzt 71.329)
 - Die meisten Bereiche des Codes haben jetzt lesbare Namen und Typen: Welt, Zeichnen, Physik, Laden, Skripte, Schaden, Steuerung, Ton,
   Animation, Effekte und weitere. Die meisten Namen sind geraten
 

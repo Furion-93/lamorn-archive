@@ -4959,6 +4959,46 @@ static void Run() {
             CHECK(part(1, 500, 216, 0) < part(0, 500, 216, 0) / 2 && part(1, 500, 216, 2) * 10 > part(1, 500, 216, 0) * 7 && part(1, 710, 210, 1) > 210);
             CHECK(std::abs(part(0, 100, 216, 2) - part(0, 101, 217, 2)) <= 1);
         }
+        // shadows of the land: a wall in the west whose shadow the game has painted is too low for the sun at noon: the sand gets lighter than without it.
+        // One in the east throws a shadow only in the morning
+        {
+            using namespace port::daytime;
+            int green[3][2];
+            for (int land = 0; land < 3; land++) {
+                port::settings::SetPosition(port::settings::DayTime, 0);
+                const float at[3] = {10, 2, 10};
+                const auto nothing = [](void*, const float*, float, float*) { return false; };
+                const auto west = [](void*, const float f[3], float, float* h) { return *h = f[0] < -30 ? 30.0f : 0.0f, true; };
+                const auto east = [](void*, const float f[3], float, float* h) { return *h = f[0] > 50 ? 60.0f : 0.0f, true; };
+                for (int i = 0; i < 20; i++) Update(0.1f, true);
+                UpdateRelief(at, nothing, nullptr);  // forgets
+                port::settings::SetPosition(port::settings::DayTime, kDay);
+                for (int i = 0; i < 20; i++) Update(0.1f, true);
+                for (int i = 0; i < 160; i++) UpdateRelief(at, land == 0 ? nothing : land == 1 ? west : east, nullptr);
+                for (int morning = 0; morning < 2; morning++) {
+                    Clock clock;
+                    for (int i = 0; i < 200; i++) clock.Step(0.1f, morning ? kMorning : kDay, true);
+                    const float sand[4] = {0.4f, 0.2f, 0.1f, 1};
+                    nvnCommandBufferBeginRecording(&cb);
+                    nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                    nvnCommandBufferClearColor(&cb, 0, sand, 0xF);
+                    nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);
+                    nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                    const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+                    port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, clock.Now());
+                    cmds = nvnCommandBufferEndRecording(&cb);
+                    nvnQueueSubmitCommands(&queue, 1, &cmds);
+                    uint32_t texel = 0;
+                    const CopyRegion middle{384, 216, 0, 1, 1, 1};
+                    nvnTextureReadTexels(&wide, nullptr, &middle, &texel);
+                    green[land][morning] = (int)(texel >> 8 & 0xFF);
+                }
+            }
+            port::settings::SetPosition(port::settings::DayTime, 0);
+            std::printf("shadows of the land: open %d %d, wall in the west %d %d, in the east %d %d\n", green[0][0], green[0][1], green[1][0], green[1][1], green[2][0], green[2][1]);
+            CHECK(std::abs(green[0][0] - 51) <= 2 && green[1][0] * 10 > green[0][0] * 13 && std::abs(green[2][0] - green[0][0]) <= 2);
+            CHECK(green[2][1] * 10 < green[0][1] * 9);
+        }
         // shadows of clouds end before the far mountains: 10 km away the depth cannot tell their places, each pixel got a shade of its own
         {
             nvnCommandBufferBeginRecording(&cb);

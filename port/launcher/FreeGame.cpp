@@ -20,7 +20,9 @@
 #include <utility>
 #include <system_error>
 
+#include "Bosses.h"
 #include "SaveSlots.h"
+#include "port/Achievements.h"
 #include "port/BikeLog.h"
 #include "port/BikeRadio.h"
 #include "port/Challenges.h"
@@ -1431,6 +1433,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
 
 #include "Horde.inc"
 #include "Challenges.inc"
+#include "Achievements.inc"
 
 // ============================================================================ each frame
 
@@ -1535,6 +1538,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         mp4x_bossrush_frame(world, seconds);
         if (!freegame::Active()) MarkCrystals(world);
         Challenges(world, seconds);
+        Achievements(world, seconds);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
 }
@@ -1562,7 +1566,7 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
 
 void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* holder, u8* world, const u8* places, bool flag, float health) {
     if (health < 0.001f && freegame::Active()) Fallen(holder, world);
-    if (health < 0.001f) DareFallen(holder, world);
+    if (health < 0.001f) DareFallen(holder, world), AchFallen(holder, world);
     __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(holder, world, places, flag, health);
 }
 

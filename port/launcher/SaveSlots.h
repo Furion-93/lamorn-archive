@@ -22,7 +22,8 @@ const char* MarkOf(uint32_t state);       // in Randomizer.cpp: how it was saved
 std::string RoundOf(uint32_t state);      // in Randomizer.cpp: what it knows about a save, as bytes
 void SetRoundOf(uint32_t state, const std::string& bytes);
 
-int Slot();  // the one she plays in, 0-9; -1: none yet
+int Slot();  // the one she plays in, 0-9; -1: none yet. A new game has none before its first save: until then the one before it
+int Seen();  // goes up with each save and each load: Slot() is then the one of the running game
 
 // ---- for PcMenu.cpp: the list of the page
 void RowFocused(uint8_t* list, uint8_t* world);

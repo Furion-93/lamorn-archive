@@ -26,98 +26,81 @@ struct ObjF63880 {
 u64 InitF63880(ObjF63880* self, u8* a1, f32 f0);
 
 // 0x7100F63880
-u64 InitF63880(ObjF63880* self, u8* a1, f32 f0) {
-    u64 v0 = self->mUnkC0;
-    u64 m4;
-    if (v0 == 0) {
-        m4 = v0;
+u64 InitF63880(ObjF63880* self, u8* a1, f32 f0) {  // hot 100
+    u64 first = self->mUnkC0;
+    u64 last;
+    if (first == 0) {
+        last = first;
     } else {
-        u64 r0 = ((u64 (*)(u64, f32))VtableEntry(v0, 0x30))(v0, f0);
-        m4 = r0;
+        last = (((u64 (*)(u64, f32))VtableEntry(first, 0x30))(first, f0));
     }
-    u64 v3 = (u64)(s32)self->mUnkD0;
-    if ((u32)v3 != 0) {
-        u64 v4 = self->mUnkD8;
-        u64 l0 = m4;
-        u64 l1 = v4;
-        u64 l2 = v3 << 4;
+    u64 count = (u64)(s32)self->mUnkD0;
+    if ((u32)count != 0) {
+        struct Item {
+            u8 mData[16];
+        };
+        Item* it = (Item*)(self->mUnkD8);
+        Item* end = it + (s64)(s32)count;
         for (;;) {
-            u64 v5 = At<u64>(l1, 0);
-            u64 m6;
-            if (v5 == 0) {
-                m6 = v5;
+            u64 object = At<u64>((u64)it, 0);
+            if (object == 0) {
+                last = object;
             } else {
-                u64 r1 = ((u64 (*)(u64, void*, f32))VtableEntry(v5, 0x70))(v5, a1, f0);
-                m6 = r1;
+                last = ((u64 (*)(u64, void*, f32))VtableEntry(object, 0x70))(object, a1, f0);  // count 20000
             }
-            u64 t1 = l2 - 0x10ull;
-            if (l2 == 0x10ull) {
+            if (it + 1 == end)
                 break;
-            }
-            l0 = m6;
-            l1 = (u64)l1 + 0x10;
-            l2 = t1;
+            it = it + 1;
         }
     }
-    u32 v8 = self->mUnkB4;
-    u8* t4 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v8 & 0x1FFFFu)]);
-    u64 v9 = At<u64>(t4, 0);
-    u64 r2 = ((u64 (*)(u64))VtableEntry(v9, 0x10))(v9);
-    u32 v12 = At<u32>(v9, 0x38);
-    u64 m41;
-    if ((u32)(v12 + 1) == 0) {
+    u32 ownerId = self->mUnkB4;
+    u64 owner = At<u64>(((u8*)((u64)&((Elem10*)(a1 + 0x570160))[ownerId & 0x1FFFF])), 0);
+    u64 ownerType = ((u64 (*)(u64))VtableEntry(owner, 0x10))(owner);
+    u32 handle = At<u32>(owner, 0x38);
+    u64 result;
+    if (handle == 0xFFFFFFFF) {
         self->mUnk3D0 = 0;
-        m41 = r2;
+        result = ownerType;
     } else {
-        u8* t7 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v12 & 0x1FFFFu)]);
-        u64 v13 = At<u64>(t7, 0);
-        u64 m34;
-        if (v13 == 0) {
+        u64 e = At<u64>(((u8*)((u64)&((Elem10*)(a1 + 0x570160))[handle & 0x1FFFF])), 0);
+        if (e == 0) {
             self->mUnk3D0 = 0;
-            m34 = r2;
+            result = ownerType;
         } else {
-            u32 v14 = At<u32>(v13, 0x18);
-            u64 m27;
-            if (v14 != v12) {
+            if (At<u32>(e, 0x18) != handle) {
                 self->mUnk3D0 = 0;
-                m27 = r2;
+                result = ownerType;
             } else {
-                u32 v15 = At<u8>(v13, 0x1C);
-                u64 m20;
-                if ((v15 & 6) != 2) {
+                if ((At<u8>(e, 0x1C) & 6) != 2) {
                     self->mUnk3D0 = 0;
-                    m20 = r2;
+                    result = ownerType;
                 } else {
-                    u8* v16 = At<u8*>(v13, 0);
-                    u64 r3 = ((u64 (*)(u64))At<u64>(v16, 0x10))(v13);
-                    if ((u32)r3 != 0xC0366DC7u) {
+                    u64 type = ((u64 (*)(u64))At<u64>(At<u8*>(e, 0), 0x10))(e);
+                    if ((u32)type != 0xC0366DC7) {
                         self->mUnk3D0 = 0;
                     } else {
-                        if ((At<u8>(v13, 0x1C) & 0xF8u) != 0xD8u) {
+                        if ((At<u8>(e, 0x1C) & 0xF8) != 0xD8) {
                             self->mUnk3D0 = 0;
                         } else {
-                            u8* v19 = (u8*)self->mUnk20;
-                            void* m10;
-                            if (v19 != 0) {
-                                m10 = v19 + 0x18;  // cold
+                            u8* params = (u8*)self->mUnk20;
+                            void* id;
+                            if (params != 0) {
+                                id = params + 0x18;  // cold
                             } else {
-                                m10 = kNoParam;
+                                id = kNoParam;
                             }
-                            u32 v20 = At<u32>(m10, 0);
-                            if (At<u32>(v13, 0x9C) != v20) {
+                            u32 wanted = At<u32>(id, 0);
+                            if (At<u32>(e, 0x9C) != wanted) {
                                 self->mUnk3D0 = 0;
                             } else {
                                 At<f32>(self, 0x3D0) = At<f32>(self, 0x3D0) + f0;
                             }
                         }
                     }
-                    m20 = r3;
+                    result = type;
                 }
-                m27 = m20;
             }
-            m34 = m27;
         }
-        m41 = m34;
     }
-    return m41;
+    return result;
 }

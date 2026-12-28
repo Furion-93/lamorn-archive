@@ -31,6 +31,7 @@
 #include <string>
 #include <vector>
 
+#include "Bosses.h"
 #include "nvn/nvn_port.h"
 #include "port/Looks.h"
 #include "port/Message.h"
@@ -576,6 +577,11 @@ u32 __wrap_Fn_7101214F48(u8* bike) { return gRun.mounts ? 1 : __real_Fn_7101214F
 void __wrap_Fn_71012162C4(u8* bike) { gRun.mounts = false, __real_Fn_71012162C4(bike); }
 
 bool mp4x_bossrush_on() { return On(); }
+BossPlace mp4x_boss_place(int n) {
+    const auto& b = kBosses[n];
+    const bool variable = !b.beaten.Is(kNone.bytes);
+    return {b.room.bytes, b.next.bytes, b.leaves.bytes, variable ? b.beaten.bytes : nullptr, b.value, b.roams};
+}
 bool mp4x_bossrush_skips() { return On() && !(gRun.won && gRun.now + 1 >= (int)Order().size()) && gRun.now < (int)Order().size(); }
 bool mp4x_bossrush_can(bool run) { return On() && (run ? !gRunSave.empty() : gRun.there && !gRun.won && gRun.now < (int)Order().size() && !gFightSave.empty()); }
 void mp4x_bossrush_again(bool run) { gRun.again = true, gRun.againRun = run; }

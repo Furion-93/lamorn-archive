@@ -602,7 +602,9 @@ Read this before changing anything under port/.
     Switch. Byte-identical functions (O) can be declared void although callers use x0 (Fn_7100D4A48C:
     `str; str; ret`); no AArch64 comparison shows that;
     A lifted function also returns what it last stored in its variable `x0` (the lifter made some `void` whose
-    result is used: Fn_71001F1E48, whose missing `return 0` made good file reads look failed). `arg` in
+    result is used: Fn_71001F1E48, whose missing `return 0` made good file reads look failed). The forms with one variable per
+    value name the later ones x100, x200, ... (value * 100 + register): these count too (a component factory that gave
+    back its argument instead of the new object crashed the game while it loaded a level). `arg` in
     config/x86_results.txt: returns the first argument whatever it called;
   - integer division by zero gives 0 and INT_MIN / -1 gives INT_MIN; wide alignment claims are cut to 8;
   - va_start builds the AArch64 va_list; float -> int saturates (-fno-strict-float-cast-overflow);

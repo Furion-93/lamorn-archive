@@ -359,7 +359,8 @@ bool Initialize(const Config& config) {
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5_PLAYER_LED, "1");
-    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");  // keep reading the pad when the window has no focus
+    // The pad belongs to the window in front (an overlay over the game reads it, too): SDL's default, and its own variable
+    // SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 lets it play from behind.
     // Face buttons by position for every controller (Hid.cpp turns them into the Switch layout). SDL's default names
     // those of Nintendo controllers by their label, which would swap A / B and X / Y on a real Switch controller.
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");

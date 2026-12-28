@@ -31,6 +31,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 **Fehlerbehebungen**
 - Windows: Die automatischen Kopien des Spielstands wurden nach dem ersten Lauf nicht mehr erneuert, und Boss-Rush verlor die Optionen des Spiels
+- Controller zählen nur, solange das Fenster des Spiels vorn ist: Ein Overlay oder ein anderes Programm bewegt Samus nicht mehr
 
 **Dekompilierung**
 - Viele weitere Funktionen matchen, und große Teile des Codes sind leichter zu lesen: benannte Typen und Felder, gemeinsame Vektor- und

@@ -80,7 +80,9 @@ _POINTER_CALL = re.compile(r'^\s+(?:%[^=]* = )?(?:tail |musttail |notail )?call 
 _FLOAT = re.compile(r'\b(?:float|double)\b|<\d+ x ')
 _ATTRS = re.compile(r'(?= #\d+(?: |$)|(?<=\)) (?:comdat|align|personality|\{))')     # behind a definition's parameters
 _LOCAL = re.compile(r'\b(?:internal|private)\b')
-_REG_X0 = re.compile(r'ptr %x0(?:\.addr)?(?=,|$)')     # a lifted function's variable (or parameter) x0
+# a lifted function's variable (or parameter) x0; the forms with one variable per value call
+# the later ones x100, x200, ... (value * 100 + register)
+_REG_X0 = re.compile(r'ptr %x(?:0|[1-9]\d*00)(?:\.addr)?(?=,|$)')
 _NAME = re.compile(r'@("(?:[^"]*)"|[\w.$-]+)')
 # C/C++ runtime functions src/ calls with their own names: MinGW's, so Win64 convention. Scalars and
 # pointers only; what depends on `long` or varargs goes through port/launcher/Runtime.cpp instead.

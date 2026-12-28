@@ -515,7 +515,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Größe der Meldungen** (Seite Anzeige, 75 bis 200 %) gilt auch für die Leistungsanzeige.
 - **Pause im Hintergrund** (Seite System, an): Liegt ein anderes Fenster vorn, steht das Spiel still wie nach der HOME-Taste der Konsole: Bild,
   Ton, Vibration und die Uhr des Spiels (`port/Pause.h`). Es geht weiter, sobald das Fenster wieder vorn ist. Ebenso, wenn der zuletzt benutzte Controller
-  die Verbindung verliert, bis er wieder da ist oder eine Taste gedrückt wird. Laden und Speichern laufen vorher zu Ende.
+  die Verbindung verliert, bis er wieder da ist oder eine Taste gedrückt wird. Laden und Speichern laufen vorher zu Ende. Controller zählen nur, solange
+  das Fenster vorn ist, auch ohne diese Pause (`SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` hebt das auf).
 - **F12** speichert das Bild als PNG in `screenshots` neben dem Save-Ordner, ohne Meldungen und Leistungsanzeige.
 - **Schnellmenü**: F2 oder die gehaltene Minus-Taste öffnet links eine kleine Leiste, während das Spiel weiterläuft: Lautstärke, Qualität, Bildrate,
   Funksprüche, Anzeigen, Leistungsanzeige, Profil und Fotomodus. Eine kurz gedrückte Minus-Taste öffnet wie immer die Karte, nur erst beim Loslassen;

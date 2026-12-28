@@ -30,6 +30,7 @@ What changed for players and for people who work on the code. The newest changes
 
 **Fixes**
 - Windows: the automatic copies of the save were no longer renewed after the first run, and boss rush lost the game's options
+- Controllers count only while the game's window is in front, so an overlay or another program no longer moves Samus
 
 **Decompilation**
 - Many more functions match, and large parts of the code are easier to read: named types and fields, shared vector and matrix types

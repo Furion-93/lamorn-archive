@@ -17,11 +17,11 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 
 1. Download the package for Windows or Linux from the [releases](https://github.com/Furion-93/lamorn-archive/releases) and put it
    into a folder of its own.
-2. Start `Launcher.exe` (Linux: make the AppImage executable, then start it) and choose the folder of your own extracted game.
+2. Start `Launcher.exe` (Linux: make the AppImage executable, then start it) and choose the folder of your own extracted game, or drop a
+   `.nup` package of it on `Launcher.exe`.
 3. **Install**, then **Play**.
 
-From the next release on, the launcher also takes a `.nup` package of the game, and the packages carry what
-[RecompLauncher](https://recomplauncher.com) needs to set the game up. The project is not listed there yet.
+The packages also carry what [RecompLauncher](https://recomplauncher.com) needs to set the game up. The project is not listed there yet.
 
 This is a test version. Look at the [known problems](#known-problems) first; common questions are in the [FAQ](#faq). To work on the code
 instead, see [Getting started](#getting-started).
@@ -50,7 +50,7 @@ console; what changes is up to you.
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
 - Upscaling with AMD FSR 1 for slower graphics cards
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
-- Sol Valley with changing weather (clouds, dust, sandstorms, thunderstorms), and light shafts of the sun
+- Sol Valley with changing weather: clouds, and storms of sand or thunder that cross the desert; wet ground, and light shafts of the sun
 - Time of day in Sol Valley: day, evening, night, morning or a changing day, with stars, a moon and shadows that move along
 - Four quality levels and a search for the best one on your PC; F4 compares with the original picture
 
@@ -70,6 +70,8 @@ console; what changes is up to you.
 - Radio messages: listen, only read or turn off, with a log to read them again
 - 40 achievements for the original story, with a page that shows progress and date; an existing save gets what it has already reached
 - Difficulty Hard from the start, also in a running game
+- Chips at once (off by default): the Fire, Ice and Thunder Shot are built in where the chip is found
+- The pause menu opens where you left it, with an overview of goals, achievements and radio log; changed settings are marked
 
 **Vi-O-La** (a page of its own in the pause menu)
 - All eight designs from the start, without amiibo; paint and lights in colors of your choice, and a trail of light
@@ -101,6 +103,7 @@ console; what changes is up to you.
 - Checks your dump, sets the game up and starts it
 - Makes the Randomizer's list of places from your dump
 - Sets picture quality and renderer, restores earlier saves and writes error reports without game files
+- Updates itself if you want, and adds the game to Steam on Linux
 
 The PC version is still a test version, and not every feature has been tried in every area. Details (German):
 [docs/spielen.md](docs/spielen.md) and [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
@@ -133,7 +136,7 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.3.0:
+State of v0.4.0:
 
 - **First start and new areas:** the picture can stutter while shaders are compiled. A bar shows the progress, later visits are smoother
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
@@ -156,7 +159,7 @@ Switch 2 version does not work.
 
 <details><summary><b>Can I use an NSP or XCI file?</b></summary>
 
-Not directly. The launcher needs the extracted folders `exefs` (with `main`) and `romfs` side by side. Please understand that there is no
+Not directly. The launcher needs the extracted folders `exefs` (with `main`) and `romfs` side by side, or an unencrypted `.nup` package. Please understand that there is no
 help here with dumps or keys.
 </details>
 
@@ -187,7 +190,10 @@ a copy of a `save.bin` that is already there.
 <details><summary><b>How do I update?</b></summary>
 
 Windows: extract the new package over the old one. Linux: put the new AppImage into the same folder and remove the old one. Game files, saves
-and settings stay. The launcher does not look for updates and downloads nothing.
+and settings stay.
+
+From v0.4.0 on the launcher does this for you: when opened, it looks on GitHub for a newer version and asks before it downloads anything. Under
+"Updates" you can make it automatic, switch it off, or go back to the version before.
 </details>
 
 <details><summary><b>How is this different from a recompilation?</b></summary>

@@ -4,10 +4,12 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## Noch nicht veröffentlicht
+## v0.4.0 (2026-12-28)
+
+Wetter und Licht im Sol-Tal, ein aufgeräumtes Pausenmenü, `.nup`-Pakete: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.0).
 
 **Bild und Wetter**
-- **Sol Valley:** Bei wechselndem Wetter ist ein Sturm ein Ort: eine Staubfront oder eine dunkle Wolke mit Regen, die durch die Wüste zieht
+- **Sol-Tal:** Bei wechselndem Wetter ist ein Sturm ein Ort: eine Staubfront oder eine dunkle Wolke mit Regen, die durch die Wüste zieht
   und auf die man zu- oder von der man wegfahren kann. Blitze schlagen an einer Stelle ein, mit Licht, Schatten und späterem Donner. Einstellbar
   sind Häufigkeit und Stärke des Wetters und die Länge eines Tages
 - **Schatten und Boden:** Kleine Steine werfen Schatten, Hänge sind je nach Lage zur Sonne heller oder dunkler, Regen macht den Boden nass, und
@@ -25,6 +27,11 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   zwischen zwei Bossen über
 
 **Launcher**
+- **Aktualisiert sich selbst:** Beim Öffnen sieht er auf GitHub nach einer neueren Version und fragt, bevor er etwas lädt. Er prüft die
+  Prüfsumme der Datei, lässt Spieldateien, Spielstände und Einstellungen in Ruhe und hebt die vorige Version für den Rückweg auf. Auch
+  automatisch oder ganz abschaltbar
+- **Linux:** trägt das Spiel in Steam ein und beginnt auf einem Steam Deck mit passenden Einstellungen. Auf einem echten noch nicht
+  ausprobiert
 - Nimmt auch ein `.nup`-Paket des Spiels und prüft jede Datei darin
 - Unterstützung für [RecompLauncher](https://recomplauncher.com): Einrichten ohne Fenster, Einstellungen, Spielstände und Ordner. In
   RecompLauncher selbst noch nicht getestet
@@ -34,7 +41,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - Controller zählen nur, solange das Fenster des Spiels vorn ist: Ein Overlay oder ein anderes Programm bewegt Samus nicht mehr
 
 **Dekompilierung**
-- Viele weitere Funktionen matchen, und große Teile des Codes sind leichter zu lesen: benannte Typen und Felder, gemeinsame Vektor- und
+- 899 Funktionen mehr stimmen Byte für Byte (jetzt 72.228), und große Teile des Codes sind leichter zu lesen: benannte Typen und Felder, gemeinsame Vektor- und
   Matrixtypen
 
 ## v0.3.0 (28.12.2026)

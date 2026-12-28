@@ -4,7 +4,9 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## Not released yet
+## v0.4.0 (2026-12-28)
+
+Weather and light in Sol Valley, a tidier pause menu, `.nup` packages: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.0).
 
 **Picture and weather**
 - **Sol Valley:** with changing weather a storm is a place: a front of dust or a dark cloud with rain that crosses the desert and can be
@@ -24,6 +26,9 @@ What changed for players and for people who work on the code. The newest changes
   two bosses
 
 **Launcher**
+- **Updates itself:** when opened, it looks on GitHub for a newer version and asks before it downloads anything. It checks the file's checksum,
+  leaves game files, saves and settings alone, and keeps the version before for the way back. Can be set to automatic or off
+- **Linux:** adds the game to Steam, and starts with fitting settings on a Steam Deck. Not tried on a real one yet
 - Takes a `.nup` package of the game, too, and checks every file in it
 - Support for [RecompLauncher](https://recomplauncher.com): setup without a window, settings, saves and folders. Not tested in RecompLauncher
   itself yet
@@ -33,7 +38,7 @@ What changed for players and for people who work on the code. The newest changes
 - Controllers count only while the game's window is in front, so an overlay or another program no longer moves Samus
 
 **Decompilation**
-- Many more functions match, and large parts of the code are easier to read: named types and fields, shared vector and matrix types
+- 899 more functions match byte for byte (72,228 now), and large parts of the code are easier to read: named types and fields, shared vector and matrix types
 
 ## v0.3.0 (2026-12-28)
 

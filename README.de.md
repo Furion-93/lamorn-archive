@@ -18,11 +18,11 @@ Linux** mit eigenem Launcher.
 
 1. Lade das Paket für Windows oder Linux bei den [Releases](https://github.com/Furion-93/lamorn-archive/releases) herunter und leg es
    in einen eigenen Ordner.
-2. Starte `Launcher.exe` (Linux: das AppImage ausführbar machen, dann starten) und wähle den Ordner deines eigenen, entpackten Spiels.
+2. Starte `Launcher.exe` (Linux: das AppImage ausführbar machen, dann starten) und wähle den Ordner deines eigenen, entpackten Spiels,
+   oder zieh ein `.nup`-Paket davon auf `Launcher.exe`.
 3. **Installieren**, dann **Spielen**.
 
-Ab dem nächsten Release nimmt der Launcher auch ein `.nup`-Paket des Spiels, und die Pakete enthalten, was
-[RecompLauncher](https://recomplauncher.com) zum Einrichten braucht. Dort ist das Projekt noch nicht gelistet.
+Die Pakete enthalten auch, was [RecompLauncher](https://recomplauncher.com) zum Einrichten braucht. Dort ist das Projekt noch nicht gelistet.
 
 Das ist eine Testversion. Schau zuerst in die [bekannten Probleme](#bekannte-probleme), häufige Fragen stehen in der [FAQ](#faq). Willst
 du am Code arbeiten, geht es [hier](#loslegen) weiter.
@@ -51,7 +51,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
 - Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
-- Sol-Tal mit wechselndem Wetter (Wolken, Staub, Sandstürme, Gewitter), dazu Sonnenstrahlen
+- Sol-Tal mit wechselndem Wetter: Wolken, Sandstürme und Gewitter, die durch die Wüste ziehen, nasser Boden, dazu Sonnenstrahlen
 - Tageszeit im Sol-Tal: Tag, Abend, Nacht, Morgen oder ein wechselnder Tag, mit Sternen, Mond und Schatten, die mitwandern
 - Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
 
@@ -71,6 +71,8 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - 40 Erfolge für die Geschichte des Originals, mit einer Seite für Fortschritt und Datum; ein vorhandener Spielstand bekommt, was er schon
   erreicht hat
 - Schwierigkeitsgrad Schwer von Anfang an, auch in einem laufenden Spiel
+- Chips sofort (ab Werk aus): Feuer-, Eis- und Donnerschuss werden dort eingebaut, wo der Chip gefunden wird
+- Das Pausenmenü öffnet sich, wo du es verlassen hast, mit einer Übersicht über Ziele, Erfolge und Funkprotokoll; geänderte Werte sind markiert
 
 **Vi-O-La** (eigene Seite im Pausemenü)
 - Alle acht Designs von Anfang an, ohne amiibo; Lack und Lichter in Farben deiner Wahl, dazu eine Lichtspur
@@ -102,6 +104,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Prüft deinen Dump, richtet das Spiel ein und startet es
 - Erstellt aus deinem Dump die Liste der Plätze für den Randomizer
 - Stellt Bildqualität und Renderer ein, holt frühere Spielstände zurück und erstellt Fehlerberichte ohne Spieldateien
+- Aktualisiert sich auf Wunsch selbst und trägt das Spiel unter Linux in Steam ein
 
 Die PC-Version ist noch eine Testversion, nicht jede Funktion ist in jedem Gebiet erprobt. Einzelheiten:
 [docs/spielen.md](docs/spielen.md) und [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).
@@ -133,7 +136,7 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.3.0:
+Stand v0.4.0:
 
 - **Erster Start und neue Gebiete:** Das Bild kann ruckeln, solange Shader übersetzt werden. Ein Balken zeigt den Stand, später läuft es
   flüssiger
@@ -158,7 +161,7 @@ Switch-2-Version geht nicht.
 
 <details><summary><b>Kann ich eine NSP- oder XCI-Datei nehmen?</b></summary>
 
-Nicht direkt. Der Launcher braucht die entpackten Ordner `exefs` (mit `main`) und `romfs` nebeneinander. Hilfe zu Dumps oder Schlüsseln gibt
+Nicht direkt. Der Launcher braucht die entpackten Ordner `exefs` (mit `main`) und `romfs` nebeneinander oder ein unverschlüsseltes `.nup`-Paket. Hilfe zu Dumps oder Schlüsseln gibt
 es hier nicht.
 </details>
 
@@ -190,7 +193,10 @@ bis 3; sichere deshalb vorher eine `save.bin`, die dort schon liegt.
 <details><summary><b>Wie aktualisiere ich?</b></summary>
 
 Windows: das neue Paket über das alte entpacken. Linux: das neue AppImage in denselben Ordner legen und das alte entfernen. Spieldateien,
-Spielstände und Einstellungen bleiben. Der Launcher sucht nicht nach Updates und lädt nichts herunter.
+Spielstände und Einstellungen bleiben.
+
+Ab v0.4.0 übernimmt das der Launcher: Beim Öffnen sieht er auf GitHub nach einer neueren Version und fragt, bevor er etwas lädt. Unter „Updates“
+stellst du das auf automatisch oder aus oder kehrst zur vorigen Version zurück.
 </details>
 
 <details><summary><b>Was ist anders als bei einer Recompilation?</b></summary>

@@ -17,7 +17,7 @@ OptionalLoadedAsset LoadSound(AssetLoader* loader, const AssetGuid* sound, const
     AssetRefSlot loaded;
     alignas(8) AssetRequest request;
     request.mUnk28 = 0;
-    request.mKind = 0x43415544;  // 'CAUD'
+    request.mKind = 'CAUD';
     request.mAsset = *sound;
     request.mSceneKey = *sceneKey;
     new (&loaded.mRef) AssetRef(loader->Load(request));

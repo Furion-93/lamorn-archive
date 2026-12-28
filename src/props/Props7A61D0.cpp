@@ -3,24 +3,24 @@
 #include "stream/PropertyReaders.h"
 
 u32 Fn_71007A64A0(CInputStream& in) __asm__("Fn_71007A64A0");
-u32 Fn_71007A64E0(CInputStream& in) __asm__("Fn_71007A64E0");
-void Fn_71007A6520(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A6520");
+u32 ReadEnum7A64E0(CInputStream& in) __asm__("Fn_71007A64E0");
+void ReadArray7A6520(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A6520");
 void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct Props7A61D0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x20];   // 0x20
-    u8 mUnk40[0x8];    // 0x40
-    u32 mUnk48;        // 0x48
-    u32 mUnk4C;        // 0x4C
-    f32 mUnk50;        // 0x50
-    f32 mUnk54;        // 0x54
-    u32 mUnk58;        // 0x58
-    f32 mUnk5C;        // 0x5C
-    bool mUnk60;       // 0x60
+    u8 mArray20[0x20];    // 0x20
+    u8 mProps40[0x8];     // 0x40
+    u32 mEnum48;          // 0x48
+    u32 mUnk4C;           // 0x4C
+    f32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    u32 mUnk58;           // 0x58
+    f32 mUnk5C;           // 0x5C
+    bool mUnk60;          // 0x60
 };
 
 void ReadProps7A61D0(Props7A61D0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A61D0");
@@ -33,23 +33,23 @@ void ReadProps7A61D0(Props7A61D0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x711247DB:
-            ReadProperties450F94(&p->mUnk40, in, scope);
+            ReadProperties450F94(&p->mProps40, in, scope);
             break;
         case 0xC75C3014:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x39A583B1:
             p->mUnk4C = Fn_71007A64A0(in);
             break;
         case 0x959097CE:
-            Fn_71007A6520(&p->mUnk20, in, scope);
+            ReadArray7A6520(&p->mArray20, in, scope);
             break;
         case 0x63D2EFE0:
-            p->mUnk48 = Fn_71007A64E0(in);
+            p->mEnum48 = ReadEnum7A64E0(in);
             break;
         case 0xFD4F8BB8:
             ReadFloat(&p->mUnk54, in, scope);

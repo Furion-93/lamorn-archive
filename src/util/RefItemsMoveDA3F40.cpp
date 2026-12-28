@@ -1,17 +1,11 @@
 // Move constructor of the inline reference-item array of RefPairClear8FF420.cpp: moves every item
 // (the source keeps empty references), then clears the source. Names are guesses.
 #include "util/RefCounted.h"
-
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
-struct RefItem {
-    u64 mKey;
-    RefCounted* mObj;  // 0x08
-};
+#include "util/RefPairs.h"
 
 struct RefItemsDA3F40 {
-    s32 mCount;         // 0x00
-    RefItem mItems[1];  // 0x08
+    s32 mCount;          // 0x00
+    KeyedRef mItems[1];  // 0x08
 
     RefItemsDA3F40(RefItemsDA3F40&& o);  // 0x7100DA3F40
 };
@@ -23,14 +17,14 @@ void ClearRefItems(RefItemsDA3F40* self) __asm__("_Z19ClearRefItems8FF420P14RefI
 RefItemsDA3F40::RefItemsDA3F40(RefItemsDA3F40&& o) {  // hot
     s32 count = o.mCount;
     mCount = count;
-    RefItem* s = o.mItems;
-    RefItem* d = mItems;
+    KeyedRef* s = o.mItems;
+    KeyedRef* d = mItems;
     for (s64 i = 0; i < count; i++, s++, d++) {  // cold
         d->mKey = s->mKey;  // cold
-        d->mObj = s->mObj;  // cold
+        d->mRef = s->mRef;  // cold
         s->mKey = 0;  // cold
-        s->mObj = &gEmptyKeyedObject;  // cold
-        s->mObj->AddRef();  // cold
+        s->mRef = &gEmptyKeyedObject;  // cold
+        s->mRef->AddRef();  // cold
     }  // cold
     ClearRefItems(&o);
 }

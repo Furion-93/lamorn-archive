@@ -3,31 +3,30 @@
 // list is left at the first object that has the value already. Called from 76 places. Names are guesses, those of the
 // setters are the types'.
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "math/Vectors.h"
 #include "world/TargetList.h"
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-
 struct Target {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();     // +0x10
     virtual u32 GetOwnTypeId();  // +0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
     virtual void ApplyFrom(EntityWorld* world, const EntityPlace* source, void* arg, f32 value);  // +0x68
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
-    virtual void V88();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
+    virtual void Unk88();
     virtual void Apply(EntityWorld* world, f32 value);  // +0x90
 
     bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
@@ -36,7 +35,7 @@ struct Target {
     u8 mFlags;  // 0x1C, as EntityBase::mFlags; bits 3..7: 0x1B = active
 };
 
-// type 0x10EA9EC8
+// type kTypeRowLogic
 struct ValueTarget480 {
     u8 _000[0x480];
     f32 mValue;  // 0x480
@@ -48,7 +47,7 @@ struct ValueTargetC8 {
     f32 mValue;  // 0xC8
 };
 
-// type 0x2C4F2D31
+// type kTypeLayoutList
 struct LevelTarget {
     u8 _000[0x170];
     f32 mValue;  // 0x170
@@ -107,7 +106,7 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const E
             entry->mHasLast = true;
         }
         switch (t->GetOwnTypeId()) {
-        case 0xB85D6790:
+        case kTypeAnimationPlayer:
             t->GetTypeId();
             SetB85D6790(t, world, v);
             break;
@@ -115,7 +114,7 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const E
             t->GetTypeId();
             Set9EE5541D(t, world, v);
             break;
-        case 0xD81EF16F:
+        case kTypeCurveTimeDriver:
             t->GetTypeId();
             SetD81EF16F(t, world, v);
             break;
@@ -131,7 +130,7 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const E
             t->GetOwnTypeId();
             t->Apply(world, v);
             break;
-        case 0x10EA9EC8:
+        case kTypeRowLogic:
             t->GetTypeId();
             ((ValueTarget480*)t)->mValue = v;
             break;
@@ -139,16 +138,16 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const E
             t->GetTypeId();
             Set079E2181(t, world, v);
             break;
-        case 0x224F782C:
+        case kTypeRumblePlayer:
             t->GetTypeId();
             Set224F782C(t, world, list->mEntries[i].mArg, v);
             break;
-        case 0x1FB9AF22:
+        case kTypeHudEntryList:
             t->GetTypeId();
             Set1FB9AF22(t, world, v);
             break;
-        case 0x2C4F2D31: {
-            LevelTarget* l = t->GetTypeId() == 0x2C4F2D31 ? (LevelTarget*)t : nullptr;
+        case kTypeLayoutList: {
+            LevelTarget* l = t->GetTypeId() == kTypeLayoutList ? (LevelTarget*)t : nullptr;
             f32 old = l->mValue;
             SetLevel(l, world, 1, v * l->mScale);
             f32 now = l->mValue;

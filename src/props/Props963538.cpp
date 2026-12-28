@@ -7,16 +7,16 @@ void ReadProps9637B0(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props963538 {
     u8 _00[0x8];
-    u8 mUnk08[0x1C8];   // 0x08
-    IdAndGuid mUnk1D0;  // 0x1D0
-    IdAndGuid mUnk1E4;  // 0x1E4
-    IdAndGuid mUnk1F8;  // 0x1F8
-    u32 mUnk20C;        // 0x20C
-    bool mUnk210;       // 0x210
-    bool mUnk211;       // 0x211
-    bool mUnk212;       // 0x212
-    bool mUnk213;       // 0x213
-    bool mUnk214;       // 0x214
+    u8 mProps08[0x1C8];    // 0x08
+    IdAndGuid mIdGuid1D0;  // 0x1D0
+    IdAndGuid mIdGuid1E4;  // 0x1E4
+    IdAndGuid mIdGuid1F8;  // 0x1F8
+    u32 mUnk20C;           // 0x20C
+    bool mUnk210;          // 0x210
+    bool mUnk211;          // 0x211
+    bool mUnk212;          // 0x212
+    bool mUnk213;          // 0x213
+    bool mUnk214;          // 0x214
 };
 
 void ReadProps963538(Props963538* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100963538");
@@ -32,11 +32,11 @@ void ReadProps963538(Props963538* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1E4 = tmp;
+                p->mIdGuid1E4 = tmp;
             }
             break;
         case 0x96688277:
-            ReadProps9637B0(&p->mUnk08, in, scope);
+            ReadProps9637B0(&p->mProps08, in, scope);
             break;
         case 0x18A4133C:
             ReadBool(&p->mUnk210, in, scope);
@@ -45,7 +45,7 @@ void ReadProps963538(Props963538* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1D0 = tmp;
+                p->mIdGuid1D0 = tmp;
             }
             break;
         case 0x71067690:
@@ -64,7 +64,7 @@ void ReadProps963538(Props963538* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1F8 = tmp;
+                p->mIdGuid1F8 = tmp;
             }
             break;
         case 0xA84857CC:

@@ -3,6 +3,7 @@
 // products times the stored inverse area) decide: all three corners count, or an edge (the two corners with a weight of
 // at least 2^-16, weighted by the distance to the other one), or one corner. With mMapIds the corners are also given as
 // mapped ids, the weights of equal ids added. False when a weight is not finite. Names are guesses.
+#include "math/Vectors.h"
 #include "types.h"
 #include "util/FastMath.h"
 
@@ -30,12 +31,6 @@ struct BlendResult {
     u32 mMapIds;  // 0x2C
 };
 
-static inline f32 Clamp01(f32 x) {
-    x = 0.0f - x >= 0.0f ? 0.0f : x;
-    x = x - 1.0f >= 0.0f ? 1.0f : x;
-    return x;
-}
-
 static inline u32 SignBit(f32 x) { return __builtin_bit_cast(u32, x) >> 31; }
 
 bool FindBlend(const BlendSpace2D* self, BlendResult* out,
@@ -58,8 +53,8 @@ static inline bool Corner(const BlendSpace2D* self, BlendResult* out, u8 id) {
 // M: 0x4E0 vs 0x48C bytes; equiv REAL-EQUAL (tools/synth/BlendSpace2DE628BC.py), other schedule
 // 0x7100E628BC
 bool FindBlend(const BlendSpace2D* self, BlendResult* out, const f32* p) {
-    f32 u = Clamp01((p[0] - self->mMin[0]) * self->mScale[0]);
-    f32 v = Clamp01((p[1] - self->mMin[1]) * self->mScale[1]);
+    f32 u = vec::Clamp01((p[0] - self->mMin[0]) * self->mScale[0]);
+    f32 v = vec::Clamp01((p[1] - self->mMin[1]) * self->mScale[1]);
     const u8* base = (const u8*)self;
     const f32* pts = (const f32*)(base + self->mPointsOffset);
     const u8* nodes = self->mNodes;

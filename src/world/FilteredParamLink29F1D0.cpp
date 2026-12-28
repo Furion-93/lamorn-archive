@@ -4,7 +4,6 @@
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
 
-struct EntityTable;
 
 // stack filter object: one vtable pointer (0x71017BDB50), test at slot +0x10
 struct HandleFilter;
@@ -27,7 +26,7 @@ EntityBase* FindScannable(EntityWorld* world, const u32* entity)
 // 0x710029F1D0
 [[gnu::cold]] EntityBase* FindScannable(EntityWorld* world, const u32* entity) {  // hot
     u32 h = *entity;
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
     EntityBase* e = FindAliveEntity(world, h);
     if (!e)
@@ -38,7 +37,7 @@ EntityBase* FindScannable(EntityWorld* world, const u32* entity)
     HandleFilter filter;  // warm 100
     filter.mFunctions = &gActiveFilter;  // warm 100
     const u32* value = &kParamDefault;  // warm 100
-    EntityTable* table = Opaque((EntityTable*)world->mObjectTable);  // warm 100
+    EntityTable* table = Opaque(world->GetTable());  // warm 100
     for (s64 i = 0; i < params->mCount; i++) {  // warm 400
         if (params->mKeys[i] == kScannableClass) {  // warm 400
             u32 v = params->mValues[i];  // warm 100

@@ -3,7 +3,7 @@
 #include "stream/PropertyReaders.h"
 
 void ReadProps4509A8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004509A8");
-void Fn_71009238B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009238B0");
+void ReadArray9238B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009238B0");
 void LoadProps923AC0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_ZN11Props923AC04LoadER12CInputStreamRK14LooseDataScope");
 void ReadProperties34A9AC(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -15,18 +15,18 @@ void ReadProps923C18(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props92361C {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    u8 mUnk28[0x1C];    // 0x28
-    u8 mUnk44[0x44];    // 0x44
-    u8 mUnk88[0x60];    // 0x88
-    StreamGuid mUnkE8;  // 0xE8
-    u8 mUnkF8[0x40];    // 0xF8
-    u8 mUnk138[0x20];   // 0x138
-    u8 mUnk158[0x4];    // 0x158
-    f32 mUnk15C;        // 0x15C
-    f32 mUnk160;        // 0x160
-    f32 mUnk164;        // 0x164
+    StreamGuid mAsset08;  // 0x08
+    StreamGuid mAsset18;  // 0x18
+    u8 mProps28[0x1C];    // 0x28
+    u8 mProps44[0x44];    // 0x44
+    u8 mProps88[0x60];    // 0x88
+    StreamGuid mAssetE8;  // 0xE8
+    u8 mPropsF8[0x40];    // 0xF8
+    u8 mArray138[0x20];   // 0x138
+    u8 mProps158[0x4];    // 0x158
+    f32 mUnk15C;          // 0x15C
+    f32 mUnk160;          // 0x160
+    f32 mUnk164;          // 0x164
 };
 
 void ReadProps92361C(Props92361C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710092361C");
@@ -39,51 +39,51 @@ void ReadProps92361C(Props92361C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x45F4001F:
-            LoadProps923AC0(&p->mUnk28, in, scope);
+            LoadProps923AC0(&p->mProps28, in, scope);
             break;
         case 0xFEDD2083:
-            ReadProps4509A8(&p->mUnkF8, in, scope);
+            ReadProps4509A8(&p->mPropsF8, in, scope);
             break;
         case 0x75CDD4DB:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0xDBBA6A06:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnkE8 = tmp;
+                p->mAssetE8 = tmp;
             }
             break;
         case 0x200071D9:
             ReadFloat(&p->mUnk15C, in, scope);
             break;
         case 0x42E59AEC:
-            ReadProps923918(&p->mUnk44, in, scope);
+            ReadProps923918(&p->mProps44, in, scope);
             break;
         case 0xE2093BF0:
             ReadFloat(&p->mUnk164, in, scope);
             break;
         case 0xF94FCB2F:
-            ReadProps923C18(&p->mUnk88, in, scope);
+            ReadProps923C18(&p->mProps88, in, scope);
             break;
         case 0x7D0771A4:
             ReadFloat(&p->mUnk160, in, scope);
             break;
         case 0x7BE46A00:
-            ReadProperties34A9AC(&p->mUnk158, in, scope);
+            ReadProperties34A9AC(&p->mProps158, in, scope);
             break;
         case 0x962701B3:
-            Fn_71009238B0(&p->mUnk138, in, scope);
+            ReadArray9238B0(&p->mArray138, in, scope);
             break;
         case 0xAFC08354:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mAsset18 = tmp;
             }
             break;
         default:

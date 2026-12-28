@@ -1,45 +1,43 @@
 // build-flags: -fno-builtin-memcpy
 // More small leaf functions found by next.py. Names are guesses.
+#include "math/Types.h"
 #include "ui/Component.h"
 
 // --- 0x71008B0480: whether either of two handles is set
-struct Handles8B0480 {
+struct Handles {
     u8 _00[0xC0];
     s32 mA;  // 0xC0
     s32 mB;  // 0xC4
 
-    bool AnySet() const;  // 0x71008B0480
+    bool AnySet() const __asm__("_ZNK13Handles8B04806AnySetEv");  // 0x71008B0480
 };
 
 // 0x71008B0480
-bool Handles8B0480::AnySet() const {
+bool Handles::AnySet() const {
     return mB != -1 || mA != -1;
 }
 
 // --- 0x71008E6000: (z, y, x, 1)
-struct Vec4f {
-    f32 x, y, z, w;
-};
 
-Vec4f Reversed(f32 x, f32 y, f32 z) __asm__("_Z14Reversed8E6000fff");  // 0x71008E6000
+Vec4 Reversed(f32 x, f32 y, f32 z) __asm__("_Z14Reversed8E6000fff");  // 0x71008E6000
 
 // 0x71008E6000
-Vec4f Reversed(f32 x, f32 y, f32 z) {
+Vec4 Reversed(f32 x, f32 y, f32 z) {
     return {z, y, x, 1.0f};
 }
 
 // --- 0x71008F98A4: set a position and clear a counter
-struct Pos8F98A4 {
+struct Pos {
     u8 _00[0x9C];
     f32 mX, mY, mZ;  // 0x9C
     u8 _A8[0x14];
     u32 mCount;      // 0xBC
 
-    void SetPosition(f32 x, f32 y, f32 z);  // 0x71008F98A4
+    void SetPosition(f32 x, f32 y, f32 z) __asm__("_ZN9Pos8F98A411SetPositionEfff");  // 0x71008F98A4
 };
 
 // 0x71008F98A4
-void Pos8F98A4::SetPosition(f32 x, f32 y, f32 z) {
+void Pos::SetPosition(f32 x, f32 y, f32 z) {
     // stored one by one in the original
     *(volatile f32*)&mX = x;
     *(volatile f32*)&mY = y;
@@ -76,18 +74,18 @@ Cell1D22C* Grid1D22C::At(s8 col, s32 row) {
 }
 
 // --- 0x7100BA9A04, 0x7100BA9A40: AddHeader (TinyBatch016368.cpp) with other header sizes
-struct SectionsBA9A04 {
+struct Sections {
     u8 _00[0x18];
     u32 mSize;    // 0x18
     u32 mHeader;  // 0x1C
 
-    void AddHeader();  // 0x7100BA9A04
+    void AddHeader() __asm__("_ZN14SectionsBA9A049AddHeaderEv");  // 0x7100BA9A04
 };
 
-void MeasureSections(SectionsBA9A04* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
+void MeasureSections(Sections* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
 
 // 0x7100BA9A04
-void SectionsBA9A04::AddHeader() {
+void Sections::AddHeader() {
     mHeader = 0x60;
     mSize += 0x60;
     MeasureSections(this);
@@ -111,16 +109,16 @@ void LayoutBA9A40::AddHeader() {
 }
 
 // --- 0x7100BEAF40: send state 0x25E0FECF of the component at +0x10
-struct SenderBEAF40 {
+struct Sender {
     u64 _00;
     StateContext* mCtx;           // 0x08
     CEntityComponent* mComponent;  // 0x10
 
-    void Send();  // 0x7100BEAF40
+    void Send() __asm__("_ZN12SenderBEAF404SendEv");  // 0x7100BEAF40
 };
 
 // 0x7100BEAF40
-void SenderBEAF40::Send() {
+void Sender::Send() {
     mComponent->SendState(0x25E0FECF, mCtx);
 }
 
@@ -155,14 +153,14 @@ u32 TableValue(s8 index) {
 // --- 0x7100DA23B4: copy the 0x28-byte body (after 8 bytes) into another object
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
-struct BodyDA23B4 {
+struct Body {
     u64 _00;
     u8 mBody[0x28];  // 0x08
 
-    void CopyTo(BodyDA23B4* other) const;  // 0x7100DA23B4
+    void CopyTo(Body* other) const __asm__("_ZNK10BodyDA23B46CopyToEPS_");  // 0x7100DA23B4
 };
 
 // 0x7100DA23B4
-void BodyDA23B4::CopyTo(BodyDA23B4* other) const {
+void Body::CopyTo(Body* other) const {
     memcpy(other->mBody, mBody, sizeof(mBody));
 }

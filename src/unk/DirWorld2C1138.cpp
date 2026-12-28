@@ -1,9 +1,7 @@
 // The direction in the world that a node of a path faces; the direction itself when the mesh is gone. The position is
 // in PointWorld2C14F0.cpp. Names are guesses.
+#include "math/Functions.h"
 #include "world/Navigator.h"
-
-AudioVec3 RotateVector(const NavMeshFrame* m, const AudioVec3* v)
-    __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");  // 0x71005A1330
 
 // 0x71002C1138
 AudioVec3 NavNodePoint::GetWorldNormal() const {

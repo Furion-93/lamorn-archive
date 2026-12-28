@@ -2,29 +2,26 @@
 // 0x71017E3790) from a shared source and clones every entry of the source's list into its own list of optional owned
 // objects. Returns it as an owned optional pointer. Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
 void* operator new[](size_t size, const char* tag, void* heap);
 
-struct Owned {
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-};
-
 // {owned, object}: copied as a whole, moving clears the source's flag
 struct OptOwned {
     u8 mOwned;
-    Owned* mPtr;
+    OwnedObject* mPtr;
 
     OptOwned() : mOwned(0), mPtr(nullptr) {}
-    OptOwned(Owned* p) : mOwned(1), mPtr(p) {}
+    OptOwned(OwnedObject* p) : mOwned(1), mPtr(p) {}
     OptOwned(OptOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
     ~OptOwned() {
         if (mOwned) {
             if (mPtr)  // cold
-                mPtr->Destroy();  // cold
+                mPtr->Delete();  // cold
         }
     }
 };
@@ -55,21 +52,16 @@ struct SharedSource {
     RefCounted* mOwner;
 };
 
-struct OptVector {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    OptOwned* mData;  // 0x08
-};
-void ReserveOpt(OptVector* vec, u64 cap)
+void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
 
 extern u8 vt_SetBaseC8D444[] __asm__("g_71017E3790");
 extern u8 vt_SetC8D444[] __asm__("g_71017FC840");
 
-struct SetC8D444 {
-    u8* mVtbl;                  // 0x00
-    SharedSource mSource;  // 0x08
-    OptVector mItems;      // 0x18
+struct Set {
+    u8* mVtbl;                   // 0x00
+    SharedSource mSource;        // 0x08
+    HeapArray<OptOwned> mItems;  // 0x18
 };
 
 OptOwned MakeSet(void* self, const SharedSource* src)
@@ -81,7 +73,7 @@ OptOwned MakeSet(void* self, const SharedSource* src)
 // or an empty item made owned is caught.
 // 0x7100C8D444
 OptOwned MakeSet(void* self, const SharedSource* src) {
-    SetC8D444* set = (SetC8D444*)operator new(0x28, "NA(0)", nullptr);
+    Set* set = (Set*)operator new(0x28, "NA(0)", nullptr);
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
@@ -130,7 +122,7 @@ OptOwned MakeSet(void* self, const SharedSource* src) {
             }
         }
     }
-    OptOwned r((Owned*)set);
+    OptOwned r((OwnedObject*)set);
     if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         owner->Destroy();  // warm 1
     return r;

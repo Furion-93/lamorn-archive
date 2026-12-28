@@ -8,23 +8,23 @@ void ReadProps34A530(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsC6871C {
     u8 _00[0x8];
-    u8 mUnk08[0x1];  // 0x08
+    u8 mProps08[0x1];  // 0x08
 };
 
 void ReadPropsC6871C(PropsC6871C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C6871C
-void ReadPropsC6871C(PropsC6871C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC6871C(PropsC6871C* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x70A66C80:
-            ReadProps34A530(&p->mUnk08, in, scope);
+            ReadProps34A530(&p->mProps08, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 20
             break;
         }
     }

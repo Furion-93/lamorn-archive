@@ -13,7 +13,6 @@ void GrowSlotKeys(void* slot, int n) __asm__("Fn_7100A27248");            // 0x7
 void GrowSlotItems(void* items, s64 n) __asm__("Fn_7100A272E4");          // 0x7100A272E4
 void PushSlotKey(void* slot, const u32* key) __asm__("Fn_71009ED69C");    // 0x71009ED69C
 void PushSlotItem(void* items, const WeakHandle* item) __asm__("Fn_7100A271D0");  // 0x7100A271D0
-void DestroyWeakHandle(WeakHandle* handle) __asm__("Fn_710014D814");      // 0x710014D814
 
 // 0x7100A2713C: registers the source behind value under the slot key it reports
 bool SetLoaderSlot(void* slot, const SharedHandle* value) {

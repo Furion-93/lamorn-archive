@@ -3,10 +3,10 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA1EFC {
-    StreamGuid mUnk00;    // 0x00
-    StreamString mUnk10;  // 0x10
-    IdAndGuid mUnk28;     // 0x28
-    u32 mUnk3C;           // 0x3C
+    StreamGuid mGuid00;      // 0x00
+    StreamString mString10;  // 0x10
+    IdAndGuid mIdGuid28;     // 0x28
+    u32 mUnk3C;              // 0x3C
 };
 
 void ReadPropsCA1EFC(PropsCA1EFC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CA1EFC");
@@ -19,13 +19,13 @@ void ReadPropsCA1EFC(PropsCA1EFC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x0B511C2E:
-            ReadString(&p->mUnk10, in, scope);
+            ReadString(&p->mString10, in, scope);
             break;
         case 0xD2EB72BF:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk00 = tmp;
+                p->mGuid00 = tmp;
             }
             break;
         case 0x6D0C2E2B:
@@ -35,7 +35,7 @@ void ReadPropsCA1EFC(PropsCA1EFC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mIdGuid28 = tmp;
             }
             break;
         default:

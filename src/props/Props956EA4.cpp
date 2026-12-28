@@ -4,12 +4,12 @@
 
 struct Props956EA4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    IdAndGuid mUnk30;  // 0x30
-    IdAndGuid mUnk44;  // 0x44
-    f32 mUnk58;        // 0x58
-    f32 mUnk5C;        // 0x5C
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    IdAndGuid mIdGuid30;  // 0x30
+    IdAndGuid mIdGuid44;  // 0x44
+    f32 mUnk58;           // 0x58
+    f32 mUnk5C;           // 0x5C
 };
 
 void ReadProps956EA4(Props956EA4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100956EA4");
@@ -25,28 +25,28 @@ void ReadProps956EA4(Props956EA4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x503ACF8C:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x5265F058:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk30 = tmp;  // count 1000
+                p->mIdGuid30 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x34EBFB16:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk44 = tmp;  // count 1000
+                p->mIdGuid44 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x766C774A:

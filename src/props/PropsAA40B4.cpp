@@ -6,18 +6,18 @@ void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsAA40B4 {
     u8 _00[0x8];
-    u8 mUnk08[0x30];     // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamCurve mUnk68;  // 0x68
-    StreamCurve mUnk98;  // 0x98
-    StreamCurve mUnkC8;  // 0xC8
-    StreamCurve mUnkF8;  // 0xF8
-    u8 mUnk128[0x30];    // 0x128
-    f32 mUnk158;         // 0x158
-    f32 mUnk15C;         // 0x15C
-    f32 mUnk160;         // 0x160
-    f32 mUnk164;         // 0x164
-    bool mUnk168;        // 0x168
+    u8 mUnk08[0x30];       // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamCurve mCurve68;  // 0x68
+    StreamCurve mCurve98;  // 0x98
+    StreamCurve mCurveC8;  // 0xC8
+    StreamCurve mCurveF8;  // 0xF8
+    u8 mUnk128[0x30];      // 0x128
+    f32 mUnk158;           // 0x158
+    f32 mUnk15C;           // 0x15C
+    f32 mUnk160;           // 0x160
+    f32 mUnk164;           // 0x164
+    bool mUnk168;          // 0x168
 };
 
 void ReadPropsAA40B4(PropsAA40B4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AA40B4");
@@ -30,19 +30,19 @@ void ReadPropsAA40B4(PropsAA40B4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x0DA9EFA8:
-            ReadCurveInto(&p->mUnkF8, in, scope);
+            ReadCurveInto(&p->mCurveF8, in, scope);
             break;
         case 0x4B0FE867:
-            ReadCurveInto(&p->mUnkC8, in, scope);
+            ReadCurveInto(&p->mCurveC8, in, scope);
             break;
         case 0x6427FECD:
             ReadFloat(&p->mUnk164, in, scope);
             break;
         case 0xE2A986ED:
-            ReadCurveInto(&p->mUnk68, in, scope);
+            ReadCurveInto(&p->mCurve68, in, scope);
             break;
         case 0x11EFF218:
-            ReadCurveInto(&p->mUnk38, in, scope);
+            ReadCurveInto(&p->mCurve38, in, scope);
             break;
         case 0x39D706AB:
             Fn_71004C7AD8(&p->mUnk08, in, scope);
@@ -51,7 +51,7 @@ void ReadPropsAA40B4(PropsAA40B4* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk128, in, scope);
             break;
         case 0xAC8CA578:
-            ReadCurveInto(&p->mUnk98, in, scope);
+            ReadCurveInto(&p->mCurve98, in, scope);
             break;
         case 0x48840DAF:
             ReadBool(&p->mUnk168, in, scope);

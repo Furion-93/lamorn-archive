@@ -8,8 +8,8 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct PropsCD1588 {
-    u8 mUnk00[0x108];  // 0x00
-    u8 mUnk108[0x1];   // 0x108
+    u8 mUnk00[0x108];   // 0x00
+    u8 mProps108[0x1];  // 0x108
 };
 
 void ReadPropsCD1588(PropsCD1588* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CD1588");
@@ -25,7 +25,7 @@ void ReadPropsCD1588(PropsCD1588* p, CInputStream& in, const LooseDataScope& sco
             Fn_710034D318(&p->mUnk00, in, *(void* const*)&scope);  // count 10000
             break;  // count 10000
         case 0x24495076:
-            ReadProperties450F94(&p->mUnk108, in, scope);  // count 10000
+            ReadProperties450F94(&p->mProps108, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // cold

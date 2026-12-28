@@ -10,41 +10,44 @@ void ReadProps8F5E94(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA53F98 {
     u8 _00[0x8];
-    u8 mUnk08[0x40];     // 0x08
-    u8 mUnk48[0x50];     // 0x48
-    StreamCurve mUnk98;  // 0x98
-    u8 mUnkC8;           // 0xC8
+    u8 mProps08[0x40];     // 0x08
+    u8 mProps48[0x50];     // 0x48
+    StreamCurve mCurve98;  // 0x98
+    u8 mUnkC8;             // 0xC8
     u8 _C9[0x3];
-    f32 mUnkCC;          // 0xCC
+    f32 mUnkCC;            // 0xCC
 };
 
 void ReadPropsA53F98(PropsA53F98* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A53F98");
 
 // 0x7100A53F98
-void ReadPropsA53F98(PropsA53F98* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsA53F98(PropsA53F98* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x5BE85AF8:
-            ReadProps635300(&p->mUnk48, in, scope);
-            break;
-        case 0x3C3B7612:
-            ReadCurveInto(&p->mUnk98, in, scope);
-            break;
-        case 0x5AAD1D68:
-            p->mUnkC8 = Fn_71006352C0(in);
-            break;
-        case 0x31C2BE58:
-            ReadProps8F5E94(&p->mUnk08, in, scope);
-            break;
-        case 0x71C4F625:
-            ReadFloat(&p->mUnkCC, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x31C2BE58:
+                ReadProps8F5E94(&p->mProps08, in, scope);
+                break;
+            case 0x5BE85AF8:
+                ReadProps635300(&p->mProps48, in, scope);
+                break;
+            case 0x5AAD1D68:
+                p->mUnkC8 = Fn_71006352C0(in);
+                break;
+            case 0x71C4F625:
+                ReadFloat(&p->mUnkCC, in, scope);  // count 20
+                break;
+            case 0x3C3B7612:
+                ReadCurveInto(&p->mCurve98, in, scope);
+                break;
+            default:
+                in.Skip(size);  // count 5
+                break;
+            }
+        } while (--n != 0);
     }
 }

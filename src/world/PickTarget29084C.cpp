@@ -1,18 +1,17 @@
 // build-flags: -fno-builtin-memcpy
 // ContextInteraction_SearchForInteraction, ..._SearchForInteractionImmediate: picks the interaction that an enemy does
-// next (something in the world it can use, class kInteractionClass). Callbacks can forbid it; the list of possible ones
+// next (something in the world it can use, class kTypeInteraction). Callbacks can forbid it; the list of possible ones
 // is made anew unless one is chosen already; then the nearest one is taken, or a random one. It must be active and
 // accept the enemy, else the choice is given up. Names are guesses, except those of the script functions.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
+#include "math/Types.h"
 #include "util/DefaultId20.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 struct Interaction;
-struct Matrix34 {
-    f32 m[3][4];  // translation in column 3
-};
-bool GetPlace(Interaction* self, EntityWorld* world, s32 index, Matrix34* out) __asm__(
+bool ResolveTarget(Interaction* self, EntityWorld* world, s32 index, Matrix34* out) __asm__(
     "_Z19ResolveTarget29C0D4P10Self29C0D4P11EntityWorldiP11Xform29C0D4");  // 0x710029C0D4
 
 struct SearchProps {
@@ -69,8 +68,8 @@ bool AcceptsUser(EntityBase* e, EntityWorld* world, AiEntity* user) __asm__("Fn_
 // FindTypedEntityOnce, inlined in the cold loop as well
 [[gnu::always_inline]] static inline EntityBase* FindInteraction(EntityWorld* world, u32 handle) {
     EntityBase* e;
-    if (handle == kNoHandle || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != kInteractionClass)
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e) || e->GetTypeId() != kTypeInteraction)
         e = nullptr;
     return e;
 }
@@ -112,24 +111,24 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
         if (count == 0)
             return;
         if (self->mProps->mPicksNearest) {
-            const f32* pos = &self->mEntity->mTransform->mPos.x;      // cold
-            f32 x = pos[0], y = pos[1], z = pos[2];                   // cold
-            f32 nearest = 3.40282347e+38f;                            // cold
-            for (s64 i = 0; i < self->mCount; ++i) {                  // cold
-                Candidate* c = &self->mCandidates[i];                 // cold
-                EntityBase* e = FindInteraction(world, c->mHandle);   // cold
-                if (!e || !IsActive(e))                               // cold
-                    continue;                                         // cold
-                Matrix34 place;                                       // cold
-                memcpy(&place, MatrixOf(e), sizeof(place));           // cold
-                GetPlace((Interaction*)e, world, c->mPlace, &place);  // cold
-                f32 dx = x - place.m[0][3];                           // cold
-                f32 dy = y - place.m[1][3];                           // cold
-                f32 dz = z - place.m[2][3];                           // cold
-                f32 d = dx * dx + dy * dy + dz * dz;                  // cold
-                if (d < nearest) {                                    // cold
-                    nearest = d;                                      // cold
-                    index = (s32)i;                                   // cold
+            const f32* pos = &self->mEntity->mTransform->mPos.x;           // cold
+            f32 x = pos[0], y = pos[1], z = pos[2];                        // cold
+            f32 nearest = 3.40282347e+38f;                                 // cold
+            for (s64 i = 0; i < self->mCount; ++i) {                       // cold
+                Candidate* c = &self->mCandidates[i];                      // cold
+                EntityBase* e = FindInteraction(world, c->mHandle);        // cold
+                if (!e || !IsActive(e))                                    // cold
+                    continue;                                              // cold
+                Matrix34 place;                                            // cold
+                memcpy(&place, MatrixOf(e), sizeof(place));                // cold
+                ResolveTarget((Interaction*)e, world, c->mPlace, &place);  // cold
+                f32 dx = x - place.m[0][3];                                // cold
+                f32 dy = y - place.m[1][3];                                // cold
+                f32 dz = z - place.m[2][3];                                // cold
+                f32 d = dx * dx + dy * dy + dz * dz;                       // cold
+                if (d < nearest) {                                         // cold
+                    nearest = d;                                           // cold
+                    index = (s32)i;                                        // cold
                 }
             }
             count = self->mCount;  // cold

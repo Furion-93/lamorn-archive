@@ -5,6 +5,7 @@
 // Status M: registers and block layout differ (size 0xAC8, original 0xA88). Hand-made states
 // (tools/synth/ProcessRequestsD4EE94.py, equiv --real --no-step-in): REAL-EQUAL 78 %/78 % in 36 states (also
 // taken locks); a wrong error code, a wrong done state and a broken unlink are caught (DIFFERENT).
+#include "memory/GameMemory.h"
 #include "res/AssetLoading.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
@@ -17,10 +18,7 @@ Tick GetSystemTick();
 }  // namespace nn::os
 
 WeakHandle FindAssetSource(s32 slot);  // 0x710001A3BC
-SharedHandle* AssignShared(SharedHandle* self, const SharedHandle* other)
-    __asm__("_Z18AssignShared49B170P12SharedHandlePKS_");  // 0x710049B170
 void AssignWeak(WeakHandle* self, const WeakHandle* other) __asm__("fn_7100B7AF98");
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 
 // a strong handle from a weak one; an empty one (on the shared empty control block) when the object is gone
 static inline SharedHandle LockSource(const WeakHandle& weak) {

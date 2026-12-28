@@ -12,8 +12,8 @@ void LockWeakView(Handle* out, void* unused, Handle view) __asm__(
     "_Z12LockWeakViewP12SharedHandlePv8WeakView");  // 0x71001CFD70
 
 struct Listener {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Use(void* object);  // +0x10
 };
 

@@ -4,8 +4,9 @@
 //
 // M: the hot path (loop, filter, the peeled 0x25D40AC3 case) matches up to register numbering
 // (x22..x25 instead of x23..x26); the compare tree of the other cases splits 4/4 at 0x079E2180 instead
-// of 5/3 at 0x224F782B, so the case blocks are in another order. A warm 0x224F782C case did not help.
-#include "types.h"
+// of 5/3 at 0x224F782B, so the case blocks are in another order. A warm kTypeRumblePlayer case did not help.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 
 struct SwitchedComponent;
 void SetListRequested(SwitchedComponent* list, void* unused,
@@ -63,16 +64,6 @@ void SetTextureSwitcherOn(SwitchedComponent* c, void* ctx, bool on) __asm__("Fn_
 void SetHudPartOn(SwitchedComponent* c, void* ctx, bool on) __asm__("Fn_710044137C");          // 0x710044137C
 void SetEffectOn(SwitchedComponent* c, void* ctx, bool on) __asm__("Fn_7100445160");           // 0x7100445160
 
-struct ComponentSlot {
-    SwitchedComponent* component;
-    u64 _08;
-};
-
-struct ComponentWorld {
-    u8 _00[0x570160];
-    ComponentSlot slots[1];  // 0x570160, indexed by handle & 0x1FFFF
-};
-
 struct SwitchTarget {
     u32 handle;      // 0x00
     u8 param[0x20];  // 0x04
@@ -83,7 +74,7 @@ struct SwitchTargets {
     u8 _04[0xD0 - 4];
     SwitchTarget* mEntries;  // 0xD0
 
-    void SetActive(ComponentWorld* world, void* unused,
+    void SetActive(EntityWorld* world, void* unused,
                    bool on) __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");  // 0x710043F518
 };
 
@@ -95,29 +86,29 @@ template <u32 Id>
 [[gnu::always_inline]] inline bool IsActive(const SwitchedComponent* c) { return (c->mFlags & 0xF8) == 0xD8; }
 
 // 0x710043F518
-void SwitchTargets::SetActive(ComponentWorld* world, void* unused, bool on) {  // hot
-    ComponentSlot* slots = world->slots;
+void SwitchTargets::SetActive(EntityWorld* world, void* unused, bool on) {  // hot
+    EntityEntry* slots = world->mEntries;
     for (s64 i = 0; i < mCount; i++) {
         u32 h = mEntries[i].handle;
-        if (h == 0xFFFFFFFF)
+        if (h == kNullHandle)
             continue;
-        SwitchedComponent* c = slots[h & 0x1FFFF].component;
-        if (!c || c->mId != h || (c->mFlags & 6) != 2)
+        SwitchedComponent* c = (SwitchedComponent*)slots[SlotOf(h)].mEntity;
+        if (!c || c->mId != h || !IsAlive(c))
             continue;
         switch (c->GetTypeId()) {
         case 0x25D40AC3:
             c->GetTypeId();
             c->SetActive(world, on, mEntries[i].param);
             break;
-        case 0x224F782C: {
-            SwitchedComponent* t = As<0x224F782C>(c);                    // cold
+        case kTypeRumblePlayer: {
+            SwitchedComponent* t = As<kTypeRumblePlayer>(c);                    // cold
             if (IsActive(t)) {                                           // cold
                 if (NamedFlag* f = FindNamedFlag(t, mEntries[i].param))  // cold
                     f->mOn = on;                                         // cold
             }
             break;  // cold
         }
-        case 0x2C4F2D31:
+        case kTypeLayoutList:
             c->GetClassId();                 // cold
             SetListRequested(c, world, on);  // cold
             break;                           // cold
@@ -141,12 +132,12 @@ void SwitchTargets::SetActive(ComponentWorld* world, void* unused, bool on) {  /
             c->GetClassId();                     // cold
             SetTextureSwitcherOn(c, world, on);  // cold
             break;                               // cold
-        case 0xD81EF16F:
+        case kTypeCurveTimeDriver:
             c->GetClassId();            // cold
             SetEffectOn(c, world, on);  // cold
             break;                      // cold
-        case 0xB85D6790: {
-            SwitchedComponent* t = As<0xB85D6790>(c);                                      // cold
+        case kTypeAnimationPlayer: {
+            SwitchedComponent* t = As<kTypeAnimationPlayer>(c);                                      // cold
             t->mOnE4 = on;                                                                 // cold
             if (ValueListener* l = t->mListener)                                           // cold
                 l->Notify(t->mListenerSource, IsActive(t) && !on && (t->mBitsD4 & 0x40));  // cold

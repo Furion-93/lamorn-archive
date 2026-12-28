@@ -13,14 +13,14 @@
 struct SharedObject;
 
 // 0x71002EDCB0
-TSharedPtr<SharedObject> LookupSharedById(CInputStream& in, u32 id, void* ctx) __asm__("Fn_71002EDCB0");
+TSharedPtr<SharedObject> LoadSharedById(CInputStream& in, u32 id, void* ctx) __asm__("Fn_71002EDCB0");
 
 void ReadSharedById(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx);  // 0x71006B39B0
 
 // 0x71006B39B0
 [[gnu::cold]] void ReadSharedById(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx) {  // hot 10000
     u32 id = in.ReadLongSplit();  // inline ReadLongSplit
-    TSharedPtr<SharedObject> found = id != 0 ? LookupSharedById(in, id, ctx) : TSharedPtr<SharedObject>();
+    TSharedPtr<SharedObject> found = id != 0 ? LoadSharedById(in, id, ctx) : TSharedPtr<SharedObject>();
     {
         TSharedPtr<SharedObject> copy(found);
         if (out->mPtr != copy.mPtr) {

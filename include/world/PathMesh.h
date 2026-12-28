@@ -30,7 +30,7 @@ void ReserveVertices(void* array, s64 count) __asm__("_Z24ReservePacked12HeapArr
 void ReserveTriangles(void* array, s64 count) __asm__("_Z30ReservePacked16HeapArray70D3FCP9HeapArrayI8Packed16Em");
 void ReserveParts(void* array, u64 count) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");
 void ReserveMaterials(void* array, u64 count) __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");
-void PushVertex(void* array, const AudioVec3* vertex) __asm__("fn_710069F8F8");
+void PushVec3(void* array, const AudioVec3* vertex) __asm__("fn_710069F8F8");
 void PushTriangle(void* array, const MeshTriangle* triangle) __asm__("Fn_710070C40C");
 void PushMaterial(void* array, void* material) __asm__("Fn_710070C474");
 

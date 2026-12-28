@@ -31,7 +31,7 @@ struct Middle {
     Inner* mInner;  // 0x20
 };
 
-struct Obj85DAC {
+struct Object {
     u8 unk00[0x48];
     Middle* mMiddle;  // 0x48
     u8 unk50[0xCC - 0x50];
@@ -39,12 +39,12 @@ struct Obj85DAC {
     u8 unkD0[0x1A0 - 0xD0];
     Query* mQuery;    // 0x1A0
 
-    void UpdateFlag4000();  // 0x7100085DAC
+    void UpdateFlag4000() __asm__("_ZN8Obj85DAC14UpdateFlag4000Ev");  // 0x7100085DAC
 };
 
 // M: the mMiddle chain blocks are ordered differently.
 // 0x7100085DAC
-[[gnu::cold]] void Obj85DAC::UpdateFlag4000() {  // hot
+[[gnu::cold]] void Object::UpdateFlag4000() {  // hot
     u32 flags = mFlags;
     mFlags = flags | 0x4000;
     if (flags & 0x80)

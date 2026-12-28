@@ -2,28 +2,28 @@
 // Names are guesses.
 #include "game/GameVariables.h"
 
-struct SettingsB4E878 {
+struct Settings {
     u8 _000[0x174];
     GameVariableRef mVariable;  // 0x174
     u8 _188[0x508 - 0x188];
     f32 mPlain;                 // 0x508
     f32 mUpgraded;              // 0x50C
 };
-OFFSET_ASSERT(SettingsB4E878, mPlain, 0x508);
+OFFSET_ASSERT(Settings, mPlain, 0x508);
 
 struct ObjB4E878 {
     u8 _000[0x30];
-    const SettingsB4E878* mSettings;  // 0x030
+    const Settings* mSettings;  // 0x030
     u8 _038[0x238 - 0x38];
-    bool mAllowUpgrade;               // 0x238
+    bool mAllowUpgrade;         // 0x238
 };
 OFFSET_ASSERT(ObjB4E878, mAllowUpgrade, 0x238);
 
-f32 GetSettingB4E878(const ObjB4E878* self, StateContext* ctx) __asm__("Fn_7100B4E878");
+f32 GetSetting(const ObjB4E878* self, StateContext* ctx) __asm__("Fn_7100B4E878");
 
 // 0x7100B4E878
-f32 GetSettingB4E878(const ObjB4E878* self, StateContext* ctx) {
-    const SettingsB4E878* settings = self->mSettings;
+f32 GetSetting(const ObjB4E878* self, StateContext* ctx) {
+    const Settings* settings = self->mSettings;
     bool active = false;
     if (!settings->mVariable.IsNone()) {
         if (const GameVariable* variable = GetGameVariables(ctx)->Find(settings->mVariable))

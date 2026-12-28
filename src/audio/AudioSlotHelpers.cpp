@@ -6,14 +6,16 @@
 
 // 0x7100DC965C
 VoiceSlot* GetVoiceSlot(AudioEngine* engine, s32 index) {  // hot
-    return index < engine->mVoiceSlots.mCount && index > -1 ? &engine->mVoiceSlots.mData[(u32)index] : nullptr;
+    auto which = index < engine->mVoiceSlots.mCount && index > -1;
+    auto first = &engine->mVoiceSlots.mData[(u32)index];
+    return which ? first : nullptr;
 }
 
 // 0x7100DCBB2C
 f32 GetVoiceSlotLevel(VoiceSlot* slot) {  // hot
     s8 state = slot->mState;
     bool playing = state < VoiceSlot::Stopping && (VoiceSlot::State)state != VoiceSlot::Free;
-    return playing ? slot->unk0C : 0.0f;
+    return playing ? slot->mVolume : 0.0f;
 }
 
 static inline Sound* SoundOfVoice(SlotVoice* voice) {
@@ -31,17 +33,17 @@ f32 GetVoicePlayTime(SlotVoice* voice) {
 }
 
 // 0x71000B6204
-void SlotVoiceData::SetUnk(bool unk) {
+void SlotVoiceData::EnableSends(bool enabled) {
     if (Sound* sound = SoundOfVoice(this))
-        sound->mFlags = (sound->mFlags & ~0x40u) | (unk ? 0x40 : 0);
+        sound->mFlags = (sound->mFlags & ~0x40u) | (enabled ? 0x40 : 0);
 }
 
 // m: the memcpy size is computed before the source address
 // 0x71000B6260
-void SlotVoiceData::SetParams(f32 a, f32 level, f32 c) {
+void SlotVoiceData::SetDistances(f32 minDistance, f32 maxDistance, f32 falloff) {
     CurvePoints points;
-    if ((c >= -1.0f) & (a < level) & (c <= 1.0f))
-        MakeCurve(&points, level - a, a, c);  // hot
+    if ((falloff >= -1.0f) & (minDistance < maxDistance) & (falloff <= 1.0f))
+        MakeCurve(&points, maxDistance - minDistance, minDistance, falloff);  // hot
     mPoints = points;
 }
 
@@ -128,10 +130,10 @@ f32 EvaluateCurve(const s8* curve, const CurveInput* input) {
 
 // m: the memcpy size is computed before the source address
 // 0x7100B8AE88
-void SlotVoiceData::SetRange(f32 a, f32 level) {
-    f32 c = mOwner->mParamC;
+void SlotVoiceData::SetRange(f32 minDistance, f32 maxDistance) {
+    f32 falloff = mOwner->mFalloff;
     CurvePoints points;
-    if ((c >= -1.0f) & (a < level) & (c <= 1.0f))
-        MakeCurve(&points, level - a, a, c);  // hot
+    if ((falloff >= -1.0f) & (minDistance < maxDistance) & (falloff <= 1.0f))
+        MakeCurve(&points, maxDistance - minDistance, minDistance, falloff);  // hot
     mPoints = points;
 }

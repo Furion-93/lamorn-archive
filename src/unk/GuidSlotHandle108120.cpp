@@ -3,6 +3,7 @@
 // vector of keyed references with room for one inline). The invalid id gets slot -2. The other copy of
 // this code (dupes.py) is the same constructor for another registry type. Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Heap.h"
 
@@ -13,8 +14,6 @@ void YieldThread();
 struct FrameTiming;
 void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
-void Memcpy(void* dst, const void* src, u64 size) __asm__("memcpy");
-
 struct [[gnu::packed, gnu::aligned(4)]] Id108120 {
     u64 lo, hi;
 };
@@ -24,7 +23,7 @@ struct SlotItem {
     u8 mData[0x24];        // 0x10
 
     [[gnu::always_inline]] SlotItem(SlotItem&& o) : mRef((TKeyedPtr<void>&&)o.mRef) {
-        Memcpy(mData, o.mData, sizeof(mData));
+        CopyBytes(mData, o.mData, sizeof(mData));
     }
 };
 static_assert(sizeof(SlotItem) == 0x38);

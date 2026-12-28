@@ -4,35 +4,35 @@
 
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
-void Fn_71007C3E40(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C3E40");
+void ReadSharedList7C3E40(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C3E40");
 
 struct Props9637B0 {
-    IdAndGuid mUnk00;   // 0x00
+    IdAndGuid mIdGuid00;   // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x108];   // 0x18
-    IdAndGuid mUnk120;  // 0x120
-    IdAndGuid mUnk134;  // 0x134
-    u8 mUnk148[0x20];   // 0x148
-    u8 mUnk168[0x20];   // 0x168
-    IdAndGuid mUnk188;  // 0x188
-    f32 mUnk19C;        // 0x19C
-    f32 mUnk1A0;        // 0x1A0
-    f32 mUnk1A4;        // 0x1A4
-    u32 mUnk1A8;        // 0x1A8
-    f32 mUnk1AC;        // 0x1AC
-    f32 mUnk1B0;        // 0x1B0
-    f32 mUnk1B4;        // 0x1B4
-    bool mUnk1B8;       // 0x1B8
-    bool mUnk1B9;       // 0x1B9
-    bool mUnk1BA;       // 0x1BA
-    bool mUnk1BB;       // 0x1BB
-    bool mUnk1BC;       // 0x1BC
-    bool mUnk1BD;       // 0x1BD
-    bool mUnk1BE;       // 0x1BE
-    bool mUnk1BF;       // 0x1BF
-    bool mUnk1C0;       // 0x1C0
-    bool mUnk1C1;       // 0x1C1
-    bool mUnk1C2;       // 0x1C2
+    u8 mUnk18[0x108];      // 0x18
+    IdAndGuid mIdGuid120;  // 0x120
+    IdAndGuid mIdGuid134;  // 0x134
+    u8 mUnk148[0x20];      // 0x148
+    u8 mList168[0x20];     // 0x168
+    IdAndGuid mIdGuid188;  // 0x188
+    f32 mUnk19C;           // 0x19C
+    f32 mUnk1A0;           // 0x1A0
+    f32 mUnk1A4;           // 0x1A4
+    u32 mUnk1A8;           // 0x1A8
+    f32 mUnk1AC;           // 0x1AC
+    f32 mUnk1B0;           // 0x1B0
+    f32 mUnk1B4;           // 0x1B4
+    bool mUnk1B8;          // 0x1B8
+    bool mUnk1B9;          // 0x1B9
+    bool mUnk1BA;          // 0x1BA
+    bool mUnk1BB;          // 0x1BB
+    bool mUnk1BC;          // 0x1BC
+    bool mUnk1BD;          // 0x1BD
+    bool mUnk1BE;          // 0x1BE
+    bool mUnk1BF;          // 0x1BF
+    bool mUnk1C0;          // 0x1C0
+    bool mUnk1C1;          // 0x1C1
+    bool mUnk1C2;          // 0x1C2
 };
 
 void ReadProps9637B0(Props9637B0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009637B0");
@@ -57,7 +57,7 @@ void ReadProps9637B0(Props9637B0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x00149ADE:
@@ -73,11 +73,11 @@ void ReadProps9637B0(Props9637B0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk134 = tmp;
+                p->mIdGuid134 = tmp;
             }
             break;
         case 0xCDB97A5D:
-            Fn_71007C3E40(&p->mUnk168, in, scope);
+            ReadSharedList7C3E40(&p->mList168, in, scope);
             break;
         case 0xFD17582C:
             ReadFloat(&p->mUnk1AC, in, scope);
@@ -86,7 +86,7 @@ void ReadProps9637B0(Props9637B0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk188 = tmp;
+                p->mIdGuid188 = tmp;
             }
             break;
         case 0x872DBA4D:
@@ -114,7 +114,7 @@ void ReadProps9637B0(Props9637B0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk120 = tmp;
+                p->mIdGuid120 = tmp;
             }
             break;
         case 0xCCFE196E:

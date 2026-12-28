@@ -4,12 +4,12 @@
 // (tools/synth/AnyContainsC8AB80.py, --real --no-step-in): 0 different at 100 % / 98 %, only notes on the stack word
 // behind the position. A dropped frame field (mUnk38) would not be caught there.
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "math/Transform.h"
 
 void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-static constexpr u32 kColliderClass = 0x97E65DDD;
 
 struct PlacedRecord {
     u8 _00[0x38];
@@ -17,10 +17,10 @@ struct PlacedRecord {
 };
 
 struct PlacedObject {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
     virtual PlacedRecord* GetRecord();  // +0x20
 
     OptionalMatrix34 GetMatrix() __asm__("_ZN12Source3D8CF05BlockEv");  // 0x71003D8CF0
@@ -89,11 +89,6 @@ struct VolumeGroups {
     s32 mCount;            // 0x250
     VolumeGroup* mGroups;  // 0x258
 };
-struct VolumeWorld {
-    u8 _000000[0x6F0178];
-    VolumeGroups* mVolumes;  // 0x6F0178
-};
-
 [[gnu::always_inline]] static inline bool GetPos(PlacedObject* object, AudioVec3* pos) {
     PlacedRecord* record = object->GetRecord();
     if (record && record->mMatrix.mValid) {
@@ -109,7 +104,7 @@ struct VolumeWorld {
 }
 
 [[gnu::always_inline]] static inline bool Contains(const Volume* volume, EntityWorld* world, const AudioVec3* pos) {
-    const Collider* collider = (const Collider*)FindTypedEntityEven(world, volume->mCollider, kColliderClass);
+    const Collider* collider = (const Collider*)FindTypedEntityEven(world, volume->mCollider, kTypeCollider);
     if (!collider)
         return false;
     ShapeFrame frame(volume->mEntity->mFrame);
@@ -128,7 +123,7 @@ bool IsInAnyVolume(void* unused, EntityWorld* world, PlacedObject* object) {
     AudioVec3 pos;
     if (!GetPos(object, &pos))
         return false;
-    for (const VolumeGroup& group : *((VolumeWorld*)world)->mVolumes) {
+    for (const VolumeGroup& group : *(const VolumeGroups*)world->mComponentTables) {
         if (!group.mList)
             continue;
         for (Volume *volume = group.mList->mFirst, *next; volume; volume = next) {

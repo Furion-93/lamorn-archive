@@ -21,7 +21,7 @@ struct Reader {
     virtual TKeyedPtr<void> Read(u8* dst, u32 size, u64 a3, u32 a4, u32 offset, u32 mode, bool flag);  // +0x10
 };
 
-struct Factory3A6EAC {
+struct SlotFactory {
     virtual void Unk00();
     virtual void Unk08();
     virtual Reader* Make(void* desc);  // +0x10
@@ -40,7 +40,7 @@ struct Source {
     virtual void Unk48();
     virtual void Unk50();
     virtual void Unk58();
-    virtual Factory3A6EAC* Factory();  // +0x60
+    virtual SlotFactory* Factory();  // +0x60
 };
 
 struct Cell {
@@ -75,7 +75,7 @@ struct Key {
     s32 mY;     // 0x10
 };
 
-struct Out3A6EAC {
+struct Out {
     TKeyedPtr<void> mHandle;  // 0x00
     bool mValid;              // 0x10
 };
@@ -109,11 +109,11 @@ static inline void Zero(u8* dst, u64 size) {
         memset(aligned + blocks, 0, tail);
 }
 
-u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out3A6EAC* out)
+u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out* out)
     __asm__("_Z14ReadSlot3A6EACP11Table3A6EACPK9Key3A6EACPhbP9Out3A6EAC");
 
 // 0x71003A6EAC
-u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out3A6EAC* out) {
+u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out* out) {
     {
         TKeyedPtr<void> none;
         out->mHandle.MoveFrom((TKeyedPtr<void>&&)none);

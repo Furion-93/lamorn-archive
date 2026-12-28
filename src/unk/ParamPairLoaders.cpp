@@ -1,5 +1,6 @@
 // Objects that look up two named indices in their ParamSet; true when both names were found.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "unk/LoadParamPair.h"
 
 struct PairUser38 : ParamUser {
@@ -19,15 +20,15 @@ struct PairUser110 : ParamUser {
 
 // 0x71008A42D0
 bool PairUser38::Load8A42D0() {  // hot
-    return LoadPair(this, mIndexA, 0xBCA078F7, mIndexB, 0x228A335D);
+    return LoadPair(this, mIndexA, kTypeAnimatedModel, mIndexB, kTypeNavigation);
 }
 
 // 0x7100934D48
 bool PairUser38::Load934D48() {  // hot
-    return LoadPair(this, mIndexA, 0xBCA078F7, mIndexB, 0x2095A979);
+    return LoadPair(this, mIndexA, kTypeAnimatedModel, mIndexB, kTypeTargeting);
 }
 
 // 0x71005DBCE0
 bool PairUser110::Load5DBCE0() {  // hot
-    return LoadPair(this, mIndexA, 0xBCA078F7, mIndexB, 0x21C57D2B);
+    return LoadPair(this, mIndexA, kTypeAnimatedModel, mIndexB, kTypeCharacterPhysics);
 }

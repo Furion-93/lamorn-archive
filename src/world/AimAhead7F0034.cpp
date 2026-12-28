@@ -3,6 +3,7 @@
 // and the controller's slot 4 turns the given distance into the offset backwards along it.
 // Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Directions.h"
 
 bool CanNormalizeVec(const AudioVec3* v);  // 0x7100490D48
 
@@ -14,8 +15,6 @@ void AimAt(const AudioVec3* target, Mover* self,
 struct Tracked;
 AudioVec3 PredictOwner(Tracked* other) __asm__("Fn_71007F0134");
 AudioVec3 PredictMover(const Mover* mover) __asm__("_ZNK11Mover7F01407PredictEv");
-
-extern const AudioVec3 kUnitY __asm__("g_71013BFA88");  // {0, 1, 0}
 
 struct Controller {
     virtual void Unk00();

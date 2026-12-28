@@ -1,58 +1,22 @@
-// Component setup (InitBF8824's sibling): drops the stale entries of its link list, reads two required
-// handles from its parameter set (a missing one defers the setup to the world's update queue) and four
-// more, notes the first entity's handle and the slot that its state table holds for the
-// "UserState.AllowAbortTurn" name hash, then registers callbacks on four linked entities and copies the
-// config's mode byte. Names are guesses.
+// A component is activated. It drops the links that are not kept and looks up six other components of its entity
+// (without animated model and move state it is activated later). It notes the handle of the animated model and the
+// place of "UserState.AllowAbortTurn" (by the hash of the name) in the state table of its animation. Then it has
+// itself called by 0x986AD9EA, the restarter, the script and at an event in the animations, and takes the mode from
+// its properties. Names are guesses.
 // Status M: equiv no difference at 76 % / 80 % (--solve 4 --max-insns 30000); a broken handle store is caught.
 // Not covered: the three callback registrations (their linked entities are never found by generated inputs).
-#include "game/EntityWorld.h"
+#include "game/ComponentCallbacks.h"
 #include "unk/ParamSet.h"
-
-struct Entry {
-    u8 _00[0x28];
-    u8 mFlags;  // 0x28, bit 1: keep
-    u8 _29[7];
-};
-
-struct EntryVector {
-    u8 _00[0x10];
-    s32 mCount;     // 0x10
-    s32 mCapacity;  // 0x14
-    Entry* mData;   // 0x18
-
-    Entry* Erase(Entry* first, Entry* last) __asm__(
-        "_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");  // 0x7100407060
-};
-
-struct Owner {
-    u8 _00[0x40];
-    EntryVector mEntries;  // 0x40
-};
+#include "util/NameHash.h"
+#include "world/AnimatedModel.h"
 
 struct Config {
     u8 _00[0x65];
     u8 mMode;  // 0x65
 };
 
-// a bound callback: {object, function, 0, 0}
-struct BoundCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;
-};
-
-struct Ret2ECDC0_8EDB44 {
-    u8 mData[0x30];
-};
-
-void AddIdCallback(EntityBase* owner, const BoundCallback& cb, u32 id) __asm__(
-    "_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
-void AddCallback(EntityBase* owner, const BoundCallback& cb) __asm__("Fn_71003AFF20");
-Ret2ECDC0_8EDB44 Listen(void* list, u32 id, const BoundCallback* cb) __asm__("Fn_71002ECDC0");
 void AddNamed(void* list, u32 id, const BoundCallback* cb) __asm__("Fn_7100618B50");
 void* Linked(EntityBase* e) __asm__("fn_71008EE284");
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
 
 extern "C" void Fn_710077B334();
 extern "C" void Fn_7100790190();
@@ -95,62 +59,59 @@ struct L0_8EDB44 {
     L1_8EDB44* mNext;  // 0xF8
 };
 
-struct Obj8EDB44 {
-    u8 _00[0x10];
-    Owner* mOwner;      // 0x10
-    u8 _18[0x20 - 0x18];
-    const ParamSet* mParams;  // 0x20
-    u8 _28[0x30 - 0x28];
-    Config* mConfig;  // 0x30
-    u8 _38[0xC0 - 0x38];
-    u32 mHandleA;  // 0xC0, 0xBCA078F7
-    u32 mHandleB;  // 0xC4, 0xA60A6693
-    u32 mHandleF;  // 0xC8, 0x2095A979
-    u32 mHandleC;  // 0xCC, 0x228A335D
-    u32 mHandleD;  // 0xD0, 0xD0368513
-    u32 mHandleE;  // 0xD4, 0x986AD9EA
-    u32 mSlot;     // 0xD8
-    u8 _DC[0x4C0 - 0xDC];
-    u32 mOwnerId;  // 0x4C0
-    u8 _4C4[0x511 - 0x4C4];
-    u8 mMode;  // 0x511
+// the component behind mModel, an AnimatedModelComponent
+struct ModelOwner {
+    u8 _000[0x260];
+    L0_8EDB44* mAnimation;  // 0x260
 };
 
-void Init8EDB44(Obj8EDB44* self, EntityWorld* world) __asm__("fn_71008EDB44");
+struct Component8EDB44 {
+    u8 _00[0x10];
+    ComponentDef* mDef;       // 0x10
+    u8 _18[0x20 - 0x18];
+    const ParamSet* mEntity;  // 0x20
+    u8 _28[0x30 - 0x28];
+    Config* mConfig;          // 0x30
+    u8 _38[0xC0 - 0x38];
+    u32 mModel;               // 0xC0
+    u32 mMoveState;           // 0xC4
+    u32 mTargeting;           // 0xC8
+    u32 mNavigation;          // 0xCC
+    u32 mMovement;            // 0xD0
+    u32 mHandleE;             // 0xD4, 0x986AD9EA
+    u32 mSlot;                // 0xD8
+    u8 _DC[0x4C0 - 0xDC];
+    u32 mOwnerId;             // 0x4C0
+    u8 _4C4[0x511 - 0x4C4];
+    u8 mMode;                 // 0x511
+};
+
+void Activate(Component8EDB44* self, EntityWorld* world) __asm__("fn_71008EDB44");
 
 // 0x71008EDB44
-void Init8EDB44(Obj8EDB44* self, EntityWorld* world) {
-    Owner* owner = self->mOwner;
-    if (owner->mEntries.mCount != 0) {
-        Entry* it = owner->mEntries.mData;
-        do {
-            if (!(it->mFlags & 2))
-                it = owner->mEntries.Erase(it, it + 1);
-            else
-                it++;
-        } while (it != owner->mEntries.mData + owner->mEntries.mCount);
-    }
-    const ParamSet* params = self->mParams;
-    u32 a = self->mHandleA = params->GetCounted(0xBCA078F7);
-    if ((self->mHandleB = params->GetCounted(0xA60A6693)) == 0xFFFFFFFF || a == 0xFFFFFFFF) {
-        QueueUpdate((u8*)world + 0x38, self, nullptr);
+void Activate(Component8EDB44* self, EntityWorld* world) {
+    DropUnkeptLinks(self->mDef);
+    const ParamSet* entity = self->mEntity;
+    u32 a = self->mModel = entity->GetCounted(kTypeAnimatedModel);
+    if ((self->mMoveState = entity->GetCounted(kTypeMoveState)) == kNullHandle || a == kNullHandle) {
+        ActivateLater(world->mObjectTable, self, nullptr);
         return;
     }
-    self->mHandleC = params->GetCounted(0x228A335D);
-    self->mHandleD = params->GetCounted(0xD0368513);
-    self->mHandleE = params->GetCounted(0x986AD9EA);
-    self->mHandleF = params->GetCounted(0x2095A979);
-    EntityBase* e = world->mEntries[a & 0x1FFFF].mEntity;
+    self->mNavigation = entity->GetCounted(kTypeNavigation);
+    self->mMovement = entity->GetCounted(kTypeMovement);
+    self->mHandleE = entity->GetCounted(0x986AD9EA);
+    self->mTargeting = entity->GetCounted(kTypeTargeting);
+    EntityBase* e = world->mEntries[SlotOf(a)].mEntity;
     e->GetTypeId();
     self->mOwnerId = e->mHandle;
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
     {
         s32 n = gAllowAbortTurn.mLength;
         const u8* s = gAllowAbortTurn.mStr;
         for (; n > 0; n--)
-            hash = (hash ^ *s++) * 0x01000193;
+            hash = FnvStep(hash, *s++);
     }
-    StateTable* table = (*(L0_8EDB44**)((u8*)e + 0x260))->mNext->mNext->mNext->mTable;
+    StateTable* table = ((ModelOwner*)e)->mAnimation->mNext->mNext->mNext->mTable;
     u32 slot = 0xFFFFFFFF;
     {
         const Keys* keys = table->mKeys;
@@ -164,25 +125,25 @@ void Init8EDB44(Obj8EDB44* self, EntityWorld* world) {
         }
     }
     self->mSlot = slot;
-    params = self->mParams;
-    u32 h = params->GetCounted(0x986AD9EA);
-    if (h != 0xFFFFFFFF) {
+    entity = self->mEntity;
+    u32 h = entity->GetCounted(0x986AD9EA);
+    if (h != kNullHandle) {
         if (void* linked = Linked(FindAliveEntity(world, h))) {
             BoundCallback cb = {self, (void*)&Fn_710077B334, 0, 0};
             AddNamed((u8*)linked + 0x280, 0x2F582746, &cb);
         }
     }
-    if (EntityBase* t = FindTypedEntityOnce(world, params->GetCounted(0x7DB10F4C), 0x7DB10F4C)) {
+    if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
         BoundCallback cb = {self, (void*)&Fn_7100790190, 0, 0};
-        AddCallback(t, cb);
+        AddRestartCallback(t, cb);
     }
-    if (EntityBase* t = FindTypedEntityOnce(world, params->GetCounted(0x8F6C4769), 0x8F6C4769)) {
+    if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
         BoundCallback cb = {self, (void*)&Fn_7100C1ADA8, 0, 0};
-        AddIdCallback(t, cb, 1);
+        AddScriptCallback(t, cb, 1);
     }
-    EntityBase* t = FindTypedEntityOnce(world, self->mHandleA, 0xBCA078F7);
+    EntityBase* t = FindTypedEntityOnce(world, self->mModel, kTypeAnimatedModel);
     BoundCallback cb = {self, (void*)&Fn_7100F907C0, 0, 0};
-    Listen((u8*)t + 0x348, 0x4EF9, &cb);
+    ListenToAnimation(AnimatedModelComponent::Of(t)->mAnimationEvents, 0x4EF9, &cb);
     u8 mode = self->mConfig->mMode;
     if (self->mMode != mode)
         self->mMode = mode;

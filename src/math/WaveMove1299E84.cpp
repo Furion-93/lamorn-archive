@@ -11,18 +11,16 @@
 // Status M: block layout and registers differ. equiv (generated inputs) 99 %/99 %, 0 different, weak notes on two stack
 // words behind the vectors an executed callee gets; a wrong vertical
 // speed shows up as argument differences at Fn_710129AE50 (INCONCLUSIVE).
-#include "types.h"
+#include "game/EntityWorld.h"
+#include "math/Constants.h"
+#include "math/Types.h"
+#include "math/WrapAngle.h"
 #include "util/Product.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Box {
     Vec3 min, max;
 };
 
-struct EntityBase;
-struct EntityWorld;
 struct ParamSet;
 struct BodyCfg {
     u8 _00[0xE4];
@@ -72,14 +70,6 @@ struct Wave {
     u32 mBody;  // 0x148
 };
 
-struct Slot {
-    EntityBase* mObject;
-    u64 _08;
-};
-struct World {
-    u8 _000000[0x570160];
-    Slot mSlots[1];  // 0x570160
-};
 struct Entity {
     u8 _00[0x18];
     u32 mId;    // 0x18
@@ -87,11 +77,11 @@ struct Entity {
 };
 
 Body* CastBody(EntityBase* e) __asm__("Fn_71001AA114");
-Target* FindTarget(const ParamSet& params, World* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");
-Record* FindRecord(Target* user, World* world) __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");
-Vec3 RestPoint(Body* body, World* world) __asm__("Fn_710129974C");
-Box BodyBox(Body* body, World* world) __asm__("_Z11Init12997E4P10Obj12997E4Ph");
-void Bounds(Wave* self, World* world, Body* body, Vec3* low, Vec3* high, f32 step) __asm__("Fn_710129A5F8");
+Target* FindTarget(const ParamSet& params, EntityWorld* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");
+Record* FindRecord(Target* user, EntityWorld* world) __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");
+Vec3 RestPoint(Body* body, EntityWorld* world) __asm__("Fn_710129974C");
+Box BodyBox(Body* body, EntityWorld* world) __asm__("_Z11Init12997E4P10Obj12997E4Ph");
+void Bounds(Wave* self, EntityWorld* world, Body* body, Vec3* low, Vec3* high, f32 step) __asm__("Fn_710129A5F8");
 Vec3 Position(Record* rec) __asm__("fn_710129A72C");
 Vec3 Step1(Wave* self, const Vec3* v, const Box* box, const Vec3* rest, const Vec3* pos,
            f32 step) __asm__("_Z11Init129A7CCP10Obj129A7CCPhS1_S1_S1_f");
@@ -101,40 +91,34 @@ Vec3 Step3(BodyCfg* cfg, const Vec3* v, const Vec3* rest, const Vec3* pos,
 Vec3 Step4(BodyCfg* cfg, const Vec3* v, const Vec3* rest, const Vec3* pos, const Vec3* push, f32 k,
            f32 dt) __asm__("Fn_710129AA90");
 Vec3 SinBlend(const Vec3* a, const Vec3* b, f32 angle) __asm__("_Z15SinBlend129ADECPK12Vec3_129ADECS1_f");
-Vec3 Drag(Wave* self, World* world, f32 x, f32 y, f32 z, f32 drag, f32 dt) __asm__("Fn_710129AE50");
+Vec3 Drag(Wave* self, EntityWorld* world, f32 x, f32 y, f32 z, f32 drag, f32 dt) __asm__("Fn_710129AE50");
 Vec3 Step5(Wave* self, BodyCfg* cfg, const Vec3* v, f32 dt) __asm__("_Z11Init129B0D8P10Obj129B0D8PhS1_f");
 Vec3 Turning(Wave* self, BodyCfg* cfg, f32 dt) __asm__("_Z11Init129B1ECP10Obj129B1ECPhf");
-void Move(Target* t, World* world, void* out, const Vec3* v, const Vec3* turn, Record* rec, u32 mode, f32 dt,
+void Move(Target* t, EntityWorld* world, void* out, const Vec3* v, const Vec3* turn, Record* rec, u32 mode, f32 dt,
           f32 scale) __asm__("Fn_710035873C");
 f32 Slope(const Wave* wave, f32 t, Vec3 a, Vec3 b, Vec3 c, f32 d) __asm__("fn_710129AD28");
 f32 Asin(f32 x) __asm__("Fn_71006D9AA0");
-f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");
 Vec3 TopCenter(const Box* b) __asm__("_Z15TopCenterD5B894PK10Box_D5B894");
 Vec3 BottomCenter(const Box* b) __asm__("_Z18BottomCenterD5B8B8PK10Box_D5B894");
 
-extern const f32 kTiny __asm__("g_71013BEEAC");     // 1e-5
-extern const f32 k2Pi __asm__("g_71013BE478");      // 2 pi
-extern const f32 kNeg2Pi __asm__("g_71013BEC34");   // -2 pi
-extern const f32 kHalfPi __asm__("g_71013BE9B0");   // pi / 2
 extern const f32 k3HalfPi __asm__("g_71013BEA20");  // 3 pi / 2
-extern const f32 kPi __asm__("g_71013BED30");       // pi
 extern const f32 kSteep __asm__("g_71013BEC88");
 extern const f32 kStartPhase[2] __asm__("g_71013BF588");
 
 static inline f32 Advance(Wave* self, f32 dt) {
-    f32 p = self->mPhase + self->mRatio * k2Pi * dt / self->mPeriod;
-    return p > k2Pi ? p + kNeg2Pi : p;
+    f32 p = self->mPhase + self->mRatio * kTwoPi * dt / self->mPeriod;
+    return p > kTwoPi ? p + kNegTwoPi : p;
 }
 
-void WaveMove(Wave* self, World* world, void* out,
+void WaveMove(Wave* self, EntityWorld* world, void* out,
               f32 dt) __asm__("_Z15WaveMove1299E84P5SelfWP6WorldWPvf");  // 0x7101299E84
 
-static inline Body* FindBody(const Wave* self, World* world) {
+static inline Body* FindBody(const Wave* self, EntityWorld* world) {
     EntityBase* found = nullptr;
     u32 handle = self->mBody;
-    if (handle != 0xFFFFFFFF) {
-        Entity* e = (Entity*)world->mSlots[handle & 0x1FFFF].mObject;
-        if (e && e->mId == handle && (e->mFlags & 6) == 2)
+    if (handle != kNullHandle) {
+        Entity* e = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
+        if (e && e->mId == handle && IsAlive(e))
             found = (EntityBase*)e;
     }
     return CastBody(found);
@@ -228,7 +212,7 @@ static inline Body* FindBody(const Wave* self, World* world) {
 
 [[gnu::always_inline]] static inline void Start(Wave* self, const Box& box, const Vec3& pos, const Vec3& low,
                                                 const Vec3& high, f32 speed, f32 step) {
-    if (__builtin_fabsf(speed) < kTiny) {
+    if (__builtin_fabsf(speed) < kEpsilon) {
         StartFromRest(self, pos, low, high);
         return;
     }
@@ -260,7 +244,7 @@ static inline Body* FindBody(const Wave* self, World* world) {
 }
 
 // 0x7101299E84
-void WaveMove(Wave* self, World* world, void* out, f32 dt) {
+void WaveMove(Wave* self, EntityWorld* world, void* out, f32 dt) {
     const ParamSet* params = self->mTarget;
     Body* body = FindBody(self, world);
     if (!body)
@@ -292,7 +276,7 @@ void WaveMove(Wave* self, World* world, void* out, f32 dt) {
             self->mPhase = phase;
         }
         Vec3 p = self->mState == kResting ? SinBlend(&low, &high, phase) : SinBlend(&self->mFrom, &self->mTo, phase);
-        if (!(__builtin_fabsf(dt) < kTiny)) {
+        if (!(__builtin_fabsf(dt) < kEpsilon)) {
             v.y = (p.y - pos.y) / dt;
             self->mPhase = Advance(self, dt);
         }

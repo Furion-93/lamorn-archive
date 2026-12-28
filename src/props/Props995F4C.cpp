@@ -2,12 +2,12 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100996040(CInputStream& in) __asm__("Fn_7100996040");
+u32 ReadEnum996040(CInputStream& in) __asm__("Fn_7100996040");
 
 struct Props995F4C {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    f32 mUnk08;  // 0x08
+    u32 mEnum00;  // 0x00
+    u32 mUnk04;   // 0x04
+    f32 mUnk08;   // 0x08
 };
 
 void ReadProps995F4C(Props995F4C* p, CInputStream& in, const LooseDataScope& scope);
@@ -20,7 +20,7 @@ void ReadProps995F4C(Props995F4C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2008
         switch (id) {  // count 2008
         case 0x69E1BE0B:
-            p->mUnk00 = Fn_7100996040(in);
+            p->mEnum00 = ReadEnum996040(in);
             break;
         case 0xABBFFA9C:
             ReadFloat(&p->mUnk08, in, scope);

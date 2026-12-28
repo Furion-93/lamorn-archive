@@ -7,7 +7,7 @@ void ReadProperties37B400(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsBDE218 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];     // 0x08
+    u8 mProps08[0x10];   // 0x08
     StreamCurve mUnk18;  // 0x18
 };
 
@@ -21,7 +21,7 @@ void ReadPropsBDE218(PropsBDE218* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x82F0E6BA:
-            ReadProperties37B400(&p->mUnk08, in, scope);
+            ReadProperties37B400(&p->mProps08, in, scope);
             break;
         case 0x8FA18E34:
             {

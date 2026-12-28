@@ -3,11 +3,11 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsAA8EC4 {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    StreamString mUnk30;  // 0x30
-    StreamString mUnk48;  // 0x48
-    bool mUnk60;          // 0x60
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    StreamString mString30;  // 0x30
+    StreamString mString48;  // 0x48
+    bool mUnk60;             // 0x60
 };
 
 void ReadPropsAA8EC4(PropsAA8EC4* p, CInputStream& in, const LooseDataScope& scope);
@@ -20,16 +20,16 @@ void ReadPropsAA8EC4(PropsAA8EC4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xB9FD052E:
-            ReadString(&p->mUnk00, in, scope);  // count 10000
+            ReadString(&p->mString00, in, scope);  // count 10000
             break;  // count 10000
         case 0xBC8B8227:
-            ReadString(&p->mUnk18, in, scope);  // count 10000
+            ReadString(&p->mString18, in, scope);  // count 10000
             break;  // count 10000
         case 0xA574AE21:
-            ReadString(&p->mUnk30, in, scope);  // count 10000
+            ReadString(&p->mString30, in, scope);  // count 10000
             break;  // count 10000
         case 0xE500C708:
-            ReadString(&p->mUnk48, in, scope);  // count 10000
+            ReadString(&p->mString48, in, scope);  // count 10000
             break;  // count 10000
         case 0xB67E3643:
             ReadBool(&p->mUnk60, in, scope);  // count 10000

@@ -2,7 +2,9 @@
 // keys of the entries that report back; stops early once the time budget (seconds, > 0) is used up.
 // Returns where it stopped. Names are guesses.
 #include "game/AssetRef.h"
+#include "main/TickInfo.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
 
 namespace nn::os {
@@ -14,7 +16,6 @@ struct Key {
 };
 
 extern Key gSpecialKey __asm__("g_71018771D0");     // 0x71018771D0
-extern f32 gTickToSeconds __asm__("g_710182A050");  // 0x710182A050
 
 struct Entry {
     u8 pad00[0x20];
@@ -22,12 +23,6 @@ struct Entry {
     u8 pad30[0xEC - 0x30];
     bool mDisabled;  // 0xEC
     bool mReport;    // 0xED
-};
-
-struct KeyArray {
-    s32 mCount;
-    s32 mCapacity;
-    Key* mData;
 };
 
 struct Context {
@@ -60,14 +55,14 @@ void Apply(Entry* entry, void* state, const Key* key, const Key* key2, bool spec
 
 const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
                           const Key* const& first, const Key* const& last,
-                          KeyArray* out, bool flag, f32 budget, void* extra)
+                          HeapArray<Key>* out, bool flag, f32 budget, void* extra)
     __asm__("_Z20CollectMatches392B14P11Owner392B14PK9Key392B14PvS4_RKS3_S6_P14KeyArray392B14bfS4_");
 
 // M: block layout and register choice; equiv EQUAL (99 % / 100 %, 39 inputs)
 // 0x7100392B14
 const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
                           const Key* const& first, const Key* const& last,
-                          KeyArray* out, bool flag, f32 budget, void* extra) {
+                          HeapArray<Key>* out, bool flag, f32 budget, void* extra) {
     if (out->mCapacity == 0) {
         const Key* b = first;
         const Key* e = last;

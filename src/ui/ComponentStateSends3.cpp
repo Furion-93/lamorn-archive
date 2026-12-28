@@ -53,7 +53,7 @@ void SendIfLinkedMode(ModeFollower* self,
 
 // 0x7100FA89B0
 void SendIfLinkedMode(ModeFollower* self, StateContext* ctx) {
-    EntityBase* e = ((EntityWorld*)ctx)->mEntries[self->mLinked & 0x1FFFF].mEntity;
+    EntityBase* e = ((EntityWorld*)ctx)->mEntries[SlotOf(self->mLinked)].mEntity;
     (void)e->GetTypeId();
     if (((LinkedModeComponent*)e)->mMode == 1)
         self->SendState(gLinkedModeState, ctx);  // cold

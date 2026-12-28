@@ -7,16 +7,16 @@ void ReadProps11D5D08(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props1126820 {
     u8 _00[0x8];
-    u8 mUnk08[0x4];    // 0x08
-    IdAndGuid mUnk0C;  // 0x0C
-    IdAndGuid mUnk20;  // 0x20
-    f32 mUnk34;        // 0x34
-    f32 mUnk38;        // 0x38
-    f32 mUnk3C;        // 0x3C
-    f32 mUnk40;        // 0x40
-    f32 mUnk44;        // 0x44
-    f32 mUnk48;        // 0x48
-    bool mUnk4C;       // 0x4C
+    u8 mProps08[0x4];     // 0x08
+    IdAndGuid mIdGuid0C;  // 0x0C
+    IdAndGuid mIdGuid20;  // 0x20
+    f32 mUnk34;           // 0x34
+    f32 mUnk38;           // 0x38
+    f32 mUnk3C;           // 0x3C
+    f32 mUnk40;           // 0x40
+    f32 mUnk44;           // 0x44
+    f32 mUnk48;           // 0x48
+    bool mUnk4C;          // 0x4C
 };
 
 void ReadProps1126820(Props1126820* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101126820");
@@ -29,7 +29,7 @@ void ReadProps1126820(Props1126820* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x257868A2:
-            ReadProps11D5D08(&p->mUnk08, in, scope);  // count 10000
+            ReadProps11D5D08(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x20D23068:
             ReadFloat(&p->mUnk34, in, scope);  // count 10000
@@ -47,7 +47,7 @@ void ReadProps1126820(Props1126820* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk0C = tmp;  // count 10000
+                p->mIdGuid0C = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x49607572:
@@ -57,7 +57,7 @@ void ReadProps1126820(Props1126820* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk20 = tmp;  // count 10000
+                p->mIdGuid20 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x435E059B:

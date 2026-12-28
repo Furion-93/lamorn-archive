@@ -1,5 +1,6 @@
 // Moves finished objects out of the startup context's list (BeginFrame, every frame). Names are
 // guesses; the context is the 0x38 byte object InitStartup creates (gStartupContext, 0x710182A788).
+#include "main/TickInfo.h"
 #include "util/NodeList.h"
 
 namespace nn::os {
@@ -26,16 +27,6 @@ public:
     NodeList mList;               // 0x00
     nn::os::MutexType mMutex;     // 0x18
 };
-
-// system tick frequency (src/game/GameSystem.cpp)
-struct TickInfo {
-    s64 frequency;        // 0x00
-    s64 ticksPerUsec;     // 0x08
-    f32 secondsPerTick;   // 0x10
-
-    f32 ToSeconds(s64 ticks) const { return (f32)ticks * secondsPerTick; }
-};
-extern TickInfo gTickInfo;  // 0x710182A040
 
 u64 CollectFinished(Collector* collector, NodeList* out, u64 maxCount, f32 maxSeconds);  struct ScopedLock {
     explicit ScopedLock(nn::os::MutexType* mutex) : mMutex(mutex) { nn::os::LockMutex(mMutex); }

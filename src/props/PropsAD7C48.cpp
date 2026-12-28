@@ -6,9 +6,9 @@ void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsAD7C48 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];      // 0x08
-    StreamString mUnk28;  // 0x28
-    bool mUnk40;          // 0x40
+    u8 mUnk08[0x20];         // 0x08
+    StreamString mString28;  // 0x28
+    bool mUnk40;             // 0x40
 };
 
 void ReadPropsAD7C48(PropsAD7C48* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AD7C48");
@@ -24,7 +24,7 @@ void ReadPropsAD7C48(PropsAD7C48* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100825110(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0xBE13BBB0:
-            ReadString(&p->mUnk28, in, scope);  // count 1000
+            ReadString(&p->mString28, in, scope);  // count 1000
             break;  // count 1000
         case 0x4FE0577C:
             ReadBool(&p->mUnk40, in, scope);  // count 1000

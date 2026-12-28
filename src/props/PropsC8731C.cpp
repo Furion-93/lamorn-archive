@@ -13,17 +13,17 @@ struct PropsC8731C {
 void ReadPropsC8731C(PropsC8731C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C8731C
-void ReadPropsC8731C(PropsC8731C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC8731C(PropsC8731C* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x2FA93C44:
             Fn_71005F76F8(&p->mUnk08, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 5
             break;
         }
     }

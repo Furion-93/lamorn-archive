@@ -3,18 +3,18 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 void ReadProperties2EE450(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties2EE450P16Properties2EE450R12CInputStream");
 
 struct Props88B0CC {
     u8 _00[0x8];
-    u8 mUnk08[0x8];    // 0x08
-    u8 mUnk10[0x20];   // 0x10
-    IdAndGuid mUnk30;  // 0x30
-    u32 mUnk44;        // 0x44
-    u8 mUnk48[0x108];  // 0x48
-    bool mUnk150;      // 0x150
+    u8 mProps08[0x8];     // 0x08
+    u8 mList10[0x20];     // 0x10
+    IdAndGuid mIdGuid30;  // 0x30
+    u32 mFlags44;         // 0x44
+    u8 mUnk48[0x108];     // 0x48
+    bool mUnk150;         // 0x150
 };
 
 void ReadProps88B0CC(Props88B0CC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710088B0CC");
@@ -33,20 +33,20 @@ void ReadProps88B0CC(Props88B0CC* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk44 = tmp;
+                p->mFlags44 = tmp;
             }
             break;
         case 0x90395D58:
-            ReadProperties2EE450(&p->mUnk08, in, scope);
+            ReadProperties2EE450(&p->mProps08, in, scope);
             break;
         case 0x1D911D71:
-            Fn_710061A140(&p->mUnk10, in, scope);
+            ReadSharedList61A140(&p->mList10, in, scope);
             break;
         case 0x9E4085A1:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0x55218AF6:

@@ -10,8 +10,8 @@ void ReadSharedById(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props9763BC {
     u8 _00[0x8];
-    u8 mUnk08[0x18];  // 0x08
-    u8 mUnk20[0x1];   // 0x20
+    u8 mProps08[0x18];  // 0x08
+    u8 mUnk20[0x1];     // 0x20
 };
 
 void ReadProps9763BC(Props9763BC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009763BC");
@@ -24,7 +24,7 @@ void ReadProps9763BC(Props9763BC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x452100A2:
-            ReadProps57ADB8(&p->mUnk08, in, scope);  // count 1000
+            ReadProps57ADB8(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x858330C7:
             ReadSharedById(&p->mUnk20, in, scope);  // count 1000

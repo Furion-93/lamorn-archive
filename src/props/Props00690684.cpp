@@ -11,25 +11,28 @@ AllocSize MeasureProps690684(CInputStream& in) __asm__("Fn_7100690684");  // 0x7
 // diffs: the original reads the size swap before the id compare and keeps fewer callee-saved registers;
 // propfit finds no profile.
 // 0x7100690684
-AllocSize MeasureProps690684(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps690684(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);  // count 10000
-        u16 size = in.ReadShortInline();  // count 10000
-        switch (id) {  // count 10000
-        case 0x9F922DB8:
-            r = MeasureProps6907D8(in);  // count 250
-            if (r.mSize != 0) {  // count 250
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 250
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 250
+        do {
+            u32 id = ReadLongRare(in);  // count 3000000000
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x9F922DB8:
+                r = MeasureProps6907D8(in);
+                if (r.mSize != 0) {
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 2999
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 2999
+                }
+                break;
+            default:
+                in.Skip(size);
+                break;
             }
-            break;  // count 250
-        default:
-            in.Skip(size);  // count 10000
-            break;  // count 10000
-        }
+        } while (--n != 0);
     }
     return acc;
 }

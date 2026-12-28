@@ -6,7 +6,7 @@ u32 ReadEnum5E5040(CInputStream& in) __asm__("_Z14ReadEnum5E5040R12CInputStream"
 
 struct Props68443C {
     u8 _00[0x8];
-    u32 mUnk08;   // 0x08
+    u32 mEnum08;  // 0x08
     bool mUnk0C;  // 0x0C
     bool mUnk0D;  // 0x0D
 };
@@ -24,7 +24,7 @@ void ReadProps68443C(Props68443C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk0C, in, scope);  // count 333
             break;  // count 333
         case 0x9E1C6715:
-            p->mUnk08 = ReadEnum5E5040(in);  // count 1
+            p->mEnum08 = ReadEnum5E5040(in);  // count 1
             break;  // count 1
         case 0x81B19F28:
             ReadBool(&p->mUnk0D, in, scope);  // count 1

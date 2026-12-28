@@ -3,10 +3,10 @@
 #include "stream/PropertyCurve.h"
 
 struct Props11D100C {
-    StreamCurve mUnk00;  // 0x00
-    f32 mUnk30;          // 0x30
-    f32 mUnk34;          // 0x34
-    f32 mUnk38;          // 0x38
+    StreamCurve mCurve00;  // 0x00
+    f32 mUnk30;            // 0x30
+    f32 mUnk34;            // 0x34
+    f32 mUnk38;            // 0x38
 };
 
 void ReadProps11D100C(Props11D100C* p, CInputStream& in, const LooseDataScope& scope);
@@ -19,7 +19,7 @@ void ReadProps11D100C(Props11D100C* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x18F8DCA4:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 10000
             break;  // count 10000
         case 0x1DA41356:
             ReadFloat(&p->mUnk30, in, scope);  // count 10000

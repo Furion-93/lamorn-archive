@@ -2,6 +2,7 @@
 // Passes on an input of six numbers, e.g. a direction and a blend: the last number (0 to 1) goes to one list of
 // targets, the length of the first three to another. While all of the first five are 0 it is inactive; it sends a state
 // when that changes. A converter may change the input first. Names are guesses.
+#include "math/Vectors.h"
 #include "ui/BlendTargets.h"
 #include "util/FastMath.h"
 
@@ -18,8 +19,6 @@ struct InputConverter {
     virtual void Unk10();
     virtual BlendInput Convert(StateContext* ctx, const BlendInput* in);  // +0x18
 };
-
-extern const f32 kSmall __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
 
 struct BlendInputComponent : CEntityComponent {
     u8 _28[0x48 - 0x28];
@@ -62,11 +61,6 @@ struct BlendInputComponent : CEntityComponent {
     }
 }
 
-static inline f32 Clamp01(f32 x) {
-    x = 0.0f - x >= 0.0f ? 0.0f : x;
-    return x - 1.0f >= 0.0f ? 1.0f : x;
-}
-
 // M: the cold blocks (blend targets, firing) are ordered differently (equiv EQUAL, 100 % coverage)
 // 0x7100BD1310
 void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // hot
@@ -75,7 +69,7 @@ void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // 
     BlendInput input = *in;
     if (mConverter)
         input = mConverter->Convert(ctx, &input);
-    f32 eps = kSmall;
+    f32 eps = kNearEpsilon;
     bool active;
     u32 state;
     f32 blend;
@@ -93,7 +87,7 @@ void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // 
     } else {
         length = 0.0f;
         state = kStateActive;
-        blend = Clamp01(input.v[5]);
+        blend = vec::Clamp01(input.v[5]);
         mBlend = blend;
         if (mLengthTargets)
             length = FastSqrt(input.v[1] * input.v[1] + input.v[0] * input.v[0] + input.v[2] * input.v[2]);

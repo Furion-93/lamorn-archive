@@ -6,13 +6,13 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsACDC20 {
     u8 _00[0x8];
-    u8 mUnk08[0x80];  // 0x08
-    f32 mUnk88;       // 0x88
-    f32 mUnk8C;       // 0x8C
-    f32 mUnk90;       // 0x90
-    f32 mUnk94;       // 0x94
-    f32 mUnk98;       // 0x98
-    bool mUnk9C;      // 0x9C
+    u8 mProps08[0x80];  // 0x08
+    f32 mUnk88;         // 0x88
+    f32 mUnk8C;         // 0x8C
+    f32 mUnk90;         // 0x90
+    f32 mUnk94;         // 0x94
+    f32 mUnk98;         // 0x98
+    bool mUnk9C;        // 0x9C
 };
 
 void ReadPropsACDC20(PropsACDC20* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACDC20");
@@ -25,7 +25,7 @@ void ReadPropsACDC20(PropsACDC20* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0x2FD822FE:
-            ReadProps5BA474(&p->mUnk08, in, scope);
+            ReadProps5BA474(&p->mProps08, in, scope);
             break;
         case 0x366478C0:
             ReadFloat(&p->mUnk90, in, scope);  // count 125

@@ -5,9 +5,9 @@
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
 
 struct PropsCA1804 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mUnk18[0x1];       // 0x18
 };
 
 void ReadPropsCA1804(PropsCA1804* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CA1804");
@@ -23,7 +23,7 @@ void ReadPropsCA1804(PropsCA1804* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xC7019DC5:

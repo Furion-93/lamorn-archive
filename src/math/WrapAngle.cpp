@@ -1,5 +1,6 @@
 // Out-of-line angle wrap to [-pi, pi] (the same steps as WrapPi in util/FastTrig.h, with the early
 // return for small angles; NaN goes through the wrap). Names are guesses.
+#include "math/WrapAngle.h"
 #include "types.h"
 
 f32 WrapAngle(f32 a) __asm__("_Z15WrapAngleAA2550f");  // 0x7100AA2550
@@ -16,8 +17,6 @@ f32 WrapAngle(f32 a) {  // hot 10000
     f32 out = below >= 0.0f ? lo : r;  // warm 600
     return above >= 0.0f ? hi : out;  // warm 600
 }
-
-f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");  // 0x71006FEC20
 
 // 0x71006FEC20
 f32 FastSin(f32 a) {
@@ -40,8 +39,6 @@ f32 FastSin(f32 a) {
     f32 prod1 = x2 * p;
     return prod1 * -0.000152977f + s;
 }
-
-f32 FastCos(f32 a) __asm__("_Z13FastCos66BB40f");  // 0x710066BB40
 
 // 0x710066BB40
 f32 FastCos(f32 a) {

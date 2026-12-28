@@ -2,31 +2,27 @@
 // gives up ownership), the old items destroyed (owned objects through their deleting destructor), the
 // old buffer freed. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/OwnedObject.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Object {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
 struct OwnedPtr {
-    u8 mOwned;        // 0x00
-    Object* mObject;  // 0x08
-    f32 mValue;       // 0x10
+    u8 mOwned;             // 0x00
+    OwnedObject* mObject;  // 0x08
+    f32 mValue;            // 0x10
 };
 
-struct OwnedPtrArray7A1854 {
+struct OwnedPtrArray {
     s32 mCount;
     s32 mCapacity;
     OwnedPtr* mData;
 
-    void Reserve(u64 count);  // 0x71007A1854
+    void Reserve(u64 count) __asm__("_ZN19OwnedPtrArray7A18547ReserveEm");  // 0x71007A1854
 };
 
 // m: the original spills the destroy loop counters around the call instead of using x22/x23.
 // 0x71007A1854
-void OwnedPtrArray7A1854::Reserve(u64 count) {  // hot 100000
+void OwnedPtrArray::Reserve(u64 count) {  // hot 100000
     if ((u64)mCapacity >= count)
         return;
     u64 bytes = count * sizeof(OwnedPtr);

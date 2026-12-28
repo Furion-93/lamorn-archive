@@ -1,6 +1,7 @@
 // Map from sorted u32 keys to 64-bit values kept in two parallel arrays: find the value of a key,
 // inserting the pair when the key is missing. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct U32GrowVector {
     s32 mCount;     // 0x00
@@ -10,17 +11,11 @@ struct U32GrowVector {
     void Grow(u64 n);  // 0x7100004820
 };
 
-struct U64GrowArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-};
-
-void GrowU64Array(U64GrowArray* self) __asm__("Fn_71001CEDB0");  // grows by one (src/shapes ArrayGrow)
+void GrowU64Array(HeapArray<u64>* self) __asm__("Fn_71001CEDB0");  // grows by one (src/shapes ArrayGrow)
 
 struct SortedU32Map {
-    U32GrowVector mKeys;    // 0x00
-    U64GrowArray mValues;   // 0x10
+    U32GrowVector mKeys;     // 0x00
+    HeapArray<u64> mValues;  // 0x10
 
     u64* FindOrInsert(const u32* key, const u64* value);  // 0x71001CD844
 };

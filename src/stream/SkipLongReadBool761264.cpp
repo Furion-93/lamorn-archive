@@ -1,11 +1,11 @@
 // Skips a 32-bit value of a stream and reads a one-byte flag. Names are guesses.
 #include "game/InputStream.h"
 
-bool SkipLongReadBool761264(CInputStream& in);  // 0x7100761264
+bool SkipLongReadBool(CInputStream& in) __asm__("_Z22SkipLongReadBool761264R12CInputStream");  // 0x7100761264
 
 // m: block order and stack slots (the original puts the bool slow path right after the long slow path)
 // 0x7100761264
-bool SkipLongReadBool761264(CInputStream& in) {  // hot 100000
+bool SkipLongReadBool(CInputStream& in) {  // hot 100000
     u32 skipped = 0;
     if (in.mInMemory) {
         in.mPos += 4;

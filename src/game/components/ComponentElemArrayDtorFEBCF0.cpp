@@ -23,7 +23,8 @@ struct Elem {
 };
 SIZE_ASSERT(Elem, 0xA8);
 
-struct ElemArray {
+struct ArrayComponent {
+    u8 _00[0x38];
     s32 mCount;   // 0x38
     u8 _3C[4];
     Elem* mData;  // 0x40
@@ -32,7 +33,7 @@ struct ElemArray {
 void DeletingComponent(Component* self) __asm__("Fn_7100FEBCF0");
 // 0x7100FEBCF0
 void DeletingComponent(Component* self) {  // hot
-    ElemArray* a = (ElemArray*)((u8*)self + 0x38);
+    ArrayComponent* a = (ArrayComponent*)self;
     Elem* data = a->mData;
     if (s32 n = a->mCount) {
 #pragma clang loop unroll(disable)

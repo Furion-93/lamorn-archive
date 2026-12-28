@@ -1,21 +1,18 @@
 // Reserve of a {count, capacity, data} array of 8-byte items in game memory (pool 0xF).
 // Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
 
-void* AllocGameMemory(u64 size, u32 flags, s32 unk, s32* outSize)
-    __asm__("_Z15AllocGameMemoryijiPi");  // 0x71000FB750
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-
-struct PtrArrayEFFA50 {
+struct PtrArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u64* mData;     // 0x08
 
-    void Reserve(u64 count);  // 0x7100EFFA50
+    void Reserve(u64 count) __asm__("_ZN14PtrArrayEFFA507ReserveEm");  // 0x7100EFFA50
 };
 
 // 0x7100EFFA50
-[[gnu::cold]] void PtrArrayEFFA50::Reserve(u64 count) {  // hot
+[[gnu::cold]] void PtrArray::Reserve(u64 count) {  // hot
     if ((u64)(s64)mCapacity >= count)
         return;  // hot
     u64* data = (u64*)AllocGameMemory(count * 8, 1, 0xF, nullptr);  // warm 10

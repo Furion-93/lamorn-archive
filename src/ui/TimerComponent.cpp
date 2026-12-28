@@ -1,21 +1,14 @@
 // build-flags: -fno-builtin-memcpy
 // CTimerComponent: see include/ui/TimerComponent.h.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "ui/TimerComponent.h"
 #include "ui/BlendTargets.h"
 #include "ui/ComponentLinks.h"
+#include "util/Random.h"
 
 void ResetTargetsTo(BlendTargets** slot, BlendTargets* targets) __asm__("Fn_71003F068C");  // 0x71003F068C
 void SetSenderOutline(OptionalSender* self, const SenderInfo* sender) __asm__("Fn_7100B4CAC8");  // 0x7100B4CAC8
-
-// the clock of the world
-struct WorldClock {
-    f32 mScale;  // 0x00
-    f32 mStep;   // 0x04, seconds since the last tick
-};
-struct ClockContext {
-    u8 _00[0x6F02E0];
-    WorldClock* mClock;  // 0x6F02E0
-};
 
 CEntityComponent* ResolveActivator(StateContext* ctx, ActivatorHandle* activator)
     __asm__("_Z18ResolveAlive7F4634PK14WorldRef7F4634PK17HandleOwner7F4634");  // 0x71007F4634
@@ -30,7 +23,7 @@ CTimerComponent::~CTimerComponent() {
 }
 
 u32 CTimerComponent::GetType() const {
-    return 0x9E8A4940;
+    return kTypeTimer;
 }
 
 f32 CTimerComponent::GetRemaining() const {
@@ -74,9 +67,9 @@ f32 CTimerComponent::GetDuration() const {
         mRunning = false;
     u32* seed = &mEntity->calls->mRandomSeed;
     f32 duration = mProps->mDuration;
-    u32 random = *seed * 0x41C64E6D + 0x3039;
+    u32 random = StepRandom(*seed);
     *seed = random;
-    duration += (f32)(random & 0xFFFFFFF) * 3.7252903e-09f * mProps->mDurationRandomSpread;
+    duration += RandomUnit(random) * mProps->mDurationRandomSpread;
     mDuration = duration;
     mSender = *sender;
     StoreRemaining(ctx, duration);
@@ -110,7 +103,7 @@ void CTimerComponent::Activate(StateContext* ctx) {
 
 // 0x71003CC514
 [[gnu::noinline]] void CTimerComponent::ResolveTargets(StateContext* ctx) {
-    if (FindLinkedTarget(this, (u8*)ctx + 0x38, LinkKind{kLinkTargets}) == 0xFFFFFFFF) {
+    if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) == 0xFFFFFFFF) {
         if (mTargets)
             ActivateTargets(mTargets, ctx, this, false);  // cold
         return;
@@ -160,7 +153,7 @@ void CTimerComponent::RememberActivator(StateContext* ctx, ActivatorHandle* acti
     if (mProps->mForgetActivator)
         return;
     u32 handle = activator->mHandle;  // cold
-    if (handle == 0xFFFFFFFF)  // cold
+    if (handle == kNullHandle)        // cold
         return;  // cold
     sender.sender = handle;  // cold
     sender.valid = false;  // cold
@@ -199,7 +192,7 @@ void CTimerComponent::Tick(StateContext* ctx, f32 dt) {
     if (!(old >= 0.0f))
         return;
     if (!mProps->mUseTickStep)
-        dt = ((ClockContext*)ctx)->mClock->mStep;
+        dt = ((EntityWorld*)ctx)->mClock->mStep;
     dt *= mRate;
     f32 remaining = old - dt;
 

@@ -45,7 +45,7 @@ add_library(mp4port STATIC
     src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
-    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/FreeGame.cpp
+    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/FreeGame.cpp
     src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -173,6 +173,9 @@ if(MP4PORT_TESTS)
         # tools/saveinfo.py on files made by the test
         add_test(NAME mp4port_saveinfo_test
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/saveinfo_test.py)
+        # recomplauncher.json against the menu's settings and the launchers
+        add_test(NAME mp4port_recomplauncher_test
+                 COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/recomplauncher_test.py)
     endif()
 
     # compat/arm_neon.h (NEON on x86 for the native build of src/) against the real instructions
@@ -189,10 +192,12 @@ if(MP4PORT_TESTS)
     add_executable(mp4port_module_test test/ModuleTest.cpp launcher/Module.cpp)
     add_test(NAME mp4port_module_test COMMAND mp4port_module_test)
     # what the launchers for players do with files (port/setup, built by tools/package.py)
-    add_executable(mp4port_install_test test/InstallTest.cpp setup/Install.cpp setup/Session.cpp setup/Report.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
+    add_executable(mp4port_install_test test/InstallTest.cpp setup/Install.cpp setup/Nup.cpp setup/Session.cpp setup/Report.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
+    target_link_libraries(mp4port_install_test PRIVATE Threads::Threads)
     add_test(NAME mp4port_install_test COMMAND mp4port_install_test)
     # the randomizer's list, made by the launchers from the installed game
-    add_executable(mp4port_places_test test/PlacesTest.cpp setup/Install.cpp setup/Session.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
+    add_executable(mp4port_places_test test/PlacesTest.cpp setup/Install.cpp setup/Nup.cpp setup/Session.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
+    target_link_libraries(mp4port_places_test PRIVATE Threads::Threads)
     add_test(NAME mp4port_places_test COMMAND mp4port_places_test)
 
     # bit audit of the shader translator over dumped game shaders (no GL needed; docs/claude/port.md)
@@ -200,7 +205,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks Mods BikeRadio)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks ChipScenes Mods BikeRadio)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)
@@ -212,7 +217,7 @@ if(MP4PORT_TESTS)
     add_test(NAME mp4port_looks_models_test COMMAND mp4port_looks_test models)
     add_test(NAME mp4port_looks_crystals_test COMMAND mp4port_looks_test crystals)
     set_tests_properties(mp4port_audio_test PROPERTIES RUN_SERIAL TRUE)  # real time: beside other tests the mixer comes too late
-    target_sources(mp4port_pcmenu_test PRIVATE setup/Session.cpp setup/Install.cpp setup/Places.cpp)  # the launchers' settings against the menu's
+    target_sources(mp4port_pcmenu_test PRIVATE setup/Session.cpp setup/Install.cpp setup/Nup.cpp setup/Places.cpp)  # the launchers' settings against the menu's
     if(MP4PORT_HAVE_FFMPEG)
         target_compile_definitions(mp4port_bikeradio_test PRIVATE MP4_TEST_MUSIC)
     endif()

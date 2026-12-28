@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
-void Fn_7100B33A90(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B33A90");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedListB33A90(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B33A90");
 
 struct PropsB33950 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u32 mUnk48;       // 0x48
-    bool mUnk4C;      // 0x4C
-    bool mUnk4D;      // 0x4D
+    u8 mList08[0x20];  // 0x08
+    u8 mList28[0x20];  // 0x28
+    u32 mUnk48;        // 0x48
+    bool mUnk4C;       // 0x4C
+    bool mUnk4D;       // 0x4D
 };
 
 void ReadPropsB33950(PropsB33950* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B33950");
@@ -24,7 +24,7 @@ void ReadPropsB33950(PropsB33950* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x2AAED4DB:
-            Fn_710061A140(&p->mUnk08, in, scope);
+            ReadSharedList61A140(&p->mList08, in, scope);
             break;
         case 0xD980ABD1:
             ReadBool(&p->mUnk4D, in, scope);
@@ -33,7 +33,7 @@ void ReadPropsB33950(PropsB33950* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk4C, in, scope);
             break;
         case 0xD09981C3:
-            Fn_7100B33A90(&p->mUnk28, in, scope);
+            ReadSharedListB33A90(&p->mList28, in, scope);
             break;
         case 0x72B70784:
             ReadLongValue(&p->mUnk48, in, scope);

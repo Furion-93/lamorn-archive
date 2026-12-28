@@ -3,9 +3,9 @@
 // released. Names are guesses.
 #include "res/AssetRequest.h"
 
-AssetRequest MakeModelRequest(const AssetGuid* model, const AssetGuid* sceneKey)
-    __asm__("Fn_71001C04A0");  // 0x71001C04A0
-const AssetGuid* GetSceneKey(void* scene) __asm__("Fn_710049BE64");  // 0x710049BE64
+AssetRequest RequestModel(const AssetGuid* model, const AssetGuid* sceneKey)
+    __asm__("Fn_71001C04A0");                                       // 0x71001C04A0
+const AssetGuid* SceneKeyOf(void* scene) __asm__("Fn_710049BE64");  // 0x710049BE64
 
 // a type tag object (vtable only)
 struct NamedBase {
@@ -56,8 +56,8 @@ struct ModelObjectDesc {
 };
 
 struct Arg78BAB0;
-struct Owner78BAB0 {
-    u8* Select(Arg78BAB0* arg, s32 kind);  // 0x710078BAB0
+struct Owner {
+    u8* Select(Arg78BAB0* arg, s32 kind) __asm__("_ZN11Owner78BAB06SelectEP9Arg78BAB0i");  // 0x710078BAB0
 };
 typedef void* (*CreateModelFn)(u8* slot, ModelSetup* setup, Pose* pose, bool flag);
 extern ENGINE_API CreateModelFn gCreateModel __asm__("gCreateHookF37E34");  // GOT entry 0x7101823B88
@@ -73,17 +73,17 @@ struct ModelObject {
 };
 Pose GetPose(ModelObject* self) __asm__("Fn_7100F3802C");  // 0x7100F3802C
 
-void MakeShownModel(ModelObject* self, Owner78BAB0* owner, bool flag)
+void MakeShownModel(ModelObject* self, Owner* owner, bool flag)
     __asm__("_Z15LoadModelF37E34P11ModelF37E34P11Owner78BAB0b");
 
 static inline AssetRef LoadModel(ModelObjectDesc* desc, void* scene) {
     AssetLoader* loader = gAssetLoader;
-    AssetRequest request = MakeModelRequest(&desc->mModel, GetSceneKey(scene));
+    AssetRequest request = RequestModel(&desc->mModel, SceneKeyOf(scene));
     return static_cast<const AssetRef&>(loader->Load(request));
 }
 
 // 0x7100F37E34
-void MakeShownModel(ModelObject* self, Owner78BAB0* owner, bool flag) {
+void MakeShownModel(ModelObject* self, Owner* owner, bool flag) {
     void* scene = self->mScene;
     ModelObjectDesc* desc = self->mDesc;
     if (!desc->mModel.mData[0] && !desc->mModel.mData[1])

@@ -8,10 +8,10 @@ void ReadProps7F1D4C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props114C19C {
     u8 _00[0x8];
-    u8 mUnk08[0x18];     // 0x08
-    StreamCurve mUnk20;  // 0x20
-    u32 mUnk50;          // 0x50
-    bool mUnk54;         // 0x54
+    u8 mProps08[0x18];     // 0x08
+    StreamCurve mCurve20;  // 0x20
+    u32 mEnum50;           // 0x50
+    bool mUnk54;           // 0x54
 };
 
 void ReadProps114C19C(Props114C19C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710114C19C");
@@ -24,13 +24,13 @@ void ReadProps114C19C(Props114C19C* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xEAE9C7DB:
-            ReadProps7F1D4C(&p->mUnk08, in, scope);  // count 10000
+            ReadProps7F1D4C(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x5574738F:
-            p->mUnk50 = ReadEnum54A9A0(in);  // count 10000
+            p->mEnum50 = ReadEnum54A9A0(in);  // count 10000
             break;  // count 10000
         case 0xAC9A023C:
-            ReadCurveInto(&p->mUnk20, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve20, in, scope);  // count 10000
             break;  // count 10000
         case 0x0273E670:
             ReadBool(&p->mUnk54, in, scope);  // count 10000

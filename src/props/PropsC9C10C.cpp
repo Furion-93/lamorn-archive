@@ -4,9 +4,9 @@
 
 struct PropsC9C10C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    bool mUnk1C;       // 0x1C
-    bool mUnk1D;       // 0x1D
+    IdAndGuid mIdGuid08;  // 0x08
+    bool mUnk1C;          // 0x1C
+    bool mUnk1D;          // 0x1D
 };
 
 void ReadPropsC9C10C(PropsC9C10C* p, CInputStream& in);
@@ -22,7 +22,7 @@ void ReadPropsC9C10C(PropsC9C10C* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xC62A00C4:

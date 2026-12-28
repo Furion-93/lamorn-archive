@@ -5,13 +5,15 @@ void Weather(GpuState& g, const WeatherCmd& c) {
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(binding = 2) uniform sampler2D covers;  // weather::Cover
+layout(binding = 3) uniform sampler2D more;  // numbers that have no room below: `others` at the end of this file
+layout(binding = 4) uniform sampler2D heights;  // daytime::Relief
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
 layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
 layout(location = 7) uniform float bx; layout(location = 8) uniform float by; layout(location = 9) uniform float bz;
 layout(location = 10) uniform float ex; layout(location = 11) uniform float ey; layout(location = 12) uniform float ez;
 layout(location = 13) uniform float depthA; layout(location = 14) uniform float depthB;
 layout(location = 15) uniform float partX; layout(location = 16) uniform float partY;
-layout(location = 17) uniform float time; layout(location = 18) uniform float drift; layout(location = 19) uniform float strikeAt;
+layout(location = 17) uniform float time; layout(location = 18) uniform float drift; layout(location = 19) uniform float strikeAt;  // the way to the last lightning
 layout(location = 20) uniform float cloud; layout(location = 21) uniform float haze; layout(location = 22) uniform float sand;
 layout(location = 23) uniform float rain; layout(location = 24) uniform float flash;
 layout(location = 25) uniform float leanX; layout(location = 26) uniform float leanZ; layout(location = 27) uniform float sandAt;
@@ -37,6 +39,85 @@ float Clouds(vec2 p) {  // 0..1 around 0.5
     return 0.52 * Noise(vec3(p, t)) + 0.27 * Noise(vec3(p * 2.1 + 7.3, t * 1.7)) + 0.14 * Noise(vec3(p * 4.3 + 3.1, t * 2.3)) + 0.07 * Noise(vec3(p * 8.7, t * 3.0));
 }
 const vec2 kWind = vec2(0.86, 0.51);  // x, z
+float More(int i) { return texelFetch(more, ivec2(i, 0), 0).r; }
+vec2 Middle() { return vec2(More(14), More(15)); }
+)" LAND_GLSL R"(
+// A storm on its way (weather::Storm), from outside: x how much of what lies behind it is still seen, y how bright it is, z where the ray leaves it
+float gLeaves = 1e9;
+bool Through(vec2 o, vec2 v, float dist, out float from, out float to) {  // the unit circle
+    float a = dot(v, v), b = dot(o, v), d = b * b - a * (dot(o, o) - 1.0);
+    if (d <= 0.0 || a < 1e-12) return false;
+    d = sqrt(d);
+    from = max((-b - d) / a, 0.0), to = min((d - b) / a, dist);
+    return to > from;
+}
+vec4 Storm(vec3 eye, vec3 dir, float dist, vec3 light, vec3 sun, float sunlight) {  // its colour, and how much of what lies behind it is left
+    float sandy = More(10), rainy = More(11), dense = More(5);
+    vec4 all = vec4(0.0, 0.0, 0.0, 1.0);
+    vec2 middle = vec2(More(6), More(7)), size = vec2(More(8), More(9)), side = vec2(-kWind.y, kWind.x), rel = eye.xz - middle;
+    vec2 o = vec2(dot(rel, kWind), dot(rel, side)) / size, v = vec2(dot(dir.xz, kWind), dot(dir.xz, side)) / size;
+    float from, to, start = Hash(ivec3(gl_FragCoord.xy, 77));
+    if (Through(o, v, 1e6, from, to)) gLeaves = to;
+    if (sandy > sand && Through(o, v, dist, from, to)) {
+        // a front of dust as high as the rocks: billows that roll up at its face, dark at the foot, light where the sun reaches
+        float r = from + 14.0 * start, step = 16.0, fine = 0.40 * exp(-from / 1100.0) + 0.04;
+        for (int i = 0; i < 18 && r < to && all.a > 0.03; i++) {
+            vec3 p = eye + dir * r;
+            float y = p.y - eye.y, q = length(o + v * r);
+            if (y > 420.0 && dir.y > 0.0) break;
+            vec3 at = vec3(p.x - middle.x, y - time * 9.0, p.z - middle.y);
+            float big = Noise(at * 0.0065), n = mix(big, Noise(at * 0.021 + 5.0), fine);
+            float top = (190.0 + 330.0 * n) * smoothstep(0.0, 0.10, 1.0 - q + (n - 0.5) * 0.10);
+            float much = smoothstep(0.0, 70.0, top - y) * 0.024 * dense;
+            if (much > 0.0) {
+                float lit = clamp(0.5 + (n - Noise((at + sun * 55.0) * 0.0065)) * 2.2, 0.0, 1.0) * mix(0.35, 1.0, smoothstep(0.0, 300.0, y));
+                vec3 shade = mix(vec3(0.150, 0.050, 0.025), vec3(0.50, 0.195, 0.092), lit * mix(0.55, 1.0, sunlight)) * light;
+                float gone = 1.0 - exp(-much * step);
+                all.rgb += all.a * gone * shade, all.a *= 1.0 - gone;
+            }
+            r += step, step *= 1.16;
+        }
+        all = mix(vec4(0.0, 0.0, 0.0, 1.0), all, sandy * (1.0 - sand) * mix(1.0, 0.70, smoothstep(300.0, 3000.0, from)));  // the air before it
+    }
+    if (rainy > rain) {
+        const float kBase = 620.0, kTop = 2300.0;  // meters above her: where the cloud begins and ends
+        float left = rainy * (1.0 - rain);
+        if (Through(o, v, dist, from, to)) {
+            if (dir.y > 0.0) to = min(to, (kBase + 400.0) / dir.y);
+            if (to > from) {  // rain hangs below it in veils that lean with the wind
+                vec3 p = eye + dir * from;
+                float y = dir.y * from, across = dot(p.xz - middle, abs(o.x) > abs(o.y) ? side : kWind) + y * 0.22;
+                float veil = 0.68 * Noise(vec3(across * 0.0045, y * 0.0011, time * 0.05)) + 0.23 * Noise(vec3(across * 0.015, y * 0.0018 + time * 0.12, 4.0)) + 0.09 * Noise(vec3(across * 0.055, y * 0.004 + time * 0.3, 9.0));
+                float gone = (1.0 - exp(-(to - from) * 0.0015 * dense * (0.25 + 1.6 * smoothstep(0.2, 0.8, veil)))) * left * smoothstep(0.0, 1000.0, to - from) * (1.0 - smoothstep(kBase * 0.55, kBase, y));
+                all = vec4(mix(vec3(0.125, 0.135, 0.165), vec3(0.20, 0.205, 0.235), veil) * light * gone, 1.0 - gone);
+            }
+        }
+        // the cloud is wider than its rain, dark below, with light on its towers
+        vec4 above = vec4(0.0, 0.0, 0.0, 1.0);
+        if (dir.y > 0.0 && Through(o / 1.45, v / 1.45, dist, from, to)) {
+            from = max(from, kBase * 0.70 / dir.y), to = min(to, kTop / dir.y);
+            float step = max((to - from) / 14.0, 60.0), r = from + step * start;
+            for (int i = 0; i < 12 && r < to && above.a > 0.03; i++) {
+                vec3 p = eye + dir * r;
+                float y = p.y - eye.y, q = length(o + v * r) / 1.45;
+                vec3 at = vec3(p.x - middle.x, y - time * 2.0, p.z - middle.y);
+                float n = 0.62 * Noise(at * 0.0019) + 0.38 * Noise(at * 0.0062 + 5.0);
+                float high = kBase + (kTop - kBase) * smoothstep(0.0, 0.75, 1.0 - q) * (0.55 + 0.75 * n);
+                float much = smoothstep(0.0, 260.0, high - y) * smoothstep(kBase * 0.70, kBase * 1.1, y + 130.0 * (n - 0.5)) * smoothstep(0.02, 0.22, 1.0 - q + (n - 0.5) * 0.35) * 0.0075;
+                if (much > 0.0) {
+                    float lit = clamp(0.5 + (n - 0.62 * Noise((at + sun * 170.0) * 0.0019) - 0.19) * 2.6, 0.0, 1.0) * smoothstep(kBase * 0.9, kBase + 900.0, y);
+                    vec3 shade = mix(vec3(0.060, 0.066, 0.085), vec3(0.62, 0.52, 0.50), lit * mix(0.4, 1.0, sunlight)) * light;
+                    float gone = 1.0 - exp(-much * step);
+                    above.rgb += above.a * gone * shade, above.a *= 1.0 - gone;
+                }
+                r += step;
+            }
+            above = mix(vec4(0.0, 0.0, 0.0, 1.0), above, left);
+        }
+        all = vec4(all.rgb + all.a * above.rgb, all.a * above.a);
+    }
+    return all;
+}
 void main() {
     vec4 was = textureLod(before, pos, 0);
     float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
@@ -49,13 +130,45 @@ void main() {
     vec3 world = gun ? eye : eye + dir * dist;
     vec3 c = pow(was.rgb, vec3(2.2));
     vec3 light = vec3(lightR, lightG, lightB);  // of the time of day
+    vec3 sun = vec3(More(0), More(1), More(2));
+    float sunlight = More(3), wet = More(4), level = 0.0;  // level: 1 on flat ground near by
+    float struck = flash > 0.004 ? 1.0 : 0.0;
+    vec3 face = vec3(0.0, 1.0, 0.0);  // the way the surface looks
+    if (!sky && !gun && (struck > 0.0 || (dist < 220.0 && sand + wet > 0.0))) {
+        vec2 texel = 1.0 / vec2(textureSize(before, 0));
+        vec3 here = dir * dist, across = Nearer(Place(pos + vec2(texel.x, 0.0)) - here, here - Place(pos - vec2(texel.x, 0.0)));
+        vec3 along = Nearer(Place(pos + vec2(0.0, texel.y)) - here, here - Place(pos - vec2(0.0, texel.y))), n = cross(across, along);
+        face = n / max(length(n), 1e-9);
+        face *= dot(face, dir) > 0.0 ? -1.0 : 1.0;
+        level = smoothstep(0.80, 0.97, abs(face.y)) * (1.0 - smoothstep(120.0, 220.0, dist));
+    }
 
     // shadows of the clouds, and less light under a dark sky
     // (not far away: there a pixel is wider than a shadow, and the depth no longer tells one place from the next)
     if (!sky && cloud > 0.0) {
         float s = dist < 700.0 ? smoothstep(0.44, 0.6, Clouds((world.xz - kWind * drift * 1.6) * 0.011)) : 0.0;
         s = mix(s, 0.4, smoothstep(150.0, 700.0, dist)) * (1.0 - smoothstep(700.0, 4000.0, dist));  // the haze before the mountains keeps its light
-        c *= 1.0 - 0.5 * cloud * (1.0 - 0.6 * rain) * s;
+        c *= 1.0 - 0.5 * cloud * (1.0 - 0.6 * rain) * mix(0.25, 1.0, sunlight) * s;
+    }
+    // wet ground: darker, with the sky in it where she looks along it; water stands in hollows
+    if (wet > 0.0 && !sky && !gun) {
+        float dry = length(world.xz - eye.xz) < 31.0 ? step(world.y + 0.5, texelFetch(covers, ivec2(floor(world.xz)) & 63, 0).r) : 0.0;
+        float w = wet * (1.0 - dry) * (1.0 - smoothstep(150.0, 600.0, dist));
+        c *= mix(vec3(1.0), vec3(0.66, 0.62, 0.60), w);
+        if (level > 0.0) {
+            float hollow = 0.6 * Noise(vec3(world.xz * 0.13, 3.0)) + 0.4 * Noise(vec3(world.xz * 0.41, 8.0));
+            float pool = smoothstep(0.60, 0.68, hollow + 0.10 * (wet - 1.0));
+            vec3 up = vec3(dir.x, max(-dir.y, 0.02), dir.z);
+            vec2 wave = (vec2(Noise(vec3(world.xz * 5.0, time * 6.0)), Noise(vec3(world.xz * 5.0 + 40.0, time * 6.0))) - 0.5) * (0.02 + 0.10 * rain);
+            up.xz += wave;
+            float fresnel = 0.03 + 0.97 * pow(1.0 - clamp(-dir.y, 0.0, 1.0), 5.0);
+            // the sky as the picture has it, and its usual colour where that is not in view
+            float z = -dot(up, vec3(bx, by, bz));
+            vec2 q = vec2(dot(up, vec3(rx, ry, rz)) / dot(vec3(rx, ry, rz), vec3(rx, ry, rz)), dot(up, vec3(ux, uy, uz)) / dot(vec3(ux, uy, uz), vec3(ux, uy, uz))) / max(z, 0.01);
+            float seen = z > 0.05 ? 1.0 - smoothstep(0.8, 1.0, max(abs(q.x), abs(q.y))) : 0.0;
+            vec3 above = mix(mix(vec3(0.42, 0.30, 0.36), vec3(0.16, 0.165, 0.19), rain) * light, pow(textureLod(before, q * 0.5 + 0.5, 0).rgb, vec3(2.2)) * mix(1.0, 0.45, rain), seen);
+            c = mix(c, above, clamp(fresnel * mix(0.35, 1.0, pool) * 1.3, 0.0, 0.85) * w * level);
+        }
     }
     float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = mix(c, vec3(grey) * vec3(0.86, 0.95, 1.12), 0.45 * rain) * (1.0 - 0.5 * rain) * (1.0 - 0.2 * sand);
@@ -66,53 +179,89 @@ void main() {
         float lit = clamp((n - Clouds(p + vec2(0.16, 0.1))) * 3.0 + 0.55, 0.0, 1.0);  // brighter where it is thinner toward the light
         vec3 fair = mix(vec3(0.34, 0.24, 0.30), vec3(0.98, 0.78, 0.62), lit), storm = mix(vec3(0.035, 0.04, 0.055), vec3(0.17, 0.17, 0.2), lit);
         c = mix(c, mix(fair, storm, rain) * light, thick * mix(0.88, 0.97, rain) * max(cloud, rain) * smoothstep(-0.02, 0.09, dir.y));
+    }
+    if (More(10) + More(11) > 0.0 && !gun) {
+        vec4 storm = Storm(eye, dir, dist, light, sun, sunlight);
+        c = c * storm.a + storm.rgb;
+    }
+    vec3 strike = vec3(More(12) - eye.x, 520.0, More(13) - eye.z);  // from her to where the light of the last lightning comes from
+    float reaches = 1.0 / (1.0 + dot(strike.xz, strike.xz) / 1.0e6);
+    if (sky && dir.y > -0.02) {
         if (flash > 0.0) {
             vec2 h = normalize(dir.xz + vec2(1e-5));
             float side = atan(h.y * cos(strikeAt) - h.x * sin(strikeAt), h.x * cos(strikeAt) + h.y * sin(strikeAt));
-            c += flash * vec3(0.5, 0.56, 0.75) * (0.12 + 0.6 * exp(-abs(side) * 2.2)) * (0.4 + n);
+            float n = 0.35 + 0.6 * Noise(vec3(h * 7.0, dir.y * 6.0 + strikeAt * 3.0)), away = length(strike.xz), wide = max(1.0, away / 700.0);
+            c += flash * vec3(0.5, 0.56, 0.75) * (0.12 * reaches + 0.6 * mix(0.35, 1.0, reaches) * exp(-abs(side) * 2.2 * wide - max(dir.y * away / 900.0 - 1.0, 0.0) * 5.0)) * (0.4 + n);
             float bend = (Noise(vec3(dir.y * 9.0, strikeAt * 17.0, 1.0)) - 0.5) * 0.22 + (Noise(vec3(dir.y * 34.0, strikeAt * 17.0, 2.0)) - 0.5) * 0.07;
-            float off = (side - bend) * 260.0;
-            c += smoothstep(0.35, 0.8, flash) * vec3(1.6, 1.7, 2.2) * exp(-off * off) * (1.0 - smoothstep(0.45, 0.8, dir.y));
+            float off = (side - bend / wide) * 260.0 * sqrt(wide);
+            c += smoothstep(0.35, 0.8, flash) * vec3(1.6, 1.7, 2.2) * exp(-off * off) * (1.0 - smoothstep(0.7, 1.0, dir.y * away / 800.0));
         }
     }
-    if (!sky) c *= 1.0 + 0.9 * flash;
+    if (!sky && struck > 0.0) {
+        // its light comes from where it struck and throws hard shadows; at night it shows the land as by day
+        float direct = 0.5;
+        if (!gun) {
+            vec3 to = normalize(strike + eye - world);
+            direct = max(dot(face, to), 0.0);
+            if (direct > 0.0 && dist < 900.0 && Middle() != vec2(0.0)) direct *= mix(1.0, Lit(world, to), Sure(world.xz) * (1.0 - smoothstep(600.0, 740.0, max(abs(world.x - Middle().x), abs(world.z - Middle().y)))));
+            if (direct > 0.0 && dist < 80.0) direct *= mix(Near(world - eye, to), 1.0, smoothstep(50.0, 80.0, dist));
+        }
+        float night = 1.0 / max(dot(light, vec3(0.33)), 0.16);
+        c *= 1.0 + min(flash, 1.0) * reaches * (0.20 + 1.5 * direct) * night * vec3(0.86, 0.95, 1.12);
+    }
 
     // dust: thicker near the ground, in clouds that drift with the wind
     vec3 dust = mix(vec3(0.63, 0.37, 0.24), vec3(0.37, 0.155, 0.055), sand) * (1.0 - 0.72 * rain) * light;
     if (haze + sand + rain > 0.0) {
-        float up = max(dir.y, 0.0), reach = gun ? 0.0 : min(dist, mix(900.0, 160.0, sand) / (up * mix(9.0, 2.2, sand) + 0.6));
+        float up = max(dir.y, 0.0), reach = gun ? 0.0 : min(min(dist, mix(900.0, 160.0, sand) / (up * mix(9.0, 2.2, sand) + 0.6)), mix(1e9, gLeaves, sand));  // out of the storm it is clear
         float puffs = 1.0;
-        if (sand > 0.0 && !gun) {
-            float a = 0.0;
-            for (int i = 0; i < 3; i++) {
-                float r = min(dist, 7.0 * pow(3.4, float(i)));
+        if (sand > 0.0) {
+            // gusts, and billows that roll by: large ones, which can be seen from the bike too, and smaller ones near by
+            float gust = 0.72 + 0.56 * Noise(vec3(time * 0.23, 4.0, 1.0)), a = 0.0, all = 0.0;
+            float ride = smoothstep(0.4, 1.2, length(vec2(leanX, leanZ)));
+            for (int i = 0; i < 5 && !gun; i++) {
+                float r = min(dist, 6.0 * pow(2.3, float(i))), w = 1.0 + float(i) * 0.4;
                 vec3 q = eye + dir * r;
                 q.xz -= kWind * drift * 1.3;
-                a += Noise(q * vec3(0.05, 0.11, 0.05) + vec3(0.0, time * 0.15, 0.0));
+                float small = Noise(q * vec3(0.06, 0.13, 0.06) + vec3(0.0, time * 0.2, 0.0));
+                a += w * mix(0.6 * Noise(q * vec3(0.016, 0.05, 0.016)) + 0.4 * small, Noise(q * vec3(0.012, 0.04, 0.012)), ride), all += w;
             }
-            // on the bike they would go by faster than they can be seen
-            puffs = mix(1.0, 0.25 + mix(a, 1.5, smoothstep(0.4, 1.2, length(vec2(leanX, leanZ)))) * 0.55, sand);
+            puffs = mix(1.0, gust * (gun ? 1.0 : 0.25 + 1.5 * smoothstep(0.25, 0.75, a / all)), sand);
         }
-        float amount = 1.0 - exp(-reach * (0.0016 * haze + 0.015 * sand * puffs + 0.0022 * rain));
-        c = mix(c, mix(dust, vec3(0.10, 0.11, 0.135) * (light + 3.0 * flash), rain * 0.85), min(amount, 0.93));
+        float amount = 1.0 - exp(-reach * (0.0016 * haze + (0.015 * sand * puffs + 0.0022 * rain) * More(5)));
+        float toSun = max(dot(dir, sun), 0.0);  // dust throws light on, most of it straight ahead
+        dust *= 1.0 + sunlight * (1.0 - rain) * (1.0 - 0.6 * cloud) * (0.35 * pow(toSun, 4.0) + 0.9 * pow(toSun, 24.0));
+        c = mix(c, mix(dust, vec3(0.10, 0.11, 0.135) * (light + 3.0 * flash * reaches), rain * 0.85), min(amount, 0.93));
     }
-    // sand that flies past: grains in shells around the way the air moves past her (weather::Air)
     if (sand > 0.0) {
+        // sand that creeps over the ground in long winding bands
+        if (level > 0.0) {
+            vec2 p = world.xz - kWind * drift * 0.9, w = vec2(dot(p, kWind), dot(p, vec2(-kWind.y, kWind.x)));
+            w.y += 2.6 * (Noise(vec3(w * vec2(0.05, 0.09), 2.0)) - 0.5) + 0.7 * (Noise(vec3(w * vec2(0.22, 0.3), 5.0)) - 0.5);
+            float fine = 1.0 - smoothstep(25.0, 70.0, dist);
+            float band = 0.40 * Noise(vec3(w * vec2(0.055, 0.55), time * 0.3)) + 0.60 * mix(0.5, 0.55 * Noise(vec3(w * vec2(0.13, 1.7), time * 0.5)) + 0.45 * Noise(vec3(w * vec2(0.30, 4.6), time * 0.7)), fine);
+            float sheet = smoothstep(0.3, 0.7, Noise(vec3(w * vec2(0.035, 0.05), 9.0 + time * 0.1)));  // here and there, not everywhere
+            c = mix(c, vec3(0.60, 0.33, 0.15) * light * mix(0.5, 1.0, smoothstep(0.0, 0.12, grey)), 0.50 * smoothstep(0.44, 0.74, band) * (0.25 + 0.75 * sheet) * level * sand);
+        }
+        // and grains that fly past: in shells around the way the air moves past her (weather::Air)
         float s = 0.0;
         vec2 a = vec2(cos(sandAt), sin(sandAt));
         vec3 l = vec3(a.x * dir.z - a.y * dir.x, dot(dir.xz, a), dir.y);  // y: along that way, where there is nothing but dots
-        float level = max(length(l.xz), 0.05);
-        for (int i = 0; i < 4; i++) {
-            float r = 1.5 * pow(1.9, float(i)), n = 150.0 * float(i + 2);
-            if (!gun && dist * level < r) break;
-            float turn = (atan(l.z, l.x) / 6.2831853 + 0.5) * n, column = floor(turn);
-            float h = Hash(ivec3(int(column), i, 21));
-            float fly = l.y / level * r / (0.5 + 0.3 * r) - sandFlow * (0.8 + 0.2 * h) + h * 23.0;
+        float side = max(length(l.xz), 0.05), around = atan(l.z, l.x) / 6.2831853 + 0.5;
+        for (int i = 0; i < 5; i++) {
+            float r = 1.4 * pow(1.75, float(i)), n = 260.0 * float(i + 2);
+            if (!gun && dist * side < r) break;
+            float along = l.y / side * r, flow = sandFlow * (0.8 + 0.07 * float(i));
+            // the air is never still: its threads bend, and come in clouds
+            float bend = (Noise(vec3(along * 0.55 - flow * 0.5, around * 9.0, float(i) * 7.0 + time * 0.4)) - 0.5) * 0.035;
+            float turn = (around + bend) * n, column = floor(turn), h = Hash(ivec3(int(column), i, 21));
+            float fly = along / (0.22 + 0.13 * r) * (0.7 + 0.6 * h) - flow * (0.9 + 0.2 * h) + h * 23.0;
             float k = Hash(ivec3(int(column), int(floor(fly)), i + 25));
             float x = abs(fract(turn) - 0.5 - (k - 0.5) * 0.5), z = fract(fly);
-            s += step(0.45, k) * (1.0 - smoothstep(0.03, 0.2, x)) * smoothstep(0.0, 0.35, z) * (1.0 - smoothstep(0.55, 0.9, z)) * (gun ? 0.25 : 0.38) / (1.0 + 0.35 * float(i));
+            float cloudy = smoothstep(0.35, 0.75, Noise(vec3(along * 0.35 - flow * 0.35, around * 14.0, float(i) * 3.0)));
+            s += step(0.55, k) * (1.0 - smoothstep(0.04, 0.22, x)) * smoothstep(0.0, 0.3, z) * (1.0 - smoothstep(0.4, 0.8, z)) * (0.4 + 0.6 * h) * cloudy * (gun ? 0.2 : 0.42) / (1.0 + 0.25 * float(i));
         }
-        c = mix(c, vec3(0.62, 0.33, 0.14) * light * mix(0.35, 1.0, smoothstep(0.0, 0.12, grey)), min(s, 0.7) * smoothstep(0.12, 0.55, level) * sand);
+        c = mix(c, vec3(0.66, 0.38, 0.18) * light * mix(0.35, 1.0, smoothstep(0.0, 0.12, grey)), min(s, 0.55) * smoothstep(0.12, 0.55, side) * sand);
     }
     if (rain > 0.0) {
         float s = 0.0;
@@ -134,7 +283,15 @@ void main() {
             float dry = length(q.xz - eye.xz) < 31.0 ? step(q.y, texelFetch(covers, ivec2(floor(q.xz)) & 63, 0).r) : 0.0;  // under an arch
             s += (1.0 - dry) * step(0.62, k) * (1.0 - smoothstep(0.02, 0.16, x)) * smoothstep(0.0, 0.1, z) * (1.0 - smoothstep(0.2, 0.55, z)) * smoothstep(0.05, 0.4, level) / float(i + 1);
         }
-        c += vec3(0.11, 0.125, 0.15) * (0.3 + 0.7 * light + 2.0 * flash) * min(s, 1.0) * rain;
+        // where drops hit the ground: a short bright ring. Not on the bike, they would jump from image to image
+        if (level > 0.0 && dist < 22.0) {
+            vec2 cell = floor(world.xz * 2.2);
+            float h = Hash(ivec3(cell, 31)), beat = time * 2.6 + h * 9.0, k = Hash(ivec3(cell, int(floor(beat)) & 1023)), age = fract(beat);
+            vec2 to = (fract(world.xz * 2.2) - 0.3 - 0.4 * vec2(k, fract(k * 17.0))) / 0.28;
+            float ring = 1.0 - smoothstep(0.0, 0.22, abs(length(to) - age)), dry = step(world.y + 0.5, texelFetch(covers, ivec2(floor(world.xz)) & 63, 0).r);
+            s += ring * step(0.35, k) * (1.0 - age) * (1.0 - age) * 0.8 * level * (1.0 - dry) * (1.0 - smoothstep(12.0, 22.0, dist)) * (1.0 - smoothstep(0.15, 0.5, length(vec2(leanX, leanZ))));
+        }
+        c += vec3(0.11, 0.125, 0.15) * (0.3 + 0.7 * light + 2.0 * flash * reaches) * min(s, 1.0) * rain;
     }
     c = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(ivec3(gl_FragCoord.xy, int(time * 60.0))) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(c, 0.0, 1.0), was.a);
@@ -147,10 +304,9 @@ void main() {
     if (failed || !Ensure() || ScreenSkipped(g)) return;
     BindTargets(g);
     GlTexture* t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
-    const SceneDepth& s = gSceneDepth;
-    const bool own = g.targets.depth.texture != nullptr;  // the picture has a depth of its own, BindTargets noted it just now
-    const GLuint depth = own ? s.scene : s.now;
-    const float* const part = own ? s.scenePart : s.part;
+    const SceneDepth::Seen* const world = WorldDepth(g);
+    const GLuint depth = world ? world->id : 0;
+    const float* const part = world ? world->part : nullptr;
     if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || t->format.compressed || !glr.CopyImageSubData || !(g.viewportsSet & 1) || !depth || !glf.IsTexture(depth)) {
         port::LogOnce("weather", "gl: no picture for the weather");
         return;
@@ -175,7 +331,7 @@ void main() {
     const auto& e = c.view;
     const auto& l = c.shown.look;
     const float values[] = {e.right[0], e.right[1], e.right[2], e.up[0], e.up[1], e.up[2], e.back[0], e.back[1], e.back[2], e.eye[0], e.eye[1], e.eye[2],
-                            e.depthA, e.depthB, part[0], part[1], c.shown.time, c.shown.drift, c.shown.strikeAt, l.cloud, l.haze, l.sand, l.rain, l.flash,
+                            e.depthA, e.depthB, part[0], part[1], c.shown.time, c.shown.drift, std::atan2(c.shown.strike[1] - e.eye[2], c.shown.strike[0] - e.eye[0]), l.cloud, l.haze, l.sand, l.rain, l.flash,
                             c.shown.leanX, c.shown.leanZ, c.shown.sandAt, c.shown.rainFlow, c.shown.sandFlow, c.shown.light[0], c.shown.light[1], c.shown.light[2]};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
     static GLuint nearest = 0;
@@ -206,6 +362,13 @@ void main() {
     glf.BindSampler(2, nearest);
     glf.BindTextureUnit(1, depth);
     glf.BindSampler(1, nearest);
+    static GLuint more = 0;
+    float middle[2];
+    BindLand(4, middle);
+    const auto& s = c.shown.storm;
+    const float others[] = {c.shown.sun[0], c.shown.sun[1], c.shown.sun[2], c.shown.sunlight, l.wet, c.shown.dense,  // the way to the sun, its strength, how wet the ground is, how dense storms are
+                            s.at[0], s.at[1], s.length, s.width, s.sand, s.rain, c.shown.strike[0], c.shown.strike[1], middle[0], middle[1]};
+    PassMore(&more, others, (int)std::size(others));
     PassDraw(program, copy, r);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();

@@ -15,20 +15,21 @@
 #include "audio/AudioVec.h"
 #include "audio/SoundShape.h"
 #include "camera/View.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
+#include "math/Vectors.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/Product.h"
 
 extern "C" f32 tanf(f32);
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 1e-5
 extern const f32 kSamePlace __asm__("g_71013BEE0C");
 extern const f32 kMinStep __asm__("g_71013BE7F0");
 extern const f32 kMinRadius __asm__("g_71013BECC4");  // 0.3
 extern const f32 kMinSlide __asm__("g_71013BEF18");
 extern const f32 kPushFactors[5] __asm__("g_71013D7094");
 extern const u32 kNoId __asm__("g_71013CB294");
-extern const Matrix34 kIdentity __asm__("g_71013C0168");
 extern const u8 vt_Sphere[] __asm__("g_710179FBD0");
 
 struct HitSide {
@@ -89,16 +90,14 @@ struct SweepFilter {
     u64 mUnk28;  // 0x28
 };
 
-static inline CollisionWorld*& CollisionOf(void* world) { return *(CollisionWorld**)((u8*)world + 0x6F02B8); }
+static inline CollisionWorld*& CollisionOf(void* world) { return (CollisionWorld*&)((EntityWorld*)world)->mRecords; }
 
 // what a query answers besides nothing hit
 enum { kStartsInside = 1, kHit = 2 };
 
-void CreateCollision(void* world) __asm__("Fn_710017316C");
-u32 SweepSphere(CollisionWorld* collision, Sphere* shape, const Matrix34* transform, u64 a3, u64 a4, u32 a5,
-                AudioVec3* dir, f32* dist, SweepResult* out) __asm__("Fn_7100091E70");
-AudioVec3 SafeNormalized(const AudioVec3* v) __asm__("_Z14SafeNormalizedPK9AudioVec3");
-AudioVec3 Project(const AudioVec3* v, const AudioVec3* onto) __asm__("_Z13Project5CF5C4PK11Vec3_5CF5C4S1_");
+void CreatePhysics(void* world) __asm__("Fn_710017316C");
+u32 CastShape(CollisionWorld* collision, Sphere* shape, const Matrix34* transform, u64 a3, u64 a4, u32 a5,
+              AudioVec3* dir, f32* dist, SweepResult* out) __asm__("Fn_7100091E70");
 
 [[gnu::always_inline]] inline void FreeBuffer(void* p) {
     if (p) {
@@ -109,9 +108,6 @@ AudioVec3 Project(const AudioVec3* v, const AudioVec3* onto) __asm__("_Z13Projec
             owner->Free(p);                                                                // cold
     }
 }
-
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static inline f32 LengthSquared(const AudioVec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
 
 AudioVec3 SweepCamera(
     SweepFilter* filter, void* world, const AudioVec3* target, const AudioVec3* start, const CameraLens* lens,
@@ -137,7 +133,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
     AudioVec3 reached = from;
     AudioVec3 goal = *target;
     AudioVec3 move = {goal.x - reached.x, goal.y - reached.y, goal.z - reached.z};
-    f32 minStep = __builtin_fmaxf(FastSqrt(LengthSquared(move)) / 5.0f, kMinStep);
+    f32 minStep = __builtin_fmaxf(FastSqrt(vec::LengthSquared(move)) / 5.0f, kMinStep);
     f32 halfHeight = lens->mNear * tanf(lens->mFov * 0.5f);
     f32 halfWidth = halfHeight * MainViewOf(world)->mCamera->mAspect;
     f32 corner = FastSqrt(halfHeight * halfHeight + halfWidth * halfWidth + lens->mNear * lens->mNear);
@@ -180,7 +176,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
         f32 dist = vget_lane_f32(vmul_f32(sq, e), 0);
         CollisionWorld* collision = CollisionOf(world);
         if (!collision) {
-            CreateCollision(world);          // cold
+            CreatePhysics(world);            // cold
             collision = CollisionOf(world);  // cold
         }
         AudioVec3 dir = FromVec4(vmulxq_lane_f32(q, e, 0));
@@ -196,8 +192,8 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
         shape.mRadius = radius;
         shape.mUnk34 = 0;
         shape.mUnk38 = false;
-        u32 answer = SweepSphere(collision, &shape, &kIdentity, filter->mUnk28, filter->mUnk18, 0xFFFFFFFF, &dir, &dist,
-                                 &result);
+        u32 answer = CastShape(collision, &shape, &kIdentityMatrix, filter->mUnk28, filter->mUnk18, 0xFFFFFFFF, &dir,
+                               &dist, &result);
         if (answer == kStartsInside || __builtin_fabsf(dist) < kEpsilon) {
             // inside: push out along the summed normals
             AudioVec3 sum = {0.0f, 0.0f, 0.0f};
@@ -224,7 +220,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
             }
             ++pushes;
         } else if (answer == kHit) {
-            if (FastSqrt(LengthSquared(move)) >= minStep) {
+            if (FastSqrt(vec::LengthSquared(move)) >= minStep) {
                 step *= 0.5f;
                 pushes = 0;
             } else {
@@ -239,7 +235,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                         firstNormal = side->mNormal;
                         planes = 1;
                     } else if (planes == 1) {
-                        f32 along = Dot(firstNormal, side->mNormal);
+                        f32 along = vec::Dot(firstNormal, side->mNormal);
                         if (__builtin_fabsf(-1.0f - along) < kEpsilon)
                             break;
                         if (!(__builtin_fabsf(1.0f - along) < kEpsilon)) {
@@ -251,14 +247,14 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                     }
                 }
                 if (planes == 1) {
-                    f32 along = Dot(velocity, firstNormal);
+                    f32 along = vec::Dot(velocity, firstNormal);
                     velocity.x -= Product(firstNormal.x, along);
                     velocity.y -= Product(firstNormal.y, along);
                     velocity.z -= Product(firstNormal.z, along);
                     move = {step * velocity.x, step * velocity.y, step * velocity.z};
                     goal = {place.x + move.x, place.y + move.y, place.z + move.z};
                 } else if (planes == 2) {
-                    if (Dot(firstNormal, secondNormal) <= 0.0f) {
+                    if (vec::Dot(firstNormal, secondNormal) <= 0.0f) {
                         AudioVec3 cross = {firstNormal.y * secondNormal.z - secondNormal.y * firstNormal.z,
                                            firstNormal.z * secondNormal.x - secondNormal.z * firstNormal.x,
                                            firstNormal.x * secondNormal.y - secondNormal.x * firstNormal.y};
@@ -267,7 +263,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                         move = {step * velocity.x, step * velocity.y, step * velocity.z};
                         goal = {place.x + move.x, place.y + move.y, place.z + move.z};
                     } else {
-                        f32 along = Dot(velocity, firstNormal);
+                        f32 along = vec::Dot(velocity, firstNormal);
                         if (along < 0.0f) {
                             velocity.x -= Product(firstNormal.x, along);
                             velocity.y -= Product(firstNormal.y, along);
@@ -275,7 +271,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                             move = {step * velocity.x, step * velocity.y, step * velocity.z};
                             goal = {place.x + move.x, place.y + move.y, place.z + move.z};
                         }
-                        along = Dot(velocity, secondNormal);
+                        along = vec::Dot(velocity, secondNormal);
                         if (along < 0.0f) {
                             velocity.x -= Product(secondNormal.x, along);
                             velocity.y -= Product(secondNormal.y, along);
@@ -300,7 +296,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
         }
         again = false;
         if (remaining > 0.0f) {
-            bool moves = FastSqrt(LengthSquared(move)) > kMinSlide;
+            bool moves = FastSqrt(vec::LengthSquared(move)) > kMinSlide;
             if (sweeps < 19 && (!slid || moves)) {
                 again = true;
                 move = {step * velocity.x, step * velocity.y, step * velocity.z};

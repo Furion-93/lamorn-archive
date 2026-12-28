@@ -1,14 +1,14 @@
 // When the links of a component can be followed, it registers itself at the component that it is linked to (type
-// 0x4FE57689, as PreferredTargetFind.cpp), to be called when that one changes. Names are guesses.
+// kTypeSceneCamera, as PreferredTargetFind.cpp), to be called when that one changes. Names are guesses.
 // Status M: register choice and block order differ. Hand-made states (tools/synth/LinkCallbackC2D47C.py,
 // equiv --real --no-step-in): REAL-EQUAL.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/LinkIterator.h"
 #include "ui/ValueComponent.h"
 
 static constexpr u32 kLinkSource = 0x3EEAA5E1;
 static constexpr u32 kSourceClass = 0x079E2181;
-static constexpr u32 kTypeSource = 0x4FE57689;
 
 extern u8 vt_SourceListener[] __asm__("g_71017D2D40");  // 0x71017D2D40
 
@@ -38,7 +38,7 @@ void SourceListenerComponent::OnLinksResolved(EntityWorld* world) {  // hot
     LinkCursor it = LinkCursor::First(&query);
     if (it.IsAtEnd())
         return;
-    auto* source = (SourceComponent*)FindTypedEntityEven(world, it.mTargets.mHandle, kTypeSource);
+    auto* source = (SourceComponent*)FindTypedEntityEven(world, it.mTargets.mHandle, kTypeSceneCamera);
     if (!source)
         return;
     ValueListener* listener =

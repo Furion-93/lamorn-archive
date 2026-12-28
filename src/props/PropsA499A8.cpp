@@ -2,14 +2,14 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7101032820(CInputStream& in) __asm__("Fn_7101032820");
+u32 ReadEnum1032820(CInputStream& in) __asm__("Fn_7101032820");
 
 struct PropsA499A8 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u32 mUnk20;           // 0x20
-    bool mUnk24;          // 0x24
-    bool mUnk25;          // 0x25
+    StreamString mString08;  // 0x08
+    u32 mEnum20;             // 0x20
+    bool mUnk24;             // 0x24
+    bool mUnk25;             // 0x25
 };
 
 void ReadPropsA499A8(PropsA499A8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A499A8");
@@ -22,7 +22,7 @@ void ReadPropsA499A8(PropsA499A8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x2B091675:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x360AACA3:
             ReadBool(&p->mUnk24, in, scope);
@@ -31,7 +31,7 @@ void ReadPropsA499A8(PropsA499A8* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk25, in, scope);
             break;
         case 0xF7CF4137:
-            p->mUnk20 = Fn_7101032820(in);
+            p->mEnum20 = ReadEnum1032820(in);
             break;
         default:
             in.Skip(size);  // cold

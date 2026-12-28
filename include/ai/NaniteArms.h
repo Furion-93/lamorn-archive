@@ -2,13 +2,14 @@
 // The nanite arms of Sylux: one component for each arm (script functions SNA_...) and one that commands them all
 // (SNAC_...). Names are guesses unless marked "script".
 #include "ai/AiEntity.h"
+#include "util/NameHash.h"
 
 // names something by its id (first word), for example a targeting group or what an arm shall do
 struct ArmReference {
     u32 mId;
     u32 mData[4];
 };
-static constexpr u32 kNoReferenceId = 0x1344B4AA;
+static constexpr u32 kNoReferenceId = kNoNameHash;
 extern const ArmReference kNoArmReference __asm__("g_71013CB294");
 
 struct NaniteArmProps {

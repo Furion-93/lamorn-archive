@@ -13,8 +13,8 @@ struct DelegateHolder {
     void* mExtra;          // 0x1D8
 };
 
-struct Query9F36B4 {
-    void Run(void* arg);  // 0x71009F36B4
+struct Query {
+    void Run(void* arg) __asm__("_ZN11Query9F36B43RunEPv");  // 0x71009F36B4
 
     u8 unk000[0xAC0];
     s32 mResult;                     // 0xAC0
@@ -25,7 +25,7 @@ struct Query9F36B4 {
 // M: the original tests the object first with an out-of-line branch to the call and hoists the
 // extra-word load; this evaluates all three tests without a branch
 // 0x71009F36B4
-void Query9F36B4::Run(void* arg) {  // hot
+void Query::Run(void* arg) {  // hot
     DelegateHolder* h = mHolder;
     mResult = 0;
     if (h && !((h->mObj == nullptr) & ((h->mFn == nullptr) & (h->mExtra == nullptr))))

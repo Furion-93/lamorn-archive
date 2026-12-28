@@ -6,20 +6,20 @@ void ReadPropsAABC20(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsAAB9D0 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    u8 mUnk38[0x68];     // 0x38
-    f32 mUnkA0;          // 0xA0
-    f32 mUnkA4;          // 0xA4
-    f32 mUnkA8;          // 0xA8
-    f32 mUnkAC;          // 0xAC
-    f32 mUnkB0;          // 0xB0
-    f32 mUnkB4;          // 0xB4
-    f32 mUnkB8;          // 0xB8
-    f32 mUnkBC;          // 0xBC
-    f32 mUnkC0;          // 0xC0
-    f32 mUnkC4;          // 0xC4
-    f32 mUnkC8;          // 0xC8
-    f32 mUnkCC;          // 0xCC
+    StreamCurve mCurve08;  // 0x08
+    u8 mProps38[0x68];     // 0x38
+    f32 mUnkA0;            // 0xA0
+    f32 mUnkA4;            // 0xA4
+    f32 mUnkA8;            // 0xA8
+    f32 mUnkAC;            // 0xAC
+    f32 mUnkB0;            // 0xB0
+    f32 mUnkB4;            // 0xB4
+    f32 mUnkB8;            // 0xB8
+    f32 mUnkBC;            // 0xBC
+    f32 mUnkC0;            // 0xC0
+    f32 mUnkC4;            // 0xC4
+    f32 mUnkC8;            // 0xC8
+    f32 mUnkCC;            // 0xCC
 };
 
 void ReadPropsAAB9D0(PropsAAB9D0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AAB9D0");
@@ -32,10 +32,10 @@ void ReadPropsAAB9D0(PropsAAB9D0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xA72956F1:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x0AADA13D:
-            ReadPropsAABC20(&p->mUnk38, in, scope);
+            ReadPropsAABC20(&p->mProps38, in, scope);
             break;
         case 0xAAF0702C:
             ReadFloat(&p->mUnkA4, in, scope);

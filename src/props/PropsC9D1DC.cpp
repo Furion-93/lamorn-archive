@@ -5,16 +5,16 @@
 u32 Fn_7100952660(CInputStream& in) __asm__("Fn_7100952660");
 
 struct PropsC9D1DC {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    u32 mUnk30;           // 0x30
-    u32 mUnk34;           // 0x34
-    f32 mUnk38;           // 0x38
-    f32 mUnk3C;           // 0x3C
-    f32 mUnk40;           // 0x40
-    f32 mUnk44;           // 0x44
-    f32 mUnk48;           // 0x48
-    f32 mUnk4C;           // 0x4C
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    u32 mUnk30;              // 0x30
+    u32 mUnk34;              // 0x34
+    f32 mUnk38;              // 0x38
+    f32 mUnk3C;              // 0x3C
+    f32 mUnk40;              // 0x40
+    f32 mUnk44;              // 0x44
+    f32 mUnk48;              // 0x48
+    f32 mUnk4C;              // 0x4C
 };
 
 void ReadPropsC9D1DC(PropsC9D1DC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9D1DC");
@@ -27,13 +27,13 @@ void ReadPropsC9D1DC(PropsC9D1DC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0xB438130D:
-            ReadString(&p->mUnk00, in, scope);  // count 333
+            ReadString(&p->mString00, in, scope);  // count 333
             break;  // count 333
         case 0x03FF2CDE:
             ReadFloat(&p->mUnk3C, in, scope);  // count 111
             break;  // count 111
         case 0x146AF502:
-            ReadString(&p->mUnk18, in, scope);  // count 37
+            ReadString(&p->mString18, in, scope);  // count 37
             break;  // count 37
         case 0x9F63D005:
             ReadFloat(&p->mUnk40, in, scope);  // count 32

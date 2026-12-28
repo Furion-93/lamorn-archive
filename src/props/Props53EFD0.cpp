@@ -5,7 +5,7 @@
 
 AllocSize Fn_710053F264(CInputStream& in) __asm__("Fn_710053F264");
 AllocSize Fn_710053F314(CInputStream& in) __asm__("Fn_710053F314");
-NOCAPTURE AllocSize Fn_710053F4D0(AllocSize* acc, CInputStream& in) __asm__("Fn_710053F4D0");
+NOCAPTURE AllocSize MeasureArray53F4D0(AllocSize* acc, CInputStream& in) __asm__("Fn_710053F4D0");
 
 AllocSize MeasureProps53EFD0(CInputStream& in);
 
@@ -33,7 +33,7 @@ AllocSize MeasureProps53EFD0(CInputStream& in) {
             }
             break;
         case 0x69D50103:
-            acc = Fn_710053F4D0(&acc, in);
+            acc = MeasureArray53F4D0(&acc, in);
             break;
         default:
             SkipHot(in, size);

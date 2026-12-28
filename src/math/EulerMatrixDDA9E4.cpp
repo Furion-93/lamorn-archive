@@ -1,6 +1,6 @@
 // Rotation matrix (3x3, row major) of three angles {a, c, b} in one of two axis orders (+0xC: 0 or
 // not). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
@@ -10,10 +10,6 @@ struct Euler {
     f32 c;      // 0x04
     f32 b;      // 0x08
     s32 mOrder; // 0x0C
-};
-
-struct Matrix33 {
-    f32 m[9];
 };
 
 Matrix33 EulerMatrix(const Euler* e) __asm__("_Z17EulerMatrixDDA9E4PK11EulerDDA9E4");  // 0x7100DDA9E4
@@ -47,14 +43,14 @@ Matrix33 EulerMatrix(const Euler* e) {
         m8 = cacb - sa * sbsc;
     }
     Matrix33 r;
-    r.m[0] = cb * cc;
-    r.m[1] = m1;
-    r.m[2] = m2;
-    r.m[3] = m3;
-    r.m[4] = m4;
-    r.m[5] = m5;
-    r.m[6] = m6;
-    r.m[7] = m7;
-    r.m[8] = m8;
+    r.m[0][0] = cb * cc;
+    r.m[0][1] = m1;
+    r.m[0][2] = m2;
+    r.m[1][0] = m3;
+    r.m[1][1] = m4;
+    r.m[1][2] = m5;
+    r.m[2][0] = m6;
+    r.m[2][1] = m7;
+    r.m[2][2] = m8;
     return r;
 }

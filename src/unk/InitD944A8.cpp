@@ -2,7 +2,7 @@
 #include "types.h"
 #include "main/Module.h"
 
-struct SettingsD944A8 {
+struct Settings {
     u8 mUnk00[0x70];
     f32 mUnk70;   // 0x70
     f32 mUnk74;   // 0x74
@@ -18,12 +18,12 @@ struct SettingsD944A8 {
     u8 mUnkA0[0x1EC];
     f32 mUnk28C;  // 0x28C
 
-    void Reset();  // 0x7100D944A8
+    void Reset() __asm__("_ZN14SettingsD944A85ResetEv");  // 0x7100D944A8
 };
 
 // m: the argument moves before the second memset are swapped
 // 0x7100D944A8
-void SettingsD944A8::Reset() {
+void Settings::Reset() {
     FillBytes(this, 0, 0x70);
     mUnk70 = 0.5f;
     mUnk74 = 1.0f;

@@ -10,12 +10,12 @@ struct Slot {
 };
 
 struct Listener {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Notify(void* data, bool changed);  // +0x10
 };
 
-struct ObjACEE5C {
+struct Object {
     u8 unk00[0x1C];
     u8 mKind;  // 0x1C
     u8 unk1D[0x40 - 0x1D];
@@ -26,11 +26,11 @@ struct ObjACEE5C {
     Slot mDefault;          // 0x100
 };
 
-void NotifySlot(ObjACEE5C* o) __asm__("_Z16NotifySlotACEE5CP9ObjACEE5C");  // 0x7100ACEE5C
+void NotifySlot(Object* o) __asm__("_Z16NotifySlotACEE5CP9ObjACEE5C");  // 0x7100ACEE5C
 
 // M: block layout (the original places the ret and the slot tests in a different order)
 // 0x7100ACEE5C
-void NotifySlot(ObjACEE5C* o) {
+void NotifySlot(Object* o) {
     Listener* l = o->mListener;
     if (!l)
         return;

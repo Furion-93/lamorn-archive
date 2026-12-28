@@ -3,6 +3,7 @@
 // the original computes lengths. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/IsFinite.h"
 #include "types.h"
 
 extern const float32x2_t kRsqrtMin;  // 0x71013BF2E0, {1e-35, 0}
@@ -21,10 +22,6 @@ static inline f32 FastSqrt(f32 x) {
     if (x > 0.0f)
         return x * FastRsqrt(x);
     return 0.0f;  // cold
-}
-
-static inline bool IsFinite(f32 x) {
-    return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0;
 }
 
 // 1 / x (frecpe + two Newton steps with frecps)

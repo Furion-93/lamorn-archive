@@ -9,8 +9,8 @@ void ReadProps80C460(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props80C360 {
     u8 _00[0x8];
-    u8 mUnk08[0x4];  // 0x08
-    u32 mUnk0C;      // 0x0C
+    u8 mProps08[0x4];  // 0x08
+    u32 mEnum0C;       // 0x0C
 };
 
 void ReadProps80C360(Props80C360* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710080C360");
@@ -23,10 +23,10 @@ void ReadProps80C360(Props80C360* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x3BDD1EFF:
-            ReadProps80C460(&p->mUnk08, in, scope);  // count 3333
+            ReadProps80C460(&p->mProps08, in, scope);  // count 3333
             break;  // count 3333
         case 0xBA7B53CA:
-            p->mUnk0C = ReadEnum80C420(in);  // count 1111
+            p->mEnum0C = ReadEnum80C420(in);  // count 1111
             break;  // count 1111
         default:
             in.Skip(size);  // cold

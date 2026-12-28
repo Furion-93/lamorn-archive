@@ -5,7 +5,7 @@
 #include "util/SharedPtr.h"
 
 
-struct ObjDBF934 {
+struct Object {
     void* mVtable;
     u8 unk08[0x20];
     AssetRef mAsset;  // 0x28
@@ -27,7 +27,7 @@ extern u8 vt_7101785C40[] __asm__("vt_7101785C40");
 // M: the block order matches; the original keeps this in x19 from the start and the vector data in
 // x1, here the data and the count go to x19/x21
 // 0x7100DBF934
-void ObjDBF934::Destroy() {  // hot
+void Object::Destroy() {  // hot
     mVtable = vt_7101785C40;
     if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         mRef->Destroy();  // warm 3

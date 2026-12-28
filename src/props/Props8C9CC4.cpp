@@ -4,8 +4,8 @@
 
 struct Props8C9CC4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    bool mUnk1C;       // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    bool mUnk1C;          // 0x1C
 };
 
 void ReadProps8C9CC4(Props8C9CC4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008C9CC4");
@@ -21,7 +21,7 @@ void ReadProps8C9CC4(Props8C9CC4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x4A4BFF50:

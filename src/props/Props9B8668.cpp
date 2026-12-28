@@ -3,7 +3,7 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_71009B8700(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8700");
+void ReadArray9B8700(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8700");
 
 struct Props9B8668 {
     u8 _00[0x8];
@@ -20,7 +20,7 @@ void ReadProps9B8668(Props9B8668* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xCFD6BA83:  // GameStateModeRelay.KeyedValues
-            Fn_71009B8700(&p->mKeyedValues, in, scope);
+            ReadArray9B8700(&p->mKeyedValues, in, scope);
             break;
         default:
             in.Skip(size);  // cold

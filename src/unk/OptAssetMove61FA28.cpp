@@ -7,18 +7,18 @@ struct AssetPair {
     void* mPtr;     // 0x10
 };
 
-struct OptAssetPair61FA28 {
+struct OptAssetPair {
     union {
         AssetPair mValue;  // 0x00
     };
     bool mHas;  // 0x18
 
-    void MoveFrom(OptAssetPair61FA28* o);  // 0x710061FA28
+    void MoveFrom(OptAssetPair* o) __asm__("_ZN18OptAssetPair61FA288MoveFromEPS_");  // 0x710061FA28
 };
 
 // m: register allocation (the original keeps the source in x19 and spills only this) and store order
 // 0x710061FA28
-void OptAssetPair61FA28::MoveFrom(OptAssetPair61FA28* o) {  // hot 100000
+void OptAssetPair::MoveFrom(OptAssetPair* o) {  // hot 100000
     if (this == o)
         return;
     if (o->mHas) {

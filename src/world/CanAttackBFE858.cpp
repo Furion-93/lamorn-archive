@@ -6,6 +6,7 @@
 // the hurried flag as a value and branches on it again (no jump threading), puts the early returns of +0x400/+0x3FE
 // before the rest and the pre-checks last.
 #include "ai/CoverCombat.h"
+#include "game/ComponentTypes.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
@@ -45,13 +46,13 @@ bool Check5B0334(EntityWorld* world, EntityBase* point) __asm__("Fn_71005B0334")
 const u32* GetSightFilter(EntityWorld* world) __asm__("Fn_71005EBEE0");
 
 struct SightQuery {
-    u32 mKind;  // 0x00
-    u32 mId;    // 0x04
+    u32 mKind;    // 0x00
+    u32 mId;      // 0x04
     u8 _08[0x1C - 0x08];
-    AiVec3 mFrom;  // 0x1C
-    AiVec3 mTo;    // 0x28
-    f32 mRange;    // 0x34
-    bool mFlag;    // 0x38
+    Vec3 mFrom;   // 0x1C
+    Vec3 mTo;     // 0x28
+    f32 mRange;   // 0x34
+    bool mFlag;   // 0x38
     u8 _39[7];
     u64 mExtra;   // 0x40
     u32 mFilter;  // 0x48
@@ -59,9 +60,9 @@ struct SightQuery {
 bool TestSight(EntityWorld* world, SightQuery* query) __asm__("Fn_71002B8AC0");
 
 [[gnu::always_inline]] inline EntityBase* FindLive(EntityEntry* table, u32 handle) {
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    EntityBase* e = table[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     return e;
@@ -70,7 +71,7 @@ bool TestSight(EntityWorld* world, SightQuery* query) __asm__("Fn_71002B8AC0");
 // a component that is there for sure; its type is asked and dropped, as in the original
 template <class T>
 [[gnu::always_inline]] inline T* Get(EntityEntry* table, u32 handle) {
-    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    EntityBase* e = table[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return (T*)e;
 }
@@ -84,7 +85,7 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
         return true;
     EntityEntry* table = world->mEntries;
     EntityBase* point = FindLive(table, Get<PointUser>(table, self->mPointUser)->mPoint);
-    if (!point || point->GetTypeId() != kCoverPointClass)
+    if (!point || point->GetTypeId() != kTypeCoverPoint)
         return true;  // cold
     AiEntity* entity = self->mEntity;
     {
@@ -96,7 +97,7 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
     }
     if (!IsActive(point))
         return true;  // cold
-    if (self->mForcedPoint != kNoHandle)
+    if (self->mForcedPoint != kNullHandle)
         return false;
     if (self->mMustStay)
         return false;
@@ -104,7 +105,7 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
         return true;  // cold
     bool hurried = false;
     EntityBase* again = FindLive(table, Get<PointUser>(table, self->mPointUser)->mPoint);
-    if (again && again->GetTypeId() == kCoverPointClass) {
+    if (again && again->GetTypeId() == kTypeCoverPoint) {
         hurried = Get<StateHolder>(table, self->mUnkB8)->mState == 8 || self->mIsHurried;
         if (hurried && self->mTime3CC < 1.0f)
             return false;

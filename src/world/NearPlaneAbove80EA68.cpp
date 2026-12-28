@@ -27,14 +27,14 @@ struct Placed {
     virtual const Matrix34* GetTransform(const void* world);  // +0xA8
 };
 
-ViewVec3 GetPointAbove(const void* world, Placed* target, const CameraLens* lens)
+Vec3 GetPointAbove(const void* world, Placed* target, const CameraLens* lens)
     __asm__("_Z20NearPlaneAbove80EA68PK9ViewWorldP12Camera80EA68PK10ViewParams");  // 0x710080EA68
 
 // 0x710080EA68
-ViewVec3 GetPointAbove(const void* world, Placed* target, const CameraLens* lens) {
+Vec3 GetPointAbove(const void* world, Placed* target, const CameraLens* lens) {
     f32 radius = GetCameraRadius(world, lens);
     const Matrix34* m = target->GetTransform(world);
-    ViewVec3 pos = {m->m[0][3], m->m[1][3], m->m[2][3]};
-    ViewVec3 up = {radius * 0.0f, radius * 1.0f, radius * 0.0f};
+    Vec3 pos = {m->m[0][3], m->m[1][3], m->m[2][3]};
+    Vec3 up = {radius * 0.0f, radius * 1.0f, radius * 0.0f};
     return {up.x + pos.x, up.y + pos.y, up.z + pos.z};
 }

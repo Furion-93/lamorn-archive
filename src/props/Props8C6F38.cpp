@@ -9,9 +9,9 @@ void ReadProperties5D7D38(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props8C6F38 {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];    // 0x08
+    u8 mProps08[0x2C];  // 0x08
     StreamVec3 mUnk34;  // 0x34
-    u8 mUnk40[0x20];    // 0x40
+    u8 mProps40[0x20];  // 0x40
     StreamVec3 mUnk60;  // 0x60
     f32 mUnk6C;         // 0x6C
     f32 mUnk70;         // 0x70
@@ -49,7 +49,7 @@ void ReadProps8C6F38(Props8C6F38* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x46F02E0E:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0xF20AE6A8:
             ReadBool(&p->mUnk86, in, scope);
@@ -67,7 +67,7 @@ void ReadProps8C6F38(Props8C6F38* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk74, in, scope);
             break;
         case 0xD2BE1D6C:
-            ReadProperties5D7D38(&p->mUnk40, in, scope);
+            ReadProperties5D7D38(&p->mProps40, in, scope);
             break;
         case 0x4D7C51F1:
             ReadBool(&p->mUnk84, in, scope);

@@ -1,10 +1,11 @@
-// Deals damage to the members of a crowd that a moving capsule touches (its places: PlacesComponent, type 0x7240E1B9,
-// ui/CrowdRenderer.h; the component of type 0x3E653482 has a health for each member and takes the message). The members
-// near the box of `swept`, a segment with a radius, are looked up; the box reaches lower by the height of a member
-// above its radius. Each has the capsule `shape` at its place. A member that still has time left from a touch before
-// gets a new value (Fn_7101310D1C through one of two curves) and its time again; the others, up to 100, are collected
-// and get the damage of the sender (DamageInfo, game/DamageInfo.h). Members with an entity of their own (component
-// 0xA45DBE95) are left out. That it is about damage follows from the DamageInfo; names are guesses.
+// Deals damage to the members of a crowd that a moving capsule touches (its places: PlacesComponent, type
+// kTypeCrowdPlaces, ui/CrowdRenderer.h; the component of type kTypePartHealth has a health for each member and takes
+// the message). The members near the box of `swept`, a segment with a radius, are looked up; the box reaches lower by
+// the height of a member above its radius. Each has the capsule `shape` at its place. A member that still has time left
+// from a touch before gets a new value (Fn_7101310D1C through one of two curves) and its time again; the others, up to
+// 100, are collected and get the damage of the sender (DamageInfo, game/DamageInfo.h). Members with an entity of their
+// own (component kTypeCrowdMembers) are left out. That it is about damage follows from the DamageInfo; names are
+// guesses.
 // Status M: register choice and block order differ. Hand-made states (tools/synth/SweepJoints13101AC.py, equiv --real
 // --no-step-in --native <the three GetTypeId functions>,0x710122CFE4 --max-calls 400): REAL-EQUAL, 95 % / 93 % (not
 // covered: a non-finite axis, more than 100 members, handles on the heap); wrong box, value, time and owner tests are
@@ -12,21 +13,20 @@
 // of the stubbed Send) is not checked.
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
+#include "math/IsFinite.h"
+#include "math/Types.h"
 #include "util/Heap.h"
 
 // fused, as the original
 #define FMA(a, b, c) __builtin_elementwise_fma(a, b, c)
 
-struct Vec3 {
-    f32 x, y, z;
-};
-
 struct Mtx {
     f32 m[12];
 };
 extern const Mtx kIdentity __asm__("g_71013C0168");    // 0x71013C0168
-extern const f32 kMinLength2 __asm__("g_71013BE960");  // 0x71013BE960
 extern const u32 kParamDefault;                        // 0x71013CE3C0
 
 // a segment (two points) with a radius
@@ -136,7 +136,7 @@ struct CrowdDamage {
 };
 
 struct Sender {
-    virtual void V00();
+    virtual void Unk00();
     u8 _08[0x10];
     u32 mKind;  // 0x18
 };
@@ -159,19 +159,17 @@ bool FindContact(Capsule** capsule, const SweptSegment** swept, Contact* out, u8
                  const Vec3* dir) __asm__("_Z9Init33940P8Obj33940PhS1_mS1_");
 Measured Measure(CrowdDamage* self, const Capsule* capsule, const SweptSegment* swept) __asm__("Fn_7101310D1C");
 void AddIgnored(IgnoredEntities* set, const u32* handle) __asm__("Fn_7100264778");
-void DealDamage(EntityBase* health, EntityWorld* world, DamageSource* msg, DamageInfo* damage, HitMembers* members,
-                s32 amount) __asm__("_Z10Init7211B8P9Obj7211B8mPhmS1_mf");
+void OnDamage(EntityBase* health, EntityWorld* world, DamageSource* msg, DamageInfo* damage, HitMembers* members,
+              s32 amount) __asm__("_Z10Init7211B8P9Obj7211B8mPhmS1_mf");
 
 static inline EntityBase* FindComponent(EntityWorld* world, u32 h, u32 type) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2 || e->GetTypeId() != type)
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mHandle != h || !IsAlive(e) || e->GetTypeId() != type)
         return nullptr;
     return e;
 }
-
-static inline bool Finite(f32 v) { return (0x7F800000 & ~__builtin_bit_cast(u32, v)) != 0; }
 
 // v / |v| (rsqrt estimate and two Newton steps, as the original)
 static inline Vec3 Normalize(f32 x, f32 y, f32 z) {
@@ -193,9 +191,9 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
 // 0x71013101AC
 void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender, const Capsule* shape,
                           const SweptSegment* swept) {
-    PlacesComponent* places = (PlacesComponent*)FindComponent(world, self->mPlaces, 0x7240E1B9);
-    EntityBase* health = FindComponent(world, self->mHealth, 0x3E653482);
-    MemberEntities* entities = (MemberEntities*)FindComponent(world, self->mEntities, 0xA45DBE95);
+    PlacesComponent* places = (PlacesComponent*)FindComponent(world, self->mPlaces, kTypeCrowdPlaces);
+    EntityBase* health = FindComponent(world, self->mHealth, kTypePartHealth);
+    MemberEntities* entities = (MemberEntities*)FindComponent(world, self->mEntities, kTypeCrowdMembers);
     if (!places || !health)
         return;
     // the segment's box, made deeper by the height that a member has above its radius
@@ -231,16 +229,16 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
         Vec3 axis = {0.0f, 0.0f, 0.0f};
         f32 ax0 = shape->mAxis.y * m->m[1];
         f32 ax = FMA(shape->mAxis.z, m->m[2], FMA(shape->mAxis.x, m->m[0], ax0));
-        if (Finite(ax)) {
+        if (IsFinite(ax)) {
             f32 ay0 = shape->mAxis.y * m->m[5];
             f32 ay = FMA(shape->mAxis.z, m->m[6], FMA(shape->mAxis.x, m->m[4], ay0));
-            if (Finite(ay)) {
+            if (IsFinite(ay)) {
                 f32 az0 = shape->mAxis.y * m->m[9];
                 f32 az = FMA(shape->mAxis.z, m->m[10], FMA(shape->mAxis.x, m->m[8], az0));
-                if (Finite(az)) {
+                if (IsFinite(az)) {
                     f32 l0 = ay * ay;
                     f32 l = FMA(az, az, FMA(ax, ax, l0));
-                    if (!(l < kMinLength2))
+                    if (!(l < kMinLengthSq))
                         axis = Normalize(ax, ay, az);
                 }
             }
@@ -264,10 +262,10 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
         f32 dx = mx - capsule.mCentre.x;
         f32 dy = my - capsule.mCentre.y;
         f32 dz = mz - capsule.mCentre.z;
-        if (Finite(dx) && Finite(dy) && Finite(dz)) {
+        if (IsFinite(dx) && IsFinite(dy) && IsFinite(dz)) {
             f32 l0 = dy * dy;
             f32 l = FMA(dz, dz, FMA(dx, dx, l0));
-            if (!(l < kMinLength2)) {
+            if (!(l < kMinLengthSq)) {
                 Contact contact;
                 __builtin_memset(&contact, 0, sizeof(contact));
                 // the direction, the flag and the two shapes, in this order on the stack
@@ -332,11 +330,11 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     msg.mHandles.mHeap = nullptr;
     msg.mHandles.mData = msg.mHandles.mInline;
     msg.mHandles.mUnk88 = 1;
-    if (handle != 0xFFFFFFFF)
+    if (handle != kNullHandle)
         AddIgnored(&msg.mHandles, &handle);
     typedef DamageInfo* (*GetDamageInfo)(Sender*);
     s32 amount = (s32)((GetDamageInfo)(*(void***)sender)[0xD8 / 8])(sender)->mTotalAmount;
     DamageInfo* damage = ((GetDamageInfo)(*(void***)sender)[0xD8 / 8])(sender);
-    DealDamage(health, world, &msg, damage, &collected, amount);
+    OnDamage(health, world, &msg, damage, &collected, amount);
     HeapFree(msg.mHandles.mHeap);
 }

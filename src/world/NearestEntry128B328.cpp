@@ -1,12 +1,8 @@
 // The direction at a point from the nearest of an object's entries: the first entry that contains the
 // point, else the one whose closest point is nearest; {0, 1, 0} without entries. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
-
-struct Vec3f128B328 {
-    f32 x, y, z;
-};
 
 struct FrameSource {
     u8 mMatrix[0x30];  // 0x00
@@ -15,10 +11,10 @@ struct FrameSource {
 };
 
 struct Frame {
-    u8 mMatrix[0x30];   // 0x00
-    u64 mUnk30;         // 0x30
-    u32 mUnk38;         // 0x38
-    Vec3f128B328 mUnk3C;  // 0x3C
+    u8 mMatrix[0x30];  // 0x00
+    u64 mUnk30;        // 0x30
+    u32 mUnk38;        // 0x38
+    Vec3 mUnk3C;       // 0x3C
 
     __attribute__((no_builtin("memcpy"))) explicit Frame(const FrameSource* src) {
         memcpy(mMatrix, src->mMatrix, sizeof(mMatrix));
@@ -28,9 +24,9 @@ struct Frame {
     }
 };
 
-bool EntryContains(const Vec3f128B328* point, void* entry, const Frame* frame) __asm__("Fn_71000F43E0");
-Vec3f128B328 ClosestOnEntry(const Vec3f128B328* point, void* entry, const Frame* frame) __asm__("Fn_7100365000");
-Vec3f128B328 DirectionAtEntry(const Vec3f128B328* point, void* entry, const Frame* frame)
+bool EntryContains(const Vec3* point, void* entry, const Frame* frame) __asm__("Fn_71000F43E0");
+Vec3 ClosestOnEntry(const Vec3* point, void* entry, const Frame* frame) __asm__("Fn_7100365000");
+Vec3 DirectionAtEntry(const Vec3* point, void* entry, const Frame* frame)
     __asm__("_Z11Init1031D30P10Obj1031D30Phm");
 
 struct Entry {
@@ -43,8 +39,9 @@ struct Owner {
     FrameSource* mFrame;  // 0x38
 };
 
-struct Field128B328 {
-    Vec3f128B328 DirectionAt(const Vec3f128B328* point);
+struct EntryField {
+    Vec3 DirectionAt(const Vec3* point)
+        __asm__("_ZN12Field128B32811DirectionAtEPK12Vec3f128B328");  // 0x710128B328
 
     u8 unk00[0x20];
     Owner* mOwner;    // 0x20
@@ -57,7 +54,7 @@ struct Field128B328 {
 // M: the frame copy stores are scheduled differently and the empty-list block is placed at the end
 // (equiv: EQUAL)
 // 0x710128B328
-__attribute__((no_builtin("memcpy"))) Vec3f128B328 Field128B328::DirectionAt(const Vec3f128B328* point) {  // hot
+__attribute__((no_builtin("memcpy"))) Vec3 EntryField::DirectionAt(const Vec3* point) {  // hot
     Frame frame(mOwner->mFrame);
     void* best = nullptr;
     f32 bestDist = 3.4028235e38f;
@@ -68,7 +65,7 @@ __attribute__((no_builtin("memcpy"))) Vec3f128B328 Field128B328::DirectionAt(con
             best = e->mShape;
             break;
         }
-        Vec3f128B328 c = ClosestOnEntry(point, e->mShape, &frame);
+        Vec3 c = ClosestOnEntry(point, e->mShape, &frame);
         f32 dx = c.x - point->x;
         f32 dy = c.y - point->y;
         f32 dz = c.z - point->z;

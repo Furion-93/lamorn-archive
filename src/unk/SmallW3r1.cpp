@@ -1,8 +1,12 @@
 // Small functions (work3, round 12). Names are guesses.
-#include "ui/Component.h"
-#include "util/ObjId.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
+#include "ui/Component.h"
+#include "util/Bytes.h"
+#include "util/NameHash.h"
+#include "util/ObjId.h"
 #include "util/Opaque.h"
+#include "util/Random.h"
 
 // --- 0x7100AFD49C: two value ranges and a cleared tail
 struct ValueRange;
@@ -38,26 +42,20 @@ void SetTarget(IdComponent* c, StateContext* ctx, const ObjId* id)
 
 // 0x7100F10EA4
 void SetTarget(IdComponent* c, StateContext* ctx, const ObjId* id) {
-    if (*(const u32*)id == 0x1344B4AA)
+    if (*(const u32*)id == kNoNameHash)
         return;
     c->mTarget = *id;
     c->SendState(0xFA007F94, ctx);
 }
 
 // --- 0x7100F3CC00: a matrix's translation in the space of another matrix
-struct Mtx34;
-struct Vec3f {
-    f32 x, y, z;
-};
-Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v);  // 0x710040C238
-
-Vec3f LocalPos(const Matrix34* m, const Matrix34* space) __asm__("_Z14LocalPosF3CC00PK8Matrix34S1_");  // 0x7100F3CC00
+Vec3 LocalPos(const Matrix34* m, const Matrix34* space) __asm__("_Z14LocalPosF3CC00PK8Matrix34S1_");  // 0x7100F3CC00
 
 // 0x7100F3CC00
-Vec3f LocalPos(const Matrix34* m, const Matrix34* space) {
+Vec3 LocalPos(const Matrix34* m, const Matrix34* space) {
     Matrix34 inv = InvertMatrix34(*space);
-    Vec3f p = {m->m[0][3], m->m[1][3], m->m[2][3]};
-    return Mtx34MulPoint((const Mtx34&)inv, p);
+    Vec3 p = {m->m[0][3], m->m[1][3], m->m[2][3]};
+    return TransformPoint(inv, p);
 }
 
 // --- 0x7100A6C078: restarts a slot list with a random delay
@@ -99,7 +97,7 @@ void RestartSlotList(SlotList* l) {
     u32* seed = src->mRandom->mSeed;
     f32 lo = src->mDelayMin;
     f32 hi = src->mDelayMax;
-    u32 v = *seed * 0x41C64E6D + 0x3039;
+    u32 v = StepRandom(*seed);
     __atomic_store_n(seed, v, __ATOMIC_RELAXED);
     f32 r = (f32)(v & 0xFFFFFFF);
     asm("" : "+w"(r));
@@ -135,7 +133,7 @@ f32 LastPositive(const Quad4* q) {
 
 // --- 0x7100B419B8: stores a value through a virtual slot getter
 struct SlotHost {
-    virtual void V00();
+    virtual void Unk00();
     f32* GetSlot() { return ((f32 * (*)(SlotHost*))(*(void***)this)[0x38 / 8])(this); }
 };
 
@@ -152,7 +150,6 @@ struct Blob3 {
     u8 mBytes[0x30];
 };
 extern const Blob3 kDefaults __asm__("g_71013C0168");  // --- 0x71013C0168
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 struct Settings {
     f32 m00;  // 0x00

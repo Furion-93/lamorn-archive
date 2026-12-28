@@ -2,18 +2,15 @@
 // found through the tree at +0x14AE0 (from its last node: kind 4 splits on x and z, kind 2 on y, kind 0 is a leaf with
 // the volume list at +0x48, any other kind goes to child 0) unless the point is the cached one (+0x18, list at +0x10).
 // A volume counts when its type bits (+0x40: low half against `types`, high half against `groups`) match, its own test
-// passes and its requirements are met (Requirements1A0474::IsMissing); with `exact` set the point also has to lie in
+// passes and its requirements are met (Requirements::IsMissing); with `exact` set the point also has to lie in
 // its bounds (+0x6C..+0x80, widened by kBoundsLow / kBoundsHigh) and between its planes (+0x44 / +0x48 along the axis
 // at +0x4C from +0x60), and a volume with an owner (+0x20, flag at +0x610) is replaced by the one its owner resolves
 // first. Mode 0 asks for a point less than 30 along the axis, mode 1 takes any volume; with type bits 1 / 2 (`types` &
 // 6) `any` takes it too. Names are guesses.
 // M (equiv --real over tools/synth/FindVolume3456F4.py: REAL-EQUAL, 94 %/93 % covered; a wrong plane bound or mode test
 // is caught): ~270 lines differ (the compiler unswitches the plain loop).
+#include "math/Types.h"
 #include "util/RefCounted.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Volume;
 

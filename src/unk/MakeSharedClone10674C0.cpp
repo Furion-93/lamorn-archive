@@ -1,54 +1,27 @@
 // Clones an object holding a count (0 when new) and a flag (set when new) into a new shared one
 // (control block with the object inline at +0x10). Names are guesses.
-#include "util/SharedPtr.h"
-#include "util/Heap.h"
-#include "util/Opaque.h"
-
-extern RefCounted gNullBlock __asm__("g_7101825338");  // 0x7101825338
+#include "util/SharedClone.h"
 
 struct CloneObj {
+    void SetDefaults() {
+        mCount = 0;
+        mFlag = true;
+    }
+    void CopyValues(const CloneObj& src) {
+        mCount = src.mCount;
+        mFlag = src.mFlag;
+    }
+
     void* mVtbl;  // 0x00
     u32 mCount;  // 0x08
     bool mFlag;  // 0x0C
 };
-
-struct CloneBlock {
-    void* mVtbl;  // 0x00
-    s32 mRefCount;  // 0x08
-    CloneObj mObj;  // 0x10
-};
+SIZE_ASSERT(SharedBlock<CloneObj>, 0x20);
 
 extern u8 g_71017E30D8[];  // 0x71017E30D8, block vtable (+0x10)
 extern u8 g_71017E3070[];  // 0x71017E3070, object vtable (+0x10)
 extern u8 g_71017E8078[];  // 0x71017E8078
 extern u8 g_71017E7FC8[];  // 0x71017E7FC8
-
-template <u8* BlockVtbl, u8* ObjVtbl>
-[[gnu::always_inline]] inline TSharedPtr<CloneObj>
-MakeSharedClone(const CloneObj* src) {
-    CloneBlock* block = (CloneBlock*)operator new(0x20, "NA(0)", nullptr);
-    block->mRefCount = 1;
-    block->mVtbl = BlockVtbl;
-    block->mObj.mCount = 0;
-    block->mObj.mFlag = true;
-    block->mObj.mVtbl = ObjVtbl;
-    block->mObj.mCount = src->mCount;
-    block->mObj.mFlag = src->mFlag;
-    RefCounted* owner = (RefCounted*)block;
-    owner->AddRef();
-    TSharedPtr<CloneObj> r(&block->mObj, owner, TSharedPtr<CloneObj>::AdoptTag{});
-    {
-        asm("" ::: "memory");
-        RefCounted* null = Opaque(&gNullBlock);
-        null->AddRef();
-        asm("" : "+r"(null));
-        if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-            null->Destroy();  // cold
-    }
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        owner->Destroy();  // cold
-    return r;
-}
 
 TSharedPtr<CloneObj> CloneShared(const CloneObj* src)
     __asm__("_Z18CloneShared10674C0PK15CloneObj10674C0");  // 0x71010674C0

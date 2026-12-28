@@ -7,9 +7,9 @@ void ReadProps11D5D08(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props1125564 {
     u8 _00[0x8];
-    u8 mUnk08[0x4];    // 0x08
-    IdAndGuid mUnk0C;  // 0x0C
-    IdAndGuid mUnk20;  // 0x20
+    u8 mProps08[0x4];     // 0x08
+    IdAndGuid mIdGuid0C;  // 0x0C
+    IdAndGuid mIdGuid20;  // 0x20
 };
 
 void ReadProps1125564(Props1125564* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101125564");
@@ -22,20 +22,20 @@ void ReadProps1125564(Props1125564* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();
         switch (id) {
         case 0x5A3BBFC4:
-            ReadProps11D5D08(&p->mUnk08, in, scope);
+            ReadProps11D5D08(&p->mProps08, in, scope);
             break;
         case 0x4DFD301C:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk0C = tmp;
+                p->mIdGuid0C = tmp;
             }
             break;
         case 0x1C037C1B:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk20 = tmp;
+                p->mIdGuid20 = tmp;
             }
             break;
         default:

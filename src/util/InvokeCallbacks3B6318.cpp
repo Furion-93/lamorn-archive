@@ -2,6 +2,7 @@
 // callbacks), so callbacks may change the list. Names are guesses. M: harness with every instruction
 // covered; the copies point into the frame, which is 0x10 bytes bigger here (two more saved registers).
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void* operator new[](u64 size, const char* tag, void* heap);
 
@@ -24,13 +25,7 @@ struct InlineCallback {
     u64 mFunc;                                     // 0x18
 };
 
-struct CallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    InlineCallback* mData;
-};
-
-void ReserveCallbacks(CallbackArray* a, u64 count)
+void ReserveCallbacks(HeapArray<InlineCallback>* a, u64 count)
     __asm__("_Z22ReserveCallbacks3B73DCP13CallbackArraym");  // 0x71003B73DC
 
 struct Obj3B6610 {
@@ -38,9 +33,9 @@ struct Obj3B6610 {
     u8 mOnHeap;                   // 0x004
     s32 mInlineCount;             // 0x008
     u32 mPad0C;
-    u8 mInline[32][0x20];         // 0x010
-    CallbackArray mHeap;          // 0x410
-    InlineCallback* mBegin;       // 0x420
+    u8 mInline[32][0x20];             // 0x010
+    HeapArray<InlineCallback> mHeap;  // 0x410
+    InlineCallback* mBegin;           // 0x420
 };
 
 u64 Init3B6610(Obj3B6610* self, u64 count);  // 0x71003B6610, moves to the heap past 32
@@ -70,7 +65,7 @@ void InvokeCallbacks(Owner* self, void* a1, void* a2) {
     copy.mBegin = (InlineCallback*)copy.mInline;
     Init3B6610(&copy, n);
     if (copy.mOnHeap) {
-        CallbackArray* a = &copy.mHeap;
+        HeapArray<InlineCallback>* a = &copy.mHeap;
         if ((u32)a->mCapacity < (u32)n) {
             InlineCallback* data = (InlineCallback*)operator new[]((s64)n * sizeof(InlineCallback), "NA(0)", nullptr);
             InlineCallback* src = a->mData;
@@ -91,7 +86,7 @@ void InvokeCallbacks(Owner* self, void* a1, void* a2) {
     for (InlineCallback *it = self->mData, *end = it + self->mCount; it != end; ++it) {
         Init3B6610(&copy, copy.mTotal + 1);
         if (copy.mOnHeap) {
-            CallbackArray* a = &copy.mHeap;
+            HeapArray<InlineCallback>* a = &copy.mHeap;
             if (a->mCount >= a->mCapacity)
                 ReserveCallbacks(a, a->mCapacity ? a->mCapacity * 2 : 4);  // cold
             new (&a->mData[a->mCount++]) InlineCallback(*it);

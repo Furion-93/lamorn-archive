@@ -8,16 +8,16 @@ void ReadProps7FBC18(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props998FFC {
     u8 _00[0x8];
-    u8 mUnk08[0x80];   // 0x08
-    u8 mUnk88[0x78];   // 0x88
-    u8 mUnk100[0x78];  // 0x100
-    u8 mUnk178[0x78];  // 0x178
-    f32 mUnk1F0;       // 0x1F0
-    bool mUnk1F4;      // 0x1F4
-    bool mUnk1F5;      // 0x1F5
-    bool mUnk1F6;      // 0x1F6
-    bool mUnk1F7;      // 0x1F7
-    bool mUnk1F8;      // 0x1F8
+    u8 mProps08[0x80];   // 0x08
+    u8 mProps88[0x78];   // 0x88
+    u8 mProps100[0x78];  // 0x100
+    u8 mProps178[0x78];  // 0x178
+    f32 mUnk1F0;         // 0x1F0
+    bool mUnk1F4;        // 0x1F4
+    bool mUnk1F5;        // 0x1F5
+    bool mUnk1F6;        // 0x1F6
+    bool mUnk1F7;        // 0x1F7
+    bool mUnk1F8;        // 0x1F8
 };
 
 void ReadProps998FFC(Props998FFC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100998FFC");
@@ -30,16 +30,16 @@ void ReadProps998FFC(Props998FFC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xDAA50E07:
-            ReadProps7FBC18(&p->mUnk08, in, scope);  // count 250
+            ReadProps7FBC18(&p->mProps08, in, scope);  // count 250
             break;  // count 250
         case 0x6B2E85F8:
             ReadBool(&p->mUnk1F8, in, scope);  // count 1
             break;  // count 1
         case 0x3E8D48D5:
-            ReadProps9991FC(&p->mUnk88, in, scope);  // count 250
+            ReadProps9991FC(&p->mProps88, in, scope);  // count 250
             break;  // count 250
         case 0xC26117E7:
-            ReadProps9991FC(&p->mUnk100, in, scope);  // count 250
+            ReadProps9991FC(&p->mProps100, in, scope);  // count 250
             break;  // count 250
         case 0x6FFFF953:
             ReadBool(&p->mUnk1F7, in, scope);  // count 1
@@ -48,7 +48,7 @@ void ReadProps998FFC(Props998FFC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk1F5, in, scope);  // count 64
             break;  // count 64
         case 0x61C48CE4:
-            ReadProps9991FC(&p->mUnk178, in, scope);  // count 250
+            ReadProps9991FC(&p->mProps178, in, scope);  // count 250
             break;  // count 250
         case 0xF7EBBFA0:
             ReadBool(&p->mUnk1F4, in, scope);  // count 1

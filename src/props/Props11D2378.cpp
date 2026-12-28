@@ -3,14 +3,14 @@
 #include "stream/PropertyCurve.h"
 
 struct Props11D2378 {
-    StreamCurve mUnk00;  // 0x00
-    IdAndGuid mUnk30;    // 0x30
+    StreamCurve mCurve00;  // 0x00
+    IdAndGuid mIdGuid30;   // 0x30
     u8 _44[0x4];
-    StreamCurve mUnk48;  // 0x48
-    StreamCurve mUnk78;  // 0x78
-    IdAndGuid mUnkA8;    // 0xA8
+    StreamCurve mCurve48;  // 0x48
+    StreamCurve mCurve78;  // 0x78
+    IdAndGuid mIdGuidA8;   // 0xA8
     u8 _BC[0x4];
-    StreamCurve mUnkC0;  // 0xC0
+    StreamCurve mCurveC0;  // 0xC0
 };
 
 void ReadProps11D2378(Props11D2378* p, CInputStream& in, const LooseDataScope& scope);
@@ -26,27 +26,27 @@ void ReadProps11D2378(Props11D2378* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk30 = tmp;  // count 10000
+                p->mIdGuid30 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xC6AD2CF4:
-            ReadCurveInto(&p->mUnk48, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve48, in, scope);  // count 10000
             break;  // count 10000
         case 0x3F942D38:
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnkA8 = tmp;  // count 10000
+                p->mIdGuidA8 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x77E949FA:
-            ReadCurveInto(&p->mUnk78, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve78, in, scope);  // count 10000
             break;  // count 10000
         case 0x7C085E23:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 10000
             break;  // count 10000
         case 0x257F7205:
-            ReadCurveInto(&p->mUnkC0, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurveC0, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

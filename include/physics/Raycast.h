@@ -1,6 +1,7 @@
 #pragma once
 // A line that is tested against the bodies of the world, and what it hits first. Names are guesses.
 #include "audio/AudioVec.h"
+#include "game/EntityWorld.h"
 #include "physics/Physics.h"
 #include "util/Product.h"
 
@@ -49,13 +50,13 @@ struct SegmentHit {
 
     // the same without the call of NoSurface
     [[gnu::always_inline]] explicit SegmentHit(Inline)
-        : mState(kNone), mEntity(phys::kNoHandle), mBody(phys::kNoHandle), mDistance(0.0f), mNormal(kUnitY),
+        : mState(kNone), mEntity(kNullHandle), mBody(kNullHandle), mDistance(0.0f), mNormal(kUnitY),
           mSurface{phys::kNoSurface.mType, phys::kNoSurface.mType, phys::kNoSurface.mType, 0, 0} {}
     SegmentHit() : mSurface(NoSurface()) {
         mNormal = kUnitY;
         mState = kNone;
-        mEntity = phys::kNoHandle;
-        mBody = phys::kNoHandle;
+        mEntity = kNullHandle;
+        mBody = kNullHandle;
         mDistance = 0.0f;
     }
 
@@ -109,8 +110,8 @@ u32 CastSegment(phys::World* world, const Segment* segment, const SurfaceFilter*
 // what the bodies and their shapes are in; it is made when it is asked for the first time
 void CreatePhysics(void* world) __asm__("Fn_710017316C");  // 0x710017316C
 [[gnu::always_inline]] inline phys::World* GetPhysics(void* world) {
-    phys::World** physics = (phys::World**)((u8*)world + 0x6F02B8);
-    if (!*physics)
+    EntityWorld* entities = (EntityWorld*)world;
+    if (!entities->GetPhysics())
         CreatePhysics(world);  // cold
-    return *physics;
+    return entities->GetPhysics();
 }

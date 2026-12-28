@@ -12,7 +12,7 @@ struct ListItem {
     MaskedChild* mChild;  // 0x30
 };
 
-struct ChildOwnerC07E64 {
+struct ChildOwner {
     u8 _000[0x260];
     MaskedChild* mExtra;     // 0x260
     u8 _268[0x450 - 0x268];
@@ -30,11 +30,12 @@ struct ChildOwnerC07E64 {
     s32 mThirdId;            // 0x5F8
     MaskedChild* mThird;     // 0x600
 
-    void Collect(MaskedChildSet* set, s32 mode);  // 0x7100C07E64
+    void Collect(MaskedChildSet* set, s32 mode)
+        __asm__("_ZN16ChildOwnerC07E647CollectEP14MaskedChildSeti");  // 0x7100C07E64
 };
 
 // 0x7100C07E64
-void ChildOwnerC07E64::Collect(MaskedChildSet* set, s32 mode) {  // hot
+void ChildOwner::Collect(MaskedChildSet* set, s32 mode) {  // hot
     if (mUseOwn && mode == 1) {
         if (g_71018AB9E8.mHas) {
             ReadyChildC07E64* ready = g_71018AB9E8.mPtr;

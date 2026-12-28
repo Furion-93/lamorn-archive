@@ -25,7 +25,9 @@ Anything not understood raises Unsupported. The generated source rarely matches 
 then finds the profile counts of the cases (and the other loop spellings) without further work.
 --any-callee also calls functions that are not decompiled yet (Fn_<addr>, resolved by address).
 An original that moves the object register to a member first (`add x21, x21, #8`) is handled (bias),
-also together with registers holding other member addresses.
+also together with registers holding other member addresses, or with nothing but those. Loops that count up, a sum of the
+block's own (not {1, 0} but passed in), `align`/`size` folds shared by several cases and calls whose x0 is still the stream
+are read, too. tools/propcount.py finds the counts of the result where stream reads are inline.
 """
 import argparse
 import os
@@ -96,13 +98,22 @@ def analyse(fn, measure=None):
                 stream = d
             elif s == 'x2' and scope is None:
                 scope = d
+    moved = {}
+    if this is None and stream is not None:  # x0 itself is not kept, only addresses of members
+        for i in ins[:40]:
+            o = fn.ops(i)
+            if i.mnemonic == 'add' and len(o) == 3 and o[1] == 'x0' and o[0] != 'x0' and o[2].startswith('#'):
+                moved[o[0]] = imm(o[2])
+            elif i.mnemonic == 'bl' or o and o[0] == 'x0' and i.mnemonic in ('mov', 'add', 'sub', 'ldr', 'ldp'):
+                break
+        this = 'x0 at entry' if moved else None
     if this is None or stream is None:
         raise Unsupported('no this / stream register')
     # constants (mov/movk) and object addresses (add xR, this, #off) per register, linear scan
     consts = {}
     cmps = []  # (index, reg, value)
     slots = {}
-    regoff = {}
+    regoff = dict(moved)
     bias = []
     for k, i in enumerate(ins):
         o = fn.ops(i)
@@ -872,6 +883,15 @@ def callee_reads_x2(fn, t):
     return None
 
 
+def counts_up(fn, k):
+    """`add i, i, #1; cmp i, n; b.ne`: the latch of a loop that counts up"""
+    ins = fn.ins
+    o = fn.ops(ins[k])
+    return (ins[k].mnemonic == 'add' and len(o) == 3 and o[2] == '#1' and o[0] == o[1] and o[0].startswith('w')
+            and k + 2 < len(ins) and ins[k + 1].mnemonic == 'cmp' and fn.ops(ins[k + 1])[0] == o[0]
+            and ins[k + 2].mnemonic == 'b.ne')
+
+
 def measure_body(fn, a, start):
     """the case body at `start` of a measuring pass: ('ret', callee, combine) / ('acc', callee, x2, assigns)"""
     ins = fn.ins
@@ -880,10 +900,27 @@ def measure_body(fn, a, start):
     regs = {}
     out = None
     jumps = 0
+    number = None  # an inline u32 read in front of the call: how many elements it measures
     while k < len(ins):
         i = ins[k]
         o = fn.ops(i)
-        if i.address == a['latch'] or i.mnemonic == 'subs':
+        if number is None and out is None and i.mnemonic == 'ldrb' and o[1] == '[%s, #0x29]' % stream:
+            number = 'hot'
+            for _ in range(24):
+                k += 1
+                if ins[k].mnemonic == 'csel':
+                    number = 'inline'
+                if ins[k].mnemonic in ('cbz', 'cbnz') and re.match(r'w1$', fn.ops(ins[k])[0]):
+                    break
+                if ins[k].mnemonic == 'b':
+                    k = fn.idx.get(fn.target(ins[k]), len(ins)) - 1
+                if k + 1 >= len(ins) or ins[k].mnemonic == 'bl':
+                    raise Unsupported('inline read in a case at %X' % i.address)
+            else:
+                raise Unsupported('inline read in a case at %X' % i.address)
+            k = k + 1 if ins[k].mnemonic == 'cbz' else fn.idx[fn.target(ins[k])]
+            continue
+        if i.address == a['latch'] or i.mnemonic == 'subs' or counts_up(fn, k):
             break
         if i.mnemonic == 'b':
             t = fn.target(i)
@@ -898,20 +935,27 @@ def measure_body(fn, a, start):
                 raise Unsupported('two calls in a case at %X' % i.address)
             if t in (READ, READ_SHORT, READ_LONG, SKIP):
                 raise Unsupported('stream call in a case at %X' % i.address)
-            x0, x1 = regs.get('x0'), regs.get('x1')
+            x0, x1 = regs.get('x0', 'stream'), regs.get('x1')
+            if number and x1 is None:
+                x1 = 'stream'
             if x0 == 'stream' and x1 in (None, 'stream'):
                 # AllocSize result: `if (r.mSize)` folds it in
-                for j in range(k + 1, min(k + 4, len(ins))):
-                    if ins[j].mnemonic in ('cbz', 'cbnz') and fn.ops(ins[j])[0] == 'x1':
+                j = k + 1
+                for _ in range(8):  # the fold may be shared by several cases, behind a jump
+                    if j >= len(ins) or ins[j].mnemonic in ('cbz', 'cbnz') and fn.ops(ins[j])[0] == 'x1':
                         break
-                    if ins[j].mnemonic not in ('ldr', 'ldp'):
+                    if ins[j].mnemonic == 'b':
+                        j = fn.idx.get(fn.target(ins[j]), len(ins))
+                    elif ins[j].mnemonic in ('ldr', 'ldp', 'mov', 'ldur'):
+                        j += 1
+                    else:
                         raise Unsupported('result of call at %X not folded in' % i.address)
-                else:
+                if j >= len(ins) or ins[j].mnemonic not in ('cbz', 'cbnz'):
                     raise Unsupported('result of call at %X not folded in' % i.address)
                 c = ins[j]
                 comb = fn.target(c) if c.mnemonic == 'cbnz' else ins[j + 1].address
                 return ('ret', t, measure_combine(fn, a, comb),
-                        c.mnemonic == 'cbnz' or ins[j + 1].mnemonic == 'b')
+                        c.mnemonic == 'cbnz' or ins[j + 1].mnemonic == 'b', number, bool(number) and regs.get('x2') is not None)
             if x0 == 'acc' and x1 == 'stream':
                 x2 = callee_reads_x2(fn, t)
                 if x2 is None:
@@ -945,9 +989,9 @@ def measure_combine(fn, a, start):
     """the source of the block that folds r = {align, size} into acc"""
     ins = fn.ins
     k = fn.idx[start]
-    first = cmp = csel = None
+    first = cmp = csel = least = None
     jumps = 0
-    while k < len(ins) and ins[k].mnemonic not in ('subs', 'ret') and ins[k].address != a['latch']:
+    while k < len(ins) and ins[k].mnemonic not in ('subs', 'ret') and ins[k].address != a['latch'] and not counts_up(fn, k):
         i = ins[k]
         o = fn.ops(i)
         if i.mnemonic == 'b':
@@ -957,8 +1001,12 @@ def measure_combine(fn, a, start):
             k = fn.idx[t]
             jumps += 1
             continue
-        if i.mnemonic == 'add' and first is None and 'x0' in o[1:]:
-            first = 'r.mAlign + acc.mSize' if o[1] == 'x0' else 'acc.mSize + r.mAlign'
+        if i.mnemonic == 'add' and first is None and ('x0' in o[1:] or least and least in o[1:]):
+            first = 'r.mAlign + acc.mSize' if o[1] in ('x0', least) else 'acc.mSize + r.mAlign'
+        elif i.mnemonic == 'cmp' and o[1] == '#1' and o[0] == 'x0':
+            pass
+        elif i.mnemonic == 'csinc' and o[1:] == ['x0', 'xzr', 'hi']:
+            least = o[0]  # the result went through a sum of its own, which starts at {1, 0}
         elif i.mnemonic == 'cmp':
             cmp = o
         elif i.mnemonic == 'csel':
@@ -970,9 +1018,9 @@ def measure_combine(fn, a, start):
         raise Unsupported('fold at %X not understood' % start)
 
     def v(r):
-        return 'r.mAlign' if r == 'x0' else 'acc.mAlign'
+        return 'r.mAlign' if r in ('x0', least) else 'acc.mAlign'
     sel = '%s %s %s ? %s : %s' % (v(cmp[0]), CONDS[csel[3]], v(cmp[1]), v(csel[1]), v(csel[2]))
-    return ['acc.mSize = ((%s - 1) & -r.mAlign) + r.mSize;' % first, 'acc.mAlign = %s;' % sel]
+    return (['r.mAlign = r.mAlign > 1 ? r.mAlign : 1;'] if least else []) + ['acc.mSize = ((%s - 1) & -r.mAlign) + r.mSize;' % first, 'acc.mAlign = %s;' % sel]
 
 
 def measure_head(fn):
@@ -1009,17 +1057,26 @@ def generate_measure(m, funcs, f, name=None, cold=False):
     cases = sorted(a['cases'].items(), key=lambda kv: kv[1])
     decls = {}
     lines = []
-    useres = False
+    useres = usenumber = False
     for v, t in cases:
         b = measure_body(fn, a, t)
         s = sym(fn, b[1])
         lines.append('        case 0x%08X:' % v)
         if b[0] == 'ret':
-            d = decls.setdefault(s, (cname(s), 'AllocSize', 'CInputStream& in'))
-            if d[2] != 'CInputStream& in':
+            params = 'CInputStream& in' + (', u32 number' if b[4] else '') + (', u16 size' if b[5] else '')
+            d = decls.setdefault(s, (cname(s), 'AllocSize', params))
+            if d[2] != params:
                 raise Unsupported('callee %s called in two ways' % s)
             useres = True
-            lines.append('            r = %s(in);' % d[0])
+            args = ''
+            if b[4]:
+                r = rd(b[4], 'Long').split(';', 1)
+                lines.append('            number = %s;%s' % (r[0], r[1]))
+                lines.append('            if (number == 0)')
+                lines.append('                break;')
+                args = ', number' + (', size' if b[5] else '')
+                usenumber = True
+            lines.append('            r = %s(in%s);' % (d[0], args))
             lines.append('            if (r.mSize != 0) {')
             # an out of line fold (`cbnz x1`) is rare in the profile: propfit marks `// fold` lines cold
             lines.extend('                ' + x + ('  // fold' if b[3] else '') for x in b[2])
@@ -1049,6 +1106,8 @@ def generate_measure(m, funcs, f, name=None, cold=False):
     out.append('    AllocSize acc = {1, 0};')
     if useres:
         out.append('    AllocSize r;')
+    if usenumber:
+        out.append('    u32 number;')
     if len(seq) < 3:
         raise Unsupported('header reads not found: %s' % seq)
     c, i_, s_ = seq[:3]

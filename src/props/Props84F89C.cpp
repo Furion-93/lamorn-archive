@@ -4,28 +4,28 @@
 
 void ReadProps84FC30(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084FC30");
 void ReadProps84FCF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084FCF0");
-void Fn_710084FE50(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084FE50");
+void ReadArray84FE50(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084FE50");
 
 struct Props84F89C {
     u8 _00[0x8];
-    u8 mUnk08[0x48];  // 0x08
-    u8 mUnk50[0x48];  // 0x50
-    u8 mUnk98[0x8];   // 0x98
-    u8 mUnkA0[0x8];   // 0xA0
-    u8 mUnkA8[0x8];   // 0xA8
-    u8 mUnkB0[0x20];  // 0xB0
-    f32 mUnkD0;       // 0xD0
-    f32 mUnkD4;       // 0xD4
-    f32 mUnkD8;       // 0xD8
-    f32 mUnkDC;       // 0xDC
-    f32 mUnkE0;       // 0xE0
-    f32 mUnkE4;       // 0xE4
-    f32 mUnkE8;       // 0xE8
-    bool mUnkEC;      // 0xEC
-    bool mUnkED;      // 0xED
-    bool mUnkEE;      // 0xEE
-    bool mUnkEF;      // 0xEF
-    bool mUnkF0;      // 0xF0
+    u8 mProps08[0x48];  // 0x08
+    u8 mProps50[0x48];  // 0x50
+    u8 mProps98[0x8];   // 0x98
+    u8 mPropsA0[0x8];   // 0xA0
+    u8 mPropsA8[0x8];   // 0xA8
+    u8 mArrayB0[0x20];  // 0xB0
+    f32 mUnkD0;         // 0xD0
+    f32 mUnkD4;         // 0xD4
+    f32 mUnkD8;         // 0xD8
+    f32 mUnkDC;         // 0xDC
+    f32 mUnkE0;         // 0xE0
+    f32 mUnkE4;         // 0xE4
+    f32 mUnkE8;         // 0xE8
+    bool mUnkEC;        // 0xEC
+    bool mUnkED;        // 0xED
+    bool mUnkEE;        // 0xEE
+    bool mUnkEF;        // 0xEF
+    bool mUnkF0;        // 0xF0
 };
 
 void ReadProps84F89C(Props84F89C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084F89C");
@@ -38,16 +38,16 @@ void ReadProps84F89C(Props84F89C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xB45958F0:
-            ReadProps84FC30(&p->mUnkA8, in, scope);
+            ReadProps84FC30(&p->mPropsA8, in, scope);
             break;
         case 0x6D2EE98B:
-            ReadProps84FC30(&p->mUnk98, in, scope);
+            ReadProps84FC30(&p->mProps98, in, scope);
             break;
         case 0x408486FC:
-            ReadProps84FCF0(&p->mUnk08, in, scope);
+            ReadProps84FCF0(&p->mProps08, in, scope);
             break;
         case 0x4775E0D3:
-            ReadProps84FC30(&p->mUnkA0, in, scope);
+            ReadProps84FC30(&p->mPropsA0, in, scope);
             break;
         case 0x7BE9C036:
             ReadBool(&p->mUnkEC, in, scope);
@@ -56,10 +56,10 @@ void ReadProps84F89C(Props84F89C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkED, in, scope);
             break;
         case 0xA854119E:
-            ReadProps84FCF0(&p->mUnk50, in, scope);
+            ReadProps84FCF0(&p->mProps50, in, scope);
             break;
         case 0xC8EE6A16:
-            Fn_710084FE50(&p->mUnkB0, in, scope);
+            ReadArray84FE50(&p->mArrayB0, in, scope);
             break;
         case 0xEE5CB877:
             ReadBool(&p->mUnkEE, in, scope);

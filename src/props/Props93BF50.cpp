@@ -9,11 +9,11 @@ void ReadProps6F26F4(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props93BF50 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x4];   // 0x30
-    f32 mUnk34;       // 0x34
-    f32 mUnk38;       // 0x38
-    bool mUnk3C;      // 0x3C
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x4];   // 0x30
+    f32 mUnk34;         // 0x34
+    f32 mUnk38;         // 0x38
+    bool mUnk3C;        // 0x3C
 };
 
 void ReadProps93BF50(Props93BF50* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710093BF50");
@@ -29,7 +29,7 @@ void ReadProps93BF50(Props93BF50* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk3C, in, scope);  // count 500
             break;  // count 500
         case 0x627F2BBF:
-            ReadProps6F26F4(&p->mUnk08, in, scope);
+            ReadProps6F26F4(&p->mProps08, in, scope);
             break;
         case 0xF08EA57C:
             ReadFloat(&p->mUnk34, in, scope);  // count 125
@@ -38,7 +38,7 @@ void ReadProps93BF50(Props93BF50* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk38, in, scope);  // count 250
             break;  // count 250
         case 0xFF66F9EA:
-            ReadProperties45CF6C(&p->mUnk30, in, scope);
+            ReadProperties45CF6C(&p->mProps30, in, scope);
             break;
         default:
             in.Skip(size);  // count 1

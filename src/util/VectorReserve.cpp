@@ -1,9 +1,14 @@
 // Reserve of the engine's {count, capacity, data} vectors (util/VectorInsert.h) for several element
 // types and heaps. Names are guesses.
 #include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "game/InputStream.h"
+#include "util/Bytes.h"
+#include "util/EmptyText.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 #include "util/Opaque.h"
@@ -490,18 +495,12 @@ struct HeapUncheckedPolicy {
     static void Release(void* data) { Free(data); }
 };
 
-class OwnedVirtual {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08, deleting destructor
-};
-
 // owning pointer: moving steals, the destructor deletes through the vtable
 struct OwnedVirtualPtr {
-    OwnedVirtual* mPtr;
+    OwnedObject* mPtr;
     OwnedVirtualPtr(OwnedVirtualPtr&& o) : mPtr(o.mPtr) { o.mPtr = nullptr; }
     ~OwnedVirtualPtr() {
-        if (OwnedVirtual* p = mPtr) {
+        if (OwnedObject* p = mPtr) {
             mPtr = nullptr;  // inline-cold
             p->Delete();  // inline-cold
         }
@@ -617,7 +616,7 @@ void WordIndexArrays::Reserve(u64 cap) {
 // a pointer that may own its object; moving hands the ownership over
 struct MaybeOwnedPtr {
     bool mOwned;
-    OwnedVirtual* mPtr;
+    OwnedObject* mPtr;
     MaybeOwnedPtr(MaybeOwnedPtr&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = false; }
     ~MaybeOwnedPtr() {
         if (mOwned && mPtr)
@@ -669,15 +668,15 @@ void RecordIndexArrays::Reserve(u64 cap) {
     ReserveElements<u32>(&mIndices, cap);
 }
 
-struct RecordByteArrays4619F8 {
+struct RecordByteArrays {
     PolicyVector<Packed20, HeapPolicy> mRecords;             // 0x00
     PolicyVector<u8, HeapUncheckedInlinePolicy> mBytes;      // 0x10
 
-    void Reserve(u64 cap);  // 0x71004619F8
+    void Reserve(u64 cap) __asm__("_ZN22RecordByteArrays4619F87ReserveEm");  // 0x71004619F8
 };
 
 // 0x71004619F8
-[[gnu::cold]] void RecordByteArrays4619F8::Reserve(u64 cap) {  // hot
+[[gnu::cold]] void RecordByteArrays::Reserve(u64 cap) {  // hot
     if ((u64)(s64)mRecords.mCapacity < cap) {
         u64 bytes = cap * sizeof(Packed20);  // warm 10
         Packed20* data;  // warm 10
@@ -762,8 +761,6 @@ void PushSharedValue(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* v
 void ReserveIdShared(PolicyVector<IdSharedRecord, HeapPolicy>* vec, u64 cap) {
     ReserveElements<IdSharedRecord>(vec, cap);
 }
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 struct StringRefBuffer {
     void* unk00;
@@ -930,12 +927,9 @@ void TripleArrays::Reserve(u64 cap) {
     ReserveElements<Blob40>(&mBlobs, cap);
 }
 
-// AllocGameMemory with the byte count passed in a 64-bit register (no truncation before the call)
-void* AllocGameMemoryWide(u64 size, u32 flags, s32 pool, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
-
 // AllocGameMemory / FreeStreamBuffer
 struct GameMemoryPolicy7 {
-    static void* Alloc(u64 size) { return AllocGameMemoryWide(size, 1, 7, nullptr); }
+    static void* Alloc(u64 size) { return AllocGameMemory(size, 1, 7, nullptr); }
     static void Release(void* data) { FreeStreamBuffer((const u8*)data); }
 };
 
@@ -1101,15 +1095,15 @@ OwnerRecord90* InlineOwnerRecords::Erase(OwnerRecord90* first, OwnerRecord90* la
 // a 32-bit key and an owning pointer
 struct KeyedOwnedPtr {
     u32 mKey;
-    OwnedVirtual* mPtr;
+    OwnedObject* mPtr;
     KeyedOwnedPtr(KeyedOwnedPtr&& o) {
         mKey = o.mKey;
-        OwnedVirtual* p = o.mPtr;
+        OwnedObject* p = o.mPtr;
         o.mPtr = nullptr;
         mPtr = p;
     }
     ~KeyedOwnedPtr() {
-        if (OwnedVirtual* p = mPtr) {
+        if (OwnedObject* p = mPtr) {
             mPtr = nullptr;
             p->Delete();
         }
@@ -1134,7 +1128,7 @@ void ReserveKeyedOwnedPtrs(PolicyVector<KeyedOwnedPtr, TaggedUncheckedPolicy>* v
         old = vec->mData;                                             // warm 1
         if (vec->mCount != 0) {                                       // warm 1
             for (KeyedOwnedPtr *it = old, *e = old + vec->mCount; it != e; ++it) {  // warm 1
-                if (OwnedVirtual* p = it->mPtr) {  // warm 1
+                if (OwnedObject* p = it->mPtr) {  // warm 1
                     it->mPtr = nullptr;            // cold
                     p->Delete();                   // cold
                 }
@@ -1587,13 +1581,11 @@ void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {
     vec->mCapacity = (s32)cap;
 }
 
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-
 // AllocGameMemory / FreeGameMemory with the given pool id (the reserves below write the body out for
 // the cold markers)
 template <s32 Pool>
 struct GameMemoryPolicy {
-    static void* Alloc(u64 size) { return AllocGameMemoryWide(size, 1, Pool, nullptr); }
+    static void* Alloc(u64 size) { return AllocGameMemory(size, 1, Pool, nullptr); }
     static void Release(void* data) { FreeGameMemory(data); }
 };
 
@@ -1606,7 +1598,7 @@ void ReserveGameU32Pool8(PolicyVector<u32, GameMemoryPolicy<8>>* vec, u64 cap); 
 void ReserveGameU64Pool21(PolicyVector<u64, GameMemoryPolicy<0x15>>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);
+    u64* data = (u64*)AllocGameMemory(cap * 8, 1, 0x15, nullptr);
     u64* old = vec->mData;
     if (vec->mCount != 0) {
         u64* src = old;  // cold
@@ -1627,7 +1619,7 @@ void ReserveGameU64Pool21(PolicyVector<u64, GameMemoryPolicy<0x15>>* vec, u64 ca
 void ReserveGameU32Pool8(PolicyVector<u32, GameMemoryPolicy<8>>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u32* data = (u32*)AllocGameMemoryWide(cap * 4, 1, 8, nullptr);
+    u32* data = (u32*)AllocGameMemory(cap * 4, 1, 8, nullptr);
     u32* old = vec->mData;
     if (vec->mCount != 0) {
         u32* src = old;  // cold
@@ -1650,7 +1642,7 @@ void ReserveGameU32Pool15(PolicyVector<u32, GameMemoryPolicy<15>>* vec, u64 cap)
 void ReserveGameU32Pool15(PolicyVector<u32, GameMemoryPolicy<15>>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u32* data = (u32*)AllocGameMemoryWide(cap * 4, 1, 15, nullptr);
+    u32* data = (u32*)AllocGameMemory(cap * 4, 1, 15, nullptr);
     u32* old = vec->mData;
     if (vec->mCount != 0) {
         u32* src = old;  // cold
@@ -1724,8 +1716,6 @@ void ReserveTaggedFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 struct Blob48 {
     u8 bytes[0x30];
@@ -1932,18 +1922,12 @@ struct MovedRes {
     u64 mWord;         // 0x10
 };
 
-struct MovedResArray {
-    s32 mCount;
-    s32 mCapacity;
-    MovedRes* mData;
-};
-
-void ReserveMovedRes(MovedResArray* a, u64 count)
+void ReserveMovedRes(HeapArray<MovedRes>* a, u64 count)
     __asm__("_Z21ReserveMovedRes830C78P19MovedResArray830C78m");  // 0x7100830C78
 
 // m: the original keeps the old buffer in x22 from the start (clang uses x0 on the hot path)
 // 0x7100830C78
-[[gnu::cold]] void ReserveMovedRes(MovedResArray* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveMovedRes(HeapArray<MovedRes>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(MovedRes);
@@ -1981,21 +1965,15 @@ void ReserveMovedRes(MovedResArray* a, u64 count)
 
 // a pointer that may own its object: moving hands the ownership over, the destructor deletes an owned one
 struct MaybeOwned {
-    u8 mOwned;              // 0x00
-    OwnedVirtual* mPtr;     // 0x08
+    u8 mOwned;          // 0x00
+    OwnedObject* mPtr;  // 0x08
 };
 
-struct MaybeOwnedArray {
-    s32 mCount;
-    s32 mCapacity;
-    MaybeOwned* mData;
-};
-
-void ReserveMaybeOwned88F0D4(MaybeOwnedArray* a, u64 count)
+void ReserveMaybeOwned88F0D4(HeapArray<MaybeOwned>* a, u64 count)
     __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
 // 0x710088F0D4
-void ReserveMaybeOwned88F0D4(MaybeOwnedArray* a, u64 count) {  // hot 100000
+void ReserveMaybeOwned88F0D4(HeapArray<MaybeOwned>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(MaybeOwned);
@@ -2043,7 +2021,7 @@ struct OwnedBlockPair {
 
 void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* vec, u64 cap)
     // 0x710044D80C
-    __asm__("_Z28ReserveOwnedBlockPairs44D80CP12PolicyVectorI20OwnedBlockPair44D80C19HeapUncheckedPolicyEm");
+        __asm__("_Z28ReserveOwnedBlockPairs44D80CP12PolicyVectorI20OwnedBlockPair44D80C19HeapUncheckedPolicyEm");
 
 // 0x710044D80C
 void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* vec, u64 cap) {
@@ -2072,8 +2050,6 @@ void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* v
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 // {key, optional 48-byte block} element; the block is copied with a real memcpy
 struct OptBlock {
@@ -2134,7 +2110,7 @@ void ReserveOwnedPtrs4454AC(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 
         T* dst = data;
 #pragma nounroll
         do {
-            OwnedVirtual* p = src->mPtr;
+            OwnedObject* p = src->mPtr;
             src->mPtr = nullptr;
             src++;
             (dst++)->mPtr = p;
@@ -2146,7 +2122,7 @@ void ReserveOwnedPtrs4454AC(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 
 #pragma nounroll
             do {
                 it = Opaque(it);
-                if (OwnedVirtual* p = it->mPtr) {
+                if (OwnedObject* p = it->mPtr) {
                     it->mPtr = nullptr;
                     p->Delete();
                 }
@@ -2224,7 +2200,7 @@ void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 10000
 // optionally owning pointer: moving clears the source's owner flag, the destructor deletes when owning
 struct MaybeOwnedPtr2EB5D8 {
     u8 mOwns;
-    OwnedVirtual* mPtr;  // 0x08
+    OwnedObject* mPtr;  // 0x08
     MaybeOwnedPtr2EB5D8(MaybeOwnedPtr2EB5D8&& o) : mOwns(o.mOwns), mPtr(o.mPtr) { o.mOwns = 0; }
 };
 
@@ -2265,8 +2241,6 @@ void ReserveMaybeOwned2EB5D8(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPoli
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
-
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 struct [[gnu::packed, gnu::aligned(4)]] Pod20 {
     u64 a;
@@ -2394,7 +2368,7 @@ void ReserveGlobalOwnedPtrs(u64 cap) {
         T* dst = data;
 #pragma nounroll
         do {
-            OwnedVirtual* p = src->mPtr;
+            OwnedObject* p = src->mPtr;
             src->mPtr = nullptr;
             src++;
             (dst++)->mPtr = p;
@@ -2406,7 +2380,7 @@ void ReserveGlobalOwnedPtrs(u64 cap) {
 #pragma nounroll
             do {
                 it = Opaque(it);
-                if (OwnedVirtual* p = it->mPtr) {
+                if (OwnedObject* p = it->mPtr) {
                     it->mPtr = nullptr;
                     p->Delete();
                 }
@@ -2477,7 +2451,7 @@ struct OwnedBlockTriple {
 
 void ReserveOwnedBlockTriples(PolicyVector<OwnedBlockTriple, TaggedUncheckedPolicy>* vec, u64 cap)
     // 0x71003EA910
-    __asm__("_Z30ReserveOwnedBlockTriples3EA910P12PolicyVectorI22OwnedBlockTriple3EA91021TaggedUncheckedPolicyEm");
+        __asm__("_Z30ReserveOwnedBlockTriples3EA910P12PolicyVectorI22OwnedBlockTriple3EA91021TaggedUncheckedPolicyEm");
 
 // 0x71003EA910
 void ReserveOwnedBlockTriples(PolicyVector<OwnedBlockTriple, TaggedUncheckedPolicy>* vec, u64 cap) {
@@ -2545,12 +2519,12 @@ void ReserveHeapShared64A290(HeapSharedVector* vec, u64 cap);  // 0x710064A290
     vec->mCapacity = (s32)cap;
 }
 
-void ReserveHeapMaybeOwned(MaybeOwnedArray* a, u64 count)
+void ReserveHeapMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
     __asm__("_Z27ReserveHeapMaybeOwned816AD0P21MaybeOwnedArray88F0D4m");  // 0x7100816AD0
 
 // the same with the old buffer going back to its owning heap (m: the epilogue branches to the early ret)
 // 0x7100816AD0
-[[gnu::cold]] void ReserveHeapMaybeOwned(MaybeOwnedArray* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapMaybeOwned(HeapArray<MaybeOwned>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;  // warm 5000
     u64 bytes = count * sizeof(MaybeOwned);
@@ -2714,7 +2688,7 @@ OwnedPtrListBB52C4::OwnedPtrListBB52C4() : mUnk00(0), mUnk08(0), mPtrs{0, 0, nul
         OwnedVirtualPtr* dst = data;  // cold
 #pragma clang loop unroll(disable)
         do {  // cold
-            OwnedVirtual* v = src->mPtr;  // cold
+            OwnedObject* v = src->mPtr;  // cold
             src->mPtr = nullptr;  // cold
             (dst++)->mPtr = v;  // cold
         } while (++src != end);  // cold

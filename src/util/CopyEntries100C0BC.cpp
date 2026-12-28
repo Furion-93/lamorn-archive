@@ -1,6 +1,7 @@
 // Copies the 24-byte entries of a list into a heap array: clear, reserve the count, then push each one.
 // Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);
 
@@ -10,12 +11,6 @@ struct Entry {
     u64 c;
 };
 
-struct EntryArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Entry* mData;  // 0x08
-};
-
 struct Source {
     u8 pad00[0x70];
     s32 mCount;  // 0x70
@@ -23,14 +18,14 @@ struct Source {
     Entry* mBegin;  // 0xC0
 };
 
-void CopyEntries(Source* src, EntryArray* out)
+void CopyEntries(Source* src, HeapArray<Entry>* out)
     __asm__("_Z18CopyEntries100C0BCP13Source100C0BCP17EntryArray100C0BC");
 
 // M: the two grow checks become one combined branch (cset/tbz) and the store is not split from the
 // grow path like in the original; the code is the same otherwise. equiv --real with
 // tools/synth/CopyEntries100C0BC.py: REAL-EQUAL, 100 % / 83 % (a wrong grow factor is caught)
 // 0x710100C0BC
-void CopyEntries(Source* src, EntryArray* out) {
+void CopyEntries(Source* src, HeapArray<Entry>* out) {
     out->mCount = 0;
     s32 n = src->mCount;
     if ((u32)out->mCapacity < (u32)n) {

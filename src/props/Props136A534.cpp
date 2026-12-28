@@ -3,17 +3,17 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100825110");
-void Fn_710136A690(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136A690");
-void Fn_710136A700(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136A700");
+void ReadArray136A690(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136A690");
+void ReadArray136A700(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136A700");
 u32 Fn_710136B210(CInputStream& in) __asm__("Fn_710136B210");
 
 struct Props136A534 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];      // 0x08
-    StreamString mUnk28;  // 0x28
-    u8 mUnk40[0x20];      // 0x40
-    u8 mUnk60[0x20];      // 0x60
-    u32 mUnk80;           // 0x80
+    u8 mArray08[0x20];       // 0x08
+    StreamString mString28;  // 0x28
+    u8 mArray40[0x20];       // 0x40
+    u8 mUnk60[0x20];         // 0x60
+    u32 mUnk80;              // 0x80
 };
 
 void ReadProps136A534(Props136A534* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136A534");
@@ -26,13 +26,13 @@ void ReadProps136A534(Props136A534* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xEFA79BF9:
-            Fn_710136A690(&p->mUnk08, in, scope);  // count 10000
+            ReadArray136A690(&p->mArray08, in, scope);  // count 10000
             break;  // count 10000
         case 0x55AEE4B9:
-            ReadString(&p->mUnk28, in, scope);  // count 10000
+            ReadString(&p->mString28, in, scope);  // count 10000
             break;  // count 10000
         case 0x5FED5168:
-            Fn_710136A700(&p->mUnk40, in, scope);  // count 10000
+            ReadArray136A700(&p->mArray40, in, scope);  // count 10000
             break;  // count 10000
         case 0x67FA54C8:
             Fn_7100825110(&p->mUnk60, in, scope);  // count 10000

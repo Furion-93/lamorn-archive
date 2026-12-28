@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsD0AC6C {
-    StreamString mUnk00;  // 0x00
-    StreamVec3 mUnk18;    // 0x18
-    f32 mUnk24;           // 0x24
+    StreamString mString00;  // 0x00
+    StreamVec3 mUnk18;       // 0x18
+    f32 mUnk24;              // 0x24
 };
 
 void ReadPropsD0AC6C(PropsD0AC6C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D0AC6C");
@@ -18,7 +18,7 @@ void ReadPropsD0AC6C(PropsD0AC6C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 3110
         switch (id) {  // count 3110
         case 0x0AB4F260:
-            ReadString(&p->mUnk00, in, scope);  // count 2000
+            ReadString(&p->mString00, in, scope);  // count 2000
             break;  // count 2000
         case 0xD859A75B:
             ReadFloat(&p->mUnk24, in, scope);  // count 666

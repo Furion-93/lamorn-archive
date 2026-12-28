@@ -6,11 +6,8 @@
 // when the time is over the length, to 0 when the target is gone. Names are guesses.
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "ui/Component.h"
-
-struct Pos {
-    f32 x, y;
-};
 
 struct Config {
     u8 _00[0x20];
@@ -34,8 +31,8 @@ static constexpr u8 kAnyDirection = 3;  // the kind of a target that waits for n
 static constexpr u8 kNoDirection = 0xFF;
 
 struct CurveDriver;
-Pos GetPos(CurveDriver* self, EntityWorld* world, EntityBase* target) __asm__("_Z9Get6DED8CP9Obj6DED8CmPh");
-void Drive(CurveDriver* self, EntityWorld* world, Pos* pos, f32 value, f32 a,
+Vec2 GetPos(CurveDriver* self, EntityWorld* world, EntityBase* target) __asm__("_Z9Get6DED8CP9Obj6DED8CmPh");
+void Drive(CurveDriver* self, EntityWorld* world, Vec2* pos, f32 value, f32 a,
            f32 b) __asm__("Fn_71006DEF00");                                                  // 0x71006DEF00
 void SetState(CurveDriver* self, EntityWorld* world, State state) __asm__("Fn_71006DF18C");  // 0x71006DF18C
 void SetDirection(EntityBase* target, EntityWorld* world, u32 dir) __asm__("_Z11Init12485D0P10Obj12485D0mm");
@@ -66,7 +63,12 @@ struct CurveDriver {
 };
 
 [[gnu::always_inline]] inline TargetDef* DefOf(EntityBase* t) { return (TargetDef*)t->mProps; }
-[[gnu::always_inline]] inline TargetList* ListAt(EntityBase* t, u32 off) { return (TargetList*)((u8*)t + off); }
+// the component it drives, with two lists that get a blend each
+struct DrivenTarget {
+    u8 _000[0x38];
+    u8 mListA[0x110 - 0x38];  // 0x038, a TargetList
+    u8 mListB[1];             // 0x110, another one
+};
 
 // 0x71006DEA30
 void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
@@ -89,13 +91,13 @@ void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
         x = x - 1.0f >= 0.0f ? 1.0f : x;
     }
     f32 value = mConfig->mCurve.Evaluate(x, nullptr);
-    Pos pos = GetPos(this, world, t);
+    Vec2 pos = GetPos(this, world, t);
     Drive(this, world, &pos, value, mConfig->mScaleA, mConfig->mScaleB);
     SenderInfo sender;
     sender.sender = t->mHandle;
     sender.valid = false;
-    ApplyBlend(ListAt(t, 0x38), world, t, &sender, __builtin_fabsf(mBlendA));
-    ApplyBlend(ListAt(t, 0x110), world, t, &sender, __builtin_fabsf(mBlendB));
+    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListA, world, t, &sender, __builtin_fabsf(mBlendA));
+    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListB, world, t, &sender, __builtin_fabsf(mBlendB));
     if (DefOf(t)->mKind != kAnyDirection) {
         u8 dir;
         if (mBlendA > kHigh)

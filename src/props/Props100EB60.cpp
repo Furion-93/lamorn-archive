@@ -4,16 +4,16 @@
 
 struct Props100EB60 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    StreamString mUnk38;  // 0x38
-    StreamString mUnk50;  // 0x50
-    StreamString mUnk68;  // 0x68
-    StreamString mUnk80;  // 0x80
-    StreamString mUnk98;  // 0x98
-    StreamString mUnkB0;  // 0xB0
-    StreamString mUnkC8;  // 0xC8
-    StreamString mUnkE0;  // 0xE0
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    StreamString mString38;  // 0x38
+    StreamString mString50;  // 0x50
+    StreamString mString68;  // 0x68
+    StreamString mString80;  // 0x80
+    StreamString mString98;  // 0x98
+    StreamString mStringB0;  // 0xB0
+    StreamString mStringC8;  // 0xC8
+    StreamString mStringE0;  // 0xE0
 };
 
 void ReadProps100EB60(Props100EB60* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710100EB60");
@@ -26,34 +26,34 @@ void ReadProps100EB60(Props100EB60* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x008FD8B3:
-            ReadString(&p->mUnk08, in, scope);  // count 10000
+            ReadString(&p->mString08, in, scope);  // count 10000
             break;  // count 10000
         case 0x98017093:
-            ReadString(&p->mUnk20, in, scope);  // count 10000
+            ReadString(&p->mString20, in, scope);  // count 10000
             break;  // count 10000
         case 0x354696A1:
-            ReadString(&p->mUnk38, in, scope);  // count 10000
+            ReadString(&p->mString38, in, scope);  // count 10000
             break;  // count 10000
         case 0x55F61135:
-            ReadString(&p->mUnk50, in, scope);  // count 10000
+            ReadString(&p->mString50, in, scope);  // count 10000
             break;  // count 10000
         case 0xB66DCD1B:
-            ReadString(&p->mUnk68, in, scope);  // count 10000
+            ReadString(&p->mString68, in, scope);  // count 10000
             break;  // count 10000
         case 0xC0743E4A:
-            ReadString(&p->mUnk80, in, scope);  // count 10000
+            ReadString(&p->mString80, in, scope);  // count 10000
             break;  // count 10000
         case 0xF5B2A8E1:
-            ReadString(&p->mUnk98, in, scope);  // count 10000
+            ReadString(&p->mString98, in, scope);  // count 10000
             break;  // count 10000
         case 0x6C8E24D7:
-            ReadString(&p->mUnkB0, in, scope);  // count 10000
+            ReadString(&p->mStringB0, in, scope);  // count 10000
             break;  // count 10000
         case 0xAA4EB649:
-            ReadString(&p->mUnkC8, in, scope);  // count 10000
+            ReadString(&p->mStringC8, in, scope);  // count 10000
             break;  // count 10000
         case 0x32D9FAE4:
-            ReadString(&p->mUnkE0, in, scope);  // count 10000
+            ReadString(&p->mStringE0, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 900

@@ -7,10 +7,10 @@
 
 void* operator new(size_t size, const char* tag, void* heap);
 
-extern u8 G_71017C7030[] __asm__("g_71017C7030");  // control block vtable
-extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
-extern u8 G_71017F77B8[] __asm__("g_71017F77B8");  // middle vtable
-extern u8 G_71017F7728[] __asm__("g_71017F7728");  // final vtable
+extern u8 G_71017C7030[] __asm__("g_71017C7030");          // control block vtable
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
+extern u8 G_71017F77B8[] __asm__("g_71017F77B8");          // middle vtable
+extern u8 G_71017F7728[] __asm__("g_71017F7728");          // final vtable
 
 struct Value {
     u64 a, b;
@@ -47,7 +47,7 @@ Shared MakeSharedHolder(const Value* value) {  // hot
     Holder* o = &block->mObject;
     RefCounted* null = &gNullResource;
     null->AddRef();
-    o->mVtbl = G_71017E3790;
+    o->mVtbl = vt_ImageRendererBase;
     o->mUnk08 = nullptr;
     *(RefCounted**)&o->mRef = null;
     null->AddRef();  // the middle constructor's temporary empty reference

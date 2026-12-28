@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_7100822610(AllocSize* acc, CInputStream& in) __asm__("Fn_7100822610");
+NOCAPTURE AllocSize MeasureArray822610(AllocSize* acc, CInputStream& in) __asm__("Fn_7100822610");
 
 AllocSize MeasureProps822554(CInputStream& in) __asm__("Fn_7100822554");
 
@@ -16,7 +16,7 @@ AllocSize MeasureProps822554(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();
         switch (id) {
         case 0xEDD419F7:  // EnumToFloat.Table
-            acc = Fn_7100822610(&acc, in);
+            acc = MeasureArray822610(&acc, in);
             break;
         default:
             in.Skip(size);  // cold

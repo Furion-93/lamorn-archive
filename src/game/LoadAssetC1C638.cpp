@@ -1,6 +1,7 @@
 // Loads the asset the object's descriptor names (or drops the loaded one when the id is empty),
-// copies a flag from the setup and stores the engine objects and a world table entry the object
+// copies a flag from the setup and stores the engine objects and one of the world the object
 // uses. Names are guesses.
+#include "game/EntityWorld.h"
 #include "res/AssetRequest.h"
 
 inline void* operator new(size_t, void* where) noexcept {
@@ -51,11 +52,6 @@ struct SceneEntity {
 struct LoadSetup {
     u8 _00[0x30];
     bool mFlag;  // 0x30
-};
-
-struct WorldTables {
-    u8 _00[0x6F0308];
-    void* mTable;  // 0x6F0308
 };
 
 struct AssetUser {
@@ -121,7 +117,7 @@ void LoadAssetOf(AssetUser* self, u8* world, u8* setup) {
     self->mFlag = flag;
     if (flag)
         self->mFlagSeen = 1;  // cold
-    self->mTable = (*(WorldTables**)world)->mTable;
+    self->mTable = (*(EntityWorld**)world)->mUnk6F0308;
     self->mObjects[0] = gEngineObject_E60;
     self->mObjects[1] = gEngineObject_E68;
     self->mObjects[2] = gEngineObject_E70;

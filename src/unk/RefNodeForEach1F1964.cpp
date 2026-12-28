@@ -1,8 +1,8 @@
-// Calls a function for every node of a ref-counted node list (each node is held while the function
-// runs; the next pointer is read before the release). The list head is found through two stored
-// offsets. Names are guesses.
-#include "types.h"
+// Calls a function for everything that waits for the pose of a character (each is held while the function runs; the
+// next one is read before the release). Names are guesses.
+#include "ui/CharacterRenderer.h"
 
+// a PoseListener that is held by a count
 struct RefNode {
     virtual void _0();
     virtual void Destroy();  // vtable +0x08
@@ -14,19 +14,12 @@ struct RefNode {
 
 typedef void (*NodeFn)(RefNode* node, void* arg);
 
-struct ListOwner {
-    u8 _0[0x16];
-    u16 mOffset;  // 0x16
-};
-
-void ForEachRefNode(ListOwner* o, NodeFn* fn, void* arg)
+void ForEachPoseListener(AnimatedCharacter* character, NodeFn* fn, void* arg)
     __asm__("_Z20ForEachRefNode1F1964P15ListOwner1F1964PPFvP13RefNode1F1964PvES3_");  // 0x71001F1964
 
 // 0x71001F1964
-void ForEachRefNode(ListOwner* o, NodeFn* fn, void* arg) {
-    u8* p = (u8*)o + o->mOffset;
-    p += *(s16*)(p + 0x28);
-    RefNode* node = *(RefNode**)(p + 0x20);
+void ForEachPoseListener(AnimatedCharacter* character, NodeFn* fn, void* arg) {
+    RefNode* node = (RefNode*)character->GetPose()->GetPlacementRef()->mListeners;
 #pragma nounroll
     while (node) {  // hot
         RefNode* cur = node;

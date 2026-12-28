@@ -13,21 +13,22 @@ struct SharedObject;
 extern ENGINE_API RefCounted gNullResource69AFC0 __asm__("g_7101825338");  // 0x7101825338, gNullResource without the GOT
 
 // 0x71002EDCB0
-TSharedPtr<SharedObject> LookupSharedById(CInputStream& in, u32 id, void* ctx) __asm__("Fn_71002EDCB0");
+TSharedPtr<SharedObject> LoadSharedById(CInputStream& in, u32 id, void* ctx) __asm__("Fn_71002EDCB0");
 
-void ReadSharedDirect69AFC0(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx);  // 0x710069AFC0
+void ReadSharedDirect(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx)
+    __asm__("_Z22ReadSharedDirect69AFC0P10TSharedPtrI12SharedObjectER12CInputStreamPv");  // 0x710069AFC0
 
-[[gnu::always_inline]] static inline TSharedPtr<SharedObject> EmptyShared69AFC0() {
+[[gnu::always_inline]] static inline TSharedPtr<SharedObject> EmptyShared() {
     TSharedPtr<SharedObject> r(nullptr, &gNullResource69AFC0, TSharedPtr<SharedObject>::AdoptTag());
     r.mOwner->AddRef();
     return r;
 }
 
 // 0x710069AFC0
-void ReadSharedDirect69AFC0(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx) {  // hot
+void ReadSharedDirect(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx) {  // hot
     u32 id = in.ReadLongSplit();  // inline ReadLongSplit
-    TSharedPtr<SharedObject> found = id != 0 ? LookupSharedById(in, id, ctx)
-                                             : EmptyShared69AFC0();  // cold
+    TSharedPtr<SharedObject> found = id != 0 ? LoadSharedById(in, id, ctx)
+                                             : EmptyShared();  // cold
     {
         TSharedPtr<SharedObject> copy(found);
         if (out->mPtr != copy.mPtr) {

@@ -4,7 +4,7 @@
 
 void Free(void* ptr);  // 0x7100002A38
 struct BufHolder;
-void ReleaseBuf(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
+void ReleaseString(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
 
 struct BufMap {
     u32 unk00;
@@ -19,7 +19,7 @@ void EraseNode(BufMap* map, RBNode* node, RBTreeAnchor* itTree)
 void EraseNode(BufMap* map, RBNode* node, RBTreeAnchor* itTree) {
     RBTreeNext(itTree, node);
     RBNode* n = RBTreeErase(&map->mTree, node);
-    ReleaseBuf((BufHolder*)((u8*)n + 0x24));
+    ReleaseString((BufHolder*)((u8*)n + 0x24));
     Free(n);
     --map->mCount;
 }

@@ -1,4 +1,4 @@
-// Creates an Obj8636AC (InitObj) on the heap and returns it as an owning pointer. Names are
+// Creates an ScaledCounter (InitObj) on the heap and returns it as an owning pointer. Names are
 // guesses.
 #include "util/Heap.h"
 

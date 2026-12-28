@@ -6,7 +6,7 @@ struct Record {
     u8 _04[0x3C];
 };
 
-struct Table4D084C {
+struct Table {
     s32 mCount;        // 0x00
     Record* mRecords;  // 0x08
 
@@ -14,7 +14,7 @@ struct Table4D084C {
 };
 
 // 0x71004D084C
-[[gnu::cold]] Record* Table4D084C::Find(s32 key) {
+[[gnu::cold]] Record* Table::Find(s32 key) {
     Record* it = mRecords;
     s32 count = mCount;
     Record* end = it + count;

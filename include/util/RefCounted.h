@@ -20,7 +20,8 @@ public:
 };
 
 // the shared empty object every empty reference points at (declared again in main/MainLoop.h)
-extern ENGINE_API RefCounted gNullResource;  // 0x7101825338
+extern ENGINE_API RefCounted gNullResource;      // 0x7101825338
+extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 // never-null reference; empty ones point at a shared static object
 template <typename T>

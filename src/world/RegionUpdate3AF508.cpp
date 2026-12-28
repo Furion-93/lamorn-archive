@@ -12,8 +12,8 @@
 //   MP4_EQUIV_STRICT_BYTES=1 MP4_EQUIV_POINTEE_AT=0x7100109BF4=0x10,0x71007C5E78=0x10 tools/equiv.py 0x71003AF508
 //     --real --no-step-in --max-insns 400000 --max-calls 1000 --native 0x71001098B8,0x71001098EC,0x71000BFA54
 #include "math/Transform.h"
+#include "math/Types.h"
 #include "util/SharedHandle.h"
-
 
 template <typename T, int N>
 struct FixedVec {
@@ -34,13 +34,10 @@ struct FixedVec {
 struct Plane {
     f32 x, y, z, w;
 };
-struct Point {
-    f32 x, y, z;
-};
 
 struct Shape {
     FixedVec<Plane, 6> mPlanes;  // 0x00
-    FixedVec<Point, 8> mPoints;  // 0x64
+    FixedVec<Vec3, 8> mPoints;   // 0x64
     bool mFlag;                  // 0xC8
 
     Shape() = default;
@@ -81,8 +78,8 @@ struct Callback {
 };
 
 struct Listener {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Notify();  // +0x10
 };
 struct ListenerSlot {

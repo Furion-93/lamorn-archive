@@ -45,17 +45,21 @@ void LogToSinkE78CF0(s32 base, s32 level, LogSink* sink, const char* fmt, ...) {
     LOG_TO_SINK_BODY(sink->mId + base, level)
 }
 
-// ---- forward a message to a handler, then let the target take it with the timer's delta
-struct Msg {
-    u8 unk00[0x16];
-    u16 mFlagsOffset;  // 0x16: the u32 flags sit 4 bytes after this offset
+// ---- tell a handler about a character, then let the target take it with the timer's delta
+struct AnimatedCharacter;
+// where the flags of its pose are, see AnimatedCharacter::mPose and Pose::mFlags in ui/CharacterRenderer.h
+struct CharacterHead {
+    u32* GetPoseFlags() { return (u32*)((u8*)this + mPose + 4); }
+
+    u8 _00[0x16];
+    u16 mPose;  // 0x16
 };
 class Handler {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual void Handle(Msg* msg, void* arg);  // 0x18
+    virtual void Handle(AnimatedCharacter* character, void* arg);  // 0x18
 };
 class Target {
 public:
@@ -64,17 +68,17 @@ public:
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
-    virtual bool Take(Msg* msg, s32 index, f32 dt);  // 0x28
+    virtual bool Take(AnimatedCharacter* character, s32 index, f32 dt);  // 0x28
 };
-class ObjE540E8;
+class MessageReceiver;
 class Timer {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual f32 Delta(Target* target, ObjE540E8* owner);  // 0x18
+    virtual f32 Delta(Target* target, MessageReceiver* owner);  // 0x18
 };
-class ObjE540E8 {
+class MessageReceiver {
 public:
     u8 unk00[0x30];
     Handler* mHandler;  // 0x30
@@ -84,29 +88,29 @@ public:
     u8 unk4C[0xC];
     Timer* mTimer;      // 0x58
 
-    bool OnMessage(Msg* msg, void* unused, void* arg) __asm__("Fn_7100E540E8");
-    bool OnMessageIfActive(Msg* msg, void* unused, void* arg) __asm__("Fn_7100E54184");
+    bool OnMessage(AnimatedCharacter* character, void* unused, void* arg) __asm__("Fn_7100E540E8");
+    bool OnMessageIfActive(AnimatedCharacter* character, void* unused, void* arg) __asm__("Fn_7100E54184");
 };
 
 // 0x7100E540E8
-bool ObjE540E8::OnMessage(Msg* msg, void* unused, void* arg) {
-    mHandler->Handle(msg, arg);
+bool MessageReceiver::OnMessage(AnimatedCharacter* character, void* unused, void* arg) {
+    mHandler->Handle(character, arg);
     Target* target = mTarget;
     f32 dt;
     if (mTimer)
         dt = mTimer->Delta(target, this);
     else
         dt = 0.0f;  // cold
-    if (target->Take(msg, -1, dt)) {
-        u32* flags = (u32*)((u8*)msg + msg->mFlagsOffset + 4);  // cold
+    if (target->Take(character, -1, dt)) {
+        u32* flags = ((CharacterHead*)character)->GetPoseFlags();  // cold
         *flags |= 1;  // cold
     }
     return true;
 }
 
 // 0x7100E54184
-bool ObjE540E8::OnMessageIfActive(Msg* msg, void* unused, void* arg) {
-    mHandler->Handle(msg, arg);
+bool MessageReceiver::OnMessageIfActive(AnimatedCharacter* character, void* unused, void* arg) {
+    mHandler->Handle(character, arg);
     if (mActive) {
         Target* target = mTarget;
         f32 dt;
@@ -114,8 +118,8 @@ bool ObjE540E8::OnMessageIfActive(Msg* msg, void* unused, void* arg) {
             dt = mTimer->Delta(target, this);
         else
             dt = 0.0f;  // cold
-        if (target->Take(msg, -1, dt)) {
-            u32* flags = (u32*)((u8*)msg + msg->mFlagsOffset + 4);  // warm 1
+        if (target->Take(character, -1, dt)) {
+            u32* flags = ((CharacterHead*)character)->GetPoseFlags();  // warm 1
             *flags |= 1;  // cold
         }
     }
@@ -130,7 +134,7 @@ struct OptValue {
 
     const void* Get() const { return mHas ? mValue : nullptr; }
 };
-struct ObjF55234 {
+struct OptValues {
     u8 unk00[0x38];
     OptValue mValues[10];  // 0x38
 
@@ -138,7 +142,7 @@ struct ObjF55234 {
 };
 
 // 0x7100F55234
-const void* ObjF55234::Find(s32 id) const {  // hot
+const void* OptValues::Find(s32 id) const {  // hot
     switch (id) {
     case 26:
         return mValues[0].Get();  // count 5000
@@ -233,7 +237,7 @@ public:
     virtual void Unk58();
     virtual List* GetChildren();  // 0x60
 };
-struct Obj11813C8 {
+struct AgreedValue {
     u8 unk00[8];
     Source* mSource;  // 0x08
 
@@ -243,7 +247,7 @@ struct Obj11813C8 {
 // M: the original keeps the loop's first call after the setup and the "already set" test out of
 // line (block layout); the has flag is a byte tested as a whole.
 // 0x71011813C8
-OptS32 Obj11813C8::GetCommonValue() const {
+OptS32 AgreedValue::GetCommonValue() const {
     List* list = mSource->GetChildren();
     OptS32 out;
     out.mHas = false;
@@ -393,7 +397,7 @@ struct Weights {
     ValueEntry* mEntries;  // 0x20, mValue is the weight
     f32 mDefault;          // 0x28
 };
-struct Obj112FD48 {
+struct MeanSource {
     u8 unk00[8];
     Weights* mWeights;  // 0x08
 
@@ -401,7 +405,7 @@ struct Obj112FD48 {
 };
 
 // 0x710112FD48
-f32 Obj112FD48::WeightedMean(const ValueList* list) const {
+f32 MeanSource::WeightedMean(const ValueList* list) const {
     if (list->mCount == 0)
         return 0.0f;
     Weights* w = mWeights;

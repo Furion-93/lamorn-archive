@@ -14,22 +14,20 @@ struct TextureSwitcherProps {
 };
 
 struct alignas(64) TextureSwitcher : Component {
-    TextureSwitcher(ComponentCreateDesc* desc, const TextureSwitcherProps* props)
-        : Component(desc),
+    TextureSwitcher(ComponentCreateDesc* desc)
+        : Component(desc, kTextureSwitcherVtable),
           mListener(this, OnSignal),
-          mTexture(props->mFirstTexture),
-          mNumTextures(props->mNumTextures),
-          mIsStarted(props->mStartsAlone) {
-        vtable = kTextureSwitcherVtable;
-    }
+          mTexture(Props<TextureSwitcherProps>()->mFirstTexture),
+          mNumTextures(Props<TextureSwitcherProps>()->mNumTextures),
+          mIsStarted(Props<TextureSwitcherProps>()->mStartsAlone) {}
 
     u8 _38[0x40 - 0x38];
-    ComponentListener mListener;             // 0x40
-    u32 mUnk80[2] = {kNoHandle, kNoHandle};  // 0x80
-    u64 mUnk88 = 0;                          // 0x88
-    u32 mTexture;                            // 0x90
-    u32 mNumTextures;                        // 0x94
-    bool mIsStarted;                         // 0x98
+    ComponentListener mListener;                 // 0x40
+    u32 mUnk80[2] = {kNullHandle, kNullHandle};  // 0x80
+    u64 mUnk88 = 0;                              // 0x88
+    u32 mTexture;                                // 0x90
+    u32 mNumTextures;                            // 0x94
+    bool mIsStarted;                             // 0x98
 };
 SIZE_ASSERT(TextureSwitcher, 0xC0);
 
@@ -38,6 +36,6 @@ TextureSwitcher* CreateTextureSwitcher(ComponentCreateDesc* desc)
 
 // 0x7100BBFC90
 TextureSwitcher* CreateTextureSwitcher(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(TextureSwitcher));
-    return new (where) TextureSwitcher(desc, GetProps<TextureSwitcherProps>(desc));
+    void* where = ComponentAlloc(desc->arena, sizeof(TextureSwitcher));  // count 100000 // inline ComponentAlloc
+    return new (where) TextureSwitcher(desc);  // count 100000
 }

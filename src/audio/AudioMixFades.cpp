@@ -4,11 +4,10 @@
 // 256-bit mask. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Constants.h"
 #include "types.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
 
 struct AudioUnk50DF0;
 using SoundStates = AudioUnk50DF0;  // audio/AudioSlot.h
@@ -125,8 +124,8 @@ void UpdateMixFades(MixFades* fades, SoundStates* states, f32 dt) {
             fades->mChanged.Add(e->mMask);
         }
         // a channel that becomes audible starts its sound state
-        if (__builtin_fabsf(level) < kMinFrameTime) {
-            if (!(__builtin_fabsf(e->mLevel) < kMinFrameTime) && e->mSoundId != -1)
+        if (__builtin_fabsf(level) < kEpsilon) {
+            if (!(__builtin_fabsf(e->mLevel) < kEpsilon) && e->mSoundId != -1)
                 StartSoundState(states, e->mSoundId);
         }
     }

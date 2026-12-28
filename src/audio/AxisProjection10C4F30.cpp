@@ -2,13 +2,12 @@
 // fixed axis (y, -x, z), 4..6 along an axis of the object (up, -x, forward), else 0. Not sound. Built for size
 // ([[gnu::cold]]). Names are guesses.
 #include "audio/SoundShape.h"
+#include "math/Functions.h"
 
 struct Object {
     u8 _00[0x48];
     f32 mMtx[3][4];  // 0x48, rows
 };
-
-f32 Vec3Length(const AudioVec3* v);  // 0x7100482E10
 
 f32 AxisProjection(void* unused, const Object* obj, const AudioVec3* v, u32 mode)
     __asm__("fn_71010C4F30");

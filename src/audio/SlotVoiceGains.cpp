@@ -1,15 +1,12 @@
 // The per-channel gains of a voice's mix (8 inline, then the heap). Names are guesses.
 #include "audio/SlotVoice.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 // the heap part of the gain list
-struct GainHeap {
-    s32 mCount;
-    s32 mCapacity;
-    f32* mData;
-};
+struct GainHeap : HeapArray<f32> {};
 
 [[gnu::noinline]] void ReserveGainHeap(GainHeap* heap, s64 capacity);  // 0x710005F5FC
 void ResizeGainHeap(f32 fill, void* heap, s64 count);                 // 0x710005F33C

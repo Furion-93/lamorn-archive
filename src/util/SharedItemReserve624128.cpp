@@ -1,5 +1,6 @@
 // Reserve of an array of {shared pointer, u32} items: moved into the new buffer (the old pointers are
 // left on the shared null object and released), the old buffer goes to Free. Names are guesses.
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
 #include "util/Opaque.h"
@@ -14,18 +15,12 @@ struct SharedItem {
     u32 mValue;           // 0x10
 };
 
-struct SharedItemArray {
-    s32 mCount;
-    s32 mCapacity;
-    SharedItem* mData;
-};
-
-void ReserveSharedItems(SharedItemArray* a, u64 count)
+void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count)
     __asm__("_Z24ReserveSharedItems624128P21SharedItemArray624128m");  // 0x7100624128
 
 // M: register allocation around the loops and the cold release differ
 // 0x7100624128
-void ReserveSharedItems(SharedItemArray* a, u64 count) {  // hot 100000
+void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     SharedItem* data = (SharedItem*)operator new[](count * sizeof(SharedItem), "NA(0)", nullptr);

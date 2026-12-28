@@ -4,6 +4,7 @@
 // guesses.
 // M: equiv (generated inputs) INCONCLUSIVE without notes, 85 % / 82 % covered; breaks are caught.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/Mutex.h"
 #include "util/VectorInsert.h"  // placement new
 
@@ -129,22 +130,10 @@ struct HashVector {
     void Grow2(u64 n) __asm__("_ZN13U32GrowVector5Grow2Em");  // 0x7100059E90
 };
 
-struct TextRecordVector {
-    s32 mCount;
-    s32 mCapacity;
-    TextRecord* mData;  // 0x08
-};
-
-struct TextFileIdVector {
-    s32 mCount;
-    s32 mCapacity;
-    TextFileId* mData;  // 0x08
-};
-
 void ReserveHashes(HashVector* self, size_t capacity) __asm__("_ZN11ConfigArray7ReserveEm");  // 0x7100647B74
-void ReserveRecords(TextRecordVector* self, u64 capacity) __asm__("Fn_7100580718");  // 0x7100580718
-void GrowRecords(TextRecordVector* self) __asm__("Fn_71005809D0");  // 0x71005809D0, room for one more
-void ReserveFiles(TextFileIdVector* self, u64 capacity) __asm__("fn_710058067C");  // 0x710058067C
+void ReserveRecords(HeapArray<TextRecord>* self, u64 capacity) __asm__("Fn_7100580718");  // 0x7100580718
+void GrowRecords(HeapArray<TextRecord>* self) __asm__("Fn_71005809D0");  // 0x71005809D0, room for one more
+void ReserveFiles(HeapArray<TextFileId>* self, u64 capacity) __asm__("fn_710058067C");  // 0x710058067C
 
 // a block of the file
 struct TextBlock {
@@ -239,11 +228,11 @@ Name GetTextKey(TextFile* file, u32 region, u32 language, u32 i)
     __asm__("_Z10Init5804E0P9Obj5804E0mmm");  // 0x71005804E0
 
 struct TextRegistry {
-    HashVector mHashes;         // 0x00
-    TextRecordVector mRecords;  // 0x10
+    HashVector mHashes;              // 0x00
+    HeapArray<TextRecord> mRecords;  // 0x10
     u8 _20[8];
-    TextFileIdVector mFiles;   // 0x28
-    nn::os::MutexType mMutex;  // 0x38
+    HeapArray<TextFileId> mFiles;    // 0x28
+    nn::os::MutexType mMutex;        // 0x38
 
     // null when there is none with that key
     TextRecord* Find(u32 hash) {

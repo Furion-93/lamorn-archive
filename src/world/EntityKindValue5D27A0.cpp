@@ -10,6 +10,12 @@ struct TaggedValue {
     ~TaggedValue() {}
 };
 
+// a component of type 0x97422C3F
+struct KindComponent {
+    u8 _00[0x88];
+    s32 mKind;  // 0x88
+};
+
 struct HandleOwner {
     u8 mUnk00[0xC];
     u32 mHandle;  // 0x0C
@@ -31,11 +37,11 @@ TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slo
     if (value == 0) {
         u32 handle = owner->mHandle;
         EntityBase* e;
-        if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-            (e->mFlags & 6) != 2 || e->GetTypeId() != 0x97422C3F)
+        if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+            !IsAlive(e) || e->GetTypeId() != 0x97422C3F)
             value = 1;  // cold
         else
-            value = g_71013D0B34[*(const s32*)((const u8*)e + 0x88)];
+            value = g_71013D0B34[((const KindComponent*)e)->mKind];
     }
     return TaggedValue(value, 4);
 }

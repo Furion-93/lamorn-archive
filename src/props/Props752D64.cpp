@@ -6,23 +6,18 @@
 AllocSize MeasureProps752D64(CInputStream& in) __asm__("Fn_7100752D64");
 
 // 0x7100752D64
-AllocSize MeasureProps752D64(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps752D64(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x43B3846A:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(MeasureCurve(in));  // count 200000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

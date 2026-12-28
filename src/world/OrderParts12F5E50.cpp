@@ -196,16 +196,16 @@ void FireTypedConnections(EntityBase* self, EntityWorld* ctx, const Id* type, St
     __asm__("_Z26FireTypedConnections886C5CP16CEntityComponentP12StateContextPKj7StateId");  // 0x7100886C5C
 
 [[gnu::always_inline]] inline EntityBase* Alive(EntityWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mHandle != h || !IsAlive(e))
         return nullptr;
     return e;
 }
 
 [[gnu::always_inline]] inline EntityBase* Owner(EntityWorld* world, Self* self) {
-    EntityBase* e = world->mEntries[self->mOwner & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(self->mOwner)].mEntity;
     e->GetTypeId();
     return e;
 }

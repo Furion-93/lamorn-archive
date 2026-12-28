@@ -10,18 +10,18 @@ struct RefNode {
     s32 mRefCount;  // 0x0C
 };
 
-struct RefNodes6B27F8 {
+struct RefNodes {
     void* mBlock;      // 0x00
     u8 _08[0x14 - 0x08];
     s32 mCount;        // 0x14
     RefNode** mNodes;  // 0x18
 
-    void Clear();  // 0x71006B27F8
+    void Clear() __asm__("_ZN14RefNodes6B27F85ClearEv");  // 0x71006B27F8
 };
 
 // M: block layout only (the original enters the loop at its top and leaves it with a b)
 // 0x71006B27F8
-void RefNodes6B27F8::Clear() {
+void RefNodes::Clear() {
     if (mNodes) {  // hot
 #pragma nounroll
         for (s64 i = 0; i < mCount; i++) {

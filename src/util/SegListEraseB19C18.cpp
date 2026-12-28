@@ -7,26 +7,28 @@ struct Item {
     u64 a, b;
 };
 
-struct NodeB19C18 {
-    NodeB19C18* mPrev;  // 0x00
-    NodeB19C18* mNext;  // 0x08
-    u64 mCount;         // 0x10
-    Item mItems[1];     // 0x18
+struct Node {
+    Node* mPrev;     // 0x00
+    Node* mNext;     // 0x08
+    u64 mCount;      // 0x10
+    Item mItems[1];  // 0x18
 };
 
-struct ListB19C18 {
-    NodeB19C18* mHead;  // 0x00
+struct List {
+    Node* mHead;  // 0x00
     u8 unk08[0x20];
     s32 mSize;          // 0x28
 };
 
 struct Pos {
-    NodeB19C18* mNode;
+    Node* mNode;
     u64 mIndex;
 };
 
+Pos EraseItem(List* list, Node* node, u64 index) __asm__("_Z11EraseB19C18P10ListB19C18P10NodeB19C18m");
+
 // 0x7100B19C18
-[[gnu::cold]] Pos EraseB19C18(ListB19C18* list, NodeB19C18* node, u64 index) {
+[[gnu::cold]] Pos EraseItem(List* list, Node* node, u64 index) {
     list->mSize--;
     for (u64 i = index; i < node->mCount - 1; i++)
         node->mItems[i] = node->mItems[i + 1];
@@ -37,7 +39,7 @@ struct Pos {
             return {node, index};
         return {node->mNext, 0};
     }
-    NodeB19C18* next = node->mNext;
+    Node* next = node->mNext;
     if (list->mHead == node)
         list->mHead = next;
     node->mPrev->mNext = node->mNext;

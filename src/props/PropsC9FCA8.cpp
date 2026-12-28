@@ -3,18 +3,18 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsC9FCA8 {
-    StreamVec4 mUnk00;   // 0x00
-    StreamVec4 mUnk10;   // 0x10
-    StreamCurve mUnk20;  // 0x20
-    StreamCurve mUnk50;  // 0x50
-    f32 mUnk80;          // 0x80
-    f32 mUnk84;          // 0x84
-    f32 mUnk88;          // 0x88
-    f32 mUnk8C;          // 0x8C
-    f32 mUnk90;          // 0x90
-    bool mUnk94;         // 0x94
-    bool mUnk95;         // 0x95
-    bool mUnk96;         // 0x96
+    StreamVec4 mUnk00;     // 0x00
+    StreamVec4 mUnk10;     // 0x10
+    StreamCurve mCurve20;  // 0x20
+    StreamCurve mCurve50;  // 0x50
+    f32 mUnk80;            // 0x80
+    f32 mUnk84;            // 0x84
+    f32 mUnk88;            // 0x88
+    f32 mUnk8C;            // 0x8C
+    f32 mUnk90;            // 0x90
+    bool mUnk94;           // 0x94
+    bool mUnk95;           // 0x95
+    bool mUnk96;           // 0x96
 };
 
 void ReadPropsC9FCA8(PropsC9FCA8* p, CInputStream& in, const LooseDataScope& scope);
@@ -37,7 +37,7 @@ void ReadPropsC9FCA8(PropsC9FCA8* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xD642846A:
-            ReadCurveInto(&p->mUnk50, in, scope);
+            ReadCurveInto(&p->mCurve50, in, scope);
             break;
         case 0x0B45A53F:
             ReadFloat(&p->mUnk8C, in, scope);
@@ -49,7 +49,7 @@ void ReadPropsC9FCA8(PropsC9FCA8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk88, in, scope);
             break;
         case 0x92FF9AA4:
-            ReadCurveInto(&p->mUnk20, in, scope);
+            ReadCurveInto(&p->mCurve20, in, scope);
             break;
         case 0xF28C93D8:
             ReadFloat(&p->mUnk80, in, scope);

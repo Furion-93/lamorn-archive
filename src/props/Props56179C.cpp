@@ -3,18 +3,18 @@
 #include "stream/PropertyCurve.h"
 
 struct Props56179C {
-    IdAndGuid mUnk00;    // 0x00
+    IdAndGuid mIdGuid00;   // 0x00
     u8 _14[0x4];
-    StreamCurve mUnk18;  // 0x18
-    IdAndGuid mUnk48;    // 0x48
+    StreamCurve mCurve18;  // 0x18
+    IdAndGuid mIdGuid48;   // 0x48
     u8 _5C[0x4];
-    StreamCurve mUnk60;  // 0x60
-    IdAndGuid mUnk90;    // 0x90
+    StreamCurve mCurve60;  // 0x60
+    IdAndGuid mIdGuid90;   // 0x90
     u8 _A4[0x4];
-    StreamCurve mUnkA8;  // 0xA8
-    f32 mUnkD8;          // 0xD8
-    f32 mUnkDC;          // 0xDC
-    f32 mUnkE0;          // 0xE0
+    StreamCurve mCurveA8;  // 0xA8
+    f32 mUnkD8;            // 0xD8
+    f32 mUnkDC;            // 0xDC
+    f32 mUnkE0;            // 0xE0
 };
 
 void ReadProps56179C(Props56179C* p, CInputStream& in, const LooseDataScope& scope);
@@ -30,7 +30,7 @@ void ReadProps56179C(Props56179C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1
                 ReadIdAndGuid(&tmp, in);  // count 1
-                p->mUnk90 = tmp;  // count 1
+                p->mIdGuid90 = tmp;  // count 1
             }
             break;  // count 1
         case 0xC0C39CED:
@@ -40,11 +40,11 @@ void ReadProps56179C(Props56179C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1
                 ReadIdAndGuid(&tmp, in);  // count 1
-                p->mUnk00 = tmp;  // count 1
+                p->mIdGuid00 = tmp;  // count 1
             }
             break;  // count 1
         case 0x972E6960:
-            ReadCurveInto(&p->mUnk18, in, scope);  // count 1
+            ReadCurveInto(&p->mCurve18, in, scope);  // count 1
             break;  // count 1
         case 0xA7DB4078:
             ReadFloat(&p->mUnkDC, in, scope);  // count 64
@@ -53,17 +53,17 @@ void ReadProps56179C(Props56179C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1
                 ReadIdAndGuid(&tmp, in);  // count 1
-                p->mUnk48 = tmp;  // count 1
+                p->mIdGuid48 = tmp;  // count 1
             }
             break;  // count 1
         case 0x297C5A97:
-            ReadCurveInto(&p->mUnk60, in, scope);  // count 1
+            ReadCurveInto(&p->mCurve60, in, scope);  // count 1
             break;  // count 1
         case 0xE69047F9:
             ReadFloat(&p->mUnkE0, in, scope);  // count 333
             break;  // count 333
         case 0xB98A5D62:
-            ReadCurveInto(&p->mUnkA8, in, scope);  // count 1
+            ReadCurveInto(&p->mCurveA8, in, scope);  // count 1
             break;  // count 1
         default:
             in.Skip(size);  // count 1

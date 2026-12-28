@@ -17,10 +17,11 @@ struct IdTableOwner {
     IdTable* mTable;  // 0x10
 };
 
-bool HasEntryId(const IdTableOwner* o, u32 id) __asm__("_Z16HasEntryId3F5D14PK18IdTableOwner3F5D14j");  // 0x71003F5D14
+bool HasConnectionsOf(const IdTableOwner* o, u32 id)
+    __asm__("_Z16HasEntryId3F5D14PK18IdTableOwner3F5D14j");  // 0x71003F5D14
 
 // 0x71003F5D14
-bool HasEntryId(const IdTableOwner* o, u32 id) {
+bool HasConnectionsOf(const IdTableOwner* o, u32 id) {
     const IdTable* t = o->mTable;
     const IdEntry* e = t->mEntries;
     for (const IdEntry* end = e + t->mCount; e != end; ++e)

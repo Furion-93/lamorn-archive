@@ -1,28 +1,24 @@
 // Destructor of a heap array of owned objects (count, data): each object is cleared from its slot and
 // destroyed, then the array goes back to its heap. Names are guesses.
 #include "util/Heap.h"
-
-struct Owned {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 struct OwnedArray6D56BC {
-    s32 mCount;     // 0x00
-    Owned** mData;  // 0x08
+    s32 mCount;           // 0x00
+    OwnedObject** mData;  // 0x08
 
     ~OwnedArray6D56BC();  // 0x71006D56BC
 };
 
 // 0x71006D56BC
 OwnedArray6D56BC::~OwnedArray6D56BC() {  // hot 2
-    Owned** data = mData;
+    OwnedObject** data = mData;
     asm("" : "+r"(data));  // the original loads the data before the count
     if (s64 n = mCount) {
-        for (Owned **p = data, **e = data + n; p != e; ++p) {
-            if (Owned* o = *p) {  // count 10000
+        for (OwnedObject **p = data, **e = data + n; p != e; ++p) {
+            if (OwnedObject* o = *p) {  // count 10000
                 *p = nullptr;  // cold
-                o->Destroy();  // cold
+                o->Delete();  // cold
             }
         }
     }

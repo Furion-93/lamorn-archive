@@ -7,3 +7,6 @@ struct DefaultId20 {
     u32 w[5];
 };
 extern const DefaultId20 kDefaultId20 __asm__("g_71013CB294");
+
+// kDefaultId20 again; the classes with an empty value of 4 to 20 bytes all use this one block
+const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90

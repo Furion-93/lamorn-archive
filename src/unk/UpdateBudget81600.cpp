@@ -2,12 +2,12 @@
 // told which of the rooms it waits for have come. Then the rooms on their way out are taken apart step by step, and
 // what is left goes to those that are being loaded. 0x71000815D8 calls it with at least 0.75 ms and mode 1,
 // 0x7100BB4A2C with what is left and mode 0. Names are guesses.
+#include "math/Vectors.h"
 #include "res/AppResources.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 #include "world/RoomManager.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 extern AppResources* gAppResources;  // 0x7101874DD8
 extern const f32 kTickToSeconds __asm__("g_710182A050");
 
@@ -65,10 +65,6 @@ void UnloadStep(Room* room, LoadingWorld* world, f32 time) __asm__("Fn_71004DEC1
 void UpdateTasks(TaskGroup* tasks) __asm__("_Z10Init275A90P9Obj275A90");              // 0x7100275A90
 void LoadRooms(RoomManager* rooms, LoadingWorld* world, u32 mode, f32 time) __asm__("fn_71002AC390");
 
-[[gnu::always_inline]] static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
-
 void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime)
     __asm__("_Z17UpdateBudget81600P11System81600P10Frame81600jf");
 
@@ -78,7 +74,7 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {
     f32 limit = frame->mLimit;
     f32 sinceStart = kTickToSeconds * (f32)(GetSystemTick() - frame->mStart);
     f32 used = sinceStart - frame->mNotCounted;
-    f32 time = Max(minTime, Max(0.0f, limit - used));
+    f32 time = vec::Max(minTime, vec::Max(0.0f, limit - used));
     if (time <= 0.0f)
         return;
     RoomLoading* loading = &world->mLoading;
@@ -134,7 +130,7 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {
         UpdateTasks(gAppResources->mTasks.mPtr);
     }
     f32 spent = kTickToSeconds * (f32)(GetSystemTick() - begin);
-    f32 left = Max(0.0f, time - spent);
+    f32 left = vec::Max(0.0f, time - spent);
     if (left <= 0.0f)
         return;
     LoadRooms(loading->mRooms, world, mode, left);

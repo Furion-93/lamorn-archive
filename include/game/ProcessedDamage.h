@@ -1,6 +1,7 @@
 #pragma once
 // What CDamageComponent::EvaluateDamage (0x71003847C4) finds out about a damage before anything is changed, and the
 // objects that CDamageComponent::ProcessDamage (0x71002E7A5C) then tells about it. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/HitPair.h"
 
@@ -404,7 +405,7 @@ struct DamageHandler : CEntityComponent {
     void CollectOwnConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
                               s32 side) __asm__("Fn_71004BF95C");  // 0x71004BF95C
 
-    // those of a component of type 0xC0AF4F1D; side: 0: that of the handler, 1: that of the entity, it also chooses the
+    // those of a component of type kTypeLife; side: 0: that of the handler, 1: that of the entity, it also chooses the
     // names
     void CollectUnkC0AF4F1DConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
                                       u32 side) __asm__("_Z10Init3047B0P9Obj3047B0mPhS1_m");  // 0x71003047B0
@@ -480,7 +481,7 @@ struct DamageHandler : CEntityComponent {
     u32 mUnk81718106;       // 0x1F74
     u32 mParts;            // 0x1F78, of a DamagePartsComponent
     u32 mDamageComponent;  // 0x1F7C
-    u32 mUnk1F80;          // of a component of type 0xC0AF4F1D
+    u32 mUnk1F80;          // of a component of type kTypeLife
     u32 mUnkCDB24FAD;      // 0x1F84
     u32 mUnk1F88;  // of a component of type 0x3175DF36
 };
@@ -495,7 +496,7 @@ OFFSET_ASSERT(DamageHandler, mListeners, 0x1E90);
 
 // a component that takes the damage before the health does. DamageResponder may be the same.
 struct DamageShield {
-    enum : u32 { kType = 0x1F969D66 };
+    enum : u32 { kType = kTypeDamageShield };
 
     [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
 
@@ -519,9 +520,9 @@ struct DamageShield {
 };
 OFFSET_ASSERT(DamageShield, mValue, 0xED4);
 
-// a component with a health of its own (type 0x81519976), its name is a guess
+// a component with a health of its own (type kTypeOwnHealth), its name is a guess
 struct UnkHealth81519976 {
-    enum : u32 { kType = 0x81519976 };
+    enum : u32 { kType = kTypeOwnHealth };
 
     bool Blocks(const DamageKind& kind) const __asm__("Fn_7100305558");   // 0x7100305558
     bool Accepts(const DamageKind& kind) const __asm__("Fn_7100304C90");  // 0x7100304C90
@@ -547,7 +548,7 @@ struct EntityFilter {
     };
 
     [[gnu::always_inline]] bool Accepts(StateContext* ctx, u32 handle) const {
-        return ((const Calls*)vtable)->mAccepts(this, (u8*)ctx + 0x38, handle);
+        return ((const Calls*)vtable)->mAccepts(this, EntitiesOf(ctx), handle);
     }
 
     const void* vtable;
@@ -557,9 +558,9 @@ DamageShield* FindDamageShield(
     const EntityInfo* entity, StateContext* ctx,
     const EntityFilter* filter) __asm__("Fn_710073758C");  // 0x710073758C, null: there is none
 
-// a component of type 0x3E653482 whose parts have a health of their own
+// a component of type kTypePartHealth whose parts have a health of their own
 struct PartHealth {
-    enum : u32 { kType = 0x3E653482 };
+    enum : u32 { kType = kTypePartHealth };
 
     // the parts that are near the source
     HitParts FindHitParts(StateContext* ctx, const DamageSource& source,
@@ -586,10 +587,10 @@ struct PartHealth {
     return *(entity ? &entity->id : &kNoEntityId);
 }
 
-// a component (type 0x91E6BDC4) with a health as a number; its name is a guess
+// a component (type kTypeHealthHolder) with a health as a number; its name is a guess
 struct HealthHolder : CEntityComponent {
     enum : u32 {
-        kType = CDamageComponent::kTypeHealthHolder,
+        kType = kTypeHealthHolder,
         kStateHealthPasses = 0xB3306212,  // of a connection: the health passes the amount of its filter
     };
 
@@ -639,7 +640,7 @@ struct HealthHolder : CEntityComponent {
         void (Target::*mFunction)(StateContext* ctx, bool unk, f32 before, f32 after);  // 0x20
     };
 
-    // around a question about the health of another entity, only for a health of type 0xA6491363
+    // around a question about the health of another entity, only for a health of type kPhasedHealthClass
     void BeginForeign() __asm__("Fn_71004785B0");                 // 0x71004785B0
     void EndForeign(StateContext* ctx) __asm__("Fn_7100478558");  // 0x7100478558
     // places: of the damage. unk: for the listeners
@@ -724,9 +725,9 @@ struct ComponentHistory {
     s32 mCount;   // 0x1C
 };
 
-// the ids that an entity is marked with, a bit for each; a component of class and type 0xAFD50F72 keeps them
+// the ids that an entity is marked with, a bit for each; a component of class and type kTypeEntityMarks keeps them
 struct EntityMarks {
-    enum : u32 { kType = 0xAFD50F72 };
+    enum : u32 { kType = kTypeEntityMarks };
 
     u8 _00[0x38];
     u32 mBits;  // 0x38
@@ -739,7 +740,7 @@ struct DamageWorldState {
     u8 _000[0x20];
     EntityInfo* mEntity;  // 0x020, the player's
     u8 _028[0x78 - 0x28];
-    ComponentHistory mCharacters;  // 0x078, of type 0x3BBBE401
+    ComponentHistory mCharacters;  // 0x078, of type kTypePlayerCharacter
     const MarkTable* mMarkTable;   // 0x098, or null
     u8 _0A0[0x158 - 0xA0];
     DamagePlaces mPlaces;  // 0x158, of the last damage that `mHealthLoss` is about
@@ -750,7 +751,7 @@ struct DamageWorldState {
 OFFSET_ASSERT(DamageWorldState, mHealthLoss, 0x23C);
 OFFSET_ASSERT(DamageWorldState, mHitEffects, 0x840);
 [[gnu::always_inline]] static inline DamageWorldState* GetDamageState(StateContext* ctx) {
-    return *(DamageWorldState**)((u8*)ctx + 0x6F0268);
+    return (DamageWorldState*)((EntityWorld*)ctx)->mPlayer;
 }
 
 // where the damage comes from, where the hit is (else as the first) and where the target is

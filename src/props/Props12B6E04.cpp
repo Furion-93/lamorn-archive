@@ -6,55 +6,30 @@
 AllocSize MeasureProps12B6E04(CInputStream& in) __asm__("Fn_71012B6E04");
 
 // 0x71012B6E04
-AllocSize MeasureProps12B6E04(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps12B6E04(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
-        switch (id) {
-        case 0x58932448:
-            r = MeasureTypedObject(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0x9E8D0270:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
+        switch (id) {  // count 100000
         case 0x15D6F025:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureCurve(in));
             break;
         case 0x163A4226:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureCurve(in));
+            break;
+        case 0x9E8D0270:
+            acc.AddPartRarest(MeasureCurve(in));
             break;
         case 0x46652639:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureCurve(in));
+            break;
+        case 0x58932448:
+            acc.AddPartRarest(MeasureTypedObject(in));
             break;
         case 0x0B7F47D6:
-            r = MeasureNothing41DBE0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(MeasureNothing41DBE0(in));
             break;
         default:
             in.Skip(size);

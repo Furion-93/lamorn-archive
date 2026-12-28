@@ -5,10 +5,10 @@
 void ReadProps94500C(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710094500C");
 
 struct Props944F04 {
-    IdAndGuid mUnk00;    // 0x00
+    IdAndGuid mIdGuid00;   // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0xD0];     // 0x18
-    StreamCurve mUnkE8;  // 0xE8
+    u8 mProps18[0xD0];     // 0x18
+    StreamCurve mCurveE8;  // 0xE8
 };
 
 void ReadProps944F04(Props944F04* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,14 +24,14 @@ void ReadProps944F04(Props944F04* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk00 = tmp;  // count 1000
+                p->mIdGuid00 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD75BC5CB:
-            ReadProps94500C(&p->mUnk18, in, scope);  // count 1000
+            ReadProps94500C(&p->mProps18, in, scope);  // count 1000
             break;  // count 1000
         case 0xC492E016:
-            ReadCurveInto(&p->mUnkE8, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurveE8, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

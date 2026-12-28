@@ -157,7 +157,7 @@ extern s32 gVibrationThreadUsers;               // 0x710182A770
 int VibrationThreadMain(void* arg);             // 0x7100D348B0
 
 // 0x710096FB28
-[[gnu::cold]] InputDevices::InputDevices(App* app) : mApp(app), mSlots(), mUnk283C(), mVibration() {
+[[gnu::cold]] InputDevices::InputDevices(App* app) : mApp(app), mSlots(), mStates(), mVibration() {
     mSlots.mOrder[0] = 0;
     mSlots.mOrder[1] = 1;
     mSlots.mOrder[2] = 2;

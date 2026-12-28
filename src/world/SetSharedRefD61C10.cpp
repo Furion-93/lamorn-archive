@@ -3,11 +3,7 @@
 // in it, unless the slot already holds the same object: the old owner is released, the new one gets
 // a reference. Names are guesses.
 #include "util/RefCounted.h"
-
-struct SharedRef {
-    void* mPtr;           // 0x00
-    RefCounted* mOwner;   // 0x08
-};
+#include "util/RefPairs.h"
 
 struct Slot {
     u8 unk00[0x10];

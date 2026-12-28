@@ -1,4 +1,5 @@
 #include "Report.h"
+#include "Session.h"
 
 #include <algorithm>
 #include <array>
@@ -125,8 +126,10 @@ sfs::path MakeReport(const sfs::path& game, const sfs::path& program, const std:
     info += !Installed(game) ? "Game's files: not installed\n"
                              : bad.empty() ? "Game's files: complete (sizes)\n" : "Game's files: " + std::to_string(bad.size()) + " missing or incomplete\n";
     std::vector<std::pair<std::string, std::string>> entries = {{"system.txt", WithoutNames(info, person)}};
-    for (const char* name : {"log.txt", "log-previous.txt", "pc_settings.ini"})     // these and no others: nothing of the game
-        if (std::error_code ec; sfs::is_regular_file(game / name, ec)) entries.push_back({name, WithoutNames(ReadLog(game / name), person)});
+    const std::pair<const char*, sfs::path> files[] = {     // these and no others: nothing of the game
+        {"log.txt", LogFile(game)}, {"log-previous.txt", PreviousLog(game)}, {"pc_settings.ini", game / "pc_settings.ini"}};
+    for (const auto& [name, path] : files)
+        if (std::error_code ec; sfs::is_regular_file(path, ec)) entries.push_back({name, WithoutNames(ReadLog(path), person)});
     const sfs::path file = game / ("MP4-report-" + std::string(date) + ".zip");
     if (WriteZip(file, entries)) return file;
     std::error_code ec;

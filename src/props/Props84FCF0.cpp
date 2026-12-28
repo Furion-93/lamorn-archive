@@ -3,13 +3,13 @@
 #include "stream/PropertyCurve.h"
 
 struct Props84FCF0 {
-    StreamCurve mUnk00;  // 0x00
-    f32 mUnk30;          // 0x30
-    f32 mUnk34;          // 0x34
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
-    f32 mUnk44;          // 0x44
+    StreamCurve mCurve00;  // 0x00
+    f32 mUnk30;            // 0x30
+    f32 mUnk34;            // 0x34
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    f32 mUnk40;            // 0x40
+    f32 mUnk44;            // 0x44
 };
 
 void ReadProps84FCF0(Props84FCF0* p, CInputStream& in, const LooseDataScope& scope);
@@ -25,7 +25,7 @@ void ReadProps84FCF0(Props84FCF0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk30, in, scope);  // count 125
             break;  // count 125
         case 0xFF65C130:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 96
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 96
             break;  // count 96
         case 0x12DE618F:
             ReadFloat(&p->mUnk38, in, scope);  // count 4

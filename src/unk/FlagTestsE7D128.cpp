@@ -1,3 +1,4 @@
+// Small functions that answer from a few bits of an object. Names are guesses.
 #include "effect/ElectricSystem.h"
 
 bool TestFlags(void* self, u32 flags) __asm__("Fn_7100E7D128");  // 0x7100E7D128

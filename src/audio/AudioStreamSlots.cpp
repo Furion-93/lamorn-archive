@@ -6,34 +6,12 @@
 #include "memory/Alloc.h"
 #include "game/AssetRef.h"
 #include "util/Heap.h"
+#include "util/NameHash.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-// a value a request sets on its slot (0x14 bytes)
-struct SlotValue {
-    u32 mId;
-    u32 mData[4];
-};
-static_assert(sizeof(SlotValue) == 0x14);
-
-// {count, capacity, data} of SlotValue
-struct SlotValueArray {
-    void Reserve(s64 capacity);           // 0x7100733F48
-    void PushBack(const SlotValue* value);  // 0x71003D827C
-
-    s32 mCount;
-    s32 mCapacity;
-    SlotValue* mData;
-};
-
-// the slot fields used here
-struct SlotValuesView {
-    u8 unk00[0x388];
-    SlotValueArray mValues;  // 0x388
-};
-
 // values with this id are not stored
-constexpr u32 kSlotValueNone = 0x1344B4AA;
+constexpr u32 kSlotValueNone = kNoNameHash;
 
 void SetSlotValues(AudioSlot* slot, const void* values);  // 0x7100B89A6C
 AudioSlot* FindOldestSlot(void* key);                     // 0x7100DC8498
@@ -68,7 +46,7 @@ void SlotValueArray::PushBack(const SlotValue* value) {  // hot
 
 // 0x7100B89A6C
 void SetSlotValues(AudioSlot* slot, const void* values) {
-    SlotValueArray& dst = ((SlotValuesView*)slot)->mValues;
+    SlotValueArray& dst = slot->mValues;
     const SlotValueArray* src = (const SlotValueArray*)values;
     u32 n = src->mCount;
     if ((u32)dst.mCapacity < n) {
@@ -95,13 +73,13 @@ void SetSlotValues(AudioSlot* slot, const void* values) {
     }
 }
 
-// the slot's base level (unnamed slot field 0x60 times the volume)
-static inline f32 SlotBaseLevel(AudioSlot* s) {
-    return *(f32*)((u8*)s + 0x60) * s->mVolume;
+// the slot's volume without its voices
+static inline f32 SlotVolume(AudioSlot* s) {
+    return s->mVolumeScale * s->mVolume;
 }
 
-// how much a slot is worth keeping: the priority of its first playing voice, else its level (over
-// the distance when it is positioned and audible)
+// how much a slot is worth keeping: the priority of its first playing voice, else its volume (less the farther
+// it is beyond its range)
 static inline f32 SlotKeepLevel(AudioSlot* s, AudioEngine* engine) {
     for (SlotVoice **v = s->mVoices, **end = v + s->mVoiceCount; v != end; v++) {
         SlotVoice* voice = *v;
@@ -117,9 +95,9 @@ static inline f32 SlotKeepLevel(AudioSlot* s, AudioEngine* engine) {
             return 0.0f;
         return (f32)(255 - priority) / 255.0f;
     }
-    if ((s->mFlags58 & 0x84) == 0x84 && s->mLevel > 0.0f && s->mOutDistance > 0.0f)
-        return s->mLevel * SlotBaseLevel(s) / s->mOutDistance;
-    return SlotBaseLevel(s);
+    if ((s->mFlags58 & 0x84) == 0x84 && s->mMaxDistance > 0.0f && s->mOutDistance > 0.0f)
+        return s->mMaxDistance * SlotVolume(s) / s->mOutDistance;
+    return SlotVolume(s);
 }
 
 // 0x7100DC8498: the least important slot playing for key (to make room for a new one)
@@ -158,11 +136,6 @@ extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel);  // 0x7100B897C8
 
-template <typename T>
-static inline void SetAt(AudioSlot* slot, u32 offset, T value) {
-    *(T*)((u8*)slot + offset) = value;
-}
-
 // 0x7100B897C8: the slot's fields before it gets its source (the members the slot constructor would set)
 void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     slot->mFlags = 0x80;
@@ -175,33 +148,34 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     slot->mState = gAudioSlotDefaultState;
     slot->mHandle = 0;
     slot->mHandle2 = 0;
-    slot->mUnk56 = 0;
+    slot->mOutputMode = 0;
     slot->mFlags57 = 0;
     slot->mFlags58 = 0;
-    SetAt<u8>(slot, 0x5C, 0xFF);
-    SetAt<f32>(slot, 0x60, -1.0f);
-    SetAt<u32>(slot, 0x64, 0);
-    SetAt<f32>(slot, 0x68, 1.0f);
-    SetAt<u32>(slot, 0x6C, 0);
-    SetAt<u32>(slot, 0x70, 0);
-    SetAt<f32>(slot, 0x74, -1.0f);
-    SetAt<u64>(slot, 0x78, 0);
-    SetAt<u32>(slot, 0x80, 0);
-    SetAt<f32>(slot, 0x84, -1.0f);
-    SetAt<f32>(slot, 0x88, 1.0f);
-    SetAt<u32>(slot, 0x8C, 0);
-    slot->mUnk90 = -1.0f;
-    slot->mLevel = -1.0f;
+    slot->mPanMode = 0xFF;
+    slot->mVolumeScale = -1.0f;
+    slot->mPitch = 0.0f;
+    slot->mPitchScale = 1.0f;
+    slot->mPanOffsets[0] = 0.0f;
+    slot->mPanOffsets[1] = 0.0f;
+    slot->mPanInput = -1.0f;
+    slot->mFront = 0.0f;
+    slot->mDepthOffsets[0] = 0.0f;
+    slot->mDepthOffsets[1] = 0.0f;
+    slot->mDepthInput = -1.0f;
+    slot->mSpreadScale = 1.0f;
+    slot->mSpread = 0.0f;
+    slot->mMinDistance = -1.0f;
+    slot->mMaxDistance = -1.0f;
     slot->mVolume = 1.0f;
-    slot->mUnk9C = -1.0f;
-    SetAt<f32>(slot, 0xA0, -1.0f);
+    slot->mStartOffset = -1.0f;
+    slot->mRange = -1.0f;
     slot->mRadius = 0.0f;
     slot->mUnkA8 = 0.0f;
     slot->mConeAngle = 1.0f;
-    SetAt<u32>(slot, 0xB0, 0);
-    SetAt<f32>(slot, 0xB4, 1.0f);
-    SetAt<u32>(slot, 0xB8, 0);
-    slot->mHasUnkBC = 0;
+    slot->mBasePitch = 0.0f;
+    slot->mBasePitchScale = 1.0f;
+    slot->unkB8 = 0;
+    slot->mHasFalloff = 0;
     slot->mVelocity[0] = 0.0f;
     slot->mVelocity[1] = 0.0f;
     slot->mVelocity[2] = 0.0f;
@@ -213,39 +187,40 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     slot->mEvents.mTail = 0;
     slot->mEvents.mCapacity = 0;
     slot->mEvents.mCount = 0;
-    SetAt<u64>(slot, 0x12D, 0);
-    slot->mUnk138 = 0;
-    slot->mTimers.mBegin = (SlotEvent*)((u8*)slot + 0x13C);
-    slot->mUnk180 = 0;
-    slot->mUnk184 = 0;
-    slot->mBuffer188 = nullptr;
+    slot->mTimers.mSize = 0;
+    slot->mTimers.mOnHeap = 0;
+    slot->mTimers.mInline.mCount = 0;
+    slot->mTimers.mBegin = slot->mTimers.mInline.mItems;
+    slot->mTimers.mHeap.mCount = 0;
+    slot->mTimers.mHeap.mCapacity = 0;
+    slot->mTimers.mHeap.mData = nullptr;
     slot->mVoiceCount = 0;
-    SetAt<u8>(slot, 0x19C, 0);
+    slot->mVoiceVec.mOnHeap = 0;
     slot->mFixedCount = 0;
     slot->mListCount = 0;
     slot->mListCapacity = 0;
     slot->mList = nullptr;
     slot->mVoices = slot->mFixed;
-    SetAt<s32>(slot, 0x1E0, -1);
-    SetAt<u64>(slot, 0x1E4, 0);
-    SetAt<u32>(slot, 0x1EC, 0);
-    SetAt<s32>(slot, 0x1F0, -1);
-    for (u32 o = 0x1F4; o < 0x224; o += 8)
-        SetAt<u64>(slot, o, 0);
-    SetAt<u32>(slot, 0x224, 0);
-    slot->mNodes = (AudioSlot::Node*)&slot->mNodeCount;
-    slot->mNodesEnd = (AudioSlot::Node*)&slot->mNodeCount;
-    slot->mNodeCount = (u64)&slot->mNodeCount;
-    slot->mUnk240 = (u64)&slot->mNodeCount;
-    SetAt<u32>(slot, 0x248, 0);
-    SetAt<u64>(slot, 0x250, 0);
+    slot->mFilters[0] = {0xFFFFFFFF, 0.0f, 0.0f, 0.0f};
+    slot->mFilters[1] = {0xFFFFFFFF, 0.0f, 0.0f, 0.0f};
+    // the mixes and the listener references
+    memset(&slot->mMix, 0, offsetof(AudioSlot, mNodes) - offsetof(AudioSlot, mMix));
+    SlotNode* sentinel = (SlotNode*)slot->mNodes.mSentinel;
+    slot->mNodes.mFirst = sentinel;
+    slot->mNodes.mEnd = sentinel;
+    slot->mNodes.mSentinel[0] = sentinel;
+    slot->mNodes.mSentinel[1] = sentinel;
+    slot->mNodes.mCount = 0;
+    slot->mSoundBits[0] = 0;
+    slot->mSoundFlags = 0;
     for (s32 i = 0; i < 20; i++)
         slot->mSoundLevels[i].mValid = 0;
-    memset((u8*)slot + 0x348, 0, 0x60);
-    SetAt<f32>(slot, 0x3A8, 1.0f);
-    SetAt<f32>(slot, 0x3AC, 1.0f);
-    SetAt<f32>(slot, 0x3B0, 1.0f);
-    SetAt<u32>(slot, 0x3B4, 0);
+    // the listener parameters, values and channel gains
+    memset(slot->mInputs, 0, offsetof(AudioSlot, mSpeakerGains) - offsetof(AudioSlot, mInputs));
+    slot->mSpeakerGains[0] = 1.0f;
+    slot->mSpeakerGains[1] = 1.0f;
+    slot->mSpeakerGains[2] = 1.0f;
+    slot->mSpeakerGains[3] = 0.0f;
 
     // room for four events
     SlotEventQueue& q = slot->mEvents;
@@ -262,18 +237,6 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     q.mTail = q.mCount - ((u32)q.mCount >= 4 ? 4 : 0);
 }
 
-// the slot's list of nodes (AudioSlot +0x228): a circular list through a sentinel
-struct SlotNode {
-    SlotNode* mPrev;
-    SlotNode* mNext;
-    u8 mData[1];  // 0x10
-};
-struct SlotNodeList {
-    SlotNode* mFirst;     // 0x00
-    SlotNode* mEnd;       // 0x08, the sentinel
-    SlotNode* mSentinel[2];  // 0x10 (prev, next)
-    s32 mCount;           // 0x20
-};
 void DestroySlotNodeData(void* data) __asm__("Fn_7100B6E97C");  // 0x7100B6E97C
 
 // a {count, capacity, data} array that is moved by taking the other's buffer
@@ -303,11 +266,6 @@ static inline void MoveOptional(T& dst, u8& dstValid, const T& src, u8 srcValid)
     } else {
         dstValid = 0;
     }
-}
-
-template <typename T>
-static inline T& At(AudioSlot* slot, u32 offset) {
-    return *(T*)((u8*)slot + offset);
 }
 
 struct SlotSourceOpt;
@@ -357,6 +315,9 @@ static inline void DestroyVoices(SlotVoice** items, s32 count) {
         DestroyElement(&items[i]);
 }
 
+// the filters and the two mixes (without the tail padding of the last one)
+static constexpr size_t kFiltersAndMixes = 0x36;
+
 // 0x7100B7244C: dst = move(src), member by member
 void MoveAudioSlot(AudioSlot* dst, AudioSlot* src) {
     s32 id = src->mId;
@@ -376,7 +337,7 @@ void MoveAudioSlot(AudioSlot* dst, AudioSlot* src) {
         dst->mHandle = src->mHandle;
         dst->mHandle2 = src->mHandle2;
         MoveOptional(dst->mListener, dst->mHasListener, src->mListener, src->mHasListener);
-        memcpy((u8*)dst + 0x50, (u8*)src + 0x50, 0xC0);
+        memcpy(&dst->mSeed, &src->mSeed, offsetof(AudioSlot, mEvents) - offsetof(AudioSlot, mSeed));
 
         // the event queue: swap, then empty the source
         SlotEventQueue& dq = dst->mEvents;
@@ -442,14 +403,14 @@ void MoveAudioSlot(AudioSlot* dst, AudioSlot* src) {
         sv.mBegin = sv.mInline.mItems;
         sv.mOnHeap = 0;
 
-        memcpy((u8*)dst + 0x1E0, (u8*)src + 0x1E0, 0x36);
+        memcpy(dst->mFilters, src->mFilters, kFiltersAndMixes);
 
         // listener references
-        At<SlotBuffer>(dst, 0x218).MoveFrom(At<SlotBuffer>(src, 0x218));
+        ((SlotBuffer&)dst->mRefCount).MoveFrom((SlotBuffer&)src->mRefCount);
 
         // the node list
-        SlotNodeList& dl = At<SlotNodeList>(dst, 0x228);
-        SlotNodeList& sl = At<SlotNodeList>(src, 0x228);
+        SlotNodeList& dl = dst->mNodes;
+        SlotNodeList& sl = src->mNodes;
         for (SlotNode *n = dl.mFirst, *end = dl.mEnd; n != end;)
             [[clang::noinline]] n = EraseSlotNode(&dl, n);
         SlotNode* end = dl.mEnd;
@@ -472,7 +433,8 @@ void MoveAudioSlot(AudioSlot* dst, AudioSlot* src) {
         send->mNext = send;
         sl.mEnd->mPrev = sl.mEnd;
 
-        At<u64>(dst, 0x250) = At<u64>(src, 0x250);
+        dst->mSoundBits[0] = src->mSoundBits[0];
+        dst->mSoundFlags = src->mSoundFlags;
         for (s32 i = 0; i < 20; i++) {
             SlotSoundLevel& d = dst->mSoundLevels[i];
             SlotSoundLevel& s = src->mSoundLevels[i];
@@ -485,12 +447,11 @@ void MoveAudioSlot(AudioSlot* dst, AudioSlot* src) {
                 d.mValid = 0;
             }
         }
-        memcpy((u8*)dst + 0x348, (u8*)src + 0x348, 0x40);
-        At<SlotBuffer>(dst, 0x388).MoveFrom(At<SlotBuffer>(src, 0x388));
-        At<SlotBuffer>(dst, 0x398).MoveFrom(At<SlotBuffer>(src, 0x398));
+        memcpy(dst->mInputs, src->mInputs, sizeof(dst->mInputs));
+        ((SlotBuffer&)dst->mValues).MoveFrom((SlotBuffer&)src->mValues);
+        ((SlotBuffer&)dst->mChannelGains).MoveFrom((SlotBuffer&)src->mChannelGains);
     } else {
-        memcpy((u8*)dst + 0x1E0, (u8*)src + 0x1E0, 0x36);
+        memcpy(dst->mFilters, src->mFilters, kFiltersAndMixes);
     }
-    At<u64>(dst, 0x3A8) = At<u64>(src, 0x3A8);
-    At<u64>(dst, 0x3B0) = At<u64>(src, 0x3B0);
+    __builtin_memcpy(dst->mSpeakerGains, src->mSpeakerGains, sizeof(dst->mSpeakerGains));
 }

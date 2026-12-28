@@ -7,8 +7,8 @@ inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
 struct Component;
-void ComponentBaseDtor(Component* self) __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
-void BaseDtor(void* self) __asm__("Fn_710011E2D8");           // 0x710011E2D8
+void DestroyComponent(Component* self) __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
+void BaseDtor(void* self) __asm__("Fn_710011E2D8");               // 0x710011E2D8
 
 // --- 0x7100E8DC78 (27 exact copies): forward to vtable slot +0x18, dropping the third argument
 class Forward18 {
@@ -52,10 +52,10 @@ struct BufHolder {
     SharedBuf* mBuf;  // 0x08
 };
 
-void ReleaseBuf(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
+void ReleaseString(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
 
 // 0x71005B5E00
-void ReleaseBuf(BufHolder* h) {
+void ReleaseString(BufHolder* h) {
     if (h->mBuf) {
         if (__atomic_sub_fetch(&h->mBuf->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm
             Free(h->mBuf);  // warm
@@ -74,7 +74,7 @@ void DestroyBufComponent(BufComponent* self)
 // 0x7100BD406C
 void DestroyBufComponent(BufComponent* self) {
     Free(self->mBuffer);
-    ComponentBaseDtor((Component*)self);
+    DestroyComponent((Component*)self);
 }
 
 // --- 0x710049C754 (9 exact copies): copy an asset reference with a value, then lock it

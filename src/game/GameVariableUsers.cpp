@@ -1,4 +1,5 @@
 // Small functions of other components that work with the game variables (game/GameVariables.h). Names are guesses.
+#include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "ui/Component.h"
 
@@ -28,8 +29,8 @@ bool BikeAbility4DB::HasBikeBoostAbility(StateContext* ctx) const {
 
 // --- adding to a variable and showing the change
 struct EntityBase;
-struct KeyValueLists703620 {
-    u32 Lookup(void* world, u32 key) const;  // 0x7100703620
+struct KeyValueLists {
+    u32 Lookup(void* world, u32 key) const __asm__("_ZNK19KeyValueLists7036206LookupEPvj");  // 0x7100703620
 };
 struct VariableDisplay;
 
@@ -46,7 +47,7 @@ enum class ShowChange : u32 {
 
 struct DisplayLinks {
     u8 _00[0x20];
-    const KeyValueLists703620* mLinks;  // 0x20
+    const KeyValueLists* mLinks;  // 0x20
 };
 
 void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRef& variable, ShowChange show,
@@ -64,7 +65,7 @@ void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRe
     } else if (show != ShowChange::kAlways) {
         return;
     }
-    const KeyValueLists703620* links = (*(DisplayLinks**)(world + 0x6F0268))->mLinks;  // cold
+    const KeyValueLists* links = ((DisplayLinks*)((EntityWorld*)world)->mPlayer)->mLinks;  // cold
     if (!links)                                                                             // cold
         return;                                                                             // cold
     void* table = world + 0x38;                                                             // cold

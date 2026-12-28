@@ -27,20 +27,50 @@ struct Props12B45C4 {
 void ReadProps12B45C4(Props12B45C4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71012B45C4");
 
 // 0x71012B45C4
-void ReadProps12B45C4(Props12B45C4* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps12B45C4(Props12B45C4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
+        case 0xCE581237:
+            Fn_71012B1040(&p->mUnk08, in, scope);
+            break;
+        case 0x308891C7:
+            Fn_71012B1040(&p->mUnk18, in, scope);
+            break;
+        case 0xC605C4A7:
+            Fn_71012B1040(&p->mUnk28, in, scope);
+            break;
+        case 0xDA4E90CF:
+            ReadFloat(&p->mUnk38, in, scope);
+            break;
         case 0x8DF4BC93:
             ReadFloat(&p->mUnk3C, in, scope);
+            break;
+        case 0x879C632A:
+            ReadFloat(&p->mUnk40, in, scope);
+            break;
+        case 0x5EA51667:
+            ReadFloat(&p->mUnk44, in, scope);
             break;
         case 0x005C300B:
             ReadFloat(&p->mUnk48, in, scope);
             break;
-        case 0xCE581237:
-            Fn_71012B1040(&p->mUnk08, in, scope);
+        case 0xD5804B2A:
+            ReadFloat(&p->mUnk4C, in, scope);
+            break;
+        case 0x53A4A328:
+            ReadFloat(&p->mUnk50, in, scope);
+            break;
+        case 0x7C52D839:
+            ReadFloat(&p->mUnk54, in, scope);
+            break;
+        case 0xEF1F7FDF:
+            ReadFloat(&p->mUnk58, in, scope);
             break;
         case 0x5E776628:
             ReadFloat(&p->mUnk5C, in, scope);
@@ -48,42 +78,15 @@ void ReadProps12B45C4(Props12B45C4* p, CInputStream& in, const LooseDataScope& s
         case 0xB4413710:
             ReadFloat(&p->mUnk60, in, scope);
             break;
-        case 0x30BD0290:
-            ReadFloat(&p->mUnk68, in, scope);
-            break;
-        case 0xDA4E90CF:
-            ReadFloat(&p->mUnk38, in, scope);
-            break;
-        case 0x7C52D839:
-            ReadFloat(&p->mUnk54, in, scope);
-            break;
-        case 0x879C632A:
-            ReadFloat(&p->mUnk40, in, scope);
-            break;
-        case 0xEF1F7FDF:
-            ReadFloat(&p->mUnk58, in, scope);
-            break;
-        case 0xC605C4A7:
-            Fn_71012B1040(&p->mUnk28, in, scope);
-            break;
-        case 0x53A4A328:
-            ReadFloat(&p->mUnk50, in, scope);
-            break;
         case 0xA18DF252:
             ReadFloat(&p->mUnk64, in, scope);
             break;
-        case 0x308891C7:
-            Fn_71012B1040(&p->mUnk18, in, scope);
-            break;
-        case 0xD5804B2A:
-            ReadFloat(&p->mUnk4C, in, scope);
-            break;
-        case 0x5EA51667:
-            ReadFloat(&p->mUnk44, in, scope);
+        case 0x30BD0290:
+            ReadFloat(&p->mUnk68, in, scope);
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

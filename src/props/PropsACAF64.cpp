@@ -5,9 +5,9 @@
 void ReadPropsACB040(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACB040");
 
 struct PropsACAF64 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mProps18[0x1];     // 0x18
 };
 
 void ReadPropsACAF64(PropsACAF64* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACAF64");
@@ -23,11 +23,11 @@ void ReadPropsACAF64(PropsACAF64* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 8
                 ReadIdAndGuid(&tmp, in);  // count 8
-                p->mUnk00 = tmp;  // count 8
+                p->mIdGuid00 = tmp;  // count 8
             }
             break;  // count 8
         case 0x952EB928:
-            ReadPropsACB040(&p->mUnk18, in, scope);  // count 32
+            ReadPropsACB040(&p->mProps18, in, scope);  // count 32
             break;  // count 32
         default:
             in.Skip(size);  // count 4

@@ -3,13 +3,13 @@
 #include "stream/PropertyCurve.h"
 
 struct Props9991FC {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    f32 mUnk60;          // 0x60
-    f32 mUnk64;          // 0x64
-    f32 mUnk68;          // 0x68
-    f32 mUnk6C;          // 0x6C
-    f32 mUnk70;          // 0x70
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    f32 mUnk60;            // 0x60
+    f32 mUnk64;            // 0x64
+    f32 mUnk68;            // 0x68
+    f32 mUnk6C;            // 0x6C
+    f32 mUnk70;            // 0x70
 };
 
 void ReadProps9991FC(Props9991FC* p, CInputStream& in, const LooseDataScope& scope);
@@ -25,13 +25,13 @@ void ReadProps9991FC(Props9991FC* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk70, in, scope);  // count 1620
             break;  // count 1620
         case 0xCE5990A8:
-            ReadCurveInto(&p->mUnk30, in, scope);  // count 2963
+            ReadCurveInto(&p->mCurve30, in, scope);  // count 2963
             break;  // count 2963
         case 0xE00E0695:
             ReadFloat(&p->mUnk60, in, scope);  // count 2962
             break;  // count 2962
         case 0x1D9C6462:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 2962
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 2962
             break;  // count 2962
         case 0x7C29BA1A:
             ReadFloat(&p->mUnk64, in, scope);  // count 2962

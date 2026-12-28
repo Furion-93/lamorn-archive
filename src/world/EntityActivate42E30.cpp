@@ -1,7 +1,7 @@
 // Puts an entity and its linked entities into state 3 (unless it is in state 4). Names are guesses.
 #include "game/EntityWorld.h"
 
-struct StatefulEntity42E30 {
+struct StatefulEntity {
     void* mVtbl;
     u8 mUnk08[0x10];
     u32 mHandle;       // 0x18
@@ -14,11 +14,11 @@ struct StatefulEntity42E30 {
     u8 mUnkB8[0x1BE - 0xB8];
     u16 mUnk1BE;       // 0x1BE
 
-    void Activate(EntityWorld* world);  // 0x7100042E30
+    void Activate(EntityWorld* world) __asm__("_ZN19StatefulEntity42E308ActivateEP11EntityWorld");  // 0x7100042E30
 };
 
 // 0x7100042E30
-void StatefulEntity42E30::Activate(EntityWorld* world) { // hot
+void StatefulEntity::Activate(EntityWorld* world) { // hot
     mUnk1BE = 0;
     if (mState == 3) {
     } else if (mState == 4) {
@@ -29,9 +29,9 @@ void StatefulEntity42E30::Activate(EntityWorld* world) { // hot
 #pragma nounroll
     for (u32 *it = mLinks, *end = it + mLinkCount; it != end; ++it) {
         u32 handle = *it;
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
-        StatefulEntity42E30* e = (StatefulEntity42E30*)world->mEntries[handle & 0x1FFFF].mEntity;
+        StatefulEntity* e = (StatefulEntity*)world->mEntries[SlotOf(handle)].mEntity;
         if (!e || e->mHandle != handle || e->mState == 3)
             continue;
         e->mState = 3;

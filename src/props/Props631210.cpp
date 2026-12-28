@@ -4,7 +4,7 @@
 
 struct Props631210 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
+    StreamString mString08;  // 0x08
 };
 
 void ReadProps631210(Props631210* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100631210");
@@ -17,7 +17,7 @@ void ReadProps631210(Props631210* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x7286E37D:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         default:
             in.Skip(size);  // count 1

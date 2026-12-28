@@ -11,18 +11,18 @@ void ReadProperties5D7D38(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props8C01AC {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];  // 0x08
-    u8 mUnk34[0x8];   // 0x34
-    u8 mUnk3C[0x8];   // 0x3C
-    u8 mUnk44[0x20];  // 0x44
-    f32 mUnk64;       // 0x64
-    f32 mUnk68;       // 0x68
-    f32 mUnk6C;       // 0x6C
-    u32 mUnk70;       // 0x70
-    f32 mUnk74;       // 0x74
-    bool mUnk78;      // 0x78
-    bool mUnk79;      // 0x79
-    bool mUnk7A;      // 0x7A
+    u8 mProps08[0x2C];  // 0x08
+    u8 mProps34[0x8];   // 0x34
+    u8 mProps3C[0x8];   // 0x3C
+    u8 mProps44[0x20];  // 0x44
+    f32 mUnk64;         // 0x64
+    f32 mUnk68;         // 0x68
+    f32 mUnk6C;         // 0x6C
+    u32 mUnk70;         // 0x70
+    f32 mUnk74;         // 0x74
+    bool mUnk78;        // 0x78
+    bool mUnk79;        // 0x79
+    bool mUnk7A;        // 0x7A
 };
 
 void ReadProps8C01AC(Props8C01AC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008C01AC");
@@ -35,7 +35,7 @@ void ReadProps8C01AC(Props8C01AC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x67E932EC:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0xD973AB7E:
             ReadLongValue(&p->mUnk70, in, scope);
@@ -50,13 +50,13 @@ void ReadProps8C01AC(Props8C01AC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk7A, in, scope);
             break;
         case 0xDF9AEBD9:
-            ReadProperties5D7D38(&p->mUnk44, in, scope);
+            ReadProperties5D7D38(&p->mProps44, in, scope);
             break;
         case 0xC7724052:
-            ReadProperties450F94(&p->mUnk34, in, scope);
+            ReadProperties450F94(&p->mProps34, in, scope);
             break;
         case 0xFFEF10E1:
-            ReadProperties450F94(&p->mUnk3C, in, scope);
+            ReadProperties450F94(&p->mProps3C, in, scope);
             break;
         case 0x78AB6BA2:
             ReadBool(&p->mUnk79, in, scope);

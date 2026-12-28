@@ -1,33 +1,11 @@
-// Component setup: drops the stale entries of its link list, reads three handles from its parameter
-// set (a missing one defers the setup to the world's update queue), four more through a small
-// {key, destination, required} table, then registers callbacks on three linked entities (each found
-// by a handle whose entity type equals the parameter key), sets up the member at +0x58 and copies a
-// scaled value of the first entity's data. Names are guesses.
+// A component is activated. It drops the links that are not kept and looks up the other components of its entity:
+// navigation, targeting and move state (when one is missing it is activated later) and four that may be missing.
+// Then it has itself called by the script, the restarter and the avoider, sets up its part at +0x58 and starts with
+// a scaled value from the properties of the navigation. Names are guesses.
 // Status M (tools/synth/InitBF8824.py: REAL-EQUAL 93 %, 13/13 breaks caught): the original keeps each
-// lookup key in a register and lays the stale-entry loop out after the first lookup.
-#include "game/EntityWorld.h"
-#include "game/components/InitB15DC0.h"
-
-struct Entry {
-    u8 _00[0x28];
-    u8 mFlags;  // 0x28, bit 1: keep
-    u8 _29[7];
-};
-
-struct EntryVector {
-    u8 _00[0x10];
-    s32 mCount;     // 0x10
-    s32 mCapacity;  // 0x14
-    Entry* mData;   // 0x18
-
-    Entry* Erase(Entry* first, Entry* last) __asm__(
-        "_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");  // 0x7100407060
-};
-
-struct Owner {
-    u8 _00[0x40];
-    EntryVector mEntries;  // 0x40
-};
+// lookup key in a register and lays the loop over the links out after the first lookup.
+#include "game/ComponentCallbacks.h"
+#include "unk/ParamSet.h"
 
 struct Config {
     u8 _00[0xB6];
@@ -39,47 +17,31 @@ struct Data {
     f32 mValue;  // 0x100
 };
 
-
-// a bound callback: {object, function, 0, 0}
-struct BoundCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;
-};
-
-
-void AddIdCallback(EntityBase* owner, const BoundCallback& cb, u32 id) __asm__(
-    "_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
-void AddCallbackBF8824(EntityBase* owner, const BoundCallback& cb) __asm__(
-    "_ZN20CallbackHolder5E92E811AddCallbackERK14InlineCallback");  // 0x71005E92E8
-void AddCallback3AFF20(EntityBase* owner, const BoundCallback& cb) __asm__("Fn_71003AFF20");  // 0x71003AFF20
 void Setup(void* obj, EntityWorld* world, u32 id, s32 index, u8 mode, f32 a, f32 b) __asm__(
     "Fn_71006A22B8");  // 0x71006A22B8
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
 
 extern "C" void Fn_7100BF8FB8();
 extern "C" void Fn_7100F5E8D8();
 extern "C" void Fn_7100F5E918();
 extern const f32 g_71013BE790;
 
-struct ObjBF8824 {
+struct ComponentBF8824 {
     u8 _00[0x10];
-    Owner* mOwner;    // 0x10
+    ComponentDef* mDef;    // 0x10
     u8 _18[0x20 - 0x18];
-    ParamsB15DC0* mParams;  // 0x20
+    const ParamSet* mEntity;  // 0x20
     u8 _28[0x30 - 0x28];
     Config* mConfig;  // 0x30
     u8 _38[0x58 - 0x38];
     u8 mSetup[0x148 - 0x58];  // 0x58
     f32 mValueA;            // 0x148
     u8 _14C[0x188 - 0x14C];
-    u32 mHandleA;           // 0x188
+    u32 mNavigation;           // 0x188
     u32 mHandleD;           // 0x18C
     u32 mHandleE;           // 0x190
-    u32 mHandleB;           // 0x194
+    u32 mTargeting;           // 0x194
     u32 mHandleF;           // 0x198
-    u32 mHandleC;           // 0x19C
+    u32 mMoveState;           // 0x19C
     u32 mHandleG;           // 0x1A0
     f32 mValueB;            // 0x1A4
 };
@@ -90,70 +52,52 @@ struct ParamSlot {
     bool mRequired;
 };
 
-static inline EntityBase* Find(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == 0xFFFFFFFF)
-        return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != type)
-        return nullptr;
-    return e;
-}
-
-void InitBF8824(ObjBF8824* self, EntityWorld* world) __asm__("fn_7100BF8824");
+void Activate(ComponentBF8824* self, EntityWorld* world) __asm__("fn_7100BF8824");
 
 // 0x7100BF8824
-void InitBF8824(ObjBF8824* self, EntityWorld* world) {  // hot
-    Owner* owner = self->mOwner;
-    if (owner->mEntries.mCount != 0) {
-        Entry* it = owner->mEntries.mData;
-        do {
-            if (!(it->mFlags & 2))
-                it = owner->mEntries.Erase(it, it + 1);  // cold
-            else
-                it++;
-        } while (it != owner->mEntries.mData + owner->mEntries.mCount);
-    }
-    ParamsB15DC0* params = self->mParams;
-    if ((self->mHandleA = params->Get(0x228A335D)) == 0xFFFFFFFF ||
-        (self->mHandleB = params->Get(0x2095A979)) == 0xFFFFFFFF ||
-        (self->mHandleC = params->Get(0xA60A6693)) == 0xFFFFFFFF) {
-        QueueUpdate((u8*)world + 0x38, self, nullptr);
+void Activate(ComponentBF8824* self, EntityWorld* world) {  // hot
+    DropUnkeptLinks(self->mDef);
+    const ParamSet* entity = self->mEntity;
+    if ((self->mNavigation = entity->Lookup(kTypeNavigation)) == kNullHandle ||
+        (self->mTargeting = entity->Lookup(kTypeTargeting)) == kNullHandle ||
+        (self->mMoveState = entity->Lookup(kTypeMoveState)) == kNullHandle) {
+        ActivateLater(world->mObjectTable, self, nullptr);
         return;
     }
     {
         ParamSlot slots[4] = {
-        {0x97422C3F, &self->mHandleD, false},
-        {0x51422A18, &self->mHandleE, false},
-        {0x49ECFCA2, &self->mHandleF, false},
-        {0xC8308724, &self->mHandleG, false},
-    };
-    for (s32 i = 0; i < 4; i++) {
-        if (slots[i].mKey != 0)
-            *slots[i].mDst = params->Get(slots[i].mKey);
-        if (slots[i].mRequired && *slots[i].mDst == 0xFFFFFFFF)
-            break;
+            {0x97422C3F, &self->mHandleD, false},
+            {0x51422A18, &self->mHandleE, false},
+            {0x49ECFCA2, &self->mHandleF, false},
+            {0xC8308724, &self->mHandleG, false},
+        };
+        for (s32 i = 0; i < 4; i++) {
+            if (slots[i].mKey != 0)
+                *slots[i].mDst = entity->Lookup(slots[i].mKey);
+            if (slots[i].mRequired && *slots[i].mDst == 0xFFFFFFFF)
+                break;
+        }
     }
-    }
-    params = self->mParams;
-    if (EntityBase* e = Find(world, params->Get(0x8F6C4769), 0x8F6C4769)) {
+    entity = self->mEntity;
+    if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeScript), kTypeScript)) {
         BoundCallback cb = {self, (void*)&Fn_7100BF8FB8, 0, 0};
-        AddIdCallback(e, cb, 1);
+        AddScriptCallback(e, cb, 1);
     }
-    if (EntityBase* e = Find(world, params->Get(0x7DB10F4C), 0x7DB10F4C)) {
+    if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeRestarter), kTypeRestarter)) {
         BoundCallback cb = {self, (void*)&Fn_7100F5E8D8, 0, 0};
-        AddCallback3AFF20(e, cb);
+        AddRestartCallback(e, cb);
     }
-    if (EntityBase* e = Find(world, params->Get(0x444959AD), 0x444959AD)) {
+    if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeAvoider), kTypeAvoider)) {
         BoundCallback cb = {self, (void*)&Fn_7100F5E918, 0, 0};
-        AddCallbackBF8824(e, cb);
+        AddAvoiderCallback(e, cb);
     }
     u8 mode = self->mConfig->mMode;
-    ParamsB15DC0* p = self->mParams;
-    const u32* id = p ? (const u32*)((u8*)p + 0x18) : &kParamDefault;
+    const ParamSet* p = self->mEntity;
+    const u32* id = p ? &p->mUnk18 : &kParamDefault;
     Setup(self->mSetup, world, *id, -1, mode, 0.0f, 3.40282347e+38f);
-    EntityBase* e = world->mEntries[self->mHandleA & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(self->mNavigation)].mEntity;
     e->GetTypeId();
-    f32 v = (*(Data**)((u8*)e + 0x30))->mValue * g_71013BE790;
+    f32 v = ((Data*)e->mProps)->mValue * g_71013BE790;
     self->mValueB = v;
     self->mValueA = v;
 }

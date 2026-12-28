@@ -3,17 +3,18 @@
 #include "jobs/Job.h"
 #include "util/Heap.h"
 
-void DestroyJobBase2E7200(JobBase* job) __asm__("_ZN7JobBaseD2Ev");  // --- 0x710050785C
+void DestroyJobBase(JobBase* job) __asm__("_ZN7JobBaseD2Ev");  // --- 0x710050785C
 
-void DestroyJobPtrRange2E7200(JobBase** begin, JobBase** end);  // 0x71002E7200
+void DestroyJobPtrRange(JobBase** begin, JobBase** end)
+    __asm__("_Z24DestroyJobPtrRange2E7200PP7JobBaseS1_");  // 0x71002E7200
 
 // 0x71002E7200
-void DestroyJobPtrRange2E7200(JobBase** begin, JobBase** end) {  // hot 10000
+void DestroyJobPtrRange(JobBase** begin, JobBase** end) {  // hot 10000
 #pragma nounroll
     for (; begin != end; ++begin) {  // hot
         if (JobBase* job = *begin) {
             *begin = nullptr;  // warm 500
-            DestroyJobBase2E7200(job);  // warm 500
+            DestroyJobBase(job);  // warm 500
             Allocator* owner = gHeapRegions.owners[((uintptr_t)job - gHeapRegions.base) >> 20];  // warm 500
             owner = owner ? owner : gDefaultAllocator;  // warm 500
             if (owner)  // warm 500

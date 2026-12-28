@@ -9,21 +9,21 @@ struct Counted {
     s32 mCount;  // 0x08
 };
 
-struct Triple5FBDE8 {
+struct Triple {
     u64 mA;         // 0x00
     Counted* mRef;  // 0x08
     u64 mC;         // 0x10
 };
 
-struct Holder5FBDE8 {
+struct Holder {
     u8 _00[0x30];
-    Triple5FBDE8 mValue;  // 0x30
+    Triple mValue;  // 0x30
 
-    void Assign(const Triple5FBDE8& o);  // 0x71005FBDE8
+    void Assign(const Triple& o) __asm__("_ZN12Holder5FBDE86AssignERK12Triple5FBDE8");  // 0x71005FBDE8
 };
 
 // 0x71005FBDE8
-void Holder5FBDE8::Assign(const Triple5FBDE8& o) {
+void Holder::Assign(const Triple& o) {
     Counted* old = mValue.mRef;
     Counted* ref = o.mRef;
     if (old && old == ref) {

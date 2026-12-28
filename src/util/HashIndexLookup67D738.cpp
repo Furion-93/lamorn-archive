@@ -1,4 +1,5 @@
 // Finds a name in a table of FNV-1a name hashes and returns its index, if present. Names are guesses.
+#include "util/NameHash.h"
 #include "util/String.h"
 
 struct HashTable {
@@ -32,13 +33,13 @@ OptIndex FindNameIndex(Owner* o, const String* name) {
     HashTable* table = o->mInner->mTable;
     if (!table)
         return {0, false};
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
     s32 n = (s32)name->mLength;
     if (n > 0) {
         const u8* p = (const u8*)name->mData;
 #pragma nounroll
         do {
-            hash = (hash ^ *p++) * 0x01000193;  // cold
+            hash = FnvStep(hash, *p++);  // cold
         } while (--n != 0);
     }
     s32 index = -1;

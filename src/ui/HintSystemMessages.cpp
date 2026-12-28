@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // CHintSystem::HandleMessage: see include/ui/HintSystemComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/HintSystemComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/FilteredConnections.h"
@@ -80,7 +81,6 @@ inline void TextComponent::SetPage(u32 page) {
     }
 }
 
-static constexpr u32 kTypeText = 0x38ACAAF1;
 
 // PostHudMessage, inline
 [[gnu::always_inline]] static inline void PostHudMessageInline(StateContext* ctx, HudMessage* message) {

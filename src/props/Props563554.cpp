@@ -5,11 +5,11 @@
 void ReadProps563678(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100563678");
 
 struct Props563554 {
-    u8 mUnk00[0xC8];   // 0x00
-    u8 mUnkC8[0xC8];   // 0xC8
-    u8 mUnk190[0xC8];  // 0x190
-    u32 mUnk258;       // 0x258
-    u32 mUnk25C;       // 0x25C
+    u8 mProps00[0xC8];   // 0x00
+    u8 mPropsC8[0xC8];   // 0xC8
+    u8 mProps190[0xC8];  // 0x190
+    u32 mUnk258;         // 0x258
+    u32 mUnk25C;         // 0x25C
 };
 
 void ReadProps563554(Props563554* p, CInputStream& in, const LooseDataScope& scope);
@@ -22,13 +22,13 @@ void ReadProps563554(Props563554* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x0B991AF7:
-            ReadProps563678(&p->mUnkC8, in, scope);
+            ReadProps563678(&p->mPropsC8, in, scope);
             break;
         case 0x0216D31F:
-            ReadProps563678(&p->mUnk190, in, scope);
+            ReadProps563678(&p->mProps190, in, scope);
             break;
         case 0x9508E1B0:
-            ReadProps563678(&p->mUnk00, in, scope);
+            ReadProps563678(&p->mProps00, in, scope);
             break;
         case 0x42DA7345:
             ReadLongValue(&p->mUnk25C, in, scope);  // count 1

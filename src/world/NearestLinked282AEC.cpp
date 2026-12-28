@@ -14,8 +14,6 @@ static constexpr u32 kLinkPoint = 0xAE028CFC;
 static constexpr u32 kTypeLine = 0x392DCDF1;
 static constexpr u32 kTypePoints = 0xCD85A847;
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-
 struct PointPayload {
     enum Mode : s32 { kNearestToPlayer = 1 };
 
@@ -38,13 +36,13 @@ struct OptionalPoint {
         return *this;
     }
 
-    void Set(const PlaceVec3& value) {
+    void Set(const Vec3& value) {
         mValue = value;
         if (!mHasValue)
             mHasValue = true;
     }
 
-    PlaceVec3 mValue;
+    Vec3 mValue;
     bool mHasValue;  // 0x0C
 };
 
@@ -69,11 +67,11 @@ template <typename T>
     return (T*)e;
 }
 
-[[gnu::always_inline]] static inline PlaceVec3 GetNearestOnLine(const LineComponent* line, PlaceVec3 to) {
+[[gnu::always_inline]] static inline Vec3 GetNearestOnLine(const LineComponent* line, Vec3 to) {
     const EntityPlace* place = GetPlace(line->mEntity);
     f32 length = line->mLength;
-    PlaceVec3 a = place->mPosition;
-    PlaceVec3 b = {a.x + Product(length, place->mToWorld[0][2]), a.y + Product(length, place->mToWorld[1][2]),
+    Vec3 a = place->mPosition;
+    Vec3 b = {a.x + Product(length, place->mToWorld[0][2]), a.y + Product(length, place->mToWorld[1][2]),
                    a.z + Product(length, place->mToWorld[2][2])};
     AudioVec3 d = {b.x - a.x, b.y - a.y, b.z - a.z};
     AudioVec3 n = CanNormalize(d) ? NormalizedInline(d) : AudioVec3{0.0f, 0.0f, 0.0f};
@@ -102,7 +100,7 @@ OptionalPoint FindLinkedPoint(CEntityComponent* self, EntityWorld* world) {
             const EntityInfo* player = GetPlayer(world);
             if (!player)
                 break;
-            PlaceVec3 to = GetPlace(player)->mPosition;
+            Vec3 to = GetPlace(player)->mPosition;
             if (auto* line = FindPart<LineComponent>(world, entity, kTypeLine)) {
                 if (!(__builtin_fabsf(line->mLength) < kEpsilon)) {
                     point.Set(GetNearestOnLine(line, to));

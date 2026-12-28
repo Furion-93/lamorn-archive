@@ -1,8 +1,7 @@
 // Appends an entry of three optionals (a word, a 16-byte value and a string) to an inline array,
 // moving them out of the source. Names are guesses.
 #include "types.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
+#include "util/EmptyText.h"
 
 struct String {
     const char* mData;  // 0x00
@@ -14,7 +13,7 @@ struct Value16 {
     u32 mWords[4];
 };
 
-struct EntryFD82E4 {
+struct Entry {
     u64 mId;         // 0x00
     bool mHasId;     // 0x08
     Value16 mValue;  // 0x0C
@@ -23,7 +22,7 @@ struct EntryFD82E4 {
     bool mHasName;   // 0x38
     u8 _39[0x40 - 0x39];
 
-    EntryFD82E4(EntryFD82E4&& o) {
+    Entry(Entry&& o) {
         mHasId = o.mHasId;
         if (o.mHasId)
             mId = o.mId;
@@ -42,21 +41,21 @@ struct EntryFD82E4 {
     }
 };
 
-struct EntriesFD82E4 {
-    s32 mCount;               // 0x00
-    EntryFD82E4 mItems[1];    // 0x08, the real length is not known
+struct Entries {
+    s32 mCount;       // 0x00
+    Entry mItems[1];  // 0x08, the real length is not known
 
-    void Push(EntryFD82E4&& e);  // 0x7100FD82E4
+    void Push(Entry&& e) __asm__("_ZN13EntriesFD82E44PushEO11EntryFD82E4");  // 0x7100FD82E4
 };
 
 void* operator new(size_t, void* p) noexcept;
 
 // 0x7100FD82E4
-void EntriesFD82E4::Push(EntryFD82E4&& src) {
-    EntryFD82E4* items = mItems;
+void Entries::Push(Entry&& src) {
+    Entry* items = mItems;
     asm("" : "+r"(items));
-    EntryFD82E4* slot = &items[mCount];
+    Entry* slot = &items[mCount];
     asm("" : "+r"(slot));
-    new (slot) EntryFD82E4(static_cast<EntryFD82E4&&>(src));  // inline EntryFD82E4
+    new (slot) Entry(static_cast<Entry&&>(src));  // inline Entry
     ++mCount;
 }

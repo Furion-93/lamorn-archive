@@ -19,7 +19,7 @@ struct JumpComponent {
     u8 mHandler[0x6F8 - 0x88];    // 0x088
     MessageListener* mListeners;  // 0x6F8
 
-    // OwnerEF0D78::Notify (0x7100EF0D78) inline
+    // Owner::Notify (0x7100EF0D78) inline
     [[gnu::always_inline]] void Notify(void* a, u32 b, void* c, f32 d) {
         for (MessageListener* l = mListeners; l;) {
             MessageListener* next = l->mNext;

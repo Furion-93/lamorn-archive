@@ -6,30 +6,27 @@
 AllocSize MeasurePropsC89880(CInputStream& in);
 
 // 0x7100C89880
-AllocSize MeasurePropsC89880(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsC89880(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xC11CA47D:
-            r = MeasureNothing41DBE0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRare(MeasureNothing41DBE0(in));  // count 1000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }
-    if (acc.mSize == 0)
-        return {0x8, 0x68};
-    AllocSize res;
-    res.mAlign = acc.mAlign > 0x8 ? acc.mAlign : 0x8;
-    res.mSize = ((0x68 + acc.mAlign - 1) & -acc.mAlign) + acc.mSize;
-    return res;
+    u64 size = 0x68;
+    u64 align = 0x8;
+    if (acc.mSize != 0) {
+        align = acc.mAlign > 0x8 ? acc.mAlign : 0x8;  // count 300000000
+        size = ((0x68 + acc.mAlign - 1) & -acc.mAlign) + acc.mSize;  // count 300000000
+    }
+    return {align, size};
 }

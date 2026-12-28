@@ -3,11 +3,11 @@
 // MenuItem, which links to it. It is either the bounds of the linked texts and images, which every tick works out
 // again, or a rectangle or circle around the entity. Names are guesses, except where the hashes of properties are
 // given.
+#include "game/ComponentTypes.h"
 #include "ui/Ticker.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 
-static constexpr u32 kTypeMenuItemArea = 0x013DAAAC;
 
 struct AreaRectangle {
     u8 _00[8];

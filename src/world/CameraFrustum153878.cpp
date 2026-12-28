@@ -3,9 +3,7 @@
 // corners of the frustum are built anew. Names are guesses. The port changes two lines of this file (PORT in
 // port/tools/x86_src.py).
 #include "camera/View.h"
-
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");  // 1 / 2pi
-extern const f32 kTwoPi __asm__("g_71013BE478");     // 2pi
+#include "math/Constants.h"
 
 extern "C" f32 tanf(f32 x);
 
@@ -28,7 +26,7 @@ void UpdateMainView(MainView* self, EntityWorld* world) {
     else
         handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
     f32 aspect = camera->mAspect;
-    CameraEntity* entity = (CameraEntity*)world->mEntries[*handle & 0x1FFFF].mEntity;
+    CameraEntity* entity = (CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity;
     f32 near = entity->mNear;
     fov = fov + entity->mFov;
     f32 turns = (f32)(s32)(fov * kInvTwoPi);
@@ -70,7 +68,7 @@ void UpdateMainView(MainView* self, EntityWorld* world) {
         s32 corners = frustum.mCornerCount;
         self->mFrustum.mCornerCount = corners;
         if (corners)
-            __builtin_memcpy(self->mFrustum.mCorners, frustum.mCorners, (u64)corners * sizeof(ViewVec3));
+            __builtin_memcpy(self->mFrustum.mCorners, frustum.mCorners, (u64)corners * sizeof(Vec3));
     }
     self->mFrustum.mPlaneMask = frustum.mPlaneMask;
 }

@@ -3,6 +3,7 @@
 // config, a pool of hardware voices (VoiceSlot + nn::audio::VoiceType), sub mixes and the playing
 // sounds. Layout from its update and shutdown functions; names are guesses (there are no strings).
 #include "audio/SharedArray.h"
+#include "main/TickInfo.h"
 #include "util/Heap.h"
 #include "util/UniquePtr.h"
 #include "shutdown/Shutdown.h"
@@ -100,13 +101,6 @@ struct Result {
 Result RequestUpdateAudioRenderer(AudioRendererHandle handle, const AudioRendererConfig* config);
 }  // namespace nn::audio
 
-// system tick frequency, filled on first use (also in src/game/GameSystem.cpp)
-struct TickInfo {
-    s64 frequency;       // 0x00
-    s64 ticksPerUsec;    // 0x08
-    f32 secondsPerTick;  // 0x10
-};
-extern TickInfo gTickInfo;               // 0x710182A040
 bool InitTickInfo(TickInfo* info);       // 0x710097C9C8
 
 struct AudioEngine;
@@ -235,12 +229,29 @@ struct SoundHeapPtr {
     void* mPtr;
 };
 
-// per-bus send of a sound: {enabled, bus id, unused, gain}
+// a biquad filter (type < 11; 5, 6, 7 and 10 do nothing without gain)
+struct MixerFilter {
+    u32 mType;
+    f32 mFrequency;
+    f32 mQ;
+    f32 mGain;
+};
+
+// a filter of a sound as its voices were set to, none at first
+struct SoundFilter : MixerFilter {
+    SoundFilter() {
+        mType = 0xFFFFFFFF;
+        mFrequency = 0.0f;
+        mQ = 0.0f;
+        mGain = 0.0f;
+    }
+};
+
+// a send of a sound to a bus, for its voices' mixes 2..5
 struct SoundSend {
-    u8 mEnabled = 0;
-    s32 mBus = -1;
-    u32 unk08 = 0;
-    f32 mGain = 1.0f;
+    s32 mBus = -1;               // -1: none
+    f32 mGains[2] = {0.0f, 1.0f};
+    u8 mFixed = 0;               // 1: not scaled by the range
 };
 
 // a playing sound, 0x160 bytes; handle = generation << 16 | index in AudioEngine::mSounds.
@@ -252,7 +263,6 @@ struct Sound {
     static constexpr u32 kSilent = 0x200;
     static constexpr u32 kStopping = 0x2000;
     static constexpr u32 kNoLimit = 0x3800;
-
 
     struct VoiceRange {
         s32* b;
@@ -276,14 +286,14 @@ struct Sound {
     u32 unk04;
     s32 mVoiceCount;       // 0x08
     s32 unk0C;
-    s32 unk10;
-    s32 mVoiceBuf[7];      // 0x14
-    s32 unk30 = 0;
-    u32 unk34 = 0;
-    SoundHeapPtr mHeapData = {nullptr};   // 0x38
-    s32* mVoices = mVoiceBuf;     // 0x40, indices into AudioEngine::mVoiceSlots
-    TSharedPtr<SoundSource> mSource;  // 0x48
-    s32 mVoicesUsed = 0;   // 0x58, hardware voices this sound needs
+    s32 mVoiceInlineCount;               // 0x10
+    s32 mVoiceBuf[7];                    // 0x14
+    s32 mVoiceHeapCount = 0;             // 0x30
+    u32 mVoiceHeapCapacity = 0;          // 0x34
+    SoundHeapPtr mHeapData = {nullptr};  // 0x38
+    s32* mVoices = mVoiceBuf;            // 0x40, indices into AudioEngine::mVoiceSlots
+    TSharedPtr<SoundSource> mSource;     // 0x48
+    s32 mVoicesUsed = 0;                 // 0x58, hardware voices this sound needs
     u8 unk5C = 0;
     s32 unk60 = 0;
     u8 unk64[4];
@@ -293,36 +303,30 @@ struct Sound {
     SoundHeapPtr mHeapData2 = {nullptr};  // 0xA0
     void* unkA8 = unk68;
     u32 unkB0 = 0;
-    s32 mPriority = 0;     // 0xB4, 0..100
+    s32 mPriority = 0;       // 0xB4, 0..100
     s32 mVoicePriority = 0;  // 0xB8, applied nn::audio priority
-    u32 unkBC = 0;
-    f32 mDuration = 0.0f;  // 0xC0, seconds (a sound that played this long and has no voices ends)
-    u32 mFlags = 0;        // 0xC4
-    s32 mPosition = 0;     // 0xC8, in samples (SoundSource::ToPosition)
-    f32 mPlayTime = 0.0f;  // 0xCC, seconds
+    u32 mSampleRate = 0;     // 0xBC
+    f32 mDuration = 0.0f;    // 0xC0, seconds (a sound that played this long and has no voices ends)
+    u32 mFlags = 0;          // 0xC4
+    s32 mPosition = 0;       // 0xC8, in samples (SoundSource::ToPosition)
+    f32 mPlayTime = 0.0f;    // 0xCC, seconds
     u32 unkD0 = 0;
-    u32 mPlayed = 0;       // 0xD4, position when the sound was killed
-    f32 mTime = 0.0f;      // 0xD8
-    s32 unkDC = -1;
-    u32 unkE0 = 0;
-    f32 unkE4 = 1.0f;
-    SoundSend mSends[3];   // 0xE8
-    u8 unk118 = 0;
-    f32 unk11C[2] = {1.0f, 1.0f};
-    f32 mVolume = 1.0f;    // 0x124
-    u8 unk128 = 0;
-    s32 unk12C = -1;
-    u64 unk130 = 0;
-    u32 unk138 = 0;
-    s32 unk13C = -1;
-    u64 unk140 = 0;
-    s32 unk148 = 0;
-    TSharedPtr<s32> mLimit;  // 0x150, {limit, playing}
+    u32 mPlayed = 0;            // 0xD4, position when the sound was killed
+    f32 mTime = 0.0f;           // 0xD8
+    SoundSend mSends[4];        // 0xDC
+    f32 mAppliedVolume = 1.0f;  // 0x11C, what the voices were set to
+    f32 mAppliedPitch = 1.0f;   // 0x120
+    f32 mVolume = 1.0f;         // 0x124
+    u8 mAppliedMuted = 0;       // 0x128
+    SoundFilter mFilters[2];    // 0x12C
+    TSharedPtr<s32> mLimit;     // 0x150, {limit, playing}
 };
 OFFSET_ASSERT(Sound, mSource, 0x48);
 OFFSET_ASSERT(Sound, mPriority, 0xB4);
+OFFSET_ASSERT(Sound, mSends, 0xDC);
+OFFSET_ASSERT(Sound, mAppliedVolume, 0x11C);
+OFFSET_ASSERT(Sound, mFilters, 0x12C);
 OFFSET_ASSERT(Sound, mFlags, 0xC4);
-OFFSET_ASSERT(Sound, mSends, 0xE8);
 OFFSET_ASSERT(Sound, mPlayed, 0xD4);
 OFFSET_ASSERT(Sound, mVolume, 0x124);
 SIZE_ASSERT(Sound, 0x160);
@@ -351,12 +355,12 @@ struct VoiceSlot {
     void Reset() {
         mState = Free;
         mFlags = 0;
-        unk02 = 0;
+        mNextBuffer = 0;
         mQueued = 0;
         mFlushes = 10;
         unk18 = 0;
         mSound = 0xFFFFFFFF;
-        unk0C = kNoValue;
+        mVolume = kNoValue;
         unk10 = 0;
         for (ChannelMix& mix : mMix) {
             mix.unk00 = 0;
@@ -369,17 +373,17 @@ struct VoiceSlot {
 
     s8 mState;           // 0x00
     u8 mFlags;           // 0x01
-    u8 unk02;
+    u8 mNextBuffer;      // 0x02, wave buffer to fill next (0 or 1)
     s8 mQueued;          // 0x03, wave buffers appended
     s16 mFlushes;        // 0x04, flush attempts left
     u8 unk06[2];
     u32 mSound;          // 0x08, handle of the owning sound
-    f32 unk0C;
+    f32 mVolume;         // 0x0C
     u64 unk10;
     u64 unk18;
-    u8 unk20[0x80];
+    u8 mWaveBuffers[2][0x40];           // 0x20, nn::audio::WaveBuffer each
     nn::audio::SplitterType mSplitter;  // 0xA0
-    ChannelMix mMix[6];  // 0xA8
+    ChannelMix mMix[6];                 // 0xA8
 };
 OFFSET_ASSERT(VoiceSlot, mSplitter, 0xA0);
 SIZE_ASSERT(VoiceSlot, 0x168);
@@ -603,9 +607,14 @@ struct AudioEngine : HeapObject {
         return nullptr;
     }
 
-    u8 unk000[0xC];
+    u8 unk000[4];
+    u16 mSoundGeneration;                     // 0x004, high half of the next sound handle
+    u8 unk006[2];
+    u32 mOutputRate;                          // 0x008, Hz
     u32 mFlags;                               // 0x00C, bit 0 = active
-    u8 unk010[0x18];
+    f32 mRange;                               // 0x010, for all voices, negative: unset
+    f32 mOcclusionGain;                       // 0x014, of a fully occluded voice
+    MixerFilter mOcclusionFilter;             // 0x018
     EngineMutex mMutex28;                     // 0x028
     u8 unk048[4];
     s32 mSampleRate;                          // 0x04C
@@ -753,8 +762,6 @@ inline void AudioEngine::ReleaseSubMixAt(s32 index) {
     mSubMixSlots[(u32)index].mUsed = 0;
     TrimSubMixes();
 }
-
-
 
 // 0x710079388C
 inline void Sound::Stop(AudioEngine* engine) {

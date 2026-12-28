@@ -2,17 +2,17 @@
 // key is present. Names are guesses.
 #include "types.h"
 
-struct ValueEE9DA0 {
+struct Value {
     u8 _00[0x20];
 };
 
-bool ZipContainsEE9DA0(u32* firstKey, ValueEE9DA0* firstValue, u32* lastKey, ValueEE9DA0* lastValue,
-                       const u32* const* key)
+bool ZipContains(u32* firstKey, Value* firstValue, u32* lastKey, Value* lastValue,
+                 const u32* const* key)
     __asm__("_Z17ZipContainsEE9DA0PjP11ValueEE9DA0S_S1_PKPKj");  // 0x7100EE9DA0
 
 // M: lower_bound eor form (unreachable with LLVM 19)
 // 0x7100EE9DA0
-bool ZipContainsEE9DA0(u32* firstKey, ValueEE9DA0* firstValue, u32* lastKey, ValueEE9DA0* lastValue, const u32* const* key) {
+bool ZipContains(u32* firstKey, Value* firstValue, u32* lastKey, Value* lastValue, const u32* const* key) {
     s64 bytes = (char*)lastKey - (char*)firstKey;
     if (bytes > 0) {
         u32 k = **key;
@@ -36,11 +36,13 @@ struct ValueF89510 {
     u8 _00[0x08];
 };
 
-bool ZipContainsF89510(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue, const u32* const* key);  // 0x7100F89510
+bool ZipContainsF89510(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue,
+                       const u32* const* key);  // 0x7100F89510
 
 // M: lower_bound eor form (unreachable with LLVM 19)
 // 0x7100F89510
-bool ZipContainsF89510(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue, const u32* const* key) {
+bool ZipContainsF89510(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue,
+                       const u32* const* key) {
     s64 bytes = (char*)lastKey - (char*)firstKey;
     if (bytes > 0) {
         u32 k = **key;

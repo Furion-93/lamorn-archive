@@ -39,17 +39,17 @@ Floats11 CopiedFloats(const Floats11* src) {
 }
 
 // --- 0x7100D3A540: whether the flag at +0x40 is set and the one at +0x10 clear
-struct FlagsD3A540 {
+struct Flags {
     u8 _00[0x10];
     bool mB;  // 0x10
     u8 _11[0x2F];
     bool mA;  // 0x40
 
-    bool Check() const;  // 0x7100D3A540
+    bool Check() const __asm__("_ZNK11FlagsD3A5405CheckEv");  // 0x7100D3A540
 };
 
 // 0x7100D3A540
-bool FlagsD3A540::Check() const {
+bool Flags::Check() const {
     return mA && !mB;
 }
 
@@ -58,7 +58,7 @@ struct Item {
     u8 data[8];
 };
 
-struct SlotD61790 {
+struct SlotA {
     u8 _00[0x20];
     Item mItem;  // 0x20
     u32 mA;      // 0x28
@@ -68,12 +68,14 @@ struct SlotD61790 {
 };
 
 // 0x7100D61790
-Item* SlotD61790::Find(u32 a, u32 b) {
+Item* SlotA::Find(u32 a, u32 b) {
     Item* item = &mItem;
-    return mB == b && mA == a ? item : nullptr;
+    if (mA == a && mB == b)
+        return item;  // count 100000
+    return nullptr;  // cold
 }
 
-struct SlotDB90A0 {
+struct SlotB {
     u8 _00[0x20];
     Item mItem;  // 0x20
     u32 mA;      // 0x28
@@ -83,7 +85,7 @@ struct SlotDB90A0 {
 };
 
 // 0x7100DB90A0
-Item* SlotDB90A0::Find(u32 a, u32 b) {
+Item* SlotB::Find(u32 a, u32 b) {
     Item* item = &mItem;
     return mB == b && mA == a ? item : nullptr;
 }
@@ -94,15 +96,15 @@ struct [[gnu::packed]] ValueDAB470 {
     u8 b;
 };
 
-struct HolderDAB470 {
+struct Holder {
     u8 _00[0x124];
     ValueDAB470 mValue;  // 0x124
 
-    void Set(const ValueDAB470& v);  // 0x7100DAB470
+    void Set(const ValueDAB470& v) __asm__("_ZN12HolderDAB4703SetERK11ValueDAB470");  // 0x7100DAB470
 };
 
 // 0x7100DAB470
-void HolderDAB470::Set(const ValueDAB470& v) {
+void Holder::Set(const ValueDAB470& v) {
     mValue = v;
 }
 
@@ -123,20 +125,20 @@ struct Cursor {
     s32 mStep;  // 0x0C
 };
 
-struct ArgE392A8 {
+struct Arg {
     u64 _00;
     Cursor* mCursor;  // 0x08
 };
 
-struct ScaleE392A8 {
+struct Scale {
     u8 _00[0x10];
     s32 mScale;  // 0x10
 
-    void Advance(void* unused, ArgE392A8* arg);  // 0x7100E392A8
+    void Advance(void* unused, Arg* arg) __asm__("_ZN11ScaleE392A87AdvanceEPvP9ArgE392A8");  // 0x7100E392A8
 };
 
 // 0x7100E392A8
-void ScaleE392A8::Advance(void* unused, ArgE392A8* arg) {
+void Scale::Advance(void* unused, Arg* arg) {
     s32 s = mScale;
     Cursor* c = arg->mCursor;
     c->mPos += c->mStep * s;

@@ -8,10 +8,10 @@ void ReadProperties34A9AC(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties34A9ACP16Properties34A9ACR12CInputStream");
 
 struct Props4B0F58 {
-    u8 mUnk00[0x4];       // 0x00
+    u8 mProps00[0x4];     // 0x00
     u8 mStruct[0x4];      // 0x04
     IdAndGuid mEnumSlot;  // 0x08
-    IdAndGuid mUnk1C;     // 0x1C
+    IdAndGuid mIdGuid1C;  // 0x1C
 };
 
 void ReadProps4B0F58(Props4B0F58* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004B0F58");
@@ -27,7 +27,7 @@ void ReadProps4B0F58(Props4B0F58* p, CInputStream& in, const LooseDataScope& sco
             ReadProperties34A6E4(&p->mStruct, in, scope);
             break;
         case 0x3BF26570:  // b4361e7b.Struct
-            ReadProperties34A9AC(&p->mUnk00, in, scope);
+            ReadProperties34A9AC(&p->mProps00, in, scope);
             break;
         case 0x9F40C136:  // b4361e7b.EnumSlot
             {
@@ -40,7 +40,7 @@ void ReadProps4B0F58(Props4B0F58* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         default:

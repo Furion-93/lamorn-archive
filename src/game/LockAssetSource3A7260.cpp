@@ -2,10 +2,6 @@
 #include "game/AssetAcquire.h"
 #include "util/VectorInsert.h"
 
-SharedHandle LockWeak(const WeakHandle* weak) __asm__("_Z14LockWeak879DD0PK10WeakHandle");  // 0x7100879DD0
-// WeakHandle::~WeakHandle, out of line
-void DestroyWeakHandle(WeakHandle* weak) __asm__("Fn_710014D814");  // --- 0x710014D814
-
 // constructed in place from the source's weak handle (the SharedHandle lives in raw storage so the
 // constructor can build it after the weak handle)
 struct AssetSourceHandle3A7260 {

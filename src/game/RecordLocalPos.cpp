@@ -1,10 +1,7 @@
 // Storing a world position in an entity's record as a scaled offset from the record's origin; the
 // record is marked dirty (flag 0x40) only when the value changes. Names are guesses.
 #include "game/EntityWorld.h"
-
-struct RecPos3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct EntityRecord {
     u32 mHandle;        // 0x00
@@ -13,23 +10,24 @@ struct EntityRecord {
     u8 mUnk20[8];
     f64 mPos[3];        // 0x28
     u8 mUnk40[0x84 - 0x40];
-    RecPos3 mLocal;     // 0x84
+    Vec3 mLocal;     // 0x84
     u8 mUnk90[0x120 - 0x90];
     f64 mOrigin[3];     // 0x120
 };
 
-void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const RecPos3* p);  // 0x71003A3E88
+void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p)
+    __asm__("_Z17SetRecordLocalPosP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x71003A3E88
 
 // M: one fcvt scheduled earlier and the last compare branches the other way
 // 0x71003A3E88
-void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const RecPos3* p) {
+void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p) {
     RecordTable* table = world->mRecords;
     if (!table)
         return;
     u32 link = e->mLinkHandle;
-    if (link == 0xFFFFFFFF)
+    if (link == kNullHandle)
         return;
-    EntityRecord* rec = (EntityRecord*)table->mRecords[link & 0x7FF];
+    EntityRecord* rec = (EntityRecord*)table->mRecords[RecordSlotOf(link)];
     if (!rec || rec->mHandle != link)
         return;
     f32 ox = (f32)(rec->mPos[0] - rec->mOrigin[0]);
@@ -55,7 +53,7 @@ void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const RecPos3* p) {
 }
 
 // --- adding a scaled world offset to a record's accumulated motion (dirty flag 0x400)
-struct EntityRecord22DA8C {
+struct PositionRecord {
     u32 mHandle;        // 0x00
     u8 mUnk04[0x14];
     u64 mFlags;         // 0x18
@@ -63,24 +61,24 @@ struct EntityRecord22DA8C {
     f32 mScale;         // 0x24
     f64 mPos[3];        // 0x28
     u8 mUnk40[0xB4 - 0x40];
-    RecPos3 mMotion;    // 0xB4
+    Vec3 mMotion;    // 0xB4
     u8 mUnkC0[0x120 - 0xC0];
     f64 mOrigin[3];     // 0x120
 };
-static_assert(offsetof(EntityRecord22DA8C, mOrigin) == 0x120);
+static_assert(offsetof(PositionRecord, mOrigin) == 0x120);
 
-void AddRecordMotion(EntityBase* e, EntityWorld* world, const RecPos3* p)
+void AddRecordMotion(EntityBase* e, EntityWorld* world, const Vec3* p)
     __asm__("_Z21AddRecordMotion22DA8CP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x710022DA8C
 
 // 0x710022DA8C
-void AddRecordMotion(EntityBase* e, EntityWorld* world, const RecPos3* p) {
+void AddRecordMotion(EntityBase* e, EntityWorld* world, const Vec3* p) {
     RecordTable* table = world->mRecords;
     if (!table)
         return;
     u32 link = e->mLinkHandle;
-    if (link == 0xFFFFFFFF)
+    if (link == kNullHandle)
         return;
-    EntityRecord22DA8C* rec = (EntityRecord22DA8C*)table->mRecords[link & 0x7FF];
+    PositionRecord* rec = (PositionRecord*)table->mRecords[RecordSlotOf(link)];
     if (!rec || rec->mHandle != link)
         return;
     f64 qx = rec->mPos[0] - rec->mOrigin[0], qy = rec->mPos[1] - rec->mOrigin[1], qz = rec->mPos[2] - rec->mOrigin[2];

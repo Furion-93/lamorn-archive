@@ -2,7 +2,7 @@
 // scales two factors and keeps the larger of three values. Names are guesses.
 #include "types.h"
 
-struct Modifier12D940 {
+struct Modifier {
     u8 mKind;      // 0x00
     u8 unk01[3];
     u8 mFlag;      // 0x04
@@ -14,12 +14,12 @@ struct Modifier12D940 {
     f32 mMaxB;     // 0x18
     f32 mMaxC;     // 0x1C
 
-    void Combine(const Modifier12D940& o);  // 0x710012D940
+    void Combine(const Modifier& o) __asm__("_ZN14Modifier12D9407CombineERKS_");  // 0x710012D940
 };
 
 // m: the three max selects come out as fcsel lt with swapped operands instead of fcsel ge.
 // 0x710012D940
-void Modifier12D940::Combine(const Modifier12D940& o) {  // hot
+void Modifier::Combine(const Modifier& o) {  // hot
     if (mKind == 2) {
         mScale = o.mScale * mScale;
         u8 flag = o.mFlag;

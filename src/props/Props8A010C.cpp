@@ -9,12 +9,12 @@ void ReadProperties004BC00C(void* out, CInputStream& in, const LooseDataScope& s
 
 struct Props8A010C {
     u8 _00[0x8];
-    u8 mUnk08[0xA];  // 0x08
-    u8 mUnk12[0xA];  // 0x12
-    f32 mUnk1C;      // 0x1C
-    f32 mUnk20;      // 0x20
-    u32 mUnk24;      // 0x24
-    bool mUnk28;     // 0x28
+    u8 mProps08[0xA];  // 0x08
+    u8 mProps12[0xA];  // 0x12
+    f32 mUnk1C;        // 0x1C
+    f32 mUnk20;        // 0x20
+    u32 mUnk24;        // 0x24
+    bool mUnk28;       // 0x28
 };
 
 void ReadProps8A010C(Props8A010C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008A010C");
@@ -27,10 +27,10 @@ void ReadProps8A010C(Props8A010C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x6F544801:
-            LoadProps804FB0(&p->mUnk12, in, scope);
+            LoadProps804FB0(&p->mProps12, in, scope);
             break;
         case 0x9FF0FBC6:
-            ReadProperties004BC00C(&p->mUnk08, in, scope);
+            ReadProperties004BC00C(&p->mProps08, in, scope);
             break;
         case 0x1512A41D:
             ReadFloat(&p->mUnk20, in, scope);

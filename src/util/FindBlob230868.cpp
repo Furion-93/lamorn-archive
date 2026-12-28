@@ -23,7 +23,7 @@ struct OptBlob {
     bool mValid;  // 0x10
 };
 
-struct BlobStore230868 {
+struct BlobStore {
     u8 mUnk00[0x80];
     const BlobTable* mTable;  // 0x80
     const u8* mData;          // 0x88
@@ -33,7 +33,7 @@ struct BlobStore230868 {
 
 // M: equiv 0 different at 71 % / 77 % (378 inputs, no notes)
 // 0x7100230868
-OptBlob BlobStore230868::Find(const Guid& key) const {
+OptBlob BlobStore::Find(const Guid& key) const {
     OptBlob r;
     const BlobTable* table = mTable;
     if (!table) {

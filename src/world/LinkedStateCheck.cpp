@@ -1,6 +1,6 @@
 // A check on two linked world objects (0xA10BAA67 and 0x400BC147) and the owner's state. Names are
 // guesses.
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
 
 namespace {
 
@@ -9,14 +9,14 @@ struct ActiveInfo {
     u8 mActive;  // 0x8
 };
 
-struct ObjectA10B {
+struct ForcedObject {
     u8 unk00[0x30];
     ActiveInfo* mInfo;  // 0x30
     u8 unk38[0x92 - 0x38];
     u8 mForced;  // 0x92
 };
 
-struct Object400B {
+struct ModeObject {
     u8 unk00[0x88];
     s32 mMode;   // 0x88
     u8 unk8C[4];
@@ -33,25 +33,26 @@ struct LinkedStateOwner {
     u8 unkCC[0xE8 - 0xCC];
     u32 mState;   // 0xE8
 
-    bool IsLinkedActive(ObjectTable* world) const;  // 0x7100233620
+    bool IsLinkedActive(EntityWorld* world) const
+        __asm__("_ZNK16LinkedStateOwner14IsLinkedActiveEP11ObjectTable");  // 0x7100233620
 };
 
 // 0x7100233620
-bool LinkedStateOwner::IsLinkedActive(ObjectTable* world) const {  // hot
+bool LinkedStateOwner::IsLinkedActive(EntityWorld* world) const {  // hot
     u32 first = mFirst;
-    WorldObject* a;
-    if (first != 0xFFFFFFFF && (a = world->mSlots[first & 0x1FFFF].mObject) && a->mId == first &&
-        (a->mFlags & 6) == 2 && a->GetTypeHash() == 0xA10BAA67 &&
-        (((ObjectA10B*)a)->mInfo->mActive | ((ObjectA10B*)a)->mForced))
+    EntityBase* a;
+    if (first != kNullHandle && (a = world->mEntries[SlotOf(first)].mEntity) && a->mHandle == first &&
+        IsAlive(a) && a->GetTypeId() == 0xA10BAA67 &&
+        (((ForcedObject*)a)->mInfo->mActive | ((ForcedObject*)a)->mForced))
         return true;
     u32 second = mSecond;
-    WorldObject* b;
-    if (second == 0xFFFFFFFF || !(b = world->mSlots[second & 0x1FFFF].mObject) || b->mId != second ||
-        (b->mFlags & 6) != 2 || b->GetTypeHash() != 0x400BC147)
+    EntityBase* b;
+    if (second == kNullHandle || !(b = world->mEntries[SlotOf(second)].mEntity) || b->mHandle != second ||
+        !IsAlive(b) || b->GetTypeId() != 0x400BC147)
         return false;
     u32 state = mState;
     if (state == 7 || state == 9) {
-        if (((Object400B*)b)->mHasMode && ((Object400B*)b)->mMode == 4)
+        if (((ModeObject*)b)->mHasMode && ((ModeObject*)b)->mMode == 4)
             return false;
         return true;
     }

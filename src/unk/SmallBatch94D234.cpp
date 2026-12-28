@@ -1,7 +1,8 @@
 // build-flags: -fno-builtin-memcpy
 // Small accessors and helpers found together in the next.py list. Names are guesses.
-#include "util/Opaque.h"
+#include "math/Types.h"
 #include "util/DefaultId20.h"
+#include "util/Opaque.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
@@ -17,7 +18,7 @@ struct OptRef {
     }
 };
 
-struct Holder94D234 {
+struct Holder {
     u8 _00[0x38];
     OptRef mRef;  // 0x38
 
@@ -25,7 +26,7 @@ struct Holder94D234 {
 };
 
 // 0x710094D234
-OptRef Holder94D234::GetRef() const {
+OptRef Holder::GetRef() const {
     return mRef;
 }
 
@@ -61,17 +62,17 @@ struct Key {
     u8 _04[0x18];
 };
 
-struct Track6915E0 {
+struct Track {
     u8 _00[0x10];
     s32 mCount;  // 0x10
     Key* mKeys;  // 0x18
 
-    f32 Duration() const;  // 0x71006915E0
+    f32 Duration() const __asm__("_ZNK11Track6915E08DurationEv");  // 0x71006915E0
 };
 
 // m: the original materializes the 0 before the count check
 // 0x71006915E0: time of the last key minus time of the first
-f32 Track6915E0::Duration() const {
+f32 Track::Duration() const {
     if (mCount == 0)
         return 0.0f;
     return mKeys[mCount - 1].time - mKeys[0].time;
@@ -92,26 +93,22 @@ struct Table {
     u8* mBase;  // 0x08
 };
 
-struct OwnerAC59A0 {
+struct Owner {
     u8 _00[0x10];
     Table* mTable;  // 0x10
 
-    bool IsFree() const;  // 0x7100AC59A0
+    bool IsFree() const __asm__("_ZNK11OwnerAC59A06IsFreeEv");  // 0x7100AC59A0
 };
 
 // m: the original keeps `return true` after the test and puts `return false` last
 // 0x7100AC59A0: no object, or one without the 0x78 flags
-bool OwnerAC59A0::IsFree() const {
+bool Owner::IsFree() const {
     Inner* inner = *(Inner**)(mTable->mBase + 0x7F5D0);
     Flags98* o = inner->mObj;
     if (o && (o->mFlags & 0x78))
         return false;
     return true;
 }
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Box {
     Vec3 min, max;

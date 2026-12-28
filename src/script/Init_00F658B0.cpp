@@ -1,14 +1,12 @@
 // Static initializer: the constants and ids of one source file and the six directions along the axes. Names are
 // guesses.
 #include "InitTags.h"
+#include "math/Types.h"
 
-struct Direction {
-    f32 x, y, z;
-};
 struct Directions {
-    Direction mAll[6];
+    Vec3 mAll[6];
 };
-extern const Direction kForward __asm__("g_71013BFD50"), kBack __asm__("g_71013BFAB8"), kRight __asm__("g_71013BFAA0"),
+extern const Vec3 kForward __asm__("g_71013BFD50"), kBack __asm__("g_71013BFAB8"), kRight __asm__("g_71013BFAA0"),
     kLeft __asm__("g_71013BFAAC"), kUp __asm__("g_71013BFA88"), kDown __asm__("g_71013BFA94");
 
 extern u32 gLinkNone __asm__("g_71018F0C20"), gLinkThka __asm__("g_71018F0C24"), gLinkComp __asm__("g_71018F0C28"),

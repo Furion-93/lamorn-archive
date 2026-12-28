@@ -11,16 +11,17 @@ void ReadProps7A2D08(Props7A2D08* p, CInputStream& in) __asm__("Fn_71007A2D08");
 
 // 0x71007A2D08
 [[gnu::cold]] void ReadProps7A2D08(Props7A2D08* p, CInputStream& in) {
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x2D705F0E:
-            p->mUnk08 = ReadLongHot(in);
+            p->mUnk08 = ReadLongRare2(in);
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

@@ -15,7 +15,7 @@ extern u8 vt_ColliderListenerC[] __asm__("g_71017D6D50");  // 0x71017D6D50
 
 struct ColliderPlacement {
     f32 mPlace[3][4];
-    PlaceVec3 mScale;  // 0x30
+    Vec3 mScale;  // 0x30
 };
 extern const f32 kIdentityPlace[3][4] __asm__("g_71013C0168");  // 0x71013C0168
 

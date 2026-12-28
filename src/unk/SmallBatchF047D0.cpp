@@ -1,5 +1,6 @@
 // Small functions with several callers from the next.py list. Names are guesses.
-#include "types.h"
+#include "math/Directions.h"
+#include "math/Types.h"
 
 f32 Sum5(const f32* v) __asm__("_Z10Sum5F047D0PKf");  // 0x7100F047D0
 
@@ -59,13 +60,7 @@ Desc MakeDesc(s32 kind, u32 value, u32 extra) {
     return d;
 }
 
-struct Vec3 {
-    f32 x, y, z;
-};
-
-extern const Vec3 kZero __asm__("g_71013BFA7C");  // (0, 0, 0)
-
-struct Placed29DC30 {
+struct Placed {
     u8 _00[8];
     f32 mMatrix[3][4];  // 0x08
     bool mPlaced;       // 0x38
@@ -75,7 +70,7 @@ struct Placed29DC30 {
 
 // m: the original selects the three addresses (default or field) before loading, in another order
 // 0x710029DC30: the translation of the matrix, zero when not placed
-Vec3 Placed29DC30::Position() const {
+Vec3 Placed::Position() const {
     return mPlaced ? Vec3{mMatrix[0][3], mMatrix[1][3], mMatrix[2][3]} : kZero;
 }
 
@@ -85,7 +80,7 @@ struct Axis {
     u8 _08[8];
 };
 
-struct Mover7F0140 {
+struct Mover {
     u8 _00[0x28];
     Vec3 mTarget;   // 0x28
     u8 mHasTarget;  // 0x34
@@ -97,7 +92,7 @@ struct Mover7F0140 {
 
 // m: register choice of the sums
 // 0x71007F0140: the target when there is one, else where the motion is in 10 units of time
-Vec3 Mover7F0140::Predict() const {
+Vec3 Mover::Predict() const {
     if (mHasTarget)
         return mTarget;
     Vec3 p = {mAxes[0].pos, mAxes[1].pos, mAxes[2].pos};
@@ -124,10 +119,7 @@ struct Packed {
 
 Packed Pack(const Padded* p)
     __asm__("_Z10Pack598090PK12Padded598090");
-    // m: the original copies the floats one by one through s registers; clang merges pairs
-// 0x7100598090
 
-// m: the original copies the floats one by one through s registers; clang merges pairs
 // 0x7100598090
 Packed Pack(const Padded* p) {
     Packed r;
@@ -139,5 +131,6 @@ Packed Pack(const Padded* p) {
     r.mC[0] = p->mC[0];
     r.mC[1] = p->mC[1];
     r.mC[2] = p->mC[2];
-    return r;
+    auto value = r;
+    return value;
 }

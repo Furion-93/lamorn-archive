@@ -321,7 +321,7 @@ struct InlineNodeDesc : SkinnedNodeDesc {
 CharacterNodeMaker::NewNode CharacterNodeMaker::MakeSkinned(const TSharedPtr<ImageScene>* scene, AssetLoader* loader,
                                                             const AssetGuid* model, const AssetGuid* sceneKey,
                                                             const Mtx34* transform, bool isDrawn) {
-    KeptAsset kept(loader->Load(MakeRequest(0x534D444C, model, sceneKey)));  // 'SMDL'
+    KeptAsset kept(loader->Load(MakeRequest('SMDL', model, sceneKey)));
     u16 flags = mFlags;
     if (mIsSeen)
         flags |= 0x400;  // cold
@@ -403,12 +403,12 @@ TSharedPtr<ImageNode> MakeCharacterNode(AnimatedCharacter* character, AssetLoade
     const CharacterAsset* asset = character->mAsset;
     const CharacterAsset::Model* model = &asset->mModels[index];
     CharacterNodeMaker::NewNode node;
-    if (model->mKind == 0x534D444C) {  // 'SMDL'
+    if (model->mKind == 'SMDL') {
         AssetGuid guid = model->mModel;
         Mtx34 toWorld;
         GetToWorld(character, &toWorld);
         node = maker->MakeSkinned(&nodes->GetMaker()->mScene, loader, &guid, &asset->mSceneKey, &toWorld, isDrawn);
-    } else if (model->mKind == 0x434D444C) {             // 'CMDL'  // cold
+    } else if (model->mKind == 'CMDL') {                 // cold
         AssetGuid guid = model->mModel;                  // cold
         Mtx34 toWorld = GetCharacterToWorld(character);  // cold
         node =

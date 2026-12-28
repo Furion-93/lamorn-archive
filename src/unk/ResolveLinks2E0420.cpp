@@ -1,6 +1,8 @@
 // Links entities that were created together: a link names the component it leads to by its GUID in the asset, and gets
 // the handle of the one that was made from it. A link that has a handle already keeps it, unless all are to be resolved
 // anew. Names are guesses.
+#include "game/ComponentTypes.h"
+#include "game/EntityHandle.h"
 #include "types.h"
 
 struct AssetGuid {
@@ -9,9 +11,6 @@ struct AssetGuid {
     u64 lo, hi;
 };
 extern const AssetGuid kNoGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
-
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
-static constexpr u32 kEntityClass = 0x749749F1;
 
 // what is sent on (Connection in ui/Component.h)
 struct ConnectionLink {
@@ -77,7 +76,7 @@ template <class Link>
 [[gnu::always_inline]] static inline void Resolve(SpawnedObjects* objects, const GuidSpan& guids, Link* links,
                                                   s32 count, u16 mode) {
     for (Link* link = links; link != links + count; ++link) {
-        if (mode != 1 && link->mHandle != kNoHandle)
+        if (mode != 1 && link->mHandle != kNullHandle)
             continue;
         if (link->mTarget == kNoGuid)
             continue;
@@ -110,7 +109,7 @@ void ResolveLinks(SpawnedObjects* objects, u32 mode, u32 doesEntities) {
         def = object->mDef;
         if (def->mNumLinks != 0)
             Resolve(objects, guids, def->mLinks, def->mNumLinks, mode);
-        if (doesEntities == 1 && object->GetTypeId() == kEntityClass)
+        if (doesEntities == 1 && object->GetTypeId() == kTypeEntity)
             ResolveInEntity(object, objects, &guids);
     }
 }

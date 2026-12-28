@@ -4,6 +4,7 @@
 // character's asset (CharacterAsset::Variant); a game variable that is not 0 stands for the variant that belongs to it.
 // Before the character changes, the models it will need are loaded, afterwards those of the old look are let go.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EngineServices.h"
 #include "game/MapDirectory.h"
 #include "ui/CharacterRenderer.h"
@@ -101,9 +102,7 @@ struct VariantVariableListener {
 class CCharacterVariantComponent : public TPropsComponent<CharacterVariantProps> {
 public:
     enum : u32 {
-        kTypeCharacterVariant = 0xFC6F9A0C,
         kLinkCharacter = 0x7B00854A,    // the link to the component whose character it is
-        kTypeImageWidget = 0x749749F1,  // the type of that component
     };
     enum : s32 {
         kMsgApply = (s32)0xDA1A7FC6,

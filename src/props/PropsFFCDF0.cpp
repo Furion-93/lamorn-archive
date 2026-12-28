@@ -4,48 +4,51 @@
 
 struct PropsFFCDF0 {
     u8 _00[0x8];
-    StreamGuid mUnk08;    // 0x08
-    StreamString mUnk18;  // 0x18
-    f32 mUnk30;           // 0x30
-    f32 mUnk34;           // 0x34
-    bool mUnk38;          // 0x38
-    bool mUnk39;          // 0x39
+    StreamGuid mUnk08;       // 0x08
+    StreamString mString18;  // 0x18
+    f32 mUnk30;              // 0x30
+    f32 mUnk34;              // 0x34
+    bool mUnk38;             // 0x38
+    bool mUnk39;             // 0x39
 };
 
 void ReadPropsFFCDF0(PropsFFCDF0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FFCDF0");
 
 // 0x7100FFCDF0
-void ReadPropsFFCDF0(PropsFFCDF0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsFFCDF0(PropsFFCDF0* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xFC9EE991:
-            ReadBool(&p->mUnk38, in, scope);
-            break;
-        case 0x775D2DAB:
-            ReadFloat(&p->mUnk34, in, scope);
-            break;
         case 0xCBCCD322:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                CopyByWord(&p->mUnk08, tmp);
             }
+            break;
+        case 0x2CAC4B73:
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xDDA19E33:
             ReadFloat(&p->mUnk30, in, scope);
             break;
+        case 0x775D2DAB:
+            ReadFloat(&p->mUnk34, in, scope);
+            break;
+        case 0xFC9EE991:
+            ReadBool(&p->mUnk38, in, scope);
+            break;
         case 0x1C0F8016:
             ReadBool(&p->mUnk39, in, scope);
-            break;
-        case 0x2CAC4B73:
-            ReadString(&p->mUnk18, in, scope);
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

@@ -10,13 +10,13 @@ void ReadProps9637B0(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsAFB2A8 {
     u8 _00[0x8];
-    u8 mUnk08[0x1C8];   // 0x08
-    u8 mUnk1D0[0x80];   // 0x1D0
-    u8 mUnk250[0x18];   // 0x250
-    u8 mUnk268[0x10];   // 0x268
-    IdAndGuid mUnk278;  // 0x278
-    u32 mUnk28C;        // 0x28C
-    u32 mUnk290;        // 0x290
+    u8 mProps08[0x1C8];    // 0x08
+    u8 mUnk1D0[0x80];      // 0x1D0
+    u8 mUnk250[0x18];      // 0x250
+    u8 mUnk268[0x10];      // 0x268
+    IdAndGuid mIdGuid278;  // 0x278
+    u32 mUnk28C;           // 0x28C
+    u32 mUnk290;           // 0x290
 };
 
 void ReadPropsAFB2A8(PropsAFB2A8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AFB2A8");
@@ -29,13 +29,13 @@ void ReadPropsAFB2A8(PropsAFB2A8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x0CA0B3BC:
-            ReadProps9637B0(&p->mUnk08, in, scope);
+            ReadProps9637B0(&p->mProps08, in, scope);
             break;
         case 0xB4B760D0:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk278 = tmp;
+                p->mIdGuid278 = tmp;
             }
             break;
         case 0x6DDF94C4:

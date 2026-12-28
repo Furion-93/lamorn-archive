@@ -3,13 +3,13 @@
 // x19 up front, clang keeps it in x0 and saves it only around the cold frees. Names are guesses.
 #include "shapes/HeapFreeCold.h"
 
-struct BufferSet1229A64 {
-    void FreeBuffers();  // 0x7101229A64
+struct BufferSet {
+    void FreeBuffers() __asm__("_ZN16BufferSet1229A6411FreeBuffersEv");  // 0x7101229A64
     void* At(int offset) { return *(void**)((u8*)this + offset); }
 };
 
 // 0x7101229A64
-void BufferSet1229A64::FreeBuffers() {  // hot
+void BufferSet::FreeBuffers() {  // hot
     if (!*((u8*)this + 0x25A8))
         return;
     if (void* p = At(0x2590))  // warm

@@ -3,8 +3,8 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_7100973F70(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100973F70");
-void Fn_7100973FF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100973FF0");
+void ReadArray973F70(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100973F70");
+void ReadArray973FF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100973FF0");
 
 struct Props973E80 {
     u8 _00[0x8];
@@ -17,23 +17,26 @@ void ReadProps973E80(Props973E80* p, CInputStream& in, const LooseDataScope& sco
 
 // 0x7100973E80
 [[gnu::cold]] void ReadProps973E80(Props973E80* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xC58F44BB:  // AmiiboScanController.SeriesTable
-            Fn_7100973F70(&p->mSeriesTable, in, scope);
+            ReadArray973F70(&p->mSeriesTable, in, scope);  // count 10000
             break;
         case 0xBA969315:  // AmiiboScanController.CharacterTable
-            Fn_7100973FF0(&p->mCharacterTable, in, scope);
+            ReadArray973FF0(&p->mCharacterTable, in, scope);  // count 10000
             break;
         case 0x635870BC:  // AmiiboScanController.FigureTable
-            Fn_7100973F70(&p->mFigureTable, in, scope);
+            ReadArray973F70(&p->mFigureTable, in, scope);  // count 10000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // cold
             break;
         }
-    }
+    } while (--n != 0);
 }

@@ -34,46 +34,46 @@ public:
 };
 
 // a strong job reference (moved-from: the null control block)
-struct JobRef2B1580 {
+struct JobRef {
     static void* operator new(size_t, void* where) { return where; }
-    JobRef2B1580(SharedControl* control, JobBase* job) : mControl(control), mJob(job) {}
+    JobRef(SharedControl* control, JobBase* job) : mControl(control), mJob(job) {}
 
     SharedControl* mControl;
     JobBase* mJob;
 };
 
-struct Key2B1580 {
+struct Key {
     u32 mWords[4];
 };
 
-struct Pair2B1580 {
+struct Pair {
     u64 mA;
     u64 mB;
 };
 
-struct JobOwner2B1580 {
+struct JobOwner {
     bool mUnk00;
     s32 mUnk04;
     s32 mUnk08;
-    Key2B1580 mKey;  // 0x0C
+    Key mKey;  // 0x0C
     u64 mUnk20;
     u64 mUnk28;
-    Pair2B1580 mPair;  // 0x30
+    Pair mPair;  // 0x30
     u8 unk40[0x10];
     bool mUnk50;
-    JobRef2B1580 mJob;  // 0x58
-    u8 mWork[1];        // 0x68, set up by 0x71002B1AF4
+    JobRef mJob;  // 0x58
+    u8 mWork[1];  // 0x68, set up by 0x71002B1AF4
 };
 
-void InitWork2B1AF4(void* work, const Key2B1580& key, u64 a, u64 c, u64 b, u64 e, u64 f, u64 d, u64 g,
+void InitWork2B1AF4(void* work, const Key& key, u64 a, u64 c, u64 b, u64 e, u64 f, u64 d, u64 g,
                     u64 h) __asm__("Fn_71002B1AF4");
 
-void InitJobOwner2B1580(JobOwner2B1580* self, s32 id, const Key2B1580& key, u64 a, u64 b, u64 c, u64 d,
-                        u64 e, u64 f, u64 g, u64 h, Pair2B1580 pair) __asm__("fn_71002B1580");
+void InitJobOwner(JobOwner* self, s32 id, const Key& key, u64 a, u64 b, u64 c, u64 d,
+                  u64 e, u64 f, u64 g, u64 h, Pair pair) __asm__("fn_71002B1580");
 
 // 0x71002B1580
-void InitJobOwner2B1580(JobOwner2B1580* self, s32 id, const Key2B1580& key, u64 a, u64 b, u64 c, u64 d,
-                        u64 e, u64 f, u64 g, u64 h, Pair2B1580 pair) {  // hot
+void InitJobOwner(JobOwner* self, s32 id, const Key& key, u64 a, u64 b, u64 c, u64 d,
+                  u64 e, u64 f, u64 g, u64 h, Pair pair) {  // hot
     u8* work = self->mWork;
     self->mUnk00 = false;
     self->mUnk04 = 0;
@@ -85,7 +85,7 @@ void InitJobOwner2B1580(JobOwner2B1580* self, s32 id, const Key2B1580& key, u64 
     self->mUnk50 = false;
     {
         JobControl2B1580* control = new ("NA(0)", nullptr) JobControl2B1580(work);
-        new (&self->mJob) JobRef2B1580(control, &control->mJob);
+        new (&self->mJob) JobRef(control, &control->mJob);
         LockWarm(&gNullSharedControl.mLock);
         gNullSharedControl.mStrongCount++;
         gNullSharedControl.mWeakCount++;

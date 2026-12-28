@@ -5,14 +5,14 @@
 void Fn_71008611B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008611B0");
 
 struct Props923C18 {
-    StreamGuid mUnk00;  // 0x00
-    StreamGuid mUnk10;  // 0x10
-    StreamGuid mUnk20;  // 0x20
-    u8 mUnk30[0x20];    // 0x30
-    f32 mUnk50;         // 0x50
-    f32 mUnk54;         // 0x54
-    f32 mUnk58;         // 0x58
-    bool mUnk5C;        // 0x5C
+    StreamGuid mAsset00;  // 0x00
+    StreamGuid mAsset10;  // 0x10
+    StreamGuid mAsset20;  // 0x20
+    u8 mUnk30[0x20];      // 0x30
+    f32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    f32 mUnk58;           // 0x58
+    bool mUnk5C;          // 0x5C
 };
 
 void ReadProps923C18(Props923C18* p, CInputStream& in, const LooseDataScope& scope);
@@ -28,7 +28,7 @@ void ReadProps923C18(Props923C18* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;  // count 8
                 ReadAssetId(&tmp, in);  // count 8
-                p->mUnk20 = tmp;  // count 8
+                p->mAsset20 = tmp;  // count 8
             }
             break;  // count 8
         case 0xE74B3B64:
@@ -38,7 +38,7 @@ void ReadProps923C18(Props923C18* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;  // count 8
                 ReadAssetId(&tmp, in);  // count 8
-                p->mUnk10 = tmp;  // count 8
+                p->mAsset10 = tmp;  // count 8
             }
             break;  // count 8
         case 0x2FB3DA07:
@@ -48,7 +48,7 @@ void ReadProps923C18(Props923C18* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;  // count 8000
                 ReadAssetId(&tmp, in);  // count 8000
-                p->mUnk00 = tmp;  // count 8000
+                p->mAsset00 = tmp;  // count 8000
             }
             break;  // count 8000
         case 0x0EDB4F4E:

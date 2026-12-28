@@ -9,6 +9,7 @@
 // overlaps where it is are collected. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Vectors.h"
 #include "physics/ShapeDriver.h"
 #include "util/FastMath.h"
 
@@ -139,23 +140,15 @@ Vec3 GetGroundMotion(World* world,
 extern const f32 kGap __asm__("g_71013BEF18");             // 0x71013BEF18, 1e-3, between it and what it hits
 extern const f32 kMinusGap __asm__("g_71013BE634");        // 0x71013BE634
 extern const f32 kRoomGap __asm__("g_71013BE7F0");         // 0x71013BE7F0, 5e-4
-extern const f32 kPi __asm__("g_71013BED30");              // 0x71013BED30
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");        // 0x71013BEE04
-extern const f32 kMinusTwoPi __asm__("g_71013BEC34");      // 0x71013BEC34
-extern const f32 kTwoPi __asm__("g_71013BE478");           // 0x71013BE478
-extern const f32 kMinusPi __asm__("g_71013BEB2C");         // 0x71013BEB2C
 extern const f32 kCos2 __asm__("g_71013BE5A4");            // 0x71013BE5A4, the series of the cosine
 extern const f32 kCos4 __asm__("g_71013BE69C");            // 0x71013BE69C
 extern const f32 kCos6 __asm__("g_71013BE6E4");            // 0x71013BE6E4
 extern const f32 kCos8 __asm__("g_71013BEF78");            // 0x71013BEF78
-extern const f32 kSmall __asm__("g_71013BEEAC");           // 0x71013BEEAC, 1e-5
 extern const f32 kMinusSmall __asm__("g_71013BEB9C");      // 0x71013BEB9C
 extern const u32 gSteppingLayers __asm__("g_7101827618");  // 0x7101827618, bits of Surface::mUnk10
 static constexpr f32 kFloatEpsilon = 1.1920929e-07f;
 
 }  // namespace phys
-
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
 
 namespace phys {
 
@@ -164,20 +157,11 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
 
 namespace {
 
-[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kSmall; }
-[[gnu::always_inline]] inline bool IsNumber(f32 x) { return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0; }
+[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
 [[gnu::always_inline]] inline bool CanNormalize(const Vec3& v) {
-    return IsNumber(v.x) && IsNumber(v.y) && IsNumber(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
+    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
 }
 [[gnu::always_inline]] inline f32 LengthSq(const Vec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
-[[gnu::always_inline]] inline f32 Clamp01(f32 x) {
-    x = 0.0f - x >= 0.0f ? 0.0f : x;
-    return x + -1.0f >= 0.0f ? 1.0f : x;
-}
-[[gnu::always_inline]] inline f32 ClampSigned(f32 x) {
-    x = -1.0f - x >= 0.0f ? -1.0f : x;
-    return x + -1.0f >= 0.0f ? 1.0f : x;
-}
 
 struct Direction {
     Vec3 mDir;
@@ -264,16 +248,16 @@ struct Direction {
         if (dirLength > kFloatEpsilon) {
             Vec3 back = {-dir.x, -dir.y, -dir.z};
             f32 c = (normal.x * back.x + normal.y * back.y + normal.z * back.z) / (normalLength * dirLength);
-            angle = acosf(ClampSigned(c));
+            angle = acosf(vec::ClampSigned(c));
         }
     }
     if (__builtin_fabsf(angle) > kPi) {
         f32 turns = (f32)(s32)(angle * kInvTwoPi);
-        angle = turns * kMinusTwoPi + angle;
-        f32 below = angle + kMinusTwoPi;
+        angle = turns * kNegTwoPi + angle;
+        f32 below = angle + kNegTwoPi;
         f32 above = angle + kTwoPi;
-        f32 wrapped = kMinusPi - angle >= 0.0f ? above : angle;
-        angle = angle + kMinusPi >= 0.0f ? below : wrapped;
+        f32 wrapped = kNegPi - angle >= 0.0f ? above : angle;
+        angle = angle + kNegPi >= 0.0f ? below : wrapped;
     }
     f32 a2 = angle * angle;
     f32 a4 = a2 * a2;
@@ -389,7 +373,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
                 }
             }
             pos = {x + startPos.x, y + startPos.y, z + startPos.z};
-            timePart = Clamp01(sweep.mDistance * FastRecip(wayLength));
+            timePart = vec::Clamp01(sweep.mDistance * FastRecip(wayLength));
             BodyMover::Result turned = body->mNow.mMover->GetNextPose(world, motion, 1, timePart * dt);
             rot = turned.mPose.mRot;
             if (isBesideBody) {

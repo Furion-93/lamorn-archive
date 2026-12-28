@@ -10,13 +10,13 @@ struct UnkD8CComponent : AiComponent {
 
 // 0x710096D1DC
 s32 NaniteArm::GetStagger(EntityWorld* world) {  // hot
-    EntityBase* e = world->mEntries[mUnkD8C & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(mUnkD8C)].mEntity;
     e->GetTypeId();
     if (IsActive(e))
         if (((UnkD8CComponent*)e)->mValue > 0.0f)  // count 1000
             return 0;
     s32 state = mState;
-    if ((state == 4 || state == 2) && mUnkD38 != kNoHandle)
+    if ((state == 4 || state == 2) && mUnkD38 != kNullHandle)
         return 0;
     s32 isFree = state == 0;         // cold
     return state == 3 ? 2 : isFree;  // cold

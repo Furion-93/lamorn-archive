@@ -9,18 +9,13 @@
 // difference, 99 % covered; only a weak note on a saved register past the quaternion passed to SetPose;
 // wrong flags, products, signs, matrix entries and stores are caught (DIFFERENT).
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Rotation {
-    f32 w, x, y, z;
-};
 struct RootMotion {
-    Rotation mRotation;  // 0x00
-    Vec3 mMovement;      // 0x10
+    Quat mRotation;  // 0x00
+    Vec3 mMovement;  // 0x10
 };
 
 // an EntityPlacement: a 3x4 matrix (rows) without the scale, the scale, the position once more
@@ -55,11 +50,11 @@ struct Mover {
     };
 
     u8 _00[0x18];
-    u64 mChanges;  // 0x18, Changes among others
+    u64 mChanges;    // 0x18, Changes among others
     u8 _20[4];
-    f32 mScale;  // 0x24
+    f32 mScale;      // 0x24
     u8 _28[0x40 - 0x28];
-    Rotation mRotation;  // 0x40
+    Quat mRotation;  // 0x40
     u8 _50[0xB4 - 0x50];
     Vec3 mMovement;  // 0xB4
     Vec3 mTurn;      // 0xC0
@@ -72,11 +67,10 @@ struct FrameTime {
 extern const f32 kMinTurn __asm__("g_71013BEF94");  // 0x71013BEF94
 
 void AdvanceCharacter(AnimatedCharacter* character, u64 arg, f64 dt) __asm__("Fn_71000EF1E0");
-void EnsureRecords(EntityWorld* world) __asm__("Fn_710017316C");
-Vec3 QuatLog(const Rotation* q) __asm__("_Z13QuatLogB376D8PK10QuatB376D8");
-Rotation RotationToQuat(const Placement* m) __asm__("_Z14RotationToQuatRK8Matrix34");
-void SetMoverPose(Mover* mover, const Vec3* position, const Rotation* rotation,
-                  u32 ownOnly) __asm__("_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");
+Vec3 QuatLog(const Quat* q) __asm__("_Z13QuatLogB376D8PK10QuatB376D8");
+Quat RotationToQuat(const Placement* m) __asm__("_Z14RotationToQuatRK8Matrix34");
+void SetPose(Mover* mover, const Vec3* position, const Quat* rotation,
+             u32 ownOnly) __asm__("_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");
 void TickFollowers(Followers* followers, StateContext* ctx, AnimatedCharacter* character,
                    f32 dt) __asm__("_Z10Init307414P9Obj307414Phmfff");
 
@@ -105,7 +99,7 @@ static inline bool MovesUnscaled(const CharacterRenderer* renderer) {
 static inline f32 GetFrameTime(EntityWorld* world) {
     FrameTime* time = (FrameTime*)world->mRecords;
     if (!time) {
-        EnsureRecords(world);                // cold
+        CreatePhysics(world);                // cold
         time = (FrameTime*)world->mRecords;  // cold
     }
     return time->mStep;
@@ -132,7 +126,7 @@ static inline Vec3 MulPoint(const Placement* p, const Vec3& v) {
 }
 
 // q * v * conj(q)
-[[gnu::always_inline]] static inline Vec3 Rotate(const Rotation& q, const Vec3& v) {
+[[gnu::always_inline]] static inline Vec3 Rotate(const Quat& q, const Vec3& v) {
     f32 tw = v.y * q.y;
     tw = FMA(q.z, v.z, FMA(q.x, v.x, tw));
     f32 tx = v.z * q.y;
@@ -149,7 +143,7 @@ static inline Vec3 MulPoint(const Placement* p, const Vec3& v) {
 }
 
 // the normalized product q * r
-static inline Rotation MulNormalized(const Rotation& q, const Rotation& r) {
+static inline Quat MulNormalized(const Quat& q, const Quat& r) {
     f32 x = r.w * q.x;
     x = FMA(-r.y, q.z, FMA(q.y, r.z, FMA(q.w, r.x, x)));
     f32 w = q.y * r.y;
@@ -177,9 +171,9 @@ static inline bool IsShort(const Vec3& v, f32 limit) {
 }
 
 static inline Mover* FindMover(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != handle || (e->mFlags & 0xFE) != 0xDA)
         return nullptr;
     typedef Mover* GetMover(EntityBase * e, EntityWorld * world);
@@ -222,7 +216,7 @@ static inline Mover* FindMover(EntityWorld* world, u32 handle) {
     struct {
         Vec3 position;
         u32 pad;
-        Rotation rotation;
+        Quat rotation;
     } pose;
     if (flags & AnimatedCharacter::Pose::kRootMoves)
         pose.position = MulPoint(placement, GetMovement(self, root, placement));
@@ -231,10 +225,10 @@ static inline Mover* FindMover(EntityWorld* world, u32 handle) {
     pose.rotation = RotationToQuat(placement);
     if (flags != AnimatedCharacter::Pose::kRootMoves)
         pose.rotation = MulNormalized(pose.rotation, root->mRotation);
-    SetMoverPose(mover, &pose.position, &pose.rotation, 0);
+    SetPose(mover, &pose.position, &pose.rotation, 0);
 }
 
-[[gnu::always_inline]] static inline void SetRotation(f32* m, const Rotation& q) {
+[[gnu::always_inline]] static inline void SetRotation(f32* m, const Quat& q) {
     f32 x2 = q.x + q.x;
     f32 y2 = q.y + q.y;
     f32 z2 = q.z + q.z;

@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Pages.h"
 #include "Radio.h"
 #include "RandoList.h"
@@ -111,7 +112,13 @@ struct PageSet {
     i64 runs = 0;
     Ref shows[kPages + 1], inputs[kPages + 1], lists[kPages + 1];
 
-    int Parent() const { return current > first ? first + 1 + (late ? -1 : ParentOf(Category())) : current == first ? first - 1 : -1; }
+    int rows[kPages + 1] = {};  // the row that had the focus last
+    int restore = 0;            // the page was opened: that row gets it again as soon as the list takes input; so many updates are left to try
+
+    int Parent() const {
+        if (late) return current == kTitlesPage ? (int)kBikePage : current > kOverview ? (int)kOverview : -1;
+        return current > first ? first + 1 + ParentOf(Category()) : current == first ? first - 1 : -1;
+    }
     int Category() const { return !late && current > first ? current - first - 1 : -1; }  // -1: not on one of ours
     const std::vector<Entry>* Entries() const;                                            // the rows of the page; null: a list of categories
 };
@@ -122,6 +129,23 @@ const std::vector<Entry>* PageSet::Entries() const {
     if (late) return current >= 0 && current < (int)BikePages().size() ? &BikePages()[(size_t)current] : nullptr;
     const int c = Category();
     return c >= 0 ? &Categories()[(size_t)c].entries : nullptr;
+}
+// ---- the bar at the top of the pause menu, and where the menu was left
+int gTab = 0;                          // its place with the focus
+bool Overview() { return gTab == kTabOverview; }  // else the state that both share shows the page of the bike
+Ref gTabList, gLeftList, gFigure;
+struct {
+    int tab = -1, left = -1;           // place in the bar, entry on the left of the options
+    bool inside = false;               // the rows of an entry had the input, not the entries
+    int pages[3] = {-1, -1, -1};       // of our pages: "PC Settings", bike, overview
+} gLeft;
+i64 gTabsAt = 0, gLeftAt = 0, gOpened = 0;  // last update with input; when a menu opened at a place other than the first
+bool Remembers() { return settings::Value(settings::MenuMemory) != 0; }
+int& LastPage(const PageSet& s) { return gLeft.pages[&s == &gPause ? 0 : Overview() ? 2 : 1]; }
+int FirstPage(const PageSet& s) {  // when its menu opens
+    const int root = &s == &gBike && Overview() ? (int)kOverview : 0;
+    if (&s == &gTitle || !Remembers() || LastPage(s) < 0) return root;
+    return LastPage(s);
 }
 PageSet& Newest() { return gPause.runs > gTitle.runs ? gPause : gTitle; }
 
@@ -237,7 +261,11 @@ bool PageSwitch(PageSet& s, u8* self, u8* world, u8* message, float f) {
         }
         s.shows[k].Set(self, world);
         s.count = std::max(s.count, k + 1);
-        if (k == 0 && !s.busy) s.want = -1, s.inputWait = 0, s.current = 0;  // sent by the menu that opens
+        if (k == 0 && !s.busy) {  // sent by the menu that opens
+            s.want = -1, s.inputWait = 0, s.current = FirstPage(s);
+            s.restore = Remembers() ? 20 : 0;
+            if (!Remembers()) std::fill(std::begin(s.rows), std::end(s.rows), 0);
+        }
         SwitchTo(self, world, message, f, k == s.current);
         return true;
     }
@@ -254,6 +282,14 @@ bool PageSwitch(PageSet& s, u8* self, u8* world, u8* message, float f) {
     return false;
 }
 
+int ParentOfPage(PageSet& s, int page) {
+    const int now = s.current;
+    s.current = page;
+    const int parent = s.Parent();
+    s.current = now;
+    return parent;
+}
+
 void Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on again, its rows read their values
     const int from = s.current;
     if (to < 0 || to >= s.count) return;
@@ -267,6 +303,8 @@ void Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on a
     if (s.input) SendSwitch(s.inputs[from].Get(world), world, s.input + (u32)from);
     SendSwitch(s.shows[from].Get(world), world, s.show + (u32)from);
     s.current = to;
+    if (from != to) s.restore = 20;
+    if (from != to && ParentOfPage(s, to) == from) s.rows[to] = 0;  // into a page: from its first row
     SendSwitch(s.shows[to].Get(world), world, s.show + (u32)to);
     if (s.input) s.inputWait = 4;  // the list builds its rows in its first updates: with input before that no row gets the focus
     s.busy = false;
@@ -277,7 +315,9 @@ void Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on a
 void ResetCategory(int category, u8* world) {
     const auto& all = Categories();
     for (int c = 0; c < (int)all.size(); c++) {
-        if (category >= 0 && c != category) continue;
+        // the quality of the picture stands for the settings on the pages below its own
+        const bool below = category >= 0 && all[(size_t)category].key == "Graphics" && all[(size_t)c].parent == "Graphics";
+        if (category >= 0 && c != category && !below) continue;
         if (all[c].key == "Keys") settings::ResetKeys();
         for (const Entry& e : all[c].entries)
             if (e.row == Row::Setting && settings::OfGame((settings::Id)e.n)) {
@@ -305,7 +345,7 @@ TitleRows TitlesNow(unsigned* version = nullptr) {
 [[gnu::noinline]] void PressTitle(int row) {
     const TitleRows now = TitlesNow();
     if (row < (int)now.titles.size()) port::bikeradio::Want((int)gFirstTitle + row);
-    else if (now.more) gFirstTitle += kTitleRows - 1, gBike.want = 1;
+    else if (now.more) gFirstTitle += kTitleRows - 1, gBike.want = kTitlesPage;
 }
 [[gnu::noinline]] bool TitleUsed(int row) {
     const TitleRows now = TitlesNow(&gTitlesShown);
@@ -357,7 +397,7 @@ bool OurOption(u8* message, u8* world) {
         } else if (n >= kTitleRow) {
             PressTitle(n - kTitleRow);
         } else if (n == kTitlesRow) {
-            gFirstTitle = 0, gBike.want = 1;
+            gFirstTitle = 0, gBike.want = kTitlesPage;
         } else if (n >= kDesignRow) {
             return true;  // the scene opens the designs; the logbook is only there to be read
         } else if (n >= kListRow) {
@@ -710,6 +750,8 @@ void Upper(std::u16string* s) {
         }
 }
 
+bool gFocusChanged = false;  // the row with the focus is a setting that is not at its standard: Y sets it back
+
 // changes the text the game looked up for a component; true: it depends on our state
 bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std::u16string* out) {
     Row row;
@@ -754,7 +796,19 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
     }
     if (key == "MenuTitle_amiibo") {  // the page of the bike is there (Build.cpp)
         *out = u"VI-O-LA";
-        if (gBike.current == 1 && Ms() - gBike.runs < 600) *out = Fitted(Text("BikeTitles", Language()), Language()), Upper(out);
+        if (gBike.current == kTitlesPage && Ms() - gBike.runs < 600) *out = Fitted(Text("BikeTitles", Language()), Language()), Upper(out);
+        return true;
+    }
+    if (key == kOverviewTitle) {
+        const char* const page = gBike.current == kAchPage ? "Achievements" : gBike.current == kLogPage ? "RadioLog" : "Overview";
+        *out = Fitted(Text(Overview() && Ms() - gBike.runs < 600 ? page : "Overview", Language()), Language()), Upper(out);
+        return true;
+    }
+    if (const int id = SettingOf(key); id >= 0) {
+        *out = in;
+        const auto s = (settings::Id)id;
+        for (const auto& [shown, sign] : {std::pair{settings::Of(s).restart, kNeedsStart}, std::pair{settings::Differs(s), kChanged}})
+            if (shown && HasSymbols()) *out += u' ', *out += CodeOf(sign);
         return true;
     }
     if (!key.compare(0, 20, "Menu_Options_Restore") && key.compare(20, 8, "Defaults") && category >= 0 && Ms() - Newest().runs < 3000) {
@@ -773,6 +827,10 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         if (in[i + 1] == 1 && in[i + 2] == 0 && in[i + 3] == 2 && length == 5) any = true, Prompt(out, world, in[i + 4] & 255, device, &leftEnd);
         else out->append(in, i, length);  // other tags as they are: their parameters can look like one
         i += length;
+    }
+    if (key == "Menu_OptionsControls_Sub" || key == "Menu_OptionsControls_Sub_Adjustable" || key == "Menu_amiiboControls" || key == "FE_MenuRestore") {  // the buttons at the bottom
+        if (gFocusChanged) *out += u"  ", Button(out, 3, device), *out += u" " + Fitted(Text("R_ResetRow", Language()), Language());
+        return true;
     }
     return any;
 }
@@ -820,6 +878,12 @@ bool Place(u8* o, float* x, float* y) {
     if (!e) return false;
     *x = At<float>(e, 0x7C), *y = At<float>(e, 0x80);
     return *x > -40 && *x < 40 && *y > -400 && *y < 400;
+}
+
+void FocusOn(u8* from, u8* to, u8* world) {
+    At<u32>(from, 0x2AC) = At<u32>(to, 0x18);
+    At<float>(from, 0x2B0) = 0;
+    MoveFocus(from, world, At<u32>(from, 0x18));
 }
 
 // The pointer: the row under it gets the focus with the game's own function, so cursor, sound and description follow.
@@ -875,9 +939,9 @@ void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool ro
         const Item& i = it[(size_t)a];
         if (i.index >= rows || (options && (i.index < first || i.index >= first + view))) continue;
         if (dx < 90) {
-            if (i.y > 4 && rows == 6) {  // the tabs at the top of the pause menu lie on a curve
-                const float x = ((float)i.index - 2.5f) * 0.508f;
-                if (p.x > x - 0.25f && p.x < x + 0.25f && p.y > 3.75f) hit = a;
+            if (i.y > 4 && rows == 7) {  // the tabs at the top of the pause menu lie on a curve
+                const float x = ((float)i.index - 3) * 0.4354f;
+                if (std::fabs(p.x - x) < 0.215f && p.y > 3.75f) hit = a;
             } else if (dy > 90) {
                 const float c = dx > 3 ? i.x + 0.45f : i.x;
                 if (std::fabs(p.x - c) < dx * 0.49f && std::fabs(p.y - i.y) < 0.5f) hit = a;
@@ -904,10 +968,59 @@ void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool ro
             }
     if (h.state == 4) return SetHit(what, p.moves);
     if (!moved) return;
-    u8* f = it[(size_t)focus].o;
-    At<u32>(f, 0x2AC) = At<u32>(h.o, 0x18);
-    At<float>(f, 0x2B0) = 0;
-    MoveFocus(f, world, At<u32>(f, 0x18));
+    FocusOn(it[(size_t)focus].o, h.o, world);
+}
+
+// ============================================================================ where the menu was left
+
+u8* ItemOf(u8* list, u8* world, int row) {
+    const u32* handles = At<u32*>(list, 0xD0);
+    return handles && row >= 0 && row < At<int>(list, 0xC8) ? Component(world, handles[row]) : nullptr;
+}
+int FocusOf(u8* list, u8* world) {  // the row; -1: none
+    for (int i = 0, n = std::min(At<int>(list, 0xC8), 512); i < n; i++)
+        if (u8* o = ItemOf(list, world, i); o && At<int>(o, 0x80) == 4) return i;
+    return -1;
+}
+// true: it has the focus now or cannot get it
+bool FocusRow(u8* list, u8* world, int row) {
+    const int now = FocusOf(list, world);
+    if (now < 0) return false;
+    u8* to = ItemOf(list, world, row);
+    for (int n = row + 1; to && !At<int>(to, 0x80) && n < At<int>(list, 0xD8); n++) to = ItemOf(list, world, n), row = n;  // a header
+    if (now != row && to && At<int>(to, 0x80)) FocusOn(ItemOf(list, world, now), to, world);
+    return true;
+}
+// The bar and the entries of the options: they get back what they had when the menu was closed. What was inside an entry opens with a press of A
+void Remember(u8* list, u8* world) {
+    const i64 now = Ms();
+    if (list == gTabList.Get(world)) {
+        const int focus = FocusOf(list, world);
+        if (focus < 0) return;
+        if (now - gTabsAt > 500 && Remembers() && gLeft.tab >= 0 && gLeft.tab != focus) {
+            gOpened = now;
+            FocusRow(list, world, gLeft.tab);
+        } else {
+            if (now - gTabsAt > 500) gOpened = now;
+            gLeft.tab = focus;
+        }
+        gTabsAt = now;
+    } else if (list == gLeftList.Get(world)) {
+        const int focus = FocusOf(list, world);
+        if (focus < 0) return;
+        static int enter = 0;  // updates since the entry takes input
+        if (now - gLeftAt > 500 && now - gOpened < 3000 && Remembers()) {
+            enter = gLeft.inside ? 1 : 0;
+            if (gLeft.left >= 0 && gLeft.left != focus) FocusRow(list, world, gLeft.left);
+        } else if (enter) {
+            if (At<float>(list, 0x100) <= 0 && ++enter > 6) enter = 0, PressForGame(0);
+        } else {
+            gLeft.left = focus, gLeft.inside = false;
+        }
+        gLeftAt = now;
+    } else if (now - gLeftAt < 1500 && gLeft.tab == kTabSettings) {
+        gLeft.inside = true;
+    }
 }
 
 // A long column: ours, the list of options on the left of the pause menu, the logbook
@@ -963,10 +1076,35 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
         return;
     }
     ListRuns();
-    MouseOnList(list, world, set ? set->Entries() : nullptr, set == &gBike && !gBike.current);
-    if (!set) return;
+    if (RestartChosen()) port::Quit(true);
+    MouseOnList(list, world, set ? set->Entries() : nullptr, set == &gBike && gBike.Parent() < 0);
+    Remember(list, world);
+    if (!set) {
+        // closed with "-" or left through the bar: the pages do not run any more
+        static i64 asked = 0;
+        const i64 left = std::max(gPause.runs, gTitle.runs);
+        if (left != asked && Ms() - left > 400) asked = left, AskRestart();
+        if (gFocusChanged && Ms() - std::max(left, gBike.runs) > 200) gFocusChanged = false, settings::Touch();
+        return;
+    }
     PageSet& s = *set;
+    if (Ms() - s.runs > 400) settings::Touch();  // it opens: the heading was asked for before
     s.runs = Ms();
+    if (&s == &gPause || (&s == &gBike && Overview() == (s.current >= kOverview))) LastPage(s) = s.current;  // the bar can be ahead of the page
+    if (s.restore) {
+        s.restore = FocusRow(list, world, s.rows[s.current]) ? 0 : s.restore - 1;
+    } else if (const int row = FocusOf(list, world); row >= 0) {
+        s.rows[s.current] = row;
+        const std::vector<Entry>* entries = s.Entries();
+        const Entry* e = entries && row < (int)entries->size() ? &(*entries)[(size_t)row] : nullptr;
+        const int id = e && e->row == Row::Setting && settings::Differs((settings::Id)e->n) ? e->n : -1;
+        if (gFocusChanged != (id >= 0)) gFocusChanged = id >= 0, settings::Touch();
+        const bool reset = TakeReset();
+        if (id >= 0) {
+            OfferReset();
+            if (reset) settings::Reset((settings::Id)id);
+        }
+    }
     PageRuns(s.Parent() >= 0);
     static u32 grey = 0;
     if (const u32 g = settings::Generation(); g != grey) {  // rows that depend on another one
@@ -981,10 +1119,10 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
     // the row with the focus became unusable (the controller is gone): show the page again, its first usable row gets it
     s.lost = focus ? 0 : s.lost + 1;
     if (s.lost > 20 && s.want < 0) s.want = s.current, s.lost = 0;
-    if (&s == &gBike && s.current == 1 && s.want < 0) {  // the player's own music has been read, or a piece turned out not to play
+    if (&s == &gBike && s.current == kTitlesPage && s.want < 0) {  // the player's own music has been read, or a piece turned out not to play
         unsigned version;
         port::bikeradio::Titles(&version);
-        if (version != gTitlesShown) s.want = 1;
+        if (version != gTitlesShown) s.want = kTitlesPage;
     }
     const bool back = TakeBack();
     if (s.want >= 0) {
@@ -992,7 +1130,9 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
         s.want = -1;
         Go(s, world, to);
     } else if (back && s.Parent() >= 0) {
-        Go(s, world, s.Parent());
+        const int to = s.Parent();
+        Go(s, world, to);
+        if (&s != &gBike && to == s.first) AskRestart();  // back in the list of categories
     }
 }
 
@@ -1007,6 +1147,8 @@ GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messag
     if (id >> 16 == 0x5043) {
         if (id == kResetAsk) return SwitchTo(self, world, message, f, gTitle.current == 0);
         if (PageSwitch(gTitle, self, world, message, f) || PageSwitch(gPause, self, world, message, f) || PageSwitch(gBike, self, world, message, f)) return 0;
+        if (id == kFigure) return gFigure.Set(self, world), SwitchTo(self, world, message, f, !Overview());
+        if (id == kCovers) return SwitchTo(self, world, message, f, gTab == kTabSettings);
         if (id >= kUse && id < kUse + kTitleRows) return SwitchTo(self, world, message, f, TitleUsed((int)(id - kUse)));
         if (id >= kGrey && id < kGrey + settings::kIds) {
             const int n = (int)(id - kGrey);
@@ -1081,6 +1223,18 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
         port::Quit(false);
         return 0;
     }
+    if (id >= kNoteTab && id < kNoteTab + 16) {
+        gTabList.Set(self, world);
+        const bool before = Overview();
+        gTab = (int)(id - kNoteTab);
+        // the pointer can go from one of the two to the other: the game's machine stays as it is, so the page changes here
+        if (before != Overview() && (gTab == kTabBike || Overview()) && Ms() - gBike.runs < 300) {
+            gBike.want = FirstPage(gBike);
+            SendSwitch(gFigure.Get(world), world, kFigure);
+        }
+        return 0;
+    }
+    if (id == kNoteLeft) return gLeftList.Set(self, world), 0;
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
     for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (id >= s->list && id < s->list + kPages + 1) {

@@ -1,4 +1,5 @@
 // Matrix decomposition (include/math/Transform.h). Names are guesses.
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "util/FastMath.h"
 
@@ -13,15 +14,9 @@ inline f32 AxisDot(const f32* r, int a, int b) {
 
 }  // namespace
 
-struct QuatWXYZ {
-    f32 w, x, y, z;
-};
-
-QuatWXYZ RotationToQuat(const Matrix34& m);  // 0x7100088B58
-
 // Status M: index arithmetic is shared (CSE) differently from the original.
 // 0x7100088B58: the rotation part (assumed orthonormal) as a quaternion
-QuatWXYZ RotationToQuat(const Matrix34& m) {
+Quat RotationToQuat(const Matrix34& m) {
     const f32* r = &m.m[0][0];  // r[row * 4 + column]
     f32 q[3];
     f32 w;
@@ -176,7 +171,6 @@ PointBlocks4 TransformBlocks(const PointBlocks4& a, const PointBlocks4& b) {
 Matrix34 RotationPart(const Matrix34& m) __asm__("_Z18RotationPart4AE308RK8Matrix34");  // 0x71004AE308
 
 // the matrix with the translation cleared
-// m: same loads and stores, scheduled differently
 // 0x71004AE308
 Matrix34 RotationPart(const Matrix34& m) {
     Matrix34 r;
@@ -186,5 +180,6 @@ Matrix34 RotationPart(const Matrix34& m) {
         r.m[i][2] = m.m[i][2];
         r.m[i][3] = 0.0f;
     }
-    return r;
+    auto value = r;
+    return value;
 }

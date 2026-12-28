@@ -13,21 +13,19 @@ struct Component97422C3FProps {
 };
 
 struct alignas(64) Component97422C3F : Component {
-    Component97422C3F(ComponentCreateDesc* desc, const Component97422C3FProps* props)
-        : Component(desc),
+    Component97422C3F(ComponentCreateDesc* desc)
+        : Component(desc, kComponent97422C3FVtable),
           mListener(this, OnSignal),
-          mUnk88(props->mUnk08),
-          mUnk90(props->mHasUnk0C ? props->mUnk0C : 0xFFFFFFFF) {
-        vtable = kComponent97422C3FVtable;
-    }
+          mUnk88(Props<Component97422C3FProps>()->mUnk08),
+          mUnk90(ComponentRareValue(&Props<Component97422C3FProps>()->mHasUnk0C, &Props<Component97422C3FProps>()->mUnk0C, 0xFFFFFFFFu)) {}
 
     u8 _38[0x40 - 0x38];
-    ComponentListener mListener;             // 0x40
-    u32 mUnk80[2] = {kNoHandle, kNoHandle};  // 0x80
-    u32 mUnk88;                              // 0x88
-    u32 mUnk8C = kNoHandle;                  // 0x8C
-    u32 mUnk90;                              // 0x90
-    bool mUnk94 = false;                     // 0x94
+    ComponentListener mListener;                 // 0x40
+    u32 mUnk80[2] = {kNullHandle, kNullHandle};  // 0x80
+    u32 mUnk88;                                  // 0x88
+    u32 mUnk8C = kNullHandle;                    // 0x8C
+    u32 mUnk90;                                  // 0x90
+    bool mUnk94 = false;                         // 0x94
     u8 _95[0x98 - 0x95];
     f32 mUnk98 = kMaxFloat;  // 0x98
     u8 _9C[0xA0 - 0x9C];
@@ -40,6 +38,6 @@ Component97422C3F* CreateComponent97422C3F(ComponentCreateDesc* desc)
 
 // 0x7100BC3570
 Component97422C3F* CreateComponent97422C3F(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(Component97422C3F));
-    return new (where) Component97422C3F(desc, GetProps<Component97422C3FProps>(desc));
+    void* where = ComponentAlloc(desc->arena, sizeof(Component97422C3F));  // count 100000 // inline ComponentAlloc
+    return new (where) Component97422C3F(desc);  // count 100000
 }

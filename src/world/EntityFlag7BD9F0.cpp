@@ -4,18 +4,18 @@
 
 bool IsPlayer(u64 handle, EntityWorld* world) __asm__("_Z16EntityFlag7BD9F0mP11EntityWorld");
 
-// ..._TargetIsPlayer: whether it is the player: bit 7 of the entity's flags at +0x8C
+// ..._TargetIsPlayer: whether it is the player
 // 0x71007BD9F0
 bool IsPlayer(u64 handle, EntityWorld* world) {
-    if ((u32)handle == kNoHandle)
+    if ((u32)handle == kNullHandle)
         return false;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != (u32)handle || !IsAlive(e))
         return false;
     AiEntity* entity = EntityOf(e);
     if (!entity)
         return false;
-    return (*(u16*)((u8*)entity + 0x8C) >> 7) & 1;
+    return (entity->mEntityFlags & AiEntity::kIsPlayer) != 0;
 }
 
 // IceBeltBoss_UpdateIceCreate: the entity of an ice wall, in the form of the wall that counts now
@@ -27,7 +27,7 @@ AiEntity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wa
         handle = wall->mSecond;  // cold
     else
         handle = wall->mFirst;
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = FindAliveEntity(world, handle);
     if (!e)

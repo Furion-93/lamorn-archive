@@ -9,19 +9,19 @@ struct FreeBlock {
     FreeBlock* mNext;
 };
 
-struct FreeList92AEEC {
+struct FreeList {
     u64 mBlockSize;       // 0x00
     void* mContext;       // 0x08
     FreeBlock* mFree;     // 0x10
     BlockAllocFn mAlloc;  // 0x18
 
-    void* Pop(bool grow);  // 0x710092AEEC
+    void* Pop(bool grow) __asm__("_ZN14FreeList92AEEC3PopEb");  // 0x710092AEEC
 };
 
 // M: the two cold null returns (growing not allowed / allocation failed) are placed in the
 // opposite order at the end
 // 0x710092AEEC
-void* FreeList92AEEC::Pop(bool grow) {  // hot
+void* FreeList::Pop(bool grow) {  // hot
     if (!mFree) {
         if (!grow)  // warm 1
             return nullptr;  // cold

@@ -5,10 +5,10 @@
 AllocSize MeasureNested(CInputStream& in) __asm__("fn_7100504970");                    // 0x7100504970
 AllocSize MeasureNestedArray(CInputStream& in, u32 count) __asm__("Fn_71001543E0");  // 0x71001543E0
 
-AllocSize MeasureProps504724(CInputStream& in);  // 0x7100504724
+AllocSize MeasureProps(CInputStream& in) __asm__("_Z18MeasureProps504724R12CInputStream");  // 0x7100504724
 
 // 0x7100504724
-AllocSize MeasureProps504724(CInputStream& in) {
+AllocSize MeasureProps(CInputStream& in) {
     AllocSize total = {1, 0};
     for (u32 left = in.ReadShortInline(); left != 0; left--) {  // inline ReadShortInline
         u32 id = in.ReadLongInline();                             // inline ReadLongInline

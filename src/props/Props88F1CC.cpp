@@ -10,21 +10,21 @@ void ReadProps53C604(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props88F1CC {
     u8 _00[0x8];
-    StreamGuid mUnk08;   // 0x08
-    u8 mUnk18[0x1B0];    // 0x18
-    IdAndGuid mUnk1C8;   // 0x1C8
+    StreamGuid mGuid08;    // 0x08
+    u8 mProps18[0x1B0];    // 0x18
+    IdAndGuid mIdGuid1C8;  // 0x1C8
     u8 _1DC[0x4];
-    u8 mUnk1E0[0x80];    // 0x1E0
-    u8 mUnk260[0x370];   // 0x260
-    u8 mUnk5D0[0x108];   // 0x5D0
-    StreamGuid mUnk6D8;  // 0x6D8
-    u32 mUnk6E8;         // 0x6E8
-    u32 mUnk6EC;         // 0x6EC
-    u32 mUnk6F0;         // 0x6F0
-    u32 mUnk6F4;         // 0x6F4
-    bool mUnk6F8;        // 0x6F8
-    bool mUnk6F9;        // 0x6F9
-    bool mUnk6FA;        // 0x6FA
+    u8 mUnk1E0[0x80];      // 0x1E0
+    u8 mUnk260[0x370];     // 0x260
+    u8 mUnk5D0[0x108];     // 0x5D0
+    StreamGuid mGuid6D8;   // 0x6D8
+    u32 mUnk6E8;           // 0x6E8
+    u32 mUnk6EC;           // 0x6EC
+    u32 mUnk6F0;           // 0x6F0
+    u32 mUnk6F4;           // 0x6F4
+    bool mUnk6F8;          // 0x6F8
+    bool mUnk6F9;          // 0x6F9
+    bool mUnk6FA;          // 0x6FA
 };
 
 void ReadProps88F1CC(Props88F1CC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710088F1CC");
@@ -55,7 +55,7 @@ void ReadProps88F1CC(Props88F1CC* p, CInputStream& in, const LooseDataScope& sco
             Fn_710034D318(&p->mUnk5D0, in, *(void* const*)&scope);
             break;
         case 0xB0085D6B:
-            ReadProps53C604(&p->mUnk18, in, scope);
+            ReadProps53C604(&p->mProps18, in, scope);
             break;
         case 0x36FDA3B0:
             p->mUnk6F8 = ReadBoolHot(in);
@@ -64,7 +64,7 @@ void ReadProps88F1CC(Props88F1CC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x5AC12713:
@@ -77,14 +77,14 @@ void ReadProps88F1CC(Props88F1CC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk6D8 = tmp;
+                p->mGuid6D8 = tmp;
             }
             break;
         case 0x921CCC21:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C8 = tmp;
+                p->mIdGuid1C8 = tmp;
             }
             break;
         case 0x13D77478:

@@ -83,9 +83,9 @@ OFFSET_ASSERT(VineFacing, mVelocities, 0x100);
 OFFSET_ASSERT(VineFacing, mIsIdle, 0x128);
 
 [[gnu::always_inline]] inline EntityBase* FindLiveIn(EntityEntry* table, u32 handle) {
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    EntityBase* e = table[SlotOf(handle)].mEntity;
     if (e && e->mHandle == handle && IsAlive(e))
         return e;
     return nullptr;

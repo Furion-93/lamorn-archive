@@ -3,14 +3,14 @@
 #include "stream/PropertyReaders.h"
 
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-u32 Fn_710072E810(CInputStream& in) __asm__("Fn_710072E810");
-u32 Fn_71008E2B60(CInputStream& in) __asm__("Fn_71008E2B60");
+u32 ReadEnum72E810(CInputStream& in) __asm__("Fn_710072E810");
+u32 ReadEnum8E2B60(CInputStream& in) __asm__("Fn_71008E2B60");
 
 struct Props8E26BC {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
     u8 _14[0x4];
-    u8 mUnk18[0x80];    // 0x18
+    u8 mProps18[0x80];  // 0x18
     f32 mUnk98;         // 0x98
     f32 mUnk9C;         // 0x9C
     f32 mUnkA0;         // 0xA0
@@ -19,8 +19,8 @@ struct Props8E26BC {
     f32 mUnkAC;         // 0xAC
     f32 mUnkB0;         // 0xB0
     f32 mUnkB4;         // 0xB4
-    u32 mUnkB8;         // 0xB8
-    u32 mUnkBC;         // 0xBC
+    u32 mEnumB8;        // 0xB8
+    u32 mEnumBC;        // 0xBC
     f32 mUnkC0;         // 0xC0
     f32 mUnkC4;         // 0xC4
     f32 mUnkC8;         // 0xC8
@@ -54,7 +54,7 @@ void ReadProps8E26BC(Props8E26BC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkD3, in, scope);
             break;
         case 0xAA231637:
-            ReadProps5BA474(&p->mUnk18, in, scope);
+            ReadProps5BA474(&p->mProps18, in, scope);
             break;
         case 0x09350CEC:
             ReadFloat(&p->mUnkAC, in, scope);
@@ -84,7 +84,7 @@ void ReadProps8E26BC(Props8E26BC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkD7, in, scope);
             break;
         case 0x827FAAE5:
-            p->mUnkB8 = Fn_710072E810(in);
+            p->mEnumB8 = ReadEnum72E810(in);
             break;
         case 0x9B5F6167:
             ReadBool(&p->mUnkD1, in, scope);
@@ -109,7 +109,7 @@ void ReadProps8E26BC(Props8E26BC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkD5, in, scope);
             break;
         case 0xE485C65B:
-            p->mUnkBC = Fn_71008E2B60(in);
+            p->mEnumBC = ReadEnum8E2B60(in);
             break;
         case 0x5849C749:
             ReadFloat(&p->mUnkB4, in, scope);

@@ -4,32 +4,35 @@
 
 struct Props719D10 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mUnk1C;           // 0x1C
 };
 
 void ReadProps719D10(Props719D10* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100719D10");
 
 // 0x7100719D10
-void ReadProps719D10(Props719D10* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps719D10(Props719D10* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0xBD18784C:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0xBD18784C:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);
+                    p->mIdGuid08 = tmp;
+                }
+                break;
+            case 0x6C9F3689:
+                ReadLongValue(&p->mUnk1C, in, scope);  // count 100000000
+                break;
+            default:
+                in.Skip(size);  // count 100999
+                break;
             }
-            break;
-        case 0x6C9F3689:
-            ReadLongValue(&p->mUnk1C, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

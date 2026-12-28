@@ -2,38 +2,21 @@
 // What the sources of the enemies share: entities with their placement, their components, and how a component finds
 // its target. The game's class names are not known, only their ids. What a class is for comes from the script functions
 // that read it, which have the original's names (see the list below). All names are guesses unless marked "script".
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
+constexpr u32 kNoHandle = kNullHandle;  // the name that src/ctor uses
 
 // Component classes, with the script functions that lead to them
-enum AiClass : u32 {
-    kTargetingClass = 0x2095A979,         // IsResponseToTargetFaction, ForceSwitchToBestTarget: has the entity's target
-    kNavigationClass = 0x228A335D,        // "..._UpdateNavigationTarget" of all kinds of enemies
-    kMovementClass = 0xD0368513,          // SetMovementContext, Positioning_UpdateLocomotionMode
-    kPhysicsClass = 0x02C9D30B,           // PsydroidMarauderNav_ApplyPhysics: takes pushes
-    kCharacterPhysicsClass = 0x21C57D2B,  // HitReaction_ApplyLaunchVelocity
-    kHealthHolderClass = 0x91E6BDC4,      // HealthHolder in game/ProcessedDamage.h
-    kPhasedHealthClass = 0xA6491363,      // CarvexVine_IsInPhase, SyluxS2_GetPhase: a health with phases
-    kAnimatedModelClass = 0xBCA078F7,
-    kCoverPointClass = 0xC0366DC7,       // CoverCombat_SearchForCoverPoint
-    kInteractionClass = 0x931B692F,      // ContextInteraction_SearchForInteraction
-    kAberaxWeakPointClass = 0x0340E196,  // Aberax_LastWeakPointDamaged_LS
-    kNaniteArmClass = 0x77E8FA5C,        // SNAC_IsLeadArmOperative, SNAC_SelectArmNearestToTarget
-    kCarvexCoreClass = 0xB9CAA8E0,       // CarvexVine_IsInPhase, CarvexVine_ShouldRevive
-    kVarmisClass = 0xA1C91362,           // Varmis_IncrementPhase
-    kSplinePathClass = 0xF0240D23,       // SplineFollow_UpdateTransform; TransformFollower in tools/assets/known
-};
 
-struct AiVec3 {
-    f32 x, y, z;
-};
+using AiVec3 = Vec3;  // src/ctor uses this name
 
 // the columns of the matrix are the right, up and forward axes and the position
 struct AiTransform {
     f32 m[3][4];  // 0x00
     u8 _30[0xC];
-    AiVec3 mPos;  // 0x3C
+    Vec3 mPos;    // 0x3C
 };
 
 struct AiRoom {
@@ -44,19 +27,23 @@ struct AiRoom {
 
 // an entity with the handles of its components
 struct AiEntity {
+    enum EntityFlags : u16 { kIsPlayer = 1 << 7 };  // script: ..._TargetIsPlayer
+
     u8 _00[0x18];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
+    u32 mHandle;              // 0x18
+    u8 mFlags;                // 0x1C
     u8 _1D[0x38 - 0x1D];
     AiTransform* mTransform;  // 0x38
-    u8 _40[0x90 - 0x40];
-    AiRoom* mRoom;  // 0x90
+    u8 _40[0x8C - 0x40];
+    u16 mEntityFlags;         // 0x8C, see EntityFlags
+    u8 _8E[2];
+    AiRoom* mRoom;            // 0x90
     u8 _98[0xB0 - 0x98];
-    u32* mComponents;  // 0xB0, handles, parallel to mClasses
+    u32* mComponents;         // 0xB0, handles, parallel to mClasses
     u8 _B8[0xE8 - 0xB8];
-    s32 mClassCount;  // 0xE8
+    s32 mClassCount;          // 0xE8
     u8 _EC[4];
-    u32* mClasses;  // 0xF0
+    u32* mClasses;            // 0xF0
 };
 OFFSET_ASSERT(AiEntity, mClasses, 0xF0);
 
@@ -75,10 +62,6 @@ static_assert(sizeof(AiComponent) == 0x30);
 template <class T>
 [[gnu::always_inline]] inline bool IsActive(const T* e) {
     return (e->mFlags & 0xF8) == 0xD8;
-}
-template <class T>
-[[gnu::always_inline]] inline bool IsAlive(const T* e) {
-    return (e->mFlags & 6) == 2;
 }
 
 [[gnu::always_inline]] inline AiEntity* EntityOf(EntityBase* component) { return ((AiComponent*)component)->mEntity; }
@@ -133,5 +116,5 @@ EntityBase* CastHealthHolder(EntityBase* e) __asm__("_Z16CastEntity56B8F8P10Enti
 
 struct Navigation;
 void SetNavigationTarget(Navigation* navigation,
-                         const AiVec3& target) __asm__("_ZN16TargetPointOwner9SetTargetERK6Point3");  // 0x71003C5D5C
+                         const Vec3& target) __asm__("_ZN16TargetPointOwner9SetTargetERK6Point3");  // 0x71003C5D5C
 void SetNavigationValue4ED474(Navigation* navigation, f32 value) __asm__("Fn_71004ED474");

@@ -1,7 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 
-extern ENGINE_API u8 Vtable_7101817A08[] __asm__("g_7101817A08");
+extern u8 Vtable_7101817A08[] __asm__("g_7101817A08");
 void Fn_7100554B5C(void*, u64) __asm__("Fn_7100554B5C");
 void PtrRing12_Reserve(void*, u64) __asm__("_ZN9PtrRing127ReserveEm");
 
@@ -34,15 +34,15 @@ struct Obj7C0780 {
 void Fn_71007C0780(Obj7C0780* self, u64 a1) __asm__("Fn_71007C0780");
 
 // 0x71007C0780
-void Fn_71007C0780(Obj7C0780* self, u64 a1) {
+void Fn_71007C0780(Obj7C0780* self, u64 a1) {  // hot 1
     Fn_7100554B5C(self, a1);
-    self->mUnk28 = 0xFFFFFFFF;
     self->mVtable = Vtable_7101817A08;
     self->mUnk18 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk20 = 0xFFFFFFFFFFFFFFFF;
     self->mUnk3C = 0;
-    self->mUnk40 = 0xFFFFFFFF00000000;
+    self->mUnk20 = 0xFFFFFFFFFFFFFFFF;
+    self->mUnk28 = 0xFFFFFFFF;
     self->mUnk48 = 0;
+    self->mUnk40 = 0xFFFFFFFF00000000;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
@@ -51,7 +51,7 @@ void Fn_71007C0780(Obj7C0780* self, u64 a1) {
     PtrRing12_Reserve((u8*)self + 0x50, 1);
     self->mUnk90 = 0;
     self->mUnk88 = 0;
-    self->mUnk94 = 1;
     self->mUnk78 = 0;
     self->mUnk80 = 0;
+    self->mUnk94 = 1;
 }

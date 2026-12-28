@@ -1,5 +1,6 @@
 // Looks up the item whose name matches the owner's key in a list of shared items (items of one type
 // are skipped). Names are guesses.
+#include "util/NameHash.h"
 #include "util/SharedPtr.h"
 
 struct NamedItem {
@@ -60,7 +61,7 @@ struct NamedItemLookup {
 
 static inline TSharedPtr<NamedItem> FindNamedItem(NamedItemLookup* l) {
     ItemKey* key = l->mKey;
-    if (key->mName == 0x1344B4AA)
+    if (key->mName == kNoNameHash)
         return TSharedPtr<NamedItem>();  // cold
     NamedItemList* list = l->mList;
     for (TSharedPtr<NamedItem>*it = list->mItems, *end = it + list->mCount; it != end; ++it) {

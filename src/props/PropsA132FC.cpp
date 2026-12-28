@@ -3,42 +3,42 @@
 #include "stream/PropertyReaders.h"
 
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
-void Fn_7100A13800(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A13800");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadArrayA13800(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A13800");
 void ReadProperties34A6E4(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties34A6E4P16Properties34A6E4R12CInputStream");
 
 struct PropsA132FC {
     u8 _00[0x8];
-    u8 mUnk08[0x20];      // 0x08
-    u32 mUnk28;           // 0x28
+    u8 mList08[0x20];        // 0x08
+    u32 mFlags28;            // 0x28
     u8 _2C[0x4];
-    StreamString mUnk30;  // 0x30
-    u8 mUnk48[0x20];      // 0x48
-    u8 mUnk68[0x80];      // 0x68
-    u8 mUnkE8[0x4];       // 0xE8
-    u8 mUnkEC[0x4];       // 0xEC
-    StreamGuid mUnkF0;    // 0xF0
-    u32 mUnk100;          // 0x100
-    f32 mUnk104;          // 0x104
-    f32 mUnk108;          // 0x108
-    f32 mUnk10C;          // 0x10C
-    f32 mUnk110;          // 0x110
-    f32 mUnk114;          // 0x114
-    f32 mUnk118;          // 0x118
-    f32 mUnk11C;          // 0x11C
-    f32 mUnk120;          // 0x120
-    f32 mUnk124;          // 0x124
-    f32 mUnk128;          // 0x128
-    f32 mUnk12C;          // 0x12C
-    bool mUnk130;         // 0x130
-    bool mUnk131;         // 0x131
-    bool mUnk132;         // 0x132
-    bool mUnk133;         // 0x133
-    bool mUnk134;         // 0x134
-    bool mUnk135;         // 0x135
-    bool mUnk136;         // 0x136
-    bool mUnk137;         // 0x137
+    StreamString mString30;  // 0x30
+    u8 mArray48[0x20];       // 0x48
+    u8 mProps68[0x80];       // 0x68
+    u8 mPropsE8[0x4];        // 0xE8
+    u8 mPropsEC[0x4];        // 0xEC
+    StreamGuid mAssetF0;     // 0xF0
+    u32 mFlags100;           // 0x100
+    f32 mUnk104;             // 0x104
+    f32 mUnk108;             // 0x108
+    f32 mUnk10C;             // 0x10C
+    f32 mUnk110;             // 0x110
+    f32 mUnk114;             // 0x114
+    f32 mUnk118;             // 0x118
+    f32 mUnk11C;             // 0x11C
+    f32 mUnk120;             // 0x120
+    f32 mUnk124;             // 0x124
+    f32 mUnk128;             // 0x128
+    f32 mUnk12C;             // 0x12C
+    bool mUnk130;            // 0x130
+    bool mUnk131;            // 0x131
+    bool mUnk132;            // 0x132
+    bool mUnk133;            // 0x133
+    bool mUnk134;            // 0x134
+    bool mUnk135;            // 0x135
+    bool mUnk136;            // 0x136
+    bool mUnk137;            // 0x137
 };
 
 void ReadPropsA132FC(PropsA132FC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A132FC");
@@ -51,13 +51,13 @@ void ReadPropsA132FC(PropsA132FC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x3C6B87F6:
-            ReadString(&p->mUnk30, in, scope);
+            ReadString(&p->mString30, in, scope);
             break;
         case 0xB2141075:
             ReadBool(&p->mUnk135, in, scope);
             break;
         case 0x79750E47:
-            ReadProps5BA474(&p->mUnk68, in, scope);
+            ReadProps5BA474(&p->mProps68, in, scope);
             break;
         case 0xF9DCF593:
             ReadFloat(&p->mUnk114, in, scope);
@@ -72,17 +72,17 @@ void ReadPropsA132FC(PropsA132FC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnkF0 = tmp;
+                p->mAssetF0 = tmp;
             }
             break;
         case 0x60E079AE:
-            Fn_710061A140(&p->mUnk08, in, scope);
+            ReadSharedList61A140(&p->mList08, in, scope);
             break;
         case 0x62314FE4:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk100 = tmp;
+                p->mFlags100 = tmp;
             }
             break;
         case 0xB09D313D:
@@ -110,7 +110,7 @@ void ReadPropsA132FC(PropsA132FC* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mFlags28 = tmp;
             }
             break;
         case 0xF5CA58CE:
@@ -132,16 +132,16 @@ void ReadPropsA132FC(PropsA132FC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk136, in, scope);
             break;
         case 0x348DF807:
-            ReadProperties34A6E4(&p->mUnkEC, in, scope);
+            ReadProperties34A6E4(&p->mPropsEC, in, scope);
             break;
         case 0x3CD73365:
             ReadFloat(&p->mUnk108, in, scope);
             break;
         case 0x1375ED9F:
-            ReadProperties34A6E4(&p->mUnkE8, in, scope);
+            ReadProperties34A6E4(&p->mPropsE8, in, scope);
             break;
         case 0xD78E9AC8:
-            Fn_7100A13800(&p->mUnk48, in, scope);
+            ReadArrayA13800(&p->mArray48, in, scope);
             break;
         case 0xB409D703:
             ReadFloat(&p->mUnk128, in, scope);

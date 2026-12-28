@@ -18,7 +18,7 @@ struct Target {
     virtual void Set(void* value, bool flag);  // +0x10
 };
 
-struct Obj752784 {
+struct Object {
     u8 _00[0x1C];
     u8 mKind;         // 0x1C
     u8 _1D[0x40 - 0x1D];
@@ -27,11 +27,11 @@ struct Obj752784 {
     u8 _50[0x80 - 0x50];
     Record* mRecord;  // 0x80
 
-    void Notify();  // 0x7100752784
+    void Notify() __asm__("_ZN9Obj7527846NotifyEv");  // 0x7100752784
 };
 
 // 0x7100752784
-void Obj752784::Notify() {
+void Object::Notify() {
     bool active = false;
     if (Record* r = mRecord) {
         if (r->mIndex != -1)

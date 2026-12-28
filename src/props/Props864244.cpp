@@ -7,10 +7,10 @@ void ReadProps57ADB8(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props864244 {
     u8 _00[0x8];
-    u8 mUnk08[0x18];  // 0x08
-    bool mUnk20;      // 0x20
-    bool mUnk21;      // 0x21
-    bool mUnk22;      // 0x22
+    u8 mProps08[0x18];  // 0x08
+    bool mUnk20;        // 0x20
+    bool mUnk21;        // 0x21
+    bool mUnk22;        // 0x22
 };
 
 void ReadProps864244(Props864244* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100864244");
@@ -23,7 +23,7 @@ void ReadProps864244(Props864244* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xBF2F518E:
-            ReadProps57ADB8(&p->mUnk08, in, scope);  // count 10000
+            ReadProps57ADB8(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x32B9B412:
             ReadBool(&p->mUnk20, in, scope);  // count 10000

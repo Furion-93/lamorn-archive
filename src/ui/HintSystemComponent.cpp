@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // CHintSystem: see include/ui/HintSystemComponent.h. Its message handler is in HintSystemMessages.cpp.
+#include "game/ComponentTypes.h"
 #include "ui/HintSystemComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
@@ -40,12 +41,11 @@ struct HudMessageCall {
 OwnedPtr<HudMessageListener> AddHudMessageListener(HudMessageListener** list, HudMessageCall* call)
     __asm__("Fn_7100626C88");  // 0x7100626C88
 
-struct EntityTable;
 u32 FindLinkOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type)
     __asm__("Fn_7100321464");  // 0x7100321464
 void FindLinksOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type, HandleArray* out)
     __asm__("Fn_71001C2C70");  // 0x71001C2C70
-u32 FindSiblingOfType(EntityInfo* entity, u32 type)
+u32 GetComponentOfType(EntityInfo* entity, u32 type)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 void CopyHandles(HandleArray* to, const HandleArray* from) __asm__("Fn_71006A9408");  // 0x71006A9408
 void ResizeHandles(HandleArray* handles, s32 count, const u32* fill) __asm__("Fn_71006A9858");  // 0x71006A9858
@@ -73,11 +73,7 @@ struct TextPages {
 bool GetTextPages(TextComponent* text, TextPages* pages) __asm__("Fn_710086EB20");  // 0x710086EB20, false: no text yet
 void SetTextPage(TextComponent* text, u32 page) __asm__("Fn_710086EB5C");           // 0x710086EB5C
 
-static constexpr u32 kTypeText = 0x38ACAAF1;
 static constexpr u32 kTypeTextLink = 0x47F1169B;  // the class of Text
-static constexpr u32 kTypeIntCounter = 0xA7DB53C1;
-static constexpr u32 kTypeSubtitleSequencer = 0x78ADD45F;
-static constexpr u32 kTypeTabSwitchActions = 0x6E91F2AF;
 
 extern u8 vt_CHintSystem[] __asm__("g_710181ECD8");  // 0x710181ECD8
 
@@ -94,11 +90,11 @@ CHintSystem::CHintSystem(ComponentDesc* desc) : TPropsComponent(desc) {
     mMessageListener.mObject = nullptr;
     mNumSubtitles = 5;
     for (u32& subtitles : mSubtitles)
-        subtitles = 0xFFFFFFFF;
+        subtitles = kNullHandle;
     mAnnouncementTime = 0.0f;
     mBaseSlider = 0xFFFFFFFF;
     mExtraSlider = 0xFFFFFFFF;
-    mTabList = 0xFFFFFFFF;
+    mTabList = kNullHandle;
     mTab = 0xFFFFFFFF;
     mEntryList = 0xFFFFFFFF;
     mScrollSetting = 0xFFFFFFFF;
@@ -156,7 +152,7 @@ void CHintSystem::FindLinks(StateContext* ctx) {
     }
 
     EntityWorld* world = (EntityWorld*)ctx;
-    EntityTable* table = (EntityTable*)((u8*)ctx + 0x38);
+    EntityTable* table = EntitiesOf(ctx);
     mTabList = FindLinkOfType(this, table, gHintIds.mLinkTabList, kTypeListController);
     mEntryList = FindLinkOfType(this, table, gHintIds.mLinkEntryList, kTypeListController);
     if (CListController* list = (CListController*)FindTypedEntityOnce(world, mEntryList, kTypeListController)) {
@@ -173,7 +169,7 @@ void CHintSystem::FindLinks(StateContext* ctx) {
                         continue;
                     if (EntityBase* entity = FindAliveEntity(world, item))
                         mEntrySwitches.mData[i] =
-                            FindSiblingOfType(((CEntityComponent*)entity)->mEntity, kTypeTabSwitchActions);
+                            GetComponentOfType(((CEntityComponent*)entity)->mEntity, kTypeTabSwitchActions);
                 }
             }
         }

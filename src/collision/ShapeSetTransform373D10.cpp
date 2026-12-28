@@ -4,6 +4,7 @@
 // Init3732DC and three others. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Types.h"
 #include "util/FastMath.h"
 
 extern const f32 kFarAway __asm__("g_71013BEC44");  // 0x71013BEC44, 1e12
@@ -45,28 +46,24 @@ struct Owner {
     ListenerNode* mListeners;  // 0x178
 };
 
-struct Point {
-    f32 x, y, z;
-};
-
 struct PointShape {
     u8 _000[0x20];
-    Owner* mOwner;  // 0x20
+    Owner* mOwner;             // 0x20
     u8 _028[0xC8 - 0x28];
-    u8 mIsClosed;  // 0xC8, bit 0: point indices wrap
+    u8 mIsClosed;              // 0xC8, bit 0: point indices wrap
     u8 _0C9[0xD8 - 0xC9];
-    Point* mLocalPointsB;  // 0xD8
+    Vec3* mLocalPointsB;       // 0xD8
     u8 _0E0[8];
-    Point* mLocalPointsA;  // 0xE8
-    u32 mCountB;         // 0xF0
-    Point* mPointsB;  // 0xF8
-    u32 mCountA;         // 0x100
-    Point* mPointsA;  // 0x108
+    Vec3* mLocalPointsA;       // 0xE8
+    u32 mCountB;               // 0xF0
+    Vec3* mPointsB;            // 0xF8
+    u32 mCountA;               // 0x100
+    Vec3* mPointsA;            // 0x108
     u8 _110[0x174 - 0x110];
-    s32 mUnk174;  // 0x174, -1: to be found again (a guess)
+    s32 mUnk174;               // 0x174, -1: to be found again (a guess)
     u8 _178[0x1C0 - 0x178];
-    f32 mCenter[3];  // 0x1C0
-    f32 mRadius;     // 0x1CC
+    f32 mCenter[3];            // 0x1C0
+    f32 mRadius;               // 0x1CC
     u8 _1D0[0x220 - 0x1D0];
     ListenerNode* mListeners;  // 0x220
 };
@@ -91,13 +88,13 @@ static inline bool Near(const Placement* p, const float32x4_t* n, f32 eps) {
     return true;
 }
 
-static inline void TransformPoints(const Matrix* m, const Point* src, Point* dst, u32 count) {
+static inline void TransformPoints(const Matrix* m, const Vec3* src, Vec3* dst, u32 count) {
     for (u64 i = 0; i < count; i++) {
         float32x4_t c0 = {vgetq_lane_f32(m->r[0], 0), vgetq_lane_f32(m->r[1], 0), vgetq_lane_f32(m->r[2], 0), 0.0f};
         float32x4_t c1 = {vgetq_lane_f32(m->r[0], 1), vgetq_lane_f32(m->r[1], 1), vgetq_lane_f32(m->r[2], 1), 0.0f};
         float32x4_t c2 = {vgetq_lane_f32(m->r[0], 2), vgetq_lane_f32(m->r[1], 2), vgetq_lane_f32(m->r[2], 2), 0.0f};
         float32x4_t c3 = {vgetq_lane_f32(m->r[0], 3), vgetq_lane_f32(m->r[1], 3), vgetq_lane_f32(m->r[2], 3), 0.0f};
-        Point p = src[i];
+        Vec3 p = src[i];
         float32x4_t v = vmulq_n_f32(c0, p.x);
         v = vfmaq_n_f32(v, c1, p.y);
         v = vfmaq_n_f32(v, c2, p.z);
@@ -156,7 +153,7 @@ void SetTransform(PointShape* self, void* arg, const Matrix* m) {
     } else {
         mn = (float32x4_t){1e12f, 1e12f, 1e12f, 0.0f};
         mx = (float32x4_t){-1e12f, -1e12f, kFarBelow, 0.0f};
-        Point* pts = self->mPointsA;
+        Vec3* pts = self->mPointsA;
         bool isClosed = self->mIsClosed & 1;
         for (u32 i = 0; i < count; i++) {
             u32 idx = isClosed ? i % count : (i < count - 1 ? i : count - 1);

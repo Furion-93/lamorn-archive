@@ -65,6 +65,10 @@ bool TakeBack();              // B was pressed there
 bool TakeSticks();            // both sticks were pressed down, menu or not
 void OfferPress();            // for a moment the presses of the right stick are ours, the game does not see them
 bool TakePress();             // there was one
+void OfferReset();            // for a moment Y is ours: it sets the row with the focus back
+bool TakeReset();             // it was pressed
+void AskRestart();            // the player leaves the pages: a window, if changes wait for a restart it has not asked about
+bool RestartChosen();         // its answer was "restart now", once
 void CloseMap();              // presses "-" for the game, which closes the map
 void PressForGame(int button);  // the same with another one: 0 A, 1 B
 void Lean(int upDown);        // before Filter: a stick is up (1) or down (-1), for the window of port/Message.h

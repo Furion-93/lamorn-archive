@@ -2,13 +2,11 @@
 // Removes the entries with an id and (nearly) a position from an array of 0x28-byte records: as long as
 // remove_if finds one, the element it leaves at the new end is erased (one element per round, as the
 // original does). Names are guesses.
-#include "types.h"
+#include "math/Constants.h"
+#include "math/Types.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Marker {
     u32 mId;
     Vec3 mPos;  // 0x04
@@ -33,16 +31,14 @@ struct MarkerOwner {
     }
 };
 
-extern const f32 kMarkerEps2CEEA0;  // 0x71013BEE0C
-
 void RemoveMarkers(MarkerOwner* self, void* unused, const Vec3* pos, u32 id)
     __asm__("_Z13RemoveMarkersP17MarkerOwner2CEEA0PvPK11Vec3_2CEEA0j");  // 0x71002CEEA0
 
 namespace {
 
 inline bool Matches(const Marker& m, u32 id, const Vec3& p) {
-    return m.mId == id && __builtin_fabsf(m.mPos.x - p.x) < kMarkerEps2CEEA0 &&
-           __builtin_fabsf(m.mPos.y - p.y) < kMarkerEps2CEEA0 && __builtin_fabsf(m.mPos.z - p.z) < kMarkerEps2CEEA0;
+    return m.mId == id && __builtin_fabsf(m.mPos.x - p.x) < kNearEpsilon &&
+           __builtin_fabsf(m.mPos.y - p.y) < kNearEpsilon && __builtin_fabsf(m.mPos.z - p.z) < kNearEpsilon;
 }
 
 inline Marker* RemoveIf(Marker* data, s32 count, u32 id, Vec3 p) {

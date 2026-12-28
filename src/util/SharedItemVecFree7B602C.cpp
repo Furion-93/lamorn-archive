@@ -1,5 +1,6 @@
 // Releases a heap vector (count +0x00, data +0x08) of 0x18-byte items starting with a shared pointer,
 // then frees the buffer (tail call). 4 identical copies (D). Names are guesses.
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -9,15 +10,9 @@ struct SharedItem {
     u64 mValue;             // 0x10
 };
 
-struct SharedItemVec {
-    s32 mCount;
-    s32 mCapacity;
-    SharedItem* mData;  // 0x08
-};
-
-void FreeSharedItems(SharedItemVec* v) __asm__("Fn_71007B602C");
+void FreeSharedItems(HeapArray<SharedItem>* v) __asm__("Fn_71007B602C");
 // 0x71007B602C
-void FreeSharedItems(SharedItemVec* v) { // hot
+void FreeSharedItems(HeapArray<SharedItem>* v) { // hot
     SharedItem* data = v->mData;
     if (s32 n = v->mCount) {
 #pragma clang loop unroll(disable)

@@ -2,6 +2,7 @@
 // table, and a part that Fn_7100404B64 reads. Names are guesses.
 #include "stream/ReadLongHot.h"
 #include "stream/StreamGuid.h"
+#include "util/HeapArray.h"
 
 struct EntryPart {
     u32 mUnk00;  // 0x20, 1
@@ -19,12 +20,6 @@ struct Entry {
 };
 static_assert(sizeof(Entry) == 0x40);
 
-struct EntryArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Entry* mData;   // 0x08
-};
-
 struct ObjectTable {
     static constexpr s32 kNone = -1;
 
@@ -37,11 +32,11 @@ struct ObjectTable {
 };
 
 struct EntryList {
-    u32 mId;              // 0x00
-    EntryArray mEntries;  // 0x08
+    u32 mId;                    // 0x00
+    HeapArray<Entry> mEntries;  // 0x08
 };
 
-void ReserveEntries(EntryArray* array, s64 capacity) __asm__("_Z10Init404CB0P9Obj404CB0m");       // 0x7100404CB0
+void ReserveEntries(HeapArray<Entry>* array, s64 capacity) __asm__("_Z10Init404CB0P9Obj404CB0m");       // 0x7100404CB0
 void ReadEntryPart(EntryPart* part, void* context, CInputStream& in) __asm__("Fn_7100404B64");  // 0x7100404B64
 
 void ReadEntryList(EntryList* list, void* context, CInputStream& in,
@@ -68,7 +63,7 @@ void ReadEntryList(EntryList* list, void* context, CInputStream& in,
 // 0x71004048F4
 void ReadEntryList(EntryList* list, void* context, CInputStream& in, const ObjectTable* objects) {  // hot 2
     list->mId = ReadLongAlwaysInline(in);
-    EntryArray* entries = &list->mEntries;
+    HeapArray<Entry>* entries = &list->mEntries;
     entries->mCount = 0;
     entries->mCapacity = 0;
     entries->mData = nullptr;

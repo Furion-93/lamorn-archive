@@ -4,8 +4,8 @@
 #include "stream/ReadHot.h"
 
 AllocSize MeasureProps7593C4(CInputStream& in) __asm__("Fn_71007593C4");
-NOCAPTURE AllocSize Fn_7100759460(AllocSize* acc, CInputStream& in) __asm__("Fn_7100759460");
-NOCAPTURE AllocSize Fn_7100759520(AllocSize* acc, CInputStream& in) __asm__("Fn_7100759520");
+NOCAPTURE AllocSize MeasureArray759460(AllocSize* acc, CInputStream& in) __asm__("Fn_7100759460");
+NOCAPTURE AllocSize MeasureArray759520(AllocSize* acc, CInputStream& in) __asm__("Fn_7100759520");
 
 AllocSize MeasureProps7591D4(CInputStream& in) __asm__("Fn_71007591D4");
 
@@ -19,10 +19,10 @@ AllocSize MeasureProps7591D4(CInputStream& in) {
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x51DDF4C7:  // AudioFilterPreset.SituationFilters
-            acc = Fn_7100759520(&acc, in);
+            acc = MeasureArray759520(&acc, in);
             break;
         case 0xEE6CC99D:  // AudioFilterPreset.Presets
-            acc = Fn_7100759460(&acc, in);
+            acc = MeasureArray759460(&acc, in);
             break;
         case 0x0BC37C6F:  // AudioFilterPreset.Volume
             r = MeasureProps7593C4(in);

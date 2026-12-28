@@ -2,7 +2,7 @@
 // Collects the ids of the items of a 32-cell grid whose boxes overlap a query box: only cells in state 2
 // whose own box overlaps are looked at; an item with a shape must also pass Fn_71002C6280 for one of
 // the shape's parts (parts without an object are skipped, an empty shape never passes). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
@@ -40,10 +40,6 @@ struct Shape {
     s32 mNumParts;  // 0x00
     u8 _04[0x30 - 0x4];
     Part* mParts;  // 0x30
-};
-
-struct Vec3 {
-    f32 x, y, z;
 };
 
 // what Fn_71002C6280 tests a part with: the item's placement and an offset

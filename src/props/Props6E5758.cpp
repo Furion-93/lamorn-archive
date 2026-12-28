@@ -6,12 +6,12 @@ void ReadProperties6E58E4(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties6E58E4P16Properties6E58E4R12CInputStreamRK14LooseDataScope");
 
 struct Props6E5758 {
-    u8 mUnk00[0x1];  // 0x00
-    u8 mUnk01[0x1];  // 0x01
-    u8 mUnk02[0x1];  // 0x02
-    bool mUnk03;     // 0x03
-    bool mUnk04;     // 0x04
-    bool mUnk05;     // 0x05
+    u8 mProps00[0x1];  // 0x00
+    u8 mProps01[0x1];  // 0x01
+    u8 mProps02[0x1];  // 0x02
+    bool mUnk03;       // 0x03
+    bool mUnk04;       // 0x04
+    bool mUnk05;       // 0x05
 };
 
 void ReadProps6E5758(Props6E5758* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,13 +24,13 @@ void ReadProps6E5758(Props6E5758* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x91D24A7F:
-            ReadProperties6E58E4(&p->mUnk01, in, scope);
+            ReadProperties6E58E4(&p->mProps01, in, scope);
             break;
         case 0x4BB2534F:
             ReadBool(&p->mUnk04, in, scope);  // count 666
             break;  // count 666
         case 0xBFB48C23:
-            ReadProperties6E58E4(&p->mUnk00, in, scope);  // count 444
+            ReadProperties6E58E4(&p->mProps00, in, scope);  // count 444
             break;  // count 444
         case 0xF3A430C2:
             ReadBool(&p->mUnk03, in, scope);  // count 296
@@ -39,7 +39,7 @@ void ReadProps6E5758(Props6E5758* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk05, in, scope);  // count 197
             break;  // count 197
         case 0xF8B1E803:
-            ReadProperties6E58E4(&p->mUnk02, in, scope);  // count 1
+            ReadProperties6E58E4(&p->mProps02, in, scope);  // count 1
             break;  // count 1
         default:
             in.Skip(size);  // count 2

@@ -255,6 +255,7 @@ def make(exe, module, jobs):
     write(os.path.join(app, 'mp4-launcher.desktop'), DESKTOP)
     write(os.path.join(app, 'mp4-launcher.png'), icon())
     os.symlink('mp4-launcher.png', os.path.join(app, '.DirIcon'))
+    shutil.copy2(package.RECOMPLAUNCHER, app)
     check_all(app, module)
 
     major, minor = glibc(folder)

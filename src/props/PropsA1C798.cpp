@@ -3,12 +3,12 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
-void Fn_710069AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
+void ReadSharedDirect69AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
 
 struct PropsA1C798 {
     u8 _00[0x8];
     u8 mUnk08[0x30];  // 0x08
-    u8 mUnk38[0x10];  // 0x38
+    u8 mRef38[0x10];  // 0x38
     f32 mUnk48;       // 0x48
 };
 
@@ -25,7 +25,7 @@ void ReadPropsA1C798(PropsA1C798* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk08, in, scope);
             break;
         case 0xD3CA16A3:
-            Fn_710069AFC0(&p->mUnk38, in, scope);
+            ReadSharedDirect69AFC0(&p->mRef38, in, scope);
             break;
         case 0x69C85686:
             ReadFloat(&p->mUnk48, in, scope);  // count 8

@@ -3,7 +3,7 @@
 #include "stream/PropertyReaders.h"
 
 u32 Fn_71007B0440(CInputStream& in) __asm__("Fn_71007B0440");
-u32 Fn_71007B0480(CInputStream& in) __asm__("Fn_71007B0480");
+u32 ReadEnum7B0480(CInputStream& in) __asm__("Fn_71007B0480");
 u32 Fn_71007B04C0(CInputStream& in) __asm__("Fn_71007B04C0");
 
 struct Props7B02A0 {
@@ -11,9 +11,9 @@ struct Props7B02A0 {
     u32 mUnk08;           // 0x08
     u32 mUnk0C;           // 0x0C
     u32 mTargetBMode;     // 0x10
-    u32 mUnk14;           // 0x14
+    u32 mEnum14;          // 0x14
     f32 mUnk18;           // 0x18
-    u32 mUnk1C;           // 0x1C
+    u32 mEnum1C;          // 0x1C
     f32 mOutputRangeEnd;  // 0x20
     bool mUnk24;          // 0x24
 };
@@ -28,7 +28,7 @@ void ReadProps7B02A0(Props7B02A0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 4
         switch (id) {  // count 4
         case 0xBA4C0185:
-            p->mUnk14 = Fn_71007B0480(in);  // count 32
+            p->mEnum14 = ReadEnum7B0480(in);  // count 32
             break;  // count 32
         case 0x3EF0CB2C:
             p->mUnk0C = Fn_71007B0440(in);  // count 64
@@ -40,7 +40,7 @@ void ReadProps7B02A0(Props7B02A0* p, CInputStream& in, const LooseDataScope& sco
             p->mTargetBMode = Fn_71007B0440(in);  // count 296
             break;  // count 296
         case 0xCA145F46:
-            p->mUnk1C = Fn_71007B0480(in);  // count 125
+            p->mEnum1C = ReadEnum7B0480(in);  // count 125
             break;  // count 125
         case 0xB3175372:
             ReadFloat(&p->mUnk18, in, scope);  // count 500

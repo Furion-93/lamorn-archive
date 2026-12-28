@@ -3,7 +3,7 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_710053A930(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710053A930");
-u32 Fn_71009B81E0(CInputStream& in) __asm__("Fn_71009B81E0");
+u32 ReadEnum9B81E0(CInputStream& in) __asm__("Fn_71009B81E0");
 
 struct Props9B7F74 {
     u8 _00[0x8];
@@ -38,7 +38,7 @@ void ReadProps9B7F74(Props9B7F74* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mAutoStart, in, scope);
             break;
         case 0xBD5F2A8E:  // TextureSwitcher.IndexSource
-            p->mIndexSource = Fn_71009B81E0(in);
+            p->mIndexSource = ReadEnum9B81E0(in);
             break;
         case 0x85C9D035:  // TextureSwitcher.RefreshEveryUpdate
             ReadBool(&p->mRefreshEveryUpdate, in, scope);

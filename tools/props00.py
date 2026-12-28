@@ -1,7 +1,7 @@
 r"""Find property block loaders whose first block is read to +0x00 of the object although the original reads it to
 +0x08 (behind the vtable). equiv.py says EQUAL when its inputs do not reach that case (Fn_7100A4B0DC, 94 % covered).
 
-    .venv\Scripts\python tools\props00.py          every loader in src/props that passes &p->mUnk00 on
+    .venv\Scripts\python tools\props00.py          every loader in src/props that passes the field at +0x00 on
 
 The original is followed linearly: a register is the object (offset known) after `mov xN, x0` / `add xN, xM, #k`.
 Reported: no call gets the unmoved object as x0, but one gets the object + 8.
@@ -21,7 +21,7 @@ def main():
     n = bad = 0
     for p in sorted(glob.glob('src/props/**/*.cpp', recursive=True)):
         s = open(p, encoding='utf-8', errors='replace').read()
-        if not re.search(r'&p->mUnk00\b', s):
+        if not re.search(r'&p->m[A-Z][A-Za-z]*00\b', s):
             continue
         for a in re.findall(r'^\s*// 0x(71[0-9A-F]{8})\b', s, re.M):
             f = funcs.get(int(a, 16))

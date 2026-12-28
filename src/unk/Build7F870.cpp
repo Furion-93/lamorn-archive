@@ -53,9 +53,9 @@ struct Out7F870 {
 
 void InitDesc7F870(Desc7F870* d, u32 a1, u32 a2, u32 a3, OwnedBuf7F870* tmp) __asm__("Fn_710028AE8C");
 struct Opts7F870 {};
-Ref7F870 MakeRef7F870(Desc7F870* d, const Opts7F870& opts) __asm__("Fn_710052983C");
+Ref7F870 ReadBlock(Desc7F870* d, const Opts7F870& opts) __asm__("Fn_710052983C");
 void InitHolder7F870(Holder7F870* h, Ref7F870* ref, u32 a2, u32 a3, u32 a4) __asm__("Fn_710007FA0C");
-Out7F870 Resolve7F870(Holder7F870* h) __asm__("Fn_710017FBD0");
+Out7F870 ShareObject(Holder7F870* h) __asm__("Fn_710017FBD0");
 
 void Build7F870(Out7F870* out);  // 0x710007F870
 
@@ -71,8 +71,8 @@ void Build7F870(Out7F870* out) {  // hot 1
     d.enabled = 1;
     d.flags |= 4;
     d.mode = 4;
-    Ref7F870 ref = MakeRef7F870(&d, Opts7F870());
+    Ref7F870 ref = ReadBlock(&d, Opts7F870());
     Holder7F870 h;
     InitHolder7F870(&h, &ref, 0, 0, 4);
-    new (out) Out7F870(Resolve7F870(&h));
+    new (out) Out7F870(ShareObject(&h));
 }

@@ -3,12 +3,11 @@
 // at a position. GetSoundLevel (0x7100283E54) is the out-of-line copy; UpdateSlotSounds inlines it.
 // Names are guesses.
 #include "audio/AudioSlot.h"
+#include "math/AudioVec3.h"
+#include "math/Constants.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
-struct AudioVec3 {
-    f32 x, y, z;
-};
 // an optional position (engaged when mValid)
 struct OptionalPos {
     AudioVec3 mValue;
@@ -250,9 +249,6 @@ struct AudioMixTable {
 };
 OFFSET_ASSERT(AudioMixTable, mItems, 0x48);
 
-
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
-
 // the loudest active mixer channel that plays sound id on the slot's channel (1 stops the search)
 static inline f32 MixLevelOf(AudioMixTable* table, u8 channel, u32 id) {
     f32 level = 0.0f;
@@ -260,7 +256,7 @@ static inline f32 MixLevelOf(AudioMixTable* table, u8 channel, u32 id) {
         for (AudioMixChannel *c = table->mItems, *end = c + table->mCount; c != end; c++) {
             if (c->mActive && c->mSoundId == id && (c->mMask[channel >> 5] & (1u << (channel & 31)))) {
                 level = Max(level, c->mLevel);
-                if (__builtin_fabsf(level - 1.0f) < kMinFrameTime)
+                if (__builtin_fabsf(level - 1.0f) < kEpsilon)
                     return 1.0f;
             }
         }

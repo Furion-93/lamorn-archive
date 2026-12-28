@@ -7,10 +7,10 @@ void Fn_71008CE74C(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props8CE308 {
     u8 _00[0x8];
-    u8 mUnk08[0x238];   // 0x08
-    u8 mUnk240[0x238];  // 0x240
-    u8 mUnk478[0xA8];   // 0x478
-    bool mUnk520;       // 0x520
+    u8 mUnk08[0x238];    // 0x08
+    u8 mUnk240[0x238];   // 0x240
+    u8 mProps478[0xA8];  // 0x478
+    bool mUnk520;        // 0x520
 };
 
 void ReadProps8CE308(Props8CE308* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008CE308");
@@ -26,7 +26,7 @@ void ReadProps8CE308(Props8CE308* p, CInputStream& in, const LooseDataScope& sco
             Fn_71008CE74C(&p->mUnk08, in, scope);
             break;
         case 0x2ACA9280:
-            ReadProps8CE4CC(&p->mUnk478, in, scope);
+            ReadProps8CE4CC(&p->mProps478, in, scope);
             break;
         case 0x2E85696E:
             Fn_71008CE74C(&p->mUnk240, in, scope);

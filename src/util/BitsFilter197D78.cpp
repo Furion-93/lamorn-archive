@@ -17,16 +17,17 @@ struct BitsEntry {
     u8 unk24[0xA4 - 0x24];
 };
 
-struct BitsTable197D78 {
+struct BitsTable {
     s32 mCount;           // 0x00
     BitsEntry* mEntries;  // 0x08
     u8 mIndex[0x100];     // 0x10, entry of each id (0xFF: none)
     Bits256 mValid;       // 0x110
 
-    Bits256 Resolve(const struct BitsFilter197D78* f);  // 0x7100197D78
+    Bits256 Resolve(const struct BitsFilter* f)
+        __asm__("_ZN15BitsTable197D787ResolveEPK16BitsFilter197D78");  // 0x7100197D78
 };
 
-struct BitsFilter197D78 {
+struct BitsFilter {
     u16 mFlags;     // 0x00: bit 0 = the bits are ids, bit 1 = invert
     u8 unk02[0xA];
     Bits256 mBits;  // 0x0C
@@ -34,7 +35,7 @@ struct BitsFilter197D78 {
 
 // m: orr operand order, the filter-bits copy and the zeroing are scheduled differently
 // 0x7100197D78
-[[gnu::cold]] Bits256 BitsTable197D78::Resolve(const BitsFilter197D78* f) {  // hot
+[[gnu::cold]] Bits256 BitsTable::Resolve(const BitsFilter* f) {  // hot
     u16 flags = f->mFlags;
     const Bits256* bits = Opaque(&f->mBits);
     Bits256 r = {};

@@ -7,7 +7,7 @@ struct LazyObj;
 LazyObj* CreateLazyObj(u32 arg) __asm__("Fn_71001FBE10");
 void ResetLazyObj(LazyObj** slot, LazyObj* obj) __asm__("Fn_71001FBD80");
 
-struct LazyOwnerA1C17C {
+struct LazyOwner {
     LazyObj* Get() __asm__("_ZN15LazyOwnerA1C17C3GetEv");  // 0x7100A1C17C
 
     u8 unk00[0x70];
@@ -15,7 +15,7 @@ struct LazyOwnerA1C17C {
 };
 
 // 0x7100A1C17C
-LazyObj* LazyOwnerA1C17C::Get() {
+LazyObj* LazyOwner::Get() {
     if (!mObj)
         ResetLazyObj(&mObj, CreateLazyObj(0));  // cold
     return mObj;

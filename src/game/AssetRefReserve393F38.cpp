@@ -2,23 +2,18 @@
 // the old buffer freed to its heap. Names are guesses.
 #include "game/AssetRef.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/VectorInsert.h"
 
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
-struct AssetRefVec {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    AssetRef* mData;  // 0x08
-};
-
-void ReserveAssetRefs(AssetRefVec* v, u64 count)
+void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count)
     __asm__("_Z22ReserveAssetRefs393F38P17AssetRefVec393F38m");  // 0x7100393F38
 
 // m: the original spills the copy pointers around the move instead of using x21-x23
 // 0x7100393F38
-[[gnu::cold]] void ReserveAssetRefs(AssetRefVec* v, u64 count) {  // hot 100000
+[[gnu::cold]] void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count) {  // hot 100000
     if ((u64)(s64)v->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(AssetRef);

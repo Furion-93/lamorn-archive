@@ -7,19 +7,11 @@
 // looked up first. Names are guesses.
 // Status M: block layout and stack slots differ. equiv --max-insns 400000 --max-calls 3000: EQUAL 99 %/98 %; a swapped
 // quaternion product and a wrong row filter show up as differences (INCONCLUSIVE).
-#include "types.h"
+#include "math/Functions.h"
+#include "ui/CharacterPose.h"
 
-struct QuatW {
-    f32 w, x, y, z;
-};
-struct QVec3 {
-    f32 x, y, z;
-};
-QuatW QuatMul(const QuatW& a, const QuatW& b);     // 0x7100277CE4
-QVec3 QuatRotate(const QuatW& q, const QVec3& v);  // 0x71001FC7D0
 
 struct AudioVec3;
-f32 Vec3Length(const AudioVec3* v);  // 0x7100482E10
 
 struct HashedName {
     u8 mString[0x18];  // 0x00, a String (destroyed by the out-of-line destructor)
@@ -31,19 +23,19 @@ void DestroyHashedName(HashedName* s) __asm__("Fn_710041D920");
 inline HashedName::~HashedName() { DestroyHashedName(this); }
 HashedName MakeHashedName(const char* str) __asm__("_Z20MakeHashedCStr6D7B60PKc");  // 0x71006D7B60
 
-struct AnimationContext;
-s32 FindByName(const AnimationContext* ctx, const HashedName* item,
+s32 FindByName(const AnimatedCharacter* character, const HashedName* item,
                s32 kind) __asm__("_Z18LookupByKind64DB7CPK11Owner64DB7CPK10Item64DB7Ci");          // 0x710064DB7C
-f32 GetSeconds(AnimationContext* ctx, s32 index) __asm__("_Z20GetNodeSeconds5E8868P9Ctx5E8868i");  // 0x71005E8868
+f32 GetClipSeconds(AnimatedCharacter* character, s32 index)
+    __asm__("_Z20GetNodeSeconds5E8868P9Ctx5E8868i");  // 0x71005E8868
 
 // what an animation moves in total
 struct AnimationMotion {
-    QuatW mRot;  // 0x00
-    QVec3 mPos;  // 0x10
+    Quat mRot;  // 0x00
+    Vec3 mPos;  // 0x10
     u8 _1C[0x20 - 0x1C];
 };
-void* GetMotion(AnimationContext* ctx, s32 index, void* obj,
-                void* unused) __asm__("_Z16AcceptedBy72669CP12Parent72669CiPv");  // 0x710072669C
+void* GetClipMotion(AnimatedCharacter* character, s32 index, void* obj,
+                    void* unused) __asm__("_Z16AcceptedBy72669CP12Parent72669CiPv");  // 0x710072669C
 
 // returned through x8 (it has a user-provided copy constructor)
 struct Cell {
@@ -67,19 +59,9 @@ Row* GetRow(const Rows* rows, u32 row) __asm__("Fn_71004D083C");
 struct RowTables {
     Rows* Find(s32 name) __asm__("_ZN11Table4D084C4FindEi");  // 0x71004D084C
 };
-struct ContextTables {
-    u8 _00[0x60];
-    RowTables* mTables;  // 0x60
-};
-struct AnimationContext {
-    u8 _00[0x14];
-    u16 mTablesOffset;  // 0x14, from the start of the context
-
-    ContextTables* Tables() { return (ContextTables*)((u8*)this + mTablesOffset); }
-};
-struct ContextHolder {
+struct ModelControl {
     u8 _00[8];
-    AnimationContext* mCtx;  // 0x08
+    AnimatedCharacter* mCharacter;  // 0x08
 };
 
 struct NameHash {
@@ -103,22 +85,22 @@ struct Config {
 struct World;
 struct MotionCollector {
     u8 _0000[8];
-    Config* mConfig;  // 0x0008
+    Config* mConfig;        // 0x0008
     u8 _0010[0x98 - 0x10];
-    QVec3 mMove0[7][4][5];  // 0x0098
-    QVec3 mMove1[7][4][5];  // 0x0728
-    QVec3 mMove3[7][4][5];  // 0x0DB8
+    Vec3 mMove0[7][4][5];   // 0x0098
+    Vec3 mMove1[7][4][5];   // 0x0728
+    Vec3 mMove3[7][4][5];   // 0x0DB8
     f32 mMaxLength;         // 0x1448
-    QuatW mTurn0[7][4][5];  // 0x144C
-    QuatW mTurn1[7][4][5];  // 0x1D0C
-    QuatW mTurn3[7][4][5];  // 0x25CC
+    Quat mTurn0[7][4][5];   // 0x144C
+    Quat mTurn1[7][4][5];   // 0x1D0C
+    Quat mTurn3[7][4][5];   // 0x25CC
     f32 mSeconds[7][4][5];  // 0x2E8C
     u8 _30BC[0x312C - 0x30BC];
-    s32 mRootIndex;  // 0x312C
+    s32 mRootIndex;         // 0x312C
 };
 static_assert(__builtin_offsetof(MotionCollector, mRootIndex) == 0x312C);
 
-ContextHolder* FindHolder(MotionCollector* self, World* world) __asm__("Fn_7101114640");
+ModelControl* FindHolder(MotionCollector* self, World* world) __asm__("Fn_7101114640");
 const NameHash* GetName(MotionCollector* self, u32 slot) __asm__("Fn_7101114670");
 
 void CollectMotions(MotionCollector* self,
@@ -126,14 +108,14 @@ void CollectMotions(MotionCollector* self,
 
 // 0x7101110AA0
 void CollectMotions(MotionCollector* self, World* world) {
-    if (ContextHolder* h = FindHolder(self, world)) {
+    if (ModelControl* h = FindHolder(self, world)) {
         if (self->mConfig->mHasRoot) {
-            AnimationContext* c = h->mCtx;
+            AnimatedCharacter* c = h->mCharacter;
             HashedName name = MakeHashedName(self->mConfig->mRootName);
             self->mRootIndex = FindByName(c, &name, 3);
         }
-        AnimationContext* ctx = h->mCtx;
-        if (RowTables* table = ctx->Tables()->mTables) {
+        AnimatedCharacter* character = h->mCharacter;
+        if (RowTables* table = (RowTables*)character->GetAnimations()->mTables) {
             Rows* rows = table->Find(0x9B5B6527);
             for (u64 i = 0; i < 7; i++) {
                 const NameHash* name = GetName(self, i);
@@ -170,28 +152,28 @@ void CollectMotions(MotionCollector* self, World* world) {
                         for (u64 k = 0; k < 5; k++) {
                             s32 id = GetRow(rows, r)->mId;
                             AnimationMotion motion;
-                            AnimationMotion* found = (AnimationMotion*)GetMotion(ctx, id, &motion, nullptr);
+                            AnimationMotion* found = (AnimationMotion*)GetClipMotion(character, id, &motion, nullptr);
                             if (!found || !(third == -2 || k == thirdIndex))
                                 continue;
                             Cell c0 = GetCell(rows, r, 0);
                             s32 set = ReadInt(&c0);
                             if (set == 3) {
-                                QVec3& p = self->mMove3[i][j][k];
+                                Vec3& p = self->mMove3[i][j][k];
                                 bool used = p.x != 0.0f || p.y != 0.0f || p.z != 0.0f;
                                 if (third == -2 && used)
                                     continue;
                                 p = found->mPos;
                                 self->mTurn3[i][j][k] = found->mRot;
                             } else if (set == 1) {
-                                QVec3& p = self->mMove1[i][j][k];
+                                Vec3& p = self->mMove1[i][j][k];
                                 bool used = p.x != 0.0f || p.y != 0.0f || p.z != 0.0f;
                                 if (third == -2 && used)
                                     continue;
                                 p = found->mPos;
                                 self->mTurn1[i][j][k] = found->mRot;
-                                self->mSeconds[i][j][k] = GetSeconds(ctx, id);
+                                self->mSeconds[i][j][k] = GetClipSeconds(character, id);
                             } else if (set == 0) {
-                                QVec3& p = self->mMove0[i][j][k];
+                                Vec3& p = self->mMove0[i][j][k];
                                 bool used = p.x != 0.0f || p.y != 0.0f || p.z != 0.0f;
                                 if (third == -2 && used)
                                     continue;
@@ -210,7 +192,7 @@ void CollectMotions(MotionCollector* self, World* world) {
     for (u64 i = 0; i < 7; i++) {
         for (u64 j = 0; j < 4; j++) {
             for (u64 k = 0; k < 5; k++) {
-                QuatW q = self->mTurn0[i][j][k];
+                Quat q = self->mTurn0[i][j][k];
                 self->mMove1[i][j][k] = QuatRotate(q, self->mMove1[i][j][k]);
                 q = QuatMul(q, self->mTurn1[i][j][k]);
                 self->mMove3[i][j][k] = QuatRotate(q, self->mMove3[i][j][k]);

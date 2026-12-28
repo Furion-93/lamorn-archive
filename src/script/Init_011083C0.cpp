@@ -12,7 +12,7 @@ extern u32 gMessageNone __asm__("g_710198ED78"), gMessageActv __asm__("g_710198E
 extern bool gRegistered __asm__("g_710198EDD4");
 extern TypeHashAndId g_710198ED98, g_710198EDAC, g_710198EDC0;
 void Make_7100C72320(void*) __asm__("_Z10InitC72320P9ObjC72320");
-void Layout_7100C72480(void*) __asm__("_Z10InitC72480P9ObjC72480");
+void Layout_7100C72480(void*) __asm__("_Z18MeasurePropsC72480R12CInputStream");
 
 // 0x71011083C0
 void Init_011083C0() {

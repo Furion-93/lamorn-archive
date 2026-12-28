@@ -1,20 +1,7 @@
 // ~SystemC4: the decompression workers' object (the RenderBase layout, render/RenderDevice.h) as the
 // shutdown sees it. Names are guesses.
 #include "render/RenderDevice.h"
-
-struct SystemC4Item {
-    ~SystemC4Item();  // 0x7100D51230
-    void* mUnk00;
-};
-
-// count, capacity, items; Free is a call here
-struct SystemC4Items {
-    ~SystemC4Items();  // 0x7100D511D4
-
-    s32 mCount;
-    s32 mCapacity;
-    SystemC4Item* mItems;
-};
+#include "shutdown/SystemC4.h"
 
 struct SystemC4Node {
     u8 unk00[0x70];

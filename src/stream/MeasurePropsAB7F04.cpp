@@ -6,10 +6,10 @@ AllocSize MeasureCurve(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInput
 AllocSize Measure4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");                        // 0x71004CDA68
 AllocSize MeasureA0AC24(CInputStream& in) __asm__("fn_7100A0AC24");                        // 0x7100A0AC24
 
-AllocSize MeasurePropsAB7F04(CInputStream& in) __asm__("Fn_7100AB7F04");  // 0x7100AB7F04
+AllocSize MeasureProps(CInputStream& in) __asm__("Fn_7100AB7F04");  // 0x7100AB7F04
 
 // 0x7100AB7F04
-AllocSize MeasurePropsAB7F04(CInputStream& in) {
+AllocSize MeasureProps(CInputStream& in) {
     AllocSize total = {1, 0};
     u32 properties = in.ReadShortInline();  // inline ReadShortInline
     for (u32 i = 0; i != properties; i++) {

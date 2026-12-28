@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100545BF8(CInputStream& in) __asm__("Fn_7100545BF8");
-NOCAPTURE AllocSize Fn_7100B69490(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B69490");
+NOCAPTURE AllocSize MeasureArrayB69490(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B69490");
 
 AllocSize MeasurePropsB69234(CInputStream& in);
 
@@ -24,7 +24,7 @@ AllocSize MeasurePropsB69234(CInputStream& in) {
             }
             break;
         case 0xF3181A79:
-            acc = Fn_7100B69490(&acc, in);
+            acc = MeasureArrayB69490(&acc, in);
             break;
         default:
             SkipHot(in, size);

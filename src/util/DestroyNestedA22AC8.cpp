@@ -15,17 +15,17 @@ struct Group {
     u8 _10[0x40];
 };
 
-struct GroupArrayA22AC8 {
+struct GroupArray {
     s32 mCount;      // 0x00
     Group* mGroups;  // 0x08
 
-    void Destroy();  // 0x7100A22AC8
+    void Destroy() __asm__("_ZN16GroupArrayA22AC87DestroyEv");  // 0x7100A22AC8
 };
 
-void DestroyGroups(GroupArrayA22AC8* self) __asm__("Fn_7100D578AC");  // 0x7100D578AC
+void DestroyGroups(GroupArray* self) __asm__("Fn_7100D578AC");  // 0x7100D578AC
 
 // 0x7100A22AC8
-void GroupArrayA22AC8::Destroy() {  // hot
+void GroupArray::Destroy() {  // hot
     if (s32 n = mCount) {
         for (Group *g = mGroups, *end = g + n; g != end; ++g) {
             if (s32 m = g->mCount) {

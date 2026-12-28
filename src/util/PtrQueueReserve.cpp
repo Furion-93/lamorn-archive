@@ -1,10 +1,11 @@
 // Ring buffer of 8-byte items {data, head, tail, capacity, count}: Reserve copies the items in order
 // into a new block (head 0) and frees the old one through its heap. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/Opaque.h"
 
-struct PtrQueue100A990 {
+struct PtrQueue {
     u64* mData;      // 0x00
     u64 mHead;       // 0x08
     u64 mTail;       // 0x10
@@ -12,11 +13,11 @@ struct PtrQueue100A990 {
     s32 mCount;      // 0x1C
 
     u64 Wrap(u64 i) const { return i - (i < (u64)(s64)mCapacity ? 0 : (s64)mCapacity); }
-    void Reserve(u64 capacity);  // 0x710100A990
+    void Reserve(u64 capacity) __asm__("_ZN15PtrQueue100A9907ReserveEm");  // 0x710100A990
 };
 
 // 0x710100A990
-void PtrQueue100A990::Reserve(u64 capacity) {
+void PtrQueue::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
     u64* data = capacity * 8 ? (u64*)operator new[](capacity * 8, "NA(0)", nullptr) : nullptr;  // hot
@@ -38,7 +39,7 @@ struct [[gnu::packed, gnu::aligned(4)]] QueueItem20 {
     u32 c;
 };
 
-struct Queue20FE1234 {
+struct Queue2 {
     QueueItem20* mData;  // 0x00
     u64 mHead;           // 0x08
     u64 mTail;           // 0x10
@@ -46,11 +47,11 @@ struct Queue20FE1234 {
     s32 mCount;          // 0x1C
 
     u64 Wrap(u64 i) const { return i - (i < (u64)(s64)mCapacity ? 0 : (s64)mCapacity); }
-    void Reserve(u64 capacity);  // 0x7100FE1234
+    void Reserve(u64 capacity) __asm__("_ZN13Queue20FE12347ReserveEm");  // 0x7100FE1234
 };
 
 // 0x7100FE1234
-void Queue20FE1234::Reserve(u64 capacity) {
+void Queue2::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
     QueueItem20* data = capacity * sizeof(QueueItem20) ? (QueueItem20*)operator new[](capacity * sizeof(QueueItem20), "NA(0)", nullptr) : nullptr;  // hot
@@ -66,13 +67,12 @@ void Queue20FE1234::Reserve(u64 capacity) {
 }
 
 // the same ring buffer with 36-byte items copied by memcpy
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 struct QueueItem36 {
     u32 w[9];
 };
 
-struct Queue36FF5024 {
+struct Queue36 {
     QueueItem36* mData;  // 0x00
     u64 mHead;           // 0x08
     u64 mTail;           // 0x10
@@ -80,12 +80,12 @@ struct Queue36FF5024 {
     s32 mCount;          // 0x1C
 
     u64 Wrap(u64 i) const { return i - (i < (u64)(s64)mCapacity ? 0 : (s64)mCapacity); }
-    void Reserve(u64 capacity);  // 0x7100FF5024
+    void Reserve(u64 capacity) __asm__("_ZN13Queue36FF50247ReserveEm");  // 0x7100FF5024
 };
 
 // m: the size constant and the destination copy are set up in the other order
 // 0x7100FF5024
-void Queue36FF5024::Reserve(u64 capacity) {
+void Queue36::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
     QueueItem36* data = capacity * sizeof(QueueItem36) ? (QueueItem36*)operator new[](capacity * sizeof(QueueItem36), "NA(0)", nullptr) : nullptr;  // hot
@@ -110,20 +110,20 @@ struct [[gnu::packed, gnu::aligned(4)]] QueueItem28 {
     u32 d;
 };
 
-struct Queue28_329F38 {
+struct Queue28 {
     s32 mCount;            // 0x00
     u64 mCapacity;         // 0x08
     QueueItem28* mData;    // 0x10
     QueueItem28* mHead;    // 0x18
     QueueItem28* mTail;    // 0x20
 
-    void Reserve(u64 capacity);  // 0x7100329F38
+    void Reserve(u64 capacity) __asm__("_ZN14Queue28_329F387ReserveEm");  // 0x7100329F38
 };
 
 void Free(void* ptr);  // 0x7100002A38
 
 // 0x7100329F38
-void Queue28_329F38::Reserve(u64 capacity) {
+void Queue28::Reserve(u64 capacity) {
     if (mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(QueueItem28);

@@ -9,7 +9,7 @@ struct Handle {
 Handle** FindById(Handle** first, Handle** last, const ObjId* id)
     __asm__("_Z14FindByIdDD4970PP12HandleDD4970S1_PK5ObjId");  // 0x7100DD4970
 
-struct HandleOwnerDD4920 {
+struct HandleOwner {
     u8 mUnk000[0x198];
     s32 mCount;         // 0x198
     u8 mUnk19C[0x1D8 - 0x19C];
@@ -19,7 +19,7 @@ struct HandleOwnerDD4920 {
 };
 
 // 0x7100DD4920
-[[gnu::cold]] Handle* HandleOwnerDD4920::Find(const ObjId* id) {
+[[gnu::cold]] Handle* HandleOwner::Find(const ObjId* id) {
     Handle** first = mHandles;  // hot
     Handle** last = first + mCount;
     Handle** it = FindById(first, last, id);

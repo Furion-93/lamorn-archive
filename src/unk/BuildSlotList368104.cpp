@@ -1,18 +1,6 @@
 // Rebuilds a flat list with one 20-byte record per slot of every item of every group (group index,
 // item index, the item's weight). Names are guesses.
-#include "types.h"
-
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
+#include "util/PodElemReserve.h"
 
 void ReservePodElems(PodElemArray<0x14>* a, u64 count)
     __asm__("_Z21ReservePodElems3682ACP12PodElemArrayILm20EEm");  // 0x71003682AC

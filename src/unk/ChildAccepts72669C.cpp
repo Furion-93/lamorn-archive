@@ -1,62 +1,30 @@
-// Returns the given object when the child at an index accepts it (virtual +0x78, bits 0 or 2 of the
-// result), null otherwise. Names are guesses.
-#include "types.h"
+// How far a clip of a character moves its root: gives `out` back when it turns or moves it at all, else null. Names are
+// guesses.
+#include "ui/CharacterRenderer.h"
 #include "util/Opaque.h"
 
-struct Parent;
+[[gnu::always_inline]] static inline CharacterAsset::Clip* GetClip(AnimatedCharacter* character, s32 index) {
+    if (index < 0)
+        return nullptr;
+    index = Opaque(index);
+    if ((s32)character->mAsset->mNumClips <= index)
+        return nullptr;
+    return character->mAsset->mClips[(u32)index];
+}
 
-struct Child {
-    virtual void v00();
-    virtual void v08();
-    virtual void v10();
-    virtual void v18();
-    virtual void v20();
-    virtual void v28();
-    virtual void v30();
-    virtual void v38();
-    virtual void v40();
-    virtual void v48();
-    virtual void v50();
-    virtual void v58();
-    virtual void v60();
-    virtual void v68();
-    virtual void v70();
-    virtual u32 Accepts(void* obj, Parent* parent, const void* angle);  // +0x78
-};
-
-struct Children {
-    u8 _00[0x3C];
-    u16 mCount;         // 0x3C
-    u8 _3E[0x48 - 0x3E];
-    Child** mChildren;  // 0x48
-};
-
-struct Parent {
-    u8 _00[8];
-    Children* mChildren;  // 0x08
-
-    Child* GetChild(s32 index) const {
-        if (index < 0)
-            return nullptr;
-        index = Opaque(index);
-        if ((s32)mChildren->mCount <= index)
-            return nullptr;
-        return mChildren->mChildren[(u32)index];
-    }
-};
-
-void* AcceptedBy(Parent* parent, s32 index, void* obj, const void* angle)
+ClipMotion* GetClipMotion(AnimatedCharacter* character, s32 clip, ClipMotion* out, const void* arg)
     __asm__("_Z16AcceptedBy72669CP12Parent72669CiPv");  // 0x710072669C
 
-// m: the original sets up the frame (obj in x19) before any test; clang shrink-wraps it
+// m: the original sets up the frame (out in x19) before any test; clang shrink-wraps it
 // 0x710072669C
-void* AcceptedBy(Parent* parent, s32 index, void* obj, const void* angle) {
-    if (!obj) {
+ClipMotion* GetClipMotion(AnimatedCharacter* character, s32 clip, ClipMotion* out, const void* arg) {
+    typedef AnimatedCharacter::Pose Pose;
+    if (!out) {
         __asm__ volatile("");  // cold
         return nullptr;  // cold
     }
-    Child* child = parent->GetChild(index);
-    if (!child)
+    CharacterAsset::Clip* data = GetClip(character, clip);
+    if (!data)
         return nullptr;
-    return (child->Accepts(obj, parent, angle) & 5) ? obj : nullptr;
+    return (data->GetRootMotion(out, character, arg) & (Pose::kRootRotates | Pose::kRootMoves)) ? out : nullptr;
 }

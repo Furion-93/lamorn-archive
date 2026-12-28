@@ -38,22 +38,23 @@ struct LazyObject {
     virtual void* Resolve(const u32* handle);  // +0x30
 };
 
-struct LazyOwner42F1D0 {
+struct LazyOwner {
     u8 unk00[0x108];
     GuidTable* mGuids;  // 0x108
 };
 
 // LazyObjectOwner::Get (0x71001AE970)
-LazyObject* GetLazyObject(LazyOwner42F1D0* owner, s32 kind, u64 index) __asm__("_ZN15LazyObjectOwner3GetEim");
+LazyObject* GetLazyObject(LazyOwner* owner, s32 kind, u64 index) __asm__("_ZN15LazyObjectOwner3GetEim");
 
-struct GuidRef42F1D0 {
+struct GuidRef {
     void* mObject;  // 0x00
 
-    void Load(LazyOwner42F1D0* owner, CInputStream* in, s32 type);  // 0x710042F1D0
+    void Load(LazyOwner* owner, CInputStream* in, s32 type)
+        __asm__("_ZN13GuidRef42F1D04LoadEP15LazyOwner42F1D0P12CInputStreami");  // 0x710042F1D0
 };
 
 // 0x710042F1D0
-void GuidRef42F1D0::Load(LazyOwner42F1D0* owner, CInputStream* in, s32 type) {
+void GuidRef::Load(LazyOwner* owner, CInputStream* in, s32 type) {
     mObject = nullptr;
     StreamGuid guid;
     ReadGuid(&guid, in);

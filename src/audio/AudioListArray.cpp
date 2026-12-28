@@ -119,7 +119,7 @@ extern AudioList gAudioListB;              // 0x71018513C8, handled here
 extern nn::os::MutexType gAudioListMutex;  // 0x71018513D8
 
 // 0x7100DD0994
-AudioList::~AudioList() {
+AudioList::~AudioList() {  // hot 300
     AudioListEntry* data = this->data();
     if (mCount != 0) {
         #pragma nounroll

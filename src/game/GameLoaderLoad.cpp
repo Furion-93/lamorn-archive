@@ -8,12 +8,12 @@
 #include "audio/AudioStream.h"
 #include "game/GameSession.h"
 #include "res/AppResources.h"
+#include "util/Bytes.h"
 #include "util/PlacementNew.h"
 
 #define INLINE [[gnu::always_inline]] static inline
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void CopyMemory(void* to, const void* from, size_t size) __asm__("memcpy");  // as a call
 
 namespace nn {
 namespace os {
@@ -51,11 +51,11 @@ INLINE void StartMusic(const AssetRef& music) {
     StreamSource source(music);
     // the defaults of the header are those of a sound at a place
     AudioStreamParams params;
-    params.mUnk10 = (u32)-1;
+    params.mEmitterKey = (u32)-1;
     params.mFlags = 0x100;
     params.mFlags1C = 2;
     params.mRadius = 0.0f;
-    CopyMemory(&params.mTransform, &kIdentity, sizeof(kIdentity));
+    CopyBytes(&params.mTransform, &kIdentity, sizeof(kIdentity));
     StartAudioStream(&source, &params);  // what it returns is not kept
 }
 
@@ -130,7 +130,7 @@ INLINE void FillState(GameLoader& loader) {
         loader.mSaveFile.Reset(nullptr);
     } else if (start.mCheckpoint.mState) {
         GameState* state = game->mState;
-        CopyMemory(state->mSaveData, start.mCheckpoint.mState->mSaveData, sizeof(state->mSaveData));
+        CopyBytes(state->mSaveData, start.mCheckpoint.mState->mSaveData, sizeof(state->mSaveData));
         ReadSaveData(state);
     } else if (loader.mFlags.Has(GameLoader::Flags::kNewState)) {
         NewState state = MakeState(game->mState, &start, 0);
@@ -292,7 +292,7 @@ struct TagString : String {
         mBuffer = (StringBuffer*)buffer;
         mLength = length;
         if (length)
-            CopyMemory(buffer->Text(), text, length);
+            CopyBytes(buffer->Text(), text, length);
         buffer->Text()[length] = 0;
     }
 };
@@ -427,17 +427,19 @@ INLINE void MakeMovie(GameLoader& loader) {
     MoveWorld(&loader.mWorlds.mHandles[kWorldMovie], &world);
 }
 
-void DropWeak(WeakHandle* handle) __asm__("Fn_71000E99E0");  // 0x71000E99E0
 INLINE WeakHandle MakeWeak(const SharedHandle& world) {
     WorldOwner owner(world);
     return WeakHandle(*(const WeakHandle*)&owner);
 }
-// a world has a handle of itself at 0x20
+struct WorldHead {
+    u8 _00[0x20];
+    WeakHandle mSelf;  // 0x20
+};
 INLINE void TellWorldItsHandle(const SharedHandle& world) {
     WeakHandle handle = MakeWeak(world);
-    WeakHandle* own = (WeakHandle*)((u8*)world.mObject + 0x20);
+    WeakHandle* own = &((WorldHead*)world.mObject)->mSelf;
     if (own->mControl != handle.mControl) {
-        DropWeak(own);
+        ReleaseWeak(own);
         new (own) WeakHandle(handle);
     }
 }

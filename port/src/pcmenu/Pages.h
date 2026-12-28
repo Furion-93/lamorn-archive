@@ -25,6 +25,10 @@ enum : uint32_t {
     kUse = 0x50434800,        // + row of its list of titles: is there one
     kResetAsk = 0x50435200, kResetPage, kResetAll,  // X: whose page is it; ours; "reset all" of the game
     kActionRow = 0x50434100,  // + one of the numbers below: A was pressed on it
+    kNoteTab = 0x50435900,    // + place in the bar at the top of the pause menu: this page got the focus; to the list of them
+    kNoteLeft = 0x50435980,   // to the list of the game's options: it is that one
+    kFigure = 0x50435A00,     // is the picture of Vi-O-La to be seen: "Overview" shares the state of her page
+    kCovers = 0x50435A01,     // her page closes: do the parts it shares with the options stay
     kSlotRow = 0x50435500,    // + row of the page with the save slots: it got the focus, to its list
     kQuitGame = 0x50435100,   // "Quit Game" in the main menu, to its list
 };
@@ -34,7 +38,7 @@ constexpr int kDareRows = 8;  // the records of port/Challenges.h: a time for ea
 constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas
 enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kDesignRow = kListRow + kListRows, kTitlesRow, kKmRow, kTimeRow, kSpeedRow, kDareRow /* courses, jump, drift, row */, kTitleRow = kDareRow + kDareRows,
        kAchRow = kTitleRow + kTitleRows, kActions = kAchRow + achievements::kRows };
-constexpr int kPages = 16;  // the list of categories, then the categories
+constexpr int kPages = 20;  // the list of categories, then the categories
 
 enum class Row { Head, Setting, Bind, Action, Go };
 struct Entry {
@@ -50,8 +54,12 @@ struct Category {
 };
 const std::vector<Category>& Categories();
 int ParentOf(int category);  // -1: the list
-std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "RadioLog" and "Travel" or "RandoList", which are the last ones
-const std::vector<std::vector<Entry>>& BikePages();  // of the page "Vi-O-La": [0] itself, [1] the titles of the radio
+std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; "Achievements", the last one, is only there on the title screen: the pause menu has "Overview"
+const std::vector<std::vector<Entry>>& BikePages();  // of the page "Vi-O-La": [0] itself, [1] the titles of the radio; [kOverview] the page "Overview" and those below it
+enum { kBikePage, kTitlesPage, kOverview, kAchPage, kLogPage };  // Row::Go there leads to one of these
+constexpr int kTabMap = 0, kTabOverview = 3, kTabSettings = 5, kTabBike = 6;  // places in the bar
+constexpr char kOverviewTitle[] = "Port_MenuTitle";
+int SettingOf(const std::string& key);  // of the text that names the setting in its row; -1: none, or one that the game keeps
 constexpr int kBinds = settings::kKeyActions + settings::kPadActions;
 
 inline std::string LabelKey(const std::string& s) { return "Port_" + s; }
@@ -78,6 +86,6 @@ std::vector<Variant> FoundTexts();
 struct Built {
     Bytes title, pause;
 };
-Built BuildMenus(const Bytes& title, const Bytes& pause);
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs = true);  // ownTabs: the bar with seven places (TabBar.h) will be there
 
 }  // namespace port::pcmenu

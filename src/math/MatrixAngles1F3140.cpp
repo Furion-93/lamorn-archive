@@ -3,15 +3,9 @@
 // the up vector the yaw and pitch give. Returned in x8. Names are guesses.
 #include <arm_neon.h>
 
-#include "audio/AudioVec.h"
 #include "math/Transform.h"
+#include "math/Vectors.h"
 
-extern const f32 kPiNeg __asm__("g_71013BEB2C");     // -pi
-extern const f32 kPi __asm__("g_71013BED30");        // pi
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");  // 1 / 2pi
-extern const f32 kTwoPi __asm__("g_71013BE478");     // 2pi
-extern const f32 kHalfPiNeg __asm__("g_71013BE8F4");  // -pi/2
-extern const f32 kHalfPi __asm__("g_71013BE9B0");     // pi/2
 extern const f32 kParallelEps __asm__("g_71013BEEAC");  // 1e-5
 extern const float32x4_t kUnitY __asm__("g_71013BE320");  // {0, 1, 0, 0}
 
@@ -27,38 +21,24 @@ struct Angles {
     Angles(const Angles& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
 };
 
-static inline f32 MaxOf(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-static inline f32 MinOf(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-
-static inline AudioVec3 SafeNormalized(const AudioVec3& v) {
-    if (CanNormalize(v))
-        return NormalizedInline(v);
-    AudioVec3 z = {0.0f, 0.0f, 0.0f};
-    return z;
-}
-
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 static inline AudioVec3 Forward(const Matrix34* m) {
     AudioVec3 f = {m->m[0][2], m->m[1][2], m->m[2][2]};
-    return SafeNormalized(f);
+    return vec::SafeNormalized(f);
 }
 
 static inline f32 Yaw(const Matrix34* m) {
     AudioVec3 f = Forward(m);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!(__builtin_fabsf(__builtin_fabsf(Dot(f, up)) - 1.0f) < kParallelEps)) {
+    if (!(__builtin_fabsf(__builtin_fabsf(vec::Dot(f, up)) - 1.0f) < kParallelEps)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
-        AudioVec3 h = SafeNormalized(flat);
+        AudioVec3 h = vec::SafeNormalized(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};
         f32 side = fwd.z * h.x - fwd.x * h.z;
-        a = acosf(MinOf(MaxOf(-1.0f, Dot(h, fwd)), 1.0f));
+        a = acosf(vec::Min(vec::Max(-1.0f, vec::Dot(h, fwd)), 1.0f));
         if (side < 0.0f)
             a = -a;
-        a = MinOf(MaxOf(kPiNeg, a), kPi);
+        a = vec::Min(vec::Max(kNegPi, a), kPi);
         f32 q = (f32)(s32)(a * kInvTwoPi);
         a = a - q * kTwoPi;
         if (a < 0.0f)
@@ -69,8 +49,8 @@ static inline f32 Yaw(const Matrix34* m) {
 
 static inline f32 Pitch(const Matrix34* m) {
     AudioVec3 f = Forward(m);
-    f32 a = asinf(MinOf(MaxOf(-1.0f, -f.y), 1.0f));
-    return MinOf(MaxOf(kHalfPiNeg, a), kHalfPi);
+    f32 a = asinf(vec::Min(vec::Max(-1.0f, -f.y), 1.0f));
+    return vec::Min(vec::Max(kNegHalfPi, a), kHalfPi);
 }
 
 Angles MatrixAngles(const Matrix34* m)
@@ -102,7 +82,7 @@ Angles MatrixAngles(const Matrix34* m) {
     float32x4_t t = vmulq_laneq_f32(row0, u, 0);
     t = vfmaq_laneq_f32(t, row1, u, 1);
     t = vfmaq_laneq_f32(t, row2, u, 2);
-    f32 a = asinf(MinOf(MaxOf(-1.0f, vgetq_lane_f32(t, 0) + 0.0f), 1.0f));
-    r.roll = MinOf(MaxOf(kHalfPiNeg, a), kHalfPi);
+    f32 a = asinf(vec::Min(vec::Max(-1.0f, vgetq_lane_f32(t, 0) + 0.0f), 1.0f));
+    r.roll = vec::Min(vec::Max(kNegHalfPi, a), kHalfPi);
     return r;
 }

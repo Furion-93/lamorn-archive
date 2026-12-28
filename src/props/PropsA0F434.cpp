@@ -4,8 +4,8 @@
 
 struct PropsA0F434 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    f32 mUnk1C;        // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    f32 mUnk1C;           // 0x1C
 };
 
 void ReadPropsA0F434(PropsA0F434* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A0F434");
@@ -21,7 +21,7 @@ void ReadPropsA0F434(PropsA0F434* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x050F364C:

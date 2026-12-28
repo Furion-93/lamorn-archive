@@ -3,14 +3,14 @@
 #include "stream/PropertyReaders.h"
 
 struct Props6EB770 {
-    IdAndGuid mUnk00;  // 0x00
-    u32 mUnk14;        // 0x14
-    f32 mUnk18;        // 0x18
-    f32 mUnk1C;        // 0x1C
-    bool mUnk20;       // 0x20
-    bool mUnk21;       // 0x21
-    bool mUnk22;       // 0x22
-    bool mUnk23;       // 0x23
+    IdAndGuid mIdGuid00;  // 0x00
+    u32 mUnk14;           // 0x14
+    f32 mUnk18;           // 0x18
+    f32 mUnk1C;           // 0x1C
+    bool mUnk20;          // 0x20
+    bool mUnk21;          // 0x21
+    bool mUnk22;          // 0x22
+    bool mUnk23;          // 0x23
 };
 
 void ReadProps6EB770(Props6EB770* p, CInputStream& in, const LooseDataScope& scope);
@@ -26,7 +26,7 @@ void ReadProps6EB770(Props6EB770* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x53AEE817:

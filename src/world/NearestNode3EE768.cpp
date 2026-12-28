@@ -2,20 +2,19 @@
 // the range, the direction it lies in and the side it faces. Names are guesses.
 // Status M: equiv no difference (98 % / 98 %, 62 inputs; only weak notes on s0, which is not returned). The original
 // keeps the frame and the query in float registers and spills them around the calls in cold blocks.
+#include "math/Functions.h"
 #include "math/Vectors.h"
 #include "world/Navigator.h"
 
-AudioVec3 RotateToLocal(const NavMeshFrame* m, const AudioVec3* v)
+AudioVec3 MultiplyTransposed(const NavMeshFrame* m, const AudioVec3* v)
     __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");  // 0x7100598838
-AudioVec3 SafeNormalized(const AudioVec3* v);                           // 0x710034ACF4
 
-extern const f32 kZeroTolerance __asm__("g_71013BEE0C");  // 0x71013BEE0C
 extern const f32 kConeTolerance __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 extern const f32 kFacingCosine __asm__("g_71013BE6A4");   // 0x71013BE6A4
 
 static inline bool IsZero(const AudioVec3& v) {
-    return __builtin_fabsf(v.x) < kZeroTolerance && __builtin_fabsf(v.y) < kZeroTolerance &&
-           __builtin_fabsf(v.z) < kZeroTolerance;
+    return __builtin_fabsf(v.x) < kNearEpsilon && __builtin_fabsf(v.y) < kNearEpsilon &&
+           __builtin_fabsf(v.z) < kNearEpsilon;
 }
 
 // 0x71003EE768
@@ -30,7 +29,7 @@ FindNodeResult FindNearestNode(const NavNodePath* path, const AudioVec3* pos, s3
     bool checksFacing = query->mChecksFacing;
     AudioVec3 facing;
     if (checksFacing)
-        facing = RotateToLocal(&mesh->mFrame, &query->mFacing);
+        facing = MultiplyTransposed(&mesh->mFrame, &query->mFacing);
     // Unlike the facing this is turned by the frame itself, not back by it. That makes no difference for a mesh that
     // is not turned.
     AudioVec3 d = query->mDir;

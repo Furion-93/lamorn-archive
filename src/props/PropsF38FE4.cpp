@@ -4,8 +4,8 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710050CC94(CInputStream& in) __asm__("Fn_710050CC94");
-NOCAPTURE AllocSize Fn_7100F3AD00(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F3AD00");
-NOCAPTURE AllocSize Fn_7100F3ADC0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F3ADC0");
+NOCAPTURE AllocSize MeasureArrayF3AD00(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F3AD00");
+NOCAPTURE AllocSize MeasureArrayF3ADC0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F3ADC0");
 
 AllocSize MeasurePropsF38FE4(CInputStream& in) __asm__("Fn_7100F38FE4");
 
@@ -43,19 +43,19 @@ AllocSize MeasurePropsF38FE4(CInputStream& in) {
             }
             break;
         case 0x20A004A8:
-            acc = Fn_7100F3ADC0(&acc, in);
+            acc = MeasureArrayF3ADC0(&acc, in);
             break;
         case 0x3366E4F4:
-            acc = Fn_7100F3ADC0(&acc, in);
+            acc = MeasureArrayF3ADC0(&acc, in);
             break;
         case 0xC8564518:
-            acc = Fn_7100F3ADC0(&acc, in);
+            acc = MeasureArrayF3ADC0(&acc, in);
             break;
         case 0x15D2834B:
-            acc = Fn_7100F3ADC0(&acc, in);
+            acc = MeasureArrayF3ADC0(&acc, in);
             break;
         case 0x9E801393:
-            acc = Fn_7100F3AD00(&acc, in);
+            acc = MeasureArrayF3AD00(&acc, in);
             break;
         default:
             in.Skip(size);

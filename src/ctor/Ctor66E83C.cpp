@@ -22,7 +22,7 @@ Pair2 Fn_7100154340(void*) __asm__("Fn_7100154340");
 Pair2 Fn_71001543E0(void*, u64, f32, f32, f32, f32) __asm__("Fn_71001543E0");
 u64 Fn_CInputStream_Read(void*, void*, u64, u64) __asm__("_ZN12CInputStream4ReadEPvmi");
 u64 Fn_CInputStream_Skip(void*, u64) __asm__("_ZN12CInputStream4SkipEm");
-Pair2 Fn_InitCA2A80(void*) __asm__("_Z10InitCA2A80P9ObjCA2A80");
+Pair2 Fn_InitCA2A80(void*) __asm__("_Z18MeasurePropsCA2A80R12CInputStream");
 
 struct Obj66E83C {
     u8 mPad0[0x20];

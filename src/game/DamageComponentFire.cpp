@@ -1,5 +1,7 @@
 // Telling the connections of a component about a damage. Each of them has a filter (DamageFilterProps) that says which
 // damage it wants to know about, whose id and place the receivers get to see and which amount goes with it.
+#include "game/ComponentTypes.h"
+#include "util/EmptyText.h"
 #include "util/InlineFree.h"
 
 #include "game/DamageConnections.h"
@@ -10,7 +12,6 @@
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
 u32 Crc32UpdateString(const char* text, u32 crc);        // 0x7100017BD4
-extern const char kEmptyText[] __asm__("g_71013A57F2");  // 0x71013A57F2, ""
 extern u32 gNoPartName __asm__("g_7101875EE4");          // 0x7101875EE4
 extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 
@@ -90,7 +91,7 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 [[gnu::always_inline]] static inline bool IsSourceOfPart(StateContext* ctx, const EntityInfo* target,
                                                          EntityHandle source, const DamageFilterProps::Values& names) {
     auto* parts = (const DamagePartsComponent*)FindTypedEntityOnce(
-        (EntityWorld*)ctx, FindSibling(target, CDamageComponent::kTypeDamageParts), CDamageComponent::kTypeDamageParts);
+        (EntityWorld*)ctx, FindSibling(target, kTypeDamageParts), kTypeDamageParts);
     if (!parts)
         return false;
 #pragma nounroll
@@ -153,7 +154,7 @@ struct FiredValue {
 
 // the entity of a component that is there
 [[gnu::always_inline]] static inline const EntityInfo* FindEntityOf(StateContext* ctx, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
     auto* component = (const CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, handle);
     return component ? component->mEntity : nullptr;

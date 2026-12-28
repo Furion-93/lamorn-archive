@@ -1,5 +1,6 @@
 // FreeGameMemory: blocks inside the small-block arena go back to their bin's free list (a free list
 // node carries the block), everything else to its heap. Names are guesses.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "util/Heap.h"
 
@@ -10,7 +11,6 @@ s32 LockEmptiestShard(s32 count, s32* order, s32* counts, s32* locks, s32 tries)
 SmallNode* AllocSmallNode(SmallAllocator* allocator);                             // 0x7100B79D0C
 
 // src/auto thunks call it by its placeholder name
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");
 
 // 0x71000FBF14
 void FreeGameMemory(void* ptr) {

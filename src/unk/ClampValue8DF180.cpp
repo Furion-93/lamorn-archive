@@ -14,7 +14,7 @@ inline f32 Min(f32 a, f32 b) {
 
 }  // namespace
 
-struct Obj8DF180 {
+struct Object {
     u8 _000[0x9D4];
     f32 mBase;     // 0x9D4
     f32 mValue;    // 0x9D8
@@ -22,11 +22,11 @@ struct Obj8DF180 {
     u8 _9DD[3];
     f32 mRange;    // 0x9E0
 
-    void SetValue(f32 value);  // 0x71008DF180
+    void SetValue(f32 value) __asm__("_ZN9Obj8DF1808SetValueEf");  // 0x71008DF180
 };
 
 // 0x71008DF180
-void Obj8DF180::SetValue(f32 value) {  // hot
+void Object::SetValue(f32 value) {  // hot
     if (mLimited) {
         f32 cur = mValue;
         f32 hi = (cur + mRange) - Max(cur - mBase, 0.0f);

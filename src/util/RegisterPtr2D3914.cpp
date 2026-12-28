@@ -1,21 +1,16 @@
 // Adds a pointer to a registry list under the registry's spin lock: up to 0x400 entries live in the list
 // itself, past that they all move to a heap array (Fn_71002D3C18 / Fn_71002D3B14) and stay there.
 // Names are guesses.
+#include "util/HeapArray.h"
 #include "util/SharedHandle.h"
 
-struct HeapPtrs {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    void** mData;   // 0x08
-};
-
 struct PtrList {
-    s32 mCount;            // 0x00
-    bool mOnHeap;          // 0x04
-    s32 mInlineCount;      // 0x08
-    void* mInline[0x400];  // 0x10
-    HeapPtrs mHeap;        // 0x2010
-    void** mData;          // 0x2020, the heap array's data while mOnHeap
+    s32 mCount;              // 0x00
+    bool mOnHeap;            // 0x04
+    s32 mInlineCount;        // 0x08
+    void* mInline[0x400];    // 0x10
+    HeapArray<void*> mHeap;  // 0x2010
+    void** mData;            // 0x2020, the heap array's data while mOnHeap
 };
 
 struct Registry {
@@ -28,9 +23,9 @@ struct Registry {
 extern Registry* gRegistry __asm__("g_7101852310");  // 0x7101852310
 
 void ReserveList(PtrList* list, u64 count) __asm__("Fn_71002D3B74");
-void ReserveHeap(HeapPtrs* a, u64 count) __asm__("Fn_71002D3C18");
-void PushHeap(HeapPtrs* a, void* const* value) __asm__("Fn_71002D3B14");
-void PushHeapAgain(HeapPtrs* a, void* const* value) __asm__("fn_71002D3BB8");
+void ReserveHeap(HeapArray<void*>* a, u64 count) __asm__("Fn_71002D3C18");
+void PushHeap(HeapArray<void*>* a, void* const* value) __asm__("Fn_71002D3B14");
+void PushHeapAgain(HeapArray<void*>* a, void* const* value) __asm__("fn_71002D3BB8");
 
 void RegisterPtr(void* p) __asm__("fn_71002D3914");
 

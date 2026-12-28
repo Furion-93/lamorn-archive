@@ -12,11 +12,10 @@ void SharedControl::Lock() {  // hot 10000
     mLock.Lock();
 }
 
-// M: same back-off loop as Ref, laid out differently
 // 0x71008D0610
-SharedControl* SharedControl::WeakRef() {
-    mLock.Lock();  // inline Lock
-    mWeakCount++;
-    mLock.Unlock();
-    return this;
+SharedControl* SharedControl::WeakRef() {  // hot 1
+    mLock.Lock();  // inline Lock  // count 1000
+    mWeakCount++;  // count 1000
+    mLock.Unlock();  // count 1000
+    return this;  // count 1000
 }

@@ -28,6 +28,19 @@ inline std::tm Local(std::time_t t) {
     return out;
 }
 
+// Copies a file over another one, which stays as it is unless the whole copy is there. Not copy_file with overwrite_existing:
+// MinGW's libstdc++ takes any two files of a Windows drive for the same one (st_ino is 0) and fails with "File exists"
+inline bool CopyOver(const sfs::path& from, const sfs::path& to, std::error_code& ec) {
+    sfs::path part = to;
+    part += ".part";
+    std::error_code ignored;
+    sfs::remove(part, ignored);  // of a copy that was cut off
+    sfs::copy_file(from, part, ec);
+    if (!ec) sfs::rename(part, to, ec);
+    if (ec) sfs::remove(part, ignored);
+    return !ec;
+}
+
 // <name>.2026-12-22_19-15-31, oldest first
 inline std::vector<sfs::path> Dated(const sfs::path& folder, const sfs::path& name) {
     std::vector<sfs::path> out;
@@ -61,7 +74,7 @@ inline void KeepDated(const sfs::path& file, const sfs::path& folder, std::error
     if (!ec && !sfs::exists(copy, ec) && !ec) {
         sfs::path part = copy;
         part += ".part";
-        sfs::copy_file(file, part, sfs::copy_options::overwrite_existing, ec);
+        CopyOver(file, part, ec);
         if (!ec) sfs::last_write_time(part, written, ec);
         if (!ec) sfs::rename(part, copy, ec);  // whole files only
         std::error_code ignored;

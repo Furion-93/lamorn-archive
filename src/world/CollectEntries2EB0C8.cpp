@@ -6,11 +6,8 @@
 // Status M: equiv 83 %/83 %, 0 different; only weak notes (x1 left over at the GetTypeId call). The
 // uncovered part is the move to the heap vector, which needs 16 or more matches.
 #include "types.h"
-
-struct OwnedObject {
-    virtual void Unk00();
-    virtual void Delete();  // 0x08
-};
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 
 struct MaybeOwned {
     u8 mOwns;                  // 0x00
@@ -64,24 +61,18 @@ struct Self {
     Owner* mOwner;
 };
 
-struct HeapVec {
-    s32 mCount;
-    s32 mCapacity;
-    MaybeOwned* mData;
-};
-
 struct List {
-    s32 mTotal;              // 0x00
-    u8 mSpilled;             // 0x04
-    s32 mInlineCount;        // 0x08
-    MaybeOwned mInline[15];  // 0x10
-    HeapVec mHeap;           // 0x100
-    MaybeOwned* mElems;      // 0x110
+    s32 mTotal;                   // 0x00
+    u8 mSpilled;                  // 0x04
+    s32 mInlineCount;             // 0x08
+    MaybeOwned mInline[15];       // 0x10
+    HeapArray<MaybeOwned> mHeap;  // 0x100
+    MaybeOwned* mElems;           // 0x110
 };
 
-void ReserveHeap(HeapVec* vec, u64 cap) __asm__(
+void ReserveHeap(HeapArray<MaybeOwned>* vec, u64 cap) __asm__(
     "_Z23ReserveMaybeOwned2EB5D8P12PolicyVectorI19MaybeOwnedPtr2EB5D819HeapUncheckedPolicyEm");
-void PushHeap(HeapVec* vec, MaybeOwned* v) __asm__("Fn_71002EB568");
+void PushHeap(HeapArray<MaybeOwned>* vec, MaybeOwned* v) __asm__("Fn_71002EB568");
 void Add(List* list, MaybeOwned* v) __asm__("Fn_71002EB464");
 
 static inline Entry* Next(Table* t, Entry* it, u32 key) {

@@ -1,17 +1,12 @@
 // Copy constructor of a {count, capacity, data} vector of 8-byte items (like U32VecCopy875E14). Four
 // identical copies (D). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
-struct U64Vec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-};
-
-void CopyU64Vec(U64Vec* self, const U64Vec& o) __asm__("Fn_710086507C");
+void CopyU64Vec(HeapArray<u64>* self, const HeapArray<u64>& o) __asm__("Fn_710086507C");
 // m: orr operands commuted (like U32VecCopy875E14)
 // 0x710086507C
-void CopyU64Vec(U64Vec* self, const U64Vec& o) {  // hot
+void CopyU64Vec(HeapArray<u64>* self, const HeapArray<u64>& o) {  // hot
     self->mCount = o.mCount;
     s32 cap = o.mCapacity;
     self->mData = nullptr;

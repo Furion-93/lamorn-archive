@@ -1,6 +1,6 @@
-// Sets a 2-bit mode on an object looked up by handle in a world table, unless the controller's current
+// Sets a 2-bit mode on an object behind a handle, unless the controller's current
 // item reports a busy state. Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
 
 struct State {
     u8 _00[0x70];
@@ -8,9 +8,14 @@ struct State {
 };
 
 struct Item {
-    // slots 0x000-0x180 unknown
-    virtual void _v000(); virtual void _v008(); virtual void _v010(); virtual void _v018(); virtual void _v020(); virtual void _v028(); virtual void _v030(); virtual void _v038(); virtual void _v040(); virtual void _v048(); virtual void _v050(); virtual void _v058(); virtual void _v060(); virtual void _v068(); virtual void _v070(); virtual void _v078(); virtual void _v080(); virtual void _v088(); virtual void _v090(); virtual void _v098(); virtual void _v0A0(); virtual void _v0A8(); virtual void _v0B0(); virtual void _v0B8(); virtual void _v0C0(); virtual void _v0C8(); virtual void _v0D0(); virtual void _v0D8(); virtual void _v0E0(); virtual void _v0E8(); virtual void _v0F0(); virtual void _v0F8(); virtual void _v100(); virtual void _v108(); virtual void _v110(); virtual void _v118(); virtual void _v120(); virtual void _v128(); virtual void _v130(); virtual void _v138(); virtual void _v140(); virtual void _v148(); virtual void _v150(); virtual void _v158(); virtual void _v160(); virtual void _v168(); virtual void _v170(); virtual void _v178(); virtual void _v180();
-    virtual State* GetState();  // 0x188
+    struct VTable {
+        u8 _000[0x188];
+        State* (*mGetState)(Item* self);  // 0x188
+    };
+
+    State* GetState() { return mVtable->mGetState(this); }
+
+    const VTable* mVtable;  // 0x00
 };
 
 struct ItemSlot {
@@ -26,22 +31,12 @@ struct Thing {
     u8 mMode : 2;  // 0x344
 };
 
-struct Slot {
-    Thing* mThing;  // 0x00
-    u8 _08[0x08];
-};
-
-struct World7367A0 {
-    u8 _00[0x570160];
-    Slot mSlots[1];  // 0x570160
-};
-
 struct Config {
     u8 _00[0x12A];
     bool mIgnoreItems;  // 0x12A
 };
 
-struct Ctrl7367A0 {
+struct Ctrl {
     u8 _00[0x30];
     Config* mConfig;  // 0x30
     u8 _38[0x90];
@@ -50,15 +45,15 @@ struct Ctrl7367A0 {
     ItemSlot* mItems;  // 0xF8
     s32 mItemIndex;          // 0x100
 
-    void SetMode(World7367A0* world, u32 mode);  // 0x71007367A0
+    void SetMode(EntityWorld* world, u32 mode) __asm__("_ZN10Ctrl7367A07SetModeEP11World7367A0j");  // 0x71007367A0
 };
 
 // index[base] keeps the original operand order of the address add
 // 0x71007367A0
-void Ctrl7367A0::SetMode(World7367A0* world, u32 mode) {
+void Ctrl::SetMode(EntityWorld* world, u32 mode) {
     if (!mConfig->mIgnoreItems && mItemIndex[mItems].mItem->GetState()->mBusy)
         return;  // hot
-    Thing* t = world->mSlots[mHandle & 0x1FFFF].mThing;  // warm 10
+    Thing* t = (Thing*)world->mEntries[SlotOf(mHandle)].mEntity;  // warm 10
     t->Refresh();  // warm 10
     t->mMode = mode;  // warm 10
 }

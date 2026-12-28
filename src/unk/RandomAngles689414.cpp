@@ -1,6 +1,7 @@
 // Steps to the next entry of a table of angle ranges and picks a random time and two random angles
 // (degrees, random sign) from it with the engine's LCG. Names are guesses.
 #include "types.h"
+#include "util/Random.h"
 
 struct AngleRange {
     f32 mXLo, mXHi;  // 0x00
@@ -37,7 +38,7 @@ struct AnglePicker {
 
 static inline u32 Next(RandomContext* ctx) {
     u32* seed = ctx->mRandom->mSeed;
-    u32 r = *seed * 0x41C64E6D + 0x3039;
+    u32 r = StepRandom(*seed);
     *seed = r;
     return r;
 }

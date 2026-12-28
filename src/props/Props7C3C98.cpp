@@ -2,14 +2,14 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71007C3E40(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C3E40");
+void ReadSharedList7C3E40(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C3E40");
 void Fn_71007C4010(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C4010");
 
 struct Props7C3C98 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];  // 0x08
-    u8 mUnk18[0x20];  // 0x18
-    f32 mUnk38;       // 0x38
+    u8 mUnk08[0x10];   // 0x08
+    u8 mList18[0x20];  // 0x18
+    f32 mUnk38;        // 0x38
 };
 
 void ReadProps7C3C98(Props7C3C98* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C3C98");
@@ -22,7 +22,7 @@ void ReadProps7C3C98(Props7C3C98* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x3BB00FA3:
-            Fn_71007C3E40(&p->mUnk18, in, scope);
+            ReadSharedList7C3E40(&p->mList18, in, scope);
             break;
         case 0xCFE618C2:
             Fn_71007C4010(&p->mUnk08, in, scope);

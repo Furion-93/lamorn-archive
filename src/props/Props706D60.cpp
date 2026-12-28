@@ -5,27 +5,27 @@
 void Fn_71007071B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007071B0");
 
 struct Props706D60 {
-    IdAndGuid mUnk00;    // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x80];     // 0x18
-    u8 mUnk98[0x80];     // 0x98
-    StreamGuid mUnk118;  // 0x118
-    StreamGuid mUnk128;  // 0x128
-    u32 mUnk138;         // 0x138
-    u32 mUnk13C;         // 0x13C
-    u32 mUnk140;         // 0x140
-    f32 mUnk144;         // 0x144
-    f32 mUnk148;         // 0x148
-    f32 mUnk14C;         // 0x14C
-    u32 mUnk150;         // 0x150
-    f32 mUnk154;         // 0x154
-    bool mUnk158;        // 0x158
-    bool mUnk159;        // 0x159
-    bool mUnk15A;        // 0x15A
-    bool mUnk15B;        // 0x15B
-    bool mUnk15C;        // 0x15C
-    bool mUnk15D;        // 0x15D
-    bool mUnk15E;        // 0x15E
+    u8 mUnk18[0x80];      // 0x18
+    u8 mUnk98[0x80];      // 0x98
+    StreamGuid mGuid118;  // 0x118
+    StreamGuid mGuid128;  // 0x128
+    u32 mUnk138;          // 0x138
+    u32 mUnk13C;          // 0x13C
+    u32 mUnk140;          // 0x140
+    f32 mUnk144;          // 0x144
+    f32 mUnk148;          // 0x148
+    f32 mUnk14C;          // 0x14C
+    u32 mUnk150;          // 0x150
+    f32 mUnk154;          // 0x154
+    bool mUnk158;         // 0x158
+    bool mUnk159;         // 0x159
+    bool mUnk15A;         // 0x15A
+    bool mUnk15B;         // 0x15B
+    bool mUnk15C;         // 0x15C
+    bool mUnk15D;         // 0x15D
+    bool mUnk15E;         // 0x15E
 };
 
 void ReadProps706D60(Props706D60* p, CInputStream& in, const LooseDataScope& scope);
@@ -47,7 +47,7 @@ void ReadProps706D60(Props706D60* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x94183C92:
@@ -60,7 +60,7 @@ void ReadProps706D60(Props706D60* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk118 = tmp;
+                p->mGuid118 = tmp;
             }
             break;
         case 0x50F5E550:
@@ -70,7 +70,7 @@ void ReadProps706D60(Props706D60* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk128 = tmp;
+                p->mGuid128 = tmp;
             }
             break;
         case 0x41A5DAAE:

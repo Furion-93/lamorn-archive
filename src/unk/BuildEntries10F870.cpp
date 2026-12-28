@@ -1,3 +1,6 @@
+// Rewrites a list of up to 29 records for the next function: the kind of each becomes a number from a table, and a mask
+// gets a bit for each record. The numbers fit the formats of NVN (1: one byte), so these are probably the attributes of
+// vertices with their places. Names are guesses.
 #include "types.h"
 
 typedef u64 u64a4 __attribute__((aligned(4)));

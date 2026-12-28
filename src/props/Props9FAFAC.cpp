@@ -6,18 +6,18 @@ void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9FAFAC {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x30];      // 0x20
-    u8 mUnk50[0x30];      // 0x50
-    u8 mUnk80[0x30];      // 0x80
-    u8 mUnkB0[0x30];      // 0xB0
-    f32 mUnkE0;           // 0xE0
-    f32 mUnkE4;           // 0xE4
-    f32 mUnkE8;           // 0xE8
-    f32 mUnkEC;           // 0xEC
-    f32 mUnkF0;           // 0xF0
-    f32 mUnkF4;           // 0xF4
-    bool mUnkF8;          // 0xF8
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x30];         // 0x20
+    u8 mUnk50[0x30];         // 0x50
+    u8 mUnk80[0x30];         // 0x80
+    u8 mUnkB0[0x30];         // 0xB0
+    f32 mUnkE0;              // 0xE0
+    f32 mUnkE4;              // 0xE4
+    f32 mUnkE8;              // 0xE8
+    f32 mUnkEC;              // 0xEC
+    f32 mUnkF0;              // 0xF0
+    f32 mUnkF4;              // 0xF4
+    bool mUnkF8;             // 0xF8
 };
 
 void ReadProps9FAFAC(Props9FAFAC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009FAFAC");
@@ -48,7 +48,7 @@ void ReadProps9FAFAC(Props9FAFAC* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk20, in, scope);
             break;
         case 0xE875D931:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0xF25B3EB5:
             Fn_71004C7AD8(&p->mUnk80, in, scope);

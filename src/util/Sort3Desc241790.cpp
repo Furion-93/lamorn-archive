@@ -97,23 +97,24 @@ void Sort3Pairs(SortPair* a, SortPair* b, SortPair* c)
 }
 
 // --- the same network for 16-byte records ordered by descending s32 at +0xC
-struct SortRec235D40 {
+struct SortRec16Int {
     u64 mUnk00;
     u32 mUnk08;
     s32 mKey;  // 0x0C
 };
 
-void Sort3Rec235D40(SortRec235D40* a, SortRec235D40* b, SortRec235D40* c);  // 0x7100235D40
+void Sort3Rec(SortRec16Int* a, SortRec16Int* b, SortRec16Int* c)
+    __asm__("_Z14Sort3Rec235D40P13SortRec235D40S0_S0_");  // 0x7100235D40
 
 // 0x7100235D40
-[[gnu::cold]] void Sort3Rec235D40(SortRec235D40* a, SortRec235D40* b, SortRec235D40* c) {
+[[gnu::cold]] void Sort3Rec(SortRec16Int* a, SortRec16Int* b, SortRec16Int* c) {
     if (b->mKey > a->mKey) {
-        SortRec235D40 t = *a;
+        SortRec16Int t = *a;
         *a = *b;
         *b = t;
     }
     if (c->mKey > b->mKey) {
-        SortRec235D40 t = *c;
+        SortRec16Int t = *c;
         *c = *b;
         if (t.mKey > a->mKey) {
             *b = *a;
@@ -125,29 +126,30 @@ void Sort3Rec235D40(SortRec235D40* a, SortRec235D40* b, SortRec235D40* c);  // 0
 }
 
 // --- the same network for 6-byte (s32 key, u16 value) records ordered by ascending key
-struct SortRec139E50 {
+struct SortKeyValue16 {
     s32 mKey;
     u16 mValue;  // 0x04
 
-    SortRec139E50(const SortRec139E50&) = default;
-    SortRec139E50& operator=(const SortRec139E50& o) {
+    SortKeyValue16(const SortKeyValue16&) = default;
+    SortKeyValue16& operator=(const SortKeyValue16& o) {
         __builtin_memcpy(this, &o, 6);
         return *this;
     }
 };
 
-void Sort3Rec139E50(SortRec139E50* a, SortRec139E50* b, SortRec139E50* c);  // 0x7100139E50
+void Sort3Rec(SortKeyValue16* a, SortKeyValue16* b, SortKeyValue16* c)
+    __asm__("_Z14Sort3Rec139E50P13SortRec139E50S0_S0_");  // 0x7100139E50
 
 // The copy assignment copies 6 bytes (the size without tail padding), so the keys are reloaded.
 // 0x7100139E50
-[[gnu::cold]] void Sort3Rec139E50(SortRec139E50* a, SortRec139E50* b, SortRec139E50* c) {
+[[gnu::cold]] void Sort3Rec(SortKeyValue16* a, SortKeyValue16* b, SortKeyValue16* c) {
     if (b->mKey < a->mKey) {
-        SortRec139E50 t = *a;
+        SortKeyValue16 t = *a;
         *a = *b;
         *b = t;
     }
     if (c->mKey < b->mKey) {
-        SortRec139E50 t = *c;
+        SortKeyValue16 t = *c;
         *c = *b;
         if (a->mKey > t.mKey) {
             *b = *a;
@@ -159,7 +161,7 @@ void Sort3Rec139E50(SortRec139E50* a, SortRec139E50* b, SortRec139E50* c);  // 0
 }
 
 // --- the same network for 4-byte (id, s16 key) records ordered by ascending key, copied as words
-union SortRecDB7FC0 {
+union SortIdKey16 {
     u32 mBits;
     struct {
         u16 mId;
@@ -167,10 +169,11 @@ union SortRecDB7FC0 {
     };
 };
 
-void Sort3RecDB7FC0(SortRecDB7FC0* a, SortRecDB7FC0* b, SortRecDB7FC0* c);  // 0x7100DB7FC0
+void Sort3Rec(SortIdKey16* a, SortIdKey16* b, SortIdKey16* c)
+    __asm__("_Z14Sort3RecDB7FC0P13SortRecDB7FC0S0_S0_");  // 0x7100DB7FC0
 
 // 0x7100DB7FC0
-[[gnu::cold]] void Sort3RecDB7FC0(SortRecDB7FC0* a, SortRecDB7FC0* b, SortRecDB7FC0* c) {
+[[gnu::cold]] void Sort3Rec(SortIdKey16* a, SortIdKey16* b, SortIdKey16* c) {
     if (b->mKey < a->mKey) {
         u32 t = a->mBits;
         a->mBits = b->mBits;
@@ -189,7 +192,7 @@ void Sort3RecDB7FC0(SortRecDB7FC0* a, SortRecDB7FC0* b, SortRecDB7FC0* c);  // 0
 }
 
 // --- the same network for 8-byte (id, u32 key) records with a non-strict key compare, copied as words
-union SortRec12EB300 {
+union SortIdKey32 {
     u64 mBits;
     struct {
         u32 mId;
@@ -197,10 +200,11 @@ union SortRec12EB300 {
     };
 };
 
-void Sort3Rec12EB300(SortRec12EB300* a, SortRec12EB300* b, SortRec12EB300* c);  // 0x71012EB300
+void Sort3Rec(SortIdKey32* a, SortIdKey32* b, SortIdKey32* c)
+    __asm__("_Z15Sort3Rec12EB300P14SortRec12EB300S0_S0_");  // 0x71012EB300
 
 // 0x71012EB300
-[[gnu::cold]] void Sort3Rec12EB300(SortRec12EB300* a, SortRec12EB300* b, SortRec12EB300* c) {
+[[gnu::cold]] void Sort3Rec(SortIdKey32* a, SortIdKey32* b, SortIdKey32* c) {
     if (!(b->mKey > a->mKey)) {
         u64 t = a->mBits;
         a->mBits = b->mBits;
@@ -300,23 +304,24 @@ void Sort3KeyValue(SortKeyValue* a, SortKeyValue* b, SortKeyValue* c)
 }
 
 // --- the same network for 28-byte records ordered by ascending s32 at +4
-struct SortRec0DD5D0 {
+struct SortRec28Int {
     u32 mUnk00;
     s32 mKey;  // 0x04
     u32 mUnk08[5];
 };
 
-void Sort3Rec0DD5D0(SortRec0DD5D0* a, SortRec0DD5D0* b, SortRec0DD5D0* c);  // 0x71000DD5D0
+void Sort3Rec(SortRec28Int* a, SortRec28Int* b, SortRec28Int* c)
+    __asm__("_Z14Sort3Rec0DD5D0P13SortRec0DD5D0S0_S0_");  // 0x71000DD5D0
 
 // 0x71000DD5D0
-[[gnu::cold]] void Sort3Rec0DD5D0(SortRec0DD5D0* a, SortRec0DD5D0* b, SortRec0DD5D0* c) {
+[[gnu::cold]] void Sort3Rec(SortRec28Int* a, SortRec28Int* b, SortRec28Int* c) {
     if (b->mKey < a->mKey) {
-        SortRec0DD5D0 t = *a;
+        SortRec28Int t = *a;
         *a = *b;
         *b = t;
     }
     if (c->mKey < b->mKey) {
-        SortRec0DD5D0 t = *c;
+        SortRec28Int t = *c;
         *c = *b;
         if (t.mKey < a->mKey) {
             *b = *a;
@@ -328,7 +333,7 @@ void Sort3Rec0DD5D0(SortRec0DD5D0* a, SortRec0DD5D0* b, SortRec0DD5D0* c);  // 0
 }
 
 // --- the same network for 12-byte records ordered by f32 key at +4, then s32 at +8
-struct SortRec24D290 {
+struct SortRec12KeyIndex {
     u32 mId;
     f32 mKey;  // 0x04
     s32 mSub;  // 0x08
@@ -336,24 +341,25 @@ struct SortRec24D290 {
 
 namespace {
 
-inline bool RecLess24D290(SortRec24D290 a, SortRec24D290 b) {
+inline bool RecLess24D290(SortRec12KeyIndex a, SortRec12KeyIndex b) {
     return a.mKey < b.mKey || (a.mKey == b.mKey && a.mSub < b.mSub);
 }
 
 }  // namespace
 
-void Sort3Rec24D290(SortRec24D290* a, SortRec24D290* b, SortRec24D290* c);  // 0x710024D290
+void Sort3Rec(SortRec12KeyIndex* a, SortRec12KeyIndex* b, SortRec12KeyIndex* c)
+    __asm__("_Z14Sort3Rec24D290P13SortRec24D290S0_S0_");  // 0x710024D290
 
 // m: the original places the early-out ret before the second swap block.
 // 0x710024D290
-[[gnu::cold]] void Sort3Rec24D290(SortRec24D290* a, SortRec24D290* b, SortRec24D290* c) {
+[[gnu::cold]] void Sort3Rec(SortRec12KeyIndex* a, SortRec12KeyIndex* b, SortRec12KeyIndex* c) {
     if (RecLess24D290(*b, *a)) {
-        SortRec24D290 t = *a;
+        SortRec12KeyIndex t = *a;
         *a = *b;
         *b = t;
     }
     if (RecLess24D290(*c, *b)) {
-        SortRec24D290 t = *c;
+        SortRec12KeyIndex t = *c;
         *c = *b;
         if (RecLess24D290(t, *a)) {
             *b = *a;
@@ -365,22 +371,23 @@ void Sort3Rec24D290(SortRec24D290* a, SortRec24D290* b, SortRec24D290* c);  // 0
 }
 
 // --- the same network for 28-byte records ordered by ascending f32 at +0
-struct SortRec2759C0 {
+struct SortRec28Float {
     f32 mKey;
     u32 mUnk04[6];
 };
 
-void Sort3Rec2759C0(SortRec2759C0* a, SortRec2759C0* b, SortRec2759C0* c);  // 0x71002759C0
+void Sort3Rec(SortRec28Float* a, SortRec28Float* b, SortRec28Float* c)
+    __asm__("_Z14Sort3Rec2759C0P13SortRec2759C0S0_S0_");  // 0x71002759C0
 
 // 0x71002759C0
-[[gnu::cold]] void Sort3Rec2759C0(SortRec2759C0* a, SortRec2759C0* b, SortRec2759C0* c) {
+[[gnu::cold]] void Sort3Rec(SortRec28Float* a, SortRec28Float* b, SortRec28Float* c) {
     if (b->mKey < a->mKey) {
-        SortRec2759C0 t = *a;
+        SortRec28Float t = *a;
         *a = *b;
         *b = t;
     }
     if (c->mKey < b->mKey) {
-        SortRec2759C0 t = *c;
+        SortRec28Float t = *c;
         *c = *b;
         if (t.mKey < a->mKey) {
             *b = *a;
@@ -392,23 +399,24 @@ void Sort3Rec2759C0(SortRec2759C0* a, SortRec2759C0* b, SortRec2759C0* c);  // 0
 }
 
 // --- the same network for 16-byte records ordered by descending f32 at +0xC
-struct SortRecE8F0C0 {
+struct SortRec16Float {
     u64 mUnk00;
     u32 mUnk08;
     f32 mKey;  // 0x0C
 };
 
-void Sort3RecE8F0C0(SortRecE8F0C0* a, SortRecE8F0C0* b, SortRecE8F0C0* c);  // 0x7100E8F0C0
+void Sort3Rec(SortRec16Float* a, SortRec16Float* b, SortRec16Float* c)
+    __asm__("_Z14Sort3RecE8F0C0P13SortRecE8F0C0S0_S0_");  // 0x7100E8F0C0
 
 // 0x7100E8F0C0
-[[gnu::cold]] void Sort3RecE8F0C0(SortRecE8F0C0* a, SortRecE8F0C0* b, SortRecE8F0C0* c) {
+[[gnu::cold]] void Sort3Rec(SortRec16Float* a, SortRec16Float* b, SortRec16Float* c) {
     if (b->mKey > a->mKey) {
-        SortRecE8F0C0 t = *a;
+        SortRec16Float t = *a;
         *a = *b;
         *b = t;
     }
     if (c->mKey > b->mKey) {
-        SortRecE8F0C0 t = *c;
+        SortRec16Float t = *c;
         *c = *b;
         if (t.mKey > a->mKey) {
             *b = *a;
@@ -420,7 +428,7 @@ void Sort3RecE8F0C0(SortRecE8F0C0* a, SortRecE8F0C0* b, SortRecE8F0C0* c);  // 0
 }
 
 // --- the same network for 8-byte (u32 key, value) records ordered by ascending key, copied as words
-union SortRec7C9F10 {
+union SortKeyValue32 {
     u64 mBits;
     struct {
         u32 mKey;
@@ -428,10 +436,11 @@ union SortRec7C9F10 {
     };
 };
 
-void Sort3Rec7C9F10(SortRec7C9F10* a, SortRec7C9F10* b, SortRec7C9F10* c);  // 0x71007C9F10
+void Sort3Rec(SortKeyValue32* a, SortKeyValue32* b, SortKeyValue32* c)
+    __asm__("_Z14Sort3Rec7C9F10P13SortRec7C9F10S0_S0_");  // 0x71007C9F10
 
 // 0x71007C9F10
-[[gnu::cold]] void Sort3Rec7C9F10(SortRec7C9F10* a, SortRec7C9F10* b, SortRec7C9F10* c) {  // hot
+[[gnu::cold]] void Sort3Rec(SortKeyValue32* a, SortKeyValue32* b, SortKeyValue32* c) {  // hot
     if (b->mKey < a->mKey) {
         u64 t = a->mBits;
         a->mBits = b->mBits;
@@ -440,7 +449,7 @@ void Sort3Rec7C9F10(SortRec7C9F10* a, SortRec7C9F10* b, SortRec7C9F10* c);  // 0
     if (c->mKey < b->mKey) {
         u64 t = c->mBits;
         c->mBits = b->mBits;
-        SortRec7C9F10* j = b;
+        SortKeyValue32* j = b;
         if ((u32)t < a->mKey) {
             j->mBits = a->mBits;  // warm 10
             j = a;  // warm 10
@@ -451,7 +460,7 @@ void Sort3Rec7C9F10(SortRec7C9F10* a, SortRec7C9F10* b, SortRec7C9F10* c);  // 0
 
 // --- the same network for 20-byte records ordered by descending x at +0xC, by ascending y at +0x10
 // when the x values are closer than 1e-5
-struct SortRec1262FF0 {
+struct SortRec20Point {
     u32 mUnk00[3];
     f32 x;  // 0x0C
     f32 y;  // 0x10
@@ -459,7 +468,7 @@ struct SortRec1262FF0 {
 
 namespace {
 
-inline bool RecLess1262FF0(const SortRec1262FF0& a, const SortRec1262FF0& b) {
+inline bool RecLess1262FF0(const SortRec20Point& a, const SortRec20Point& b) {
     if (__builtin_fabsf(a.x - b.x) < 1e-5f)
         return a.y < b.y;
     return a.x > b.x;
@@ -467,17 +476,17 @@ inline bool RecLess1262FF0(const SortRec1262FF0& a, const SortRec1262FF0& b) {
 
 }  // namespace
 
-void Sort3Rec1262FF0(SortRec1262FF0* a, SortRec1262FF0* b, SortRec1262FF0* c) __asm__("Fn_7101262FF0");
+void Sort3Rec(SortRec20Point* a, SortRec20Point* b, SortRec20Point* c) __asm__("Fn_7101262FF0");  // 0x7101262FF0
 
 // 0x7101262FF0
-[[gnu::cold]] void Sort3Rec1262FF0(SortRec1262FF0* a, SortRec1262FF0* b, SortRec1262FF0* c) {
+[[gnu::cold]] void Sort3Rec(SortRec20Point* a, SortRec20Point* b, SortRec20Point* c) {
     if (RecLess1262FF0(*b, *a)) {
-        SortRec1262FF0 t = *a;
+        SortRec20Point t = *a;
         *a = *b;
         *b = t;
     }
     if (RecLess1262FF0(*c, *b)) {
-        SortRec1262FF0 t = *c;
+        SortRec20Point t = *c;
         *c = *b;
         if (RecLess1262FF0(t, *a)) {
             *b = *a;
@@ -488,18 +497,18 @@ void Sort3Rec1262FF0(SortRec1262FF0* a, SortRec1262FF0* b, SortRec1262FF0* c) __
     }
 }
 
-// insertion sort of SortRec1262FF0 records (first + 1 .. last) with the same order
+// insertion sort of SortRec20Point records (first + 1 .. last) with the same order
 // M: the original copies a record with ldp/ldr from the previous slot and keeps the key floats in
 // swapped registers
-void InsertionSortRec(SortRec1262FF0* first, SortRec1262FF0* last) __asm__("Fn_7101262F30");
+void InsertionSortRec(SortRec20Point* first, SortRec20Point* last) __asm__("Fn_7101262F30");
 
 // 0x7101262F30
-[[gnu::cold]] void InsertionSortRec(SortRec1262FF0* first, SortRec1262FF0* last) {
-    for (SortRec1262FF0* i = first + 1; i < last; ++i) {
-        SortRec1262FF0 t = *i;
-        SortRec1262FF0* j = i;
+[[gnu::cold]] void InsertionSortRec(SortRec20Point* first, SortRec20Point* last) {
+    for (SortRec20Point* i = first + 1; i < last; ++i) {
+        SortRec20Point t = *i;
+        SortRec20Point* j = i;
         while (j > first && RecLess1262FF0(t, j[-1])) {
-            SortRec1262FF0* k = j - 1;
+            SortRec20Point* k = j - 1;
             *j = *k;
             j = k;
         }
@@ -508,7 +517,7 @@ void InsertionSortRec(SortRec1262FF0* first, SortRec1262FF0* last) __asm__("Fn_7
 }
 
 // --- the same network for 12-byte records (x at +4, y at +8)
-struct SortRec986550 {
+struct SortRec12Point {
     u32 mUnk00;
     f32 x;  // 0x04
     f32 y;  // 0x08
@@ -516,7 +525,7 @@ struct SortRec986550 {
 
 namespace {
 
-inline bool RecLess986550(const SortRec986550& a, const SortRec986550& b) {
+inline bool RecLess986550(const SortRec12Point& a, const SortRec12Point& b) {
     if (__builtin_fabsf(a.x - b.x) < 1e-5f)
         return a.y < b.y;
     return a.x > b.x;
@@ -525,17 +534,17 @@ inline bool RecLess986550(const SortRec986550& a, const SortRec986550& b) {
 }  // namespace
 
 // M: the original stores x and y of the last copy with two str (no stp)
-void Sort3Rec986550(SortRec986550* a, SortRec986550* b, SortRec986550* c) __asm__("Fn_7100986550");
+void Sort3Rec(SortRec12Point* a, SortRec12Point* b, SortRec12Point* c) __asm__("Fn_7100986550");  // 0x7100986550
 
 // 0x7100986550
-[[gnu::cold]] void Sort3Rec986550(SortRec986550* a, SortRec986550* b, SortRec986550* c) {
+[[gnu::cold]] void Sort3Rec(SortRec12Point* a, SortRec12Point* b, SortRec12Point* c) {
     if (RecLess986550(*b, *a)) {
-        SortRec986550 t = *a;
+        SortRec12Point t = *a;
         *a = *b;
         *b = t;
     }
     if (RecLess986550(*c, *b)) {
-        SortRec986550 t = *c;
+        SortRec12Point t = *c;
         *c = *b;
         if (RecLess986550(t, *a)) {
             *b = *a;

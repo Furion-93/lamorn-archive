@@ -5,9 +5,11 @@
 #include <arm_neon.h>
 
 #include "audio/SoundShape.h"
+#include "math/Constants.h"
+#include "math/IsFinite.h"
 #include "util/FastMath.h"
 
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
+extern const f32 kSegmentEpsilon __asm__("g_71013BE960");  // kMinLengthSq, the name that src/ctor uses
 
 static inline float32x4_t ToVec4(const AudioVec3& v) {
     float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
@@ -44,13 +46,14 @@ static inline AudioVec3 NormalizedInline(const AudioVec3& v) {
     return FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
 }
 
+// the name that src/ctor uses
 static inline bool IsFiniteF(f32 x) {
-    return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0;
+    return IsFinite(x);
 }
 // finite and not too short to normalize
 static inline bool CanNormalize(const AudioVec3& v) {
-    return IsFiniteF(v.x) && IsFiniteF(v.y) && IsFiniteF(v.z) &&
-           !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
+    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) &&
+           !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
 }
 
 AudioVec3 Normalized(const AudioVec3* v);  // 0x7100490DAC

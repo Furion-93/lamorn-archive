@@ -5,7 +5,7 @@
 struct Props870DAC {
     u8 _00[0x8];
     IdAndGuid mEnumSlot;  // 0x08
-    IdAndGuid mUnk1C;     // 0x1C
+    IdAndGuid mIdGuid1C;  // 0x1C
 };
 
 void ReadProps870DAC(Props870DAC* p, CInputStream& in) __asm__("Fn_7100870DAC");
@@ -28,7 +28,7 @@ void ReadProps870DAC(Props870DAC* p, CInputStream& in) __asm__("Fn_7100870DAC");
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         default:

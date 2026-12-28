@@ -2,14 +2,14 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71009CD980(CInputStream& in) __asm__("Fn_71009CD980");
+u32 ReadEnum9CD980(CInputStream& in) __asm__("Fn_71009CD980");
 
 struct Props9CD840 {
-    StreamVec3 mUnk00;   // 0x00
+    StreamVec3 mUnk00;     // 0x00
     u8 _0C[0x4];
-    StreamCurve mUnk10;  // 0x10
-    f32 mUnk40;          // 0x40
-    u32 mUnk44;          // 0x44
+    StreamCurve mCurve10;  // 0x10
+    f32 mUnk40;            // 0x40
+    u32 mEnum44;           // 0x44
 };
 
 void ReadProps9CD840(Props9CD840* p, CInputStream& in, const LooseDataScope& scope);
@@ -22,10 +22,10 @@ void ReadProps9CD840(Props9CD840* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2406
         switch (id) {  // count 2406
         case 0xC52CD6BD:
-            ReadCurveInto(&p->mUnk10, in, scope);
+            ReadCurveInto(&p->mCurve10, in, scope);
             break;
         case 0xFBB70F91:
-            p->mUnk44 = Fn_71009CD980(in);  // count 666
+            p->mEnum44 = ReadEnum9CD980(in);  // count 666
             break;  // count 666
         case 0xB12CF31F:
             {

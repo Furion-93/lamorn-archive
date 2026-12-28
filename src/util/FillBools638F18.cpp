@@ -1,13 +1,6 @@
 // Resets a byte array and fills it with count copies of a bool. Names are guesses.
 #include "types.h"
-
-// as in U32ArrayReserve.cpp
-template <typename T>
-struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
+#include "util/HeapArray.h"
 
 void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
     __asm__("_Z24ReserveU8HeapArray638F9CP9HeapArrayIhEm");  // 0x7100638F9C

@@ -8,11 +8,11 @@ void ReadProps7BE5D0(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props9233E8 {
     u8 _00[0x8];
-    u8 mUnk08[0x30];  // 0x08
-    u8 mUnk38[0x30];  // 0x38
-    u8 mUnk68[0x90];  // 0x68
-    u8 mUnkF8[0x30];  // 0xF8
-    bool mUnk128;     // 0x128
+    u8 mUnk08[0x30];    // 0x08
+    u8 mUnk38[0x30];    // 0x38
+    u8 mProps68[0x90];  // 0x68
+    u8 mUnkF8[0x30];    // 0xF8
+    bool mUnk128;       // 0x128
 };
 
 void ReadProps9233E8(Props9233E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009233E8");
@@ -31,7 +31,7 @@ void ReadProps9233E8(Props9233E8* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk38, in, scope);  // count 10000
             break;  // count 10000
         case 0x14419C11:
-            ReadProps7BE5D0(&p->mUnk68, in, scope);  // count 10000
+            ReadProps7BE5D0(&p->mProps68, in, scope);  // count 10000
             break;  // count 10000
         case 0x9B69AF3D:
             Fn_71004C7AD8(&p->mUnkF8, in, scope);  // count 10000

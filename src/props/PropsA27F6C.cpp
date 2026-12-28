@@ -6,10 +6,10 @@ void ReadProps4B0F58(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsA27F6C {
     u8 _00[0x8];
-    u8 mUnk08[0x30];  // 0x08
-    f32 mUnk38;       // 0x38
-    f32 mUnk3C;       // 0x3C
-    f32 mUnk40;       // 0x40
+    u8 mProps08[0x30];  // 0x08
+    f32 mUnk38;         // 0x38
+    f32 mUnk3C;         // 0x3C
+    f32 mUnk40;         // 0x40
 };
 
 void ReadPropsA27F6C(PropsA27F6C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A27F6C");
@@ -22,7 +22,7 @@ void ReadPropsA27F6C(PropsA27F6C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x5FC255C3:
-            ReadProps4B0F58(&p->mUnk08, in, scope);  // count 10000
+            ReadProps4B0F58(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x8BA030A1:
             ReadFloat(&p->mUnk38, in, scope);  // count 10000

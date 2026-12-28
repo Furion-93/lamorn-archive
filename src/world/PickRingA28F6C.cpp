@@ -32,7 +32,7 @@ struct Source {
     s32 mValue;  // 0x7C
 };
 
-struct ObjA28F6C {
+struct RingPicker {
     u8 unk00[0x20];
     World* mWorld;   // 0x20
     u8 unk28[0xA98 - 0x28];
@@ -51,14 +51,14 @@ template <typename P>
     return end;
 }
 
-void PickRing(ObjA28F6C* self, s32* count, Source* src, s32 index, s32** list, s32 n)
+void PickRing(RingPicker* self, s32* count, Source* src, s32 index, s32** list, s32 n)
     __asm__("fn_7100A28F6C");
 
 // M: the original inlines Free (0x7100002A38) for the predicate copy when nothing is found and calls it
 // elsewhere (an inline Free here gets inlined at other calls too); with Free run natively the heap calls
 // line up: equiv --real over tools/synth/PickRingA28F6C.py: REAL-EQUAL, 99 % covered.
 // 0x7100A28F6C
-void PickRing(ObjA28F6C* self, s32* count, Source* src, s32 index, s32** list, s32 n) {
+void PickRing(RingPicker* self, s32* count, Source* src, s32 index, s32** list, s32 n) {
     s32 picks[self->mMap.mCount];
     const s32* start;
     if (index == -1) {

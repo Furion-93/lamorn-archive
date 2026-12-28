@@ -13,22 +13,22 @@ struct Target {
     virtual void TakeOver(void* previous);  // +0x18
 };
 
-struct Source5F1F34 {
+struct Source {
     u8 _00[0x60];
     QuerySource* mQuery;  // 0x60
     u8 _68[0x3A];
     bool mEnabled;        // 0xA2
 };
 
-struct Owner5F1F34 {
+struct Owner {
     u8 _00[0x870];
     TSharedPtr<Target> mTarget;  // 0x870
 
-    void Update(Source5F1F34* src);  // 0x71005F1F34
+    void Update(Source* src) __asm__("_ZN11Owner5F1F346UpdateEP12Source5F1F34");  // 0x71005F1F34
 };
 
 // 0x71005F1F34
-void Owner5F1F34::Update(Source5F1F34* src) { // hot 1
+void Owner::Update(Source* src) { // hot 1
     if (!src->mEnabled)
         return;
     TSharedPtr<Target> old = mTarget;

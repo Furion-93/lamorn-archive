@@ -7,7 +7,6 @@
 #include "world/Ballistics.h"
 
 extern const f32 kNoGravity __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-extern const f32 kPi __asm__("g_71013BED30");         // 0x71013BED30
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern "C" float asinf(float);

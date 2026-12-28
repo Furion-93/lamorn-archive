@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA38FC {
-    IdAndGuid mUnk00;     // 0x00
+    IdAndGuid mIdGuid00;     // 0x00
     u8 _14[0x4];
-    StreamString mUnk18;  // 0x18
+    StreamString mString18;  // 0x18
 };
 
 void ReadPropsCA38FC(PropsCA38FC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CA38FC");
@@ -21,11 +21,11 @@ void ReadPropsCA38FC(PropsCA38FC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x9390772E:
-            ReadString(&p->mUnk18, in, scope);  // count 10000
+            ReadString(&p->mString18, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // cold

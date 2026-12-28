@@ -8,14 +8,12 @@
 // M (equiv --real over tools/synth/SteerTowards317204.py, type functions native: REAL-EQUAL, 97 %/98 %
 // covered; wrong push, turn, side and cone tests are caught): ~540 lines differ.
 #include "ai/Carvex.h"
+#include "game/ComponentTypes.h"
 
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 
 extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0xFFFFFFFF
-extern const f32 kGraphPi;                              // 0x71013BED30
-extern const f32 kGraphDegToRad;                        // 0x71013BEF24
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");     // 57.2958
 
 static inline f32 DegToRad(f32 deg) { return deg * 0.017453292f; }
 
@@ -44,7 +42,7 @@ extern "C" void __cxa_guard_release(u64* guard);
     for (; k != end; k++)
         if (*k == key)
             break;
-    const u32* v = k != end ? (const u32*)((u8*)c->mComponents + ((u8*)k - (u8*)keys)) : &kNoComponent;
+    const u32* v = k != end ? &c->mComponents[k - keys] : &kNoComponent;
     return *v;
 }
 
@@ -72,7 +70,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     EntityBase* core = FindLiveIn(table, coreHandle);
     if (!core || core->GetTypeId() != kCarvexCoreClass || core->GetTypeId() != kCarvexCoreClass)
         return;
-    EntityBase* targeting = table[self->mTargeting & 0x1FFFF].mEntity;
+    EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();
     EntityBase* target = FindLiveIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
@@ -100,7 +98,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     f32 coreRightX = coreTransform->m[0][0], coreRightY = coreTransform->m[1][0], coreRightZ = coreTransform->m[2][0];
 
     EntityBase* holder = FindLiveIn(table, ((CarvexCore*)core)->mHealthHolder);
-    if (holder && holder->GetTypeId() != kHealthHolderClass)
+    if (holder && holder->GetTypeId() != kTypeHealthHolder)
         holder = nullptr;
     AiHealth* health = ((AiHealthHolder*)holder)->mHealth;
 
@@ -116,7 +114,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         staysPut = false;
     } else if (phase == 2) {
         f32 leftX = -rightX, leftY = -rightY, leftZ = -rightZ;
-        f32 nearest = kGraphPi;
+        f32 nearest = kPi;
         f32 side = 0.0f;
         s32 count = ((CarvexCore*)core)->mVineCount;
         const u32* vines = ((CarvexCore*)core)->mVines;
@@ -171,7 +169,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     }
 
     PhysicsBody* body = (PhysicsBody*)FindLiveIn(table, self->mPhysics);
-    if (body && ((EntityBase*)body)->GetTypeId() != kPhysicsClass)
+    if (body && ((EntityBase*)body)->GetTypeId() != kTypePhysics)
         body = nullptr;
     if (!staysPut && body->mLocked != 1) {
         body->mIsPushed = true;
@@ -184,9 +182,9 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         body->mTurn.z += direction[2];
     }
 
-    EntityBase* turner = table[self->mTurnNode & 0x1FFFF].mEntity;
+    EntityBase* turner = table[SlotOf(self->mTurnNode)].mEntity;
     turner->GetTypeId();
     const TurnNodeProps* props = ((TurnNodeHolder*)turner)->mProps;
     TurnNode* node = *((TurnNodeHolder*)turner)->mNode;
-    node->mDegrees = props->mIdleDegrees * kGraphDegToRad * kRadToDeg;
+    node->mDegrees = props->mIdleDegrees * kDegToRad * kRadToDeg;
 }

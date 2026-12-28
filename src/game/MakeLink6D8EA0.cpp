@@ -61,7 +61,7 @@ struct Def {
     u8 mFlag33;  // 0x33
 };
 
-struct Obj6D8EA0 {
+struct LinkSource {
     u8 _00[0x18];
     u32 mHandle18;  // 0x18
     u8 _1C[0x14];
@@ -70,11 +70,13 @@ struct Obj6D8EA0 {
     u32 mTarget;  // 0x88
 };
 
-struct LinkEntity : EntityBase {};
-
 struct EntityData {
     u8 _00[0x10];
     Guid mGuid;  // 0x10
+};
+
+struct LinkEntity : EntityBase {
+    EntityData* GetData() const { return *(EntityData* const*)&mUnk08[8]; }  // 0x10
 };
 
 // the parameters Init6D9154 fills in (0x28 bytes)
@@ -100,8 +102,8 @@ struct LinkTail {
 };
 
 struct Link {
-    u32 mTarget = 0xFFFFFFFF;      // 0x00
-    u32 mSource = 0xFFFFFFFF;      // 0x04
+    u32 mTarget = kNullHandle;     // 0x00
+    u32 mSource = kNullHandle;     // 0x04
     u64 mLookup = 0;               // 0x08
     u64 mUnk10 = 0;                // 0x10
     u32 mKind = 0xFFFFFFFF;        // 0x18
@@ -114,12 +116,12 @@ extern u32 gLinkLookupKey __asm__("g_71013D174C");
 extern u64 gNullGuidLo __asm__("g_71013CE3B0");
 extern u64 gNullGuidHi __asm__("g_71013CE3B8");
 
-void Lookup(LinkEntity* e, void* list, u32 key, u32 kind, u64* out) __asm__("Fn_71001C2C70");
+void FindLinksOfType(LinkEntity* e, void* list, u32 key, u32 kind, u64* out) __asm__("Fn_71001C2C70");
 Guid* LowerBoundGuid(Guid* begin, Guid* end, const Guid* key) __asm__("Fn_71006D9310");
 struct Obj6D9154;
 void Init6D9154(Obj6D9154* self, u8* a1);  // 0x71006D9154
 
-Link MakeLink(Obj6D8EA0* self, World* world)
+Link MakeLink(LinkSource* self, World* world)
     __asm__("_Z14MakeLink6D8EA0P9Obj6D8EA0P11World6D8EA0");
 
 // U: equiv covers 100 % without differences but notes "byte > 1" (the move of the parameters after
@@ -127,7 +129,7 @@ Link MakeLink(Obj6D8EA0* self, World* world)
 // Status M: equiv INCONCLUSIVE 100 / 100 % (eqbatch, big budget, weak notes only); mutations: different 4
 // (33.3 %), inconclusive 8 (66.7 %).
 // 0x71006D8EA0
-Link MakeLink(Obj6D8EA0* self, World* world) {
+Link MakeLink(LinkSource* self, World* world) {
     Link r;
     u32 target = self->mTarget;
     r.mTarget = target;
@@ -136,8 +138,8 @@ Link MakeLink(Obj6D8EA0* self, World* world) {
     LinkEntity* e =
         (LinkEntity*)FindTypedEntityOnce((EntityWorld*)world, target, 0xC9EEBC83);
     if (e) {
-        Lookup(e, (u8*)world + 0x38, gLinkLookupKey, 0xD298FC35, &r.mLookup);
-        Guid* guid = &(*(EntityData**)((u8*)e + 0x10))->mGuid;
+        FindLinksOfType(e, ((EntityWorld*)world)->mObjectTable, gLinkLookupKey, 0xD298FC35, &r.mLookup);
+        Guid* guid = &e->GetData()->mGuid;
         bool registered;
         if (guid->lo == gNullGuidLo && guid->hi == gNullGuidHi) {
             registered = false;  // cold
@@ -148,7 +150,7 @@ Link MakeLink(Obj6D8EA0* self, World* world) {
         }
         r.mRegistered = registered;
         LinkParams p = {0};
-        Init6D9154((Obj6D9154*)(*(u8**)((u8*)e + 0x30) + 0x30), (u8*)&p);
+        Init6D9154((Obj6D9154*)((u8*)e->mProps + 0x30), (u8*)&p);
         r.mParams.mId = p.mId;
         r.mParams.mRef.MoveFrom(p.mRef);
         *(LinkTail*)&r.mParams.mScale = *(LinkTail*)&p.mScale;

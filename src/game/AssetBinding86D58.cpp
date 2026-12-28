@@ -5,10 +5,10 @@
 // the AssetRef copies stay stubs); the rest is spin lock back-off and the last weak reference of the source.
 #include "game/AssetAcquire.h"
 #include "res/AssetRequest.h"
+#include "util/Bytes.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"  // placement new
 
-void CopyBytes(void* dst, const void* src, size_t n) __asm__("memcpy");
 extern u8 kTextureValueVtable[] __asm__("g_71017779F8");  // 0x71017779F8 (read through GOT entry 0x7101822F98)
 // the same object as gNullResource, addressed directly
 extern RefCounted gNullResourceDirect __asm__("gNullResource");

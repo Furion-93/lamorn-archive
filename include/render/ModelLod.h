@@ -1,6 +1,6 @@
 #pragma once
 // Level of detail selection of a model instance (src/render/SelectModelLod.cpp). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern u8 gLodFadeFrames;  // 0x7101831E80
 
@@ -41,19 +41,15 @@ struct LodInstance {
     LodModel* mModel;  // 0x58
 };
 
-struct LodVec3 {
-    f32 x, y, z;
-};
-
 struct LodBounds {
-    LodVec3 mMin;
-    LodVec3 mMax;  // 0x0C
+    Vec3 mMin;
+    Vec3 mMax;  // 0x0C
 };
 
 // the level for the distance of the camera to the centre (cx, cy, cz), scaled by invScale2 (1 / the
 // instance's squared scale), then the settings' bias and minimum, clamped to the last level
 [[gnu::always_inline]] inline u32 PickLodLevel(const LodTable* table, u32 count, f32 invScale2, const LodSettings* settings,
-                               const LodVec3* camera, f32 cx, f32 cy, f32 cz) {
+                               const Vec3* camera, f32 cx, f32 cy, f32 cz) {
     u32 last = count - 1;
     u32 level = 0;
     if (count > 1) {

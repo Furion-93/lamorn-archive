@@ -2,9 +2,9 @@
 // translation and tells the listeners (member function delegates). Names are guesses.
 #include "math/Transform.h"
 
-struct MatrixOwner2857D8;
+struct MatrixOwner;
 struct MatrixListener;
-typedef void (MatrixListener::*MatrixListenerFn)(MatrixOwner2857D8* owner);
+typedef void (MatrixListener::*MatrixListenerFn)(MatrixOwner* owner);
 
 struct MatrixListenerNode {
     u8 unk00[0x10];
@@ -19,8 +19,8 @@ struct MatrixState {
     f32 mTranslation[3];  // 0x3C
 };
 
-struct MatrixOwner2857D8 {
-    void SetMatrix(const Matrix34* m);  // 0x71002857D8
+struct MatrixOwner {
+    void SetMatrix(const Matrix34* m) __asm__("_ZN17MatrixOwner2857D89SetMatrixEPK8Matrix34");  // 0x71002857D8
 
     u8 mUnk00[0x38];
     MatrixState* mState;  // 0x38
@@ -29,7 +29,7 @@ struct MatrixOwner2857D8 {
 };
 
 // 0x71002857D8
-void MatrixOwner2857D8::SetMatrix(const Matrix34* m) {
+void MatrixOwner::SetMatrix(const Matrix34* m) {
     const f32* a = &m->m[0][0];
     const f32* b = &mState->mMatrix.m[0][0];
     for (int i = 0; i < 12; i++) {

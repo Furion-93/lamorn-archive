@@ -1,9 +1,8 @@
 // Component 0x7A6ED813: stops it. It says so unless it was already about to, lets go of its item and the name of that,
 // and its listener hears a 0. What the three steps do is a guess, as are all names.
 #include "ui/Component.h"
+#include "util/EmptyText.h"
 #include "util/String.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 class ValueListener {
 public:

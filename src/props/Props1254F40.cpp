@@ -12,24 +12,27 @@ struct Props1254F40 {
 void ReadProps1254F40(Props1254F40* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101254F40");
 
 // 0x7101254F40
-void ReadProps1254F40(Props1254F40* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps1254F40(Props1254F40* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x11241A35:
-            ReadBool(&p->mUnk08, in, scope);
-            break;
-        case 0xA8DAA0F5:
-            ReadBool(&p->mUnk0A, in, scope);
-            break;
-        case 0x895AB408:
-            ReadBool(&p->mUnk09, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x11241A35:
+                ReadBool(&p->mUnk08, in, scope);  // count 1
+                break;
+            case 0x895AB408:
+                ReadBool(&p->mUnk09, in, scope);  // count 1
+                break;
+            case 0xA8DAA0F5:
+                ReadBool(&p->mUnk0A, in, scope);  // count 1
+                break;
+            default:
+                in.Skip(size);  // count 1
+                break;
+            }
+        } while (--n != 0);
     }
 }

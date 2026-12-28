@@ -3,10 +3,10 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCC8E50 {
-    IdAndGuid mUnk00;   // 0x00
-    StreamGuid mUnk14;  // 0x14
-    StreamGuid mUnk24;  // 0x24
-    f32 mUnk34;         // 0x34
+    IdAndGuid mIdGuid00;  // 0x00
+    StreamGuid mAsset14;  // 0x14
+    StreamGuid mAsset24;  // 0x24
+    f32 mUnk34;           // 0x34
 };
 
 void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CC8E50");
@@ -22,14 +22,14 @@ void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x5892F7FE:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk24 = tmp;
+                p->mAsset24 = tmp;
             }
             break;
         case 0x8B5CFE7B:
@@ -39,7 +39,7 @@ void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mAsset14 = tmp;
             }
             break;
         default:

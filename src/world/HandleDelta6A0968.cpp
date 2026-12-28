@@ -2,6 +2,7 @@
 // direction. On a closed path a target behind it counts as one round ahead; else there is no result. Names are guesses,
 // except that of the script function.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 
 struct OptionalF32 {
     f32 mValue;
@@ -38,12 +39,12 @@ OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) {
     OptionalF32 r;
     r.mHas = false;
     u32 handle = self->mPath;  // hot
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return r;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != handle || !IsAlive(e))
         return r;  // cold
-    if (e->GetTypeId() != kSplinePathClass)
+    if (e->GetTypeId() != kTypeSplinePath)
         return r;  // cold
     PathComponent* path = (PathComponent*)e;
     OptionalF32 there = GetPositionOnPath(path, self->mTarget);

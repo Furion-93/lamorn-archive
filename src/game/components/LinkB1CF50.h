@@ -3,6 +3,7 @@
 // ones it is linked with, their weight from a curve and the difference in height. Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/Curve.h"
+#include "util/HeapArray.h"
 
 // an entry of the link vector (12 bytes)
 struct PointLink {
@@ -12,11 +13,7 @@ struct PointLink {
 };
 
 // the heap part of the link vector
-struct PointLinkHeap {
-    s32 mCount;
-    s32 mCapacity;
-    PointLink* mData;
-};
+struct PointLinkHeap : HeapArray<PointLink> {};
 
 void ReserveLinks(PointLinkHeap* heap, s64 capacity) __asm__("fn_7100B1D648");
 void PushLink(PointLinkHeap* heap, const PointLink* link) __asm__("Fn_7100B1D408");

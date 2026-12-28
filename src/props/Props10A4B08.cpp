@@ -4,17 +4,17 @@
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-u32 Fn_71007BE590(CInputStream& in) __asm__("Fn_71007BE590");
-void Fn_71010A4E00(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010A4E00");
+u32 ReadEnum7BE590(CInputStream& in) __asm__("Fn_71007BE590");
+void ReadArray10A4E00(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010A4E00");
 
 struct Props10A4B08 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];    // 0x08
+    u8 mArray08[0x20];  // 0x08
     u8 mUnk28[0x30];    // 0x28
     StreamVec3 mUnk58;  // 0x58
     u8 _64[0x4];
-    u8 mUnk68[0x80];    // 0x68
-    u8 mUnkE8[0x80];    // 0xE8
+    u8 mProps68[0x80];  // 0x68
+    u8 mPropsE8[0x80];  // 0xE8
     f32 mUnk168;        // 0x168
     f32 mUnk16C;        // 0x16C
     f32 mUnk170;        // 0x170
@@ -24,7 +24,7 @@ struct Props10A4B08 {
     f32 mUnk180;        // 0x180
     f32 mUnk184;        // 0x184
     f32 mUnk188;        // 0x188
-    u32 mUnk18C;        // 0x18C
+    u32 mEnum18C;       // 0x18C
 };
 
 void ReadProps10A4B08(Props10A4B08* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010A4B08");
@@ -49,7 +49,7 @@ void ReadProps10A4B08(Props10A4B08* p, CInputStream& in, const LooseDataScope& s
             ReadFloat(&p->mUnk188, in, scope);
             break;
         case 0xC54B6349:
-            ReadProps5BA474(&p->mUnk68, in, scope);
+            ReadProps5BA474(&p->mProps68, in, scope);
             break;
         case 0x152651AE:
             ReadFloat(&p->mUnk170, in, scope);
@@ -58,13 +58,13 @@ void ReadProps10A4B08(Props10A4B08* p, CInputStream& in, const LooseDataScope& s
             ReadFloat(&p->mUnk174, in, scope);
             break;
         case 0xAF3D0767:
-            Fn_71010A4E00(&p->mUnk08, in, scope);
+            ReadArray10A4E00(&p->mArray08, in, scope);
             break;
         case 0xBE42D772:
-            p->mUnk18C = Fn_71007BE590(in);
+            p->mEnum18C = ReadEnum7BE590(in);
             break;
         case 0xC57B3D33:
-            ReadProps5BA474(&p->mUnkE8, in, scope);
+            ReadProps5BA474(&p->mPropsE8, in, scope);
             break;
         case 0x4C916860:
             ReadFloat(&p->mUnk184, in, scope);

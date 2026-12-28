@@ -18,7 +18,7 @@ struct OptValue {
 
 void Fn_7100E72F20() __asm__("Fn_7100E72F20");
 
-struct Obj4D675C {
+struct Object {
     u64 mOwner;  // 0x000
     Sub* mSub;   // 0x008
     s32 mUnk10;  // 0x010
@@ -63,7 +63,7 @@ struct Obj4D675C {
     u32 mUnkC10;  // 0xC10
     u32 mUnkC14;  // 0xC14
     u8 mPadC18[0xCB8 - 0xC18];
-    Obj4D675C* mSelf;     // 0xCB8
+    Object* mSelf;        // 0xCB8
     void (*mCallback)();  // 0xCC0
     u64 mUnkCC8;          // 0xCC8
     u64 mUnkCD0;          // 0xCD0
@@ -75,9 +75,9 @@ struct Obj4D675C {
     u8 mPadD05[3];
     u8 mUnkD08[14];  // 0xD08
 } __attribute__((packed, aligned(8)));
-static_assert(__builtin_offsetof(Obj4D675C, mOptEngaged) == 0xD04);
+static_assert(__builtin_offsetof(Object, mOptEngaged) == 0xD04);
 
-void Init4D675C(Obj4D675C* self, u64 owner, u32 a2, u32 flags, const u8* b0, const u8* b1, u32 a6, u32 a7,
+void Init4D675C(Object* self, u64 owner, u32 a2, u32 flags, const u8* b0, const u8* b1, u32 a6, u32 a7,
                 f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f9, f32 f10,
                 f32 f11, f32 f12, const Opt* opt, u32 a8, u32 a9, f32 f13, f32 f14, u32 a10,
                 f32 f15) __asm__("fn_71004D675C");
@@ -87,7 +87,7 @@ void Init4D675C(Obj4D675C* self, u64 owner, u32 a2, u32 flags, const u8* b0, con
 // arguments given): REAL-EQUAL, 100 % / 100 % covered; a swapped stack argument, a wrong float argument,
 // the flipped clamp and the missing release of the old sub-object are each caught.
 // 0x71004D675C
-void Init4D675C(Obj4D675C* self, u64 owner, u32 a2, u32 flags, const u8* b0, const u8* b1, u32 a6, u32 a7,
+void Init4D675C(Object* self, u64 owner, u32 a2, u32 flags, const u8* b0, const u8* b1, u32 a6, u32 a7,
                 f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f9, f32 f10,
                 f32 f11, f32 f12, const Opt* opt, u32 a8, u32 a9, f32 f13, f32 f14, u32 a10, f32 f15) {  // hot
     self->mOwner = owner;

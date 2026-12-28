@@ -28,7 +28,7 @@ TKeyedPtr<Resource> CreateDpsm() {  // hot
 }
 
 // ---- look up an entry by id in an owner's two tables
-struct Owner9102C8 {
+struct Owner {
     u8 unk00[8];
     u8 mTableA[8];  // 0x08
     u8 mTableB[8];  // 0x10
@@ -36,16 +36,16 @@ struct Owner9102C8 {
 // the entry's reference, built in place (a constructor: the result is its first argument)
 NOCAPTURE void FindEntry9102C8(TKeyedPtr<LoadedResource>* out, const u32* id, void* tableA, void* tableB) __asm__("Fn_7100910370");
 // the found reference lives in a union: it is built by FindEntry9102C8, not by a constructor here
-union FoundRef9102C8 {
-    FoundRef9102C8() {}
-    ~FoundRef9102C8() { mRef.~TKeyedPtr(); }
+union FoundRef {
+    FoundRef() {}
+    ~FoundRef() { mRef.~TKeyedPtr(); }
     TKeyedPtr<LoadedResource> mRef;
 };
 
-TKeyedPtr<Resource> Find9102C8(Owner9102C8* self, void* unused, u32 id) __asm__("fn_71009102C8");
+TKeyedPtr<Resource> Find9102C8(Owner* self, void* unused, u32 id) __asm__("fn_71009102C8");
 // 0x71009102C8
-TKeyedPtr<Resource> Find9102C8(Owner9102C8* self, void*, u32 id) {
-    FoundRef9102C8 found;
+TKeyedPtr<Resource> Find9102C8(Owner* self, void*, u32 id) {
+    FoundRef found;
     FindEntry9102C8(&found.mRef, &id, self->mTableA, self->mTableB);
     return static_cast<TKeyedPtr<LoadedResource>&&>(found.mRef);
 }

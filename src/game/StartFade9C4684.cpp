@@ -3,28 +3,28 @@
 // CPU clock (CpuBoost at +0x100). Names are guesses.
 #include "types.h"
 
-struct CpuBoost9C4684 {
+struct CpuBoost {
     void Enable() __asm__("_ZN8CpuBoost6EnableEv");  // 0x71009C46B8
     u8 mActive;
 };
 
 extern bool gRenderBaseOwned;  // 0x710182C860
 
-struct Transition9C4684 {
+struct Transition {
     u8 _000[0xE0];
-    f32 mFade;          // 0xE0
-    f32 mFadeSpeed;     // 0xE4
+    f32 mFade;        // 0xE0
+    f32 mFadeSpeed;   // 0xE4
     u8 _0E8[0xC];
-    u32 mMode;          // 0xF4
-    bool mActive;       // 0xF8
+    u32 mMode;        // 0xF4
+    bool mActive;     // 0xF8
     u8 _0F9[7];
-    CpuBoost9C4684 mBoost;  // 0x100
+    CpuBoost mBoost;  // 0x100
 
-    void Start(u32 mode);  // 0x71009C4684
+    void Start(u32 mode) __asm__("_ZN16Transition9C46845StartEj");  // 0x71009C4684
 };
 
 // 0x71009C4684
-void Transition9C4684::Start(u32 mode) {
+void Transition::Start(u32 mode) {
     mMode = mode;
     mActive = true;
     if (mFade != 1.0f) {

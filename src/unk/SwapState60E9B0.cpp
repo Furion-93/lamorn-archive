@@ -4,10 +4,10 @@
 // 16-byte entries (the entry block move-assigns only to another object; moving clears the source's
 // counts) and two plain blocks. Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 // memcpy as a plain call (the original never expands these copies inline)
-void CopyBytes(void* dst, const void* src, size_t n) __asm__("memcpy");
 extern "C" void* memset(void* dst, int c, size_t n);
 
 struct Pair {

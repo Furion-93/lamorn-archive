@@ -4,11 +4,11 @@
 
 struct Props7909E4 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    f32 mUnk20;           // 0x20
-    f32 mUnk24;           // 0x24
-    f32 mUnk28;           // 0x28
-    f32 mUnk2C;           // 0x2C
+    StreamString mString08;  // 0x08
+    f32 mUnk20;              // 0x20
+    f32 mUnk24;              // 0x24
+    f32 mUnk28;              // 0x28
+    f32 mUnk2C;              // 0x2C
 };
 
 void ReadProps7909E4(Props7909E4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007909E4");
@@ -24,7 +24,7 @@ void ReadProps7909E4(Props7909E4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk2C, in, scope);
             break;
         case 0x902FFA15:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0xE2EA72F7:
             ReadFloat(&p->mUnk20, in, scope);

@@ -1,35 +1,31 @@
 // build-flags: -fno-jump-tables
-// The boss Varmis (component 0xA1C91362; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
+// The boss Varmis (component kVarmisClass; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
 // to 13. Each state has steps of its own: it sends a state, resets or starts the slots of a component 0xA17D5F1F, lets
-// one of two effects (components 0x8FD0BA5E) start at its place, or calls further functions that are known by their
-// address only. The phase counts up during the fight. Names are guesses, except that of the boss. (Jump tables are off
-// so that the compiled code has no data without an original address.)
-#include "game/EntityWorld.h"
+// one of two effects (components 0x8FD0BA5E) start at its place, or loads and unloads the rooms of the fight. The phase
+// counts up during the fight. Names are guesses, except that of the boss. (Jump tables are off so that the compiled
+// code has no data without an original address.)
 #include "audio/SoundShape.h"
+#include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "ui/Component.h"
 
 struct CVarmisComponent;
-void StepB53CB4(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53CB4");
+void UnloadRooms(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53CB4");
 void StepB31CFC(CVarmisComponent* self, EntityWorld* ctx, u32 mode) __asm__("Fn_7100B31CFC");
-void StepA423E4(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100A423E4");
-void StepD29304(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29304");
-void StepD29388(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29388");
-void StepD292CC(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D292CC");
-void StepD29128(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29128");
-void StepB53D94(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53D94");
-void StepB53E7C(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53E7C");
-void Step135FAB0(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_710135FAB0");
-void StepB39600(CVarmisComponent* self, u32 mode) __asm__("Fn_7100B39600");
+void ResetPlace(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100A423E4");
+void LoadFirstRoom(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29304");
+void LoadSecondRoom(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29388");
+void TickTimer(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D292CC");
+void PutPlaceOnGround(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29128");
+void UnloadFirstRoom(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53D94");
+void UnloadThirdRoom(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53E7C");
+void ForwardToSecondEffect(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_710135FAB0");
+void TellListeners(CVarmisComponent* self, bool on) __asm__("Fn_7100B39600");
 const u8* GetArenaTransform(CVarmisComponent* self, EntityWorld* world) __asm__(
     "_ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld");  // 0x71009D46CC
 void StartGatePart(EntityBase* owner, EntityWorld* world,
                      void* msg) __asm__("_ZN11OwnerB49CE85OnMsgEP11EntityWorldP9MsgB49CE8");  // 0x7100B49CE8
-struct Mtx34 {
-    f32 m[3][4];
-};
-Mtx34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-             f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
-extern const AudioVec3 kUnitY __asm__("g_71013BFA88");                       // {0, 1, 0}
 
 // the states fired (variables) and the 0x8FD0BA5E entity's states (constants)
 extern u32 gStateHidden __asm__("g_7101AC0CD0");
@@ -50,7 +46,10 @@ struct GateSlot {
     f32 mValue;  // 0x4C
     f32 mTime;   // 0x50
     u8 _54[0xC];
-    u16 mFlags;  // 0x60
+    union {
+        u16 mFlags;      // 0x60
+        bool mPartRuns;  // 0x60
+    };
     u8 _62[6];
 };
 static_assert(sizeof(GateSlot) == 0x68);
@@ -71,12 +70,19 @@ struct Gates {
 
 struct VarmisProps {
     u8 _000[0xD0];
-    f32 mUnkD0;      // 0xD0
-    s32 mLastPhase;  // 0xD4
+    f32 mTimerStart;  // 0xD0
+    s32 mLastPhase;   // 0xD4
     u8 _0D8[0x10C - 0xD8];
-    f32 mUnk10C;  // 0x10C
+    f32 mUnk10C;      // 0x10C
 };
 
+// component 0x8FD0BA5E
+struct EffectSource : CEntityComponent {
+    u8 _28[0x80 - 0x28];
+    u32 mSender;  // 0x80, in whose name it sends its states
+};
+
+// the player's entity
 struct Player {
     u8 _00[0x38];
     struct {
@@ -87,28 +93,28 @@ struct Player {
 
 struct CVarmisComponent : CEntityComponent {
     u8 _28[8];
-    VarmisProps* mProps;  // 0x030
+    VarmisProps* mProps;   // 0x030
     u8 _038[0xD4 - 0x38];
-    u32 mGates;        // 0x0D4, 0xA17D5F1F
-    u32 mUnkD8;        // 0x0D8
-    u32 mFirstEffect;  // 0x0DC, 0x8FD0BA5E
+    u32 mGates;            // 0x0D4, 0xA17D5F1F
+    u32 mUnkD8;            // 0x0D8
+    u32 mFirstEffect;      // 0x0DC, 0x8FD0BA5E
     u8 _0E0[0xC];
-    u32 mSecondEffect;  // 0x0EC, 0x8FD0BA5E
+    u32 mSecondEffect;     // 0x0EC, 0x8FD0BA5E
     u8 _0F0[0x194 - 0xF0];
     f32 mTransform[3][4];  // 0x194
     u8 _1C4[0x254 - 0x1C4];
-    AudioVec3 mPlace;  // 0x254
+    AudioVec3 mPlace;      // 0x254
     u8 _260[0x270 - 0x260];
-    f32 mUnk270;  // 0x270
-    f32 mUnk274;  // 0x274
+    f32 mUnk270;           // 0x270
+    f32 mUnk274;           // 0x274
     u8 _278[8];
-    f32 mUnk280;  // 0x280
-    f32 mTimer;   // 0x284
-    u32 mUnk288;  // 0x288
+    f32 mUnk280;           // 0x280
+    f32 mTimer;            // 0x284
+    f32 mDelay;            // 0x288
     u8 _28C[4];
-    s32 mPhase;  // 0x290
+    s32 mPhase;            // 0x290
     u8 _294[4];
-    bool mUnk298;  // 0x298
+    bool mUnk298;          // 0x298
     u8 _299;
     bool mUnk29A;  // 0x29A
     bool mArmed;   // 0x29B
@@ -164,7 +170,7 @@ static_assert(__builtin_offsetof(CVarmisComponent, mPrevState) == 0x2A2);
         s->mTime = 5.0f;
         s->mValue = e->mParams->mValue;
     } else if (kind == 4) {
-        *(u8*)&s->mFlags = 1;
+        s->mPartRuns = true;
         s->mTime = 5.0f;
         StartGatePart((EntityBase*)e, world, s);
     }
@@ -190,7 +196,7 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         if (self->mArmed) {
             self->mUnk29A = false;
             StepB31CFC(self, ctx, 1);
-            StepA423E4(self, ctx);
+            ResetPlace(self, ctx);
             self->mUnk280 = self->mProps->mUnk10C;
         }
         self->mArmed = false;
@@ -221,17 +227,17 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         VarmisProps* props = self->mProps;
         if (self->mPhase <= props->mLastPhase) {
             if (self->mPhase == props->mLastPhase)
-                self->mTimer = props->mUnkD0;
-            StepD29304(self, ctx);
+                self->mTimer = props->mTimerStart;
+            LoadFirstRoom(self, ctx);
         }
-        StepD29388(self, ctx);
+        LoadSecondRoom(self, ctx);
         return;
     }
     case 6:
         self->mArmed = true;
         SendAsSelf(self, ctx, gStateArmed);
         if (self->mTimer > 0.0f)
-            StepD292CC(self, ctx);
+            TickTimer(self, ctx);
         self->mTimer = 1.5f;
         return;
     case 7: {
@@ -240,14 +246,14 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mFirstEffect, 0x8FD0BA5E)) {
             self->mUnk270 = self->mUnk274;
             if (self->mPhase >= 1) {
-                Player* v = *(Player**)(*(u8**)((u8*)ctx + 0x6F0268) + 0x20);
+                Player* v = (Player*)ctx->mPlayer->mParams;
                 if (v) {
-                    Mtx34 m = LookAt(&self->mPlace, &v->mPlacement->mPos, &kUnitY, 1.9073486e-06f);
+                    Matrix34 m = LookAt(&self->mPlace, &v->mPlacement->mPos, &kUnitY, 1.9073486e-06f);
                     memcpy(self->mTransform, &m, 0x30);
                 }
             }
             SenderInfo sender;
-            sender.sender = *(u32*)((u8*)t + 0x80);
+            sender.sender = ((EffectSource*)t)->mSender;
             sender.valid = true;
             f32* ref = (f32*)sender.ref;
             for (s32 r = 0; r < 3; r++) {
@@ -264,33 +270,33 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         return;
     }
     case 8:
-        StepB53D94(self, ctx);
+        UnloadFirstRoom(self, ctx);
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, 0x8FD0BA5E)) {
             SenderInfo sender;
             sender.valid = false;
-            sender.sender = *(u32*)((u8*)t + 0x80);
+            sender.sender = ((EffectSource*)t)->mSender;
             FireState((CEntityComponent*)t, ctx, kEffectOn, &sender);
         }
         return;
     case 9:
-        StepD29128(self, ctx);
+        PutPlaceOnGround(self, ctx);
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, 0x8FD0BA5E)) {
             SenderInfo sender;
             sender.valid = false;
-            sender.sender = *(u32*)((u8*)t + 0x80);
+            sender.sender = ((EffectSource*)t)->mSender;
             FireState((CEntityComponent*)t, ctx, kEffectOff, &sender);
         }
         return;
     case 10:
         if (self->mUnkD8 == 0xFFFFFFFF) {
             memcpy(self->mTransform, GetArenaTransform(self, ctx), 0x30);
-            Step135FAB0(self, ctx);
+            ForwardToSecondEffect(self, ctx);
         }
-        StepB53E7C(self, ctx);
+        UnloadThirdRoom(self, ctx);
         return;
     case 11:
     case 13:
-        StepB53CB4(self, ctx);
+        UnloadRooms(self, ctx);
         self->mUnk298 = false;
         return;
     case 12: {
@@ -304,15 +310,15 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         if (step <= last) {
             self->mPhase = 1;
             if (self->mArmed)
-                self->mUnk288 = 0;
+                self->mDelay = 0.0f;
             return;
         }
         if (step == last + 1 || step == last + 2) {
-            StepB39600(self, 1);
+            TellListeners(self, true);
             return;
         }
         if (self->mArmed)
-            StepB39600(self, 0);
+            TellListeners(self, false);
         return;
     }
     default:

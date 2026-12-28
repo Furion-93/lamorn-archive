@@ -7,10 +7,10 @@ void ReadProps6CB150(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props837658 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x20];   // 0x20
-    bool mUnk40;       // 0x40
+    u8 mProps20[0x20];    // 0x20
+    bool mUnk40;          // 0x40
 };
 
 void ReadProps837658(Props837658* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100837658");
@@ -26,11 +26,11 @@ void ReadProps837658(Props837658* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD2718F88:
-            ReadProps6CB150(&p->mUnk20, in, scope);  // count 1000
+            ReadProps6CB150(&p->mProps20, in, scope);  // count 1000
             break;  // count 1000
         case 0x1918EA47:
             ReadBool(&p->mUnk40, in, scope);  // count 8

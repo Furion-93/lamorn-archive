@@ -1,7 +1,8 @@
 #pragma once
-// The map of the pause menu, component MapModelViewer (type 0x4A284A1D): shows either the model of one map with its
-// rooms (kAreaMap) or the overworld with all maps (kWorldMap). The name of the component and the settings marked
-// "property" are the original's (tools/assets/known); all other names are guesses.
+// The map of the pause menu, component MapModelViewer (type kTypeMapModelViewer): shows either the model of one map
+// with its rooms (kAreaMap) or the overworld with all maps (kWorldMap). The name of the component and the settings
+// marked "property" are the original's (tools/assets/known); all other names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
@@ -296,7 +297,6 @@ struct MapTables {
 };
 
 // a CIntCounterComponent
-static constexpr u32 kCounterClass = 0xA7DB53C1;
 struct Counter {
     u8 _00[0x1C];
     u8 mFlags;  // 0x1C
@@ -306,7 +306,6 @@ struct Counter {
 };
 
 // a CBoolSwitchComponent
-static constexpr u32 kSwitchClass = 0x05DD288E;
 struct Listener;
 struct Switch {
     u8 _00[0x30];

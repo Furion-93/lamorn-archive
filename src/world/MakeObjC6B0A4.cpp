@@ -8,6 +8,8 @@
 // --real --no-step-in) REAL-EQUAL 64 %: the rest (move / free / grow paths of the fresh list, the final
 // Destroy after two AddRefs) is unreachable; breaks caught (one AddRef less, empty items kept, m20 set).
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
@@ -19,23 +21,18 @@ struct Obj56FAA8 {
     u8 _00[0x80];
 };
 
-struct Owned {
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-};
-
 // {owned, object}: moving clears the source's flag
 struct OptOwned {
     u8 mOwned;
-    Owned* mPtr;
+    OwnedObject* mPtr;
 
     OptOwned() : mOwned(0), mPtr(nullptr) {}
-    OptOwned(Owned* p) : mOwned(1), mPtr(p) {}
+    OptOwned(OwnedObject* p) : mOwned(1), mPtr(p) {}
     OptOwned(OptOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
     ~OptOwned() {
         if (mOwned) {
             if (mPtr)  // cold
-                mPtr->Destroy();  // cold
+                mPtr->Delete();  // cold
         }
     }
 };
@@ -58,41 +55,36 @@ struct SharedSource {
     RefCounted* mOwner;
 };
 
-struct OptVector {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    OptOwned* mData;  // 0x08
-};
-void ReserveOpt(OptVector* vec, u64 cap)
+void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
 
 extern u8 vt_BaseC6B0A4[] __asm__("g_71017E3790");
 extern u8 vt_ObjC6B0A4[] __asm__("g_71017EDBF8");
 
-struct ObjC6B0A4 {
-    u8* mVtbl;             // 0x00
-    SharedSource mSource;  // 0x08
-    u64 m18;               // 0x18
-    u8 m20;                // 0x20
-    u64 m28;               // 0x28
-    Obj56FAA8 m30;         // 0x30
+struct ItemsObject {
+    u8* mVtbl;                   // 0x00
+    SharedSource mSource;        // 0x08
+    u64 m18;                     // 0x18
+    u8 m20;                      // 0x20
+    u64 m28;                     // 0x28
+    Obj56FAA8 m30;               // 0x30
     u8 _B0[0xC];
-    u8 mBC;                // 0xBC
+    u8 mBC;                      // 0xBC
     u8 _BD[0x17];
-    u8 mD4;                // 0xD4
-    OptVector mItems;      // 0xD8
-    s64 mE8;               // 0xE8
-    u64 mF0;               // 0xF0
-    s32 mF8;               // 0xF8
+    u8 mD4;                      // 0xD4
+    HeapArray<OptOwned> mItems;  // 0xD8
+    s64 mE8;                     // 0xE8
+    u64 mF0;                     // 0xF0
+    s32 mF8;                     // 0xF8
 };
-static_assert(sizeof(ObjC6B0A4) == 0x100);
+static_assert(sizeof(ItemsObject) == 0x100);
 
 OptOwned MakeObj(void* self, const SharedSource* src)
     __asm__("_Z13MakeObjC6B0A4PvPK18SharedSourceC6B0A4");
 
 // 0x7100C6B0A4
 OptOwned MakeObj(void* self, const SharedSource* src) {
-    ObjC6B0A4* o = (ObjC6B0A4*)operator new(0x100, "NA(0)", nullptr);
+    ItemsObject* o = (ItemsObject*)operator new(0x100, "NA(0)", nullptr);
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
@@ -149,7 +141,7 @@ OptOwned MakeObj(void* self, const SharedSource* src) {
         } while (++i < o->mItems.mCapacity);  // warm 100
         }
     }
-    OptOwned r((Owned*)o);
+    OptOwned r((OwnedObject*)o);
     if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         owner->Destroy();  // cold
     return r;

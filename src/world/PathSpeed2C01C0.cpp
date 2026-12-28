@@ -1,17 +1,15 @@
 // Asks the behaviour that Fn_71002C0570 picks for the way from `from` to `to` for a value: when the
 // behaviour accepts the move (+0x50), the owner's speed (+0x4E0 / +0x4E4 of its data) is passed on, or,
-// with a living 0x228A335D helper entity, the speed that reaches the distance under the helper's
+// with a living kTypeNavigation helper entity, the speed that reaches the distance under the helper's
 // acceleration (component +0x188, +0x54 / +0x58) from its start speed (+0x444), clamped to 0 and the
 // helper's top speed (+0x45C or component +0x60), turned into a step index by Fn_71001ED3FC. The
 // result of +0x58 is returned as an optional float. Names are guesses.
 // Status M: equiv covers 98 % / 96 % with 0 differences (only '? byte > 1' notes); ~165 lines differ in block layout.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/SharedPtr.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct OptF32 {
     f32 mValue;
@@ -132,11 +130,11 @@ OptF32 PathSpeed(Self* self, EntityWorld* world, const Vec3* from, const Vec3* t
         return ret;
     }
     EntityEntry* table = world->mEntries;
-    Owner* owner = (Owner*)table[self->mOwner & 0x1FFFF].mEntity;
+    Owner* owner = (Owner*)table[SlotOf(self->mOwner)].mEntity;
     owner->GetTypeId();
     OwnerData* data = *owner->mData;
     u32 step = *(data->mAlt ? &data->mStep[1] : &data->mStep[0]);
-    Helper* h = (Helper*)FindTypedEntityOnceIn(table, self->mHelper, 0x228A335D);
+    Helper* h = (Helper*)FindTypedEntityOnceIn(table, self->mHelper, kTypeNavigation);
     if (h && !h->mDisabled) {
         u32 keys[2];
         keys[0] = 0xFFE6A739;

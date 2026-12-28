@@ -16,12 +16,11 @@ struct Component9EE5541DProps {
 };
 
 struct alignas(64) Component9EE5541D : Component {
-    Component9EE5541D(ComponentCreateDesc* desc, const Component9EE5541DProps* props)
-        : Component(desc),
+    Component9EE5541D(ComponentCreateDesc* desc)
+        : Component(desc, kComponent9EE5541DVtable),
           mListener(this, OnSignal),
-          mListener2(this, OnSignal2),
-          mPlayback(props->mDuration, props->mUnk0D, props->mUnk0E) {
-        vtable = kComponent9EE5541DVtable;
+          mListener2(this, OnSignal2) {
+        mPlayback.Start(Props<Component9EE5541DProps>()->mUnk0D, Props<Component9EE5541DProps>()->mUnk0E, Props<Component9EE5541DProps>()->mDuration);
     }
 
     u8 _38[0x40 - 0x38];
@@ -42,7 +41,7 @@ Component9EE5541D* CreateComponent9EE5541D(ComponentCreateDesc* desc)
 
 // 0x7100BBABB0
 Component9EE5541D* CreateComponent9EE5541D(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(Component9EE5541D));
-    desc->flag = GetProps<Component9EE5541DProps>(desc)->mIsEnabled;
-    return new (where) Component9EE5541D(desc, GetProps<Component9EE5541DProps>(desc));
+    void* where = ComponentAlloc(desc->arena, sizeof(Component9EE5541D));  // count 100000 // inline ComponentAlloc
+    desc->flag = GetProps<Component9EE5541DProps>(desc)->mIsEnabled;  // count 100000
+    return new (where) Component9EE5541D(desc);  // count 100000
 }

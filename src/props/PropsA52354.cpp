@@ -3,20 +3,20 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsA52354 {
-    StreamGuid mUnk00;  // 0x00
-    StreamGuid mUnk10;  // 0x10
-    u32 mUnk20;         // 0x20
-    u32 mUnk24;         // 0x24
-    u32 mUnk28;         // 0x28
-    u32 mUnk2C;         // 0x2C
-    u32 mUnk30;         // 0x30
-    u32 mUnk34;         // 0x34
-    u32 mUnk38;         // 0x38
-    bool mUnk3C;        // 0x3C
-    bool mUnk3D;        // 0x3D
-    bool mUnk3E;        // 0x3E
-    bool mUnk3F;        // 0x3F
-    bool mUnk40;        // 0x40
+    StreamGuid mGuid00;  // 0x00
+    StreamGuid mGuid10;  // 0x10
+    u32 mFlags20;        // 0x20
+    u32 mUnk24;          // 0x24
+    u32 mUnk28;          // 0x28
+    u32 mUnk2C;          // 0x2C
+    u32 mUnk30;          // 0x30
+    u32 mUnk34;          // 0x34
+    u32 mUnk38;          // 0x38
+    bool mUnk3C;         // 0x3C
+    bool mUnk3D;         // 0x3D
+    bool mUnk3E;         // 0x3E
+    bool mUnk3F;         // 0x3F
+    bool mUnk40;         // 0x40
 };
 
 void ReadPropsA52354(PropsA52354* p, CInputStream& in);
@@ -36,7 +36,7 @@ void ReadPropsA52354(PropsA52354* p, CInputStream& in);
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk00 = tmp;
+                p->mGuid00 = tmp;
             }
             break;
         case 0xB6E9D301:
@@ -64,7 +64,7 @@ void ReadPropsA52354(PropsA52354* p, CInputStream& in);
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk10 = tmp;
+                p->mGuid10 = tmp;
             }
             break;
         case 0x846C5736:
@@ -80,7 +80,7 @@ void ReadPropsA52354(PropsA52354* p, CInputStream& in);
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk20 = tmp;
+                p->mFlags20 = tmp;
             }
             break;
         default:

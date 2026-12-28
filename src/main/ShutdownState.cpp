@@ -1,6 +1,7 @@
 // The shared state behind ShutdownGuard (the optional object InitRendererQueues constructs and
 // ShutdownStepC destroys): a counted object in static storage, guarded by a spin lock. The guard's
-// constructor and destructor are jumps to these two functions. Names are guesses.
+// constructor and destructor are jumps to these two functions. The object is the system of the update jobs
+// (UpdateJobSystem, main/UpdateJobs.h). Names are guesses.
 #include "types.h"
 #include "util/SharedHandle.h"
 

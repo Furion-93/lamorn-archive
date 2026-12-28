@@ -6,14 +6,17 @@
 
 extern u32 gStateStopped __asm__("g_7101A33E30");  // 0x7101A33E30
 
-class JobQueue;
+struct JobQueue {
+    u8 _000[0x178];
+    u8 mFlags;  // 0x178, bit 0: busy
+};
 u32 RunJobsOf(JobQueue* queue) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
 
 struct JobHolder {
     JobQueue* mQueue;
 };
 
-static inline bool IsBusy(JobQueue* queue) { return __atomic_load_n((u8*)queue + 0x178, __ATOMIC_ACQUIRE) & 1; }
+static inline bool IsBusy(JobQueue* queue) { return __atomic_load_n(&queue->mFlags, __ATOMIC_ACQUIRE) & 1; }
 
 struct Playback {
     virtual void V00();

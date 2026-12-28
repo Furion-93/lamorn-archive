@@ -9,15 +9,15 @@ void Fn_71008611B0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsAA306C {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    u8 mUnk38[0x30];      // 0x38
-    StreamCurve mUnk68;   // 0x68
-    u8 mUnk98[0x80];      // 0x98
-    IdAndGuid mUnk118;    // 0x118
-    IdAndGuid mUnk12C;    // 0x12C
-    u8 mUnk140[0x20];     // 0x140
-    u8 mUnk160[0x1];      // 0x160
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    u8 mUnk38[0x30];         // 0x38
+    StreamCurve mCurve68;    // 0x68
+    u8 mProps98[0x80];       // 0x98
+    IdAndGuid mIdGuid118;    // 0x118
+    IdAndGuid mIdGuid12C;    // 0x12C
+    u8 mUnk140[0x20];        // 0x140
+    u8 mUnk160[0x1];         // 0x160
 };
 
 void ReadPropsAA306C(PropsAA306C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AA306C");
@@ -33,20 +33,20 @@ void ReadPropsAA306C(PropsAA306C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk118 = tmp;
+                p->mIdGuid118 = tmp;
             }
             break;
         case 0x5E9EE6E1:
             Fn_71006F2860(&p->mUnk160, in, scope);
             break;
         case 0x1ED17920:
-            ReadProps5BA474(&p->mUnk98, in, scope);
+            ReadProps5BA474(&p->mProps98, in, scope);
             break;
         case 0x33BB11AC:
             Fn_7100553934(&p->mUnk38, in, scope);
             break;
         case 0xCD1B9886:
-            ReadCurveInto(&p->mUnk68, in, scope);
+            ReadCurveInto(&p->mCurve68, in, scope);
             break;
         case 0x5321F381:
             Fn_71008611B0(&p->mUnk140, in, scope);
@@ -55,14 +55,14 @@ void ReadPropsAA306C(PropsAA306C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk12C = tmp;
+                p->mIdGuid12C = tmp;
             }
             break;
         case 0x44A8F16E:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x3AF65C86:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         default:
             in.Skip(size);

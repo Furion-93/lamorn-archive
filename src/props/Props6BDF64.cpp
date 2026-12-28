@@ -8,20 +8,23 @@ AllocSize Fn_71006BE0B0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_
 AllocSize MeasureProps6BDF64(CInputStream& in) __asm__("Fn_71006BDF64");
 
 // 0x71006BDF64
-AllocSize MeasureProps6BDF64(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps6BDF64(CInputStream& in) {
     AllocSize acc = {1, 0};
-#pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (id) {
-        case 0x033F2E2C:
-            acc = Fn_71006BE0B0(&acc, in, size);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
+#pragma nounroll  // count 500000
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x033F2E2C:
+                acc = Fn_71006BE0B0(&acc, in, size);
+                break;
+            default:
+                in.Skip(size);
+                break;
+            }
+        } while (--n != 0);
     }
     return acc;
 }

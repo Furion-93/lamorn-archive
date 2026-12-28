@@ -50,8 +50,6 @@ void SetRooms(RoomTable** rooms, const RoomsHandle* from) __asm__("Fn_710071ED6C
 void ClearSystemData(SystemData* data) __asm__("Fn_710071ED48");                  // 0x710071ED48
 void WriteSaveData(GameState* state) __asm__("Fn_71002CA574");                    // 0x71002CA574, into mSaveData
 
-extern const char kUnkEmptyText[] __asm__("g_71013BF994");  // 0x71013BF994, "", another one than kEmptyText
-
 // an empty save data block of this version
 [[gnu::always_inline]] static inline void ClearSaveData(GameState* state) {
     state->mSaveDataSize = GameState::kSaveDataSize;

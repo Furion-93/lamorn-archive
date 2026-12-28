@@ -2,14 +2,9 @@
 // by doubling while appending). Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
-struct U64Vector {
-    s32 mCount;
-    s32 mCapacity;
-    u64* mData;
-};
-
-void ReserveU64s(U64Vector* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
+void ReserveU64s(HeapArray<u64>* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
 
 struct U64Source {
     u8 unk00[0x10];
@@ -18,12 +13,12 @@ struct U64Source {
     u64* mData;   // 0x18
 };
 
-void CopyU64Items(const U64Source* src, U64Vector* out)
+void CopyU64Items(const U64Source* src, HeapArray<u64>* out)
     __asm__("_Z18CopyU64Items57AA60PK15U64Source57AA60P15U64Vector57AA60");  // 0x710057AA60
 
 // M: the byte counter of the append loop counts up and the rare blocks are ordered differently
 // 0x710057AA60
-void CopyU64Items(const U64Source* src, U64Vector* out) {  // hot
+void CopyU64Items(const U64Source* src, HeapArray<u64>* out) {  // hot
     out->mCount = 0;
     u32 n = src->mCount;
     if ((u32)out->mCapacity < n) {

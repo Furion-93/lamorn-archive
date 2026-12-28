@@ -77,6 +77,9 @@ Liegt ein anderes Fenster vorn oder verliert der Controller die Verbindung, mach
 Controller funktionieren über SDL, die Tasten liegen an den Positionen wie bei Nintendo. Texte und Menüs zeigen die Symbole des Controllers
 (Switch, Xbox, PlayStation).
 
+Eine Raute hinter einer Einstellung heißt: geändert. „Y“ setzt nur diese Zeile zurück. Ein Kreispfeil heißt: gilt erst nach einem Neustart.
+Ziele, Erfolge, Funde und das Funkprotokoll stehen im Pausemenü auf der Seite „Übersicht“.
+
 Unter „PC-Einstellungen“, Anzeige, stehen auch das Bildformat (16:9, 21:9 oder wie das Fenster) sowie Größe und Deckkraft des HUDs.
 
 Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertauschen: Randomizer einschalten, unter „Randomizer-Einstellungen“ Seed würfeln oder eingeben, neu starten, neues Spiel
@@ -84,12 +87,13 @@ beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man
 
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
+**Schüsse direkt beim Chip** gibt Fire, Ice und Thunder Shot samt ihrer Szene schon am Fundort des Chips statt erst im Basislager; nur im gewöhnlichen Spiel, nach einem Neustart ([mehr](../port/README.md#schüsse-direkt-beim-chip)).
 **Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum zwischen zwei Bossen, in dem die Uhr steht und Samus sich für 20 Sekunden heilen kann. Licht, Farbe der Tür und Musik zeigen dort, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
 Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
-**Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter. Im Original gibt es das nicht.
-**Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen. Die Schatten der Felsen wandern mit der Sonne.
+**Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter, die man von Weitem kommen sieht. Wie oft und wie stark, stellen **Wetterwechsel** und **Wetterstärke** ein. Im Original gibt es das nicht.
+**Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen (**Länge eines Tages**: 20 bis 120). Die Schatten der Felsen wandern mit der Sonne.
 
 ## Paket mit Launcher (Windows und Linux)
 
@@ -144,3 +148,25 @@ GTK 3 und OpenGL kommen aus der Laufzeitumgebung `org.gnome.Platform`, die flatp
 Das Spiel liegt in `~/.var/app/io.github.mp4port.Launcher/data/MP4`. Es darf den Dump nur lesen und hat kein Netzwerk. Der Dump wird immer
 kopiert, es braucht also noch einmal so viel Platz; danach wird er nicht mehr gebraucht. `flatpak uninstall --delete-data` löscht auch
 Spiel und Spielstände.
+
+### `.nup`-Pakete
+
+Statt des entpackten Dumps nimmt der Launcher auch ein [`.nup`-Paket](https://github.com/a55uka/nup) (Spiel und Update, unverschlüsselt): auf
+`Launcher.exe` ziehen oder `--install <Datei>`. Stecken mehrere Programme darin, etwa auch das für Switch 2, sucht er das passende heraus.
+Die Dateien werden entpackt und mit ihren Prüfsummen verglichen, das braucht etwa 27 GB. NSP und XCI gehen nicht direkt.
+
+### RecompLauncher
+
+[RecompLauncher](https://recomplauncher.com) richtet das Spiel über `recomplauncher.json` ein, die in jedem Paket neben dem Launcher liegt
+(im AppImage ganz oben). Er ruft den Launcher ohne Fenster auf:
+
+| Aufruf | macht |
+|---|---|
+| `--prepare --game=<Dump oder .nup>` | übernimmt die Spielkopie, mit Zeilen `progress <0-1> <Text>`. Ist schon alles da, `progress 1 Already built`. Passt die Kopie nicht: `wrong-input game <Grund>` |
+| `--prepare` | prüft nur, ob die übernommenen Dateien noch vollständig sind und zum Programm passen |
+| `--play` | startet das Spiel und endet mit dessen Code |
+
+Die Umgebungsvariable `RECOMPLAUNCHER_DATA` nennt dabei den Ordner für alles, was geschrieben wird: Spieldateien, `save`, `mods` und
+`pc_settings.ini` liegen darin wie sonst im Spielordner, Logs in `logs`, Shader und Zwischenspeicher in `cache`. Ohne sie bleibt alles beim Alten.
+
+Neue Einstellung im Menü oder andere Werte: auch in `recomplauncher.json` nachtragen, wenn sie dort steht (`port/test/recomplauncher_test.py` prüft es).

@@ -25,18 +25,18 @@ void ReadProps563A8C(void* out, CInputStream& in, const LooseDataScope& scope)
 extern const EnumMapEntry kEnum13D4CA8[11] __asm__("g_71013D4CA8");  // 0x71013D4CA8
 
 struct Props560370 {
-    u8 mUnk00[0x20];    // 0x00
-    u8 mUnk20[0x3A0];   // 0x20
-    u8 mUnk3C0[0xC0];   // 0x3C0
-    u8 mUnk480[0x20];   // 0x480
-    u8 mUnk4A0[0x1C];   // 0x4A0
-    u8 mUnk4BC[0x4];    // 0x4BC
-    u8 mUnk4C0[0xC];    // 0x4C0
-    u8 mUnk4CC[0x8];    // 0x4CC
-    u8 mUnk4D4[0x24];   // 0x4D4
-    u8 mUnk4F8[0x260];  // 0x4F8
-    u8 mUnk758;         // 0x758
-    bool mUnk759;       // 0x759
+    u8 mProps00[0x20];    // 0x00
+    u8 mProps20[0x3A0];   // 0x20
+    u8 mProps3C0[0xC0];   // 0x3C0
+    u8 mUnk480[0x20];     // 0x480
+    u8 mProps4A0[0x1C];   // 0x4A0
+    u8 mUnk4BC[0x4];      // 0x4BC
+    u8 mProps4C0[0xC];    // 0x4C0
+    u8 mProps4CC[0x8];    // 0x4CC
+    u8 mProps4D4[0x24];   // 0x4D4
+    u8 mProps4F8[0x260];  // 0x4F8
+    u8 mUnk758;           // 0x758
+    bool mUnk759;         // 0x759
 };
 
 void ReadProps560370(Props560370* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100560370");
@@ -58,31 +58,31 @@ void ReadProps560370(Props560370* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk759 = ReadBoolHot(in);
             break;
         case 0x8B40A340:
-            ReadProps562710(&p->mUnk20, in, scope);
+            ReadProps562710(&p->mProps20, in, scope);
             break;
         case 0x17CB2F6D:
-            ReadProps561C88(&p->mUnk3C0, in, scope);
+            ReadProps561C88(&p->mProps3C0, in, scope);
             break;
         case 0x1B8D796F:
-            ReadProperties56333C(&p->mUnk4A0, in, scope);
+            ReadProperties56333C(&p->mProps4A0, in, scope);
             break;
         case 0x9128D722:
-            ReadProperties563168(&p->mUnk4C0, in, scope);
+            ReadProperties563168(&p->mProps4C0, in, scope);
             break;
         case 0x2062A7DA:
-            ReadProperties563280(&p->mUnk4CC, in, scope);
+            ReadProperties563280(&p->mProps4CC, in, scope);
             break;
         case 0x81CE6777:
-            ReadProps563554(&p->mUnk4F8, in, scope);
+            ReadProps563554(&p->mProps4F8, in, scope);
             break;
         case 0x6B003962:
-            ReadProps563A8C(&p->mUnk4D4, in, scope);
+            ReadProps563A8C(&p->mProps4D4, in, scope);
             break;
         case 0x3C14142A:
             Fn_7100563780(&p->mUnk4BC, in, scope);
             break;
         case 0x169B39B1:
-            ReadProps5638D4(&p->mUnk00, in, scope);
+            ReadProps5638D4(&p->mProps00, in, scope);
             break;
         default:
             in.Skip(size);

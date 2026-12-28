@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
-NOCAPTURE AllocSize Fn_7100746380(AllocSize* acc, CInputStream& in) __asm__("Fn_7100746380");
+NOCAPTURE AllocSize MeasureArray746380(AllocSize* acc, CInputStream& in) __asm__("Fn_7100746380");
 
 AllocSize MeasureProps7461E4(CInputStream& in) __asm__("Fn_71007461E4");
 
@@ -18,7 +18,7 @@ AllocSize MeasureProps7461E4(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x93C331DE:
-            acc = Fn_7100746380(&acc, in);
+            acc = MeasureArray746380(&acc, in);
             break;
         case 0xC57140A2:
             r = MeasureProps4CDA68(in);

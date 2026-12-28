@@ -2,6 +2,7 @@
 // link's key counts, and the first one within reach of the component's entity is taken. -1 when there is none. The same
 // lookup as in FireConnection.cpp. Names are guesses.
 #include "ui/Component.h"
+#include "world/ComponentTable.h"
 
 static constexpr u32 kNone = 0xFFFFFFFF;
 static constexpr u64 kNoKey[2] = {0, 0};
@@ -20,39 +21,15 @@ struct LinkTable {
     Link* links;   // 0x58
 };
 
-struct KeyedReceiver {
-    u8 _00[8];
-    KeyedReceiver* next;  // 0x08
-    u64 key[2];           // 0x10
-    u32 target;           // 0x20
-};
-
-struct ComponentSlot {
-    CEntityComponent* component;
-    u64 _08;
-};
-
-// the state context as seen from here (0x38 bytes into the world FireConnection uses)
-struct ComponentRegistry {
-    u8 _00[0x90028];
-    KeyedReceiver* listEnd;  // 0x90028
-    u8 _90030[0x4B0048 - 0x90030];
-    s32 numBuckets;  // 0x4B0048
-    u8 _4B004C[4];
-    KeyedReceiver* buckets[1];  // 0x4B0050
-    u8 _4B0058[0x570128 - 0x4B0058];
-    ComponentSlot slots[1];  // 0x570128, indexed by handle & 0x1FFFF
-};
-
-static inline EntityInfo* GetEntityOf(ComponentRegistry* w, u32 handle) {
-    CEntityComponent* c = w->slots[handle & 0x1FFFF].component;
-    if (!c || c->mId != handle || (c->mFlags & 6) != 2)
+static inline EntityInfo* GetEntityOf(ComponentTable* w, u32 handle) {
+    CEntityComponent* c = w->mSlots[SlotOf(handle)].mComponent;
+    if (!c || c->mId != handle || !IsAlive(c))
         return nullptr;
     return c->mEntity;
 }
 
 // as FireConnection's InReach
-static inline bool IsInReach(ComponentRegistry* w, EntityInfo* from, u32 handle) {
+static inline bool IsInReach(ComponentTable* w, EntityInfo* from, u32 handle) {
     if (from->parent == kNone)
         return true;
     if (handle == kNone)
@@ -83,11 +60,11 @@ static inline bool IsInReach(ComponentRegistry* w, EntityInfo* from, u32 handle)
     }
 }
 
-s32 FindLinkedTarget(CEntityComponent* self, ComponentRegistry* w,
+s32 FindLinkedTarget(CEntityComponent* self, ComponentTable* w,
                      u32 kind) __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
 
 // 0x71000A6F8C
-s32 FindLinkedTarget(CEntityComponent* self, ComponentRegistry* w, u32 kind) {
+s32 FindLinkedTarget(CEntityComponent* self, ComponentTable* w, u32 kind) {
     LinkTable* table = (LinkTable*)self->mDef;
     for (Link *l = table->links, *end = l + table->numLinks; l != end; ++l) {
         if (l->kind != kind)
@@ -100,17 +77,17 @@ s32 FindLinkedTarget(CEntityComponent* self, ComponentRegistry* w, u32 kind) {
         u64 k0 = l->key[0], k1 = l->key[1];
         if (__builtin_memcmp(l->key, kNoKey, 16) == 0)
             continue;
-        u64 bucket = (u64)(s64)(s32)k0 % (u64)((s64)w->numBuckets - 1);
-        KeyedReceiver* receiver = w->buckets[bucket];
-        KeyedReceiver* bucketEnd = w->buckets[bucket + 1];
-        for (; receiver != bucketEnd; receiver = receiver->next)
-            if (k0 == receiver->key[0] && k1 == receiver->key[1])
+        u64 bucket = (u64)(s64)(s32)k0 % (u64)((s64)w->mBucketCount - 1);
+        GuidHandleNode* receiver = w->mBuckets[bucket];
+        GuidHandleNode* bucketEnd = w->mBuckets[bucket + 1];
+        for (; receiver != bucketEnd; receiver = receiver->mNext)
+            if (k0 == receiver->mKey.lo && k1 == receiver->mKey.hi)
                 break;
         if (receiver == bucketEnd)
             continue;
-        for (; receiver != w->listEnd && receiver->key[0] == k0 && receiver->key[1] == k1; receiver = receiver->next) {
-            if (IsInReach(w, self->mEntity, receiver->target))
-                return receiver->target;
+        for (; receiver != w->mEnd && receiver->mKey.lo == k0 && receiver->mKey.hi == k1; receiver = receiver->mNext) {
+            if (IsInReach(w, self->mEntity, receiver->mHandle))
+                return receiver->mHandle;
         }
     }
     return -1;

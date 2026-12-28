@@ -3,9 +3,8 @@
 #include "stream/ReadLongHot.h"
 #include "stream/StreamGuid.h"
 #include "memory/Alloc.h"
+#include "util/EmptyText.h"
 #include "util/String.h"
-
-extern const char kEmptyString[] __asm__("g_71013BF994");  // 0x71013BF994, ""
 
 struct NamedEntry {
     StreamGuid mGuid;  // 0x00

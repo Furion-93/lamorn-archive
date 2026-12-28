@@ -4,31 +4,31 @@
 
 struct EntityWorld;
 
-struct Component8D16F0 {
+struct LinkedComponent {
     u8 _00[0x18];
     s32 mCount;  // 0x18
 };
 
 struct Entity {
     u8 _00[0xA8];
-    Component8D16F0* mComponent;  // 0xA8
+    LinkedComponent* mComponent;  // 0xA8
 };
 
-struct HandleOwner172AB0 {
+struct HandleOwner {
     Entity* Resolve(EntityWorld* world) __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");  // 0x7100172AB0
 };
 
 // 0x710022B640
-bool IsLinked(Component8D16F0* c) __asm__("Fn_710022B640");
+bool IsLinked(LinkedComponent* c) __asm__("Fn_710022B640");
 
-bool CheckKind(EntityWorld* world, HandleOwner172AB0* owner, u32 kind)
+bool CheckKind(EntityWorld* world, HandleOwner* owner, u32 kind)
     __asm__("_Z15CheckKind8D16F0P11EntityWorldP17HandleOwner172AB0j");  // 0x71008D16F0
 
 // 0x71008D16F0
-bool CheckKind(EntityWorld* world, HandleOwner172AB0* owner, u32 kind) {
+bool CheckKind(EntityWorld* world, HandleOwner* owner, u32 kind) {
     if (!owner)
         return false;  // cold
-    Component8D16F0* c = owner->Resolve(world)->mComponent;
+    LinkedComponent* c = owner->Resolve(world)->mComponent;
     switch (kind) {
     case 1:
     case 4:

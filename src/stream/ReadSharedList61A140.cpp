@@ -11,13 +11,15 @@
 
 struct ArenaSharedArray;
 
-u32 ReadCountShared2EE060(ResetVec* v, CInputStream& in, void** alloc, u32 current) __asm__("Fn_71002EE060");  // 0x71002EE060
+u32 ReadCountShared2EE060(ResetVec* v, CInputStream& in, void** alloc, u32 current)
+    __asm__("Fn_71002EE060");  // 0x71002EE060
 void ReserveArenaShared(ArenaSharedArray* a, u64 count);  // 0x71002EE270
 
-void ReadSharedList61A140(ResetVec* v, CInputStream& in, void* ctx);  // 0x710061A140
+void ReadSharedList(ResetVec* v, CInputStream& in, void* ctx)
+    __asm__("_Z20ReadSharedList61A140P8ResetVecR12CInputStreamPv");  // 0x710061A140
 
 // 0x710061A140
-void ReadSharedList61A140(ResetVec* v, CInputStream& in, void* ctx) {  // hot 2
+void ReadSharedList(ResetVec* v, CInputStream& in, void* ctx) {  // hot 2
     u32 n = ReadCountShared2EE060(v, in, (void**)ctx, v->mCount);
     for (u32 i = 0; i != n; i++) {
         u32 id = ReadLongSwapLoaded(in);  // count 10000 // inline ReadLongSwapLoaded

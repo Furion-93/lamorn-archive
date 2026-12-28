@@ -8,19 +8,23 @@ struct ComponentC108AC : Component {
     ~ComponentC108AC() __asm__("Fn_7100C108AC");  // 0x7100C108AC
 
     u8 _38[0x8];
-    Callback callback40;  // 0x40
+    Callback callback40;            // 0x40
     u8 _50[0x30];
-    ComponentOwnedRef owned80;  // 0x80
-    ComponentOwnedRef owned90;  // 0x90
+    ComponentOwnedRef owned80;      // 0x80
+    ComponentOwnedRef owned90;      // 0x90
     DestroyArray<KeyedRef> refsA0;  // 0xA0
-    u8 _B0[0x108];
-    PodArray array1B8;  // 0x1B8
+    u8 _B0[0x108 - 0xB0];
+    u32 mCount108;                  // 0x108
+    u8 _10C[4];
+    u32 mCount110;                  // 0x110
+    u8 _114[0x1B8 - 0x114];
+    PodArray array1B8;              // 0x1B8
 };
 OFFSET_ASSERT(ComponentC108AC, array1B8, 0x1B8);
 
 // 0x7100C108AC
 ComponentC108AC::~ComponentC108AC() {
-    *(u32*)((u8*)this + 0x108) = 0;
-    *(u32*)((u8*)this + 0x110) = 0;
+    mCount108 = 0;
+    mCount110 = 0;
     array1B8.mCount = 0;
 }

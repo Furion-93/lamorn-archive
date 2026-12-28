@@ -1,5 +1,6 @@
 // Resolves the handles of two lists of id references through the world's id map (world + 0x38) and
 // marks the owner resolved. Names are guesses.
+#include "game/EntityHandle.h"
 #include "world/GuidHandleMap.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] GuidKey4 {
@@ -54,12 +55,12 @@ struct GuidRefOwner {
 // 0x710012A540
 void GuidRefOwner::ResolveHandles(GuidIdWorld* world) {
     for (GuidRefA *it = mLists->mRefsA, *end = it + mLists->mCountA; it != end; ++it) {
-        if ((it->mFlags & 1) && it->mHandle == 0xFFFFFFFF)  // cold
-            it->mHandle = world->mIds.FindAny(it->mKey);  // cold
+        if ((it->mFlags & 1) && it->mHandle == kNullHandle)  // cold
+            it->mHandle = world->mIds.FindAny(it->mKey);     // cold
     }
     for (GuidRefB *it = mLists->mRefsB, *end = it + mLists->mCountB; it != end; ++it) {
-        if ((it->mFlags & 1) && it->mHandle == 0xFFFFFFFF)  // cold
-            it->mHandle = world->mIds.FindAny(it->mKey);  // cold
+        if ((it->mFlags & 1) && it->mHandle == kNullHandle)  // cold
+            it->mHandle = world->mIds.FindAny(it->mKey);     // cold
     }
     mState = 3;
 }

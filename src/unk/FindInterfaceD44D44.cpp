@@ -17,7 +17,7 @@ struct Interface {
     virtual Result Get(const void* key);  // +0x10
 };
 
-struct ComponentD44D44 {
+struct Component {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -33,7 +33,7 @@ struct ComponentD44D44 {
     virtual bool Query(s32 id, Interface** out);  // +0x60
 };
 
-static inline Interface* QueryInterface(ComponentD44D44* c) {
+static inline Interface* QueryInterface(Component* c) {
     Interface* out = nullptr;
     if (!c->Query(2, &out))
         return nullptr;
@@ -42,8 +42,8 @@ static inline Interface* QueryInterface(ComponentD44D44* c) {
 
 struct Node {
     u64 unk00;
-    Node* mNext;                  // 0x08
-    ComponentD44D44* mComponent;  // 0x10
+    Node* mNext;            // 0x08
+    Component* mComponent;  // 0x10
 };
 
 struct OwnerD44D44 {
@@ -57,7 +57,7 @@ struct OwnerD44D44 {
 // 0x7100D44D44
 Result OwnerD44D44::Find(const void* key) {  // hot
     for (Node* n = mHead; n != nullptr; n = n->mNext) {
-        ComponentD44D44* c = n->mComponent;
+        Component* c = n->mComponent;
         if (c == nullptr)
             continue;
         Interface* iface = QueryInterface(c);

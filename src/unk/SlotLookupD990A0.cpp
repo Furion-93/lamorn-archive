@@ -9,7 +9,7 @@ struct Bits128 {
     bool Test(size_t i) const { return (w[i / 64] & (1ull << (i % 64))) != 0; }
 };
 
-struct KeyD990A0 {
+struct Key {
     u32 mUnk00;
     s32 mId;  // 0x04
 };
@@ -27,7 +27,7 @@ public:
     virtual const u32* Find(s32 id);  // +0x40
 };
 
-struct SlotTableD990A0 {
+struct SlotTable {
     u8 _00[8];
     Bits128 mIds;             // 0x08
     u8 _18[4];
@@ -36,7 +36,8 @@ struct SlotTableD990A0 {
     Bits128 mSlotIds[20];     // 0x20
     SlotHandler* mSlots[20];  // 0x160
 
-    u32 Lookup(const KeyD990A0* key, const u32* mask);  // 0x7100D990A0
+    u32 Lookup(const Key* key, const u32* mask)
+        __asm__("_ZN15SlotTableD990A06LookupEPK9KeyD990A0PKj");  // 0x7100D990A0
 };
 
 static inline u32 Check(const u32* v, const u32* mask) {
@@ -49,7 +50,7 @@ static inline u32 Check(const u32* v, const u32* mask) {
 // keeps the 0xFFFF block after it and rotates the back-slot loop differently (with the slot array
 // base in a register); profile markers make it worse.
 // 0x7100D990A0
-u32 SlotTableD990A0::Lookup(const KeyD990A0* key, const u32* mask) {
+u32 SlotTable::Lookup(const Key* key, const u32* mask) {
     s32 id = key->mId;
     Bits128 ids = mIds;
     if (!ids.Test(id))

@@ -29,52 +29,51 @@ u32 Init12D0B00(Obj12D0B00* self, u8* a1, u8* a2);
 
 // 0x71012D0B00
 u32 Init12D0B00(Obj12D0B00* self, u8* a1, u8* a2) {
-    alignas(4) u8 loc4[0x2C];
-    u32 v0 = self->mUnk100;
-    u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v0);
-    u64 r1 = CastEntity6BE93C(r0);
-    u64 v1 = At<u64>(r1, 0xA8);
-    u64 r2 = Fn_7100466160(v1);
-    f32 v2 = At<f32>(a2, 0);
-    f32 v3 = At<f32>(a2, 0x4);
-    f32 v4 = At<f32>(a2, 0x8);
-    Floats3f r3 = Fn_71012D0C20(v1, r2, v2, v3, v4);
-    At<f32>(a2, 0) = r3.f0;
-    At<f32>(a2, 0x4) = r3.f1;
-    At<f32>(a2, 0x8) = r3.f2;
-    Floats3f r4 = Placed29DC30_Position((u8*)self + 0x18);
-    f32 v5 = At<f32>(a2, 0);
-    f32 v6 = At<f32>(a2, 0x4);
-    f32 v7 = At<f32>(a2, 0x8);
-    new (loc4) Result(Fn_71012D0CC0(self, a1, 1, 0, r4.f0, r4.f1, r4.f2, v5, v6, v7));
-    u32 v8 = At<u8>(loc4, 0x1C);
-    u32 v9 = At<u32>(loc4, 0xC);
-    u32 t0 = (u32)(((v8 != 0) ? (u32)(v9 + 1) != 0 : 0) ? 1 : 0);
-    if (!((v8 != 0) ? (u32)(v9 + 1) == 0 : 1)) {
-        u32 v10 = At<u8>(loc4, 0x18);
-        if (v10 != 0) {
-            Floats3f r6 = Placed29DC30_Position((u8*)self + 0x18);
-            f32 v11 = At<f32>(loc4, 0);
-            At<u32>(loc4, 0x24) = 0;
-            f32 v12 = At<f32>(loc4, 0x8);
-            f32 t1 = r6.f0 - v11;
-            At<f32>(loc4, 0x20) = t1;
-            f32 t2 = r6.f2 - v12;
-            At<f32>(loc4, 0x28) = t2;
-            Floats3f r7 = SafeNormalized(loc4 + 0x20);
-            f32 v13 = At<f32>(loc4, 0);
-            f32 v14 = At<f32>(loc4, 0x4);
-            f32 t3 = r7.f0 + r7.f0;
-            f32 v15 = At<f32>(loc4, 0x8);
-            f32 t4 = r7.f1 + r7.f1;
-            f32 t5 = r7.f2 + r7.f2;
-            f32 t6 = v13 + t3;
-            f32 t7 = v14 + t4;
-            At<f32>(a2, 0) = t6;
-            f32 t8 = t5 + v15;
-            At<f32>(a2, 0x4) = t7;
-            At<f32>(a2, 0x8) = t8;
+    alignas(4) u8 direction[0xC];
+    alignas(4) u8 hit[0x20];
+    u64 entity = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)((u32)(self->mUnk100)));
+    u64 owner = CastEntity6BE93C(entity);
+    u64 model = At<u64>(owner, 0xA8);
+    u64 bone = Fn_7100466160(model);
+    f32 x = At<f32>(a2, 0);
+    f32 y = At<f32>(a2, 0x4);
+    f32 z = At<f32>(a2, 0x8);
+    Floats3f moved = Fn_71012D0C20(model, bone, x, y, z);
+    At<f32>(a2, 0) = moved.f0;
+    At<f32>(a2, 0x4) = moved.f1;
+    At<f32>(a2, 0x8) = moved.f2;
+    Floats3f from = Placed29DC30_Position((u8*)self + 0x18);
+    f32 toX = At<f32>(a2, 0);
+    f32 toY = At<f32>(a2, 0x4);
+    f32 toZ = At<f32>(a2, 0x8);
+    new (hit) Result(Fn_71012D0CC0(self, a1, 1, 0, from.f0, from.f1, from.f2, toX, toY, toZ));
+    u32 valid = At<u8>(hit, 0x1C);
+    bool found = valid != 0 && At<u32>(hit, 0xC) != 0xFFFFFFFF;
+    if (found) {
+        u32 inside = At<u8>(hit, 0x18);
+        if (inside != 0) {
+            Floats3f center = Placed29DC30_Position((u8*)self + 0x18);
+            f32 hitX = At<f32>(hit, 0x0);
+            At<u32>(direction, 0x4) = 0;
+            f32 hitZ = At<f32>(hit, 0x8);
+            f32 dx = center.f0 - hitX;
+            At<f32>(direction, 0x0) = dx;
+            f32 dz = center.f2 - hitZ;
+            At<f32>(direction, 0x8) = dz;
+            Floats3f away = SafeNormalized(direction);
+            f32 baseX = At<f32>(hit, 0x0);
+            f32 baseY = At<f32>(hit, 0x4);
+            f32 offsetX = away.f0 + away.f0;
+            f32 baseZ = At<f32>(hit, 0x8);
+            f32 offsetY = away.f1 + away.f1;
+            f32 offsetZ = away.f2 + away.f2;
+            f32 newX = baseX + offsetX;
+            f32 newY = baseY + offsetY;
+            At<f32>(a2, 0) = newX;
+            f32 newZ = offsetZ + baseZ;
+            At<f32>(a2, 0x4) = newY;
+            At<f32>(a2, 0x8) = newZ;
         }
     }
-    return t0;
+    return found;
 }

@@ -11,8 +11,8 @@ u32* FindEntityRecord(EntityBase* e, EntityWorld* world) {
     u32* rec;
     u32 link;
     if (!table ||
-        (link = e->mLinkHandle) == 0xFFFFFFFF ||
-        !(rec = table->mRecords[link & 0x7FF]) ||
+        (link = e->mLinkHandle) == kNullHandle ||
+        !(rec = table->mRecords[RecordSlotOf(link)]) ||
         *rec != link)
         rec = nullptr;
     return rec;  // hot

@@ -5,7 +5,7 @@
 
 AllocSize MeasureProps7B7C5C(CInputStream& in) __asm__("Fn_71007B7C5C");
 AllocSize MeasureProps7B7E68(CInputStream& in) __asm__("Fn_71007B7E68");
-AllocSize Fn_71007B8074(CInputStream& in) __asm__("Fn_71007B8074");
+AllocSize MeasureProps7B8074(CInputStream& in) __asm__("Fn_71007B8074");
 
 AllocSize MeasureProps7B7A68(CInputStream& in);
 
@@ -33,7 +33,7 @@ AllocSize MeasureProps7B7A68(CInputStream& in) {
             }
             break;
         case 0xD13E0665:
-            r = Fn_71007B8074(in);
+            r = MeasureProps7B8074(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

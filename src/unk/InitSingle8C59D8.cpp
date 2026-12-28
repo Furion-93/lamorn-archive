@@ -5,7 +5,7 @@
 
 extern u8 gVtbl[] __asm__("g_71017BEA00");  // 0x71017BEA00, vtable (+0x10)
 
-struct Single8C59D8 {
+struct Single {
     void* mVtbl;        // 0x00
     u32 mSize;          // 0x08
     bool mFlag;         // 0x0C
@@ -13,11 +13,11 @@ struct Single8C59D8 {
     u32 mInline[5];     // 0x14
     u32* mData;         // 0x28
 
-    void Init(const u32* value);  // 0x71008C59D8
+    void Init(const u32* value) __asm__("_ZN12Single8C59D84InitEPKj");  // 0x71008C59D8
 };
 
 // 0x71008C59D8
-void Single8C59D8::Init(const u32* value) {
+void Single::Init(const u32* value) {
     mSize = 0;
     mVtbl = gVtbl;
     mFlag = false;

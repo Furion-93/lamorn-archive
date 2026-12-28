@@ -2,18 +2,19 @@
 // own id). Names are guesses.
 #include "types.h"
 
-struct Requirements1A0474 {
+struct Requirements {
     u8 unk000[0x84];
     s8 mRequired[6];  // 0x84
     u8 unk08A[0x148 - 0x8A];
     u32 mId;          // 0x148
 
-    bool IsMissing(const u8* flags, const u32* ids) const;  // 0x71001A0474
+    bool IsMissing(const u8* flags, const u32* ids) const
+        __asm__("_ZNK18Requirements1A04749IsMissingEPKhPKj");  // 0x71001A0474
 };
 
 // M: the id checks are not merged with ccmp and the return blocks sit elsewhere.
 // 0x71001A0474
-[[gnu::cold]] bool Requirements1A0474::IsMissing(const u8* flags, const u32* ids) const {
+[[gnu::cold]] bool Requirements::IsMissing(const u8* flags, const u32* ids) const {
     u8 bits = *flags;
     if (mId != 0xFFFFFFFF && (ids[0] == mId || ids[1] == mId))
         return false;

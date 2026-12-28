@@ -4,13 +4,13 @@
 // Names are guesses.
 #include "util/FunctorSmallVec25EFE0.h"
 
-struct Message25E548 {
+struct Message {
     u8 mUnk00[0xC];
     s32 mId;  // 0x0C
 };
 
 struct Listener;
-using Handler = void (Listener::*)(void* sender, const Message25E548* msg);
+using Handler = void (Listener::*)(void* sender, const Message* msg);
 
 struct HandlerEntry {
     s32 mId;                       // 0x00
@@ -20,13 +20,14 @@ struct HandlerEntry {
 };
 static_assert(sizeof(HandlerEntry) == 0x50);
 
-struct HandlerTable25E548 {
+struct HandlerTable {
     u8 mUnk00[8];
     s32 mCount;              // 0x08
     HandlerEntry* mEntries;  // 0x10
     bool mSorted;            // 0x18
 
-    void Send(void* sender, const Message25E548* msg);  // 0x710025E548
+    void Send(void* sender, const Message* msg)
+        __asm__("_ZN18HandlerTable25E5484SendEPvPK13Message25E548");  // 0x710025E548
 };
 
 // lower_bound (as in GuidMap.h: the byte distance divided unsigned), then the equality test
@@ -55,7 +56,7 @@ void SortEntries(HandlerEntry* first, HandlerEntry* last) __asm__("_Z10Init25E77
 
 // M: equiv EQUAL at 100 % / 100 % (92 inputs)
 // 0x710025E548
-void HandlerTable25E548::Send(void* sender, const Message25E548* msg) {
+void HandlerTable::Send(void* sender, const Message* msg) {
     if (!mSorted) {
         SortEntries(mEntries, mEntries + mCount);  // cold
         mSorted = true;  // cold

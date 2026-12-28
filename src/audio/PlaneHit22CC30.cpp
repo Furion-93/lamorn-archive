@@ -6,7 +6,7 @@
 // the height of the region's plane below or above a place
 [[gnu::always_inline]] static inline f32 PutOnPlane(const NavRegion* region, f32 x, f32 y, f32 z) {
     f32 ny = region->mNormal.y;
-    if (__builtin_fabsf(ny) < kMinFrameTime)
+    if (__builtin_fabsf(ny) < kEpsilon)
         return region->mPoint.y;
     f32 d = (x - region->mPoint.x) * region->mNormal.x + ny * (y - region->mPoint.y) +
             (z - region->mPoint.z) * region->mNormal.z;

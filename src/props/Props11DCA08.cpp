@@ -3,17 +3,17 @@
 #include "stream/PropertyReaders.h"
 
 struct Props11DCA08 {
-    StreamGuid mUnk00;  // 0x00
-    f32 mUnk10;         // 0x10
-    f32 mUnk14;         // 0x14
-    f32 mUnk18;         // 0x18
-    f32 mUnk1C;         // 0x1C
-    f32 mUnk20;         // 0x20
-    f32 mUnk24;         // 0x24
-    f32 mUnk28;         // 0x28
-    f32 mUnk2C;         // 0x2C
-    f32 mUnk30;         // 0x30
-    f32 mUnk34;         // 0x34
+    StreamGuid mAsset00;  // 0x00
+    f32 mUnk10;           // 0x10
+    f32 mUnk14;           // 0x14
+    f32 mUnk18;           // 0x18
+    f32 mUnk1C;           // 0x1C
+    f32 mUnk20;           // 0x20
+    f32 mUnk24;           // 0x24
+    f32 mUnk28;           // 0x28
+    f32 mUnk2C;           // 0x2C
+    f32 mUnk30;           // 0x30
+    f32 mUnk34;           // 0x34
 };
 
 void ReadProps11DCA08(Props11DCA08* p, CInputStream& in, const LooseDataScope& scope);
@@ -35,7 +35,7 @@ void ReadProps11DCA08(Props11DCA08* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;  // count 1000
                 ReadAssetId(&tmp, in);  // count 1000
-                p->mUnk00 = tmp;  // count 1000
+                p->mAsset00 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xE89F4385:

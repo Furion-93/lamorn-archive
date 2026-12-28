@@ -1,17 +1,19 @@
 // build-flags: -fno-builtin-memcpy
 // Collects the visible nodes of an object into `out` (a small vector of 0x30-byte hits, 16 inline): the object's
 // component (+0x18 -> +0x20) must pass AcceptParams and have a node source (its +0x120 list when +0xF8, else
-// the +0x148 of its part 0xDF31EC16) that yields the node set (vtable +0x90). Every node of the object's list
+// the +0x148 of its part kTypeImageWidget) that yields the node set (vtable +0x90). Every node of the object's list
 // (+0x70: node id, record index) is placed by its matrix plus the record's offset (+0x18, turned by the component's
 // rotation); a viewer distance limit (+0x4C of the 0x351763D9 part's data) and the candidate filters
 // (Fn_710055B210, any one accepting) decide whether it is kept, with the part's value (Get12DC5A4) and a tag taken
-// from the world's ring (with `ring`) or from the 0xAFD50F72 part. Names are guesses.
+// from the world's ring (with `ring`) or from the kTypeEntityMarks part. Names are guesses.
 // Status M: equiv --real --no-step-in --native 0x71002066A0 over tools/synth/CollectNodes12FEF8C.py: REAL-EQUAL in
 // 72 states, 91 % / 94 % covered; mutants 20 of 21 executed caught (1 inconclusive). Generated inputs: 0 different
 // at 76 %. 0x894 vs 0x868 bytes.
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
+#include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
@@ -56,34 +58,31 @@ void PushHeap(HitHeap* v, const Hit* hit) __asm__("Fn_71002066A0");      // 0x71
 
 struct NodeSet;
 struct NodeSource {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
-    virtual void V88();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
+    virtual void Unk88();
     virtual NodeSet* Nodes();  // +0x90
 };
 
-struct Matrix3 {
-    f32 m[3][4];
-};
-Matrix3 NodeMatrixA7714(const NodeSet* nodes, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
+Matrix34 GetJointToWorld(const NodeSet* nodes, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
 
 struct Params;
-bool AcceptParams(EntityWorld* world, Params* p) __asm__("Fn_71001CBC40");  // 0x71001CBC40
+bool CanBeTarget(EntityWorld* world, Params* p) __asm__("Fn_71001CBC40");  // 0x71001CBC40
 
 struct Candidate;
 struct Filter {
@@ -152,7 +151,7 @@ struct Self {
     NodeRef* mNodes;  // 0x70
 };
 
-// the 0xDF31EC16 part
+// the kTypeImageWidget part
 struct SourcePart : EntityBase {
     u8 _144[4];
     NodeSource* mSource;  // 0x148
@@ -169,7 +168,7 @@ struct NodePart : EntityBase {
     bool GetFlag() const { return mUnk38[0x81 - 0x38]; }
 };
 
-// the 0xAFD50F72 part
+// the kTypeEntityMarks part
 struct TagPart {
     u8 _00[0x38];
     u32 mTag;  // 0x38
@@ -206,10 +205,10 @@ struct Viewer {
 }
 
 [[gnu::always_inline]] inline EntityBase* Alive(EntityWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mHandle != h || !IsAlive(e))
         return nullptr;
     return e;
 }
@@ -248,17 +247,17 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
                   void* arg, HitVec* out, u32 ring) {
     if (self->mNodeCount == 0)
         return;
-    EntityBase* owner = world->mEntries[self->mHandle & 0x1FFFF].mEntity;
+    EntityBase* owner = world->mEntries[SlotOf(self->mHandle)].mEntity;
     owner->GetTypeId();
     Comp* comp = (Comp*)owner->mParams;
-    if (!AcceptParams(world, (Params*)comp))
+    if (!CanBeTarget(world, (Params*)comp))
         return;
     NodeSource* src = nullptr;
     if (comp->mUseSources)
         src = *comp->mSources;
     if (!src) {
-        EntityBase* p = Alive(world, *ChildHandle(comp, comp->mTypesD0, comp->mCountC8, 0xDF31EC16));
-        if (!p || p->GetTypeId() != 0xDF31EC16)
+        EntityBase* p = Alive(world, *ChildHandle(comp, comp->mTypesD0, comp->mCountC8, kTypeImageWidget));
+        if (!p || p->GetTypeId() != kTypeImageWidget)
             return;
         src = ((SourcePart*)p)->mSource;
         if (!src)
@@ -289,13 +288,13 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
             h = &items[pos < size ? pos : pos - size];
         }
         EntityBase* t = Alive(world, *h);
-        if (t && t->GetTypeId() == 0x3BBBE401)
+        if (t && t->GetTypeId() == kTypePlayerCharacter)
             tag = ((RingEntryProps*)t->mProps)->mTag;
         else
             tag = kNoTag;
     } else {
-        EntityBase* t = Alive(world, *ChildHandle(comp, comp->mTypesF0, comp->mCountE8, 0xAFD50F72));
-        if (t && t->GetTypeId() == 0xAFD50F72 && t->GetTypeId() == 0xAFD50F72)
+        EntityBase* t = Alive(world, *ChildHandle(comp, comp->mTypesF0, comp->mCountE8, kTypeEntityMarks));
+        if (t && t->GetTypeId() == kTypeEntityMarks && t->GetTypeId() == kTypeEntityMarks)
             tag = ((TagPart*)t)->mTag;
         else
             tag = 0;
@@ -311,13 +310,13 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
     u32 ownerId = comp->mId;
     // the node's matrix and then the filters' probe share one slot, as in the original
     union {
-        Matrix3 m;
+        Matrix34 m;
         Probe probe;
     } slot;
     for (NodeRef *it = self->mNodes, *end = it + self->mNodeCount; it != end; ++it) {
         Record* recs = records->mItems;
         s32 ri = it->mRecord;
-        new (&slot.m) Matrix3(NodeMatrixA7714(nodes, it->mId));
+        new (&slot.m) Matrix34(GetJointToWorld(nodes, it->mId));
         AudioVec3 p = {slot.m.m[0][3], slot.m.m[1][3], slot.m.m[2][3]};
         const Record* rec = &recs[ri];
         f32 ox = rec->mOffset[0], oy = rec->mOffset[1], oz = rec->mOffset[2];

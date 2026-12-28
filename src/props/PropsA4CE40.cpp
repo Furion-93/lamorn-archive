@@ -4,9 +4,9 @@
 
 struct PropsA4CE40 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    u32 mUnk30;        // 0x30
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    u32 mFlags30;         // 0x30
 };
 
 void ReadPropsA4CE40(PropsA4CE40* p, CInputStream& in) __asm__("Fn_7100A4CE40");
@@ -22,21 +22,21 @@ void ReadPropsA4CE40(PropsA4CE40* p, CInputStream& in) __asm__("Fn_7100A4CE40");
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x1073558F:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xE3C08BD7:
             {
                 u32 tmp;  // count 1000
                 ReadByteFlags(&tmp, in);  // count 1000
-                p->mUnk30 = tmp;  // count 1000
+                p->mFlags30 = tmp;  // count 1000
             }
             break;  // count 1000
         default:

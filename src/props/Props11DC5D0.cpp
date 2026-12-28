@@ -5,10 +5,10 @@
 void ReadProps11DC7BC(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011DC7BC");
 
 struct Props11DC5D0 {
-    StreamGuid mUnk00;  // 0x00
-    u8 mUnk10[0x8];     // 0x10
-    f32 mUnk18;         // 0x18
-    f32 mUnk1C;         // 0x1C
+    StreamGuid mAsset00;  // 0x00
+    u8 mProps10[0x8];     // 0x10
+    f32 mUnk18;           // 0x18
+    f32 mUnk1C;           // 0x1C
 };
 
 void ReadProps11DC5D0(Props11DC5D0* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadProps11DC5D0(Props11DC5D0* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 40496
         switch (id) {  // count 40496
         case 0x138DB2F0:
-            ReadProps11DC7BC(&p->mUnk10, in, scope);  // count 9999
+            ReadProps11DC7BC(&p->mProps10, in, scope);  // count 9999
             break;  // count 9999
         case 0x522ABD8A:
             ReadFloat(&p->mUnk18, in, scope);  // count 9998
@@ -33,7 +33,7 @@ void ReadProps11DC5D0(Props11DC5D0* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;  // count 10000
                 ReadAssetId(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mAsset00 = tmp;  // count 10000
             }
             break;  // count 10000
         default:

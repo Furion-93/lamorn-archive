@@ -4,10 +4,10 @@
 
 struct Props74DCDC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    bool mUnk1C;       // 0x1C
-    bool mUnk1D;       // 0x1D
-    bool mUnk1E;       // 0x1E
+    IdAndGuid mIdGuid08;  // 0x08
+    bool mUnk1C;          // 0x1C
+    bool mUnk1D;          // 0x1D
+    bool mUnk1E;          // 0x1E
 };
 
 void ReadProps74DCDC(Props74DCDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710074DCDC");
@@ -23,7 +23,7 @@ void ReadProps74DCDC(Props74DCDC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x09569732:

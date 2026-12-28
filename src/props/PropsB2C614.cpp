@@ -3,18 +3,18 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71007B6390(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B6390");
-void Fn_7100B13040(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B13040");
+void ReadArrayB13040(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B13040");
 
 struct PropsB2C614 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    u8 mUnk18[0x20];    // 0x18
-    u8 mUnk38[0x20];    // 0x38
-    f32 mUnk58;         // 0x58
-    f32 mUnk5C;         // 0x5C
-    f32 mUnk60;         // 0x60
-    bool mUnk64;        // 0x64
-    bool mUnk65;        // 0x65
+    StreamGuid mAsset08;  // 0x08
+    u8 mUnk18[0x20];      // 0x18
+    u8 mArray38[0x20];    // 0x38
+    f32 mUnk58;           // 0x58
+    f32 mUnk5C;           // 0x5C
+    f32 mUnk60;           // 0x60
+    bool mUnk64;          // 0x64
+    bool mUnk65;          // 0x65
 };
 
 void ReadPropsB2C614(PropsB2C614* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B2C614");
@@ -30,11 +30,11 @@ void ReadPropsB2C614(PropsB2C614* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x34862C8D:
-            Fn_7100B13040(&p->mUnk38, in, scope);
+            ReadArrayB13040(&p->mArray38, in, scope);
             break;
         case 0x0ADC55E3:
             Fn_71007B6390(&p->mUnk18, in, scope);

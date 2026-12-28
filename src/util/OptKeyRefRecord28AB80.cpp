@@ -1,33 +1,31 @@
-// Copy assignment of an optional KeyRefRecord28AC3C (src/util/RefPairs.cpp; the record has a vtable
-// and derives from a {vtable, KeyRef} base). Names are guesses.
+// Copy assignment of an optional KeyRefRecord (src/util/RefPairs.cpp; the record has a vtable
+// and derives from a {vtable, KeyedRef} base). Names are guesses.
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 extern u8 gKeyRefBaseVtbl[] __asm__("g_7101776380");
 extern u8 gKeyRefRecordVtbl[] __asm__("g_71017763C0");
 
-struct KeyRef {
-    u64 mKey;          // 0x00
-    RefCounted* mRef;  // 0x08
-};
-
-struct KeyRefRecord28AC3C {
+struct KeyRefRecord {
     void* mVtbl;
-    KeyRef mRef;  // 0x08
-    u64 mUnk18;   // 0x18
-    u32 mUnk20;   // 0x20
+    KeyedRef mRef;  // 0x08
+    u64 mUnk18;     // 0x18
+    u32 mUnk20;     // 0x20
 
-    KeyRefRecord28AC3C& operator=(const KeyRefRecord28AC3C& o);  // 0x710028AC3C
+    KeyRefRecord& operator=(const KeyRefRecord& o)
+        __asm__("_ZN18KeyRefRecord28AC3CaSERKS_");  // 0x710028AC3C
 };
 
-struct OptKeyRefRecord28AB80 {
-    KeyRefRecord28AC3C mValue;
+struct OptKeyRefRecord {
+    KeyRefRecord mValue;
     u8 mHasValue;  // 0x28
 
-    OptKeyRefRecord28AB80& operator=(const OptKeyRefRecord28AB80& o);  // 0x710028AB80
+    OptKeyRefRecord& operator=(const OptKeyRefRecord& o)
+        __asm__("_ZN21OptKeyRefRecord28AB80aSERKS_");  // 0x710028AB80
 };
 
 // 0x710028AB80
-OptKeyRefRecord28AB80& OptKeyRefRecord28AB80::operator=(const OptKeyRefRecord28AB80& o) {
+OptKeyRefRecord& OptKeyRefRecord::operator=(const OptKeyRefRecord& o) {
     if (this == &o)
         return *this;
     if (o.mHasValue) {  // hot 100000
@@ -46,7 +44,7 @@ OptKeyRefRecord28AB80& OptKeyRefRecord28AB80::operator=(const OptKeyRefRecord28A
         }
     } else {
         if (mHasValue)  // warm 2
-            (*(void (**)(KeyRefRecord28AC3C*))mValue.mVtbl)(&mValue);  // cold
+            (*(void (**)(KeyRefRecord*))mValue.mVtbl)(&mValue);  // cold
         mHasValue = 0;  // warm 2
     }
     return *this;

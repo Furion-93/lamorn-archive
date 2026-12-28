@@ -15,7 +15,7 @@ struct ResourceHeader {
     s32 mCounterOffset;  // 0x04, from the header to its reference counter (0: none)
 };
 
-struct Desc3CEB2C {
+struct Desc {
     u8 mKind;  // 0x00, 7 bits used
     u8 pad01;
     u16 mId;   // 0x02
@@ -36,7 +36,7 @@ struct Desc3CEB2C {
     u16 m10;
     u16 m12;
 };
-static_assert(offsetof(Desc3CEB2C, m12) == 0x12);
+static_assert(offsetof(Desc, m12) == 0x12);
 
 struct [[gnu::packed]] Handle3CEB2C {
     u8* mVtbl;
@@ -65,12 +65,12 @@ struct [[gnu::packed]] Handle3CEB2C {
         };
     };
 
-    Handle3CEB2C(const Desc3CEB2C* desc);  // 0x71003CEB2C
+    Handle3CEB2C(const Desc* desc) __asm__("_ZN12Handle3CEB2CC2EPK10Desc3CEB2C");  // 0x71003CEB2C
 };
 static_assert(offsetof(Handle3CEB2C, m1E) == 0x1E);
 
 // 0x71003CEB2C
-Handle3CEB2C::Handle3CEB2C(const Desc3CEB2C* desc) {
+Handle3CEB2C::Handle3CEB2C(const Desc* desc) {
     mVtbl = gVtbl;
     mResource = nullptr;
     if (Resource* res = desc->mResource) {

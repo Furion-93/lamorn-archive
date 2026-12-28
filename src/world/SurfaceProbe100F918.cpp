@@ -10,7 +10,10 @@
 // 16/24 mutations noticed (the others only through values passed on the stack).
 #include <arm_neon.h>
 
+#include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "physics/Raycast.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
@@ -23,16 +26,10 @@ struct Plane {
     Vec3 n;
     f32 d;
 };
-struct Mtx34 {
-    f32 m[3][4];
-};
 // a frame and the scale of its axes (0x7100803DBC writes both, 0x7100DB9364 reads both)
 struct ScaledMtx34 {
-    Mtx34 mMtx;
+    Matrix34 mMtx;
     Vec3 mScale;  // 0x30
-};
-struct Vec4 {
-    f32 v[4];
 };
 
 using phys::CastHits;
@@ -48,14 +45,9 @@ struct GroundPatch {
     f32 mDistance;  // 0x28
 };
 static_assert(sizeof(GroundPatch) == 0x2C);
-struct PatchArray {
-    s32 mCount;          // 0x108
-    s32 mCapacity;       // 0x10C
-    GroundPatch* mData;  // 0x110
-};
-void ReserveOnePatch(PatchArray* a) __asm__("Fn_7101010D00");
-void PushPatch(PatchArray* a, const GroundPatch* p) __asm__("Fn_7101010D38");
-void AddPatch(PatchArray* a, const GroundPatch* p) __asm__("Fn_7101010F68");
+void ReserveOnePatch(HeapArray<GroundPatch>* a) __asm__("Fn_7101010D00");
+void PushPatch(HeapArray<GroundPatch>* a, const GroundPatch* p) __asm__("Fn_7101010D38");
+void AddPatch(HeapArray<GroundPatch>* a, const GroundPatch* p) __asm__("Fn_7101010F68");
 void SortPatches(GroundPatch* begin, GroundPatch* end) __asm__("_Z11Init1010DA0P10Obj1010DA0Phf");
 bool IsSamePlane(const Plane* a, const GroundPatch* b, f32 eps) __asm__("Fn_7100D5BB20");
 void ExtendBox(Box* b, const Box* o) __asm__("_ZN9BoxDABC786ExtendEPKS_");
@@ -75,9 +67,9 @@ struct GroundDecalSettings {
 };
 struct Decal {
     u8 _00[0x60];
-    Mtx34 mFrame;  // 0x60
+    Matrix34 mFrame;  // 0x60
 };
-void ShowDecal(Decal* d, u32 on) __asm__("Fn_71006A5B30");
+void SetDrawn(Decal* d, u32 on) __asm__("Fn_71006A5B30");
 void SetDecalAlpha(Decal* d, f32 alpha) __asm__("Fn_71010121D0");
 void SetDecalExtent(Decal* d, const Vec4* extent) __asm__("Fn_71010121D8");
 struct DecalSlot {
@@ -90,10 +82,6 @@ struct Curve {
 };
 f32 EvaluateCurve(Curve* c, f32 t) __asm__("Fn_7100D939CC");
 
-struct World {
-    u8 _000[0x6F02B8];
-    phys::World* mPhysics;  // 0x6F02B8
-};
 extern const u8 kAreaFilterVtbl[] __asm__("g_71017DAD50");
 extern const u8 kContactFilterVtbl[] __asm__("g_71017DAD90");
 void FindInBox(phys::World* physics, const Box* box, u32 layer, SurfaceFilter* filter,
@@ -108,20 +96,20 @@ bool CollectContacts(phys::World* physics, const Box* box, const BodyCandidates*
 
 struct GroundDecals;
 bool IsEnabled(GroundDecals* self) __asm__("Fn_71010109A0");
-Box GetOwnerBounds(GroundDecals* self, World* world) __asm__("_Z11Init10109F8P10Obj10109F8mffffff");
+Box GetOwnerBounds(GroundDecals* self, EntityWorld* world) __asm__("_Z11Init10109F8P10Obj10109F8mffffff");
 Box GrowBounds(GroundDecals* self, const Box* b) __asm__("Fn_7101010AB8");
 bool IsBoxEmpty(const Box* b) __asm__("_ZNK9BoxD5B7487IsEmptyEv");
 Box GrowBox(const Box* b, const Vec3* d) __asm__("_Z13GrowBoxD5B69CPK9BoxD5B69CPK10Vec3D5B69C");
 Box ClipBox(const Box* a, const Box* b) __asm__("Fn_7100D5B6D8");
-bool IsBoxInView(World* world, const Box* b, u32 a) __asm__("_Z18BoxInFrustum67ACD0PK11World67ACD0PK9Box67ACD0");
-bool PlaceOnPlane(const Box* b, const Plane* p, Mtx34* out) __asm__("_Z11Init1010B50P10Obj1010B50Phm");
+bool IsBoxInView(EntityWorld* world, const Box* b, u32 a) __asm__("_Z18BoxInFrustum67ACD0PK11World67ACD0PK9Box67ACD0");
+bool PlaceOnPlane(const Box* b, const Plane* p, Matrix34* out) __asm__("_Z11Init1010B50P10Obj1010B50Phm");
 Vec4 GetExtent(const Box* b, const Box* piece) __asm__("Fn_7101010FCC");
-Vec3 GetBoxCentre(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");
+Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");
 void NormalizeSafely(Vec3* out, const Vec3* v) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
-void ScaleMatrix(ScaledMtx34* out, const Mtx34* m, const Vec3* s) __asm__("Fn_7100803DBC");
+void ScaleMatrix(ScaledMtx34* out, const Matrix34* m, const Vec3* s) __asm__("Fn_7100803DBC");
 Box GetMatrixBox(const ScaledMtx34* m) __asm__("Fn_7100DB9364");
 
-extern const Mtx34 kIdentity __asm__("g_71013C0168");
+extern const Matrix34 kIdentity __asm__("g_71013C0168");
 extern const Box kEmptyBox __asm__("g_71013C2E70");
 // the same bounds without the max z
 struct BoxWithoutMaxZ {
@@ -147,24 +135,25 @@ extern const f32 kLowest __asm__("g_71013BE848");  // -1e12
 
 struct GroundDecals {
     u8 _00[0x30];
-    GroundDecalSettings* mSettings;  // 0x30
+    GroundDecalSettings* mSettings;   // 0x30
     u8 _38[0x84];
-    Curve mAlphaByHeight;  // 0xBC
-    Curve mScaleByHeight;  // 0xE0
-    u32 mLayer;            // 0x104
-    PatchArray mPatches;   // 0x108
-    s32 mDecalCount;       // 0x118
+    Curve mAlphaByHeight;             // 0xBC
+    Curve mScaleByHeight;             // 0xE0
+    u32 mLayer;                       // 0x104
+    HeapArray<GroundPatch> mPatches;  // 0x108
+    s32 mDecalCount;                  // 0x118
     u8 _11C[4];
-    DecalSlot* mDecals;  // 0x120
-    Box mBounds;         // 0x128
-    Box mGrownBounds;    // 0x140
-    Box mDecalBounds;    // 0x158
+    DecalSlot* mDecals;               // 0x120
+    Box mBounds;                      // 0x128
+    Box mGrownBounds;                 // 0x140
+    Box mDecalBounds;                 // 0x158
 };
 static_assert(__builtin_offsetof(GroundDecals, mScaleByHeight) == 0xE0);
 static_assert(__builtin_offsetof(GroundDecals, mLayer) == 0x104);
 static_assert(__builtin_offsetof(GroundDecals, mDecalBounds) == 0x158);
 
-void UpdateGroundDecals(GroundDecals* self, World* world) __asm__("_Z11Init100F918P10Obj100F918Phf");  // 0x710100F918
+void UpdateGroundDecals(GroundDecals* self, EntityWorld* world)
+    __asm__("_Z11Init100F918P10Obj100F918Phf");  // 0x710100F918
 
 namespace {
 
@@ -175,7 +164,7 @@ static constexpr s32 kNumProbes = 3;
 
 // The frame of the ground under one of the probes
 bool FindGround(GroundDecals* self, phys::World* physics, const BodyCandidates* found, Segment* segment,
-                SegmentHit* hit, const Vec3& start, const Vec3& down, f32 height, Mtx34* frame) {
+                SegmentHit* hit, const Vec3& start, const Vec3& down, f32 height, Matrix34* frame) {
     segment->Set(start, down, height);
     SurfaceFilter filter = {kAnySurfaceVtable};
     if (!CastSegment(physics, found, segment, &filter, hit))
@@ -188,7 +177,7 @@ bool FindGround(GroundDecals* self, phys::World* physics, const BodyCandidates* 
     f32 t = hit->mDistance;
     Vec3 way = {t * segment->mDir.x, t * segment->mDir.y, t * segment->mDir.z};
     Vec3 pos = {way.x + segment->mStart.x, way.y + segment->mStart.y, way.z + segment->mStart.z};
-    memcpy(frame, &kIdentity, sizeof(Mtx34));
+    memcpy(frame, &kIdentity, sizeof(Matrix34));
     Plane plane;
     plane.n = hit->mNormal;
     plane.d = pos.x * hit->mNormal.x + pos.y * hit->mNormal.y + pos.z * hit->mNormal.z;
@@ -211,10 +200,10 @@ INLINE void KeepSide(Box* box, const Vec3& offset, const Vec3& pos) {
 
 // A patch for every surface that is not steep; those in one plane share it
 INLINE void AddPatchOfEverySurface(GroundDecals* self, CastHits* hits, const Vec3& pos) {
-    PatchArray& patches = self->mPatches;
+    HeapArray<GroundPatch>& patches = self->mPatches;
     for (ContactPair *pair = hits->mContacts.mData, *end = pair + hits->mContacts.mCount; pair != end; pair++) {
         Contact* surface = &pair->mSides[0];
-        if (surface->mEntity == phys::kNoHandle)
+        if (surface->mEntity == kNullHandle)
             surface = &pair->mSides[1];
         if (surface->mUnk00 != 0)
             continue;
@@ -292,7 +281,7 @@ INLINE void AddOnePatch(GroundDecals* self, const CastHits& hits, const Vec3& po
 
 // makes the box flat and smaller, around its centre
 INLINE void ScaleDecalBounds(GroundDecals* self, f32 scale) {
-    Vec3 centre = GetBoxCentre(&self->mDecalBounds);
+    Vec3 centre = BoxCenter(&self->mDecalBounds);
     Box& box = self->mDecalBounds;
     f32 halfX = scale * (box.mMax.x - box.mMin.x) * 0.5f;
     f32 halfZ = scale * (box.mMax.z - box.mMin.z) * 0.5f;
@@ -309,17 +298,17 @@ INLINE void PlaceDecals(GroundDecals* self, f32 alpha) {
     for (s32 i = 0; i < count; i++) {
         GroundPatch* patch = &self->mPatches.mData[i];
         DecalSlot* decals = self->mDecals;
-        Mtx34 frame;
-        memcpy(&frame, &kIdentity, sizeof(Mtx34));
+        Matrix34 frame;
+        memcpy(&frame, &kIdentity, sizeof(Matrix34));
         if (!PlaceOnPlane(&self->mDecalBounds, &patch->mPlane, &frame))
             continue;
         frame.m[1][3] = self->mSettings->mLift + frame.m[1][3];
-        ShowDecal(decals[i].mDecal, 1);
+        SetDrawn(decals[i].mDecal, 1);
         SetDecalAlpha(decals[i].mDecal, alpha);
         Decal* decal = decals[i].mDecal;
         Vec4 extent = GetExtent(&self->mDecalBounds, &patch->mBox);
         SetDecalExtent(decal, &extent);
-        memcpy(&decals[i].mDecal->mFrame, &frame, sizeof(Mtx34));
+        memcpy(&decals[i].mDecal->mFrame, &frame, sizeof(Matrix34));
     }
 }
 
@@ -327,9 +316,9 @@ INLINE void PlaceDecals(GroundDecals* self, f32 alpha) {
 
 }  // namespace
 
-void UpdateGroundDecals(GroundDecals* self, World* world) {
+void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
     for (s32 i = 0; i < self->mDecalCount; i++)
-        ShowDecal(self->mDecals[i].mDecal, 0);
+        SetDrawn(self->mDecals[i].mDecal, 0);
     if (!IsEnabled(self) || self->mPatches.mCapacity == 0)
         return;
     Box bounds = GetOwnerBounds(self, world);
@@ -345,10 +334,10 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
         return;
     if (!IsBoxInView(world, &self->mDecalBounds, 1))
         return;
-    phys::World* physics = world->mPhysics;
+    phys::World* physics = world->GetPhysics();
     if (!physics) {
         CreatePhysics(world);       // cold
-        physics = world->mPhysics;  // cold
+        physics = world->GetPhysics();  // cold
     }
     BodyCandidates found;
     found.mCount = 0;
@@ -365,8 +354,8 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
     SegmentHit hit;
     Vec3 down = {0.0f, -1.0f, 0.0f};
     Vec3 offsets[kNumProbes] = {{0.0f, 0.0f, 0.0f}, {width * 0.5f, 0.0f, 0.0f}, {-(width * 0.5f), 0.0f, 0.0f}};
-    Mtx34 frame;
-    memcpy(&frame, &kIdentity, sizeof(Mtx34));
+    Matrix34 frame;
+    memcpy(&frame, &kIdentity, sizeof(Matrix34));
     Segment segment;
     ScaledMtx34 placed;
     s32 probe;
@@ -377,7 +366,7 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
         if (FindGround(self, physics, &found, &segment, &hit, start, down, height, &placed.mMtx))
             break;
     }
-    memcpy(&frame, &placed.mMtx, sizeof(Mtx34));
+    memcpy(&frame, &placed.mMtx, sizeof(Matrix34));
     f32 ownerHeight = bounds.mMax.y - bounds.mMin.y;
     Vec3 pos = {frame.m[0][3], frame.m[1][3], frame.m[2][3]};
     Vec3 axis = {frame.m[0][2], frame.m[1][2], frame.m[2][2]};

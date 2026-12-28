@@ -3,13 +3,13 @@
 #include "stream/PropertyCurve.h"
 
 struct Props94500C {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    StreamCurve mUnk60;  // 0x60
-    StreamCurve mUnk90;  // 0x90
-    f32 mUnkC0;          // 0xC0
-    f32 mUnkC4;          // 0xC4
-    f32 mUnkC8;          // 0xC8
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    StreamCurve mCurve60;  // 0x60
+    StreamCurve mCurve90;  // 0x90
+    f32 mUnkC0;            // 0xC0
+    f32 mUnkC4;            // 0xC4
+    f32 mUnkC8;            // 0xC8
 };
 
 void ReadProps94500C(Props94500C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710094500C");
@@ -28,16 +28,16 @@ void ReadProps94500C(Props94500C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkC8, in, scope);
             break;
         case 0x55AB7EDF:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 4000
             break;  // count 4000
         case 0xFED19216:
-            ReadCurveInto(&p->mUnk30, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve30, in, scope);  // count 4000
             break;  // count 4000
         case 0xE642358D:
-            ReadCurveInto(&p->mUnk60, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve60, in, scope);  // count 4000
             break;  // count 4000
         case 0x8EB5C62D:
-            ReadCurveInto(&p->mUnk90, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve90, in, scope);  // count 4000
             break;  // count 4000
         case 0x49120D86:
             ReadFloat(&p->mUnkC4, in, scope);

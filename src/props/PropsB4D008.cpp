@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100F4DDF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F4DDF0");
+void ReadArrayF4DDF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F4DDF0");
 
 struct PropsB4D008 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u32 mUnk28;       // 0x28
-    f32 mUnk2C;       // 0x2C
-    f32 mUnk30;       // 0x30
-    f32 mUnk34;       // 0x34
+    u8 mArray08[0x20];  // 0x08
+    u32 mUnk28;         // 0x28
+    f32 mUnk2C;         // 0x2C
+    f32 mUnk30;         // 0x30
+    f32 mUnk34;         // 0x34
 };
 
 void ReadPropsB4D008(PropsB4D008* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B4D008");
@@ -29,7 +29,7 @@ void ReadPropsB4D008(PropsB4D008* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk34, in, scope);  // count 500
             break;  // count 500
         case 0xC25C8544:
-            Fn_7100F4DDF0(&p->mUnk08, in, scope);
+            ReadArrayF4DDF0(&p->mArray08, in, scope);
             break;
         case 0x9DBD9F57:
             ReadLongValue(&p->mUnk28, in, scope);

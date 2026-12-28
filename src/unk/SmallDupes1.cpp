@@ -1,11 +1,8 @@
 // Small functions with several identical copies (D) each. Names are guesses.
 #include "render/RenderQueue.h"
+#include "util/Bytes.h"
+#include "util/EmptyText.h"
 #include "util/String.h"
-
-extern const char g_71013A57F2[];  // 0x71013A57F2
-
-// memset as a real call
-void MemsetCall(void* dst, int value, size_t size) __asm__("memset");
 
 // a cleared 0x58-byte value, returned through memory
 struct Zero58 {
@@ -17,7 +14,7 @@ Zero58 MakeZero58() __asm__("Fn_7100D43010");
 // original sets w2 before w1
 [[gnu::cold]] Zero58 MakeZero58() {
     Zero58 r;
-    MemsetCall(&r, 0, sizeof(r));
+    FillBytes(&r, 0, sizeof(r));
     return r;
 }
 
@@ -28,7 +25,7 @@ struct Named92EE60 {
 };
 
 // 0x710092EE60
-Named92EE60::Named92EE60() : mName(MakeString(g_71013A57F2)) {}
+Named92EE60::Named92EE60() : mName(MakeString(kEmptyText)) {}
 
 // deleting destructor of a render command with nothing to destroy: the entry goes back to the ring
 void DeleteRenderCommand(RenderCommand* cmd) __asm__("Fn_7100D52B0C");

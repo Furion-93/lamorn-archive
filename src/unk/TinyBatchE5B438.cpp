@@ -60,71 +60,71 @@ ObjF3C398::ObjF3C398() {
 }
 
 // --- 0x7100E74CB4: one bit of a bit set
-struct BitsE74CB4 {
+struct Bits {
     u8 _00[0x10];
     u32* mWords;  // 0x10
 
-    bool Test(u32 bit) const;  // 0x7100E74CB4
+    bool Test(u32 bit) const __asm__("_ZNK10BitsE74CB44TestEj");  // 0x7100E74CB4
 };
 
 // 0x7100E74CB4
-bool BitsE74CB4::Test(u32 bit) const {
+bool Bits::Test(u32 bit) const {
     u32 word = bit >> 5;
     return (mWords[word] >> (bit & 31)) & 1;
 }
 
 // --- 0x7100EF5890, 0x7100F5B360, 0x7100F8A410: both flags set
-struct FlagsEF5890 {
+struct FlagsAtA8 {
     u8 _00[0xA8];
     u8 mB;  // 0xA8
     u8 _A9[7];
     u8 mA;  // 0xB0
 
-    bool Both() const;  // 0x7100EF5890
+    bool Both() const __asm__("_ZNK11FlagsEF58904BothEv");  // 0x7100EF5890
 };
 
 // 0x7100EF5890
-bool FlagsEF5890::Both() const {
+bool FlagsAtA8::Both() const {
     return mA != 0 && mB != 0;
 }
 
-struct FlagsF5B360 {
+struct FlagsAt17C {
     u8 _00[0x17C];
     u8 mA;  // 0x17C
     u8 mB;  // 0x17D
 
-    bool Both() const;  // 0x7100F5B360
+    bool Both() const __asm__("_ZNK11FlagsF5B3604BothEv");  // 0x7100F5B360
 };
 
 // 0x7100F5B360
-bool FlagsF5B360::Both() const {
+bool FlagsAt17C::Both() const {
     return mA != 0 && mB != 0;
 }
 
-struct FlagsF8A410 {
+struct FlagsAtA1 {
     u8 _00[0xA1];
     u8 mA;  // 0xA1
     u8 mB;  // 0xA2
 
-    bool Both() const;  // 0x7100F8A410
+    bool Both() const __asm__("_ZNK11FlagsF8A4104BothEv");  // 0x7100F8A410
 };
 
 // 0x7100F8A410
-bool FlagsF8A410::Both() const {
+bool FlagsAtA1::Both() const {
     return mA != 0 && mB != 0;
 }
 
 // --- 0x7100F71CD4: neither flag set
-struct FlagsF71CD4 {
+struct FlagsAt75 {
     u8 _00[0x75];
     u8 mA;  // 0x75
     u8 mB;  // 0x76
 
-    bool Neither() const;  // 0x7100F71CD4
+    bool Neither() const __asm__("_ZNK11FlagsF71CD47NeitherEv");  // 0x7100F71CD4
 };
 
 // 0x7100F71CD4
-bool FlagsF71CD4::Neither() const {
+bool FlagsAt75::Neither() const {
     return mA == 0 && mB == 0;
 }
 
@@ -169,15 +169,22 @@ void ApplyF7CA40::Apply() {
 }
 
 // --- 0x7100F9FA68: whether both handles are the same, set one
-struct HandlesF9FA68 {
+struct Handles {
     u8 _00[0xE8];
     s32 mA;  // 0xE8
     s32 mB;  // 0xEC
 
-    bool Same() const;  // 0x7100F9FA68
+    bool Same() const __asm__("_ZNK13HandlesF9FA684SameEv");  // 0x7100F9FA68
 };
 
 // 0x7100F9FA68
-bool HandlesF9FA68::Same() const {
-    return mA == mB && mA != -1;
+bool Handles::Same() const {
+    bool r;  // count 100000
+    if (mA != -1)  // count 100000
+        r = true;  // count 100000
+    else  // count 100000
+        r = false;  // cold
+    if (mA != mB)  // count 100000
+        return false;  // count 100000
+    return r;  // cold
 }

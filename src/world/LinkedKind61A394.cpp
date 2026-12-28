@@ -6,12 +6,12 @@
 // 0x710061A394
 AiEntity* NaniteArm::FindTargetEntity(EntityWorld* world) {
     u32 handle = mOwnTarget;
-    if (handle == kNoHandle) {
-        EntityBase* targeting = world->mEntries[mTargeting & 0x1FFFF].mEntity;
+    if (handle == kNullHandle) {
+        EntityBase* targeting = world->mEntries[SlotOf(mTargeting)].mEntity;
         targeting->GetTypeId();
         return FindTarget((Targeting*)targeting, world);
     }
-    EntityBase* target = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* target = world->mEntries[SlotOf(handle)].mEntity;
     if (target == nullptr)
         return nullptr;  // cold
     if (target->mHandle != handle)

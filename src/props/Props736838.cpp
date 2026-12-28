@@ -7,8 +7,8 @@ void ReadProps599B20(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props736838 {
     u8 _00[0x8];
-    u8 mUnk08[0x1C];  // 0x08
-    u32 mUnk24;       // 0x24
+    u8 mProps08[0x1C];  // 0x08
+    u32 mFlags24;       // 0x24
 };
 
 void ReadProps736838(Props736838* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100736838");
@@ -21,13 +21,13 @@ void ReadProps736838(Props736838* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x45C55381:
-            ReadProps599B20(&p->mUnk08, in, scope);
+            ReadProps599B20(&p->mProps08, in, scope);
             break;
         case 0xA30EC461:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk24 = tmp;
+                p->mFlags24 = tmp;
             }
             break;
         default:

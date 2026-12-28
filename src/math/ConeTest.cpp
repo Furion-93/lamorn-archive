@@ -1,16 +1,11 @@
 // Cone test: is the angle between two directions within a half angle (compared through squared cosines,
 // so no square roots). Names are guesses.
+#include "math/Functions.h"
 #include "util/FastTrig.h"
-
-struct Dir3 {
-    f32 x, y, z;
-};
-
-bool WithinAngle(const Dir3& a, const Dir3& b, const f32& angle);  // 0x71006FB338
 
 // m: instruction scheduling and register choice (the products are the same)
 // 0x71006FB338
-[[gnu::cold]] bool WithinAngle(const Dir3& a, const Dir3& b, const f32& angle) {
+[[gnu::cold]] bool WithinAngle(const Vec3& a, const Vec3& b, const f32& angle) {
     if (angle > 3.14159265f)
         return true;  // cold
     f32 d = a.x * b.x + a.y * b.y + a.z * b.z;
@@ -41,15 +36,9 @@ bool WithinAngle(const Dir3& a, const Dir3& b, const f32& angle);  // 0x71006FB3
     return d2 > prod3;
 }
 
-struct Dir2 {
-    f32 x, y;
-};
-
-bool WithinAngle2D(const Dir2& a, const Dir2& b, const f32& angle);  // 0x71006CE0D4
-
 // m: instruction scheduling and register choice (the products are the same)
 // 0x71006CE0D4
-[[gnu::cold]] bool WithinAngle2D(const Dir2& a, const Dir2& b, const f32& angle) {
+[[gnu::cold]] bool WithinAngle2D(const Vec2& a, const Vec2& b, const f32& angle) {
     if (angle > 3.14159265f)
         return true;  // cold
     f32 d = a.x * b.x + a.y * b.y;

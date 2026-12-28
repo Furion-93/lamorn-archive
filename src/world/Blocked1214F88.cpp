@@ -4,10 +4,12 @@
 // its anchor (0x0AB8E103). Ground on the layers mFreeLayers does not count. Names are guesses.
 // Status M: equiv REAL-EQUAL (87 % / 89 %, MP4_EQUIV_INTRET=1) with tools/synth/Blocked1214F88.py; 7 of 7 break
 // tests caught.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
+#include "util/NameHash.h"
 #include "util/SharedPtr.h"
 
 using phys::BoxShape;
@@ -56,22 +58,22 @@ struct TargetProps {
 };
 
 struct Entity {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();   // +0x10
     virtual u32 GetTypeId2();  // +0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
     virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
 
     u8 _08[0x30 - 0x08];
@@ -177,7 +179,6 @@ struct Shared {
 bool HasContacts(EntityWorld* world) __asm__("Fn_7100092E60");  // 0x7100092E60
 // the side of the pair that is not the entity's
 Contact* GetOtherSide(EntityWorld* world, ContactPair* pair) __asm__("_Z10Get121FD70P10Obj121FD70Ph");
-void CreatePhysics(EntityWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
 phys::CastState CastShape(phys::World* world, Shape* shape, const Matrix* from, u64 collidesWith, u64 bodyGroups,
                           u32 ignored, const Vec3* dir, f32* distance, CastResult* result) __asm__("Fn_7100091E70");
 
@@ -189,7 +190,7 @@ static inline Entity* FindTyped(EntityWorld* world, u32 handle, u32 type) {
 
 static inline Tables* GetTables(EntityWorld* world) { return ((Shared*)world->mShared)->mTables; }
 
-static inline phys::World* PhysicsOf(EntityWorld* world) { return (phys::World*)world->mRecords; }
+static inline phys::World* PhysicsOf(EntityWorld* world) { return world->GetPhysics(); }
 
 // the weight of the id in the sorted table is above zero
 [[gnu::always_inline]] static inline bool HasWeight(const WeightTable* table, u32 id) {
@@ -222,7 +223,7 @@ enum class Ground { kUnknown, kCounts, kFree };
 
 // what the body of the entity stands on
 [[gnu::always_inline]] static inline Ground GetGround(Self* self, EntityWorld* world) {
-    EntityBase* entity = FindTypedEntity(world, self->mParams->Get(0x21C57D2B), 0x21C57D2B);
+    EntityBase* entity = FindTypedEntity(world, self->mParams->Get(kTypeCharacterPhysics), kTypeCharacterPhysics);
     if (!entity)
         return Ground::kUnknown;
     phys::World* physics = PhysicsOf(world);
@@ -238,9 +239,9 @@ enum class Ground { kUnknown, kCounts, kFree };
         if (!contact)
             continue;
         bool isFloor = self->mUsesBodyTest ? phys::IsFloor(&body->mNow, contact) : IsWalkable(contact);
-        EntityBase* other = contact->mEntity != phys::kNoHandle ? FindAliveEntity(world, contact->mEntity) : nullptr;
+        EntityBase* other = contact->mEntity != kNullHandle ? FindAliveEntity(world, contact->mEntity) : nullptr;
         const Params* params = other ? (const Params*)other->mParams : nullptr;
-        if (params && params->Get(0x70156B52) != phys::kNoHandle)
+        if (params && params->Get(0x70156B52) != kNullHandle)
             return Ground::kUnknown;
         if (!isFloor)
             continue;
@@ -257,11 +258,11 @@ enum class Ground { kUnknown, kCounts, kFree };
     u32 entity = box->mEntity;
     Vec3 min = {box->mMin.x + 0.0f, box->mMin.y + 0.0f, box->mMin.z + kInset};
     Vec3 max = {box->mMax.x, box->mMax.y, box->mMax.z + kMinusInset};
-    u32 unk50 = *(u32*)((u8*)box + 0x40);
+    u32 unk50 = box->mUnk40;
     SharedBox* made = (SharedBox*)operator new(sizeof(SharedBox), kTag, nullptr);
     made->mVtable = gShapeVtable;
     made->mRefCount = 1;
-    made->mBody = phys::kNoHandle;
+    made->mBody = kNullHandle;
     made->mEntity = entity;
     made->mCtrlVtable = gSharedBoxVtable;
     made->mVtable = gBoxVtable;
@@ -282,7 +283,7 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     if (!target)
         return true;
     u32 id = target->mProps->mId;
-    if (id == 0x1344B4AA)
+    if (id == kNoNameHash)
         return true;
     if (!HasWeight(GetTables(world)->mWeights, id))
         return true;
@@ -303,11 +304,11 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     }
     phys::Body* body;
     {
-        u32 handle = self->mParams->Get(0x21C57D2B);
-        if (handle == phys::kNoHandle)
-            handle = self->mParams->Get2(0x0FBBDACD);
-        EntityBase* entity = handle != phys::kNoHandle ? FindAliveEntity(world, handle) : nullptr;
-        body = entity && ((Entity*)entity)->GetTypeId2() == 0x0FBBDACD ? ((Entity*)entity)->GetBody(world) : nullptr;
+        u32 handle = self->mParams->Get(kTypeCharacterPhysics);
+        if (handle == kNullHandle)
+            handle = self->mParams->Get2(kMoverClass);
+        EntityBase* entity = handle != kNullHandle ? FindAliveEntity(world, handle) : nullptr;
+        body = entity && ((Entity*)entity)->GetTypeId2() == kMoverClass ? ((Entity*)entity)->GetBody(world) : nullptr;
     }
     ShapeEntity* shapeEntity = (ShapeEntity*)FindTyped(world, self->mParams->Get(0x647EFCCA), 0x647EFCCA);
     if (!shapeEntity)
@@ -322,13 +323,13 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     memcpy(&from, params->mTransform, sizeof(from));
     if (EntityBase* anchor = FindTypedEntity(world, params->Get(0x0AB8E103), 0x0AB8E103))
         memcpy(&from, &((Anchor*)anchor)->mTransform, sizeof(from));
-    if (CastShape(physics, shape.mPtr, &from, self->mCollidesWith, self->mBodyGroups, phys::kNoHandle, &phys::kDown,
+    if (CastShape(physics, shape.mPtr, &from, self->mCollidesWith, self->mBodyGroups, kNullHandle, &phys::kDown,
                   &distance, &result) == phys::kFree)
         return false;
     ViewFlags* flags = GetTables(world)->mView->mFlags;
     bool isStrict = flags && (flags->mFlags & 0x60);
     for (ContactPair *it = result.mContacts.mData, *end = it + result.mContacts.mCount; it != end; ++it) {
-        Contact* contact = it->mSides[0].mBody != phys::kNoHandle ? &it->mSides[0] : &it->mSides[1];
+        Contact* contact = it->mSides[0].mBody != kNullHandle ? &it->mSides[0] : &it->mSides[1];
         const Vec3& normal = contact->mHasFaceNormal ? contact->mFaceNormal : contact->mNormal;
         u32 type = contact->mSurface.mType;
         if (type == phys::gSurfaceNotWalkableB.mType)

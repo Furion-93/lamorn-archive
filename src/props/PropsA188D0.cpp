@@ -4,7 +4,7 @@
 
 struct PropsA188D0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     IdAndGuid mEnumSlot;  // 0x1C
 };
 
@@ -21,7 +21,7 @@ void ReadPropsA188D0(PropsA188D0* p, CInputStream& in) __asm__("Fn_7100A188D0");
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x9E3736E2:  // 3de68af9.EnumSlot

@@ -14,32 +14,32 @@ struct Data {
     Quad mValue;  // 0x10
 };
 
-struct Src73BFB8 {
+struct Src {
     u8 _00[0x10];
     const Data* mData;      // 0x10
     u8 _18[8];
     const Holder* mHolder;  // 0x20
 };
 
-struct Dst73BFB8 {
+struct Dst {
     u8 _00[0xCC];
     Quad mA2;  // 0xCC
     Quad mB2;  // 0xDC
     Quad mA;   // 0xEC
     Quad mB;   // 0xFC
 
-    void Set(const Src73BFB8* src);   // 0x710073BFB8
-    void Set2(const Src73BFB8* src);  // 0x710073C234
+    void Set(const Src* src) __asm__("_ZN9Dst73BFB83SetEPK9Src73BFB8");    // 0x710073BFB8
+    void Set2(const Src* src) __asm__("_ZN9Dst73BFB84Set2EPK9Src73BFB8");  // 0x710073C234
 };
 
 // 0x710073BFB8
-void Dst73BFB8::Set(const Src73BFB8* src) {
+void Dst::Set(const Src* src) {
     mA = src->mData->mValue;
     mB = *QuadOf(src->mHolder);
 }
 
 // 0x710073C234
-void Dst73BFB8::Set2(const Src73BFB8* src) {
+void Dst::Set2(const Src* src) {
     mA2 = src->mData->mValue;
     mB2 = *QuadOf(src->mHolder);
 }

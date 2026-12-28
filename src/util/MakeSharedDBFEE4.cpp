@@ -29,14 +29,14 @@ template <u32 Tag, u8* Vtable, u8* ObjectVtable>
     return r;
 }
 
-extern u8 kVtableDBFEE4[] __asm__("g_7101785D50");        // 0x7101785D50
-extern u8 kObjectVtableDBFEE4[] __asm__("g_7101785D80");  // 0x7101785D80
+extern u8 kVtable[] __asm__("g_7101785D50");        // 0x7101785D50
+extern u8 kObjectVtable[] __asm__("g_7101785D80");  // 0x7101785D80
 
 ShapeShared MakeSharedTaggedDBFEE4(const u8* self) __asm__("_Z22MakeSharedTaggedDBFEE4PKh");  // 0x7100DBFEE4
 
 // 0x7100DBFEE4
 ShapeShared MakeSharedTaggedDBFEE4(const u8* self) {  // hot
-    return MakeSharedTagged<'DOLM', kVtableDBFEE4, kObjectVtableDBFEE4>(self);
+    return MakeSharedTagged<'DOLM', kVtable, kObjectVtable>(self);
 }
 
 extern u8 kVtable7C5A44[] __asm__("g_7101822550");        // 0x7101822550

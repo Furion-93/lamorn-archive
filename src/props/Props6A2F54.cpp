@@ -3,36 +3,27 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71006A3120(CInputStream& in) __asm__("Fn_71006A3120");
+AllocSize MeasureProps6A3120(CInputStream& in) __asm__("Fn_71006A3120");
 AllocSize Fn_71006A32C4(CInputStream& in) __asm__("Fn_71006A32C4");
 
 AllocSize MeasureProps6A2F54(CInputStream& in) __asm__("Fn_71006A2F54");
 
 // 0x71006A2F54
-AllocSize MeasureProps6A2F54(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps6A2F54(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x6D15946E:
-            r = Fn_71006A32C4(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(Fn_71006A32C4(in));  // count 1000000
             break;
         case 0xBF268605:
-            r = Fn_71006A3120(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps6A3120(in));  // count 1000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 3999
             break;
         }
     }

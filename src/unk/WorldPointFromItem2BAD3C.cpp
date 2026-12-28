@@ -18,7 +18,7 @@
         }  // count 100000
     }
     if (found)
-        r = MulPoint(found->mFrame, mPos);
+        r = TransformPoint(found->mFrame, mPos);
     else
         r = mPos;
     return r;

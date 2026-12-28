@@ -3,7 +3,7 @@
 #include "stream/PropertyReaders.h"
 
 struct Props76C5C4 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
 };
 
 void ReadProps76C5C4(Props76C5C4* p, CInputStream& in);
@@ -20,7 +20,7 @@ void ReadProps76C5C4(Props76C5C4* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         default:

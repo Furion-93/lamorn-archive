@@ -6,16 +6,16 @@ void ReadProps91D444(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props91D270 {
     u8 _00[0x8];
-    u8 mUnk08[0xA0];  // 0x08
-    f32 mUnkA8;       // 0xA8
-    f32 mUnkAC;       // 0xAC
-    f32 mUnkB0;       // 0xB0
-    f32 mUnkB4;       // 0xB4
-    bool mUnkB8;      // 0xB8
-    bool mUnkB9;      // 0xB9
-    bool mUnkBA;      // 0xBA
-    bool mUnkBB;      // 0xBB
-    bool mUnkBC;      // 0xBC
+    u8 mProps08[0xA0];  // 0x08
+    f32 mUnkA8;         // 0xA8
+    f32 mUnkAC;         // 0xAC
+    f32 mUnkB0;         // 0xB0
+    f32 mUnkB4;         // 0xB4
+    bool mUnkB8;        // 0xB8
+    bool mUnkB9;        // 0xB9
+    bool mUnkBA;        // 0xBA
+    bool mUnkBB;        // 0xBB
+    bool mUnkBC;        // 0xBC
 };
 
 void ReadProps91D270(Props91D270* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710091D270");
@@ -28,7 +28,7 @@ void ReadProps91D270(Props91D270* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 4471
         switch (id) {  // count 4471
         case 0x71C6BCEF:
-            ReadProps91D444(&p->mUnk08, in, scope);
+            ReadProps91D444(&p->mProps08, in, scope);
             break;
         case 0x48A561E5:
             ReadFloat(&p->mUnkA8, in, scope);

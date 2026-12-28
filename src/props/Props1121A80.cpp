@@ -6,11 +6,11 @@ void ReadProps4B0F58(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props1121A80 {
     u8 _00[0x8];
-    u8 mUnk08[0x30];  // 0x08
-    f32 mUnk38;       // 0x38
-    f32 mUnk3C;       // 0x3C
-    f32 mUnk40;       // 0x40
-    f32 mUnk44;       // 0x44
+    u8 mProps08[0x30];  // 0x08
+    f32 mUnk38;         // 0x38
+    f32 mUnk3C;         // 0x3C
+    f32 mUnk40;         // 0x40
+    f32 mUnk44;         // 0x44
 };
 
 void ReadProps1121A80(Props1121A80* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101121A80");
@@ -23,7 +23,7 @@ void ReadProps1121A80(Props1121A80* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x2A606AEE:
-            ReadProps4B0F58(&p->mUnk08, in, scope);  // count 10000
+            ReadProps4B0F58(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x6303E4F2:
             ReadFloat(&p->mUnk38, in, scope);  // count 10000

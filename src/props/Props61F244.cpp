@@ -3,12 +3,12 @@
 #include "stream/PropertyCurve.h"
 
 struct Props61F244 {
-    StreamCurve mUnk00;  // 0x00
-    f32 mUnk30;          // 0x30
-    f32 mUnk34;          // 0x34
-    bool mUnk38;         // 0x38
-    bool mUnk39;         // 0x39
-    bool mUnk3A;         // 0x3A
+    StreamCurve mCurve00;  // 0x00
+    f32 mUnk30;            // 0x30
+    f32 mUnk34;            // 0x34
+    bool mUnk38;           // 0x38
+    bool mUnk39;           // 0x39
+    bool mUnk3A;           // 0x3A
 };
 
 void ReadProps61F244(Props61F244* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadProps61F244(Props61F244* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x72D6E328:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 1000
             break;  // count 1000
         case 0x20B9C365:
             ReadFloat(&p->mUnk30, in, scope);  // count 444

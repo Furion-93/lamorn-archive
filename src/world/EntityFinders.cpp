@@ -2,6 +2,7 @@
 // and the expected type id). One instance per type; names are guesses. The ones that ask the type
 // once are generated from src/shapes/ParamTypedEntity.h, the ones that ask it twice (252 bytes) from
 // src/shapes/ParamTypedEntityTwice.h (ParamSet::GetCounted gives the original's key search).
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "shapes/ParamTypedEntity.h"
@@ -36,7 +37,7 @@ EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world);  // 0x
 
 // 0x71006385F4
 EntityBase* FindEntity6385F4(const ParamSet& params, EntityWorld* world) {  // hot
-    return FindParamEntity(params, world, 0xA60A6693);  // inline FindParamEntity
+    return FindParamEntity(params, world, kTypeMoveState);  // inline FindParamEntity
 }
 
 // 0x71005F03CC
@@ -46,7 +47,7 @@ EntityBase* FindEntity5F03CC(const ParamSet& params, EntityWorld* world) {  // h
 
 // 0x710041D7DC
 EntityBase* FindEntity41D7DC(const ParamSet& params, EntityWorld* world) {  // hot
-    return FindParamEntity(params, world, 0xBDE4AB05);  // inline FindParamEntity
+    return FindParamEntity(params, world, kTypeHealth);  // inline FindParamEntity
 }
 
 // 0x710035F740
@@ -56,7 +57,7 @@ EntityBase* FindEntity35F740(const ParamSet& params, EntityWorld* world) {  // h
 
 // 0x7100675928
 EntityBase* FindEntity675928(const ParamSet& params, EntityWorld* world) {  // hot
-    return FindParamEntity(params, world, 0xCEAFD99C);  // inline FindParamEntity
+    return FindParamEntity(params, world, kTypeTargetPoints);  // inline FindParamEntity
 }
 
 // 0x71005D6444
@@ -71,20 +72,20 @@ EntityBase* FindEntity5835A0(const ParamSet& params, EntityWorld* world) {  // h
 
 // 0x710071439C
 EntityBase* FindEntity71439C(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x1F969D66);  // inline GetCounted
+    u32 handle = params->GetCounted(kTypeDamageShield);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x1F969D66)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != kTypeDamageShield)                                                 // count 10
         e = nullptr;
     return e;
 }
 
 // 0x71006877DC
 EntityBase* FindEntity6877DC(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0xBDE4AB05);  // inline GetCounted
+    u32 handle = params->GetCounted(kTypeHealth);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0xBDE4AB05)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != kTypeHealth)                                                       // count 10
         e = nullptr;
     return e;
 }
@@ -93,18 +94,18 @@ EntityBase* FindEntity6877DC(const ParamSet* params, EntityWorld* world) {  // h
 EntityBase* FindEntity67E474(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x86692789);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x86692789)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x86692789)                                                        // count 10
         e = nullptr;
     return e;
 }
 
 // 0x710067E060
 EntityBase* FindEntity67E060(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x6548CFCC);  // inline GetCounted
+    u32 handle = params->GetCounted(kTypeDamageParts);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x6548CFCC)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != kTypeDamageParts)                                                  // count 10
         e = nullptr;
     return e;
 }
@@ -113,8 +114,8 @@ EntityBase* FindEntity67E060(const ParamSet* params, EntityWorld* world) {  // h
 EntityBase* FindEntity638300(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x0AE5B877);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x0AE5B877)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x0AE5B877)                                                        // count 10
         e = nullptr;
     return e;
 }
@@ -123,8 +124,8 @@ EntityBase* FindEntity638300(const ParamSet* params, EntityWorld* world) {  // h
 EntityBase* FindEntity5F04C8(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x52BFD9AD);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x52BFD9AD)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x52BFD9AD)                                                        // count 10
         e = nullptr;
     return e;
 }
@@ -133,8 +134,8 @@ EntityBase* FindEntity5F04C8(const ParamSet* params, EntityWorld* world) {  // h
 EntityBase* FindEntity51CEC0(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x3175DF36);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x3175DF36)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x3175DF36)                                                        // count 10
         e = nullptr;
     return e;
 }
@@ -143,8 +144,8 @@ EntityBase* FindEntity51CEC0(const ParamSet* params, EntityWorld* world) {  // h
 EntityBase* FindEntity360C68(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x986AD9EA);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x986AD9EA)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x986AD9EA)                                                        // count 10
         e = nullptr;
     return e;
 }
@@ -161,7 +162,7 @@ EntityBase* FindEntity5FB7BC(const ParamSet& params, EntityWorld* world) {  // h
 
 // 0x71004758B0
 EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, params.Lookup(0x7DB10F4C), 0x7DB10F4C);
+    return FindTypedEntityOnce(world, params.Lookup(kTypeRestarter), kTypeRestarter);
 }
 
 // the type asked once
@@ -181,8 +182,8 @@ EntityBase* ParamEntityA95EF0(const ParamSet* params, EntityWorld* world);  // 0
 EntityBase* ParamEntityA95EF0(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x0C7DA72D);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x0C7DA72D)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x0C7DA72D)                                                        // count 10
         e = nullptr;
     return e;
 }
@@ -193,8 +194,8 @@ EntityBase* ParamEntityA06260(const ParamSet* params, EntityWorld* world);  // 0
 EntityBase* ParamEntityA06260(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x01F84AC1);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x01F84AC1)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x01F84AC1)                                                        // count 10
         e = nullptr;
     return e;
 }
@@ -205,8 +206,8 @@ EntityBase* ParamEntityF7CAC0(const ParamSet* params, EntityWorld* world);  // 0
 EntityBase* ParamEntityF7CAC0(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xC062FD1A);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0xC062FD1A)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0xC062FD1A)                                                        // count 10
         e = nullptr;
     return e;
 }

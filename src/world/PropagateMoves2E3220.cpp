@@ -5,6 +5,7 @@
 // Status M: equiv covers 83 % / 83 % with 0 differences and no notes.
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
 #include "world/Spawner.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
@@ -44,14 +45,12 @@ struct SpawnedEntity : MatrixOwner {
 
 struct World;
 
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
-static constexpr u32 kChildrenClass = 0xD645278A;  // the component of an entity whose children move with it
-static constexpr u32 kLinkParent = 0x54454D50;     // 'TEMP'
+static constexpr u32 kLinkParent = 'TEMP';
 
 u32 FindLinkedTarget(CEntityComponent* self, World* objects, u32 kind)
     __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
-void GrowSet(HandleSet* set) __asm__("Fn_71001F43E4");
-void PushSet(HandleSet* set, const u32* handle) __asm__("Fn_710026DFF8");
+void MakeRoomForOne(HandleSet* set) __asm__("Fn_71001F43E4");
+void AddHandle(HandleSet* set, const u32* handle) __asm__("Fn_710026DFF8");
 void InsertSet(HandleSet* set, u32* pos, const u32* end, const u32* begin) __asm__("Fn_71002E3B98");
 EntityBase* FindChildrenComponent(SpawnedEntity* entity, EntityWorld* world) __asm__("Fn_71002E3940");
 EntityBase* CastEntity(EntityBase* component) __asm__("_Z16CastEntity2E38F8P10EntityBase");
@@ -65,10 +64,10 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 }
 
 [[gnu::always_inline]] static inline SpawnedEntity* FindEntity(const EntityEntry* table, u32 handle) {
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* component = table[handle & 0x1FFFF].mEntity;
-    if (!component || component->mHandle != handle || (component->mFlags & 6) != 2)
+    EntityBase* component = table[SlotOf(handle)].mEntity;
+    if (!component || component->mHandle != handle || !IsAlive(component))
         return nullptr;
     return EntityOf(component);
 }
@@ -91,8 +90,8 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 }
 
 [[gnu::always_inline]] static inline void Push(HandleSet* set, const u32& handle) {
-    GrowSet(set);
-    PushSet(set, &handle);
+    MakeRoomForOne(set);
+    AddHandle(set, &handle);
 }
 
 [[gnu::always_inline]] static inline u32 Pop(HandleSet* set) {
@@ -111,14 +110,14 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
         if (Contains(roots->mData, roots->mData + roots->mCount, parent))
             return;
         if (!Contains(spawned->mData, spawned->mData + spawned->mCount, parent)) {
-            if (entity->GetComponent(kChildrenClass) != kNoHandle &&
+            if (entity->GetComponent(kTypeEmptyGroup) != kNullHandle &&
                 !Contains(roots->mData, roots->mData + roots->mCount, entity->GetId()))
                 Push(roots, entity->GetId());
             return;
         }
-        if (parent == kNoHandle)
+        if (parent == kNullHandle)
             return;
-        EntityBase* component = world->mEntries[parent & 0x1FFFF].mEntity;
+        EntityBase* component = world->mEntries[SlotOf(parent)].mEntity;
         if (!component || component->mHandle != parent || (component->mFlags & 7) == 4)
             return;
         entity = EntityOf(component);
@@ -167,7 +166,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) {
             if (!child)
                 continue;
             MoveWithParent(child, parent);
-            if (child->GetComponent(kChildrenClass) != kNoHandle)
+            if (child->GetComponent(kTypeEmptyGroup) != kNullHandle)
                 Push(&work, child->GetId());
         }
     }

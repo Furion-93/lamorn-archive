@@ -2,6 +2,7 @@
 // are guesses.
 // Without a value mValue stays unset (the original returns whatever d0 holds; Evaluate reads it only when both
 // operands are valid). equiv with the states of tools/synth/ConditionOperand38B33C.py: equal, 99 % covered.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/BoolSwitchComponent.h"
 #include "ui/ConditionComponent.h"
@@ -30,6 +31,12 @@ u64 FindSceneCounter(SceneCalls* scene, StateContext* ctx, const SceneCounterId*
 
 namespace {
 
+// component 0x528C1159
+struct NumberComponent : CEntityComponent {
+    u8 _28[0x38 - 0x28];
+    u32 mNumber;  // 0x38
+};
+
 inline OperandValue GetCounter(CEntityComponent* self, StateContext* ctx, const SceneCounterId* id) {
     u64 found = FindSceneCounter(self->mEntity->calls, ctx, id);
     OperandValue value;
@@ -52,29 +59,29 @@ OperandValue ConditionClause::GetOperand(StateContext* ctx, CEntityComponent* se
     case kSourceLinked + 1:
     case kSourceLinked + 2:
     case kSourceLinked + 3: {
-        if (linked == 0xFFFFFFFF)
+        if (linked == kNullHandle)
             break;
-        EntityBase* e = ((EntityWorld*)ctx)->mEntries[linked & 0x1FFFF].mEntity;
-        if (!e || e->mHandle != linked || (e->mFlags & 6) != 2)
+        EntityBase* e = ((EntityWorld*)ctx)->mEntries[SlotOf(linked)].mEntity;
+        if (!e || e->mHandle != linked || !IsAlive(e))
             break;
         switch ((s32)e->GetTypeId()) {
-        case 0x05DD288E:  // CBoolSwitchComponent
-            if (e->GetTypeId() == 0x05DD288E)
+        case kTypeBoolSwitch:  // CBoolSwitchComponent
+            if (e->GetTypeId() == kTypeBoolSwitch)
                 value = ((CBoolSwitchComponent*)e)->mValue ? 1.0 : 0.0, valid = true;
             break;
-        case (s32)0xA7DB53C1:  // CIntCounterComponent
-            if (e->GetTypeId() == 0xA7DB53C1)
+        case (s32)kTypeIntCounter:  // CIntCounterComponent
+            if (e->GetTypeId() == kTypeIntCounter)
                 value = ((CIntCounterComponent*)e)->mValue, valid = true;
             break;
-        case (s32)0xD855B36E:  // CFloatValueComponent
+        case (s32)kTypeFloatValue:  // CFloatValueComponent
             if (CFloatValueComponent* number = CastToFloatValue(e))
                 value = number->mValue, valid = true;
             break;
         case 0x528C1159:
             if ((e = CastTo528C1159(e)))
-                value = *(u32*)((u8*)e + 0x38), valid = true;
+                value = ((NumberComponent*)e)->mNumber, valid = true;
             break;
-        case 0x5445F685:  // CEnumSelectorComponent
+        case kTypeEnumSelector:  // CEnumSelectorComponent
             if (CEnumSelectorComponent* selector = CastToEnumSelector(e))
                 value = selector->GetSelectedValue(), valid = true;
             break;
@@ -82,7 +89,7 @@ OperandValue ConditionClause::GetOperand(StateContext* ctx, CEntityComponent* se
             if ((e = CastTo91C301A5(e)))
                 value = GetOwnCounter(e, ctx), valid = true;
             break;
-        case (s32)0x9E8A4940:  // CTimerComponent
+        case (s32)kTypeTimer:  // CTimerComponent
             if (CTimerComponent* timer = CastToTimer(e))
                 value = timer->GetRemaining(), valid = true;
             break;

@@ -6,12 +6,12 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsA46CB0 {
     u8 _00[0x8];
-    StreamCurve mUnk08;      // 0x08
-    StreamGuid mUnk38;       // 0x38
-    StreamGuid mUnk48;       // 0x48
+    StreamCurve mCurve08;    // 0x08
+    StreamGuid mAsset38;     // 0x38
+    StreamGuid mAsset48;     // 0x48
     StreamVec4 mUnk58;       // 0x58
-    u8 mUnk68[0x80];         // 0x68
-    StreamSharedRef mUnkE8;  // 0xE8
+    u8 mProps68[0x80];       // 0x68
+    StreamSharedRef mRefE8;  // 0xE8
     f32 mUnkF8;              // 0xF8
     f32 mUnkFC;              // 0xFC
     f32 mUnk100;             // 0x100
@@ -59,13 +59,13 @@ void ReadPropsA46CB0(PropsA46CB0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkF8, in, scope);
             break;
         case 0x4923FD93:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x1F25200E:
             ReadFloat(&p->mUnk110, in, scope);
             break;
         case 0x69B83C76:
-            ReadSharedRef(&p->mUnkE8, in, scope);
+            ReadSharedRef(&p->mRefE8, in, scope);
             break;
         case 0xAF6B3E0B:
             ReadFloat(&p->mUnk120, in, scope);
@@ -74,7 +74,7 @@ void ReadPropsA46CB0(PropsA46CB0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mAsset48 = tmp;
             }
             break;
         case 0x76179F4F:
@@ -84,7 +84,7 @@ void ReadPropsA46CB0(PropsA46CB0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk38 = tmp;
+                p->mAsset38 = tmp;
             }
             break;
         case 0xAA9E6257:
@@ -94,7 +94,7 @@ void ReadPropsA46CB0(PropsA46CB0* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk137, in, scope);
             break;
         case 0xA901A230:
-            ReadProps5BA474(&p->mUnk68, in, scope);
+            ReadProps5BA474(&p->mProps68, in, scope);
             break;
         case 0x3324A231:
             ReadBool(&p->mUnk135, in, scope);

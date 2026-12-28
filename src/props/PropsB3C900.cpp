@@ -2,31 +2,31 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71007A9510(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A9510");
+void ReadSharedList7A9510(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A9510");
 void Fn_7100851180(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100851180");
-void Fn_710087A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
+void ReadSharedList87A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
 void Fn_710087A570(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A570");
 void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct PropsB3C900 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];   // 0x08
-    u8 mUnk28[0x10];   // 0x28
-    u8 mUnk38[0x20];   // 0x38
-    u8 mUnk58[0x20];   // 0x58
-    IdAndGuid mUnk78;  // 0x78
-    u8 mUnk8C[0x8];    // 0x8C
-    f32 mUnk94;        // 0x94
-    f32 mUnk98;        // 0x98
-    f32 mUnk9C;        // 0x9C
-    f32 mUnkA0;        // 0xA0
-    f32 mUnkA4;        // 0xA4
-    f32 mUnkA8;        // 0xA8
-    f32 mUnkAC;        // 0xAC
-    f32 mUnkB0;        // 0xB0
-    f32 mUnkB4;        // 0xB4
-    bool mUnkB8;       // 0xB8
+    u8 mList08[0x20];     // 0x08
+    u8 mUnk28[0x10];      // 0x28
+    u8 mList38[0x20];     // 0x38
+    u8 mUnk58[0x20];      // 0x58
+    IdAndGuid mIdGuid78;  // 0x78
+    u8 mProps8C[0x8];     // 0x8C
+    f32 mUnk94;           // 0x94
+    f32 mUnk98;           // 0x98
+    f32 mUnk9C;           // 0x9C
+    f32 mUnkA0;           // 0xA0
+    f32 mUnkA4;           // 0xA4
+    f32 mUnkA8;           // 0xA8
+    f32 mUnkAC;           // 0xAC
+    f32 mUnkB0;           // 0xB0
+    f32 mUnkB4;           // 0xB4
+    bool mUnkB8;          // 0xB8
 };
 
 void ReadPropsB3C900(PropsB3C900* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B3C900");
@@ -42,7 +42,7 @@ void ReadPropsB3C900(PropsB3C900* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk78 = tmp;
+                p->mIdGuid78 = tmp;
             }
             break;
         case 0xB5CA9210:
@@ -52,10 +52,10 @@ void ReadPropsB3C900(PropsB3C900* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkA0, in, scope);
             break;
         case 0x9713D375:
-            Fn_71007A9510(&p->mUnk38, in, scope);
+            ReadSharedList7A9510(&p->mList38, in, scope);
             break;
         case 0x3B78BB5F:
-            ReadProperties450F94(&p->mUnk8C, in, scope);
+            ReadProperties450F94(&p->mProps8C, in, scope);
             break;
         case 0xB215735B:
             ReadBool(&p->mUnkB8, in, scope);
@@ -76,7 +76,7 @@ void ReadPropsB3C900(PropsB3C900* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100851180(&p->mUnk58, in, scope);
             break;
         case 0xDD9F1C2A:
-            Fn_710087A3A0(&p->mUnk08, in, scope);
+            ReadSharedList87A3A0(&p->mList08, in, scope);
             break;
         case 0xE07C2109:
             ReadFloat(&p->mUnkB4, in, scope);

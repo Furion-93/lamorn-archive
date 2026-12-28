@@ -2,8 +2,7 @@
 // tail moves down element by element (memcpy), the count becomes the new end. Returns first. Names
 // are guesses.
 #include "types.h"
-
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");  // memcpy (PLT)
+#include "util/Bytes.h"
 
 struct Elem {
     u8 mData[0x30];

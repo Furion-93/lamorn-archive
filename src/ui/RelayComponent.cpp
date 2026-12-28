@@ -1,10 +1,14 @@
 // build-flags: -fno-builtin-memcpy
 // CRelayComponent: see include/ui/RelayComponent.h.
-#include "ui/RelayComponent.h"
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 #include "ui/MessageRecord.h"
+#include "ui/RelayComponent.h"
 #include "ui/SendStateFrom.h"
+#include "util/NameHash.h"
 #include "util/SharedPtr.h"
 
 void QueueReserve(SenderQueue* queue) __asm__("Fn_710030B350");  // 0x710030B350, room for one more
@@ -16,10 +20,10 @@ void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, Sen
 CRelayComponent::~CRelayComponent() {}
 
 u32 CRelayComponent::GetType() const {
-    return 0x8FE0BFC9;
+    return kTypeRelay;
 }
 u32 CRelayComponent::GetClassType() const {
-    return 0x8FE0BFC9;
+    return kTypeRelay;
 }
 
 void PostToEntity(CEntityComponent* self, u32 message, ConnectionArgs* args)
@@ -86,7 +90,7 @@ void CRelayComponent::TriggerQueued(StateContext* ctx, SenderInfo* sender) {
 void CRelayComponent::TriggerAsReceived(StateContext* ctx, Message* msg) {
     u32 handle = msg->from;
     EntityBase* found = nullptr;
-    if (handle != 0xFFFFFFFF)
+    if (handle != kNullHandle)
         found = FindAliveEntity((EntityWorld*)ctx, handle);
     if (!found)
         return Trigger(ctx, &msg->sender);
@@ -157,8 +161,8 @@ struct LinkIter {
     LinkCursor mState;
 };
 
-void Advance(LinkQuery* q, LinkEntry** it, LinkEntry* end,
-                   LinkCursor* cur) __asm__("Fn_7100065950");  // 0x7100065950
+void FindLink(LinkQuery* q, LinkEntry** it, LinkEntry* end,
+              LinkCursor* cur) __asm__("Fn_7100065950");  // 0x7100065950
 
 struct Name {
     u8 _00[8];
@@ -193,7 +197,7 @@ struct OptLinkValue {
     it.mEnd = list->mData + list->mCount;
     it.mQuery = q;
     if (list->mCount != 0)
-        Advance(q, &it.mCur, it.mEnd, &it.mState);
+        FindLink(q, &it.mCur, it.mEnd, &it.mState);
     if (it.mCur == it.mEnd)
         return OptLinkValue();
     return OptLinkValue(LinkValue{it.mState.mResult, *(const NameRef*)it.mCur->mShared});
@@ -222,7 +226,7 @@ struct Object {
 struct Handle {
     u32 value;
 };
-Object* ResolveParamObject(Handle handle, void* world) __asm__(
+Object* FindEntityBehind(Handle handle, void* world) __asm__(
     "_Z24ResolveParamObject06289012Handle062890P11World062890");  // 0x7100062890
 
 struct Model {
@@ -263,11 +267,8 @@ struct Skeleton {
     u8* mData;  // 0x08: +0x18 -> +0x18 = the bone table
 };
 
-struct Matrix34 {
-    f32 m[3][4];
-};
 u32 PrepareSkeleton(Skeleton* skel) __asm__("Fn_71000A79A0");  // 0x71000A79A0
-Matrix34 NodeMatrix(const Skeleton* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");
+Matrix34 GetJointToWorld(const Skeleton* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");
 
 extern const u32 kParamDefault;  // 0x71013CE3C0
 
@@ -280,17 +281,13 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
     const u32* end = begin + obj->mLinkCount;
     const u32* it = begin;
     for (; it != end; ++it)
-        if (*it == 0xDF31EC16)
+        if (*it == kTypeImageWidget)
             break;
     const u32* handle = it == end ? &kParamDefault : &obj->mValues[it - begin];
-    auto* comp = (ModelComponent*)FindTypedEntityOnce(world, *handle, 0xDF31EC16);
+    auto* comp = (ModelComponent*)FindTypedEntityOnce(world, *handle, kTypeImageWidget);
     if (!comp)
         return nullptr;
     return comp->mModel;
-}
-
-static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return AudioVec3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
 // Like kMsgTrigger, but when the relay has a kLinkSender link the sender becomes the linked object with its
@@ -309,13 +306,13 @@ static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
     LinkQuery q;
     q.mList = &((LinkOwner*)mDef)->mLinks;
     q.mCtx = this;
-    q.mDb = (u8*)world + 0x38;
+    q.mDb = EntitiesOf(world);
     q.mKind = kLinkSender;
     q.mFilter = &filter;
     filter.mVtbl = vt_ActiveFilter;
     if (FirstLinked(&q).mHas) {
         OptLinkValue first = FirstLinked(&q);
-        Object* obj = ResolveParamObject(Handle{first.mHas ? first.mValue.mHandle : 0}, world);
+        Object* obj = FindEntityBehind(Handle{first.mHas ? first.mValue.mHandle : 0}, world);
         if (obj) {
             Matrix34 m;
             memcpy(&m, obj->mTransform, sizeof(m));
@@ -323,11 +320,11 @@ static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
             if (name && name->mLength != 0) {
                 if (Model* model = ModelOf(obj, world)) {
                     if (Skeleton* skel = model->GetSkeleton()) {
-                        u32 h = 0x811C9DC5;
+                        u32 h = kFnvStart;
                         s32 n = (s32)name->mLength;
                         const u8* p = name->mData;
                         for (s32 i = 0; i < n; i++)
-                            h = (h ^ p[i]) * 0x01000193;
+                            h = FnvStep(h, p[i]);
                         const BoneTable* table = *(BoneTable**)(*(u8**)(skel->mData + 0x18) + 0x18);
                         const u8* keys = table->mKeys;
                         u16 count = *(const u16*)keys;
@@ -337,11 +334,11 @@ static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
                                 s32 bone = table->mBones[i];
                                 if (bone != -1) {
                                     PrepareSkeleton(skel);
-                                    Matrix34 b = NodeMatrix(skel, bone);
+                                    Matrix34 b = GetJointToWorld(skel, bone);
                                     AudioVec3 x = NormalizedInline(AudioVec3{-b.m[0][0], -b.m[1][0], -b.m[2][0]});
                                     AudioVec3 zc{b.m[0][2], b.m[1][2], b.m[2][2]};
-                                    AudioVec3 y = NormalizedInline(Cross(x, zc));
-                                    AudioVec3 z = Cross(y, x);
+                                    AudioVec3 y = NormalizedInline(vec::Cross(x, zc));
+                                    AudioVec3 z = vec::Cross(y, x);
                                     m.m[0][0] = -x.x;
                                     m.m[0][1] = y.x;
                                     m.m[0][2] = z.x;

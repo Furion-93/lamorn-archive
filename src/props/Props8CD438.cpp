@@ -4,9 +4,9 @@
 
 struct Props8CD438 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;        // 0x08
+    IdAndGuid mIdGuid08;     // 0x08
     IdAndGuid mEnumSlot;     // 0x1C
-    IdAndGuid mUnk30;        // 0x30
+    IdAndGuid mIdGuid30;     // 0x30
     bool mReportOnActivate;  // 0x44
 };
 
@@ -23,7 +23,7 @@ void ReadProps8CD438(Props8CD438* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 810
                 ReadIdAndGuid(&tmp, in);  // count 810
-                p->mUnk08 = tmp;  // count 810
+                p->mIdGuid08 = tmp;  // count 810
             }
             break;  // count 810
         case 0xFC36FF57:  // ea6d58e8.EnumSlot
@@ -37,7 +37,7 @@ void ReadProps8CD438(Props8CD438* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0x8E36C064:  // SystemStateWatcher.ReportOnActivate

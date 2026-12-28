@@ -10,16 +10,16 @@ struct Elem {
 struct Bits;
 void ResetBits(Bits* self) __asm__("_Z15ResetBitsF3A204P10BitsF3A204");  // 0x7100F3A204
 
-struct ListF3A0B4 {
+struct List {
     u8 _00[0xE8];
     s32 mCount;    // 0xE8
     Elem* mElems;  // 0xF0
 
-    void ResetMatching(u64 key);  // 0x7100F3A0B4
+    void ResetMatching(u64 key) __asm__("_ZN10ListF3A0B413ResetMatchingEm");  // 0x7100F3A0B4
 };
 
 // 0x7100F3A0B4
-void ListF3A0B4::ResetMatching(u64 key) {
+void List::ResetMatching(u64 key) {
     if (mCount == 0)  // hot
         return;
     Elem* e = mElems;

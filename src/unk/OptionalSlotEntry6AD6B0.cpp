@@ -5,13 +5,13 @@
 
 struct EntrySlot;
 
-struct SlotEntry6AD6B0 {
+struct SlotEntry {
     EntrySlot* mSlots;         // 0x00
     TRef<RefCounted> mOwner;   // 0x08
     s32 mId;                   // 0x10
     u32 mSlot;                 // 0x14
 
-    SlotEntry6AD6B0(SlotEntry6AD6B0&& o)
+    SlotEntry(SlotEntry&& o)
         : mSlots(o.mSlots), mOwner(o.mOwner.mPtr, TRef<RefCounted>::Adopt{}) {
         o.mSlots = nullptr;
         o.mOwner.mPtr = &gNullResource;
@@ -31,24 +31,25 @@ struct SlotEntry6AD6B0 {
     }
 };
 
-struct OptionalSlotEntry6AD6B0;
-void AssignSlotEntry(OptionalSlotEntry6AD6B0* self, SlotEntry6AD6B0* v) __asm__("Fn_71006AD7E0");
+struct OptionalSlotEntry;
+void AssignSlotEntry(OptionalSlotEntry* self, SlotEntry* v) __asm__("Fn_71006AD7E0");
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
 
-struct OptionalSlotEntry6AD6B0 {
+struct OptionalSlotEntry {
     union {
-        SlotEntry6AD6B0 mValue;  // 0x00
+        SlotEntry mValue;  // 0x00
     };
     bool mHas;  // 0x18
 
-    OptionalSlotEntry6AD6B0& Set(SlotEntry6AD6B0* v);  // 0x71006AD6B0
+    OptionalSlotEntry& Set(SlotEntry* v)
+        __asm__("_ZN23OptionalSlotEntry6AD6B03SetEP15SlotEntry6AD6B0");  // 0x71006AD6B0
 };
 
 // 0x71006AD6B0
-OptionalSlotEntry6AD6B0& OptionalSlotEntry6AD6B0::Set(SlotEntry6AD6B0* v) {  // hot 100000
+OptionalSlotEntry& OptionalSlotEntry::Set(SlotEntry* v) {  // hot 100000
     if (mHas) {
         AssignSlotEntry(this, v);  // cold
     } else {

@@ -43,7 +43,18 @@ struct Connection {
     ConnectionArgs args;  // 0x30
 };
 
+// the connections of a component's definition, from 0x20 of it on
+struct ConnectionList {
+    u8 _00[0x10];
+    s32 mCount;         // 0x10
+    Connection* mData;  // 0x18
+
+    Connection* End() const { return mData + mCount; }
+};
+
 struct ComponentDef {
+    [[gnu::always_inline]] ConnectionList* GetConnections() { return (ConnectionList*)((u8*)this + 0x20); }
+
     u8 _00[0x30];
     s32 numConnections;       // 0x30
     Connection* connections;  // 0x38
@@ -51,22 +62,28 @@ struct ComponentDef {
 
 struct SceneCalls;
 
+// the table of all entities, 0x38 bytes into the world that a StateContext stands for
+struct EntityTable;
+[[gnu::always_inline]] inline EntityTable* EntitiesOf(void* world) { return (EntityTable*)((u8*)world + 0x38); }
+
 struct EntityInfo {
     u8 _00[0x18];
-    u32 id;  // 0x18, handle
-    u8 flags;  // 0x1C, as CEntityComponent::mFlags
+    u32 id;              // 0x18, handle
+    u8 flags;            // 0x1C, as CEntityComponent::mFlags
     u8 _1D[3];
-    EntityInfo* self;  // 0x20, where a component has its entity
+    EntityInfo* self;    // 0x20, where a component has its entity
     u8 _28[0x38 - 0x28];
-    const u8* ref;  // 0x38, 0x30 bytes
+    const u8* ref;       // 0x38, 0x30 bytes
     u8 _40[0x8C - 0x40];
-    u16 flags8C;  // 0x8C, 0x80: it may still get a script component
+    u16 flags8C;         // 0x8C, 0x80: it may still get a script component
     u8 _8E[2];
-    SceneCalls* calls;  // 0x90, the scene's queue of deferred calls
-    u8 _98[0x1A8 - 0x98];
-    u64 scope[2];  // 0x1A8, entities with the same scope see each other
-    u32 parent;    // 0x1B8, handle of the parent's component, -1 for none
-    u16 layer;     // 0x1BC
+    SceneCalls* calls;   // 0x90, the scene's queue of deferred calls
+    u8 _98[0xF8 - 0x98];
+    u8 renderers[0x10];  // 0xF8, a RendererList
+    u8 _108[0x1A8 - 0x108];
+    u64 scope[2];        // 0x1A8, entities with the same scope see each other
+    u32 parent;          // 0x1B8, handle of the parent's component, -1 for none
+    u16 layer;           // 0x1BC
 };
 
 class CEntityComponent {

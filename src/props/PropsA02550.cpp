@@ -5,8 +5,8 @@
 u32 ReadMappedEnumA02620(CInputStream& in) __asm__("_Z20ReadMappedEnumA02620R12CInputStream");
 
 struct PropsA02550 {
-    IdAndGuid mUnk00;  // 0x00
-    u32 mUnk14;        // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    u32 mUnk14;           // 0x14
 };
 
 void ReadPropsA02550(PropsA02550* p, CInputStream& in) __asm__("Fn_7100A02550");
@@ -22,7 +22,7 @@ void ReadPropsA02550(PropsA02550* p, CInputStream& in) __asm__("Fn_7100A02550");
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xA94A31DD:

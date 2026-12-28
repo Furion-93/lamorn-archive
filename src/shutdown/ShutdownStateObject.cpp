@@ -1,5 +1,6 @@
 // The shared state behind ShutdownGuard (src/main/ShutdownState.cpp): what InitShutdownState builds in
-// gShutdownStateStorage and DestroyShutdownState tears down. Names are guesses.
+// gShutdownStateStorage and DestroyShutdownState tears down. It is the system of the update jobs: UpdateJobSystem in
+// main/UpdateJobs.h is the same object as the code that runs the jobs sees it. Names are guesses.
 #include "jobs/Job.h"
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
@@ -10,7 +11,6 @@ void ReleaseRenderShaders();  // 0x7100D53F30
 extern u8 gShutdownFlag;  // 0x7101874440
 void SetShutdownFlag();     // 0x7100912188
 void ClearShutdownFlag();   // 0x7100DEB484
-
 
 // owns an AppResUnk90 (0x10 bytes)
 struct ShutdownUnk08Owner {
@@ -49,16 +49,16 @@ struct ShutdownLock {
     s32 mLocked;
 };
 
-// vtable address point 0x7101790D98
+// the job that wakes a worker for the update jobs, vtable address point 0x7101790D98
 class ShutdownJob : public JobBase {
 public:
     ShutdownJob();  // 0x71009121A0
 
-    s32 mUnk3C;  // 0x3C, in JobBase's tail padding
+    s32 mWorkerState;  // 0x3C, in JobBase's tail padding; 2: sleeping
 };
 SIZE_ASSERT(ShutdownJob, 0x40);
 
-// ring of 1024 entries of 0x38 bytes; what is left is dropped on destruction
+// UpdateJobQueue: ring of 1024 jobs of 0x38 bytes; what is left is dropped on destruction
 struct ShutdownRing {
     struct Entry {
         u8 unk00[0x38];
@@ -80,63 +80,65 @@ struct ShutdownRing {
     s32 mRead;
 };
 
-// 0x2000 bytes inline, a heap block when that is not enough
+// the items of a MemberSet: 0x400 pointers inline, a heap block when that is not enough
 struct ShutdownBuffer {
-    ShutdownBuffer() : mUnk2000(0), mHeap(nullptr), mData(mInline) {}
+    ShutdownBuffer() : mHeapSizes(0), mHeap(nullptr), mData(mInline) {}
     ~ShutdownBuffer() { Free(mHeap); }
 
     u8 mInline[0x2000];
-    u64 mUnk2000;
-    void* mHeap;   // 0x2008
-    void* mData;   // 0x2010
+    u64 mHeapSizes;  // 0x2000, count and capacity of the heap block
+    void* mHeap;     // 0x2008
+    void* mData;     // 0x2010
 };
 
 struct ShutdownState {
     ShutdownState()
-        : mUsers(1), mUnk28(1), mUnk2A(0), mUnk2C(0),
-          mUnk30(0), mUnk1E0B8(0), mUnk1E0BC(0), mUnk1E0C0(0), mUnk200E8(0), mUnk200EC(0), mUnk200F0(0) {
-        __atomic_store_n(&mUnk1C090, 0, __ATOMIC_RELAXED);
-        __atomic_store_n(&mUnk1C094, 0, __ATOMIC_RELAXED);
-        __atomic_store_n(&mUnk1C098, 0, __ATOMIC_RELAXED);
+        : mUsers(1), mEnabled(1), mUnk2A(0), mPending(0), mPendingSecond(0), mLateReleaseCount(0),
+          mLateReleaseOnHeap(0), mLateReleaseInlineCount(0), mRemovedCount(0), mRemovedOnHeap(0),
+          mRemovedInlineCount(0) {
+        __atomic_store_n(&mReleaseCount, 0, __ATOMIC_RELAXED);
+        __atomic_store_n(&mReleaseOnHeap, 0, __ATOMIC_RELAXED);
+        __atomic_store_n(&mReleaseInlineCount, 0, __ATOMIC_RELAXED);
     }
     [[gnu::always_inline]] ~ShutdownState() {
         ClearShutdownFlag();
         ReleaseRenderShaders();
     }
 
-    s32 mUsers;                   // 0x00
-    ShutdownUnk08Owner mUnk08;    // 0x08
+    s32 mUsers;                      // 0x00
+    ShutdownUnk08Owner mUnk08;       // 0x08
     TOwnerV<ShutdownObject> mUnk10;  // 0x10
     TOwnerV<ShutdownObject> mUnk18;  // 0x18
     TOwnerV<ShutdownObject> mUnk20;  // 0x20
-    u16 mUnk28;
-    u8 mUnk2A;
-    s32 mUnk2C;
-    s32 mUnk30;
-    ShutdownLock mLock34;         // 0x34
-    ShutdownJob mJob;             // 0x40
-    ShutdownRing mRingA;          // 0x80
-    ShutdownRing mRingB;          // 0xE088
-    s32 mUnk1C090;
-    u8 mUnk1C094;
-    s32 mUnk1C098;
-    ShutdownBuffer mBufferA;      // 0x1C0A0
-    s32 mUnk1E0B8;
-    u8 mUnk1E0BC;
-    s32 mUnk1E0C0;
-    ShutdownBuffer mBufferB;      // 0x1E0C8
-    ShutdownLock mLock200E0;      // 0x200E0
-    s32 mUnk200E8;
-    u8 mUnk200EC;
-    s32 mUnk200F0;
-    ShutdownBuffer mBufferC;      // 0x200F8
+    u16 mEnabled;                    // 0x28, only the first byte is known to be used
+    u8 mUnk2A;                       // 0x2A
+    s32 mPending;                    // 0x2C
+    s32 mPendingSecond;              // 0x30
+    ShutdownLock mReleaseLock;       // 0x34
+    ShutdownJob mWakeJob;            // 0x40
+    ShutdownRing mQueue;             // 0x80
+    ShutdownRing mSecondQueue;       // 0xE088
+    // three MemberSets, each as its counts and its items
+    s32 mReleaseCount;                 // 0x1C090
+    u8 mReleaseOnHeap;                 // 0x1C094
+    s32 mReleaseInlineCount;           // 0x1C098
+    ShutdownBuffer mReleaseItems;      // 0x1C0A0
+    s32 mLateReleaseCount;             // 0x1E0B8
+    u8 mLateReleaseOnHeap;             // 0x1E0BC
+    s32 mLateReleaseInlineCount;       // 0x1E0C0
+    ShutdownBuffer mLateReleaseItems;  // 0x1E0C8
+    ShutdownLock mRemovedLock;         // 0x200E0
+    s32 mRemovedCount;                 // 0x200E8
+    u8 mRemovedOnHeap;                 // 0x200EC
+    s32 mRemovedInlineCount;           // 0x200F0
+    ShutdownBuffer mRemovedItems;      // 0x200F8
 };
-OFFSET_ASSERT(ShutdownState, mJob, 0x40);
-OFFSET_ASSERT(ShutdownState, mRingB, 0xE088);
-OFFSET_ASSERT(ShutdownState, mBufferA, 0x1C0A0);
-OFFSET_ASSERT(ShutdownState, mBufferB, 0x1E0C8);
-OFFSET_ASSERT(ShutdownState, mLock200E0, 0x200E0);
-OFFSET_ASSERT(ShutdownState, mBufferC, 0x200F8);
+OFFSET_ASSERT(ShutdownState, mWakeJob, 0x40);
+OFFSET_ASSERT(ShutdownState, mSecondQueue, 0xE088);
+OFFSET_ASSERT(ShutdownState, mReleaseItems, 0x1C0A0);
+OFFSET_ASSERT(ShutdownState, mLateReleaseItems, 0x1E0C8);
+OFFSET_ASSERT(ShutdownState, mRemovedLock, 0x200E0);
+OFFSET_ASSERT(ShutdownState, mRemovedItems, 0x200F8);
 
 extern ShutdownState gShutdownStateStorage;  // 0x7101852318
 
@@ -158,7 +160,6 @@ void InitShutdownState() {
 void DestroyShutdownState(ShutdownState* state) {  // hot 1
     state->~ShutdownState();
 }
-
 
 // the request an object is built from (0x1A0 bytes) and the object that runs it
 struct ShutdownUnk08Request {

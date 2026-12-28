@@ -1,6 +1,7 @@
 // OmegaGriever and others: an empty record with factors, and adding a push to the speeds of a moving object.
 // Names are guesses.
-#include "types.h"
+#include "math/Constants.h"
+#include "math/Types.h"
 
 struct Record6CC158 {
     s32 mId;  // 0x00, -1
@@ -18,12 +19,6 @@ static constexpr Record6CC158::Range kDefaultRange = {0.0f, 1.0f};
 
 // 0x71006CC158
 Record6CC158::Record6CC158() : mId(-1), mRange(kDefaultRange), mC{}, mScaleX(1.0f), mScaleY(1.0f) {}
-
-extern const f32 kNearEpsilon;  // 0x71013BEE0C, 1e-4
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct MovingObject {
     u8 _00[8];

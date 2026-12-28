@@ -14,11 +14,11 @@ struct AttachedPart {
 };
 
 // 0x7100507A34, 0x710055868C, 0x71005072C4, 0x71003C29A0, 0x710042FD18
-void HandleACTV(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100507A34");
-void HandleICMP(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_710055868C");
-void HandleICTV(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_71005072C4");
-void HandleACMP(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_71003C29A0");
-void HandleBase(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_710042FD18");
+void HandleActivate(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100507A34");
+void HandleDeactivateComponent(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_710055868C");
+void HandleDeactivate(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_71005072C4");
+void HandleActivateComponent(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_71003C29A0");
+void BaseHandleMessage(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_710042FD18");
 
 struct Attachment {
     u8 mSlot[8];
@@ -35,17 +35,17 @@ struct Attachment {
                                                         Attachment* attachment) {
     switch (msg->id) {
     case 'ACMP':
-        return HandleACMP(self, arg, msg);
+        return HandleActivateComponent(self, arg, msg);
     case 'ACTV':
-        return HandleACTV(self, arg, msg);
+        return HandleActivate(self, arg, msg);
     case 'ICMP':
-        return HandleICMP(self, arg, msg);
+        return HandleDeactivateComponent(self, arg, msg);
     case 'ICTV':
-        return HandleICTV(self, arg, msg);
+        return HandleDeactivate(self, arg, msg);
     case 'XDEL':
         return attachment->Remove();
     default:
-        return HandleBase(self, arg, msg);
+        return BaseHandleMessage(self, arg, msg);
     }
 }
 

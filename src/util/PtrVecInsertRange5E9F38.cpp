@@ -7,16 +7,17 @@
 #include "memory/Alloc.h"
 #include "util/String.h"
 
-struct PtrVec5E9F38 {
+struct PtrVec {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     void** mData;   // 0x08
 
-    void InsertRange(void** pos, u64 n, void* const* src);  // 0x71005E9F38
+    void InsertRange(void** pos, u64 n, void* const* src)
+        __asm__("_ZN12PtrVec5E9F3811InsertRangeEPPvmPKS0_");  // 0x71005E9F38
 };
 
 // 0x71005E9F38
-[[gnu::cold]] void PtrVec5E9F38::InsertRange(void** pos, u64 n, void* const* src) {  // hot 1
+[[gnu::cold]] void PtrVec::InsertRange(void** pos, u64 n, void* const* src) {  // hot 1
     void** data = mData;
     u64 need = (s64)mCount + n;
     if (need > (u64)(s64)mCapacity) {

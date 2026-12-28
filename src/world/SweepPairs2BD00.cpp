@@ -5,6 +5,7 @@
 // guesses.
 // Status M: tools/synth/Fn2BD00.py, equiv.py --real --no-step-in --max-insns 200000 REAL-EQUAL (94 %), mutants
 // 22/24 caught (one not executed). Not covered: a heap block left in the pass, one rotation case.
+#include "game/EntityWorld.h"
 #include "util/Heap.h"
 #include "world/SweepBroadphase.h"
 
@@ -14,8 +15,6 @@ struct ColliderGroup {
 };
 
 extern const u32 kNoGroup __asm__("g_71013CE3C0");  // the id without a group
-
-struct ColliderWorld;
 
 struct Collider {
     virtual void Unk00();
@@ -32,17 +31,17 @@ struct Collider {
     virtual void Unk58();
     virtual void Unk60();
     virtual void Unk68();
-    virtual SweepAabb GetBox(ColliderWorld* world);  // 0x70
+    virtual SweepAabb GetBox(EntityWorld* world);  // 0x70
     virtual void Unk78();
     virtual void Unk80();
-    virtual void OnContact(ColliderWorld* world, Collider* other);  // 0x88
+    virtual void OnContact(EntityWorld* world, Collider* other);  // 0x88
     virtual void Unk90();
     virtual void Unk98();
     virtual const u32* GetLayers();  // 0xA0
     virtual void UnkA8();
     virtual void UnkB0();
     virtual void UnkB8();
-    virtual bool WantsContact(ColliderWorld* world, Collider* other);  // 0xC0
+    virtual bool WantsContact(EntityWorld* world, Collider* other);  // 0xC0
     virtual bool AlwaysActive();  // 0xC8
 
     u8 _08[0x10];
@@ -76,33 +75,14 @@ struct ColliderMap {
 struct ContactDelegates;
 struct ContactPass;
 // Init2D0B8 (0x710002D0B8): calls the delegates with (world, pass)
-void RunContactDelegates(ContactDelegates* self, ColliderWorld* world, ContactPass* pass) __asm__(
+void RunContactDelegates(ContactDelegates* self, EntityWorld* world, ContactPass* pass) __asm__(
     "_Z9Init2D0B8P8Obj2D0B8mmf");
 
-struct ColliderSlot {
-    Collider* mObject;
-    u64 _08;
-};
-
-struct ColliderWorld {
-    u8 _000000[0x570160];
-    ColliderSlot mSlots[0x18000];  // 0x570160, indexed by handle & 0x1FFFF
-    u8 _6F0160[0x18];
-    ColliderMap* mColliders;     // 0x6F0178
-    u8 _6F0180[0xE0];
-    ContactDelegates* mContactDelegates;      // 0x6F0260
-
-    [[gnu::always_inline]] Collider* Live(u32 handle) {
-        if (handle == 0xFFFFFFFF)
-            return nullptr;
-        Collider* obj = mSlots[handle & 0x1FFFF].mObject;
-        if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
-            return nullptr;
-        return obj;
-    }
-};
-static_assert(__builtin_offsetof(ColliderWorld, mColliders) == 0x6F0178);
-static_assert(__builtin_offsetof(ColliderWorld, mContactDelegates) == 0x6F0260);
+[[gnu::always_inline]] static inline Collider* FindAlive(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
+        return nullptr;
+    return (Collider*)FindAliveEntity(world, handle);
+}
 
 // an RBNode with the pair in its tail padding
 struct ContactPairNode {
@@ -126,11 +106,11 @@ struct HandleBits {
     u32 mWords[0xC00];
 
     [[gnu::always_inline]] bool Test(u32 id) const {
-        u32 i = id & 0x1FFFF;
+        u32 i = SlotOf(id);
         return mWords[i >> 5] >> (i & 31) & 1;
     }
     [[gnu::always_inline]] void Set(u32 id) {
-        u32 i = id & 0x1FFFF;
+        u32 i = SlotOf(id);
         mWords[i >> 5] |= 1u << (i & 31);
     }
 };
@@ -293,14 +273,14 @@ struct PairSet : SweepBroadphase {
 };
 
 // whether their shapes touch (a guess)
-bool AreTouching(ColliderWorld* world, Collider* a, Collider* b) __asm__("Fn_710002C600");
+bool AreTouching(EntityWorld* world, Collider* a, Collider* b) __asm__("Fn_710002C600");
 
 static constexpr u32 kColliderType = 0x3F069BE4;
 
-void FindContacts(PairSet* self, ColliderWorld* world) __asm__("Fn_710002BD00");
+void FindContacts(PairSet* self, EntityWorld* world) __asm__("Fn_710002BD00");
 
 // 0x710002BD00
-void FindContacts(PairSet* self, ColliderWorld* world) {
+void FindContacts(PairSet* self, EntityWorld* world) {
     HandleBits processed;
     __builtin_memset(&processed, 0, sizeof(processed));
     if (self->mPairs.root)
@@ -308,7 +288,7 @@ void FindContacts(PairSet* self, ColliderWorld* world) {
     self->mPairCount = 0;
     self->mPairs = {};
 
-    ColliderMap* map = world->mColliders;
+    ColliderMap* map = (ColliderMap*)world->mComponentTables;
     if (map->mCount != 0) {
         ColliderBucket* bucket = map->mBuckets;
         ColliderBucket* end = bucket + map->mCount;
@@ -339,11 +319,11 @@ void FindContacts(PairSet* self, ColliderWorld* world) {
                     SweepResult hits;
                     hits.mCount = 0;
                     SweepAabb box = collider->GetBox(world);
-                    self->Query((ObjectTable*)world, &hits, (const SweepQueryOwner*)collider, &box);
+                    self->Query(world, &hits, (const SweepQueryOwner*)collider, &box);
                     if (hits.mCount != 0) {
                         u32 group = collider->GroupId();
                         for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount;) {
-                            Collider* other = world->Live(*it);
+                            Collider* other = FindAlive(world, *it);
                             if (!other || other->GetTypeHash() != kColliderType) {
                                 ++it;
                                 continue;
@@ -357,7 +337,7 @@ void FindContacts(PairSet* self, ColliderWorld* world) {
                     }
                     u32 id = collider->mId;
                     for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount; ++it) {
-                        Collider* other = world->Live(*it);
+                        Collider* other = FindAlive(world, *it);
                         if (!other || other->GetTypeHash() != kColliderType)
                             continue;
                         u32 oid = other->mId;
@@ -390,6 +370,6 @@ void FindContacts(PairSet* self, ColliderWorld* world) {
     pass.mPairs = &self->mPool;
     pass.mUnk10 = 0;
     pass.mHeap = nullptr;
-    RunContactDelegates(world->mContactDelegates, world, &pass);
+    RunContactDelegates((ContactDelegates*)world->mRooms, world, &pass);
     HeapFree(pass.mHeap);
 }

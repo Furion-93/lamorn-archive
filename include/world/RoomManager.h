@@ -6,10 +6,11 @@
 // Target_IsInSameRoomAsTarget (it compares Room::mId) and from the function that stores the player's room in a saved
 // game (0x710082AF84, it asks the registry for the name). All names are guesses.
 #include "game/AssetRef.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "util/SharedPtr.h"
 
 struct CharacterList;
-struct EntityWorld;
 struct PositionSetOwner;  // world/PositionSet.h
 
 // id of the asset
@@ -130,12 +131,7 @@ struct RoomManager {
 OFFSET_ASSERT(RoomManager, mLists, 0x30);
 OFFSET_ASSERT(RoomManager, mPositionSetCount, 0x1068);
 
-// 0x6F0260 of every world
-struct RoomWorld {
-    u8 _00[0x6F0260];
-    RoomManager* mRooms;  // 0x6F0260
-};
-[[gnu::always_inline]] static inline RoomManager* RoomsOf(EntityWorld* world) { return ((RoomWorld*)world)->mRooms; }
+[[gnu::always_inline]] static inline RoomManager* RoomsOf(EntityWorld* world) { return world->mRooms; }
 
 // profile: _ZL8FindItemPK12IdItemGroupsj
 [[gnu::always_inline]] static inline TSharedPtr<Room> FindRoomByNumber(const RoomManager* rooms, u32 id) {
@@ -146,13 +142,13 @@ struct RoomWorld {
     return TSharedPtr<Room>();
 }
 
-// the component of an entity that stands for a room (class 0x83CC17AA)
+// the component of an entity that stands for a room (class kTypeRoomRef)
 struct RoomRefProps {
     u64 mUnk00;
     RoomId mRoom;  // 0x08
 };
 struct RoomRef {
-    static constexpr u32 kClass = 0x83CC17AA;
+    static constexpr u32 kClass = kTypeRoomRef;
     static constexpr u8 kActive = 0xD8;  // of the upper five bits of mFlags
 
     // the handle of another RoomRef, whose room should be there before this one
@@ -180,9 +176,9 @@ struct RoomRef {
 SIZE_ASSERT(RoomRef::Neighbor, 0x18);
 OFFSET_ASSERT(RoomRef, mNeighbors, 0xC0);
 
-// the component of a place that leads to another room (class 0x5B5FB670)
+// the component of a place that leads to another room (class kTypeRoomPortal)
 struct RoomPortal {
-    static constexpr u32 kClass = 0x5B5FB670;
+    static constexpr u32 kClass = kTypeRoomPortal;
 
     u8 _00[0x18];
     u32 mHandle;  // 0x18

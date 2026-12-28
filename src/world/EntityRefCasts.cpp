@@ -1,5 +1,6 @@
 // Casts of a non-null entity to one type (null unless GetTypeId matches). One instance per type;
 // names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 EntityBase* CastEntityRef7102CC(EntityBase* e);  // 0x71007102CC
@@ -20,7 +21,7 @@ EntityBase* CastEntityRef700458(EntityBase* e);  // 0x7100700458
 
 // 0x7100700458
 EntityBase* CastEntityRef700458(EntityBase* e) {
-    return e->GetTypeId() == 0x3DA7DA05 ? e : nullptr;
+    return e->GetTypeId() == kTypeTokenPool ? e : nullptr;
 }
 
 EntityBase* CastEntityRef6D3ACC(EntityBase* e);  // 0x71006D3ACC
@@ -34,7 +35,7 @@ EntityBase* CastEntityRef6CBD40(EntityBase* e);  // 0x71006CBD40
 
 // 0x71006CBD40
 EntityBase* CastEntityRef6CBD40(EntityBase* e) {
-    return e->GetTypeId() == 0xC0366DC7 ? e : nullptr;
+    return e->GetTypeId() == kTypeCoverPoint ? e : nullptr;
 }
 
 EntityBase* CastEntityRef6AD9D4(EntityBase* e);  // 0x71006AD9D4
@@ -76,7 +77,7 @@ EntityBase* CastEntityRef5DD7FC(EntityBase* e);  // 0x71005DD7FC
 
 // 0x71005DD7FC
 EntityBase* CastEntityRef5DD7FC(EntityBase* e) {
-    return e->GetTypeId() == 0x3DA7DA05 ? e : nullptr;
+    return e->GetTypeId() == kTypeTokenPool ? e : nullptr;
 }
 
 EntityBase* CastEntityRef5C24D8(EntityBase* e);  // 0x71005C24D8

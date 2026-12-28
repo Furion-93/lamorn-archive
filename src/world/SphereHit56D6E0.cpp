@@ -1,16 +1,13 @@
 // Whether there is floor under an entity: a sphere at its height above its position, a bit smaller than that height, is
 // swept down by `distance` and touches something that one can stand on by its surface type or by its slope. Names are
 // guesses.
+#include "game/EntityWorld.h"
 #include "physics/Physics.h"
 
 using namespace phys;
 
 extern const f32 kRadiusPart __asm__("g_71013BE988");  // 0x71013BE988
 
-struct GameWorld {
-    u8 _000[0x6F02B8];
-    World* mPhysics;  // 0x6F02B8
-};
 struct Transform {
     u8 _00[0x3C];
     Vec3 mPos;  // 0x3C
@@ -34,7 +31,6 @@ struct Owner {
     u64 mCollidesWith;  // 0xFA8
 };
 
-void CreatePhysics(GameWorld* world) __asm__("Fn_710017316C");   // 0x710017316C
 bool IsFlatEnough(const Vec3* normal) __asm__("Fn_710056D9D0");  // 0x710056D9D0, kMinFloorUp only
 
 [[gnu::always_inline]] inline bool IsWalkable(const Contact* contact) {
@@ -46,10 +42,10 @@ bool IsFlatEnough(const Vec3* normal) __asm__("Fn_710056D9D0");  // 0x710056D9D0
     return contact->mNormal.y > kMinFloorUp;
 }
 
-bool SphereHit(Owner* owner, GameWorld* world, f32 distance) __asm__("fn_710056D6E0");
+bool SphereHit(Owner* owner, EntityWorld* world, f32 distance) __asm__("fn_710056D6E0");
 
 // 0x710056D6E0
-bool SphereHit(Owner* owner, GameWorld* world, f32 distance) {  // hot
+bool SphereHit(Owner* owner, EntityWorld* world, f32 distance) {  // hot
     TestSphere sphere;
     CastResult result;
     f32 height = owner->mTuning->mHeight;
@@ -57,19 +53,19 @@ bool SphereHit(Owner* owner, GameWorld* world, f32 distance) {  // hot
     f32 side = height * 0.0f;
     Vec3 center = {side + pos.x, height + pos.y, side + pos.z};
     f32 radius = height * kRadiusPart;
-    World* physics = world->mPhysics;
+    World* physics = world->GetPhysics();
     if (!physics) {
         CreatePhysics(world);       // cold
-        physics = world->mPhysics;  // cold
+        physics = world->GetPhysics();  // cold
     }
-    sphere.Init(kNoHandle, center, radius);
-    CastShape(physics, sphere.AsShape(), &kIdentity, owner->mCollidesWith, owner->mBodyGroups, kNoHandle, &kDown,
+    sphere.Init(kNullHandle, center, radius);
+    CastShape(physics, sphere.AsShape(), &kIdentity, owner->mCollidesWith, owner->mBodyGroups, kNullHandle, &kDown,
               &distance, &result);
 
     for (ContactPair* it = result.mContacts.begin(); it != result.mContacts.end(); ++it) {
         Contact* contact = &it->mSides[0];
-        if (!(it->mSides[0].mEntity != kNoHandle))  // cold
-            contact = &it->mSides[1];               // cold
+        if (!(it->mSides[0].mEntity != kNullHandle))  // cold
+            contact = &it->mSides[1];                 // cold
         if (IsWalkable(contact) || IsFlatEnough(&contact->mNormal))
             return true;
     }

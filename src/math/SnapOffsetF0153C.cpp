@@ -14,16 +14,16 @@ struct Entry {
     f32 mValue;               // 0x3C
 };
 
-struct OwnerF0153C {
+struct Owner {
     u8 mUnk00[0x40];
     s32 mCount;        // 0x40
     Entry** mEntries;  // 0x48
 
-    f32 SnapOffset(s32 level, f32 key);  // 0x7100F0153C
+    f32 SnapOffset(s32 level, f32 key) __asm__("_ZN11OwnerF0153C10SnapOffsetEif");  // 0x7100F0153C
 };
 
 // 0x7100F0153C
-[[gnu::cold]] f32 OwnerF0153C::SnapOffset(s32 level, f32 key) {
+[[gnu::cold]] f32 Owner::SnapOffset(s32 level, f32 key) {
     Entry** it = mEntries;
     Entry** end = it + mCount;
     if (it != end) {

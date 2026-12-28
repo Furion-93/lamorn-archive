@@ -2,6 +2,7 @@
 // kept, the number of changes and the length of the current run are held within limits from tables
 // indexed by the probability in percent. Names are guesses.
 #include "types.h"
+#include "util/Random.h"
 
 namespace b5 {
 
@@ -32,7 +33,7 @@ bool NextShuffledBool(f32 p, bool* history, u32* seed) {
         index = percent - 1;
     else
         index = 0;  // cold
-    *seed = *seed * 0x41C64E6D + 0x3039;
+    *seed = StepRandom(*seed);
     f32 prod1 = (f32)(*seed & 0xFFFFFFF) * (1.0f / 268435456.0f);
     bool value = prod1 <= p;
     history[19] = value;

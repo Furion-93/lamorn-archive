@@ -2,8 +2,8 @@
 // guesses.
 #include "types.h"
 
-struct DelegateArrayOwner931E1C {
-    void InvokeAll(void* a, void* b);  // 0x7100931E1C, src/unk/DelegateListInvoke.cpp
+struct DelegateArrayOwner {
+    void InvokeAll(void* a, void* b) __asm__("_ZN24DelegateArrayOwner931E1C9InvokeAllEPvS0_");  // 0x7100931E1C
 };
 
 struct StateEvent {
@@ -32,5 +32,5 @@ void SetState(StateOwner* self, void* arg, u32 state) {
     ev.mId = -1;
     ev.mCount = 1;
     ev.mFlag = 0;
-    ((DelegateArrayOwner931E1C*)self)->InvokeAll(arg, &ev);
+    ((DelegateArrayOwner*)self)->InvokeAll(arg, &ev);
 }

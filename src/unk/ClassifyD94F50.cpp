@@ -15,20 +15,20 @@ struct Info {
 };
 
 struct Found {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual Info* GetInfo();  // +0x18
 };
 
 struct Item {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual Found* Find(s32 id);  // +0x18
 };
 
-struct ObjD94F50 {
+struct Object {
     u8 _00[8];
     BitSet128 mMask;      // 0x08
     u8 _18[4];
@@ -43,11 +43,11 @@ struct Query {
     s32 mId;  // 0x04
 };
 
-s32 Classify(void* self, ObjD94F50* obj, const Query* query, const u32* flags)
+s32 Classify(void* self, Object* obj, const Query* query, const u32* flags)
     __asm__("fn_7100D94F50");
 // M: equiv EQUAL (91 %/100 %); the original branches straight out of the loops into a jump table
 // 0x7100D94F50
-s32 Classify(void* self, ObjD94F50* obj, const Query* query, const u32* flags) {
+s32 Classify(void* self, Object* obj, const Query* query, const u32* flags) {
     s64 id = query->mId;
     {
         BitSet128 bit = {};

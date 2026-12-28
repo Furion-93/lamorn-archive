@@ -48,10 +48,15 @@ static inline void NormalizeTangent(f32* t) {
     bool smooth = false;
     switch (modes & 0xFF) {
     case 0:
-        if (!prev)
-            goto inUnit;
-        key->mIn[0] = key->x - prev->x;
-        key->mIn[1] = key->y - prev->y;
+        if (prev) {
+            key->mIn[0] = key->x - prev->x;
+            key->mIn[1] = key->y - prev->y;
+            break;
+        }
+        [[fallthrough]];  // unit
+    case 3:
+        key->mIn[0] = 1.0f;
+        key->mIn[1] = 0.0f;
         break;
     case 1: {
         f32 dx;
@@ -65,11 +70,6 @@ static inline void NormalizeTangent(f32* t) {
         key->mIn[1] = 0.0f;
         break;
     }
-    case 3:
-    inUnit:
-        key->mIn[0] = 1.0f;
-        key->mIn[1] = 0.0f;
-        break;
     case 4:
         modes = (modes & 0xFFFFFF00) | 2;
         KeyModes(key) = modes;
@@ -84,10 +84,15 @@ static inline void NormalizeTangent(f32* t) {
     }
     switch ((modes >> 8) & 0xFF) {
     case 0:
-        if (!next)
-            goto outUnit;
-        key->mOut[0] = next->x - key->x;
-        key->mOut[1] = next->y - key->y;
+        if (next) {
+            key->mOut[0] = next->x - key->x;
+            key->mOut[1] = next->y - key->y;
+            break;
+        }
+        [[fallthrough]];  // unit
+    case 3:
+        key->mOut[0] = 1.0f;
+        key->mOut[1] = 0.0f;
         break;
     case 1: {
         f32 dx;
@@ -101,11 +106,6 @@ static inline void NormalizeTangent(f32* t) {
         key->mOut[1] = 0.0f;
         break;
     }
-    case 3:
-    outUnit:
-        key->mOut[0] = 1.0f;
-        key->mOut[1] = 0.0f;
-        break;
     case 4:
         modes = (modes & 0xFFFF00FF) | 0x200;
         KeyModes(key) = modes;

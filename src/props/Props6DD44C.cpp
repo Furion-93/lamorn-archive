@@ -6,7 +6,7 @@ u32 ReadEnum6DD4E0(CInputStream& in) __asm__("_Z14ReadEnum6DD4E0R12CInputStream"
 
 struct Props6DD44C {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
+    u32 mEnum08;  // 0x08
 };
 
 void ReadProps6DD44C(Props6DD44C* p, CInputStream& in) __asm__("Fn_71006DD44C");
@@ -19,7 +19,7 @@ void ReadProps6DD44C(Props6DD44C* p, CInputStream& in) {  // hot 2
         u16 size = in.ReadShort();
         switch (id) {
         case 0x491F1099:
-            p->mUnk08 = ReadEnum6DD4E0(in);
+            p->mEnum08 = ReadEnum6DD4E0(in);
             break;
         default:
             in.Skip(size);  // cold

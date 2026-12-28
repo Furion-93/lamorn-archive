@@ -5,13 +5,13 @@
 
 extern "C" f32 tanf(f32 x);
 
-struct Owner4AE348 {
+struct Owner {
     f32 GetNearCornerDistance(const void* world, const CameraLens* lens) const
         __asm__("_ZNK11Owner4AE34818NearCornerDistanceEP11World4AE348PK12Camera4AE348");  // 0x71004AE348
 };
 
 // 0x71004AE348
-f32 Owner4AE348::GetNearCornerDistance(const void* world, const CameraLens* lens) const {  // hot
+f32 Owner::GetNearCornerDistance(const void* world, const CameraLens* lens) const {  // hot
     f32 fov = lens->mFov;
     f32 near = lens->mNear;
     f32 halfHeight = near * tanf(fov * 0.5f);

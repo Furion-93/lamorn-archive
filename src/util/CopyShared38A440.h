@@ -10,8 +10,6 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 struct Guid38A440 {
     u64 mLo, mHi;
 };

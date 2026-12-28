@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct Props7F1D4C {
-    IdAndGuid mUnk00;  // 0x00
-    bool mUnk14;       // 0x14
-    bool mUnk15;       // 0x15
+    IdAndGuid mIdGuid00;  // 0x00
+    bool mUnk14;          // 0x14
+    bool mUnk15;          // 0x15
 };
 
 void ReadProps7F1D4C(Props7F1D4C* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadProps7F1D4C(Props7F1D4C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xDA8ED788:

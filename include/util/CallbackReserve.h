@@ -3,6 +3,7 @@
 // itself when the callback is set. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
@@ -36,11 +37,7 @@ struct InlineCallback {
     u64 mFunc;    // 0x18
 };
 
-struct CallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    InlineCallback* mData;
-};
+struct CallbackArray : HeapArray<InlineCallback> {};
 
 // CheckZero: the allocation is skipped (null) for a zero size
 template <bool CheckZero>

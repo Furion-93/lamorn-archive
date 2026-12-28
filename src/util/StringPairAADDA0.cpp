@@ -1,7 +1,6 @@
 // Two engine strings both pointing at the same constant text. Names are guesses.
+#include "util/EmptyText.h"
 #include "util/String.h"
-
-extern const char g_71013A57F2[];  // 0x71013A57F2
 
 struct StringPairAADDA0 {
     StringPairAADDA0();  // 0x7100AADDA0
@@ -11,4 +10,4 @@ struct StringPairAADDA0 {
 };
 
 // 0x7100AADDA0
-StringPairAADDA0::StringPairAADDA0() : mFirst(MakeString(g_71013A57F2)), mSecond(MakeString(g_71013A57F2)) {}
+StringPairAADDA0::StringPairAADDA0() : mFirst(MakeString(kEmptyText)), mSecond(MakeString(kEmptyText)) {}

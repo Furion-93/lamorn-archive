@@ -1,6 +1,6 @@
 // Per-frame update of a component that drives a value at +0xA8 from two curves of its data (+0x30): the owner
 // entity (handle +0x88) is asked for its type; when the owner's object at +0x878 has type 0xBA0B192C and the
-// entity at +0x8C (type 0xC04D4753) is alive, the first curve (+0x38) at the object's +0x8C is sent to that
+// entity at +0x8C (type kTypeCurveTargetDriver) is alive, the first curve (+0x38) at the object's +0x8C is sent to that
 // entity with a description built from +0x18 / +0x20 (Fn_7100065CA0). The rate at +0xAC (the object's -+0x90
 // when that is not tiny) moves by the data's +0x8C times the time step and stays in [-1, 1]; the second curve
 // (+0x08) at the value of the parameter entity 0x7BC4824B / 96 (clamped to [0, 1]) scales the change of +0xA8.
@@ -9,12 +9,12 @@
 // order, ldrb instead of ldrsb for the curve mode). Generated equiv EQUAL 100 %, 0 different; breaks caught
 // (rate clamp, time step); a wrong divisor or description flag only reaches stubbed calls (weak).
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
 #include "unk/ParamSet.h"
+#include "util/Bytes.h"
 
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
-
-extern const f32 kTiny __asm__("g_71013BEEAC");   // 0x71013BEEAC, 1e-5
 extern const f32 kScale __asm__("g_71013BEF24");  // 0x71013BEF24
 extern const u8 kSendId[] __asm__("g_71013CB294");  // 0x71013CB294
 
@@ -61,19 +61,7 @@ struct Data {
     f32 mRateSpeed;          // 0x8C
 };
 
-struct Step {
-    u8 _00[4];
-    f32 mStep;  // 0x04
-};
-
-struct World {
-    u8 _00[0x6F0268];
-    ParamUser* mParams;  // 0x6F0268
-    u8 _6F0270[0x70];
-    Step* mStep;         // 0x6F02E0
-};
-
-struct ObjCB6328 {
+struct TimedUpdate {
     u8 _00[0x18];
     u32 m18;          // 0x18
     u8 _1C[4];
@@ -92,33 +80,32 @@ void Send(EntityBase* target, EntityWorld* world, Desc* desc, const u8* id, f32 
     __asm__("Fn_7100065CA0");
 f32 Level(EntityBase* e, EntityWorld* world) __asm__("Fn_71002431CC");
 
-void Update(ObjCB6328* self, EntityWorld* world, f32 step)
+void Update(TimedUpdate* self, EntityWorld* world, f32 step)
     __asm__("_Z12UpdateCB6328P9ObjCB6328P11EntityWorldf");
 
 // FindTypedEntityTwiceOnce on the entry table itself
 [[gnu::always_inline]] inline EntityBase* FindTypedEntityTwiceOnceIn(EntityEntry* table, u32 handle, u32 type) {
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = table[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2 || e->GetTypeId() != type || e->GetTypeId() != type)
+    if (handle == kNullHandle || !(e = table[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e) || e->GetTypeId() != type || e->GetTypeId() != type)
         e = nullptr;
     return e;
 }
 
 // 0x7100CB6328
-void Update(ObjCB6328* self, EntityWorld* world, f32 step) {  // hot
-    World* w = (World*)world;
+void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
     EntityEntry* table = world->mEntries;
-    Owner* owner = (Owner*)table[self->mOwner & 0x1FFFF].mEntity;
+    Owner* owner = (Owner*)table[SlotOf(self->mOwner)].mEntity;
     owner->GetTypeId();
     if (!owner->mData->mUseOwnStep)
-        step = w->mStep->mStep;
+        step = world->mClock->mStep;
     f32 rate = self->mRate;
     if (Linked* linked = owner->mLinked) {
         if (linked->GetTypeId() == 0xBA0B192C) {
             linked = owner->mLinked;
             f32 r = linked->mRate;
-            rate = __builtin_fabsf(r) < kTiny ? rate : -r;
-            if (EntityBase* target = FindTypedEntityOnceIn(table, self->mTarget, 0xC04D4753)) {
+            rate = __builtin_fabsf(r) < kEpsilon ? rate : -r;
+            if (EntityBase* target = FindTypedEntityOnceIn(table, self->mTarget, kTypeCurveTargetDriver)) {
                 f32 y = self->mData->mSendCurve.Evaluate(linked->mInput, nullptr);  // inline Evaluate
                 Desc desc;
                 desc.m00 = self->m18;
@@ -134,7 +121,7 @@ void Update(ObjCB6328* self, EntityWorld* world, f32 step) {  // hot
     v = v - 1.0f >= 0.0f ? 1.0f : v;
     self->mRate = v;
     f32 level = 0.0f;
-    if (const ParamSet* params = w->mParams->mParams) {
+    if (const ParamSet* params = world->mPlayer->mParams) {
         if (EntityBase* e = FindTypedEntityTwiceOnceIn(table, params->GetCounted(0x7BC4824B), 0x7BC4824B))  // inline GetCounted
             level = Level(e, world);
     }

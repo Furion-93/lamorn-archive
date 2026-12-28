@@ -17,7 +17,7 @@ template <class T>
 Pair2 Fn_7100154340(void*, u64, u64, u64, u64, u64, u64) __asm__("Fn_7100154340");
 Pair2 Fn_7100675290(void*, void*, u64, u64, u64, u64, u64) __asm__("Fn_7100675290") NOCAPTURE;
 u64 Fn_CInputStream_Read(void*, void*, u64, u64, u64, u64, u64, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("_ZN12CInputStream4ReadEPvmi") NOCAPTURE;
-Pair2 Fn_Init675078(void*, u64, u64, u64, u64, u64, u64) __asm__("_Z10Init675078P9Obj675078");
+Pair2 Fn_Init675078(void*, u64, u64, u64, u64, u64, u64) __asm__("_Z18MeasureProps675078R12CInputStream");
 Pair2 Fn_MeasureValueDescs(void*, u64, u64, u64, u64, u64, u64) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
 struct Obj674364 {

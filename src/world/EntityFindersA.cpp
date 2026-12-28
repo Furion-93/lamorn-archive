@@ -1,4 +1,5 @@
 // Typed entity lookups (see EntityFinders.cpp) in range A. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "world/ParamEntityFind.h"
@@ -8,15 +9,15 @@ EntityBase* FindEntity278988(const ParamSet* params, EntityWorld* world) __asm__
 
 // 0x710026E414
 EntityBase* FindEntity26E414(const ParamSet& params, EntityWorld* world) {  // hot
-    return FindParamEntity(params, world, 0x6548CFCC);  // inline FindParamEntity
+    return FindParamEntity(params, world, kTypeDamageParts);  // inline FindParamEntity
 }
 
 // 0x7100278988
 EntityBase* FindEntity278988(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x16169AEA);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x16169AEA)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != 0x16169AEA)                                                        // count 10
         e = nullptr;
     return e;
 }

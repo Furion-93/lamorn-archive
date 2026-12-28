@@ -10,17 +10,18 @@ struct PropsF0DFA0 {
 void ReadPropsF0DFA0(PropsF0DFA0* p, CInputStream& in);
 
 // 0x7100F0DFA0
-void ReadPropsF0DFA0(PropsF0DFA0* p, CInputStream& in) {
+[[gnu::cold]] void ReadPropsF0DFA0(PropsF0DFA0* p, CInputStream& in) {
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x1F179000:
-            p->mUnk08 = ReadLongHot(in);
+            p->mUnk08 = ReadLongRare2(in);
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

@@ -7,11 +7,8 @@
 // Callers: Init3E53A4, Init3FD2A4. Names are guesses.
 // Status M: equiv no difference (100 % / 100 % covered; only weak padding notes from the basis table
 // init). ~260 lines differ (stack frame, callee-saved float registers, case block order).
+#include "math/Types.h"
 #include "world/Basis3FDFA8.h"
-
-struct Floats4f {
-    f32 x, y, z, w;
-};
 
 struct Record {
     u8 b[0x74];
@@ -37,12 +34,12 @@ struct Range {
 };
 
 Record DefaultTransform() __asm__("Fn_71003FDBA8");
-Record TransformFrom(const Floats4f* rot, const f32* scale) __asm__("Fn_71003FE1E0");
+Record TransformFrom(const Vec4* rot, const f32* scale) __asm__("Fn_71003FE1E0");
 Record MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos)
     __asm__("_Z19MakeTransform3FDFA8PKhPKfS2_");
-Floats4f HalfAngleRotation(const f32* a, const f32* b) __asm__("Fn_710021461C");
-void InitTransform(Record* out, s32 kind, const Floats4f* rot, const f32* axis,
-                   const f32* pos, const f32* scale, const Range* range, const Floats4f* q)
+Vec4 HalfAngleRotation(const f32* a, const f32* b) __asm__("Fn_710021461C");
+void InitTransform(Record* out, s32 kind, const Vec4* rot, const f32* axis,
+                   const f32* pos, const f32* scale, const Range* range, const Vec4* q)
     __asm__("Fn_71002D2D94");
 
 extern const f32 kAxis[3] __asm__("g_71013BFA7C");  // 0x71013BFA7C
@@ -50,7 +47,7 @@ extern const f32 kPos[3] __asm__("g_71013BFD50");   // 0x71013BFD50
 extern const f32 gPos[3] __asm__("g_7101831314");   // 0x7101831314
 
 [[gnu::always_inline]] inline void MakeRange(Range* r, f32 lo, f32 hi, s32 basis,
-                                             const Basis3FDFA8* table) {
+                                             const BasisEntry* table) {
     r->mBasis = (u8)basis;
     if (!(lo < hi))
         hi = lo + 0.001f;
@@ -71,24 +68,24 @@ extern const f32 gPos[3] __asm__("g_7101831314");   // 0x7101831314
     return a;
 }
 
-Record BuildTransform(void* unused, u32 kind, const f32* limits, const Floats4f* rot,
+Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot,
                       const Desc* desc, const f32* angles, f32 scale, f32 v74, f32 v78)
     __asm__("fn_71003FD780");
 
 // 0x71003FD780
-Record BuildTransform(void* unused, u32 kind, const f32* limits, const Floats4f* rot,
+Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot,
                       const Desc* desc, const f32* angles, f32 scale, f32 v74, f32 v78) {  // hot
     Record r = DefaultTransform();
     switch (kind) {
     case 3: {
-        Floats4f q = *rot;
+        Vec4 q = *rot;
         s32 basis = desc->mBasis;
         f32 lo = desc->mLo * (limits[0] < 0.0f ? 0.0f : limits[0]);
         f32 hi = desc->mHi * (limits[1] < 0.0f ? 0.0f : limits[1]);
-        const Basis3FDFA8* table = Basis3FDFA8Table();  // inline Basis3FDFA8Table
+        const BasisEntry* table = BasisTable();  // inline BasisTable
         Range range;
         MakeRange(&range, lo, hi, basis, table);
-        Floats4f turn;
+        Vec4 turn;
         {
             f32 a = WrapHalfAngle(angles[0]);
             f32 b = WrapHalfAngle(angles[1]);
@@ -101,22 +98,22 @@ Record BuildTransform(void* unused, u32 kind, const f32* limits, const Floats4f*
         break;
     }
     case 2: {
-        Floats4f q = *rot;
+        Vec4 q = *rot;
         s32 basis = desc->mBasis;
         f32 lo = desc->mLo * (limits[0] < 0.0f ? 0.0f : limits[0]);
         f32 hi = desc->mHi * (limits[1] < 0.0f ? 0.0f : limits[1]);
-        const Basis3FDFA8* table = Basis3FDFA8Table();  // inline Basis3FDFA8Table
+        const BasisEntry* table = BasisTable();  // inline BasisTable
         Range range;
         MakeRange(&range, lo, hi, basis, table);
         f32 s = scale;
-        Floats4f fixed = {0.0f, 1.0f, __builtin_bit_cast(f32, 0x404880E0u), __builtin_bit_cast(f32, 0x40490F91u)};
+        Vec4 fixed = {0.0f, 1.0f, __builtin_bit_cast(f32, 0x404880E0u), __builtin_bit_cast(f32, 0x40490F91u)};
         Record t;
         InitTransform(&t, 1, &q, kAxis, gPos, &s, &range, &fixed);
         __builtin_memcpy(&r, &t, 0xA5);
         break;
     }
     case 1: {
-        Floats4f q = *rot;
+        Vec4 q = *rot;
         f32 s = scale;
         Record t = MakeTransform3FDFA8((const u8*)&q, &s, kPos);
         __builtin_memcpy(&r, &t, 0xA5);

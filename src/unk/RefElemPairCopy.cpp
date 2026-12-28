@@ -2,8 +2,8 @@
 // derived 0x71017763A0). Names are guesses.
 #include "util/RefCounted.h"
 
-extern u8 g_7101776380[];  // 0x7101776380, base vtable
-extern u8 g_71017763A0[];  // 0x71017763A0, derived vtable
+extern u8 gRefValueBaseVtbl[] __asm__("g_7101776380");  // 0x7101776380, base vtable
+extern u8 g_71017763A0[];                               // 0x71017763A0, derived vtable
 
 struct RefElem {
     void* mVtbl;        // 0x00
@@ -28,7 +28,7 @@ RefElemPair::RefElemPair(const RefElemPair& other, u32 value) {
     mCount = (s32)n;
     for (RefElem *e = mElems, *end = mElems + n; e != end; ++e) {
         const RefElem& o = other.mElems[e - mElems];
-        e->mVtbl = g_7101776380;
+        e->mVtbl = gRefValueBaseVtbl;
         e->m08 = o.m08;
         e->mRef = o.mRef;
         e->mRef->AddRef();

@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 struct Floats3f {
@@ -25,61 +26,39 @@ struct ObjACE6C0 {
 void Fn_7100ACE6C0(ObjACE6C0* self, u64 a1, u64 a2) __asm__("Fn_7100ACE6C0");
 
 // 0x7100ACE6C0
-void Fn_7100ACE6C0(ObjACE6C0* self, u64 a1, u64 a2) {  // hot
-    alignas(8) u8 loc8[0x28];
-    if ((u32)a2 == 0) {
-        Fn_7100485DE0(loc8 + 0x18, a1, self->mUnk20, 0.0f);
-        if (At<u8>(loc8, 0x24) == 0) {
-        } else {
-            u32 v2 = At<u32>(loc8, 0x18);
-            if ((u32)(0x7F800000u & (u32)~v2) == 0) {
-            } else {
-                u32 v3 = At<u32>(loc8, 0x1C);
-                if ((u32)(0x7F800000u & (u32)~v3) == 0) {
-                } else {
-                    u32 v4 = At<u32>(loc8, 0x20);
-                    if ((u32)(0x7F800000u & (u32)~v4) == 0) {
-                    } else {
-                        f32 t0 = __builtin_bit_cast(f32, v2);
-                        f32 t1 = __builtin_bit_cast(f32, v3);
-                        [[gnu::nodebug]] f32 t2 = t1 * t1;
-                        f32 t3 = __builtin_bit_cast(f32, v4);
-                        [[gnu::nodebug]] f32 t4 = __builtin_elementwise_fma(t0, t0, t2);
-                        if (!(__builtin_elementwise_fma(t3, t3, t4) >= G_71013BE960)) {
-                        } else {
-                            Floats3f r1 = Fn_Normalized(loc8 + 0x18);
-                            At<f32>(loc8, 0) = r1.f0;
-                            At<f32>(loc8, 0x4) = r1.f1;
-                            At<f32>(loc8, 0x8) = r1.f2;
-                            Fn_NormalizedSafe(loc8 + 0xC, loc8);
-                            At<u32>(loc8, 0) = 0;
-                            self->mUnk284 = 0xFFFFFFFF;
-                            Fn_InitACE854(a1, loc8 + 0xC, (u8*)self + 0x9C, loc8, (u8*)self + 0x284);
-                            Fn_InitACE984(a1, loc8 + 0xC, (u8*)self + 0xF0, loc8, (u8*)self + 0x284);
-                            u32 v6 = self->mUnk284;
-                            if ((u32)(v6 + 1) == 0) {
-                            } else {
-                                u8* t7 = (u8*)((Stride<16>*)(u64)a1 + ((u32)v6 & 0x1FFFFu));
-                                u64 t8 = (u64)(t7) + 0x570160ull;
-                                u64 v7 = At<u64>(t8, 0);
-                                if (v7 != 0) {
-                                    if (At<u32>(v7, 0x18) != v6) {
-                                    } else {
-                                        if ((At<u8>(v7, 0x1C) & 6) != 2) {
-                                        } else {
-                                            u64 r5 = ((u64 (*)(u64))VtableEntry(v7, 0x10))(v7);
-                                            if ((u32)r5 != 0x3B81DCA3u) {
-                                            } else {
-                                                Fn_7100ACE830(v7, self, a1);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+void Fn_7100ACE6C0(ObjACE6C0* self, u64 a1, u64 a2) {  // hot 100
+    struct Hit {
+        u32 x, y, z;
+        u8 mValid;
+    } hit;
+    Floats3f side;
+    Floats3f axis;
+    if ((u32)a2 != 0)
+        return;
+    Fn_7100485DE0(&hit, a1, self->mUnk20, 0.0f);
+    if (!hit.mValid)
+        return;
+    u32 x = hit.x;
+    if ((~x & 0x7F800000) == 0)
+        return;
+    u32 y = hit.y;
+    if ((~y & 0x7F800000) == 0)
+        return;
+    u32 z = hit.z;
+    if ((~z & 0x7F800000) == 0)
+        return;
+    f32 fx = __builtin_bit_cast(f32, x);
+    f32 fy = __builtin_bit_cast(f32, y);
+    f32 fz = __builtin_bit_cast(f32, z);
+    if (!(fx * fx + fy * fy + fz * fz >= G_71013BE960))
+        return;
+    axis = Fn_Normalized(&hit);
+    Fn_NormalizedSafe(&side, &axis);
+    At<u32>(&axis, 0) = 0;
+    self->mUnk284 = 0xFFFFFFFF;
+    Fn_InitACE854(a1, &side, (u8*)self + 0x9C, &axis, (u8*)self + 0x284);
+    Fn_InitACE984(a1, &side, (u8*)self + 0xF0, &axis, (u8*)self + 0x284);
+    EntityBase* e = FindTypedEntityEven((EntityWorld*)a1, self->mUnk284, 0x3B81DCA3);
+    if (e)
+        Fn_7100ACE830((u64)e, self, a1);
 }

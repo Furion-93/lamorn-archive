@@ -2,10 +2,37 @@
 // Names are guesses.
 #include "types.h"
 
-extern u8 g_7101874CE8 __asm__("g_7101874CE8");
+extern u8 gIsAnyFlagged __asm__("g_7101874CE8");  // 0x7101874CE8
 
-struct VObj {
-    void** mVtable;
+struct TableOwner;
+struct TableEntry {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Call28(TableOwner* owner, u64 arg);  // 0x28
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Call70(TableOwner* owner, u64 arg);            // 0x70
+    virtual void Call78(u64 arg, TableOwner* owner, u64 arg2);  // 0x78
+};
+struct Listener {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Notify(u64 arg);  // 0x18
+};
+
+struct EntryKey {
+    u16 mUnk00;
+    u16 mEntry;  // 0x02
 };
 
 struct Result {
@@ -25,7 +52,7 @@ u32 ResultCategory(Result result) __asm__("_Z17GetResultCategoryj");
 
 struct EntryTable {
     u8 _00[0x48];
-    VObj** mEntries;  // 0x48
+    TableEntry** mEntries;  // 0x48
 };
 struct TableOwner {
     u8 _00[0x08];
@@ -46,9 +73,9 @@ struct LimitedValue {
     f32 mLimit;  // 0x194
 };
 struct ListenerRef {
-    u64 mArg;         // 0x00
-    VObj* mListener;  // 0x08
-    u64 mIsSet;       // 0x10
+    u64 mArg;             // 0x00
+    Listener* mListener;  // 0x08
+    u64 mIsSet;           // 0x10
 };
 struct Totals {
     u8 _00[0x0C];
@@ -71,12 +98,13 @@ struct SubEntryOwner {
 };
 struct FlagUser {
     u8 _00[0x6D];
-    u8 mFlag;  // 0x6D
+    bool mFlag;  // 0x6D
 };
 
-void CallE53B90(const u16* key, TableOwner* owner, u64 a2) __asm__("_Z10CallE53B90PKtPhm");  // 0x7100E53B90
-void CallE53C60(const u16* key, u64 a1, TableOwner* owner, u64 a3) __asm__("_Z10CallE53C60PKtmPhm");  // 0x7100E53C60
-void CallE53C80(const u16* key, TableOwner* owner, u64 a2) __asm__("_Z10CallE53C80PKtPhm");  // 0x7100E53C80
+void CallEntry28(const EntryKey* key, TableOwner* owner, u64 arg) __asm__("_Z10CallE53B90PKtPhm");  // 0x7100E53B90
+void CallEntry78(const EntryKey* key, u64 arg, TableOwner* owner,
+                 u64 arg2) __asm__("_Z10CallE53C60PKtmPhm");  // 0x7100E53C60
+void CallEntry70(const EntryKey* key, TableOwner* owner, u64 arg) __asm__("_Z10CallE53C80PKtPhm");  // 0x7100E53C80
 bool AtMost(LimitedValue* self) __asm__("_Z13AtMost130B2D4Ph");                                 // 0x710130B2D4
 void Notify(ListenerRef* self) __asm__("_Z12NotifyD56254Ph");                                  // 0x7100D56254
 u32 SetFileSizeCategory(u64* handle, s64 size) __asm__("_Z25SetFileSizeCategoryD39A50Pml");         // 0x7100D39A50
@@ -85,26 +113,23 @@ SubEntry* GetSubEntry(SubEntryOwner* self, s32 sub, u8 index)
     __asm__("_Z17GetSubEntryE41230Phih");  // 0x7100E41230
 bool Any(FlagUser* self) __asm__("_Z9AnyEA935CPh");                                     // 0x7100EA935C
 
-static inline VObj* Entry(const u16* key, TableOwner* owner) {
-    return owner->mTable->mEntries[key[1]];
+static inline TableEntry* EntryOf(const EntryKey* key, TableOwner* owner) {
+    return owner->mTable->mEntries[key->mEntry];
 }
 
 // 0x7100E53B90
-void CallE53B90(const u16* key, TableOwner* owner, u64 a2) {
-    VObj* o = Entry(key, owner);
-    ((void (*)(VObj*, TableOwner*, u64))o->mVtable[5])(o, owner, a2);
+void CallEntry28(const EntryKey* key, TableOwner* owner, u64 arg) {
+    EntryOf(key, owner)->Call28(owner, arg);
 }
 
 // 0x7100E53C60
-void CallE53C60(const u16* key, u64 a1, TableOwner* owner, u64 a3) {
-    VObj* o = Entry(key, owner);
-    ((void (*)(VObj*, u64, TableOwner*, u64))o->mVtable[15])(o, a1, owner, a3);
+void CallEntry78(const EntryKey* key, u64 arg, TableOwner* owner, u64 arg2) {
+    EntryOf(key, owner)->Call78(arg, owner, arg2);
 }
 
 // 0x7100E53C80
-void CallE53C80(const u16* key, TableOwner* owner, u64 a2) {
-    VObj* o = Entry(key, owner);
-    ((void (*)(VObj*, TableOwner*, u64))o->mVtable[14])(o, owner, a2);
+void CallEntry70(const EntryKey* key, TableOwner* owner, u64 arg) {
+    EntryOf(key, owner)->Call70(owner, arg);
 }
 
 // 0x710130B2D4
@@ -115,8 +140,7 @@ bool AtMost(LimitedValue* self) {
 // 0x7100D56254
 void Notify(ListenerRef* self) {
     if (self->mIsSet) {
-        VObj* o = self->mListener;
-        ((void (*)(VObj*, u64))o->mVtable[3])(o, self->mArg);
+        self->mListener->Notify(self->mArg);
     }
 }
 
@@ -141,6 +165,6 @@ SubEntry* GetSubEntry(SubEntryOwner* self, s32 sub, u8 index) {
 
 // 0x7100EA935C
 bool Any(FlagUser* self) {
-    return self->mFlag || g_7101874CE8;
+    return self->mFlag || gIsAnyFlagged;
 }
 

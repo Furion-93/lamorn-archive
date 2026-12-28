@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71007BE2F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007BE2F0");
+void ReadArray7BE2F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007BE2F0");
 
 struct Props7BE228 {
     u8 _00[0x8];
@@ -20,7 +20,7 @@ void ReadProps7BE228(Props7BE228* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xEDD419F7:  // EnumToFloat.Table
-            Fn_71007BE2F0(&p->mTable, in, scope);
+            ReadArray7BE2F0(&p->mTable, in, scope);
             break;
         case 0x18BA4E8A:
             ReadFloat(&p->mUnk28, in, scope);  // cold

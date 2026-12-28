@@ -4,6 +4,8 @@
 // is not its own), or up {0, 1, 0}. The actor table of the world is created on first use. Names are
 // guesses.
 #include "audio/AudioVec.h"
+#include "game/EntityWorld.h"
+#include "math/Types.h"
 
 struct Actor {
     u32 mId;  // 0x00
@@ -45,24 +47,15 @@ struct ActorTable {
     }
 };
 
-struct World {
-    u8 _00[0x6F02B8];
-    ActorTable* mActors;  // 0x6F02B8
-};
-void CreateActors(World* world) __asm__("Fn_710017316C");  // 0x710017316C
-
-[[gnu::always_inline]] inline ActorTable* Actors(World* world) {
-    if (!world->mActors)
-        CreateActors(world);  // cold
-    return world->mActors;
+[[gnu::always_inline]] inline ActorTable* Actors(EntityWorld* world) {
+    if (!world->GetPhysics())
+        CreatePhysics(world);  // cold
+    return (ActorTable*)world->GetPhysics();
 }
 
-struct Frame {
-    f32 m[3][4];
-};
 struct Pose {
     u8 _00[0x38];
-    Frame* mFrame;  // 0x38
+    Matrix34* mFrame;  // 0x38
 };
 struct Owner {
     u8 _00[0x20];
@@ -77,14 +70,14 @@ struct Owner {
     return r;
 }
 
-AudioVec3 PairDir(Owner* self, World* world, const u32* first, const u32* second,
+AudioVec3 PairDir(Owner* self, EntityWorld* world, const u32* first, const u32* second,
                   bool useFirst, bool useSecond)
     __asm__("_Z14PairDir122CC80P12Owner122CC80P12World122CC80PKjS4_bb");
 
 // Status M: equiv EQUAL (100 % / 95 %); the original keeps the arguments in stack spills around the
 // table creation instead of callee-saved registers.
 // 0x710122CC80
-AudioVec3 PairDir(Owner* self, World* world, const u32* first, const u32* second,
+AudioVec3 PairDir(Owner* self, EntityWorld* world, const u32* first, const u32* second,
                   bool useFirst, bool useSecond) {
     if (useFirst && useSecond) {
         ActorTable* actors = Actors(world);
@@ -100,7 +93,7 @@ AudioVec3 PairDir(Owner* self, World* world, const u32* first, const u32* second
                 d.z = oa.z - ob.z;
                 if (CanNormalize(d)) {
                     AudioVec3 n = NormalizedInline(d);
-                    const Frame* f = self->mPose->mFrame;
+                    const Matrix34* f = self->mPose->mFrame;
                     f32 ax = f->m[0][0], ay = f->m[1][0], az = f->m[2][0];
                     AudioVec3 r;
                     r.x = az * n.y + -ay * n.z;

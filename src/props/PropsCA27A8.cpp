@@ -3,36 +3,39 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA27A8 {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
 };
 
 void ReadPropsCA27A8(PropsCA27A8* p, CInputStream& in) __asm__("Fn_7100CA27A8");
 
 // 0x7100CA27A8
-void ReadPropsCA27A8(PropsCA27A8* p, CInputStream& in) {
+[[gnu::cold]] void ReadPropsCA27A8(PropsCA27A8* p, CInputStream& in) {  // hot 1000000000
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    do {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xEE3C58FF:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x3D2D50AF:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10000000
             break;
         }
-    }
+    } while (--n != 0);
 }

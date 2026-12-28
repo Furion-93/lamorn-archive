@@ -1,10 +1,10 @@
 #pragma once
 // The SliderBar component (type ad2098fa) as far as other components use it: a bar in the layout that shows a value.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "ui/Component.h"
 #include "util/FastMath.h"
 
-static constexpr u32 kTypeSliderBar = 0xAD2098FA;
 
 struct SliderBar : CEntityComponent {
     // SetSliderValue without the states, inline

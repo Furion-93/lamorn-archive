@@ -1,13 +1,11 @@
 // Arrays and pairs of {u64 key, RefCounted* ref}: free an array, assign a pair. Names are guesses.
 #include "util/RefCounted.h"
 #include "util/Heap.h"
+#include "util/RefPairs.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct KeyRef {
-    u64 mKey;          // 0x00
-    RefCounted* mRef;  // 0x08
-};
+struct KeyRef : KeyedRef {};
 
 struct KeyRefArray {
     s32 mCount;        // 0x00
@@ -119,17 +117,18 @@ KeyRefSix4E1470::KeyRefSix4E1470() {
 }
 
 // --- copy assignment of a record holding a KeyRef at +8 and two plain fields
-struct KeyRefRecord28AC3C {
+struct KeyRefRecord {
     u64 mUnk00;
     KeyRef mRef;    // 0x08
     u64 mUnk18;     // 0x18
     u32 mUnk20;     // 0x20
 
-    KeyRefRecord28AC3C& operator=(const KeyRefRecord28AC3C& o);  // 0x710028AC3C
+    KeyRefRecord& operator=(const KeyRefRecord& o)
+        __asm__("_ZN18KeyRefRecord28AC3CaSERKS_");  // 0x710028AC3C
 };
 
 // 0x710028AC3C
-[[gnu::cold]] KeyRefRecord28AC3C& KeyRefRecord28AC3C::operator=(const KeyRefRecord28AC3C& o) {  // hot 10000
+[[gnu::cold]] KeyRefRecord& KeyRefRecord::operator=(const KeyRefRecord& o) {  // hot 10000
     if (mRef.mKey != o.mRef.mKey) {
         if (__atomic_sub_fetch(&mRef.mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             mRef.mRef->Destroy();  // warm 300
@@ -165,7 +164,7 @@ void FreeKeyRefArrayHeap(KeyRefArray* a) {  // hot
 }
 
 // a value, a few pairs in place and more on the heap: all of them released, both counts cleared
-struct KeyRefSet541A50 {
+struct KeyRefSet {
     u32 mValue;           // 0x00
     u32 mPad04;
     s32 mInlineCount;     // 0x08
@@ -173,11 +172,11 @@ struct KeyRefSet541A50 {
     s32 mHeapCount;       // 0x20
     KeyRef* mHeap;        // 0x28
 
-    void Clear();  // 0x7100541A50
+    void Clear() __asm__("_ZN15KeyRefSet541A505ClearEv");  // 0x7100541A50
 };
 
 // 0x7100541A50
-[[gnu::cold]] void KeyRefSet541A50::Clear() {  // hot
+[[gnu::cold]] void KeyRefSet::Clear() {  // hot
     mValue = 0;
     KeyRef* items = mInline;
 #pragma nounroll

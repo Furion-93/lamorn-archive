@@ -1,16 +1,13 @@
 // Empties a {count, capacity, data} vector of floats and makes room for n elements. Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-struct FloatVec8D7420 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    f32* mData;     // 0x08
-};
+void ClearReserve(HeapArray<f32>* v, u64 n) __asm__("_Z18ClearReserve8D7420P14FloatVec8D7420m");
 
 // 0x71008D7420
-[[gnu::cold]] void ClearReserve8D7420(FloatVec8D7420* v, u64 n) {  // hot 1
+[[gnu::cold]] void ClearReserve(HeapArray<f32>* v, u64 n) {  // hot 1
     v->mCount = 0;
     if ((u64)(s64)v->mCapacity >= n)
         return;

@@ -225,8 +225,6 @@ struct OptionalPitch {
     bool mHas;   // 0x04
 };
 
-extern const f32 kDegToRad __asm__("g_71013BEF24");  // 0x71013BEF24
-
 // Puts the camera behind the player at `pos` that looks along `forward`; `pitch` (or a default one) tilts it, and the
 // curves give the distances for that pitch
 Matrix34 PlaceCamera(const AudioVec3* pos, const AudioVec3* forward, u8* placement, const u8* curve200,

@@ -8,39 +8,39 @@ AllocSize Fn_71006A70A8(CInputStream& in) __asm__("Fn_71006A70A8");
 AllocSize MeasurePropsA56024(CInputStream& in) __asm__("Fn_7100A56024");
 
 // 0x7100A56024
-AllocSize MeasurePropsA56024(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsA56024(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x20A365A5:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xD43415B5:
+                r = Fn_71006A70A8(in);  // cold
+                if (r.mSize != 0) {  // count 500
+                    acc.Add(r);  // cold
+                }
+                break;
+            case 0x20A365A5:
+                r = MeasureCurve(in);  // cold
+                if (r.mSize != 0) {  // count 500
+                    acc.Add(r);  // cold
+                }
+                break;
+            case 0xEF309C61:
+                r = MeasureCurve(in);  // cold
+                if (r.mSize != 0) {  // count 500
+                    acc.Add(r);  // cold
+                }
+                break;
+            default:
+                in.Skip(size);
+                break;
             }
-            break;
-        case 0xEF309C61:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0xD43415B5:
-            r = Fn_71006A70A8(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

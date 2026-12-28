@@ -1,6 +1,7 @@
 // Checked casts of an entity to one type (null unless GetTypeId matches). One instance per type;
 // names are guesses. The templates (src/shapes/CastEntityType*.h) give the original's four layouts;
 // [[gnu::cold]] keeps clang from shrink-wrapping, `// hot` puts the function into the profile.
+#include "game/ComponentTypes.h"
 #include "shapes/CastEntityType.h"
 #include "shapes/CastEntityTypeFramed.h"
 #include "shapes/CastEntityTypeNullFirst.h"
@@ -21,12 +22,12 @@ EntityBase* CastEntity711B54(EntityBase* e);  // 0x7100711B54
 
 // 0x7100711B54
 [[gnu::cold]] EntityBase* CastEntity711B54(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirstEq<0x6548CFCC>(e);
+    return CastEntityTypeNullFirstEq<kTypeDamageParts>(e);
 }
 
 EntityBase* CastEntity6F9160(EntityBase* e);  // 0x71006F9160
 [[gnu::cold]] EntityBase* CastEntity6F9160(EntityBase* e) {  // hot
-    return CastEntityType<0x7240E1B9>(e);
+    return CastEntityType<kTypeCrowdPlaces>(e);
 }
 
 EntityBase* CastEntity6F5680(EntityBase* e);  // 0x71006F5680
@@ -48,7 +49,7 @@ EntityBase* CastEntity6CDC50(EntityBase* e);  // 0x71006CDC50
 
 EntityBase* CastEntity6C621C(EntityBase* e);  // 0x71006C621C
 [[gnu::cold]] EntityBase* CastEntity6C621C(EntityBase* e) {  // hot
-    return CastEntityType<0x7240E1B9>(e);
+    return CastEntityType<kTypeCrowdPlaces>(e);
 }
 
 EntityBase* CastEntity6B0EF8(EntityBase* e);  // 0x71006B0EF8
@@ -114,17 +115,17 @@ EntityBase* CastEntity673A64(EntityBase* e);  // 0x7100673A64
 
 EntityBase* CastEntity65F8EC(EntityBase* e);  // 0x710065F8EC
 [[gnu::cold]] EntityBase* CastEntity65F8EC(EntityBase* e) {  // hot
-    return CastEntityType<0x0340E196>(e);
+    return CastEntityType<kAberaxWeakPointClass>(e);
 }
 
 EntityBase* CastEntity65AC6C(EntityBase* e);  // 0x710065AC6C
 [[gnu::cold]] EntityBase* CastEntity65AC6C(EntityBase* e) {  // hot
-    return CastEntityType<0xFC6F9A0C>(e);
+    return CastEntityType<kTypeCharacterVariant>(e);
 }
 
 EntityBase* CastEntity65A44C(EntityBase* e);  // 0x710065A44C
 [[gnu::cold]] EntityBase* CastEntity65A44C(EntityBase* e) {  // hot
-    return CastEntityType<0x0340E196>(e);
+    return CastEntityType<kAberaxWeakPointClass>(e);
 }
 
 EntityBase* CastEntity64F548(EntityBase* e);  // 0x710064F548
@@ -134,7 +135,7 @@ EntityBase* CastEntity64F548(EntityBase* e);  // 0x710064F548
 
 EntityBase* CastEntity643310(EntityBase* e);  // 0x7100643310
 [[gnu::cold]] EntityBase* CastEntity643310(EntityBase* e) {  // hot
-    return CastEntityType<0x7CDFBC83>(e);
+    return CastEntityType<kTypeInputBindingSet>(e);
 }
 
 EntityBase* CastEntity6389AC(EntityBase* e);  // 0x71006389AC
@@ -151,7 +152,7 @@ EntityBase* CastEntity61C228(EntityBase* e);  // 0x710061C228
 
 // 0x710061C228
 [[gnu::cold]] EntityBase* CastEntity61C228(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirst<0x0637E29A>(e);
+    return CastEntityTypeNullFirst<kTypeInputConfig>(e);
 }
 
 EntityBase* CastEntity619D84(EntityBase* e);  // 0x7100619D84
@@ -161,7 +162,7 @@ EntityBase* CastEntity619D84(EntityBase* e);  // 0x7100619D84
 
 EntityBase* CastEntity616434(EntityBase* e);  // 0x7100616434
 [[gnu::cold]] EntityBase* CastEntity616434(EntityBase* e) {  // hot
-    return CastEntityType<0xF0240D23>(e);
+    return CastEntityType<kTypeSplinePath>(e);
 }
 
 EntityBase* CastEntity60E278(EntityBase* e);  // 0x710060E278
@@ -178,17 +179,17 @@ EntityBase* CastEntity60A9BC(EntityBase* e);  // 0x710060A9BC
 
 // 0x710060A9BC
 [[gnu::cold]] EntityBase* CastEntity60A9BC(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirstEq<0xF0240D23>(e);
+    return CastEntityTypeNullFirstEq<kTypeSplinePath>(e);
 }
 
 EntityBase* CastEntity605458(EntityBase* e);  // 0x7100605458
 [[gnu::cold]] EntityBase* CastEntity605458(EntityBase* e) {  // hot
-    return CastEntityType<0x4FE57689>(e);
+    return CastEntityType<kTypeSceneCamera>(e);
 }
 
 EntityBase* CastEntity5FD19C(EntityBase* e);  // 0x71005FD19C
 [[gnu::cold]] EntityBase* CastEntity5FD19C(EntityBase* e) {  // hot
-    return CastEntityType<0x7DB10F4C>(e);
+    return CastEntityType<kTypeRestarter>(e);
 }
 
 EntityBase* CastEntity5FB774(EntityBase* e);  // 0x71005FB774
@@ -200,7 +201,7 @@ EntityBase* CastEntity5FB774(EntityBase* e);  // 0x71005FB774
 
 EntityBase* CastEntity5F0D4C(EntityBase* e);  // 0x71005F0D4C
 [[gnu::cold]] EntityBase* CastEntity5F0D4C(EntityBase* e) {  // hot
-    return CastEntityType<0x2095A979>(e);
+    return CastEntityType<kTypeTargeting>(e);
 }
 
 EntityBase* CastEntity5EA650(EntityBase* e);  // 0x71005EA650
@@ -247,7 +248,7 @@ EntityBase* CastEntity528D7C(EntityBase* e);  // 0x7100528D7C
 
 EntityBase* CastEntity4F06AC(EntityBase* e);  // 0x71004F06AC
 [[gnu::cold]] EntityBase* CastEntity4F06AC(EntityBase* e) {  // hot
-    return CastEntityType<0x02C9D30B>(e);
+    return CastEntityType<kTypePhysics>(e);
 }
 
 EntityBase* CastEntity4AD63C(EntityBase* e);  // 0x71004AD63C
@@ -257,17 +258,17 @@ EntityBase* CastEntity4AD63C(EntityBase* e);  // 0x71004AD63C
 
 EntityBase* CastEntity43619C(EntityBase* e);  // 0x710043619C
 [[gnu::cold]] EntityBase* CastEntity43619C(EntityBase* e) {  // hot
-    return CastEntityType<0x7BA9E07D>(e);
+    return CastEntityType<kTypeCrowdPlaceKeys>(e);
 }
 
 EntityBase* CastEntity40438C(EntityBase* e);  // 0x710040438C
 [[gnu::cold]] EntityBase* CastEntity40438C(EntityBase* e) {  // hot
-    return CastEntityType<0x7D3512D7>(e);
+    return CastEntityType<kTypeTargetFinder>(e);
 }
 
 EntityBase* CastEntity404288(EntityBase* e);  // 0x7100404288
 [[gnu::cold]] EntityBase* CastEntity404288(EntityBase* e) {  // hot
-    return CastEntityType<0x7D3512D7>(e);
+    return CastEntityType<kTypeTargetFinder>(e);
 }
 
 EntityBase* CastEntity3DDE78(EntityBase* e);  // 0x71003DDE78
@@ -287,7 +288,7 @@ EntityBase* CastEntity3DC38C(EntityBase* e);  // 0x71003DC38C
 
 EntityBase* CastEntity38BA74(EntityBase* e);  // 0x710038BA74
 [[gnu::cold]] EntityBase* CastEntity38BA74(EntityBase* e) {  // hot
-    return CastEntityType<0x5445F685>(e);
+    return CastEntityType<kTypeEnumSelector>(e);
 }
 
 EntityBase* CastEntity38BA2C(EntityBase* e);  // 0x710038BA2C
@@ -302,7 +303,7 @@ EntityBase* CastEntity351F24(EntityBase* e);  // 0x7100351F24
 
 EntityBase* CastEntity71AAFC(EntityBase* e);  // 0x710071AAFC
 [[gnu::cold]] EntityBase* CastEntity71AAFC(EntityBase* e) {  // hot
-    return CastEntityTypeFramed<0x6027B2CE>(e);
+    return CastEntityTypeFramed<kTypeDamageWatcher>(e);
 }
 
 EntityBase* CastEntity6B23D4(EntityBase* e);  // 0x71006B23D4
@@ -327,7 +328,7 @@ EntityBase* CastEntity679224(EntityBase* e);  // 0x7100679224
 
 EntityBase* CastEntity55A940(EntityBase* e);  // 0x710055A940
 [[gnu::cold]] EntityBase* CastEntity55A940(EntityBase* e) {  // hot
-    return CastEntityTypeFramed<0x29B7E32A>(e);
+    return CastEntityTypeFramed<kTypeInputActionScope>(e);
 }
 
 EntityBase* CastEntity4C142C(EntityBase* e);  // 0x71004C142C
@@ -342,19 +343,19 @@ EntityBase* CastEntity494698(EntityBase* e);  // 0x7100494698
 
 EntityBase* CastEntity3EC838(EntityBase* e);  // 0x71003EC838
 [[gnu::cold]] EntityBase* CastEntity3EC838(EntityBase* e) {  // hot
-    return CastEntityTypeFramed<0x7C9B685C>(e);
+    return CastEntityTypeFramed<kTypeIdRouter>(e);
 }
 
 EntityBase* CastEntity64D220(EntityBase* e);  // 0x710064D220
 [[gnu::cold]] EntityBase* CastEntity64D220(EntityBase* e) {  // hot
-    return CastEntityTypeFramed<0x00682591>(e);
+    return CastEntityTypeFramed<kTypeInputCurvePresets>(e);
 }
 
 EntityBase* CastEntity714480(EntityBase* e);  // 0x7100714480
 
 // 0x7100714480
 [[gnu::cold]] EntityBase* CastEntity714480(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirst<0x81519976>(e);
+    return CastEntityTypeNullFirst<kTypeOwnHealth>(e);
 }
 
 EntityBase* CastEntity7134F0(EntityBase* e);  // 0x71007134F0
@@ -405,7 +406,7 @@ EntityBase* CastEntity6D8B10(EntityBase* e);  // 0x71006D8B10
 
 EntityBase* CastEntity6CE9C0(EntityBase* e);  // 0x71006CE9C0
 [[gnu::cold]] EntityBase* CastEntity6CE9C0(EntityBase* e) {  // hot
-    return CastEntityType<0x91E6BDC4>(e);
+    return CastEntityType<kTypeHealthHolder>(e);
 }
 
 EntityBase* CastEntity6CE574(EntityBase* e);  // 0x71006CE574
@@ -420,17 +421,17 @@ EntityBase* CastEntity6CDD54(EntityBase* e);  // 0x71006CDD54
 
 EntityBase* CastEntity6BE93C(EntityBase* e);  // 0x71006BE93C
 [[gnu::cold]] EntityBase* CastEntity6BE93C(EntityBase* e) {  // hot
-    return CastEntityType<0xD0368513>(e);
+    return CastEntityType<kTypeMovement>(e);
 }
 
 EntityBase* CastEntity6B5E68(EntityBase* e);  // 0x71006B5E68
 [[gnu::cold]] EntityBase* CastEntity6B5E68(EntityBase* e) {  // hot
-    return CastEntityType<0xDE522669>(e);
+    return CastEntityType<kTypeSpawner>(e);
 }
 
 EntityBase* CastEntity6B5670(EntityBase* e);  // 0x71006B5670
 [[gnu::cold]] EntityBase* CastEntity6B5670(EntityBase* e) {  // hot
-    return CastEntityType<0xD898656D>(e);
+    return CastEntityType<kTypeFollowerValueForwarder>(e);
 }
 
 EntityBase* CastEntity6A9588(EntityBase* e);  // 0x71006A9588
@@ -455,7 +456,7 @@ EntityBase* CastEntity67E018(EntityBase* e);  // 0x710067E018
 
 EntityBase* CastEntity66DDDC(EntityBase* e);  // 0x710066DDDC
 [[gnu::cold]] EntityBase* CastEntity66DDDC(EntityBase* e) {  // hot
-    return CastEntityType<0x931B692F>(e);
+    return CastEntityType<kTypeInteraction>(e);
 }
 
 EntityBase* CastEntity65C230(EntityBase* e);  // 0x710065C230
@@ -480,7 +481,7 @@ EntityBase* CastEntity6388A8(EntityBase* e);  // 0x71006388A8
 
 EntityBase* CastEntity635B14(EntityBase* e);  // 0x7100635B14
 [[gnu::cold]] EntityBase* CastEntity635B14(EntityBase* e) {  // hot
-    return CastEntityType<0xA60A6693>(e);
+    return CastEntityType<kTypeMoveState>(e);
 }
 
 EntityBase* CastEntity626504(EntityBase* e);  // 0x7100626504
@@ -490,17 +491,17 @@ EntityBase* CastEntity626504(EntityBase* e);  // 0x7100626504
 
 EntityBase* CastEntity61E1A4(EntityBase* e);  // 0x710061E1A4
 [[gnu::cold]] EntityBase* CastEntity61E1A4(EntityBase* e) {  // hot
-    return CastEntityType<0xA60A6693>(e);
+    return CastEntityType<kTypeMoveState>(e);
 }
 
 EntityBase* CastEntity6157A0(EntityBase* e);  // 0x71006157A0
 [[gnu::cold]] EntityBase* CastEntity6157A0(EntityBase* e) {  // hot
-    return CastEntityType<0xE860F513>(e);
+    return CastEntityType<kTypeDamage>(e);
 }
 
 EntityBase* CastEntity6040DC(EntityBase* e);  // 0x71006040DC
 [[gnu::cold]] EntityBase* CastEntity6040DC(EntityBase* e) {  // hot
-    return CastEntityType<0xBCA078F7>(e);
+    return CastEntityType<kTypeAnimatedModel>(e);
 }
 
 EntityBase* CastEntity5EBE90(EntityBase* e);  // 0x71005EBE90
@@ -515,7 +516,7 @@ EntityBase* CastEntity5EBC5C(EntityBase* e);  // 0x71005EBC5C
 
 EntityBase* CastEntity5C2F14(EntityBase* e);  // 0x71005C2F14
 [[gnu::cold]] EntityBase* CastEntity5C2F14(EntityBase* e) {  // hot
-    return CastEntityType<0x97E65DDD>(e);
+    return CastEntityType<kTypeCollider>(e);
 }
 
 EntityBase* CastEntity5C0B08(EntityBase* e);  // 0x71005C0B08
@@ -537,14 +538,14 @@ EntityBase* CastEntity583324(EntityBase* e);  // 0x7100583324
 
 EntityBase* CastEntity58238C(EntityBase* e);  // 0x710058238C
 [[gnu::cold]] EntityBase* CastEntity58238C(EntityBase* e) {  // hot
-    return CastEntityType<0xDF31EC16>(e);
+    return CastEntityType<kTypeImageWidget>(e);
 }
 
 EntityBase* CastEntity57CB90(EntityBase* e);  // 0x710057CB90
 
 // 0x710057CB90
 [[gnu::cold]] EntityBase* CastEntity57CB90(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirstEq<0xDE522669>(e);
+    return CastEntityTypeNullFirstEq<kTypeSpawner>(e);
 }
 
 EntityBase* CastEntity575D28(EntityBase* e);  // 0x7100575D28
@@ -554,17 +555,17 @@ EntityBase* CastEntity575D28(EntityBase* e);  // 0x7100575D28
 
 EntityBase* CastEntity56B8F8(EntityBase* e);  // 0x710056B8F8
 [[gnu::cold]] EntityBase* CastEntity56B8F8(EntityBase* e) {  // hot
-    return CastEntityType<0x91E6BDC4>(e);
+    return CastEntityType<kTypeHealthHolder>(e);
 }
 
 EntityBase* CastEntity5697D4(EntityBase* e);  // 0x71005697D4
 [[gnu::cold]] EntityBase* CastEntity5697D4(EntityBase* e) {  // hot
-    return CastEntityType<0x8F6C4769>(e);
+    return CastEntityType<kTypeScript>(e);
 }
 
 EntityBase* CastEntity569370(EntityBase* e);  // 0x7100569370
 [[gnu::cold]] EntityBase* CastEntity569370(EntityBase* e) {  // hot
-    return CastEntityType<0xBCA078F7>(e);
+    return CastEntityType<kTypeAnimatedModel>(e);
 }
 
 EntityBase* CastEntity55874C(EntityBase* e);  // 0x710055874C
@@ -574,7 +575,7 @@ EntityBase* CastEntity55874C(EntityBase* e);  // 0x710055874C
 
 EntityBase* CastEntity54BD10(EntityBase* e);  // 0x710054BD10
 [[gnu::cold]] EntityBase* CastEntity54BD10(EntityBase* e) {  // hot
-    return CastEntityType<0x8832EA4D>(e);
+    return CastEntityType<kTypeStateMachine>(e);
 }
 
 EntityBase* CastEntity532730(EntityBase* e);  // 0x7100532730
@@ -589,7 +590,7 @@ EntityBase* CastEntity4E5624(EntityBase* e);  // 0x71004E5624
 
 EntityBase* CastEntity4CB07C(EntityBase* e);  // 0x71004CB07C
 [[gnu::cold]] EntityBase* CastEntity4CB07C(EntityBase* e) {  // hot
-    return CastEntityType<0xE860F513>(e);
+    return CastEntityType<kTypeDamage>(e);
 }
 
 EntityBase* CastEntity49DF68(EntityBase* e);  // 0x710049DF68
@@ -601,19 +602,19 @@ EntityBase* CastEntity48FC5C(EntityBase* e);  // 0x710048FC5C
 
 // 0x710048FC5C
 [[gnu::cold]] EntityBase* CastEntity48FC5C(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirstEq<0xBDE4AB05>(e);
+    return CastEntityTypeNullFirstEq<kTypeHealth>(e);
 }
 
 EntityBase* CastEntity3ED408(EntityBase* e);  // 0x71003ED408
 
 // 0x71003ED408
 [[gnu::cold]] EntityBase* CastEntity3ED408(EntityBase* e) {  // hot
-    return CastEntityTypeNullFirstEq<0xBDE4AB05>(e);
+    return CastEntityTypeNullFirstEq<kTypeHealth>(e);
 }
 
 EntityBase* CastEntity38B9E4(EntityBase* e);  // 0x710038B9E4
 [[gnu::cold]] EntityBase* CastEntity38B9E4(EntityBase* e) {  // hot
-    return CastEntityType<0x9E8A4940>(e);
+    return CastEntityType<kTypeTimer>(e);
 }
 
 EntityBase* CastEntity38B994(EntityBase* e);  // 0x710038B994
@@ -628,7 +629,7 @@ EntityBase* CastEntity385AE4(EntityBase* e);  // 0x7100385AE4
 
 EntityBase* CastEntity3485FC(EntityBase* e);  // 0x71003485FC
 [[gnu::cold]] EntityBase* CastEntity3485FC(EntityBase* e) {  // hot
-    return CastEntityType<0xD898656D>(e);
+    return CastEntityType<kTypeFollowerValueForwarder>(e);
 }
 
 EntityBase* CastEntity32A484(EntityBase* e);  // 0x710032A484
@@ -645,12 +646,12 @@ EntityBase* CastEntity306264(EntityBase* e);  // 0x7100306264
 
 EntityBase* CastEntity3000AC(EntityBase* e);  // 0x71003000AC
 [[gnu::cold]] EntityBase* CastEntity3000AC(EntityBase* e) {  // hot
-    return CastEntityType<0x97E65DDD>(e);
+    return CastEntityType<kTypeCollider>(e);
 }
 
 EntityBase* CastEntity2E38F8(EntityBase* e);  // 0x71002E38F8
 [[gnu::cold]] EntityBase* CastEntity2E38F8(EntityBase* e) {  // hot
-    return CastEntityType<0xD645278A>(e);
+    return CastEntityType<kTypeEmptyGroup>(e);
 }
 
 EntityBase* CastEntity7199F0(EntityBase* e);  // 0x71007199F0
@@ -660,12 +661,12 @@ EntityBase* CastEntity7199F0(EntityBase* e);  // 0x71007199F0
 
 EntityBase* CastEntity48FCA4(EntityBase* e);  // 0x710048FCA4
 [[gnu::cold]] EntityBase* CastEntity48FCA4(EntityBase* e) {  // hot
-    return CastEntityTypeFramed<0xE7C5BA34>(e);
+    return CastEntityTypeFramed<kTypeStageCounter>(e);
 }
 
 EntityBase* CastEntity38B8C8(EntityBase* e);  // 0x710038B8C8
 [[gnu::cold]] EntityBase* CastEntity38B8C8(EntityBase* e) {  // hot
-    return CastEntityTypeFramed<0xD855B36E>(e);
+    return CastEntityTypeFramed<kTypeFloatValue>(e);
 }
 
 EntityBase* CastEntityF8A800(EntityBase* e);  // 0x7100F8A800
@@ -681,7 +682,7 @@ EntityBase* CastEntity1C89CC(EntityBase* e);  // 0x71001C89CC
 // (optsize) function
 // 0x71001C89CC
 [[gnu::cold]] EntityBase* CastEntity1C89CC(EntityBase* e) {
-    if (!e || e->GetTypeId() != 0x5CB0DE9C)
+    if (!e || e->GetTypeId() != kTypeAudioStateSelector)
         e = nullptr;
     return e;
 }

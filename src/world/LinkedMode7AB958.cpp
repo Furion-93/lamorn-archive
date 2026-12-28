@@ -1,6 +1,7 @@
 // A mode value (tagged 4) for an entry: the entry's own value when set, else from the entity of type
-// 0xBCA078F7 behind the owner's handle: its fixed value (+0x39C) when +0x3A0 is set, else 2 when both
+// kTypeAnimatedModel behind the owner's handle: its fixed value (+0x39C) when +0x3A0 is set, else 2 when both
 // +0x394 and +0x398 are set, else 1 (also without the entity). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct ModeEntity {
@@ -12,7 +13,7 @@ struct ModeEntity {
     u8 mHasFixed;  // 0x3A0
 };
 
-struct ModeEntry7AB958 {
+struct ModeEntry {
     u32 mUnk00;
     u32 mValue;  // 0x04
 };
@@ -23,19 +24,19 @@ struct TaggedValue {
     ~TaggedValue();
 };
 
-struct Owner7AB958 {
+struct Owner {
     u8 _00[8];
     u32 mHandle;  // 0x08
 
-    TaggedValue Mode(EntityWorld* world, const ModeEntry7AB958* entries, u32 index)
+    TaggedValue Mode(EntityWorld* world, const ModeEntry* entries, u32 index)
         __asm__("_ZN11Owner7AB9584ModeEP11EntityWorldPK15ModeEntry7AB958j");  // 0x71007AB958
 };
 
 // 0x71007AB958
-TaggedValue Owner7AB958::Mode(EntityWorld* world, const ModeEntry7AB958* entries, u32 index) {
+TaggedValue Owner::Mode(EntityWorld* world, const ModeEntry* entries, u32 index) {
     u32 value = entries[index].mValue;
     if (value == 0) {
-        ModeEntity* e = (ModeEntity*)FindTypedEntityOnce(world, mHandle, 0xBCA078F7);
+        ModeEntity* e = (ModeEntity*)FindTypedEntityOnce(world, mHandle, kTypeAnimatedModel);
         if (e == nullptr)
             value = 1;  // cold
         else if (e->mHasFixed)

@@ -135,6 +135,18 @@ Bytes AddTexts(const Bytes& file, const std::function<void(Lang, const PutText&)
     });
 }
 
+Bytes FirstPages(const Bytes& file, const std::vector<std::string>& keys) {
+    return Changed(file, [&](Lang, Table& t) {
+        for (const std::string& key : keys) {
+            const int i = t.Find(key);
+            Require(i >= 0, "a text to shorten");
+            Bytes& text = t.texts[(size_t)i];
+            for (size_t at = 0; at + 6 <= text.size(); at += 2)
+                if (Get<uint16_t>(text, at) == 0x0E && !Get<uint16_t>(text, at + 2) && Get<uint16_t>(text, at + 4) == 4) text.resize(at), text.append(2, '\0');
+        }
+    });
+}
+
 Bytes AddVariants(const Bytes& file, const std::vector<Variant>& variants) {
     return Changed(file, [&](Lang lang, Table& t) {
         const GameText of = [&t](const char* key) {

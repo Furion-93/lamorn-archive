@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710050AAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710050AAD0");
+void ReadArray50AAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710050AAD0");
 void Fn_710058D780(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710058D780");
 void ReadFlagProperties(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z18ReadFlagPropertiesP14FlagPropertiesR12CInputStream");
@@ -13,13 +13,13 @@ void ReadProperties509668(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props58D53C {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u8 mUnk48[0x4];   // 0x48
-    u8 mUnk4C[0x14];  // 0x4C
-    u8 mUnk60[0x8];   // 0x60
-    u32 mUnk68;       // 0x68
-    u32 mUnk6C;       // 0x6C
+    u8 mUnk08[0x20];    // 0x08
+    u8 mArray28[0x20];  // 0x28
+    u8 mProps48[0x4];   // 0x48
+    u8 mUnk4C[0x14];    // 0x4C
+    u8 mProps60[0x8];   // 0x60
+    u32 mUnk68;         // 0x68
+    u32 mUnk6C;         // 0x6C
 };
 
 void ReadProps58D53C(Props58D53C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710058D53C");
@@ -35,16 +35,16 @@ void ReadProps58D53C(Props58D53C* p, CInputStream& in, const LooseDataScope& sco
             ReadFlagProperties(&p->mUnk4C, in, scope);
             break;
         case 0x6370E003:
-            ReadProperties509668(&p->mUnk60, in, scope);
+            ReadProperties509668(&p->mProps60, in, scope);
             break;
         case 0xE2517798:
             Fn_710058D780(&p->mUnk08, in, scope);
             break;
         case 0x233ABDFB:
-            ReadProperties509580(&p->mUnk48, in, scope);
+            ReadProperties509580(&p->mProps48, in, scope);
             break;
         case 0xB885CF8C:
-            Fn_710050AAD0(&p->mUnk28, in, scope);
+            ReadArray50AAD0(&p->mArray28, in, scope);
             break;
         case 0x07A6F289:
             ReadLongValue(&p->mUnk68, in, scope);

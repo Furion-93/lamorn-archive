@@ -58,7 +58,10 @@ const Info kInfo[kIds] = {
     {"FieldOfView", Kind::Named, 86, 0, 0, 0, {70, 75, 80, 86, 90, 95, 100, 105, 110, 115, 120},
      {"=70", "=75", "=80", "V_Game", "=90", "=95", "=100", "=105", "=110", "=115", "=120"}},
     {"Weather", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Cloudy", "V_Haze", "V_Sandstorm", "V_Thunder"}},
+    {"WeatherOften", Kind::Named, 1, 0, 0, 0, {0, 1, 2}, {"V_Seldom", "V_Normal", "V_Often"}},
+    {"WeatherStrength", Kind::Named, 1, 0, 0, 0, {0, 1, 2}, {"V_Weak", "V_Normal", "V_Strong"}},
     {"DayTime", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Day", "V_Evening", "V_Night", "V_Morning"}},
+    {"DayLength", Kind::Named, 40, 0, 0, 0, {20, 40, 60, 90, 120}, {"=20 min", "=40 min", "=60 min", "=90 min", "=120 min"}},
     {"FrameRate", Kind::Named, 60, 0, 0, 0, {60, 90, 120, 144, 0}, {"=60", "=90", "=120", "=144", "V_Unlimited"}},
     {"LoadRate", Kind::Named, 1000, 0, 0, 0, {0, 240, 1000}, {"V_Same", "=240", "V_Unlimited"}},
     {"Overlay", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FPS", "V_Details"}},
@@ -112,6 +115,8 @@ const Info kInfo[kIds] = {
     {"RandoShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
+    {"MenuMemory", Kind::Switch, 1},
+    {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Dares", Kind::Switch, 0},
     {"BossRush", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RushCarvex", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
@@ -339,6 +344,8 @@ void Reset(Id id) {
     Changed();
 }
 
+bool Differs(Id id) { return id != Quality && !OfGame(id) && kInfo[id].kind != Kind::Number && Own(id) != kInfo[id].standard; }
+
 void Mirror(Id id, int value) {
     if (gValue[id].exchange(value) != value) gGeneration++;
 }
@@ -360,6 +367,9 @@ bool Enabled(Id id) {
     case Supersampling: return Own(Resolution) < 2160 && Own(Upscaling) == 100;  // the largest size already; smaller, not larger
     case FilterStrength: return Own(ColorFilter) != 0;
     case LoadRate: return Value(FrameRate) != 0;
+    case WeatherOften: return Own(Weather) == 1;  // only while it changes
+    case WeatherStrength: return Own(Weather) != 0;
+    case DayLength: return Own(DayTime) == 1;
     case Layout: return pcmenu::Controllers() & pcmenu::kOtherPad;
     case Vibration: case DeadZone: return pcmenu::Controllers() != 0;
     case LightBar: return pcmenu::Controllers() & pcmenu::kLightBar;
@@ -371,6 +381,7 @@ bool Enabled(Id id) {
     case LookX: case LookY: case LookInvertX: case LookInvertY: case GyroAim: case LockX: case LockY: case LockInvertX: case LockInvertY:
         return Own(ControlType) == 0;  // the pointer has its own ones
     case Dares: return !AtStart(FreeGame);
+    case ChipShots: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     default: return true;
     }
 }
@@ -382,6 +393,7 @@ int QualityValue(Id id, int level) {
 }
 int AtStart(Id id) { return gStart[id]; }
 bool StoryStarts() { return AtStart(BossRush) || (AtStart(Randomizer) && AtStart(RandoStory)); }
+bool ChipsAtOnce() { return AtStart(ChipShots) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool Pending(Id id) { return kInfo[id].restart && Value(id) != gStart[id]; }
 
 bool Compare() {
@@ -520,6 +532,7 @@ void Load() {
     if (const char* v = std::getenv("MP4_HORDE"); v && *v)
         for (const int n : {0, 10, 25, 50})
             if (std::atoi(v) == n) gValue[Horde] = n;
+    if (const char* v = std::getenv("MP4_CHIPSHOTS"); v && *v) gValue[ChipShots] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_GL_ASYNC"); v && *v) gValue[Shaders] = std::atoi(v);
     if (const char* v = std::getenv("MP4_GL_AHEAD"); v && *v) gValue[Ahead] = std::atoi(v) > 0;
 

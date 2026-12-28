@@ -52,10 +52,6 @@ struct RuleValue {
     bool mFound = false;
 };
 
-static inline f32 RuleF32(const MixerRule* rule, u32 offset) {
-    return *(const f32*)((const u8*)rule + offset);
-}
-
 // the voice's mix (src/audio/SlotVoiceUpdate.cpp); the rules change its 3 send volumes at the start
 struct VoiceMix;
 
@@ -72,17 +68,17 @@ void ApplyMixerRules(void* listArg, u8 channel, VoiceMix* mixArg) {
         u8 priority = rule->mPriority;
         bool alive = priority >= a.mPriority;
         if (alive && (rule->mApplies & 0x10))
-            a.Add(rule, RuleF32(rule, 0x48));
+            a.Add(rule, rule->mVoiceSends[2]);
         if (b.mPriority <= priority) {
             if (rule->mApplies & 4)
-                b.Add(rule, RuleF32(rule, 0x40));
+                b.Add(rule, rule->mVoiceSends[0]);
             alive = true;
         }
         if (priority < c.mPriority) {
             if (!alive)
                 break;
         } else if (rule->mApplies & 8) {
-            c.Add(rule, RuleF32(rule, 0x44));
+            c.Add(rule, rule->mVoiceSends[1]);
         }
     }
     if (a.mFound)

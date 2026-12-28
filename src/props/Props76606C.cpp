@@ -4,8 +4,8 @@
 
 struct Props76606C {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    bool mUnk20;          // 0x20
+    StreamString mString08;  // 0x08
+    bool mUnk20;             // 0x20
 };
 
 void ReadProps76606C(Props76606C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710076606C");
@@ -18,7 +18,7 @@ void ReadProps76606C(Props76606C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1100
         switch (id) {  // count 1100
         case 0x5ABD598C:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0xBB151F23:
             ReadBool(&p->mUnk20, in, scope);  // count 100

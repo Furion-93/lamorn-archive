@@ -1,7 +1,7 @@
 // How long an object still lasts at least: the shortest of the times that its parts have left - a timer (type 0), two
 // kinds of parts with a duration and the share of it that is done (0x17, 0x28), an animation (4) and a time limit (8).
 // False when no part has a time. An object with bit 3 of its flags is over at once. Names are guesses.
-#include "types.h"
+#include "ui/CharacterPose.h"
 
 enum PartType : u32 { kTimer = 0, kAnimation = 4, kTimeLimit = 8, kProgressA = 0x17, kProgressB = 0x28 };
 
@@ -44,31 +44,17 @@ struct OptTime {
     u8 mHas;
 };
 
-struct Animation {
-    u8 _00[0x18];
-    f32 mRate;  // 0x18
-    u8 _1C[0x1E - 0x1C];
-    s16 mNumTracks;  // 0x1E
-    u8 _20[0x28 - 0x20];
-    void** mTracks;  // 0x28
-};
-
-struct Clip {
-    u8 _00[0x14];
-    u16 mAnimOffset;  // 0x14
-};
-
 struct AnimationProps {
     u8 _00[0x30];
     u8 mEnabled;  // 0x30
 };
 
-// type 4: an animation clip
+// type 4: the animations of a character
 struct AnimationPart : Part {
     u8 _0C[0x10 - 0xC];
-    AnimationProps* mProps;  // 0x10
+    AnimationProps* mProps;         // 0x10
     u8 _18[0x20 - 0x18];
-    Clip* mClip;  // 0x20
+    AnimatedCharacter* mCharacter;  // 0x20
 };
 
 // type 8: a time that may be unset
@@ -78,27 +64,7 @@ struct TimeLimitPart : Part {
     bool mHas;  // 0xDC
 };
 
-struct Track {
-    u8 _00[0x18];
-    u32 mKind;  // 0x18
-};
-
-struct TrackSource {
-    virtual void Unk00();
-    virtual void* Find(Track* track, u32 a);  // +0x08
-};
-
-// the remaining time is its 23rd virtual function (+0xB0)
-struct TrackInstance {
-    void** mVtable;
-
-    OptTime GetTimeLeft(Clip* clip, u32 a) {
-        return ((OptTime(*)(TrackInstance*, Clip*, u32))mVtable[0xB0 / 8])(this, clip, a);
-    }
-};
-
-extern TrackSource** gTrackSources __asm__("g_7101823D28");  // 0x7101823D28
-extern const f32 kTimeScale __asm__("g_71013BE780");         // 0x71013BE780
+extern const f32 kSecondsPerFrame __asm__("g_71013BE780");  // 0x71013BE780
 
 static inline Part* FindPart(const TimedObject* self, u32 type) {
     PartRef* it = self->mParts;
@@ -114,19 +80,30 @@ static inline void TakeSmaller(f32* out, f32 v) {
     *out = cur - v >= 0.0f ? v : cur;
 }
 
-static inline OptTime GetTimeLeft(Clip* clip) {
-    Animation* anim = (Animation*)((u8*)clip + clip->mAnimOffset);
-    if (anim->mNumTracks < 1)
+// PlayingAnimation::GetTimeLeft, its virtual function +0xB0, called through the table
+struct AnimationView {
+    typedef OptTime GetTimeLeftFn(AnimationView* self, AnimatedCharacter* character, u32 a1);
+    void** mVtable;
+
+    OptTime GetTimeLeft(AnimatedCharacter* character, u32 a1) {
+        return ((GetTimeLeftFn*)mVtable[0xB0 / 8])(this, character, a1);
+    }
+};
+
+// in seconds
+static inline OptTime GetTimeLeft(AnimatedCharacter* character) {
+    AnimationLayers* layers = character->GetAnimations();
+    if (layers->mNumMain < 1)
         return {0.0f, 0};
-    Track* track = (Track*)anim->mTracks[0];
-    if (!track)
+    PlayingAnimation* node = layers->mMain[0];
+    if (!node)
         return {0.0f, 0};
-    TrackInstance* inst = (TrackInstance*)gTrackSources[track->mKind & 0xF]->Find(track, 1);
-    if (!inst)
+    PlayingAnimation* animation = gAnimationTypesPtr[node->mType & 0xF]->FindMain(node, true);
+    if (!animation)
         return {0.0f, 0};
-    OptTime r = inst->GetTimeLeft(clip, 1);
+    OptTime r = ((AnimationView*)animation)->GetTimeLeft(character, 1);
     if (r.mHas)
-        r.mValue = r.mValue / anim->mRate * kTimeScale;
+        r.mValue = r.mValue / layers->mRate * kSecondsPerFrame;
     return r;
 }
 
@@ -162,8 +139,8 @@ bool FindTimeLeft(const TimedObject* self, f32* out) {
         }
     }
     if (AnimationPart* a = (AnimationPart*)FindPart(self, kAnimation)) {
-        if (a->mClip && a->mProps->mEnabled) {
-            TakeSmaller(out, GetTimeLeft(a->mClip).mValue);
+        if (a->mCharacter && a->mProps->mEnabled) {
+            TakeSmaller(out, GetTimeLeft(a->mCharacter).mValue);
             any = true;
         }
     }

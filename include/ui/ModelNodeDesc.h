@@ -111,7 +111,6 @@ SkinnedNode* MakeSkinnedNode(const TSharedPtr<ImageScene>* scene, const SkinnedN
                              bool isDrawn);  // 0x7100470DF4
 
 ImageColor GetUnk170Of(const CEntityComponent* component) __asm__("Fn_710049BF70");     // 0x710049BF70
-void ReportLoaded(void* a0, u32 component, void* a2, u32 a3) __asm__("Fn_71006878C0");  // 0x71006878C0
 
 extern u8 vt_ModelNodeCount[] __asm__("g_71017D7638");               // 0x71017D7638
 void* AllocGameMemory(int size, u32 align, int heap, int* outHeap);  // 0x71000FB750

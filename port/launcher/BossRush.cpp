@@ -8,11 +8,13 @@
 //  - After a defeat the game goes on from there: the same boss with full energy, for kPenalty seconds. Anywhere else she is taken back to him.
 //  - Which bosses come is the player's choice (settings RushAberax and so on), read when a new game begins.
 //  - The clock runs with her in control only, not in pauses, scenes and while loading. The best run is kept in best.txt in the mode's save folder.
+//  - The picture fades out before she is taken on (Darkens), and in again once she stands in the next room and its scenes are skipped (arrives).
 //  - Cutscenes skip themselves (SkipScenes.cpp asks mp4x_bossrush_skips), but for what follows the last boss. Those after a win are left behind (WonInScene).
 //  - The pause menu's map has a button to start again (FreeGame.cpp, OnRushMap): the fight, which costs as much as a defeat, or the run. The save
 //    in memory that GoTo makes is kept twice for that, as it was at the start of each; going on from one of them is what "last checkpoint" does.
 //  - Varmis hunts her in the desert, where rooms change as she rides (roams). She sits on the bike from the start: his first blow comes after five seconds,
-//    and takes most of a tank. He is there only at one stage of the story, which is set for him (before).
+//    and takes most of a tank. He is there only at one stage of the story, which is set for him (before), and
+//    beaten when it goes on: what the story wants after that, the power cell in his body, she has.
 //  - Between two bosses she may rest (settings::RushRest): in the room of the last Lamorn in the Chrono Tower, where the clock stands (Rest). At the
 //    statue and at the door of light a window offers the next fight, and full energy for kHeal seconds. Any way out of the room leads to the next fight too.
 // Another boss: a line in kBosses, in the order they come: his setting, his room, the variable it sets when he is beaten, its value then; and a
@@ -59,6 +61,7 @@ GAME bool mp4x_paused(const u8* world);                           // FreeGame.cp
 GAME const u8* mp4x_story_room(const u8* world);                  // StoryStart.cpp: the room she is in, null: none, or it changes
 GAME int* mp4x_story_variable(u8* world, const u8* variable);     // there, null: no room has it yet
 GAME int* mp4x_story_variable_in(const u8* table, const u8* variable);  // there: the same before there is a world
+GAME void mp4x_story_put(const u8* table, const u8* room, const u8* variable, int value);  // there
 GAME float mp4x_story_amount(const u8* world, u32 item);          // there
 GAME bool mp4x_story_equipped(const u8* world);                   // there
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);  // there
@@ -101,7 +104,7 @@ constexpr struct {
     struct {
         Guid variable = kNone;
         int value = 0;
-    } before[2] = {};  // of the story, for him to be there again
+    } before[1] = {};  // of the story, for him to be there again
     bool roams = false;  // through the desert: every room there is his
     bool later = false;  // a new game cannot begin in his room (Begin)
 } kBosses[] = {
@@ -114,11 +117,31 @@ constexpr struct {
     {"core", port::settings::RushCore, "6ce87f175e1e364484cd953fbc755bb9", "f8b7b03d7931f045971bead3a8117342", 1, kNone,
      "0c8222a7b7e01d478c18d4f979ac9b10", 0x8B072938},  // Sylux comes when she takes a chip, long gone after the story: the timer behind it has run out
     {"mines", port::settings::RushGriever, "ccc61eecb466e740b30704e2754b9f7a", "9c21f79e0f89c94aaa3c6a52064f9c17", 1},
-    {"varmis", port::settings::RushVarmis, "1eea6c7e3c0d1d429a6f4881aea1062d", "7a0ea697eee5774ba39ddd51095ed3b0", 1, kNone, kNone, 0, kNone,
-     {{"7a0ea697eee5774ba39ddd51095ed3b0", 0}, {"cb192e4d5c490b48aa55d9e978761999", 1}}, true},  // where his death leads her: in the midst of his desert. 1 he hunts her there, 4 he is gone
+    {"varmis", port::settings::RushVarmis, "1eea6c7e3c0d1d429a6f4881aea1062d", "cb192e4d5c490b48aa55d9e978761999", 4, kNone, kNone, 0, kNone,
+     {{"cb192e4d5c490b48aa55d9e978761999", 1}}, true},  // where his death leads her: in the midst of his desert. 1 he hunts her there, 4 the last hit was his end
     {"finale", port::settings::RushFinale, "b4007b3030c6bc4e9686aa73a3d13c1b", "b93fc29ada939b489b2eb5a98a4bb18a", 4, "7adc29ccd002b243841b206c316e78a1"},
 };
 constexpr int kCount = (int)std::size(kBosses);
+// What lies in the bosses' rooms, or appears there after a win: she has all there is to fight with, so it is as if she had taken it. The room keeps that
+// in a switch of its own. No win depends on them: the variables in kBosses are set by his death
+constexpr struct {
+    Guid room, taken;
+} kFinds[] = {
+    {"bc2bb759201dc84098fd30a5e4dc2b49", "a050ee31ccc58901880de48769e53f98"},  // archive: energy tank
+    {"bc2bb759201dc84098fd30a5e4dc2b49", "8081e16e2351c80a160ecf6a1e0d88e5"},  // shot expansion
+    {"6ce87f175e1e364484cd953fbc755bb9", "2476cca572957b05ad09f6193d863069"},  // core: energy tank
+    {"2657b4de7488704ba080161a2f10255c", "27ae1f5e24f14306a20960a15c376409"},  // pool: energy tank
+    {"2657b4de7488704ba080161a2f10255c", "8a7eeb025850d205300c25787dcdc0ac"},  // shot expansion
+    {"2657b4de7488704ba080161a2f10255c", "8de8a6a79fdabb0d97055db1dd10c14a"},  // missile expansion
+    // left behind by the bosses
+    {"53cea646bd5d0a46b857618e179a01af", "88a8f650724d180b040d6047908587a4"},  // fury: Morph Ball bomb
+    {"8cb26a478d464b48a83b5feebbe4eac2", "56c7a8e917c79a0b3f03fd68ce88b7e8"},  // volt: Space Jump
+    {"32ee417c15a87743b58904f0eaa990dd", "ed639698a17784021803a5e91e3607d2"},  // ice: Boost Ball
+    {"32ee417c15a87743b58904f0eaa990dd", "7ccfff167936b3091307a10e7a619f12"},  // key
+    {"2657b4de7488704ba080161a2f10255c", "f390ec677f62350a0e01bfc1350d63f8"},  // pool: grapple beam
+    {"ccc61eecb466e740b30704e2754b9f7a", "be3f4ea521799a063a0e2537b0a8d3d3"},  // mines: power bombs
+    {"ccc61eecb466e740b30704e2754b9f7a", "c4e8fb6b95db9405160d293ef956206a"},  // the same in the other place
+};
 constexpr float kColours[][3] = {  // of the door that leads to each
     {1, 0.55f, 0.15f},  // aberax
     {0.25f, 1, 0.3f},   // fury
@@ -223,6 +246,7 @@ constexpr double kPenalty = 30;     // seconds for a defeat
 constexpr double kHeal = 20;        // for full energy between two fights
 constexpr float kArrives = 2;       // seconds in control before she is taken on: the game is still busy with the room before
 constexpr float kPasses = 0.3f, kDark = 12;  // the same at the station on her way to the first boss, once its scene is over; the longest black picture there
+constexpr float kFades = 0.6f, kShows = 0.3f;  // the picture gets dark before she is taken on; seconds in control before it comes back
 constexpr float kAgainAfter = 20;   // for a way that led nowhere
 constexpr float kCuts = 1.5f;        // of a scene after a win: the game skips none while it loads what comes next, which can take a minute
 constexpr float kTells = 1, kGoes = 6;  // after a boss's last scene: the message, the way to the next one
@@ -268,6 +292,8 @@ struct Run {
     float settled = 0;       // seconds in control without a break
     bool passes = false, arrived = false;  // at the station only on the way to the first boss, behind a black picture; its scene has run
     float dark = 0;                        // seconds of that
+    bool arrives = false;    // since the game went on: the picture stays black until she stands there
+    float hidden = 0, leaves = 0;  // seconds of that; of the fade before the way on
     float waits = 0;         // for the way there
     float scene = 0;         // seconds of the scene since the win
     bool again = false, againRun = false;  // asked for in the pause menu: this fight, or the whole run
@@ -279,6 +305,7 @@ struct Run {
     bool asks = false, asked = false;    // the window shows there; it did, and she has not walked away since
     bool seated = false, mounts = false;  // she was told to sit on the bike, since the room was loaded; and has not done so yet
 } gRun;
+float gStep = 0;        // seconds of this step
 bool gForward = false;  // the slot page was left towards the difficulty
 std::vector<double> gBests;  // the clock at each win of the best run, empty: not known
 
@@ -382,13 +409,26 @@ void Fill(u8* world) {  // everything she can have, all of it full
     for (const auto& g : kGear) mp4x_story_set(world, g.item, g.most, true);
 }
 
+void GAME TakeFinds(const u8* table) {
+    for (const auto& f : kFinds) mp4x_story_put(table, f.room.bytes, f.taken.bytes, 1);
+}
 void GAME SetBefore(const u8* table, int i) {
     for (const auto& b : kBosses[i].before)
         if (int* v = b.variable.Is(kNone.bytes) ? nullptr : mp4x_story_variable_in(table, b.variable.bytes)) *v = b.value;
 }
+bool GAME Darkens(u8* world) {  // before she is taken away: true once it is dark
+    if (!CanGo(world)) return false;
+    port::nvn::gl::HidePicture(400, true);
+    if ((gRun.leaves += gStep) < kFades) return false;
+    port::nvn::gl::HidePicture(1500);  // until the loading screen is there
+    return true;
+}
+void Leaves() { gRun.arrives = true, gRun.settled = gRun.hidden = gRun.leaves = 0; }  // the loading screen comes, and then the next room
 void GAME Go(u8* world) {
+    if (!Darkens(world)) return;
     if (gRun.rests) {  // no save is kept: a fight begins anew from the way to it, and so without the rest
         if (!GoTo(world, kRest.bytes)) return;
+        Leaves();
         gRun.waits = kAgainAfter, gRun.quiet = gRun.plays = false, std::fill_n(gRun.folk, kFolks, 0u);
         ReadBests();
         return port::Log("boss rush: on the way to the rest, %.1f s", gRun.clock);
@@ -397,6 +437,7 @@ void GAME Go(u8* world) {
     for (const auto& b : boss.before)  // before the save of the way there, or the next attempt has the old ones again
         if (int* v = b.variable.Is(kNone.bytes) ? nullptr : mp4x_story_variable(world, b.variable.bytes)) *v = b.value;
     if (!GoTo(world, boss.room.bytes)) return;
+    Leaves();
     if (!gRun.there) KeepSave(At<u8*>(At<u8*>(world, kGame), kState), gRun.now == 0 && !gRun.clock);
     gRun.waits = kAgainAfter, gRun.there = gRun.seated = false;
     port::Log("boss rush: on the way to %s, %.1f s", boss.name, gRun.clock);
@@ -420,7 +461,7 @@ void GAME OnTheWay(u8* world, float seconds) {  // not with her boss
     if (gRun.settled < (gRun.passes && gRun.arrived ? kPasses : kArrives) || gRun.waits > 0) return;
     if (!gRun.greeted && !gRun.passes) gRun.greeted = true, TellStart();
     Go(world);
-    if (gRun.passes && gRun.waits > 0) gRun.passes = false, port::nvn::gl::HidePicture(1000);  // until the loading screen is there
+    if (gRun.passes && gRun.waits > 0) gRun.passes = false;
 }
 u8* Awake(u8* world, size_t i) {  // what stands there in the world's list, null: nothing that is awake
     u8* c = At<u8*>(world, 0x570160 + 16 * i);
@@ -503,7 +544,7 @@ void GAME Next(u8* world) {
 }
 void GAME WonInScene(u8* world, float seconds) {  // what it tells does not matter here: away from it
     gRun.scene += seconds;
-    if (gRun.scene < kCuts || !CanGo(world)) return;
+    if (gRun.scene < kCuts || !CanGo(world) || !Darkens(world)) return;
     if (!gRun.told) TellBoss();
     Next(world), Go(world);
 }
@@ -565,10 +606,11 @@ void GAME Rest(u8* world) {
 void GAME Again(u8* world) {
     const bool run = gRun.againRun || !gRun.there || gRun.won;
     const auto& boss = kBosses[Order()[run ? 0 : (size_t)gRun.now]];
-    if (!GoBack(world, boss.room.bytes, run)) return;
+    if (!Darkens(world) || !GoBack(world, boss.room.bytes, run)) return;
     port::Log("boss rush: %s again, from %s", run ? "the run" : "the fight", boss.name);
     if (run) gRun = {}, gRun.equipped = gRun.greeted = true, gRun.waits = kAgainAfter;
     else gRun.again = false, gRun.retry = gRun.lost = true, gRun.settled = 0, gRun.seated = gRun.mounts = false;
+    Leaves();
 }
 
 }  // namespace
@@ -612,9 +654,11 @@ int mp4x_bossrush_slots() {
 void mp4x_bossrush_loaded(bool fresh, const u8* table) {
     if (!On()) return;
     gForward = false;
-    if (fresh) gRun = {}, gRunSave.clear(), ChooseBosses(), SetBefore(table, Order()[0]);
+    if (fresh) gRun = {}, gRunSave.clear(), ChooseBosses(), SetBefore(table, Order()[0]), TakeFinds(table);
     else if (gRun.there && !gRun.won) gRun.lost = true;
     gRun.settled = 0, gRun.begun = gRun.seated = gRun.mounts = false;
+    Leaves();
+    if (fresh) port::nvn::gl::HidePicture(1500, true);  // the menu
     port::Log("boss rush: %s", fresh ? "a new run" : "the game goes on from a save");
 }
 
@@ -631,12 +675,17 @@ bool mp4x_bossrush_mood(port::nvn::Mood* mood) {
     return gMoody && ++gImages < 60;
 }
 void mp4x_bossrush_frame(u8* world, float seconds) {
+    gStep = seconds;
     SetMood(mp4x_story_room(world));
     if (!On() || !mp4x_story_equipped(world)) return;
     if (const u8* room = mp4x_story_room(world); !gRun.equipped && room) Begin(world, room);
     if (gRun.passes) {
         gRun.arrived |= mp4x_scene_runs();
         if (!mp4x_paused(world) && (gRun.dark += seconds) < kDark) port::nvn::gl::HidePicture(300);
+    }
+    if (gRun.arrives && mp4x_story_room(world) && !mp4x_paused(world)) {  // the scenes there skip themselves behind it
+        gRun.arrives = gRun.settled < kShows && gRun.hidden < kDark && gRun.now < (int)Order().size();
+        if (gRun.arrives) gRun.hidden += seconds, port::nvn::gl::HidePicture(300);
     }
     if (gRun.again && !mp4x_paused(world)) return Again(world);
     if (gRun.now >= (int)Order().size()) return;

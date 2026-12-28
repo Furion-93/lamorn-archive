@@ -4,11 +4,11 @@
 
 struct Props10AF544 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    bool mUnk40;         // 0x40
-    bool mUnk41;         // 0x41
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    bool mUnk40;           // 0x40
+    bool mUnk41;           // 0x41
 };
 
 void ReadProps10AF544(Props10AF544* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010AF544");
@@ -21,7 +21,7 @@ void ReadProps10AF544(Props10AF544* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x23B7CBE5:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0xC990754B:
             ReadFloat(&p->mUnk38, in, scope);  // count 10000

@@ -14,7 +14,7 @@ AudioVec3 NavNodePoint::GetWorldPosB() const {
     NavMesh* mesh = mMeshes->Find(mMeshId);  // hot
     AudioVec3 world;
     if (mesh)
-        world = MulPoint(mesh->mFrame, mPos);
+        world = TransformPoint(mesh->mFrame, mPos);
     f32 x = mPos.x, y = mPos.y, z = mPos.z;
     return AudioVec3{mesh ? world.x : x, mesh ? world.y : y, mesh ? world.z : z};
 }

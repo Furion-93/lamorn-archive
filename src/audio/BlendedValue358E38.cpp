@@ -3,13 +3,10 @@
 // distance (len / sqrt(ref^2 + len^2)). Then every filter in the list may change it; the first one that returns true
 // ends the pass. What the value is, is not known; the sound curve type is the only link to sound. Names are guesses.
 #include "audio/Curve.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
 
 struct Ctx;
-
-struct Vec {
-    f32 x, y, z;
-};
 
 struct Props {
     u8 _00[0x11C];
@@ -75,11 +72,11 @@ f32 SettingValue(BlendedComponent* self, Ctx* ctx, const void* settings) __asm__
     return y;
 }
 
-f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec* offset) __asm__("fn_7100358E38");
+f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec3* offset) __asm__("fn_7100358E38");
 
 // M: block order and register choice differ; equiv 0 different (84 %)
 // 0x7100358E38
-f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec* offset) {
+f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec3* offset) {
     f32 value;
     if (self->mUseOverride) {
         value = SettingValue(self, ctx, self->mOverride);  // cold

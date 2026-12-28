@@ -4,10 +4,10 @@
 
 struct PropsBD0D78 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    u32 mUnk28;         // 0x28
-    bool mUnk2C;        // 0x2C
+    StreamGuid mGuid08;  // 0x08
+    StreamGuid mGuid18;  // 0x18
+    u32 mUnk28;          // 0x28
+    bool mUnk2C;         // 0x2C
 };
 
 void ReadPropsBD0D78(PropsBD0D78* p, CInputStream& in);
@@ -26,14 +26,14 @@ void ReadPropsBD0D78(PropsBD0D78* p, CInputStream& in) {
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk18 = tmp;
+                p->mGuid18 = tmp;
             }
             break;
         case 0xE682CFD8:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x4C962530:

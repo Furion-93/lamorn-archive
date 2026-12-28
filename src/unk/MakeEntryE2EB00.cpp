@@ -40,9 +40,9 @@ struct Entry07EE30 {
 };
 
 void InitReader(Reader* self, u32 a, u64 b, u64 c, u32 size, Buf* buf)
-    __asm__("Fn_710007EDF4");  // 0x710007EDF4
-TSharedPtr<void> Read(Reader* reader, void* source) __asm__("Fn_710052983C");  // 0x710052983C
-TSharedPtr<void> Wrap(Entry07EE30* entry) __asm__("Fn_710017FBD0");                 // 0x710017FBD0
+    __asm__("Fn_710007EDF4");                                                       // 0x710007EDF4
+TSharedPtr<void> ReadBlock(Reader* reader, void* source) __asm__("Fn_710052983C");  // 0x710052983C
+TSharedPtr<void> ShareObject(Entry07EE30* entry) __asm__("Fn_710017FBD0");          // 0x710017FBD0
 
 void MakeEntry(TSharedPtr<void>* out, void* source) __asm__("fn_7100E2EB00");
 
@@ -59,8 +59,8 @@ void MakeEntry(TSharedPtr<void>* out, void* source) {
         reader.mFlags |= 4;  // cold
         reader.mCount = 4;  // cold
         reader.mMode = 2;  // cold
-        object.MoveFrom(Read(&reader, source));  // cold
+        object.MoveFrom(ReadBlock(&reader, source));  // cold
     }
-    Entry07EE30 entry(object, 0, 1);  // cold
-    new (out) TSharedPtr<void>(Wrap(&entry));  // cold
+    Entry07EE30 entry(object, 0, 1);                  // cold
+    new (out) TSharedPtr<void>(ShareObject(&entry));  // cold
 }

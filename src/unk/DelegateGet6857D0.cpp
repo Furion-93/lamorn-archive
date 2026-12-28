@@ -14,17 +14,17 @@ struct Delegate {
     }
 };
 
-struct Owner6857D0 {
+struct GetterAt958 {
     u8 _000[0x958];
     Delegate mGetter;  // 0x958
     u8 mValue[8];      // 0x978
 
-    void* Get();  // 0x71006857D0
+    void* Get() __asm__("_ZN11Owner6857D03GetEv");  // 0x71006857D0
 };
 
 // M: the virtual check tests `adj & 1` with tbz instead of and + cbz (as 0x710093DC40)
 // 0x71006857D0
-void* Owner6857D0::Get() { // hot
+void* GetterAt958::Get() { // hot
     if (mGetter == Delegate())
         return mValue;
     return (mGetter.mObj->*mGetter.mFn)();  // cold
@@ -32,16 +32,16 @@ void* Owner6857D0::Get() { // hot
 
 extern const u8 kDefault[] __asm__("g_71013D65E4");  // 0x71013D65E4
 
-struct Owner96D184 {
+struct GetterAt88 {
     u8 _00[0x88];
     Delegate mGetter;  // 0x88
 
-    const void* Get();  // 0x710096D184
+    const void* Get() __asm__("_ZN11Owner96D1843GetEv");  // 0x710096D184
 };
 
 // M: as 0x71006857D0
 // 0x710096D184
-const void* Owner96D184::Get() {  // hot
+const void* GetterAt88::Get() {  // hot
     if (mGetter == Delegate())
         return kDefault;
     return (mGetter.mObj->*mGetter.mFn)();  // cold

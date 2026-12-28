@@ -14,24 +14,27 @@ struct PropsFE0690 {
 void ReadPropsFE0690(PropsFE0690* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE0690");
 
 // 0x7100FE0690
-void ReadPropsFE0690(PropsFE0690* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsFE0690(PropsFE0690* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xE234E333:
-            ReadLongValue(&p->mUnk08, in, scope);
-            break;
-        case 0xE0F7A3F4:
-            ReadLongValue(&p->mUnk10, in, scope);
-            break;
-        case 0xAF7B5282:
-            p->mUnk0C = ReadMappedEnum10329E0(in);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xE234E333:
+                ReadLongValue(&p->mUnk08, in, scope);
+                break;
+            case 0xAF7B5282:
+                p->mUnk0C = ReadMappedEnum10329E0(in);
+                break;
+            case 0xE0F7A3F4:
+                ReadLongValue(&p->mUnk10, in, scope);
+                break;
+            default:
+                in.Skip(size);
+                break;
+            }
+        } while (--n != 0);  // count 100000
     }
 }

@@ -1,5 +1,6 @@
-// Follows a handle to a living entity, then parameter 0xD898656D of that entity's ParamSet (+0x20) to
+// Follows a handle to a living entity, then parameter kTypeFollowerValueForwarder of that entity's ParamSet (+0x20) to
 // a second living entity; null when any step is missing. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -8,8 +9,8 @@ EntityBase* LinkedParamEntity(EntityWorld* world, u64 handle)
 
 static inline EntityBase* AliveEntity(EntityEntry* entries, u64 handle) {
     EntityBase* e;
-    if ((u32)handle == 0xFFFFFFFF || !(e = entries[handle & 0x1FFFF].mEntity) || e->mHandle != (u32)handle ||
-        (e->mFlags & 6) != 2)
+    if ((u32)handle == kNullHandle || !(e = entries[SlotOf(handle)].mEntity) || e->mHandle != (u32)handle ||
+        !IsAlive(e))
         return nullptr;  // cold
     return e;
 }
@@ -26,5 +27,5 @@ EntityBase* LinkedParamEntity(EntityWorld* world, u64 handle) {  // hot
     const ParamSet* params = ((const ParamUser*)e)->mParams;
     if (!params)
         return nullptr;
-    return AliveEntity(entries, params->GetCounted(0xD898656D));  // inline GetCounted AliveEntity
+    return AliveEntity(entries, params->GetCounted(kTypeFollowerValueForwarder));  // inline GetCounted AliveEntity
 }

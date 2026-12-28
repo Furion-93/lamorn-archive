@@ -13,21 +13,24 @@ struct Props6F56CC {
 void ReadProps6F56CC(Props6F56CC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F56CC");
 
 // 0x71006F56CC
-void ReadProps6F56CC(Props6F56CC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps6F56CC(Props6F56CC* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (id) {
-        case 0x033F2E2C:
-            Fn_71006F5840(&p->mUnk08, in, scope);
-            break;
-        case 0xA8E016D1:
-            ReadFloat(&p->mUnk28, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x033F2E2C:
+                Fn_71006F5840(&p->mUnk08, in, scope);  // count 300000000
+                break;
+            case 0xA8E016D1:
+                ReadFloat(&p->mUnk28, in, scope);  // count 290624980
+                break;
+            default:
+                in.Skip(size);  // count 1000000
+                break;
+            }
+        } while (--n != 0);
     }
 }

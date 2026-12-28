@@ -9,11 +9,11 @@ void ReadProps57ADB8(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props11C0838 {
     u8 _00[0x8];
-    u8 mUnk08[0x18];    // 0x08
+    u8 mProps08[0x18];  // 0x08
     StreamVec3 mUnk20;  // 0x20
     StreamVec3 mUnk2C;  // 0x2C
-    u8 mUnk38[0x4];     // 0x38
-    u8 mUnk3C[0x4];     // 0x3C
+    u8 mProps38[0x4];   // 0x38
+    u8 mProps3C[0x4];   // 0x3C
     f32 mUnk40;         // 0x40
     bool mUnk44;        // 0x44
 };
@@ -28,10 +28,10 @@ void ReadProps11C0838(Props11C0838* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();
         switch (id) {
         case 0x1C0FE467:
-            ReadProps57ADB8(&p->mUnk08, in, scope);
+            ReadProps57ADB8(&p->mProps08, in, scope);
             break;
         case 0xC8F81452:
-            ReadProperties34A6E4(&p->mUnk38, in, scope);
+            ReadProperties34A6E4(&p->mProps38, in, scope);
             break;
         case 0x29B565A4:
             {
@@ -41,7 +41,7 @@ void ReadProps11C0838(Props11C0838* p, CInputStream& in, const LooseDataScope& s
             }
             break;
         case 0x1B28C161:
-            ReadProperties34A6E4(&p->mUnk3C, in, scope);
+            ReadProperties34A6E4(&p->mProps3C, in, scope);
             break;
         case 0x8833E91E:
             {

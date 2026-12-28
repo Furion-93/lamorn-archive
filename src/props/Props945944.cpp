@@ -4,11 +4,11 @@
 
 struct Props945944 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    u32 mUnk28;         // 0x28
-    bool mUnk2C;        // 0x2C
-    bool mUnk2D;        // 0x2D
+    StreamGuid mAsset08;  // 0x08
+    StreamGuid mAsset18;  // 0x18
+    u32 mFlags28;         // 0x28
+    bool mUnk2C;          // 0x2C
+    bool mUnk2D;          // 0x2D
 };
 
 void ReadProps945944(Props945944* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100945944");
@@ -24,21 +24,21 @@ void ReadProps945944(Props945944* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;  // count 665
                 ReadByteFlags(&tmp, in);  // count 665
-                p->mUnk28 = tmp;  // count 665
+                p->mFlags28 = tmp;  // count 665
             }
             break;  // count 665
         case 0xAB67DFC2:
             {
                 StreamGuid tmp;  // count 666
                 ReadAssetId(&tmp, in);  // count 666
-                p->mUnk18 = tmp;  // count 666
+                p->mAsset18 = tmp;  // count 666
             }
             break;  // count 666
         case 0x05FFE0F9:
             {
                 StreamGuid tmp;  // count 444
                 ReadAssetId(&tmp, in);  // count 444
-                p->mUnk08 = tmp;  // count 444
+                p->mAsset08 = tmp;  // count 444
             }
             break;  // count 444
         case 0xA0262B59:

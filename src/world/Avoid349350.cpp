@@ -3,7 +3,9 @@
 // Fn_71001CBC40; else the flat direction from it scaled by how deep it is inside the band between the two
 // radii (a delegate may change them first), or the own forward when the direction can't be normalized.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
 #include "world/Navigator.h"
 
@@ -12,19 +14,11 @@
 
 extern const u32 kParamDefault;    // 0x71013CE3C0
 
-struct Floats3f {
-    f32 x, y, z;
-};
-
 struct Params;
-f32 ParamSize(EntityWorld* world, const Params* params,
-              s32 mode) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");  // 0x71002A1930
+f32 GetTargetSize(EntityWorld* world, const Params* params,
+                  s32 mode) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");  // 0x71002A1930
 struct ParamSet;
-bool IsCandidate(EntityWorld* world, const ParamSet* candidate) __asm__("Fn_71001CBC40");
-
-struct Matrix34 {
-    f32 m[3][4];
-};
+bool CanBeTarget(EntityWorld* world, const ParamSet* candidate) __asm__("Fn_71001CBC40");
 
 struct Xform {
     Matrix34 mMatrix;  // 0x00
@@ -53,9 +47,13 @@ struct Delegate {
 };
 typedef void (*RadiiFn)(void* obj, EntityWorld* world, EntityBase* other, f32* inner, f32* outer);
 
-static inline u8* At(void* p, s64 off) { return (u8*)p + off; }
+// how `other` is seen here: an entity, not a component
+struct PlacedEntity {
+    u8 _00[0x38];
+    Xform* mPlace;  // 0x38
+};
 
-Floats3f Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx,
+Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx,
                const Delegate* radii, f32 inner, f32 outer, f32 extra)
     __asm__("_Z11Avoid349350P10Self349350P11EntityWorldP10EntityBasePK15Matrix34_349350PK14Delegate349350fff");
 
@@ -70,8 +68,8 @@ static inline void ChangeRadii(const Delegate* d, EntityWorld* world, EntityBase
 }
 
 static inline bool IsExcluded(const Self* self, EntityWorld* world, const EntityBase* other) {
-    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, 0xD0368513);
-    if (!movement || other->mHandle == 0xFFFFFFFF)
+    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
+    if (!movement || other->mHandle == kNullHandle)
         return false;
     // it may enter the regions of these two
     const u32* accessIds = movement->mNavigator->mAccessIds;
@@ -85,17 +83,17 @@ static inline f32 Saturate(f32 t) {
 }
 
 // 0x7100349350
-Floats3f Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx, const Delegate* radii,
+Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx, const Delegate* radii,
                f32 inner, f32 outer, f32 extra) {
-    const Floats3f none = {0.0f, 0.0f, 0.0f};
+    const Vec3 none = {0.0f, 0.0f, 0.0f};
     if ((other->mFlags & 0xF8) != 0xD8)
         return none;
     if (other->mHandle == *(self->mOwner ? &self->mOwner->mHandle : &kParamDefault))
         return none;
-    const Matrix34& place = (*(Xform**)At(other, 0x38))->mMatrix;
-    Floats3f pos = {mtx->m[0][3], mtx->m[1][3], mtx->m[2][3]};
-    Floats3f d = {place.m[0][3] - pos.x, place.m[1][3] - pos.y, place.m[2][3] - pos.z};
-    f32 size = ParamSize(world, (const Params*)other, 0);
+    const Matrix34& place = ((PlacedEntity*)other)->mPlace->mMatrix;
+    Vec3 pos = {mtx->m[0][3], mtx->m[1][3], mtx->m[2][3]};
+    Vec3 d = {place.m[0][3] - pos.x, place.m[1][3] - pos.y, place.m[2][3] - pos.z};
+    f32 size = GetTargetSize(world, (const Params*)other, 0);
     f32 near = inner, far = outer;
     if (IsSet(radii))
         ChangeRadii(radii, world, other, &near, &far);
@@ -104,11 +102,11 @@ Floats3f Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34
     f32 reach = size + (far + extra);
     if (d.x * d.x + d.y * d.y + d.z * d.z > reach * reach)
         return none;
-    if (!IsCandidate(world, (const ParamSet*)other))
+    if (!CanBeTarget(world, (const ParamSet*)other))
         return none;
 
-    const f32* from = (*(Xform**)At(other, 0x38))->mPos;
-    Floats3f way = {mtx->m[0][3] - from[0], mtx->m[1][3] - from[1], mtx->m[2][3] - from[2]};
+    const f32* from = ((PlacedEntity*)other)->mPlace->mPos;
+    Vec3 way = {mtx->m[0][3] - from[0], mtx->m[1][3] - from[1], mtx->m[2][3] - from[2]};
     f32 length = FastSqrt(way.x * way.x + way.y * way.y + way.z * way.z);
     f32 gap = length - extra - size;
     if (0.0f - gap >= 0.0f)
@@ -116,7 +114,7 @@ Floats3f Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34
     if (!(gap < far))
         return none;
     if (!IsFinite(way.x) || !IsFinite(way.y) || !IsFinite(way.z) ||
-        !(way.y * way.y + way.x * way.x + way.z * way.z >= kSegmentEpsilon))
+        !(way.y * way.y + way.x * way.x + way.z * way.z >= kMinLengthSq))
         return {mtx->m[0][2], 0.0f, mtx->m[2][2]};
     f32 weight = 1.0f - Saturate((gap - near) / (far - near));
     f32 inv = 1.0f / length;

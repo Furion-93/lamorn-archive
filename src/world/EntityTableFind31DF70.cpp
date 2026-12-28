@@ -1,20 +1,16 @@
 // The entity lookup of the entity table that sits at +0x38 of the entity world (EntityWorld.h): its
 // entries are at +0x570128 here, +0x570160 from the world. Names are guesses. Status m: the original
 // repeats the `ret` after the null block; clang merges the two returns.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-
-struct EntityTable {
-    u8 mUnk00[0x570128];
-    EntityEntry mEntries[1];  // 0x570128, indexed by handle & 0x1FFFF
-};
 
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 
 // 0x710031DF70
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle) {
     EntityBase* e;
-    if ((u32)handle == 0xFFFFFFFF || !(e = table->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != (u32)handle ||
-        (e->mFlags & 6) != 2)
+    if ((u32)handle == kNullHandle || !(e = table->mEntries[SlotOf(handle)].mEntity) || e->mHandle != (u32)handle ||
+        !IsAlive(e))
         e = nullptr;  // warm
     return e;
 }
@@ -28,8 +24,8 @@ u32 GetEntityParamId(u64 handle, EntityTable* table)
 // 0x71008217B0
 [[gnu::cold]] u32 GetEntityParamId(u64 handle, EntityTable* table) {
     EntityBase* e;
-    if ((u32)handle == 0xFFFFFFFF || !(e = table->mEntries[handle & 0x1FFFF].mEntity) ||
-        e->mHandle != (u32)handle || (e->mFlags & 6) != 2)
+    if ((u32)handle == kNullHandle || !(e = table->mEntries[SlotOf(handle)].mEntity) ||
+        e->mHandle != (u32)handle || !IsAlive(e))
         return 0xFFFFFFFF;
     const ParamSet* params = e->mParams;
     const u32* id = &kParamDefault;
@@ -41,7 +37,7 @@ u32 GetEntityParamId(u64 handle, EntityTable* table)
 // --- a typed value (kind 4) from a slot list, or from the linked entity's level table
 extern const u32 kLevelValues[] __asm__("g_71013CFE44");
 
-// type 0xA60A6693
+// type kTypeMoveState
 struct LevelEntity {
     u8 _00[0xD8];
     s32 mLevel;  // 0xD8
@@ -56,24 +52,25 @@ struct TypedValue {
     TypedValue(const TypedValue& other) : mValue(other.mValue), mKind(other.mKind) {}
 };
 
-struct SlotValue6374C0 {
+struct SlotValue {
     u32 mKey;
     u32 mValue;
 };
 
-struct Owner6374C0 {
+struct LinkedOwner {
     u8 mUnk00[0x5C];
     u32 mLinked;  // 0x5C, entity handle
 
     // 0x71006374C0
-    [[gnu::noinline]] TypedValue GetValue(EntityWorld* world, const SlotValue6374C0* slots, u32 index) const;
+    [[gnu::noinline]] TypedValue GetValue(EntityWorld* world, const SlotValue* slots, u32 index) const
+        __asm__("_ZNK11Owner6374C08GetValueEP11EntityWorldPK15SlotValue6374C0j");  // 0x71006374C0
 };
 
 // 0x71006374C0
-TypedValue Owner6374C0::GetValue(EntityWorld* world, const SlotValue6374C0* slots, u32 index) const {  // hot
+TypedValue LinkedOwner::GetValue(EntityWorld* world, const SlotValue* slots, u32 index) const {  // hot
     u32 value = slots[index].mValue;
     if (value == 0) {
-        EntityBase* e = FindTypedEntityOnce(world, mLinked, 0xA60A6693);
+        EntityBase* e = FindTypedEntityOnce(world, mLinked, kTypeMoveState);
         value = e ? kLevelValues[((LevelEntity*)e)->mLevel] : 1;
     }
     return {value, 4};
@@ -101,18 +98,18 @@ struct TaggedValueList {
     TaggedValueList(u32 tag, const ValueList& list) : mTag(tag), mList(list) {}
 };
 
-TaggedValueList WithLinkedValue(const Owner6374C0* self, EntityWorld* world, u32 tag, const TaggedValueList* list)
+TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32 tag, const TaggedValueList* list)
     __asm__("_Z21WithLinkedValueBD5C80PK11Owner6374C0P11EntityWorldjPK21TaggedValueList6374C0");  // 0x7100BD5C80
 
-// a copy of the list (of a tagged list) whose second value is replaced by the owner's value for slot 1 (read from the list
-// itself, as GetValue's slots), tagged; GetValue is in this file, so its slot pointer is known to be only
-// read. 5 copies. Names are guesses. Status M: the original's two copies differ (an index loop into
-// the local, a pointer loop into the result, with the local's count loaded again before the call);
-// here both are the same copy constructor and the count stays in a register.
+// a copy of the list (of a tagged list) whose second value is replaced by the owner's value for slot 1 (read from the
+// list itself, as GetValue's slots), tagged; GetValue is in this file, so its slot pointer is known to be only read. 5
+// copies. Names are guesses. Status M: the original's two copies differ (an index loop into the local, a pointer loop
+// into the result, with the local's count loaded again before the call); here both are the same copy constructor and
+// the count stays in a register.
 // 0x7100BD5C80
-TaggedValueList WithLinkedValue(const Owner6374C0* self, EntityWorld* world, u32 tag, const TaggedValueList* list) {
+TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32 tag, const TaggedValueList* list) {
     ValueList copy(list->mList);
-    copy.mItems[1] = self->GetValue(world, (const SlotValue6374C0*)&copy, 1);
+    copy.mItems[1] = self->GetValue(world, (const SlotValue*)&copy, 1);
     return TaggedValueList(tag, copy);
 }
 
@@ -121,10 +118,10 @@ EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world);  // 0x
 // the entity whose handle a parameter set stores under its own type id (the form of ParamEntity936FA8)
 // 0x71007469D0
 EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world) {  // hot
-    u32 handle = p->GetCounted(0xA60A6693);  // inline GetCounted
+    u32 handle = p->GetCounted(kTypeMoveState);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0xA60A6693)  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != kTypeMoveState)                                                    // count 10
         e = nullptr;
     return e;
 }
@@ -144,15 +141,15 @@ EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world)
 EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e))
         return nullptr;
     const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
     handle = params->GetSel(0x2871BE2A);
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e))
         return nullptr;
     return e;
 }

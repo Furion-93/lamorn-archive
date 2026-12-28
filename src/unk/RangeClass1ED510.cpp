@@ -2,7 +2,7 @@
 // tolerance). Names are guesses.
 #include "types.h"
 
-struct Range1ED510 {
+struct Range {
     u8 unk00[0x54];
     f32 mScale1;  // 0x54
     f32 mScale2;  // 0x58
@@ -20,14 +20,15 @@ struct Range1ED510 {
     u8 mHasLimit3;  // 0x9B
 };
 
-struct Classifier1ED510 {
-    s32 Classify(f32 v, const Range1ED510* r) const;  // 0x71001ED510
+struct Classifier {
+    s32 Classify(f32 v, const Range* r) const
+        __asm__("_ZNK16Classifier1ED5108ClassifyEfPK11Range1ED510");  // 0x71001ED510
 };
 
 // M: same instructions, but the original orders the blocks differently and shares the return blocks
 // (mov w0, #1 before the compare)
 // 0x71001ED510
-[[gnu::cold]] s32 Classifier1ED510::Classify(f32 v, const Range1ED510* r) const {
+[[gnu::cold]] s32 Classifier::Classify(f32 v, const Range* r) const {
     const f32 eps = 1e-5f;
     if (__builtin_fabsf(v) < eps)
         return 0;

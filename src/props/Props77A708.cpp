@@ -6,11 +6,11 @@ void ReadProps660908(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props77A708 {
     u8 _00[0x8];
-    u8 mUnk08[0x138];  // 0x08
-    f32 mUnk140;       // 0x140
-    f32 mUnk144;       // 0x144
-    f32 mUnk148;       // 0x148
-    f32 mUnk14C;       // 0x14C
+    u8 mProps08[0x138];  // 0x08
+    f32 mUnk140;         // 0x140
+    f32 mUnk144;         // 0x144
+    f32 mUnk148;         // 0x148
+    f32 mUnk14C;         // 0x14C
 };
 
 void ReadProps77A708(Props77A708* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710077A708");
@@ -23,7 +23,7 @@ void ReadProps77A708(Props77A708* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1103
         switch (id) {  // count 1103
         case 0x44F3400B:
-            ReadProps660908(&p->mUnk08, in, scope);
+            ReadProps660908(&p->mProps08, in, scope);
             break;
         case 0xCA6D11D7:
             ReadFloat(&p->mUnk140, in, scope);  // count 100

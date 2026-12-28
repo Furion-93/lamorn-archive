@@ -4,9 +4,9 @@
 
 struct PropsA4CAE8 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    IdAndGuid mUnk20;     // 0x20
-    IdAndGuid mUnk34;     // 0x34
+    StreamString mString08;  // 0x08
+    IdAndGuid mIdGuid20;     // 0x20
+    IdAndGuid mIdGuid34;     // 0x34
 };
 
 void ReadPropsA4CAE8(PropsA4CAE8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4CAE8");
@@ -22,18 +22,18 @@ void ReadPropsA4CAE8(PropsA4CAE8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk20 = tmp;
+                p->mIdGuid20 = tmp;
             }
             break;
         case 0x2D41B86E:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk34 = tmp;
+                p->mIdGuid34 = tmp;
             }
             break;
         case 0xB3FBAD09:
-            ReadString(&p->mUnk08, in, scope);  // count 10
+            ReadString(&p->mString08, in, scope);  // count 10
             break;  // count 10
         default:
             in.Skip(size);  // cold

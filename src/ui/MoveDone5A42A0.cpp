@@ -1,6 +1,7 @@
 // Whether a component that moves to a point has arrived (within 0.0001 on each axis) or has taken too long. It then
 // sends the state for that and ends the move; on arrival its listeners are called too. Names are guesses. M: the shared
 // reset tail is merged into the other path than in the original (EQUAL).
+#include "math/Constants.h"
 #include "ui/Component.h"
 
 struct ArrivalListeners;
@@ -8,7 +9,6 @@ void CallListeners(ArrivalListeners* list, void* a,
                    u32 b) __asm__("_Z19CallListeners7644A4P18ListenerList7644A4Pvj");  // 0x71007644A4
 
 extern const u32 kStateArrived __asm__("g_71013BEA44");   // 0x71013BEA44, state: arrived
-extern const f32 kSmall __asm__("g_71013BEE0C");          // 0x71013BEE0C, 0.0001
 extern const u32 kStateTimedOut __asm__("g_71013BE948");  // 0x71013BE948, state: timed out
 
 struct Placement {
@@ -61,9 +61,9 @@ void CheckMove(Mover* self, StateContext* ctx) {
         PlacedEntity* entity = (PlacedEntity*)self->mEntity;
         Placement* at = entity->mPlacement;
         // clang-format off
-        if (Abs(self->mTargetX - at->x) < kSmall &&
-            Abs(self->mTargetY - at->y) < kSmall &&  // cold
-            Abs(self->mTargetZ - at->z) < kSmall) {  // cold
+        if (Abs(self->mTargetX - at->x) < kNearEpsilon &&
+            Abs(self->mTargetY - at->y) < kNearEpsilon &&  // cold
+            Abs(self->mTargetZ - at->z) < kNearEpsilon) {  // cold
             // clang-format on
             CallListeners((ArrivalListeners*)&self->mListeners, ctx, entity->mId);  // cold
             self->mMoving = false;                                                  // cold

@@ -1,5 +1,6 @@
 // Releases a counted RefArrayOwner (count at +0): on the last reference its items are released and
 // its game memory freed. Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
 
 struct RefArrayOwner {
@@ -8,16 +9,14 @@ struct RefArrayOwner {
     void ReleaseItems();  // 0x710014D4D8
 };
 
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // --- 0x71000FBF14
-
-struct RefArrayHandle14D7C0 {
+struct RefArrayHandle {
     RefArrayOwner* mOwner;
 
-    void Reset();  // 0x710014D7C0
+    void Reset() __asm__("_ZN20RefArrayHandle14D7C05ResetEv");  // 0x710014D7C0
 };
 
 // 0x710014D7C0
-[[gnu::cold]] void RefArrayHandle14D7C0::Reset() {  // hot 10000
+[[gnu::cold]] void RefArrayHandle::Reset() {  // hot 10000
     if (RefArrayOwner* owner = mOwner) {  // hot
         if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) == 0) {
             owner->ReleaseItems();  // warm 300

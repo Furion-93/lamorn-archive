@@ -4,14 +4,14 @@
 
 struct Props7A0A8C {
     u8 _00[0x8];
-    StreamVec4 mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    StreamGuid mUnk28;  // 0x28
-    StreamGuid mUnk38;  // 0x38
-    StreamGuid mUnk48;  // 0x48
-    StreamGuid mUnk58;  // 0x58
-    StreamGuid mUnk68;  // 0x68
-    StreamGuid mUnk78;  // 0x78
+    StreamVec4 mUnk08;    // 0x08
+    StreamGuid mAsset18;  // 0x18
+    StreamGuid mAsset28;  // 0x28
+    StreamGuid mAsset38;  // 0x38
+    StreamGuid mAsset48;  // 0x48
+    StreamGuid mAsset58;  // 0x58
+    StreamGuid mAsset68;  // 0x68
+    StreamGuid mAsset78;  // 0x78
 };
 
 void ReadProps7A0A8C(Props7A0A8C* p, CInputStream& in) __asm__("Fn_71007A0A8C");
@@ -28,14 +28,14 @@ void ReadProps7A0A8C(Props7A0A8C* p, CInputStream& in) __asm__("Fn_71007A0A8C");
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mAsset58 = tmp;
             }
             break;
         case 0x7E61E85B:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mAsset48 = tmp;
             }
             break;
         case 0xD7F659AF:
@@ -49,35 +49,35 @@ void ReadProps7A0A8C(Props7A0A8C* p, CInputStream& in) __asm__("Fn_71007A0A8C");
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk78 = tmp;
+                p->mAsset78 = tmp;
             }
             break;
         case 0x8D8ED799:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mAsset28 = tmp;
             }
             break;
         case 0x45B50B7D:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk68 = tmp;
+                p->mAsset68 = tmp;
             }
             break;
         case 0x0DA713AE:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk38 = tmp;
+                p->mAsset38 = tmp;
             }
             break;
         case 0xC7FE1333:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mAsset18 = tmp;
             }
             break;
         default:

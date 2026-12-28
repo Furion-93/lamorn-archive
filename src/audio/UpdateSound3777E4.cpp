@@ -10,6 +10,8 @@
 // 80 states, 97 % / 97 % covered; 22 of 24 mutants caught. Generated inputs: 0 different at 96 %. 0xA54 vs 0x9F4 bytes.
 #include "audio/AudioSlot.h"
 #include "audio/AudioVec.h"
+#include "game/EntityWorld.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
 
@@ -19,7 +21,10 @@ extern const f32 kLengthEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 
 f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
 
-class JobTarget;
+struct JobTarget {
+    u8 unk00[0x178];
+    u8 mFlags;  // 0x178, bit 0: busy
+};
 u32 RunJobsOf(JobTarget* target) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
 
 struct JobHolder {
@@ -27,7 +32,7 @@ struct JobHolder {
 };
 
 static inline bool Busy(JobTarget* t) {
-    return __atomic_load_n((u8*)t + 0x178, __ATOMIC_ACQUIRE) & 1;
+    return __atomic_load_n(&t->mFlags, __ATOMIC_ACQUIRE) & 1;
 }
 
 struct OptMatrix {
@@ -155,8 +160,6 @@ f32 TraceBeam(Beam* self, StateContext* ctx, const u8* ref, OptMatrix* frame,
 SlotRet CreateSlot(EntityInfo* entity, u8* desc, u32 zero, f32 one) __asm__("Fn_71003789D0");
 void SetSlotFrame(const u32* slot, u32 what, const OptMatrix* frame) __asm__("Fn_710005BED8");
 void SetBeamSound(Beam* self, StateContext* ctx, s32 state) __asm__("fn_710037A454");
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
 
 namespace {
 
@@ -282,7 +285,7 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                     JobList* j = self->mEffect;
                     j->RunBusy();
                     if (!j->mOwner) {
-                        AnchorRef anchor(*(Anchor**)(*(u8**)((u8*)ctx + 0x6F0268) + 0x820));
+                        AnchorRef anchor(*(Anchor**)((u8*)((EntityWorld*)ctx)->mPlayer + 0x820));
                         self->mEffect->Start(self->mEntity, ctx, 1, &anchor, 1, 0, &at);
                     } else {
                         self->mEffect->Update(ctx, &at);

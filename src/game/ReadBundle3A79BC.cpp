@@ -11,7 +11,6 @@
 #include "util/SharedHandle.h"
 
 extern "C" NOCAPTURE void* memset(void* dst, int c, size_t size);
-u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
 
 struct Header28 {
     u8 data[0x28];
@@ -39,7 +38,7 @@ struct Self {
 
 SharedHandle AssetSourceOf(const Self* self) __asm__("fn_71003A7F88");
 void ReadHeader(Header28* out, CInputStream* in) __asm__("Fn_710036D114");
-void ReadHeaderFE854(Header20* out, CInputStream* in) __asm__("Fn_71000FE854");
+void ReadChunkHeader(Header20* out, CInputStream* in) __asm__("Fn_71000FE854");
 void ReadExtras(Extras* out, CInputStream* in, u8* a, void* source) __asm__("Fn_71003A819C");
 OwnedPtr<BundlePoly> ReadObject(CInputStream* in, void* source, u8* a) __asm__("fn_71003AAAD0");
 void ReadSource(BundleSource* out, CInputStream* in) __asm__("Fn_71003AA2F0");
@@ -61,12 +60,12 @@ bool ReadBundle3A79BC(Self* self, CInputStream* in) {
     Header28 h0;
     ReadHeader(&h0, in);
     Header20 h1;
-    ReadHeaderFE854(&h1, in);
+    ReadChunkHeader(&h1, in);
     Extras extras;
     ReadExtras(&extras, in, self->mE8, source.mObject);
     OwnedPtr<BundlePoly> object = ReadObject(in, source.mObject, self->mFC);
     Header20 h2;
-    ReadHeaderFE854(&h2, in);
+    ReadChunkHeader(&h2, in);
     BundleSource src;
     memset(&src, 0, sizeof(src));
     ReadSource(&src, in);

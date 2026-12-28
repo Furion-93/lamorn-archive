@@ -77,17 +77,17 @@ struct AppResUnk20Shared {
 };
 extern u8 gAppResUnk20Lock[];            // 0x7101874E08
 extern AppResUnk20Shared* gAppResUnk20Shared;  // 0x7101874E28
-void LockAppResUnk20(void* lock) __asm__("Fn_710008676C");    // 0x710008676C
-void UnlockAppResUnk20(void* lock) __asm__("Fn_7100086770");  // 0x7100086770
+void LockMutex(void* lock) __asm__("Fn_710008676C");  // 0x710008676C
+void UnlockMutex(void* lock) __asm__("Fn_7100086770");  // 0x7100086770
 
 // 0x71009C27F0
 AppResUnk20::AppResUnk20(int unk) {
-    LockAppResUnk20(gAppResUnk20Lock);  // cold
+    LockMutex(gAppResUnk20Lock);  // cold
     if (!gAppResUnk20Shared)
         gAppResUnk20Shared = new ("NA(0)", nullptr) AppResUnk20Shared(unk & 1);
     else
         gAppResUnk20Shared->mCount++;
-    UnlockAppResUnk20(gAppResUnk20Lock);
+    UnlockMutex(gAppResUnk20Lock);
 }
 
 // --- AppResUnkB0 ---

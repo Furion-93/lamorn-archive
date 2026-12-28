@@ -5,7 +5,6 @@
 #include "types.h"
 
 struct EntityWorld;
-struct ObjectTable;
 struct HashedObject;
 struct Place;
 struct Path;
@@ -32,7 +31,7 @@ struct PathProgress {
 };
 
 Path* FindPath(void* context, EntityWorld* world, u32 kind) __asm__("Fn_7100432B38");  // 0x7100432B38
-HashedObject* FindPlayerPart(ObjectTable* world,
+HashedObject* FindPlayerPart(EntityWorld* world,
                              u64 handle) __asm__("_Z16FindKind7AA90231P11ObjectTablem");  // 0x71004AE288
 // two more float arguments (0) than Fn_7100432EE0 reads
 void MeasureProgress(
@@ -47,7 +46,7 @@ bool UpdateIsAtEnd(PathProgress* self, EntityWorld* world, void* context, Contac
     Path* path = FindPath(context, world, 9);
     u32 own = self->mHandle;
     u32 fallback = contact->mHandle;
-    HashedObject* object = FindPlayerPart((ObjectTable*)world, own == 0xFFFFFFFF ? fallback : own);
+    HashedObject* object = FindPlayerPart(world, own == 0xFFFFFFFF ? fallback : own);
     f32 progress = 0.0f;
     f32 length = 0.0f;
     MeasureProgress(world, context, (const Place*)contact, path, (PathObject*)object, self->mProps->mMode, &progress,

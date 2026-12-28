@@ -3,8 +3,6 @@
 // ReleaseWeak at 0x71000E99E0 and take a weak one on other's control block). Names are guesses.
 #include "util/SharedHandle.h"
 
-void ReleaseWeak526EF8(WeakHandle* h) __asm__("fn_71000E99E0");  // 0x71000E99E0
-
 static inline bool TryLock(s32* lock) {
     s32 expected = 0;
     return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
@@ -53,7 +51,7 @@ void AssignWeak(WeakTarget* self, const WeakSource* other) {  // hot
     WeakHandle* dst = &self->mWeak;
     const WeakHandle* src = &other->mWeak;
     if (src->mControl != dst->mControl) {
-        ReleaseWeak526EF8(dst);
+        ReleaseWeak(dst);
         SharedControl* control = src->mControl;
         Lock526EF8(&control->mLock);
         control->mWeakCount++;

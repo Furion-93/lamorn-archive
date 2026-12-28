@@ -3,10 +3,10 @@
 // position from 0 to a full-scale value, which input actions and messages move; a linked SliderBar shows it, and an
 // OptionSetting gets the setting's value for it. Names are guesses, except where the hashes of properties, messages
 // and states are given.
+#include "game/ComponentTypes.h"
 #include "ui/HudMessage.h"
 #include "ui/ValueComponent.h"
 
-static constexpr u32 kTypeSliderSetting = 0x5F0FA37C;
 
 struct SliderProps {
     u8 _00[8];

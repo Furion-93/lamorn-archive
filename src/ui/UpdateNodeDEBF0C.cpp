@@ -57,6 +57,14 @@ struct NodeChannels {
     u32 mPoint;  // 0xB8
 };
 
+struct NodeTotals {
+    struct {
+        u32 mCount;
+        u8 _04[0x14];
+    } mLists[3];
+    u8 mUnk48;  // 0x48
+};
+
 enum NodeFlags : u32 {
     kStateEnding = 1,
     kStateOver = 2,
@@ -73,27 +81,27 @@ struct Node {
     u8 _08[0x10];
     NodeChannels* mChannels;  // 0x18
     u8 _20[8];
-    u32 mUnk28;  // 0x28
-    u32 mStep;   // 0x2C
+    u32 mUnk28;               // 0x28
+    u32 mStep;                // 0x2C
     u8 _30[8];
-    f32* mValues;  // 0x38
+    f32* mValues;             // 0x38
     u8 _40[8];
-    u8* mUnk48;  // 0x48
+    u8* mUnk48;               // 0x48
     u8 _50[8];
     NodeScope<Node>* mScope;  // 0x58
     u8 _60[0xCC - 0x60];
-    u32 mState;             // 0xCC
-    StepHandler* mHandler;  // 0xD0
+    u32 mState;               // 0xCC
+    StepHandler* mHandler;    // 0xD0
     u8 _D8[0x1A0 - 0xD8];
-    NodeDesc* mDesc;  // 0x1A0
+    NodeDesc* mDesc;          // 0x1A0
     u8 _1A8[0x1E0 - 0x1A8];
-    s32 mSteps;  // 0x1E0
+    s32 mSteps;               // 0x1E0
     u8 _1E4[0x230 - 0x1E4];
-    f32 mLimit;  // 0x230
+    f32 mLimit;               // 0x230
     u8 _234[0x260 - 0x234];
-    u8 mAttachArg[8];  // 0x260
-    u32* mTotals;      // 0x268
-    u16 mMode;         // 0x270
+    u8 mAttachArg[8];         // 0x260
+    NodeTotals* mTotals;      // 0x268
+    u16 mMode;                // 0x270
 };
 
 // virtual functions past +0x28 of the node, called through the vtable by offset
@@ -115,11 +123,11 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) __asm__("fn_7100DEBF0C");
 u32 UpdateNode(Node* self, u8 flag, f64 dt) {
     if (self->mState & kStateOver)
         return 0;
-    if (u32* reset = self->mTotals) {
-        reset[0] = 0;
-        reset[6] = 0;
-        reset[12] = 0;
-        *(u8*)(reset + 18) = 1;
+    if (NodeTotals* totals = self->mTotals) {
+        totals->mLists[0].mCount = 0;
+        totals->mLists[1].mCount = 0;
+        totals->mLists[2].mCount = 0;
+        totals->mUnk48 = 1;
     }
     NodeScope<Node> scope;
     OpenScope(scope, self);

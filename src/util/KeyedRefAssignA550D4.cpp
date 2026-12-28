@@ -2,15 +2,15 @@
 // guesses.
 #include "util/RefCounted.h"
 
-struct KeyedRefA550D4 {
+struct KeyedRef {
     u64 mKey;               // 0x00
     TRef<RefCounted> mRef;  // 0x08
 
-    KeyedRefA550D4& operator=(const KeyedRefA550D4& other);  // 0x7100A550D4
+    KeyedRef& operator=(const KeyedRef& other) __asm__("_ZN14KeyedRefA550D4aSERKS_");  // 0x7100A550D4
 };
 
 // 0x7100A550D4
-KeyedRefA550D4& KeyedRefA550D4::operator=(const KeyedRefA550D4& other) {
+KeyedRef& KeyedRef::operator=(const KeyedRef& other) {
     if (mKey != other.mKey) {
         mRef.ReleaseRef();  // inline ReleaseRef  // count 100
         mKey = other.mKey;  // count 100

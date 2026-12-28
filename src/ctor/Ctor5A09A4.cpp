@@ -13,7 +13,7 @@ template <class T>
 Pair2 Fn_710043ADCC(void*, u64, u64) __asm__("Fn_710043ADCC");
 Pair2 Fn_71005A0D10(void*, void*, u64) __asm__("Fn_71005A0D10") NOCAPTURE;
 u64 Fn_CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi") NOCAPTURE;
-Pair2 Fn_InitCA2CF8(void*, u64, u64) __asm__("_Z10InitCA2CF8P9ObjCA2CF8");
+Pair2 Fn_InitCA2CF8(void*, u64, u64) __asm__("_Z18MeasurePropsCA2CF8R12CInputStream");
 Pair2 Fn_MeasureValueDescs(void*, u64, u32) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
 struct Obj5A09A4 {

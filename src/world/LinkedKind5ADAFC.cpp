@@ -8,7 +8,7 @@ AiEntity* FindTarget(Targeting* targeting, EntityWorld* world) {
     u32 handle = targeting->mTarget;
     EntityBase* e;
     AiEntity* entity;
-    if (handle == kNoHandle || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
         !IsAlive(e) || !(entity = EntityOf(e)) || !IsActive(entity))
         entity = nullptr;  // warm
     return entity;
@@ -37,9 +37,9 @@ u64 GetChainedValue35747C(ChainStart18* owner, EntityWorld* world) __asm__(
 u64 GetChainedValue35747C(ChainStart18* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
-    ChainedComponent* e = (ChainedComponent*)entries[handle & 0x1FFFF].mEntity;
+    ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
     e->GetTypeId();
-    e = (ChainedComponent*)entries[e->mLinkHandle & 0x1FFFF].mEntity;
+    e = (ChainedComponent*)entries[SlotOf(e->mLinkHandle)].mEntity;
     e->GetTypeId();
     return e->mValue;
 }
@@ -55,9 +55,9 @@ u64 GetChainedValue5D19AC(ChainStart34* owner, EntityWorld* world) __asm__("Fn_7
 u64 GetChainedValue5D19AC(ChainStart34* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
-    ChainedComponent* e = (ChainedComponent*)entries[handle & 0x1FFFF].mEntity;
+    ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
     e->GetTypeId();
-    e = (ChainedComponent*)entries[e->mLinkHandle & 0x1FFFF].mEntity;
+    e = (ChainedComponent*)entries[SlotOf(e->mLinkHandle)].mEntity;
     e->GetTypeId();
     return e->mValue;
 }
@@ -73,9 +73,9 @@ u64 GetChainedValue12D87FC(ChainStart24* owner, EntityWorld* world) __asm__("Fn_
 u64 GetChainedValue12D87FC(ChainStart24* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
-    ChainedComponent* e = (ChainedComponent*)entries[handle & 0x1FFFF].mEntity;
+    ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
     e->GetTypeId();
-    e = (ChainedComponent*)entries[e->mLinkHandle & 0x1FFFF].mEntity;
+    e = (ChainedComponent*)entries[SlotOf(e->mLinkHandle)].mEntity;
     e->GetTypeId();
     return e->mValue;
 }

@@ -6,8 +6,8 @@ void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9FF044 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    u8 mUnk38[0x1];      // 0x38
+    StreamCurve mCurve08;  // 0x08
+    u8 mUnk38[0x1];        // 0x38
 };
 
 void ReadProps9FF044(Props9FF044* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009FF044");
@@ -20,7 +20,7 @@ void ReadProps9FF044(Props9FF044* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x79597E48:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0x677E154D:
             Fn_71004C7AD8(&p->mUnk38, in, scope);  // count 1000

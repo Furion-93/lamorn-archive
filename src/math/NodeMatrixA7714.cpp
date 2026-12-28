@@ -1,7 +1,7 @@
 // The world matrix of a node: its base matrix with the columns scaled, optionally followed by a local
 // rotation / scale / translation, then a second matrix chosen by an id (none: the identity rows; ids of
 // kind 3: a table entry; other ids: the identity matrix). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 typedef f32 F4A7714 __attribute__((ext_vector_type(4), aligned(4)));
 
@@ -10,9 +10,6 @@ struct Rows {
 };
 
 // the result (12 floats, returned in memory)
-struct Matrix3 {
-    f32 m[3][4];
-};
 
 struct ScaledRows {
     F4A7714 r[3];
@@ -36,11 +33,11 @@ static inline F4A7714 Combine(const Rows& m, F4A7714 row) {
     return t + ((m.r[1] * row.y + m.r[0] * row.x) + m.r[2] * row.z);
 }
 
-Matrix3 NodeMatrix(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
+Matrix34 GetJointToWorld(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
 
 // M: 0x27C vs 0x284 bytes; same arithmetic in another schedule and register choice
 // 0x71000A7714
-Matrix3 NodeMatrix(const u8* node, u32 id) {
+Matrix34 GetJointToWorld(const u8* node, u32 id) {
     const u8* part = node + *(const u16*)(node + 0x16);
     const u8* info = part + *(const s16*)(part + 0x28);
     const ScaledRows* base = *(const ScaledRows* const*)(info + 0x10);
@@ -93,7 +90,7 @@ Matrix3 NodeMatrix(const u8* node, u32 id) {
         }
         n = *src;
     }
-    Matrix3 out;
+    Matrix34 out;
     for (s32 i = 0; i < 3; i++) {
         F4A7714 r = Combine(n, b.r[i]);
         __builtin_memcpy(out.m[i], &r, sizeof(r));

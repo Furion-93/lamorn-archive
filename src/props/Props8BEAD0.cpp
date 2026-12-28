@@ -6,8 +6,8 @@ u32 ReadEnum5D5A50(CInputStream& in) __asm__("_Z14ReadEnum5D5A50R12CInputStream"
 
 struct Props8BEAD0 {
     u8 _00[0x8];
-    StreamSharedRef mUnk08;  // 0x08
-    u32 mUnk18;              // 0x18
+    StreamSharedRef mRef08;  // 0x08
+    u32 mEnum18;             // 0x18
     u32 mUnk1C;              // 0x1C
     bool mUnk20;             // 0x20
     bool mUnk21;             // 0x21
@@ -24,13 +24,13 @@ void ReadProps8BEAD0(Props8BEAD0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 3035
         switch (id) {  // count 3035
         case 0x625EAC85:
-            p->mUnk18 = ReadEnum5D5A50(in);
+            p->mEnum18 = ReadEnum5D5A50(in);
             break;
         case 0x73B50D05:
             ReadBool(&p->mUnk20, in, scope);  // cold
             break;  // cold
         case 0x4B5BDAB2:
-            ReadSharedRef(&p->mUnk08, in, scope);
+            ReadSharedRef(&p->mRef08, in, scope);
             break;
         case 0xA55C789C:
             ReadBool(&p->mUnk22, in, scope);

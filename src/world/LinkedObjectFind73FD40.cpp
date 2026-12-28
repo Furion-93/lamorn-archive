@@ -1,7 +1,7 @@
 // The effect component that plays an effect. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
-static constexpr u32 kTypeEffect = 0xA6EED34F;
 
 struct PlayingEffect {
     u8 _00[0x12C];
@@ -28,9 +28,9 @@ EntityBase* FindEffectComponent(EffectSlots* effects, EntityWorld* world, const 
     const EffectSlots::Slot* slot = &effects->mSlots[handle & 0xFFFF];
     u32 id;
     EntityBase* component;
-    if (handle == 0xFFFFFFFF || !slot->mEffect || slot->mEffect->mHandle != handle ||
-        (id = slot->mComponent) == 0xFFFFFFFF || !(component = world->mEntries[id & 0x1FFFF].mEntity) ||
-        component->mHandle != id || (component->mFlags & 6) != 2 || component->GetTypeId() != kTypeEffect)
+    if (handle == kNullHandle || !slot->mEffect || slot->mEffect->mHandle != handle ||
+        (id = slot->mComponent) == kNullHandle || !(component = world->mEntries[SlotOf(id)].mEntity) ||
+        component->mHandle != id || !IsAlive(component) || component->GetTypeId() != kTypeEffect)
         component = nullptr;
     return component;  // hot
 }

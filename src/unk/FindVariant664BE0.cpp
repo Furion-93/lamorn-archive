@@ -2,6 +2,7 @@
 // variant-0 entry, else an entry of the wildcard id 0x1344B4AA with the variant, else the wildcard's
 // variant-0 entry (the last of each kind). Names are guesses.
 #include "types.h"
+#include "util/NameHash.h"
 
 struct Entry {
     u32 mId;       // 0x00
@@ -33,7 +34,7 @@ Entry* FindVariant(const u32* id, s32 variant, const Array* arr) {
                 return e;  // cold
             if (e->mVariant == 0)  // warm 300
                 own = e;  // warm 300
-        } else if (e->mId == 0x1344B4AA) {
+        } else if (e->mId == kNoNameHash) {
             if (e->mVariant == variant)  // cold
                 anyMatch = e;  // cold
             else if (e->mVariant == 0)  // cold

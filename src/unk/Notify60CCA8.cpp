@@ -16,7 +16,7 @@ struct Owner {
     s32 mEngaged;  // 0x2D8
 };
 
-struct Obj60CCA8 {
+struct Object {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x30 - 0x1D];
@@ -29,11 +29,11 @@ struct Obj60CCA8 {
     u8 _E5[3];
     bool mHeld;  // 0xE8
 
-    void NotifyEngaged();  // 0x710060CCA8
+    void NotifyEngaged() __asm__("_ZN9Obj60CCA813NotifyEngagedEv");  // 0x710060CCA8
 };
 
 // 0x710060CCA8
-void Obj60CCA8::NotifyEngaged() {
+void Object::NotifyEngaged() {
     Owner* o = mOwner;
     bool busy = false;
     if (o->mBusy) {

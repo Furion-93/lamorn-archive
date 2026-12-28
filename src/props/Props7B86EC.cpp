@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71007B8820(CInputStream& in) __asm__("Fn_71007B8820");
+u32 ReadEnum7B8820(CInputStream& in) __asm__("Fn_71007B8820");
 u32 ReadEnum5D5A50(CInputStream& in) __asm__("_Z14ReadEnum5D5A50R12CInputStream");
 
 struct Props7B86EC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    u32 mUnk20;        // 0x20
-    f32 mUnk24;        // 0x24
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mEnum1C;          // 0x1C
+    u32 mEnum20;          // 0x20
+    f32 mUnk24;           // 0x24
 };
 
 void ReadProps7B86EC(Props7B86EC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B86EC");
@@ -26,17 +26,17 @@ void ReadProps7B86EC(Props7B86EC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xE4D991FF:
-            p->mUnk20 = ReadEnum5D5A50(in);
+            p->mEnum20 = ReadEnum5D5A50(in);
             break;
         case 0xE2BD0437:
             ReadFloat(&p->mUnk24, in, scope);  // count 1
             break;  // count 1
         case 0x5443CAE3:
-            p->mUnk1C = Fn_71007B8820(in);  // count 1
+            p->mEnum1C = ReadEnum7B8820(in);  // count 1
             break;  // count 1
         default:
             in.Skip(size);  // cold

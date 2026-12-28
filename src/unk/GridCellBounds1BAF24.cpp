@@ -15,7 +15,7 @@ struct LevelData {
     f32 (*mCells)[2];  // 0x08
 };
 
-struct Grid1BAF24 {
+struct Grid {
     u32 mCount;  // 0x00
     u8 unk04[4];
     s32 mBase;   // 0x08
@@ -42,12 +42,13 @@ struct Grid1BAF24 {
         return (u32)mBase > 11 ? (u32)-1 : i;
     }
 
-    bool CellBounds(s32 level, const s32* cell, f32* out) const;  // 0x71001BAF24
+    bool CellBounds(s32 level, const s32* cell, f32* out) const
+        __asm__("_ZNK10Grid1BAF2410CellBoundsEiPKiPf");  // 0x71001BAF24
 };
 
 // M: the original computes the level index before reading the cell and keeps the csel chains
 // 0x71001BAF24
-bool Grid1BAF24::CellBounds(s32 level, const s32* cell, f32* out) const {
+bool Grid::CellBounds(s32 level, const s32* cell, f32* out) const {
     u32 idx = LevelIndex(level);
     s32 x = cell[0];
     s32 y = cell[1];

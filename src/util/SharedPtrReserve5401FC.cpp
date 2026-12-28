@@ -6,17 +6,17 @@
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
-struct SharedPtrArray5401FC {
+struct SharedPtrArray {
     s32 mCount;
     s32 mCapacity;
     TSharedPtr<void>* mData;
 
-    void Reserve(u64 count);  // 0x71005401FC
+    void Reserve(u64 count) __asm__("_ZN20SharedPtrArray5401FC7ReserveEm");  // 0x71005401FC
 };
 
 // M: the null-buffer block sits right after the return (the original puts it last)
 // 0x71005401FC
-void SharedPtrArray5401FC::Reserve(u64 count) {  // hot
+void SharedPtrArray::Reserve(u64 count) {  // hot
     if ((u64)mCapacity >= count)
         return;
     u64 bytes = count * sizeof(TSharedPtr<void>);

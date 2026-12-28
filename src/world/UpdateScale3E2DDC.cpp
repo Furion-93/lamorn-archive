@@ -1,10 +1,11 @@
-// Mode 1: recomputes the scale of a linked 0x02C9D30B entity (the owner's override or a factor of the
-// owner's settings, times the factor of the 0x228A335D entity's current entry) and, when it changed,
-// notifies its listeners; mode 0: copies values of the 0x228A335D entity into the component. Then the
+// Mode 1: recomputes the scale of a linked kTypePhysics entity (the owner's override or a factor of the
+// owner's settings, times the factor of the kTypeNavigation entity's current entry) and, when it changed,
+// notifies its listeners; mode 0: copies values of the kTypeNavigation entity into the component. Then the
 // controller is updated (Fn_71003E3104, not for mode 2) and Fn_71001EC92C runs. Names are guesses.
 // Status M: REAL-EQUAL on hand-made states (tools/synth/UpdateScale3E2DDC.py, --no-step-in), 97 % covered.
 // They found the listener count read 4 bytes too far (padding after mScale); the old layout, the mode-2
 // settings for kind 1, an extra factor + 2 and a missing fabs are caught (DIFFERENT).
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct Factor {
@@ -23,7 +24,7 @@ struct EntrySlot {
     u64 _08;
 };
 
-// the entity of type 0x228A335D
+// the entity of type kTypeNavigation
 struct Main {
     u8 _00[0xF8];
     EntrySlot* mSlots;  // 0xF8
@@ -43,7 +44,7 @@ struct Listener {
     u64 _18;
 };
 
-// the entity of type 0x02C9D30B
+// the entity of type kTypePhysics
 struct Scaled {
     u8 _00[0xFC];
     struct {
@@ -114,7 +115,7 @@ void Finish(Controller* c, EntityWorld* world, u32 mode, void* a3, f32 f) __asm_
 
 // the entity behind a handle, taken for granted (the type is only asked)
 [[gnu::always_inline]] inline EntityBase* GetEntity(EntityEntry* table, u32 handle) {
-    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    EntityBase* e = table[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return e;
 }
@@ -123,14 +124,14 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) __as
 
 // 0x71003E2DDC
 void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
-    Main* main = (Main*)FindTypedEntityOnce(world, self->mHandle, 0x228A335D);
+    Main* main = (Main*)FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
     EntityEntry* table = world->mEntries;
     EntityBase* owner = GetEntity(table, self->mHandle);
     EntityBase* parent = GetEntity(table, ((Owner*)owner)->mParent);
     Controller* ctrl = ((Parent*)parent)->mController;
     if (mode == 1) {
         EntityBase* o = GetEntity(table, self->mHandle);
-        Scaled* scaled = (Scaled*)FindTypedEntityOnceIn(table, ((Owner*)o)->mScaled, 0x02C9D30B);
+        Scaled* scaled = (Scaled*)FindTypedEntityOnceIn(table, ((Owner*)o)->mScaled, kTypePhysics);
         EntityBase* m = GetEntity(table, self->mModeHandle);
         u32 kind = ((Mode*)m)->mKind;
         Settings* settings;

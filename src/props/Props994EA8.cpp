@@ -9,11 +9,11 @@ void ReadProperties45CF6C(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props994EA8 {
     u8 _00[0x8];
-    u8 mUnk08[0x108];  // 0x08
-    u8 mUnk110[0x4];   // 0x110
-    u32 mUnk114;       // 0x114
-    u32 mUnk118;       // 0x118
-    bool mUnk11C;      // 0x11C
+    u8 mUnk08[0x108];   // 0x08
+    u8 mProps110[0x4];  // 0x110
+    u32 mEnum114;       // 0x114
+    u32 mUnk118;        // 0x118
+    bool mUnk11C;       // 0x11C
 };
 
 void ReadProps994EA8(Props994EA8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100994EA8");
@@ -29,13 +29,13 @@ void ReadProps994EA8(Props994EA8* p, CInputStream& in, const LooseDataScope& sco
             Fn_710034D318(&p->mUnk08, in, *(void* const*)&scope);
             break;
         case 0xD3CD42EC:
-            ReadProperties45CF6C(&p->mUnk110, in, scope);  // count 1111
+            ReadProperties45CF6C(&p->mProps110, in, scope);  // count 1111
             break;  // count 1111
         case 0x209DFC9D:
             ReadBool(&p->mUnk11C, in, scope);  // count 370
             break;  // count 370
         case 0xF9F22E08:
-            p->mUnk114 = ReadEnum5D5A50(in);  // count 123
+            p->mEnum114 = ReadEnum5D5A50(in);  // count 123
             break;  // count 123
         case 0x77E5EF2B:
             ReadLongValue(&p->mUnk118, in, scope);  // count 41

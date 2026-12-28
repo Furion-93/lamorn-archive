@@ -4,9 +4,9 @@
 
 struct Props8BFFD4 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    f32 mUnk68;          // 0x68
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    f32 mUnk68;            // 0x68
 };
 
 void ReadProps8BFFD4(Props8BFFD4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008BFFD4");
@@ -22,10 +22,10 @@ void ReadProps8BFFD4(Props8BFFD4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk68, in, scope);  // count 370
             break;  // count 370
         case 0x938138D0:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 4000
             break;  // count 4000
         case 0xF65C6F12:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 4000
             break;  // count 4000
         default:
             in.Skip(size);  // cold

@@ -4,12 +4,12 @@
 
 struct Props117446C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    f32 mUnk1C;        // 0x1C
-    f32 mUnk20;        // 0x20
-    u32 mUnk24;        // 0x24
-    bool mUnk28;       // 0x28
-    bool mUnk29;       // 0x29
+    IdAndGuid mIdGuid08;  // 0x08
+    f32 mUnk1C;           // 0x1C
+    f32 mUnk20;           // 0x20
+    u32 mUnk24;           // 0x24
+    bool mUnk28;          // 0x28
+    bool mUnk29;          // 0x29
 };
 
 void ReadProps117446C(Props117446C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710117446C");
@@ -25,7 +25,7 @@ void ReadProps117446C(Props117446C* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x86282C16:

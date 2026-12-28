@@ -3,13 +3,13 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsA13B68 {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    f32 mUnk60;          // 0x60
-    f32 mUnk64;          // 0x64
-    f32 mUnk68;          // 0x68
-    f32 mUnk6C;          // 0x6C
-    f32 mUnk70;          // 0x70
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    f32 mUnk60;            // 0x60
+    f32 mUnk64;            // 0x64
+    f32 mUnk68;            // 0x68
+    f32 mUnk6C;            // 0x6C
+    f32 mUnk70;            // 0x70
 };
 
 void ReadPropsA13B68(PropsA13B68* p, CInputStream& in, const LooseDataScope& scope);
@@ -22,7 +22,7 @@ void ReadPropsA13B68(PropsA13B68* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 8000
         switch (id) {  // count 8000
         case 0xC50D7D47:
-            ReadCurveInto(&p->mUnk30, in, scope);  // count 8000
+            ReadCurveInto(&p->mCurve30, in, scope);  // count 8000
             break;  // count 8000
         case 0x11AE1EE9:
             ReadFloat(&p->mUnk68, in, scope);  // count 2000
@@ -31,7 +31,7 @@ void ReadPropsA13B68(PropsA13B68* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk60, in, scope);  // count 8000
             break;  // count 8000
         case 0xA2997AAB:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 8000
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 8000
             break;  // count 8000
         case 0x75C2954A:
             ReadFloat(&p->mUnk70, in, scope);

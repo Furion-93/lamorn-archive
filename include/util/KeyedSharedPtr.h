@@ -3,8 +3,6 @@
 // instead of gNullResource. Same release pattern as TSharedPtr (util/SharedPtr.h). Names are guesses.
 #include "util/RefCounted.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 template <typename T>
 class TKeyedPtr {
 public:

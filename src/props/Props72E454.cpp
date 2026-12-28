@@ -9,11 +9,11 @@ void ReadProps72E63C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props72E454 {
     u8 _00[0x8];
-    u8 mUnk08[0x1C];  // 0x08
-    u8 mUnk24[0x1C];  // 0x24
-    u8 mUnk40[0x1C];  // 0x40
-    u8 mUnk5C[0x4];   // 0x5C
-    bool mUnk60;      // 0x60
+    u8 mProps08[0x1C];  // 0x08
+    u8 mProps24[0x1C];  // 0x24
+    u8 mProps40[0x1C];  // 0x40
+    u8 mProps5C[0x4];   // 0x5C
+    bool mUnk60;        // 0x60
 };
 
 void ReadProps72E454(Props72E454* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710072E454");
@@ -26,16 +26,16 @@ void ReadProps72E454(Props72E454* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x25CF54DD:
-            ReadProps72E63C(&p->mUnk40, in, scope);
+            ReadProps72E63C(&p->mProps40, in, scope);
             break;
         case 0x40DB1DCD:
-            ReadProps72E63C(&p->mUnk08, in, scope);
+            ReadProps72E63C(&p->mProps08, in, scope);
             break;
         case 0xACEF340C:
-            ReadProperties34A9AC(&p->mUnk5C, in, scope);
+            ReadProperties34A9AC(&p->mProps5C, in, scope);
             break;
         case 0x65F9D4FD:
-            ReadProps72E63C(&p->mUnk24, in, scope);
+            ReadProps72E63C(&p->mProps24, in, scope);
             break;
         case 0xBBB6CA4C:
             ReadBool(&p->mUnk60, in, scope);

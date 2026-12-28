@@ -52,7 +52,7 @@ bool InitHid(InputDevices* self) {
     nn::hid::SetSupportedNpadIdType(kNpadIds, 9);
     nn::hid::SetSupportedNpadStyleSet({7});
     nn::hid::SetNpadJoyHoldType(nn::hid::NpadJoyHoldType_Horizontal);
-    u32* styles = (u32*)self->mUnk283C;
+    u32* styles = self->mStates.mStyles;
     nn::hid::VibrationDeviceHandle* handles = (nn::hid::VibrationDeviceHandle*)self->VibrationHandles();
     VibrationNode* nodes = (VibrationNode*)&self->mVibration.m0;
 #pragma clang loop unroll(disable)

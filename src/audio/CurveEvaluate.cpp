@@ -5,6 +5,7 @@ extern "C" double modf(double x, double* ip);
 extern "C" float fmodf(float x, float y);
 
 #include "audio/Curve.h"
+#include "math/Constants.h"
 
 // the cache's segment polynomial: y = y0 + ((a t + b) t + c) t with t = x - x0
 struct CurveSegment {
@@ -15,7 +16,6 @@ struct CurveSegment {
     f32 y0;  // 0x18
 };
 
-extern const f32 kMinFrameTime;    // 0x71013BEEAC, 1e-5
 extern const f32 kTangentEpsilon;  // 0x71013BEEB4, 1.7453293e-07
 
 f32 EvaluateCurveOutside(const SoundCurve* curve, f32 x, bool before);           // 0x7100019270
@@ -35,7 +35,7 @@ template <bool kInline>
     s32 last = n - 1;
     f32 first = keys[0].x;
     f32 end = keys[last].x;
-    if (__builtin_fabsf(end - first) < kMinFrameTime)
+    if (__builtin_fabsf(end - first) < kEpsilon)
         return keys[0].y;
     f32 from = x <= end ? first : end;
     double cycles;
@@ -58,7 +58,7 @@ template <bool kInline>
         if (mode >= 2 && mode <= 4)
             at = first + offset;
         // every other cycle runs backwards
-        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kMinFrameTime))
+        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
             at = end - offset;
     } else {
         u8 mode = curve->mPreMode;
@@ -74,7 +74,7 @@ template <bool kInline>
         }
         if (mode >= 2 && mode <= 4)
             at = end - offset;
-        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kMinFrameTime))
+        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
             at = first + offset;
     }
     f32 y;

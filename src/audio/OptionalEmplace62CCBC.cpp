@@ -1,5 +1,5 @@
 // Fills an optional value with a curve from a source: a value it already has is destroyed first (components 0x021C14B0
-// and 0xA6EED34F). Names are guesses.
+// and kTypeEffect). Names are guesses.
 #include "types.h"
 
 struct Curve;

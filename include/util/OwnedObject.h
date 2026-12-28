@@ -1,0 +1,9 @@
+#pragma once
+// An object that its owner deletes through the vtable, for code that knows nothing else about the object. The first
+// slot is the destructor that leaves the memory alone, the second the one that frees it. Names are guesses.
+#include "types.h"
+
+struct OwnedObject {
+    virtual void Unk00();
+    virtual void Delete();  // +0x08
+};

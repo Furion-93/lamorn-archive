@@ -1,7 +1,7 @@
 # Code by others
 
 What this repository contains or follows, as far as the sources name it. Libraries that are only downloaded or linked when
-building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, glslang) are not part of it.
+building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, glslang, zstd's decompressor for the launcher) are not part of it.
 
 | Where | Source | License |
 |---|---|---|
@@ -16,6 +16,8 @@ building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, gl
 | `port/src/nvn/CleanPass.inc`, `PicturePass.inc` | EASU and RCAS after `ffx_fsr1.h` of [AMD FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR) | MIT: [text](licenses/AMD-FSR-MIT.txt) |
 | `port/src/nvn/CleanPass.inc` | edge smoothing after the paper "SMAA: Enhanced Subpixel Morphological Antialiasing" (Jimenez et al. 2012); own code, no part of theirs | nothing included |
 | `port/src/nvn/` | otherwise: values and layouts compared with deko3d, Ryujinx, yuzu and Mesa | see those projects |
+
+`port/setup/Nup.cpp` was written after the description of the [.nup format](https://github.com/a55uka/nup) (MIT) and holds none of its code.
 
 The files name the source at each place. `tools/package.py`, `appimage.py` and `flatpak.py` put every text of `licenses/` into the
 packages: a new one there needs nothing else.

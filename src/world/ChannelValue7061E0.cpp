@@ -1,7 +1,7 @@
 // The value of an object's channel: one of the two inline channels (+0x120 when +0x224 is set,
 // otherwise +0x60; the first word stays kNoChannelId, then the words at +8, +0x1C, +0, +4), the value bound to the key at +0x38 (+0x118 set) or the value named by the id at
 // +0x4C (+0x90 set) in the world's binding set (+0x6F0290). Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
 
 extern const u32 kNoChannelId;  // 0x71013CB294
 
@@ -77,17 +77,12 @@ struct ChannelOwner {
     ChannelObj* mObj;  // 0x30
 };
 
-struct World {
-    u8 _000[0x6F0290];
-    BindingSet* mBindings;  // 0x6F0290
-};
-
-Value20 ChannelValue(ChannelOwner* self, World* world)
+Value20 ChannelValue(ChannelOwner* self, EntityWorld* world)
     __asm__("_Z18ChannelValue7061E0P18ChannelOwner7061E0P11World7061E0");
 
 // M: block layout and register choice differ (equiv EQUAL, 100 % coverage)
 // 0x71007061E0
-Value20 ChannelValue(ChannelOwner* self, World* world) {
+Value20 ChannelValue(ChannelOwner* self, EntityWorld* world) {
     Value20 r = {{kNoChannelId, kNoChannelId, kNoChannelId, 0, 0}};
     ChannelObj* o = self->mObj;
     const u32 *p0, *p1, *p2, *p3, *p4;
@@ -99,7 +94,7 @@ Value20 ChannelValue(ChannelOwner* self, World* world) {
     if (c) {
         p0 = &kNoChannelId, p1 = &c->mB, p2 = &c->mC, p3 = &c->mId, p4 = &c->mA;
     } else {
-        BindingSet* set = world->mBindings;
+        BindingSet* set = (BindingSet*)world->mUnk6F0290;
         const Value20* v;
         if (o->mUseKey) {
             v = GetBoundValue7061E0(set, &o->mKey, self);

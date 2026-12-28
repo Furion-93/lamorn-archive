@@ -3,6 +3,8 @@
 // in the ground plane, away from that vector) by a distance that grows with dir's flat length and the
 // world's time step over the angle. Returns whether out was set. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
@@ -13,16 +15,9 @@
 extern "C" f32 acosf(f32 x);
 
 extern const u32 kParamDefault;    // 0x71013CE3C0
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
 extern const f32 kMinAngle __asm__("g_71013BEF18");
 extern const f32 kScale __asm__("g_71013BE478");
 extern const f32 kDivisor __asm__("g_71013BED30");
-
-void EnsureRecords(EntityWorld* world) __asm__("Fn_710017316C");
-
-struct Vec {
-    f32 x, y, z;
-};
 
 struct Params {
     u8 _00[0xB0];
@@ -47,17 +42,17 @@ struct Params {
 // type 0x97EE0FEA
 struct MovingPart {
     u8 _00[0x688];
-    Vec mVelocity;  // 0x688
+    Vec3 mVelocity;  // 0x688
 };
 
-bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const Vec* dir,
-              Vec* out) __asm__("_Z14Sidestep35F370P11EntityWorldPK12Params35F370PK9Vec35F370S6_PS4_");
+bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, const Vec3* dir,
+              Vec3* out) __asm__("_Z14Sidestep35F370P11EntityWorldPK12Params35F370PK9Vec35F370S6_PS4_");
 
 // 0x710035F370
-bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const Vec* dir, Vec* out) {
+bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, const Vec3* dir, Vec3* out) {
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
     if (EntityBase* e = FindTypedEntity(world, params->Get(0x97EE0FEA), 0x97EE0FEA)) {
-        const Vec& velocity = ((MovingPart*)e)->mVelocity;
+        const Vec3& velocity = ((MovingPart*)e)->mVelocity;
         vx = velocity.x;
         vy = velocity.y;
         vz = velocity.z;
@@ -81,7 +76,7 @@ bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const
     if (angle < kMinAngle)
         return false;
     if (!world->mRecords)
-        EnsureRecords(world);
+        CreatePhysics(world);
     f32 step = *(f32*)world->mRecords;
     f32 fx = dir->x, fz = dir->z;
     f32 flat2 = fz * fz + fx * fx;
@@ -89,7 +84,7 @@ bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const
     amount = amount * FastSqrt(flat2);
     amount = amount * 0.5f;
     f32 nx = 0.0f, nz = 0.0f;
-    if (IsFinite(fz) && IsFinite(-fx) && !(flat2 < kSegmentEpsilon)) {
+    if (IsFinite(fz) && IsFinite(-fx) && !(flat2 < kMinLengthSq)) {
         f32 inv = 1.0f / FastSqrt(fx * fx + fz * fz);
         nx = fz * inv;
         nz = inv * -fx;

@@ -5,12 +5,12 @@ void Free(void* ptr);  // 0x7100002A38
 
 class Counted {
 public:
-    virtual void V00();
+    virtual void Unk00();
     virtual void Destroy();  // 0x08
     s32 mRefCount;           // 0x08
 };
 
-struct BuffersE4ADE4 {
+struct Buffers {
     u8 _00[0x10];
     Counted* mRef;     // 0x10
     u8 _18[0x8];
@@ -20,11 +20,11 @@ struct BuffersE4ADE4 {
     u8 _470[0x8];
     void* mBuffer478;  // 0x478
 
-    void Destroy();  // 0x7100E4ADE4
+    void Destroy() __asm__("_ZN13BuffersE4ADE47DestroyEv");  // 0x7100E4ADE4
 };
 
 // 0x7100E4ADE4
-void BuffersE4ADE4::Destroy() {
+void Buffers::Destroy() {
     Free(mBuffer478);
     Free(mBuffer468);
     Free(mBuffer20);

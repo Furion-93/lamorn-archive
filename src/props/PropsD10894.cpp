@@ -9,20 +9,21 @@ struct PropsD10894 {
 };
 
 // 0x7100D10894
-void PropsD10894::Load(CInputStream& in) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void PropsD10894::Load(CInputStream& in) {
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xB82DCA5B:
             {
                 StreamGuid value;
                 ReadGuid(&value, &in);
-                mUnk08 = value;
+                CopyByWord(&mUnk08, value);  // count 1000000000
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
     }

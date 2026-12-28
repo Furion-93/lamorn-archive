@@ -4,8 +4,8 @@
 
 struct Props981AA0 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
+    StreamGuid mAsset08;  // 0x08
+    StreamGuid mGuid18;   // 0x18
 };
 
 void ReadProps981AA0(Props981AA0* p, CInputStream& in) __asm__("Fn_7100981AA0");
@@ -21,14 +21,14 @@ void ReadProps981AA0(Props981AA0* p, CInputStream& in) __asm__("Fn_7100981AA0");
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x3C63EB30:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk18 = tmp;
+                p->mGuid18 = tmp;
             }
             break;
         default:

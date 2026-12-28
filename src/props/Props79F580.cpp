@@ -10,10 +10,10 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props79F580 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x48];  // 0x30
-    u8 mUnk78;        // 0x78
-    bool mUnk79;      // 0x79
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x48];  // 0x30
+    u8 mUnk78;          // 0x78
+    bool mUnk79;        // 0x79
 };
 
 void ReadProps79F580(Props79F580* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710079F580");
@@ -26,10 +26,10 @@ void ReadProps79F580(Props79F580* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x4B6101EA:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);
+            ReadProps6BD6D0(&p->mProps30, in, scope);
             break;
         case 0x4F369D66:
-            ReadProps6BD980(&p->mUnk08, in, scope);
+            ReadProps6BD980(&p->mProps08, in, scope);
             break;
         case 0x20ABE6E7:
             p->mUnk78 = Fn_71006352C0(in);

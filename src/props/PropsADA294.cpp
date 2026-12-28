@@ -5,8 +5,8 @@
 
 AllocSize Fn_710054C6A4(CInputStream& in) __asm__("Fn_710054C6A4");
 AllocSize Fn_7100ADA4F0(CInputStream& in) __asm__("Fn_7100ADA4F0");
-NOCAPTURE AllocSize Fn_7100ADA550(AllocSize* acc, CInputStream& in) __asm__("Fn_7100ADA550");
-NOCAPTURE AllocSize Fn_7100ADA610(AllocSize* acc, CInputStream& in) __asm__("Fn_7100ADA610");
+NOCAPTURE AllocSize MeasureArrayADA550(AllocSize* acc, CInputStream& in) __asm__("Fn_7100ADA550");
+NOCAPTURE AllocSize MeasureArrayADA610(AllocSize* acc, CInputStream& in) __asm__("Fn_7100ADA610");
 AllocSize MeasurePropsADA6CC(CInputStream& in) __asm__("Fn_7100ADA6CC");
 
 AllocSize MeasurePropsADA294(CInputStream& in) __asm__("Fn_7100ADA294");
@@ -87,10 +87,10 @@ AllocSize MeasurePropsADA294(CInputStream& in) {
             }
             break;
         case 0x6EDCC1AF:
-            acc = Fn_7100ADA550(&acc, in);
+            acc = MeasureArrayADA550(&acc, in);
             break;
         case 0xCF76EB43:
-            acc = Fn_7100ADA610(&acc, in);
+            acc = MeasureArrayADA610(&acc, in);
             break;
         case 0x75EB8540:
             r = MeasureCurve(in);

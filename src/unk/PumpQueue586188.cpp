@@ -2,12 +2,12 @@
 #include "types.h"
 
 struct Owner {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Vf10();
-    virtual void Vf18();
-    virtual void Vf20();
-    virtual void Vf28();
+    virtual void UnkF00();
+    virtual void UnkF08();
+    virtual void UnkF10();
+    virtual void UnkF18();
+    virtual void UnkF20();
+    virtual void UnkF28();
     virtual void Update(bool a);  // 0x30
     u8 mPad08[0xCD - 0x08];
     u8 mFlagsCD;  // 0xCD

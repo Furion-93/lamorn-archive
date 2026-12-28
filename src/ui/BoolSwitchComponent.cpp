@@ -1,18 +1,19 @@
 // build-flags: -fno-builtin-memcpy
 // CBoolSwitchComponent: see include/ui/BoolSwitchComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/BoolSwitchComponent.h"
 
-void List9168685Clear(ValueListenerList* list) __asm__("_ZN10List9168685ClearEv");  // 0x7100916868
+void ListClear(ValueListenerList* list) __asm__("_ZN10List9168685ClearEv");  // 0x7100916868
 void NotifyListeners(ValueListenerList* list, StateContext* ctx) __asm__("_Z12Invoke69D91CP18DelegateList8ADC54Pv");  // 0x710069D91C
 
 // 0x7100C2A730
 CBoolSwitchComponent::~CBoolSwitchComponent() {}
 
 u32 CBoolSwitchComponent::GetType() const {
-    return 0x05DD288E;
+    return kTypeBoolSwitch;
 }
 u32 CBoolSwitchComponent::GetClassType() const {
-    return 0x05DD288E;
+    return kTypeBoolSwitch;
 }
 
 // 0x71008F3A7C
@@ -75,7 +76,7 @@ bool CBoolSwitchComponent::InitState() {
     bool pending = mProps->mFireOnStart;
     mChanging = false;
     mStartPending = pending;
-    List9168685Clear(&mListeners);
+    ListClear(&mListeners);
     return false;
 }
 

@@ -14,14 +14,14 @@ struct MovieBufferBox {
     movie::Buffer mBuffer;  // 0x10
 };
 
-struct MovieBufferHolder778708 {
+struct MovieBufferHolder {
     MovieBufferBox* mBox;
 
-    void Reset();  // 0x7100778708
+    void Reset() __asm__("_ZN23MovieBufferHolder7787085ResetEv");  // 0x7100778708
 };
 
 // 0x7100778708
-void MovieBufferHolder778708::Reset() {
+void MovieBufferHolder::Reset() {
     MovieBufferBox* box = mBox;
     if (!box)
         return;  // hot

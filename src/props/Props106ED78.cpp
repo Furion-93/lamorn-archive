@@ -8,36 +8,39 @@ void ReadProps599F00(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props106ED78 {
     u8 _00[0x8];
-    u8 mUnk08[0x14];    // 0x08
+    u8 mProps08[0x14];  // 0x08
     StreamVec3 mUnk1C;  // 0x1C
-    u8 mUnk28[0x1];     // 0x28
+    u8 mProps28[0x1];   // 0x28
 };
 
 void ReadProps106ED78(Props106ED78* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710106ED78");
 
 // 0x710106ED78
-void ReadProps106ED78(Props106ED78* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps106ED78(Props106ED78* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0x40157059:
-            ReadProps599F00(&p->mUnk08, in, scope);
-            break;
-        case 0x4D401DF4:
-            ReadProps5BA474(&p->mUnk28, in, scope);
+            ReadProps599F00(&p->mProps08, in, scope);  // count 2
             break;
         case 0x25667CDA:
             {
                 StreamVec3 tmp;
-                ReadVec3(&tmp, in);
-                p->mUnk1C = tmp;
+                ReadVec3(&tmp, in);  // count 2
+                p->mUnk1C.CopyFrom(tmp);  // count 2
             }
             break;
+        case 0x4D401DF4:
+            ReadProps5BA474(&p->mProps28, in, scope);  // count 2
+            break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 2
             break;
         }
-    }
+    } while (--n != 0);
 }

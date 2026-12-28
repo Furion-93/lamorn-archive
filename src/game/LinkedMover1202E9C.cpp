@@ -10,6 +10,7 @@
 // Status M: hand-made states (tools/synth/LinkedMover1202E9C.py, equiv --real --no-step-in with the type
 // functions native): REAL-EQUAL at 93 % / 92 % in 64 states, 20/24 mutations noticed.
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "util/Product.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
@@ -51,6 +52,10 @@ struct Watched {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Notify(void* from, u32 a);  // 0x10
+};
+struct LinkedOwner {
+    u8 _00[0x98];
+    u8 mList[1];  // 0x98, of callbacks
 };
 struct Body {
     u8 _00[0x18];
@@ -101,6 +106,7 @@ struct Record {
 
 static inline const ParamSet* Params(const CEntityComponent* c) { return (const ParamSet*)c->mEntity; }
 static inline const u8* Ref(const CEntityComponent* c) { return c->mEntity->ref; }
+static inline const AudioVec3* Position(const CEntityComponent* c) { return (const AudioVec3*)(Ref(c) + 0x3C); }
 
 void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) __asm__("Fn_7101202E9C");
 void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
@@ -110,7 +116,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass)) {
             Wake(e, ctx, 1);
-            *((u8*)e + 0x3A8) = 0;
+            ((FirstPersonView*)e)->mUnk3A8 = 0;
         }
         return;
     }
@@ -125,13 +131,14 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mDelay = left;
         if (left != 0.0f)
             return;
-        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kMoverClass2), kMoverClass2)) {
+        if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kTypeCharacterPhysics),
+                                                kTypeCharacterPhysics)) {
             RecordTable* table = world->mRecords;
             u32 h = e->mLinkHandle;
-            if (table && h != 0xFFFFFFFF) {
-                u32* rec = table->mRecords[h & 0x7FF];
+            if (table && h != kNullHandle) {
+                u32* rec = table->mRecords[RecordSlotOf(h)];
                 if (rec && *rec == h)
-                    ResetRecord((u8*)rec + 0x10);
+                    ResetRecord(((Record*)rec)->mData);
             }
         }
         SenderInfo sender;
@@ -147,7 +154,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         f32 y = self->mXform[1][3];
         f32 z = self->mXform[2][3];
         u32 th = self->mTarget;
-        if (th != 0xFFFFFFFF) {
+        if (th != kNullHandle) {
             EntityBase* t = FindAliveEntity(world, th);
             const ParamSet* tp;
             if (t && (tp = ((ParamUser*)t)->mParams)) {
@@ -169,9 +176,9 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         }
         Start(self->mMover, ctx, self->mEntity);
         // the transform faces away from the owner on the ground plane
-        const u8* ref = Ref(self);
-        f32 ox = *(const f32*)(ref + 0x3C);
-        f32 oz = *(const f32*)(ref + 0x44);
+        const AudioVec3* own = Position(self);
+        f32 ox = own->x;
+        f32 oz = own->z;
         AudioVec3 d = {x - ox, 0.0f, z - oz};
         AudioVec3 n = CanNormalize(d) ? NormalizedInline(d) : AudioVec3{0.0f, 0.0f, 0.0f};
         self->mXform[0][2] = n.x;
@@ -196,7 +203,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
                 FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
             Wake(e, ctx, 1);
         if (void* linked = FindParamLinked(Params(self), ctx)) {
-            void* list = (u8*)linked + 0x98;
+            void* list = ((LinkedOwner*)linked)->mList;
             Callback cb = {self, OnLinked, 0, 0};
             PrepareList(list);
             AddCallback(list, &cb);
@@ -210,7 +217,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     if (self->mState == 4 && self->mArmed) {
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
-            *((u8*)e + 0x3A8) = 1;
+            ((FirstPersonView*)e)->mUnk3A8 = 1;
     } else {
         self->mArmed = 0;
     }
@@ -225,7 +232,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     self->mDelay = delay;
     if (EntityBase* p = FindTypedEntityTwiceOnce(world, params->GetCounted(kLockOnClass), kLockOnClass)) {
         u32 h = ((LockOn*)p)->mOrbitTarget;
-        if (h != 0xFFFFFFFF) {
+        if (h != kNullHandle) {
             EntityBase* q = FindAliveEntity(world, h);
             const ParamSet* qp;
             if (q && (qp = ((ParamUser*)q)->mParams)) {
@@ -246,10 +253,10 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     self->mUnk18A = 0;
     Reset(mover, ctx);
     AudioVec3 p = LinkedPosition(world, self->mTarget);
-    const u8* ref = Ref(self);
-    f32 dx = p.x - *(const f32*)(ref + 0x3C);
-    f32 dy = p.y - *(const f32*)(ref + 0x40);
-    f32 dz = p.z - *(const f32*)(ref + 0x44);
+    const AudioVec3* own = Position(self);
+    f32 dx = p.x - own->x;
+    f32 dy = p.y - own->y;
+    f32 dz = p.z - own->z;
     f32 lsq = dy * dy + dx * dx + dz * dz;
     self->mRange = lsq > 0.0f ? Product(lsq, FastRsqrt(lsq)) + kRangeAdd : kRangeAdd;
     self->mUnk218 = 0;

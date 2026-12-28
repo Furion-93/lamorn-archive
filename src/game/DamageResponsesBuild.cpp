@@ -5,7 +5,7 @@
 
 // 0x710034B5A4
 DamageFilter1::DamageFilter1(const Source& source)
-    : mValues{source.mValues[0].Make(), source.mValues[1].Make(), source.mValues[2].Make(), source.mValues[3].Make(),
+    : mValues{source.mValues[0].Make(), source.mValues[1].Make(), source.mValues[2].Make(), source.mValues[3].Make(),  // hot 3000
               source.mValues[4].Make()} {}
 
 // 0x710034B96C

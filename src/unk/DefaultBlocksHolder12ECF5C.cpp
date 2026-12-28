@@ -1,8 +1,7 @@
 // Ref-counted holder of an object with two 0x14-byte blocks copied from the shared default.
 // Names are guesses.
 #include "types.h"
-
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+#include "util/DefaultId20.h"
 
 extern const void* const kVtableHolder[] __asm__("kVtableHolder12ECF5C");  // 0x71018183F8
 extern const void* const kVtableObj[] __asm__("kVtableObj12ECF5C");     // 0x7101818390

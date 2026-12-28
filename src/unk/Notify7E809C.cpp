@@ -1,5 +1,5 @@
 // Passes the record at +0x40 to the handler at +0x48 with a flag set for kind 0xD8 entries whose value at
-// +0x1EC is below 2 or whose handle at +0x9C is set. Same layout as Entry7B8538 (0x71007B8538); names are
+// +0x1EC is below 2 or whose handle at +0x9C is set. Same layout as Entry (0x71007B8538); names are
 // guesses.
 #include "types.h"
 
@@ -10,7 +10,7 @@ public:
     virtual void Handle(void* record, bool flag);  // +0x10
 };
 
-struct Entry7E809C {
+struct Entry {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x40 - 0x1D];
@@ -21,11 +21,11 @@ struct Entry7E809C {
     u8 _A0[0x1EC - 0xA0];
     f32 mValue;  // 0x1EC
 
-    void Notify();  // 0x71007E809C
+    void Notify() __asm__("_ZN11Entry7E809C6NotifyEv");  // 0x71007E809C
 };
 
 // 0x71007E809C
-void Entry7E809C::Notify() {  // hot
+void Entry::Notify() {  // hot
     bool flag;
     if ((mKind & 0xF8) != 0xD8)
         flag = false;  // warm 2

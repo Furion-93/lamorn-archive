@@ -2,21 +2,21 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71011D1520(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D1520");
+void ReadArray11D1520(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D1520");
 
 struct Props11DC2B4 {
-    StreamGuid mUnk00;  // 0x00
-    u8 mUnk10[0x20];    // 0x10
-    f32 mUnk30;         // 0x30
-    f32 mUnk34;         // 0x34
-    f32 mUnk38;         // 0x38
-    f32 mUnk3C;         // 0x3C
-    f32 mUnk40;         // 0x40
-    f32 mUnk44;         // 0x44
-    f32 mUnk48;         // 0x48
-    f32 mUnk4C;         // 0x4C
-    f32 mUnk50;         // 0x50
-    f32 mUnk54;         // 0x54
+    StreamGuid mAsset00;  // 0x00
+    u8 mArray10[0x20];    // 0x10
+    f32 mUnk30;           // 0x30
+    f32 mUnk34;           // 0x34
+    f32 mUnk38;           // 0x38
+    f32 mUnk3C;           // 0x3C
+    f32 mUnk40;           // 0x40
+    f32 mUnk44;           // 0x44
+    f32 mUnk48;           // 0x48
+    f32 mUnk4C;           // 0x4C
+    f32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
 };
 
 void ReadProps11DC2B4(Props11DC2B4* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,7 +29,7 @@ void ReadProps11DC2B4(Props11DC2B4* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0xEB8EE3A3:
-            Fn_71011D1520(&p->mUnk10, in, scope);  // count 1000
+            ReadArray11D1520(&p->mArray10, in, scope);  // count 1000
             break;  // count 1000
         case 0xF60B04B8:
             ReadFloat(&p->mUnk30, in, scope);  // count 1000
@@ -47,7 +47,7 @@ void ReadProps11DC2B4(Props11DC2B4* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;  // count 1000
                 ReadAssetId(&tmp, in);  // count 1000
-                p->mUnk00 = tmp;  // count 1000
+                p->mAsset00 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD3A38DB6:

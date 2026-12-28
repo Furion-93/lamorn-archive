@@ -4,17 +4,20 @@
 
 struct Props1038174 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;   // 0x08
-    IdAndGuid mUnk1C;   // 0x1C
-    StreamGuid mUnk30;  // 0x30
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    StreamGuid mUnk30;    // 0x30
 };
 
 void ReadProps1038174(Props1038174* p, CInputStream& in) __asm__("Fn_7101038174");
 
 // 0x7101038174
-void ReadProps1038174(Props1038174* p, CInputStream& in) {
+[[gnu::cold]] void ReadProps1038174(Props1038174* p, CInputStream& in) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
@@ -22,26 +25,26 @@ void ReadProps1038174(Props1038174* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xFFFD96D8:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0xCB8773B6:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk30 = tmp;
+                CopyByWord(&p->mUnk30, tmp);
             }
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

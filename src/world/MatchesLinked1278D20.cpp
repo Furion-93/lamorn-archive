@@ -16,7 +16,7 @@ struct IsInteractiveArm {
 // 0x7101278D20
 bool IsInteractiveArm::Matches(u32 entity) {
     NaniteArm* arm = FindArmWide(mWorld, entity);
-    if (!arm || arm->mOwnTarget != kNoHandle)
+    if (!arm || arm->mOwnTarget != kNullHandle)
         return false;
     s32 wanted = *mWantedState;
     if (wanted == -1)

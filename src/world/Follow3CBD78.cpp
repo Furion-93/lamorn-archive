@@ -3,21 +3,18 @@
 // config (FNV-1a), the entity gives a vector (0x71003CC28C), and the shared object of self is combined with
 // the entity's one when that is set (Fn_71003CC470) before the query Fn_71003CC0C0. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/NameHash.h"
 
 // Status M (hand-made states, see below): equiv 21 %/19 % (the stubbed type check stops generated inputs); hand-made
 // states (tools/synth/Follow3CBD78.py, equiv --real --no-step-in): REAL-EQUAL 87 %/87 % in 12 states, broken lines
 // (node translation, shared pointer) are caught. Instructions: the FNV loop is unrolled.
 
-struct Matrix {
-    f32 m[3][4];
-};
-
-struct ObjectTable;
 struct ResolvedTarget;
-ResolvedTarget* ResolveModel(ObjectTable* world,
-                             u32 handle) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");  // 0x71000D2F20
-Matrix NodeMatrix(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");                  // 0x71000A7714
+ResolvedTarget* FindCharacter(EntityWorld* world,
+                              u32 handle) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");  // 0x71000D2F20
+Matrix34 GetJointToWorld(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");            // 0x71000A7714
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -91,9 +88,9 @@ static constexpr u32 kNoNode = 0xFFFFFFFF;
 
 // FNV-1a
 static inline u32 HashName(const Config* config) {
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
     for (s32 i = 0; i < config->mNameLength; i++)
-        hash = (hash ^ config->mName[i]) * 0x01000193;
+        hash = FnvStep(hash, config->mName[i]);
     return hash;
 }
 
@@ -116,10 +113,10 @@ bool IsPlaceFree(Self* self, EntityWorld* world) {
     Object* obj = self->mObj;
     f32 pos[3];
     __builtin_memcpy(pos, obj->mXform->mPos, sizeof(pos));
-    if (Model* model = (Model*)ResolveModel((ObjectTable*)world, obj->mModelHandle)) {
+    if (Model* model = (Model*)FindCharacter(world, obj->mModelHandle)) {
         u32 node = FindNode(model->mTables->mSkeleton->mNodes, HashName(self->mConfig));
         if (node != kNoNode) {
-            Matrix pose = NodeMatrix((const u8*)model, node);
+            Matrix34 pose = GetJointToWorld((const u8*)model, node);
             pos[0] = pose.m[0][3];
             pos[1] = pose.m[1][3];
             pos[2] = pose.m[2][3];

@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_7100985130(CInputStream& in) __asm__("Fn_7100985130");
+u32 ReadEnum985130(CInputStream& in) __asm__("Fn_7100985130");
 
 struct Props984E2C {
     u8 _00[0x8];
@@ -13,7 +13,7 @@ struct Props984E2C {
     StreamCurve mPanFloorByDistanceHigh;  // 0x80
     StreamCurve mPanFloorByDistanceLow;   // 0xB0
     StreamCurve mUnusedList224;           // 0xE0
-    u32 mUnk110;                          // 0x110
+    u32 mEnum110;                         // 0x110
     f32 mUnk114;                          // 0x114
     f32 mControllerScaleA;                // 0x118
     f32 mUnk11C;                          // 0x11C
@@ -66,7 +66,7 @@ void ReadProps984E2C(Props984E2C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnused292, in, scope);
             break;
         case 0x291D37CE:
-            p->mUnk110 = Fn_7100985130(in);
+            p->mEnum110 = ReadEnum985130(in);
             break;
         case 0xC805B515:
             ReadFloat(&p->mUnk11C, in, scope);

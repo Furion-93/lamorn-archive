@@ -457,7 +457,8 @@ struct FrameStart {
             nextPivot.mPos = wheelHits->mPoints.mData[wheelHits->mContacts.mData->Other(body)->mFirstPoint];
         }
         bool hasChanged =
-            !IsNear(chassis->mNext.mVelocity, oldVelocity, kNear) || !IsNear(chassis->mNext.mPush, oldPush, kNear);
+            !IsNear(chassis->mNext.mVelocity, oldVelocity, kNearEpsilon) ||
+            !IsNear(chassis->mNext.mPush, oldPush, kNearEpsilon);
         Reaction reaction(hits, nextPivot, true, hasChanged);
         {
             alignas(8) u8 memory[sizeof(Step)];
@@ -520,13 +521,13 @@ fallback: {
 [[gnu::always_inline]] inline bool IsSameAsLast(OptionalStep* last, Reaction* reaction, u32 chassis) {
     Reaction* lastReaction = last->mValue.GetReaction();
     bool hasLast = last->mHas && lastReaction->mPivot.mHas;
-    u32 lastBody = hasLast ? lastReaction->mPivot.mValue.mBody : kNoHandle;
-    u32 body = reaction->mPivot.mHas ? reaction->mPivot.mValue.mBody : kNoHandle;
+    u32 lastBody = hasLast ? lastReaction->mPivot.mValue.mBody : kNullHandle;
+    u32 body = reaction->mPivot.mHas ? reaction->mPivot.mValue.mBody : kNullHandle;
     if (lastBody != body)
         return false;
     if (!reaction->mPivot.mHas || lastBody != chassis || !hasLast)
         return true;
-    return IsNear(lastReaction->mPivot.mValue.mPos, reaction->mPivot.mValue.mPos, kNear);
+    return IsNear(lastReaction->mPivot.mValue.mPos, reaction->mPivot.mValue.mPos, kNearEpsilon);
 }
 
 // the first contact with something one can stand on becomes the ground
@@ -600,13 +601,14 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
     ResetHits(body);
     ResetHits(front);
     ResetHits(rear);
-    if (motion->mGround != kNoHandle) {
+    if (motion->mGround != kNullHandle) {
         // the ground moves with it
         NextPose carried = mover->GetNextPose(world, motion, 2, time);
         f32 x = carried.mPose.mPos.x - (f32)(motion->mPos[0] - motion->mOrigin[0]);
         f32 y = carried.mPose.mPos.y - (f32)(motion->mPos[1] - motion->mOrigin[1]);
         f32 z = carried.mPose.mPos.z - (f32)(motion->mPos[2] - motion->mOrigin[2]);
-        if (!(__builtin_fabsf(x) < kNear && __builtin_fabsf(y) < kNear && __builtin_fabsf(z) < kNear)) {
+        if (!(__builtin_fabsf(x) < kNearEpsilon && __builtin_fabsf(y) < kNearEpsilon &&
+              __builtin_fabsf(z) < kNearEpsilon)) {
             Carry(frontWheel.mBody, x, y, z);
             Carry(rearWheel.mBody, x, y, z);
         }
@@ -678,7 +680,7 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
     MarkHits(rear);
     mover->End(world, motion, time);
     start.Keep(body);
-    if (!IsNear(motion->mLastVelocity, startVelocity, kNear)) {
+    if (!IsNear(motion->mLastVelocity, startVelocity, kNearEpsilon)) {
         motion->mLastVelocity = startVelocity;
         motion->mChanged |= MotionState::kLastVelocity;
     }

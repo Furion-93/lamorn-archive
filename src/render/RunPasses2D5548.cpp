@@ -11,6 +11,7 @@
 // Block layout differs.
 #include "audio/AudioEngine.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
@@ -19,7 +20,6 @@ void Free(void* ptr);
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap)
     __asm__("_Z11AllocTaggedmiimPKcPKv");
 u64 GetSystemTick() __asm__("_ZN2nn2os13GetSystemTickEv");
-extern f32 gTickToSeconds __asm__("g_710182A050");  // 0x710182A050, gTickInfo.secondsPerTick
 
 // functions of the command buffer, as in render/VertexValues.cpp
 typedef void (*BindFeedbackBufferProc)(void* commands, s32 index, u64 address, u64 size);
@@ -34,12 +34,7 @@ extern CommandProc* const nvnBarrierGot __asm__("g_7101823830");                
 
 extern ENGINE_API const u8 gPassArgsVtable[] __asm__("g_7101784BD0");  // 0x7101784BD0
 
-struct IdVector {
-    s32 mCount;
-    s32 mCapacity;
-    u32* mData;
-};
-void ReserveIds(IdVector* vec, u64 capacity)
+void ReserveIds(HeapArray<u32>* vec, u64 capacity)
     __asm__("_Z16ReserveTaggedU32P12PolicyVectorIj12TaggedPolicyEm");
 
 // --- the queue of the scene ---
@@ -279,24 +274,24 @@ struct RenderDrawContext {
 
 struct PassStage {
     u8 _000[8];
-    s32 mShallRun;           // 0x008
+    s32 mShallRun;            // 0x008
     u8 _00C[4];
-    u32 mBufferOffset;       // 0x010
+    u32 mBufferOffset;        // 0x010
     u8 _014[0xC0 - 0x14];
-    Buffer* mBuffer;         // 0x0C0
-    GpuTimer* mOuterTimer;   // 0x0C8
+    Buffer* mBuffer;          // 0x0C0
+    GpuTimer* mOuterTimer;    // 0x0C8
     u8 _0D0[8];
-    f32 mMilliseconds;       // 0x0D8, how long the last run took
-    u64 mStartTick;          // 0x0E0
-    GpuTimer* mInnerTimer;   // 0x0E8
+    f32 mMilliseconds;        // 0x0D8, how long the last run took
+    u64 mStartTick;           // 0x0E0
+    GpuTimer* mInnerTimer;    // 0x0E8
     u8 _0F0[0x210 - 0xF0];
-    PassPool mPool;          // 0x210
-    Pass** mPasses;          // 0x250, to be drawn
-    u64 mNumPasses;          // 0x258
-    IdVector mPassIds;       // 0x260, Pass::mId of mPasses
-    s32 mNumDrawableIds;     // 0x270
+    PassPool mPool;           // 0x210
+    Pass** mPasses;           // 0x250, to be drawn
+    u64 mNumPasses;           // 0x258
+    HeapArray<u32> mPassIds;  // 0x260, Pass::mId of mPasses
+    s32 mNumDrawableIds;      // 0x270
     u8 _274[0x298 - 0x274];
-    u16* mDrawableIds;       // 0x298, whose drawables take part
+    u16* mDrawableIds;        // 0x298, whose drawables take part
 };
 static_assert(__builtin_offsetof(PassStage, mPool) == 0x210);
 static_assert(__builtin_offsetof(PassStage, mDrawableIds) == 0x298);
@@ -356,7 +351,7 @@ Buffer* MakeBuffer(s32* shallRun) __asm__("Fn_71008CC468");                     
 }
 
 [[gnu::always_inline]] static inline void CollectPassIds(PassStage* self) {
-    IdVector* ids = &self->mPassIds;
+    HeapArray<u32>* ids = &self->mPassIds;
     if (self->mNumPasses > (u64)(s64)ids->mCapacity) {
         s32 capacity = (s32)self->mNumPasses;
         u32* data = (u32*)AllocTagged(self->mNumPasses * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");

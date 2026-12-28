@@ -1,28 +1,23 @@
 // Angular velocity that turns a pose's x axis towards a direction at a limited rate. Names are
 // guesses.
 #include "audio/SoundShape.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 
-struct Vec3f {
-    f32 x, y, z;
+struct Pose {
+    Matrix34 GetMatrix() const __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
 };
 
-struct Pose1B7C1C {
-    Matrix34 GetMatrix() const;  // 0x71001B7C1C
-};
-
-f32 AngleBetween(const Vec3f& a, const Vec3f& b);  // 0x71002570E8
-AudioVec3 SafeNormalized(const AudioVec3* v);      // 0x710034ACF4
-
-struct TurnRate85D8C0 {
+struct TurnRate {
     f32 mRate;  // radians per second
 
-    AudioVec3 GetVelocity(f32 dt, const Vec3f& dir, const Pose1B7C1C& pose, s32 eitherSide) const;  // 0x710085D8C0
+    AudioVec3 GetVelocity(f32 dt, const Vec3& dir, const Pose& pose, s32 eitherSide) const
+        __asm__("_ZNK14TurnRate85D8C011GetVelocityEfRK5Vec3fRK10Pose1B7C1Ci");  // 0x710085D8C0
 };
 
 // m: only the load order and scheduling of the cross product differ
 // 0x710085D8C0
-AudioVec3 TurnRate85D8C0::GetVelocity(f32 dt, const Vec3f& dir, const Pose1B7C1C& pose, s32 eitherSide) const {
+AudioVec3 TurnRate::GetVelocity(f32 dt, const Vec3& dir, const Pose& pose, s32 eitherSide) const {
     f32 x, y, z;
     {
         Matrix34 m = pose.GetMatrix();
@@ -35,7 +30,7 @@ AudioVec3 TurnRate85D8C0::GetVelocity(f32 dt, const Vec3f& dir, const Pose1B7C1C
         y = -y;
         z = -z;
     }
-    Vec3f axis = {x, y, z};
+    Vec3 axis = {x, y, z};
     f32 angle = AngleBetween(axis, dir);
     f32 ax = axis.x, ay = axis.y, az = axis.z;
     f32 dz = dir.z, dx = dir.x, dy = dir.y;

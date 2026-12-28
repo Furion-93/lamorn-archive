@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71009CDD30(CInputStream& in) __asm__("Fn_71009CDD30");
+u32 ReadEnum9CDD30(CInputStream& in) __asm__("Fn_71009CDD30");
 u32 ReadEnum5D5A50(CInputStream& in) __asm__("_Z14ReadEnum5D5A50R12CInputStream");
 
 struct Props9CDBD8 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    u32 mUnk20;        // 0x20
-    f32 mUnk24;        // 0x24
-    bool mUnk28;       // 0x28
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mEnum1C;          // 0x1C
+    u32 mEnum20;          // 0x20
+    f32 mUnk24;           // 0x24
+    bool mUnk28;          // 0x28
 };
 
 void ReadProps9CDBD8(Props9CDBD8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009CDBD8");
@@ -24,7 +24,7 @@ void ReadProps9CDBD8(Props9CDBD8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2603
         switch (id) {  // count 2603
         case 0x5F5294F1:
-            p->mUnk20 = ReadEnum5D5A50(in);
+            p->mEnum20 = ReadEnum5D5A50(in);
             break;
         case 0x12239AFC:
             ReadFloat(&p->mUnk24, in, scope);  // count 666
@@ -33,14 +33,14 @@ void ReadProps9CDBD8(Props9CDBD8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 444
                 ReadIdAndGuid(&tmp, in);  // count 444
-                p->mUnk08 = tmp;  // count 444
+                p->mIdGuid08 = tmp;  // count 444
             }
             break;  // count 444
         case 0xAD5A61AA:
             ReadBool(&p->mUnk28, in, scope);  // count 296
             break;  // count 296
         case 0x72296C93:
-            p->mUnk1C = Fn_71009CDD30(in);  // count 197
+            p->mEnum1C = ReadEnum9CDD30(in);  // count 197
             break;  // count 197
         default:
             in.Skip(size);  // cold

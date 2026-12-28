@@ -2,6 +2,7 @@
 // right distance from the camera, and then a random number decides; the chance goes from one value to another over the
 // distance. What is spawned is not known. Names are guesses.
 #include "camera/View.h"
+#include "math/Constants.h"
 
 struct PhaseOwner;
 struct PhaseOffset;
@@ -45,8 +46,6 @@ struct Spawner {
     f32 mFarChance;           // 0x48
 };
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 1e-5
-
 f32 GetNear(CameraEntity* camera) __asm__("Fn_710089E00C");
 f32 GetFar(CameraEntity* camera) __asm__("Fn_71000EC924");
 ViewFrustum MakeFrustum(const ViewTransform* transform, const f32* fov, u8 planeMask, f32 aspect, f32 near,
@@ -66,7 +65,7 @@ bool CanSpawn(Spawner* self, EntityWorld* world, const SpawnTarget* target) {  /
         handle = &director->mOverride->mHandle;  // cold
     else
         handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
-    CameraEntity* camera = (CameraEntity*)world->mEntries[*handle & 0x1FFFF].mEntity;
+    CameraEntity* camera = (CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity;
     const ViewTransform* from = camera->mTransform;
     const ViewTransform* to = target->mTransform;
     f32 toX = to->mPos.x, toY = to->mPos.y, toZ = to->mPos.z;

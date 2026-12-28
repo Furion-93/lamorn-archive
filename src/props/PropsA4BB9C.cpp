@@ -11,13 +11,13 @@ void ReadPropsA13B68(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA4BB9C {
     u8 _00[0x8];
-    u8 mUnk08[0x80];  // 0x08
-    u8 mUnk88[0x78];  // 0x88
-    u8 mUnk100[0x8];  // 0x100
-    u8 mUnk108[0x8];  // 0x108
-    u8 mUnk110[0x8];  // 0x110
-    f32 mUnk118;      // 0x118
-    f32 mUnk11C;      // 0x11C
+    u8 mProps08[0x80];  // 0x08
+    u8 mProps88[0x78];  // 0x88
+    u8 mProps100[0x8];  // 0x100
+    u8 mProps108[0x8];  // 0x108
+    u8 mProps110[0x8];  // 0x110
+    f32 mUnk118;        // 0x118
+    f32 mUnk11C;        // 0x11C
 };
 
 void ReadPropsA4BB9C(PropsA4BB9C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4BB9C");
@@ -30,22 +30,22 @@ void ReadPropsA4BB9C(PropsA4BB9C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xE35B6980:
-            ReadPropsA13B68(&p->mUnk88, in, scope);
+            ReadPropsA13B68(&p->mProps88, in, scope);
             break;
         case 0x51C63956:
-            ReadProps7FBC18(&p->mUnk08, in, scope);
+            ReadProps7FBC18(&p->mProps08, in, scope);
             break;
         case 0xA3E0793B:
             ReadFloat(&p->mUnk118, in, scope);
             break;
         case 0xDA9A6D9F:
-            ReadProperties450F94(&p->mUnk110, in, scope);
+            ReadProperties450F94(&p->mProps110, in, scope);
             break;
         case 0x1391E479:
-            ReadProperties450F94(&p->mUnk108, in, scope);
+            ReadProperties450F94(&p->mProps108, in, scope);
             break;
         case 0x503EE2D3:
-            ReadProperties450F94(&p->mUnk100, in, scope);
+            ReadProperties450F94(&p->mProps100, in, scope);
             break;
         case 0xB73594DC:
             ReadFloat(&p->mUnk11C, in, scope);

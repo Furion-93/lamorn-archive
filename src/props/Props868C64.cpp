@@ -6,32 +6,35 @@
 AllocSize MeasureProps868C64(CInputStream& in) __asm__("Fn_7100868C64");
 
 // 0x7100868C64
-AllocSize MeasureProps868C64(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps868C64(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0xBC6ED470:
-            r = MeasureNothing41DBE0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x0061C8B1:
+                r = MeasureNothing66E204(in);
+                if (r.mSize != 0) {
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
+                }
+                break;
+            case 0xBC6ED470:
+                r = MeasureNothing41DBE0(in);
+                if (r.mSize != 0) {
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 20
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 20
+                }
+                break;
+            default:
+                in.Skip(size);  // count 100000
+                break;
             }
-            break;
-        case 0x0061C8B1:
-            r = MeasureNothing66E204(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

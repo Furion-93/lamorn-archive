@@ -23,20 +23,20 @@ struct IceBeltBossProps {
 struct IceBeltBoss : AiComponent {
     IceBeltBossProps* mProps;  // 0x30
     u8 _38[0xC8 - 0x38];
-    u32 mStageCounter;  // 0xC8, handle of a component with a number at +0x98
-    u32 mHealthHolder;  // 0xCC, handle
+    u32 mStageCounter;         // 0xC8, handle of a component with a number at +0x98
+    u32 mHealthHolder;         // 0xCC, handle
     u8 _D0[0x100 - 0xD0];
-    s32 mWallCount;     // 0x100
-    IceWall mWalls[1];  // 0x104, the real length is not known
+    s32 mWallCount;            // 0x100
+    IceWall mWalls[1];         // 0x104, the real length is not known
     u8 _120[0x534 - 0x120];
-    AiVec3 mRollOffset;  // 0x534, from the boss to mRollTarget on the ground
+    Vec3 mRollOffset;          // 0x534, from the boss to mRollTarget on the ground
     u8 _540[4];
-    AiVec3 mArenaCenter;  // 0x544
-    f32 mArenaRadius;     // 0x550
-    f32 mWallDistance;    // 0x554, from the centre
-    AiVec3 mRollTarget;   // 0x558 (script: SetDestToChargeRollLocation)
+    Vec3 mArenaCenter;         // 0x544
+    f32 mArenaRadius;          // 0x550
+    f32 mWallDistance;         // 0x554, from the centre
+    Vec3 mRollTarget;          // 0x558 (script: SetDestToChargeRollLocation)
     u8 _564[0x69C - 0x564];
-    bool mUsesSecondWalls;  // 0x69C
+    bool mUsesSecondWalls;     // 0x69C
 
     void GetActiveWalls(EntityWorld* world, WallList* out) __asm__(
         "_ZN11OwnerA7225C11ActivePairsEP11EntityWorldP15IndexListA7225C");                    // 0x7100A7225C

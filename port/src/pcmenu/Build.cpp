@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "Pages.h"
+#include "TabBar.h"
 
 namespace port::pcmenu {
 namespace {
@@ -588,7 +589,7 @@ void OpenDesigns(Scene& s) {
     for (int i = 0; i < kDesigns; i++) open(kFirstGate + i, kFirstSwitch + i), open(kFirstShownGate + i, kFirstShown + i);
 }
 
-Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
+Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
     Scene s(file);
     UnlockHardInGame(s);
     OpenDesigns(s);
@@ -615,7 +616,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
 
     int design = -1;  // the row that opens the designs of the bike
     // --- pages: copies of "Video" with one switch and one slider row, from which the others are copied
-    auto makePage = [&](const std::vector<Entry>& entries) {
+    auto makePage = [&](const std::vector<Entry>& entries, uint32_t go) {  // go: where Row::Go leads, + its number
         const bool sliders = std::any_of(entries.begin(), entries.end(), Builder::IsSlider);
         const bool switches = !std::all_of(entries.begin(), entries.end(), Builder::IsSlider);
         std::set<int> drop;
@@ -674,7 +675,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
             const Map& m = rows[n];
             const int k = Builder::IsSlider(e);
             const Parts& p = k ? slider : toggle;
-            b.MakeRow(m, e, kGoPause + 1, options);
+            b.MakeRow(m, e, go, options);
             if (e.row == Row::Setting) s.Connect(options, read[k].state, kRow + e.n, m.at(p.value), read[k].sdec, read[k].sdap);
             if (e.row == Row::Bind || e.row == Row::Action)
                 Is(s.SetConnMsgTo(m.at(p.itemc), sFocus, s.Guid(kPromptSwitch), mFalse), 1, "prompts of a row");
@@ -692,7 +693,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
         return page;
     };
     std::vector<Map> pages;
-    for (const auto& entries : Pages()) pages.push_back(makePage(entries));
+    for (const auto& entries : Pages()) pages.push_back(makePage(entries, kGoPause + 1));
 
     // --- the entry "PC Settings" stands for all of them: relays like the four of one page
     const int parent = s.Parent(kPage);
@@ -726,7 +727,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
         constexpr uint32_t kDesigns = 0x42B53B97;
         const int kAround[] = {12871, 12782, 12783};  // the description of a row; what covers the rows above and below the seven that are shown
         std::vector<Map> bike;
-        for (const auto& entries : BikePages()) bike.push_back(makePage(entries));
+        for (const auto& entries : BikePages()) bike.push_back(makePage(entries, kGoBike));
         const std::map<int, int> to = join(bike, kShowBike, kInputBike, kListBike);
         Require(design >= 0 && s.Type(kMachine) == s.Type(kStates) && s.ComponentOf(20330, kMenuItem) == 4147 && s.Type(kOldList) == s.Type(kList), "page of the bike");
         s.Connect(design, sPress, kDesigns, kMachine);
@@ -735,11 +736,14 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
         s.Connect(kOpen, sRelay, mRelay, kOn);
         for (int entity : kAround) s.Connect(kOn, sRelay, mActivate, entity);
         for (int r : {kShow, kEnable}) s.Connect(kOn, sRelay, mRelay, to.at(r));
+        // the options need them too, and have opened before her page has closed: the launcher knows where it goes
+        const int covers = b.NewSwitch(parent);
+        for (int entity : kAround) s.Connect(covers, sFalse, mDeactivate, entity);
         for (const Map& page : bike)  // again: when she comes from the options, these take them away after our page has opened
             for (int entity : kAround) s.Connect(page.at(kEnable), sRelay, mActivate, entity);
         for (int relay : {kOff, kClose}) {
             for (int r : {kDisable, kHide}) s.Connect(relay, sRelay, mRelay, to.at(r));
-            for (int entity : kAround) s.Connect(relay, sRelay, mDeactivate, entity);
+            s.Connect(relay, sRelay, kCovers, covers);
         }
         for (int figure : {13202, 13203, 13205, 13206}) s.Move(figure, 100);
         for (int figure : {13204, 13207}) {
@@ -747,6 +751,86 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
             p.x = -5.95f, p.y = -0.3f;
             s.SetPosition(figure, p);
             s.Shrink(figure, 0.68f);
+        }
+        // "Overview" has the same state of the menu's machine: the figure comes through a switch, and the launcher says which page it is
+        const int seen = b.NewSwitch(parent);
+        for (int figure : {13204, 13207}) {
+            for (uint32_t state : {0x857D0289u, 0xF3796FCAu}) {
+                Is(s.SetConnMsgTo(kMachine, state, s.Guid(figure), kFigure), 1, "figure of the bike");
+                Is(s.Retarget(kMachine, state, s.Guid(figure), s.Guid(seen)), 1, "figure of the bike");
+            }
+            s.Connect(seen, sTrue, mActivate, figure);
+            s.Connect(seen, sFalse, mDeactivate, figure);
+        }
+    }
+
+    // --- the bar at the top: "Overview" in the middle, a copy of the logbook's place that opens the state of the last page. What the pages have in
+    // common stays: a group of a light, the item, its switches and three pictures (greyed out, chosen, not chosen)
+    {
+        constexpr int kTabList = 1543, kLogGroup = 21489, kLogItem = 20082, kLast = 6, kMainMachine = 4354;
+        constexpr uint32_t kMenuItemType = 0x3CFFFC01, kPicture = 0xDF31EC16, mTitle = 0x9E91CD67, kTitleParam = 0xA50F25C3, kLogState = 0x8A65A38C, kBikeState = 0x11DAC449;
+        constexpr struct { int group, item; } kGroups[kLast] = {{21487, 20066}, {21488, 20074}, {21492, 20106}, {21489, 20082}, {21490, 20090}, {21491, 20098}};
+        for (const auto& g : kGroups) Require(s.Parent(g.item) == g.group, "the bar of the menu");
+        auto pictureOf = [&](int entity) {
+            for (int c : s.Components(entity))
+                if (s.Type(c) == kPicture) return c;
+            return -1;
+        };
+        auto swap = [&](int c, const Bytes& from, const Bytes& to) {  // an asset in the data of a component
+            Bytes d = s.Data(c);
+            const size_t at = d.find(from);
+            if (at == Bytes::npos) return 0;
+            s.SetData(c, d.replace(at, 16, to));
+            return 1;
+        };
+        const Map copy = s.Clone(kLogGroup, s.Parent(kLogGroup));
+        const int item = copy.at(kLogItem), itemc = s.ComponentOf(item, kMenuItemType);
+        int kind = 0;
+        for (const Conn& c : s.Conns(itemc))
+            if (c.msg == mTitle) {
+                const int title = s.AddParams("SDAP", Get<uint32_t>(s.Params("SDAP", c.sdap).first, 0), {{kTitleParam, s.TextRef(kOverviewTitle)}});
+                kind += s.SetConnParams(itemc, c.sdap, title);
+            }
+        Is(kind, 1, "title of a page");
+        for (int n = 3; n < kLast; n++) Is(s.DropLink(kTabList, lItem, s.Guid(kGroups[n].item)), 1, "list of the pages");
+        std::vector<std::pair<int, int>> places;  // group, item
+        for (int n = 0; n < kLast; n++) {
+            if (n == kTabOverview) places.emplace_back(copy.at(kLogGroup), item);
+            places.emplace_back(kGroups[n].group, kGroups[n].item);
+        }
+        for (int n = kTabOverview; n < (int)places.size(); n++) s.AddListEntry(kTabList, places[(size_t)n].second, n, places[(size_t)n - 1].second);
+        for (int n = 0; n < (int)places.size(); n++) {
+            const auto [group, i] = places[(size_t)n];
+            const int c = s.ComponentOf(i, kMenuItemType);
+            // the list hears which page it is before the machine does
+            std::vector<uint32_t> state;
+            for (const Conn& x : s.Conns(c))
+                if (x.state == sFocus && x.target == s.Guid(kMainMachine)) state.push_back(x.msg);
+            Is((int)state.size(), 1, "state of a page");
+            s.Disconnect(c, sFocus, s.Guid(kMainMachine));
+            s.Connect(c, sFocus, kNoteTab + (uint32_t)n, kTabList);
+            if (i == item) Require(state[0] == kLogState, "state of a page");
+            s.Connect(c, sFocus, i == item ? kBikeState : state[0], kMainMachine);
+            if (!ownTabs) continue;  // the game's bar has six places
+            const std::vector<int> parts = s.Children(group);
+            float x = 0;
+            int pictures = 0;
+            for (int e : parts)
+                if (pictureOf(e) >= 0) x = s.Position(e).x, pictures++;
+            Is(pictures, 3, "pictures of a page");
+            for (int e : parts) {
+                Vec3 p = s.Position(e);
+                p.x += ((float)n - 3) * (3.0f / 7) - x;
+                s.SetPosition(e, p);
+                if (pictureOf(e) >= 0) s.Shrink(e, 0.92f);
+            }
+        }
+        if (ownTabs) {
+            const TabPictures& t = Tabs();
+            int found = 0;
+            for (int e : s.Children(copy.at(kLogGroup)))
+                if (const int c = pictureOf(e); c >= 0) found += swap(c, t.icon, t.ourIcon) + swap(c, t.iconLit, t.ourIconLit);
+            Is(found, 2, "pictures of a page");
         }
     }
 
@@ -760,6 +844,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
     const Map section = s.Clone(kSection, left);
     shift(section, sectionY - kSectionY);
     for (int t : {3297, 3298}) s.SetProp(section.at(t), pTextKey, s.TextRef(LabelKey("Section")));
+    s.Connect(kLeftShow, sRelay, kNoteLeft, kLeftList);
     s.Connect(kLeftShow, sRelay, mRelay, section.at(kSectionShow));
     s.Connect(kLeftHide, sRelay, mRelay, section.at(kSectionHide));
     const Map tab = s.Clone(kTabGroup, left);
@@ -839,10 +924,10 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
 
 }  // namespace
 
-Built BuildMenus(const Bytes& title, const Bytes& pause) {
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs) {
     Built out;
     Bytes scrolling;
-    out.pause = BuildPause(pause, &scrolling);
+    out.pause = BuildPause(pause, ownTabs, &scrolling);
     out.title = BuildTitle(title, scrolling);
     return out;
 }

@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct Props4C7DF4 {
-    StreamString mUnk00;  // 0x00
-    f32 mUnk18;           // 0x18
-    bool mUnk1C;          // 0x1C
+    StreamString mString00;  // 0x00
+    f32 mUnk18;              // 0x18
+    bool mUnk1C;             // 0x1C
 };
 
 void ReadProps4C7DF4(Props4C7DF4* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadProps4C7DF4(Props4C7DF4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk1C, in, scope);
             break;
         case 0x0BB4B38A:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0x3713029E:
             ReadFloat(&p->mUnk18, in, scope);

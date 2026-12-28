@@ -7,10 +7,10 @@ void ReadProperties4BBB84(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props857B68 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    u8 mUnk38[0x8];      // 0x38
-    f32 mUnk40;          // 0x40
-    bool mUnk44;         // 0x44
+    StreamCurve mCurve08;  // 0x08
+    u8 mProps38[0x8];      // 0x38
+    f32 mUnk40;            // 0x40
+    bool mUnk44;           // 0x44
 };
 
 void ReadProps857B68(Props857B68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100857B68");
@@ -23,13 +23,13 @@ void ReadProps857B68(Props857B68* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x820CECD1:
-            ReadProperties4BBB84(&p->mUnk38, in, scope);
+            ReadProperties4BBB84(&p->mProps38, in, scope);
             break;
         case 0x5B95B931:
             ReadBool(&p->mUnk44, in, scope);  // count 8
             break;  // count 8
         case 0xEB93B322:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10
             break;  // count 10
         case 0x0A72CB5F:
             ReadFloat(&p->mUnk40, in, scope);  // count 1

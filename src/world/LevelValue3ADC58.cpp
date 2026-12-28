@@ -1,6 +1,7 @@
 // build-flags: -mllvm -sink-common-insts=false
 // 0x71003ADC58: a value picked by level from four values of a linked entity's data (the highest
 // positive one at or below the level, else the highest positive one at all). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct Values4 {
@@ -46,7 +47,7 @@ struct LevelOwner {
 };
 
 static inline LinkedEnt* EntityAt(EntityEntry* entries, u32 handle) {
-    LinkedEnt* e = (LinkedEnt*)entries[handle & 0x1FFFF].mEntity;
+    LinkedEnt* e = (LinkedEnt*)entries[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return e;
 }
@@ -75,7 +76,7 @@ f32 LevelValue(LevelOwner* self, EntityWorld* world)
 
 // 0x71003ADC58
 f32 LevelValue(LevelOwner* self, EntityWorld* world) {
-    LevelEnt* e = (LevelEnt*)FindTypedEntityOnce(world, self->mHandle, 0x228A335D);
+    LevelEnt* e = (LevelEnt*)FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
     LevelCtx* c = self->mCtx;
     if (!c->mEnabled)
         return c->mDefault;  // cold

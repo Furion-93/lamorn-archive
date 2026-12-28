@@ -5,8 +5,8 @@
 struct Port;
 
 struct Listener {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void SetOn(Port* port, bool on);  // 0x10
 };
 
@@ -25,7 +25,7 @@ struct Conditions;
 // 0x7100936E18
 bool AllHold(Conditions* c) __asm__("Fn_7100936E18");
 
-struct Owner936D88 {
+struct Owner {
     u8 _00[0x1C];
     u8 mFlags;                // 0x1C, 0xD8 in the top five bits: enabled and active
     u8 _1D[0x40 - 0x1D];
@@ -35,11 +35,11 @@ struct Owner936D88 {
     u8 _90[0x1C8 - 0x90];
     bool mForced;             // 0x1C8
 
-    void UpdateListener();  // 0x7100936D88
+    void UpdateListener() __asm__("_ZN11Owner936D8814UpdateListenerEv");  // 0x7100936D88
 };
 
 // 0x7100936D88
-void Owner936D88::UpdateListener() {
+void Owner::UpdateListener() {
     Port* port = &mPort;
     if (!port->mListener)
         return;

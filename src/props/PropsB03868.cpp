@@ -4,8 +4,8 @@
 
 struct PropsB03868 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    bool mUnk38;         // 0x38
+    StreamCurve mCurve08;  // 0x08
+    bool mUnk38;           // 0x38
 };
 
 void ReadPropsB03868(PropsB03868* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B03868");
@@ -18,7 +18,7 @@ void ReadPropsB03868(PropsB03868* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x64FB403A:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0xC3E49D79:
             ReadBool(&p->mUnk38, in, scope);  // count 1000

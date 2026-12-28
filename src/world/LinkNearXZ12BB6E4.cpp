@@ -1,9 +1,9 @@
 // A place that waits for an entity, by its link: whether the entity is near it, seen from above, and which three other
 // objects belong to the entity. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
 
-struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 
@@ -30,11 +30,11 @@ struct WaitingPlace {
     u32 mObjects[3];  // 0x40
 };
 
-u32 LookupValue(const PosedEntity* entity, u32 key)
+u32 GetComponentOfType(const PosedEntity* entity, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 static inline LinkedEntity* GetLinked(WaitingPlace* place, EntityWorld* world) {
-    EntityTable* table = (EntityTable*)world->mObjectTable;
+    EntityTable* table = world->GetTable();
     return (LinkedEntity*)CastEntity(FindAliveEntity31DF70(table, place->mLink));
 }
 
@@ -63,8 +63,8 @@ bool FindObjects(WaitingPlace* place, EntityWorld* world)
 // 0x71012BB4B0
 bool FindObjects(WaitingPlace* place, EntityWorld* world) {
     const PosedEntity* entity = GetLinked(place, world)->mEntity;
-    u32 a = place->mObjects[0] = LookupValue(entity, 0x2095A979);
-    u32 b = place->mObjects[1] = LookupValue(entity, 0x949E5BBE);
-    u32 c = place->mObjects[2] = LookupValue(entity, 0x228A335D);
+    u32 a = place->mObjects[0] = GetComponentOfType(entity, kTypeTargeting);
+    u32 b = place->mObjects[1] = GetComponentOfType(entity, 0x949E5BBE);
+    u32 c = place->mObjects[2] = GetComponentOfType(entity, kTypeNavigation);
     return c != 0xFFFFFFFF && b != 0xFFFFFFFF && a != 0xFFFFFFFF;
 }

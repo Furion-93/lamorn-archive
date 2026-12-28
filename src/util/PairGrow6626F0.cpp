@@ -1,8 +1,8 @@
 // Room for one more entry in two parallel arrays (a ConfigArray and a PodElemArray of 8-byte items)
 // that share the first array's count and capacity: the capacity doubles (at least 1) until it fits.
 // Names are guesses.
-#include "types.h"
 #include "util/Opaque.h"
+#include "util/PodElemReserve.h"
 
 // as in src/render/RenderHandles.cpp
 struct ConfigArray {
@@ -11,19 +11,6 @@ struct ConfigArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u32* mData;     // 0x08
-};
-
-// as in src/util/PodElemReserve.cpp
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
 };
 
 void ReservePodElems66265C(PodElemArray<0x8>* a, u64 count);  // 0x710066265C

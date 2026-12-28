@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710050AAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710050AAD0");
+void ReadArray50AAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710050AAD0");
 void ReadFlagProperties(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z18ReadFlagPropertiesP14FlagPropertiesR12CInputStream");
 void ReadProperties509580(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -12,13 +12,13 @@ void ReadProperties509668(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props5092DC {
     u8 _00[0x8];
-    StreamGuid mMesh;  // 0x08
-    u8 mUnk18[0x20];   // 0x18
-    u8 mUnk38[0x4];    // 0x38
-    u8 mUnk3C[0x14];   // 0x3C
-    u8 mUnk50[0x8];    // 0x50
-    IdAndGuid mUnk58;  // 0x58
-    u32 mUnk6C;        // 0x6C
+    StreamGuid mMesh;     // 0x08
+    u8 mArray18[0x20];    // 0x18
+    u8 mProps38[0x4];     // 0x38
+    u8 mUnk3C[0x14];      // 0x3C
+    u8 mProps50[0x8];     // 0x50
+    IdAndGuid mIdGuid58;  // 0x58
+    u32 mUnk6C;           // 0x6C
 };
 
 void ReadProps5092DC(Props5092DC* p, CInputStream& in, const LooseDataScope& scope);
@@ -41,23 +41,23 @@ void ReadProps5092DC(Props5092DC* p, CInputStream& in, const LooseDataScope& sco
             ReadFlagProperties(&p->mUnk3C, in, scope);
             break;
         case 0x7721158B:
-            ReadProperties509668(&p->mUnk50, in, scope);
+            ReadProperties509668(&p->mProps50, in, scope);
             break;
         case 0xBA315753:
-            ReadProperties509580(&p->mUnk38, in, scope);
+            ReadProperties509580(&p->mProps38, in, scope);
             break;
         case 0xF3D60361:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mIdGuid58 = tmp;
             }
             break;
         case 0x47DBAF53:
             ReadLongValue(&p->mUnk6C, in, scope);
             break;
         case 0xFE69F600:
-            Fn_710050AAD0(&p->mUnk18, in, scope);
+            ReadArray50AAD0(&p->mArray18, in, scope);
             break;
         default:
             in.Skip(size);

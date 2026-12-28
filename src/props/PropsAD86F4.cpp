@@ -23,16 +23,16 @@ void ReadPropsAD8E08(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadPropsAD8E08P11PropsAD8E08R12CInputStreamRK14LooseDataScope");
 
 struct PropsAD86F4 {
-    u8 mUnk00[0x8];   // 0x00
-    u8 mUnk08[0x10];  // 0x08
-    u8 mUnk18[0x4];   // 0x18
-    u8 mUnk1C[0x8];   // 0x1C
-    u8 mUnk24[0x8];   // 0x24
-    u8 mUnk2C[0x8];   // 0x2C
-    u8 mUnk34[0x4];   // 0x34
-    u8 mUnk38[0x4];   // 0x38
-    u8 mUnk3C[0x4];   // 0x3C
-    u8 mUnk40[0x1];   // 0x40
+    u8 mProps00[0x8];   // 0x00
+    u8 mProps08[0x10];  // 0x08
+    u8 mProps18[0x4];   // 0x18
+    u8 mProps1C[0x8];   // 0x1C
+    u8 mProps24[0x8];   // 0x24
+    u8 mProps2C[0x8];   // 0x2C
+    u8 mProps34[0x4];   // 0x34
+    u8 mProps38[0x4];   // 0x38
+    u8 mProps3C[0x4];   // 0x3C
+    u8 mProps40[0x1];   // 0x40
 };
 
 void ReadPropsAD86F4(PropsAD86F4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AD86F4");
@@ -45,34 +45,34 @@ void ReadPropsAD86F4(PropsAD86F4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x495568A9:
-            ReadPropsAD8BEC(&p->mUnk00, in, scope);
+            ReadPropsAD8BEC(&p->mProps00, in, scope);
             break;
         case 0xF15E723A:
-            ReadPropsAD8D54(&p->mUnk2C, in, scope);
+            ReadPropsAD8D54(&p->mProps2C, in, scope);
             break;
         case 0xB2879670:
-            ReadPropsAD8B58(&p->mUnk40, in, scope);
+            ReadPropsAD8B58(&p->mProps40, in, scope);
             break;
         case 0x2FFE49B0:
-            ReadPropsAD8A30(&p->mUnk38, in, scope);
+            ReadPropsAD8A30(&p->mProps38, in, scope);
             break;
         case 0xE1BB7814:
-            ReadPropsAD899C(&p->mUnk34, in, scope);
+            ReadPropsAD899C(&p->mProps34, in, scope);
             break;
         case 0xE5EC3AFA:
-            ReadPropsAD8E08(&p->mUnk24, in, scope);
+            ReadPropsAD8E08(&p->mProps24, in, scope);
             break;
         case 0x35969E40:
-            ReadPropsAD8CA0(&p->mUnk1C, in, scope);
+            ReadPropsAD8CA0(&p->mProps1C, in, scope);
             break;
         case 0x6B8E2270:
-            LoadPropsAD8EC0(&p->mUnk08, in, scope);
+            LoadPropsAD8EC0(&p->mProps08, in, scope);
             break;
         case 0xAAB90750:
-            ReadPropsAD8908(&p->mUnk18, in, scope);
+            ReadPropsAD8908(&p->mProps18, in, scope);
             break;
         case 0x27BC671C:
-            ReadPropsAD8AC4(&p->mUnk3C, in, scope);
+            ReadPropsAD8AC4(&p->mProps3C, in, scope);
             break;
         default:
             in.Skip(size);  // cold

@@ -7,10 +7,10 @@ void Fn_71005BC5B4(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsA1142C {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x68];      // 0x20
-    u8 mUnk88[0x1B0];     // 0x88
-    u32 mUnk238;          // 0x238
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x68];         // 0x20
+    u8 mUnk88[0x1B0];        // 0x88
+    u32 mUnk238;             // 0x238
 };
 
 void ReadPropsA1142C(PropsA1142C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A1142C");
@@ -29,7 +29,7 @@ void ReadPropsA1142C(PropsA1142C* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004273EC(&p->mUnk88, in, scope);  // count 10000
             break;  // count 10000
         case 0x910CAD8C:
-            ReadString(&p->mUnk08, in, scope);  // cold
+            ReadString(&p->mString08, in, scope);  // cold
             break;  // cold
         case 0x792505AA:
             ReadLongValue(&p->mUnk238, in, scope);  // count 10000

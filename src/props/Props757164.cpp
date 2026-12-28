@@ -13,32 +13,34 @@ void ReadProps757164(Props757164* p, CInputStream& in, const LooseDataScope& sco
 
 // 0x7100757164
 [[gnu::cold]] void ReadProps757164(Props757164* p, CInputStream& in, const LooseDataScope& scope) {
-    u32 count = in.ReadShort();
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (u32 i = 0; i < count; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0x63328A04:
-            ReadFloat(&p->mUnk28, in, scope);
-            break;
-        case 0x387BB786:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
-            }
-            break;
         case 0x34184350:
             {
                 StreamVec4 tmp;
-                ReadVec4(&tmp, in);
-                p->mUnk18 = tmp;
+                ReadVec4(&tmp, in);  // count 20
+                p->mUnk18.CopyFrom(tmp);  // count 20
+            }
+            break;
+        case 0x63328A04:
+            ReadFloat(&p->mUnk28, in, scope);  // count 10000
+            break;
+        case 0x387BB786:
+            {
+                alignas(8) StreamGuid tmp;
+                ReadAssetId(&tmp, in);
+                CopyByWord(&p->mUnk08, tmp);  // count 10000
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 5
             break;
         }
-    }
+    } while (--n != 0);
 }

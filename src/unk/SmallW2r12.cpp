@@ -1,9 +1,10 @@
 // Small constructors and helpers found bottom-up (work2, round 12). Names are guesses.
-#include "types.h"
 #include "main/Module.h"
+#include "math/Types.h"
 #include "util/ObjId.h"
-#include "util/String.h"
+#include "util/Random.h"
 #include "util/SharedPtr.h"
+#include "util/String.h"
 #include "util/TList.h"
 
 // --- 0x710082BBB4: two flags and three float pairs
@@ -34,29 +35,29 @@ void InitParams(Params* p) {
 }
 
 // --- 0x7100897050: caches a field of the selected entry
-struct Entry897050 {
+struct SelectableEntry {
     u8 _pad0[0x19C];
     s32 mValue;  // 0x19C
     u8 _pad1A0[0x1D8 - 0x1A0];
 };
-struct EntryList897050 {
+struct SelectableList {
     u8 _pad0[0x18];
-    s32 mCount;            // 0x18
+    s32 mCount;                 // 0x18
     u8 _pad1C[4];
-    Entry897050* mEntries; // 0x20
+    SelectableEntry* mEntries;  // 0x20
 };
-struct Owner897050 {
+struct SelectionCache {
     u8 _pad0[0x30];
-    EntryList897050* mList;  // 0x30
+    SelectableList* mList;  // 0x30
     u8 _pad38[0x258 - 0x38];
-    s32 mSelected;           // 0x258
-    s32 mSelectedValue;      // 0x25C
+    s32 mSelected;          // 0x258
+    s32 mSelectedValue;     // 0x25C
 };
 
-void CacheSelected(Owner897050* o) __asm__("_Z19CacheSelected897050P11Owner897050");  // 0x7100897050
+void CacheSelected(SelectionCache* o) __asm__("_Z19CacheSelected897050P11Owner897050");  // 0x7100897050
 
 // 0x7100897050
-void CacheSelected(Owner897050* o) {
+void CacheSelected(SelectionCache* o) {
     s32 i = o->mSelected;
     if (i < 0 || i >= o->mList->mCount)
         return;
@@ -66,7 +67,7 @@ void CacheSelected(Owner897050* o) {
 // --- 0x7100871660: object with vtable, a kind, four invalid ids and zeroed tail
 extern const void* const kVtable871660[];  // 0x7101786558
 
-struct Obj871660 {
+struct FourIds {
     const void* const* mVtable;  // 0x00
     u64 mOwner;                  // 0x08
     u32 mKind;                   // 0x10
@@ -75,10 +76,10 @@ struct Obj871660 {
     u64 mData[4];                // 0x28
 };
 
-void InitObj871660(Obj871660* o);  // 0x7100871660
+void InitObj871660(FourIds* o) __asm__("_Z13InitObj871660P9Obj871660");  // 0x7100871660
 
 // 0x7100871660
-void InitObj871660(Obj871660* o) {
+void InitObj871660(FourIds* o) {
     o->mVtable = kVtable871660;
     o->mOwner = 0;
     o->mKind = 0x11;
@@ -127,7 +128,7 @@ f32 RandRange(u32* seed, f32 lo, f32 range) __asm__("_Z15RandRange728FC4Pjff"); 
 
 // 0x7100728FC4
 f32 RandRange(u32* seed, f32 lo, f32 range) {
-    u32 s = *seed * 0x41C64E6D + 12345;
+    u32 s = StepRandom(*seed);
     u32 bits = s & 0xFFFFFFF;
     *seed = s;
     f32 scale = 0x1p-28f;
@@ -169,7 +170,7 @@ void SetSlotValue(SlotValues* s, const s16* key, u32 value) {
 // --- 0x71008636AC: object with vtable, a capacity, two unit scales and flags
 extern const void* const kVtable8636AC[];  // 0x71018222C8
 
-struct Obj8636AC {
+struct ScaledCounter {
     const void* const* mVtable;  // 0x00
     u64 mUnk08;                  // 0x08
     u64 mUnk10;                  // 0x10
@@ -185,10 +186,10 @@ struct Obj8636AC {
     u8 mEnabled;                 // 0x30
 };
 
-void InitObj8636AC(Obj8636AC* o);  // 0x71008636AC
+void InitObj8636AC(ScaledCounter* o) __asm__("_Z13InitObj8636ACP9Obj8636AC");  // 0x71008636AC
 
 // 0x71008636AC
-void InitObj8636AC(Obj8636AC* o) {
+void InitObj8636AC(ScaledCounter* o) {
     o->mVtable = kVtable8636AC;
     o->mUnk08 = 0;
     o->mUnk10 = 0;
@@ -284,22 +285,22 @@ void InitRangeLimit(RangeLimit* o) {
 }
 
 // --- 0x71006905DC / 0x71006C096C: copies a four-word block that points at itself when set
-struct SelfRef6905DC {
+struct SelfRef {
     void* mSelf;   // 0x00
     u64 mB;        // 0x08
     u64 mC;        // 0x10
     u64 mD;        // 0x18
 };
 
-struct Owner6905DC {
+struct RefAt270 {
     u8 _pad0[0x270];
-    SelfRef6905DC mRef;  // 0x270
+    SelfRef mRef;  // 0x270
 
-    void SetRef(const SelfRef6905DC* r);  // 0x71006905DC
+    void SetRef(const SelfRef* r) __asm__("_ZN11Owner6905DC6SetRefEPK13SelfRef6905DC");  // 0x71006905DC
 };
 
 // 0x71006905DC
-void Owner6905DC::SetRef(const SelfRef6905DC* r) {
+void RefAt270::SetRef(const SelfRef* r) {
     if (&mRef == r)
         return;
     mRef.mSelf = r->mSelf;
@@ -311,15 +312,15 @@ void Owner6905DC::SetRef(const SelfRef6905DC* r) {
         mRef.mSelf = &mRef;  // cold
 }
 
-struct Owner6C096C {
+struct RefAt840 {
     u8 _pad0[0x840];
-    SelfRef6905DC mRef;  // 0x840
+    SelfRef mRef;  // 0x840
 
-    void SetRef(const SelfRef6905DC* r);  // 0x71006C096C
+    void SetRef(const SelfRef* r) __asm__("_ZN11Owner6C096C6SetRefEPK13SelfRef6905DC");  // 0x71006C096C
 };
 
 // 0x71006C096C
-void Owner6C096C::SetRef(const SelfRef6905DC* r) {
+void RefAt840::SetRef(const SelfRef* r) {
     if (&mRef == r)
         return;
     mRef.mSelf = r->mSelf;
@@ -356,15 +357,15 @@ struct Kinds {
     u8 _pad3C[0x4C - 0x3C];
     s32 mMidKind;    // 0x4C
 };
-struct Owner6788E8 {
+struct KindOwner {
     u8 _pad0[0x30];
     Kinds* mKinds;  // 0x30
 };
 
-f32 RadiusSq(Owner6788E8* o, const s32* kind) __asm__("_Z14RadiusSq6788E8P11Owner6788E8PKi");  // 0x71006788E8
+f32 RadiusSq(KindOwner* o, const s32* kind) __asm__("_Z14RadiusSq6788E8P11Owner6788E8PKi");  // 0x71006788E8
 
 // 0x71006788E8
-[[gnu::cold]] f32 RadiusSq(Owner6788E8* o, const s32* kind) {
+[[gnu::cold]] f32 RadiusSq(KindOwner* o, const s32* kind) {
     Kinds* k = o->mKinds;
     f32 r;
     if (*kind == k->mMidKind)
@@ -394,7 +395,7 @@ struct Parent {
     u8 _pad0[0x261];
     u8 mReady;  // 0x261
 };
-struct Obj5BC0CC {
+struct ActiveQuery {
     u8 _pad0[0x30];
     Parent* mParent;    // 0x30
     u8 _pad38[0x188 - 0x38];
@@ -404,11 +405,11 @@ struct Obj5BC0CC {
     u8 _pad1B1[0x5CD - 0x1B1];
     u8 mNeedsParent;    // 0x5CD
 
-    bool IsActive(void* arg);  // 0x71005BC0CC
+    bool IsActive(void* arg) __asm__("_ZN9Obj5BC0CC8IsActiveEPv");  // 0x71005BC0CC
 };
 
 // 0x71005BC0CC
-bool Obj5BC0CC::IsActive(void* arg) {
+bool ActiveQuery::IsActive(void* arg) {
     if (mNeedsParent) {
         if (!mParent->mReady)  // cold
             return false;  // cold
@@ -444,7 +445,7 @@ void InitRanges(Ranges* o) {
 struct NamedFloatParam;
 NamedFloatParam* InitConvergenceParam(NamedFloatParam* p);  // 0x710050D370
 
-struct Convergence786008 {
+struct Convergence {
     u8 mParam[0x30];     // 0x00, NamedFloatParam
     u8 mRange[0x30];     // 0x30, ValueRange
     u32 mUnk60;          // 0x60
@@ -453,10 +454,10 @@ struct Convergence786008 {
     u8 mFlagC;           // 0x66
 };
 
-void InitConvergence(Convergence786008* o) __asm__("_Z21InitConvergence786008P17Convergence786008");  // 0x7100786008
+void InitConvergence(Convergence* o) __asm__("_Z21InitConvergence786008P17Convergence786008");  // 0x7100786008
 
 // 0x7100786008
-void InitConvergence(Convergence786008* o) {
+void InitConvergence(Convergence* o) {
     InitConvergenceParam((NamedFloatParam*)o->mParam);
     ResetValueRange((ValueRange*)o->mRange);
     o->mUnk60 = 0;
@@ -480,7 +481,7 @@ struct Data {
     u8 _pad0[0x20];
     Group* mGroups;  // 0x20, 32-byte entries
 };
-struct Obj7A453C {
+struct StageCheck {
     u8 _pad0[0x30];
     Data* mData;    // 0x30
     u8 _pad38[0x12C - 0x38];
@@ -489,11 +490,11 @@ struct Obj7A453C {
     u8 _pad134[0x148 - 0x134];
     s32 mProgress;  // 0x148
 
-    bool IsStageDone();  // 0x71007A453C
+    bool IsStageDone() __asm__("_ZN9Obj7A453C11IsStageDoneEv");  // 0x71007A453C
 };
 
 // 0x71007A453C
-bool Obj7A453C::IsStageDone() {
+bool StageCheck::IsStageDone() {
     Data* d = mData;
     s32 g = mGroup;
     u32 st = mStage;
@@ -508,18 +509,18 @@ struct Deletable {
     virtual void _00();
     virtual void Delete();  // 0x08
 };
-struct Owner7B5FF4 {
+struct BufferAndObject {
     u8 _pad0[0x1B8];
     void* mBuffer;       // 0x1B8
     Deletable* mObject;  // 0x1C0
 
-    void Release();  // 0x71007B5FF4
+    void Release() __asm__("_ZN11Owner7B5FF47ReleaseEv");  // 0x71007B5FF4
 };
 
 void Free(void* ptr);  // 0x7100002A38
 
 // 0x71007B5FF4
-void Owner7B5FF4::Release() {
+void BufferAndObject::Release() {
     if (Deletable* o = mObject) {
         mObject = nullptr;
         o->Delete();
@@ -531,14 +532,14 @@ void Owner7B5FF4::Release() {
 struct Part;
 void ResetPart(Part* p) __asm__("Fn_7100981DF4");  // 0x7100981DF4
 
-struct Parts981DBC {
+struct Parts {
     u8 mParts[4][0x60];
 
-    void Reset();  // 0x7100981DBC
+    void Reset() __asm__("_ZN11Parts981DBC5ResetEv");  // 0x7100981DBC
 };
 
 // 0x7100981DBC
-void Parts981DBC::Reset() {
+void Parts::Reset() {
     ResetPart((Part*)mParts[3]);
     ResetPart((Part*)mParts[2]);
     ResetPart((Part*)mParts[1]);
@@ -557,7 +558,7 @@ struct FxEvent9B6AF0 {
 FxEvent9B6AF0::FxEvent9B6AF0() : mName(MakeString("FXEvent_Grapple_Beam_Muzzle")), mUnk18() {}
 
 // --- 0x710055868C: clears the pending flags and notifies once fully set up
-struct Node55868C {
+struct PendingNode {
     virtual void _00();
     virtual void _08();
     virtual void _10();
@@ -568,15 +569,15 @@ struct Node55868C {
     virtual void OnReady(void* a, void* b);  // 0x38
 
     u8 _pad08[0x1C - 0x08];
-    u8 mFlags;          // 0x1C
+    u8 mFlags;            // 0x1C
     u8 _pad1D[3];
-    Node55868C* mOwner; // 0x20
+    PendingNode* mOwner;  // 0x20
 
-    void ClearPending(void* a, void* b);  // 0x710055868C
+    void ClearPending(void* a, void* b) __asm__("_ZN10Node55868C12ClearPendingEPvS0_");  // 0x710055868C
 };
 
 // 0x710055868C
-void Node55868C::ClearPending(void* a, void* b) {
+void PendingNode::ClearPending(void* a, void* b) {
     u8 f = mFlags;
     u8 state = f & 0xF8;
     mFlags = f & ~0x08;
@@ -604,20 +605,17 @@ struct Slots57D77C {
 Slots57D77C::Slots57D77C() {}
 
 // --- 0x71005B040C: a box moved by an offset
-struct Vec3_5B040C {
-    f32 x, y, z;
-};
 struct Box {
-    Vec3_5B040C mMin;  // 0x00
-    Vec3_5B040C mMax;  // 0x0C
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
 };
 
-Box OffsetBox(const Box* box, const Vec3_5B040C* d)
+Box OffsetBox(const Box* box, const Vec3* d)
     __asm__("_Z15OffsetBox5B040CPK9Box5B040CPK11Vec3_5B040C");  // 0x71005B040C
 
 // m: same operations, the z sums are scheduled and allocated differently.
 // 0x71005B040C
-Box OffsetBox(const Box* box, const Vec3_5B040C* d) {
+Box OffsetBox(const Box* box, const Vec3* d) {
     Box r;
     r.mMin.x = box->mMin.x + d->x;
     r.mMin.y = box->mMin.y + d->y;
@@ -634,7 +632,7 @@ struct Listener {
     virtual void _08();
     virtual void Notify(void* source, bool ready);  // 0x10
 };
-struct Node6917E4 {
+struct ListenedNode {
     u8 _pad0[0x1C];
     u8 mFlags;            // 0x1C
     u8 _pad1D[0x40 - 0x1D];
@@ -643,11 +641,11 @@ struct Node6917E4 {
     u8 _pad50[0x90 - 0x50];
     u32 mMode;            // 0x90
 
-    void NotifyListener();  // 0x71006917E4
+    void NotifyListener() __asm__("_ZN10Node6917E414NotifyListenerEv");  // 0x71006917E4
 };
 
 // 0x71006917E4
-void Node6917E4::NotifyListener() {
+void ListenedNode::NotifyListener() {
     Listener* l = mListener;
     if (!l)
         return;
@@ -659,7 +657,7 @@ void Node6917E4::NotifyListener() {
 }
 
 // --- 0x71008E39B8: a shared reference, a weight and cleared state
-struct Weighted8E39B8 {
+struct Weighted {
     u8 _pad0[0x18];
     u8 mDone;                 // 0x18
     u8 _pad19[7];
@@ -669,11 +667,12 @@ struct Weighted8E39B8 {
     u64 mUnk38;               // 0x38
     u32 mUnk40;               // 0x40
 
-    void Init(const TSharedPtr<void>* ref, f32 weight);  // 0x71008E39B8
+    void Init(const TSharedPtr<void>* ref, f32 weight)
+        __asm__("_ZN14Weighted8E39B84InitEPK10TSharedPtrIvEf");  // 0x71008E39B8
 };
 
 // 0x71008E39B8
-void Weighted8E39B8::Init(const TSharedPtr<void>* ref, f32 weight) {
+void Weighted::Init(const TSharedPtr<void>* ref, f32 weight) {
     mDone = 0;
     mRef.mPtr = ref->mPtr;
     mRef.mOwner = ref->mOwner;
@@ -685,19 +684,19 @@ void Weighted8E39B8::Init(const TSharedPtr<void>* ref, f32 weight) {
 }
 
 // --- 0x710091BA70 / 0x7100807C4C: append to an intrusive list
-struct ListNode91BA70 {
+struct ListNode {
     void* mUnk00;
-    ListNode91BA70* mPrev;  // 0x08
-    ListNode91BA70* mNext;  // 0x10
+    ListNode* mPrev;  // 0x08
+    ListNode* mNext;  // 0x10
 };
-struct List91BA70 : TListBase<ListNode91BA70> {
-    void PushBackA(ListNode91BA70* node);  // 0x710091BA70
-    void PushBackB(ListNode91BA70* node);  // 0x7100807C4C
+struct List : TListBase<ListNode> {
+    void PushBackA(ListNode* node) __asm__("_ZN10List91BA709PushBackAEP14ListNode91BA70");  // 0x710091BA70
+    void PushBackB(ListNode* node) __asm__("_ZN10List91BA709PushBackBEP14ListNode91BA70");  // 0x7100807C4C
 };
 
 // 0x710091BA70
-void List91BA70::PushBackA(ListNode91BA70* node) {  // hot
-    ListNode91BA70* tail = mTail;
+void List::PushBackA(ListNode* node) {  // hot
+    ListNode* tail = mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)
@@ -710,8 +709,8 @@ void List91BA70::PushBackA(ListNode91BA70* node) {  // hot
 }
 
 // 0x7100807C4C
-void List91BA70::PushBackB(ListNode91BA70* node) {  // hot
-    ListNode91BA70* tail = mTail;
+void List::PushBackB(ListNode* node) {  // hot
+    ListNode* tail = mTail;
     node->mPrev = tail;
     if (tail)
         tail->mNext = node;
@@ -780,33 +779,26 @@ void Obj888660::Init() {
     InitConvergenceParam((NamedFloatParam*)mParam);
 }
 
-// --- 0x71008ECE60: one axis of a rotation quaternion's matrix
-struct Quat {
-    f32 x, y, z, w;
-};
-struct Vec3_8ECE60 {
-    f32 x, y, z;
-};
-
-Vec3_8ECE60 QuatAxis(const Quat* q) __asm__("_Z14QuatAxis8ECE60PK10Quat8ECE60");  // 0x71008ECE60
+// --- 0x71008ECE60: the rotated y axis of a quaternion (compare QuatAxisZ, src/math/Quat.cpp)
+Vec3 QuatAxisY(const Quat* q) __asm__("_Z14QuatAxis8ECE60PK10Quat8ECE60");  // 0x71008ECE60
 
 // 0x71008ECE60
-Vec3_8ECE60 QuatAxis(const Quat* q) {
-    f32 x = q->x, y = q->y;
-    f32 y2 = y + y;
-    f32 w = q->w, z = q->z;
-    f32 w2 = w + w;
-    f32 xy = x * y2;
-    f32 xw = x * w2;
-    f32 yy = y * y2;
-    f32 yz = y2 * z;
-    f32 wz = w2 * z;
-    f32 ww = w * w2;
-    Vec3_8ECE60 r;
-    r.x = yz - xw;
-    r.y = 1.0f - yy;
-    r.y = r.y - ww;
-    r.z = xy + wz;
+Vec3 QuatAxisY(const Quat* q) {
+    f32 w = q->w, x = q->x;
+    f32 x2 = x + x;
+    f32 z = q->z, y = q->y;
+    f32 z2 = z + z;
+    f32 wx = w * x2;
+    f32 wz = w * z2;
+    f32 xx = x * x2;
+    f32 xy = x2 * y;
+    f32 yz = z2 * y;
+    f32 zz = z * z2;
+    Vec3 r;
+    r.x = xy - wz;
+    r.y = 1.0f - xx;
+    r.y = r.y - zz;
+    r.z = wx + yz;
     return r;
 }
 
@@ -835,7 +827,7 @@ void SetSlotValue12(SlotValues* s, const s16* key, const Value12* value) {
 }
 
 // --- 0x71005D5338: three empty ids, a zero pair and a flag
-struct Ids5D5338 {
+struct Ids {
     ObjId mIdA;      // 0x00
     u32 mUnk14;      // 0x14
     u32 mUnk18;      // 0x18
@@ -843,11 +835,11 @@ struct Ids5D5338 {
     ObjId mIdC;      // 0x30
     u8 mFlag;        // 0x44
 
-    void Init();  // 0x71005D5338
+    void Init() __asm__("_ZN9Ids5D53384InitEv");  // 0x71005D5338
 };
 
 // 0x71005D5338
-void Ids5D5338::Init() {
+void Ids::Init() {
     mIdA = gEmptyObjId;
     mUnk14 = 0;
     mUnk18 = 0;
@@ -857,36 +849,36 @@ void Ids5D5338::Init() {
 }
 
 // --- 0x71005FB520: a value of the selected entry while the node is ready
-struct Entry5FB520 {
+struct ValueEntry {
     u8 _pad0[0x194];
     f32 mValue;  // 0x194
     u8 _pad198[0x1D8 - 0x198];
 };
-struct EntryList5FB520 {
+struct ValueEntries {
     u8 _pad0[0x18];
-    s32 mCount;             // 0x18
+    s32 mCount;            // 0x18
     u8 _pad1C[4];
-    Entry5FB520* mEntries;  // 0x20
+    ValueEntry* mEntries;  // 0x20
 };
-struct Node5FB520 {
+struct ValueSelector {
     u8 _pad0[0x1C];
-    u8 mFlags;               // 0x1C
+    u8 mFlags;            // 0x1C
     u8 _pad1D[0x30 - 0x1D];
-    EntryList5FB520* mList;  // 0x30
+    ValueEntries* mList;  // 0x30
     u8 _pad38[0x258 - 0x38];
-    s32 mSelected;           // 0x258
+    s32 mSelected;        // 0x258
 
-    f32 SelectedValue();  // 0x71005FB520
+    f32 SelectedValue() __asm__("_ZN10Node5FB52013SelectedValueEv");  // 0x71005FB520
 };
 
 // 0x71005FB520
-f32 Node5FB520::SelectedValue() {
+f32 ValueSelector::SelectedValue() {
     if ((mFlags & 0xF8) != 0xD8)
         return 0.0f;
     s32 i = mSelected;
     if (i < 0)
         return 0.0f;
-    EntryList5FB520* l = mList;
+    ValueEntries* l = mList;
     if (l->mCount <= i || !l->mEntries)
         return 0.0f;
     return l->mEntries[(u32)i].mValue;
@@ -897,12 +889,12 @@ struct Mtx33 {
     f32 m[9];
 };
 
-Vec3_8ECE60 MulVec(const Mtx33* m, const Vec3_8ECE60* v)
+Vec3 MulVec(const Mtx33* m, const Vec3* v)
     __asm__("_Z12MulVec633650PK12Mtx33_633650PK11Vec3_8ECE60");  // 0x7100633650
 
 // 0x7100633650
-Vec3_8ECE60 MulVec(const Mtx33* m, const Vec3_8ECE60* v) {
-    Vec3_8ECE60 r;
+Vec3 MulVec(const Mtx33* m, const Vec3* v) {
+    Vec3 r;
     r.x = v->x * m->m[0] + v->y * m->m[1] + v->z * m->m[2];
     r.y = v->x * m->m[3] + v->y * m->m[4] + v->z * m->m[5];
     r.z = v->x * m->m[6] + v->y * m->m[7] + v->z * m->m[8];

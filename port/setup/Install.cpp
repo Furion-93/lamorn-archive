@@ -40,13 +40,14 @@ File Open(const sfs::path& path, bool write) {
 struct Item {
     sfs::path from, to;     // to: below the game's folder
     uint64_t size;
+    const nup::File* packed = nullptr;  // from is the package it lies in
 };
 
 // already there from an earlier run?
 bool Same(const Item& item, const sfs::path& to) {
     std::error_code ec;
     if (!sfs::is_regular_file(to, ec) || sfs::file_size(to, ec) != item.size || ec) return false;
-    if (sfs::equivalent(item.from, to, ec)) return true;
+    if (!item.packed && sfs::equivalent(item.from, to, ec)) return true;
     const auto a = sfs::last_write_time(item.from, ec), b = sfs::last_write_time(to, ec);
     return !ec && std::chrono::abs(a - b) <= std::chrono::seconds(2);  // FAT and exFAT keep two seconds
 }
@@ -61,6 +62,20 @@ bool Copy(const Item& item, const sfs::path& to, Progress* progress, std::error_
         sfs::remove(part, ec);
         return false;
     };
+    if (item.packed) {
+        std::error_code ec;
+        const auto count = [&](uint64_t n) {
+            progress->done += n;
+            return !progress->cancel;
+        };
+        if (!nup::Unpack(item.from, *item.packed, part, count, error)) {
+            sfs::remove(part, ec);
+            return false;
+        }
+        sfs::last_write_time(part, sfs::last_write_time(item.from, ec), ec);
+        sfs::rename(part, to, *error);
+        return !*error;
+    }
     errno = 0;
     const File in = Open(item.from, false);
     if (!in) return fail(errno);
@@ -120,7 +135,13 @@ bool HasUpdate(const Dump& dump) {
     return sfs::is_regular_file(dump.romfs / kUpdate, ec);
 }
 
+bool HasUpdate(const nup::Game& game) {
+    return std::any_of(game.romfs.begin(), game.romfs.end(), [](const nup::File& f) { return f.path == kUpdate; });
+}
+
 bool SameDrive(const Dump& dump, const sfs::path& game) { return LinksWork(dump.main, game); }
+
+static Outcome Take(const std::vector<Item>& items, bool mayLink, const sfs::path& game, Progress* progress);
 
 Outcome TakeFiles(const Dump& dump, const sfs::path& game, Progress* progress) {
     Outcome out;
@@ -139,11 +160,27 @@ Outcome TakeFiles(const Dump& dump, const sfs::path& game, Progress* progress) {
         items.push_back({it->path(), "romfs" / it->path().lexically_relative(dump.romfs), size});
     }
     if (ec) return failed(dump.romfs, ec);
+    return Take(items, true, game, progress);
+}
 
+Outcome TakePackage(const sfs::path& package, const nup::Game& from, const sfs::path& game, Progress* progress) {
+    std::vector<Item> items = {{package, "exefs/main", from.main.size, &from.main}};
+    for (const nup::File& f : from.romfs) items.push_back({package, "romfs" / FromUtf8(f.path), f.size, &f});
+    return Take(items, false, game, progress);
+}
+
+// The first item is main
+static Outcome Take(const std::vector<Item>& items, bool mayLink, const sfs::path& game, Progress* progress) {
+    Outcome out;
+    const auto failed = [&](const sfs::path& file, std::error_code error) {
+        out.kind = Outcome::Failed, out.file = file, out.error = error;
+        return out;
+    };
+    std::error_code ec;
     // until the end this folder does not count as installed
     sfs::remove(game / kList, ec);
     if (ec) return failed(game / kList, ec);
-    const bool link = LinksWork(dump.main, game);
+    const bool link = mayLink && LinksWork(items[0].from, game);
     uint64_t total = 0, needed = 0;
     std::vector<bool> there;
     for (const Item& item : items) {
@@ -199,6 +236,18 @@ Outcome TakeFiles(const Dump& dump, const sfs::path& game, Progress* progress) {
     sfs::rename(game / (std::string(kList) + ".part"), game / kList, ec);
     if (ec) return failed(game / kList, ec);
     return out;
+}
+
+void RemoveParts(const sfs::path& game) {
+    std::error_code ec, ignored;
+    std::vector<sfs::path> parts;
+    const auto look = [&](const sfs::path& p) {
+        if (p.extension() == ".part") parts.push_back(p);
+    };
+    for (sfs::directory_iterator it(game, ec), end; !ec && it != end; it.increment(ec)) look(it->path());
+    for (const char* below : {"exefs", "romfs"})
+        for (sfs::recursive_directory_iterator it(game / below, ec), end; !ec && it != end; it.increment(ec)) look(it->path());
+    for (const sfs::path& p : parts) sfs::remove(p, ignored);
 }
 
 bool Installed(const sfs::path& game) {

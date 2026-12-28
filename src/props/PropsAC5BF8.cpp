@@ -4,18 +4,18 @@
 
 struct PropsAC5BF8 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    IdAndGuid mUnk38;    // 0x38
-    u32 mUnk4C;          // 0x4C
-    f32 mUnk50;          // 0x50
-    f32 mUnk54;          // 0x54
-    f32 mUnk58;          // 0x58
-    f32 mUnk5C;          // 0x5C
-    f32 mUnk60;          // 0x60
-    f32 mUnk64;          // 0x64
-    f32 mUnk68;          // 0x68
-    bool mUnk6C;         // 0x6C
-    bool mUnk6D;         // 0x6D
+    StreamCurve mCurve08;  // 0x08
+    IdAndGuid mIdGuid38;   // 0x38
+    u32 mFlags4C;          // 0x4C
+    f32 mUnk50;            // 0x50
+    f32 mUnk54;            // 0x54
+    f32 mUnk58;            // 0x58
+    f32 mUnk5C;            // 0x5C
+    f32 mUnk60;            // 0x60
+    f32 mUnk64;            // 0x64
+    f32 mUnk68;            // 0x68
+    bool mUnk6C;           // 0x6C
+    bool mUnk6D;           // 0x6D
 };
 
 void ReadPropsAC5BF8(PropsAC5BF8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC5BF8");
@@ -28,13 +28,13 @@ void ReadPropsAC5BF8(PropsAC5BF8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x1A5A0C3A:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0x21B547FB:
             {
                 u32 tmp;  // count 1000
                 ReadByteFlags(&tmp, in);  // count 1000
-                p->mUnk4C = tmp;  // count 1000
+                p->mFlags4C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x33483084:
@@ -62,7 +62,7 @@ void ReadPropsAC5BF8(PropsAC5BF8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk38 = tmp;  // count 1000
+                p->mIdGuid38 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xC852B6D1:

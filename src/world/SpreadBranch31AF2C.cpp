@@ -6,16 +6,15 @@
 // Status M: tools/synth/SpreadBranch31AF2C.py
 #include <arm_neon.h>
 
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "world/BranchEffect.h"
 
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");       // 0x71013BEEAC, 1e-5
-extern const f32 kDegToRad __asm__("g_71013BEF24");      // 0x71013BEF24
 extern const f32 kNearParallel __asm__("g_71013BEE28");  // 0x71013BEE28
-extern const AudioVec3 kUp __asm__("g_71013BFA88");      // 0x71013BFA88
 extern const f32 kScaleOne[] __asm__("g_71013CB16C");    // 0x71013CB16C
 
 struct Frame {
@@ -32,22 +31,12 @@ struct InversePlacement {
     f32 mInverseScale[3];
 };
 
-struct Floats3 {
-    f32 x, y, z;
-};
-
-AudioVec3 QuatRotate(const vec::Quat& q, const AudioVec3& v)
-    __asm__("_Z10QuatRotateRK5QuatWRK5QVec3");                                   // 0x71001FC7D0
-AudioVec3 QuatAxisX(const vec::Quat& q) __asm__("_Z9QuatAxisXRK5QuatW");  // 0x710019CB74
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");                     // 0x710012CDEC
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
-Floats3 GetSideInFrame(EffectContext* ctx, PointArray* path)
+Vec3 GetSideInFrame(EffectContext* ctx, PointArray* path)
     __asm__("_Z10Init31BFC0P9Obj31BFC0Ph");  // 0x710031BFC0
 InversePlacement GetInversePlacement(EffectContext* outer) __asm__("_Z10Init31D000P9Obj31D000");  // 0x710031D000
-Floats3 ToLocal(const InversePlacement* placement, const AudioVec3* point) __asm__("Fn_710031CF5C");  // 0x710031CF5C
+Vec3 ToLocal(const InversePlacement* placement, const AudioVec3* point) __asm__("Fn_710031CF5C");  // 0x710031CF5C
 
 // from where the points are seen
 struct Viewer {
@@ -58,7 +47,7 @@ struct Viewer {
 vec::Quat FaceViewer(const AudioVec3* dir, const AudioVec3* point, const Viewer* viewer)
     __asm__("Fn_710031C290");  // 0x710031C290
 
-[[gnu::always_inline]] static inline AudioVec3 ToVec(const Floats3& v) { return {v.x, v.y, v.z}; }
+[[gnu::always_inline]] static inline AudioVec3 ToVec(const Vec3& v) { return {v.x, v.y, v.z}; }
 [[gnu::always_inline]] static inline bool IsZero(const AudioVec3& v) {
     return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
 }
@@ -179,7 +168,7 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
     } else if (first.x == second.x && first.y == second.y && first.z == second.z) {
         side.mDir = {0.0f, 1.0f, 0.0f};
     } else {
-        Matrix34 m = LookAt(&points[0], &points[1], &kUp, 1.9073486e-06f);
+        Matrix34 m = LookAt(&points[0], &points[1], &kUnitY, 1.9073486e-06f);
         side.mDir = {m.m[0][1], m.m[1][1], m.m[2][1]};
     }
     return side;

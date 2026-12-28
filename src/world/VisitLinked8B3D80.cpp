@@ -18,7 +18,7 @@ struct Visitor {
     void* arg;                // 0x08
 };
 
-struct Component8B3D80 {
+struct ItemOwner {
     u8 _00[0xF8];
     s32 mItemCount;  // 0xF8
     u8 _FC[0x120 - 0xFC];
@@ -46,12 +46,12 @@ void VisitLinked(HandleList* list, EntityWorld* world, void* arg) {  // hot
     u32* end = it + count;
     do {
         u32 handle = *it;
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
-        EntityBase* e = entries[handle & 0x1FFFF].mEntity;
-        if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+        EntityBase* e = entries[SlotOf(handle)].mEntity;
+        if (!e || e->mHandle != handle || !IsAlive(e))
             continue;
-        Component8B3D80* c = (Component8B3D80*)e->mParams;
+        ItemOwner* c = (ItemOwner*)e->mParams;
         if (!c)
             continue;
         Visitor visitor = {&kVisitorVtbl, arg};

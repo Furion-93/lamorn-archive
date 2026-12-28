@@ -2,7 +2,7 @@
 // condition's byte (state +0x16 + index) must lie in its [low, high] range. Names are guesses.
 #include "types.h"
 
-struct StateE69398 {
+struct State {
     u8 _00[0x15];
     u8 mChannel;     // 0x15
     u8 mValues[1];   // 0x16
@@ -15,17 +15,18 @@ struct Range {
     u8 _06[2];
 };
 
-struct CondSetE69398 {
+struct CondSet {
     u8 _00[0x20];
     s32 mCount;        // 0x20
     Range mRanges[6];  // 0x24
     u8 mChannel;       // 0x54
 
-    bool Matches(const StateE69398* state) const;  // 0x7100E69398
+    bool Matches(const State* state) const
+        __asm__("_ZNK13CondSetE693987MatchesEPK11StateE69398");  // 0x7100E69398
 };
 
 // 0x7100E69398
-bool CondSetE69398::Matches(const StateE69398* state) const {
+bool CondSet::Matches(const State* state) const {
     if ((mChannel != 0xFF) & (mChannel != state->mChannel))
         return false;
     s32 n = mCount;

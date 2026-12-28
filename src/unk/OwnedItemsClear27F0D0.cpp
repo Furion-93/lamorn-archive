@@ -20,18 +20,18 @@ struct OwnedItem {
     }
 };
 
-struct OwnedItems27F0D0 {
+struct OwnedItems {
     u8 _0[0x58];
     s32 mCount;         // 0x58
     s32 mCapacity;      // 0x5C
     OwnedItem* mItems;  // 0x60
 
-    void Clear();  // 0x710027F0D0
+    void Clear() __asm__("_ZN16OwnedItems27F0D05ClearEv");  // 0x710027F0D0
 };
 
 // M: the original places the release blocks after each loop exit branch.
 // 0x710027F0D0
-void OwnedItems27F0D0::Clear() {
+void OwnedItems::Clear() {
     if (mCount != 0) {  // hot
         OwnedItem* it = mItems;
 #pragma nounroll

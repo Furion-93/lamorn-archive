@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
-NOCAPTURE AllocSize Fn_7100B0E2C0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B0E2C0");
+NOCAPTURE AllocSize MeasureArrayB0E2C0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B0E2C0");
 AllocSize MeasurePropsB0E37C(CInputStream& in) __asm__("Fn_7100B0E37C");
 
 AllocSize MeasurePropsB0E154(CInputStream& in) __asm__("Fn_7100B0E154");
@@ -43,7 +43,7 @@ AllocSize MeasurePropsB0E154(CInputStream& in) {
             }
             break;
         case 0x817F2AE3:
-            acc = Fn_7100B0E2C0(&acc, in);
+            acc = MeasureArrayB0E2C0(&acc, in);
             break;
         default:
             in.Skip(size);

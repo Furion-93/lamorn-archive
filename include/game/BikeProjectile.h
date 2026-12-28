@@ -7,7 +7,7 @@
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
 
-struct ObjectTable;
+struct EntityWorld;
 
 struct Target {
     u8 _00[0xC];
@@ -75,4 +75,4 @@ static_assert(__builtin_offsetof(BikeProjectile, mUnk17D8) == 0x17D8);
 
 // 0x710027E390, whether the player shoots: the fire button is held with a target acquired, or a target is still left
 bool IsBikeShooting(BikeProjectile* self,
-                    ObjectTable* world) __asm__("_Z18IsLinkActive27E390P12Object27E390P11ObjectTable");
+                    EntityWorld* world) __asm__("_Z18IsLinkActive27E390P12Object27E390P11ObjectTable");

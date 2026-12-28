@@ -7,13 +7,13 @@ void Fn_7100A8D470(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsA8D280 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x10];      // 0x20
-    IdAndGuid mUnk30;     // 0x30
-    u32 mUnk44;           // 0x44
-    bool mUnk48;          // 0x48
-    bool mUnk49;          // 0x49
-    bool mUnk4A;          // 0x4A
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x10];         // 0x20
+    IdAndGuid mIdGuid30;     // 0x30
+    u32 mUnk44;              // 0x44
+    bool mUnk48;             // 0x48
+    bool mUnk49;             // 0x49
+    bool mUnk4A;             // 0x4A
 };
 
 void ReadPropsA8D280(PropsA8D280* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A8D280");
@@ -32,7 +32,7 @@ void ReadPropsA8D280(PropsA8D280* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0x657331FE:
@@ -48,7 +48,7 @@ void ReadPropsA8D280(PropsA8D280* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk44 = Fn_7100A8D420(in);
             break;
         case 0xC006A4AE:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         default:
             in.Skip(size);

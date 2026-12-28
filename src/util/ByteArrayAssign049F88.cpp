@@ -5,17 +5,17 @@
 void Free(void* ptr);  // 0x7100002A38
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
-struct ByteArray049F88 {
+struct ByteArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u8* mData;      // 0x08
 
-    ByteArray049F88& operator=(const ByteArray049F88& o);  // 0x7100049F88
+    ByteArray& operator=(const ByteArray& o) __asm__("_ZN15ByteArray049F88aSERKS_");  // 0x7100049F88
 };
 
 // M: the rare blocks after the grow path are ordered differently (zero-count exit, empty source)
 // 0x7100049F88
-[[gnu::cold]] ByteArray049F88& ByteArray049F88::operator=(const ByteArray049F88& o) {  // hot
+[[gnu::cold]] ByteArray& ByteArray::operator=(const ByteArray& o) {  // hot
     if (this == &o)
         return *this;
     mCount = 0;

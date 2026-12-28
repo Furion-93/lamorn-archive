@@ -12,8 +12,8 @@ EntityBase* ParamEntity(const ParamSet* params, EntityWorld* world)
 EntityBase* ParamEntity(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x5453C979);  // inline GetCounted
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10
-        (e->mFlags & 6) != 2 || e->GetTypeId() != Opaque(0x5453C979u))  // count 10
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != Opaque(0x5453C979u))                                               // count 10
         e = nullptr;
     return e;
 }

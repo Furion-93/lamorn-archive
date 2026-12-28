@@ -4,7 +4,7 @@
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-void Fn_7100A7B1F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A7B1F0");
+void ReadArrayA7B1F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A7B1F0");
 void ReadProperties34A6E4(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties34A6E4P16Properties34A6E4R12CInputStream");
 void ReadProps8CE4CC(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -12,18 +12,18 @@ void ReadProps8CE4CC(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA7AF50 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];      // 0x08
-    u8 mUnk28[0x80];      // 0x28
-    u8 mUnkA8[0x80];      // 0xA8
-    u8 mUnk128[0x4];      // 0x128
-    u8 mUnk12C[0x4];      // 0x12C
-    IdAndGuid mUnk130;    // 0x130
-    IdAndGuid mUnk144;    // 0x144
-    u8 mUnk158[0xA8];     // 0x158
-    StreamCurve mUnk200;  // 0x200
-    StreamCurve mUnk230;  // 0x230
-    StreamCurve mUnk260;  // 0x260
-    u8 mUnk290[0x1];      // 0x290
+    u8 mArray08[0x20];      // 0x08
+    u8 mProps28[0x80];      // 0x28
+    u8 mPropsA8[0x80];      // 0xA8
+    u8 mProps128[0x4];      // 0x128
+    u8 mProps12C[0x4];      // 0x12C
+    IdAndGuid mIdGuid130;   // 0x130
+    IdAndGuid mIdGuid144;   // 0x144
+    u8 mProps158[0xA8];     // 0x158
+    StreamCurve mCurve200;  // 0x200
+    StreamCurve mCurve230;  // 0x230
+    StreamCurve mCurve260;  // 0x260
+    u8 mUnk290[0x1];        // 0x290
 };
 
 void ReadPropsA7AF50(PropsA7AF50* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A7AF50");
@@ -36,38 +36,38 @@ void ReadPropsA7AF50(PropsA7AF50* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x9B25DA56:
-            Fn_7100A7B1F0(&p->mUnk08, in, scope);  // count 1000
+            ReadArrayA7B1F0(&p->mArray08, in, scope);  // count 1000
             break;  // count 1000
         case 0xB7216DAB:
-            ReadProps5BA474(&p->mUnk28, in, scope);  // count 1000
+            ReadProps5BA474(&p->mProps28, in, scope);  // count 1000
             break;  // count 1000
         case 0xB3FE8D97:
-            ReadProps5BA474(&p->mUnkA8, in, scope);  // count 1000
+            ReadProps5BA474(&p->mPropsA8, in, scope);  // count 1000
             break;  // count 1000
         case 0x5FD4384D:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk130 = tmp;  // count 1000
+                p->mIdGuid130 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x4CDD9E2E:
-            ReadProperties34A6E4(&p->mUnk128, in, scope);  // count 1000
+            ReadProperties34A6E4(&p->mProps128, in, scope);  // count 1000
             break;  // count 1000
         case 0xFE1A6BB9:
-            ReadProperties34A6E4(&p->mUnk12C, in, scope);  // count 1000
+            ReadProperties34A6E4(&p->mProps12C, in, scope);  // count 1000
             break;  // count 1000
         case 0x7B3379D3:
-            ReadProps8CE4CC(&p->mUnk158, in, scope);  // count 1000
+            ReadProps8CE4CC(&p->mProps158, in, scope);  // count 1000
             break;  // count 1000
         case 0x0BBEA0F3:
-            ReadCurveInto(&p->mUnk200, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve200, in, scope);  // count 1000
             break;  // count 1000
         case 0x396EAD71:
-            ReadCurveInto(&p->mUnk230, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve230, in, scope);  // count 1000
             break;  // count 1000
         case 0xF43672E7:
-            ReadCurveInto(&p->mUnk260, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve260, in, scope);  // count 1000
             break;  // count 1000
         case 0xF8CC922A:
             Fn_71004C7AD8(&p->mUnk290, in, scope);  // count 1000
@@ -76,7 +76,7 @@ void ReadPropsA7AF50(PropsA7AF50* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk144 = tmp;  // count 1000
+                p->mIdGuid144 = tmp;  // count 1000
             }
             break;  // count 1000
         default:

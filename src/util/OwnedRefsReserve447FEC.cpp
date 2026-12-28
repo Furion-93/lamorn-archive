@@ -1,29 +1,24 @@
 // Reserve of a {count, capacity, data} vector of owning pointers released through
-// TwoRefs4480D0::Release (src/util/RefMembers.cpp). Names are guesses.
+// TwoRefs::Release (src/util/RefMembers.cpp). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct TwoRefs4480D0 {
-    void Release();  // 0x71004480D0
+struct TwoRefs {
+    void Release() __asm__("_ZN13TwoRefs4480D07ReleaseEv");  // 0x71004480D0
 };
 
 struct OwnedRefs {
-    TwoRefs4480D0* mPtr;
+    TwoRefs* mPtr;
 };
 
-struct OwnedRefsVector {
-    s32 mCount;
-    s32 mCapacity;
-    OwnedRefs* mData;  // 0x08
-};
-
-void ReserveOwnedRefs(OwnedRefsVector* vec, u64 cap)
+void ReserveOwnedRefs(HeapArray<OwnedRefs>* vec, u64 cap)
     __asm__("_Z22ReserveOwnedRefs447FECP21OwnedRefsVector447FECm");  // 0x7100447FEC
 
 // 0x7100447FEC
-[[gnu::cold]] void ReserveOwnedRefs(OwnedRefsVector* vec, u64 cap) {  // hot 10000
+[[gnu::cold]] void ReserveOwnedRefs(HeapArray<OwnedRefs>* vec, u64 cap) {  // hot 10000
     typedef OwnedRefs T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
@@ -36,7 +31,7 @@ void ReserveOwnedRefs(OwnedRefsVector* vec, u64 cap)
         T* dst = data;
 #pragma nounroll
         do {
-            TwoRefs4480D0* p = src->mPtr;
+            TwoRefs* p = src->mPtr;
             src->mPtr = nullptr;
             src++;
             (dst++)->mPtr = p;
@@ -48,7 +43,7 @@ void ReserveOwnedRefs(OwnedRefsVector* vec, u64 cap)
 #pragma nounroll
             do {
                 it = Opaque(it);
-                if (TwoRefs4480D0* p = it->mPtr) {  // warm 2000
+                if (TwoRefs* p = it->mPtr) {  // warm 2000
                     it->mPtr = nullptr;  // warm 900
                     p->Release();  // warm 900
                 }

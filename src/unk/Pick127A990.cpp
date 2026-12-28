@@ -4,12 +4,13 @@
 // choice (Fn_710127A398) or a random one of the last pick. The chosen slot is remembered and, when it is
 // free, gets the target's handle and the host's notify delegate (+0x148) is called. Names are guesses.
 #include "unk/ParamSet.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
+#include "util/Random.h"
 
 class Host;
 struct FilterDelegate {
     Host* mObj;                                        // 0x00
-    bool (Host::*mFn)(ObjectTable*, u32, void*, f32);  // 0x08
+    bool (Host::*mFn)(EntityWorld*, u32, void*, f32);  // 0x08
     void* mExtra;                                      // 0x18
 
     bool operator==(const FilterDelegate& o) const {
@@ -18,7 +19,7 @@ struct FilterDelegate {
 };
 struct NotifyDelegate {
     Host* mObj;                                 // 0x00
-    void (Host::*mFn)(ObjectTable*, u32, u32);  // 0x08
+    void (Host::*mFn)(EntityWorld*, u32, u32);  // 0x08
     void* mExtra;                               // 0x18
 
     bool operator==(const NotifyDelegate& o) const {
@@ -80,13 +81,13 @@ struct Picker {
     u32 mOwner;  // 0xC54
 };
 
-Ref FindTarget(WorldObject* owner, ObjectTable* world, Random* rng, u32 kind, u32 a,
+Ref FindTarget(EntityBase* owner, EntityWorld* world, Random* rng, u32 kind, u32 a,
                u32 b) __asm__("Fn_71008ED2A4");  // 0x71008ED2A4
-s32 ChooseSlot(Picker* self, ObjectTable* world, void* target, const bool* flaggedOnly)
+s32 ChooseSlot(Picker* self, EntityWorld* world, void* target, const bool* flaggedOnly)
     __asm__("Fn_710127A398");  // 0x710127A398
 
 [[gnu::always_inline]] inline u32 NextRandom(Random* rng) {
-    rng->mSeed = rng->mSeed * 0x41C64E6D + 12345;
+    rng->mSeed = StepRandom(rng->mSeed);
     return rng->mSeed >> 16;
 }
 
@@ -96,7 +97,7 @@ static_assert(__builtin_offsetof(Picker, mSlotCount) == 0x9FC);
 static_assert(__builtin_offsetof(Picker, mHooks) == 0xAE0);
 static_assert(__builtin_offsetof(Picker, mOwner) == 0xC54);
 
-s32 Pick(Picker* self, ObjectTable* world, u32 kind, TakenList* taken,
+s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
          const bool* flaggedOnly, f32 reach)
     __asm__("_Z11Pick127A990P13Picker127A990P11ObjectTablejP16TakenList127A990PKbf");
 
@@ -104,7 +105,7 @@ s32 Pick(Picker* self, ObjectTable* world, u32 kind, TakenList* taken,
 static constexpr u32 kMaxPicks = 5;
 
 // one of the last pick's slots that are still possible, at random; null without one
-[[gnu::always_inline]] static inline const s32* PickLast(Picker* self, ObjectTable* world, void* target,
+[[gnu::always_inline]] static inline const s32* PickLast(Picker* self, EntityWorld* world, void* target,
                                                          TakenList* taken, const bool* flaggedOnly, f32 reach,
                                                          s32* picks) {
     if (!self->mHooks || !self->mLastCount)
@@ -132,18 +133,18 @@ static constexpr u32 kMaxPicks = 5;
 }
 
 // 0x710127A990
-s32 Pick(Picker* self, ObjectTable* world, u32 kind, TakenList* taken,
+s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
          const bool* flaggedOnly, f32 reach) {
-    WorldObject* owner = world->mSlots[self->mOwner & 0x1FFFF].mObject;
-    owner->GetTypeHash();
+    EntityBase* owner = world->mEntries[SlotOf(self->mOwner)].mEntity;
+    owner->GetTypeId();
     Random* rng = self->mConfig->mRandom;
     Ref ref = FindTarget(owner, world, rng, kind, 0, 1);
-    if (ref.mId == 0xFFFFFFFF) {
+    if (ref.mId == kNullHandle) {
         self->mLastCount = 0;
         return -1;
     }
-    WorldObject* obj = world->mSlots[ref.mId & 0x1FFFF].mObject;
-    if (!obj || obj->mId != ref.mId || (obj->mFlags & 6) != 2)
+    EntityBase* obj = world->mEntries[SlotOf(ref.mId)].mEntity;
+    if (!obj || obj->mHandle != ref.mId || !IsAlive(obj))
         return -1;
     void* target = *(void**)((u8*)obj + 0x20);
     if (!target)
@@ -178,7 +179,7 @@ s32 Pick(Picker* self, ObjectTable* world, u32 kind, TakenList* taken,
     if (!hooks)
         return id;
     Slot* s = &self->mSlots[slot];
-    if (s->mState == 5 || s->mHandle == 0xFFFFFFFF)
+    if (s->mState == 5 || s->mHandle == kNullHandle)
         return id;
     s->mTarget = ref;
     s->mNotified = (self->mFlags >> 4) & 1;

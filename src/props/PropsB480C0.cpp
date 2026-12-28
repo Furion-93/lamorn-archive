@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100B48250(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B48250");
+void ReadArrayB48250(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B48250");
 
 struct PropsB480C0 {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    u8 mUnk30[0x20];      // 0x30
-    f32 mUnk50;           // 0x50
-    f32 mUnk54;           // 0x54
-    u32 mUnk58;           // 0x58
-    bool mUnk5C;          // 0x5C
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    u8 mArray30[0x20];       // 0x30
+    f32 mUnk50;              // 0x50
+    f32 mUnk54;              // 0x54
+    u32 mUnk58;              // 0x58
+    bool mUnk5C;             // 0x5C
 };
 
 void ReadPropsB480C0(PropsB480C0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B480C0");
@@ -27,16 +27,16 @@ void ReadPropsB480C0(PropsB480C0* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk58, in, scope);  // count 250
             break;  // count 250
         case 0xC08C537B:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0x25B3DC37:
             ReadBool(&p->mUnk5C, in, scope);  // count 250
             break;  // count 250
         case 0x3B3D6F97:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xE3193270:
-            Fn_7100B48250(&p->mUnk30, in, scope);  // cold
+            ReadArrayB48250(&p->mArray30, in, scope);  // cold
             break;  // cold
         case 0x824414F1:
             ReadFloat(&p->mUnk50, in, scope);

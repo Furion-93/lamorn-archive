@@ -12,17 +12,17 @@ void ReadProperties5D7D38(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsADDCEC {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];   // 0x08
-    u8 mUnk34[0x20];   // 0x34
-    IdAndGuid mUnk54;  // 0x54
-    u8 mUnk68[0x10];   // 0x68
-    u8 mUnk78[0x80];   // 0x78
-    u8 mUnkF8[0x18];   // 0xF8
-    f32 mUnk110;       // 0x110
-    f32 mUnk114;       // 0x114
-    f32 mUnk118;       // 0x118
-    f32 mUnk11C;       // 0x11C
-    bool mUnk120;      // 0x120
+    u8 mProps08[0x2C];    // 0x08
+    u8 mProps34[0x20];    // 0x34
+    IdAndGuid mIdGuid54;  // 0x54
+    u8 mUnk68[0x10];      // 0x68
+    u8 mUnk78[0x80];      // 0x78
+    u8 mUnkF8[0x18];      // 0xF8
+    f32 mUnk110;          // 0x110
+    f32 mUnk114;          // 0x114
+    f32 mUnk118;          // 0x118
+    f32 mUnk11C;          // 0x11C
+    bool mUnk120;         // 0x120
 };
 
 void ReadPropsADDCEC(PropsADDCEC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ADDCEC");
@@ -38,14 +38,14 @@ void ReadPropsADDCEC(PropsADDCEC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk54 = tmp;
+                p->mIdGuid54 = tmp;
             }
             break;
         case 0x2AF7E0D4:
             Fn_71005D836C(&p->mUnk78, in, scope);
             break;
         case 0x98A16C26:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0xCCB8DE82:
             Fn_71008D4900(&p->mUnk68, in, scope);
@@ -54,7 +54,7 @@ void ReadPropsADDCEC(PropsADDCEC* p, CInputStream& in, const LooseDataScope& sco
             Fn_71005D7AB4(&p->mUnkF8, in, scope);
             break;
         case 0xDB2267B5:
-            ReadProperties5D7D38(&p->mUnk34, in, scope);
+            ReadProperties5D7D38(&p->mProps34, in, scope);
             break;
         case 0x9691DBDE:
             ReadFloat(&p->mUnk11C, in, scope);

@@ -5,26 +5,23 @@
 // it. The bytes at +0x41..0x43 are uninitialized stack in the original (written as zero here).
 // Callers: Fn_71002D286C, fn_71003FD780. Names are guesses.
 // Status M: equiv EQUAL (100 %/100 %, 76 inputs); instructions differ (block order, register choice).
-#include "types.h"
+#include "math/Types.h"
 
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
 
-struct Floats4f {
-    f32 x, y, z, w;
-};
-Floats4f ScaleAxis(const void* q, f32 s) __asm__("Fn_710051FB84");  // 0x710051FB84
+Vec4 ScaleAxis(const void* q, f32 s) __asm__("Fn_710051FB84");  // 0x710051FB84
 
 struct Record {
     u8 b[0xA8];
 };
 void FinishRecord(Record* r) __asm__("Fn_710012C990");  // 0x710012C990
 
-struct Basis3FDFA8 {
+struct Basis {
     u8 mId;
     f32 v[4];
 };
-extern Basis3FDFA8 gBasis3FDFA8[4] __asm__("g_7101831320");  // 0x7101831320
+extern Basis gBasis3FDFA8[4] __asm__("g_7101831320");  // 0x7101831320
 extern u64 gBasisGuard3FDFA8 __asm__("g_7101831370");        // 0x7101831370
 
 template <class T>
@@ -32,7 +29,7 @@ template <class T>
     __builtin_memcpy(r->b + off, &v, sizeof(T));
 }
 
-static inline const Basis3FDFA8* Basis3FDFA8Table() {
+static inline const Basis* Basis3FDFA8Table() {
     if (!(__atomic_load_n((u8*)&gBasisGuard3FDFA8, __ATOMIC_ACQUIRE) & 1)) {
         if (__cxa_guard_acquire(&gBasisGuard3FDFA8)) {
             static const f32 kInit[4][4] = {
@@ -55,12 +52,12 @@ Record MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos)
 Record MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos) {
     Record r;
     f32 px = pos[0], py = pos[1], pz = pos[2];
-    const Basis3FDFA8* basis = Basis3FDFA8Table();
+    const Basis* basis = Basis3FDFA8Table();
     f32 a = basis[0].v[0], b = basis[0].v[1], c = basis[0].v[2], d = basis[0].v[3];
     Put3FDFA8<u8>(&r, 0x00, 2);
     __builtin_memcpy(r.b + 0x04, rot, 16);
     f32 s = *scale;
-    Floats4f q = ScaleAxis(rot, s);
+    Vec4 q = ScaleAxis(rot, s);
     Put3FDFA8(&r, 0x14, q);
     Put3FDFA8(&r, 0x24, px * -100000000.0f);
     Put3FDFA8(&r, 0x28, py * -100000000.0f);

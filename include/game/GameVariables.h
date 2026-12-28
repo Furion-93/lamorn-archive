@@ -3,12 +3,13 @@
 // variable is an entry of the enum asset 4bff5691. The maximum also tells whether the player has the thing at all: the
 // script function HasBikeBoostAbility only checks that it is not 0. Names are guesses.
 #include "types.h"
+#include "util/NameHash.h"
 #include "util/RefCounted.h"
 
 struct StateContext;
 
 struct GameVariableRef {
-    static constexpr u32 kNone = 0x1344B4AA;  // the empty reference
+    static constexpr u32 kNone = kNoNameHash;  // the empty reference
 
     bool IsNone() const { return mId == kNone; }
 

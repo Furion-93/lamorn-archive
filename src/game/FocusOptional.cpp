@@ -41,7 +41,7 @@ template <typename T>
 class TOptional {
 public:
     TOptional& operator=(T&& value);  // FocusTarget: 0x7100858668
-    T& Set(T&& value);  // AssetTargetEC36E0: 0x7100EC36E0
+    T& Set(T&& value);  // AssetTarget: 0x7100EC36E0
 
     alignas(T) u8 mStorage[sizeof(T)];
     u8 mEngaged;
@@ -61,21 +61,25 @@ TOptional<FocusTarget>& TOptional<FocusTarget>::operator=(FocusTarget&& value) {
 
 // same layout as FocusTarget (caller 0x7100EC3524); Set returns the stored value and stores the
 // second field through the reference AssetRef::operator= returns
-struct AssetTargetEC36E0 {
+struct AssetTarget {
     AssetRef mRef;
     u64 mUnk10;  // 0x10, moved (the source is cleared)
 };
 
+template <>
+AssetTarget& TOptional<AssetTarget>::Set(AssetTarget&& value)
+    __asm__("_ZN9TOptionalI17AssetTargetEC36E0E3SetEOS0_");
+
 // 0x7100EC36E0
 template <>
-[[gnu::cold]] AssetTargetEC36E0& TOptional<AssetTargetEC36E0>::Set(AssetTargetEC36E0&& value) {
-    AssetTargetEC36E0* t;
+[[gnu::cold]] AssetTarget& TOptional<AssetTarget>::Set(AssetTarget&& value) {
+    AssetTarget* t;
     u64 v10;
     if (mEngaged) {
-        t = reinterpret_cast<AssetTargetEC36E0*>(&(reinterpret_cast<AssetTargetEC36E0*>(mStorage)->mRef = value.mRef));
+        t = reinterpret_cast<AssetTarget*>(&(reinterpret_cast<AssetTarget*>(mStorage)->mRef = value.mRef));
         v10 = Exchange<u64>(value.mUnk10, 0);
     } else {
-        t = reinterpret_cast<AssetTargetEC36E0*>(new (mStorage) AssetRef(static_cast<AssetRef&&>(value.mRef)));
+        t = reinterpret_cast<AssetTarget*>(new (mStorage) AssetRef(static_cast<AssetRef&&>(value.mRef)));
         v10 = Exchange<u64>(value.mUnk10, 0);
         mEngaged = 1;
     }

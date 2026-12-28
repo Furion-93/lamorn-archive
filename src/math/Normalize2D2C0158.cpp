@@ -1,9 +1,7 @@
 // Normalizes a 2D vector in place with the NEON square root estimate. Names are guesses.
+#include "math/Constants.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
-
-struct Vec2 {
-    f32 x, y;
-};
 
 void Normalize2D(Vec2* v) __asm__("_Z17Normalize2D2C0158P11Vec2_2C0158");  // 0x71002C0158
 
@@ -16,8 +14,6 @@ void Normalize2D(Vec2* v) {  // hot
     *v = r;
 }
 
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
-
 f32 SafeNormalize2D(Vec2* v) __asm__("_Z21SafeNormalize2D200CE0P11Vec2_2C0158");  // 0x7100200CE0
 
 // normalizes in place and returns the length; a non-finite or near-zero vector becomes zero
@@ -28,7 +24,7 @@ f32 SafeNormalize2D(Vec2* v) {
     u32 by = ((u32*)v)[1];
     f32 y = __builtin_bit_cast(f32, by);
     f32 x = __builtin_bit_cast(f32, bx);
-    if ((~bx & 0x7F800000) != 0 && (by & 0x7F800000) != 0x7F800000 && x * x + y * y >= kSegmentEpsilon) {
+    if ((~bx & 0x7F800000) != 0 && (by & 0x7F800000) != 0x7F800000 && x * x + y * y >= kMinLengthSq) {
         f32 sq = y * y + x * x;
         f32 len;
         if (sq > 0.0f)

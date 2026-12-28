@@ -2,14 +2,13 @@
 // a phase without. Those are a static variable of the function, which is spelled out here with its guard (Fn_7100A44A84
 // clears it, its empty destructor is registered to run at exit). Names are guesses, except that of the script function.
 #include "ai/NaniteArms.h"
+#include "util/ExitHandler.h"
 
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterAtExit(void (*destructor)(void*), void* object, void* dso) __asm__("Fn_7100015B50");
 
 extern u64 sNoPhasePropsGuard __asm__("g_7101A39A38");                    // 0x7101A39A38
 extern PhaseProps sNoPhaseProps __asm__("g_7101A39A30");                  // 0x7101A39A30
-extern u8 gDsoHandle __asm__("g_71017725E0");                             // 0x71017725E0
 void InitPhaseProps(PhaseProps* props) __asm__("Fn_7100A44A84");          // 0x7100A44A84
 ENGINE_API void DestroyPhaseProps(void* props) __asm__("Fn_7100AEAC40");  // 0x7100AEAC40, GOT entry 0x7101823F38
 
@@ -31,7 +30,7 @@ PhaseProps* PhaseUser::GetPhaseProps(EntityWorld* world) {  // hot 100000
         return &sNoPhaseProps;                                            // cold
     PhaseProps* none = &sNoPhaseProps;                                    // cold
     InitPhaseProps(none);                                                 // cold
-    RegisterAtExit(DestroyPhaseProps, none, &gDsoHandle);                 // cold
+    RegisterExitHandler(DestroyPhaseProps, none, gProgramHandle);         // cold
     __cxa_guard_release(&sNoPhasePropsGuard);                             // cold
     return none;                                                          // cold
 }

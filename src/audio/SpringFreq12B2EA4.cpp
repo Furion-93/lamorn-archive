@@ -20,7 +20,7 @@ f32 Spring::Frequency(f32 stiffness) {
     if (mScale > 0.0f) {
         f32 ratio = Vec3Length(&mVec) / mScale;
         if (ratio > 0.0f)
-            result = FastSqrtOutOfLine(stiffness / ratio) * kGraphTwoPi;
+            result = FastSqrtOutOfLine(stiffness / ratio) * kTwoPi;
     }
     return result;
 }

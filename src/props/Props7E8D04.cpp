@@ -3,12 +3,12 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_7100748670(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100748670");
-u32 Fn_71007E8E00(CInputStream& in) __asm__("Fn_71007E8E00");
+u32 ReadEnum7E8E00(CInputStream& in) __asm__("Fn_71007E8E00");
 
 struct Props7E8D04 {
     u8 _00[0x8];
     u8 mMixEntries[0x20];  // 0x08
-    u32 mUnk28;            // 0x28
+    u32 mEnum28;           // 0x28
     bool mApplyOnStart;    // 0x2C
 };
 
@@ -28,7 +28,7 @@ void ReadProps7E8D04(Props7E8D04* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mApplyOnStart, in, scope);  // count 1111
             break;  // count 1111
         case 0xD49923C7:
-            p->mUnk28 = Fn_71007E8E00(in);  // cold
+            p->mEnum28 = ReadEnum7E8E00(in);  // cold
             break;  // cold
         default:
             in.Skip(size);  // cold

@@ -7,25 +7,25 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props950D78 {
     u8 _00[0x8];
-    StreamVec3 mUnk08;    // 0x08
+    StreamVec3 mUnk08;       // 0x08
     u8 _14[0x4];
-    StreamString mUnk18;  // 0x18
-    StreamString mUnk30;  // 0x30
-    u8 mUnk48[0x8];       // 0x48
-    f32 mUnk50;           // 0x50
-    f32 mUnk54;           // 0x54
-    f32 mUnk58;           // 0x58
-    f32 mUnk5C;           // 0x5C
-    f32 mUnk60;           // 0x60
-    f32 mUnk64;           // 0x64
-    f32 mUnk68;           // 0x68
-    f32 mUnk6C;           // 0x6C
-    f32 mUnk70;           // 0x70
-    bool mUnk74;          // 0x74
-    bool mUnk75;          // 0x75
-    bool mUnk76;          // 0x76
-    bool mUnk77;          // 0x77
-    bool mUnk78;          // 0x78
+    StreamString mString18;  // 0x18
+    StreamString mString30;  // 0x30
+    u8 mProps48[0x8];        // 0x48
+    f32 mUnk50;              // 0x50
+    f32 mUnk54;              // 0x54
+    f32 mUnk58;              // 0x58
+    f32 mUnk5C;              // 0x5C
+    f32 mUnk60;              // 0x60
+    f32 mUnk64;              // 0x64
+    f32 mUnk68;              // 0x68
+    f32 mUnk6C;              // 0x6C
+    f32 mUnk70;              // 0x70
+    bool mUnk74;             // 0x74
+    bool mUnk75;             // 0x75
+    bool mUnk76;             // 0x76
+    bool mUnk77;             // 0x77
+    bool mUnk78;             // 0x78
 };
 
 void ReadProps950D78(Props950D78* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100950D78");
@@ -56,7 +56,7 @@ void ReadProps950D78(Props950D78* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk70, in, scope);
             break;
         case 0xD11B9FF2:
-            ReadProperties450F94(&p->mUnk48, in, scope);
+            ReadProperties450F94(&p->mProps48, in, scope);
             break;
         case 0x3041054C:
             {
@@ -69,13 +69,13 @@ void ReadProps950D78(Props950D78* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk50, in, scope);
             break;
         case 0x693BC78A:
-            ReadString(&p->mUnk30, in, scope);
+            ReadString(&p->mString30, in, scope);
             break;
         case 0x285B0A49:
             ReadBool(&p->mUnk76, in, scope);
             break;
         case 0xEE726BB4:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xDC36675D:
             ReadFloat(&p->mUnk64, in, scope);

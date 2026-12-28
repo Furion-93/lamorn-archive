@@ -3,15 +3,15 @@
 #include "stream/PropertyCurve.h"
 
 void Fn_7100479B20(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100479B20");
-u32 Fn_71010328E0(CInputStream& in) __asm__("Fn_71010328E0");
+u32 ReadEnum10328E0(CInputStream& in) __asm__("Fn_71010328E0");
 
 struct PropsFD597C {
     u8 _00[0x8];
-    StreamVec4 mUnk08;   // 0x08
-    u8 mUnk18[0xC8];     // 0x18
-    StreamCurve mUnkE0;  // 0xE0
-    u32 mUnk110;         // 0x110
-    f32 mUnk114;         // 0x114
+    StreamVec4 mUnk08;     // 0x08
+    u8 mUnk18[0xC8];       // 0x18
+    StreamCurve mCurveE0;  // 0xE0
+    u32 mEnum110;          // 0x110
+    f32 mUnk114;           // 0x114
 };
 
 void ReadPropsFD597C(PropsFD597C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FD597C");
@@ -31,13 +31,13 @@ void ReadPropsFD597C(PropsFD597C* p, CInputStream& in, const LooseDataScope& sco
             }
             break;  // count 10000
         case 0x7BAE46CD:
-            p->mUnk110 = Fn_71010328E0(in);  // count 10000
+            p->mEnum110 = ReadEnum10328E0(in);  // count 10000
             break;  // count 10000
         case 0x8AE56401:
             Fn_7100479B20(&p->mUnk18, in, scope);  // count 10000
             break;  // count 10000
         case 0xD70C5C5F:
-            ReadCurveInto(&p->mUnkE0, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurveE0, in, scope);  // count 10000
             break;  // count 10000
         case 0xE13857C2:
             ReadFloat(&p->mUnk114, in, scope);  // count 10000

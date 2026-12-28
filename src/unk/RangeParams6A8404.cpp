@@ -1,8 +1,7 @@
 // Default-initialises a parameter block: an unbounded float range, two empty names and a 5 / 360 pair.
 // Names are guesses.
+#include "util/EmptyText.h"
 #include "util/String.h"
-
-extern const char g_71013A57F2[];  // 0x71013A57F2
 
 struct RangeParams6A8404 {
     RangeParams6A8404();  // 0x71006A8404
@@ -35,14 +34,14 @@ RangeParams6A8404::RangeParams6A8404() {
     mFlag28 = 0;
     mFlag29 = 0;
     mFlag2A = 0;
-    mNameA.mData = g_71013A57F2;
+    mNameA.mData = kEmptyText;
     mNameA.mBuffer = nullptr;
     mNameA.mLength = 0;
     mUnk48[0] = 0;
     mUnk48[1] = 0;
     mUnk48[2] = 0;
     mUnk48[3] = 0;
-    mNameB.mData = g_71013A57F2;
+    mNameB.mData = kEmptyText;
     mNameB.mBuffer = nullptr;
     mNameB.mLength = 0;
     mUnk80[0] = 0;

@@ -8,6 +8,7 @@
 #include "audio/AudioVec.h"
 #include "effect/ParticleSystem.h"
 #include "graph/GraphMath.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
 
 extern const f32 kHeightSpan __asm__("kSphereSpan37105C");   // 0x71013BE860, 2 - 1.3e-5
@@ -22,13 +23,10 @@ struct UsedCells {
 // A random one of the cells that are not used yet; it is then
 u8 PickUnusedCell(UsedCells* cells, GraphContext* ctx) __asm__("Fn_71003715DC");
 
-struct Mtx34 {
-    f32 m[3][4];
-};
-Mtx34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
+Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
 
 // Mtx34MulPoint (0x710040C238), inlined
-[[gnu::always_inline]] static inline AudioVec3 TransformPoint(const Mtx34& m, const AudioVec3& v) {
+[[gnu::always_inline]] static inline AudioVec3 TransformPoint(const Matrix34& m, const AudioVec3& v) {
     float32x4_t r0 = vld1q_f32(m.m[0]);
     float32x4_t r1 = vld1q_f32(m.m[1]);
     float32x4_t r2 = vld1q_f32(m.m[2]);
@@ -56,13 +54,13 @@ Mtx34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
 
 // GraphWrapPi with the sums kept (instcombine would select the addend) and the NaN test of the original
 [[gnu::always_inline]] static inline f32 WrapPi(f32 a) {
-    if (!(__builtin_fabsf(a) <= kGraphPi)) {
-        f32 r = a + (f32)(s32)(a * kGraphInvTwoPi) * kGraphNegTwoPi;
-        f32 down = r + kGraphNegTwoPi;
-        f32 up = r + kGraphTwoPi;
+    if (!(__builtin_fabsf(a) <= kPi)) {
+        f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;
+        f32 down = r + kNegTwoPi;
+        f32 up = r + kTwoPi;
         asm("" : "+w"(down), "+w"(up));
-        f32 above = r + kGraphNegPi;
-        f32 lo = (kGraphNegPi - r >= 0.0f) ? up : r;
+        f32 above = r + kNegPi;
+        f32 lo = (kNegPi - r >= 0.0f) ? up : r;
         return (above >= 0.0f) ? down : lo;
     }
     return a;
@@ -141,8 +139,8 @@ bool SphereShape::Sample(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outVe
     f32 segmentRange = segmentSpread * halfSegment;
     f32 angle =
         WrapPi(((f32)segment * segmentAngle + halfSegment + RandomRange(ctx, -segmentRange, segmentRange) + -180.0f) *
-               kGraphDegToRad);
-    f32 cosAngle = WrapPi(angle + kGraphHalfPi);
+               kDegToRad);
+    f32 cosAngle = WrapPi(angle + kHalfPi);
     f32 sine = FastSine(angle);
     f32 cosine = FastSine(cosAngle);
     f32 ringRadius = FastSqrt(1.0f - y * y);
@@ -157,7 +155,7 @@ bool SphereShape::Sample(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outVe
         pos.y *= radius;                            // cold
         pos.z *= radius;                            // cold
     }
-    Mtx34 matrix = EulerToMatrix(&rotation);
+    Matrix34 matrix = EulerToMatrix(&rotation);
     pos = TransformPoint(matrix, pos);
     outPos->x = offset.x + pos.x;
     outPos->y = offset.y + pos.y;

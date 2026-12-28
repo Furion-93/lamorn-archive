@@ -4,9 +4,9 @@
 
 struct PropsA036E0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    IdAndGuid mUnk30;  // 0x30
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    IdAndGuid mIdGuid30;  // 0x30
 };
 
 void ReadPropsA036E0(PropsA036E0* p, CInputStream& in) __asm__("Fn_7100A036E0");
@@ -22,21 +22,21 @@ void ReadPropsA036E0(PropsA036E0* p, CInputStream& in) __asm__("Fn_7100A036E0");
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD404A843:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x3BB4F34D:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk30 = tmp;  // count 1000
+                p->mIdGuid30 = tmp;  // count 1000
             }
             break;  // count 1000
         default:

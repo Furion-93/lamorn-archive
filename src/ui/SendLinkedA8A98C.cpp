@@ -3,9 +3,9 @@
 // Names are guesses.
 #include "ui/SendStateFrom.h"
 
-struct ObjectTable;
+struct EntityWorld;
 struct WorldObject;
-WorldObject* FindPartner(ObjectTable* world, u32 handle) __asm__(
+WorldObject* FindPartner(EntityWorld* world, u32 handle) __asm__(
     "_Z18FindEntityC5CE49CAP11ObjectTablej");  // 0x71001B3C10, a component 0xC5CE49CA
 
 void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx,
@@ -34,7 +34,7 @@ void PartneredComponent::SendFirst(StateContext* ctx) {
     sender.valid = true;
     memcpy(dst, src, sizeof(sender.ref));
     SendStateFrom(this, state, ctx, &sender);
-    if (WorldObject* partner = FindPartner((ObjectTable*)ctx, mPartner))
+    if (WorldObject* partner = FindPartner((EntityWorld*)ctx, mPartner))
         TellPartnerFirst(partner, ctx);
 }
 
@@ -55,6 +55,6 @@ void SendSecond(PartneredComponent* self, StateContext* ctx) {
     sender.valid = true;
     memcpy(dst, src, sizeof(sender.ref));
     SendStateFrom(self, state, ctx, &sender);
-    if (WorldObject* partner = FindPartner((ObjectTable*)ctx, self->mPartner))
+    if (WorldObject* partner = FindPartner((EntityWorld*)ctx, self->mPartner))
         TellPartnerSecond(partner, ctx);
 }

@@ -7,12 +7,12 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsC76914 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    f32 mUnk10;      // 0x10
-    bool mUnk14;     // 0x14
-    bool mUnk15;     // 0x15
-    bool mUnk16;     // 0x16
-    bool mUnk17;     // 0x17
+    u8 mProps08[0x8];  // 0x08
+    f32 mUnk10;        // 0x10
+    bool mUnk14;       // 0x14
+    bool mUnk15;       // 0x15
+    bool mUnk16;       // 0x16
+    bool mUnk17;       // 0x17
 };
 
 void ReadPropsC76914(PropsC76914* p, CInputStream& in, const LooseDataScope& scope);
@@ -28,7 +28,7 @@ void ReadPropsC76914(PropsC76914* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk16 = ReadBoolHot(in);
             break;
         case 0x880FB17C:
-            ReadProperties450F94(&p->mUnk08, in, scope);
+            ReadProperties450F94(&p->mProps08, in, scope);
             break;
         case 0x6E574E04:
             p->mUnk15 = ReadBoolHot(in);

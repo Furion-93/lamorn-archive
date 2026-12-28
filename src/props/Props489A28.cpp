@@ -11,13 +11,13 @@ void ReadProps489D7C(void* out, CInputStream& in, const LooseDataScope& scope)
 extern const EnumMapEntry kEnum13D4FA8[5] __asm__("g_71013D4FA8");  // 0x71013D4FA8
 
 struct Props489A28 {
-    u8 mUnk00[0x8];  // 0x00
-    u8 mUnk08[0xC];  // 0x08
-    u8 mUnk14;       // 0x14
+    u8 mProps00[0x8];  // 0x00
+    u8 mProps08[0xC];  // 0x08
+    u8 mUnk14;         // 0x14
     u8 _15[0x3];
-    f32 mUnk18;      // 0x18
-    u8 mUnk1C;       // 0x1C
-    bool mUnk1D;     // 0x1D
+    f32 mUnk18;        // 0x18
+    u8 mUnk1C;         // 0x1C
+    bool mUnk1D;       // 0x1D
 };
 
 void ReadProps489A28(Props489A28* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100489A28");
@@ -30,10 +30,10 @@ void ReadProps489A28(Props489A28* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xC21D10D8:
-            ReadProps489D7C(&p->mUnk00, in, scope);
+            ReadProps489D7C(&p->mProps00, in, scope);
             break;
         case 0xDB363A7C:
-            ReadProperties489EAC(&p->mUnk08, in, scope);
+            ReadProperties489EAC(&p->mProps08, in, scope);
             break;
         case 0xA72136EA:
             p->mUnk1D = ReadBoolHot(in);

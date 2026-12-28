@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsA6F218 {
-    StreamGuid mUnk00;  // 0x00
-    u32 mUnk10;         // 0x10
+    StreamGuid mAsset00;  // 0x00
+    u32 mFlags10;         // 0x10
 };
 
 void ReadPropsA6F218(PropsA6F218* p, CInputStream& in);
@@ -20,14 +20,14 @@ void ReadPropsA6F218(PropsA6F218* p, CInputStream& in);
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mAsset00 = tmp;
             }
             break;
         case 0xD58C66C8:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk10 = tmp;
+                p->mFlags10 = tmp;
             }
             break;
         default:

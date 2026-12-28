@@ -9,33 +9,33 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsB72CF4 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    u8 mUnk38[0x20];      // 0x38
-    IdAndGuid mUnk58;     // 0x58
-    u8 mUnk6C[0x8];       // 0x6C
-    IdAndGuid mUnk74;     // 0x74
-    StreamString mUnk88;  // 0x88
-    u8 mUnkA0[0x108];     // 0xA0
-    u8 mUnk1A8[0x108];    // 0x1A8
-    StreamCurve mUnk2B0;  // 0x2B0
-    f32 mUnk2E0;          // 0x2E0
-    f32 mUnk2E4;          // 0x2E4
-    f32 mUnk2E8;          // 0x2E8
-    f32 mUnk2EC;          // 0x2EC
-    f32 mUnk2F0;          // 0x2F0
-    f32 mUnk2F4;          // 0x2F4
-    f32 mUnk2F8;          // 0x2F8
-    f32 mUnk2FC;          // 0x2FC
-    f32 mUnk300;          // 0x300
-    f32 mUnk304;          // 0x304
-    f32 mUnk308;          // 0x308
-    f32 mUnk30C;          // 0x30C
-    f32 mUnk310;          // 0x310
-    f32 mUnk314;          // 0x314
-    f32 mUnk318;          // 0x318
-    f32 mUnk31C;          // 0x31C
-    bool mUnk320;         // 0x320
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    u8 mUnk38[0x20];         // 0x38
+    IdAndGuid mIdGuid58;     // 0x58
+    u8 mProps6C[0x8];        // 0x6C
+    IdAndGuid mIdGuid74;     // 0x74
+    StreamString mString88;  // 0x88
+    u8 mUnkA0[0x108];        // 0xA0
+    u8 mUnk1A8[0x108];       // 0x1A8
+    StreamCurve mCurve2B0;   // 0x2B0
+    f32 mUnk2E0;             // 0x2E0
+    f32 mUnk2E4;             // 0x2E4
+    f32 mUnk2E8;             // 0x2E8
+    f32 mUnk2EC;             // 0x2EC
+    f32 mUnk2F0;             // 0x2F0
+    f32 mUnk2F4;             // 0x2F4
+    f32 mUnk2F8;             // 0x2F8
+    f32 mUnk2FC;             // 0x2FC
+    f32 mUnk300;             // 0x300
+    f32 mUnk304;             // 0x304
+    f32 mUnk308;             // 0x308
+    f32 mUnk30C;             // 0x30C
+    f32 mUnk310;             // 0x310
+    f32 mUnk314;             // 0x314
+    f32 mUnk318;             // 0x318
+    f32 mUnk31C;             // 0x31C
+    bool mUnk320;            // 0x320
 };
 
 void ReadPropsB72CF4(PropsB72CF4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B72CF4");
@@ -51,17 +51,17 @@ void ReadPropsB72CF4(PropsB72CF4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk74 = tmp;
+                p->mIdGuid74 = tmp;
             }
             break;
         case 0xEB9CE6BE:
-            ReadProperties450F94(&p->mUnk6C, in, scope);
+            ReadProperties450F94(&p->mProps6C, in, scope);
             break;
         case 0x52037890:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mIdGuid58 = tmp;
             }
             break;
         case 0xFD8CC293:
@@ -74,7 +74,7 @@ void ReadPropsB72CF4(PropsB72CF4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk300, in, scope);
             break;
         case 0x4D9CDE29:
-            ReadCurveInto(&p->mUnk2B0, in, scope);
+            ReadCurveInto(&p->mCurve2B0, in, scope);
             break;
         case 0x0BFD99CC:
             ReadFloat(&p->mUnk2F8, in, scope);
@@ -98,7 +98,7 @@ void ReadPropsB72CF4(PropsB72CF4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk308, in, scope);
             break;
         case 0xF11870E1:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         case 0x07E70DA8:
             ReadFloat(&p->mUnk30C, in, scope);
@@ -116,7 +116,7 @@ void ReadPropsB72CF4(PropsB72CF4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk320, in, scope);
             break;
         case 0x335A75DB:
-            ReadString(&p->mUnk88, in, scope);
+            ReadString(&p->mString88, in, scope);
             break;
         case 0x47CBFD38:
             ReadFloat(&p->mUnk2EC, in, scope);
@@ -128,7 +128,7 @@ void ReadPropsB72CF4(PropsB72CF4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk31C, in, scope);
             break;
         case 0x7BC110F0:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0xD2AACE70:
             ReadFloat(&p->mUnk2E0, in, scope);

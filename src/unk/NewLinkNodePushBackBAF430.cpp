@@ -3,7 +3,7 @@
 // and prev/next are written once per branch. Names are guesses.
 #include "shapes/NewLinkNodePushBack.h"
 
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");
+extern u8 kHeapTag[] __asm__("g_71013B3A56");
 extern u8 G_71017B8208[] __asm__("g_71017B8208");
 extern u8 G_71017C7FD8[] __asm__("g_71017C7FD8");
 extern u8 G_71017725F8[] __asm__("g_71017725F8");
@@ -13,7 +13,7 @@ LinkNodeIter NewLinkNodePushBackBAF430(ListRaw16* list, const LinkItem* item);
 
 // 0x7100BAF430
 LinkNodeIter NewLinkNodePushBackBAF430(ListRaw16* list, const LinkItem* item) {
-    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)G_71013B3A56, nullptr);
+    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
     n->vtable = G_71017B8208;
     n->prev = nullptr;
     n->next = nullptr;
@@ -46,7 +46,7 @@ LinkNodeIter NewLinkNodePushBackBAF430(ListRaw16* list, const LinkItem* item) {
 LinkNodeIter NewLinkNodePushBack54AE34(ListRaw16* list, const LinkItem* item) __asm__("Fn_710054AE34");
 // 0x710054AE34
 LinkNodeIter NewLinkNodePushBack54AE34(ListRaw16* list, const LinkItem* item) {
-    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)G_71013B3A56, nullptr);
+    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
     n->vtable = G_71017C7FD8;
     n->prev = nullptr;
     n->next = nullptr;
@@ -79,7 +79,7 @@ LinkNodeIter NewLinkNodePushBack54AE34(ListRaw16* list, const LinkItem* item) {
 LinkNodeIter NewLinkNodePushBack8B63B0(ListRaw16* list, const LinkItem* item) __asm__("Fn_71008B63B0");
 // 0x71008B63B0
 LinkNodeIter NewLinkNodePushBack8B63B0(ListRaw16* list, const LinkItem* item) {
-    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)G_71013B3A56, nullptr);
+    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
     n->vtable = G_71017725F8;
     n->prev = nullptr;
     n->next = nullptr;

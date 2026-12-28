@@ -1,6 +1,7 @@
 // Two arrays with inline storage and a heap fallback, moved: the inline elements are copied one by one
 // and the source is cleared. Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 #include "util/Opaque.h"
 
 template <typename T, int N>
@@ -71,8 +72,6 @@ SmallArrayPair90BB78::SmallArrayPair90BB78(SmallArrayPair90BB78& o) {  // hot
 
     mUnkF8 = o.mUnkF8;
 }
-
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 struct SmallArrayPairInit5FB1EC {
     SmallArray<u32, 0x21> mA;  // 0x00

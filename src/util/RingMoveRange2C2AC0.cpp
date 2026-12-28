@@ -6,8 +6,6 @@
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 struct Plain {
     u32 w[15];
 };

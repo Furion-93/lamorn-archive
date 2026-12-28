@@ -19,7 +19,11 @@ HOLDER(NewSoundStates, "Fn_71008B5518")
 HOLDER(NewPlayers, "Fn_71008B5428")
 HOLDER(NewVoices, "Fn_71008B53B0")
 
-struct AudioEngine;
+// the part of the engine used here (include/audio/AudioEngine.h)
+struct AudioEngine {
+    u8 unk000[8];
+    u32 mOutputRate;  // 0x008, Hz
+};
 extern AudioEngine* gAudioEngine;  // 0x7101850DF8
 
 NewChannels MakeAudioChannels() __asm__("Fn_71008B4D80");                // 0x71008B4D80
@@ -44,7 +48,7 @@ s8 GetOutputMode(AudioEngine* engine) __asm__("_ZN11AudioEngine13GetOutputModeEv
 void SetFadeMode(u8* fade, s8 mode) __asm__("Fn_71008B4D6C");            // 0x71008B4D6C
 void InitVoices(s32 count) __asm__("Fn_71008B4F60");                     // 0x71008B4F60
 
-void InitFade(u8* fade, u32 channels, void* device) __asm__("_Z10Init8B6C3CP9Obj8B6C3Cmm");  // 0x71008B6C3C
+void InitFade(u8* fade, u32 sampleRate, void* device) __asm__("_Z10Init8B6C3CP9Obj8B6C3Cmm");  // 0x71008B6C3C
 struct AudioSlot;
 void ConstructAudioSlot(AudioSlot* slot) __asm__("_Z10Init8B4B90P9Obj8B4B90");  // 0x71008B4B90
 
@@ -100,8 +104,8 @@ void InitAudio(u32 altRenderer) {
         OpenRenderer(gAudioEngine);
     u64 bufferSize = 0x1400000;
     SetAudioPlayers(MakeAudioPlayers(&bufferSize));
-    u32 channels = *(u32*)((u8*)gAudioEngine + 8);
-    InitFade(gAudioFadeState, channels, GetOutputDevice(gAudioEngine));
+    u32 sampleRate = gAudioEngine->mOutputRate;
+    InitFade(gAudioFadeState, sampleRate, GetOutputDevice(gAudioEngine));
     SetFadeMode(gAudioFadeState, GetOutputMode(gAudioEngine));
     gDopplerScale = 1.0f;
     gSpeedOfSound = 914.0f;

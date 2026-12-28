@@ -3,6 +3,7 @@
 // and is only listed here where the class has its own copy right after GetType. Text and
 // InputGraphParamCurve return a different hash there. Class names come from the decoded UI types
 // (tools/assets/known); all names are guesses. Classes with a source file of their own define theirs there.
+#include "game/ComponentTypes.h"
 #include "types.h"
 
 class CAnimationPlayerComponent {
@@ -11,10 +12,10 @@ public:
     u32 GetClassType() const;  // 0x7100FC71B0
 };
 u32 CAnimationPlayerComponent::GetType() const {
-    return 0xB85D6790;
+    return kTypeAnimationPlayer;
 }
 u32 CAnimationPlayerComponent::GetClassType() const {
-    return 0xB85D6790;
+    return kTypeAnimationPlayer;
 }
 
 class CAreaCompletionCounterComponent {
@@ -79,10 +80,10 @@ public:
     u32 GetClassType() const;  // 0x7100EC9BE0
 };
 u32 CEmptyGroupComponent::GetType() const {
-    return 0xD645278A;
+    return kTypeEmptyGroup;
 }
 u32 CEmptyGroupComponent::GetClassType() const {
-    return 0xD645278A;
+    return kTypeEmptyGroup;
 }
 
 class CEntity {
@@ -91,10 +92,10 @@ public:
     u32 GetClassType() const;  // 0x7100E8DD48
 };
 u32 CEntity::GetType() const {
-    return 0x749749F1;
+    return kTypeEntity;
 }
 u32 CEntity::GetClassType() const {
-    return 0x749749F1;
+    return kTypeEntity;
 }
 
 class CEnumToFloatComponent {
@@ -159,10 +160,10 @@ public:
     u32 GetClassType() const;  // 0x7100F23C9C
 };
 u32 CInputBindingSetComponent::GetType() const {
-    return 0x7CDFBC83;
+    return kTypeInputBindingSet;
 }
 u32 CInputBindingSetComponent::GetClassType() const {
-    return 0x7CDFBC83;
+    return kTypeInputBindingSet;
 }
 
 class CInputGraphCurveComponent {
@@ -287,10 +288,10 @@ public:
     u32 GetClassType() const;  // 0x710101628C
 };
 u32 CLayoutListComponent::GetType() const {
-    return 0x2C4F2D31;
+    return kTypeLayoutList;
 }
 u32 CLayoutListComponent::GetClassType() const {
-    return 0x2C4F2D31;
+    return kTypeLayoutList;
 }
 
 class CMenuItemVariantComponent {
@@ -311,10 +312,10 @@ public:
     u32 GetClassType() const;  // 0x71010190B8
 };
 u32 CMoviePlayerComponent::GetType() const {
-    return 0xBFF963D2;
+    return kTypeMoviePlayer;
 }
 u32 CMoviePlayerComponent::GetClassType() const {
-    return 0xBFF963D2;
+    return kTypeMoviePlayer;
 }
 
 class COptionComponent {
@@ -346,7 +347,7 @@ public:
     u32 GetType() const;       // 0x7100FEE504
 };
 u32 CRowLogicComponent::GetType() const {
-    return 0x10EA9EC8;
+    return kTypeRowLogic;
 }
 
 class CRumbleFilePlayerComponent {
@@ -367,10 +368,10 @@ public:
     u32 GetClassType() const;  // 0x7100F464CC
 };
 u32 CRumblePlayerComponent::GetType() const {
-    return 0x224F782C;
+    return kTypeRumblePlayer;
 }
 u32 CRumblePlayerComponent::GetClassType() const {
-    return 0x224F782C;
+    return kTypeRumblePlayer;
 }
 
 class CSceneReadyTriggerComponent {
@@ -391,10 +392,10 @@ public:
     u32 GetClassType() const;  // 0x7100FB6468
 };
 u32 CSliderBarComponent::GetType() const {
-    return 0xAD2098FA;
+    return kTypeSliderBar;
 }
 u32 CSliderBarComponent::GetClassType() const {
-    return 0xAD2098FA;
+    return kTypeSliderBar;
 }
 
 class CSliderBarLinkComponent {
@@ -411,10 +412,10 @@ public:
     u32 GetClassType() const;  // 0x71010154D4
 };
 u32 CSoundEmitterComponent::GetType() const {
-    return 0xFDD83489;
+    return kTypeSoundEmitter;
 }
 u32 CSoundEmitterComponent::GetClassType() const {
-    return 0xFDD83489;
+    return kTypeSoundEmitter;
 }
 
 class CSoundEmitterConfigComponent {
@@ -435,10 +436,10 @@ public:
     u32 GetClassType() const;  // 0x7100FB65FC
 };
 u32 CSpriteComponent::GetType() const {
-    return 0xD8726471;
+    return kTypeSpriteComponent;
 }
 u32 CSpriteComponent::GetClassType() const {
-    return 0xD8726471;
+    return kTypeSpriteComponent;
 }
 
 class CStateMachineComponent {
@@ -447,10 +448,10 @@ public:
     u32 GetClassType() const;  // 0x7101017D48
 };
 u32 CStateMachineComponent::GetType() const {
-    return 0x8832EA4D;
+    return kTypeStateMachine;
 }
 u32 CStateMachineComponent::GetClassType() const {
-    return 0x8832EA4D;
+    return kTypeStateMachine;
 }
 
 class CSystemStateWatcher {
@@ -471,10 +472,10 @@ public:
     u32 GetClassType() const;  // 0x71013410C4
 };
 u32 CTabSwitchActionsComponent::GetType() const {
-    return 0x6E91F2AF;
+    return kTypeTabSwitchActions;
 }
 u32 CTabSwitchActionsComponent::GetClassType() const {
-    return 0x6E91F2AF;
+    return kTypeTabSwitchActions;
 }
 
 class CTextComponent {
@@ -483,7 +484,7 @@ public:
     u32 GetClassType() const;  // 0x710101FE70
 };
 u32 CTextComponent::GetType() const {
-    return 0x38ACAAF1;
+    return kTypeText;
 }
 u32 CTextComponent::GetClassType() const {
     return 0x47F1169B;

@@ -4,12 +4,12 @@
 
 struct LooseDataScope;
 void Fn_71004BC9B4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004BC9B4");
-void Fn_710087A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
+void ReadSharedList87A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
 
 struct Props897584 {
     u8 _00[0x8];
     u8 mUnk08[0xD0];  // 0x08
-    u8 mUnkD8[0x1];   // 0xD8
+    u8 mListD8[0x1];  // 0xD8
 };
 
 void ReadProps897584(Props897584* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100897584");
@@ -25,7 +25,7 @@ void ReadProps897584(Props897584* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004BC9B4(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0xDABFCFC9:
-            Fn_710087A3A0(&p->mUnkD8, in, scope);  // count 1000
+            ReadSharedList87A3A0(&p->mListD8, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

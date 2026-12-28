@@ -146,6 +146,9 @@ int main(int, char**) {
     fs::CloseFile(f);
     // the state before the run's first change is kept next to the save folder, once per run
     std::ofstream(base / "saves/old.bin", std::ios::binary) << "before";
+    sfs::create_directories(base / "saves_backup");  // with the copy of the run before, and one that was cut off
+    std::ofstream(base / "saves_backup/old.bin.last", std::ios::binary) << "the run before";
+    std::ofstream(base / "saves_backup/old.bin.last.part", std::ios::binary) << "the r";
     for (const char* text2 : {"first!", "second"}) {
         CHECK(fs::OpenFile(&f, "user:/old.bin", 6).IsSuccess());
         CHECK(fs::WriteFile(f, 0, text2, 6, nn::fs::WriteOption{1}).IsSuccess());
@@ -157,6 +160,9 @@ int main(int, char**) {
         CHECK(kept == "before");
     }
     CHECK(port::saves::Dated(base / "saves_backup", "old.bin").size() == 1);
+    CHECK(!sfs::exists(base / "saves_backup/old.bin.last.part"));
+    std::error_code none;
+    CHECK(!port::saves::CopyOver(base / "saves/none", base / "saves_backup/old.bin.last", none) && none && sfs::file_size(base / "saves_backup/old.bin.last") == 6);
     CHECK(fs::DeleteFile("user:/old.bin").IsSuccess());
     CHECK(fs::DeleteFile("user:/slot/s.bin").IsSuccess());
     CHECK(fs::DeleteFile("user:/slot/s.bin").mValue == fs::ResultPathNotFound().mValue);

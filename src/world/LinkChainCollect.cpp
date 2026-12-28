@@ -1,5 +1,5 @@
 // Collects the handles of a chain of linked 0x5453C979 objects (depth first). Names are guesses.
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
 
 struct LinkChainState {
     u8 unk000[0x7B3];
@@ -12,18 +12,19 @@ struct LinkChainNode {
     s32 mLinkCount;          // 0x40
     u32 mLinks[1];           // 0x44, handles
 
-    void Collect(ObjectTable* world, s32* out) const;  // 0x71000C38B0
+    void Collect(EntityWorld* world, s32* out) const
+        __asm__("_ZNK13LinkChainNode7CollectEP11ObjectTablePi");  // 0x71000C38B0
 };
 
 // out[0] counts the handles in out[1..]
 // 0x71000C38B0
-void LinkChainNode::Collect(ObjectTable* world, s32* out) const {
+void LinkChainNode::Collect(EntityWorld* world, s32* out) const {
     for (const u32* it = mLinks; it != mLinks + mLinkCount; ++it) {
         u32 handle = *it;
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
-        WorldObject* obj = world->mSlots[handle & 0x1FFFF].mObject;
-        if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2 || obj->GetTypeHash() != 0x5453C979)
+        EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
+        if (!obj || obj->mHandle != handle || !IsAlive(obj) || obj->GetTypeId() != 0x5453C979)
             continue;
         const LinkChainNode* node = (const LinkChainNode*)obj;
         if (!node->mState || !node->mState->mEnabled)

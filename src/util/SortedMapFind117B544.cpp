@@ -9,7 +9,7 @@ struct Value {
     u32 a, b, c;
 };
 
-struct Map117B544 {
+struct Map {
     s32 mCount;      // 0x00
     u32* mKeys;      // 0x08
     u8 _10[8];
@@ -19,7 +19,7 @@ struct Map117B544 {
 };
 
 // 0x710117B544
-Value* Map117B544::Find(const u32* key) {
+Value* Map::Find(const u32* key) {
     const u32* it = FindSortedU32(mKeys, mKeys + mCount, key);
     const u32* end = mKeys + mCount;
     s64 index = it - mKeys;

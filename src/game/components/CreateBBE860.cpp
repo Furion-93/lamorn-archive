@@ -5,9 +5,7 @@
 extern const u8 kRoomRefComponentVtable[] __asm__("g_71017DA5F0");  // 0x71017DA5F0
 
 struct alignas(64) RoomRefComponent : Component {
-    explicit RoomRefComponent(ComponentCreateDesc* desc) : Component(desc) {
-        vtable = kRoomRefComponentVtable;
-    }
+    explicit RoomRefComponent(ComponentCreateDesc* desc) : Component(desc, kRoomRefComponentVtable) {}
 
     s32 mWantedCount = 0;  // 0x38, by how many the room is wanted
     u32 mUnk3C = 0;        // 0x3C
@@ -31,5 +29,5 @@ RoomRefComponent* CreateRoomRefComponent(ComponentCreateDesc* desc)
 
 // 0x7100BBE860
 RoomRefComponent* CreateRoomRefComponent(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(RoomRefComponent))) RoomRefComponent(desc);
+    return new (ComponentAlloc(desc->arena, sizeof(RoomRefComponent))) RoomRefComponent(desc);  // count 100000 // inline ComponentAlloc
 }

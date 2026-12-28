@@ -9,13 +9,13 @@ SboEE9D10* EraseSbo(SboVec5CA964* v, SboEE9D10* first, SboEE9D10* last)
 ZipSbo UniqueZip(ZipSbo first, ZipSbo last) __asm__("_Z15UniqueZip5CBEE06ZipSboS_");  // 0x71005CBEE0
 
 // the predicate: whether the entry's key is in a sorted key range (out of line)
-struct KeyLessEE9D10 {
+struct KeyLess {
     u8 mUnused;
 };
 struct ZipContainsPred {
     ZipSbo* first;
     ZipSbo* last;
-    KeyLessEE9D10* comp;
+    KeyLess* comp;
 };
 bool ZipContainsCall(const ZipContainsPred* pred, const ZipSbo* entry) __asm__("Fn_7100EE9D88");  // 0x7100EE9D88
 
@@ -162,7 +162,8 @@ void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV)
 }
 
 void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* middleVal, u32* last,
-                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLessEE9D10 comp);  // 0x71005CC390
+                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLess comp)
+    __asm__("_Z16MergeNoBufEE9D10PjP9SboEE9D10S_S1_S_S1_ll13KeyLessEE9D10");  // 0x71005CC390
 
 // keys and values appended unsorted after a sorted prefix of mSorted entries
 struct SortedZipSet {
@@ -195,7 +196,7 @@ void SortZipSet(SortedZipSet* set) {  // hot
         ZipSbo begin = {keys, set->mValues.mData};  // cold
         ZipSbo mid = {begin.key + set->mSorted, begin.value + set->mSorted};  // cold
         ZipSbo end = {keys + n, set->mValues.mData + set->mValues.mCount};  // cold
-        KeyLessEE9D10 comp;  // cold
+        KeyLess comp;  // cold
         ZipContainsPred pred = {&begin, &mid, &comp};  // cold
         ZipSbo newEnd;  // cold
         [[clang::noinline]] newEnd = RemoveIfZip5CC120(&mid, &end, &pred);  // cold

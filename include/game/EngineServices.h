@@ -3,6 +3,7 @@
 // SharedGameState in GameHelpers.cpp). Only the fields seen so far
 // (UpdateTimers 0x710018FBF0, PumpJobs 0x710011B094); names are guesses.
 #include "game/DeferredRelease.h"
+#include "memory/GameMemory.h"
 
 class JobBase;  // jobs/Job.h
 class JobBatch;
@@ -42,9 +43,5 @@ struct EngineServices {
     JobBase* mJobs;                   // 0x18, queued once per step (PumpJobs)
 };
 extern EngineServices* gEngineServices;  // 0x71018745E8
-
-// the game memory allocator's free (AllocGameMemory 0x71000FB750); src/auto thunks call it by its
-// placeholder name
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 
 void ReleaseSharedState();  // 0x7100DFF750, the last user destroys gEngineServices

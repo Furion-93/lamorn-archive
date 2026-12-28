@@ -10,13 +10,17 @@
 #include "graph/FloatNode.h"
 #include "util/FastMath.h"
 
-// Names a value: a place in one of the tables of GraphContext, in floats
+// Names a value: its type and a place in one of the tables of GraphContext, in floats
 struct ValueRef {
-    enum : u32 { kIndexMask = 0x7FF, kTableShift = 26, kTableMask = 7, kIsSet = 1u << 30 };
+    enum : u32 { kIndexMask = 0x7FF, kTypeShift = 21, kTypeMask = 0x1F, kTableShift = 26, kTableMask = 7 };
+    enum : u32 { kIsSet = 1u << 30 };
+    enum Types : u32 { kFloat = 1, kInt = 2, kVec3 = 3, kVec4 = 4, kColor = 5 };  // by their sizes
+    enum Tables : u32 { kEffectValues = 0, kParticleValues = 2, kPointValues = 4 };
 
     bool IsSet() const { return (mBits & kIsSet) != 0; }
     u32 Index() const { return mBits & kIndexMask; }
     u32 Table() const { return (mBits >> kTableShift) & kTableMask; }
+    u32 Type() const { return (mBits >> kTypeShift) & kTypeMask; }
     bool IsInFirstTable() const { return (mBits & (kTableMask << kTableShift)) == 0; }
 
     f32* In(f32* table) const { return table + Index(); }

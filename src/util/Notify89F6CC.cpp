@@ -2,10 +2,8 @@
 // while the object is alive, hands it with the 0x30-byte settings of +0x20 (or a default tag) and
 // the key to Fn_710089F95C; then drops the strong handle again (SharedHandle's release inline, as in
 // UseLockedBEB374.cpp). Names are guesses.
+#include "util/Bytes.h"
 #include "util/SharedHandle.h"
-
-// called, not expanded, in the original
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
 struct Handle {
     SharedControl* mControl;  // 0x00

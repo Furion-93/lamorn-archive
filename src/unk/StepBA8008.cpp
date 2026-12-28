@@ -6,6 +6,7 @@
 // which is returned. Without constant hoisting the LCG factor is built in both paths, like the
 // original. Names are guesses.
 #include "types.h"
+#include "util/Random.h"
 
 struct Script;
 struct Context {
@@ -71,14 +72,14 @@ Sink* Step(Script* self, void* a1) {  // hot
     s8* op = self->mCursor + 8;  // warm
     if (*op != 2) {  // warm
         Prepare(self, a1, self);  // warm
-        self->mRandom = self->mRandom * 0x41C64E6D + 0x3039;  // warm
+        self->mRandom = StepRandom(self->mRandom);  // warm
         self->mCursor = op;  // warm
         g_71017B3270[*op](self, op);  // warm
         return nullptr;
     }
     bool report = self->mOwner->mReport;  // warm 50
     Prepare(self, a1, self);  // warm 50
-    self->mRandom = self->mRandom * 0x41C64E6D + 0x3039;  // warm 50
+    self->mRandom = StepRandom(self->mRandom);  // warm 50
     self->mCursor = op;  // warm 50
     g_71017B3270[*op](self, op);  // warm 50
     if (!report)  // warm 50

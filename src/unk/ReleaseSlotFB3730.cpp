@@ -14,7 +14,7 @@ struct TableEntry {
     bool mActive;  // 0x04
 };
 
-struct SlotFB3730 {
+struct Slot {
     s32 mId;      // 0x00
     u8 unk04[0x24];
     u32 mUnk28;   // 0x28
@@ -22,8 +22,9 @@ struct SlotFB3730 {
     s32 mIndex;   // 0x30
 };
 
-struct SlotOwnerFB3730 {
-    void ReleaseSlot(void* ctx, SlotFB3730* slot);  // 0x7100FB3730
+struct SlotOwner {
+    void ReleaseSlot(void* ctx, Slot* slot)
+        __asm__("_ZN15SlotOwnerFB373011ReleaseSlotEPvP10SlotFB3730");  // 0x7100FB3730
 
     u8 unk000[0xA8];
     u32 mSenderId;  // 0xA8
@@ -33,7 +34,7 @@ struct SlotOwnerFB3730 {
 
 // (index[array] spelling: the original loads the index before the table pointer)
 // 0x7100FB3730
-void SlotOwnerFB3730::ReleaseSlot(void* ctx, SlotFB3730* slot) {
+void SlotOwner::ReleaseSlot(void* ctx, Slot* slot) {
     if (slot->mId == -1 || slot->mIndex == -1)
         return;
     if (Sender* s = FindSender(ctx, mSenderId))

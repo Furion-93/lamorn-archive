@@ -1,6 +1,7 @@
 // Reads the render states of a part of a material (Fn_710032D770) from a stream. A mask says which groups of states
 // follow; the others keep their defaults. The result is a RenderStateBlock (render/RenderStateBlock.h), and what
 // each group is for is known from FlushStates7BF50.cpp, which hands them to NVN. Names are guesses.
+#include "math/Types.h"
 #include "stream/ReadLongHot.h"
 
 struct TypeTag {};  // which type to read, for the readers of single numbers
@@ -119,11 +120,8 @@ struct Viewports {
 };
 void ReadViewports(Viewports* out, CInputStream& in) __asm__("Fn_710032F560");  // 0x710032F560
 
-struct FloatVec4 {
-    f32 x, y, z, w;
-};
-static const FloatVec4 kZeroW1 = {0.0f, 0.0f, 0.0f, 1.0f};
-FloatVec4 ReadFloatVec4(CInputStream& in) __asm__("Fn_710032F130");  // 0x710032F130
+static const Vec4 kZeroW1 = {0.0f, 0.0f, 0.0f, 1.0f};
+Vec4 ReadFloatVec4(CInputStream& in) __asm__("Fn_710032F130");  // 0x710032F130
 
 struct RasterState {
     u32 mDepthClip = gDefaultDepthClip;  // 0: depths are clamped, not clipped
@@ -172,7 +170,7 @@ struct MaskedDesc32EBA4 {
     ColorMask mColorMask;           // 0xA0
     Viewports mViewports;           // 0xA4
     u32 mPolygonMode = 1;           // 0xE8, 0: only the lines
-    FloatVec4 mUnkEC = kZeroW1;     // 0xEC
+    Vec4 mUnkEC = kZeroW1;          // 0xEC
     f32 mUnkFC = 1.0f;              // 0xFC
     u32 mUnk100 = 0;                // 0x100
     RasterState mRaster;            // 0x104

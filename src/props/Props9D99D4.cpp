@@ -6,18 +6,18 @@ void Fn_71005489CC(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9D99D4 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];      // 0x08
-    StreamCurve mUnk10;  // 0x10
-    f32 mUnk40;          // 0x40
-    f32 mUnk44;          // 0x44
-    f32 mUnk48;          // 0x48
-    f32 mUnk4C;          // 0x4C
-    f32 mUnk50;          // 0x50
-    f32 mUnk54;          // 0x54
-    bool mUnk58;         // 0x58
-    bool mUnk59;         // 0x59
-    bool mUnk5A;         // 0x5A
-    bool mUnk5B;         // 0x5B
+    u8 mUnk08[0x8];        // 0x08
+    StreamCurve mCurve10;  // 0x10
+    f32 mUnk40;            // 0x40
+    f32 mUnk44;            // 0x44
+    f32 mUnk48;            // 0x48
+    f32 mUnk4C;            // 0x4C
+    f32 mUnk50;            // 0x50
+    f32 mUnk54;            // 0x54
+    bool mUnk58;           // 0x58
+    bool mUnk59;           // 0x59
+    bool mUnk5A;           // 0x5A
+    bool mUnk5B;           // 0x5B
 };
 
 void ReadProps9D99D4(Props9D99D4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D99D4");
@@ -54,7 +54,7 @@ void ReadProps9D99D4(Props9D99D4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk54, in, scope);
             break;
         case 0xE0950A7D:
-            ReadCurveInto(&p->mUnk10, in, scope);
+            ReadCurveInto(&p->mCurve10, in, scope);
             break;
         case 0xFB3BD552:
             ReadFloat(&p->mUnk4C, in, scope);

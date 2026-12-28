@@ -24,7 +24,8 @@ static inline f32 SqrtMasked(f32 x) {
 class RandomInCylinderNode {
 public:
     virtual void Unk00();
-    bool Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outDir);  // 0x7100E22364
+    bool Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outDir)
+        __asm__("_ZN20RandomInCylinderNode8EvaluateEP12GraphContextiP4Vec3S3_");  // 0x7100E22364
 
     u8 unk08[0x10];
     GraphNode* mRadius;    // 0x18

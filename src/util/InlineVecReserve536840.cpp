@@ -13,18 +13,18 @@ struct InlineVec4 {
     u32* data;      // 0x18
 };
 
-void ArenaAlloc536840(InlineVec4* vec, void** out, size_t size) __asm__("Fn_71005368D0");  // 0x71005368D0
+void ArenaAlloc(InlineVec4* vec, void** out, size_t size) __asm__("Fn_71005368D0");  // 0x71005368D0
 
-void InlineVecReserve536840(InlineVec4* vec, u64 count)
+void InlineVecReserve(InlineVec4* vec, u64 count)
     __asm__("_Z22InlineVecReserve536840P17InlineVec4_536840m");  // 0x7100536840
 
 // 0x7100536840
-void InlineVecReserve536840(InlineVec4* vec, u64 count) {  // hot 100000
+void InlineVecReserve(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
     if (n <= (u64)(s64)vec->capacity)
         return;
     void* buf;
-    ArenaAlloc536840(vec, &buf, n * sizeof(u32));
+    ArenaAlloc(vec, &buf, n * sizeof(u32));
     u32* old = vec->data;
     if (vec->size != 0) {
         u32* dst = (u32*)buf;  // cold

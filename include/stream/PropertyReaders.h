@@ -3,6 +3,7 @@
 // of its value and the value). The loaders in src/props call these; each reads one value at the stream's position.
 // Names are guesses, a label or a comment says which function of the game it is.
 #include "stream/ReadHot.h"
+#include "stream/ReadRare.h"
 #include "stream/StreamGuid.h"
 
 struct LooseDataScope;
@@ -29,6 +30,14 @@ struct StreamVec4 {
         mZ = z;
         mW = w;
     }
+    // the last number is stored first
+    void CopyLastFirst(const StreamVec4& o) {
+        f32 z = o.mZ, w = o.mW;
+        mW = w;
+        mX = o.mX;
+        mY = o.mY;
+        mZ = z;
+    }
 };
 
 // a reference to an object by its number and its GUID (src/stream/ReadIdGuid16D604.cpp)
@@ -37,6 +46,12 @@ struct IdAndGuid {
     StreamGuid mGuid;  // 0x04
 };
 static_assert(sizeof(IdAndGuid) == 0x14);
+
+[[gnu::always_inline, gnu::nodebug]] inline void CopyByWord(IdAndGuid* to, const IdAndGuid& from) {
+    reinterpret_cast<u64*>(to)[0] = reinterpret_cast<const u64*>(&from)[0];
+    reinterpret_cast<u64*>(to)[1] = reinterpret_cast<const u64*>(&from)[1];
+    reinterpret_cast<u32*>(to)[4] = reinterpret_cast<const u32*>(&from)[4];
+}
 
 // a string of the shared string table (util/StringTable3E41D0.h)
 struct StreamString {

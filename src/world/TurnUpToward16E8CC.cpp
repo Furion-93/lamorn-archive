@@ -7,26 +7,19 @@
 // every executed mutant differs (11 strongly, 8 weakly).
 #include <arm_neon.h>
 
+#include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/Vectors.h"
 #include "util/FastMath.h"
 
 extern "C" f32 acosf(f32);
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Quat {
-    f32 w, x, y, z;
-};
-
 // SetPose17487C's types (src/world/SetPose17487C.cpp)
-struct Vec3f {
-    f32 x, y, z;
-};
 struct Vec3d {
     f64 x, y, z;
 };
@@ -39,15 +32,9 @@ struct PoseOwner {
     u8 unk50[0x120 - 0x50];
     Vec3d mOrigin;  // 0x120
 };
-void SetPose(PoseOwner* self, const Vec3f* pos, const Quat* rot, u32 ownOnly) __asm__(
+void SetPose(PoseOwner* self, const Vec3* pos, const Quat* rot, u32 ownOnly) __asm__(
     "_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");  // 0x710017487C
 
-// the shortest rotation from `from` to `to`
-Quat RotationBetween(const Vec3* from, const Vec3* to) __asm__("Fn_71001EE140");
-
-extern const f32 kSegmentEpsilon;                    // 0x71013BE960, 1e-28
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");  // 0x71013BE4D4, 57.2958
-extern const f32 kGraphDegToRad;                     // 0x71013BEF24
 extern const f32 kDotEps __asm__("g_71013BEEAC");    // 0x71013BEEAC, 1e-5
 
 // two function-local statics (cos 2.5 degrees and its opposite) and their guards
@@ -92,35 +79,6 @@ inline f32 GuardedStatic(f32* v, u64* guard, f32 (*init)()) {
     return *v;
 }
 
-inline bool Finite(f32 x) { return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0; }
-
-inline bool CanNormalize(const Vec3& v) {
-    return Finite(v.x) && Finite(v.y) && Finite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
-}
-
-// a unit vector, or zero when the vector is not finite or too short (as in RotateTowardLimited)
-inline Vec3 SafeNormalized(const Vec3& v) {
-    if (!CanNormalize(v))
-        return {0.0f, 0.0f, 0.0f};
-    float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    q = vmulxq_lane_f32(q, e, 0);
-    return {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
-}
-
-inline Quat FromAxisAngle(const Vec3& axis, f32 angle) {
-    f32 half = angle * 0.5f;
-    f32 c = cosf(half);
-    f32 s = sinf(half);
-    return {c, axis.x * s, axis.y * s, axis.z * s};
-}
-
 // the rotation from `from` to `to`, limited to maxAngle
 inline Quat RotationLimited(const Vec3* from, const Vec3* to, f32 maxAngle) {
     Quat q = RotationBetween(from, to);
@@ -128,7 +86,7 @@ inline Quat RotationLimited(const Vec3* from, const Vec3* to, f32 maxAngle) {
     c = c - 1.0f >= 0.0f ? 1.0f : c;
     if (maxAngle >= acosf(c) * 2.0f)
         return q;
-    return FromAxisAngle(SafeNormalized({q.x, q.y, q.z}), maxAngle);
+    return vec::FromAxisAngle(vec::SafeNormalized({q.x, q.y, q.z}), maxAngle);
 }
 
 // row major rotation matrix of a {w, x, y, z} quaternion
@@ -170,7 +128,7 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
         return;
     if (dot <= kMinDot || __builtin_fabsf(kMinDot - dot) < kDotEps)
         return;
-    f32 angle = *rate * kRadToDeg * dt * kGraphDegToRad;
+    f32 angle = *rate * kRadToDeg * dt * kDegToRad;
     Quat turn = RotationLimited(&up, dir, angle);
 
     // the turn's axis in the pose's own frame, then pose * turn
@@ -186,15 +144,15 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     f32 inv = FastRsqrt(nx * nx + ny * ny + nz * nz + nw * nw);
     // the pose's position and rotation side by side on the stack, as in the original
     struct {
-        Vec3f rel;
+        Vec3 rel;
         Quat rot;
     } out;
     Quat& rot = out.rot;
     rot = {nw * inv, nx * inv, ny * inv, nz * inv};
 
     EntityBase* e;
-    if (self->mHandle == 0xFFFFFFFF || !(e = world->mEntries[self->mHandle & 0x1FFFF].mEntity) ||
-        e->mHandle != self->mHandle || (e->mFlags & 6) != 2)
+    if (self->mHandle == kNullHandle || !(e = world->mEntries[SlotOf(self->mHandle)].mEntity) ||
+        e->mHandle != self->mHandle || !IsAlive(e))
         e = nullptr;
     MatrixOwner* owner = e ? (MatrixOwner*)e->mParams : nullptr;
     Rot33 n = RotationOf(rot);

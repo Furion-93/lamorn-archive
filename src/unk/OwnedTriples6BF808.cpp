@@ -1,12 +1,7 @@
 // Destructor body of an object with a heap array of 0x48-byte records that own three objects each
 // (destroyed last first, pointer cleared before the call) and a loose heap buffer. Names are guesses.
 #include "util/Heap.h"
-
-class OwnedObject {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 struct OwnedPtr {
     OwnedObject* mPtr;

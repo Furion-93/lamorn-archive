@@ -2,8 +2,8 @@
 // InitId (-1, same name), three 20-byte ids reset to the shared default, two factors (4.0, 0.35)
 // and a cleared halfword at +0x70. Names are guesses.
 #include "util/DefaultId20.h"
+#include "util/EmptyText.h"
 
-extern const char g_71013A57F2[];  // 0x71013A57F2
 void InitId(void* id, s32 value, const char* name) __asm__("Fn_71005C6904");  // 0x71005C6904
 
 struct Settings {
@@ -27,10 +27,10 @@ void InitSettings(Settings* s) __asm__("_Z19InitSettings124F830P15Settings124F83
 void InitSettings(Settings* s) {
     s->mUnk00 = 0;
     s->mUnk08 = 0;
-    s->mName = g_71013A57F2;
+    s->mName = kEmptyText;
     s->mUnk18 = 0;
     s->mUnk20 = 0;
-    InitId(&s->mId, -1, g_71013A57F2);
+    InitId(&s->mId, -1, kEmptyText);
     s->mIdA = kDefaultId20;
     s->mIdB = kDefaultId20;
     s->mFactorA = 4.0f;

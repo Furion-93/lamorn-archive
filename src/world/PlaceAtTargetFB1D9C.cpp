@@ -9,29 +9,24 @@
 // there, gives the sizes of the arguments on the stack.
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
+#include "math/Functions.h"
 #include "ui/Component.h"
 #include "world/GroundCast.h"
 #include "world/PointVec2E0CA4.h"
 
 extern const AudioVec3 kZero __asm__("g_71013BFA7C");  // 0x71013BFA7C
 extern const f32 kAboveGround __asm__("g_71013BE530");  // 0x71013BE530, 0.002
-extern const f32 kDegToRad __asm__("g_71013BEF24");     // 0x71013BEF24
 
 // by its type or by its slope
 bool IsFloor(const phys::Surface* surface, const AudioVec3* normal)
     __asm__("_Z21PassesThreshold8CDD40PKjPK11Value8CDD40");  // 0x71008CDD40
 
-struct Dir2 {
-    f32 x, y;
-};
-bool WithinAngle2D(const Dir2& a, const Dir2& b, const f32& angle);  // 0x71006CE0D4
-
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
+bool WithinAngle2D(const Vec2& a, const Vec2& b, const f32& angle);  // 0x71006CE0D4
 
 static constexpr u32 kRedirectClass = 0xED02DE02;  // a component that names another entity to be taken instead
 
-EntityBase* FindAlive(void* table, u64 handle) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
+EntityBase* FindAliveEntity(void* table, u64 handle)
+    __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
 EntityBase* CastToEntity(EntityBase* object) __asm__("Fn_71008E5654");
 EntityBase* CastToRedirect(EntityBase* component) __asm__("Fn_7100FEE948");
 u32 GetRedirectTarget(EntityBase* redirect, EntityWorld* world) __asm__("Fn_7100FEF008");
@@ -125,12 +120,12 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
 
 // the active entity of the next place in the list, null when it has none
 [[gnu::always_inline]] static inline EntityBase* GetNextPlace(PlaceSearch* self, EntityWorld* world) {
-    EntityBase* entity = CastToEntity(FindAlive(GetTable(world), self->mPlaces.mPlaces.Next()));
+    EntityBase* entity = CastToEntity(FindAliveEntity(GetTable(world), self->mPlaces.mPlaces.Next()));
     if (!entity)
         return nullptr;
     EntityBase* component = FindLiveEntity(world, GetComponent(entity, GetTable(world), kRedirectClass));
     if (EntityBase* redirect = CastToRedirect(component)) {
-        entity = FindAlive(GetTable(world), GetRedirectTarget(redirect, world));
+        entity = FindAliveEntity(GetTable(world), GetRedirectTarget(redirect, world));
         if (!entity)
             return nullptr;
     }
@@ -168,8 +163,8 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
     AudioVec3 eye = pos;
     AudioVec3 player = GetPlayerPos(world);
     if (mustFace) {
-        Dir2 toPlayer = {player.x - pos.x, player.z - pos.z};
-        Dir2 forward = {at->m[0][2], at->m[2][2]};
+        Vec2 toPlayer = {player.x - pos.x, player.z - pos.z};
+        Vec2 forward = {at->m[0][2], at->m[2][2]};
         f32 angle = props->mFacingAngle * kDegToRad;
         if (!WithinAngle2D(forward, toPlayer, angle))
             return false;

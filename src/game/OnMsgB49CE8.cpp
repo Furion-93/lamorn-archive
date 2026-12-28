@@ -32,10 +32,10 @@ void Owner::OnMsg(EntityWorld* world, Msg* msg) {
         return;
     s32 i = msg->slot;
     u32 handle = slots[i].handle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0x12B1B26)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != 0x12B1B26)
         return;
     Handle(e, world);
     msg->pending = false;

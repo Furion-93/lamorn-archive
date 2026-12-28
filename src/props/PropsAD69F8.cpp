@@ -13,28 +13,30 @@ void ReadPropsAD69F8(PropsAD69F8* p, CInputStream& in, const LooseDataScope& sco
 
 // 0x7100AD69F8
 [[gnu::cold]] void ReadPropsAD69F8(PropsAD69F8* p, CInputStream& in, const LooseDataScope& scope) {
-    u32 count = in.ReadShort();
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 i = 0; i < count; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xD69D3305:
-            ReadBool(&p->mUnk19, in, scope);
-            break;
-        case 0xD324D0D4:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xD69D3305:
+                ReadBool(&p->mUnk19, in, scope);  // count 10000
+                break;
+            case 0x4A120198:
+                ReadBool(&p->mUnk18, in, scope);  // count 500
+                break;
+            case 0xD324D0D4:
+                {
+                    alignas(8) StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mUnk08, tmp);  // count 10000
+                }
+                break;
+            default:
+                in.Skip(size);  // count 20
+                break;
             }
-            break;
-        case 0x4A120198:
-            ReadBool(&p->mUnk18, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

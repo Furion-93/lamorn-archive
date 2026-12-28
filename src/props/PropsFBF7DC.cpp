@@ -12,24 +12,27 @@ struct PropsFBF7DC {
 void ReadPropsFBF7DC(PropsFBF7DC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FBF7DC");
 
 // 0x7100FBF7DC
-void ReadPropsFBF7DC(PropsFBF7DC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsFBF7DC(PropsFBF7DC* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x1086015A:
-            ReadFloat(&p->mUnk08, in, scope);
-            break;
-        case 0x24B2F78C:
-            ReadFloat(&p->mUnk10, in, scope);
-            break;
-        case 0x2CD283B2:
-            ReadFloat(&p->mUnk0C, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x1086015A:
+                ReadFloat(&p->mUnk08, in, scope);  // count 100
+                break;
+            case 0x2CD283B2:
+                ReadFloat(&p->mUnk0C, in, scope);  // count 100
+                break;
+            case 0x24B2F78C:
+                ReadFloat(&p->mUnk10, in, scope);  // count 100
+                break;
+            default:
+                in.Skip(size);  // count 100
+                break;
+            }
+        } while (--n != 0);
     }
 }

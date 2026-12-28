@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 void ReadSharedById(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z14ReadSharedByIdP10TSharedPtrI12SharedObjectER12CInputStreamPv");
 
 struct Props713EF4 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];  // 0x08
-    u8 mUnk18[0x20];  // 0x18
-    bool mUnk38;      // 0x38
-    bool mUnk39;      // 0x39
+    u8 mUnk08[0x10];   // 0x08
+    u8 mList18[0x20];  // 0x18
+    bool mUnk38;       // 0x38
+    bool mUnk39;       // 0x39
 };
 
 void ReadProps713EF4(Props713EF4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100713EF4");
@@ -30,7 +30,7 @@ void ReadProps713EF4(Props713EF4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk38, in, scope);  // count 16
             break;  // count 16
         case 0x72DFE7BB:
-            Fn_710061A140(&p->mUnk18, in, scope);  // count 10
+            ReadSharedList61A140(&p->mList18, in, scope);  // count 10
             break;  // count 10
         case 0xFBC6CA16:
             ReadBool(&p->mUnk39, in, scope);  // count 1

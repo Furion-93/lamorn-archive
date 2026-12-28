@@ -2,11 +2,11 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100FF2010(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FF2010");
+void ReadArrayFF2010(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FF2010");
 
 struct PropsFF1DA0 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];    // 0x08
+    u8 mArray08[0x20];  // 0x08
     StreamGuid mUnk28;  // 0x28
     StreamGuid mUnk38;  // 0x38
     f32 mUnk48;         // 0x48
@@ -23,20 +23,17 @@ struct PropsFF1DA0 {
 void ReadPropsFF1DA0(PropsFF1DA0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FF1DA0");
 
 // 0x7100FF1DA0
-void ReadPropsFF1DA0(PropsFF1DA0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsFF1DA0(PropsFF1DA0* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0x97D23F5B:
-            ReadBool(&p->mUnk5C, in, scope);
-            break;
-        case 0x4F0BA3A2:
-            ReadFloat(&p->mUnk4C, in, scope);
-            break;
-        case 0xC6F4AAB9:
-            ReadBool(&p->mUnk5E, in, scope);
+        case 0xC4E1F186:
+            ReadArrayFF2010(&p->mArray08, in, scope);
             break;
         case 0x7CD39C83:
             ReadFloat(&p->mUnk48, in, scope);
@@ -45,37 +42,43 @@ void ReadPropsFF1DA0(PropsFF1DA0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk38 = tmp;
+                CopyByWord(&p->mUnk38, tmp);
             }
             break;
-        case 0x8DB297AA:
-            ReadLongValue(&p->mUnk58, in, scope);
-            break;
-        case 0xCA352B71:
-            ReadLongValue(&p->mUnk50, in, scope);
-            break;
-        case 0xDCED52CE:
-            ReadBool(&p->mUnk5D, in, scope);
-            break;
-        case 0xC4C71E54:
-            ReadBool(&p->mUnk5F, in, scope);
-            break;
-        case 0xC4E1F186:
-            Fn_7100FF2010(&p->mUnk08, in, scope);
-            break;
-        case 0x663E7366:
-            ReadLongValue(&p->mUnk54, in, scope);
+        case 0x4F0BA3A2:
+            ReadFloat(&p->mUnk4C, in, scope);
             break;
         case 0x6A69E96A:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk28 = tmp;
+                CopyByWord(&p->mUnk28, tmp);
             }
+            break;
+        case 0xCA352B71:
+            ReadLongValue(&p->mUnk50, in, scope);
+            break;
+        case 0x663E7366:
+            ReadLongValue(&p->mUnk54, in, scope);
+            break;
+        case 0x8DB297AA:
+            ReadLongValue(&p->mUnk58, in, scope);
+            break;
+        case 0x97D23F5B:
+            ReadBool(&p->mUnk5C, in, scope);
+            break;
+        case 0xDCED52CE:
+            ReadBool(&p->mUnk5D, in, scope);
+            break;
+        case 0xC6F4AAB9:
+            ReadBool(&p->mUnk5E, in, scope);
+            break;
+        case 0xC4C71E54:
+            ReadBool(&p->mUnk5F, in, scope);
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
-}
+    } while (--n != 0);
+}  // count 500

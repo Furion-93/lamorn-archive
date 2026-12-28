@@ -3,23 +3,18 @@
 #include "game/AssetRef.h"
 #include "memory/Alloc.h"
 
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/VectorInsert.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct AssetRefVector {
-    s32 mCount;
-    s32 mCapacity;
-    AssetRef* mData;  // 0x08
-};
-
-void ReserveAssetRefs(AssetRefVector* vec, u64 cap)
+void ReserveAssetRefs(HeapArray<AssetRef>* vec, u64 cap)
     __asm__("_Z22ReserveAssetRefs33F004P20AssetRefVector33F004m");  // 0x710033F004
 
 // m: register allocation differs (the original keeps the old block in x0 and the vector in x20).
 // 0x710033F004
-void ReserveAssetRefs(AssetRefVector* vec, u64 cap) {
+void ReserveAssetRefs(HeapArray<AssetRef>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     AssetRef* data = (AssetRef*)AllocTagged(cap * sizeof(AssetRef), 0x402, 1, 8, "NA(0)", "uint8");  // warm 400

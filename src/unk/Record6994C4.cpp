@@ -5,21 +5,21 @@
 extern u8 gRecordBaseVtbl[] __asm__("g_71017867A8");
 extern u8 gRecordVtbl[] __asm__("g_7101787640");
 
-struct Pair6994C4 {
+struct Pair {
     u64 a;
     u64 b;
 };
 
 struct RecordBase {
-    void* mVtbl;     // 0x00
-    u16 mMask;       // 0x08
-    u8 mFlag0A;      // 0x0A
-    s32 mIndex;      // 0x0C
-    u32 mKey;        // 0x10
-    f32 mScale;      // 0x14
-    Pair6994C4 mValue;   // 0x18
+    void* mVtbl;  // 0x00
+    u16 mMask;    // 0x08
+    u8 mFlag0A;   // 0x0A
+    s32 mIndex;   // 0x0C
+    u32 mKey;     // 0x10
+    f32 mScale;   // 0x14
+    Pair mValue;  // 0x18
 
-    RecordBase(u32 key, const Pair6994C4* value)
+    RecordBase(u32 key, const Pair* value)
         : mVtbl(gRecordBaseVtbl), mMask(0xFF), mFlag0A(0), mIndex(-1), mKey(key), mScale(1.0f), mValue(*value) {}
 };
 
@@ -36,11 +36,12 @@ struct Record6994C4 : RecordBase {
     u64 m68;             // 0x68
     u64 m70;             // 0x70
 
-    Record6994C4(u32 key, const Pair6994C4* value, void* owner);  // 0x71006994C4
+    Record6994C4(u32 key, const Pair* value, void* owner)
+        __asm__("_ZN12Record6994C4C2EjPK10Pair6994C4Pv");  // 0x71006994C4
 };
 
 // 0x71006994C4
-Record6994C4::Record6994C4(u32 key, const Pair6994C4* value, void* owner) : RecordBase(key, value) {
+Record6994C4::Record6994C4(u32 key, const Pair* value, void* owner) : RecordBase(key, value) {
     mVtbl = gRecordVtbl;
     mFlag28 = 0;
     mScale2 = 1.0f;

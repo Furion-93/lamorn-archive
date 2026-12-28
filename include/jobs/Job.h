@@ -96,7 +96,9 @@ public:
     }
 
     s32 mQueue;                         // 0x08, the lane of the JobQueue it runs on
-    u8 unk0C[0xC];
+    u32 mHandle;                        // 0x0C, of a pooled job (0: the job is free)
+    s32 mWaitersLeft;                   // 0x10, set to the number of waiters when a pooled job is posted
+    s32 mDepsDone;                      // 0x14, finished dependencies (JobGroup)
     TJobArray<JobWeakHandle> mWaiters;  // 0x18
     TJobArray<JobHandle> mDeps;         // 0x28
     u8 mDone;                           // 0x38

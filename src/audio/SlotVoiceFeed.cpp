@@ -17,7 +17,7 @@ struct SourceBuffer {
     u8 mLoop;             // 0x1E
     u8 mEndOfStream;      // 0x1F
 };
-// nn::audio::WaveBuffer, in the voice slot's two buffers (0x40 apart, from +0x20)
+// nn::audio::WaveBuffer, in the voice slot's two buffers (VoiceSlot::mWaveBuffers)
 struct RawWaveBuffer {
     const void* buffer;
     u64 size;
@@ -85,7 +85,7 @@ void UpdateSoundVoices(Sound* sound, AudioEngine* engine) {
         if (!b.mData || b.mSize == 0)
             continue;
         VoiceSlot* vs = &slots[index];
-        RawWaveBuffer* wb = (RawWaveBuffer*)((u8*)vs + 0x20) + vs->unk02;
+        RawWaveBuffer* wb = &((RawWaveBuffer*)vs->mWaveBuffers)[vs->mNextBuffer];
         wb->buffer = b.mData;
         wb->size = b.mSize;
         wb->startSampleOffset = b.mStart;
@@ -95,7 +95,7 @@ void UpdateSoundVoices(Sound* sound, AudioEngine* engine) {
         wb->pContext = b.mContext;
         wb->contextSize = b.mContextSize;
         if (nn::audio::AppendWaveBuffer(&engine->mVoiceTypes.mPtr[index], (const nn::audio::WaveBuffer*)wb)) {
-            vs->unk02 = ~vs->unk02 & 1;
+            vs->mNextBuffer = ~vs->mNextBuffer & 1;
             vs->mQueued++;
         }
     }
@@ -108,8 +108,8 @@ bool SetVoiceSpeakerGains(VoiceSlot* slot, nn::audio::VoiceType* voice, u32 bus,
 void SetSoundOutputs(Sound* sound, AudioEngine* engine, const VoiceOutputs* outputs, f32 crossfade, f32 range);  // 0x7100DCCBA0
 
 static inline f32 SendGain(Sound* sound, s32 i) {
-    u8* send = (u8*)sound + 0xDC + i * 0x10;
-    return *(s32*)send != -1 ? *(f32*)(send + 8) : 1.0f;
+    const SoundSend& send = sound->mSends[i];
+    return send.mBus != -1 ? send.mGains[1] : 1.0f;
 }
 
 // 0x7100DCCBA0: each voice gets its row of the mix, crossfaded between its two outputs

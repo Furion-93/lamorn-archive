@@ -1,22 +1,17 @@
 // Reserve of a {count, capacity, data} array of {key, reference} pairs. Moving a pair leaves the
 // source empty (key 0, shared empty object). Names are guesses.
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "memory/Alloc.h"
 
 void Free(void* ptr);  // 0x7100002A38
-
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 struct KeyedObjRef {
     u64 key;          // 0x00
     RefCounted* obj;  // 0x08
 };
 
-struct KeyedObjRefArray {
-    s32 mCount;          // 0x00
-    s32 mCapacity;       // 0x04
-    KeyedObjRef* mData;  // 0x08
-};
+struct KeyedObjRefArray : HeapArray<KeyedObjRef> {};
 
 void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity);  // 0x71002F2DD8
 

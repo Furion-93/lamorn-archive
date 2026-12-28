@@ -9,17 +9,17 @@ struct Counted {
     s32 mRefCount;  // 0x08
 };
 
-struct RefItemB37130 {
+struct RefItem {
     u64 mUnk00;
     Counted* mRef;  // 0x08
     u64 mUnk10;
 };
 
-void DestroyRefItemsB37130(RefItemB37130* first, RefItemB37130* last)
+void DestroyRefItems(RefItem* first, RefItem* last)
     __asm__("_Z21DestroyRefItemsB37130P13RefItemB37130S0_");  // 0x7100B37130
 
 // 0x7100B37130
-[[gnu::cold]] void DestroyRefItemsB37130(RefItemB37130* first, RefItemB37130* last) {  // hot
+[[gnu::cold]] void DestroyRefItems(RefItem* first, RefItem* last) {  // hot
     if (first == last)
         return;
 #pragma nounroll

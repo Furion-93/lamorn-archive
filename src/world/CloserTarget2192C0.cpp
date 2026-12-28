@@ -1,15 +1,15 @@
 // Whether an entity is a better target for the bike's projectile than the current one. It must have a running
-// Targetable component (0x3254E042) and pass Fn_71001CBC40. An entity that the current target's 0xB692D28B component
-// lists never is; else the one is that lies farther from the camera in x/z than the shooter does. The names in this
-// file are guesses.
+// Targetable component (kTypeTargetable) and pass Fn_71001CBC40. An entity that the current target's 0xB692D28B
+// component lists never is; else the one is that lies farther from the camera in x/z than the shooter does. The names
+// in this file are guesses.
 #include "camera/View.h"
 #include "game/BikeProjectile.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
+#include "math/Constants.h"
 #include "unk/ParamSet.h"
-
-extern const f32 kEps2192C0;  // 0x71013BEEAC, 1e-5
 
 struct Pose {
     u8 mUnk00[0x3C];
@@ -64,7 +64,7 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
 bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet* candidate) {
     if (!candidate)
         return false;
-    EntityBase* e = FindTypedEntity(world, candidate->GetCounted(kTargetableClass), kTargetableClass);
+    EntityBase* e = FindTypedEntity(world, candidate->GetCounted(kTypeTargetable), kTypeTargetable);
     if (!e || (e->mFlags & 0xF8) != 0xD8)
         return false;
     if (!CanBeTarget(world, candidate))
@@ -82,7 +82,7 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
         handle = &director->mOverride->mHandle;
     else
         handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
-    const Pose* camera = ((Located*)world->mEntries[*handle & 0x1FFFF].mEntity)->mPose;
+    const Pose* camera = ((Located*)world->mEntries[SlotOf(*handle)].mEntity)->mPose;
     const Pose* c = ((const Located*)candidate)->mPose;
     const Pose* o = ((const Located*)self->mParams)->mPose;
     f32 targetX = c->mX - camera->mX;
@@ -92,7 +92,7 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
     f32 ownZ = o->mZ - camera->mZ;
     f32 ownDistance = ownX * ownX + ownZ * ownZ;
     bool farther = targetDistance > ownDistance;
-    if (__builtin_fabsf(ownDistance - targetDistance) < kEps2192C0)
+    if (__builtin_fabsf(ownDistance - targetDistance) < kEpsilon)
         return false;
     return farther;
 }

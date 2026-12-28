@@ -9,9 +9,14 @@
 // Names are guesses, except those of the messages (tools/assets/known).
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
+#include "math/Constants.h"
 #include "ui/MapModelViewer.h"
+#include "util/EmptyText.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/NameHash.h"
 #include "util/Product.h"
 
 extern "C" f32 sinf(f32);
@@ -29,14 +34,7 @@ using namespace map;
 extern const Guid kNoGuid __asm__("g_71013C1A40");
 extern const Box kEmptyBox __asm__("g_71013C2E70");
 extern const f32 kZeroBox[6] __asm__("g_71013C2E88");
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");
-extern const f32 kTwoPi __asm__("g_71013BE478");
-extern const f32 kPi __asm__("g_71013BED30");
-extern const f32 kDegToRad __asm__("g_71013BEF24");
 extern const f32 kInv360 __asm__("g_71013BED94");
-extern const f32 kMinusTwoPi __asm__("g_71013BEC34");
-extern const f32 kHalfPi __asm__("g_71013BE9B0");
-extern const f32 kEpsilon __asm__("g_71013BEEAC");
 
 void UnloadScene(void* p) __asm__("Fn_7100019F00");                            // 0x7100019F00
 void BindScene(Guid* g, void* owner, void* res) __asm__("Fn_7100881A74");      // 0x7100881A74
@@ -331,7 +329,7 @@ namespace {
             Settings* settings = self->mSettings;
             f32 size = radius * settings->mAutoFrameSizeFactor;
             f32 fov = camera->mArea.mFovDegrees * kInv360;
-            f32 wanted = size * tanf(fov * kMinusTwoPi * 0.5f + kHalfPi);
+            f32 wanted = size * tanf(fov * kNegTwoPi * 0.5f + kHalfPi);
             f32 most = settings->mMaxAutoFrameDistance;
             wanted = wanted - most >= 0.0f ? most : wanted;
             if (!camera->mSnapsDistance) {
@@ -366,11 +364,6 @@ struct CursorRay {
     Ray mRay;
     u8 _34[4];
 };
-struct MarkerIds {
-    s32 mCount;
-    s32 mCapacity;  // 0x04, read by the callee
-    SortedKey* mData;
-};
 void UpdateTransition(void* self, StateContext* ctx, f32 dt) __asm__("Fn_71007542C4");  // 0x71007542C4
 void HandleInput(void* self, StateContext* ctx) __asm__("_Z9Get921984P9Obj921984Ph");   // 0x7100921984
 CursorRay GetCursorRay(void* self) __asm__("_Z11Init132CAB0P10Obj132CAB0");             // 0x710132CAB0
@@ -378,7 +371,7 @@ void PickItem(void* self, StateContext* ctx, void* tab, CursorRay* ray) __asm__(
 void SelectRoom(void* self, StateContext* ctx, Guid* g, u64 request) __asm__("_Z11Init132D320P10Obj132D320PhS1_m");
 void* FindKnownRoom(void* set, Guid* g) __asm__("fn_710132C870");                               // 0x710132C870
 bool FindRoomAt(void* tab, PlaceOnMap* p, u64* a, u64* b, Guid* out) __asm__("Fn_71001B2D04");  // 0x71001B2D04
-void CollectMarkers(void* tab, u32 kind, MarkerIds* out) __asm__("Fn_710018F940");              // 0x710018F940
+void CollectMarkers(void* tab, u32 kind, HeapArray<SortedKey>* out) __asm__("Fn_710018F940");  // 0x710018F940
 u32 FindInRecord(void* owner, const Guid* g) __asm__("_ZNK12GuidMapOwner5FindAEPK4Guid");       // 0x71001B32D0
 void HitBox(CursorRay* ray, Box* box, Vec3* hit, f32* t) __asm__("Fn_71003AEF10");              // 0x71003AEF10
 u32 HitMesh(Ray* ray, void* mesh, bool custom, Vec3* normal, f32* t,
@@ -400,7 +393,6 @@ extern u32 gNoState __asm__("g_7101A9C768");
 extern u32 gCursorOnItem __asm__("g_7101A9E468");
 extern u32 gCursorOnNothing __asm__("g_7101A9E46C");
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");
-extern const char kEmptyString[] __asm__("g_71013A57F2");
 extern const u8 kNoIds[0x14] __asm__("g_71013CB294");
 extern u8 gTitleVtA[] __asm__("g_71017DF7C8");
 extern u8 gTitleVtB[] __asm__("g_71017E14B8");
@@ -409,7 +401,6 @@ extern u8 gTitleVtD[] __asm__("g_71017DEED8");
 extern u8 gTitleVtE[] __asm__("g_71017E05A8");
 extern const f32 kUnitY[4] __asm__("g_71013BE320");
 extern const f32 kUnitYXY[2] __asm__("g_71013BF300");
-extern const f32 kSegmentEpsilon;  // 0x71013BE960
 
 namespace {
 
@@ -528,10 +519,10 @@ namespace {
 }
 
 [[gnu::always_inline]] inline EntityBase* FindComponent(StateContext* ctx, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = ((EntityWorld*)ctx)->mEntries[(s64)(handle & 0x1FFFF)].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = ((EntityWorld*)ctx)->mEntries[(s64)(SlotOf(handle))].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     return e;
 }
@@ -622,7 +613,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
     *(u64*)&message.mZeroA0[2] = 0;
     *(u64*)((u8*)&message + 0x9C) = 0;
     message.mVtA = gTitleVtA;
-    message.mName.mData = (char*)kEmptyString;
+    message.mName.mData = (char*)kEmptyText;
     message.mC8 = 0;
     message.mName.mBuffer = nullptr;
     message.mName.mLength = 0;
@@ -657,7 +648,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
             message.mResult = 0;
             Share(&message.mName, &found->mName);
             Settings* settings = self->mSettings;
-            if (IsSame(found->mId, settings->mOverworldRoom) && settings->mOverworldNameVariable != 0x1344B4AA) {
+            if (IsSame(found->mId, settings->mOverworldRoom) && settings->mOverworldNameVariable != kNoNameHash) {
                 GameVariables* variables = TablesOf(ctx)->mVariables;
                 u32 key = settings->mOverworldNameVariable;
                 SortedKey* first = variables->mKeys;
@@ -689,10 +680,10 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
     }
     if (camera->mLevelChanged) {
         Counter* level = (Counter*)FindComponent(ctx, self->mLevelCounter);
-        if (level && TypeOf(level) != kCounterClass)
+        if (level && TypeOf(level) != kTypeIntCounter)
             level = nullptr;
         Counter* levelCount = (Counter*)FindComponent(ctx, self->mLevelCountCounter);
-        if (levelCount && TypeOf(levelCount) == kCounterClass && level) {
+        if (levelCount && TypeOf(levelCount) == kTypeIntCounter && level) {
             u8 sender[0x38];
             *(u32*)sender = self->mId;
             sender[0x34] = 0;
@@ -788,7 +779,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         Guid* maps = progress->mMaps;
         MapRecord* records = progress->mRecords;
         if (map != maps + progress->mMapCount && records) {
-            MarkerIds ids = {0, 0, nullptr};
+            HeapArray<SortedKey> ids = {0, 0, nullptr};
             CollectMarkers(progress, 0x20, &ids);
             bool found = false;
             MarkerTable* markers = &progress->mMarkers;
@@ -837,7 +828,8 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
     }
     if (state != camera->mCursorRoomState) {
         Switch* noMarker = (Switch*)FindComponent(ctx, self->mNoMarkerSwitch);
-        if (noMarker && TypeOf(noMarker) == kSwitchClass && noMarker->mIsOn != (state != 0) && !noMarker->mIsChanging) {
+        if (noMarker && TypeOf(noMarker) == kTypeBoolSwitch && noMarker->mIsOn != (state != 0) &&
+            !noMarker->mIsChanging) {
             noMarker->mIsOn = state != 0;
             noMarker->mIsChanging = true;
             CallAll(noMarker->mListeners, ctx, nullptr, false);
@@ -955,8 +947,8 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         f32 dirxy[2] = {kUnitYXY[0], kUnitYXY[1]};
         f32 dirz = 0.0f;
         f32 half = 0.0f;
-        if (((~__builtin_bit_cast(u32, dx) & 0x7F800000) != 0) && ((~__builtin_bit_cast(u32, dy) & 0x7F800000) != 0) &&
-            ((~__builtin_bit_cast(u32, dz) & 0x7F800000) != 0) && !(dy * dy + dx * dx + dz * dz < kSegmentEpsilon)) {
+        if (IsFinite(dx) && IsFinite(dy) && IsFinite(dz) &&
+            !(dy * dy + dx * dx + dz * dz < kMinLengthSq)) {
             float32x4_t q = vcombine_f32(vset_lane_f32(dy, vdup_n_f32(dx), 1), vset_lane_f32(dz, vdup_n_f32(0.0f), 0));
             float32x2_t lo = vget_low_f32(q);
             float32x2_t hi = vget_high_f32(q);

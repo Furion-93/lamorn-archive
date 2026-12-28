@@ -4,27 +4,16 @@
 // local position of the entity's record. Other modes store an unset point, like the original.
 // Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
+#include "math/Functions.h"
 #include "util/FastMath.h"
 
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 f32 AngleX(f32 a) __asm__("Fn_710058B980");
 f32 AngleY(f32 a) __asm__("Fn_710058B990");
 
-struct RecPos3 {
-    f32 x, y, z;
-};
-void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const RecPos3* p);  // 0x71003A3E88
-
-struct Mtx34 {
-    f32 m[3][4];
-};
-struct Vec3f {
-    f32 x, y, z;
-};
-Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v);  // 0x710040C238
-
-extern const f32 kDegToRad __asm__("g_71013BEF24");
-extern const f32 kTwoPi __asm__("g_71013BE478");
+void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p)
+    __asm__("_Z17SetRecordLocalPosP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x71003A3E88
 
 struct Curve {
     u8 mBytes[0x30];
@@ -60,9 +49,9 @@ struct Orbit {
     u8 unk00[8];
     OrbitDesc* mDesc;  // 0x08
     u8 unk10[8];
-    f32 mTime;         // 0x18
-    f32 mPhase;        // 0x1C, degrees
-    Mtx34 mLocal;      // 0x20
+    f32 mTime;        // 0x18
+    f32 mPhase;       // 0x1C, degrees
+    Matrix34 mLocal;  // 0x20
 };
 
 void UpdateOrbit(Orbit* self, f32 dt, Owner* owner, EntityWorld* world)
@@ -79,10 +68,10 @@ void UpdateOrbit(Orbit* self, f32 dt, Owner* owner, EntityWorld* world) {  // ho
     f32 x = radius * AngleX(angle);
     f32 y = radius * AngleY(angle);
     f32 z = EvaluateCurveAt(&desc->mHeight, self->mTime, nullptr);
-    Vec3f local = {x, y, z};
-    RecPos3 pos;
+    Vec3 local = {x, y, z};
+    Vec3 pos;
     if (desc->mMode == 0) {
-        Vec3f p = Mtx34MulPoint(self->mLocal, local);
+        Vec3 p = TransformPoint(self->mLocal, local);
         pos = {p.x, p.y, p.z};
     } else if (desc->mMode == 1) {  // cold
         pos = {local.x + self->mLocal.m[0][3], local.y + self->mLocal.m[1][3], local.z + self->mLocal.m[2][3]};  // cold

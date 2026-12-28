@@ -6,6 +6,7 @@
 // Generated equiv INCONCLUSIVE 89 %, 0 different; synth states (tools/synth/NearPointAction.py, --real)
 // REAL-EQUAL 96 % / 92 %; breaks caught (distance 25 -> 9, kind 3 -> 2, first index 1 -> 2, no Finish call).
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "world/Navigator.h"
@@ -82,11 +83,11 @@ void UpdateEnding(Actor* self, EntityWorld* world, f32 dt) {
     if (!CurrentAction(self)->IsDone())
         return;
     CurrentAction(self)->Finish();
-    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kMovementClass);
+    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     if (!(movement->mNavigator->mFlags & kFlag10))
         return;
-    EntityBase* physics = FindTypedEntityOnce(world, self->mPhysics, kCharacterPhysicsClass);
-    phys::World* bodies = (phys::World*)world->mRecords;
+    EntityBase* physics = FindTypedEntityOnce(world, self->mPhysics, kTypeCharacterPhysics);
+    phys::World* bodies = world->GetPhysics();
     if (!bodies)
         return;
     phys::Body* body = bodies->Find(physics->mLinkHandle);

@@ -29,7 +29,7 @@ struct Shared {
     RefCounted* mOwner;
 };
 
-struct Registry698CC0 {
+struct Registry {
     u8 _00[0x30];
     Group mGroups[3];  // 0x30, 0x568, 0xAA0
 
@@ -38,7 +38,7 @@ struct Registry698CC0 {
 
 // m: register allocation only (the original keeps the cursor in x10 and the end in x9)
 // 0x7100698CC0
-Shared Registry698CC0::Find(const u32* id) {
+Shared Registry::Find(const u32* id) {
     for (s32 g = 0; g < 3; g++) {
         Node* end = mGroups[g].mEnd;
         for (Node* n = mGroups[g].mFirst; n != end; n = n->mNext) {

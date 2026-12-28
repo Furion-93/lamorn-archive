@@ -7,14 +7,14 @@ void ReadProperties45CF6C(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsFFEB5C {
     u8 _00[0x8];
-    u8 mUnk08[0x4];  // 0x08
-    u32 mUnk0C;      // 0x0C
-    f32 mUnk10;      // 0x10
-    f32 mUnk14;      // 0x14
-    f32 mUnk18;      // 0x18
-    bool mUnk1C;     // 0x1C
-    bool mUnk1D;     // 0x1D
-    bool mUnk1E;     // 0x1E
+    u8 mProps08[0x4];  // 0x08
+    u32 mUnk0C;        // 0x0C
+    f32 mUnk10;        // 0x10
+    f32 mUnk14;        // 0x14
+    f32 mUnk18;        // 0x18
+    bool mUnk1C;       // 0x1C
+    bool mUnk1D;       // 0x1D
+    bool mUnk1E;       // 0x1E
 };
 
 void ReadPropsFFEB5C(PropsFFEB5C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FFEB5C");
@@ -27,7 +27,7 @@ void ReadPropsFFEB5C(PropsFFEB5C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x612BF70C:
-            ReadProperties45CF6C(&p->mUnk08, in, scope);  // count 1000
+            ReadProperties45CF6C(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0xF1068D46:
             ReadLongValue(&p->mUnk0C, in, scope);  // count 1000

@@ -2,7 +2,7 @@
 // Settings record and named value initialized by 0x71005B10D4 / 0x71005B1098. Names are guesses.
 #include "util/DefaultId20.h"
 
-struct Settings5B10D4 {
+struct RangeSettings {
     DefaultId20 mValue;     // 0x00
     f32 mMin;               // 0x14
     f32 mMax;               // 0x18
@@ -15,10 +15,10 @@ struct Settings5B10D4 {
     u8 mUnk22;              // 0x22
 };
 
-void InitSettings5B10D4(Settings5B10D4* s);  // 0x71005B10D4
+void InitSettings5B10D4(RangeSettings* s) __asm__("_Z18InitSettings5B10D4P14Settings5B10D4");  // 0x71005B10D4
 
 // A 20-byte default value, an empty name string (text, buffer, length) and a mode. Names are guesses.
-struct NamedValue5B1098 {
+struct NamedValue {
     DefaultId20 mValue;  // 0x00
     const char* mName;   // 0x18
     void* mNameBuffer;   // 0x20
@@ -29,4 +29,4 @@ struct NamedValue5B1098 {
     u8 mUnk44;           // 0x44
 };
 
-void InitNamedValue5B1098(NamedValue5B1098* p);  // 0x71005B1098
+void InitNamedValue5B1098(NamedValue* p) __asm__("_Z20InitNamedValue5B1098P16NamedValue5B1098");  // 0x71005B1098

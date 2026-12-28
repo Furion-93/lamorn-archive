@@ -3,15 +3,15 @@
 // Names are guesses.
 #include "types.h"
 
-struct ContextACC11C {
+struct Context {
     u8 _00[0x30];
     void* mTag;  // 0x30
 };
 
 struct Entry {
-    virtual void V00();
-    virtual void V08();
-    virtual void Visit(ContextACC11C* ctx, u32 pass, void* tag);  // 0x10
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Visit(Context* ctx, u32 pass, void* tag);  // 0x10
     u8 _08[0x10];
 };
 
@@ -27,18 +27,18 @@ struct Source {
     List* mList;  // 0x08
 };
 
-struct VisitorACC11C {
+struct Visitor {
     u8 _00[0x8];
     Source* mSource;  // 0x08
     void* mTag;       // 0x10
     u8 _18[0x8];
     u32 mPass;        // 0x20
 
-    void VisitAll(ContextACC11C* ctx);  // 0x7100ACC11C
+    void VisitAll(Context* ctx) __asm__("_ZN13VisitorACC11C8VisitAllEP13ContextACC11C");  // 0x7100ACC11C
 };
 
 // 0x7100ACC11C
-void VisitorACC11C::VisitAll(ContextACC11C* ctx) {
+void Visitor::VisitAll(Context* ctx) {
     ++mPass;
     List* list = mSource->mList;
     if (!list)

@@ -2,6 +2,8 @@
 // soon as that is ready the timer starts anew and it sends one of two states, whether the object of its source passes
 // all filters or not (also when there is none). That the result gets ready at a point in time is a guess, as are the
 // names.
+#include "game/EntityWorld.h"
+#include "game/GameSession.h"
 #include "ui/Component.h"
 
 extern const u32 kNoEntity __asm__("g_71013CE3C0");     // 0x71013CE3C0
@@ -71,13 +73,8 @@ SearchResult RefreshSearch(u8* mgr, u32 id, StateContext* ctx,
                            u32 kind) __asm__("_Z10Init85B17CP9Obj85B17CjPhj");         // 0x710085B17C
 bool IsResultStale(SearchResult* result, StateContext* ctx) __asm__("Fn_7100AFF1DC");  // 0x7100AFF1DC
 
-template <typename T>
-[[gnu::always_inline]] static inline T& At(void* p, u32 off) {
-    return *(T*)((u8*)p + off);
-}
-
 [[gnu::always_inline]] static inline u8* ManagerOf(StateContext* ctx) {
-    return At<u8*>(At<u8*>(At<u8*>(ctx, 0x10), 8), 0x7F5D0) + 0x338;
+    return GetState(ctx)->mSession->mSearches;
 }
 
 [[gnu::always_inline]] static inline u32 IdOf(TimedWatcher* self) {
@@ -104,7 +101,7 @@ void UpdateWatcher(TimedWatcher* self, f32 dt, StateContext* ctx) {
     } else if (!self->mHasResult) {
         return;
     }
-    if (At<PlayerTime*>(ctx, 0x6F0268)->mNow < self->mResult.mReadyAt)
+    if (((PlayerTime*)((EntityWorld*)ctx)->mPlayer)->mNow < self->mResult.mReadyAt)
         return;
     self->mHasResult = 0;
     u32 state = kStateRejected;

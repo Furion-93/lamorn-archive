@@ -16,13 +16,13 @@ struct State {
     }
 };
 
-struct Source118F78C {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Vf10();
-    virtual void Vf18();
-    virtual void Vf20();
-    virtual void Vf28();
+struct Source {
+    virtual void UnkF00();
+    virtual void UnkF08();
+    virtual void UnkF10();
+    virtual void UnkF18();
+    virtual void UnkF20();
+    virtual void UnkF28();
     virtual State Get(void* ctx);  // +0x30
 };
 
@@ -31,19 +31,19 @@ struct Owner {
     u8 mCtx[0x10];  // 0x30
 };
 
-struct Cache118F78C {
+struct Cache {
     u8 mUnk00[8];
     Owner* mOwner;  // 0x08
     u8 mUnk10[0x30];
     State mState;   // 0x40
     u8 mDirty;      // 0xA0
 
-    void Refresh(Source118F78C* src);  // 0x710118F78C
+    void Refresh(Source* src) __asm__("_ZN12Cache118F78C7RefreshEP13Source118F78C");  // 0x710118F78C
 };
 
 // m: the owner load is scheduled before the flag store
 // 0x710118F78C
-void Cache118F78C::Refresh(Source118F78C* src) {
+void Cache::Refresh(Source* src) {
     mDirty = 1;
     mState = src->Get(mOwner->mCtx);
 }

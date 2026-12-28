@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100873DA0(CInputStream& in) __asm__("Fn_7100873DA0");
+u32 ReadEnum873DA0(CInputStream& in) __asm__("Fn_7100873DA0");
 
 struct Props873B94 {
     u8 _00[0x8];
@@ -30,7 +30,7 @@ void ReadProps873B94(Props873B94* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x7245CCE2:  // ListController.LayoutMode
-            p->mLayoutMode = Fn_7100873DA0(in);
+            p->mLayoutMode = ReadEnum873DA0(in);
             break;
         case 0x1C4BC52B:  // ListController.GridRows
             ReadLongValue(&p->mGridRows, in, scope);

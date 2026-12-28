@@ -1,10 +1,7 @@
 // Copies a 0x2C-byte parameter block from the source (+0x08) to +0x18, mirrors it into the current state at
 // +0x58 and resets the counter at +0x84. Names are guesses.
 #include "main/Module.h"
-
-struct Vec2 {
-    f32 x, y;
-};
+#include "math/Types.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Params {
     u64 mId;    // 0x00
@@ -15,23 +12,23 @@ struct [[gnu::packed, gnu::aligned(4)]] Params {
     f32 mE;     // 0x28
 };
 
-struct Source7DBCD0 {
+struct Source {
     u8 _00[8];
     u8 mParams[0x2C];  // 0x08
 };
 
-struct Obj7DBCD0 {
+struct Object {
     u8 _00[0x18];
     Params mParams;  // 0x18
     u8 _44[0x14];
     Params mCurrent;  // 0x58
     s32 mCounter;           // 0x84
 
-    void SetParams(const Source7DBCD0* src);  // 0x71007DBCD0
+    void SetParams(const Source* src) __asm__("_ZN9Obj7DBCD09SetParamsEPK12Source7DBCD0");  // 0x71007DBCD0
 };
 
 // 0x71007DBCD0
-void Obj7DBCD0::SetParams(const Source7DBCD0* src) {
+void Object::SetParams(const Source* src) {
     CopyBytes(&mParams, src->mParams, 0x2C);
     mCounter = 0;
     mCurrent.mId = mParams.mId;

@@ -23,19 +23,18 @@ u64 Init1368EBC(Obj1368EBC* self, u64 a1, u8* a2);
 
 // 0x7101368EBC
 u64 Init1368EBC(Obj1368EBC* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
+    switch (At<u32>(a2, 0x40)) {
         case 0x41435456:  // 'ACTV'
             return HandleACTV(self);
         case 0x5AE08545: {
-            u64 v2 = At<u64>(a2, 0x48);
-            u64 v3 = self->mUnk30;
-            u32 v4 = self->mUnk38;
-            u32 v5 = At<u32>(v2, 0x8);
-            u32 v6 = At<u32>(v3, 0x18);
-            u32 t0 = (u32)(((s32)v5 > (s32)1) ? v5 : 0 + 1);
-            u32 t1 = v4 + t0;
-            self->mUnk38 = t1 - (v6 == 0 ? 0 : t1 / v6) * v6;
+            u64 event = At<u64>(a2, 0x48);
+            u64 list = self->mUnk30;
+            u32 step = At<u32>(event, 0x8);
+            u32 at = self->mUnk38;
+            u32 forward = (s32)step > 1 ? step : 1;
+            u32 next = at + forward;
+            u32 count = At<u32>(list, 0x18);
+            self->mUnk38 = next % count;
             self->mUnk3C = 0;
             return Fn_710136964C(self, a1);
         }

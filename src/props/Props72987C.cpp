@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71003E4430(CInputStream& in) __asm__("Fn_71003E4430");
+u32 ReadEnum3E4430(CInputStream& in) __asm__("Fn_71003E4430");
 u32 Fn_7100729F80(CInputStream& in) __asm__("Fn_7100729F80");
 u32 Fn_7100729FC0(CInputStream& in) __asm__("Fn_7100729FC0");
 void Fn_710072A010(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710072A010");
@@ -16,15 +16,15 @@ void ReadProps7F1D4C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props72987C {
     u8 _00[0x8];
-    u32 mUnk08;         // 0x08
-    u8 mUnk0C[0x1C];    // 0x0C
+    u32 mFlags08;       // 0x08
+    u8 mProps0C[0x1C];  // 0x0C
     u8 mUnk28[0x10];    // 0x28
     u8 mUnk38[0x10];    // 0x38
-    u8 mUnk48[0x18];    // 0x48
+    u8 mProps48[0x18];  // 0x48
     StreamVec3 mUnk60;  // 0x60
-    u8 mUnk6C[0x4];     // 0x6C
+    u8 mProps6C[0x4];   // 0x6C
     u32 mUnk70;         // 0x70
-    u32 mUnk74;         // 0x74
+    u32 mEnum74;        // 0x74
     f32 mUnk78;         // 0x78
     f32 mUnk7C;         // 0x7C
     u32 mUnk80;         // 0x80
@@ -80,7 +80,7 @@ void ReadProps72987C(Props72987C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk94, in, scope);
             break;
         case 0x3AF9A7F1:
-            ReadProps7F1D4C(&p->mUnk0C, in, scope);
+            ReadProps7F1D4C(&p->mProps0C, in, scope);
             break;
         case 0x1D5132D8:
             ReadBool(&p->mUnkCE, in, scope);
@@ -89,10 +89,10 @@ void ReadProps72987C(Props72987C* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk70 = Fn_7100729F80(in);
             break;
         case 0x4F67BAEE:
-            ReadProperties34A6E4(&p->mUnk6C, in, scope);
+            ReadProperties34A6E4(&p->mProps6C, in, scope);
             break;
         case 0x2B80206C:
-            ReadProperties72A360(&p->mUnk48, in, scope);
+            ReadProperties72A360(&p->mProps48, in, scope);
             break;
         case 0x4EC84D1B:
             ReadFloat(&p->mUnk84, in, scope);
@@ -149,7 +149,7 @@ void ReadProps72987C(Props72987C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkCA, in, scope);
             break;
         case 0xCB5C2BF4:
-            p->mUnk74 = Fn_71003E4430(in);
+            p->mEnum74 = ReadEnum3E4430(in);
             break;
         case 0xA1E9504B:
             ReadBool(&p->mUnkC4, in, scope);
@@ -183,7 +183,7 @@ void ReadProps72987C(Props72987C* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         case 0x66EA0819:

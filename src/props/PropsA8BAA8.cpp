@@ -2,21 +2,21 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-void Fn_7100A8BCA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A8BCA0");
+void ReadArrayA8BCA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A8BCA0");
 void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct PropsA8BAA8 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    u8 mUnk38[0x8];       // 0x38
-    u8 mUnk40[0x8];       // 0x40
-    u8 mUnk48[0x20];      // 0x48
-    StreamCurve mUnk68;   // 0x68
-    StreamCurve mUnk98;   // 0x98
-    f32 mUnkC8;           // 0xC8
-    f32 mUnkCC;           // 0xCC
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    u8 mProps38[0x8];        // 0x38
+    u8 mProps40[0x8];        // 0x40
+    u8 mArray48[0x20];       // 0x48
+    StreamCurve mCurve68;    // 0x68
+    StreamCurve mCurve98;    // 0x98
+    f32 mUnkC8;              // 0xC8
+    f32 mUnkCC;              // 0xCC
 };
 
 void ReadPropsA8BAA8(PropsA8BAA8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A8BAA8");
@@ -29,31 +29,31 @@ void ReadPropsA8BAA8(PropsA8BAA8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x32A98F7E:
-            ReadProperties450F94(&p->mUnk38, in, scope);
+            ReadProperties450F94(&p->mProps38, in, scope);
             break;
         case 0xE82C3883:
-            ReadCurveInto(&p->mUnk68, in, scope);
+            ReadCurveInto(&p->mCurve68, in, scope);
             break;
         case 0x2394A882:
-            ReadCurveInto(&p->mUnk98, in, scope);
+            ReadCurveInto(&p->mCurve98, in, scope);
             break;
         case 0xC0737E2B:
             ReadFloat(&p->mUnkC8, in, scope);
             break;
         case 0x2AA17A74:
-            Fn_7100A8BCA0(&p->mUnk48, in, scope);
+            ReadArrayA8BCA0(&p->mArray48, in, scope);
             break;
         case 0xC982E1C2:
-            ReadProperties450F94(&p->mUnk40, in, scope);
+            ReadProperties450F94(&p->mProps40, in, scope);
             break;
         case 0x56B09BD8:
             ReadFloat(&p->mUnkCC, in, scope);
             break;
         case 0x022F6755:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0xC03497AC:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         default:
             in.Skip(size);

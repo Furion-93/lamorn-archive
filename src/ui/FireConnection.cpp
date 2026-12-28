@@ -5,6 +5,7 @@
 // connection's own). A fixed target gets it directly; otherwise every receiver registered under the
 // connection's key that is in reach of the sender (same scope up the parent chains) gets it through a
 // callback object. Names are guesses.
+#include "game/EntityHandle.h"
 #include "ui/Component.h"
 #include "ui/Receivers.h"
 #include "util/Opaque.h"
@@ -132,8 +133,8 @@ struct ConnectionRange {
 
 // the entity of the live component behind a handle, null when there is none
 [[gnu::always_inline]] static inline EntityInfo* EntityOf(ConnectionWorld* w, u32 handle) {
-    CEntityComponent* c = w->slots[handle & 0x1FFFF].component;  // cold
-    if (!c || c->mId != handle || (c->mFlags & 6) != 2)  // cold
+    CEntityComponent* c = w->slots[SlotOf(handle)].component;  // cold
+    if (!c || c->mId != handle || !IsAlive(c))  // cold
         return nullptr;  // cold
     return c->mEntity;  // cold
 }

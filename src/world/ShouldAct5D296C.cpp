@@ -9,9 +9,13 @@ EntityBase* FindEntity(const ParamSet* params, EntityWorld* world)
     __asm__("_Z16FindEntity5D2A20RK8ParamSetP11EntityWorld");  // 0x71005D2A20
 bool OwnerIsKindD8(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D2B20P11EntityWorldj");  // 0x71005D2B20
 
-struct KeyFlagTable5D296C {
+struct KeyFlagTable {
     // KeyFlagTable::IsFlagged
     bool IsFlagged(const u32& key) const __asm__("_ZNK12KeyFlagTable9IsFlaggedERKj");  // 0x71002F946C
+};
+
+struct KeyedEntity : EntityBase {
+    KeyFlagTable& GetKeys() { return *(KeyFlagTable*)&mUnk38[0xA8 - 0x38]; }
 };
 
 struct Desc {
@@ -19,7 +23,7 @@ struct Desc {
     u32 mKey;  // 0x1C
 };
 
-struct Controller5D296C {
+struct Controller {
     u8 _00[0x20];
     const ParamSet* mParams;  // 0x20
     u8 _28[8];
@@ -37,17 +41,17 @@ struct Controller5D296C {
     u8 _285[3];
     f32 mTimer;               // 0x288
 
-    bool MayAct(EntityWorld* world) const;  // 0x71005D296C
+    bool MayAct(EntityWorld* world) const __asm__("_ZNK16Controller5D296C6MayActEP11EntityWorld");  // 0x71005D296C
 };
 
 // 0x71005D296C
-bool Controller5D296C::MayAct(EntityWorld* world) const {
+bool Controller::MayAct(EntityWorld* world) const {
     bool result;
     if (mState != 1 ||
         !(mTimer > 0.0f)) {
         bool check = true;
         if (EntityBase* e = FindEntity(mParams, world)) {
-            check = ((KeyFlagTable5D296C*)((u8*)e + 0xA8))->IsFlagged(mDesc->mKey) && !mBlocked;
+            check = ((KeyedEntity*)e)->GetKeys().IsFlagged(mDesc->mKey) && !mBlocked;
             if (mForce)
                 check = mMode == 1 ? check : true;  // warm 600
         }

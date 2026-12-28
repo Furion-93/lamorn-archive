@@ -2,21 +2,21 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100FBA190(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FBA190");
-u32 Fn_7101032860(CInputStream& in) __asm__("Fn_7101032860");
+void ReadArrayFBA190(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FBA190");
+u32 ReadEnum1032860(CInputStream& in) __asm__("Fn_7101032860");
 
 struct PropsFB9F6C {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u32 mUnk28;       // 0x28
-    u32 mUnk2C;       // 0x2C
-    u32 mUnk30;       // 0x30
-    u32 mUnk34;       // 0x34
-    u32 mUnk38;       // 0x38
-    f32 mUnk3C;       // 0x3C
-    f32 mUnk40;       // 0x40
-    bool mUnk44;      // 0x44
-    bool mUnk45;      // 0x45
+    u8 mArray08[0x20];  // 0x08
+    u32 mEnum28;        // 0x28
+    u32 mUnk2C;         // 0x2C
+    u32 mUnk30;         // 0x30
+    u32 mUnk34;         // 0x34
+    u32 mUnk38;         // 0x38
+    f32 mUnk3C;         // 0x3C
+    f32 mUnk40;         // 0x40
+    bool mUnk44;        // 0x44
+    bool mUnk45;        // 0x45
 };
 
 void ReadPropsFB9F6C(PropsFB9F6C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FB9F6C");
@@ -29,7 +29,7 @@ void ReadPropsFB9F6C(PropsFB9F6C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x10F80119:
-            Fn_7100FBA190(&p->mUnk08, in, scope);  // count 10000
+            ReadArrayFBA190(&p->mArray08, in, scope);  // count 10000
             break;  // count 10000
         case 0x02F861DD:
             ReadLongValue(&p->mUnk2C, in, scope);  // count 10000
@@ -47,7 +47,7 @@ void ReadPropsFB9F6C(PropsFB9F6C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk3C, in, scope);  // count 10000
             break;  // count 10000
         case 0x813442ED:
-            p->mUnk28 = Fn_7101032860(in);  // count 10000
+            p->mEnum28 = ReadEnum1032860(in);  // count 10000
             break;  // count 10000
         case 0x18E5C5A2:
             ReadFloat(&p->mUnk40, in, scope);  // count 10000

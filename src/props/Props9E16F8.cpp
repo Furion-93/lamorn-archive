@@ -3,7 +3,7 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-u32 Fn_71009E17E0(CInputStream& in) __asm__("Fn_71009E17E0");
+u32 ReadEnum9E17E0(CInputStream& in) __asm__("Fn_71009E17E0");
 void Fn_71009E1820(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009E1820");
 void Fn_71009E19D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009E19D0");
 
@@ -27,7 +27,7 @@ void ReadProps9E16F8(Props9E16F8* p, CInputStream& in, const LooseDataScope& sco
             Fn_71009E1820(&p->mRectangle, in, scope);  // count 1
             break;  // count 1
         case 0x240593E5:  // MenuItemArea.Shape
-            p->mShape = Fn_71009E17E0(in);  // count 333
+            p->mShape = ReadEnum9E17E0(in);  // count 333
             break;  // count 333
         case 0x2FA35EA5:  // MenuItemArea.Circle
             Fn_71009E19D0(&p->mCircle, in, scope);  // count 1

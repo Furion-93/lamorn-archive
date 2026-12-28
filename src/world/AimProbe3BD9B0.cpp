@@ -4,11 +4,15 @@
 // bike's is a guess: the component asks for its bike, and the script function UpdateBikeWallHandling reads what lies
 // next to mWallNormal. All names are guesses.
 // Status M (tools/synth/AimProbe3BD9B0.py). Block layout and register choice differ.
+#include "game/EntityWorld.h"
 #include "game/RangedCurve.h"
+#include "math/Functions.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "util/FastTrig.h"
 #include "util/Product.h"
+
+using namespace vec;
 
 using phys::CastResult;
 using phys::Contact;
@@ -24,24 +28,13 @@ static constexpr u32 kBikeClass = 0xD77368BB;
 static constexpr f32 kTurnDegreesPerSecond = 300.0f;
 
 struct Entity {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();  // +0x10
     u8 _08[0x10];
     u32 mHandle;  // 0x18
     u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
 };
-struct EntityEntry {
-    Entity* mEntity;
-    u64 mUnk08;
-};
-struct GameWorld {
-    u8 _000000[0x570160];
-    EntityEntry mEntries[1];  // 0x570160
-    u8 _570170[0x6F02B8 - 0x570170];
-    phys::World* mPhysics;  // 0x6F02B8
-};
-
 extern const u32 kParamDefault;  // 0x71013CE3C0
 
 // a ParamSet (unk/ParamSet.h): keys and values
@@ -104,12 +97,6 @@ struct WallProbe {
     bool mHasWall;          // 0x24
 };
 
-struct Floats3 {
-    f32 x, y, z;
-};
-struct Vec3f {
-    f32 x, y, z;
-};
 struct Input {
     f32 mSide, mForward;
 };
@@ -117,26 +104,22 @@ struct Input {
 extern const f32 kBlendEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 extern const f32 kShortLength __asm__("g_71013BEE0C");   // 0x71013BEE0C, 1e-4
 extern const f32 kMinInput __asm__("g_71013BEC88");      // 0x71013BEC88, 0.1
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");      // 0x71013BE4D4
-extern const f32 kDegToRad __asm__("g_71013BEF24");      // 0x71013BEF24
 
-void CreatePhysics(GameWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
 // moves the shape along `dir`, at most *distance, which becomes the way it gets; whether something was in the way
 u32 MoveShape(phys::World* world, TestSphere* shape, const Matrix* from, u64 collidesWith, u64 bodyGroups, u64 ignored,
               const AudioVec3* dir, f32* distance) __asm__("Fn_71001E1B30");  // 0x71001E1B30
 u32 FindContacts(phys::World* world, TestSphere* shape, const Matrix* at, u64 collidesWith, u64 bodyGroups,
                  CastResult* result) __asm__("_Z10Init383750P9Obj383750Phmmmm");  // 0x7100383750
-bool IsIgnored(GameWorld* world, const Params* params, Contact* contact)
+bool IsIgnored(EntityWorld* world, const Params* params, Contact* contact)
     __asm__("_Z9Get28F250P9Obj28F250PhS1_");  // 0x710028F250
-Floats3 GetAim(WallHandling* self, GameWorld* world, const AudioVec3* view, AudioVec3* wallNormal, u64 a4)
+Vec3 GetAim(WallHandling* self, EntityWorld* world, const AudioVec3* view, AudioVec3* wallNormal, u64 a4)
     __asm__("_Z10Init28F504P9Obj28F504PhS1_S1_j");  // 0x710028F504
-Floats3 RotateToward(AudioVec3* from, AudioVec3* to, f32* maxAngle)
+Vec3 RotateToward(AudioVec3* from, AudioVec3* to, f32* maxAngle)
     __asm__("_Z9Get3BED10P9Obj3BED10PhS1_");                                    // 0x71003BED10
-Input GetMoveInput(Entity* bike, GameWorld* world) __asm__("Fn_71002526BC");    // 0x71002526BC
-f32 AngleBetween(const Vec3f& a, const Vec3f& b);                               // 0x71002570E8
+Input GetMoveInput(Entity* bike, EntityWorld* world) __asm__("Fn_71002526BC");    // 0x71002526BC
 f32 EvaluateRanged(const RangedCurve* curve, f32 x, const void* cache) __asm__("_Z15EvaluateCurveAtPKvfS0_");
 
-WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view, const AudioVec3* from,
+WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* view, const AudioVec3* from,
                     const AudioVec3* to, u64 bodyGroups, u64 collidesWith, f32 dt) __asm__("Fn_71003BD9B0");
 
 // from `now` toward `target` by the progress of the blend
@@ -166,44 +149,44 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
     f32 lb = FastSqrt(b.y * b.y + b.x * b.x + b.z * b.z);
     if (!(la > kMinLength && lb > kMinLength))
         return 0.0f;
-    return acosf(vec::Clamp(vec::Dot(a, b) / (la * lb), -1.0f, 1.0f));
+    return acosf(Clamp(Dot(a, b) / (la * lb), -1.0f, 1.0f));
 }
 
 // WithinAngle (src/math/ConeTest.cpp, 0x71006FB338) inline
 [[gnu::always_inline]] inline bool IsWithinAngle(const AudioVec3& a, const AudioVec3& b, f32 angle) {
     if (angle > 3.14159265f)
         return true;
-    f32 cosSq = vec::SignedSquare(FastCos(angle));
-    return vec::SignedSquare(vec::Dot(a, b)) > vec::Dot(b, b) * (vec::Dot(a, a) * cosSq);
+    f32 cosSq = SignedSquare(FastCos(angle));
+    return SignedSquare(Dot(a, b)) > Dot(b, b) * (Dot(a, a) * cosSq);
 }
 
-[[gnu::always_inline]] inline phys::World* GetPhysics(GameWorld* world) {
-    phys::World* physics = world->mPhysics;
+[[gnu::always_inline]] inline phys::World* GetPhysics(EntityWorld* world) {
+    phys::World* physics = world->GetPhysics();
     if (!physics) {
         CreatePhysics(world);  // cold
-        physics = world->mPhysics;  // cold
+        physics = world->GetPhysics();  // cold
     }
     return physics;
 }
 
 // the sum of the normals that face `from`, on the ground plane
-[[gnu::always_inline]] inline AudioVec3 SumNormals(WallHandling* self, GameWorld* world, CastResult& result,
+[[gnu::always_inline]] inline AudioVec3 SumNormals(WallHandling* self, EntityWorld* world, CastResult& result,
                                                    const AudioVec3* from) {
     AudioVec3 sum = {0.0f, 0.0f, 0.0f};
     for (ContactPair& pair : result.mContacts) {
-        Contact* contact = pair.Other(phys::kNoHandle);
+        Contact* contact = pair.Other(kNullHandle);
         phys::Vec3 point = result.mPoints.mData[contact->mFirstPoint];
         phys::Vec3 n = contact->mHasFaceNormal ? contact->mFaceNormal : contact->mNormal;
         bool isIgnored = IsIgnored(world, self->mParams, contact);
         AudioVec3 normal = {n.x, n.y, n.z};
-        AudioVec3 back = vec::SafeNormalized({from->x - point.x, from->y - point.y, from->z - point.z});
-        if (!isIgnored && !(vec::Dot(normal, back) < 0.0f)) {
+        AudioVec3 back = SafeNormalized({from->x - point.x, from->y - point.y, from->z - point.z});
+        if (!isIgnored && !(Dot(normal, back) < 0.0f)) {
             sum.x = normal.x + sum.x;
             sum.y = normal.y + sum.y;
             sum.z = normal.z + sum.z;
         }
     }
-    return vec::SafeNormalized({sum.x, 0.0f, sum.z});
+    return SafeNormalized({sum.x, 0.0f, sum.z});
 }
 
 // takes over the normal; one that is known already turns to the new one
@@ -212,9 +195,9 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
         self->mWallNormal = normal;
         self->mHasWallNormal = true;
     } else {
-        f32 angle = AngleBetween((const Vec3f&)self->mWallNormal, (const Vec3f&)normal);  // cold
+        f32 angle = AngleBetween((const Vec3&)self->mWallNormal, (const Vec3&)normal);  // cold
         f32 maxAngle = angle * kRadToDeg * dt * kDegToRad;                                // cold
-        Floats3 turned = RotateToward(&self->mWallNormal, &normal, &maxAngle);            // cold
+        Vec3 turned = RotateToward(&self->mWallNormal, &normal, &maxAngle);            // cold
         self->mWallNormal.x = turned.x;  // cold
         self->mWallNormal.y = turned.y;  // cold
         self->mWallNormal.z = turned.z;  // cold
@@ -224,12 +207,12 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
 }
 
 // how far the player steers to the side, 0 without a bike
-[[gnu::always_inline]] inline f32 GetSideInput(WallHandling* self, GameWorld* world) {
+[[gnu::always_inline]] inline f32 GetSideInput(WallHandling* self, EntityWorld* world) {
     u32 handle = self->mParams->Get(kBikeClass);
-    if (handle == phys::kNoHandle)
+    if (handle == kNullHandle)
         return 0.0f;
-    Entity* bike = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (bike && bike->mHandle == handle && (bike->mFlags & 6) == 2 && bike->GetTypeId() == kBikeClass &&
+    Entity* bike = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
+    if (bike && bike->mHandle == handle && IsAlive(bike) && bike->GetTypeId() == kBikeClass &&
         bike->GetTypeId() == kBikeClass)
         return GetMoveInput(bike, world).mSide;
     return 0.0f;
@@ -241,17 +224,17 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
         return to;  // cold
     AudioVec3 start = NormalizedInline(from);
     AudioVec3 end = NormalizedInline(to);
-    AudioVec3 axis = vec::Cross(start, end);
+    AudioVec3 axis = Cross(start, end);
     if (!CanNormalize(axis))
         return start;
-    AudioVec3 across = vec::Cross(NormalizedInline(axis), start);
-    AudioVec3 along = vec::Scale(start, cosf(angle));
-    AudioVec3 side = vec::Scale(across, sinf(angle));
+    AudioVec3 across = Cross(NormalizedInline(axis), start);
+    AudioVec3 along = Scale(start, cosf(angle));
+    AudioVec3 side = Scale(across, sinf(angle));
     return {along.x + side.x, along.y + side.y, along.z + side.z};
 }
 
 // 0x71003BD9B0
-WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view, const AudioVec3* from,
+WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* view, const AudioVec3* from,
                     const AudioVec3* to, u64 bodyGroups, u64 collidesWith, f32 dt) {
     WallProbe out;
     f32 probeRadius = self->mSettings->mProbeRadius;
@@ -260,7 +243,7 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
     CastResult result;
     self->mHasWallNormal = false;
 
-    float32x4_t way = ToVec4(vec::Sub(*to, *from));
+    float32x4_t way = ToVec4(Sub(*to, *from));
     float32x2_t lengthSq = LengthSq2(way);
     float32x2_t inverseLength = Rsqrt2(lengthSq);
     AudioVec3 dir = FromVec4(vmulxq_lane_f32(way, inverseLength, 0));
@@ -269,8 +252,8 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
 
     phys::World* physics = GetPhysics(world);
     TestSphere probe;
-    probe.Init(phys::kNoHandle, {from->x, from->y, from->z}, probeRadius);
-    u32 isBlocked = MoveShape(physics, &probe, &phys::kIdentity, collidesWith, bodyGroups, phys::kNoHandle, &dir,
+    probe.Init(kNullHandle, {from->x, from->y, from->z}, probeRadius);
+    u32 isBlocked = MoveShape(physics, &probe, &phys::kIdentity, collidesWith, bodyGroups, kNullHandle, &dir,
                               &distance);
     f32 contactRadius = self->mSettings->mContactRadius;
     if (self->mIsBlending)
@@ -285,7 +268,7 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
                     {0.0f, 0.0f, 1.0f, Product(dir.z, distance) + from->z}}};
     physics = GetPhysics(world);
     TestSphere around;
-    around.Init(phys::kNoHandle, {0.0f, 0.0f, 0.0f}, contactRadius);
+    around.Init(kNullHandle, {0.0f, 0.0f, 0.0f}, contactRadius);
     FindContacts(physics, &around, &stop, collidesWith, bodyGroups, &result);
 
     AudioVec3 normal = SumNormals(self, world, result, from);
@@ -293,15 +276,15 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
         SetWallNormal(self, normal, dt);
         normal = self->mWallNormal;
     }
-    Floats3 a = GetAim(self, world, view, &normal, 0);
+    Vec3 a = GetAim(self, world, view, &normal, 0);
     AudioVec3 aim = {a.x, a.y, a.z};
     f32 input = GetSideInput(self, world);
     if (__builtin_fabsf(input) >= kMinInput) {
         // the player steers: only when that leads along the wall in the direction of the aim
         f32 sign = input >= 0.0f ? -1.0f : 1.0f;
-        AudioVec3 along = vec::SafeNormalized(
+        AudioVec3 along = SafeNormalized(
             {sign * (Product(normal.y, 0.0f) - normal.z), 0.0f, sign * (normal.x - normal.y * 0.0f)});
-        if (!(vec::Dot(along, aim) > 0.0f)) {
+        if (!(Dot(along, aim) > 0.0f)) {
             out.mHasWall = false;
             return out;
         }
@@ -319,7 +302,7 @@ WallProbe ProbeWall(WallHandling* self, GameWorld* world, const AudioVec3* view,
     else
         byDistance = EvaluateRanged(&settings->mByDistance, freePart, nullptr);  // cold
 
-    AudioVec3 flatView = vec::SafeNormalized({view->x, 0.0f, view->z});
+    AudioVec3 flatView = SafeNormalized({view->x, 0.0f, view->z});
     AudioVec3 intoWall = {-normal.x, -normal.y, -normal.z};
     f32 angle = AngleBetweenInline(intoWall, flatView) * kRadToDeg;
     settings = self->mSettings;

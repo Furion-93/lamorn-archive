@@ -2,6 +2,7 @@
 // two shared pointers, and a job that works on the record's +0xB0 part, made in place with its control block
 // (make_shared style, 0x68 bytes) and moved into the record's job handle. Names are guesses.
 #include "game/AssetRef.h"
+#include "SpinLockWarm.h"
 #include "jobs/Job.h"
 #include "util/SharedPtr.h"
 
@@ -9,67 +10,51 @@ inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
 
-struct Key4E0B3C {
+struct Key {
     u64 mLo;
     u64 mHi;
 };
 
-struct OptAssetRef4E0B3C {
+struct OptAssetRef {
     AssetRef mRef;  // 0x00
     bool mEngaged;  // 0x10
 };
 
-struct Obj4E0B3C {
-    u32 mUnk00;                 // 0x00
-    u32 mId;                    // 0x04
-    Key4E0B3C mKey;             // 0x08
-    OptAssetRef4E0B3C mAsset;   // 0x18
-    u64 mArgs[7];               // 0x30
-    TSharedPtr<void> mRefA;     // 0x68
-    TSharedPtr<void> mRefB;     // 0x78
-    u16 mUnk88;                 // 0x88
-    u64 mUnk90;                 // 0x90
-    u64 mUnk98;                 // 0x98
-    SharedHandle mJob;          // 0xA0
-    u8 mUnkB0;                  // 0xB0, the job's target starts here
-    u64 mOwner;                 // 0xB8
-    f32 mUnkC0;                 // 0xC0
+struct JobRecord {
+    u32 mUnk00;              // 0x00
+    u32 mId;                 // 0x04
+    Key mKey;                // 0x08
+    OptAssetRef mAsset;      // 0x18
+    u64 mArgs[7];            // 0x30
+    TSharedPtr<void> mRefA;  // 0x68
+    TSharedPtr<void> mRefB;  // 0x78
+    u16 mUnk88;              // 0x88
+    u64 mUnk90;              // 0x90
+    u64 mUnk98;              // 0x98
+    SharedHandle mJob;       // 0xA0
+    u8 mUnkB0;               // 0xB0, the job's target starts here
+    u64 mOwner;              // 0xB8
+    f32 mUnkC0;              // 0xC0
 };
 
-extern u8 g_71017B8518[] __asm__("g_71017B8518");  // the job's control block vtable
-extern u8 g_71017B8540[] __asm__("g_71017B8540");  // the job's vtable
+// the job in its control block
+struct JobBlock {
+    const void* mVtable;       // 0x00
+    SpinLock mLock;            // 0x08
+    s32 mWeakCount;            // 0x10
+    s32 mStrongCount;          // 0x14
+    alignas(8) u8 mJob[0x40];  // 0x18, a JobBase with its own vtable
+    void* mTarget;             // 0x58, what the job works on
+    bool mHasJob;              // 0x60
+};
+SIZE_ASSERT(JobBlock, 0x68);
+
+extern u8 kControlVtable[] __asm__("g_71017B8518");  // the job's control block vtable
+extern u8 kJobVtable[] __asm__("g_71017B8540");  // the job's vtable
 // the base-object constructor, as the derived job's constructor calls it
-void ConstructJobBase4E0B3C(JobBase* job, int queue, int unk1, int unk2) __asm__("_ZN7JobBaseC2Eiii");
+void ConstructJobBase(JobBase* job, int queue, int unk1, int unk2) __asm__("_ZN7JobBaseC2Eiii");
 
-static inline bool TryLock4E0B3C(s32* lock) {
-    s32 expected = 0;
-    return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-}
-
-[[gnu::always_inline]] static inline void Spin4E0B3C(SpinLock* lock) {
-    if (TryLock4E0B3C(&lock->mLocked))
-        return;
-    s32 spins = 0;  // cold
-    for (;;) {  // cold
-        s32 limit = lock->mSpinCount;  // cold
-        if (limit == 0) {  // cold
-            if ((u32)spins >= 10000)  // cold
-                nn::os::YieldThread();  // cold
-        } else if (spins < (limit >> 2)) {  // cold
-        } else if (spins < (limit >> 1)) {  // cold
-            __builtin_arm_yield();  // cold
-        } else if (spins < limit) {  // cold
-            nn::os::YieldThread();  // cold
-        } else {  // cold
-            nn::os::SleepThread({1000000});  // cold
-        }  // cold
-        if (TryLock4E0B3C(&lock->mLocked))  // cold
-            return;  // cold
-        spins++;  // cold
-    }  // cold
-}
-
-void Ctor4E0B3C(Obj4E0B3C* self, const u32* id, const Key4E0B3C* key, const OptAssetRef4E0B3C* asset, u64 a4,
+void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 a4,
                 u64 owner, u64 a6, u64 a7, u64 a8, u64 a9, u64 a10, const TSharedPtr<void>* refA,
                 const TSharedPtr<void>* refB) __asm__("fn_71004E0B3C");
 
@@ -78,7 +63,7 @@ void Ctor4E0B3C(Obj4E0B3C* self, const u32* id, const Key4E0B3C* key, const OptA
 // (tools/synth/Ctor4E0B3C.py, stack arguments included): REAL-EQUAL, 83 % / 84 % covered; a broken owner store,
 // stack argument store, weak increment and weak release test are each caught.
 // 0x71004E0B3C
-void Ctor4E0B3C(Obj4E0B3C* self, const u32* id, const Key4E0B3C* key, const OptAssetRef4E0B3C* asset, u64 a4,
+void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 a4,
                 u64 owner, u64 a6, u64 a7, u64 a8, u64 a9, u64 a10, const TSharedPtr<void>* refA,
                 const TSharedPtr<void>* refB) {  // hot
     self->mUnk00 = 0;
@@ -101,31 +86,33 @@ void Ctor4E0B3C(Obj4E0B3C* self, const u32* id, const Key4E0B3C* key, const OptA
     self->mUnk98 = 0;
 
     // the job and its control block in one allocation
-    u8* block = (u8*)operator new(0x68, "NA(0)", nullptr);
-    block[0x60] = 0;
-    *(u8**)block = g_71017B8518;
-    *(u64*)(block + 8) = 0x20;           // spin count 0x20, unlocked
-    *(u64*)(block + 0x10) = 0x100000001;  // one weak and one strong reference
-    JobBase* job = (JobBase*)(block + 0x18);
-    ConstructJobBase4E0B3C(job, 2, 0, 0);
-    *(void**)((u8*)job + 0x40) = &self->mUnkB0;
-    *(u8**)job = g_71017B8540;
-    block[0x60] = 1;
+    JobBlock* block = (JobBlock*)operator new(sizeof(JobBlock), "NA(0)", nullptr);
+    block->mHasJob = false;
+    block->mVtable = kControlVtable;
+    block->mLock.mSpinCount = 0x20;
+    block->mLock.mLocked = 0;
+    block->mWeakCount = 1;
+    block->mStrongCount = 1;
+    JobBase* job = (JobBase*)block->mJob;
+    ConstructJobBase(job, 2, 0, 0);
+    block->mTarget = &self->mUnkB0;
+    *(const void**)job = kJobVtable;
+    block->mHasJob = true;
     self->mJob.mControl = (SharedControl*)block;
     self->mJob.mObject = job;
 
     // the moved-from handle: an empty one, taken and dropped
     SharedControl* null = &gNullSharedControl;
-    Spin4E0B3C(&null->mLock);
+    LockCold(&null->mLock);
     null->mWeakCount++;
     null->mStrongCount++;
     null->mLock.Unlock();
-    Spin4E0B3C(&null->mLock);
+    LockCold(&null->mLock);
     s32 strong = --null->mStrongCount;
     null->mLock.Unlock();
     if (strong == 0)
         null->DestroyObject();  // cold
-    Spin4E0B3C(&null->mLock);
+    LockCold(&null->mLock);
     if (--null->mWeakCount == 0)
         delete null;  // cold
     else

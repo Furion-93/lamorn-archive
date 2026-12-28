@@ -12,6 +12,7 @@
 // 0x7100FC6628,0x7100843F6C; the event handler copies the events into a sink) cover 86 % / 85 % without
 // differences (only weak notes on stack bytes past the connection arguments); all executed mutants differ.
 #include "game/EntityWorld.h"
+#include "game/GameVariables.h"
 #include "game/PostStateEvent5EE138.h"
 #include "ui/Component.h"
 #include "util/Heap.h"
@@ -125,7 +126,28 @@ struct Viewer {
     }* mBody;         // 0x08
 };
 
-[[gnu::always_inline]] inline u8* WorldAt(EntityWorld* world, u64 off) { return (u8*)world + off; }
+struct SceneVolumes {
+    u8 _0000[0xA6A9];
+    u8 mWorldFlag;  // 0xA6A9
+};
+
+// component 0xC9EEBC83
+struct UseTarget : CEntityComponent {
+    u8 _28[0x80 - 0x28];
+    u32 mUser;  // 0x80, the component that uses it
+};
+
+// a shared string as the payload of an event
+struct NameBlock {
+    u8* mVtable;            // 0x00
+    s32 mRefCount;          // 0x08
+    u8* mValueVtable;       // 0x10
+    const char* mData;      // 0x18
+    StringBuffer* mBuffer;  // 0x20
+    size_t mLength;         // 0x28
+    u8 mUnk30;              // 0x30
+};
+static_assert(sizeof(NameBlock) == 0x38);
 
 [[gnu::always_inline]] inline void SendOneState(UsableComponent* self, EntityWorld* ctx, u32 state) {
     SenderInfo sender;
@@ -154,8 +176,8 @@ struct Viewer {
 }
 
 // a shared pointer to the new block's value (moved out: the temporary ends on the null owner at once)
-[[gnu::always_inline]] inline TSharedPtr<void> AdoptBlock(u8* block) {
-    TSharedPtr<void> made(block + 0x10, (RefCounted*)block, TSharedPtr<void>::AdoptTag{});
+[[gnu::always_inline]] inline TSharedPtr<void> AdoptBlock(NameBlock* block) {
+    TSharedPtr<void> made(&block->mValueVtable, (RefCounted*)block, TSharedPtr<void>::AdoptTag{});
     return (TSharedPtr<void>&&)made;
 }
 
@@ -210,14 +232,14 @@ struct Viewer {
     }
     if (buf)
         __atomic_add_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST);
-    u8* block = (u8*)operator new(0x38, "NA(0)", nullptr);
-    *(size_t*)(block + 0x28) = len;
-    *(u8**)block = gStringBlockVtbl;
-    *(const char**)(block + 0x18) = data;
-    *(StringBuffer**)(block + 0x20) = buf;
-    *(s32*)(block + 8) = 1;
-    *(u8**)(block + 0x10) = gStringValueVtbl;
-    block[0x30] = 1;
+    NameBlock* block = (NameBlock*)operator new(sizeof(NameBlock), "NA(0)", nullptr);
+    block->mLength = len;
+    block->mVtable = gStringBlockVtbl;
+    block->mData = data;
+    block->mBuffer = buf;
+    block->mRefCount = 1;
+    block->mValueVtable = gStringValueVtbl;
+    block->mUnk30 = 1;
     {
         TSharedPtr<void> payload = AdoptBlock(block);
         if (s64 m = src->mListCount) {
@@ -248,10 +270,11 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
             self->mIsIdle = true;
         }
         if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83)) {
-            if (*(u32*)((u8*)target + 0x80) == self->mId)
-                *(u32*)((u8*)target + 0x80) = 0xFFFFFFFF;
+            UseTarget* used = (UseTarget*)target;
+            if (used->mUser == self->mId)
+                used->mUser = 0xFFFFFFFF;
         }
-        self->mTarget = 0xFFFFFFFF;
+        self->mTarget = kNullHandle;
         self->mUnk8C = 0xFFFFFFFF;
         if (ValueListener* listener = self->mListener)
             listener->Notify(self->mListenerSource, false);
@@ -266,15 +289,15 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
             SendOneState(self, world, 0xA7E67AC2);
         }
         UsableProps* props = self->mProps;
-        SessionPart* session = *(SessionPart**)(*(u8**)(*(u8**)((u8*)world + 0x10) + 8) + 0x7F5D0);
+        SessionPart* session = (SessionPart*)GetState((StateContext*)world)->mSession;
         if (props->mManage) {
-            if (session->mKind == 0x1344B4AA && session->mCount == 0)
+            if (session->mKind == kNoNameHash && session->mCount == 0)
                 AddSessionKey(&session->mSub, props->mKey, true);
             else
                 ReplaceSessionKey(&session->mSub, props->mKey, true);
         } else if (props->mWatch) {
-            if (!(session->mKind == 0x1344B4AA && session->mCount == 0)) {
-                u32 viewed = (*(Viewer**)WorldAt(world, 0x6F0298))->mBody->mHandle;
+            if (!(session->mKind == kNoNameHash && session->mCount == 0)) {
+                u32 viewed = ((Viewer*)world->mView)->mBody->mHandle;
                 u32 own = self->mTarget;
                 if (session->mSub != 0) {
                     if (session->mUnk218 == 0)
@@ -286,8 +309,8 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
                 }
             }
         }
-        if (u8* scene = *(u8**)WorldAt(world, 0x6F02E8))
-            scene[0xA6A9] = self->mProps->mWorldFlag;
+        if (SceneVolumes* volumes = world->mVolumes)
+            volumes->mWorldFlag = self->mProps->mWorldFlag;
         self->mIsIdle = false;
         self->mUnk91 = 0;
         self->mUnk92 = 0;
@@ -297,21 +320,21 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
     }
     case kTellAndRelease: {
         u32 receiver = FindReceiver(world, self, self->mTarget);
-        if (receiver == 0xFFFFFFFF) {
+        if (receiver == kNullHandle) {
             ReleaseTarget(self, world);
         } else {
             TSharedPtr<void> empty;
             SharedPayloadEvent e(self->mId, receiver, self->mTarget, 0x01AD64DF, empty);
             PostEvent(self, e);
         }
-        if (u8* scene = *(u8**)WorldAt(world, 0x6F02E8))
-            scene[0xA6A9] = 1;
+        if (SceneVolumes* volumes = world->mVolumes)
+            volumes->mWorldFlag = 1;
         return;
     }
     case kRelease:
         ReleaseTarget(self, world);
-        if (u8* scene = *(u8**)WorldAt(world, 0x6F02E8))
-            scene[0xA6A9] = 1;
+        if (SceneVolumes* volumes = world->mVolumes)
+            volumes->mWorldFlag = 1;
         return;
     }
 }

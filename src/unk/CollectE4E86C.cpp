@@ -1,23 +1,16 @@
+// Finds the animations of a character that play a clip: the last step, for a single animation and for one that holds
+// another. Names are guesses.
+#include "ui/CharacterPose.h"
 #include "util/PtrArrayA59D74.h"
 
-struct Info {
-    u8 _00[0x14];
-    s16 mKind;
-};
-
-struct ObjE4E86C {
-    u8 _00[0x20];
-    Info* mInfo;
-};
-
-// Adds self to `out` when its kind is `kind`: -> out, or nullptr.
-PtrArrayA59D74* Collect(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) __asm__("Fn_7100E4E86C");  // 0x7100E4E86C
+// Adds self to `out` when it plays the clip: -> out, or nullptr.
+PtrArray* FindClip(PlayingAnimation* self, s32 clip, PtrArray* out) __asm__("Fn_7100E4E86C");  // 0x7100E4E86C
 
 // 0x7100E4E86C
-[[gnu::cold]] PtrArrayA59D74* Collect(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) {  // hot 100000
-    if (self->mInfo->mKind == kind) {
+[[gnu::cold]] PtrArray* FindClip(PlayingAnimation* self, s32 clip, PtrArray* out) {  // hot 100000
+    if (self->mClip->mId == clip) {
         if (out->mCount >= out->mCapacity)
-            GrowPtrArrayA59D74(out);  // cold
+            GrowPtrArray(out);  // cold
         out->mItems[out->mCount++] = self;
     } else {
         out = nullptr;  // cold
@@ -26,37 +19,37 @@ PtrArrayA59D74* Collect(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) __asm__(
 }
 
 struct Source {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
-    virtual void* Find(u32 key);
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
+    virtual void* Find(u32 clip);  // +0x88
 };
 
-struct ObjE4EC4C {
+struct SourceHolder {
     u8 _00[0x20];
-    Source* mSource;
+    Source* mSource;  // 0x20
 };
 
 // Adds self to `out` when the source's Find (vtable +0x88) gives something: -> that, or nullptr.
-void* CollectE4EC4C(ObjE4EC4C* self, u32 key, PtrArrayA59D74* out) __asm__("Fn_7100E4EC4C");  // 0x7100E4EC4C
+void* FindClipInside(SourceHolder* self, u32 clip, PtrArray* out) __asm__("Fn_7100E4EC4C");  // 0x7100E4EC4C
 
 // 0x7100E4EC4C
-void* CollectE4EC4C(ObjE4EC4C* self, u32 key, PtrArrayA59D74* out) {
-    void* found = self->mSource->Find(key);
+void* FindClipInside(SourceHolder* self, u32 clip, PtrArray* out) {
+    void* found = self->mSource->Find(clip);
     if (found) out->Push(self);
     return found;
 }

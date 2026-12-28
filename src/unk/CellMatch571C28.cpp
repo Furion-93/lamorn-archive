@@ -10,12 +10,12 @@ struct Map {
     f32 mOriginY;  // 0x2C
 };
 
-struct World571C28 {
+struct World {
     u8 _000[0x148];
     Map* mMap;  // 0x148
 };
 
-struct Cell571C28 {
+struct Cell {
     s32 mLevel;  // 0x00
     u8 _04[8];
     s32 mX;      // 0x0C
@@ -23,12 +23,13 @@ struct Cell571C28 {
     u8 _14[0x50 - 0x14];
     u8 mFlags;  // 0x50, bit 0: valid
 
-    bool Contains(World571C28* world, const f32* pos);  // 0x7100571C28
+    bool Contains(World* world, const f32* pos)
+        __asm__("_ZN10Cell571C288ContainsEP11World571C28PKf");  // 0x7100571C28
 };
 
 // m: register choice (map pointer / level index, second product)
 // 0x7100571C28
-bool Cell571C28::Contains(World571C28* world, const f32* pos) { // hot
+bool Cell::Contains(World* world, const f32* pos) { // hot
     if (!(mFlags & 1))
         return false;  // cold
     Map* map = world->mMap;

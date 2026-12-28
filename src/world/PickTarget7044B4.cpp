@@ -1,6 +1,8 @@
 // ContextInteraction_SearchForLinkedInteraction: picks one of the interactions that belong to the one the enemy has
 // just done (mLinkedSource), at random. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
+#include "util/Random.h"
 
 struct InteractionId {
     u32 mData[5];
@@ -50,7 +52,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     self->mUnk2CC = false;
     self->mInteraction = 0xFFFFFFFF;
     self->mKeepsPlace = false;
-    if (!self->mIsLinkedOnly || self->mLinkedSource == kNoHandle)
+    if (!self->mIsLinkedOnly || self->mLinkedSource == kNullHandle)
         return;
     AiEntity* user = self->mEntity;
     EntityBase* source = FindInteraction(world, GetLinkedSource(self, world));
@@ -66,17 +68,17 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     s32 count = self->mCandidates.mCount;                                                                     // cold
     if (count == 0)                                                                                           // cold
         return;                                                                                               // cold
-    u32 r = *seed * 0x41C64E6D + 0x3039;                                                                      // cold
+    u32 r = StepRandom(*seed);                                                                               // cold
     *seed = r;                                                                                                // cold
     u32 index = (s32)(r >> 16) % count;                                                                       // cold
     Candidate* items = self->mCandidates.mItems;                                                              // cold
     u32 handle = items[index].mHandle;                                                                        // cold
-    if (handle == kNoHandle)                                                                                  // cold
+    if (handle == kNullHandle)                                                                               // cold
         return;                                                                                               // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;                                                // cold
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;                                                 // cold
     if (!e || e->mHandle != handle || !IsAlive(e))                                                            // cold
         return;                                                                                               // cold
-    if (e->GetTypeId() != kInteractionClass)                                                                  // cold
+    if (e->GetTypeId() != kTypeInteraction)                                                                  // cold
         return;                                                                                               // cold
     if (IsActive(e)) {                                                                                        // cold
         self->mInteraction = e->mHandle;                                                                      // cold

@@ -7,8 +7,8 @@ struct Helper {
     void* mBuffer;  // 0x570
 };
 
-struct State4D65E0 {
-    void Reset();  // 0x71004D65E0
+struct State {
+    void Reset() __asm__("_ZN11State4D65E05ResetEv");  // 0x71004D65E0
 
     u64 mUnk00;
     Helper* mHelper;  // 0x08
@@ -34,7 +34,7 @@ struct State4D65E0 {
 };
 
 // 0x71004D65E0
-[[gnu::cold]] void State4D65E0::Reset() {  // hot
+[[gnu::cold]] void State::Reset() {  // hot
     mUnk18 = 0;
     mUnkB20 = 0;
     mUnkB28 = 0;

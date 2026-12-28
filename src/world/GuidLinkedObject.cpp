@@ -1,7 +1,8 @@
 // From an object's 16-byte id (+0x80) through the world's id map to its entity, and from there by the
 // 0xA10BAA67 value to the linked object. Names are guesses.
 #include "world/GuidHandleMap.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
+#include "unk/ParamSet.h"
 
 struct EntityParams {
     u8 unk00[0xB0];
@@ -36,18 +37,18 @@ struct EntitySlotObject {
     const EntityParams* mEntity;  // 0x20
 };
 
-static inline WorldObject* LiveWorldObject(ObjectTable* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+static inline EntityBase* LiveWorldObject(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
         return nullptr;
-    WorldObject* obj = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
+    EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
+    if (!obj || obj->mHandle != handle || !IsAlive(obj))
         return nullptr;
     return obj;
 }
 
-[[gnu::always_inline]] static inline WorldObject* FindIdLinkedObject(const IdLinkOwner* owner, ObjectTable* world) {
+[[gnu::always_inline]] static inline EntityBase* FindIdLinkedObject(const IdLinkOwner* owner, EntityWorld* world) {
     u32 handle = ((IdWorld*)world)->mIds.Find(owner->mId);
-    WorldObject* obj = LiveWorldObject(world, handle);
+    EntityBase* obj = LiveWorldObject(world, handle);
     if (!obj)
         return nullptr;
     const EntityParams* entity = ((EntitySlotObject*)obj)->mEntity;
@@ -56,15 +57,17 @@ static inline WorldObject* LiveWorldObject(ObjectTable* world, u32 handle) {
     return LiveWorldObject(world, entity->Get(0xA10BAA67));
 }
 
-WorldObject* FindIdLinkedObject232D0C(const IdLinkOwner* owner, ObjectTable* world);  // 0x7100232D0C
-WorldObject* FindIdLinkedObject1BB4A0(const IdLinkOwner* owner, ObjectTable* world);  // 0x71001BB4A0
+EntityBase* FindIdLinkedObject232D0C(const IdLinkOwner* owner, EntityWorld* world)
+    __asm__("_Z24FindIdLinkedObject232D0CPK11IdLinkOwnerP11ObjectTable");  // 0x7100232D0C
+EntityBase* FindIdLinkedObject1BB4A0(const IdLinkOwner* owner, EntityWorld* world)
+    __asm__("_Z24FindIdLinkedObject1BB4A0PK11IdLinkOwnerP11ObjectTable");  // 0x71001BB4A0
 
 // 0x7100232D0C
-WorldObject* FindIdLinkedObject232D0C(const IdLinkOwner* owner, ObjectTable* world) {
+EntityBase* FindIdLinkedObject232D0C(const IdLinkOwner* owner, EntityWorld* world) {
     return FindIdLinkedObject(owner, world);
 }
 
 // 0x71001BB4A0
-WorldObject* FindIdLinkedObject1BB4A0(const IdLinkOwner* owner, ObjectTable* world) {
+EntityBase* FindIdLinkedObject1BB4A0(const IdLinkOwner* owner, EntityWorld* world) {
     return FindIdLinkedObject(owner, world);
 }

@@ -1,26 +1,26 @@
 // Makes room for one more item in an array of 0x28-byte items in game memory (tag 0x23): when full,
 // the capacity grows by 8 and the items are copied with memcpy, as Reserve28B5ED28.cpp. Names are
 // guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
+#include "util/Bytes.h"
 #include "util/Opaque.h"
 
-void* AllocGameMemory(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");  // 0x71000FB750
 void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 struct Item28 {
     u8 mBytes[0x28];
 };
 
-struct Array28_5BBD10 {
+struct Array28 {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     Item28* mData;  // 0x08
 
-    void GrowForOne();  // 0x71005BBD10
+    void GrowForOne() __asm__("_ZN14Array28_5BBD1010GrowForOneEv");  // 0x71005BBD10
 };
 
-static inline void Reserve28(Array28_5BBD10* a, u64 count) {
+static inline void Reserve28(Array28* a, u64 count) {
     if ((u64)(s64)a->mCapacity >= count)
         return;
     Item28* data = (Item28*)AllocGameMemory(count * 0x28, 1, 0x23, nullptr);
@@ -45,7 +45,7 @@ static inline void Reserve28(Array28_5BBD10* a, u64 count) {
 // m: two movs before the copy loop are scheduled in the other order (as Reserve28B5ED28) and the
 // original ends with a branch to the early ret instead of its own ret
 // 0x71005BBD10
-void Array28_5BBD10::GrowForOne() {
+void Array28::GrowForOne() {
     if ((u32)(mCount + 1) > (u32)mCapacity)
         Reserve28(this, (s64)mCapacity + 8);
 }

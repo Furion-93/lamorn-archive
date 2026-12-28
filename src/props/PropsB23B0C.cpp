@@ -7,13 +7,13 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsB23B0C {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];  // 0x08
-    f32 mUnk34;       // 0x34
-    f32 mUnk38;       // 0x38
-    f32 mUnk3C;       // 0x3C
-    f32 mUnk40;       // 0x40
-    f32 mUnk44;       // 0x44
-    f32 mUnk48;       // 0x48
+    u8 mProps08[0x2C];  // 0x08
+    f32 mUnk34;         // 0x34
+    f32 mUnk38;         // 0x38
+    f32 mUnk3C;         // 0x3C
+    f32 mUnk40;         // 0x40
+    f32 mUnk44;         // 0x44
+    f32 mUnk48;         // 0x48
 };
 
 void ReadPropsB23B0C(PropsB23B0C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B23B0C");
@@ -32,7 +32,7 @@ void ReadPropsB23B0C(PropsB23B0C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk48, in, scope);
             break;
         case 0x560A42CC:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0x0E23995E:
             ReadFloat(&p->mUnk44, in, scope);

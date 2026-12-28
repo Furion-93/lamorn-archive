@@ -4,32 +4,32 @@
 
 struct PropsC2B4B0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    bool mUnk1C;       // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    bool mUnk1C;          // 0x1C
 };
 
 void ReadPropsC2B4B0(PropsC2B4B0* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C2B4B0
-void ReadPropsC2B4B0(PropsC2B4B0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC2B4B0(PropsC2B4B0* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xD8119C76:  // warm 300
+    for (s32 i = 0, n = ReadShortRare(in); i < n; i++) {
+        u32 id = in.ReadLong();  // count 10000000
+        u16 size = in.ReadShort();  // count 10000000
+        switch (id) {  // count 1000000
+        case 0xD8119C76:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                ReadIdAndGuid(&tmp, in);  // count 500999
+                p->mIdGuid08 = tmp;  // count 500999
             }
-            break;  // warm 300
-        case 0xAA6A5321:  // warm 300
-            ReadBool(&p->mUnk1C, in, scope);  // warm 300
-            break;  // warm 300
-        default:  // warm 300
-            in.Skip(size);  // warm 300
-            break;  // warm 300
+            break;
+        case 0xAA6A5321:
+            ReadBool(&p->mUnk1C, in, scope);  // count 1999
+            break;
+        default:
+            in.Skip(size);  // count 1999
+            break;
         }
     }
 }

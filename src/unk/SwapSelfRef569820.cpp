@@ -4,11 +4,13 @@
 #include "unk/SelfRef569820.h"
 
 
-void SwapSelfRef569820(SelfRef569820& a, SelfRef569820& b);  // 0x7100569820
+void SwapSelfRef569820(IdSelfRef& a, IdSelfRef& b);  // 0x7100569820
+
+void SwapSelfRef569820(IdSelfRef& a, IdSelfRef& b) __asm__("_Z17SwapSelfRef569820R13SelfRef569820S0_");
 
 // 0x7100569820
-void SwapSelfRef569820(SelfRef569820& a, SelfRef569820& b) {
-    SelfRef569820 tmp(static_cast<SelfRef569820&&>(a));
-    a = static_cast<SelfRef569820&&>(b);
-    b = static_cast<SelfRef569820&&>(tmp);
+void SwapSelfRef569820(IdSelfRef& a, IdSelfRef& b) {
+    IdSelfRef tmp(static_cast<IdSelfRef&&>(a));
+    a = static_cast<IdSelfRef&&>(b);
+    b = static_cast<IdSelfRef&&>(tmp);
 }

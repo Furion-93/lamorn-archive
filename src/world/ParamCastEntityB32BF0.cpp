@@ -10,10 +10,10 @@ EntityBase* ParamCastEntityB32BF0(const ParamSet* params, EntityWorld* world);  
 // 0x7100B32BF0
 EntityBase* ParamCastEntityB32BF0(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x70D79F90);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity(nullptr);  // cold
     return CastEntity(e);  // count 10
 }

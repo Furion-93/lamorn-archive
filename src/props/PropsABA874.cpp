@@ -4,10 +4,10 @@
 
 struct PropsABA874 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    IdAndGuid mUnk30;  // 0x30
-    bool mUnk44;       // 0x44
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    IdAndGuid mIdGuid30;  // 0x30
+    bool mUnk44;          // 0x44
 };
 
 void ReadPropsABA874(PropsABA874* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ABA874");
@@ -23,21 +23,21 @@ void ReadPropsABA874(PropsABA874* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x273343A1:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xE7AC865F:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk30 = tmp;  // count 1000
+                p->mIdGuid30 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD1AF6190:

@@ -2,21 +2,21 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100660CC0(CInputStream& in) __asm__("Fn_7100660CC0");
+u32 ReadEnum660CC0(CInputStream& in) __asm__("Fn_7100660CC0");
 void Fn_7100660D00(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100660D00");
 
 struct Props660908 {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
-    IdAndGuid mUnk28;  // 0x28
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
+    IdAndGuid mIdGuid28;  // 0x28
     u8 _3C[0x4];
-    u8 mUnk40[0x78];   // 0x40
-    u8 mUnkB8[0x78];   // 0xB8
-    u32 mUnk130;       // 0x130
-    bool mUnk134;      // 0x134
-    bool mUnk135;      // 0x135
-    bool mUnk136;      // 0x136
-    bool mUnk137;      // 0x137
+    u8 mUnk40[0x78];      // 0x40
+    u8 mUnkB8[0x78];      // 0xB8
+    u32 mEnum130;         // 0x130
+    bool mUnk134;         // 0x134
+    bool mUnk135;         // 0x135
+    bool mUnk136;         // 0x136
+    bool mUnk137;         // 0x137
 };
 
 void ReadProps660908(Props660908* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100660908");
@@ -32,7 +32,7 @@ void ReadProps660908(Props660908* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0x346439A0:
@@ -42,7 +42,7 @@ void ReadProps660908(Props660908* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mIdGuid28 = tmp;
             }
             break;
         case 0x3211D060:
@@ -52,7 +52,7 @@ void ReadProps660908(Props660908* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x603EE2C9:
@@ -68,7 +68,7 @@ void ReadProps660908(Props660908* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk134, in, scope);
             break;
         case 0xD557CAEC:
-            p->mUnk130 = Fn_7100660CC0(in);
+            p->mEnum130 = ReadEnum660CC0(in);
             break;
         default:
             in.Skip(size);

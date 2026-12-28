@@ -5,14 +5,14 @@
 void ReadProps5620B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005620B0");
 
 struct Props561C88 {
-    u8 mUnk00[0xA0];  // 0x00
-    u32 mUnkA0;       // 0xA0
-    u32 mUnkA4;       // 0xA4
-    f32 mUnkA8;       // 0xA8
-    f32 mUnkAC;       // 0xAC
-    u32 mUnkB0;       // 0xB0
-    u32 mUnkB4;       // 0xB4
-    bool mUnkB8;      // 0xB8
+    u8 mProps00[0xA0];  // 0x00
+    u32 mUnkA0;         // 0xA0
+    u32 mUnkA4;         // 0xA4
+    f32 mUnkA8;         // 0xA8
+    f32 mUnkAC;         // 0xAC
+    u32 mUnkB0;         // 0xB0
+    u32 mUnkB4;         // 0xB4
+    bool mUnkB8;        // 0xB8
 };
 
 void ReadProps561C88(Props561C88* p, CInputStream& in, const LooseDataScope& scope);
@@ -25,7 +25,7 @@ void ReadProps561C88(Props561C88* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xA92C7286:
-            ReadProps5620B0(&p->mUnk00, in, scope);
+            ReadProps5620B0(&p->mProps00, in, scope);
             break;
         case 0x61EE193A:
             p->mUnkB4 = ReadLongHot(in);

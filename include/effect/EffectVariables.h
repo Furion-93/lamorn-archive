@@ -2,6 +2,7 @@
 // The variables of an effect: named by a 16-byte key, each with a type; they are set by their index in the effect's
 // table. Components that show an effect have its handle, other things that have such variables (class kClass of
 // VariableTarget) answer the same questions through virtuals. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "world/GuidHandleMap.h"
 
@@ -64,10 +65,10 @@ struct EffectTable {
         u8 _08[0x10];
     };
 
-    static EffectTable* Of(EntityWorld* world) { return *(EffectTable**)((u8*)world + 0x6F02F0); }
+    static EffectTable* Of(EntityWorld* world) { return world->mEffects; }
 
     Effect* Find(u32 handle) const {
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             return nullptr;
         EffectSlot* slot = mEntries[handle & 0xFFFF].mSlot;
         if (!slot || slot->mHandle != handle)
@@ -85,7 +86,7 @@ struct EffectTable {
 
 // a component that shows an effect
 struct EffectComponent : EntityBase {
-    enum : u32 { kType = 0xA6EED34F };
+    enum : u32 { kType = kTypeEffect };
 
     // the effect's handle; it lies inside of EntityBase, which goes on to 0x144
     u32 GetEffect() const { return *(const u32*)mUnk38; }  // 0x38

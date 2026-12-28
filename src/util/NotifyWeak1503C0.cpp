@@ -4,12 +4,12 @@
 #include "util/SharedHandle.h"
 
 struct Listener {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual void Notify(void* arg);  // +0x30
 };
 

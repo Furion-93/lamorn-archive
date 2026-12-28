@@ -4,8 +4,8 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct ArrayItem20D5 {
-    ~ArrayItem20D5() __asm__("Fn_7100FC4888");  // 0x7100FC4888
+struct ArrayItem {
+    ~ArrayItem() __asm__("Fn_7100FC4888");  // 0x7100FC4888
     u8 unk00[0x20];
 };
 
@@ -14,7 +14,7 @@ struct ArrayD5FC4578 {
 
     s32 mCount;
     s32 mCapacity;
-    ArrayItem20D5* mItems;
+    ArrayItem* mItems;
 };
 
 // count, capacity, items
@@ -39,10 +39,10 @@ struct ArrayD5E6A434 {
 
 // 0x7100FC4578
 ArrayD5FC4578::~ArrayD5FC4578() {
-    ArrayItem20D5* item = mItems;
+    ArrayItem* item = mItems;
     if (mCount != 0) {
-        for (ArrayItem20D5* end = item + mCount; item != end; ++item)
-            item->~ArrayItem20D5();
+        for (ArrayItem* end = item + mCount; item != end; ++item)
+            item->~ArrayItem();
         item = mItems;
     }
     Free(item);

@@ -8,8 +8,10 @@
 // --real --no-step-in): REAL-EQUAL 68 %/67 % (the rest is the set's moves to the heap with old contents, which
 // a set that starts empty never takes, and a free of the cache cleared at the start); --mutate 24: 19 different,
 // 2 inconclusive, 3 never executed.
+#include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/NameHash.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 void Free(void* ptr);  // 0x7100002A38
@@ -85,7 +87,6 @@ struct ResultSet {
 };
 static_assert(sizeof(ResultSet) == 0x68);
 
-struct World;
 struct Entity;
 
 // a filter object built in place (its vtable set by hand: called through it, slot 0x10 visits a child)
@@ -112,16 +113,6 @@ struct Object {
     u8 mFlags;        // 0x1C
     u8 _1D[3];
     Params* mParams;  // 0x20
-};
-
-struct Slot {
-    Object* mObject;
-    u64 _08;
-};
-
-struct World {
-    u8 _00[0x570160];
-    Slot mSlots[1];  // 0x570160
 };
 
 struct Desc {
@@ -156,12 +147,12 @@ struct Linked {
 };
 
 u32 HashName(void* s) __asm__("Fn_71001B4870");  // 0x71001B4870
-void QueryLinked(Linked* self, World* world, u32 kind, Query* q) __asm__("Fn_71001CCA10");
+void QueryLinked(Linked* self, EntityWorld* world, u32 kind, Query* q) __asm__("Fn_71001CCA10");
 
-void RefreshLinked(Linked* self, World* world) __asm__("fn_71001B40D0");
+void RefreshLinked(Linked* self, EntityWorld* world) __asm__("fn_71001B40D0");
 
 // 0x71001B40D0
-void RefreshLinked(Linked* self, World* world) {
+void RefreshLinked(Linked* self, EntityWorld* world) {
     if (self->mHas)
         HeapFree(self->mSet.mHeap.mData);
     self->mHas = false;
@@ -185,7 +176,7 @@ void RefreshLinked(Linked* self, World* world) {
     u32 tag = c3 << 24 | c2 << 16 | c1 << 8 | c0;
     u32 hash;
     if (d->mHashKind == 1)
-        hash = d->mHash == 0x1344B4AA ? 0xFFFFFFFF : d->mHash;
+        hash = d->mHash == kNoNameHash ? 0xFFFFFFFF : d->mHash;
     else if (d->mHashKind != 0)
         hash = 0xFFFFFFFF;
     else
@@ -212,10 +203,10 @@ void RefreshLinked(Linked* self, World* world) {
         u8 last = 0xFF;
         for (u32 *it = q.mHandles, *end = it + q.mCount; it != end; ++it) {
             u32 h = *it;
-            if (h == 0xFFFFFFFF)
+            if (h == kNullHandle)
                 continue;
-            Object* o = world->mSlots[h & 0x1FFFF].mObject;
-            if (!o || o->mId != h || (o->mFlags & 6) != 2)
+            Object* o = (Object*)world->mEntries[SlotOf(h)].mEntity;
+            if (!o || o->mId != h || !IsAlive(o))
                 continue;
             Params* p = o->mParams;
             if (!p)
@@ -234,7 +225,7 @@ void RefreshLinked(Linked* self, World* world) {
             f.mResults.mHeap.mCap = 0;
             f.mResults.mHeap.mData = nullptr;
             for (s32 i = 0; i < p->mChildCount; i++)
-                ((void (*const*)(Filter*, World*, Entity*))f.mVtbl)[2](&f, world, p->mChildren[i]);
+                ((void (*const*)(Filter*, EntityWorld*, Entity*))f.mVtbl)[2](&f, world, p->mChildren[i]);
             s32 zeros = 0;
             for (s32 i = 0; i < f.mResults.mCount; i++)
                 zeros += f.mResults.mItems[i] == 0;

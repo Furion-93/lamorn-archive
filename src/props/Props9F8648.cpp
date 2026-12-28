@@ -2,23 +2,23 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71009F88C0(CInputStream& in) __asm__("Fn_71009F88C0");
+u32 ReadEnum9F88C0(CInputStream& in) __asm__("Fn_71009F88C0");
 
 struct Props9F8648 {
-    StreamVec3 mUnk00;   // 0x00
+    StreamVec3 mUnk00;     // 0x00
     u8 _0C[0x4];
-    StreamCurve mUnk10;  // 0x10
-    StreamCurve mUnk40;  // 0x40
-    StreamCurve mUnk70;  // 0x70
-    u32 mUnkA0;          // 0xA0
-    f32 mUnkA4;          // 0xA4
-    f32 mUnkA8;          // 0xA8
-    f32 mUnkAC;          // 0xAC
-    bool mUnkB0;         // 0xB0
-    bool mUnkB1;         // 0xB1
-    bool mUnkB2;         // 0xB2
-    bool mUnkB3;         // 0xB3
-    bool mUnkB4;         // 0xB4
+    StreamCurve mCurve10;  // 0x10
+    StreamCurve mCurve40;  // 0x40
+    StreamCurve mCurve70;  // 0x70
+    u32 mEnumA0;           // 0xA0
+    f32 mUnkA4;            // 0xA4
+    f32 mUnkA8;            // 0xA8
+    f32 mUnkAC;            // 0xAC
+    bool mUnkB0;           // 0xB0
+    bool mUnkB1;           // 0xB1
+    bool mUnkB2;           // 0xB2
+    bool mUnkB3;           // 0xB3
+    bool mUnkB4;           // 0xB4
 };
 
 void ReadProps9F8648(Props9F8648* p, CInputStream& in, const LooseDataScope& scope);
@@ -34,7 +34,7 @@ void ReadProps9F8648(Props9F8648* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkA4, in, scope);
             break;
         case 0x93DD4E77:
-            ReadCurveInto(&p->mUnk40, in, scope);
+            ReadCurveInto(&p->mCurve40, in, scope);
             break;
         case 0x401D5CC2:
             {
@@ -44,16 +44,16 @@ void ReadProps9F8648(Props9F8648* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x21FDF2C6:
-            ReadCurveInto(&p->mUnk10, in, scope);
+            ReadCurveInto(&p->mCurve10, in, scope);
             break;
         case 0xB0254949:
-            p->mUnkA0 = Fn_71009F88C0(in);
+            p->mEnumA0 = ReadEnum9F88C0(in);
             break;
         case 0x40D0BFB9:
             ReadBool(&p->mUnkB2, in, scope);
             break;
         case 0x2974721B:
-            ReadCurveInto(&p->mUnk70, in, scope);
+            ReadCurveInto(&p->mCurve70, in, scope);
             break;
         case 0xFC2206AC:
             ReadBool(&p->mUnkB1, in, scope);

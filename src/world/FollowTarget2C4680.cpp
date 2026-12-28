@@ -1,38 +1,30 @@
 // build-flags: -fno-builtin-memcpy
-// Per-frame update of an attached follower: counts its delay down, or else its first timer list, then its
-// second one (expired entries are erased), then, while the owner's pose flag is clear and following is on (+0x2E6),
-// resolves the target slot of the linked holder (+0x134, type 0x931B692F) and turns the owner's pose toward it: mode 1
-// turns the flat forward (z) axis toward the target's, mode 2 the up (y) axis toward the target's forward axis, mode 3
-// slerps the whole rotation, each limited to +0x3C degrees per second; the position moves toward the target by at most
-// +0x38 per second. The result goes to the attachment (+0xDC). A linked mover (+0xEC, type 0x5453C979) with a target,
-// or a slot marked at +0x1CE, hands over to Fn_71002C50CC instead. Names are guesses. Status M (hand-made states, see
-// below): equiv 57 %/59 %, 0 different
-// (--solve 10 --seeds 20 --runs 800): the turn modes and the move step need a pose
-// matrix copied from lazily built memory that the inputs never make normalizable. Hand-made states
-// (tools/synth/FollowTarget2C4680.py, equiv --real --no-step-in): REAL-EQUAL, 93 %/92 % in 12 states; broken lines in
-// modes 1 and 2 are caught there (stack arguments at TurnFlat / RotateTowardLimited). Weak notes on what lies behind the two
-// quaternions given to QuatAngle and QuatSlerp, which read 16 bytes.
+// Per-frame update of an attached follower: counts its delay down, or else its first timer list, then its second one
+// (expired entries are erased), then, while the inputs of the owner's animations are not locked and following is on
+// (+0x2E6), resolves the target slot of the linked holder (+0x134, type kTypeInteraction) and turns the owner's pose
+// toward it: mode 1 turns the flat forward (z) axis toward the target's, mode 2 the up (y) axis toward the target's
+// forward axis, mode 3 slerps the whole rotation, each limited to +0x3C degrees per second; the position moves toward
+// the target by at most +0x38 per second. The result goes to the attachment (+0xDC). A linked mover (+0xEC, type
+// 0x5453C979) with a target, or a slot marked at +0x1CE, hands over to Fn_71002C50CC instead. Names are guesses.
+// Status M (hand-made states, see below): equiv 57 %/59 %, 0 different (--solve 10 --seeds 20 --runs 800): the turn
+// modes and the move step need a pose matrix copied from lazily built memory that the inputs never make normalizable.
+// Hand-made states (tools/synth/FollowTarget2C4680.py, equiv --real --no-step-in): 0 different, 93 %/93 % in 12 states;
+// broken lines in modes 1 and 2 are caught there (stack arguments at TurnFlat / RotateTowardLimited). Weak notes on
+// what lies behind the two quaternions given to QuatAngle and QuatSlerp, which read 16 bytes.
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
+#include "ui/CharacterPose.h"
 #include "util/FastMath.h"
+#include "world/AnimatedModel.h"
 
 extern "C" void* memcpy(void* dst, const void* src, u64 n);
 
-extern const f32 kGraphDegToRad;  // 0x71013BEF24
-extern const Matrix34 kIdentity __asm__("g_71013C0168");
-
-struct QuatWXYZ {
-    f32 w, x, y, z;
-};
-struct QMtx34 {
-    f32 m[3][4];
-};
-struct Vec3_650E90 {
-    f32 x, y, z;
-};
 struct Attachment;
 struct World;
 struct Mtx;
@@ -46,11 +38,6 @@ struct ShortTimer;
 struct TimerList;
 struct ShortTimerList;
 
-QuatWXYZ RotationToQuat(const Matrix34& m);                                                           // 0x7100088B58
-QuatWXYZ QuatSlerp(f32 t, const QuatWXYZ* a, const QuatWXYZ* b) __asm__("_Z9QuatSlerpfPK5Quat4S1_");  // 0x710006EC7C
-QMtx34 QuatToMatrix(const QuatWXYZ& q) __asm__("_Z12QuatToMatrixRK5QuatW");                           // 0x71002AC088
-QuatWXYZ RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to,
-                             const f32* maxAngle);  // 0x71001EDDCC
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode, u32 addOffset,
                         OptF32 param)
     __asm__(
@@ -61,8 +48,8 @@ bool ResolveTarget(Holder* self, EntityWorld* world, s32 index, Matrix34* out) _
 ShortTimer* Erase(ShortTimerList* list, ShortTimer* from,
                   ShortTimer* to) __asm__("_Z10Init2C5220P9Obj2C5220mm");                      // 0x71002C5220
 Timer* Erase(TimerList* list, Timer* from, Timer* to) __asm__("_Z10Init2C52F0P9Obj2C52F0mm");  // 0x71002C52F0
-QuatWXYZ TurnFlat(const AudioVec3* from, const AudioVec3* to, const f32* maxAngle) __asm__("Fn_7100152420");
-f32 QuatAngle(const QuatWXYZ* a, const QuatWXYZ* b) __asm__("Fn_71002C51C4");
+Quat TurnFlat(const AudioVec3* from, const AudioVec3* to, const f32* maxAngle) __asm__("Fn_7100152420");
+f32 QuatAngle(const Quat* a, const Quat* b) __asm__("Fn_71002C51C4");
 
 struct Params {
     u8 _00[0x38];
@@ -130,7 +117,7 @@ struct Slots {
     Slot* mData;  // 0x20
 };
 
-// what the follower is linked to (type 0x931B692F)
+// what the follower is linked to (type kTypeInteraction)
 struct Holder {
     u8 _00[0x30];
     Slots* mSlots;  // 0x30
@@ -142,13 +129,14 @@ void HandOver(Follower* self, EntityWorld* world) __asm__("Fn_71002C50CC");
 
 void FollowTarget(Follower* self, EntityWorld* world, f32 dt) __asm__("fn_71002C4680");
 
-template <class T>
-static inline T At(const void* p, u32 off) {
-    return *(const T*)((const u8*)p + off);
-}
+// a component of type 0x5453C979
+struct Mover {
+    u8 _00[0x5C];
+    u32 mTarget;  // 0x5C, handle
+};
 
 static inline Holder* GetHolder(Follower* self, EntityWorld* world) {
-    return (Holder*)FindTypedEntityOnce(world, self->mHolder, 0x931B692F);
+    return (Holder*)FindTypedEntityOnce(world, self->mHolder, kTypeInteraction);
 }
 
 static inline Slot* GetSlot(const Holder* holder) {
@@ -158,10 +146,10 @@ static inline Slot* GetSlot(const Holder* holder) {
     return &holder->mSlots->mData[(u32)index];
 }
 
-static inline EntityBase* GetOwner(Follower* self, EntityWorld* world) {
-    EntityBase* owner = world->mEntries[self->mOwner & 0x1FFFF].mEntity;
+static inline const AnimatedModelComponent* GetOwner(Follower* self, EntityWorld* world) {
+    EntityBase* owner = world->mEntries[SlotOf(self->mOwner)].mEntity;
     owner->GetTypeId();
-    return owner;
+    return (const AnimatedModelComponent*)owner;
 }
 
 template <class T, class List>
@@ -186,8 +174,8 @@ template <class T, class List>
 }
 
 [[gnu::always_inline]] static inline bool IsFollowing(Follower* self, EntityWorld* world) {
-    const u8* pose = At<const u8*>(At<const u8*>(GetOwner(self, world), 0x260), 0xF8);
-    if (At<u8>(pose + At<u16>(pose, 0x14), 0x1D) != 0 || !self->mFollow)
+    AnimatedCharacter* character = GetOwner(self, world)->mRenderer->mCharacter;
+    if (character->GetAnimations()->mAreInputsLocked || !self->mFollow)
         return false;
     Holder* holder = GetHolder(self, world);
     if (!holder || holder->mSlot < 0 || holder->mSlot >= holder->mSlots->mCount)
@@ -196,8 +184,8 @@ template <class T, class List>
 }
 
 [[gnu::always_inline]] static inline bool MustHandOver(Follower* self, EntityWorld* world) {
-    EntityBase* mover = FindTypedEntityOnce(world, self->mMover, 0x5453C979);
-    if (mover && At<u32>(mover, 0x5C) != 0xFFFFFFFF)
+    const Mover* mover = (const Mover*)FindTypedEntityOnce(world, self->mMover, 0x5453C979);
+    if (mover && mover->mTarget != kNullHandle)
         return true;
     Holder* holder = GetHolder(self, world);
     Slot* slot = holder ? GetSlot(holder) : nullptr;
@@ -253,7 +241,7 @@ static inline void Turn(Matrix34* out, const Matrix34& cur, f32 w, f32 qx, f32 q
             AudioVec3 from = NormalizedInline(f);
             AudioVec3 to = NormalizedInline(t);
             f32 maxAngle = maxTurn;
-            QuatWXYZ q = TurnFlat(&from, &to, &maxAngle);
+            Quat q = TurnFlat(&from, &to, &maxAngle);
             Turn(out, cur, q.w, q.x, q.y, q.z);
         }
     } else if (mode == kTurnUp) {
@@ -261,17 +249,15 @@ static inline void Turn(Matrix34* out, const Matrix34& cur, f32 w, f32 qx, f32 q
         AudioVec3 to = Column(target, 2);
         if (CanNormalize(from) && CanNormalize(to)) {
             f32 maxAngle = maxTurn;
-            QuatWXYZ q = RotateTowardLimited((const Vec3_650E90*)&from, (const Vec3_650E90*)&to, &maxAngle);
+            Quat q = RotateTowardLimited(&from, &to, &maxAngle);
             Turn(out, cur, q.w, q.x, q.y, q.z);
         }
     } else if (mode == kTurnAll) {
-        QuatWXYZ a = RotationToQuat(cur);
-        QuatWXYZ b = RotationToQuat(target);
-        QuatWXYZ from = {a.w, a.x, a.y, a.z};
-        QuatWXYZ to = {b.w, b.x, b.y, b.z};
+        Quat from = RotationToQuat(cur);
+        Quat to = RotationToQuat(target);
         f32 angle = QuatAngle(&from, &to);
         if (angle > maxTurn)
-            *(QMtx34*)out = QuatToMatrix(QuatSlerp(maxTurn / angle, &from, &to));
+            *out = QuatToMatrix(QuatSlerp(maxTurn / angle, &from, &to));
     }
 }
 
@@ -303,7 +289,7 @@ void FollowTarget(Follower* self, EntityWorld* world, f32 dt) {
     if (!holder)
         return;
     Matrix34 target;
-    memcpy(&target, &kIdentity, sizeof(Matrix34));
+    memcpy(&target, &kIdentityMatrix, sizeof(Matrix34));
     if (!ResolveTarget(holder, world, holder->mSlot, &target))
         return;
     Slot* slot = GetSlot(holder);
@@ -311,12 +297,12 @@ void FollowTarget(Follower* self, EntityWorld* world, f32 dt) {
         return;
     Params* params = self->mParams;
     Matrix34 cur;
-    memcpy(&cur, At<const Matrix34*>(**(u8***)At<u8*>(GetOwner(self, world), 0x2E8), 0x38), sizeof(Matrix34));
+    memcpy(&cur, (*GetOwner(self, world)->mModel)->mEntity->mPlacement, sizeof(Matrix34));
     Matrix34 out;
     memcpy(&out, &cur, sizeof(Matrix34));
-    TurnToward(&out, cur, target, slot->mMode, params->mTurnSpeed * dt * kGraphDegToRad);
+    TurnToward(&out, cur, target, slot->mMode, params->mTurnSpeed * dt * kDegToRad);
     MoveToward(&out, cur, target, params->mMoveSpeed * dt);
-    EntityBase* attachment = world->mEntries[self->mAttachment & 0x1FFFF].mEntity;
+    EntityBase* attachment = world->mEntries[SlotOf(self->mAttachment)].mEntity;
     attachment->GetTypeId();
     SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&out, 1, 0, OptF32{0.0f, false});
 }

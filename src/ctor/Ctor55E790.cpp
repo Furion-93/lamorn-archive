@@ -1,92 +1,52 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Drops every entry of the owner's entry vector (+0x40) whose bit 1 of the flag byte is clear
+// and then goes on with the owner. Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
-#include "util/RawMemory.h"
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-
-u64 Fn_710055E820(u64, u64, f32, f32, f32, f32) __asm__("Fn_710055E820");
-u64 SharedEntry30Vector_Erase(u64, u64, void*) __asm__("_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");
-
-struct Obj55E790 {
-    u8 mPad00[0x10];
-    u64 mUnk10;  // 0x10
+// same layout as in src/util/VectorReserve.cpp
+struct SharedEntry30 {
+    u64 unk00[3];
+    void* mPtr[2];  // 0x18, TSharedPtr
+    u8 mFlag;       // 0x28
 };
 
-u64 Init55E790(Obj55E790* self, f32 f0, f32 f1, f32 f2, f32 f3);
+struct SharedEntry30Vector {
+    u8 unk00[0x10];
+    s32 mCount;            // 0x10
+    s32 mCapacity;         // 0x14
+    SharedEntry30* mData;  // 0x18
+
+    SharedEntry30* Erase(SharedEntry30* first, SharedEntry30* last);  // 0x7100407060
+};
+
+struct EntryOwner406FE8 {
+    u8 unk00[0x40];
+    SharedEntry30Vector mEntries;  // 0x40
+};
+
+struct EntryUser55E790 {
+    u8 unk00[0x10];
+    EntryOwner406FE8* mOwner;  // 0x10
+    u8 unk18[4];
+    u8 mKind;                  // 0x1C, upper 5 bits
+};
+
+void Fn_710055E820(EntryUser55E790* self, bool) __asm__("Fn_710055E820");
+
+void PruneAndFinish55E790(EntryUser55E790* self, u64 a1) __asm__("_Z10Init55E790P9Obj55E790ffff");
 
 // 0x710055E790
-u64 Init55E790(Obj55E790* self, f32 f0, f32 f1, f32 f2, f32 f3) {
-    alignas(16) u8 frame[0x30];
-    u64 v0 = self->mUnk10;
-    u32 v1 = At<u32>(v0, 0x50);
-    u64 m15;
-    if (v1 != 0) {
-        u64 v2 = At<u64>(v0, 0x58);
-        u64 m7;
-        f32 l0 = f0;
-        f32 l1 = f1;
-        f32 l2 = f2;
-        f32 l3 = f3;
-        u64 l4 = (u64)self;
-        u64 l5 = v2;
-        u64 l6 = (u64)v1;
-        u64 l7 = 0x30;
-        u64 l8 = v2;
-        u64 l9 = (u64)v0 + 0x40;
-        u64 l10 = v0;
-        bool again;
+void PruneAndFinish55E790(EntryUser55E790* self, u64 a1) {  // hot 20000
+    EntryOwner406FE8* owner = self->mOwner;
+    if (owner->mEntries.mCount != 0) {
+        SharedEntry30* it = owner->mEntries.mData;  // warm 10
 #pragma nounroll
-        do {  // warm
-            u32 v3 = At<u8>(l5, 0x28);  // warm
-            u64 m2;  // warm
-            u64 m3;  // warm
-            u64 m4;  // warm
-            u64 m1;  // warm
-            u64 m0;  // warm
-            u64 m5;  // warm
-            u64 m6;  // warm
-            if (((v3 >> 1) & 1) == 0) {  // warm
-                At<u64>(frame, 0x18) = l4;  // warm
-                At<u64>(frame, 0x8) = l10;  // warm
-                At<u64>(frame, 0x10) = l9;  // warm
-                u64 r0 = SharedEntry30Vector_Erase(l9, l5, (u8*)l5 + 0x30);  // warm
-                u64 v4 = At<u64>(frame, 0x8);  // warm
-                u64 v5 = At<u64>(frame, 0x10);  // warm
-                u64 v6 = At<u64>(frame, 0x18);  // warm
-                u64 v7 = At<u64>(v4, 0x58);  // warm
-                m2 = (u64)At<u32>(v4, 0x50);  // warm
-                m3 = 0x30;  // warm
-                m4 = v7;  // warm
-                m1 = r0;  // warm
-                m0 = v6;  // warm
-                m5 = v5;  // warm
-                m6 = v4;  // warm
-            } else {
-                m2 = l6;  // warm
-                m3 = l7;  // warm
-                m4 = l8;  // warm
-                m1 = (u64)((u64)l5 + 0x30);  // warm
-                m0 = l4;  // warm
-                m5 = l9;  // warm
-                m6 = l10;  // warm
-            }
-            u64 t0 = m4 + (u64)(s64)(s32)(u32)m2 * (u64)(s64)(s32)(u32)m3;  // warm
-            again = m1 != t0;  // warm
-            m7 = m0;  // warm
-            l4 = m0;  // warm
-            l5 = m1;  // warm
-            l6 = m2;  // warm
-            l7 = m3;  // warm
-            l8 = m4;  // warm
-            l9 = m5;  // warm
-            l10 = m6;  // warm
-        } while (again);  // warm
-        m15 = m7;
-    } else {
-        m15 = (u64)self;
+        do {
+            if (!(it->mFlag & 2))  // warm 10
+                it = owner->mEntries.Erase(Opaque(it), Opaque(it) + 1);  // cold
+            else
+                ++it;  // warm 10
+        } while (it != owner->mEntries.mData + owner->mEntries.mCount);  // warm 10
     }
-    u32 t2 = (At<u8>(m15, 0x1C) & 0xF8u) == 0xD8u;
-    return Fn_710055E820(m15, (u64)t2, JUNK_S(0), JUNK_S(1), JUNK_S(2), JUNK_S(3));
+    Fn_710055E820(self, (self->mKind & 0xF8) == 0xD8);
 }

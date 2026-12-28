@@ -1,3 +1,4 @@
+// The application: tells the console what it wants to know about, sets the clock, the region and the language.
 #include "main/App.h"
 
 namespace nn::oe {

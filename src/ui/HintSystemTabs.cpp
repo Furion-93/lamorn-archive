@@ -3,27 +3,25 @@
 //
 // The places of a tab stand in a grid of menu items. There are entities only for some rows, so in a longer tab they
 // get other places while the list scrolls: from one row above the visible ones on, two at the end of the tab.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/HintSystemComponent.h"
 #include "ui/ListControllerComponent.h"
 #include "ui/MessageRecord.h"
+#include "util/ExitHandler.h"
 #include "util/Heap.h"
 #include "util/ResizeArray.h"
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterAtExit(void (*dtor)(void*), void* object, void* dso) __asm__("Fn_7100015B50");
 void DestroyMapItem(void* item) __asm__("Fn_7100AED024");  // MapItem::~MapItem
-extern u8 gDsoHandle[] __asm__("g_71017725E0");
 
 struct TabSwitchActions;
 void ShowMapItem(TabSwitchActions* actions, StateContext* ctx, const MapItem* item, bool animate)
     __asm__("Fn_7100AE31B4");  // 0x7100AE31B4
 // shows the same place in the component linked to it
 void ShowLinkedMapItem(TabSwitchActions* actions, StateContext* ctx) __asm__("Fn_7100AE3050");  // 0x7100AE3050
-
-static constexpr u32 kTypeTabSwitchActions = 0x6E91F2AF;
 
 extern const u32 kActivate __asm__("g_7101AA7694");    // 0x7101AA7694, 'ACTV'
 extern const u32 kDeactivate __asm__("g_7101AA7698");  // 0x7101AA7698, 'ICTV'
@@ -37,7 +35,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
     if (!(__atomic_load_n((u8*)&gEmptyMapItemGuard, __ATOMIC_ACQUIRE) & 1) &&
         __cxa_guard_acquire(&gEmptyMapItemGuard)) {
         new ((MapItem*)gEmptyMapItem) MapItem;
-        RegisterAtExit(DestroyMapItem, gEmptyMapItem, gDsoHandle);
+        RegisterExitHandler(DestroyMapItem, gEmptyMapItem, gProgramHandle);
         __cxa_guard_release(&gEmptyMapItemGuard);
     }
     return (const MapItem*)gEmptyMapItem;

@@ -3,17 +3,17 @@
 #include "game/EnumMap.h"
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100C4FDE0(CInputStream& in) __asm__("Fn_7100C4FDE0");
-u32 Fn_7100C4FE20(CInputStream& in) __asm__("Fn_7100C4FE20");
+u32 ReadEnumC4FDE0(CInputStream& in) __asm__("Fn_7100C4FDE0");
+u32 ReadEnumC4FE20(CInputStream& in) __asm__("Fn_7100C4FE20");
 extern const EnumMapEntry kEnum13D39E8[8] __asm__("g_71013D39E8");  // 0x71013D39E8
 
 struct Props9A72A8 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;             // 0x08
-    IdAndGuid mUnk1C;             // 0x1C
+    IdAndGuid mIdGuid08;          // 0x08
+    IdAndGuid mIdGuid1C;          // 0x1C
     IdAndGuid mEnumSlot;          // 0x30
-    IdAndGuid mUnk44;             // 0x44
-    IdAndGuid mUnk58;             // 0x58
+    IdAndGuid mIdGuid44;          // 0x44
+    IdAndGuid mIdGuid58;          // 0x58
     u32 mInitialState;            // 0x6C
     u32 mConfirmMode;             // 0x70
     u32 mPointerMode;             // 0x74
@@ -50,7 +50,7 @@ void ReadProps9A72A8(Props9A72A8* p, CInputStream& in) {
             p->mUnk9C = ReadLongHot(in);
             break;
         case 0x701F151B:  // MenuItem.InitialState
-            p->mInitialState = Fn_7100C4FE20(in);
+            p->mInitialState = ReadEnumC4FE20(in);
             break;
         case 0x974C8549:  // MenuItem.NavigableWhenDisabled
             p->mNavigableWhenDisabled = ReadBoolHot(in);
@@ -81,7 +81,7 @@ void ReadProps9A72A8(Props9A72A8* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk44 = tmp;
+                p->mIdGuid44 = tmp;
             }
             break;
         case 0xC92733E3:
@@ -94,14 +94,14 @@ void ReadProps9A72A8(Props9A72A8* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0x70C3AC33:  // MenuItem.DownLeftMode
             p->mDownLeftMode = LookupEnum(kEnum13D39E8, ReadLongHot(in), 0);
             break;
         case 0xAE244403:  // MenuItem.PointerHitMode
-            p->mPointerHitMode = Fn_7100C4FDE0(in);
+            p->mPointerHitMode = ReadEnumC4FDE0(in);
             break;
         case 0x50B41230:  // MenuItem.InputWhileUnfocused
             p->mInputWhileUnfocused = ReadBoolHot(in);
@@ -128,14 +128,14 @@ void ReadProps9A72A8(Props9A72A8* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mIdGuid58 = tmp;
             }
             break;
         case 0x1FF90633:  // 3cfffc01.EnumSlot
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xA66E590D:  // MenuItem.LeftMode

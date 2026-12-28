@@ -1,14 +1,10 @@
 // Distance along a ray to a plane (normal, offset); 0 when the ray runs parallel to it. Names are
 // guesses.
-#include "types.h"
+#include "math/Types.h"
 
 struct Plane {
     f32 x, y, z;  // normal
     f32 d;        // 0x0C
-};
-
-struct Vec3 {
-    f32 x, y, z;
 };
 
 f32 RayPlaneDistance(const Plane* plane, const Vec3* origin, const Vec3* dir)

@@ -1,8 +1,7 @@
 // Thread's constructor (include/main/Thread.h; Thread() there goes through the jump thunk at
 // 0x7100911A54). A layout copy of Thread with the members it initializes. Names are guesses.
 #include "types.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
+#include "util/EmptyText.h"
 
 struct LightEvent {
     LightEvent(int cleared, int autoClear);  // 0x7100911AB8

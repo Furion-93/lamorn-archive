@@ -1,5 +1,5 @@
 // More small leaf functions found by next.py. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 // --- 0x7100199080: whether a kind (0..10) is one of 0, 7, 8, 9, 10
 bool IsKind(u32 kind) __asm__("_Z12IsKind199080j");  // 0x7100199080
@@ -10,17 +10,17 @@ bool IsKind(u32 kind) {
 }
 
 // --- 0x710027B124: whether both counters are zero
-struct Counters27B124 {
+struct Counters {
     u8 _00[0xBB8];
     u32 mA;  // 0xBB8
     u8 _BBC[0x1840 - 0xBBC];
     u32 mB;  // 0x1840
 
-    bool IsIdle() const;  // 0x710027B124
+    bool IsIdle() const __asm__("_ZNK14Counters27B1246IsIdleEv");  // 0x710027B124
 };
 
 // 0x710027B124
-bool Counters27B124::IsIdle() const {
+bool Counters::IsIdle() const {
     return mA == 0 && mB == 0;
 }
 
@@ -30,28 +30,28 @@ struct Limit {
     s32 mLimit;  // 0x08
 };
 
-struct Counter47DE58 {
+struct Counter {
     u8 _00[0x30];
     Limit* mOwner;  // 0x30
     s32 mCount;     // 0x38
 
-    bool IsFull() const;  // 0x710047DE58
+    bool IsFull() const __asm__("_ZNK13Counter47DE586IsFullEv");  // 0x710047DE58
 };
 
 // 0x710047DE58
-bool Counter47DE58::IsFull() const {
+bool Counter::IsFull() const {
     return mCount >= mOwner->mLimit;
 }
 
 // --- 0x71005F4BA4: scale a 2D vector in place
-struct Vec2f5F4BA4 {
+struct Vec2f {
     f32 x, y;
 
-    void Scale(f32 s);  // 0x71005F4BA4
+    void Scale(f32 s) __asm__("_ZN11Vec2f5F4BA45ScaleEf");  // 0x71005F4BA4
 };
 
 // 0x71005F4BA4
-void Vec2f5F4BA4::Scale(f32 s) {
+void Vec2f::Scale(f32 s) {
     // stored one by one in the original
     f32 nx = x * s, ny = y * s;
     *(volatile f32*)&x = nx;
@@ -79,15 +79,15 @@ void Init650794::Init(const u32& v) {
 // --- 0x7100768B3C: the value of the slot at +0xD0, 0 when it is unset
 f32 SlotValue(const s32* slot) __asm__("_Z15SlotValue664D9CPKi");  // 0x7100664D9C
 
-struct Slot768B3C {
+struct Slot {
     u8 _00[0xD0];
     s32 mSlot;  // 0xD0
 
-    f32 Value() const;  // 0x7100768B3C
+    f32 Value() const __asm__("_ZNK10Slot768B3C5ValueEv");  // 0x7100768B3C
 };
 
 // 0x7100768B3C
-f32 Slot768B3C::Value() const {
+f32 Slot::Value() const {
     if (mSlot == -1)
         return 0.0f;
     return SlotValue(&mSlot);
@@ -108,14 +108,14 @@ struct Entry {
     u8 _7C[0xF80 - 0x7C];
 };
 
-struct Pair874460 {
+struct Pair {
     Entry mEntries[2];
 
-    void SetValue(u32 index, u32 value);  // 0x7100874460
+    void SetValue(u32 index, u32 value) __asm__("_ZN10Pair8744608SetValueEjj");  // 0x7100874460
 };
 
 // 0x7100874460
-void Pair874460::SetValue(u32 index, u32 value) {
+void Pair::SetValue(u32 index, u32 value) {
     if (index <= 1)
         mEntries[index].mValue = value;
 }
@@ -133,30 +133,26 @@ struct Kind8A0D00 {
 Kind8A0D00::Kind8A0D00(u32 value, bool second) : mKind(second ? 2 : 1), mValue(value), mZero(0) {}
 
 // --- 0x71008BA41C: whether the flag is set or the id unset
-struct Id8BA41C {
+struct Id {
     u16 _00;
     s16 mId;     // 0x02
     u8 _04[0x3C];
     bool mFlag;  // 0x40
 
-    bool IsFree() const;  // 0x71008BA41C
+    bool IsFree() const __asm__("_ZNK8Id8BA41C6IsFreeEv");  // 0x71008BA41C
 };
 
 // 0x71008BA41C
-bool Id8BA41C::IsFree() const {
+bool Id::IsFree() const {
     return mFlag || mId == -1;
 }
 
 // --- 0x71008E6030: (1, the constant at 0x71013BED3C, 1, 1)
 extern const f32 kValue __asm__("g_71013BED3C");
 
-struct Vec4f {
-    f32 x, y, z, w;
-};
-
-Vec4f Default() __asm__("_Z13Default8E6030v");  // 0x71008E6030
+Vec4 Default() __asm__("_Z13Default8E6030v");  // 0x71008E6030
 
 // 0x71008E6030
-Vec4f Default() {
+Vec4 Default() {
     return {1.0f, kValue, 1.0f, 1.0f};
 }

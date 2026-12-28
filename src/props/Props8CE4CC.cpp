@@ -5,16 +5,16 @@
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
 
 struct Props8CE4CC {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    u8 mUnk60[0x30];     // 0x60
-    f32 mUnk90;          // 0x90
-    f32 mUnk94;          // 0x94
-    f32 mUnk98;          // 0x98
-    f32 mUnk9C;          // 0x9C
-    bool mUnkA0;         // 0xA0
-    bool mUnkA1;         // 0xA1
-    bool mUnkA2;         // 0xA2
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    u8 mUnk60[0x30];       // 0x60
+    f32 mUnk90;            // 0x90
+    f32 mUnk94;            // 0x94
+    f32 mUnk98;            // 0x98
+    f32 mUnk9C;            // 0x9C
+    bool mUnkA0;           // 0xA0
+    bool mUnkA1;           // 0xA1
+    bool mUnkA2;           // 0xA2
 };
 
 void ReadProps8CE4CC(Props8CE4CC* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,13 +27,13 @@ void ReadProps8CE4CC(Props8CE4CC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x8F5FC853:
-            ReadCurveInto(&p->mUnk00, in, scope);
+            ReadCurveInto(&p->mCurve00, in, scope);
             break;
         case 0x3108D471:
             ReadBool(&p->mUnkA0, in, scope);
             break;
         case 0x8EB357B1:
-            ReadCurveInto(&p->mUnk30, in, scope);
+            ReadCurveInto(&p->mCurve30, in, scope);
             break;
         case 0x49407AAF:
             ReadFloat(&p->mUnk94, in, scope);

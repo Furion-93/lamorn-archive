@@ -3,6 +3,7 @@
 // item list (empty here) is sorted by key and every item's key sets its bit in the mask. Each filter
 // is destroyed at exit; the word pair before it starts as all ones. Names are guesses.
 #include "types.h"
+#include "util/ExitHandler.h"
 
 struct TypeFilterItem {
     u8 _00[8];
@@ -29,11 +30,9 @@ extern ENGINE_API const void* const gTypeFilterListVt[];  // GOT entry 0x7101822
 extern ENGINE_API const void* const gTypeFilterVt[];      // GOT entry 0x7101822F58
 extern ENGINE_API void DestroyTypeFilter(void*) __asm__("Fn_7100D62AE8");  // GOT entry 0x7101822F20
 extern ENGINE_API u8 gRenderHookBType[];                   // GOT entry 0x71018231E8
-extern u8 g_71017725E0;  // 0x71017725E0
 
-u32 TypeIdOf(void* type) __asm__("fn_7100131530");
+u32 FindOrAddGuidSlot(void* type) __asm__("fn_7100131530");
 void SortTypeFilterItems(TypeFilterItem** first, TypeFilterItem** last) __asm__("Fn_7100469080");
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
 
 [[gnu::always_inline]] inline void InitTypeFilter(TypeFilter* f, u32* before) {
     before[0] = 0xFFFFFFFF;
@@ -42,7 +41,7 @@ s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn
     f->mMask.mWords[0] = 0;
     f->mMask.mWords[1] = 0;
     f->mCapacity = 0x80;
-    f->mTypeId = TypeIdOf(gRenderHookBType);
+    f->mTypeId = FindOrAddGuidSlot(gRenderHookBType);
     __builtin_memset(&f->mList, 0, sizeof(f->mList));
     f->mVtable = &gTypeFilterListVt[2];
     SortTypeFilterItems(f->mList.mItems, f->mList.mItems + f->mList.mCount);
@@ -55,7 +54,7 @@ s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn
         f->mMask.mWords[1] |= m.mWords[1];
     }
     f->mVtable = &gTypeFilterVt[2];
-    RegisterExitHandler(DestroyTypeFilter, f, &g_71017725E0);
+    RegisterExitHandler(DestroyTypeFilter, f, gProgramHandle);
 }
 
 extern TypeFilter g_7101831E18;  // 0x7101831E18

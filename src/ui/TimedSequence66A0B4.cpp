@@ -1,7 +1,7 @@
 // A sequence of phases in time, e.g. for something that is shown and hidden again: intro, wait, outro. After the outro
 // it sends one state, and another one as soon as its two effects and three sounds have ended too. Names are guesses. M:
 // equiv INCONCLUSIVE at 100 % with one weak note (FireConnection reads past the arguments into the frame record).
-#include "ui/Component.h"
+#include "ui/ComponentLinks.h"
 
 struct CurveKey {
     f32 mTime;
@@ -67,7 +67,6 @@ struct TimedSequence : CEntityComponent {
 };
 
 void SetPhase(TimedSequence* self, StateContext* ctx, u32 phase) __asm__("Fn_710066A5A8");  // 0x710066A5A8
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");                // 0x71006BAB18
 
 static inline f32 Duration(const TimeCurve* c) {
     s32 n = c->mCount;
@@ -115,7 +114,7 @@ static inline void EndSequence(TimedSequence* self, StateContext* ctx) {
     if (!self->mProps->mLeavesAtEnd)
         SetPhase(self, ctx, kPhaseDone);
     else
-        QueueUpdate((u8*)ctx + 0x38, self, nullptr);
+        ActivateLater(EntitiesOf(ctx), self, nullptr);
 }
 
 void UpdateSequence(TimedSequence* self, StateContext* ctx, f32 dt) __asm__("fn_710066A0B4");  // 0x710066A0B4

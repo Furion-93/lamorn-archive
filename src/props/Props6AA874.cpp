@@ -2,11 +2,11 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/ReadHot.h"
 
-u32 Fn_71006AA950(CInputStream& in) __asm__("Fn_71006AA950");
+u32 ReadEnum6AA950(CInputStream& in) __asm__("Fn_71006AA950");
 
 struct Props6AA874 {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
+    u32 mEnum08;  // 0x08
 };
 
 void ReadProps6AA874(Props6AA874* p, CInputStream& in);
@@ -19,7 +19,7 @@ void ReadProps6AA874(Props6AA874* p, CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0x4E986585:
-            p->mUnk08 = Fn_71006AA950(in);
+            p->mEnum08 = ReadEnum6AA950(in);
             break;
         default:
             in.Skip(size);

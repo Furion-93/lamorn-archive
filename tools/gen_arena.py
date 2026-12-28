@@ -19,6 +19,9 @@ The block register is the one that receives x0 after the operator new[] call; th
 where that path joins the arena path, and `mov` copies of it are followed. Anything else that is stored, or a value that cannot be followed, skips the function.
 Generated files list every function with its address; keep only what check.py / equiv.py accept by
 passing the list of addresses to --write (the default writes everything --scan finds).
+The order of the fields in the source decides how the stores are paired, and most functions either never ran
+(gnu::cold) or always found room in their arena (`// hot`: the heap call saves its registers around itself).
+data/arena_order.csv holds both where the plain form does not match: address, hot, copies (constant data written as copies), offsets in source order.
 """
 import argparse
 import os
@@ -36,8 +39,7 @@ NEW = 0x710001B840  # _ZnwmPKcPv
 OUT = os.path.join(ROOT, 'src', 'shapes', 'ArenaFieldsGen_%02d.cpp')
 OUT_PLAIN = os.path.join(ROOT, 'src', 'shapes', 'ArenaNewFieldsGen_%02d.cpp')
 PER_FILE = 400
-# arena functions that match when their constant-data values are written as copies
-COPIES = {0x7100C50EB0, 0x7100C551E0, 0x7100C875F0}
+ORDER = os.path.join(ROOT, 'data', 'arena_order.csv')
 WIDTH = {'strb': 1, 'strh': 2}
 INT_T = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}
 
@@ -362,6 +364,23 @@ def wrap(src):
     return '\n'.join(out)
 
 
+def load_order():
+    """{address: (hot, copies, [offset, ...])}"""
+    out = {}
+    with open(ORDER, encoding='utf-8') as fh:
+        for x in fh:
+            if x.startswith('0x'):
+                a, hot, copies, offsets = x.strip().split(',')
+                out[int(a, 16)] = hot == '1', copies == '1', [int(o, 16) for o in offsets.split()]
+    return out
+
+
+def ordered(fields, offsets):
+    if sorted(offsets) != sorted(x[0] for x in fields):
+        return fields
+    return sorted(fields, key=lambda x: offsets.index(x[0]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('items', nargs='*', help='addresses, or @file with one address per line')
@@ -371,7 +390,6 @@ def main():
                     help='operator new in an 8-byte aligned arena, object returned (ArenaNewFields8.h)')
     ap.add_argument('--copies', help='file with the (arena) addresses whose values loaded from constant '
                     'data are written as copies (the default with --plain)')
-    ap.add_argument('--hot', help='file with the addresses that get `// hot 100000` instead of gnu::cold')
     a = ap.parse_args()
     m = open_orig()
     funcs = load_functions()
@@ -381,8 +399,10 @@ def main():
             want |= {int(x.split()[0], 16) for x in open(it[1:]) if x.strip()}
         else:
             want.add(int(it, 16))
-    hot = {int(x.split()[0], 16) for x in open(a.hot) if x.strip()} if a.hot else set()
-    copies = {int(x.split()[0], 16) for x in open(a.copies) if x.strip()} if a.copies else COPIES
+    order = load_order()
+    hot = {x for x, (ran, _, _) in order.items() if ran}
+    copies = {int(x.split()[0], 16) for x in open(a.copies) if x.strip()} if a.copies else \
+        {x for x, (_, copies, _) in order.items() if copies}
     # what the output files already hold stays in them (whatever check.py --write made its status)
     out = OUT_PLAIN if a.plain else OUT
     stem = os.path.basename(out).split('_%')[0]
@@ -403,6 +423,8 @@ def main():
             d = analyze(m, f, a.plain, True if f.addr in copies else None)
         except (Unsupported, KeyError, TypeError, ValueError):
             continue
+        if f.addr in order and order[f.addr][2]:
+            d['fields'] = ordered(d['fields'], order[f.addr][2])
         found.append((f, d))
     if a.scan or not a.write:
         for f, d in found:

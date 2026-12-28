@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100773CDC(CInputStream& in) __asm__("Fn_7100773CDC");
+AllocSize MeasureProps773CDC(CInputStream& in) __asm__("Fn_7100773CDC");
 
 AllocSize MeasurePropsA5CB14(CInputStream& in) __asm__("Fn_7100A5CB14");
 
@@ -17,7 +17,7 @@ AllocSize MeasurePropsA5CB14(CInputStream& in) __asm__("Fn_7100A5CB14");
         u16 size = in.ReadShort();
         switch (id) {
         case 0xFD0CA7A5:
-            r = Fn_7100773CDC(in);
+            r = MeasureProps773CDC(in);
             if (r.mSize != 0) {
                 acc.Add(r);  // fold  // cold
             }

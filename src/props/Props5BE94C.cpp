@@ -9,44 +9,27 @@ AllocSize MeasureProps508238(CInputStream& in) __asm__("_Z18MeasureProps508238R1
 AllocSize MeasureProps5BE94C(CInputStream& in);
 
 // 0x71005BE94C
-AllocSize MeasureProps5BE94C(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps5BE94C(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
-        case 0xB0509263:
-            r = Fn_71005BEB58(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+        case 0xD00004ED:
+            acc.AddPartRarest(MeasureProps508238(in));
             break;
         case 0xA5CC074F:
-            r = MeasureProps508238(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps508238(in));
+            break;
+        case 0xB0509263:
+            acc.AddPartRarest(Fn_71005BEB58(in));
             break;
         case 0xBED681B0:
-            r = MeasureProps508238(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0xD00004ED:
-            r = MeasureProps508238(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps508238(in));
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 100000000
             break;
         }
     }

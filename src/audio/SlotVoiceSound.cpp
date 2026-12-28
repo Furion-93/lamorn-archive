@@ -2,7 +2,7 @@
 #include "audio/SlotVoice.h"
 
 Sound::Sound(const TSharedPtr<SoundSource>& source, u32 handle)
-    : mHandle(handle), mVoiceCount(0), unk10(0), mSource(source), mFlags(5) {
+    : mHandle(handle), mVoiceCount(0), mVoiceInlineCount(0), mSource(source), mFlags(5) {
     *(u8*)&unk0C = 0;
 }
 
@@ -40,8 +40,7 @@ u32 StartEngineSound(AudioEngine* engine, const TSharedPtr<SoundSource>& source,
     }
     if (i == 0xFFFFFFFF)
         return 0xFFFFFFFF;  // cold
-    u16* generation = (u16*)(engine->unk000 + 4);
-    u32 handle = (i & 0xFFFF) | (u32)++*generation << 16;
+    u32 handle = (i & 0xFFFF) | (u32)++engine->mSoundGeneration << 16;
     s->~Sound();
     new (s) Sound(source, handle);
     reinterpret_cast<SoundSourceStart*>(s->mSource.mPtr)->Start(offset, s, flag);

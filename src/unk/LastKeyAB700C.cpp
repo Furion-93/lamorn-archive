@@ -23,7 +23,7 @@ struct Shared {
     Config mConfig;  // 0x08
 };
 
-struct OwnerAB700C {
+struct Owner {
     u8 _00[0x30];
     Shared* mShared;  // 0x30
     u8 _38[0xdc0 - 0x38];
@@ -31,13 +31,15 @@ struct OwnerAB700C {
     u8 _e50[0xe80 - 0xe50];
     u8 mUseLocal;     // 0xe80
 
-    f32 GetLastKey(s32 track);  // 0x7100AB700C
+    f32 GetLastKey(s32 track) __asm__("_ZN11OwnerAB700C10GetLastKeyEi");  // 0x7100AB700C
 };
 
-// m: register choice for the flag and the local config address
 // 0x7100AB700C
-f32 OwnerAB700C::GetLastKey(s32 track) { // hot
-    Config* c = mUseLocal ? &mConfig : &mShared->mConfig;
+f32 Owner::GetLastKey(s32 track) { // hot
+    auto first = &mConfig;
+    auto which = mUseLocal;
+    auto second = &mShared->mConfig;
+    Config* c = which ? first : second;
     Track* t;
     if (track >= 3)
         t = &c->mTracks[2];  // warm 1

@@ -3,9 +3,11 @@
 
 #include "game/EntityWorld.h"
 #include "game/PlayerSession.h"
+#include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
 #include "util/HeapFreeSel.h"
 #include "util/Opaque.h"
+#include "util/Random.h"
 
 extern u8 vt_CCrowdSoundComponent[] __asm__("g_71017D08C8");   // 0x71017D08C8
 extern PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0, set at the start
@@ -19,7 +21,6 @@ void ConstructSoundName(CrowdSoundName* self, const String* name) __asm__("_ZN18
 u32 GetComponentOfType(EntityInfo* entity, u32 type) __asm__(
     "_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");                                 // 0x71003ADE40, -1: there is none
 void SetSize(CrowdList<bool>* list, u64 count, bool value) __asm__("Fn_7100636738");  // 0x7100636738
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");          // 0x71006BAB18
 
 // --- creation
 
@@ -32,7 +33,7 @@ CCrowdSoundComponent* CreateCrowdSound(ComponentCreateDesc* desc) {
 // 0x7100597A84
 [[gnu::noinline]] CCrowdSoundComponent::CCrowdSoundComponent(ComponentDesc* desc) : TPropsComponent(desc) {
     *(const void**)this = vt_CCrowdSoundComponent;
-    mPlaces = 0xFFFFFFFF;
+    mPlaces = kNullHandle;
     mNearest = kNobody;
     ConstructSoundName(&mNearSound, &mProps->mNearSound);
     ConstructSoundName(&mSingleSound, &mProps->mSingleSound);
@@ -92,7 +93,7 @@ struct RendererEntity {
 }
 
 [[gnu::always_inline]] inline const PlacesComponent* CCrowdSoundComponent::GetPlaces(StateContext* ctx) const {
-    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[mPlaces & 0x1FFFF].mEntity;
+    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
     places->GetTypeId();
     return places;
 }
@@ -119,22 +120,16 @@ struct RendererEntity {
     return CCrowdSoundComponent::kNobody;  // cold
 }
 
-struct PlayerContext {
-    u8 _00[0x6F0298];
-    PlayerSession* mSession;  // 0x6F0298
-};
-OFFSET_ASSERT(PlayerContext, mSession, 0x6F0298);
-
 // the entity that stands for the player
 // profile: _ZL15GetPlayerEntityP12StateContext
 [[gnu::always_inline]] static inline const EntityInfo* GetPlayerEntity(StateContext* ctx) {
-    const PlayerHandle* player = ((PlayerContext*)ctx)->mSession->mPlayer;
+    const PlayerHandle* player = ((PlayerSession*)((EntityWorld*)ctx)->mView)->mPlayer;
     const u32* handle;
     if (player->mUnk188)
         handle = &player->mUnk188->mHandle;  // cold
     else
         handle = player->mUnk190 ? &player->mUnk190->mHandle : &player->mHandle;
-    return (const EntityInfo*)((EntityWorld*)ctx)->mEntries[*handle & 0x1FFFF].mEntity;
+    return (const EntityInfo*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;
 }
 
 [[gnu::always_inline]] inline u16 CCrowdSoundComponent::FindNearestPlace(StateContext* ctx) const {
@@ -204,9 +199,9 @@ OFFSET_ASSERT(PlayerContext, mSession, 0x6F0298);
     const CrowdSoundProps::Range& interval = mProps->mInterval;
     f32 min = interval.mMin;
     f32 max = interval.mMax;
-    u32 random = *seed * 0x41C64E6D + 0x3039;
+    u32 random = StepRandom(*seed);
     *seed = random;
-    mTimeLeft = min + (f32)(random & 0xFFFFFFF) * 3.7252903e-09f * (max - min);
+    mTimeLeft = min + RandomUnit(random) * (max - min);
 }
 
 // 0x7100559BD0
@@ -305,8 +300,8 @@ void CCrowdSoundComponent::Tick(StateContext* ctx, f32 dt) {
 void CCrowdSoundComponent::Activate(StateContext* ctx) {
     ActivateComponent(this, ctx);
     mPlaces = GetComponentOfType(mEntity, PlacesComponent::kType);
-    if (mPlaces == 0xFFFFFFFF)
-        return QueueUpdate((u8*)ctx + 0x38, this, nullptr);
+    if (mPlaces == kNullHandle)
+        return ActivateLater(EntitiesOf(ctx), this, nullptr);
     PlacesComponent* places = (PlacesComponent*)GetPlaces(ctx);
     SetSize(&mIsUsed, GetPlacesCapacity(places), true);
     {

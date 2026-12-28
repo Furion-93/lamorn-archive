@@ -10,10 +10,10 @@ Result SetMemoryHeapSize(u64 size);
 }  // namespace os
 }  // namespace nn
 
-bool SetHeapSize88DA10(u64 size);  // 0x710088DA10
+bool SetHeapSize(u64 size) __asm__("_Z17SetHeapSize88DA10m");  // 0x710088DA10
 
 // 0x710088DA10
-bool SetHeapSize88DA10(u64 size) {  // hot
+bool SetHeapSize(u64 size) {  // hot
     nn::Result r = nn::os::SetMemoryHeapSize(size);
     if ((r.mValue & 0x3FFE00) == 0x800) {  // cold
         s64 ns = Opaque<s64>(10000000);  // warm 1

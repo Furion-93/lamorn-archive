@@ -8,7 +8,7 @@ struct PropsFF7E3C {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
     u8 _14[0x4];
-    u8 mUnk18[0x80];    // 0x18
+    u8 mProps18[0x80];  // 0x18
     f32 mUnk98;         // 0x98
     f32 mUnk9C;         // 0x9C
     bool mUnkA0;        // 0xA0
@@ -32,7 +32,7 @@ void ReadPropsFF7E3C(PropsFF7E3C* p, CInputStream& in, const LooseDataScope& sco
             }
             break;  // count 10000
         case 0x992221F9:
-            ReadProps5BA474(&p->mUnk18, in, scope);  // count 10000
+            ReadProps5BA474(&p->mProps18, in, scope);  // count 10000
             break;  // count 10000
         case 0x18BBF6D5:
             ReadFloat(&p->mUnk98, in, scope);  // count 10000

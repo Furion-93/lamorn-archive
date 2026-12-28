@@ -8,9 +8,9 @@ u32 ReadEnum618190(CInputStream& in) __asm__("_Z14ReadEnum618190R12CInputStream"
 struct Props617F9C {
     u8 _00[0x8];
     u8 mUnk08[0x20];  // 0x08
-    u32 mUnk28;       // 0x28
-    u32 mUnk2C;       // 0x2C
-    u32 mUnk30;       // 0x30
+    u32 mFlags28;     // 0x28
+    u32 mFlags2C;     // 0x2C
+    u32 mEnum30;      // 0x30
     f32 mUnk34;       // 0x34
 };
 
@@ -27,18 +27,18 @@ void ReadProps617F9C(Props617F9C* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mFlags28 = tmp;
             }
             break;
         case 0x92822833:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk2C = tmp;
+                p->mFlags2C = tmp;
             }
             break;
         case 0x63EA4809:
-            p->mUnk30 = ReadEnum618190(in);
+            p->mEnum30 = ReadEnum618190(in);
             break;
         case 0x8EAF35EB:
             Fn_71006F2860(&p->mUnk08, in, scope);

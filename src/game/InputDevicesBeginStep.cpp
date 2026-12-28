@@ -108,10 +108,10 @@ u32 IsAnythingUsed(InputState* state) __asm__("Fn_7100182B14");
 // 0x7100181430
 void InputDevices::BeginStep(const f32& step) {
     ReadControllers(this);
-    u32* styles = (u32*)((u8*)this + 0x283C);
-    PadData* pads = (PadData*)((u8*)this + 0x2860);
-    MotionSensorState* sensors = (MotionSensorState*)((u8*)this + 0x2B78);
-    PadMotion* motions = (PadMotion*)((u8*)this + 0x3238);
+    u32* styles = mStates.mStyles;
+    PadData* pads = (PadData*)mStates.mPads;
+    MotionSensorState* sensors = (MotionSensorState*)mStates.mMotionSensors;
+    PadMotion* motions = (PadMotion*)mStates.mMotions;
 
     s32 pressedSlot = -1;
     s32 lastActive = -1;

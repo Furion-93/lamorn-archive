@@ -4,8 +4,8 @@
 
 struct PropsAD29CC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    f32 mUnk1C;        // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    f32 mUnk1C;           // 0x1C
 };
 
 void ReadPropsAD29CC(PropsAD29CC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AD29CC");
@@ -24,7 +24,7 @@ void ReadPropsAD29CC(PropsAD29CC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 32
                 ReadIdAndGuid(&tmp, in);  // count 32
-                p->mUnk08 = tmp;  // count 32
+                p->mIdGuid08 = tmp;  // count 32
             }
             break;  // count 32
         default:

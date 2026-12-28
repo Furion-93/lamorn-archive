@@ -1,8 +1,7 @@
 // String move assignment: drops the own buffer, takes over the other's characters and leaves it empty.
+#include "util/EmptyText.h"
 #include "util/String.h"
 #include "util/Heap.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 // 0x71005B5EE8
 String& String::operator=(String&& other) {

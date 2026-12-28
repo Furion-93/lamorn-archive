@@ -2,6 +2,7 @@
 // buffer (the source item is cleared), the old buffers freed, then the old array. Three identical
 // copies (D). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
@@ -11,15 +12,9 @@ struct OwnedBuf {
     void* mBuf;  // 0x08
 };
 
-struct OwnedBufVec {
-    s32 mCount;
-    s32 mCapacity;
-    OwnedBuf* mData;
-};
-
-void ReserveOwnedBufs(OwnedBufVec* v, u64 count) __asm__("Fn_71009ED778");
+void ReserveOwnedBufs(HeapArray<OwnedBuf>* v, u64 count) __asm__("Fn_71009ED778");
 // 0x71009ED778
-void ReserveOwnedBufs(OwnedBufVec* v, u64 count) {  // hot
+void ReserveOwnedBufs(HeapArray<OwnedBuf>* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
     OwnedBuf* data = (OwnedBuf*)operator new[](count * sizeof(OwnedBuf), "NA(0)", nullptr);

@@ -6,6 +6,7 @@
 // the slots of returned values held before.
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
 #include "math/Vectors.h"
@@ -87,7 +88,7 @@ struct HudMarksComponent {
 };
 
 struct HudSprite {
-    static constexpr u32 kClass = 0xD8726471;  // CSpriteComponent
+    static constexpr u32 kClass = kTypeSpriteComponent;  // CSpriteComponent
     static constexpr s32 kNoFrame = -1;
 
     MatrixOwner* GetPlace() const { return (MatrixOwner*)mEntity; }
@@ -142,9 +143,9 @@ struct SharedTables {
 
 [[gnu::always_inline]] static inline u32 GetCurrentTarget(const HudTargets* targets) {
     u32 target = targets->mCurrent[0];
-    if (target == 0xFFFFFFFF)
+    if (target == kNullHandle)
         target = targets->mCurrent[1];
-    if (target == 0xFFFFFFFF)
+    if (target == kNullHandle)
         target = targets->mCurrent[2];
     return target;
 }

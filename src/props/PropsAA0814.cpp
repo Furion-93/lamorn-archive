@@ -4,11 +4,11 @@
 
 struct PropsAA0814 {
     u8 _00[0x8];
-    StreamString mUnk08;         // 0x08
-    StreamString mUnk20;         // 0x20
+    StreamString mString08;      // 0x08
+    StreamString mString20;      // 0x20
     StreamGuid mROOMRef;         // 0x38
-    StreamGuid mUnk48;           // 0x48
-    StreamGuid mUnk58;           // 0x58
+    StreamGuid mAsset48;         // 0x48
+    StreamGuid mAsset58;         // 0x58
     u32 mInitialIndex;           // 0x68
     u32 mUnk6C;                  // 0x6C
     bool mCompareCompanionSlot;  // 0x70
@@ -31,20 +31,20 @@ void ReadPropsAA0814(PropsAA0814* p, CInputStream& in, const LooseDataScope& sco
             }
             break;  // count 666
         case 0xCF9CB9D5:
-            ReadString(&p->mUnk08, in, scope);  // count 131
+            ReadString(&p->mString08, in, scope);  // count 131
             break;  // count 131
         case 0xBAAF0532:
             {
                 StreamGuid tmp;  // count 132
                 ReadAssetId(&tmp, in);  // count 132
-                p->mUnk58 = tmp;  // count 132
+                p->mAsset58 = tmp;  // count 132
             }
             break;  // count 132
         case 0x5676B9AF:  // WorldEntry.InitialIndex
             ReadLongValue(&p->mInitialIndex, in, scope);  // count 899
             break;  // count 899
         case 0x23086D2F:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         case 0x7771A8C8:  // WorldEntry.CompareCompanionSlot
             ReadBool(&p->mCompareCompanionSlot, in, scope);  // count 500
@@ -56,7 +56,7 @@ void ReadPropsAA0814(PropsAA0814* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;  // count 131
                 ReadAssetId(&tmp, in);  // count 131
-                p->mUnk48 = tmp;  // count 131
+                p->mAsset48 = tmp;  // count 131
             }
             break;  // count 131
         default:

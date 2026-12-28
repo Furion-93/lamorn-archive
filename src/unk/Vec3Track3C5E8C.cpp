@@ -4,7 +4,7 @@
 
 extern const f32 kZero3[3];  // 0x71013BFA7C
 
-struct Vec3Track3C5E8C {
+struct Vec3Track {
     u8 unk00[8];
     u8 mLoop : 1;  // 0x08
     u8 unk09[0x37];
@@ -12,11 +12,11 @@ struct Vec3Track3C5E8C {
     u8 unk44[4];
     f32 (*mPoints)[3];  // 0x48
 
-    const f32* Point(u32 index) const;  // 0x71003C5E8C
+    const f32* Point(u32 index) const __asm__("_ZNK15Vec3Track3C5E8C5PointEj");  // 0x71003C5E8C
 };
 
 // 0x71003C5E8C
-const f32* Vec3Track3C5E8C::Point(u32 index) const {
+const f32* Vec3Track::Point(u32 index) const {
     u32 count = mCount;  // hot
     if (count == 0)
         return kZero3;  // cold

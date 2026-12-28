@@ -1,28 +1,17 @@
-// Unlinks a node (links at +0x620/+0x628) from an intrusive {head, tail, count} list. Names are guesses.
-#include "types.h"
+// Unlinks a node from an intrusive {head, tail, count} list. Names are guesses.
+#include "util/LinkedNodes.h"
 
-struct NodeB1A060 {
-    u8 _00[0x620];
-    NodeB1A060* mPrev;  // 0x620
-    NodeB1A060* mNext;  // 0x628
-};
-
-struct ListB1A060 {
-    NodeB1A060* mHead;  // 0x00
-    NodeB1A060* mTail;  // 0x08
-    u64 mCount;         // 0x10
-
-    void Remove(NodeB1A060* node);  // 0x7100B1A060
-};
+void UnlinkNodeB1A060(LinkedNodes<0x620>* list, LinkedNode<0x620>* node)
+    __asm__("_ZN10ListB1A0606RemoveEP10NodeB1A060");  // 0x7100B1A060
 
 // m: LLVM 19 forwards node->mNext across the prev->mNext store instead of reloading it
 // 0x7100B1A060
-void ListB1A060::Remove(NodeB1A060* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    mCount--;
+void UnlinkNodeB1A060(LinkedNodes<0x620>* list, LinkedNode<0x620>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    list->mCount--;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;  // cold
     if (node->mNext)
@@ -32,30 +21,19 @@ void ListB1A060::Remove(NodeB1A060* node) { // hot
 }
 
 // --- the same with the links at +0x10E0 / +0x10E8
-struct NodeAA0698 {
-    u8 _00[0x10E0];
-    NodeAA0698* mPrev;  // 0x10E0
-    NodeAA0698* mNext;  // 0x10E8
-};
-
-struct ListAA0698 {
-    NodeAA0698* mHead;  // 0x00
-    NodeAA0698* mTail;  // 0x08
-    u64 mCount;         // 0x10
-
-    void Remove(NodeAA0698* node);  // 0x7100AA0698
-};
+void UnlinkNodeAA0698(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node)
+    __asm__("_ZN10ListAA06986RemoveEP10NodeAA0698");  // 0x7100AA0698
 
 // 0x7100AA0698
-void ListAA0698::Remove(NodeAA0698* node) {
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    mCount--;
+void UnlinkNodeAA0698(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node) {
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    list->mCount--;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;  // warm
-    if (*(NodeAA0698* volatile*)&node->mNext)
+    if (*(LinkedNode<0x10E0>* volatile*)&node->mNext)
         node->mNext->mPrev = node->mPrev;  // warm
     node->mPrev = nullptr;
     node->mNext = nullptr;
@@ -63,25 +41,25 @@ void ListAA0698::Remove(NodeAA0698* node) {
 
 // --- a node that knows its list (+0x38), links at +0x08 / +0x10; the list pointer is cleared at the end
 // M: the original loads node->mNext again inside each branch and clears mList after the links
-struct ListEAD81C;
-struct NodeEAD81C {
+struct OwnedNodes;
+struct OwnedNode {
     u8 _00[8];
-    NodeEAD81C* mPrev;   // 0x08
-    NodeEAD81C* mNext;   // 0x10
+    OwnedNode* mPrev;   // 0x08
+    OwnedNode* mNext;   // 0x10
     u8 _18[0x20];
-    ListEAD81C* mList;   // 0x38
+    OwnedNodes* mList;  // 0x38
 };
 
-struct ListEAD81C {
-    NodeEAD81C* mHead;  // 0x00
-    NodeEAD81C* mTail;  // 0x08
-    u64 mCount;         // 0x10
+struct OwnedNodes {
+    OwnedNode* mHead;  // 0x00
+    OwnedNode* mTail;  // 0x08
+    u64 mCount;        // 0x10
 };
 
-void UnlinkEAD81C(NodeEAD81C* node) __asm__("Fn_7100EAD81C");
+void UnlinkEAD81C(OwnedNode* node) __asm__("Fn_7100EAD81C");
 // 0x7100EAD81C
-void UnlinkEAD81C(NodeEAD81C* node) { // hot
-    ListEAD81C* list = node->mList;
+void UnlinkEAD81C(OwnedNode* node) { // hot
+    OwnedNodes* list = node->mList;
     if (!list)
         return;
     if (list->mHead == node)
@@ -99,11 +77,11 @@ void UnlinkEAD81C(NodeEAD81C* node) { // hot
     node->mList = nullptr;
 }
 
-void UnlinkEFB1A8(NodeEAD81C* node) __asm__("Fn_7100EFB1A8");
+void UnlinkEFB1A8(OwnedNode* node) __asm__("Fn_7100EFB1A8");
 // the same with other block weights; M like UnlinkEAD81C
 // 0x7100EFB1A8
-void UnlinkEFB1A8(NodeEAD81C* node) { // hot
-    ListEAD81C* list = node->mList;
+void UnlinkEFB1A8(OwnedNode* node) { // hot
+    OwnedNodes* list = node->mList;
     if (!list)
         return;
     if (list->mHead == node)
@@ -121,26 +99,11 @@ void UnlinkEFB1A8(NodeEAD81C* node) { // hot
 }
 
 // --- a node (links at +0x08/+0x10) that knows its list (+0x38): taken out and forgotten
-struct ListE72EAC;
-struct NodeE72EAC {
-    u8 _00[8];
-    NodeE72EAC* mPrev;  // 0x08
-    NodeE72EAC* mNext;  // 0x10
-    u8 _18[0x20];
-    ListE72EAC* mList;  // 0x38
-};
-
-struct ListE72EAC {
-    NodeE72EAC* mHead;  // 0x00
-    NodeE72EAC* mTail;  // 0x08
-    u64 mCount;         // 0x10
-};
-
-void UnlinkE72EAC(NodeE72EAC* node) __asm__("Fn_7100E72EAC");
-// m: like ListB1A060::Remove (node->mNext is not loaded again after the prev store)
+void UnlinkE72EAC(OwnedNode* node) __asm__("Fn_7100E72EAC");
+// m: like UnlinkNodeB1A060 (node->mNext is not loaded again after the prev store)
 // 0x7100E72EAC
-void UnlinkE72EAC(NodeE72EAC* node) {  // hot
-    ListE72EAC* l = node->mList;
+void UnlinkE72EAC(OwnedNode* node) {  // hot
+    OwnedNodes* l = node->mList;
     if (!l)
         return;
     if (l->mHead == node)
@@ -159,11 +122,11 @@ void UnlinkE72EAC(NodeE72EAC* node) {  // hot
 }
 
 // the same with the tail update inline
-void UnlinkE833B8(NodeE72EAC* node) __asm__("Fn_7100E833B8");
-// m: like ListB1A060::Remove (node->mNext is not loaded again after the prev store)
+void UnlinkE833B8(OwnedNode* node) __asm__("Fn_7100E833B8");
+// m: like UnlinkNodeB1A060 (node->mNext is not loaded again after the prev store)
 // 0x7100E833B8
-void UnlinkE833B8(NodeE72EAC* node) {  // hot
-    ListE72EAC* l = node->mList;
+void UnlinkE833B8(OwnedNode* node) {  // hot
+    OwnedNodes* l = node->mList;
     if (!l)
         return;
     if (l->mHead == node)

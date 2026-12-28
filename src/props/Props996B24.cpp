@@ -3,27 +3,27 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71007071B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007071B0");
-u32 Fn_7100943D70(CInputStream& in) __asm__("Fn_7100943D70");
-u32 Fn_71009970D0(CInputStream& in) __asm__("Fn_71009970D0");
-void Fn_7100997110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100997110");
+u32 ReadEnum943D70(CInputStream& in) __asm__("Fn_7100943D70");
+u32 ReadEnum9970D0(CInputStream& in) __asm__("Fn_71009970D0");
+void ReadArray997110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100997110");
 
 struct Props996B24 {
     u8 mUnk00[0x80];    // 0x00
     StreamVec3 mUnk80;  // 0x80
     u8 _8C[0x4];
-    u8 mUnk90[0x20];    // 0x90
+    u8 mArray90[0x20];  // 0x90
     u32 mUnkB0;         // 0xB0
     u32 mUnkB4;         // 0xB4
     f32 mUnkB8;         // 0xB8
     f32 mUnkBC;         // 0xBC
     f32 mUnkC0;         // 0xC0
     f32 mUnkC4;         // 0xC4
-    u32 mUnkC8;         // 0xC8
+    u32 mEnumC8;        // 0xC8
     f32 mUnkCC;         // 0xCC
     f32 mUnkD0;         // 0xD0
     f32 mUnkD4;         // 0xD4
     f32 mUnkD8;         // 0xD8
-    u32 mUnkDC;         // 0xDC
+    u32 mEnumDC;        // 0xDC
     bool mUnkE0;        // 0xE0
     bool mUnkE1;        // 0xE1
     bool mUnkE2;        // 0xE2
@@ -51,7 +51,7 @@ void ReadProps996B24(Props996B24* p, CInputStream& in, const LooseDataScope& sco
             p->mUnkE0 = ReadBoolHot(in);
             break;
         case 0x992CC86E:
-            p->mUnkDC = Fn_71009970D0(in);
+            p->mEnumDC = ReadEnum9970D0(in);
             break;
         case 0x2446D920:
             p->mUnkB4 = ReadLongHot(in);
@@ -90,7 +90,7 @@ void ReadProps996B24(Props996B24* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkD8, in, scope);
             break;
         case 0x69FD9016:
-            p->mUnkC8 = Fn_7100943D70(in);
+            p->mEnumC8 = ReadEnum943D70(in);
             break;
         case 0xBBAE27D4:
             ReadBool(&p->mUnkE3, in, scope);
@@ -127,7 +127,7 @@ void ReadProps996B24(Props996B24* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkC0, in, scope);
             break;
         case 0xF3181A79:
-            Fn_7100997110(&p->mUnk90, in, scope);
+            ReadArray997110(&p->mArray90, in, scope);
             break;
         case 0xEF5BF2DA:
             ReadBool(&p->mUnkE5, in, scope);

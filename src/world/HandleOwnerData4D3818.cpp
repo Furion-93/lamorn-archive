@@ -37,5 +37,5 @@ void* HandleOwnerData(const HandleUser* u, EntityWorld* world) {
         handle = &src->mPrimary->mHandle;  // cold
     else
         handle = src->mSecondary ? &src->mSecondary->mHandle : &src->mHandle;
-    return ((EntityData*)world->mEntries[*handle & 0x1FFFF].mEntity)->mData;
+    return ((EntityData*)world->mEntries[SlotOf(*handle)].mEntity)->mData;
 }

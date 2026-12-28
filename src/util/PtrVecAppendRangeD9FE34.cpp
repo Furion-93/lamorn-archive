@@ -1,18 +1,18 @@
-// PtrVec5E9F38::InsertRange (src/util/PtrVecInsertRange5E9F38.cpp) with the position fixed at null: the
+// PtrVec::InsertRange (src/util/PtrVecInsertRange5E9F38.cpp) with the position fixed at null: the
 // index is 0 - data. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/String.h"
 
-struct PtrVecD9FE34 {
+struct PtrVec {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     void** mData;   // 0x08
 
-    void InsertRangeNull(u64 n, void* const* src);  // 0x7100D9FE34
+    void InsertRangeNull(u64 n, void* const* src) __asm__("_ZN12PtrVecD9FE3415InsertRangeNullEmPKPv");  // 0x7100D9FE34
 };
 
 // 0x7100D9FE34
-[[gnu::cold]] void PtrVecD9FE34::InsertRangeNull(u64 n, void* const* src) {  // hot 1
+[[gnu::cold]] void PtrVec::InsertRangeNull(u64 n, void* const* src) {  // hot 1
     void** pos = nullptr;
     void** data = mData;
     u64 need = (s64)mCount + n;

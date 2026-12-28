@@ -154,7 +154,7 @@ extern const u8 vt_ListedParams[] __asm__("g_71017767B0");
 extern const u8 vt_ChosenOptions[] __asm__("g_7101776890");
 struct ShaderType;
 extern const ShaderType* const kVertexValuesShader __asm__("g_71018231E8");
-u32 GetShaderSlot(const ShaderType* type) __asm__("fn_7100131530");                 // 0x7100131530
+u32 FindOrAddGuidSlot(const ShaderType* type) __asm__("fn_7100131530");             // 0x7100131530
 void SortParams(ShaderParam** first, ShaderParam** last) __asm__("Fn_7100469080");  // 0x7100469080
 
 // a block that only says which shader and which variant of it is meant. In the original it is made for any number of
@@ -165,7 +165,7 @@ struct ChosenOptions {
         mIds[0] = 0;
         mIds[1] = 0;
         mOptions = (u32)option20 << 20 | (u32)option21 << 21;
-        mShader = GetShaderSlot(type);
+        mShader = FindOrAddGuidSlot(type);
         mVtable = vt_ListedParams;
         mParams.mCount = 0;
         mParams.mCapacity = 0;
@@ -225,8 +225,8 @@ struct ParamPool : NodePool {
 
 struct ParamBlockType;
 const ParamBlockType* GetValuesBlockType() __asm__("Fn_71009FA710");  // 0x71009FA710
-Owner<ParamBlock> MakeParamBlock(ParamPool* pool, const ParamBlockType* type, u32 unused,
-                                 void* size) __asm__("Fn_71001392A0");  // 0x71001392A0
+Owner<ParamBlock> BuildParamBlock(ParamPool* pool, const ParamBlockType* type, u32 unused,
+                                  void* size) __asm__("Fn_71001392A0");  // 0x71001392A0
 
 // --- lists ---
 
@@ -358,7 +358,7 @@ void VertexValues::SetAsset(EffectHost* host, const TSharedPtr<UvAsset>* asset, 
         pool.AddWords(kInput);
         pool.AddWords(kVertices);
         pool.AddWords(kSkin);
-        mShaderParams.MoveFrom(MakeParamBlock(&pool, GetValuesBlockType(), 0, nullptr));
+        mShaderParams.MoveFrom(BuildParamBlock(&pool, GetValuesBlockType(), 0, nullptr));
     }
     if (CallbackList* list = host->GetBeforeDraw()) {
         BeforeDrawCallback callback = {this, &VertexValues::Compute, nullptr};

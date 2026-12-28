@@ -2,6 +2,7 @@
 // four Newton steps in double precision. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Functions.h"
 #include "types.h"
 
 f64 SqrtRefined(f64 x);  // 0x710048E0B0
@@ -20,8 +21,6 @@ f64 SqrtRefined(f64 x) {
     }
     return 0.0;  // cold
 }
-
-f64 InvSqrtRefined(f64 x) __asm__("_Z20InvSqrtRefinedB44950d");  // 0x7100B44950
 
 // 0x7100B44950
 f64 InvSqrtRefined(f64 x) {

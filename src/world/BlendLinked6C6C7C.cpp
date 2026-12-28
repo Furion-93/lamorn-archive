@@ -11,7 +11,6 @@
 
 static constexpr u32 kLinkDriven = 0x15739134;
 static constexpr u32 kLinkOrigin = 0x5061ED8F;
-extern const f32 kEpsilon __asm__("g_71013BEEAC");                  // 0x71013BEEAC, 1e-5
 
 struct DriverProps {
     u8 _00[8];

@@ -1,22 +1,13 @@
 // Destructor of a set of buffers: two plain buffers, an array of owned objects and an arena array of
 // shared pointers (unk/ArenaVector.h layout). Names are guesses.
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 
-struct OwnedObj {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
 struct OwnedSlot {
     u8 mOwned;
-    OwnedObj* mObj;  // 0x08
-};
-
-struct PodBuffer {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
+    OwnedObject* mObj;  // 0x08
 };
 
 struct BufferSet54AAEC {
@@ -29,12 +20,11 @@ struct BufferSet54AAEC {
     s32 mSlotCount;             // 0x28
     s32 mSlotCapacity;          // 0x2C
     OwnedSlot* mSlots;          // 0x30
-    PodBuffer mBufA;            // 0x38
-    PodBuffer mBufB;            // 0x48
+    HeapArray<void> mBufA;      // 0x38
+    HeapArray<void> mBufB;      // 0x48
 
     ~BufferSet54AAEC();  // 0x710054AAEC
 };
-
 
 // M: the two loops exit through a branch around the back edge, the first one with its two
 // registers swapped
@@ -57,7 +47,7 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
 #pragma nounroll
         for (OwnedSlot *it = slots, *end = slots + mSlotCount; it != end; ++it)
             if (it->mOwned) {
-                if (OwnedObj* o = it->mObj)  // warm 400
+                if (OwnedObject* o = it->mObj)  // warm 400
                     o->Delete();  // warm 400
             }
         slots = mSlots;
@@ -89,7 +79,7 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
 // --- five 0x68-byte entries with a heap buffer each, after an array of owned objects
 struct BufEntry {
     u64 mUnk00;
-    PodBuffer mBuf;  // 0x08
+    HeapArray<void> mBuf;  // 0x08
     u8 mUnk18[0x68 - 0x18];
 };
 
@@ -120,7 +110,7 @@ BufferArray9363E8::~BufferArray9363E8() {  // hot
 #pragma nounroll
         for (OwnedSlot *it = slots, *end = slots + mSlotCount; it != end; ++it)  // warm 300
             if (it->mOwned) {  // warm 300
-                if (OwnedObj* o = it->mObj)  // warm 200
+                if (OwnedObject* o = it->mObj)  // warm 200
                     o->Delete();  // warm 200
             }
         slots = mSlots;  // warm 300

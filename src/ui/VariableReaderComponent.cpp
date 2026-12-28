@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // CVariableReaderComponent: see include/ui/VariableReaderComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/VariableReaderComponent.h"
 #include "ui/IntCounterComponent.h"
 #include "ui/SendStateFrom.h"
@@ -7,13 +8,10 @@
 
 void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30
 
-struct EntityBase;
-struct EntityTable;
 // CEntityComponent::SendState with the state as a struct, as some callers see it
 void SendStateId(CEntityComponent* self, StateId state, StateContext* ctx)
     __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");  // 0x71000C3DB0
 
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 u32 FindLinkOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type)
     __asm__("Fn_7100321464");                                                // 0x7100321464
 CIntCounterComponent* CastToIntCounter(EntityBase* e) __asm__("fn_7100B05CBC");  // 0x7100B05CBC
@@ -176,9 +174,9 @@ void CVariableReaderComponent::OnMaximumChanged(StateContext* ctx, const GameVar
 // the linked int counter, null without one
 [[gnu::always_inline]] static inline CIntCounterComponent* FindCounter(CVariableReaderComponent* self,
                                                                        StateContext* ctx) {
-    EntityTable* table = (EntityTable*)((u8*)ctx + 0x38);
-    u32 handle = FindLinkOfType(self, table, CVariableReaderComponent::kLinkCounter, 0xA7DB53C1);
-    return CastToIntCounter(FindAliveEntity31DF70(table, handle));
+    EntityTable* table = EntitiesOf(ctx);
+    u32 handle = FindLinkOfType(self, table, CVariableReaderComponent::kLinkCounter, kTypeIntCounter);
+    return CastToIntCounter(FindAliveEntity(table, handle));
 }
 
 // 0x7100370F04
@@ -213,10 +211,10 @@ void CVariableReaderComponent::SetOwnMaximum(StateContext* ctx, s32 value) {
         listener->mSignal->Remove(listener);
     SignalNode* node = (SignalNode*)listener;
     listener->mSignal = (TickSignal*)signal;
-    u8* list = (u8*)&signal->mList;
+    SignalList* list = &signal->mList;
     listener->mAllLinks[0] = list;
-    listener->mAllLinks[1] = *(void**)(list + 0x20);
-    *(void**)(list + 0x20) = listener;
+    listener->mAllLinks[1] = list->mLastOwned;
+    list->mLastOwned = listener;
     ((Ticker*)listener->mAllLinks[1])->mAllLinks[0] = listener;
     if (signal->mBusy) {
         SignalRequest request;

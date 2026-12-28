@@ -1,8 +1,8 @@
 // Sorted u32 keys with a parallel flag array: do two sets have a flagged key in common? Names are guesses.
 #include "types.h"
 
-struct KeyFlagSet1CD6D4 {
-    bool Overlaps(const KeyFlagSet1CD6D4* o) const;  // 0x71001CD6D4
+struct KeyFlagSet {
+    bool Overlaps(const KeyFlagSet* o) const __asm__("_ZNK16KeyFlagSet1CD6D48OverlapsEPKS_");  // 0x71001CD6D4
 
     s32 mCount;  // 0x00
     u8 mUnk04[0xA0 - 0x04];
@@ -31,7 +31,7 @@ static inline const u32* LowerBoundU32(const u32* first, const u32* last, u32 k)
 
 // M: lower_bound eor form (unreachable with LLVM 19)
 // 0x71001CD6D4
-bool KeyFlagSet1CD6D4::Overlaps(const KeyFlagSet1CD6D4* o) const {  // hot
+bool KeyFlagSet::Overlaps(const KeyFlagSet* o) const {  // hot
     if (o->mLayout == mLayout &&
         o->mVersion == mVersion && mCount == o->mCount) {  // warm 10
         for (s32 i = 0; i < mCount; i++)  // warm 10

@@ -5,18 +5,18 @@
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
 
 struct PropsAEB480 {
-    u8 mUnk00[0x30];     // 0x00
-    StreamCurve mUnk30;  // 0x30
-    u8 mUnk60[0x30];     // 0x60
-    StreamCurve mUnk90;  // 0x90
-    IdAndGuid mUnkC0;    // 0xC0
-    IdAndGuid mUnkD4;    // 0xD4
-    f32 mUnkE8;          // 0xE8
-    f32 mUnkEC;          // 0xEC
-    u32 mUnkF0;          // 0xF0
-    u32 mUnkF4;          // 0xF4
-    f32 mUnkF8;          // 0xF8
-    bool mUnkFC;         // 0xFC
+    u8 mUnk00[0x30];       // 0x00
+    StreamCurve mCurve30;  // 0x30
+    u8 mUnk60[0x30];       // 0x60
+    StreamCurve mCurve90;  // 0x90
+    IdAndGuid mIdGuidC0;   // 0xC0
+    IdAndGuid mIdGuidD4;   // 0xD4
+    f32 mUnkE8;            // 0xE8
+    f32 mUnkEC;            // 0xEC
+    u32 mUnkF0;            // 0xF0
+    u32 mUnkF4;            // 0xF4
+    f32 mUnkF8;            // 0xF8
+    bool mUnkFC;           // 0xFC
 };
 
 void ReadPropsAEB480(PropsAEB480* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AEB480");
@@ -29,13 +29,13 @@ void ReadPropsAEB480(PropsAEB480* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x47D27C79:
-            ReadCurveInto(&p->mUnk90, in, scope);
+            ReadCurveInto(&p->mCurve90, in, scope);
             break;
         case 0x1AF1F562:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkD4 = tmp;
+                p->mIdGuidD4 = tmp;
             }
             break;
         case 0x78B2B1B9:
@@ -45,14 +45,14 @@ void ReadPropsAEB480(PropsAEB480* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkC0 = tmp;
+                p->mIdGuidC0 = tmp;
             }
             break;
         case 0x2FCE20F1:
             ReadFloat(&p->mUnkE8, in, scope);
             break;
         case 0xE53A4907:
-            ReadCurveInto(&p->mUnk30, in, scope);
+            ReadCurveInto(&p->mCurve30, in, scope);
             break;
         case 0x5CF1744C:
             Fn_71004C7AD8(&p->mUnk60, in, scope);

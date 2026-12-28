@@ -1,8 +1,7 @@
-// Picks a 0x7AA90231 object: the one linked from the caller's 0x4FE57689 object if there is one,
+// Picks a 0x7AA90231 object: the one linked from the caller's kTypeSceneCamera object if there is one,
 // otherwise the first in the world's list whose state (vtable +0xC0) is below 2. Names are guesses.
-#include "types.h"
-
-class TargetWorld;
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 
 class TargetObject {
 public:
@@ -30,18 +29,13 @@ public:
     virtual void UnkA8();
     virtual void UnkB0();
     virtual void UnkB8();
-    virtual u32 GetState(TargetWorld* world);  // +0xC0
+    virtual u32 GetState(EntityWorld* world);  // +0xC0
 
     u8 unk08[0x10];
     u32 mId;      // 0x18
     u8 mFlags;    // 0x1C, bits 1-2 = state (2 = alive)
     u8 unk1D[0x3C - 0x1D];
     u32 mLink;    // 0x3C
-};
-
-struct TargetSlot {
-    TargetObject* mObject;
-    u64 unk08;
 };
 
 struct TargetHandleList {
@@ -56,42 +50,33 @@ struct TargetListOwner {
     TargetHandleList* mList;  // 0x08
 };
 
-class TargetWorld {
-public:
-    u8 unk000000[0x570160];
-    TargetSlot mSlots[0x18000];  // 0x570160, indexed by handle & 0x1FFFF
-    u8 unk6F0160[0x6F0298 - 0x6F0160];
-    TargetListOwner* mTargets;   // 0x6F0298
-
-    TargetObject* Live(u32 handle) {
-        if (handle == 0xFFFFFFFF)
-            return nullptr;
-        TargetObject* obj = mSlots[handle & 0x1FFFF].mObject;
-        if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
-            return nullptr;
-        return obj;
-    }
-};
+// the object when it is alive
+[[gnu::always_inline]] static inline TargetObject* FindAlive(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
+        return nullptr;
+    return (TargetObject*)FindAliveEntity(world, handle);
+}
 
 struct TargetSeeker {
     u8 unk000[0x1C0];
-    u32 mSource;  // 0x1C0, handle of a 0x4FE57689 object
+    u32 mSource;  // 0x1C0, handle of a kTypeSceneCamera object
 };
 
-TargetObject* FindPreferredTarget(const TargetSeeker* seeker, TargetWorld* world);  // 0x7100225FE8
+TargetObject* FindPreferredTarget(const TargetSeeker* seeker, EntityWorld* world)
+    __asm__("_Z19FindPreferredTargetPK12TargetSeekerP11TargetWorld");  // 0x7100225FE8
 
 // 0x7100225FE8
-TargetObject* FindPreferredTarget(const TargetSeeker* seeker, TargetWorld* world) {
-    TargetHandleList* list = world->mTargets->mList;
-    TargetObject* source = world->Live(seeker->mSource);
-    if (source && source->GetTypeHash() == 0x4FE57689) {
-        TargetObject* linked = world->Live(source->mLink);
+TargetObject* FindPreferredTarget(const TargetSeeker* seeker, EntityWorld* world) {
+    TargetHandleList* list = ((TargetListOwner*)world->mView)->mList;
+    TargetObject* source = FindAlive(world, seeker->mSource);
+    if (source && source->GetTypeHash() == kTypeSceneCamera) {
+        TargetObject* linked = FindAlive(world, source->mLink);
         if (linked && linked->GetKindHash() == 0x7AA90231)
             return linked;
     }
     if (list->mCount != 0) {
         for (u32* it = list->mHandles; it != list->mHandles + list->mCount; ++it) {
-            TargetObject* obj = world->Live(*it);
+            TargetObject* obj = FindAlive(world, *it);
             if (obj && obj->GetKindHash() == 0x7AA90231 && obj->GetState(world) < 2)
                 return obj;
         }

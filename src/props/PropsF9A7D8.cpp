@@ -7,12 +7,12 @@ void ReadProps8F65AC(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsF9A7D8 {
     u8 _00[0x8];
-    u8 mUnk08[0x38];  // 0x08
-    u8 mUnk40[0x38];  // 0x40
-    u8 mUnk78[0x38];  // 0x78
-    bool mUnkB0;      // 0xB0
-    bool mUnkB1;      // 0xB1
-    bool mUnkB2;      // 0xB2
+    u8 mProps08[0x38];  // 0x08
+    u8 mProps40[0x38];  // 0x40
+    u8 mProps78[0x38];  // 0x78
+    bool mUnkB0;        // 0xB0
+    bool mUnkB1;        // 0xB1
+    bool mUnkB2;        // 0xB2
 };
 
 void ReadPropsF9A7D8(PropsF9A7D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F9A7D8");
@@ -25,13 +25,13 @@ void ReadPropsF9A7D8(PropsF9A7D8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x1C304BE6:
-            ReadProps8F65AC(&p->mUnk08, in, scope);  // count 10000
+            ReadProps8F65AC(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0xBD760C87:
-            ReadProps8F65AC(&p->mUnk40, in, scope);  // count 10000
+            ReadProps8F65AC(&p->mProps40, in, scope);  // count 10000
             break;  // count 10000
         case 0x26D4EF75:
-            ReadProps8F65AC(&p->mUnk78, in, scope);  // count 10000
+            ReadProps8F65AC(&p->mProps78, in, scope);  // count 10000
             break;  // count 10000
         case 0xCE76F5DC:
             ReadBool(&p->mUnkB0, in, scope);  // count 10000

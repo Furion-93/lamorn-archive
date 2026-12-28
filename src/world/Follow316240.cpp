@@ -9,15 +9,15 @@
 // 15/24 mutations caught, most of the rest cannot change the result (a moved `+= 0` store, the default count
 // 1 -> 0, a set flag set again).
 #include "ai/Carvex.h"
+#include "game/ComponentTypes.h"
+#include "math/Functions.h"
 #include "util/Product.h"
 
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern "C" float powf(float, float);
 
-extern const u32 kNoComponent __asm__("g_71013CE3C0");  // kNoHandle
-extern const f32 kGraphDegToRad;                        // 0x71013BEF24
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");     // 57.2958
+extern const u32 kNoComponent __asm__("g_71013CE3C0");  // kNullHandle
 extern const AudioVec3 kZero __asm__("g_71013BFA7C");
 extern const s32 gIsFullRate __asm__("g_7101826D70");
 
@@ -35,18 +35,11 @@ struct TargetTrack;
 void ResetTrack(TargetTrack* track) __asm__("_Z18ResetBuffers29DA70P15BufferSet29DA70");  // 0x710029DA70
 void UpdateTrack(u32* buffers, EntityWorld* world, u64 mode) __asm__("Fn_710029D588");
 
-struct Vec2f {
-    f32 x, y;
-};
-f32 AngleBetween2D(const Vec2f& a, const Vec2f& b);
-struct QuatW {
-    f32 w, x, y, z;
-};
-QuatW QuatRotationY(const f32& angle);
+Quat QuatRotationY(const f32& angle);
 struct ParamSet;
 EntityBase* FindTurnedEntity(const ParamSet* p,
                              EntityWorld* world) __asm__("_Z21FindParamEntity7469D0PK8ParamSetP11EntityWorld");
-void TurnBy(EntityBase* e, EntityWorld* world, const QuatW* q) __asm__("Fn_7100316D0C");
+void TurnBy(EntityBase* e, EntityWorld* world, const Quat* q) __asm__("Fn_7100316D0C");
 
 void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) __asm__("fn_7100317204");
 void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) __asm__("fn_7100316240");
@@ -61,7 +54,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) __asm__
             if (*k == key)
                 break;
     }
-    const u32* v = k != end ? (const u32*)((u8*)c->mComponents + ((u8*)k - (u8*)keys)) : &kNoComponent;
+    const u32* v = k != end ? &c->mComponents[k - keys] : &kNoComponent;
     return *v;
 }
 
@@ -93,15 +86,15 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     t = 0.0f - t >= 0.0f ? 0.0f : t;
     self->mTrackTimer = t;
     if (__builtin_fabsf(t) < 1e-5f) {
-        EntityBase* targeting = world->mEntries[self->mTargeting & 0x1FFFF].mEntity;
+        EntityBase* targeting = world->mEntries[SlotOf(self->mTargeting)].mEntity;
         targeting->GetTypeId();
         u32 h = ((Targeting*)targeting)->mTarget;
         if (self->mTracked != h) {
-            if (h == kNoHandle && self->mTracked != kNoHandle)
+            if (h == kNullHandle && self->mTracked != kNullHandle)
                 ResetTrack((TargetTrack*)&self->mTracked);
             self->mTracked = h;
         }
-        if (h != kNoHandle && self->mTracks)
+        if (h != kNullHandle && self->mTracks)
             UpdateTrack(&self->mTracked, world, 0);
         self->mTrackTimer = 0.033333335f;
     }
@@ -119,7 +112,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     EntityBase* core = FindLiveIn(table, GetComponent(coreInfo, kCarvexCoreClass));
     if (!core || core->GetTypeId() != kCarvexCoreClass || core->GetTypeId() != kCarvexCoreClass)
         return;
-    EntityBase* targeting = table[self->mTargeting & 0x1FFFF].mEntity;
+    EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();
     EntityBase* target = FindLiveIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
@@ -128,22 +121,22 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     if (!targetInfo || !IsActive(targetInfo))
         return;
     PhysicsBody* body = (PhysicsBody*)FindLiveIn(table, self->mPhysics);
-    if (body && ((EntityBase*)body)->GetTypeId() != kPhysicsClass)
+    if (body && ((EntityBase*)body)->GetTypeId() != kTypePhysics)
         body = nullptr;
 
     AudioVec3 dir = GroundDirection(&targetInfo->mTransform->mPos.x, &self->mEntity->mTransform->mPos.x);
     EntityBase* holder = FindLiveIn(table, ((CarvexCore*)core)->mHealthHolder);
-    if (holder && holder->GetTypeId() != kHealthHolderClass)
+    if (holder && holder->GetTypeId() != kTypeHealthHolder)
         holder = nullptr;
     AiHealth* health = ((AiHealthHolder*)holder)->mHealth;
     s32 phase = 1;
     if (health->GetType() == kPhasedHealthClass)
         phase = (s32)((AiHealthHolder*)holder)->mHealth->mPhase + 1;
 
-    EntityBase* turner = table[self->mTurnNode & 0x1FFFF].mEntity;
+    EntityBase* turner = table[SlotOf(self->mTurnNode)].mEntity;
     turner->GetTypeId();
     TurnNode* node = *((TurnNodeHolder*)turner)->mNode;
-    node->mDegrees = self->mProps->mAttackDegrees * kGraphDegToRad * kRadToDeg;
+    node->mDegrees = self->mProps->mAttackDegrees * kDegToRad * kRadToDeg;
 
     if (self->mTurnsStepwise) {
         if (phase <= 1) {
@@ -155,18 +148,18 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
         const AiTransform* own = self->mEntity->mTransform;
         AudioVec3 back = {-own->m[0][0], -own->m[1][0], -own->m[2][0]};
         AddPush(body, 1.0f, (const PushVec*)&kZero, (const PushVec*)&back);
-        EntityBase* turner2 = table[self->mTurnNode & 0x1FFFF].mEntity;
+        EntityBase* turner2 = table[SlotOf(self->mTurnNode)].mEntity;
         turner2->GetTypeId();
         (*((TurnNodeHolder*)turner2)->mNode)->mDegrees = 28.8f;
         if (self->mHasLastDirection) {
-            Vec2f a = {self->mLastDirection.x, self->mLastDirection.z};
-            Vec2f b = {dir.x, dir.z};
+            Vec2 a = {self->mLastDirection.x, self->mLastDirection.z};
+            Vec2 b = {dir.x, dir.z};
             f32 angle = AngleBetween2D(a, b);
             if (angle * kRadToDeg > 0.0f) {
                 f32 side = dir.z * self->mLastDirection.x - self->mLastDirection.z * dir.x;
                 f32 turn = -((side >= 0.0f ? 1.0f : -1.0f) * angle);
                 if (EntityBase* p = FindTurnedEntity((const ParamSet*)self->mEntity, world)) {
-                    QuatW q = QuatRotationY(turn);
+                    Quat q = QuatRotationY(turn);
                     TurnBy(p, world, &q);
                 }
             }
@@ -231,7 +224,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     if (phase >= 4) {
         f32 fx = self->mRestPose[0][2], fz = self->mRestPose[2][2];
         f32 a = GroundAngle(fx, fz, dir.x, dir.z);
-        f32 limit = self->mProps->mMaxTurn * kGraphDegToRad;
+        f32 limit = self->mProps->mMaxTurn * kDegToRad;
         if (a > limit) {
             f32 side = -(self->mRestPose[1][0] * dir.y) - self->mRestPose[0][0] * dir.x - self->mRestPose[2][0] * dir.z;
             f32 turn = -((side >= 0.0f ? 1.0f : -1.0f) * limit);

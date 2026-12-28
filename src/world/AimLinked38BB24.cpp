@@ -12,19 +12,17 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 
 extern "C" void* memcpy(void* dst, const void* src, u64 n);
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-extern const f32 kGraphDegToRad;                  // 0x71013BEF24
 extern u32 gAimLinkKind __asm__("g_71019F840C");  // 0x71019F840C, the link kind
-
-struct Matrix {
-    f32 m[3][4];
-};
 
 struct LinkList {
     u8 _00[0x10];
@@ -66,20 +64,20 @@ struct LinkIter {
     LinkState mState;  // 0x18
 };
 
-void AdvanceLinks(LinkQuery* q, LinkIter* it, u8* end, LinkState* st) __asm__("Fn_7100085A70");
+void FindLink(LinkQuery* q, LinkIter* it, u8* end, LinkState* st) __asm__("Fn_7100085A70");
 
 // an entity's child objects by type: ids and handles side by side
 struct BoostEntity {
     u8 _00[0x10];
-    u8* mEntity;  // 0x10
+    u8* mEntity;        // 0x10
     u8 _18[0x20];
-    Matrix* mMatrix;  // 0x38
+    Matrix34* mMatrix;  // 0x38
     u8 _40[0xB0 - 0x40];
-    u32* mHandles;  // 0xB0
+    u32* mHandles;      // 0xB0
     u8 _B8[0xE8 - 0xB8];
-    s32 mCount;  // 0xE8
+    s32 mCount;         // 0xE8
     u8 _EC[4];
-    u32* mTypes;  // 0xF0
+    u32* mTypes;        // 0xF0
 };
 
 struct FinderProps {
@@ -136,7 +134,7 @@ struct BikePart {  // component 0xD77368BB
 
 u32 CheckPress(BikeBoost* self, EntityWorld* world) __asm__("Fn_71007BBD5C");
 f32 GetAimAngle(EntityWorld* world, BoostEntity* owner, f32 limit) __asm__("_Z9Get38C660P9Obj38C660Phf");
-Matrix GetFrame(EntityBase* e, EntityWorld* world) __asm__("_Z9Get2211ACP9Obj2211ACm");
+Matrix34 GetFrame(EntityBase* e, EntityWorld* world) __asm__("_Z9Get2211ACP9Obj2211ACm");
 void UpdateFree(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038C370");
 void UpdateTracked(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038CD9C");
 EntityBase* CastTracked(EntityBase* e) __asm__("Fn_71007FCCD8");
@@ -155,10 +153,10 @@ extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
 }
 
 [[gnu::always_inline]] inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mHandle != h || !IsAlive(e))
         return nullptr;
     return e;
 }
@@ -170,7 +168,7 @@ extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
     return e;
 }
 
-// the first object of the class kTargetFinderClass linked to `self` under the aim link kind
+// the first object of the class kTypeTargetFinder linked to `self` under the aim link kind
 [[gnu::always_inline]] inline EntityBase* FindFirstLinkedFinder(EntityWorld* world, void* self, u8* entity) {
     LinkQuery q;
     q.mObjects = world->mObjectTable;
@@ -179,7 +177,7 @@ extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
     q.mObjects2 = world->mObjectTable;
     q.mKind = gAimLinkKind;
     q.mUnk28 = 0;
-    q.mType = kTargetFinderClass;
+    q.mType = kTypeTargetFinder;
     q.mFilter = 0;
     LinkIter it;
     LinkList* l = q.mList;
@@ -191,20 +189,16 @@ extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
     it.mState.mUnk18 = 0;
     it.mState.mUnk20 = 0xFFFFFFFF;
     it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
-    it.mState.mHandle = 0xFFFFFFFF;
+    it.mState.mHandle = kNullHandle;
     if (count == 0)
         return nullptr;
-    AdvanceLinks(&q, &it, it.mEnd, &it.mState);
+    FindLink(&q, &it, it.mEnd, &it.mState);
     if (it.mCur == it.mEnd)
         return nullptr;
     EntityBase* e = FindAlive(world, it.mState.mHandle);
-    if (!e || e->GetTypeId() != kTargetFinderClass)
+    if (!e || e->GetTypeId() != kTypeTargetFinder)
         return nullptr;
     return e;
-}
-
-[[gnu::always_inline]] inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
 void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) __asm__("fn_710038BB24");
@@ -219,7 +213,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
         return;
 
     if (PlayerInput* input =
-            (PlayerInput*)FindTyped(world, *FindComponent(self->mOwner, kPlayerInputClass), kPlayerInputClass)) {
+            (PlayerInput*)FindTyped(world, *FindComponent(self->mOwner, kTypePlayerInput), kTypePlayerInput)) {
         if (!self->mWasPressed) {
             u32 command = self->mParams->mBoostCommand;
             u32* first = input->mCommandIds;
@@ -254,17 +248,17 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
         } else {
             f32 angle = GetAimAngle(world, self->mOwner, 15.0f);
             BoostEntity* owner = self->mOwner;
-            Matrix m;
+            Matrix34 m;
             memcpy(&m, owner->mMatrix, sizeof(m));
             if (EntityBase* other = FindFirstLinkedFinder(world, owner, owner->mEntity))
-                new (&m) Matrix(GetFrame(other, world));  // straight into m, as in the original
+                new (&m) Matrix34(GetFrame(other, world));  // straight into m, as in the original
             f32 fx = m.m[0][2];
             f32 fz = m.m[2][2];
             AudioVec3 flat = {fx, 0.0f, fz};
-            if (IsFiniteF(fx) && IsFiniteF(fz) && !(fx * fx + fz * fz < kSegmentEpsilon) && CanNormalize(flat)) {
+            if (IsFinite(fx) && IsFinite(fz) && !(fx * fx + fz * fz < kMinLengthSq) && CanNormalize(flat)) {
                 AudioVec3 n = NormalizedInline(flat);
                 AudioVec3 up = {0.0f, 1.0f, 0.0f};
-                AudioVec3 c = Cross(n, up);
+                AudioVec3 c = vec::Cross(n, up);
                 m.m[0][1] = 0.0f;
                 m.m[2][1] = 0.0f;
                 m.m[1][2] = n.y;
@@ -275,7 +269,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
                 m.m[1][0] = -c.y;
                 m.m[0][0] = -c.x;
             }
-            f32 half = angle * kGraphDegToRad * 0.5f;
+            f32 half = angle * kDegToRad * 0.5f;
             f32 cw = cosf(half);
             f32 s = sinf(half);
             // the turn about y as a rotation matrix ({w, x, y, z} = {c, 0, s, 0})

@@ -1,10 +1,6 @@
 // Wrapper of GetTarget1278B74 for a holder of the target (separate file so it is not inlined).
 // Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct OptionalVec3 {
     Vec3 mValue;  // 0x00

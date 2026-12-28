@@ -7,7 +7,7 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 struct PropsB36994 {
     StreamVec3 mUnk00;  // 0x00
     u8 _0C[0x4];
-    u8 mUnk10[0x80];    // 0x10
+    u8 mProps10[0x80];  // 0x10
     f32 mUnk90;         // 0x90
     f32 mUnk94;         // 0x94
     f32 mUnk98;         // 0x98
@@ -32,7 +32,7 @@ void ReadPropsB36994(PropsB36994* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk98, in, scope);
             break;
         case 0x4DE1F530:
-            ReadProps5BA474(&p->mUnk10, in, scope);
+            ReadProps5BA474(&p->mProps10, in, scope);
             break;
         case 0x8FDA1C18:
             {

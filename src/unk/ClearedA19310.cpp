@@ -3,7 +3,7 @@
 #include "main/Module.h"
 #include "util/Opaque.h"
 
-struct ClearedA19310 {
+struct Cleared {
     u32 mUnk00;          // 0x00
     u8 mBufA[0x84];      // 0x04
     u8* mBeginA;         // 0x88
@@ -14,12 +14,12 @@ struct ClearedA19310 {
     u8* mEndB;           // 0xC8
     u8 mTail[0x54];      // 0xD0
 
-    void Init();  // 0x7100A19310
+    void Init() __asm__("_ZN13ClearedA193104InitEv");  // 0x7100A19310
 };
 
 // m: the two constant argument moves of the second memset are swapped (scheduling only)
 // 0x7100A19310
-void ClearedA19310::Init() {
+void Cleared::Init() {
     u8* a = Opaque(mBufA);
     FillBytes(this, 0, 0xC0);
     u8* b = Opaque(mBufB);

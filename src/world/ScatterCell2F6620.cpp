@@ -5,13 +5,9 @@
 // bounds and the highest item are written to `out`, then every used type is handed to Fn_71002F6AFC.
 // The random numbers are a 1103515245 / 12345 LCG seeded with the cell index. Names are guesses.
 // M: equiv no difference at 100 % / 100 %, only weak notes on left-over registers at Fn_71002F6AFC.
-#include "types.h"
+#include "math/Types.h"
 
 extern "C" void* memset(void* dst, int c, size_t n);
-
-struct Vec2 {
-    f32 x, y;
-};
 
 struct Box {
     f32 v[6];  // min x, y, z, max x, y, z
@@ -34,17 +30,17 @@ struct Grid {
 };
 
 struct CellSource {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
     virtual Vec2 Origin(u32 id, const Key* key);            // +0x58
     virtual bool Bounds(u32 id, const Key* key, Box* box);  // +0x60
 };

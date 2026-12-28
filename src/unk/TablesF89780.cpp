@@ -6,6 +6,7 @@
 // 300000: EQUAL, 97 % / 96 % (the rest: the wheel past 101 * 101, unreachable from 93); a wrong record, hash
 // modulus, bucket update or link is caught.
 #include "types.h"
+#include "util/ExitHandler.h"
 
 struct Rec {
     u32 mId;          // 0x00
@@ -58,10 +59,8 @@ extern IdSet gIdSet __asm__("g_7101900110");     // 0x7101900110
 extern const s32 kIds[92] __asm__("g_71013D1268");     // 0x71013D1268
 extern const u64 kPrimes[25] __asm__("g_71013D13D8");  // 0x71013D13D8, 2..97
 extern const u64 kWheel[4] __asm__("g_71013BFB50");    // 0x71013BFB50
-extern u8 g_71017725E0;                                      // 0x71017725E0
 
 void InitPool(IdSet* set) __asm__("_ZN6Pool1C4InitEv");                       // 0x710044F880
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
 void DestroyIdSet(void*) __asm__("fn_7100F8961C");                                 // 0x7100F8961C
 
 void InitTables() __asm__("fn_7100F89780");
@@ -210,5 +209,5 @@ void InitTables() {
     set->mBucketCount = (s32)n + 1;
     for (const s32* p = kIds; p != kIds + 92; ++p)
         AddId(set, *p);
-    RegisterExitHandler(DestroyIdSet, set, &g_71017725E0);
+    RegisterExitHandler(DestroyIdSet, set, gProgramHandle);
 }

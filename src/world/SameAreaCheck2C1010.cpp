@@ -27,9 +27,8 @@ EntityBase* FindPositionUser(TargetEntity* entity, EntityWorld* world)
 bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target)
     __asm__("_Z16InSameArea2C1010P11World2C1010P16AreaEntity2C1010P16AreaParams2C1010");
 
-// M: the load of the set's key is sunk into the shared compare and target/world get other registers
 // 0x71002C1010
-bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target) {
+bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target) {  // hot 7000
     Navigator* navigator = self->mNavigator;
     if (navigator->mHasNoLimits)
         return true;

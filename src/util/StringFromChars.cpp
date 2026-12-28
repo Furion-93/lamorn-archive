@@ -1,8 +1,7 @@
 // String from characters: copies up to n characters (-1 = up to the terminator) into a new buffer.
+#include "util/EmptyText.h"
 #include "util/String.h"
 #include "memory/Alloc.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 // 0x71005B5FA0
 String::String(const char* str, size_t n) {

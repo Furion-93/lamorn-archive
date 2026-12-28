@@ -2,6 +2,7 @@
 // and, when it moves at all, goes there with a movement context (a guess): its own one, or that of the action that is
 // running. Returns the context, none when it does not move. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 
 struct OptionalContext {
     u32 mValue;
@@ -77,23 +78,27 @@ struct ActionUser {
     ActionSlot* mActions;  // 0x390
 };
 
-u32 FindGround(CharacterController* controller, AiVec3* pos, f32* out, u32 a, u32 b, f32 c) __asm__("Fn_71006593B8");
-void MoveTo(EntityBase* movement, EntityWorld* world, AiVec3* pos, void* arg,
+u32 FindGround(CharacterController* controller, Vec3* pos, f32* out, u32 a, u32 b, f32 c) __asm__("Fn_71006593B8");
+void MoveTo(EntityBase* movement, EntityWorld* world, Vec3* pos, void* arg,
             OptionalContext context) __asm__("Fn_710024B83C");
 
+struct MovementComponent {
+    u8 _00[0xA8];
+    CharacterController* mController;  // 0xA8, begins with the Navigator of world/Navigator.h
+};
 static inline CharacterController* ControllerOf(EntityBase* movement) {
-    return *(CharacterController**)((u8*)movement + 0xA8);
+    return ((MovementComponent*)movement)->mController;
 }
 
 static inline MovementProps* PropsOf(EntityBase* movement) { return (MovementProps*)movement->mProps; }
 
-OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, AiVec3* pos) __asm__(
+OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) __asm__(
     "_Z19ResolveTargetB663C0P11OwnerB663C0P11EntityWorldPvP9PosB663C0");  // 0x7100B663C0
 
 // M: two cold blocks swapped (equiv EQUAL, 97 % coverage)
 // 0x7100B663C0
-OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, AiVec3* pos) {
-    EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kMovementClass);
+OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) {
+    EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     f32 height = 0.0f;
     if (!FindGround(ControllerOf(movement), pos, &height, 0, 0, 0.0f))
         pos->y -= height;                      // warm 50

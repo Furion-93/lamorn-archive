@@ -7,7 +7,7 @@ struct QueryResult {
     u64 mUnk50[2];    // 0x50
 };
 
-class QuerySource1177134 {
+class QuerySource {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -24,18 +24,19 @@ struct QueryOwner {
     s32 mPending;    // 0x78
 };
 
-struct CachedQuery1177134 {
+struct CachedQuery {
     u8 _00[8];
     QueryOwner* mOwner;   // 0x08
     u8 _10[0x40 - 0x10];
     QueryResult mResult;  // 0x40
     bool mDone;           // 0xA0
 
-    void Refresh(QuerySource1177134* src);  // 0x7101177134
+    void Refresh(QuerySource* src)
+        __asm__("_ZN18CachedQuery11771347RefreshEP18QuerySource1177134");  // 0x7101177134
 };
 
 // 0x7101177134
-void CachedQuery1177134::Refresh(QuerySource1177134* src) {  // hot 1
+void CachedQuery::Refresh(QuerySource* src) {  // hot 1
     mDone = true;
     if (mOwner->mPending == 0) {
         QueryResult r = src->Query(mOwner->mKey);

@@ -3,6 +3,7 @@
 // Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
@@ -23,11 +24,7 @@ struct InlineCallback463130 {
     u64 mFunc;    // 0x18
 };
 
-struct CallbackArray463130 {
-    s32 mCount;
-    s32 mCapacity;
-    InlineCallback463130* mData;
-};
+struct CallbackArray463130 : HeapArray<InlineCallback463130> {};
 
 [[gnu::always_inline]] inline void GrowCallbacks(CallbackArray463130* a, u64 n) {
     u64 need = (s64)a->mCount + n;

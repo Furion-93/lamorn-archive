@@ -7,11 +7,11 @@ void ReadPropsA18648(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsFFD3B4 {
     u8 _00[0x8];
-    u8 mUnk08[0xC];  // 0x08
-    f32 mUnk14;      // 0x14
-    f32 mUnk18;      // 0x18
-    bool mUnk1C;     // 0x1C
-    bool mUnk1D;     // 0x1D
+    u8 mProps08[0xC];  // 0x08
+    f32 mUnk14;        // 0x14
+    f32 mUnk18;        // 0x18
+    bool mUnk1C;       // 0x1C
+    bool mUnk1D;       // 0x1D
 };
 
 void ReadPropsFFD3B4(PropsFFD3B4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FFD3B4");
@@ -24,7 +24,7 @@ void ReadPropsFFD3B4(PropsFFD3B4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xBA05D269:
-            ReadPropsA18648(&p->mUnk08, in, scope);  // count 10000
+            ReadPropsA18648(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0xB4E85B62:
             ReadFloat(&p->mUnk14, in, scope);  // count 10000

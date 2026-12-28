@@ -6,9 +6,9 @@ void Fn_71007C4010(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props960E34 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];     // 0x08
-    StreamCurve mUnk18;  // 0x18
-    bool mUnk48;         // 0x48
+    u8 mUnk08[0x10];       // 0x08
+    StreamCurve mCurve18;  // 0x18
+    bool mUnk48;           // 0x48
 };
 
 void ReadProps960E34(Props960E34* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100960E34");
@@ -24,7 +24,7 @@ void ReadProps960E34(Props960E34* p, CInputStream& in, const LooseDataScope& sco
             Fn_71007C4010(&p->mUnk08, in, scope);
             break;
         case 0x963D9312:
-            ReadCurveInto(&p->mUnk18, in, scope);  // count 1111
+            ReadCurveInto(&p->mCurve18, in, scope);  // count 1111
             break;  // count 1111
         case 0x2B603406:
             ReadBool(&p->mUnk48, in, scope);  // count 370

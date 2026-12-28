@@ -7,8 +7,8 @@ void ReadProps11D2378(void* out, CInputStream& in, const LooseDataScope& scope) 
 
 struct Props11A8654 {
     u8 _00[0x8];
-    u8 mUnk08[0xF0];  // 0x08
-    u8 mUnkF8[0x1];   // 0xF8
+    u8 mProps08[0xF0];  // 0x08
+    u8 mPropsF8[0x1];   // 0xF8
 };
 
 void ReadProps11A8654(Props11A8654* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011A8654");
@@ -21,10 +21,10 @@ void ReadProps11A8654(Props11A8654* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x05DCF0F9:
-            ReadProps11D2378(&p->mUnk08, in, scope);  // count 1000
+            ReadProps11D2378(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x7F58EC2C:
-            ReadProps11D2378(&p->mUnkF8, in, scope);  // count 1000
+            ReadProps11D2378(&p->mPropsF8, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // count 1

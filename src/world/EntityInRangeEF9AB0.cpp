@@ -8,9 +8,9 @@ bool IsTargetInRange(EntityWorld* world, const Targeting* targeting,
 // 0x7100EF9AB0
 bool IsTargetInRange(EntityWorld* world, const Targeting* targeting, f32 distance) {
     u32 handle = targeting->mTarget;
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return false;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != handle || !IsAlive(e))
         return false;
     AiEntity* target = EntityOf(e);

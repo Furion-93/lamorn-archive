@@ -5,7 +5,7 @@
 void Fn_71011D81C0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D81C0");
 
 struct Props11D8088 {
-    u32 mUnk00;       // 0x00
+    u32 mFlags00;     // 0x00
     u8 _04[0x4];
     u8 mUnk08[0x20];  // 0x08
     f32 mUnk28;       // 0x28
@@ -34,7 +34,7 @@ void ReadProps11D8088(Props11D8088* p, CInputStream& in, const LooseDataScope& s
             {
                 u32 tmp;  // count 10000
                 ReadByteFlags(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mFlags00 = tmp;  // count 10000
             }
             break;  // count 10000
         default:

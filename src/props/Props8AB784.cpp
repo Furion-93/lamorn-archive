@@ -6,7 +6,7 @@
 AllocSize Fn_71003EDAE8(CInputStream& in) __asm__("Fn_71003EDAE8");
 AllocSize Fn_71008AB914(CInputStream& in) __asm__("Fn_71008AB914");
 AllocSize MeasureProps8AB968(CInputStream& in) __asm__("Fn_71008AB968");
-NOCAPTURE AllocSize Fn_71008ABA10(AllocSize* acc, CInputStream& in) __asm__("Fn_71008ABA10");
+NOCAPTURE AllocSize MeasureArray8ABA10(AllocSize* acc, CInputStream& in) __asm__("Fn_71008ABA10");
 AllocSize MeasureProps8ABACC(CInputStream& in) __asm__("Fn_71008ABACC");
 AllocSize SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
 
@@ -28,7 +28,7 @@ AllocSize MeasureProps8AB784(CInputStream& in) {
             }
             break;
         case 0x962701B3:
-            acc = Fn_71008ABA10(&acc, in);
+            acc = MeasureArray8ABA10(&acc, in);
             break;
         case 0x42E59AEC:
             r = MeasureProps8ABACC(in);

@@ -3,26 +3,27 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_710079F4C0(AllocSize* acc, CInputStream& in) __asm__("Fn_710079F4C0");
+NOCAPTURE AllocSize MeasureArray79F4C0(AllocSize* acc, CInputStream& in) __asm__("Fn_710079F4C0");
 
 AllocSize MeasureProps79F2E4(CInputStream& in) __asm__("Fn_710079F2E4");
 
 // 0x710079F2E4
-AllocSize MeasureProps79F2E4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps79F2E4(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
+    s32 n = ReadShortWide(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x26FC471E:
-            acc = Fn_710079F4C0(&acc, in);
-            break;
         case 0x733004B4:
-            acc = Fn_710079F4C0(&acc, in);
+            acc = MeasureArray79F4C0(&acc, in);  // count 123456789
+            break;
+        case 0x26FC471E:
+            acc = MeasureArray79F4C0(&acc, in);  // count 123456789
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

@@ -4,9 +4,9 @@
 
 struct Props6A4F4C {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    bool mUnk38;         // 0x38
-    bool mUnk39;         // 0x39
+    StreamCurve mCurve08;  // 0x08
+    bool mUnk38;           // 0x38
+    bool mUnk39;           // 0x39
 };
 
 void ReadProps6A4F4C(Props6A4F4C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006A4F4C");
@@ -19,7 +19,7 @@ void ReadProps6A4F4C(Props6A4F4C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x67B0FB4A:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 8000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 8000
             break;  // count 8000
         case 0x2CC1D702:
             ReadBool(&p->mUnk39, in, scope);  // count 1

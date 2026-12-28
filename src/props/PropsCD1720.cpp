@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCD1720 {
-    IdAndGuid mUnk00;  // 0x00
-    f32 mUnk14;        // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    f32 mUnk14;           // 0x14
 };
 
 void ReadPropsCD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CD1720");
@@ -20,7 +20,7 @@ void ReadPropsCD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xD38AC638:

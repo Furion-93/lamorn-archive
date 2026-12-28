@@ -13,7 +13,7 @@ AllocSize Fn_710092FBB4(CInputStream& in) __asm__("Fn_710092FBB4");
 AllocSize Fn_710092FC0C(CInputStream& in) __asm__("Fn_710092FC0C");
 AllocSize MeasureProps92FC64(CInputStream& in) __asm__("Fn_710092FC64");
 AllocSize MeasureProps92FDCC(CInputStream& in) __asm__("Fn_710092FDCC");
-NOCAPTURE AllocSize Fn_71009300F0(AllocSize* acc, CInputStream& in) __asm__("Fn_71009300F0");
+NOCAPTURE AllocSize MeasureArray9300F0(AllocSize* acc, CInputStream& in) __asm__("Fn_71009300F0");
 AllocSize MeasureProps9301AC(CInputStream& in) __asm__("Fn_71009301AC");
 AllocSize MeasureProps930274(CInputStream& in) __asm__("Fn_7100930274");
 
@@ -125,7 +125,7 @@ AllocSize MeasureProps92F494(CInputStream& in) {
             }
             break;
         case 0x21A689E7:
-            acc = Fn_71009300F0(&acc, in);
+            acc = MeasureArray9300F0(&acc, in);
             break;
         case 0x413086B4:
             r = MeasureTypedObject(in);

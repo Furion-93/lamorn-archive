@@ -8,15 +8,15 @@ void ReadProps53A160(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props83AA68 {
     u8 _00[0x8];
-    StreamGuid mUnk08;   // 0x08
-    u8 mUnk18[0x6E8];    // 0x18
-    u8 mUnk700[0x10];    // 0x700
-    StreamGuid mUnk710;  // 0x710
-    u32 mUnk720;         // 0x720
-    u32 mUnk724;         // 0x724
-    u32 mUnk728;         // 0x728
-    u32 mUnk72C;         // 0x72C
-    bool mUnk730;        // 0x730
+    StreamGuid mGuid08;   // 0x08
+    u8 mProps18[0x6E8];   // 0x18
+    u8 mUnk700[0x10];     // 0x700
+    StreamGuid mGuid710;  // 0x710
+    u32 mUnk720;          // 0x720
+    u32 mUnk724;          // 0x724
+    u32 mUnk728;          // 0x728
+    u32 mUnk72C;          // 0x72C
+    bool mUnk730;         // 0x730
 };
 
 void ReadProps83AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710083AA68");
@@ -35,14 +35,14 @@ void ReadProps83AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk710 = tmp;
+                p->mGuid710 = tmp;
             }
             break;
         case 0xD0017A79:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0xE026ECBF:
@@ -61,7 +61,7 @@ void ReadProps83AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk730 = ReadBoolHot(in);
             break;
         case 0x5601D13D:
-            ReadProps53A160(&p->mUnk18, in, scope);
+            ReadProps53A160(&p->mProps18, in, scope);
             break;
         default:
             SkipHot(in, size);

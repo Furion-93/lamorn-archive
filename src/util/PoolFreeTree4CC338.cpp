@@ -2,20 +2,20 @@
 // sits 8 bytes into its pool slot, whose first word links the free list. Names are guesses.
 #include "types.h"
 
-struct Node4CC338 {
-    Node4CC338* mLeft;   // 0x00
-    Node4CC338* mRight;  // 0x08
+struct Node {
+    Node* mLeft;   // 0x00
+    Node* mRight;  // 0x08
 };
 
-struct Pool4CC338 {
+struct Pool {
     u8* mBase;    // 0x00
     void* mFree;  // 0x08
 
-    void FreeTree(Node4CC338* node);  // 0x71004CC338
+    void FreeTree(Node* node) __asm__("_ZN10Pool4CC3388FreeTreeEP10Node4CC338");  // 0x71004CC338
 };
 
 // 0x71004CC338
-void Pool4CC338::FreeTree(Node4CC338* node) {
+void Pool::FreeTree(Node* node) {
     if (node->mLeft)
         FreeTree(node->mLeft);  // cold
     if (node->mRight)

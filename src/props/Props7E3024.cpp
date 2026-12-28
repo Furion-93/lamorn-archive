@@ -6,14 +6,14 @@ u32 ReadMappedEnum7E3270(CInputStream& in) __asm__("_Z20ReadMappedEnum7E3270R12C
 
 struct Props7E3024 {
     u8 _00[0x8];
-    StreamVec4 mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    u32 mUnk28;         // 0x28
-    f32 mUnk2C;         // 0x2C
-    f32 mUnk30;         // 0x30
-    bool mUnk34;        // 0x34
-    bool mUnk35;        // 0x35
-    bool mUnk36;        // 0x36
+    StreamVec4 mUnk08;    // 0x08
+    StreamGuid mAsset18;  // 0x18
+    u32 mUnk28;           // 0x28
+    f32 mUnk2C;           // 0x2C
+    f32 mUnk30;           // 0x30
+    bool mUnk34;          // 0x34
+    bool mUnk35;          // 0x35
+    bool mUnk36;          // 0x36
 };
 
 void ReadProps7E3024(Props7E3024* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007E3024");
@@ -29,7 +29,7 @@ void ReadProps7E3024(Props7E3024* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mAsset18 = tmp;
             }
             break;
         case 0x10089D04:

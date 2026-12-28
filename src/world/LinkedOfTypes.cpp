@@ -1,5 +1,6 @@
 // The entity that another entity links to: the owner's handle names an entity, whose own handle names the
 // result when that is alive and of the expected type (as LinkedOfType5C23D0.cpp). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 
 template <u32 HandleOffset>
@@ -11,13 +12,13 @@ struct LinkOwner {
 EntityBase* LinkedOfType8C2710(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_71008C2710");
 // 0x71008C2710
 EntityBase* LinkedOfType8C2710(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xD8, 0x02C9D30B);
+    return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
 EntityBase* LinkedOfType345B84(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100345B84");
 // 0x7100345B84
 EntityBase* LinkedOfType345B84(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xDC, 0xD0368513);
+    return FindTypedLinkOf(world, self->mHandle, 0xDC, kTypeMovement);
 }
 
 EntityBase* LinkedOfType59A894(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_710059A894");
@@ -29,29 +30,29 @@ EntityBase* LinkedOfType59A894(const LinkOwner<0x18>* self, EntityWorld* world) 
 EntityBase* LinkedOfType758CCC(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100758CCC");
 // 0x7100758CCC
 EntityBase* LinkedOfType758CCC(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xC8, 0xBCA078F7);
+    return FindTypedLinkOf(world, self->mHandle, 0xC8, kTypeAnimatedModel);
 }
 
 EntityBase* LinkedOfType9BADE8(const LinkOwner<0x24>* self, EntityWorld* world) __asm__("Fn_71009BADE8");
 // 0x71009BADE8
 EntityBase* LinkedOfType9BADE8(const LinkOwner<0x24>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xD8, 0x02C9D30B);
+    return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
 EntityBase* LinkedOfTypeB44BD0(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100B44BD0");
 // 0x7100B44BD0
 EntityBase* LinkedOfTypeB44BD0(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xD8, 0x02C9D30B);
+    return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
 EntityBase* LinkedOfType10CE59C(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_71010CE59C");
 // 0x71010CE59C
 EntityBase* LinkedOfType10CE59C(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xD8, 0x02C9D30B);
+    return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
 EntityBase* LinkedOfType12D8914(const LinkOwner<0x24>* self, EntityWorld* world) __asm__("Fn_71012D8914");
 // 0x71012D8914
 EntityBase* LinkedOfType12D8914(const LinkOwner<0x24>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xE0, 0x21C57D2B);
+    return FindTypedLinkOf(world, self->mHandle, 0xE0, kTypeCharacterPhysics);
 }

@@ -11,9 +11,12 @@
 #include <set>
 #include <tuple>
 
+#include "ChipScenes.h"
 #include "Font.h"
 #include "Package.h"
+#include "PagePaths.h"
 #include "Pages.h"
+#include "TabBar.h"
 #include "port/FreeGame.h"
 #include "port/Mods.h"
 #include "port/PcMenu.h"
@@ -102,31 +105,37 @@ void Append(Overlay* o, uint64_t* at, size_t entry, Bytes data) {
     *at = next;
 }
 
-void AddMenus(std::ifstream& f, const Bytes& toc, Overlay* o, uint64_t* at) {
+// chips: the shots come with their chips; ownTabs: the pictures of MakeTabs will be in the package
+void AddMenus(std::ifstream& f, const Bytes& toc, bool chips, bool ownTabs, Overlay* o, uint64_t* at) {
     const std::pair<const char*, Bytes> wanted[] = {{"ROOM", Hex("f18946f8b257de4297d766a9af787a2a")},
                                                     {"ROOM", Hex("87d3f1d9d735214790b8606cd8794bf8")},
-                                                    {"MSBT", Hex("792a370ee6442d44ac4e11578ad48e2c")}};
-    size_t entries[3] = {};
-    Bytes data[3];
+                                                    {"MSBT", Hex("792a370ee6442d44ac4e11578ad48e2c")},
+                                                    {"FSMC", Hex("be57df1e643b5b4fada3925c29887165")}};
+    size_t entries[4] = {};
+    Bytes data[4];
     for (const Asset& a : Assets(toc)) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             if (a.type != wanted[i].first || a.guid != wanted[i].second) continue;
-            Require(a.size == a.stored && !Get<uint64_t>(toc, a.entry + 52) && a.size < (64u << 20), "a menu is stored compressed");
-            entries[i] = a.entry, data[i] = ReadPart(f, a.offset, a.size);
+            Require(a.size < (64u << 20) && a.stored <= a.size && (i == 3 || (a.size == a.stored && !Get<uint64_t>(toc, a.entry + 52))), "a menu is stored compressed");
+            entries[i] = a.entry, data[i] = ReadPart(f, a.offset, a.stored);
+            if (a.size != a.stored) data[i] = Unpack(data[i], a.size, CodeTables());
         }
     }
     for (size_t entry : entries) Require(entry != 0, "a menu is not in the package");
-    Built menus = BuildMenus(data[0], data[1]);
+    Built menus = BuildMenus(data[0], data[1], ownTabs);
     data[0] = std::move(menus.title);
     data[1] = std::move(menus.pause);
     data[2] = AddTexts(data[2], [](Lang lang, const PutText& put) { AddMenuTexts(lang, put); });
-    for (int i = 0; i < 3; i++) Append(o, at, entries[i], std::move(data[i]));
+    data[3] = AddPagePaths(data[3]);
+    for (int i = 0; i < 4; i++) Append(o, at, entries[i], std::move(data[i]));
     try {
         const Bytes guid = Hex("c9004d85ad64e14ab59d17a64ecacad9");  // what the game says about finds
         for (const Asset& a : Assets(toc)) {
             if (a.type != "MSBT" || a.guid != guid) continue;
             Require(a.size == a.stored && !Get<uint64_t>(toc, a.entry + 52) && a.size < (64u << 20), "the texts are stored compressed");
-            Append(o, at, a.entry, AddVariants(ReadPart(f, a.offset, a.size), FoundTexts()));
+            Bytes texts = AddVariants(ReadPart(f, a.offset, a.size), FoundTexts());
+            if (chips) texts = FirstPages(texts, {"Acquire_FireChip", "Acquire_IceChip", "Acquire_ThunderChip"});  // the second one: somebody has to build it in
+            Append(o, at, a.entry, std::move(texts));
             gFound = true;
         }
     } catch (const std::exception& e) {
@@ -219,19 +228,36 @@ void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, 
 }
 
 // The menus, the looks of the randomizer's places and the mods: each of them can fail alone
-std::shared_ptr<const Overlay> Make(const std::string& path, bool menus) {
+std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ownTabs = true) {
     std::ifstream f(HostPath(path), std::ios::binary);
     const Bytes toc = ReadContents(f);
     const uint64_t end = 32 + Get<uint64_t>(toc, 4);
     auto o = std::make_shared<Overlay>();
     uint64_t at = end;
+    std::vector<std::pair<size_t, Bytes>> rooms;
+    std::vector<NewAsset> added;
+    if (settings::ChipsAtOnce()) {
+        try {
+            rooms = ChipRooms(f, toc, path, &added);
+        } catch (const std::exception& e) {
+            rooms.clear(), added.clear();
+            Log("chips: the shots come in Base Camp as in the original: %s", e.what());
+        }
+    }
+    std::vector<NewAsset> tabs;  // the scene of the pause menu names them, so they come in whatever else fails
     if (menus) {
         const auto start = std::chrono::steady_clock::now();
         try {
-            AddMenus(f, toc, o.get(), &at);
+            if (ownTabs) tabs = MakeTabs(HostPath(path).parent_path().parent_path());
+        } catch (const std::exception& e) {
+            Log("pcmenu: the bar of the pause menu stays the game's own: %s", e.what());
+        }
+        try {
+            AddMenus(f, toc, !rooms.empty(), !tabs.empty(), o.get(), &at);
             gInstalled = true;
             Log("pcmenu: \"PC Settings\" is in the game's menus (%.2f s)", std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
         } catch (const std::exception& e) {
+            tabs.clear();
             Log("pcmenu: the menus of this game version stay as they are: %s", e.what());
         }
     }
@@ -239,9 +265,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus) {
     auto changes = freegame::Changes("z_198_nxpatch.pak.patch", f);
     const bool changed = !changes.empty();
     o->parts.insert(o->parts.begin(), std::make_move_iterator(changes.begin()), std::make_move_iterator(changes.end()));
-    std::vector<std::pair<size_t, Bytes>> rooms;
-    std::vector<NewAsset> added;
-    if (!changed) {
+    if (!changed && rooms.empty()) {  // the chips' rooms and the randomizer's looks: never both
         try {
             rooms = ChangedRooms(f, toc, path, &added);
         } catch (const std::exception& e) {
@@ -261,17 +285,28 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus) {
             }
             const size_t count = extras.size();
             for (const NewAsset& a : added) extras.push_back(a);
+            extras.insert(extras.end(), tabs.begin(), tabs.end());
             AddRooms(f, toc, std::move(both), extras, o.get(), &at);
             Log("mods: %zu rooms and %zu assets are in the game", mods.rooms.size(), count);
-            rooms.clear(), added.clear();
+            rooms.clear(), added.clear(), tabs.clear();
         } catch (const std::exception& e) {
             Log("mods: the rooms stay the game's own: %s", e.what());
         }
     }
     try {
-        if (!rooms.empty()) AddRooms(f, toc, std::move(rooms), added, o.get(), &at);
+        if (!rooms.empty()) {
+            added.insert(added.end(), tabs.begin(), tabs.end());
+            AddRooms(f, toc, std::move(rooms), added, o.get(), &at);
+            tabs.clear();
+        }
     } catch (const std::exception& e) {
         Log("looks: every place looks as in the original: %s", e.what());
+    }
+    try {
+        if (!tabs.empty()) AddRooms(f, toc, {}, tabs, o.get(), &at);
+    } catch (const std::exception& e) {
+        Log("pcmenu: the bar of the pause menu stays the game's own: %s", e.what());
+        return Make(path, menus, false);
     }
     if (at == end && !changed) return nullptr;
     o->parts.emplace_back(4, Pack(at - 32));

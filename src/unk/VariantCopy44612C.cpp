@@ -1,8 +1,7 @@
 // Copy constructor of a tagged value: a type, 0x3C bytes of common data and a payload at 0x40 whose
 // size depends on the type (1: 24 bytes, 3: 16, 4: 32, 5: 28; 2 has none). Names are guesses.
 #include "types.h"
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
+#include "util/Bytes.h"
 
 struct Payload16 {
     u64 a, b;

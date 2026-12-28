@@ -51,10 +51,12 @@ GAME void mp4x_story_loaded(u8* game);
 GAME void mp4x_story_frame(u8* world);
 bool mp4x_story_on();
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);  // BossRush.cpp: a new game begins, or one goes on from a save
+bool mp4x_bossrush_on();                                      // there
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
 GAME const u8* mp4x_story_room(const u8* world);  // these four for BossRush.cpp
 GAME int* mp4x_story_variable(u8* world, const u8* variable);
 GAME int* mp4x_story_variable_in(const u8* table, const u8* variable);
+GAME void mp4x_story_put(const u8* table, const u8* room, const u8* variable, int value);
 GAME float mp4x_story_amount(const u8* world, u32 item);  // she has now; -1: nothing is known
 GAME bool mp4x_story_equipped(const u8* world);
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);
@@ -254,7 +256,7 @@ void GAME Equip(u8* world, u8* inventory) {  // whatever the start room gave goe
         const int amount = e == std::end(kEquipment) ? 0 : e->amount;
         Set(inventory, all[i], amount, amount);
     }
-    mp4x_give_prologue(world);
+    if (!mp4x_bossrush_on()) mp4x_give_prologue(world);  // that mode gives her all of them, without a word
     port::Log("story start: equipment for %d items of the inventory", n);
 }
 
@@ -566,6 +568,11 @@ bool mp4x_story_keys(const u8* world, u32* keys, int* goal) {
 const u8* mp4x_story_room(const u8* world) {
     const u8* room = Room(world);
     return room ? room + 0x10 : nullptr;
+}
+void mp4x_story_put(const u8* table, const u8* room, const u8* variable, int value) {  // with a new one if the room has none of it
+    Guid name("00000000000000000000000000000000"), of = name;
+    std::memcpy(name.bytes, variable, 16), std::memcpy(of.bytes, room, 16);
+    if (u8* entry = table ? RoomIn(table, of) : nullptr) Put(entry, name, value);
 }
 int* mp4x_story_variable(u8* world, const u8* variable) { return mp4x_story_variable_in(TableOf(Shared(world)), variable); }
 int* mp4x_story_variable_in(const u8* table, const u8* variable) {

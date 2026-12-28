@@ -6,13 +6,13 @@ void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710
 
 struct PropsA6F3D8 {
     u8 _00[0x8];
-    u32 mUnk08;         // 0x08
-    StreamGuid mUnk0C;  // 0x0C
-    IdAndGuid mUnk1C;   // 0x1C
-    u32 mUnk30;         // 0x30
+    u32 mFlags08;         // 0x08
+    StreamGuid mGuid0C;   // 0x0C
+    IdAndGuid mIdGuid1C;  // 0x1C
+    u32 mFlags30;         // 0x30
     u8 _34[0x4];
-    u8 mUnk38[0x108];   // 0x38
-    u8 mUnk140[0x1];    // 0x140
+    u8 mUnk38[0x108];     // 0x38
+    u8 mUnk140[0x1];      // 0x140
 };
 
 void ReadPropsA6F3D8(PropsA6F3D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6F3D8");
@@ -28,28 +28,28 @@ void ReadPropsA6F3D8(PropsA6F3D8* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         case 0x7D700F17:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk0C = tmp;
+                p->mGuid0C = tmp;
             }
             break;
         case 0x8F3E8DE6:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mFlags30 = tmp;
             }
             break;
         case 0x4F708A90:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0xA6D90D8D:

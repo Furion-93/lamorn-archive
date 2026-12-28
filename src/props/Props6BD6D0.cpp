@@ -2,17 +2,17 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100635510(CInputStream& in) __asm__("Fn_7100635510");
-u32 Fn_71006BD940(CInputStream& in) __asm__("Fn_71006BD940");
+u32 ReadEnum635510(CInputStream& in) __asm__("Fn_7100635510");
+u32 ReadEnum6BD940(CInputStream& in) __asm__("Fn_71006BD940");
 
 struct Props6BD6D0 {
-    IdAndGuid mUnk00;     // 0x00
+    IdAndGuid mIdGuid00;     // 0x00
     u8 _14[0x4];
-    StreamString mUnk18;  // 0x18
-    StreamVec3 mUnk30;    // 0x30
-    u32 mUnk3C;           // 0x3C
-    u32 mUnk40;           // 0x40
-    bool mUnk44;          // 0x44
+    StreamString mString18;  // 0x18
+    StreamVec3 mUnk30;       // 0x30
+    u32 mEnum3C;             // 0x3C
+    u32 mEnum40;             // 0x40
+    bool mUnk44;             // 0x44
 };
 
 void ReadProps6BD6D0(Props6BD6D0* p, CInputStream& in, const LooseDataScope& scope);
@@ -25,16 +25,16 @@ void ReadProps6BD6D0(Props6BD6D0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x4332DE5F:
-            p->mUnk3C = Fn_71006BD940(in);
+            p->mEnum3C = ReadEnum6BD940(in);
             break;
         case 0x2132FA0B:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xFD3932C9:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x5FA6EE97:
@@ -48,7 +48,7 @@ void ReadProps6BD6D0(Props6BD6D0* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk44, in, scope);
             break;
         case 0xA1856355:
-            p->mUnk40 = Fn_7100635510(in);
+            p->mEnum40 = ReadEnum635510(in);
             break;
         default:
             in.Skip(size);

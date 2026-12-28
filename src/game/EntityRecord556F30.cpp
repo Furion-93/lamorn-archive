@@ -10,7 +10,7 @@ u32* FindEntityRecord(EntityBase* e, EntityWorld* world)
     RecordTable* table = world->mRecords;
     u32 link;
     u32* rec;
-    if (!table || (link = e->mLinkHandle) == 0xFFFFFFFF || !(rec = table->mRecords[link & 0x7FF]) ||
+    if (!table || (link = e->mLinkHandle) == kNullHandle || !(rec = table->mRecords[RecordSlotOf(link)]) ||
         *rec != link)
         rec = nullptr;  // cold
     return rec;

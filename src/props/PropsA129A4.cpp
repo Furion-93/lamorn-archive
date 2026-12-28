@@ -3,29 +3,32 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_7100A12A80(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A12A80");
-NOCAPTURE AllocSize Fn_7100A12B40(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A12B40");
+NOCAPTURE AllocSize MeasureArrayA12A80(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A12A80");
+NOCAPTURE AllocSize MeasureArrayA12B40(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A12B40");
 
 AllocSize MeasurePropsA129A4(CInputStream& in) __asm__("Fn_7100A129A4");
 
 // 0x7100A129A4
-AllocSize MeasurePropsA129A4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsA129A4(CInputStream& in) {
     AllocSize acc = {1, 0};
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x8EBDEA45:  // SettingEventTable.ValueEntries
-            acc = Fn_7100A12B40(&acc, in);
-            break;
-        case 0xD285E422:  // SettingEventTable.ValueLabels
-            acc = Fn_7100A12A80(&acc, in);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xD285E422:  // SettingEventTable.ValueLabels
+                acc = MeasureArrayA12A80(&acc, in);  // count 1
+                break;
+            case 0x8EBDEA45:  // SettingEventTable.ValueEntries
+                acc = MeasureArrayA12B40(&acc, in);  // count 1
+                break;
+            default:
+                in.Skip(size);  // count 2
+                break;
+            }
+        } while (--n != 0);
     }
     return acc;
 }

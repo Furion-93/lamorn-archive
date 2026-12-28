@@ -1,9 +1,9 @@
 // Reserve of arrays of trivially copyable items (copied with memcpy), one instance per item size;
 // names are guesses.
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 
 void Free(void* ptr);  // 0x7100002A38
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 template <u64 Size>
 struct PodItem {

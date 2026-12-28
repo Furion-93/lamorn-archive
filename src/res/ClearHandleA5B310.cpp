@@ -3,9 +3,9 @@
 #include "util/RefCounted.h"
 
 // the same object, addressed directly (lld relaxed the GOT load in the original)
-extern RefCounted gNullResourceDirectA5B310 __asm__("gNullResource");
+extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
-struct ObjA5B310 {
+struct HandleTarget {
     virtual void V00();
     virtual void V08();
     virtual void Shutdown();  // +0x10
@@ -14,31 +14,31 @@ struct ObjA5B310 {
     virtual void Stop();      // +0x28
 };
 
-struct HandleA5B310 {
-    HandleA5B310() : mData(nullptr), mObj(&gNullResourceDirectA5B310) {}
-    HandleA5B310& operator=(HandleA5B310&& o) {
+struct Handle {
+    Handle() : mData(nullptr), mObj(&gNullResourceDirect) {}
+    Handle& operator=(Handle&& o) {
         if (mData != o.mData) {
             mObj.ReleaseRef();
             mData = o.mData;
             mObj.mPtr = o.mObj.mPtr;
-            o.mObj.mPtr = &gNullResourceDirectA5B310;
+            o.mObj.mPtr = &gNullResourceDirect;
             o.mObj.mPtr->AddRef();
         }
         return *this;
     }
 
-    ObjA5B310* mData;
+    HandleTarget* mData;
     TRef<RefCounted> mObj;
 };
 
-void ClearHandleA5B310(HandleA5B310* h);  // 0x7100A5B310
+void ClearHandle(Handle* h) __asm__("_Z17ClearHandleA5B310P12HandleA5B310");  // 0x7100A5B310
 
 // M: register allocation (the original keeps only the null object in x19 and spills the handle)
 // 0x7100A5B310
-void ClearHandleA5B310(HandleA5B310* h) {
+void ClearHandle(Handle* h) {
     if (!h->mData)
         return;
     h->mData->Stop();
     h->mData->Shutdown();
-    *h = HandleA5B310();
+    *h = Handle();
 }

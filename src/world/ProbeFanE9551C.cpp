@@ -7,6 +7,7 @@
 // (tools/synth/ProbeFanE9551C.py, equiv --real --no-step-in --native for the math helpers, the segment and
 // Fn_71003B45D0): REAL-EQUAL, 100 %/100 % in 10 states; broken lines (hit test, tilt sign, valid flag,
 // done flag, end point) show up as differences.
+#include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "physics/Raycast.h"
 
@@ -40,15 +41,10 @@ struct FanSettings {
     f32 mExtraReach;  // 0x14
 };
 
-struct GameWorld {
-    u8 _000[0x6F02B8];
-    phys::World* mPhysics;  // 0x6F02B8
-};
-
 struct Target;
 struct TargetVtable {
     void* _00[0x90 / 8];
-    AudioVec3 (*GetPosition)(Target* self, GameWorld* world, u32 mode);  // 0x90
+    AudioVec3 (*GetPosition)(Target* self, EntityWorld* world, u32 mode);  // 0x90
 };
 struct Target {
     const TargetVtable* mVtbl;
@@ -76,20 +72,19 @@ struct ProbeFan {
     u8 mFilter[1];           // 0x50
 };
 
-extern const f32 kDegToRad __asm__("g_71013BEF24");           // 0x71013BEF24
 extern const AudioVec3 kZero __asm__("g_71013BFA7C");       // 0x71013BFA7C
 
-Target* FindTarget(GameWorld* world, u64 handle) __asm__("_Z16FindKind7AA90231P11ObjectTablem");
+Target* FindTarget(EntityWorld* world, u64 handle) __asm__("_Z16FindKind7AA90231P11ObjectTablem");
 f32 ClampedAsin(f32 x) __asm__("Fn_710092DBB0");
 Euler MakeEuler(s32 order, f32 x, f32 y, f32 z) __asm__("Fn_71007E0684");
-Matrix34 GetEulerMatrix(const Euler* e, const AudioVec3* axis) __asm__("Fn_710052F448");
+Matrix34 MakeTransform(const Euler* e, const AudioVec3* axis) __asm__("Fn_710052F448");
 void SmoothOutline(ProbeFan* self) __asm__("_Z10InitE95850P9ObjE95850ffff");
 
-void UpdateFan(ProbeFan* self, GameWorld* world, u64 unused, const FanSource* src)
+void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* src)
     __asm__("fn_7100E9551C");
 
 // 0x7100E9551C
-void UpdateFan(ProbeFan* self, GameWorld* world, u64 unused, const FanSource* src) {  // hot 2
+void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* src) {  // hot 2
     Target* target = FindTarget(world, src->mHandle);
     if (!target)
         return;
@@ -114,15 +109,15 @@ void UpdateFan(ProbeFan* self, GameWorld* world, u64 unused, const FanSource* sr
         euler.z = angle;  // count 10000
         Segment seg;  // count 10000
         {
-            Matrix34 r = GetEulerMatrix(&euler, &kZero);  // count 10000
+            Matrix34 r = MakeTransform(&euler, &kZero);         // count 10000
             AudioVec3 dir = {r.m[0][2], r.m[1][2], r.m[2][2]};  // count 10000
             seg.Set(pos, dir, reach);  // count 10000
         }
         SegmentHit hit;  // count 10000
-        phys::World* physics = world->mPhysics;  // count 10000
+        phys::World* physics = world->GetPhysics();  // count 10000
         if (!physics) {  // count 10000
             CreatePhysics(world);  // cold
-            physics = world->mPhysics;  // cold
+            physics = world->GetPhysics();  // cold
         }
         CastSegment(physics, &seg, (const SurfaceFilter*)self->mFilter, &hit);  // count 10000
         FanResult rec;  // count 10000

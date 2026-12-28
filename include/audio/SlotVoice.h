@@ -2,13 +2,6 @@
 // The voices of an AudioSlot and the containers of the slot update. Names are guesses.
 #include "audio/AudioSlot.h"
 
-// a biquad filter of a mixer channel (type < 11; 5, 6, 7 and 10 do nothing without gain)
-struct MixerFilter {
-    u32 mType;
-    f32 mFrequency;
-    f32 mQ;
-    f32 mGain;
-};
 struct MixerFilters {
     s32 mCount;
     MixerFilter mItems[4];
@@ -36,17 +29,17 @@ struct AudioMixerChannel {
 // a rule that changes the channels in its mask (0x60 bytes, sorted by priority)
 struct MixerRule {
     u8 unk00[0x10];
-    f32 mBlend;      // 0x10, for mType 0 and 1
-    u8 mType;        // 0x14: 0/1 blended by mBlend, 2 fixed values
-    u8 mApplies;     // 0x15: 1 volume, 2 send volume, 0x20 pitch, 0x40 filter
+    f32 mBlend;       // 0x10, for mType 0 and 1
+    u8 mType;         // 0x14: 0/1 blended by mBlend, 2 fixed values
+    u8 mApplies;      // 0x15: 1 volume, 2 send volume, 4/8/0x10 the voice sends, 0x20 pitch, 0x40 filter
     s8 mCombine : 4;  // 0x16: 0 max, 1 min, 2 product, 3 average, else the first rule wins
     u8 mFromSilence : 4;  // blended volumes start at -96 dB
-    u8 mPriority;    // 0x17
-    u32 mChannels[8];  // 0x18
-    f32 mVolume;     // 0x38, dB
-    f32 mSendVolume;  // 0x3C, dB
-    u8 unk40[0xC];
-    f32 mPitch;      // 0x4C
+    u8 mPriority;         // 0x17
+    u32 mChannels[8];     // 0x18
+    f32 mVolume;          // 0x38, dB
+    f32 mSendVolume;      // 0x3C, dB
+    f32 mVoiceSends[3];   // 0x40, dB, for the voices' send volumes 1, 2 and 0
+    f32 mPitch;           // 0x4C
     MixerFilter mFilter;  // 0x50
 };
 // a sound state that changes the channels in its mask (0xD8 bytes)
@@ -55,10 +48,12 @@ struct MixerState {
     f32 mLevel;      // 0x08
     u32 mChannels[8];  // 0x0C
     u16 mFlags;      // 0x2C: 4 ducks, 8 send volume
-    u8 unk2E[0x6A];
-    f32 mVolume;     // 0x98
-    u8 unk9C[0xC];
-    f32 mPitch;      // 0xA8
+    u8 unk2E[2];
+    u32 mId;         // 0x30
+    u8 unk34[0x64];
+    f32 mVolume;          // 0x98
+    f32 mSendVolumes[3];  // 0x9C
+    f32 mPitch;           // 0xA8
     u8 unkAC[4];
     MixerFilter mFilters[2];  // 0xB0
     u8 unkD0[4];
@@ -110,12 +105,17 @@ void UpdateMixerChannel(AudioMixerChannels* channels, u8 channel);  // 0x71000B1
 // the format word of the sound's sample cache ('CSMP'), loading the cache when the resource is there
 struct SlotSoundCache {
     u8 unk00[8];
-    u32 mMagic;      // 0x08
-    u8 unk0C[0x1E];
+    u32 mMagic;       // 0x08
+    u32 mSampleRate;  // 0x0C, Hz
+    u8 unk10[0x1A];
     u32 mFormat;     // 0x2A (unaligned)
 } __attribute__((packed));
+struct SlotSoundAsset {
+    u8 unk00[8];
+    SlotSoundCache* mCache;  // 0x08
+};
 // AssetRef::Get (the Resource pointer at Owner+0x20 is an AssetRef)
-SlotSoundCache* GetAssetCache(SlotVoice::Owner::Resource** res) __asm__("_ZN8AssetRef3GetEv");
+SlotSoundAsset* GetAssetCache(SlotVoice::Owner::Resource** res) __asm__("_ZN8AssetRef3GetEv");
 inline u32 GetCacheFormat(SlotVoice::Owner* item) {
     SlotSoundCache* cache = (SlotSoundCache*)item->mCache;
     if (!cache) {
@@ -123,7 +123,7 @@ inline u32 GetCacheFormat(SlotVoice::Owner* item) {
             return 0;  // cold
         if (!item->IsLoaded())  // cold
             return 0;  // cold
-        cache = *(SlotSoundCache**)((u8*)GetAssetCache(&item->mRes) + 8);  // cold
+        cache = GetAssetCache(&item->mRes)->mCache;  // cold
         item->mCache = cache;  // cold
         if (!cache)  // cold
             return 0;  // cold
@@ -146,10 +146,12 @@ struct VoiceOutputs {
 // the full voice object (0x2A8 bytes)
 struct SlotVoiceData : SlotVoice {
     SlotVoiceData(SlotVoice::Owner* item, AudioSlot* slot, u32 sound, u32* seed, f32 value, f32 unk);  // 0x71000B9B9C
-    void SetParams(f32 a, f32 level, f32 c);   // 0x71000B6260
-    void SetRange(f32 a, f32 level);  // 0x7100B8AE88, shape from the owner
-    void SetUnk(bool unk);                     // 0x71000B6204
-    void Update(f32 dt, AudioMixerChannels* channels);  // 0x71000B1E54
+    // the curve of the gain over the distance: full up to minDistance, gone at maxDistance
+    void SetDistances(f32 minDistance, f32 maxDistance, f32 falloff)
+        __asm__("_ZN13SlotVoiceData9SetParamsEfff");                        // 0x71000B6260
+    void SetRange(f32 minDistance, f32 maxDistance);                        // 0x7100B8AE88, falloff from the owner
+    void EnableSends(bool enabled) __asm__("_ZN13SlotVoiceData6SetUnkEb");  // 0x71000B6204
+    void Update(f32 dt, AudioMixerChannels* channels);                      // 0x71000B1E54
 
     void Stop();  // 0x71000B8CD8, fades out or releases the sound
 
@@ -161,28 +163,28 @@ struct SlotVoiceData : SlotVoice {
         if (sound != 0xFFFFFFFF) {
             Sound* s = &engine->mSounds[sound & 0xFFFF];
             if (s->mHandle == sound)
-                return s->unkBC;
+                return s->mSampleRate;
         }
-        return *(u32*)(engine->unk000 + 8);  // warm
+        return engine->mOutputRate;  // warm
     }
 
-    u32 mSampleRate;      // 0x24, in the base's tail padding
-    f32 mUnk28;           // 0x28, Owner::mUnk74
-    f32 mUnk2C;           // 0x2C, Owner::mUnk7C
-    CurvePoints mPointsA;  // 0x30, Owner::mPointsA
-    CurvePoints mPointsB;  // 0x5C, Owner::mPointsB
-    CurvePoints mPoints;  // 0x88
-    f32 mVolume = 1.0f;   // 0xB4
-    f32 mPitch = 0.0f;    // 0xB8, floored by the constructor (whole steps)
-    f32 mDelay = 0.0f;    // 0xBC, counted down by Update before the voice starts
-    f32 mOffset = 0.0f;   // 0xC0, start offset (seconds)
-    f32 mTime = 0.0f;     // 0xC4
+    u32 mSampleRate;          // 0x24, in the base's tail padding
+    f32 mUnk28;               // 0x28, Owner::mUnk74
+    f32 mUnk2C;               // 0x2C, Owner::mUnk7C
+    CurvePoints mPointsA;     // 0x30, Owner::mPointsA
+    CurvePoints mPointsB;     // 0x5C, Owner::mPointsB
+    CurvePoints mPoints;      // 0x88, gain over the distance
+    f32 mVolume = 1.0f;       // 0xB4
+    f32 mPitch = 0.0f;        // 0xB8, floored by the constructor (whole steps)
+    f32 mDelay = 0.0f;        // 0xBC, counted down by Update before the voice starts
+    f32 mOffset = 0.0f;       // 0xC0, start offset (seconds)
+    f32 mTime = 0.0f;         // 0xC4
     f32 mAttackTime = 0.0f;   // 0xC8
     f32 mReleaseTime = 0.0f;  // 0xCC
-    f32 mRangeGain = -1.0f;  // 0xD0, smoothed gain over the slot's range, -1 before the first
-    VoiceOutputs mOutputs;   // 0xD4, the voice's speaker mix
-    VoiceOutputs mSends;     // 0x168, the mix for the routed buses
-    CurveCache mCaches[6];  // 0x1FC, one per curve of the owner
+    f32 mRangeGain = -1.0f;   // 0xD0, smoothed gain over the slot's range, -1 before the first
+    VoiceOutputs mOutputs;    // 0xD4, the voice's speaker mix
+    VoiceOutputs mSends;      // 0x168, the mix for the routed buses
+    CurveCache mCaches[6];    // 0x1FC, one per curve of the owner
 };
 static_assert(__builtin_offsetof(SlotVoiceData, mSampleRate) == 0x24);
 static_assert(__builtin_offsetof(SlotVoiceData, mPoints) == 0x88);

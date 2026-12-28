@@ -36,18 +36,18 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
         if (slot->mGroup != group)
             continue;
         u32 h = slot->mEntity;
-        if (h == kNoHandle)
+        if (h == kNullHandle)
             continue;
-        EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
+        EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
         if (!e || e->mHandle != h || !IsAlive(e))
             continue;
         const ParamSet* components = ((ParamUser*)e)->mParams;
         if (!components)
             continue;
         u32 armHandle = components->GetCounted(kNaniteArmClass);
-        if (armHandle == kNoHandle)
+        if (armHandle == kNullHandle)
             continue;
-        EntityBase* arm = world->mEntries[armHandle & 0x1FFFF].mEntity;
+        EntityBase* arm = world->mEntries[SlotOf(armHandle)].mEntity;
         if (!arm || arm->mHandle != armHandle || !IsAlive(arm))
             continue;
         u32 armFlags = ((NaniteArm*)arm)->mStateFlags;
@@ -67,7 +67,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
             continue;
         const ArmReference* action = &kNoArmReference;
         if (force) {
-            EntityBase* source = world->mEntries[self->mActionSource & 0x1FFFF].mEntity;
+            EntityBase* source = world->mEntries[SlotOf(self->mActionSource)].mEntity;
             source->GetTypeId();
             action = GetNextAction(source, world, &arms[armIndex].mAction);
         }
@@ -77,7 +77,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
             if (self->mSelected.mCount >= 2)
                 firstChanged |= index == self->mSelected.mData[0];
             Deselect(self, index);
-            arms[armIndex].mGroup = kNoHandle;
+            arms[armIndex].mGroup = kNullHandle;
         } else {
             if (arm->mState)
                 continue;
@@ -101,7 +101,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
     if (firstChanged) {
         SetUpSelectedArms(self, world);
     } else if (self->mSelected.mCount == 0) {
-        EntityBase* selector = world->mEntries[self->mTargetSelector & 0x1FFFF].mEntity;
+        EntityBase* selector = world->mEntries[SlotOf(self->mTargetSelector)].mEntity;
         selector->GetTypeId();
         OnNoneSelected(selector);
     }

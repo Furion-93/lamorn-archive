@@ -4,14 +4,14 @@
 
 struct Props1006588 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    f32 mUnk18;         // 0x18
-    f32 mUnk1C;         // 0x1C
-    u32 mUnk20;         // 0x20
-    bool mUnk24;        // 0x24
-    bool mUnk25;        // 0x25
-    bool mUnk26;        // 0x26
-    bool mUnk27;        // 0x27
+    StreamGuid mAsset08;  // 0x08
+    f32 mUnk18;           // 0x18
+    f32 mUnk1C;           // 0x1C
+    u32 mUnk20;           // 0x20
+    bool mUnk24;          // 0x24
+    bool mUnk25;          // 0x25
+    bool mUnk26;          // 0x26
+    bool mUnk27;          // 0x27
 };
 
 void ReadProps1006588(Props1006588* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101006588");
@@ -27,7 +27,7 @@ void ReadProps1006588(Props1006588* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x5471FF96:

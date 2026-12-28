@@ -4,12 +4,12 @@
 
 struct Props994258 {
     u8 _00[0x8];
-    u32 mUnk08;   // 0x08
-    f32 mUnk0C;   // 0x0C
-    f32 mUnk10;   // 0x10
-    f32 mUnk14;   // 0x14
-    bool mUnk18;  // 0x18
-    bool mUnk19;  // 0x19
+    u32 mFlags08;  // 0x08
+    f32 mUnk0C;    // 0x0C
+    f32 mUnk10;    // 0x10
+    f32 mUnk14;    // 0x14
+    bool mUnk18;   // 0x18
+    bool mUnk19;   // 0x19
 };
 
 void ReadProps994258(Props994258* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100994258");
@@ -28,7 +28,7 @@ void ReadProps994258(Props994258* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;  // count 500
                 ReadByteFlags(&tmp, in);  // count 500
-                p->mUnk08 = tmp;  // count 500
+                p->mFlags08 = tmp;  // count 500
             }
             break;  // count 500
         case 0xB2B77CF9:

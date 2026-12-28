@@ -7,10 +7,10 @@ void SetEnabled(EntityWorld* world, EntityBase* entity, bool isEnabled) __asm__(
 [[gnu::cold]] void SetAllEnabled(HandleList* list, EntityWorld* world, bool isEnabled) {  // hot 1
     for (s64 i = 0; i < list->mCount; i++) {
         u32 handle = list->mHandles[i];
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
-        EntityBase* entity = world->mEntries[handle & 0x1FFFF].mEntity;
-        if (entity && entity->mHandle == handle && (entity->mFlags & 6) == 2)
+        EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
+        if (entity && entity->mHandle == handle && IsAlive(entity))
             SetEnabled(world, entity, isEnabled);
     }
 }

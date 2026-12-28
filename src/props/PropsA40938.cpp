@@ -4,14 +4,14 @@
 
 struct PropsA40938 {
     u8 _00[0x8];
-    StreamCurve mUnk08;   // 0x08
-    StreamString mUnk38;  // 0x38
-    u32 mUnk50;           // 0x50
-    f32 mUnk54;           // 0x54
-    f32 mUnk58;           // 0x58
-    f32 mUnk5C;           // 0x5C
-    bool mUnk60;          // 0x60
-    bool mUnk61;          // 0x61
+    StreamCurve mCurve08;    // 0x08
+    StreamString mString38;  // 0x38
+    u32 mUnk50;              // 0x50
+    f32 mUnk54;              // 0x54
+    f32 mUnk58;              // 0x58
+    f32 mUnk5C;              // 0x5C
+    bool mUnk60;             // 0x60
+    bool mUnk61;             // 0x61
 };
 
 void ReadPropsA40938(PropsA40938* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A40938");
@@ -27,13 +27,13 @@ void ReadPropsA40938(PropsA40938* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk61, in, scope);
             break;
         case 0x3BA3D2CB:
-            ReadString(&p->mUnk38, in, scope);
+            ReadString(&p->mString38, in, scope);
             break;
         case 0x9C049B37:
             ReadFloat(&p->mUnk5C, in, scope);
             break;
         case 0xEA07CCC0:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x86476B94:
             ReadFloat(&p->mUnk58, in, scope);

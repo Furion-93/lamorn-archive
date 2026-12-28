@@ -8,33 +8,22 @@
 
 #include "math/Transform.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 
 inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
 
-class Owned {
-public:
-    virtual void V00();
-    virtual void Delete();  // +0x08
-};
-
 struct OwnerRecord {
     DecomposedTransform mBlocks[3];  // 0x00
     u32 mId;                         // 0x78
     u8 pad7C[4];
-    Owned* mOwned;                   // 0x80
-    u8 mFlags[3];                    // 0x88
+    OwnedObject* mOwned;  // 0x80
+    u8 mFlags[3];         // 0x88
     u8 pad8B[5];
 };
 static_assert(sizeof(OwnerRecord) == 0x90);
-
-
-struct RecordVec {
-    s32 mCount;          // 0x00
-    s32 mCapacity;       // 0x04
-    OwnerRecord* mData;  // 0x08
-};
 
 struct Records {
     s32 mCount;              // 0x000
@@ -42,14 +31,14 @@ struct Records {
     u8 pad005[3];
     s32 mInlineCount;        // 0x008
     u8 pad00C[4];
-    OwnerRecord mInline[5];  // 0x010
-    RecordVec mHeap;         // 0x2E0
-    OwnerRecord* mItems;     // 0x2F0
+    OwnerRecord mInline[5];        // 0x010
+    HeapArray<OwnerRecord> mHeap;  // 0x2E0
+    OwnerRecord* mItems;           // 0x2F0
 
     void Reserve(u64 count) __asm__("_ZN24HybridOwnerRecords0894907ReserveEm");  // 0x7100089490
 };
 
-void ReserveOwnerRecords(RecordVec* vec, u64 cap)
+void ReserveOwnerRecords(HeapArray<OwnerRecord>* vec, u64 cap)
     __asm__("_Z19ReserveOwnerRecordsP12PolicyVectorI13OwnerRecord9025HeapUncheckedInlinePolicyEm");  // 0x7100089BB4
 void PushRecord(Records* records, OwnerRecord* rec) __asm__("Fn_710008930C");  // 0x710008930C
 void MoveRecord(OwnerRecord* dst, OwnerRecord* src) __asm__("Fn_7100574B10");  // 0x7100574B10
@@ -151,14 +140,14 @@ OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Record
                 previous->mCount--;
                 if (!previous->mOnHeap) {
                     s32 n = previous->mInlineCount;
-                    if (Owned* p = previous->mInline[n - 1].mOwned) {
+                    if (OwnedObject* p = previous->mInline[n - 1].mOwned) {
                         previous->mInline[n - 1].mOwned = nullptr;
                         p->Delete();
                     }
                     previous->mInlineCount--;
                 } else {
                     s32 n = previous->mHeap.mCount;
-                    if (Owned* p = previous->mHeap.mData[n - 1].mOwned) {
+                    if (OwnedObject* p = previous->mHeap.mData[n - 1].mOwned) {
                         previous->mHeap.mData[n - 1].mOwned = nullptr;
                         p->Delete();
                     }
@@ -200,7 +189,7 @@ OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Record
         rec->mFlags[0] = 0;
         rec->mFlags[1] = 0;
         rec->mFlags[2] = 0;
-        rec->mOwned = (Owned*)node;
+        rec->mOwned = (OwnedObject*)node;
         rec->mId = obj->mId;
         records->mInlineCount++;
     } else {
@@ -213,7 +202,7 @@ OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Record
         records->mHeap.mCount = n + 1;
         rec = &records->mHeap.mData[n];
         FillRecord(rec, own, parent, node, obj->mId);
-        rec->mOwned = (Owned*)node;
+        rec->mOwned = (OwnedObject*)node;
         rec->mFlags[0] = 0;
         rec->mFlags[1] = 0;
         rec->mFlags[2] = 0;

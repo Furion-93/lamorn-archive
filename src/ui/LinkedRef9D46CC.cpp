@@ -1,4 +1,4 @@
-// Component 0xA1C91362, the boss Varmis (its scripts Varmis_IsWithinBorderBuffer and Varmis_IsFacingArena ask for
+// Component kVarmisClass, the boss Varmis (its scripts Varmis_IsWithinBorderBuffer and Varmis_IsFacingArena ask for
 // this): the transform of its arena, i.e. of the entity that a link leads to, else of a fallback, else its own. Names
 // are guesses.
 #include "game/EntityWorld.h"
@@ -17,15 +17,15 @@ struct CVarmisArena : CEntityComponent {
 };
 
 static inline EntityBase* FindAlive(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (e && e->mHandle == handle && (e->mFlags & 6) == 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (e && e->mHandle == handle && IsAlive(e))
         return e;
     return nullptr;
 }
 
 // 0x71009D46CC
 const u8* CVarmisArena::GetArenaTransform(EntityWorld* world) {  // hot
-    s32 target = FindLinkedTarget(this, (u8*)world + 0x38, {gArenaLinkKind});
+    s32 target = FindLinkedTarget(this, EntitiesOf(world), {gArenaLinkKind});
     if (target != -1) {
         if (CEntityComponent* c = (CEntityComponent*)FindAlive(world, target)) {
             if (EntityInfo* info = c->mEntity)
@@ -34,7 +34,7 @@ const u8* CVarmisArena::GetArenaTransform(EntityWorld* world) {  // hot
     }
     u32 h = mFallback;
     EntityBase* e;
-    if (h == 0xFFFFFFFF || !(e = world->mEntries[h & 0x1FFFF].mEntity) || e->mHandle != h || (e->mFlags & 6) != 2) {
+    if (h == kNullHandle || !(e = world->mEntries[SlotOf(h)].mEntity) || e->mHandle != h || !IsAlive(e)) {
         e = nullptr;        // cold
         asm("" : "+r"(e));  // cold: the null gets a block of its own
     }

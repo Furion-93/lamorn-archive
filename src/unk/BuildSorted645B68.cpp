@@ -4,6 +4,7 @@
 // the key itself and its value (+0x18) at the same position. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
@@ -31,24 +32,12 @@ struct Base {
     u8 mData[0x5A];
 };
 
-struct HeaderArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Header* mData;  // 0x08
-};
-
-struct KeyArray {
-    s32 mCount;   // 0x00
-    s32 mCapacity;
-    u32* mData;   // 0x08
-};
-
-struct Obj645B68 {
+struct Object {
     Base mBase;            // 0x000
     u8 pad05A[6];
-    HeaderArray mHeaders;  // 0x060
-    KeyArray mKeys;        // 0x070
-    s32 mValueCount;       // 0x080
+    HeapArray<Header> mHeaders;  // 0x060
+    HeapArray<u32> mKeys;        // 0x070
+    s32 mValueCount;             // 0x080
     s32 mValueCapacity;
     u8* mValues;           // 0x088, 16-byte slots
     u8 pad090[0xE8 - 0x90];
@@ -60,11 +49,11 @@ extern const u8 gVtable[] __asm__("g_71017BA578");  // 0x71017BA578
 
 Base MakeBase(Source* src) __asm__("Fn_7100645FB0");  // 0x7100645FB0
 void Init646000(u8* self) __asm__("Fn_7100646000");                        // 0x7100646000
-void ReserveHeaders(HeaderArray* a, u64 count)
+void ReserveHeaders(HeapArray<Header>* a, u64 count)
     __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
-void ReserveKeys(KeyArray* a, u64 count) __asm__("_ZN11ConfigArray7ReserveEm");  // 0x7100647B74
+void ReserveKeys(HeapArray<u32>* a, u64 count) __asm__("_ZN11ConfigArray7ReserveEm");  // 0x7100647B74
 void ReserveValues(s32* a, u64 count) __asm__("Fn_7100647F0C");                       // 0x7100647F0C
-void InsertKey(KeyArray* a, u32* pos, s64 n, const u32* value)
+void InsertKey(HeapArray<u32>* a, u32* pos, s64 n, const u32* value)
     __asm__("_Z16InsertU32CopiesBP16HeapRecordVectorIjEPjlPKj");  // 0x710024928C
 void InsertValue(s32* a, u8* pos, const u8* value, u64 unk)
     __asm__("_Z10Init647C48P9Obj647C48mPhmmmmmffffffff");  // 0x7100647C48
@@ -95,7 +84,7 @@ static inline Header* LowerBound(Header* p, s64 n, u32 key) {
     return p;
 }
 
-static inline void InsertHeader(HeaderArray* a, Header* pos, const Header& h) {
+static inline void InsertHeader(HeapArray<Header>* a, Header* pos, const Header& h) {
     s64 count = a->mCount;
     s64 cap = a->mCapacity;
     if ((u64)(count + 1) > (u64)cap) {
@@ -123,7 +112,7 @@ static inline void InsertHeader(HeaderArray* a, Header* pos, const Header& h) {
     a->mCount++;
 }
 
-void BuildSorted(Obj645B68* self, Source* src)
+void BuildSorted(Object* self, Source* src)
     __asm__("_Z17BuildSorted645B68P9Obj645B68P12Source645B68");  // 0x7100645B68
 
 // M: hand-made states (tools/synth/BuildSorted645B68.py, --real --no-step-in --native
@@ -131,7 +120,7 @@ void BuildSorted(Obj645B68* self, Source* src)
 // after the exact Reserve); generated inputs (big budget) 100 % / 99 %, weak notes only from the allocator.
 // A wrong skip test, shift loop or value pointer is DIFFERENT.
 // 0x7100645B68
-void BuildSorted(Obj645B68* self, Source* src) {
+void BuildSorted(Object* self, Source* src) {
     new (&self->mBase) Base(MakeBase(src));
     __builtin_memset(&self->mHeaders, 0, 0x88);
     self->mVtable = gVtable;

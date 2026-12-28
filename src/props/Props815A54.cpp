@@ -12,24 +12,24 @@ void ReadProps57ADB8(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props815A54 {
     u8 _00[0x8];
-    u8 mUnk08[0x18];      // 0x08
-    u8 mUnk20[0x80];      // 0x20
-    u8 mUnkA0[0x4];       // 0xA0
-    u8 mUnkA4[0x4];       // 0xA4
-    StreamVec3 mUnkA8;    // 0xA8
+    u8 mProps08[0x18];       // 0x08
+    u8 mProps20[0x80];       // 0x20
+    u8 mPropsA0[0x4];        // 0xA0
+    u8 mPropsA4[0x4];        // 0xA4
+    StreamVec3 mUnkA8;       // 0xA8
     u8 _B4[0x4];
-    StreamString mUnkB8;  // 0xB8
-    StreamCurve mUnkD0;   // 0xD0
-    StreamCurve mUnk100;  // 0x100
-    u8 mUnk130[0x8];      // 0x130
-    u32 mUnk138;          // 0x138
-    f32 mUnk13C;          // 0x13C
-    bool mUnk140;         // 0x140
-    bool mUnk141;         // 0x141
-    bool mUnk142;         // 0x142
-    bool mUnk143;         // 0x143
-    bool mUnk144;         // 0x144
-    bool mUnk145;         // 0x145
+    StreamString mStringB8;  // 0xB8
+    StreamCurve mUnkD0;      // 0xD0
+    StreamCurve mUnk100;     // 0x100
+    u8 mProps130[0x8];       // 0x130
+    u32 mUnk138;             // 0x138
+    f32 mUnk13C;             // 0x13C
+    bool mUnk140;            // 0x140
+    bool mUnk141;            // 0x141
+    bool mUnk142;            // 0x142
+    bool mUnk143;            // 0x143
+    bool mUnk144;            // 0x144
+    bool mUnk145;            // 0x145
 };
 
 void ReadProps815A54(Props815A54* p, CInputStream& in, const LooseDataScope& scope);
@@ -42,7 +42,7 @@ void ReadProps815A54(Props815A54* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x76BC690D:
-            ReadProperties34A6E4(&p->mUnkA4, in, scope);
+            ReadProperties34A6E4(&p->mPropsA4, in, scope);
             break;
         case 0xA4891DDC:
             {
@@ -52,7 +52,7 @@ void ReadProps815A54(Props815A54* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x2E1A5E07:
-            LoadProps8160D0(&p->mUnk130, in, scope);
+            LoadProps8160D0(&p->mProps130, in, scope);
             break;
         case 0xD47578BA:
             {
@@ -65,10 +65,10 @@ void ReadProps815A54(Props815A54* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk141 = ReadBoolHot(in);
             break;
         case 0x19D2C09E:
-            ReadProps5BA474(&p->mUnk20, in, scope);
+            ReadProps5BA474(&p->mProps20, in, scope);
             break;
         case 0x51CB9F3B:
-            ReadProps57ADB8(&p->mUnk08, in, scope);
+            ReadProps57ADB8(&p->mProps08, in, scope);
             break;
         case 0x9C5ADFA2:
             {
@@ -78,7 +78,7 @@ void ReadProps815A54(Props815A54* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x9C627E36:
-            ReadProperties34A6E4(&p->mUnkA0, in, scope);
+            ReadProperties34A6E4(&p->mPropsA0, in, scope);
             break;
         case 0x2AB99339:
             p->mUnk144 = ReadBoolHot(in);
@@ -87,7 +87,7 @@ void ReadProps815A54(Props815A54* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk138 = ReadLongHot(in);
             break;
         case 0xFDF2D591:
-            ReadString(&p->mUnkB8, in, scope);
+            ReadString(&p->mStringB8, in, scope);
             break;
         case 0x28D61CC4:
             ReadFloat(&p->mUnk13C, in, scope);

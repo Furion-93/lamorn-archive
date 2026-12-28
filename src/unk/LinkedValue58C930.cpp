@@ -41,9 +41,9 @@ Optional LinkedValue(const Params58C930* params, EntityWorld* world) {  // hot 2
     u32 handle = params->GetCounted(0x3F069BE4);  // inline GetCounted
     Optional r;
     Source* e;
-    if (handle == 0xFFFFFFFF ||
-        !(e = (Source*)world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2 || e->GetTypeId() != 0x3F069BE4) {
+    if (handle == kNullHandle ||
+        !(e = (Source*)world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e) || e->GetTypeId() != 0x3F069BE4) {
         r.mHas = false;
     } else {
         r.mValue = e->GetValue(world);

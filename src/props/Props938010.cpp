@@ -6,8 +6,8 @@ u32 ReadEnum618190(CInputStream& in) __asm__("_Z14ReadEnum618190R12CInputStream"
 
 struct Props938010 {
     u8 _00[0x8];
-    u32 mUnk08;   // 0x08
-    u32 mUnk0C;   // 0x0C
+    u32 mEnum08;  // 0x08
+    u32 mEnum0C;  // 0x0C
     f32 mUnk10;   // 0x10
     f32 mUnk14;   // 0x14
     f32 mUnk18;   // 0x18
@@ -39,7 +39,7 @@ void ReadProps938010(Props938010* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk10, in, scope);
             break;
         case 0x60801FEE:
-            p->mUnk08 = ReadEnum618190(in);
+            p->mEnum08 = ReadEnum618190(in);
             break;
         case 0x07DC3DA6:
             ReadBool(&p->mUnk28, in, scope);
@@ -63,7 +63,7 @@ void ReadProps938010(Props938010* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk24, in, scope);
             break;
         case 0xE327FF96:
-            p->mUnk0C = ReadEnum618190(in);
+            p->mEnum0C = ReadEnum618190(in);
             break;
         default:
             in.Skip(size);

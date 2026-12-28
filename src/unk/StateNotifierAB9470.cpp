@@ -2,16 +2,16 @@
 #include "types.h"
 
 // Notifies the listeners, then advances a small state machine on the event id.
-struct StateNotifierAB9470 {
+struct StateNotifier {
     u8 _00[0x50];
     s32 mState;  // 0x50
 
     [[gnu::noinline]] u32 Notify(u32 value) __asm__("_ZN14NotifierAB95006NotifyEj");
-    void OnEvent(u32 event);  // 0x7100AB9470
+    void OnEvent(u32 event) __asm__("_ZN19StateNotifierAB94707OnEventEj");  // 0x7100AB9470
 };
 
 // 0x7100AB9470
-[[gnu::cold]] void StateNotifierAB9470::OnEvent(u32 event) {
+[[gnu::cold]] void StateNotifier::OnEvent(u32 event) {
     Notify(event);
     switch (event) {
     case 6:

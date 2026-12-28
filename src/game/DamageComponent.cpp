@@ -1,4 +1,5 @@
 // The damage responses of components, parts and actors: see include/game/DamageComponent.h.
+#include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 
 #include "util/Opaque.h"
@@ -96,7 +97,7 @@ void CDamageComponent::ProcessDamage_InstantKillSelf(StateContext* ctx, ScriptAr
 // 0x71002E7980
 void DamageEntity(EntityWorld* world, const void* sender, EntityHandle target, const DamageSource& source,
                   const DamageInfo& info) {
-    if (EntityBase* damage = FindTypedEntityOnceIn(world->mEntries, target.mValue, CDamageComponent::kTypeDamage))
+    if (EntityBase* damage = FindTypedEntityOnceIn(world->mEntries, target.mValue, kTypeDamage))
         ((CDamageComponent*)damage)->ProcessDamage((StateContext*)world, source, info);
 }
 
@@ -105,8 +106,8 @@ void DamageEntity(EntityWorld* world, const void* sender, EntityHandle target, c
 // profile: _ZL13FindAliveOnceP11EntityWorldj
 [[gnu::always_inline]] static inline EntityBase* FindAliveOnce(EntityWorld* world, u32 handle) {
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e))
         e = nullptr;  // cold
     return e;
 }
@@ -130,7 +131,7 @@ void DamageEntity(EntityWorld* world, const void* sender, EntityHandle target, c
         if (*it != kNoPart) {
             u32 set = *id;
             EntityBase* entity =
-                FindTypedEntityOnceIn(table, mDamage, CDamageComponent::kTypeDamage);  // inline FindTypedEntityOnceIn
+                FindTypedEntityOnceIn(table, mDamage, kTypeDamage);  // inline FindTypedEntityOnceIn
             CDamageComponent* damage = (CDamageComponent*)Opaque(entity);
             if (set == kNoSet) {
                 damage->mResponses.UseDefault();

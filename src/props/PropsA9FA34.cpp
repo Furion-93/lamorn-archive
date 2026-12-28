@@ -6,17 +6,17 @@ void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsA9FA34 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamCurve mUnk68;  // 0x68
-    u8 mUnk98[0x30];     // 0x98
-    StreamCurve mUnkC8;  // 0xC8
-    StreamCurve mUnkF8;  // 0xF8
-    u8 mUnk128[0x30];    // 0x128
-    f32 mUnk158;         // 0x158
-    f32 mUnk15C;         // 0x15C
-    f32 mUnk160;         // 0x160
-    bool mUnk164;        // 0x164
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamCurve mCurve68;  // 0x68
+    u8 mUnk98[0x30];       // 0x98
+    StreamCurve mCurveC8;  // 0xC8
+    StreamCurve mCurveF8;  // 0xF8
+    u8 mUnk128[0x30];      // 0x128
+    f32 mUnk158;           // 0x158
+    f32 mUnk15C;           // 0x15C
+    f32 mUnk160;           // 0x160
+    bool mUnk164;          // 0x164
 };
 
 void ReadPropsA9FA34(PropsA9FA34* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A9FA34");
@@ -38,19 +38,19 @@ void ReadPropsA9FA34(PropsA9FA34* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk128, in, scope);
             break;
         case 0x898B07BC:
-            ReadCurveInto(&p->mUnk38, in, scope);
+            ReadCurveInto(&p->mCurve38, in, scope);
             break;
         case 0x24E3BEDB:
-            ReadCurveInto(&p->mUnkC8, in, scope);
+            ReadCurveInto(&p->mCurveC8, in, scope);
             break;
         case 0x1049A046:
-            ReadCurveInto(&p->mUnkF8, in, scope);
+            ReadCurveInto(&p->mCurveF8, in, scope);
             break;
         case 0x4C75CE08:
             ReadFloat(&p->mUnk158, in, scope);
             break;
         case 0x82C912FE:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x1F1213AE:
             ReadFloat(&p->mUnk160, in, scope);
@@ -59,7 +59,7 @@ void ReadPropsA9FA34(PropsA9FA34* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk164, in, scope);
             break;
         case 0x6861163D:
-            ReadCurveInto(&p->mUnk68, in, scope);
+            ReadCurveInto(&p->mCurve68, in, scope);
             break;
         default:
             in.Skip(size);

@@ -2,104 +2,32 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-void RawMemcpy(u64, u64, u64) __asm__("memcpy");
+struct Item {
+    u8 mData[0x70];
+    u32 mKey;
+};
 
-struct Obj1277EF0;
+template <class T, class F>
+[[gnu::always_inline]] inline T* FindIf(T* first, T* last, F match) {
+    while (first != last && !match(*first))
+        ++first;
+    return first;
+}
 
-u64 Get1277EF0(Obj1277EF0* self, u64 a1, u8* a2, f32 f0);
+template <class T, class F>
+[[gnu::always_inline]] inline T* RemoveIf(T* first, T* last, F match) {
+    first = FindIf(first, last, match);
+    if (first == last)
+        return last;
+    for (T* from = first; ++from != last;)
+        if (!match(*from))
+            *first++ = *from;
+    return first;
+}
+
+Item* Get1277EF0(Item* first, Item* last, u8* a2) __asm__("_Z10Get1277EF0P10Obj1277EF0mPhf");
 
 // 0x7101277EF0
-u64 Get1277EF0(Obj1277EF0* self, u64 a1, u8* a2, f32 f0) {
-    u64 m107;
-    if ((u64)self == (u64)a1) {
-        u64 m47;
-        if ((u64)self == (u64)a1) {
-            m47 = a1;
-        } else {
-            u64 m26;
-            if ((u64)((u8*)self + 0x74) == (u64)a1) {
-                m26 = (u64)self;
-            } else {
-                u64 m13;
-                f32 l0 = f0;
-                u64 l1 = (u64)self;
-                u64 l2 = (u64)(u8*)self + 0x74;
-                for (;;) {
-                    u32 v0 = At<u32>((void*)l2, 0x70);
-                    u32 v1 = At<u32>(a2, 0x10CC);
-                    u64 m4;
-                    if (v1 == v0) {
-                        m4 = l1;
-                    } else {
-                        RawMemcpy(l1, l2, 0x74);
-                        m4 = (u64)(u8*)l1 + 0x74;
-                    }
-                    if ((u64)((u8*)l2 + 0x74) != (u64)a1) {
-                        l1 = m4;
-                        l2 = (u64)(u8*)l2 + 0x74;
-                        continue;
-                    } else {
-                        m13 = m4;
-                        break;
-                    }
-                }
-                m26 = m13;
-            }
-            m47 = m26;
-        }
-        m107 = m47;
-    } else {
-        u32 v2 = At<u32>(a2, 0x10CC);
-        u64 m86;
-        u64 l3 = (u64)self;
-        for (;;) {  // warm
-            if (v2 == At<u32>((void*)l3, 0x70)) {  // cold
-                if (l3 == (u64)a1) {  // cold
-                    m86 = a1;  // cold
-                    break;  // cold
-                } else {
-                    if ((u64)((u8*)l3 + 0x74) == (u64)a1) {  // cold
-                        m86 = l3;  // cold
-                        break;  // cold
-                    } else {
-                        u64 m73;  // cold
-                        f32 l4 = f0;  // cold
-                        u64 l5 = l3;  // cold
-                        u64 l6 = (u64)(u8*)l3 + 0x74;  // cold
-                        for (;;) {  // warm
-                            u32 v4 = At<u32>((void*)l6, 0x70);  // warm 10
-                            u32 v5 = At<u32>(a2, 0x10CC);  // warm 10
-                            u64 m64;  // warm 10
-                            if (v5 == v4) {  // warm 10
-                                m64 = l5;  // warm 10
-                            } else {
-                                RawMemcpy(l5, l6, 0x74);  // warm 10
-                                m64 = (u64)(u8*)l5 + 0x74;  // warm 10
-                            }
-                            if ((u64)((u8*)l6 + 0x74) != (u64)a1) {  // warm 10
-                                l5 = m64;  // warm 10
-                                l6 = (u64)(u8*)l6 + 0x74;  // warm 10
-                                continue;  // warm 10
-                            } else {
-                                m73 = m64;  // warm 10
-                                break;  // warm 10
-                            }
-                        }
-                        m86 = m73;  // cold
-                        break;  // cold
-                    }
-                }
-            } else {
-                if ((u64)((u8*)l3 + 0x74) != (u64)a1) {  // cold
-                    l3 = (u64)(u8*)l3 + 0x74;  // cold
-                    continue;  // cold
-                } else {
-                    m86 = a1;  // cold
-                    break;  // cold
-                }
-            }
-        }
-        m107 = m86;
-    }
-    return m107;
+[[gnu::cold]] Item* Get1277EF0(Item* first, Item* last, u8* a2) {  // hot
+    return RemoveIf(first, last, [&](const Item& at) { return At<u32>(a2, 0x10CC) == at.mKey; });
 }

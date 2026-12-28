@@ -47,6 +47,20 @@ N void Lifted(u64 x0, u64 x1) {
     x0 = (u32)(0x5ULL);
     return;
 }
+// the same with one variable per value of a register: x200 = the second value of x0, x208 = that of x8
+N void LiftedValues(u64 x0, u64 x1) {
+    u64 x8, x200, x208;
+    x8 = x0 + 7;
+    if (!(x1)) goto L_20;
+    x200 = x8;
+    L_10:;
+    x208 = x1 + 100;
+    *(volatile u64*)&x208 = x208;
+    return;
+    L_20:;
+    x200 = Make(x0).a + 1;
+    goto L_10;
+}
 // x0 after a call that src/ declares with float results only (JUNK_X(0), written by the generators)
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 struct Left4 { f32 a, b, c, d; };
@@ -270,6 +284,8 @@ extern "C" u64 GameTest() {
     check(maybe(op, false) == (u64)op && maybe(op, true) == 77);
     u64 (*volatile lifted)(u64, u64) = (u64 (*)(u64, u64))Lifted;
     check(lifted(9, 0) == 9 && lifted(9, 1) == 5);
+    u64 (*volatile liftedValues)(u64, u64) = (u64 (*)(u64, u64))LiftedValues;
+    check(liftedValues(9, 0) == 10 && liftedValues(9, 1) == 16);
     u64 (*volatile empty)(u64) = (u64 (*)(u64))Empty;
     u64 (*volatile onlyFloat)(u64, float) = (u64 (*)(u64, float))OnlyFloat;
     check(empty(0x123456789A) == 0x123456789A && onlyFloat(0x123456789B, 1.f) == 0x123456789B);

@@ -57,18 +57,18 @@ struct FlagValue {
     u8 unk07;
 };
 
-struct SortedFlagMap4A6B10 {
+struct SortedFlagMap {
     s32 mCount;               // 0x00
     u32* mKeys;               // 0x08
     u8 unk10[8];
     FlagValue* mValues;  // 0x18
 
-    bool GetFlag(const u32* key) const;  // 0x71004A6B10
+    bool GetFlag(const u32* key) const __asm__("_ZNK19SortedFlagMap4A6B107GetFlagEPKj");  // 0x71004A6B10
 };
 
 // M: register use and block order differ
 // 0x71004A6B10
-bool SortedFlagMap4A6B10::GetFlag(const u32* key) const {
+bool SortedFlagMap::GetFlag(const u32* key) const {
     const u32* first = mKeys;
     const u32* last = first + mCount;
     u32 k = *key;

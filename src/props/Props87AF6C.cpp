@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71011D5F80(CInputStream& in) __asm__("Fn_71011D5F80");
+u32 ReadEnum11D5F80(CInputStream& in) __asm__("Fn_71011D5F80");
 void LoadProps8020D0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_ZN11Props8020D04LoadER12CInputStream");
 void LoadProps804FB0(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -11,10 +11,10 @@ void ReadProperties004BC00C(void* out, CInputStream& in, const LooseDataScope& s
     __asm__("_Z22ReadProperties004BC00CP18Properties004BC00CR12CInputStream");
 
 struct Props87AF6C {
-    u8 mUnk00[0xA];     // 0x00
-    u8 mUnk0A[0x8];     // 0x0A
-    u8 mUnk12[0x5];     // 0x12
-    u8 mUnk17[0x5];     // 0x17
+    u8 mProps00[0xA];   // 0x00
+    u8 mProps0A[0x8];   // 0x0A
+    u8 mProps12[0x5];   // 0x12
+    u8 mProps17[0x5];   // 0x17
     StreamVec3 mUnk1C;  // 0x1C
     u32 mUnk28;         // 0x28
     u32 mUnk2C;         // 0x2C
@@ -27,7 +27,7 @@ struct Props87AF6C {
     u32 mUnk48;         // 0x48
     u32 mUnk4C;         // 0x4C
     u32 mUnk50;         // 0x50
-    u32 mUnk54;         // 0x54
+    u32 mEnum54;        // 0x54
     u32 mUnk58;         // 0x58
     u32 mUnk5C;         // 0x5C
     u32 mUnk60;         // 0x60
@@ -60,7 +60,7 @@ void ReadProps87AF6C(Props87AF6C* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk58 = ReadLongHot(in);
             break;
         case 0x5C194568:
-            ReadProperties004BC00C(&p->mUnk00, in, scope);
+            ReadProperties004BC00C(&p->mProps00, in, scope);
             break;
         case 0x942168BC:
             p->mUnk64 = ReadLongHot(in);
@@ -69,19 +69,19 @@ void ReadProps87AF6C(Props87AF6C* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk28 = ReadLongHot(in);
             break;
         case 0xAB2DE121:
-            p->mUnk54 = Fn_71011D5F80(in);
+            p->mEnum54 = ReadEnum11D5F80(in);
             break;
         case 0x4CDC3454:
             p->mUnk5C = ReadLongHot(in);
             break;
         case 0xA25B2422:
-            LoadProps8020D0(&p->mUnk12, in, scope);
+            LoadProps8020D0(&p->mProps12, in, scope);
             break;
         case 0x46072BE3:
-            LoadProps8020D0(&p->mUnk17, in, scope);
+            LoadProps8020D0(&p->mProps17, in, scope);
             break;
         case 0x827BC89A:
-            LoadProps804FB0(&p->mUnk0A, in, scope);
+            LoadProps804FB0(&p->mProps0A, in, scope);
             break;
         case 0x3D1F5574:
             {

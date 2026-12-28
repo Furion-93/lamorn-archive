@@ -3,7 +3,7 @@
 // fractional part. Names are guesses.
 #include "util/FastMath.h"
 
-struct Progress79C954 {
+struct Progress {
     u32 _00;
     u32 mKind;        // 0x04
     f32 mLength;      // 0x08
@@ -11,7 +11,7 @@ struct Progress79C954 {
     f32 mProgress;    // 0x10
     f32 mPercentFrac; // 0x14
 
-    void Update(s32 frames, f32 fraction);  // 0x710079C954
+    void Update(s32 frames, f32 fraction) __asm__("_ZN14Progress79C9546UpdateEif");  // 0x710079C954
 };
 
 static inline f32 Clamp01Sel(f32 x) {
@@ -20,7 +20,7 @@ static inline f32 Clamp01Sel(f32 x) {
 }
 
 // 0x710079C954
-void Progress79C954::Update(s32 frames, f32 fraction) {
+void Progress::Update(s32 frames, f32 fraction) {
     f32 t;
     if (mKind == 0x1000000) {
         mProgress = 0.0f;  // warm 600

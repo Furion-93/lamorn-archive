@@ -7,11 +7,11 @@ void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsC2AA68 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    IdAndGuid mUnk18;   // 0x18
+    StreamGuid mGuid08;   // 0x08
+    IdAndGuid mIdGuid18;  // 0x18
     u8 _2C[0x4];
-    u8 mUnk30[0x20];    // 0x30
-    bool mUnk50;        // 0x50
+    u8 mList30[0x20];     // 0x30
+    bool mUnk50;          // 0x50
 };
 
 void ReadPropsC2AA68(PropsC2AA68* p, CInputStream& in, const LooseDataScope& scope);
@@ -30,17 +30,17 @@ void ReadPropsC2AA68(PropsC2AA68* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x9FFD99B3:
-            ReadSharedList61A140(&p->mUnk30, in, scope);
+            ReadSharedList61A140(&p->mList30, in, scope);
             break;
         case 0x6F1DC9B6:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mIdGuid18 = tmp;
             }
             break;
         default:

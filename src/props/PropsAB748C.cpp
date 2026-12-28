@@ -4,7 +4,7 @@
 
 struct PropsAB748C {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
+    u32 mFlags08;  // 0x08
 };
 
 void ReadPropsAB748C(PropsAB748C* p, CInputStream& in) __asm__("Fn_7100AB748C");
@@ -20,7 +20,7 @@ void ReadPropsAB748C(PropsAB748C* p, CInputStream& in) {  // hot 2
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         default:

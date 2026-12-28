@@ -3,11 +3,11 @@
 // and knows which entry gets the focus next in each direction. Usually a ListController reads its input, moves the
 // focus and shows it. Names are guesses, except where the hashes of properties, messages and states are given.
 #include "game/Component.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/HudMessage.h"
 #include "ui/Ticker.h"
 
-static constexpr u32 kTypeMenuItem = 0x3CFFFC01;
 
 // one input action of an item, or two that must come together, and what happens then
 struct MenuItemAction {

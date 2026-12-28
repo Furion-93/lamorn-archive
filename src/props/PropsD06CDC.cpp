@@ -7,9 +7,9 @@ void ReadProps5EB3D0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps5EB3D0P11Props5EB3D0R12CInputStreamRK14LooseDataScope");
 
 struct PropsD06CDC {
-    u8 mUnk00[0x30];  // 0x00
-    u8 mUnk30[0x20];  // 0x30
-    f32 mUnk50;       // 0x50
+    u8 mProps00[0x30];  // 0x00
+    u8 mUnk30[0x20];    // 0x30
+    f32 mUnk50;         // 0x50
 };
 
 void ReadPropsD06CDC(PropsD06CDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D06CDC");
@@ -25,7 +25,7 @@ void ReadPropsD06CDC(PropsD06CDC* p, CInputStream& in, const LooseDataScope& sco
             Fn_710079C5D0(&p->mUnk30, in, scope);  // count 444
             break;  // count 444
         case 0x00BB3A57:
-            ReadProps5EB3D0(&p->mUnk00, in, scope);  // count 666
+            ReadProps5EB3D0(&p->mProps00, in, scope);  // count 666
             break;  // count 666
         case 0x01E6F77A:
             ReadFloat(&p->mUnk50, in, scope);  // count 500

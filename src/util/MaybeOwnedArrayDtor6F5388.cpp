@@ -1,15 +1,11 @@
 // Destructor of a {count, capacity, data} array of maybe-owned objects: the owned ones are deleted
 // (virtual +0x08), then the block goes back to its heap. Names are guesses.
 #include "util/Heap.h"
-
-struct Deletable {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 struct MaybeOwned {
     u8 mOwned;
-    Deletable* mPtr;  // 0x08
+    OwnedObject* mPtr;  // 0x08
 };
 
 struct MaybeOwnedArray6F5388 {

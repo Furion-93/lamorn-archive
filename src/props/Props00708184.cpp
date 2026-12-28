@@ -9,24 +9,19 @@ AllocSize MeasureProps708184(CInputStream& in) __asm__("Fn_7100708184");  // 0x7
 // diffs: the original reads the size swap before the id compare and keeps fewer callee-saved registers;
 // propfit finds no profile.
 // 0x7100708184
-AllocSize MeasureProps708184(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps708184(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);  // count 10000
-        u16 size = in.ReadShortInline();  // count 10000
-        switch (id) {  // count 10000
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
+        switch (id) {
         case 0xCCB4659D:
-            r = MeasureTypedObject(in);  // count 250
-            if (r.mSize != 0) {  // count 250
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 250
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 250
-            }
-            break;  // count 250
+            acc.AddPartRarest(MeasureTypedObject(in));
+            break;
         default:
-            in.Skip(size);  // count 10000
-            break;  // count 10000
+            in.Skip(size);
+            break;
         }
     }
     return acc;

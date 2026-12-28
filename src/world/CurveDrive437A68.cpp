@@ -1,7 +1,8 @@
 // Stores a new input for an object's curve and, when the object is active (flags 0xD8) and its
-// parameters link an alive entity of type 0xEB5B364D (under the same key), passes the curve's value at
+// parameters link an alive entity of type kTypeLinkedValueDriver (under the same key), passes the curve's value at
 // that input on to the entity (Fn_7100437C40). Names are guesses.
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
@@ -52,7 +53,7 @@ void SetInput(CurveDriver* self, EntityWorld* world, f32 input) {
     self->mInput = input;
     if ((self->mFlags & 0xF8) != 0xD8)
         return;
-    EntityBase* e = FindTypedEntityOnce(world, self->mParams->Get(0xEB5B364D), 0xEB5B364D);
+    EntityBase* e = FindTypedEntityOnce(world, self->mParams->Get(kTypeLinkedValueDriver), kTypeLinkedValueDriver);
     if (!e)
         return;
     f32 value = self->mOwner->mCurve.Evaluate(self->mInput, nullptr);

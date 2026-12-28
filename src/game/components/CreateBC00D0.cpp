@@ -5,9 +5,8 @@
 extern const u8 kCollider91F73D69Vtable[] __asm__("g_71017DD4C0");  // 0x71017DD4C0
 
 struct alignas(64) Collider91F73D69 : Collider {
-    explicit Collider91F73D69(ComponentCreateDesc* desc) : Collider(desc) {
-        vtable = kCollider91F73D69Vtable;
-    }
+    Collider91F73D69(ComponentCreateDesc* desc, const ColliderProps* props)
+        : Collider(desc, props, kCollider91F73D69Vtable) {}
 
     u64 mUnk50[4] = {};   // 0x50
     u32 mUnk70 = 0;       // 0x70
@@ -25,5 +24,5 @@ Collider91F73D69* CreateCollider91F73D69(ComponentCreateDesc* desc)
 
 // 0x7100BC00D0
 Collider91F73D69* CreateCollider91F73D69(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(Collider91F73D69))) Collider91F73D69(desc);
+    return new (ComponentAlloc(desc->arena, sizeof(Collider91F73D69))) Collider91F73D69(desc, GetProps<ColliderProps>(desc));
 }

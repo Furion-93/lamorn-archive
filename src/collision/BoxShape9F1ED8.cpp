@@ -2,15 +2,13 @@
 // empty reference at +0x10, the middle class (0x71017F77B8) builds and drops a temporary empty
 // reference, the box (0x71017F72A8) stores the centre (+0x18) and the size (+0x24).
 // Names are guesses.
+#include "math/Types.h"
 #include "util/RefCounted.h"
 
 extern u8 kShapeVtable[] __asm__("g_71017E3790");  // base vtable
 extern u8 kMiddleVtable[] __asm__("g_71017F77B8");  // middle vtable
 extern u8 kBoxVtable[] __asm__("g_71017F72A8");  // box vtable
 
-struct Vec3 {
-    f32 x, y, z;
-};
 static inline Vec3 operator+(const Vec3& a, const Vec3& b) {
     return {a.x + b.x, a.y + b.y, a.z + b.z};
 }

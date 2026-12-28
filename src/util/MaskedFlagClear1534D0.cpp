@@ -18,8 +18,9 @@ struct MaskedRecord {
     u8 mUnk38[0x60 - 0x38];
 };
 
-struct MaskedRecordTable1534D0 {
-    void ClearFlag(u32 id, u32 kind, const Bits256* mask, s32 bit);  // 0x71001534D0
+struct MaskedRecordTable {
+    void ClearFlag(u32 id, u32 kind, const Bits256* mask, s32 bit)
+        __asm__("_ZN23MaskedRecordTable1534D09ClearFlagEjjPK7Bits256i");  // 0x71001534D0
 
     s32 mCount;
     MaskedRecord* mData;  // 0x08
@@ -29,7 +30,7 @@ struct MaskedRecordTable1534D0 {
 
 // m: register numbering of the loop counter, the frame teardown is placed after the cold call
 // 0x71001534D0
-void MaskedRecordTable1534D0::ClearFlag(u32 id, u32 kind, const Bits256* mask, s32 bit) {  // hot 100000
+void MaskedRecordTable::ClearFlag(u32 id, u32 kind, const Bits256* mask, s32 bit) {  // hot 100000
     u32 flag = 1u << bit;
 #pragma nounroll
     for (MaskedRecord *it = mData, *end = mData + mCount; it != end; ++it) {

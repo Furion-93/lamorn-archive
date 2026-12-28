@@ -1,6 +1,7 @@
 // ..._ResetStunnedTime, Hover_ShouldLand: whether the physics body of an enemy is active: its entry in the table of the
-// physics is in state 1. While the physics is off, all count that don't have their own flag. Names are guesses, except
-// those of the script functions.
+// physics is in state 1. In the first frame of the world all count that don't have their own flag. Names are guesses,
+// except those of the script functions.
+#include "game/EntityHandle.h"
 #include "types.h"
 #include "util/Opaque.h"
 
@@ -22,10 +23,11 @@ struct BodyUser {
     s32 mIsAlwaysTested;  // 0x1C0
 };
 
+// EntityWorld from 0x6F02B8 on
 struct Physics {
     BodyTable* mTable;  // 0x000
     u8 unk008[0x66C - 8];
-    s32 mIsOn;  // 0x66C
+    s32 mFrame;  // 0x66C
 };
 
 struct PhysicsWorld {
@@ -38,7 +40,7 @@ struct PhysicsWorld {
 // 0x71006DE320
 bool PhysicsWorld::IsBodyActive(const BodyUser* user) {
     Physics* physics = Opaque(&mPhysics);
-    if (physics->mIsOn == 0) {
+    if (physics->mFrame == 0) {
         if (user->mIsAlwaysTested == 0)  // cold
             return true;                 // cold
     }
@@ -46,7 +48,7 @@ bool PhysicsWorld::IsBodyActive(const BodyUser* user) {
     if (!table)
         return false;
     u32 handle = user->mHandle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return false;
     BodyRecord* record = table->mEntries[handle & 0x7FF];
     if (!record || record->mHandle != handle)

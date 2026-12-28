@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // CSliderComponent: see include/ui/SliderComponent.h.
+#include "math/Constants.h"
 #include "ui/SliderComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/MessageRecord.h"
@@ -7,12 +8,9 @@
 #include "ui/SliderBar.h"
 #include "util/Heap.h"
 
-struct EntityTable;
-
 extern u8 vt_CSliderComponent[] __asm__("g_71017DD9F8");  // 0x71017DD9F8
 extern u8 vt_SettingValue[] __asm__("g_71017DF498");      // 0x71017DF498
 extern u8 vt_SettingValueBlock[] __asm__("g_71017DDA70");  // 0x71017DDA70
-extern const f32 kEpsilon __asm__("g_71013BEEAC");         // 0x71013BEEAC, 1e-5
 extern const f32 kMinChange __asm__("g_71013BEE0C");       // 0x71013BEE0C, 1e-4
 
 template <>
@@ -42,12 +40,6 @@ struct SettingValueBlock {
     SettingValue value;  // 0x10
 };
 SIZE_ASSERT(SettingValueBlock, 0x30);
-
-// the scene as far as the slider reads it
-struct FrameContext {
-    u8 _00[0x6F0924];
-    u32 mFrame;  // 0x6F0924
-};
 
 // the arguments of a fired connection with the value of `block`; they take over its reference
 template <typename Block>
@@ -92,7 +84,7 @@ u32 CSliderComponent::GetClassType() const {
 // 0x7100C4E244
 void CSliderComponent::OnLinksResolved(StateContext* ctx) {
     ResolveLinks(this, ctx);
-    mBar = FindLinkOfType(this, (EntityTable*)((u8*)ctx + 0x38), kLinkBar, kTypeSliderBar);
+    mBar = FindLinkOfType(this, EntitiesOf(ctx), kLinkBar, kTypeSliderBar);
 }
 
 void CSliderComponent::OnStateChange(StateContext* ctx, Message* msg) {}
@@ -227,8 +219,8 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
 
 // a step when the input is pressed, and again and again while it is held long enough
 [[gnu::always_inline]] inline void CSliderComponent::HoldStep(StateContext* ctx, HeldInput& held, f32 delta, f32 dt) {
-    FrameContext* frames = (FrameContext*)ctx;
-    if (held.mFrame + 1 != frames->mFrame)
+    EntityWorld* world = (EntityWorld*)ctx;
+    if (held.mFrame + 1 != world->mFrame)
         held.mTime = 0.0f;  // not held in the last frame
     if (__builtin_fabsf(held.mTime) < kEpsilon) {
         StepBy(ctx, delta);
@@ -241,7 +233,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
             held.mRepeatTime += dt;
         }
     }
-    held.mFrame = frames->mFrame;
+    held.mFrame = world->mFrame;
     held.mTime += dt;
 }
 

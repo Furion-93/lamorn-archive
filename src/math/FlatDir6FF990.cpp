@@ -1,8 +1,7 @@
 // Normalized direction in the XZ plane from an actor to the owner of a component; +Z without a
 // component. Names are guesses.
 #include "audio/SoundShape.h"
-
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
+#include "math/Functions.h"
 
 struct Placed {
     u8 _00[0x3C];

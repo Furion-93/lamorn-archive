@@ -15,7 +15,7 @@ EntityBase* FindLinkedEntity(const LinkSource* src, EntityWorld* world)
 // 0x710061E20C
 EntityBase* FindLinkedEntity(const LinkSource* src, EntityWorld* world) {
     u32 handle = src->mHandle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = FindAliveEntity(world, handle);
     if (!e)

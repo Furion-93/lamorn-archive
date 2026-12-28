@@ -30,7 +30,7 @@ Handle Make1D0(u32 index, u32 kind, u32 unk, const Shared& src, f32 scale)
     __asm__("_Z10Init82F1D0P9Obj82F1D0mmmf");
 Shared NewEmpty() __asm__("Fn_7100132070");
 
-struct Set82E9C0 {
+struct Set {
     Handle mA;       // 0x00
     Handle mB;       // 0x08
     Handle mC;       // 0x10
@@ -45,10 +45,10 @@ struct Set82E9C0 {
     u64 mUnkC0;            // 0xC0
 };
 
-void BuildSet(Set82E9C0* self) __asm__("fn_710082E9C0");
+void BuildSet(Set* self) __asm__("fn_710082E9C0");
 
 // 0x710082E9C0
-void BuildSet(Set82E9C0* self) {  // hot
+void BuildSet(Set* self) {  // hot
     new (&self->mA) Handle(Make2D0(Shared(), kDefaultKey));
     new (&self->mB) Handle(Make410(Shared(), kDefaultKey));
     new (&self->mC) Handle(MakeA30(Shared(), kDefaultKey, kDefaultKey));

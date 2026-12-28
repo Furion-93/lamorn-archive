@@ -18,13 +18,13 @@ struct GunArm : LinkEntityFL {
     void** mAnimator;  // 0x48
 };
 
-[[gnu::always_inline]] inline GunArm* FindGunArm(PlayerGun* gun, LinkWorldFL* world) {
+[[gnu::always_inline]] inline GunArm* FindGunArm(PlayerGun* gun, EntityWorld* world) {
     return static_cast<GunArm*>(FindFirstLinked((LinkEntityFL*)gun, world, gGunArmLink, 0x327E6E8A, 0x0C7DA72D));
 }
 
 // The first is used for the movements that go on until the state is left (GunChargeLoop, MissileOpenLoop), the second
 // for those that end by themselves.
-TAILCALL void AnimateLoop(void* animator, LinkWorldFL* world, u32 message, void* arg, s32 slot, f32 value)
+TAILCALL void AnimateLoop(void* animator, EntityWorld* world, u32 message, void* arg, s32 slot, f32 value)
     __asm__("Fn_7100153C3C");  // 0x7100153C3C
-TAILCALL void AnimateOnce(void* animator, LinkWorldFL* world, u32 message, void* arg, s32 slot, f32 value)
+TAILCALL void AnimateOnce(void* animator, EntityWorld* world, u32 message, void* arg, s32 slot, f32 value)
     __asm__("Fn_7100191968");  // 0x7100191968

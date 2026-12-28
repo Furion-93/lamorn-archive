@@ -4,7 +4,7 @@
 
 struct PropsB0EA88 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
 };
 
 void ReadPropsB0EA88(PropsB0EA88* p, CInputStream& in) __asm__("Fn_7100B0EA88");
@@ -20,7 +20,7 @@ void ReadPropsB0EA88(PropsB0EA88* p, CInputStream& in) {  // hot 2
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         default:

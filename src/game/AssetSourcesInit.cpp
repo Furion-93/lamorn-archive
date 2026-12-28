@@ -1,6 +1,7 @@
 // Static initializer of the asset sources (game/AssetSources.cpp): the empty weak handle, the slot map
 // and its spin lock. Names are guesses.
 // M: equiv.py EQUAL (92 % / 92 %).
+#include "util/ExitHandler.h"
 #include "util/SharedHandle.h"
 
 struct AssetSourceMap {
@@ -14,11 +15,9 @@ extern WeakHandle gNoAssetSource;     // 0x710182C970, empty
 extern AssetSourceMap gAssetSources;  // 0x710182C980
 extern SpinLock gAssetSourcesLock;    // 0x710182C9A0
 
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
 void DestroyNoAssetSource(void*) __asm__("Fn_710014D810");   // ~WeakHandle thunk
 void DestroyAssetSources(void*) __asm__("Fn_7100D51864");
 void DestroyAssetSourcesLock(void*) __asm__("Fn_71007EEB04");  // empty
-extern u8 g_71017725E0;  // 0x71017725E0
 
 // M: the last block schedules the callee-saved restores earlier (equiv: no difference)
 // 0x7100D51D00
@@ -46,10 +45,10 @@ void InitAssetSourcesD51D00() {  // hot
     control->mLock.Unlock();
     gNoAssetSource.mControl = control;
     gNoAssetSource.mObject = nullptr;
-    RegisterExitHandler(DestroyNoAssetSource, &gNoAssetSource, &g_71017725E0);
+    RegisterExitHandler(DestroyNoAssetSource, &gNoAssetSource, gProgramHandle);
     gAssetSources = {};
-    RegisterExitHandler(DestroyAssetSources, &gAssetSources, &g_71017725E0);
+    RegisterExitHandler(DestroyAssetSources, &gAssetSources, gProgramHandle);
     gAssetSourcesLock.mSpinCount = 0x20;
     gAssetSourcesLock.mLocked = 0;
-    RegisterExitHandler(DestroyAssetSourcesLock, &gAssetSourcesLock, &g_71017725E0);
+    RegisterExitHandler(DestroyAssetSourcesLock, &gAssetSourcesLock, gProgramHandle);
 }

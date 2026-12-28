@@ -1,6 +1,7 @@
 #pragma once
 // The crystals of Sol Valley in another colour (Crystals.cpp), for places of the randomizer (port::looks::Crystal).
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
 
@@ -18,5 +19,9 @@ std::map<Bytes, ColouredModel> MakeColoured(const std::filesystem::path& romfs, 
 // For the test: the texture (TXTR as stored, `about`: what the table of contents says of it) in the colour. veins: only what is
 // clearly green, the rest is rock.
 void Recolour(Bytes* texture, Bytes* about, uint32_t colour, bool veins, const uint8_t* tables);
+
+// Any texture with its pixels changed: paint gets each level as RGBA8, the lowest row of what the game shows first where its models have it so
+using Paint = std::function<void(uint8_t* rgba, int width, int height)>;
+void Repaint(Bytes* texture, Bytes* about, const Paint& paint, const uint8_t* tables);
 
 }  // namespace port::pcmenu

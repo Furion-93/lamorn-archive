@@ -4,12 +4,12 @@
 
 struct PropsA76030 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
-    IdAndGuid mUnk1C;     // 0x1C
-    IdAndGuid mEnumSlot;  // 0x30
+    IdAndGuid mIdGuid08;     // 0x08
+    IdAndGuid mIdGuid1C;     // 0x1C
+    IdAndGuid mEnumSlot;     // 0x30
     u8 _44[0x4];
-    StreamString mUnk48;  // 0x48
-    StreamString mUnk60;  // 0x60
+    StreamString mString48;  // 0x48
+    StreamString mString60;  // 0x60
 };
 
 void ReadPropsA76030(PropsA76030* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A76030");
@@ -32,21 +32,21 @@ void ReadPropsA76030(PropsA76030* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xFDCCB933:  // 6e584d8a.EnumSlot
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0x02655CE1:
-            ReadString(&p->mUnk48, in, scope);
+            ReadString(&p->mString48, in, scope);
             break;
         case 0x9582A266:
-            ReadString(&p->mUnk60, in, scope);
+            ReadString(&p->mString60, in, scope);
             break;
         default:
             in.Skip(size);

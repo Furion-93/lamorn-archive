@@ -7,7 +7,7 @@ struct Listener {
     virtual void Notify(void* key, bool on);  // 0x10
 };
 
-struct Comp70830C {
+struct Comp {
     u8 _00[0x1C];
     u8 mFlags;                // 0x1C, 0xd8 in the top five bits: enabled and active
     u8 _1D[0x23];
@@ -16,42 +16,52 @@ struct Comp70830C {
     u8 _50[0x44];
     u8 mBits;                 // 0x94, bit 6: on
 
-    void NotifyListener();  // 0x710070830C
+    void NotifyListener() __asm__("_ZN10Comp70830C14NotifyListenerEv");  // 0x710070830C
 };
 
 // 0x710070830C: tells the listener whether the component is on (only when it is active)
-void Comp70830C::NotifyListener() {
+void Comp::NotifyListener() {
     if (Listener* l = mListener) {
         l->Notify(mKey, (mFlags & 0xF8) == 0xD8 && ((mBits >> 6) & 1));
     }
 }
 
-struct Params6507AC {
-    u8 _00[4];
-    volatile f32 mA[5];  // 0x04 (stored one by one)
-    u8 _18[0xD4];
-    volatile f32 mB[4];  // 0xEC
-    u8 _FC[8];
-    u32 mId;        // 0x104
-    u8 _108[4];
-    volatile f32 mC;     // 0x10C
+// copied as a whole, so it is a type of its own
+struct Radians {
+    f32 mValue;
+};
 
-    void Set(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 b0, f32 b1, f32 b2, const u32* id, f32 b3, f32 c);  // 0x71006507AC
+// how the bike's camera is placed behind the player (BikeCamera::mPlacement, see camera/BikeCamera.h); the values are
+// stored one by one
+struct BikeCameraPlacement {
+    u8 _00[4];
+    volatile f32 mUnk04[5];  // 0x04
+    u8 _18[0xD4];
+    volatile f32 mUnkEC[4];  // 0xEC
+    u8 _FC[8];
+    Radians mAngle;          // 0x104
+    u8 _108[4];
+    volatile f32 mUnk10C;    // 0x10C
+
+    void Set(f32 unk04, f32 unk08, f32 unk0C, f32 unk10, f32 unk14, f32 unkEC, f32 unkF0, f32 unkF4,
+             const Radians* angle, f32 unkF8, f32 unk10C)
+        __asm__("_ZN12Params6507AC3SetEffffffffPKjff");  // 0x71006507AC
 };
 
 // 0x71006507AC
-void Params6507AC::Set(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 b0, f32 b1, f32 b2, const u32* id, f32 b3, f32 c) {
-    mA[0] = a0;
-    mA[1] = a1;
-    mA[2] = a2;
-    mA[3] = a3;
-    mA[4] = a4;
-    mB[0] = b0;
-    mB[1] = b1;
-    mB[2] = b2;
-    mB[3] = b3;
-    mC = c;
-    mId = *id;
+void BikeCameraPlacement::Set(f32 unk04, f32 unk08, f32 unk0C, f32 unk10, f32 unk14, f32 unkEC, f32 unkF0, f32 unkF4,
+                              const Radians* angle, f32 unkF8, f32 unk10C) {
+    mUnk04[0] = unk04;
+    mUnk04[1] = unk08;
+    mUnk04[2] = unk0C;
+    mUnk04[3] = unk10;
+    mUnk04[4] = unk14;
+    mUnkEC[0] = unkEC;
+    mUnkEC[1] = unkF0;
+    mUnkEC[2] = unkF4;
+    mUnkEC[3] = unkF8;
+    mUnk10C = unk10C;
+    mAngle = *angle;
 }
 
 bool IsKind(u32 kind) __asm__("_Z12IsKind498CC0j");  // 0x7100498CC0
@@ -73,20 +83,17 @@ struct Target {
     virtual PoseState Handle(void* arg, void* data, s32 kind, f32 t);  // 0x20
 };
 
-struct OwnerE06078 {
+struct Owner {
     u8 _00[0x10];
     u8 mData[0x168];  // 0x10
     Target* mTarget;  // 0x178
 
-    PoseState Forward(void* arg, f32 t)
-        __asm__("_ZN11OwnerE060787ForwardEPv");
-        // m: the original loads the target straight into x0 after computing the data address
-// 0x7100E06078
+    PoseState Forward(void* arg, f32 t) __asm__("_ZN11OwnerE060787ForwardEPv");  // 0x7100E06078
 };
 
 // m: the original loads the target straight into x0 after computing the data address
 // 0x7100E06078
-PoseState OwnerE06078::Forward(void* arg, f32 t) {
+PoseState Owner::Forward(void* arg, f32 t) {
     void* data = mData;
     return mTarget->Handle(arg, data, 3, t);
 }

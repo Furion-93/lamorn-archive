@@ -6,18 +6,18 @@ void ReadProps4509A8(void* out, CInputStream& in, const LooseDataScope& scope) _
 void Fn_71007071B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007071B0");
 
 struct PropsC9D5F4 {
-    StreamString mUnk00;  // 0x00
-    StreamVec3 mUnk18;    // 0x18
+    StreamString mString00;  // 0x00
+    StreamVec3 mUnk18;       // 0x18
     u8 _24[0x4];
-    u8 mUnk28[0x80];      // 0x28
-    u8 mUnkA8[0x3C];      // 0xA8
-    IdAndGuid mUnkE4;     // 0xE4
-    StreamString mUnkF8;  // 0xF8
-    f32 mUnk110;          // 0x110
-    bool mUnk114;         // 0x114
-    bool mUnk115;         // 0x115
-    bool mUnk116;         // 0x116
-    bool mUnk117;         // 0x117
+    u8 mUnk28[0x80];         // 0x28
+    u8 mPropsA8[0x3C];       // 0xA8
+    IdAndGuid mIdGuidE4;     // 0xE4
+    StreamString mStringF8;  // 0xF8
+    f32 mUnk110;             // 0x110
+    bool mUnk114;            // 0x114
+    bool mUnk115;            // 0x115
+    bool mUnk116;            // 0x116
+    bool mUnk117;            // 0x117
 };
 
 void ReadPropsC9D5F4(PropsC9D5F4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9D5F4");
@@ -33,11 +33,11 @@ void ReadPropsC9D5F4(PropsC9D5F4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkE4 = tmp;
+                p->mIdGuidE4 = tmp;
             }
             break;
         case 0x9D4F341C:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0x76705A72:
             ReadBool(&p->mUnk114, in, scope);
@@ -62,13 +62,13 @@ void ReadPropsC9D5F4(PropsC9D5F4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk116, in, scope);
             break;
         case 0xEE74DACF:
-            ReadProps4509A8(&p->mUnkA8, in, scope);
+            ReadProps4509A8(&p->mPropsA8, in, scope);
             break;
         case 0xFE079926:
             ReadBool(&p->mUnk115, in, scope);
             break;
         case 0xB9A8D891:
-            ReadString(&p->mUnkF8, in, scope);
+            ReadString(&p->mStringF8, in, scope);
             break;
         default:
             in.Skip(size);

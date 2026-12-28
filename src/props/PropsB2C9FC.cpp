@@ -4,8 +4,8 @@
 
 struct PropsB2C9FC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    bool mUnk1C;       // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    bool mUnk1C;          // 0x1C
 };
 
 void ReadPropsB2C9FC(PropsB2C9FC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B2C9FC");
@@ -21,7 +21,7 @@ void ReadPropsB2C9FC(PropsB2C9FC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x92CEE785:

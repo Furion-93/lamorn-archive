@@ -10,8 +10,8 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props9A6044 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x1];   // 0x30
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x1];   // 0x30
 };
 
 void ReadProps9A6044(Props9A6044* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009A6044");
@@ -24,10 +24,10 @@ void ReadProps9A6044(Props9A6044* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x36282646:
-            ReadProps6BD980(&p->mUnk08, in, scope);  // count 1000
+            ReadProps6BD980(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0xA3DCA40F:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);  // count 1000
+            ReadProps6BD6D0(&p->mProps30, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

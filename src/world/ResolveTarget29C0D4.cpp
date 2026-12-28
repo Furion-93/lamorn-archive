@@ -2,30 +2,27 @@
 // entity, the first matching or the nearest of a list of id/handle references; the transform comes from
 // the target's parameter-linked entity (0x81718106) when there is one, else from the target, and is
 // optionally pushed towards the linked entity on the horizontal plane. Names are guesses.
-#include "game/EntityWorld.h"
-#include "world/GuidHandleMap.h"
 #include "audio/SoundShape.h"
+#include "game/EntityWorld.h"
+#include "math/Functions.h"
+#include "math/Types.h"
 #include "util/Product.h"
+#include "world/GuidHandleMap.h"
 
 u32 FindGuidHandle(const GuidHandleMap* map, const GuidKey* key);  // 0x710029C6A8
 bool CanNormalizeVec(const AudioVec3* v);                          // 0x7100490D48
-void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");  // 0x710066BAEC
 
 extern const u32 kParamDefault;     // 0x71013CE3C0, returned for a missing name
 extern u32 g_71018BC1C0;            // 0x71018BC1C0, the reference kind that is searched
 
-struct Xform {
-    f32 m[3][4];  // translation in column 3
-};
-
 // what mXform points to: the matrix, and the position again behind it
 struct Pose {
-    Xform mMatrix;  // 0x00
+    Matrix34 mMatrix;  // 0x00
     u8 _30[0xC];
-    f32 mPos[3];    // 0x3C
+    f32 mPos[3];       // 0x3C
 };
 
-Xform EntityXform(EntityBase* e, EntityWorld* world) __asm__("Fn_710029C62C");  // 0x710029C62C
+Matrix34 EntityXform(EntityBase* e, EntityWorld* world) __asm__("Fn_710029C62C");  // 0x710029C62C
 
 struct Params {
     u8 _00[0xB0];
@@ -112,7 +109,7 @@ struct Self {
 };
 
 static inline EntityBase* Alive(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
     return FindAliveEntity(world, handle);
 }
@@ -125,13 +122,13 @@ static inline Target* RefTarget(EntityWorld* world, const Ref* ref) {
     } key;
     __builtin_memcpy(&key, ref->mGuid, sizeof(key));
     u32 h = key.handle;
-    if (h == 0xFFFFFFFF) {
+    if (h == kNullHandle) {
         h = FindGuidHandle((const GuidHandleMap*)world->mObjectTable, (const GuidKey*)&key);
-        if (h == 0xFFFFFFFF)
+        if (h == kNullHandle)
             return nullptr;
     }
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mHandle != h || !IsAlive(e))
         return nullptr;
     Target* t = TargetOf(e);
     if (!t || (t->mKind & 0xF8) != 0xD8)
@@ -139,12 +136,12 @@ static inline Target* RefTarget(EntityWorld* world, const Ref* ref) {
     return t;
 }
 
-bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Xform* out)
+bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out)
     __asm__("_Z19ResolveTarget29C0D4P10Self29C0D4P11EntityWorldiP11Xform29C0D4");  // 0x710029C0D4
 
 // M: 0x584 vs 0x558 bytes; loop and block shapes of the reference search differ
 // 0x710029C0D4
-bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Xform* out) {
+bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
     if (index < 0)
         return false;
     EntryTable* table = self->mTable;
@@ -212,10 +209,10 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Xform* out) {
         return false;
     EntityBase* linked = FindTypedEntity(world, ((const Params*)target)->Get(0x81718106), 0x81718106);
     if (linked) {
-        Xform x = EntityXform(linked, world);
+        Matrix34 x = EntityXform(linked, world);
         __builtin_memcpy(out, &x, sizeof(x));
     } else {
-        __builtin_memcpy(out, target->mXform, sizeof(Xform));
+        __builtin_memcpy(out, target->mXform, sizeof(Matrix34));
     }
     f32 push = self->mPushSet ? self->mPush : entries[(u32)index].mPush;
     if (push > 0.0f) {

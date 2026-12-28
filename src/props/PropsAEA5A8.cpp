@@ -7,11 +7,11 @@ void ReadProperties37B400(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsAEA5A8 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u8 mUnk1C[0x10];   // 0x1C
-    u8 mUnk2C[0x10];   // 0x2C
-    f32 mUnk3C;        // 0x3C
-    f32 mUnk40;        // 0x40
+    IdAndGuid mIdGuid08;  // 0x08
+    u8 mProps1C[0x10];    // 0x1C
+    u8 mProps2C[0x10];    // 0x2C
+    f32 mUnk3C;           // 0x3C
+    f32 mUnk40;           // 0x40
 };
 
 void ReadPropsAEA5A8(PropsAEA5A8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AEA5A8");
@@ -27,14 +27,14 @@ void ReadPropsAEA5A8(PropsAEA5A8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x14D910FA:
-            ReadProperties37B400(&p->mUnk1C, in, scope);
+            ReadProperties37B400(&p->mProps1C, in, scope);
             break;
         case 0x7CE14630:
-            ReadProperties37B400(&p->mUnk2C, in, scope);
+            ReadProperties37B400(&p->mProps2C, in, scope);
             break;
         case 0xCA3B0523:
             ReadFloat(&p->mUnk3C, in, scope);  // count 125

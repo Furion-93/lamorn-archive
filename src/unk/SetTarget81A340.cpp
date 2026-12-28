@@ -4,12 +4,12 @@
 #include "types.h"
 
 struct Listener {
-    virtual void v00();
-    virtual void v08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Changed(void* source, bool hasTarget);  // +0x10
 };
 
-struct Targeter81A340 {
+struct Targeter {
     u8 _00[0x1C];
     u8 mState;            // 0x1C, state in the top 5 bits
     u8 _1D[0x40 - 0x1D];
@@ -20,11 +20,11 @@ struct Targeter81A340 {
     u8 _EC[0x120 - 0xEC];
     f32 mBlend;           // 0x120
 
-    void SetTarget(void* unused, s32 target);  // 0x710081A340
+    void SetTarget(void* unused, s32 target) __asm__("_ZN14Targeter81A3409SetTargetEPvi");  // 0x710081A340
 };
 
 // 0x710081A340
-void Targeter81A340::SetTarget(void* unused, s32 target) {
+void Targeter::SetTarget(void* unused, s32 target) {
     mTarget = Opaque(target);
     mBlend = 0.5f;
     if (Listener* l = mListener)

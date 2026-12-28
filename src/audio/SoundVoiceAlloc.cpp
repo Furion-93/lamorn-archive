@@ -152,7 +152,7 @@ bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
                 buffer = pool->Get(offset, ((void**)sound->unkA8)[v], 0x20);
                 size = 0x20;
             }
-            if (!nn::audio::AcquireVoiceSlot(engine->config(), voice, sound->unkBC, 1,
+            if (!nn::audio::AcquireVoiceSlot(engine->config(), voice, sound->mSampleRate, 1,
                                              (nn::audio::SampleFormat)sampleFormat, sound->mVoicePriority,
                                              buffer, size))
                 goto fail;

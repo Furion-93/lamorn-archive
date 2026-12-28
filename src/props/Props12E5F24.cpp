@@ -9,84 +9,87 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props12E5F24 {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];   // 0x08
-    IdAndGuid mUnk34;  // 0x34
-    IdAndGuid mUnk48;  // 0x48
-    u8 mUnk5C[0x8];    // 0x5C
-    u8 mUnk64[0x8];    // 0x64
-    u8 mUnk6C[0x8];    // 0x6C
-    u8 mUnk74[0x8];    // 0x74
-    u8 mUnk7C[0x8];    // 0x7C
-    f32 mUnk84;        // 0x84
-    f32 mUnk88;        // 0x88
-    f32 mUnk8C;        // 0x8C
-    f32 mUnk90;        // 0x90
-    f32 mUnk94;        // 0x94
-    f32 mUnk98;        // 0x98
+    u8 mProps08[0x2C];    // 0x08
+    IdAndGuid mIdGuid34;  // 0x34
+    IdAndGuid mIdGuid48;  // 0x48
+    u8 mProps5C[0x8];     // 0x5C
+    u8 mProps64[0x8];     // 0x64
+    u8 mProps6C[0x8];     // 0x6C
+    u8 mProps74[0x8];     // 0x74
+    u8 mProps7C[0x8];     // 0x7C
+    f32 mUnk84;           // 0x84
+    f32 mUnk88;           // 0x88
+    f32 mUnk8C;           // 0x8C
+    f32 mUnk90;           // 0x90
+    f32 mUnk94;           // 0x94
+    f32 mUnk98;           // 0x98
 };
 
 void ReadProps12E5F24(Props12E5F24* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71012E5F24");
 
 // 0x71012E5F24
-void ReadProps12E5F24(Props12E5F24* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps12E5F24(Props12E5F24* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xD149FF08:
-            ReadFloat(&p->mUnk88, in, scope);
+        case 0xA821B41E:
+            ReadProperties5D78BC(&p->mProps08, in, scope);  // count 10000
             break;
         case 0x332B4832:
-            ReadProperties450F94(&p->mUnk5C, in, scope);
+            ReadProperties450F94(&p->mProps5C, in, scope);  // count 10000
             break;
-        case 0xC56B5541:
-            ReadFloat(&p->mUnk98, in, scope);
-            break;
-        case 0x1E951E09:
-            ReadFloat(&p->mUnk84, in, scope);
-            break;
-        case 0xDB2DFC2F:
-            ReadFloat(&p->mUnk90, in, scope);
+        case 0x437E8B0E:
+            ReadProperties450F94(&p->mProps64, in, scope);  // count 10000
             break;
         case 0x694B1979:
-            ReadProperties450F94(&p->mUnk6C, in, scope);
+            ReadProperties450F94(&p->mProps6C, in, scope);  // count 10000
             break;
         case 0xC573A87E:
-            ReadProperties450F94(&p->mUnk74, in, scope);
+            ReadProperties450F94(&p->mProps74, in, scope);  // count 10000
             break;
-        case 0x30A4150E:
-            ReadFloat(&p->mUnk8C, in, scope);
+        case 0x09530C53:
+            ReadProperties450F94(&p->mProps7C, in, scope);  // count 10000
+            break;
+        case 0x1E951E09:
+            ReadFloat(&p->mUnk84, in, scope);  // count 10000
             break;
         case 0xA7EB2BCE:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk34 = tmp;
+                p->mIdGuid34 = tmp;  // count 10000
             }
             break;
-        case 0xA821B41E:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+        case 0xD149FF08:
+            ReadFloat(&p->mUnk88, in, scope);  // count 10000
             break;
-        case 0x09530C53:
-            ReadProperties450F94(&p->mUnk7C, in, scope);
+        case 0x30A4150E:
+            ReadFloat(&p->mUnk8C, in, scope);  // count 10000
             break;
-        case 0x1E150FA2:
-            ReadFloat(&p->mUnk94, in, scope);
+        case 0xDB2DFC2F:
+            ReadFloat(&p->mUnk90, in, scope);  // count 10000
             break;
         case 0xD6E85544:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mIdGuid48 = tmp;  // count 10000
             }
             break;
-        case 0x437E8B0E:
-            ReadProperties450F94(&p->mUnk64, in, scope);
+        case 0x1E150FA2:
+            ReadFloat(&p->mUnk94, in, scope);  // count 10000
+            break;
+        case 0xC56B5541:
+            ReadFloat(&p->mUnk98, in, scope);  // count 10000
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

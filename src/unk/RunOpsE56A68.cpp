@@ -1,5 +1,5 @@
-// Op-stream interpreter over an offset table entry (work3). Names are guesses.
-#include "types.h"
+// Runs the operations that a character has for a value that is not in a block of its pose. Names are guesses.
+#include "ui/CharacterPose.h"
 
 struct OffsetTableOwner;
 void* FindByKey(OffsetTableOwner* self, u16 key)
@@ -14,24 +14,16 @@ struct OpCtx {
     OffsetTableOwner* mOwner;  // 0x08
 };
 
-struct OpHost {
-    u8 unk00[0x28];
-    s16 mOff28;  // 0x28
-    s16 mOff2A;  // 0x2A
-};
-
-bool RunOps(OpHost* self, u16 key, u32 arg) __asm__("_Z12RunOpsE56A68P12OpHostE56A68tj");  // 0x7100E56A68
-
 // 0x7100E56A68
-bool RunOps(OpHost* self, u16 key, u32 arg) {
-    OpHost* h = (OpHost*)((u8*)self + self->mOff28);
-    OpCtx* ctx = (OpCtx*)((u8*)h + *(s16*)((u8*)h + 0x2A));
-    u8* found = (u8*)FindByKey(ctx->mOwner, key);
+bool RunOperations(CharacterPose* pose, u16 value, u32 bits) {
+    const AnimatedCharacter::PlacementRef* ref = pose->GetPlacementRef();
+    OpCtx* ctx = (OpCtx*)((u8*)ref + ref->mOperations);
+    u8* found = (u8*)FindByKey(ctx->mOwner, value);
     if (found) {
         u8* p = found;
         do {
             u8 op = *p++;
-            p = gOpTable[op](p, ctx, &arg);
+            p = gOpTable[op](p, ctx, &bits);
         } while (p);
     }
     return found != nullptr;

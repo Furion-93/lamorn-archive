@@ -2,7 +2,7 @@
 // first byte of their 8-byte record) is 0; 0xFFFF when there is none. Names are guesses.
 #include "types.h"
 
-struct Key818094 {
+struct Key {
     u64 a;
     u64 b;
 };
@@ -12,17 +12,17 @@ struct SlotState {
     u8 _1[7];
 };
 
-struct KeySlots818094 {
+struct KeySlots {
     s32 mCount;          // 0x00
-    Key818094* mKeys;    // 0x08
+    Key* mKeys;          // 0x08
     u8 _10[8];
     SlotState* mStates;  // 0x18
 
-    u32 Find(const Key818094* key) const;  // 0x7100818094
+    u32 Find(const Key* key) const __asm__("_ZNK14KeySlots8180944FindEPK9Key818094");  // 0x7100818094
 };
 
 // 0x7100818094
-u32 KeySlots818094::Find(const Key818094* key) const {  // hot
+u32 KeySlots::Find(const Key* key) const {  // hot
     for (s32 i = 0; i < mCount; i++) {  // count 10000
         if ((mStates[i].mState & 7) == 0) {  // count 10000
             if (mKeys[i].a == key->a) {  // count 10000

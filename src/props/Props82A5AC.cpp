@@ -6,12 +6,12 @@ void Fn_710072A010(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props82A5AC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
+    IdAndGuid mIdGuid08;     // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x10];      // 0x20
-    StreamString mUnk30;  // 0x30
-    IdAndGuid mUnk48;     // 0x48
-    bool mUnk5C;          // 0x5C
+    u8 mUnk20[0x10];         // 0x20
+    StreamString mString30;  // 0x30
+    IdAndGuid mIdGuid48;     // 0x48
+    bool mUnk5C;             // 0x5C
 };
 
 void ReadProps82A5AC(Props82A5AC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710082A5AC");
@@ -27,21 +27,21 @@ void ReadProps82A5AC(Props82A5AC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mIdGuid48 = tmp;
             }
             break;
         case 0xCDEF2DB6:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x8F4DFF63:
             Fn_710072A010(&p->mUnk20, in, scope);
             break;
         case 0xF581DBC1:
-            ReadString(&p->mUnk30, in, scope);
+            ReadString(&p->mString30, in, scope);
             break;
         case 0x1B34551D:
             ReadBool(&p->mUnk5C, in, scope);

@@ -108,6 +108,7 @@ enum Op : uint32_t {
     OpMood,                  // MoodCmd: also
     OpTrail,                 // TrailCmd: also
     OpSky,                   // SkyCmd: also
+    OpLamp,                  // LampCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -122,9 +123,9 @@ const char* const kOpNames[] = {
     "SetStencilMask", "SetLineWidth", "SetPointSize", "SetTexturePool", "SetSamplerPool", "SetRasterizerDiscard",
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
-    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky",
+    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Lamp",
 };
-static_assert(std::size(kOpNames) == OpSky + 1);
+static_assert(std::size(kOpNames) == OpLamp + 1);
 
 struct PatchCmd {
     int size, which;
@@ -1000,6 +1001,12 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             SkyCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Sky(g, c);
+            break;
+        }
+        case OpLamp: {
+            LampCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Lamp(g, c);
             break;
         }
         case OpTrail: {
@@ -1997,6 +2004,10 @@ void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weat
 void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky) {
     const SkyCmd c{view, sky};
     Emit(commands, OpSky, &c, sizeof(c));
+}
+void DrawLamp(NVNcommandBuffer* commands, const WeatherView& view, const biketune::Lamp& lamp) {
+    const LampCmd c{view, lamp};
+    Emit(commands, OpLamp, &c, sizeof(c));
 }
 void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood) {
     const MoodCmd c{view, mood};

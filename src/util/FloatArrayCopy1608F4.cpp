@@ -1,5 +1,5 @@
 // Copy constructor of a heap array of floats {size, capacity, data}. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 #include "memory/Alloc.h"
 
 struct FloatArray1608F4 {
@@ -34,9 +34,6 @@ FloatArray1608F4::FloatArray1608F4(const FloatArray1608F4& o) {
 }
 
 // --- the same for 12-byte elements
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Vec3Array41D078 {
     s32 mSize;          // 0x00

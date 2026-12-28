@@ -1,22 +1,12 @@
 // A 3x3 rotation matrix (rows of three floats) as a quaternion; the same method as RotationToQuat
 // (math/Transform.cpp) for the 3x4 matrices. Names are guesses.
-#include "types.h"
+#include "math/Functions.h"
 #include "util/FastMath.h"
 
 extern const s32 kNextAxis[3];  // 0x71013CE3EC, {1, 2, 0}
 
-struct Rotation113A7C {
-    f32 m[3][3];
-};
-
-struct Quat113A7C {
-    f32 w, x, y, z;
-};
-
-Quat113A7C RotationToQuat113A7C(const Rotation113A7C& m);  // 0x7100113A7C
-
 // 0x7100113A7C
-Quat113A7C RotationToQuat113A7C(const Rotation113A7C& m) {
+Quat RotationToQuat(const Matrix33& m) {
     const f32* r = &m.m[0][0];  // r[row * 3 + column]
     f32 q[3];
     f32 w;

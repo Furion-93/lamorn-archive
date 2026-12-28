@@ -5,6 +5,7 @@
 // "Ausnahme FourCC") and from where they are used.
 #include "types.h"
 #include "game/TypeRegistry.h"
+#include "util/ExitHandler.h"
 #include "util/Guid.h"
 
 // 'ACTV' as a number, first character in the top byte
@@ -67,7 +68,6 @@ struct ComponentType {
 static_assert(sizeof(ComponentType) == 0x28);
 
 // __cxa_atexit
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
 extern u8 gDsoHandle __asm__("g_71017725E0");
 
 // calls the destructor for the object when the program ends

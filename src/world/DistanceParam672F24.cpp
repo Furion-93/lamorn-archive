@@ -29,12 +29,12 @@ f32 GetTargetDistance(NaniteArm* self, EntityWorld* world, const DistanceRange* 
         u32 handle = self->mOwnTarget;
         EntityEntry* table = world->mEntries;
         distance = 0.0f;
-        if (handle == kNoHandle) {
-            EntityBase* targeting = table[self->mTargeting & 0x1FFFF].mEntity;
+        if (handle == kNullHandle) {
+            EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
             targeting->GetTypeId();
             handle = ((Targeting*)targeting)->mTarget;
         }
-        EntityBase* target = handle != kNoHandle ? table[handle & 0x1FFFF].mEntity : nullptr;
+        EntityBase* target = handle != kNullHandle ? table[SlotOf(handle)].mEntity : nullptr;
         if (target && target->mHandle == handle && IsAlive(target)) {
             AiEntity* entity = EntityOf(target);
             if (entity && IsActive(entity)) {

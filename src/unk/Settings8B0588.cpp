@@ -1,7 +1,7 @@
 // Default values of a settings block (offsets, unit scales, ranges and fractions). Names are guesses.
 #include "types.h"
 
-struct Settings8B0588 {
+struct Settings {
     f32 mOffset[3];   // 0x00
     f32 mScale[3];    // 0x0C
     f32 m18;          // 0x18
@@ -17,13 +17,13 @@ struct Settings8B0588 {
     f32 m40;          // 0x40
     u8 mFlag44;       // 0x44
 
-    void Reset();  // 0x71008B0588
+    void Reset() __asm__("_ZN14Settings8B05885ResetEv");  // 0x71008B0588
 };
 
 // m: same stores and values; the original merges them into other 8-byte groups and orders them
 // differently (store merging only)
 // 0x71008B0588
-void Settings8B0588::Reset() {
+void Settings::Reset() {
     mOffset[0] = 0.0f;
     mOffset[1] = 0.0f;
     mOffset[2] = 0.0f;

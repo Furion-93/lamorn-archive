@@ -12,19 +12,19 @@
 #include "types.h"
 
 struct Child {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual u8 IsSet();    // 0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
     virtual void Query(const void* what, bool* changed);  // 0x38
 };
 
 struct Body {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual const f32* LocalBox();  // 0x10: min xyz, max xyz
 };
 

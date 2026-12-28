@@ -2,36 +2,39 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710069AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
+void ReadSharedDirect69AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
 
 struct Props69AE40 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mRef18[0x1];       // 0x18
 };
 
 void ReadProps69AE40(Props69AE40* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AE40");
 
 // 0x710069AE40
-void ReadProps69AE40(Props69AE40* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps69AE40(Props69AE40* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (id) {
-        case 0xA75D6D6E:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0xA75D6D6E:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);
+                    p->mIdGuid00 = tmp;
+                }
+                break;
+            case 0x9628D0E1:
+                ReadSharedDirect69AFC0(&p->mRef18, in, scope);
+                break;
+            default:
+                in.Skip(size);  // count 1000000
+                break;
             }
-            break;
-        case 0x9628D0E1:
-            Fn_710069AFC0(&p->mUnk18, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

@@ -2,24 +2,24 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_710054A960(CInputStream& in) __asm__("Fn_710054A960");
+u32 ReadEnum54A960(CInputStream& in) __asm__("Fn_710054A960");
 
 struct PropsB0FDBC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    IdAndGuid mUnk30;  // 0x30
-    IdAndGuid mUnk44;  // 0x44
-    u32 mUnk58;        // 0x58
-    f32 mUnk5C;        // 0x5C
-    f32 mUnk60;        // 0x60
-    f32 mUnk64;        // 0x64
-    f32 mUnk68;        // 0x68
-    f32 mUnk6C;        // 0x6C
-    bool mUnk70;       // 0x70
-    bool mUnk71;       // 0x71
-    bool mUnk72;       // 0x72
-    bool mUnk73;       // 0x73
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    IdAndGuid mIdGuid30;  // 0x30
+    IdAndGuid mIdGuid44;  // 0x44
+    u32 mEnum58;          // 0x58
+    f32 mUnk5C;           // 0x5C
+    f32 mUnk60;           // 0x60
+    f32 mUnk64;           // 0x64
+    f32 mUnk68;           // 0x68
+    f32 mUnk6C;           // 0x6C
+    bool mUnk70;          // 0x70
+    bool mUnk71;          // 0x71
+    bool mUnk72;          // 0x72
+    bool mUnk73;          // 0x73
 };
 
 void ReadPropsB0FDBC(PropsB0FDBC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B0FDBC");
@@ -35,7 +35,7 @@ void ReadPropsB0FDBC(PropsB0FDBC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0x2436E6F4:
@@ -48,14 +48,14 @@ void ReadPropsB0FDBC(PropsB0FDBC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0x1C6F9DE5:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x835A3B46:
@@ -65,7 +65,7 @@ void ReadPropsB0FDBC(PropsB0FDBC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk44 = tmp;
+                p->mIdGuid44 = tmp;
             }
             break;
         case 0x171BF817:
@@ -78,7 +78,7 @@ void ReadPropsB0FDBC(PropsB0FDBC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk71, in, scope);
             break;
         case 0xF2F90F86:
-            p->mUnk58 = Fn_710054A960(in);
+            p->mEnum58 = ReadEnum54A960(in);
             break;
         case 0xF71F9F0E:
             ReadBool(&p->mUnk72, in, scope);

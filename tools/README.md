@@ -51,7 +51,7 @@ Run them from the root of the repository with the Python of the virtual environm
 |---|---|
 | `coldsearch.py` | Search the `// cold` / `// warm` markers that make a function's block layout match (greedy, CPU only); `--counts` searches exact counts and moves variables to the top of the function; `--loops` tries how often each loop runs, `--list <file>` works through many functions |
 | `refit.py` | Try small source changes on every hand-written function that does not match yet (CPU only) |
-| `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only) |
+| `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only); `--named` only values with names and rare sides, `--entry` only how often the function is called, `--profile` its whole profile from scratch |
 | `blockfit.py` | Search the block counts of functions that have the original's blocks in another order, and write a loop's two tests as one (CPU only; fast in src/lifted, `--find` lists candidates) |
 | `switchfit.py` | Turn trees of `if (id > C)` / `if (id == C)` in hand-written files into the readable `switch` they were (FourCC comments, cases in the original's order), and try which cases are rare (CPU only; `--write` keeps matches, `--closer` also improvements) |
 | `rarefit.py` | Lifted functions with a `ret` before their last block (`Reserve` and the like): marks everything behind it as rare and writes loops with real pointers; `--closer`, then `rewrite.py` |
@@ -63,10 +63,15 @@ Run them from the root of the repository with the Python of the virtual environm
 | `liftmore.py` | Module of `liftfix.py`: `inside`, `outside`, `formed`, `known`, `pin`, `null`, `gives`, `more`, `around`, `lanes`, `swapped` (one kind of remaining difference each) |
 | `liftaim.py` | Module of `liftfix.py`: `aim` varies only the source lines behind the differing instructions (line table of clang); `--where unk,util` also for hand-written code |
 | `liftplace.py` | Module of `liftfix.py`: `placed`, `level`, `climb` (where a block stands in the source, together with its counts) |
+| `liftdirect.py` | Module of `liftfix.py`: `direct` (values written where they are used, not into a variable first) |
+| `liftweb.py` | Module of `liftfix.py`: `natural` (a variable per value instead of one per register, no copies, no barriers) |
+| `liftbias.py` | Module of `liftfix.py`: `bias` (choices and truth values as branches with one side nearly never taken), `entry` (how often the function itself is called) |
+| `liftcount.py` | Module of `liftfix.py` and `propcount.py`: `profile` (the counts of a function guessed from scratch) |
 | `liftconst.py` | Module of `liftfix.py`: `literal`, `vectors`, `thin`, `bare` (constants as numbers, float parameters by value, 32 bit arguments, barriers no longer needed) |
 | `liftforms.py` | Module of `liftfix.py`: `seldom`, `held`, `given`, `flags`, `asflag`, `short`, `equals`, `anchored`, `counted`, `asked`, `slots`, `pointed`, `units`, `outer`, `narrow` (choices as rare branches, loops with one test, flags as `bool`, sums as pointers, alignment of locals) |
 | `lifttype.py` | Module of `liftfix.py`: `typed`, `turned` (registers that hold pointers as pointers, addresses formed once) |
 | `propfit.py` | Find the loop spelling and the case counts that make a property block loader match (CPU only) |
+| `propcount.py` | Match property loaders with counts from random starts, the order of the cases and the spelling of the loop (CPU only, after `propfit.py`) |
 | `sigfit.py` | Fit the argument widths of src/ctor functions (CPU only) |
 | `framefit.py` | Give a generated function's `frame[]` array (tools/gen_ctor.py) the original's place on the stack |
 | `tailsplit.py` | Copy the short join blocks of a src/lifted function into the places that jump to them |
@@ -101,7 +106,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `gen_init.py` | Write the C++ source of a static initializer that only stores constants and ParseGuid results |
 | `initstyle.py` | The readable spelling of those initializers (src/script/InitTags.h): named header constants, registered types, component types. gen_init.py runs it |
 | `gen_bind.py` | Write the functions that register script bindings; the bound functions get the names the scripts use |
-| `gen_arena.py` | Write make_shared-in-an-arena functions whose objects get constant fields (src/shapes/ArenaMakeSharedFields.h) |
+| `gen_arena.py` | Write make_shared-in-an-arena functions whose objects get constant fields (src/shapes/ArenaMakeSharedFields.h); the order the fields are set in comes from data/arena_order.csv |
 | `gen_zstd.py` | Write the zstd decoder sources of src/zstd/ from upstream zstd v1.5.6 (BSD, https://github.com/facebook/zstd) |
 | `lift.py` | Generic fallback of gen_trivial.py: translate a small function instruction by instruction into C++ (registers become variables, branches become gotos), compile it with several return types and keep the first version that matches the original byte for byte |
 | `lift_equal.py` | Keep lifts that do not match byte for byte but behave like the original (status M) |
@@ -146,7 +151,7 @@ Run them from the root of the repository with the Python of the virtual environm
 
 | | |
 |---|---|
-| `ci_check.py` | The checks of a pull request on GitHub, also by hand: nothing private or binary, src/ compiles, port/launcher compiles, its wrapped functions have the names of x86link.py |
+| `ci_check.py` | The checks of a pull request on GitHub, also by hand: nothing private or binary, src/ compiles, port/launcher compiles, its wrapped functions have the names of x86link.py, no include means another file on Windows, what makes a component returns it |
 | `x86check.py` | Checks how much of src/ compiles for x86-64 (the first step towards a native build) |
 | `x86link.py` | Links the x86-64 objects of src/ (tools/x86check.py --obj) with port/ into a Windows or Linux executable |
 | `x86_returns.py` | Writes config/x86_returns_arg.txt: the functions of the original that call something and still have their first argument in x0 at every return (they save and restore it) |
@@ -169,6 +174,7 @@ Run them from the root of the repository with the Python of the virtual environm
 |---|---|
 | `package.py` | Puts the Windows or Linux build together for players: the launcher (port/setup), the program and on Windows its DLLs |
 | `encounter.py` | Encounters of Sol Valley's desert: lists them and their enemies, builds mods with other settings or enemies of other rooms from `config/encounters/*.toml` (`docs/gegner-mods.md`) |
+| `fetch_zstd.py` | Gets zstd's decompressor into toolchains/zstd/: the launcher unpacks .nup packages with it; `package.py` calls it |
 | `appimage.py` | Makes the AppImage of the Linux build for players: launcher (port/setup), mp4, SDL2 and FFmpeg in one file |
 | `flatpak.py` | Makes the Flatpak of the Linux build for players: launcher (port/setup), mp4, SDL2 and FFmpeg in one bundle |
 

@@ -303,7 +303,13 @@ public:
     bool mWasHandheldActive = false;  // 0x20, the first slot in the last step
     s32 mConsoleState = -1;           // 0x24, a ConsoleState
     InputSlots mSlots;         // 0x28
-    u8 mUnk283C[0xA78];        // 0x283C
+    // the last state of each controller; the types are in src/game/InputDevicesBeginStep.cpp
+    struct ControllerStates {
+        u32 mStyles[9];                      // 0x283C
+        u8 mPads[0x2B78 - 0x2860];           // 0x2860
+        u8 mMotionSensors[0x3238 - 0x2B78];  // 0x2B78
+        u8 mMotions[0x32B4 - 0x3238];        // 0x3238
+    } mStates;                               // 0x283C
     // separate members, not arrays: the constructor is unrolled
     InputAxisBlock<33> mAxis0, mAxis1, mAxis2, mAxis3, mAxis4, mAxis5, mAxis6, mAxis7;  // 0x32B4
     InputAxisBlock<20> mAxis8;  // 0x3BD4

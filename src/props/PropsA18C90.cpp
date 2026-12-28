@@ -4,8 +4,8 @@
 
 struct PropsA18C90 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
 };
 
 void ReadPropsA18C90(PropsA18C90* p, CInputStream& in) __asm__("Fn_7100A18C90");
@@ -21,14 +21,14 @@ void ReadPropsA18C90(PropsA18C90* p, CInputStream& in) __asm__("Fn_7100A18C90");
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xEBA386FF:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         default:

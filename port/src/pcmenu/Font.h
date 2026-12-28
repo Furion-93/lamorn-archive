@@ -36,8 +36,8 @@ struct Font {
 Font LoadFont(const std::string& package, int set, const uint8_t* tables);  // UTF-8 path; throws SceneError
 void PackageAt(const std::string& path);                                    // Overlay.cpp: where the game found it
 
-// Symbols.cpp: our signs for Xbox and PlayStation buttons in the game's font
-enum Symbol { kLb, kRb, kLt, kRt, kLs, kRs, kView, kMenu, kCross, kRound, kSquare, kTriangle, kL1, kR1, kL2, kR2, kL3, kR3, kCreate, kOptions, kSymbols };
+// Symbols.cpp: our signs in the game's font: for Xbox and PlayStation buttons, and for settings
+enum Symbol { kLb, kRb, kLt, kRt, kLs, kRs, kView, kMenu, kCross, kRound, kSquare, kTriangle, kL1, kR1, kL2, kR2, kL3, kR3, kCreate, kOptions, kChanged, kNeedsStart, kSymbols };  // the last two stand behind the name of a setting
 char16_t CodeOf(Symbol s);
 std::vector<uint8_t> SymbolPicture(Symbol s);  // 57 x 57 distances
 void AddSymbols(Bytes* font, Bytes* texture, Bytes* about, int set, const uint8_t* tables);  // throws SceneError

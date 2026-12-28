@@ -3,6 +3,9 @@
 // kind: 4/5 map the negative/positive input through the curve of +0x6F0480 (normalised between the
 // value of entry 0x74 and 1), 10/11 add the negative/positive second input. Names are guesses.
 #include "audio/Curve.h"
+#include "game/EntityWorld.h"
+#include "math/Constants.h"
+#include "util/NameHash.h"
 
 struct HashVal {
     u32 mHash;
@@ -19,15 +22,7 @@ bool Accepts(Params* params, const HashVal* hash, Source* source, u32 mode)
     __asm__("Fn_71000592D0");
 const SoundCurve* CurveOf(Source* source, u32 index) __asm__("_Z9InitF1190P8ObjF1190m");
 
-struct ParamWorld {
-    u8 _000000[0x6F0310];
-    u8 mParams[0x6F0480 - 0x6F0310];  // 0x6F0310
-    u8 mSource[1];                    // 0x6F0480
-};
-
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 1e-05
-
-static constexpr u32 kPlaceholderHash = 0x1344B4AA;
+static constexpr u32 kPlaceholderHash = kNoNameHash;
 
 [[gnu::always_inline]] static inline f32 Min(f32 a, f32 b) {
     return a - b >= 0.0f ? b : a;
@@ -46,15 +41,15 @@ static constexpr u32 kPlaceholderHash = 0x1344B4AA;
     return (Min(Max(lo, x), hi) - lo) / (hi - lo);
 }
 
-f32 CurveTerm(ParamWorld* self, const f32* in, u32 kind, const HashVal* hash, Source* source,
+f32 CurveTerm(EntityWorld* self, const f32* in, u32 kind, const HashVal* hash, Source* source,
               u32 mode)
     __asm__("_Z15CurveTerm0F09C0P10Self0F09C0PKfjPK13HashVal0F09C0P12Source0F09C0j");
 
 // 0x71000F09C0
-f32 CurveTerm(ParamWorld* self, const f32* in, u32 kind, const HashVal* hash, Source* source,
+f32 CurveTerm(EntityWorld* self, const f32* in, u32 kind, const HashVal* hash, Source* source,
               u32 mode) {
-    Params* params = (Params*)self->mParams;
-    Source* own = (Source*)self->mSource;
+    Params* params = (Params*)self->mInput;
+    Source* own = (Source*)self->mInputDevices;
     if (hash->mHash == kPlaceholderHash)
         hash = GetHashVal(kind);
     f32 r = Value(params, hash, source, mode);

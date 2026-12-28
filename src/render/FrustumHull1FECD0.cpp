@@ -4,6 +4,8 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 
 struct NearRectangle {
     f32 mLeft;    // 0x00
@@ -24,10 +26,6 @@ struct DepthRange {
     u8 _00[0x1C];
     f32 mNear;  // 0x1C
     f32 mFar;   // 0x20
-};
-
-struct Matrix34 {
-    f32 m[3][4];
 };
 
 struct HullPoints {
@@ -60,8 +58,6 @@ inline AudioVec3 Corner(const Matrix34* view, const Matrix34* world, f32 x, f32 
     return r;
 }
 
-inline f32 Dot(const AudioVec3& a, const AudioVec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-
 inline AudioVec3 PushToPlane(const AudioVec3& p, const AudioVec3& eye, f32 length, const CuttingPlane* plane) {
     AudioVec3 d = {p.x - eye.x, p.y - eye.y, p.z - eye.z};
     AudioVec3 dir = {0.0f, 0.0f, 0.0f};
@@ -70,10 +66,10 @@ inline AudioVec3 PushToPlane(const AudioVec3& p, const AudioVec3& eye, f32 lengt
     AudioVec3 push = {length * dir.x, length * dir.y, length * dir.z};  // not fused into the sum
     AudioVec3 q = {p.x + push.x, p.y + push.y, p.z + push.z};
     AudioVec3 seg = {q.x - p.x, q.y - p.y, q.z - p.z};
-    f32 along = Dot(seg, plane->mNormal);
+    f32 along = vec::Dot(seg, plane->mNormal);
     f32 t = 1.0f;
     if (!(__builtin_fabsf(along) < kParallel)) {
-        t = -(Dot(plane->mNormal, p) - plane->mDistance) / along;
+        t = -(vec::Dot(plane->mNormal, p) - plane->mDistance) / along;
         if (0.0f - t >= 0.0f)
             t = 0.0f;
         if (t - 1.0f >= 0.0f)

@@ -3,6 +3,7 @@
 // announced to the listeners at +0x218 (member function pointers). Names are guesses.
 #include "game/EntityWorld.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 struct Object;
 
@@ -15,34 +16,29 @@ struct ListenerNode {
     void (Listener::*mFunc)(void* arg, Object* obj, s32 value);  // 0x20
 };
 
-struct SlotPtr {
-    void* mPtr;
-    RefCounted* mOwner;
-};
-
 struct Record {
-    u32 mHandle;  // 0x00
+    u32 mHandle;      // 0x00
     u8 _004[0x18 - 0x4];
-    u64 mFlags;   // 0x18
+    u64 mFlags;       // 0x18
     u8 _020[0x188 - 0x20];
-    SlotPtr mSlot;  // 0x188
+    SharedRef mSlot;  // 0x188
 };
 
 struct Object {
     u8 _000[0x140];
-    u32 mLinkHandle;  // 0x140
+    u32 mLinkHandle;           // 0x140
     u8 _144[0x158 - 0x144];
-    u32 mLinked;      // 0x158
+    u32 mLinked;               // 0x158
     u8 _15C[4];
-    SlotPtr mSlots[6];  // 0x160
-    s32 mSlot;        // 0x1C0
-    s32 mUnk1C4;      // 0x1C4
+    SharedRef mSlots[6];       // 0x160
+    s32 mSlot;                 // 0x1C0
+    s32 mUnk1C4;               // 0x1C4
     u8 _1C8[4];
-    s32 mValue;       // 0x1CC
+    s32 mValue;                // 0x1CC
     u8 _1D0[0x218 - 0x1D0];
     ListenerNode* mListeners;  // 0x218
     u8 _220[0x328 - 0x220];
-    s32 mUnk328;      // 0x328
+    s32 mUnk328;               // 0x328
 };
 
 struct Records {
@@ -56,10 +52,10 @@ void SetSlot(Object* self, Records* records, void* arg, s32 slot, s32 value)
 void SetSlot(Object* self, Records* records, void* arg, s32 slot, s32 value) {  // hot
     if (self->mLinked != 0) {
         u32 h = self->mLinkHandle;
-        if (h != 0xFFFFFFFF) {
-            Record* rec = (Record*)records->mTable->mRecords[h & 0x7FF];
+        if (h != kNullHandle) {
+            Record* rec = (Record*)records->mTable->mRecords[RecordSlotOf(h)];
             if (rec && rec->mHandle == h) {
-                SlotPtr* src = (SlotPtr*)((u8*)self->mSlots + (s64)slot * 16);
+                SharedRef* src = (SharedRef*)((u8*)self->mSlots + (s64)slot * 16);
                 if (rec->mSlot.mPtr != src->mPtr) {
                     if (__atomic_sub_fetch(&rec->mSlot.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
                         rec->mSlot.mOwner->Destroy();

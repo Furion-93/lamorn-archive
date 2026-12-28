@@ -6,7 +6,7 @@
 
 AllocSize SkipAllPropertiesHot(CInputStream& in);                                  // 0x71003C1B74
 AllocSize Measure40D6C4(CInputStream& in) __asm__("fn_710040D6C4");               // same code as Fn_71003A5260
-AllocSize MeasureElem369F88(CInputStream& in) __asm__("_Z10Init369F88P9Obj369F88");  // 0x7100369F88
+AllocSize MeasureElem369F88(CInputStream& in) __asm__("_Z18MeasureProps369F88R12CInputStream");  // 0x7100369F88
 
 AllocSize MeasureProps40D3B4(CInputStream& in) __asm__("Fn_710040D3B4");
 

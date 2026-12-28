@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-void Fn_7100A19800(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A19800");
+void ReadArrayA19800(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A19800");
 
 struct PropsA19688 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    u8 mUnk68[0x20];     // 0x68
-    f32 mUnk88;          // 0x88
-    f32 mUnk8C;          // 0x8C
-    bool mUnk90;         // 0x90
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    u8 mArray68[0x20];     // 0x68
+    f32 mUnk88;            // 0x88
+    f32 mUnk8C;            // 0x8C
+    bool mUnk90;           // 0x90
 };
 
 void ReadPropsA19688(PropsA19688* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A19688");
@@ -24,13 +24,13 @@ void ReadPropsA19688(PropsA19688* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x8914459C:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x79647C07:
-            ReadCurveInto(&p->mUnk38, in, scope);
+            ReadCurveInto(&p->mCurve38, in, scope);
             break;
         case 0x35CEAF26:
-            Fn_7100A19800(&p->mUnk68, in, scope);
+            ReadArrayA19800(&p->mArray68, in, scope);
             break;
         case 0x40A58773:
             ReadFloat(&p->mUnk88, in, scope);

@@ -13,9 +13,9 @@ struct Props778F00 {
     u8 _00[0x8];
     u8 mUnk08[0x30];     // 0x08
     StreamCurve mUnk38;  // 0x38
-    u8 mUnk68[0x38];     // 0x68
+    u8 mProps68[0x38];   // 0x68
     StreamCurve mUnkA0;  // 0xA0
-    u8 mUnkD0[0x80];     // 0xD0
+    u8 mPropsD0[0x80];   // 0xD0
     u8 mUnk150[0x30];    // 0x150
     u32 mUnk180;         // 0x180
     f32 mUnk184;         // 0x184
@@ -53,7 +53,7 @@ void ReadProps778F00(Props778F00* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xD526C084:
-            ReadProps5BA474(&p->mUnkD0, in, scope);
+            ReadProps5BA474(&p->mPropsD0, in, scope);
             break;
         case 0x1EE34D65:
             {
@@ -63,7 +63,7 @@ void ReadProps778F00(Props778F00* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xDF66D88C:
-            ReadProps779640(&p->mUnk68, in, scope);
+            ReadProps779640(&p->mProps68, in, scope);
             break;
         case 0x955695C9:
             Fn_71004C7AD8(&p->mUnk08, in, scope);

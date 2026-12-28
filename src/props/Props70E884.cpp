@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710050AAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710050AAD0");
+void ReadArray50AAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710050AAD0");
 void ReadProperties509580(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties509580P16Properties509580R12CInputStreamRK14LooseDataScope");
 void ReadProperties70EC34(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -11,9 +11,9 @@ void ReadProperties70EC34(void* out, CInputStream& in, const LooseDataScope& sco
 struct Props70E884 {
     u8 _00[0x8];
     StreamGuid mTexture;   // 0x08
-    u8 mUnk18[0x20];       // 0x18
-    u8 mUnk38[0x4];        // 0x38
-    u8 mUnk3C[0xC];        // 0x3C
+    u8 mArray18[0x20];     // 0x18
+    u8 mProps38[0x4];      // 0x38
+    u8 mProps3C[0xC];      // 0x3C
     StreamGuid mMaterial;  // 0x48
     f32 mUnk58;            // 0x58
     f32 mUnk5C;            // 0x5C
@@ -38,7 +38,7 @@ void ReadProps70E884(Props70E884* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x9CCCB031:
-            ReadProperties70EC34(&p->mUnk3C, in, scope);
+            ReadProperties70EC34(&p->mProps3C, in, scope);
             break;
         case 0xF32F06A2:  // ImageWidget.Image.Texture
             {
@@ -48,7 +48,7 @@ void ReadProps70E884(Props70E884* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xC855B207:
-            ReadProperties509580(&p->mUnk38, in, scope);
+            ReadProperties509580(&p->mProps38, in, scope);
             break;
         case 0x1A0C1D95:
             ReadLongValue(&p->mUnk60, in, scope);
@@ -88,7 +88,7 @@ void ReadProps70E884(Props70E884* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk78, in, scope);
             break;
         case 0x38B5ED9F:
-            Fn_710050AAD0(&p->mUnk18, in, scope);
+            ReadArray50AAD0(&p->mArray18, in, scope);
             break;
         case 0xB498904F:
             ReadBool(&p->mUnk7D, in, scope);

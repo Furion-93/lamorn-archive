@@ -13,7 +13,7 @@ extern u32 gMessageNone __asm__("g_71019BD7B8"), gMessageActv __asm__("g_71019BD
 extern bool gRegistered __asm__("g_71019BD81C");
 extern TypeHashAndId g_71019BD7E0, g_71019BD7F4, g_71019BD808;
 void Make_7100C99F20(void*) __asm__("Fn_7100C99F20");
-void Layout_7100C9A040(void*) __asm__("_Z10InitC9A040P9ObjC9A040");
+void Layout_7100C9A040(void*) __asm__("_Z18MeasurePropsC9A040R12CInputStream");
 
 // 0x71011BD9D0
 void Init_011BD9D0() {

@@ -4,31 +4,31 @@
 
 struct PropsC85D9C {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamCurve mUnk68;  // 0x68
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamCurve mCurve68;  // 0x68
 };
 
 void ReadPropsC85D9C(PropsC85D9C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C85D9C
-void ReadPropsC85D9C(PropsC85D9C* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadPropsC85D9C(PropsC85D9C* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadShortRareSelect(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0x5865942B:
+            ReadCurveInto(&p->mCurve68, in, scope);  // count 502108103
+            break;
         case 0x6D527A9F:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0xD7A45EDB:
-            ReadCurveInto(&p->mUnk38, in, scope);
-            break;
-        case 0x5865942B:
-            ReadCurveInto(&p->mUnk68, in, scope);
+            ReadCurveInto(&p->mCurve38, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10000000
             break;
         }
     }

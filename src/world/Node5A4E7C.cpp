@@ -3,10 +3,10 @@
 // callback calls fn_7100C29A08 on the node, and the list (108-byte entries) gets room for the count at
 // +0x18 of the node's info. Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 extern u8 vt_71017BDA60[] __asm__("g_71017BDA60");
 extern u8 vt_71017D2350[] __asm__("g_71017D2350");

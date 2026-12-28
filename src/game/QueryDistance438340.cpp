@@ -1,9 +1,10 @@
 // build-flags: -fno-builtin
-// Builds an 8-entry query (type 0x9B5B6527: two empty slots, a table value picked by kind, index + 1,
-// the descriptor's id, a nested 0x9B5B6527 reference), lets the owner's delegate rewrite it, looks up
-// the matching object and returns the length of the 2D vector the object reports, 0 when there is
-// none. M: the delegate call is laid out before the empty-delegate copy (the original has it the other
-// way round); -fno-builtin keeps the entry copies as loops. Names are guesses.
+// How far a clip moves a character over the ground, 0 when there is no such clip. The clip is looked up in the table
+// 0x9B5B6527 (see anim/BindSlots1110AA0.cpp) with 8 values: two empty ones, one picked by kind, index + 1, the
+// descriptor's id, a nested reference; the owner's delegate may rewrite them. Names are guesses.
+// M: the delegate call is laid out before
+// the empty-delegate copy (the original has it the other way round); -fno-builtin keeps the entry copies as loops.
+#include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 
 struct QueryEntry {
@@ -26,44 +27,13 @@ struct QueryList {
 };
 
 struct QueryTarget;
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual u32 Report(Query* out, void* world, u64 flags);  // +0x78
-};
-
-struct ObjectTable {
-    u8 _00[0x3C];
-    u16 mCount;         // 0x3C
-    u8 _3E[0x48 - 0x3E];
-    Object** mObjects;  // 0x48
-};
-
-struct World {
-    u8 _00[8];
-    ObjectTable* mTable;  // 0x08
-};
-
 struct Owner {
     u8 _00[8];
-    World* mWorld;              // 0x08
+    AnimatedCharacter* mCharacter;                                   // 0x08
     u8 _10[0x748 - 0x10];
-    QueryTarget* mTarget;       // 0x748
+    QueryTarget* mTarget;                                            // 0x748
     Query (QueryTarget::*mRewrite)(void* self, const Query* query);  // 0x750
-    void* mExtra;                     // 0x760
+    void* mExtra;                                                    // 0x760
 };
 
 extern const u32 kKindValues[] __asm__("g_71013CFB18");  // 0x71013CFB18
@@ -74,7 +44,7 @@ f32 QueryDistance(void* self, Owner* owner, const u32* desc, s32 index, s32 kind
 
 // 0x7100438340
 f32 QueryDistance(void* self, Owner* owner, const u32* desc, s32 index, s32 kind) {
-    World* world = owner->mWorld;
+    AnimatedCharacter* character = owner->mCharacter;
     Query out;
     Query query;
     query.mId = 0x9B5B6527;
@@ -112,18 +82,20 @@ f32 QueryDistance(void* self, Owner* owner, const u32* desc, s32 index, s32 kind
     }
     list.mUnk00 = 0;
     u64 handle = FindQuery(owner, self, &list, &query);
-    s32 slot = (s32)(handle >> 32);
-    if (slot == -1 || (s64)handle < 0)
+    s32 clip = (s32)(handle >> 32);
+    if (clip == -1 || (s64)handle < 0)
         return 0.0f;
-    ObjectTable* table = world->mTable;
-    if (table->mCount <= slot)
+    const CharacterAsset* asset = character->mAsset;
+    if (asset->mNumClips <= clip)
         return 0.0f;
-    Object* obj = table->mObjects[slot];
-    if (!obj)
+    CharacterAsset::Clip* data = asset->mClips[clip];
+    if (!data)
         return 0.0f;
-    if (!(obj->Report(&out, world, 0) & 5))
+    if (!(data->GetRootMotion((ClipMotion*)&out, character, nullptr) &
+          (AnimatedCharacter::Pose::kRootRotates | AnimatedCharacter::Pose::kRootMoves)))
         return 0.0f;
-    f32 x = __builtin_bit_cast(f32, out.mEntries[1].mValue);
-    f32 y = __builtin_bit_cast(f32, out.mEntries[2].mValue);
-    return FastSqrt(y * y + x * x);
+    // the same memory as the query
+    f32 x = ((const ClipMotion*)&out)->mMovement[0];
+    f32 z = ((const ClipMotion*)&out)->mMovement[2];
+    return FastSqrt(z * z + x * x);
 }

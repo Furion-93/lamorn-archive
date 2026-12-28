@@ -3,36 +3,36 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCC459C {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
-    f32 mUnk28;        // 0x28
-    f32 mUnk2C;        // 0x2C
-    f32 mUnk30;        // 0x30
-    f32 mUnk34;        // 0x34
-    f32 mUnk38;        // 0x38
-    f32 mUnk3C;        // 0x3C
-    f32 mUnk40;        // 0x40
-    f32 mUnk44;        // 0x44
-    f32 mUnk48;        // 0x48
-    f32 mUnk4C;        // 0x4C
-    f32 mUnk50;        // 0x50
-    f32 mUnk54;        // 0x54
-    f32 mUnk58;        // 0x58
-    f32 mUnk5C;        // 0x5C
-    f32 mUnk60;        // 0x60
-    f32 mUnk64;        // 0x64
-    f32 mUnk68;        // 0x68
-    f32 mUnk6C;        // 0x6C
-    f32 mUnk70;        // 0x70
-    f32 mUnk74;        // 0x74
-    bool mUnk78;       // 0x78
-    bool mUnk79;       // 0x79
-    bool mUnk7A;       // 0x7A
-    bool mUnk7B;       // 0x7B
-    bool mUnk7C;       // 0x7C
-    bool mUnk7D;       // 0x7D
-    bool mUnk7E;       // 0x7E
-    bool mUnk7F;       // 0x7F
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
+    f32 mUnk28;           // 0x28
+    f32 mUnk2C;           // 0x2C
+    f32 mUnk30;           // 0x30
+    f32 mUnk34;           // 0x34
+    f32 mUnk38;           // 0x38
+    f32 mUnk3C;           // 0x3C
+    f32 mUnk40;           // 0x40
+    f32 mUnk44;           // 0x44
+    f32 mUnk48;           // 0x48
+    f32 mUnk4C;           // 0x4C
+    f32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    f32 mUnk58;           // 0x58
+    f32 mUnk5C;           // 0x5C
+    f32 mUnk60;           // 0x60
+    f32 mUnk64;           // 0x64
+    f32 mUnk68;           // 0x68
+    f32 mUnk6C;           // 0x6C
+    f32 mUnk70;           // 0x70
+    f32 mUnk74;           // 0x74
+    bool mUnk78;          // 0x78
+    bool mUnk79;          // 0x79
+    bool mUnk7A;          // 0x7A
+    bool mUnk7B;          // 0x7B
+    bool mUnk7C;          // 0x7C
+    bool mUnk7D;          // 0x7D
+    bool mUnk7E;          // 0x7E
+    bool mUnk7F;          // 0x7F
 };
 
 void ReadPropsCC459C(PropsCC459C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CC459C");
@@ -63,7 +63,7 @@ void ReadPropsCC459C(PropsCC459C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0x57B67A88:
@@ -85,7 +85,7 @@ void ReadPropsCC459C(PropsCC459C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x4DBBD366:

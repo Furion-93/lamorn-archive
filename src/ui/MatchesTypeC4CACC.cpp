@@ -22,7 +22,7 @@ struct ReferenceComponent : CEntityComponent {
 [[gnu::always_inline]] static inline bool IsReferredTo(ReferenceComponent* self, u32 state, const u32* reference) {
     ComponentDef* def = self->mDef;
     FilteredConnectionQuery query;
-    query.mList = (ConnectionList*)((u8*)def + 0x20);
+    query.mList = def->GetConnections();
     *(u64*)&query.mState = (u64)kFilterReference << 32 | state;
     Connection* c = def->connections;
     Connection* e = c + def->numConnections;

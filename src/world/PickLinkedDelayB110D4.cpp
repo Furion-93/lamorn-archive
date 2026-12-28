@@ -9,9 +9,9 @@ void StartRetreat(VarmisMotion* self,
 // 0x7100B110D4
 void StartRetreat(VarmisMotion* self, EntityWorld* world) {
     u32 h = self->mVarmis;
-    if (h == kNoHandle)
+    if (h == kNullHandle)
         return;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
     if (!e || e->mHandle != h || !IsAlive(e))
         return;
     if (e->GetTypeId() != kVarmisClass)

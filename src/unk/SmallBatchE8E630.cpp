@@ -1,16 +1,18 @@
 // Small functions with several callers from the next.py list. Names are guesses.
+#include "math/Types.h"
 #include "ui/Component.h"
 #include "util/DefaultId20.h"
 
 // src/unk/SmallBatch2E794C.cpp
 // a u32 passed as a one-word struct (a 64-bit register)
-struct Word578484 {
+struct Word {
     u32 value;
 };
 
 struct Record578484 {
     u32 mA, mB, mC, mD, mE;
-    Record578484(const u32& a, const u32& b, const u32& c, Word578484 d, u32 e);  // 0x7100578484
+    Record578484(const u32& a, const u32& b, const u32& c, Word d, u32 e)
+        __asm__("_ZN12Record578484C1ERKjS1_S1_10Word578484j");  // 0x7100578484
 };
 
 u32 CurrentId() __asm__("Fn_71011DCEB4");
@@ -20,12 +22,8 @@ Record578484 MakeDefault() __asm__("_Z17MakeDefaultE8E630v");  // 0x7100E8E630
 // 0x7100E8E630: the default ids, the current id last
 Record578484 MakeDefault() {
     const u32& def = kDefaultId20.w[0];
-    return Record578484(def, def, def, Word578484{0}, CurrentId());
+    return Record578484(def, def, def, Word{0}, CurrentId());
 }
-
-struct Vec2 {
-    f32 x, y;
-};
 
 Vec2 Scale(const Vec2* v, const f32* s) __asm__("_Z11Scale85D7B0PK11Vec2_85D7B0PKf");
 // 0x710085D7B0
@@ -86,18 +84,18 @@ struct Slot {
     u8 _24[4];
 };
 
-struct TableE4114C {
+struct Table {
     u8 mActive;  // 0x00
     u8 _01[0xF];
     Slot mSlots[1];  // 0x10, more follow past mId
     u8 _38[0x48];
     s32 mId;     // 0x80
 
-    bool HasItems(s32 index) const;  // 0x7100E4114C
+    bool HasItems(s32 index) const __asm__("_ZNK11TableE4114C8HasItemsEi");  // 0x7100E4114C
 };
 
 // 0x7100E4114C
-bool TableE4114C::HasItems(s32 index) const {
+bool Table::HasItems(s32 index) const {
     s32 id = mId;
     if (!mActive || id == -1)
         return false;

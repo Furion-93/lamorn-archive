@@ -1,10 +1,11 @@
 // Makes a ray from the camera of the main view straight ahead. What it is for is not known. Names are guesses.
 #include "camera/View.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
 
 struct HashedObject;
-struct HandleSource120764 {
-    HashedObject* Resolve(ObjectTable* world) const;  // 0x7100120764
+struct HandleSource {
+    HashedObject* Resolve(EntityWorld* world) const
+        __asm__("_ZNK18HandleSource1207647ResolveEP11ObjectTable");  // 0x7100120764
 };
 u64 GetDirector(const MainView* view) __asm__("Fn_71005DD790");  // 0x71005DD790
 
@@ -23,13 +24,13 @@ struct CameraRay {
 };
 
 void SetRayFromCamera(CameraRay* ray,
-                      ObjectTable* world) __asm__("_Z19AimFromSourceA566FCP9AimA566FCP11ObjectTable");  // 0x7100A566FC
+                      EntityWorld* world) __asm__("_Z19AimFromSourceA566FCP9AimA566FCP11ObjectTable");  // 0x7100A566FC
 
 // 0x7100A566FC
-void SetRayFromCamera(CameraRay* ray, ObjectTable* world) {
-    const HandleSource120764* director = (const HandleSource120764*)GetDirector(MainViewOf(world));
+void SetRayFromCamera(CameraRay* ray, EntityWorld* world) {
+    const HandleSource* director = (const HandleSource*)GetDirector(MainViewOf(world));
     HashedObject* camera = director->Resolve(world);
-    const Matrix34* m = *(const Matrix34**)((u8*)camera + 0x38);
+    const Matrix34* m = (const Matrix34*)((CameraEntity*)camera)->mTransform;
     f32 forwardX = m->m[0][2], x = m->m[0][3];
     f32 forwardY = m->m[1][2], y = m->m[1][3];
     f32 forwardZ = m->m[2][2], z = m->m[2][3];

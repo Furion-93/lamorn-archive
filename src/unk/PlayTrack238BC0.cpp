@@ -3,9 +3,9 @@
 // states (kinds 1-3, on/off messages 4-12, pulses 2/3 at most every 5 frames, each with the refresh of
 // slots 1, 13, 14 and 15). Events away from the time only update the state while `quiet`. Message 16
 // ends a step that passed over any event. Names are guesses.
+#include "math/Constants.h"
 #include "types.h"
 
-extern const f32 kEps __asm__("kEps238BC0");           // 0x71013BEEAC, 1e-5
 extern u32 gFrame __asm__("g_7101850DC8");  // 0x7101850DC8
 
 struct DelegateNodeUUP;
@@ -22,7 +22,7 @@ struct TrackEvent {
     u32 mId;      // 0x0C
 };
 
-struct Track238BC0 {
+struct Track {
     u32 mCount;           // 0x00
     TrackEvent* mEvents;  // 0x08
 };
@@ -35,7 +35,7 @@ struct TrackState {
     u32 mNext;       // 0x38
 };
 
-struct TrackPlayer238BC0 {
+struct TrackPlayer {
     DelegateListUUP mListeners;  // 0x00
     u8 mUnk08[0x20];
     TrackState mState;           // 0x28
@@ -62,11 +62,12 @@ struct TrackPlayer238BC0 {
         Refresh(15);
     }
 
-    void Play(const Track238BC0* track, f32 time, u32 quiet);  // 0x7100238BC0
+    void Play(const Track* track, f32 time, u32 quiet)
+        __asm__("_ZN17TrackPlayer238BC04PlayEPK11Track238BC0fj");  // 0x7100238BC0
 };
 
 // M: equiv EQUAL at 100 % / 100 % (104 inputs)
-[[gnu::always_inline]] inline void TrackPlayer238BC0::SetLevel(f32 level, bool notify) {
+[[gnu::always_inline]] inline void TrackPlayer::SetLevel(f32 level, bool notify) {
     f32 old = mState.mLevel;
     mState.mLevel = level;
     if (!notify)
@@ -83,7 +84,7 @@ struct TrackPlayer238BC0 {
     Refresh(15);
 }
 
-[[gnu::always_inline]] inline void TrackPlayer238BC0::SetStateB(u32 state, bool notify) {
+[[gnu::always_inline]] inline void TrackPlayer::SetStateB(u32 state, bool notify) {
     u32 old = mState.mStateB;
     mState.mStateB = state;
     if (!notify)
@@ -97,7 +98,7 @@ struct TrackPlayer238BC0 {
     PulseB();
 }
 
-[[gnu::always_inline]] inline void TrackPlayer238BC0::SetStateC(u32 state, bool notify) {
+[[gnu::always_inline]] inline void TrackPlayer::SetStateC(u32 state, bool notify) {
     u32 old = mState.mStateC;
     mState.mStateC = state;
     if (!notify)
@@ -116,14 +117,14 @@ struct TrackPlayer238BC0 {
 }
 
 // 0x7100238BC0
-void TrackPlayer238BC0::Play(const Track238BC0* track, f32 time, u32 quiet) {
+void TrackPlayer::Play(const Track* track, f32 time, u32 quiet) {
     u32 next = mState.mNext;
     bool isStateSilentlySet = false;
     for (; next < track->mCount; ++next) {
         const TrackEvent& e = track->mEvents[next];
         if (e.mTime > time)
             break;
-        bool notify = __builtin_fabsf(e.mTime - time) < kEps || !quiet;
+        bool notify = __builtin_fabsf(e.mTime - time) < kEpsilon || !quiet;
         switch (e.mKind) {
         case 0:
             if (notify)

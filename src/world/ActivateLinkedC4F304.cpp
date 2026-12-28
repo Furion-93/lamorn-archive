@@ -1,26 +1,26 @@
 // A component starts: it looks up the object that it is linked to, passes the default value to it when it is there, and
 // tells its own handler whether it is ready: active and linked. When it is active, a listener of its entity's scene
 // hears of it. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "world/FirstLinked.h"
 
 static constexpr u32 kLinkType = 0x25D40AC3;
-static constexpr u32 kLinkedClass = 0xC04D4753;
 extern u32 g_7101967864;  // 0x7101967864, 0xD264B925, the kind of the link
 extern u8 g_71013CB294;   // 0x71013CB294, the default value
 
 struct ReadyHandler {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void OnReady(void* slot, bool isReady);  // +0x10
 };
 
 struct StartListener {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual void OnStarted(void* objects, void* component, s32 arg);  // +0x30
 };
 
@@ -42,7 +42,7 @@ struct EntityScene {
 };
 
 struct LinkedStarter : LinkEntityFL {
-    void Start(LinkWorldFL* world) __asm__("_Z20ActivateLinkedC4F304P11OwnerC4F304P11LinkWorldFL");  // 0x7100C4F304
+    void Start(EntityWorld* world) __asm__("_Z20ActivateLinkedC4F304P11OwnerC4F304P11LinkWorldFL");  // 0x7100C4F304
 
     bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
 
@@ -55,26 +55,27 @@ struct LinkedStarter : LinkEntityFL {
     u32 mLinked;  // 0xA0, -1 for none
 };
 
-void ResolveHandles(LinkedStarter* self, LinkWorldFL* world)
+void ResolveHandles(LinkedStarter* self, EntityWorld* world)
     __asm__("_ZN12GuidRefOwner14ResolveHandlesEP11GuidIdWorld");
-void PassValue(LinkEntityFL* target, LinkWorldFL* world, s32 mode, const void* value) __asm__("Fn_7100593DFC");
+void PassValue(LinkEntityFL* target, EntityWorld* world, s32 mode, const void* value) __asm__("Fn_7100593DFC");
 
 // 0x7100C4F304
-void LinkedStarter::Start(LinkWorldFL* world) {
+void LinkedStarter::Start(EntityWorld* world) {
     ResolveHandles(this, world);
     u32 handle = FindFirstLinkedHandle(this, world, g_7101967864, kLinkType);
     mLinked = handle;
-    if (handle != 0xFFFFFFFF) {
-        LinkEntityFL* linked = world->mSlots[handle & 0x1FFFF].mObject;
-        if (linked && linked->mId == handle && (linked->mFlags & 6) == 2 && linked->GetTypeId() == kLinkedClass) {
+    if (handle != kNullHandle) {
+        LinkEntityFL* linked = (LinkEntityFL*)world->mEntries[SlotOf(handle)].mEntity;
+        if (linked && linked->mId == handle && IsAlive(linked) &&
+            linked->GetTypeId() == kTypeCurveTargetDriver) {
             PassValue(linked, world, 1, &g_71013CB294);
             if (mHandler)
-                mHandler->OnReady(mHandlerSlot, IsActive() & (mLinked != 0xFFFFFFFF));
+                mHandler->OnReady(mHandlerSlot, IsActive() & (mLinked != kNullHandle));
         }
     }
     if (!IsActive())
         return;
     StartListener* listener = mEntity->mCalls->mData->mOwner->mListener;
     TAIL_NEXT();
-    listener->OnStarted(world->mObjects, this, 0);
+    listener->OnStarted(world->mObjectTable, this, 0);
 }

@@ -221,7 +221,7 @@ void BackupSave(const stdfs::path& host) {
     last += ".last";
     stdfs::create_directories(copy.parent_path(), ec);
     if (!stdfs::exists(first, ec)) stdfs::copy_file(host, first, ec);
-    if (!ec) stdfs::copy_file(host, last, stdfs::copy_options::overwrite_existing, ec);
+    if (!ec) port::saves::CopyOver(host, last, ec);
     if (!ec) port::saves::KeepDated(host, copy.parent_path(), ec);
     if (ec) std::fprintf(stderr, "[port] fs: no backup of the save file: %s\n", ec.message().c_str());
 }

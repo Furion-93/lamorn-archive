@@ -6,15 +6,13 @@ extern const u8 kHudEntryListVtable[] __asm__("g_71017D1830");  // 0x71017D1830
 void OnSignal() __asm__("Fn_710029C738");                       // 0x710029C738
 
 struct alignas(64) HudEntryList : Component {
-    explicit HudEntryList(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
-        vtable = kHudEntryListVtable;
-    }
+    explicit HudEntryList(ComponentCreateDesc* desc) : Component(desc, kHudEntryListVtable), mListener(this, OnSignal) {}
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;  // 0x40
     ComponentArray mUnk80;        // 0x80
     ComponentArray mUnk90;        // 0x90
-    u32 mUnkA0 = kNoHandle;       // 0xA0
+    u32 mUnkA0 = kNullHandle;     // 0xA0
     u32 mUnkA4 = 0;               // 0xA4
     bool mUnkA8 = false;          // 0xA8
     bool mUnkA9 = false;          // 0xA9, an entry was applied
@@ -33,5 +31,5 @@ HudEntryList* CreateHudEntryList(ComponentCreateDesc* desc)
 
 // 0x7100BBCF00
 HudEntryList* CreateHudEntryList(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(HudEntryList))) HudEntryList(desc);
+    return new (ComponentAlloc(desc->arena, sizeof(HudEntryList))) HudEntryList(desc);  // count 100000 // inline ComponentAlloc
 }

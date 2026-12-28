@@ -2,6 +2,7 @@
 // arrays of 0xD8-byte records with two heap buffers each, loose heap buffers and a shared reference.
 // Names are guesses.
 #include "util/Heap.h"
+#include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 
 namespace {
@@ -9,12 +10,6 @@ namespace {
 struct HeapPtr {
     void* mPtr;
     ~HeapPtr() { HeapFree(mPtr); }
-};
-
-class OwnedObject {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08, deleting destructor
 };
 
 struct OwnedPtr {

@@ -20,9 +20,9 @@ void AudioEngine::RecycleSounds() {
             s->mFlags = flags;
         }
         if ((flags & Sound::kStopping) && (!s->mSource.mPtr || !s->mSource->IsPlaying())) {
-            s->unk30 = 0;
+            s->mVoiceHeapCount = 0;
             s->mVoiceCount = 0;
-            s->unk10 = 0;
+            s->mVoiceInlineCount = 0;
             s->~Sound();
             new (s) Sound();
         }

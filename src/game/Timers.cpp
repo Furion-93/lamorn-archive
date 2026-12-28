@@ -3,6 +3,7 @@
 #include "game/DeferredRelease.h"
 #include "game/EngineServices.h"
 #include "main/GameSystem.h"
+#include "main/TickInfo.h"
 
 namespace nn::os {
 struct Tick {
@@ -10,17 +11,6 @@ struct Tick {
 };
 Tick GetSystemTick();
 }  // namespace nn::os
-
-// system tick frequency (0x710182A040, see GameSystem.cpp)
-struct TickInfo {
-    s64 frequency;        // 0x00
-    s64 ticksPerUsec;     // 0x08
-    f32 secondsPerTick;   // 0x10
-
-    f32 ToSeconds(s64 ticks) const { return (f32)ticks * secondsPerTick; }
-};
-extern TickInfo gTickInfo;  // 0x710182A040
-
 
 // 0x710018FBF0: let the timers run while the step has time left, then report the rest
 void UpdateTimers(u64 start, EventQueue& queue, EventDispatcher& dispatcher, THandle<TimerData>& timers,

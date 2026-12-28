@@ -7,16 +7,17 @@ struct HeapObject;
 
 void DestroyOwned(HeapObject** self) __asm__("Fn_71008E35B8");  // --- 0x71008E35B8
 
-struct OwnedPtrArray1CA8B8 {
+struct OwnedPtrArray {
     s32 mCount;           // 0x00
     s32 mCapacity;        // 0x04
     HeapObject** mData;   // 0x08
 
-    HeapObject** Erase(HeapObject** first, HeapObject** last);  // 0x71001CA8B8
+    HeapObject** Erase(HeapObject** first, HeapObject** last)
+        __asm__("_ZN19OwnedPtrArray1CA8B85EraseEPP10HeapObjectS2_");  // 0x71001CA8B8
 };
 
 // 0x71001CA8B8
-HeapObject** OwnedPtrArray1CA8B8::Erase(HeapObject** first, HeapObject** last) {
+HeapObject** OwnedPtrArray::Erase(HeapObject** first, HeapObject** last) {
     if (first == last)
         return first;
     for (HeapObject** it = first; it != last; ++it)

@@ -6,20 +6,20 @@ void ReadProps11CEBA0(void* out, CInputStream& in, const LooseDataScope& scope) 
 
 struct PropsFC8164 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0xD8];      // 0x20
-    StreamGuid mUnkF8;    // 0xF8
-    StreamGuid mUnk108;   // 0x108
-    f32 mUnk118;          // 0x118
-    f32 mUnk11C;          // 0x11C
-    f32 mUnk120;          // 0x120
-    f32 mUnk124;          // 0x124
-    bool mUnk128;         // 0x128
-    bool mUnk129;         // 0x129
-    bool mUnk12A;         // 0x12A
-    bool mUnk12B;         // 0x12B
-    bool mUnk12C;         // 0x12C
-    bool mUnk12D;         // 0x12D
+    StreamString mString08;  // 0x08
+    u8 mProps20[0xD8];       // 0x20
+    StreamGuid mAssetF8;     // 0xF8
+    StreamGuid mAsset108;    // 0x108
+    f32 mUnk118;             // 0x118
+    f32 mUnk11C;             // 0x11C
+    f32 mUnk120;             // 0x120
+    f32 mUnk124;             // 0x124
+    bool mUnk128;            // 0x128
+    bool mUnk129;            // 0x129
+    bool mUnk12A;            // 0x12A
+    bool mUnk12B;            // 0x12B
+    bool mUnk12C;            // 0x12C
+    bool mUnk12D;            // 0x12D
 };
 
 void ReadPropsFC8164(PropsFC8164* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FC8164");
@@ -41,7 +41,7 @@ void ReadPropsFC8164(PropsFC8164* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk108 = tmp;
+                p->mAsset108 = tmp;
             }
             break;
         case 0x63D62C9D:
@@ -66,17 +66,17 @@ void ReadPropsFC8164(PropsFC8164* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnkF8 = tmp;
+                p->mAssetF8 = tmp;
             }
             break;
         case 0xECE342C5:
             ReadBool(&p->mUnk129, in, scope);
             break;
         case 0x34346AB9:
-            ReadProps11CEBA0(&p->mUnk20, in, scope);
+            ReadProps11CEBA0(&p->mProps20, in, scope);
             break;
         case 0xDFE18900:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x72A7152C:
             ReadBool(&p->mUnk12A, in, scope);

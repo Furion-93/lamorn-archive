@@ -9,8 +9,8 @@
 struct AppResUnk90Source;
 
 // AssetPayload built around an existing object
-struct Payload9127B4 {
-    explicit Payload9127B4(IObject* object) : mObject(object), mState(0), mResult(0), mError(0) {}
+struct Payload {
+    explicit Payload(IObject* object) : mObject(object), mState(0), mResult(0), mError(0) {}
     static void* operator new(size_t, void* where) { return where; }
 
     IObject* mObject;
@@ -36,7 +36,7 @@ void InitAppResUnk90(AppResUnk90* self, AppResUnk90Source* source, const AssetKe
     }
     AssetPayload* payload;
     if (source) {
-        Payload9127B4* p = new (operator new(0x10, "NA(0)", nullptr)) Payload9127B4((IObject*)source);
+        Payload* p = new (operator new(0x10, "NA(0)", nullptr)) Payload((IObject*)source);
         p->mResult = 1;
         p->mError = 0;
         p->mState = 8;

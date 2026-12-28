@@ -9,12 +9,12 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props6BD494 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x48];  // 0x30
-    bool mUnk78;      // 0x78
-    bool mUnk79;      // 0x79
-    bool mUnk7A;      // 0x7A
-    bool mUnk7B;      // 0x7B
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x48];  // 0x30
+    bool mUnk78;        // 0x78
+    bool mUnk79;        // 0x79
+    bool mUnk7A;        // 0x7A
+    bool mUnk7B;        // 0x7B
 };
 
 void ReadProps6BD494(Props6BD494* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,10 +27,10 @@ void ReadProps6BD494(Props6BD494* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x520B4D18:
-            ReadProps6BD980(&p->mUnk08, in, scope);
+            ReadProps6BD980(&p->mProps08, in, scope);
             break;
         case 0x8558AD1F:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);
+            ReadProps6BD6D0(&p->mProps30, in, scope);
             break;
         case 0xA6160B0E:
             ReadBool(&p->mUnk78, in, scope);

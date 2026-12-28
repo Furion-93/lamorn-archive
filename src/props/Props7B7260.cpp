@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100544670(CInputStream& in) __asm__("Fn_7100544670");
+u32 ReadEnum544670(CInputStream& in) __asm__("Fn_7100544670");
 void ReadProperties45CF6C(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties45CF6CP16Properties45CF6CR12CInputStream");
 
 struct Props7B7260 {
     u8 _00[0x8];
-    u8 mUnk08[0x4];  // 0x08
-    u32 mUnk0C;      // 0x0C
-    bool mUnk10;     // 0x10
+    u8 mProps08[0x4];  // 0x08
+    u32 mEnum0C;       // 0x0C
+    bool mUnk10;       // 0x10
 };
 
 void ReadProps7B7260(Props7B7260* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B7260");
@@ -23,10 +23,10 @@ void ReadProps7B7260(Props7B7260* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 3333
         switch (id) {  // count 3333
         case 0xEB9C55CC:
-            ReadProperties45CF6C(&p->mUnk08, in, scope);  // count 3333
+            ReadProperties45CF6C(&p->mProps08, in, scope);  // count 3333
             break;  // count 3333
         case 0x62C8F3D2:
-            p->mUnk0C = Fn_7100544670(in);  // cold
+            p->mEnum0C = ReadEnum544670(in);  // cold
             break;  // cold
         case 0xA6BFF7F7:
             ReadBool(&p->mUnk10, in, scope);  // cold

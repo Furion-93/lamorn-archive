@@ -4,10 +4,10 @@
 
 struct PropsA1BE04 {
     u8 _00[0x8];
-    StreamVec3 mUnk08;    // 0x08
+    StreamVec3 mUnk08;       // 0x08
     u8 _14[0x4];
-    StreamString mUnk18;  // 0x18
-    bool mUnk30;          // 0x30
+    StreamString mString18;  // 0x18
+    bool mUnk30;             // 0x30
 };
 
 void ReadPropsA1BE04(PropsA1BE04* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A1BE04");
@@ -20,7 +20,7 @@ void ReadPropsA1BE04(PropsA1BE04* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1008
         switch (id) {  // count 1008
         case 0x75ADA4BD:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0x0A848C86:
             {

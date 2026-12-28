@@ -7,7 +7,7 @@ void ReadProps8068E4(void* out, CInputStream& in, const LooseDataScope& scope) _
 struct Props80661C {
     u8 _00[0x8];
     StreamVec4 mUnk08;  // 0x08
-    u8 mUnk18[0x30];    // 0x18
+    u8 mProps18[0x30];  // 0x18
     f32 mUnk48;         // 0x48
     f32 mUnk4C;         // 0x4C
     bool mUnk50;        // 0x50
@@ -28,7 +28,7 @@ void ReadProps80661C(Props80661C* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk51 = ReadBoolHot(in);
             break;
         case 0x3B971C52:
-            ReadProps8068E4(&p->mUnk18, in, scope);
+            ReadProps8068E4(&p->mProps18, in, scope);
             break;
         case 0xE68D6FE7:
             ReadBool(&p->mUnk52, in, scope);

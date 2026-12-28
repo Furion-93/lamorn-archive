@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsC9FB8C {
-    StreamString mUnk00;  // 0x00
-    StreamGuid mUnk18;    // 0x18
+    StreamString mString00;  // 0x00
+    StreamGuid mAsset18;     // 0x18
 };
 
 void ReadPropsC9FB8C(PropsC9FB8C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9FB8C");
@@ -17,13 +17,13 @@ void ReadPropsC9FB8C(PropsC9FB8C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x90A59323:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0xFA27FB85:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mAsset18 = tmp;
             }
             break;
         default:

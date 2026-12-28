@@ -11,8 +11,8 @@ struct MaskSet {
     u32 mMaskB;  // 0x14
 };
 
-struct MaskRefs1C6274 {
-    u32 Update(u32 bits, s32 release);  // 0x71001C6274
+struct MaskRefs {
+    u32 Update(u32 bits, s32 release) __asm__("_ZN14MaskRefs1C62746UpdateEji");  // 0x71001C6274
 
     u8 mUnk00[0x30];
     MaskSet* mSet;  // 0x30
@@ -25,7 +25,7 @@ struct MaskRefs1C6274 {
 
 // M: clang puts the release copy of the unswitched loop first and rotates the loops
 // 0x71001C6274
-u32 MaskRefs1C6274::Update(u32 bits, s32 release) {
+u32 MaskRefs::Update(u32 bits, s32 release) {
     MaskSet* set = mSet;
     const u32* masks[3] = {&set->mMaskA, &set->mMaskB, &set->mMaskC};
     mActive = set->mBase;

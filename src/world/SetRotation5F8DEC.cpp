@@ -1,11 +1,7 @@
 // Sylux_RotateToFaceTarget: turns an entity: builds the matrix of the rotation at its position and, unless it equals
 // the current one within FLT_EPSILON, stores it and tells the listeners of the entity. Names are guesses, except that
 // of the script function.
-#include "types.h"
-
-struct Quat {
-    f32 w, x, y, z;
-};
+#include "math/Types.h"
 
 struct Transform {
     f32 m[12];  // 0x00, rows of a 3x4 matrix

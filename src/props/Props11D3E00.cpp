@@ -2,18 +2,18 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71011D4000(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D4000");
-u32 Fn_71011D45C0(CInputStream& in) __asm__("Fn_71011D45C0");
+void ReadArray11D4000(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D4000");
+u32 ReadEnum11D45C0(CInputStream& in) __asm__("Fn_71011D45C0");
 void Fn_71011D4F94(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D4F94");
 
 struct Props11D3E00 {
-    IdAndGuid mUnk00;         // 0x00
+    IdAndGuid mIdGuid00;      // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x20];          // 0x18
+    u8 mArray18[0x20];        // 0x18
     u8 mUnk38[0x88];          // 0x38
     u8 mUnkC0[0x88];          // 0xC0
-    StreamSharedRef mUnk148;  // 0x148
-    u32 mUnk158;              // 0x158
+    StreamSharedRef mRef148;  // 0x148
+    u32 mEnum158;             // 0x158
     f32 mUnk15C;              // 0x15C
     bool mUnk160;             // 0x160
 };
@@ -28,7 +28,7 @@ void ReadProps11D3E00(Props11D3E00* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x88BD4408:
-            Fn_71011D4000(&p->mUnk18, in, scope);  // count 1000
+            ReadArray11D4000(&p->mArray18, in, scope);  // count 1000
             break;  // count 1000
         case 0xA8DC8A4B:
             Fn_71011D4F94(&p->mUnk38, in, scope);  // count 1000
@@ -37,17 +37,17 @@ void ReadProps11D3E00(Props11D3E00* p, CInputStream& in, const LooseDataScope& s
             Fn_71011D4F94(&p->mUnkC0, in, scope);  // count 1000
             break;  // count 1000
         case 0x706C95DD:
-            p->mUnk158 = Fn_71011D45C0(in);  // count 1000
+            p->mEnum158 = ReadEnum11D45C0(in);  // count 1000
             break;  // count 1000
         case 0x33E76A54:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk00 = tmp;  // count 1000
+                p->mIdGuid00 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xA86D9793:
-            ReadSharedRef(&p->mUnk148, in, scope);  // count 1000
+            ReadSharedRef(&p->mRef148, in, scope);  // count 1000
             break;  // count 1000
         case 0x0098DF4B:
             ReadFloat(&p->mUnk15C, in, scope);  // count 1000

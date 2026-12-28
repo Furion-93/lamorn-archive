@@ -4,8 +4,8 @@
 
 struct PropsC52528 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mUnk1C;           // 0x1C
 };
 
 void ReadPropsC52528(PropsC52528* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadPropsC52528(PropsC52528* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xD532EABC:

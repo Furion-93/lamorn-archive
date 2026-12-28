@@ -7,45 +7,45 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsACA820 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    StreamGuid mUnk28;  // 0x28
-    StreamGuid mUnk38;  // 0x38
-    StreamGuid mUnk48;  // 0x48
-    u8 mUnk58[0x8];     // 0x58
-    StreamVec3 mUnk60;  // 0x60
-    StreamVec3 mUnk6C;  // 0x6C
-    IdAndGuid mUnk78;   // 0x78
-    IdAndGuid mUnk8C;   // 0x8C
-    StreamVec3 mUnkA0;  // 0xA0
-    u8 mUnkAC[0x8];     // 0xAC
-    u8 mUnkB4[0x8];     // 0xB4
-    u32 mUnkBC;         // 0xBC
-    f32 mUnkC0;         // 0xC0
-    f32 mUnkC4;         // 0xC4
-    f32 mUnkC8;         // 0xC8
-    f32 mUnkCC;         // 0xCC
-    f32 mUnkD0;         // 0xD0
-    u32 mUnkD4;         // 0xD4
-    f32 mUnkD8;         // 0xD8
-    f32 mUnkDC;         // 0xDC
-    f32 mUnkE0;         // 0xE0
-    f32 mUnkE4;         // 0xE4
-    f32 mUnkE8;         // 0xE8
-    f32 mUnkEC;         // 0xEC
-    f32 mUnkF0;         // 0xF0
-    f32 mUnkF4;         // 0xF4
-    f32 mUnkF8;         // 0xF8
-    f32 mUnkFC;         // 0xFC
-    f32 mUnk100;        // 0x100
-    f32 mUnk104;        // 0x104
-    f32 mUnk108;        // 0x108
-    f32 mUnk10C;        // 0x10C
-    u32 mUnk110;        // 0x110
-    u32 mUnk114;        // 0x114
-    u32 mUnk118;        // 0x118
-    u32 mUnk11C;        // 0x11C
-    bool mUnk120;       // 0x120
+    StreamGuid mGuid08;   // 0x08
+    StreamGuid mGuid18;   // 0x18
+    StreamGuid mAsset28;  // 0x28
+    StreamGuid mAsset38;  // 0x38
+    StreamGuid mAsset48;  // 0x48
+    u8 mProps58[0x8];     // 0x58
+    StreamVec3 mUnk60;    // 0x60
+    StreamVec3 mUnk6C;    // 0x6C
+    IdAndGuid mIdGuid78;  // 0x78
+    IdAndGuid mIdGuid8C;  // 0x8C
+    StreamVec3 mUnkA0;    // 0xA0
+    u8 mPropsAC[0x8];     // 0xAC
+    u8 mPropsB4[0x8];     // 0xB4
+    u32 mUnkBC;           // 0xBC
+    f32 mUnkC0;           // 0xC0
+    f32 mUnkC4;           // 0xC4
+    f32 mUnkC8;           // 0xC8
+    f32 mUnkCC;           // 0xCC
+    f32 mUnkD0;           // 0xD0
+    u32 mUnkD4;           // 0xD4
+    f32 mUnkD8;           // 0xD8
+    f32 mUnkDC;           // 0xDC
+    f32 mUnkE0;           // 0xE0
+    f32 mUnkE4;           // 0xE4
+    f32 mUnkE8;           // 0xE8
+    f32 mUnkEC;           // 0xEC
+    f32 mUnkF0;           // 0xF0
+    f32 mUnkF4;           // 0xF4
+    f32 mUnkF8;           // 0xF8
+    f32 mUnkFC;           // 0xFC
+    f32 mUnk100;          // 0x100
+    f32 mUnk104;          // 0x104
+    f32 mUnk108;          // 0x108
+    f32 mUnk10C;          // 0x10C
+    u32 mUnk110;          // 0x110
+    u32 mUnk114;          // 0x114
+    u32 mUnk118;          // 0x118
+    u32 mUnk11C;          // 0x11C
+    bool mUnk120;         // 0x120
 };
 
 void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACA820");
@@ -64,14 +64,14 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mAsset48 = tmp;
             }
             break;
         case 0x79EE4E0A:
             ReadFloat(&p->mUnkE0, in, scope);
             break;
         case 0xA7E242B5:
-            ReadProperties450F94(&p->mUnkAC, in, scope);
+            ReadProperties450F94(&p->mPropsAC, in, scope);
             break;
         case 0xFEC5A02B:
             ReadFloat(&p->mUnk104, in, scope);
@@ -80,14 +80,14 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk18 = tmp;
+                p->mGuid18 = tmp;
             }
             break;
         case 0xE8A4FC7C:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x895BEF0E:
@@ -97,11 +97,11 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk78 = tmp;
+                p->mIdGuid78 = tmp;
             }
             break;
         case 0xD2AEF974:
-            ReadProperties450F94(&p->mUnk58, in, scope);
+            ReadProperties450F94(&p->mProps58, in, scope);
             break;
         case 0x6B34F628:
             {
@@ -114,7 +114,7 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk38 = tmp;
+                p->mAsset38 = tmp;
             }
             break;
         case 0x39BF34CC:
@@ -124,7 +124,7 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkC8, in, scope);
             break;
         case 0xD3F83082:
-            ReadProperties450F94(&p->mUnkB4, in, scope);
+            ReadProperties450F94(&p->mPropsB4, in, scope);
             break;
         case 0x356AAFE8:
             ReadLongValue(&p->mUnk11C, in, scope);
@@ -152,7 +152,7 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mAsset28 = tmp;
             }
             break;
         case 0x8125340E:
@@ -166,7 +166,7 @@ void ReadPropsACA820(PropsACA820* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk8C = tmp;
+                p->mIdGuid8C = tmp;
             }
             break;
         case 0x261EAABF:

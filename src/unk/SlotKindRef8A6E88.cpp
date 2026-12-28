@@ -18,8 +18,9 @@ struct KindRefSlots {
     KindRef mSlots[1];  // 0x04
 };
 
-struct LevelOwner8A6E88 {
-    KindRef SlotRef(const KindRefSlots* slots, u32 index);  // 0x71008A6E88
+struct LevelOwner {
+    KindRef SlotRef(const KindRefSlots* slots, u32 index)
+        __asm__("_ZN16LevelOwner8A6E887SlotRefEPK12KindRefSlotsj");  // 0x71008A6E88
 
     u8 unk000[0x960];
     u32 mLevelA;  // 0x960
@@ -37,7 +38,7 @@ static inline u32 LevelOf(u32 v) {
 
 // M: the two out-of-line blocks (no flag: 0; bit 28: level A) are placed in the other order
 // 0x71008A6E88
-KindRef LevelOwner8A6E88::SlotRef(const KindRefSlots* slots, u32 index) {
+KindRef LevelOwner::SlotRef(const KindRefSlots* slots, u32 index) {
     u32 id = KindRefId(&slots->mSlots[index]);
     if (id == 0) {
         if (mFlags & (1u << 28))

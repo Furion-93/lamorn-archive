@@ -7,12 +7,12 @@ void ReadProperties45CF6C(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsAAC6B8 {
     u8 _00[0x8];
-    u8 mUnk08[0x4];  // 0x08
-    f32 mUnk0C;      // 0x0C
-    bool mUnk10;     // 0x10
-    bool mUnk11;     // 0x11
-    bool mUnk12;     // 0x12
-    bool mUnk13;     // 0x13
+    u8 mProps08[0x4];  // 0x08
+    f32 mUnk0C;        // 0x0C
+    bool mUnk10;       // 0x10
+    bool mUnk11;       // 0x11
+    bool mUnk12;       // 0x12
+    bool mUnk13;       // 0x13
 };
 
 void ReadPropsAAC6B8(PropsAAC6B8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AAC6B8");
@@ -28,7 +28,7 @@ void ReadPropsAAC6B8(PropsAAC6B8* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk10, in, scope);
             break;
         case 0x84086C4C:
-            ReadProperties45CF6C(&p->mUnk08, in, scope);
+            ReadProperties45CF6C(&p->mProps08, in, scope);
             break;
         case 0xF056589F:
             ReadBool(&p->mUnk13, in, scope);

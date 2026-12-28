@@ -5,14 +5,13 @@
 #include <arm_neon.h>
 
 #include "effect/ParticleSystem.h"
+#include "math/Constants.h"
+#include "math/Directions.h"
 
 extern "C" f32 acosf(f32);
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 extern "C" f64 floor(f64);
-
-extern const f32 kSegmentEpsilon;                 // 0x71013BE960, 1e-28
-extern const Vec3 kZero __asm__("g_71013BFA7C");  // {0, 0, 0}
 
 static constexpr f64 kStepsPerSecond = 15360.0;  // 60 * 256
 static constexpr f32 kNoWay = 1.1920929e-07f;
@@ -53,10 +52,9 @@ INLINE f32 ClampCos(f32 x) {
 }
 INLINE f32 LengthSq(const Vec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
 INLINE f32 Length(const Vec3& v) { return FastSqrt(LengthSq(v)); }
-INLINE bool IsFiniteValue(f32 x) { return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0; }
 INLINE bool CanNormalize(const Vec3& v) {
-    return IsFiniteValue(v.x) && IsFiniteValue(v.y) && IsFiniteValue(v.z) &&
-           !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
+    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) &&
+           !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
 }
 INLINE Vec3 Normalized(const Vec3& v) {
     float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));

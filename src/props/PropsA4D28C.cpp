@@ -4,25 +4,25 @@
 
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
 void Fn_710076EAF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710076EAF0");
-void Fn_7100A4D560(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4D560");
+void ReadArrayA4D560(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4D560");
 
 struct PropsA4D28C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
+    IdAndGuid mIdGuid08;     // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x20];      // 0x20
-    u8 mUnk40[0x20];      // 0x40
-    IdAndGuid mUnk60;     // 0x60
-    IdAndGuid mUnk74;     // 0x74
-    IdAndGuid mUnk88;     // 0x88
+    u8 mArray20[0x20];       // 0x20
+    u8 mArray40[0x20];       // 0x40
+    IdAndGuid mIdGuid60;     // 0x60
+    IdAndGuid mIdGuid74;     // 0x74
+    IdAndGuid mIdGuid88;     // 0x88
     u8 _9C[0x4];
-    StreamString mUnkA0;  // 0xA0
-    u8 mUnkB8[0x10];      // 0xB8
-    u8 mUnkC8[0x80];      // 0xC8
-    u32 mUnk148;          // 0x148
+    StreamString mStringA0;  // 0xA0
+    u8 mUnkB8[0x10];         // 0xB8
+    u8 mPropsC8[0x80];       // 0xC8
+    u32 mFlags148;           // 0x148
     u8 _14C[0x4];
-    StreamCurve mUnk150;  // 0x150
-    f32 mUnk180;          // 0x180
+    StreamCurve mCurve150;   // 0x150
+    f32 mUnk180;             // 0x180
 };
 
 void ReadPropsA4D28C(PropsA4D28C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4D28C");
@@ -38,14 +38,14 @@ void ReadPropsA4D28C(PropsA4D28C* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk148 = tmp;
+                p->mFlags148 = tmp;
             }
             break;
         case 0x533CA41D:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x05D63417:
@@ -55,40 +55,40 @@ void ReadPropsA4D28C(PropsA4D28C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk60 = tmp;
+                p->mIdGuid60 = tmp;
             }
             break;
         case 0x8C48D2A8:
-            Fn_7100A4D560(&p->mUnk40, in, scope);
+            ReadArrayA4D560(&p->mArray40, in, scope);
             break;
         case 0xA3063467:
-            Fn_7100A4D560(&p->mUnk20, in, scope);
+            ReadArrayA4D560(&p->mArray20, in, scope);
             break;
         case 0x5EC5D6F8:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk88 = tmp;
+                p->mIdGuid88 = tmp;
             }
             break;
         case 0x5C9D722D:
-            ReadCurveInto(&p->mUnk150, in, scope);
+            ReadCurveInto(&p->mCurve150, in, scope);
             break;
         case 0xD475E610:
-            ReadProps5BA474(&p->mUnkC8, in, scope);
+            ReadProps5BA474(&p->mPropsC8, in, scope);
             break;
         case 0x1AF963D6:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk74 = tmp;
+                p->mIdGuid74 = tmp;
             }
             break;
         case 0x1232D136:
             ReadFloat(&p->mUnk180, in, scope);
             break;
         case 0x2EFAF723:
-            ReadString(&p->mUnkA0, in, scope);
+            ReadString(&p->mStringA0, in, scope);
             break;
         default:
             in.Skip(size);

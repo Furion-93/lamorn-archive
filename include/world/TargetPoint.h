@@ -1,5 +1,5 @@
 #pragma once
-// The point of an entity that can be aimed at: a component of the class kTargetPointsClass (game/PlayerAim.h, there
+// The point of an entity that can be aimed at: a component of the class kTypeTargetPoints (game/PlayerAim.h, there
 // TargetPoints) knows it, from a source, or it is the place of the entity, each plus an offset. Names are guesses.
 #include "game/PlayerAim.h"
 #include "world/EntityPlace.h"
@@ -18,7 +18,7 @@ struct TargetPointSource {
 };
 struct TargetPointProps {
     void* mVtable;
-    PlaceVec3 mOffset;  // 0x08, along the axes of the entity
+    Vec3 mOffset;  // 0x08, along the axes of the entity
 };
 struct TargetPointComponent : CEntityComponent {
     u8 _28[8];
@@ -28,8 +28,8 @@ struct TargetPointComponent : CEntityComponent {
 };
 OFFSET_ASSERT(TargetPointComponent, mSource, 0x98);
 
-[[gnu::always_inline]] inline PlaceVec3 GetTargetPoint(EntityWorld* world, const TargetPointComponent* points) {
-    PlaceVec3 pos;
+[[gnu::always_inline]] inline Vec3 GetTargetPoint(EntityWorld* world, const TargetPointComponent* points) {
+    Vec3 pos;
     TargetPoint point;
     TargetPointSource* source = points->mSource;
     if (source && (point = source->GetPoint(world, points->mEntity, -1, 0), point.mIsValid)) {
@@ -39,7 +39,7 @@ OFFSET_ASSERT(TargetPointComponent, mSource, 0x98);
     } else {
         pos = GetPlace(points->mEntity)->mPosition;
     }
-    PlaceVec3 offset = points->mProps->mOffset;
+    Vec3 offset = points->mProps->mOffset;
     if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
         const f32(*axes)[4] = GetPlace(points->mEntity)->mToWorld;
         pos.x += axes[0][0] * offset.x + axes[0][1] * offset.y + axes[0][2] * offset.z;

@@ -35,7 +35,7 @@ void RandomDelay(Owner* self, EntityWorld* world)
 // 0x71004EFDCC
 void RandomDelay(Owner* self, EntityWorld* world) {
     f32 base = self->mTuning->mBase;
-    EntityBase* e = world->mEntries[self->mHandle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(self->mHandle)].mEntity;
     e->GetTypeId();
     self->mDelay = base + RandomRangeF(DataOf(e)->mSeed, 0.0f, self->mTuning->mRange);
 }

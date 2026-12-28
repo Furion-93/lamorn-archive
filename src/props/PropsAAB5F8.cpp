@@ -6,9 +6,9 @@ u32 ReadEnum5D5A50(CInputStream& in) __asm__("_Z14ReadEnum5D5A50R12CInputStream"
 
 struct PropsAAB5F8 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    u32 mUnk20;        // 0x20
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mEnum1C;          // 0x1C
+    u32 mUnk20;           // 0x20
 };
 
 void ReadPropsAAB5F8(PropsAAB5F8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AAB5F8");
@@ -21,13 +21,13 @@ void ReadPropsAAB5F8(PropsAAB5F8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2008
         switch (id) {  // count 2008
         case 0x6F3D4561:
-            p->mUnk1C = ReadEnum5D5A50(in);
+            p->mEnum1C = ReadEnum5D5A50(in);
             break;
         case 0xE3889867:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x0E52219A:

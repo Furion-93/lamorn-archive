@@ -1,5 +1,6 @@
 // The last factor of a damage: some entities take more or less of it, depending on an id of the running game (its
 // difficulty, a guess). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/ProcessedDamage.h"
 #include "ui/ComponentLinks.h"
 
@@ -14,7 +15,7 @@ struct GameSettingsOwner {
 
 // one of DamageWorldState::mCharacters
 struct MarkedCharacter {
-    enum : u32 { kType = 0x3BBBE401 };
+    enum : u32 { kType = kTypePlayerCharacter };
 
     struct Props {
         u8 _00[0x24];

@@ -3,12 +3,12 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_710069AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
+void ReadSharedDirect69AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
 
 struct Props8A3AFC {
     u8 _00[0x8];
-    u8 mUnk08[0x10];  // 0x08
-    u8 mUnk18[0x1];   // 0x18
+    u8 mRef08[0x10];  // 0x08
+    u8 mRef18[0x1];   // 0x18
 };
 
 void ReadProps8A3AFC(Props8A3AFC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008A3AFC");
@@ -21,10 +21,10 @@ void ReadProps8A3AFC(Props8A3AFC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x5D992BFC:
-            Fn_710069AFC0(&p->mUnk08, in, scope);  // count 1000
+            ReadSharedDirect69AFC0(&p->mRef08, in, scope);  // count 1000
             break;  // count 1000
         case 0xE22DE772:
-            Fn_710069AFC0(&p->mUnk18, in, scope);  // count 1000
+            ReadSharedDirect69AFC0(&p->mRef18, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

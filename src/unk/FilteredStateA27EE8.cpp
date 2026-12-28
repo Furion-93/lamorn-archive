@@ -20,7 +20,7 @@ struct Source {
     State* mState;  // 0x38
 };
 
-struct HostA27EE8 {
+struct Host {
     u8 mUnk00[0x20];
     Source* mSource;   // 0x20
     u8 mUnk28[0x378 - 0x28];
@@ -32,7 +32,7 @@ struct HostA27EE8 {
 };
 
 // 0x7100A27EE8
-State HostA27EE8::GetState(void* arg) {
+State Host::GetState(void* arg) {
     State s;
     CopyBytes(&s, mSource->mState, sizeof(s));
     if (!mFilterCount)

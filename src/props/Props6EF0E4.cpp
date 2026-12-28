@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71006EF32C(CInputStream& in) __asm__("Fn_71006EF32C");
+AllocSize MeasureProps6EF32C(CInputStream& in) __asm__("Fn_71006EF32C");
 AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
     __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
@@ -20,7 +20,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xF7C212AD:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -31,7 +31,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x16A978B0:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -42,7 +42,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x5A88146A:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -53,7 +53,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x7B25633D:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -64,7 +64,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x43BFB2EB:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -75,7 +75,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x47E96EFF:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -86,7 +86,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x9FFA71E6:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -97,7 +97,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x7C259A9D:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -108,7 +108,7 @@ AllocSize MeasureProps6EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x27C9AF8E:
-            r = Fn_71006EF32C(in);
+            r = MeasureProps6EF32C(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold

@@ -3598,8 +3598,8 @@ void F_7100BBDD70(u8* p0) {  // hot
 }
 
 // 0x7100BBDFA0 pgo
-void F_7100BBDFA0(u8* p0) __asm__("Fn_7100BBDFA0");
-void F_7100BBDFA0(u8* p0) {  // hot
+u64 F_7100BBDFA0(u8* p0) __asm__("Fn_7100BBDFA0");
+u64 F_7100BBDFA0(u8* p0) {  // hot
     u64 x8, x19, x9, x10, x11, x1, x2;
     u64 x0 = (u64)p0;
     x8 = *(u64*)((u8*)x0);
@@ -3643,7 +3643,7 @@ void F_7100BBDFA0(u8* p0) {  // hot
     x8 = *(u64*)((u8*)x0 + 48);
     x8 = (u32)(*(u8*)((u8*)x8 + 82));
     *(u8*)((u8*)x0 + 57) = (u8)(u32)x8;
-    return;
+    return x0;
     L_C0:;  // cold
     x1 = (u64)G_71013B3A56;  // cold
     x0 = (u32)(0x40ULL);  // cold
@@ -5429,8 +5429,8 @@ u64 F_7100BC98F0(u8* p0) {  // hot
 }
 
 // 0x7100BC9990 pgo
-void F_7100BC9990(u8* p0) __asm__("Fn_7100BC9990");
-void F_7100BC9990(u8* p0) {  // hot
+u64 F_7100BC9990(u8* p0) __asm__("Fn_7100BC9990");
+u64 F_7100BC9990(u8* p0) {  // hot
     u64 x8, x19, x9, x10, x11, x1, x2;
     u64 x0 = (u64)p0;
     x8 = *(u64*)((u8*)x0);
@@ -5487,7 +5487,7 @@ void F_7100BC9990(u8* p0) {  // hot
     x10 = (u32)(__atomic_add_fetch((u32*)x9, (u32)0x1ULL, 5));
     *(u8*)((u8*)x0 + 148) = (u8)0;
     *(u8*)((u8*)x0 + 152) = (u8)0;
-    return;
+    return x0;
     L_F0:;  // cold
     x1 = (u64)G_71013B3A56;  // cold
     x0 = (u32)(0xC0ULL);  // cold

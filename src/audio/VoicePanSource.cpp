@@ -1,8 +1,8 @@
 // Speaker gains of a sound at a position (the out-of-line copy of the panner that
 // SlotVoiceData::Update has inline). Names are guesses.
 #include "audio/VoicePan.h"
+#include "math/Constants.h"
 
-extern const f32 kMinFrameTime;                  // 0x71013BEEAC, 1e-5
 extern const f32 kZero3[3];                      // 0x71013BFA7C
 extern const f32* const kSpeakerDirections2[6];  // 0x71017866F8, same as kSpeakerDirections (0x71017875D0)
 
@@ -61,7 +61,7 @@ extern const f32* const kSpeakerDirections2[6];  // 0x71017866F8, same as kSpeak
             g[3] = 0.0f;
             g[5] = 0.0f;
             g[4] = center;
-        } else if (!(__builtin_fabsf(pan[5]) < kMinFrameTime)) {
+        } else if (!(__builtin_fabsf(pan[5]) < kEpsilon)) {
             // the speaker of this output kind sits off the sound's position
             const f32* o = kind < 6 ? kSpeakerDirections2[kind] : kZero3;
             f32 s0 = o[0] * pan[5], s1 = o[1] * pan[5], s2 = o[2] * pan[5];

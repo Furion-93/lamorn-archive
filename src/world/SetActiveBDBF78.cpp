@@ -8,8 +8,8 @@
 struct SwitchedArea;
 
 struct SwitchHandler {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void OnSwitched(void* slot, bool isActive);  // +0x10
 };
 
@@ -31,7 +31,7 @@ struct SwitchedArea {
     HandleList* mHandles;       // 0xF8
 };
 
-void SetAllActive(BlendTargetList* list, EntityWorld* world, SwitchedArea* sender, bool isActive)
+void ActivateTargets(BlendTargetList* list, EntityWorld* world, SwitchedArea* sender, bool isActive)
     __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");
 f32 GetValue(SwitchedArea* self, EntityWorld* world) __asm__("_Z10Init1A6554P9Obj1A6554m");  // 0x71001A6554
 void SetValues(HandleList* list, EntityWorld* world, const EntityPlace* source, f32 value)
@@ -58,12 +58,12 @@ void OnSwitched(SwitchedArea* self, EntityWorld* world, SwitchEvent* event) {  /
         self->mHandler->OnSwitched(self->mHandlerSlot, state == 0xD8);
     if (state != 0xD8) {
         if (self->mTargets)
-            SetAllActive(self->mTargets, world, self, false);  // warm 4
+            ActivateTargets(self->mTargets, world, self, false);  // warm 4
         if (self->mHandles)
             SetAllEnabled(self->mHandles, world, false);  // warm 2
     } else {
         if (self->mTargets) {  // warm
-            SetAllActive(self->mTargets, world, self, true);  // warm 3
+            ActivateTargets(self->mTargets, world, self, true);        // warm 3
             BlendTargetList* targets = self->mTargets;  // warm 3
             f32 value = GetValue(self, world);  // warm 3
             ApplyBlend(targets, world, self, &event->mSource, value);  // warm 3

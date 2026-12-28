@@ -1,4 +1,5 @@
 // The damage component when it is switched on, and the last damages it keeps for its connections.
+#include "math/Constants.h"
 #include "unk/ParamSet.h"
 #include "game/DamageComponent.h"
 #include "ui/ComponentLinks.h"
@@ -11,8 +12,6 @@ void* operator new(size_t size, const char* tag, void* unk);  // 0x710001B840
 void AddScriptFunctions(CDamageComponent* self, void* table) __asm__("Fn_7100910BB8");        // 0x7100910BB8
 void OnScriptAdded(CDamageComponent* self, void* unk, void* table) __asm__("Fn_7100910BB0");  // 0x7100910BB0
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 0.00001
-
 struct ScriptCallback {
     CDamageComponent* mSelf;
     void* mFunction;
@@ -24,8 +23,8 @@ struct ScriptOwner;
 ScriptOwner* FindScriptOwner(
     const ParamSet& entity,
     EntityWorld* world) __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");  // 0x71004EA0D0
-void AddScriptTable(EntityBase* script, const ScriptCallback& callback,
-                    u32 id) __asm__("_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
+void AddScriptCallback(EntityBase* script, const ScriptCallback& callback,
+                       u32 id) __asm__("_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
 
 struct ScriptListenerPtr {
     [[gnu::always_inline]] ~ScriptListenerPtr() {
@@ -71,10 +70,10 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
     mDamageParts = FindSibling(mEntity, kTypeDamageParts);
 
     u32 script = FindSibling(mEntity, kTypeScript);
-    if (script != 0xFFFFFFFF) {
+    if (script != kNullHandle) {
         ScriptCallback callback = {this, (void*)AddScriptFunctions};
         if (EntityBase* e = FindTypedEntityOnce((EntityWorld*)ctx, script, kTypeScript))
-            AddScriptTable(e, callback, 1);
+            AddScriptCallback(e, callback, 1);
     } else if (mEntity->flags8C & 0x80) {
         if (ScriptOwner* owner = FindScriptOwner(*(const ParamSet*)mEntity, (EntityWorld*)ctx)) {
             ScriptListenerPtr listener = ListenForScript(owner, {this, (void*)OnScriptAdded});
@@ -121,7 +120,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
 void CDamageComponent::UpdateHealthHolder(StateContext* ctx) {
     LinkKindQuery query(this, ctx, kLinkHealthHolder);
     for (LinkIterator it(LinkCursor::First(&query), LinkCursor::End(&query)); !it.IsAtEnd(); it.NextOfKind()) {
-        if (it.GetPayload()->mIndex != GetNoIndex() || it.mHandle == 0xFFFFFFFF)
+        if (it.GetPayload()->mIndex != GetNoIndex() || it.mHandle == kNullHandle)
             continue;
         CEntityComponent* component = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, it.mHandle);
         if (component && component->mEntity) {

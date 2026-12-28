@@ -1,5 +1,6 @@
 // Vector normalization (see include/audio/AudioVec.h). Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
 
 // 0x7100490DAC
 AudioVec3 Normalized(const AudioVec3* v) {
@@ -17,8 +18,6 @@ f32 Normalize(AudioVec3* v) {
     vst1q_lane_f32(&v->z, q, 2);
     return vget_lane_f32(vmul_f32(s, e), 0);
 }
-
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 
 // the unit vector, or zero when a component is not finite or the vector is too short (m: s0/s1
 // swapped in the squared length)
@@ -40,7 +39,6 @@ void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v) {
     const u32* bits = (const u32*)v;
     u32 xi = bits[0];
-    AudioVec3 r;
     if ((~xi & 0x7F800000) != 0) {
         u32 yi = bits[1];
         if ((~yi & 0x7F800000) != 0) {
@@ -51,15 +49,13 @@ void NormalizedSafe(AudioVec3* out, const AudioVec3* v) {
                 f32 z = __builtin_bit_cast(f32, zi);
                 if (x * x + y * y + z * z >= __builtin_bit_cast(f32, 0x10FD87B5u)) {
                     float32x4_t q = LoadVec4(v);
-                    r = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
-                    goto done;
+                    *out = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
+                    return;
                 }
             }
         }
     }
-    r = {0.0f, 0.0f, 0.0f};  // cold
-done:
-    *out = r;
+    *out = {0.0f, 0.0f, 0.0f};  // cold
 }
 
 bool CanNormalizeVec(const AudioVec3* v);  // 0x7100490D48
@@ -104,7 +100,7 @@ f32 SafeNormalize73A394(AudioVec3* v) {
         __builtin_bit_cast(f32, bits[0]) * __builtin_bit_cast(f32, bits[0]) +
                 __builtin_bit_cast(f32, bits[1]) * __builtin_bit_cast(f32, bits[1]) +
                 __builtin_bit_cast(f32, bits[2]) * __builtin_bit_cast(f32, bits[2]) >=
-            kSegmentEpsilon) {
+            kMinLengthSq) {
         float32x4_t q = LoadVec4(v);
         float32x2_t s = LengthSq2(q);
         float32x2_t e = Rsqrt2(s);

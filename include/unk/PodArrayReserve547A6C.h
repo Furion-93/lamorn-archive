@@ -4,13 +4,10 @@
 // reserve is a rare block. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 template <typename T>
-struct PodArray547A6C {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
+struct PodArray547A6C : HeapArray<T> {};
 
 template <typename T>
 [[gnu::always_inline]] inline void GrowPodArray547A6C(PodArray547A6C<T>* a, u64 count) {

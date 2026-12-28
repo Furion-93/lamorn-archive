@@ -5,8 +5,6 @@
 
 extern u8 vt_SpriteRenderer[] __asm__("g_71017F9DE8");  // 0x71017F9DE8
 
-void ConstructImageRenderer(ImageRenderer* self, const TSharedPtr<ImageSource>* source) __asm__(
-    "_ZN16ObjectBase655B20C2ERK14KeyedRef655B20");                                                    // 0x7100655B20
 void ConstructPlayer(ClipPlayer* player) __asm__("Fn_7100328FE0");                                    // 0x7100328FE0
 void DestroyPlayer(ClipPlayer* player) __asm__("Fn_7100328FD8");                                      // 0x7100328FD8
 void DestroyClips(ClipList* clips) __asm__("Fn_71009878B8");                                          // 0x71009878B8
@@ -55,9 +53,9 @@ void SpriteRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Im
     ClearClips(this);
     const AssetGuid* model = &GetSource()->mModel;
     if (!model->mData[0]) {
-        if (!model->mData[1]) {                                     // warm 10
-            ReportLoaded((u8*)ctx + 0x38, owner->mId, nullptr, 0);  // cold
-            return;                                                 // cold
+        if (!model->mData[1]) {                                      // warm 10
+            RequestDelete(EntitiesOf(ctx), owner->mId, nullptr, 0);  // cold
+            return;                                                  // cold
         }
     }
     const EntityInfo* entity = owner->mEntity;

@@ -6,6 +6,7 @@
 // breaks of the buffer header, an id source, the release test and the first count are DIFFERENT. The
 // original keeps the field addresses from construction in registers and on the stack (frame 0xa0).
 #include "util/DefaultId20.h"
+#include "util/EmptyText.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 #include "util/String.h"
@@ -14,7 +15,6 @@ inline void* operator new(size_t, void* where) noexcept { return where; }
 
 void* operator new[](size_t size, const char* tag, void* heap);
 
-extern const char kEmpty[] __asm__("g_71013A57F2");  // 0x71013A57F2, ""
 extern u8 vt_Block[] __asm__("g_7101802EE8");
 extern u8 vt_CurveParams[] __asm__("g_7101802E48");
 
@@ -78,7 +78,7 @@ TSharedPtr<void> Clone(const CurveParams* src) {
     b->mVtbl = vt_Block;
     CurveParams* o = &b->mObject;
     o->mVtbl = vt_CurveParams;
-    o->mName.mData = kEmpty;
+    o->mName.mData = kEmptyText;
     o->mName.mBuffer = nullptr;
     o->mName.mLength = 0;
     for (Record& r : o->mRecords)

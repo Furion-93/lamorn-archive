@@ -5,7 +5,8 @@
 class RandomInConeNode {
 public:
     virtual void Unk00();
-    bool Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outDir);  // 0x7100E22798
+    bool Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outDir)
+        __asm__("_ZN16RandomInConeNode8EvaluateEP12GraphContextiP4Vec3S3_");  // 0x7100E22798
 
     u8 unk08[0x10];
     GraphNode* mOrigin;    // 0x18
@@ -32,11 +33,11 @@ bool RandomInConeNode::Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3
 
     f32 ra = Random01(ctx);
     f32 rb = Random01(ctx);
-    f32 a = GraphWrapPi((spreadA * 0.5f - spreadA * ra + 0.0f) * kGraphDegToRad);
-    f32 b = GraphWrapPi((spreadB * 0.5f - spreadB * rb + 0.0f) * kGraphDegToRad);
-    f32 cosB = ParabolicSin(GraphWrapPi(b + kGraphHalfPi));
+    f32 a = GraphWrapPi((spreadA * 0.5f - spreadA * ra + 0.0f) * kDegToRad);
+    f32 b = GraphWrapPi((spreadB * 0.5f - spreadB * rb + 0.0f) * kDegToRad);
+    f32 cosB = ParabolicSin(GraphWrapPi(b + kHalfPi));
     f32 sinB = ParabolicSin(b);
-    f32 cosA = ParabolicSin(GraphWrapPi(a + kGraphHalfPi));
+    f32 cosA = ParabolicSin(GraphWrapPi(a + kHalfPi));
     f32 sinA = ParabolicSin(a);
 
     Vec3 v;

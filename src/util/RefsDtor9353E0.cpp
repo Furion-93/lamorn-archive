@@ -11,7 +11,7 @@ struct SharedBuf {
     s32 mRefCount;  // 0x08
 };
 
-struct Refs9353E0 {
+struct Refs {
     u8 unk00[0x10];
     SharedBuf* mBuf;    // 0x10
     u8 unk18[0x10];
@@ -19,11 +19,11 @@ struct Refs9353E0 {
     u8 unk30[8];
     RefCounted* mRefB;  // 0x38
 
-    void Destroy();  // 0x71009353E0
+    void Destroy() __asm__("_ZN10Refs9353E07DestroyEv");  // 0x71009353E0
 };
 
 // 0x71009353E0
-void Refs9353E0::Destroy() {  // hot
+void Refs::Destroy() {  // hot
     if (__atomic_sub_fetch(&mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         mRefB->Destroy();  // cold
     if (__atomic_sub_fetch(&mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)

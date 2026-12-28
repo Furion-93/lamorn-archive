@@ -11,7 +11,7 @@ static inline bool IsFiniteBits(const f32* p) {
 // 0x710080E530
 void SafeNormalize(AudioVec3* v) {
     if (IsFiniteBits(&v->x) && IsFiniteBits(&v->y) && IsFiniteBits(&v->z) &&
-        v->x * v->x + v->y * v->y + v->z * v->z >= kSegmentEpsilon) {
+        v->x * v->x + v->y * v->y + v->z * v->z >= kMinLengthSq) {
         float32x4_t q = LoadVec4(v);
         *v = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
         return;

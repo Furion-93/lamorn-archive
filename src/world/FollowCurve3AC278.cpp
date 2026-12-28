@@ -6,6 +6,8 @@
 // target, only the pose is rebuilt. Names are guesses.
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 
 // Status M: equiv EQUAL (98 %/98 %, 133 inputs; uncovered: the translation-only pose right after the
@@ -13,17 +15,11 @@
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
-struct Floats4f {
-    f32 x, y, z, w;
-};
 struct Obj;
-Floats4f Point(Obj* self, u8* a1, u64 a2) __asm__("Fn_71003AC85C");
+Vec4 Point(Obj* self, u8* a1, u64 a2) __asm__("Fn_71003AC85C");
 AudioVec3 EntityPoint(EntityWorld* world, void* context, u32 handle,
                       u32 mode) __asm__("_Z11EntityPointP11EntityWorldPvjj");
 f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
-extern const AudioVec3 kUnitY __asm__("g_71013BFA88");                          // {0, 1, 0}
 
 struct Base {
     u8 _00[0x30];
@@ -133,14 +129,14 @@ void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt
         SetPose(st, eye);
         return;
     }
-    u32 h = self->mHandle == 0xFFFFFFFF ? st->mHandle : self->mHandle;
-    if (h == 0xFFFFFFFF)
+    u32 h = self->mHandle == kNullHandle ? st->mHandle : self->mHandle;
+    if (h == kNullHandle)
         return;
-    Entity* e = (Entity*)world->mEntries[h & 0x1FFFF].mEntity;
+    Entity* e = (Entity*)world->mEntries[SlotOf(h)].mEntity;
     if (!e || ((EntityBase*)e)->mHandle != h || (((EntityBase*)e)->mFlags & 6) != 2 || e->GetTypeId() != 0x7AA90231)
         return;
     u8 mode = ctx->mMode;
-    Floats4f p = Point((Obj*)self, (u8*)e, mode);
+    Vec4 p = Point((Obj*)self, (u8*)e, mode);
     AudioVec3 d = {p.x - self->mPos.x, p.y - self->mPos.y, p.z - self->mPos.z};
     f32 dist = 0.0f;
     if (CanNormalize(d))

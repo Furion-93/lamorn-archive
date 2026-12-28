@@ -17,7 +17,7 @@ HitHalf MakeHitHalf(EntityHandle entity, u64 flags, EntityHandle otherComponent)
     return HitHalf(entity,
                    HitDamage(DamageInfo(DamageKind::kNobody, HitHalf::GetDamageFlags(flags), DamageAmounts{},
                                         kUnk13CFD4C, kNoRef)),
-                   flags, kNoRef, otherComponent, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
+                   flags, kNoRef, otherComponent, {kNullHandle}, OptionalPlace(), OptionalValue<HitHalf::Position>());
 }
 
 // a component of type 0x4368E960

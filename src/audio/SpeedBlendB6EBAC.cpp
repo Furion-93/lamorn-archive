@@ -7,9 +7,9 @@
 #include "audio/SoundShape.h"
 #include <arm_neon.h>
 
-struct ObjectTable;
+struct EntityWorld;
 class HashedObject;
-HashedObject* FindObject(ObjectTable* world, u64 handle)
+HashedObject* FindObject(EntityWorld* world, u64 handle)
     __asm__("_Z16FindKind7AA90231P11ObjectTablem");  // 0x71004AE288
 
 struct Mover {
@@ -81,10 +81,10 @@ struct SpeedBlend {
 
 extern const f32 kMinSpeed __asm__("g_71013BEF18");  // 0x71013BEF18, 1e-3
 
-f32 BlendSpeed(SpeedBlend* self, ObjectTable* world, u64 handle, float32x4_t dir, f32 speed)
+f32 BlendSpeed(SpeedBlend* self, EntityWorld* world, u64 handle, float32x4_t dir, f32 speed)
     __asm__("Fn_7100B6EBAC");
 // 0x7100B6EBAC
-f32 BlendSpeed(SpeedBlend* self, ObjectTable* world, u64 handle, float32x4_t dir, f32 speed) {
+f32 BlendSpeed(SpeedBlend* self, EntityWorld* world, u64 handle, float32x4_t dir, f32 speed) {
     if (!self->mController)
         return 1.0f;  // cold
     if (__builtin_fabsf(speed) < kMinSpeed) {

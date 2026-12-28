@@ -1,10 +1,12 @@
-// Records an update for a live object (handle *handle, slot table at world + 0x570160) of type 0x749749F1
+// Records an update for a live object (handle *handle) of type kTypeEntity
 // whose 0xF8 count is not 0: up to 32 entries per tracker (one per object, 0x1D0 bytes) with up to 8
 // 0x38-byte slots. A slot that matches the key (keyed slots: the key's id and the kind; others: the kind)
 // is updated only with `force`; otherwise a fresh slot is added, to the object's entry or to a new entry
 // (when the tracker is full, the first empty entry is used; that path reads the empty entry, so it only
 // runs if GetType raised the count, and then faults like the original). Update is Fn_7100F25FE8. Names
 // are guesses.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
@@ -75,8 +77,8 @@ struct Entry {
 
 class Tracked {
 public:
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetType();  // +0x10
 
     u8 _08[0x10];
@@ -84,16 +86,6 @@ public:
     u8 mFlags;   // 0x1C, bits 1..2: 2 = alive
     u8 _1D[0xF8 - 0x1D];
     s32 mF8;     // 0xF8
-};
-
-struct ObjectSlot {
-    Tracked* mObject;
-    u64 mUnk08;
-};
-
-struct World {
-    u8 _00[0x570160];
-    ObjectSlot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
 struct Tracker {
@@ -106,21 +98,21 @@ struct Tracker {
 void Update50BC24(Tracker* self, Entry* entry, u32 slot, u32 a3, u8* a4, Key* key,
                   s32 kind) __asm__("Fn_7100F25FE8");  // 0x7100F25FE8
 
-void TrackLink(Tracker* self, World* world, const u32* handle, u32 a3, u8* a4, Key* key,
+void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 a3, u8* a4, Key* key,
                s32 kind, bool force) __asm__("fn_710050BC24");  // 0x710050BC24
 
 // 0x710050BC24
-void TrackLink(Tracker* self, World* world, const u32* handle, u32 a3, u8* a4, Key* key,
+void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 a3, u8* a4, Key* key,
                s32 kind, bool force) {
     if ((u32)self->mCount >= 32)
         return;
     u32 h = *handle;
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return;
-    Tracked* o = world->mSlots[h & 0x1FFFF].mObject;
-    if (!o || o->mId != h || (o->mFlags & 6) != 2)
+    Tracked* o = (Tracked*)world->mEntries[SlotOf(h)].mEntity;
+    if (!o || o->mId != h || !IsAlive(o))
         return;
-    if (o->GetType() != 0x749749F1 || o->mF8 == 0)
+    if (o->GetType() != kTypeEntity || o->mF8 == 0)
         return;
     s32 n = self->mCount;
     for (s32 i = 0; i < n; i++) {

@@ -12,24 +12,27 @@ struct PropsFE2D9C {
 void ReadPropsFE2D9C(PropsFE2D9C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE2D9C");
 
 // 0x7100FE2D9C
-void ReadPropsFE2D9C(PropsFE2D9C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsFE2D9C(PropsFE2D9C* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xBB9141E6:
-            ReadLongValue(&p->mUnk08, in, scope);
-            break;
-        case 0xDC28EE9C:
-            ReadLongValue(&p->mUnk10, in, scope);
+            ReadLongValue(&p->mUnk08, in, scope);  // count 1
             break;
         case 0x07E0A713:
-            ReadLongValue(&p->mUnk0C, in, scope);
+            ReadLongValue(&p->mUnk0C, in, scope);  // count 1
+            break;
+        case 0xDC28EE9C:
+            ReadLongValue(&p->mUnk10, in, scope);  // count 1
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1
             break;
         }
-    }
+    } while (--n != 0);
 }

@@ -3,6 +3,7 @@
 // a four-letter tag, seven plain function pointers and thirteen callbacks. Layouts from the callers
 // and from 0x710097E578, which copies the callbacks into the module; names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 
 // 0x20 bytes: a callable that stores a function pointer. mSelf points at the callable object (here
 // the Callback itself, null when empty), mInvoke is the per-signature thunk (0x71011F1B54 ...) that
@@ -58,9 +59,6 @@ using ModuleCb9 = Callback<const char*()>;             // 0x71011F1BC0
 using ModuleFn = void (*)();
 
 // memcpy, declared without its return value (the original does not reuse it)
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
-// memset as a real call (clang would expand a small __builtin_memset inline)
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 // a callback stored in a Module: cleared, then assigned from the argument
 template <typename Sig>

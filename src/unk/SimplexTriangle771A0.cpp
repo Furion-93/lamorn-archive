@@ -4,10 +4,12 @@
 // Returns 1 when the point lies on the simplex. The edge cases go on with the segment step
 // (Init74CC0), the one for edge 0-2 inline. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Vectors.h"
 #include "unk/TripleEntryArrays.h"
 
+using namespace vec;
+
 extern const f32 kTouchEpsilon __asm__("g_71013BE654");  // 0x71013BE654
-extern const f32 kMinFrameTime;                          // 0x71013BEEAC, 1e-5
 extern const f32 kCrossEpsilon __asm__("g_71013BEE0C");  // 0x71013BEE0C
 
 struct Simplex {
@@ -19,15 +21,6 @@ static_assert(__builtin_offsetof(Simplex, mPoint) == 0xCC);
 struct Obj74CC0;
 u32 SegmentStep74CC0(Simplex* self, AudioVec3* dir) __asm__("_Z9Init74CC0P8Obj74CC0Ph");  // 0x7100074CC0
 
-static inline AudioVec3 Sub(const AudioVec3& a, const AudioVec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
 static inline AudioVec3 Point(const TripleEntryArrays& t, s32 i) {
     Entry16 v = t.mA.mItems[i];
     return {v.x, v.y, v.z};
@@ -50,7 +43,7 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
     AudioVec3 ca = Sub(a, c);
     // the second products are rounded once, unlike in Cross
     AudioVec3 n = {-(ca.z * ab.y) + ca.y * ab.z, -(ca.x * ab.z) + ca.z * ab.x, -(ca.y * ab.x) + ca.x * ab.y};
-    if (IsFinite(n.x) && IsFinite(n.y) && IsFinite(n.z) && !(Dot(n, n) < kSegmentEpsilon)) {
+    if (IsFinite(n.x) && IsFinite(n.y) && IsFinite(n.z) && !(Dot(n, n) < kMinLengthSq)) {
         AudioVec3 p = self->mPoint;
         if (!(Dot(Cross(Sub(c, b), n), Sub(p, b)) > 0.0f)) {
             if (Dot(Cross(ca, n), Sub(p, c)) > 0.0f) {
@@ -60,7 +53,7 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
                 AudioVec3 e = Sub(a, b2);
                 AudioVec3 bp = Sub(p, b2);
                 f32 d = Dot(e, bp);
-                if (__builtin_fabsf(d) < kMinFrameTime) {
+                if (__builtin_fabsf(d) < kEpsilon) {
                     if (__builtin_fabsf(bp.x) < kTouchEpsilon && __builtin_fabsf(bp.y) < kTouchEpsilon &&
                         __builtin_fabsf(bp.z) < kTouchEpsilon)
                         return 1;
@@ -80,7 +73,7 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
                     *dir = ap;
                     return 0;
                 }
-                if (!IsFinite(e.x) || !IsFinite(e.y) || !IsFinite(e.z) || Dot(e, e) < kSegmentEpsilon) {
+                if (!IsFinite(e.x) || !IsFinite(e.y) || !IsFinite(e.z) || Dot(e, e) < kMinLengthSq) {
                     t.RemoveSwap(0);
                     *dir = bp;
                     return 0;

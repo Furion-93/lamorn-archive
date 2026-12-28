@@ -1,14 +1,8 @@
 // Interpolates a rotation + position pair: slerp for the rotation, linear for the position. Names are guesses.
-#include "types.h"
-
-struct Quat4 {
-    f32 x, y, z, w;
-};
-
-Quat4 QuatSlerp(f32 t, const Quat4* a, const Quat4* b);  // 0x710006EC7C
+#include "math/Functions.h"
 
 struct Xform {
-    Quat4 rot;
+    Quat rot;
     f32 x, y, z;
 };
 

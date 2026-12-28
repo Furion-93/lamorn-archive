@@ -6,9 +6,9 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsA507C4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    u8 mUnk30[0x1];    // 0x30
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    u8 mProps30[0x1];     // 0x30
 };
 
 void ReadPropsA507C4(PropsA507C4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A507C4");
@@ -24,18 +24,18 @@ void ReadPropsA507C4(PropsA507C4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xF0606777:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk1C = tmp;  // count 1000
+                p->mIdGuid1C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xAA02C810:
-            ReadProps5BA474(&p->mUnk30, in, scope);  // count 1000
+            ReadProps5BA474(&p->mProps30, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

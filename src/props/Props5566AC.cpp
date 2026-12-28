@@ -3,9 +3,9 @@
 #include "stream/PropertyCurve.h"
 
 struct Props5566AC {
-    StreamCurve mUnk00;   // 0x00
-    StreamGuid mUnk30;    // 0x30
-    StreamString mUnk40;  // 0x40
+    StreamCurve mUnk00;      // 0x00
+    StreamGuid mGuid30;      // 0x30
+    StreamString mString40;  // 0x40
 };
 
 void ReadProps5566AC(Props5566AC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005566AC");
@@ -21,7 +21,7 @@ void ReadProps5566AC(Props5566AC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk30 = tmp;
+                p->mGuid30 = tmp;
             }
             break;
         case 0x9354BACD:
@@ -32,7 +32,7 @@ void ReadProps5566AC(Props5566AC* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x0EB050B2:
-            ReadString(&p->mUnk40, in, scope);
+            ReadString(&p->mString40, in, scope);
             break;
         default:
             in.Skip(size);

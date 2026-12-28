@@ -9,9 +9,9 @@ void SetHandle(u32* handle, EntityWorld* world, EntityBase* e)
 [[gnu::cold]] void SetHandle(u32* handle, EntityWorld* world, EntityBase* e) {
     u32 cur = *handle;
     u32 next = e->mHandle;
-    if ((cur != 0xFFFFFFFF) & (cur != next)) {
-        EntityBase* old = world->mEntries[cur & 0x1FFFF].mEntity;
-        if (old && old->mHandle == cur && (old->mFlags & 6) == 2)
+    if ((cur != kNullHandle) & (cur != next)) {
+        EntityBase* old = world->mEntries[SlotOf(cur)].mEntity;
+        if (old && old->mHandle == cur && IsAlive(old))
             (void)old->GetTypeId();
     }
     *handle = e->mHandle;

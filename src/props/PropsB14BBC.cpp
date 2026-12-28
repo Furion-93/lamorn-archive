@@ -7,7 +7,7 @@ void ReadProps599F00(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsB14BBC {
     u8 _00[0x8];
-    u8 mUnk08[0x14];    // 0x08
+    u8 mProps08[0x14];  // 0x08
     StreamVec3 mUnk1C;  // 0x1C
     bool mUnk28;        // 0x28
 };
@@ -22,7 +22,7 @@ void ReadPropsB14BBC(PropsB14BBC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 111
         switch (id) {  // count 111
         case 0x2F73708C:
-            ReadProps599F00(&p->mUnk08, in, scope);  // count 100
+            ReadProps599F00(&p->mProps08, in, scope);  // count 100
             break;  // count 100
         case 0xD0AF9FE2:
             {

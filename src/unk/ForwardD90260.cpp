@@ -2,7 +2,7 @@
 // virtual 0x48, without it through 0x40. False without an item or a first part. Names are guesses.
 #include "types.h"
 
-struct ItemD90260 {
+struct Item {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -23,15 +23,15 @@ struct Target {
     virtual void TakeBoth(void* key, void* first, void* second);  // 0x48
 };
 
-struct OwnerD90260 {
+struct Owner {
     Target* mTarget;  // 0x00
 
-    bool Forward(void* key, ItemD90260* item);  // 0x7100D90260
+    bool Forward(void* key, Item* item) __asm__("_ZN11OwnerD902607ForwardEPvP10ItemD90260");  // 0x7100D90260
 };
 
 // m: the two `return false` blocks are laid out in the other order
 // 0x7100D90260
-bool OwnerD90260::Forward(void* key, ItemD90260* item) {
+bool Owner::Forward(void* key, Item* item) {
     if (!item)
         return false;  // cold
     void* first = item->First();  // hot

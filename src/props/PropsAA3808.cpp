@@ -3,10 +3,10 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsAA3808 {
-    StreamString mUnk00;  // 0x00
-    StreamGuid mUnk18;    // 0x18
-    StreamGuid mUnk28;    // 0x28
-    StreamGuid mUnk38;    // 0x38
+    StreamString mString00;  // 0x00
+    StreamGuid mAsset18;     // 0x18
+    StreamGuid mGuid28;      // 0x28
+    StreamGuid mAsset38;     // 0x38
 };
 
 void ReadPropsAA3808(PropsAA3808* p, CInputStream& in, const LooseDataScope& scope);
@@ -19,27 +19,27 @@ void ReadPropsAA3808(PropsAA3808* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xB28BF50D:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0x709DDE1E:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk38 = tmp;
+                p->mAsset38 = tmp;
             }
             break;
         case 0x8F315BD8:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mAsset18 = tmp;
             }
             break;
         case 0x38013D07:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk28 = tmp;
+                p->mGuid28 = tmp;
             }
             break;
         default:

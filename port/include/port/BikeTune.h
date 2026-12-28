@@ -37,6 +37,23 @@ private:
     int mCount = 0;  // mPoints[0]: the newest, it moves along until the next one is due
     double mNow = 0, mLast = -1, mFrom[3] = {};
 };
+// The light at the front of the bike, for the time of day and the weather (launcher/Weather.cpp): the bike of the game has none that reaches the ground
+struct Lamp {
+    float at[3] = {}, way[3] = {0, 0, -1};  // the way it shines, of length 1
+    float strength = 0;                     // 0..1
+    float dusty = 0;                        // how well its beam is seen in the air, 0..1
+    float light[3] = {1, 1, 1};             // of the time of day on the ground: what the lamp makes up for
+};
+class Heading {  // from where the bike has been: it goes on looking there when it stands
+public:
+    void At(const double* position, double seconds, bool rides);
+    bool Now(Lamp* lamp) const;  // at, way and strength. false: off
+
+private:
+    double mAt[3] = {};
+    float mWay[3] = {0, 0, 0}, mOn = 0;
+};
+bool LampNow(Lamp* lamp);  // for the picture, any thread
 int TrailNow(TrailPoint (&out)[kTrail], uint32_t* rgb);  // for the picture, any thread. 0: none
 
 }  // namespace port::biketune

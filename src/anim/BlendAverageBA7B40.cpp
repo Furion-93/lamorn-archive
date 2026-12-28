@@ -1,20 +1,10 @@
 // A blend node of the animation graph that averages its children: every child writes its pose (rotation, position) into
 // an array on the stack, a child without rotation or position gets the identity or zero, then the poses are folded into
 // a running mean with the weight 1 / (k + 1). Returns the flags of all children. Names are guesses.
-#include "types.h"
+#include "math/Functions.h"
 #include "util/FastMath.h"
 
-struct Quat {
-    f32 x, y, z, w;
-};
-
-Quat QuatNlerp(const Quat& a, const Quat& b, f32 t) __asm__("_Z15QuatNlerp88304CRK10Quat88304CS1_f");  // 0x710088304C
-
 extern const Quat kNoRotation __asm__("g_71013CE3CC");  // 0x71013CE3CC, {1, 0, 0, 0}
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 // what of a pose a node gives
 enum PoseFlags : u8 {

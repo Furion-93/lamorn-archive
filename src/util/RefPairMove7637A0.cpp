@@ -2,8 +2,6 @@
 // references are left empty. Names are guesses.
 #include "util/RefCounted.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 struct Head {
     u64 mA;  // 0x00
     u64 mB;  // 0x08

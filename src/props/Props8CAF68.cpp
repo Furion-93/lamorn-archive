@@ -6,17 +6,17 @@ void ReadProps8CB148(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props8CAF68 {
     u8 _00[0x8];
-    u8 mUnk08[0x100];  // 0x08
-    f32 mUnk108;       // 0x108
-    f32 mUnk10C;       // 0x10C
-    f32 mUnk110;       // 0x110
-    f32 mUnk114;       // 0x114
-    bool mUnk118;      // 0x118
-    bool mUnk119;      // 0x119
-    bool mUnk11A;      // 0x11A
-    bool mUnk11B;      // 0x11B
-    bool mUnk11C;      // 0x11C
-    bool mUnk11D;      // 0x11D
+    u8 mProps08[0x100];  // 0x08
+    f32 mUnk108;         // 0x108
+    f32 mUnk10C;         // 0x10C
+    f32 mUnk110;         // 0x110
+    f32 mUnk114;         // 0x114
+    bool mUnk118;        // 0x118
+    bool mUnk119;        // 0x119
+    bool mUnk11A;        // 0x11A
+    bool mUnk11B;        // 0x11B
+    bool mUnk11C;        // 0x11C
+    bool mUnk11D;        // 0x11D
 };
 
 void ReadProps8CAF68(Props8CAF68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008CAF68");
@@ -29,7 +29,7 @@ void ReadProps8CAF68(Props8CAF68* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x6D16F8AB:
-            ReadProps8CB148(&p->mUnk08, in, scope);
+            ReadProps8CB148(&p->mProps08, in, scope);
             break;
         case 0xB3C40DFD:
             ReadFloat(&p->mUnk108, in, scope);

@@ -4,7 +4,7 @@
 
 struct LooseDataScope;
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
-void Fn_71009DA090(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009DA090");
+void ReadArray9DA090(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009DA090");
 void Fn_71009DA110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009DA110");
 
 struct Props9D9F9C {
@@ -23,7 +23,7 @@ void ReadProps9D9F9C(Props9D9F9C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x7F229334:  // InputConfig.Contexts
-            Fn_71009DA090(&p->mContexts, in, scope);  // count 1000
+            ReadArray9DA090(&p->mContexts, in, scope);  // count 1000
             break;  // count 1000
         case 0x0E111432:  // InputConfig.Actions
             Fn_71006F2860(&p->mActions, in, scope);  // count 1000

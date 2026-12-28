@@ -6,12 +6,12 @@ struct Item {
     u64 w[6];
 };
 
-struct ListD5A910 {
+struct List {
     u32 mHeader;     // 0x00
     s32 mCount;      // 0x04
     Item mItems[8];  // 0x08
 
-    ListD5A910& operator=(const ListD5A910& o) {
+    List& operator=(const List& o) {
         mHeader = o.mHeader;
         if (this != &o) {
             if (s64 n = o.mCount) {
@@ -28,17 +28,17 @@ struct ListD5A910 {
     }
 };
 
-struct OwnerD5A910 {
-    u32 mFlags;        // 0x00
+struct Owner {
+    u32 mFlags;  // 0x00
     u8 _04[0x34];
-    ListD5A910 mList;  // 0x38
+    List mList;  // 0x38
 
-    void SetList(const ListD5A910* list);  // 0x7100D5A910
+    void SetList(const List* list) __asm__("_ZN11OwnerD5A9107SetListEPK10ListD5A910");  // 0x7100D5A910
 };
 
 // M: the empty-list path stores the count itself instead of jumping to the shared store with 0
 // 0x7100D5A910
-void OwnerD5A910::SetList(const ListD5A910* list) {  // hot
+void Owner::SetList(const List* list) {  // hot
     mFlags |= 1;
     mList = *list;  // inline operator=
 }

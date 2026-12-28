@@ -8,7 +8,7 @@ void LoadProps9CEC40(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsAB0778 {
     u8 _00[0x8];
-    u8 mUnk08[0x1];  // 0x08
+    u8 mProps08[0x1];  // 0x08
 };
 
 void ReadPropsAB0778(PropsAB0778* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AB0778");
@@ -21,7 +21,7 @@ void ReadPropsAB0778(PropsAB0778* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2
         switch (id) {  // count 2
         case 0xED495EE3:
-            LoadProps9CEC40(&p->mUnk08, in, scope);  // count 2
+            LoadProps9CEC40(&p->mProps08, in, scope);  // count 2
             break;  // count 2
         default:
             in.Skip(size);

@@ -55,7 +55,10 @@ static_assert(sizeof(SoundCacheInfo) == 0x30);
 struct SoundCacheData {
     u8 unk00[8];
     u32 mMagic;     // 0x08
-    u8 unk0C[0x3C];
+    u32 mSize;      // 0x0C, of the sample data (PAUD)
+    u8 unk10[4];
+    u32 mFrameSize; // 0x14 (PAUD)
+    u8 unk18[0x30];
     SoundCacheInfo* mInfo;  // 0x48
 };
 struct SoundCacheAsset {
@@ -171,7 +174,6 @@ public:
 WeakHandle FindAssetSource(s32 slot);  // 0x710001A3BC
 
 // WeakHandle::~WeakHandle, out of line
-void DestroyWeakHandleBA01C(WeakHandle* weak) __asm__("Fn_710014D814");  // 0x710014D814
 union WeakStorageBA01C {
     WeakHandle mWeak;
     WeakStorageBA01C() {}
@@ -211,7 +213,7 @@ SourceInfo StreamedSource::MakeInfo() {
         control->mLock.Unlock();
         SharedHandle handle(gNullSharedControl.Ref(), nullptr);
     }
-    DestroyWeakHandleBA01C(&weak);
+    DestroyWeakHandle(&weak);
     return 0;
 }
 // 0x71000BA358
@@ -392,7 +394,7 @@ __attribute__((no_builtin("memset"))) PaudSource::PaudSource(PaudAsset& asset, A
     for (u32& v : mUnk2C)
         v = 0;
     const SoundCacheData* data = mAsset.mData;
-    u32 frames = *(const u32*)((const u8*)data + 0xC) / *(const u32*)((const u8*)data + 0x14);
+    u32 frames = data->mSize / data->mFrameSize;
     mFrames = frames;
     u32 samples = frames * 2;
     memset(&mState, 0, sizeof(mState));

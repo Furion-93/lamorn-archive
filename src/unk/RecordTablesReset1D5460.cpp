@@ -22,15 +22,15 @@ struct RecordTables {
     FreeRecordArray* mArrays;     // 0x20
 };
 
-struct OptionalTables1D5460 {
+struct OptionalTables {
     u8 mValid;              // 0x00
     RecordTables* mTables;  // 0x08
 
-    void Reset();  // 0x71001D5460
+    void Reset() __asm__("_ZN20OptionalTables1D54605ResetEv");  // 0x71001D5460
 };
 
 // 0x71001D5460
-void OptionalTables1D5460::Reset() {
+void OptionalTables::Reset() {
     if (!mValid)
         return;  // hot
     RecordTables* t = mTables;  // warm 10

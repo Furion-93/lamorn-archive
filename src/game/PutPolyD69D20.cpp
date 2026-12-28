@@ -9,14 +9,14 @@ struct Poly {
     virtual u32 GetTypeId();                 // +0x18
 };
 
-struct HolderD69D20 {
+struct Holder {
     Poly* mObj;
 
-    void PutTo(COutputStream* out);  // 0x7100D69D20
+    void PutTo(COutputStream* out) __asm__("_ZN12HolderD69D205PutToEP13COutputStream");  // 0x7100D69D20
 };
 
 // 0x7100D69D20
-void HolderD69D20::PutTo(COutputStream* out) {
+void Holder::PutTo(COutputStream* out) {
     u32 type = mObj->GetTypeId();
     u32 v;
     if (out->mNativeOrder != 0)

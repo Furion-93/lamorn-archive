@@ -6,8 +6,8 @@ u8 ReadEnum48BB20(CInputStream& in) __asm__("_Z14ReadEnum48BB20R12CInputStream")
 
 struct Props489D7C {
     f32 mUnk00;  // 0x00
-    u8 mUnk04;   // 0x04
-    u8 mUnk05;   // 0x05
+    u8 mEnum04;  // 0x04
+    u8 mEnum05;  // 0x05
 };
 
 void ReadProps489D7C(Props489D7C* p, CInputStream& in, const LooseDataScope& scope);
@@ -20,10 +20,10 @@ void ReadProps489D7C(Props489D7C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x4E33FB57:
-            p->mUnk05 = ReadEnum48BB20(in);  // count 333
+            p->mEnum05 = ReadEnum48BB20(in);  // count 333
             break;  // count 333
         case 0x762851D8:
-            p->mUnk04 = ReadEnum48BB20(in);  // count 111
+            p->mEnum04 = ReadEnum48BB20(in);  // count 111
             break;  // count 111
         case 0xC4DC3BBC:
             ReadFloat(&p->mUnk00, in, scope);  // count 37

@@ -8,12 +8,12 @@ void ReadPropsA18648(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsABB7B8 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];  // 0x08
-    u8 mUnk18[0x20];  // 0x18
-    f32 mUnk38;       // 0x38
-    bool mUnk3C;      // 0x3C
-    bool mUnk3D;      // 0x3D
-    bool mUnk3E;      // 0x3E
+    u8 mProps08[0x10];  // 0x08
+    u8 mUnk18[0x20];    // 0x18
+    f32 mUnk38;         // 0x38
+    bool mUnk3C;        // 0x3C
+    bool mUnk3D;        // 0x3D
+    bool mUnk3E;        // 0x3E
 };
 
 void ReadPropsABB7B8(PropsABB7B8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ABB7B8");
@@ -26,7 +26,7 @@ void ReadPropsABB7B8(PropsABB7B8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 4000
         switch (id) {  // count 4000
         case 0xB1C02D18:
-            ReadPropsA18648(&p->mUnk08, in, scope);
+            ReadPropsA18648(&p->mProps08, in, scope);
             break;
         case 0x53EBDFE4:
             Fn_7100ABB910(&p->mUnk18, in, scope);  // count 1

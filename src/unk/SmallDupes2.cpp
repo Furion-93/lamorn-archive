@@ -27,7 +27,7 @@ struct Listener {
     virtual void Notify(void* source, bool kind);  // 0x10
 };
 
-struct SourceF092AC {
+struct ListenedSource {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
@@ -36,20 +36,20 @@ struct SourceF092AC {
     Listener* mListener;  // 0x88
 };
 
-void NotifyF092AC(SourceF092AC* self) __asm__("Fn_7100F092AC");
+void NotifyF092AC(ListenedSource* self) __asm__("Fn_7100F092AC");
 // m: the original takes the payload address before it loads the kind byte
 // 0x7100F092AC
-void NotifyF092AC(SourceF092AC* self) {
+void NotifyF092AC(ListenedSource* self) {
     if (Listener* l = self->mListener)
         l->Notify(self->mPayload, self->mKind == 0x1B);
 }
 
-struct KeyRefSet541A50 {
-    void Clear();  // 0x7100541A50
+struct KeyRefSet {
+    void Clear() __asm__("_ZN15KeyRefSet541A505ClearEv");  // 0x7100541A50
 };
 
 bool IsActive(void* state) __asm__("Fn_71006AD4B0");
-void Apply(void* state, void* target, void* params, KeyRefSet541A50* keys) __asm__("Fn_710033B5A0");
+void Apply(void* state, void* target, void* params, KeyRefSet* keys) __asm__("Fn_710033B5A0");
 
 struct Target {
     u8 unk00[0x38];
@@ -62,7 +62,7 @@ struct Self {
     u8 unk28[8];
     u8* mState;             // 0x30, used from +8
     u8 unk38[8];
-    KeyRefSet541A50 mKeys;  // 0x40
+    KeyRefSet mKeys;  // 0x40
 };
 
 // applies the keys to the target while the state is active, drops them otherwise
@@ -83,7 +83,7 @@ struct World3 {
     u8* mSystem;  // 0x90
 };
 
-struct SourceCCBE70 {
+struct WorldSource {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
@@ -95,29 +95,29 @@ struct SourceCCBE70 {
 };
 
 // registers the payload with the world's system (+0x6C0), then tells the listener like NotifyF092AC
-void RegisterCCBE70(SourceCCBE70* self) __asm__("Fn_7100CCBE70");
+void RegisterCCBE70(WorldSource* self) __asm__("Fn_7100CCBE70");
 // 0x7100CCBE70
-void RegisterCCBE70(SourceCCBE70* self) {
+void RegisterCCBE70(WorldSource* self) {
     u8* payload = self->mPayload;
     Register1C2404(self->mWorld->mSystem + 0x6C0, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }
 
-void RegisterC03CE4(SourceCCBE70* self) __asm__("Fn_7100C03CE4");
+void RegisterC03CE4(WorldSource* self) __asm__("Fn_7100C03CE4");
 // the same with the system at +0x1C0
 // 0x7100C03CE4
-void RegisterC03CE4(SourceCCBE70* self) {
+void RegisterC03CE4(WorldSource* self) {
     u8* payload = self->mPayload;
     Register1C2404(self->mWorld->mSystem + 0x1C0, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }
 
-void RegisterBD8268(SourceCCBE70* self) __asm__("Fn_7100BD8268");
+void RegisterBD8268(WorldSource* self) __asm__("Fn_7100BD8268");
 // the same with the system at +0x3C0 (tail call)
 // 0x7100BD8268
-void RegisterBD8268(SourceCCBE70* self) {
+void RegisterBD8268(WorldSource* self) {
     u8* payload = self->mPayload;
     Register1C2404(self->mWorld->mSystem + 0x3C0, payload);
     if (Listener* l = self->mListener)

@@ -137,3 +137,12 @@ public:
     [[gnu::noinline]] CMemoryInStream(const u8* data, u64 size, s32 borrowed) : CInputStream(data, size, borrowed) {}
     bool SkipUnbuffered(u64 count) override;  // 0x7100D4E5A4
 };
+
+// ReadShort with its register as a whole: the caller masks the count of a loop itself (tools/propcount.py)
+u32 ReadShortWideRaw(CInputStream& in) __asm__("_ZN12CInputStream9ReadShortEv");  // 0x710012C0C0
+[[gnu::always_inline, gnu::nodebug]] inline u32 ReadShortWide(CInputStream& in) {
+    return (u16)ReadShortWideRaw(in);
+}
+
+// the next four bytes, which stay in the stream
+u32 PeekLong(CInputStream* in) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68

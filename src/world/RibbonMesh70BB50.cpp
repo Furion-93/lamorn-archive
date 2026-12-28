@@ -54,9 +54,9 @@ enum Material : u32 { kUpper = 0, kEdge = 1, kLower = 2 };
         AudioVec3 half = {halfWidth * side.x, halfWidth * side.y, halfWidth * side.z};
         AudioVec3 middle = {pos.x - down0, pos.y - down, pos.z - down0};
         AudioVec3 v = {middle.x - half.x, middle.y - half.y, middle.z - half.z};
-        PushVertex(&vertices, &v);
+        PushVec3(&vertices, &v);
         v = {half.x + middle.x, half.y + middle.y, half.z + middle.z};
-        PushVertex(&vertices, &v);
+        PushVec3(&vertices, &v);
         down = down + drop;
         if (!wasUpper)
             break;

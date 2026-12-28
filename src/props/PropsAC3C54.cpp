@@ -4,19 +4,19 @@
 
 struct LooseDataScope;
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
-void Fn_7100AC3DD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC3DD0");
-void Fn_7100AC3F10(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC3F10");
+void ReadArrayAC3DD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC3DD0");
+void ReadSharedListAC3F10(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC3F10");
 void Fn_7100AC408C(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC408C");
 void ReadPropsAC3E44(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadPropsAC3E44P11PropsAC3E44R12CInputStreamRK14LooseDataScope");
 
 struct PropsAC3C54 {
-    u8 mUnk00[0x20];  // 0x00
-    u8 mUnk20[0x8];   // 0x20
-    u8 mUnk28[0x20];  // 0x28
-    u8 mUnk48[0x20];  // 0x48
-    u8 mUnk68[0x68];  // 0x68
-    u8 mUnkD0[0x1];   // 0xD0
+    u8 mUnk00[0x20];    // 0x00
+    u8 mProps20[0x8];   // 0x20
+    u8 mArray28[0x20];  // 0x28
+    u8 mList48[0x20];   // 0x48
+    u8 mUnk68[0x68];    // 0x68
+    u8 mUnkD0[0x1];     // 0xD0
 };
 
 void ReadPropsAC3C54(PropsAC3C54* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,13 +29,13 @@ void ReadPropsAC3C54(PropsAC3C54* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x63EF5634:
-            ReadPropsAC3E44(&p->mUnk20, in, scope);  // count 10000
+            ReadPropsAC3E44(&p->mProps20, in, scope);  // count 10000
             break;  // count 10000
         case 0x0056C06E:
-            Fn_7100AC3DD0(&p->mUnk28, in, scope);  // count 10000
+            ReadArrayAC3DD0(&p->mArray28, in, scope);  // count 10000
             break;  // count 10000
         case 0x25C7B3A1:
-            Fn_7100AC3F10(&p->mUnk48, in, scope);  // count 10000
+            ReadSharedListAC3F10(&p->mList48, in, scope);  // count 10000
             break;  // count 10000
         case 0x34F8C2C2:
             Fn_7100AC408C(&p->mUnk68, in, scope);  // count 10000

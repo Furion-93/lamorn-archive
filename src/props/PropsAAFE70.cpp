@@ -9,9 +9,9 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsAAFE70 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x48];  // 0x30
-    bool mUnk78;      // 0x78
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x48];  // 0x30
+    bool mUnk78;        // 0x78
 };
 
 void ReadPropsAAFE70(PropsAAFE70* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AAFE70");
@@ -24,10 +24,10 @@ void ReadPropsAAFE70(PropsAAFE70* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2481
         switch (id) {  // count 2481
         case 0x67D37145:
-            ReadProps6BD980(&p->mUnk08, in, scope);
+            ReadProps6BD980(&p->mProps08, in, scope);
             break;
         case 0xF522CFC5:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);  // count 1111
+            ReadProps6BD6D0(&p->mProps30, in, scope);  // count 1111
             break;  // count 1111
         case 0xEAE4297D:
             ReadBool(&p->mUnk78, in, scope);  // count 370

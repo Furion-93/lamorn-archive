@@ -29,7 +29,7 @@ std::string gPath;
 bool Belongs(int id) {
     switch (id) {
     case Quality:  // follows from the others
-    case Language: case Randomizer: case RandoSeed: case RandoLogic: case RandoFree: case RandoStory: case RandoSmall: case RandoColours: case RandoKeys: case RandoHints: case RandoShots: case FreeGame: case Horde: case BossRush:
+    case Language: case Randomizer: case RandoSeed: case RandoLogic: case RandoFree: case RandoStory: case RandoSmall: case RandoColours: case RandoKeys: case RandoHints: case RandoShots: case FreeGame: case Horde: case ChipShots: case BossRush:
     case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: case RushAberax: case RushVarmis: case RushRest: return false;
     default: return !OfGame((Id)id);
     }

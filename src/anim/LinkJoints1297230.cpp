@@ -6,28 +6,19 @@
 // Status M: the original is 0x22C bytes smaller (block layout, merged copies of the map code). Hand-made states
 // (tools/synth/LinkJoints1297230.py, equiv --real --no-step-in): REAL-EQUAL 87 %/67 % in 48 states; a wrong count
 // update and a broken erase are caught (DIFFERENT).
-#include "types.h"
+#include "game/EntityWorld.h"
 
 void Free(void* ptr);                                            // 0x7100002A38
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
+#include "math/Types.h"
 #include "util/VectorInsert.h"
 
-struct Matrix34 {
-    f32 m[3][4];
-};
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Box {
     Vec3 min, max;
 };
 Box GrowBox(const Box* b, const Vec3* d) __asm__("_Z13GrowBoxD5B69CPK9BoxD5B69CPK10Vec3D5B69C");  // 0x7100D5B69C
 
-struct EntityTable;
-struct EntityBase;
-EntityBase* FindAliveEntity(EntityTable* table,
-                            u64 handle) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
 EntityBase* CastToPlaces(EntityBase* e) __asm__("_Z16CastEntity6F9160P10EntityBase");         // 0x71006F9160
 
 // indices of up to 100 places
@@ -43,10 +34,6 @@ struct CrowdPart {
     u8 mMembers[1];    // 0x20
 };
 struct PlaceQuery;
-struct World {
-    u8 _00[0x38];
-    u8 mTable[0x10];  // 0x38
-};
 struct CrowdPlaces {
     u8 _000[0xC0];
     u8 mQuery[0x10];    // 0xC0
@@ -59,10 +46,10 @@ const Matrix34* GetPlace(const CrowdPlaces* p,
                          u16 index) __asm__("_Z15GetMatrix7215BCPK10Pose7215BCt");  // 0x71007215BC
 
 void GatherMembers(void* members, MemberList* out) __asm__("Fn_7100F52570");
-void QueryNear(PlaceQuery* q, World* world, MemberList* out,
+void QueryNear(PlaceQuery* q, EntityWorld* world, MemberList* out,
                const void* shape) __asm__("_Z10Init1519A8P9Obj1519A8mPhS1_");  // 0x71001519A8
 Box ShapeBox(PlaceQuery* q, const void* shape) __asm__("Fn_7100F524C4");
-void QueryBox(PlaceQuery* q, World* world, MemberList* out, const Box* box) __asm__("Fn_7100425810");
+void QueryBox(PlaceQuery* q, EntityWorld* world, MemberList* out, const Box* box) __asm__("Fn_7100425810");
 
 template <typename T>
 struct Vector {
@@ -168,16 +155,17 @@ struct CrowdSpread {
     }
 };
 
-void Spread(CrowdSpread* self, World* world, u32 member, u32 id) __asm__("Fn_7101297BEC");
+void Spread(CrowdSpread* self, EntityWorld* world, u32 member, u32 id) __asm__("Fn_7101297BEC");
 
 void SpreadToNeighbours(CrowdSpread* self,
-                        World* world) __asm__("_Z17LinkJoints1297230P11Self1297230P12World1297230");  // 0x7101297230
+                        EntityWorld* world)
+    __asm__("_Z17LinkJoints1297230P11Self1297230P12World1297230");  // 0x7101297230
 
 // 0x7101297230
-void SpreadToNeighbours(CrowdSpread* self, World* world) {
+void SpreadToNeighbours(CrowdSpread* self, EntityWorld* world) {
     if (!self->mProps->mEnabled)
         return;
-    CrowdPlaces* places = (CrowdPlaces*)CastToPlaces(FindAliveEntity((EntityTable*)world->mTable, self->mPlaces));
+    CrowdPlaces* places = (CrowdPlaces*)CastToPlaces(FindAliveEntity(world->GetTable(), self->mPlaces));
     CrowdPart* last = places->mLast;
     CrowdPart* part = places->mFirst;
     if (part == last)

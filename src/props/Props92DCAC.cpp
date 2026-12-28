@@ -6,8 +6,8 @@ void Fn_710092DD70(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props92DCAC {
     u8 _00[0x8];
-    u8 mUnk08[0x10];     // 0x08
-    StreamCurve mUnk18;  // 0x18
+    u8 mUnk08[0x10];       // 0x08
+    StreamCurve mCurve18;  // 0x18
 };
 
 void ReadProps92DCAC(Props92DCAC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710092DCAC");
@@ -23,7 +23,7 @@ void ReadProps92DCAC(Props92DCAC* p, CInputStream& in, const LooseDataScope& sco
             Fn_710092DD70(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0xDB4DAC25:
-            ReadCurveInto(&p->mUnk18, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve18, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

@@ -9,14 +9,14 @@ struct Target : LinkEntityFL {
     void** mHandle;  // 0x48
 };
 
-TAILCALL void Send(void* target, LinkWorldFL* world, u32 id, void* arg, s32 slot, f32 value)
+TAILCALL void AnimateOnce(void* target, EntityWorld* world, u32 id, void* arg, s32 slot, f32 value)
     __asm__("Fn_7100191968");
 
-void SendFirstLinked(LinkEntityFL* self, LinkWorldFL* world, u32 id, void* arg, f32 value)
+void SendFirstLinked(LinkEntityFL* self, EntityWorld* world, u32 id, void* arg, f32 value)
     __asm__("_Z21SendFirstLinkedCB2F8CP12LinkEntityFLP11LinkWorldFLjPvf");
 
 // 0x7100CB2F8C
-void SendFirstLinked(LinkEntityFL* self, LinkWorldFL* world, u32 id, void* arg, f32 value) {
+void SendFirstLinked(LinkEntityFL* self, EntityWorld* world, u32 id, void* arg, f32 value) {
     if (LinkEntityFL* e = FindFirstLinked(self, world, g_71019EB814, 0x327E6E8A, 0x0C7DA72D))
-        Send(*static_cast<Target*>(e)->mHandle, world, id, arg, -1, value);
+        AnimateOnce(*static_cast<Target*>(e)->mHandle, world, id, arg, -1, value);
 }

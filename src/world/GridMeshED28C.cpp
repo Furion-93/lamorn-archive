@@ -6,12 +6,10 @@
 // Returns the number of triangles. Names are guesses.
 // Status M: equiv.py no difference (95 % covered) apart from a stack word past the key handed to a callee (another
 // local); with the pointee compare cut to 16 bytes EQUAL, mutants 12/20 strongly and 7 weakly different.
+#include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Tri {
     u32 a, b, c;
 };
@@ -91,10 +89,10 @@ struct Owner {
 
 extern const f32 g_71013BE78C __asm__("g_71013BE78C");
 extern const f32 g_71013C3578[] __asm__("g_71013C3578");  // grid scale per level
-extern const f32 g_71013C3548[] __asm__("g_71013C3548");  // cell size per level
+extern const f32 kCellOffset[] __asm__("g_71013C3548");   // cell size per level
 
 Vec3 SamplePoint(void* sampler, u64 level, const GridKey* key) __asm__("_Z9InitED960P8ObjED960mm");
-void GrowVerts(Array<Vec3>* a, s64 cap) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
+void ReserveVertices(Array<Vec3>* a, s64 cap) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
 void GrowTris(Array<Tri>* a, s64 cap) __asm__("_Z17ReserveVec3BA1C0CP15Vec3ArrayBA1C0Cm");
 void PushTri(Array<Tri>* a, const Tri* t) __asm__("Fn_710101F954");
 
@@ -104,7 +102,7 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 [[gnu::always_inline]] static inline void PushVert(Array<Vec3>* a, Vec3 v) {
     s32 n = a->mCount;
     if (n >= a->mCapacity) {
-        GrowVerts(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        ReserveVertices(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
         n = a->mCount;
     }
     a->mCount = n + 1;
@@ -145,7 +143,7 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
     ShapeInfo* info = self->mShape->GetInfo();
     f32 minExt = info->mMinExtent * g_71013BE78C;
     f32 scale = g_71013C3578[level];
-    f32 cell = g_71013C3548[level];
+    f32 cell = kCellOffset[level];
     f32 ex = hx - minExt >= 0.0f ? hx : minExt;
     f32 ey = hy - minExt >= 0.0f ? hy : minExt;
     f32 xmin = cx - ex, xmax = cx + ex;

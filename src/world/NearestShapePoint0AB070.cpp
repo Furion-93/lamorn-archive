@@ -2,28 +2,21 @@
 // shape set of its link 0x3F069BE4 (an object of that type, vtable +0x80) is tested shape by shape
 // (Fn_71000931D0 with the node's transform); the nearest hit wins. Returns the squared distance
 // (FLT_MAX for none) and stores the point when asked. Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
+#include "math/Types.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing key
 
-struct V3_0AB070 {
-    f32 x, y, z;
-};
-
-struct Matrix {
-    f32 m[3][4];
-};
-
 struct Xform {
-    Matrix mMatrix;  // 0x00
-    V3_0AB070 mPos;  // 0x30
+    Matrix34 mMatrix;  // 0x00
+    Vec3 mPos;         // 0x30
 };
 
 // the transform handed to the shape test
 struct Placement {
-    Matrix mMatrix;    // 0x00
-    V3_0AB070 mPos;    // 0x30
-    V3_0AB070 mUnk3C;  // 0x3C
+    Matrix34 mMatrix;  // 0x00
+    Vec3 mPos;         // 0x30
+    Vec3 mUnk3C;       // 0x3C
 };
 
 struct Node {
@@ -61,9 +54,9 @@ struct ShapeSet {
 };
 
 struct Object {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual u32 GetTypeId();  // +0x18
     u8 _08[0x10];
     u32 mId;                  // 0x18
@@ -75,62 +68,54 @@ struct Object {
     ShapeSet* Shapes() { return (*(ShapeSet* (**)(Object*))(*(u8**)this + 0x80))(this); }
 };
 
-struct Db0AB070 {
-    u8 _000000[0x570128];
-    struct {
-        Object* mObject;
-        u64 _08;
-    } mSlots[0x20000];  // 0x570128
-
-    Object* Alive(u32 handle) {
-        if (handle == 0xFFFFFFFF)
-            return nullptr;
-        Object* o = mSlots[handle & 0x1FFFF].mObject;
-        if (!o || o->mId != handle || (o->mFlags & 6) != 2)
-            return nullptr;
-        return o;
-    }
-};
+inline Object* FindAlive(EntityTable* table, u32 handle) {
+    if (handle == kNullHandle)
+        return nullptr;
+    Object* o = (Object*)table->mEntries[SlotOf(handle)].mEntity;
+    if (!o || o->mId != handle || !IsAlive(o))
+        return nullptr;
+    return o;
+}
 
 struct HandleList {
     s32 mCount;
     u32* mHandles;  // 0x08
 };
 
-u32 ShapeClosest(Placement* at, void* shape, const V3_0AB070* p, V3_0AB070* out)
+u32 ClosestPoint(Placement* at, void* shape, const Vec3* p, Vec3* out)
     __asm__("Fn_71000931D0");  // 0x71000931D0
 
-f32 NearestShapePoint(Db0AB070* db, const V3_0AB070* p, const HandleList* list, V3_0AB070* out)
+f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list, Vec3* out)
     __asm__("fn_71000AB070");
 
 // 0x71000AB070
-f32 NearestShapePoint(Db0AB070* db, const V3_0AB070* p, const HandleList* list, V3_0AB070* out) {
-    V3_0AB070 best = {0.0f, 0.0f, 0.0f};
+f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list, Vec3* out) {
+    Vec3 best = {0.0f, 0.0f, 0.0f};
     f32 bestDist = 3.40282347e+38f;
     for (u32 *it = list->mHandles, *end = it + list->mCount; it != end; ++it) {
-        Object* o = db->Alive(*it);
+        Object* o = FindAlive(table, *it);
         if (!o)
             continue;
         Node* node = o->mNode;
         if (!node)
             continue;
-        Object* e = db->Alive(node->Get(0x3F069BE4));
+        Object* e = FindAlive(table, node->Get(0x3F069BE4));
         if (!e || e->GetTypeId() != 0x3F069BE4)
             continue;
         ShapeSet* set = e->Shapes();
         Xform* xf = node->mXform;
         Placement at;
-        __builtin_memcpy(&at.mMatrix, &xf->mMatrix, sizeof(Matrix));
+        __builtin_memcpy(&at.mMatrix, &xf->mMatrix, sizeof(Matrix34));
         at.mUnk3C = {0.0f, 0.0f, 0.0f};
         at.mPos = xf->mPos;
-        V3_0AB070 local = {0.0f, 0.0f, 0.0f};
+        Vec3 local = {0.0f, 0.0f, 0.0f};
         f32 localDist = 3.40282347e+38f;
         for (s64 i = 0, n = set->mCount; i < n; ++i) {
             void* shape = set->mEntries[i].mShape;
             if (!shape)
                 continue;
-            V3_0AB070 hit = {0.0f, 0.0f, 0.0f};
-            if (!(ShapeClosest(&at, shape, p, &hit) & 1))
+            Vec3 hit = {0.0f, 0.0f, 0.0f};
+            if (!(ClosestPoint(&at, shape, p, &hit) & 1))
                 continue;
             f32 dx = p->x - hit.x, dy = p->y - hit.y, dz = p->z - hit.z;
             f32 d = dy * dy + dx * dx + dz * dz;

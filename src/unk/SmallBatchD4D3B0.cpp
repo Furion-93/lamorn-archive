@@ -1,5 +1,6 @@
 // build-flags: -falign-loops=16
 // Small functions with several callers from the next.py list. Names are guesses.
+#include "math/Types.h"
 #include "ui/Component.h"
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
@@ -14,10 +15,6 @@ Vec3d Add(const Vec3d* a, const Vec3d* b) __asm__("_Z9AddD4D3B0PK11Vec3dD4D3B0S1
 Vec3d Add(const Vec3d* a, const Vec3d* b) {
     return {a->x + b->x, a->y + b->y, a->z + b->z};
 }
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Box {
     Vec3 min, max;

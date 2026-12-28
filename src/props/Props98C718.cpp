@@ -5,18 +5,18 @@
 struct LooseDataScope;
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
 void Fn_710098C8E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C8E0");
-void Fn_710098C9E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C9E0");
+void ReadArray98C9E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C9E0");
 
 struct Props98C718 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u8 mUnk48[0x20];  // 0x48
-    u8 mUnk68[0x20];  // 0x68
-    u8 mUnk88[0x20];  // 0x88
-    u8 mUnkA8[0x20];  // 0xA8
-    u8 mUnkC8[0x20];  // 0xC8
-    u8 mUnkE8[0x1];   // 0xE8
+    u8 mUnk08[0x20];    // 0x08
+    u8 mUnk28[0x20];    // 0x28
+    u8 mUnk48[0x20];    // 0x48
+    u8 mUnk68[0x20];    // 0x68
+    u8 mUnk88[0x20];    // 0x88
+    u8 mUnkA8[0x20];    // 0xA8
+    u8 mArrayC8[0x20];  // 0xC8
+    u8 mUnkE8[0x1];     // 0xE8
 };
 
 void ReadProps98C718(Props98C718* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C718");
@@ -47,7 +47,7 @@ void ReadProps98C718(Props98C718* p, CInputStream& in, const LooseDataScope& sco
             Fn_710098C8E0(&p->mUnkA8, in, scope);  // count 10000
             break;  // count 10000
         case 0xB8048D8C:
-            Fn_710098C9E0(&p->mUnkC8, in, scope);  // count 10000
+            ReadArray98C9E0(&p->mArrayC8, in, scope);  // count 10000
             break;  // count 10000
         case 0xB32D61B1:
             Fn_71006F2860(&p->mUnkE8, in, scope);  // count 10000

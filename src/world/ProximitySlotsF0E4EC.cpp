@@ -5,18 +5,16 @@
 // equiv (tools/synth/ProximitySlotsF0E4EC.py, the handler a natively run copy): 0 differences at 100 % / 100 %; weak
 // notes on the stack behind the message.
 #include "camera/View.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
 #include "world/RoomManager.h"
 
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
-static constexpr u32 kEntityClass = 0x749749F1;
-static constexpr u32 kImageWidgetClass = 0xDF31EC16;
 static constexpr u32 kAlwaysOnClass = 0x351763D9;  // is left as it is; it has a distance limit of its own
-static constexpr s32 kActivateComponent = 0x41434D50;    // 'ACMP'
-static constexpr s32 kDeactivateComponent = 0x49434D50;  // 'ICMP'
+static constexpr s32 kActivateComponent = 'ACMP';
+static constexpr s32 kDeactivateComponent = 'ICMP';
 
 struct NearPlace {
     u32 mEntity;       // 0x00, handle
@@ -56,7 +54,7 @@ void TickPlacement(EntityBase* widget, EntityWorld* world)
     u32 camera = director->mOverride          ? director->mOverride->mHandle
                  : director->mCinematicCamera ? director->mCinematicCamera->mHandle
                                               : director->mHandle;
-    return ((MatrixOwner*)world->mEntries[camera & 0x1FFFF].mEntity)->mState->mMatrix;
+    return ((MatrixOwner*)world->mEntries[SlotOf(camera)].mEntity)->mState->mMatrix;
 }
 
 [[gnu::always_inline]] static inline void SendToComponents(EntityWorld* world, const EntityInfo* entity, s32 message) {
@@ -71,7 +69,7 @@ void TickPlacement(EntityBase* widget, EntityWorld* world)
 }
 
 [[gnu::always_inline]] static inline void PlaceImageWidget(EntityWorld* world, const EntityInfo* entity) {
-    EntityBase* widget = FindTypedEntityEven(world, FindSibling(entity, kImageWidgetClass), kImageWidgetClass);
+    EntityBase* widget = FindTypedEntityEven(world, FindSibling(entity, kTypeImageWidget), kTypeImageWidget);
     if (widget && !(((const ImageWidgetFlags*)widget)->mFlags & 4))
         TickPlacement(widget, world);
 }
@@ -82,16 +80,16 @@ void UpdateNearPlaces(NearPlaces* self, EntityWorld* world) __asm__("fn_7100F0E4
 void UpdateNearPlaces(NearPlaces* self, EntityWorld* world) {
     const Matrix34& camera = GetCameraMatrix(world);
     f32 x = camera.m[0][3], y = camera.m[1][3], z = camera.m[2][3];
-    u32 frame = *(u32*)((u8*)world + 0x6F0924);
+    u32 frame = world->mFrame;
     for (u64 i = frame % NearPlaces::kFrames; i < NearPlaces::kCount; i += NearPlaces::kFrames) {
         NearPlace* place = &self->mPlaces[i];
-        if (place->mEntity == kNoHandle)
+        if (place->mEntity == kNullHandle)
             continue;
         f32 dx = place->mPos[0] - x, dy = place->mPos[1] - y, dz = place->mPos[2] - z;
         bool isNear = dx * dx + dy * dy + dz * dz <= place->mRadiusSq;
         if (!isNear && !place->mIsNear)
             continue;
-        EntityBase* object = FindTypedEntityEven(world, place->mEntity, kEntityClass);
+        EntityBase* object = FindTypedEntityEven(world, place->mEntity, kTypeEntity);
         if (!object)
             continue;
         const EntityInfo* entity = (const EntityInfo*)object;

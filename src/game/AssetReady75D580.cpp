@@ -15,7 +15,7 @@ struct AssetData {
     void* mData;  // 0x08
 };
 
-struct AssetReady75D580 {
+struct AssetReady {
     Owner* mOwner;    // 0x00
     AssetRef mAsset;  // 0x08
     void* mData;      // 0x18
@@ -23,12 +23,12 @@ struct AssetReady75D580 {
     u8 _21[0x2B - 0x21];
     u8 mReady;        // 0x2B
 
-    bool IsReady();  // 0x710075D580
+    bool IsReady() __asm__("_ZN16AssetReady75D5807IsReadyEv");  // 0x710075D580
 };
 
 // m: clang copies this into x8 for the flag paths (register copies only)
 // 0x710075D580
-bool AssetReady75D580::IsReady() {  // hot
+bool AssetReady::IsReady() {  // hot
     if (mReady)
         return true;  // hot
     if (!mOwner->IsReady())  // warm 10

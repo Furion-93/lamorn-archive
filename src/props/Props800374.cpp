@@ -10,23 +10,27 @@ struct Props800374 {
 };
 
 // 0x7100800374
-void Props800374::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void Props800374::Load(CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
+#pragma nounroll
+    do {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0x148EB003:
+            ReadFloat(&mUnk00, in, scope);  // count 10000
+            break;
         case 0x7EE6327F:
-            ReadFloat(&mUnk04, in, scope);
+            ReadFloat(&mUnk04, in, scope);  // count 10000
             break;
         case 0x60DDF344:
-            ReadFloat(&mUnk08, in, scope);
-            break;
-        case 0x148EB003:
-            ReadFloat(&mUnk00, in, scope);
+            ReadFloat(&mUnk08, in, scope);  // count 10000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1
             break;
         }
-    }
+    } while (--n != 0);
 }

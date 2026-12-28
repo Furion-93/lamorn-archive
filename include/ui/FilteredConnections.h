@@ -2,15 +2,7 @@
 // The connections of a component that react to one state and are filtered by a value of one property (the original
 // goes through them with a filtered iterator, src/unk/FilteredIterator.cpp). Names are guesses.
 #include "ui/Component.h"
-
-// the connections of a component's definition, from 0x20 of it on
-struct ConnectionList {
-    u8 _00[0x10];
-    s32 mCount;         // 0x10
-    Connection* mData;  // 0x18
-
-    Connection* End() const { return mData + mCount; }
-};
+#include "util/NameHash.h"
 
 // the connections with a certain state
 struct ConnectionsOfState {
@@ -61,7 +53,7 @@ enum : u32 {
 };
 
 // the id of a reference that names nothing
-static constexpr u32 kNoReference = 0x1344B4AA;
+static constexpr u32 kNoReference = kNoNameHash;
 
 // the filter of a connection with the property kFilterReference: the id it is meant for
 [[gnu::always_inline]] inline u32 GetReference(const Connection* conn) {
@@ -87,14 +79,14 @@ struct ConnectionFilter {
 // MakeConnectionQuery, inline
 [[gnu::always_inline]] inline FilteredConnectionQuery MakeConnectionQueryInline(CEntityComponent* self, u32 state,
                                                                                 u32 filterProperty) {
-    return {(ConnectionList*)((u8*)self->mDef + 0x20), state, filterProperty};
+    return {self->mDef->GetConnections(), state, filterProperty};
 }
 
 // MakeConnectionQuery and BeginConnections as the compiler inlined the first one; the query must stay alive
 [[gnu::always_inline]] inline FilteredConnectionIter BeginConnectionsOf(CEntityComponent* self, u32 state,
                                                                         u32 filterProperty,
                                                                         FilteredConnectionQuery* query) {
-    query->mList = (ConnectionList*)((u8*)self->mDef + 0x20);
+    query->mList = self->mDef->GetConnections();
     query->mState = state;
     query->mFilterProperty = filterProperty;
     return BeginConnections(query);
@@ -104,7 +96,7 @@ struct ConnectionFilter {
 [[gnu::always_inline]] inline FilteredConnectionIter BeginConnectionsOfAny(CEntityComponent* self, u32 state,
                                                                            u32 filterProperty,
                                                                            FilteredConnectionQuery* query) {
-    query->mList = (ConnectionList*)((u8*)self->mDef + 0x20);
+    query->mList = self->mDef->GetConnections();
     *(u64*)&query->mState = (u64)filterProperty << 32 | state;
     return BeginConnections(query);
 }

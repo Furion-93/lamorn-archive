@@ -7,7 +7,7 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props118D980 {
     u8 _00[0x8];
-    u8 mUnk08[0x24];    // 0x08
+    u8 mProps08[0x24];  // 0x08
     StreamVec3 mUnk2C;  // 0x2C
 };
 
@@ -21,7 +21,7 @@ void ReadProps118D980(Props118D980* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x8771E9FA:
-            ReadProps6BD980(&p->mUnk08, in, scope);  // count 10000
+            ReadProps6BD980(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0xC4C87F85:
             {

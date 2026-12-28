@@ -10,11 +10,11 @@ void ReadProps11DCA08(void* out, CInputStream& in, const LooseDataScope& scope) 
 
 struct Props11DBD58 {
     StreamVec4 mUnk00;  // 0x00
-    u8 mUnk10[0x20];    // 0x10
+    u8 mProps10[0x20];  // 0x10
     u8 mUnk30[0x14];    // 0x30
     u8 mUnk44[0x10];    // 0x44
-    u8 mUnk54[0x3C];    // 0x54
-    u8 mUnk90[0x58];    // 0x90
+    u8 mProps54[0x3C];  // 0x54
+    u8 mProps90[0x58];  // 0x90
     f32 mUnkE8;         // 0xE8
     f32 mUnkEC;         // 0xEC
     f32 mUnkF0;         // 0xF0
@@ -32,7 +32,7 @@ void ReadProps11DBD58(Props11DBD58* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 64
         switch (id) {  // count 64
         case 0x03E33F4B:
-            ReadProps11DC5D0(&p->mUnk10, in, scope);  // count 1000
+            ReadProps11DC5D0(&p->mProps10, in, scope);  // count 1000
             break;  // count 1000
         case 0x7982E07B:
             Fn_71011DC13C(&p->mUnk30, in, scope);  // count 1000
@@ -41,10 +41,10 @@ void ReadProps11DBD58(Props11DBD58* p, CInputStream& in, const LooseDataScope& s
             Fn_71011DC8D4(&p->mUnk44, in, scope);  // count 1000
             break;  // count 1000
         case 0x1A6AAC69:
-            ReadProps11DCA08(&p->mUnk54, in, scope);  // count 1000
+            ReadProps11DCA08(&p->mProps54, in, scope);  // count 1000
             break;  // count 1000
         case 0xA57AB877:
-            ReadProps11DC2B4(&p->mUnk90, in, scope);  // count 1000
+            ReadProps11DC2B4(&p->mProps90, in, scope);  // count 1000
             break;  // count 1000
         case 0x9201A855:
             ReadFloat(&p->mUnkE8, in, scope);  // count 1000

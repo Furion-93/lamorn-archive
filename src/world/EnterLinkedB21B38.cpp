@@ -8,7 +8,7 @@ void StartTargetingPlayer(EntityBase* targeting, EntityWorld* world) __asm__("Fn
 void VarmisMotion::TargetPlayer(EntityWorld* world) {
     u32 handle = mTargeting;
     EntityBase* e;
-    if (handle == kNoHandle || !(e = world->mEntries[handle & 0x1FFFF].mEntity) ||
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) ||
         e->mHandle != handle || !IsAlive(e))
         e = nullptr;  // warm
     StartTargetingPlayer(CastTargeting(e), world);

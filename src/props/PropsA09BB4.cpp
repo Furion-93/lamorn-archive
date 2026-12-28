@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
-NOCAPTURE AllocSize Fn_7100A09D20(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A09D20");
+NOCAPTURE AllocSize MeasureArrayA09D20(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A09D20");
 
 AllocSize MeasurePropsA09BB4(CInputStream& in) __asm__("Fn_7100A09BB4");
 
@@ -24,10 +24,10 @@ AllocSize MeasurePropsA09BB4(CInputStream& in) {
             }
             break;
         case 0x8C48D2A8:
-            acc = Fn_7100A09D20(&acc, in);
+            acc = MeasureArrayA09D20(&acc, in);
             break;
         case 0xA3063467:
-            acc = Fn_7100A09D20(&acc, in);
+            acc = MeasureArrayA09D20(&acc, in);
             break;
         case 0xD475E610:
             r = MeasureProps4CDA68(in);

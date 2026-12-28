@@ -9,7 +9,7 @@ public:
     virtual void Handle(void* record, bool flag);  // +0x10
 };
 
-struct Entry7B8538 {
+struct Entry {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x40 - 0x1D];
@@ -22,12 +22,12 @@ struct Entry7B8538 {
     u8 _A1[0xB8 - 0xA1];
     s32 mCount;  // 0xB8
 
-    void Notify();  // 0x71007B8538
+    void Notify() __asm__("_ZN11Entry7B85386NotifyEv");  // 0x71007B8538
 };
 
 // m: block order (the original computes the record address first and puts the null-handler ret last)
 // 0x71007B8538
-void Entry7B8538::Notify() {  // hot
+void Entry::Notify() {  // hot
     Handler* h = mHandler;
     if (!h)
         return;  // warm 1

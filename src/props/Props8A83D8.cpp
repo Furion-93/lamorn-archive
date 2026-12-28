@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71008A8680(CInputStream& in) __asm__("Fn_71008A8680");
+u32 ReadEnum8A8680(CInputStream& in) __asm__("Fn_71008A8680");
 void LoadProps8A8798(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_ZN11Props8A87984LoadER12CInputStreamRK14LooseDataScope");
 void ReadProps8A86C0(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -10,15 +10,15 @@ void ReadProps8A86C0(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props8A83D8 {
     u8 _00[0x8];
-    u8 mUnk08[0xC];     // 0x08
-    StreamVec4 mUnk14;  // 0x14
-    StreamGuid mUnk24;  // 0x24
-    u8 mUnk34[0x18];    // 0x34
-    f32 mUnk4C;         // 0x4C
-    u32 mUnk50;         // 0x50
-    f32 mUnk54;         // 0x54
-    f32 mUnk58;         // 0x58
-    u32 mUnk5C;         // 0x5C
+    u8 mProps08[0xC];     // 0x08
+    StreamVec4 mUnk14;    // 0x14
+    StreamGuid mAsset24;  // 0x24
+    u8 mProps34[0x18];    // 0x34
+    f32 mUnk4C;           // 0x4C
+    u32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    f32 mUnk58;           // 0x58
+    u32 mEnum5C;          // 0x5C
 };
 
 void ReadProps8A83D8(Props8A83D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008A83D8");
@@ -34,10 +34,10 @@ void ReadProps8A83D8(Props8A83D8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk4C, in, scope);
             break;
         case 0xAC9D00FF:
-            LoadProps8A8798(&p->mUnk34, in, scope);
+            LoadProps8A8798(&p->mProps34, in, scope);
             break;
         case 0x1E06AE0E:
-            ReadProps8A86C0(&p->mUnk08, in, scope);
+            ReadProps8A86C0(&p->mProps08, in, scope);
             break;
         case 0x9099F5B4:
             ReadFloat(&p->mUnk54, in, scope);
@@ -56,13 +56,13 @@ void ReadProps8A83D8(Props8A83D8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk58, in, scope);
             break;
         case 0xA8B34F39:
-            p->mUnk5C = Fn_71008A8680(in);
+            p->mEnum5C = ReadEnum8A8680(in);
             break;
         case 0x5A5C6760:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk24 = tmp;
+                p->mAsset24 = tmp;
             }
             break;
         default:

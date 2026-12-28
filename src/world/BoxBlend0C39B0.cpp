@@ -3,6 +3,7 @@
 // reaches one of its ends. Without a player the place of the audio listener counts. Names are guesses.
 // Status M: block layout and registers
 #include "audio/Curve.h"
+#include "game/EntityWorld.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 #include "world/TargetList.h"
@@ -33,11 +34,6 @@ struct Player {
     u8 _00[0x20];
     PosedEntity* mEntity;  // 0x20
 };
-struct GameWorld {
-    u8 _000000[0x6F0268];
-    Player* mPlayer;  // 0x6F0268
-};
-
 struct BlendBox {
     // is the point in the box?
     bool Contains(const AudioVec3& point) const;
@@ -90,7 +86,7 @@ void Refresh(BlendBox* self, EntityWorld* world) __asm__("Fn_7100819470");  // 0
 }
 
 [[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
-    if (PosedEntity* player = ((GameWorld*)world)->mPlayer->mEntity)
+    if (PosedEntity* player = ((Player*)world->mPlayer)->mEntity)
         return player->mPose->mPos;
     const Matrix34* m = GetMatrix(GetAudioListener());  // cold
     return {m->m[0][3], m->m[1][3], m->m[2][3]};     // cold

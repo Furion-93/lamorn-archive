@@ -2,7 +2,9 @@
 // global Free). One instance per item type; names are guesses.
 #include "memory/Alloc.h"
 #include "memory/ThreadAlloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -492,7 +494,6 @@ void ReservePodElems2A9828(PodElemArray<0x10>* a, u64 count) {
     ReservePodElems<0x10>(a, count);
 }
 
-
 void ReservePodElems1030DD4(PodElemArray<0x4>* a, u64 count);  // 0x7101030DD4
 
 // 0x7101030DD4
@@ -581,28 +582,23 @@ void ReservePodElemsF1EF90(PodElemArray<0x20>* a, u64 count) {
     a->mCapacity = count;
 }
 
-struct ElemDE5CC0 {
+struct ElemA {
     u32 v[5];
 };
-struct ArrayDE5CC0 {
-    s32 mCount;
-    s32 mCapacity;
-    ElemDE5CC0* mData;
-};
-
-void ReservePodElemsDE5CC0(ArrayDE5CC0* a, u64 count);  // 0x7100DE5CC0
+void ReservePodElemsDE5CC0(HeapArray<ElemA>* a, u64 count)
+    __asm__("_Z21ReservePodElemsDE5CC0P11ArrayDE5CC0m");  // 0x7100DE5CC0
 
 // M: clang counts the copy loop down in bytes; the original compares against an end pointer.
 // 0x7100DE5CC0
-void ReservePodElemsDE5CC0(ArrayDE5CC0* a, u64 count) {
+void ReservePodElemsDE5CC0(HeapArray<ElemA>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(ElemDE5CC0);
-    ElemDE5CC0* data = bytes ? (ElemDE5CC0*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
-    ElemDE5CC0* src = a->mData;
+    size_t bytes = count * sizeof(ElemA);
+    ElemA* data = bytes ? (ElemA*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    ElemA* src = a->mData;
     if (a->mCount != 0) {
-        ElemDE5CC0* dst = data;
-        ElemDE5CC0* end = src + a->mCount;
+        ElemA* dst = data;
+        ElemA* end = src + a->mCount;
 #pragma clang loop unroll(disable)
         for (; src != end; ++src, ++dst)
             *dst = *src;
@@ -635,7 +631,6 @@ void ReservePodElemsF63504(PodElemArray<0x1C>* a, u64 count) {
 }
 
 #include "util/Opaque.h"
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 void ReservePodElemsF105BC(PodElemArray<0x28>* a, u64 count);  // 0x7100F105BC
 
@@ -710,7 +705,6 @@ void ReservePodElems0CA358(PodElemArray<2>* a, u64 count) {
     a->mData = data;  // warm 100
     a->mCapacity = count;  // warm 100
 }
-
 
 void ReservePodElemsAC8B80(PodElemArray<0x34>* a, u64 count);  // 0x7100AC8B80
 
@@ -1461,37 +1455,32 @@ void ReserveHeapPodElems52A784(PodElemArray<8>* a, u64 count);  // 0x710052A784
     a->mCapacity = count;
 }
 
-struct Elem70C604 {
+struct ElemB {
     struct {
         u32 v[4];
     } mHead;     // 0x00
     u32 mTail;   // 0x10
 };
-struct Array70C604 {
-    s32 mCount;
-    s32 mCapacity;
-    Elem70C604* mData;
-};
-
-void ReserveHeapPodElems70C604(Array70C604* a, u64 count);  // 0x710070C604
+void ReserveHeapPodElems70C604(HeapArray<ElemB>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");  // 0x710070C604
 
 // the old buffer goes back to its owning heap; the items are copied field by field
 // 0x710070C604
-[[gnu::cold]] void ReserveHeapPodElems70C604(Array70C604* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapPodElems70C604(HeapArray<ElemB>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(Elem70C604);
-    Elem70C604* data;
+    size_t bytes = count * sizeof(ElemB);
+    ElemB* data;
     if (bytes) {
-        data = (Elem70C604*)operator new[](bytes, "NA(0)", nullptr);
+        data = (ElemB*)operator new[](bytes, "NA(0)", nullptr);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
     }
-    Elem70C604* src = a->mData;
+    ElemB* src = a->mData;
     if (a->mCount != 0) {
-        Elem70C604* dst = data;  // warm 2
-        Elem70C604* end = src + a->mCount;  // warm 2
+        ElemB* dst = data;  // warm 2
+        ElemB* end = src + a->mCount;  // warm 2
 #pragma clang loop unroll(disable)
         do {
             dst->mHead = src->mHead;  // warm 2
@@ -1548,35 +1537,30 @@ void ReserveHeapPodElems71F37C(PodElemArray<0x30>* a, u64 count);  // 0x710071F3
     a->mCapacity = count;
 }
 
-struct Elem62425C {
+struct ElemC {
     u8 mBytes[0x38];
     u32 mTail;
 };
-struct Array62425C {
-    s32 mCount;
-    s32 mCapacity;
-    Elem62425C* mData;
-};
-
-void ReserveHeapPodElems62425C(Array62425C* a, u64 count);  // 0x710062425C
+void ReserveHeapPodElems62425C(HeapArray<ElemC>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems62425CP11Array62425Cm");  // 0x710062425C
 
 // the first 0x38 bytes of each item are copied with memcpy, the old buffer goes back to its owning heap
 // 0x710062425C
-[[gnu::cold]] void ReserveHeapPodElems62425C(Array62425C* a, u64 count) {  // hot 100000
+[[gnu::cold]] void ReserveHeapPodElems62425C(HeapArray<ElemC>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(Elem62425C);
-    Elem62425C* data;
+    size_t bytes = count * sizeof(ElemC);
+    ElemC* data;
     if (bytes) {
-        data = (Elem62425C*)operator new[](bytes, "NA(0)", nullptr);
+        data = (ElemC*)operator new[](bytes, "NA(0)", nullptr);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
     }
-    Elem62425C* src = a->mData;
+    ElemC* src = a->mData;
     if (a->mCount != 0) {
-        Elem62425C* dst = data;  // warm 2
-        Elem62425C* end = src + a->mCount;  // warm 2
+        ElemC* dst = data;  // warm 2
+        ElemC* end = src + a->mCount;  // warm 2
 #pragma clang loop unroll(disable)
         do {
             CopyBytes(dst->mBytes, src->mBytes, 0x38);  // warm 2

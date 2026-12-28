@@ -2,7 +2,7 @@
 // pair, the second block led by 1.0 (layout as stored; names are guesses).
 #include "types.h"
 
-struct Scales49C730 {
+struct Scales {
     u32 mUnk00;   // 0x00
     u32 mCount;   // 0x04
     f32 mA[4];    // 0x08
@@ -14,11 +14,11 @@ struct Scales49C730 {
     f32 mUnk40;   // 0x40
     f32 mC0;      // 0x44
 
-    void Init();  // 0x710049C730
+    void Init() __asm__("_ZN12Scales49C7304InitEv");  // 0x710049C730
 };
 
 // 0x710049C730
-void Scales49C730::Init() {
+void Scales::Init() {
     mUnk00 = 0;
     mCount = 4;
     mA[0] = 1.0f;

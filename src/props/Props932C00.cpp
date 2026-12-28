@@ -4,10 +4,10 @@
 
 struct Props932C00 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    f32 mUnk1C;        // 0x1C
-    f32 mUnk20;        // 0x20
-    f32 mUnk24;        // 0x24
+    IdAndGuid mIdGuid08;  // 0x08
+    f32 mUnk1C;           // 0x1C
+    f32 mUnk20;           // 0x20
+    f32 mUnk24;           // 0x24
 };
 
 void ReadProps932C00(Props932C00* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100932C00");
@@ -23,7 +23,7 @@ void ReadProps932C00(Props932C00* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x23B84B8D:

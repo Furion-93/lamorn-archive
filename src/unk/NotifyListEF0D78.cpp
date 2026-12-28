@@ -11,15 +11,15 @@ struct Listener {
     void (Target::*mFunc)(void* a, u32 b, void* c, f32 d);  // 0x20
 };
 
-struct OwnerEF0D78 {
+struct Owner {
     u8 _000[0x6F8];
     Listener* mListeners;  // 0x6F8
 
-    void Notify(void* a, u32 b, void* c, f32 d);  // 0x7100EF0D78
+    void Notify(void* a, u32 b, void* c, f32 d) __asm__("_ZN11OwnerEF0D786NotifyEPvjS0_f");  // 0x7100EF0D78
 };
 
 // 0x7100EF0D78
-void OwnerEF0D78::Notify(void* a, u32 b, void* c, f32 d) {
+void Owner::Notify(void* a, u32 b, void* c, f32 d) {
     for (Listener* l = mListeners; l;) {
         Listener* next = l->mNext;  // cold
         (l->mTarget->*l->mFunc)(a, b, c, d);  // cold

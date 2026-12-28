@@ -20,8 +20,8 @@ CEntityComponent* FindLinkedOfType(CEntityComponent* self, ComponentTable* table
     CEntityComponent* component;
     u32 handle;
     if (count == 0 || (it.Next(), it.IsAtEnd()) || (handle = it.mTargets.mHandle) == kNoTarget ||
-        !(component = table->mSlots[handle & 0x1FFFF].mComponent) || component->mId != handle ||
-        (component->mFlags & 6) != 2 || ((EntityBase*)component)->GetTypeId() != kLinkedType)
+        !(component = table->mSlots[SlotOf(handle)].mComponent) || component->mId != handle ||
+        !IsAlive(component) || ((EntityBase*)component)->GetTypeId() != kLinkedType)
         component = nullptr;
     return component;
 }

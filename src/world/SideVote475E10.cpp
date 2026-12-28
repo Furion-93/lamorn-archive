@@ -1,7 +1,8 @@
 // Weighted vote over an object's list of (handle, flag) entries: every live entry other than `other`
 // that passes the visibility test counts 1 (0.6 when it is behind the object's facing), negative and
-// three times when flagged, near (20 units) and linked to `other` through its 0x2095A979 link. Returns
+// three times when flagged, near (20 units) and linked to `other` through its kTypeTargeting link. Returns
 // the balance scaled to [-300, 300]. Names are guesses. M: harness, every instruction covered.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
@@ -40,7 +41,7 @@ struct VoterEntity {
     u8 _00[0x38];
     const f32* mXf;  // 0x38
 };
-// type 0x2095A979
+// type kTypeTargeting
 struct TargetPart {
     u8 _00[0x120];
     u32 mTarget;  // 0x120
@@ -56,10 +57,10 @@ struct Voter {
 };
 
 static inline EntityBase* Live(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     return e;
 }
@@ -74,7 +75,7 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
     f32 total = 0.0f;
     for (VoteEntry *it = self->mEntries, *end = it + self->mCount; it != end; ++it) {
         u32 h = it->mHandle;
-        if (h == 0xFFFFFFFF || h == other->mHandle)
+        if (h == kNullHandle || h == other->mHandle)
             continue;
         EntityBase* e = Live(world, h);
         if (!e)
@@ -82,10 +83,10 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
         Params* p = (Params*)e->mParams;
         if (!p || !Visible(world->mObjectTable, p, other, 0))
             continue;
-        u32 link = p->Get(0x2095A979);
-        u32 linked = 0xFFFFFFFF;
+        u32 link = p->Get(kTypeTargeting);
+        u32 linked = kNullHandle;
         EntityBase* t;
-        if ((t = Live(world, link)) && t->GetTypeId() == 0x2095A979 && t->GetTypeId() == 0x2095A979)
+        if ((t = Live(world, link)) && t->GetTypeId() == kTypeTargeting && t->GetTypeId() == kTypeTargeting)
             linked = ((TargetPart*)t)->mTarget;
         const f32* a = p->mXf;
         const f32* b = self->mEntity->mXf;

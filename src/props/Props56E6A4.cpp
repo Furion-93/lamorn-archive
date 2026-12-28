@@ -3,31 +3,31 @@
 #include "stream/PropertyReaders.h"
 
 struct Props56E6A4 {
-    IdAndGuid mUnk00;  // 0x00
-    bool mUnk14;       // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    bool mUnk14;          // 0x14
 };
 
 void ReadProps56E6A4(Props56E6A4* p, CInputStream& in);
 
 // 0x710056E6A4
-void ReadProps56E6A4(Props56E6A4* p, CInputStream& in) {
+[[gnu::cold]] void ReadProps56E6A4(Props56E6A4* p, CInputStream& in) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0xD8CB36CE:
+            p->mUnk14 = ReadBoolRare(in);  // count 181237271
+            break;
         case 0x9543F2D6:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                ReadIdAndGuid(&tmp, in);  // count 236210690
+                p->mIdGuid00 = tmp;
             }
             break;
-        case 0xD8CB36CE:
-            p->mUnk14 = ReadBoolHot(in);
-            break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
     }

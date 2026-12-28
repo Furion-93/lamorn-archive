@@ -1,4 +1,4 @@
-// Quicksort of 20-byte records ordered like Sort3Rec1262FF0 (Sort3Desc241790.cpp): descending x at
+// Quicksort of 20-byte records ordered like SortRec20Point (Sort3Desc241790.cpp): descending x at
 // +0xC, ascending y at +0x10 when the x values are closer than 1e-5. Ranges of up to 20 records go to
 // the insertion sort, longer ones are split around the median of first, middle and last (Hoare
 // partition); the left part is sorted recursively, the right part in the loop. Three instances, each

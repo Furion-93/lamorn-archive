@@ -6,9 +6,9 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct PropsCE16FC {
-    IdAndGuid mUnk00;  // 0x00
-    u8 mUnk14[0x8];    // 0x14
-    f32 mUnk1C;        // 0x1C
+    IdAndGuid mIdGuid00;  // 0x00
+    u8 mProps14[0x8];     // 0x14
+    f32 mUnk1C;           // 0x1C
 };
 
 void ReadPropsCE16FC(PropsCE16FC* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,11 +24,11 @@ void ReadPropsCE16FC(PropsCE16FC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xA35EC169:
-            ReadProperties450F94(&p->mUnk14, in, scope);  // count 1111
+            ReadProperties450F94(&p->mProps14, in, scope);  // count 1111
             break;  // count 1111
         case 0xEA4E1608:
             ReadFloat(&p->mUnk1C, in, scope);  // count 370

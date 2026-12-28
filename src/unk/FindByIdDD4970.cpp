@@ -2,13 +2,13 @@
 // Names are guesses.
 #include "util/ObjId.h"
 
-struct ObjDD4970 {
+struct Object {
     u8 _00[0x4C];
     ObjId mId;  // 0x4C
 };
 
 struct Handle {
-    ObjDD4970* mObj;
+    Object* mObj;
 };
 
 Handle** FindById(Handle** first, Handle** last, const ObjId* id)
@@ -20,7 +20,7 @@ Handle** FindById(Handle** first, Handle** last, const ObjId* id) {  // hot
         return first;
     do {
         if (Handle* h = *first) {  // count 50
-            ObjDD4970* o = h->mObj;  // count 50
+            Object* o = h->mObj;  // count 50
             if (o->mId.a == id->a) {  // count 1
                 if (o->mId.b == id->b &&  // cold
                     o->mId.c == id->c)  // cold

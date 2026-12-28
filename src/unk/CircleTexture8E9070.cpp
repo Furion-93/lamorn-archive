@@ -2,6 +2,7 @@
 // hands the buffer to a texture description and creates the texture from it (0x7100630E0C). Names are
 // guesses.
 #include "util/FlaggedBuffer.h"
+#include "util/HeapArray.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
@@ -9,13 +10,8 @@ inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
 
-struct BufferArray {
-    s32 mCount;                  // 0x00
-    s32 mCapacity;               // 0x04
-    FlaggedBuffer* mData;  // 0x08
-};
-void ReserveBuffers(BufferArray* self, s64 capacity) __asm__("Fn_71008E63BC");   // 0x71008E63BC
-void PushBuffer(BufferArray* self, FlaggedBuffer* buf) __asm__("Fn_71008E6234");  // 0x71008E6234
+void ReserveBuffers(HeapArray<FlaggedBuffer>* self, s64 capacity) __asm__("Fn_71008E63BC");   // 0x71008E63BC
+void PushBuffer(HeapArray<FlaggedBuffer>* self, FlaggedBuffer* buf) __asm__("Fn_71008E6234");  // 0x71008E6234
 
 struct TextureDesc;
 void FreeDesc(TextureDesc* self) __asm__("_ZN24FlaggedBufferArray8E62B44FreeEv");  // 0x71008E62B4
@@ -25,23 +21,23 @@ struct TextureDesc {
     u32 mFormat;           // 0x04
     u32 mUnk08;            // 0x08
     u32 _0C;
-    BufferArray mBuffers;  // 0x10
-    u32 mWidth;            // 0x20
-    u32 mHeight;           // 0x24
-    u32 mDepth;            // 0x28
-    u8 mUnk2C;             // 0x2C
-    u32 mUnk30;            // 0x30
-    u32 mUnk34;            // 0x34
-    u64 mUnk38;            // 0x38
-    u32 mUnk40;            // 0x40
-    u32 mUnk44;            // 0x44
-    u32 mUnk48;            // 0x48
-    u32 mUnk4C;            // 0x4C
-    u32 mUnk50;            // 0x50
-    f32 mUnk54;            // 0x54
-    u32 mUnk58;            // 0x58
-    u32 mUnk5C;            // 0x5C
-    u32 mUnk60;            // 0x60
+    HeapArray<FlaggedBuffer> mBuffers;  // 0x10
+    u32 mWidth;                         // 0x20
+    u32 mHeight;                        // 0x24
+    u32 mDepth;                         // 0x28
+    u8 mUnk2C;                          // 0x2C
+    u32 mUnk30;                         // 0x30
+    u32 mUnk34;                         // 0x34
+    u64 mUnk38;                         // 0x38
+    u32 mUnk40;                         // 0x40
+    u32 mUnk44;                         // 0x44
+    u32 mUnk48;                         // 0x48
+    u32 mUnk4C;                         // 0x4C
+    u32 mUnk50;                         // 0x50
+    f32 mUnk54;                         // 0x54
+    u32 mUnk58;                         // 0x58
+    u32 mUnk5C;                         // 0x5C
+    u32 mUnk60;                         // 0x60
 
     ~TextureDesc() { FreeDesc(this); }
 };

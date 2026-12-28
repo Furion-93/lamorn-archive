@@ -1,13 +1,10 @@
 // Where a line hits the first body of the world. Returns whether there is a physics world to ask; `isHit` tells whether
 // something was hit. Names are guesses.
+#include "game/EntityWorld.h"
 #include "physics/Raycast.h"
 
-struct GameWorld {
-    u8 _00[0x6F02B8];
-    phys::World* mPhysics;  // 0x6F02B8
-};
 struct WorldHolder {
-    GameWorld* mWorld;
+    EntityWorld* mWorld;
 };
 
 bool CastRay(WorldHolder* holder, const AudioVec3* start, const AudioVec3* dir, AudioVec3* hitPos, bool* isHit,
@@ -18,7 +15,7 @@ bool CastRay(WorldHolder* holder, const AudioVec3* start, const AudioVec3* dir, 
              f32 length) {
     if (!holder)
         return false;
-    phys::World* world = holder->mWorld->mPhysics;
+    phys::World* world = holder->mWorld->GetPhysics();
     if (!world)
         return false;  // cold
     u32 ignored;
@@ -28,7 +25,7 @@ bool CastRay(WorldHolder* holder, const AudioVec3* start, const AudioVec3* dir, 
     SurfaceFilter filter;
     filter.mVtable = kAnySurfaceVtable;
     segment.SetInline(*start, *dir, length);
-    ignored = phys::kNoHandle;
+    ignored = kNullHandle;
     candidates.mCount = 0;
     FindBodiesAlong(GetBodyGrid(world), &segment, &ignored, &candidates);
     u32 state = CastSegment(world, &candidates, &segment, &filter, 1, &hit);

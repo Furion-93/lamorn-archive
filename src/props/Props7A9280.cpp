@@ -2,20 +2,20 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71007A9510(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A9510");
+void ReadSharedList7A9510(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A9510");
 u32 ReadEnum6DD4E0(CInputStream& in) __asm__("_Z14ReadEnum6DD4E0R12CInputStream");
 
 struct Props7A9280 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];   // 0x08
-    IdAndGuid mUnk28;  // 0x28
-    f32 mUnk3C;        // 0x3C
-    u32 mUnk40;        // 0x40
-    f32 mUnk44;        // 0x44
-    f32 mUnk48;        // 0x48
-    bool mUnk4C;       // 0x4C
-    bool mUnk4D;       // 0x4D
-    bool mUnk4E;       // 0x4E
+    u8 mList08[0x20];     // 0x08
+    IdAndGuid mIdGuid28;  // 0x28
+    f32 mUnk3C;           // 0x3C
+    u32 mEnum40;          // 0x40
+    f32 mUnk44;           // 0x44
+    f32 mUnk48;           // 0x48
+    bool mUnk4C;          // 0x4C
+    bool mUnk4D;          // 0x4D
+    bool mUnk4E;          // 0x4E
 };
 
 void ReadProps7A9280(Props7A9280* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A9280");
@@ -31,11 +31,11 @@ void ReadProps7A9280(Props7A9280* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mIdGuid28 = tmp;
             }
             break;
         case 0x79ED4D9C:
-            Fn_71007A9510(&p->mUnk08, in, scope);
+            ReadSharedList7A9510(&p->mList08, in, scope);
             break;
         case 0xA614770F:
             ReadBool(&p->mUnk4C, in, scope);
@@ -47,7 +47,7 @@ void ReadProps7A9280(Props7A9280* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk3C, in, scope);
             break;
         case 0x8ADB5D97:
-            p->mUnk40 = ReadEnum6DD4E0(in);
+            p->mEnum40 = ReadEnum6DD4E0(in);
             break;
         case 0xE606C82B:
             ReadFloat(&p->mUnk44, in, scope);

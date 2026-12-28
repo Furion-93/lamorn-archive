@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71007C5680(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007C5680");
-AllocSize Fn_7100AE67E0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100AE67E0");
+AllocSize MeasureArrayAE67E0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100AE67E0");
 
 AllocSize MeasurePropsAE6714(CInputStream& in) __asm__("Fn_7100AE6714");
 
@@ -17,7 +17,7 @@ AllocSize MeasurePropsAE6714(CInputStream& in) {  // hot 2
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x84563D6C:
-            acc = Fn_7100AE67E0(&acc, in);  // count 1000
+            acc = MeasureArrayAE67E0(&acc, in);  // count 1000
             break;  // count 1000
         case 0xA10B9009:
             acc = Fn_71007C5680(&acc, in, size);  // count 1000

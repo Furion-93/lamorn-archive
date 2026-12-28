@@ -7,7 +7,7 @@ struct Entry {
     u32 mValue;
 };
 
-struct Array9F9FC4 {
+struct Array {
     s32 mCount;       // 0x00
     Entry* mEntries;  // 0x08
 
@@ -16,7 +16,7 @@ struct Array9F9FC4 {
 
 // built for size in the original ([[gnu::cold]]); the counts still decide the block order
 // 0x71009F9FC4
-[[gnu::cold]] Entry* Array9F9FC4::Find(u32 key) {
+[[gnu::cold]] Entry* Array::Find(u32 key) {
     Entry* it = mEntries;
     s32 count = mCount;
     Entry* end = it + count;

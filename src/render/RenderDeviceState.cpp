@@ -282,7 +282,7 @@ void AddPoolNode(NodePool* pool, u64 type, void* value) __asm__("Fn_7100185F34")
 void* GetRenderHookBValue(void* src) __asm__("Fn_7100468150");
 extern ENGINE_API void* gRenderHookBSource;           // 0x710182FB28
 extern ENGINE_API u8 gRenderHookBType[];              // GOT entry 0x71018231E8
-RenderHookResult BuildFromPool(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+RenderHookResult BuildParamBlock(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
 // Builds the object from a one-node pool, unless the state says not to.
 // 0x7100E2B680
@@ -293,7 +293,7 @@ RenderHookResult RenderHookB(const u32* state) {
     NodePool* pool = (NodePool*)storage;
     InitNodePool(pool);  // cold
     AddPoolNode(pool, 6, GetRenderHookBValue(gRenderHookBSource));  // cold
-    RenderHookResult result = BuildFromPool(pool, gRenderHookBType, 0, 0);  // cold
+    RenderHookResult result = BuildParamBlock(pool, gRenderHookBType, 0, 0);  // cold
     pool->Clear();  // cold
     return result;  // cold
 }

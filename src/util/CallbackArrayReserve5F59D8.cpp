@@ -15,17 +15,17 @@ struct IdCallback {
     IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
 };
 
-struct IdCallbackArray5F59D8 {
+struct IdCallbackArray {
     s32 mCount;
     s32 mCapacity;
     IdCallback* mData;
 
-    void Reserve(u64 count);  // 0x71005F59D8
+    void Reserve(u64 count) __asm__("_ZN21IdCallbackArray5F59D87ReserveEm");  // 0x71005F59D8
 };
 
 // m: the original moves the new buffer to x21 at once (clang keeps it in x0 until the free call)
 // 0x71005F59D8
-void IdCallbackArray5F59D8::Reserve(u64 count) {
+void IdCallbackArray::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
     u64 bytes = count * sizeof(IdCallback);
@@ -50,18 +50,18 @@ void IdCallbackArray5F59D8::Reserve(u64 count) {
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct CallbackArray971BD0 {
+struct CallbackArray {
     s32 mCount;
     s32 mCapacity;
     StoredCallback<void()>* mData;
 
-    void GrowByOne();  // 0x7100971BD0
+    void GrowByOne() __asm__("_ZN19CallbackArray971BD09GrowByOneEv");  // 0x7100971BD0
 };
 
 // room for one more callback: the capacity doubles (at least 1) until it fits (M: the original
 // loads count and capacity as words and sign-extends them separately)
 // 0x7100971BD0
-void CallbackArray971BD0::GrowByOne() {  // hot
+void CallbackArray::GrowByOne() {  // hot
     u64 need = (s64)mCount + 1;
     if (need <= (u64)(s64)mCapacity)
         return;

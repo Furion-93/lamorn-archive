@@ -4,8 +4,8 @@
 
 struct PropsAD3CE8 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
 };
 
 void ReadPropsAD3CE8(PropsAD3CE8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AD3CE8");
@@ -18,10 +18,10 @@ void ReadPropsAD3CE8(PropsAD3CE8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x0A6F8BE8:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x4CABF346:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         default:
             in.Skip(size);  // cold

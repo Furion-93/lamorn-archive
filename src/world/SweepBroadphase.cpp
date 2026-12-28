@@ -9,11 +9,10 @@ struct SweepChain {
     u32 head;
 };
 
-inline bool IsLive(ObjectTable* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+inline bool IsLive(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
         return false;
-    WorldObject* obj = world->mSlots[handle & 0x1FFFF].mObject;
-    return obj && obj->mId == handle && (obj->mFlags & 6) == 2;
+    return FindAliveEntity(world, handle) != nullptr;
 }
 
 inline void Push(SweepChain& chain, SweepEntry* entries, u32 idx) {
@@ -61,7 +60,7 @@ inline u32 FirstAbove(const u32* order, s32 hi, f32 x, Key key) {
 }  // namespace
 
 // 0x710002C9C0
-void SweepBroadphase::Query(ObjectTable* world, SweepResult* out, const SweepQueryOwner* owner,
+void SweepBroadphase::Query(EntityWorld* world, SweepResult* out, const SweepQueryOwner* owner,
                             const SweepAabb* box) {
     if (mByMinCount == 0)
         return;
@@ -138,7 +137,7 @@ void SweepBroadphase::Query(ObjectTable* world, SweepResult* out, const SweepQue
 // The original has the whole body twice (owner outside / inside its own handle block); both copies
 // do the same.
 // 0x71006969C8
-u32 SweepBroadphase::QueryChain(ObjectTable* world, const SweepQueryOwner* owner, const SweepAabb* box) {
+u32 SweepBroadphase::QueryChain(EntityWorld* world, const SweepQueryOwner* owner, const SweepAabb* box) {
     if (mByMinCount == 0)
         return kSweepNone;
     f32 qMin = box->mMin[0];

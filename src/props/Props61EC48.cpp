@@ -7,14 +7,14 @@ void ReadProperties61EEF0(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties61EEF0P16Properties61EEF0R12CInputStreamRK14LooseDataScope");
 
 struct Props61EC48 {
-    u8 mUnk00[0x10];     // 0x00
-    u8 mUnk10[0x68];     // 0x10
-    u8 mUnk78[0x68];     // 0x78
-    u8 mUnkE0[0x68];     // 0xE0
-    StreamGuid mUnk148;  // 0x148
-    f32 mUnk158;         // 0x158
-    f32 mUnk15C;         // 0x15C
-    u32 mUnk160;         // 0x160
+    u8 mProps00[0x10];     // 0x00
+    u8 mUnk10[0x68];       // 0x10
+    u8 mUnk78[0x68];       // 0x78
+    u8 mUnkE0[0x68];       // 0xE0
+    StreamGuid mAsset148;  // 0x148
+    f32 mUnk158;           // 0x158
+    f32 mUnk15C;           // 0x15C
+    u32 mUnk160;           // 0x160
 };
 
 void ReadProps61EC48(Props61EC48* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061EC48");
@@ -30,7 +30,7 @@ void ReadProps61EC48(Props61EC48* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100556318(&p->mUnkE0, in, scope);
             break;
         case 0xB0509263:
-            ReadProperties61EEF0(&p->mUnk00, in, scope);
+            ReadProperties61EEF0(&p->mProps00, in, scope);
             break;
         case 0xBED681B0:
             Fn_7100556318(&p->mUnk78, in, scope);
@@ -48,7 +48,7 @@ void ReadProps61EC48(Props61EC48* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk148 = tmp;
+                p->mAsset148 = tmp;
             }
             break;
         case 0x1BAC2DCB:

@@ -8,10 +8,10 @@
 [[gnu::always_inline]] inline EntityBase* FindParamEntity(const ParamSet& params, EntityWorld* world, u32 type) {
     u32 handle = params.Lookup(type);
     EntityBase* e;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         goto none;
-    e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 400
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 400
+    e = world->mEntries[SlotOf(handle)].mEntity;    // count 400
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 400
         goto none;
     if (e->GetTypeId() != type)  // count 100
         goto none;

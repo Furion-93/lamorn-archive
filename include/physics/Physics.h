@@ -1,6 +1,7 @@
 #pragma once
 // The bodies of the physics, what they are swept with and what a sweep gives back. The same records were found by
 // several functions, each of which sees only some of the fields; this puts them together. All names are guesses.
+#include "game/EntityHandle.h"
 #include "types.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
@@ -9,7 +10,6 @@ extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 
 namespace phys {
 
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
 static constexpr u32 kSlotMask = 0x7FF;  // the bits of a body's handle that are its place in the world
 
 struct Vec3 {
@@ -234,6 +234,7 @@ struct BoxShape : Shape {
     Vec3 mMin;        // 0x24
     Vec3 mMax;        // 0x30
     f32 mEdgeRadius;  // 0x3C
+    u32 mUnk40;
 };
 static_assert(__builtin_offsetof(SphereShape, mRadius) == 0x30);
 static_assert(__builtin_offsetof(BoxShape, mEdgeRadius) == 0x3C);
@@ -272,7 +273,7 @@ static_assert(__builtin_offsetof(TestSphere, mRadius) == 0x30);
 extern const u8 gSphereShapeVtable[] __asm__("g_710179FBD0");  // 0x710179FBD0
 [[gnu::always_inline]] inline void TestSphere::Init(u32 entity, const Vec3& center, f32 radius) {
     mVtable = gSphereShapeVtable;
-    mBody = kNoHandle;
+    mBody = kNullHandle;
     mEntity = entity;
     mSurface[0] = kNoSurface.mType;
     mSurface[1] = kNoSurface.mType;
@@ -442,7 +443,7 @@ OFFSET_ASSERT(Body, mNext, 0xDD8);
 OFFSET_ASSERT(Body, mIgnored, 0x1B80);
 
 [[gnu::always_inline]] inline Body* World::Find(u32 handle) {
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
     Body* body = mBodies[handle & kSlotMask];
     if (!body || body->mHandle != handle)

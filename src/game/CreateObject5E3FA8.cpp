@@ -5,8 +5,8 @@
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
 
-extern u8 g_71017E3790[] __asm__("g_71017E3790");
-extern u8 g_71017F8DD0[] __asm__("g_71017F8DD0");
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");
+extern u8 vt_ImageRenderer[] __asm__("g_71017F8DD0");
 extern u8 g_71017F8918[] __asm__("g_71017F8918");
 
 
@@ -16,8 +16,8 @@ struct Color4 {
 struct UnkInit {
     u64 a, b, c;
 };
-extern const Color4 g_71013D47EC __asm__("g_71013D47EC");
-extern const UnkInit g_710199BAD4 __asm__("g_710199BAD4");
+extern const Color4 kWhite __asm__("g_71013D47EC");
+extern const UnkInit kEmptyBounds __asm__("g_710199BAD4");
 
 // {key, reference} as the caller passes it
 struct KeyedOwnerRef {
@@ -85,10 +85,10 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
     u8* key = ref.key;
     TRef<RefCounted> arg(ref.ref);
     o->mRef = arg.mPtr;
-    o->vtable = g_71017E3790;
+    o->vtable = vt_ImageRendererBase;
     o->mKey = key;
     arg.mPtr->AddRef();
-    o->vtable = g_71017F8DD0;
+    o->vtable = vt_ImageRenderer;
     o->unk018 = 0;
     o->unk020 = 0;
     o->mRef28 = &gNullResource;
@@ -98,8 +98,8 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
     o->mRefD8 = &gNullResource;
     o->mFlags = (o->mFlags & 0xC0) | 0x13;
     for (int i = 0; i < 5; i++)
-        o->mColors[i] = g_71013D47EC;
-    o->mInit = g_710199BAD4;
+        o->mColors[i] = kWhite;
+    o->mInit = kEmptyBounds;
     o->unk0D0 = 0;
     gNullResource.AddRef();
     o->unk120 = 0;

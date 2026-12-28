@@ -158,24 +158,24 @@ struct GameWorld {
     union {
         GameFlowInput mInputs[1];  // 0x6F0480
     };
-    s32 mInputCapacity;   // 0x6F0908
-    bool mUnk6F090C;      // 0x6F090C
-    u64 mUnk6F0910[2];    // 0x6F0910
-    bool mUnk6F0920;      // 0x6F0920
-    bool mUnk6F0921;      // 0x6F0921
-    bool mUnk6F0922;      // 0x6F0922
-    u32 mFrame;           // 0x6F0924
-    bool mUnk6F0928;      // 0x6F0928
-    f32 mUnk6F092C;       // 0x6F092C
-    f32 mUnk6F0930;       // 0x6F0930
-    s32 mPhase;           // 0x6F0934, 11 = ready
-    u32 mUnk6F0938;       // 0x6F0938
-    WorldId mUnk6F093C;   // 0x6F093C, 16 bytes from the caller
-    u64 mUnk6F0950[2];    // 0x6F0950
+    s32 mInputCapacity;       // 0x6F0908
+    bool mUnk6F090C;          // 0x6F090C
+    u64 mAwaitedRooms[2];     // 0x6F0910, a count, a capacity and the ids, see EntityWorld
+    bool mIsUpdating;         // 0x6F0920
+    bool mUnk6F0921;          // 0x6F0921
+    bool mSaveFailed;         // 0x6F0922
+    u32 mFrame;               // 0x6F0924
+    bool mFreezesAnimations;  // 0x6F0928
+    f32 mUnk6F092C;           // 0x6F092C
+    f32 mUnk6F0930;           // 0x6F0930
+    s32 mPhase;               // 0x6F0934, 11 = ready
+    u32 mUnk6F0938;           // 0x6F0938
+    WorldId mUnk6F093C;       // 0x6F093C, 16 bytes from the caller
+    u64 mUnk6F0950[2];        // 0x6F0950
 };
 OFFSET_ASSERT(GameWorld, mRooms, 0x6F0260);
 OFFSET_ASSERT(GameWorld, mInputCount, 0x6F0478);
-OFFSET_ASSERT(GameWorld, mUnk6F0920, 0x6F0920);
+OFFSET_ASSERT(GameWorld, mIsUpdating, 0x6F0920);
 OFFSET_ASSERT(GameWorld, mUnk6F093C, 0x6F093C);
 OFFSET_ASSERT(GameWorld, mUnk6F0950, 0x6F0950);
 
@@ -235,14 +235,14 @@ void ConstructGameWorld(GameWorld* self, s32 kind, const WorldId* id, const TSha
     self->mInputCount = 0;
     self->mUnk6F090C = false;
     self->mFrame = 0;
-    self->mUnk6F0928 = false;
+    self->mFreezesAnimations = false;
     self->mParts.mUnk1D8 = kDefaultId;
     self->mInputCapacity = 1;
-    self->mUnk6F0910[0] = 0;
-    self->mUnk6F0910[1] = 0;
-    self->mUnk6F0920 = false;
+    self->mAwaitedRooms[0] = 0;
+    self->mAwaitedRooms[1] = 0;
+    self->mIsUpdating = false;
     self->mUnk6F0921 = true;
-    self->mUnk6F0922 = false;
+    self->mSaveFailed = false;
     self->mUnk6F092C = 0.0f;
     self->mUnk6F0930 = 1.0f;
     self->mPhase = 0;

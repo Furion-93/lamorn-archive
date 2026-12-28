@@ -2,10 +2,10 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710069AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
+void ReadSharedDirect69AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
 
 struct Props8EE734 {
-    u8 mUnk00[0x10];  // 0x00
+    u8 mRef00[0x10];  // 0x00
     bool mUnk10;      // 0x10
     bool mUnk11;      // 0x11
     bool mUnk12;      // 0x12
@@ -30,7 +30,7 @@ void ReadProps8EE734(Props8EE734* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk14, in, scope);  // count 666
             break;  // count 666
         case 0x82815A8A:
-            Fn_710069AFC0(&p->mUnk00, in, scope);  // count 1001
+            ReadSharedDirect69AFC0(&p->mRef00, in, scope);  // count 1001
             break;  // count 1001
         case 0x28FAB626:
             ReadBool(&p->mUnk10, in, scope);  // count 296

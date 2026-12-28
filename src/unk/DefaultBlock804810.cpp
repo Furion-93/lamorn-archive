@@ -1,7 +1,6 @@
 // Copies the default 20-byte block (0x71001CFE90) into an object. Names are guesses.
 #include "types.h"
-
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+#include "util/DefaultId20.h"
 
 struct Block {
     u8 mBytes[0x14];

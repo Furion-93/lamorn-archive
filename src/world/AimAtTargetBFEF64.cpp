@@ -3,16 +3,15 @@
 // point where the entry starts (only while that is more than 2 units away). Names are guesses, except that of the
 // script function.
 #include "ai/CoverCombat.h"
+#include "game/ComponentTypes.h"
+#include "math/Functions.h"
 
-struct AudioVec3 {
-    f32 x, y, z;
-};
-struct Dir2 {
-    f32 x, y;
+struct Navigation {
+    u8 _000[0x558];
+    bool mUnk558;
 };
 
-AudioVec3 SafeNormalized(const AudioVec3* v);                        // 0x710034ACF4
-bool WithinAngle2D(const Dir2& a, const Dir2& b, const f32& angle);  // 0x71006CE0D4
+bool WithinAngle2D(const Vec2& a, const Vec2& b, const f32& angle);  // 0x71006CE0D4
 
 static inline f32 Quarter(f32 x) { return x * 0.25f; }
 
@@ -25,11 +24,11 @@ extern u64 sMaxAngleGuard __asm__("g_71018F0BF0");
 
 // 0x7100BFEF64
 void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
-    Navigation* navigation = (Navigation*)FindTypedEntityOnce(world, mNavigation, kNavigationClass);
+    Navigation* navigation = (Navigation*)FindTypedEntityOnce(world, mNavigation, kTypeNavigation);
     EntityEntry* entries = world->mEntries;
-    EntityBase* user = entries[mPointUser & 0x1FFFF].mEntity;
+    EntityBase* user = entries[SlotOf(mPointUser)].mEntity;
     user->GetTypeId();
-    EntityBase* point = FindTypedEntityOnceIn(entries, ((PointUser*)user)->mPoint, kCoverPointClass);
+    EntityBase* point = FindTypedEntityOnceIn(entries, ((PointUser*)user)->mPoint, kTypeCoverPoint);
     if (!point)
         return;
     CoverEntry* entry = mEntry;
@@ -40,14 +39,14 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
         return;                                               // cold
     AiTransform* own = mEntity->mTransform;                   // cold
     AiTransform* t = TransformOf(point);                      // cold
-    AudioVec3 n;                                              // cold
+    Vec3 n;                                              // cold
     {
-        AudioVec3 d = {own->mPos.x - t->mPos.x, 0.0f, own->mPos.z - t->mPos.z};  // cold
+        Vec3 d = {own->mPos.x - t->mPos.x, 0.0f, own->mPos.z - t->mPos.z};  // cold
         n = SafeNormalized(&d);                                                  // cold
     }
     f32 sign = kind == kEnterFromFront ? 1.0f : -1.0f;                     // cold
     f32 prod1 = sign * t->m[2][2];                                         // cold
-    Dir2 fwd = {sign * t->m[0][2], prod1};                                 // cold
+    Vec2 fwd = {sign * t->m[0][2], prod1};                                 // cold
     if (!(__atomic_load_n((u8*)&sMaxAngleGuard, __ATOMIC_ACQUIRE) & 1)) {  // cold
         if (__cxa_guard_acquire(&sMaxAngleGuard)) {                        // cold
             sMaxAngle = Quarter(3.14159265f);                              // cold
@@ -56,7 +55,7 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     }
     bool within;  // cold
     {
-        Dir2 dir = {n.x, n.z};                        // cold
+        Vec2 dir = {n.x, n.z};                        // cold
         within = WithinAngle2D(dir, fwd, sMaxAngle);  // cold
     }
     if (within) {                                                     // cold
@@ -64,7 +63,7 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
         f32 ox = n.x * r;                                             // cold
         f32 oy = n.y * r;                                             // cold
         f32 oz = n.z * r;                                             // cold
-        AiVec3 p = {t->mPos.x + ox, oy + t->mPos.y, oz + t->mPos.z};  // cold
+        Vec3 p = {t->mPos.x + ox, oy + t->mPos.y, oz + t->mPos.z};  // cold
         f32 dx = p.x - own->mPos.x;                                   // cold
         f32 dz = p.z - own->mPos.z;                                   // cold
         if (dx * dx + dz * dz > 4.0f)                                 // cold
@@ -73,5 +72,5 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
         SetNavigationTarget(navigation, TransformOf(point)->mPos);  // cold
     }
     SetNavigationValue4ED474(navigation, 0.0f);  // cold
-    *((u8*)navigation + 0x558) = 1;              // cold
+    navigation->mUnk558 = true;                  // cold
 }

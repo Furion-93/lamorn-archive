@@ -10,14 +10,16 @@ struct Node {
     void* mOwner;  // 0x38
 };
 
-struct List5548A8 {
+struct List {
     Node* mHead;  // 0x00
     Node* mTail;  // 0x08
     u64 mCount;   // 0x10
 };
 
+void ClearList(List* list) __asm__("_Z15ClearList5548A8P10List5548A8");
+
 // 0x71005548A8
-[[gnu::cold]] void ClearList5548A8(List5548A8* list) {  // hot 100
+[[gnu::cold]] void ClearList(List* list) {  // hot 100
     for (Node* n = list->mHead; n; n = n->mNext)
         n->mOwner = nullptr;
         for (Node *n = list->mHead, *next; n; n = next) {

@@ -8,12 +8,12 @@ void ReadProps53A160(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA6B330 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;      // 0x08
+    IdAndGuid mIdGuid08;      // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x108];      // 0x20
-    u8 mUnk128[0x6E8];     // 0x128
-    StreamString mUnk810;  // 0x810
-    StreamString mUnk828;  // 0x828
+    u8 mUnk20[0x108];         // 0x20
+    u8 mProps128[0x6E8];      // 0x128
+    StreamString mString810;  // 0x810
+    StreamString mString828;  // 0x828
 };
 
 void ReadPropsA6B330(PropsA6B330* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6B330");
@@ -29,20 +29,20 @@ void ReadPropsA6B330(PropsA6B330* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 64
                 ReadIdAndGuid(&tmp, in);  // count 64
-                p->mUnk08 = tmp;  // count 64
+                p->mIdGuid08 = tmp;  // count 64
             }
             break;  // count 64
         case 0x4346D2B3:
-            ReadString(&p->mUnk810, in, scope);
+            ReadString(&p->mString810, in, scope);
             break;
         case 0x3DC2DA59:
-            ReadString(&p->mUnk828, in, scope);
+            ReadString(&p->mString828, in, scope);
             break;
         case 0x0A7DAC85:
             Fn_710034D318(&p->mUnk20, in, *(void* const*)&scope);  // count 64
             break;  // count 64
         case 0x357A76EB:
-            ReadProps53A160(&p->mUnk128, in, scope);  // count 64
+            ReadProps53A160(&p->mProps128, in, scope);  // count 64
             break;  // count 64
         default:
             in.Skip(size);  // cold

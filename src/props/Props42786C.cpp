@@ -5,9 +5,9 @@
 void Fn_7100427BC4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100427BC4");
 
 struct Props42786C {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mUnk18[0x1];       // 0x18
 };
 
 void ReadProps42786C(Props42786C* p, CInputStream& in, const LooseDataScope& scope);
@@ -26,7 +26,7 @@ void ReadProps42786C(Props42786C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         default:

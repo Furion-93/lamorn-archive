@@ -3,20 +3,20 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsAABC20 {
-    StreamCurve mUnk00;  // 0x00
-    f32 mUnk30;          // 0x30
-    f32 mUnk34;          // 0x34
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
-    f32 mUnk44;          // 0x44
-    f32 mUnk48;          // 0x48
-    f32 mUnk4C;          // 0x4C
-    f32 mUnk50;          // 0x50
-    f32 mUnk54;          // 0x54
-    f32 mUnk58;          // 0x58
-    f32 mUnk5C;          // 0x5C
-    bool mUnk60;         // 0x60
+    StreamCurve mCurve00;  // 0x00
+    f32 mUnk30;            // 0x30
+    f32 mUnk34;            // 0x34
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    f32 mUnk40;            // 0x40
+    f32 mUnk44;            // 0x44
+    f32 mUnk48;            // 0x48
+    f32 mUnk4C;            // 0x4C
+    f32 mUnk50;            // 0x50
+    f32 mUnk54;            // 0x54
+    f32 mUnk58;            // 0x58
+    f32 mUnk5C;            // 0x5C
+    bool mUnk60;           // 0x60
 };
 
 void ReadPropsAABC20(PropsAABC20* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AABC20");
@@ -29,7 +29,7 @@ void ReadPropsAABC20(PropsAABC20* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xD2155537:
-            ReadCurveInto(&p->mUnk00, in, scope);
+            ReadCurveInto(&p->mCurve00, in, scope);
             break;
         case 0x13304612:
             ReadFloat(&p->mUnk44, in, scope);

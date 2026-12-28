@@ -12,11 +12,11 @@ struct Rec {
     u8 mRest[8];    // 0x08, written by Fn_7100D699C4
 };
 
-void PutToD99644(const Rec* r, COutputStream* out)
+void PutTo(const Rec* r, COutputStream* out)
     __asm__("_Z11PutToD99644PK9RecD99644P13COutputStream");  // 0x7100D99644
 
 // 0x7100D99644
-void PutToD99644(const Rec* r, COutputStream* out) {
+void PutTo(const Rec* r, COutputStream* out) {
     u32 a = r->mValue;
     u32 va;
     if (out->mNativeOrder != 0)

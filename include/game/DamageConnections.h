@@ -4,7 +4,7 @@
 #include "ui/FilteredConnections.h"
 
 [[gnu::always_inline]] inline const ConnectionList* GetConnections(const CEntityComponent* component) {
-    return (const ConnectionList*)((u8*)component->mDef + 0x20);
+    return component->mDef->GetConnections();
 }
 
 // the connections with that state, or with a damage filter when it is 0

@@ -3,7 +3,7 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-struct Uses4EA800 {
+struct Uses {
     u8 _000[0x1C0];
     s32 mTotal;  // 0x1C0
     bool mAlt;   // 0x1C4
@@ -12,12 +12,12 @@ struct Uses4EA800 {
     u8 _1CC[0xC4];
     s32 mAltCount;  // 0x290
 
-    void Release();  // 0x71004EA800
+    void Release() __asm__("_ZN10Uses4EA8007ReleaseEv");  // 0x71004EA800
 };
 
 // M: LLVM 17 selects between the two offsets; the original selects between two addresses.
 // 0x71004EA800
-void Uses4EA800::Release() {
+void Uses::Release() {
     s32 total = mTotal;
     s32* count = Opaque(&mCount);
     s32* alt = Opaque(&mAltCount);

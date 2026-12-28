@@ -7,7 +7,7 @@ void ReadProps8CFD7C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props8CFBC4 {
     u8 _00[0x8];
-    u8 mUnk08[0x14];    // 0x08
+    u8 mProps08[0x14];  // 0x08
     StreamVec3 mUnk1C;  // 0x1C
     u32 mUnk28;         // 0x28
     f32 mUnk2C;         // 0x2C
@@ -33,7 +33,7 @@ void ReadProps8CFBC4(Props8CFBC4* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk28, in, scope);
             break;
         case 0xDF8192E7:
-            ReadProps8CFD7C(&p->mUnk08, in, scope);
+            ReadProps8CFD7C(&p->mProps08, in, scope);
             break;
         case 0x4174BF45:
             ReadFloat(&p->mUnk30, in, scope);

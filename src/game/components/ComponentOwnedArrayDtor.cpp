@@ -8,7 +8,8 @@
 }
 
 // an array of pointers that own their objects
-struct OwnedPtrArray {
+struct PtrArrayComponent {
+    u8 _00[0x38];
     s32 mCount;                      // 0x38
     u8 _3C[4];
     ComponentOwnedObject** mData;    // 0x40
@@ -18,7 +19,7 @@ void DeleteWithPointerArray(Component* self) __asm__("Fn_7100F437CC");
 
 // 0x7100F437CC
 void DeleteWithPointerArray(Component* self) { // hot
-    OwnedPtrArray* a = (OwnedPtrArray*)((u8*)self + 0x38);
+    PtrArrayComponent* a = (PtrArrayComponent*)self;
     ComponentOwnedObject** data = a->mData;
     if (s32 n = a->mCount) {
 #pragma clang loop unroll(disable)

@@ -27,7 +27,7 @@ struct Trailer2F8028 {
     u32 mSize;    // 0x14
 };
 
-struct TrailedAllocator2F8028 {
+struct TrailedAllocator {
     u8 _0[8];
     Allocator* mAllocator;  // 0x08
     u8 _10[0x10];
@@ -39,7 +39,7 @@ struct TrailedAllocator2F8028 {
 
 // m: the original keeps the block start in its own callee-saved register (x22), otherwise the same.
 // 0x71002F8028
-Trailer2F8028* TrailedAllocator2F8028::Alloc(u64 size, u64 align, void* arg, void* tag) {  // hot
+Trailer2F8028* TrailedAllocator::Alloc(u64 size, u64 align, void* arg, void* tag) {  // hot
     u64 offset = (size + 7) & ~(u64)7;
     u64 total = offset + sizeof(Trailer2F8028);
     u8* mem = (u8*)mAllocator->Alloc(total, align > 8 ? align : 8, arg, 0xFF, tag);

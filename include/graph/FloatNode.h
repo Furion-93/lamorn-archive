@@ -1,15 +1,8 @@
 #pragma once
 // The value nodes of the particle effects: a setting of an effect is a small graph of them that is asked for its value
 // at a frame. Names are guesses.
-#include "types.h"
-
-struct Quat {
-    f32 w, x, y, z;
-};
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
+#include "util/Random.h"
 
 // one node type per output type; each overrides its own slot
 class GraphNode {
@@ -97,14 +90,14 @@ static_assert(__builtin_offsetof(GraphContext, mPartAge) == 0x7C);
 static_assert(sizeof(GraphContext) == 0xC0);
 
 static inline u32 NextRandom(GraphContext* ctx) {
-    u32 v = *ctx->mSeed * 0x41C64E6D + 0x3039;
+    u32 v = StepRandom(*ctx->mSeed);
     *ctx->mSeed = v;
     return v;
 }
 
 // [0, 1) from the low 28 bits
 static inline f32 Random01(GraphContext* ctx) {
-    return (f32)(NextRandom(ctx) & 0xFFFFFFF) * 3.7252903e-09f;
+    return RandomUnit(NextRandom(ctx));
 }
 
 static inline f32 RandomRange(GraphContext* ctx, f32 lo, f32 hi) {

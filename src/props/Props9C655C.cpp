@@ -4,7 +4,7 @@
 
 struct Props9C655C {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
+    u32 mFlags08;  // 0x08
 };
 
 void ReadProps9C655C(Props9C655C* p, CInputStream& in) __asm__("Fn_71009C655C");
@@ -20,7 +20,7 @@ void ReadProps9C655C(Props9C655C* p, CInputStream& in) {  // hot 1000
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         default:

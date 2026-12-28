@@ -1,16 +1,13 @@
 // CharacterRenderer::Load: makes the character with everything that belongs to it. See include/ui/CharacterRenderer.h.
+#include "game/EntityWorld.h"
+#include "memory/GameMemory.h"
 #include "ui/CharacterDesc.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/UvAnimations.h"
 #include "ui/ComponentLinks.h"
-
-// the context as Load needs it
-struct LoadContext {
-    u8 _00[8];
-    u32 mUnk08;  // 0x08
-    u8 _0C[0x6F0308 - 0x0C];
-    void* mUnk6F0308;  // 0x6F0308
-};
+#include "ui/SceneCalls.h"
+#include "util/EmptyText.h"
+#include "util/ExitHandler.h"
 
 u16 GetUnk94(LoadRequest* request, const IdGuid* name) __asm__("Fn_71004C5B8C");  // 0x71004C5B8C
 // the component has loaded without a character
@@ -47,14 +44,14 @@ s32 AllocateSlot(void* table, CharacterRenderer* renderer) __asm__("_Z10Init3877
 }
 
 [[gnu::always_inline]] static inline u32 GetHandle(const EntityInfo* entity) {
-    return *(entity ? (const u32*)((const u8*)entity + 0x18) : &kNoComponent);
+    return *(entity ? &entity->id : &kNoComponent);
 }
 
 // the next of the world's random numbers
 [[gnu::always_inline]] static inline u32 NextSeed(EntityInfo* entity) {
-    u32* seed = (u32*)entity->calls;
-    u32 value = *seed;
-    *seed = *seed * 1103515245 + 12345;
+    u32& seed = entity->calls->mRandomSeed;
+    u32 value = seed;
+    seed = seed * 1103515245 + 12345;
     return value;
 }
 
@@ -78,7 +75,6 @@ template <typename T>
 extern u8 vt_CountedNodeMaker[] __asm__("g_71017F8B28");    // 0x71017F8B28
 extern u8 vt_CharacterNodeMaker[] __asm__("g_71017F8D78");  // 0x71017F8D78
 extern u8 vt_CountedFollowers[] __asm__("g_71017F8BE8");    // 0x71017F8BE8
-extern const char kEmpty[] __asm__("g_71013A57F2");         // 0x71013A57F2, ""
 
 [[gnu::always_inline]] static inline TSharedPtr<CharacterNodeMaker> MakeNodeMaker(CharacterRenderer* self,
                                                                                   CEntityComponent* owner,
@@ -95,7 +91,7 @@ extern const char kEmpty[] __asm__("g_71013A57F2");         // 0x71013A57F2, ""
     maker->mFlags = flags;
     maker->mUnk22 = 0;
     maker->mUnk24 = source->mOptions2.mUnk04;
-    maker->mName = kEmpty;
+    maker->mName = kEmptyText;
     maker->mUnk30 = self->mUnk180;
     maker->mUnk32 = 1;
     maker->mUnk34 = 0;
@@ -116,7 +112,7 @@ void ReserveValues(s32* list, u64 capacity) __asm__("_Z10Init4C3A04P9Obj4C3A04m"
     followers->mNumFollowers = 0;
     followers->mFollowersCapacity = 0;
     followers->mFollowers = nullptr;
-    followers->mUnk00 = *(const u32*)((const u8*)entity + 0x18);
+    followers->mUnk00 = entity->id;
     ReserveValues(&followers->mCount, 4);
     return shared;
 }
@@ -174,12 +170,11 @@ struct GameQueries {
     void* mUnk60;               // 0x60
 };
 SIZE_ASSERT(GameQueries, 0x68);
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 
 [[gnu::always_inline]] static inline void SetQueries(AnimatedCharacter* character, StateContext* ctx) {
     GameQueries* queries = (GameQueries*)AllocGameMemory(sizeof(GameQueries), 1, 8, nullptr);
     __builtin_memset(queries, 0, sizeof(GameQueries));
-    queries->mContext = ((LoadContext*)ctx)->mUnk6F0308;
+    queries->mContext = ((EntityWorld*)ctx)->mUnk6F0308;
     queries->mFunctions[0] = Query7100EFFB60;
     queries->mFunctions[1] = Query7100EFFEBC;
     queries->mFunctions[2] = Query7100EFFF4C;
@@ -273,7 +268,7 @@ void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 // the model behind the main node may have what the two animations need
 [[gnu::always_inline]] static inline void MakeUvAnimations(CharacterRenderer* self, const CharacterAsset::Model* model,
                                                            const EntityInfo* entity) {
-    LoadedModel loaded(gAssetLoader->Load(MakeRequest(0x534D444C, &model->mModel, GetSceneKey(entity))));  // 'SMDL'
+    LoadedModel loaded(gAssetLoader->Load(MakeRequest('SMDL', &model->mModel, GetSceneKey(entity))));
     for (const TSharedPtr<ModelAssetPart>& part : loaded.mModel->GetParts()) {
         if (!part->IsKind(0x56554143))  // 'CAUV'
             continue;
@@ -318,16 +313,14 @@ struct StaticName {
 };
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterAtExit(void (*destroy)(void*), void* object, void* dso) __asm__("Fn_7100015B50");
 void DestroyString(void* string) __asm__("g_710097F080");  // ~String
-extern u8 gDsoHandle[] __asm__("g_71017725E0");
 extern StaticName gNoScaleName __asm__("g_710199BA70");  // 0x710199BA70
 extern u64 gNoScaleNameGuard __asm__("g_710199BA88");    // 0x710199BA88
 
 [[gnu::always_inline]] static inline const StaticName& GetNoScaleName() {
     if (!(__atomic_load_n((u8*)&gNoScaleNameGuard, __ATOMIC_ACQUIRE) & 1) && __cxa_guard_acquire(&gNoScaleNameGuard)) {
         gNoScaleName = {"UserState.DisableScalingAnimationTranslationDeltas", nullptr, 50};  // cold
-        RegisterAtExit(DestroyString, &gNoScaleName, gDsoHandle);                            // cold
+        RegisterExitHandler(DestroyString, &gNoScaleName, gProgramHandle);                   // cold
         __cxa_guard_release(&gNoScaleNameGuard);                                             // cold
     }
     return gNoScaleName;
@@ -335,10 +328,10 @@ extern u64 gNoScaleNameGuard __asm__("g_710199BA88");    // 0x710199BA88
 
 // FNV-1a
 [[gnu::always_inline]] static inline u32 Hash(const StaticName& name) {
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
 #pragma nounroll
     for (s32 i = 0; i < (s32)name.mLength; i++)
-        hash = (hash ^ (u8)name.mData[i]) * 0x01000193;
+        hash = FnvStep(hash, (u8)name.mData[i]);
     return hash;
 }
 
@@ -405,10 +398,10 @@ void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
     }
 
     LoadedCharacter asset(
-        gAssetLoader->Load(MakeRequest(0x43485052, &source->mProject, GetSceneKey(owner->mEntity))));  // 'CHPR'
+        gAssetLoader->Load(MakeRequest('CHPR', &source->mProject, GetSceneKey(owner->mEntity))));
     CharacterDesc desc(&asset, GetHandle(owner->mEntity));
     desc.mVariant = FindVariant(asset.mCharacter, source->mVariant);
-    desc.mUnk18 = ((LoadContext*)request->mContext)->mUnk08;
+    desc.mUnk18 = ((EntityWorld*)request->mContext)->mKind;
     SharePlacement(&desc, (PlacedEntity*)owner->mEntity);
     desc.mAssetSource = gAssetLoader->GetUnk80();
     desc.mScene = mScene;

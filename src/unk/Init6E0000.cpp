@@ -12,17 +12,17 @@ struct Params {
 };
 void InitParams(Params* p) __asm__("Fn_71006E0040");
 
-struct Obj6E0000 {
+struct Object {
     void* mVtable;      // 0x00
     u8 mIdValue[0x1C];  // 0x08, IdValue
     Params mParamsA;    // 0x24
     Params mParamsB;    // 0x3C
 
-    void Init();  // 0x71006E0000
+    void Init() __asm__("_ZN9Obj6E00004InitEv");  // 0x71006E0000
 };
 
 // 0x71006E0000
-void Obj6E0000::Init() {
+void Object::Init() {
     mVtable = vt_7101805008;
     InitIdValue((IdValue*)mIdValue);
     InitParams(&mParamsA);

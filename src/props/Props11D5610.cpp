@@ -8,13 +8,13 @@ void ReadProperties5B9130(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties5B9130P16Properties5B9130R12CInputStreamRK14LooseDataScope");
 
 struct Props11D5610 {
-    u8 mUnk00[0x50];     // 0x00
-    StreamCurve mUnk50;  // 0x50
-    StreamCurve mUnk80;  // 0x80
-    u32 mUnkB0;          // 0xB0
-    u8 mUnkB4;           // 0xB4
+    u8 mProps00[0x50];     // 0x00
+    StreamCurve mCurve50;  // 0x50
+    StreamCurve mCurve80;  // 0x80
+    u32 mUnkB0;            // 0xB0
+    u8 mUnkB4;             // 0xB4
     u8 _B5[0x3];
-    f32 mUnkB8;          // 0xB8
+    f32 mUnkB8;            // 0xB8
 };
 
 void ReadProps11D5610(Props11D5610* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D5610");
@@ -30,13 +30,13 @@ void ReadProps11D5610(Props11D5610* p, CInputStream& in, const LooseDataScope& s
             p->mUnkB0 = Fn_7101032AB0(in);  // count 10000
             break;  // count 10000
         case 0xB317BB48:
-            ReadCurveInto(&p->mUnk50, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve50, in, scope);  // count 10000
             break;  // count 10000
         case 0xC274EC59:
-            ReadProperties5B9130(&p->mUnk00, in, scope);  // count 10000
+            ReadProperties5B9130(&p->mProps00, in, scope);  // count 10000
             break;  // count 10000
         case 0x15EAAC59:
-            ReadCurveInto(&p->mUnk80, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve80, in, scope);  // count 10000
             break;  // count 10000
         case 0x67B89AA0:
             ReadFloat(&p->mUnkB8, in, scope);  // count 10000

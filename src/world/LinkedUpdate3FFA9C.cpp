@@ -6,6 +6,7 @@
 // M (equiv --real --no-step-in --native 0x7100F477F8,0x710122CFE4 over tools/synth/LinkedUpdate3FFA9C.py:
 // 0 different): layout and registers differ.
 #include "camera/View.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/PlayerAim.h"
 #include "ui/LinkIterator.h"
@@ -119,11 +120,11 @@ OFFSET_ASSERT(ScanView, mKept, 0x17B8);
 OFFSET_ASSERT(ScanView, mUnk1D60, 0x1D60);
 
 [[gnu::always_inline]] static inline ScanFinder* FindFinder(CEntityComponent* self, EntityWorld* world) {
-    LinkQuery query(self, (StateContext*)world, gLinkFinder, kTargetFinderClass);
+    LinkQuery query(self, (StateContext*)world, gLinkFinder, kTypeTargetFinder);
     LinkCursor it = LinkCursor::First(&query);
     if (it.IsAtEnd())
         return nullptr;
-    return (ScanFinder*)FindTypedEntityEven(world, it.mTargets.mHandle, kTargetFinderClass);
+    return (ScanFinder*)FindTypedEntityEven(world, it.mTargets.mHandle, kTypeTargetFinder);
 }
 
 // 0x71003FFA9C
@@ -133,7 +134,7 @@ void ScanView::Update(EntityWorld* world) {
         return;
 
     u32 camera = MainViewOf(world)->mDirector->mHandle;
-    const EntityPlace* place = GetPlace((const EntityInfo*)world->mEntries[camera & 0x1FFFF].mEntity);
+    const EntityPlace* place = GetPlace((const EntityInfo*)world->mEntries[SlotOf(camera)].mEntity);
     memcpy(mPlace, place->mToWorld, sizeof(mPlace));
     bool hadPlace = finder->mHasPlace;
     memmove(finder->mPlace, place->mToWorld, sizeof(finder->mPlace));

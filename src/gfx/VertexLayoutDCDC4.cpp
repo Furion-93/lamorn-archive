@@ -5,6 +5,7 @@
 // Status M: REAL-EQUAL on hand-made states (tools/synth/VertexLayoutDCDC4.py, --real --no-step-in), 98 %
 // covered; 13 of 14 broken lines DIFFERENT (the 14th, the first grow size, is unreachable after the reserve).
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 enum NumberKind : u32 { kFloats = 0, kInts = 1, kOtherNumbers = 2 };
 
@@ -68,17 +69,10 @@ struct AttrRecord {
     u8 mFormat;
 };
 
-template <class T>
-struct LayoutVec {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
-
 struct VertexLayoutOut {
-    LayoutVec<StreamDesc> mStreams;   // 0x00
+    HeapArray<StreamDesc> mStreams;   // 0x00
     u32 mTypes;                       // 0x10, of all streams
-    LayoutVec<AttrRecord> mRecords;   // 0x18
+    HeapArray<AttrRecord> mRecords;   // 0x18
     FixedU64List mListA;              // 0x28
     FixedU64List mListB;              // 0x70
 };
@@ -91,13 +85,13 @@ extern const u32 gFormatSizes[] __asm__("g_71013C3BB0");    // 0x29 formats
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
 void SortVertexAttrs(VertexAttr* first, VertexAttr* last) __asm__("_Z9InitDD410P8ObjDD410Phf");
 s32 OtherFormat(u32 type, u8 mask) __asm__("Fn_71000DD794");
-void Grow(LayoutVec<StreamDesc>* vec, s64 capacity) __asm__("Fn_71000DD808");
-void Grow(LayoutVec<AttrRecord>* vec, s64 capacity) __asm__("Fn_71000DD89C");
+void Grow(HeapArray<StreamDesc>* vec, s64 capacity) __asm__("Fn_71000DD808");
+void Grow(HeapArray<AttrRecord>* vec, s64 capacity) __asm__("Fn_71000DD89C");
 
 void BuildVertexLayout(VertexLayoutIn* in, VertexLayoutOut* out) __asm__("fn_71000DCDC4");
 
 template <class T, class N>
-[[gnu::always_inline]] inline void Reserve(LayoutVec<T>* vec, N capacity) {
+[[gnu::always_inline]] inline void Reserve(HeapArray<T>* vec, N capacity) {
     if ((u32)vec->mCapacity >= (u32)capacity)
         return;
     T* data = (T*)AllocTagged(capacity * sizeof(T), 2, 1, 8, "NA(0)", "uint8");
@@ -110,7 +104,7 @@ template <class T, class N>
 
 // a new element at the end
 template <class T>
-[[gnu::always_inline]] inline T* Append(LayoutVec<T>* vec) {
+[[gnu::always_inline]] inline T* Append(HeapArray<T>* vec) {
     if (vec->mCount >= vec->mCapacity)
         Grow(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
     return &vec->mData[vec->mCount++];

@@ -5,6 +5,6 @@
 #include "main/Obj9C54A4.h"
 
 // 0x71009C54A4
-void Init9C54A4(Obj9C54A4* self) {
+void Init9C54A4(NodePoolModule* self) {
     InitInline9C54A4(self);
 }

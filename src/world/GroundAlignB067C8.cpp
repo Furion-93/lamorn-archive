@@ -6,18 +6,20 @@
 // the mover's "stuck" timer is reset when it stands still or leaves the stretch it is moving on. Names are
 // guesses.
 #include "game/EntityWorld.h"
+#include "math/Functions.h"
+#include "math/Vectors.h"
 #include "physics/Raycast.h"
 #include "util/FastMath.h"
+
+using namespace vec;
 
 extern "C" f32 exp2f(f32);
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
-
 using Vec = AudioVec3;
 
-extern const Vec kZero __asm__("g_71013BFA7C");
+extern const Vec kOrigin __asm__("g_71013BFA7C");
 extern const f32 kSteep __asm__("g_71013BEA1C");      // 0.999
-extern const f32 kSmall __asm__("g_71013BEEAC");      // 1e-5
 extern const f32 kStuckTime __asm__("g_71013BEC88");  // 0.1
 extern const f32 kSideA __asm__("g_71013BED24");
 extern const f32 kSideB __asm__("g_71013BE5A0");
@@ -33,40 +35,6 @@ extern const f32 kAheadUpB __asm__("g_71013BEA68");
 extern const f32 kAheadDownA __asm__("g_71013BEA64");
 extern const f32 kAheadDownB __asm__("g_71013BEFE4");
 
-static inline Vec Scale(const Vec& v, f32 s) {
-    Vec r;
-    r.x = v.x * s;
-    r.y = v.y * s;
-    r.z = v.z * s;
-    return r;
-}
-static inline Vec Add(const Vec& a, const Vec& b) {
-    Vec r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
-}
-static inline Vec Sub(const Vec& a, const Vec& b) {
-    Vec r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
-}
-static inline f32 Dot(const Vec& a, const Vec& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static inline Vec Cross(const Vec& a, const Vec& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-static inline f32 Length(const Vec& v) { return FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z); }
-static inline Vec SafeNormalized(const Vec& v) {
-    if (CanNormalize(v)) {
-        float32x4_t q = ToVec4(v);
-        float32x4_t r = vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0);
-        return {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
-    }
-    return {0.0f, 0.0f, 0.0f};
-}
 // normalizes v, returns its old length (0 and a zero vector when it cannot be normalized)
 static inline f32 NormalizeInline(Vec* v) {
     if (CanNormalize(*v)) {
@@ -113,7 +81,7 @@ struct Path {
 
     const Vec& At(u32 i) const {
         if (mCount == 0)
-            return kZero;
+            return kOrigin;
         u32 k = mFull ? i % mCount : (mCount - 1 < i ? mCount - 1 : i);
         return mPoints[k];
     }
@@ -156,10 +124,6 @@ struct Out {
     f32 mHold;  // 0x7C
 };
 
-struct Mtx {
-    u8 m[0x30];
-};
-
 struct Align {
     u8 _00[0x20];
     u64 mBodyGroups;  // 0x20
@@ -184,23 +148,23 @@ struct Align {
 };
 
 struct Guide {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual u32 GetKindId();  // +0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
     virtual Vec Predict(EntityWorld* world, Params* params);  // +0x88
     u8 _08[0x10];
     u32 mHandle;  // 0x18
@@ -208,11 +172,9 @@ struct Guide {
 };
 
 f32 SlowDown(const Vec* pos, const Vec* next) __asm__("_Z10Get136F040P10Obj136F040Ph");
-Vec PathPos(Path* path, f32 t) __asm__("Fn_710009BEF8");
-Vec PathDir(Path* path, f32 t) __asm__("Fn_710020AA48");
+Vec GetPathPosition(Path* path, f32 t) __asm__("Fn_710009BEF8");
+Vec GetPathDirection(Path* path, f32 t) __asm__("Fn_710020AA48");
 s32 TakeOver(Align* self, EntityWorld* world, const Vec* from, const Vec* to, Out* out) __asm__("Fn_7100D2FC88");
-Mtx LookAt(const Vec* eye, const Vec* target, const Vec* up,
-           f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
 void Finish(const Vec* pos, Params* params) __asm__("Fn_710080C06C");
 
 // 1 - e, folded to its distance from 1
@@ -241,9 +203,9 @@ static inline bool IsStanding(const Params* params) {
                                                      const Out* out) {
     Vec next = Sub(Add(path->At(path->mCount - 1), path->At(path->mCount - 1)), path->At(path->mCount - 2));
     u32 handle = out->mGuide;
-    if (handle != 0xFFFFFFFF) {
-        Guide* guide = (Guide*)world->mEntries[handle & 0x1FFFF].mEntity;
-        if (guide && guide->mHandle == handle && (guide->mFlags & 6) == 2 && guide->GetKindId() == 0x7AA90231)
+    if (handle != kNullHandle) {
+        Guide* guide = (Guide*)world->mEntries[SlotOf(handle)].mEntity;
+        if (guide && guide->mHandle == handle && IsAlive(guide) && guide->GetKindId() == 0x7AA90231)
             next = guide->Predict(world, params);
     }
     return next;
@@ -255,7 +217,7 @@ static inline bool IsStanding(const Params* params) {
     f32 delay = self->mDelay - slow * dt;
     delay = delay >= 0.0f ? delay : 0.0f;
     self->mDelay = delay;
-    if (__builtin_fabsf(total) < kSmall)
+    if (__builtin_fabsf(total) < kEpsilon)
         return 1.0f;
     f32 left = delay / total;
     left = 0.0f - left >= 0.0f ? 0.0f : left;
@@ -303,7 +265,7 @@ static inline bool IsStanding(const Params* params) {
     travel.y = 0.0f;
     f32 length = NormalizeInline(&travel);
     const Vec& first = path->At(0);
-    if (__builtin_fabsf(self->mDelay) < kSmall)
+    if (__builtin_fabsf(self->mDelay) < kEpsilon)
         return true;
     if (self->mMoving < kStuckTime)
         return false;
@@ -335,8 +297,8 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
     f32 slow = SlowDown(&params->mTransform->mPos, &next);
     f32 pathTime = self->mPathTime;
     f32 at = pathTime * AdvanceAlongPath(self, slow, dt);
-    Vec pos = PathPos(path, at);
-    Vec dir = PathDir(path, at);
+    Vec pos = GetPathPosition(path, at);
+    Vec dir = GetPathDirection(path, at);
     Vec flat;
     if (__builtin_fabsf(dir.y) > kSteep) {
         const Vec& last = path->At(path->mCount - 1);
@@ -354,7 +316,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
     candidates.mCount = 0;
     {
         phys::World* physics = GetPhysics(world);
-        u32 ignored = phys::kNoHandle;
+        u32 ignored = kNullHandle;
         FindBodiesInBox(GetBodyGrid(physics), &pr.mBox, &ignored, self->mBodyGroups, &candidates);
     }
     f32 side = 0.0f;
@@ -387,7 +349,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
         return;
     }
     Vec target = out->mHasTarget ? out->mTarget : next;
-    Mtx m = LookAt(&result, &target, &kUnitY, 1.9073486e-06f);
+    Matrix34 m = LookAt(&result, &target, &kUnitY, 1.9073486e-06f);
     memcpy(out->mMatrix, &m, 0x30);
     if (HasArrived(self, path, result, target)) {
         self->mStuck = 0.0f;

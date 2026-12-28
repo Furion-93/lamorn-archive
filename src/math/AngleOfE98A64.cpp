@@ -1,12 +1,7 @@
 // Angle of a 2D vector, wrapped into [0, 2pi). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 f32 Atan2(f32 y, f32 x) __asm__("Fn_7100641FE0");
-
-struct Vec2 {
-    f32 x;
-    f32 y;
-};
 
 f32 AngleOf(const Vec2* v) __asm__("_Z13AngleOfE98A64PK10Vec2E98A64");  // 0x7100E98A64
 

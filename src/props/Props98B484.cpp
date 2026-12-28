@@ -4,32 +4,35 @@
 
 struct Props98B484 {
     u8 _00[0x8];
-    StreamGuid mUnk08;    // 0x08
-    StreamString mUnk18;  // 0x18
+    StreamGuid mUnk08;       // 0x08
+    StreamString mString18;  // 0x18
 };
 
 void ReadProps98B484(Props98B484* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098B484");
 
 // 0x710098B484
-void ReadProps98B484(Props98B484* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps98B484(Props98B484* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x8A3A9EE1:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x8A3A9EE1:
+                {
+                    StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mUnk08, tmp);
+                }
+                break;
+            case 0xD6B7260E:
+                ReadString(&p->mString18, in, scope);
+                break;
+            default:
+                in.Skip(size);  // count 1
+                break;
             }
-            break;
-        case 0xD6B7260E:
-            ReadString(&p->mUnk18, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

@@ -4,8 +4,8 @@
 
 struct Props9FC68C {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
+    StreamGuid mAsset08;  // 0x08
+    StreamGuid mAsset18;  // 0x18
 };
 
 void ReadProps9FC68C(Props9FC68C* p, CInputStream& in) __asm__("Fn_71009FC68C");
@@ -21,14 +21,14 @@ void ReadProps9FC68C(Props9FC68C* p, CInputStream& in) __asm__("Fn_71009FC68C");
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x47944939:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mAsset18 = tmp;
             }
             break;
         default:

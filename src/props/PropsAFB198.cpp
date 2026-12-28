@@ -4,10 +4,10 @@
 
 struct PropsAFB198 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    StreamString mUnk38;  // 0x38
-    f32 mUnk50;           // 0x50
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    StreamString mString38;  // 0x38
+    f32 mUnk50;              // 0x50
 };
 
 void ReadPropsAFB198(PropsAFB198* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AFB198");
@@ -20,13 +20,13 @@ void ReadPropsAFB198(PropsAFB198* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x8165D081:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         case 0xFB002C58:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x539C1CE3:
-            ReadString(&p->mUnk38, in, scope);
+            ReadString(&p->mString38, in, scope);
             break;
         case 0x182A9FCA:
             ReadFloat(&p->mUnk50, in, scope);

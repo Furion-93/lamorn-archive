@@ -17,7 +17,7 @@ struct HeapVec {
 
 HeapVec* MoveHeapVec(HeapVec* self, HeapVec* other) __asm__("Fn_71008E06D8");  // 0x71008E06D8
 
-struct SboVec8E061C {
+struct SboVec {
     u32 mUnk00;       // 0x000
     bool mOnHeap;     // 0x004
     s32 mCount;       // 0x008
@@ -26,15 +26,15 @@ struct SboVec8E061C {
     HeapVec mHeap;    // 0x290
     Item* mBegin;     // 0x2A0
 
-    SboVec8E061C& operator=(SboVec8E061C&& other);  // 0x71008E061C
+    SboVec& operator=(SboVec&& other) __asm__("_ZN12SboVec8E061CaSEOS_");  // 0x71008E061C
 };
 
-static_assert(__builtin_offsetof(SboVec8E061C, mBegin) == 0x2A0, "");
+static_assert(__builtin_offsetof(SboVec, mBegin) == 0x2A0, "");
 
 // M: registers only: the copy loop has the byte counter and the destination in x8 / x9 swapped, and
 // the two heap vector arguments are set up in the other order
 // 0x71008E061C
-SboVec8E061C& SboVec8E061C::operator=(SboVec8E061C&& other) {  // hot 2
+SboVec& SboVec::operator=(SboVec&& other) {  // hot 2
     if (this != &other) {
         mUnk00 = other.mUnk00;
         mOnHeap = other.mOnHeap;

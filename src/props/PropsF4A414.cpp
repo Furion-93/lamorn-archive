@@ -4,11 +4,11 @@
 
 struct PropsF4A414 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    f32 mUnk20;        // 0x20
-    f32 mUnk24;        // 0x24
-    bool mUnk28;       // 0x28
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mUnk1C;           // 0x1C
+    f32 mUnk20;           // 0x20
+    f32 mUnk24;           // 0x24
+    bool mUnk28;          // 0x28
 };
 
 void ReadPropsF4A414(PropsF4A414* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F4A414");
@@ -24,7 +24,7 @@ void ReadPropsF4A414(PropsF4A414* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xD2960854:

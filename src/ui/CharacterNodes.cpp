@@ -220,9 +220,8 @@ extern const void* const vt_ShapeBounds[] __asm__("g_71017B4A00");  // 0x71017B4
     return -1;
 }
 
-SharedHandle LockWeak879DD0(const WeakHandle* weak);                              // 0x7100879DD0, WeakHandle::Lock
-SharedHandle* AssignShared49B170(SharedHandle* self, const SharedHandle* other);  // 0x710049B170, operator=
-void DestroyWeakHandle(WeakHandle* weak) __asm__("Fn_710014D814");                // 0x710014D814, ~WeakHandle
+// WeakHandle::Lock
+// operator=
 // `kind`: Model::mKind and what follows
 void MakeModelRequest(AssetRequest* out, const u32* kind, const AssetGuid* sceneKey,
                       u64 unk28) __asm__("Fn_7100D51834");                                   // 0x7100D51834
@@ -251,8 +250,8 @@ union WeakSlot {
         {
             WeakSlot weak;
             new (&weak.mWeak) WeakHandle(FindAssetSource(maker->mAssetSource));
-            SharedHandle strong = LockWeak879DD0(&weak.mWeak);
-            AssignShared49B170(&source, &strong);
+            SharedHandle strong = LockWeak(&weak.mWeak);
+            AssignShared(&source, &strong);
             DestroyWeakHandle(&weak.mWeak);
         }
         AssetRef* created = (AssetRef*)operator new(sizeof(AssetRef), "NA(0)", nullptr);
@@ -264,13 +263,13 @@ union WeakSlot {
         SetModelAsset(model, created);
         loaded = created;
     }
-    if (asset->mModels[index].mKind == 0x534D444C && IsLoaded(loaded) && !asset->mModels[index].mBounds)  // 'SMDL'
+    if (asset->mModels[index].mKind == 'SMDL' && IsLoaded(loaded) && !asset->mModels[index].mBounds)
         PlaceBounds(&asset->mModels[index], asset, &((ModelAsset*)GetAssetData(loaded))->mBounds);
     if (!GetData()[slot].mPtr && maker->mScene.mPtr && GetMaker()->mNodeMaker) {
         if (!source.mObject) {
             WeakHandle weak = FindAssetSource(maker->mAssetSource);
             SharedHandle strong = weak.Lock();
-            AssignShared49B170(&source, &strong);
+            AssignShared(&source, &strong);
         }
         if (source.mObject) {
             u32 isDrawn = 0;
@@ -369,8 +368,6 @@ bool GetPoseFlag(const AnimatedCharacter* character, u32 value, bool* out) __asm
 }
 
 // --- the nodes in each frame
-
-void SetDrawn(ImageNode* node, bool isDrawn) __asm__("Fn_71006A5B30");  // 0x71006A5B30, SetNodeDrawn
 
 // sets which of the nodes are drawn; `slots` gets those that are, returns how many
 template <typename SetDrawnFn>

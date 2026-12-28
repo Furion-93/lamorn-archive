@@ -7,6 +7,8 @@ u64 Fn_710086CAA8(u64) __asm__("Fn_710086CAA8");
 u64 Fn_710086CCB8(void*, void*, u64) __asm__("Fn_710086CCB8");
 u64 Free(u64) __asm__("_Z4FreePv");
 
+constexpr u64 kEntrySize = 0x48;
+
 struct Obj86CBA4 {
     u8 mPad00[0x8];
     u64 mUnk08;  // 0x08
@@ -15,94 +17,57 @@ struct Obj86CBA4 {
     u64 mUnk18;  // 0x18
 };
 
-u64 Fn_710086CBA4(Obj86CBA4* self, u64 a1) __asm__("Fn_710086CBA4");
+void Fn_710086CBA4(Obj86CBA4* self, u64 capacity) __asm__("Fn_710086CBA4");
 
 // 0x710086CBA4
-u64 Fn_710086CBA4(Obj86CBA4* self, u64 a1) {
-    alignas(8) u8 loc8[0x8];
-    u64 v0 = (u64)(s32)self->mUnk14;
-    u64 m14;
-    if (v0 >= (u64)a1) {
-        m14 = (u64)self;
-    } else {
-        u64 t0 = (u64)((u64)a1 + ((u64)a1 << 3));
-        u64 r0 = Fn_710086CCB8(self, (loc8 + 0), t0 << 3);
-        u64 v1 = self->mUnk18;
-        u64 v2 = (u64)(s32)self->mUnk10;
-        u64 m11;
-        u64 m9;
-        if ((u32)v2 != 0) {
-            u8* t2 = (u8*)((u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x48u));
-            u64 l0 = v1;
-            u64 l1 = At<u64>(loc8, 0);
-            for (;;) {
-                u64 v4 = At<u64>((void*)l0, 0);
-                u64 v5 = At<u64>((void*)l0, 0x8);
-                At<u32>((void*)l1, 0x10) = At<u32>((void*)l0, 0x10);
-                At<u64>((void*)l1, 0) = v4;
-                At<u64>((void*)l1, 0x8) = v5;
-                At<u64>((void*)l1, 0x18) = At<u64>((void*)l0, 0x18);
-                At<u64>((void*)l1, 0x20) = At<u64>((void*)l0, 0x20);
-                At<u64>((void*)l1, 0x28) = At<u64>((void*)l0, 0x28);
-                At<void*>((void*)l0, 0x18) = G_71013BF994;
-                At<u64>((void*)l0, 0x20) = 0;
-                At<u64>((void*)l0, 0x28) = 0;
-                u64 v10 = At<u64>((void*)l0, 0x30);
-                u64 v11 = At<u64>((void*)l0, 0x38);
-                At<u32>((void*)l1, 0x40) = At<u32>((void*)l0, 0x40);
-                At<u64>((void*)l1, 0x30) = v10;
-                At<u64>((void*)l1, 0x38) = v11;
-                if ((u8*)((u8*)l0 + 0x48) != t2) {
-                    l0 = (u64)(u8*)l0 + 0x48;
-                    l1 = (u64)(u8*)l1 + 0x48;
-                    continue;
-                }
-                break;
+void Fn_710086CBA4(Obj86CBA4* self, u64 capacity) {  // hot
+    if ((u64)(s32)self->mUnk14 >= capacity)
+        return;
+    u64 room;
+    Fn_710086CCB8(self, &room, capacity * kEntrySize);
+    u64 old = self->mUnk18;
+    s64 count = (s32)self->mUnk10;
+    if ((u32)count != 0) {
+        u8* end = (u8*)old + count * kEntrySize;  // cold
+        u64 from = old;  // cold
+        u64 to = room;  // cold
+        for (;;) {  // cold
+            u64 first = At<u64>((void*)from, 0);  // cold
+            u64 second = At<u64>((void*)from, 8);  // cold
+            At<u32>((void*)to, 0x10) = At<u32>((void*)from, 0x10);  // cold
+            At<u64>((void*)to, 0) = first;  // cold
+            At<u64>((void*)to, 8) = second;  // cold
+            At<u64>((void*)to, 0x18) = At<u64>((void*)from, 0x18);  // cold
+            At<u64>((void*)to, 0x20) = At<u64>((void*)from, 0x20);  // cold
+            At<u64>((void*)to, 0x28) = At<u64>((void*)from, 0x28);  // cold
+            At<void*>((void*)from, 0x18) = G_71013BF994;  // cold
+            At<u64>((void*)from, 0x20) = 0;  // cold
+            At<u64>((void*)from, 0x28) = 0;  // cold
+            u64 third = At<u64>((void*)from, 0x30);  // cold
+            u64 fourth = At<u64>((void*)from, 0x38);  // cold
+            At<u32>((void*)to, 0x40) = At<u32>((void*)from, 0x40);  // cold
+            At<u64>((void*)to, 0x30) = third;  // cold
+            At<u64>((void*)to, 0x38) = fourth;  // cold
+            if ((u8*)from + kEntrySize != end) {  // cold
+                from = (u64)(u8*)from + kEntrySize;  // cold
+                to = (u64)(u8*)to + kEntrySize;  // cold
+            } else {  // cold
+                break;  // cold
             }
-            u64 v13 = self->mUnk18;
-            u64 v14 = (u64)(s32)self->mUnk10;
-            u64 m8;
-            u64 m6;
-            if ((u32)v14 == 0) {
-                m8 = v13;
-                m6 = r0;
-            } else {
-                u64 t3 = (u64)(v14 + (v14 << 3));
-                u64 m3;
-                u64 l2 = v13;
-                u64 l3 = t3 << 3;
-                for (;;) {
-                    u64 r1 = Fn_710086CAA8(l2);
-                    u64 t5 = l3 - 0x48ull;
-                    if (l3 == 0x48ull) {
-                        m3 = r1;
-                        break;
-                    }
-                    l2 = (u64)(u8*)l2 + 0x48;
-                    l3 = t5;
-                }
-                m8 = self->mUnk18;
-                m6 = m3;
-            }
-            m11 = m8;
-            m9 = m6;
-        } else {
-            m11 = v1;
-            m9 = r0;
         }
-        u8* v16 = (u8*)self->mUnk08;
-        u64 m12;
-        if (v16 != (u8*)m11) {
-            u64 r2 = Free(m11);
-            m12 = r2;
-        } else {
-            At<void*>(self, 0x8) = self;
-            m12 = m9;
+        old = self->mUnk18;  // cold
+        s64 left = (s32)self->mUnk10;  // cold
+        if ((u32)left != 0) {  // cold
+            u64 at = old;  // cold
+            for (u64 last = at + left * kEntrySize; at != last; at += kEntrySize)  // cold
+                Fn_710086CAA8(at);  // cold
+            old = self->mUnk18;  // cold
         }
-        u64 v17 = At<u64>(loc8, 0);
-        self->mUnk14 = (u32)a1;
-        self->mUnk18 = v17;
-        m14 = m12;
     }
-    return m14;
+    if (self->mUnk08 != old)
+        Free(old);  // warm 10
+    else
+        self->mUnk08 = (u64)self;
+    self->mUnk18 = room;
+    self->mUnk14 = (u32)capacity;
 }

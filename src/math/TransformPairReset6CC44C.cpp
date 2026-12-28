@@ -1,13 +1,12 @@
 // Resets a pair of transforms to the decomposed identity matrix through a zeroed temporary. Names
 // are guesses.
 #include "main/Module.h"
+#include "math/Directions.h"
 #include "math/Transform.h"
 
 inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
-
-extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
 
 // DecomposeTransform as the original calls it: result in x8
 typedef f32 F32x2 __attribute__((ext_vector_type(2)));
@@ -28,8 +27,8 @@ struct TransformPair {
 
     TransformPair() {
         FillBytes(this, 0, sizeof(*this));
-        new (&mFrom) Transform6CC44C(DecomposeTransformRet(&kIdentityMatrix34));
-        new (&mTo) Transform6CC44C(DecomposeTransformRet(&kIdentityMatrix34));
+        new (&mFrom) Transform6CC44C(DecomposeTransformRet(&kIdentityMatrix));
+        new (&mTo) Transform6CC44C(DecomposeTransformRet(&kIdentityMatrix));
         a = 0;
         b = 0xFFFFFFFF00000000;
     }
@@ -55,34 +54,34 @@ void ResetTransformPair6CC44C(TransformPair* p) {
 }
 
 // --- the same for a pair at +0x28 of an object, with a flag after it
-struct TransformPairOwner1177394 {
+struct OnePairOwner {
     u8 unk00[0x28];
     TransformPair mPair;  // 0x28
     bool mFlag;           // 0x88
 };
 
-void ResetTransformPair1177394(TransformPairOwner1177394* self) __asm__("Fn_7101177394");
+void ResetTransformPair1177394(OnePairOwner* self) __asm__("Fn_7101177394");
 
 // m: like ResetTransformPair (unpaired copy stores, the temporary's last store is kept)
 // 0x7101177394
-void ResetTransformPair1177394(TransformPairOwner1177394* self) {
+void ResetTransformPair1177394(OnePairOwner* self) {
     self->mPair = TransformPair();
     self->mFlag = false;
 }
 
 // --- two such pairs at +0x28 and +0x88, with the flag after the second
-struct TransformPairOwner118ECE4 {
+struct TwoPairOwner {
     u8 unk00[0x28];
     TransformPair mPairA;  // 0x28
     TransformPair mPairB;  // 0x88
     bool mFlag;            // 0xE8
 };
 
-void ResetTransformPairs(TransformPairOwner118ECE4* self) __asm__("Fn_710118ECE4");
+void ResetTransformPairs(TwoPairOwner* self) __asm__("Fn_710118ECE4");
 
 // m: like ResetTransformPair
 // 0x710118ECE4
-void ResetTransformPairs(TransformPairOwner118ECE4* self) {
+void ResetTransformPairs(TwoPairOwner* self) {
     self->mPairA = TransformPair();
     self->mPairB = TransformPair();
     self->mFlag = false;

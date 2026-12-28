@@ -3,22 +3,20 @@
 #include "types.h"
 #include "game/EngineServices.h"
 
-void* AllocGameMemoryL(s64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
-
-struct HeaderVec348B74 {
+struct HeaderVec {
     u32* mData;
 
-    void Reserve(s32 capacity);  // 0x7100348B74
+    void Reserve(s32 capacity) __asm__("_ZN15HeaderVec348B747ReserveEi");  // 0x7100348B74
 };
 
 // 0x7100348B74
-void HeaderVec348B74::Reserve(s32 capacity) {
+void HeaderVec::Reserve(s32 capacity) {
     u32* old = mData;
     s32 count = 0;
     if (old)
         count = ((s32*)old)[-2];  // cold
     s32 size = capacity * 4 + 8;
-    s32* block = (s32*)AllocGameMemoryL(size, 1, 8, &size);
+    s32* block = (s32*)AllocGameMemory(size, 1, 8, &size);
     size = (size >> 2) - 2;
     mData = (u32*)(block + 2);
     block[0] = count;

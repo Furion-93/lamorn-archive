@@ -2,13 +2,13 @@
 // has none. Names are guesses.
 #include "types.h"
 
-struct ObjDD6844 {
+struct Object {
     u32 mUnk00;
     u32 mId;  // 0x04
 };
 
 struct Entry {
-    ObjDD6844* obj;
+    Object* obj;
     u64 extra;
 };
 
@@ -25,18 +25,18 @@ struct List {
     return first;
 }
 
-struct OwnerDD6844 {
+struct Owner {
     u8 _00[0x10];
     List mSecond;  // 0x10
     List mFirst;   // 0x20
 
-    ObjDD6844* Find(u32 id) const;  // 0x7100DD6844
+    Object* Find(u32 id) const __asm__("_ZNK11OwnerDD68444FindEj");  // 0x7100DD6844
 };
 
 // M: the original compares the found entry with a recomputed end and reloads its object (as
 // RemoveKey887068); clang folds both
 // 0x7100DD6844
-ObjDD6844* OwnerDD6844::Find(u32 id) const {
+Object* Owner::Find(u32 id) const {
     Entry* end = mFirst.mItems + mFirst.mCount;
     Entry* it = FindId(mFirst.mItems, end, id);
     if (it != mFirst.mItems + mFirst.mCount)

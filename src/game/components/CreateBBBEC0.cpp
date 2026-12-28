@@ -4,11 +4,9 @@
 extern const u8 kObjectSpawnerVtable[] __asm__("g_71017D5B30");  // 0x71017D5B30
 
 struct alignas(64) ObjectSpawner : Component {
-    explicit ObjectSpawner(ComponentCreateDesc* desc) : Component(desc) {
-        vtable = kObjectSpawnerVtable;
-    }
+    explicit ObjectSpawner(ComponentCreateDesc* desc) : Component(desc, kObjectSpawnerVtable) {}
 
-    u32 mUnk38 = kNoHandle;  // 0x038
+    u32 mUnk38 = kNullHandle;  // 0x038
     u8 _03C[0x40 - 0x3C];
     ComponentArray mTemplates;  // 0x040, the linked entities
     u32 mUnk50 = 0;             // 0x050
@@ -30,5 +28,5 @@ ObjectSpawner* CreateObjectSpawner(ComponentCreateDesc* desc)
 
 // 0x7100BBBEC0
 ObjectSpawner* CreateObjectSpawner(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(ObjectSpawner))) ObjectSpawner(desc);
+    return new (ComponentAlloc(desc->arena, sizeof(ObjectSpawner))) ObjectSpawner(desc);  // count 100000 // inline ComponentAlloc
 }

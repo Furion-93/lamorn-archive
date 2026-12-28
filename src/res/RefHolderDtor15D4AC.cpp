@@ -3,32 +3,32 @@
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
-struct VObj15D4AC {
-    void (**mVtbl)(VObj15D4AC*);  // slot 0: destructor
+struct VObj {
+    void (**mVtbl)(VObj*);  // slot 0: destructor
 };
 
-struct Item15D4AC {
-    VObj15D4AC mObj;
+struct Item {
+    VObj mObj;
     u8 unk08[0x20];
 };
 
 struct RefHolder15D4AC {
     u8 unk00[8];
-    RefCounted* mRef08;      // 0x08
+    RefCounted* mRef08;  // 0x08
     u8 unk10[0x40];
-    s32 mItemCount;          // 0x50
+    s32 mItemCount;      // 0x50
     u8 unk54[4];
-    Item15D4AC mItems[2];    // 0x58
+    Item mItems[2];      // 0x58
     u8 unkA8[8];
-    u8 mHasItems;            // 0xB0
+    u8 mHasItems;        // 0xB0
     u8 unkB1[7];
-    VObj15D4AC mObj;         // 0xB8
+    VObj mObj;           // 0xB8
     u8 unkC0[0x20];
-    u8 mHasObj;              // 0xE0
+    u8 mHasObj;          // 0xE0
     u8 unkE1[0xF];
-    RefCounted* mRefF0;      // 0xF0
+    RefCounted* mRefF0;  // 0xF0
     u8 unkF8[0x158];
-    void* mBuffer;           // 0x250
+    void* mBuffer;       // 0x250
 
     ~RefHolder15D4AC();  // 0x710015D4AC
 };

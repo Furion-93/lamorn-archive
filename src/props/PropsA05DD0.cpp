@@ -4,9 +4,9 @@
 
 struct PropsA05DD0 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    StreamString mUnk38;  // 0x38
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    StreamString mString38;  // 0x38
 };
 
 void ReadPropsA05DD0(PropsA05DD0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A05DD0");
@@ -19,13 +19,13 @@ void ReadPropsA05DD0(PropsA05DD0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x849CD6D0:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x16AC8FC4:
-            ReadString(&p->mUnk38, in, scope);
+            ReadString(&p->mString38, in, scope);
             break;
         case 0x12BC7ED2:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         default:
             in.Skip(size);  // cold

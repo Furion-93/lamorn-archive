@@ -2,11 +2,7 @@
 // a looping track goes back to its loop start after the last point, between two points it is linear, before and after
 // them it is the first or the last. IntTrackDFBE70.cpp is the same for whole numbers.
 // Built for size ([[gnu::cold]]). Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct Clock {
     virtual void Unk00();

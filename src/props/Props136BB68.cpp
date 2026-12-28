@@ -4,8 +4,8 @@
 
 struct Props136BB68 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
 };
 
 void ReadProps136BB68(Props136BB68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136BB68");
@@ -18,10 +18,10 @@ void ReadProps136BB68(Props136BB68* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x66C9E875:
-            ReadString(&p->mUnk08, in, scope);  // count 1000
+            ReadString(&p->mString08, in, scope);  // count 1000
             break;  // count 1000
         case 0x82014196:
-            ReadString(&p->mUnk20, in, scope);  // count 1000
+            ReadString(&p->mString20, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // count 1

@@ -4,12 +4,12 @@
 
 struct PropsF06928 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamVec3 mUnk38;   // 0x38
-    StreamVec3 mUnk44;   // 0x44
-    StreamVec3 mUnk50;   // 0x50
-    u32 mUnk5C;          // 0x5C
-    bool mUnk60;         // 0x60
+    StreamCurve mCurve08;  // 0x08
+    StreamVec3 mUnk38;     // 0x38
+    StreamVec3 mUnk44;     // 0x44
+    StreamVec3 mUnk50;     // 0x50
+    u32 mUnk5C;            // 0x5C
+    bool mUnk60;           // 0x60
 };
 
 void ReadPropsF06928(PropsF06928* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F06928");
@@ -36,7 +36,7 @@ void ReadPropsF06928(PropsF06928* p, CInputStream& in, const LooseDataScope& sco
             }
             break;  // count 10000
         case 0xC49AB852:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0x092AD63A:
             {

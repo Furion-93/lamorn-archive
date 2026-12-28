@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 void Fn_7100FE4320(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_7100FE4320");
-AllocSize Fn_7100FE61C0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100FE61C0");
+AllocSize MeasureArrayFE61C0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100FE61C0");
 
 AllocSize MeasurePropsFE55B8(CInputStream& in) __asm__("Fn_7100FE55B8");
 
@@ -20,7 +20,7 @@ AllocSize MeasurePropsFE55B8(CInputStream& in) __asm__("Fn_7100FE55B8");
             Fn_7100FE4320(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0x6061C510:
-            acc = Fn_7100FE61C0(&acc, in);  // count 10000
+            acc = MeasureArrayFE61C0(&acc, in);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

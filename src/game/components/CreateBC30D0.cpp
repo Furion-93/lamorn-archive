@@ -1,4 +1,4 @@
-// The physics of a being that the AI moves (type 02c9d30b, kPhysicsClass in game/AiEntity.h). Names are guesses.
+// The physics of a being that the AI moves (type 02c9d30b, kTypePhysics in game/AiEntity.h). Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kAiPhysicsVtable[] __asm__("g_71017C7F60");  // 0x71017C7F60
@@ -12,18 +12,16 @@ struct AiPhysicsProps {
 };
 
 struct alignas(64) AiPhysics : Component {
-    AiPhysics(ComponentCreateDesc* desc, const AiPhysicsProps* props)
-        : Component(desc),
+    [[gnu::always_inline]] AiPhysics(ComponentCreateDesc* desc)
+        : Component(desc, kAiPhysicsVtable),
           mListener(this, OnSignal),
-          mAngle(props->mAngle * kRadiansPerDegree),
-          mUnk116(props->mUnk1A) {
-        vtable = kAiPhysicsVtable;
-    }
+          mAngle(Props<AiPhysicsProps>()->mAngle * kRadiansPerDegree),
+          mUnk116(Props<AiPhysicsProps>()->mUnk1A) {}
 
     u8 _038[0x40 - 0x38];
-    ComponentListener mListener;                                                         // 0x040
-    u64 mUnk80 = 0;                                                                      // 0x080
-    u32 mUnk88[6] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x088
+    ComponentListener mListener;                                                                     // 0x040
+    u64 mUnk80 = 0;                                                                                  // 0x080
+    u32 mUnk88[6] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle};  // 0x088
     u8 _0A0[0xAC - 0xA0];
     bool mUnkAC = false;  // 0x0AC
     u8 _0AD[0xB0 - 0xAD];
@@ -40,8 +38,8 @@ struct alignas(64) AiPhysics : Component {
     bool mUnk115 = true;   // 0x115
     u8 mUnk116;            // 0x116
     u8 _117;
-    u32 mUnk118 = kNoHandle;  // 0x118
-    u32 mUnk11C[37] = {};     // 0x11C
+    u32 mUnk118 = kNullHandle;  // 0x118
+    u32 mUnk11C[37] = {};       // 0x11C
 };
 SIZE_ASSERT(AiPhysics, 0x1C0);
 
@@ -49,6 +47,6 @@ AiPhysics* CreateAiPhysics(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC30D0P19ComponentCreateDesc");
 
 // 0x7100BC30D0
-AiPhysics* CreateAiPhysics(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(AiPhysics))) AiPhysics(desc, GetProps<AiPhysicsProps>(desc));
+AiPhysics* CreateAiPhysics(ComponentCreateDesc* desc) {  // hot 1
+    return new (ComponentAlloc(desc->arena, sizeof(AiPhysics))) AiPhysics(desc);  // count 100000 // inline ComponentAlloc
 }

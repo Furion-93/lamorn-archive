@@ -3,6 +3,7 @@
 #include "port/Screenshot.h"
 #include "port/Port.h"
 #include "port/Profiles.h"
+#include "port/SaveCopies.h"
 #include "port/Settings.h"
 #include "nvn/nvn_port.h"
 #include "../vk/VkGl.h"
@@ -338,9 +339,8 @@ bool Initialize(const Config& config) {
         // the game's own options are in the same file. Without a game it is short, and stays
         constexpr uintmax_t kGameIsIn = 0x8000;
         const auto size = std::filesystem::file_size(save, ec);
-        const auto how = std::filesystem::copy_options::overwrite_existing;
-        if (!ec && size < kGameIsIn) std::filesystem::copy_file(save, options, how, ec);
-        else if (!std::filesystem::copy_file(options, save, how, ec)) std::filesystem::remove(save, ec);
+        if (!ec && size < kGameIsIn) saves::CopyOver(save, options, ec);
+        else if (!saves::CopyOver(options, save, ec)) std::filesystem::remove(save, ec);
         std::filesystem::remove(folder / "slots_4_to_10.bin", ec);
     }
     if (settings::Stored(settings::Language)) gConfig.language = settings::LanguageCode();
@@ -359,7 +359,8 @@ bool Initialize(const Config& config) {
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5_PLAYER_LED, "1");
-    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");  // keep reading the pad when the window has no focus
+    // The pad belongs to the window in front (an overlay over the game reads it, too): SDL's default, and its own variable
+    // SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 lets it play from behind.
     // Face buttons by position for every controller (Hid.cpp turns them into the Switch layout). SDL's default names
     // those of Nintendo controllers by their label, which would swap A / B and X / Y on a real Switch controller.
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");

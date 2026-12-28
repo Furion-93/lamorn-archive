@@ -2,19 +2,19 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71008EE630(CInputStream& in) __asm__("Fn_71008EE630");
+u32 ReadEnum8EE630(CInputStream& in) __asm__("Fn_71008EE630");
 void ReadProps7F1D4C(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps7F1D4CP11Props7F1D4CR12CInputStreamRK14LooseDataScope");
 
 struct Props8EE400 {
     u8 _00[0x8];
-    u8 mUnk08[0x18];     // 0x08
-    StreamCurve mUnk20;  // 0x20
-    StreamCurve mUnk50;  // 0x50
-    u32 mUnk80;          // 0x80
-    f32 mUnk84;          // 0x84
-    f32 mUnk88;          // 0x88
-    f32 mUnk8C;          // 0x8C
+    u8 mProps08[0x18];     // 0x08
+    StreamCurve mCurve20;  // 0x20
+    StreamCurve mCurve50;  // 0x50
+    u32 mEnum80;           // 0x80
+    f32 mUnk84;            // 0x84
+    f32 mUnk88;            // 0x88
+    f32 mUnk8C;            // 0x8C
 };
 
 void ReadProps8EE400(Props8EE400* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008EE400");
@@ -30,13 +30,13 @@ void ReadProps8EE400(Props8EE400* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk84, in, scope);
             break;
         case 0x368E953D:
-            ReadCurveInto(&p->mUnk20, in, scope);
+            ReadCurveInto(&p->mCurve20, in, scope);
             break;
         case 0xA4E161C4:
-            ReadProps7F1D4C(&p->mUnk08, in, scope);
+            ReadProps7F1D4C(&p->mProps08, in, scope);
             break;
         case 0xBCC45929:
-            ReadCurveInto(&p->mUnk50, in, scope);
+            ReadCurveInto(&p->mCurve50, in, scope);
             break;
         case 0x6A599810:
             ReadFloat(&p->mUnk88, in, scope);
@@ -45,7 +45,7 @@ void ReadProps8EE400(Props8EE400* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk8C, in, scope);
             break;
         case 0x94C85208:
-            p->mUnk80 = Fn_71008EE630(in);
+            p->mEnum80 = ReadEnum8EE630(in);
             break;
         default:
             in.Skip(size);

@@ -18,7 +18,7 @@ struct Owner5FE714 {
 
 class Node5FE714 {
 public:
-    virtual void V00();
+    virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 

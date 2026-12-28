@@ -5,6 +5,7 @@
 // (the original keeps the triangle box in memory there). Layout and scheduling differ.
 #include <arm_neon.h>
 
+#include "math/Vectors.h"
 #include "physics/CollisionMesh.h"
 
 // SurfaceFilter in physics/Raycast.h, with its functions
@@ -55,13 +56,6 @@ static inline AudioVec3 TransformPoint(const phys::Matrix* m, const AudioVec3& v
     out.y = vgetq_lane_f32(r, 1);
     out.x = vgetq_lane_f32(r, 0);
     return out;
-}
-
-static inline AudioVec3 Sub(const AudioVec3& a, const AudioVec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
 // whether two boxes overlap
@@ -127,9 +121,9 @@ bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const 
                 }
                 if (!Overlaps(shapeMin, shapeMax, min, max))
                     continue;
-                AudioVec3 toB = Sub(corners[1], corners[0]);
-                AudioVec3 toC = Sub(corners[2], corners[0]);
-                AudioVec3 normal = NormalizedInline(Cross(toB, toC));
+                AudioVec3 toB = vec::Sub(corners[1], corners[0]);
+                AudioVec3 toC = vec::Sub(corners[2], corners[0]);
+                AudioVec3 normal = NormalizedInline(vec::Cross(toB, toC));
                 phys::Surface surface = meshShape->GetSurface(triangle.mSurface);
                 if (filter->Accepts(meshShape, &surface, &normal) &&
                     (TouchesTriangle(&triangle, transform, (u8*)shape, marginB, marginA) & 1))

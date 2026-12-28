@@ -1,3 +1,4 @@
+// Where the program starts: sets up memory, graphics and the application, runs it and takes all down again.
 #include "main/App.h"
 
 namespace nn::os {

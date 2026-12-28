@@ -7,6 +7,7 @@
 // moves slowly is pushed off the steep things it touches (after +0x4E4 has built up) through its
 // attachment (+0xD0). Names are guesses.
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
 #include "util/Product.h"
@@ -22,28 +23,28 @@ extern const u32 kSkipMaskA __asm__("g_7101827618");
 extern const u32 kSkipMaskB __asm__("g_7101827610");
 
 struct Action {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual void Reset(EntityWorld* world);  // +0x30
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
     virtual void Tick(EntityWorld* world, f32 dt);  // +0x50
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
     virtual bool CanAct();      // +0x70
     virtual bool CanActLate();  // +0x78
-    virtual void V80();
-    virtual void V88();
-    virtual void V90();
-    virtual void V98();
-    virtual void VA0();
-    virtual void VA8();
+    virtual void Unk80();
+    virtual void Unk88();
+    virtual void Unk90();
+    virtual void Unk98();
+    virtual void UnkA0();
+    virtual void UnkA8();
     virtual bool IsBusy();  // +0xB0
 };
 struct ActionSlot {
@@ -68,8 +69,9 @@ struct Config {
 
 struct SlotWorld11F7A8;
 struct SlotEntity11F7A8;
-struct SlotUser11F7A8 {
-    bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity);
+struct SlotUser {
+    bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity)
+        __asm__("_ZN14SlotUser11F7A812IsItemUsableEP15SlotWorld11F7A8P16SlotEntity11F7A8");
 };
 struct Actor11F8E0;
 bool AtLimit(Actor11F8E0* actor, EntityWorld* world)
@@ -91,7 +93,7 @@ struct Actor {
     ActionSlot* mActions;  // 0xF8
     s32 mCurAction;        // 0x100
     u8 mUnk104[0x170 - 0x104];
-    SlotUser11F7A8 mSlotUser;  // 0x170
+    SlotUser mSlotUser;  // 0x170
     u8 mUnk171[0x218 - 0x171];
     Vec3 mListenPos;  // 0x218
     u8 mUnk224[0x394 - 0x224];
@@ -155,12 +157,13 @@ struct ReqData {
     u8 mUnk00[0x610];
     u32 mSet;  // 0x610
 };
-struct Requirements1A0474 {
+struct Requirements {
     u8 mUnk00[0x20];
     ReqData* mData;  // 0x20
-    bool IsMissing(const u8* flags, const u32* ids) const;
+    bool IsMissing(const u8* flags, const u32* ids) const
+        __asm__("_ZNK18Requirements1A04749IsMissingEPKhPKj");
 };
-Requirements1A0474* GetRequirements(Entry* entry) __asm__("Fn_7100543B08");
+Requirements* GetRequirements(Entry* entry) __asm__("Fn_7100543B08");
 
 struct Record {
     u32 mId;
@@ -214,13 +217,6 @@ struct CooldownSrc {
     Rate** mRate;  // 0x2E8
 };
 
-struct WorldCtx {
-    Registry* mRegistry;  // 0x6F0260
-    Clock* mClock;        // 0x6F0268
-    u8 mUnk10[0x48];
-    phys::World* mPhysics;  // 0x6F02B8
-};
-
 struct Attachment;
 struct World216650;
 struct Mtx;
@@ -234,11 +230,11 @@ void SetAttachTransform(Attachment* self, World216650* world, const Mtx* src, u3
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 void Restart(Actor* self, EntityWorld* world, u64 mode) __asm__("Fn_71002BF228");
 u64 Leave(Actor* self, EntityWorld* world, u64 mode, u64 a3, u32* id, f32 dt) __asm__("Fn_710050EB38");
-f32 ListenerRange(SlotUser11F7A8* self, EntityWorld* world, EntityBase* user, const Vec3* pos,
+f32 ListenerRange(SlotUser* self, EntityWorld* world, EntityBase* user, const Vec3* pos,
                   f32 dt) __asm__("fn_71002BA11C");
 
 static inline EntityBase* EntityAt(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return e;
 }
@@ -256,7 +252,6 @@ struct SharedTables {
     GameTables* mTables;  // 0x08
 };
 
-[[gnu::always_inline]] static inline WorldCtx* CtxOf(EntityWorld* world) { return (WorldCtx*)((u8*)world + 0x6F0260); }
 
 static inline f32 DistanceSq(const Vec3& a, const Vec3& b) {
     f32 dx = a.x - b.x;
@@ -296,7 +291,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 
 // the entry's requirement is neither set nor missing and, if it has a key, its record is there and enabled
 [[gnu::always_inline]] static inline bool IsEntryUsable(EntityWorld* world, EntityBase* target, Entry* entry) {
-    if (Requirements1A0474* required = GetRequirements(entry)) {
+    if (Requirements* required = GetRequirements(entry)) {
         if (required->mData && required->mData->mSet)
             return false;
         EntryList* list = ((EntriesTarget*)target)->mEntries;
@@ -308,7 +303,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
     u32 id = entry->mRecord;
     if (id == 0xFFFFFFFF)
         return false;
-    RecordSet* set = FindRecordSet(CtxOf(world)->mRegistry, id);
+    RecordSet* set = FindRecordSet((Registry*)world->mRooms, id);
     Record* record = set ? FindRecord(set, id) : nullptr;
     return record && !record->mDisabled;
 }
@@ -338,9 +333,9 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 }
 
 [[gnu::always_inline]] static inline void UpdateEngaged(Actor* self, EntityWorld* world, f32 dt) {
-    self->mNow = CtxOf(world)->mClock->mTime;
+    self->mNow = ((Clock*)world->mPlayer)->mTime;
     self->mEngagedTime += dt;
-    EntityBase* target = FindTypedEntityOnce(world, self->mTargetHandle, 0xD0368513);
+    EntityBase* target = FindTypedEntityOnce(world, self->mTargetHandle, kTypeMovement);
     if (!CanLeave(self, world))
         return;
     bool isUsable = IsAtLimit(self, world) || self->mLock != 0 || AreEntriesUsable(self, world, target);
@@ -366,7 +361,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 }
 
 [[gnu::always_inline]] static inline void UpdateRemoval(Actor* self, EntityWorld* world) {
-    if (!(self->mRemoveStart + kRemoveDelay < CtxOf(world)->mClock->mTime))
+    if (!(self->mRemoveStart + kRemoveDelay < ((Clock*)world->mPlayer)->mTime))
         return;
     Lists* lists = ((SharedTables*)world->mShared)->mTables->mLists;
     RemoveId(&lists->mLists[self->mList], self->mId);
@@ -425,10 +420,10 @@ static inline bool IsSteep(const phys::Contact* contact) {
 
 // an actor that is stuck at something steep for a while is pushed off it
 [[gnu::always_inline]] static inline void UpdatePushOut(Actor* self, EntityWorld* world, f32 dt) {
-    Mover* mover = (Mover*)FindTypedEntityOnce(world, self->mMoverHandle, 0x21C57D2B);
+    Mover* mover = (Mover*)FindTypedEntityOnce(world, self->mMoverHandle, kTypeCharacterPhysics);
     if (mover->mBlocked)
         return;
-    phys::World* physics = CtxOf(world)->mPhysics;
+    phys::World* physics = world->GetPhysics();
     phys::Body* body = physics ? physics->Find(((EntityBase*)mover)->mLinkHandle) : nullptr;
     if (!body)
         return;

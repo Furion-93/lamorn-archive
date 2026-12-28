@@ -1,3 +1,4 @@
+// Makes an allocator the default one, the built-in one when none is given.
 #include "util/Allocator.h"
 
 bool FinishAllocatorSetup(int custom, bool enable);  // 0x710097F210

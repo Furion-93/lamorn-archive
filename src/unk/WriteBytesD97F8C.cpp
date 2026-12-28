@@ -22,19 +22,20 @@ struct Writer {
     virtual void Write(u64 key, s32 offset, const void* data, u32 size);  // +0x80
 };
 
-struct SpanD97F8C {
+struct Span {
     const void* mData;  // 0x00
     u64 mCount;         // 0x08
 };
 
-struct HolderD97F8C {
+struct Holder {
     Writer* mWriter;
 
-    void WriteSpan(u64 key, const SpanD97F8C* span);  // 0x7100D97F8C
+    void WriteSpan(u64 key, const Span* span)
+        __asm__("_ZN12HolderD97F8C9WriteSpanEmPK10SpanD97F8C");  // 0x7100D97F8C
 };
 
 // 0x7100D97F8C
-void HolderD97F8C::WriteSpan(u64 key, const SpanD97F8C* span) {
+void Holder::WriteSpan(u64 key, const Span* span) {
     u64 count = span->mCount;
     if (count) {
         u32 n = (u32)count < 4 ? (u32)count : 4;

@@ -1,8 +1,8 @@
 // Constructor of an object holding an identity transform and cleared state. Names are guesses.
+#include "math/Directions.h"
 #include "math/Transform.h"
 #include "main/Module.h"
 
-extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
 extern const void* const kVtableE0023C[];  // 0x710179F290
 
 struct MatrixHolderE0023C {
@@ -23,7 +23,7 @@ struct MatrixHolderE0023C {
 // m: the original sets up the memcpy destination before the source address
 // 0x7100E0023C
 MatrixHolderE0023C::MatrixHolderE0023C() {
-    CopyBytes(&mMatrix, &kIdentityMatrix34, sizeof(Matrix34));
+    CopyBytes(&mMatrix, &kIdentityMatrix, sizeof(Matrix34));
     mUnk40 = 0;
     mId = 0xFFFFFFFF;
     mVtable = kVtableE0023C;

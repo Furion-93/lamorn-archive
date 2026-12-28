@@ -2,34 +2,34 @@
 // Names are guesses.
 #include "res/AppResources.h"
 
-struct EntryF31DA4 {
+struct Entry {
     u8 mUnk00[0xD8];
     AppResUnk90 mValue;  // 0xD8
     u8 mHasValue;       // 0xE8
     u8 mUnkE9[7];
 };
-static_assert(sizeof(EntryF31DA4) == 0xF0);
+static_assert(sizeof(Entry) == 0xF0);
 
-struct ArrayF31DA4 {
+struct Array {
     s32 mCount;
     s32 mCapacity;
-    EntryF31DA4* mItems;  // 0x08
+    Entry* mItems;  // 0x08
 };
 
-void ClearF31DA4(ArrayF31DA4* a);  // 0x7100F31DA4
+void Clear(Array* a) __asm__("_Z11ClearF31DA4P11ArrayF31DA4");  // 0x7100F31DA4
 
 // 0x7100F31DA4
-void ClearF31DA4(ArrayF31DA4* a) {  // hot
+void Clear(Array* a) {  // hot
     s32 count = a->mCount;
     if (count) {
-        EntryF31DA4* it = a->mItems;
-        s64 left = count * (s32)sizeof(EntryF31DA4);
+        Entry* it = a->mItems;
+        s64 left = count * (s32)sizeof(Entry);
 #pragma nounroll
         do {
             if (it->mHasValue)
                 it->mValue.~AppResUnk90();
             it++;
-        } while ((left -= sizeof(EntryF31DA4)) != 0);
+        } while ((left -= sizeof(Entry)) != 0);
     }
     a->mCount = 0;
 }

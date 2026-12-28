@@ -11,17 +11,20 @@ struct EnumMapEntry {
 template <s32 N>
 inline u32 LookupEnum(const EnumMapEntry (&table)[N], u32 key, u32 fallback) {
     const EnumMapEntry* first = table;
-    const EnumMapEntry* end = table + N;
     s64 len = N;
-    while (len > 0) {
+    while (len > 0) {  // std::lower_bound: the middle through std::advance, then `++`
         s64 half = (u64)len >> 1;
-        const EnumMapEntry* mid = first + half;
+        const EnumMapEntry* mid = first;
+        mid += half;
         if (mid->key < key) {
-            first = mid + 1;
+            first = ++mid;
             len -= half + 1;
         } else {
             len = half;
         }
     }
-    return (first == end || key < first->key) ? fallback : first->value;
+    u32 value = fallback;
+    if (first != table + N && first->key <= key)
+        value = first->value;
+    return value;
 }

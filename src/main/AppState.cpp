@@ -1,3 +1,4 @@
+// What the application knows about the console: whether it is docked, how fast it runs, its id as text.
 #include "main/App.h"
 
 namespace nn::oe {

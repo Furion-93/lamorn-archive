@@ -1,4 +1,4 @@
-// Lays a count out in rows and/or columns: the count comes from a property object of the world's holder (1 when it is
+// Lays a count out in rows and/or columns: the count comes from a property object of its owner's holder (1 when it is
 // not ready or empty, at most 128). With both a near square grid, with one that side stays and the count is divided by
 // it. Applies rows * columns when asked for (what is counted is not known, "voices" in the file name is a guess of the
 // draft). Names are guesses.
@@ -55,13 +55,13 @@ struct Holder {
     Settings* mSettings;  // 0x2D8
 };
 
-struct World {
+struct SettingsOwner {
     u8 _00[0x38];
     Holder* mHolder;  // 0x38
 };
 
 struct CountGrid;
-void ApplyCount(World* world, u16 count, CountGrid* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0
+void ApplyCount(SettingsOwner* owner, u16 count, CountGrid* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0
 
 struct CountGrid {
     u8 _00[8];
@@ -71,7 +71,7 @@ struct CountGrid {
     bool mByColumns;  // 0x0B
     bool mApply;      // 0x0C
 
-    void Update(World* world) __asm__("_ZN12Voices5BB9086UpdateEP11World5BB908");  // 0x71005BB908
+    void Update(SettingsOwner* owner) __asm__("_ZN12Voices5BB9086UpdateEP11World5BB908");  // 0x71005BB908
 };
 
 // sqrt(x) as x * 1 / sqrt(x) with one Newton step (0 for x <= 0)
@@ -86,10 +86,10 @@ static inline f32 Sqrt(f32 x) {
 
 // M: the rare blocks (creating the info, the one-sided splits, applying) are laid out in another order
 // 0x71005BB908
-void CountGrid::Update(World* world) {
+void CountGrid::Update(SettingsOwner* owner) {
     if (*(u16*)&mByRows == 0)  // both layout flags at once
         return;
-    Settings* s = world->mHolder->mSettings;
+    Settings* s = owner->mHolder->mSettings;
     s32 count = 1;
     Info* info = s->mInfo;
     if (!info) {
@@ -141,5 +141,5 @@ void CountGrid::Update(World* world) {
         mColumns = columns;  // cold
     }
     if (mApply)
-        ApplyCount(world, rows * columns, this);  // warm 10
+        ApplyCount(owner, rows * columns, this);  // warm 10
 }

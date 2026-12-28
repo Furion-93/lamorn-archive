@@ -3,14 +3,14 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCC824C {
-    StreamVec4 mUnk00;  // 0x00
-    StreamVec4 mUnk10;  // 0x10
-    StreamVec4 mUnk20;  // 0x20
-    StreamVec4 mUnk30;  // 0x30
-    StreamVec4 mUnk40;  // 0x40
-    StreamGuid mUnk50;  // 0x50
-    StreamGuid mUnk60;  // 0x60
-    StreamGuid mUnk70;  // 0x70
+    StreamVec4 mUnk00;   // 0x00
+    StreamVec4 mUnk10;   // 0x10
+    StreamVec4 mUnk20;   // 0x20
+    StreamVec4 mUnk30;   // 0x30
+    StreamVec4 mUnk40;   // 0x40
+    StreamGuid mGuid50;  // 0x50
+    StreamGuid mGuid60;  // 0x60
+    StreamGuid mGuid70;  // 0x70
 };
 
 void ReadPropsCC824C(PropsCC824C* p, CInputStream& in);
@@ -27,21 +27,21 @@ void ReadPropsCC824C(PropsCC824C* p, CInputStream& in);
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk60 = tmp;
+                p->mGuid60 = tmp;
             }
             break;
         case 0xBE79E677:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk50 = tmp;
+                p->mGuid50 = tmp;
             }
             break;
         case 0x4B53B471:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk70 = tmp;
+                p->mGuid70 = tmp;
             }
             break;
         case 0x1E8F9A56:

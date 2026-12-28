@@ -3,6 +3,7 @@
 // made meanwhile go into a deque of {node, kind} records (chunks of 32, 0x210 bytes each) and are
 // carried out once the invocation is over. LinkOrQueue (src/shapes/LinkOrQueue.h) is its link
 // request. Names are guesses.
+#include "game/EntityWorld.h"
 #include "types.h"
 
 struct SignalListener;
@@ -22,7 +23,9 @@ struct SignalList {
     SignalNode* mFirst;  // 0x00
     u8 _08[8];
     SignalNode* mLast;   // 0x10
-    u8 _18[0x28];
+    u8 _18[8];
+    void* mLastOwned;    // 0x20, end of the list of all listeners, see Ticker::mAllLinks
+    u8 _28[0x18];
 };
 
 struct SignalRequest {
@@ -178,14 +181,14 @@ struct SignalHolders {
     SignalHolderNode* mEnd;    // 0x38
 };
 
-// ctx + 0x6F02E0 points at the time scale
+// ctx is the world
 template <u32 Offset>
 [[gnu::always_inline]] inline void InvokeScaledSignals(SignalHolders* self, u8* ctx, f32 dt) {
     SignalHolderNode* n = self->mBegin;
     SignalHolderNode* end = self->mEnd;
     if (n == end)
         return;
-    f32 v = **(f32**)(ctx + 0x6F02E0) * dt;
+    f32 v = ((EntityWorld*)ctx)->mClock->mScale * dt;
     do {
         InvokeSignal((DeferredSignal*)(n->mHolder + Offset), ctx, v);
         n = n->mNext;

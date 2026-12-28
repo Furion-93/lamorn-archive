@@ -10,13 +10,13 @@ void DamageActor::ApplyResponseSet(StateContext* ctx, const EnumRef* id) {
     EnumRef set = *(id->IsNone() ? &mWantedSet : id);
     if (set.IsNone()) {
         set = mProps->mResponseSet;
-        EntityBase* responder = world->mEntries[mResponder & 0x1FFFF].mEntity;
+        EntityBase* responder = world->mEntries[SlotOf(mResponder)].mEntity;
         responder->GetTypeId();
         ((DamageResponder*)responder)->UseDefaultResponseSet();
     } else {
-        EntityBase* responder = world->mEntries[mResponder & 0x1FFFF].mEntity;  // cold
-        responder->GetTypeId();                                                 // cold
-        ((DamageResponder*)responder)->UseResponseSet(&set.mId);                // cold
+        EntityBase* responder = world->mEntries[SlotOf(mResponder)].mEntity;  // cold
+        responder->GetTypeId();                                               // cold
+        ((DamageResponder*)responder)->UseResponseSet(&set.mId);              // cold
     }
     if (set.IsNone())
         return;

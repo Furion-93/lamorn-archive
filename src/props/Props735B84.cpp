@@ -2,12 +2,12 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_710079C590(CInputStream& in) __asm__("Fn_710079C590");
+u32 ReadEnum79C590(CInputStream& in) __asm__("Fn_710079C590");
 
 struct Props735B84 {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
-    u32 mUnk14;         // 0x14
+    u32 mEnum14;        // 0x14
 };
 
 void ReadProps735B84(Props735B84* p, CInputStream& in) __asm__("Fn_7100735B84");
@@ -20,7 +20,7 @@ void ReadProps735B84(Props735B84* p, CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();
         switch (id) {
         case 0x570E5993:
-            p->mUnk14 = Fn_710079C590(in);
+            p->mEnum14 = ReadEnum79C590(in);
             break;
         case 0x72F1439A:
             {

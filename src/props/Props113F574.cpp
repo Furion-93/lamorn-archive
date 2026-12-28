@@ -4,10 +4,10 @@
 
 struct Props113F574 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamVec3 mUnk18;  // 0x18
-    StreamVec3 mUnk24;  // 0x24
-    StreamVec3 mUnk30;  // 0x30
+    StreamGuid mAsset08;  // 0x08
+    StreamVec3 mUnk18;    // 0x18
+    StreamVec3 mUnk24;    // 0x24
+    StreamVec3 mUnk30;    // 0x30
 };
 
 void ReadProps113F574(Props113F574* p, CInputStream& in) __asm__("Fn_710113F574");
@@ -30,7 +30,7 @@ void ReadProps113F574(Props113F574* p, CInputStream& in) __asm__("Fn_710113F574"
             {
                 StreamGuid tmp;  // count 500
                 ReadAssetId(&tmp, in);  // count 500
-                p->mUnk08 = tmp;  // count 500
+                p->mAsset08 = tmp;  // count 500
             }
             break;  // count 500
         case 0x9CD446FA:

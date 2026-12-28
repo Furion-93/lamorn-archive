@@ -1,11 +1,10 @@
 // Makes the pose of an animated character, see CharacterPose.h. Names are guesses.
+#include "memory/GameMemory.h"
 #include "ui/CharacterPose.h"
+#include "util/Bytes.h"
 
 struct GameMemoryChainNode;
 void ResetChainNext(GameMemoryChainNode* node);           // 0x71003C0FBC, frees what follows
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-
-void CopyBytes(void* to, const void* from, size_t size) __asm__("memcpy");
 
 typedef AnimatedCharacter::ValueBlock ValueBlock;
 

@@ -3,11 +3,11 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsD28E54 {
-    IdAndGuid mUnk00;    // 0x00
+    IdAndGuid mIdGuid00;   // 0x00
     u8 _14[0x4];
-    StreamCurve mUnk18;  // 0x18
-    StreamCurve mUnk48;  // 0x48
-    bool mUnk78;         // 0x78
+    StreamCurve mCurve18;  // 0x18
+    StreamCurve mCurve48;  // 0x48
+    bool mUnk78;           // 0x78
 };
 
 void ReadPropsD28E54(PropsD28E54* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D28E54");
@@ -20,17 +20,17 @@ void ReadPropsD28E54(PropsD28E54* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x4F985B31:
-            ReadCurveInto(&p->mUnk18, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve18, in, scope);  // count 10000
             break;  // count 10000
         case 0xD1C7C610:
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xD45F99B6:
-            ReadCurveInto(&p->mUnk48, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve48, in, scope);  // count 10000
             break;  // count 10000
         case 0xA2D347B2:
             ReadBool(&p->mUnk78, in, scope);  // count 8000

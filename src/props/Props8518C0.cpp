@@ -2,19 +2,19 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_7100851AD0(CInputStream& in) __asm__("Fn_7100851AD0");
-u32 Fn_7100851B10(CInputStream& in) __asm__("Fn_7100851B10");
+u32 ReadEnum851AD0(CInputStream& in) __asm__("Fn_7100851AD0");
+u32 ReadEnum851B10(CInputStream& in) __asm__("Fn_7100851B10");
 
 struct Props8518C0 {
-    IdAndGuid mUnk00;    // 0x00
-    IdAndGuid mUnk14;    // 0x14
-    StreamCurve mUnk28;  // 0x28
-    StreamCurve mUnk58;  // 0x58
-    u32 mUnk88;          // 0x88
-    f32 mUnk8C;          // 0x8C
-    u32 mUnk90;          // 0x90
-    u32 mUnk94;          // 0x94
-    bool mUnk98;         // 0x98
+    IdAndGuid mIdGuid00;   // 0x00
+    IdAndGuid mIdGuid14;   // 0x14
+    StreamCurve mCurve28;  // 0x28
+    StreamCurve mCurve58;  // 0x58
+    u32 mEnum88;           // 0x88
+    f32 mUnk8C;            // 0x8C
+    u32 mEnum90;           // 0x90
+    u32 mUnk94;            // 0x94
+    bool mUnk98;           // 0x98
 };
 
 void ReadProps8518C0(Props8518C0* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,29 +27,29 @@ void ReadProps8518C0(Props8518C0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x6FC7506A:
-            ReadCurveInto(&p->mUnk28, in, scope);
+            ReadCurveInto(&p->mCurve28, in, scope);
             break;
         case 0x91EECC7B:
-            ReadCurveInto(&p->mUnk58, in, scope);
+            ReadCurveInto(&p->mCurve58, in, scope);
             break;
         case 0x426B3893:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xC6FAC88E:
-            p->mUnk88 = Fn_7100851AD0(in);
+            p->mEnum88 = ReadEnum851AD0(in);
             break;
         case 0xC3B2381C:
-            p->mUnk90 = Fn_7100851B10(in);
+            p->mEnum90 = ReadEnum851B10(in);
             break;
         case 0x8CE101F7:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0xED7419F3:

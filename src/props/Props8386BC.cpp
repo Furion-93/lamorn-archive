@@ -2,13 +2,13 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100838830(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100838830");
+void ReadArray838830(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100838830");
 
 struct Props8386BC {
     u8 _00[0x8];
     u8 mValues[0x20];          // 0x08
     IdAndGuid mEnumSlot;       // 0x28
-    IdAndGuid mUnk3C;          // 0x3C
+    IdAndGuid mIdGuid3C;       // 0x3C
     bool mReportOnActivate;    // 0x50
     bool mReportOnDeactivate;  // 0x51
 };
@@ -23,7 +23,7 @@ void ReadProps8386BC(Props8386BC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1627
         switch (id) {  // count 1627
         case 0x077B209E:  // EnumSelector.Values
-            Fn_7100838830(&p->mValues, in, scope);
+            ReadArray838830(&p->mValues, in, scope);
             break;
         case 0xC8DB76EE:  // 5445f685.EnumSlot
             {
@@ -36,7 +36,7 @@ void ReadProps8386BC(Props8386BC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 125
                 ReadIdAndGuid(&tmp, in);  // count 125
-                p->mUnk3C = tmp;  // count 125
+                p->mIdGuid3C = tmp;  // count 125
             }
             break;  // count 125
         case 0xA5CB80EF:  // EnumSelector.ReportOnActivate

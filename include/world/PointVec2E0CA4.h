@@ -2,15 +2,12 @@
 // A list of the places where a spawner puts its entities. Names are guesses.
 #include "math/Transform.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 void Free(void* ptr);
 
-struct PlaceHeap {
-    s32 mCount;
-    s32 mCapacity;
-    Matrix34* mData;
-};
+struct PlaceHeap : HeapArray<Matrix34> {};
 
 void ReserveHeap(PlaceHeap* a, u64 count)
     __asm__("_Z25ReserveHeapPodElems71F37CP12PodElemArrayILm48EEm");

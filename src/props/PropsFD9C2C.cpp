@@ -9,7 +9,7 @@ struct PropsFD9C2C {
     StreamVec4 mUnk08;  // 0x08
     StreamVec4 mUnk18;  // 0x18
     f32 mUnk28;         // 0x28
-    u32 mUnk2C;         // 0x2C
+    u32 mEnum2C;        // 0x2C
 };
 
 void ReadPropsFD9C2C(PropsFD9C2C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FD9C2C");
@@ -29,7 +29,7 @@ void ReadPropsFD9C2C(PropsFD9C2C* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x79009EA5:
-            p->mUnk2C = ReadEnum37B990(in);
+            p->mEnum2C = ReadEnum37B990(in);
             break;
         case 0xCD71B9ED:
             {

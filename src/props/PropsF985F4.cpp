@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100715CB8(CInputStream& in) __asm__("Fn_7100715CB8");
-NOCAPTURE AllocSize Fn_7100F992B0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F992B0");
+NOCAPTURE AllocSize MeasureArrayF992B0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F992B0");
 
 AllocSize MeasurePropsF985F4(CInputStream& in) __asm__("Fn_7100F985F4");
 
@@ -30,7 +30,7 @@ AllocSize MeasurePropsF985F4(CInputStream& in) __asm__("Fn_7100F985F4");
             acc = sum;  // count 10000
             break;  // count 10000
         case 0xCBC2CA0C:
-            acc = Fn_7100F992B0(&acc, in);  // count 10000
+            acc = MeasureArrayF992B0(&acc, in);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

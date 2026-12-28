@@ -7,22 +7,22 @@ void Fn_7100AFA650(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props135344C {
     u8 _00[0x8];
-    u8 mUnk08[0x20];    // 0x08
-    StreamGuid mUnk28;  // 0x28
-    u8 mUnk38[0x50];    // 0x38
-    f32 mUnk88;         // 0x88
-    f32 mUnk8C;         // 0x8C
-    f32 mUnk90;         // 0x90
-    f32 mUnk94;         // 0x94
-    f32 mUnk98;         // 0x98
-    f32 mUnk9C;         // 0x9C
-    u32 mUnkA0;         // 0xA0
-    f32 mUnkA4;         // 0xA4
-    u32 mUnkA8;         // 0xA8
-    f32 mUnkAC;         // 0xAC
-    f32 mUnkB0;         // 0xB0
-    bool mUnkB4;        // 0xB4
-    bool mUnkB5;        // 0xB5
+    u8 mUnk08[0x20];      // 0x08
+    StreamGuid mAsset28;  // 0x28
+    u8 mUnk38[0x50];      // 0x38
+    f32 mUnk88;           // 0x88
+    f32 mUnk8C;           // 0x8C
+    f32 mUnk90;           // 0x90
+    f32 mUnk94;           // 0x94
+    f32 mUnk98;           // 0x98
+    f32 mUnk9C;           // 0x9C
+    u32 mUnkA0;           // 0xA0
+    f32 mUnkA4;           // 0xA4
+    u32 mUnkA8;           // 0xA8
+    f32 mUnkAC;           // 0xAC
+    f32 mUnkB0;           // 0xB0
+    bool mUnkB4;          // 0xB4
+    bool mUnkB5;          // 0xB5
 };
 
 void ReadProps135344C(Props135344C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710135344C");
@@ -80,7 +80,7 @@ void ReadProps135344C(Props135344C* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mAsset28 = tmp;
             }
             break;
         case 0x7410682B:

@@ -6,16 +6,14 @@
 // M (equiv --real over tools/synth/RankByDistance298A38.py, --native 0x7100F405A4,0x71002992B0: REAL-EQUAL,
 // 80 %/80 % covered; a wrong near flag or distance is caught): register and block order differ.
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "res/TypeRegistry.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "world/RoomManager.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Transform {
     u8 mMatrix[0x30];  // 0x00
@@ -37,15 +35,6 @@ struct PortalEntity {
 struct PlayerCamera {
     u8 _00[0x20];
     PortalEntity* mCamera;  // 0x20, an entity, but not one with a portal
-};
-
-struct RankWorld {
-    u8 _00[0x570160];
-    EntityEntry mEntries[(0x6F0260 - 0x570160) / 0x10];  // 0x570160
-    RoomManager* mRooms;                                 // 0x6F0260
-    PlayerCamera* mPlayerCamera;                         // 0x6F0268
-    u8 _6F0270[0x28];
-    u8* mMainView;  // 0x6F0298
 };
 
 struct GroupSettings {
@@ -75,59 +64,53 @@ struct Distance {
     f32 mDistance;
 };
 
-struct DistanceHeap {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    Distance* mData;  // 0x08
-};
-
 struct DistanceList;
 void Reserve(DistanceList* v, s64 capacity) __asm__("Fn_7100299498");                        // 0x7100299498
-void ReserveHeap(DistanceHeap* h, s64 capacity) __asm__("fn_7100299618");                    // 0x7100299618
-void MoveDistance(DistanceHeap* h, const Distance* entry) __asm__("Fn_7100299438");          // 0x7100299438
-void PushDistance(DistanceHeap* h, const Distance* entry) __asm__("fn_71002994D8");          // 0x71002994D8
+void ReserveHeap(HeapArray<Distance>* h, s64 capacity) __asm__("fn_7100299618");                    // 0x7100299618
+void MoveDistance(HeapArray<Distance>* h, const Distance* entry) __asm__("Fn_7100299438");          // 0x7100299438
+void PushDistance(HeapArray<Distance>* h, const Distance* entry) __asm__("fn_71002994D8");          // 0x71002994D8
 void SortDistances(Distance* first, Distance* last) __asm__("_Z10Init2992B0P9Obj2992B0mf");  // 0x71002992B0
 
 struct DistanceList {
-    s32 mCount;            // 0x00
-    bool mOnHeap;          // 0x04
-    s32 mInlineCount;      // 0x08
-    Distance mInline[16];  // 0x0C
-    DistanceHeap mHeap;    // 0x90
-    Distance* mBegin;      // 0xA0
+    s32 mCount;                 // 0x00
+    bool mOnHeap;               // 0x04
+    s32 mInlineCount;           // 0x08
+    Distance mInline[16];       // 0x0C
+    HeapArray<Distance> mHeap;  // 0x90
+    Distance* mBegin;           // 0xA0
 
     DistanceList() : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{}, mBegin(mInline) {}
     ~DistanceList() { HeapFree(mHeap.mData); }
 };
 
 // the room behind the portal, null when it isn't there
-Room* FindRoomBehind(RoomPortal* portal, RankWorld* world) __asm__("Fn_7100299070");  // 0x7100299070
+Room* FindRoomBehind(RoomPortal* portal, EntityWorld* world) __asm__("Fn_7100299070");  // 0x7100299070
 // count RoomPortal::mWantedCount up and down; `other` concerns the number behind it
-void AddWanted(RoomPortal* portal, RankWorld* world, u32 other) __asm__("Fn_710029940C");     // 0x710029940C
-void RemoveWanted(RoomPortal* portal, RankWorld* world, u32 other) __asm__("Fn_71002993E8");  // 0x71002993E8
+void AddWanted(RoomPortal* portal, EntityWorld* world, u32 other) __asm__("Fn_710029940C");     // 0x710029940C
+void RemoveWanted(RoomPortal* portal, EntityWorld* world, u32 other) __asm__("Fn_71002993E8");  // 0x71002993E8
 u64 GetDirector(const u8* point) __asm__("Fn_71005DD790");                                            // 0x71005DD790
-PortalEntity* FindCameraEntity(u64 key, RankWorld* world) __asm__("fn_71002995A8");                   // 0x71002995A8
+PortalEntity* FindCameraEntity(u64 key, EntityWorld* world) __asm__("fn_71002995A8");                   // 0x71002995A8
 u32 ClosestPoint(Placement* at, void* shape, const Vec3* point, Vec3* out) __asm__("Fn_71000931D0");  // 0x71000931D0
 
-static inline RoomPortal* FindPortal(RankWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
+static inline RoomPortal* FindPortal(EntityWorld* world, u32 h) {
+    if (h == kNullHandle)
         return nullptr;
-    EntityBase* portal = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!portal || portal->mHandle != h || (portal->mFlags & 6) != 2 || portal->GetTypeId() != RoomPortal::kClass ||
+    EntityBase* portal = world->mEntries[SlotOf(h)].mEntity;
+    if (!portal || portal->mHandle != h || !IsAlive(portal) || portal->GetTypeId() != RoomPortal::kClass ||
         (portal->mFlags & 0x98) != 0x98)
         return nullptr;
     return (RoomPortal*)portal;
 }
 
-void UpdatePortalGroup(PortalGroup* self, RankWorld* world) __asm__("fn_7100298A38");  // 0x7100298A38
+void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) __asm__("fn_7100298A38");  // 0x7100298A38
 
 // 0x7100298A38
-void UpdatePortalGroup(PortalGroup* self, RankWorld* world) {
+void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
     GroupSettings* settings = self->mSettings;
     u32 currentRoom = world->mRooms->mCurrent.mPtr->mId;
-    PortalEntity* camera = world->mPlayerCamera->mCamera;
+    PortalEntity* camera = ((PlayerCamera*)world->mPlayer)->mCamera;
     if (!camera)
-        camera = FindCameraEntity(GetDirector(world->mMainView), world);  // cold
+        camera = FindCameraEntity(GetDirector((const u8*)world->mView), world);  // cold
     DistanceList distances;
     Vec3 eye = camera->mTransform->mWorldPos;
     s32 nearCount = 0;
@@ -196,7 +179,7 @@ void UpdatePortalGroup(PortalGroup* self, RankWorld* world) {
     s32 i = 0;
 #pragma nounroll
     for (Distance *it = distances.mBegin, *end = it + distances.mCount; it != end; ++it, ++i) {
-        EntityBase* portal = world->mEntries[it->mHandle & 0x1FFFF].mEntity;
+        EntityBase* portal = world->mEntries[SlotOf(it->mHandle)].mEntity;
         portal->GetTypeId();
         ((RoomPortal*)portal)->mIsNear = i < limit;
     }

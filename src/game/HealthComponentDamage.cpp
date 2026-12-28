@@ -17,9 +17,9 @@ extern const DamageAmounts kNoDamageAmounts __asm__("g_71013D1F8C");  // 0x71013
 
 // null: it is gone or not active
 [[gnu::always_inline]] static inline DamageModifier* FindModifier(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* entity = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
     if (!entity || entity->mHandle != handle || (entity->mFlags & 0xFE) != 0xDA)
         return nullptr;
     return (DamageModifier*)entity;
@@ -105,13 +105,13 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
     if (isChanged || outcome == HealthResult::kHurt ||
         (outcome >= HealthResult::kEmptiesShield && outcome <= HealthResult::kUnk6)) {
         if (DamageWatcher* watcher =
-                CastToDamageWatcher(FindAliveEntity31DF70((EntityTable*)((u8*)world + 0x38), mWatcher)))
+                CastToDamageWatcher(FindAliveEntity31DF70(EntitiesOf(world), mWatcher)))
             watcher->OnDamage(world, left, left.mSourceComponent);
         if (isChanged && by)
             by->OnDamage(world, source, info, result);
     }
     Fn_710026EB80(world, info, result);
-    AddRecent(world, info, result, {0xFFFFFFFF});
+    AddRecent(world, info, result, {kNullHandle});
     TellListeners(world, {source.mComponent}, info, result);
 }
 
@@ -152,7 +152,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
 [[gnu::noinline]] bool CHealthComponent::TakesOverTime(EntityWorld* world, const DamageKind& kind) {
 #pragma nounroll
     for (u32 handle : mModifiers) {
-        DamageModifier* modifier = (DamageModifier*)FindAliveEntity31DF70((EntityTable*)((u8*)world + 0x38), handle);
+        DamageModifier* modifier = (DamageModifier*)FindAliveEntity31DF70(EntitiesOf(world), handle);
         if (!modifier || (modifier->mFlags & 0xF8) != 0xD8)
             continue;
         if (modifier->TakesOverTime(world, kind))

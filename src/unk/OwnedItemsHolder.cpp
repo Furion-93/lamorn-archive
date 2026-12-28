@@ -1,12 +1,7 @@
 // A holder of owned items (the count comes from its description) on top of a base that keeps an
 // intrusive reference and a heap-allocated shared counter. Names are guesses.
 #include "util/Heap.h"
-
-class HeldItem {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08, deleting destructor
-};
+#include "util/OwnedObject.h"
 
 // intrusive count at +0x28
 class CountedResource {
@@ -55,12 +50,12 @@ public:
     u8 mUnk40[8];
     HeldItemsDesc* mDesc;  // 0x48
     u8 mUnk50[8];
-    HeldItem** mItems;     // 0x58
+    OwnedObject** mItems;     // 0x58
 };
 
 // 0x7100466C3C
 OwnedItemsHolder::~OwnedItemsHolder() {
-    if (HeldItem** items = mItems) {  // hot
+    if (OwnedObject** items = mItems) {  // hot
         mItems = nullptr;
 #pragma nounroll
         for (u64 i = 0; i < mDesc->mCount; i++) {

@@ -6,7 +6,7 @@
 
 extern u8 gVtbl[] __asm__("g_7101773CE0");  // 0x7101773CE0, vtable group
 
-struct AllocatorList901100 {
+struct AllocatorList {
     void* mVtbl;          // 0x00
     bool mFlag;           // 0x08
     void* mVtbls[7];      // 0x10
@@ -15,11 +15,11 @@ struct AllocatorList901100 {
     u64 mUnk58;           // 0x58
     u64 mUnk60;           // 0x60
 
-    void Init(const char* name);  // 0x7100901100
+    void Init(const char* name) __asm__("_ZN19AllocatorList9011004InitEPKc");  // 0x7100901100
 };
 
 // 0x7100901100
-void AllocatorList901100::Init(const char* name) {  // hot
+void AllocatorList::Init(const char* name) {  // hot
     mFlag = false;
     mVtbl = gVtbl;
     mVtbls[0] = gVtbl + 0x130;

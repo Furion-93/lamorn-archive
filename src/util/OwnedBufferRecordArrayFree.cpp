@@ -1,22 +1,17 @@
 // Destroys an array of 0x48-byte records that own a polymorphic object and a heap buffer, then frees
 // the array. Names are guesses.
 #include "util/Heap.h"
-
-class OwnedRecordObject {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 struct OwnedBufferRecord {
     u8 unk00[0x18];
     void* mBuffer;               // 0x18
     u8 unk20[0x10];
-    OwnedRecordObject* mObject;  // 0x30
+    OwnedObject* mObject;  // 0x30
     u8 unk38[0x10];
 
     ~OwnedBufferRecord() {
-        if (OwnedRecordObject* obj = mObject) {
+        if (OwnedObject* obj = mObject) {
             mObject = nullptr;
             obj->Delete();
         }
@@ -37,7 +32,7 @@ OwnedBufferRecordArray::~OwnedBufferRecordArray() {
     if (mCount != 0) {
 #pragma nounroll
         for (OwnedBufferRecord *it = data, *end = data + mCount; it != end; ++it) {  // warm 100
-            if (OwnedRecordObject* obj = it->mObject) {  // warm 10
+            if (OwnedObject* obj = it->mObject) {  // warm 10
                 it->mObject = nullptr;  // warm 10
                 obj->Delete();  // warm 10
             }

@@ -7,10 +7,10 @@ void ReadProperties4892F4(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties4892F4P16Properties4892F4R12CInputStreamRK14LooseDataScope");
 
 struct Props4890D0 {
-    StreamGuid mUnk00;  // 0x00
-    u8 mUnk10[0x20];    // 0x10
-    u8 mUnk30[0x40];    // 0x30
-    bool mUnk70;        // 0x70
+    StreamGuid mGuid00;  // 0x00
+    u8 mProps10[0x20];   // 0x10
+    u8 mUnk30[0x40];     // 0x30
+    bool mUnk70;         // 0x70
 };
 
 void ReadProps4890D0(Props4890D0* p, CInputStream& in, const LooseDataScope& scope);
@@ -23,7 +23,7 @@ void ReadProps4890D0(Props4890D0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xB365C979:
-            ReadProperties4892F4(&p->mUnk10, in, scope);
+            ReadProperties4892F4(&p->mProps10, in, scope);
             break;
         case 0x93F16884:
             Fn_7100489514(&p->mUnk30, in, scope);
@@ -32,7 +32,7 @@ void ReadProps4890D0(Props4890D0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk00 = tmp;
+                p->mGuid00 = tmp;
             }
             break;
         case 0xBF7D877D:

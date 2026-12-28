@@ -3,12 +3,12 @@
 #include "stream/PropertyCurve.h"
 
 struct Props86F684 {
-    IdAndGuid mUnk00;    // 0x00
-    IdAndGuid mUnk14;    // 0x14
-    StreamCurve mUnk28;  // 0x28
-    StreamCurve mUnk58;  // 0x58
-    f32 mUnk88;          // 0x88
-    bool mUnk8C;         // 0x8C
+    IdAndGuid mIdGuid00;   // 0x00
+    IdAndGuid mIdGuid14;   // 0x14
+    StreamCurve mCurve28;  // 0x28
+    StreamCurve mCurve58;  // 0x58
+    f32 mUnk88;            // 0x88
+    bool mUnk8C;           // 0x8C
 };
 
 void ReadProps86F684(Props86F684* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710086F684");
@@ -21,23 +21,23 @@ void ReadProps86F684(Props86F684* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2500
         switch (id) {  // count 2500
         case 0x0350102C:
-            ReadCurveInto(&p->mUnk28, in, scope);  // cold
+            ReadCurveInto(&p->mCurve28, in, scope);  // cold
             break;  // cold
         case 0x43F77F0A:
-            ReadCurveInto(&p->mUnk58, in, scope);  // cold
+            ReadCurveInto(&p->mCurve58, in, scope);  // cold
             break;  // cold
         case 0x1993DF0A:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0x7AFC9F8F:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x2ACFC87C:

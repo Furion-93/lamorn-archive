@@ -1,15 +1,11 @@
 // Destructor of an array of optionally owned objects (16-byte entries: owned flag, object); owned
 // objects are deleted through vtable slot 1, then the buffer is freed. Names are guesses.
+#include "util/OwnedObject.h"
 #include "util/String.h"
 
-struct OwnedObj {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
 struct OwnedEntry {
-    u8 mOwned;       // 0x0
-    OwnedObj* mObj;  // 0x8
+    u8 mOwned;          // 0x0
+    OwnedObject* mObj;  // 0x8
 };
 
 struct OwnedArray7ECFEC {

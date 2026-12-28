@@ -3,12 +3,11 @@
 
 #include "memory/Alloc.h"
 #include "ui/JointPose.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 
 typedef MaterialParams::List ParamList;
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 void Insert(GivenObjects* list, TSharedPtr<void>* at, u64 count,
             const TSharedPtr<void>* from) __asm__("Fn_71008A6724");                   // 0x71008A6724
@@ -194,11 +193,11 @@ void ModelNode::WriteState() {
 
 // M: registers and the order of the blocks; no difference on 200 hand-made states (tools/synth/WriteModelNode.py, 90 %)
 // 0x7100C08310
-void ModelNodeC08310::WriteState() {
+void ValuedModelNode::WriteState() {
     WriteBase(this);  // inline WriteBase
     WriteModel(this);
     if ((mFlags & kDrawn) && mMoreChanges) {
-        ModelNodeStateC08310* state = (ModelNodeStateC08310*)mState.mPtr;  // cold
+        ValuedModelNodeState* state = (ValuedModelNodeState*)mState.mPtr;  // cold
         state->mMoreChanges |= mMoreChanges;                               // cold
         if (mMoreChanges & kValues)                                        // cold
             CopyBytes(state->mValues, mValues, sizeof(mValues));           // cold

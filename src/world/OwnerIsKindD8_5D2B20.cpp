@@ -15,10 +15,10 @@ bool OwnerIsKindD8(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D
 
 // 0x71005D2B20
 bool OwnerIsKindD8(EntityWorld* world, u32 handle) {  // hot
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return false;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return false;  // cold
     Owner* owner = ((Entity*)e)->mOwner;
     if (!owner)

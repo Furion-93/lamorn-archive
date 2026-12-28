@@ -2,17 +2,17 @@
 // guesses.
 #include "unk/PodArrayReserve547A6C.h"
 
-struct Grid547A6C {
+struct Grid {
     u8 _00[0x80];
     PodArray547A6C<f32> mInner;   // 0x80, (width - 2) entries
     PodArray547A6C<f32> mInner2;  // 0x90, (width - 2) entries
     PodArray547A6C<f32> mCells;   // 0xA0, width * height entries
 
-    void Resize(s32 width, s32 height);  // 0x7100547A6C
+    void Resize(s32 width, s32 height) __asm__("_ZN10Grid547A6C6ResizeEii");  // 0x7100547A6C
 };
 
 // 0x7100547A6C
-[[gnu::cold]] void Grid547A6C::Resize(s32 width, s32 height) {  // hot 10000
+[[gnu::cold]] void Grid::Resize(s32 width, s32 height) {  // hot 10000
     u64 inner = (u64)(u32)((width > 2 ? width : 2) - 2);
     if ((u64)(s64)mInner.mCapacity < inner)
         GrowPodArray547A6C(&mInner, inner);  // cold

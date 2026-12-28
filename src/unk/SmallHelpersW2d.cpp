@@ -1,9 +1,10 @@
 // Small helpers (work2, round 3). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
+#include "util/DefaultId20.h"
 #include "util/SharedPtr.h"
 
 // --- a 16-bit mode that may only change while two pointers are unset
-struct ModeHolder56D690 {
+struct ModeHolder {
     u8 mUnk00[0x30];
     void* mUnk30;  // 0x30
     u8 mUnk38[0x48 - 0x38];
@@ -11,11 +12,11 @@ struct ModeHolder56D690 {
     u8 mUnk50[0x78 - 0x50];
     u16 mMode;     // 0x78
 
-    bool SetMode(u16 mode);  // 0x710056D690
+    bool SetMode(u16 mode) __asm__("_ZN16ModeHolder56D6907SetModeEt");  // 0x710056D690
 };
 
 // 0x710056D690
-bool ModeHolder56D690::SetMode(u16 mode) {
+bool ModeHolder::SetMode(u16 mode) {
     if (mMode == mode)
         return true;
     if (mUnk30 || mUnk48)
@@ -25,7 +26,6 @@ bool ModeHolder56D690::SetMode(u16 mode) {
 }
 
 // --- a 0x14-byte block copied from the shared default, followed by a zero word
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
 struct DefaultBlock6EA480 {
     u8 mBlock[0x14];
@@ -75,18 +75,18 @@ struct LimitEntry {
     u8 mUnk06;
 };
 
-struct LimitList595784 {
+struct LimitList {
     u8 mUnk00[0x10];
     s32 mCount;            // 0x10
     LimitEntry* mEntries;  // 0x18
     u8 mUnk20[0x28 - 0x20];
     u32 mUnk28;            // 0x28
 
-    void Reset();  // 0x7100595784
+    void Reset() __asm__("_ZN15LimitList5957845ResetEv");  // 0x7100595784
 };
 
 // 0x7100595784
-void LimitList595784::Reset() {
+void LimitList::Reset() {
     mUnk28 = 0;
 #pragma nounroll
     for (LimitEntry *it = mEntries, *end = it + mCount; it != end; ++it) {
@@ -99,15 +99,16 @@ void LimitList595784::Reset() {
 // --- callback members assigned (main/Module.h)
 #include "main/Module.h"
 
-struct CallbackHolder596118 {
+struct CallbackAt1E8 {
     u8 mUnk00[0x1E8];
     StoredCallback<void()> mCallback;  // 0x1E8
 
-    void SetCallback(const Callback<void()>& cb);  // 0x7100596118
+    void SetCallback(const Callback<void()>& cb)
+        __asm__("_ZN20CallbackHolder59611811SetCallbackERK8CallbackIFvvEE");  // 0x7100596118
 };
 
 // 0x7100596118
-void CallbackHolder596118::SetCallback(const Callback<void()>& cb) {  // hot
+void CallbackAt1E8::SetCallback(const Callback<void()>& cb) {  // hot
     if (&mCallback == &cb)
         return;
     mCallback.mSelf = cb.mSelf;
@@ -117,15 +118,16 @@ void CallbackHolder596118::SetCallback(const Callback<void()>& cb) {  // hot
         mCallback.mSelf = &mCallback;  // cold
 }
 
-struct CallbackHolder819960 {
+struct CallbackAt180 {
     u8 mUnk00[0x180];
     StoredCallback<void()> mCallback;  // 0x180
 
-    void SetCallback(const Callback<void()>& cb);  // 0x7100819960
+    void SetCallback(const Callback<void()>& cb)
+        __asm__("_ZN20CallbackHolder81996011SetCallbackERK8CallbackIFvvEE");  // 0x7100819960
 };
 
 // 0x7100819960
-void CallbackHolder819960::SetCallback(const Callback<void()>& cb) {  // hot
+void CallbackAt180::SetCallback(const Callback<void()>& cb) {  // hot
     if (&mCallback == &cb)
         return;
     mCallback.mSelf = cb.mSelf;
@@ -138,16 +140,17 @@ void CallbackHolder819960::SetCallback(const Callback<void()>& cb) {  // hot
 // --- a component flag that sends one of two states when it changes
 #include "ui/Component.h"
 
-struct FlagComponent7AD57C : CEntityComponent {
+struct FlagComponent : CEntityComponent {
     u8 mUnk28[0xA8 - 0x28];
     bool mOn;  // 0xA8
 
-    void SetOn(void* unused, StateContext* ctx, bool on);  // 0x71007AD57C
+    void SetOn(void* unused, StateContext* ctx, bool on)
+        __asm__("_ZN19FlagComponent7AD57C5SetOnEPvP12StateContextb");  // 0x71007AD57C
 };
 
 // the original selects the state id with a 64-bit csel (barrier keeps it 64-bit)
 // 0x71007AD57C
-void FlagComponent7AD57C::SetOn(void* unused, StateContext* ctx, bool on) {
+void FlagComponent::SetOn(void* unused, StateContext* ctx, bool on) {
     if (mOn == on)
         return;
     mOn = on;
@@ -157,15 +160,16 @@ void FlagComponent7AD57C::SetOn(void* unused, StateContext* ctx, bool on) {
 }
 
 // --- a third callback holder, the two middle words copied one by one
-struct CallbackHolder70A6D0 {
+struct CallbackAtB90 {
     u8 mUnk00[0xB90];
     Callback<void()> mCallback;  // 0xB90
 
-    void SetCallback(const Callback<void()>& cb);  // 0x710070A6D0
+    void SetCallback(const Callback<void()>& cb)
+        __asm__("_ZN20CallbackHolder70A6D011SetCallbackERK8CallbackIFvvEE");  // 0x710070A6D0
 };
 
 // 0x710070A6D0
-void CallbackHolder70A6D0::SetCallback(const Callback<void()>& cb) {  // hot
+void CallbackAtB90::SetCallback(const Callback<void()>& cb) {  // hot
     if (&mCallback == &cb)
         return;
     mCallback.mSelf = cb.mSelf;
@@ -179,18 +183,18 @@ void CallbackHolder70A6D0::SetCallback(const Callback<void()>& cb) {  // hot
 }
 
 // --- two counted float arrays filled with one value
-struct FloatArrays6ADB90 {
+struct FloatArrays {
     u8 mUnk00[0x4C];
     s32 mCountA;     // 0x4C
     f32 mA[10];      // 0x50
     s32 mCountB;     // 0x78
     f32 mB[10];      // 0x7C
 
-    void Fill(f32 value);  // 0x71006ADB90
+    void Fill(f32 value) __asm__("_ZN17FloatArrays6ADB904FillEf");  // 0x71006ADB90
 };
 
 // 0x71006ADB90
-void FloatArrays6ADB90::Fill(f32 value) {
+void FloatArrays::Fill(f32 value) {
 #pragma nounroll
     for (s32 i = 0; i < mCountA; i++)
         mA[i] = value;
@@ -200,9 +204,8 @@ void FloatArrays6ADB90::Fill(f32 value) {
 }
 
 // --- scale, default id and flags
-#include "util/DefaultId20.h"
 
-struct Settings76BBA4 {
+struct Settings {
     f32 mScale[4];      // 0x00
     DefaultId20 mId;    // 0x10
     u8 mUnk24[0x10];    // 0x24
@@ -212,11 +215,11 @@ struct Settings76BBA4 {
     bool mFlagC;        // 0x3A
     bool mFlagD;        // 0x3B
 
-    void Reset();  // 0x710076BBA4
+    void Reset() __asm__("_ZN14Settings76BBA45ResetEv");  // 0x710076BBA4
 };
 
 // 0x710076BBA4
-void Settings76BBA4::Reset() {
+void Settings::Reset() {
     mScale[0] = 1.0f;
     mScale[1] = 1.0f;
     mScale[2] = 1.0f;
@@ -260,18 +263,18 @@ u32 ReadEnum(CInputStream& in) {
 }
 
 // --- a chain of nodes reset from the end: id -1, scale 1, flag cleared
-struct ChainNode6BF1A0 {
-    s64 mId;                 // 0x00
-    ChainNode6BF1A0* mNext;  // 0x08
-    f32 mUnk10;              // 0x10
-    f32 mScale;              // 0x14
-    bool mFlag;              // 0x18
+struct ChainNode {
+    s64 mId;           // 0x00
+    ChainNode* mNext;  // 0x08
+    f32 mUnk10;        // 0x10
+    f32 mScale;        // 0x14
+    bool mFlag;        // 0x18
 
-    static void Reset(void* ctx, ChainNode6BF1A0* node);  // 0x71006BF1A0
+    static void Reset(void* ctx, ChainNode* node) __asm__("_ZN15ChainNode6BF1A05ResetEPvPS_");  // 0x71006BF1A0
 };
 
 // 0x71006BF1A0
-[[gnu::cold]] void ChainNode6BF1A0::Reset(void* ctx, ChainNode6BF1A0* node) {
+[[gnu::cold]] void ChainNode::Reset(void* ctx, ChainNode* node) {
     if (node->mNext)
         Reset(ctx, node->mNext);
     node->mFlag = false;
@@ -282,21 +285,22 @@ struct ChainNode6BF1A0 {
 }
 
 // --- a value read as an integer or as a fraction of a count
-struct Amount9BFB0C {
+struct Amount {
     s32 mKind;      // 0: absolute, 1: fraction
     s32 mAbsolute;  // 0x04
     f32 mFraction;  // 0x08
 };
 
-struct AmountOwner9BFB0C {
+struct AmountOwner {
     u8 mUnk00[0x1C0];
     s32 mCount;  // 0x1C0
 
-    s32 Resolve(const Amount9BFB0C* a) const;  // 0x71009BFB0C
+    s32 Resolve(const Amount* a) const
+        __asm__("_ZNK17AmountOwner9BFB0C7ResolveEPK12Amount9BFB0C");  // 0x71009BFB0C
 };
 
 // 0x71009BFB0C
-s32 AmountOwner9BFB0C::Resolve(const Amount9BFB0C* a) const {  // hot
+s32 AmountOwner::Resolve(const Amount* a) const {  // hot
     s32 kind = a->mKind;
     if (kind == 1) {
         f32 v = a->mFraction * (f32)mCount;
@@ -308,7 +312,7 @@ s32 AmountOwner9BFB0C::Resolve(const Amount9BFB0C* a) const {  // hot
 }
 
 // --- reset of a state block
-struct State6D3758 {
+struct State {
     u8 mUnk00[8];
     u32 mUnk08;      // 0x08
     u32 mUnk0C;      // 0x0C
@@ -330,11 +334,11 @@ struct State6D3758 {
     u8 mUnk124;
     u8 mUnk125;      // 0x125
 
-    void Reset();  // 0x71006D3758
+    void Reset() __asm__("_ZN11State6D37585ResetEv");  // 0x71006D3758
 };
 
 // 0x71006D3758
-void State6D3758::Reset() {
+void State::Reset() {
     mUnk40 = 0;
     mUnk38 = 0;
     mUnk0C = 0xFFFFFFFF;
@@ -350,20 +354,18 @@ void State6D3758::Reset() {
 }
 
 // --- a vector rotated by the transpose of a 3x4 matrix's rotation part
-struct Vec3_598838 {
-    f32 x, y, z;
-};
 
-struct Mtx34_598838 {
+struct Mtx34 {
     f32 m[3][4];
 
-    Vec3_598838 MultiplyTransposed(const Vec3_598838& v) const;  // 0x7100598838
+    Vec3 MultiplyTransposed(const Vec3& v) const
+        __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");  // 0x7100598838
 };
 
 // 0x7100598838
-Vec3_598838 Mtx34_598838::MultiplyTransposed(const Vec3_598838& v) const {
+Vec3 Mtx34::MultiplyTransposed(const Vec3& v) const {
     f32 vx = v.x, vy = v.y, vz = v.z;
-    Vec3_598838 r;
+    Vec3 r;
     r.x = m[0][0] * vx + vy * m[1][0] + m[2][0] * vz;
     r.y = m[0][1] * vx + vy * m[1][1] + m[2][1] * vz;
     r.z = m[0][2] * vx + vy * m[1][2] + m[2][2] * vz;
@@ -384,15 +386,15 @@ struct SlotB {
     Stoppable* mObj;  // 0x08
 };
 
-struct SlotsB734220 {
+struct SlotsB {
     s32 mCount;
     SlotB* mSlots;  // 0x08
 
-    void StopAll();  // 0x7100734220
+    void StopAll() __asm__("_ZN12SlotsB7342207StopAllEv");  // 0x7100734220
 };
 
 // 0x7100734220
-void SlotsB734220::StopAll() {  // hot 2
+void SlotsB::StopAll() {  // hot 2
 #pragma nounroll
     for (SlotB *it = mSlots, *end = it + mCount; it != end; ++it)  // count 10000
         if (it->mObj)  // count 10000
@@ -404,15 +406,15 @@ struct SlotA {
     u64 mUnk08;
 };
 
-struct SlotsA79BAB0 {
+struct SlotsA {
     s32 mCount;
     SlotA* mSlots;  // 0x08
 
-    void StopAll();  // 0x710079BAB0
+    void StopAll() __asm__("_ZN12SlotsA79BAB07StopAllEv");  // 0x710079BAB0
 };
 
 // 0x710079BAB0
-void SlotsA79BAB0::StopAll() {
+void SlotsA::StopAll() {
     if (mCount == 0)
         return;  // hot
     SlotA* it = mSlots;  // warm 10
@@ -422,8 +424,8 @@ void SlotsA79BAB0::StopAll() {
             it->mObj->Stop();  // warm 10
 }
 
-// --- a flag whose clearing resets the limit entries (see LimitList595784)
-struct LimitOwner756944 {
+// --- a flag whose clearing resets the limit entries (see LimitList)
+struct LimitOwner {
     u8 mUnk00[0xB8];
     s32 mCount;            // 0xB8
     LimitEntry* mEntries;  // 0xC0
@@ -431,11 +433,11 @@ struct LimitOwner756944 {
     bool mOn;              // 0x386
     bool mUnk387;          // 0x387
 
-    void SetOn(bool on);  // 0x7100756944
+    void SetOn(bool on) __asm__("_ZN16LimitOwner7569445SetOnEb");  // 0x7100756944
 };
 
 // 0x7100756944
-void LimitOwner756944::SetOn(bool on) {
+void LimitOwner::SetOn(bool on) {
     if (mOn == on)
         return;
     mOn = on;
@@ -458,14 +460,14 @@ struct TreeNode {
     s32 mKey;          // 0x1C
 };
 
-struct Tree77D260;
+struct Tree;
 
 struct TreeIter {
     TreeNode* mNode;
     void* mEnd;
 };
 
-struct Tree77D260 {
+struct Tree {
     u8 mUnk00[8];
     u8 mEnd[0x10];    // 0x08
     TreeNode* mRoot;  // 0x18
@@ -474,7 +476,7 @@ struct Tree77D260 {
 };
 
 // 0x710077D260
-TreeIter Tree77D260::Find(s32 key) {
+TreeIter Tree::Find(s32 key) {
     TreeNode* result = nullptr;
     TreeNode* n = mRoot;
     while (n) {  // count 100000

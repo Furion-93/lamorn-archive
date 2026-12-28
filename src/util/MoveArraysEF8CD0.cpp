@@ -9,18 +9,18 @@ struct ElemB {
     u32 a, b, c;
 };
 
-struct ArraysEF8CD0 {
+struct Arrays {
     s32 mCountA;       // 0x00
     ElemA mItemsA[6];  // 0x04
     s32 mCountB;       // 0x64
     ElemB mItemsB[8];  // 0x68
     u8 mFlag;          // 0xC8
 
-    void MoveFrom(ArraysEF8CD0* o);  // 0x7100EF8CD0
+    void MoveFrom(Arrays* o) __asm__("_ZN12ArraysEF8CD08MoveFromEPS_");  // 0x7100EF8CD0
 };
 
 // 0x7100EF8CD0
-void ArraysEF8CD0::MoveFrom(ArraysEF8CD0* o) {
+void Arrays::MoveFrom(Arrays* o) {
     s32 n = o->mCountA;
     mCountA = n;
     {

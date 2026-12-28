@@ -3,6 +3,7 @@
 // before `first` bounds the shifting); the shifts are memcpy calls. M: the return block sits elsewhere;
 // a harness (3000 arrays, every instruction) found no difference. Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 
 struct Entry {
     u64 m00, m08, m10;
@@ -10,8 +11,6 @@ struct Entry {
     f32 mKey;  // 0x1C
     u64 m20, m28, m30;
 };
-
-void* Memcpy(void* dst, const void* src, size_t n) __asm__("memcpy");
 
 void InsertionSort(Entry* first, Entry* last) __asm__("fn_7100F47BF0");
 
@@ -26,7 +25,7 @@ void InsertionSort(Entry* first, Entry* last) __asm__("fn_7100F47BF0");
             Entry* k = j;
             j = i;
             do {
-                Memcpy(j, k, sizeof(Entry));
+                CopyBytes(j, k, sizeof(Entry));
                 j = k;
             } while (t.mKey < (--k)->mKey);
             *j = t;

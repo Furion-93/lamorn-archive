@@ -2,7 +2,6 @@
 // (u16 at +0x3C) matches. Names are guesses.
 #include "game/EntityWorld.h"
 
-struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity(EntityBase* e) __asm__("Fn_7100AE74CC");  // 0x7100AE74CC
 
@@ -28,7 +27,7 @@ EntityBase* FindByKind(Owner* self, EntityWorld* world, u16 kind)
         return nullptr;
     EntityBase* e;  // cold
     for (u32 *h = self->mHandles, *end = h + n; h != end; ++h) {  // warm 100
-        e = CastEntity(FindAliveEntity31DF70((EntityTable*)world->mObjectTable, *h));  // cold
+        e = CastEntity(FindAliveEntity31DF70(world->GetTable(), *h));  // cold
         if (!e || ((Kinded*)e)->mKind != kind)  // cold
             e = nullptr;  // cold
         else

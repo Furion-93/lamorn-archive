@@ -3,13 +3,13 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-u32 Fn_7100635510(CInputStream& in) __asm__("Fn_7100635510");
+u32 ReadEnum635510(CInputStream& in) __asm__("Fn_7100635510");
 void ReadProps6BD6D0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps6BD6D0P11Props6BD6D0R12CInputStreamRK14LooseDataScope");
 
 struct Props635300 {
-    u8 mUnk00[0x48];  // 0x00
-    u32 mUnk48;       // 0x48
+    u8 mProps00[0x48];  // 0x00
+    u32 mEnum48;        // 0x48
 };
 
 void ReadProps635300(Props635300* p, CInputStream& in, const LooseDataScope& scope);
@@ -22,10 +22,10 @@ void ReadProps635300(Props635300* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x4E663754:
-            p->mUnk48 = Fn_7100635510(in);
+            p->mEnum48 = ReadEnum635510(in);
             break;
         case 0x5EED5D0A:
-            ReadProps6BD6D0(&p->mUnk00, in, scope);  // count 666
+            ReadProps6BD6D0(&p->mProps00, in, scope);  // count 666
             break;  // count 666
         default:
             in.Skip(size);  // count 1

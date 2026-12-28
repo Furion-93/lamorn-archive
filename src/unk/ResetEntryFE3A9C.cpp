@@ -11,18 +11,18 @@ struct Owned {
     virtual ~Owned();
 };
 
-struct HolderFE3A9C {
+struct Holder {
     u8 mUnk00[0x90];
     SlotEntryRef mEntry;  // 0x90
     u8 mHasEntry;         // 0xA8
     u8 mUnkA9[7];
     Owned* mOwned;        // 0xB0
 
-    void Reset();  // 0x7100FE3A9C
+    void Reset() __asm__("_ZN12HolderFE3A9C5ResetEv");  // 0x7100FE3A9C
 };
 
 // 0x7100FE3A9C
-void HolderFE3A9C::Reset() {
+void Holder::Reset() {
     if (mHasEntry)  // hot
         ReleaseSlotEntryRef(&mEntry);
     Owned* owned = mOwned;

@@ -10,17 +10,17 @@ void ReadProps6F26F4(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props6F24D8 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];   // 0x08
-    IdAndGuid mUnk30;  // 0x30
+    u8 mProps08[0x28];    // 0x08
+    IdAndGuid mIdGuid30;  // 0x30
     u8 _44[0x4];
-    u8 mUnk48[0x108];  // 0x48
-    u8 mUnk150[0x8];   // 0x150
-    u8 mUnk158[0x8];   // 0x158
-    u32 mUnk160;       // 0x160
-    bool mUnk164;      // 0x164
-    bool mUnk165;      // 0x165
-    bool mUnk166;      // 0x166
-    bool mUnk167;      // 0x167
+    u8 mUnk48[0x108];     // 0x48
+    u8 mProps150[0x8];    // 0x150
+    u8 mProps158[0x8];    // 0x158
+    u32 mUnk160;          // 0x160
+    bool mUnk164;         // 0x164
+    bool mUnk165;         // 0x165
+    bool mUnk166;         // 0x166
+    bool mUnk167;         // 0x167
 };
 
 void ReadProps6F24D8(Props6F24D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F24D8");
@@ -39,14 +39,14 @@ void ReadProps6F24D8(Props6F24D8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 41
                 ReadIdAndGuid(&tmp, in);  // count 41
-                p->mUnk30 = tmp;  // count 41
+                p->mIdGuid30 = tmp;  // count 41
             }
             break;  // count 41
         case 0x3FA41FD4:
-            ReadProperties450F94(&p->mUnk158, in, scope);  // count 4
+            ReadProperties450F94(&p->mProps158, in, scope);  // count 4
             break;  // count 4
         case 0xFAA7EDC3:
-            ReadProps6F26F4(&p->mUnk08, in, scope);  // count 3333
+            ReadProps6F26F4(&p->mProps08, in, scope);  // count 3333
             break;  // count 3333
         case 0x4FF107C8:
             ReadBool(&p->mUnk167, in, scope);  // count 1
@@ -55,7 +55,7 @@ void ReadProps6F24D8(Props6F24D8* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk164, in, scope);  // count 1
             break;  // count 1
         case 0x6CD390C3:
-            ReadProperties450F94(&p->mUnk150, in, scope);  // count 1
+            ReadProperties450F94(&p->mProps150, in, scope);  // count 1
             break;  // count 1
         case 0x6E4B50C3:
             ReadBool(&p->mUnk166, in, scope);  // count 123

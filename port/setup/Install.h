@@ -10,6 +10,8 @@
 #include <system_error>
 #include <vector>
 
+#include "Nup.h"
+
 namespace setup {
 namespace sfs = std::filesystem;
 
@@ -20,6 +22,7 @@ struct Dump {
 // In the folder itself, one level down, or beside it (the player picked exefs or romfs)
 std::optional<Dump> FindDump(const sfs::path& folder);
 bool HasUpdate(const Dump& dump);   // the RomFS holds the update's files too
+bool HasUpdate(const nup::Game& game);
 
 struct Progress {
     std::atomic<uint64_t> done{0}, total{0};
@@ -36,6 +39,10 @@ bool SameDrive(const Dump& dump, const sfs::path& game);  // hard links work: no
 // game/exefs/main and game/romfs: hard links where possible, else copies. The dump is only read. A run that was stopped
 // goes on where it ended. Writes game/installed.txt at the end.
 Outcome TakeFiles(const Dump& dump, const sfs::path& game, Progress* progress);
+// The same out of a .nup package, whose files are always unpacked. Failed with illegal_byte_sequence: the package is damaged
+Outcome TakePackage(const sfs::path& package, const nup::Game& from, const sfs::path& game, Progress* progress);
+// What a run that was ended from outside leaves behind: half files
+void RemoveParts(const sfs::path& game);
 
 bool Installed(const sfs::path& game);
 // files of installed.txt that are missing or have another size

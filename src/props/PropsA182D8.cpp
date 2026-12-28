@@ -3,11 +3,11 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_7100A18370(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A18370");
+void ReadArrayA18370(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A18370");
 
 struct PropsA182D8 {
     u8 _00[0x8];
-    u8 mUnk08[0x1];  // 0x08
+    u8 mArray08[0x1];  // 0x08
 };
 
 void ReadPropsA182D8(PropsA182D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A182D8");
@@ -20,7 +20,7 @@ void ReadPropsA182D8(PropsA182D8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x25AF54FD:
-            Fn_7100A18370(&p->mUnk08, in, scope);
+            ReadArrayA18370(&p->mArray08, in, scope);
             break;
         default:
             in.Skip(size);  // cold

@@ -7,10 +7,10 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props12FA6BC {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    u8 mUnk10[0x8];  // 0x10
-    bool mUnk18;     // 0x18
-    bool mUnk19;     // 0x19
+    u8 mProps08[0x8];  // 0x08
+    u8 mProps10[0x8];  // 0x10
+    bool mUnk18;       // 0x18
+    bool mUnk19;       // 0x19
 };
 
 void ReadProps12FA6BC(Props12FA6BC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71012FA6BC");
@@ -23,10 +23,10 @@ void ReadProps12FA6BC(Props12FA6BC* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xEB1AF152:
-            ReadProperties450F94(&p->mUnk08, in, scope);  // count 10000
+            ReadProperties450F94(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0xF7E9EF6A:
-            ReadProperties450F94(&p->mUnk10, in, scope);  // count 10000
+            ReadProperties450F94(&p->mProps10, in, scope);  // count 10000
             break;  // count 10000
         case 0x8D2234D4:
             ReadBool(&p->mUnk18, in, scope);  // count 10000

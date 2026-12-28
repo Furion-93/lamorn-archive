@@ -7,7 +7,7 @@ AllocSize Fn_71003ED934(CInputStream& in) __asm__("Fn_71003ED934");
 AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
 AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
 AllocSize MeasureProps773FDC(CInputStream& in) __asm__("Fn_7100773FDC");
-NOCAPTURE AllocSize Fn_7100A7AD00(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A7AD00");
+NOCAPTURE AllocSize MeasureArrayA7AD00(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A7AD00");
 
 AllocSize MeasurePropsA7AB04(CInputStream& in) __asm__("Fn_7100A7AB04");
 
@@ -75,7 +75,7 @@ AllocSize MeasurePropsA7AB04(CInputStream& in) {
             }
             break;
         case 0x9B25DA56:
-            acc = Fn_7100A7AD00(&acc, in);
+            acc = MeasureArrayA7AD00(&acc, in);
             break;
         default:
             in.Skip(size);

@@ -4,7 +4,7 @@
 
 struct Props8084DC {
     u8 _00[0x8];
-    StreamSharedRef mUnk08;  // 0x08
+    StreamSharedRef mRef08;  // 0x08
 };
 
 void ReadProps8084DC(Props8084DC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008084DC");
@@ -17,7 +17,7 @@ void ReadProps8084DC(Props8084DC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xB9A78048:
-            ReadSharedRef(&p->mUnk08, in, scope);
+            ReadSharedRef(&p->mRef08, in, scope);
             break;
         default:
             in.Skip(size);  // cold

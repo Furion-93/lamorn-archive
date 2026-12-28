@@ -23,7 +23,7 @@ struct SharedCount {
     s32 mCount;  // 0x08
 };
 
-struct Obj972504 {
+struct Object {
     Owned* mOwned00;     // 0x00
     u8 pad08[0x68];
     Counted* mCounted;   // 0x70
@@ -36,10 +36,10 @@ struct Obj972504 {
     Owned* mOwnedD8;     // 0xD8
 };
 
-void DestroyMembers(Obj972504* o) __asm__("_Z20DestroyMembers972504P9Obj972504");  // 0x7100972504
+void DestroyMembers(Object* o) __asm__("_Z20DestroyMembers972504P9Obj972504");  // 0x7100972504
 
 // 0x7100972504
-void DestroyMembers(Obj972504* o) {  // hot
+void DestroyMembers(Object* o) {  // hot
     if (Owned* p = o->mOwnedD8) {
         o->mOwnedD8 = nullptr;
         p->Destroy();

@@ -1,29 +1,20 @@
-// Runs Fn_7100F0BEB8 on one entry of a list, or on every entry when the index is -1. Names are guesses.
-#include "types.h"
+// Updates one owner of a list, or all of them, without telling their handlers (src/unk/BroadcastF0B848.cpp does).
+// Names are guesses.
+#include "../unk/HandlerUpdateF0B848.h"
 
-struct Runner;
+void Update(Owner* self, void* arg0, void* what, u64 unused, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5,
+            f32 time) __asm__("Fn_7100F0BEB8");  // 0x7100F0BEB8
 
-struct List {
-    s32 mCount;         // 0x00
-    Runner* mItems[1];  // 0x08
-};
-
-void Run(Runner* r, void* a, void* b, u64 c, void* d, void* e, void* f, void* g, void* h,
-         f32 t) __asm__("Fn_7100F0BEB8");
-
-void RunEach(List* list, void* a, void* b, u64 c, s32 index, void* d, void* e, void* f,
-             void* g, void* h, f32 t)
-    __asm__("_Z13RunEachF0BA20P10ListF0BA20PvS1_miS1_S1_S1_S1_S1_f");
+void UpdateEach(OwnerList* list, void* arg0, void* what, u64 unused, s32 index, void* arg1, void* arg2, void* arg3,
+                void* arg4, void* arg5, f32 time) __asm__("_Z13RunEachF0BA20P10ListF0BA20PvS1_miS1_S1_S1_S1_S1_f");
 
 // 0x7100F0BA20
-void RunEach(List* list, void* a, void* b, u64 c, s32 index, void* d, void* e, void* f,
-             void* g, void* h, f32 t) {
-    if (index != -1) {
-        Run(list->mItems[index], a, b, c & 0xFFFFFFFF, d, e, f, g, h, t);
+void UpdateEach(OwnerList* list, void* arg0, void* what, u64 unused, s32 index, void* arg1, void* arg2, void* arg3,
+                void* arg4, void* arg5, f32 time) {
+    if (index != OwnerList::kAll) {
+        Update(list->mItems[index], arg0, what, (u32)unused, arg1, arg2, arg3, arg4, arg5, time);
         return;
     }
-    Runner** it = list->mItems;
-    Runner** end = it + list->mCount;
-    for (; it != end; it++)
-        Run(*it, a, b, c & 0xFFFFFFFF, d, e, f, g, h, t);
+    for (Owner **it = list->mItems, **end = it + list->mCount; it != end; it++)
+        Update(*it, arg0, what, (u32)unused, arg1, arg2, arg3, arg4, arg5, time);
 }

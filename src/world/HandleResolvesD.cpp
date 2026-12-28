@@ -1,255 +1,179 @@
 // Entities named by a handle member, checked against one type (as in HandleResolves.cpp). Names are
 // guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
-struct HandleOwnerEE9708 {
-    u8 mUnk00[0x3C];
-    u32 mHandle;  // 0x3C
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x7100EE9708
+// an object with an entity handle at the given offset
+template <u32 At>
+struct HandleOwner {
+    u8 _00[At];
+    u32 mHandle;  // At
 };
+
+EntityBase* ResolveEE9708(const HandleOwner<0x3C>* self, EntityWorld* world)
+    __asm__("_ZN17HandleOwnerEE97087ResolveEP11EntityWorld");  // 0x7100EE9708
 
 // 0x7100EE9708
-EntityBase* HandleOwnerEE9708::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, mHandle, 0xE5F0B0FD);
+EntityBase* ResolveEE9708(const HandleOwner<0x3C>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce18(world, self->mHandle, 0xE5F0B0FD);
 }
 
-struct HandleOwnerFC1218 {
-    u8 mUnk00[0x270];
-    u32 mHandle;  // 0x270
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x7100FC1218
-};
+EntityBase* ResolveFC1218(const HandleOwner<0x270>* self, EntityWorld* world)
+    __asm__("_ZN17HandleOwnerFC12187ResolveEP11EntityWorld");  // 0x7100FC1218
 
 // 0x7100FC1218
-EntityBase* HandleOwnerFC1218::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, mHandle, 0x0FBBDACD);
+EntityBase* ResolveFC1218(const HandleOwner<0x270>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce18(world, self->mHandle, kMoverClass);
 }
 
-struct HandleOwnerFC129C {
-    u8 mUnk00[0x26C];
-    u32 mHandle;  // 0x26C
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x7100FC129C
-};
+EntityBase* ResolveFC129C(const HandleOwner<0x26C>* self, EntityWorld* world)
+    __asm__("_ZN17HandleOwnerFC129C7ResolveEP11EntityWorld");  // 0x7100FC129C
 
 // 0x7100FC129C
-EntityBase* HandleOwnerFC129C::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, mHandle, 0x7AA90231);
+EntityBase* ResolveFC129C(const HandleOwner<0x26C>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce18(world, self->mHandle, 0x7AA90231);
 }
 
-struct HandleOwner100D69C {
-    u8 mUnk00[0x54];
-    u32 mHandle;  // 0x54
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x710100D69C
-};
+EntityBase* Resolve100D69C(const HandleOwner<0x54>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner100D69C7ResolveEP11EntityWorld");  // 0x710100D69C
 
 // 0x710100D69C
-EntityBase* HandleOwner100D69C::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, mHandle, 0x257A5C9A);
+EntityBase* Resolve100D69C(const HandleOwner<0x54>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce18(world, self->mHandle, 0x257A5C9A);
 }
 
-struct HandleOwner10CE360 {
-    u8 mUnk00[0x18];
-    u32 mHandle;  // 0x18
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010CE360
-};
+EntityBase* Resolve10CE360(const HandleOwner<0x18>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10CE3607ResolveEP11EntityWorld");  // 0x71010CE360
 
 // 0x71010CE360
-EntityBase* HandleOwner10CE360::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0x228A335D);
+EntityBase* Resolve10CE360(const HandleOwner<0x18>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
 }
 
-struct HandleOwner10D808C {
-    u8 mUnk00[0xE8];
-    u32 mHandle;  // 0xE8
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010D808C
-};
+EntityBase* Resolve10D808C(const HandleOwner<0xE8>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10D808C7ResolveEP11EntityWorld");  // 0x71010D808C
 
 // 0x71010D808C
-EntityBase* HandleOwner10D808C::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10D808C(const HandleOwner<0xE8>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10D90D4 {
-    u8 mUnk00[0x18];
-    u32 mHandle;  // 0x18
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010D90D4
-};
+EntityBase* Resolve10D90D4(const HandleOwner<0x18>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10D90D47ResolveEP11EntityWorld");  // 0x71010D90D4
 
 // 0x71010D90D4
-EntityBase* HandleOwner10D90D4::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10D90D4(const HandleOwner<0x18>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10DA074 {
-    u8 mUnk00[0x48];
-    u32 mHandle;  // 0x48
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010DA074
-};
+EntityBase* Resolve10DA074(const HandleOwner<0x48>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10DA0747ResolveEP11EntityWorld");  // 0x71010DA074
 
 // 0x71010DA074
-EntityBase* HandleOwner10DA074::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10DA074(const HandleOwner<0x48>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10DAFC0 {
-    u8 mUnk00[0xC4];
-    u32 mHandle;  // 0xC4
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010DAFC0
-};
+EntityBase* Resolve10DAFC0(const HandleOwner<0xC4>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10DAFC07ResolveEP11EntityWorld");  // 0x71010DAFC0
 
 // 0x71010DAFC0
-EntityBase* HandleOwner10DAFC0::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10DAFC0(const HandleOwner<0xC4>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10DC2BC {
-    u8 mUnk00[0xA8];
-    u32 mHandle;  // 0xA8
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010DC2BC
-};
+EntityBase* Resolve10DC2BC(const HandleOwner<0xA8>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10DC2BC7ResolveEP11EntityWorld");  // 0x71010DC2BC
 
 // 0x71010DC2BC
-EntityBase* HandleOwner10DC2BC::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10DC2BC(const HandleOwner<0xA8>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10DD44C {
-    u8 mUnk00[0x250];
-    u32 mHandle;  // 0x250
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010DD44C
-};
+EntityBase* Resolve10DD44C(const HandleOwner<0x250>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10DD44C7ResolveEP11EntityWorld");  // 0x71010DD44C
 
 // 0x71010DD44C
-EntityBase* HandleOwner10DD44C::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10DD44C(const HandleOwner<0x250>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10DDD5C {
-    u8 mUnk00[0x28];
-    u32 mHandle;  // 0x28
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010DDD5C
-};
+EntityBase* Resolve10DDD5C(const HandleOwner<0x28>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10DDD5C7ResolveEP11EntityWorld");  // 0x71010DDD5C
 
 // 0x71010DDD5C
-EntityBase* HandleOwner10DDD5C::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10DDD5C(const HandleOwner<0x28>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner10DE704 {
-    u8 mUnk00[0x158];
-    u32 mHandle;  // 0x158
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71010DE704
-};
+EntityBase* Resolve10DE704(const HandleOwner<0x158>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner10DE7047ResolveEP11EntityWorld");  // 0x71010DE704
 
 // 0x71010DE704
-EntityBase* HandleOwner10DE704::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve10DE704(const HandleOwner<0x158>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner1260FAC {
-    u8 mUnk00[0x64];
-    u32 mHandle;  // 0x64
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x7101260FAC
-};
+EntityBase* Resolve1260FAC(const HandleOwner<0x64>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner1260FAC7ResolveEP11EntityWorld");  // 0x7101260FAC
 
 // 0x7101260FAC
-EntityBase* HandleOwner1260FAC::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0x228A335D);
+EntityBase* Resolve1260FAC(const HandleOwner<0x64>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
 }
 
-struct HandleOwner12D4114 {
-    u8 mUnk00[0xC8];
-    u32 mHandle;  // 0xC8
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71012D4114
-};
+EntityBase* Resolve12D4114(const HandleOwner<0xC8>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner12D41147ResolveEP11EntityWorld");  // 0x71012D4114
 
 // 0x71012D4114
-EntityBase* HandleOwner12D4114::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve12D4114(const HandleOwner<0xC8>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner12D86F0 {
-    u8 mUnk00[0x24];
-    u32 mHandle;  // 0x24
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71012D86F0
-};
+EntityBase* Resolve12D86F0(const HandleOwner<0x24>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner12D86F07ResolveEP11EntityWorld");  // 0x71012D86F0
 
 // 0x71012D86F0
-EntityBase* HandleOwner12D86F0::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0x228A335D);
+EntityBase* Resolve12D86F0(const HandleOwner<0x24>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
 }
 
-struct HandleOwner12DAE28 {
-    u8 mUnk00[0x18];
-    u32 mHandle;  // 0x18
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71012DAE28
-};
+EntityBase* Resolve12DAE28(const HandleOwner<0x18>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner12DAE287ResolveEP11EntityWorld");  // 0x71012DAE28
 
 // 0x71012DAE28
-EntityBase* HandleOwner12DAE28::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0x351763D9);
+EntityBase* Resolve12DAE28(const HandleOwner<0x18>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0x351763D9);
 }
 
-struct HandleOwner12E12E0 {
-    u8 mUnk00[0x68];
-    u32 mHandle;  // 0x68
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71012E12E0
-};
+EntityBase* Resolve12E12E0(const HandleOwner<0x68>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner12E12E07ResolveEP11EntityWorld");  // 0x71012E12E0
 
 // 0x71012E12E0
-EntityBase* HandleOwner12E12E0::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0x351763D9);
+EntityBase* Resolve12E12E0(const HandleOwner<0x68>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0x351763D9);
 }
 
-struct HandleOwner12EB980 {
-    u8 mUnk00[0x34];
-    u32 mHandle;  // 0x34
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71012EB980
-};
+EntityBase* Resolve12EB980(const HandleOwner<0x34>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner12EB9807ResolveEP11EntityWorld");  // 0x71012EB980
 
 // 0x71012EB980
-EntityBase* HandleOwner12EB980::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0x228A335D);
+EntityBase* Resolve12EB980(const HandleOwner<0x34>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
 }
 
-struct HandleOwner13022E0 {
-    u8 mUnk00[0xDC];
-    u32 mHandle;  // 0xDC
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x71013022E0
-};
+EntityBase* Resolve13022E0(const HandleOwner<0xDC>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner13022E07ResolveEP11EntityWorld");  // 0x71013022E0
 
 // 0x71013022E0
-EntityBase* HandleOwner13022E0::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve13022E0(const HandleOwner<0xDC>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }
 
-struct HandleOwner131C724 {
-    u8 mUnk00[0x44];
-    u32 mHandle;  // 0x44
-
-    EntityBase* Resolve(EntityWorld* world);  // 0x710131C724
-};
+EntityBase* Resolve131C724(const HandleOwner<0x44>* self, EntityWorld* world)
+    __asm__("_ZN18HandleOwner131C7247ResolveEP11EntityWorld");  // 0x710131C724
 
 // 0x710131C724
-EntityBase* HandleOwner131C724::Resolve(EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, mHandle, 0xD5DCB013);
+EntityBase* Resolve131C724(const HandleOwner<0x44>* self, EntityWorld* world) {  // hot
+    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
 }

@@ -6,8 +6,8 @@ void ReadProps8518C0(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props8517FC {
     u8 _00[0x8];
-    u8 mUnk08[0xA0];  // 0x08
-    bool mUnkA8;      // 0xA8
+    u8 mProps08[0xA0];  // 0x08
+    bool mUnkA8;        // 0xA8
 };
 
 void ReadProps8517FC(Props8517FC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008517FC");
@@ -20,7 +20,7 @@ void ReadProps8517FC(Props8517FC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1100
         switch (id) {  // count 1100
         case 0xAC1777C6:
-            ReadProps8518C0(&p->mUnk08, in, scope);
+            ReadProps8518C0(&p->mProps08, in, scope);
             break;
         case 0x940C2A62:
             ReadBool(&p->mUnkA8, in, scope);  // count 100

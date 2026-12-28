@@ -1,5 +1,6 @@
 #pragma once
 // The component of an object that a reference names by its id, and a call through it. Names are guesses.
+#include "util/NameHash.h"
 #include "util/SharedPtr.h"
 
 inline void* operator new(size_t, void* p) noexcept {
@@ -32,7 +33,7 @@ struct ComponentUser {
 };
 
 [[gnu::always_inline]] inline TSharedPtr<RefComponent> FindRefComponent(ComponentOwner* owner, const ComponentRef* ref) {
-    if (ref->mId == 0x1344B4AA)
+    if (ref->mId == kNoNameHash)
         return TSharedPtr<RefComponent>();  // cold
     TSharedPtr<RefComponent>* end = owner->mItems + owner->mCount;
     if (owner->mCount == 0)

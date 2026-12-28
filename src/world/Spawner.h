@@ -3,11 +3,13 @@
 // creates the entities (SpawnGroup2DE678), puts each at its place (ApplyPlacement2DFBD0) and moves along what hangs on
 // them (PropagateMoves2E3220). What starts it is its Spawn (0x71002DD480). Names are guesses.
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
 #include "math/Transform.h"
 #include "ui/ComponentLinks.h"
 #include "util/Heap.h"
+#include "util/Random.h"
 #include "world/PointVec2E0CA4.h"
 #include "world/TargetList.h"
 
@@ -34,14 +36,14 @@ OFFSET_ASSERT(SpawnerProps, mSettles, 0xA8);
 // the random numbers of a scene
 struct SceneRandom {
     [[gnu::always_inline]] static u32 Next(u32* seed) {
-        u32 value = *seed * 0x41C64E6D + 0x3039;
+        u32 value = StepRandom(*seed);
         *seed = value;
         return value;
     }
     // from 0 to count - 1
     [[gnu::always_inline]] static s32 NextIndex(u32* seed, s32 count) { return (s32)(Next(seed) >> 16) % count; }
     // from 0 to 1, without 1
-    [[gnu::always_inline]] static f32 NextUnit(u32* seed) { return (f32)(Next(seed) & 0xFFFFFFF) * 3.7252903e-09f; }
+    [[gnu::always_inline]] static f32 NextUnit(u32* seed) { return RandomUnit(Next(seed)); }
 };
 
 struct SpawnerEntity : MatrixOwner {
@@ -49,7 +51,7 @@ struct SpawnerEntity : MatrixOwner {
 };
 
 struct Spawner {
-    static constexpr u32 kClass = 0xDE522669;
+    static constexpr u32 kClass = kTypeSpawner;
     static constexpr u32 kLinkPlaces = 0x108ECD2B;  // to the entities that mark the places
 
     u8 _00[0x20];

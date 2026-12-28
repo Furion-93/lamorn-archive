@@ -8,15 +8,14 @@
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
 #include "game/PlayerAim.h"
+#include "math/Directions.h"
 #include "math/Transform.h"
+#include "math/Types.h"
 #include "unk/ParamSet.h"
 #include "util/Product.h"
 
-extern const Matrix34 kIdentityMatrix __asm__("g_71013C0168");  // 0x71013C0168
 extern u8 gHasPicked __asm__("g_71019DCF48");                   // 0x71019DCF48, bit 0: something was picked last time
 extern u32 gNodeKind __asm__("g_71019DEC7C");                   // 0x71019DEC7C
-
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
 
 // a component of an entity that can be scanned
 struct Scannable {
@@ -120,7 +119,7 @@ struct ScanTargets {
             if (t->mEntity == entity)
                 return t;
         ScanTarget* added = &mTargets[mCount++];
-        *added = {ScanTarget::kUnranked, entity, kNoHandle, 3.4028235e38f, 0, 0, 0, 0, 0};
+        *added = {ScanTarget::kUnranked, entity, kNullHandle, 3.4028235e38f, 0, 0, 0, 0, 0};
         return added;
     }
 
@@ -129,17 +128,14 @@ struct ScanTargets {
 };
 
 struct ScanResult {
-    u32 mScannable;  // kNoHandle: nothing is picked
+    u32 mScannable;  // kNullHandle: nothing is picked
     f32 mX, mY, mZ;
     u32 mUnk10;      // ScanGrid::mUnkC04
 };
 [[gnu::always_inline]] static inline ScanResult NothingPicked() {
-    return ScanResult{kNoHandle, 0, 0, 0, kNoHandle};
+    return ScanResult{kNullHandle, 0, 0, 0, kNullHandle};
 }
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct OptMatrix {
     Matrix34 mMatrix;
     bool mHas;  // 0x30
@@ -166,7 +162,7 @@ void SortTargets(ScanTarget* begin, ScanTarget* end) __asm__("Fn_7100B5A8F0");  
 ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamSet* player) __asm__("fn_71011FF9B0");
 
 [[gnu::always_inline]] static inline const SeenEntity* FindEntity(EntityWorld* world, u32 handle) {
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
     EntityBase* found = FindAliveEntity(world, handle);
     return found ? (const SeenEntity*)found->mParams : nullptr;
@@ -225,7 +221,7 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
         if (!number)
             continue;
         u32 entityHandle = grid->mIds[(number >> 1) - 1].mHandle;
-        if (entityHandle == kNoHandle)
+        if (entityHandle == kNullHandle)
             continue;
         u32 index = cell - cells;
         s32 y = index / grid->mWidth;

@@ -55,7 +55,7 @@ public:
     virtual ItemList* GetList();  // 0x58
 };
 
-class MenuAD5B84 {
+class Menu {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -85,13 +85,13 @@ public:
     u8 _10[0xC];
     u32 mSelected;  // 0x1C
 
-    void NotifyItems(void* ctx);  // 0x7100AD5B84
+    void NotifyItems(void* ctx) __asm__("_ZN10MenuAD5B8411NotifyItemsEPv");  // 0x7100AD5B84
 };
 
 // m: block order (the first highlight block sits before the epilogue in the original), a load/store
 // swap and the {1, 1} constant rematerialized in the cold block.
 // 0x7100AD5B84
-void MenuAD5B84::NotifyItems(void* ctx) {
+void Menu::NotifyItems(void* ctx) {
     ItemList* list = mSource->GetList();
 #pragma nounroll
     for (s64 i = 0; i < list->mCount; i++) {

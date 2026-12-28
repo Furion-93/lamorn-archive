@@ -1,7 +1,7 @@
 // Hooks a delegate node into the callback list of a live world object and keeps it in one of two
 // owned slots of the caller. Names are guesses.
 #include "util/Heap.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
 
 struct DelegateList;
 
@@ -27,11 +27,6 @@ struct ListHolder {
     DelegateList mList;  // 0x178
 };
 
-struct ListObject : WorldObject {
-    u8 unk1D[3];
-    ListHolder* mHolder;  // 0x20
-};
-
 struct HookOwner {
     u8 unk00[0xC8];
     DelegateNode* mFirst;   // 0xC8
@@ -41,19 +36,19 @@ struct HookOwner {
 extern const void* const kCallbackNodeVtable5943D0[];  // 0x71017BE978
 void SetFlag(void* p) __asm__("Fn_7100F27A58");
 
-void AttachCallback(HookOwner* self, ObjectTable* world, const u32* handle, u32 second)
+void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 second)
     __asm__("_Z20AttachCallbackBDC0B4P15HookOwnerBDC0B4P11ObjectTablePKjj");  // 0x7100BDC0B4
 
 // m: the shared release tail call sits after the second slot branch in the original
 // 0x7100BDC0B4
-void AttachCallback(HookOwner* self, ObjectTable* world, const u32* handle, u32 second) {
+void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 second) {
     u32 h = *handle;
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return;
-    ListObject* obj = (ListObject*)world->mSlots[h & 0x1FFFF].mObject;
-    if (!obj || obj->mId != h || (obj->mFlags & 6) != 2)
+    EntityBase* obj = world->mEntries[SlotOf(h)].mEntity;
+    if (!obj || obj->mHandle != h || !IsAlive(obj))
         return;
-    ListHolder* holder = obj->mHolder;
+    ListHolder* holder = (ListHolder*)obj->mParams;
     if (!holder)
         return;
     DelegateList* list = &holder->mList;

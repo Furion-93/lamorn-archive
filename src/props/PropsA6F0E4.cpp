@@ -7,11 +7,11 @@ void ReadPropsA6F218(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA6F0E4 {
     u8 _00[0x8];
-    u8 mUnk08[0x14];  // 0x08
-    f32 mUnk1C;       // 0x1C
-    f32 mUnk20;       // 0x20
-    f32 mUnk24;       // 0x24
-    bool mUnk28;      // 0x28
+    u8 mProps08[0x14];  // 0x08
+    f32 mUnk1C;         // 0x1C
+    f32 mUnk20;         // 0x20
+    f32 mUnk24;         // 0x24
+    bool mUnk28;        // 0x28
 };
 
 void ReadPropsA6F0E4(PropsA6F0E4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6F0E4");
@@ -24,7 +24,7 @@ void ReadPropsA6F0E4(PropsA6F0E4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 16
         switch (id) {  // count 16
         case 0x793C970D:
-            ReadPropsA6F218(&p->mUnk08, in, scope);  // count 99
+            ReadPropsA6F218(&p->mProps08, in, scope);  // count 99
             break;  // count 99
         case 0x29D454B0:
             ReadFloat(&p->mUnk24, in, scope);  // count 100

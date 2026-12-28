@@ -61,6 +61,10 @@ struct LinkedDef {
     }
 }
 
+// has the world activate the component later, because another one that it needs is not there yet; `entities` is
+// EntityWorld::mObjectTable
+void ActivateLater(void* entities, void* component, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
+
 // handles of entities, up to 32 of them in place
 struct EntityHandles {
     EntityHandles()

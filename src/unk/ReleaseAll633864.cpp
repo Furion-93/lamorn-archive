@@ -1,6 +1,7 @@
 // Releases an item pool (each item gets vtable +0x128 first; a global count drops) and seven owned
 // objects. Names are guesses.
 #include "types.h"
+#include "util/OwnedObject.h"
 
 // 0x71000FBF14
 void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");
@@ -8,7 +9,7 @@ void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");
 extern s32 gPoolCount __asm__("g_71018520BC");  // 0x71018520BC
 
 struct PoolItem {
-    virtual void V00();
+    virtual void Unk00();
     void Release() { ((void (*)(PoolItem*))(*(void***)this)[0x128 / 8])(this); }
 };
 
@@ -19,23 +20,18 @@ struct Pool {
     PoolItem** mItems;  // 0x20
 };
 
-struct Owned {
-    virtual void V00();
-    virtual void Destroy();  // 0x08
-};
-
-struct Obj633864 {
+struct Object {
     u8 unk00[0x10];
     Pool* mPool;       // 0x10
     u8 unk18[8];
-    Owned* mOwned[7];  // 0x20
+    OwnedObject* mOwned[7];  // 0x20
 };
 
-void ReleaseAll(Obj633864* o) __asm__("_Z16ReleaseAll633864P9Obj633864");  // 0x7100633864
+void ReleaseAll(Object* o) __asm__("_Z16ReleaseAll633864P9Obj633864");  // 0x7100633864
 
 // M: the item loop is placed before the pool release (the original puts it after)
 // 0x7100633864
-[[gnu::cold]] void ReleaseAll(Obj633864* o) {  // hot
+[[gnu::cold]] void ReleaseAll(Object* o) {  // hot
     if (Pool* pool = o->mPool) {
         if (pool->mCount > 0) {  // warm 3
             s64 i = 0;  // warm 1
@@ -53,15 +49,15 @@ void ReleaseAll(Obj633864* o) __asm__("_Z16ReleaseAll633864P9Obj633864");  // 0x
 #pragma unroll
     for (s32 i = 0; i < 7; i++) {
         if (o->mOwned[i])
-            o->mOwned[i]->Destroy();  // warm 5
+            o->mOwned[i]->Delete();  // warm 5
         o->mOwned[i] = nullptr;
     }
 }
 
-void ReleasePool(Obj633864* o) __asm__("_Z17ReleasePoolB8C54CP9Obj633864");  // 0x7100B8C54C
+void ReleasePool(Object* o) __asm__("_Z17ReleasePoolB8C54CP9Obj633864");  // 0x7100B8C54C
 
 // 0x7100B8C54C
-[[gnu::cold]] void ReleasePool(Obj633864* o) {
+[[gnu::cold]] void ReleasePool(Object* o) {
     Pool* pool = o->mPool;
     if (!pool)
         return;  // hot

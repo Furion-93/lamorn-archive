@@ -1,37 +1,11 @@
 // Commands queued for the audio slots from other threads (double buffered in UpdateAudioSystem,
 // src/audio/AudioUpdate.cpp): set a slot parameter, place it, stop or mute it. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "audio/AudioVec.h"
 #include "util/TaggedAlloc.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
-// the fields of AudioSlot the commands write (an overlay until AudioSlot names them)
-struct SlotCommandView {
-    struct Params {
-        s32 mCount;
-        s32 mCapacity;
-        f32* mData;
-    };
-    u8 unk00[0x60];
-    f32 mParam60;          // 0x60
-    f32 mPitch;            // 0x64
-    f32 mVolume;           // 0x68
-    f32 mParams6C[9];      // 0x6C..0x8C
-    u8 unk90[0x20];
-    f32 mBasePitch;        // 0xB0
-    f32 mBaseVolume;       // 0xB4
-    u8 unkB8[0xC];
-    f32 mVelocity[3];      // 0xC4
-    f32 mTransform[12];    // 0xD0
-    u8 unk100[0x298];
-    Params mParams;        // 0x398, per-index values (1.0 by default)
-    u8 unk3A8[0x10];
-};
-static_assert(sizeof(SlotCommandView) == sizeof(AudioSlot));
-OFFSET_ASSERT(SlotCommandView, mVelocity, 0xC4);
-OFFSET_ASSERT(SlotCommandView, mParams, 0x398);
-
-struct SlotParams;
 void FinishSlot(AudioSlot* slot);                                  // 0x710005F27C
 void SetSlotMuted(AudioSlot* slot, bool muted);                    // 0x710005FA58
 void ResizeSlotParams(f32 value, SlotParams* params, s64 count);   // 0x710005F33C
@@ -57,11 +31,6 @@ struct AudioCommandArray {
     AudioCommand* mData;
 };
 
-static inline bool IsFinite(f32 v) {
-    u32 bits = __builtin_bit_cast(u32, v);
-    return (~bits & 0x7F800000) != 0;
-}
-
 // 0x7100043584
 void AudioCommand::Execute() {  // hot
     if (mSlot == 0xFFFFFFFF)
@@ -69,71 +38,74 @@ void AudioCommand::Execute() {  // hot
     AudioSlot* slot = &gAudioSlotTable.mSlots[mSlot & 0x7F];
     if ((u32)slot->mId != mSlot)
         return;
-    SlotCommandView* view = reinterpret_cast<SlotCommandView*>(slot);
     switch (mType) {
-    case 0:
-        view->mVolume = mArgs[0];
-        view->mBaseVolume = mArgs[0];
+    case 0: {
+        f32 scale = mArgs[0];
+        slot->mPitchScale = scale;
+        slot->mBasePitchScale = scale;
         break;
-    case 1:
-        view->mPitch = mArgs[0];
-        view->mBasePitch = mArgs[0];
+    }
+    case 1: {
+        f32 pitch = mArgs[0];
+        slot->mPitch = pitch;
+        slot->mBasePitch = pitch;
         break;
+    }
     case 2:
-        view->mParam60 = mArgs[0];
+        slot->mVolumeScale = mArgs[0];
         break;
     case 3:
         for (f32 v : mArgs) {
             if (!IsFinite(v))
                 return;
         }
-        memcpy(view->mTransform, mArgs, sizeof(mArgs));
-        view->mVelocity[0] = 0.0f;
-        view->mVelocity[1] = 0.0f;
-        view->mVelocity[2] = 0.0f;
+        memcpy(slot->mTransform, mArgs, sizeof(mArgs));
+        slot->mVelocity[0] = 0.0f;
+        slot->mVelocity[1] = 0.0f;
+        slot->mVelocity[2] = 0.0f;
         break;
     case 4:
-        view->mParams6C[0] = mArgs[0];
+        slot->mPanOffsets[0] = mArgs[0];
         break;
     case 5:
-        view->mParams6C[1] = mArgs[0];
+        slot->mPanOffsets[1] = mArgs[0];
         break;
     case 6:
-        view->mParams6C[2] = mArgs[0];
+        slot->mPanInput = mArgs[0];
         break;
     case 7:
-        view->mParams6C[3] = mArgs[0];
+        slot->mFront = mArgs[0];
         break;
     case 8:
-        view->mParams6C[4] = mArgs[0];
+        slot->mDepthOffsets[0] = mArgs[0];
         break;
     case 9:
-        view->mParams6C[5] = mArgs[0];
+        slot->mDepthOffsets[1] = mArgs[0];
         break;
     case 10:
-        view->mParams6C[6] = mArgs[0];
+        slot->mDepthInput = mArgs[0];
         break;
     case 11:
-        view->mParams6C[7] = mArgs[0];
+        slot->mSpreadScale = mArgs[0];
         break;
     case 12:
-        view->mParams6C[8] = mArgs[0];
+        slot->mSpread = mArgs[0];
         break;
     case 13: {
         s32 index = (s32)mArgs[1];
         if (index < 0)
             break;
         f32 value = mArgs[0];
-        if (view->mParams.mCount <= index)
-            ResizeSlotParams(1.0f, (SlotParams*)&view->mParams, index + 1);  // cold
-        view->mParams.mData[(u32)index] = value;
+        if (slot->mChannelGains.mCount <= index)
+            ResizeSlotParams(1.0f, &slot->mChannelGains, index + 1);  // cold
+        slot->mChannelGains.mData[(u32)index] = value;
         break;
     }
     case 14:
-        view->mVolume = mArgs[0] * view->mBaseVolume;
+        slot->mPitchScale = mArgs[0] * slot->mBasePitchScale;
         break;
     case 15:
-        view->mPitch = mArgs[0] + view->mBasePitch;
+        slot->mPitch = mArgs[0] + slot->mBasePitch;
         break;
     case 16:
         FinishSlot(slot);

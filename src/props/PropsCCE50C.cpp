@@ -3,17 +3,17 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsCCE50C {
-    IdAndGuid mUnk00;    // 0x00
+    IdAndGuid mIdGuid00;   // 0x00
     u8 _14[0x4];
-    StreamCurve mUnk18;  // 0x18
-    StreamGuid mUnk48;   // 0x48
-    StreamGuid mUnk58;   // 0x58
-    f32 mUnk68;          // 0x68
-    f32 mUnk6C;          // 0x6C
-    f32 mUnk70;          // 0x70
-    bool mUnk74;         // 0x74
-    bool mUnk75;         // 0x75
-    bool mUnk76;         // 0x76
+    StreamCurve mCurve18;  // 0x18
+    StreamGuid mAsset48;   // 0x48
+    StreamGuid mAsset58;   // 0x58
+    f32 mUnk68;            // 0x68
+    f32 mUnk6C;            // 0x6C
+    f32 mUnk70;            // 0x70
+    bool mUnk74;           // 0x74
+    bool mUnk75;           // 0x75
+    bool mUnk76;           // 0x76
 };
 
 void ReadPropsCCE50C(PropsCCE50C* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,18 +29,18 @@ void ReadPropsCCE50C(PropsCCE50C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xC34FE79E:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mAsset48 = tmp;
             }
             break;
         case 0x571E01BE:
-            ReadCurveInto(&p->mUnk18, in, scope);
+            ReadCurveInto(&p->mCurve18, in, scope);
             break;
         case 0x2E307760:
             ReadFloat(&p->mUnk68, in, scope);
@@ -64,7 +64,7 @@ void ReadPropsCCE50C(PropsCCE50C* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mAsset58 = tmp;
             }
             break;
         default:

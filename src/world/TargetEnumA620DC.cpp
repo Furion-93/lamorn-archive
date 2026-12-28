@@ -20,7 +20,7 @@ OptionalIndex FindArmVariable(NaniteArms* self, EntityWorld* world,
 OptionalIndex FindArmVariable(NaniteArms* self, EntityWorld* world, u32 name) {
     u32 handle = self->mModel;
     EntityBase* model;
-    if (handle == kNoHandle || !(model = world->mEntries[handle & 0x1FFFF].mEntity) || model->mHandle != handle ||
+    if (handle == kNullHandle || !(model = world->mEntries[SlotOf(handle)].mEntity) || model->mHandle != handle ||
         !IsAlive(model))
         model = nullptr;  // cold
     u8* animation = (u8*)GetAnimation(CastModel(model), world);

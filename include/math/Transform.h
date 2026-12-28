@@ -1,10 +1,6 @@
 #pragma once
 // Rotation / scale / translation and the 3x4 matrix it is decomposed from. Names are guesses.
-#include "types.h"
-
-struct Matrix34 {
-    f32 m[3][4];  // rows; column 3 is the translation
-};
+#include "math/Matrix34.h"
 
 struct DecomposedTransform {
     f32 rotW;      // 0x00, quaternion stored w first
@@ -35,12 +31,12 @@ struct SourceTransform {
 };
 static_assert(sizeof(SourceTransform) == 0x60);
 struct TransformSource {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual SourceTransform GetTransform(const void* node);  // slot 6, 0x30
 };
 struct TransformNode {

@@ -6,11 +6,11 @@ void Fn_71005B55E0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props870A40 {
     u8 _00[0x8];
-    u8 mUnk08[0x50];      // 0x08
-    StreamString mUnk58;  // 0x58
-    f32 mUnk70;           // 0x70
-    f32 mUnk74;           // 0x74
-    f32 mUnk78;           // 0x78
+    u8 mUnk08[0x50];         // 0x08
+    StreamString mString58;  // 0x58
+    f32 mUnk70;              // 0x70
+    f32 mUnk74;              // 0x74
+    f32 mUnk78;              // 0x78
 };
 
 void ReadProps870A40(Props870A40* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100870A40");
@@ -29,7 +29,7 @@ void ReadProps870A40(Props870A40* p, CInputStream& in, const LooseDataScope& sco
             Fn_71005B55E0(&p->mUnk08, in, scope);  // count 1111
             break;  // count 1111
         case 0x9806C2CB:
-            ReadString(&p->mUnk58, in, scope);  // count 16
+            ReadString(&p->mString58, in, scope);  // count 16
             break;  // count 16
         case 0xD6532082:
             ReadFloat(&p->mUnk74, in, scope);

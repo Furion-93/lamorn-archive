@@ -6,9 +6,9 @@ void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710
 
 struct Props945C8C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x1];    // 0x20
+    u8 mUnk20[0x1];       // 0x20
 };
 
 void ReadProps945C8C(Props945C8C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100945C8C");
@@ -24,7 +24,7 @@ void ReadProps945C8C(Props945C8C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x793EC9D2:

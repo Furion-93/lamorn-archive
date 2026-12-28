@@ -5,8 +5,8 @@
 extern ENGINE_API RefCounted gNullResourceLocal __asm__("g_7101825338");
 
 struct Listener {
-    virtual void v0();
-    virtual void v1();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Notify(void* sender, s32 arg);  // 0x10
 };
 

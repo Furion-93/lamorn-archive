@@ -1,6 +1,7 @@
 #pragma once
 // What a character is made from, and how it plays a clip. Names are guesses.
 #include "ui/CharacterRenderer.h"
+#include "util/NameHash.h"
 #include "util/String.h"
 
 struct CharacterInstances;
@@ -83,11 +84,11 @@ OptionalIndex FindClipByHash(const CharacterAsset* asset,
     StringBuffer* buffer = clip.mBuffer;
     if (buffer)
         __atomic_add_fetch(&buffer->refCount, 1, __ATOMIC_ACQ_REL);  // cold
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
     const char* text = clip.mData;
 #pragma nounroll
     for (s32 left = clip.mLength; left > 0; left--)
-        hash = (hash ^ (u8)*text++) * 0x01000193;
+        hash = FnvStep(hash, (u8)*text++);
     OptionalIndex index = FindClipByHash(character->mAsset, hash);
     if (buffer && __atomic_fetch_sub(&buffer->refCount, 1, __ATOMIC_ACQ_REL) == 1)  // cold
         HeapFreeSel(buffer);                                                        // inline HeapFreeSel

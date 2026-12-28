@@ -8,7 +8,7 @@ void ReadProps7C2690(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props7C25FC {
     u8 _00[0x8];
-    u8 mUnk08[0x1];  // 0x08
+    u8 mProps08[0x1];  // 0x08
 };
 
 void ReadProps7C25FC(Props7C25FC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C25FC");
@@ -21,7 +21,7 @@ void ReadProps7C25FC(Props7C25FC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xB67AD5AE:
-            ReadProps7C2690(&p->mUnk08, in, scope);
+            ReadProps7C2690(&p->mProps08, in, scope);
             break;
         default:
             in.Skip(size);  // cold

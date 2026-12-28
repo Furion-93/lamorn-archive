@@ -45,12 +45,12 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
     }
     if (WeakPoint* point = FindWeakPoint(self, world, &self->mProps->mLeftPoint0.mId)) {
         if (IsActive(point)) {
-            EntityBase* holder = world->mEntries[point->mHealthHolder & 0x1FFFF].mEntity;  // warm
-            holder->GetTypeId();                                                           // warm
-            AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                         // warm
-            if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                      // warm
-                places.Push(kShotLeft0);                                                   // warm
-                left = true;                                                               // warm
+            EntityBase* holder = world->mEntries[SlotOf(point->mHealthHolder)].mEntity;  // warm
+            holder->GetTypeId();                                                         // warm
+            AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                       // warm
+            if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                    // warm
+                places.Push(kShotLeft0);                                                 // warm
+                left = true;                                                             // warm
             }
         }
     }
@@ -60,16 +60,16 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
     }
     if (WeakPoint* point = FindWeakPoint(self, world, &self->mProps->mRightPoint0.mId)) {
         if (IsActive(point)) {
-            EntityBase* holder = world->mEntries[point->mHealthHolder & 0x1FFFF].mEntity;  // warm
-            holder->GetTypeId();                                                           // warm
-            AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                         // warm
-            if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                      // warm
-                places.Push(kShotRight0);                                                  // warm
-                right = true;                                                              // warm
+            EntityBase* holder = world->mEntries[SlotOf(point->mHealthHolder)].mEntity;  // warm
+            holder->GetTypeId();                                                         // warm
+            AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                       // warm
+            if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                    // warm
+                places.Push(kShotRight0);                                                // warm
+                right = true;                                                            // warm
             }
         }
     }
-    EntityBase* targeting = world->mEntries[self->mTargeting & 0x1FFFF].mEntity;
+    EntityBase* targeting = world->mEntries[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();
     if (AiEntity* target = FindTarget((Targeting*)targeting, world)) {
         const AiTransform* own = self->mEntity->mTransform;

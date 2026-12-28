@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71005A0D10(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71005A0D10");
-AllocSize Fn_71009ECEE0(AllocSize* acc, CInputStream& in) __asm__("Fn_71009ECEE0");
+AllocSize MeasureArray9ECEE0(AllocSize* acc, CInputStream& in) __asm__("Fn_71009ECEE0");
 AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
     __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
@@ -22,7 +22,7 @@ AllocSize MeasureProps9ECDF4(CInputStream& in) __asm__("Fn_71009ECDF4");
             acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0xD7D555B0:
-            acc = Fn_71009ECEE0(&acc, in);  // count 10000
+            acc = MeasureArray9ECEE0(&acc, in);  // count 10000
             break;  // count 10000
         case 0x9A7B18F3:
             acc = Fn_71005A0D10(&acc, in, size);  // count 8000

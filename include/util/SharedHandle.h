@@ -136,3 +136,10 @@ public:
     void* mObject;            // 0x08
 };
 SIZE_ASSERT(WeakHandle, 0x10);
+
+// the same steps where the game calls them
+SharedHandle LockWeak(const WeakHandle* weak) __asm__("_Z14LockWeak879DD0PK10WeakHandle");  // 0x7100879DD0
+void DestroyWeakHandle(WeakHandle* weak) __asm__("Fn_710014D814");                          // 0x710014D814
+void ReleaseWeak(WeakHandle* weak) __asm__("Fn_71000E99E0");                                // 0x71000E99E0
+SharedHandle* AssignShared(SharedHandle* self, const SharedHandle* other)
+    __asm__("_Z18AssignShared49B170P12SharedHandlePKS_");  // 0x710049B170

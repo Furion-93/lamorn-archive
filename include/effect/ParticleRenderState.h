@@ -5,11 +5,11 @@
 // CParticleDynamicRenderState is its original name (from the tag of the arrays in Fn_71001D4820), the others are
 // guesses.
 #include "effect/ParticleSystem.h"
+#include "memory/GameMemory.h"
 #include "render/MaterialParams.h"
 #include "util/Heap.h"
 
 void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");            // 0x71000FBF14
 void* operator new[](size_t size, const char* tag, void* heap);
 
 // {count, capacity, data} in the game's own memory

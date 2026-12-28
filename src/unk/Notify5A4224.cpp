@@ -9,7 +9,7 @@ struct Target {
     virtual void Set(void* value, bool flag);  // +0x10
 };
 
-struct Obj5A4224 {
+struct Object {
     u8 _00[0x1C];
     u8 mKind;          // 0x1C
     u8 _1D[0x40 - 0x1D];
@@ -22,11 +22,11 @@ struct Obj5A4224 {
     u8 mFlagA;         // 0xFC
     u8 mFlagB;         // 0xFD
 
-    void Notify();  // 0x71005A4224
+    void Notify() __asm__("_ZN9Obj5A42246NotifyEv");  // 0x71005A4224
 };
 
 // 0x71005A4224
-void Obj5A4224::Notify() {
+void Object::Notify() {
     bool on = ((mKind & 0xF8) == 0xD8) & ((mFlagB | mFlagA) != 0);
     if (mTargetA)
         mTargetA->Set(mValueA, on);

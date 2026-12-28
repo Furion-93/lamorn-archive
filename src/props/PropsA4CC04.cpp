@@ -4,10 +4,10 @@
 
 struct PropsA4CC04 {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
-    f32 mUnk0C;  // 0x0C
-    f32 mUnk10;  // 0x10
-    f32 mUnk14;  // 0x14
+    u32 mFlags08;  // 0x08
+    f32 mUnk0C;    // 0x0C
+    f32 mUnk10;    // 0x10
+    f32 mUnk14;    // 0x14
 };
 
 void ReadPropsA4CC04(PropsA4CC04* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4CC04");
@@ -29,7 +29,7 @@ void ReadPropsA4CC04(PropsA4CC04* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;  // count 10000
                 ReadByteFlags(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mFlags08 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xB2E04E3D:

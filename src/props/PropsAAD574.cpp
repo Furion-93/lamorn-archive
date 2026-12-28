@@ -7,18 +7,18 @@ void ReadProps94500C(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsAAD574 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    u8 mUnk68[0xD0];     // 0x68
-    IdAndGuid mUnk138;   // 0x138
-    IdAndGuid mUnk14C;   // 0x14C
-    IdAndGuid mUnk160;   // 0x160
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    u8 mProps68[0xD0];     // 0x68
+    IdAndGuid mIdGuid138;  // 0x138
+    IdAndGuid mIdGuid14C;  // 0x14C
+    IdAndGuid mIdGuid160;  // 0x160
     u8 _174[0x4];
-    u8 mUnk178[0x10];    // 0x178
-    f32 mUnk188;         // 0x188
-    f32 mUnk18C;         // 0x18C
-    f32 mUnk190;         // 0x190
-    f32 mUnk194;         // 0x194
+    u8 mUnk178[0x10];      // 0x178
+    f32 mUnk188;           // 0x188
+    f32 mUnk18C;           // 0x18C
+    f32 mUnk190;           // 0x190
+    f32 mUnk194;           // 0x194
 };
 
 void ReadPropsAAD574(PropsAAD574* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AAD574");
@@ -31,19 +31,19 @@ void ReadPropsAAD574(PropsAAD574* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x45088CF4:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0x43F4F96A:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 1000
             break;  // count 1000
         case 0xF06DFB83:
-            ReadProps94500C(&p->mUnk68, in, scope);  // count 1000
+            ReadProps94500C(&p->mProps68, in, scope);  // count 1000
             break;  // count 1000
         case 0xE43A5EFC:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk138 = tmp;  // count 1000
+                p->mIdGuid138 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x02C57209:
@@ -53,7 +53,7 @@ void ReadPropsAAD574(PropsAAD574* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk14C = tmp;  // count 1000
+                p->mIdGuid14C = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x7C24F052:
@@ -72,7 +72,7 @@ void ReadPropsAAD574(PropsAAD574* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk160 = tmp;  // count 1000
+                p->mIdGuid160 = tmp;  // count 1000
             }
             break;  // count 1000
         default:

@@ -10,32 +10,35 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props118E664 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x48];  // 0x30
-    u8 mUnk78[0x1];   // 0x78
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x48];  // 0x30
+    u8 mProps78[0x1];   // 0x78
 };
 
 void ReadProps118E664(Props118E664* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710118E664");
 
 // 0x710118E664
-void ReadProps118E664(Props118E664* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps118E664(Props118E664* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xF71B0893:
-            ReadProps6BD980(&p->mUnk08, in, scope);
-            break;
-        case 0x34242E60:
-            ReadProps6BD6D0(&p->mUnk78, in, scope);
+            ReadProps6BD980(&p->mProps08, in, scope);  // count 5
             break;
         case 0x45DBE277:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);
+            ReadProps6BD6D0(&p->mProps30, in, scope);  // count 5
+            break;
+        case 0x34242E60:
+            ReadProps6BD6D0(&p->mProps78, in, scope);  // count 5
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 5
             break;
         }
-    }
+    } while (--n != 0);
 }

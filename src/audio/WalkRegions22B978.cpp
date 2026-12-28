@@ -7,12 +7,12 @@
 // M (equiv --real --no-step-in --max-calls 2000 over tools/synth/WalkRegions22B978.py, stack buffers
 // compared up to the 12-byte vectors (POINTEE / MP4_EQUIV_POINTEE_SAME = 12): REAL-EQUAL, 80 % / 71 %
 // covered; the map lookup and the vector growth stay unexecuted; 12 of 14 executed mutants caught).
+#include "math/Vectors.h"
 #include "util/SharedPtr.h"
 #include "world/NavMesh.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-extern const f32 kTolerance __asm__("g_71013BEEAC");    // 0x71013BEEAC, 1e-5
 extern const f32 kMinDistance __asm__("g_71013BEA8C");  // 0x71013BEA8C
 
 struct Requirements {
@@ -74,10 +74,6 @@ void GetParts(NavRegion* region, SharedRegions* out)
     __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");  // 0x71001A3080
 bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, AudioVec3* hit, AudioVec3* exit)
     __asm__("_Z10Init22D244P9Obj22D244PhS1_jS1_S1_");  // 0x710022D244
-
-[[gnu::always_inline]] static inline AudioVec3 Add(AudioVec3 a, AudioVec3 b) {
-    return AudioVec3{a.x + b.x, a.y + b.y, a.z + b.z};
-}
 
 [[gnu::always_inline]] static inline s32 GetEdges(const NavRegion* region, NavEdge** edges) {
     if (region->mChange && region->mChange->mEdgeCount) {
@@ -163,21 +159,21 @@ bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, A
         f32 sideX = b->x - a->x;
         f32 sideZ = b->z - a->z;
         f32 cross = sideZ * dirX - sideX * dirZ;
-        if (__builtin_fabsf(cross) < kTolerance)
+        if (__builtin_fabsf(cross) < kEpsilon)
             continue;
         f32 sideDistance = a->x * sideZ - a->z * sideX;
         f32 distance = sideZ * pos->x - pos->z * sideX;
         f32 t = -(distance - sideDistance) / cross;
         if (t < kMinDistance)
             continue;
-        AudioVec3 hit = Add(*pos, AudioVec3{dirX * t, 0.0f, dirZ * t});
+        AudioVec3 hit = vec::Add(*pos, AudioVec3{dirX * t, 0.0f, dirZ * t});
         f32 ax = hit.x - a->x, az = hit.z - a->z;
         f32 bx = hit.x - b->x, bz = hit.z - b->z;
-        if (!(ax * bx + az * bz <= kTolerance))
+        if (!(ax * bx + az * bz <= kEpsilon))
             continue;
         f32 y;
         f32 ny = region->mNormal.y;
-        if (__builtin_fabsf(ny) < kTolerance) {
+        if (__builtin_fabsf(ny) < kEpsilon) {
             y = region->mPoint.y;
         } else {
             f32 num = (hit.x - region->mPoint.x) * region->mNormal.x + ny * (0.0f - region->mPoint.y) +

@@ -1,9 +1,9 @@
 // Counts the receivers of a component's connections with one state that the component can see. Names are guesses.
+#include "game/EntityHandle.h"
 #include "ui/Component.h"
 
 // of the entity world's handle table (EntityWorld.h), which starts 0x38 bytes before this part
-struct WorldPart7D6F8C {
-    static constexpr u32 kNoHandle = 0xFFFFFFFF;
+struct WorldPart {
 
     // the components registered under a key, all in one list; those with the same key are neighbours
     struct KeyNode {
@@ -34,7 +34,7 @@ struct WorldPart7D6F8C {
 
     // null when it is not alive
     [[gnu::always_inline]] EntityInfo* FindEntity(u32 handle) const {
-        EntityInfo* component = mHandles[handle & 0x1FFFF].mEntity;
+        EntityInfo* component = mHandles[SlotOf(handle)].mEntity;
         if (!component || component->id != handle || (component->flags & 6) != 2)
             return nullptr;
         return component->self;
@@ -42,15 +42,15 @@ struct WorldPart7D6F8C {
 
     // whether both are the same in the first scope they share; without one they see each other
     [[gnu::always_inline]] bool CanSee(const EntityInfo* from, u32 handle) const {
-        if (from->parent == kNoHandle)
+        if (from->parent == kNullHandle)
             return true;
-        const EntityInfo* to = handle != kNoHandle ? FindEntity(handle) : nullptr;
+        const EntityInfo* to = handle != kNullHandle ? FindEntity(handle) : nullptr;
         if (!to)
             return false;
-        if (to->parent == kNoHandle)
+        if (to->parent == kNullHandle)
             return true;
-        for (const EntityInfo* a = from; a && a->parent != kNoHandle; a = FindEntity(a->parent)) {
-            for (const EntityInfo* b = to; b && b->parent != kNoHandle; b = FindEntity(b->parent)) {
+        for (const EntityInfo* a = from; a && a->parent != kNullHandle; a = FindEntity(a->parent)) {
+            for (const EntityInfo* b = to; b && b->parent != kNullHandle; b = FindEntity(b->parent)) {
                 if (a->scope[0] == b->scope[0] && a->scope[1] == b->scope[1])
                     return a->parent == b->parent && a->layer == b->layer;
             }
@@ -66,46 +66,46 @@ struct WorldPart7D6F8C {
     KeyNode* mBuckets[(0x570128 - 0x4B0050) / 8];
     HandleEntry mHandles[1];  // 0x570128, the real length is not known
 };
-OFFSET_ASSERT(WorldPart7D6F8C, mEnd, 0x90028);
-OFFSET_ASSERT(WorldPart7D6F8C, mBuckets, 0x4B0050);
-OFFSET_ASSERT(WorldPart7D6F8C, mHandles, 0x570128);
+OFFSET_ASSERT(WorldPart, mEnd, 0x90028);
+OFFSET_ASSERT(WorldPart, mBuckets, 0x4B0050);
+OFFSET_ASSERT(WorldPart, mHandles, 0x570128);
 
-struct Connection7D6F8C {
+struct PartConnection {
     s32 mState;                        // 0x00
     u64 mKey[2] __attribute__((packed));  // 0x04, the receivers registered under this key, 0: none
     u32 mTarget;                       // 0x14, handle of the only receiver, -1: look them up by key
     u8 _18[0x18];
 };
-SIZE_ASSERT(Connection7D6F8C, 0x30);
-OFFSET_ASSERT(Connection7D6F8C, mTarget, 0x14);
+SIZE_ASSERT(PartConnection, 0x30);
+OFFSET_ASSERT(PartConnection, mTarget, 0x14);
 
-struct Def7D6F8C {
+struct PartDef {
     u8 _00[0x50];
-    s32 mNumConnections;              // 0x50
-    Connection7D6F8C* mConnections;  // 0x58
+    s32 mNumConnections;           // 0x50
+    PartConnection* mConnections;  // 0x58
 };
 
 struct Component7D6F8C {
     u8 _00[0x10];
-    const Def7D6F8C* mDef;  // 0x10
+    const PartDef* mDef;  // 0x10
     u8 _18[8];
-    EntityInfo* mEntity;    // 0x20
+    EntityInfo* mEntity;  // 0x20
 };
 
-s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart7D6F8C* world, s32 state)
+s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart* world, s32 state)
     __asm__("Fn_71007D6F8C");
 
 // 0x71007D6F8C
-s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart7D6F8C* world, s32 state) {
-    using KeyNode = WorldPart7D6F8C::KeyNode;
+s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart* world, s32 state) {
+    using KeyNode = WorldPart::KeyNode;
 
     s32 count = 0;
-    const Def7D6F8C* def = self->mDef;
+    const PartDef* def = self->mDef;
     KeyNode* list_end = world->mEnd;
-    for (const Connection7D6F8C *it = def->mConnections, *end = it + def->mNumConnections; it != end; ++it) {
+    for (const PartConnection *it = def->mConnections, *end = it + def->mNumConnections; it != end; ++it) {
         if (it->mState != state)
             continue;
-        if (it->mTarget != WorldPart7D6F8C::kNoHandle) {
+        if (it->mTarget != kNullHandle) {
             count += world->CanSee(self->mEntity, it->mTarget);
             continue;
         }

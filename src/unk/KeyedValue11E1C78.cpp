@@ -19,7 +19,7 @@ struct KeyedTable {
 s32 GetKeyedValue(const KeyedTable* table, u32 key)
     __asm__("_Z20GetKeyedValue11E1C78PK17KeyedTable11E1C78j");  // 0x71011E1C78
 
-// M: like SetKeyedFloatB13490, the original re-checks it == end on the found path
+// M: like SetClockValue (KeyedFloatSetB13490.cpp), the original re-checks it == end on the found path
 // 0x71011E1C78
 s32 GetKeyedValue(const KeyedTable* table, u32 key) {
     if (!key)

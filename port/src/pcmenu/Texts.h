@@ -13,6 +13,8 @@ enum Lang { kEn, kDe, kFr, kEs, kIt, kNl, kJa, kZhs, kZht, kKo, kLangs };
 std::u16string Utf16(const std::string& utf8);
 // add(language, put): calls put(key, UTF-8 text, key of a game text whose attributes it shares) for every new text
 using PutText = std::function<void(const std::string& key, const std::string& text, const char* like)>;
+// The first page of these texts only
+Bytes FirstPages(const Bytes& file, const std::vector<std::string>& keys);
 Bytes AddTexts(const Bytes& file, const std::function<void(Lang, const PutText&)>& add);
 using GameText = std::function<std::u16string(const char* key)>;
 // A text of the game under a new key: with another number in it, and with a page of our own behind its last one

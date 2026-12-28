@@ -2,6 +2,7 @@
 // The table of live world objects (16 bytes per slot at +0x570160 of the owner) and the handle that
 // looks one up: low 17 bits index the slot, the whole handle must equal the object's id at +0x18.
 // Names are guesses.
+#include "game/EntityHandle.h"
 #include "types.h"
 #include "unk/ParamSet.h"
 
@@ -26,10 +27,10 @@ struct ObjectTable {
     // the live object of that handle, only when it reports the type hash (checked twice, as the
     // original does)
     WorldObject* Find(u32 handle, u32 typeHash) {
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             return nullptr;  // inline-cold
-        WorldObject* obj = mSlots[handle & 0x1FFFF].mObject;
-        if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
+        WorldObject* obj = mSlots[SlotOf(handle)].mObject;
+        if (!obj || obj->mId != handle || !IsAlive(obj))
             return nullptr;  // inline-cold
         if (obj->GetTypeHash() != typeHash || obj->GetTypeHash() != typeHash)
             return nullptr;  // inline-cold

@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71007A34F0(CInputStream& in) __asm__("Fn_71007A34F0");
-void Fn_7100FA9FC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FA9FC0");
+u32 ReadEnum7A34F0(CInputStream& in) __asm__("Fn_71007A34F0");
+void ReadArrayFA9FC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FA9FC0");
 
 struct PropsFA9E68 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];     // 0x08
-    StreamCurve mUnk28;  // 0x28
-    f32 mUnk58;          // 0x58
-    u32 mUnk5C;          // 0x5C
-    f32 mUnk60;          // 0x60
+    u8 mArray08[0x20];     // 0x08
+    StreamCurve mCurve28;  // 0x28
+    f32 mUnk58;            // 0x58
+    u32 mEnum5C;           // 0x5C
+    f32 mUnk60;            // 0x60
 };
 
 void ReadPropsFA9E68(PropsFA9E68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FA9E68");
@@ -24,10 +24,10 @@ void ReadPropsFA9E68(PropsFA9E68* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x4219509D:
-            Fn_7100FA9FC0(&p->mUnk08, in, scope);  // count 10000
+            ReadArrayFA9FC0(&p->mArray08, in, scope);  // count 10000
             break;  // count 10000
         case 0x4FF6A015:
-            ReadCurveInto(&p->mUnk28, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve28, in, scope);  // count 10000
             break;  // count 10000
         case 0x717A6E20:
             ReadFloat(&p->mUnk58, in, scope);  // count 10000
@@ -36,7 +36,7 @@ void ReadPropsFA9E68(PropsFA9E68* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk60, in, scope);  // count 10000
             break;  // count 10000
         case 0xF405D75F:
-            p->mUnk5C = Fn_71007A34F0(in);  // count 10000
+            p->mEnum5C = ReadEnum7A34F0(in);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

@@ -8,14 +8,14 @@ void ReadProps7F1D4C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props114ADEC {
     u8 _00[0x8];
-    u8 mUnk08[0x18];  // 0x08
-    u8 mUnk20[0x98];  // 0x20
-    f32 mUnkB8;       // 0xB8
-    bool mUnkBC;      // 0xBC
-    bool mUnkBD;      // 0xBD
-    bool mUnkBE;      // 0xBE
-    bool mUnkBF;      // 0xBF
-    bool mUnkC0;      // 0xC0
+    u8 mProps08[0x18];  // 0x08
+    u8 mProps20[0x98];  // 0x20
+    f32 mUnkB8;         // 0xB8
+    bool mUnkBC;        // 0xBC
+    bool mUnkBD;        // 0xBD
+    bool mUnkBE;        // 0xBE
+    bool mUnkBF;        // 0xBF
+    bool mUnkC0;        // 0xC0
 };
 
 void ReadProps114ADEC(Props114ADEC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710114ADEC");
@@ -28,10 +28,10 @@ void ReadProps114ADEC(Props114ADEC* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0xA266F4FD:
-            ReadProps7F1D4C(&p->mUnk08, in, scope);  // count 1000
+            ReadProps7F1D4C(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0xC71A19EA:
-            ReadProps11DA758(&p->mUnk20, in, scope);  // count 1000
+            ReadProps11DA758(&p->mProps20, in, scope);  // count 1000
             break;  // count 1000
         case 0x2D71AF6A:
             ReadFloat(&p->mUnkB8, in, scope);  // count 1000

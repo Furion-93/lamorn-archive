@@ -25,7 +25,7 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
         return pivot->mValue.mBody == front->mBody->mHandle;
     Vec3 now = chassis->mNext.LocalPos();
     f32 forward = AlongForward(chassis->mNext.mRot, {wanted.x - now.x, wanted.y - now.y, wanted.z - now.z});
-    return __builtin_fabsf(0.0f - forward) < kSmall || forward >= 0.0f;
+    return __builtin_fabsf(0.0f - forward) < kEpsilon || forward >= 0.0f;
 }
 
 [[gnu::always_inline]] inline Plan MakePlan(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,

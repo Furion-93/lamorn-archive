@@ -23,7 +23,7 @@ bool AcquireSplitter(AudioRendererConfig* config, SplitterType* splitter, s32 sa
 void SetVoiceDestination(AudioRendererConfig* config, VoiceType* voice, SplitterType* splitter);
 }  // namespace nn::audio
 
-// the two wave buffers of a voice slot (VoiceSlot::unk20), 0x40 bytes each
+// the two wave buffers of a voice slot (VoiceSlot::mWaveBuffers), 0x40 bytes each
 struct VoiceWaveBuffer {
     nn::audio::WaveBufferFull mBuffer;
     u8 unk30[0x10];
@@ -102,8 +102,8 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
     bool ok = AllocSoundVoices(engine, this, count);
     if (!ok) {
         mVoiceCount = 0;  // cold
-        unk10 = 0;  // cold
-        unk30 = 0;  // cold
+        mVoiceInlineCount = 0;  // cold
+        mVoiceHeapCount = 0;  // cold
         if (mSource.mPtr)  // cold
             mSource->Stop();  // cold
         mVoicesUsed = 0;  // cold
@@ -131,8 +131,8 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
         VoiceSlot* slot = &engine->mVoiceSlots[(u32)index];
         nn::audio::VoiceType* voice = &engine->mVoiceTypes[(u32)index];
         slot->mFlags = (slot->mFlags & ~8) | (((mFlags >> 10) & 1) << 3);
-        if (slot->unk0C != 0.0f) {
-            slot->unk0C = 0.0f;
+        if (slot->mVolume != 0.0f) {
+            slot->mVolume = 0.0f;
             slot->mFlags |= 0x10;
             nn::audio::SetVoiceVolume(voice, 0.0f);
         }
@@ -168,7 +168,7 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
                 VoiceSlot* slot = &engine->mVoiceSlots[(u32)index];
                 if (block->mData && block->mSize) {
                     nn::audio::VoiceType* voice = &engine->mVoiceTypes[(u32)index];
-                    nn::audio::WaveBufferFull* wb = &((VoiceWaveBuffer*)slot->unk20)[slot->unk02].mBuffer;
+                    nn::audio::WaveBufferFull* wb = &((VoiceWaveBuffer*)slot->mWaveBuffers)[slot->mNextBuffer].mBuffer;
                     wb->buffer = block->mData;
                     wb->size = block->mSize;
                     wb->startSampleOffset = block->mStart;
@@ -178,7 +178,7 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
                     wb->pContext = block->mContext;
                     wb->contextSize = block->mContextSize;
                     if (nn::audio::AppendWaveBuffer(voice, (const nn::audio::WaveBuffer*)wb)) {
-                        slot->unk02 = ~slot->unk02 & 1;
+                        slot->mNextBuffer = ~slot->mNextBuffer & 1;
                         slot->mQueued++;
                     }
                 }
@@ -195,16 +195,18 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
         while (source()->HasData())
             source()->Read(blocks, count, 0);
     }
-    unk12C = -1;
-    unk11C[0] = 1.0f;
-    unk11C[1] = 1.0f;
+    mFilters[0].mType = 0xFFFFFFFF;
+    mAppliedVolume = 1.0f;
+    mAppliedPitch = 1.0f;
     mVolume = 1.0f;
-    unk128 = 0;
-    unk130 = 0;
-    unk138 = 0;
-    unk13C = -1;
-    unk140 = 0;
-    unk148 = 0;
+    mAppliedMuted = 0;
+    mFilters[0].mFrequency = 0.0f;
+    mFilters[0].mQ = 0.0f;
+    mFilters[0].mGain = 0.0f;
+    mFilters[1].mType = 0xFFFFFFFF;
+    mFilters[1].mFrequency = 0.0f;
+    mFilters[1].mQ = 0.0f;
+    mFilters[1].mGain = 0.0f;
     mFlags |= 2;
     return ok;
 }

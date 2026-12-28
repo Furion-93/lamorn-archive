@@ -1,32 +1,23 @@
 // build-flags: -fno-builtin-memcpy
-// The rotation of the body that belongs to a character (component of type 0x21C57D2B, handle at +0x48 of the owner) as
-// a matrix, alone or with the owner's own rotation behind it; the identity for other settings or without a body. Names
-// are guesses.
+// The rotation of the body that belongs to a character (component of type kTypeCharacterPhysics, handle at +0x48 of the
+// owner) as a matrix, alone or with the owner's own rotation behind it; the identity for other settings or without a
+// body. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Functions.h"
 #include "physics/Physics.h"
 
-static constexpr u32 kCharacterPhysics = 0x21C57D2B;
 
 typedef f32 Row __attribute__((ext_vector_type(4), aligned(4)));
 
-struct QuatW {
-    f32 w, x, y, z;
-};
-
-struct QMtx34 {
-    f32 m[3][4];
-};
-
-QMtx34 QuatToMatrix(const QuatW& q);  // 0x71002AC088
-
-extern const QMtx34 kIdentityMatrix34;  // 0x71013C0168
+extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
 
 struct Rows {
     Row r[3];
 };
 
 // QuatToMatrix as rows (translation 0)
-[[gnu::always_inline]] static inline Rows RotationRows(const QuatW& q) {
+[[gnu::always_inline]] static inline Rows RotationRows(const Quat& q) {
     f32 w = q.w, x = q.x, y = q.y, z = q.z;
     f32 x2 = x + x;
     f32 z2 = z + z;
@@ -66,29 +57,29 @@ struct RotationOwner {
     u8 _00[0x30];
     const RotationProps* mProps;  // 0x30
     u8 _38[0x48 - 0x38];
-    u32 mCharacter;  // 0x48
+    u32 mCharacter;               // 0x48
     u8 _4C[0x80 - 0x4C];
-    QuatW mRot;  // 0x80
+    Quat mRot;                    // 0x80
 };
 
-QMtx34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) __asm__("fn_71002E98BC");
+Matrix34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) __asm__("fn_71002E98BC");
 
 // M: equiv EQUAL (--force 0x71002E9934:0,0x71002E9944:0,0x71002E9950:0,0x71002E996C:0,0x71002E9960:0);
 // the quaternion math is scheduled differently
 // 0x71002E98BC
-QMtx34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) {  // hot
-    EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kCharacterPhysics);
+Matrix34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) {  // hot
+    EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kTypeCharacterPhysics);
     RecordTable* bodies = world->mRecords;
     if (bodies) {
         u32 handle = e->mLinkHandle;
         const phys::Body* body;
-        if (handle != 0xFFFFFFFF && (body = (const phys::Body*)bodies->mRecords[handle & 0x7FF]) &&
+        if (handle != kNullHandle && (body = (const phys::Body*)bodies->mRecords[RecordSlotOf(handle)]) &&
             body->mHandle == handle) {
             s32 mode = self->mProps->mMode;
             if (mode == RotationProps::kOwnFirst) {
                 Rows a = RotationRows(self->mRot);
-                Rows b = RotationRows((const QuatW&)body->mNow.mRot);
-                QMtx34 out;
+                Rows b = RotationRows((const Quat&)body->mNow.mRot);
+                Matrix34 out;
                 for (s32 i = 0; i < 3; i++) {
                     Row r = Combine(a, b.r[i]);
                     __builtin_memcpy(out.m[i], &r, sizeof(r));
@@ -96,10 +87,10 @@ QMtx34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) {  // hot
                 return out;
             }
             if (mode == RotationProps::kOfBody)
-                return QuatToMatrix((const QuatW&)body->mNow.mRot);
+                return QuatToMatrix((const Quat&)body->mNow.mRot);
         }
     }
-    QMtx34 out;
+    Matrix34 out;
     memcpy(&out, &kIdentityMatrix34, sizeof(out));
     return out;
 }

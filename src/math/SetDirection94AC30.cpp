@@ -1,19 +1,9 @@
 // Takes over a new direction when it differs from the old one, as yaw and pitch. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 
 extern "C" float atan2f(float y, float x);
 extern "C" f32 asinf(f32 x);
-extern const f32 kNearEpsilon;  // 0x71013BEE0C, 1e-4
-
-// lo when x <= lo, hi when x >= hi (the compares are subtractions against zero)
-static inline f32 Clamp(f32 x, f32 lo, f32 hi) {
-    x = (lo - x >= 0.0f) ? lo : x;
-    return (x - hi >= 0.0f) ? hi : x;
-}
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Direction {
     u8 _000[0xF0];
@@ -37,6 +27,6 @@ void TakeNewDirection(Direction* self, void* arg) {
         return;  // cold
     self->mDir = self->mNewDir;
     self->mYaw = atan2f(-self->mDir.x, self->mDir.z);
-    self->mPitch = asinf(Clamp(self->mDir.y, -1.0f, 1.0f));
+    self->mPitch = asinf(vec::Clamp(self->mDir.y, -1.0f, 1.0f));
     OnDirectionChanged(self, arg);
 }

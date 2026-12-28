@@ -1,18 +1,19 @@
 // build-flags: -fno-builtin-memcpy
-// What a component does with the contacts of its mover (the character physics, class 0x21C57D2B). The floor gives two
-// ids of its surface to the object of another component. Then every contact is looked at from the direction of the
-// component:
+// What a component does with the contacts of its mover (the character physics, class kTypeCharacterPhysics). The floor
+// gives two ids of its surface to the object of another component. Then every contact is looked at from the direction
+// of the component:
 //   one far enough against it sets mBelow, unless the entity it belongs to says otherwise;
 //   one that has a target of its own: the first of these gets hit, and nothing else;
 //   floor while the mover is in the air sets mTouchedFloorInAir;
 //   a wall ahead sets mHitWall and ends the search.
 // Without a target something is hit at the first point of the contact, when the component wants that (mHitsAtPoint).
-// Nothing happens while the entity of class 0x81519976 is busy or a flag of the one of class 0xC0AF4F1D is set. Names
-// are guesses.
+// Nothing happens while the entity of class kTypeOwnHealth is busy or a flag of the one of class kTypeLife is set.
+// Names are guesses.
 // Status M: hand-made states (tools/synth/ContactReact1FC64.py, equiv --real --no-step-in with the type functions
 // native): REAL-EQUAL at 91 % / 98 % in 96 states.
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/HitSource.h"
 #include "physics/Physics.h"
@@ -28,14 +29,6 @@ using phys::Contact;
 using phys::ContactPair;
 
 // classes of components; ai/AiEntity.h has more
-enum ComponentClass : u32 {
-    kMoverClass = 0x21C57D2B,
-    kHealthClass = 0x81519976,  // UnkHealth81519976 in game/ProcessedDamage.h
-    kFlagsClass = 0xC0AF4F1D,
-    kModelClass = 0xBCA078F7,
-    kTargetClass = 0xA60A6693,
-    kViaClass = 0x749749F1,
-};
 
 struct SurfaceIds {
     u32 mId;
@@ -86,10 +79,6 @@ struct ModelComponent {
     u8 _000[0x2E8];
     Unk2E8** mUnk2E8;  // 0x2E8
 };
-struct WorldFlags {
-    u8 _000000[0x6F0924];
-    u32 mUnk6F0924;  // 0x6F0924
-};
 // EntityInfo::flags8C
 enum : u16 {
     kUnk100 = 0x100,
@@ -115,11 +104,11 @@ struct ContactReaction {
 };
 
 static inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
-    return h == 0xFFFFFFFF ? nullptr : FindAliveEntity(world, h);
+    return h == kNullHandle ? nullptr : FindAliveEntity(world, h);
 }
 static inline const EntityInfo* InfoOf(EntityBase* component) { return (const EntityInfo*)component->mParams; }
 static inline f32 Dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static inline phys::World* PhysicsOf(EntityWorld* world) { return (phys::World*)world->mRecords; }
+static inline phys::World* PhysicsOf(EntityWorld* world) { return world->GetPhysics(); }
 static inline bool IsGrounded(EntityWorld* world, Mover* mover) {
     phys::World* physics = PhysicsOf(world);
     phys::Body* body = physics ? physics->Find(mover->mLinkHandle) : nullptr;
@@ -173,13 +162,13 @@ static inline bool Counts(EntityWorld* world, Mover* mover, CastHits* hits, Cont
 
 void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, CastHits* hits) __asm__("fn_7100F1FC64");
 void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, CastHits* hits) {
-    if (mover->GetTypeId() != kMoverClass)
+    if (mover->GetTypeId() != kTypeCharacterPhysics)
         return;
     const ParamSet* params = self->mParams;
-    if (EntityBase* health = FindTypedEntityOnce(world, params->GetCounted(kHealthClass), kHealthClass)) {
+    if (EntityBase* health = FindTypedEntityOnce(world, params->GetCounted(kTypeOwnHealth), kTypeOwnHealth)) {
         if (((const HealthState*)health)->mIsBusy)
             return;
-    } else if (EntityBase* flags = FindTypedEntityOnce(world, params->GetCounted(kFlagsClass), kFlagsClass)) {
+    } else if (EntityBase* flags = FindTypedEntityOnce(world, params->GetCounted(kTypeLife), kTypeLife)) {
         if (((FlaggedKeyTable*)flags)->IsFlagged(((const FlagsProps*)flags->mProps)->mFlag))
             return;
     }
@@ -202,7 +191,8 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
         floorIdA.mId = idA;
         floorIdB.mId = idB;
     }
-    if (EntityBase* model = FindTypedEntityOnce(world, self->mParams->GetCounted(kModelClass), kModelClass)) {
+    if (EntityBase* model = FindTypedEntityOnce(world, self->mParams->GetCounted(kTypeAnimatedModel),
+                                                kTypeAnimatedModel)) {
         void* floorIds = (*((ModelComponent*)model)->mUnk2E8)->mFloorIds;
         if (floorIdA.mId != kNoIds.mId)
             SetFloorIdA(floorIds, &floorIdA);
@@ -216,12 +206,12 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     if (hits->mContacts.mCount != 0) {
         f32 minFloorUp = phys::kMinFloorUp;
         f32 minWallUp = kMinWallUp;
-        const u32* worldFlag = &((const WorldFlags*)world)->mUnk6F0924;
+        const u32* frame = &world->mFrame;
         for (ContactPair* pair = hits->mContacts.begin(); pair != hits->mContacts.end(); pair++) {
             Contact* contact = pair->Other(me);
             f32 along = Dot(contact->mNormal, direction);
             if (along < self->mMaxAgainst) {
-                if (Counts(world, mover, hits, contact, *worldFlag || mover->mUnk1C0)) {
+                if (Counts(world, mover, hits, contact, *frame || mover->mUnk1C0)) {
                     if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->flags8C & kUnk100))
                         self->mBelow = true;
                 }
@@ -231,7 +221,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
                     target = hit;
                 continue;
             }
-            bool checksGround = *worldFlag || mover->mUnk1C0;
+            bool checksGround = *frame || mover->mUnk1C0;
             if (checksGround && !IsGrounded(world, mover)) {
                 if (IsWalkable(contact, minFloorUp)) {
                     self->mTouchedFloorInAir = true;
@@ -260,7 +250,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     }
 
     EntityBase* found = FindAlive(world, self->mDamageHandler);
-    if (!found || found->GetTypeId() != CDamageComponent::kTypeDamageHandler)
+    if (!found || found->GetTypeId() != kTypeDamageHandler)
         return;
     DamageHandler* handler = (DamageHandler*)found;
     if (!handler->mHasRules)
@@ -278,12 +268,12 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     if (!self->mHitsAtPoint || hits->mContacts.mCount < 1)
         return;
     EntityBase* targetComponent = FindAlive(world, self->mTarget);
-    if (!targetComponent || targetComponent->GetTypeId() != kTargetClass)
+    if (!targetComponent || targetComponent->GetTypeId() != kTypeMoveState)
         return;
     const EntityInfo* via = nullptr;
     if (EntityBase* other = FindAlive(world, hits->mContacts.mData->Other(me)->mEntity)) {
         const EntityInfo* info = InfoOf(other);
-        if (info && ((EntityBase*)info)->GetTypeId() == kViaClass) {
+        if (info && ((EntityBase*)info)->GetTypeId() == kTypeEntity) {
             if (info->flags8C & kNotAWall)
                 return;
             via = info;
@@ -294,7 +284,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     Contact* own = pair->mSides[0].mBody == me ? &pair->mSides[0] : &pair->mSides[1];
     s32 firstPoint = own->mFirstPoint;
     EntityBase* owner = FindAlive(world, self->mOwner);
-    if (owner && owner->GetTypeId() != kMoverClass)
+    if (owner && owner->GetTypeId() != kTypeCharacterPhysics)
         owner = nullptr;
     phys::World* physics = PhysicsOf(world);
     if (!physics)

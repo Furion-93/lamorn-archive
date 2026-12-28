@@ -4,13 +4,13 @@
 
 struct Props8F8C28 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamVec3 mUnk68;   // 0x68
-    bool mUnk74;         // 0x74
-    bool mUnk75;         // 0x75
-    bool mUnk76;         // 0x76
-    bool mUnk77;         // 0x77
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamVec3 mUnk68;     // 0x68
+    bool mUnk74;           // 0x74
+    bool mUnk75;           // 0x75
+    bool mUnk76;           // 0x76
+    bool mUnk77;           // 0x77
 };
 
 void ReadProps8F8C28(Props8F8C28* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008F8C28");
@@ -42,10 +42,10 @@ void ReadProps8F8C28(Props8F8C28* p, CInputStream& in, const LooseDataScope& sco
             }
             break;  // count 1
         case 0x9FF94E86:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1
             break;  // count 1
         case 0xB7F6CE9C:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 1
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 1
             break;  // count 1
         default:
             in.Skip(size);  // cold

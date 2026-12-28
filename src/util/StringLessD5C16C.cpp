@@ -2,19 +2,20 @@
 // shorter prefix sorts first). Names are guesses.
 #include "types.h"
 
-struct StrD5C16C {
+struct Str {
     const u8* mData;  // 0x00
     u64 mUnk08;
     u64 mLength;      // 0x10
 };
 
-struct StringLessD5C16C {
-    bool operator()(const StrD5C16C& a, const StrD5C16C& b) const;  // 0x7100D5C16C
+struct StringLess {
+    bool operator()(const Str& a, const Str& b) const
+        __asm__("_ZNK16StringLessD5C16CclERK9StrD5C16CS2_");  // 0x7100D5C16C
 };
 
 // Status M: clang strength-reduces the loop to post-incremented pointers, the original keeps the index.
 // 0x7100D5C16C
-bool StringLessD5C16C::operator()(const StrD5C16C& a, const StrD5C16C& b) const {
+bool StringLess::operator()(const Str& a, const Str& b) const {
     const u8* pa = a.mData;
     const u8* pb = b.mData;
     u64 n = a.mLength;

@@ -7989,13 +7989,13 @@ void F_710094A444(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
 }
 
 // 0x710094A800 lift
-void F_710094A800(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_710094A800");
-void F_710094A800(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
+u64 F_710094A800(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_710094A800");
+u64 F_710094A800(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
     alignas(4) u8 L_1C[12];
     x1 = (u64)(L_1C + 0);
     *(u8*)(L_1C + 8) = (u8)0;
     x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_710094A830)(x0, x1, x2, x3, x4, x5, x6, x7);
-    return;
+    return x0;
 }
 
 // 0x710094AB18 lift

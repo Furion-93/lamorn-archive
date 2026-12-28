@@ -1,12 +1,12 @@
 // Keeps an attachment with the body of the character that it belongs to: it is moved by the way that Fn_7100463920
 // finds for the body (what it looks for is not known). Names are guesses.
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
+#include "util/Bytes.h"
 
-void CopyBytes(void* dst, const void* src, u64 size) __asm__("memcpy");
 
-static constexpr u32 kCharacterPhysics = 0x21C57D2B;
 
 struct Attachment216650;
 struct World;
@@ -57,14 +57,14 @@ BodyMove FindMove(RecordTable* bodies, Body* body, const Matrix34& matrix, f32 p
 
 // 0x7100859E4C
 void Attachment::FollowBody(EntityWorld* world) {
-    EntityBase* character = FindTypedEntityOnce(world, mCharacter, kCharacterPhysics);  // inline FindTypedEntityOnce
+    EntityBase* character = FindTypedEntityOnce(world, mCharacter, kTypeCharacterPhysics);  // inline FindTypedEntityOnce
     RecordTable* bodies = world->mRecords;
     if (bodies == nullptr)
         return;
     u32 handle = character->mLinkHandle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return;
-    Body* body = (Body*)bodies->mRecords[handle & 0x7FF];
+    Body* body = (Body*)bodies->mRecords[RecordSlotOf(handle)];
     if (body == nullptr || body->mHandle != handle)
         return;
     BodyMove found = FindMove(bodies, body, GetMatrix(body), mProps->mMoveParam);

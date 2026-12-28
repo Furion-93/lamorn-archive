@@ -2,19 +2,19 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710069AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
+void ReadSharedDirect69AFC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710069AFC0");
 void Fn_7100851180(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100851180");
-void Fn_710087A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
+void ReadSharedList87A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
 void Fn_710087A570(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A570");
 
 struct Props879FB8 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];    // 0x08
+    u8 mList08[0x20];   // 0x08
     u8 mUnk28[0x10];    // 0x28
     StreamVec3 mUnk38;  // 0x38
     u8 _44[0x4];
     u8 mUnk48[0x20];    // 0x48
-    u8 mUnk68[0x10];    // 0x68
+    u8 mRef68[0x10];    // 0x68
     f32 mUnk78;         // 0x78
     f32 mUnk7C;         // 0x7C
     f32 mUnk80;         // 0x80
@@ -42,13 +42,13 @@ void ReadProps879FB8(Props879FB8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x79817922:
-            Fn_710069AFC0(&p->mUnk68, in, scope);
+            ReadSharedDirect69AFC0(&p->mRef68, in, scope);
             break;
         case 0xBA299345:
             ReadBool(&p->mUnk9E, in, scope);
             break;
         case 0x823E54F4:
-            Fn_710087A3A0(&p->mUnk08, in, scope);
+            ReadSharedList87A3A0(&p->mList08, in, scope);
             break;
         case 0x050CC969:
             ReadFloat(&p->mUnk84, in, scope);

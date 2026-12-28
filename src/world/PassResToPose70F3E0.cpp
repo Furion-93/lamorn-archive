@@ -1,13 +1,16 @@
-// Gives what is waiting to the body of a character: the character component (type 0x21C57D2B) names the body, and when
-// that is there it takes the resource, which is then no longer waiting. The place in the body is where
+// Gives what is waiting to the body of a character: the character component (type kTypeCharacterPhysics) names the
+// body, and when that is there it takes the resource, which is then no longer waiting. The place in the body is where
 // phys::MotionState (physics/Physics.h) has mCollidesWith, so it may be a filter. Names are guesses.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "util/SharedPtr.h"
 
 struct Res56B2AC;
 extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 
-struct Holder56B2AC {
-    void SetRes(const TSharedPtr<Res56B2AC>& res);  // 0x710056B2AC
+struct Holder {
+    void SetRes(const TSharedPtr<Res56B2AC>& res)
+        __asm__("_ZN12Holder56B2AC6SetResERK10TSharedPtrI9Res56B2ACE");  // 0x710056B2AC
 };
 
 class CharacterComponent {
@@ -32,18 +35,6 @@ struct Physics {
     Body* mSlots[0x800];  // 0x10, indexed by handle & 0x7FF
 };
 
-struct ComponentEntry {
-    CharacterComponent* mComponent;
-    u64 _08;
-};
-
-struct World {
-    u8 _000000[0x570160];
-    ComponentEntry mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
-    u8 _570170[0x6F02B8 - 0x570170];
-    Physics* mPhysics;  // 0x6F02B8
-};
-
 struct BodyFilterOwner {
     u8 _00[0x88];
     u32 mCharacter;  // 0x88
@@ -51,31 +42,31 @@ struct BodyFilterOwner {
     TSharedPtr<Res56B2AC> mPending;  // 0xD0
 };
 
-[[gnu::always_inline]] inline CharacterComponent* FindCharacter(World* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+[[gnu::always_inline]] inline CharacterComponent* FindCharacter(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
         return nullptr;
-    CharacterComponent* character = world->mSlots[handle & 0x1FFFF].mComponent;
-    if (!character || character->mId != handle || (character->mFlags & 6) != 2)
+    CharacterComponent* character = (CharacterComponent*)world->mEntries[SlotOf(handle)].mEntity;
+    if (!character || character->mId != handle || !IsAlive(character))
         return nullptr;
-    return character->TypeId() == 0x21C57D2B ? character : nullptr;
+    return character->TypeId() == kTypeCharacterPhysics ? character : nullptr;
 }
 
-void GiveFilterToBody(BodyFilterOwner* self, World* world) __asm__("fn_710070F3E0");
+void GiveFilterToBody(BodyFilterOwner* self, EntityWorld* world) __asm__("fn_710070F3E0");
 
 // 0x710070F3E0
-void GiveFilterToBody(BodyFilterOwner* self, World* world) {  // hot
+void GiveFilterToBody(BodyFilterOwner* self, EntityWorld* world) {  // hot
     CharacterComponent* character = FindCharacter(world, self->mCharacter);
-    Physics* physics = world->mPhysics;
+    Physics* physics = (Physics*)world->GetPhysics();
     if (physics == nullptr)
         return;
     u32 bodyHandle = character->mBody;
-    if (bodyHandle == 0xFFFFFFFF)
+    if (bodyHandle == kNullHandle)
         return;
     Body* body = physics->mSlots[bodyHandle & 0x7FF];
     if (body == nullptr || body->mId != bodyHandle)
         return;
     if (self->mPending.mPtr) {
-        ((Holder56B2AC*)body)->SetRes(self->mPending);  // warm 10
+        ((Holder*)body)->SetRes(self->mPending);  // warm 10
         // TSharedPtr::Reset, spelled out for the markers
         if (__atomic_sub_fetch(&self->mPending.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
             self->mPending.mOwner->Destroy();                                                 // cold

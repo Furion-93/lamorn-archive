@@ -2,28 +2,14 @@
 // then a heap array), and walks every reference of the node once (visited set of 16-byte keys),
 // recursing into the node the reference resolves to. Called by Fn_7100274644. Names are guesses.
 // M: equiv EQUAL (95 %); the visited search keeps a separate it != end check, the frame has a spill.
-#include "util/Heap.h"
-#include "res/AppResources.h"
 #include "memory/Alloc.h"
+#include "res/AppResources.h"
+#include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/PodElemReserve.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
-template <typename T>
-struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
 struct Packed16 {
     u64 v[2];
 };
@@ -42,20 +28,14 @@ struct IdEntry {
 struct IdVec;
 void ReserveIds(IdVec* v, u64 capacity) __asm__("_ZN10SmallArrayI15GameVariableRefLi32EE7ReserveEm");
 
-struct IdArray {
-    s32 mCount;
-    s32 mCapacity;
-    IdEntry* mData;
-};
-
 // 0x2A8 bytes
 struct IdVec {
-    s32 mCount;           // 0x00
-    bool mOnHeap;         // 0x04
-    s32 mInlineCount;     // 0x08
-    IdEntry mInline[32];  // 0x0C
-    IdArray mHeap;        // 0x290
-    IdEntry* mData;       // 0x2A0
+    s32 mCount;                // 0x00
+    bool mOnHeap;              // 0x04
+    s32 mInlineCount;          // 0x08
+    IdEntry mInline[32];       // 0x0C
+    HeapArray<IdEntry> mHeap;  // 0x290
+    IdEntry* mData;            // 0x2A0
 
 };
 

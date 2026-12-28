@@ -1,9 +1,7 @@
 // Copy of a record that holds a locked asset reference followed by 0x35 bytes of plain data: the
 // copy takes its own lock. Names are guesses.
 #include "game/AssetRef.h"
-
-// memcpy that clang does not expand inline (the original calls it for the 0x35 bytes)
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
+#include "util/Bytes.h"
 
 struct LockedAsset {
     u64 mUnk00;      // 0x00

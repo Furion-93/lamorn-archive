@@ -6,25 +6,19 @@
 // Status M: equiv EQUAL at 100 % / 94 % (47 inputs, --no-step-in --max-insns 200000 --max-calls 3000);
 // every executed one of 16 mutations is caught (10 different, 5 with a memory note).
 #include "types.h"
+#include "util/Bytes.h"
+#include "util/HeapArray.h"
 
 void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 extern const char kHeapTag[] __asm__("g_71013B3A56");    // "NA(0)"
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
 
-// arrays {count, capacity, data} and views {count, data or null}
-struct Array {
-    s32 mCount;
-    s32 mCapacity;
-    u8* mData;
-};
 struct View {
     s32 mCount;
     u8* mData;
 };
 
-[[gnu::always_inline]] inline void SetView(View* v, const Array* a) {
+[[gnu::always_inline]] inline void SetView(View* v, const HeapArray<u8>* a) {
     v->mCount = a->mCount;
     v->mData = a->mCount ? a->mData : nullptr;
 }
@@ -127,22 +121,22 @@ struct Slot {
 
 // +0x14A40 of the mesh. Every array is copied to a view as well, that is what the other functions use.
 struct RegionData {
-    Array mOwners;  // 0x00, 0x28-byte owners
-    Array mSlots;  // 0x10, 0x18-byte slots
-    Array mArray20;  // 0x20
-    Array mRegions;  // 0x30, NavRegion
-    Array mItems;  // 0x40, 0x58-byte items
-    Array mRegionPointers;  // 0x50, some of the regions; which ones is not known
-    View mViews[6];  // 0x60
-    void* mPartA;  // 0xC0
-    void* mReachB;  // 0xC8
-    void* mReachC;  // 0xD0
-    void* mPartD;  // 0xD8
-    u64 mRegionStates[2];  // 0xE0
-    f32 mUnkF0;  // 0xF0
-    f32 mEdgeMargin;  // 0xF4
-    Array mUsedSlots;  // 0xF8
-    u8 mUnk108[1];  // 0x108, Init877004
+    HeapArray<u8> mOwners;          // 0x00, 0x28-byte owners
+    HeapArray<u8> mSlots;           // 0x10, 0x18-byte slots
+    HeapArray<u8> mArray20;         // 0x20
+    HeapArray<u8> mRegions;         // 0x30, NavRegion
+    HeapArray<u8> mItems;           // 0x40, 0x58-byte items
+    HeapArray<u8> mRegionPointers;  // 0x50, some of the regions; which ones is not known
+    View mViews[6];                 // 0x60
+    void* mPartA;                   // 0xC0
+    void* mReachB;                  // 0xC8
+    void* mReachC;                  // 0xD0
+    void* mPartD;                   // 0xD8
+    u64 mRegionStates[2];           // 0xE0
+    f32 mUnkF0;                     // 0xF0
+    f32 mEdgeMargin;                // 0xF4
+    HeapArray<u8> mUsedSlots;       // 0xF8
+    u8 mUnk108[1];                  // 0x108, Init877004
 };
 
 // +0x23620 of the mesh
@@ -155,12 +149,12 @@ struct NodeData {
     void* mPositions;  // 0x18
     s32 mNextAddedKey;  // 0x20, for NavMesh::mAddedRegions; a guess
     u8 mPad24[4];
-    Array mNodes;  // 0x28, NavNode
-    Array mIds;  // 0x38
-    Array mIdsB;  // 0x48
-    Array mLinks;  // 0x58
-    View mViews[4];  // 0x68
-    u64 mUnkA8;  // 0xA8
+    HeapArray<u8> mNodes;  // 0x28, NavNode
+    HeapArray<u8> mIds;    // 0x38
+    HeapArray<u8> mIdsB;   // 0x48
+    HeapArray<u8> mLinks;  // 0x58
+    View mViews[4];        // 0x68
+    void* mSearch;         // 0xA8, owned
 };
 
 // the nodes of the source (+0x23648)
@@ -205,11 +199,13 @@ struct NavMeshData {
     Pool<0x28, 1024> mPool;  // 0x00430
     u8 mTree[0xA5E0];  // 0x0A460
     RegionData mBlock;  // 0x14A40
+    u8 mPadBlock[0x15578 - 0x14A40 - sizeof(RegionData)];
+    Pool<0x38, 1024> mNodePool;  // 0x15578
+    u8 mPadPool[0x235A8 - 0x15578 - sizeof(Pool<0x38, 1024>)];
+    u8 mUnk235A8[0x48];   // 0x235A8
+    u8 mTransform[0x30];  // 0x235F0
+    NodeData mNodeData;   // 0x23620
 };
-
-[[gnu::always_inline]] inline u8* At(void* p, u32 off) {
-    return (u8*)p + off;
-}
 
 void CopyNavMesh(NavMeshData* self, NavMeshData* src) __asm__("fn_71008754DC");
 void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
@@ -248,15 +244,15 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     b->mUsedSlots = {};
     Init877004((Obj877004*)b->mUnk108);
 
-    Pool<0x38, 1024>* pool2 = (Pool<0x38, 1024>*)At(self, 0x15578);
+    Pool<0x38, 1024>* pool2 = &self->mNodePool;
     pool2->InitChain();
     pool2->mFree = pool2->mStorage;
     pool2->mNodes = pool2->mStorage;
     for (u32& v : pool2->mUnk14)
         v = 0;
-    FillBytes(At(self, 0x235A8), 0, 0x48);
-    CopyBytes(At(self, 0x235F0), kIdentity, 0x30);
-    NodeData* c = (NodeData*)At(self, 0x23620);
+    FillBytes(self->mUnk235A8, 0, sizeof(self->mUnk235A8));
+    CopyBytes(self->mTransform, kIdentity, sizeof(self->mTransform));
+    NodeData* c = &self->mNodeData;
     c->mTime = 0;
     c->mId = -1;
     c->mUnk08 = -1;
@@ -266,7 +262,7 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     for (View& v : c->mViews)
         v = {};
     FillBytes(&c->mNodes, 0, 0x44);
-    c->mUnkA8 = 0;
+    c->mSearch = nullptr;
 
     // the regions
     {
@@ -322,7 +318,7 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     SetView(&b->mViews[4], &b->mItems);
 
     // every owner takes the slot it names when that one is free
-    SourceNodes* part = (SourceNodes*)At(src, 0x23648);
+    SourceNodes* part = (SourceNodes*)&src->mNodeData.mNodes;
     s32 weighted = 0;
     for (s64 i = 0; i < b->mViews[0].mCount; i++) {
         Owner* o = (Owner*)(b->mViews[0].mData + i * 0x28);
@@ -365,6 +361,6 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
         SetView(&c->mViews[2], &c->mIdsB);
         void* p = operator new(0x28, kHeapTag, nullptr);
         InitNodeSearch(p, count);
-        SetNodeSearch(At(self, 0x236C8), p);
+        SetNodeSearch(&self->mNodeData.mSearch, p);
     }
 }

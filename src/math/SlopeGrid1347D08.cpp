@@ -8,18 +8,12 @@
 // a wrong clamp and a wrong weight are caught (DIFFERENT).
 #include <arm_neon.h>
 
-#include "types.h"
+#include "math/Constants.h"
+#include "math/Functions.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
-struct AudioVec3 {
-    f32 x, y, z;
-};
-f32 Vec3Length(const AudioVec3* v);            // 0x7100482E10
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
-
-extern const f32 kTiny __asm__("g_71013BEEAC");  // 1e-5
 
 struct Config {
     u8 _00[8];
@@ -53,16 +47,16 @@ struct Self {
     u32 mLevels[16];     // 0x484, 2 bits per cell, last row first
 };
 
-bool Due(Self* self, const AudioVec3* target, const AudioVec3* heading) __asm__("Fn_71013486F0");
+bool Due(Self* self, const Vec3* target, const Vec3* heading) __asm__("Fn_71013486F0");
 
-static inline f32 Weight(Self* self, const AudioVec3* target, const AudioVec3* heading, f32 x, f32 z) {
-    AudioVec3 d;
+static inline f32 Weight(Self* self, const Vec3* target, const Vec3* heading, f32 x, f32 z) {
+    Vec3 d;
     d.x = target->x - x;
     d.y = 0.0f;
     d.z = target->z - z;
     f32 dist = Vec3Length(&d);
-    AudioVec3 n = SafeNormalized(&d);
-    AudioVec3 h = SafeNormalized(heading);
+    Vec3 n = SafeNormalized(&d);
+    Vec3 h = SafeNormalized(heading);
     f32 facing = n.x * h.x + n.y * h.y + n.z * h.z;
     f32 height = heading->y + Vec3Length(heading);
     f32 a = EvaluateCurveAt(self->mConfig->mDistance, dist, nullptr);
@@ -71,11 +65,11 @@ static inline f32 Weight(Self* self, const AudioVec3* target, const AudioVec3* h
     return b * (a * c);
 }
 
-void SlopeGrid(Self* self, const AudioVec3* target, const AudioVec3* heading)
+void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading)
     __asm__("_Z16SlopeGrid1347D08P11Self1347D08PK9AudioVec3S3_");  // 0x7101347D08
 
 // 0x7101347D08
-void SlopeGrid(Self* self, const AudioVec3* target, const AudioVec3* heading) {
+void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading) {
     if (!Due(self, target, heading))
         return;
     Xform* xf = self->mEntity->mXform;
@@ -126,21 +120,21 @@ void SlopeGrid(Self* self, const AudioVec3* target, const AudioVec3* heading) {
                 cornerL = Weight(self, target, heading, xLeft, zBottom);
             if (rightBottom)
                 cornerR = Weight(self, target, heading, xRight, zBottom);
-            s32 count = (__builtin_fabsf(center) >= kTiny) + (__builtin_fabsf(left) >= kTiny) +
-                        (__builtin_fabsf(right) >= kTiny) + (__builtin_fabsf(top) >= kTiny) +
-                        (__builtin_fabsf(bottom) >= kTiny) + (__builtin_fabsf(cornerL) >= kTiny) +
-                        (__builtin_fabsf(cornerR) >= kTiny);
+            s32 count = (__builtin_fabsf(center) >= kEpsilon) + (__builtin_fabsf(left) >= kEpsilon) +
+                        (__builtin_fabsf(right) >= kEpsilon) + (__builtin_fabsf(top) >= kEpsilon) +
+                        (__builtin_fabsf(bottom) >= kEpsilon) + (__builtin_fabsf(cornerL) >= kEpsilon) +
+                        (__builtin_fabsf(cornerR) >= kEpsilon);
             if (count == 0)
                 continue;
             self->mChanged = true;
             f32 sum = 0.0f;
-            sum += __builtin_fabsf(center) >= kTiny ? cell - center : 0.0f;
-            sum += __builtin_fabsf(left) >= kTiny ? cell - left : 0.0f;
-            sum += __builtin_fabsf(right) >= kTiny ? cell - right : 0.0f;
-            sum += __builtin_fabsf(top) >= kTiny ? cell - top : 0.0f;
-            sum += __builtin_fabsf(bottom) >= kTiny ? cell - bottom : 0.0f;
-            sum += __builtin_fabsf(cornerL) >= kTiny ? cell - cornerL : 0.0f;
-            sum += __builtin_fabsf(cornerR) >= kTiny ? cell - cornerR : 0.0f;
+            sum += __builtin_fabsf(center) >= kEpsilon ? cell - center : 0.0f;
+            sum += __builtin_fabsf(left) >= kEpsilon ? cell - left : 0.0f;
+            sum += __builtin_fabsf(right) >= kEpsilon ? cell - right : 0.0f;
+            sum += __builtin_fabsf(top) >= kEpsilon ? cell - top : 0.0f;
+            sum += __builtin_fabsf(bottom) >= kEpsilon ? cell - bottom : 0.0f;
+            sum += __builtin_fabsf(cornerL) >= kEpsilon ? cell - cornerL : 0.0f;
+            sum += __builtin_fabsf(cornerR) >= kEpsilon ? cell - cornerR : 0.0f;
             f32 v = sum / (f32)count;
             v = -1.0f - v >= 0.0f ? -1.0f : v;
             v = v - 3.0f >= 0.0f ? 3.0f : v;

@@ -6,43 +6,43 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsAED1F0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
-    IdAndGuid mUnk1C;     // 0x1C
-    IdAndGuid mUnk30;     // 0x30
-    IdAndGuid mUnk44;     // 0x44
-    IdAndGuid mUnk58;     // 0x58
-    IdAndGuid mUnk6C;     // 0x6C
-    IdAndGuid mUnk80;     // 0x80
-    IdAndGuid mUnk94;     // 0x94
-    IdAndGuid mUnkA8;     // 0xA8
+    IdAndGuid mIdGuid08;    // 0x08
+    IdAndGuid mIdGuid1C;    // 0x1C
+    IdAndGuid mIdGuid30;    // 0x30
+    IdAndGuid mIdGuid44;    // 0x44
+    IdAndGuid mIdGuid58;    // 0x58
+    IdAndGuid mIdGuid6C;    // 0x6C
+    IdAndGuid mIdGuid80;    // 0x80
+    IdAndGuid mIdGuid94;    // 0x94
+    IdAndGuid mIdGuidA8;    // 0xA8
     u8 _BC[0x4];
-    u8 mUnkC0[0x80];      // 0xC0
-    u8 mUnk140[0x80];     // 0x140
-    StreamCurve mUnk1C0;  // 0x1C0
-    StreamVec3 mUnk1F0;   // 0x1F0
+    u8 mPropsC0[0x80];      // 0xC0
+    u8 mProps140[0x80];     // 0x140
+    StreamCurve mCurve1C0;  // 0x1C0
+    StreamVec3 mUnk1F0;     // 0x1F0
     u8 _1FC[0x4];
-    StreamCurve mUnk200;  // 0x200
-    StreamCurve mUnk230;  // 0x230
-    StreamCurve mUnk260;  // 0x260
-    StreamCurve mUnk290;  // 0x290
-    f32 mUnk2C0;          // 0x2C0
-    f32 mUnk2C4;          // 0x2C4
-    f32 mUnk2C8;          // 0x2C8
-    f32 mUnk2CC;          // 0x2CC
-    f32 mUnk2D0;          // 0x2D0
-    f32 mUnk2D4;          // 0x2D4
-    f32 mUnk2D8;          // 0x2D8
-    f32 mUnk2DC;          // 0x2DC
-    f32 mUnk2E0;          // 0x2E0
-    f32 mUnk2E4;          // 0x2E4
-    f32 mUnk2E8;          // 0x2E8
-    f32 mUnk2EC;          // 0x2EC
-    f32 mUnk2F0;          // 0x2F0
-    f32 mUnk2F4;          // 0x2F4
-    f32 mUnk2F8;          // 0x2F8
-    f32 mUnk2FC;          // 0x2FC
-    f32 mUnk300;          // 0x300
-    f32 mUnk304;          // 0x304
+    StreamCurve mCurve200;  // 0x200
+    StreamCurve mCurve230;  // 0x230
+    StreamCurve mCurve260;  // 0x260
+    StreamCurve mCurve290;  // 0x290
+    f32 mUnk2C0;            // 0x2C0
+    f32 mUnk2C4;            // 0x2C4
+    f32 mUnk2C8;            // 0x2C8
+    f32 mUnk2CC;            // 0x2CC
+    f32 mUnk2D0;            // 0x2D0
+    f32 mUnk2D4;            // 0x2D4
+    f32 mUnk2D8;            // 0x2D8
+    f32 mUnk2DC;            // 0x2DC
+    f32 mUnk2E0;            // 0x2E0
+    f32 mUnk2E4;            // 0x2E4
+    f32 mUnk2E8;            // 0x2E8
+    f32 mUnk2EC;            // 0x2EC
+    f32 mUnk2F0;            // 0x2F0
+    f32 mUnk2F4;            // 0x2F4
+    f32 mUnk2F8;            // 0x2F8
+    f32 mUnk2FC;            // 0x2FC
+    f32 mUnk300;            // 0x300
+    f32 mUnk304;            // 0x304
 };
 
 void ReadPropsAED1F0(PropsAED1F0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AED1F0");
@@ -61,7 +61,7 @@ void ReadPropsAED1F0(PropsAED1F0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0x1A9CD1C3:
@@ -74,24 +74,24 @@ void ReadPropsAED1F0(PropsAED1F0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk94 = tmp;
+                p->mIdGuid94 = tmp;
             }
             break;
         case 0xC5023DAE:
-            ReadCurveInto(&p->mUnk200, in, scope);
+            ReadCurveInto(&p->mCurve200, in, scope);
             break;
         case 0x25F72836:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk80 = tmp;
+                p->mIdGuid80 = tmp;
             }
             break;
         case 0x0004065F:
-            ReadProps5BA474(&p->mUnk140, in, scope);
+            ReadProps5BA474(&p->mProps140, in, scope);
             break;
         case 0x4224DDF8:
-            ReadCurveInto(&p->mUnk260, in, scope);
+            ReadCurveInto(&p->mCurve260, in, scope);
             break;
         case 0xA75DC0F3:
             ReadFloat(&p->mUnk2E0, in, scope);
@@ -103,24 +103,24 @@ void ReadPropsAED1F0(PropsAED1F0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0xFF388A03:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkA8 = tmp;
+                p->mIdGuidA8 = tmp;
             }
             break;
         case 0xADBA77FF:
-            ReadCurveInto(&p->mUnk290, in, scope);
+            ReadCurveInto(&p->mCurve290, in, scope);
             break;
         case 0x168CBB20:
-            ReadCurveInto(&p->mUnk230, in, scope);
+            ReadCurveInto(&p->mCurve230, in, scope);
             break;
         case 0xEFA843F1:
-            ReadCurveInto(&p->mUnk1C0, in, scope);
+            ReadCurveInto(&p->mCurve1C0, in, scope);
             break;
         case 0x2B2271BF:
             ReadFloat(&p->mUnk2D8, in, scope);
@@ -132,32 +132,32 @@ void ReadPropsAED1F0(PropsAED1F0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk6C = tmp;
+                p->mIdGuid6C = tmp;
             }
             break;
         case 0xC4917108:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x2239E68D:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk44 = tmp;
+                p->mIdGuid44 = tmp;
             }
             break;
         case 0x25C5E579:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mIdGuid58 = tmp;
             }
             break;
         case 0x70F772BA:
-            ReadProps5BA474(&p->mUnkC0, in, scope);
+            ReadProps5BA474(&p->mPropsC0, in, scope);
             break;
         case 0x53F43478:
             ReadFloat(&p->mUnk304, in, scope);

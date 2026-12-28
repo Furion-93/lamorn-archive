@@ -3,13 +3,13 @@
 #include "render/SkeletonUvs.h"
 
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/PlacementNew.h"
 
 extern "C" {
 f32 sinf(f32);
 f32 cosf(f32);
 }
-void CopyBytes(void* to, const void* from, size_t size) __asm__("memcpy");
 
 // 0x7100D4E318
 [[gnu::noinline]] void MakeUvMatrix(UvMatrix* out, f32 moveU, f32 moveV, f32 scaleU, f32 scaleV, f32 angle) {

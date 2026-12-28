@@ -2,6 +2,7 @@
 // CDamageComponent (component type 0xe860f513, class 2f12a3bc, vtable 0x71017C5FA0): what damage does to an entity, as
 // far as it is known: the choice of a set of damage responses, by scripts and by the variant of a character. The names
 // of the script functions are the original's (table made by 0x7100910BB8), the others are guesses.
+#include "game/ComponentTypes.h"
 #include "game/DamageInfo.h"
 #include "game/MadeObject.h"
 #include "game/EntityWorld.h"
@@ -9,6 +10,7 @@
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
 #include "ui/ValueComponent.h"
+#include "util/NameHash.h"
 #include "util/SharedPtr.h"
 
 class CDamageComponent;
@@ -521,7 +523,6 @@ public:
     };
 
     enum : u32 {
-        kTypeDamage = 0xE860F513,
         // messages
         kMsgDamage = 0x27C25671,
         kMsgForgetRecent = 0xB1C01315,
@@ -533,10 +534,6 @@ public:
         kMsgSetDefaultResponseSet = 0x7470E292,
         kMsgSetAndUseDefaultResponseSet = 0xF28A0D7A,
 
-        kTypeHealthHolder = 0x91E6BDC4,
-        kTypeDamageHandler = 0x4A8D8E14,
-        kTypeDamageParts = 0x6548CFCC,  // DamagePartsComponent
-        kTypeScript = 0x8F6C4769,
         // a link to the entity whose health holder counts instead of the own one
         kLinkHealthHolder = 0x9C62D2DB,
         // states of a connection: the first damage over time has begun, the last one has ended
@@ -676,7 +673,7 @@ struct DamagePart {
 };
 SIZE_ASSERT(DamagePart, 0x538);
 
-// component type 0x6548cfcc, an EntityBase
+// component type kTypeDamageParts, an EntityBase
 struct DamagePartsComponent {
     enum : u8 { kNoPart = 0xFE };
 
@@ -811,7 +808,7 @@ OFFSET_ASSERT(DamageResponder, mResponses, 0x3F8);
 struct DamageActor {
     enum : u32 {
         kNoPart = 0xFE,
-        kNoSet = 0x1344B4AA,  // the id of an empty EnumRef
+        kNoSet = kNoNameHash,  // the id of an empty EnumRef
     };
 
     // kNoSet: back to the default

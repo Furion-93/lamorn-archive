@@ -1,7 +1,8 @@
 // Resolves the component's handles, then hooks it up to the linked objects: a callback on the first
-// linked object of type 0xC0AF4F1D, a listener node on the first of type 0xE860F513 (else one of the
+// linked object of type kTypeLife, a listener node on the first of type kTypeDamage (else one of the
 // fallbacks), and finally the two squared ranges of its parameters, ordered when the parameters ask for
 // it. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
 
@@ -18,7 +19,7 @@ struct InlineCallback {
 };
 
 struct HandleNode {
-    virtual void V00();
+    virtual void Unk00();
     virtual void Release();  // +0x08
 };
 
@@ -104,15 +105,15 @@ LinkEntityFL* FindFallbackB(Comp* self, void* objects, u32 kind) __asm__("Fn_710
 void AttachFallbackA(LinkEntityFL* target, void* slot) __asm__("Fn_710040CF94");
 void AttachFallbackB(LinkEntityFL* target, void* slot) __asm__("Fn_710040CF9C");
 
-void LinkTargets(Comp* self, LinkWorldFL* world)
+void LinkTargets(Comp* self, EntityWorld* world)
     __asm__("_Z17LinkTargets40CC00P10Comp40CC00P11LinkWorldFL");
 
 // M: equiv on 12 hand-made states (tools/synth/LinkTargets40CC00.py, --real --no-step-in --max-insns 200000):
 // no difference at 95 % / 95 %; a wrong tail link, fallback id, range order or callback field is caught.
 // 0x710040CC00
-void LinkTargets(Comp* self, LinkWorldFL* world) {
+void LinkTargets(Comp* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
-    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, 0x0731D951, 0xC0AF4F1D, 0xC0AF4F1D)) {
+    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, 0x0731D951, kTypeLife, kTypeLife)) {
         InlineCallback cb;
         cb.mSelf = self;
         cb.mFn = (void*)Fn_7100BE0810;
@@ -128,7 +129,7 @@ void LinkTargets(Comp* self, LinkWorldFL* world) {
                 old->Release();  // cold
         }
     }
-    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, 0x0731D951, 0xE860F513, 0xE860F513)) {
+    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, 0x0731D951, kTypeDamage, kTypeDamage)) {
         self->mTargetId = e->mId;
         ListenerList* list = &((Target*)e)->mListeners;
         ListenerNode* node = (ListenerNode*)operator new(sizeof(ListenerNode), "NA(0)", nullptr);
@@ -156,10 +157,10 @@ void LinkTargets(Comp* self, LinkWorldFL* world) {
             if (old)  // cold
                 old->Release();  // cold
         }
-    } else if (LinkEntityFL* a = FindFallbackA(self, world->mObjects, 0x0731D951)) {  // cold
+    } else if (LinkEntityFL* a = FindFallbackA(self, world->mObjectTable, 0x0731D951)) {  // cold
         self->mTargetId = a->mId;  // cold
         AttachFallbackA(a, self->mFallback);  // cold
-    } else if (LinkEntityFL* b = FindFallbackB(self, world->mObjects, 0x0731D951)) {  // cold
+    } else if (LinkEntityFL* b = FindFallbackB(self, world->mObjectTable, 0x0731D951)) {  // cold
         self->mTargetId = b->mId;  // cold
         AttachFallbackB(b, self->mFallback);  // cold
     }

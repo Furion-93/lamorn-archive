@@ -9,8 +9,8 @@ void ReadProps57ADB8(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props87C4D8 {
     u8 _00[0x8];
-    u8 mUnk08[0x18];  // 0x08
-    u8 mUnk20[0x1];   // 0x20
+    u8 mProps08[0x18];  // 0x08
+    u8 mUnk20[0x1];     // 0x20
 };
 
 void ReadProps87C4D8(Props87C4D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087C4D8");
@@ -23,7 +23,7 @@ void ReadProps87C4D8(Props87C4D8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x2E935D78:
-            ReadProps57ADB8(&p->mUnk08, in, scope);  // count 1000
+            ReadProps57ADB8(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x93B1A5C6:
             Fn_710087C5A0(&p->mUnk20, in, scope);  // count 1000

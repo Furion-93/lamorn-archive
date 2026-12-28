@@ -1,5 +1,6 @@
 // More small helpers (constructors, plane tests, grid lookups). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
+#include "util/ExitHandler.h"
 #include "util/String.h"
 
 inline void* operator new(size_t, void* ptr) noexcept {
@@ -11,10 +12,10 @@ void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds5BD768P14NamedIds5BD768"
 struct Settings76BBA4 {
     void Reset();  // 0x710076BBA4
 };
-struct HashVal43BB0 {
+struct HashVal {
     u32 w[5];
 };
-const HashVal43BB0* GetDefaultHashVal43BB0() __asm__("Fn_71001CFE90");  // 0x71001CFE90
+const HashVal* GetDefaultHashVal43BB0() __asm__("Fn_71001CFE90");  // 0x71001CFE90
 
 // 0x118 bytes
 struct NamedEntry {
@@ -24,7 +25,7 @@ struct NamedEntry {
     u8 unk24[4];
     u8 mIds[0x80];       // 0x028, NamedIds
     u8 mSettings[0x3C];  // 0x0A8, Settings76BBA4
-    HashVal43BB0 mHash;  // 0x0E4, 4-aligned
+    HashVal mHash;       // 0x0E4, 4-aligned
     String mLabel;       // 0x0F8
     float mScale;        // 0x110
     bool mFlagA;         // 0x114
@@ -247,9 +248,6 @@ float Anim11830DC::GetDuration() {
 }
 
 // ---- set a rotation and mark it changed unless it is (nearly) the same
-struct Quat {
-    float w, x, y, z;
-};
 struct Node {
     u8 unk00[8];
     u64 mDirty;          // 0x08
@@ -308,9 +306,6 @@ Value Get155118(Obj155118* self, u64 a, u64 b, u64 c) {  // hot
 }
 
 // ---- the position a parameter names: the parameter's entity, a located entity or a fallback
-struct Vec3 {
-    f32 x, y, z;
-};
 struct OptVec3 {
     Vec3 v;  // 0x00
     bool valid;     // 0x0C
@@ -327,7 +322,7 @@ Vec3 ParamEntityPos(const ParamSet* p, EntityWorld* world)
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity4F06ACP10EntityBase");  // 0x71004F06AC
 EntityBase* FindEntity(const ParamSet* p, EntityWorld* world) __asm__("Fn_7100F1E5D4");
 OptVec3 LocateEntity(EntityBase* e, EntityWorld* world) __asm__("Fn_7100F4E7D8");
-Vec3 FallbackPos(EntityWorld* world, const ParamSet* p) __asm__("Fn_71001B9490");
+Vec3 GetVelocity(EntityWorld* world, const ParamSet* p) __asm__("Fn_71001B9490");
 
 Vec3 ParamPos(EntityWorld* world, const ParamSet* p) __asm__("fn_7100224BF0");
 // 0x7100224BF0
@@ -339,7 +334,7 @@ Vec3 ParamPos(EntityWorld* world, const ParamSet* p) __asm__("fn_7100224BF0");
         if (r.valid)
             return r.v;
     }
-    return FallbackPos(world, p);  // cold
+    return GetVelocity(world, p);  // cold
 }
 
 // ---- the VECF resource factory: reads the header, then wraps a new vector field object
@@ -357,7 +352,7 @@ struct ResultVecf {
     ResultVecf(const ResultVecf& other);  // returned through memory
 };
 u16 GetThreadAllocFlagsOutline();  // 0x71002E5F4C
-void ReadHeaderVecf(HeaderVecf* out, InputVecf* in) __asm__("Fn_710036D114");
+void ReadHeader(HeaderVecf* out, InputVecf* in) __asm__("Fn_710036D114");
 void ConstructVecf(void* obj, InputVecf* in) __asm__("Fn_710096D8B0");
 void WrapVecf(ResultVecf* out, void* obj) __asm__("Fn_710096D7C0");
 
@@ -366,7 +361,7 @@ ResultVecf CreateVecf(void* self, InputVecf* in) __asm__("_Z10CreateVecfv");
 ResultVecf CreateVecf(void*, InputVecf* in) {
     AllocFlagsScope scope(GetThreadAllocFlagsOutline() | kAllocUseScope);
     HeaderVecf header;
-    ReadHeaderVecf(&header, in);
+    ReadHeader(&header, in);
     void* obj = operator new(0x48, "NA(0)", nullptr);
     ConstructVecf(obj, in);
     ResultVecf result;
@@ -462,10 +457,6 @@ u32 BaseFormat(u32 format) {  // hot
 // ---- a 16-byte value in place in an in-memory stream (the stream skips past it)
 #include "game/InputStream.h"
 
-struct Vec4 {
-    f32 x, y, z, w;
-};
-
 Vec4 ReadVec4InPlace(CInputStream* in) __asm__("fn_71005956C0");
 // 0x71005956C0
 Vec4 ReadVec4InPlace(CInputStream* in) {
@@ -520,11 +511,9 @@ void SetBlend(Blend* self, s32 mode, const Color* color) {  // hot
 // ---- a view of an object's table with a shared static fallback (registered for destruction once)
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterAtExit(void (*dtor)(void*), void* obj, void* dso) __asm__("Fn_7100015B50");
 ENGINE_API void StaticDtor(void* obj) __asm__("Fn_7100588AC0");
 extern u8 G_71018D1F00[] __asm__("g_71018D1F00");  // guard
 extern u8 G_71018272C0[] __asm__("g_71018272C0");  // the static object
-extern u8 G_71017725E0[] __asm__("g_71017725E0");  // dso handle
 
 struct Owner8EF640 {
     u8 unk00[0x10];
@@ -544,7 +533,7 @@ View MakeView(Owner8EF640* owner, u8* key) __asm__("fn_71008EF640");
 View MakeView(Owner8EF640* owner, u8* key) {
     if (!(__atomic_load_n(G_71018D1F00, __ATOMIC_ACQUIRE) & 1)) {
         if (__cxa_guard_acquire((u64*)G_71018D1F00)) {  // cold
-            RegisterAtExit(StaticDtor, G_71018272C0, G_71017725E0);  // cold
+            RegisterExitHandler(StaticDtor, G_71018272C0, gProgramHandle);  // cold
             __cxa_guard_release((u64*)G_71018D1F00);  // cold
         }
     }

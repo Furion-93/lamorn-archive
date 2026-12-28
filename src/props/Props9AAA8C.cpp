@@ -6,15 +6,15 @@ void Fn_71009AAC44(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9AAA8C {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x10];      // 0x20
-    f32 mUnk30;           // 0x30
-    f32 mUnk34;           // 0x34
-    f32 mUnk38;           // 0x38
-    f32 mUnk3C;           // 0x3C
-    bool mUnk40;          // 0x40
-    bool mUnk41;          // 0x41
-    bool mUnk42;          // 0x42
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x10];         // 0x20
+    f32 mUnk30;              // 0x30
+    f32 mUnk34;              // 0x34
+    f32 mUnk38;              // 0x38
+    f32 mUnk3C;              // 0x3C
+    bool mUnk40;             // 0x40
+    bool mUnk41;             // 0x41
+    bool mUnk42;             // 0x42
 };
 
 void ReadProps9AAA8C(Props9AAA8C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009AAA8C");
@@ -27,7 +27,7 @@ void ReadProps9AAA8C(Props9AAA8C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x8A0B7F9D:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x21387D27:
             ReadFloat(&p->mUnk38, in, scope);

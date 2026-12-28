@@ -7,15 +7,6 @@ void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner);  // 0x71000A41
 // SlotVoiceData::Stop (0x71000B8CD8, on the voices branch)
 void ReleaseSlotVoice(SlotVoice* voice) __asm__("_ZN13SlotVoiceData4StopEv");
 
-// the per-index values of a slot (AudioSlot +0x398)
-struct SlotParams {
-    void Reserve(s64 capacity);  // 0x710005F5FC
-
-    s32 mCount;
-    s32 mCapacity;
-    f32* mData;
-};
-
 void ReleaseListenerRefs(AudioSlot* slot);             // 0x71000A4180
 Sound* SoundOfVoice(SlotVoice* voice);                 // 0x710023868C
 void FinishSlot(AudioSlot* slot);                      // 0x710005F27C

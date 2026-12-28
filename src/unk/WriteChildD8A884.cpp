@@ -25,7 +25,7 @@ struct Writer {
     virtual void Write(u64 key, s32 offset, const void* data, u32 size);  // +0x80
 };
 
-struct KeyD8A884 {
+struct Key {
     u32 mUnk00;
     s32 mId;  // 0x04
 };
@@ -36,14 +36,15 @@ struct Child {
     u32 mCount;            // 0x20
 };
 
-struct ApplierD8A884 {
+struct Applier {
     Writer* mWriter;
 
-    bool Apply(MaskedChildSetD8A884* set, const KeyD8A884* key, const u64* writeKey);  // 0x7100D8A884
+    bool Apply(MaskedChildSetD8A884* set, const Key* key, const u64* writeKey)
+        __asm__("_ZN13ApplierD8A8845ApplyEP20MaskedChildSetD8A884PK9KeyD8A884PKm");  // 0x7100D8A884
 };
 
 // 0x7100D8A884
-bool ApplierD8A884::Apply(MaskedChildSetD8A884* set, const KeyD8A884* key, const u64* writeKey) {
+bool Applier::Apply(MaskedChildSetD8A884* set, const Key* key, const u64* writeKey) {
     Child* child = (Child*)FindChild(set, key->mId);
     if (child && child->mCount) {
         const void* entries = child->mEntries;

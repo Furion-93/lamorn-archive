@@ -1,134 +1,24 @@
-// Component setup (Init749774 / Init858F88 family): drops the stale entries of its link list, reads
-// five required handles (a missing one, an empty part list or a part that is not ready defers the setup
-// to the world's update queue), five optional ones and three more values from its parameter set, then
-// registers callbacks on the linked entities (0x8F6C4769, 0x16169AEA, 0x7DB10F4C, the +0xD8, +0xD0,
-// +0xE4 and +0xDC ones, 0x444959AD, the +0xC8 entity's two holders and four listeners on its +0x348
-// list) and on its own part at +0x170, and runs Fn_710062F16C. Names are guesses.
+// A component is activated. It drops the links that are not kept and looks up the other components of its entity:
+// five that it needs (when one is missing, when it has no parts or a part is not ready, it is activated later), five
+// that may be missing, and three more. Then it has itself called by them: script, 0x16169AEA, restarter, physics,
+// move state, 0x8BB84EB1, movement, avoider and the animated model (two callbacks and four events in its
+// animations), and by its own part at +0x170; Fn_710062F16C does the rest. Names are guesses.
 // Status M: hand-made states (tools/synth/Init62D0D8.py, equiv --real --no-step-in --native with the six
 // GetTypeId functions): REAL-EQUAL at 94 % / 97 % in 64 states; 22 of 24 mutations caught (the other two
 // only touch the parameter default). The handle loop is kept rolled as in the original.
-#include "game/EntityWorld.h"
+#include "game/ComponentCallbacks.h"
 #include "unk/ParamSet.h"
-
-void* operator new(size_t size, const char* tag, void* heap);
-
-struct Entry {
-    u8 _00[0x28];
-    u8 mFlags;  // 0x28, bit 1: keep
-    u8 _29[7];
-};
-
-struct EntryVector {
-    u8 _00[0x10];
-    s32 mCount;     // 0x10
-    s32 mCapacity;  // 0x14
-    Entry* mData;   // 0x18
-
-    Entry* Erase(Entry* first, Entry* last) __asm__(
-        "_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");  // 0x7100407060
-};
-
-struct Owner {
-    u8 _00[0x40];
-    EntryVector mEntries;  // 0x40
-};
-
-// a bound callback: {object, function, 0, 0}
-struct BoundCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;
-};
-
-struct CallbackList;
-
-// a node of an intrusive callback list (src/util/CallbackLists.cpp)
-struct CallbackNode {
-    virtual void V00();
-    virtual void Delete();  // +0x08
-    CallbackNode* mPrev;       // 0x08
-    CallbackNode* mNext;       // 0x10
-    BoundCallback mCallback;   // 0x18
-    CallbackList* mList;       // 0x38
-};
-
-struct CallbackList {
-    CallbackNode* mHead;  // 0x00
-    CallbackNode* mTail;  // 0x08
-    u64 mCount;           // 0x10
-};
-
-struct NodeRaw {
-    const void* mVtable;
-    CallbackNode* mPrev;
-    CallbackNode* mNext;
-    BoundCallback mCallback;
-    CallbackList* mList;
-};
-
-// AddCallbackNodeCopy (src/util/CallbackLists.cpp) with a callback without a stored function
-[[gnu::always_inline]] static inline CallbackNode* AddNode(CallbackList* list,
-                                                                     const BoundCallback& cb,
-                                                                     const void* vtable) {
-    NodeRaw* node = (NodeRaw*)operator new(sizeof(NodeRaw), "NA(0)", nullptr);
-    node->mVtable = vtable;
-    node->mNext = nullptr;
-    node->mPrev = nullptr;
-    node->mCallback.mSelf = nullptr;
-    node->mCallback.mUnk18 = 0;
-    node->mCallback.mFn = nullptr;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mSelf = cb.mSelf;
-    node->mCallback.mFn = cb.mFn;
-    node->mCallback.mUnk10 = cb.mUnk10;
-    node->mCallback.mUnk18 = cb.mUnk18;
-    if (node->mCallback.mUnk18)
-        node->mCallback.mSelf = &node->mCallback;
-    node->mList = list;
-    CallbackNode* tail = list->mTail;
-    node->mPrev = tail;
-    node->mNext = nullptr;
-    if (tail)
-        tail->mNext = (CallbackNode*)node;
-    list->mCount++;
-    if (!list->mHead)
-        list->mHead = (CallbackNode*)node;
-    if (list->mTail == tail)
-        list->mTail = (CallbackNode*)node;
-    return (CallbackNode*)node;
-}
-
-// the owned handle to a node: a new node replaces (and deletes) the old one
-static inline void SetNode(CallbackNode** slot, CallbackNode* node) {
-    CallbackNode* old = *slot;
-    if (old != node) {
-        *slot = node;
-        if (old)
-            old->Delete();
-    }
-}
+#include "world/AnimatedModel.h"
 
 extern const u8 gNodeVtbl[] __asm__("g_71017B7610");
 
-// what Fn_71002ECDC0 returns (it writes 0x2C bytes)
-struct Ret2ECDC0_62D0D8 {
-    u8 mData[0x30];
-};
-
 using CB = BoundCallback;
-void AddIdCallback(EntityBase* owner, const CB& cb, u32 id) __asm__(
-    "_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
-void AddCallback3AFF20(EntityBase* owner, const CB& cb) __asm__("Fn_71003AFF20");
-Ret2ECDC0_62D0D8 Listen2ECDC0(void* list, u32 id, const CB* cb) __asm__("Fn_71002ECDC0");
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity619D84P10EntityBase");  // 0x7100619D84
 void AddCallback622D80(EntityBase* e, const CB* cb, u32 id) __asm__("Fn_7100622D80");
 void AddHeld62DD04(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62DD0411AddCallbackERK14InlineCallback");
 void AddHeld62E454(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E45411AddCallbackERK14InlineCallback");
 void AddHeld62E7AC(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E7AC11AddCallbackERK14InlineCallback");
 void AddHeld72DC90(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder72DC9011AddCallbackERK14InlineCallback");
-void AddHeld5E92E8(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder5E92E811AddCallbackERK14InlineCallback");
 void AddHeld62E600(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E60011AddCallbackERK14InlineCallback");
 void AddHeld62E2A8(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E2A811AddCallbackERK14InlineCallback");
 void AddHeld62EAF8(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62EAF811AddCallbackERK14InlineCallback");
@@ -139,8 +29,8 @@ struct Obj62DEAC;
 void Init62DEAC(Obj62DEAC* self, u8* cb, u64 id);  // 0x710062DEAC
 struct Obj62E958;
 u64 Init62E958(Obj62E958* self, u8* cb);  // 0x710062E958
-struct Obj62D0D8;
-void Finish(Obj62D0D8* self, EntityWorld* world) __asm__("Fn_710062F16C");
+struct Component62D0D8;
+void Finish(Component62D0D8* self, EntityWorld* world) __asm__("Fn_710062F16C");
 
 extern "C" void _Z10InitC0C7A8P9ObjC0C7A8m();
 extern "C" void Fn_7100C0D810();
@@ -165,9 +55,9 @@ extern "C" void Fn_7100F80E84();
 
 // a part that has to be ready before the setup
 struct Part {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual bool IsReady(EntityWorld* world, u32 id);  // +0x18
 };
 struct PartRef {
@@ -183,107 +73,98 @@ struct HandleRead {
 };
 
 // the handles of the table; false when a required one is missing
-[[gnu::always_inline]] inline bool ReadHandles(const ParamSet* params, HandleRead (&reads)[5]) {
+[[gnu::always_inline]] inline bool ReadHandles(const ParamSet* entity, HandleRead (&reads)[5]) {
 #pragma clang loop unroll(disable)
     for (HandleRead& r : reads) {
         if (r.mKey)
-            *r.mDst = params->GetCounted(r.mKey);
+            *r.mDst = entity->GetCounted(r.mKey);
         if (r.mRequired && *r.mDst == 0xFFFFFFFF)
             return false;
     }
     return true;
 }
 
-// the entity behind a handle as it is (the cast checks only the type id)
-[[gnu::always_inline]] inline EntityBase* EntityOf(EntityEntry* table, u32 handle) {
-    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+// the component behind a handle as it is (the cast checks only the type id)
+[[gnu::always_inline]] inline EntityBase* ComponentOf(EntityEntry* table, u32 handle) {
+    EntityBase* e = table[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return e;
 }
 
-// the four listeners on the 0xBCA078F7 entity's list
+// the four listeners on the kTypeAnimatedModel entity's list
 [[gnu::always_inline]] inline void Listen62D0D8(void* list, void* self) {
     {
         CB cb = {self, (void*)&Fn_7100F81660, 0, 0};
-        Listen2ECDC0(list, 0x4F56, &cb);
+        ListenToAnimation(list, 0x4F56, &cb);
     }
     {
         CB cb = {self, (void*)&Fn_7100617954, 0, 0};
-        Listen2ECDC0(list, 0x4F58, &cb);
+        ListenToAnimation(list, 0x4F58, &cb);
     }
     {
         CB cb = {self, (void*)&Fn_7100F81680, 0, 0};
-        Listen2ECDC0(list, 0x4F59, &cb);
+        ListenToAnimation(list, 0x4F59, &cb);
     }
     {
         CB cb = {self, (void*)&Fn_7100F816F0, 0, 0};
-        Listen2ECDC0(list, 0x4F5B, &cb);
+        ListenToAnimation(list, 0x4F5B, &cb);
     }
 }
 
-struct Obj62D0D8 {
+struct Component62D0D8 {
     u8 _00[0x10];
-    Owner* mOwner;      // 0x10
-    u32 mId;                  // 0x18
+    ComponentDef* mDef;         // 0x10
+    u32 mId;                    // 0x18
     u8 _1C[0x20 - 0x1C];
-    const ParamSet* mParams;  // 0x20
+    const ParamSet* mEntity;    // 0x20
     u8 _28[0xC0 - 0x28];
-    CallbackNode* mNode;  // 0xC0
-    u32 mHandleC8;  // 0xC8, 0xBCA078F7
-    u32 mHandleCC;  // 0xCC, 0x0AE5B877
-    u32 mHandleD0;  // 0xD0, 0xA60A6693
-    u32 mHandleD4;  // 0xD4, 0xD5DCB013
-    u32 mHandleD8;  // 0xD8, 0x02C9D30B
-    u32 mHandleDC;  // 0xDC, 0xD0368513
-    u32 mHandleE0;  // 0xE0, 0x21C57D2B
-    u32 mHandleE4;  // 0xE4, 0x8BB84EB1
-    u32 mHandleE8;  // 0xE8, 0x49ECFCA2
-    u32 mHandleEC;  // 0xEC, 0xC8308724
-    s32 mPartCount;           // 0xF0
-    PartRef* mParts;    // 0xF8
+    CallbackNode* mNode;        // 0xC0
+    u32 mModel;                 // 0xC8
+    u32 mHandleCC;              // 0xCC, 0x0AE5B877
+    u32 mMoveState;             // 0xD0
+    u32 mHandleD4;              // 0xD4, 0xD5DCB013
+    u32 mPhysics;               // 0xD8
+    u32 mMovement;              // 0xDC
+    u32 mCharacterPhysics;      // 0xE0
+    u32 mHandleE4;              // 0xE4, 0x8BB84EB1
+    u32 mHandleE8;              // 0xE8, 0x49ECFCA2
+    u32 mHandleEC;              // 0xEC, 0xC8308724
+    s32 mPartCount;             // 0xF0
+    PartRef* mParts;            // 0xF8
     u8 _100[0x170 - 0x100];
     u8 mHolder[0x4D8 - 0x170];  // 0x170
-    u32 mValue4D8;  // 0x4D8, 0xF3133CDF
-    u32 mValue4DC;  // 0x4DC, 0xFC76D74C
-    u32 mValue4E0;  // 0x4E0, 0x5FF35B9C
+    u32 mValue4D8;              // 0x4D8, 0xF3133CDF
+    u32 mValue4DC;              // 0x4DC, 0xFC76D74C
+    u32 mValue4E0;              // 0x4E0, 0x5FF35B9C
 };
 
-void Init62D0D8(Obj62D0D8* self, EntityWorld* world) __asm__("fn_710062D0D8");
-void Init62D0D8(Obj62D0D8* self, EntityWorld* world) {  // hot
-    Owner* owner = self->mOwner;
-    if (owner->mEntries.mCount != 0) {
-        Entry* it = owner->mEntries.mData;
-        do {
-            if (!(it->mFlags & 2))
-                it = owner->mEntries.Erase(it, it + 1);  // cold
-            else
-                it++;
-        } while (it != owner->mEntries.mData + owner->mEntries.mCount);
-    }
+void Activate(Component62D0D8* self, EntityWorld* world) __asm__("fn_710062D0D8");
+void Activate(Component62D0D8* self, EntityWorld* world) {  // hot
+    DropUnkeptLinks(self->mDef);
     if (self->mPartCount == 0)
         goto defer;
     {
-        HandleRead required[5] = {{0xBCA078F7, &self->mHandleC8, true},
-                                        {0xA60A6693, &self->mHandleD0, true},
-                                        {0x02C9D30B, &self->mHandleD8, true},
-                                        {0xD0368513, &self->mHandleDC, true},
-                                        {0x21C57D2B, &self->mHandleE0, true}};
-        if (!ReadHandles(self->mParams, required))
+        HandleRead required[5] = {{kTypeAnimatedModel, &self->mModel, true},
+                                  {kTypeMoveState, &self->mMoveState, true},
+                                  {kTypePhysics, &self->mPhysics, true},
+                                  {kTypeMovement, &self->mMovement, true},
+                                  {kTypeCharacterPhysics, &self->mCharacterPhysics, true}};
+        if (!ReadHandles(self->mEntity, required))
             goto defer;
     }
     {
         HandleRead optional[5] = {{0x0AE5B877, &self->mHandleCC, false},
-                                        {0xD5DCB013, &self->mHandleD4, false},
-                                        {0x8BB84EB1, &self->mHandleE4, false},
-                                        {0x49ECFCA2, &self->mHandleE8, false},
-                                        {0xC8308724, &self->mHandleEC, false}};
-        ReadHandles(self->mParams, optional);
+                                  {0xD5DCB013, &self->mHandleD4, false},
+                                  {0x8BB84EB1, &self->mHandleE4, false},
+                                  {0x49ECFCA2, &self->mHandleE8, false},
+                                  {0xC8308724, &self->mHandleEC, false}};
+        ReadHandles(self->mEntity, optional);
     }
     {
-        const ParamSet* params = self->mParams;
-        self->mValue4D8 = params->GetCounted(0xF3133CDF);
-        self->mValue4DC = params->GetCounted(0xFC76D74C);
-        self->mValue4E0 = params->GetCounted(0x5FF35B9C);
+        const ParamSet* entity = self->mEntity;
+        self->mValue4D8 = entity->GetCounted(0xF3133CDF);
+        self->mValue4DC = entity->GetCounted(0xFC76D74C);
+        self->mValue4E0 = entity->GetCounted(0x5FF35B9C);
     }
     for (s32 i = 0; i < self->mPartCount; i++) {
         Part* part = self->mParts[i].mPart;
@@ -291,27 +172,27 @@ void Init62D0D8(Obj62D0D8* self, EntityWorld* world) {  // hot
             goto defer;
     }
     {
-        const ParamSet* params = self->mParams;
-        if (EntityBase* t = FindTypedEntityOnce(world, params->GetCounted(0x8F6C4769), 0x8F6C4769)) {
+        const ParamSet* entity = self->mEntity;
+        if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
             CB cb = {self, (void*)&_Z10InitC0C7A8P9ObjC0C7A8m, 0, 0};
-            AddIdCallback(t, cb, 1);
+            AddScriptCallback(t, cb, 1);
         }
         {
-            u32 h = params->GetCounted(0x16169AEA);
-            if (h != 0xFFFFFFFF) {
+            u32 h = entity->GetCounted(0x16169AEA);
+            if (h != kNullHandle) {
                 if (EntityBase* t = CastEntity(FindAliveEntity(world, h))) {
                     CB cb = {self, (void*)&_Z10InitC0C7A8P9ObjC0C7A8m, 0, 0};
                     AddCallback622D80(t, &cb, 1);
                 }
             }
         }
-        if (EntityBase* t = FindTypedEntityOnce(world, params->GetCounted(0x7DB10F4C), 0x7DB10F4C)) {
+        if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
             CB cb = {self, (void*)&Fn_7100C0D810, 0, 0};
-            AddCallback3AFF20(t, cb);
+            AddRestartCallback(t, cb);
         }
         EntityEntry* table = world->mEntries;
         {
-            EntityBase* e = EntityOf(table, self->mHandleD8);
+            EntityBase* e = ComponentOf(table, self->mPhysics);
             {
                 CB cb = {self, (void*)&_Z10Init348C2CP9Obj348C2CPhf, 0, 0};
                 AddHeld62E454(e, cb);
@@ -326,7 +207,7 @@ void Init62D0D8(Obj62D0D8* self, EntityWorld* world) {  // hot
             }
         }
         {
-            EntityBase* e = EntityOf(table, self->mHandleD0);
+            EntityBase* e = ComponentOf(table, self->mMoveState);
             CB cb = {self, (void*)&Fn_7100F810F8, 0, 0};
             AddHeld62DD04(e, cb);
         }
@@ -350,28 +231,28 @@ void Init62D0D8(Obj62D0D8* self, EntityWorld* world) {  // hot
             Init62DEAC((Obj62DEAC*)self->mHolder, (u8*)&cb, 2);
         }
         {
-            EntityBase* e = FindTypedEntityOnceIn(table, self->mHandleDC, 0xD0368513);
+            EntityBase* e = FindTypedEntityOnceIn(table, self->mMovement, kTypeMovement);
             CB cb = {self, (void*)&Fn_71006AD8D0, 0, 0};
             CallbackNode* node = AddNode((CallbackList*)((u8*)e + 0x90), cb, gNodeVtbl);
             SetNode(&self->mNode, node);
         }
-        if (EntityBase* t = FindTypedEntityOnceIn(table, params->GetCounted(0x444959AD), 0x444959AD)) {
+        if (EntityBase* t = FindTypedEntityOnceIn(table, entity->GetCounted(kTypeAvoider), kTypeAvoider)) {
             CB cb = {self, (void*)&Fn_710011F710, 0, 0};
-            AddHeld5E92E8(t, cb);
+            AddAvoiderCallback(t, cb);
         }
         {
-            EntityBase* e = EntityOf(table, self->mHandleC8);
-            u8* sub = **(u8***)((u8*)e + 0x2E8);
+            EntityBase* e = ComponentOf(table, self->mModel);
+            u8* sub = (u8*)*AnimatedModelComponent::Of(e)->mModel;
             CB cb = {self, (void*)&_Z9GetC0DA48P9ObjC0DA48mj, 0, 0};
             AddHeld62E600(sub + 0x4D0, cb);
         }
         {
-            EntityBase* e = EntityOf(table, self->mHandleC8);
+            EntityBase* e = ComponentOf(table, self->mModel);
             CB cb = {self, (void*)&Fn_7100F81644, 0, 0};
-            AddHeld62E2A8(*(void**)((u8*)e + 0x2E8), cb);
+            AddHeld62E2A8(AnimatedModelComponent::Of(e)->mModel, cb);
         }
-        if (EntityBase* t = FindTypedEntityOnceIn(table, self->mHandleC8, 0xBCA078F7)) {
-            Listen62D0D8((u8*)t + 0x348, self);
+        if (EntityBase* t = FindTypedEntityOnceIn(table, self->mModel, kTypeAnimatedModel)) {
+            Listen62D0D8(AnimatedModelComponent::Of(t)->mAnimationEvents, self);
         }
         {
             {
@@ -387,5 +268,5 @@ void Init62D0D8(Obj62D0D8* self, EntityWorld* world) {  // hot
         return;
     }
 defer:
-    QueueUpdate((u8*)world + 0x38, self, nullptr);  // cold
+    ActivateLater(world->mObjectTable, self, nullptr);  // cold
 }

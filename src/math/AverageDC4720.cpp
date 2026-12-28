@@ -1,9 +1,6 @@
 // Average of an inline array of points (count at +0x64, points from +0x68). Names are guesses.
+#include "math/Types.h"
 #include "util/FastMath.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Points {
     u8 mUnk00[0x64];

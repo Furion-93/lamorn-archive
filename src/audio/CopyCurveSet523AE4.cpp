@@ -3,9 +3,8 @@
 // M: equiv REAL-EQUAL on tools/synth/CopyCurveSet523AE4.py (--real --no-step-in), 47 % covered: the rest
 // frees the fresh result's (empty) old keys and name buffer, or moves a curve whose inline pointer is the
 // stack temporary itself.
+#include "util/EmptyText.h"
 #include "util/Heap.h"
-
-extern const char kEmpty[] __asm__("g_71013BF994");  // 0x71013BF994, ""
 
 struct Curve;
 void CopyCurve(Curve* dst, const Curve* src) __asm__("Fn_710013FF44");  // 0x710013FF44
@@ -81,9 +80,9 @@ struct StringBuffer {
 };
 
 struct Name {
-    const char* mData = kEmpty;       // 0x00
-    StringBuffer* mBuffer = nullptr;  // 0x08
-    u64 mLength = 0;                  // 0x10
+    const char* mData = kEmptyString;  // 0x00
+    StringBuffer* mBuffer = nullptr;   // 0x08
+    u64 mLength = 0;                   // 0x10
 };
 
 struct CurveSet {

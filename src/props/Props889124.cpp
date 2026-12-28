@@ -8,23 +8,19 @@ AllocSize MeasureProperties578CC4(CInputStream& in) __asm__("_Z23MeasureProperti
 AllocSize MeasureProps889124(CInputStream& in) __asm__("Fn_7100889124");
 
 // 0x7100889124
-AllocSize MeasureProps889124(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps889124(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
+    s32 n = in.ReadShort();
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
         case 0xDC4D1F16:  // 99dc9c6e.Struct
-            r = MeasureProperties578CC4(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(MeasureProperties578CC4(in));  // count 200000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

@@ -3,7 +3,9 @@
 // Everything lies in its own folder: exefs, romfs, save, cache, pc_settings.ini, log.txt.
 // In the AppImage (tools/appimage.py), which is read-only, that is the folder MP4 beside the AppImage;
 // in the Flatpak (tools/flatpak.py) MP4 in the sandbox's data folder, ~/.var/app/<kId>/data.
-//   --install <dump folder> | --verify | --play | --report   the same without a window; exit code 0 = done (text on stdout)
+//   --install <dump folder or .nup package> | --verify | --play | --report   the same without a window; exit code 0 = done (text on stdout)
+//   --prepare [--game=<dump folder or .nup package>]   the setup step for RecompLauncher (Session.h), whose RECOMPLAUNCHER_DATA
+//                                                  names the folder for all that is written, in place of the ones above
 //   <dump folder>                                  the window with this folder chosen
 #include <fcntl.h>
 #include <gtk/gtk.h>
@@ -29,7 +31,7 @@ using setup::sfs::path;
 const char* const kTitle = "MP4 Launcher";
 const char* const kId = "io.github.mp4port.Launcher";
 path gProgram;  // the launcher's folder, with mp4
-path gGame;     // the game's folder: the same, but for AppImage and Flatpak
+path gGame;     // the game's folder: the same, but for AppImage, Flatpak and RecompLauncher
 path gAppImage; // its file, or empty
 bool gFlatpak;
 std::string gLastRun = "not in this session";     // how the game ended, for the report
@@ -139,15 +141,16 @@ pid_t Play(std::string* problem, std::string* note = nullptr) {
     const std::string places = setup::PreparePlay(gGame);
     if (note) *note = places;
     setup::sfs::create_directories(gGame / "save", ec);
-    setup::sfs::create_directories(gGame / "cache", ec);
-    setup::sfs::rename(gGame / "log.txt", gGame / "log-previous.txt", ec);
+    setup::sfs::create_directories(setup::CacheFolder(gGame), ec);
+    setup::sfs::create_directories(setup::LogFile(gGame).parent_path(), ec);
+    setup::sfs::rename(setup::LogFile(gGame), setup::PreviousLog(gGame), ec);
     Variables v = {{"MP4_MAIN", (gGame / "exefs" / "main").string()}, {"MP4_ROMFS", (gGame / "romfs").string()},
-                   {"MP4_SAVE", (gGame / "save").string()}, {"MP4_CACHE", (gGame / "cache").string()}};
+                   {"MP4_SAVE", (gGame / "save").string()}, {"MP4_CACHE", setup::CacheFolder(gGame).string()}};
     if (!g_getenv("MP4_MODS")) v.push_back({"MP4_MODS", (gGame / "mods").string()});
     // WSL draws in software without this; the Flatpak's OpenGL does not see WSL's libraries
     if (!gFlatpak && access("/dev/dxg", F_OK) == 0 && !g_getenv("GALLIUM_DRIVER")) v.push_back({"GALLIUM_DRIVER", "d3d12"});
     int error = 0;
-    const pid_t pid = Start(gGame / "log.txt", v, &error);
+    const pid_t pid = Start(setup::LogFile(gGame), v, &error);
     if (pid < 0) *problem = StartProblem(error);
     return pid;
 }
@@ -357,7 +360,7 @@ void GameOver(GPid pid, gint status, gpointer) {
     gLastRun = "exit code " + std::to_string(code);
     Show(Page::Ready);
     gtk_window_present(GTK_WINDOW(gWindow));
-    const std::string library = LibraryProblem(code, gGame / "log.txt");
+    const std::string library = LibraryProblem(code, setup::LogFile(gGame));
     if (code == 0) Say("", Tone::Plain);
     else if (!library.empty()) Say(library, Tone::Bad);
     else Say(setup::Replace(T("Das Spiel endete mit Fehlercode %. „Fehlerbericht“ speichert Log und Systemdaten zum Weitergeben.",
@@ -622,7 +625,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(back)), back, FALSE, FALSE, 0, GTK_PACK_END);
     gOpen = Button(T("_Ordner öffnen", "_Open folder"), G_CALLBACK(+[](GtkWidget*, gpointer) { Open(gGame); }));
     gLog = Button(T("_Log öffnen", "Open _log"), G_CALLBACK(+[](GtkWidget*, gpointer) {
-        if (access((gGame / "log.txt").c_str(), F_OK) == 0) Open(gGame / "log.txt");
+        if (access(setup::LogFile(gGame).c_str(), F_OK) == 0) Open(setup::LogFile(gGame));
         else Say(T("Es gibt noch kein Log: Das Spiel lief noch nicht.", "There is no log yet: the game has not run."), Tone::Plain);
     }));
     gReport = Button(T("_Fehlerbericht", "Error _report"), G_CALLBACK(SaveReport));
@@ -734,6 +737,12 @@ struct GameFolder {
     GameFolder() {
         std::error_code ec;
         gGame = gProgram = setup::sfs::read_symlink("/proc/self/exe", ec).parent_path();
+        if (const char* data = g_getenv("RECOMPLAUNCHER_DATA"); data && *data) {     // it unpacks the AppImage: nothing lies beside that
+            setup::gHosted = true;
+            gGame = data;
+            setup::sfs::create_directories(gGame, ec);
+            return;
+        }
         if (access("/.flatpak-info", F_OK) == 0 && gProgram == "/app/bin") {
             gFlatpak = true;
             gGame = path(g_get_user_data_dir()) / "MP4";
@@ -749,7 +758,7 @@ struct GameFolder {
     }
     ~GameFolder() {
         std::error_code ec;
-        if (gGame != gProgram) setup::sfs::remove(gGame, ec);  // only an empty folder
+        if (gGame != gProgram && !setup::gHosted) setup::sfs::remove(gGame, ec);  // only an empty folder
     }
 };
 
@@ -765,6 +774,14 @@ int main(int argc, char** argv) {
     if (const gchar* const* names = g_get_language_names()) setup::gGerman = names[0] && std::strncmp(names[0], "de", 2) == 0;
     const std::string command = argc > 1 ? argv[1] : "";
     if (command == "--install" && argc > 2) return Print(setup::Install(kHost, setup::sfs::absolute(argv[2], ec), gGame, &gProgress));
+    if (command == "--prepare") {
+        const std::string option = "--game=", copy = argc > 2 ? argv[2] : "";
+        return setup::Prepare(kHost, copy.rfind(option, 0) == 0 ? setup::sfs::absolute(copy.substr(option.size()), ec) : path(), gGame,
+                              [](const std::string& line) {
+                                  std::printf("%s\n", line.c_str());
+                                  std::fflush(stdout);
+                              });
+    }
     if (command == "--verify") return Print(setup::VerifyFiles(kHost, gGame));
     if (command == "--report") {
         const path file = Report();

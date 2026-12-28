@@ -1,7 +1,7 @@
 // Default values of a settings block (flags, scales, limits of -1 for "unset"). Names are guesses.
 #include "types.h"
 
-struct Settings7105CC {
+struct Settings {
     u8 mEnabled;      // 0x00
     u8 _01[3];
     u8 mFlag04;       // 0x04
@@ -25,11 +25,11 @@ struct Settings7105CC {
     u8 mFlag3C;       // 0x3C
     u8 mFlag3D;       // 0x3D
 
-    void Reset();  // 0x71007105CC
+    void Reset() __asm__("_ZN14Settings7105CC5ResetEv");  // 0x71007105CC
 };
 
 // 0x71007105CC
-void Settings7105CC::Reset() {
+void Settings::Reset() {
     mEnabled = 0;
     mFlag04 = 0;
     mScale = 1.0f;

@@ -10,7 +10,11 @@ stays the same, only its spelling changes; running it twice changes nothing more
 - bytes that are only passed on to another reader are a plain u8 array, `BlobN` is left where a value is copied
 - a loader in src/props is called ReadProps<addr>, a measuring pass MeasureProps<addr>, wherever it is called; the
   names of the symbols stay (`__asm__`)
+- a reader that src/shapes, src/stream or src/res has the code of is named after what it reads: ReadEnum<addr>,
+  ReadArray<addr>, ReadSharedList<addr>, MeasureArray<addr>
 - a property whose name tools/assets/known/ gives is named after it (these names are guesses, too)
+- any other field is named after what reads it, with its offset: mAsset08, mCurve30, mEnum64, mProps50. A plain number,
+  a flag or a field whose reader is not known stays mUnk<offset>
 - `acc.Add(r)` instead of the sum spelled out, where that is the same code
 """
 import functools
@@ -59,6 +63,16 @@ MEASURES = {
     'Fn_7100659964': 'MeasureNothing659964',
     'Fn_710058E0DC': 'MeasureNothing58E0DC',
 }
+# shape in src/shapes: what a function of it is called here
+SHAPES = {'ReadMappedEnum': 'ReadEnum', 'AppendCount': 'ReadArray', 'ReadSharedPtrList': 'ReadSharedList',
+          'ReadSharedPtrListPush': 'ReadSharedList', 'MeasureArrayResult': 'MeasureArray'}
+# reader: what the field it fills is called, the first that fits
+FIELD_NAMES = [(re.compile(r'(?:%s)$' % x), y) for x, y in (
+    ('ReadAssetId', 'Asset'), ('ReadGuid', 'Guid'), ('ReadIdAndGuid', 'IdGuid'), ('ReadString', 'String'),
+    ('ReadSharedRef', 'Ref'), (r'ReadSharedDirect\w*', 'Ref'), (r'ReadCurve(?:Into)?', 'Curve'),
+    ('ReadByteFlags', 'Flags'), (r'ReadEnum[0-9A-F]+', 'Enum'), (r'ReadArray[0-9A-F]+', 'Array'),
+    (r'ReadSharedList[0-9A-F]*', 'List'), (r'(?:ReadProps|LoadProps|ReadProperties)[0-9A-F]+', 'Props'))]
+PLACED = r'm(?:Unk|%s)[0-9A-F]{2,}' % '|'.join(sorted({y for _, y in FIELD_NAMES}))
 DECL = re.compile(r'^(NOCAPTURE )?(\w+) (\w+)\(([^;]*)\) __asm__\("([^"]+)"\);$')
 FOLD = re.compile(r'^( +)acc\.mSize = \(\((acc\.mSize \+ r\.mAlign|r\.mAlign \+ acc\.mSize) - 1\) & -r\.mAlign\)'
                   r' \+ r\.mSize;(.*)$')
@@ -97,6 +111,26 @@ def local_functions():
     return out
 
 
+@functools.lru_cache(None)
+def shape_functions():
+    """address (without 0x7100...) -> name, of the readers whose code src/shapes, src/stream and src/res have"""
+    out = {}
+    for path in glob.glob(os.path.join(ROOT, 'src', 'shapes', 'gen_*.cpp')):
+        kind = SHAPES.get(re.sub(r'^gen_|_\d+\.cpp$', '', os.path.basename(path)))
+        if kind:
+            with open(path, encoding='utf-8') as f:
+                for a in re.findall(r'\bF_71([0-9A-F]{8})\(', f.read()):
+                    out['%X' % int(a, 16)] = '%s%X' % (kind, int(a, 16))
+    for path in glob.glob(os.path.join(ROOT, 'src', 'stream', '*.cpp')) + \
+            glob.glob(os.path.join(ROOT, 'src', 'res', '*.cpp')):
+        with open(path, encoding='utf-8') as f:
+            for a, name in re.findall(r'^// 0x71([0-9A-F]{8})\b.*\n(?:\[\[.*?\]\] )?\w+ ((?:Read|Measure)\w+)\(',
+                                      f.read(), re.M):
+                a = '%X' % int(a, 16)
+                out[a] = name if name.endswith(a) else name + a
+    return out
+
+
 def own_name(text):
     """the function a source is about (it need not be in src/props yet)"""
     mt = re.search(r'^// 0x(71[0-9A-F]{8})\b.*\n(?:\[\[.*?\]\] )?(\w+) (\w+)\(', text, re.M)
@@ -109,7 +143,8 @@ def own_name(text):
 def callee_name(name):
     mt = re.fullmatch(r'Fn_71([0-9A-F]{8})', name)
     if mt:
-        return local_functions().get('%X' % int(mt.group(1), 16), name)
+        a = '%X' % int(mt.group(1), 16)
+        return local_functions().get(a) or shape_functions().get(a, name)
     mt = re.fullmatch(r'Fn_(Props\w+)_Load', name)
     if mt:
         return 'Load' + mt.group(1)
@@ -318,10 +353,36 @@ def style_known(lines):
         for y in lines[i + 1:]:
             if re.match(r'        (case|default)\b', y):
                 break
-            f = re.search(r'(?:\bp->|\bprops->|(?<![\w.>]))(mUnk\w+)', y)
+            f = re.search(r'(?:\bp->|\bprops->|(?<![\w.>]))(%s)\b' % PLACED, y)
             field = field or f and f.group(1)
         new = 'm' + name.split('.')[-1][:1].upper() + name.split('.')[-1][1:]
         if field and new not in taken and field not in names:
+            names[field] = new
+            taken.add(new)
+    return rename(lines, names)
+
+
+def style_names(lines):
+    """a field without a name is named after what reads it: `StreamGuid mAsset08;`"""
+    text = '\n'.join(split_code(x)[0] for x in lines)
+    own = set(re.findall(r'^    \w+ (%s)(?:\[\w+\])?;' % PLACED, text, re.M))
+    readers, last = {}, {}
+    for x in text.split('\n'):
+        if re.match(r' +(case|default)\b', x):
+            last = {}
+        for reader, target in re.findall(r'\b(\w+)\((?:\(\w+\*\))?&(?:p->|props->)?(m?\w+)\b(?![\w.\[]|->)', x):
+            if target in own:
+                readers.setdefault(target, set()).add(reader)
+            else:
+                last[target] = reader
+        mt = re.match(r' +(?:p->|props->)?(m\w+) = (\w+)(\(|;)', x)
+        if mt and mt.group(1) in own:
+            readers.setdefault(mt.group(1), set()).add(mt.group(2) if mt.group(3) == '(' else last.get(mt.group(2), ''))
+    names, taken = {}, set(re.findall(r'\bm\w+', text))
+    for field, by in readers.items():
+        kinds = {next((y for rx, y in FIELD_NAMES if rx.match(x)), 'Unk') for x in by}
+        new = 'm%s%s' % (kinds.pop() if len(kinds) == 1 else 'Unk', re.search(r'[0-9A-F]+$', field).group())
+        if new != field and new not in taken:
             names[field] = new
             taken.add(new)
     return rename(lines, names)
@@ -383,6 +444,7 @@ def restyle(text):
     lines = style_copies(lines)
     lines = style_sums(lines)
     lines = style_known(lines)
+    lines = style_names(lines)
     lines = align_members(headers(lines, need))
     lines = [y for x in lines for y in wrap(x)]
     text = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines))

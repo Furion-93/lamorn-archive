@@ -16,7 +16,7 @@ struct ItemRef {
     Item* mItem;  // 0x8
 };
 
-struct Owner7BC410 {
+struct Owner {
     u8 unk00[0x1C];
     u8 mState;            // 0x1C, state in the top 5 bits
     u8 unk1D[0x88 - 0x1D];
@@ -25,13 +25,13 @@ struct Owner7BC410 {
     u8 unk98[8];
     s32 mEnabled;         // 0xA0
 
-    bool AllReady();  // 0x71007BC410
+    bool AllReady() __asm__("_ZN11Owner7BC4108AllReadyEv");  // 0x71007BC410
 };
 
 // M: the pointer and the count swap registers, and the early false return is duplicated instead of
 // branching to the shared return
 // 0x71007BC410
-[[gnu::cold]] bool Owner7BC410::AllReady() {  // hot
+[[gnu::cold]] bool Owner::AllReady() {  // hot
     bool ready = false;
     if ((mState & 0xF8) == 0xD8 && mEnabled != 0) {
         for (ItemRef *it = mItems, *end = it + mCount; it != end; ++it) {

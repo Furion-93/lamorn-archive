@@ -6,8 +6,8 @@
 AllocSize Fn_71007C5680(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007C5680");
 AllocSize Fn_710081DE00(AllocSize* acc, CInputStream& in) __asm__("Fn_710081DE00");
 AllocSize Fn_7100B1F8F0(CInputStream& in) __asm__("Fn_7100B1F8F0");
-AllocSize Fn_7100B1F950(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B1F950");
-AllocSize Fn_7100B1FA10(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B1FA10");
+AllocSize MeasureArrayB1F950(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B1F950");
+AllocSize MeasureArrayB1FA10(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B1FA10");
 
 AllocSize MeasurePropsB1F744(CInputStream& in) __asm__("Fn_7100B1F744");
 
@@ -22,7 +22,7 @@ AllocSize MeasurePropsB1F744(CInputStream& in) {
         u16 size = in.ReadShort();  // count 3000
         switch (id) {  // count 3000
         case 0x37F02395:
-            acc = Fn_7100B1F950(&acc, in);
+            acc = MeasureArrayB1F950(&acc, in);
             break;
         case 0x600D7A27:
             acc = Fn_710081DE00(&acc, in);
@@ -37,7 +37,7 @@ AllocSize MeasurePropsB1F744(CInputStream& in) {
             acc = Fn_71007C5680(&acc, in, size);
             break;
         case 0x8A1A4FF3:
-            acc = Fn_7100B1FA10(&acc, in);
+            acc = MeasureArrayB1FA10(&acc, in);
             break;
         case 0xD3CEE1BC:
             r = Fn_7100B1F8F0(in);

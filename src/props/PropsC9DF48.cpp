@@ -5,9 +5,9 @@
 void Fn_710072B720(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710072B720");
 
 struct PropsC9DF48 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mUnk18[0x1];       // 0x18
 };
 
 void ReadPropsC9DF48(PropsC9DF48* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9DF48");
@@ -23,7 +23,7 @@ void ReadPropsC9DF48(PropsC9DF48* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xD3663C58:

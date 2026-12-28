@@ -14,7 +14,7 @@ struct Res {
     KeyTable* mTable;  // 0xA0
 };
 
-struct Query6DBEB8 {
+struct Query {
     u8 _00[0x18];
     u32 mKey;  // 0x18
 };
@@ -24,11 +24,11 @@ struct OptIndex {
     bool mHas;
 };
 
-struct Obj6DBEB8 {
+struct Object {
     u8 _00[8];
     Res* mRes;  // 0x08
 
-    OptIndex FindKey(const Query6DBEB8* q) const __asm__("_ZNK9Obj6DBEB87FindKeyEPK11Query6DBEB8");  // 0x71006DBEB8
+    OptIndex FindKey(const Query* q) const __asm__("_ZNK9Obj6DBEB87FindKeyEPK11Query6DBEB8");  // 0x71006DBEB8
 };
 
 static inline s32 IndexOf(const KeyTable* t, u32 key) {
@@ -41,7 +41,7 @@ static inline s32 IndexOf(const KeyTable* t, u32 key) {
 
 // m: block order (the null and empty cases are placed last)
 // 0x71006DBEB8
-OptIndex Obj6DBEB8::FindKey(const Query6DBEB8* q) const {
+OptIndex Object::FindKey(const Query* q) const {
     const KeyTable* t = mRes->mTable;
     if (!t)
         return OptIndex{};  // cold

@@ -1,6 +1,7 @@
 #pragma once
 // Parallel arrays (u32 keys and SboEE9D10 values) iterated together as one zip iterator
 // (src/util/ZipSbo5CA964.cpp). Names are guesses.
+#include "util/HeapArray.h"
 #include "util/SboEE9D10.h"
 
 struct ZipSbo {
@@ -23,7 +24,6 @@ struct ZipSbo {
         d->mPtr = d;  // cold
 }
 
-
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
 // the value built in place: value-initialized, then copied
@@ -35,17 +35,9 @@ inline void* operator new(size_t, void* p) noexcept { return p; }
     SboAssign(d, s);
 }
 
-struct SboVec5CA964 {
-    s32 mCount;        // 0x00
-    s32 mCapacity;     // 0x04
-    SboEE9D10* mData;  // 0x08
-};
+struct SboVec5CA964 : HeapArray<SboEE9D10> {};
 
-struct KeyVec5CA964 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-};
+struct KeyVec5CA964 : HeapArray<u32> {};
 
 // erase(first, last) where last is the end: the tail after last moved down
 inline SboEE9D10* EraseSboTail(SboVec5CA964* v, SboEE9D10* first, SboEE9D10* last) {

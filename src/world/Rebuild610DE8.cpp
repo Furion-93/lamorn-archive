@@ -67,7 +67,7 @@ struct Self {
 EntityBase* FindEntity(const ParamSet* params, EntityWorld* world)
     __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");
 Handle AddCallback(EntityBase* entity, const Callback& cb) __asm__("Fn_71008C1F4C");
-Context* GetContext(const ParamSet* params) __asm__("Fn_710049BE64");
+Context* SceneKeyOf(const ParamSet* params) __asm__("Fn_710049BE64");
 u32 GetMask(Context* context) __asm__("Fn_7100611010");
 Resource* Create(const Entry* entry, Context* context, const Options* options,
                  u64 a3, u32 a4, u64 a5, u32 mask, f32 f0) __asm__("Fn_7100417CFC");
@@ -102,7 +102,7 @@ void Rebuild(Self* self, EntityWorld* world) {
                 if (!entry->mUnk08) // warm 10
                     continue; // warm 10
             }
-            Context* context = GetContext(self->mParams); // count 20000
+            Context* context = SceneKeyOf(self->mParams);                                    // count 20000
             Resource* p = Create(entry, context, &options, 0, 0, 0, GetMask(context), 0.0f); // count 20000
             Resource* old = slot->mResources[j]; // count 20000
             if (old != p) {

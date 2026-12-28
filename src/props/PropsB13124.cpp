@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsB13124 {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
 };
 
 void ReadPropsB13124(PropsB13124* p, CInputStream& in, const LooseDataScope& scope);
@@ -17,10 +17,10 @@ void ReadPropsB13124(PropsB13124* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1100
         switch (id) {  // count 1100
         case 0x68EDC059:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0x13FA95ED:
-            ReadString(&p->mUnk18, in, scope);  // count 100
+            ReadString(&p->mString18, in, scope);  // count 100
             break;  // count 100
         default:
             in.Skip(size);  // cold

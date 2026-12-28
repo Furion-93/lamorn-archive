@@ -6,13 +6,13 @@
 extern const EnumMapEntry kEnum13D5350[6] __asm__("g_71013D5350");  // 0x71013D5350
 
 struct Props14210C {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
-    IdAndGuid mUnk28;  // 0x28
-    IdAndGuid mUnk3C;  // 0x3C
-    IdAndGuid mUnk50;  // 0x50
-    IdAndGuid mUnk64;  // 0x64
-    u8 mUnk78;         // 0x78
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
+    IdAndGuid mIdGuid28;  // 0x28
+    IdAndGuid mIdGuid3C;  // 0x3C
+    IdAndGuid mIdGuid50;  // 0x50
+    IdAndGuid mIdGuid64;  // 0x64
+    u8 mUnk78;            // 0x78
 };
 
 void ReadProps14210C(Props14210C* p, CInputStream& in);
@@ -31,42 +31,42 @@ void ReadProps14210C(Props14210C* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0x7B68B3A0:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xEC5D9069:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk50 = tmp;
+                p->mIdGuid50 = tmp;
             }
             break;
         case 0x5CA42B9D:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mIdGuid28 = tmp;
             }
             break;
         case 0xB5C569ED:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk64 = tmp;
+                p->mIdGuid64 = tmp;
             }
             break;
         case 0x8333A604:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk3C = tmp;
+                p->mIdGuid3C = tmp;
             }
             break;
         default:

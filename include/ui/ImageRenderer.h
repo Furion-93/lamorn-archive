@@ -5,6 +5,7 @@
 #include "game/AssetRef.h"
 #include "game/Component.h"
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
 #include "res/AssetRequest.h"
 #include "ui/OwnedMembers.h"
 #include "ui/ValueComponent.h"
@@ -183,8 +184,6 @@ struct ImageNodeVisitor {
     virtual void V08();
     virtual void Visit(void* arg, ImageNode* node);  // +0x10
 };
-
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 0.00001
 
 // an asset that the source gives to its node besides the model or the texture
 struct RendererAsset {
@@ -440,3 +439,12 @@ struct EntityPlacement {
             mRenderer->Delete();  // cold
     }
 }
+
+// the constructor and the destructor called by the classes built on it
+void ConstructImageRenderer(ImageRenderer* self, const TSharedPtr<ImageSource>* source)
+    __asm__("_ZN16ObjectBase655B20C2ERK14KeyedRef655B20");                         // 0x7100655B20
+void DestroyImageRenderer(ImageRenderer* self) __asm__("_ZN13ImageRendererD2Ev");  // 0x71005BBEA4
+void SetDrawn(ImageNode* node, bool isDrawn) __asm__("Fn_71006A5B30");             // 0x71006A5B30
+
+// sends 'XDEL' to the component: one that has nothing to show is removed
+void RequestDelete(void* entities, u32 component, void* queue, u32 unused) __asm__("Fn_71006878C0");  // 0x71006878C0
